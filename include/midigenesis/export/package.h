@@ -27,6 +27,8 @@ class SynthBackend {
 public:
     virtual ~SynthBackend() = default;
     virtual std::string name() const = 0;
+    // The name recorded with a render of this song: name(), and more when the song is played in a special way (MG-3544).
+    virtual std::string nameFor(const Composition&, const audio::RenderOptions&) const { return name(); }
     virtual bool available(std::string* why = nullptr) const = 0;
     virtual Result<audio::Buffer> render(const Composition& c, const audio::RenderOptions& opt) const = 0;
 };
@@ -138,7 +140,8 @@ struct BundleResult { std::string directory; std::vector<std::string> files; std
                       std::vector<std::string> midiRewritten;
                       ExportDropReport dropReport;  // MG-648: also written to export_report.json in the bundle
                       // MG-1041 amendment 001: sentences about an earlier interrupted export (old bundle put back, older
-                      // copy kept). Empty for a normal export; callers show them.
+                      // copy kept), and one about instruments that share a channel of the format 0 file (MG-3546 amendment 001).
+                      // Empty for a normal export; callers show them.
                       std::vector<std::string> notes;
                       std::vector<ScoreFinding> notation; };  // MG-1529: ScoreImport::notation of score.musicxml
 // MG-648: merges the score items, the MIDI rewrites and key approximations of each written MIDI file (target name, report)

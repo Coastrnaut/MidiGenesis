@@ -1,5 +1,5 @@
-# Count record 2 (MG-1126), counting rule version 2 (tools/repo_check/data/docs-count-rules.tsv), tree of f72bc7676e18deaffb161136c92aa067a535d6c7 plus the commit of this record.
-# Total 563 documents outside specs/; 0 unknown; limit of the owner: fewer than 40 (headroom -524).
+# Count record 2 (MG-1126), counting rule version 2 (tools/repo_check/data/docs-count-rules.tsv): the documents outside specs/, one row each.
+# cmake/docs_count_record.cmake rewrites the rows after a cleanup; git history keeps the earlier lists.
 # path	owner	class
 .specify/memory/constitution.md	owner	instructions
 CLAUDE.md	owner	instructions

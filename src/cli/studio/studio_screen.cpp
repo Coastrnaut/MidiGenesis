@@ -58,7 +58,7 @@ Result<std::vector<analysis::ScreenSource>> loadEntries(const Json& list, const 
         if (file.is_relative()) file = base / file;
         const std::string filePath = pathToUtf8(file);
         const auto fmt = ws::legacyFormatForPath(filePath);
-        if (!fmt) return R::fail("studio.usage.input_format", kind + " '" + s.label + "': the file must be .mgl, .json, .mid, .midi or .mgproj");
+        if (!fmt) return R::fail("studio.usage.input_format", kind + " '" + s.label + "': the file must be .mgl, .json, .mid, .midi, .mgproj or a song text (.txt)");
         std::error_code ec;
         if (!fs::is_regular_file(file, ec))
             return R::fail("studio.io.reference", kind + " '" + s.label + "': cannot read " + pathToUtf8(file.filename()));

@@ -33,7 +33,7 @@ RenderKey makeRenderKey(std::string scope, const Composition& c, const SynthBack
     RenderKey k;
     k.scope = std::move(scope);
     k.revision = revisionHash(c);
-    k.instrument = instrumentId(backend);
+    k.instrument = backend ? backend->nameFor(c, opt) : instrumentId(nullptr);
     k.region = region;
     k.settings = renderSettingsKey(opt, mix);
     return k;

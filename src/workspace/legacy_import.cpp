@@ -7,6 +7,7 @@
 #include <filesystem>
 #include <map>
 
+#include "midigenesis/composer/song_text.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/compiler.h"
@@ -100,12 +101,13 @@ std::string_view legacyFormatName(LegacyFormat f) {
         case LegacyFormat::Midi: return "midi";
         case LegacyFormat::Mgl: return "mgl";
         case LegacyFormat::Journal: return "journal";
+        case LegacyFormat::SongText: return "songtext";
     }
     return "mgproj";
 }
 
 std::optional<LegacyFormat> legacyFormatFromName(std::string_view name) {
-    for (auto f : {LegacyFormat::Project, LegacyFormat::Midi, LegacyFormat::Mgl, LegacyFormat::Journal})
+    for (auto f : {LegacyFormat::Project, LegacyFormat::Midi, LegacyFormat::Mgl, LegacyFormat::Journal, LegacyFormat::SongText})
         if (legacyFormatName(f) == name) return f;
     return std::nullopt;
 }
@@ -115,6 +117,7 @@ std::optional<LegacyFormat> legacyFormatForPath(const std::string& path) {
     if (ext == ".mgproj") return LegacyFormat::Project;
     if (ext == ".mid" || ext == ".midi") return LegacyFormat::Midi;
     if (ext == ".mgl" || ext == ".json") return LegacyFormat::Mgl;
+    if (ext == ".txt") return LegacyFormat::SongText;
     return std::nullopt;
 }
 
@@ -212,6 +215,18 @@ Result<LegacyRead> readLegacy(const std::string& path, LegacyFormat format, std:
             if (!env.ok()) return env.error();
             r.envelope = std::move(env).take();
             return r;
+        }
+        case LegacyFormat::SongText: {  // MG-3545
+            auto bytes = midi::readFileBytes(path, songtext::Limits{}.maxBytes);
+            if (!bytes.ok()) return readFail<LegacyRead>(bytes.error());
+            r.sourceSha256 = sha256Hex(bytes.value());
+            auto read = songtext::read(std::string(bytes.value().begin(), bytes.value().end()));
+            if (!read.ok()) return readFail<LegacyRead>(read.error());
+            for (const auto& n : read.value().notes) {
+                if (!n.leftOut) r.warnings.push_back(songtext::describe(n));
+                else r.dropped.push_back({n.line > 0 ? "line " + std::to_string(n.line) : "text", n.text.empty() ? n.what : n.what + "   [" + n.text + "]"});
+            }
+            return finish(std::move(r), std::move(read.value().song), path);
         }
         case LegacyFormat::Journal: {
             auto text = readText(path);

@@ -9,6 +9,7 @@
 
 #include "midigenesis/core/fs.h"
 #include "midigenesis/export/audio.h"
+#include "midigenesis/export/fluidsynth.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/export/production_midi.h"
 #include "midigenesis/midi/smf.h"
@@ -165,6 +166,8 @@ Result<AssistantResult> runAssistantExport(const Composition& c, const std::stri
         if (!bytes) return bytes.error();
         if (auto st = place(f, bytes.value()); !st) return st.error();
     }
+
+    if (needProduction) res.sharedChannels = channelConflictText(c);  // MG-3546 amendment 001
 
     // Audio previews: the whole song, then each track soloed, with the selected instrument source.
     for (const auto& f : res.plan.files) {

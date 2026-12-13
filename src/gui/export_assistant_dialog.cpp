@@ -234,12 +234,14 @@ Result<exporter::AssistantResult> ExportAssistantDialog::run() {
     s->setValue("export/assistant/noProgramChanges", noProgramChanges_->isChecked());
     s->setValue("export/assistant/excludeMuted", excludeMuted_->isChecked());
     refreshPlan();
-    status_->setToolTip(QString());
+    const QString shared = QString::fromStdString(r.value().sharedChannels);  // MG-3546 amendment 001; the tool tip has room for all of it
+    status_->setToolTip(shared);
     status_->setText(tr("Exported %1 files to %2 (%3 replaced)%4")
                          .arg(r.value().written.size())
                          .arg(QDir::toNativeSeparators(QString::fromStdString(r.value().plan.directory)))
                          .arg(r.value().replaced.size())
-                         .arg(r.value().audioError.empty() ? QString() : tr("; audio previews failed: %1").arg(QString::fromStdString(r.value().audioError))));
+                         .arg(r.value().audioError.empty() ? QString() : tr("; audio previews failed: %1").arg(QString::fromStdString(r.value().audioError))) +
+                     (shared.isEmpty() ? QString() : QStringLiteral(". ") + shared));
     return r;
 }
 

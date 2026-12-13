@@ -1,5 +1,6 @@
 // MG-087..MG-091 batch candidates, selection, mutation, crossover and refinement.
 #include "midigenesis/evolution/evolution.h"
+#include "midigenesis/theory/low_tuning.h"
 
 #include <algorithm>
 #include <chrono>
@@ -136,7 +137,7 @@ MutationResult mutate(Composition& c, Mutation m, RandomStream& rng) {
     int sec = c.sections.empty() ? -1 : static_cast<int>(rng.below(c.sections.size()));
     Tick a = sec < 0 ? 0 : c.timeMap.barToTick(c.sections[static_cast<std::size_t>(sec)].startBar);
     Tick b = sec < 0 ? c.endTick() : c.timeMap.barToTick(c.sections[static_cast<std::size_t>(sec)].startBar + c.sections[static_cast<std::size_t>(sec)].bars);
-    const auto& inst = theory::defaultInstrumentFor(t.role);
+    const auto& inst = theory::roleRangeInSong(c, t.role, t.program);  // MG-3547
     switch (m) {
         case Mutation::Phrase: {
             gen::StrategyInput in;

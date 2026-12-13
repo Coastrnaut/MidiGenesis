@@ -93,6 +93,8 @@ src/analysis/transform_suite.cpp	1	open-tie	MG-3466: two notes of one onset and 
 src/analysis/transform_suite_constructs.cpp	1	values	whole numbers	std::sort(order.begin(), order.end());
 src/analysis/transform_suite_constructs.cpp	1	values	track, offset, duration, pitch and velocity, all compared	std::sort(out.begin(), out.end());
 src/analysis/transform_suite_constructs.cpp	2	values	whole numbers	std::sort(p.units.begin(), p.units.end());
+src/composer/song_text.cpp	1	values	whole numbers	std::sort(above.begin(), above.end());
+src/composer/song_text_play.cpp	1	values	key, start, length and loudness; nothing else of a note is set here	std::sort(lane.notes.begin(), lane.notes.end(), [](const Note& a, const Note& b) {
 src/core/region_locks.cpp	1	total	the number in the lock id is unique; a duplicate id is refused	std::sort(locks.begin(), locks.end(), [](const RegionLock& a, const RegionLock& b) {
 src/core/time.cpp	1	total	one meter change per bar; a second one replaces the first	std::sort(meters_.begin(), meters_.end(), [](const MeterChange& a, const MeterChange& b) { return a.bar < b.bar; });
 src/core/time.cpp	1	total	one tempo change per tick; a second one replaces the first	std::sort(tempos_.begin(), tempos_.end(), [](const TempoChange& a, const TempoChange& b) { return a.tick < b.tick; });
@@ -153,9 +155,10 @@ src/generators/textures/instrument_idioms.cpp	1	values	whole numbers	std::sort(p
 src/generators/textures/percussion_composition.cpp	1	values	whole numbers	std::sort(idx.begin(), idx.end());  // high to low
 src/generators/textures/percussion_composition.cpp	1	values	whole numbers	std::sort(steps.begin(), steps.end());
 src/generators/textures/rhythm_guide.cpp	1	values	whole numbers	for (auto& [pitch, v] : byPitch) std::sort(v.begin(), v.end());
-src/generators/textures/rhythm_guide.cpp	1	values	whole numbers	std::sort(bars.begin(), bars.end());
+src/generators/textures/rhythm_guide.cpp	2	values	whole numbers	std::sort(bars.begin(), bars.end());
 src/generators/textures/rhythm_guide.cpp	1	total	guide onsets are map keys, and free slots leave them out	std::sort(ev.begin(), ev.end(), [](const Ev& x, const Ev& y) { return x.t < y.t; });
 src/generators/textures/rhythm_guide.cpp	1	values	whole numbers	std::sort(onsets.begin(), onsets.end());
+src/generators/textures/rhythm_guide.cpp	1	values	whole numbers	std::sort(v.begin(), v.end());
 src/generators/tonal_motion.cpp	1	values	whole numbers	bool sameSet(std::vector<int> a, std::vector<int> b) { std::sort(a.begin(), a.end()); std::sort(b.begin(), b.end()); return a == b; }
 src/generators/voice_leading.cpp	1	values	pairs compared by both members	std::sort(ranked.begin(), ranked.end());
 src/mgl/compiler.cpp	1	values	whole numbers	std::sort(e.noteIds.begin(), e.noteIds.end());

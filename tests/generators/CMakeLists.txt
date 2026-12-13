@@ -387,3 +387,12 @@ target_link_libraries(drum_feel_check PRIVATE mg_core)
 mg_apply_flags(drum_feel_check)
 add_test(NAME engines.drum_feel COMMAND mg_core_tests drum_feel_check)
 set_tests_properties(engines.drum_feel PROPERTIES PASS_REGULAR_EXPRESSION "drum_feel_check: OK" TIMEOUT 300)
+# MG-3497: additive groupings by role, hat density, hats rewritten alone. Written, not run.
+mg_test_program(mg_core_tests additive_groupings_check core_standalone/additive_groupings_check.cpp)
+target_link_libraries(additive_groupings_check PRIVATE mg_core)
+mg_apply_flags(additive_groupings_check)
+add_test(NAME generators.additive_groupings_by_role COMMAND mg_core_tests additive_groupings_check roles)
+add_test(NAME generators.additive_counts_from_notes COMMAND mg_core_tests additive_groupings_check counts)
+add_test(NAME generators.additive_hats_rewrite_keeps_kicks COMMAND mg_core_tests additive_groupings_check hats)
+set_tests_properties(generators.additive_groupings_by_role generators.additive_counts_from_notes generators.additive_hats_rewrite_keeps_kicks
+                     PROPERTIES PASS_REGULAR_EXPRESSION "additive_groupings_check: OK" TIMEOUT 300)

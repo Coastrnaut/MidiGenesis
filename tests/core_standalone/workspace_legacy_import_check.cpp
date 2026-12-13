@@ -5,6 +5,7 @@
 // a canonical project exported back with projectText is byte-identical; journals go to a recovery branch.
 #include "mg_test_main.h"
 #include "mg_temp_dir.h"
+#include <algorithm>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -282,12 +283,34 @@ int checkJournal() {
     return 0;
 }
 
+// MG-3545: a song text becomes a workspace song; a line that cannot be read is in the report with its number.
+int checkSongText() {
+    const fs::path file = g_dir / "source.txt";
+    writeAll(file, "SONG \"Made up\"\nTEMPO 100\nMETRE 4/4\nPAT beat KIT\nkick X...X...\ngong X...\nSECTION \"Verse\" bars=2\n1-2 beat\nEND OF SONG\n");
+    auto source = readLegacy(u8(file), LegacyFormat::SongText);
+    CHECK(source.ok() && source->format == LegacyFormat::SongText);
+    const auto line = std::find_if(source->dropped.begin(), source->dropped.end(), [](const auto& d) { return d.where == "line 6"; });
+    CHECK(line != source->dropped.end());
+    MemoryWorkspaceStore store;
+    auto svc = WorkspaceService::create(store, "from text");
+    CHECK(svc.ok());
+    auto done = importLegacy(svc.value(), source.value(), std::nullopt, Actor::user());
+    CHECK(done.ok());
+    const auto song = svc->snapshot("main")->envelope.score;
+    CHECK(song.tracks.size() == 26 && song.sections.size() == 1 && song.sections[0].label == "Verse");
+    const fs::path diary = g_dir / "diary.txt";
+    writeAll(diary, "Today it rained.\n");
+    CHECK(CODE(readLegacy(u8(diary), LegacyFormat::SongText), "ws.import.read"));
+    return 0;
+}
+
 int checkFormats() {
     CHECK(legacyFormatForPath("a/b/Song.MGPROJ") == LegacyFormat::Project);
     CHECK(legacyFormatForPath("x.mid") == LegacyFormat::Midi && legacyFormatForPath("x.midi") == LegacyFormat::Midi);
     CHECK(legacyFormatForPath("p.mgl") == LegacyFormat::Mgl && legacyFormatForPath("p.json") == LegacyFormat::Mgl);
+    CHECK(legacyFormatForPath("songs/Source.TXT") == LegacyFormat::SongText);  // MG-3545
     CHECK(!legacyFormatForPath("recovery.mgj") && !legacyFormatForPath("noext"));
-    for (auto f : {LegacyFormat::Project, LegacyFormat::Midi, LegacyFormat::Mgl, LegacyFormat::Journal})
+    for (auto f : {LegacyFormat::Project, LegacyFormat::Midi, LegacyFormat::Mgl, LegacyFormat::Journal, LegacyFormat::SongText})
         CHECK(legacyFormatFromName(legacyFormatName(f)) == f);
     static_assert(kMaxReportedDrops == 200, "report bound is part of the contract");
     return 0;
@@ -299,7 +322,7 @@ MG_TEST_MAIN(workspace_legacy_import_core_check) {
     const mgtest::TempGuard tempGuard(g_dir);  // chore C49: removed on every exit, MG_KEEP_TEMP=1 keeps it
     fs::create_directories(g_dir);
     int rc = 0;
-    for (auto f : {checkFormats, checkDroppedPaths, checkProject, checkProjectUnknownFieldsAndCorruption, checkMidi, checkMgl, checkJournal})
+    for (auto f : {checkFormats, checkDroppedPaths, checkProject, checkProjectUnknownFieldsAndCorruption, checkMidi, checkMgl, checkJournal, checkSongText})
         if (f() != 0) rc = 1;
     std::error_code ec;
     fs::remove_all(g_dir, ec);

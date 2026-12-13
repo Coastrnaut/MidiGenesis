@@ -63,6 +63,7 @@ struct AssistantResult {
     std::vector<std::string> replaced;  // the written files that existed before
     bool cancelled = false;             // the overwrite confirmation was declined: nothing written
     std::string audioError;             // MIDI files are still written when audio rendering fails
+    std::string sharedChannels;         // channelConflictText when MIDI files were written; "" = nothing to say
 };
 
 using ConfirmReplace = std::function<bool(const std::vector<std::string>& existingRelative)>;

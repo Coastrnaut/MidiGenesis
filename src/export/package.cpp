@@ -19,8 +19,10 @@
 #include "midigenesis/core/file_names.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/export/fluidsynth.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/midi/song_marks.h"
+#include "midigenesis/theory/low_tuning.h"
 
 #include "bundle_recovery.h"
 
@@ -88,7 +90,7 @@ Result<WavReport> renderWav(const Composition& c, const std::string& path, const
     auto bytes = audio::encodeWav16(buf.value());
     if (auto st = midi::writeFileAtomic(path, bytes); !st) return st.error();
     auto d = audio::describe(buf.value());
-    return WavReport{path, buf.value().sampleRate, buf.value().seconds(), d.peakDbfs, d.clippedSamples, b.name()};
+    return WavReport{path, buf.value().sampleRate, buf.value().seconds(), d.peakDbfs, d.clippedSamples, b.nameFor(c, opt)};
 }
 
 // ---------------- MG-101 ----------------
@@ -107,7 +109,7 @@ Result<Composition> makeVariation(const Composition& base, const Variation& v, s
     ctx.timeMap = c.timeMap; ctx.key = c.key; ctx.chords = c.chords;
     int lo = 127, hi = 0;
     for (auto& n : t->notes) { lo = std::min(lo, n.pitch); hi = std::max(hi, n.pitch); }
-    const auto& inst = theory::defaultInstrumentFor(t->role);
+    const auto& inst = theory::roleRangeInSong(c, t->role, t->program);  // MG-3547
     if (lo > hi) { lo = inst.low; hi = inst.high; }
     std::vector<Note> fresh;
     for (auto& n : t->notes) if (n.locked) fresh.push_back(n);
@@ -1050,10 +1052,12 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     midi::SmfFile full = midi::compositionToSmf(heard, midi::SmfExportVersion::V3, &midiReport);
     if (opt.songMarks) midi::addSongMarks(heard, full);
     MG_TRY(writeBytes("full_composition.mid", marked(full)));
+    std::vector<std::string> formatNotes;
     if (opt.format0Midi) {
         auto one = midi::joinTracks(full, c.timeMap);
         if (!one) { cleanup(); return failed(one.error()); }
         MG_TRY(writeBytes("full_composition_format0.mid", marked(std::move(one.value()))));
+        if (std::string mixed = channelConflictText(heard); !mixed.empty()) formatNotes.push_back("full_composition_format0.mid: " + mixed);  // MG-3546 amendment 001
     }
     Json chords = Json::array();
     for (const auto& ch : c.chords) { Json e = Json::object(); e["start"] = static_cast<std::int64_t>(ch.start); e["duration"] = static_cast<std::int64_t>(ch.duration); e["symbol"] = ch.symbol; e["roman"] = ch.roman; chords.push(e); }
@@ -1219,6 +1223,7 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
             aboutEarlier.push_back("the replaced folder could not be fully removed; what is left is in '" + notRemoved + "'");
         }
     }
+    aboutEarlier.insert(aboutEarlier.end(), formatNotes.begin(), formatNotes.end());
     if (std::string kept = detail::keptCopiesNote(target.value(), notRemoved); !kept.empty()) aboutEarlier.push_back(std::move(kept));
     written.push_back("manifest.json");
     return BundleResult{pathToUtf8(finalDir), written, sha256Hex(manText), musicXml ? musicXml->unsupported : std::vector<std::string>{}, midiReport.describe(), std::move(dropReport), std::move(aboutEarlier),
