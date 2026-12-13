@@ -19,3 +19,5 @@ Tried by hand on 2026-12-13 with the built command line: a song with one planted
 was written and the song kept its hash. A song without notes gave F1 1. The tests were not run.
 
 Coverage 3 of 3 requirements. No constitution conflict. No open finding.
+
+Which test covers which half of a requirement: [amendments/001.md](amendments/001.md).

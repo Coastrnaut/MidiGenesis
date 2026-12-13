@@ -22,3 +22,5 @@ The documents of this feature were first written by script in one pass, and chec
 The window was not tried by hand, because no window may be opened on this machine tonight; code and tests were read. The tests were not run.
 
 Coverage 7 of 7 requirements. No constitution conflict. No open finding.
+
+Which test covers which half of a requirement: [amendments/001.md](amendments/001.md).
