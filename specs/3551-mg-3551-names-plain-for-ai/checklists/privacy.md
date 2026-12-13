@@ -31,3 +31,19 @@ All items were unticked and read again, against every place in src/ai and src/or
 
 Found: CHK001 was not met. The request for a region (src/orchestration/region_instructions.cpp) was not named in the spec; it is an assumption
 now. The other items are met.
+
+## Part 2: the requests that are really sent (2026-12-13)
+
+- [X] CHK009 Are the requests named that the program really sends? [Completeness, Spec FR-007]
+- [X] CHK010 Is stated what the default instruction may hold? [Clarity, Spec FR-006]
+- [X] CHK011 Is there a longest length for each kind of text? [Clarity, Spec FR-007]
+- [X] CHK012 Is stated what happens when two cleaned names are equal or empty? [Edge Case, Spec FR-008]
+- [X] CHK013 Is stated how an answer finds its track, and what happens to a name nobody has? [Completeness, Spec FR-008]
+- [X] CHK014 Is stated that requests for plain names do not change? [Measurability, Spec FR-009]
+- [X] CHK015 Is a withheld name covered in its cleaned form? [Coverage, Spec FR-010]
+- [X] CHK016 Are the exceptions named (the plan text, the person's own words)? [Scope, Spec Assumptions]
+- [X] CHK017 Is an answer that comes in after a track was renamed covered? [Edge Case, Spec Edge Cases]
+
+Review 2026-12-13, each item read against the spec: CHK009 to CHK011 and CHK014 to CHK016 met as written. CHK012 was met only after the edge case of a
+track without a name was told apart from the overview's rule. CHK013 met: an unknown name is refused as before (contracts/sent-names.md). CHK017 was
+not met; the edge case of a renamed track was added.

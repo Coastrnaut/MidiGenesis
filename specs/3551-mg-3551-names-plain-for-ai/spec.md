@@ -81,12 +81,13 @@ A musician opens a file from the internet, marks some bars and asks the AI to ch
 
 ### Edge Cases
 
-- A track without a name, or with control characters only: it is "track #<number>".
+- A track without a name, or with control characters only, in a request of User Story 3: it is "track #<number>".
+- A track is renamed while the AI works: the song has moved on, so the answer meets the existing check for an outdated song and is not applied blindly.
 - A plain name that looks like a cleaned one ("Lead #12"): the plain one keeps it, the cleaned one gets one more number.
 - Two tracks with the same plain name: as before, the names are equal and an answer for them is refused as unclear.
 - A key, a roman numeral or a chord name with a line break from a project file: one line, at most 64 bytes.
 - The person does not share track names: the cleaned name is replaced by the role name like the raw one.
-- A name of control characters only: a track is named by its role and number; a section name is empty.
+- A name of control characters only in the overview: a track is named by its role and number; a section name is empty.
 - A secret or private word at the place of the cut: it is replaced before the name is cut.
 - A name that is not valid UTF-8: it is read as Latin-1.
 
@@ -100,7 +101,6 @@ A musician opens a file from the internet, marks some bars and asks the AI to ch
 - **FR-003**: Private words and secrets MUST be replaced before a name is cut.
 - **FR-004**: The notes MUST NOT be taken away, and the names in the song MUST NOT change.
 - **FR-005**: A track whose name is withheld by the person's choice MUST stay withheld.
-
 - **FR-006**: The default instruction of a right-click action MUST be made of the action, the bars and the roles of the tracks only.
 - **FR-007**: In the request for a region, the task of an AI role with its summary, and the answers of the musical tools inside the program and for
   outside assistants, each name, key, roman numeral and chord name of the song MUST be one line without control characters. A track name has at most
@@ -114,7 +114,6 @@ A musician opens a file from the internet, marks some bars and asks the AI to ch
 ### Key Entities
 
 - **Sent track name**: the name under which a request names a track: the name itself when it is plain, else the cleaned name with the number.
-
 - **Name for the AI**: the cleaned form of a name, made when the text for the AI is made.
 
 ## Success Criteria
