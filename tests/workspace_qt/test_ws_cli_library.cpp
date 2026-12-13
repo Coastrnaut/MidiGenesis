@@ -48,6 +48,15 @@ private slots:
         QVERIFY(list.err.find("ws.library.corrupt") != std::string::npos);
         QCOMPARE(bytesOf(index_), damaged);
 
+        // The other commands that read the library report the damage too and change nothing.
+        const std::string someId = "00000000-0000-4000-8000-000000000001";
+        for (const char* verb : {"resolve", "forget"}) {
+            const Out other = runCli({"library", verb, someId, "--index", u8(index_)});
+            QVERIFY2(other.code == mg::wscli::kExitIo && other.err.find("ws.library.corrupt") != std::string::npos, other.err.c_str());
+        }
+        QCOMPARE(runCli({"library", "opened", u8(QDir(rootA_).filePath("one.mgworkspace")), "--index", u8(index_)}).code, mg::wscli::kExitIo);
+        QCOMPARE(bytesOf(index_), damaged);
+
         // None of the folders exists: refused, and nothing is copied.
         QCOMPARE(runCli({"library", "rebuild", "--index", u8(index_), "--root", u8(tmp_.filePath("gone"))}).code, mg::wscli::kExitIo);
         QVERIFY(copies().isEmpty());

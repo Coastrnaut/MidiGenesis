@@ -16,3 +16,11 @@ Read-only check of spec, plan and tasks on 2026-12-13.
 | A text can match across two words ("kpo" in "k pop") | low | Accepted and written in research R2. |
 
 Coverage 6 of 6 requirements. No constitution conflict. No open critical finding.
+
+## Second analysis (2026-12-13, this feature alone)
+
+| Finding | Severity | Result |
+|---|---|---|
+| FR-006 (order) and the spelling `LO_FI` in SC-001 had no check | medium | The test compares the lines and their order, and all four spellings. |
+
+Every requirement has a task. No constitution conflict. No open critical finding.

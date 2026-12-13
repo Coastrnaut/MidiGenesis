@@ -99,6 +99,11 @@ foreach(role piano winds drums bass)
         message(FATAL_ERROR "--instruments 'grand piano, flute': no ${role} part in:${roles}")
     endif()
 endforeach()
+# A part that --strategy names joins the song although --instruments leaves it out.
+generate(joined --instruments flute --strategy piano=at_waltz)
+if(NOT OUT MATCHES "track piano strategy=at_waltz")
+    message(FATAL_ERROR "--instruments flute --strategy piano=at_waltz makes no piano part:\n${OUT}")
+endif()
 
 # Every option that the help text of generate names is known: none is answered with "unknown option".
 execute_process(COMMAND "${EXE}" generate --help OUTPUT_VARIABLE help ERROR_VARIABLE err)
@@ -149,5 +154,6 @@ expect_refused(5 "" --duration 1201)
 expect_refused(5 "" --layers 1)
 expect_refused(5 "" --layers 33)
 expect_refused(5 "" --tuning no_such_tuning)
+expect_refused(5 "imitate" --mood "in the style of Mozart")
 expect_refused(5 "kazoo" --instruments piano,kazoo)
 message(STATUS "generate_meter_duration: OK")

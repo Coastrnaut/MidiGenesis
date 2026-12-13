@@ -19,3 +19,12 @@ Read-only check of spec, plan and tasks on 2026-12-13.
 | A backup opens the original for writing, so lock and side files may change | medium | SC-002 speaks of the restore; the assumption names the rest. |
 
 Coverage 9 of 9 requirements. No constitution conflict. No open critical finding.
+
+## Second analysis (2026-12-13, this feature alone)
+
+| Finding | Severity | Result |
+|---|---|---|
+| FR-009 (transcripts stay out of an archive) has no check through this command | low | The command uses the default of the archive function, which `test_workspace_archive` covers; no option can change it. |
+| The identity of a restored song was not stated | medium | Stated in the clarifications; the command prints it. |
+
+Every requirement has a task. No constitution conflict. No open critical finding.

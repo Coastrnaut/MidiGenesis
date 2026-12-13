@@ -20,3 +20,12 @@ Read-only check of spec, plan and tasks on 2026-12-13.
 | Profiles and prompts in 6/8 keep the old counting | medium | Changing stored songs is an owner decision; named in the assumptions. |
 
 Coverage 9 of 9 requirements. No constitution conflict. No open critical finding.
+
+## Second analysis (2026-12-13, this feature alone)
+
+| Finding | Severity | Result |
+|---|---|---|
+| FR-006 asked for a failing test; a missing flag stops the build earlier | low | Wording of FR-006 corrected. |
+| `--instruments` with `--strategy` and the refusal of an artist had no check | medium | Both added to the command test. |
+
+Every requirement has a task. No constitution conflict. No open critical finding.

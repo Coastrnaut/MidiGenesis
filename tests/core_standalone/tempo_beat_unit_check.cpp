@@ -65,6 +65,12 @@ MG_TEST_MAIN(tempo_beat_unit_check) {
         check(!ai::compilePrompt(text).tempo, std::string("prompt '") + text + "' states no tempo");
     }
 
+    // Two tempos in one text: a prompt takes the first and says so, a brief prefers the one with "bpm" (as before MG-1408).
+    const std::string two = "dotted quarter = 60, later 120 bpm";
+    const ai::ConstraintSet prompt = ai::compilePrompt(two);
+    check(is(prompt.tempo, 90) && prompt.conflicts.size() == 1, "a prompt takes the first of two tempos and names the conflict");
+    check(is(composer::tempoFromText(two), 120), "a brief prefers the tempo with bpm: " + show(composer::tempoFromText(two)));
+
     // The tempo field of a brief wins over its text.
     composer::SongBrief brief;
     brief.prompt = "a jig, dotted quarter = 60";
