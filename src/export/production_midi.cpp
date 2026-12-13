@@ -879,7 +879,7 @@ Result<ProductionResult> exportProductionMidi(const Composition& c, const std::s
     if (!fs::is_directory(parent, ec)) {
         if (!opt.createFolders) return R::fail("production.no_parent", "destination directory does not exist: " + parentDir);
         if (!missingFolders(parent, missing) || missing.empty())
-            return R::fail("production.no_parent", "the destination folder cannot be made, a part of the path is not a folder: " + parentDir);
+            return R::fail("production.no_parent", "the destination folder cannot be made, a part of the path is a file or the drive does not exist: " + parentDir);
     }
     if (auto st = hasMusic(c, opt); !st) return st.error();
     const std::string name = safeFileName(opt.name.empty() ? c.title : opt.name);
@@ -931,8 +931,8 @@ Result<ProductionResult> exportProductionMidi(const Composition& c, const std::s
         if (ec) return R::fail("production.io", "cannot make the destination folder: " + ec.message());
     }
     fs::create_directories(staging / "stems", ec);
-    if (ec) return R::fail("production.io", "cannot create staging folder: " + ec.message());
     auto cleanup = [&] { std::error_code e2; fs::remove_all(staging, e2); };
+    if (ec) { cleanup(); return R::fail("production.io", "cannot create staging folder: " + ec.message()); }
 
     ProductionResult res;
     auto write = [&](const std::string& rel, const std::vector<std::uint8_t>& bytes) -> Status {
