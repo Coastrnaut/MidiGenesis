@@ -34,7 +34,8 @@ Each place asks `lockViolations` first, with its old words, then `checkHeardAsBe
 | every stored change except undo, redo, restore | `src/workspace/service.cpp` | `ws.service.locked` |
 | a lock change that also changes how the bars are heard | same | `ws.service.lock_change_content` |
 | manual edit of a version (MIDI brought back in) | `src/workspace/envelope.cpp` | `ws.envelope.locked` |
-| plain and resolved merge | `src/workspace/selective_merge.cpp`, `merge_conflicts.cpp` | `ws.merge.locked` |
+| plain merge (added by another agent, see D8) | `src/workspace/selective_merge.cpp` | item `locked`, then `ws.merge.locked` |
+| resolved merge | `src/workspace/merge_conflicts.cpp` | `ws.merge.locked` |
 | a role's stored result | `src/workspace/request_journal.cpp` | `ws.journal.invalid` |
 | workbench and `mgl.compile_candidate` draft | `src/workspace/workbench_bridge.cpp` | `ws.service.locked` |
 | role state (not when it goes back to an earlier state) | `src/orchestration/state.cpp` | `orch.state.lock_violation` |
@@ -65,6 +66,25 @@ The bars it unlocks are taken from the base version. With the lock marks of the 
 ### D7 What the person reads
 
 `describeLockViolations` and the old texts stay. The new text is the contract of MG-3558 with "unlock it, change and lock again".
+
+### D8 Merges
+
+The merged song is the target's song with the items that were taken, so tempo, metre and key never change. What can change is a track item, which holds the controllers, bends and the instrument. New function in `lock_check.h`:
+
+`bool trackHeardOtherwise(const Composition& current, const Track& incoming);`
+
+It is true when putting the incoming track's settings and controllers (not its notes) on the track of the same id lets locked bars of `current` be heard differently, or changes controllers inside them.
+
+`src/workspace/selective_merge.cpp` is being edited for MG-3559, so the agent there adds these two calls, after the function is merged:
+
+1. In `selectiveMerge`, step 1 "Track headers", the last argument of `decide(MergeItemKind::Track, ...)` becomes
+   `(c.track && c.track->locked) || controlsLocked || (c.track && i.track && orch::trackHeardOtherwise(current.score, *i.track))`.
+   `conflictRows` then offers "keep current" only, because the reason is "locked".
+2. In step 5, directly after the `orch::lockViolations(current.score, out.proposed.score)` check:
+   `if (auto st = orch::checkHeardAsBefore(current.score, out.proposed.score); !st.ok()) return Error{"ws.merge.locked", st.error().message};`
+   with `#include "midigenesis/orchestration/lock_check.h"`.
+
+Until then the service refuses such a merge as a whole when it is stored. Tests of the two calls come with them; they are named in tasks.md.
 
 ## Project Structure
 

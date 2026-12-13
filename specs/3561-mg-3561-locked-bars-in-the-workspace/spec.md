@@ -15,6 +15,8 @@ MG-3558 made the commands that write files refuse a change that lets locked bars
 The lead named five points to settle. Answered from the code and the lead's order, without asking further:
 
 - Q: Is a merge an old state or a new change? → A: A new change. Only undo, redo and restore go back to a state the person already had.
+- Q: Is a whole merge refused because of one such change? → A (lead): No. Where the change is an item of its own, the item is a conflict with "keep current" as the only answer, as for other locked items, and the rest merges. The whole merge is refused only where that isn't possible, and the text names the bars.
+- Q: Which items can that be today? → A: Only a track with other controllers, bends or instrument. A merge never brings over tempo, metre or key: the result keeps those of the version it lands on.
 - Q: Does the text of a refusal that exists today change? → A: No. A change of locked notes, chords or events is refused with the words it has now. The new words come only where today nothing is said.
 - Q: What does a compiled plan in the workspace do with controllers? → A: It keeps none, as in the commands, so its refusal has the words of MG-3558 for that.
 - Q: How is "unlock one of two" stored, when the stored list of locks holds names only? → A: The stored list keeps its form, so stored fingerprints stay. Which of the two changed is read from the two versions: same name, same first bar, same length.
@@ -34,7 +36,8 @@ A person has locked the Chorus in a song workspace. Whatever is stored afterward
 
 1. **Given** a song with Chorus (bars 5-8) locked, **When** a key change at bar 3 that still holds in bar 5 is stored, **Then** it is refused, the text names the Chorus, bars 5-8, the key and bar 5, and the song keeps its version.
 2. **Given** the same song, **When** a key change at bar 3 comes with the old key again at bar 5, **Then** it is stored.
-3. **Given** the same song, **When** an AI role proposes, or a merge would bring in, another tempo in bar 6, **Then** it is refused before a proposal or draft branch is stored.
+3. **Given** the same song, **When** an AI role proposes another tempo in bar 6, **Then** it is refused before a proposal or draft branch is stored.
+3a. **Given** the same song and another branch in which the Lead has a new volume at bar 1 and new notes in bar 12, **When** that branch is merged, **Then** the notes come over, and the track's settings are shown as locked with "keep current" as the only answer.
 4. **Given** the same song, **When** the tempo changes only from bar 9 on, **Then** it is stored.
 
 ---
@@ -86,10 +89,11 @@ A song has two sections called "Chorus". Locking, unlocking, showing and guardin
 
 ### Functional Requirements
 
-- **FR-001**: The workspace MUST refuse every new change after which locked bars of the version it builds on are heard differently. New changes are: an edit by a person, a compiled plan, a proposal of a role, an approval, a merge, a change of constraints and a lock change, on every branch.
+- **FR-001**: The workspace MUST refuse every new change after which locked bars of the version it builds on are heard differently. New changes are: an edit by a person, a compiled plan, a proposal of a role, an approval, a change of constraints and a lock change, on every branch.
+- **FR-001a**: In a merge, an incoming track whose controllers, bends or instrument would let locked bars be heard differently MUST be a conflict with the reason "locked" and "keep current" as the only answer, and everything else MUST merge. When the merged song as a whole would still let locked bars be heard differently, the merge MUST be refused and the text MUST name the bars.
 - **FR-002**: The refusal MUST come before a version, proposal, candidate or draft branch is stored, also where a place checks locks ahead of the workspace: role results, proposals and candidates, plain and resolved merges, recorded takes, workbench drafts, repairs, templates and AI tools with a song workspace.
 - **FR-003**: Undo, redo and restore MUST NOT be refused by this rule. Opening, checking and exporting a stored project MUST NOT apply it.
-- **FR-004**: The text of a refusal MUST name the lock, its bars, what would be heard differently and from which bar, and what can be done: unlock it, change and lock again (this is three steps); or give the old value back where the locked bars begin, when the change begins before them.
+- **FR-004**: The text of a refusal MUST name the lock, its bars, what would be heard differently and from which bar, and what can be done: unlock it, change and lock again (this is three steps); or give the old value back where the locked bars begin, when the change begins before them. Where the one who reads it can't unlock (a role or an AI tool), the words "leave it out of the change" MUST be there as well.
 - **FR-004a**: A refusal that exists today MUST keep its words and its code.
 - **FR-005**: The rule, its bars and its words MUST come from one shared function, used by the workspace and by the commands of MG-3558. What is in force at a bar (key, tempo, metre, controller) MUST mean the same for a change on the harmony lane that begins before the locked bars.
 - **FR-006**: A lock change MUST stay free of content: when it unlocks bars and lets them be heard differently in one step, it MUST be refused with "unlock first, then edit".
@@ -110,12 +114,22 @@ A song has two sections called "Chorus". Locking, unlocking, showing and guardin
 - **SC-001**: For each kind of new change of FR-001, one planted key change under locked bars is refused and leaves the version, the proposals and the branches as they were.
 - **SC-002**: For undo, redo and restore, one such change that is already stored can be crossed in both directions.
 - **SC-003**: Ten projects without locks get the same versions and fingerprints from the program before and after this feature, compared by hand.
+- **SC-003a**: A merge with one such track and ten other changes brings over the ten.
 - **SC-004**: For each place of FR-007 to FR-009, a song with two sections of one name is handled without acting on the wrong one.
+
+## Tests whose expectation changes
+
+None found by reading. Searched were the tests that lock a section or a region (40 files). Those that then change tempo, metre, key or controllers either do it outside the locked bars (`section_lock_notes_check`, `region_locks_check`: an event at the first tick after them), call the older rule directly, which stays as it is, or expect a refusal already. Not proven by a run.
+
+## Finding, not changed here
+
+A merge leaves out tempo, metre and key changes of the incoming branch and doesn't say so. With locked bars this is safe; without them a person may miss the change.
 
 ## Assumptions
 
 - The program offers the way out in words. It does not trim a change by itself: leaving bars out silently would store something the person did not ask for. Accepting a proposal for chosen bars only exists already and passes when the old value is given back.
 - A merge is a new change: it brings together two states the person never had together.
+- In a merge a track's name, instrument, volume setting and controllers are one item, so "keep current" keeps all of them.
 - Places that use a section name without a lock or a guard (a section to evaluate, a clip by section, a theme in a section, the list of changed sections) stay as listed in MG-3558.
 - The settings of a track that isn't locked (its instrument, volume or pan setting as a whole) stay outside, as in MG-3558.
 - Limits of MG-3558 hold here too: values are compared per track, not per shared MIDI channel, and a note that only rings through a held pedal counts as silent.
