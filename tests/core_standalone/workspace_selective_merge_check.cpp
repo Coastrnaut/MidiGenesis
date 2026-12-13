@@ -1171,6 +1171,7 @@ int checkNewNumbersAreFollowed() {
 
 int checkRememberedNumbersText() {
     Composition c = song(1);
+    c.nextId = 100;
     CHECK(rememberedNumbers(c).empty());
     const RememberedNumbers two{{"rev_a", {{5, 50}, {6, 51}, {7, 52}, {9, 60}}}, {"rev_b", {}}};
     rememberNumbers(c, two);
@@ -1182,6 +1183,46 @@ int checkRememberedNumbersText() {
         c.metadata[kMergeNumbersKey] = bad;
         CHECK(rememberedNumbers(c).empty());
     }
+    return 0;
+}
+
+// Each text can be read but cannot be right. The good entry beside it still counts.
+int checkRememberedNumbersThatCannotBeRight() {
+    Composition c = song(1);
+    c.nextId = 100;
+    const auto only = [&](const std::string& ranges) {
+        c.metadata[kMergeNumbersKey] = "{\"rev_bad\":" + ranges + ",\"rev_good\":[[5,50,2]]}";
+        return rememberedNumbers(c) == RememberedNumbers{{"rev_good", {{5, 50}, {6, 51}}}};
+    };
+    CHECK(only("[[5,60,3],[20,62,1]]"));                  // 62 twice
+    CHECK(only("[[5,100,1]]") && only("[[5,98,3]]"));     // the song has no number 100 yet
+    CHECK(only("[[9223372036854775807,50,2]]"));          // beyond the largest number
+    CHECK(only("[[5,9223372036854775807,2]]"));
+    CHECK(only("[[5,60,2],[6,70,1]]"));                   // 6 twice
+    c.nextId = 40000000;
+    CHECK(only("[[1,1000000,600000],[700000,2000000,600000]]"));  // more than 1,000,000 numbers in one entry
+    std::string many = "{";
+    for (int k = 0; k < 30; ++k) many += (k ? "," : "") + std::string("\"rev_") + std::to_string(10 + k) + "\":[[1,2,100000]]";
+    c.metadata[kMergeNumbersKey] = many + "}";
+    std::size_t total = 0;
+    for (const auto& [version, numbers] : rememberedNumbers(c)) total += numbers.size();
+    CHECK(total == 1000000);  // the first ten entries
+    return 0;
+}
+
+// The organ was left out of a merge and has a remembered number here. A track of a third version that happens to have that number gets
+// another one, so that the organ can still come later.
+int checkLeftOutNumberIsNotGivenAway() {
+    Composition base = song(2);
+    Composition here = base, there = base;
+    here.nextId += 20;
+    rememberNumbers(here, {{"rev_x", {{there.nextId, base.nextId + 10}}}});
+    there.nextId += 10;
+    addTrack(there, "Flute", 3, 72, 6);
+    const StagedMerge staged = mergeOf(base, here, there);
+    const mg::Track* flute = named(staged.proposed.score, "Flute");
+    CHECK(staged.clean() && sameMusic(flute, there.tracks[2]) && flute->id >= here.nextId);
+    for (const mg::Note& n : flute->notes) CHECK(n.id >= here.nextId);
     return 0;
 }
 
@@ -1563,7 +1604,8 @@ MG_TEST_MAIN(workspace_selective_merge_core_check) {
     if (checkOneQuestionPerTrack() || checkKeepingATrack() || checkBringingATrackBack()) return 1;
     if (checkMovedNoteAndBase() || checkNoteAnswerBeforeTrack() || checkTrackKeepsItsNotes() || checkBarsAndMovedNotes()) return 1;
     if (checkOnlyUsableAnswers() || checkNoteAgainstTrackAnswer() || checkTypedValueNextToLocks() || checkRemovedTracksAgainstOracle()) return 1;
-    if (checkNewNumbersAreFollowed() || checkRememberedNumbersText()) return 1;
+    if (checkNewNumbersAreFollowed() || checkRememberedNumbersText() || checkRememberedNumbersThatCannotBeRight()) return 1;
+    if (checkLeftOutNumberIsNotGivenAway()) return 1;
     if (checkBothAddedATrack() || checkTrackMeetsNote() || checkChannelsOfAddedTracks() || checkOneSidedAdditionsStayAsTheyWere()) return 1;
     if (checkAddedTrackOfAPartialMerge() || checkSameTrackInBoth() || checkAdditionsAgainstOracle()) return 1;
     if (checkMergeAgain() || checkChosenTrackAfterTwoMerges() || checkUnreadableNumbers()) return 1;
