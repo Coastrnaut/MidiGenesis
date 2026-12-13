@@ -7,10 +7,5 @@ mg_add_repo_check(NAME governance.research_ledger_schema CHECK research-records 
 # MG-3445: source notes and file names of the research rules files.
 mg_add_repo_check(NAME governance.research_rules_sources CHECK research-records ARGS --part rules
     PASS_REGULAR_EXPRESSION "research rules: OK, [0-9]+ rules files")
-# MG-3446: conventions of the literature and screening registers; known old breaks are listed in
-# tests/repo_check/research_registers_known.tsv.
-mg_add_repo_check(NAME governance.research_registers CHECK research-records ARGS --part registers
-    PASS_REGULAR_EXPRESSION "research registers: OK, [0-9]+ claim records")
-# MG-3447: form of the wording proposals in the research review files.
-mg_add_repo_check(NAME governance.research_proposals CHECK research-records ARGS --part proposals
-    PASS_REGULAR_EXPRESSION "research proposals: OK, [0-9]+ of [0-9]+ review files")
+# MG-3446, MG-3447: the parts `registers` and `proposals` have no test of their own here. The literature records they
+# read are kept on branch research/paper, and research runs both parts there. Their planted cases run in the self-test.

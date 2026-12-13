@@ -639,6 +639,7 @@ Json requestJsonImpl(const gen::ComposeRequest& r) {
     if (r.key) { Json k = Json::object(); k["tonic"] = r.key->tonic; k["scale"] = r.key->scale; j["key"] = k; }
     j["meter"] = Json(JsonArray{Json(r.meterNumerator), Json(r.meterDenominator)});
     j["form"] = r.form;
+    if (r.totalBars) j["totalBars"] = *r.totalBars;  // MG-1395
     Json secs = Json::array();
     for (const auto& s : r.sections) { Json e = Json::object(); e["label"] = s.label; e["type"] = s.type; e["bars"] = s.bars; e["energy"] = s.energy; secs.push(e); }
     j["sections"] = secs;
@@ -653,6 +654,7 @@ gen::ComposeRequest requestFromImpl(const Json& j) {
     if (j.contains("key")) r.key = KeySignature{static_cast<int>(j["key"]["tonic"].asInt()), j["key"]["scale"].asString()};
     if (j["meter"].size() == 2) { r.meterNumerator = static_cast<int>(j["meter"].asArray()[0].asInt()); r.meterDenominator = static_cast<int>(j["meter"].asArray()[1].asInt()); }
     r.form = j["form"].asString();
+    if (j.contains("totalBars")) r.totalBars = static_cast<int>(j["totalBars"].asInt());
     for (const auto& s : j["sections"].asArray()) r.sections.push_back({s["label"].asString(), s["type"].asString(), static_cast<int>(s["bars"].asInt()), s["energy"].asDouble()});
     for (const auto& ro : j["roles"].asArray()) { auto x = roleFromName(ro.asString()); if (x) r.roles.push_back(x.value()); }
     for (const auto& [k, v] : j["strategyOverride"].asObject()) { auto x = roleFromName(k); if (x) r.strategyOverride[x.value()] = v.asString(); }
@@ -906,7 +908,7 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     MG_TRY(writeText("chord_progression.json", chordDoc.dump(1) + "\n"));
     MG_TRY(writeText("composition.json", toJson(c).dump(1) + "\n"));
     for (std::size_t i = 0; i < c.tracks.size(); ++i) {
-        char idx[8]; std::snprintf(idx, sizeof idx, "%02zu", i + 1);
+        char idx[24]; std::snprintf(idx, sizeof idx, "%02zu", i + 1);
         MG_TRY(writeBytes("tracks/" + std::string(idx) + "_" + safeFileName(c.tracks[i].name.empty() ? roleName(c.tracks[i].role) : c.tracks[i].name) + ".mid", trackFile(c, i, mark)));
     }
     std::vector<std::pair<std::string, midi::SmfExportReport>> midiReports{{"full_composition.mid", midiReport}};  // MG-648

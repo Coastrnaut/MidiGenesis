@@ -30,14 +30,14 @@ who use or build MidiGenesis stays in [docs/](../../README.md).
 |---|---|
 | [autocreator.md](autocreator.md) | Active AutoCreator plan: Round 6 plus its amendments; the Round 7 entries are the "Round 7" phases of section 7. Older plans are in `rounds/archive/`. |
 | [benchmarks/](benchmarks/) | Round 1 baseline and audit, Round 2 comparative tuning, performance baseline data. |
-| [licenses-review/](licenses-review/) | Packaging review, license review register, `distribution-claims.json` (read by the distribution check). |
+| [licenses-review/](licenses-review/) | Packaging review, license review register, `distribution-claims.json` (read by the distribution check). 2026-12-12: the packaging evidence files are lost; eleven claims must be proven again before any release. |
 | [metrics-studies/](metrics-studies/) | Metric validity study (data and write-up), baseline audit, Round 2 metric families. |
 | [owner-tools/](owner-tools/) | Owner-only helpers: a Hyper-V clean-VM script and DAW import checks (REAPER script, Ableton check). |
 | [process/](process/) | Regression gates and CI evidence process (MG-570). |
 | [protocol/](protocol/) | Preregistrations v1/v2, protocol index, prompt sets (tuning and holdout), blind-listening procedure, human-study status (not run). |
 | [release/](release/) | Release readiness, quality gate, final reconciliation (scope, record, JSON), offline regression, packaging, CI verdicts. Release is on hold. |
 | [reports/](reports/) | Generated feature evidence index, Round 1 final report, measured performance record. |
-| [research/](research/) | Source register: [source-register.md](../../../tools/repo_check/data/research/source-register.md) (readable) and `register/` (one JSON per source in `register/sources/`, one per feature in `register/feature-map/`; keep the feature-map stubs, tools read them), Round 2 research and backlog, research-session runbook. The old single `sources.json` was split into `register/` (c3305b025); older notes that name `research/sources.json` mean `register/sources/`. |
+| [research/](research/) | Source register: [source-register.md](../../../tools/repo_check/data/research/source-register.md) (readable) and `register/` (one line per source in `register/sources.jsonl`, one per feature in `register/feature-map.jsonl`; keep the feature lines, tools read them), Round 2 research and backlog, research-session runbook. Older notes that name `research/sources.json`, `register/sources/` or `register/feature-map/` mean these two files; `register/header.json` names the last commit with one file per record. |
 | [rounds/](rounds/) | One folder per round (below). |
 | [security/](security/) | Security trust summary, threat model (generated from `threat-register.json`), threat register. |
 

@@ -8,6 +8,7 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <tuple>
 #include <vector>
 
@@ -37,6 +38,11 @@ struct DecompileResult {
 };
 
 DecompileResult decompile(const Composition& c);
+// MG-1398: the same for a project that carries the plan it was compiled from (mg::projectPlan). When that plan, compiled
+// with the project's recorded seed, gives exactly the project's song, the plan itself is the result, with its ENGINEs,
+// THEMEs and harmony names. Otherwise (the song was edited, or other compile options were used) the result is
+// decompile(c) with the note mgl.decompile.plan_not_used in front.
+DecompileResult decompile(const Composition& c, std::string_view plan);
 // Imports Standard MIDI File bytes with midi::readSmf + smfToComposition, then decompiles. Malformed input: mgl.decompile.midi.
 DecompileResult decompileMidi(const std::vector<std::uint8_t>& smfBytes);
 

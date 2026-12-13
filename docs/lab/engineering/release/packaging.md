@@ -9,6 +9,11 @@ announcement. The current engineering verdict per area is in the [release readin
 (MG-571); the record of distribution claims and owner decisions is the
 [packaging review](../licenses-review/packaging-review.md) (MG-299).
 
+**2026-12-12: the evidence files named here are lost; the claims must be proven again before any release.** This
+means the packaging evidence of MG-299 and MG-579; there is no backup. The eleven claims that used it, and what would
+prove each one, are in the [claim register](../licenses-review/distribution-claims.json). `mg_repo_check distribution`
+refuses a package until they are proven again, so that command in section 1 fails for now.
+
 ## 1. Building the package
 
 The package is an install tree plus a ZIP made from it (no installer, no code signing). From a Release build:
@@ -44,6 +49,9 @@ SoundFonts, libprojectM and presets, GLEW, model weights, API keys or key files,
 transcripts, `opengl32sw.dll`, `d3dcompiler_47.dll`, unused SQL drivers.
 
 ### Staged package check (2026-12-05)
+
+**No evidence file of this check is kept** (searched 2026-12-12). The text below is the only record of it, and it proves no
+claim. The same checks must be run again on a new package.
 
 The Round 3 known gaps are closed. A package was staged from main `abe6b4e40` (Qt 6.11.1, MSVC x64) on the development
 host and checked with the commands of section 1:
@@ -114,7 +122,7 @@ The MIT license of the original code is unchanged.
   System32, passed on the development host for the package staged on 2026-12-05 (section 2; Qt and toolchain removed
   from PATH). That is not a clean machine.
 - `mg_repo_check sbom --package` and `mg_repo_check distribution` (CTest `governance.sbom`, `governance.distribution`)
-  passed for the same staged package; they must be re-run on a freshly staged package from the gated release commit
+  were reported as passed for the same staged package, but no log is kept and this proves no claim; they must be re-run on a freshly staged package from the gated release commit
   before any release (last section).
 
 ## Owner-only checks

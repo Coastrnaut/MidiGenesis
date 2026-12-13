@@ -25,4 +25,9 @@ if(MIDIGENESIS_BUILD_QT)
                 $<TARGET_FILE:midigenesis_ws> "${CMAKE_CURRENT_BINARY_DIR}/ws_compose_cli")
     set_tests_properties(workspace.ws_compose_cli PROPERTIES PASS_REGULAR_EXPRESSION "compose_cli_check: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1399: a song composed from a brief is named after the brief.
+    add_test(NAME cli.compose.title_from_brief COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>"
+             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/compose_title" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/compose_title_from_brief.cmake")
+    set_tests_properties(cli.compose.title_from_brief PROPERTIES TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()

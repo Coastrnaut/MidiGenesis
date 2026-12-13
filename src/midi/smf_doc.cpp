@@ -10,6 +10,7 @@
 #include <map>
 #include <numeric>
 #include <set>
+#include <string_view>
 #include <tuple>
 
 #include "midigenesis/midi/smf.h"
@@ -705,6 +706,128 @@ Result<std::vector<std::uint8_t>> writeControl(std::int64_t tempoUsec, int num, 
     Bytes out;
     chunk(out, "MThd", head);
     chunk(out, "MTrk", body);
+    return out;
+}
+
+// ---- one cell of a song file (MG-3436) ----
+
+namespace {
+
+// A bar number 1..kMaxScopeBar written with digits only; 0 otherwise.
+int barNumber(std::string_view t) {
+    int v = 0;
+    const auto r = std::from_chars(t.data(), t.data() + t.size(), v);
+    const bool digits = !t.empty() && t[0] >= '0' && t[0] <= '9' && r.ec == std::errc{} && r.ptr == t.data() + t.size();
+    return digits && v >= 1 && v <= kMaxScopeBar ? v : 0;
+}
+
+}  // namespace
+
+Result<BarScope> parseBarScope(const std::string& text) {
+    const std::string why = "'" + text + "' is not TRACK:BAR or TRACK:FIRST-LAST with bars counted from 1";
+    const std::size_t colon = text.rfind(':');
+    if (colon == std::string::npos || colon == 0) return Result<BarScope>::fail("smf.scope.syntax", why);
+    const std::string_view bars = std::string_view(text).substr(colon + 1);
+    const std::size_t dash = bars.find('-');
+    BarScope s;
+    s.track = text.substr(0, colon);
+    s.from = barNumber(bars.substr(0, dash));
+    s.to = dash == std::string_view::npos ? s.from : barNumber(bars.substr(dash + 1));
+    if (s.from == 0 || s.to < s.from) return Result<BarScope>::fail("smf.scope.syntax", why);
+    return s;
+}
+
+std::string barScopeText(const BarScope& s) {
+    std::string out = s.track + ":" + std::to_string(s.from);
+    if (s.to != s.from) out += "-" + std::to_string(s.to);
+    return out;
+}
+
+Result<CellTicks> locateCell(const Doc& d, const BarScope& s) {
+    CellTicks cell;
+    std::size_t found = 0;
+    for (std::size_t i = 0; i < d.tracks.size(); ++i)
+        if (d.tracks[i].name == s.track) {
+            cell.track = i;
+            ++found;
+        }
+    if (found == 0) return Result<CellTicks>::fail("smf.scope.unknown_track", "the file has no track named '" + s.track + "'");
+    if (found > 1) return Result<CellTicks>::fail("smf.scope.ambiguous_track", "the file has " + std::to_string(found) + " tracks named '" + s.track + "'");
+    if (s.from < 1 || s.to < s.from || s.to > kMaxScopeBar)
+        return Result<CellTicks>::fail("smf.scope.syntax", "bars " + std::to_string(s.from) + " to " + std::to_string(s.to) + " are not a bar range");
+
+    const auto metres = metreMap(d);  // sorted by tick
+    std::size_t next = 0;
+    std::int64_t num = 4, den = 4;
+    Tick at = 0;
+    for (int bar = 1; bar <= s.to; ++bar) {
+        if (next < metres.size() && metres[next][0] == at) {
+            if (next + 1 < metres.size() && metres[next + 1][0] == at)
+                return Result<CellTicks>::fail("smf.scope.metre", "two time signatures at tick " + std::to_string(at));
+            num = metres[next][1];
+            den = metres[next][2];
+            ++next;
+        }
+        const std::int64_t whole = static_cast<std::int64_t>(d.ppq) * 4 * num;
+        if (whole <= 0 || den <= 0 || whole % den != 0)
+            return Result<CellTicks>::fail("smf.scope.metre", "a bar of " + std::to_string(num) + "/" + std::to_string(den) + " is not a whole number of ticks");
+        if (bar == s.from) cell.begin = at;
+        Tick end = at + whole / den;
+        if (next < metres.size() && metres[next][0] < end) end = metres[next][0];  // a time signature starts a new bar
+        at = end;
+    }
+    cell.end = at;
+    return cell;
+}
+
+Result<std::vector<std::uint8_t>> outsideBytes(const std::vector<std::uint8_t>& smf, const BarScope& s) {
+    auto doc = read(smf);
+    if (!doc) return doc.error();
+    const auto cell = locateCell(doc.value(), s);
+    if (!cell) return cell.error();
+    const auto file = readSmf(smf);
+    if (!file) return file.error();
+
+    // The cell's note events: each note-on in the range and the note-off it pairs with (first in, first out).
+    const auto& events = file.value().tracks[cell.value().track].events;
+    std::vector<bool> inCell(events.size(), false);
+    std::map<std::pair<int, int>, std::deque<bool>> open;  // (channel, key) -> "starts in the cell", oldest first
+    for (std::size_t i = 0; i < events.size(); ++i) {
+        const RawEvent& e = events[i];
+        if (e.isMeta() || e.isSysEx() || (e.kind() != 0x90 && e.kind() != 0x80) || e.data.size() < 2) continue;
+        auto& sounding = open[{e.channel(), e.data[0]}];
+        if (e.kind() == 0x90 && e.data[1] > 0) {
+            inCell[i] = e.tick >= cell.value().begin && e.tick < cell.value().end;
+            sounding.push_back(inCell[i]);
+        } else if (!sounding.empty()) {
+            inCell[i] = sounding.front();
+            sounding.pop_front();
+        }
+    }
+
+    Bytes out;
+    std::size_t track = 0;
+    for (std::size_t at = 0; at + 8 <= smf.size();) {
+        std::size_t size = 0;
+        for (std::size_t k = 4; k < 8; ++k) size = size << 8 | smf[at + k];
+        const bool isTrack = std::equal(smf.begin() + static_cast<std::ptrdiff_t>(at), smf.begin() + static_cast<std::ptrdiff_t>(at + 4), "MTrk");
+        const std::size_t end = std::min(smf.size(), at + 8 + size);
+        if (isTrack && track == cell.value().track) {
+            for (std::size_t i = 0; i < events.size(); ++i) {
+                if (inCell[i]) continue;
+                const RawEvent& e = events[i];
+                vlq(out, static_cast<std::uint64_t>(e.tick));
+                out.push_back(e.status);
+                if (e.isMeta()) out.push_back(e.metaType);
+                if (e.isMeta() || e.isSysEx()) vlq(out, e.data.size());
+                out.insert(out.end(), e.data.begin(), e.data.end());
+            }
+        } else {
+            out.insert(out.end(), smf.begin() + static_cast<std::ptrdiff_t>(at), smf.begin() + static_cast<std::ptrdiff_t>(end));
+        }
+        if (isTrack) ++track;
+        at = end;
+    }
     return out;
 }
 

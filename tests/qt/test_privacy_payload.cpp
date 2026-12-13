@@ -92,6 +92,7 @@ private slots:
     void previewDestinations();
     void localOnlyRefusesRemoteWithZeroConnections();
     void defaultPolicyAddsUserAndComputer();
+    void defaultPolicyReadsPosixUserNames();
     void transcriptRetentionOffByDefault();
     void transcriptPurgeAndDelete();
     void transcriptRejectsUnsafeIdsAndUnwritableDirs();
@@ -198,6 +199,30 @@ void TestPrivacyPayload::defaultPolicyAddsUserAndComputer() {
     if (host.size() >= 3) QVERIFY(has(host));
     QVERIFY(!p.shareTitle);
     QVERIFY(!p.shareTrackNames);
+}
+
+// MG-1196: the account name is in USER or LOGNAME on macOS and Linux. Planted names are replaced; a general account name is
+// not added, so music text such as "root note" stays as written.
+void TestPrivacyPayload::defaultPolicyReadsPosixUserNames() {
+    struct EnvGuard {
+        const char* name;
+        bool set;
+        QByteArray before;
+        explicit EnvGuard(const char* n) : name(n), set(qEnvironmentVariableIsSet(n)), before(qgetenv(n)) {}
+        ~EnvGuard() {
+            if (set) qputenv(name, before);
+            else qunsetenv(name);
+        }
+    } windowsUser("USERNAME"), user("USER"), logname("LOGNAME");
+    const std::string text = "by Plantedlogin and Plantedalias: the root note moves for the user";
+    qunsetenv("USERNAME");
+    qputenv("USER", "plantedlogin");
+    qputenv("LOGNAME", "plantedalias");
+    const std::string redacted = mg::ai::redactText(text, defaultPrivacyPolicy());
+    QCOMPARE(redacted, std::string("by [personal] and [personal]: the root note moves for the user"));
+    qputenv("USER", "root");
+    qputenv("LOGNAME", "User");
+    QCOMPARE(mg::ai::redactText(text, defaultPrivacyPolicy()), text);
 }
 
 void TestPrivacyPayload::transcriptRetentionOffByDefault() {

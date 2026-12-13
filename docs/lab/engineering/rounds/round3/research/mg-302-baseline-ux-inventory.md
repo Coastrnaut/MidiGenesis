@@ -1,6 +1,6 @@
 # MG-302 research note: baseline UX inventory
 
-Sources: S300, S301, S302 (full records in [register/sources/](../../../../../../tools/repo_check/data/research/register/sources/) and the
+Sources: S300, S301, S302 (full records in [register/sources.jsonl](../../../../../../tools/repo_check/data/research/register/sources.jsonl) and the
 [source register](../../../../../../tools/repo_check/data/research/source-register.md)). All three are official Qt 6 reference pages,
 read live on 2026-11-30. They are vendor documentation, not usability evidence.
 

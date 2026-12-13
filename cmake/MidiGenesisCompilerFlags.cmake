@@ -58,12 +58,11 @@ function(mg_apply_flags target)
         target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -ffp-contract=off)
         # C46a-2: lets build provenance report fpMode "precise" for this mode (binary64 without contraction).
         target_compile_definitions(${target} PRIVATE MG_FP_CONTRACT_OFF=1)
-        # Clang (and AppleClang) warns under -Wextra about aggregate initializers that leave trailing members to their
-        # default member initializers, a deliberate, well-defined idiom used at about 400 sites; GCC and MSVC /W4 do not
-        # warn there. Off for Clang only, so the other warnings keep their meaning (docs/lab/macos.md MAC-WARN-001).
-        if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
-            target_compile_options(${target} PRIVATE -Wno-missing-field-initializers)
-        endif()
+        # GCC and Clang (and AppleClang) warn under -Wextra about aggregate initializers that leave trailing members to
+        # their default member initializers, a deliberate, well-defined idiom used at about 400 sites; MSVC /W4 does not
+        # warn there. Only this warning is off, so the others keep their meaning (docs/lab/macos.md MAC-WARN-001;
+        # MG-2769 extended it from Clang to GCC).
+        target_compile_options(${target} PRIVATE -Wno-missing-field-initializers)
         if(MIDIGENESIS_WARNINGS_AS_ERRORS)
             target_compile_options(${target} PRIVATE -Werror)
         endif()
@@ -90,6 +89,14 @@ function(mg_apply_flags target)
         endif()
     endif()
     # END MG-1012 repro block
+endfunction()
+
+# MG-2769: GCC and Clang warnings of one core-library target as errors when MIDIGENESIS_CORE_WARNINGS_AS_ERRORS is ON.
+# Diagnostics only: the generated code is unchanged. MSVC already has /WX from mg_apply_flags.
+function(mg_core_warnings_fatal target)
+    if(MIDIGENESIS_CORE_WARNINGS_AS_ERRORS AND NOT MSVC)
+        target_compile_options(${target} PRIVATE -Werror)
+    endif()
 endfunction()
 
 # MG-1013 (F27-C): the project warning level, and warnings as errors when

@@ -14,12 +14,12 @@ test.
    Merge into main only when no gate is running; never rebase in the shared checkout.
 3. `docs/lab/paper/ledger.json`: open research features. Owner 2026-12-08: "stop using agents for research, research
    gets one session to save tokens". Work in this one session, with no subagents.
-4. `docs/lab/eng-support/redteam-verification.md`: every verification mark and audit so far.
+4. `docs/lab/eng-support/redteam-verification.md` (research/paper, 4dfaf356b): every verification mark and audit so far.
 5. [steer.md](../engineering/steer.md) sections 4 and 5 (the scientific certificate and the evidence sequence) and
    the working readiness report [readiness/mg-769-readiness.md](readiness/mg-769-readiness.md), section B.
 6. The deviation log `docs/lab/paper/v2/deviation-log.md`, its "Pre-run analysis notes" table above all, and
-   `docs/lab/round6/paper-code-mismatches.md`. Then `docs/lab/round6/prompts.md` and the plan generator
-   `docs/lab/round6/tools/`.
+   `docs/lab/round6/paper-code-mismatches.md` (research/paper, 4dfaf356b). Then `docs/lab/round6/prompts.md` and the plan generator
+   `docs/lab/round6/tools/` (research/paper, 4dfaf356b).
 
 Tools: research check scripts and the MG-885 census baseline are in `out/research-tools/` (gitignored): `census.py`,
 `poly.py`, `nopeek.py` (old), `a1check.py`, `make_variants.py`, `c885/`, `pathmap962/` and `cert-b/` (`nopeek4.py`, the current
@@ -59,7 +59,7 @@ no-peek scanner, `nopeek-summary.md`, and the cac9854ca archive used for `freeze
   `perturbations.json` before its first cell; E31's primary is not_estimable (no `album links` in the build, deferral e), and its B-C secondary is
   degenerate because B and C are identical by construction; E29 and E43 carry their
   registered power limitations.
-- Your equivalence review 7528259ff (docs/lab/round7/equivalence-review-2026-12-08.md) is applied: 14 rows pass; D3
+- Your equivalence review 7528259ff (docs/lab/round7/equivalence-review-2026-12-08.md, research/paper, 4dfaf356b) is applied: 14 rows pass; D3
   accepted, D21 declined, D16 (E49 seed base) gets a test-mode-only seed off the registered lists; the lead runs the
   E15 stack-overflow recheck on the big gate's build before E15 runs. The equivalence report is complete (aa4893a8e).
   db2abc087 also moves research.r7_equiv_e49's D run off the registered seeds on both sides (check E49-D16-EQ). Still

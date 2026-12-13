@@ -35,6 +35,7 @@
 #include "midigenesis/mgl/semantic.h"
 #include "midigenesis/mgl/format.h"
 #include "midigenesis/mgl/lint.h"
+#include "midigenesis/mgl/note_import.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/mgl/preview.h"
 #include "midigenesis/mgl/register_plan.h"
@@ -60,7 +61,8 @@ int usage(const std::string& why = {}) {
                  "  midigenesis mgl inspect PLAN [--base FILE.mgproj]\n"
                  "  midigenesis mgl revision PLAN PROJECT.mgproj\n"
                  "  midigenesis mgl patch PLAN PROJECT.mgproj PATCH.json (--dry-run | --out-plan FILE --out-project FILE.mgproj)\n"
-                 "  midigenesis mgl decompile FILE.mid|FILE.mgproj [--out FILE] [--json]\n"
+                 "  midigenesis mgl decompile FILE.mid|FILE.mgproj [--notes] [--out FILE] [--json]\n"
+                 "  midigenesis mgl import FILE.abc|FILE.json [--format abc|json] [--out PLAN] [--project FILE.mgproj]\n"
                  "  midigenesis mgl schema [--out FILE]\n"
                  "  midigenesis mgl examples [--out FILE]\n"
                  "  midigenesis mgl coverage [--out FILE]\n"
@@ -355,7 +357,9 @@ int cmdCompile(const Args& a) {
     }
     exporter::printMidiExportReport(std::cerr, pathToUtf8(pathFromUtf8(a.get("out")).filename()), midiReport);
     if (a.has("project")) {
-        auto ps = saveProject(a.get("project"), c);
+        // MG-1398: the project keeps the plan it comes from, so `mgl decompile` can return it.
+        const auto plan = mgl::formatText(*doc);
+        auto ps = saveProject(a.get("project"), c, plan.ok() ? *plan.text : std::string());
         if (!ps) {
             std::cerr << "error: cannot write '" << a.get("project") << "': " << ps.error().message << "\n";
             return code(CliExit::Io);
@@ -520,7 +524,8 @@ int cmdDecompile(const Args& a) {
     if (endsWith(in, ".mgproj")) {
         auto c = loadComposition(in, ec);
         if (!c) return ec;
-        r = mgl::decompile(*c);
+        auto plan = projectPlan(in);  // MG-1398: the plan a compiled project comes from; --notes asks for the notes
+        r = !a.has("notes") && plan && !plan.value().empty() ? mgl::decompile(*c, plan.value()) : mgl::decompile(*c);
     } else {
         std::error_code fec;
         if (!std::filesystem::is_regular_file(pathFromUtf8(in), fec)) {
@@ -540,6 +545,32 @@ int cmdDecompile(const Args& a) {
     if (!text) return ec;
     if (a.has("out")) return writeText(a.get("out"), *text);
     std::cout << *text;
+    return 0;
+}
+
+// MG-1600: an ABC tune or a JSON note list as a checked MGL plan and, with --project, the compiled song. A refused import
+// writes nothing: both outputs are produced before the first file is written.
+int cmdImport(const Args& a) {
+    if (a.positional.size() != 1) return usage("import takes exactly one FILE.abc or FILE.json");
+    const std::string& in = a.positional[0];
+    const std::string format = a.has("format") ? a.get("format") : endsWith(in, ".abc") ? "abc" : endsWith(in, ".json") ? "json" : "";
+    if (format != "abc" && format != "json") return usage("import needs a .abc or .json file, or --format abc|json");
+    int ec = 0;
+    auto text = readInput(in, ec);
+    if (!text) return ec;
+    const auto r = mgl::importSong(*text, format == "abc" ? mgl::ImportFormat::Abc : mgl::ImportFormat::NoteList);
+    printDiagnostics(in, r.diagnostics);
+    if (!r.ok()) return code(mgl::cliExitCode(r.diagnostics));
+    auto plan = planText(*r.plan, endsWith(a.get("out"), ".json"), in, ec);
+    if (!plan) return ec;
+    if (a.has("project")) {
+        if (auto st = saveProject(a.get("project"), *r.song, mgl::formatText(*r.plan).text.value_or(std::string())); !st) {
+            std::cerr << "error: cannot write '" << a.get("project") << "': " << st.error().message << "\n";
+            return code(CliExit::Io);
+        }
+    }
+    if (a.has("out")) return writeText(a.get("out"), *plan);
+    std::cout << *plan;
     return 0;
 }
 
@@ -664,6 +695,16 @@ int runMglCommand(int argc, char** argv) {
         if (!g.error.empty()) return usage(g.error);
         return cmdGrammar(g);
     }
+    if (sub == "decompile") {  // MG-1398: own option set (--notes)
+        Args d = parseArgs(argc, argv, 3, {"out"}, {"json", "notes"});
+        if (!d.error.empty()) return usage(d.error);
+        return cmdDecompile(d);
+    }
+    if (sub == "import") {  // MG-1600: own option set
+        Args i = parseArgs(argc, argv, 3, {"out", "format", "project"}, {});
+        if (!i.error.empty()) return usage(i.error);
+        return cmdImport(i);
+    }
     const std::set<std::string> valued = {"out", "seed", "project", "base", "source-map", "out-plan", "out-project", "iterations", "seeds", "engine-mode"};
     const std::set<std::string> boolean = {"json", "check", "dry-run", "lint"};
     Args a = parseArgs(argc, argv, 3, valued, boolean);
@@ -674,7 +715,6 @@ int runMglCommand(int argc, char** argv) {
     if (sub == "inspect") return cmdInspect(a);
     if (sub == "revision") return cmdRevision(a);
     if (sub == "patch") return cmdPatch(a);
-    if (sub == "decompile") return cmdDecompile(a);
     if (sub == "schema") return cmdGenerated(a, "schema", mgl::mglSchemaText());
     if (sub == "examples") return cmdGenerated(a, "examples", mgl::modelReference());
     if (sub == "coverage") return cmdGenerated(a, "coverage", mgl::coverageMatrix());

@@ -97,6 +97,9 @@ hand. A C++ port in the feature backlog replaces both scripts; update this secti
 | `python -I tools/integrate.py` | the per-claim literature records `evidence/literature/C##.json` and their independent reviews `evidence/literature/review-*.json` | `evidence-register.json`, `claim-evidence-matrix.csv`, `bibliography.bib`, `search-log.jsonl`, `screening.csv`, `counterarguments.md`, `validation-report.md`, `assertionoutline.md`, `redteam-register.md`, `redteam-register.json` |
 | `python -I tools/build_sources.py --offline` | the same records, `novelty-matrix.md`, `bibliography.bib`, `evidence-register.json` | `sources.json`, `sources.csv`, `SOURCES.md` |
 
+These two commands work only on branch `research/paper`. The literature records aren't on main, so running them here
+would overwrite the generated files with nearly empty ones.
+
 Run `integrate.py` first. A link counts only if its independent reviewer verified it; unreviewed links never count.
 
 `--offline` forbids every network request. The script uses the resolution cache already stored in `sources.json`. It

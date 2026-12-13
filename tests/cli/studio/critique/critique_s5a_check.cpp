@@ -23,6 +23,7 @@
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/orchestration/llm_song_plan.h"
+#include "midigenesis/ai/privacy_summary.h"
 #include "midigenesis/orchestration/prompt_kit.h"
 #include "midigenesis/workspace/consent_store.h"
 #include "midigenesis/workspace/utc_time.h"
@@ -148,15 +149,22 @@ int modeFacts(const fs::path& dir, const fs::path& tsvFile, const fs::path& scra
 // ---------------- s5a ----------------
 struct StandIn {
     std::vector<st::LocalModelCall> calls;
-    std::vector<mg::Result<st::LocalModelReply>> replies;  // one per call, in order
+    std::vector<st::LocalModelOutcome> replies;  // one per call, in order
 };
+
+const char* const kRequestSha = "5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f";  // stand-in for the sent body's hash
+
+// A provider failure; `sent` says whether the request had left the program.
+st::LocalModelOutcome failed(const char* code, const char* message, bool sent) {
+    return {mg::Result<st::LocalModelReply>::fail(code, message), sent, false, sent ? kRequestSha : ""};
+}
 
 st::Host standInHost(const std::shared_ptr<StandIn>& s) {
     st::Host h;
     h.program = "studio_critique_s5a_check";
-    h.localModel = [s](const st::LocalModelCall& c) -> mg::Result<st::LocalModelReply> {
+    h.localModel = [s](const st::LocalModelCall& c) -> st::LocalModelOutcome {
         s->calls.push_back(c);
-        if (s->replies.empty()) return mg::Result<st::LocalModelReply>::fail("studio.provider.failed", "stand-in: no scripted reply");
+        if (s->replies.empty()) return failed("studio.provider.failed", "stand-in: no scripted reply", false);
         auto r = s->replies.front();
         s->replies.erase(s->replies.begin());
         return r;
@@ -164,11 +172,13 @@ st::Host standInHost(const std::shared_ptr<StandIn>& s) {
     return h;
 }
 
-st::LocalModelReply reply(std::string text, bool truncated = false) {
-    st::LocalModelReply r;
-    r.text = std::move(text);
-    r.truncated = truncated;
-    return r;
+st::LocalModelOutcome reply(std::string text, bool truncated = false, bool redacted = false) {
+    return {st::LocalModelReply{std::move(text), truncated}, true, redacted, kRequestSha};
+}
+
+// The grant the studio window records for a local server under the current consent text.
+bool grantLocal(ws::ConsentStoreFile& store, const std::string& authority, const std::string& origin, const std::string& model) {
+    return store.recordProvider("openai-compatible@" + authority, origin, model, "studio", ws::utcNow(), "recorded", {}, ws::kLocalConsentTextVersion).ok();
 }
 
 int modeS5a(const fs::path& dir, const fs::path& scratch) {
@@ -196,7 +206,25 @@ int modeS5a(const fs::path& dir, const fs::path& scratch) {
     }
     // Record the studio window's grant for the loopback server and model (what its consent dialog stores).
     ws::ConsentStoreFile cs(store);
-    EXPECT(cs.recordProvider("openai-compatible@127.0.0.1:1234", "http://127.0.0.1:1234", model, "studio", ws::utcNow()).ok(), "record grant");
+    // A grant given under the earlier text (a short summary of the song) does not cover the whole plan: asked for again.
+    EXPECT(cs.recordProvider("openai-compatible@127.0.0.1:1234", "http://127.0.0.1:1234", model, "studio", ws::utcNow()).ok(), "record old grant");
+    {
+        const std::string o = outDir();
+        auto r = runStudio({"studio", "critique", "s5a", "--song", song, "--out", o}, host);
+        EXPECT(r.code == 8 && r.errCode() == "studio.consent.required", "old consent text: exit 8 " + describe(r));
+        EXPECT(sd->calls.empty() && fs::is_empty(o), "old consent text: no call, nothing written");
+        EXPECT(r.env["error"]["message"].asString().find("Always allow") != std::string::npos, "the refusal names the choice that counts");
+    }
+    EXPECT(grantLocal(cs, "127.0.0.1:1234", "http://127.0.0.1:1234", model), "record grant");
+    // The consent text names this command, the whole plan and its limits.
+    {
+        const std::string text = mg::ai::localCriticContentText();
+        for (const char* part : {"studio critique s5a", "whole MGL plan", "title", "comments", "track names", "48000", "12 measured facts", "4096 output tokens", "limits set in the studio window do not apply"})
+            EXPECT(text.find(part) != std::string::npos, std::string("consent text names: ") + part);
+    }
+    EXPECT(mg::orch::kS5aUserTextBound == mg::orch::s5aUserText(std::string(mg::orch::kS5aPlanBound, 'x'),
+                                              std::vector<mg::orch::CriticFact>(mg::orch::kS5aMaxFacts, {"F12", std::string(mg::orch::kS5aFactBound, 'x'), false})).size(),
+           "the message limit is exactly the longest plan plus the longest facts");
 
     // A non-local:qwen provider is refused (exit 7) before anything is read or sent.
     for (const char* p : {"claude", "mock:x.json", "replay:x.jsonl", "local:other"}) {
@@ -206,7 +234,7 @@ int modeS5a(const fs::path& dir, const fs::path& scratch) {
     // Non-loopback endpoints, with a matching grant so only the loopback rule can refuse: no call (SC-003).
     for (const std::string url : {"http://example.invalid:1234", "http://10.0.0.5:1234", "http://127.0.0.2:1234", "http://localhost.example.com:1234"}) {
         const std::string authority = url.substr(7);
-        EXPECT(cs.recordProvider("openai-compatible@" + authority, url, model, "studio", ws::utcNow()).ok(), "grant " + url);
+        EXPECT(grantLocal(cs, authority, url, model), "grant " + url);
         const std::string o = outDir();
         auto r = runStudio({"studio", "critique", "s5a", "--song", song, "--out", o, "--endpoint", url}, host);
         EXPECT(r.code == 7 && r.errCode() == "studio.provider.not_loopback", "not loopback: " + url + " " + describe(r));
@@ -262,11 +290,26 @@ int modeS5a(const fs::path& dir, const fs::path& scratch) {
         const Json& h = hashes.value();
         EXPECT(h["prompt.json"].asString() == mg::sha256Hex(promptBytes) && h["reply.txt"].asString() == mg::sha256Hex(good), "hashes match the files");
         EXPECT(h["parsed"].asBool() && !h["truncated"].asBool(), "parsed, not truncated");
+        EXPECT(h["sent"].asBool() && h["redacted"].isBool() && !h["redacted"].asBool() && h["request_body"].asString() == kRequestSha,
+               "hashes.json: sent unchanged, with the request's own hash");
         EXPECT(h["build"]["version"].asString() == MIDIGENESIS_VERSION && !h["build"]["commit"].asString().empty(), "build identity (SC-007)");
         EXPECT(h["cost_usd"].asDouble(-1) == 0.0 && h["provider"].asString() == "local:qwen", "0 USD, local:qwen");
         EXPECT(h["segment"].asString().find("new segment") != std::string::npos, "new-segment note");
     }
     EXPECT(ok.result()["findings"].asInt() == 1 && ok.result()["sent"].asBool(), "summary");
+    EXPECT(ok.result()["redacted"].isBool() && !ok.result()["redacted"].asBool() && ok.result()["request_sha256"].asString() == kRequestSha,
+           "summary: not redacted, request hash");
+    // The privacy filter changed the text: recorded in the result, in hashes.json and as a warning.
+    {
+        sd->replies.push_back(reply(good, false, true));
+        const std::string o = outDir();
+        auto r = runStudio({"studio", "critique", "s5a", "--song", song, "--out", o}, host);
+        const auto h = Json::parse(readFile(fs::path(o) / "hashes.json"));
+        EXPECT(r.code == 0 && r.result()["redacted"].asBool() && r.out.find("the privacy filter replaced part of the text") != std::string::npos,
+               "redacted: result and warning " + describe(r));
+        EXPECT(h.ok() && h.value()["redacted"].asBool() && h.value()["request_body"].asString() == kRequestSha, "redacted: hashes.json");
+        sd->calls.pop_back();
+    }
     // Existing files are kept without --overwrite (no call).
     {
         auto r = runStudio({"studio", "critique", "s5a", "--song", song, "--out", o1}, host);
@@ -275,20 +318,30 @@ int modeS5a(const fs::path& dir, const fs::path& scratch) {
 
     // Server down: prompt and hashes written, no reply, exit 10, never retried.
     sd->calls.clear();
-    sd->replies.push_back(mg::Result<st::LocalModelReply>::fail("studio.provider.unreachable", "stand-in: connection refused"));
+    sd->replies.push_back(failed("studio.provider.unreachable", "stand-in: connection refused", false));
     const std::string o2 = outDir();
     auto down = runStudio({"studio", "critique", "s5a", "--song", song, "--out", o2}, host);
     EXPECT(down.code == 10 && down.errCode() == "studio.provider.unreachable", "server down: exit 10 " + describe(down));
     EXPECT(sd->calls.size() == 1, "server down: one attempt, no retry");
+    EXPECT(down.result()["sent"].isBool() && !down.result()["sent"].asBool() && down.result()["request_sha256"].isNull(), "server down: not sent");
     EXPECT(fs::exists(fs::path(o2) / "prompt.json") && !fs::exists(fs::path(o2) / "reply.txt"), "server down: prompt, no reply");
     const auto dh = Json::parse(readFile(fs::path(o2) / "hashes.json"));
     EXPECT(dh.ok() && dh.value()["reply.txt"].isNull() && dh.value()["build"].isObject(), "server down: reply hash empty");
+    EXPECT(dh.ok() && dh.value()["sent"].isBool() && !dh.value()["sent"].asBool() && dh.value()["request_body"].isNull(), "server down: hashes say not sent");
     // The host's own loopback refusal (a name resolving elsewhere, a redirect) keeps its code.
     sd->calls.clear();
-    EXPECT(cs.recordProvider("openai-compatible@localhost:1234", "http://localhost:1234", model, "studio", ws::utcNow()).ok(), "grant localhost");
-    sd->replies.push_back(mg::Result<st::LocalModelReply>::fail("studio.provider.not_loopback", "stand-in: localhost resolved to 10.1.2.3"));
+    EXPECT(grantLocal(cs, "localhost:1234", "http://localhost:1234", model), "grant localhost");
+    sd->replies.push_back(failed("studio.provider.not_loopback", "stand-in: localhost resolved to 10.1.2.3", false));
     auto res = runStudio({"studio", "critique", "s5a", "--song", song, "--out", outDir(), "--endpoint", "http://localhost:1234"}, host);
     EXPECT(res.code == 7 && res.errCode() == "studio.provider.not_loopback" && sd->calls.size() == 1, "host loopback refusal kept " + describe(res));
+
+    EXPECT(res.result()["sent"].isBool() && !res.result()["sent"].asBool(), "resolved elsewhere: not sent");
+    // The same code after a redirect answer: the request had gone out, and the result says so.
+    sd->replies.push_back(failed("studio.provider.not_loopback", "stand-in: redirect refused", true));
+    auto red = runStudio({"studio", "critique", "s5a", "--song", song, "--out", outDir(), "--endpoint", "http://localhost:1234"}, host);
+    EXPECT(red.code == 7 && red.errCode() == "studio.provider.not_loopback" && red.result()["sent"].asBool() &&
+               red.result()["request_sha256"].asString() == kRequestSha,
+           "redirect: refused and reported as sent " + describe(red));
 
     // Not one JSON object: written as received, exit 10 reply_not_json; truncated reply marked.
     sd->calls.clear();
@@ -331,15 +384,16 @@ int modeCli(const std::string& wsExe, const fs::path& dir, const fs::path& tsvFi
     }
     const auto m = mg::platform::runCommand(wsExe, {"studio", "critique", "facts", "--song", mg::pathToUtf8(work / "missing.mgl")}, opt);
     EXPECT(m.exitCode == 3 && m.out.empty(), "released: missing file exit 3, nothing on stdout");
-    // The released host has no network code: after consent, s5a refuses and sends nothing.
+    // MG-1196 T011: the released host now reaches local:qwen (cli.studio_critique_s5a_loopback covers the stand-in server).
+    // Here, with a grant, a non-loopback endpoint is still refused before any connection and nothing is written.
     ws::ConsentStoreFile cs(work / "consent-store.json");
-    EXPECT(cs.recordProvider("openai-compatible@127.0.0.1:1234", "http://127.0.0.1:1234", "qwen/qwen3.8-27b", "studio", ws::utcNow()).ok(), "grant");
+    EXPECT(grantLocal(cs, "192.0.2.1:1234", "http://192.0.2.1:1234", "qwen/qwen3.8-27b"), "grant");
     fs::create_directories(work / "out");
     const auto s = mg::platform::runCommand(wsExe, {"studio", "critique", "s5a", "--song", mg::pathToUtf8(fixtures(dir).at(0)), "--out",
-                                                    mg::pathToUtf8(work / "out"), "--json"}, opt);
+                                                    mg::pathToUtf8(work / "out"), "--endpoint", "http://192.0.2.1:1234", "--json"}, opt);
     const auto env = Json::parse(s.out);
-    EXPECT(s.exitCode == 7 && env.ok() && env.value()["error"]["code"].asString() == "studio.host.no_local_model" && fs::is_empty(work / "out"),
-           "released host: studio.host.no_local_model, nothing written (exit " + std::to_string(s.exitCode) + ")");
+    EXPECT(s.exitCode == 7 && env.ok() && env.value()["error"]["code"].asString() == "studio.provider.not_loopback" && fs::is_empty(work / "out"),
+           "released host: non-loopback refused, nothing written (exit " + std::to_string(s.exitCode) + ")");
     if (g_failures) return 1;
     std::printf("studio_critique_s5a_check: OK cli\n");
     return 0;

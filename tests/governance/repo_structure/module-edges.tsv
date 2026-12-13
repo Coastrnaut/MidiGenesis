@@ -47,6 +47,7 @@ cli_ws	generators	1
 cli_ws	mcp	1	
 cli_ws	midi	1	
 cli_ws	orchestration	1	
+cli_ws	qt	1	
 cli_ws	theory	1	
 cli_ws	workspace	3	
 cli_ws	workspace_qt	3	

@@ -415,7 +415,7 @@ Result<std::string> applyFix(std::string_view text, const Fix& fix) {
         if (e.start > e.end || e.end > text.size()) return Error{"fix.range", "an edit lies outside the text"};
         edits.push_back(&e);
     }
-    std::sort(edits.begin(), edits.end(), [](const FixEdit* a, const FixEdit* b) { return a->start < b->start; });
+    std::stable_sort(edits.begin(), edits.end(), [](const FixEdit* a, const FixEdit* b) { return a->start < b->start; });
     for (std::size_t i = 1; i < edits.size(); ++i)
         if (edits[i]->start < edits[i - 1]->end || (edits[i]->start == edits[i - 1]->start && edits[i]->start == edits[i]->end &&
                                                      edits[i - 1]->start == edits[i - 1]->end))

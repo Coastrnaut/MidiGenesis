@@ -19,6 +19,6 @@ Documentation for people who use MidiGenesis and for developers who build or ext
 
 Plans, engineering work records, release and security records, the research source register, protocol and benchmark data and
 generated reports are in [lab/engineering/](../engineering/README.md). The design records of the composer roles and how they coordinate are in
-[lab/design/orchestration/](../design/orchestration/orchestrator.md), and the cleanup inventories and the scripts
+`docs/lab/design/orchestration/` (research/paper, 4dfaf356b), and the cleanup inventories and the scripts
 consolidation plan in [lab/process/](../process/scripts-consolidation-plan.md). The rest of [lab/](../) is the research
 session's notebook.

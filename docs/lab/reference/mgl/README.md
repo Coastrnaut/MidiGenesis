@@ -12,7 +12,7 @@ models and the MCP tools exchange with MidiGenesis; they never contain URLs, pat
 | [mgl-1.schema.json](../../../mgl/mgl-1.schema.json) | JSON Schema of the JSON form of MGL 1 | `midigenesis mgl schema` |
 
 The last three pages are generated; the documentation checker regenerates them with the built tool and fails when a
-committed copy is stale. MGL 1 has <!--count:mgl-constructs-->129 constructs (aliases not counted).
+committed copy is stale. MGL 1 has <!--count:mgl-constructs-->132 constructs (aliases not counted).
 
 model-reference.md is the short quick reference given to models and is regenerated from the product, so it is
 not edited by hand; it states the rules for `BPM`, `TENSION`, harmony `LOCK` and patch `CLEAR` in one line each.
@@ -27,7 +27,8 @@ midigenesis mgl compile PLAN --out FILE.mid [--seed N] [--project FILE.mgproj] [
 midigenesis mgl inspect PLAN [--base FILE.mgproj]
 midigenesis mgl revision PLAN PROJECT.mgproj
 midigenesis mgl patch PLAN PROJECT.mgproj PATCH.json (--dry-run | --out-plan FILE --out-project FILE.mgproj)
-midigenesis mgl decompile FILE.mid|FILE.mgproj [--out FILE] [--json]
+midigenesis mgl decompile FILE.mid|FILE.mgproj [--notes] [--out FILE] [--json]
+midigenesis mgl import FILE.abc|FILE.json [--format abc|json] [--out PLAN] [--project FILE.mgproj]
 midigenesis mgl schema|examples|coverage [--out FILE]
 midigenesis mgl fuzz [--seed N] [--iterations N] PLAN...
 midigenesis mgl registers PLAN [--seeds N[,N[,N]]] [--json] [--out FILE]
@@ -48,6 +49,11 @@ section, bar sums and bar-line crossings, theme strong beats against the plan's 
 channel budget. Each finding prints its rule id, severity, line and a fix hint; `--json` prints the structured report.
 Lint errors exit 5, warnings alone exit 0, and lint never changes the plan. Rules and severities:
 `specs/619-mg-619-mgl-plan-lint/contracts/lint.md`.
+
+`import` (MG-1600) turns an ABC tune or a JSON note list (`mg.theory.notes/1`) into a plan of exact notes, checks and
+compiles it like any other plan and writes the plan (`--out`, else standard output) and the song (`--project`). A value
+MGL refuses is refused with the MGL code and the place in the input, and nothing is written. The ABC notation it reads,
+leaves out (counted in a note) and refuses: `specs/1600-mg-1600-song-import-musician-create-cap-0220/contracts/import.md`.
 
 `registers` (MG-638) plans registers for the whole mix: it suggests a REGISTER band per pitched engine track (bass
 low, harmony in the middle, melody above, a high layer above the melody; one sustained harmony part per band among
@@ -91,6 +97,11 @@ $ midigenesis mgl validate back.mgl
 ok back.mgl ...
 ```
 
+A project written by `mgl compile --project` (or `mgl import --project`) also keeps the plan it comes from. As long as
+the song has not been changed since, `decompile` returns that plan, with its engines, themes and harmonies, and
+compiling it with the same seed gives the same file. `--notes` asks for the exact-note plan instead; a changed song
+always gives the exact-note plan, with the note `mgl.decompile.plan_not_used`.
+
 A file that is not a plan is refused with a located diagnostic and a non-zero exit code (5 here; see the exit codes
 above):
 
@@ -121,6 +132,42 @@ that plays it, including override sections.
 Melody metrics (MG-617) read the whole melody: every Lead-role track merged (top note per onset), or, when a song has
 no Lead-role track, every non-bass track that plays a theme, or as a last resort the highest track. `analyze` reports
 the choice as `melodySource` and says "no Lead-role track" when there is none.
+
+## Themes in another meter (MG-1400)
+
+`THEME HOOK { METER 4/4; MOTIF C5 D5 E5 F5; RHYTHM 1/4 1/4 1/4 1/4 }` says that the theme is written in 4/4. In a 3/4
+section each written bar is regrouped into one 3/4 bar, here 1/4 1/4 1/8 1/8, so the theme starts on beat 1 in every
+statement. Without `METER` the theme keeps its durations and runs across the bar lines, as before.
+
+## Genre (MG-1396)
+
+`GENRE POP` at the top level says which genre the plan is meant to be; use an id from `midigenesis presets`. An unknown
+id is `mgl.sem.unknown_genre`. The statement changes no note. A project saved by `mgl compile --project` keeps it, and
+`midigenesis analyze song.mgproj --brief brief.json` reports the stated genre, the genre the brief asks for and whether
+they match. `GENRE` is not a reserved word.
+
+## Pressure and MPE (MG-1393)
+
+In a PATCH, `PRESSURE 80 AT BAR 2` writes one channel pressure event (how hard the keys of the channel are held) and
+`PRESSURE E4 60 AT BAR 2` one poly pressure event for that key only. Values are 0..127. `PRESSURE` is not a reserved
+word.
+
+In an MPE part (MIDI Polyphonic Expression) each sounding note has its own channel. Announce the zone on channel 1 with
+the three controllers below (`CC 6` is the number of voices), then write one track per voice on channels 2, 3 and so on:
+
+```text
+MGL 1
+SECTION A 2 BARS
+TRACK ZONE { CHANNEL 1 }
+TRACK VOICE_1 { CHANNEL 2; PROGRAM 89 }
+TRACK VOICE_2 { CHANNEL 3; PROGRAM 89 }
+PATCH TRACK ZONE BAR 1 { CC 101 = 0 AT BAR 1; CC 100 = 6 AT BAR 1; CC 6 = 2 AT BAR 1 }
+PATCH TRACK VOICE_1 BARS 1..2 { NOTE C4 AT BAR 1 LENGTH 2/1; PRESSURE 40 AT BAR 1; PRESSURE 90 AT BAR 2; BEND 300 AT BAR 2 }
+PATCH TRACK VOICE_2 BARS 1..2 { NOTE E4 AT BAR 1 LENGTH 2/1; PRESSURE 20 AT BAR 1; CC 74 = 100 AT BAR 2; BEND -300 AT BAR 2 }
+```
+
+`midigenesis analyze` counts these events and lists each MPE zone under `expression`. A song without them has no such
+entry.
 
 ## Engine parameters (MG-621)
 

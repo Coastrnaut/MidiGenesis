@@ -36,9 +36,9 @@ statement = composition | ppq | pickup | tempo | key | meter | section | harmony
 ```
 
 The first statement must be the header `MGL 1` (`mgl.parse.missing_header`; other versions are
-`mgl.parse.unsupported_version` and are never migrated silently). `COMPOSITION`, `PPQ`, `PICKUP` and `KEY` may
+`mgl.parse.unsupported_version` and are never migrated silently). `COMPOSITION`, `GENRE`, `PPQ`, `PICKUP` and `KEY` may
 appear only once (`mgl.parse.duplicate_statement`). The canonical order written by `midigenesis mgl format` is
-COMPOSITION, PPQ, PICKUP, KEY, TEMPO, METER, SECTION, HARMONY, THEME, PHRASE, TRACK, PATCH.
+COMPOSITION, GENRE, PPQ, PICKUP, KEY, TEMPO, METER, SECTION, HARMONY, THEME, PHRASE, TRACK, PATCH.
 
 Shared operands:
 
@@ -54,6 +54,7 @@ range    = "BAR" Integer | "BARS" Integer ".." Integer ;
 
 ```text
 composition = "COMPOSITION" String ;
+genre       = "GENRE" word ;                           (a preset id; changes no note)
 ppq         = "PPQ" Integer ;                          (pulses per quarter note)
 pickup      = "PICKUP" duration ;                      (anacrusis before bar 1)
 tempo       = "TEMPO" number [ "BPM" ] [ "AT" position ] ;
@@ -68,6 +69,7 @@ meter       = "METER" N/D [ "AT" "BAR" Integer ] ;
 MGL 1
 /* A block comment. */
 COMPOSITION "Header demo" // the title
+GENRE SYNTHWAVE
 PPQ 960
 PICKUP 1/8
 KEY F#_DORIAN
@@ -163,6 +165,7 @@ theme     = "THEME" name [ "FROM" name ] "{" titem { ";" titem } [";"] "}" ;
 titem     = "MOTIF" ( pitch | "R" ) { pitch | "R" }
           | "INTERVALS" pitch ( Integer | "R" ) { Integer | "R" }
           | "RHYTHM" duration { duration }
+          | "METER" N/D
           | "DEVELOPMENT" ( NONE | SEQUENTIAL | INVERSION | RETROGRADE | RETROGRADE_INVERSION
                           | AUGMENTATION | DIMINUTION | FRAGMENTATION )
           | "TRANSFORM" transform ;
@@ -174,7 +177,12 @@ ratio     = Integer | Fraction (positive, no dots or tuplets) ;
 `MOTIF` lists pitches (`R` is a rest); `INTERVALS` gives a start pitch and semitone steps from the previous
 sounding pitch (-127..127, `R` is a rest). `RHYTHM` gives one duration per motif item. `FROM` derives a theme from
 another; `TRANSFORM` is repeatable and applied in order. `DEVELOPMENT` develops every second statement of the theme
-when a track plays it. `MOTIF`, `INTERVALS`, `RHYTHM` and `DEVELOPMENT` may appear once each.
+when a track plays it. `MOTIF`, `INTERVALS`, `RHYTHM`, `METER` and `DEVELOPMENT` may appear once each.
+
+`METER` says which meter the theme is written in; a theme made with `FROM` takes it over. Where a track plays the theme
+in bars of another length, each written bar becomes one bar of the section: its first item falls on beat 1 and no note
+crosses the bar line. A bar that is too long loses time at its longest notes, the last of equal ones first; a bar that
+is too short holds its last item. Without `METER` the durations are used as written.
 
 ## PHRASE
 
@@ -193,6 +201,7 @@ SECTION A 8 BARS
 THEME MAIN { MOTIF D5 F5 R A5 G5; RHYTHM 1/4 1/8 1/8 1/4 1/4; DEVELOPMENT SEQUENTIAL }
 THEME CELL { INTERVALS D5 3 R -4 2; RHYTHM 1/8 1/8 1/8 1/8 1/8 }
 THEME VAR FROM MAIN { TRANSFORM TRANSPOSE -2; TRANSFORM INVERT D5; TRANSFORM AUGMENT 3/2; TRANSFORM FRAGMENT 1..3 }
+THEME WALTZ { METER 3/4; MOTIF A4 C5 E5; RHYTHM 1/4 1/4 1/4 }
 THEME BACK FROM CELL { TRANSFORM RETROGRADE; TRANSFORM DIMINISH 2 }
 PHRASE LINE { MAIN; REST 1/4; CELL TRANSPOSE 5 RETROGRADE; VAR; BACK }
 TRACK LEAD { ROLE LEAD; THEME MAIN }
@@ -258,21 +267,22 @@ op    = "CLEAR" [ NOTES | CONTROLS | ALL ]
       | "VELOCITY" Integer
       | "ARTICULATION" art
       | "CC" Integer "=" Integer "AT" position
-      | "BEND" Integer "AT" position ;
+      | "BEND" Integer "AT" position
+      | "PRESSURE" [ pitch ] Integer "AT" position ;
 art   = NORMAL | STACCATO | LEGATO | ACCENT | TENUTO | MARCATO ;
 ```
 
 A patch writes exact events into a bar region of a track after generation; locked material is never changed.
 `CLEAR` alone clears everything in the region (`ALL`). `VELOCITY` (1..127) and `ARTICULATION` without `NOTE` apply to
 every note of the region. `CC n = v` writes controller n (0..127) with value v (0..127); `BEND` writes a pitch bend
--8192..8191. A patch needs at least one operation.
+-8192..8191. `PRESSURE` writes channel pressure, or with a pitch the poly pressure of that key (0..127). A patch needs at least one operation.
 
 ```mgl
 MGL 1
 TEMPO 100
 SECTION A 4 BARS
 TRACK LEAD { ROLE LEAD; PROGRAM 73 }
-PATCH TRACK LEAD BARS 1..2 { CLEAR NOTES; NOTE C5 AT BAR 1 LENGTH 1/4 VELOCITY 96 ARTICULATION ACCENT; NOTE E5 AT BAR 1 BEAT 2 LENGTH 1/8t3:2; CC 64 = 127 AT BAR 2; BEND -512 AT BAR 2 BEAT 3 }
+PATCH TRACK LEAD BARS 1..2 { CLEAR NOTES; NOTE C5 AT BAR 1 LENGTH 1/4 VELOCITY 96 ARTICULATION ACCENT; NOTE E5 AT BAR 1 BEAT 2 LENGTH 1/8t3:2; CC 64 = 127 AT BAR 2; BEND -512 AT BAR 2 BEAT 3; PRESSURE 80 AT BAR 2 BEAT 4; PRESSURE E5 60 AT BAR 2 BEAT 4 }
 PATCH TRACK LEAD BAR 1 { VELOCITY 80; ARTICULATION LEGATO }
 PATCH TRACK LEAD BAR 3 { CLEAR }
 ```
@@ -308,7 +318,7 @@ All 53 reserved keywords, with where each is used.
 | `KEY` | statement |
 | `LENGTH` | PATCH NOTE duration |
 | `LOCK` | HARMONY item |
-| `METER` | statement |
+| `METER` | statement, THEME item |
 | `MGL` | header |
 | `MODULATE` | HARMONY item |
 | `MOTIF` | THEME item |

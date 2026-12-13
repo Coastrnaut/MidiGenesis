@@ -75,7 +75,7 @@ std::string formatUtc(UtcTime t) {
     rem %= 60000;
     const int ss = static_cast<int>(rem / 1000);
     const int mmm = static_cast<int>(rem % 1000);
-    char buf[32];
+    char buf[64];  // GCC assumes any int for the year, month and day (47 bytes at most)
     std::snprintf(buf, sizeof buf, "%04d-%02d-%02dT%02d:%02d:%02d.%03dZ", y, m, d, hh, mi, ss, mmm);
     return buf;
 }

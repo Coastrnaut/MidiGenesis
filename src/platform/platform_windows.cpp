@@ -456,6 +456,8 @@ int flushFileDurably(const std::filesystem::path& path, std::string& sys) {
     return 0;
 }
 
+int flushNaming(const std::filesystem::path& target, std::string& sys) { return flushFileDurably(target, sys) == 0 ? 0 : 2; }
+
 int replaceDurably(const std::filesystem::path& tmp, const std::filesystem::path& target, std::string& sys) {
     if (!MoveFileExW(tmp.c_str(), target.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) {
         sys = std::system_category().message(static_cast<int>(GetLastError()));
