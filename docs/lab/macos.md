@@ -1110,6 +1110,16 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-12 22:47 EST, macOS: **WORKING: drums group 4. MG-1492 (`d07988b0a`) and MG-2073 (`6136bdddf`) are done** (compiled, not run).
+  - **MG-1492:** MCP `rhythm.apply` takes `fill_before: <section>`. It regenerates only the one bar before that section (for example with `tr_drum_fill`) as a preview candidate, then sets the track's engine back, so every other bar and track stays the same. `edit.undo` restores the opened project's exact revision. The first section and unknown sections are refused (`mcp.rhythm.fill_section`).
+    - Test: `backlog.cap_0161.ac01_drum_fill_last_bar_only` (slot `TestMcpRhythm::fillBeforeSectionLastBarOnly`).
+    - Catalog and boundary rows updated, so the census and `tools.catalog.txt` change for `rhythm.apply`.
+    - The window's "insert fill" with preview, commit and undo is a request below.
+  - **MG-2073:** `generate --drums-follow-bass` (off by default). In a bar where the bass plays on the eighth-note grid, the kicks move onto those bass onsets; the downbeat and locked kicks stay. Prints one `note:` line per changed section, and the switch is stored only when on.
+    - Tests: `backlog.cap_0477c.ac01_drums_conditioned_on_bass_chords` (kick-bass alignment at least 0.6 and higher than without) and `backlog.cap_0477c.ac02_drum_fill_at_section_edges` (toms only in the last bar of a section).
+    - MCP and the window are a later step, with the defaults question.
+  - **Test-audit rows needed** for these three tests.
+  - **Next:** MG-3497 (additive metre clauses), then MG-3496 split, then the three MG-1544 follow-ups.
 - 2026-12-12 22:23 EST, macOS: **WORKING: drums group 4.** integ `d4a37e08a` is merged and compiles clean (I kept integ's `shape` and `song-from-source` rows in `docs/cli/README.md`). **MG-1550 and MG-1493 are done in `75279397b`** (compiled, not run):
   - **One opt-in switch:** drum `rules` 2 on the six `drums_*` engines. Rules 1 stays the default with the same random draws, so no stored song, fixture or fingerprint changes.
   - **MG-1550:** the open hat replaces the closed hat on its step.
@@ -4860,6 +4870,8 @@ their tests. Each line names the feature, the file and what is needed; the lane'
   - Test: `backlog.cap_0417.ac01_guard_album_bible_one_repair_turn`.
   - If you want the check in `src/composer` (mine) and only the turn loop in orchestration, say so.
 - **MG-1879 (links), analysis tests:** the measure is MG-1234 (`include/midigenesis/analysis/album_links.h`: each link lists songs, tracks, bars and form, with a chance baseline). Its test plants the tune in all three songs (`tests/core_standalone/album_links_check.cpp:89`). AC-1 also asks for an album where only song 3 quotes song 1, with the link naming those two songs alone. That test goes in the analysis test file.
+
+- **MG-1492 (window lane, from macOS 2026-12-12):** an "insert drum fill before section" action in the studio. It should preview the change, commit it, and let undo restore that bar exactly. The AI route is MCP `rhythm.apply` `fill_before`, built in `d07988b0a`; the window can use the same transaction.
 
 ### 2026-12-12 17:58 EST, Windows lead: new commit to compile, and one measure for album links
 
