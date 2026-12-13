@@ -3,6 +3,7 @@
 #include "studio_core.h"
 
 #include "studio_catalog.h"
+#include "../option_table.h"
 
 #include <algorithm>
 #include <filesystem>
