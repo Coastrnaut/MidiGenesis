@@ -5,9 +5,11 @@
 #include <QtTest>
 
 #include <algorithm>
+#include <atomic>
 #include <filesystem>
 #include <fstream>
 #include <set>
+#include <thread>
 #include <tuple>
 
 #include "midigenesis/core/fs.h"
@@ -409,6 +411,32 @@ private slots:
         QVERIFY(exportProductionMidi(c, (base / "mine" / "a" / "b").string(), make).ok());
         QVERIFY(fs::exists(base / "mine" / "a" / "b"));
         fs::remove_all(base / "mine");
+        // A made folder that something else has put a file into meanwhile stays, with the file. The file may come too late,
+        // when the folder is gone again; then the next try counts.
+        make.failAfterFile = "stems.json";
+        bool used = false;
+        for (int attempt = 0; attempt < 200 && !used; ++attempt) {
+            const fs::path made = base / ("shared" + std::to_string(attempt));
+            std::atomic<bool> over{false};
+            std::thread other([&] {
+                while (!over && !used) {
+                    std::ofstream file(made / "other.txt");
+                    file << "mine";
+                    file.close();
+                    used = !file.fail();
+                    std::this_thread::yield();
+                }
+            });
+            const auto failed = exportProductionMidi(c, (made / "b").string(), make);
+            over = true;
+            other.join();
+            QVERIFY(!failed.ok());
+            QCOMPARE(fs::exists(made / "other.txt"), used);
+            QCOMPARE(fs::exists(made), used);
+            QVERIFY(!fs::exists(made / "b"));
+            fs::remove_all(made);
+        }
+        QVERIFY(used);
         Composition none;
         QCOMPARE(exportProductionMidi(none, f.path().toStdString(), {}).error().code, std::string("production.empty"));
     }
