@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -12,7 +13,9 @@
 #include "midigenesis/generators/edit.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/editor.h"
+#include "midigenesis/mgl/lexer.h"
 #include "midigenesis/mgl/lint.h"
+#include "midigenesis/mgl/notation.h"
 #include "midigenesis/orchestration/plan_report.h"
 #include "midigenesis/orchestration/prompt_kit.h"
 #include "midigenesis/orchestration/song_layers.h"
@@ -132,12 +135,93 @@ int moreThanFifteenMelodicTracks() {
     const auto wide = orch::checkLlmPlanReply(planOf(23, "CHANNELS REPEAT\n"), draft);
     SL_CHECK(wide.ok && wide.lintErrors == 0);
     SL_CHECK(!holds(orch::planTranslationText(wide.translation), "layers changed"));
-    // Without the line the one repair turn names it.
-    const auto refused = orch::checkLlmPlanReply(planOf(23, ""), draft);
-    SL_CHECK(!refused.ok);
+    SL_CHECK(holds(orch::planAddedText(wide.translation), "share a MIDI channel") && !holds(orch::planAddedText(wide.translation), "The program added"));
+
+    // Without the line the program adds it and says so, also when nobody chose a number; lines keep their numbers.
+    const std::string forgotten = planOf(23, "");
+    composer::SongBrief free;
+    free.prompt = "A wide piece with twenty instruments.";
+    for (const auto& base : {draft, composer::planDraftFromBrief(free)}) {
+        const auto completed = orch::checkLlmPlanReply(forgotten, base);
+        SL_CHECK(completed.ok && mgl::checkPlan(completed.mgl).document->repeatChannels);
+        SL_CHECK(completed.mgl.substr(completed.mgl.find('\n')) == forgotten.substr(forgotten.find('\n')));
+        SL_CHECK(holds(orch::planAddedText(completed.translation), "The program added CHANNELS REPEAT"));
+    }
+    // 15 melodic tracks need no line: the text stays and nothing is said.
+    const auto fits = orch::checkLlmPlanReply(planOf(15, ""), draft);
+    SL_CHECK(fits.ok && fits.mgl == planOf(15, "") && orch::planAddedText(fits.translation).empty());
+
+    // The client of the registered runs gets the refusal, and its hint names the line.
+    orch::PlanDraft registered = draft;
+    registered.defaults.planDecides = false;
+    const auto refused = orch::checkLlmPlanReply(forgotten, registered);
+    SL_CHECK(!refused.ok && refused.mgl == forgotten);
     bool named = false;
     for (const auto& r : refused.reasons) named = named || holds(r.hint, "CHANNELS REPEAT");
     SL_CHECK(named);
+    return 0;
+}
+
+// ---- what the program works out itself (amendments 001 of MG-3538 and MG-3546) ----
+
+int namesMadeByTheProgram() {
+    using Names = std::vector<std::string>;
+    const Names wishes = {"808 bass", "12-string guitar", "hi-hat", "R&B keys", "hi hat", "Track", "99", "\xC3\xA9\xC3\xA9"};
+    const Names names = orch::layerTrackNames(wishes);
+    SL_CHECK(names == (Names{"BASS_808", "STRING_GUITAR_12", "HI_HAT", "R_B_KEYS", "HI_HAT_B", "TRACK_PART", "PART_99", "PART"}));
+    for (const auto& name : names) SL_CHECK(mgl::isIdentifier(name) && !mgl::isKeyword(name));
+    const Names same = orch::layerTrackNames(Names(32, "bass"));
+    SL_CHECK(std::set<std::string>(same.begin(), same.end()).size() == 32);
+
+    // The request lists both names; without a chosen number it stays as it was.
+    composer::SongBrief brief;
+    brief.prompt = "A wide night piece.";
+    brief.instruments = {"808 bass", "hi-hat"};
+    SL_CHECK(!holds(requestFor(brief).turns.front().text, "BASS_808"));
+    brief.layers = 4;
+    SL_CHECK(holds(requestFor(brief).turns.front().text, "- 808 bass: BASS_808\n- hi-hat: HI_HAT"));
+    return 0;
+}
+
+int forgottenTuning() {
+    composer::SongBrief brief;
+    brief.prompt = "A low piece.";
+    brief.tuning = "drop_c";
+    const auto draft = composer::planDraftFromBrief(brief);
+    const orch::PlanCheckOptions strict{true, false};  // as the planner checks an answer of the AI
+
+    // The instrument is added to the low bass, and the sentence names the track.
+    const auto completed = orch::checkLlmPlanReply(bassFrom("C1", ""), draft, strict);
+    SL_CHECK(completed.ok && holds(completed.mgl, "TRACK BASS_MAIN { INSTRUMENT drop_c_bass;"));
+    SL_CHECK(holds(orch::planAddedText(completed.translation), "INSTRUMENT drop_c_bass to track BASS_MAIN"));
+    // Nothing is added where the plan names it, where the bass is not low, or where no tuning was chosen.
+    const std::string own = bassFrom("C1", "; INSTRUMENT drop_c_bass"), usual = bassFrom("E1", "");
+    SL_CHECK(orch::checkLlmPlanReply(own, draft, strict).mgl == own && orch::checkLlmPlanReply(usual, draft, strict).mgl == usual);
+    brief.tuning.reset();
+    SL_CHECK(!orch::checkLlmPlanReply(bassFrom("C1", ""), composer::planDraftFromBrief(brief), strict).ok);
+    // Another instrument stays, and the hint names the missing one.
+    const auto other = orch::checkLlmPlanReply(bassFrom("C1", "; INSTRUMENT electric_bass"), draft, strict);
+    bool named = false;
+    for (const auto& r : other.reasons) named = named || holds(r.hint, "INSTRUMENT drop_c_bass");
+    SL_CHECK(!other.ok && named);
+    return 0;
+}
+
+int lowTracksWithOtherRoles() {
+    for (const std::string role : {"LEAD", "PAD", "STRINGS"}) {
+        const auto plan = [&](const std::string& instrument) {
+            return kLowSong + "TRACK LOW { ENGINE bass_root_fifth; ROLE " + role + "; REGISTER C1..D2; INSTRUMENT " + instrument + " }\n";
+        };
+        SL_CHECK(lowNotesFound(plan("drop_c_bass")) == 0 && lowNotesFound(plan("electric_bass")) == 1);
+        const auto compiled = mgl::compile(*mgl::checkPlan(plan("drop_c_bass")).document);
+        SL_CHECK(compiled.ok() && lowestNote(*compiled.composition) < 28 && analysis::hardGate(*compiled.composition, {}).passed);
+    }
+    // The upper end stays, other sounds keep their range, and drums have no tuning.
+    const auto* tuning = theory::findLowTuning("drop_c");
+    const auto* pad = theory::tunedRange(tuning, TrackRole::Pad, tuning->bass.program);
+    SL_CHECK(pad && pad->low == tuning->bass.low && pad->high == theory::defaultInstrumentFor(TrackRole::Pad).high);
+    SL_CHECK(!theory::tunedRange(tuning, TrackRole::Pad, 89) && !theory::tunedRange(tuning, TrackRole::Drums, tuning->bass.program));
+    SL_CHECK(!theory::tunedRange(nullptr, TrackRole::Bass, tuning->bass.program));
     return 0;
 }
 
@@ -234,7 +318,8 @@ MG_TEST_MAIN(song_layers_check) {
     unknown.tuning = "drop_z";
     SL_CHECK(!composer::validateBrief(unknown).ok());
 
-    if (lowTuning() != 0 || moreThanFifteenMelodicTracks() != 0) return 1;
+    if (lowTuning() != 0 || moreThanFifteenMelodicTracks() != 0 || namesMadeByTheProgram() != 0) return 1;
+    if (forgottenTuning() != 0 || lowTracksWithOtherRoles() != 0) return 1;
 
     std::printf("song_layers_check: OK\n");
     return 0;

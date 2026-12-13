@@ -314,6 +314,89 @@ private slots:
         QVERIFY(channelProgramConflicts(c).empty());
     }
 
+    // MG-3544: a made-up song; every track plays one bar.
+    static Composition layered(int pitched, int drums) {
+        Composition c;
+        for (int i = 0; i < pitched + drums; ++i) {
+            Track t;
+            t.id = c.allocateId();
+            t.name = "Layer " + std::to_string(i + 1);
+            t.role = i < pitched ? TrackRole::Lead : TrackRole::Drums;
+            t.channel = i < pitched ? (i % 15 < 9 ? i % 15 : i % 15 + 1) : 9;
+            t.program = i < pitched ? i + 1 : (i - pitched) * 8;
+            Note n;
+            n.id = c.allocateId();
+            n.duration = 1920;
+            n.pitch = 40 + i;
+            t.notes.push_back(n);
+            c.tracks.push_back(t);
+        }
+        return c;
+    }
+
+    void everyTrackHasItsOwnSound() {
+        FluidSynthBackend b(mgtest::mockApi(), cfg(), kSha);
+        auto buf = b.render(layered(24, 2), {});
+        QVERIFY(buf.ok());
+        const auto& s = mgtest::mockState();
+        QCOMPARE(s.sfloaded.size(), std::size_t(2));  // two synthesizers are enough
+        QCOMPARE(s.programs.size(), std::size_t(26));
+        // Without the seats nine channels would get two programs on one synthesizer. The recorded table does not tell the two
+        // synthesizers apart, so a program change on a channel may come twice, but the drum programs stay on the drum channel.
+        for (const auto& [channel, program] : s.programs) QCOMPARE(channel == 9, program == 0 || (program == 8 && channel == 9));
+        QCOMPARE(s.noteOns, 26);
+        QCOMPARE(s.noteOffs, 26);
+        QCOMPARE(s.liveSynths, 0);
+        QVERIFY(peak(buf.value()) < 1.0);
+    }
+
+    void songsOfTodayKeepTheirSamples() {
+        auto c = layered(15, 1);
+        FluidSynthBackend b(mgtest::mockApi(), cfg(), kSha);
+        QVERIFY(b.render(c, {}).ok());
+        QCOMPARE(mgtest::mockState().sfloaded.size(), std::size_t(1));
+        for (const auto& t : c.tracks)
+            QVERIFY(std::find(mgtest::mockState().programs.begin(), mgtest::mockState().programs.end(), std::make_pair(t.channel, t.program)) !=
+                    mgtest::mockState().programs.end());
+        // Two hands with one program and one pedal stay together; a pedal for each hand, or another program, separates them.
+        const auto channels = [](bool secondPedal, int program) {
+            mgtest::resetMock();
+            auto hands = layered(2, 0);
+            hands.tracks[0].channel = hands.tracks[1].channel = 0;
+            hands.tracks[0].program = 1;
+            hands.tracks[1].program = program;
+            ControlEvent pedal;
+            pedal.type = ControlType::ControlChange;
+            pedal.a = 64;
+            pedal.b = 127;
+            hands.tracks[0].controls.push_back(pedal);
+            if (secondPedal) hands.tracks[1].controls.push_back(pedal);
+            FluidSynthBackend player(mgtest::mockApi(), cfg(), kSha);
+            return player.render(hands, {}).ok() ? mgtest::mockState().channelsWithNotes.size() : std::size_t(0);
+        };
+        QCOMPARE(channels(false, 1), std::size_t(1));
+        QCOMPARE(channels(true, 1), std::size_t(2));
+        QCOMPARE(channels(false, 5), std::size_t(2));
+    }
+
+    void sharedChannelsAreSaid() {
+        auto c = layered(24, 1);
+        const std::string text = channelConflictText(c);
+        QVERIFY(text.find("18 tracks") == 0 && text.find("'Layer 1' and 'Layer 16' on channel 1") != std::string::npos);
+        QVERIFY(channelConflictText(layered(15, 1)).empty());
+        for (std::size_t i = 15; i < 24; ++i) c.tracks[i].notes.clear();  // silent tracks do not count
+        QVERIFY(channelConflictText(c).empty());
+
+        QTemporaryDir dir;
+        BundleOptions opt;
+        opt.renderAudio = false;
+        opt.format0Midi = true;
+        const auto bundle = exportBundle(layered(24, 1), nullptr, dir.path().toStdString(), "layers", opt);
+        QVERIFY(bundle.ok());
+        QCOMPARE(bundle.value().notes.size(), std::size_t(1));
+        QVERIFY(bundle.value().notes[0].find("full_composition_format0.mid: 18 tracks") == 0);
+    }
+
     void historicalGateUnchanged() {
         auto none = chooseBackend({}, false);
         QCOMPARE(QString::fromStdString(none.backend->name()), QString(audio::kInstrumentSetId));
