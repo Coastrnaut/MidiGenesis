@@ -26,7 +26,7 @@
 
 ## Phase 4: Checks
 
-- [ ] T012 Add the rows of the new tests to tests/test-audit.tsv
+- [X] T012 Add the rows of the new tests to tests/test-audit.tsv
 - [X] T013 Compile mg_core, mg_gui and the touched test programs, warnings as errors
 - [ ] T014 Run the five tests (run deferred to the final test run)
 
