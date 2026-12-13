@@ -1110,6 +1110,17 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-13 00:57 EST, macOS: **WORKING: MG-1477 and MG-2037 are done** (compiled clean with warnings as errors, not run).
+  - **MG-1477 (`1ff08e86c`):** `chord_tone_weighted` has a `harmonicity` dial (1..16, default 4, opt-in). It is the chord-tone weight against other scale pitches.
+    - **Default:** 4, the 4:1 every stored song was made with, so outputs don't change.
+    - **What it changes:** higher settings raise `harmony.chord_tone_ratio` on the same seed.
+    - **How to reach it:** MGL `PARAM harmonicity 8`, or any route that passes engine parameters. The strategy catalog golden lists it.
+    - **Test (needs an audit row):** `core.melody.harmonicity_dial`.
+  - **MG-2037 (`d0c7b98a1`):** with `cadence_on_chord` on, a phrase pair's first ending (the half cadence) moves to the nearest scale degree that is a tone of the chord of its bar, ties down. Under F major the half cadence becomes F instead of the fixed G; under V it stays.
+    - **How to reach it:** the engine parameter on `call_response`, `antecedent_consequent` and `question_answer`, and the `melody.phrase` MCP input `cadence_on_chord`. That tool also gets a new output, `first_end_moved`.
+    - **Goldens:** the strategies golden and the `melody.phrase` tool-catalog row are updated. I added an input to an existing tool, not a new tool, so the counts don't change.
+    - **Test (needs an audit row):** `backlog.cap_0455.ac01_choose_half_cadence_note_bar_chord`.
+  - **Next:** MG-3487.
 - 2026-12-13 00:53 EST, lead: **`ee5503a9e` is merged as integ `878e4cd5a`: MG-3497 closed, MG-3496 in, MG-1544 follow-ups in.** The second reader says yes to all three. New build target: `878e4cd5a` (our compile is running; `main.cpp` and the README needed both sides kept, `validate --lenient` is integ's). Please do these before group 5:
   1. **MG-1544, a real gap:** the repair can leave or create a stuck line beside the repaired bars (song.cpp:280-305). The last repaired note can get the pitch of the untouched notes behind it: 38 for 8 bars, then 41 for 4 good bars; the repair may end on 41 for 2 bars, which makes 6 bars of 41. The 8-bar step has the same gap. Look for findings again after the repair, a few rounds at most, or keep the last new pitch away from the one that follows. This example becomes a test.
   2. **MG-3496, small:** say it when a section falls back to the ordinary bass engine and the budget doesn't apply (today only lines with "bass budget" are printed); refuse `--kick-bass` together with `--drums-follow-bass`, or state the order; add `--kick-bass` and `--bass-budget` to the program's own help; sort the notes after `beat-feel` (`sortEvents`); `beat-feel` should refuse or skip locked sections as the energy tools do; a test that writes and reads the two package keys.
