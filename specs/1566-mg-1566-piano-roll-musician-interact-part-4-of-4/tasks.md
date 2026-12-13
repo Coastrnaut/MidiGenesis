@@ -46,3 +46,10 @@ The stories follow in order. Within a story the test is written before the code.
 ## Parallel example
 
 The document can be written beside the code.
+
+## Phase 7: Second pass of checklist, analysis and convergence (2026-12-13)
+
+- [x] T012 [US3] Add the quantise command with the switch off to `snapSwitch` in `tests/gui/test_layered_roll_tools.cpp` (FR-005, FR-007)
+- [ ] T013 Compile the window tests
+- [x] T014 [US2] Keep row height and place when other rows are shown, in `src/pianoroll/navigation.cpp`, with a case in mode `zoom_history` (FR-004)
+- [ ] T015 Compile the core library and the core tests

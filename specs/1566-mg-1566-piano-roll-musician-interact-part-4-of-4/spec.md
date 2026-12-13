@@ -15,8 +15,9 @@
 Answered with documented, reversible defaults (no owner question needed).
 
 - Q: What is built already? → A: The picker for overlapping notes, zoom under the pointer, and Alt to turn snapping round for one gesture.
-- Q: What is a step back in zoom? → A: One zoom command or one notch of the wheel. The last 50 are kept, until the window closes.
+- Q: What is a step back in zoom? → A: One zoom command or one notch of the wheel. The last 50 are kept, until another song is opened or the window closes. Scrolling alone is no step; each step holds the place as well as the zoom.
 - Q: What is a respelling here? → A: Notes hold a key number and no letter name, so a respelling never changes a note. A note whose MIDI stays the same is counted as unchanged, never listed as a move.
+- Q: Does "Move notes to the grid" need the switch? → A: No. It is asked for, shows its moves first and works with the switch off.
 - Q: Where is the switch? → A: In the bar above the roll, as a button that stays pressed while snapping is on.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -63,8 +64,11 @@ A musician sees which notes will move and why, and nothing snaps while the switc
 
 ### Edge Cases
 
-- A value outside 1 to 127 is refused.
+- A value outside 1 to 127 is refused. Without a selection the command cannot be chosen.
+- All selected notes have the value already: the roll says so and makes no undo step.
+- The notes lie on several tracks: the roll asks for one more confirmation first, as for every edit of several tracks.
 - Going back without a step says so.
+- Drum rows were folded or unfolded meanwhile: the step back changes the time only; row height and vertical place stay.
 - The window was resized meanwhile: the step back keeps the present size.
 
 ## Requirements *(mandatory)*
