@@ -31,3 +31,9 @@ The stories follow in order. Within a story the test is written before the code.
 ## Parallel example
 
 The documents can be written beside the code.
+
+## Phase 5: Second pass of checklist, analysis and convergence (2026-12-13)
+
+- [x] T007 [US1] Extend mode `reexport` in `tests/core_standalone/midi_round_trip_check.cpp`: the file opened as a song, and a song without a title (FR-001)
+- [x] T008 Name the case in `docs/lab/reference/production/round-trip.md`
+- [ ] T009 Compile the changed test
