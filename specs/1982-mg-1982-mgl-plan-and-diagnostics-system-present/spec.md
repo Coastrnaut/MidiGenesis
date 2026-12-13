@@ -39,6 +39,8 @@ Autonomous defaults (reversible decisions, nobody was asked).
   the note number is a sound, not a pitch.
 - Q: What is a harmonic overlap? → A: The drum sounds together with a bass note and lies 0, 12, 19, 24, 28, 31, 34 or 36
   semitones from it: the unison and harmonics 2 to 8.
+- Q: When is the length of the brief kept? → A: When the sections of the plan, at the tempo and metre of the brief, last within
+  10 percent of the wished seconds. Bars cannot hit a number of seconds exactly.
 - Q: How is a wish in free text checked? → A: It is not. It is listed as "not checked". Claiming more would be false.
 - Q: Are the reports of old records changed? → A: No. New fields are written only when there is something to say, so
   records without flags keep their bytes, and records without the fields still read.
