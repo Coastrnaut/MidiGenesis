@@ -1,0 +1,447 @@
+// MG-3540 lane export: see export/lane_export.h.
+#include "midigenesis/export/lane_export.h"
+
+#include <algorithm>
+#include <cctype>
+#include <map>
+#include <optional>
+#include <set>
+#include <tuple>
+
+namespace mg::exporter {
+
+namespace {
+
+std::string lowered(std::string s) {
+    std::transform(s.begin(), s.end(), s.begin(), [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
+    return s;
+}
+std::string partName(const Track& t) { return t.name.empty() ? roleName(t.role) : t.name; }
+std::string quoted(const std::string& s) { return "\"" + s + "\""; }
+bool isDrumPart(const Track& t) {
+    return t.role == TrackRole::Drums || t.role == TrackRole::Percussion || (t.channel & 0x0F) == kPercussionChannel;
+}
+
+// The notes that one part brings to one lane.
+struct Share {
+    std::size_t part = 0;  // index into Composition::tracks
+    std::vector<Note> notes;
+    bool split = false;    // only one drum group of the part
+};
+struct Target {
+    LaneTrack lane;
+    std::vector<Share> shares;
+    std::set<std::string> phrases;  // the phrases that brought parts here
+};
+
+// ---------------- placing the parts ----------------
+class Placement {
+public:
+    Placement(const Composition& c, const LaneLayout& layout) : c_(c), layout_(layout) {
+        for (const auto& l : layout.lanes) {
+            Target t;
+            t.lane.number = l.number;
+            t.lane.name = l.name;
+            t.lane.color = l.color;
+            t.lane.description = l.description;
+            targets.push_back(std::move(t));
+        }
+        next_ = layout.lanes.back().number + 1;
+        parts.resize(c.tracks.size());
+    }
+
+    std::vector<Target> targets;  // the layout's lanes, then the extra tracks
+    std::vector<LanePart> parts;
+
+    Target* target(int number) {
+        for (auto& t : targets)
+            if (t.lane.number == number) return &t;
+        return nullptr;
+    }
+    void put(std::size_t part, Target& t, std::vector<Note> notes, const std::string& reason, bool split = false) {
+        auto& p = parts[part];
+        if (p.reason.empty()) p.reason = reason;
+        p.lanes.emplace_back(t.lane.number, static_cast<int>(notes.size()));
+        t.shares.push_back({part, std::move(notes), split});
+    }
+    void putOnOwnTrack(std::size_t part, std::vector<Note> notes, bool split) {
+        Target t;
+        t.lane.number = next_++;
+        t.lane.name = partName(c_.tracks[part]);
+        t.lane.extra = true;
+        targets.push_back(std::move(t));
+        put(part, targets.back(), std::move(notes), "none", split);
+    }
+
+    // The lane whose phrase has the most words of the part's name. A lane that another phrase has filled is taken: two
+    // different parts do not share an instrument by chance.
+    bool byWords(std::size_t part) {
+        const std::string name = partName(c_.tracks[part]);
+        std::size_t best = 0;
+        const Lane* lane = nullptr;
+        std::string phrase;
+        for (const auto& l : layout_.lanes)
+            for (const auto& w : l.words)
+                if (phraseFits(w, name) && nameWords(w).size() > best) {
+                    best = nameWords(w).size();
+                    lane = &l;
+                    phrase = w;
+                }
+        if (!lane) return false;
+        Target& t = *target(lane->number);
+        if (!t.shares.empty() && !t.phrases.count(phrase)) putOnOwnTrack(part, c_.tracks[part].notes, false);
+        else put(part, t, c_.tracks[part].notes, "words");
+        t.phrases.insert(phrase);
+        return true;
+    }
+    // Every note of a drum part goes to the lane of its drum group.
+    void byDrumGroup(std::size_t part) {
+        std::map<int, std::vector<Note>> perLane;
+        std::vector<Note> rest;
+        for (const auto& n : c_.tracks[part].notes) {
+            const std::string group = drumGroup(n.pitch);
+            const auto lane = std::find_if(layout_.lanes.begin(), layout_.lanes.end(), [&](const Lane& l) {
+                return std::find(l.drums.begin(), l.drums.end(), group) != l.drums.end();
+            });
+            if (lane == layout_.lanes.end()) rest.push_back(n);
+            else perLane[lane->number].push_back(n);
+        }
+        for (auto& [number, notes] : perLane) put(part, *target(number), std::move(notes), "drum group", true);
+        if (!rest.empty()) putOnOwnTrack(part, std::move(rest), !perLane.empty());
+    }
+    void byRole(std::size_t part) {
+        const Track& t = c_.tracks[part];
+        for (const auto& l : layout_.lanes) {
+            Target& lane = *target(l.number);
+            if (!lane.shares.empty() || std::find(l.roles.begin(), l.roles.end(), t.role) == l.roles.end()) continue;
+            put(part, lane, t.notes, "role");
+            return;
+        }
+        putOnOwnTrack(part, t.notes, false);
+    }
+
+private:
+    const Composition& c_;
+    const LaneLayout& layout_;
+    int next_ = 0;
+};
+
+// The part an assignment names: by name first, then by number. Several parts may have the same name.
+std::vector<std::size_t> assignedParts(const Composition& c, const std::string& text) {
+    std::vector<std::size_t> out;
+    for (std::size_t i = 0; i < c.tracks.size(); ++i)
+        if (lowered(partName(c.tracks[i])) == lowered(text)) out.push_back(i);
+    const bool number = !text.empty() && text.size() <= 4 && text.find_first_not_of("0123456789") == std::string::npos;
+    if (out.empty() && number) {
+        const auto n = static_cast<std::size_t>(std::stoi(text));
+        if (n >= 1 && n <= c.tracks.size()) out.push_back(n - 1);
+    }
+    return out;
+}
+
+// ---------------- joining the parts of one lane ----------------
+// Two parts that play the same key at the same moment (a layered guitar) give one note: as long and as loud as the longer
+// and the louder one. Starts up to a 64th note apart count as the same moment. Notes of one part are never joined.
+std::vector<Note> joinNotes(const std::vector<Share>& shares, int ppq, int& doubled) {
+    struct From { Note note; std::size_t part; };
+    std::vector<From> all;
+    for (const auto& s : shares)
+        for (const auto& n : s.notes) all.push_back({n, s.part});
+    std::stable_sort(all.begin(), all.end(), [](const From& a, const From& b) {
+        return std::tie(a.note.start, a.note.pitch, a.part) < std::tie(b.note.start, b.note.pitch, b.part);
+    });
+    struct Kept { std::size_t at; std::set<std::size_t> parts; };
+    std::map<int, Kept> last;  // key -> the last written note of that key
+    std::vector<Note> out;
+    for (const auto& x : all) {
+        const auto it = last.find(x.note.pitch);
+        if (it != last.end() && x.note.start - out[it->second.at].start <= ppq / 16 && !it->second.parts.count(x.part)) {
+            Note& kept = out[it->second.at];
+            kept.duration = std::max(kept.end(), x.note.end()) - kept.start;
+            kept.velocity = std::max(kept.velocity, x.note.velocity);
+            it->second.parts.insert(x.part);
+            ++doubled;
+            continue;
+        }
+        last[x.note.pitch] = {out.size(), {x.part}};
+        out.push_back(x.note);
+    }
+    return out;
+}
+
+// What a controller event moves. Parameter numbers and their data form one course, because they only work together.
+std::string courseName(const ControlEvent& e) {
+    switch (e.type) {
+        case ControlType::PitchBend: return "pitch bend";
+        case ControlType::ChannelPressure: return "channel pressure";
+        case ControlType::PolyPressure: return "key pressure";
+        case ControlType::ProgramChange: return "program";
+        case ControlType::ControlChange: break;
+    }
+    if (e.a == 0 || e.a == 32) return "bank select";
+    if (e.a == 6 || e.a == 38 || (e.a >= 96 && e.a <= 101)) return "parameter numbers";
+    return "controller " + std::to_string(e.a);
+}
+bool isSound(const std::string& course) { return course == "program" || course == "bank select"; }
+
+// A track holds one course of each controller, so the first part that moves one decides; the report names the others.
+std::vector<ControlEvent> joinControls(const Composition& c, const Target& t, std::vector<std::string>& notes) {
+    std::map<std::string, std::pair<std::size_t, std::vector<ControlEvent>>> courses;  // course -> part, events
+    const std::string where = "lane " + std::to_string(t.lane.number) + " " + quoted(t.lane.name) + ": ";
+    std::set<std::size_t> seen;
+    for (const auto& s : t.shares) {
+        if (!seen.insert(s.part).second) continue;
+        const std::string part = "part " + std::to_string(s.part + 1) + " " + quoted(partName(c.tracks[s.part]));
+        std::map<std::string, std::vector<ControlEvent>> own;
+        for (const auto& e : c.tracks[s.part].controls) own[courseName(e)].push_back(e);
+        for (auto& [course, events] : own) {
+            const auto [it, first] = courses.emplace(course, std::pair{s.part, events});
+            if (!first && it->second.second != events && !isSound(course))
+                notes.push_back(where + "the " + course + " of " + part + " is not written (" + std::to_string(events.size()) +
+                                " events), because part " + std::to_string(it->second.first + 1) + " already moves it");
+        }
+    }
+    for (const auto& [course, from] : courses)
+        if (seen.size() > 1 && (course == "pitch bend" || course == "controller 64"))
+            notes.push_back(where + "the " + (course == "pitch bend" ? course : std::string("sustain pedal")) + " of part " +
+                            std::to_string(from.first + 1) + " acts on every part of this lane");
+    std::vector<ControlEvent> out;
+    for (const auto& [course, from] : courses) out.insert(out.end(), from.second.begin(), from.second.end());
+    return out;
+}
+
+// A lane that plays exactly the notes of an earlier lane is a double, not a part of its own.
+void nameDoubles(LaneSong& s) {
+    const auto keys = [&s](const LaneTrack& l) {
+        std::vector<std::tuple<Tick, Tick, int>> v;
+        for (const auto& n : s.song.tracks[static_cast<std::size_t>(l.track)].notes) v.emplace_back(n.start, n.duration, n.pitch);
+        std::sort(v.begin(), v.end());
+        return v;
+    };
+    for (std::size_t i = 0; i < s.lanes.size(); ++i)
+        for (std::size_t j = 0; j < i && s.lanes[i].notes > 0; ++j) {
+            if (s.lanes[j].notes != s.lanes[i].notes || s.lanes[j].kind == LaneKind::Double || keys(s.lanes[j]) != keys(s.lanes[i])) continue;
+            s.lanes[i].kind = LaneKind::Double;
+            s.lanes[i].doubleOf = s.lanes[j].number;
+            break;
+        }
+}
+
+// Drum lanes use the percussion channel; the others take the remaining channels in turn. False: more than 15 of them.
+bool giveChannels(std::vector<Track*>& melodic) {
+    std::vector<int> free;
+    for (int ch = 0; ch < 16; ++ch)
+        if (ch != kPercussionChannel) free.push_back(ch);
+    for (std::size_t i = 0; i < melodic.size(); ++i) melodic[i]->channel = free[i % free.size()];
+    return melodic.size() <= free.size();
+}
+
+}  // namespace
+
+std::string laneKindName(LaneKind k) {
+    switch (k) {
+        case LaneKind::Part: return "part";
+        case LaneKind::DrumSplit: return "drum split";
+        case LaneKind::Double: return "double";
+        case LaneKind::Empty: break;
+    }
+    return "empty";
+}
+
+Result<LaneSong> buildLaneSong(const Composition& c, const LaneLayout& layout, const LaneOptions& opt) {
+    using R = Result<LaneSong>;
+    if (auto st = checkLayout(layout); !st.ok()) return st.error();
+    Placement place(c, layout);
+
+    std::vector<int> assigned(c.tracks.size(), 0);
+    for (const auto& a : opt.assign) {
+        const auto parts = assignedParts(c, a.part);
+        if (parts.empty()) return R::fail("lanes.assign", "the song has no part " + quoted(a.part));
+        if (!layout.find(a.lane)) return R::fail("lanes.assign", "the layout " + layout.name + " has no lane " + std::to_string(a.lane));
+        for (const std::size_t p : parts) assigned[p] = a.lane;
+    }
+
+    LaneSong out;
+    out.layout = layout.name;
+    out.keepSounds = opt.keepSounds;
+    std::vector<std::size_t> open;  // parts with music that are not placed yet
+    int sounds = 0;
+    for (std::size_t i = 0; i < c.tracks.size(); ++i) {
+        const Track& t = c.tracks[i];
+        auto& p = place.parts[i];
+        p.number = i + 1;
+        p.name = partName(t);
+        p.muted = t.muted;
+        p.notes = static_cast<int>(t.notes.size());
+        for (const auto& e : t.controls) sounds += isSound(courseName(e)) ? 1 : 0;
+        if (!t.notes.empty() && !(opt.excludeMuted && t.muted)) {
+            open.push_back(i);
+            out.notesIn += p.notes;
+            continue;
+        }
+        p.reason = "left out";
+        out.notes.push_back("part " + std::to_string(i + 1) + " " + quoted(p.name) + " is left out: " +
+                            (t.notes.empty() ? "it has no notes (" + std::to_string(t.controls.size()) + " controller events)" : "it is muted (" + std::to_string(p.notes) + " notes)"));
+    }
+    if (open.empty()) return R::fail("lanes.empty", "the song has no part with notes to export");
+
+    // Assignments, then names, then drum groups, then roles; a role takes a free lane only, so it comes last.
+    std::erase_if(open, [&](std::size_t i) {
+        if (assigned[i] == 0) return false;
+        place.put(i, *place.target(assigned[i]), c.tracks[i].notes, "assigned");
+        return true;
+    });
+    std::erase_if(open, [&](std::size_t i) { return place.byWords(i); });
+    std::erase_if(open, [&](std::size_t i) {
+        if (!isDrumPart(c.tracks[i])) return false;
+        place.byDrumGroup(i);
+        return true;
+    });
+    for (const std::size_t i : open) place.byRole(i);
+
+    out.song = c;
+    out.song.tracks.clear();
+    std::vector<std::size_t> drumTracks;
+    for (auto& t : place.targets) {
+        LaneTrack lane = t.lane;
+        if (t.shares.empty() && !opt.keepEmpty) {
+            out.lanes.push_back(std::move(lane));
+            continue;
+        }
+        Track track;
+        track.id = out.song.allocateId();
+        track.name = laneTrackName(lane.number, lane.name);
+        track.role = TrackRole::Other;
+        const Lane* from = lane.extra ? nullptr : layout.find(lane.number);
+        bool drums = from && !from->drums.empty();
+        if (!t.shares.empty()) {
+            const Track& first = c.tracks[t.shares.front().part];
+            track.role = first.role;
+            track.program = first.program;
+            drums = isDrumPart(first);
+            track.notes = joinNotes(t.shares, c.timeMap.ppq(), lane.doubled);
+            track.controls = joinControls(c, t, out.notes);
+            lane.kind = std::all_of(t.shares.begin(), t.shares.end(), [](const Share& s) { return s.split; }) ? LaneKind::DrumSplit : LaneKind::Part;
+            for (const auto& s : t.shares) {
+                lane.parts.push_back(s.part + 1);
+                if (opt.keepSounds && c.tracks[s.part].program != first.program)
+                    out.notes.push_back("lane " + std::to_string(lane.number) + " " + quoted(lane.name) + ": program " + std::to_string(c.tracks[s.part].program) +
+                                        " of part " + std::to_string(s.part + 1) + " is not written; the lane uses program " + std::to_string(first.program));
+            }
+        }
+        track.sortEvents();
+        lane.notes = static_cast<int>(track.notes.size());
+        lane.track = static_cast<int>(out.song.tracks.size());
+        out.notesOut += lane.notes;
+        out.doubled += lane.doubled;
+        if (drums) drumTracks.push_back(out.song.tracks.size());
+        out.song.tracks.push_back(std::move(track));
+        out.lanes.push_back(std::move(lane));
+    }
+
+    std::vector<Track*> melodic;
+    for (std::size_t i = 0; i < out.song.tracks.size(); ++i) {
+        if (std::find(drumTracks.begin(), drumTracks.end(), i) != drumTracks.end()) out.song.tracks[i].channel = kPercussionChannel;
+        else melodic.push_back(&out.song.tracks[i]);
+    }
+    if (!giveChannels(melodic)) {
+        if (opt.keepSounds)
+            return R::fail("lanes.channels", std::to_string(melodic.size()) + " lanes need a channel of their own and one synthesizer has 15 besides the drum channel; "
+                                             "export without the sounds, or without the empty lanes, for a DAW");
+        out.notes.push_back("MIDI channels repeat, because there are more than 15 lanes besides the drums: the single file is for a DAW, where every track has "
+                            "its own instrument; one synthesizer would mix lanes");
+    }
+    if (!opt.keepSounds)
+        out.notes.push_back("program changes and bank selects are not written (one per part, and " + std::to_string(sounds) + " later ones); choose the sounds in the DAW");
+    out.parts = std::move(place.parts);
+    nameDoubles(out);
+    return out;
+}
+
+ProductionOptions laneProductionOptions(const LaneSong& s) {
+    ProductionOptions o;
+    o.programChanges = s.keepSounds;
+    o.laneReport = laneReportJson(s);
+    return o;
+}
+
+Json laneReportJson(const LaneSong& s) {
+    Json j = Json::object();
+    j["schema"] = Json("mg.lane_export");
+    j["version"] = Json(1);
+    j["layout"] = Json(s.layout);
+    j["sounds_kept"] = Json(s.keepSounds);
+    j["notes_in"] = Json(s.notesIn);
+    j["notes_out"] = Json(s.notesOut);
+    j["doubled"] = Json(s.doubled);
+    Json parts = Json::array();
+    for (const auto& p : s.parts) {
+        Json e = Json::object();
+        e["part"] = Json(static_cast<std::int64_t>(p.number));
+        e["name"] = Json(p.name);
+        e["muted"] = Json(p.muted);
+        e["notes"] = Json(p.notes);
+        e["reason"] = Json(p.reason);
+        Json lanes = Json::array();
+        for (const auto& [number, notes] : p.lanes) {
+            Json l = Json::object();
+            l["lane"] = Json(number);
+            l["notes"] = Json(notes);
+            lanes.push(std::move(l));
+        }
+        e["lanes"] = std::move(lanes);
+        parts.push(std::move(e));
+    }
+    j["parts"] = std::move(parts);
+    Json lanes = Json::array();
+    for (const auto& l : s.lanes) {
+        Json e = Json::object();
+        e["lane"] = Json(l.number);
+        e["name"] = Json(l.name);
+        e["extra"] = Json(l.extra);
+        e["kind"] = Json(laneKindName(l.kind));
+        if (l.kind == LaneKind::Double) e["double_of"] = Json(l.doubleOf);
+        e["track"] = l.track < 0 ? Json() : Json(l.track + 1);  // the stem's "index" in stems.json
+        e["notes"] = Json(l.notes);
+        e["doubled"] = Json(l.doubled);
+        Json from = Json::array();
+        for (const std::size_t p : l.parts) from.push(Json(static_cast<std::int64_t>(p)));
+        e["parts"] = std::move(from);
+        if (!l.color.empty()) e["color"] = Json(l.color);
+        if (!l.description.empty()) e["description"] = Json(l.description);
+        lanes.push(std::move(e));
+    }
+    j["lanes"] = std::move(lanes);
+    Json notes = Json::array();
+    for (const auto& n : s.notes) notes.push(Json(n));
+    j["not_written"] = std::move(notes);
+    return j;
+}
+
+std::vector<std::string> laneReportLines(const LaneSong& s) {
+    std::vector<std::string> out;
+    const auto nameOf = [&s](int number) {
+        for (const auto& l : s.lanes)
+            if (l.number == number) return l.name;
+        return std::string();
+    };
+    for (const auto& p : s.parts) {
+        std::string line = "part " + std::to_string(p.number) + " " + quoted(p.name) + " -> ";
+        for (std::size_t i = 0; i < p.lanes.size(); ++i)
+            line += (i ? ", " : "") + std::to_string(p.lanes[i].first) + " " + quoted(nameOf(p.lanes[i].first)) + " notes=" + std::to_string(p.lanes[i].second);
+        if (p.lanes.empty()) line += "left out";
+        else line += " (" + (p.reason == "none" ? std::string("no lane takes it, so it has its own track") : p.reason) + ")";
+        out.push_back(line + (p.muted ? " muted in the song" : ""));
+    }
+    for (const auto& l : s.lanes) {
+        std::string line = "lane " + std::to_string(l.number) + " " + quoted(l.name) + " ";
+        line += l.kind == LaneKind::Double ? "double of lane " + std::to_string(l.doubleOf) : laneKindName(l.kind);
+        if (l.kind == LaneKind::Empty) line += l.track < 0 ? " (no track)" : " (empty track)";
+        else line += " notes=" + std::to_string(l.notes) + " parts=" + std::to_string(l.parts.size()) + " doubled=" + std::to_string(l.doubled);
+        out.push_back(line);
+    }
+    for (const auto& n : s.notes) out.push_back("note: " + n);
+    return out;
+}
+
+}  // namespace mg::exporter

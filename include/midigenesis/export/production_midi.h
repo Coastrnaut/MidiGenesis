@@ -79,6 +79,10 @@ struct ProductionOptions {
     bool excludeMuted = false;  // MG-1390: muted tracks are left out of the song file, the stems and the clips
     std::string name;  // folder / song file stem; empty = composition title
     bool createFolders = false;  // MG-1520: make the missing folders of parentDir; they are removed again if the export fails
+    bool programChanges = true;  // MG-2246: false leaves out program changes and bank selects (controllers 0 and 32)
+    // MG-3540: set for a song whose tracks are the lanes of a DAW layout (export/lane_export.h). The files are then named
+    // after their lanes, hold no tempo and no metre, tempo.mid carries both, and stems.json holds this report as lane_layout.
+    Json laneReport;
     std::vector<ClipRequest> clips;  // MG-1040: written under clips/<folder>/; empty = no clips (song and stems unchanged)
     // MG-1077 test hook (as BundleOptions::failAfterFile): after writing this relative file the export fails with
     // production.io and removes its staging folder; empty = off (outputs byte-identical).

@@ -138,6 +138,15 @@ set_tests_properties(core.daw_layout PROPERTIES PASS_REGULAR_EXPRESSION "daw_lay
 add_test(NAME cli.lanes.layouts COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
          "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/lanes_layouts" -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/lanes_layouts.cmake")
 set_tests_properties(cli.lanes.layouts PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "lanes_layouts: OK")
+# MG-3540: a song on the lanes of a layout, as one file and as a folder.
+mg_test_program(mg_core_tests lane_export_check core_standalone/lane_export_check.cpp)
+target_link_libraries(lane_export_check PRIVATE mg_core)
+mg_apply_flags(lane_export_check)
+add_test(NAME core.lane_export COMMAND mg_core_tests lane_export_check)
+set_tests_properties(core.lane_export PROPERTIES PASS_REGULAR_EXPRESSION "lane_export_check: OK")
+add_test(NAME cli.lanes.export COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>" "-DORACLE=$<TARGET_FILE:mg_oracle_smf>"
+         "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/lanes_export" -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/lanes_export.cmake")
+set_tests_properties(cli.lanes.export PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "lanes_export: OK")
 # MG-1387: two versions rendered for an A/B comparison, loudness matched or not.
 mg_test_program(mg_core_tests render_ab_loudness_check core_standalone/render_ab_loudness_check.cpp)
 target_link_libraries(render_ab_loudness_check PRIVATE mg_core)

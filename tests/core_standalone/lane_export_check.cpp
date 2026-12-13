@@ -1,0 +1,197 @@
+// MG-3540 core.lane_export: every part of a song gets a lane or its own track, no note is lost, layered parts are joined,
+// competing controllers are reported, and the report says what each lane really holds.
+#include "mg_test_main.h"
+#include <cstdio>
+#include <string>
+#include <vector>
+
+#include "midigenesis/export/lane_export.h"
+
+#define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
+
+namespace {
+using namespace mg;
+using namespace mg::exporter;
+
+bool has(const std::string& text, const std::string& part) { return text.find(part) != std::string::npos; }
+bool anyHas(const std::vector<std::string>& lines, const std::string& part) {
+    for (const auto& l : lines)
+        if (has(l, part)) return true;
+    return false;
+}
+
+struct NoteRow { Tick start, length; int key; };
+// Adds a part; every part gets its own velocity so that a joined note is visible.
+Track& add(Composition& c, const std::string& name, TrackRole role, int channel, const std::vector<NoteRow>& notes) {
+    Track t;
+    t.id = c.allocateId();
+    t.name = name;
+    t.role = role;
+    t.channel = channel;
+    for (const auto& n : notes) t.notes.push_back({c.allocateId(), n.start, n.length, n.key, 80 + static_cast<int>(c.tracks.size())});
+    c.tracks.push_back(std::move(t));
+    return c.tracks.back();
+}
+Composition emptySong() {
+    Composition c;
+    c.title = "Lanes";
+    c.sections.push_back({"a", "verse", 0, 4});
+    return c;
+}
+const LaneTrack* lane(const LaneSong& s, int number) {
+    for (const auto& l : s.lanes)
+        if (l.number == number) return &l;
+    return nullptr;
+}
+const Track& trackOf(const LaneSong& s, int number) { return s.song.tracks[static_cast<std::size_t>(lane(s, number)->track)]; }
+int laneOf(const LaneSong& s, std::size_t part) { return s.parts[part].lanes.empty() ? 0 : s.parts[part].lanes.front().first; }
+
+// The part names of the owner's album songs on the 26 lanes.
+int albumSong() {
+    struct Row { const char* name; TrackRole role; int lane; };
+    const std::vector<Row> rows = {
+        {"GTR L MUTE", TrackRole::Guitar, 12}, {"GTR L OPEN", TrackRole::Guitar, 12}, {"GTR R MUTE", TrackRole::Guitar, 13}, {"GTR R OPEN", TrackRole::Guitar, 13},
+        {"BASS", TrackRole::Bass, 9}, {"SYNTH BASS/SEQUENCER", TrackRole::Bass, 11}, {"LEAD", TrackRole::Lead, 17}, {"HARMONY", TrackRole::Lead, 18},
+        {"VOICE LINE", TrackRole::Lead, 27}, {"CHOIR", TrackRole::Pad, 22}, {"PAD", TrackRole::Pad, 21}, {"ARP", TrackRole::Arpeggio, 19},
+        {"BELL", TrackRole::Piano, 24}, {"METAL HITS", TrackRole::Other, 7}, {"BOOM HITS", TrackRole::Other, 8},
+    };
+    Composition c = emptySong();
+    int key = 40;
+    for (const auto& r : rows) add(c, r.name, r.role, 0, {{0, 240, ++key}, {480, 240, key}});
+    add(c, "KIT", TrackRole::Drums, 9, {{0, 60, 36}, {0, 60, 42}, {480, 60, 38}, {960, 60, 49}, {1440, 60, 45}, {1440, 60, 54}});
+    const Composition before = c;
+    const auto r = buildLaneSong(c, shippedLayout("industrial-26").value());
+    CHECK(r.ok());
+    const LaneSong& s = r.value();
+    for (std::size_t i = 0; i < rows.size(); ++i)
+        if (laneOf(s, i) != rows[i].lane) {
+            std::fprintf(stderr, "%s went to lane %d, not %d\n", rows[i].name, laneOf(s, i), rows[i].lane);
+            return 1;
+        }
+    CHECK(s.parts.back().reason == "drum group" && s.parts.back().lanes.size() == 6);  // hats 1, kick 1, snare 1, cymbals 1, toms 1, percussion 1
+    for (int n = 1; n <= 6; ++n) CHECK(lane(s, n)->kind == LaneKind::DrumSplit && lane(s, n)->notes == 1 && trackOf(s, n).channel == kPercussionChannel);
+    CHECK(lane(s, 27)->extra && lane(s, 27)->name == "VOICE LINE" && trackOf(s, 27).name == "27 VOICE LINE");
+    CHECK(lane(s, 10)->kind == LaneKind::Empty && lane(s, 10)->track == -1);
+    CHECK(s.notesIn == 36 && s.notesIn == s.notesOut + s.doubled);
+    CHECK(c.tracks == before.tracks && c.nextId == before.nextId);  // the song is untouched
+    // The tracks of the file follow the lane numbers.
+    for (std::size_t i = 1; i < s.song.tracks.size(); ++i) CHECK(s.song.tracks[i - 1].name < s.song.tracks[i].name);
+    return 0;
+}
+
+int joinedNotes() {
+    Composition c = emptySong();
+    // The open guitar doubles one chug a little late and longer, and has a note of its own.
+    add(c, "GTR L MUTE", TrackRole::Guitar, 0, {{0, 100, 40}, {240, 100, 40}, {250, 100, 40}});
+    add(c, "GTR L OPEN", TrackRole::Guitar, 1, {{20, 400, 40}, {960, 400, 45}});
+    const auto r = buildLaneSong(c, shippedLayout("industrial-26").value());
+    CHECK(r.ok());
+    const auto& notes = trackOf(r.value(), 12).notes;
+    CHECK(notes.size() == 4 && r.value().doubled == 1 && r.value().notesIn == 5);
+    CHECK(notes[0].start == 0 && notes[0].end() == 420 && notes[0].velocity == 81);
+    CHECK(notes[1].start == 240 && notes[2].start == 250);  // two notes of one part stay two
+    return 0;
+}
+
+int manyParts() {
+    Composition c = emptySong();
+    for (int i = 0; i < 30; ++i) add(c, "Layer " + std::to_string(i + 1), TrackRole::Other, i % 16 == 9 ? 0 : i % 16, {{i * 10, 100, 40 + i}});
+    const auto layout = shippedLayout("industrial-26").value();
+    const auto r = buildLaneSong(c, layout);
+    CHECK(r.ok());
+    CHECK(r.value().song.tracks.size() == 30 && r.value().notesOut == 30);
+    CHECK(laneOf(r.value(), 0) == 27 && laneOf(r.value(), 29) == 56);
+    for (const auto& t : r.value().song.tracks) CHECK(t.channel != kPercussionChannel);
+    CHECK(r.value().song.tracks[0].channel == r.value().song.tracks[15].channel && anyHas(r.value().notes, "channels repeat"));
+    LaneOptions sounds;
+    sounds.keepSounds = true;
+    const auto refused = buildLaneSong(c, layout, sounds);
+    CHECK(!refused.ok() && refused.error().code == "lanes.channels");
+
+    // Every lane kept: 26 lanes and the 30 tracks of their own.
+    LaneOptions all;
+    all.keepEmpty = true;
+    const auto kept = buildLaneSong(c, layout, all);
+    CHECK(kept.ok() && kept.value().song.tracks.size() == 56 && kept.value().song.tracks[0].name == "01 Kick");
+    CHECK(lane(kept.value(), 1)->kind == LaneKind::Empty && lane(kept.value(), 1)->track == 0);
+    return 0;
+}
+
+int controllersAndSounds() {
+    Composition c = emptySong();
+    auto& mute = add(c, "GTR L MUTE", TrackRole::Guitar, 0, {{0, 100, 40}});
+    mute.program = 28;
+    mute.controls = {{0, ControlType::ControlChange, 0, 8}, {0, ControlType::ControlChange, 7, 100}, {0, ControlType::PitchBend, 500, 0}};
+    auto& open = add(c, "GTR L OPEN", TrackRole::Guitar, 1, {{960, 100, 45}});
+    open.program = 30;
+    open.controls = {{0, ControlType::ControlChange, 7, 100}, {480, ControlType::PitchBend, -500, 0}, {480, ControlType::ProgramChange, 31, 0}};
+    const auto layout = shippedLayout("industrial-26").value();
+    const auto r = buildLaneSong(c, layout);
+    CHECK(r.ok());
+    const auto& lines = r.value().notes;
+    CHECK(anyHas(lines, "the pitch bend of part 2 \"GTR L OPEN\" is not written (1 events)"));
+    CHECK(!anyHas(lines, "the controller 7 of"));  // the same events in both parts need no word
+    CHECK(anyHas(lines, "program changes and bank selects are not written"));
+
+    // Without the sounds no program change and no bank select is in the file; with them the first part's are.
+    for (const bool keep : {false, true}) {
+        LaneOptions o;
+        o.keepSounds = keep;
+        const auto lanes = buildLaneSong(c, layout, o);
+        CHECK(lanes.ok());
+        const auto smf = buildProductionSmf(lanes.value().song, laneProductionOptions(lanes.value()));
+        CHECK(smf.ok() && smf.value().song.tracks.size() == 2);
+        int programs = 0, banks = 0, volumes = 0;
+        for (const auto& e : smf.value().song.tracks[1].events) {
+            if (e.isMeta()) continue;
+            programs += e.kind() == 0xC0 ? 1 : 0;
+            banks += e.kind() == 0xB0 && e.data[0] == 0 ? 1 : 0;
+            volumes += e.kind() == 0xB0 && e.data[0] == 7 ? 1 : 0;
+        }
+        CHECK((programs > 0) == keep && (banks > 0) == keep && volumes == 1);
+    }
+    return 0;
+}
+
+int assignmentsAndDoubles() {
+    Composition c = emptySong();
+    add(c, "GTR L", TrackRole::Guitar, 0, {{0, 100, 40}, {480, 100, 43}});
+    add(c, "GTR R", TrackRole::Guitar, 1, {{0, 100, 40}, {480, 100, 43}});
+    add(c, "VOICE LINE", TrackRole::Lead, 2, {{0, 100, 60}});
+    add(c, "Silent", TrackRole::Lead, 3, {}).controls = {{0, ControlType::ControlChange, 7, 1}};
+    add(c, "Old idea", TrackRole::Pad, 4, {{0, 100, 60}}).muted = true;
+    const auto layout = shippedLayout("industrial-26").value();
+    LaneOptions o;
+    o.assign = {{"voice line", 17}, {"5", 25}};
+    auto r = buildLaneSong(c, layout, o);
+    CHECK(r.ok());
+    CHECK(laneOf(r.value(), 2) == 17 && r.value().parts[2].reason == "assigned" && laneOf(r.value(), 4) == 25 && r.value().parts[4].muted);
+    CHECK(lane(r.value(), 12)->kind == LaneKind::Part);
+    CHECK(lane(r.value(), 13)->kind == LaneKind::Double && lane(r.value(), 13)->doubleOf == 12);
+    CHECK(r.value().parts[3].reason == "left out" && anyHas(r.value().notes, "\"Silent\" is left out: it has no notes"));
+    const Json j = laneReportJson(r.value());
+    CHECK(j["schema"].asString() == "mg.lane_export" && j["parts"].size() == 5 && j["lanes"].asArray()[12]["double_of"].asInt() == 12);
+    CHECK(anyHas(laneReportLines(r.value()), "lane 13 \"Guitar right chug\" double of lane 12"));
+
+    o.excludeMuted = true;
+    o.assign.clear();
+    r = buildLaneSong(c, layout, o);
+    CHECK(r.ok() && r.value().parts[4].reason == "left out" && anyHas(r.value().notes, "it is muted (1 notes)"));
+    CHECK(laneOf(r.value(), 2) == 18);
+
+    for (const auto& a : {LaneAssignment{"nobody", 3}, LaneAssignment{"GTR L", 60}, LaneAssignment{"9", 3}}) {
+        o.assign = {a};
+        const auto bad = buildLaneSong(c, layout, o);
+        CHECK(!bad.ok() && bad.error().code == "lanes.assign");
+    }
+    const auto none = buildLaneSong(emptySong(), layout);
+    CHECK(!none.ok() && none.error().code == "lanes.empty");
+    return 0;
+}
+}  // namespace
+
+MG_TEST_MAIN(lane_export_check) {
+    if (albumSong() || joinedNotes() || manyParts() || controllersAndSounds() || assignmentsAndDoubles()) return 1;
+    std::printf("lane_export_check: OK\n");
+    return 0;
+}

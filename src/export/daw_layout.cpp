@@ -20,6 +20,7 @@ struct ShippedLane {
     const char* drums;
     const char* words;
     const char* color;
+    const char* description = "";
 };
 
 // The lanes of a full industrial set. Names and roles only: which instrument sits on a lane is the person's choice.
@@ -41,7 +42,8 @@ constexpr ShippedLane kIndustrial[] = {
     {"Guitar lead and squeals", "", "", "lead guitar|lead gtr|solo guitar|squeal|squeals", "#1E8449"},
     {"Clean guitar", "", "", "clean gtr|clean guitar|acoustic guitar", "#1E8449"},
     {"Lead synth", "lead", "", "lead|lead synth|melody", "#1F618D"},
-    {"Lead double or harmony", "winds", "", "harmony|counter|lead 2|lead 2 guitar|lead double|second lead", "#1F618D"},
+    {"Lead double or harmony", "winds", "", "harmony|counter|lead 2|lead 2 guitar|lead double|second lead|hook|vocal hook|vocal guide|voice line", "#1F618D",
+     "Harmony, double or vocal hook"},
     {"Arpeggio", "arpeggio", "", "arp|arpeggio", "#1F618D"},
     {"Stabs", "chords|brass", "", "stab|stabs|brass", "#1F618D"},
     {"Dark pad", "pad", "", "pad", "#6C3483"},
@@ -94,6 +96,7 @@ LaneLayout shipped(const std::string& name, const std::string& title, const Ship
         lane.drums = splitBar(rows[i].drums);
         lane.words = splitBar(rows[i].words);
         lane.color = rows[i].color;
+        lane.description = rows[i].description;
         l.lanes.push_back(std::move(lane));
     }
     return l;
@@ -127,6 +130,8 @@ Status checkKeySwitches(const Lane& lane) {
 Status checkLane(const Lane& lane) {
     if (lane.number < 1 || lane.number > kMaxLaneNumber) return refuse(lane, "number", "a whole number from 1 to 99 is needed");
     if (!plainText(lane.name, kMaxLaneNameBytes)) return refuse(lane, "name", "1 to 48 characters are needed, without control characters or outer spaces");
+    if (!lane.description.empty() && !plainText(lane.description, kMaxLaneDescriptionBytes))
+        return refuse(lane, "description", "at most 120 characters are allowed, without control characters or outer spaces");
     if (std::set<TrackRole>(lane.roles.begin(), lane.roles.end()).size() != lane.roles.size()) return refuse(lane, "roles", "a role is listed twice");
     const auto& groups = drumGroupNames();
     for (const auto& d : lane.drums)
@@ -224,6 +229,7 @@ Result<Lane> laneFromJson(const Json& j, std::size_t index) {
     Lane lane;
     lane.number = f.number("number");
     lane.name = f.text("name", true);
+    lane.description = f.text("description", false);
     for (const auto& r : f.texts("roles")) {
         auto role = roleFromName(r);
         if (role.ok()) lane.roles.push_back(role.value());
@@ -267,6 +273,7 @@ Json laneToJson(const Lane& lane) {
     Json e = Json::object();
     e["number"] = Json(lane.number);
     e["name"] = Json(lane.name);
+    if (!lane.description.empty()) e["description"] = Json(lane.description);
     Json roles = Json::array(), drums = Json::array(), words = Json::array(), map = Json::array(), switches = Json::array();
     for (const TrackRole r : lane.roles) roles.push(Json(roleName(r)));
     for (const auto& d : lane.drums) drums.push(Json(d));

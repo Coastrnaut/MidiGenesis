@@ -34,6 +34,7 @@ Run `midigenesis` with no arguments (or `midigenesis --help`) for the full usage
 | `export FILE.mgproj --dir DIR [--name NAME] [--no-audio]` | Writes an export bundle |
 | `av FILE.mid\|FILE.mgproj --dir DIR [--name NAME] [--fps N]` | Audiovisual package and visual feed |
 | `midi-export ...` | Production MIDI folder for a DAW ([below](#production-midi-export)) |
+| `lanes list\|show\|check\|copy\|set\|remove\|export ...` | One named track per lane of your DAW set, the same for every song ([below](#lanes-of-a-daw-set)) |
 | `batch CONFIG.json --dir DIR` | Runs a batch of jobs |
 | `campaign CAMPAIGN.json --dir DIR [--max-jobs N] [--guard on\|off]`, `campaign --resume DIR [--max-jobs N]` | Unattended compose and evolve jobs with checkpoints ([below](#campaigns)) |
 | `reproduce generation_settings.json` | Regenerates a song from its saved settings |
@@ -78,6 +79,18 @@ leaves muted tracks out of the song file and the stems. Articulation maps and co
 
 Change note (MG-878, 2026-12-06): an input file that cannot be read (missing, not a file, no access) exits 3 (I/O), as
 for `analyze`; it exited 4 before. A file that is read but is not a song still exits 4.
+
+### Lanes of a DAW set
+
+```text
+midigenesis lanes export SONG --layout LAYOUT (--out FILE.mid [--replace] | --dir DIR [--name NAME])
+        [--keep-empty] [--keep-sounds] [--exclude-muted] [--assign "PART=LANE,..."] [--report FILE.json]
+midigenesis lanes list [--dir DIR] | show LAYOUT [--json] | check FILE | copy LAYOUT --out FILE | set FILE --lane N ... | remove FILE --lane N
+```
+
+`LAYOUT` is a shipped name (`industrial-26`, `general-14`) or a layout file. Drum parts are divided by drum, a part that no
+lane takes gets its own track, and the output says where everything went. Exit codes: 2 usage, 3 file, 4 not readable, 5
+refused layout or export. The song is never changed. More: [songs on the lanes of a DAW set](../lab/reference/production/lane-layouts.md).
 
 ### Implausible MIDI values
 

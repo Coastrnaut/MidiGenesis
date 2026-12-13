@@ -19,6 +19,7 @@ inline constexpr std::size_t kMaxLayoutLanes = 64;
 inline constexpr int kMaxLaneNumber = 99;
 inline constexpr std::size_t kMaxLaneWords = 24;
 inline constexpr std::size_t kMaxLaneNameBytes = 48;
+inline constexpr std::size_t kMaxLaneDescriptionBytes = 120;
 inline constexpr std::size_t kMaxLayoutBytes = 1u << 20;
 
 // A key the instrument understands as "from now on play like this". Chosen by the note's articulation, or by a word in the
@@ -34,6 +35,7 @@ struct LaneKeySwitch {
 struct Lane {
     int number = 0;                            // 1..99, unique
     std::string name;                          // 1..48 bytes, unique
+    std::string description;                   // for the person, up to 120 bytes, may be empty
     std::vector<TrackRole> roles;              // a part of one of these roles may use the lane
     std::vector<std::string> drums;            // drum groups (drumGroupNames), each group in at most one lane
     std::vector<std::string> words;            // phrases that recognise a part by its name

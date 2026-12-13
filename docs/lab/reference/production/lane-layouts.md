@@ -1,0 +1,64 @@
+# Songs on the lanes of a DAW set
+
+A lane layout is a small file that names the tracks of your DAW set: number, name, and which parts belong there. Every
+song exported with the same layout arrives on the same tracks in the same order, so one saved set with its instruments
+serves a whole album. Everything here works offline and never changes a song.
+
+```text
+midigenesis lanes list
+midigenesis lanes copy industrial-26 --out my-set.json --name my-set
+midigenesis lanes export song.mid --layout my-set.json --out "song lanes.mid"
+midigenesis lanes export song.mid --layout my-set.json --dir exports --name song
+```
+
+| Shipped layout | Lanes |
+|---|---|
+| `industrial-26` | drums on six lanes, metal hits, impacts, three basses, five guitars, synths, pads, choir, strings, piano, drone, risers |
+| `general-14` | drums on four lanes, bass, guitar, piano, chords, pad, strings, brass and winds, arpeggio, lead, other |
+
+They name lanes and roles only. Which instrument sits on a lane is your choice, made once in your set.
+
+## Where a part goes
+
+The first rule that fits decides:
+
+1. `--assign "VOICE LINE=18,3=9"`: the part with this name, or with this number in the song, goes to this lane.
+2. **Words.** A phrase of a lane occurs in the part's name ("gtr l" in "GTR L MUTE"). The phrase with the most words wins.
+   Parts recognised by the same phrase share the lane; a part that another phrase brings to a taken lane gets its own track.
+3. **Drums.** The notes of a drum part are divided: kick, snare, hats, cymbals, toms, percussion.
+4. **Role.** The first lane of the part's role (bass, pad, lead, ...) that is still free.
+5. Otherwise the part gets its own track after the layout's lanes.
+
+No part is dropped silently. The report lists every part with its lane, every lane, and everything that was not written;
+`--report FILE.json` saves it. For each lane it says what is really on it: a `part`, a `drum split`, a `double` of another
+lane (the same notes) or `empty`. Where two parts of one lane play the same key together, the note is written once.
+
+## What is in the files
+
+- `--out` writes one MIDI file: tempo, metre and markers first, then one named track per lane with music.
+- `--dir` writes a folder: the same file, `stems/` with one file per lane, `tempo.mid`, `stems.json` with the report, and the
+  import checklist. Every file starts at bar 1 with its silence, so the clips line up.
+- The lane files hold no tempo and no metre. Take both from one source: the song file or `tempo.mid`. `tempo.mid` has one very
+  quiet note over the whole song to carry the tempo map; mute its track.
+- Program changes and bank selects are left out, because the sounds live in your set. `--keep-sounds` keeps them.
+- `--keep-empty` also writes the lanes without music. `--exclude-muted` leaves muted parts out.
+- MIDI has 16 channels, a DAW set has as many tracks as you like. With more than 15 lanes besides the drums the channels
+  repeat, which is harmless where every track has its own instrument. One synthesizer playing the whole file would mix
+  lanes; the report says so, and `--keep-sounds` refuses such a file.
+
+A MIDI file holds no track colour; `color` in a layout is for you. No DAW is started or tested by MidiGenesis. Where Ableton
+Live takes its tempo from, and whether every tempo change survives the import, is untested: compare the last tempo of the
+checklist with your set.
+
+## Changing a layout
+
+```text
+midigenesis lanes show my-set.json
+midigenesis lanes set my-set.json --lane 12 --name "Left guitar" --words "gtr l,guitar left"
+midigenesis lanes set my-set.json --lane 27 --name "Voice guide" --words "voice line,vox"
+midigenesis lanes remove my-set.json --lane 25
+midigenesis lanes check my-set.json
+```
+
+`set` with a new number adds a lane; `none` empties a value. You can also edit the file by hand; `check` names the lane and
+the field of a mistake.

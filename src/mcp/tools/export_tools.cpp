@@ -11,6 +11,7 @@
 
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/audio.h"
+#include "midigenesis/export/lane_export.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/mcp/music_tools.h"
 #include "midigenesis/mcp/tool_registry.h"
@@ -89,6 +90,41 @@ ToolOutcome exportMidi(const Json& args, ToolContext& ctx) {
     r["notes"] = Json(noteCount(c));
     r["ppq"] = Json(static_cast<std::int64_t>(c.timeMap.ppq()));
     r["export_report"] = exporter::midiExportReportJson(midiReport);
+    r["provenance"] = provenance(t.value());
+    return ok(std::move(r));
+}
+
+// MG-3540: the same export as `midigenesis lanes export --out`, returned as content.
+ToolOutcome exportLanes(const Json& args, ToolContext& ctx) {
+    if (!ctx.exportAllowed) return notConfirmed();
+    auto t = resolveTarget(args, ctx);
+    if (!t.ok()) return fail(t.error());
+    const std::string layoutText = args["layout"].asString();
+    const auto layout = layoutText.find('{') == std::string::npos ? exporter::shippedLayout(layoutText) : exporter::parseLayout(layoutText);
+    if (!layout.ok()) return fail(layout.error());
+    exporter::LaneOptions options;
+    options.keepEmpty = args["keep_empty"].asBool(false);
+    options.keepSounds = args["keep_sounds"].asBool(false);
+    options.excludeMuted = args["exclude_muted"].asBool(false);
+    if (args["assign"].isArray())
+        for (const auto& a : args["assign"].asArray()) options.assign.push_back({a["part"].asString(), static_cast<int>(a["lane"].asInt())});
+    const auto lanes = exporter::buildLaneSong(t.value().project->score, layout.value(), options);
+    if (!lanes.ok()) return fail(lanes.error());
+    const auto built = exporter::buildProductionSmf(lanes.value().song, exporter::laneProductionOptions(lanes.value()));
+    if (!built.ok()) return fail(built.error());
+    const auto bytes = midi::writeSmf(built.value().song);
+    if (bytes.size() > kMaxExportBytes)
+        return fail("mcp.export.too_large", "the Standard MIDI File exceeds " + std::to_string(kMaxExportBytes) + " bytes; export it with the command line");
+    Json r = Json::object();
+    r["format"] = Json("smf");
+    r["mime_type"] = Json("audio/midi");
+    r["bytes"] = Json(static_cast<std::int64_t>(bytes.size()));
+    r["sha256"] = Json(sha256Hex(bytes));
+    r["base64"] = Json(base64Encode(bytes));
+    r["tracks"] = Json(static_cast<std::int64_t>(lanes.value().song.tracks.size()));
+    r["notes"] = Json(lanes.value().notesOut);
+    r["lane_report"] = exporter::laneReportJson(lanes.value());
+    r["export_report"] = exporter::midiExportReportJson(built.value().midiReport);
     r["provenance"] = provenance(t.value());
     return ok(std::move(r));
 }
@@ -219,6 +255,37 @@ void registerExportTools(ToolRegistry& r) {
             "permission the user grants when starting the server.",
             objectSchema({{"session_id", sid}, {"project_id", pid}, {"candidate_id", cid}}, {"session_id", "project_id"}),
             std::move(midiOut), caps, SideEffect::Export, exportMidi);
+
+    Json lanesOut = parse(R"({"type":"object","required":["format","mime_type","bytes","sha256","base64","tracks","notes","lane_report","export_report","provenance"],"properties":{
+        "format":{"type":"string","enum":["smf"]},"mime_type":{"type":"string"},"bytes":{"type":"integer","minimum":0,"maximum":180000},
+        "sha256":{"type":"string"},"base64":{"type":"string"},"tracks":{"type":"integer"},"notes":{"type":"integer"},
+        "lane_report":{"type":"object","required":["layout","parts","lanes","not_written"],"description":"where every part went, what every lane holds and what is not written"}}})");
+    lanesOut["properties"]["export_report"] = parse(kExportReportSchema);
+    lanesOut["properties"]["provenance"] = prov;
+    const auto flag = [](const std::string& description) {
+        Json s = Json::object();
+        s["type"] = Json("boolean");
+        s["description"] = Json(description);
+        return s;
+    };
+    Json assignment = objectSchema({{"part", stringSchema(1, 200, "the part's name, or its number in the song counted from 1")},
+                                    {"lane", intSchema(1, exporter::kMaxLaneNumber, "the lane's number")}}, {"part", "lane"});
+    Json assign = Json::object();
+    assign["type"] = Json("array");
+    assign["maxItems"] = Json(64);
+    assign["items"] = std::move(assignment);
+    assign["description"] = Json("parts that go to a lane of your choice; the others are placed by name, drum group and role");
+    addTool(r, "export.lanes", "Export a Standard MIDI File for a DAW lane layout",
+            "Returns an opened project or candidate as a Standard MIDI File with one named track per lane of a DAW layout (as base64 content, "
+            "at most 180000 bytes), and a report of where every part went. Drum parts are divided by drum group; a part that no lane takes has "
+            "its own track. Nothing is written to disk. Requires the export permission the user grants when starting the server.",
+            objectSchema({{"session_id", sid}, {"project_id", pid}, {"candidate_id", cid},
+                          {"layout", stringSchema(1, 20000, "a shipped layout (industrial-26, general-14), or the JSON text of a layout file")},
+                          {"keep_empty", flag("also a track for every lane without music (default false)")},
+                          {"keep_sounds", flag("keep program changes; at most 15 lanes besides the drums (default false)")},
+                          {"exclude_muted", flag("leave out muted parts (default false)")}, {"assign", std::move(assign)}},
+                         {"session_id", "project_id", "layout"}),
+            std::move(lanesOut), caps, SideEffect::Export, exportLanes);
 
     Json xmlOut = parse(R"({"type":"object","required":["format","version","mime_type","bytes","sha256","xml","parts","measures","unsupported","structure_issues","provenance"],"properties":{
         "format":{"type":"string","enum":["musicxml"]},"version":{"type":"string"},"mime_type":{"type":"string"},
