@@ -14,3 +14,8 @@ Assessed after the code was compiled: 0 findings, only the test run is open.
 ## Correction, 2026-12-13
 
 T004 was ticked although nothing had been measured. It is open again. FR-005 and SC-002 are unverified until the final test run.
+
+## Second analysis 2026-12-13
+
+No new finding. A1 stays accepted: the Studio's words are read in the code, not tested. Requirements 5, tasks 6, coverage 100%; FR-005 and
+SC-002 are unverified (T004). Critical issues: 0.
