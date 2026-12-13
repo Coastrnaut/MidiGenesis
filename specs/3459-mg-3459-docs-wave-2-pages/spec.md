@@ -25,6 +25,22 @@ The folder `docs/` holds 1,234 files. Three groups of them help nobody in their 
 The 85 pages that programs, tests or the count record name were decided earlier and are on the integration branch (table
 `specs/1113-mg-1113-reader-migration-resource-moves/w2-pages.tsv`: 7 merged, 3 retired, 75 kept). This feature does not decide them again.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Autonomous run: each question was answered with the recommended option, as a reversible agent decision.
+
+- Q: MG-3459 names 85 pages that are already decided; the lead's order says "step a". What does this feature do? → A: The
+  next pages of the same kind plus the record schemas of step a. The decided table is cited, not repeated.
+- Q: Does a note that links only from other pages count as read? → A: No. The link is changed in the same commit.
+- Q: Who proves that nothing is lost, when 239 pages can't all be compared by eye? → A: A comparison of every figure, code
+  name and source number, then a reading of each sentence that is weakly covered. The table records the result.
+- Q: May the 31 schemas be deleted, since no program checks a record against them? → A: No. They document the records and one test
+  guards their list. They are packed.
+- Q: Are the four studio schemas packed too? → A: No. The product's help text names their path, and product output must
+  not change here.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The repeated source notes are gone (Priority: P1)
