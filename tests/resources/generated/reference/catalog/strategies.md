@@ -198,7 +198,7 @@ Fixture input: D minor, 128 BPM, 4/4, progression i-VI-III-VII, 8 bars, seed 202
 |  |  | Exponential inter-onset times (Poisson process) quantized to sixteenths, on chord tones. |  |  |  |  |  |  |
 | 96 | `levy_flight_melody` | Levy-flight melody | 1 | stochastic | lead | - | Levy flight (Mandelbrot); original implementation | `7ae541210b9d` |
 |  |  | Heavy-tailed (Pareto) step sizes give mostly small moves with occasional large leaps. |  |  |  |  |  |  |
-| 97 | `chord_tone_weighted` | Chord-tone weighted melody | 1 | stochastic | lead | - | Weighted probability composition; original implementation | `20e29f21dcd1` |
+| 97 | `chord_tone_weighted` | Chord-tone weighted melody | 1 | stochastic | lead | harmonicity [1.00..16.00] | Weighted probability composition; original implementation | `20e29f21dcd1` |
 |  |  | Weighted choice favoring current chord tones (4:1) and pitches near the previous note. |  |  |  |  |  |  |
 | 98 | `brownian_bridge_melody` | Brownian bridge melody | 1 | stochastic | lead | - | Brownian bridge process; original implementation | `0bd9297e316e` |
 |  |  | Random walk pinned to return to the tonic at the end of every four-bar phrase. |  |  |  |  |  |  |

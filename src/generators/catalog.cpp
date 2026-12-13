@@ -728,12 +728,19 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
         });
     add(r, S("levy_flight_melody", "Levy-flight melody", "stochastic", kLead, "Heavy-tailed (Pareto) step sizes give mostly small moves with occasional large leaps.", "Levy flight (Mandelbrot); original implementation"),
         [](const StrategyInput& in, RandomStream& rng) -> R { std::vector<int> d = {0}; for (int i = 0; i < 63; ++i) { double u = std::max(1e-9, rng.uniform()); int step = std::min(7, static_cast<int>(std::pow(u, -1.0 / 1.5))) * (rng.chance(0.5) ? 1 : -1); d.push_back(std::clamp(d.back() + step, -6, 9)); } return fromDegrees(in, d, {240}); });
-    add(r, S("chord_tone_weighted", "Chord-tone weighted melody", "stochastic", kLead, "Weighted choice favoring current chord tones (4:1) and pitches near the previous note.", "Weighted probability composition; original implementation"),
+    // MG-1477: the opt-in harmonicity dial is the chord-tone weight against other scale pitches (default 4, the 4:1 every
+    // stored song was made with, so the default output is unchanged); higher settings raise the share of chord tones.
+    add(r, S("chord_tone_weighted", "Chord-tone weighted melody", "stochastic", kLead, "Weighted choice favoring current chord tones (4:1) and pitches near the previous note.", "Weighted probability composition; original implementation",
+             {{"harmonicity", 1.0, 16.0, 4.0,
+               "chord-tone weight against other scale pitches: 1 = no preference, 4 = the default (4:1), 16 = nearly only chord tones; "
+               "higher settings give more chord tones on the same seed", false, true}}),
         [](const StrategyInput& in, RandomStream& rng) -> R {
             auto sc = scaleInRange(in); V out; int prev = sc[sc.size() / 2];
+            const auto hp = in.params.find("harmonicity");
+            const double chordWeight = hp == in.params.end() ? 4.0 : std::clamp(hp->second, 1.0, 16.0);
             for (Tick t = t0(in); t < t1(in); t += 240) {
                 const ChordEvent* ch = in.ctx.chordAt(t); std::vector<double> w;
-                for (int p : sc) { double x = (ch && std::find(ch->pitchClasses.begin(), ch->pitchClasses.end(), pc(p)) != ch->pitchClasses.end()) ? 4.0 : 1.0; w.push_back(x / (1.0 + std::abs(p - prev) / 2.0)); }
+                for (int p : sc) { double x = (ch && std::find(ch->pitchClasses.begin(), ch->pitchClasses.end(), pc(p)) != ch->pitchClasses.end()) ? chordWeight : 1.0; w.push_back(x / (1.0 + std::abs(p - prev) / 2.0)); }
                 prev = sc[static_cast<std::size_t>(rng.weighted(w))];
                 out.push_back({0, t, 220, prev, 85});
             }
