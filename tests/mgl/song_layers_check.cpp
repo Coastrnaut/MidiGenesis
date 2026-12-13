@@ -15,7 +15,6 @@
 #include "midigenesis/mgl/editor.h"
 #include "midigenesis/mgl/lexer.h"
 #include "midigenesis/mgl/lint.h"
-#include "midigenesis/mgl/notation.h"
 #include "midigenesis/orchestration/plan_report.h"
 #include "midigenesis/orchestration/prompt_kit.h"
 #include "midigenesis/orchestration/song_layers.h"
