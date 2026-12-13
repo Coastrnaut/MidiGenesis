@@ -1,0 +1,44 @@
+# Tasks: No studio option is dropped
+
+**Input**: design documents in this folder. **Tests**: written and compiled, not run in this build phase.
+
+## Phase 1: Setup
+
+- [ ] T001 Compare the options in catalog examples, tests, guides and `scripts/experiments` with the parameter lists (FR-005)
+
+## Phase 2: Foundational
+
+None.
+
+## Phase 3: User Story 1 - What I type has an effect
+
+**Independent test**: the first task of this phase.
+
+- [ ] T002 [US1] Write `tests/cli/studio/catalog/options_check.cpp` (`core.r6_studio_options`): every parameter of every command is taken as an option, types, repeated values, aliases (FR-001)
+- [ ] T003 [US1] Add `takeOptions` in `src/cli/studio/studio_catalog.cpp` and yes/no parameters in the parser of `src/cli/studio/studio_core.cpp` (FR-001)
+
+## Phase 4: User Story 2 - A wrong option is refused
+
+**Independent test**: the first task of this phase.
+
+- [ ] T004 [US2] Extend the test: unknown option, nearest name, request with other options, nothing written (FR-002, FR-003, FR-004)
+- [ ] T005 [US2] Refuse them in `takeOptions` (FR-002, FR-003, FR-004)
+
+## Phase 5: Polish
+
+- [ ] T006 Describe it in `docs/cli/README.md`
+- [ ] T007 Add rows to `tests/test-audit.tsv`
+- [ ] T008 Compile `midigenesis_studio_core`, `midigenesis_ws`, `mg_core_tests` without warnings
+- [ ] T009 Run the new test (left to the final test run)
+
+## Dependencies
+
+The stories follow in order. Within a story the test is written before the code.
+
+## Parallel example
+
+The document can be written beside the code.
+
+## Implementation strategy
+
+User Story 1 and 2 belong in one change: an option is either passed on or refused.
