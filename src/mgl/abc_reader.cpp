@@ -653,8 +653,8 @@ private:
     }
 
     // Writes the voice out in play order: repeats twice, endings 1 and 2, tied notes joined, bars checked. A ":|" without a
-    // "|:" goes back to the last repeat sign or double bar (ABC 2.1, section 4.8). A second ending lasts to its first bar
-    // line or to a new first ending: a ":|" that closes it repeats nothing, a later one repeats what follows "2".
+    // "|:" goes back to the last repeat sign or double bar (ABC 2.1, section 4.8). A second ending lasts to "||", ":|",
+    // "|]" or "[|" (section 4.10) or to a new first ending, not to a plain "|". A ":|" that closes it repeats nothing.
     bool play(const Voice& v, std::int64_t pickup, std::vector<Played>& out) {
         const std::vector<Symbol>& symbols = v.symbols;
         std::size_t last = 0;  // the last note, chord or rest; the bar after it may be short
@@ -710,7 +710,7 @@ private:
             ++i;
             const bool doubleBar = symbol.line && symbol.maySplitBar;  // repeat signs too
             if (symbol.ending == 2) inSecondEnding = true;
-            else if (symbol.line || symbol.ending == 1) inSecondEnding = false;
+            else if (doubleBar || symbol.ending == 1) inSecondEnding = false;
             if (symbol.endRepeat || symbol.startRepeat || (doubleBar && !secondTime && !opened)) {
                 secondTime = false;
                 opened = symbol.startRepeat;

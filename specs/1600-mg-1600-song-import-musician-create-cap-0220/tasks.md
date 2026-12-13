@@ -51,3 +51,4 @@ T001 -> T002 -> T003 -> T004 -> T005 -> T006 -> T007 -> T008 -> T009 -> T010 -> 
 - [X] T020 End the second ending at its first bar line or at a new first ending, so that a later `:|` without `|:` is repeated, src/mgl/abc_reader.cpp per amendments/001.md point 2 (contradicts)
 - [X] T021 Read a line that starts with `z:|`, `x:|`, `Z:|` or `y:|` as music, src/mgl/abc_reader.cpp per amendments/001.md point 3 (partial)
 - [X] T022 One case per rule in tests/core_standalone/note_import_check.cpp (written, not run)
+- [X] T023 Corrects T020: a plain `|` does not end a second ending, only `||`, `:|`, `|]`, `[|` or a new first ending; cases for endings of several bars and for `y:|` (written, not run), per amendments/001.md point 2 (contradicts)
