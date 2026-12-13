@@ -12,6 +12,14 @@ second. A file with extremely late events can also get a negative bar number.
 
 ## Clarifications
 
+### Session 2026-12-13
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Is a file with impossibly many bars refused? → A: No, what is accepted stays as it is; only the bar number is limited (FR-003)
+- Q: How is "never hangs" checked without a fixed speed of the computer? → A: By the time limit of the test; the old way needs hours for the same files
+- Q: Does setting many changes at once replace the changes that are already there? → A: Only those at the same place, as one by one (FR-004)
+
 ## User Scenarios & Testing
 
 ### User Story 1 - A strange file opens or is refused, but the program goes on (Priority: P1)
