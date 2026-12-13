@@ -33,6 +33,9 @@ struct PairRelation {
     std::string key = "free";  // same | relative | dominant | subdominant | step | free
     TempoRelation tempo;
     std::map<std::string, std::pair<double, double>> seams;  // album seam metric id -> [min, max]
+    // MG-1418: the plan marks this join as meant (JSON `intended`, written only when true). A statement of the plan,
+    // not of the connection quality; it changes no validation.
+    bool intended = false;
     bool operator==(const PairRelation&) const = default;
 };
 

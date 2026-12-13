@@ -23,6 +23,15 @@ Result<std::vector<Note>> contraryBass(const std::vector<Note>& lead, const Stra
 
 // The notes strategy `id` renders from the same stream the registered strategy receives.
 Result<std::vector<Note>> bassInteraction(const std::string& id, const StrategyInput& in, RandomStream& rng);
+// MG-1543: an independent bass line over a root line's rhythm (contract:
+// specs/1543-mg-1543-generation-engines-musician-create-part-2-of-2/contracts/mg-1543.md). Starts, durations and
+// velocities are copied (notes sorted by start); only pitches change, inside [in.low, in.high]. A note's chord is the
+// chord at its start, or for an anticipation (a later chord starts while it sounds) that later chord. The first note
+// under a chord takes the root pitch class nearest the previous note; the others the nearest non-root chord tone (the
+// next nearest when it would repeat the previous pitch). If every pitch still equals the root line, one note takes a
+// non-root chord tone. Notes under no chord keep their pitch. Deterministic (no random draws).
+// Errors: bass_interaction.infeasible when low > high.
+Result<std::vector<Note>> independentBassLine(const std::vector<Note>& rootLine, const StrategyInput& in);
 
 // MG-1063: the pitch rules of the six strategies, shared with the guided bass bi_kick_guided/1 (rhythm_guide.h);
 // behaviour unchanged. Nearest pitch of class pcl in [lo, hi] (ties: lower), the chord root class at t (key tonic

@@ -47,6 +47,9 @@ struct SongFromSourceRequest {
     std::int64_t deadlineMs = 0;        // 0 = none
     std::function<std::int64_t()> clockMs;  // default: steady clock in ms; read only at the check points
     std::size_t maxNotes = 200000;
+    // MG-1418: false leaves out every planned transition (fills in Drums, pickups in the Transitions track) and changes
+    // no other note: the song equals the same plan with every join "none"; the report names each join left out.
+    bool transitions = true;
     std::function<void(int step)> onStep;  // test hook, called before every check point with its running index
 };
 

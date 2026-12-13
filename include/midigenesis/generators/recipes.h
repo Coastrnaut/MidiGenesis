@@ -114,6 +114,22 @@ struct RecipeComposeResult {
 // Refuses an invalid recipe (recipe.invalid, message = the first finding) and a tempo outside the recipe range.
 Result<RecipeComposeResult> composeRecipe(const Recipe& r, const RecipeComposeOptions& options);
 // The mg.recipe.compose/1 manifest; midiBytes are the exact bytes written (byte count and sha256).
+// MG-1444: how a recipe departs from its base genre preset, and whether its description says so
+// (contract: specs/1444-mg-1444-brief-adherence-report-musician-present/contracts/description-check.md). A separate check:
+// validateRecipe is unchanged. Differences: recipe roles added or changed (strategy or instrument) in recipe order, preset
+// roles dropped in preset order, then a different tempo range. Tokens name a difference in a description: the role name
+// (whole word), the strategy id, or "<min>-<max> BPM"; matching ignores case.
+struct PresetDifference {
+    std::string kind;                 // role_added | role_changed | role_dropped | tempo_range
+    std::vector<std::string> tokens;  // lower case
+};
+std::vector<PresetDifference> recipePresetDifferences(const Recipe& r, const GenrePreset& preset);
+// Findings (field "description"): recipe.description_copies_preset when the description contains the preset's
+// description; recipe.description_no_difference when it names no difference (or there is none). Unknown preset: none.
+std::vector<RecipeFinding> checkRecipeDescription(const Recipe& r);
+// Every recipe of the catalogue in order; field "recipes[<id>].description".
+std::vector<RecipeFinding> checkRecipeCatalogDescriptions(const RecipeCatalog& catalog);
+
 Json recipeComposeManifest(const Recipe& r, const std::optional<RecipeMigration>& migration, const RecipeComposeOptions& options,
                            const RecipeComposeResult& result, const std::vector<std::uint8_t>& midiBytes);
 
