@@ -9,13 +9,13 @@ work is done. Evaluated on 2026-12-12 at the lead's request.
 
 ## Requirement quality
 
-- [x] CHK001 - Is each note form described exactly, with what may stand before it? [Clarity, Spec §FR-003, §FR-004]
-- [x] CHK002 - Is the end of a research id defined? [Clarity, Spec §FR-005, §Clarifications]
-- [x] CHK003 - Is it clear which lines with the word "source" are prose and not a note? [Ambiguity, Spec §FR-003]
-- [x] CHK004 - Is the zero-files case consistent between spec and contract? [Consistency, Spec §Edge Cases, §FR-008]
-- [x] CHK005 - Are placeholders and bad examples in backquotes covered? [Coverage, Spec §FR-006]
-- [x] CHK006 - Does each planted file of ledger criterion AC-2 have a scenario with its reason? [Traceability, Spec §US1]
-- [x] CHK007 - Is the boundary to the engineering-ledger lint and to other id kinds stated? [Scope, Spec §Assumptions]
+- [ ] CHK001 - Is each note form described exactly, with what may stand before it? [Clarity, Spec §FR-003, §FR-004]
+- [ ] CHK002 - Is the end of a research id defined? [Clarity, Spec §FR-005, §Clarifications]
+- [ ] CHK003 - Is it clear which lines with the word "source" are prose and not a note? [Ambiguity, Spec §FR-003]
+- [ ] CHK004 - Is the zero-files case consistent between spec and contract? [Consistency, Spec §Edge Cases, §FR-008]
+- [ ] CHK005 - Are placeholders and bad examples in backquotes covered? [Coverage, Spec §FR-006]
+- [ ] CHK006 - Does each planted file of ledger criterion AC-2 have a scenario with its reason? [Traceability, Spec §US1]
+- [ ] CHK007 - Is the boundary to the engineering-ledger lint and to other id kinds stated? [Scope, Spec §Assumptions]
 
 ## Notes
 
