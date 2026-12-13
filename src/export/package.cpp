@@ -930,7 +930,9 @@ ExportDropReport makeExportDropReport(const MusicXmlReport* score, const std::ve
 
 std::vector<ScoreFinding> scoreNotation(const std::string& xml) {
     auto read = readMusicXml(xml);
-    return read ? std::move(read.value().notation) : std::vector<ScoreFinding>{};
+    if (read) return std::move(read.value().notation);
+    if (read.error().code == "musicxml.no_notes") return {};  // a song without notes has no notation to check
+    return {{"not_checked", 0, "", 0, "the score could not be read back, so its notation was not checked: " + read.error().message}};
 }
 
 // ---------------- MG-1529 muted tracks ----------------

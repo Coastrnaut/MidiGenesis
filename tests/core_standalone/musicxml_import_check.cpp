@@ -183,7 +183,9 @@ int lint() {
     CHECK(list.size() == 3 && count(list, "spelling", 1) == 1 && count(list, "overfull_bar", 2) == 1 && count(list, "broken_tie", 3) == 1);
     for (const auto& f : list) CHECK(f.part == 1 && f.partName == "Horn" && f.text().rfind("bar ", 0) == 0);
     CHECK(std::any_of(list.begin(), list.end(), [](const ScoreFinding& f) { return f.text() == "bar 1, part 1 \"Horn\": 1 note written as F instead of E#"; }));
-    CHECK(scoreNotation(scoreOf({head + note("F#4", 4)})).empty() && scoreNotation("no score").empty());
+    CHECK(scoreNotation(scoreOf({head + note("F#4", 4)})).empty());
+    const auto unread = scoreNotation("no score");  // not "no mistakes": nobody looked
+    CHECK(unread.size() == 1 && unread[0].kind == "not_checked" && unread[0].text().rfind("the score could not be read back", 0) == 0);
     return 0;
 }
 

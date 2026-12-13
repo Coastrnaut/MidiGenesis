@@ -163,7 +163,8 @@ enum class ExistingBundle { None, Bundle, EmptyFolder, Other };
 ExistingBundle existingBundle(const std::string& parentDir, const std::string& name);
 // The names of those kept folders, quoted and separated by commas, for a message about bundle.interrupted; may be empty.
 std::string keptBundleCopies(const std::string& parentDir, const std::string& name);
-// MG-1529: the notation mistakes of a written score (readMusicXml); empty when it has none or cannot be read.
+// MG-1529: the notation mistakes of a written score (readMusicXml); empty when it has none. A score that cannot be read back
+// gives one finding of the kind not_checked with the reason.
 std::vector<ScoreFinding> scoreNotation(const std::string& xml);
 // The song without its muted tracks. Code bundle.all_muted when it has music and all of it is muted.
 Result<Composition> withoutMutedTracks(const Composition& song);
