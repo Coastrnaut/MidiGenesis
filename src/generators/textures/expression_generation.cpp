@@ -270,4 +270,109 @@ void registerExpressionStrategies(GeneratorRegistry& r) {
     }
 }
 
+// ---------------- MG-1536 helpers ----------------
+bool shapesTime(const std::string& id) { return id == "ex_cadence_ritardando" || id == "ex_rubato_compensation"; }
+
+std::vector<Note> keepTiming(const std::vector<Note>& shaped, const std::vector<Note>& original) {
+    std::vector<Note> out = shaped;
+    for (std::size_t i = 0; i < out.size() && i < original.size(); ++i) {
+        out[i].start = original[i].start;
+        out[i].duration = original[i].duration;
+    }
+    return out;
+}
+
+// ---------------- MG-1536 tempo map, sustain pedal, expression controller ----------------
+Result<ExpressionControls> expressionControls(const std::string& id, const std::vector<Note>& shaped, const StrategyInput& in,
+                                              const ExpressionControlOptions& options) {
+    static const char* ids[] = {"ex_phrase_crescendo", "ex_cadence_ritardando", "ex_articulation_contrast",
+                                "ex_accent_shaping", "ex_rubato_compensation", "ex_ensemble_timing"};
+    if (std::find_if(std::begin(ids), std::end(ids), [&](const char* x) { return id == x; }) == std::end(ids))
+        return Result<ExpressionControls>::fail("expr.unknown_strategy", "unknown expression strategy '" + id + "'");
+    const Context& ctx = in.ctx;
+    auto beatsIn = [&](int bar) { return static_cast<int>(ctx.timeMap.ticksPerBar(bar) / std::max<Tick>(1, ctx.timeMap.ticksPerBeat(bar))); };
+    if (in.bars < 1 || beatsIn(in.startBar) < 2)
+        return Result<ExpressionControls>::fail("expr.infeasible", "the window needs at least one bar of two or more beats");
+    const Tick t0 = ctx.barTick(in.startBar), t1 = ctx.barTick(in.startBar + in.bars);
+    ExpressionControls out;
+    if (options.tempo && shapesTime(id)) {
+        // The song's own tempo map is kept and scaled: at every breakpoint (the strategy's own, plus every original
+        // tempo change inside the window) the new tempo is the tempo sounding there times the strategy's factor, and
+        // the tempo sounding at the window end is restored there (lead 2026-12-12: never the bar-1 tempo for all).
+        auto tempoAt = [&](Tick t) {
+            double bpm = 120.0;
+            for (const auto& tc : ctx.timeMap.tempos())
+                if (tc.tick <= t) bpm = tc.bpm();
+            return bpm;
+        };
+        std::vector<std::pair<Tick, double>> factors;  // (start tick, factor), sorted; factor holds until the next start
+        Tick regionStart = t0;
+        if (id == "ex_cadence_ritardando") {
+            const int last = in.startBar + in.bars - 1;
+            const int beats = beatsIn(last);
+            const Tick beat = ctx.timeMap.ticksPerBeat(last);
+            regionStart = ctx.barTick(last);
+            for (int k = 1; k <= beats; ++k)
+                factors.push_back({regionStart + (k - 1) * beat, 1.0 - kRitardDepth * ritardandoMap(static_cast<double>(k) / beats)});
+        } else {
+            for (int b = in.startBar; b < in.startBar + in.bars; ++b) {
+                const Tick a = ctx.barTick(b), c = ctx.barTick(b + 1);
+                factors.push_back({a, 1.0 / (1.0 + kRubato)});
+                factors.push_back({a + (c - a) / 2, 1.0 / (1.0 - kRubato)});
+            }
+        }
+        auto factorAt = [&](Tick t) {
+            double f = 1.0;
+            for (const auto& [start, v] : factors)
+                if (start <= t) f = v;
+            return f;
+        };
+        std::vector<Tick> points;
+        for (const auto& [start, v] : factors) points.push_back(start);
+        for (const auto& tc : ctx.timeMap.tempos())
+            if (tc.tick > regionStart && tc.tick < t1) points.push_back(tc.tick);
+        std::stable_sort(points.begin(), points.end());
+        points.erase(std::unique(points.begin(), points.end()), points.end());
+        for (Tick t : points) out.tempos.push_back({t, TempoChange::microsFromBpm(tempoAt(t) * factorAt(t))});
+        out.tempos.push_back({t1, TempoChange::microsFromBpm(tempoAt(t1))});
+    }
+    if (options.pedal) {
+        std::vector<Tick> changes;
+        for (const auto& ch : ctx.chords)
+            if (ch.start >= t0 && ch.start < t1) changes.push_back(ch.start);
+        if (changes.empty())
+            for (int b = in.startBar; b < in.startBar + in.bars; ++b) changes.push_back(ctx.barTick(b));
+        std::stable_sort(changes.begin(), changes.end());
+        changes.erase(std::unique(changes.begin(), changes.end()), changes.end());
+        for (Tick t : changes) {
+            const Tick down = std::min<Tick>(t + std::max<Tick>(1, ctx.timeMap.ppq() / 8), t1);
+            out.controls.push_back({t, ControlType::ControlChange, kPedalController, 0});
+            if (down < t1) out.controls.push_back({down, ControlType::ControlChange, kPedalController, 127});
+        }
+        out.controls.push_back({t1, ControlType::ControlChange, kPedalController, 0});
+    }
+    if (options.expression) {
+        int previous = -1;
+        for (int b = in.startBar; b < in.startBar + in.bars; ++b) {
+            const Tick beat = ctx.beatTicks(b);
+            for (int k = 0; k < beatsIn(b); ++k) {
+                const Tick a = ctx.barTick(b) + k * beat, c = a + beat;
+                long sum = 0, count = 0;
+                for (const auto& n : shaped)
+                    if (n.start >= a && n.start < c) {
+                        sum += n.velocity;
+                        ++count;
+                    }
+                if (count == 0) continue;
+                const int value = std::clamp(static_cast<int>(std::lround(static_cast<double>(sum) / static_cast<double>(count))), 1, 127);
+                if (value != previous) out.controls.push_back({a, ControlType::ControlChange, kExpressionController, value});
+                previous = value;
+            }
+        }
+    }
+    std::stable_sort(out.controls.begin(), out.controls.end(),
+                     [](const ControlEvent& x, const ControlEvent& y) { return x.tick != y.tick ? x.tick < y.tick : x.a < y.a; });
+    return out;
+}
+
 }  // namespace mg::gen::ex

@@ -220,6 +220,40 @@ Result<CounterpointTrace> generateFirstSpeciesTraced(const std::vector<int>& cf,
     return t;
 }
 
+CounterpointRuleReport counterpointRules(const std::vector<int>& cf, const std::vector<int>& cp, const KeySignature& key,
+                                         const CounterpointOptions& opt) {
+    CounterpointRuleReport r;
+    const std::vector<std::string> hardRules{"out-of-scale", "dissonance", "voice-crossing", "range", "leap",
+                                             "parallel-perfect", "perfect-start", "perfect-end", "length"};
+    std::map<std::string, int> count;
+    for (const auto& v : checkFirstSpecies(cf, cp, opt)) ++count[v.rule];
+    auto scaleR = findScale(key.scale);
+    const Scale scale = scaleR ? scaleR.value() : findScale("major").value();
+    for (int p : cp)
+        if (!inScale(p, key.tonic, scale)) ++count["out-of-scale"];
+    for (const auto& h : hardRules) {
+        r.hard.push_back({h, count[h]});
+        if (count[h] > 0) r.hardOk = false;
+    }
+    int big = 0, repeated = 0, parallel = 0;
+    int run = 0;
+    for (std::size_t i = 1; i < cp.size(); ++i) {
+        const int leap = std::abs(cp[i] - cp[i - 1]);
+        if (leap > 5 && leap <= 12) ++big;
+        if (i >= 2 && cp[i] == cp[i - 1] && cp[i - 1] == cp[i - 2]) ++repeated;
+        if (i < cf.size()) {
+            const int a = std::abs(cp[i - 1] - cf[i - 1]) % 12, b = std::abs(cp[i] - cf[i]) % 12;
+            const bool imperfect = (a == 3 || a == 4 || a == 8 || a == 9) && (b == 3 || b == 4 || b == 8 || b == 9);
+            const int da = (cp[i] > cp[i - 1]) - (cp[i] < cp[i - 1]), db = (cf[i] > cf[i - 1]) - (cf[i] < cf[i - 1]);
+            run = imperfect && da == db && da != 0 ? run + 1 : 0;
+            if (run == 3) ++parallel;  // a fourth consecutive parallel imperfect interval
+        }
+    }
+    r.soft = {{"big-leap", big}, {"repeated-note", repeated}, {"parallel-imperfect-run", parallel}};
+    r.softViolations = big + repeated + parallel;
+    return r;
+}
+
 std::vector<std::string> counterpointTraceLines(const CounterpointTrace& t) {
     std::vector<std::string> lines;
     std::string chosen = "chosen:";

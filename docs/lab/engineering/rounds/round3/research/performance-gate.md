@@ -2,7 +2,8 @@
 
 Sources: S755 (Microsoft, acquiring high-resolution time stamps; reused from MG-544/545), S756 (Nielsen, response-time
 limits; reused from MG-545/550) and S751 (GetSystemTimes, host load; reused from MG-542/550). No new source IDs: the
-range allocated to this branch was used up after the ID collision noted in async-jobs.md. Paraphrased; design inputs only.
+range allocated to this branch was used up after the ID collision noted in the MG-547 section of
+[measured-results.md](../performance/measured-results.md). Paraphrased; design inputs only.
 
 | Source | What it says (paraphrase) | Design hypothesis | Alternatives considered | Test |
 |---|---|---|---|---|

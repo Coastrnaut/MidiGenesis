@@ -51,3 +51,10 @@ MG-1387	361735132; 831d5a533	cli.render.ab_loudness_match	yes, on the branch	wri
 MG-1427	3f1a54259; ea26e484f	core.loop_region.lead_in_first_pass_and_transpose; cli.render.loop_audition	yes, on the branch	written, not run	yes
 MG-1444	6cb87563e	core.recipes.differs_from_preset_stated	yes, on the Mac	written, not run	yes
 MG-1134	35f741cac; 75a99f49a; 2f0d518e7; b543647d5; cd9f9a0e9; 624e4174d; 2f7bd9f14	fullsong.fsc_* (all); core.fullsong_records; test_real_validation_*	yes, on the branch	written, not run; a step with the local model by hand (T015) open	yes
+MG-1417	179a93307	core.album_links_undeclared; cli.studio.album_check_undeclared_links	yes, on the Mac	written, not run	yes
+MG-1537	bfa0c8909; 198b5b285	backlog.cap_0180.ac03_melody_keeps_anchor_notes; test_mcp_melody	yes, on the Mac	written, not run	yes
+MG-1539	505e8480b; 39a1c3c66; c740d745a	backlog.cap_0180.ac05_every_lead_engine_follows_chords; cli.mgl_follow_chords_flag	yes, on the Mac	written, not run; a switch, off by default	yes
+MG-1541	395e25276; 3e76ec05f	backlog.cap_0180.ac07_cantus_backtracking_shows_rejects; test_mcp_melody	yes, on the Mac	written, not run	yes
+MG-1543	a517d2a8d; 7d7383de4	backlog.cap_0181.ac01, ac02, ac04; cli.generate_song_switches	yes, on the Mac	written, not run; strong beats are fitted to the chords, not each note	yes
+MG-1536	64ece8e67; feb67e269; e8d68ede2	backlog.cap_0180.ac02_expression_shapes_existing_notes; cli.shape_expression	yes, on the Mac	written, not run	yes
+MG-1545	2c416d90b; f105955ab	cli.catalog_control_response; backlog.cap_0183.ac01_mark_coupling_setting_giving_identic; backlog.cap_0183.ac02_mark_engine_restart_fixation_bars; backlog.cap_0183.ac03_show_declared_effect_control; backlog.cap_0183.ac04_show_hard_soft_rule_engine; backlog.cap_0183.ac05_show_lead_engine_chord_responsivenes; backlog.cap_0183.ac06_show_named_bars_changed_engine_param	yes, on the Mac	written, not run; effects are declared by the caller, measured on the built-in example	yes

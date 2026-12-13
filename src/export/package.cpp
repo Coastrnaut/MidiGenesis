@@ -647,6 +647,11 @@ Json requestJsonImpl(const gen::ComposeRequest& r) {
     j["sections"] = secs;
     Json roles = Json::array(); for (auto ro : r.roles) roles.push(roleName(ro)); j["roles"] = roles;
     Json ov = Json::object(); for (auto& [ro, s] : r.strategyOverride) ov[roleName(ro)] = s; j["strategyOverride"] = ov;
+    // MG-1543/MG-1544 opt-in song switches: written only when on, so existing packages stay byte-identical; a package
+    // made with a switch rebuilds the same song.
+    if (r.reuseTheme) j["reuseTheme"] = true;
+    if (r.independentBass) j["independentBass"] = true;
+    if (r.guardPadBass) j["guardPadBass"] = true;
     return j;
 }
 gen::ComposeRequest requestFromImpl(const Json& j) {
@@ -660,6 +665,9 @@ gen::ComposeRequest requestFromImpl(const Json& j) {
     for (const auto& s : j["sections"].asArray()) r.sections.push_back({s["label"].asString(), s["type"].asString(), static_cast<int>(s["bars"].asInt()), s["energy"].asDouble()});
     for (const auto& ro : j["roles"].asArray()) { auto x = roleFromName(ro.asString()); if (x) r.roles.push_back(x.value()); }
     for (const auto& [k, v] : j["strategyOverride"].asObject()) { auto x = roleFromName(k); if (x) r.strategyOverride[x.value()] = v.asString(); }
+    r.reuseTheme = j["reuseTheme"].asBool(false);            // MG-1543
+    r.independentBass = j["independentBass"].asBool(false);  // MG-1543
+    r.guardPadBass = j["guardPadBass"].asBool(false);        // MG-1544
     return r;
 }
 }  // namespace

@@ -10,6 +10,7 @@
 
 #include "midigenesis/core/validate.h"
 #include "midigenesis/generators/arrangement_templates.h"
+#include "midigenesis/generators/bass_interaction.h"
 #include "midigenesis/generators/genre_profiles.h"
 #include "midigenesis/generators/rhythm_guide.h"
 #include "midigenesis/generators/tension.h"
@@ -146,6 +147,123 @@ Status fitSections(std::vector<FormSection>& sections, int bars) {
     return okStatus();
 }
 }  // namespace
+
+// ---------------- MG-1543 theme reuse step ----------------
+std::vector<Note> restateSection(const std::vector<Note>& notes, const Context& ctx, Tick fromStart, Tick toStart, Tick length, int low, int high,
+                                 int* refitted) {
+    std::vector<Note> copy;
+    for (const auto& n : notes)
+        if (n.start >= fromStart && n.start < fromStart + length) {
+            Note m = n;
+            m.start += toStart - fromStart;
+            copy.push_back(m);
+        }
+    std::stable_sort(copy.begin(), copy.end(), [](const Note& x, const Note& y) { return x.start < y.start; });
+    std::vector<int> before;
+    for (const auto& n : copy) before.push_back(n.pitch);
+    snapStrongBeatsToChordTones(copy, ctx, low, high);
+    if (refitted) {
+        *refitted = 0;
+        for (std::size_t k = 0; k < copy.size(); ++k) *refitted += copy[k].pitch != before[k] ? 1 : 0;
+    }
+    return copy;
+}
+
+// ---------------- MG-1544 pad and bass guard ----------------
+std::vector<PadBassFinding> padBassFindings(const std::vector<Note>& notes, const TimeMap& tm, int startBar, int bars) {
+    std::vector<PadBassFinding> out;
+    std::vector<Note> v = notes;
+    std::stable_sort(v.begin(), v.end(), [](const Note& a, const Note& b) { return a.start != b.start ? a.start < b.start : a.pitch < b.pitch; });
+    for (std::size_t i = 0; i < v.size();) {
+        std::size_t j = i;
+        Tick end = v[i].end();
+        while (j + 1 < v.size() && v[j + 1].pitch == v[i].pitch) end = std::max(end, v[++j].end());
+        const int bar = tm.tickToBar(v[i].start).bar;
+        if (end - v[i].start > tm.barToTick(bar + 4) - tm.barToTick(bar)) out.push_back({"pad_bass.long_run", bar, v[i].pitch});
+        i = j + 1;
+    }
+    for (int k = startBar; k + 8 <= startBar + bars; ++k) {
+        const Tick a = tm.barToTick(k), b = tm.barToTick(k + 8);
+        int starts = 0;
+        std::set<int> pitches;
+        for (const auto& n : v)
+            if (n.start >= a && n.start < b) {
+                ++starts;
+                pitches.insert(n.pitch);
+            }
+        if (starts >= 2 && pitches.size() == 1) out.push_back({"pad_bass.single_pitch_window", k, *pitches.begin()});
+    }
+    return out;
+}
+
+std::vector<Note> guardPadBassLine(std::vector<Note> notes, const Context& ctx, int startBar, int bars, int low, int high) {
+    if (padBassFindings(notes, ctx.timeMap, startBar, bars).empty()) return notes;
+    const TimeMap& tm = ctx.timeMap;
+    auto twoBars = [&](Tick t) {
+        const int bar = tm.tickToBar(t).bar;
+        return tm.barToTick(bar + 2) - tm.barToTick(bar);
+    };
+    // Another pitch for a note at `t`: the nearest other chord tone inside the register, else the nearest scale pitch.
+    const Scale scale = ctx.scale();
+    auto otherPitch = [&](int pitch, Tick t) {
+        const ChordEvent* ch = ctx.chordAt(t);
+        int best = -1;
+        for (int pass = 0; pass < 2 && best < 0; ++pass)
+            for (int p = std::max(0, low); p <= std::min(127, high); ++p) {
+                if (p == pitch) continue;
+                const bool ok = pass == 0 ? (ch && std::any_of(ch->pitchClasses.begin(), ch->pitchClasses.end(), [&](int c) { return ((c % 12) + 12) % 12 == p % 12; }))
+                                          : theory::inScale(p, ctx.key.tonic, scale);
+                if (ok && (best < 0 || std::abs(p - pitch) < std::abs(best - pitch))) best = p;
+            }
+        return best < 0 ? pitch : best;
+    };
+    std::vector<Note> v;
+    for (const auto& n : notes) {
+        Tick s = n.start;
+        const Tick e = n.end();
+        for (;;) {
+            Note m = n;
+            m.start = s;
+            const Tick step = twoBars(s);
+            if (e - s <= step) {
+                m.duration = e - s;
+                v.push_back(m);
+                break;
+            }
+            m.duration = step;
+            v.push_back(m);
+            s += step;
+        }
+    }
+    std::stable_sort(v.begin(), v.end(), [](const Note& a, const Note& b) { return a.start != b.start ? a.start < b.start : a.pitch < b.pitch; });
+    int runPitch = -1;
+    Tick runStart = 0;
+    for (auto& n : v) {
+        if (n.pitch != runPitch) {
+            runPitch = n.pitch;
+            runStart = n.start;
+            continue;
+        }
+        if (n.start - runStart < twoBars(runStart)) continue;
+        n.pitch = otherPitch(n.pitch, n.start);
+        runPitch = n.pitch;
+        runStart = n.start;
+    }
+    for (int k = startBar; k + 8 <= startBar + bars; ++k) {
+        const Tick a = tm.barToTick(k), b = tm.barToTick(k + 8);
+        std::set<int> pitches;
+        Note* last = nullptr;
+        int starts = 0;
+        for (auto& n : v)
+            if (n.start >= a && n.start < b) {
+                ++starts;
+                pitches.insert(n.pitch);
+                last = &n;
+            }
+        if (starts >= 2 && pitches.size() == 1) last->pitch = otherPitch(last->pitch, last->start);
+    }
+    return v;
+}
 
 Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report) {
     jobs::noteUiThreadEntry("generation.composeSong");  // MG-547: recorded when entered on the registered UI thread
@@ -337,6 +455,20 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
             // stable-tone share of this section's engine notes; bass notes on chord changes keep their pitch.
             if (si < sectionTension.size() && sectionTension[si])
                 applyTension(sectionNotes, *sectionTension[si], rs.role, c.chords, key, low, high, root.substream(t.name + "#" + std::to_string(si) + "/tension"));
+            // MG-1543 (only with req.independentBass): the bass keeps its rhythm and takes its own chord tones.
+            if (req.independentBass && rs.role == TrackRole::Bass && !sectionNotes.empty()) {
+                if (auto ind = bassint::independentBassLine(sectionNotes, in); ind.ok()) {
+                    sectionNotes = std::move(ind).value();
+                    rep.notes.push_back("section " + s.label + ": " + t.name + " independent bass line (rhythm kept, own chord tones)");
+                }
+            }
+            // MG-1544 (only with req.guardPadBass): no stuck pad or bass line unless the engine is a pedal or drone.
+            if (req.guardPadBass && (rs.role == TrackRole::Pad || rs.role == TrackRole::Bass) &&
+                rs.strategy.find("pedal") == std::string::npos && rs.strategy.find("drone") == std::string::npos &&
+                !padBassFindings(sectionNotes, c.timeMap, s.startBar, s.bars).empty()) {
+                sectionNotes = guardPadBassLine(std::move(sectionNotes), ctx, s.startBar, s.bars, low, high);
+                rep.notes.push_back("section " + s.label + ": " + t.name + " degenerate line repaired (pad and bass guard)");
+            }
             if (req.coordinatedKickBass && rs.role == TrackRole::Drums)
                 drumsBySection[si].insert(drumsBySection[si].end(), sectionNotes.begin(), sectionNotes.end());
             t.notes.insert(t.notes.end(), sectionNotes.begin(), sectionNotes.end());
@@ -370,20 +502,9 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
                     const auto& first = c.sections[i];
                     const Tick a0 = c.timeMap.barToTick(first.startBar), a1 = c.timeMap.barToTick(first.startBar + first.bars);
                     const Tick b0 = c.timeMap.barToTick(later.startBar), b1 = c.timeMap.barToTick(later.startBar + later.bars);
-                    std::vector<Note> copy;
-                    for (const auto& n : t.notes)
-                        if (n.start >= a0 && n.start < a1) {
-                            Note m = n;
-                            m.start += b0 - a0;
-                            copy.push_back(m);
-                        }
-                    std::stable_sort(copy.begin(), copy.end(), [](const Note& x, const Note& y) { return x.start < y.start; });
-                    t.notes.erase(std::remove_if(t.notes.begin(), t.notes.end(), [&](const Note& n) { return n.start >= b0 && n.start < b1; }), t.notes.end());
-                    std::vector<int> before;
-                    for (const auto& n : copy) before.push_back(n.pitch);
-                    snapStrongBeatsToChordTones(copy, ctx, low, high);
                     int moved = 0;
-                    for (std::size_t k = 0; k < copy.size(); ++k) moved += copy[k].pitch != before[k] ? 1 : 0;
+                    std::vector<Note> copy = restateSection(t.notes, ctx, a0, b0, a1 - a0, low, high, &moved);
+                    t.notes.erase(std::remove_if(t.notes.begin(), t.notes.end(), [&](const Note& n) { return n.start >= b0 && n.start < b1; }), t.notes.end());
                     t.notes.insert(t.notes.end(), copy.begin(), copy.end());
                     rep.notes.push_back("section " + later.label + ": restates " + first.label + " (theme reuse, " + std::to_string(moved) +
                                         " strong-beat notes re-fitted)");

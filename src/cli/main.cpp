@@ -10,6 +10,7 @@
 #include <variant>
 #include <map>
 #include <optional>
+#include <set>
 #include <sstream>
 #include <string>
 #include <tuple>
@@ -22,6 +23,7 @@
 #include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/analysis/registry_report.h"
 #include "midigenesis/analysis/seam_metrics.h"
+#include "midigenesis/arrange/song_from_source.h"
 #include "midigenesis/composer/brief.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/loop_region.h"
@@ -40,6 +42,8 @@
 #include "midigenesis/export/visual_feed.h"
 #include "midigenesis/generators/engine_limits.h"
 #include "midigenesis/generators/math.h"
+#include "midigenesis/generators/control_response.h"
+#include "midigenesis/generators/expression_generation.h"
 #include "midigenesis/generators/pipeline.h"
 #include "midigenesis/generators/strategy_browser.h"
 #include "midigenesis/midi/smf.h"
@@ -66,17 +70,20 @@ struct Args {
 // error (exit 2) naming the option, never read as "true" or ignored.
 const std::map<std::string, cli::OptionTable>& commandOptions() {
     static const std::map<std::string, cli::OptionTable> t = {
-        {"generate", {{"preset", "prompt", "seed", "tempo", "key", "form", "bars", "meter", "strategy", "out", "project", "title"}, {"strict"}}},
+        {"generate", {{"preset", "prompt", "seed", "tempo", "key", "form", "bars", "meter", "strategy", "out", "project", "title"},
+                      {"strict", "reuse-theme", "independent-bass", "guard-pad-bass"}}},
         {"validate", {{}, {}}},
         {"analyze", {{"weights", "brief"}, {"all"}}},
         {"render", {{"out", "ab", "out-b", "loop-bars", "lead-in", "lead-out", "passes", "transpose"}, {"match-loudness"}}},
         {"export", {{"dir", "name"}, {"no-audio", "replace"}}},
         {"av", {{"dir", "name", "fps"}, {}}},
         {"midi-export", {{"dir", "name", "articulations", "lanes"}, {"exclude-muted"}}},
+        {"shape", {{"track", "strategy", "seed", "out"}, {"tempo-map", "pedal", "expression"}}},
+        {"song-from-source", {{"plan", "preset", "seed", "out"}, {"no-transitions"}}},
         {"batch", {{"dir"}, {}}},
         {"campaign", {{"dir", "max-jobs", "resume", "guard"}, {}}},
         {"reproduce", {{}, {}}},
-        {"catalog", {{}, {}}},
+        {"catalog", {{"control", "values", "declares", "chord-shift"}, {"chord-response"}}},
         {"presets", {{}, {}}},
         {"aliases", {{"resolve"}, {}}},
         {"strategies", {{"search", "category", "role", "seed-policy", "pins"}, {"include-disabled"}}},
@@ -97,7 +104,7 @@ int usage() {
     std::cout << "midigenesis " MIDIGENESIS_VERSION " - local-first algorithmic MIDI composition (offline)\n"
                  "usage:\n"
                  "  midigenesis --version [--json]   (--json: build provenance as one JSON object)\n"
-                 "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N] [--meter N/D] [--strategy ROLE=ID[,ROLE=ID]] [--strict] --out FILE.mid [--project FILE.mgproj]\n"
+                 "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N] [--meter N/D] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--guard-pad-bass] --out FILE.mid [--project FILE.mgproj]\n"
                  "  midigenesis validate FILE.mid\n"
                  "  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE] [--all] [--brief BRIEF.json]   (--all: every catalogue metric, not only the 39 baseline ones; --brief: compare the genre the plan states with the brief)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav\n"
@@ -110,7 +117,7 @@ int usage() {
                  "  midigenesis campaign CAMPAIGN.json --dir DIR [--max-jobs N] [--guard on|off]\n"
                  "  midigenesis campaign --resume DIR [--max-jobs N]\n"
                  "  midigenesis reproduce generation_settings.json\n"
-                 "  midigenesis catalog [ID]\n"
+                 "  midigenesis catalog [ID [--control PARAM [--values A,B,...] [--declares pitch,onset,duration,velocity,count]] [--chord-response [--chord-shift N]]]\n"
                  "  midigenesis presets   (genre profiles accepted by generate --preset; last line is the total)\n"
                  "  midigenesis aliases [--resolve TEXT]   (prompt words that select a preset; last line is the total)\n"
                  "  midigenesis strategies [--search TEXT] [--category C] [--role R] [--seed-policy P] [--include-disabled] [--pins FILE]\n"
@@ -119,6 +126,8 @@ int usage() {
                  "  midigenesis mgl validate|format|compile|inspect|revision|patch|decompile|registers ...   (run: midigenesis mgl)\n"
                  "  midigenesis judge flip --set SET.json (--mock KIND[,KIND] | --verdicts FILE.jsonl) [--policy tie|escalate] [--text]   (run: midigenesis judge)\n"
                  "  midigenesis listen package|rank ...   (blind A/B listening loop; run: midigenesis listen)\n"
+                 "  midigenesis shape FILE.mgproj|FILE.mid --track NAME --strategy ex_ID [--seed N] [--tempo-map] [--pedal] [--expression] --out FILE.mgproj|FILE.mid\n"
+                 "  midigenesis song-from-source SOURCE.mgproj|SOURCE.mid --plan PLAN.json [--preset ID] [--seed N] [--no-transitions] --out FILE.mgproj|FILE.mid\n"
                  "  midigenesis adherence FILE.mid|FILE.mgproj (--brief BRIEF.json|BRIEF.mgl | --prompt TEXT)   (brief adherence JSON)\n";
     return 2;
 }
@@ -210,6 +219,9 @@ Result<gen::ComposeRequest> requestFrom(const Args& a) {
         }
         if (!any) return R::fail("cli.strategy", "--strategy needs ROLE=ID");
     }
+    r.reuseTheme = a.has("reuse-theme");            // MG-1543 (off by default)
+    r.independentBass = a.has("independent-bass");  // MG-1543 (off by default)
+    r.guardPadBass = a.has("guard-pad-bass");        // MG-1544 (off by default)
     r.seed = seed;
     return r;
 }
@@ -717,6 +729,8 @@ int cmdCatalog(const Args& a) {
     // MG-1262: measured on the catalog fixture input with seeds 1 and 2 (same notes = the seed has no effect).
     const auto sens = gen::measureSeedSensitivity(reg, s.id, gen::catalogFixtureInput(s));
     std::cout << "seed_sensitive=" << (sens ? (*sens ? "true" : "false") : "unknown") << "\n";
+    // MG-1543: a sentence saying the seed does not matter (empty for an engine whose seed changes its notes: no line).
+    if (const std::string note = gen::seedIndependenceNote(reg, s); !note.empty()) std::cout << "seed_note=" << note << "\n";
     for (const auto& p : s.params) std::cout << "param=" << p.name << " min=" << p.min << " max=" << p.max << " default=" << p.def << "\n";
     // MG-636: measured limits on the catalog fixture (tests/resources/generated/reference/catalog/engine-limits.md describes the probe).
     const auto lim = gen::measureEngineLimits(reg, s);
@@ -725,6 +739,46 @@ int cmdCatalog(const Args& a) {
     auto out = reg.run(s.id, gen::catalogFixtureInput(s), RandomStream(gen::kCatalogFixtureSeed));
     if (!out) return fail(6, out.error().message);
     std::cout << "fixture_sha256=" << gen::catalogFingerprint(out.value()) << "\nnotes=" << out.value().size() << "\n";
+    // MG-1545 (opt-in): what a control really does (--control PARAM [--values A,B,...] [--declares pitch,onset,...]) and
+    // whether the engine follows a change of harmony (--chord-response [--chord-shift N]), on the catalog fixture.
+    if (a.has("control")) {
+        std::vector<double> values;
+        if (a.has("values")) {
+            std::stringstream ss(a.get("values"));
+            std::string item;
+            while (std::getline(ss, item, ',')) {
+                auto v = cli::parseNumber(item);
+                if (!v) return fail(2, "--values needs numbers separated by commas, got '" + item + "'");
+                values.push_back(*v);
+            }
+        }
+        std::set<std::string> declared;
+        if (a.has("declares")) {
+            std::stringstream ss(a.get("declares"));
+            std::string item;
+            while (std::getline(ss, item, ',')) {
+                const auto& known = gen::controlEffectNames();
+                if (std::find(known.begin(), known.end(), item) == known.end())
+                    return fail(2, "--declares takes pitch, onset, duration, velocity or count, got '" + item + "'");
+                declared.insert(item);
+            }
+        }
+        auto rep = gen::controlResponse(reg, s.id, gen::catalogFixtureInput(s), a.get("control"), values, declared, gen::kCatalogFixtureSeed);
+        if (!rep) return fail(5, "[" + rep.error().code + "] " + rep.error().message);
+        for (const auto& line : gen::controlResponseLines(rep.value())) std::cout << "control: " << line << "\n";
+    }
+    if (a.has("chord-response") || a.has("chord-shift")) {
+        int shift = 2;
+        if (a.has("chord-shift")) {
+            auto v = cli::parseNumber(a.get("chord-shift"));
+            if (!v || *v != std::floor(*v) || *v < 1 || *v > 11) return fail(2, "--chord-shift needs a whole number 1..11");
+            shift = static_cast<int>(*v);
+        }
+        auto cr = gen::chordResponsiveness(reg, s.id, gen::catalogFixtureInput(s), shift, gen::kCatalogFixtureSeed);
+        if (!cr) return fail(5, "[" + cr.error().code + "] " + cr.error().message);
+        std::cout << "chord_response: shift=" << shift << " share_a=" << cr.value().shareA << " share_b=" << cr.value().shareB
+                  << " share_a_under_b=" << cr.value().shareAUnderB << " pitches_changed=" << (cr.value().pitchesChanged ? "true" : "false") << "\n";
+    }
     return 0;
 }
 
@@ -772,6 +826,146 @@ int cmdStrategies(const Args& a) {
 
 // MG-256: preview one strategy on the catalog fixture context (D minor, 128 BPM, 4/4, i-VI-III-VII) and export it.
 // MG-295: production MIDI folder (song + per-track stems sharing the conductor, stems.json, DAW import checklist).
+// MG-1536: shapes the notes of one track with an ex_* expression strategy (velocity, timing, duration and articulation;
+// pitches, order and count never change) and, opt-in, writes its tempo map (--tempo-map), sustain pedal (--pedal, CC64)
+// and expression controller (--expression, CC11). Writes a project (.mgproj) or a MIDI file; the input is not changed.
+int cmdShape(const Args& a) {
+    if (a.positional.size() != 1 || !a.has("track") || !a.has("strategy") || !a.has("out")) return usage();
+    std::uint64_t seed = 0;
+    if (a.has("seed")) {
+        auto s = cli::wholeOption("seed", a.get("seed"), true, nullptr);
+        if (auto* f = std::get_if<cli::ParseFailure>(&s)) return fail(f->exitCode, f->message);
+        if (std::get<long long>(s) < 0) return fail(2, "--seed needs a whole number >= 0");
+        seed = static_cast<std::uint64_t>(std::get<long long>(s));
+    }
+    auto loaded = loadAny(a.positional[0]);
+    if (!loaded) return fail(4, loaded.error().message);
+    Composition comp = std::move(loaded).value();
+    auto track = std::find_if(comp.tracks.begin(), comp.tracks.end(), [&](const Track& t) { return t.name == a.get("track"); });
+    if (track == comp.tracks.end()) return fail(5, "no track named '" + a.get("track") + "'");
+    gen::ex::ExpressionControlOptions o;
+    o.tempo = a.has("tempo-map");
+    o.pedal = a.has("pedal");
+    o.expression = a.has("expression");
+    const bool controlsAsked = o.tempo || o.pedal || o.expression;
+    // Lead 2026-12-12: a second run would scale an already scaled tempo map and pile pedal and CC11 on the first run's.
+    // Each run is recorded (metadata "shape.<track>"); a run with controls after any earlier run, or any run after one
+    // with controls, is refused: shape the unshaped song instead.
+    const std::string markerKey = "shape." + track->name;
+    if (auto it = comp.metadata.find(markerKey); it != comp.metadata.end() && (controlsAsked || it->second.find(';') != std::string::npos))
+        return fail(5, "[shape.already_shaped] track '" + track->name + "' was already shaped (" + it->second +
+                           ") and controls change the whole song; shape the unshaped song instead");
+    gen::StrategyInput in;
+    in.ctx = gen::contextFromComposition(comp);
+    in.role = track->role;
+    in.startBar = 0;
+    in.bars = std::max(1, comp.totalBars());
+    in.low = 0;
+    in.high = 127;
+    RandomStream rng(seed);
+    const std::string id = a.get("strategy");
+    auto shaped = gen::ex::shapeExpression(id, track->notes, in, rng);
+    if (!shaped) return fail(5, "[" + shaped.error().code + "] " + shaped.error().message);
+    for (std::size_t i = 0; i < shaped.value().size(); ++i)
+        if (shaped.value()[i].pitch != track->notes[i].pitch) return fail(6, "internal: a pitch changed while shaping");  // never expected
+    // With a tempo map the strategy's timing is carried by the tempo, so the notes keep their own timing (no double
+    // timing against the other tracks); velocity and articulation still change.
+    track->notes = o.tempo && gen::ex::shapesTime(id) ? gen::ex::keepTiming(shaped.value(), track->notes) : shaped.value();
+    std::size_t tempos = 0, controls = 0;
+    if (controlsAsked) {
+        auto ec = gen::ex::expressionControls(id, track->notes, in, o);
+        if (!ec) return fail(5, "[" + ec.error().code + "] " + ec.error().message);
+        for (const auto& t : ec.value().tempos) comp.timeMap.setTempoMicros(t.tick, t.microsPerQuarter);
+        // The new pedal / CC11 replace the track's existing ones (never written beside them).
+        std::erase_if(track->controls, [&](const ControlEvent& c) {
+            return c.type == ControlType::ControlChange &&
+                   ((o.pedal && c.a == gen::ex::kPedalController) || (o.expression && c.a == gen::ex::kExpressionController));
+        });
+        track->controls.insert(track->controls.end(), ec.value().controls.begin(), ec.value().controls.end());
+        std::stable_sort(track->controls.begin(), track->controls.end(), [](const ControlEvent& x, const ControlEvent& y) { return x.tick < y.tick; });
+        tempos = ec.value().tempos.size();
+        controls = ec.value().controls.size();
+    }
+    comp.metadata[markerKey] = id + (o.tempo ? ";tempo-map" : "") + (o.pedal ? ";pedal" : "") + (o.expression ? ";expression" : "");
+    const std::string out = a.get("out");
+    if (out.size() > 7 && out.substr(out.size() - 7) == ".mgproj") {
+        auto ps = saveProject(out, comp);
+        if (!ps) return fail(3, ps.error().message);
+    } else {
+        midi::SmfExportReport midiReport;
+        auto st = midi::writeFileAtomic(out, midi::writeSmf(midi::compositionToSmf(comp, midi::SmfExportVersion::V3, &midiReport)));
+        if (!st) return fail(3, st.error().message);
+        exporter::printMidiExportReport(std::cerr, pathToUtf8(pathFromUtf8(out).filename()), midiReport);
+    }
+    std::cout << "shaped track=" << track->name << " strategy=" << id << " notes=" << track->notes.size() << " pitches_unchanged=true"
+              << " tempo_changes=" << tempos << " controls=" << controls << "\n";
+    return 0;
+}
+
+// MG-1066/MG-1418: builds a song from an 8-bar source (project or MIDI file) and a section plan (JSON):
+//   {"sections": [{"label": "intro", "type": "intro", "bars": 8, "energy": 0.4, "roles": ["Drums", "Bass"],
+//                  "carries_source": true, "transition_in": "none|fill|pickup"}, ...], "preset": "synthwave", "seed": 1}
+// --preset and --seed override the plan's; --no-transitions leaves out every planned fill and pickup and changes no
+// other note (MG-1418 AC-2). Writes a project (.mgproj) or a MIDI file and prints the build report.
+int cmdSongFromSource(const Args& a) {
+    if (a.positional.size() != 1 || !a.has("plan") || !a.has("out")) return usage();
+    auto source = loadAny(a.positional[0]);
+    if (!source) return fail(4, source.error().message);
+    auto text = readText(a.get("plan"), 1u << 20);
+    if (!text) return fail(4, text.error().message);
+    auto plan = Json::parse(text.value());
+    if (!plan || !plan.value().isObject() || !plan.value()["sections"].isArray())
+        return fail(5, "[song_from_source.bad_plan] the plan must be a JSON object with a \"sections\" array");
+    arrange::SongFromSourceRequest req;
+    req.source = std::move(source).value();
+    const Json& p = plan.value();
+    req.preset = p["preset"].asString(req.preset);
+    req.seed = static_cast<std::uint64_t>(p["seed"].asInt(static_cast<std::int64_t>(req.seed)));
+    for (const auto& s : p["sections"].asArray()) {
+        arrange::SourceSection sec;
+        sec.label = s["label"].asString();
+        sec.type = s["type"].asString(sec.type);
+        sec.bars = static_cast<int>(s["bars"].asInt(sec.bars));
+        sec.energy = s["energy"].asDouble(sec.energy);
+        for (const auto& r : s["roles"].asArray()) {
+            auto role = roleFromName(r.asString());
+            if (!role) return fail(5, "[song_from_source.bad_plan] unknown role '" + r.asString() + "' in section " + sec.label);
+            sec.roles.push_back(role.value());
+        }
+        sec.carriesSource = s["carries_source"].asBool(sec.carriesSource);
+        sec.transitionIn = s["transition_in"].asString(sec.transitionIn);
+        req.requestedBars += sec.bars;
+        req.sections.push_back(std::move(sec));
+    }
+    if (a.has("preset")) req.preset = a.get("preset");
+    if (a.has("seed")) {
+        auto s = cli::wholeOption("seed", a.get("seed"), true, nullptr);
+        if (auto* f = std::get_if<cli::ParseFailure>(&s)) return fail(f->exitCode, f->message);
+        if (std::get<long long>(s) < 0) return fail(2, "--seed needs a whole number >= 0");
+        req.seed = static_cast<std::uint64_t>(std::get<long long>(s));
+    }
+    req.transitions = !a.has("no-transitions");
+    arrange::SongFromSourceReport report;
+    auto song = arrange::songFromSource(req, &report);
+    if (!song) return fail(5, "[" + song.error().code + "] " + song.error().message);
+    const std::string out = a.get("out");
+    if (out.size() > 7 && out.substr(out.size() - 7) == ".mgproj") {
+        auto ps = saveProject(out, song.value());
+        if (!ps) return fail(3, ps.error().message);
+    } else {
+        midi::SmfExportReport midiReport;
+        auto st = midi::writeFileAtomic(out, midi::writeSmf(midi::compositionToSmf(song.value(), midi::SmfExportVersion::V3, &midiReport)));
+        if (!st) return fail(3, st.error().message);
+        exporter::printMidiExportReport(std::cerr, pathToUtf8(pathFromUtf8(out).filename()), midiReport);
+    }
+    for (const auto& n : report.notes) std::cout << "note: " << n << "\n";
+    std::size_t notes = 0;
+    for (const auto& t : song.value().tracks) notes += t.notes.size();
+    std::cout << "wrote " << out << " bars=" << song.value().totalBars() << " tracks=" << song.value().tracks.size() << " notes=" << notes
+              << " transitions=" << (req.transitions ? "on" : "off") << "\n";
+    return 0;
+}
+
 int cmdMidiExport(const Args& a) {
     if (a.positional.size() != 1 || !a.has("dir")) return usage();
     for (const char* k : {"name", "articulations", "lanes"})
@@ -1024,6 +1218,8 @@ int main(int argc, char** argv) {
         if (cmd == "export") return cmdExport(a);
         if (cmd == "av") return cmdAv(a);
         if (cmd == "midi-export") return cmdMidiExport(a);
+        if (cmd == "shape") return cmdShape(a);
+        if (cmd == "song-from-source") return cmdSongFromSource(a);
         if (cmd == "batch") return cmdBatch(a);
         if (cmd == "campaign") return cmdCampaign(a);
         if (cmd == "reproduce") return cmdReproduce(a);

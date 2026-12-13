@@ -56,6 +56,11 @@ struct CompileOptions {
     bool developmentFoldDiagnostics = false;
     // MG-1271: Name (and no option) leaves every output byte-identical.
     CellSeedKeys cellSeedKeys = CellSeedKeys::Name;
+    // MG-1539 chord-following mode: ENGINE cells whose engine is a lead engine (roles include Lead) run with
+    // chord_snap = 1 when the engine declares it, then the MG-621 strong-beat snap to the cell's chords (as
+    // gen::runFollowingChords). A section written by a fallback engine is left as written. Off (and no option) leaves
+    // every output byte-identical.
+    bool followChords = false;
 };
 
 // Chore C19 (E44 census): one ENGINE cell whose realising engine failed in its section (the MG-636 fallback wrote it).

@@ -21,6 +21,23 @@ Lane rules (lead, 2026-12-12 15:15 EST): code only in src/generators, src/arrang
 tests; the rest is written as a request under "Needs from other lanes" in docs/lab/macos.md. Tests are written and
 compiled, never run, and are reported as "written, not run".
 
+## Amendment 2026-12-12 (lead 19:43 EST: done means reachable)
+
+- **AC-1 report label:** `studio album relations` shows `"intended": true` and `"intended_note": "describes the plan,
+  not the connection quality"` on a seam whose plan pair is marked. An unmarked seam carries neither key, so reports of
+  existing plans keep their bytes; no measured value, band check or outcome changes (lead-reviewable decision: the key
+  is written only when true, matching how the plan file writes the mark).
+- **AC-2 reachable:** `midigenesis song-from-source SOURCE --plan PLAN.json [--preset ID] [--seed N]
+  [--no-transitions] --out FILE` builds the song from an 8-bar source and a JSON section plan (`sections`: label, type,
+  bars, energy, roles, carries_source, transition_in); `--no-transitions` is the AC-2 switch. The command did not exist
+  before: `arrange::songFromSource` had no caller.
+- **AC-3:** `studio album sequence --profile-file FILE` reads a user order profile (`mg.album.order_profile/1`:
+  `name` and `bands` with any of `energy_step`, `tempo_ratio`, `key_distance` as [low, high], checked on every adjacent
+  pair). The orders are ranked with the profile's breaks weighted above every relation and seam count, so whenever an
+  order meets every band the chosen order does. The result names the profile (`sequence.profile` = `user:<name>`) and
+  gives `user_profile` with the chosen order's breaks. A bad file is refused with `ws.album.order_profile_file`; giving
+  it together with `--order-profile` is refused with `ws.album.order_profile`.
+
 ## Clarifications
 
 ### Session 2026-12-12

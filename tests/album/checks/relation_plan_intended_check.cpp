@@ -4,7 +4,10 @@
 //   2. a plan without the field is written with only `key`, `seams`, `tempo` per pair, and parse-write twice gives the
 //      same bytes;
 //   3. a non-boolean `intended` is refused with ws.album.relations.schema;
-//   4. the mark changes no validation result (an unknown key relation is refused the same way with and without it).
+//   4. the mark changes no validation result (an unknown key relation is refused the same way with and without it);
+//   5. (lead 2026-12-12: shown in the relations report) analysis::relationsReport over three small songs: the marked
+//      seam carries "intended": true and its note, the unmarked seam has no such key, and every measured seam value,
+//      window and outcome equals the report of the same plan without the mark.
 // Written and compiled; run in the owner's final test run (2026-12-12 direction). Usage: relation_plan_intended_check.
 #include "mg_test_main.h"
 
@@ -12,6 +15,7 @@
 #include <set>
 #include <string>
 
+#include "midigenesis/analysis/album_relations.h"
 #include "midigenesis/composer/autonomous_album_plan.h"
 #include "midigenesis/core/json.h"
 
@@ -83,6 +87,37 @@ MG_TEST_MAIN(relation_plan_intended_check) {
     const bool okBefore = album::validateRelationPlan(direct, 3).ok();
     direct.pairs[1].intended = true;
     CHECK(album::validateRelationPlan(direct, 3).ok() == okBefore && okBefore);
+
+    // 5. the relations report shows the mark and changes no measured value.
+    {
+        auto song = [](int root) {
+            Composition c;
+            Track t;
+            t.name = "lead";
+            t.role = TrackRole::Lead;
+            for (int i = 0; i < 32; ++i) t.notes.push_back({0, static_cast<Tick>(i) * 480, 480, root + (i % 5) * 2, 90});
+            c.tracks.push_back(t);
+            return c;
+        };
+        const Composition a = song(60), b = song(62), c = song(65);
+        const std::vector<analysis::SongInput> songs = {{"one", &a}, {"two", &b}, {"three", &c}};
+        auto withMark = parseText(marked);
+        CHECK(withMark.ok());
+        album::RelationPlan noMark = withMark.value();
+        noMark.pairs[0].intended = false;
+        auto r1 = analysis::relationsReport(withMark.value(), "file", songs);
+        auto r2 = analysis::relationsReport(noMark, "file", songs);
+        CHECK(r1.ok() && r2.ok());
+        const Json j1 = analysis::relationsReportToJson(r1.value()), j2 = analysis::relationsReportToJson(r2.value());
+        const auto& s1 = j1["seams"].asArray();
+        const auto& s2 = j2["seams"].asArray();
+        CHECK(s1.size() == 2 && s2.size() == 2);
+        CHECK(s1[0]["intended"].isBool() && s1[0]["intended"].asBool() && !s1[0]["intended_note"].asString().empty());
+        CHECK(!s1[1].contains("intended") && !s2[0].contains("intended") && !s2[1].contains("intended"));
+        for (std::size_t k = 0; k < 2; ++k)
+            for (const char* key : {"pair", "tracks", "windows", "metrics", "cadence_subtype"}) CHECK(s1[k][key].dump() == s2[k][key].dump());
+        CHECK(j1["pairs"].dump() == j2["pairs"].dump() && j1["outcome"].asString() == j2["outcome"].asString());
+    }
 
     std::printf("relation_plan_intended_check: OK\n");
     return 0;

@@ -428,6 +428,14 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                         for (const auto& q : info.value().params) declares = declares || q.name == "energy_velocity";
                         if (declares && !in.params.count("energy_velocity")) in.params["energy_velocity"] = 0.0;
                     }
+            // MG-1539 (only with options.followChords): a lead engine runs with chord_snap = 1 when it declares it.
+            bool followCell = false;
+            if (options.followChords)
+                if (auto info = reg.info(cellEngine); info.ok() && gen::isLeadEngine(info.value())) {
+                    followCell = true;
+                    for (const auto& p : info.value().params)
+                        if (p.name == "chord_snap") in.params["chord_snap"] = 1.0;
+                }
             // MG-636: a failing engine is replaced for this section only by the role's fallback engine, always announced.
             const RandomStream cellStream = root.substream(cellKey(cell));
             gen::SectionRun run;
@@ -442,6 +450,7 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                 }
                 run.notes = notes.value();
             }
+            if (followCell && !run.fallback) gen::snapStrongBeatsToChordTones(run.notes, in.ctx, in.low, in.high);  // MG-1539
             out1.origin = cellEngine;
             if (run.fallback) {
                 note(ds, "mgl.compile.engine_fallback", gen::describeFallback(*run.fallback, at.name, sec.name), tpath, ts.loc,
@@ -740,6 +749,10 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
     c.metadata["mgl.compiler"] = kCompilerId;
     if (doc.genre) c.metadata["mgl.genre"] = *doc.genre;  // MG-1396: `analyze` compares it with the brief
     c.metadata["mgl.seed"] = std::to_string(options.seed);
+    // MG-1539 / MG-760: the compile switches that change the notes are stored with the song (only when not the
+    // default, so every existing song keeps its bytes), so a later replay of the stored plan gives the same notes.
+    if (options.followChords) c.metadata["mgl.follow_chords"] = "on";
+    if (options.engineMode != gen::EngineMode::Default) c.metadata["mgl.engine_mode"] = gen::engineModeName(options.engineMode);
     c.metadata["mgl.source_sha256"] = sha256Hex(dumpCanonical(doc));
 
     // 9. source map
