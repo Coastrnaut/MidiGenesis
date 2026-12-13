@@ -9,6 +9,17 @@ An imported MIDI track gets its part in the song (its role) from the MIDI channe
 Ableton Live among them, write no instrument number, and the number then counts as a piano. A bass line from such a file is
 imported as "piano", and everything that looks for the bass (the bass checks, the accompaniment, the agents) does not find it.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Which middle is used for an even number of notes? → A: The lower of the two middle pitches; a line around C3 then counts as low
+- Q: How much overlap is still one voice? → A: An eighth of a quarter note; played legato overlaps that much
+- Q: What if the person dislikes the choice? → A: The role can be changed as for any track; nothing else depends on the import
+- Q: Does the rule look at the notes of a track with two channels as one? → A: No; each channel is its own track, as in every import
+
 ## User Scenarios & Testing
 
 ### User Story 1 - The bass line is the bass (Priority: P1)
