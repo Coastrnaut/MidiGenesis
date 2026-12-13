@@ -152,7 +152,7 @@ public:
 
 // ---------------- session ----------------
 struct KeyRingNotice {
-    std::string kind;  // rollover | stop | skipped_missing_credential | key_removed
+    std::string kind;  // rollover | stop | skipped_missing_credential | key_removed | journal_write_failed | ledger_unsaved
     std::string text;  // labels, reasons and amounts only
 };
 
@@ -181,7 +181,7 @@ public:
 
     // Request lifecycle (KeyRolloverProvider). preflight applies a rollover (announced, recorded) and reserves `worst`
     // on the resulting active key. Errors (nothing may be sent): keyring.combined_cap, keyring.all_keys_exhausted,
-    // keyring.ledger_write.
+    // keyring.ledger_write, keyring.ledger_unsaved (an earlier settle or creditExhausted could not be written).
     Result<std::string> preflight(std::int64_t worstMicros);
     // Chore C32 hard stop on the session clock: keyring.hard_stop (announced as a stop notice, nothing recorded or
     // changed in the ledger) at or after kKeyRingHardStopUtc.
@@ -192,6 +192,8 @@ public:
     // Moves the reservation: charged = actual cost (reported) or the worst case (unknown/uncertain); released when
     // `released` is true (the request was refused before it was billed).
     Status settle(const std::string& label, std::int64_t worstMicros, std::optional<std::int64_t> chargedMicros, bool released, bool keepReserved);
+    // When settle or creditExhausted cannot be written, the ledger keeps the reservation and this session refuses every
+    // further preflight with keyring.ledger_unsaved; only a new session, which reads the ledger again, ends that.
     // Credit-exhausted refusal on `label`: marks it exhausted and rolls over (announced, recorded) or stops.
     Status creditExhausted(const std::string& label);
 
@@ -207,11 +209,13 @@ private:
     std::string hardStopText_ = kKeyRingHardStopText;
     std::vector<KeyRingNotice> notices_;
     std::vector<RolloverRecord> journal_;
+    std::string unsaved_;  // the write error of a settlement; not empty: no further request is sent
 
     bool usable(const RingKey& k) const;
     Status persistLocked();
     Status recordLocked(RolloverRecord r, const std::string& noticeKind);
     void noticeLocked(KeyRingNotice n);
+    Status blockWhenUnsavedLocked(Status s);
 };
 
 // Decorator around the Claude adapter whose credential source reads the session's active label. One send() makes at
@@ -235,12 +239,15 @@ private:
     PriceTable prices_;
 };
 
-// Failure classes of the settlement (plan Design 4).
-// Uncertain (the request may have reached the provider; the worst case stays reserved until a person resolves it):
-// timeout, network, cancelled, server_error, malformed_response.
+// What a request without reported usage costs its key (specs/871-*/amendments/001.md has the table). Reported usage is
+// always charged, whatever the failure.
+enum class KeyRingCost { ChargeWorst, Release, KeepReserved };
+KeyRingCost keyRingCostWithoutUsage(const ProviderFailure& f);
+// Uncertain kinds (the request may have reached the provider; the worst case stays reserved until a person resolves it):
+// timeout, network, cancelled, server_error, malformed_response, overloaded.
 bool keyRingFailureUncertain(FailureKind k);
-// Refused without billing (reservation released): every other failure kind except refusal (a model refusal is a
-// completed, billed answer).
+// Kinds that can be a refusal without billing: every other failure kind except refusal (a model refusal is a completed,
+// billed answer). Whether one failure was such a refusal is keyRingCostWithoutUsage().
 bool keyRingFailureUnbilled(FailureKind k);
 
 }  // namespace mg::ai

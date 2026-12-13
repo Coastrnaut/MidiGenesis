@@ -8,6 +8,8 @@
 
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/qt/provider_factory.h"
+#include "midigenesis/workspace/provider_budget.h"
+#include "midigenesis/workspace/store.h"
 
 using namespace mg;
 using namespace mg::ai;
@@ -79,6 +81,47 @@ private slots:
         QVERIFY(seen[3].finished && !seen[3].ok);
         QCOMPARE(seen[3].failure.kind, FailureKind::RateLimited);
         QCOMPARE(seen[3].failure.httpStatus, 429);
+    }
+
+    // MG-1134 FR-030: an answer whose cost could not be recorded is returned, and the chain and its report name the attempt.
+    void unrecordedCostIsReported() {
+        class NoSettle : public mg::ws::ProviderBudgetPort {
+        public:
+            explicit NoSettle(mg::ws::WorkspaceStore& s) : inner_(s) {}
+            Result<mg::ws::ProviderAttemptRecord> reserve(const mg::ws::ReservationRequest& r) override { return inner_.reserve(r); }
+            Result<mg::ws::ProviderAttemptRecord> markDispatched(const mg::ws::ProviderAttemptId& id) override { return inner_.markDispatched(id); }
+            Result<mg::ws::ProviderAttemptRecord> settle(const mg::ws::ProviderAttemptId&, const mg::ws::Settlement&) override {
+                return Result<mg::ws::ProviderAttemptRecord>::fail("ws.store.io", "planted settlement failure");
+            }
+
+        private:
+            mg::ws::DirectBudgetPort inner_;
+        };
+        auto store = std::make_shared<mg::ws::MemoryWorkspaceStore>();
+        mg::ws::ProviderBudgetLedger ledger(*store);
+        QVERIFY(ledger.openSession("outcome-test", {}).ok());
+        ProviderFactory f;
+        installMock(f, {okResponse(), okResponse()});
+        std::vector<ChainOutcome> seen;
+        f.setOutcomeObserver([&seen](const ChainOutcome& o) { seen.push_back(o); });
+        ProviderChainOptions o;
+        o.local = loopbackConfig();
+        o.persistentBudget = ProviderChainOptions::PersistentBudget{std::make_shared<NoSettle>(*store), "outcome-test", "melody", "prof_local"};
+        auto chain = f.build(std::move(o));
+        QVERIFY(chain.ok());
+        QVERIFY(!chain.value()->unsettledAttempt());
+        const auto first = chain.value()->send(simpleRequest());
+        QVERIFY(first.ok);
+        QCOMPARE(first.text, std::string("ok"));
+        QCOMPARE(seen.size(), std::size_t(2));
+        QVERIFY(seen[1].ok && seen[1].unsettled && chain.value()->unsettledAttempt());
+        QCOMPARE(seen[1].unsettled->code, std::string("ws.store.io"));
+        QCOMPARE(seen[1].unsettled->id.str(), chain.value()->unsettledAttempt()->id.str());
+        const auto second = chain.value()->send(simpleRequest());
+        QVERIFY(!second.ok);
+        QCOMPARE(second.failure.code, std::string("budget.persistent_unsettled"));
+        QCOMPARE(ledger.attempts("outcome-test")->size(), std::size_t(1));  // the second send reserved and sent nothing
+        QCOMPARE(chain.value()->settlePending().error().code, std::string("budget.persistent_unsettled"));
     }
 
     void completeIsReportedToo() {

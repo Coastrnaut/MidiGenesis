@@ -429,7 +429,7 @@ Result<DispatchResult> dispatchProvider(Invocation& inv, ResolvedProvider& p, co
     if (auto d = ledger.markDispatched(attemptId); !d.ok()) {
         ws::Settlement s;
         s.outcome = ws::SettleOutcome::FailedUnsent;
-        (void)ledger.settle(attemptId, s);
+        (void)ledger.settle(attemptId, s);  // not sent: a failed release only keeps too much reserved
         m["attempt"]["state"] = "failed_unsent";
         return fail("budget_refused", d.error().code, d.error().message + "; nothing was sent");
     }

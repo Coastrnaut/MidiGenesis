@@ -4,6 +4,7 @@
 #include "mg_test_main.h"
 #include <QtTest>
 
+#include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/stream.h"
 
 using namespace mg;
@@ -62,6 +63,7 @@ private slots:
     void lineEndingVariants();
     void toolInputJsonIsParsedAtBlockStop();
     void usageIsCumulative();
+    void usageNeedsBothCounts();
     void incompleteStreamHasNoResult();
     void errorEventEndsStream();
     void unknownEventsAndDeltasAreIgnored();
@@ -166,6 +168,54 @@ void TestStream::errorEventEndsStream() {
     QVERIFY(r.failure.retryable);
     QVERIFY(acc.partialText().empty());  // nothing partial survives a failure
     QCOMPARE(acc.state(), MessageStreamAccumulator::State::Failed);
+    QCOMPARE(r.failure.httpStatus, 0);  // the retry rule reads it: unchanged
+    // The answer had started, so an invalid request named there is not one that was never sent.
+    s = textStream();
+    s.insert(s.find("event: content_block_stop"),
+             "event: error\ndata: {\"type\": \"error\", \"error\": {\"type\": \"invalid_request_error\", \"message\": \"planted\"}}\n\n");
+    const auto invalid = runAll(s, 11);
+    QCOMPARE(invalid.failure.kind, FailureKind::InvalidRequest);
+    QCOMPARE(invalid.failure.httpStatus, 200);
+    QVERIFY(!failedBeforeSending(invalid.failure));
+}
+
+// MG-1134 FR-027: usage counts as reported only with both counts as integers of 0 or more.
+void TestStream::usageNeedsBothCounts() {
+    struct Case {
+        const char *start, *delta;
+        bool reported;
+    };
+    const Case cases[] = {{"{\"input_tokens\":25,\"output_tokens\":1}", "{\"output_tokens\":15}", true},
+                          {"{}", "{\"input_tokens\":25,\"output_tokens\":15}", true},
+                          {"{}", "{}", false},
+                          {"{}", "{\"output_tokens\":15}", false},
+                          {"{\"input_tokens\":25}", "{}", false},
+                          {"{\"input_tokens\":\"25\",\"output_tokens\":1}", "{\"output_tokens\":15}", false},
+                          {"{\"input_tokens\":25,\"output_tokens\":1}", "{\"output_tokens\":null}", false},
+                          {"{\"input_tokens\":-25,\"output_tokens\":1}", "{\"output_tokens\":15}", false},
+                          // the output count of the opening message is a first value, never the final one
+                          {"{\"input_tokens\":25,\"output_tokens\":1}", "{}", false},
+                          // a cache count left out or null is 0; one that is there but unusable is not
+                          {"{\"input_tokens\":25,\"cache_read_input_tokens\":null,\"cache_creation\":null}", "{\"output_tokens\":15}", true},
+                          {"{\"input_tokens\":25,\"cache_creation_input_tokens\":\"3\"}", "{\"output_tokens\":15}", false},
+                          {"{\"input_tokens\":25,\"cache_read_input_tokens\":-4}", "{\"output_tokens\":15}", false},
+                          {"{\"input_tokens\":25,\"cache_creation\":{\"ephemeral_1h_input_tokens\":1.5}}", "{\"output_tokens\":15}", false},
+                          {"{\"input_tokens\":25,\"cache_creation\":7}", "{\"output_tokens\":15}", false},
+                          {"{\"input_tokens\":25}", "{\"output_tokens\":15,\"cache_read_input_tokens\":\"4\"}", false}};
+    for (const auto& c : cases) {
+        std::string s = textStream();
+        const auto swap = [&s](const std::string& from, const std::string& to) {
+            const auto at = s.find(from);
+            if (at != std::string::npos) s.replace(at, from.size(), to);
+            return at != std::string::npos;
+        };
+        QVERIFY(swap("{\"input_tokens\":25,\"output_tokens\":1}", c.start));
+        QVERIFY(swap("{\"output_tokens\":15}", c.delta));
+        const auto r = runAll(s, 11);
+        QVERIFY2(r.ok, r.failure.message.c_str());
+        QVERIFY2(r.usage.reported == c.reported, (std::string(c.start) + " " + c.delta).c_str());
+        if (c.reported) QVERIFY(r.usage.inputTokens == 25 && r.usage.outputTokens == 15);
+    }
 }
 
 void TestStream::unknownEventsAndDeltasAreIgnored() {
