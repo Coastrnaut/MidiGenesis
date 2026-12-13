@@ -892,6 +892,15 @@ int scaleBesideKey() {
     };
     CHECK(first(plain) == (std::vector<int>{71, 74, 77}) && first(blues) == (std::vector<int>{72, 74, 79}));  // one step up: B D F, and C D G in A blues
 
+    // DEVELOPMENT moves the theme by steps of the scale.
+    const auto develop = [](const std::string& scale) {
+        return play("MGL 1\nKEY A_MINOR\n" + scale + "SECTION A 4 BARS\nTHEME M { MOTIF A4 C5 E5; DEVELOPMENT SEQUENTIAL }\nTRACK T { ROLE LEAD; THEME M }\n");
+    };
+    const auto inMinor = develop(""), inBlues = develop("SCALE BLUES\n");
+    CHECK(inMinor.ok() && inBlues.ok() && inMinor.composition->tracks[0].notes != inBlues.composition->tracks[0].notes);
+    const std::set<int> bluesNotes = {9, 0, 2, 3, 4, 7};
+    for (const auto& n : inBlues.composition->tracks[0].notes) CHECK(bluesNotes.count(n.pitch % 12) == 1);
+
     // A key change goes to the new key; back in the key of the plan the scale is there again.
     const auto changed = song("SCALE BLUES\n", "; MODULATE C_MAJOR AT BAR 3; MODULATE A_MINOR AT BAR 4");
     CHECK(changed.ok() && changed.composition->key == (KeySignature{9, "blues"}));
