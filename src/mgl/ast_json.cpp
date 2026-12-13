@@ -389,7 +389,7 @@ public:
         Document d;
         const std::string root;
         object(j, root, "document",
-               {"channels", "genre", "harmonies", "key", "meters", "mgl_version", "patches", "phrases", "pickup", "ppq", "sections", "tempos", "themes", "title", "tracks"},
+               {"channels", "genre", "harmonies", "key", "meters", "mgl_version", "patches", "phrases", "pickup", "ppq", "scale", "sections", "tempos", "themes", "title", "tracks"},
                {"mgl_version"});
         if (auto t = string(j, "title", root)) {
             if (t->empty() || t->size() > kMaxTitleBytes) {
@@ -401,6 +401,7 @@ public:
             }
         }
         d.genre = enumWord(j, "genre", root);
+        d.scale = enumWord(j, "scale", root);  // MG-1404
         d.repeatChannels = oneOf(j, "channels", root, {"repeat"}).has_value();  // MG-3546
         d.ppq = integer(j, "ppq", root);
         if (const Json* p = field(j, "pickup", root)) d.pickup = duration(*p, "/pickup");
@@ -440,7 +441,7 @@ public:
             for (std::size_t i = 0; i < a->size() && !sink_.full(); ++i) {
                 const std::string p = at("/sections", i);
                 const Json& e = (*a)[i];
-                if (!object(e, p, "section", {"bars", "energy", "energy_to", "harmony", "name", "tension", "type", "velocity", "velocity_to"}, {"bars", "name"})) continue;
+                if (!object(e, p, "section", {"bars", "energy", "energy_to", "harmony", "levels", "name", "tension", "type", "velocity", "velocity_to"}, {"bars", "name"})) continue;
                 SectionStmt s;
                 if (auto v = identifier(e, "name", p)) s.name = *v;
                 if (auto v = integer(e, "bars", p)) s.bars = *v;
@@ -451,6 +452,18 @@ public:
                 s.energyTo = number(e, "energy_to", p);  // MG-154
                 s.velocity = integer(e, "velocity", p);  // MG-1519
                 s.velocityTo = integer(e, "velocity_to", p);
+                if (const JsonArray* ls = array(e, "levels", p, true))  // MG-1404
+                    for (std::size_t k = 0; k < ls->size(); ++k) {
+                        const std::string lp = at(at(p, "levels"), k);
+                        const Json& le = (*ls)[k];
+                        if (!object(le, lp, "bar level", {"from", "intensity", "polyphony", "to"}, {"from", "to"})) continue;
+                        BarLevel l;
+                        if (auto v = integer(le, "from", lp)) l.from = *v;
+                        if (auto v = integer(le, "to", lp)) l.to = *v;
+                        l.intensity = number(le, "intensity", lp);
+                        l.polyphony = integer(le, "polyphony", lp);
+                        s.levels.push_back(l);
+                    }
                 d.sections.push_back(s);
             }
         }
@@ -521,12 +534,19 @@ public:
 
     void track(const Json& e, const std::string& p, Document& d) {
         if (!object(e, p, "track",
-                    {"channel", "density", "engine", "follow", "instrument", "name", "overrides", "params", "program", "register", "role", "sections",
+                    {"channel", "density", "drum_map", "engine", "follow", "instrument", "max_leap", "name", "overrides", "params", "program", "register", "role", "sections",
                      "theme", "variation"},
                     {"name"}))
             return;
         TrackStmt t;
         if (auto v = identifier(e, "name", p)) t.name = *v;
+        t.maxLeap = integer(e, "max_leap", p);  // MG-1404
+        if (const JsonArray* notes = array(e, "drum_map", p, true))
+            for (std::size_t k = 0; k < notes->size(); ++k) {
+                const Json& n = (*notes)[k];
+                if (n.isInt() && n.asInt() >= 0 && n.asInt() <= 127) t.drumMap.push_back(static_cast<int>(n.asInt()));
+                else typeError(at(at(p, "drum_map"), k), "a drum note must be an integer 0..127", n);
+            }
         // MG-154 arrangement fields.
         t.instrument = identifier(e, "instrument", p);
         t.density = number(e, "density", p);
@@ -749,6 +769,7 @@ Json toJson(const Document& d) {
         k["mode"] = Json(d.key->mode);
         o["key"] = Json(std::move(k));
     }
+    if (d.scale) o["scale"] = Json(*d.scale);
     if (!d.tempos.empty()) {
         JsonArray a;
         for (const auto& t : d.tempos) {
@@ -783,6 +804,18 @@ Json toJson(const Document& d) {
             if (s.energyTo) e["energy_to"] = Json(*s.energyTo);
             if (s.velocity) e["velocity"] = Json(*s.velocity);
             if (s.velocityTo) e["velocity_to"] = Json(*s.velocityTo);
+            if (!s.levels.empty()) {
+                JsonArray ls;
+                for (const auto& l : s.levels) {
+                    JsonObject lo;
+                    lo["from"] = Json(l.from);
+                    lo["to"] = Json(l.to);
+                    if (l.intensity) lo["intensity"] = Json(*l.intensity);
+                    if (l.polyphony) lo["polyphony"] = Json(*l.polyphony);
+                    ls.emplace_back(std::move(lo));
+                }
+                e["levels"] = Json(std::move(ls));
+            }
             a.emplace_back(std::move(e));
         }
         o["sections"] = Json(std::move(a));
@@ -920,6 +953,12 @@ Json toJson(const Document& d) {
             }
             if (t.channel) e["channel"] = Json(*t.channel);
             if (t.program) e["program"] = Json(*t.program);
+            if (t.maxLeap) e["max_leap"] = Json(*t.maxLeap);
+            if (!t.drumMap.empty()) {
+                JsonArray notes;
+                for (const int n : t.drumMap) notes.emplace_back(n);
+                e["drum_map"] = Json(std::move(notes));
+            }
             if (t.instrument) e["instrument"] = Json(*t.instrument);
             if (t.density) e["density"] = Json(*t.density);
             if (!t.overrides.empty()) {

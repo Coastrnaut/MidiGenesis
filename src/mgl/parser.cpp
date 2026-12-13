@@ -18,7 +18,7 @@ namespace {
 constexpr std::array<const char*, 13> kStatementKeywords = {
     "MGL", "COMPOSITION", "PPQ", "PICKUP", "TEMPO", "KEY", "METER", "SECTION", "HARMONY", "THEME", "TRACK", "PHRASE", "PATCH"};
 const std::vector<std::string> kArticulationWords = {"normal", "staccato", "legato", "accent", "tenuto", "marcato"};  // MG-155
-constexpr std::array<const char*, 5> kSectionItems = {"TYPE", "ENERGY", "TENSION", "HARMONY", "VELOCITY"};
+constexpr std::array<const char*, 7> kSectionItems = {"TYPE", "ENERGY", "TENSION", "HARMONY", "VELOCITY", "BAR", "BARS"};
 constexpr std::array<const char*, 7> kThemeItems = {"MOTIF", "RHYTHM", "DEVELOPMENT", "INTERVALS", "TRANSFORM", "METER", "PICKUP"};
 const std::vector<std::string> kTransformOps = {"transpose", "invert", "retrograde", "augment", "diminish", "fragment", "diatonic"};  // MG-153, MG-1409
 constexpr std::array<const char*, 13> kTrackItems = {"ENGINE", "ROLE",  "FOLLOW",   "REGISTER", "THEME",      "VARIATION", "PARAM",
@@ -68,14 +68,14 @@ public:
             skipSemis();
             if (atEnd()) break;
             const Token& tok = cur();
-            // MG-1396, MG-3546: GENRE and CHANNELS are not reserved words
-            const bool plainWord = tok.kind == TokenKind::Identifier && (tok.text == "GENRE" || tok.text == "CHANNELS");
+            // MG-1396, MG-3546, MG-1404: GENRE, CHANNELS and SCALE are not reserved words
+            const bool plainWord = tok.kind == TokenKind::Identifier && (tok.text == "GENRE" || tok.text == "CHANNELS" || tok.text == "SCALE");
             if (plainWord || (tok.kind == TokenKind::Keyword && contains(kStatementKeywords, tok.text))) {
                 const int line = tok.loc.line;
                 if (!statement(doc)) syncStatement(line);
                 continue;
             }
-            std::string hint = "statements start with MGL, COMPOSITION, GENRE, CHANNELS, PPQ, PICKUP, TEMPO, KEY, METER, SECTION, HARMONY, THEME, PHRASE, TRACK or PATCH";
+            std::string hint = "statements start with MGL, COMPOSITION, GENRE, CHANNELS, PPQ, PICKUP, TEMPO, KEY, SCALE, METER, SECTION, HARMONY, THEME, PHRASE, TRACK or PATCH";
             if ((tok.kind == TokenKind::Identifier) && contains(kStatementKeywords, upper(tok.text)))
                 hint = "keywords are uppercase: write " + upper(tok.text);
             sink_.error("mgl.parse.unexpected_token", "unexpected " + describe(tok) + " at the start of a statement", {}, tok.loc, hint);
@@ -140,6 +140,7 @@ private:
     }
 
     bool isItemKeyword(Ctx ctx, const Token& t) const {
+        if (ctx == Ctx::Track && t.kind == TokenKind::Identifier) return t.text == "DRUM_MAP" || t.text == "MAX_LEAP";  // MG-1404: not reserved words
         if (t.kind != TokenKind::Keyword) return false;
         switch (ctx) {
             case Ctx::Section: return contains(kSectionItems, t.text);
@@ -307,6 +308,14 @@ private:
             if (!dup) doc.genre = *v;
             return true;
         }
+        if (k == "SCALE") {  // MG-1404
+            const bool dup = duplicateStatement(kw);
+            if (!dup) mark("/scale", cur().loc);
+            auto v = word("a scale such as BLUES or MAJOR_PENTATONIC");
+            if (!v) return false;
+            if (!dup) doc.scale = *v;
+            return true;
+        }
         if (k == "CHANNELS") {  // MG-3546
             const bool dup = duplicateStatement(kw);
             if (!isNameToken() || cur().text != "REPEAT") return expected("REPEAT", "write CHANNELS REPEAT: more than 15 melodic tracks then share channels");
@@ -438,9 +447,9 @@ private:
 
     static std::string itemHint(Ctx ctx) {
         switch (ctx) {
-            case Ctx::Section: return "section items: TYPE, ENERGY, TENSION, VELOCITY, HARMONY";
+            case Ctx::Section: return "section items: TYPE, ENERGY, TENSION, VELOCITY, BAR, BARS, HARMONY";
             case Ctx::Theme: return "theme items: MOTIF, INTERVALS, RHYTHM, METER, PICKUP, DEVELOPMENT, TRANSFORM";
-            case Ctx::Track: return "track items: ENGINE, ROLE, FOLLOW, REGISTER, THEME, VARIATION, PARAM, SECTIONS, CHANNEL, PROGRAM, INSTRUMENT, DENSITY, IN";
+            case Ctx::Track: return "track items: ENGINE, ROLE, FOLLOW, REGISTER, THEME, VARIATION, PARAM, SECTIONS, CHANNEL, PROGRAM, INSTRUMENT, DENSITY, DRUM_MAP, MAX_LEAP, IN";
             case Ctx::Override: return "section override items: ENGINE, THEME, DENSITY, PARAM, VARIATION, CC, MUTE";
         }
         return {};
@@ -449,6 +458,40 @@ private:
     bool duplicateItem(std::set<std::string>& seen, const Token& kw) {
         if (seen.insert(kw.text).second) return false;
         sink_.error("mgl.parse.duplicate_item", kw.text + " may appear only once in a block", {}, kw.loc, "remove the repeated " + kw.text);
+        return true;
+    }
+
+    // MG-1404: BAR n or BARS a..b, then INTENSITY x, POLYPHONY n or both. The two words are not reserved.
+    bool barLevel(SectionStmt& s, const Token& kw, const std::string& lp) {
+        const auto isWord = [&](const char* w) { return isKind(TokenKind::Identifier) && cur().text == w; };
+        BarLevel l;
+        mark(lp, kw.loc);
+        mark(lp + "/from", cur().loc);
+        const auto first = integer("a bar of the section, counted from 1");
+        if (!first) return false;
+        l.from = l.to = *first;
+        if (kw.text == "BARS") {
+            if (!isKind(TokenKind::DotDot)) return expected("'..' between the first and last bar (BARS 2..4)");
+            bump();
+            mark(lp + "/to", cur().loc);
+            const auto last = integer("the last bar");
+            if (!last) return false;
+            l.to = *last;
+        }
+        if (!isWord("INTENSITY") && !isWord("POLYPHONY")) return expected("INTENSITY or POLYPHONY after the bar (BAR 3 INTENSITY 0.2)");
+        if (isWord("INTENSITY")) {
+            bump();
+            mark(lp + "/intensity", cur().loc);
+            l.intensity = number("an intensity 0..1");
+            if (!l.intensity) return false;
+        }
+        if (isWord("POLYPHONY")) {
+            bump();
+            mark(lp + "/polyphony", cur().loc);
+            l.polyphony = integer("a number of notes 1..16");
+            if (!l.polyphony) return false;
+        }
+        s.levels.push_back(l);
         return true;
     }
 
@@ -472,6 +515,7 @@ private:
             block(Ctx::Section, [&]() -> bool {
                 const Token ik = cur();
                 bump();
+                if (ik.text == "BAR" || ik.text == "BARS") return barLevel(s, ik, sp + "/levels/" + std::to_string(s.levels.size()));
                 const bool dup = duplicateItem(seen, ik);
                 mark(sp + (ik.text == "TYPE" ? "/type" : ik.text == "ENERGY" ? "/energy" : ik.text == "TENSION" ? "/tension" : ik.text == "VELOCITY" ? "/velocity" : "/harmony"), cur().loc);
                 if (ik.text == "TYPE") { auto v = word("a section type"); if (!v) return false; if (!dup) s.type = *v; return true; }
@@ -1349,6 +1393,25 @@ private:
                     names.push_back(*next);
                 }
                 if (!dup) tr.sections = std::move(names);
+                return true;
+            }
+            if (k == "DRUM_MAP") {  // MG-1404
+                std::vector<int> notes;
+                mark(trp + "/drum_map", cur().loc);
+                do {
+                    mark(trp + "/drum_map/" + std::to_string(notes.size()), cur().loc);
+                    const auto note = integer("drum notes 0..127 such as 36 38 42");
+                    if (!note) return false;
+                    notes.push_back(*note);
+                } while (isKind(TokenKind::Integer));
+                if (!dup) tr.drumMap = std::move(notes);
+                return true;
+            }
+            if (k == "MAX_LEAP") {
+                mark(trp + "/max_leap", cur().loc);
+                auto v = integer("the largest leap in semitones, 1..127");
+                if (!v) return false;
+                if (!dup) tr.maxLeap = *v;
                 return true;
             }
             if (k == "CHANNEL") { auto v = integer("a MIDI channel 1..16"); if (!v) return false; if (!dup) tr.channel = *v; return true; }

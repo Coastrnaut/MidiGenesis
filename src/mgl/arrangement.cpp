@@ -170,6 +170,9 @@ std::vector<Diagnostic> checkArrangement(const Document& doc, const gen::Generat
                                                                 *t.role, p + "/instrument", t.loc, "the plan still compiles; pick an instrument for this role for idiomatic results");
             }
         }
+        if (const TrackRole role = resolveRole(t); !t.drumMap.empty() && role != TrackRole::Drums && role != TrackRole::Percussion)  // MG-1404
+            sink.error("mgl.sem.contradiction", "track '" + t.name + "' has a DRUM_MAP but its role is " + roleName(role), p + "/drum_map", t.loc,
+                       "write ROLE DRUMS or ROLE PERCUSSION, or remove DRUM_MAP");
         if (t.density && !inUnit(*t.density))
             sink.error("mgl.sem.range", "density " + fmt(*t.density) + " is out of range", p + "/density", t.loc, "allowed: 0..1 (arrangement density)");
         std::set<std::string> seen;
@@ -370,6 +373,7 @@ Composition arrangementSkeleton(const Arrangement& a, const Document& doc, const
         if (pc.ok()) c.key.tonic = pc.value();
         c.key.scale = doc.key->mode;
     }
+    if (doc.scale) c.key.scale = *doc.scale;  // MG-1404: what the engines use
     for (const auto& s : a.sections) {
         Section sec;
         sec.label = s.name;

@@ -146,9 +146,10 @@ public:
         phraseRes_.resize(d.phrases.size());
         themeLevel_.assign(d.themes.size(), 0);
         phraseLevel_.assign(d.phrases.size(), 0);
+        if (!d.key && !d.scale) return;
+        home_ = keyOf(d.key ? d.key->tonic : "C", d.scale ? *d.scale : d.key->mode);  // MG-1404: SCALE before the mode of KEY
         if (!d.key) return;
-        home_ = keyOf(d.key->tonic, d.key->mode);
-        std::vector<std::optional<KeySignature>> keys{home_};
+        std::vector<std::optional<KeySignature>> keys{home_, keyOf(d.key->tonic, d.key->mode)};
         for (const auto& h : d.harmonies)
             for (const auto& m : h.modulations) keys.push_back(keyOf(m.tonic, m.mode));
         for (const auto& k : keys)
@@ -184,7 +185,7 @@ private:
     std::size_t total_ = 0;                     // MG-166: resolved items so far
     bool budgetReported_ = false;
     std::optional<KeySignature> home_;  // MG-1409: the plan's KEY
-    std::set<int> inKeys_;              // the pitch classes of KEY and of every MODULATE; empty without KEY
+    std::set<int> inKeys_;              // the pitch classes of KEY, SCALE and every MODULATE; empty without KEY
     std::vector<std::optional<ResolvedMotif>> themeRes_;
     std::vector<std::optional<ResolvedPhrase>> phraseRes_;
     std::vector<Node> path_;

@@ -257,6 +257,10 @@ std::vector<DiagnosticSeed> buildSeeds() {
     // ---- compile ----
     S("mgl.compile.empty_track", "plan", song + "TRACK <<{v}>> { ROLE pad }", {"EMPTY", "PAD", "SPARE"});
     S("mgl.compile.no_sections", "plan", "TRACK <<{v}>> { ROLE pad }", {"T", "LEAD", "PAD"}, "-", "-");
+    S("mgl.compile.drum_map", "plan", "SECTION A 1 BARS\nTRACK D { ROLE drums; DRUM_MAP <<36>> 38 }\nPATCH TRACK D BAR 1 { NOTE {v} AT BAR 1 LENGTH 1/4 }",
+      {"C#3", "D3", "F3"}, {}, "-");
+    S("mgl.compile.max_leap", "plan", "SECTION A 1 BARS\nTHEME T { MOTIF C4 {v}; RHYTHM 1/2 1/2 }\nTRACK L { ROLE lead; THEME T; MAX_LEAP <<5>> }",
+      {"C5", "G4", "A4"}, {}, "-");
     S("mgl.compile.upbeat_silent", "plan",
       "SECTION A 4 BARS\nTHEME T { MOTIF G4 C5 E5 G5; PICKUP <<1/4>> }\nTRACK L { ROLE lead; THEME T; CHANNEL {v} }", {"1", "2", "3"}, {}, "-");
     S("mgl.compile.pickup_empty", "plan", "PICKUP <<1/4>>\n" + song + "TRACK L { ROLE lead; THEME T; CHANNEL {v} }", {"1", "2", "3"}, {}, "-");

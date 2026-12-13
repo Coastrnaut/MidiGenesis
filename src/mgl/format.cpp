@@ -38,6 +38,7 @@ public:
         if (d.ppq) line("PPQ " + std::to_string(*d.ppq));
         if (d.pickup) line("PICKUP " + d.pickup->toString());
         if (d.key) line("KEY " + d.key->tonic + "_" + upper(d.key->mode));
+        if (d.scale) line("SCALE " + upper(*d.scale));
         for (std::size_t i = 0; i < d.tempos.size(); ++i) {
             const TempoStmt& t = d.tempos[i];
             std::string s = "TEMPO " + number(t.bpm, "/tempos/" + std::to_string(i) + "/bpm");
@@ -137,6 +138,14 @@ private:
         if (s.velocity) items.push_back("VELOCITY " + std::to_string(*s.velocity) + (s.velocityTo ? " TO " + std::to_string(*s.velocityTo) : ""));
         else if (s.velocityTo) refuse(p + "/velocity_to", "an end velocity without a start velocity");
         if (s.harmony) items.push_back("HARMONY " + *s.harmony);
+        for (std::size_t k = 0; k < s.levels.size(); ++k) {  // MG-1404
+            const BarLevel& b = s.levels[k];
+            const std::string bp = p + "/levels/" + std::to_string(k);
+            if (!b.intensity && !b.polyphony) refuse(bp, "a bar level without an intensity or a polyphony");
+            items.push_back((b.from == b.to ? "BAR " + std::to_string(b.from) : "BARS " + std::to_string(b.from) + ".." + std::to_string(b.to)) +
+                            (b.intensity ? " INTENSITY " + number(*b.intensity, bp + "/intensity") : "") +
+                            (b.polyphony ? " POLYPHONY " + std::to_string(*b.polyphony) : ""));
+        }
         std::string l = "SECTION " + s.name + " " + std::to_string(s.bars) + " BARS";
         if (!items.empty()) l += " " + block(items);
         line(l);
@@ -251,6 +260,12 @@ private:
         }
         if (t.channel) items.push_back("CHANNEL " + std::to_string(*t.channel));
         if (t.program) items.push_back("PROGRAM " + std::to_string(*t.program));
+        if (!t.drumMap.empty()) {
+            std::string notes = "DRUM_MAP";
+            for (const int n : t.drumMap) notes += " " + std::to_string(n);
+            items.push_back(notes);
+        }
+        if (t.maxLeap) items.push_back("MAX_LEAP " + std::to_string(*t.maxLeap));
         if (t.instrument) items.push_back("INSTRUMENT " + *t.instrument);
         if (t.density) items.push_back("DENSITY " + number(*t.density, p + "/density"));
         for (std::size_t k = 0; k < t.overrides.size(); ++k) {

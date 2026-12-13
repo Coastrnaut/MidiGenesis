@@ -150,6 +150,12 @@ add_test(NAME backlog.cap_0172.ac03_mgl_velocity_curve_realised COMMAND mg_core_
 set_tests_properties(backlog.cap_0172.ac03_mgl_velocity_curve_realised PROPERTIES PASS_REGULAR_EXPRESSION "mgl_heard_words_check velocity_curve: OK")
 add_test(NAME mgl.automation.cc_exported COMMAND mg_core_tests mgl_heard_words_check controller_curve)
 set_tests_properties(mgl.automation.cc_exported PROPERTIES PASS_REGULAR_EXPRESSION "mgl_heard_words_check controller_curve: OK")
+add_test(NAME backlog.cap_0108.ac01_control_attribute_bar_level COMMAND mg_core_tests mgl_heard_words_check bar_level)
+set_tests_properties(backlog.cap_0108.ac01_control_attribute_bar_level PROPERTIES PASS_REGULAR_EXPRESSION "mgl_heard_words_check bar_level: OK")
+add_test(NAME backlog.cap_0108.ac02_declare_intended_range_drum_map_lock COMMAND mg_core_tests mgl_heard_words_check promises)
+set_tests_properties(backlog.cap_0108.ac02_declare_intended_range_drum_map_lock PROPERTIES PASS_REGULAR_EXPRESSION "mgl_heard_words_check promises: OK")
+add_test(NAME backlog.cap_0108.ac03_separate_scale_vocabulary_key_mode COMMAND mg_core_tests mgl_heard_words_check scale)
+set_tests_properties(backlog.cap_0108.ac03_separate_scale_vocabulary_key_mode PROPERTIES PASS_REGULAR_EXPRESSION "mgl_heard_words_check scale: OK")
 # MG-1400: a theme written in 4/4 (THEME item METER) fits the bars of a 3/4 section.
 mg_test_program(mg_core_tests mgl_theme_meter_check core_standalone/mgl_theme_meter_check.cpp)
 target_link_libraries(mgl_theme_meter_check PRIVATE mg_core)

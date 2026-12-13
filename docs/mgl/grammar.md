@@ -31,14 +31,14 @@ recorded only) is in [coverage-matrix.md](../../tests/resources/generated/refere
 
 ```text
 document  = "MGL" Integer { [";"] statement } [";"] EOF ;
-statement = composition | ppq | pickup | tempo | key | meter | section | harmony
+statement = composition | ppq | pickup | tempo | key | scale | meter | section | harmony
           | theme | phrase | track | patch ;
 ```
 
 The first statement must be the header `MGL 1` (`mgl.parse.missing_header`; other versions are
-`mgl.parse.unsupported_version` and are never migrated silently). `COMPOSITION`, `GENRE`, `CHANNELS`, `PPQ`, `PICKUP` and `KEY` may
+`mgl.parse.unsupported_version` and are never migrated silently). `COMPOSITION`, `GENRE`, `CHANNELS`, `PPQ`, `PICKUP`, `KEY` and `SCALE` may
 appear only once (`mgl.parse.duplicate_statement`). The canonical order written by `midigenesis mgl format` is
-COMPOSITION, GENRE, CHANNELS, PPQ, PICKUP, KEY, TEMPO, METER, SECTION, HARMONY, THEME, PHRASE, TRACK, PATCH.
+COMPOSITION, GENRE, CHANNELS, PPQ, PICKUP, KEY, SCALE, TEMPO, METER, SECTION, HARMONY, THEME, PHRASE, TRACK, PATCH.
 
 Shared operands:
 
@@ -60,11 +60,14 @@ ppq         = "PPQ" Integer ;                          (pulses per quarter note)
 pickup      = "PICKUP" duration ;                      (anacrusis before bar 1)
 tempo       = "TEMPO" number [ "BPM" ] [ "AT" position ] ;
 key         = "KEY" TONIC_MODE ;                       (D_MINOR, F#_DORIAN, Bb_MAJOR)
+scale       = "SCALE" word ;                           (the notes of the engines, such as BLUES)
 meter       = "METER" N/D [ "AT" "BAR" Integer ] ;
 ```
 
 `TEMPO` without `AT` sets the starting tempo; `BPM` is an optional unit word. `METER` takes digits only
-(`6/8`, not `6/8.`).
+(`6/8`, not `6/8.`). `SCALE` names the scale that the engines, `TRANSFORM DIATONIC` and `DEVELOPMENT` use, on the tonic of `KEY`
+(C without `KEY`). Roman numerals and `MODULATE` keep to `KEY`; from a `MODULATE` on, the new key's own mode is used. Without `SCALE`
+the mode of `KEY` is the scale.
 
 ```mgl
 MGL 1
@@ -94,7 +97,9 @@ sitem   = "TYPE" word
         | "ENERGY" number [ "TO" number ]
         | "TENSION" number
         | "VELOCITY" Integer [ "TO" Integer ]
+        | range level
         | "HARMONY" name ;
+level   = "INTENSITY" number [ "POLYPHONY" Integer ] | "POLYPHONY" Integer ;
 ```
 
 Sections run in order from bar 1 and define the form. `TYPE` is the section type (`INTRO`, `VERSE`, `CHORUS`,
@@ -108,7 +113,11 @@ engines also receive the start energy as their pattern energy (threshold respons
 `PARAM energy_velocity` changes only the engine's own response. `VELOCITY a TO b` (1..127) says how loud each bar is: the
 notes of every track in a bar are moved together until their mean is on the straight line from a in the first bar to b in
 the last; `VELOCITY a` is the same mean in every bar. Accents stay, and are made smaller only where they would pass 1..127.
-It acts after `ENERGY` and `TENSION` and so decides; `PATCH` notes and locked notes keep their velocity. `TENSION` (0..1) is stored on the
+It acts after `ENERGY` and `TENSION` and so decides; `PATCH` notes and locked notes keep their velocity.
+`BAR n` or `BARS a..b` gives single bars of the section, counted from 1, a level of their own; a bar has at most one. `INTENSITY`
+(0..1) multiplies the velocities with the factor of `ENERGY`, after `VELOCITY`; 0.5 changes nothing. `POLYPHONY n` (1..16, not for
+drums) lets at most n notes that start in the bar sound together in a track: the highest and the lowest note stay longest, and a held
+note ends where a new one needs its place. Example: `SECTION B 4 BARS { BARS 1..2 POLYPHONY 1; BAR 3 INTENSITY 0.2 }`. `TENSION` (0..1) is stored on the
 section (the planned curve that `tension.curve_correlation` measures against) and shapes the ENGINE notes of the
 section; 0.5 is neutral, and a section without `TENSION` plays exactly as one with `TENSION 0.5`. With d = TENSION - 0.5:
 
@@ -253,6 +262,8 @@ kitem = "ENGINE" Identifier
       | "SECTIONS" name { "," name }
       | "CHANNEL" Integer
       | "PROGRAM" Integer
+      | "DRUM_MAP" Integer { Integer }
+      | "MAX_LEAP" Integer
       | "INSTRUMENT" name
       | "DENSITY" number
       | "IN" name "{" oitem { ";" oitem } [";"] "}" ;
@@ -265,6 +276,9 @@ oitem = "ENGINE" Identifier | "THEME" name | "DENSITY" number | "VARIATION" numb
 - `ROLE` is the musical role (`BASS`, `LEAD`, `PAD`, `PIANO`, `DRUMS`, `ARPEGGIO` ...). `REGISTER low..high` bounds
   the pitches. `CHANNEL` is the MIDI channel 1..16, `PROGRAM` the GM program 0..127, `INSTRUMENT` an instrument by
   name (`electric_bass`, `synth_lead`).
+- `DRUM_MAP 36 38 42` (drum and percussion tracks) lists the notes the kit has, `MAX_LEAP 12` the largest step of the highest notes in
+  semitones. The finished song, with its exact and locked notes, is checked: each note outside the kit (`mgl.compile.drum_map`) and
+  each larger leap (`mgl.compile.max_leap`) is a warning with its bar, at most 20 of a kind in a track. No note is changed.
 - `FOLLOW HARMONY [name [SNAP|TRANSPOSE]]` on a theme track bends the theme to the chords (SNAP moves strong-beat
   notes to chord tones, TRANSPOSE moves the theme with each chord root). `FOLLOW TRACK t` and FOLLOW on engine
   tracks are recorded only.
@@ -326,8 +340,8 @@ All 53 reserved keywords, with where each is used.
 |---|---|
 | `ARTICULATION` | PATCH operation and NOTE option |
 | `AT` | TEMPO, METER, CADENCE, MODULATE, NOTE, CC, BEND positions |
-| `BAR` | positions, SECTION length (`1 BAR`), LOCK and PATCH ranges |
-| `BARS` | SECTION length, LOCK and PATCH ranges |
+| `BAR` | positions, SECTION length (`1 BAR`) and level, LOCK and PATCH ranges |
+| `BARS` | SECTION length and level, LOCK and PATCH ranges |
 | `BEAT` | positions (`AT BAR n BEAT b`) |
 | `BEND` | PATCH pitch bend |
 | `BPM` | optional unit after TEMPO |

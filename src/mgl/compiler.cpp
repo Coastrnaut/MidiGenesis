@@ -167,7 +167,8 @@ void reportUnrealized(const Document& doc, std::vector<Diagnostic>& ds) {
 // plan KEY; a span without a key counts as the song key) differs from the key in force before it, so a progression that
 // cycles returns to the plan key at its restart. A change at score bar 0 sets the song key itself. Keys the theory
 // library cannot read are skipped (realizeHarmony has reported them). Notes are never touched.
-void applyKeyMap(Composition& c, const HarmonyRealization& harm, const MusicalTimeline& tl) {
+// MG-1404: with SCALE the song key is the KEY's tonic with that scale; the plan KEY itself then counts as the song key.
+void applyKeyMap(Composition& c, const Document& doc, const HarmonyRealization& harm, const MusicalTimeline& tl) {
     const KeySignature songKey = c.key;
     KeySignature inForce = songKey;
     for (const auto& sp : harm.spans) {
@@ -176,6 +177,7 @@ void applyKeyMap(Composition& c, const HarmonyRealization& harm, const MusicalTi
             auto pc = theory::pitchClassFromName(sp.key.tonic);
             if (!pc.ok() || !theory::findScale(sp.key.mode).ok()) continue;
             k = KeySignature{pc.value(), sp.key.mode};
+            if (doc.scale && doc.key && sp.key.tonic == doc.key->tonic && sp.key.mode == doc.key->mode) k = songKey;
         }
         if (k == inForce) continue;
         inForce = k;
@@ -753,11 +755,19 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                 for (auto& n : x.notes) n = *nextHit++;
     }
 
-    // 5c. MG-1519: the velocity curve of a section, on the notes that the plan made (locked notes are in cells of their own)
+    // 5c. MG-1519, MG-1404: the velocity curve of a section, then the levels of single bars, on the notes that the plan made (locked notes are
+    // in cells of their own)
     for (auto& x : cells) {
         if (x.origin == "base_lock") continue;
         const SectionStmt& s = doc.sections[x.sectionIndex];
         if (s.velocity) applyVelocityCurve(x.notes, tl, a.sections[x.sectionIndex].startBar, s.bars, *s.velocity, s.velocityTo.value_or(*s.velocity));
+        const bool drums = c.tracks[x.track].role == TrackRole::Drums || c.tracks[x.track].role == TrackRole::Percussion;
+        for (const BarLevel& level : s.levels)
+            for (int bar = level.from; bar <= level.to; ++bar) {
+                const int songBar = a.sections[x.sectionIndex].startBar + bar - 1;
+                const auto start = tl.barStart(songBar), length = tl.ticksPerBar(songBar);
+                if (start.ok() && length.ok()) applyBarLevel(x.notes, start.value(), start.value() + length.value(), level, drums);
+            }
     }
 
     // 6. ids: tracks (base ids kept), then generated notes per track in (start, pitch, duration, velocity) order
@@ -810,8 +820,10 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
         return fail();
     }
 
+    append(ds, trackPromiseDiagnostics(doc, c, tl));  // MG-1404
+
     // 7b. song key map from MODULATE (after generation, so the notes never depend on it)
-    applyKeyMap(c, harm, tl);
+    applyKeyMap(c, doc, harm, tl);
 
     // 8. score validation and provenance
     const auto vd = validateComposition(c);
@@ -959,12 +971,14 @@ RequestProjection toComposeRequest(const Document& doc, std::uint64_t seed) {
     for (std::size_t i = 1; i < doc.meters.size(); ++i) lossy(idx("meters", i), "meter change");
     if (doc.ppq && *doc.ppq != 480) lossy("/ppq", "PPQ other than 480");
     if (doc.pickup) lossy("/pickup", "pickup");
+    if (doc.scale) lossy("/scale", "scale beside the key");
     for (std::size_t i = 0; i < doc.sections.size(); ++i) {
         const auto& s = doc.sections[i];
         // Section TENSION is carried as the declared section tension and realized by composeSong (research mismatch item 14).
         r.sections.push_back(gen::FormSection{s.name, s.type.value_or("custom"), s.bars, s.energy.value_or(0.5), s.tension});
         if (s.energyTo) lossy(idx("sections", i) + "/energy_to", "energy ramp");
         if (s.velocity) lossy(idx("sections", i) + "/velocity", "velocity curve");
+        if (!s.levels.empty()) lossy(idx("sections", i) + "/levels", "levels of single bars");
         if (s.harmony) lossy(idx("sections", i) + "/harmony", "section harmony");
     }
     if (doc.sections.empty()) lossy("/sections", "a plan without sections (the preset form is used)");
@@ -991,6 +1005,8 @@ RequestProjection toComposeRequest(const Document& doc, std::uint64_t seed) {
         if (t.instrument) lossy(p + "/instrument", "instrument");
         if (t.channel) lossy(p + "/channel", "channel");
         if (t.program) lossy(p + "/program", "program");
+        if (!t.drumMap.empty()) lossy(p + "/drum_map", "drum map");
+        if (t.maxLeap) lossy(p + "/max_leap", "leap limit");
         if (!t.sections.empty()) lossy(p + "/sections", "section membership");
         if (t.theme) lossy(p + "/theme", "track theme");
         if (t.follow) lossy(p + "/follow", "follow");

@@ -84,6 +84,14 @@ struct MeterStmt {
     SourceLocation loc;
 };
 
+// MG-1404: a level of its own for the bars from..to of a section, counted from 1 inside it.
+struct BarLevel {
+    int from = 1;
+    int to = 1;
+    std::optional<double> intensity;  // 0..1, 0.5 changes nothing
+    std::optional<int> polyphony;     // 1..16 notes that sound together in a track
+};
+
 struct SectionStmt {
     std::string name;
     int bars = 0;
@@ -94,6 +102,7 @@ struct SectionStmt {
     std::optional<double> energyTo;  // MG-154: linear ramp from `energy` to this value over the section
     std::optional<int> velocity;     // MG-1519: 1..127, the mean velocity of the first bar
     std::optional<int> velocityTo;   // MG-1519: the mean velocity of the last bar; needs `velocity`
+    std::vector<BarLevel> levels;    // MG-1404: a bar at most once
     SourceLocation loc;
 };
 
@@ -225,6 +234,8 @@ struct TrackStmt {
     std::vector<std::string> sections;
     std::optional<int> channel;  // 1..16 (human numbering)
     std::optional<int> program;  // 0..127
+    std::vector<int> drumMap;    // MG-1404: the notes the kit has, 0..127; empty = nothing is promised
+    std::optional<int> maxLeap;  // MG-1404: the largest step of the top line in semitones, 1..127
     SourceLocation loc;
 };
 
@@ -260,6 +271,7 @@ struct Document {
     std::optional<int> ppq;
     std::optional<Duration> pickup;
     std::optional<KeySpec> key;
+    std::optional<std::string> scale;  // MG-1404: the notes the engines use; chord numerals and key changes keep to the key
     std::vector<TempoStmt> tempos;
     std::vector<MeterStmt> meters;
     std::vector<SectionStmt> sections;

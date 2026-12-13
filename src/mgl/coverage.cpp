@@ -49,6 +49,7 @@ std::vector<ConstructInfo> build() {
     v.push_back(c("document.ppq", K::Statement, "/ppq", "PPQ 960", "Ticks per quarter note of the compiled score (default 480).", R::Compiled, "MG-147"));
     v.push_back(c("document.pickup", K::Statement, "/pickup", "PICKUP 1/4", "Anacrusis: a bar 0 of the given length before bar 1; sections still start at bar 1, so pickup notes are the upbeat of a theme (PICKUP in THEME) or written with PATCH TRACK t BAR 0 (warning mgl.compile.pickup_empty otherwise).", R::Compiled, "MG-151"));
     v.push_back(c("document.key", K::Statement, "/key", "KEY D_MINOR", "Tonic and mode of the composition; roman numerals resolve in it.", R::Compiled, "MG-147"));
+    v.push_back(c("document.scale", K::Statement, "/scale", "SCALE BLUES", "The scale that the engines, DIATONIC and DEVELOPMENT use on the tonic of KEY. Chord numerals and key changes keep to KEY.", R::Compiled, "MG-1404"));
     v.push_back(c("tempo.bpm", K::Statement, "/tempos/*/bpm", "TEMPO 128", "Tempo in quarter notes per minute from the start of the piece (or from its position).", R::Compiled, "MG-147", {"TEMPO 128 BPM"}));
     v.push_back(c("tempo.at", K::Field, "/tempos/*/at", "TEMPO 140 AT BAR 17", "Places a tempo change at a bar position (MIDI microsecond resolution).", R::Compiled, "MG-151"));
     v.push_back(c("position.beat", K::Field, "/tempos/*/at/beat", "AT BAR 5 BEAT 5/2", "1-based rational beat inside the bar (beat 1 = downbeat, the default).", R::Compiled, "MG-151", {"AT BAR 5"}));
@@ -63,6 +64,10 @@ std::vector<ConstructInfo> build() {
     v.push_back(c("section.tension", K::Field, "/sections/*/tension", "{ TENSION 0.4 }", "Target tension 0..1 stored on the composition section and realized on its ENGINE notes (0.5 neutral; higher: denser, higher, louder, more tension tones; lower: sparser, lower, softer, more tonic-triad chord tones); a section no pitched ENGINE track plays is warned (mgl.compile.no_effect).", R::Compiled, "MG-147"));
     v.push_back(c("section.velocity", K::Field, "/sections/*/velocity", "{ VELOCITY 80 }", "Mean velocity of the generated notes of every track in the first bar of the section (in every bar without TO), applied after ENERGY and TENSION. Accents stay.", R::Compiled, "MG-1519"));
     v.push_back(c("section.velocity_to", K::Field, "/sections/*/velocity_to", "{ VELOCITY 50 TO 100 }", "Mean velocity of the last bar; the bars between follow a straight line.", R::Compiled, "MG-1519"));
+    v.push_back(c("section.level_from", K::Field, "/sections/*/levels/*/from", "{ BAR 3 INTENSITY 0.2 }", "First bar of a level, counted from 1 inside the section.", R::Compiled, "MG-1404"));
+    v.push_back(c("section.level_to", K::Field, "/sections/*/levels/*/to", "{ BARS 2..4 INTENSITY 0.2 }", "Last bar of a level; each bar of a section has at most one.", R::Compiled, "MG-1404"));
+    v.push_back(c("section.level_intensity", K::Field, "/sections/*/levels/*/intensity", "{ BAR 3 INTENSITY 0.2 }", "Velocity factor of ENERGY for the notes that start in these bars (0.5 changes nothing), after ENERGY and VELOCITY.", R::Compiled, "MG-1404"));
+    v.push_back(c("section.level_polyphony", K::Field, "/sections/*/levels/*/polyphony", "{ BAR 3 POLYPHONY 1 }", "At most this many notes that start in the bar sound together in a track (1..16, not for drums).", R::Compiled, "MG-1404"));
     v.push_back(c("section.harmony", K::Field, "/sections/*/harmony", "{ HARMONY verse_prog }", "Harmony progression realized over this section (tiled to its length).", R::Compiled, "MG-147"));
     // ---- harmony ----
     v.push_back(c("harmony.declaration", K::Statement, "/harmonies/*/name", "HARMONY main { ... }", "Declares a named chord progression (default name main); its chords become composition chord events.", R::Compiled, "MG-147", {"HARMONY { ... }"}));
@@ -109,6 +114,8 @@ std::vector<ConstructInfo> build() {
     v.push_back(c("track.channel", K::Field, "/tracks/*/channel", "CHANNEL 2", "MIDI channel 1..16 (human numbering).", R::Compiled, "MG-147"));
     v.push_back(c("track.program", K::Field, "/tracks/*/program", "PROGRAM 33", "General MIDI program 0..127.", R::Compiled, "MG-147"));
     v.push_back(c("track.instrument", K::Field, "/tracks/*/instrument", "INSTRUMENT cello", "Instrument catalog entry: default program and playable range for engines.", R::Compiled, "MG-154"));
+    v.push_back(c("track.drum_map", K::Field, "/tracks/*/drum_map/*", "DRUM_MAP 36 38 42", "The notes the kit has; every other note of the finished track is named with its bar (mgl.compile.drum_map). Changes no note.", R::Validated, "MG-1404"));
+    v.push_back(c("track.max_leap", K::Field, "/tracks/*/max_leap", "MAX_LEAP 12", "Largest step of the top line in semitones; larger ones in the finished track are named with their bar (mgl.compile.max_leap). Changes no note.", R::Validated, "MG-1404"));
     v.push_back(c("track.density", K::Field, "/tracks/*/density", "DENSITY 0.6", "Arrangement density 0..1: keeps an evenly spread share of each engine cell's notes (MG-164).", R::Compiled, "MG-154"));
     v.push_back(c("override.section", K::Field, "/tracks/*/overrides/*/section", "IN CHORUS { ... }", "Section to which a track override applies.", R::Compiled, "MG-154"));
     v.push_back(c("override.engine", K::Field, "/tracks/*/overrides/*/engine", "IN CHORUS { ENGINE bass_walking }", "Engine used in that section only.", R::Compiled, "MG-154"));

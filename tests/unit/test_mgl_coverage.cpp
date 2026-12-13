@@ -98,6 +98,7 @@ std::map<std::string, Case> cases() {
     m["document.title"] = {P("COMPOSITION \"A\"\n" + S1), P("COMPOSITION \"B\"\n" + S1)};
     m["document.ppq"] = {P("PPQ 960\n" + S1), P(S1)};
     m["document.pickup"] = {P("PICKUP 1/4\n" + S1 + themeTrack("MOTIF C5")), P(S1 + themeTrack("MOTIF C5"))};
+    m["document.scale"] = {P("KEY C_MAJOR\nSCALE BLUES\n" + S1), P("KEY C_MAJOR\n" + S1)};
     m["document.key"] = {P("KEY D_MINOR\n" + S1), P("KEY C_MAJOR\n" + S1)};
     m["tempo.bpm"] = {P("TEMPO 128\n" + S1), P("TEMPO 100\n" + S1)};
     m["tempo.at"] = {P("TEMPO 100\nTEMPO 140 AT BAR 2\n" + S2), P("TEMPO 100\n" + S2)};
@@ -110,6 +111,12 @@ std::map<std::string, Case> cases() {
     m["section.type"] = {P("SECTION S 1 BARS { TYPE CHORUS }\n"), P(S1)};
     m["section.energy"] = {P("SECTION S 1 BARS { ENERGY 0.9 }\n"), P(S1)};
     // MG-637: realized as a velocity ramp, so the case needs notes
+    const auto level = [&](const std::string& items) { return P("SECTION S 3 BARS { " + items + " }\n" + kEngineTrack); };
+    m["section.level_from"] = {level("BAR 1 INTENSITY 0.1"), level("BAR 2 INTENSITY 0.1")};
+    m["section.level_to"] = {level("BARS 1..2 INTENSITY 0.1"), level("BAR 1 INTENSITY 0.1")};
+    m["section.level_intensity"] = {level("BAR 1 INTENSITY 0.1"), level("BAR 1 INTENSITY 0.9")};
+    const std::string pad = "TRACK T { ENGINE pad_voice_led; ROLE PAD }\n";
+    m["section.level_polyphony"] = {P("SECTION S 2 BARS { BAR 1 POLYPHONY 1 }\n" + pad), P(S2 + pad)};
     m["section.velocity"] = {P("SECTION S 1 BARS { VELOCITY 40 }\n" + kEngineTrack), P(S1 + kEngineTrack)};
     m["section.velocity_to"] = {P("SECTION S 2 BARS { VELOCITY 40 TO 90 }\n" + kEngineTrack), P("SECTION S 2 BARS { VELOCITY 40 }\n" + kEngineTrack)};
     m["section.energy_to"] = {P("SECTION S 1 BARS { ENERGY 0.2 TO 0.8 }\n" + kEngineTrack), P("SECTION S 1 BARS { ENERGY 0.2 }\n" + kEngineTrack)};
@@ -163,6 +170,14 @@ std::map<std::string, Case> cases() {
     m["track.param"] = {P(S2 + "TRACK T { ENGINE contour_arch; ROLE LEAD; PARAM rest = 0.4 }\n"), P(S2 + "TRACK T { ENGINE contour_arch; ROLE LEAD }\n")};
     m["track.sections"] = {P("SECTION A 1 BARS\nSECTION B 1 BARS\nTRACK T { ENGINE bass_octave; ROLE BASS; SECTIONS A }\n"),
                            P("SECTION A 1 BARS\nSECTION B 1 BARS\n" + kEngineTrack)};
+    const auto hit = [&](const std::string& item, const std::string& note) {
+        return P(S1 + "TRACK T { ROLE DRUMS" + item + " }\nPATCH TRACK T BAR 1 { NOTE " + note + " AT BAR 1 LENGTH 1/4 }\n");
+    };
+    m["track.drum_map"] = {hit("; DRUM_MAP 36 38", "C2"), hit("", "C2"), hit("; DRUM_MAP 36 38", "C#3"), "mgl.compile.drum_map"};
+    const auto leap = [&](const std::string& item, const std::string& motif) {
+        return P(S1 + "THEME M { MOTIF " + motif + "; RHYTHM 1/2 1/2 }\nTRACK T { ROLE LEAD; THEME M" + item + " }\n");
+    };
+    m["track.max_leap"] = {leap("; MAX_LEAP 5", "C5 E5"), leap("", "C5 E5"), leap("; MAX_LEAP 5", "C5 C6"), "mgl.compile.max_leap"};
     m["track.channel"] = {P(S1 + "TRACK T { ROLE LEAD; CHANNEL 3 }\n"), P(S1 + "TRACK T { ROLE LEAD }\n")};
     m["track.program"] = {P(S1 + "TRACK T { ROLE LEAD; PROGRAM 33 }\n"), P(S1 + "TRACK T { ROLE LEAD }\n")};
     m["track.instrument"] = {P(S1 + "TRACK T { ROLE LEAD; INSTRUMENT cello }\n"), P(S1 + "TRACK T { ROLE LEAD }\n")};

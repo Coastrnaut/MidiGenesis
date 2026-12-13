@@ -6,12 +6,15 @@
 #include <cstdio>
 #include <cstdlib>
 #include <functional>
+#include <iterator>
 #include <map>
 #include <numeric>
 #include <optional>
+#include <set>
 #include <string>
 
 #include "midigenesis/theory/theory.h"
+#include "plan_values.h"
 #include "scale_steps.h"
 
 namespace mg::mgl {
@@ -81,6 +84,91 @@ void applySectionEnergy(std::vector<Note>& notes, Tick s0, Tick s1, double a, do
         const long v = std::lround(double(n.velocity) * gain(e) / g0);
         n.velocity = static_cast<int>(std::clamp<long>(v, 1, 127));
     }
+}
+
+void applyBarLevel(std::vector<Note>& notes, Tick b0, Tick b1, const BarLevel& level, bool drums) {
+    const auto inBar = [&](const Note& n) { return n.start >= b0 && n.start < b1; };
+    if (level.intensity) {
+        std::vector<Note> mine;
+        std::copy_if(notes.begin(), notes.end(), std::back_inserter(mine), inBar);
+        applySectionEnergy(mine, b0, b1, *level.intensity, *level.intensity);
+        auto next = mine.begin();
+        for (auto& n : notes)
+            if (inBar(n)) n.velocity = (next++)->velocity;
+    }
+    if (!level.polyphony || drums) return;
+    const auto room = static_cast<std::size_t>(std::max(1, *level.polyphony));
+    using Voices = std::multimap<int, std::size_t>;  // pitch -> note
+    const auto leastNeeded = [](Voices& v) { return v.size() > 2 ? std::next(v.begin()) : v.begin(); };
+    std::map<Tick, Voices> starts;
+    for (std::size_t i = 0; i < notes.size(); ++i)
+        if (inBar(notes[i])) starts[notes[i].start].emplace(notes[i].pitch, i);
+    std::set<std::size_t> dropped;
+    Voices sounding;
+    for (auto& [at, entering] : starts) {
+        std::erase_if(sounding, [&, now = at](const auto& v) { return notes[v.second].end() <= now; });
+        while (entering.size() > room) {
+            const auto it = leastNeeded(entering);
+            dropped.insert(it->second);
+            entering.erase(it);
+        }
+        while (!sounding.empty() && sounding.size() + entering.size() > room) {
+            const auto it = leastNeeded(sounding);
+            notes[it->second].duration = at - notes[it->second].start;
+            sounding.erase(it);
+        }
+        sounding.insert(entering.begin(), entering.end());
+    }
+    for (auto it = dropped.rbegin(); it != dropped.rend(); ++it) notes.erase(notes.begin() + static_cast<std::ptrdiff_t>(*it));
+}
+
+std::vector<Diagnostic> trackPromiseDiagnostics(const Document& doc, const Composition& c, const MusicalTimeline& tl) {
+    constexpr std::size_t kNamed = 20;
+    std::vector<Diagnostic> out;
+    for (std::size_t i = 0; i < doc.tracks.size() && i < c.tracks.size(); ++i) {
+        const TrackStmt& t = doc.tracks[i];
+        const auto barOf = [&](Tick start) {
+            const auto at = tl.tickToPosition(start);
+            return "bar " + (at.ok() ? std::to_string(at.value().bar) : std::string("?"));
+        };
+        const auto report = [&](const std::vector<std::string>& breaks, const char* code, const char* field, const std::string& hint) {
+            const auto add = [&](const std::string& message) {
+                Diagnostic d;
+                d.severity = Severity::Warning;
+                d.code = code;
+                d.message = "track " + t.name + ": " + message;
+                d.path = idx("tracks", i) + field;
+                d.location = t.loc;
+                d.hint = hint;
+                out.push_back(std::move(d));
+            };
+            for (std::size_t k = 0; k < breaks.size() && k < kNamed; ++k) add(breaks[k]);
+            if (breaks.size() > kNamed) add(std::to_string(breaks.size()) + " breaks in all, the first " + std::to_string(kNamed) + " are named");
+        };
+        if (!t.drumMap.empty()) {
+            std::vector<std::string> breaks;
+            for (const Note& n : c.tracks[i].notes)
+                if (std::find(t.drumMap.begin(), t.drumMap.end(), n.pitch) == t.drumMap.end())
+                    breaks.push_back("note " + std::to_string(n.pitch) + " in " + barOf(n.start) + " is not in the DRUM_MAP");
+            report(breaks, "mgl.compile.drum_map", "/drum_map", "choose a note of the kit, or add this one to DRUM_MAP if the kit has it");
+        }
+        if (t.maxLeap) {
+            std::map<Tick, int> top;  // the highest note at each start
+            for (const Note& n : c.tracks[i].notes) {
+                const auto [it, first] = top.emplace(n.start, n.pitch);
+                if (!first) it->second = std::max(it->second, n.pitch);
+            }
+            std::vector<std::string> breaks;
+            for (auto it = top.begin(); it != top.end() && std::next(it) != top.end(); ++it) {
+                const auto after = std::next(it);
+                if (const int leap = std::abs(after->second - it->second); leap > *t.maxLeap)
+                    breaks.push_back("the leap from " + pitchName(it->second) + " to " + pitchName(after->second) + " in " + barOf(after->first) + " is " +
+                                     std::to_string(leap) + " semitones, more than MAX_LEAP " + std::to_string(*t.maxLeap));
+            }
+            report(breaks, "mgl.compile.max_leap", "/max_leap", "move one of the two notes by an octave, or allow a larger MAX_LEAP");
+        }
+    }
+    return out;
 }
 
 std::vector<ControlEvent> controllerCurve(const ControllerCurve& curve, Tick s0, Tick s1, int ppq) {

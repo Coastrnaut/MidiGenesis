@@ -1,6 +1,6 @@
 // Words of a song plan that are heard. Cases: voicing, announce (MG-1518), diatonic, out_of_key (MG-1409),
 // upbeat, upbeat_sections, upbeat_without_room (MG-1478), velocity_curve (MG-1519),
-// controller_curve (MG-1465).
+// controller_curve (MG-1465), promises, bar_level, scale (MG-1404).
 // Prints "mgl_heard_words_check <case>: OK" on success.
 #include "mg_test_main.h"
 
@@ -683,6 +683,232 @@ int controllerCurveCase() {
     return 0;
 }
 
+// The code and path of the first message of a plan that is refused; empty when the plan is fine.
+std::string refusalOf(const std::string& plan) {
+    const auto p = mgl::parseText("MGL 1\n" + plan);
+    if (!p.ok()) return p.diagnostics.front().code;
+    const auto r = mgl::compile(*p.document, {});
+    return r.ok() ? std::string() : r.diagnostics.front().code + " " + r.diagnostics.front().path;
+}
+
+// The text form and the JSON form both give the same plan again, and the text has these words.
+bool keptInBothForms(const std::string& plan, const std::vector<std::string>& words) {
+    const auto parsed = mgl::parseText("MGL 1\n" + plan);
+    if (!parsed.ok()) return false;
+    const auto text = mgl::formatText(*parsed.document);
+    const auto json = mgl::loadJson(mgl::toJson(*parsed.document).dump());
+    if (!text.ok() || !json.ok() || !mgl::sameAst(*json.document, *parsed.document)) return false;
+    const auto again = mgl::parseText(*text.text);
+    return again.ok() && mgl::sameAst(*again.document, *parsed.document) &&
+           std::all_of(words.begin(), words.end(), [&](const std::string& w) { return text.text->find(w) != std::string::npos; });
+}
+
+// A track promises its drum notes and its largest leap. Each break is named with its bar.
+int promises() {
+    const auto song = [](const std::string& map, const std::string& leap, const std::string& hits, const std::string& line, const Composition* base = nullptr) {
+        return play("MGL 1\nPPQ 480\nSECTION A 4 BARS\nTRACK KIT { ROLE DRUMS" + map + " }\nTRACK TOP { ROLE LEAD" + leap + " }\n" +
+                        (hits.empty() ? "" : "PATCH TRACK KIT BARS 1..4 { " + hits + " }\n") + (line.empty() ? "" : "PATCH TRACK TOP BARS 1..4 { " + line + " }\n"),
+                    base);
+    };
+    const std::string map = "; DRUM_MAP 36 38 42", leap = "; MAX_LEAP 7", mapPath = "/tracks/0/drum_map", leapPath = "/tracks/1/max_leap";
+    const std::string goodHits = "NOTE C2 AT BAR 1 LENGTH 1/4; NOTE D2 AT BAR 2 LENGTH 1/4", badHits = goodHits + "; NOTE C#3 AT BAR 2 BEAT 3 LENGTH 1/4";
+    const std::string goodLine = "NOTE C5 AT BAR 1 LENGTH 1/4; NOTE G5 AT BAR 2 LENGTH 1/4", badLine = goodLine + "; NOTE G4 AT BAR 3 LENGTH 1/4";
+    const auto only = [](const mgl::CompileResult& r, const std::string& code) {
+        for (const auto& d : r.diagnostics)
+            if (d.code == code) return d.message;
+        return std::string();
+    };
+
+    const auto bad = song(map, leap, badHits, badLine);
+    CHECK(bad.ok() && warnings(bad, "mgl.compile.drum_map", mapPath) == 1 && warnings(bad, "mgl.compile.max_leap", leapPath) == 1);
+    const std::string hit = only(bad, "mgl.compile.drum_map"), step = only(bad, "mgl.compile.max_leap");
+    CHECK(hit.find("KIT") != std::string::npos && hit.find("note 49 in bar 2 ") != std::string::npos);
+    CHECK(step.find("TOP") != std::string::npos && step.find("from G5 to G4 in bar 3 is 12 semitones") != std::string::npos);
+    const auto silent = song("", "", badHits, badLine);  // no promise: no warning, and the same notes
+    CHECK(silent.ok() && only(silent, "mgl.compile.drum_map").empty() && only(silent, "mgl.compile.max_leap").empty());
+    CHECK(silent.composition->tracks == bad.composition->tracks);
+
+    // Kept promises: every note of the kit, a leap of exactly 7, the highest note of a chord counts.
+    const auto kept = song(map, leap, goodHits, goodLine + "; NOTE C3 AT BAR 3 LENGTH 1/4; NOTE A5 AT BAR 3 LENGTH 1/4; NOTE F#5 AT BAR 4 LENGTH 1/4");
+    CHECK(kept.ok() && only(kept, "mgl.compile.drum_map").empty() && only(kept, "mgl.compile.max_leap").empty());
+    // A rest does not hide a leap.
+    const auto rest = song(map, leap, goodHits, "NOTE C5 AT BAR 1 LENGTH 1/4; NOTE C6 AT BAR 4 LENGTH 1/4");
+    CHECK(rest.ok() && warnings(rest, "mgl.compile.max_leap", leapPath) == 1 && only(rest, "mgl.compile.max_leap").find("bar 4") != std::string::npos);
+
+    // Locked notes are checked as well.
+    Composition base = *silent.composition;
+    base.tracks[0].locked = true;
+    const auto locked = song(map, "", "", "", &base);
+    CHECK(locked.ok() && locked.composition->tracks[0].notes == base.tracks[0].notes && warnings(locked, "mgl.compile.drum_map", mapPath) == 1);
+
+    // More than 20 breaks: 20 are named, then their total.
+    const auto many = play("MGL 1\nPPQ 480\nSECTION A 4 BARS\nTHEME HATS { MOTIF C#3; RHYTHM 1/8 }\nTRACK KIT { ROLE DRUMS; THEME HATS; DRUM_MAP 36 }\n");
+    CHECK(many.ok() && many.composition->tracks[0].notes.size() == 32 && warnings(many, "mgl.compile.drum_map", mapPath) == 21);
+    CHECK(std::count_if(many.diagnostics.begin(), many.diagnostics.end(), [](const mgl::Diagnostic& d) { return d.message.find("32 breaks in all") != std::string::npos; }) == 1);
+
+    // Refused: numbers outside the range, no number, and a kit on a track that has no drums.
+    const auto refusal = [](const std::string& items) { return refusalOf("SECTION A 1 BARS\nTRACK T { " + items + " }\n"); };
+    CHECK(refusal("ROLE DRUMS; DRUM_MAP 36 128") == "mgl.sem.range /tracks/0/drum_map/1" && refusal("ROLE DRUMS; DRUM_MAP") == "mgl.parse.expected");
+    CHECK(refusal("ROLE LEAD; DRUM_MAP 36") == "mgl.sem.contradiction /tracks/0/drum_map" && refusal("ROLE PERCUSSION; DRUM_MAP 0 127").empty());
+    CHECK(refusal("MAX_LEAP 0") == "mgl.sem.range /tracks/0/max_leap" && refusal("MAX_LEAP 128") == "mgl.sem.range /tracks/0/max_leap");
+    CHECK(refusal("MAX_LEAP 1").empty() && refusal("MAX_LEAP 127").empty());
+
+    CHECK(keptInBothForms("SECTION A 1 BARS\nTRACK T { ROLE DRUMS; DRUM_MAP 36 38 42; MAX_LEAP 12 }\n", {"DRUM_MAP 36 38 42", "MAX_LEAP 12"}));
+    std::printf("mgl_heard_words_check promises: OK\n");
+    return 0;
+}
+
+// Single bars of a section have their own intensity and polyphony.
+int barLevel() {
+    const auto song = [](const std::string& items, const std::string& more = {}, const Composition* base = nullptr) {
+        return play("MGL 1\nPPQ 480\nKEY C_MAJOR\nSECTION A 2 BARS\nSECTION B 4 BARS" + (items.empty() ? "" : " { " + items + " }") +
+                        "\nHARMONY { C | Am | F | G }\nTHEME M { MOTIF C5 E5 G5 E5 }\nTRACK DR { ENGINE drums_rock; ROLE DRUMS }\n"
+                        "TRACK PAD { ENGINE pad_voice_led; ROLE PAD }\nTRACK L { ROLE LEAD; THEME M }\n" + more,
+                    base);
+    };
+    const auto same = [](const std::vector<Note>& a, const std::vector<Note>& b) {
+        return samePlaces(a, b) && std::equal(a.begin(), a.end(), b.begin(), [](const Note& x, const Note& y) { return x.velocity == y.velocity; });
+    };
+    const auto softer = [](const std::vector<Note>& after, const std::vector<Note>& before) {  // INTENSITY 0.2: 0.68 / 0.8
+        return samePlaces(after, before) && std::equal(after.begin(), after.end(), before.begin(), [](const Note& x, const Note& y) {
+            return x.velocity == static_cast<int>(std::lround(y.velocity * (0.6 + 0.4 * 0.2) / 0.8));
+        });
+    };
+    const auto plain = song("");
+    CHECK(plain.ok());
+
+    // Intensity: only the velocities of bar 3 of section B, which is bar 5 of the song, also after ENERGY and VELOCITY.
+    for (const std::string items : {"", "ENERGY 0.2 TO 0.9; VELOCITY 50 TO 100"}) {
+        const auto before = song(items), after = song((items.empty() ? items : items + "; ") + "BAR 3 INTENSITY 0.2");
+        CHECK(before.ok() && after.ok());
+        for (std::size_t track = 0; track < 3; ++track)
+            for (int bar = 0; bar < 6; ++bar) {
+                const auto was = barNotes(before, track, bar), is = barNotes(after, track, bar);
+                CHECK(!was.empty() && (bar == 4 ? softer(is, was) : same(is, was)));
+            }
+    }
+    const auto neutral = song("BAR 3 INTENSITY 0.5");
+    CHECK(neutral.ok() && neutral.composition->tracks == plain.composition->tracks);
+
+    // Polyphony: at most that many notes of the bar together; the outer notes stay; the drums and all other bars stay.
+    const auto together = [](const std::vector<Note>& notes) {
+        std::size_t most = 0;
+        for (const auto& n : notes)
+            most = std::max(most, static_cast<std::size_t>(std::count_if(notes.begin(), notes.end(), [&](const Note& o) { return o.start <= n.start && n.start < o.end(); })));
+        return most;
+    };
+    const auto pitchesAt = [](const std::vector<Note>& notes, Tick start) {
+        std::set<int> out;
+        for (const auto& n : notes)
+            if (n.start == start) out.insert(n.pitch);
+        return out;
+    };
+    const auto chord = pitchesAt(barNotes(plain, 1, 4), barNotes(plain, 1, 4).front().start);
+    CHECK(chord.size() >= 3);
+    for (const int voices : {1, 2}) {
+        const auto thin = song("BAR 3 POLYPHONY " + std::to_string(voices));
+        CHECK(thin.ok());
+        for (std::size_t track = 0; track < 3; ++track)
+            for (int bar = 0; bar < 6; ++bar)
+                if (track == 0 || bar != 4) CHECK(same(barNotes(thin, track, bar), barNotes(plain, track, bar)));
+        const auto left = barNotes(thin, 1, 4);
+        CHECK(!left.empty() && together(left) == static_cast<std::size_t>(voices));
+        CHECK(pitchesAt(left, left.front().start) == (voices == 1 ? std::set<int>{*chord.rbegin()} : std::set<int>{*chord.begin(), *chord.rbegin()}));
+    }
+    // A range of bars, and both words together.
+    const auto two = song("BARS 2..3 INTENSITY 0.2 POLYPHONY 1; BAR 4 POLYPHONY 2");
+    CHECK(two.ok() && softer(barNotes(two, 0, 3), barNotes(plain, 0, 3)) && softer(barNotes(two, 0, 4), barNotes(plain, 0, 4)));
+    CHECK(together(barNotes(two, 1, 3)) == 1 && together(barNotes(two, 1, 4)) == 1 && together(barNotes(two, 1, 5)) == 2);
+    CHECK(same(barNotes(two, 1, 2), barNotes(plain, 1, 2)) && same(barNotes(two, 0, 5), barNotes(plain, 0, 5)));
+
+    // The function alone, on the bar from 1920 to 3840.
+    const std::vector<Note> held = {noteAt(0, 3840, 40), noteAt(1920, 1920, 48), noteAt(2400, 480, 64), noteAt(2880, 480, 67)};
+    auto one = held;
+    mgl::applyBarLevel(one, 1920, 3840, {1, 1, {}, 1}, false);
+    CHECK(one.size() == 4 && one[0] == held[0] && one[1].end() == 2400 && one[2] == held[2] && one[3] == held[3]);  // the note from the bar before stays
+    auto enough = held;
+    mgl::applyBarLevel(enough, 1920, 3840, {1, 1, {}, 2}, false);
+    CHECK(enough == held);
+    const std::vector<Note> four = {noteAt(1920, 480, 48), noteAt(1920, 480, 52), noteAt(1920, 480, 55), noteAt(1920, 480, 59)};
+    const auto leftOf = [&](int voices, bool drums) {
+        auto notes = four;
+        mgl::applyBarLevel(notes, 1920, 3840, {1, 1, {}, voices}, drums);
+        return pitchesAt(notes, 1920);
+    };
+    CHECK(leftOf(3, false) == (std::set<int>{48, 55, 59}) && leftOf(2, false) == (std::set<int>{48, 59}) && leftOf(1, false) == (std::set<int>{59}));
+    CHECK(leftOf(4, false).size() == 4 && leftOf(1, true).size() == 4);
+
+    // Exact and locked notes of the person stay as they are.
+    const auto exact = song("BAR 3 INTENSITY 0.2 POLYPHONY 1", "PATCH TRACK PAD BAR 5 { NOTE C7 AT BAR 5 LENGTH 1/1 VELOCITY 127 }\n");
+    CHECK(exact.ok());
+    const auto fifth = barNotes(exact, 1, 4);
+    CHECK(std::count_if(fifth.begin(), fifth.end(), [](const Note& n) { return n.pitch == 96 && n.velocity == 127 && n.duration == 1920; }) == 1);
+    CHECK(fifth.size() == barNotes(song("BAR 3 INTENSITY 0.2 POLYPHONY 1"), 1, 4).size() + 1);
+    Composition base = *plain.composition;
+    base.tracks[1].locked = true;
+    const auto locked = song("BAR 3 INTENSITY 0.2 POLYPHONY 1", {}, &base);
+    CHECK(locked.ok() && locked.composition->tracks[1] == base.tracks[1]);
+
+    // Refused: bars that the section does not have, a bar with two levels, values outside the range, and a level that says nothing.
+    const auto refusal = [](const std::string& items) { return refusalOf("SECTION A 2 BARS\nSECTION B 4 BARS { " + items + " }\n"); };
+    const std::string at = " /sections/1/levels/";
+    CHECK(refusal("BAR 5 POLYPHONY 1") == "mgl.sem.range" + at + "0/from" && refusal("BAR 0 POLYPHONY 1") == "mgl.sem.range" + at + "0/from");
+    CHECK(refusal("BARS 3..2 POLYPHONY 1") == "mgl.sem.range" + at + "0/to" && refusal("BARS 3..9 POLYPHONY 1") == "mgl.sem.range" + at + "0/to");
+    CHECK(refusal("BAR 2 INTENSITY 0.1; BARS 1..2 POLYPHONY 1") == "mgl.sem.contradiction" + at + "1");
+    CHECK(refusal("BAR 1 INTENSITY 1.5") == "mgl.sem.range" + at + "0/intensity" && refusal("BAR 1 INTENSITY -0.1") == "mgl.sem.range" + at + "0/intensity");
+    CHECK(refusal("BAR 1 POLYPHONY 0") == "mgl.sem.range" + at + "0/polyphony" && refusal("BAR 1 POLYPHONY 17") == "mgl.sem.range" + at + "0/polyphony");
+    CHECK(refusal("BAR 1") == "mgl.parse.expected" && refusal("BARS 1..4 INTENSITY 1 POLYPHONY 16").empty());
+    const auto nothing = mgl::loadJson(R"({"mgl_version":1,"sections":[{"bars":4,"levels":[{"from":1,"to":1}],"name":"A"}]})");
+    CHECK(nothing.ok() && mgl::compile(*nothing.document, {}).diagnostics.front().code == "mgl.sem.contradiction");
+
+    CHECK(keptInBothForms("SECTION B 4 BARS { BARS 1..2 INTENSITY 0.2 POLYPHONY 1; BAR 3 POLYPHONY 2; BAR 4 INTENSITY 0.9 }\n",
+                          {"BARS 1..2 INTENSITY 0.2 POLYPHONY 1", "BAR 3 POLYPHONY 2", "BAR 4 INTENSITY 0.9"}));
+    std::printf("mgl_heard_words_check bar_level: OK\n");
+    return 0;
+}
+
+// SCALE names the notes of the engines; the chords and key changes stay with KEY.
+int scaleBesideKey() {
+    const auto song = [](const std::string& scale, const std::string& modulate = {}) {
+        return play("MGL 1\nPPQ 480\nKEY A_MINOR\n" + scale + "SECTION A 4 BARS\nHARMONY { i | iv | V | i" + modulate + " }\nTHEME M { MOTIF A4 C5 E5 }\n"
+                    "THEME UP FROM M { TRANSFORM DIATONIC 1 }\nTRACK E { ENGINE contour_arch; ROLE LEAD }\nTRACK T { ROLE PIANO; THEME UP }\n");
+    };
+    const auto chords = [](const mgl::CompileResult& r) {
+        std::vector<std::tuple<Tick, std::string, std::vector<int>>> out;
+        for (const auto& c : r.composition->chords) out.push_back({c.start, c.symbol, c.pitchClasses});
+        return out;
+    };
+    const auto plain = song(""), blues = song("SCALE BLUES\n"), minor = song("SCALE MINOR\n");
+    CHECK(plain.ok() && blues.ok() && minor.ok());
+    CHECK(plain.composition->key == (KeySignature{9, "minor"}) && blues.composition->key == (KeySignature{9, "blues"}));
+    CHECK(blues.composition->keyChanges.empty());
+    CHECK(chords(blues) == chords(plain) && !chords(blues).empty());                           // the numerals use the key
+    CHECK(blues.composition->tracks[0].notes != plain.composition->tracks[0].notes);           // the engine uses the scale
+    CHECK(minor.composition->tracks == plain.composition->tracks && minor.composition->key == plain.composition->key);  // the mode of the key, said twice
+    const auto first = [](const mgl::CompileResult& r) {
+        std::vector<int> out;
+        for (std::size_t i = 0; i < 3; ++i) out.push_back(r.composition->tracks[1].notes.at(i).pitch);
+        return out;
+    };
+    CHECK(first(plain) == (std::vector<int>{71, 74, 77}) && first(blues) == (std::vector<int>{72, 74, 79}));  // one step up: B D F, and C D G in A blues
+
+    // A key change goes to the new key; back in the key of the plan the scale is there again.
+    const auto changed = song("SCALE BLUES\n", "; MODULATE C_MAJOR AT BAR 3; MODULATE A_MINOR AT BAR 4");
+    CHECK(changed.ok() && changed.composition->key == (KeySignature{9, "blues"}));
+    CHECK(changed.composition->keyChanges == (std::vector<KeyChange>{{3, {0, "major"}}, {4, {9, "blues"}}}));
+    CHECK(chords(changed) == chords(song("", "; MODULATE C_MAJOR AT BAR 3; MODULATE A_MINOR AT BAR 4")));
+
+    // Without KEY the tonic is C. An unknown scale and a second SCALE are refused.
+    const auto alone = play("MGL 1\nSCALE DORIAN\nSECTION A 1 BARS\n");
+    CHECK(alone.ok() && alone.composition->key == (KeySignature{0, "dorian"}));
+    CHECK(refusalOf("KEY A_MINOR\nSCALE BLUE\nSECTION A 1 BARS\n") == "mgl.sem.unknown_scale /scale");
+    CHECK(refusalOf("SCALE BLUES\nSCALE MINOR\nSECTION A 1 BARS\n") == "mgl.parse.duplicate_statement" && refusalOf("SCALE\n") == "mgl.parse.expected");
+
+    CHECK(keptInBothForms("KEY A_MINOR\nSCALE BLUES\nSECTION A 1 BARS\n", {"KEY A_MINOR\nSCALE BLUES\n"}));
+    std::printf("mgl_heard_words_check scale: OK\n");
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(mgl_heard_words_check, int argc, char** argv) {
@@ -696,6 +922,9 @@ MG_TEST_MAIN_ARGS(mgl_heard_words_check, int argc, char** argv) {
     if (which == "upbeat_without_room") return upbeatWithoutRoom();
     if (which == "velocity_curve") return velocityCurve();
     if (which == "controller_curve") return controllerCurveCase();
+    if (which == "promises") return promises();
+    if (which == "bar_level") return barLevel();
+    if (which == "scale") return scaleBesideKey();
     std::fprintf(stderr, "unknown case '%s'\n", which.c_str());
     return 2;
 }

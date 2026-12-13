@@ -60,7 +60,9 @@ Json buildSchema() {
     defs["meter"] = closed({{"numerator", refObj("int32")}, {"denominator", refObj("int32")}, {"bar", refObj("int32")}}, {"denominator", "numerator"});
     defs["section"] = closed({{"name", refObj("identifier")}, {"bars", refObj("int32")}, {"type", refObj("enumWord")}, {"energy", number},
                               {"energy_to", number}, {"tension", number}, {"harmony", refObj("identifier")}, {"velocity", refObj("int32")},
-                              {"velocity_to", refObj("int32")}},
+                              {"velocity_to", refObj("int32")},
+                              {"levels", arrayOf(closed({{"from", refObj("int32")}, {"to", refObj("int32")}, {"intensity", number}, {"polyphony", refObj("int32")}},
+                                                         {"from", "to"}), true)}},
                              {"bars", "name"});
     defs["harmonyBar"] = obj({{"oneOf", arr({arrayOf(refObj("chord"), true),
                                              closed({{"repeat", refObj("int32")}, {"bars", arrayOf(refObj("harmonyBar"), true)}}, {"bars", "repeat"})})},
@@ -105,7 +107,8 @@ Json buildSchema() {
                             {"overrides", arrayOf(refObj("override"), true)}, {"engine", refObj("identifier")}, {"role", refObj("enumWord")},
                             {"follow", refObj("follow")}, {"register", refObj("register")}, {"theme", refObj("identifier")},
                             {"variation", number}, {"params", refObj("params")}, {"sections", arrayOf(refObj("identifier"), true)},
-                            {"channel", refObj("int32")}, {"program", refObj("int32")}},
+                            {"channel", refObj("int32")}, {"program", refObj("int32")}, {"max_leap", refObj("int32")},
+                            {"drum_map", arrayOf(obj({{"type", "integer"}, {"minimum", 0}, {"maximum", 127}}), true)}},
                            {"name"});
     defs["patchOp"] = closed({{"op", enumOf({"clear", "note", "velocity", "articulation", "cc", "bend", "pressure"})},
                               {"target", enumOf({"notes", "controls", "all"})}, {"pitch", refObj("pitch")}, {"at", refObj("position")},
@@ -125,6 +128,7 @@ Json buildSchema() {
         {"ppq", refObj("int32")},
         {"pickup", refObj("duration")},
         {"key", refObj("key")},
+        {"scale", refObj("enumWord")},
         {"tempos", arrayOf(refObj("tempo"), false)},
         {"meters", arrayOf(refObj("meter"), false)},
         {"sections", arrayOf(refObj("section"), false)},
