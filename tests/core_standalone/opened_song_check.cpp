@@ -86,6 +86,9 @@ int theFourthLowestNoteDecides() {
     Composition both = bassSong({26, 26, 26, 26});
     both.tracks.push_back(trackOf(both, "Guitar", TrackRole::Guitar, 1, 30, {36, 36, 36, 36}));
     OS_CHECK(tuningAfterOpening(both) == "drop_c");  // the lower one counts for the song
+    Composition guitars = bassSong({40});
+    guitars.tracks.push_back(trackOf(guitars, "Guitar", TrackRole::Guitar, 1, 30, {38, 38, 38, 38, 52}));
+    OS_CHECK(tuningAfterOpening(guitars) == "drop_d");  // only the guitars are low
     OS_CHECK(tuningAfterOpening(bassSong({24, 24, 24, 24}, 0)).empty() && tuningAfterOpening(bassSong({24, 24, 24, 24}, 39)).empty());  // no strings
     Composition drums = bassSong({40});
     drums.tracks.push_back(trackOf(drums, "Drums", TrackRole::Drums, kPercussionChannel, 34, {24, 24, 24, 24}));
@@ -118,6 +121,8 @@ int thePersonDecides() {
     OS_CHECK(song.metadata == before.metadata);
     OS_CHECK(theory::setSongTuning(song, "drop_d").ok() && theory::tuningOfSong(song) == theory::findLowTuning("drop_d"));
     OS_CHECK(theory::setSongTuning(song, "drop_c").ok() && theory::tuningOfSong(song) == theory::findLowTuning("drop_c"));
+    const Composition longer = arrange::repeatOnly(song, {});  // a song made from this one keeps the tuning
+    OS_CHECK(theory::tuningOfSong(longer) == theory::findLowTuning("drop_c"));
     OS_CHECK(theory::setSongTuning(song, "standard").ok() && song.metadata == before.metadata && song.tracks == before.tracks);
     return 0;
 }
@@ -167,6 +172,19 @@ Opened openFile(const midi::SmfFile& file) {
     o.song = o.plain;
     o.remarks = theory::completeOpenedSong(o.song, report.tracksWithoutProgram);
     return o;
+}
+
+// Capital letters, numbers, signs and a plural "s" make no difference; only whole words count; the more exact combination wins.
+int namesAreReadByWords() {
+    const auto program = [](const char* name, bool drums = false) {
+        const auto sound = theory::soundOfName(name, drums);
+        return sound ? sound->program : -1;
+    };
+    OS_CHECK(program("12 Guitar Left") == 30 && program("GUITARS") == 30 && program("guitar_right-2") == 29);
+    OS_CHECK(program("Synth Bass") == 38 && program("Bass") == 34 && program("Bass (synth)") == 38);
+    OS_CHECK(program("Padding") == -1 && program("Alpha") == -1 && program("") == -1);
+    OS_CHECK(program("Kick", true) == 16 && program("Kick") == -1 && program("Bass", true) == -1);  // drum names count on the drum channel only
+    return 0;
 }
 
 int soundsComeFromTheNames() {
@@ -259,7 +277,7 @@ int exportedFilesNameOnlyTheChoiceOfThePerson() {
 
 MG_TEST_MAIN(opened_song_check) {
     if (theFourthLowestNoteDecides() != 0 || lowNotesAreNoLongerReported() != 0 || thePersonDecides() != 0) return 1;
-    if (soundsComeFromTheNames() != 0 || namedProgramsStay() != 0 || exportedFilesNameOnlyTheChoiceOfThePerson() != 0) return 1;
+    if (namesAreReadByWords() != 0 || soundsComeFromTheNames() != 0 || namedProgramsStay() != 0 || exportedFilesNameOnlyTheChoiceOfThePerson() != 0) return 1;
     std::printf("opened_song_check: OK\n");
     return 0;
 }
