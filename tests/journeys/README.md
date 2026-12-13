@@ -25,5 +25,4 @@ Update the goldens only after an intended product change, then review the diff:
 cmake -DWS=<bin>/midigenesis_ws.exe -DMCP=<bin>/midigenesis_ws_mcp.exe -DLEGACY=<bin>/midigenesis.exe -DREPO=<repo> -DWORK=<dir> -DUPDATE_GOLDENS=ON -P tests/journeys/journeys.cmake
 ```
 
-`r6/goldens/cli.txt` and `r6/goldens/mcp.txt` keep that path because `tests/fixtures/pins-manifest.json` and `.gitattributes`
-name it.
+Both golden files keep their path because `tests/fixtures/pins-manifest.json` and `.gitattributes` name it.
