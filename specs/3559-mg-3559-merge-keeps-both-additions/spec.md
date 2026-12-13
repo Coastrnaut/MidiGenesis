@@ -30,6 +30,23 @@ track: it asks which header to keep, and the notes of both end up in one track.
 | Lane of a DAW set | position or name of the track, in a file of its own | No number is used. Two tracks with one name are refused there with a message |
 | Sound mark, engine record | number of the track | They follow their track |
 
+## Clarifications
+
+### Session 2026-12-13
+
+Answered by the agent with reversible defaults; no question went to the owner.
+
+- Q: Which of two items with the same number gets a new one? → A: The one that comes from the other version. Locks, files and open
+  windows of the current version keep working.
+- Q: When are two new tracks the same track? → A: When everything is equal: number, name, sound, all notes with their numbers. One
+  different note makes two tracks. Two parts side by side can be joined by hand; two parts mixed into one cannot be taken apart.
+- Q: Does a note that both versions added differently still become two notes? → A: Yes, as before, and with the same new numbers as
+  before when only notes were added and the whole song is merged.
+- Q: What is remembered when only a part of the other version is merged? → A: The new numbers of everything the other version added,
+  also of what was left out. So a left-out track is never taken for another one later.
+- Q: What about merges that were made before this feature? → A: They have no remembered numbers and are not repaired. The next merge of
+  such a line works as it did.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Both versions added a track (Priority: P1)
@@ -90,7 +107,7 @@ A person merges an idea into the main version, goes on working on the idea, and 
   sound, mark "only for listening here" and engine record. There MUST NOT be a question about them.
 - **FR-002**: A new track and a new note with the same number MUST both be in the merged song, whichever version has which.
 - **FR-003**: What the current version added MUST keep its numbers. What comes from the other version gets a new number when its number is
-  in use, and the result MUST name old and new number.
+  in use, and the result MUST name old and new number of everything that came in with a new one.
 - **FR-004**: Everything in the song that names a track by its number MUST follow a new number: mark, engine record, region locks and
   the place of each note. The chosen tracks of a partial merge MUST mean the tracks of the other version.
 - **FR-005**: When both added a pitched track on the same MIDI channel, the one that comes MUST get the lowest free channel. When none is
@@ -99,7 +116,7 @@ A person merges an idea into the main version, goes on working on the idea, and 
 - **FR-007**: A track that was there before the split, or that is the same in both versions in everything, numbers and notes included,
   MUST be there once. Two new tracks that differ in anything MUST both be there, also when the same command made them: the song does not
   record which command made a track.
-- **FR-008**: New numbers MUST be remembered in the merged song, with the version that they belong to. A later merge between the two lines
+- **FR-008**: New numbers MUST be remembered in the merged song, with the version that they belong to, also for what was left out. A later merge between the two lines
   of work, in either direction, MUST find the same tracks and notes by it.
 
 ### Key Entities
@@ -118,6 +135,7 @@ A person merges an idea into the main version, goes on working on the idea, and 
 - Sections and chords have no running numbers. Two sections that overlap but start at different bars are refused today with a message,
   and nothing is written; this stays.
 - Found on the way and not part of this feature: region locks and motifs of the other version are not merged; no command can answer a
-  question of a merge (only the app can).
+  question of a merge (only the app can); when only the other version added a track and the songs have no plan, its engine record is not
+  taken (FR-006 keeps that as it is).
 - Evidence: `core.workspace_selective_merge_standalone` (extended). Written, not run; the run is deferred to the final test run. The hand
   trial is recorded in quickstart.md.
