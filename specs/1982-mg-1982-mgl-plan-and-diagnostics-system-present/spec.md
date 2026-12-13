@@ -168,13 +168,24 @@ tools say so with the reason, and a benchmark counts the result apart from its s
 - **FR-006**: A pitched drum that sounds together with a bass note at a unison, octave or harmonic of it MUST be flagged as a
   hint with bar, track and interval.
 - **FR-007**: For a model's accepted plan the program MUST list each part of the brief with the brief's value, the plan's value
-  and one of: kept, changed, dropped, brief used, not checked.
+  and one of: kept, changed, dropped, brief used, not checked, default. Default means that nobody chose the value: a brief
+  without a tempo, a metre or sections starts from the program's own (120, 4/4, intro, verse and chorus). The sentence "Brief and
+  plan differ" MUST name only what the person chose, and MUST leave a changed tempo or metre to the sentence that offers the choice.
+  That sentence MUST NOT call a value the brief's that nobody chose.
 - **FR-008**: After a repair the stored result MUST list the failed checks and each changed, dropped or added statement.
 - **FR-009**: A compile MUST list each time a theme or phrase is played with its operation.
 - **FR-010**: `mgl validate --value-ranges` MUST list density, variation, energy, tension and engine values that lie in a range with
   identical notes, measured by compiling, with the range and the values tried.
 - **FR-011**: Existing records without the new fields MUST still read, and records without flags MUST keep their bytes.
+- **FR-013**: Names of sections and tracks in a flag MUST be at most 64 bytes, with control characters, line breaks and hidden
+  direction marks escaped, because they may come from an imported file and reach the AI as data.
 - **FR-012**: No additional request MUST be sent to any provider.
+
+## Role prompts
+
+`kRoleToolSetVersion` stays 2: it numbers the table of the roles (kinds, tools, their classes and where they are offered), and
+that table did not change. The descriptions of some tools are longer and a role's context may hold `song_flags`, so the role
+prompts from this merge on differ slightly from those of earlier runs with version 2.
 
 ## Success Criteria *(mandatory)*
 

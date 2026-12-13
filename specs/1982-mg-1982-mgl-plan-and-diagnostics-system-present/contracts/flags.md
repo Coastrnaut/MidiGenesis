@@ -32,7 +32,7 @@ Lists hold at most 32 flags of one code; the last one then names the total.
 ## Translation row
 
 `{"part", "brief", "plan", "result"}` with result `kept`, `changed`, `dropped`, `brief_used` (the plan is silent, the brief's value is
-used) or `not_checked` (free text).
+used), `not_checked` (free text) or `default` (nobody chose the value; it is the program's own).
 
 ## Repair
 
