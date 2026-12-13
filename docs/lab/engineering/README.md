@@ -52,7 +52,9 @@ who use or build MidiGenesis stays in [docs/](../../README.md).
 | [rounds/round4/](rounds/round4/) | AI-first studio: [round4-plan.md](rounds/round4/round4-plan.md), accessibility gate, screenshots list, page structure of the studio, handoff. |
 | [rounds/round5/](rounds/round5/) | [round5-plan.md](rounds/round5/round5-plan.md), handoff, ledger append. |
 | [rounds/round6/](rounds/round6/) | Paper v2 evidence pack: [round6-plan.md](rounds/round6/round6-plan.md) (generated), `ledger-append.json` and `ledger-amend-*.json` (data the ledger tool reads), `id-map.json`, contracts (theory, metrics, CLI; `*.frozen.json` are frozen), metric cards (generated), operator guides, red-team dispositions, results, evidence release, bench schema, claim-table rules (frozen), process rules, amendment queue. |
-| [rounds/round7/](rounds/round7/) | [round7-plan.md](rounds/round7/round7-plan.md), the Python-to-C++ inventory, the Track B (Linux/WSL reproduction) runbook and the research-opportunity backlog. |
+| [rounds/round7/](rounds/round7/) | [round7-plan.md](rounds/round7/round7-plan.md), the equivalence records of the moved experiments, the Track B (Linux/WSL reproduction) runbook and the research-opportunity backlog. |
+| [rounds/closed-notes.md](rounds/closed-notes.md) | Closed working notes of rounds 7 and 8: Python-to-C++ inventory, Linux trial and fix briefs, one amendment window, two branch reviews. |
+| [rounds/round8/](rounds/round8/) | [round8-plan.md](rounds/round8/round8-plan.md), the master plan (never edited), its two amendments, the [design questions and whole planning notes of open features](rounds/round8/design-questions.md), the first inventory draft, ledger append. |
 
 ## Generated files: do not hand-edit
 
