@@ -87,6 +87,7 @@ The musician gives one track a later beat and wants the locked bars to stay as t
 - The stored region locks cannot be read: any change is refused, and the text says why.
 - The change would drop or alter a lock itself: refused.
 - Several locks are touched: the text names up to eight and then says how many more.
+- The same plan is compiled again over a base with a locked section: it passes, since nothing in the locked bars differs.
 - A dry run of `mgl patch` gives the same refusal as the real run.
 - `pipeline` without `--out` writes nothing, so it only prints its result as before.
 
@@ -98,9 +99,9 @@ The musician gives one track a later beat and wants the locked bars to stay as t
 - **FR-002**: A refusal MUST name each touched lock, its bars (counted from 1) and, where notes or controller events differ, the tracks; MUST say what to do (unlock it, or leave it out of the change); and MUST write no file and store no candidate. The commands MUST then end with exit code 5 and the code `locks.refused`.
 - **FR-003**: `beat-feel` MUST keep every note that sounds in a locked section, or in a region lock that covers the notes of that track, exactly as it is; MUST NOT move another note into such bars; and MUST print how many notes stayed outside for that reason when there are any.
 - **FR-004**: `pipeline --project --out` MUST refuse when a layer would change locked material, also when it adds a new track that sounds in locked bars.
-- **FR-005**: `mgl patch` MUST check before it writes the plan file or the song file, and its dry run MUST report the same refusal with the same exit code.
+- **FR-005**: `mgl patch` MUST check before it writes the plan file or the song file, and its dry run MUST report the same refusal with the same exit code. The MCP tool `edit.preview` MUST say the same as `edit.apply`.
 - **FR-006**: A change of a whole track that holds locked bars (`adjust_track`) MUST be refused; it MUST NOT change only part of the track.
-- **FR-007**: `mgl compile --base` MUST carry the region locks of the base song into the new song, and the shared check MUST refuse a result that lost or altered a region lock.
+- **FR-007**: `mgl compile --base` MUST carry the region locks of the base song into the new song, and the shared check MUST refuse a result that lost or altered a region lock. A plan that gives locked bars the same notes as before MUST pass, so that the advice to leave a section out of the change is true.
 - **FR-008**: Controller events, pitch bends, program changes and chords in locked bars MUST be protected like notes. Tempo and metre MUST stay as they are in every command of FR-001; the rule does not compare them (see Limits).
 - **FR-009**: A song without locks MUST come out byte for byte as before, from every command of FR-001; a command that writes an unchanged song MUST never refuse because of a lock.
 - **FR-010**: The user guide MUST say that a song made with `song-from-source` does not carry over the locks of its source.
