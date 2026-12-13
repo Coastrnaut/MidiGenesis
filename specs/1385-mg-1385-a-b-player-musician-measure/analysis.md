@@ -17,3 +17,8 @@ and at most eight metrics are shown with the rest counted. No open gap was found
 
 The list of controls has moved to `tools/repo_check/data/ux/capability-map.md`. T010 stays open: the tests were never
 run and nobody has tried the window by hand.
+
+Converge, run once more on its own: 7 requirements, 6 scenarios and 7 edge cases against the code, no new task. One
+limit that the first reading did not name: a section in which only a long note from before rings on counts as a
+section without notes, because a section is measured from the notes that start in it (decided in research.md). The
+panel then says "no notes in this section".
