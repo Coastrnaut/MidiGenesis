@@ -36,6 +36,7 @@ LayeredRollEditor::LayeredRollEditor(StudioDocument* doc, LayeredRollWidget* vie
     connect(view_, &LayeredRollWidget::isolateBarsRequested, this, &LayeredRollEditor::toggleBarIsolation);
     connect(view_, &LayeredRollWidget::isolationEndRequested, this, &LayeredRollEditor::endIsolation);
     connect(doc_, &StudioDocument::projectOpened, this, &LayeredRollEditor::endIsolation);  // never carried to another song
+    connect(doc_, &StudioDocument::songLoaded, this, &LayeredRollEditor::endIsolation);
     refresh();
 }
 
