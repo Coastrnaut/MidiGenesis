@@ -19,6 +19,8 @@ A loop over seeds around the existing scoped regeneration, which already checks 
 I Qt-free core: pass. II deterministic: pass, every choice follows from the seed. III modules: no new edge. V test first: each case has its counterexample: pass. VI honest results: pass.
 VII privacy: no data leaves the machine: pass.
 
+**Constitution Check, again with `/speckit-plan` on 2026-12-13, after the corrections:** I same code on all platforms, Qt only in the window: pass. II offline, same seed and same input give the same result: pass. III no new edge between modules: pass. IV notes outside the bars are compared: pass. V tests were written with a counterexample for each rule, not run in this phase: pass so far, proof at the final test run. VI fewer versions than asked for are named; none is called the best: pass. VII no data leaves the machine, no new source: pass.
+
 ## Project Structure
 
 ```text
