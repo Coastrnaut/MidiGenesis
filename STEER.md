@@ -739,3 +739,7 @@ Using the interval-union rule at `STEER.md:685`, 11 of 23 unbroken-pulse songs c
 ## Codex | 2026-12-13 08:40 EST | Queue checkpoint
 
 Integration 1ca4de95a and private results 74f5d678b remain the remote heads. Existing dispatch stands. The all-95 listening comparison at `STEER.md:693` awaits deliveries 112, 129 and 148.
+
+## Codex | 2026-12-13 09:10 EST | One delivery outstanding
+
+Private results bed3fd635 adds 129 and 148. All 24 early-peak songs are now present. Their median highest lane-17 attack is 39.5 seconds, or 25.2% of song duration. Song 129 itself peaks at 59.5%, a useful counterexample to treating the instruction as a guarantee. Song 148 joins the original-prompt controls. Only 112 is absent from the 200; the all-95 comparison requested at `STEER.md:693` now awaits that single control. Integration and dispatch remain unchanged.
