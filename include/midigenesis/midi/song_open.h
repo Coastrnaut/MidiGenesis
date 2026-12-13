@@ -14,6 +14,11 @@ namespace mg::midi {
 
 // MG-2234: code of the report line (ImportReport::warnings) that names the track imported as the bass.
 inline constexpr const char* kBassFromRegister = "import.bass_from_register";
+// MG-1602: how many sections and chords were estimated.
+inline constexpr const char* kSectionsEstimated = "import.sections_estimated";
+inline constexpr const char* kChordsEstimated = "import.chords_estimated";
+// Whether a report line says what opening a file added (the codes above), in contrast to a warning about the file.
+bool isOpenNote(const std::string& code);
 inline constexpr int kBassBelowPitch = 48;  // the middle pitch of the line is below C3
 
 struct OpenedSong {
@@ -25,6 +30,7 @@ struct OpenedSong {
 
 struct OpenOptions {
     bool lenient = false;  // MG-1604: read a damaged file as far as possible (readSmfLenient) and count what was lost
+    bool estimate = false;  // MG-1602: fill missing sections and chords with a guess (analysis::estimateImportedForm)
 };
 
 // readFileBytes, but a file that is too large is refused with its size and the limit.

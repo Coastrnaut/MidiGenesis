@@ -82,7 +82,7 @@ const OptionTable* optionTableFor(const std::string& sub, const std::string& ver
         {"export", {{"out", "branch", "revision", "format"}, {"overwrite", "json"}}},
         {"create", {{"title"}, {"json"}}},
         {"command", {{"request", "min-free-mb"}, {"json", "allow-lock-override"}}},
-        {"import", {{"into", "journal", "format", "title", "seed", "min-free-mb"}, {"lenient", "json"}}},
+        {"import", {{"into", "journal", "format", "title", "seed", "min-free-mb"}, {"lenient", "estimate", "json"}}},
         {"reimport", {{"branch", "min-free-mb"}, {"json"}}},
         {"health", {{"min-free-mb"}, {"json"}}},
         {"compose", {{"brief", "preset", "seed", "tempo", "key", "form", "title", "rounds", "min-free-mb"}, {"json"}}},
@@ -160,6 +160,7 @@ int usage(std::ostream& o) {
          "                 response on stdout; a change that clears a lock is refused without --allow-lock-override)\n"
          "  midigenesis_ws import [SOURCE] --into DIR [--journal FILE] [--format mgproj|midi|mgl] [--title TEXT] [--seed N] [--min-free-mb N] [--json]\n"
          "                 [--lenient]   (read a damaged MIDI file as far as possible and list what was lost)\n"
+         "                 [--estimate]  (guess sections and chords of a MIDI file that has none; the chords are marked as estimated)\n"
          "  midigenesis_ws reimport DIR FILE.mid [--branch NAME|ID] [--min-free-mb N] [--json]   (a MIDI file edited in a DAW, as a new\n"
          "                 version of this song; the version before it stays in the history)\n"
          "  midigenesis_ws library rebuild|list|resolve|opened|forget ... --index FILE   (see docs/cli/README.md)\n"
@@ -670,9 +671,9 @@ int cmdImport(Ctx& c, const Args& a) {
             return refuse(c, {"ws.import.format", "cannot tell the source format; use --format mgproj, midi or mgl (journals go to --journal)"},
                           kExitUsage);
     }
-    const midi::OpenOptions open{a.has("lenient")};
-    if (open.lenient && format != LegacyFormat::Midi)
-        return refuse(c, {"ws.import.lenient", "--lenient is for MIDI files"}, kExitUsage);
+    const midi::OpenOptions open{a.has("lenient"), a.has("estimate")};
+    if ((open.lenient || open.estimate) && format != LegacyFormat::Midi)
+        return refuse(c, {"ws.import.midi_only", "--lenient and --estimate are for MIDI files"}, kExitUsage);
     std::vector<std::string> sources = a.positional;
     if (a.has("journal")) sources.push_back(a.get("journal"));
     for (const auto& s : sources)

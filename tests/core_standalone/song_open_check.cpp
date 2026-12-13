@@ -10,11 +10,14 @@
 #include <utility>
 #include <vector>
 
+#include "midigenesis/arrange/harmony_lane.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/text.h"
+#include "midigenesis/generators/edit.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/midi/song_open.h"
+#include "midigenesis/theory/theory.h"
 #include "midigenesis/workspace/legacy_import.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
@@ -387,6 +390,126 @@ int lenient() {
     CHECK(std::any_of(legacy->dropped.begin(), legacy->dropped.end(), [](const ws::DroppedItem& d) { return d.where == "midi.open_note_closed"; }));
     return 0;
 }
+
+// MG-1602. Three parts of 8 bars (A B A), one chord per bar; a pad, a bass, a lead that plays only in B and drums that play only in A.
+constexpr Tick kBar = 4 * kQuarter;
+const std::vector<std::string> kPartA = {"C", "Am", "F", "G", "C", "Am", "F", "G"}, kPartB = {"Dm", "G", "Em", "Am", "Dm", "G", "Em", "Am"};
+
+void addChordAt(RawTrack& t, int ch, Tick start, Tick length, const std::string& symbol) {
+    const auto chord = theory::parseChordSymbol(symbol);
+    for (int pitch : theory::realizeChord(chord.value(), 60)) addNote(t, ch, start, length, pitch);
+}
+std::vector<RawTrack> threeParts() {
+    RawTrack pad, bass, lead, drums;
+    pad.events = {text(0x03, "Pad")};
+    bass.events = {text(0x03, "Bass"), channel(0, 0xC1, {33})};
+    lead.events = {text(0x03, "Lead"), channel(0, 0xC2, {81})};
+    drums.events = {text(0x03, "Drums")};
+    int bar = 0;
+    for (const auto* part : {&kPartA, &kPartB, &kPartA})
+        for (const std::string& symbol : *part) {
+            const bool inB = part == &kPartB;
+            const auto chord = theory::parseChordSymbol(symbol);
+            const std::vector<int> tones = chord->pitchClasses();
+            addChordAt(pad, 0, bar * kBar, kBar, symbol);
+            if (inB) addNote(bass, 1, bar * kBar, kBar, 36 + chord->root);
+            for (int beat = 0; beat < 4; ++beat) {
+                const Tick at = bar * kBar + beat * kQuarter;
+                if (inB) addNote(lead, 2, at, kQuarter, 72 + tones[static_cast<std::size_t>(beat % 3)]);
+                else addNote(bass, 1, at, kQuarter, 36 + chord->root);
+                if (!inB) addNote(drums, 9, at, kQuarter, 37);  // C sharp, in none of the chords
+            }
+            ++bar;
+        }
+    return {pad, bass, lead, drums};
+}
+
+int estimate() {
+    const Bytes plain = file(threeParts());
+    const OpenOptions guess{false, true};
+    auto asked = openSong(plain, {}, guess);
+    CHECK(asked);
+    const Composition& song = asked->song;
+    for (const Section& s : song.sections) std::printf("%s bar %d, %d bars\n", s.label.c_str(), s.startBar + 1, s.bars);
+    CHECK(song.sections.size() == 3);
+    for (std::size_t i = 0; i < 3; ++i) CHECK(song.sections[i].startBar == static_cast<int>(i) * 8 && song.sections[i].bars == 8);
+    CHECK(song.sections[0].label == "A1" && song.sections[1].label == "B1" && song.sections[2].label == "A2");
+    CHECK(song.chords.size() == 24);
+    for (std::size_t bar = 0; bar < 24; ++bar) {
+        const ChordEvent& c = song.chords[bar];
+        const std::string& expected = (bar / 8 == 1 ? kPartB : kPartA)[bar % 8];
+        std::printf("bar %zu: %s, expected %s\n", bar + 1, c.symbol.c_str(), expected.c_str());
+        CHECK(c.symbol == expected && c.estimated && c.roman.empty() && c.start == static_cast<Tick>(bar) * kBar && c.duration == kBar);
+        CHECK(c.root == theory::parseChordSymbol(expected)->root);
+    }
+    CHECK(asked->report.hasWarning(kSectionsEstimated) && asked->report.hasWarning(kChordsEstimated));
+    CHECK(projectText(openSong(plain, {}, guess)->song) == projectText(song));
+
+    // Without asking: no sections, no chords, no mark in the saved song. Asking adds nothing else.
+    const Composition before = openSong(plain)->song;
+    CHECK(before.sections.empty() && before.chords.empty() && projectText(before).find("estimated") == std::string::npos);
+    Composition stripped = song;
+    stripped.sections.clear();
+    stripped.chords.clear();
+    CHECK(projectText(stripped) == projectText(before));
+
+    // Markers stay the sections; only the chords are estimated.
+    SmfFile marked;
+    marked.division = static_cast<int>(kQuarter);
+    marked.tracks.push_back({});
+    marked.tracks[0].events = {text(0x06, "Verse")};
+    for (RawTrack& t : threeParts()) marked.tracks.push_back(std::move(t));
+    const Bytes withMarker = writeSmf(marked);
+    const Composition own = openSong(withMarker)->song, both = openSong(withMarker, {}, guess)->song;
+    CHECK(own.sections.size() == 1 && own.sections[0].label == "Verse" && both.sections == own.sections && both.chords.size() == 24);
+
+    // The same music all along; a short song; a change inside a bar; a bar with one pitch; a very long song.
+    const auto padFile = [&](int bars, const std::string& symbol) {
+        RawTrack pad;
+        for (int bar = 0; bar < bars; ++bar) addChordAt(pad, 0, bar * kBar, kBar, symbol);
+        return openSong(file({pad}), {}, guess)->song;
+    };
+    const Composition same = padFile(16, "C");
+    CHECK(same.sections.size() == 2 && same.sections[0].label == "A1" && same.sections[1].label == "A2" && same.sections[1].startBar == 8);
+    CHECK(same.chords.size() == 1 && same.chords[0].duration == 16 * kBar);
+    CHECK(padFile(4, "C").sections.size() == 1);
+    RawTrack halves;
+    addChordAt(halves, 0, 0, kBar / 2, "C");
+    addChordAt(halves, 0, kBar / 2, kBar / 2, "F");
+    addNote(halves, 0, kBar, kBar, 60);
+    const Composition two = openSong(file({halves}), {}, guess)->song;
+    CHECK(two.chords.size() == 2 && two.chords[0].symbol == "C" && two.chords[1].symbol == "F" && two.chords[1].start == kBar / 2 && two.chords[1].duration == kBar / 2);
+    RawTrack late;
+    addChordAt(late, 0, 0, kBar, "C");
+    addNote(late, 0, 1024 * kBar, kQuarter, 60);
+    const Composition longSong = openSong(file({late}), {}, guess)->song;
+    CHECK(longSong.sections.empty() && longSong.chords.empty());
+
+    // The mark is saved, shown, and goes when the person sets the symbol, also to the same one.
+    auto reopened = compositionFromJson(toJson(song));
+    CHECK(reopened && reopened->chords == song.chords);
+    CHECK(arrange::buildHarmonyLane(song).chords[0].description.find(", estimated") != std::string::npos);
+    Composition set = song;
+    CHECK(edit::setChordSymbol(set, 1, "Dm") && !set.chords[1].estimated && set.chords[0].estimated);
+    arrange::HarmonyEdit confirm;
+    confirm.ref = arrange::chordRef(song, 0).value();
+    confirm.symbol = "C";
+    auto confirmed = arrange::previewHarmonyEdit(song, confirm);
+    CHECK(confirmed && !confirmed->result.chords[0].estimated && confirmed->result.chords[0].symbol == "C");
+    confirm.ref = arrange::chordRef(confirmed->result, 0).value();
+    auto again = arrange::previewHarmonyEdit(confirmed->result, confirm);
+    CHECK(!again && again.error().code == "harmony.no_change");
+
+    // The import into a song folder: on request, and it says so.
+    const mgtest::ScopedTempDir dir("mg-song-estimate-");
+    CHECK(dir.ok());
+    const std::string path = pathToUtf8(dir.path() / "parts.mid");
+    CHECK(writeFileAtomic(path, plain));
+    auto legacy = ws::readLegacy(path, ws::LegacyFormat::Midi, 1, gen::EngineMode::Default, gen::EngineFamily::Declared, guess);
+    CHECK(legacy && legacy->envelope.score.sections.size() == 3 && legacy->envelope.score.chords.size() == 24);
+    CHECK(std::any_of(legacy->warnings.begin(), legacy->warnings.end(), [](const std::string& w) { return w.find("chords estimated from the notes: 24") != std::string::npos; }));
+    return 0;
+}
 }  // namespace
 
 MG_TEST_MAIN_ARGS(song_open_check, int argc, char** argv) {
@@ -396,6 +519,7 @@ MG_TEST_MAIN_ARGS(song_open_check, int argc, char** argv) {
     else if (name == "title") failed = title();
     else if (name == "limits") failed = limits();
     else if (name == "lenient") failed = lenient();
+    else if (name == "estimate") failed = estimate();
     else std::fprintf(stderr, "unknown case '%s'\n", name.c_str());
     if (failed == 0) std::printf("song_open_check: %s OK\n", name.c_str());
     return failed;

@@ -173,10 +173,10 @@ Result<LegacyRead> readLegacy(const std::string& path, LegacyFormat format, std:
                 r.dropped.push_back({"midi.dangling_note_on", std::to_string(rep.danglingNoteOns) + " note-on(s) without a note-off closed at the track end"});
             std::map<std::string, int> codes;
             for (const auto& w : rep.warnings)
-                if (!midi::isPlausibilityWarning(w.code) && w.code != midi::kBassFromRegister) ++codes[w.code];
+                if (!midi::isPlausibilityWarning(w.code) && !midi::isOpenNote(w.code)) ++codes[w.code];
             for (const auto& w : rep.warnings) {
                 if (midi::isPlausibilityWarning(w.code)) r.warnings.push_back(midi::describeImportWarning(w));  // MG-879: one line each, with its place
-                if (w.code == midi::kBassFromRegister) r.warnings.push_back(w.code + ": " + w.message);          // MG-2234
+                if (midi::isOpenNote(w.code)) r.warnings.push_back(w.code + ": " + w.message);  // MG-2234, MG-1602
             }
             for (const auto& [code, n] : codes) r.warnings.push_back(code + " x" + std::to_string(n));
             return finish(std::move(r), std::move(opened->song), path);

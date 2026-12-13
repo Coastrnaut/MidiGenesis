@@ -1666,17 +1666,17 @@ Status MainWindow::exportBundleTo(const QString& parentDir, const QString& name,
     return okStatus();
 }
 
-Status MainWindow::importMidiFileCommand() {
+Status MainWindow::importMidiFileCommand(const midi::OpenOptions& options) {
     const QString path = importPathProvider_ ? importPathProvider_()
                                              : QFileDialog::getOpenFileName(this, tr("Import MIDI"), QString(), tr("MIDI files (*.mid *.midi)"));
     if (path.isEmpty()) {
         statusBar()->showMessage(tr("Import cancelled; the song is unchanged."));
         return Status::fail("import.cancelled", "no file chosen");
     }
-    return importMidiFile(path);
+    return importMidiFile(path, options);
 }
 
-Status MainWindow::importMidiFile(const QString& path) {
+Status MainWindow::importMidiFile(const QString& path, midi::OpenOptions options) {
     const QString name = QFileInfo(path).fileName();
     auto refuse = [&](const char* code, const QString& why) {
         statusBar()->showMessage(tr("Not imported: %1 %2. The song is unchanged.").arg(name, why));
@@ -1688,10 +1688,11 @@ Status MainWindow::importMidiFile(const QString& path) {
     auto bytes = midi::readMidiFile(path.toStdString());
     if (!bytes.ok() && midi::isOverLimit(bytes.error().code)) return refuseOverLimit(bytes.error());
     if (!bytes.ok()) return refuse("import.not_midi", tr("could not be read"));
-    auto opened = midi::openSong(bytes.value(), path.toStdString());
+    auto opened = midi::openSong(bytes.value(), path.toStdString(), options);
     if (!opened.ok() && midi::isOverLimit(opened.error().code)) return refuseOverLimit(opened.error());
     if (!opened.ok()) {  // MG-1604: the person decides whether to open what can be read of a damaged file
-        opened = midi::openSong(bytes.value(), path.toStdString(), {true});
+        options.lenient = true;
+        opened = midi::openSong(bytes.value(), path.toStdString(), options);
         if (!opened.ok()) return refuse("import.not_midi", tr("is not a standard MIDI file"));
         const auto hasNotes = [](const Track& t) { return !t.notes.empty(); };
         if (std::none_of(opened->song.tracks.begin(), opened->song.tracks.end(), hasNotes))
@@ -1739,8 +1740,8 @@ Status MainWindow::importMidiFile(const QString& path) {
     const int tracks = static_cast<int>(song.tracks.size());
     doc_->setComposition(song, tr("Import MIDI"));
     QString message = tr("Imported %1: %2 tracks, %3 notes, %4 import warnings.").arg(name).arg(tracks).arg(notes).arg(report.warnings.size());
-    for (const auto& w : report.warnings)  // MG-2234
-        if (w.code == midi::kBassFromRegister) message += QStringLiteral(" ") + tr("Note: %1.").arg(QString::fromStdString(w.message));
+    for (const auto& w : report.warnings)  // MG-2234, MG-1602
+        if (midi::isOpenNote(w.code)) message += QStringLiteral(" ") + tr("Note: %1.").arg(QString::fromStdString(w.message));
     if (!opened->losses.empty()) message += QStringLiteral(" ") + tr("The file was damaged; losses and repairs: %1.").arg(opened->losses.size());
     statusBar()->showMessage(message);
     return okStatus();

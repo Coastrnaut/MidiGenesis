@@ -7,6 +7,7 @@
 #include <system_error>
 #include <utility>
 
+#include "midigenesis/analysis/import_estimate.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/text.h"
 
@@ -77,6 +78,8 @@ std::string titleText(const std::string& raw) {
 
 }  // namespace
 
+bool isOpenNote(const std::string& code) { return code == kBassFromRegister || code == kSectionsEstimated || code == kChordsEstimated; }
+
 Result<std::vector<std::uint8_t>> readMidiFile(const std::string& path, std::size_t maxBytes) {
     auto bytes = readFileBytes(path, maxBytes);
     if (bytes || bytes.error().code != "io.too_large") return bytes;
@@ -142,6 +145,11 @@ Result<OpenedSong> openSong(const std::vector<std::uint8_t>& bytes, const std::s
         s.type = readableText(s.type);
     }
     assignBassByRegister(opened.song, file.value(), opened.report);
+    if (options.estimate) {
+        const analysis::ImportEstimate made = analysis::estimateImportedForm(opened.song);
+        if (made.sections > 0) opened.report.warnings.push_back({kSectionsEstimated, "sections estimated from the notes: " + std::to_string(made.sections), -1, 0, {}});
+        if (made.chords > 0) opened.report.warnings.push_back({kChordsEstimated, "chords estimated from the notes: " + std::to_string(made.chords), -1, 0, {}});
+    }
     return opened;
 }
 

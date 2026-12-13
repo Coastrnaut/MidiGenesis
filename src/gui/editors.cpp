@@ -315,7 +315,7 @@ void ChordEditor::refresh() {
         bar->setFlags(bar->flags() & ~Qt::ItemIsEditable);
         auto* sym = new QTableWidgetItem(QString::fromStdString(ch.symbol));
         if (ch.locked) sym->setFlags(sym->flags() & ~Qt::ItemIsEditable);
-        auto* rom = new QTableWidgetItem(QString::fromStdString(ch.roman));
+        auto* rom = new QTableWidgetItem(ch.estimated ? tr("estimated") : QString::fromStdString(ch.roman));
         rom->setFlags(rom->flags() & ~Qt::ItemIsEditable);
         setItem(i, 0, bar); setItem(i, 1, sym); setItem(i, 2, rom);
     }

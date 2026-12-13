@@ -107,6 +107,9 @@ import):
   import` keep every note up to the damage in each track and list each loss with a code and a count, for example
   `midi.track_cut` (bytes not read) and `midi.open_note_closed` (notes without an end, closed at the end of their track). The Studio
   shows the same list and asks first. `reimport` always refuses a damaged file. The limits hold here too.
+- **Sections and chords** (MG-1602): markers become sections. When a file names none, `midigenesis_ws import --estimate` and the check box
+  "Estimate sections and chords" in the Studio's "Develop an idea" panel fill in a guess. Guessed chords are marked as estimated until you set
+  their symbol. The guess is a starting point; how often it is right has not been measured.
 
 ## Adherence
 

@@ -85,6 +85,7 @@ struct ChordEvent {
     std::vector<int> pitchClasses;
     int bass = -1;       // pitch class of bass, -1 = root
     bool locked = false;
+    bool estimated = false;  // MG-1602: guessed from the notes of an imported file; saved only when true
     bool operator==(const ChordEvent&) const = default;
 };
 

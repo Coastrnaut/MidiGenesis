@@ -8,6 +8,7 @@
 #include <set>
 
 #include "midigenesis/export/package.h"
+#include "midigenesis/midi/song_open.h"
 #include "midigenesis/qt/consent.h"
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/extensions.h"
@@ -213,8 +214,8 @@ public:
     // name inside the file, else from the file name). Asks first when an unsaved legacy song would be replaced (Save /
     // Discard / Cancel). Refusals, in words with the file name only: import.cancelled (no file chosen or the question
     // cancelled), import.not_midi, import.empty, import.over_limit (with the actual value and the limit, MG-1601).
-    Status importMidiFile(const QString& path);
-    Status importMidiFileCommand();  // chooses the file (the provider or the dialog), then importMidiFile
+    Status importMidiFile(const QString& path, midi::OpenOptions options = {});
+    Status importMidiFileCommand(const midi::OpenOptions& options = {});  // chooses the file (the provider or the dialog), then importMidiFile
     void setImportPathProvider(std::function<QString()> f) { importPathProvider_ = std::move(f); }
     // File > Save: attached song workspace = store pending edits now and report the committed version; unattached =
     // the document's file, or the path chosen in the save dialog. False when nothing was saved.
