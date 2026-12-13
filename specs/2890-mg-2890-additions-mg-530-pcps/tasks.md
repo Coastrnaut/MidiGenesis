@@ -27,3 +27,7 @@ T002 before T003.
 ## Implementation Strategy
 
 One slot, one commit.
+
+## Phase 4: Convergence
+
+- [X] T005 Compare the track of a remembered item as well, in tests/gui/test_layered_roll_accessibility.cpp per FR-002 (partial)
