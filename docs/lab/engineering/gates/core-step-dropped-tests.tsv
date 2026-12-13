@@ -203,6 +203,7 @@ cli.midi_export_missing_input	same test, same sources, runs in test-release	yes
 cli.midi_export_reserved_lane	same test, same sources, runs in test-release	yes
 cli.midi_export_usage	same test, same sources, runs in test-release	yes
 cli.missing_file	same test, same sources, runs in test-release	yes
+cli.open_notes	same test, same sources, runs in test-release	yes
 cli.operator_authored_replay.shard2	same test, same sources, runs in test-release	yes
 cli.operator_authored_replay.shard3	same test, same sources, runs in test-release	yes
 cli.operator_authored_replay.shard4	same test, same sources, runs in test-release	yes
