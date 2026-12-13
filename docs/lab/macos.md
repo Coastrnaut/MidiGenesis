@@ -4644,6 +4644,10 @@ their tests. Each line names the feature, the file and what is needed; the lane'
     engines would change their fixtures; that would be a follow-up with its own id if you or the owner want it.
   - MGL/CLI/MCP: a user-facing switch for the mode.
   - Lead: audit rows for `backlog.cap_0180.ac05_every_lead_engine_follows_chords` (`tests/generators/CMakeLists.txt`).
+- **MG-1541 (cantus harmonisation shows rejected candidates), CLI/MCP/GUI lanes and lead:**
+  - CLI/MCP (`src/mcp/tools/melody_tools.cpp` calls `generateFirstSpecies`) and GUI: show the trace beside the
+    result, using `generateFirstSpeciesTraced` and `counterpointTraceLines`.
+  - Lead: audit rows for `backlog.cap_0180.ac07_cantus_backtracking_shows_rejects` (`tests/generators/CMakeLists.txt`).
 
 ### 2026-12-12 17:58 EST, Windows lead: new commit to compile, and one measure for album links
 
