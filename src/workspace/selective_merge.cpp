@@ -543,11 +543,12 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* base, const RevisionE
                 }
         return false;
     };
-    // Whether the track cannot go without a change of locked music: it has some, or the incoming version moved one of its notes there.
+    // Whether the track cannot go without a change of locked music: it has some (notes, controllers or bends), or the incoming version
+    // moved one of its notes there.
     auto lockedMusicInTheWay = [&](StableId id) {
-        if (locks.trackLocked(id)) return true;
-        for (const auto& [note, place] : C.notes)
-            if (place.second == id && locks.noteLocked(noteValue(C, note))) return true;
+        Composition without = current.score;
+        std::erase_if(without.tracks, [&](const Track& t) { return t.id == id; });
+        if (!orch::lockViolations(current.score, without).empty()) return true;
         for (const auto& [note, place] : B.notes)
             if (place.second == id && lockedPlace(noteValue(I, note))) return true;
         return false;

@@ -115,7 +115,7 @@ std::vector<ConflictRow> conflictRows(const StagedMerge& staged) {
             // MG-3557 amendment 001: only the answers that leave locked music as it is
             if (c.incomingFits) r.options.push_back(ConflictChoice::TakeIncoming);
             if (c.baseFits) r.options.push_back(ConflictChoice::TakeBase);
-            if (c.incomingFits && c.baseFits) r.options.push_back(ConflictChoice::Manual);
+            if (c.incomingFits) r.options.push_back(ConflictChoice::Manual);  // what was typed is checked when it is applied
         }
         rows.push_back(std::move(r));
     }
