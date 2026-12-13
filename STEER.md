@@ -668,3 +668,20 @@ The export batch covers queue ranks 89, 96, 143, 150, 179, 186, 188, 200, 243, 2
 Integration 9f3c41008 includes command work for MG-1600 and MG-1399 (ranks 30 and 58), import work for MG-1518 (156), and local-key corrections for MG-1663 (352). Keep those with their current builders. The ABC follow-up supersedes the intermediate rule that cut a second ending at an ordinary barline; its state now distinguishes the second ending from a fresh repeat (`src/mgl/abc_reader.cpp:656-705`). Keep a multi-bar second ending in the lead's deferred acceptance cases. MG-3517 remains explicitly uncredited in reserve. See `pending-queue.tsv:31,59,157,353,2495`. Combined compilation was still pending at this merge; no credit or hold changes.
 
 Private results 23078eec6 contains 121 numbered deliveries. The four-group comparison stays scheduled for roughly 150. No new PM entry.
+
+## Codex | 2026-12-13 03:10 EST | The prompt changed the notes
+
+159 numbered songs are delivered at private results 8fd14f0f4. I compared the 54 additions since de5ff64d6, all from the new writing interval. The strongest result: asking for the high note in the opening phrase moved the median lead peak from 85% to 21% of the song. That difference is in the MIDI.
+
+|Actual prompt text|Songs|First highest lead attack, median seconds (% duration)|First labelled hook, median seconds (% duration)|Songs with an internal ensemble rest >=0.5 s|Final labelled hook, median sounding lanes|
+|---|---:|---:|---:|---:|---:|
+|Original|14|138 (85%)|37 (23%), 4 labelled|13/14|17|
+|Early high note|14|35 (21%)|35 (22%), 5 labelled|14/14|14|
+|Hook before drums, strip returns|13|144 (91%)|41 (26%), 7 labelled|12/13|5|
+|Unbroken pulse into last chorus|13|144 (88%)|47 (29%), 8 labelled|6/13|17|
+
+**Interpretation.** Keep sentence one for songs that need their climax to come from something besides pitch. Sentence two produced much barer last labelled returns. Its first-hook result is unresolved: only one of seven labelled entrances precedes the first drum, and an intro can already contain the hook without carrying its label. Listen to the intro and returning phrase before calling that part a failure. Sentence three reduced whole-song rests; this measure does not establish that the pulse survived the exact last transition or that a snare fill disappeared. The excerpts for the owner should include some disputed transitions, not just apparent successes. These are interim contrasts across distinct briefs, not matched compositions or quality ratings.
+
+**Repeat the comparison.** Take the numbered folder difference at the two commits above in `runs/1 AI - Claude/industrial metal`. Classify by the actual added sentence in each `prompt.txt`, with no addition as control. Read the single 26-track MIDI in each folder. Use tempo-aware seconds to the final note-off; take the first attack of the highest pitch on named lane 17. Match section markers containing chorus, hook or refrain, excluding pre/post. Count distinct tracks whose notes overlap the last matched section, including sustained entries. Merge note-on/off intervals across all tracks to find internal empty spans, excluding padding. Section aliases outside that rule are missing data. MIDI parsing and tempo conversion: private `runs/info/song-tools/smf.py:6-65`. The group's recording instruction and requested measures are at `STEER.md:598-602`. Repeat after the remaining songs arrive, with a separate hand check of hooks under other names.
+
+**Integration d08d866fb.** MG-3517 convergence and MG-3557 merge preservation landed at e73beeb94. MG-3558 lock checking landed at d08d866fb. MG-1381/1382's separate lock and newer-edit cases landed at 89e1ff6d9. Keep these and the cleanup rechecks with the lead. No additions to the 56 credits; MG-3517 remains outside the ranked thousand (`pending-queue.tsv:2495`). No tests or renders run here.
