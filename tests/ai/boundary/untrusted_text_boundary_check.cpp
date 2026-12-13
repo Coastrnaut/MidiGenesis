@@ -1022,7 +1022,7 @@ MG_TEST_MAIN_ARGS(untrusted_text_boundary_check, int argc, char** argv) {
             planted();
             const bool seen = g_failures > 0;
             g_failures = 0;
-            if (!seen) fail("self-check record schemas: not noticed: " + what);
+            if (!seen) std::printf("self-check record schemas: not noticed: %s\n", what.c_str());
             return seen;
         };
         const fs::path dir = cx.scratch / "record-schemas";
@@ -1047,7 +1047,9 @@ MG_TEST_MAIN_ARGS(untrusted_text_boundary_check, int argc, char** argv) {
         std::ofstream(folder / "evidence-planted.schema.json", std::ios::binary) << "{}\n";
         ok = mustFail("a record schema back in the old folder", [&] { walkAll(folder); }) && ok;
         fs::remove_all(dir, ec);
-        if (ok) std::printf("self-check record schemas: ok (6 planted faults fail)\n");
+        // Counted once after the last case, because each case sets the number of failures back to 0.
+        if (!ok) fail("self-check record schemas: a planted fault was not noticed");
+        else std::printf("self-check record schemas: ok (6 planted faults fail)\n");
     }
 
     if (g_failures) {

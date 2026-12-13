@@ -23,3 +23,5 @@ before: the seven cases and their expectations are unchanged, the three options,
 are gone, the search finds nothing. FR-002 and FR-005: the seven cases themselves. One gap: nothing showed that a
 failing case still reaches the end, the very point FR-003 wants kept; a planted case with a wrong expectation does it
 now (T006). FR-001 and FR-004 are searches, done by hand. The script was not run.
+
+The log says before the planted case that the next FAILED line is planned (the reader's wish).

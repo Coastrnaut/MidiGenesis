@@ -79,6 +79,7 @@ _mg_case(no_input_file_no_network NONE "${SHA}" 2 "ERROR --from-json is required
 # A case that goes wrong reaches the list that the last lines count (MG-3463): this one expects the wrong exit code.
 set(_seen "${_failures}")
 set(_failures "")
+message(STATUS "the next FAILED line is planned")
 _mg_case(planted_wrong_expectation success.json "${SHA}" 1 "recorded ")
 if(_failures STREQUAL "planted_wrong_expectation")
     set(_failures "${_seen}")
