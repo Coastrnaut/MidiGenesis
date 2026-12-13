@@ -34,12 +34,13 @@ Tests are written and compiled; they run at the one full test run.
 
 ## Phase 7: Polish
 
-- [ ] T011 Compare the changed paths with the hold list, the registration list and the pin list; count `docs/` (SC-001, SC-006)
+- [ ] T011 Compare the changed paths with the hold list, the registration list and the pin list; count `docs/`; confirm that nothing under `src/` or `include/` changed (FR-010, FR-011, SC-001, SC-006)
 - [ ] T012 Compile `mg_repo_check` and `untrusted_text_boundary_check`
 - [ ] T013 Run `governance.r8_moved_paths_unread`, its self-test, `ai.untrusted_text_boundary` and the docs checks
 
 ## Dependencies
 
-T001, T002, then T003; T005 needs T003; T008 needs T005 and T007; T009 and T010 stand alone [P].
+T001, T002, then T003. T007 and the rule of T008 come before T005, because the retired list (T008) lands in the commit of T005 and the
+older check would refuse it. T005 needs T003. T009 and T010 stand alone [P] and are one commit.
 
 The smallest useful part is T001 to T006.

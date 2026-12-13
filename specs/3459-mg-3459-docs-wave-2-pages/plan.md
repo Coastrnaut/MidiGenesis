@@ -10,7 +10,7 @@ Three removals and one guard, each in its own commit:
    observed results of the notes that will go (FR-003, FR-004). It comes first, so that nothing is missing in between.
 2. **Retire 239 notes**, change the links of the pages that stay, and add the retired list
    `specs/1113-mg-1113-reader-migration-resource-moves/waves/W2.tsv` (FR-002, FR-008, FR-009).
-3. **Guard**: `moved-paths-unread` learns the row kind `retired`, with planted cases (FR-008).
+3. **Guard**: `moved-paths-unread` learns the row kind `retired`, with planted cases (FR-008). Its commit comes before the retired list.
 4. **Schemas**: 31 files become `tools/evidence/record-schemas.json`, one schema per line; the text-boundary test reads it (FR-005..007).
 
 `pages.tsv` in this folder is the page table (FR-001).
