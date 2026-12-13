@@ -1,7 +1,7 @@
 # MG-302 Baseline UX review: workflows, duplicate controls and known gaps
 
 Baseline: the studio as it stands on main after Round 2. Inventory data, generated from the live window:
-[inventory.md](../../../../../../tests/resources/generated/engineering/rounds/round3/ux/inventory.md) and [inventory.json](inventory.json). Research: [mg-302 note](../research/mg-302-baseline-ux-inventory.md).
+[inventory.md](../../../../../../tests/resources/generated/engineering/rounds/round3/ux/inventory.md) and [inventory.json](inventory.json). Research: [MG-302 research page](../../../../../../specs/302-mg-302-baseline-ux-inventory/research.md).
 Every backticked identifier below is an inventory id. CTest `ux.inventory_drift` fails if any of them stops
 resolving. This is an automated structural review by the engineering agent. It is not user research, no
 participant saw the UI, and no claim about usability is made.

@@ -1,7 +1,7 @@
 # MG-303 Task analysis: six core journeys on the current studio
 
 **Method.** This is a hierarchical task analysis after S303
-([research note](../research/mg-303-task-analysis.md)). The analyst walked through the real control
+([research page](../../../../../../specs/303-mg-303-task-analysis/research.md)). The analyst walked through the real control
 inventory from MG-302 ([inventory.md](../../../../../../tests/resources/generated/engineering/rounds/round3/ux/inventory.md), [baseline review](baseline-review.md)) and
 confirmed in the source code what each control does. **No participants took part and nothing was
 timed.** Step counts describe the UI as built. They are not observed user behaviour. The check

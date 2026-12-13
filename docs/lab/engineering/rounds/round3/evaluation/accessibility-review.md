@@ -5,7 +5,7 @@ every script: owner-walkthrough (MG-315). Validate with `mg_repo_check accessibi
 `governance.accessibility_review`, negative self-test `governance.accessibility_review_negative`); the expected
 announcements are compared with the live studio by CTest `test_accessibility_review`. Protocol:
 [protocol.md](protocol.md) (W7 keyboard-only and Narrator pass; accessibility checks A3, A4, A5, A6, A8). Research
-note: [mg-540-manual-accessibility-review.md](../research/mg-540-manual-accessibility-review.md).
+note: [MG-540 research page](../../../../../../specs/540-mg-540-manual-accessibility-review/research.md).
 
 ## How to start
 
