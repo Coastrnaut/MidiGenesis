@@ -300,6 +300,7 @@ Json planJson(const orch::PlanAttemptView& v, const std::string& source) {
     p["divergences"] = div;
     if (!v.flags.empty()) p["flags"] = analysis::songFlagsJson(v.flags);  // MG-1982: these three only when there is something to say
     if (!v.translation.empty()) p["translation"] = orch::planTranslationJson(v.translation);
+    if (const std::string used = orch::planValuesUsedText(v.translation); !used.empty()) p["from_plan"] = used;  // MG-1280 amendment 001
     if (!v.repair.empty()) p["repair"] = orch::planRepairJson(v.repair);
     return p;
 }
@@ -759,7 +760,7 @@ const char* kCreateOutput = R"js({"type": "object", "required": ["step", "outcom
     "outcome": {"type": "string", "enum": ["reached", "awaiting_approval", "approved", "would_send"]},
     "draft": {"type": "string"}, "brief_sha256": {"type": "string"}, "brief_file": {"type": "object"}, "seed": {"type": "integer"},
     "resumed": {"type": "boolean"}, "calls": {"type": "integer"},
-    "plan": {"type": "object", "description": "attempt, source (model | offline_fallback), status, text_sha256, divergences, decisions (from review on: field, brief, plan, decision, source), translation (what became of each part of the brief); flags (no notes, silent section, ...) and repair (failed checks, changed and dropped statements) when there are any"},
+    "plan": {"type": "object", "description": "attempt, source (model | offline_fallback), status, text_sha256, divergences, decisions (from review on: field, brief, plan, decision, source), translation (what became of each part of the brief); from_plan (the tempo or metre that nobody chose and that the plan decided), flags (no notes, silent section, ...) and repair (failed checks, changed and dropped statements) when there are any"},
     "review": {"type": "object", "description": "restored: the brief fields restored on the reviewed plan"},
     "generation_plan_sha256": {"type": "string"},
     "revision": {"type": "object", "description": "branch, id, content_hash of the draft head"},

@@ -325,8 +325,9 @@ std::string noteAfterPlan(const composer::SongBrief& wish) {
     ai::ScriptedModelProvider model("scripted-planner", ai::claudeCapabilities(), std::vector<ai::StructuredResponse>{answer(kOrdinary)});
     const auto out = planner.run(model, composer::planDraftFromBrief(wish), ticket.value().hash);
     if (!out.ok() || out.value().status != orch::LlmPlanStatus::Proposed) return "FAILED: no plan is stored";
-    // The differences of tempo and metre have their own sentence; this is the rest.
-    if (!composer::planReviewNote(out.value().flags, out.value().translation, out.value().repair).empty()) return "FAILED: the review note is not empty";
+    // The differences of tempo and metre have their own sentence; the rest names only what the plan decided.
+    if (composer::planReviewNote(out.value().flags, out.value().translation, out.value().repair) != orch::planValuesUsedText(out.value().translation))
+        return "FAILED: the review note says more than the plan's values";
     const auto flow = composer::flowSnapshot(song, "main");
     return flow.ok() ? flow.value().note : "FAILED: the flow is not read";
 }
@@ -342,7 +343,8 @@ int defaultsAreNoWishes() {
     PH_CHECK(orch::planTranslationText(parts).empty());
     const std::string silent = noteAfterPlan(wish);
     PH_CHECK(silent.find("Brief and plan differ") == std::string::npos && silent.find("intro") == std::string::npos && silent.find("FAILED") == std::string::npos);
-    PH_CHECK(silent.find("brief") == std::string::npos && silent.find("you chose none, so 120 BPM is kept") != std::string::npos);
+    PH_CHECK(silent.find("brief") == std::string::npos && silent.find("120") == std::string::npos);
+    PH_CHECK(countOf(silent, "Tempo 96 BPM from the plan.") == 1);
 
     wish.tempo = 120;
     PH_CHECK(resultOf(orch::planTranslation(composer::planDraftFromBrief(wish), *ordinary.document), "tempo") == orch::kPartChanged);
@@ -359,6 +361,57 @@ int defaultsAreNoWishes() {
     written.prompt = "A calm song at 120 BPM.";
     PH_CHECK(!composer::planDraftFromBrief(written).defaults.tempo);
     PH_CHECK(orch::planDraftToJson(composer::planDraftFromBrief(written)).dump().find("defaults") == std::string::npos);
+    return 0;
+}
+
+// MG-1280 amendment 001: 120 BPM in 4/4 is only the program's filler, so a plan decides what nobody chose.
+int planValueNobodyChose() {
+    const std::string threeFour = "MGL 1\nCOMPOSITION \"Made up\"\nKEY A_MINOR\nTEMPO 96\nMETER 3/4\n" + kForm + kBassAndKeys;
+    composer::SongBrief wish;
+    wish.prompt = "A calm song.";
+    const orch::PlanDraft base = composer::planDraftFromBrief(wish);
+    const auto taken = orch::checkLlmPlanReply(threeFour, base);
+    PH_CHECK(taken.ok && taken.divergences.empty());
+    PH_CHECK(taken.draft.brief.tempoBpm == 96 && taken.draft.brief.meterNumerator == 3 && taken.draft.brief.meterDenominator == 4);
+    PH_CHECK(resultOf(taken.translation, "tempo") == orch::kPartPlanUsed && resultOf(taken.translation, "metre") == orch::kPartPlanUsed);
+    PH_CHECK(orch::planValuesUsedText(taken.translation) == "Tempo 96 BPM and metre 3/4 from the plan.");
+    // The song that is made has these values.
+    const auto text = composer::generationPlanText(taken.mgl, taken.draft);
+    PH_CHECK(text.ok() && text.value().find("TEMPO 96") != std::string::npos && text.value().find("METER 3/4") != std::string::npos);
+
+    // A chosen value stays, and it is the only difference.
+    wish.tempo = 120;
+    const auto chosen = orch::checkLlmPlanReply(threeFour, composer::planDraftFromBrief(wish));
+    PH_CHECK(chosen.ok && chosen.draft.brief.tempoBpm == 120 && chosen.draft.brief.meterNumerator == 3);
+    PH_CHECK(chosen.divergences == std::vector<orch::PlanDivergence>({{orch::kDivergenceTempo, "120", "96"}}));
+    PH_CHECK(orch::planValuesUsedText(chosen.translation) == "Metre 3/4 from the plan.");
+
+    // Nothing is said when the plan has the program's values.
+    const auto same = orch::checkLlmPlanReply("MGL 1\nCOMPOSITION \"Made up\"\nKEY A_MINOR\nTEMPO 120\nMETER 4/4\n" + kForm + kBassAndKeys, base);
+    PH_CHECK(same.ok && same.divergences.empty() && orch::planValuesUsedText(same.translation).empty());
+
+    // A tempo that a song cannot have is not taken: the plan stays usable, and the difference is shown.
+    const auto tooFast = orch::checkLlmPlanReply("MGL 1\nCOMPOSITION \"Made up\"\nKEY A_MINOR\nTEMPO 400\nMETER 4/4\n" + kForm + kBassAndKeys, base);
+    PH_CHECK(tooFast.draft.brief.tempoBpm == 120 && orch::planValuesUsedText(tooFast.translation).empty());
+    PH_CHECK(!tooFast.ok || tooFast.divergences.size() == 1);
+
+    // The old rule, which the registered runs keep. Its stored result still reads as it was.
+    orch::PlanDraft registered = base;
+    registered.defaults.planDecides = false;
+    const auto kept = orch::checkLlmPlanReply(threeFour, registered);
+    PH_CHECK(kept.ok && kept.divergences.size() == 2 && kept.draft.brief.tempoBpm == 120 && orch::planValuesUsedText(kept.translation).empty());
+    ws::MemoryWorkspaceStore store;
+    ws::IdGenerator ids;
+    auto song = ws::WorkspaceService::create(store, "plan-old-rule", ids).take();
+    orch::SongSessionPlanner planner(song, ids);
+    ai::ScriptedModelProvider model("scripted-planner", ai::claudeCapabilities(), std::vector<ai::StructuredResponse>{answer(threeFour)});
+    const auto out = planner.run(model, registered, "brief-hash");
+    PH_CHECK(out.ok());
+    const auto stored = planner.attempt(out.value().attempt);
+    PH_CHECK(stored.ok() && stored.value() && stored.value()->divergences.size() == 2 && stored.value()->draft->brief.tempoBpm == 120);
+
+    // The request to the AI is the same under both rules.
+    PH_CHECK(orch::llmPlanRequestDigest(orch::llmPlanRequest(base)) == orch::llmPlanRequestDigest(orch::llmPlanRequest(registered)));
     return 0;
 }
 
@@ -485,6 +538,7 @@ MG_TEST_MAIN_ARGS(plan_honesty_check, int argc, char** argv) {
                                                                   {"flagged_plan_is_stored", flaggedPlanIsStored},
                                                                   {"pitched_drum_bass_clash", pitchedDrumBassClash},
                                                                   {"subtranslation_fidelity", subtranslationFidelity},
+                                                                  {"plan_value_nobody_chose", planValueNobodyChose},
                                                                   {"repair_dropped_material", repairDroppedMaterial},
                                                                   {"motif_operations", motifOperations},
                                                                   {"theme_recurrence_mgl", themeRecurrence},

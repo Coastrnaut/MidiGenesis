@@ -12358,7 +12358,7 @@ Output schema (`result`):
       "type": "object"
     },
     "plan": {
-      "description": "attempt, source (model | offline_fallback), status, text_sha256, divergences, decisions (from review on: field, brief, plan, decision, source), translation (what became of each part of the brief); flags (no notes, silent section, ...) and repair (failed checks, changed and dropped statements) when there are any",
+      "description": "attempt, source (model | offline_fallback), status, text_sha256, divergences, decisions (from review on: field, brief, plan, decision, source), translation (what became of each part of the brief); from_plan (the tempo or metre that nobody chose and that the plan decided), flags (no notes, silent section, ...) and repair (failed checks, changed and dropped statements) when there are any",
       "type": "object"
     },
     "plan_output": {

@@ -63,6 +63,9 @@ struct PlanSection {
 // brief: it is not stored, and two drafts with the same values are equal.
 struct PlanDefaults {
     bool tempo = false, metre = false, sections = false;
+    // MG-1280 amendment 001: such a tempo or metre takes the plan's value. false = the rule before (the program's value stays and
+    // the difference is shown); only the client of the registered runs uses it.
+    bool planDecides = true;
     bool operator==(const PlanDefaults&) const { return true; }
 };
 

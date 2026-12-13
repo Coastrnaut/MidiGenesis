@@ -195,6 +195,19 @@ std::string planTranslationText(const std::vector<PlanPart>& parts) {
     return s;
 }
 
+std::string planValuesUsedText(const std::vector<PlanPart>& parts) {
+    std::string tempo, metreText;
+    for (const auto& p : parts) {
+        if (p.result != kPartPlanUsed) continue;
+        if (p.part == "tempo") tempo = p.plan + " BPM";
+        if (p.part == "metre") metreText = p.plan;
+    }
+    if (tempo.empty() && metreText.empty()) return {};
+    if (metreText.empty()) return "Tempo " + tempo + " from the plan.";
+    if (tempo.empty()) return "Metre " + metreText + " from the plan.";
+    return "Tempo " + tempo + " and metre " + metreText + " from the plan.";
+}
+
 Json planTranslationJson(const std::vector<PlanPart>& parts) {
     Json list = Json::array();
     for (const auto& p : parts) {

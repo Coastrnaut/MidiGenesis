@@ -223,3 +223,6 @@ foreach(_test IN ITEMS mgl.flagged_without_notes mgl.flagged_plan_is_stored mgl.
     add_test(NAME ${_test} COMMAND mg_core_tests plan_honesty_check ${_case})
     set_tests_properties(${_test} PROPERTIES PASS_REGULAR_EXPRESSION "plan_honesty_check ${_case}: OK" TIMEOUT 300)
 endforeach()
+# MG-1280 amendment 001: a tempo or metre that nobody chose is the plan's. Written and compiled, not run.
+add_test(NAME ai.plan_value_nobody_chose COMMAND mg_core_tests plan_honesty_check plan_value_nobody_chose)
+set_tests_properties(ai.plan_value_nobody_chose PROPERTIES PASS_REGULAR_EXPRESSION "plan_honesty_check plan_value_nobody_chose: OK" TIMEOUT 300)
