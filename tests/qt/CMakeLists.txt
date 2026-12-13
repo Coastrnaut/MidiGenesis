@@ -341,6 +341,10 @@ if(MIDIGENESIS_BUILD_QT)
     set_tests_properties(backlog.cap_0223.ac07_duplicate_take_try_another_seed PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-2495: resize a note with clicks only, against a snapped drag (offscreen).
+    # MG-1492: drum fill before a section, preview then undo (written, not run).
+    add_test(NAME backlog.cap_0161.ac01_drum_fill_last_bar_only COMMAND mg_qt_tests test_mcp_rhythm fillBeforeSectionLastBarOnly)
+    set_tests_properties(backlog.cap_0161.ac01_drum_fill_last_bar_only PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     add_test(NAME backlog.r8_222.ac01 COMMAND mg_studio_tests test_layered_roll_move clickResizeMatchesSnappedDrag)
     set_tests_properties(backlog.r8_222.ac01 PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
