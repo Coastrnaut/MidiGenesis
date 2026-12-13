@@ -25,7 +25,10 @@ Tests: backlog.cap_0108.ac01_control_attribute_bar_level (A), .ac02_declare_inte
 | FR-004 drum notes and leap are declared and checked, also exact and locked notes | B: PATCH notes, a locked track |
 | FR-004 each break is a warning with its bar, notes stay | B: text with bar 2 and bar 3; tracks equal; 32 breaks |
 | FR-005 the engines and the steps of MG-1409 use the scale | C: engine notes differ; C D G in A blues |
-| FR-005 DEVELOPMENT uses the scale | missing: T012 |
+| FR-005 DEVELOPMENT uses the scale | C: every note of a sequence in A blues is in that scale (T012) |
+| FR-005 the finished song keeps the key | C: key and key changes equal those of the plan without SCALE (T013) |
+| A2 a scale of five notes | C: A minor pentatonic (T015) |
+| FR-004 the same note several times in a bar | B: one warning with the number (T014) |
 | FR-005 chord numerals and key changes use the key | C: chords equal; key changes at bars 3 and 4 |
 | FR-006 reading and writing keeps all words | A, B, C: keptInBothForms |
 | FR-007 plans without the words stay | core.mgl_theme_follow, core.mgl_directives and core.mgl_modulate_key compare older plans with fixed hashes |

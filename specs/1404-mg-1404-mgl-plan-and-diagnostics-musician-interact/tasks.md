@@ -52,3 +52,6 @@ The three stories are independent; T006 comes after MG-1519 and T008 after MG-14
 ## Phase 6: Convergence
 
 - [ ] T012 Add a theme with DEVELOPMENT SEQUENTIAL to the case scale in tests/core_standalone/mgl_heard_words_check.cpp: every note is in the scale per FR-005 (partial)
+- [ ] T013 Give the finished song and its key signature the key of the plan, not the scale, in src/mgl/compiler.cpp, with checks in case scale per FR-005 (contradicts)
+- [ ] T014 One warning for the same drum note several times in a bar, with the number of times, in src/mgl/directives.cpp, with a check in case promises per FR-004 (partial)
+- [ ] T015 Add a scale of five notes to case scale, as analysis A2 asks (missing)
