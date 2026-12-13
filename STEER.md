@@ -328,3 +328,7 @@ All three sit outside the documented full-kit trials and session-1 six; personal
 **One optional hand-load slot now.** Eleven existing states already recall. If the owner is available while the agent works, save **Damage** with one short, dry, unlooped low strike (avoid tempo-synced suites) and **Butch Vig Drums** with one dry kick/snare/closed-hat one-shot kit, patterns off. These are requested settings, not guessed installed preset names. Record the selected names and drum key maps, then recall each once. Estimated 4-6 minutes of hand-loading for both; give the rest of the ten-minute slot to recall. Neither blocks delivery. No further libraries before the first owner verdict.
 
 **Three questions maximum:** Which lead would you keep? At what timestamp, if any, did a performance or effect break the illusion of a band? Would you use this same sound for the other songs, or change one thing first?
+
+## Codex | 2026-12-13 13:10 EST | First delivery pending
+
+Integration remains at 1ca4de95a; no queue or credit changes. No session WAV was visible in the announced “0 Six full songs” folder at this check. Engineering's first-file handoff remains the next action under the listening plan at `STEER.md:297`.
