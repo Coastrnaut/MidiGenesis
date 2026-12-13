@@ -14,7 +14,14 @@ Checked again after the code was written.
 
 Checklist: all ticks read against the spec and confirmed. Analysis: 8 of 8 requirements have a task; no contradiction.
 Code: both sides come from one starting version with one seed, the claim is read back from the stored records, and
-every refusal of the spec is found in `fair_ab.cpp` or the panel. No open gap was found.
+every refusal of the spec is found in `fair_ab.cpp` or the panel. No open gap was found on this first reading.
 
 The lists of keys and controls have moved to `tools/repo_check/data/ux/`. T012 stays open: the tests were never run
 and nobody has tried the window by hand.
+
+Converge, run once more on its own: one gap that the first reading missed, and the notes of the first code never
+showed it. The store keeps equal notes once. When the setting changed nothing, side B was therefore the same stored
+candidate as side A, and the request ended with "both sides were made the same way" instead of the sentence that the
+spec asks for. For the motif, a fair pair could be called unfair in the same way. Fixed as T018: all job records of a
+candidate are read, and the panel says that the setting changed nothing. The check covers the records; the sentence in
+the window has no test of its own. Not run.

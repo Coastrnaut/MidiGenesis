@@ -293,12 +293,14 @@ void CompareDock::showOrigins() {
         fair_->setOrigins(std::nullopt, std::nullopt);
         return;
     }
-    auto originOf = [&](const QString& hash) {
-        if (hash.isEmpty()) return orch::CandidateOrigin{};  // the base version was not generated here
-        auto o = orch::candidateOrigin(services->song, services->sessions, hash.toStdString());
-        return o.ok() ? o.value() : orch::CandidateOrigin{};
-    };
-    fair_->setOrigins(originOf(sideA_), originOf(current_));
+    if (sideA_.isEmpty()) {  // the base version was not generated here
+        auto b = orch::candidateOrigin(services->song, services->sessions, current_.toStdString());
+        fair_->setOrigins(orch::CandidateOrigin{}, b.ok() ? b.value() : orch::CandidateOrigin{});
+        return;
+    }
+    auto both = orch::pairOrigins(services->song, services->sessions, sideA_.toStdString(), current_.toStdString());
+    if (both.ok()) fair_->setOrigins(both->first, both->second);
+    else fair_->setOrigins(orch::CandidateOrigin{}, orch::CandidateOrigin{});
 }
 
 bool CompareDock::makeFairPair() {
@@ -325,6 +327,13 @@ bool CompareDock::makeFairPair() {
         return false;
     }
     refreshCandidates();
+    if (pair->a == pair->b) {  // equal notes are stored once, so there is nothing to compare
+        const bool opened = openCandidate(q(pair->b));
+        fair_->setStatus(tr("With seed %1 the setting changed nothing: both sides have the same notes, so there is one candidate and no pair to compare. "
+                            "Try another seed. Your song was not changed.")
+                             .arg(qulonglong(pair->seed)));
+        return opened;
+    }
     const bool loaded = openCandidate(q(pair->b)) && setSideA(q(pair->a));
     QString text = loaded ? tr("The pair is ready and loaded as A and B, both with seed %1. Your song was not changed.").arg(qulonglong(pair->seed))
                           : tr("The pair was made, but it could not be loaded: %1").arg(statusText());
