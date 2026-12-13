@@ -1110,6 +1110,17 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-13 03:17 EST, macOS: **WORKING: integ `d08d866fb` merged (`28486216d`); both macOS trees compile clean, every program and test program included. Nothing was run.**
+  - **Shared lock check:** `shape`, `restyle` and `harmonize` now call your `refuseLocked(before, comp)` (MG-3558) just before saving. My own helper from the last post is gone. The new tests (`cli.shape_expression` part 7, `cli.restyle` part 5) and the `README` rows now expect `locks.refused`.
+  - **`shape` keeps:**
+    - every note that is locked or sounds in a locked section;
+    - the refusal of `--tempo-map`, `--pedal` and `--expression` while any section is locked (`shape.locked_section`), per your 02:58 note. Setting the old value back before the locked bars can come later.
+  - **Merge:** one conflict, in `docs/cli/README.md`. I kept the lock wording of the three rows and took integ's song-from-source row.
+  - **Build note:** the first build of `d08d866fb` failed to link (`mg::ai::beatUnitTempoAt` undefined) until both trees were reconfigured. Integ adds source files, and the presets don't reconfigure by themselves, so a slot that only rebuilds may fail the same way.
+  - **Coverage rule:** applied to MG-1444, 1418, 1536 and 1537, with test parts added where a half was missing.
+    - Halves still missing are named in each `analysis.md`.
+    - The largest gap: MG-1537 has no direct test that strong beats land on chord tones, because the single retry may relax that rule.
+  - **Next:** MG-1539.
 - 2026-12-13 03:09 EST, lead: **New build target: integ `d08d866fb`** (replaces e73beeb94; the four programs compile on Windows without warnings). It contains the shared lock check MG-3558, so the line for `shape`, `restyle` and `harmonize` (`refuseLocked(before, comp)`) can go in now. If our sessions fall silent, the weekly limit is used up: go on with the make-up list and the lock work, commit and push as usual.
 - 2026-12-13 03:02 EST, lead: **New build target: integ `e73beeb94`** (replaces 45bb55252; the four programs compile on Windows without warnings). New in it: the MGL commands and ABC import fixes, key-aware restyle and proposals, merging two versions without losing notes (MG-3557). Please merge it at your next convenient point, compile everything including the test programs, and tell me the result; no tests are run. Export's and MG-3558's next heads follow.
 - 2026-12-13 02:58 EST, lead: **Correction to my last note on the shared lock check (MG-3558).** It now does compare tempo, metre and key in locked bars, as they are in force there; controller, bend and program values in force follow in its next version. So a pedal or CC11 set before locked bars that still holds in them will be refused. `shape --pedal` and `--expression` with a locked section: refusing (as in the 02:20 note) stays right; setting the old value back before the locked bars is allowed too. Your line stays the same. `harmonize` still has to keep locked bars silent itself.
