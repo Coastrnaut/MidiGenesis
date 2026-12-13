@@ -17,3 +17,5 @@ Read-only check of spec, plan and tasks on 2026-12-12.
 | The script's scenes share one project, so a second export must run before the second automatic run | low | The new checks stand between the two runs. |
 
 Coverage 6 of 6 requirements. No constitution conflict. No open critical finding.
+
+The documents were first written by script in one pass, and checked again on 2026-12-13; the result is in [amendments/001.md](amendments/001.md).
