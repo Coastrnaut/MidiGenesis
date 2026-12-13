@@ -144,7 +144,8 @@ In a song workspace every change is a version, and nothing is ever deleted from 
   pending work.
 - **Edit > Merge from branch...** picks the branch and what to merge (for example only the active track, or a bar
   range). Where both branches changed the same thing, you choose Keep current, Take incoming, Take base or a manual
-  value. The result is one version with both branches as parents; locks are respected.
+  value. The result is one version with both branches as parents; locks are respected. Two answers that are fine alone
+  but would change locked music together are refused; then nothing is changed, and you choose again.
 - **Edit > Restore version...** shows what would change, then adds the chosen version again as a new version; undo
   returns to the state before the restore.
 - **Edit > Search history...** (<kbd>Ctrl+Alt+H</kbd>) filters versions by author, assistant role, provider, model,
