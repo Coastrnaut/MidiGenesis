@@ -114,6 +114,12 @@ int theNewPartFollowsTheSong() {
     PP_CHECK(inNewKey.ok() && afterChange.ok() && without.ok());
     PP_CHECK(afterChange->song.tracks[2].notes == inNewKey->song.tracks[2].notes && afterChange->song.tracks[2].notes != without->song.tracks[2].notes);
 
+    // A song without sections is written over all its bars.
+    Composition open = song;
+    open.sections.clear();
+    const auto allBars = arrange::composeNewPart(open, request);
+    PP_CHECK(allBars.ok() && allBars->sections.size() == 1 && allBars->song.tracks[2].notes.back().start >= 7 * kBar);
+
     request.sections = {"chorus"};
     const auto chorus = arrange::composeNewPart(song, request);
     PP_CHECK(chorus.ok() && chorus->sections == std::vector<std::string>{"chorus"});
