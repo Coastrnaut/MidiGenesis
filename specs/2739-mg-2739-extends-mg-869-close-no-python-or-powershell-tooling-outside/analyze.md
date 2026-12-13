@@ -11,3 +11,7 @@ Checked again after the code was written.
 
 Checklist: 9 of 9 and 16 of 16 items read again and met. The list of 15 names is checked against the code under
 converge.
+
+Analysis: 5 of 5 requirements and 3 of 3 success criteria have a task; all successors and test names that the records
+mention exist. One small difference: the self-test has a fourth planted case (letter case) that the task list does not
+name; it belongs to the stated edge case and stays. T004 is open on purpose: it is the test run.
