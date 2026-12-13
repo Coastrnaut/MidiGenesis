@@ -201,6 +201,13 @@ target_link_libraries(independent_bass_check PRIVATE mg_core)
 mg_apply_flags(independent_bass_check)
 add_test(NAME backlog.cap_0181.ac04_independent_bass_differs_in_pitch_only COMMAND mg_core_tests independent_bass_check)
 set_tests_properties(backlog.cap_0181.ac04_independent_bass_differs_in_pitch_only PROPERTIES PASS_REGULAR_EXPRESSION "independent_bass_check: OK" TIMEOUT 300)
+
+# MG-1544: pad and bass degeneracy guard (AC-2). Written and compiled; run in the owner's final test run.
+mg_test_program(mg_core_tests pad_bass_guard_check core_standalone/pad_bass_guard_check.cpp)
+target_link_libraries(pad_bass_guard_check PRIVATE mg_core)
+mg_apply_flags(pad_bass_guard_check)
+add_test(NAME backlog.cap_0182.ac02_pad_bass_degeneracy_guard COMMAND mg_core_tests pad_bass_guard_check)
+set_tests_properties(backlog.cap_0182.ac02_pad_bass_degeneracy_guard PROPERTIES PASS_REGULAR_EXPRESSION "pad_bass_guard_check: OK" TIMEOUT 300)
 # MG-1069 (Round 8 F19-b): recipe lifecycle rules (promotion, refusals, staleness, demotion, pairs, retirement).
 mg_test_program(mg_core_tests recipe_lifecycle_check core_standalone/recipe_lifecycle_check.cpp)
 target_link_libraries(recipe_lifecycle_check PRIVATE mg_core)

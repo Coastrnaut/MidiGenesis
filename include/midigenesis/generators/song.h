@@ -74,6 +74,9 @@ struct ComposeRequest {
     // earlier section's type and bar count restates that section's final notes, moved to its start, with strong-beat
     // notes re-fitted to the chords now under them (MG-621 snap). One report note per restated section.
     bool reuseTheme = false;
+    // MG-1544 pad and bass guard (opt-in; false = the exact existing route): each section of a Pad or Bass track whose
+    // engine id contains neither "pedal" nor "drone" is passed through guardPadBassLine; repaired sections are reported.
+    bool guardPadBass = false;
     // MG-1068 opt-in recipe seam: explicit roles (strategy, instrument, declared range, minimum energy, track name).
     // Empty = the preset roles path, unchanged. Non-empty: exactly these roles (`roles` must be empty, else
     // song.bad_roles); a role with low/high >= 0 passes that range to its engine and, after arrangement, pitched notes
@@ -91,6 +94,21 @@ struct ComposeReport {
 };
 
 Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report = nullptr);
+
+// MG-1544 pad and bass degeneracy (contract: specs/1544-mg-1544-generation-engines-musician-guard/contracts/
+// pad-bass-guard.md). pad_bass.long_run: a run of equal pitches (start order, ties by pitch) spanning more than the 4
+// bars from its start bar. pad_bass.single_pitch_window: an 8-bar window starting at a bar of [startBar, startBar + bars
+// - 8] with at least two note starts, all one pitch.
+struct PadBassFinding {
+    std::string code;
+    int bar = 0;    // absolute bar where the run or window starts
+    int pitch = 0;  // the repeated pitch
+};
+std::vector<PadBassFinding> padBassFindings(const std::vector<Note>& notes, const TimeMap& tm, int startBar, int bars);
+// Returns `notes` unchanged when there is no finding; otherwise splits notes longer than 2 bars at 2-bar steps, gives a
+// note that continues a same-pitch run already 2 bars old the nearest other chord tone (else scale pitch) inside
+// [low, high], then re-pitches the last start of any single-pitch window left. Starts, durations and velocities kept.
+std::vector<Note> guardPadBassLine(std::vector<Note> notes, const Context& ctx, int startBar, int bars, int low, int high);
 // Notes per bar for a track inside a section (used by tests and analysis).
 double sectionDensity(const Composition& c, const Track& t, const Section& s);
 
