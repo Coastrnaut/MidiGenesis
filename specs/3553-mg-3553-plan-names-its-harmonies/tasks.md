@@ -26,3 +26,7 @@ Setup and shared ground: nothing to do, the feature uses what exists.
 ## Order
 
 T001 before T002 and T003; T003 before T006. A test is written before the code that it checks. The first phase alone is of use to a person.
+
+## Phase 4: Convergence
+
+- [x] T007 End the list of names at 150 characters with the commas counted: `src/orchestration/llm_song_plan.cpp`, case in `tests/core_standalone/prompt_kit_plan_check.cpp` per Clarifications (partial)

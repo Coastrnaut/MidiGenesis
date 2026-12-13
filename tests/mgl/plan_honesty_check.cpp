@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <filesystem>
+#include <fstream>
 #include <functional>
 #include <memory>
 #include <string>
@@ -25,9 +26,11 @@
 #include "midigenesis/mgl/examples.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/mgl/value_ranges.h"
+#include "midigenesis/orchestration/coordinator.h"
 #include "midigenesis/orchestration/llm_song_plan.h"
 #include "midigenesis/orchestration/role_context.h"
 #include "midigenesis/orchestration/specialist_stage.h"
+#include "midigenesis/orchestration/state.h"
 
 using namespace mg;
 namespace fs = std::filesystem;
@@ -35,6 +38,8 @@ namespace fs = std::filesystem;
 #define PH_CHECK(x) do { if (!(x)) { std::printf("plan_honesty_check: FAIL %s (line %d)\n", #x, __LINE__); return 1; } } while (0)
 
 namespace {
+
+std::string gSourceFolder;  // the second argument of the test
 
 const std::string kHead = "MGL 1\nCOMPOSITION \"Made up\"\nKEY A_MINOR\nTEMPO 96\nMETER 4/4\n";
 const std::string kForm = "SECTION A 4 BARS\nSECTION B 4 BARS\nHARMONY main { Am | F | C | G }\n";
@@ -419,8 +424,11 @@ int planValueNobodyChose() {
 // MG-3517: the result of an AI song names the specialists that did not work on it.
 int songSpecialistsSaid() {
     const auto roles = orch::aiSongSessionRoles();
-    PH_CHECK(roles.size() == 13);
-    const auto today = orch::songSpecialists(roles, {});
+    const std::vector<std::string> before = {"harmonic_analyst", "rhythmic_analyst", "mix_texture_reviewer", "music_theorist", "form_specialist",
+                                             "melody_specialist", "bass_specialist", "rhythm_specialist", "orchestrator", "transition_specialist",
+                                             "independent_critic", "revision_specialist", "reviewer"};
+    PH_CHECK(roles == before);
+    const auto today = orch::songSpecialists(roles, {}, roles);
     PH_CHECK(today.size() == 4);
     for (const auto& s : today) PH_CHECK(!s.run && !s.reason.empty());
     const std::string text = orch::songSpecialistsText(today);
@@ -430,11 +438,41 @@ int songSpecialistsSaid() {
     // The list follows the session: a role in it is "run", unless its turn never came.
     auto withHarmony = roles;
     withHarmony.push_back("harmony_specialist");
-    const auto ran = orch::songSpecialists(withHarmony, {});
+    const auto ran = orch::songSpecialists(withHarmony, {}, withHarmony);
     PH_CHECK(ran[0].run && ran[0].reason.empty() && !ran[1].run && !ran[2].run && !ran[3].run);
     PH_CHECK(orch::songSpecialistsText(ran).find("harmony specialist") == std::string::npos);
-    const auto skipped = orch::songSpecialists(withHarmony, {"harmony_specialist"});
+    const auto skipped = orch::songSpecialists(withHarmony, {"harmony_specialist"}, roles);
     PH_CHECK(!skipped[0].run && skipped[0].reason == "the session had no steps left");
+    const auto ended = orch::songSpecialists(withHarmony, {}, {"music_theorist"});
+    PH_CHECK(!ended[0].run && ended[0].reason == "the session ended before its turn");
+
+    // A session knows whose turn came: none when it is cancelled first, every role when it runs to the end.
+    mgl::Project song;
+    song.plan = *mgl::parseText(kOrdinary).document;
+    auto compiled = mgl::compile(song.plan);
+    PH_CHECK(compiled.composition.has_value());
+    song.score = *compiled.composition;
+    orch::SessionConfig config;  // no provider: offline
+    config.roles = roles;
+    {
+        auto state = orch::CompositionState::create(song);
+        orch::Coordinator session(*state.state, config);
+        session.cancel();
+        PH_CHECK(session.run() == orch::SessionStatus::Cancelled && session.usage().startedRoles.empty());
+    }
+    {
+        auto state = orch::CompositionState::create(song);
+        orch::Coordinator session(*state.state, config);
+        session.run();
+        PH_CHECK(session.usage().startedRoles == session.roleOrder());
+    }
+
+    // Both guides for the AI composer name the four.
+    for (const char* guide : {"docs/guides/ai-composer.md", "docs/lab/reference/guides/ai-composer.md"}) {
+        std::ifstream file(fs::path(gSourceFolder) / guide);
+        const std::string words((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+        PH_CHECK(words.find("harmony, percussion, counterpoint and expression specialists") != std::string::npos);
+    }
 
     const Json list = orch::songSpecialistsJson(orch::songSpecialistsWithoutRoles());
     PH_CHECK(list.size() == 4);
@@ -488,6 +526,12 @@ int repairDroppedMaterial() {
     // Spaces beside a sign mean nothing; those in a text in quotes and between words do.
     PH_CHECK(orch::compareStatements("TRACK BASS { ENGINE bass_octave; ROLE BASS }", "TRACK BASS {ENGINE bass_octave ;\n ROLE  BASS}").empty());
     PH_CHECK(orch::compareStatements("COMPOSITION \"a ; b\"", "COMPOSITION \"a;b\"").size() == 1);
+    // Round brackets and a colon belong to the word or number beside them, so a space there is a real repair.
+    for (const auto& [wrong, right] : std::vector<std::pair<std::string, std::string>>{
+             {"HARMONY main { C7 (b9) | F }", "HARMONY main { C7(b9) | F }"}, {"MOTIF A4 :1/2", "MOTIF A4:1/2"}}) {
+        const auto repaired = orch::compareStatements(wrong, right);
+        PH_CHECK(repaired.size() == 1 && repaired[0].change == "repaired");
+    }
     const auto channels = orch::compareStatements("MGL 1\nTEMPO 120\n", "MGL 1\nCHANNELS REPEAT\nTEMPO 120\n");
     PH_CHECK(channels.size() == 1 && channels[0].statement == "CHANNELS" && channels[0].change == "added");
     const auto renamed = orch::compareStatements("SECTION A 4 BARS\n", "SECTION B 4 BARS\n");
@@ -506,6 +550,22 @@ int repairDroppedMaterial() {
     const auto stored = planner.attempt(out.value().attempt);
     PH_CHECK(stored.ok() && stored.value() && stored.value()->repair == out.value().repair);
     PH_CHECK(orch::planRepairText(stored.value()->repair) == "THEME HOOK, TRACK LEAD");
+
+    // A line that the program adds itself is no repair of the AI: both answers forget CHANNELS REPEAT.
+    std::string wide = kHead + kForm;
+    for (char name = 'A'; name < 'R'; ++name) wide += std::string("TRACK PAD_") + name + " { ENGINE pad_voice_led; ROLE PAD; REGISTER C4..C6 }\n";
+    composer::SongBrief free;
+    free.prompt = "A wide piece with many pads.";
+    ai::ScriptedModelProvider forgetful("scripted-planner", ai::claudeCapabilities(),
+                                        {answer(wide + "TRACK BASS { ENGINE no_such_engine; ROLE BASS; REGISTER E1..G2 }\n"),
+                                         answer(wide + "TRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER E1..G2 }\n")});
+    ws::MemoryWorkspaceStore otherStore;
+    auto other = ws::WorkspaceService::create(otherStore, "plan-added-line", ids).take();
+    orch::SongSessionPlanner otherPlanner(other, ids);
+    const auto completed = otherPlanner.run(forgetful, composer::planDraftFromBrief(free), "other-hash");
+    PH_CHECK(completed.ok() && completed.value().status == orch::LlmPlanStatus::Proposed && forgetful.calls() == 2);
+    PH_CHECK(mgl::parseText(completed.value().mgl).document->repeatChannels);
+    PH_CHECK(completed.value().repair.changes.size() == 1 && hasChange(completed.value().repair.changes, "TRACK", "BASS", "repaired"));
     return 0;
 }
 
@@ -575,6 +635,7 @@ int identicalRanges() {
 
 MG_TEST_MAIN_ARGS(plan_honesty_check, int argc, char** argv) {
     const std::string name = argc > 1 ? argv[1] : "";
+    gSourceFolder = argc > 2 ? argv[2] : "";
     const std::vector<std::pair<std::string, int (*)()>> cases = {{"flagged_without_notes", flaggedWithoutNotes},
                                                                   {"flagged_plan_is_stored", flaggedPlanIsStored},
                                                                   {"pitched_drum_bass_clash", pitchedDrumBassClash},

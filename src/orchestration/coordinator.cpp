@@ -860,6 +860,7 @@ SessionStatus Coordinator::run() {
                 const std::string r = order_[next_ + k];
                 log_.add(r, "analysis", "start", r + " on sequence " + std::to_string(snap->sequence));
                 ++usage_.steps;
+                usage_.startedRoles.push_back(r);
                 collect(r, SessionStage::Analysis, std::move(outs[k]));
             }
             next_ += runN;
@@ -867,6 +868,7 @@ SessionStatus Coordinator::run() {
         }
         log_.add(role, sessionStageName(stage), "start", role + " on sequence " + std::to_string(snap->sequence));
         ++usage_.steps;
+        usage_.startedRoles.push_back(role);
         RoleContext ctx = contextFor(role, true);
         ctx.snapshot = snap;
         // MG-611/MG-179: every request of the step (prompts, tool loop turns) carries the song's tracks, so the privacy
@@ -912,6 +914,7 @@ SessionStatus Coordinator::run() {
         }
     }
     if (cancelled(kReviewerRole, SessionStage::Review)) return finish(SessionStatus::Cancelled);
+    usage_.startedRoles.emplace_back(kReviewerRole);
     log_.add(kReviewerRole, "review", "start", "merging " + std::to_string(queued_.size()) + " proposal(s) on sequence " + std::to_string(snap->sequence));
     review(snap);
     next_ = order_.size();

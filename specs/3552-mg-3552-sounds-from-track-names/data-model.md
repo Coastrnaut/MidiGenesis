@@ -10,3 +10,4 @@
 | A song is made from this song, a lane export | goes with the track | none |
 | A new part is added to a song with marks | set | none |
 | The track is removed | removed | - |
+| Two versions are merged | follows the version that changed it (amendment 001) | as in that version |

@@ -8,3 +8,5 @@
 
 **In the overview** (`score.summary`, for each track): `engines`: a list of `engine` and `bars` (`from`, `to`). Only there when more than one engine wrote the part, or when the one that did is not the engine named
 for the part.
+
+**Which bars a regeneration counts for**: every bar in which the engine was allowed to write, also when single locked notes stay in it. Only a bar that is locked as a whole keeps its engine.

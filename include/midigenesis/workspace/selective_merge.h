@@ -15,6 +15,7 @@
 // while conflicts remain (MG-385 resolves them) and refused by the service when it would change locked material or the
 // target moved. No history is rewritten. Part of mg_core: no Qt, no network.
 #include <cstddef>
+#include <map>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -68,6 +69,7 @@ struct StagedMerge {
     std::string currentToken;                      // the commit is prepared against this version of the target
     MergeScope scope;
     RevisionEnvelope current;                      // the target version the merge was prepared on
+    RevisionEnvelope base, incoming;               // the common version and the other one
     RevisionEnvelope proposed;                     // current + every non-conflicting incoming change in scope
     std::vector<MergeConflict> conflicts;          // sorted by kind, then identity
     std::vector<std::string> applied;              // "<kind>:<identity>" taken from incoming, sorted
@@ -80,6 +82,13 @@ struct StagedMerge {
 // Writes `value` as the item `identity` of `kind` into `e` (absent value = remove the item). Plan items are never
 // applied. Shared with MG-385 resolution. Errors: ws.merge.track (a note's track is not in `e`).
 Status applyMergeValue(RevisionEnvelope& e, MergeItemKind kind, const std::string& identity, const MergeValue& value);
+
+enum class MergeSide { Current, Incoming, Base };
+// Sets what stands beside the tracks in the metadata of the song: whether the sound of a track is only for listening (MG-3552), and
+// which engine wrote which bars (MG-2232). Both follow the version that each track or bar of `merged` really came from; a track that is
+// gone takes both along, and locked bars keep theirs. `trackAnswers`: the side chosen for each track with a conflict. To be called when
+// the notes and tracks of `merged` are complete.
+void setTrackFacts(Composition& merged, const StagedMerge& staged, const std::map<StableId, MergeSide>& trackAnswers);
 
 // Pure three-way merge of envelopes (no store). `base` empty -> ws.merge.no_ancestor; a result that would still change
 // locked material of `current` -> ws.merge.locked.

@@ -136,6 +136,7 @@ Result<StagedMerge> resolveConflicts(const StagedMerge& staged, const std::vecto
         if (!known) return bad("there is no conflict " + r.key);
     }
     RevisionEnvelope result = staged.proposed;
+    std::map<StableId, MergeSide> trackAnswers;
     for (std::size_t k = 0; k < staged.conflicts.size(); ++k) {
         const MergeConflict& c = staged.conflicts[k];
         const ConflictRow& row = rows[k];
@@ -155,7 +156,12 @@ Result<StagedMerge> resolveConflicts(const StagedMerge& staged, const std::vecto
                 break;
         }
         if (auto s = applyMergeValue(result, c.kind, c.identity, *chosen); !s.ok()) return s.error();
+        if (c.kind == MergeItemKind::Track)  // a value typed by hand starts from the current version
+            trackAnswers[std::stoull(c.identity)] = r.choice == ConflictChoice::TakeIncoming ? MergeSide::Incoming
+                                                    : r.choice == ConflictChoice::TakeBase   ? MergeSide::Base
+                                                                                             : MergeSide::Current;
     }
+    setTrackFacts(result.score, staged, trackAnswers);  // MG-3552, MG-2232
     auto env = envelopeWithScore(staged.current, result.score, "merge with resolved conflicts");
     if (!env.ok()) return env.error();
     RevisionEnvelope finalEnv = std::move(env).take();

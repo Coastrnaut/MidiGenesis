@@ -145,7 +145,8 @@ Result<FollowResult> followLayer(const std::vector<Note>& source, const Context&
 Result<std::vector<Note>> combineRhythmPitch(const std::vector<Note>& rhythm, const std::vector<Note>& pitch);
 
 // Time, key, chords and beat counting (kBeatsMetadata) of a song: the context for every note made for an existing song.
-Context contextFromComposition(const Composition& c);
+// MG-1663: with the key that counts in `bar` (from 0), the first bar that is written.
+Context contextFromComposition(const Composition& c, int bar = 0);
 Json pipelineResultJson(const PipelineResult& r);
 
 }  // namespace mg::gen

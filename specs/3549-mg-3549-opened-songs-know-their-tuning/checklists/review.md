@@ -30,6 +30,14 @@
 
 - [x] CHK009 Can each success criterion be decided by counting reports, remarks or notes? [Measurability, Spec §SC-001..SC-003]
 
+## Questions added in the run of its own (2026-12-13)
+
+- [x] CHK010 Is it said whether the rule also looks at a project file that the app saved itself? [Coverage, Spec §Clarifications]
+- [x] CHK011 Is it said what happens when bass and guitars need different tunings? [Clarity, Spec §Clarifications]
+- [x] CHK012 Are the sounds that count as a synth bass named well enough to tell them from a bass guitar? [Clarity, Spec §FR-004]
+
 ## Notes
 
 Reviewed on 2026-12-13, each item against spec, plan and contracts. CHK001, CHK004 and CHK007 were open at first: FR-001 now names the ways, E1 and E2 are named, and a song with low guitars only is an edge case. All others were met as written.
+
+Run of its own on 2026-12-13, every item from the start, against the spec, the contract and the code. CHK012 was open: the spec only says "synth sound"; contracts now lists the programs. All others are met.
