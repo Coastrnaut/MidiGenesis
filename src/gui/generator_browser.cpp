@@ -3,6 +3,7 @@
 
 #include <QCheckBox>
 #include <QComboBox>
+#include <QCoreApplication>
 #include <QDoubleSpinBox>
 #include <QElapsedTimer>
 #include <QFileDialog>
@@ -26,6 +27,7 @@
 #include <climits>
 #include <cmath>
 #include <memory>
+#include <utility>
 
 #include "editors.h"
 #include "midigenesis/analysis/calibration.h"
@@ -185,6 +187,7 @@ GeneratorBrowserPanel::GeneratorBrowserPanel(StudioDocument* doc, const QString&
         return b;
     };
     previewBtn_ = button(tr("Preview (Alt+P)"), "generatorPreview", tr("Preview strategy without changing the document"));
+    stopBtn_ = button(tr("Stop"), "generatorStop", tr("Stop the running preview; its result is discarded"));
     keepA_ = button(tr("Keep as A (Alt+K)"), "generatorKeepA", tr("Keep preview as candidate A"));
     keepB_ = button(tr("Keep as B (Alt+B)"), "generatorKeepB", tr("Keep preview as candidate B"));
     applyBtn_ = button(tr("Apply (Alt+A)"), "generatorApply", tr("Apply preview to the target track (undoable)"));
@@ -215,7 +218,7 @@ GeneratorBrowserPanel::GeneratorBrowserPanel(StudioDocument* doc, const QString&
         b->setAccessibleDescription(tr("Shortcut %1").arg(k.toString(QKeySequence::NativeText)));
     }
     auto* actions = new QHBoxLayout;
-    for (auto* b : {previewBtn_, keepA_, keepB_, applyBtn_, exportBtn_, resetBtn_}) actions->addWidget(b);
+    for (auto* b : {previewBtn_, stopBtn_, keepA_, keepB_, applyBtn_, exportBtn_, resetBtn_}) actions->addWidget(b);
 
     diff_ = new CandidateDiffModel(this);
     compare_ = makeTable(diff_, "generatorCompare", tr("Candidate A/B metric comparison"), this);
@@ -270,7 +273,8 @@ GeneratorBrowserPanel::GeneratorBrowserPanel(StudioDocument* doc, const QString&
     connect(seed_, &QSpinBox::valueChanged, this, [this](int v) {
         if (!selected_.isEmpty() && pin_->isChecked()) { pins_[selected_.toStdString()] = static_cast<std::uint64_t>(v); savePins(); }
     });
-    connect(previewBtn_, &QPushButton::clicked, this, [this] { previewNow(); });
+    connect(previewBtn_, &QPushButton::clicked, this, [this] { startPreview(); });
+    connect(stopBtn_, &QPushButton::clicked, this, &GeneratorBrowserPanel::stopPreview);
     connect(keepA_, &QPushButton::clicked, this, [this] { keepCandidate(0); });
     connect(keepB_, &QPushButton::clicked, this, [this] { keepCandidate(1); });
     connect(applyBtn_, &QPushButton::clicked, this, [this] { applyNow(); });
@@ -293,6 +297,12 @@ GeneratorBrowserPanel::GeneratorBrowserPanel(StudioDocument* doc, const QString&
     }
 
     updateActions();
+}
+
+GeneratorBrowserPanel::~GeneratorBrowserPanel() {
+    ++previewNumber_;
+    previewWorker_.clear();
+    previewWorker_.waitForDone();  // the worker uses this panel until it has handed over its result
 }
 
 QString GeneratorBrowserPanel::statusText() const { return status_->text(); }
@@ -335,6 +345,7 @@ bool GeneratorBrowserPanel::selectStrategy(const QString& id) {
 void GeneratorBrowserPanel::showStrategy(const QString& id) {
     selected_ = id;
     preview_.reset();
+    if (giveUpPreview()) setStatus(tr("Preview discarded."));
     auto info = gen::GeneratorRegistry::builtin().info(id.toStdString());
     if (id.isEmpty() || !info) {
         details_->clear();
@@ -427,14 +438,47 @@ gen::PreviewRequest GeneratorBrowserPanel::currentRequest() const {
     return r;
 }
 
-bool GeneratorBrowserPanel::previewNow() {
+bool GeneratorBrowserPanel::giveUpPreview() {
+    ++previewNumber_;
+    previewWorker_.clear();  // what has not begun is never computed
+    return std::exchange(previewRunning_, false);
+}
+
+bool GeneratorBrowserPanel::startPreview() {
+    giveUpPreview();
     preview_.reset();
     if (selected_.isEmpty()) { setStatus(tr("Select a strategy first.")); updateActions(); return false; }
-    auto p = gen::previewStrategy(currentRequest(), gen::contextFromComposition(doc_->comp()));
+    const std::uint64_t number = previewNumber_;
+    previewRunning_ = true;
+    setStatus(tr("Previewing %1...").arg(selected_));
+    updateActions();
+    previewWorker_.start([this, number, run = previewFunction_, request = currentRequest(), context = gen::contextFromComposition(doc_->comp())] {
+        if (number != previewNumber_) return;
+        auto result = run ? run(request, context) : gen::previewStrategy(request, context);
+        QMetaObject::invokeMethod(this, [this, number, result = std::move(result)] { showPreviewResult(number, result); }, Qt::QueuedConnection);
+    });
+    return true;
+}
+
+void GeneratorBrowserPanel::stopPreview() {
+    if (giveUpPreview()) setStatus(tr("Preview discarded."));
+    updateActions();
+}
+
+bool GeneratorBrowserPanel::previewNow() {
+    if (!startPreview()) return false;
+    previewWorker_.waitForDone();
+    QCoreApplication::sendPostedEvents(this, QEvent::MetaCall);  // the result that the worker handed over
+    return preview_.has_value();
+}
+
+void GeneratorBrowserPanel::showPreviewResult(std::uint64_t number, const Result<gen::StrategyPreview>& p) {
+    if (number != previewNumber_) return;  // given up: never shown
+    previewRunning_ = false;
     if (!p) {
         setStatus(tr("Preview refused: [%1] %2").arg(qs(p.error().code), qs(p.error().message)));
         updateActions();
-        return false;
+        return;
     }
     preview_ = p.value();
     setStatus(tr("Preview of %1 (seed %2): %3 notes, sha256 %4 - the document is unchanged.")
@@ -443,7 +487,6 @@ bool GeneratorBrowserPanel::previewNow() {
                   .arg(static_cast<qulonglong>(preview_->notes.size()))
                   .arg(qs(preview_->fingerprint)));
     updateActions();
-    return true;
 }
 
 bool GeneratorBrowserPanel::keepCandidate(int slot) {
@@ -526,6 +569,7 @@ void GeneratorBrowserPanel::savePins() {
 void GeneratorBrowserPanel::updateActions() {
     const bool has = !selected_.isEmpty();
     previewBtn_->setEnabled(has);
+    stopBtn_->setEnabled(previewRunning_);
     resetBtn_->setEnabled(has);
     pin_->setEnabled(has);
     const bool pv = preview_.has_value();
@@ -538,7 +582,7 @@ void GeneratorBrowserPanel::updateActions() {
 bool GeneratorBrowserPanel::eventFilter(QObject* watched, QEvent* event) {
     if (watched == table_ && event->type() == QEvent::KeyPress) {
         const auto* k = static_cast<QKeyEvent*>(event);
-        if (k->key() == Qt::Key_Return || k->key() == Qt::Key_Enter) { previewNow(); return true; }
+        if (k->key() == Qt::Key_Return || k->key() == Qt::Key_Enter) { startPreview(); return true; }
     }
     return QWidget::eventFilter(watched, event);
 }
