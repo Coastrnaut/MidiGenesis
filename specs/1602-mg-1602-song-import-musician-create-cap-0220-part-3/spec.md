@@ -8,6 +8,17 @@
 Markers of a MIDI file become sections. Files of other programs often have none; then the song has no sections, and it never has chords, because a MIDI
 file has no common way to name them. The section and harmony tools then have nothing to work with.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Is the estimate also offered after the import, for the open song? → A: No; only with the import
+- Q: What removes the mark? → A: Setting the symbol, also to the same one; moving or locking does not
+- Q: Does the file menu's import estimate? → A: No; the panel "Develop an idea" and the command line offer the choice
+- Q: Are inversions named? → A: No; every estimated chord is in root position
+
 ## User Scenarios & Testing
 
 ### User Story 1 - Get a first map (Priority: P1)
