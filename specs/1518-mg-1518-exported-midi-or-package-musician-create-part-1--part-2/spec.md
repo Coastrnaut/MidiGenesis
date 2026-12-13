@@ -10,6 +10,13 @@ the check of the plan said so.
 
 ## Clarifications
 
+### Session 2026-12-13
+
+- Q: Which note is "the voice" when a chord doubles a tone? -> A: The highest one. Lower doubles stay where they are.
+- Q: What if the voicing leaves the range or lands on a note that still sounds? -> A: The same shape is tried an octave higher, then an octave
+  lower; if neither fits, the chord stays as it was.
+- Q: Which parts follow it? -> A: Parts that play chords. Leads, winds, brass, bass and drums do not.
+
 ## User Scenarios & Testing
 
 ### User Story 1 - The chords sound as the plan says (Priority: P1)
@@ -40,7 +47,7 @@ A musician writes VOICING DROP2 and hears open, guitar-like chords instead of cl
 
 - Fewer than three different notes at a time, such as an arpeggio: unchanged.
 - A doubled note: the highest of the doubles is the voice, the others stay where they are.
-- A chord that does not fit the range: tried an octave higher, else left as it was.
+- A chord that does not fit the range: tried an octave higher, then an octave lower, else left as it was.
 
 ## Requirements
 
@@ -51,7 +58,8 @@ A musician writes VOICING DROP2 and hears open, guitar-like chords instead of cl
   OPEN the second voice from the bottom an octave up; DROP2 and DROP3 the second and third voice from the top an octave down (DROP3 of three
   voices as DROP2); SPREAD the lowest voice an octave down.
 - **FR-002**: The number, starts, lengths and velocities of the notes MUST NOT change by it.
-- **FR-003**: Every note MUST stay in the range of its track; a chord that does not fit MUST stay as it was.
+- **FR-003**: Every note MUST stay in the range of its track and MUST NOT fall on a note of the track that still sounds; the shape is tried as
+  it is, an octave higher and an octave lower, and a chord that fits in none of them MUST stay as it was.
 - **FR-004**: A plan without VOICING MUST give the same notes and the same hash as before.
 - **FR-005**: The warning that VOICING has no effect MUST appear when no chord was changed or found in the named voicing, and otherwise not.
 - **FR-006**: The notes of a CADENCE goal and locked notes MUST win over the voicing.
