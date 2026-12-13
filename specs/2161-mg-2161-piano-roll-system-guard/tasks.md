@@ -20,7 +20,7 @@
 
 ## Phase 3: Checks
 
-- [ ] T007 Compile mg_gui, test_layered_roll_move and engine_overlap_check, warnings as errors
+- [X] T007 Compile mg_gui, test_layered_roll_move and engine_overlap_check, warnings as errors
 - [ ] T008 Run the tests and fill the engine list from the first run (run deferred to the final test run)
 
 ## Dependencies
