@@ -446,8 +446,8 @@ std::map<std::string, std::string> songRow(const std::string& index, const std::
     return {};
 }
 
-// MG-3154: two different songs under one arm, unit and seed are both kept and listed, and a second run at the same
-// time leaves every file of the first as it was. RE-024..RE-027 are new here (the converted script had no such check).
+// MG-3154: two different songs under one arm, unit and seed, and the first one again, are all kept and listed, and a second run at the same
+// time leaves every file of the first as it was. RE-024..RE-028 are new here (the converted script had no such check).
 // `side` names the runner: "old" is the older Python version, "new" the subject.
 void checkKeptSongs(const Planted& pl, const std::string& side, const Tree& first) {
     const std::string label = "routes, " + side + " runner: ";
@@ -455,9 +455,11 @@ void checkKeptSongs(const Planted& pl, const std::string& side, const Tree& firs
     const std::string one = get(first, run + "/songs/A/u1_s7.mid"), two = get(first, run + "/songs/A/u1_s7_2.mid");
     expect(startsWith(one, "MThd") && two == one + std::string(1, '\0'), "RE-024",
            label + "the second song of one name changed the first, or is not kept as it was");
+    const std::string three = get(first, run + "/songs/A/u1_s7_3.mid");
+    expect(!three.empty() && three == one, "RE-028", label + "the same song under one name a third time is not kept beside the others");
     const std::string index = get(first, run + "/songs/index.csv");
     struct Want { const char* file; const std::string& bytes; const char* model; };
-    for (const Want& w : {Want{"A/u1_s7.mid", one, "m"}, Want{"A/u1_s7_2.mid", two, ""}}) {
+    for (const Want& w : {Want{"A/u1_s7.mid", one, "m"}, Want{"A/u1_s7_2.mid", two, ""}, Want{"A/u1_s7_3.mid", three, ""}}) {
         auto row = songRow(index, w.file);
         expect(row["kind"] == "midi" && row["experiment"] == "E93" && row["arm"] == "A" && row["unit"] == "u1" &&
                    row["seed"] == "7" && row["model"] == w.model && row["sha256"] == mgh::sha256Hex(w.bytes),
