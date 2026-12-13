@@ -129,8 +129,8 @@ unblock MG-1147 and MG-1149, then US7 (MG-1153), US8, US9 and qualification.
 
 ## Phase 18: last list before the merge (2026-12-12)
 
-- [ ] T050 In the two answer readers: the output count of a stream only from its closing message; an unusable cache count makes the usage not reported; cases in `usageNeedsBothCounts` of both tests (written, not run) (FR-027)
-- [ ] T051 In `rv`: `--checkpoint` also for paid bench and aisong runs, one check before the authorization; test `paidRunsNeedACheckpoint` in tests/qt/test_real_validation_authz.cpp (written, not run) (FR-022)
-- [ ] T052 In `rv`: the next step of the three refusals (FR-032); `--reconcile-spend` without a journal file, with a case in slot `reconcile` (written, not run) (FR-024)
-- [ ] T053 In src/ai/keys/key_ring.cpp: the ledger is on the disk before it replaces the old one (MG-871 amendment 001)
-- [ ] T054 One line in docs/guides/privacy-security.md: no key changes during a paid run
+- [x] T050 In the two answer readers: the output count of a stream only from its closing message; an unusable cache count makes the usage not reported; cases in `usageNeedsBothCounts` of both tests (written, not run) (FR-027)
+- [x] T051 In `rv`: `--checkpoint` also for paid bench and aisong runs, one check before the authorization; test `paidRunsNeedACheckpoint` in tests/qt/test_real_validation_authz.cpp (written, not run) (FR-022)
+- [x] T052 In `rv`: the next step of the three refusals (FR-032); `--reconcile-spend` without a journal file, with a case in slot `reconcile` (written, not run) (FR-024)
+- [x] T053 In src/ai/keys/key_ring.cpp: the ledger is on the disk before it replaces the old one (MG-871 amendment 001)
+- [x] T054 One line in docs/guides/privacy-security.md: no key changes during a paid run
