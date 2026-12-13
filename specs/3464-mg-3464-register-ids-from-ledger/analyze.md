@@ -16,3 +16,8 @@ Checked again after the code was written.
 
 Checklist: 9 of 9 and 16 of 16 items read again against the spec, contract and research; all met. CHK009 (a named case
 for each new behaviour) holds for the list in FR-007; whether the cases are there is read under converge.
+
+Analysis: 7 of 7 requirements and 4 of 4 success criteria have a task. The numbers of the spec hold today: 3531
+features up to MG-3537, the gap is MG-994 to MG-999, MG-1140 is there, and no id has a letter behind its number, so
+the form the data model names leaves nothing out. Lines 137 to 993 without a gap, as research D5 says. No finding;
+T010 is the test run.
