@@ -140,6 +140,7 @@ struct ComparisonResult {
 struct BenchReport {
     BenchConfig config;
     std::string promptSet, promptSha256;
+    std::string catalogVersion;  // mutation operators of the refined arms; empty in older reports, which do not name it
     int prompts = 0;
     std::vector<Cell> cells;
     std::vector<ComparisonResult> comparisons;

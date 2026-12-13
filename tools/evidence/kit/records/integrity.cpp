@@ -167,6 +167,26 @@ Outcome verifyBundle(const std::string& folder) {
     return finish(r, check.findings);
 }
 
+// The names in the folder of the artifacts, in order. One with a sealed name is counted in `skipped`; one that links out of
+// the run folder is refused. A run that stopped early has no such folder.
+std::vector<std::string> artifactNames(const fs::path& folder, const fs::path& realRoot, int& skipped) {
+    std::vector<std::string> names;
+    std::error_code ec;
+    if (!fs::exists(folder, ec)) return names;
+    for (auto it = fs::directory_iterator(folder, ec); !ec && it != fs::directory_iterator(); it.increment(ec)) {
+        const std::string name = pathToUtf8(it->path().filename());
+        if (hasSealedName(name)) {
+            ++skipped;
+            continue;
+        }
+        realPlace(it->path(), name, realRoot);
+        names.push_back(name);
+    }
+    if (ec) throw EvidenceError(kExitIo, "evidence.io.list", "cannot list the artifacts of the run");
+    std::sort(names.begin(), names.end());
+    return names;
+}
+
 }  // namespace
 
 Command verifyCommand() {
@@ -268,11 +288,17 @@ Command recoverCommand() {
     c.usage = "--run-dir DIR";
     c.valueOptions = {"run-dir"};
     c.run = [](const Args& a) {
-        const fs::path dir = pathFromUtf8(need(a, "run-dir"));
+        const std::string runFolder = need(a, "run-dir");
+        refuseSealedName(runFolder);
+        const fs::path dir = pathFromUtf8(runFolder);
+        // MG-1506: where everything really lies is known before anything is opened or written.
+        const fs::path realRoot = realPlace(dir, "the folder");
+        for (const char* name : {"attempts.jsonl", "index.csv", "artifacts"}) realPlace(dir / name, name, realRoot);
+        int skipped = 0;  // artifacts and attempts with a sealed name; they are counted, never named
+        const std::vector<std::string> artifacts = artifactNames(dir / "artifacts", realRoot, skipped);
         const Ledger L = readLedger(dir);
         std::set<std::string> indexed;
         for (const auto& r : readIndex(dir / "index.csv")) indexed.insert(r.path);
-        std::error_code ec;
         mg::Json out = mg::Json::array();
         std::string append;
         for (const auto& at : L.attempts) {
@@ -280,11 +306,14 @@ Command recoverCommand() {
             bool started = false;
             for (const auto& l : at.lines) started = started || l.doc["status"].asString() == "started";
             if (!started && L.invalidLines.size() == 0) continue;  // planned only: never entered; a resumed run runs it
+            if (hasSealedName(at.id) || hasSealedName(at.unit) || hasSealedName(at.retryOf)) {
+                ++skipped;
+                continue;
+            }
             std::string stoppedAt = "artifact", artifact;
-            for (const auto& e : fs::directory_iterator(dir / "artifacts", ec)) {
-                const std::string name = pathToUtf8(e.path().filename());
-                if (name.rfind(at.id + "-", 0) != 0) continue;
-                if (e.path().extension() == ".part") {
+            for (const std::string& name : artifacts) {
+                if (!name.starts_with(at.id + "-")) continue;
+                if (name.ends_with(".part")) {
                     stoppedAt = "artifact";
                     artifact = name;
                     break;
@@ -317,8 +346,14 @@ Command recoverCommand() {
         }
         mg::Json r = mg::Json::object();
         r["schema"] = "mg.kit.recover/1";
+        mg::Json invalid = mg::Json::array();
+        for (const auto& bad : L.invalidLines.asArray()) {
+            if (hasSealedName(bad["attempt_id"].asString())) ++skipped;
+            else invalid.push(bad);
+        }
         r["incomplete"] = out;
-        r["invalid_lines"] = L.invalidLines;
+        r["invalid_lines"] = invalid;
+        r["skipped"] = skipped;
         r["tool_version"] = toolVersion();
         return Outcome::ok(r);
     };

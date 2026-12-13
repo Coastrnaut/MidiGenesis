@@ -775,6 +775,7 @@ Result<BenchReport> runBenchmark(const PromptSet& set, const BenchConfig& cfg, c
     r.config = cfg;
     r.promptSet = set.set;
     r.promptSha256 = set.sha256;
+    r.catalogVersion = evo::kMutationCatalogVersion;
     const std::size_t n = cfg.maxPrompts > 0 ? std::min<std::size_t>(static_cast<std::size_t>(cfg.maxPrompts), set.prompts.size()) : set.prompts.size();
     r.prompts = static_cast<int>(n);
     for (std::size_t i = 0; i < n; ++i)
@@ -813,6 +814,7 @@ Json reportToJson(const BenchReport& r) {
     ps["sha256"] = r.promptSha256;
     ps["prompts"] = r.prompts;
     j["prompt_set"] = ps;
+    if (!r.catalogVersion.empty()) j["catalog_version"] = r.catalogVersion;
     Json arms = Json::object();
     arms["A0"] = "round-1 path: prompt compiler -> algorithmic planner -> song request -> composeSong";
     arms["A1"] = "A2 followed by offline critique-guided refinement (MG-281) with the shared proposal budget";
@@ -1061,6 +1063,7 @@ Result<BenchReport> reportFromJson(const Json& j) {
     if (auto st = validateConfig(r.config); !st) return bad(st.error().message);
     r.promptSet = j["prompt_set"]["set"].asString();
     r.promptSha256 = j["prompt_set"]["sha256"].asString();
+    r.catalogVersion = j["catalog_version"].asString();
     r.prompts = static_cast<int>(j["prompt_set"]["prompts"].asInt());
     if (r.promptSet != "tuning" && r.promptSet != "holdout") return bad("unknown prompt set");
     if (!j["cells"].isArray()) return bad("cells missing");
