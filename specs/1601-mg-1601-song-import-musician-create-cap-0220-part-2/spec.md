@@ -9,6 +9,16 @@ The MIDI reader has fixed limits: 64 MiB for a file, 256 tracks, 4,000,000 event
 of 2^40 ticks. A file over a limit is refused with "exceeds size limit", without the two numbers. In the Studio the person reads only "is not a standard
 MIDI file", which is not true for such a file.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: What does the message say when the true number is not known? → A: "more than" the limit; the reader stops there
+- Q: Which files does the time hold for? → A: 200,000 notes in 16 tracks, about 2 MB
+- Q: Does the plain reader change too? → A: Only the text of these refusals; codes and limits stay
+
 ## User Scenarios & Testing
 
 ### User Story 1 - Know why a file is refused (Priority: P1)
