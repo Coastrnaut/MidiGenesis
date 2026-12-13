@@ -1296,7 +1296,8 @@ int checkOneSidedAdditionsStayAsTheyWere() {
     note(expected, 0, 2).pitch = 33;
     for (const bool addedHere : {true, false}) {
         const StagedMerge staged = addedHere ? mergeOf(base, added, edited) : mergeOf(base, edited, added);
-        CHECK(staged.clean() && staged.renumbered.empty() && staged.numbers.empty() && staged.proposed.score == expected);
+        CHECK(staged.clean() && staged.renumbered.empty() && staged.numbers.empty());
+        CHECK(envelopeHash(staged.proposed) == envelopeHash(env(expected)));
     }
     return 0;
 }
@@ -1332,7 +1333,7 @@ int checkSameTrackInBoth() {
     addTrack(first, "Organ", 6, 60, 5);
     addTrack(second, "Organ", 6, 60, 5);
     const StagedMerge equal = mergeOf(start, first, second);
-    CHECK(equal.clean() && equal.numbers.empty() && equal.proposed.score == first);
+    CHECK(equal.clean() && equal.numbers.empty() && envelopeHash(equal.proposed) == envelopeHash(env(first)));
     note(second, 2, 3).pitch = 99;  // one note is different
     const StagedMerge two = mergeOf(start, first, second);
     CHECK(two.clean() && two.proposed.score.tracks.size() == 4 && eachNumberOnce(two.proposed.score));
