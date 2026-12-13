@@ -25,14 +25,14 @@ namespace mg::ws {
 inline constexpr const char* kRecoveredBranchName = "recovered-journal";
 inline constexpr std::size_t kMaxReportedDrops = 200;
 
-enum class LegacyFormat { Project, Midi, Mgl, Journal };
-std::string_view legacyFormatName(LegacyFormat f);  // mgproj | midi | mgl | journal
+enum class LegacyFormat { Project, Midi, Mgl, Journal, SongText };
+std::string_view legacyFormatName(LegacyFormat f);  // mgproj | midi | mgl | journal | songtext
 std::optional<LegacyFormat> legacyFormatFromName(std::string_view name);
-// By extension (case-insensitive): .mgproj, .mid/.midi, .mgl/.json. A journal is never inferred.
+// By extension (case-insensitive): .mgproj, .mid/.midi, .mgl/.json, .txt (a song text, MG-3545). A journal is never inferred.
 std::optional<LegacyFormat> legacyFormatForPath(const std::string& path);
 
 struct DroppedItem {
-    std::string where;  // JSON Pointer (project) or importer code (midi.sysex, midi.meta, ...)
+    std::string where;  // JSON Pointer (project) or importer code (midi.sysex, midi.meta, ...), or "line N" (song text)
     std::string what;   // one sentence
 };
 

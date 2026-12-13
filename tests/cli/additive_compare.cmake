@@ -1,0 +1,33 @@
+# MG-3497: `midigenesis additive-compare` prints both groupings role by role and the roles that differ; exit 0 when
+# every role is at its stated places; bad groupings exit 5.
+#   cmake -DEXE=<midigenesis> -P additive_compare.cmake
+cmake_minimum_required(VERSION 3.25)
+if(NOT EXE)
+    message(FATAL_ERROR "additive_compare: pass -DEXE=...")
+endif()
+set(_failures 0)
+macro(fail msg)
+    message("FAIL ${msg}")
+    math(EXPR _failures "${_failures} + 1")
+endmacro()
+execute_process(COMMAND "${EXE}" additive-compare --groups 3+2+2 --with 2+2+3 --hats-per-unit 2 --bars 2
+                OUTPUT_VARIABLE _out ERROR_VARIABLE _err RESULT_VARIABLE _rc)
+if(NOT _rc EQUAL 0)
+    fail("3+2+2 vs 2+2+3 exit ${_rc}: ${_err}")
+endif()
+foreach(_want "groups 3+2+2: kicks=6 kick_accents=6 snares=2 hats=28" "with 2+2+3: kicks=6" "kick: stated eighths 1,4,6; placed 1,4,6 (as stated)"
+              "kick: stated eighths 1,3,5; placed 1,3,5 (as stated)" "differ: kick,snare,hats")
+    string(FIND "${_out}" "${_want}" _at)
+    if(_at EQUAL -1)
+        fail("output lacks '${_want}':\n${_out}")
+    endif()
+endforeach()
+execute_process(COMMAND "${EXE}" additive-compare --groups 3+2+2 --with 2+2 OUTPUT_QUIET ERROR_QUIET RESULT_VARIABLE _rc2)
+execute_process(COMMAND "${EXE}" additive-compare --groups 3+x --with 2+2 OUTPUT_QUIET ERROR_QUIET RESULT_VARIABLE _rc3)
+if(NOT _rc2 EQUAL 5 OR NOT _rc3 EQUAL 5)
+    fail("bad groupings exit ${_rc2}/${_rc3} (want 5)")
+endif()
+if(_failures GREATER 0)
+    message(FATAL_ERROR "additive_compare: ${_failures} failure(s)")
+endif()
+message("additive_compare: OK")

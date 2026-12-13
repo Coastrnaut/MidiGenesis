@@ -51,11 +51,11 @@ machine-readable document.
 ## Importing legacy songs (MG-333)
 
 ```text
-midigenesis_ws import [SOURCE] --into DIR [--journal FILE] [--format mgproj|midi|mgl] [--title TEXT] [--seed N] [--json]
+midigenesis_ws import [SOURCE] --into DIR [--journal FILE] [--format mgproj|midi|mgl|songtext] [--title TEXT] [--seed N] [--json]
 ```
 
-- SOURCE is a v1 `.mgproj` project, a `.mid`/`.midi` file or an MGL plan (`.mgl` text or `.json`). The format comes
-  from the extension unless `--format` is given.
+- SOURCE is a v1 `.mgproj` project, a `.mid`/`.midi` file, an MGL plan (`.mgl` text or `.json`) or a song text (`.txt`,
+  the line format of the 26-track songs, MG-3545). The format comes from the extension unless `--format` is given.
 - `--journal` adds the old studio's recovery journal (`recovery.mgj`): its last complete snapshot becomes the draft
   branch `recovered-journal` next to the imported project (compare and decide; nothing is merged). A journal alone
   becomes the main version.
@@ -72,6 +72,7 @@ What is not imported (listed in the report under "not imported"):
 | `.mgproj` v1 | any field the score model does not read, by JSON Pointer path (for example `/tracks/0/colour`) |
 | MIDI | SysEx messages, unsupported meta events, note-offs without a note-on, markers and keys that cannot be used (MG-830: markers become sections and key signatures of any track become the key or key changes; the rest is listed as `import.marker_unused`, `import.key_conflict`, `import.key_unsupported`, `import.key_text_ignored`); dangling note-ons are closed at the track end; importer warnings are listed |
 | MGL | nothing (the plan is kept attached); compile warnings are listed |
+| Song text | every line that cannot be read, with its number and the reason; at most 200 are listed, then their count. Remarks, for example about a pattern that is never used, are listed as warnings |
 | Journal | earlier snapshots and a torn tail |
 | All | v1 undo history (never saved), journal timestamps, folder paths |
 

@@ -1,0 +1,27 @@
+SONG "Planted mistakes"
+TEMPO 9000
+KEY A B C H
+SOUND TUBA 58
+LAYER SUB above BASS
+PAT good BASS
+G X.X. X.X. : A1
+PAT good BASS
+PAT beat KIT
+kick X...X...
+gong X...
+snare ..Q.
+PAT lead LEAD
+M A4 4 H4 4
+M A4 4 C5
+S A4 . B4 (
+N 1:1:A4:90 2:1:Z4:90 3:1:B4:90
+G X.X. : A4 B4 C5
+DANCE now
+SECTION "Verse"
+SECTION "Verse" bars=2
+1-2 good, beat, lost
+3 beat
+1 beat loudly
+1-2 mute TUBA
+1 beat up=high, good
+END OF SONG

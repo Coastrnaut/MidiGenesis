@@ -1,0 +1,85 @@
+// Invented for the test of MG-3545. It names its own parts, as the older format does.
+SONG "Night Shift"
+TEMPO 100
+METRE 4/4
+KEY A B C D E F G
+PART CHUG guitar open=30 pan=100 vol=99
+PART BELL notes program=14 vol=80
+PART WASH notes program=89 pan=50
+PART HITS anvil
+PART DRUMKIT drums kit=25
+PART LD notes program=81
+PART CLOCK notes program=38
+
+PAT chug CHUG
+G X.X. x.x. O--- ---- : A1 A1 C2 C2 A1+
+N 2.5:0.3:A1:90 6:1.5:E2,A2:100
+PAT bell BELL
+M @95 A5 3 r 1 E5! 4 @70 [C5 E5 G5]~ 8
+SWELL 1 40 > 120 16
+CC 1 1 0 > 90 16
+BEND 9 0 > -2 4
+PAT wash WASH len=3.8
+M [A3 C4 E4] 16
+M [F3 A3 C4] 16
+DIP 5 -1 4
+PUMP 50
+PAT clock CLOCK unit=4/3
+S (A2 . A3 E3)x3
+PAT clockHigh = clock len=0.5
+PAT lead LD
+M A4 6 C5 2 B4o 4 G4m 4
+M E5M/ 8 D5\ 8
+M C5++ 16
+PAT drone DRONE
+M A1 32
+PAT rise RISE
+M C4 16
+PAT stab STAB
+G X-..x..o g...O--- : C4m C4m C4m C4m A3M
+PAT piano PIANO
+M A4 1.5 C5 1.5 E5 1 A5 12
+PAT strings STRINGS
+M A3 16
+M E4 16
+PAT clean CLEAN
+M A3 4 E4 4 A4 4 E4 4
+PAT choir CHOIR
+M A4 32
+PAT seq SEQ
+S A1 . A1*2 | C2 . E2! . | A1 A1 . . | G1 . E1 .
+PAT arp ARP
+S (A4 C5 E5 A5)x4
+PAT kit DRUMKIT
+kick X...X...X...X...
+rim ....X.......X..g
+BAR 2
+kick X...X...X.X.X.X.
+crash X...............
+N 3:0.5:tom1,ride:90 4.5:0.5:vibra:80
+PAT hits HITS
+A A... .... a... .f..
+
+SECTION Opening bars=4
+1-4 wash, clock loop
+1-2 drone
+3-4 choir
+4 rise
+3-4 ARP from PAD up=12 later=2 len=0.5 vel=-10 top=1
+SECTION "Verse one" bars=4
+1-4 chug, kit, bell
+1-4 seq, stab skip=2
+3-4 clean
+3-4 piano once
+4:13-16 mute DRUMKIT CHUG
+SECTION "Chorus" bars=4
+1-4 lead, kit, hits, strings
+1-4 arp fade=40>100
+2-4 clockHigh up=12
+1-4 seq
+4:9 mute ALL
+SECTION "Outro" bars=2
+1-2 wash
+1-2 PIANO from PAD steps=2 max=99 min=1
+TEMPO 1-2 100 > 50
+END OF SONG

@@ -207,6 +207,7 @@ StaleFacts g_stale;
 class TestDevelopIdeaTaskPath : public QObject {
     Q_OBJECT
 private slots:
+    void songTextOpened();
     void staleAcceptRefused();  // first: its measured facts go into the developIdea task log
     void developIdea();
     void importRefusals();
@@ -421,6 +422,47 @@ void TestDevelopIdeaTaskPath::importRefusals() {
     QVERIFY(!st.ok() && st.error().code == "import.cancelled");
     QCOMPARE(edit::canonicalEventHash(doc->comp()), before);
     QCOMPARE(doc->revisionToken(), token);
+}
+
+// MG-3545: File > Import MIDI (and File > Open) read a song text; the lines that could not be read are listed, and one undo brings the
+// song before back.
+void TestDevelopIdeaTaskPath::songTextOpened() {
+    QTemporaryDir d, files;
+    const QString path = files.filePath("source.txt");
+    {
+        QFile f(path);
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write("SONG \"Made up\"\nTEMPO 100\nMETRE 4/4\nPAT beat KIT\nkick X...X...\ngong X...\nSECTION \"Verse\" bars=2\n1-2 beat\nEND OF SONG\n");
+    }
+    MainWindow w(opts(d));
+    showActive(w);
+    StudioDocument* doc = w.document();
+    const std::string before = edit::canonicalEventHash(doc->comp());
+    QVERIFY(w.importMidiFile(path).ok());
+    QCOMPARE(doc->comp().tracks.size(), std::size_t(26));
+    QCOMPARE(doc->comp().sections.size(), std::size_t(1));
+    QVERIFY(w.statusBar()->currentMessage().contains("source.txt") && !w.statusBar()->currentMessage().contains(files.path()));
+    auto* report = w.findChild<QMessageBox*>(QStringLiteral("songTextReport"));
+    QVERIFY(report && report->detailedText().contains("line 6") && !report->detailedText().contains("line 5"));
+    report->close();
+    const QString tip = w.statusBar()->toolTip();
+    QVERIFY(tip.contains("line 6") && tip.count(QLatin1Char('\n')) <= 10);
+    doc->undo();
+    QCOMPARE(edit::canonicalEventHash(doc->comp()), before);
+
+    // Save never writes an opened song text, or an imported MIDI file, over the project that was open before.
+    const QString project = files.filePath("a.mgproj"), hook = files.filePath("idea.mid");
+    const auto bytes = midi::writeSmf(midi::compositionToSmf(hookComposition()));
+    QFile f(hook);
+    QVERIFY(f.open(QIODevice::WriteOnly));
+    f.write(reinterpret_cast<const char*>(bytes.data()), static_cast<qint64>(bytes.size()));
+    f.close();
+    for (const QString& other : {path, hook}) {
+        QVERIFY(doc->save(project).ok());
+        QCOMPARE(doc->path(), project);
+        QVERIFY(w.importMidiFile(other).ok());
+        QVERIFY(doc->path().isEmpty());
+    }
 }
 
 void TestDevelopIdeaTaskPath::staleAcceptRefused() {

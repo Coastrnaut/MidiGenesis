@@ -5,8 +5,9 @@
 // This program starts no process. The driver tests/governance/repo_structure/removed_pages.cmake runs it twice:
 //   mg_repo_check removed-pages [--root DIR] --queries FILE    writes one line `<commit>:<path>` for each page
 //   mg_repo_check removed-pages [--root DIR] --objects FILE    compares the answers of `git cat-file --batch-check`
-// Rows whose blob column is `-` are pages that stayed. A missing commit or page is a defect, never a skip: the history
-// must be complete (CI checks out with fetch-depth 0).
+// Rows whose blob column is `-` are pages that stayed. A missing commit or page is a defect. In a shallow clone the
+// driver does not compare at all and the test shows as skipped. Two pages name a commit that only the branch
+// research/paper holds (4dfaf356b): opportunities-b.md and paper-code-mismatches.md, whose last text was never here.
 // Exit 0 no defects, 1 defects, 2 input error.
 #include <algorithm>
 #include <iostream>
@@ -28,7 +29,7 @@ const std::vector<Table> kTables = {
     {kCleanup + "amendments/003-pages.tsv", -1, 4},
     {kCleanup + "amendments/004-pages.tsv", -1, 4},
     {kCleanup + "amendments/006-pages.tsv", 1, 3},
-    {"specs/1099-mg-1099-documentation-consolidation-below-40-docs/removed-lab-files.tsv", 5, 3}};
+    {"specs/1099-mg-1099-documentation-consolidation-below-40-docs/removed-lab-files.tsv", 7, 3}};
 
 struct Page {
     std::string table;
@@ -136,7 +137,7 @@ void selfTest(Cases& c, const Context&) {
     t.write(kTables[0].path, head + "docs/a.md\tMG-1\tretire\tgone\tsum\t" + blob + "\ndocs/b.md\t-\tkeep\tstays\t-\t-\n");
     for (std::size_t i = 1; i < 4; ++i) t.write(kTables[i].path, head);
     t.write(kTables[4].path, "# pages\ndocs/c.md\t" + other + "\tsum\t" + blob2 + "\n");
-    t.write(kTables[5].path, "path\tgroup\tone\ttwo\tsame\tcommit\tlast\n");
+    t.write(kTables[5].path, "path\tgroup\tone\ttwo\tsame\tcommit\tlast\tuse\n");
     auto runWith = [&](std::vector<std::string> args) {
         Context k;
         k.root = t.root();

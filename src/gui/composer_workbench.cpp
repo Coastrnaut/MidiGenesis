@@ -19,6 +19,7 @@
 #include <climits>
 
 #include "editors.h"
+#include "midigenesis/export/fluidsynth.h"
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mgl/harmony.h"
 #include "midigenesis/qt/transport.h"
@@ -261,7 +262,9 @@ bool ComposerWorkbench::loadPlanText(const QString& text, std::uint64_t seed) {
     compareView_->clear();
     opsView_->clear();
     lastError_.clear();
-    setStatus(tr("Plan loaded (one undo step)."));
+    QString loaded = tr("Plan loaded (one undo step).");
+    if (const std::string shared = exporter::channelConflictText(doc_->comp()); !shared.empty()) loaded += QLatin1Char(' ') + qs(shared);  // MG-3546 amendment 001
+    setStatus(loaded);
     refreshButtons();
     return true;
 }
