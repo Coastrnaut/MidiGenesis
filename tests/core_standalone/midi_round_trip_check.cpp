@@ -101,6 +101,18 @@ int reexport() {
     const Bytes one = exported(withEmpty), two = exported(imported(one)), three = exported(imported(two));
     CHECK(one != two);  // a MIDI file holds nothing of an empty track that an import could keep
     CHECK(two == three);
+
+    // The writer moves the second of two equal starts by a tick. Its end then stands after the end of the higher key.
+    Composition moved = fullSong();
+    moved.tracks = {part(moved, "Pad", TrackRole::Pad, 2, 90, {{{}, 0, 100, 49, 80}, {{}, 0, 480, 49, 70}, {{}, 0, 480, 52, 80}})};
+    const Bytes before = exported(moved), after = exported(imported(before));
+    const Composition x = imported(before), y = imported(after);
+    CHECK(before.size() == after.size() && x.tracks.size() == 1 && y.tracks.size() == 1 && x.tracks[0].notes.size() == 3 && y.tracks[0].notes.size() == 3);
+    for (std::size_t i = 0; i < 3; ++i) {
+        const Note &a = x.tracks[0].notes[i], &b = y.tracks[0].notes[i];
+        CHECK(a.start == b.start && a.duration == b.duration && a.pitch == b.pitch && a.velocity == b.velocity);
+    }
+    CHECK(exported(imported(after)) == after);
     return 0;
 }
 
