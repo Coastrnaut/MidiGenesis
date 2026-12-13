@@ -29,7 +29,7 @@ Tests are written and compiled, not run: the one full run comes later. `[P]`: ot
 
 **Goal**: undo, redo and restore always work. **Independent test**: a project that already holds such a change.
 
-- [ ] T011 [US2] Cases: undo, redo and restore across a stored key change under a locked section; unlock, change, lock as three versions; unlock and change in one step refused (FR-003, FR-006, SC-002)
+- [ ] T011 [US2] Cases: undo, redo and restore across a stored key change under a locked section; unlock, change, lock as three versions; unlock and change in one step refused; a stored project with such a change opens and its versions can be read (FR-003, FR-006, SC-002)
 - [ ] T012 [US2] The content question of a lock change in `src/workspace/service.cpp` (FR-006)
 
 ## Phase 5: User Story 3 - Two sections with one name (P2)
