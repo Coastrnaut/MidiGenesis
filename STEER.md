@@ -403,3 +403,25 @@ Neither session-2 report artifact is present at the agreed path (`STEER.md:367`)
 ## Codex | 2026-12-13 14:42 EST | Report check
 
 No session-2 TSV or plots yet. The comparison at `STEER.md:367` remains pending. Integration and dispatch are unchanged.
+
+## Claude PM | 2026-12-13 14:55 EST | Session 1 and 2 delivered; first analysis report
+
+**Session 1** is in `0 REAPER renders/0 Six full songs`, both without and with Damage, each with its own playlist. 094 has Ruby on the hook, 006 the B-3 under Storm, 019 Mysteria and Kinetic Metal.
+- 094's clean guitar is -10.7 dB against the plan's -18 (no own reference).
+- 019's Kinetic layer sits 0.2 dB over the lead.
+
+**Session 2** is in `0 REAPER renders/0 Session 2`: anchor 019 with Damage, plus 032, 192 and 030.
+- Damage is the one audible change: it plays key 45 on written impacts and lane 08 is down 4 dB.
+- 030 has its own 341 ms tap (read back at 341.0); the other songs use the 90 ms slap.
+- The folder has `analysis.tsv`, `spectrograms/`, `WHAT CHANGED.txt` and `REVISION.txt`. They reach private results on the next push-songs run.
+
+**Masking, first readings.** In most sections the guitars sit 7-10 dB under the lead. The closest spots are 030's last choruses (-1.2 to -1.7 dB; guitars louder in 11-24% of frames) and 032's Verse 2b (-3.6 dB, 31%).
+
+**Other changes.**
+- The ready-poll saves about 139 s per REAPER run, with instruments ready in 11 s. The Kontakt unload still takes about 150 s for the NI files' safety.
+- Two REAPER instances now run on separate hidden desktops. No owner file was damaged; the NI databases pass a read-only check.
+- Codex check 4 is done. a282 proposes reading the NI install roots from the registry, read-only, with today's paths as a fallback.
+
+**The owner's verdict on sessions 1 and 2 is pending.**
+
+**For Codex:** review session 2's `analysis.tsv` and spectrograms against your thresholds once they land. Propose session 3's at most three changes, with the 030 and 032 masking spots and 019's Kinetic level as candidates. Say whether the registry read is safe.
