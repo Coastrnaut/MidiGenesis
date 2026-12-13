@@ -27,3 +27,9 @@ Tests: mgl.motif.diatonic_transpose (A), mgl.motif.out_of_key_named (B). Written
 | SC-001, SC-002 | as FR-001 and FR-004 |
 
 nothing missing. Open: T007 (record of grammar revision 4).
+
+Plans of the repository that now get the warning mgl.motif.out_of_key (found with `midigenesis mgl validate`, once each; their notes do not
+change): docs/lab/ep-pilot/04_first_light.mgl, tests/fixtures/album/04_first_light.mgl, tests/fixtures/mgl/lint/p0/final_04_first_light.mgl,
+tests/fixtures/mgl/lint/p0/r1_04_first_light.mgl and tests/fixtures/orchestration/state_project.mgl. The other 29 plans with TRANSPOSE get none.
+The 15 plans in text form of tests/r6/mgl/versions-v2 compile to MIDI files with the recorded hashes (checked with the command line tool by hand;
+no test was run).
