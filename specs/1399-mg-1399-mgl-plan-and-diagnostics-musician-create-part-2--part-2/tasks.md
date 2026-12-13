@@ -38,3 +38,7 @@ T001 -> T002 -> T003 -> T004 -> T005 -> T006.
 - [X] T016 Cases that compose the songs in tests/core_standalone/tempo_beat_unit_check.cpp (written, not run)
 - [X] T017 Name the intended changes in docs/cli/README.md and docs/lab/reference/guides/workspace-cli.md
 - [X] T018 `--tempo` names the real limits, 40..200 BPM; it said 20..400 and left the refusal to the composer, src/cli_ws/ws_cli.cpp; cases in tests/cli/compose_title_from_brief.cmake (written, not run)
+
+## Phase 6: Convergence (a test for each half)
+
+- [x] T019 cli.compose.title_from_brief: --title over a stated title, a record without text, an empty brief and one that asks to imitate an artist refused with no file changed, and the reference study without options, per FR-002, FR-004 and FR-005 (partial) (written, not run)

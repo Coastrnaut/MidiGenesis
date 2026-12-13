@@ -24,3 +24,12 @@ against one built before the corrections: briefs at 220 and 30 BPM, a brief with
 celtic_jig, a jig with the preset pop and a brief without a preset give the same project files byte for byte; the first two
 now also say that the tempo was moved to the limit. A jig without a preset differs on purpose: 6/8 instead of 4/4. The
 test was compiled, not run.
+
+Read again on 2026-12-13 with the rule that each half of every MUST has a test of its own (all in
+cli.compose.title_from_brief). Covered before: FR-001 both forms of a brief, FR-003 two long briefs with the same
+beginning, FR-004 no composed song with the title of the study. Missing until today, now added: FR-002 that --title
+wins over a stated title (only over a derived one was tested); FR-005 the reference study under its own name and with
+its seven tracks when no option is given; and two edge cases, a record without text and the refusals that write
+nothing. That the notes of the study are unchanged is not compared with a recorded hash in this test; the request for
+it is the untouched default of the workflow (read in ws_cli.cpp). No fault in the code was found. The last case
+composes the whole study and can take a minute. Written, not run.
