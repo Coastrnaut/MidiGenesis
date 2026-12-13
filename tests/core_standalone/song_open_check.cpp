@@ -617,7 +617,7 @@ int releaseNamed() {
     auto file = readSmf(with);
     CHECK(file);
     ImportReport scoring;  // the plain reader of the scoring tools counts, and warns as before
-    CHECK(smfToComposition(*file, scoring) && scoring.releaseVelocities == 3 && !scoring.hasWarning(kReleaseVelocity));
+    CHECK(smfToComposition(file.value(), scoring) && scoring.releaseVelocities == 3 && !scoring.hasWarning(kReleaseVelocity));
 
     const mgtest::ScopedTempDir dir("mg-song-release-");
     CHECK(dir.ok());
