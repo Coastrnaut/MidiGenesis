@@ -143,8 +143,9 @@ std::string padBassReason(const PadBassFinding& f);  // "<code> bar <1-based bar
 // lead 2026-12-12: notes starting elsewhere stay exactly as they were, so a good held chord is not struck again), splits
 // notes longer than 2 bars at 2-bar steps, gives a note that continues a same-pitch run already 2 bars old the nearest
 // other chord tone (else scale pitch) inside [low, high], then re-pitches the last start of each found single-pitch
-// window still left single-pitch, counting held notes as the check does (wholeChord). Starts, durations and
-// velocities kept.
+// window still left single-pitch, counting held notes as the check does (wholeChord). A new pitch is never the pitch of
+// the note that follows it, and the check runs again after each repair (at most 4 rounds) so no stuck line is left or
+// made beside the repaired bars (MG-1544 follow-up, lead 2026-12-13). Starts, durations and velocities kept.
 std::vector<Note> guardPadBassLine(std::vector<Note> notes, const Context& ctx, int startBar, int bars, int low, int high,
                                    bool wholeChord = false);
 // MG-2073: the kicks (GM 35/36) of `drums` in bars [startBar, startBar + bars) follow `bass`: in a bar where the bass

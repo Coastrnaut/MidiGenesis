@@ -119,6 +119,7 @@ private slots:
     void varyRelation();
     void motifFeedsApplyMotif();
     void applyMotifRefusals();
+    void phraseCadenceOnChord();
 };
 
 void TestMcpMelody::toolsRegistered() {
@@ -454,6 +455,23 @@ void TestMcpMelody::applyMotifRefusals() {
     QVERIFY(locked.isError);
     QVERIFY2(locked.text.find("mgl.tx.locked_track") != std::string::npos, locked.text.c_str());
     QVERIFY(s->candidates.empty());
+}
+
+// MG-2037 (lead 2026-12-13): cadence_on_chord is named in the provenance when on, and first_end_reason says why the
+// first ending moved or not. Written, not run.
+void TestMcpMelody::phraseCadenceOnChord() {
+    mgtest::McpWorkspaceFixture f({});
+    const Setting s = kSettings[0];
+    auto on = f.call("melody.phrase", with(base(s, 3, false), {{"bars_each", Json(1)}, {"cadence_on_chord", Json(true)}}));
+    QVERIFY2(!on.isError, on.text.c_str());
+    QVERIFY(on.structured["provenance"]["params"]["cadence_on_chord"].asBool(false));
+    const std::string why = on.structured["first_end_reason"].asString();
+    QVERIFY(why == "moved" || why == "already a chord tone" || why == "no chord under it" || why == "no chord tone within a fifth");
+    QCOMPARE(on.structured["first_end_moved"].asBool(false), why == "moved");
+    auto off = f.call("melody.phrase", with(base(s, 3, false), {{"bars_each", Json(1)}}));
+    QVERIFY2(!off.isError, off.text.c_str());
+    QVERIFY(!off.structured["provenance"]["params"].contains("cadence_on_chord"));
+    QCOMPARE(off.structured["first_end_reason"].asString(), std::string("off"));
 }
 
 MG_QTEST_MAIN(test_mcp_melody, TestMcpMelody)

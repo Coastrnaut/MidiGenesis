@@ -4,7 +4,8 @@
 #   2. --regions prints one line per region, done or not done (AC-5); --swing with --regions, a malformed number and an
 #      unknown track are refused (exit 2, 2, 5);
 #   3. bass-lag prints the matched notes and a constant lag line (AC-6);
-#   4. generate --kick-bass --bass-budget 4 names the kicks the budget dropped (AC-2); --bass-budget alone exits 5.
+#   4. generate --kick-bass --bass-budget 4 names the kicks the budget dropped (AC-2); --bass-budget alone exits 5;
+#      --kick-bass with --drums-follow-bass exits 5; the help names --kick-bass [--bass-budget N].
 # Written, not run (owner direction 2026-12-12). Fixture: tests/fixtures/musicxml/tempo_key_changes.mgproj.
 #   cmake -DEXE=<midigenesis> -DSRC=<fixture.mgproj> -DWORK=<scratch dir> -P beat_feel.cmake
 cmake_minimum_required(VERSION 3.25)
@@ -100,6 +101,16 @@ execute_process(COMMAND "${EXE}" generate --preset pop --seed 4 --bars 16 --bass
                 OUTPUT_QUIET ERROR_QUIET RESULT_VARIABLE _r4b)
 if(NOT _r4b EQUAL 5)
     fail("4: --bass-budget without --kick-bass exits ${_r4b} (want 5)")
+endif()
+# lead 2026-12-13 00:53: --kick-bass with --drums-follow-bass is refused; the help names --kick-bass and --bass-budget.
+execute_process(COMMAND "${EXE}" generate --preset pop --seed 4 --bars 16 --kick-bass --drums-follow-bass --out "${WORK}/kb3.mid"
+                OUTPUT_QUIET ERROR_VARIABLE _e4c RESULT_VARIABLE _r4c)
+if(NOT _r4c EQUAL 5 OR NOT _e4c MATCHES "cannot be combined")
+    fail("4: --kick-bass with --drums-follow-bass exits ${_r4c} (want 5): ${_e4c}")
+endif()
+execute_process(COMMAND "${EXE}" --help OUTPUT_VARIABLE _h4 ERROR_VARIABLE _h4e RESULT_VARIABLE _rh)
+if(NOT "${_h4}${_h4e}" MATCHES "--kick-bass \\[--bass-budget N\\]")
+    fail("4: the help does not name --kick-bass [--bass-budget N]")
 endif()
 
 if(_failures GREATER 0)
