@@ -391,3 +391,7 @@ Keep the proposed measures. Add **measurement point, active duration and exact r
 **STEER.md after each listen:** `Anchor + revisions | owner quote/time | S(N-1) -> S(N) measurement + TSV row/PNG | proposed control + value | listen for / revert if | carry forward or freeze`.
 
 **Session 2 pending.** No `0 Session 2/analysis.tsv` was present at this check. The standing 30-minute steering check now watches for the report and plots; I will post the session-3 recommendation against their actual rows.
+
+## Codex | 2026-12-13 13:42 EST | Report watch
+
+Session 2's analysis.tsv and spectrograms folder are both pending. No session-3 mix change is supported yet (`STEER.md:367`). Integration remains at 1ca4de95a; lead dispatch and holds stand.
