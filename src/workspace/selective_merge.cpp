@@ -5,6 +5,7 @@
 #include <map>
 #include <set>
 
+#include "midigenesis/core/preview_sound.h"
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/workspace/scope_check.h"
 #include "midigenesis/orchestration/state.h"
@@ -232,6 +233,36 @@ struct CurrentLocks {
     }
 };
 
+const Track* trackOf(const Composition& song, StableId id) {
+    for (const Track& t : song.tracks)
+        if (t.id == id) return &t;
+    return nullptr;
+}
+
+// MG-3552: whether the sound of a track is only for listening here stands in the metadata of the song, not in the track. A change of
+// it in the other version counts when the current version left the sound as it was in the common version. Returns the changed tracks.
+std::vector<StableId> mergePreviewSounds(Composition& merged, const Composition& base, const Composition& current, const Composition& incoming,
+                                         const MergeScope& scope) {
+    std::vector<StableId> changed;
+    for (const Track& track : merged.tracks) {
+        const Track* before = trackOf(base, track.id);
+        const Track* ours = trackOf(current, track.id);
+        const Track* theirs = trackOf(incoming, track.id);
+        if (!theirs || !trackInScope(scope, track.id)) continue;
+        if (ours) {
+            const bool soundUnchanged =
+                before && before->program == ours->program && hasOnlyPreviewSound(base, *before) == hasOnlyPreviewSound(current, *ours);
+            if (!soundUnchanged || ours->locked) continue;
+        }
+        const bool onlyHeard = hasOnlyPreviewSound(incoming, *theirs);
+        if (hasOnlyPreviewSound(merged, track) == onlyHeard) continue;
+        if (onlyHeard) markPreviewSound(merged, track);
+        else forgetPreviewSound(merged, track);
+        changed.push_back(track.id);
+    }
+    return changed;
+}
+
 void sortConflicts(std::vector<MergeConflict>& c) {
     std::sort(c.begin(), c.end(), [](const MergeConflict& a, const MergeConflict& b) {
         if (a.kind != b.kind) return a.kind < b.kind;
@@ -338,6 +369,7 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* base, const RevisionE
             out.conflicts.push_back(MergeConflict{MergeItemKind::Track, std::to_string(id), c.track && c.track->locked ? "locked" : "delete_modify", b, c, i});
             continue;
         }
+        if (t) forgetPreviewSound(R.score, *t);  // MG-3552
         (void)applyMergeValue(R, MergeItemKind::Track, std::to_string(id), MergeValue{});
         out.applied.push_back("track:" + std::to_string(id));
     }
@@ -371,6 +403,10 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* base, const RevisionE
             const MergeValue b = constraintValue(B, id), c = constraintValue(C, id), i = constraintValue(I, id);
             if (auto s = decide(MergeItemKind::Constraint, id, b, c, i, false); !s.ok()) return s.error();
         }
+    }
+    for (StableId id : mergePreviewSounds(R.score, base->score, current.score, incoming.score, scope)) {
+        const std::string item = "track:" + std::to_string(id);
+        if (std::find(out.applied.begin(), out.applied.end(), item) == out.applied.end()) out.applied.push_back(item);
     }
     // 4. The plan is never merged.
     auto planOf = [](const RevisionEnvelope& e) {

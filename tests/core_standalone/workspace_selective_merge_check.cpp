@@ -13,6 +13,7 @@
 #include <set>
 #include <string>
 
+#include "midigenesis/core/preview_sound.h"
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/selective_merge.h"
@@ -320,6 +321,49 @@ int checkOracle() {
     return 0;
 }
 
+bool onlyHeard(const Composition& c, StableId id) {
+    for (const auto& t : c.tracks)
+        if (t.id == id) return mg::hasOnlyPreviewSound(c, t);
+    return false;
+}
+
+// MG-3552: whether MIDI files name the sound of a track follows the version that changed it.
+int checkSoundsForListening() {
+    Composition base = song(5);
+    for (int k : {0, 1, 2, 3}) mg::markPreviewSound(base, base.tracks[static_cast<std::size_t>(k)]);
+    base.tracks[3].locked = true;
+    Composition cur = base, inc = base;
+    note(cur, 0, 0).pitch = 41;                                             // the current version changed something else
+    for (int k : {0, 1, 3}) mg::forgetPreviewSound(inc, inc.tracks[static_cast<std::size_t>(k)]);  // the same sound, now chosen
+    mg::markPreviewSound(inc, inc.tracks[4]);                               // "none" chosen
+    mg::chooseSound(cur, cur.tracks[2], 40);                                // chosen in the current version only
+    mg::Track added = song(1).tracks[0];                                    // a new part of the other version, only heard
+    added.id = inc.allocateId();
+    for (mg::Note& n : added.notes) n.id = inc.allocateId();
+    added.program = 34;
+    inc.tracks.push_back(added);
+    mg::markPreviewSound(inc, added);
+
+    const RevisionEnvelope b = env(base);
+    const auto all = mergeEnvelopes(&b, env(cur), env(inc), {});
+    CHECK(all.ok() && all->conflicts.empty());
+    const Composition& r = all->proposed.score;
+    CHECK(!onlyHeard(r, base.tracks[0].id) && !onlyHeard(r, base.tracks[1].id));
+    CHECK(!onlyHeard(r, base.tracks[2].id) && r.tracks[2].id == base.tracks[2].id && r.tracks[2].program == 40);
+    CHECK(onlyHeard(r, base.tracks[3].id));  // locked
+    CHECK(onlyHeard(r, base.tracks[4].id) && onlyHeard(r, added.id));
+    CHECK(std::count(all->applied.begin(), all->applied.end(), "track:" + std::to_string(added.id)) == 1);
+    CHECK(std::count(all->applied.begin(), all->applied.end(), "track:" + std::to_string(base.tracks[1].id)) == 1);
+
+    MergeScope first;
+    first.tracks = {base.tracks[0].id};
+    const auto one = mergeEnvelopes(&b, env(cur), env(inc), first);
+    CHECK(one.ok());
+    CHECK(!onlyHeard(one->proposed.score, base.tracks[0].id));
+    CHECK(onlyHeard(one->proposed.score, base.tracks[1].id));  // not in scope
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN(workspace_selective_merge_core_check) {
@@ -329,6 +373,7 @@ MG_TEST_MAIN(workspace_selective_merge_core_check) {
     if (checkCommitPath()) return 1;
     if (checkPlanNeverMerged()) return 1;
     if (checkOracle()) return 1;
+    if (checkSoundsForListening()) return 1;
     std::puts("workspace_selective_merge_check: OK");
     return 0;
 }
