@@ -28,6 +28,7 @@
 #include "midigenesis/analysis/registry_report.h"
 #include "midigenesis/analysis/theme_check.h"
 #include "midigenesis/composer/album.h"
+#include "midigenesis/composer/album_metrics.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/package.h"
@@ -767,6 +768,21 @@ Result<Json> cmdAlbumCheck(Invocation& inv) {
     j["album"] = albumRevisionJson(rev.value());
     j["order"] = album::arcReportToJson(report);
     j["palette"] = palette;
+    // MG-1417: cross-track figures, including undeclared ones (a descriptor beside the palette and order results; it
+    // never changes the outcome). A bible motif that does not resolve is reported here instead of failing the check.
+    {
+        std::vector<const Composition*> scores;
+        for (const auto& in : inputs.value()) scores.push_back(in.score ? &*in.score : nullptr);
+        auto links = album::albumLinks(al, scores);
+        if (links.ok()) {
+            j["links"] = album::albumLinksToJson(links.value());
+        } else {
+            Json l = Json::object();
+            l["status"] = "not_applicable";
+            l["reason"] = links.error().code + ": " + links.error().message;
+            j["links"] = l;
+        }
+    }
     j["note"] = "guards and descriptors, not quality judgements";
     return j;
 }

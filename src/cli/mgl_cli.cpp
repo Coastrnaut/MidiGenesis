@@ -60,7 +60,7 @@ int usage(const std::string& why = {}) {
                  "      validate and compile print 'flag:' lines for a song without notes and the like; no flag is no proof of a good song\n"
                  "  midigenesis mgl format PLAN [--json] [--out FILE] [--check]\n"
                  "  midigenesis mgl compile PLAN --out FILE.mid [--seed N] [--project FILE.mgproj] [--base FILE.mgproj] [--source-map FILE.json]\n"
-                 "      [--engine-mode default|boundary-aware]\n"
+                 "      [--engine-mode default|boundary-aware] [--follow-chords]\n"
                  "  midigenesis mgl inspect PLAN [--base FILE.mgproj]\n"
                  "  midigenesis mgl revision PLAN PROJECT.mgproj\n"
                  "  midigenesis mgl patch PLAN PROJECT.mgproj PATCH.json (--dry-run | --out-plan FILE --out-project FILE.mgproj)\n"
@@ -363,6 +363,7 @@ int cmdCompile(const Args& a) {
         if (!m) return usage(std::string("--engine-mode must be one of ") + gen::kEngineModeValues);
         o.engineMode = *m;
     }
+    o.followChords = a.has("follow-chords");  // MG-1539: lead engines follow the chords (off by default)
     int ec = 0;
     std::optional<Composition> base;
     if (a.has("base")) {
@@ -734,7 +735,7 @@ int runMglCommand(int argc, char** argv) {
         return cmdImport(i);
     }
     const std::set<std::string> valued = {"out", "seed", "project", "base", "source-map", "out-plan", "out-project", "iterations", "seeds", "engine-mode"};
-    const std::set<std::string> boolean = {"json", "check", "dry-run", "lint", "value-ranges"};
+    const std::set<std::string> boolean = {"json", "check", "dry-run", "lint", "value-ranges", "follow-chords"};
     Args a = parseArgs(argc, argv, 3, valued, boolean);
     if (!a.error.empty()) return usage(a.error);
     if (sub == "validate") return cmdValidate(a);

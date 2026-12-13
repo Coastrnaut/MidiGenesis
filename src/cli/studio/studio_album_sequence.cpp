@@ -5,6 +5,10 @@
 // (seed 20261203 unless --seed). Proposes an order and never changes the album (side effect read). Offline: no
 // provider, no network, no process launch. Contract:
 // specs/765-mg-765-album-sequencing-with-relation-objectives-and-ex/contracts/album-sequence.md. Qt-free.
+// MG-1418 AC-3: --profile-file FILE (mg.album.order_profile/1, album::parseUserOrderProfile) ranks the orders under a
+// musician's own seam bands instead of a catalogue profile: an order that breaks a band on k adjacent pairs scores
+// k x kUserProfileWeight, so whenever some order meets every band the chosen one does; the result names the profile
+// and the chosen order's breaks (`user_profile`). Not combined with --order-profile.
 #include <optional>
 #include <string>
 #include <vector>
@@ -15,11 +19,15 @@
 #include "midigenesis/analysis/album_sequence.h"
 #include "midigenesis/composer/album.h"
 #include "midigenesis/composer/autonomous_album_plan.h"
+#include "midigenesis/core/project.h"
 #include "midigenesis/workspace/album_store.h"
 
 namespace mg::studio {
 
 namespace {
+
+inline constexpr std::size_t kUserProfileWeight = 1000000;  // above any relation + seam total of an album order
+inline constexpr std::size_t kMaxProfileFileBytes = 64 * 1024;
 
 Json schemaOf(const char* text) {
     auto j = Json::parse(text);
@@ -37,6 +45,21 @@ Result<Json> cmdAlbumSequence(Invocation& inv) {
         return Result<Json>::fail("ws.album.order_profile",
                                   "unknown order profile '" + profileName + "' (classic-v1, rise-v1, arch-v1 or none)");
 
+    // MG-1418 AC-3: a user order profile file.
+    std::optional<album::UserOrderProfile> user;
+    if (const std::string file = albumcmd::strParam(inv.params, "profile_file"); !file.empty()) {
+        if (profileName != "none")
+            return Result<Json>::fail("ws.album.order_profile", "give either --order-profile or --profile-file, not both");
+        auto text = readText(file, kMaxProfileFileBytes + 1);
+        if (!text.ok()) return Result<Json>::fail("studio.io.album", "cannot read the order profile file: " + text.error().message);
+        if (text->size() > kMaxProfileFileBytes) return Result<Json>::fail("studio.io.album", "the order profile file is larger than 64 KiB");
+        auto parsed = Json::parse(text.value());
+        if (!parsed.ok()) return Result<Json>::fail("ws.album.order_profile_file", "the order profile file is not valid JSON: " + parsed.error().message);
+        auto up = album::parseUserOrderProfile(parsed.value());
+        if (!up.ok()) return Result<Json>(up.error());
+        user = std::move(up).take();
+    }
+
     auto inputs = albums.exportInputs(al);
     if (!inputs.ok()) return Result<Json>(inputs.error());
     std::vector<analysis::SeqTrack> tracks;
@@ -49,21 +72,30 @@ Result<Json> cmdAlbumSequence(Invocation& inv) {
 
     std::vector<album::TrackReadings> readings;
     std::optional<analysis::ProfileScorer> scorer;
-    if (profileName != "none") {
+    if (profileName != "none" || user) {
         auto rd = albums.readings(al);
         if (!rd.ok()) return Result<Json>(rd.error());
         readings = std::move(rd).take();
         const double margin = al.margin;
-        scorer = [&readings, &measured, profileName, margin](const std::vector<std::size_t>& order) {
-            std::vector<album::TrackReadings> ordered;
-            for (auto k : order) ordered.push_back(readings[measured[k]]);
-            return album::orderProfileScore(profileName, ordered, margin);
-        };
+        if (user) {
+            const album::UserOrderProfile prof = *user;
+            scorer = [&readings, &measured, prof](const std::vector<std::size_t>& order) -> std::optional<std::size_t> {
+                std::vector<album::TrackReadings> ordered;
+                for (auto k : order) ordered.push_back(readings[measured[k]]);
+                return album::userOrderProfileBreaks(prof, ordered).size() * kUserProfileWeight;
+            };
+        } else {
+            scorer = [&readings, &measured, profileName, margin](const std::vector<std::size_t>& order) {
+                std::vector<album::TrackReadings> ordered;
+                for (auto k : order) ordered.push_back(readings[measured[k]]);
+                return album::orderProfileScore(profileName, ordered, margin);
+            };
+        }
     }
 
     analysis::SeqOptions o;
     o.seed = inv.seed.value_or(analysis::kAlbumSequenceSeed);
-    o.profile = profileName;
+    o.profile = user ? "user:" + user->name : profileName;
     album::RelationPlan plan;
     if (al.relations) {
         plan = *al.relations;
@@ -78,6 +110,22 @@ Result<Json> cmdAlbumSequence(Invocation& inv) {
     j["outcome"] = report->nothingToOrder ? "nothing_to_order" : "sequenced";
     j["album"] = albumcmd::revisionJson(rev.value());
     j["sequence"] = analysis::albumSequenceJson(report.value());
+    if (user) {  // MG-1418 AC-3
+        Json u = album::userOrderProfileJson(*user);
+        std::vector<album::TrackReadings> ordered;
+        for (auto k : report->chosen.indices) ordered.push_back(readings[measured[k]]);
+        const auto breaks = album::userOrderProfileBreaks(*user, ordered);
+        Json b = Json::array();
+        for (auto p : breaks) {
+            Json pair = Json::array();
+            pair.push(Json(static_cast<std::int64_t>(p + 1)));
+            pair.push(Json(static_cast<std::int64_t>(p + 2)));
+            b.push(pair);
+        }
+        u["chosen_breaks"] = b;
+        u["chosen_meets_bands"] = breaks.empty();
+        j["user_profile"] = u;
+    }
     j["note"] = albumcmd::kAlbumNote;
     return j;
 }
@@ -87,7 +135,9 @@ CatalogInfo sequenceCatalog() {
     c.params = schemaOf(R"js({"type": "object", "additionalProperties": false, "properties": {
         "order_profile": {"type": "string", "minLength": 1, "maxLength": 64,
             "description": "order profile of the frozen catalogue (classic-v1, rise-v1, arch-v1) or none (default: none)"},
-        "album": {"type": "string", "minLength": 1, "maxLength": 128, "description": "album revision token, default the head"}}})js");
+        "album": {"type": "string", "minLength": 1, "maxLength": 128, "description": "album revision token, default the head"},
+        "profile_file": {"type": "string", "minLength": 1, "maxLength": 4096,
+            "description": "user order profile file, mg.album.order_profile/1 (seam bands per adjacent pair; not with order_profile)"}}})js");
     c.output = schemaOf(R"js({"type": "object", "required": ["outcome", "album", "sequence", "note"], "properties": {
         "outcome": {"type": "string", "enum": ["sequenced", "nothing_to_order"]},
         "album": {"type": "object"},

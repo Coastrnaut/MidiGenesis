@@ -20,6 +20,20 @@ MG-648, MG-716, MG-003). MG-1538 (CAP-0180 AC-4, seed sensitivity) is merged int
 Lane rules (lead, 2026-12-12 15:15 EST): code only in src/generators, src/arrange, src/composer, src/theory and their
 tests; tests written and compiled, not run.
 
+## Amendment 2026-12-12 (lead 19:43 EST)
+
+- **AC-2 wording, as built:** with theme reuse on, verse 2 restates verse 1's melody with the same rhythm. Every
+  **strong-beat** note is re-fitted to the chord sounding under it in verse 2 (the MG-621 snap). Off-beat notes keep
+  verse 1's pitches. Reason: off-beat notes are the passing and neighbour tones that carry the theme's shape;
+  re-fitting them too would turn the restatement into an arpeggio of the new chords and lose the theme. A verse 2 over
+  the same chords is therefore identical to verse 1; over different chords the strong beats move (test part 6 drives
+  the step on chords that really differ: catalogue fixture bars 1-4 i/VI against bars 5-8 III/VII).
+- **Reachable:** `midigenesis generate --reuse-theme`, `--independent-bass` (opt-in `ComposeRequest::independentBass`:
+  each Bass section passes through `bassint::independentBassLine`), the seed note in `midigenesis catalog <id>`
+  (`seed_note=`) and MCP `generator.describe` (`seed_note`). A package (project) request stores `reuseTheme` and
+  `independentBass` when on, so it rebuilds the same song. All off by default. Theme reuse in MGL is left out: MGL plans
+  state their themes with THEME statements, and a song-level switch there would need grammar (lead decision).
+
 ## Clarifications
 
 ### Session 2026-12-12

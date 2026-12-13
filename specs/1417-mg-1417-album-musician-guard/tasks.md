@@ -77,3 +77,9 @@ MVP is US1 (T001-T009); US2 adds one comparison to the same test. Requests (T011
 
 - [X] T018 Update quickstart scenario 4 in `specs/1417-mg-1417-album-musician-guard/quickstart.md` to the amended rule (six repeated notes in two songs are one link, as in MG-1234) and add the tempo, partial-overlap and more-than-8 scenarios the test covers, per Edge Cases (amendment 2026-12-12) (contradicts)
 - [X] T019 Re-evaluate CHK010 in `specs/1417-mg-1417-album-musician-guard/checklists/album-links.md` against the amended assumption (figure definition from MG-1234, not the MG-743 interval representation) and reword or untick it, per Assumptions (partial)
+
+## Phase 7: Wiring (lead 2026-12-12 19:43 EST: done means reachable)
+
+- [X] T020 `studio album check` reports `links` (album::albumLinksToJson) beside `order` and `palette` in `src/cli/studio/studio_album_export.cpp`; a bible motif that does not resolve gives `links.status` not_applicable with its reason, and the outcome never depends on the links
+- [X] T021 Write the CLI test `cli.studio.album_check_undeclared_links` (mode `links` of `tests/cli/studio/album_export/studio_album_export_check.cpp`, registered in `tests/core/CMakeLists.txt`): the same song on two tracks gives undeclared links naming the pair, equal to the core measurement; written and compiled, not run
+- [ ] T022 Lead (Windows): regenerate the command catalog goldens (`cmake/goldens_update.cmake`) once the `album check` output schema names `links`; the schema text is left unchanged here so no golden moves

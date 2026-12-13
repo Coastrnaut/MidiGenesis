@@ -677,6 +677,68 @@ std::optional<std::size_t> orderProfileScore(std::string_view name, const std::v
     return profileScore(name, s, margin);
 }
 
+// ---------------- MG-1418 user order profile ----------------
+Result<UserOrderProfile> parseUserOrderProfile(const Json& j) {
+    using R = Result<UserOrderProfile>;
+    const char* code = "ws.album.order_profile_file";
+    if (!j.isObject() || j["schema"].asString() != kUserOrderProfileSchema)
+        return R::fail(code, std::string("the profile file needs \"schema\": \"") + kUserOrderProfileSchema + "\"");
+    UserOrderProfile p;
+    p.name = j["name"].asString();
+    if (p.name.empty() || p.name.size() > 64) return R::fail(code, "the profile needs a name of 1..64 characters");
+    if (!j["bands"].isObject()) return R::fail(code, "the profile needs a \"bands\" object");
+    for (const auto& [k, v] : j["bands"].asObject()) {
+        std::optional<std::pair<double, double>>* slot = k == "energy_step" ? &p.energyStep : k == "tempo_ratio" ? &p.tempoRatio
+                                                         : k == "key_distance" ? &p.keyDistance : nullptr;
+        if (!slot) return R::fail(code, "unknown band '" + k + "' (energy_step, tempo_ratio, key_distance)");
+        if (!v.isArray() || v.size() != 2 || !v.asArray()[0].isNumber() || !v.asArray()[1].isNumber())
+            return R::fail(code, "band '" + k + "' must be [low, high]");
+        const double lo = v.asArray()[0].asDouble(), hi = v.asArray()[1].asDouble();
+        if (!std::isfinite(lo) || !std::isfinite(hi) || lo > hi) return R::fail(code, "band '" + k + "' needs finite low <= high");
+        *slot = std::make_pair(lo, hi);
+    }
+    if (!p.energyStep && !p.tempoRatio && !p.keyDistance) return R::fail(code, "the profile needs at least one band");
+    return p;
+}
+
+Json userOrderProfileJson(const UserOrderProfile& p) {
+    Json j = Json::object();
+    j["schema"] = kUserOrderProfileSchema;
+    j["name"] = p.name;
+    Json b = Json::object();
+    auto band = [&](const char* k, const std::optional<std::pair<double, double>>& v) {
+        if (!v) return;
+        Json a = Json::array();
+        a.push(Json(v->first));
+        a.push(Json(v->second));
+        b[k] = a;
+    };
+    band("energy_step", p.energyStep);
+    band("tempo_ratio", p.tempoRatio);
+    band("key_distance", p.keyDistance);
+    j["bands"] = b;
+    return j;
+}
+
+std::vector<std::size_t> userOrderProfileBreaks(const UserOrderProfile& p, const std::vector<TrackReadings>& ordered) {
+    std::vector<std::size_t> out;
+    const auto inside = [](const std::pair<double, double>& b, double x) { return x >= b.first && x <= b.second; };
+    for (std::size_t i = 0; i + 1 < ordered.size(); ++i) {
+        const TrackReadings& a = ordered[i];
+        const TrackReadings& b = ordered[i + 1];
+        bool ok = true;
+        if (p.energyStep) ok = ok && inside(*p.energyStep, combinedEnergy(b) - combinedEnergy(a));
+        if (p.tempoRatio && a.tempo > 0) ok = ok && inside(*p.tempoRatio, static_cast<double>(b.tempo) / static_cast<double>(a.tempo));
+        if (p.keyDistance) {
+            auto ka = parseAlbumKey(a.key);
+            auto kb = parseAlbumKey(b.key);
+            if (ka.ok() && kb.ok()) ok = ok && inside(*p.keyDistance, static_cast<double>(keyFlowDistance(ka.value(), kb.value())));
+        }
+        if (!ok) out.push_back(i);
+    }
+    return out;
+}
+
 ArcReport checkArc(const Album& a, const std::vector<TrackReadings>& readings) {
     ArcReport r;
     r.arcTemplate = a.arcTemplate;

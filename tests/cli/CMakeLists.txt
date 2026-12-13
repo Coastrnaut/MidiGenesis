@@ -200,6 +200,25 @@ set_tests_properties(cli.catalog_describe_unknown PROPERTIES WILL_FAIL TRUE)
 add_test(NAME cli.catalog_seed_sensitive COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis>  # MG-1262
     -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/catalog_seed_sensitive.cmake")
 set_tests_properties(cli.catalog_seed_sensitive PROPERTIES TIMEOUT 300)  # the script fails with FATAL_ERROR on any mismatch
+# MG-1543/MG-1544: generate switches --reuse-theme, --independent-bass, --guard-pad-bass (stored in the project) and the
+# catalog seed note. Written and compiled, not run.
+add_test(NAME cli.generate_song_switches COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis>
+    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/generate_song_switches" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/generate_song_switches.cmake")
+set_tests_properties(cli.generate_song_switches PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "generate_song_switches: OK")
+# MG-1536: `midigenesis shape` (ex_* strategies on an existing track; opt-in tempo map, pedal, CC11). Written and
+# compiled, not run.
+add_test(NAME cli.shape_expression COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis>
+    "-DSRC=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/musicxml/tempo_key_changes.mgproj"
+    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/shape_expression" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/shape_expression.cmake")
+set_tests_properties(cli.shape_expression PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "shape_expression: OK")
+# MG-1418: `midigenesis song-from-source` with and without --no-transitions. Written and compiled, not run.
+add_test(NAME cli.song_from_source COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis>
+    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/song_from_source" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/song_from_source.cmake")
+set_tests_properties(cli.song_from_source PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "song_from_source: OK")
+# MG-1545: `midigenesis catalog <id> --control PARAM` and `--chord-response`. Written and compiled, not run.
+add_test(NAME cli.catalog_control_response COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis>
+    -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/catalog_control_response.cmake")
+set_tests_properties(cli.catalog_control_response PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "catalog_control_response: OK")
 foreach(_mg_pair IN ITEMS "lead=contour_arch" "bass=bass_octave" "drums=drums_four_on_floor" "pad=pad_voice_led" "arpeggio=arp_up" "chords=hp_circle_of_fifths" "strings=ii_string_divisi" "piano=ii_piano_hands" "guitar=ii_guitar_voicing" "piano=cpx_florid")
     string(REPLACE "=" ";" _mg_parts "${_mg_pair}")
     list(GET _mg_parts 0 _mg_role)
@@ -280,6 +299,16 @@ if(TARGET midigenesis AND TARGET midigenesis_studio_core)
                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_engine_mode_flag"
                 -P "${PROJECT_SOURCE_DIR}/tests/r6/boundary_melody/engine_mode_flag.cmake")
     set_tests_properties(cli.r6_engine_mode_flag PROPERTIES TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+# MG-1539: `--follow-chords` on `mgl compile` (cmake -P; exit code). Written and compiled, not run.
+if(TARGET midigenesis)
+    add_test(NAME cli.mgl_follow_chords_flag
+        COMMAND ${CMAKE_COMMAND} "-DMG=$<TARGET_FILE:midigenesis>"
+                "-DSONG=${PROJECT_SOURCE_DIR}/tests/r6/boundary_melody/songs/two_sections.mgl"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mgl_follow_chords_flag"
+                -P "${PROJECT_SOURCE_DIR}/tests/cli/follow_chords_flag.cmake")
+    set_tests_properties(cli.mgl_follow_chords_flag PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "mgl_follow_chords_flag: OK"
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 # MG-766 (R6-201): the same `--engine-mode boundary-aware` selects the transition step (compile and reproduce; cmake -P).

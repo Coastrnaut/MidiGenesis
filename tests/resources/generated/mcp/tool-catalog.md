@@ -74,10 +74,10 @@ Counts are reported per kind and never summed.
 | `generator.arpeggio` | Generate an arpeggio | read_only | catalog.read | seed | bars, bpm, chords, high, key, low, meter, params, start_bar, strategy |
 | `generator.bass` | Generate a bass line | read_only | catalog.read | seed | bars, bpm, chords, high, key, low, meter, params, start_bar, strategy |
 | `generator.chords` | Generate a chord part | read_only | catalog.read | seed | bars, bpm, chords, high, key, low, meter, params, start_bar, strategy |
-| `generator.describe` | Describe a generator strategy | read_only | catalog.read | strategy | - |
+| `generator.describe` | Describe a generator strategy | read_only | catalog.read | strategy | chord_response, chord_shift, control, declares, values |
 | `generator.drums` | Generate a drum part | read_only | catalog.read | seed | bars, bpm, chords, high, key, low, meter, params, start_bar, strategy |
 | `generator.melody` | Generate a melody | read_only | catalog.read | seed | bars, bpm, chords, high, key, low, meter, params, start_bar, strategy |
-| `generator.run` | Run a generator strategy | read_only | catalog.read | seed, strategy | bars, bpm, chords, high, key, low, meter, params, role, start_bar |
+| `generator.run` | Run a generator strategy | read_only | catalog.read | seed, strategy | bars, bpm, chords, controls, follow_chords, high, key, low, meter, params, role, shape_notes, start_bar |
 | `guide.read` | Read MidiGenesis reference material | read_only | catalog.read | uri | - |
 | `harmony.apply` | Revise harmony bars as a candidate | candidate_write | candidate.write, score.read | base_revision, harmony, project_id, revisions, session_id | candidate_id |
 | `harmony.cadence` | Plan a cadence | read_only | catalog.read | seed, type | bars, key, style |
@@ -86,8 +86,8 @@ Counts are reported per kind and never summed.
 | `harmony.substitute` | Propose chord substitutions | read_only | catalog.read | romans, seed | borrowed, diatonic, key, locked, probability, tritone |
 | `harmony.voicing` | Voice a chord sequence | read_only | catalog.read | chords | forbid_crossing, key, max_spacing, require_root, voices |
 | `melody.apply_motif` | Replace a theme motif as a candidate | candidate_write | candidate.write, score.read | base_revision, motif, project_id, rhythm, session_id, theme | candidate_id |
-| `melody.constrained` | Generate a constrained melody | read_only | catalog.read | seed | bars, beam_width, bpm, chord_tones_on_strong_beats, chords, end_pitch_class, high, key, low, max_leap, meter, notes_per_beat, start_bar |
-| `melody.counterpoint` | Write first-species counterpoint | read_only | catalog.read | cantus, seed | bpm, high, key, low, meter, start_bar, strict |
+| `melody.constrained` | Generate a constrained melody | read_only | catalog.read | seed | anchors, bars, beam_width, bpm, chord_tones_on_strong_beats, chords, end_pitch_class, high, key, low, max_leap, meter, notes_per_beat, start_bar |
+| `melody.counterpoint` | Write first-species counterpoint | read_only | catalog.read | cantus, seed | bpm, high, key, low, meter, show_rejects, show_rules, start_bar, strict |
 | `melody.motif` | Generate a motif | read_only | catalog.read | seed | bars, bpm, chords, high, key, length, low, meter, start_bar |
 | `melody.phrase` | Develop a phrase pair | read_only | catalog.read | seed | bars_each, bpm, chords, high, key, length, low, meter, start_bar, type |
 | `melody.vary` | Vary a melodic line | read_only | catalog.read | notes, seed | bars, bpm, chords, high, key, low, meter, neighbor, octave, ornament, passing, start_bar, syncopation |

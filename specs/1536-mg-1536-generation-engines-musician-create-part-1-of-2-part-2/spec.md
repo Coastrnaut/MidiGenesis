@@ -13,6 +13,24 @@ strategy rewrites pitches, or generates its own line instead of shaping the give
 Lane rules (lead, 2026-12-12 15:15 EST): code only in src/generators, src/arrange, src/composer, src/theory and their
 tests. Tests are written and compiled, never run ("written, not run").
 
+## Amendment 2026-12-12 (lead 19:43 EST: done means reachable; tempo map, sustain pedal, controllers)
+
+- **Tempo map, sustain pedal and controllers** (AC-2's remaining kinds of expression) are produced, opt-in, by
+  `ex::expressionControls`, which reads the shaped notes and the context and never reads or changes a pitch:
+  - tempo map: only the two strategies that shape time give one. `ex_cadence_ritardando` slows the window's last bar
+    beat by beat (base x (1 - 0.2 x ritardando map)); `ex_rubato_compensation` takes each bar's first half at base /
+    1.1 and its second half at base / 0.9, so each bar keeps its length in seconds. Both restore the base tempo at the
+    window end. The other four give no tempo change.
+  - sustain pedal (CC64): a legato pedal change at every chord onset (up at the onset, down a 32nd later), up at the
+    window end; one change per bar line when the part has no chords.
+  - expression (CC11): per beat with an onset, the mean velocity of the notes starting in it (1..127), written only
+    when it changes.
+- **Reachable:** `midigenesis shape FILE --track NAME --strategy ex_ID [--seed N] [--tempo-map] [--pedal]
+  [--expression] --out FILE` (project or MIDI), and MCP `generator.run` with `shape_notes` (an ex_* strategy shapes
+  the given notes; any other strategy is refused with `mcp.generator.not_expression_strategy`) and `controls`
+  (`tempo_map`, `pedal`, `expression`; refused without `shape_notes`), returning `tempo_map` and `control_changes`.
+  Everything is off unless asked for; no existing output changes.
+
 ## Clarifications
 
 ### Session 2026-12-12
