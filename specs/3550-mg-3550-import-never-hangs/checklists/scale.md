@@ -22,3 +22,12 @@ Each item was read against spec.md and plan.md.
 
 - CHK001: Met: seven kinds. CHK002: Met: 120 seconds for one million of each kind. CHK003: Met: last bar at most 2,000,000,000
 - CHK004: Met: the last one counts. CHK005: Met. CHK006: Met: nothing is changed. CHK007: Met: only the conversion
+
+## Second review 2026-12-13
+
+All items were unticked and read again, this time against the code in src/core/time.cpp and src/midi/smf.cpp as well.
+
+- [X] CHK008 Does the measured number cover every kind of event that the requirement names? [Consistency, Spec FR-001, SC-001]
+- [X] CHK009 Is it stated from which number bars are counted? [Clarity, Spec FR-003]
+
+Found: CHK002 and CHK008 were not met, because SC-001 did not say that notes are among the kinds; CHK009 was open. Both are in the spec now.

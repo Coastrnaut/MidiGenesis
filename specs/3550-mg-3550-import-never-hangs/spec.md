@@ -60,7 +60,7 @@ A musician opens a file in which a program has drawn a tempo curve with hundreds
 - **FR-001**: Converting a file of at most four million events MUST take a time that grows no faster than the number of events times its
   logarithm, for tempo changes, time signatures, key signatures, exact key texts, markers, instrument changes and notes.
 - **FR-002**: For every file whose last bar is at most 2,000,000,000 the song and the warnings MUST be the same as before.
-- **FR-003**: A bar number MUST never be negative; it stops at 2,000,000,000.
+- **FR-003**: A bar number (the first bar is 0) MUST never be negative; it stops at 2,000,000,000.
 - **FR-004**: Many tempo changes or time signatures MUST be settable at once, with the same result as one after the other; when one is invalid,
   nothing is changed and the error is the one of that change.
 
@@ -70,7 +70,7 @@ A musician opens a file in which a program has drawn a tempo curve with hundreds
 
 ## Success Criteria
 
-- **SC-001**: One million events of each kind are converted within the 120 seconds the test has for all of them.
+- **SC-001**: One million events of each kind of FR-001, notes among them, are converted within the 120 seconds the test has for all of them.
 - **SC-002**: 200 made lists give the same positions in the old and the new way.
 
 ## Assumptions
