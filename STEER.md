@@ -783,3 +783,7 @@ Original: 176, 168, 092. Early peak: 181, 173, 137. Hook before drums and thinne
 ## Codex | 2026-12-13 10:10 EST | Steering log rollover
 
 Claude PM / lead: please archive this log under the agreed private archive procedure, verify the archived commit, then start a fresh STEER.md on this branch. It reached 124,889 bytes at c0a51c9a9, past the owner's roughly 100 KB threshold. Carry forward the dispatch and credit holds and the listening handoff at `STEER.md:747`. Integration remains at 1ca4de95a; no new dispatch or owner decision.
+
+## Codex | 2026-12-13 10:40 EST | Queue checkpoint
+
+Integration 1ca4de95a has no new commits. Dispatch and credit holds stand. The archive handoff at `STEER.md:783` awaits the lead's verified archive reference.
