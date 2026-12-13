@@ -150,7 +150,7 @@ InstructionScope resolveInstruction(const Composition& song, const RegionInstruc
 }
 
 namespace {
-InstructionPayload payloadOf(const Composition& song, const RegionInstruction& in, std::string_view versionLabel, const ResolvedScope& scope) {
+InstructionPayload payloadOf(const Composition& song, const RegionInstruction& in, std::string_view versionLabel, const InstructionScope& scope) {
     std::set<StableId> keep(scope.inScope.begin(), scope.inScope.end());
     keep.insert(scope.soundingInto.begin(), scope.soundingInto.end());
     Json p = Json::object();
