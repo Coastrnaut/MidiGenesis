@@ -16,6 +16,9 @@ The lead decided in advance that the documented default is taken where it can be
 
 - Q: Which word says the new move? → A: the same kind of item as the move by semitones, named DIATONIC, with a whole number of scale steps.
 - Q: What happens to a note outside the scale? → A: it moves with the scale note below it and keeps its distance to it.
+- Q: Two semitone moves directly after one another: judged one by one? → A: as one move with their sum, so that up 2 and down 2 gives no warning.
+- Q: Where and how often is a move named? → A: once, at the statement that contains it, also when other themes or phrases use the result; at most
+  eight different notes, then how many more.
 - Q: Is a warning or an error right for notes that leave the key? → A: a warning; many good pieces do this on purpose.
 
 ## User Scenarios & Testing
@@ -45,6 +48,8 @@ The lead decided in advance that the documented default is taken where it can be
 - A note that was outside the key before: it keeps its distance from the scale note below it, and the warning does not name it.
 - A plan without a key: scale steps are counted in C major, the key such a song gets. There is no warning for semitone moves.
 - A plan that changes its key: a note that fits any of its keys is not named.
+- Semitone moves directly after one another count as one move with their sum.
+- Many notes leave the key: at most eight different ones are named, then how many more there are.
 - A note that would leave the MIDI range: the plan is refused, as for semitone moves.
 
 ## Requirements
@@ -54,8 +59,8 @@ The lead decided in advance that the documented default is taken where it can be
 - **FR-001**: A plan MUST be able to move a theme, or a theme used in a phrase, by a whole number of scale steps of the plan's key, up or
   down (-127 to 127; 0 changes nothing). Any other value is refused with the reason.
 - **FR-002**: The lengths and rests MUST stay.
-- **FR-003**: When a move by semitones takes notes of the key to notes outside all keys of the plan, a warning MUST name these notes, with the
-  theme or phrase. The song is still made, with the same notes as before.
+- **FR-003**: When a move by semitones takes notes of the key to notes outside all keys of the plan, one warning at the statement with the
+  move MUST name these notes and the theme or phrase. The song is still made, with the same notes as before.
 - **FR-004**: Plans that do not use the new move MUST give the same notes and hash as before.
 - **FR-005**: The text form and the JSON form of a plan MUST both carry the new move and keep it when the plan is read and written again.
 
