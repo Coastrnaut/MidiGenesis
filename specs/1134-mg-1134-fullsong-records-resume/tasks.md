@@ -118,7 +118,7 @@ unblock MG-1147 and MG-1149, then US7 (MG-1153), US8, US9 and qualification.
 - [x] T042 In the stream reader, the two budget layers and `rv`: an error inside a started answer is charged and not sent again, reported usage comes first (FR-026); one planted test from the stream to the budget
 - [x] T043 In the two answer readers: usage is reported only with both token counts (FR-027)
 - [x] T044 In `rv`: the prompt size limit of a price (FR-028)
-- [ ] T045 docs/guides/privacy-security.md names the command; rows for the new tests in tests/test-audit.tsv
+- [x] T045 docs/guides/privacy-security.md names the command; rows for the new tests in tests/test-audit.tsv
 
 ## Phase 17: an unrecorded cost is never silent (2026-12-12)
 
