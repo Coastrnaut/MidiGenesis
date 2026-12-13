@@ -10,6 +10,7 @@
 #include <optional>
 #include <sstream>
 #include <string>
+#include <type_traits>
 #include <vector>
 
 #include "midigenesis/analysis/analysis.h"
@@ -125,6 +126,26 @@ MG_TEST_MAIN_ARGS(register_planner_check, int argc, char** argv) {
     CHECK(arrange::laneForRole(TrackRole::Arpeggio).id == "high");
     CHECK(arrange::laneForRole(TrackRole::Pad).id == "mid");
     CHECK(arrange::bandText({45, 67}) == "A2..G4");
+
+    // ---- MG-2009: the windows live in theory; the arrange names are the same entities with the same values ----
+    static_assert(std::is_same_v<arrange::RegisterBand, theory::RegisterBand>);
+    CHECK(&arrange::roleWindow == &theory::roleWindow);
+    CHECK(&arrange::bandText == &theory::bandText);
+    CHECK(&arrange::isPitchedTrack == &theory::isPitchedTrack);
+    CHECK(theory::bandText(theory::RegisterBand{}).empty());
+    for (TrackRole role : {TrackRole::Bass, TrackRole::Lead, TrackRole::Winds, TrackRole::Brass, TrackRole::Pad, TrackRole::Strings,
+                           TrackRole::Arpeggio, TrackRole::Piano, TrackRole::Chords, TrackRole::Guitar, TrackRole::Other,
+                           TrackRole::Drums, TrackRole::Percussion}) {
+        theory::RegisterBand want{45, 79};
+        if (role == TrackRole::Bass) want = {28, 52};
+        if (role == TrackRole::Lead || role == TrackRole::Winds || role == TrackRole::Brass) want = {55, 81};
+        if (role == TrackRole::Pad || role == TrackRole::Strings) want = {45, 91};
+        if (role == TrackRole::Arpeggio) want = {52, 91};
+        CHECK_MSG(theory::roleWindow(role) == want, roleName(role));
+        Track t;
+        t.role = role;
+        CHECK_MSG(theory::isPitchedTrack(t) == (role != TrackRole::Drums && role != TrackRole::Percussion), roleName(role));
+    }
 
     // ---- score: collision measure equals the product metric ----
     const Composition score = crowdedScore();

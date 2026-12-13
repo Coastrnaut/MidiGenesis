@@ -62,6 +62,18 @@ without REAPER, and requires the newest run to be version 2 with no findings.
    then run `mg_repo_check daw-reaper-reports <run dir> --write` (the repository check program built with the tests;
    CTest `governance.daw_reaper_reports` checks every committed run).
 
+### Checking one of your own exports in REAPER
+1. `midigenesis midi-export song.mgproj --dir exports --name song`
+2. `cmake -DEXPORT_DIR=exports/song -DOUT_DIR=<new dir> -DREAPER=<reaper.exe> -P cmake/owner/reaper_import.cmake` copies the
+   song file and every stem, checks each against its SHA-256 in `stems.json`, and imports them all in one REAPER run. Add
+   `-DPREPARE_ONLY=ON` to stop before REAPER starts.
+3. `mg_repo_check daw-reaper-reports <new dir>` compares track count, names, notes, controllers, tempo, metres and markers.
+4. Edit the song in the DAW, save it as MIDI and bring it back with `midigenesis_ws reimport` (see
+   [the command line guide](../../../cli/README.md#from-the-daw-back-into-the-song)).
+
+Not tested in a DAW: steps 2 and 3 with a folder written by the current `midi-export`. The automatic test
+(`daw.reaper_schema2_exact`) uses reports written by hand, and step 4 is tested with files edited by the test itself.
+
 ### Re-running the Ableton Live check
 1. Stage the Remote Script and a scratch project with the inputs (`<run>/inputs/manifest.json` lists the MIDI files
    and their sha256): `cmake -DACTION=stage -DOUT_DIR=<run dir> -DINPUTS=<run>/inputs -DPROJECT_DIR=<new scratch dir>

@@ -13,6 +13,7 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/evolution/critic_guided.h"
+#include "midigenesis/evolution/mutation_catalog.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/midi/smf.h"
 
@@ -92,6 +93,7 @@ Json checkpointBody(const StagedCheckpoint& cp) {
     j["schema"] = kStagedCheckpointSchema;
     j["version"] = kStagedCampaignVersion;
     j["configSha256"] = cp.configSha256;
+    if (!cp.operatorsVersion.empty()) j["operatorsVersion"] = cp.operatorsVersion;  // so an older checkpoint keeps its hash
     j["sessions"] = cp.sessions;
     Json lin = Json::array(); for (const auto& e : cp.lineage) lin.push(entryToJson(e)); j["lineage"] = lin;
     Json jobs = Json::array(); for (const auto& r : cp.jobs) jobs.push(jobResultToJson(r)); j["jobs"] = jobs;
@@ -556,6 +558,7 @@ Result<StagedCheckpoint> loadStagedCheckpoint(const std::string& dir) {
     if (!j["lineage"].isArray() || !j["jobs"].isArray() || !j["configSha256"].isString()) return corrupt("missing fields");
     StagedCheckpoint cp;
     cp.configSha256 = j["configSha256"].asString();
+    cp.operatorsVersion = j["operatorsVersion"].asString("");
     cp.sessions = static_cast<int>(j["sessions"].asInt());
     for (const auto& e : j["lineage"].asArray()) {
         LineageEntry x;
@@ -582,6 +585,18 @@ Result<StagedCheckpoint> loadStagedCheckpoint(const std::string& dir) {
 }
 
 // ---------------- run / resume ----------------
+namespace {
+// MG-1507: another operator set would write other notes than the stages already saved expect.
+Status sameOperators(const StagedCheckpoint& cp) {
+    if (cp.operatorsVersion == kMutationCatalogVersion) return okStatus();
+    return Status::fail("campaign.operators_version",
+                        "this campaign was started with " +
+                            (cp.operatorsVersion.empty() ? std::string("an older set of variation operators") : "variation operators " + cp.operatorsVersion) +
+                            ", which this version no longer has (it has " + kMutationCatalogVersion +
+                            "); start the campaign again in a new folder; the songs made so far stay valid");
+}
+}  // namespace
+
 Result<StagedReport> runStagedCampaign(const StagedCampaignConfig& cfg, const std::string& dir, const StagedOptions& opt) {
     if (auto st = validateStagedCampaign(cfg); !st) return st.error();
     std::error_code ec;
@@ -593,10 +608,12 @@ Result<StagedReport> runStagedCampaign(const StagedCampaignConfig& cfg, const st
         auto loaded = loadStagedCheckpoint(dir);
         if (!loaded) return loaded.error();
         if (loaded->configSha256 != sha) return Result<StagedReport>::fail("campaign.config_mismatch", "the checkpoint in '" + dir + "' belongs to a different campaign");
+        if (auto st = sameOperators(loaded.value()); !st) return st.error();
         cp = loaded.value();
         resumed = true;
     } else {
         cp.configSha256 = sha;
+        cp.operatorsVersion = kMutationCatalogVersion;
         if (auto st = writeTextAtomic(join(dir, "campaign.json"), stagedCampaignToJson(cfg).dump(1), false); !st) return st.error();
     }
     return execute(cfg, dir, std::move(cp), resumed, opt);
@@ -611,6 +628,7 @@ Result<StagedReport> resumeStagedCampaign(const std::string& dir, const StagedOp
     auto cp = loadStagedCheckpoint(dir);
     if (!cp) return cp.error();
     if (cp->configSha256 != stagedCampaignSha256(cfg.value())) return R::fail("campaign.config_mismatch", "campaign.json does not match the checkpoint");
+    if (auto st = sameOperators(cp.value()); !st) return st.error();
     return execute(cfg.value(), dir, cp.value(), true, opt);
 }
 

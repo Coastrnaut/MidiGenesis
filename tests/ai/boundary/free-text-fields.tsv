@@ -180,6 +180,7 @@ schema	mcp:evolve.refine:in/project_id	data-only	mcp-args	-
 schema	mcp:evolve.refine:in/session_id	data-only	mcp-args	-
 schema	mcp:evolve.refine_keep:in/candidate_id	data-only	mcp-args	-
 schema	mcp:evolve.refine_keep:in/objectives/*/metric	data-only	mcp-args	-
+schema	mcp:evolve.refine_keep:in/operators_version	data-only	mcp-args	-
 schema	mcp:evolve.refine_keep:in/project_id	data-only	mcp-args	-
 schema	mcp:evolve.refine_keep:in/session_id	data-only	mcp-args	-
 schema	mcp:evolve.search:in/base_revision	data-only	mcp-args	-

@@ -275,6 +275,18 @@ target_compile_definitions(cloud_regression_check PRIVATE MG_REPO_DIR="${PROJECT
 mg_apply_flags(cloud_regression_check)
 add_test(NAME core.cloud_regression COMMAND mg_core_tests cloud_regression_check)
 set_tests_properties(core.cloud_regression PROPERTIES PASS_REGULAR_EXPRESSION "cloud_regression_check: OK")
+# MG-1623: a part prepared against harmony that changed since is refused with a warning naming the changed bars.
+mg_test_program(mg_core_tests stale_harmony_check workspace/stale_edit/stale_harmony_check.cpp)
+target_link_libraries(stale_harmony_check PRIVATE mg_core)
+mg_apply_flags(stale_harmony_check)
+add_test(NAME backlog.cap_0225.ac05_stale_harmony_warning COMMAND mg_core_tests stale_harmony_check)
+set_tests_properties(backlog.cap_0225.ac05_stale_harmony_warning PROPERTIES PASS_REGULAR_EXPRESSION "stale_harmony_check: OK")
+# MG-1633: an out-of-date part prepared again on the current song; refused when what it read changed; commits nothing.
+mg_test_program(mg_core_tests stale_reapply_check workspace/stale_edit/stale_reapply_check.cpp)
+target_link_libraries(stale_reapply_check PRIVATE mg_core)
+mg_apply_flags(stale_reapply_check)
+add_test(NAME backlog.cap_0228.ac04_disjoint_stale_edit_rebased COMMAND mg_core_tests stale_reapply_check)
+set_tests_properties(backlog.cap_0228.ac04_disjoint_stale_edit_rebased PROPERTIES PASS_REGULAR_EXPRESSION "stale_reapply_check: OK")
 
 # MG-1237: harmonic-context conflicts in parallel role batches (ac1 bars 5-8 named, planted footprint-only merge, ac2
 # no false positives). Qt-free, mock work functions only.

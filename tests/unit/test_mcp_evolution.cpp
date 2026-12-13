@@ -360,7 +360,11 @@ void TestMcpEvolution::refineKeep() {
     QVERIFY(keep);
     QCOMPARE(keep->sideEffect, mcp::SideEffect::CandidateWrite);
     QVERIFY((keep->capabilities == std::vector<std::string>{"candidate.write", "score.read"}));
-    QCOMPARE(keep->inputSchema.dump(), reg.find("evolve.refine")->inputSchema.dump());
+    // the input of evolve.refine and one field more: the operator set (MG-1507)
+    Json withOperators = reg.find("evolve.refine")->inputSchema;
+    withOperators["properties"]["operators_version"] = keep->inputSchema["properties"]["operators_version"];
+    QVERIFY(withOperators["properties"]["operators_version"]["description"].asString().find(evo::kMutationCatalogVersion) != std::string::npos);
+    QCOMPARE(keep->inputSchema.dump(), withOperators.dump());
     mgtest::McpWorkspaceFixture f({{"duo.mgl", kDuo}});
     auto o = f.open("duo.mgl");
     {
@@ -372,8 +376,10 @@ void TestMcpEvolution::refineKeep() {
         o.revision = proj.revision;
     }
     Json a = with(target(o), {{"method", Json("hill_climb")}, {"objectives", objectives()}, {"iterations", Json(20)}, {"seed", Json(5)}, {"track", Json(1)}});
+    const Json previewRequest = a;
     auto preview = f.call("evolve.refine", a);
     QVERIFY2(!preview.isError, preview.text.c_str());
+    a["operators_version"] = Json(evo::kMutationCatalogVersion);
     auto kept = f.call("evolve.refine_keep", a);
     QVERIFY2(!kept.isError, kept.text.c_str());
     // the report equals the preview's report
@@ -386,7 +392,23 @@ void TestMcpEvolution::refineKeep() {
     QCOMPARE(cand.origin, std::string("evolve_refine"));
     QCOMPARE(cand.revision, kept.structured["candidate_revision"].asString());
     QCOMPARE(mgl::revisionOf(cand.project), cand.revision);
-    QVERIFY(!kept.structured["replay"].asString().empty());
+    // the stored request names its operator set and re-creates the candidate as it stands
+    const Json replay = Json::parse(kept.structured["replay"].asString()).value();
+    QCOMPARE(replay["operators_version"].asString(), std::string(evo::kMutationCatalogVersion));
+    const auto replayed = f.call("evolve.refine_keep", replay);
+    QVERIFY2(!replayed.isError, replayed.text.c_str());
+    QCOMPARE(replayed.structured["candidate_revision"].asString(), kept.structured["candidate_revision"].asString());
+    // a request for another operator set, or one that names none, is refused with the reason and stores nothing
+    const std::size_t candidates = s->candidates.size();
+    Json first = replay, unnamed = previewRequest;
+    first["operators_version"] = Json("mg.mutations.v1");
+    for (const Json& old : {first, unnamed}) {
+        const auto refused = f.call("evolve.refine_keep", old);
+        QVERIFY(refused.isError);
+        QVERIFY2(refused.text.find("mcp.evolve.operators_version") != std::string::npos, refused.text.c_str());
+        QVERIFY2(refused.text.find("stay valid") != std::string::npos, refused.text.c_str());
+    }
+    QCOMPARE(s->candidates.size(), candidates);
     // locked notes kept exactly
     std::map<StableId, Note> locked;
     for (const auto& t : s->open.at(o.project).project.score.tracks)
@@ -413,7 +435,7 @@ void TestMcpEvolution::refineKeep() {
         proj.revision = mgl::revisionOf(proj.project);
         o.revision = proj.revision;
     }
-    auto none = f.call("evolve.refine_keep", with(target(o), {{"method", Json("hill_climb")}, {"objectives", objectives()}, {"iterations", Json(20)}, {"seed", Json(5)}, {"track", Json(1)}}));
+    auto none = f.call("evolve.refine_keep", with(target(o), {{"method", Json("hill_climb")}, {"objectives", objectives()}, {"iterations", Json(20)}, {"seed", Json(5)}, {"track", Json(1)}, {"operators_version", Json(evo::kMutationCatalogVersion)}}));
     QVERIFY(none.isError);
     QVERIFY2(none.text.find("mcp.evolve.no_change") != std::string::npos, none.text.c_str());
     QCOMPARE(s->candidates.size(), stored);

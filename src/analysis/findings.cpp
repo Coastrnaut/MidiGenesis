@@ -11,7 +11,7 @@
 #include <utility>
 
 #include "midigenesis/analysis/key_estimate.h"
-#include "midigenesis/arrange/register_planner.h"
+#include "midigenesis/theory/register_window.h"
 #include "midigenesis/theory/theory.h"
 
 namespace mg::analysis {
@@ -33,7 +33,7 @@ std::string pitchText(int pitch) {  // 60 -> "60 (C4)"
 std::string meterText(int n, int d) { return std::to_string(n) + "/" + std::to_string(d); }
 
 // Tracks read by the register and pitch checks: not Drums/Percussion and not on the GM percussion channel.
-bool pitchedTrack(const Track& t) { return arrange::isPitchedTrack(t) && t.channel != kPercussionChannel; }
+bool pitchedTrack(const Track& t) { return theory::isPitchedTrack(t) && t.channel != kPercussionChannel; }
 
 Tick songEnd(const Composition& c) {
     Tick end = 0;
@@ -273,9 +273,9 @@ void registerRoleCheck(const FindingRequest& q, const Composition& c, std::vecto
                                      noteLocation(c, track, n), roleName(t.role) + " note " + pitchText(n.pitch) + " outside the requested range " + want));
             }
         } else if (pitchedTrack(t)) {
-            const arrange::RegisterBand w = arrange::roleWindow(t.role);
+            const theory::RegisterBand w = theory::roleWindow(t.role);
             if (w.valid()) {
-                const std::string want = arrange::bandText(w);
+                const std::string want = theory::bandText(w);
                 for (const auto& n : t.notes) {
                     if (n.pitch >= w.low && n.pitch <= w.high) continue;
                     check.push_back(make("register.outside_default", FindingSeverity::Advisory, FindingStatus::Violated, want, pitchText(n.pitch), "notes",

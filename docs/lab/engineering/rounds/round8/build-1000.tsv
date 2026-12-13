@@ -35,3 +35,17 @@ MG-1396	c92b085fb; b15518e39; eb4189ad7	mgl.genre.kept_and_checked	yes, on the b
 MG-1398	881b6ecb0	mgl.decompile.plan_level_roundtrip	yes, on the branch	written, not run	yes
 MG-1399	e45903ab5	cli.compose.title_from_brief	yes, on the branch	written, not run	yes
 MG-1400	989954143; eb4189ad7	mgl.theme.remeter_3_4	yes, on the branch	written, not run	yes
+MG-2009	c5c1dfb80	core.register_planner; governance.r8_module_edges	yes, on the branch	written, not run	yes
+MG-1623	fa1b0d849; c6098fa40	backlog.cap_0225.ac05_stale_harmony_warning	yes, on the branch	written, not run	yes
+MG-1633	c5ce290fd; c6098fa40	backlog.cap_0228.ac04_disjoint_stale_edit_rebased	yes, on the branch	written, not run	yes
+MG-1614	38ff9938f; c6098fa40	backlog.cap_0223.ac07_duplicate_take_try_another_seed	yes, on the branch	written, not run	yes
+MG-2142	957dd3751	backlog.cap_0514.ac03_close_pairs_listed_for_review	yes, on the branch	written, not run	yes
+MG-1506	622ca2dd9; aaa5f233d	evidence.kit_records_sha256sums; evidence.kit_records_bundle_parts; evidence.kit_records_sealed_names	yes, on the branch	written, not run	yes
+MG-1507	f02d21b23; 2bde03242; 6276630e4	test_mutation_meter_key; test_mutation_recorded_songs	yes, on the branch	written, not run; ten hashes to record first (T015)	yes
+MG-1510	c27be215a; 8f8c007d3	evidence.harmonise_families; evidence.harmonise_one_family_refused	yes, on the branch	written, not run	yes
+MG-1909	0639917f2	docs.bench_field_name	yes, on the branch	written, not run	yes
+MG-1390	19f295c57; 87e8daae6	cli.midi_export.exclude_muted_song_file	yes, on the branch	written, not run	yes
+MG-1391	34d80e891; 95e6a34ef	governance.daw_checklist_record	yes, on the branch	written, not run	yes
+MG-1392	e349bdd9b; e50a35df9; 5f6b2594e	ws.import.daw_reimport_provenance	yes, on the branch	written, not run; real REAPER import (T013) open	yes
+MG-1387	361735132; 831d5a533	cli.render.ab_loudness_match	yes, on the branch	written, not run	yes
+MG-1427	3f1a54259; ea26e484f	core.loop_region.lead_in_first_pass_and_transpose; cli.render.loop_audition	yes, on the branch	written, not run	yes

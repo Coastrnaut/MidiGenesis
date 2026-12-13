@@ -68,6 +68,10 @@ struct IndexRow {
 std::vector<IndexRow> readIndex(const fs::path& file);  // missing file: empty
 // A path that is absolute, has a drive letter or root, a backslash, or a `..` segment escapes the root.
 bool escapesRoot(const std::string& rel);
+// MG-1506: where a file or folder really lies, links followed. Nothing is opened for reading. Refused with exit 7 when the
+// place has a sealed name in it or, with `root`, when it lies outside that real place (path_escape). `what` names the entry
+// in the message; the real place is never named.
+fs::path realPlace(const fs::path& file, const std::string& what, const std::optional<fs::path>& root = std::nullopt);
 inline constexpr const char* kIndexHeader = "path,bytes,sha256";
 
 // The sorted listing of a folder (`relpath\tbytes\tsha256\n` per file) and its sha256.

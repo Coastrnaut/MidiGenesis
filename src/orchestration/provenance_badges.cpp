@@ -124,7 +124,7 @@ ProvenanceBadge badgeForCandidate(const ProposalDetail& d) {
 ProvenanceBadge badgeForRevisionAuthor(std::string_view author) {
     ProvenanceBadge b;
     b.evidence = "version author '" + std::string(author) + "'";
-    if (author == "user" || author == ws::kLockOverrideAuthor) {  // RP-179 C07-R3: the person, with the CLI lock override
+    if (author == "user" || author == ws::kImportAuthor || author == ws::kLockOverrideAuthor) {  // MG-1392 import; RP-179 C07-R3: the person, with the CLI lock override
         b.kind = AuthorKind::Person;
     } else if (author == ws::kLockOverrideScriptAuthor) {  // MG-1226: a script cleared the lock with the override
         b.kind = AuthorKind::System;

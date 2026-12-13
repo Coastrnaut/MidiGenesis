@@ -173,9 +173,24 @@ MG_TEST_MAIN(approval_inbox_check) {
     CHECK(inbox.items.size() == 2);
     CHECK(inbox.items[1].candidate == c2.value().recordHash && inbox.items[1].stale);
     CHECK(inbox.items[1].text().find("STALE") != std::string::npos);
+    CHECK(inbox.items[1].harmony.empty());  // MG-1623: main moved, but no chord or key did
+    auto withChord = song.snapshot("main").take().envelope.score;
+    ChordEvent f;
+    f.start = withChord.timeMap.barToTick(4);  // bar 5, where the candidate's note is
+    f.duration = withChord.timeMap.ticksPerBar(4);
+    f.symbol = "F";
+    f.root = 5;
+    f.pitchClasses = {5, 9, 0};
+    withChord.chords.push_back(f);
+    CHECK(ws::DocumentBridge::attach(song).take().edit(withChord, "chord in bar 5").ok());
+    inbox = buildApprovalInbox(song, sessions).take();
+    CHECK(inbox.items.size() == 2 && inbox.items[1].candidate == c2.value().recordHash);
+    CHECK(inbox.items[1].harmony == "The harmony under this part changed after it was prepared: chords bars 5.");
+    CHECK(inbox.items[1].text().ends_with(inbox.items[1].harmony));
     const auto mainNow = song.snapshot("main").take().token.str();
     auto staleApprove = actions.decide(inbox.items[1], DecisionChoice::Approve, TaskActor::user(), "");
-    CHECK(!staleApprove.ok());
+    CHECK(!staleApprove.ok() && staleApprove.error().code == "ws.service.stale");
+    CHECK(staleApprove.error().message.ends_with("chords bars 5"));
     CHECK(song.snapshot("main").take().token.str() == mainNow);
     auto rej = actions.decide(inbox.items[1], DecisionChoice::Reject, TaskActor::user(), "prepared against an old version");
     CHECK(rej.ok() && rej.value().choice == DecisionChoice::Reject);
