@@ -88,15 +88,106 @@ int files() {
     CHECK(!quiet.ok() && quiet.error().code == "lanes.empty" && quiet.error().message.find("song 02 \"Silent\"") == 0);
     CHECK(buildLaneAlbum({{"One", &bass}, {"Later", nullptr}}, layout).error().code == "lanes.album");
     CHECK(buildLaneAlbum({}, layout).error().code == "lanes.album");
-    CHECK(buildLaneAlbum(std::vector<LaneAlbumSong>(100, {"One", &bass}), layout).error().code == "lanes.album");
+    CHECK(buildLaneAlbum(std::vector<LaneAlbumSong>(1000, {"One", &bass}), layout).error().code == "lanes.album");
+    CHECK(checkLaneAlbumSize(999).ok() && !checkLaneAlbumSize(1000).ok() && !checkLaneAlbumSize(0).ok());
+
+    // More than 99 songs: three digits in every name, so the files sort in album order.
+    const auto many = buildLaneAlbum(std::vector<LaneAlbumSong>(100, {"One", &bass}), layout);
+    CHECK(many.ok() && many.value()[0].name == "001 One.mid" && many.value()[8].name == "009 One.mid" && many.value()[99].name == "100 One.mid");
+    return 0;
+}
+
+void addPart(Composition& c, const std::string& name, TrackRole role, int pitch) {
+    const Composition one = songWith(name, role);
+    c.tracks.push_back(one.tracks[0]);
+    c.tracks.back().id = c.allocateId();
+    c.tracks.back().notes[0].id = c.allocateId();
+    c.tracks.back().notes[0].pitch = pitch;
+}
+int laneOfPart(const LaneAlbumFile& f, const std::string& name) {
+    for (const auto& p : f.lanes.parts)
+        if (p.name == name) return p.lanes.empty() ? 0 : p.lanes.front().first;
+    return -1;
+}
+
+// Layouts place by name, then by what is free, so one name can land differently. The album says so and --assign mends it.
+int sameNameOtherLane() {
+    const LaneLayout layout = shippedLayout("industrial-26").value();
+    const Composition first = songWith("Glow", TrackRole::Lead);
+    Composition second = songWith("Lead synth", TrackRole::Lead);
+    addPart(second, "Glow", TrackRole::Lead, 60);
+    const Composition third = songWith("Bass", TrackRole::Bass);
+    const std::vector<LaneAlbumSong> songs = {{"One", &first}, {"Two", &second}, {"Three", &third}};
+    const auto r = buildLaneAlbum(songs, layout);
+    CHECK(r.ok() && laneOfPart(r.value()[0], "Glow") == 17 && laneOfPart(r.value()[1], "Glow") == 27);
+    const auto lines = laneAlbumDifferences(r.value());
+    CHECK(lines.size() == 1 && lines[0] == "\"Glow\": lane 17 in song 01, own track in song 02");
+    CHECK(laneAlbumReportJson(layout, r.value())["different_lanes"].asArray()[0].asString() == lines[0]);
+
+    // The assignment holds for every song that has the part, in any case of letters; the third song has none.
+    LaneOptions o;
+    const auto assign = parseLaneAssignments("glow = 18");
+    CHECK(assign.ok() && assign.value().size() == 1 && assign.value()[0].part == "glow" && assign.value()[0].lane == 18);
+    o.assign = assign.value();
+    const auto mended = buildLaneAlbum(songs, layout, o);
+    CHECK(mended.ok() && laneOfPart(mended.value()[0], "Glow") == 18 && laneOfPart(mended.value()[1], "Glow") == 18);
+    CHECK(laneAlbumDifferences(mended.value()).empty() && laneAlbumReportJson(layout, mended.value())["different_lanes"].size() == 0);
+    for (const char* unknown : {"nobody", "1"}) {  // a number would mean another part in every song
+        o.assign = {{unknown, 18}};
+        const auto bad = buildLaneAlbum(songs, layout, o);
+        CHECK(!bad.ok() && bad.error().code == "lanes.assign");
+    }
+    const auto named = parseLaneAssignments("A=B=3,KIT=12");  // the last '=' counts
+    CHECK(named.ok() && named.value().size() == 2 && named.value()[0].part == "A=B" && named.value()[1].lane == 12);
+    for (const char* bad : {"", "Glow", "Glow=", "=3", "Glow=0", "Glow=x", "Glow=100", "Glow=3,"}) CHECK(!parseLaneAssignments(bad).ok());
+    return 0;
+}
+
+// A lane has one channel in the whole album, whatever is on it.
+int sameChannels() {
+    const LaneLayout layout = shippedLayout("industrial-26").value();
+    Composition first = songWith("Bass", TrackRole::Bass);
+    addPart(first, "KIT", TrackRole::Drums, 36);
+    addPart(first, "Boom hits", TrackRole::Drums, 35);
+    Composition second = songWith("Lead", TrackRole::Lead);
+    addPart(second, "Own thing", TrackRole::Other, 50);
+    LaneOptions o;
+    o.assign = {{"Boom hits", 8}, {"Lead", 1}};  // drums on a lane for melodic parts, and the other way round
+    const auto r = buildLaneAlbum({{"One", &first}, {"Two", &second}}, layout, o);
+    CHECK(r.ok());
+    const auto& a = r.value()[0].lanes.song.tracks;
+    const auto& b = r.value()[1].lanes.song.tracks;
+    CHECK(a.size() == 26 && b.size() == 27);
+    for (std::size_t i = 0; i < 26; ++i) {
+        CHECK(a[i].channel == b[i].channel);
+        CHECK((a[i].channel == kPercussionChannel) == !layout.lanes[i].drums.empty());
+    }
+    CHECK(a[7].notes.size() == 1 && a[7].notes[0].pitch == 35);  // every note stays
+    bool drums = false, melodic = false;
+    for (const auto& n : r.value()[0].lanes.notes) drums |= n.find("lane 8 \"Big impacts\" is no drum lane, so the drums of \"Boom hits\" are on channel 2 ") == 0;
+    for (const auto& n : r.value()[1].lanes.notes) melodic |= n.find("lane 1 \"Kick\" is a drum lane, so \"Lead\" are on channel 10 ") == 0;
+    CHECK(drums && melodic);
+
+    // Without the empty lanes a lane keeps its channel too.
+    const auto alone = buildLaneSong(second, layout, {.assign = {{"Lead", 17}}});
+    CHECK(alone.ok() && alone.value().song.tracks.size() == 2 && alone.value().song.tracks[0].channel == b[16].channel);
+
+    // 26 lanes with their sounds need more channels than one synthesizer has; the advice fits an album.
+    LaneOptions sounds;
+    sounds.keepSounds = true;
+    const auto refused = buildLaneAlbum({{"One", &first}, {"Two", &second}}, layout, sounds);
+    CHECK(!refused.ok() && refused.error().code == "lanes.channels" && refused.error().message.find("song 01") == 0);
+    CHECK(refused.error().message.find("at most 15 lanes besides the drums") != std::string::npos && refused.error().message.find("without the empty lanes") == std::string::npos);
+    const auto small = buildLaneAlbum({{"One", &first}, {"Two", &second}}, shippedLayout("general-14").value(), sounds);
+    CHECK(small.ok());
     return 0;
 }
 
 }  // namespace
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(album_lane_layout_check, int argc, char** argv) {
     if (argc < 2) return 2;
-    if (stored(argv[1]) || files()) return 1;
+    if (stored(argv[1]) || files() || sameNameOtherLane() || sameChannels()) return 1;
     std::printf("album_lane_layout_check: OK\n");
     return 0;
 }

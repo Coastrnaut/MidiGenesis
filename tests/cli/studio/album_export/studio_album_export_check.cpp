@@ -431,6 +431,12 @@ int modeAlbum(const fs::path& songsDir, const fs::path& work) {
         }
         for (const auto& s : done.env["result"]["lanes"]["songs"].asArray())
             EXPECT(s["export"]["lanes"].size() >= 14 && s["export"]["layout"].asString() == "general-14", "every lane in " + s["file"].asString());
+        const auto assigned = [&](const std::string& text) {
+            return runStudio(cmd({"album", "export-lanes", "--out", (work / "album-assigned").generic_string(), "--assign", text}, proj.dir), host);
+        };
+        fs::create_directories(work / "album-assigned");
+        EXPECT(assigned("no lane").code == 2, "--assign without a lane is refused (2)");
+        EXPECT(assigned("nobody=3").code == 5 && fs::is_empty(work / "album-assigned"), "a part no song has is refused (5)");
         EXPECT(exportLanes().code == 7 && errCode(exportLanes()) == "studio.output.exists", "existing files are never replaced (7)");
         auto cleared = lanes({"--clear"});
         EXPECT(cleared.code == 0 && cleared.env["result"]["lane_layout"].isNull(), "the layout is removed: " + cleared.err);

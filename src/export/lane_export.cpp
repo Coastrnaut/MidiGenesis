@@ -22,6 +22,7 @@ std::string lowered(std::string s) {
 }
 std::string partName(const Track& t) { return t.name.empty() ? roleName(t.role) : t.name; }
 std::string quoted(const std::string& s) { return "\"" + s + "\""; }
+bool isDrumLane(const Lane& l) { return !l.drums.empty(); }
 bool isDrumPart(const Track& t) {
     return t.role == TrackRole::Drums || t.role == TrackRole::Percussion || (t.channel & 0x0F) == kPercussionChannel;
 }
@@ -165,11 +166,15 @@ private:
     int next_ = 0;
 };
 
-// The part an assignment names: by name first, then by number. Several parts may have the same name.
-std::vector<std::size_t> assignedParts(const Composition& c, const std::string& text) {
+std::vector<std::size_t> partsNamed(const Composition& c, const std::string& name) {
     std::vector<std::size_t> out;
     for (std::size_t i = 0; i < c.tracks.size(); ++i)
-        if (lowered(partName(c.tracks[i])) == lowered(text)) out.push_back(i);
+        if (lowered(partName(c.tracks[i])) == lowered(name)) out.push_back(i);
+    return out;
+}
+// The part an assignment names: by name first, then by number. Several parts may have the same name.
+std::vector<std::size_t> assignedParts(const Composition& c, const std::string& text) {
+    std::vector<std::size_t> out = partsNamed(c, text);
     const bool number = !text.empty() && text.size() <= 4 && text.find_first_not_of("0123456789") == std::string::npos;
     if (out.empty() && number) {
         const auto n = static_cast<std::size_t>(std::stoi(text));
@@ -247,9 +252,10 @@ void reportJoined(const Composition& c, const LaneTrack& lane, const Joined& j, 
 // ---------------- the instrument of a lane (MG-3541) ----------------
 // Moves keys as the lane's note map says. Two keys of one part that arrive on one key at the same moment (a layered kick) give
 // one note, as in joinNotes, and it counts as doubled.
-void mapKeys(const Composition& c, const Lane& lane, int ppq, std::vector<Share>& shares, LaneTrack& report) {
+void mapKeys(const Composition& c, const Lane& lane, int ppq, std::vector<Share>& shares, LaneTrack& report, std::vector<std::string>& lines) {
     if (lane.noteMap.empty()) return;
     report.mapped = 0;
+    int cut = 0;
     for (auto& s : shares) {
         std::map<int, int> to;  // an entry with a word of this part's name comes first, so it stays
         for (const auto& m : lane.noteMap)
@@ -277,11 +283,15 @@ void mapKeys(const Composition& c, const Lane& lane, int ppq, std::vector<Share>
                 ++report.doubled;
                 continue;
             }
+            if (const auto k = last.find(n.pitch); k != last.end() && k->second.from != std::set<int>{from} && out[k->second.at].end() > n.start) ++cut;
             last[n.pitch] = {out.size(), {from}};
             out.push_back(n);
         }
         s.notes = std::move(out);
     }
+    if (cut > 0)
+        lines.push_back("lane " + std::to_string(lane.number) + " " + quoted(lane.name) + ": " + std::to_string(cut) +
+                        " notes end early, because the note map puts another key of the same part on the same key");
 }
 
 void countRange(const Lane& lane, const std::vector<Note>& notes, LaneTrack& report) {
@@ -369,12 +379,23 @@ std::string courseName(const ControlEvent& e) {
     return "controller " + std::to_string(e.a);
 }
 bool isSound(const std::string& course) { return course == kSoundCourse; }
-// A volume or pan that a part sets at the start and never moves belongs to the mixer, like the program: the DAW has its own.
-// A part that moves it later needs its first value.
-bool isStartMix(const Track& t, const ControlEvent& e) {
-    return e.type == ControlType::ControlChange && e.tick == 0 && (e.a == 7 || e.a == 10) &&
-           std::none_of(t.controls.begin(), t.controls.end(), [&](const ControlEvent& o) { return o.type == e.type && o.a == e.a && o.tick > 0; });
+// A volume (controller 7) or pan (10) that a part sets once, no later than its first note or the first beat, belongs to the
+// mixer, like the program: the DAW has its own. A part that moves it needs all of its values.
+std::set<int> fixedMix(const Track& t, int ppq) {
+    Tick first = ppq;
+    if (!t.notes.empty())
+        first = std::max(first, std::min_element(t.notes.begin(), t.notes.end(), [](const Note& a, const Note& b) { return a.start < b.start; })->start);
+    std::set<int> fixed;
+    for (const int controller : {7, 10}) {
+        std::map<Tick, int> values;  // the last value of a moment counts
+        for (const auto& e : t.controls)
+            if (e.type == ControlType::ControlChange && e.a == controller) values[e.tick] = e.b;
+        const bool same = std::all_of(values.begin(), values.end(), [&](const auto& v) { return v.second == values.begin()->second; });
+        if (!values.empty() && same && values.begin()->first <= first) fixed.insert(controller);
+    }
+    return fixed;
 }
+bool isMix(const ControlEvent& e, const std::set<int>& fixed) { return e.type == ControlType::ControlChange && fixed.count(e.a) > 0; }
 
 // A track holds one course of each controller, so the first part that moves one decides; the report names the others.
 std::vector<ControlEvent> joinControls(const Composition& c, const Target& t, bool keepSounds, std::vector<std::string>& notes) {
@@ -387,8 +408,9 @@ std::vector<ControlEvent> joinControls(const Composition& c, const Target& t, bo
         const std::string part = "part " + std::to_string(s.part + 1) + " " + quoted(partName(c.tracks[s.part]));
         std::map<std::string, std::vector<ControlEvent>> own;
         if (keepSounds && courses.empty()) own[kSoundCourse];  // the lane starts with the program of its first part, so that part decides the sound
+        const std::set<int> fixed = fixedMix(c.tracks[s.part], c.timeMap.ppq());
         for (const auto& e : c.tracks[s.part].controls)
-            if (keepSounds || !isStartMix(c.tracks[s.part], e)) own[courseName(e)].push_back(e);
+            if (keepSounds || !isMix(e, fixed)) own[courseName(e)].push_back(e);
         for (auto& [course, events] : own) {
             const auto [it, first] = courses.emplace(course, std::pair{s.part, events});
             if (first || it->second.second == events) ++alike[course];
@@ -423,13 +445,10 @@ void nameDoubles(LaneSong& s) {
         }
 }
 
-// Drum lanes use the percussion channel; the others take the remaining channels in turn. False: more than 15 of them.
-bool giveChannels(std::vector<Track*>& melodic) {
-    std::vector<int> free;
-    for (int ch = 0; ch < 16; ++ch)
-        if (ch != kPercussionChannel) free.push_back(ch);
-    for (std::size_t i = 0; i < melodic.size(); ++i) melodic[i]->channel = free[i % free.size()];
-    return melodic.size() <= free.size();
+// The channel of the n-th lane that is no drum lane, counted from 0.
+int melodicChannel(std::size_t n) {
+    const int ch = static_cast<int>(n % 15);
+    return ch < kPercussionChannel ? ch : ch + 1;
 }
 
 }  // namespace
@@ -442,6 +461,24 @@ std::string laneKindName(LaneKind k) {
         case LaneKind::Empty: break;
     }
     return "empty";
+}
+
+Result<std::vector<LaneAssignment>> parseLaneAssignments(const std::string& text) {
+    std::vector<LaneAssignment> out;
+    const auto trimmed = [](std::string s) {
+        while (!s.empty() && s.back() == ' ') s.pop_back();
+        return s.erase(0, std::min(s.find_first_not_of(' '), s.size()));
+    };
+    for (std::size_t from = 0, to = 0; from <= text.size(); from = to + 1) {
+        to = std::min(text.find(',', from), text.size());
+        const std::string item = trimmed(text.substr(from, to - from));
+        const auto at = std::min(item.rfind('='), item.size());
+        const std::string part = trimmed(item.substr(0, at)), lane = at < item.size() ? trimmed(item.substr(at + 1)) : std::string();
+        const bool number = !lane.empty() && lane.size() <= 2 && lane.find_first_not_of("0123456789") == std::string::npos;
+        if (part.empty() || !number || lane == "0" || lane == "00") return Error{"lanes.assign", "'" + item + "' is not of the form PART=LANE"};
+        out.push_back({part, std::stoi(lane)});
+    }
+    return out;
 }
 
 Result<LaneSong> buildLaneSong(const Composition& c, const LaneLayout& layout, const LaneOptions& opt) {
@@ -469,11 +506,10 @@ Result<LaneSong> buildLaneSong(const Composition& c, const LaneLayout& layout, c
         p.name = partName(t);
         p.muted = t.muted;
         p.notes = static_cast<int>(t.notes.size());
-        for (const auto& e : t.controls) {
-            sounds += isSound(courseName(e)) ? 1 : 0;
-            startMix += isStartMix(t, e) ? 1 : 0;
-        }
         if (!t.notes.empty() && !(opt.excludeMuted && t.muted)) {
+            const std::set<int> fixed = fixedMix(t, c.timeMap.ppq());
+            startMix += static_cast<int>(fixed.size());
+            for (const auto& e : t.controls) sounds += isSound(courseName(e)) ? 1 : 0;
             open.push_back(i);
             out.notesIn += p.notes;
             continue;
@@ -503,10 +539,13 @@ Result<LaneSong> buildLaneSong(const Composition& c, const LaneLayout& layout, c
 
     out.song = c;
     out.song.tracks.clear();
-    std::vector<std::size_t> drumTracks;
     std::map<std::size_t, std::vector<Note>> switches;  // track of the new song -> its key switches
+    std::size_t melodic = 0, written = 0;               // lanes that are no drum lanes: all of them, and the written ones
     for (auto& t : place.targets) {
         LaneTrack lane = t.lane;
+        const Lane* from = lane.extra ? nullptr : layout.find(lane.number);
+        const bool drums = from ? isDrumLane(*from) : isDrumPart(c.tracks[t.shares.front().part]);
+        const std::size_t position = drums ? 0 : melodic++;
         if (t.shares.empty() && !opt.keepEmpty) {
             out.lanes.push_back(std::move(lane));
             continue;
@@ -515,17 +554,19 @@ Result<LaneSong> buildLaneSong(const Composition& c, const LaneLayout& layout, c
         track.id = out.song.allocateId();
         track.name = laneTrackName(lane.number, lane.name);
         track.role = TrackRole::Other;
-        const Lane* from = lane.extra ? nullptr : layout.find(lane.number);
-        bool drums = from && !from->drums.empty();
+        track.channel = drums ? kPercussionChannel : melodicChannel(opt.keepSounds ? written : position);
+        written += drums ? 0 : 1;
         if (!t.shares.empty()) {
             const Track& first = c.tracks[t.shares.front().part];
             track.role = first.role;
             track.program = first.program;
-            drums = isDrumPart(first);
-            if (std::any_of(t.shares.begin(), t.shares.end(), [&](const Share& s) { return isDrumPart(c.tracks[s.part]) != drums; }))
-                out.notes.push_back("lane " + std::to_string(lane.number) + " " + quoted(lane.name) + ": drums and another part are on one lane, as assigned; all of it is on the " +
-                                    (drums ? "drum channel" : "channel of the lane"));
-            if (from) mapKeys(c, *from, c.timeMap.ppq(), t.shares, lane);
+            std::string others;  // parts of the other kind than the lane
+            for (const auto& s : t.shares)
+                if (isDrumPart(c.tracks[s.part]) != drums) others += (others.empty() ? "" : ", ") + quoted(partName(c.tracks[s.part]));
+            if (!others.empty())
+                out.notes.push_back("lane " + std::to_string(lane.number) + " " + quoted(lane.name) + (drums ? " is a drum lane, so " : " is no drum lane, so the drums of ") +
+                                    others + " are on channel " + std::to_string(track.channel + 1) + " like the rest of the lane; every note is kept");
+            if (from) mapKeys(c, *from, c.timeMap.ppq(), t.shares, lane, out.notes);
             Joined joined = joinNotes(t.shares, c.timeMap.ppq(), lane.doubled);
             reportJoined(c, lane, joined, out.notes);
             track.notes = std::move(joined.notes);
@@ -547,26 +588,22 @@ Result<LaneSong> buildLaneSong(const Composition& c, const LaneLayout& layout, c
         lane.track = static_cast<int>(out.song.tracks.size());
         out.notesOut += lane.notes;
         out.doubled += lane.doubled;
-        if (drums) drumTracks.push_back(out.song.tracks.size());
         out.song.tracks.push_back(std::move(track));
         out.lanes.push_back(std::move(lane));
     }
 
-    std::vector<Track*> melodic;
-    for (std::size_t i = 0; i < out.song.tracks.size(); ++i) {
-        if (std::find(drumTracks.begin(), drumTracks.end(), i) != drumTracks.end()) out.song.tracks[i].channel = kPercussionChannel;
-        else melodic.push_back(&out.song.tracks[i]);
-    }
-    if (!giveChannels(melodic)) {
-        if (opt.keepSounds)
-            return R::fail("lanes.channels", std::to_string(melodic.size()) + " lanes need a channel of their own and one synthesizer has 15 besides the drum channel; "
-                                             "export without the sounds, or without the empty lanes, for a DAW");
+    if (opt.keepSounds && written > 15)
+        return R::fail("lanes.channels", std::to_string(written) + " lanes need a channel of their own and one synthesizer has 15 besides the drum channel; export without the sounds, or " +
+                                             (opt.keepEmpty ? "with a layout of at most 15 lanes besides the drums: the empty lanes are written too" : "fewer parts"));
+    std::set<int> used;
+    bool repeats = false;
+    for (const auto& t : out.song.tracks) repeats |= t.channel != kPercussionChannel && !used.insert(t.channel).second;
+    if (repeats)
         out.notes.push_back("MIDI channels repeat, because there are more than 15 lanes besides the drums: the single file is for a DAW, where every track has "
                             "its own instrument; one synthesizer would mix lanes");
-    }
     if (!opt.keepSounds)
         out.notes.push_back("program changes and bank selects are not written (one per part, and " + std::to_string(sounds) + " later ones)" +
-                            (startMix > 0 ? ", nor are " + std::to_string(startMix) + " volumes and pans at the start of parts that never move them" : std::string()) + "; choose the sounds in the DAW");
+                            (startMix > 0 ? ", nor are " + std::to_string(startMix) + " volumes and pans that a part sets once at its start" : std::string()) + "; choose the sounds in the DAW");
     out.parts = std::move(place.parts);
     nameDoubles(out);  // compares the music, so the key switches come later
     for (auto& [track, notes] : switches) {
@@ -684,26 +721,74 @@ std::vector<std::string> laneReportLines(const LaneSong& s, bool all) {
     return out;
 }
 
+Status checkLaneAlbumSize(std::size_t songs) {
+    if (songs >= 1 && songs <= kMaxLaneAlbumSongs) return okStatus();
+    return Status::fail("lanes.album", "an album export takes 1 to " + std::to_string(kMaxLaneAlbumSongs) + " songs, not " + std::to_string(songs));
+}
+
 Result<std::vector<LaneAlbumFile>> buildLaneAlbum(const std::vector<LaneAlbumSong>& songs, const LaneLayout& layout, LaneOptions opt) {
     using R = Result<std::vector<LaneAlbumFile>>;
-    if (songs.empty() || songs.size() > 99) return R::fail("lanes.album", "an album export takes 1 to 99 songs");
+    if (auto st = checkLaneAlbumSize(songs.size()); !st.ok()) return st.error();
     opt.keepEmpty = true;
+    const std::vector<LaneAssignment> assign = std::move(opt.assign);
+    for (const auto& a : assign)
+        if (std::none_of(songs.begin(), songs.end(), [&](const LaneAlbumSong& s) { return s.song && !partsNamed(*s.song, a.part).empty(); }))
+            return R::fail("lanes.assign", "no song of the album has a part named " + quoted(a.part));
     std::vector<LaneAlbumFile> out;
     for (std::size_t i = 0; i < songs.size(); ++i) {
-        const std::string number = (i < 9 ? "0" : "") + std::to_string(i + 1);
+        std::string number = std::to_string(i + 1);
+        number.insert(0, std::max<std::size_t>(songs.size() > 99 ? 3 : 2, number.size()) - number.size(), '0');
         const auto refuse = [&](const Error& e) { return R::fail(e.code, "song " + number + " \"" + songs[i].title + "\": " + e.message); };
         if (!songs[i].song) return refuse(Error{"lanes.album", "there is no music yet"});
+        opt.assign.clear();
+        for (const auto& a : assign)
+            if (!partsNamed(*songs[i].song, a.part).empty()) opt.assign.push_back(a);
         auto lanes = buildLaneSong(*songs[i].song, layout, opt);
         if (!lanes.ok()) return refuse(lanes.error());
         auto built = buildProductionSmf(lanes.value().song, laneProductionOptions(lanes.value()));
         if (!built.ok()) return refuse(built.error());
         LaneAlbumFile f;
+        f.number = number;
         f.name = number + " " + safeFileName(songs[i].title) + ".mid";
         f.bytes = midi::writeSmf(built.value().song);
         f.sha256 = sha256Hex(f.bytes);
         f.midiReport = built.value().midiReport;
         f.lanes = std::move(lanes.value());
         out.push_back(std::move(f));
+    }
+    return out;
+}
+
+std::vector<std::string> laneAlbumDifferences(const std::vector<LaneAlbumFile>& files) {
+    struct Name { std::string shown; std::vector<std::pair<std::string, std::vector<std::string>>> places; };  // place -> song numbers
+    std::map<std::string, Name> names;
+    for (const auto& f : files) {
+        std::map<std::string, std::pair<std::string, std::set<int>>> here;  // name in small letters -> name, lanes (0: own track)
+        for (const auto& p : f.lanes.parts) {
+            if (p.lanes.empty() || p.reason == "drum group") continue;
+            auto& [shown, lanes] = here[lowered(p.name)];
+            if (shown.empty()) shown = p.name;
+            lanes.insert(p.reason == "none" ? 0 : p.lanes.front().first);
+        }
+        for (const auto& [key, part] : here) {
+            std::string place;
+            for (const int lane : part.second) place += (place.empty() ? "" : " and ") + (lane == 0 ? std::string("own track") : "lane " + std::to_string(lane));
+            auto& name = names[key];
+            if (name.shown.empty()) name.shown = part.first;
+            auto it = std::find_if(name.places.begin(), name.places.end(), [&](const auto& x) { return x.first == place; });
+            if (it != name.places.end()) it->second.push_back(f.number);
+            else name.places.emplace_back(place, std::vector<std::string>{f.number});
+        }
+    }
+    std::vector<std::string> out;
+    for (const auto& [key, name] : names) {
+        if (name.places.size() < 2) continue;
+        std::string line = quoted(name.shown) + ":";
+        for (const auto& [place, songs] : name.places) {
+            line += (line.back() == ':' ? " " : ", ") + place + (songs.size() == 1 ? " in song" : " in songs");
+            for (const auto& s : songs) line += " " + s;
+        }
+        out.push_back(line);
     }
     return out;
 }
@@ -722,6 +807,9 @@ Json laneAlbumReportJson(const LaneLayout& layout, const std::vector<LaneAlbumFi
         songs.push(std::move(e));
     }
     j["songs"] = std::move(songs);
+    Json different = Json::array();
+    for (const auto& line : laneAlbumDifferences(files)) different.push(Json(line));
+    j["different_lanes"] = std::move(different);
     return j;
 }
 

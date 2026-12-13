@@ -39,7 +39,7 @@ int lanesUsage() {
                  "  midigenesis lanes export SONG --layout LAYOUT (--out FILE.mid [--replace] | --dir DIR [--name NAME]) [--keep-empty] [--keep-sounds]\n"
                  "                                  [--exclude-muted] [--assign \"PART=LANE,...\"] [--report FILE.json] [--verbose]\n"
                  "      (one named track per lane. --out: one MIDI file; --dir: a folder with that file, one file per lane and tempo.mid. PART is a name or a number)\n"
-                 "  midigenesis lanes album SONG [SONG ...] --layout LAYOUT --dir DIR [--keep-sounds] [--exclude-muted] [--report FILE.json] [--verbose]\n"
+                 "  midigenesis lanes album SONG [SONG ...] --layout LAYOUT --dir DIR [--assign \"PART=LANE,...\"] [--keep-sounds] [--exclude-muted] [--report FILE.json] [--verbose]\n"
                  "      (one MIDI file per song, \"01 Title.mid\", with every lane of the layout; all songs or none)\n"
                  "  A layout names the lanes of one DAW set, so that every song arrives on the same tracks. Keys are numbers or names; middle C is C4.\n";
     return exitcode::kUsage;
@@ -294,20 +294,6 @@ Result<Composition> loadSong(const std::string& path) {
     return midi::smfToComposition(smf.value(), report);
 }
 
-// "GTR L MUTE=12,3=9": the number after the last '=' is the lane, so a part's name may hold one.
-Result<std::vector<exporter::LaneAssignment>> parseAssign(const std::string& text) {
-    std::vector<exporter::LaneAssignment> out;
-    for (const auto& item : splitList(text, ',')) {
-        const auto at = item.rfind('=');
-        const auto lane = at == std::string::npos ? std::nullopt : laneNumber(splitList(item.substr(at + 1), ',').front());
-        if (!lane || at == 0) return Error{"lanes.assign", "'" + item + "' is not of the form PART=LANE"};
-        std::string part = item.substr(0, at);
-        while (!part.empty() && part.back() == ' ') part.pop_back();
-        out.push_back({part, *lane});
-    }
-    return out;
-}
-
 // Why `path` must not be written, or empty. `read` are the files the export reads (the song, the layout).
 std::string pathProblem(const std::string& path, const std::vector<std::string>& read, bool replace, bool mayReplace) {
     const fs::path file = pathFromUtf8(path);
@@ -372,7 +358,7 @@ int cmdExport(const cli::ParsedOptions& p) {
     options.keepSounds = p.flags.count("keep-sounds") > 0;
     options.excludeMuted = p.flags.count("exclude-muted") > 0;
     if (p.values.count("assign")) {
-        auto assign = parseAssign(value("assign"));
+        auto assign = exporter::parseLaneAssignments(value("assign"));
         if (!assign.ok()) return lanesFail(assign.error());
         options.assign = std::move(assign.value());
     }
@@ -402,7 +388,8 @@ int cmdExport(const cli::ParsedOptions& p) {
         if (auto st = writeText(report, exporter::laneReportJson(lanes.value()).dump(1) + "\n"); !st.ok()) {
             if (before) (void)midi::writeFileAtomic(out, *before);
             else fs::remove_all(pathFromUtf8(out), ec);  // the file or the folder this command has just made
-            return lanesFail(exitcode::kIo, st.error().message);
+            const bool left = !before && fs::exists(pathFromUtf8(out), ec);
+            return lanesFail(exitcode::kIo, st.error().message + (left ? "; " + out + " could not be removed again" : std::string()));
         }
     for (const auto& line : exporter::laneReportLines(lanes.value(), p.flags.count("verbose") > 0)) std::cout << line << "\n";
     if (!p.flags.count("verbose") && !p.values.count("report")) std::cout << "every part and lane: --verbose, or --report FILE.json\n";
@@ -417,8 +404,17 @@ int cmdExport(const cli::ParsedOptions& p) {
 int cmdAlbum(const cli::ParsedOptions& p) {
     const std::string dir = optionValue(p, "dir"), report = optionValue(p, "report"), layoutName = optionValue(p, "layout");
     if (p.positional.empty() || layoutName.empty() || dir.empty()) return lanesFail(exitcode::kUsage, "album needs the songs in album order, --layout and --dir DIR");
+    if (auto st = exporter::checkLaneAlbumSize(p.positional.size()); !st.ok()) return lanesFail(st.error());  // before any song is read
     const auto layout = loadLayout(layoutName);
     if (!layout.ok()) return lanesFail(layout.error());
+    exporter::LaneOptions options;
+    options.keepSounds = p.flags.count("keep-sounds") > 0;
+    options.excludeMuted = p.flags.count("exclude-muted") > 0;
+    if (p.values.count("assign")) {
+        auto assign = exporter::parseLaneAssignments(optionValue(p, "assign"));
+        if (!assign.ok()) return lanesFail(assign.error());
+        options.assign = std::move(assign.value());
+    }
     std::vector<Composition> songs;
     std::vector<exporter::LaneAlbumSong> list;
     songs.reserve(p.positional.size());
@@ -428,9 +424,6 @@ int cmdAlbum(const cli::ParsedOptions& p) {
         songs.push_back(std::move(song.value()));
         list.push_back({songs.back().title.empty() ? pathToUtf8(pathFromUtf8(path).stem()) : songs.back().title, &songs.back()});
     }
-    exporter::LaneOptions options;
-    options.keepSounds = p.flags.count("keep-sounds") > 0;
-    options.excludeMuted = p.flags.count("exclude-muted") > 0;
     const auto files = exporter::buildLaneAlbum(list, layout.value(), options);
     if (!files.ok()) return lanesFail(files.error());
 
@@ -442,9 +435,11 @@ int cmdAlbum(const cli::ParsedOptions& p) {
     std::vector<std::string> written;
     const auto undo = [&](const std::string& why) {
         std::error_code ignored;
-        for (const auto& w : written) fs::remove(pathFromUtf8(w), ignored);
+        std::string left;
+        for (const auto& w : written)
+            if (!fs::remove(pathFromUtf8(w), ignored) && fs::exists(pathFromUtf8(w), ignored)) left += (left.empty() ? "" : ", ") + w;
         if (made) fs::remove(folder, ignored);
-        return lanesFail(exitcode::kIo, why + "; no file was written");
+        return lanesFail(exitcode::kIo, why + (left.empty() ? "; no file was written" : "; these files could not be removed again: " + left));
     };
     std::vector<std::string> read = p.positional, paths;
     if (layoutName.find_first_of("./\\") != std::string::npos) read.push_back(layoutName);
@@ -469,6 +464,9 @@ int cmdAlbum(const cli::ParsedOptions& p) {
                   << " sha256=" << f.sha256 << "\n";
         for (const auto& line : exporter::laneReportLines(f.lanes, p.flags.count("verbose") > 0)) std::cout << "  " << line << "\n";
     }
+    const auto different = exporter::laneAlbumDifferences(files.value());
+    for (const auto& line : different) std::cout << line << "\n";
+    if (!different.empty()) std::cout << "put a name on one lane in every song with --assign \"PART=LANE\"\n";
     std::cout << "lanes-album " << dir << " layout=" << layout.value().name << " songs=" << files.value().size() << " lanes=" << layout.value().lanes.size() << "\n";
     return exitcode::kOk;
 }
@@ -486,7 +484,7 @@ int runLanesCommand(int argc, char** argv) {
         {"set", {{"lane", "name", "description", "roles", "drums", "words", "color", "range", "map", "switches"}, {}}},
         {"remove", {{"lane"}, {}}},
         {"export", {{"layout", "out", "dir", "name", "assign", "report"}, {"keep-empty", "keep-sounds", "exclude-muted", "replace", "verbose"}}},
-        {"album", {{"layout", "dir", "report"}, {"keep-sounds", "exclude-muted", "verbose"}}},
+        {"album", {{"layout", "dir", "assign", "report"}, {"keep-sounds", "exclude-muted", "verbose"}}},
     };
     const auto t = tables.find(sub);
     if (t == tables.end()) return sub == "--help" || sub == "help" ? lanesUsage() : lanesFail(exitcode::kUsage, "unknown lanes subcommand '" + sub + "' (run midigenesis lanes for the list)");

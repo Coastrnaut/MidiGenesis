@@ -934,6 +934,11 @@ Result<Json> cmdAlbumExportLanes(Invocation& inv) {
     exporter::LaneOptions options;
     options.keepSounds = inv.params["keep_sounds"].asBool();
     options.excludeMuted = inv.params["exclude_muted"].asBool();
+    if (const std::string assign = str(inv.params, "assign"); !assign.empty()) {
+        auto parsed = exporter::parseLaneAssignments(assign);
+        if (!parsed.ok()) return Result<Json>::fail("studio.usage.album", parsed.error().message);
+        options.assign = std::move(parsed.value());
+    }
     const auto built = exporter::buildLaneAlbum(songs, *al.laneLayout, options);
     if (!built.ok()) return Result<Json>::fail("ws.album.export_lanes", built.error().message);
 
@@ -946,9 +951,13 @@ Result<Json> cmdAlbumExportLanes(Invocation& inv) {
     std::vector<Json> files;
     const auto undo = [&](const Error& why) {
         std::error_code ec;
+        std::string left;
         if (!inv.dryRun)
-            for (const auto& f : files) fs::remove(dir.value() / pathFromUtf8(f["name"].asString()), ec);
-        return Result<Json>::fail(why.code, why.message + "; no song of the album was exported");
+            for (const auto& f : files) {
+                const fs::path file = dir.value() / pathFromUtf8(f["name"].asString());
+                if (!fs::remove(file, ec) && fs::exists(file, ec)) left += (left.empty() ? "" : ", ") + f["name"].asString();
+            }
+        return Result<Json>::fail(why.code, why.message + (left.empty() ? "; no song of the album was exported" : "; these files could not be removed again: " + left));
     };
     for (const auto& f : built.value()) {
         OutputSave save;
@@ -1253,8 +1262,9 @@ void addAlbumExportCommands(Registry& r) {
               albumCatalog(R"js({"type": "object", "additionalProperties": false, "required": ["out"], "properties": {
                   "out": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "existing output folder outside the project; existing files are never replaced"},
                   "album_revision": {"type": "string", "minLength": 1, "maxLength": 128},
-                  "keep_sounds": {"type": "boolean", "description": "keep program changes, bank selects and a fixed start volume and pan (at most 15 lanes besides the drums)"},
-                  "exclude_muted": {"type": "boolean"}}})js",
+                  "keep_sounds": {"type": "boolean", "description": "keep program changes, bank selects and a volume and pan set once (at most 15 lanes besides the drums)"},
+                  "exclude_muted": {"type": "boolean"},
+                  "assign": {"type": "string", "minLength": 3, "maxLength": 8192, "description": "PART=LANE,...: in every song the part with this name goes to this lane"}}})js",
                            R"js({"type": "object", "required": ["outcome", "format", "album", "files", "lanes", "manifest", "engine_version", "written"], "properties": {
                   "outcome": {"type": "string", "enum": ["exported"]}, "format": {"type": "string"}, "album": @ALBUM@,
                   "files": @FILES@, "lanes": {"type": "object", "description": "mg.lane_album/1: per song, where every part went"},

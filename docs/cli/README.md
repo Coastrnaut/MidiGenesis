@@ -88,7 +88,7 @@ for `analyze`; it exited 4 before. A file that is read but is not a song still e
 ```text
 midigenesis lanes export SONG --layout LAYOUT (--out FILE.mid [--replace] | --dir DIR [--name NAME])
         [--keep-empty] [--keep-sounds] [--exclude-muted] [--assign "PART=LANE,..."] [--report FILE.json]
-midigenesis lanes album SONG [SONG ...] --layout LAYOUT --dir DIR [--keep-sounds] [--exclude-muted] [--report FILE.json]
+midigenesis lanes album SONG [SONG ...] --layout LAYOUT --dir DIR [--assign "PART=LANE,..."] [--keep-sounds] [--exclude-muted] [--report FILE.json]
 midigenesis lanes list [--dir DIR] | show LAYOUT [--json] | check FILE | copy LAYOUT --out FILE | set FILE --lane N ... | remove FILE --lane N
 ```
 

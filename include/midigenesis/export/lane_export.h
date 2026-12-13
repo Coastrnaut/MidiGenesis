@@ -24,7 +24,7 @@ struct LaneAssignment {
 };
 struct LaneOptions {
     bool keepEmpty = false;     // also a track for every lane without music
-    bool keepSounds = false;    // keep program changes, bank selects and a fixed start volume and pan; at most 15 lanes that are no drum lanes
+    bool keepSounds = false;    // keep program changes, bank selects and a volume and pan set once; at most 15 lanes that are no drum lanes
     bool excludeMuted = false;
     std::vector<LaneAssignment> assign;
 };
@@ -70,6 +70,12 @@ struct LaneSong {
     bool keepSounds = false;
 };
 
+// "VOICE LINE=18,3=9" as LaneOptions::assign. The number after the last '=' is the lane, so a part's name may hold one.
+// Refusal: lanes.assign.
+Result<std::vector<LaneAssignment>> parseLaneAssignments(const std::string& text);
+
+// A lane has the same channel in every song: drum lanes (those with drum groups) the percussion channel, the others the
+// remaining 15 in turn, whatever is on them. Only with keepSounds the written lanes take them in turn, each its own.
 // Refusals: lanes.empty, lanes.assign, lanes.channels.
 Result<LaneSong> buildLaneSong(const Composition& c, const LaneLayout& layout, const LaneOptions& opt = {});
 // The options with which the production export writes a lane song.
@@ -85,15 +91,22 @@ struct LaneAlbumSong {
     const Composition* song = nullptr;
 };
 struct LaneAlbumFile {
-    std::string name;  // "01 Title.mid": the song's number in the album and its title
+    std::string number;  // the song's number in the album: 01, or 001 in an album of more than 99 songs
+    std::string name;    // "01 Title.mid"
     LaneSong lanes;
     std::vector<std::uint8_t> bytes;
     std::string sha256;
     midi::SmfExportReport midiReport;
 };
-// opt.keepEmpty is always on here. Refusals: lanes.album (no song, or more than 99) and those of buildLaneSong, with the song's
-// number; then there is no file at all.
+inline constexpr std::size_t kMaxLaneAlbumSongs = 999;
+Status checkLaneAlbumSize(std::size_t songs);  // lanes.album: no song, or too many
+// opt.keepEmpty is always on here. opt.assign names parts, not part numbers, and holds for every song that has such a part;
+// one that fits no song is refused. Refusals: lanes.album and those of buildLaneSong, with the song's number; then there is no
+// file at all.
 Result<std::vector<LaneAlbumFile>> buildLaneAlbum(const std::vector<LaneAlbumSong>& songs, const LaneLayout& layout, LaneOptions opt = {});
+// One line for each part name that is not on the same lane in every song that has it:
+// "Glow": lane 17 in song 01, own track in song 03. Drum parts divided by drum do not count.
+std::vector<std::string> laneAlbumDifferences(const std::vector<LaneAlbumFile>& files);
 Json laneAlbumReportJson(const LaneLayout& layout, const std::vector<LaneAlbumFile>& files);  // schema mg.lane_album version 1
 
 }  // namespace mg::exporter

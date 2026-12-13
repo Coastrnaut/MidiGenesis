@@ -51,7 +51,7 @@ give the muted ones keys of their own (below).
 - One lane holds one course of each controller. Where two parts of a lane differ, the first part's course is written, and the
   report names what is not written and what now acts on both parts. A bank select and its program belong together.
 - Program changes and bank selects are left out, because the sounds live in your set. So are a volume and a pan that a part
-  sets at the start and never moves: they would work against the mixer of your set. Fades stay. `--keep-sounds` keeps all.
+  sets once, at its start: they would work against the mixer of your set. Fades stay. `--keep-sounds` keeps all.
 - `--keep-empty` also writes the lanes without music. `--exclude-muted` leaves muted parts out.
 - MIDI has 16 channels, a DAW set has as many tracks as you like. With more than 15 lanes besides the drums the channels
   repeat, which is harmless where every track has its own instrument. One synthesizer playing the whole file would mix
@@ -68,7 +68,23 @@ midigenesis lanes album 01.mgproj 02.mgproj 03.mgproj --layout my-set.json --dir
 ```
 
 writes `01 Title.mid`, `02 Title.mid` and so on. Every file has every lane, also the empty ones, so one DAW set with your
-instruments fits all songs. Either every song is written or none; existing files are never replaced.
+instruments fits all songs. Either every song is written or none; existing files are never replaced. An album has at most 999
+songs; with more than 99 the names start with three digits, `001 Title.mid`.
+
+A lane has the same MIDI channel in every song: drum lanes channel 10, the others 1 to 9 and 11 to 16 in turn. Drums that you
+put on another lane are played on that lane's channel, and the report says so.
+
+A part goes to the lane of its name, then to a free lane that suits its sound. So a part such as "Glow" can find a lane in one
+song and have it taken in the next. The command prints one line for each such name, and `--assign` puts it on one lane in
+every song:
+
+```text
+"Glow": lane 17 in song 01, own track in song 03
+midigenesis lanes album ... --assign "Glow=18"
+```
+
+`--assign` takes part names here, not part numbers. `--keep-sounds` works for an album only with a layout of at most 15
+lanes besides the drums, such as `general-14`, because the empty lanes are written too.
 
 A song workspace with an album can keep the layout: `studio album lanes --set my-set.json` stores a copy,
 `studio album export-lanes --out DIR` exports every song with it, and `--clear` removes it. Changing the file later does not
@@ -96,7 +112,8 @@ midigenesis lanes set my-set.json --lane 12 --switches "C0::Palm mute:mute,D0:no
 
 - `--map` moves keys: the kick on key 36 is written on key 24. The shipped layouts use the General MIDI drum keys; look up
   the keys of your library and fill them in. `40=28:mute` counts only for parts with "mute" in their name, so muted notes can
-  go to the keys where your instrument has them.
+  go to the keys where your instrument has them. When two keys of a part share one key afterwards, a later note ends the one
+  that still sounds; the report counts these.
 - `--range` names the keys the instrument can play. Notes outside it are counted in the report and still written. This helps
   with low tunings.
 - `--switches` names the keys that change the way of playing, as `KEY:ARTICULATION:NAME:WORD` with either an articulation

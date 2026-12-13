@@ -100,6 +100,12 @@ MG_TEST_MAIN(lane_note_maps_check) {
     CHECK(one.ok() && lane(one.value(), 1).doubled == 1 && lane(one.value(), 1).mapped == 4 && notes(one.value(), 1).size() == 3);
     CHECK(notes(one.value(), 1)[0].start == 0 && notes(one.value(), 1)[0].end() == 102 && notes(one.value(), 1)[0].velocity == 110);
     CHECK(one.value().notesIn == one.value().notesOut + one.value().doubled);
+    CHECK(!anyHas(one.value().notes, "end early"));
+
+    // A later note of the other key ends the first one, because both are one key now; the report counts it.
+    kicks.tracks[0].notes = {{901, 0, 480, 36, 80}, {902, 240, 100, 35, 110}, {903, 960, 30, 36, 80}};
+    const auto cut = buildLaneSong(kicks, layout);
+    CHECK(cut.ok() && notes(cut.value(), 1).size() == 3 && anyHas(cut.value().notes, "lane 1 \"Kick\": 1 notes end early, because the note map"));
 
     // Key switches that could change the sound of a note. `quick` has a muted note and an open one 30 ticks later.
     const auto guitar = [&](const std::vector<std::pair<Tick, int>>& mute, const std::vector<std::pair<Tick, int>>& open, int muteKey, int openKey) {

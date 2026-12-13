@@ -132,7 +132,7 @@ int drumsApart() {
     CHECK(lane(r.value(), 2)->notes == 1);
     o.assign = {{"Kick synth", 1}, {"KIT", 1}};
     r = buildLaneSong(c, layout, o);
-    CHECK(r.ok() && anyHas(r.value().notes, "drums and another part are on one lane"));
+    CHECK(r.ok() && anyHas(r.value().notes, "lane 1 \"Kick\" is a drum lane, so \"Kick synth\" are on channel 10 "));
     return 0;
 }
 
@@ -264,7 +264,7 @@ int controllersAndSounds() {
     const auto& lines = r.value().notes;
     CHECK(anyHas(lines, "the pitch bend and parameter numbers of part 2 \"GTR L OPEN\" is not written (1 events)"));
     CHECK(!anyHas(lines, "the volume of part") && !anyHas(lines, "volume of part 1 now act"));  // the same events in both parts need no word
-    CHECK(anyHas(lines, "later ones), nor are 2 volumes and pans at the start of parts that never move them; choose"));
+    CHECK(anyHas(lines, "later ones), nor are 2 volumes and pans that a part sets once at its start; choose"));
     CHECK(anyHas(lines, "program changes and bank selects are not written"));
 
     // Without the sounds no program change and no bank select is in the file; with them the first part's are.
@@ -291,6 +291,20 @@ int controllersAndSounds() {
     int moves = 0;
     for (const auto& e : trackOf(fade.value(), 12).controls) moves += e.type == ControlType::ControlChange && e.a == 7 ? 1 : 0;
     CHECK(moves == 2);
+
+    // A volume set once a little after the start is just as fixed; one set in the middle of the music is a change. The volume
+    // of a part that is left out does not count.
+    Composition late = emptySong();
+    add(late, "GTR L", TrackRole::Guitar, 0, {{480, 100, 40}, {960, 100, 40}}).controls = {{30, ControlType::ControlChange, 7, 90}, {30, ControlType::ControlChange, 10, 20}};
+    add(late, "Bass", TrackRole::Bass, 1, {{0, 100, 30}, {960, 100, 30}}).controls = {{960, ControlType::ControlChange, 7, 60}};
+    auto& muted = add(late, "Pad", TrackRole::Pad, 2, {{0, 100, 60}});
+    muted.controls = {{0, ControlType::ControlChange, 7, 70}};
+    muted.muted = true;
+    LaneOptions o;
+    o.excludeMuted = true;
+    const auto once = buildLaneSong(late, layout, o);
+    CHECK(once.ok() && anyHas(once.value().notes, "nor are 2 volumes and pans that a part sets once"));
+    CHECK(trackOf(once.value(), 12).controls.empty() && trackOf(once.value(), 9).controls.size() == 1);
     return 0;
 }
 
