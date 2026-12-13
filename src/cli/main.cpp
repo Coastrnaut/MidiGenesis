@@ -25,6 +25,7 @@
 #include "midigenesis/composer/brief.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/loop_region.h"
+#include "midigenesis/core/paths.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/validate.h"
 #include "midigenesis/evolution/campaign.h"
@@ -414,19 +415,8 @@ int cmdAnalyze(const Args& a) {
     return 0;
 }
 
-// MG-1387: true when both names mean the same file, also when neither exists yet (letter case is ignored).
-bool sameFile(const std::string& x, const std::string& y) {
-    namespace fs = std::filesystem;
-    std::error_code ec;
-    if (fs::equivalent(pathFromUtf8(x), pathFromUtf8(y), ec)) return true;
-    const auto key = [](const std::string& p) {
-        std::error_code e;
-        std::string s = pathToUtf8(fs::weakly_canonical(fs::absolute(pathFromUtf8(p), e), e));
-        std::transform(s.begin(), s.end(), s.begin(), [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
-        return s;
-    };
-    return key(x) == key(y);
-}
+// MG-1387: the shared rule for two names as typed (UTF-8).
+bool sameFile(const std::string& x, const std::string& y) { return isSameFile(pathFromUtf8(x), pathFromUtf8(y)); }
 
 // MG-1387: "-18.21", "none" without a value; a value that rounds to zero has no sign.
 std::string twoDecimals(const std::optional<double>& v) {

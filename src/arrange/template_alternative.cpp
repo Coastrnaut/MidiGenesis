@@ -6,6 +6,8 @@
 #include <set>
 #include <system_error>
 
+#include "midigenesis/core/fs.h"
+#include "midigenesis/core/paths.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/timeline/hierarchy.h"
 #include "midigenesis/workspace/document_bridge.h"
@@ -26,15 +28,6 @@ Result<std::string> freeName(ws::WorkspaceService& service, const std::string& s
         if (!taken.count(name)) return name;
     }
     return Result<std::string>::fail("template.name", "too many alternatives of this template on this version");
-}
-
-bool samePath(const std::string& a, const std::string& b) {
-    if (a.empty() || b.empty()) return false;
-    std::error_code ec1, ec2;
-    const auto pa = std::filesystem::weakly_canonical(std::filesystem::path(a), ec1);
-    const auto pb = std::filesystem::weakly_canonical(std::filesystem::path(b), ec2);
-    if (ec1 || ec2) return std::filesystem::path(a) == std::filesystem::path(b);
-    return pa == pb;
 }
 
 }  // namespace
@@ -76,7 +69,8 @@ Status writeTemplateAlternativeFile(const std::string& path, const std::string& 
                                     const TemplateAdaptation& a) {
     if (path.empty()) return Status::fail("template.no_path", "choose a file name for the alternative");
     std::error_code ec;
-    if (std::filesystem::exists(std::filesystem::path(path), ec) || samePath(path, openSongPath))
+    const auto target = pathFromUtf8(path);
+    if (std::filesystem::exists(target, ec) || (!openSongPath.empty() && isSameFile(target, pathFromUtf8(openSongPath))))
         return Status::fail("template.file_exists", "'" + path + "' already exists; the alternative is never written over a file");
     if (auto s = checkAdaptationStorable(song, a); !s.ok()) return s;
     return saveProject(path, a.result);
