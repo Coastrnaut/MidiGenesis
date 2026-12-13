@@ -29,3 +29,31 @@ Success criteria SC-001..SC-006 map to slots resume (1-3), result_fields (4), ke
 
 Metrics: 11 requirements, 15 tasks, 100% coverage, 0 critical, 2 high (fixed), 2 medium (accepted), 1 low.
 Constitution: no conflict (plan Constitution Check).
+
+# Re-run after the extension (2026-12-12)
+
+speckit-analyze, autonomous; HIGH findings fixed in the same commit.
+
+| ID | Category | Severity | Location(s) | Summary | Disposition |
+|----|----------|----------|-------------|---------|-------------|
+| I1 | Inconsistency | HIGH | spec FR-001 before the extension, MG-1127 slot `resumeIdentity` | The settings line held the mock script, but MG-1127's test resumes one checkpoint with another script, so the new refusal would break it. | Fixed: the script is left out, with the reason in FR-001. |
+| I2 | Inconsistency | HIGH | spec FR-004 before the extension, aisong writer | FR-004 named usage fields (`input`, `cache_write`) that aisong does not use while requiring aisong's names. | Fixed: aisong's `input_tokens`, `output_tokens`, `reported`, plus the wire log's names for the rest. |
+| U1 | Underspecification | MEDIUM | spec US8-2, task T027 | A pause file that appears while a window is being answered needs a fixed moment in a test. | Accepted: T027 uses a test-only callback of the mock adapter; no product option. |
+| U2 | Underspecification | MEDIUM | spec SC-009 | "Requests sent" could include refusals before the send. | Accepted: a request counts as sent when the wire log has its `dispatch` line; refusals have none. |
+| P1 | Constitution (privacy) | MEDIUM | spec Edge Cases, FR-011 | `records/` stores answer text. | Accepted: the checkpoint beside it already does; the folder is gitignored, requests and prompts are not stored, and only hashes are committed. |
+
+| Requirement | Tasks |
+|---|---|
+| FR-010 | T016, T018, T019, T020 |
+| FR-011 | T017, T021, T023 |
+| FR-012 | T018, T021, T022 |
+| FR-013 | T021, T022, T023, T030 |
+| FR-014 | T018, T024, T025, T026 |
+| FR-015 | T027, T028 |
+| FR-016 | T017, T018, T023 |
+| FR-017 | T018, T029, T030 |
+| FR-018 | T029 |
+
+SC-007..SC-011 map to slots tool_log, lineage (with `core.fullsong_records`), usage_rows, pause and summary.
+Metrics: 20 requirements, 32 tasks, 100% coverage, 0 critical, 2 high (fixed), 3 medium (accepted). Unmapped tasks: T031
+and T032 (polish). Constitution: no conflict.

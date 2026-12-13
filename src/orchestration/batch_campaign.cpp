@@ -440,6 +440,7 @@ CampaignLaneBinding laneFromBudgetLayer(ai::ModelProvider& top, ws::PersistentBu
     b.provider = &top;
     b.reservationFor = [&layer](const ai::StructuredRequest& req) -> Result<ws::ReservationRequest> { return layer.reservationFor(req); };
     b.adoptReservation = [&layer](const ws::ProviderAttemptId& id) { return layer.adoptReservation(id); };
+    b.settlePending = [&layer] { return layer.settlePending(); };
     return b;
 }
 
@@ -785,6 +786,19 @@ Result<CampaignRunReport> BatchCampaign::run(std::string_view campaign, Campaign
             // ---- provider send ----
             CampaignLaneBinding& lane = *(st.lane == CampaignLane::Claude ? lanes.claude : lanes.qwen);
             const std::string laneName(campaignLaneName(st.lane));
+            // MG-1134: an answer of either lane whose cost is not recorded stops the run, before and right after a send.
+            const auto unrecordedCost = [&] {
+                for (const auto* l : {&lanes.claude, &lanes.qwen}) {
+                    if (!*l || !(*l)->settlePending) continue;
+                    if (const Status s = (*l)->settlePending(); !s.ok()) {
+                        rep.stop = "persistence";
+                        rep.stopDetail = s.error().code + ": " + s.error().message;
+                        return true;
+                    }
+                }
+                return false;
+            };
+            if (unrecordedCost()) break;
             ai::StructuredRequest req = handler.request(ctx);
             req.maxTokens = st.maxOutputTokens;
             auto rr = lane.reservationFor(req);
@@ -818,6 +832,7 @@ Result<CampaignRunReport> BatchCampaign::run(std::string_view campaign, Campaign
             if (!a.request.empty()) p["retryOf"] = Json(a.request);
             auto reqEv = appendEvent(*song_, *ids_, now(), kCampaignRequestEvent, std::move(p));
             if (!reqEv.ok()) {
+                // Not sent: a failed release only keeps too much reserved.
                 (void)port_->settle(attempt, ws::Settlement{ws::SettleOutcome::FailedUnsent, false, 0, 0, std::nullopt, "campaign.persistence"});
                 if (reqEv.error().code == "ws.service.read_only") return reqEv.error();
                 persistenceStop(reqEv.error());
@@ -825,6 +840,7 @@ Result<CampaignRunReport> BatchCampaign::run(std::string_view campaign, Campaign
             }
             if (stopHere(CampaignPoint::BeforeSend, key)) return rep;
             if (auto s = lane.adoptReservation(attempt); !s.ok()) {
+                // Not sent: a failed release only keeps too much reserved.
                 (void)port_->settle(attempt, ws::Settlement{ws::SettleOutcome::FailedUnsent, false, 0, 0, std::nullopt, "campaign.adopt"});
                 return s.error();
             }
@@ -873,6 +889,7 @@ Result<CampaignRunReport> BatchCampaign::run(std::string_view campaign, Campaign
                 break;
             }
             if (d == "repair") ++rep.repairs;
+            if (unrecordedCost()) break;  // the answer and its result are kept
         }
         if (!rep.stop.empty()) break;
     }

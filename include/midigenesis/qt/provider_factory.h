@@ -172,6 +172,8 @@ struct ChainOutcome {
     bool mockAdapter = false;
     std::string model;
     mg::ai::ProviderFailure failure;
+    // MG-1134: set when a sent request's cost could not be recorded in the workspace budget (its worst case stays booked).
+    std::optional<mg::ws::UnsettledAttempt> unsettled;
 };
 using ChainOutcomeObserver = std::function<void(const ChainOutcome&)>;
 
@@ -207,6 +209,10 @@ public:
     // when the chain has no workspace budget binding. reservationFor is the reservation that layer would make.
     Status adoptReservation(const mg::ws::ProviderAttemptId& id);
     Result<mg::ws::ReservationRequest> reservationFor(const mg::ai::StructuredRequest& req) const;
+    // MG-1134: the workspace budget attempt whose cost is not recorded yet (empty without a workspace budget), and the
+    // repeated try to record it. See PersistentBudgetProvider.
+    std::optional<mg::ws::UnsettledAttempt> unsettledAttempt() const;
+    Status settlePending();
     RetryOwner retryOwner() const { return retryOwner_; }
 
 private:

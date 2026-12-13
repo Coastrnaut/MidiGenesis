@@ -161,11 +161,22 @@ mg::ai::StructuredResponse parseMessagesResponse(const QByteArray& data) {
     out.stopReason = mg::ai::parseStopReason(out.stopReasonRaw);
     if (root["usage"].isObject()) {
         const auto u = root["usage"].toObject();
-        out.usage.inputTokens = u["input_tokens"].toInteger();
-        out.usage.outputTokens = u["output_tokens"].toInteger();
-        out.usage.cacheCreationInputTokens = u["cache_creation_input_tokens"].toInteger();
-        out.usage.cacheReadInputTokens = u["cache_read_input_tokens"].toInteger();
+        // Reported only when every count is an integer of 0 or more; otherwise the cost is unknown (MG-1134 FR-027, as in
+        // the streamed answer). A cache count left out or null is 0: nothing was cached.
         out.usage.reported = true;
+        const auto count = [&out](const QJsonValue& value, bool cache) -> std::int64_t {
+            if (cache && (value.isUndefined() || value.isNull())) return 0;
+            const std::int64_t n = value.toInteger(-1);
+            if (n < 0) out.usage.reported = false;
+            return std::max<std::int64_t>(0, n);
+        };
+        out.usage.inputTokens = count(u["input_tokens"], false);
+        out.usage.outputTokens = count(u["output_tokens"], false);
+        out.usage.cacheCreationInputTokens = count(u["cache_creation_input_tokens"], true);
+        out.usage.cacheReadInputTokens = count(u["cache_read_input_tokens"], true);
+        const QJsonValue detail = u["cache_creation"];
+        out.usage.cacheCreation1hInputTokens = count(detail.isObject() ? detail.toObject()["ephemeral_1h_input_tokens"] : detail, true);
+        out.usage.serviceTier = mg::ai::knownServiceTier(u["service_tier"].toString().toStdString());
     }
     out.model = root["model"].toString().toStdString();
     out.requestId = root["request_id"].toString().toStdString();
