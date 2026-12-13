@@ -39,7 +39,7 @@ std::string cliReferenceMarkdown(const Json& catalog, const std::vector<std::str
 Status validateParams(const CommandRow& row, const Json& params);
 // MG-3548: no option is dropped. `options` holds every option of the command line with all of its values. A parameter of the
 // row's schema that is not in `params` yet is added with the schema's type. Any option that neither the program nor the row
-// knows is refused, and so is a command option beside a request file (`request`). Failure: studio.usage.params naming the
+// knows is refused, so is an option whose parameter --params gives another value, and so is a command option beside a request file (`request`). Failure: studio.usage.params naming the
 // option and the nearest known one. A row without a usable schema is not checked.
 Status takeOptions(const CommandRow& row, const std::map<std::string, std::vector<std::string>>& options, bool request, Json& params);
 // The yes/no parameters of the row as option names.

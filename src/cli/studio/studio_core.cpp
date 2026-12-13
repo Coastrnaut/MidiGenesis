@@ -446,7 +446,7 @@ Parsed parse(const std::vector<std::string>& args, const std::vector<std::string
                 p.opts[k] = args[++i];
                 p.all[k].push_back(p.opts[k]);
             } else {
-                p.error = Error{"studio.usage.option", "option --" + k + " needs a value"};
+                p.error = Error{"studio.usage.option", "option --" + cli::optionNameOnly(k) + " needs a value"};
             }
         } else {
             p.words.push_back(s);

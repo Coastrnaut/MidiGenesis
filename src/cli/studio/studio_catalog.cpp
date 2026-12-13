@@ -280,6 +280,23 @@ Json optionValue(const Json& schema, const std::vector<std::string>& values) {
     return json.ok() && !json.value().isString() ? json.value() : Json(last);
 }
 
+bool sameValue(const Json& a, const Json& b) { return a.isNumber() && b.isNumber() ? a.asDouble() == b.asDouble() : a == b; }
+
+// What --params holds; empty for `do`, where it holds the parameters of the workspace command, and when there is none.
+Json paramsOption(const CommandRow& row, const std::map<std::string, std::vector<std::string>>& options) {
+    const auto it = options.find("params");
+    if (row.name == "do" || it == options.end() || it->second.empty()) return Json::object();
+    const auto given = Json::parse(it->second.back());
+    return given.ok() && given.value().isObject() ? given.value() : Json::object();
+}
+
+// The parameter that an option sets.
+std::string parameterOf(const Json& schema, const std::string& option, std::size_t count) {
+    if (option == "declaration" && schema.contains("declaration_file")) return "declaration_file";
+    if (option == "compile-seed" && count > 1 && schema.contains("compile_seeds")) return "compile_seeds";
+    return withChar(option, '-', '_');
+}
+
 }  // namespace
 
 std::vector<std::string> yesNoOptions(const CommandRow& row) {
@@ -305,11 +322,16 @@ Status takeOptions(const CommandRow& row, const std::map<std::string, std::vecto
         for (const auto& [name, unused] : schema.asObject())
             if (name != "args") known.valued.insert(withChar(name, '_', '-'));  // args: the positional words
 
+    const Json given = request ? Json::object() : paramsOption(row, options);
     for (const auto& [option, values] : options) {
+        const std::string parameter = parameterOf(schema, option, values.size());
+        if (given.contains(parameter) && schema.contains(parameter) && !sameValue(optionValue(schema[parameter], values), given[parameter]))
+            return Status::fail(kInvalidParamsCode, "option --" + option + " and " + parameter +
+                                                        " in --params have different values; give it only once; nothing was run");
         if (kProgram.count(option)) continue;
         if (request) {
             if (kOpening.count(option)) continue;
-            return Status::fail(kInvalidParamsCode, "option --" + option + " does not go with --request; put it in the request; nothing was run");
+            return Status::fail(kInvalidParamsCode, "option --" + cli::optionNameOnly(option) + " does not go with --request; put it in the request" + cli::spaceHint(option) + "; nothing was run");
         }
         if (kCommandLine.count(option)) continue;
         if (option == "declaration" && schema.contains("declaration_file")) continue;  // stats: names a file, passed on as declaration_file
