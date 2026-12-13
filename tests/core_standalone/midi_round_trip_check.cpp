@@ -82,7 +82,7 @@ ChordEvent chord(Tick start, Tick length, const std::string& symbol, const std::
     return e;
 }
 bool same(const ChordEvent& a, const ChordEvent& b) {
-    return a.start == b.start && a.duration == b.duration && a.symbol == b.symbol && a.roman == b.roman && a.root == b.root && a.bass == b.bass && a.pitchClasses == b.pitchClasses;
+    return a.start == b.start && a.duration == b.duration && a.symbol == b.symbol && a.roman == b.roman && a.root == b.root && a.bass == b.bass && a.pitchClasses == b.pitchClasses && a.estimated == b.estimated;
 }
 bool same(const std::vector<ChordEvent>& a, const std::vector<ChordEvent>& b) {
     if (a.size() != b.size()) return false;
@@ -158,11 +158,16 @@ int chords() {
     CHECK(same(back.chords, c.chords));
     CHECK(report.droppedMeta == 0);
     CHECK(exported(back) == exported(c));  // the marks change nothing else
+    Composition guessed = c;
+    guessed.chords[1].estimated = true;
+    const Composition stillGuessed = imported(exported(guessed, true));
+    CHECK(same(stillGuessed.chords, guessed.chords) && stillGuessed.chords[1].estimated && !stillGuessed.chords[0].estimated);
 
     CHECK(imported(exported(c)).chords.empty());
     const std::string longName(65, 'C');
     const std::vector<std::string> damaged = {"no json", "{}", R"({"bass":-1,"length":480,"notes":[2],"roman":"","root":2,"symbol":")" + longName + "\"}", R"({"bass":-1,"length":0,"notes":[2],"roman":"","root":2,"symbol":"D"})",
                                               R"({"bass":-1,"length":480,"notes":[12],"roman":"","root":2,"symbol":"D"})",
+                                              R"({"bass":-1,"estimated":"yes","length":480,"notes":[2],"roman":"","root":2,"symbol":"D"})",
                                               R"({"bass":12,"length":480,"notes":[2],"roman":"","root":2,"symbol":"D"})"};
     auto file = midi::compositionToSmf(c);
     midi::addSongMarks(c, file);

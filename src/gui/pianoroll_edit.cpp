@@ -48,10 +48,12 @@ LayeredRollEditor::LayeredRollEditor(StudioDocument* doc, LayeredRollWidget* vie
     });
     connect(view_, &LayeredRollWidget::wideScopeRequested, this, &LayeredRollEditor::wideButton);
     connect(view_, &LayeredRollWidget::wideScopeEndRequested, this, &LayeredRollEditor::endWideScope);
-    connect(doc_, &StudioDocument::projectOpened, this, [this] {
+    const auto otherSong = [this] {  // MG-1503, MG-1574: a project, or a new, composed or imported song
         endWideScope();
         view_->forgetSong();
-    });
+    };
+    connect(doc_, &StudioDocument::projectOpened, this, otherSong);
+    connect(doc_, &StudioDocument::songLoaded, this, otherSong);
     connect(doc_, &StudioDocument::songLoaded, this, &LayeredRollEditor::endIsolation);
     refresh();
 }

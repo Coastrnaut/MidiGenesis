@@ -294,13 +294,20 @@ Result<Composition> compositionFromJson(const Json& raw) {
     if (!inRange(ppq, 1, 32767)) return R::fail("schema.range", "ppq out of range");
     try {
         TimeMap tm(static_cast<int>(ppq));
+        std::vector<TempoChange> tempos;
         for (const auto& t : time["tempos"].asArray()) {
             std::int64_t us = t["microsPerQuarter"].asInt(0);
-            if (!inRange(us, 1, 16'777'215)) return R::fail("schema.range", "tempo out of range");
-            tm.setTempoMicros(t["tick"].asInt(0), static_cast<std::uint32_t>(us));
+            if (!inRange(us, 1, 16'777'215)) {
+                tm.setTempos(tempos);  // the first fault of the file is named: an earlier tempo may lie before the start
+                return R::fail("schema.range", "tempo out of range");
+            }
+            tempos.push_back({t["tick"].asInt(0), static_cast<std::uint32_t>(us)});
         }
+        tm.setTempos(tempos);
+        std::vector<MeterChange> meters;
         for (const auto& m : time["meters"].asArray())
-            tm.setMeter(static_cast<int>(m["bar"].asInt(0)), static_cast<int>(m["numerator"].asInt(4)), static_cast<int>(m["denominator"].asInt(4)));
+            meters.push_back({static_cast<int>(m["bar"].asInt(0)), static_cast<int>(m["numerator"].asInt(4)), static_cast<int>(m["denominator"].asInt(4))});
+        tm.setMeters(meters);
         c.timeMap = tm;
     } catch (const std::exception& e) {
         return R::fail("schema.time", e.what());

@@ -207,6 +207,12 @@ void TestLayeredRollTools::foldedDrums() {
     QVERIFY(r.view.viewport() == before);
     QCOMPARE(r.view.currentDrawList().digest(), picture);
     QCOMPARE(r.json(), song);
+    // Another song: the rows that were added for the last one go.
+    fold->trigger();
+    r.view.showDrumRow(46);
+    QCOMPARE(r.view.viewport().rows, (std::vector<int>{49, 46, 42, 38, 36}));
+    r.doc.loadSong(r.song, QStringLiteral("New"));
+    QCOMPARE(r.view.viewport().rows, (std::vector<int>{49, 42, 38, 36}));
 }
 
 // MG-1556
@@ -305,6 +311,10 @@ void TestLayeredRollTools::timeRangeKeys() {
     emit r.doc.projectOpened();
     QVERIFY(r.view.gesture().timeRange().empty());
     QCOMPARE(r.view.gesture().lastLength(), Tick(0));
+    QTest::keyClick(&r.view, Qt::Key_Right, kRangeKeys);
+    QVERIFY(!r.view.gesture().timeRange().empty());
+    r.doc.loadSong(r.song, QStringLiteral("New"));
+    QVERIFY(r.view.gesture().timeRange().empty());
 }
 
 void TestLayeredRollTools::swingInRange() {
@@ -587,6 +597,12 @@ void TestLayeredRollTools::momentaryScope() {
     all->click();
     emit r.doc.projectOpened();
     QVERIFY(!r.view.wideScope() && !all->isChecked());
+    all->click();
+    QVERIFY(r.view.wideScope());
+    r.doc.loadSong(c, QStringLiteral("Import MIDI"));  // a new, composed or imported song
+    QVERIFY(!r.view.wideScope() && !all->isChecked());
+    QCOMPARE(r.view.gesture().scope().token(), before);
+    QCOMPARE(r.json(), song);
 
     // Escape or a second click ends it without an edit.
     all->click();
@@ -653,6 +669,12 @@ void TestLayeredRollTools::earlierSelection() {
     QCOMPARE(chosen(r), (std::set<StableId>{r.a[1], r.a[2]}));
     // Another song: nothing to go back to.
     emit r.doc.projectOpened();
+    QTest::keyClick(&r.view, Qt::Key_U, Qt::ShiftModifier);
+    QCOMPARE(r.view.statusText(), QStringLiteral("There is no earlier selection."));
+    r.view.adoptSelection({r.a[1]});
+    r.view.adoptSelection({r.a[2]});
+    r.doc.loadSong(r.song, QStringLiteral("Compose"));
+    r.view.showStatus(QString());
     QTest::keyClick(&r.view, Qt::Key_U, Qt::ShiftModifier);
     QCOMPARE(r.view.statusText(), QStringLiteral("There is no earlier selection."));
 }
