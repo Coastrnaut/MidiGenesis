@@ -22,13 +22,16 @@ Answered with documented, reversible defaults (no owner question needed).
 - Q: Is a control character left out or replaced? → A: Replaced by a blank, so that a private word next to it is still found (FR-002)
 - Q: Are names cleaned in the song itself? → A: No, only where they enter the text for the AI (FR-004)
 - Q: Does this hold for the title too? → A: Yes; a title can also come from a project file (FR-001)
-
 - Q: How does the AI name a track whose name was cleaned? → A: By the cleaned name with the track's number behind it ("Lead #12"); the number makes
   it unique, and the answer is matched by that name with its number (FR-008)
 - Q: Do plain names get a number too? → A: No. A request for a song with plain names stays letter for letter the same, so no new prompt version is
   needed (FR-009)
 - Q: How long may a track name be in a request? → A: 64 bytes with its number, because an answer may name a track with at most 64 bytes (FR-007)
 - Q: Does the default instruction name the track? → A: No; it has the action, the bars and the roles of the tracks (FR-006)
+- Q: Which number does a cleaned name carry? → A: The track's lasting number in the song, the one the musical tools already give as its id; it stays the same
+  when tracks are added or moved (FR-008)
+- Q: May an answer still use the name as it is in the song? → A: Yes; stored answers and the offline engine do, and it is looked for first (FR-008)
+- Q: Is a name cut that is plain but longer than 64 bytes? → A: Yes, with its number. Until now an answer for such a track was always refused (FR-007)
 
 ## User Scenarios & Testing
 
@@ -103,7 +106,7 @@ A musician opens a file from the internet, marks some bars and asks the AI to ch
   outside assistants, each name, key, roman numeral and chord name of the song MUST be one line without control characters. A track name has at most
   64 bytes, a key, roman numeral or chord name at most 64 bytes, every other name at most 200 bytes.
 - **FR-008**: A track name that is not sent as it is in the song MUST carry the track's number, MUST be different from every other sent name, and MUST
-  lead back to exactly that track when the AI names it.
+  lead back to exactly that track when the AI names it. The name as it is in the song MUST work as well.
 - **FR-009**: A song with plain names (one line, at most 64 bytes, nothing private) MUST give the same requests as before, letter for letter, except the
   default instruction of FR-006. No registered prompt text changes.
 - **FR-010**: A name the person withholds MUST NOT leave in its cleaned form either.
