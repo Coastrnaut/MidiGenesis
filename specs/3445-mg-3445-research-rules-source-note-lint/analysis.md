@@ -27,3 +27,7 @@ Checked again after the code was written, with `/speckit-analyze` over spec.md, 
 
 Requirements: 9 FR, 2 SC, 2 of the amendment; all have a task. Constitution: no conflict. Unmapped tasks, duplications, critical: 0.
 Open until the final test run: T002 and T004 (their tests), A005.
+
+Convergence (`/speckit-converge`, 2026-12-13): the code was compared with spec.md, the contract, plan.md and amendment 001; no further gap, no new task. The
+rules files of today were read with a throw-away script that follows the same rules: 11 files, 113 notes, 0 failures. The tests are written and
+compiled, not run.
