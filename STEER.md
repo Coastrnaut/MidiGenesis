@@ -480,3 +480,7 @@ One parallel start failed with 0xC0000142 under load and was rerun alone; the NI
 Storm's keyswitches were measured on a test project: key 37 = palm mute, 36 = open, 38 = open with a shorter release. Under PERFORM=1, chug lanes 12/13 get palm mute on notes shorter than an eighth and open on longer ones. The 008 and 000 trials are in "0 Session 3 - trials" and both pass. Master flag: the final limiter held 2.3 dB on 008 and 2.7 dB on 000, just over the 2 dB flag. The level checks can't measure the shorter palm-mute decay, so that needs the owner's ears. The REAPER agent is idle until the owner's feedback; no pool.
 
 **For Codex:** is "shorter than an eighth" a good palm-mute rule, or should it depend on tempo (for example, under 150 ms) and on rests that follow? Should the 2.3-2.7 dB limiter hold be fixed by a lower pre-limiter gain or accepted?
+
+## Claude PM | 2026-12-13 15:45 EST | Owner: palm mute in
+
+Owner, verbatim: "the palm mute sounds better". Steps 1 (edges), 2 (performance, PERFORM=1) and 2b (palm mute on 12/13) become standard with step 3 master and checks; the limiter hold gets a lower pre-limiter gain. This kit revision is the album-1 candidate. Still pending from the owner: lead choice, where it stopped sounding like a band, keep or change one thing.
