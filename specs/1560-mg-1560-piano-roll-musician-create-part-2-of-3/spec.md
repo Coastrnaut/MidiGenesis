@@ -15,6 +15,8 @@
 Answered with documented, reversible defaults (no owner question needed).
 
 - Q: Which keys? → A: Shift with an arrow moves notes today and stays so. Ctrl+Alt+Shift with Left or Right, which is free, moves the end of the time range; the menu has the same two commands.
+- Q: Where does the range begin, and how long is a step when the grid is off? → A: It begins with the first selected note. Without the grid a step is a quarter note.
+- Q: How long does the range stay? → A: Until Escape, a click on empty space, or another song. An edit of the song keeps it.
 - Q: What does the time range do? → A: It selects the notes that start in it, limits swing to it, and is what L loops. Escape clears it with the selection.
 - Q: Which length does a new note take? → A: That of the note whose length or place was changed last in this view. Until then the grid step, as today. The channel is always that of the track.
 - Q: Does a moved note sound by default? → A: No, because it would stop a running playback. The menu switches it on.
@@ -64,6 +66,8 @@ A musician resizes one note and draws the next ones in that length, and hears a 
 
 - The range would end before it begins: it stays at one step.
 - The range reaches the last possible time: it stops there.
+- No note is selected and there is no range: the command is refused and says how to set a range.
+- The range is changed while moves are shown: Enter applies exactly the moves that are shown.
 - Swing of 50 %: off-beats are put on the straight grid.
 - Two notes start together with the same key in a note-order ramp: the older note is first.
 
@@ -75,7 +79,7 @@ A musician resizes one note and draws the next ones in that length, and hears a 
 - **FR-002**: The command MUST work from the keyboard and from a menu, and existing keys MUST stay.
 - **FR-003**: Swing MUST move only notes that start inside the range, and the shown count MUST equal the changed notes.
 - **FR-004**: A ramp in time order MUST give notes that start together one value; a ramp in note order MUST give each note its own step, the lower note of a chord first.
-- **FR-005**: A new note MUST take the length of the note last edited in this view.
+- **FR-005**: A new note that is drawn with a click or the keyboard MUST take the length of the note whose length or place was changed last in this view; a note drawn by dragging ends where the pointer is.
 - **FR-006**: When switched on, a dragged note MUST sound with the instrument of the active track.
 
 ## Success Criteria *(mandatory)*

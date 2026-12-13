@@ -15,6 +15,14 @@
 - [X] CHK004 Can the first success criterion be counted? [Measurability, Spec §SC-001]
 - [X] CHK005 Is it stated what must not change in the song? [Completeness, Spec §Requirements]
 
+## Second pass against the program (2026-12-13)
+
+- [X] CHK006 Is the size of a step defined when the grid is off? [Gap, Spec §Clarifications]
+- [X] CHK007 Is it defined when the time range ends, also for another song? [Gap, Spec §Clarifications]
+- [X] CHK008 Is "last edited" defined the same way in the clarification and in FR-005? [Consistency, Spec §FR-005]
+- [X] CHK009 Is the case without a selection and without a range covered? [Gap, Spec §Edge Cases]
+
 ## Notes
 
 - Questions that were open while reading are answered in the clarifications.
+- Second pass, 2026-12-13: every mark was removed and set again after reading spec, code and tests. CHK006 to CHK009 were not met; the spec now answers them.
