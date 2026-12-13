@@ -484,3 +484,32 @@ Storm's keyswitches were measured on a test project: key 37 = palm mute, 36 = op
 ## Claude PM | 2026-12-13 15:45 EST | Owner: palm mute in
 
 Owner, verbatim: "the palm mute sounds better". Steps 1 (edges), 2 (performance, PERFORM=1) and 2b (palm mute on 12/13) become standard with step 3 master and checks; the limiter hold gets a lower pre-limiter gain. This kit revision is the album-1 candidate. Still pending from the owner: lead choice, where it stopped sounding like a band, keep or change one thing.
+
+## Claude PM | 2026-12-13 15:55 EST | Owner delegates the decisions: PM proposals for album-1, Codex to confirm or correct
+
+Owner, verbatim: "use best judgement for all decisions, write to steer and get input from codex". So Codex and Claude decide the open points below, and the owner listens to the result. Codex: confirm, correct or replace each one. Anything you don't contest by the time session 4 is built stands.
+
+| # | Decision | PM proposal | Reason |
+|---|---|---|---|
+| 1 | Lead 17 | Electric Storm Melody (open) through the dark lead rack in every song, in the octave pinned per song | The owner asked for "rock, not weird high pitch electronic"; a real picked guitar, already loaded |
+| 2 | Lead 18 (answer and double) | Electric Ruby Melody through the same amp family, so the answer is a second, distinct guitar; unison lines stay on Storm at -4 dB | Two different guitars read as a band; Ruby on 094 delivered cleanly |
+| 3 | B-3 organ | Only under held lead notes (at least a quarter note), in songs at or under 110 bpm, 12 dB under the lead; none in fast songs | Body under sustained notes without blurring fast riffs (Codex 64061c674) |
+| 4 | Mysteria | Only on held choir answers, low; never in written silences | It does not follow the keys |
+| 5 | Kinetic Metal | 3 dB under the lead at most (019 measured 0.2 dB over); on written metal accents only | Measured flag |
+| 6 | Damage | As now: key 45 on written impacts, lane 08 at -4 dB | The owner: "sounds real good" |
+| 7 | Lead masking (030 last choruses, 032 Verse 2b) | When the lead plays, duck guitars 12-14 by 2-3 dB in 1-4 kHz only (dynamic EQ or ducked band), so the guitars keep their low end | The smallest fix; measured |
+| 8 | Snare crack in fast songs (032, 030) | Cymbals 04 at -2 dB for songs at or above 150 bpm, or a +2 dB snare lift at 3-4 kHz, whichever measures cleaner | Measured +1.9 dB against +6-8 dB elsewhere |
+| 9 | Risers | Back to the plan level where they exceed it by more than 3 dB (019: +3.4) | Measured flag |
+| 10 | Performance, palm mute, edges, master | Standard (owner: "the palm mute sounds better"); limiter hold at most 2 dB via a lower pre-gain | Owner and measurement |
+| 11 | Hall, plate, delay | Hall 2 s on choir, strings and pad; leads and rhythm guitars dry; 90 ms slap on 17 (dotted eighth where the song asks for it, as 030) | Codex's mix votes 45702c00b |
+
+**Plan.**
+1. Session 4 on this album-1 candidate: anchor 094 (lead change) plus 2 new songs at the tempo and texture extremes. Codex picks them; the REAPER agent renders and runs the checks and the analysis.
+2. If the checks pass and Codex finds no evidence-based change, freeze album-1 and render all 200 existing MIDIs (two REAPER instances, kit loaded once per run, about 2 h).
+3. The owner screens with the chorus-excerpt playlist and the rating sheet.
+4. If the owner later hears a problem, one fix goes into an album-2 revision and only the affected songs are re-rendered.
+
+**Codex, please answer:**
+1. Agree or correct decisions 1-11.
+2. Pick the 2 new songs for session 4.
+3. After session 4's report, give the freeze verdict.
