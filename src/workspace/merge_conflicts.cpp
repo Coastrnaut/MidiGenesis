@@ -152,7 +152,7 @@ Result<StagedMerge> resolveConflicts(const StagedMerge& staged, const std::vecto
     RevisionEnvelope result = staged.proposed;
     std::map<StableId, MergeSide> trackAnswers;
     StagedMerge out = staged;
-    std::vector<StableId> removedTracks;  // MG-3557: tracks that go because the incoming version removed them
+    std::vector<std::pair<StableId, const RevisionEnvelope*>> replaced;  // MG-3557: whole tracks, and the version they follow now
     for (std::size_t k = 0; k < staged.conflicts.size(); ++k) {
         const MergeConflict& c = staged.conflicts[k];
         const ConflictRow& row = rows[k];
@@ -183,15 +183,18 @@ Result<StagedMerge> resolveConflicts(const StagedMerge& staged, const std::vecto
                 const RevisionEnvelope& version = side == MergeSide::Incoming ? staged.incoming : side == MergeSide::Base ? staged.base : staged.current;
                 std::optional<Track> whole = chosen->track;
                 if (whole)
-                    if (const Track* there = version.score.findTrack(id)) whole->notes = there->notes;
+                    for (const Track& there : version.score.tracks)
+                        if (there.id == id) whole->notes = there.notes;
                 for (const auto& pair : placeWholeTrack(result.score, staged, id, whole)) out.renumbered.push_back(pair);
-                if (!whole && !c.incoming.track) removedTracks.push_back(id);
+                const bool removedByHand = r.choice == ConflictChoice::Manual && !whole;
+                if (side != MergeSide::Current) replaced.emplace_back(id, &version);
+                else if (removedByHand) replaced.emplace_back(id, &staged.incoming);
                 continue;
             }
         }
         if (auto s = applyMergeValue(result, c.kind, c.identity, *chosen); !s.ok()) return s.error();
     }
-    for (const StableId id : removedTracks) placeMovedNotes(result, staged, id);
+    for (const auto& [id, version] : replaced) placeMovedNotes(result, staged, id, *version);
     setTrackFacts(result.score, staged, trackAnswers);  // MG-3552, MG-2232
     auto env = envelopeWithScore(staged.current, result.score, "merge with resolved conflicts");
     if (!env.ok()) return env.error();

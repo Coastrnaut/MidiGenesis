@@ -506,6 +506,264 @@ int checkEnginesAfterAnswers() {
     return 0;
 }
 
+const mg::Track* trackIn(const StagedMerge& staged, StableId id) {
+    for (const mg::Track& t : staged.proposed.score.tracks)
+        if (t.id == id) return &t;
+    return nullptr;
+}
+
+StagedMerge mergeOf(const Composition& base, const Composition& cur, const Composition& inc, const MergeScope& scope = {}) {
+    const RevisionEnvelope b = env(base);
+    return mergeEnvelopes(&b, env(cur), env(inc), scope).take();
+}
+
+Composition withoutTrack(Composition c, int k) {
+    c.tracks.erase(c.tracks.begin() + k);
+    return c;
+}
+
+// MG-3557: a track that one version removed and the other one changed gives one question, and none about its notes.
+int checkOneQuestionPerTrack() {
+    const Composition base = song(2), gone = withoutTrack(base, 1);
+    const std::string key = "track:" + std::to_string(base.tracks[1].id);
+    std::vector<Composition> changed(5, base);
+    changed[0].tracks[1].name = "High part";
+    changed[1].tracks[1].controls.push_back({480, mg::ControlType::PitchBend, 0, 900});
+    note(changed[2], 1, 3).pitch = 80;
+    mg::Note added = note(base, 1, 0);
+    added.id = changed[3].allocateId();
+    added.start = 480;
+    changed[3].tracks[1].notes.insert(changed[3].tracks[1].notes.begin() + 1, added);
+    changed[4].tracks[1].notes.pop_back();
+    const std::vector<std::string> count = {"8 notes", "8 notes", "8 notes", "9 notes", "7 notes"};
+    for (std::size_t k = 0; k < changed.size(); ++k) {
+        const StagedMerge mine = mergeOf(base, changed[k], gone), theirs = mergeOf(base, gone, changed[k]);
+        const auto keeps = conflictRows(mine), brings = conflictRows(theirs);
+        CHECK(keeps.size() == 1 && brings.size() == 1);
+        CHECK(keeps[0].key == key && keeps[0].reason == "delete_modify" && keeps[0].options.size() == 4);
+        CHECK(brings[0].key == key && brings[0].reason == "delete_modify" && brings[0].options.size() == 4);
+        CHECK(keeps[0].baseText.ends_with(", 8 notes") && keeps[0].currentText.ends_with(", " + count[k]) && keeps[0].incomingText == "(absent)");
+        CHECK(brings[0].baseText.ends_with(", 8 notes") && brings[0].currentText == "(absent)" && brings[0].incomingText.ends_with(", " + count[k]));
+        CHECK(*trackIn(mine, base.tracks[1].id) == changed[k].tracks[1] && !trackIn(theirs, base.tracks[1].id));  // so far as it was here
+    }
+    // No question when the other version left the track as it was.
+    const StagedMerge removed = mergeOf(base, base, gone), stays = mergeOf(base, gone, base);
+    CHECK(removed.clean() && !trackIn(removed, base.tracks[1].id) && removed.applied.size() == 9);  // the track and its 8 notes
+    CHECK(stays.clean() && !trackIn(stays, base.tracks[1].id) && stays.applied.empty());
+    // Bar 1 only, and the other version changed a note in bar 2: nothing to ask. A removal takes every bar, so there it counts.
+    MergeScope bar;
+    bar.begin = 0;
+    bar.end = 1920;
+    CHECK(mergeOf(base, gone, changed[2], bar).clean());
+    CHECK(mergeOf(base, changed[2], gone, bar).conflicts.size() == 1);
+    return 0;
+}
+
+// MG-3557: the current version renamed or changed the track, the other one removed it.
+int checkKeepingATrack() {
+    Composition base = song(2);
+    base.tracks[1].program = 40;
+    base.tracks[1].controls.push_back({480, mg::ControlType::PitchBend, 0, 900});
+    const StableId id = base.tracks[1].id;
+    const Composition gone = withoutTrack(base, 1);
+    Composition renamed = base, edited = base;
+    renamed.tracks[1].name = "High part";
+    mg::markPreviewSound(renamed, renamed.tracks[1]);
+    renamed.metadata[mg::engineRecordKey(id)] = "1-4=contour_arch";
+    note(edited, 1, 3).pitch = 80;
+    for (const Composition& mine : {renamed, edited}) {
+        const StagedMerge staged = mergeOf(base, mine, gone);
+        const auto keep = answered(staged, ConflictChoice::KeepCurrent), take = answered(staged, ConflictChoice::TakeIncoming);
+        const auto before = answered(staged, ConflictChoice::TakeBase);
+        CHECK(keep.ok() && take.ok() && before.ok());
+        CHECK(*trackIn(keep.value(), id) == mine.tracks[1] && keep->proposed.score.metadata == mine.metadata);
+        CHECK(take->proposed.score.tracks == gone.tracks && take->renumbered.empty());
+        CHECK(take->proposed.score.metadata.count(mg::previewSoundKey(id)) == 0 && take->proposed.score.metadata.count(mg::engineRecordKey(id)) == 0);
+        CHECK(*trackIn(before.value(), id) == base.tracks[1]);
+        CHECK(!onlyHeard(before->proposed.score, id) && before->proposed.score.metadata.count(mg::engineRecordKey(id)) == 0);
+        CHECK(before->proposed.score.tracks[1].id == id);  // in its old place
+        MergeValue typed;
+        typed.track = mine.tracks[1];
+        typed.track->notes.clear();
+        typed.track->name = "By hand";
+        const std::string key = conflictRows(staged).front().key;
+        const auto byHand = resolveConflicts(staged, {{key, ConflictChoice::Manual, typed}});
+        CHECK(byHand.ok() && trackIn(byHand.value(), id)->name == "By hand" && trackIn(byHand.value(), id)->notes == mine.tracks[1].notes);
+        const auto emptied = resolveConflicts(staged, {{key, ConflictChoice::Manual, MergeValue{}}});
+        CHECK(emptied.ok() && !trackIn(emptied.value(), id));
+    }
+
+    // The other version moved one note of the track to the bass before it removed the track.
+    Composition moved = gone;
+    const mg::Note travelling = note(base, 1, 2);
+    moved.tracks[0].notes.push_back(travelling);
+    moved.tracks[0].sortEvents();
+    const StagedMerge staged = mergeOf(base, renamed, moved);
+    CHECK(staged.conflicts.size() == 1);
+    const auto keep = answered(staged, ConflictChoice::KeepCurrent), take = answered(staged, ConflictChoice::TakeIncoming);
+    CHECK(keep.ok() && take.ok());
+    CHECK(trackIn(keep.value(), id)->notes == base.tracks[1].notes && keep->proposed.score.tracks[0].notes == base.tracks[0].notes);
+    CHECK(take->proposed.score.tracks.size() == 1 && take->proposed.score.tracks[0].notes.size() == 9);
+    CHECK(findNote(take->proposed.score, travelling.id) && *findNote(take->proposed.score, travelling.id) == travelling);
+
+    // The same, but the person removed the bass, and keeps it removed: the note has no track to go to.
+    const auto both = mergeOf(base, withoutTrack(renamed, 0), moved);
+    CHECK(both.conflicts.size() == 2);
+    std::vector<ConflictResolution> answers;
+    for (const ConflictRow& row : conflictRows(both))
+        answers.push_back({row.key, row.key == "track:" + std::to_string(id) ? ConflictChoice::TakeIncoming : ConflictChoice::KeepCurrent, std::nullopt});
+    const auto none = resolveConflicts(both, answers);
+    CHECK(none.ok() && none->proposed.score.tracks.empty());
+    const auto all = answered(both, ConflictChoice::TakeIncoming);  // and with the bass it comes along
+    CHECK(all.ok() && all->proposed.score.tracks.size() == 1 && all->proposed.score.tracks[0].notes.size() == 9);
+
+    // A note of the bass that the current version moved into the track goes back when the track goes or is as before the split.
+    Composition gathered = base;
+    const mg::Note visitor = note(base, 0, 1);
+    gathered.tracks[0].notes.erase(gathered.tracks[0].notes.begin() + 1);
+    gathered.tracks[1].notes.push_back(visitor);
+    gathered.tracks[1].sortEvents();
+    const StagedMerge guests = mergeOf(base, gathered, gone);
+    for (const ConflictChoice choice : {ConflictChoice::TakeIncoming, ConflictChoice::TakeBase}) {
+        const auto done = answered(guests, choice);
+        CHECK(done.ok() && done->proposed.score.tracks[0].notes == base.tracks[0].notes);
+    }
+
+    // A locked note: the person can only keep the track.
+    Composition locked = base;
+    note(locked, 1, 0).locked = true;
+    const StagedMerge held = mergeOf(base, locked, gone);
+    const auto rows = conflictRows(held);
+    CHECK(rows.size() == 1 && rows[0].reason == "locked" && rows[0].options == std::vector<ConflictChoice>{ConflictChoice::KeepCurrent});
+    CHECK(CODE(answered(held, ConflictChoice::TakeIncoming), "ws.merge.resolution"));
+    const auto safe = answered(held, ConflictChoice::KeepCurrent);
+    CHECK(safe.ok() && *trackIn(safe.value(), id) == locked.tracks[1]);
+    return 0;
+}
+
+// MG-3557: the current version removed the track, the other one renamed or changed it.
+int checkBringingATrackBack() {
+    Composition base = song(2);
+    const StableId id = base.tracks[1].id;
+    const Composition gone = withoutTrack(base, 1);
+    Composition renamed = base, edited = base;
+    renamed.tracks[1].name = "High part";
+    renamed.tracks[1].program = 40;
+    renamed.tracks[1].controls.push_back({480, mg::ControlType::PitchBend, 0, 900});
+    mg::markPreviewSound(renamed, renamed.tracks[1]);
+    renamed.metadata[mg::engineRecordKey(id)] = "1-4=contour_arch";
+    note(edited, 1, 3).pitch = 80;
+    mg::Note added = note(base, 1, 0);
+    added.id = edited.allocateId();
+    added.start = 480;
+    edited.tracks[1].notes.insert(edited.tracks[1].notes.begin() + 1, added);
+    for (const Composition& theirs : {renamed, edited}) {
+        const StagedMerge staged = mergeOf(base, gone, theirs);
+        const auto keep = answered(staged, ConflictChoice::KeepCurrent), take = answered(staged, ConflictChoice::TakeIncoming);
+        const auto before = answered(staged, ConflictChoice::TakeBase);
+        CHECK(keep.ok() && take.ok() && before.ok());
+        CHECK(keep->proposed.score.tracks == gone.tracks && keep->proposed.score.metadata == gone.metadata);
+        CHECK(*trackIn(take.value(), id) == theirs.tracks[1] && take->renumbered.empty());  // notes, bends, program and name
+        CHECK(*trackIn(before.value(), id) == base.tracks[1]);
+        MergeValue typed;
+        typed.track = theirs.tracks[1];
+        typed.track->notes.clear();
+        typed.track->name = "By hand";
+        const auto byHand = resolveConflicts(staged, {{conflictRows(staged).front().key, ConflictChoice::Manual, typed}});
+        CHECK(byHand.ok() && trackIn(byHand.value(), id)->name == "By hand" && trackIn(byHand.value(), id)->notes == theirs.tracks[1].notes);
+        CHECK(onlyHeard(byHand->proposed.score, id) == onlyHeard(theirs, id));
+    }
+    const auto marked = answered(mergeOf(base, gone, renamed), ConflictChoice::TakeIncoming);
+    CHECK(onlyHeard(marked->proposed.score, id) && marked->proposed.score.metadata.at(mg::engineRecordKey(id)) == "1-4=contour_arch");
+    // With plans: what the record says is kept, also when the plan here names another engine for the track.
+    const RevisionEnvelope b = planned(base);
+    Composition recorded = renamed;
+    recorded.metadata[mg::engineRecordKey(id)] = "1-2=contour_arch;3-4=chord_pad";
+    const auto withPlans = mergeEnvelopes(&b, planned(gone), planned(recorded), {});
+    CHECK(withPlans.ok() && withPlans->conflicts.size() == 1);
+    const auto engines = answered(withPlans.value(), ConflictChoice::TakeIncoming);
+    CHECK(engines.ok() && engines->proposed.score.metadata.at(mg::engineRecordKey(id)) == "1-2=contour_arch;3-4=chord_pad");
+
+    // Both versions added a note after the split, so two notes have the same number. Both stay, one gets a new number.
+    Composition mine = gone;
+    mg::Note here = note(base, 0, 0);
+    here.id = mine.allocateId();
+    here.start = 480;
+    here.pitch = 45;
+    mine.tracks[0].notes.insert(mine.tracks[0].notes.begin() + 1, here);
+    CHECK(here.id == added.id);
+    const StagedMerge twice = mergeOf(base, mine, edited);
+    const auto back = answered(twice, ConflictChoice::TakeIncoming);
+    CHECK(back.ok() && back->renumbered.size() == 1 && back->renumbered[0].first == added.id);
+    CHECK(back->proposed.score.tracks[0].notes == mine.tracks[0].notes && trackIn(back.value(), id)->notes.size() == 9);
+    const mg::Note* again = findNote(back->proposed.score, back->renumbered[0].second);
+    CHECK(again && again->start == added.start && again->pitch == added.pitch && again->id != added.id);
+
+    // The person had moved a note of the track to the bass: it stays there, and the track is complete.
+    Composition kept = gone;
+    kept.tracks[0].notes.push_back(note(base, 1, 2));
+    kept.tracks[0].sortEvents();
+    const auto copied = answered(mergeOf(base, kept, renamed), ConflictChoice::TakeIncoming);
+    CHECK(copied.ok() && copied->proposed.score.tracks[0].notes == kept.tracks[0].notes && copied->renumbered.size() == 1);
+    CHECK(trackIn(copied.value(), id)->notes.size() == 8);
+
+    // The other version had moved a note of the bass into the track: it moves, and is not there twice.
+    Composition gathered = renamed;
+    const mg::Note visitor = note(base, 0, 1);
+    gathered.tracks[0].notes.erase(gathered.tracks[0].notes.begin() + 1);
+    gathered.tracks[1].notes.push_back(visitor);
+    gathered.tracks[1].sortEvents();
+    const StagedMerge guests = mergeOf(base, gone, gathered);
+    const auto came = answered(guests, ConflictChoice::TakeIncoming), stayed = answered(guests, ConflictChoice::KeepCurrent);
+    CHECK(came.ok() && came->renumbered.empty() && came->proposed.score.tracks == gathered.tracks);
+    CHECK(stayed.ok() && stayed->proposed.score.tracks == gone.tracks);
+    return 0;
+}
+
+// MG-3557: 300 made-up pairs of versions with one removed track; for each answer the track is the one of the chosen version.
+int checkRemovedTracksAgainstOracle() {
+    std::mt19937 rng(3557);
+    for (int round = 0; round < 300; ++round) {
+        const Composition base = song(3, 10);
+        const int removed = static_cast<int>(rng() % 3);
+        const StableId id = base.tracks[static_cast<std::size_t>(removed)].id;
+        const Composition gone = withoutTrack(base, removed);
+        Composition changed = base;
+        mg::Track& t = changed.tracks[static_cast<std::size_t>(removed)];
+        if (rng() % 2) t.name = "Renamed";
+        const int edits = 1 + static_cast<int>(rng() % 5);
+        for (int e = 0; e < edits; ++e) {
+            const std::size_t k = rng() % t.notes.size();
+            switch (rng() % 3) {
+                case 0: t.notes.erase(t.notes.begin() + static_cast<long>(k)); break;
+                case 1: t.notes[k].pitch = 100 + static_cast<int>(rng() % 4); break;
+                default: {
+                    mg::Note n = t.notes[k];
+                    n.id = changed.allocateId();
+                    t.notes.insert(t.notes.begin() + static_cast<long>(k), n);
+                }
+            }
+        }
+        const bool mine = rng() % 2 == 0;  // which of the two is the current version
+        const StagedMerge staged = mine ? mergeOf(base, changed, gone) : mergeOf(base, gone, changed);
+        CHECK(staged.conflicts.size() == 1);
+        for (const ConflictChoice choice : {ConflictChoice::KeepCurrent, ConflictChoice::TakeIncoming, ConflictChoice::TakeBase}) {
+            const auto done = answered(staged, choice);
+            CHECK(done.ok());
+            const mg::Track* result = trackIn(done.value(), id);
+            if (choice == ConflictChoice::TakeBase) {
+                CHECK(result && *result == base.tracks[static_cast<std::size_t>(removed)]);
+            } else if ((choice == ConflictChoice::KeepCurrent) == mine) {
+                CHECK(result && *result == t);
+            } else {
+                CHECK(!result);
+            }
+            for (const mg::Track& other : gone.tracks) CHECK(*trackIn(done.value(), other.id) == other);
+        }
+    }
+    return 0;
+}
+
 // MG-2232: the record of which engine wrote which bars follows the bars.
 int checkEngineRecords() {
     Composition base = song(2);
@@ -555,6 +813,8 @@ MG_TEST_MAIN(workspace_selective_merge_core_check) {
     if (checkSoundsForListening()) return 1;
     if (checkEngineRecords()) return 1;
     if (checkSoundsAfterAnswers() || checkEnginesAfterAnswers()) return 1;
+    if (checkOneQuestionPerTrack() || checkKeepingATrack() || checkBringingATrackBack()) return 1;
+    if (checkRemovedTracksAgainstOracle()) return 1;
     std::puts("workspace_selective_merge_check: OK");
     return 0;
 }

@@ -56,12 +56,17 @@ struct Side {
     std::map<std::string, orch::IntentConstraint> constraints;
 };
 
-Side sideOf(const RevisionEnvelope& e) {
+Side tracksOf(const Composition& song) {
     Side s;
-    for (const auto& t : e.score.tracks) {
+    for (const auto& t : song.tracks) {
         s.tracks[t.id] = header(t);
         for (const auto& n : t.notes) s.notes[n.id] = {n, t.id};
     }
+    return s;
+}
+
+Side sideOf(const RevisionEnvelope& e) {
+    Side s = tracksOf(e.score);
     for (const auto& c : e.score.chords) s.chords[c.start] = c;
     for (const auto& x : e.score.sections) s.sections[x.startBar] = x;
     for (const auto& c : e.constraints) s.constraints[c.id] = c;
@@ -416,7 +421,7 @@ std::vector<std::pair<StableId, StableId>> placeWholeTrack(Composition& song, co
     std::vector<std::pair<StableId, StableId>> renumbered;
     if (!whole) return renumbered;
 
-    const Side before = sideOf(staged.base), now = sideOf(song);
+    const Side before = tracksOf(staged.base.score), now = tracksOf(song);
     const CurrentLocks locks = locksOf(staged.current.score);
     Track placed = *whole;
     placed.id = track;
@@ -436,12 +441,12 @@ std::vector<std::pair<StableId, StableId>> placeWholeTrack(Composition& song, co
     return renumbered;
 }
 
-void placeMovedNotes(RevisionEnvelope& merged, const StagedMerge& staged, StableId removedTrack) {
-    const Side base = sideOf(staged.base), current = sideOf(staged.current), incoming = sideOf(staged.incoming);
-    const Side there = sideOf(merged);
-    for (const auto& [id, moved] : incoming.notes) {
-        const MergeValue before = noteValue(base, id), now = noteValue(current, id);
-        const bool wasInTrack = before.note && before.noteTrack == removedTrack && (!now.note || now.noteTrack == removedTrack);
+void placeMovedNotes(RevisionEnvelope& merged, const StagedMerge& staged, StableId track, const RevisionEnvelope& version) {
+    const Side base = tracksOf(staged.base.score), current = tracksOf(staged.current.score), there = tracksOf(merged.score);
+    const Side chosen = tracksOf(version.score);
+    for (const auto& [id, moved] : chosen.notes) {
+        const MergeValue now = noteValue(current, id);
+        const bool wasInTrack = base.notes.count(id) && now.note && now.noteTrack == track;
         if (!wasInTrack || there.notes.count(id) || !there.tracks.count(moved.second)) continue;
         MergeValue value;
         value.note = moved.first;
