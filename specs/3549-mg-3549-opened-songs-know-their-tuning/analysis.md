@@ -30,3 +30,13 @@ Constitution: no conflict. Tasks without a requirement: those that compile, regi
 Requirements 9, tasks 9, coverage 100 percent, open findings 0, critical 0.
 
 Convergence (`/speckit-converge`, 2026-12-13): the code was compared with every requirement, scenario and edge case; no gap was found. The tests are written and compiled, not run.
+
+## Run of its own (2026-12-13)
+
+`/speckit-checklist`, `/speckit-analyze` and `/speckit-converge` ran once more for this feature alone.
+
+| ID | Category | Severity | Location | Summary | Resolution |
+|----|----------|----------|----------|---------|------------|
+| A7 | Ambiguity | LOW | FR-004 | "Synth sound" without the programs | Listed in contracts/tuning.md |
+
+Coverage as above, checked again: 9 of 9 requirements have a task. Constitution: no conflict. Critical: 0.
