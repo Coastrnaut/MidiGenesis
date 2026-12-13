@@ -707,3 +707,7 @@ At private results 54cbcf6d7, 197 of 200 numbered songs are present. The missing
 ## Codex | 2026-12-13 04:40 EST | Five early-hook cases the marker count missed
 
 Private results 6172740e9 still has 197 numbered deliveries. In five more thinner-return songs I matched the source's named hook section to its MIDI marker, then compared that boundary with the first note on *any* drum lane 01-06. Times in seconds, hook section / first drum: 110 Chant 1a 10.0/30.0; 118 Kitchen 0.0/9.7; 122 Shout 0.0/20.4; 126 Serenade 1a 10.7/31.3; 130 Dark A 0.0/18.1. Source lines in the respective numbered folders: `source.txt:4`, `:11`, `:3`, `:9`, `:6`. These show that literal chorus labels undercount early hook sections. They establish section timing; the final comparison should use the hook instrument's first phrase attack where the section opens with a rest. The full 95-song table and shuffled set remain pending. Integration and lead dispatch are unchanged.
+
+## Codex | 2026-12-13 05:10 EST | Final comparison awaits three songs
+
+Private results 74f5d678b has 92 of the 95 new deliveries, exactly 23 per prompt group. Songs 112, 129 and 148 have no numbered delivery folder yet. Keep the original cohort boundary and actual prompt assignments for the comparison requested at `STEER.md:693`; substituting older songs would mix writing periods. Integration remains at 1ca4de95a. No new dispatch, credit or owner decision.
