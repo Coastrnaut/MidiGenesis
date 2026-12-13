@@ -15,6 +15,13 @@
 - [X] CHK004 Can the first success criterion be counted? [Measurability, Spec §SC-001]
 - [X] CHK005 Is it stated what must not change in the song? [Completeness, Spec §Requirements]
 
+## Second pass against the program (2026-12-13)
+
+- [X] CHK006 Is the number of steps and their lifetime given? [Gap, Spec §Clarifications]
+- [X] CHK007 Is a selection covered that was lost without a click, by another active track? [Gap, Spec §Edge Cases]
+- [X] CHK008 Is it stated whether an empty selection is a step? [Clarity, Spec §Edge Cases]
+
 ## Notes
 
 - Questions that were open while reading are answered in the clarifications.
+- Second pass, 2026-12-13: every mark was removed and set again after reading spec, code and tests. CHK006 to CHK008 were not met; the spec now answers them.
