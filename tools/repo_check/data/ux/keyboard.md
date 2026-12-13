@@ -41,6 +41,7 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 | `actionQuit` | File > Quit | window | Ctrl+Q | Ctrl+Q or Alt+F, Q |
 | `actionUndo` | Edit > Undo | window | Ctrl+Z | Ctrl+Z or Alt+E, U |
 | `actionRedo` | Edit > Redo | window | Ctrl+Y | Ctrl+Y or Alt+E, R |
+| `actionSongTuning` | Edit > Tuning... (MG-3549) | window | none | Alt+E, G |
 | `actionRetrySave` | Edit > Retry save | window | none | Alt+E, V |
 | `actionSaveRecoveryCopy` | Edit > Save Recovery Copy... | window | none | Alt+E, Y |
 | `actionSwitchBranch` | Edit > Switch branch... | window | Ctrl+Alt+B | Ctrl+Alt+B or Alt+E, B |

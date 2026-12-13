@@ -567,6 +567,14 @@ void locks() {
     EXPECT(badRev.code == 2, "malformed revision on list" + why(badRev));
     auto dry = studio({"lock", "add"}, "lock-bad", {"--kind", "section", "--section", "verse", "--dry-run"});
     EXPECT(dry.code == 0 && stateOf("lock-bad") == s0, "lock add dry run writes nothing" + why(dry));
+    // MG-3549: the tuning of the song is one version of its own; a wrong name or the tuning it has already writes nothing.
+    const auto tuning = [&](const std::string& name) { return studio({"edit", "tuning"}, "lock-tuning", {"--tuning", name, "--base-revision", headOf("lock-tuning").revision.id.str()}); };
+    project("lock-tuning", Fixture::Plain);
+    auto same = tuning("standard");
+    EXPECT(same.code == 5 && code(same) == "studio.validation.tuning", "the song has no tuning yet" + why(same));
+    EXPECT(tuning("drop_b").code == 2, "unknown tuning");
+    EXPECT(tuning("drop_c").code == 0 && headOf("lock-tuning").envelope.score.metadata.at("mgl.low_tuned") == "drop_c", "the tuning is stored");
+    EXPECT(tuning("standard").code == 0 && headOf("lock-tuning").envelope.score.metadata.count("mgl.low_tuned") == 0, "standard removes it");
     // An edit refused by a lock made with the command.
     auto lk = studio({"lock", "add"}, "lock-bad", {"--kind", "note", "--notes", n(noteId(s, "Bass", 0)), "--base-revision", base});
     EXPECT(lk.code == 0, "lock a note" + why(lk));
@@ -577,7 +585,7 @@ void locks() {
 }
 
 void catalog() {
-    for (const char* name : {"edit apply", "lock add", "lock remove", "lock list"})
+    for (const char* name : {"edit apply", "edit tuning", "lock add", "lock remove", "lock list"})
         EXPECT(st::builtinRegistry().find(name) != nullptr, std::string("registered: ") + name);
     EXPECT(st::builtinRegistry().validate().ok(), "registry valid");
 }

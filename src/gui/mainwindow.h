@@ -215,6 +215,7 @@ public:
     // the file name only: import.cancelled (no file chosen or the question cancelled), import.not_midi, import.empty.
     // A song text (.txt, MG-3545) is read by importSongText.
     Status importMidiFile(const QString& path);
+    bool setSongTuning(const std::string& id);  // MG-3549: drop_d | drop_c_sharp | drop_c | standard; one undo step
     // MG-3545: opens a song text as one undoable change; lines that could not be read are listed in songTextReport.
     Status importSongText(const QString& path);
     Status importMidiFileCommand();  // chooses the file (the provider or the dialog), then importMidiFile

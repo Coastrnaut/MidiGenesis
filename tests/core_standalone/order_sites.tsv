@@ -199,4 +199,5 @@ src/theory/fixtures_v1.cpp	1	values	names or ids (text)	std::sort(ka.begin(), ka
 src/theory/fixtures_v1.cpp	1	values	names or ids (text)	std::sort(kb.begin(), kb.end());
 src/theory/fixtures_v1.cpp	1	values	names or ids (text)	std::sort(reasons.begin(), reasons.end());
 src/theory/fixtures_v1.cpp	1	not-output	looked up by key only, never walked	thread_local std::unordered_map<std::string, std::vector<Part>> cache;
+src/theory/low_tuning.cpp	1	values	whole numbers	std::sort(low.begin(), low.end());
 src/theory/scales_chords.cpp	1	values	whole numbers	std::sort(offsets.begin(), offsets.end());

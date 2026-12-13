@@ -249,3 +249,10 @@ target_link_libraries(low_tuning_everywhere_check PRIVATE mg_core)
 mg_apply_flags(low_tuning_everywhere_check)
 add_test(NAME core.low_tuning_everywhere COMMAND mg_core_tests low_tuning_everywhere_check)
 set_tests_properties(core.low_tuning_everywhere PROPERTIES PASS_REGULAR_EXPRESSION "low_tuning_everywhere_check: OK" TIMEOUT 300)
+
+# MG-3549: the tuning of a song that was read from a file. Written and compiled, not run.
+mg_test_program(mg_core_tests opened_song_check core_standalone/opened_song_check.cpp)
+target_link_libraries(opened_song_check PRIVATE mg_core)
+mg_apply_flags(opened_song_check)
+add_test(NAME core.opened_song COMMAND mg_core_tests opened_song_check)
+set_tests_properties(core.opened_song PROPERTIES PASS_REGULAR_EXPRESSION "opened_song_check: OK" TIMEOUT 300)

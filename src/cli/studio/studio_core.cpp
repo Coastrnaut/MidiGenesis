@@ -751,6 +751,11 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                 if (p.has(k)) params[k] = p.get(k);
             if (p.has("atomic")) params["atomic"] = true;
             if (p.has("continue-on-error")) params["continue_on_error"] = true;
+            if (p.has("tuning")) params["tuning"] = p.get("tuning");  // MG-3538: song create; MG-3549: edit tuning
+            if (p.has("layers")) {                                      // MG-3538: song create; a number, else refused by the schema
+                auto j = Json::parse(p.get("layers"));
+                params["layers"] = j.ok() && j.value().isInt() ? j.value() : Json(p.get("layers"));
+            }
             if (p.has("fallback")) params["fallback"] = p.get("fallback");  // MG-696: song create
             if (p.has("plan-out")) params["plan_out"] = p.get("plan-out");
             if (p.has("approve")) params["approve"] = true;

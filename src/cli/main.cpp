@@ -50,6 +50,7 @@
 #include "midigenesis/generators/pipeline.h"
 #include "midigenesis/generators/strategy_browser.h"
 #include "midigenesis/midi/smf.h"
+#include "midigenesis/theory/low_tuning.h"
 #include "option_table.h"
 #include "param_parse.h"
 
@@ -148,7 +149,10 @@ Result<Composition> loadAny(const std::string& path) {
     auto smf = midi::readSmf(bytes.value());
     if (!smf) return smf.error();
     midi::ImportReport rep;
-    return midi::smfToComposition(smf.value(), rep);
+    auto song = midi::smfToComposition(smf.value(), rep);
+    if (!song) return song;
+    if (const std::string remark = theory::setTuningFromNotes(song.value()); !remark.empty()) std::cerr << "remark: " << remark << "\n";  // MG-3549
+    return song;
 }
 
 // "3/4" -> {3, 4}; nullopt when the text is not N/D with whole numbers of 1 to 4 digits.

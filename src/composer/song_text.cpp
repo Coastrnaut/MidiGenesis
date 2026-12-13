@@ -6,6 +6,7 @@
 
 #include "midigenesis/core/text.h"
 #include "midigenesis/midi/smf.h"
+#include "midigenesis/theory/low_tuning.h"
 #include "midigenesis/theory/theory.h"
 #include "song_text_parse.h"
 
@@ -111,6 +112,7 @@ Composition songOf(Sheet& sheet, Performance& played) {
     }
     for (int i = 0; i < kLanes; ++i) song.tracks.push_back(trackOf(i, sheet, std::move(played.lanes[static_cast<std::size_t>(i)]), song));
     song.metadata["source"] = "song-text-import";
+    if (const std::string remark = theory::setTuningFromNotes(song); !remark.empty()) sheet.say(0, false, remark);  // MG-3549
     return song;
 }
 
