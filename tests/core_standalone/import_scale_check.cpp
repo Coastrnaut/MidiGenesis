@@ -199,6 +199,18 @@ int same() {
             }
         }
     }
+    // The list of the map itself may be given: nothing changes.
+    TimeMap self(480);
+    self.setTempos({{480, 400000}, {960, 300000}, {1440, 200000}});
+    self.setMeters({{2, 3, 4}, {5, 7, 8}});
+    const TimeMap before = self;
+    self.setTempos(self.tempos());
+    self.setMeters(self.meters());
+    CHECK(self.tempos().size() == 4 && self.meters().size() == 3);
+    for (Tick tick = 0; tick < 20000; tick += 120) {
+        CHECK(self.microsAt(tick) == before.microsAt(tick));
+        CHECK(self.tickToBar(tick).bar == before.tickToBar(tick).bar && self.tickToBar(tick).tickInBar == before.tickToBar(tick).tickInBar);
+    }
     // An invalid change among many: the error of the single call, and nothing is changed.
     TimeMap map(480);
     bool refused = false;

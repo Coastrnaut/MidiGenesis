@@ -37,9 +37,9 @@ static void checkTempo(Tick tick, std::uint32_t micros) {
     if (micros == 0 || micros > 16'777'215u) throw std::out_of_range("tempo micros outside MIDI range");
 }
 
-// Puts `changes` behind `list`, orders by `place` and keeps the last one of each place.
+// Puts `changes` behind `list`, orders by `place` and keeps the last one of each place. `changes` is a copy: it may be the list itself.
 template <class Change, class Place>
-static void mergeChanges(std::vector<Change>& list, const std::vector<Change>& changes, Place Change::*place) {
+static void mergeChanges(std::vector<Change>& list, const std::vector<Change> changes, Place Change::*place) {
     list.insert(list.end(), changes.begin(), changes.end());
     std::stable_sort(list.begin(), list.end(), [place](const Change& a, const Change& b) { return a.*place < b.*place; });
     std::size_t kept = 0;
