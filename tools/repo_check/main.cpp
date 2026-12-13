@@ -1,4 +1,4 @@
-// mg_repo_check entry point (MG-836, R6-260).
+// mg_repo_check entry point (MG-836).
 //   mg_repo_check list
 //   mg_repo_check self-test [--root DIR] [--shard K/N]
 //     --shard K/N (MAC-TT-1): run only shard K of N. The units (the helper cases, named "helpers", and each subcommand's

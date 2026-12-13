@@ -1,5 +1,5 @@
-// E29 autonomous loop vs one-shot best-of-N at matched compute (MG-787, R6-097; migrated by MG-933, Round 7 M1): the
-// analysis of scripts/experiments/e29/analysis.py up to the R7 rewrite, ported literally over recorded studio results.
+// E29 autonomous loop vs one-shot best-of-N at matched compute (MG-787; migrated by MG-933, M1): the
+// analysis of scripts/experiments/e29/analysis.py before its rewrite, ported literally over recorded studio results.
 //
 // The step list makes the old calls (a fresh workspace per run, `studio auto run` per arm, `studio auto log`, the song
 // export, `studio auto curve`; O as 12 single runs stopping at the first failure, L24 to the ceiling, the rerun census

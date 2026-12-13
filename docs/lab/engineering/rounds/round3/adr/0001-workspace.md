@@ -169,4 +169,4 @@ S360 WAL; S361 pragmas; S362 foreign keys; S363 online backup; S364 SQLite copyr
 S366 Qt threads and SQL; S367 RFC 9562; S368 how to corrupt; S369 limits; S370 RFC 8785; S371 FIPS 180-4;
 S372 Git objects; S373 Git hash transition; S374 SQLite over a network; S375 SQLite as application file format;
 S376 BEGIN TRANSACTION; S377 STRICT tables. Full entries: docs/lab/engineering/research/source-register.md; research note:
-docs/lab/engineering/rounds/round3/research/workspace-storage.md.
+specs/317-mg-317-workspace-adr/research.md.

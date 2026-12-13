@@ -1,4 +1,4 @@
-// song-album-guide (CTest docs.song_album_guide_mg640, docs.song_album_guide_negative; batch R6-273, MG-849): MG-640
+// song-album-guide (CTest docs.song_album_guide_mg640, docs.song_album_guide_negative; MG-849): MG-640
 // check of the song and album guide (docs/lab/reference/guides/song-and-album.md since RP-186) against the live
 // product catalogues. Port of the former scripts/song_album_guide_check.py with the same rules, defect lines and exit
 // codes. The product tools are started by tests/repo_check/r6-273/song_album_driver.cmake (cmake -P), which writes

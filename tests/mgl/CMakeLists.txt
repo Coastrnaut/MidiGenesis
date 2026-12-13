@@ -208,3 +208,18 @@ target_link_libraries(mgl_validate_engine_preconditions_check PRIVATE mg_mcp mg_
 mg_apply_flags(mgl_validate_engine_preconditions_check)
 add_test(NAME core.mgl_validate_engine_preconditions COMMAND mg_core_tests mgl_validate_engine_preconditions_check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(core.mgl_validate_engine_preconditions PROPERTIES PASS_REGULAR_EXPRESSION "mgl_validate_engine_preconditions_check: OK" TIMEOUT 300)
+
+# MG-1982: a valid plan whose song is empty or nearly so is accepted, flagged and counted apart from successes; a tuned drum
+# on the bass note, the parts of a brief, the material a repair dropped, the operation of each theme statement and numbers
+# without effect are reported. Made-up plans and scripted answers only; Qt-free, offline, every preset.
+mg_test_program(mg_core_tests plan_honesty_check "${CMAKE_CURRENT_SOURCE_DIR}/mgl/plan_honesty_check.cpp")
+target_link_libraries(plan_honesty_check PRIVATE mg_mcp mg_core)
+mg_apply_flags(plan_honesty_check)
+foreach(_test IN ITEMS mgl.flagged_without_notes mgl.flagged_plan_is_stored mgl.pitched_drum_bass_clash ai.subtranslation_fidelity
+                       ai.repair_dropped_material analysis.motif_operations mgl.identical_output_ranges analysis.theme_recurrence_mgl)
+    string(FIND "${_test}" "." _dot)
+    math(EXPR _dot "${_dot} + 1")
+    string(SUBSTRING "${_test}" ${_dot} -1 _case)
+    add_test(NAME ${_test} COMMAND mg_core_tests plan_honesty_check ${_case})
+    set_tests_properties(${_test} PROPERTIES PASS_REGULAR_EXPRESSION "plan_honesty_check ${_case}: OK" TIMEOUT 300)
+endforeach()

@@ -1,4 +1,4 @@
-// mg_repo_check musical-baseline (MG-1010, Round 8 F06-b, R8F06-AC04).
+// mg_repo_check musical-baseline (MG-1010, F06-b, R8F06-AC04).
 //
 // musical-baseline --cases FILE --dumps DIR [--identity FILE] --out DIR
 //   Reads the case table (mg.musical_cases/1: case, preset, requested tempo, requested key NOTE:mode) and, per case,

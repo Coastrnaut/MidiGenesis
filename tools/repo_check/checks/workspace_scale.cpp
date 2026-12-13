@@ -1,6 +1,6 @@
 // workspace-scale (CTest perf.workspace_scale_checker, perf.workspace_scale_record; perf.workspace_scale_smoke calls it
 // with --smoke): MG-546 workspace-scale reports (schema mg.workspace.scale.v1), ported from
-// scripts/workspace_scale_check.py with the same rules, order and messages (MG-852, R6-276).
+// scripts/workspace_scale_check.py with the same rules, order and messages (MG-852).
 //   mg_repo_check workspace-scale REPORT [--record | --smoke]
 //   mg_repo_check workspace-scale --selftest FIXTURE_DIR
 //     --record  sizes 1000 and 5000, Release build

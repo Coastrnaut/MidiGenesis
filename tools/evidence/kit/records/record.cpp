@@ -149,7 +149,7 @@ fs::path realPlace(const fs::path& file, const std::string& what, const std::opt
     fs::path place = fs::absolute(file, ec);
     if (!ec) place = fs::weakly_canonical(place, ec);
     if (ec) refuse7("path_escape", what + ": its real place cannot be found");
-    if (hasSealedName(pathToUtf8(place))) refuse7("sealed_name", what + ": it is a link to a place with a sealed name");
+    if (hasSealedName(pathToUtf8(place))) refuse7("sealed_name", what + ": it is in, or links to, a place with a sealed name");
     if (root) {
         const fs::path inside = place.lexically_relative(*root);
         if (inside.empty() || *inside.begin() == "..") refuse7("path_escape", what + ": it is a link to a place outside the folder");

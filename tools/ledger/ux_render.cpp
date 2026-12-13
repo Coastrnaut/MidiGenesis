@@ -1,4 +1,4 @@
-// MG-840 (R6-264): port of scripts/ux_inventory.py render_md(), see ux_render.h. Every line below mirrors one
+// MG-840: port of scripts/ux_inventory.py render_md(), see ux_render.h. Every line below mirrors one
 // expression of the Python function; values are formatted with Python str() semantics (pyStr) and truthiness.
 #include "ux_render.h"
 

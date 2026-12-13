@@ -1,5 +1,5 @@
 // artwork (CTest docs.artwork): MG-403, no copied artwork in the studio. Port of scripts/artwork_check.py
-// (MG-836, R6-260) with the same rules, order and messages.
+// (MG-836) with the same rules, order and messages.
 //   sources  no image, icon, cursor, font or Qt resource files under src/ and include/
 //   icons    resources/design/icons (MG-1018) holds exactly the icons named in tokens.json
 //            (icons.*.file), each an SVG titled "(MidiGenesis original icon, MG-312)" with a 16x16 view box and only

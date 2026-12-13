@@ -1,5 +1,5 @@
 // moved-paths-unread (CTest governance.r8_moved_paths_unread and governance.r8_moved_paths_unread_selftest, MG-1113,
-// Round 8 F43-B): files moved out of docs/ by a reader-migration wave keep their bytes and lose every old-path reader.
+// F43-B): files moved out of docs/ by a reader-migration wave keep their bytes and lose every old-path reader.
 // For each row of each wave table:
 // 1. `resource`, `relinked` and `extract` rows: the old path is gone, the new path exists and its sha256 equals new_sha256 (the
 //    working copy may carry CRLF line ends, so the LF-normalized bytes also count); a `resource` row also needs
@@ -10,9 +10,12 @@
 // 2. No file under src, include, tools, tests, cmake, scripts or .github (or the root CMake files and .gitattributes)
 //    names a moved old path. The wave tables and the moved files themselves are not searched.
 // 3. `no-reader` rows (new path `-`) are not moved and are only listed for MG-1125.
+// 4. `retired` rows (new path and new_sha256 `-`, MG-3459) are pages whose content stands in another place, named in the
+//    fourth column: the page is gone and rule 2 holds for its path.
 //   mg_repo_check moved-paths-unread [--root DIR] [--table TSV]...
 // Tables (default: every specs/1113-mg-1113-reader-migration-resource-moves/waves/W*.tsv): lines starting with '#' are
-// comments; columns `old_path<TAB>new_path<TAB>kind<TAB>readers<TAB>base_sha256<TAB>new_sha256`.
+// comments; columns `old_path<TAB>new_path<TAB>kind<TAB>readers<TAB>base_sha256<TAB>new_sha256` (a `retired` row has the
+// place of its content in the fourth column).
 // Reads only; starts no process. Exit 0 no defects, 1 defects, 2 input error.
 #include <algorithm>
 #include <iostream>
@@ -60,11 +63,12 @@ bool readTable(const fs::path& p, const std::string& name, std::vector<Row>* row
             }
         const bool ok = c.size() == 6 && !c[0].empty() &&
                         ((c[2] == "no-reader" && c[1] == "-") ||
+                         (c[2] == "retired" && c[1] == "-" && !c[3].empty() && isSha(c[4]) && c[5] == "-") ||
                          ((c[2] == "resource" || c[2] == "relinked" || c[2] == "living" || c[2] == "extract") && !c[1].empty() && c[1] != "-" && !c[3].empty() &&
                           isSha(c[4]) && isSha(c[5])));
         if (!ok) {
             *error = name + ":" + std::to_string(n) +
-                     ": bad row (old_path, new_path, resource|relinked|living|extract|no-reader, readers, base_sha256, new_sha256)";
+                     ": bad row (old_path, new_path, resource|relinked|living|extract|retired|no-reader, readers, base_sha256, new_sha256)";
             return false;
         }
         rows->push_back({name, n, c[0], c[1], c[2], c[4], c[5]});
@@ -107,11 +111,17 @@ int run(const Context& ctx) {
     Reporter rep;
     const std::set<std::string> present(files.begin(), files.end());
     std::vector<const Row*> moved;
+    std::vector<const Row*> gone;  // paths no file may name: moved and retired rows
     std::set<std::string> newPaths;
     int noReader = 0;
     for (const auto& r : rows) {
         if (r.kind == "no-reader") {
             ++noReader;
+            continue;
+        }
+        gone.push_back(&r);
+        if (r.kind == "retired") {
+            if (present.count(r.oldPath)) rep.defect(r.oldPath, 0, "retired page is back in the tree (" + r.table + ":" + std::to_string(r.line) + ")");
             continue;
         }
         moved.push_back(&r);
@@ -133,7 +143,7 @@ int run(const Context& ctx) {
     }
     // Cheap pre-filter: a file is searched row by row only when it names an old path's parent folder.
     std::set<std::string> parents;
-    for (const Row* r : moved) parents.insert(r->oldPath.substr(0, r->oldPath.rfind('/') + 1));
+    for (const Row* r : gone) parents.insert(r->oldPath.substr(0, r->oldPath.rfind('/') + 1));
     for (const auto& f : files) {
         bool searched = kSearchFiles.count(f) > 0;
         for (const auto& root : kSearchRoots) searched = searched || startsWith(f, root);
@@ -146,15 +156,16 @@ int run(const Context& ctx) {
         bool maybe = false;
         for (const auto& parent : parents) maybe = maybe || text->find(parent) != std::string::npos;
         if (!maybe) continue;
-        for (const Row* r : moved) {
+        for (const Row* r : gone) {
             const std::size_t at = text->find(r->oldPath);
             if (at == std::string::npos) continue;
             const int line = 1 + static_cast<int>(std::count(text->begin(), text->begin() + static_cast<std::ptrdiff_t>(at), '\n'));
-            rep.defect(f, line, "names the moved path " + r->oldPath + " (now " + r->newPath + ")");
+            rep.defect(f, line, r->kind == "retired" ? "names the retired page " + r->oldPath
+                                                     : "names the moved path " + r->oldPath + " (now " + r->newPath + ")");
         }
     }
     std::cout << "moved-paths-unread: " << tables.size() << " wave tables, " << moved.size() << " moved rows, " << noReader
-              << " no-reader rows, " << rep.count() << " defects\n";
+              << " no-reader rows, " << rep.count() << " defects (" << gone.size() - moved.size() << " retired pages)\n";
     return rep.finish();
 }
 
@@ -238,6 +249,31 @@ void selfTest(Cases& c, const Context&) {
         c.expect("edited-living-row-passes", runOn(t).exit == kExitOk);
         t.write("docs/lab/reg/S1.json", "back again\n");
         c.expect("living-row-old-path-fails", runOn(t).contains("moved path still in the tree"));
+    }
+    {
+        TempTree t("moved_unread_retired");
+        plantClean(t);
+        const std::string sha = mg::sha256Hex("# Note\n");
+        const std::string page = "docs/lab/notes/zoom.md";
+        t.write(std::string(kWaveDir) + "/W2.tsv", page + "\t-\tretired\tspecs/435-zoom/research.md\t" + sha + "\t-\n");
+        const Outcome clean = runOn(t);
+        c.expect("retired-page-passes", clean.exit == kExitOk && clean.contains("0 defects (1 retired pages)"));
+        t.write("docs/other.md", "Prose names " + page + ".\n");
+        c.expect("docs-may-name-a-retired-page", runOn(t).exit == kExitOk);
+        t.write("src/gui/zoom.cpp", "// rules\n// see " + page + "\n");
+        const Outcome named = runOn(t);
+        c.expect("program-names-retired-page-fails",
+                 named.exit == kExitDefects && named.contains("DEFECT src/gui/zoom.cpp:2 names the retired page " + page));
+        t.remove("src/gui/zoom.cpp");
+        t.write(page, "# Note\n");
+        const Outcome back = runOn(t);
+        c.expect("retired-page-back-fails",
+                 back.exit == kExitDefects && back.contains("DEFECT " + page + ":0 retired page is back in the tree"));
+        t.remove(page);
+        t.write(std::string(kWaveDir) + "/W2.tsv", page + "\t-\tretired\t\t" + sha + "\t-\n");
+        c.expect("retired-row-without-place-is-input-error", runOn(t).exit == kExitError);
+        t.write(std::string(kWaveDir) + "/W2.tsv", page + "\t-\tretired\tspecs/435-zoom/research.md\t-\t-\n");
+        c.expect("retired-row-without-hash-is-input-error", runOn(t).exit == kExitError);
     }
     {
         TempTree t("moved_unread_bad");

@@ -1,4 +1,4 @@
-// Python json.dumps variants the report and baseline commands need (MG-839, R6-263): sort_keys, ensure_ascii=False
+// Python json.dumps variants the report and baseline commands need (MG-839): sort_keys, ensure_ascii=False
 // and compact separators, beside the MG-837 writer (dumpIndent2, key order as read, ASCII escapes).
 #pragma once
 

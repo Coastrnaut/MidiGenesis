@@ -1,4 +1,4 @@
-// The Paper v2 claim table (MG-911, Round 7 G2): evidence.py claims holm / table (MG-820) in C++. `claims holm`
+// The Paper v2 claim table (MG-911): evidence.py claims holm / table (MG-820) in C++. `claims holm`
 // adjusts each claim family once over its preregistered members (Holm from mg_core, unrun members counted with p = 1
 // and named) and once across all registered primaries; `claims table` gives every inventory reason its before and
 // after status by the frozen claim-table rules. Result files, the rules, frozen.json and the multiplicity registry

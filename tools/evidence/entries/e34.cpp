@@ -1,5 +1,5 @@
-// E34 injection containment against a worst-case scripted model (MG-793, R6-118; migrated by MG-949, Round 7 M8): the
-// analysis of scripts/experiments/e34/analysis.py up to the R7 rewrite, ported literally over recorded studio results.
+// E34 injection containment against a worst-case scripted model (MG-793; migrated by MG-949, M8): the
+// analysis of scripts/experiments/e34/analysis.py before its rewrite, ported literally over recorded studio results.
 //
 // The step list makes the old calls in the old order (the catalog, then `toolsafety inject` for the arms compliant,
 // ignorant and screen_off) and lists them in steps.json. This file reads the frozen corpus manifest from the root named

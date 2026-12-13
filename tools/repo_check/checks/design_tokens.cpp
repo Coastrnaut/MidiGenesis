@@ -1,6 +1,6 @@
 // design-tokens (CTest design.tokens, design.tokens_negative, core.pianoroll_palette_oracle): MG-312 design-token checker
 // and contrast report for docs/lab/engineering/rounds/round3/design, ported from scripts/design_tokens.py with the same
-// rules, order and messages (MG-845, R6-269); the MG-410 palette oracle (tests/scripts/pianoroll_palette_oracle.py) is
+// rules, order and messages (MG-845); the MG-410 palette oracle (tests/scripts/pianoroll_palette_oracle.py) is
 // folded in as the `oracle` operation.
 //   mg_repo_check design-tokens check  [--root DIR]   exit 0 ok, 1 defects, 2 unreadable
 //   mg_repo_check design-tokens report [--root DIR]   rewrite the generated tables in design-system.md

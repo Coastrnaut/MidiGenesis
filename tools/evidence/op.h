@@ -1,4 +1,4 @@
-// `mg_evidence op <verb> ...` (MG-956..959, Round 7 OC): the operator of scripts/experiments/studio.py in C++. It takes
+// `mg_evidence op <verb> ...` (MG-956..959): the operator of scripts/experiments/studio.py in C++. It takes
 // the same words as `studio.py op`, prints the same mg.r6.operator/0 document (json.dumps(doc, sort_keys=True) + LF),
 // exits with the same R6-061 codes and writes the same session files (the hash-chained transcript.jsonl of MG-737,
 // the sidecars of MG-740) byte for byte, so a session recorded by either tool verifies and replays through the other.

@@ -1,5 +1,5 @@
-// E39 specification curve over the final confirmatory primaries (MG-822, R6-128; migrated by MG-942, Round 7 M5): the
-// analysis of scripts/experiments/e39/analysis.py up to the R7 rewrite, ported literally.
+// E39 specification curve over the final confirmatory primaries (MG-822; migrated by MG-942, M5): the
+// analysis of scripts/experiments/e39/analysis.py before its rewrite, ported literally.
 //
 // A descriptive census with no studio call: the step list writes steps.json and calls `entry analyze --entry E39 --root
 // <repository root>`. This file reads the two planted controls, the frozen multiplicity registry, every source's

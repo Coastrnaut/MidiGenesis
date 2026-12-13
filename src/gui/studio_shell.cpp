@@ -13,6 +13,7 @@
 #include "panels_tab.h"
 #include "review_hub.h"
 #include "review_hub_wiring.h"
+#include "roll_resize_bar.h"
 #include "level_presenter.h"
 #include "settings_window.h"
 #include "midigenesis/shell/review_hub.h"
@@ -473,6 +474,13 @@ QWidget* StudioShell::buildEditPage(QWidget* legacyEditors) {
         legacyEditors->setParent(editViews_);
         editViews_->addTab(legacyEditors, tr("Single-track roll"));
     }
+    // MG-2495: resize with clicks only. In the tab row, so the roll keeps its height; only for the layered roll.
+    auto* resizeBar = new RollResizeBar(roll_, editViews_);
+    editViews_->setCornerWidget(resizeBar, Qt::TopRightCorner);
+    resizeBar->setVisible(editViews_->currentWidget() == layered);
+    connect(editViews_, &QTabWidget::currentChanged, resizeBar, [this, resizeBar, layered] {
+        resizeBar->setVisible(editViews_->currentWidget() == layered);
+    });
     lay->addWidget(editViews_);
     return page;
 }

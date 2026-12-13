@@ -1,4 +1,4 @@
-// docs-reads (CTest governance.r8_reader_docs_reads, MG-1022, Round 8 F07-4, R8F07-AC04 part): the research readers
+// docs-reads (CTest governance.r8_reader_docs_reads, MG-1022, F07-4, R8F07-AC04 part): the research readers
 // of the studio take their inputs from explicit options and name no path under docs/. This check scans the reader
 // sources for a string literal that starts with `docs/` (a hard-coded docs path) and reports each one:
 //   DEFECT <file>:<line> docs path literal "<literal>"

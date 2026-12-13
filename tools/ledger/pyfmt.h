@@ -1,4 +1,4 @@
-// Python value semantics that ledger.py's messages and comparisons depend on (MG-837, R6-261): str(), repr(),
+// Python value semantics that ledger.py's messages and comparisons depend on (MG-837): str(), repr(),
 // ==, truthiness, int() of a string, iteration, hashing as dict/set keys and sorted().
 #pragma once
 

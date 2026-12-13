@@ -137,6 +137,7 @@ inline std::vector<Record> readRecordFile(const RecordFile& file, const std::str
     std::vector<Record> out;
     std::map<std::string, long long> lineOf;
     const std::string name = file.name;
+    if (text.empty()) problems->push_back({"sources.no_records", name + " is empty (the register has records in both files)"});
     long long n = 0;
     for (std::size_t start = 0; start < text.size();) {
         const std::size_t end = std::min(text.find('\n', start), text.size());

@@ -8,6 +8,7 @@
 
 #include "midigenesis/core/errors.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/core/result.h"
 
 namespace mg {
@@ -72,6 +73,49 @@ inline bool isInsideDir(const std::filesystem::path& target, const std::filesyst
         if (ti == t.end() || !detail::samePathComponent(*ti, *di, rule)) return false;
     }
     return true;
+}
+
+// How the file system treats letter case at `path`, found by reading only: the nearest existing folder is looked up again
+// with the letters of its name in the other case. A name without letters tells nothing, so its parent is asked next;
+// without any answer the platform's usual rule holds.
+inline CaseRule caseRuleAt(const std::filesystem::path& path) {
+    namespace fs = std::filesystem;
+    std::error_code ec;
+    fs::path at = fs::weakly_canonical(fs::absolute(path, ec), ec);
+    while (!at.empty()) {
+        std::string other = pathToUtf8(at.filename());
+        bool letters = false;
+        for (char& c : other) {
+            if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z'))) continue;
+            c = static_cast<char>(c ^ ('a' - 'A'));
+            letters = true;
+        }
+        if (letters && fs::exists(at, ec))
+            return fs::equivalent(at, at.parent_path() / pathFromUtf8(other), ec) ? CaseRule::Insensitive : CaseRule::Exact;
+        const fs::path parent = at.parent_path();
+        if (parent == at) break;
+        at = parent;
+    }
+    return platform::kCaseInsensitiveFileNames ? CaseRule::Insensitive : CaseRule::Exact;
+}
+
+// MG-1387: true when both names mean one file; every check that an output is not its own input uses this. Two existing
+// files: the file system's identity decides (hard and symbolic links are followed). Exactly one exists: only the same
+// full name counts, because another spelling of it would exist too. Neither exists: the full names are compared by
+// caseRuleAt (ASCII letters). Never throws.
+inline bool isSameFile(const std::filesystem::path& x, const std::filesystem::path& y) {
+    namespace fs = std::filesystem;
+    std::error_code ec;
+    const bool haveX = fs::exists(x, ec), haveY = fs::exists(y, ec);
+    if (haveX && haveY) {
+        const bool same = fs::equivalent(x, y, ec);
+        if (!ec) return same;  // unreadable identity: the names are the best answer left
+    }
+    const auto full = [&ec](const fs::path& p) {
+        return fs::weakly_canonical(fs::absolute(p, ec), ec).lexically_normal().make_preferred();
+    };
+    const fs::path fx = full(x);
+    return detail::samePathComponent(fx, full(y), haveX != haveY ? CaseRule::Exact : caseRuleAt(fx));
 }
 
 // The nearest folder at or above `start` (absolute, lexically normal) that holds a regular file named `marker`.

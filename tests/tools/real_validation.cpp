@@ -179,6 +179,7 @@
 #include "midigenesis/qt/local_detect.h"
 #include "midigenesis/analysis/calibration.h"
 #include "midigenesis/analysis/metric_registry.h"
+#include "midigenesis/analysis/song_flags.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/ai/toolloop.h"
@@ -5038,6 +5039,14 @@ bool addOutstandingUsageRows(const WireState& w) {
 
 Json metricsSummary(const Composition& c);
 
+// MG-1982: writes `flags`, and `flagged` true when one of them keeps the song out of the success count. Nothing is written
+// for a song without flags, so its record keeps its bytes.
+void addSongFlags(Json& record, const std::vector<analysis::SongFlag>& flags) {
+    if (flags.empty()) return;
+    record["flags"] = analysis::songFlagsJson(flags);
+    if (analysis::countsApart(flags)) record["flagged"] = true;
+}
+
 // MG-1134: one finished fullsong run, as its record blocks need it.
 struct FullsongRun {
     const FullsongOptions& fo;
@@ -5116,6 +5125,7 @@ int addFullsongRecords(const FullsongRun& x, const Result<orch::FullSongReport>&
     fin["revision"] = committed ? Json(head->revision.id.str()) : Json();
     fin["score_hash"] = committed ? Json(head->revision.scoreHash) : Json();
     fin["metrics"] = committed ? metricsSummary(head->envelope.score) : Json::object();
+    if (committed) addSongFlags(fin, analysis::songFlags(head->envelope.score));  // MG-1982
     SongKeeper::Kept kept;
     bool songKept = false;
     if (committed) {
@@ -5827,7 +5837,7 @@ int cmdFullSong(const Args& a) {
 
 // Mocks for `--mock yes` (tests only; every result of such a run is labelled mock and never counts as real evidence).
 struct MockAdapterState {
-    std::string script = "ok";  // ok | plan_fail | plan_always (bench: every request without tools gets the plan) | local_fail
+    std::string script = "ok";  // ok | plan_fail | plan_no_notes | plan_always (bench: every request without tools gets the plan) | local_fail
                                 // | MG-1128 plan_cut, plan_cut_twice, plan_cut_uncertain
                                 // | MG-1141 role_cut, role_cut_empty, role_context (the first role request is cut)
                                 // | MG-1127 fullsong window scripts (window_ok, window_repair, window_tools, window_loop,
@@ -5939,7 +5949,9 @@ public:
             out.text = "No plan from this scripted mock.";
         } else if (r.tools.empty() && (!s_->planSent || s_->script == "plan_always")) {
             s_->planSent = true;
-            out.text = mockPlanMgl();
+            // MG-1982: plan_no_notes answers with a valid plan that has no track.
+            out.text = s_->script == "plan_no_notes" ? "MGL 1\nCOMPOSITION \"Made up\"\nKEY A_MINOR\nTEMPO 96\nMETER 4/4\nSECTION A 4 BARS\nHARMONY main { Am | F | C | G }\n"
+                                                     : mockPlanMgl();
         } else if (offersSummary && !followUp) {
             out.toolCalls = {ai::ToolCall{"call-" + std::to_string(s_->calls.load()), "song_summary", Json::object()}};
             out.stopReason = ai::StopReason::ToolUse;
@@ -7006,6 +7018,7 @@ int cmdAiSong(const Args& a) {
     }
     const bool planOk = plan.status == orch::LlmPlanStatus::Proposed && plan.provenance.source == orch::kPlanSourceModel;
     pj["real_path"] = planOk ? "ok" : "failed";
+    addSongFlags(pj, plan.flags);  // MG-1982: real_path stays "ok" (the plan is a real model's and is used)
     out["plan"] = pj;
     if (!planOk) return done(3);
 
@@ -7287,6 +7300,7 @@ int cmdAiSong(const Args& a) {
         fj["score_hash"] = head.value().revision.scoreHash;
     }
     fj["metrics"] = metricsSummary(finalScore);
+    addSongFlags(fj, analysis::songFlags(finalScore));  // MG-1982
     SongKeeper::Kept kept;
     // MG-1219: CLI songs in their own arm (owner Q5, never pooled with the API arm)
     const std::string songArm = g_cli && !(provider.size() >= 4 && provider.compare(provider.size() - 4, 4, "-cli") == 0) ? provider + "-cli" : provider;

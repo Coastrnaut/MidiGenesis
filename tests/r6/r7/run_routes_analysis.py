@@ -47,7 +47,8 @@ def analyze(ctx):
         code, text = ctx.legacy("release", ["--help"])
         rows.append({"route": "legacy", "exit": code, "has_text": bool(text)})
         kept1 = ctx.keep_song(tmp / "plan.mid", "A", "u1", 7, model="m", command="planted", sources=(mgl,))
-        shutil.copyfile(tmp / "plan.mid", tmp / "plan2.mid")
+        # MG-3154: another song under the same arm, unit and seed (one byte more; the writers never read the notes)
+        (tmp / "plan2.mid").write_bytes((tmp / "plan.mid").read_bytes() + b"\0")
         kept2 = ctx.keep_song(tmp / "plan2.mid", "A", "u1", 7)
         rows.append({"route": "keep_song", "first": kept1.name if kept1 else None,
                      "second": kept2.name if kept2 else None})

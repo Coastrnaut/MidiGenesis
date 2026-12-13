@@ -1,5 +1,5 @@
 // architecture (CTest governance.architecture, governance.architecture_negative): MG-143 architecture checker. Port of
-// scripts/arch_check.py (MG-848, R6-272) with the same rules, messages and counts; the negative cases are those of the
+// scripts/arch_check.py (MG-848) with the same rules, messages and counts; the negative cases are those of the
 // former tests/scripts/test_arch_check.py.
 //   mg_repo_check architecture [--root DIR] [--self-test] [--plant DIR]
 // Checks actual `#include` directives (comments and string literals ignored) and `target_link_libraries` edges in

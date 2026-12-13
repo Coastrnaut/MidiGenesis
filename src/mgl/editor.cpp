@@ -329,16 +329,19 @@ PlanLoad loadPlanSource(std::string_view text) {
     return out;
 }
 
-std::vector<Diagnostic> engineStageErrors(const Document& doc, const Composition* base) {
+EngineStage runEngineStage(const Document& doc, const Composition* base) {
     CompileOptions c;
     c.base = base;
     c.engineFallback = false;
     const CompileResult r = compile(doc, c);
-    std::vector<Diagnostic> out;
+    EngineStage out;
     for (const auto& d : r.diagnostics)
-        if (d.severity == Severity::Error) out.push_back(d);
+        if (d.severity == Severity::Error) out.errors.push_back(d);
+    if (r.ok()) out.flags = analysis::songFlags(*r.composition);
     return out;
 }
+
+std::vector<Diagnostic> engineStageErrors(const Document& doc, const Composition* base) { return runEngineStage(doc, base).errors; }
 
 PlanCheck checkPlan(std::string_view text, const Composition* base) {
     PlanCheck out;
@@ -354,7 +357,9 @@ PlanCheck checkPlan(std::string_view text, const Composition* base) {
         // seed 1, same base), only when everything else passed within the limits, and keep its errors, so "ok" implies
         // that the strict compile succeeds. Warnings and notes of that compile are not added.
         if (out.preview->ok && out.preview->estimate.withinLimits) {
-            for (auto& d : engineStageErrors(*out.document, base)) {
+            EngineStage stage = runEngineStage(*out.document, base);
+            out.flags = std::move(stage.flags);  // MG-1982
+            for (auto& d : stage.errors) {
                 out.preview->diagnostics.push_back(std::move(d));
                 out.preview->ok = false;
             }

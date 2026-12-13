@@ -11,10 +11,12 @@
 #include <QDir>
 #include <QDirIterator>
 #include <QFile>
+#include <QMap>
 #include <QTemporaryDir>
 #include <QtTest>
 
 #include <iterator>
+#include <map>
 #include <set>
 
 #include "../support/mock_http_server.h"
@@ -53,6 +55,16 @@ QStringList readLines(const QString& path) {
     if (!f.open(QIODevice::ReadOnly | QIODevice::Text)) return {};
     return QString::fromUtf8(f.readAll()).split('\n', Qt::SkipEmptyParts);
 }
+// Every file below `dir`: relative path and bytes; an unreadable file has a null value.
+QMap<QString, QByteArray> filesBelow(const QString& dir) {
+    QMap<QString, QByteArray> out;
+    QDirIterator it(dir, QDir::Files | QDir::Hidden, QDirIterator::Subdirectories);
+    while (it.hasNext()) {
+        QFile f(it.next());
+        out[QDir(dir).relativeFilePath(f.fileName())] = f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
+    }
+    return out;
+}
 }  // namespace
 
 class TestRealValidationConnect : public QObject {
@@ -64,6 +76,7 @@ private slots:
     void connectBlockedWithoutKeyFile();
     void aisongClaudeMockEndToEnd();
     void aisongLocalMockEndToEnd();
+    void aisongFlaggedPlan();
     void aisongPlanFailureIsRecordedNoFallback();
     void aisongCapRefusesBeforeSending();
     void aisongUnknownOutcomeNotResent();
@@ -232,6 +245,24 @@ void TestRealValidationConnect::aisongClaudeMockEndToEnd() {
     QVERIFY(readLines(spend).size() >= 2);  // dispatch + result lines in the shared spend file
 }
 
+// MG-1982: a plan without notes is a real answer of the model, and the record says that it is flagged.
+void TestRealValidationConnect::aisongFlaggedPlan() {
+    const QString out = path("aisong-flagged");
+    (void)run({"aisong", "--out", out, "--work", path("work-flagged"), "--provider", "local", "--local-url", "http://127.0.0.1:9/", "--mock", "yes",
+               "--mock-script", "plan_no_notes"});
+    const Json plan = readJson(QDir(out).filePath("result.json"))["plan"];
+    QCOMPARE(QString::fromStdString(plan["status"].asString()), QString("proposed"));
+    QCOMPARE(QString::fromStdString(plan["real_path"].asString()), QString("ok"));
+    QVERIFY(plan["flagged"].asBool());
+    QCOMPARE(plan["flags"].asArray().size(), std::size_t(1));
+    QCOMPARE(QString::fromStdString(plan["flags"].asArray()[0]["code"].asString()), QString("song.no_notes"));
+    // A plan with notes has neither field.
+    const QString usual = path("aisong-unflagged");
+    QCOMPARE(run({"aisong", "--out", usual, "--work", path("work-unflagged"), "--provider", "local", "--local-url", "http://127.0.0.1:9/", "--mock", "yes"}), 0);
+    const Json usualPlan = readJson(QDir(usual).filePath("result.json"))["plan"];
+    QVERIFY(!usualPlan.contains("flags") && !usualPlan.contains("flagged"));
+}
+
 void TestRealValidationConnect::aisongLocalMockEndToEnd() {
     const QString out = path("aisong-local");
     const int code = run({"aisong", "--out", out, "--work", path("work-local"), "--provider", "local", "--local-url", "http://127.0.0.1:9/", "--mock", "yes"});
@@ -288,11 +319,27 @@ void TestRealValidationConnect::aisongLocalMockEndToEnd() {
     const QStringList index = readLines(QDir(songs1).filePath("index.csv"));
     QVERIFY(index.size() >= 4 && index.front().startsWith("file,kind,experiment,arm,unit,seed,model,sha256"));
     QVERIFY2(index.filter("local/aisong_s1.mid,midi,rv-songs,local,aisong,1,").filter(sha).size() == 1, qPrintable(index.join('|')));
+    // MG-3154: the origin of every file by column name; the local default model's slash is written as a hyphen.
+    const QStringList columns = index.front().split(',');
+    const std::map<QString, QString> origin = {
+        {"experiment", "rv-songs"}, {"arm", "local"}, {"unit", "aisong"}, {"seed", "1"}, {"model", "qwen-qwen3.8-27b"}};
+    for (qsizetype row = 1; row < index.size(); ++row) {
+        const QStringList cells = index[row].split(',');
+        QCOMPARE(cells.size(), columns.size());
+        for (const auto& [name, value] : origin) QCOMPARE(cells.value(columns.indexOf(name)), value);
+    }
+    mid.close();
+    const auto firstRun = filesBelow(songs1);
+    QCOMPARE(firstRun.size(), qsizetype(4));  // .mid, .mgproj, .mgl, index.csv
     QCOMPARE(run(QStringList{"aisong", "--out", path("aisong-songs-2")} + rest), 0);
     const Json r2 = readJson(QDir(path("aisong-songs-2")).filePath("result.json"));
     QVERIFY(r2["final"]["songs_folder"].asString() != r1["final"]["songs_folder"].asString());
     QCOMPARE(QDir(QDir(songsRoot).filePath("rv-songs")).entryList(QDir::Dirs | QDir::NoDotAndDotDot).size(), 2);
     QVERIFY(QFileInfo::exists(mid.fileName()));
+    // MG-3154: the first run's folder has the same files with the same bytes
+    const auto afterSecondRun = filesBelow(songs1);
+    QCOMPARE(afterSecondRun.keys(), firstRun.keys());
+    for (auto it = firstRun.cbegin(); it != firstRun.cend(); ++it) QVERIFY2(!it.value().isEmpty() && afterSecondRun.value(it.key()) == it.value(), qPrintable(it.key()));
 }
 
 void TestRealValidationConnect::aisongPlanFailureIsRecordedNoFallback() {

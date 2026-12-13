@@ -1,4 +1,4 @@
-// MG-840 (R6-264): `mg_ledger premerge check|order|frozen ...`, port of scripts/premerge_check.py (MG-652, R6-250,
+// MG-840: `mg_ledger premerge check|order|frozen ...`, port of scripts/premerge_check.py (MG-652,
 // RP-167 P1/P4/P5): lead-side pre-merge checks. Offline; never writes anything.
 //
 //   premerge check  [--repo DIR] [--branch REF] [--base REF] [--ledger-ref REF | --ledger FILE] [--feature MG-NNN]...

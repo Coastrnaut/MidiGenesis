@@ -1,5 +1,5 @@
-// E32 near-duplicate guard calibration and album duplicate rate (MG-792, R6-105; migrated by MG-942, Round 7 M5): the
-// analysis of scripts/experiments/e32/analysis.py up to the R7 rewrite, ported literally over recorded studio results.
+// E32 near-duplicate guard calibration and album duplicate rate (MG-792; migrated by MG-942, M5): the
+// analysis of scripts/experiments/e32/analysis.py before its rewrite, ported literally over recorded studio results.
 //
 // The step list records the studio catalog (`--help`), calls `entry analyze --entry E32 --stage route` (the old ROUTE
 // rule: every missing studio step or frozen fixture refuses the run before any other call; when it passes the stage

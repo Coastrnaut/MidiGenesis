@@ -179,7 +179,8 @@ MG_TEST_MAIN(render_ab_loudness_check) {
     CHECK(CODE(renderAbPair(quietSong, loudSong, at("folder"), at("b.wav"), false), "audio.ab_target"));
     CHECK(CODE(renderAbPair(quietSong, loudSong, at("a.wav"), at("folder"), false), "audio.ab_target"));
     CHECK(readAll(temp.path() / "folder" / "keep.txt") == "keep" && filesIn(temp.path()) == 5);
-    CHECK(CODE(renderAbPair(quietSong, loudSong, at("x.wav"), at("x.wav.OLD-part"), false), "audio.ab_target"));
+    for (const char* working : {"x.wav.OLD-part", "x.wav.old-part.", "x.wav.new-part . "})
+        CHECK(CODE(renderAbPair(quietSong, loudSong, at("x.wav"), at(working), false), "audio.ab_target"));
     for (const char* taken : {"b.wav.old-part", "b.wav.new-part"}) {
         std::ofstream(temp.path() / taken) << "only copy";
         const auto refused = renderAbPair(quietSong, loudSong, at("a.wav"), at("b.wav"), false);

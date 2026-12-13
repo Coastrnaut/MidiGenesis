@@ -1,4 +1,4 @@
-// tooling-portable (CTest governance.r6_tooling_portable / governance.r6_tooling_portable_selftest; MG-868, R6-292).
+// tooling-portable (CTest governance.r6_tooling_portable / governance.r6_tooling_portable_selftest; MG-868).
 // Holds the owner's portable-tooling rule (docs/lab/process/scripts-consolidation-plan.md): the tooling is standard
 // C++20 plus CMake and CTest, without Windows-only headers, COM, .NET, Win32 calls, cmd or PowerShell.
 //

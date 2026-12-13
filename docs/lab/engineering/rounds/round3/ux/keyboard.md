@@ -1,6 +1,6 @@
 # Keyboard action map (MG-527)
 
-Reference for every keyboard-bound command of the studio window. Default keys are in portable text, so they are the same on every platform. The keyboard path lists the command's key, then its access-key path through the menus. CTest `test_keyboard_action_map` (referenceTableMatchesLiveMap) compares this table with the live window and fails on any difference. Feature notes and sources: [specs/527-mg-527-keyboard-action-map](../../../../../../specs/527-mg-527-keyboard-action-map/spec.md), [research note](../research/keyboard-action-map.md).
+Reference for every keyboard-bound command of the studio window. Default keys are in portable text, so they are the same on every platform. The keyboard path lists the command's key, then its access-key path through the menus. CTest `test_keyboard_action_map` (referenceTableMatchesLiveMap) compares this table with the live window and fails on any difference. Feature notes and sources: [specs/527-mg-527-keyboard-action-map](../../../../../../specs/527-mg-527-keyboard-action-map/spec.md), [research page](../../../../../../specs/527-mg-527-keyboard-action-map/research.md).
 
 ## Conventions
 
@@ -194,7 +194,7 @@ Automated evidence only: a Narrator walkthrough of these keys is owner-pending (
 
 ## Spoken names (MG-529)
 
-Every control that the keyboard reaches has a spoken name: the name Qt passes to screen readers. Each name is at least 2 characters long and contains a letter. It does not end with its control type, and no two buttons in the same panel share it. Every table names its columns. Status texts are read with their current content, and their caption is the description. Each row in the Tracks panel is read as its number, name, colour in words, pattern, role, and mute, solo and lock state. The row also shows the palette colour as a swatch. CTest `test_accessible_naming` scans the window and the studio dialogs. Rules and results: [accessible-naming.md](../research/accessible-naming.md).
+Every control that the keyboard reaches has a spoken name: the name Qt passes to screen readers. Each name is at least 2 characters long and contains a letter. It does not end with its control type, and no two buttons in the same panel share it. Every table names its columns. Status texts are read with their current content, and their caption is the description. Each row in the Tracks panel is read as its number, name, colour in words, pattern, role, and mute, solo and lock state. The row also shows the palette colour as a swatch. CTest `test_accessible_naming` scans the window and the studio dialogs. Rules: [research page](../../../../../../specs/529-mg-529-accessible-naming/research.md); results: [measured-results.md](../performance/measured-results.md).
 
 ## Layered piano roll (MG-530)
 

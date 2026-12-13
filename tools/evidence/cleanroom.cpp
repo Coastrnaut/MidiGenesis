@@ -1,4 +1,4 @@
-// `mg_evidence cleanroom` (MG-953, Round 7 OB): scripts/experiments/evidence.py cleanroom, cleanroom_presets,
+// `mg_evidence cleanroom` (MG-953): scripts/experiments/evidence.py cleanroom, cleanroom_presets,
 // cleanroom_build, checkout_state, step and cleanroom_main in C++. Compare mode is MG-910's compare report; commit mode
 // checks the commit out into a fresh detached worktree under out/cleanroom, builds it (registered mode) or takes
 // --dev-bin, runs `mg_evidence run-all` there, bundles, compares with the reference and always removes the worktree.

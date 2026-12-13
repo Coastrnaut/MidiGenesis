@@ -1,10 +1,10 @@
 // python-policy (CTest governance.r8_no_python_selftest; the tree test governance.r8_no_python is registered only in
-// the change where it passes on the tree, FR-009; MG-1084, Round 8 F35-C, R8F35-AC05/AC06).
+// the change where it passes on the tree, FR-009; MG-1084, F35-C, R8F35-AC05/AC06).
 //
 //   mg_repo_check python-policy [--root DIR] [--files FILE] [--exceptions F] [--census F] [--tests LISTING]
 //                               [--retirement F] [--self-test]
 //
-// Python is allowed only in the places of one committed exception list (tests/governance/r8/python_exceptions.tsv,
+// Python is allowed only in the places of one committed exception list (tests/governance/repo_structure/python_exceptions.tsv,
 // tab-separated: pattern, class, approval, active, sha256). A pattern ending in '/' admits every file under that
 // folder; any other pattern admits that one path. Approved classes and why:
 //   spec-kit          .specify/ scripts (Spec Kit 1.2.4, CLAUDE.md "Spec Kit")
@@ -41,7 +41,7 @@
 namespace mg::repo_check {
 namespace {
 
-const char* const kExceptions = "tests/governance/r8/python_exceptions.tsv";
+const char* const kExceptions = "tests/governance/repo_structure/python_exceptions.tsv";
 const char* const kCensus = "tests/governance/repo_structure/python_census.tsv";
 
 const std::set<std::string>& approvedClasses() {
@@ -268,7 +268,7 @@ void selfTest(Cases& c, const Context&) {
             list += rel + "\n";
         }
         t->write("files.txt", list);
-        t->write("tests/governance/r8/python_exceptions.tsv", excText);
+        t->write("tests/governance/repo_structure/python_exceptions.tsv", excText);
         t->write("tests/governance/repo_structure/python_census.tsv", censusText);
         return t;
     };
@@ -330,7 +330,7 @@ void selfTest(Cases& c, const Context&) {
     }
     {
         auto t = tree("pp_err", {}, exc, census);
-        t->remove("tests/governance/r8/python_exceptions.tsv");
+        t->remove("tests/governance/repo_structure/python_exceptions.tsv");
         c.expect("missing-exceptions-exits-2", runTree(*t, {}).exit == kExitError, "a missing exception list must exit 2");
     }
 }

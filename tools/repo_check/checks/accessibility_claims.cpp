@@ -1,6 +1,6 @@
 // accessibility-claims (CTest governance.accessibility_claims, governance.accessibility_claims_negative): MG-541, no
 // document or user-visible studio text makes an unsupported accessibility claim. Port of
-// scripts/accessibility_claims_check.py (MG-848, R6-272) with the same rules and messages.
+// scripts/accessibility_claims_check.py (MG-848) with the same rules and messages.
 //   mg_repo_check accessibility-claims [--root DIR] [--self-test] [--plant DIR]
 // Scans every Markdown file under docs/ (except docs/lab/engineering/rounds/archive/ and fixture folders), README.md,
 // the specs of the accessibility phase (specs/527..541) and the translatable strings tr("...") of src/gui/*.cpp. A

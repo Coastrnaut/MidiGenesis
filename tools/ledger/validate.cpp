@@ -1,4 +1,4 @@
-// Port of `ledger.py validate` (MG-837, R6-261). Function and variable names follow scripts/ledger.py so the two can
+// Port of `ledger.py validate` (MG-837). Function and variable names follow scripts/ledger.py so the two can
 // be read side by side: validate(), _prefetch_git(), _validate_body(), dependency_rules(), round2_rules(),
 // wording_drift_problem(), id_set_change(). Where Python raises, PythonError is thrown (empty stdout, exit 1).
 #include "validate.h"

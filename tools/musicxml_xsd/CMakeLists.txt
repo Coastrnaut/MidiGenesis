@@ -1,4 +1,4 @@
-# mg_musicxml_xsd: MusicXML 4.0 schema validator on libxml2 (MG-860, R6-285). Development tool, never installed.
+# mg_musicxml_xsd: MusicXML 4.0 schema validator on libxml2 (MG-860). Development tool, never installed.
 # libxml2 (MIT) is a test-time dependency found with find_package(LibXml2) only: the build never downloads or installs
 # it and the package never ships it (docs/licenses). Without a usable libxml2 the program is not built and the MusicXML
 # schema tests are registered as skips with the reason below (SKIP_RETURN_CODE 77), never as passes.

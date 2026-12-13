@@ -1,5 +1,5 @@
 #pragma once
-// mg_repo_check: repository checks as subcommands of one portable, Qt-free C++20 program (MG-836, R6-260).
+// mg_repo_check: repository checks as subcommands of one portable, Qt-free C++20 program (MG-836).
 // Standard library plus the Qt-free JSON reader of mg_core only: no Windows-only headers or calls, no process start,
 // no network. The CTest driver (cmake/RepoCheckDriver.cmake) passes the git file list with --files.
 //

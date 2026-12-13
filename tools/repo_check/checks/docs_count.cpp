@@ -1,4 +1,4 @@
-// docs-count (CTest governance.r8_docs_count_selftest and governance.r8_docs_spec_absence_fixture, MG-1053, Round 8
+// docs-count (CTest governance.r8_docs_count_selftest and governance.r8_docs_spec_absence_fixture, MG-1053,
 // R8F44-AC01..AC06): counts the repository's documents wherever they live, against a limit, and checks the counted
 // documents' links offline, the absence of active specs, the cited history of retired specs and that no product
 // program reads a counted document. Proven on planted roots only; the live-tree count is wired by F43 (MG-1087).

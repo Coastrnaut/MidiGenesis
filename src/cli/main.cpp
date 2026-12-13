@@ -27,6 +27,7 @@
 #include "midigenesis/composer/brief.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/loop_region.h"
+#include "midigenesis/core/paths.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/validate.h"
 #include "midigenesis/evolution/campaign.h"
@@ -445,19 +446,8 @@ int cmdAnalyze(const Args& a) {
     return 0;
 }
 
-// MG-1387: true when both names mean the same file, also when neither exists yet (letter case is ignored).
-bool sameFile(const std::string& x, const std::string& y) {
-    namespace fs = std::filesystem;
-    std::error_code ec;
-    if (fs::equivalent(pathFromUtf8(x), pathFromUtf8(y), ec)) return true;
-    const auto key = [](const std::string& p) {
-        std::error_code e;
-        std::string s = pathToUtf8(fs::weakly_canonical(fs::absolute(pathFromUtf8(p), e), e));
-        std::transform(s.begin(), s.end(), s.begin(), [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
-        return s;
-    };
-    return key(x) == key(y);
-}
+// MG-1387: the shared rule for two names as typed (UTF-8).
+bool sameFile(const std::string& x, const std::string& y) { return isSameFile(pathFromUtf8(x), pathFromUtf8(y)); }
 
 // MG-1387: "-18.21", "none" without a value; a value that rounds to zero has no sign.
 std::string twoDecimals(const std::optional<double>& v) {
@@ -469,7 +459,7 @@ std::string twoDecimals(const std::optional<double>& v) {
 
 // MG-1387: render A --ab B --out A.wav --out-b B.wav [--match-loudness].
 int cmdRenderAb(const Args& a) {
-    if (!a.has("ab") || !a.has("out-b")) return fail(2, "--ab FILE, --out-b FILE.wav and --match-loudness belong together with --out FILE.wav");
+    if (!a.has("ab") || !a.has("out-b")) return fail(2, "--ab needs --out-b; --match-loudness works only with --ab");
     const std::string inA = a.positional[0], inB = a.get("ab"), outA = a.get("out"), outB = a.get("out-b");
     if (sameFile(outA, outB)) return fail(2, "--out and --out-b name the same file");
     for (const auto& out : {outA, outB})
@@ -538,6 +528,7 @@ int cmdRender(const Args& a) {
     for (const char* name : {"loop-bars", "lead-in", "lead-out", "passes", "transpose"})
         if (a.has(name)) return cmdRenderLoop(a);
     if (a.has("ab") || a.has("out-b") || a.has("match-loudness")) return cmdRenderAb(a);
+    if (sameFile(a.get("out"), a.positional[0])) return fail(2, "--out names the input file: " + a.get("out"));
     auto c = loadAny(a.positional[0]);
     if (!c) return fail(4, c.error().message);
     auto r = exporter::renderWav(c.value(), a.get("out"));
@@ -859,6 +850,7 @@ int cmdStrategies(const Args& a) {
 // and expression controller (--expression, CC11). Writes a project (.mgproj) or a MIDI file; the input is not changed.
 int cmdShape(const Args& a) {
     if (a.positional.size() != 1 || !a.has("track") || !a.has("strategy") || !a.has("out")) return usage();
+    if (sameFile(a.get("out"), a.positional[0])) return fail(2, "--out names the input file: " + a.get("out"));
     std::uint64_t seed = 0;
     if (a.has("seed")) {
         auto s = cli::wholeOption("seed", a.get("seed"), true, nullptr);
@@ -937,6 +929,8 @@ int cmdShape(const Args& a) {
 // other note (MG-1418 AC-2). Writes a project (.mgproj) or a MIDI file and prints the build report.
 int cmdSongFromSource(const Args& a) {
     if (a.positional.size() != 1 || !a.has("plan") || !a.has("out")) return usage();
+    if (sameFile(a.get("out"), a.positional[0])) return fail(2, "--out names the source file: " + a.get("out"));
+    if (sameFile(a.get("out"), a.get("plan"))) return fail(2, "--out names the plan file: " + a.get("out"));
     auto source = loadAny(a.positional[0]);
     if (!source) return fail(4, source.error().message);
     auto text = readText(a.get("plan"), 1u << 20);

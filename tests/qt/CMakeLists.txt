@@ -340,6 +340,30 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.cap_0223.ac07_duplicate_take_try_another_seed COMMAND mg_studio_tests test_variant_generation_panel tryAnotherSeed)
     set_tests_properties(backlog.cap_0223.ac07_duplicate_take_try_another_seed PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2495: resize a note with clicks only, against a snapped drag (offscreen).
+    add_test(NAME backlog.r8_222.ac01 COMMAND mg_studio_tests test_layered_roll_move clickResizeMatchesSnappedDrag)
+    set_tests_properties(backlog.r8_222.ac01 PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2890: an item a screen reader remembers never names another note (offscreen).
+    add_test(NAME backlog.mg_2890.ac01_stale_item_after_zoom COMMAND mg_studio_tests test_layered_roll_accessibility staleItemNeverNamesAnotherNote)
+    set_tests_properties(backlog.mg_2890.ac01_stale_item_after_zoom PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2936: duplicate a section beside a locked drum track; the section panel at 1280x720 (offscreen).
+    foreach(_mg2936 IN ITEMS ac01_duplicate_with_locked_drums:test_section_edit_panel:duplicateWithLockedDrums
+                             ac01_section_panel_at_1280x720:test_responsive_layout:sectionPanelReachable)
+        string(REPLACE ":" ";" _mg2936 "${_mg2936}")
+        list(GET _mg2936 0 _mg2936_name)
+        list(GET _mg2936 1 _mg2936_program)
+        list(GET _mg2936 2 _mg2936_slot)
+        add_test(NAME backlog.mg_2936.${_mg2936_name} COMMAND mg_studio_tests ${_mg2936_program} ${_mg2936_slot})
+        set_tests_properties(backlog.mg_2936.${_mg2936_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-3076: planted variants that the revision role must throw away.
+    add_test(NAME backlog.mg_3076.ac01_planted_rejections COMMAND mg_qt_tests test_orch_revision rejectsPlantedVariants)
+    add_test(NAME backlog.mg_3076.ac01_outside_and_distance COMMAND mg_qt_tests test_orch_revision outsideAndDistance)
+    set_tests_properties(backlog.mg_3076.ac01_planted_rejections backlog.mg_3076.ac01_outside_and_distance PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-828 (R6-252), RP-178 F1-01/F1-02: the real studio connection flow with scripted local detection and a scripted
     # MOCK Claude model list (nothing contacted). One program outside the test_*.cpp glob, one ctest per QTest slot.
     mg_test_program(mg_studio_tests r6_connect_flow gui/r6_connect_flow.cpp)

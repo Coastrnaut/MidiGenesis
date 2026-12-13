@@ -1,5 +1,5 @@
 // offline-probe (CTest governance.offline_probe_selftest, governance.offline_probe_negative, release.offline_smoke,
-// release.offline_pre_acceptance): MG-297 / MG-585 offline probe. Port of scripts/offline_probe.py (MG-857, R6-282)
+// release.offline_pre_acceptance): MG-297 / MG-585 offline probe. Port of scripts/offline_probe.py (MG-857)
 // with the same modes, options, report keys, lines and exit codes. Proves a program and its child processes open no
 // network connection.
 //   mg_repo_check offline-probe selftest

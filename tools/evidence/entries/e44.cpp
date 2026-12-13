@@ -1,5 +1,5 @@
-// E44 effective number of metrics on untouched realisations (MG-801, R6-149; migrated by MG-939, Round 7 M3): the
-// analysis of scripts/experiments/e44/analysis.py up to the R7 rewrite (chore C19 census, chore C29 strict keys and
+// E44 effective number of metrics on untouched realisations (MG-801; migrated by MG-939, M3): the
+// analysis of scripts/experiments/e44/analysis.py before its rewrite (chore C19 census, chore C29 strict keys and
 // "kept declared" status included), ported literally over recorded studio results.
 //
 // The step list checks the release binaries and the catalog, realises every song x seed x engine family with

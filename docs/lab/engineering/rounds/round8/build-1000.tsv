@@ -51,3 +51,21 @@ MG-1387	361735132; 831d5a533	cli.render.ab_loudness_match	yes, on the branch	wri
 MG-1427	3f1a54259; ea26e484f	core.loop_region.lead_in_first_pass_and_transpose; cli.render.loop_audition	yes, on the branch	written, not run	yes
 MG-1444	6cb87563e	core.recipes.differs_from_preset_stated	yes, on the Mac	written, not run	yes
 MG-1134	35f741cac; 75a99f49a; 2f0d518e7; b543647d5; cd9f9a0e9; 624e4174d; 2f7bd9f14	fullsong.fsc_* (all); core.fullsong_records; test_real_validation_*	yes, on the branch	written, not run; a step with the local model by hand (T015) open	yes
+MG-1417	179a93307	core.album_links_undeclared; cli.studio.album_check_undeclared_links	yes, on the Mac	written, not run	yes
+MG-1537	bfa0c8909; 198b5b285	backlog.cap_0180.ac03_melody_keeps_anchor_notes; test_mcp_melody	yes, on the Mac	written, not run	yes
+MG-1539	505e8480b; 39a1c3c66; c740d745a	backlog.cap_0180.ac05_every_lead_engine_follows_chords; cli.mgl_follow_chords_flag	yes, on the Mac	written, not run; a switch, off by default	yes
+MG-1541	395e25276; 3e76ec05f	backlog.cap_0180.ac07_cantus_backtracking_shows_rejects; test_mcp_melody	yes, on the Mac	written, not run	yes
+MG-1543	a517d2a8d; 7d7383de4	backlog.cap_0181.ac01, ac02, ac04; cli.generate_song_switches	yes, on the Mac	written, not run; strong beats are fitted to the chords, not each note	yes
+MG-1536	64ece8e67; feb67e269; e8d68ede2	backlog.cap_0180.ac02_expression_shapes_existing_notes; cli.shape_expression	yes, on the Mac	written, not run	yes
+MG-1545	2c416d90b; f105955ab	cli.catalog_control_response; backlog.cap_0183.ac01_mark_coupling_setting_giving_identic; backlog.cap_0183.ac02_mark_engine_restart_fixation_bars; backlog.cap_0183.ac03_show_declared_effect_control; backlog.cap_0183.ac04_show_hard_soft_rule_engine; backlog.cap_0183.ac05_show_lead_engine_chord_responsivenes; backlog.cap_0183.ac06_show_named_bars_changed_engine_param	yes, on the Mac	written, not run; effects are declared by the caller, measured on the built-in example	yes
+MG-2495	0f53392be	backlog.r8_222.ac01; resizeButtonsInTheEditPage	yes	written, not run	yes
+MG-2890	2104e0f75	backlog.mg_2890.ac01_stale_item_after_zoom	yes	written, not run; a test only, as its spec asks	yes
+MG-2936	4fabded25	backlog.mg_2936.ac01_duplicate_with_locked_drums, ac01_section_panel_at_1280x720	yes	written, not run; tests only, as its spec asks	yes
+MG-2169	f98931b5c	backlog.cap_0534.ac02_stale_candidate_check, ac02_stale_proposal_merged_when_asked	yes	written, not run; a refusal changes no song but stores one refused event	yes
+MG-3076	360ad79fb	backlog.mg_3076.ac01_planted_rejections, ac01_outside_and_distance	yes	written, not run; the outside-window check is tested directly, not through a role	yes
+MG-2825	b6a0695e0	cli.auto_album_saves_album	yes	written, not run; a test only	yes
+MG-3008	ee89f6056	cli.r6_album_duplicates	yes	written, not run	yes
+MG-3062	c75d3a939	core.r6_auto_album_loop	yes	written, not run; also records the order percentile that was always empty	yes
+MG-3154	16ad47a53; 211efe472	test_real_validation_connect; evidence.r7_run_entry; governance.r6_runner	yes	written, not run; tests only	yes
+MG-1418	4fca7123a; 3179b4d5d	cli.song_from_source	yes	written, not run; the overwrite guard came with 3179b4d5d	yes
+MG-1982	82e549b22; aefd01ea5; 71427e23f; 5bc689fdc	mgl.flagged_without_notes; mgl.flagged_plan_is_stored; mgl.pitched_drum_bass_clash; mgl.identical_output_ranges; ai.subtranslation_fidelity; ai.repair_dropped_material; analysis.motif_operations; analysis.theme_recurrence_mgl	yes	written, not run; role prompts differ slightly from here on	yes

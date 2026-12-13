@@ -1,4 +1,4 @@
-// owner-scripts (CTest governance.owner_scripts / governance.owner_scripts_selftest; MG-865, R6-289; successor of
+// owner-scripts (CTest governance.owner_scripts / governance.owner_scripts_selftest; MG-865; successor of
 // scripts/owner_scripts_check.py). Static checks of the owner tooling:
 //   1. the owner CMake scripts cmake/owner/{owner_common,reaper_import,ableton_import,gpu_console_check,
 //      midi_device_check}.cmake and docs/lab/engineering/owner-tools/hyperv-clean-vm.ps1 exist (owner request

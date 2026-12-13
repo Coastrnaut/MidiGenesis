@@ -630,6 +630,12 @@ std::vector<DirFixture> dirFixtures() {
     add("dir_neg_old_feature_map", {{"feature-map/MG-614.json", "{\"sources\": []}\n"}},
         {"ERROR sources.old_folder: feature-map/ holds files again (feature-map/MG-614.json); its records belong in feature-map.jsonl"}, true);
     add("dir_neg_missing_file", {{"feature-map.jsonl", ""}}, {"ERROR sources.missing_file: feature-map.jsonl is missing"}, true);
+    for (const auto* file : {&sreg::kSources, &sreg::kFeatures}) {
+        const std::string name = file->name;
+        add(file == &sreg::kSources ? "dir_neg_empty_sources" : "dir_neg_empty_feature_map", {},
+            {"ERROR sources.no_records: " + name + " is empty (the register has records in both files)"}, true);
+        d.back().files[name].clear();
+    }
     add("dir_neg_no_header", {{"header.json", ""}}, {"ERROR sources.header_count: 0 header records"}, true);
     // found by this check only
     add("dir_neg_dup_doi",

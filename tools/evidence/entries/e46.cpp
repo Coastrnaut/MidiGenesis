@@ -1,5 +1,5 @@
-// E46 performance scaling census (MG-802, R6-157; migrated by MG-949, Round 7 M8): the analysis of
-// scripts/experiments/e46/analysis.py up to the R7 rewrite, ported literally over recorded studio results.
+// E46 performance scaling census (MG-802; migrated by MG-949, M8): the analysis of
+// scripts/experiments/e46/analysis.py before its rewrite, ported literally over recorded studio results.
 //
 // The step list makes the old calls (the catalog, then CENSUSES times `bench run --params {"grid", "iterations",
 // "warmup"}` with the TIMEOUT) and lists them in steps.json. This file reads each census reply (a timeout, crash or

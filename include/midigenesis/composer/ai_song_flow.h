@@ -33,6 +33,12 @@ struct AiFlowSnapshot {
     std::optional<orch::PlanAttemptView> latest;  // newest plan attempt (any status)
     std::string note;  // plain sentence for the status line (e.g. an uncertain request)
 };
+// MG-1982: what a person should know before approving a stored plan, and what they can do about it: the plan has no notes or a
+// section without notes, parts of the brief it left out, statements a repair removed. "" when there is nothing to say.
+// A changed tempo or metre is not named here: orch::divergenceText says it beside this note.
+std::string planReviewNote(const std::vector<analysis::SongFlag>& flags, const std::vector<orch::PlanPart>& translation,
+                           const orch::PlanRepairReport& repair);
+
 // Errors: ws.store.*, composer.brief.stored.
 Result<AiFlowSnapshot> flowSnapshot(ws::WorkspaceService& song, std::string_view branch);
 

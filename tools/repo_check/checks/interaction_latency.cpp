@@ -1,7 +1,7 @@
 // interaction-latency (CTest perf.interaction_latency_checker, perf.interaction_latency_record,
 // perf.interaction_latency_fix_record; perf.interaction_latency_smoke calls it with --smoke): MG-545 interaction-latency
 // reports (schema mg.interaction.latency.v1, and v2 of the MG-547 drag-release fix), ported from
-// scripts/interaction_latency_check.py with the same rules, order and messages (MG-852, R6-276).
+// scripts/interaction_latency_check.py with the same rules, order and messages (MG-852).
 //   mg_repo_check interaction-latency REPORT [--record | --smoke]
 //   mg_repo_check interaction-latency --selftest FIXTURE_DIR
 //     --record  3 cases x 5 interactions (v2: 6), 3 runs, Release build

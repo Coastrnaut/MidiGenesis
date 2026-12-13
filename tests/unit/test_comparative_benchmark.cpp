@@ -10,6 +10,7 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/evolution/comparative_benchmark.h"
+#include "midigenesis/evolution/mutation_catalog.h"
 
 using namespace mg;
 using namespace mg::bench;
@@ -138,6 +139,12 @@ private slots:
         QCOMPARE(familyNotRun, primaryNotRun + 4);   // O6 human cells (4, owner-blocked) + primary metric cells not run
         Json j = reportToJson(r);
         QCOMPARE(j["schema"].asString(), std::string(kReportSchema));
+        QCOMPARE(j["catalog_version"].asString(), std::string(evo::kMutationCatalogVersion));
+        QCOMPARE(reportFromJson(j).value().catalogVersion, std::string(evo::kMutationCatalogVersion));
+        Json older = Json::object();
+        for (const auto& [key, value] : j.asObject())
+            if (key != "catalog_version") older[key] = value;
+        QVERIFY(reportFromJson(older).value().catalogVersion.empty());  // an older report is not given today's set
         QCOMPARE(j["cost"]["usd"].asDouble(), 0.0);
         QCOMPARE(j["cost"]["network_calls"].asInt(), std::int64_t(0));
         QCOMPARE(j["disclaimer"].asString(), std::string(kDisclaimer));
