@@ -75,7 +75,7 @@ const char* kPlanLayersV1 =
 
 // MG-3546: added after plan.layers only when more than 15 layers are chosen.
 const char* kPlanChannelsV1 =
-    "The song is played in a DAW, where tracks may share a MIDI channel. If more than 15 of the tracks have a ROLE other than "
+    "The song is original music, played in a DAW, where tracks may share a MIDI channel. If more than 15 of the tracks have a ROLE other than "
     "DRUMS and PERCUSSION, write the line CHANNELS REPEAT directly under the COMPOSITION line. With 15 or fewer such tracks "
     "leave that line out. Do not write CHANNEL in any track.";
 

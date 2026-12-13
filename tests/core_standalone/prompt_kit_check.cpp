@@ -49,7 +49,7 @@ const Pin kPins[] = {
     {"melody.hooks.system", 1, "456d055be199263bd743cb41a4eef4a9aba7fb02cb3802fce8aeb17d856441ba"},
     {"melody.hooks.system", 2, "7963bc861dfca0427617ca0072f4e73d9a1178a161713e8ac587b9cfad31a718"},
     {"melody.hooks.user", 2, "0bfcf911aad532655620961baeb24d49fe344ec50f568d1f35a8f49ad76bf003"},
-    {"plan.channels", 1, "ffe43d9a78dfb7130c91138bb087d70cdcfab3e6c7957b0370878a4a5dd5efde"},
+    {"plan.channels", 1, "0b66899d0c3396227f5847baf362a3198093e0998ef255241dd44c96bdd13e98"},
     {"plan.layers", 1, "f0721d871bedec8a371fc389d0b33fb03bba6f5bb6dbffb0396b456441a01bda"},
     {"plan.names.user", 1, "9e7bd0b8bd7c72b8fe9785a3775d549c7f75ab4f3cb7c33de47341040b451f5b"},
     {"plan.repair", 1, "31d64cba3b4c771aed5dc704e213185de5c58856656b486c00c1e955f5ef1edf"},
@@ -111,9 +111,9 @@ MG_TEST_MAIN(prompt_kit_check) {
             PK_CHECK(e.hash().size() == 64);
             // project-authored texts only: no URLs, user paths or key-shaped text
             PK_CHECK(!contains(e.text, "http://") && !contains(e.text, "https://") && !contains(e.text, "C:\\") && !contains(e.text, "sk-ant-"));
-            // MG-628: fragments inserted into whole prompts (part excerpts, reference rules, MG-3546: the channel rule of plan.system) and the historical MG-206 commentary
+            // MG-628: fragments inserted into whole prompts (part excerpts, reference rules) and the historical MG-206 commentary
             // text are exempt; every whole prompt they appear in states it.
-            const bool fragment = contains(e.id, "songwriter.role.") || e.id == "mgl.reference.songwriting" || e.id == "plan.channels" ||
+            const bool fragment = contains(e.id, "songwriter.role.") || e.id == "mgl.reference.songwriting" ||
                                   (e.id == "role.commentary.system" && e.version == 1);
             PK_CHECK(fragment || contains(e.text, "original") || contains(e.id, "repair") || contains(e.id, ".user") || contains(e.id, "judge"));
         }

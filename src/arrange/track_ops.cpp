@@ -152,8 +152,18 @@ Status setTrackInstrument(Composition& c, StableId id, int program) {
     if (!t) return unknown(id);
     if (t->locked) return locked(*t, "change its instrument");
     if (program < 0 || program > 127) return Status::fail("track.bad_program", "the instrument must be a General MIDI program 1..128");
-    if (t->program == program) return Status::fail("track.no_change", "the track already uses that instrument");
-    t->program = program;
+    // MG-3552: a sound that the app chose for listening can be chosen too; then MIDI files name it.
+    if (t->program == program && !hasOnlyPreviewSound(c, *t)) return Status::fail("track.no_change", "the track already uses that instrument");
+    chooseSound(c, *t, program);
+    return okStatus();
+}
+
+Status leaveInstrumentOut(Composition& c, StableId id) {
+    Track* t = find(c, id);
+    if (!t) return unknown(id);
+    if (t->locked) return locked(*t, "change its instrument");
+    if (hasOnlyPreviewSound(c, *t)) return Status::fail("track.no_change", "MIDI files already name no instrument for the track");
+    markPreviewSound(c, *t);
     return okStatus();
 }
 

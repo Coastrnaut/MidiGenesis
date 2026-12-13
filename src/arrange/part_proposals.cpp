@@ -4,6 +4,7 @@
 #include <algorithm>
 
 #include "midigenesis/arrange/track_ops.h"
+#include "midigenesis/core/preview_sound.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/random.h"
 #include "midigenesis/core/region_locks.h"
@@ -134,11 +135,14 @@ Result<NewPart> composeNewPart(const Composition& song, const NewPartRequest& re
     for (Note& n : notes) n.id = part.song.allocateId();
     track.notes = std::move(notes);
     track.sortEvents();
+    // MG-3552: in a song that leaves the sounds to the DAW, the new part does so too.
+    if (std::any_of(song.tracks.begin(), song.tracks.end(), [&](const Track& t) { return hasOnlyPreviewSound(song, t); })) markPreviewSound(part.song, track);
     part.name = track.name;
     part.notes = static_cast<int>(track.notes.size());
 
     // Without the new part it must be the song as it was.
     Composition rest = part.song;
+    forgetPreviewSound(rest, rest.tracks.back());
     rest.tracks.pop_back();
     rest.nextId = song.nextId;
     if (projectText(rest) != projectText(song)) return R::fail("part.other_changed", "something outside the new part changed; nothing was kept");
@@ -158,17 +162,24 @@ Result<Alternatives> composeAlternatives(const Composition& song, const Alternat
     spec.strategy = request.engine;
     Alternatives out;
     std::vector<edit::ScopedProposal> found;
+    const std::string now = edit::canonicalEventHash(song, {request.track});
+    bool sameAsNow = false;
     for (int i = 0; i < kMostSeeds && static_cast<int>(found.size()) < request.count; ++i) {
         spec.seed = request.seed + static_cast<std::uint64_t>(i);
         auto made = edit::proposeRegeneration(song, {}, spec);
         if (!made.ok()) return made.error();
         if (made->report.notesAdded == 0) continue;
+        if (made->report.eventHash == now) {  // the notes that are there already are no alternative
+            sameAsNow = true;
+            continue;
+        }
         const bool known = std::any_of(found.begin(), found.end(), [&](const edit::ScopedProposal& other) { return edit::inScopeDifference(other, made.value()) == 0; });
         if (known) continue;
         out.versions.push_back({spec.seed, made->result, made->report});
         found.push_back(std::move(made).take());
     }
-    if (out.versions.empty()) return R::fail("part.nothing_written", "the engine wrote no notes for these bars");
+    if (out.versions.empty())
+        return R::fail("part.nothing_written", sameAsNow ? "the engine writes only the notes that these bars have already; choose another engine" : "the engine wrote no notes for these bars");
     if (static_cast<int>(out.versions.size()) < request.count)
         out.remark = "different versions found: " + std::to_string(out.versions.size()) + " of " + std::to_string(request.count) + "; the engine gives the same notes for the other seeds, so choose another engine for more";
     return out;

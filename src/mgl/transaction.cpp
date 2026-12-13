@@ -8,6 +8,7 @@
 #include <set>
 #include <variant>
 
+#include "midigenesis/core/preview_sound.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/engine_coverage.h"
@@ -299,7 +300,7 @@ OpResult adjustTrack(Project& p, const TxOp& op) {
     if (op.program) {
         if (*op.program < 0 || *op.program > 127) return err("mgl.tx.range", "program " + std::to_string(*op.program) + " is outside 0..127");
         t.program = *op.program;
-        st->program = *op.program;
+        chooseSound(p.score, *st, *op.program);  // MG-3552
     }
     if (op.channel) {
         if (*op.channel < 1 || *op.channel > 16) return err("mgl.tx.range", "channel " + std::to_string(*op.channel) + " is outside 1..16");

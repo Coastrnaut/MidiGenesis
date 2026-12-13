@@ -1,5 +1,6 @@
 // MG-294 studio instrument preview panel.
 #include "instrument_preview.h"
+#include "midigenesis/core/preview_sound.h"
 
 #include <QComboBox>
 #include <QDir>
@@ -281,12 +282,12 @@ bool InstrumentPreviewPanel::applyProgram(QString* error) {
     if (t->locked) { if (error) *error = tr("Track is locked: unlock it to change its program."); return false; }
     const StableId id = t->id;
     const int program = program_->currentIndex();
-    if (program == t->program) return true;
+    if (program == t->program && !hasOnlyPreviewSound(doc_->comp(), *t)) return true;
     return doc_->apply(tr("Set program %1").arg(program + 1), [id, program](Composition& c) -> Status {
         Track* track = c.findTrack(id);
         if (!track) return Status::fail("track.missing", "track not found");
         if (track->locked) return Status::fail("track.locked", "track is locked");
-        track->program = program;
+        chooseSound(c, *track, program);  // MG-3552
         return okStatus();
     }, error);
 }

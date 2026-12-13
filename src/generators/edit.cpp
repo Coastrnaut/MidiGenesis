@@ -8,6 +8,8 @@
 #include <tuple>
 
 #include "midigenesis/analysis/findings.h"
+#include "midigenesis/core/engine_record.h"
+#include "midigenesis/core/preview_sound.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/core/time.h"
@@ -119,7 +121,7 @@ Status setTrackProgram(Composition& c, StableId tid, int program) {
     // MG-520 (MG-515 follow-up): the instrument is track content; a locked track keeps it (as setTrackInstrument does).
     if (t->locked) return Status::fail("edit.locked", "the track is locked: unlock it to change its instrument");
     if (program < 0 || program > 127) return Status::fail("edit.range", "program must be 0..127");
-    t->program = program;
+    chooseSound(c, *t, program);  // MG-3552
     return okStatus();
 }
 
@@ -313,6 +315,11 @@ Status checkScopedResult(const Composition& before, const Composition& after, co
         for (auto& t : x.tracks)
             if (contains(scope.tracks, t.id))
                 if (const Track* bt = findTrackC(before, t.id)) t.notes = bt->notes;
+        for (StableId id : scope.tracks) {  // MG-2232: the record of who wrote the bars follows the notes
+            const auto old = before.metadata.find(engineRecordKey(id));
+            if (old == before.metadata.end()) x.metadata.erase(engineRecordKey(id));
+            else x.metadata[engineRecordKey(id)] = old->second;
+        }
         if (projectText(x) != projectText(before)) {
             // Name the first differing note of an unselected track when there is one.
             for (std::size_t i = 0; i < before.tracks.size(); ++i) {
@@ -425,7 +432,8 @@ Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec, cons
     for (StableId id : tracks)
         if (const std::string locks = locksCovering(c, prot.value(), id, a, b); !locks.empty())
             return R::fail("regen.locked", "track '" + findTrackC(c, id)->name + "', bars " + std::to_string(spec.startBar + 1) + "-" + std::to_string(spec.endBar) +
-                                               ": all of it is locked by " + locks + "; nothing was regenerated");
+                                               ": all of it is locked by " + locks + "; nothing was regenerated" +
+                                               (tracks.size() > 1 ? "; leave this track out to regenerate the others" : ""));
     rep.scope.tracks = tracks;
     std::sort(rep.scope.tracks.begin(), rep.scope.tracks.end());
     rep.scope.begin = a;
@@ -511,6 +519,10 @@ Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec, cons
         const std::string where = t.name + " bars " + std::to_string(spec.startBar) + "-" + std::to_string(spec.endBar);
         rep.log.push_back(entry.changed() ? "regenerated " + where + " with " + rep.strategies[k].second.text()
                                           : "unchanged " + where + ": no note was removed or written");
+        // MG-2232: the bars in which this engine could write, with a locked bar between them left out.
+        if (entry.added > 0)
+            for (int bar = spec.startBar; bar < spec.endBar; ++bar)
+                if (locksCovering(c, prot.value(), id, c.timeMap.barToTick(bar), c.timeMap.barToTick(bar + 1)).empty()) noteEngineBars(next, id, bar + 1, bar + 1, strategy);
         rep.tracks.push_back(std::move(entry));
     }
     if (auto st = checkScopedResult(c, next, rep.scope); !st) return st.error();

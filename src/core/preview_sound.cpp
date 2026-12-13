@@ -15,9 +15,14 @@ void markPreviewSound(Composition& song, const Track& track) { song.metadata[key
 
 void forgetPreviewSound(Composition& song, const Track& track) { song.metadata.erase(keyOf(track)); }
 
+void chooseSound(Composition& song, Track& track, int program) {
+    track.program = program;
+    forgetPreviewSound(song, track);
+}
+
 bool hasOnlyPreviewSound(const Composition& song, const Track& track) {
     const auto mark = song.metadata.find(keyOf(track));
-    return mark != song.metadata.end() && (track.program == 0 || mark->second == std::to_string(track.program));
+    return mark != song.metadata.end() && mark->second == std::to_string(track.program);
 }
 
 }  // namespace mg

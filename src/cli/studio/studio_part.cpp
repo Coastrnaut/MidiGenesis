@@ -124,7 +124,12 @@ Result<Json> cmdPartAlternatives(Invocation& inv) {
     for (const auto& version : made->versions) {
         const std::string what = part->name + " bars " + std::to_string(request.startBar + 1) + "-" + std::to_string(request.endBar) + ", seed " + std::to_string(version.seed);
         auto proposal = propose(inv, head.value(), version.song, what, "part.alternatives");
-        if (!proposal.ok()) return proposal.error();
+        if (!proposal.ok()) {
+            Error e = proposal.error();
+            if (const std::size_t kept = versions.size(); kept > 0)
+                e.message += "; " + std::to_string(kept) + " of " + std::to_string(made->versions.size()) + " versions were stored before and are kept (studio proposals list)";
+            return e;
+        }
         Json row = proposal.value();
         row["seed"] = Json(version.seed);
         row["notes_removed"] = Json(static_cast<std::int64_t>(version.report.notesRemoved));

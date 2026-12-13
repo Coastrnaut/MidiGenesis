@@ -493,7 +493,7 @@ void registerInspectionTools(ToolRegistry& r) {
             "Summarizes an opened project (or one of its candidates): revision, title, key, tempo, meter, PPQ, bars, counts and "
             "per track name, role, channel, program, engine, note count, pitch range, lock/mute flags, 0-based index (as gate "
             "track_index), stable id (as gate track_id) and active_sections (sections in which the track has a note onset), engines with "
-            "their bars when more than one engine wrote the track; flags when "
+            "their bars when more than one engine wrote the track or when its engine was changed but its notes were not written again; flags when "
             "the song or a section has no notes or every pitched track repeats one pitch class. Read only.",
             targetSchema({}),
             summarySchema(R"({"type":"object","required":["revision","candidate","title","key","bpm","meter","ppq","bars","end_tick","seed","counts","tracks"],

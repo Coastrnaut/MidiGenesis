@@ -6,6 +6,8 @@
 #include <vector>
 
 #include "midigenesis/core/engine_record.h"
+#include "midigenesis/core/region_locks.h"
+#include "midigenesis/generators/edit.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/engine_coverage.h"
 #include "midigenesis/mgl/parser.h"
@@ -103,6 +105,41 @@ int songsKeepTheirEngines() {
     EC_CHECK(mgl::undoTransaction(undone, changed).ok && undone.score.metadata == before.score.metadata);
     EC_CHECK(changeBars(p, "bass_walking", 1, 12).ok);
     EC_CHECK(!list("BASS") && p.score.metadata.count(engineRecordKey(bassId)) == 0);
+
+    // The engine of the track is changed and no bar is written again: the list says who wrote the notes.
+    mgl::Project renamed = before;
+    mgl::Transaction onlyName;
+    onlyName.baseRevision = mgl::revisionOf(renamed);
+    onlyName.ops.resize(1);
+    onlyName.ops[0].kind = mgl::TxOpKind::AdjustTrack;
+    onlyName.ops[0].track = "BASS";
+    onlyName.ops[0].engine = "bass_walking";
+    EC_CHECK(mgl::applyTransaction(renamed, onlyName).ok);
+    const auto still = mgl::engineListJson(renamed.plan, renamed.score, *trackNamed(renamed.score, "BASS"));
+    EC_CHECK(still && still->size() == 1 && still->asArray()[0]["engine"].asString() == "bass_root_fifth");
+
+    // Bars that are regenerated outside the plan tools: the same record, with the plan for the other bars.
+    mgl::Project outside = before;
+    edit::RegenSpec spec;
+    spec.tracks = {bassId};
+    spec.startBar = 4;
+    spec.endBar = 8;
+    spec.strategy = "bass_walking";
+    EC_CHECK(edit::regenerateRegion(outside.score, spec).ok());
+    EC_CHECK(outside.score.metadata.at(engineRecordKey(bassId)) == "plan;5-8=bass_walking");
+    EC_CHECK(mgl::engineBars(outside.plan, outside.score, *trackNamed(outside.score, "BASS")) ==
+             (Bars{{"bass_root_fifth", 1, 4}, {"bass_walking", 5, 8}, {"bass_root_fifth", 9, 12}}));
+    EC_CHECK(changeBars(outside, "contour_arch", 7, 10).ok);  // a plan tool after it: the whole truth is written down
+    EC_CHECK(outside.score.metadata.at(engineRecordKey(bassId)) == "1-4=bass_root_fifth;5-6=bass_walking;7-10=contour_arch;11-12=bass_root_fifth");
+    mgl::Project locked = before;  // bar 6 is locked, so the engine did not write it
+    RegionLock lock;
+    lock.id = "rl1";
+    lock.start = locked.score.timeMap.barToTick(5);
+    lock.end = locked.score.timeMap.barToTick(6);
+    lock.tracks = {bassId};
+    lock.reason = "approved";
+    EC_CHECK(setRegionLocks(locked.score, {lock}).ok() && edit::regenerateRegion(locked.score, spec).ok());
+    EC_CHECK(locked.score.metadata.at(engineRecordKey(bassId)) == "plan;5-5=bass_walking;7-8=bass_walking");
 
     // A record that cannot be read gives no list, and is left alone.
     for (const char* damaged : {"1-4", "4-1=a", "1-4=a;3-8=b", "x-4=a", "1-4=", "1-4=a;;"}) {

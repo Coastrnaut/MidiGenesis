@@ -4,11 +4,18 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <functional>
 #include <string>
 #include <vector>
 
 #include "midigenesis/analysis/analysis.h"
+#include "midigenesis/arrange/part_proposals.h"
+#include "midigenesis/arrange/song_from_source.h"
+#include "midigenesis/arrange/track_ops.h"
+#include "midigenesis/core/preview_sound.h"
 #include "midigenesis/core/provenance_rights.h"
+#include "midigenesis/export/instrument_browser.h"
+#include "midigenesis/generators/edit.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/theory/low_tuning.h"
 #include "midigenesis/theory/opened_song.h"
@@ -172,7 +179,13 @@ int soundsComeFromTheNames() {
     OS_CHECK(t[3].program == 0 && t[3].role == TrackRole::Piano);  // only whole words count: this name is unknown
     OS_CHECK(t[4].program == 16 && t[4].role == TrackRole::Drums);
     OS_CHECK(o.remarks[0].find("sounds chosen from the track names for 4 tracks, 1 with other names") != std::string::npos);
+    OS_CHECK(o.remarks[0].find("name no sound for 5 tracks, so a MIDI player uses the piano") != std::string::npos);
     for (std::size_t i = 0; i < t.size(); ++i) OS_CHECK(t[i].notes == o.plain.tracks[i].notes);
+
+    // No known name: one remark all the same.
+    const Opened strange = openFile(fileWith({"Alpha", "Beta"}));
+    OS_CHECK(strange.remarks.size() == 1 && strange.remarks[0].find("2 with other names play as piano") != std::string::npos);
+    OS_CHECK(strange.remarks[0].find("name no sound for 2 tracks") != std::string::npos);
 
     // The bass that got its sound from its name also gives the tuning.
     midi::SmfFile low = fileWith({"Bass"});
@@ -206,11 +219,36 @@ int namedProgramsStay() {
 
 int exportedFilesNameOnlyTheChoiceOfThePerson() {
     Opened o = openFile(fileWith({"Bass", "Choir", "Other", "Kick"}));
+    const Composition heard = o.song;
     OS_CHECK(programsIn(midi::compositionToSmf(o.song)).empty());
     o.song.tracks[1].program = 91;  // the person chooses another sound
     OS_CHECK(programsIn(midi::compositionToSmf(o.song)) == std::vector<std::string>{"Choir: 91"});
-    o.song.tracks[1].program = 0;  // and takes it away again
-    OS_CHECK(programsIn(midi::compositionToSmf(o.song)).empty());
+
+    // Whatever somebody chooses is written: the sound that is heard already, and the piano. Each way to set an instrument counts.
+    const std::vector<std::function<Status(Composition&, StableId, int)>> ways = {arrange::setTrackInstrument, edit::setTrackProgram, exporter::setTrackInstrument};
+    for (const auto& choose : ways)
+        for (int program : {52, 0, 91}) {
+            Composition song = heard;
+            OS_CHECK(song.tracks[1].program == 52 && choose(song, song.tracks[1].id, program).ok());
+            OS_CHECK(programsIn(midi::compositionToSmf(song)) == std::vector<std::string>{"Choir: " + std::to_string(program)});
+            OS_CHECK(arrange::leaveInstrumentOut(song, song.tracks[1].id).ok());  // and takes it out of the files again
+            OS_CHECK(song.tracks[1].program == program && programsIn(midi::compositionToSmf(song)).empty());
+            OS_CHECK(arrange::leaveInstrumentOut(song, song.tracks[1].id).error().code == "track.no_change");
+        }
+    Composition chosen = heard;
+    OS_CHECK(arrange::setTrackInstrument(chosen, chosen.tracks[1].id, 52).ok());
+    OS_CHECK(arrange::setTrackInstrument(chosen, chosen.tracks[1].id, 52).error().code == "track.no_change");  // the second time it is no change
+    chosen.tracks[0].locked = true;
+    OS_CHECK(arrange::leaveInstrumentOut(chosen, chosen.tracks[0].id).error().code == "track.locked");
+
+    // A new part, and a song that is made from this one, leave the sounds to the DAW as well.
+    arrange::NewPartRequest pad;
+    pad.role = TrackRole::Pad;
+    const auto part = arrange::composeNewPart(heard, pad);
+    OS_CHECK(part.ok() && programsIn(midi::compositionToSmf(part->song)).empty());
+    const Composition longer = arrange::repeatOnly(heard, {});
+    OS_CHECK(longer.tracks.size() == heard.tracks.size() && hasOnlyPreviewSound(longer, longer.tracks[1]));
+
     Composition made = o.song;  // the same tracks in a song that names its sounds: written as always
     std::erase_if(made.metadata, [](const auto& entry) { return entry.first.rfind("preview.sound.", 0) == 0; });
     OS_CHECK(programsIn(midi::compositionToSmf(made)).size() == 4);

@@ -154,6 +154,11 @@ int versionsDifferInsideTheBars() {
         const auto again = arrange::composeAlternatives(song, one);
         PP_CHECK(again.ok() && again->versions.size() == 1 && again->versions[0].report.eventHash == version.report.eventHash);
     }
+    // The notes that are there already are no alternative: asked again after the first version was accepted, with the same seed.
+    arrange::AlternativesRequest same = request;
+    same.count = 1;
+    const auto next = arrange::composeAlternatives(made->versions[0].song, same);
+    PP_CHECK(next.ok() && next->versions[0].report.eventHash != made->versions[0].report.eventHash);
     request.count = 6;
     PP_CHECK(arrange::composeAlternatives(song, request).error().code == "part.count");
     request.count = 3;

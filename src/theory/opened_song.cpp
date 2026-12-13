@@ -101,12 +101,15 @@ std::vector<std::string> completeOpenedSong(Composition& song, const std::vector
         }
         markPreviewSound(song, t);
     }
-    if (chosen > 0) {
-        std::string remark = "the file names no sounds: sounds chosen from the track names for " + std::to_string(chosen) + " tracks";
-        if (unknown > 0) remark += ", " + std::to_string(unknown) + " with other names play as piano";
-        remarks.push_back(remark + "; they are for listening here and are not written to MIDI files; to change one, set the instrument of its track");
-    }
-    if (std::string remark = setTuningFromNotes(song); !remark.empty()) remarks.push_back(std::move(remark));
+    std::string remark;
+    if (chosen > 0) remark = "the file names no sounds: sounds chosen from the track names for " + std::to_string(chosen) + " tracks";
+    if (unknown > 0) remark += (chosen > 0 ? ", " : "the file names no sounds: ") + std::to_string(unknown) + " with other names play as piano";
+    const auto left = std::count_if(song.tracks.begin(), song.tracks.end(), [&](const Track& t) { return !t.notes.empty() && hasOnlyPreviewSound(song, t); });
+    if (left > 0)
+        remark += (remark.empty() ? "" : "; ") + std::string("MIDI files of this song name no sound for ") + std::to_string(left) +
+                  " tracks, so a MIDI player uses the piano for them and the standard kit for drums; to put a sound into the files, set the instrument of its track";
+    if (!remark.empty()) remarks.push_back(std::move(remark));
+    if (std::string tuned = setTuningFromNotes(song); !tuned.empty()) remarks.push_back(std::move(tuned));
     return remarks;
 }
 
