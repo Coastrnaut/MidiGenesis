@@ -588,7 +588,7 @@ Later items, not part of X1-X8: items 23-25 record the regenerated recorded corp
 restore. Items 26-31 (2026-12-08) and 32-35 (2026-12-09, on the main branch) concern the RC1 runs. Section 6
 names each one beside the slot it touches. Table 11 also lists items 22, 23 and 25 beside the RC1 entries that cite them.
 
-**Summary of items 26-73.** Item 26: the move of the analyses from Python to C++ was compared old against new on
+**Summary of items 26-75.** Item 26: the move of the analyses from Python to C++ was compared old against new on
 development, synthetic, planted and intermediate inputs only; its open comparisons are deviations for 13 entries. Items
 27, 28, 30 and 31 record contact with registered material before the runs. The album near-duplicate guard was run once
 by hand on one registered song, with no statistic computed (E32). A product test planted one registered positive, one of
@@ -1398,6 +1398,8 @@ project's five provider keys; the *frozen ring* is the lane that ran the frozen 
 | 71 | E44: item 49 gives 491 recorded calls; the run recorded 481. 491 is the sequence number of the last call, which also counts ten check and analysis lines; the outcome is unchanged (rulings §187) | E44; SLOT H |
 | 72 | Secondary results: the registration text names Holm, the frozen multiplicity registry Benjamini-Hochberg; the registry was followed; no primary result is affected (rulings §190) | SLOT E |
 | 73 | Linux reproduction, leg A-L1: the spend checks were incomplete (two Windows ledger readings not taken, two check results printed but not saved); zero spend accepted because only the loopback interface was present; no RC1 result is affected (rulings §213) | Reproducibility statement |
+| 74 | Linux reproduction, leg A-L3: E05 and E10 were stopped by our own folder check and ran in a labelled second attempt; the reproduction outcome is reported only after the whole Linux step is reviewed (rulings §237) | Reproducibility statement |
+| 75 | Two corrections to the closing records: the spend total of item 66 missed one log (corrected: 934.212748 USD billed, 939.321898 USD in the run logs), and E15's third attempt did not run on a quiet machine, as item 65 says, but beside six paid lines; no result is affected (rulings §241) | SLOT C; SLOT H |
 
 ### 6.4 Separate prospective exploratory studies (not RC1)
 
@@ -1964,7 +1966,7 @@ symbolic metric used in RC1. Limits already listed in Section 8.2 (items 16, 17,
 
 **Process**
 
-19. **Deviations.** The deviation log grew during and after the runs (items 36-73, Table 11; items 32-35 were fixed before any paid call). Owner-approved changes include the
+19. **Deviations.** The deviation log grew during and after the runs (items 36-75, Table 11; items 32-35 were fixed before any paid call). Owner-approved changes include the
     pinned model id instead of a live selection, arm C admitted on measured cost, extra exploratory paid cells, MIDI
     lines on an unfrozen build, the release of held corpus entries and the E32 re-analysis. Items 43-72 were written during or after the runs. Those that touch RC1 entries are 46, 49, 52, 54, 65, 67, 69
     and 71 (E15, E26, E32, E39, E44, E52), 66 (the early end), 68 (arm R), 70 (reproduction order) and 72 (secondary results). The others concern the later studies.
