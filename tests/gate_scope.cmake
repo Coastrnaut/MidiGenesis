@@ -15,9 +15,9 @@
 # Lookup order: the gate lists, then history, then full. governance.* and docs.* names are exact names only, so every
 # new one needs an explicit decision; other tests use plain names and plain prefixes (no patterns).
 # Script mode: cmake -DNAMES=<file> -P tests/gate_scope.cmake prints `<gate|history|full|unlisted>\t<name>` per line.
-if(CMAKE_SCRIPT_MODE_FILE)
-    cmake_minimum_required(VERSION 3.25)
-endif()
+# Unconditional, so script mode has the 3.25 policies before its first if(); tests/tiers.cmake includes this file
+# without NO_POLICY_SCOPE, so the call sets nothing outside it (and 3.25 is the project's own minimum).
+cmake_minimum_required(VERSION 3.25)
 include_guard(GLOBAL)
 
 # The lists are set inside mg_gate_scope (through this macro), because tests/tiers.cmake calls it from a deferred pass
