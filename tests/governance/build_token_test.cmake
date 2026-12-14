@@ -218,14 +218,13 @@ ${_err}")
 endforeach()
 # 32. Wait mode gives up after MAX_WAIT as usual.
 _case(quiet_wait_timeout 3 "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -DMAX_WAIT=0 -P "${_wrap}" -- "${CMAKE_COMMAND}" -E true)
-# 33. An old file is still obeyed, and the message says that it is old.
-if(CMAKE_HOST_WIN32)
-    execute_process(COMMAND powershell -NoProfile -Command
-                            "(Get-Item -LiteralPath '${_dir}/QUIET').LastWriteTime = (Get-Date).AddHours(-5)")
-else()
-    execute_process(COMMAND touch -t 202001010000 "${_dir}/QUIET")
-endif()
-execute_process(COMMAND ${_try} "${CMAKE_COMMAND}" -E true RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _err)
+# 33. An old file is still obeyed, and the message says that it is old. Instead of moving the file's time back (which
+# needs a shell), the wrapper's clock is moved 5 hours ahead: string(TIMESTAMP) honours SOURCE_DATE_EPOCH, while the
+# file's own time (file(TIMESTAMP)) stays real.
+file(TIMESTAMP "${_dir}/QUIET" _quiet_mtime "%s" UTC)
+math(EXPR _five_hours_later "${_quiet_mtime} + 5 * 3600")
+execute_process(COMMAND "${CMAKE_COMMAND}" -E env SOURCE_DATE_EPOCH=${_five_hours_later} ${_try} "${CMAKE_COMMAND}" -E true
+                RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _err)
 file(REMOVE "${_dir}/QUIET")
 if(NOT _rc STREQUAL "2" OR NOT _out MATCHES "older than 4 hours")
     message(FATAL_ERROR "build_token case 'quiet_old': expected exit 2 and the age remark, got ${_rc}
