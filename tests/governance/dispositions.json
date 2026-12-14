@@ -440,7 +440,7 @@
       ],
       "mutation_group": "governance.ia_catalogue_negative",
       "disposition": "keep",
-      "reason": "reviewed under MG-1021 (refactor group F03-AC02): kept as a critical check after its migration to typed data; it reads the catalogue, the UX inventory JSON, the GUI/source scan and the ledger the AI-first plan feature ids, no planning prose and no docs view (the view moved to docs.ia_catalogue_view)"
+      "reason": "reviewed under MG-1021 (refactor group F03-AC02): kept as a critical check after its migration to typed data; it reads the catalogue, the UX inventory JSON, the GUI/source scan and the ledger's AI-first plan feature ids, no planning prose and no docs view (the view moved to docs.ia_catalogue_view)"
     },
     {
       "test": "governance.ia_catalogue_negative",
@@ -451,7 +451,7 @@
       ],
       "mutation_group": "governance.ia_catalogue_negative",
       "disposition": "keep",
-      "reason": "reviewed under MG-1021 (refactor group F03-AC02): kept as a critical check after its migration to typed data; it reads the catalogue, the UX inventory JSON, the GUI/source scan and the ledger the AI-first plan feature ids, no planning prose and no docs view (the view moved to docs.ia_catalogue_view)"
+      "reason": "reviewed under MG-1021 (refactor group F03-AC02): kept as a critical check after its migration to typed data; it reads the catalogue, the UX inventory JSON, the GUI/source scan and the ledger's AI-first plan feature ids, no planning prose and no docs view (the view moved to docs.ia_catalogue_view)"
     },
     {
       "test": "governance.job_run",

@@ -96,7 +96,7 @@ int run(const fs::path& src) {
     CHECK(rb.structured["instrument"]["plan_vs_brief"]["length"]["given"].asBool(true) == false);
     CHECK(rb.structured["adherence"]["prompt"].isObject());  // the Round 5 document is still there
 
-    // brief or mgl alone: the the album plan output, no instrument.
+    // brief or mgl alone: the album plan output, no instrument.
     Json legacy = target;
     legacy["mgl"] = Json(plan);
     auto rl = f.call("evaluate.adherence", legacy);

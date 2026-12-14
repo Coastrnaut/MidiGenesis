@@ -1,4 +1,4 @@
-# MG-866 (part "seal"): the the Paper v2 plan sealed holdout check (MG-649, plan item 245) and the frozen main fixture set check (MG-659,
+# MG-866 (part "seal"): the Paper v2 plan sealed holdout check (MG-649, plan item 245) and the frozen main fixture set check (MG-659,
 # R6-004) are ported from tests/r6/holdout_sealed/*.py and tests/r6/fixture_manifest/*.py to mg_repo_check under their
 # unchanged CTest names (subcommands holdout-sealed, fixture-manifest; the seeded redraw is draw-targets). Parity record
 # tests/repo_check/parity/mg-866-seal.json.

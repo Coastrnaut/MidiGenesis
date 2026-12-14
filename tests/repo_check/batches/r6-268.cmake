@@ -11,7 +11,7 @@ mg_add_repo_check(NAME governance.ia_catalogue CHECK ia-catalogue
 mg_add_repo_check(NAME governance.ia_catalogue_negative CHECK ia-catalogue ARGS --self-test
     PASS_REGULAR_EXPRESSION "ia catalogue selftest: all [0-9]+ defects detected")
 # MG-1021 (refactor group F03-AC02): the two critical tests above read typed data only (catalogue, inventory JSON, GUI/source
-# scan, ledger the AI-first plan ids); the docs view of the catalogue is checked here, in the docs-view class.
+# scan, ledger's AI-first plan ids); the docs view of the catalogue is checked here, in the docs-view class.
 mg_add_repo_check(NAME docs.ia_catalogue_view CHECK ia-catalogue ARGS --docs-view
     PASS_REGULAR_EXPRESSION "ia catalogue: [0-9]+ items, [0-9]+ inventory ids covered, 0 orphans, 0 defects")
 # MG-302: baseline UX inventory (was scripts/ux_inventory.py). Needs the studio enumeration tool, so it exists only in

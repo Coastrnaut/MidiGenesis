@@ -51,7 +51,7 @@ if(Python3_FOUND)
     set_tests_properties(governance.round6_bootstrap PROPERTIES TIMEOUT 600
         PASS_REGULAR_EXPRESSION "round_diff.cmake: all cases (SAME|CHECKED)")
     # MG-644: the Paper v2 plan tooling bootstrap - extend --the Paper v2 plan on ledger copies (643 -> 827, prior records unchanged, refusals)
-    # and the the Paper v2 plan migration audit (the album plan archive, active plan, id map, manifest, ledger states, path rules)
+    # and the Paper v2 plan migration audit (the album plan archive, active plan, id map, manifest, ledger states, path rules)
     # governance.ledger_extend_round6: mg_ledger extend case set, tests/ledger_cpp/CMakeLists.txt (MG-870).
     # MG-644 governance.round6_migration: mg_repo_check round6-migration, tests/repo_check/batches/r6-291.cmake (MG-867).
     # the Paper v2 plan amendments in sequence: a second amendment (cpptools, MG ids after MG-835) on copies of the proposal,

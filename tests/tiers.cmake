@@ -192,7 +192,7 @@ endfunction()
 # Tier map (entries filled by the refactor owner decision 15 audit; at delivery every test was in tier_gate).
 #
 # Extended tier (owner, PM session 2026-12-10 18:22 EST, "Pull it forward (Rec.)"; amendments/001.md of MG-1014 and
-# MG-1087): the historical old-versus-new comparisons of the the Paper v2 plan experiments and the the platform plan Python-to-C++ moves.
+# MG-1087): the historical old-versus-new comparisons of the Paper v2 plan experiments and the platform plan Python-to-C++ moves.
 # They leave the default test presets and the gate's default steps and run on demand (`ctest --preset
 # windows-msvc-tier-extended` or `windows-msvc-ninja-tier-extended`, or the gate option `-DGATE_EXTENDED=ON`), and must
 # run with a logged result before T6 on the X06 candidate, before the 400 study's H2 hash, before the RP-222

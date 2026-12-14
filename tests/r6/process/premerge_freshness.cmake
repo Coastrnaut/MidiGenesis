@@ -86,7 +86,7 @@ planted_case(unticked_after_merge_without_feature RC 0 CWD "${R}" ARGS check --r
 planted_case(unticked_after_merge_named_feature RC 1 CWD "${R}" TEXTS "UNTICKED MG-701"
     ARGS check --repo "${R}" --branch HEAD --base main --feature MG-701)
 
-# a the Paper v2 plan pass feature is always in scope (not in any branch diff: base == branch)
+# a Paper v2 plan pass feature is always in scope (not in any branch diff: base == branch)
 set(R "${SCRATCH}/round6")
 planted_gated_repo("${R}" MG-650 SP REV)
 planted_write("${R}" "${SP}/spec.md" "edited\n")

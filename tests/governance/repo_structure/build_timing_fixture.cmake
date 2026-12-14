@@ -4,7 +4,7 @@
 # compiler language; it measures nothing about the product) with a planted build-token folder, and checks the sample
 # manifest <LABEL>.manifest.json: sample kinds, comparability under a held gate lock and without a token folder, the
 # stale edit check, the test-set map, generation output hashes, a missing output and the refusals. The report keeps
-# the the Paper v2 plan field list. The real build-token folder is never probed (every run names its own TOKEN_DIR).
+# the Paper v2 plan field list. The real build-token folder is never probed (every run names its own TOKEN_DIR).
 # Portable: execute_process and file() only. No network.
 cmake_minimum_required(VERSION 3.25)
 foreach(v SOURCE WORK)

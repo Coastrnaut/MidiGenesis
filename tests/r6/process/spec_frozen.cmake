@@ -2,7 +2,7 @@
 # named in the ledger notes (MG-652, plan item 250, RP-167 P5). Runs every case of the former Python harness
 # tests/r6/process/test_spec_frozen.py on `mg_ledger premerge frozen` instead of scripts/premerge_check.py: untouched
 # spec, spec/tasks edits and new files (FROZEN-DRIFT), referenced and unreferenced amendments, a badly named amendment,
-# pass without revision (NO-REVISION), the the Paper v2 plan default range and --all, the lint path (`mg_ledger lint` reports the
+# pass without revision (NO-REVISION), the Paper v2 plan default range and --all, the lint path (`mg_ledger lint` reports the
 # same FROZEN-DRIFT through the shared frozen-findings code) and the repository's own the Paper v2 plan specs. Each premerge case
 # on a scratch repository also compares exit code and normalized stdout with its fixture under
 # tests/r6/process/expected/spec_frozen/ (MG-873: recorded after the last differential run against the retired Python
@@ -66,7 +66,7 @@ planted_ledger("${R}" "${_f}")
 planted_commit("${R}" _o ledger)
 planted_case(pass_without_revision RC 1 CWD "${R}" TEXTS "NO-REVISION MG-700" ARGS frozen --repo "${R}" --from 1)
 
-# a the album plan feature: historical drift is informational by default
+# an album plan feature: historical drift is informational by default
 set(R "${SCRATCH}/range")
 planted_gated_repo("${R}" MG-600 SP REV)
 planted_write("${R}" "${SP}/spec.md" "changed\n")

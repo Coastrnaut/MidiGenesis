@@ -479,7 +479,7 @@ void TestRealValidationConnect::shareFlagsRefusedWithoutSending() {
                   "--mock", "yes"}),
              2);
     QCOMPARE(run(shareRun(ledger, path("share-spendfile")) + QStringList{"--spend-file", path("elsewhere.jsonl")}), 2);
-    // A real (non-mock) Claude run without --share is refused before any chain exists: the the album plan route is closed.
+    // A real (non-mock) Claude run without --share is refused before any chain exists: the album plan route is closed.
     // MG-1078: the authorization gate runs first, so the refusal is auth.missing (no --authorization record), exit 3,
     // written to authorization-refused.json; no wire log exists, nothing was sent.
     QCOMPARE(run({"aisong", "--out", path("share-none"), "--work", path("share-none-w"), "--provider", "claude", "--key-file", keyFile_,

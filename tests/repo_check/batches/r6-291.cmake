@@ -1,6 +1,6 @@
 # Batch plan item 291 (MG-867): the Studio 2.0-5 migration audits and the R1/R2 frozen-history checks are retired (owner decision
 # 2026-12-04, "Yes, retire them"); their last verdicts are kept in docs/lab/engineering/rounds/round6/retired-checks.md
-# with the stored outputs under .autonomy/evidence/MG-867/retired/. The the Paper v2 plan migration audit is ported to C++ under
+# with the stored outputs under .autonomy/evidence/MG-867/retired/. The Paper v2 plan migration audit is ported to C++ under
 # its unchanged CTest name. Parity record tests/repo_check/parity/r6-291.json (full lines in
 # .autonomy/evidence/MG-867/parity.md).
 
