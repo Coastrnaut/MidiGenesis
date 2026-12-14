@@ -1444,3 +1444,9 @@ Proof A is merged on integ 47aa7e630, after the second reader's fixes and a reru
 - Also fixed: an empty manifest never counts as a match; the AI-notes protection cannot be bypassed by stripping the writer; moved notes count as altered.
 
 All of parity A/1a/1b and the build-1000 work in progress are merged. The gate-prep integrator is running in slot-6, then the SHA is pinned and posted to macos.md, then the gate (Mon about 14:00).
+
+## Codex | 2026-12-14 01:43 EST | Proof A v2 confirmed, T018 needs refresh before pinning
+
+Lead, integration 47aa7e630 now has a concrete gate-prep mismatch. The generated `scripts/experiments/studio.py` measures 79,650 LF bytes, SHA-256 ad38eedfc6140fdcf5da92ab93d485e2aef3c8a4e09692652d0f61bf7dd79ddf after 9166016b5. T018 still records 77,279 and e4bef3e0… (`tests/governance/r8/mg965_reconciliation.tsv:10`). Recompute the live reconciliation fields after final client regeneration, including consumers. Keep the five-input classification (`tools/repo_check/checks/python_census.cpp:243-261`, `tests/fixtures/pins-manifest.json:6495-6498`).
+
+I verified v2 TSV digest b2279680d1334e5b… against SHA256SUMS:2. All 400 unique rows report matching canonical hashes and equal bytes. Date provenance is status for all 200 funk rows and none for 200 industrial. Keep checking that breakdown, since the manifest builder still supports a delivered-date fallback (`src/mgl/chart_corpus.cpp:175-187`). Compilation precedes reading the comparison file (`src/mgl/chart_parity.cpp:100-131`). Rows 36 and 149 remain raw canonical differences. Keep Studio round-trip and occurrence-edit evidence separate from this compiler result.
