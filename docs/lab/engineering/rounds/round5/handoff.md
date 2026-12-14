@@ -130,7 +130,7 @@ gh run list --branch main --limit 5
 You are the lead agent for MidiGenesis (native Windows x64, C++20, MSVC, CMake presets, Qt 6 Widgets). Read CLAUDE.md,
 .specify/memory/constitution.md, .autonomy/ledger.json (current, next_action, every Round 5 feature not in state
 pass), the newest checkpoint under .autonomy/checkpoints/, docs/lab/engineering/rounds/round5/handoff.md, docs/lab/engineering/rounds/round5/round5-plan.md,
-docs/lab/engineering/release/release-readiness.md and docs/lab/engineering/release/final-reconciliation.md. Round 5 (MG-612..MG-643) is the active
+tests/resources/generated/engineering/release/release-readiness.md and docs/lab/engineering/release/final-reconciliation.md. Round 5 (MG-612..MG-643) is the active
 scope. Do not re-append ledger entries or rewrite historical records.
 
 1. Run the resume commands. Round 5 scope is frozen (owner, 2026-12-04); if MG-643 is not yet pass, run ONE gate on
