@@ -203,7 +203,8 @@ CatalogInfo corpusCatalog() {
     c.output = schemaOf(R"json({"type": "object", "required": ["schema", "canon", "outcome", "totals", "table"], "properties": {
         "schema": {"type": "string", "enum": ["mg.chart.corpus/1"]}, "canon": {"type": "string", "enum": ["mid-canon/1"]},
         "outcome": {"type": "string", "enum": ["match", "mismatch"]},
-        "totals": {"type": "object", "required": ["industrial", "funk", "all"]}, "table": {"type": "string"}, "written": {"type": "object"}}})json");
+        "totals": {"type": "object", "required": ["industrial", "funk", "all"], "description": "each: songs, matched, mismatched, failed, raw_first_pass_yes and build_date_from counts",
+            "properties": {"industrial": {"type": "object"}, "funk": {"type": "object"}, "all": {"type": "object"}}}, "table": {"type": "string"}, "written": {"type": "object"}}})json");
     c.outcomes = {"match", "mismatch"};
     c.sideEffect = "read";
     c.baseRevision = "none";
