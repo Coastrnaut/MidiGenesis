@@ -57,7 +57,10 @@ set(_pin_all_v2 "0aaaffca5c203270f2ab7a577e0639955f0f95874a4892fa3865c7fdef64962
 set(_pin_all_v3 "ac3b8ae3c96e9c396b7ba9108fe9d0d4afe69ad584204fbc72c22f78e520c9d6")
 # Version 4: the nine MG-1248..MG-1253 metrics join the --all report (count and registry_size 133); the 124 earlier
 # entries, their order and values are unchanged (checked against the version 3 golden).
-set(_pin_all "ab6860d31a23047e056441f4534cf3f4a0de26250598e5892de7a7d83bbbc06d")
+set(_pin_all_v4 "ab6860d31a23047e056441f4534cf3f4a0de26250598e5892de7a7d83bbbc06d")
+# Version 5: the structureness explanation says "fittest segment" instead of "best segment" (MG-192: no quality word in
+# evaluation output; MG-1250 FR-008 still names the segment, its repetitions and the bars); the values are unchanged.
+set(_pin_all "e98fffbb29e9584d569bab03fab89d53a46d4d0c86a0071b9ed9286e5f33a053")
 # sha256 of the whole legacy `midigenesis analyze a.mgproj [--weights jazz]` output before MG-895.
 set(_pin_legacy_v1 "376f3659aeda87fa02772766a17c8ba190a806aa66f0ce73f7907d2a3f4ff591")
 set(_pin_legacy_jazz_v1 "c3c6fe46b7158aacfb77c5410ea7081be1194f8e76efaadffdf8492bc28028c8")
