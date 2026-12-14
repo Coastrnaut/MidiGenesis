@@ -39,3 +39,7 @@ T001, T002, T003, then T004 and T005, then T006 and T007; T008..T010 last.
 ## Implementation strategy
 
 T001..T005 give the honest table; T006 adds the drawing.
+
+## Phase 6: Convergence (a test for each half)
+
+- [x] T011 sectionTrajectoryUnmeasured: the intro differs while the chorus is equal, units and names of the upper table, shape and line of each version in words, no total, rank or judgement, and the arrow keys choose the drawn measurement, per FR-002, FR-005 and FR-006 (partial) (written, not run)

@@ -23,3 +23,5 @@ Tried by hand on 2026-12-13 with the built command line: one muted track of four
 production) name it with its 288 notes. All tracks muted: refused with exit 6. The guided export was read, not tried, because it needs the window. The tests were not run.
 
 Coverage 6 of 6 requirements. No constitution conflict. No open finding.
+
+Which test covers which half of a requirement: [amendments/001.md](amendments/001.md).

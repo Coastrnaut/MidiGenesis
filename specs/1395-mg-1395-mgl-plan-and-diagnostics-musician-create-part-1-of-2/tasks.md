@@ -20,3 +20,7 @@
 ## Dependencies
 
 T001 -> T002 -> T003 -> T004 -> T005.
+
+## Phase 4: Convergence (a test for each half)
+
+- [x] T007 cli.generate.length_and_metre: the sections stay in order with their share of the length and at least one bar each, lengths of one bar per section and of 2048 bars, the metres 1/1, 7/16 and 64/64, refusals of 0/4 and 3/128, and a saved song with length and metre, per FR-001, FR-002, FR-003, FR-004 and FR-005 (partial) (written, not run)

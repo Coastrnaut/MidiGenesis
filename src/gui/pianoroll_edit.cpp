@@ -48,10 +48,18 @@ LayeredRollEditor::LayeredRollEditor(StudioDocument* doc, LayeredRollWidget* vie
     });
     connect(view_, &LayeredRollWidget::wideScopeRequested, this, &LayeredRollEditor::wideButton);
     connect(view_, &LayeredRollWidget::wideScopeEndRequested, this, &LayeredRollEditor::endWideScope);
-    connect(doc_, &StudioDocument::projectOpened, this, [this] {
+    const auto otherSong = [this] {  // MG-1503, MG-1574: a project, or a new, composed or imported song
+        // Tracks are numbered anew in every song: what was hidden, not editable or coloured there says nothing here. A
+        // project's own saved view is applied after this.
+        auto fresh = TrackLayerModel::fromSong(doc_->comp());
+        layers_ = fresh.ok() ? std::move(fresh).take() : TrackLayerModel{};
         endWideScope();
         view_->forgetSong();
-    });
+        if (shared_) shared_->clearRange();  // a range of bars chosen in the last song would select notes of this one
+        refresh();
+    };
+    connect(doc_, &StudioDocument::projectOpened, this, otherSong);
+    connect(doc_, &StudioDocument::songLoaded, this, otherSong);
     connect(doc_, &StudioDocument::songLoaded, this, &LayeredRollEditor::endIsolation);
     refresh();
 }

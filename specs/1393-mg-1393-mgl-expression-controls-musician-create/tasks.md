@@ -27,3 +27,7 @@
 ## Dependencies
 
 T001 -> T002 -> T003 -> T004 -> T005; T007 -> T008 with MG-1396; T009 after T005.
+
+## Phase 5: Convergence (a test for each half)
+
+- [x] T011 mgl_pressure_check: the values 0 and 127 for the channel and for one key, 128 refused for both, the messages made from the JSON form, and the guide's MPE example compared word for word with the tested plan, per FR-001, FR-002 and FR-004 (partial) (written, not run)

@@ -25,3 +25,5 @@ came back, one per channel. `studio export --export-report` wrote the report for
 Coverage 7 of 7 requirements. No constitution conflict. One finding is open and waits for a decision.
 
 A finding that came in later, and its correction: [amendments/001.md](amendments/001.md).
+
+Which test covers which half of a requirement: [amendments/002.md](amendments/002.md).

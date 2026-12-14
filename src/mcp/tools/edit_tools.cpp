@@ -10,6 +10,7 @@
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mcp/workspace.h"
 #include "midigenesis/mgl/transaction.h"
+#include "midigenesis/orchestration/lock_check.h"
 #include "tool_support.h"
 
 namespace mg::mcp {
@@ -122,12 +123,19 @@ ToolOutcome preview(const Json& args, ToolContext& ctx) {
     if (!tx.ok()) return fail(tx.error());
     mgl::Project copy = *t.value().project;  // dry run on a copy: the session is never changed
     auto receipt = mgl::applyTransaction(copy, tx.value());
+    // MG-3558: the preview refuses what edit.apply refuses.
+    Refusal locked;
+    if (receipt.ok)
+        if (const auto st = orch::checkLocksBeforeSaving(t.value().project->score, copy.score); !st.ok()) {
+            receipt.ok = false;
+            locked = Refusal{"mcp.edit.refused", clip(st.error().code + ": " + st.error().message), ""};
+        }
     Json r = Json::object();
     r["ok"] = Json(receipt.ok);
     r["base_revision"] = Json(t.value().revision);
     r["revision"] = Json(receipt.ok ? receipt.afterRevision : std::string());
     if (!receipt.ok) {
-        const Refusal rf = refusalOf(receipt.diagnostics);
+        const Refusal rf = locked.code.empty() ? refusalOf(receipt.diagnostics) : locked;
         Json j = Json::object();
         j["code"] = Json(rf.code);
         j["message"] = Json(rf.message);

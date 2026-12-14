@@ -37,4 +37,4 @@ The documents can be written beside the code.
 ## Phase 5: Second pass of checklist, analysis and convergence (2026-12-13)
 
 - [x] T009 [US1] Add a chord name of 65 characters to the damaged marks in `tests/core_standalone/midi_round_trip_check.cpp` (FR-003)
-- [ ] T010 Compile the changed test
+- [x] T010 Compile the changed test

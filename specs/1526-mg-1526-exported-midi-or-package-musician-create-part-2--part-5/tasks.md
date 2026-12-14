@@ -36,4 +36,4 @@ The documents can be written beside the code.
 
 - [x] T007 [US1] Extend mode `reexport` in `tests/core_standalone/midi_round_trip_check.cpp`: the file opened as a song, and a song without a title (FR-001)
 - [x] T008 Name the case in `docs/lab/reference/production/round-trip.md`
-- [ ] T009 Compile the changed test
+- [x] T009 Compile the changed test

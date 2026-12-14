@@ -51,4 +51,4 @@ The documents can be written beside the code.
 - [x] T011 [US1] Refuse an export of muted tracks only before the destination folder is made, in `src/cli/main.cpp` (FR-003)
 - [x] T012 [US1] Add the case to `tests/cmake/midi_export_exclude_muted.cmake` (FR-003)
 - [x] T013 [US2] Say in `src/mcp/tools/export_tools.cpp` how many findings were left out (FR-004)
-- [ ] T014 Compile the changed files
+- [x] T014 Compile the changed files

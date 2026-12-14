@@ -12,3 +12,5 @@ FR-001, FR-005: T001. FR-002 to FR-004, FR-006: T002, T005. FR-007: T006, T007. 
 Constitution: no conflict. Coverage 100 percent, open critical 0. Next: implement.
 
 The documents were first written by script in one pass, and checked again on 2026-12-13; the result is in [amendments/002.md](amendments/002.md).
+
+The test for each half of a requirement is listed in [amendments/003.md](amendments/003.md).

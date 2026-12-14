@@ -106,8 +106,8 @@ develop it with motif transforms (transpose, invert, retrograde, augment, sequen
 chord tones, or take the rhythm of a drum pattern with the pitches of a melody. Pipelines are data, no code is loaded,
 and the result is deterministic for a given document and seed. A pitch outside 0..127 is an error, never clamped
 silently. Run one with `midigenesis pipeline PIPELINE.json [--seed N] [--project FILE.mgproj] [--out FILE.mid]
-[--json]`; with `--project` the outputs go to that project's tracks (the project file is not modified), and locked
-tracks are refused. More detail: [generator pipelines](../lab/reference/guides/engines.md#generator-pipelines-mg-254).
+[--json]`; with `--project` the outputs go to that project's tracks (the project file is not modified), and a
+change of locked material is refused: a locked track, section or region lock. Locked notes are kept. More detail: [generator pipelines](../lab/reference/guides/engines.md#generator-pipelines-mg-254).
 
 ## Metrics
 

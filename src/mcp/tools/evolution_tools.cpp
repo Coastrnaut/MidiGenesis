@@ -34,6 +34,7 @@
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mcp/workspace.h"
 #include "midigenesis/mgl/transaction.h"
+#include "midigenesis/orchestration/lock_check.h"
 #include "midigenesis/orchestration/state.h"
 #include "../music_context.h"
 #include "tool_support.h"
@@ -343,7 +344,11 @@ ToolOutcome search(const Json& a, ToolContext& ctx) {
         ind.tx = transactionOf(genes, ind.genome, baseRevision);
         mgl::Project copy = base;
         const auto receipt = mgl::applyTransaction(copy, ind.tx);
-        if (receipt.ok) {
+        if (receipt.ok && !orch::checkLocksBeforeSaving(base.score, copy.score).ok()) {
+            ind.rejected = "locks.refused";  // MG-3558: turned down here, so the search can go on with others
+            ++rejectedCodes[ind.rejected];
+            ++rejectedByGene[{ind.rejected, ind.rejectedGene}];
+        } else if (receipt.ok) {
             ind.accepted = true;
             ind.metrics = analysis::computeSymbolicMetrics(copy.score);
             std::string reject;
@@ -918,8 +923,9 @@ ToolOutcome refineKeep(const Json& a, ToolContext& ctx) {
     const mgl::Project& start = *t.value().project;
     if (o.structured["changed_notes"].asInt() + o.structured["added_notes"].asInt() + o.structured["removed_notes"].asInt() == 0)
         return fail("mcp.evolve.no_change", "the refinement accepted no change; nothing was stored");
-    if (!o.structured["locked_notes_unchanged"].asBool(false) || !orch::lockViolations(start.score, best).empty())
+    if (!o.structured["locked_notes_unchanged"].asBool(false))
         return fail("mcp.evolve.locked", "the refined state would change locked material; nothing was stored");
+    if (const auto st = orch::checkLocksBeforeSaving(start.score, best); !st.ok()) return fail("mcp.evolve.locked", clip(st.error().message));  // MG-3558
     Json replay = a;  // compact request: the same request on the same target re-creates this candidate
     auto c = ctx.workspace->storeCandidate(a["session_id"].asString(), a["project_id"].asString(), mgl::Project{start.plan, std::move(best)},
                                            a["candidate_id"].asString(""), "evolve_refine", replay.dump());

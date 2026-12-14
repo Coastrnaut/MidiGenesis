@@ -51,4 +51,4 @@ The document can be written beside the code.
 ## Phase 7: Second pass of checklist, analysis and convergence (2026-12-13)
 
 - [x] T013 [US1] Add the step without the grid and another song to `timeRangeKeys` in `tests/gui/test_layered_roll_tools.cpp` (FR-001)
-- [ ] T014 Compile the window tests
+- [x] T014 Compile the window tests

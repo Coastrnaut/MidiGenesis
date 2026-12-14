@@ -16,6 +16,13 @@ using namespace mg::exporter;
 
 bool has(const std::string& text, const std::string& part) { return text.find(part) != std::string::npos; }
 
+void addLane(LaneLayout& l) {
+    Lane lane;
+    lane.number = l.lanes.back().number + 1;
+    lane.name = "Lane " + std::to_string(lane.number);
+    l.lanes.push_back(lane);
+}
+
 int shippedLayouts() {
     CHECK(shippedLayoutNames().size() == 2);
     for (const auto& name : shippedLayoutNames()) {
@@ -30,6 +37,7 @@ int shippedLayouts() {
                 for (const auto& d : lane.drums) lanes += d == group ? 1 : 0;
             CHECK(lanes == 1);
         }
+        for (const auto& lane : l.value().lanes) CHECK(lane.noteMap.empty() && lane.keySwitches.empty());  // MG-3541
         const auto again = parseLayout(layoutText(l.value()));
         CHECK(again.ok());
         CHECK(again.value() == l.value());
@@ -57,6 +65,7 @@ int refusals() {
         {"layout.name", "Bad Name", [](LaneLayout& l) { l.name = "Bad Name"; }},
         {"layout.title", "title", [](LaneLayout& l) { l.title.clear(); }},
         {"layout.lanes", "64", [](LaneLayout& l) { l.lanes.clear(); }},
+        {"layout.lanes", "64", [](LaneLayout& l) { while (l.lanes.size() < 65) addLane(l); }},
         {"layout.number", "\"Kick\"", [](LaneLayout& l) { l.lanes[1].number = 1; }},
         {"layout.number", "99", [](LaneLayout& l) { l.lanes.back().number = 100; }},
         {"layout.name", "lane 1", [](LaneLayout& l) { l.lanes[1].name = l.lanes[0].name; }},
@@ -79,6 +88,9 @@ int refusals() {
             return 1;
         }
     }
+    auto full = shippedLayout("general-14").value();
+    while (full.lanes.size() < 64) addLane(full);
+    CHECK(checkLayout(full).ok());
     const std::string good = layoutText(shippedLayout("general-14").value());
     const auto changed = [&good](const std::string& from, const std::string& to) {
         std::string text = good;

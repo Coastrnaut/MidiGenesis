@@ -1,6 +1,7 @@
 // MG-1393 Qt-free check backlog.cap_0103.ac01_express_pressure_mpe_mgl: channel pressure, poly pressure and an MPE part
 // written in a plan reach the MIDI file as what they are. The file is read back, so pressure emitted as controller 1
 // fails. The expression report counts the events and finds the MPE zone.
+#include "files.h"
 #include "mg_test_main.h"
 #include <algorithm>
 #include <cstdio>
@@ -85,7 +86,15 @@ int checkPressure() {
     CHECK(messages(*replaced, 0xD0) == (std::vector<Message>{{kBar, 3, {20}}}));
     CHECK(messages(*replaced, 0xA0) == (std::vector<Message>{{kBar, 3, {60, 30}}, {kBar, 3, {64, 50}}}));
 
+    // Both ends of the range, for the channel and for one key.
+    const auto ends = compiled(padPlan("PRESSURE 0 AT BAR 1; PRESSURE 127 AT BAR 2; PRESSURE C4 0 AT BAR 1; PRESSURE C4 127 AT BAR 2"));
+    CHECK(ends);
+    CHECK(messages(*ends, 0xD0) == (std::vector<Message>{{0, 3, {0}}, {kBar, 3, {127}}}));
+    CHECK(messages(*ends, 0xA0) == (std::vector<Message>{{0, 3, {60, 0}}, {kBar, 3, {60, 127}}}));
+
     CHECK(refused(padPlan("PRESSURE 128 AT BAR 2"), "mgl.sem.range"));
+    CHECK(refused(padPlan("PRESSURE E4 128 AT BAR 2"), "mgl.sem.range"));
+    CHECK(refused(padPlan("PRESSURE -1 AT BAR 2"), "mgl.sem.range"));
     CHECK(refused(padPlan("PRESSURE E4 -1 AT BAR 2"), "mgl.sem.range"));
     CHECK(refused(padPlan("PRESSURE 80 AT BAR 3"), "mgl.patch.outside_region"));
     CHECK(refused(padPlan("PRESSURE AT BAR 2"), "mgl.parse.bad_pitch") || refused(padPlan("PRESSURE AT BAR 2"), "mgl.parse.expected"));
@@ -102,7 +111,21 @@ int checkForms() {
     CHECK(again.ok() && mgl::sameAst(*plan.document, *again.document));
     const auto json = mgl::fromJson(mgl::toJson(*plan.document));
     CHECK(json.ok() && mgl::sameAst(*plan.document, *json.document));
+    const auto fromJson = compiled(*json.document);  // the JSON form gives the same messages
+    CHECK(fromJson);
+    CHECK(messages(*fromJson, 0xD0) == (std::vector<Message>{{kBar, 3, {80}}}));
+    CHECK(messages(*fromJson, 0xA0) == (std::vector<Message>{{kBar + 960, 3, {64, 60}}}));
     CHECK(compiled("MGL 1\nSECTION PRESSURE 2 BARS\nTRACK PRESSURE { ROLE PAD }\nPATCH TRACK PRESSURE BAR 1 { NOTE C4 AT BAR 1 LENGTH 1/4 }\n"));
+    return 0;
+}
+
+// The example of the MGL guide is the one tested here, word for word.
+int checkGuide(const char* readme) {
+    const std::string guide = mgh::readBytes(readme);
+    std::string text;
+    for (char ch : guide)
+        if (ch != '\r') text += ch;
+    CHECK(text.find(kMpePlan) != std::string::npos);
     return 0;
 }
 
@@ -126,8 +149,12 @@ int checkMpe() {
 }
 }  // namespace
 
-MG_TEST_MAIN(mgl_pressure_check) {
-    if (checkPressure() || checkForms() || checkMpe()) return 1;
+MG_TEST_MAIN_ARGS(mgl_pressure_check, int argc, char** argv) {
+    if (argc != 2) {
+        std::fprintf(stderr, "usage: mgl_pressure_check MGL_GUIDE.md\n");
+        return 2;
+    }
+    if (checkPressure() || checkForms() || checkMpe() || checkGuide(argv[1])) return 1;
     std::printf("mgl_pressure_check: OK\n");
     return 0;
 }

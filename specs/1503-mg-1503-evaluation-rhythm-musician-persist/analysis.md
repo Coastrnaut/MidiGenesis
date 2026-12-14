@@ -21,3 +21,5 @@ The window was not tried by hand, because no window may be opened on this machin
 Coverage 4 of 4 requirements. No constitution conflict. No open finding.
 
 A finding that came in later, and its correction: [amendments/001.md](amendments/001.md).
+
+Which test covers which half of a requirement: [amendments/002.md](amendments/002.md).

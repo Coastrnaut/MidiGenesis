@@ -98,6 +98,25 @@ Composition longSong() {
     return c;
 }
 
+// The same with chords, and the lead's last note in bar 2 held into bar 3, so "joins the bars around it" has something to do
+// in bars 3-6 (MG-1384).
+Composition joinableSong() {
+    Composition c = longSong();
+    c.tracks[0].role = TrackRole::Bass;
+    c.tracks[1].role = TrackRole::Lead;
+    c.tracks[1].notes[7].duration = 960;
+    for (int b = 0; b < 8; ++b) {
+        ChordEvent ch;
+        ch.start = b * 1920;
+        ch.duration = 1920;
+        ch.symbol = b % 2 ? "F" : "C";
+        ch.root = b % 2 ? 5 : 0;
+        ch.pitchClasses = b % 2 ? std::vector<int>{5, 9, 0} : std::vector<int>{0, 4, 7};
+        c.chords.push_back(ch);
+    }
+    return c;
+}
+
 // The candidate: other notes and another tempo map (90 BPM from the start).
 Composition slowerCandidate(const Composition& a) {
     Composition b = a;
@@ -910,9 +929,7 @@ private slots:
         ws::MemoryWorkspaceStore store;
         auto s = ws::WorkspaceService::create(store, "fair").take();
         auto person = ws::DocumentBridge::attach(s).take();
-        Composition base = longSong();
-        base.tracks[0].role = TrackRole::Bass;
-        base.tracks[1].role = TrackRole::Lead;
+        const Composition base = joinableSong();
         QVERIFY(person.edit(base, "seed").ok());
         qt::TransportService t(false);
         CompareDock dock([&s] { return &s; }, &t, nullptr);
@@ -935,7 +952,7 @@ private slots:
 
         const std::string head = s.snapshot("main").value().revision.id.str();
         track->setCurrentIndex(track->findText("Lead"));
-        whole->setChecked(false);
+        QVERIFY(!whole->isChecked() && !whole->isEnabled());  // amendment 001: no setting works on the whole song
         from->setValue(3);
         to->setValue(6);
         seed->setValue(7);
@@ -947,7 +964,7 @@ private slots:
         const QStringList lines = panel->originText().split(QLatin1Char('\n'));
         QCOMPARE(lines.size(), 3);
         QCOMPARE(lines[0], QString("A: seed 7, track Lead, bars 3-6, plain generation"));
-        QCOMPARE(lines[1], QString("B: seed 7, track Lead, bars 3-6, fits the other tracks"));
+        QCOMPARE(lines[1], QString("B: seed 7, track Lead, bars 3-6, joins the bars around it"));
         QCOMPARE(lines[2], QString("Fair pair: same seed, track, bars and starting version, and one setting differs."));
         QVERIFY(dock.abController()->loaded() && !dock.sideA().isEmpty() && dock.sideA() != dock.currentCandidate());
         QCOMPARE(s.snapshot("main").value().revision.id.str(), head);
@@ -970,6 +987,124 @@ private slots:
         QVERIFY2(panel->statusText().contains("No pair was made") && panel->statusText().contains("not changed"), qPrintable(panel->statusText()));
         QCOMPARE(dock.currentCandidate(), opened);
         QCOMPARE(s.snapshot("main").value().revision.id.str(), head);
+    }
+
+    // MG-1384 amendment 001: what can't work is greyed out with the reason; the motif setting; a setting that changed
+    // nothing; no track and only locked tracks; a side that was made in another way.
+    void fairPairChoices() {
+        ws::MemoryWorkspaceStore store;
+        auto s = ws::WorkspaceService::create(store, "choices").take();
+        auto person = ws::DocumentBridge::attach(s).take();
+        const Composition base = joinableSong();
+        QVERIFY(person.edit(base, "seed").ok());
+        qt::TransportService t(false);
+        CompareDock dock([&s] { return &s; }, &t, nullptr);
+        dock.setPersonBridge([&person] { return &person; });
+        auto* panel = dock.fairPanel();
+        dock.tabs()->setCurrentWidget(dock.abPanel());
+        dock.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&dock));
+        auto* track = panel->findChild<QComboBox*>("fairPairTrack");
+        auto* whole = panel->findChild<QCheckBox*>("fairPairWholeSong");
+        auto* from = panel->findChild<QSpinBox*>("fairPairFrom");
+        auto* to = panel->findChild<QSpinBox*>("fairPairTo");
+        auto* seed = panel->findChild<QSpinBox*>("fairPairSeed");
+        auto* setting = panel->findChild<QComboBox*>("fairPairSetting");
+        auto* make = panel->findChild<QPushButton*>("fairPairMake");
+        auto* reason = panel->findChild<QLabel*>("fairPairReason");
+        QVERIFY(track && whole && from && to && seed && setting && make && reason);
+        QCOMPARE(setting->itemText(0), QString("Joins the bars around it"));
+        QCOMPARE(setting->itemText(1), QString("Repeats the motif of the bar before (both sides join the bars around them)"));
+        auto offered = [&](int row) { return setting->model()->flags(setting->model()->index(row, 0)).testFlag(Qt::ItemIsEnabled); };
+        track->setCurrentIndex(track->findText("Lead"));
+        // Bars 3-6: both settings work; only the whole song is greyed out, and the text says why.
+        from->setValue(3);
+        to->setValue(6);
+        QVERIFY(offered(0) && offered(1) && make->isEnabled() && !whole->isEnabled());
+        QVERIFY2(reason->text().contains("The whole song has no bars around it to join; choose bars"), qPrintable(reason->text()));
+        // From bar 1 there is no bar before: the motif is greyed out, the joining is not.
+        from->setValue(1);
+        QVERIFY(offered(0) && !offered(1) && make->isEnabled());
+        QVERIFY2(reason->text().contains("There is no bar before bar 1 whose motif could be repeated"), qPrintable(reason->text()));
+        // A setting that was chosen before stays chosen; the button is off until the bars fit again.
+        from->setValue(3);
+        setting->setCurrentIndex(1);
+        from->setValue(1);
+        QVERIFY(setting->currentIndex() == 1 && !make->isEnabled());
+        from->setValue(3);
+        QVERIFY(make->isEnabled());
+        // Bar 1 to the last bar is the whole song: nothing works.
+        from->setValue(1);
+        to->setValue(to->maximum());
+        QVERIFY(!offered(0) && !offered(1) && !make->isEnabled());
+        const std::size_t versions = s.history("main", 100).value().size();
+        make->click();
+        QVERIFY(dock.currentCandidate().isEmpty());
+        // The motif setting: A joins the bars, B repeats the motif as well, and the plain version is mentioned.
+        from->setValue(3);
+        to->setValue(6);
+        seed->setValue(7);
+        make->click();
+        QVERIFY2(panel->statusText().contains("A plain version was needed on the way"), qPrintable(panel->statusText()));
+        const QStringList lines = panel->originText().split(QLatin1Char('\n'));
+        QCOMPARE(lines.size(), 3);
+        QCOMPARE(lines[0], QString("A: seed 7, track Lead, bars 3-6, joins the bars around it"));
+        QCOMPARE(lines[1], QString("B: seed 7, track Lead, bars 3-6, joins the bars around it and repeats the motif of the bar before"));
+        QVERIFY(lines[2].startsWith("Fair pair:"));
+        QCOMPARE(s.history("main", 100).value().size(), versions);
+        // A side made in another way is named as such.
+        orch::CandidateOrigin a, b;
+        a.recorded = b.recorded = true;
+        a.tracks = b.tracks = {"Lead"};
+        a.made = orch::SideMethod::Plain;
+        a.method = "plain generation";
+        b.method = "model x";
+        panel->setOrigins(a, b);
+        QVERIFY2(panel->originText().contains("Not a fair pair: B was made in another way (model x)."), qPrintable(panel->originText()));
+        // While a pair is made the button is off.
+        panel->setBusy(true);
+        QVERIFY(!make->isEnabled());
+        panel->setBusy(false);
+        QVERIFY(make->isEnabled());
+        // No song, no track, only locked tracks: the button is off and the text says why.
+        panel->setSong(nullptr, "Open a song workspace first.");
+        QVERIFY(!make->isEnabled());
+        QCOMPARE(panel->statusText(), QString("Open a song workspace first."));
+        Composition none = base;
+        none.tracks.clear();
+        panel->setSong(&none, {});
+        QVERIFY(!make->isEnabled());
+        QCOMPARE(panel->statusText(), QString("The song has no track yet."));
+        Composition locked = base;
+        for (auto& x : locked.tracks) x.locked = true;
+        panel->setSong(&locked, {});
+        QVERIFY(!make->isEnabled());
+        QCOMPARE(panel->statusText(), QString("Every track is locked; unlock one first."));
+    }
+
+    // No note is held into bar 3 and the song has no chords, so joining changes nothing: the panel says so and loads no pair.
+    void fairPairSameNotes() {
+        ws::MemoryWorkspaceStore store;
+        auto s = ws::WorkspaceService::create(store, "same").take();
+        auto person = ws::DocumentBridge::attach(s).take();
+        Composition base = longSong();
+        base.tracks[0].role = TrackRole::Bass;
+        base.tracks[1].role = TrackRole::Lead;
+        QVERIFY(person.edit(base, "seed").ok());
+        qt::TransportService t(false);
+        CompareDock dock([&s] { return &s; }, &t, nullptr);
+        dock.setPersonBridge([&person] { return &person; });
+        auto* panel = dock.fairPanel();
+        dock.tabs()->setCurrentWidget(dock.abPanel());
+        dock.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&dock));
+        auto* track = panel->findChild<QComboBox*>("fairPairTrack");
+        track->setCurrentIndex(track->findText("Lead"));
+        panel->findChild<QSpinBox*>("fairPairFrom")->setValue(3);
+        panel->findChild<QSpinBox*>("fairPairTo")->setValue(6);
+        panel->findChild<QPushButton*>("fairPairMake")->click();
+        QVERIFY2(panel->statusText().startsWith("With seed 1 the setting changed nothing: both sides have the same notes"), qPrintable(panel->statusText()));
+        QVERIFY(dock.sideA().isEmpty());
     }
 
     // MG-1073 compare dock: side A = the base version or another candidate of the same task; labels say which.

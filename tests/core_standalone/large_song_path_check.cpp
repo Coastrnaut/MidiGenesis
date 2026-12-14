@@ -216,6 +216,26 @@ void checkFromJson() {
     check(code(noVersion) == "schema.no_version", "a missing version is refused");
     check(code(wrong) == "schema.wrong_type", "another schema is refused");
     check(code(Json::array()) == "schema.not_object", "a non-object is refused");
+    // MG-3550: tempos and metres are taken over in one step; the result and the named fault are those of one at a time.
+    const auto withTime = [&](const std::string& time) {
+        Json d = j;
+        d["time"] = Json::parse(time).value();
+        return compositionFromJson(d);
+    };
+    const auto mixed = withTime(R"({"ppq":480,"tempos":[{"tick":960,"microsPerQuarter":300000},{"tick":0,"microsPerQuarter":400000},{"tick":960,"microsPerQuarter":600000}],
+        "meters":[{"bar":4,"numerator":3,"denominator":4},{"bar":0,"numerator":6,"denominator":8},{"bar":4,"numerator":5,"denominator":8}]})");
+    check(mixed.ok() && mixed->timeMap.tempos().size() == 2 && mixed->timeMap.microsAt(0) == 400000 && mixed->timeMap.microsAt(960) == 600000 && mixed->timeMap.meters().size() == 2 &&
+              mixed->timeMap.meterAtBar(0).numerator == 6 && mixed->timeMap.meterAtBar(4).numerator == 5,
+          "tempos and metres in any order: sorted, and the last one at a place counts");
+    const auto fault = [&](const std::string& tempos, const std::string& meters) {
+        const auto r = withTime(R"({"ppq":480,"tempos":[)" + tempos + R"(],"meters":[)" + meters + "]}");
+        return r.ok() ? std::string("ok") : r.error().code + ": " + r.error().message;
+    };
+    const std::string early = R"({"tick":-1,"microsPerQuarter":500000})", zero = R"({"tick":480,"microsPerQuarter":0})";
+    check(fault(early + "," + zero, "") == "schema.time: tempo tick negative", "the first fault is named: a tempo before the start");
+    check(fault(zero + "," + early, "") == "schema.range: tempo out of range", "the first fault is named: a tempo out of range");
+    check(fault("", R"({"bar":1,"numerator":3,"denominator":5},{"bar":-1,"numerator":3,"denominator":4})") == "schema.time: meter denominator must be power of two <= 64", "the first faulty metre is named");
+    check(fault(early, R"({"bar":-1,"numerator":3,"denominator":4})") == "schema.time: tempo tick negative", "a tempo is checked before a metre");
 }
 
 [[maybe_unused]] double msSince(std::chrono::steady_clock::time_point t0) {

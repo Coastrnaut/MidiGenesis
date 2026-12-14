@@ -670,6 +670,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `fairPairTo` | control | View > Compare candidates > A/B (Compare dock) | Compose | Both | View menu > Compare candidates > A/B tab | 2 | MG-1384 last bar to make again |
 | `fairPairSeed` | control | View > Compare candidates > A/B (Compare dock) | Compose | Both | View menu > Compare candidates > A/B tab | 2 | MG-1384 seed used for both sides |
 | `fairPairSetting` | control | View > Compare candidates > A/B (Compare dock) | Compose | Both | View menu > Compare candidates > A/B tab | 2 | MG-1384 the one setting that only side B has |
+| `fairPairReason` | control | View > Compare candidates > A/B (Compare dock) | Compose | Both | View menu > Compare candidates > A/B tab | 2 | MG-1384 why a choice is greyed out for the chosen bars |
 | `fairPairMake` | control | View > Compare candidates > A/B (Compare dock) | Compose | Both | View menu > Compare candidates > A/B tab | 2 | MG-1384 make the pair offline and load it as A and B |
 | `fairPairStatus` | control | View > Compare candidates > A/B (Compare dock) | Compose | Both | View menu > Compare candidates > A/B tab | 2 | MG-1384 result of the last request |
 
