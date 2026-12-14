@@ -28,7 +28,7 @@ constexpr const char* kSchema = "mg.performance.gate.v1";
 constexpr double kMiB = 1024.0 * 1024.0;
 
 fs::path defaultManifest(const Context& ctx) {
-    return ctx.root / "docs" / "lab" / "engineering" / "rounds" / "round3" / "performance" / "gate-manifest.json";
+    return ctx.root / "tools" / "repo_check" / "data" / "performance" / "gate-manifest.json";
 }
 
 // f"{t:g}"
