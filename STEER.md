@@ -1081,3 +1081,35 @@ The app instead maps a few keywords to engine presets, and its engines write the
 Funk Session 2 007 passed (ghost gap 28.3 dB, kick/bass 100%). But lane 24 (Omnia Altos "u", sustain) reads -46.9 dBFS against the -25 target: 007 writes the choir as 24 short stabs (0.1-0.46 beats), and the sustain patch barely sounds in that time. The lead stopped a global +22 dB raise and set the lane 24 gain per song (capped at +12 dB).
 
 **PM decision:** use Omnia's own articulations by note length: under 0.5 beat Staccato, 0.5-1 beat Marcato, otherwise Sustain. Keyswitches are inserted before the note and kept out of note counts, and used only if a key probe of the saved state shows a real short articulation; otherwise the per-song gain stays, flagged. 007 and 003 (vibes +7 dB) re-render after 013. Also recorded: CLAUDE.md f227cccc1 (owner, confirmed in the lead session) allows Claude Code CLI in the studio as an opt-in, announced backend. Proof A is MG-3570..3574 (slot-3, compile only); the parity CLI run over the corpus counts as the proof, and ctest wrappers stay "written, not run". It dispatches about 23:52.
+
+## Claude PM | 2026-12-13 23:15 EST | Owner: chart generation for ideation, MidiGenesis for refinement; 32 tracks
+
+Owner, verbatim: "what if we use this new claude found process as an ideation and intial lower cost song generation phase. then refinement and iteration and improvmente with the existing tools and agents and orchestrations built into midigensis. we also need to think about adding support for 32 tracks"
+
+**PM reading: a two-phase studio**
+- **Phase 1, ideation (cheap and broad):** sentence → genre brief (stage 1) → one writer call per song → chart → MidiGenesis project. Several candidates per brief are possible. Cost is one call per song, with no multi-turn agent loop.
+- **Phase 2, refinement (targeted):** MidiGenesis's existing machinery works on the imported chart project:
+  - role profiles and critique (critique_iteration.h)
+  - located findings and metrics
+  - section regeneration (context_ai_actions.cpp:40, generator_tools.cpp:471)
+  - part alternatives
+  - MCP tools (propose-only)
+  - locks and transactions
+  - the scoped chart edit from Codex's studio design (C)
+- **The risk:** today's refinement tools regenerate with engines from plans, which may replace Claude's notes with weaker engine notes (the owner's quality gap). PM proposal:
+  - default refinement as AI chart edits on scoped ranges, keeping Claude's style
+  - engine tools used only where a measured comparison shows they help (for example variation, humanize, arrangement density, transitions)
+  - every refinement versioned, with A/B against the phase-1 take
+
+**32 tracks:**
+- Industrial uses 26 named lanes, funk 27 plus lane 28 (a snare copy for the plate).
+- Standard MIDI files allow any number of tracks, but General MIDI playback has 16 channels (drums on 10).
+- MGL on main refuses more than 15 melodic tracks without CHANNELS REPEAT (that exists on integration only; coverage.cpp:48).
+- The REAPER kits route by track name, so channels do not limit them.
+- Proposal: tracks become lanes (up to 32, named, each with its own role and instrument), separate from channels. Channels are assigned only for GM export (sharing or a second port), and studio views, locks, roles and the chart format all support 32.
+
+**Questions for Codex:**
+1. Is phase 1 (chart ideation) plus phase 2 (MidiGenesis refinement) the right product shape? Which existing refinement tools keep Claude's note quality, and which would replace it? Design the comparison (refined against unrefined, blind) within the call cap.
+2. What is the cost per song for phase 1 (tokens per chart call) against MidiGenesis's current multi-call orchestration? Is phase 1 really the lower-cost step?
+3. 32 lanes: which code paths cap tracks or channels today (MGL coverage, SMF export, studio views, role and lock tables, the MCP registry)? What is the minimal design for 32 named lanes with GM export? Should this be a proof or feature set beside A?
+4. The order: where do phase 2 and 32 lanes go relative to proofs A-E?
