@@ -6744,7 +6744,7 @@
         "efa64ca91e7b2fcc54050e790f451476198dab36db5c5967cf2e4f6be56966bd",
         "f19bb2349f2da46c1a06197eafd12d21d91ecbe6b5f440e24b252d7a983dc819"
       ],
-      "why": "MG-1018 canonical resources tree: SHA-256 (CRLF folded to LF) of each resource file taken before the move; the moved files under resources/ must keep these bytes, a value never changes in place; re-pinned in fix round 1 (PM ruling 2026-12-14): resources/ux/ia-catalogue.json gained MG-3549's Edit > Tuning menu action, the earlier value is kept beside the new one"
+      "why": "MG-1018 canonical resources tree: SHA-256 (CRLF folded to LF) of each resource file taken before the move; the moved files under resources/ must keep these bytes, a value never changes in place; re-pinned in the first gate-prep fix (PM ruling 2026-12-14): resources/ux/ia-catalogue.json gained MG-3549's Edit > Tuning menu action, the earlier value is kept beside the new one"
     },
     {
       "path": "tests/governance/repo_structure/python_exceptions.tsv",
@@ -10771,7 +10771,7 @@
       "path": "tests/r6/metamorphic/relation_declarations_check.cpp",
       "class": "input",
       "count": 1,
-      "why": "MG-1058 (Round 8 F13-d): kE41FrozenTableSha256 is the relation table sha256 the E41 entry froze (the Round 6 metric-relations.md before MG-1058), printed beside the new hash for the E41 deviation note; a recorded provenance value, not an output pin"
+      "why": "MG-1058 (refactor group F13-d): kE41FrozenTableSha256 is the relation table sha256 the E41 entry froze (the metric-relations.md table before MG-1058), printed beside the new hash for the E41 deviation note; a recorded provenance value, not an output pin"
     },
     {
       "path": "tests/r6/metric_cards/results/bad_verdict.json",

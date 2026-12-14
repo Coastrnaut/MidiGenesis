@@ -1,0 +1,12 @@
+{
+  "pins": [
+    {
+      "path": "kept/r6-card.md",
+      "why": "a copy of kept/r6-card.md stays checked"
+    },
+    {
+      "glob": "notes/r6-new.md",
+      "path": "notes/r6-new.md"
+    }
+  ]
+}

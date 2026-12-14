@@ -15,7 +15,8 @@
 //   - the joined prefixes of engineering-joined-terms.txt (r6_, round5_, ...): the character before is not a letter or
 //     digit.
 // A match is `kept` when an allow-list row covers it (file, folder, or a kept name that contains the match on the same
-// line) or the file is a registration path (read from `mg_ledger registration-paths`, or from the same ledger function
+// line, or a `manifest-path` row naming the exact value of a "path" or "glob" field of tests/fixtures/pins-manifest.json,
+// which covers that one field line and nothing else of the manifest) or the file is a registration path (read from `mg_ledger registration-paths`, or from the same ledger function
 // in process when no --ledger-tool is given), `other-meaning` when it lies inside a phrase of
 // engineering-other-meanings.txt on the same line ("round-trip", "round(" ...), and `live` otherwise.
 // The allow-list in force is the union of research-allow-list.tsv and engineering-allow-list.tsv; --allow-list
@@ -41,6 +42,8 @@ namespace {
 
 const char* const kWordsDir = "docs/lab/history-words/";
 const char* const kHoldoutName = "r6-holdout";
+// The one file whose path fields a `manifest-path` row can cover (owner decision 90, Codex 2026-12-14 11:43 EST).
+const char* const kPinsManifest = "tests/fixtures/pins-manifest.json";
 
 // The published reasons (folder README plus the spellings research's allow-list already uses).
 const std::set<std::string> kReasons = {
@@ -206,7 +209,7 @@ void readAllowList(const fs::path& p, const std::string& label, std::vector<Allo
         while (cols.size() < 3) cols.push_back("");
         AllowRow r{std::string(trim(cols[0])), std::string(trim(cols[1])), std::string(trim(cols[2])), label, "", false};
         bool ok = true;
-        if (r.kind != "file" && r.kind != "folder" && r.kind != "name") {
+        if (r.kind != "file" && r.kind != "folder" && r.kind != "name" && r.kind != "manifest-path") {
             errors.push_back(where + ": unknown kind '" + r.kind + "'");
             ok = false;
         }
@@ -223,6 +226,11 @@ void readAllowList(const fs::path& p, const std::string& label, std::vector<Allo
         }
         if (ok && r.kind == "folder" && r.value.back() != '/') {
             errors.push_back(where + ": folder value must end in /");
+            ok = false;
+        }
+        if (ok && r.kind == "manifest-path" &&
+            (r.value.back() == '/' || r.value.find('"') != std::string::npos || r.value.find(' ') != std::string::npos)) {
+            errors.push_back(where + ": manifest-path value must be one exact file path");
             ok = false;
         }
         if (ok && !seen.insert({r.kind, r.value}).second) {
@@ -320,6 +328,20 @@ std::optional<std::vector<std::string>> trackedFiles(const Context& ctx) {
     return files;
 }
 
+// The value of a `"path": "..."` or `"glob": "..."` line of the pins manifest (trailing comma allowed), else empty.
+std::string manifestFieldValue(const std::string& line) {
+    std::string s(trim(line));
+    if (!s.empty() && s.back() == ',') s.pop_back();
+    for (const char* key : {"\"path\": \"", "\"glob\": \""}) {
+        const std::string k = key;
+        if (s.size() > k.size() + 1 && s.compare(0, k.size(), k) == 0 && s.back() == '"') {
+            const std::string v = s.substr(k.size(), s.size() - k.size() - 1);
+            if (v.find('"') == std::string::npos) return v;
+        }
+    }
+    return "";
+}
+
 // Classes one hit: "live", "other-meaning" or "kept" (with reason).
 std::pair<std::string, std::string> classify(const std::string& low, Span s, const Terms& t,
                                              std::vector<AllowRow*>& names) {
@@ -370,8 +392,11 @@ int buildInventory(const Context& ctx, const Options& o, Inventory& inv) {
         return kExitError;
     }
     std::vector<AllowRow*> names;
-    for (auto& r : inv.allow)
+    std::map<std::string, AllowRow*> manifestPaths;
+    for (auto& r : inv.allow) {
         if (r.kind == "name") names.push_back(&r);
+        if (r.kind == "manifest-path") manifestPaths[r.value] = &r;
+    }
 
     for (const auto& path : *files) {
         // file-level cover: registration, then a file row, then the longest folder row
@@ -430,10 +455,17 @@ int buildInventory(const Context& ctx, const Options& o, Inventory& inv) {
             std::string line = text->substr(a, e - a);
             if (!line.empty() && line.back() == '\r') line.pop_back();
             const std::string low = lowText.substr(a, line.size());
+            AllowRow* field = nullptr;  // a manifest-path row naming this line's path field
+            if (keptReason.empty() && path == kPinsManifest && !manifestPaths.empty()) {
+                const auto it = manifestPaths.find(manifestFieldValue(line));
+                if (it != manifestPaths.end()) field = it->second;
+            }
             std::map<std::string, Row> lineRows;
             for (const auto& h : findHits(low, t)) {
-                auto [cls, reason] = keptReason.empty() ? classify(low, h.span, t, names)
-                                                        : std::pair<std::string, std::string>{"kept", keptReason};
+                auto [cls, reason] = !keptReason.empty() ? std::pair<std::string, std::string>{"kept", keptReason}
+                                     : field             ? std::pair<std::string, std::string>{"kept", field->reason}
+                                                         : classify(low, h.span, t, names);
+                if (field) field->used = true;
                 if (!keptReason.empty() && best) best->used = true;
                 auto it = lineRows.find(h.term);
                 if (it == lineRows.end())

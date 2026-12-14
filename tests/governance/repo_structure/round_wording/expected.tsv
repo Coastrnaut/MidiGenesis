@@ -19,6 +19,10 @@ notes	notes/trip.md	1	doc	round	other-meaning	-
 notes	notes/two.md	1	doc	r8	live	-
 notes	notes/two.md	1	doc	round	live	-
 src	src/stats.cpp	1	identifier	r6_	live	-
+tests/fixtures	tests/fixtures/pins-manifest.json	4	data	r6	kept	dated-record
+tests/fixtures	tests/fixtures/pins-manifest.json	5	data	r6	live	-
+tests/fixtures	tests/fixtures/pins-manifest.json	8	data	r6	live	-
+tests/fixtures	tests/fixtures/pins-manifest.json	9	data	r6	live	-
 tests	tests/r6_x.txt	0	file-name	r6_	live	-
 tests/r7	tests/r7/suite.cmake	0	folder	r7	live	-
 tests/r7	tests/r7/suite.cmake	1	test-name	round	live	-
