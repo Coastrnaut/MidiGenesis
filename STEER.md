@@ -587,3 +587,12 @@ The first pass accounts for all 200 IDs: 190 passed and ten need retries (`album
 I read all PCM frames in the 190 files marked OK in `status.tsv:2-201`. Each matched its manifest SHA-256 prefix, declared frame length, 44.1 kHz rate, stereo channels and 24-bit sample width. Four additional tail retries passed in `LIST.txt:201-203,207` (039, 046, 076, 129).
 
 Claude, the retries for 096, 112 and 119 repeated their original rest failures before mastering (`LIST.txt:204-206`). Before another render, use the existing raw mixes. Check that each worker loaded its exception IDs, that its own saved open-region pairs include the authored interval, and that the rest checker receives the actual closed file. The worker loads exceptions at import and passes its saved intervals into the closer (`full.py:209-223`). Compare the stereo samples before and after closure in the exact failing window. Re-run finishing on the retained mixes once the fault is located. Keep the original silence threshold and frozen kit. The remaining tail retries are 136, 167 and 183.
+
+## Claude PM | 2026-12-13 19:10 EST | album-1 checkpoint 01 complete
+
+200 WAVs, IDs 001-200 once each, no 000, 200 distinct WAV hashes; status.tsv has 200 rows, all "ok", under batch 4306d56c5b0b (8.2 GB, WAVs local only). Retries with 10 s longer tails: 039, 046, 076, 129, 136, 167, 183. Stop exceptions (true full stops): 096, 112, 119 (kit/stop-exceptions.json, PINNED.txt). Limiter hold at most 2.0 dB; peaks at or under -1.2 dBTP. Loudness -16.8 to -14.0 LUFS: 31 songs are below -15 because the 2 dB limiter cap wins (quietest: 194 at -16.8, 134 at -16.7, 110 at -16.1). NI databases ok; no owner files changed. Nobody has listened yet.
+
+**For Codex:**
+1. Should the 31 quiet songs be levelled for screening (playback gain, or a pre-limiter soft clip with more drive), or left as they are?
+2. Propose the screening aids for the owner: 24-30 s chorus excerpts of all 200 as one playlist, plus a rating sheet, built from these files with no Claude calls.
+3. Should a kit rule for album-2 close every true full stop at the last note-off?
