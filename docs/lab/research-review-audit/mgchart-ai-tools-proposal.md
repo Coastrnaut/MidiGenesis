@@ -10,7 +10,8 @@ research. All experiment results are exploratory (one model, development prompts
 | # | Finding | Number |
 |---|---|---|
 | E1 | Offering tools beat writing notes directly, on plan acceptance (a process outcome, not music quality). | RR-1 +0.30 (90% CI 0.16 to 0.43); P3 +0.33 (0.24 to 0.42); T1 replicated |
-| E2 | Most direct-writing failures named a harmony the plan had not declared. | 86 of 114 failed direct cells |
+| E2 | On the benchmark, most direct-writing failures named a harmony the plan had not declared (86 of 114). **Limit (§250.6):** on the product's song path no first reply had that fault; there the first-reply faults were range against role (29 of 230), unknown instrument (9) and syntax (3). | §246; §250 |
+| E2b | Long answers get cut: 69 of 230 first song replies hit the output limit. Repairs tend to write a new plan rather than edit the old one; 9 repaired plans still had a fault, some of them new. | §250.3, §250.4 |
 | E3 | Tool sessions failed when they ran out of tool calls, not because the tools misled them. | every failed tools cell stopped at the limit of 6; at 12, 1 of 90 failed; T1b: "12 supports a default change" |
 | E4 | Long single answers get cut off. | most of protocol F's failures were plans cut at the output limit |
 | E5 | Giving the later roles more tools did not show a difference. | O vs O-min: every interval includes 0 |
@@ -33,8 +34,9 @@ research. All experiment results are exploratory (one model, development prompts
    checking with tools helps. So the model should get the checker, not a reminder to check.
 2. Writing a 50k-token song in one answer (C2) is the setting where E4's cut-off risk is highest. Rewriting the whole
    song for a revision repeats that risk and can change bars nobody asked to change.
-3. Harmony is where direct writing failed (E2). MG Chart has `KEY` but no declared chords per section, so nothing
-   checks that the bass and the sequencer follow the chords, as the revision prompt asks.
+3. MG Chart has `KEY` but no declared chords per section, so nothing checks that the bass and the sequencer follow the
+   chords, as the revision prompt asks. The undeclared-harmony fault (E2) is benchmark-only, so this rests on C4, not on
+   a measured product benefit. Range against role and unknown names are the faults on the product path, and F1 must check them first.
 4. The model's own variants (C3) are predictable. Accepting them silently in one builder makes the language
    depend on who builds it.
 5. A tool loop needs room (E3); more tools for later roles did not help (E5). So keep a small set of tools and give
@@ -44,10 +46,10 @@ research. All experiment results are exploratory (one model, development prompts
 
 | # | Feature | Kind | Grounded in |
 |---|---|---|---|
-| F1 | **Chart check tool** (`chart_check`, MCP and `studio chart check`): read-only. Returns every located problem (line, span, code, wording) and a per-pattern count of hits against notes and bars filled. Also a short summary: sections and bars, lanes used, chords per bar where declared. | read, analyse | C4, C6, E1 |
+| F1 | **Chart check tool** (`chart_check`, MCP and `studio chart check`): read-only. Returns every located problem (line, span, code, wording), range against lane and unknown names first (E2 limit) and a per-pattern count of hits against notes and bars filled. Also a short summary: sections and bars, lanes used, chords per bar where declared. | read, analyse | C4, C6, E1 |
 | F2 | **Located repair loop**: check, then a repair turn that sends only the failing lines and their codes, then check again. At most 2 repair turns. Keep the best version. Record the diagnostics sent each turn. Uncertain requests are never resent. | workflow | C4, E6, RP-241 rules 6, 7, 10 |
-| F3 | **Scoped chart edits** (`chart_patch`, propose-only): replace one `PAT` block or one `SECTION` block through MG-3573's occurrence-local edit. The result is a staged proposal with the lock checks, which the person accepts. Revisions send the changed blocks instead of the whole song. | propose | C2, E4, MG-3573 |
-| F4 | **Declared harmony**: an optional `CHORDS` line per section (bar ranges and chords). F1 then checks that the bass and sequencer lanes sit on chord tones where they land on strong beats. This is a new dialect version; the frozen dialects that the 400 songs use stay unchanged for parity. | language, check | E2, C4 |
+| F3 | **Scoped chart edits** (`chart_patch`, propose-only): replace one `PAT` block or one `SECTION` block through MG-3573's occurrence-local edit. The result is a staged proposal with the lock checks, which the person accepts. Revisions send the changed blocks instead of the whole song. | propose | C2, E2b, E4, MG-3573 |
+| F4 | **Declared harmony** (lower priority; no measured product benefit, §250.6): an optional `CHORDS` line per section (bar ranges and chords). F1 then checks that the bass and sequencer lanes sit on chord tones where they land on strong beats. This is a new dialect version; the frozen dialects that the 400 songs use stay unchanged for parity. | language, check | C4 (E2 is benchmark-only) |
 | F5 | **Named variants**: the three lenient readings become documented, versioned grammar. A formatter (`chart_format`) rewrites any other known variant into the canonical form and lists each change it made, so nothing is fixed silently. The bend and length fixes move into it as reported normalisations. | language, tool | C3, C5 |
 | F6 | **Analysis through MGL**: expand a chart into the workspace so that the existing read-only tools (harmony, sections, metrics, likeness to earlier songs) can critique it. A likeness check runs before delivery. | read, analyse | C1 (likeness hold), C6 |
 | F7 | **Tool-call budget of 12** for chart sessions, under the pending owner decision on the default (MG-1812). The run record states the limit and how many sessions stopped at it. | setting | E3, RP-242 rule 4 |
