@@ -156,6 +156,42 @@
       ],
       "golden": true
     },
+    "chart corpus": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_chart.cpp",
+          "calls": [
+            "chart::readCorpusManifest(",
+            "chart::runCorpus("
+          ]
+        }
+      ]
+    },
+    "chart manifest": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_chart.cpp",
+          "calls": [
+            "chart::scanCorpus(",
+            "chart::fillBuildDates("
+          ]
+        }
+      ]
+    },
+    "chart parity": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_chart.cpp",
+          "calls": [
+            "chart::readManifest(",
+            "chart::runParity("
+          ]
+        }
+      ]
+    },
     "consent record": {
       "kind": "seam",
       "seam": "ws::recordSongConsent + ws::findSongConsent + ConsentStoreFile provider grants (src/workspace/consent_store.cpp): the one per-user consent store; the studio window reaches it through the Qt ConsentStore facade (src/qt/consent.cpp)",
