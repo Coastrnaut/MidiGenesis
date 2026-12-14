@@ -35,6 +35,9 @@ RollResizeBar::RollResizeBar(LayeredRollWidget* roll, QWidget* parent) : QWidget
         b->setText(s.text);
         b->setArrowType(s.steps < 0 ? Qt::LeftArrow : Qt::RightArrow);
         b->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+        // The arrow no taller than the text, so these buttons are as tall as the other tools and the bar fits the tab row
+        // (MG-2495 FR-004) without going below their minimum size.
+        if (const int h = b->fontMetrics().height(); h < b->iconSize().height()) b->setIconSize(QSize(h, h));
         b->setAutoRaise(true);
         b->setAccessibleName(s.name);
         b->setAccessibleDescription(s.tip);
