@@ -2,6 +2,7 @@
 // competing controllers are reported, and the report says what each lane really holds.
 #include "mg_test_main.h"
 #include "mg_temp_dir.h"
+#include <algorithm>
 #include <cstdio>
 #include <filesystem>
 #include <random>
@@ -152,7 +153,11 @@ int lossesAreNamed() {
     const auto& lines = r.value().notes;
     CHECK(anyHas(lines, "1 notes end early, because another part of the lane plays the same key again"));
     CHECK(anyHas(lines, "the pitch bend and parameter numbers of part 2 \"GTR L OPEN\" is not written (3 events)"));
-    CHECK(anyHas(lines, "part 1 decides the volume of every part"));
+    // the whole sentence, as the line ends with it (both of its moving courses, joined in plain English: MG-3540 amendment 002)
+    CHECK(std::any_of(lines.begin(), lines.end(), [](const std::string& l) {
+        const std::string sentence = ": part 1 decides the pitch bend and parameter numbers and the volume of every part of the lane";
+        return l.size() >= sentence.size() && l.compare(l.size() - sentence.size(), sentence.size(), sentence) == 0;
+    }));
     CHECK(anyHas(lines, "the bank select and program of part 2 \"GTR L OPEN\" is not written (2 events), because part 1 decides it"));
     for (const auto& e : trackOf(r.value(), 12).controls) CHECK(!(e.type == ControlType::ControlChange && (e.a == 6 || e.a >= 100)));
 

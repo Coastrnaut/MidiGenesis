@@ -1,7 +1,10 @@
 // MG-1109 evolution.scoped_request: the scoped paid request builder (study400 3.3 tests 2, 4 and 11, the T_S and T_W
 // goldens, the repair-text equality). Offline: two synthetic dev briefs, no provider, no transport, no workspace.
 //   scoped_request_test <repo root>            check
-//   scoped_request_test <repo root> --write    (re)write the goldens under tests/fixtures/scoped (review the diff)
+//   scoped_request_test <repo root> --write    write the goldens of kGoldenVersion under tests/fixtures/scoped (review the diff)
+// Golden versions: a change of the template writes a NEW version beside the old files, which stay with their pins.
+// v1 = T_S.golden ... (MG-1109); v2 = T_S.v2.golden ... (system turn after the MGL language revisions MG-1393..1409,
+// MG-1465, MG-1478, MG-1519 and the shorter model reference rules of the gate f52ec5600 fix).
 #include "midigenesis/core/project.h"
 #include "midigenesis/evolution/comparative_benchmark.h"
 #include "midigenesis/evolution/scoped_request.h"
@@ -92,6 +95,7 @@ MG_TEST_MAIN_ARGS(scoped_request_test, int argc, char** argv) {
     const std::string root = argv[1];
     const bool write = argc > 2 && std::string(argv[2]) == "--write";
     const std::string gdir = root + "/tests/fixtures/scoped/";
+    const std::string kGoldenVersion = ".v2";  // "" was v1
     auto b1 = loadDev(root, "b1"), b2 = loadDev(root, "b2");
     check(b1.has_value() && b2.has_value(), "the two dev briefs load, compile and give a scope payload");
     if (!b1 || !b2) return 1;
@@ -106,19 +110,19 @@ MG_TEST_MAIN_ARGS(scoped_request_test, int argc, char** argv) {
     const auto& W = w1.value();
 
     if (write) {
-        writeFile(gdir + "T_S.golden", S.templateBytes);
-        writeFile(gdir + "T_W.golden", W.templateBytes);
-        writeFile(gdir + "T_S.sha256", S.requestTemplateSha256 + "\n");
-        writeFile(gdir + "T_W.sha256", W.requestTemplateSha256 + "\n");
+        writeFile(gdir + "T_S" + kGoldenVersion + ".golden", S.templateBytes);
+        writeFile(gdir + "T_W" + kGoldenVersion + ".golden", W.templateBytes);
+        writeFile(gdir + "T_S" + kGoldenVersion + ".sha256", S.requestTemplateSha256 + "\n");
+        writeFile(gdir + "T_W" + kGoldenVersion + ".sha256", W.requestTemplateSha256 + "\n");
         std::printf("scoped_request_test: goldens written\n");
         return 0;
     }
 
     // test 2 (S part) and test 11: golden, determinism, one template for both briefs
-    const std::string ts = readFile(gdir + "T_S.golden"), tw = readFile(gdir + "T_W.golden");
+    const std::string ts = readFile(gdir + "T_S" + kGoldenVersion + ".golden"), tw = readFile(gdir + "T_W" + kGoldenVersion + ".golden");
     check(S.templateBytes == ts, "S template bytes of b1 equal the T_S golden");
     check(s2.value().templateBytes == ts, "S template bytes of b2 equal the T_S golden");
-    check(S.requestTemplateSha256 == sha256Hex(ts) && readFile(gdir + "T_S.sha256") == S.requestTemplateSha256 + "\n",
+    check(S.requestTemplateSha256 == sha256Hex(ts) && readFile(gdir + "T_S" + kGoldenVersion + ".sha256") == S.requestTemplateSha256 + "\n",
           "request_template_sha256 of S is the recorded T_S sha256");
     check(S.firstRequestBytes == s1b.value().firstRequestBytes && S.firstRequestSha256 == s1b.value().firstRequestSha256,
           "the same brief builds the same bytes twice");
@@ -156,7 +160,7 @@ MG_TEST_MAIN_ARGS(scoped_request_test, int argc, char** argv) {
           "the lock-refusal line is part of T_S and absent from T_W");
 
     // test 2 (W part) and test 4: W = S without scope
-    check(W.templateBytes == tw && W.requestTemplateSha256 == sha256Hex(tw) && readFile(gdir + "T_W.sha256") == W.requestTemplateSha256 + "\n",
+    check(W.templateBytes == tw && W.requestTemplateSha256 == sha256Hex(tw) && readFile(gdir + "T_W" + kGoldenVersion + ".sha256") == W.requestTemplateSha256 + "\n",
           "W template bytes equal the T_W golden and its recorded sha256");
     {
         std::string l1 = firstLine(ts);

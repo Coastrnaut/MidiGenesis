@@ -134,7 +134,15 @@ MG_TEST_MAIN(verse_theme_reuse_check) {
 
     // 6. restatement over different chords.
     {
-        const Context fx = catalogFixtureContext();
+        // The catalog fixture (D minor, i-VI-III-VII) changes chord every bar, so bars 1-4 and 5-8 would hold the same chords.
+        // This case holds each chord for two bars: i in bars 1-2, VI in 3-4, III (F major) in 5-6, VII in 7-8.
+        Context fx = catalogFixtureContext();
+        const std::vector<ChordEvent> perBar = fx.chords;
+        for (std::size_t b = 0; b < fx.chords.size(); ++b) {
+            fx.chords[b] = perBar[b / 2];
+            fx.chords[b].start = perBar[b].start;
+            fx.chords[b].duration = perBar[b].duration;
+        }
         const Tick beat = fx.beatTicks(0);
         std::vector<Note> line;
         // bars 1-4 (0-based 0-3): beat 1 and 3 chord tones of i (D F A) and VI (Bb D F); beats 2 and 4 passing tones.

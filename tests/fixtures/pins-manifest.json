@@ -6064,6 +6064,16 @@
       "why": "chore C48-2 runtime pin sets: outputs of cli.r6_studio_analyze_seeds, cli.r6_studio_analyze_composite and cli.r7_seam_table that differ on that C runtime from the Windows file of the same path (floating point only; smf, notes and score hashes compare equal)"
     },
     {
+      "path": "tests/fixtures/runtime-pins/glibc-2.43/goldens/tests/fixtures/r6_registry_report/legacy_analyze_all_planted.json",
+      "class": "behaviour",
+      "count": 4,
+      "property_check": {
+        "test": "core.r7_stats_runtime_pins",
+        "what": "every decision and every hash other than content_hash equals the Windows golden; floats within 4 ULP or 1e-12 relative"
+      },
+      "why": "chore C48-2 runtime pin sets: the studio analyze seeds and composite outputs and the seam table output that differ on that C runtime from the Windows file of the same path (floating point only; smf, notes and score hashes compare equal)"
+    },
+    {
       "path": "tests/fixtures/runtime-pins/glibc-2.43/goldens/tests/fixtures/r6_registry_report/legacy_analyze_all_tempo_key_changes.json",
       "class": "behaviour",
       "count": 10,
@@ -6278,6 +6288,42 @@
         "309f9ae854b01cf5609b401160c9e6b012df7a2c40fc105ab81c1a0ac969c8e9"
       ],
       "why": "MG-1109 scoped request goldens: T_S and T_W are the blanked first-request and repair template bytes of the builder (src/evolution/scoped_request.cpp) and their sha256; evolution.scoped_request rebuilds them from the dev briefs and compares byte for byte, so a change needs regenerated goldens with a reason (scoped_request_test --write), never an edit in place"
+    },
+    {
+      "path": "tests/fixtures/scoped/T_S.v2.golden",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "a5caea402830f7fb29e041467612bb32ab7a9844cfef075a0648d807a0532527"
+      ],
+      "why": "MG-1109 scoped request goldens, version 2 (evolution.scoped_request reads the .v2 files; v1 files and pins kept): only the system_sha256 of the template changes, because the system turn embeds the MGL model reference, which changed with the MGL language revisions MG-1393..1409, MG-1465, MG-1478 and MG-1519 and the shorter model reference rules of the gate f52ec5600 fix; written by scoped_request_test --write, never an edit in place"
+    },
+    {
+      "path": "tests/fixtures/scoped/T_S.v2.sha256",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "2b964aa403dd7b4a3c67b16325048c0b13493a89bc20b4b5657992a6d4341a41"
+      ],
+      "why": "MG-1109 scoped request goldens, version 2 (evolution.scoped_request reads the .v2 files; v1 files and pins kept): only the system_sha256 of the template changes, because the system turn embeds the MGL model reference, which changed with the MGL language revisions MG-1393..1409, MG-1465, MG-1478 and MG-1519 and the shorter model reference rules of the gate f52ec5600 fix; written by scoped_request_test --write, never an edit in place"
+    },
+    {
+      "path": "tests/fixtures/scoped/T_W.v2.golden",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "a5caea402830f7fb29e041467612bb32ab7a9844cfef075a0648d807a0532527"
+      ],
+      "why": "MG-1109 scoped request goldens, version 2 (evolution.scoped_request reads the .v2 files; v1 files and pins kept): only the system_sha256 of the template changes, because the system turn embeds the MGL model reference, which changed with the MGL language revisions MG-1393..1409, MG-1465, MG-1478 and MG-1519 and the shorter model reference rules of the gate f52ec5600 fix; written by scoped_request_test --write, never an edit in place"
+    },
+    {
+      "path": "tests/fixtures/scoped/T_W.v2.sha256",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "9c884bad127338db045067884cfb48d849297c44b9b854d88486d950f099a83e"
+      ],
+      "why": "MG-1109 scoped request goldens, version 2 (evolution.scoped_request reads the .v2 files; v1 files and pins kept): only the system_sha256 of the template changes, because the system turn embeds the MGL model reference, which changed with the MGL language revisions MG-1393..1409, MG-1465, MG-1478 and MG-1519 and the shorter model reference rules of the gate f52ec5600 fix; written by scoped_request_test --write, never an edit in place"
     },
     {
       "path": "tests/fixtures/style-bands/literature/C13.json",
@@ -6726,7 +6772,7 @@
     {
       "path": "tests/governance/r8/resources_digests.cmake",
       "class": "determinism",
-      "count": 19,
+      "count": 20,
       "values": [
         "13e81e20dc747eb31378a55d35ee3432b9fe4eb0f4ac5730293b2e7dcb9a8b53",
         "2a8415d7621f8716ef0437d65b7100acdc2987e43f3b2b6fe0a2ff0690b5a98e",
@@ -6736,6 +6782,7 @@
         "6c0a4248de316025df8084aff3812aff299e2b73b7c12d5c89f537818eb1a093",
         "728471a2c9880b17ece9010edc1ff23fa054a22bea556d231c8958a4f88fd69f",
         "7b5af6da60dcaff995c3f50dfc0f6017ede29f1d03be1f34c7e42d1ba6e77d30",
+        "7c5f3aba729f234f2d410922622dbf28aee59d31deca46466a7cd00045d6a166",
         "9d926eb0fbcc7fffcefd3fb61e0cb27635375df20736a052763b47dd1a8425c7",
         "a555b0ff447e6e167c4b65ef477ca982dd931e3acfc6042a07f3b5ee16e9d9b6",
         "b301da4651f8b0ed0d089343e2fc74ef9ff9d5ee17d3ad9cbbce224a3598f0eb",
@@ -6748,7 +6795,7 @@
         "efa64ca91e7b2fcc54050e790f451476198dab36db5c5967cf2e4f6be56966bd",
         "f19bb2349f2da46c1a06197eafd12d21d91ecbe6b5f440e24b252d7a983dc819"
       ],
-      "why": "MG-1018 canonical resources tree: SHA-256 (CRLF folded to LF) of each resource file taken before the move; the moved files under resources/ must keep these bytes, a value never changes in place; re-pinned in the first gate-prep fix (PM ruling 2026-12-14): resources/ux/ia-catalogue.json gained MG-3549's Edit > Tuning menu action, the earlier value is kept beside the new one"
+      "why": "MG-1018 canonical resources tree: SHA-256 (CRLF folded to LF) of each resource file taken before the move; the moved files under resources/ must keep these bytes, a value never changes in place; re-pinned in the first gate-prep fix (PM ruling 2026-12-14): resources/ux/ia-catalogue.json gained MG-3549's Edit > Tuning menu action, the earlier value is kept beside the new one; re-pinned again in fix round 2 (2026-12-14): items of the Tuning, Add a drum row and Set velocity dialogs (MG-3549, MG-1503, MG-1556), earlier values kept"
     },
     {
       "path": "tests/governance/repo_structure/python_exceptions.tsv",
@@ -17513,6 +17560,24 @@
       "class": "input",
       "count": 1,
       "why": "a zero revision id used as a stale-revision input"
+    },
+    {
+      "path": "tests/unit/test_mutation_recorded_songs.cpp",
+      "class": "determinism",
+      "count": 10,
+      "values": [
+        "0fd91ced620629de148e8f59c4d6236524a76c96eb66808deb3afe93f4ee1177",
+        "127931ce9258c1404f4a396db6cddae3c4bcf7fec35770decebaf6ce313a89f0",
+        "170b7f31740e94fcff1b8ca5170e42822743bad1ac2f922d40b316d002f6138c",
+        "3d692819cf5dc73fcc52aedd9aac35e06bf4f212582cf400612bdfc24030bab2",
+        "47c4a92970582d34f40e47f6d58f286f736c2ebc737fb9de9ea0a776f52e4fc0",
+        "92e138c7dadd20f5d6ebe377ccca16f3244700abdddf66bd720e2df5bb899e5c",
+        "bac6400a586472e15c98fa411d91506ca0c566ae804fe0413fbe21ad830de8fe",
+        "bb6f20b9ef783f7392a18376db0f74ce409442cf1b3936a82f90fd20b9fb64fc",
+        "e256488660cad1f8e20abdcf89bbc708125cea9412e872869c57f25528038366",
+        "e7b44ebf6ae68e00e62446d51fc32ab043880cffb0c4a596c45c0920546ceffa"
+      ],
+      "why": "MG-1507 T015: note hashes of ten mutation operators recorded at c1d3f0447, the code before the operators changed (command in the file header); a change needs a new recording with a reason, never an edit in place"
     },
     {
       "path": "tests/unit/test_project.cpp",

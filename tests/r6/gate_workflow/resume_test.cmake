@@ -82,8 +82,8 @@ run("${R}" rc out "${CMAKE_CTEST_COMMAND}" --preset gate -N)
 string(REGEX MATCHALL "Test +#[0-9]+: [^\r\n]+" listed "${out}")
 string(REGEX REPLACE "Test +#[0-9]+: " "" listed "${listed}")
 string(REPLACE ";" "," listed "${listed}")
-check("listed STREQUAL \"gate.prepare,gate.configure,gate.build-release,gate.test-release,gate.core-configure,gate.core-build-release,gate.core-test-release\""
-      "default workflow lists the six owner steps in order (no Debug): ${listed}")
+check("listed STREQUAL \"gate.prepare,gate.configure,gate.build-release,gate.test-product\""
+      "default workflow lists the three fast-gate steps in order (owner decision 96): ${listed}")
 check("NOT EXISTS \"${R}/.autonomy\"" "listing the steps runs nothing")
 
 set(ENV{MG_GATE_STEPS} "pass-probe,no-such-step")

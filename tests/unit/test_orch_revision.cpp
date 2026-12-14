@@ -360,6 +360,7 @@ void TestOrchRevision::rejectsPlantedVariants() {
 
     // write the window once, so that the song holds exactly what the engine writes there
     mgl::Transaction regenerate;
+    regenerate.baseRevision = mgl::revisionOf(song);  // a patch names the version it was prepared against
     mgl::TxOp op;
     op.kind = mgl::TxOpKind::RegeneratePhrase;
     op.track = "BASS";

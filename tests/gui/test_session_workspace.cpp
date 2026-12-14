@@ -48,6 +48,7 @@ private slots:
     void panelRecreationKeepsSession();
     void reopenRestoresAndApprovesExactly();
     void restoredProposalStaleAfterEdit();
+    void staleHarmonyNamed_data();
     void staleHarmonyNamed();
 };
 
@@ -185,8 +186,16 @@ void TestSessionWorkspace::restoredProposalStaleAfterEdit() {
 }
 
 // MG-1623: chords rewritten after the session prepared its changes are named when a change of notes is approved, in the
-// running session and after a restore; nothing is applied. A title edit alone gives no harmony warning.
+// running session and after a restore; nothing is applied. A title edit alone gives no harmony warning. Run on a song with no
+// chords yet (the session's usual start) and on one whose chords were written before the session (C under all eight bars).
+void TestSessionWorkspace::staleHarmonyNamed_data() {
+    QTest::addColumn<bool>("chordsBefore");
+    QTest::newRow("song without chords") << false;
+    QTest::newRow("song with chords") << true;
+}
+
 void TestSessionWorkspace::staleHarmonyNamed() {
+    QFETCH(bool, chordsBefore);
     QTemporaryDir dir;
     const QString words = QStringLiteral("The harmony under this part changed after it was prepared: chords bars");
     // Approves every open change once; true when all are refused as stale and at least one names changed chords.
@@ -201,7 +210,16 @@ void TestSessionWorkspace::staleHarmonyNamed() {
         }
         return doc.revisionToken() == head;
     };
-    auto rewriteChords = [](Composition& c) -> Status {
+    bool hadChords = false;  // the rewrite met chords already in the song
+    auto rewriteChords = [&hadChords](Composition& c) -> Status {
+        hadChords = !c.chords.empty();
+        // The session prepares its parts on the compiled plan and the song stays empty, so the song may have no chords yet:
+        // then Eb is written under all eight bars, which also changes the harmony under every prepared part.
+        if (c.chords.empty()) {
+            ChordEvent all;
+            all.duration = c.timeMap.barToTick(8);
+            c.chords.push_back(all);
+        }
         for (auto& ch : c.chords) {
             ch.symbol = "Eb";
             ch.root = 3;
@@ -213,6 +231,16 @@ void TestSessionWorkspace::staleHarmonyNamed() {
     {
         StudioDocument doc;
         QVERIFY(doc.attachWorkspace(dir.path()).ok());
+        if (chordsBefore)
+            QVERIFY(doc.apply("chords before", [](Composition& c) {
+                ChordEvent all;
+                all.duration = c.timeMap.barToTick(8);
+                all.symbol = "C";
+                all.root = 0;
+                all.pitchClasses = {0, 4, 7};
+                c.chords = {all};
+                return okStatus();
+            }));
         ComposerSessionService svc(&doc);
         svc.setPlanSupplier([] { return QString::fromUtf8(kPlan); });
         QVERIFY(svc.startFromPlan({}));
@@ -229,6 +257,7 @@ void TestSessionWorkspace::staleHarmonyNamed() {
         QVERIFY(refusedAndNamed(svc, doc, named));
         QVERIFY(!named);
         QVERIFY(doc.apply("chords", rewriteChords));
+        QCOMPARE(hadChords, chordsBefore);
         QVERIFY(refusedAndNamed(svc, doc, named));
         QVERIFY(named);
     }

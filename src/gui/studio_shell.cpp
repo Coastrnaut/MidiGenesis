@@ -70,12 +70,11 @@
 #include <QMenu>
 #include <QMenuBar>
 #include <QPushButton>
-#include <QResizeEvent>
 #include <QSettings>
-#include <QShowEvent>
 #include <QSplitter>
 #include <QStackedWidget>
 #include <QStatusBar>
+#include <QStyle>
 #include <QTabBar>
 #include <QTabWidget>
 #include <QVBoxLayout>
@@ -121,6 +120,65 @@ using shell::CommandSource;
 using shell::Workspace;
 
 namespace {
+// MG-2495 / MAC-R8-025: the roll's resize bar sits in the tab row and is kept within the tab bar's height (FR-004). On
+// macOS the tab bar does not grow with the text size, so at 200 % its tools were cut (26 of 31 px). This tab bar is at
+// least as tall as the corner widget's minimum plus the frame overlap; where it is tall enough already (Windows), its
+// size is unchanged.
+class CornerFitTabBar final : public QTabBar {
+public:
+    using QTabBar::QTabBar;
+    QSize sizeHint() const override { return fit(QTabBar::sizeHint()); }
+    QSize minimumSizeHint() const override { return fit(QTabBar::minimumSizeHint()); }
+
+private:
+    QSize fit(QSize s) const {
+        auto* tabs = qobject_cast<QTabWidget*>(parentWidget());
+        if (QWidget* corner = tabs ? tabs->cornerWidget(Qt::TopRightCorner) : nullptr) {
+            const int overlap = style()->pixelMetric(QStyle::PM_TabBarBaseOverlap, nullptr, tabs);
+            s.setHeight(std::max(s.height(), corner->minimumSizeHint().height() + overlap));
+        }
+        return s;
+    }
+};
+
+// The edit tabs with that tab bar (QTabWidget::setTabBar is protected and must come before any tab is added).
+class EditTabs final : public QTabWidget {
+public:
+    explicit EditTabs(QWidget* parent) : QTabWidget(parent) {
+        auto* bar = new CornerFitTabBar(this);
+        bar->setObjectName(QStringLiteral("editViewsTabBar"));
+        setTabBar(bar);
+    }
+
+protected:
+    // The bar's tools get their font (text size) after the shell is built, so the corner's maximum height follows the
+    // tab bar after every layout, font or style change instead of only the value set at construction.
+    bool event(QEvent* e) override {
+        const bool done = QTabWidget::event(e);
+        switch (e->type()) {
+        case QEvent::LayoutRequest:
+        case QEvent::FontChange:
+        case QEvent::StyleChange:
+        case QEvent::Show:
+            fitCorner();
+            break;
+        default:
+            break;
+        }
+        return done;
+    }
+
+private:
+    void fitCorner() {
+        QWidget* corner = cornerWidget(Qt::TopRightCorner);
+        if (!corner) return;
+        tabBar()->updateGeometry();
+        const int overlap = style()->pixelMetric(QStyle::PM_TabBarBaseOverlap, nullptr, this);
+        const int h = std::max(1, tabBar()->sizeHint().height() - overlap);
+        if (corner->maximumHeight() != h) corner->setMaximumHeight(h);
+    }
+};
+
 // MG-1076 FR-005: a scroll area whose minimum height is one row of its content (the given control plus the
 // content's margins), so a focused control in it can always be scrolled fully into view at any text size.
 class RowScrollArea : public QScrollArea {
@@ -175,69 +233,6 @@ QDockWidget* shellDock(QMainWindow* w, QWidget* content, const QString& title, c
 CommandSource triggerSource() {
     return qobject_cast<QMenu*>(QApplication::activePopupWidget()) ? CommandSource::Menu : CommandSource::Shortcut;
 }
-
-// MG-2495 / MAC-R8-025: a corner widget of a QTabWidget is laid out in the tab row, and on macOS the style places it one
-// pixel above the tab widget and one pixel lower than the tab bar, which cut the resize bar's arrow buttons. After each
-// layout the edit tabs check the corner widget: if it is lower than its minimum size, the tab bar asks for that much more
-// height, and a corner above the top edge is moved down to it. Where the corner widget fits already (Windows), nothing
-// changes.
-class CornerFitTabBar final : public QTabBar {
-public:
-    using QTabBar::QTabBar;
-    void setAtLeast(int h) {
-        if (h <= atLeast_) return;
-        atLeast_ = h;
-        updateGeometry();
-    }
-    QSize sizeHint() const override {
-        QSize s = QTabBar::sizeHint();
-        s.setHeight(std::max(s.height(), atLeast_));
-        return s;
-    }
-    QSize minimumSizeHint() const override {
-        QSize s = QTabBar::minimumSizeHint();
-        s.setHeight(std::max(s.height(), atLeast_));
-        return s;
-    }
-
-private:
-    int atLeast_ = 0;
-};
-
-class EditTabs final : public QTabWidget {
-public:
-    explicit EditTabs(QWidget* parent) : QTabWidget(parent), bar_(new CornerFitTabBar(this)) {
-        bar_->setObjectName(QStringLiteral("editViewsTabBar"));
-        bar_->setDrawBase(false);  // as QTabWidget sets up its own tab bar
-        setTabBar(bar_);
-    }
-
-protected:
-    bool event(QEvent* e) override {
-        const bool done = QTabWidget::event(e);
-        if (e->type() == QEvent::LayoutRequest) fitCorner();
-        return done;
-    }
-    void resizeEvent(QResizeEvent* e) override {
-        QTabWidget::resizeEvent(e);
-        fitCorner();
-    }
-    void showEvent(QShowEvent* e) override {
-        QTabWidget::showEvent(e);
-        fitCorner();
-    }
-
-private:
-    void fitCorner() {
-        QWidget* corner = cornerWidget(Qt::TopRightCorner);
-        if (!corner || !corner->isVisible()) return;
-        const int missing = corner->minimumSizeHint().height() - corner->height();
-        if (missing > 0) bar_->setAtLeast(bar_->height() + missing);
-        if (corner->y() < 0) corner->move(corner->x(), 0);
-    }
-
-    CornerFitTabBar* bar_;
-};
 }  // namespace
 
 StudioShell::StudioShell(MainWindow* window) : QObject(window), w_(window) {
@@ -550,6 +545,10 @@ QWidget* StudioShell::buildEditPage(QWidget* legacyEditors) {
     // MG-2495: resize with clicks only. In the tab row, so the roll keeps its height; only for the layered roll.
     auto* resizeBar = new RollResizeBar(roll_, editViews_);
     editViews_->setCornerWidget(resizeBar, Qt::TopRightCorner);
+    // The style places the corner widget just above the pane, whose frame overlaps the tab row; a taller bar would start
+    // above the tab widget (FR-004: in the tab row). The tools added later (isolate, snap, more) made it one pixel too tall.
+    const int overlap = editViews_->style()->pixelMetric(QStyle::PM_TabBarBaseOverlap, nullptr, editViews_);
+    resizeBar->setMaximumHeight(std::max(1, editViews_->tabBar()->sizeHint().height() - overlap));
     resizeBar->setVisible(editViews_->currentWidget() == layered);
     connect(editViews_, &QTabWidget::currentChanged, resizeBar, [this, resizeBar, layered] {
         resizeBar->setVisible(editViews_->currentWidget() == layered);

@@ -745,12 +745,16 @@ inline OrderResult checkOrder(const std::vector<Source>& sources, const std::str
         listed[{row.file, row.line}] = row.count;
         if (row.reason == "open-tie") ++r.openTies;
     }
+    // Findings are printed by file and line number (the contract's one line per site), not by the line text the map is keyed by.
+    std::vector<std::tuple<std::string, int, std::string>> findings;
     for (const auto& [key, uses] : found) {
         const auto it = listed.find(key);
         const std::size_t allowed = it == listed.end() ? 0 : static_cast<std::size_t>(it->second);
-        for (std::size_t k = allowed; k < uses.size(); ++k)
-            r.problems.push_back("FINDING " + key.first + ":" + std::to_string(uses[k].line) + " unspecified-order " + uses[k].name);
+        for (std::size_t k = allowed; k < uses.size(); ++k) findings.emplace_back(key.first, uses[k].line, uses[k].name);
     }
+    std::sort(findings.begin(), findings.end());
+    for (const auto& [file, line, name] : findings)
+        r.problems.push_back("FINDING " + file + ":" + std::to_string(line) + " unspecified-order " + name);
     for (const auto& [key, count] : listed) {
         const auto it = found.find(key);
         if (it == found.end() || it->second.size() < static_cast<std::size_t>(count))
