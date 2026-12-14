@@ -312,9 +312,9 @@ void Builder::doSection(std::size_t si, std::set<std::string>& used) {
                 if (c.bar == sp.b && sp.t + c.step * kStep < stop) control(coverLanes(p.part), sp.t + c.step * kStep, c.kind, c.values);
             if (p.pump) {
                 const double pump = *p.pump;
-                const auto beats = py::floorDivInt(stop - sp.t, kStep);
+                const int beats = static_cast<int>(py::floorDivInt(stop - sp.t, kStep));
                 const double vals[4] = {pump, pump + (127 - pump) * .3, pump + (127 - pump) * .8, 127};
-                for (std::int64_t beat = 0; beat < beats; beat += 4)
+                for (int beat = 0; beat < beats; beat += 4)
                     for (int k = 0; k < 4; ++k)
                         for (int li : coverLanes(p.part)) cc(li, sp.t + (beat + k) * kStep, 11, vals[k]);
             }
