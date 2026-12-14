@@ -96,14 +96,16 @@ like `{"schema":"midigenesis.pins","version":1,"pins":{"<strategy id>":<seed>}}`
 ```text
 midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME]
         [--articulations none|keyswitch-basic|cc-basic|MAP.json] [--lanes LANES.json] [--exclude-muted]
-        [--no-program-changes] [--song-marks]
+        [--no-program-changes] [--song-marks] [--clips all|NAME,NAME=FIRST-LAST,...]
 midigenesis midi-export FILE.mid|FILE.mgproj --preview [the same options without --dir and --name]
 ```
 
 `--preview` lists the keyswitches and controller events the export would add, and writes nothing. Without it the command writes `DIR/NAME/` with `NAME.mid`, `stems/NN-<track>.mid`, `stems.json` and `daw_import_checklist.md`, ready to
 drag into a DAW. Missing folders of `DIR` are made, and removed again if the export fails. It never changes the project and never overwrites an existing `DIR/NAME` (exit 3). `--exclude-muted`
 leaves muted tracks out of the song file and the stems. `--no-program-changes` writes no program changes and no bank selects, for tracks
-whose sounds are chosen in the DAW. `studio export --format production` writes the same folder for a stored version of a song. Articulation maps and controller lanes: [production MIDI export](../lab/reference/guides/daw-compatibility.md#production-midi-export-mg-295).
+whose sounds are chosen in the DAW. `--clips all` also writes every section as a clip, `clips/<section>/NN-<track>.mid`; a list names
+sections and bars instead (`--clips "chorus 2,hook=9-12"`, bars from 1). A section name that comes twice gets a number from 2 on. An unknown name
+exits 5 and lists the names, an empty item exits 2; `--preview` lists the clips too. `studio export --format production` writes the same folder for a stored version of a song. Articulation maps and controller lanes: [production MIDI export](../lab/reference/guides/daw-compatibility.md#production-midi-export-mg-295).
 
 Change note (MG-878, 2026-12-06): an input file that cannot be read (missing, not a file, no access) exits 3 (I/O), as
 for `analyze`; it exited 4 before. A file that is read but is not a song still exits 4.

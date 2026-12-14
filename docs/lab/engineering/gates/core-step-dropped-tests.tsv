@@ -213,6 +213,7 @@ cli.mgl_validate_parse_error	same test, same sources, runs in test-release	yes
 cli.mgl_validate_semantic_error	same test, same sources, runs in test-release	yes
 cli.midi_export	same test, same sources, runs in test-release	yes
 cli.midi_export.articulation_preview_matches	same test, same sources, runs in test-release	yes
+cli.midi_export.clips	same test, same sources, runs in test-release	yes
 cli.midi_export.creates_folders	same test, same sources, runs in test-release	yes
 cli.midi_export.exclude_muted_song_file	same test, same sources, runs in test-release	yes
 cli.midi_export.no_program_changes	same test, same sources, runs in test-release	yes
