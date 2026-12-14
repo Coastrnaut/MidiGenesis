@@ -38,7 +38,7 @@
     "action:actionExportArchive": "none:backup",
     "action:actionExportAssistant": "planned:MG-691",
     "action:actionExportBundle": "studio:export",
-    "action:actionExportPlannedMidi": "planned:MG-691",
+    "action:actionExportPlannedMidi": "studio:export",
     "action:actionExportProductionMidi": "planned:MG-691",
     "action:actionExtensions": "none:extension",
     "action:actionFocusEditor": "none:view",
