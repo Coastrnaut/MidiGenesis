@@ -38,6 +38,7 @@
 #include "midigenesis/orchestration/lock_check.h"
 #include "midigenesis/evolution/campaign.h"
 #include "midigenesis/export/ab_loudness.h"
+#include "midigenesis/export/export_planned.h"
 #include "midigenesis/export/loop_audition.h"
 #include "midigenesis/export/musicxml_import.h"
 #include "midigenesis/export/package.h"
@@ -94,7 +95,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"validate", {{}, {"lenient"}}},
         {"analyze", {{"weights", "brief"}, {"all"}}},
         {"render", {{"out", "ab", "out-b", "loop-bars", "lead-in", "lead-out", "passes", "transpose"}, {"match-loudness"}}},
-        {"export", {{"dir", "name"}, {"no-audio", "replace", "format-0", "chord-symbols", "exclude-muted", "song-marks"}}},
+        {"export", {{"dir", "name", "out", "ports"}, {"no-audio", "replace", "format-0", "chord-symbols", "exclude-muted", "song-marks", "no-source-routes"}}},
         {"av", {{"dir", "name", "fps"}, {}}},
         {"midi-export", {{"dir", "name", "articulations", "lanes", "clips"}, {"exclude-muted", "preview", "no-program-changes", "song-marks"}}},
         {"shape", {{"track", "strategy", "seed", "out"}, {"tempo-map", "pedal", "expression"}}},
@@ -139,6 +140,7 @@ int usage() {
                  "  midigenesis render A.mgproj --ab B.mgproj --out A.wav --out-b B.wav [--match-loudness]   (two versions to compare; matching turns the louder one down)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav --loop-bars A-B [--lead-in N] [--lead-out N] [--passes N] [--transpose N]   (a loop; the lead-in plays once, the file is not changed)\n"
                  "  midigenesis export FILE.mgproj --dir DIR [--name NAME] [--no-audio] [--replace] [--format-0] [--chord-symbols] [--exclude-muted] [--song-marks]\n"
+                 "  midigenesis export FILE.mid|FILE.mgproj --out OUT.mid [--ports N] [--no-source-routes]   (MIDI only; lanes placed by the channel plan, OUT-portN.mid per port)\n"
                  "  midigenesis av FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--fps N]   (audiovisual package + visual feed)\n"
                  "  midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--articulations none|keyswitch-basic|cc-basic|MAP.json] [--lanes LANES.json] [--exclude-muted] [--no-program-changes] [--song-marks] [--clips all|NAME,NAME=FIRST-LAST,...]\n"
                  "  midigenesis midi-export FILE.mid|FILE.mgproj --preview [--articulations ...] [--lanes LANES.json] [--exclude-muted] [--no-program-changes] [--clips ...]   (lists what would be added; writes nothing)\n"
@@ -772,7 +774,41 @@ int cmdScoreCheck(const Args& a) {
     return 0;
 }
 
+// MG-3591: `export FILE --out OUT.mid [--ports N] [--no-source-routes]` writes the song as MIDI through the channel plan
+// (export/export_planned.h): every lane gets a port and channel, compatible lanes share, and a song that needs more ports
+// than allowed is refused with export.channels.needs_ports before anything is written. One file per used port, named
+// OUT-port<N>.mid when more than one is used. The report goes to stdout.
+int cmdExportPlanned(const Args& a) {
+    if (a.has("dir") || a.has("name")) return fail(2, "--out writes MIDI files only; it goes without --dir and --name");
+    for (const char* k : {"no-audio", "replace", "format-0", "chord-symbols", "exclude-muted", "song-marks"})
+        if (a.has(k)) return fail(2, std::string("--") + k + " belongs to the bundle export (--dir), not to --out");
+    if (a.get("out").empty()) return usage();
+    if (sameFile(a.get("out"), a.positional[0])) return fail(2, "--out names the input file: " + a.get("out"));
+    exporter::PlannedExportOptions po;
+    if (a.has("ports")) {
+        const std::string v = a.get("ports");
+        if (v.empty() || v.size() > 2 || v.find_first_not_of("0123456789") != std::string::npos || std::stoi(v) < 1 || std::stoi(v) > 32)
+            return fail(2, "--ports must be an integer in 1..32");
+        po.ports = std::stoi(v);
+    }
+    if (a.has("no-source-routes")) po.keepSourceRoutes = false;
+    auto c = loadAny(a.positional[0]);
+    if (!c) return fail(c.error().code.rfind("io.", 0) == 0 ? 3 : 4, c.error().message);
+    const auto planned = exporter::exportMidiPlanned(c.value(), a.get("out"), po);
+    if (!planned) return fail(5, "[" + planned.error().code + "] " + planned.error().message);
+    for (const auto& f : planned.value().files) {
+        auto st = midi::writeFileAtomic(f.name, f.bytes);
+        if (!st) return fail(3, st.error().message);
+        exporter::printMidiExportReport(std::cerr, pathToUtf8(pathFromUtf8(f.name).filename()), f.midiReport);
+    }
+    for (const auto& line : exporter::plannedExportReportLines(planned.value())) std::cout << line << "\n";
+    for (const auto& f : planned.value().files) std::cout << "wrote " << f.name << " sha256=" << f.sha256 << "\n";
+    return 0;
+}
+
 int cmdExport(const Args& a) {
+    if (a.positional.size() == 1 && a.has("out")) return cmdExportPlanned(a);
+    if (a.has("ports") || a.has("no-source-routes")) return fail(2, "--ports and --no-source-routes go with --out (MIDI export), not with --dir");
     if (a.positional.size() != 1 || !a.has("dir")) return usage();
     auto c = loadAny(a.positional[0]);
     if (!c) return fail(4, c.error().message);
