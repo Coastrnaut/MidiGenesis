@@ -8,7 +8,7 @@ Coverage: `studio` (a studio command does it headless), `planned` (the feature t
 
 | Section | Rows | Coverage |
 |---|---|---|
-| ia | 136 | none 95, planned 15, studio 26 |
+| ia | 137 | none 95, planned 16, studio 26 |
 | legacy | 70 | legacy 45, planned 13, studio 12 |
 | mcp | 84 | mcp 67, planned 7, studio 10 |
 | experiments | 18 | planned 1, studio 17 |
@@ -36,6 +36,7 @@ None.
 | action:actionExportArchive | action | Export portable archive | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
 | action:actionExportAssistant | action | Guided export | planned | MG-691 |
 | action:actionExportBundle | action | Export bundle | studio | export |
+| action:actionExportPlannedMidi | action | Export MIDI file | planned | MG-691 |
 | action:actionExportProductionMidi | action | Export production MIDI | planned | MG-691 |
 | action:actionExtensions | action | Extensions | none | extensions run inside the studio host only |
 | action:actionFocusEditor | action | Focus on editor | none | visual, layout, theme or navigation action of the window; no musical state to script |

@@ -253,6 +253,14 @@
     },
     {
       "coverage": "planned",
+      "id": "action:actionExportPlannedMidi",
+      "kind": "action",
+      "name": "Export MIDI file",
+      "task": "song",
+      "value": "MG-691"
+    },
+    {
+      "coverage": "planned",
       "id": "action:actionExportProductionMidi",
       "kind": "action",
       "name": "Export production MIDI",
@@ -2173,7 +2181,7 @@
       },
       "ia": {
         "none": 95,
-        "planned": 15,
+        "planned": 16,
         "studio": 26
       },
       "legacy": {
@@ -2188,7 +2196,7 @@
       }
     },
     "experiments": 18,
-    "ia": 136,
+    "ia": 137,
     "legacy": 70,
     "mcp": 84,
     "unmapped": 0,
