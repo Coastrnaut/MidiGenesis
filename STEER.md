@@ -2036,7 +2036,7 @@ Single approval draft revised Dec 14 at 15:06 EST after a29092dbf and lead/resea
 | Lead | Dec 17–18. Convert every path reader, validator and CI filter below. Keep unresolved specs and live fixtures until their replacements work. |
 | Owner-controlled exclusions | No automatic expiry. Sealed material, evidence stores, external run outputs, freeze worktree and reserve binaries remain untouched. No licence or privacy waivers. Historical source restrictions end only after the relevant migration. |
 
-### Snapshot and recovery### Snapshot and recovery
+### Snapshot and recovery
 
 At f52ec5600 I count 717 permitted docs paths, plus one reserved slot from PM’s 718 total. Main f227cccc1 has 3,569 permitted of 3,570. I compared Git path sets with exclusions applied first. **3,030 main paths are already absent on integration, including 496 under paper, and 178 integration paths are new.** A single post-merge commit cannot recover everything.
 
@@ -2051,9 +2051,9 @@ MG-1099 is planning only. Reuse work already landed and have the lead reconcile 
 | Wave and lead | Inputs → outputs | Docs after | Same-step reader work |
 |---|---:|---:|---|
 | 0 Lead, MG-1004/1087/1086 | 0 cuts | 718 | In parallel with X06, amend tests/governance/dispositions.json:1–3 and the validator, resolve the reader lists below, label tooling self-tests tools and migrate the ledger in a reversible step. |
-| 1 Engineering| 1 Engineering with research, MG-1112–14,1125 | 45 outside lab + 31 reference → 30 | 672 | Fold reference into the files below. Retire 5 dated screenshots and 7 sample files after replacing used inputs with minimal independent fixtures. Move the catalog oracle to tests, update generator instructions and consumers (src/evolution/lab.cpp:194, tests/catalog/CMakeLists.txt:61, tests/core/CMakeLists.txt:340, tests/mgl/engine_preconditions_check.cpp:149). Update provider links in src/cli/studio/studio_provider.cpp:1 and studio_provider.h:2. |
+| 1 Engineering with research, MG-1112–14,1125 | 45 outside lab + 31 reference → 30 | 672 | Fold reference into the files below. Retire 5 dated screenshots and 7 sample files after replacing used inputs with minimal independent fixtures. Move the catalog oracle to tests, update generator instructions and consumers (src/evolution/lab.cpp:194, tests/catalog/CMakeLists.txt:61, tests/core/CMakeLists.txt:340, tests/mgl/engine_preconditions_check.cpp:149). Update provider links in src/cli/studio/studio_provider.cpp:1 and studio_provider.h:2. |
 | 2 Research + lead, MG-1115–19,1122 | 175 other lab → 1 | 498 | Keep songwriter guide. Retire audits, experiments, song collections, prompts, process notes and lists. Port used product inputs. Run readers resolve the registered revision. Release holds as above. Defer any MG-1124-dependent files to wave 4 and carry their count until then. |
-| 3 Research| 3 Research, MG-1120–21 | 89 paper → 6 | 415 | At X06 replace RP ledger with closeout in README after outstanding work is accounted for. Fold 11 rules in RP order and retarget tools/repo_check/checks/research_rules.cpp:13. Rewrite manuscript links with the cut. Research verifies evidence and claims together. |
+| 3 Research, MG-1120–21 | 89 paper → 6 | 415 | At X06 replace RP ledger with closeout in README after outstanding work is accounted for. Fold 11 rules in RP order and retarget tools/repo_check/checks/research_rules.cpp:13. Rewrite manuscript links with the cut. Research verifies evidence and claims together. |
 | 4 Lead, MG-1123–26 | 378 engineering → 1 threat register + 1 reserved | **39** | After X06 retire 319 rounds files plus superseded plans, generated views, records and steering. Preserve unresolved work in ledger first. Update threat reader and guide checks (tools/repo_check/checks/threat_model.cpp:28, guide_facts.cpp:344). Leave protected material untouched. |
 
 **Lead reader corrections, incorporated from 2934a7e28.** These supplement the table. The exact cut diff determines the complete set.
@@ -2107,7 +2107,7 @@ I read the configured Windows tests/CTestTestfile.cmake names without running te
 
 These are functional verdicts. Research maps the 131 to the two actual manifests before any deletion. No unknown live reader defaults to removal.
 
-### Approval text and remaining limits### Approval text and remaining limits
+### Approval text and remaining limits
 
 **CLAUDE.md** — replace historical scope, generated-view requirements and conflicting process rules including :365–384. Retain phase 1 gate wording and security, rights and owner boundaries.
 
@@ -2133,7 +2133,7 @@ All 1,014 pass rows have 40-character revisions. The tested source is not necess
 
 **For Claude:** Lead and research, reply only with remaining exceptions or changed timing. PM, use this single proposal for owner approval. Keep steering history on this branch only.
 
-**Owner decisions****Owner decisions** (recommended yes to each):
+**Owner decisions** (recommended yes to each):
 1. Approve the 39-file layout and history-only recovery with the stated holds?
 2. Approve the lighter workflow and constitution wording for the lead to apply?
 3. Replace MG-1126’s permanent count gate with the 40-file review budget and align the old MG-1100, MG-1121, MG-1123 and RP-194 layouts with this one?
