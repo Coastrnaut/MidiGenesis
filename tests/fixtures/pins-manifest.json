@@ -1054,6 +1054,81 @@
       "glob": "tests/r6/e*/test_e*.cpp",
       "class": "determinism",
       "why": "MG-976..978 (Round 7 HD/HE) block 8 of the converted entry programs: the sha256 of the LF form of scripts/experiments/frozen.json (check ENN-B8), so a registration change fails before any run of record; frozen.json may never change in place, a new registration needs a new pin with a reason"
+    },
+    {
+      "glob": "tests/fixtures/lab/cycles/*/report.json",
+      "class": "input",
+      "why": "Lab cycle reports (research lab records copied as test fixtures): the sha256 values are provenance of the cycle inputs and outputs they report, inputs of the lab checks, not an output pin of this repository (lead ruling 252: lab pins are input)"
+    },
+    {
+      "glob": "tests/fixtures/lab/promoted.json",
+      "class": "input",
+      "why": "Lab promotion record (research lab record copied as a fixture): sha256 values are provenance of the promoted entries, inputs of the lab checks, not an output pin (lead ruling 252: lab pins are input)"
+    },
+    {
+      "glob": "tests/cli/studio/critique/critique_s5a_check.cpp",
+      "class": "input",
+      "why": "kRequestSha: a planted stand-in (5f repeated) for a sent request body's hash, input of the critique S5a refusal cases, not a pin"
+    },
+    {
+      "glob": "tests/cli/studio_album_links.cmake",
+      "class": "input",
+      "why": "an a9-<64 zeros> album revision token that no album has, input of the album links refusal case, not a pin (as in r6_album_duplicates.cmake)"
+    },
+    {
+      "glob": "tests/cmake/song_index_test.cmake",
+      "class": "determinism",
+      "why": "SHA-256 known-answer vectors (sha256 of 'abc' and of the empty string, FIPS 180-2): the song index hashing must reproduce them byte for byte; they never change"
+    },
+    {
+      "glob": "tests/cmake/x1_census.cmake",
+      "class": "determinism",
+      "why": "MG-1118 BRIEFS_SHA256: pin of tests/fixtures/x1_census/briefs.json, recomputed by the script before any command runs; a changed brief file needs a new pin with a reason"
+    },
+    {
+      "glob": "tests/export/smf_contract/cases.txt",
+      "class": "determinism",
+      "why": "SMF contract clip cases: SHA-256 of the exported clip bytes, recomputed by the SMF contract test; the MIDI writer must keep these bytes (a change adds a new case version)"
+    },
+    {
+      "glob": "tests/fixtures/chart/expected.tsv",
+      "class": "determinism",
+      "why": "MG-3570..3574 delivered MIDI SHA-256 of each chart fixture, recomputed by tests/mgl/chart_expand_check.cpp from the expansion; the fixtures must rebuild to the delivered bytes"
+    },
+    {
+      "glob": "tests/fixtures/r6_corpus_census/x8-results.md",
+      "class": "input",
+      "why": "copy of the research X8 results record: the binary SHA-256 values are provenance of the recorded run, inputs of the corpus census check, not an output pin"
+    },
+    {
+      "glob": "tests/r6/corpus/corpus_census_check.cpp",
+      "class": "determinism",
+      "why": "kX8Sha256: pin of the x8-results.md fixture copy (f84b7340b), recomputed by the corpus census check before it reads the copy"
+    },
+    {
+      "glob": "tests/fixtures/style-bands/literature/C1?.json",
+      "class": "input",
+      "why": "copies of research's literature records C13, C15 and C16 (docs/lab/paper/evidence/literature at a1369a447): their cache_sha256 values are provenance of the cited sources, inputs of governance.r6_style_band_sources, not an output pin"
+    },
+    {
+      "glob": "tests/fixtures/style-bands/literature/pins.json",
+      "class": "determinism",
+      "why": "pins of the three literature record copies (name, commit, sha256), recomputed from the copies by governance.r6_style_band_sources; a new copy adds a new pin"
+    },
+    {
+      "glob": "tests/governance/repo_structure/python_exceptions.tsv",
+      "class": "determinism",
+      "why": "MG-1084 sha256 of the bytes of each historical Python file kept for the record, recomputed by mg_repo_check python-policy; historical files never change in place"
+    },
+    {
+      "glob": "tests/r6/r7/repro_harness.cpp",
+      "class": "determinism",
+      "why": "kRulesSha: the pinned MG-1115 rules hash; the harness recomputes sha256 of the rules command output (RT-070) and of the written document"
+    },
+    {
+      "glob": "tests/resources/generated/*",
+      "class": "input",
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
     }
   ],
   "files": [
