@@ -499,6 +499,32 @@
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
+      "test": "governance.ledger_batch",
+      "invariant": "governance.ledger_batch (batch ledger edits chore): mg_ledger allocate --from-tsv writes a ledger and plan byte-identical to the same rows given to single allocate --apply calls and never writes an append manifest; mg_ledger note --from-tsv writes the ledger that repeated set ID <same state> --note calls write; amend-acceptance refuses passed, gate-recorded and unknown ids and changes only acceptance and notes; any bad row writes nothing",
+      "consumers": [
+        "gate",
+        "ci",
+        "label:governance",
+        "label:ledger_cpp"
+      ],
+      "mutation_group": "planted cases in tests/ledger_cpp/planning/batch.cmake",
+      "disposition": "keep",
+      "reason": "protects the ledger write invariant of the batch commands (same bytes as the single commands, nothing written on any bad row); kept until a test review says otherwise"
+    },
+    {
+      "test": "governance.ledger_crash_safety",
+      "invariant": "governance.ledger_crash_safety (MG-3434): several mg_ledger writers at once all land; a process that dies holding the lock does not block the next one; a failed ledger save gives the plan its old bytes back; a crash leaves the old or the new plan, never a part, and a plan id without a ledger record is reported by validate and allocate with the repair; a program that changes the ledger or the plan while the replace is being tried again keeps its change (Windows); a lock that cannot be created is reported at once; the allocate and note dry runs refuse what --apply refuses; test switches are refused outside a folder of test copies",
+      "consumers": [
+        "gate",
+        "ci",
+        "label:governance",
+        "label:ledger_cpp"
+      ],
+      "mutation_group": "planted cases in tests/ledger_cpp/planning/crash.cmake",
+      "disposition": "keep",
+      "reason": "protects the ledger and the plan against lost records when two runs write at once or a run ends early; kept until a test review says otherwise"
+    },
+    {
       "test": "governance.ledger_extend_negative",
       "invariant": "Fixed expected-output harness for mg_ledger (MG-870; replaces the Python differential harness of MG-837 and MG-838). For every case it builds a scratch copy of the pinned ledger with the case's planted change, runs one mg_ledger command on it and compares a fingerprint of the run with the case's fixture EXPECTED/<ca...",
       "consumers": [
@@ -700,6 +726,28 @@
       "mutation_group": "governance.owner_walkthrough_negative",
       "disposition": "undecided",
       "reason": "checks a document (guide, README, wording, walkthrough or citation text); whether it guards a product invariant or only historical text is decided under MG-1021 (typed data) or MG-1087 (retirement)"
+    },
+    {
+      "test": "governance.portable_math_calls",
+      "invariant": "MG-1246: generator and specialist code calls the bit-reproducible mg::pmath functions, never the platform's sin, cos, tan, log, log2, log10 or sqrt",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.portable_math_calls_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.portable_math_calls_selftest",
+      "invariant": "MG-1246: portable math calls (planted self-test cases of portable-math-calls: direct calls found, comments, strings, member access and pmath:: calls ignored)",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.portable_math_calls_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.protocol",
@@ -3740,32 +3788,6 @@
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
-      "test": "governance.ledger_batch",
-      "invariant": "governance.ledger_batch (batch ledger edits chore): mg_ledger allocate --from-tsv writes a ledger and plan byte-identical to the same rows given to single allocate --apply calls and never writes an append manifest; mg_ledger note --from-tsv writes the ledger that repeated set ID <same state> --note calls write; amend-acceptance refuses passed, gate-recorded and unknown ids and changes only acceptance and notes; any bad row writes nothing",
-      "consumers": [
-        "gate",
-        "ci",
-        "label:governance",
-        "label:ledger_cpp"
-      ],
-      "mutation_group": "planted cases in tests/ledger_cpp/planning/batch.cmake",
-      "disposition": "keep",
-      "reason": "protects the ledger write invariant of the batch commands (same bytes as the single commands, nothing written on any bad row); kept until a test review says otherwise"
-    },
-    {
-      "test": "governance.ledger_crash_safety",
-      "invariant": "governance.ledger_crash_safety (MG-3434): several mg_ledger writers at once all land; a process that dies holding the lock does not block the next one; a failed ledger save gives the plan its old bytes back; a crash leaves the old or the new plan, never a part, and a plan id without a ledger record is reported by validate and allocate with the repair; a program that changes the ledger or the plan while the replace is being tried again keeps its change (Windows); a lock that cannot be created is reported at once; the allocate and note dry runs refuse what --apply refuses; test switches are refused outside a folder of test copies",
-      "consumers": [
-        "gate",
-        "ci",
-        "label:governance",
-        "label:ledger_cpp"
-      ],
-      "mutation_group": "planted cases in tests/ledger_cpp/planning/crash.cmake",
-      "disposition": "keep",
-      "reason": "protects the ledger and the plan against lost records when two runs write at once or a run ends early; kept until a test review says otherwise"
-    },
-    {
       "test": "governance.r8_ledger_four_digit",
       "invariant": "Four-digit MG ids end to end (lead chore 2026-12-09; CTest governance.r8_ledger_four_digit). Planted positive and negative cases on COPIES of this checkout's ledger and plan (MG_LEDGER_PATH, MG_PLAN_PATH; the repository ledger and pages are never written): the Round 8 append path (write/check manifest, dry run with...",
       "consumers": [
@@ -3939,6 +3961,17 @@
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
     },
     {
+      "test": "governance.r8_no_python_selftest",
+      "invariant": "MG-1084: no-Python policy (planted self-test cases of python-policy: Python files, Python test commands, exception list, census agreement, retirement rows)",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_no_python_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
       "test": "governance.r8_oracle_contamination",
       "invariant": "MG-1026 (F08-4): no product or tool build compiles an oracle source and no product or tool source includes an oracle header, except the reasoned entries of oracle_contamination_allow.txt",
       "consumers": [
@@ -3959,17 +3992,6 @@
         "label:governance"
       ],
       "mutation_group": "planted cases in tests/governance/repo_structure/oracle_isolation.cmake",
-      "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
-    },
-    {
-      "test": "governance.r8_no_python_selftest",
-      "invariant": "MG-1084: no-Python policy (planted self-test cases of python-policy: Python files, Python test commands, exception list, census agreement, retirement rows)",
-      "consumers": [
-        "gate",
-        "ci"
-      ],
-      "mutation_group": "governance.r8_no_python_selftest",
       "disposition": "keep",
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
@@ -4622,6 +4644,28 @@
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
+      "test": "governance.removed_pages_in_history",
+      "invariant": "MG-1123: each page the documentation cleanup removed is in the git history with the recorded content",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.removed_pages_selftest",
+      "disposition": "keep",
+      "reason": "the cleanup promises that nothing is lost; this is the proof"
+    },
+    {
+      "test": "governance.removed_pages_selftest",
+      "invariant": "MG-1123: a missing page, other content, a bad id or a missing table fails",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.removed_pages_selftest",
+      "disposition": "keep",
+      "reason": "its planted tables prove that the check can fail"
+    },
+    {
       "test": "governance.repo_check_helpers_shard2",
       "invariant": "Shard 2 of 3 of the mg_repo_check self-test (MAC-TT-1, mg_add_repo_check driver run as `cmake -P`): the three shards together run every helper and subcommand self-test case exactly once",
       "consumers": [
@@ -4655,28 +4699,6 @@
       "reason": "protects a gate and test-honesty invariant (a missing evidence folder is never a pass); kept by default until a review under MG-1021/MG-1087 says otherwise; its own planted listing without the skip code (D2) and the planted exit-1 case (D3) prove it can fail"
     },
     {
-      "test": "governance.removed_pages_in_history",
-      "invariant": "MG-1123: each page the documentation cleanup removed is in the git history with the recorded content",
-      "consumers": [
-        "gate",
-        "ci"
-      ],
-      "mutation_group": "governance.removed_pages_selftest",
-      "disposition": "keep",
-      "reason": "the cleanup promises that nothing is lost; this is the proof"
-    },
-    {
-      "test": "governance.removed_pages_selftest",
-      "invariant": "MG-1123: a missing page, other content, a bad id or a missing table fails",
-      "consumers": [
-        "gate",
-        "ci"
-      ],
-      "mutation_group": "governance.removed_pages_selftest",
-      "disposition": "keep",
-      "reason": "its planted tables prove that the check can fail"
-    },
-    {
       "test": "governance.repo_search_selftest",
       "invariant": "MG-3448: mg_repo_check search reads only files git tracks, never opens or names a holdout path or an API key file, and tells no match from nothing searched",
       "consumers": [
@@ -4686,6 +4708,17 @@
       "mutation_group": "governance.repo_search_selftest",
       "disposition": "keep",
       "reason": "protects the sealed holdout files and the API key files (a safety invariant); its planted trees and its record of every opened file prove it can fail"
+    },
+    {
+      "test": "governance.research_ledger_schema",
+      "invariant": "MG-3444: the research ledger has the fields, ids, status words and parents its schema asks for",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.research_records_selftest",
+      "disposition": "keep",
+      "reason": "protects the research records that the paper and its hand-offs to engineering are built on"
     },
     {
       "test": "governance.research_note_marks",
@@ -4708,17 +4741,6 @@
       "mutation_group": "governance.research_note_marks_selftest",
       "disposition": "keep",
       "reason": "its planted pages prove that the check can fail"
-    },
-    {
-      "test": "governance.research_ledger_schema",
-      "invariant": "MG-3444: the research ledger has the fields, ids, status words and parents its schema asks for",
-      "consumers": [
-        "gate",
-        "ci"
-      ],
-      "mutation_group": "governance.research_records_selftest",
-      "disposition": "keep",
-      "reason": "protects the research records that the paper and its hand-offs to engineering are built on"
     },
     {
       "test": "governance.research_records_selftest",
