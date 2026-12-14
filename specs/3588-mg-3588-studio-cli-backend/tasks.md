@@ -43,7 +43,7 @@
 
 ## Phase 6: Polish
 
-- [ ] T018 Add audit rows for the three new tests in tests/test-audit.tsv and the census/catalogue regeneration the gate checks need
+- [x] T018 Add audit rows for the three new tests in tests/test-audit.tsv and the census/catalogue regeneration the gate checks need
 - [ ] T019 Run the targeted tests of quickstart.md plus `^(governance|docs)\.` and the touched areas (qt, gui, core) through the test token; confirm SC-004's unchanged-path tests pass
 
 ## Dependencies
