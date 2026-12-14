@@ -17451,7 +17451,7 @@
     {
       "path": "tests/resources/generated/engineering/rounds/round6/metric-relations.md",
       "class": "input",
-      "count": 4,
+      "count": 5,
       "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
     },
     {
