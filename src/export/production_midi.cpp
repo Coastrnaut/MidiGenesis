@@ -871,6 +871,161 @@ Result<std::string> articulationPreview(const Composition& c, const ProductionOp
     return o.str();
 }
 
+// ---------------- clips ----------------
+namespace {
+// Two clips whose folders have the same key would share a folder, also where a file system ignores capital letters.
+std::string clipFolderKey(const std::string& name) {
+    std::string key = safeFileName(name);
+    std::transform(key.begin(), key.end(), key.begin(), [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
+    return key;
+}
+std::string trimmed(const std::string& s) {
+    const auto a = s.find_first_not_of(" \t"), b = s.find_last_not_of(" \t");
+    return a == std::string::npos ? std::string() : s.substr(a, b - a + 1);
+}
+// A bar number of at most six digits, or 0.
+int barNumber(const std::string& s) {
+    if (s.empty() || s.size() > 6 || s.find_first_not_of("0123456789") != std::string::npos) return 0;
+    return std::stoi(s);
+}
+// Every requested clip with its bars, ticks and folder, or the first one that cannot be made.
+Result<std::vector<ClipRecord>> resolveClips(const Composition& c, const ProductionOptions& opt) {
+    using R = Result<std::vector<ClipRecord>>;
+    std::vector<ClipRecord> clips;
+    std::set<std::string> folders;
+    const int lastBar = c.totalBars();
+    for (const auto& q : opt.clips) {
+        auto refuse = [&](const std::string& why) { return R::fail("production.clip_range", "clip '" + q.name + "': " + why); };
+        if (q.name.empty()) return refuse("empty name");
+        ClipRecord r;
+        r.name = q.name;
+        r.startBar = q.startBar;
+        r.bars = q.bars;
+        if (!q.section.empty()) {
+            auto sec = std::find_if(c.sections.begin(), c.sections.end(), [&](const Section& x) { return x.label == q.section; });
+            if (sec == c.sections.end()) return refuse("unknown section '" + q.section + "'");
+            r.startBar = sec->startBar + 1;
+            r.bars = sec->bars;
+        }
+        if (r.startBar < 1) return refuse("start bar " + std::to_string(r.startBar) + " is below 1");
+        if (r.bars < 1) return refuse("bar count " + std::to_string(r.bars) + " is below 1");
+        const int last = r.startBar + r.bars - 1;
+        if (last > lastBar)
+            return refuse("bars " + std::to_string(r.startBar) + "-" + std::to_string(last) + " end after the song's last bar " + std::to_string(lastBar));
+        r.folder = safeFileName(q.name);
+        if (!folders.insert(clipFolderKey(q.name)).second) return refuse("duplicate name");
+        r.startTick = c.timeMap.barToTick(r.startBar - 1);
+        r.endTick = c.timeMap.barToTick(r.startBar - 1 + r.bars);
+        r.lengthTicks = r.endTick - r.startTick;
+        clips.push_back(std::move(r));
+    }
+    return clips;
+}
+std::string clipFile(const ClipRecord& r, const Composition& c, std::size_t trackIndex) {
+    char idx[24];
+    std::snprintf(idx, sizeof idx, "%02zu", trackIndex + 1);
+    return "clips/" + r.folder + "/" + std::string(idx) + "-" + safeFileName(displayName(c.tracks[trackIndex])) + ".mid";
+}
+// MG-3555: whether clipSmf makes a file for this track. A note counts when it starts inside the clip, any other event of
+// the channel when it stands inside; names, tempo and the ends of notes do not count.
+bool clipHasFile(const midi::RawTrack& track, const ClipRecord& r) {
+    return std::any_of(track.events.begin(), track.events.end(), [&](const midi::RawEvent& x) {
+        if (x.isMeta() || x.tick < r.startTick || x.tick >= r.endTick) return false;
+        const bool noteEnd = !x.isSysEx() && (x.kind() == 0x80 || (x.kind() == 0x90 && x.data.size() > 1 && x.data[1] == 0));
+        return !noteEnd;
+    });
+}
+}  // namespace
+
+std::vector<ClipRequest> sectionClips(const Composition& c) {
+    const auto nameOf = [](const Section& s) { return s.label.empty() ? std::string("section") : s.label; };
+    std::set<std::string> own, used;  // folder keys: of the sections' own names, and of the clips so far
+    for (const auto& s : c.sections)
+        if (s.bars > 0) own.insert(clipFolderKey(nameOf(s)));
+    std::vector<ClipRequest> out;
+    for (const auto& s : c.sections) {
+        if (s.bars <= 0) continue;
+        ClipRequest q;
+        q.name = nameOf(s);
+        q.startBar = s.startBar + 1;
+        q.bars = s.bars;
+        if (!used.insert(clipFolderKey(q.name)).second) {
+            const std::string base = cutUtf8(q.name, 90);  // a folder name is cut at 100 bytes, and the number must stay
+            for (int n = 2;; ++n) {
+                q.name = base + " " + std::to_string(n);
+                const std::string key = clipFolderKey(q.name);
+                if (!own.count(key) && used.insert(key).second) break;
+            }
+        }
+        out.push_back(std::move(q));
+    }
+    return out;
+}
+
+Result<std::vector<ClipRequest>> parseClips(const std::string& text, const Composition& c) {
+    using R = Result<std::vector<ClipRequest>>;
+    const auto sections = sectionClips(c);
+    if (trimmed(text) == "all") {
+        if (sections.empty()) return R::fail("production.clip_range", "the song has no sections; name the bars instead, for example verse=1-8");
+        return sections;
+    }
+    std::vector<ClipRequest> out;
+    for (std::size_t from = 0; from <= text.size();) {
+        const std::size_t comma = std::min(text.find(',', from), text.size());
+        const std::string item = trimmed(text.substr(from, comma - from));
+        from = comma + 1;
+        if (item.empty()) return R::fail("production.clip_text", "the list of clips is empty or has an empty item");
+        const auto sec = std::find_if(sections.begin(), sections.end(), [&](const ClipRequest& q) { return trimmed(q.name) == item; });
+        if (sec != sections.end()) {
+            out.push_back(*sec);
+            continue;
+        }
+        const auto equals = item.rfind('='), dash = item.rfind('-');
+        ClipRequest q;
+        int last = 0;
+        if (equals != std::string::npos && dash != std::string::npos && dash > equals) {
+            q.name = trimmed(item.substr(0, equals));
+            q.startBar = barNumber(trimmed(item.substr(equals + 1, dash - equals - 1)));
+            last = barNumber(trimmed(item.substr(dash + 1)));
+        }
+        if (q.name.empty() || q.startBar < 1 || last < 1) {
+            std::string names;
+            for (const auto& s : sections) names += (names.empty() ? "" : ", ") + s.name;
+            return R::fail("production.clip_range", "clip '" + item + "' is neither a section nor a range of bars like verse=1-8; " +
+                                                        (names.empty() ? std::string("the song has no sections") : "the sections are: " + names));
+        }
+        if (last < q.startBar)
+            return R::fail("production.clip_range", "clip '" + q.name + "': bar " + std::to_string(last) + " comes before bar " + std::to_string(q.startBar));
+        q.bars = last - q.startBar + 1;
+        out.push_back(std::move(q));
+    }
+    return out;
+}
+
+Result<std::vector<ClipRecord>> productionClips(const Composition& c, const ProductionSmf& built, const ProductionOptions& opt) {
+    auto clips = resolveClips(c, opt);
+    if (!clips) return clips.error();
+    auto out = std::move(clips).take();
+    for (auto& r : out)
+        for (std::size_t ti = 0; ti < c.tracks.size(); ++ti) {
+            if (!built.stems[ti].excluded.empty()) continue;
+            if (clipHasFile(built.song.tracks[ti + 1], r)) r.files.emplace_back(ti + 1, clipFile(r, c, ti));
+            else r.empty.push_back(ti + 1);
+        }
+    return out;
+}
+
+Result<std::string> clipPreview(const Composition& c, const ProductionOptions& opt) {
+    const auto built = buildProductionSmf(c, opt);
+    if (!built) return built.error();
+    const auto clips = productionClips(c, built.value(), opt);
+    if (!clips) return clips.error();
+    std::ostringstream o;
+    for (const auto& r : clips.value())
+        o << "clip " << Json(r.name).dump() << " bars=" << r.startBar << "-" << r.startBar + r.bars - 1 << " files=" << r.files.size() << " folder=clips/" << r.folder << "\n";
+    return o.str();
+}
+
 Result<ProductionResult> exportProductionMidi(const Composition& c, const std::string& parentDir, const ProductionOptions& opt) {
     using R = Result<ProductionResult>;
     std::error_code ec;
@@ -883,39 +1038,9 @@ Result<ProductionResult> exportProductionMidi(const Composition& c, const std::s
     }
     if (auto st = hasMusic(c, opt); !st) return st.error();
     const std::string name = safeFileName(opt.name.empty() ? c.title : opt.name);
-    // MG-1040 (FR-007): every clip is resolved and checked before anything is written.
-    std::vector<ClipRecord> clips;
-    {
-        std::set<std::string> folders;
-        const int lastBar = c.totalBars();
-        for (const auto& q : opt.clips) {
-            auto refuse = [&](const std::string& why) { return R::fail("production.clip_range", "clip '" + q.name + "': " + why); };
-            if (q.name.empty()) return refuse("empty name");
-            ClipRecord r;
-            r.name = q.name;
-            r.startBar = q.startBar;
-            r.bars = q.bars;
-            if (!q.section.empty()) {
-                auto sec = std::find_if(c.sections.begin(), c.sections.end(), [&](const Section& x) { return x.label == q.section; });
-                if (sec == c.sections.end()) return refuse("unknown section '" + q.section + "'");
-                r.startBar = sec->startBar + 1;
-                r.bars = sec->bars;
-            }
-            if (r.startBar < 1) return refuse("start bar " + std::to_string(r.startBar) + " is below 1");
-            if (r.bars < 1) return refuse("bar count " + std::to_string(r.bars) + " is below 1");
-            const int last = r.startBar + r.bars - 1;
-            if (last > lastBar)
-                return refuse("bars " + std::to_string(r.startBar) + "-" + std::to_string(last) + " end after the song's last bar " + std::to_string(lastBar));
-            r.folder = safeFileName(q.name);
-            std::string key = r.folder;
-            std::transform(key.begin(), key.end(), key.begin(), [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
-            if (!folders.insert(key).second) return refuse("duplicate name");
-            r.startTick = c.timeMap.barToTick(r.startBar - 1);
-            r.endTick = c.timeMap.barToTick(r.startBar - 1 + r.bars);
-            r.lengthTicks = r.endTick - r.startTick;
-            clips.push_back(std::move(r));
-        }
-    }
+    auto resolved = resolveClips(c, opt);  // MG-1040 (FR-007): every clip is checked before anything is written
+    if (!resolved) return resolved.error();
+    std::vector<ClipRecord> clips = std::move(resolved).take();
     fs::path finalDir = parent / pathFromUtf8(name);
     if (fs::exists(finalDir, ec)) return R::fail("production.exists", "destination already exists (never overwritten): " + pathToUtf8(finalDir));
     auto built = buildProductionSmf(c, opt);
@@ -1070,9 +1195,7 @@ Result<ProductionResult> exportProductionMidi(const Composition& c, const std::s
             if (!p.stems[ti].excluded.empty()) continue;
             midi::SmfFile f;
             if (!clipSmf(p, ti, r, f)) { r.empty.push_back(ti + 1); continue; }
-            char idx[24];
-            std::snprintf(idx, sizeof idx, "%02zu", ti + 1);
-            const std::string rel = "clips/" + r.folder + "/" + std::string(idx) + "-" + safeFileName(displayName(c.tracks[ti])) + ".mid";
+            const std::string rel = clipFile(r, c, ti);
             if (auto st = write(rel, midi::writeSmf(f)); !st) { cleanup(); return st.error(); }
             r.files.emplace_back(ti + 1, rel);
         }
