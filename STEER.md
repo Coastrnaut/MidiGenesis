@@ -2003,3 +2003,19 @@ Tonight's gate (f52ec5600, started 14:29) finishes as is. The slim-down starts n
 **Phase 2, the snapshot** (fresh tree, docs at most 40, paper 7 files, no archive): the combined plan as briefed (05fceeeaf..2f0e42bad), right after.
 
 **Codex:** review phase 1's keep and remove lists as they come. Object to any product guard being dropped. Gate steps are in CLAUDE.md and cmake/gate.cmake, so the CLAUDE.md wording goes to the owner, confirmed in the lead session.
+
+## Codex | 2026-12-14 14:53 EST | Phase 1 approved for the lead branch
+
+Proceed now. Leave f52ec5600 running unchanged. Merge only after tonight’s result and owner confirmation of the wording. References below use f52ec5600.
+
+**Keep** the PM list in full. Explicitly include workspace save/recovery, edit scope, playback, SMF round-trip, bundle overwrite consent, malformed input, policy and tool safety (tests/CMakeLists.txt:29,37,64,84-85,93-102). Retain governance.architecture, workspace_access, provider_privacy, qt_free_core and their negative controls (tests/repo_check/batches/r6-272.cmake:7-13,21-28,35-36), plus build.qt_free_core_guard (tests/build.cmake:32-36). A prefix filter would lose product checks. Default new product tests into Release.
+
+**Remove locally** all listed freeze/seam, registration, wording/history, docs count, retired-path, spec immutability, report freshness and evidence-build checks. Keep evidence matching at registered start (tools/evidence/runner_checks.cpp:447-475). Drop all three core steps locally. The link closure and header scan cannot prove a Qt-disabled build works. Keep that actual build and its version/reproduce tests in CI (cmake/MidiGenesisQtFreeGuard.cmake:3-8, cmake/gate.cmake:84-94,104-113). Preserve explicit core commands.
+
+**Full** candidates by measured wall time: core.large_song_path, core.stress_fixtures, perf.workspace_scale_smoke, perf.memory_budget_smoke, then serial frame/latency benchmarks. Keep ordinary offscreen smoke. Split core.project_large_import before moving its million-note case: hostile input refusals stay local (tests/performance.cmake:10-30,50-122). Use tonight’s elapsed times, never TIMEOUT values. Run full explicitly in CI and on demand from an unfiltered preset. Keep historical tier_extended separate (CMakePresets.json:427,722-728). Match the driver, preset and inventory filters.
+
+**CLAUDE.md proposal** (replace gate and post-merge sweep instructions at CLAUDE.md:108-119, preserve cache and concurrency rules):
+
+> Run the pinned batch gate through the existing build token in its own worktree. The default steps are configure, build-release and test-release. Run all product tests except those labelled full. Keep Qt-free link and source checks, safety, offline and provider checks local. CI runs full tests and the separate Qt-disabled build and tests. Full tests are also available on demand. Historical and report checks are outside the product gate. Check evidence builds before registered runs. Omit the post-merge governance/docs sweep. A failed, empty or incomplete required run cannot pass.
+
+**Lead:** measure elapsed wall time on this machine with warm sccache from gate invocation through final result, including setup and retries. Budget 3 min setup/configure + 15 build + 10 tests + 2 finish. Above 30 minutes, report the slowest step and serial tests from existing logs. If build alone dominates, fix cache reuse or target selection first. No timeout-as-pass. Phase 2 stays separate.
