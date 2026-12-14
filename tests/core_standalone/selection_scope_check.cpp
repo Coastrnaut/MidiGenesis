@@ -3,6 +3,8 @@
 // notes, never changes the base; a bar-aligned selection gives the same notes as whole-bar regeneration; a planted spill
 // is refused. US2: an extension keeps every note of the song, drops notes outside the selection, leaves notes out of a
 // locked section (extension.empty when nothing remains). Refusals: empty selection, unknown and locked track.
+// MG-3576: Use variant adopts only the notes of the changed parts (fresh ids, lineage and engine name not adopted, the
+// candidate unchanged); variant.unchanged, variant.other_song and a locked note are refused.
 #include "mg_test_main.h"
 #include <cstdio>
 #include <optional>
@@ -132,6 +134,40 @@ int extension() {
     return 0;
 }
 
+// MG-3576: Use variant adopts only the notes of the changed parts; other songs, no change and locks are refused.
+int variants() {
+    Composition base = song();
+    Composition v = base;
+    v.metadata["lineage"] = "variation bass";        // not adopted
+    v.tracks[1].engine = "bass_walking";             // not adopted
+    for (auto& n : v.tracks[1].notes) n.pitch = 38;  // the change
+    Note extra; extra.id = 1; extra.start = 7 * kBar + 960; extra.duration = 480; extra.pitch = 43; extra.velocity = 90;
+    v.tracks[1].notes.push_back(extra);               // an id the song already uses elsewhere
+    const Composition vCopy = v;
+    auto p = edit::adoptVariant(base, "legacy-3", v);
+    CHECK(p.ok());
+    CHECK(p.value().scope.tracks == std::vector<StableId>{base.tracks[1].id});
+    const Composition& r = p.value().result;
+    CHECK(r.tracks[0].notes == base.tracks[0].notes);  // the lead is untouched
+    CHECK(r.tracks[1].engine == base.tracks[1].engine);
+    CHECK(r.metadata.count("lineage") == 0);
+    CHECK(r.tracks[1].notes.size() == v.tracks[1].notes.size());
+    for (const auto& n : r.tracks[1].notes) CHECK(n.id >= base.nextId);  // fresh ids, never a lead note's id
+    CHECK(edit::canonicalEventHash(r, {base.tracks[1].id}) == edit::canonicalEventHash(v, {base.tracks[1].id}));
+    CHECK(edit::canonicalEventHash(v) == edit::canonicalEventHash(vCopy));  // the candidate is unchanged
+
+    CHECK(CODE(edit::adoptVariant(base, "legacy-3", base), "variant.unchanged"));
+    Composition other = v;
+    other.tracks.pop_back();
+    CHECK(CODE(edit::adoptVariant(base, "legacy-3", other), "variant.other_song"));
+    Composition locked = base;
+    locked.tracks[1].notes[0].locked = true;
+    Composition lv = locked;
+    for (auto& n : lv.tracks[1].notes) n.pitch = 38;
+    CHECK(CODE(edit::adoptVariant(locked, "legacy-3", lv), "regen.lock_violation"));
+    return 0;
+}
+
 int refusals() {
     Composition base = song();
     const StableId lead = base.tracks[0].id;
@@ -148,6 +184,7 @@ int refusals() {
 MG_TEST_MAIN(selection_scope_core_check) {
     if (int r = regeneration()) return r;
     if (int r = extension()) return r;
+    if (int r = variants()) return r;
     if (int r = refusals()) return r;
     std::printf("selection_scope_check: OK\n");
     return 0;

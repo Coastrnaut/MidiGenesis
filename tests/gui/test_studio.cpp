@@ -326,7 +326,8 @@ private slots:
         QVERIFY(!w.document()->comp().tracks[static_cast<std::size_t>(leadRow)].locked);
         QVERIFY(w.regenerateSelection(101).ok());
         QVERIFY(w.document()->apply("hand edit", [&](Composition& c) {
-            c.tracks[static_cast<std::size_t>(leadRow)].notes.front().velocity = 33;
+            auto& v = c.tracks[static_cast<std::size_t>(leadRow)].notes.front().velocity;
+            v = v == 33 ? 34 : 33;
             return okStatus();
         }));
         const auto edited = toJson(w.document()->comp()).dump();
@@ -346,7 +347,13 @@ private slots:
         w.variations()->setCandidates(cands);
         QVERIFY(!w.variations()->compare(0, 1).empty());
         auto source = w.variations()->candidates()[1].comp;
-        w.variations()->useCandidate(1);
+        // MG-3576: these candidates were not made from the open (empty) song, so using one is refused.
+        auto refused = w.variations()->useCandidate(1);
+        QVERIFY(!refused.ok());
+        QCOMPARE(QString::fromStdString(refused.error().code), QString("variant.other_song"));
+        QCOMPARE(w.document()->comp().tracks.size(), std::size_t(0));
+        QVERIFY(!w.variations()->statusText().isEmpty());
+        w.document()->setComposition(source, "open the candidate as a song");
         QCOMPARE(w.document()->comp().tracks.size(), source.tracks.size());
         QCOMPARE(w.variations()->candidates()[1].comp.tracks[0].notes, source.tracks[0].notes);  // source untouched
         settle();
@@ -644,10 +651,26 @@ private slots:
         QVERIFY(w.variations()->candidates().size() >= 2);
         QCOMPARE(toJson(w.document()->comp()).dump(), before);          // making variations never edits the document
         for (const auto& c : w.variations()->candidates()) QVERIFY(!c.lineage.empty());
-        w.variations()->useCandidate(0);
+        QVERIFY(w.variations()->useCandidate(0).ok());
         QVERIFY(toJson(w.document()->comp()).dump() != before);
+        QVERIFY(w.document()->comp().metadata.count("lineage") == 0);    // MG-3576: only notes are taken
         w.document()->undo();
         QCOMPARE(toJson(w.document()->comp()).dump(), before);          // applying stays undoable
+        // MG-3576: a hand edit after the variations were made makes them stale; the edit stays.
+        a->trigger();
+        QVERIFY(w.document()->apply("hand edit", [](Composition& c) {
+            for (auto& t : c.tracks)
+                if (!t.notes.empty()) {
+                    t.notes.front().velocity = t.notes.front().velocity == 33 ? 34 : 33;
+                    return okStatus();
+                }
+            return Status::fail("test.no_note", "no note to edit");
+        }));
+        const auto edited = toJson(w.document()->comp()).dump();
+        auto stale = w.variations()->useCandidate(0);
+        QVERIFY(!stale.ok());
+        QCOMPARE(QString::fromStdString(stale.error().code), QString("variant.stale"));
+        QCOMPARE(toJson(w.document()->comp()).dump(), edited);
     }
     void librarySaveExportAndOpen() {  // MG-118: save/export add or update a row; opening a row opens the project
         QTemporaryDir d;

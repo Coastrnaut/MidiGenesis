@@ -170,4 +170,36 @@ std::string selectionProposalText(const Composition& base, const SelectionPropos
     return text + ". Nothing is changed until you accept it.";
 }
 
+Result<ScopedProposal> adoptVariant(const Composition& base, std::string baseToken, const Composition& variant) {
+    bool sameTracks = base.tracks.size() == variant.tracks.size();
+    for (std::size_t i = 0; sameTracks && i < base.tracks.size(); ++i) sameTracks = base.tracks[i].id == variant.tracks[i].id;
+    if (!sameTracks)
+        return Result<ScopedProposal>::fail("variant.other_song", "this candidate is not a version of the open song (its parts differ); nothing was changed");
+    Composition result = base;
+    RegenScope scope;
+    Tick last = 0;
+    for (std::size_t i = 0; i < base.tracks.size(); ++i) {
+        for (const auto& n : base.tracks[i].notes) last = std::max(last, n.start);
+        for (const auto& n : variant.tracks[i].notes) last = std::max(last, n.start);
+    }
+    for (std::size_t i = 0; i < base.tracks.size(); ++i) {
+        const Track& bt = base.tracks[i];
+        const Track& vt = variant.tracks[i];
+        if (bt.notes == vt.notes) continue;
+        scope.tracks.push_back(bt.id);
+        std::vector<Note> notes;
+        for (Note n : vt.notes) {
+            if (!hasNote(bt.notes, n)) n.id = result.allocateId();  // ids of the variant's copy are not the song's
+            notes.push_back(n);
+        }
+        result.tracks[i].notes = std::move(notes);
+        result.tracks[i].sortEvents();
+    }
+    if (scope.tracks.empty()) return Result<ScopedProposal>::fail("variant.unchanged", "this variant changes no note of the song; nothing was changed");
+    std::stable_sort(scope.tracks.begin(), scope.tracks.end());
+    scope.begin = 0;
+    scope.end = last + 1;
+    return makeScopedProposal(base, std::move(baseToken), std::move(result), scope);
+}
+
 }  // namespace mg::edit

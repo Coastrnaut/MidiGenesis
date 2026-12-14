@@ -39,4 +39,10 @@ Result<SelectionProposal> proposeExtensionInsert(const Composition& base, std::s
 // added, M removed[, K left out because of locks]. Nothing is changed until you accept it."
 std::string selectionProposalText(const Composition& base, const SelectionProposal& p);
 
+// MG-3576: "Use variant". Adopts from `variant` only the notes of the tracks whose notes differ, over the whole song,
+// as one scoped proposal on `base` (new notes get ids from the base). Nothing else of the variant is adopted (its
+// lineage, a track's recorded engine name, chords, tempo, other tracks). Refusals: variant.other_song (the track ids
+// differ), variant.unchanged (no track's notes differ), and the scope check's regen.lock_violation / regen.outside_scope.
+Result<ScopedProposal> adoptVariant(const Composition& base, std::string baseToken, const Composition& variant);
+
 }  // namespace mg::edit
