@@ -32,11 +32,13 @@ Both tests are slots of tests/unit/test_orch_revision.cpp: A = `rejectsPlantedVa
 | FR-001 equal to the current bars: refused / its reason | A case 1: no candidate, 8 of 8 / the text |
 | FR-002 equal to one already kept: refused / its reason | A case 2: one kept, 7 of 7 others / the text |
 | FR-003 problem not reduced: refused / its reason | A case 3: 8 of 8 / the text with the metric |
-| FR-004 each change outside refused | B: before the bars, after them, another track, articulation, a track less; a track more: missing, T007 |
+| FR-004 each change outside refused | B: before the bars, after them, another track, articulation, a track less; a track more: written (T007) |
 | FR-004 a change inside accepted | B: `inside` |
 | FR-005 distance at the limit / around it | B: 1/10 / 1/9, 1/11, 1/20, also 0 and 1 and two empty windows |
-| FR-006 results, reasons, seeds as before | the older slots of the file for the results, A for the reasons; seeds: missing, T008 |
+| FR-006 results, reasons, seeds as before | the older slots of the file for the results, A for the reasons; seeds: written (T008) |
 | FR-007 the limit itself is far enough | B: 1/10 accepted |
 | FR-007 the same rule for the current and the kept notes | by reading: both call `tooClose`. A variant at exactly one tenth cannot be planted through the role: the engine writes the same notes on every attempt |
 
 Two tasks added (T007, T008).
+
+Compiled on 2026-12-14 (build of cd4aae52f, exit 0): the tasks above are written and compiled, not run. Nothing missing.
