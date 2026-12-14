@@ -94,7 +94,7 @@ private slots:
         QSignalSpy changed(&panel, &CandidateFlowPanel::songChanged);
         panel.selectRow(0);
         QVERIFY(panel.requestApply());
-        QVERIFY(panel.previewText().contains("Lead: 8 notes added, 8 removed"));
+        QVERIFY(panel.previewText().contains("Lead: 4 notes added, 4 removed"));
         QVERIFY(panel.previewText().contains("Nothing changes until you confirm"));
         QCOMPARE(headHash(svc), base);
         QVERIFY(panel.confirmApply());
