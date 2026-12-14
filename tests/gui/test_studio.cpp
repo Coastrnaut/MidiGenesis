@@ -302,6 +302,15 @@ private slots:
         w.timeline()->setSelection(w.document()->comp().timeMap.barToTick(8), w.document()->comp().timeMap.barToTick(12));
         auto before = w.document()->comp();
         QVERIFY(w.regenerateSelection(99).ok());
+        // MG-3575: Ctrl+R makes a proposal; the song changes only when the person accepts it.
+        QVERIFY(w.hasSelectionProposal());
+        QVERIFY(w.selectionProposalText().contains("Nothing is changed until you accept it."));
+        QCOMPARE(toJson(w.document()->comp()).dump(), toJson(before).dump());
+        w.discardSelectionProposal();
+        QVERIFY(!w.hasSelectionProposal());
+        QCOMPARE(toJson(w.document()->comp()).dump(), toJson(before).dump());
+        QVERIFY(w.regenerateSelection(99).ok());
+        QVERIFY(w.acceptSelectionProposal().ok());
         Tick a = before.timeMap.barToTick(8), b = before.timeMap.barToTick(12);
         for (std::size_t i = 0; i < before.tracks.size(); ++i) {
             auto keep = [&](const Track& t) { std::vector<Note> v; for (auto& n : t.notes) if (t.id != leadId || n.start < a || n.start >= b) v.push_back(n); return v; };
@@ -313,6 +322,21 @@ private slots:
         settle();
         QVERIFY(!w.regenerateSelection(100).ok());  // regeneration obeys the lock
         w.document()->undo();
+        // MG-3575: a hand edit after the proposal makes it stale; the edit stays.
+        QVERIFY(!w.document()->comp().tracks[static_cast<std::size_t>(leadRow)].locked);
+        QVERIFY(w.regenerateSelection(101).ok());
+        QVERIFY(w.document()->apply("hand edit", [&](Composition& c) {
+            auto& v = c.tracks[static_cast<std::size_t>(leadRow)].notes.front().velocity;
+            v = v == 33 ? 34 : 33;
+            return okStatus();
+        }));
+        const auto edited = toJson(w.document()->comp()).dump();
+        auto stale = w.acceptSelectionProposal();
+        QVERIFY(!stale.ok());
+        QCOMPARE(QString::fromStdString(stale.error().code), QString("selection.stale"));
+        QVERIFY(!w.hasSelectionProposal());
+        QCOMPARE(toJson(w.document()->comp()).dump(), edited);
+        w.document()->undo();
         QVERIFY(!w.document()->comp().tracks[static_cast<std::size_t>(leadRow)].locked);
     }
     void variationsAndDashboard() {  // MG-114, MG-115
@@ -323,7 +347,13 @@ private slots:
         w.variations()->setCandidates(cands);
         QVERIFY(!w.variations()->compare(0, 1).empty());
         auto source = w.variations()->candidates()[1].comp;
-        w.variations()->useCandidate(1);
+        // MG-3576: these candidates were not made from the open (empty) song, so using one is refused.
+        auto refused = w.variations()->useCandidate(1);
+        QVERIFY(!refused.ok());
+        QCOMPARE(QString::fromStdString(refused.error().code), QString("variant.other_song"));
+        QCOMPARE(w.document()->comp().tracks.size(), std::size_t(0));
+        QVERIFY(!w.variations()->statusText().isEmpty());
+        w.document()->setComposition(source, "open the candidate as a song");
         QCOMPARE(w.document()->comp().tracks.size(), source.tracks.size());
         QCOMPARE(w.variations()->candidates()[1].comp.tracks[0].notes, source.tracks[0].notes);  // source untouched
         settle();
@@ -621,10 +651,26 @@ private slots:
         QVERIFY(w.variations()->candidates().size() >= 2);
         QCOMPARE(toJson(w.document()->comp()).dump(), before);          // making variations never edits the document
         for (const auto& c : w.variations()->candidates()) QVERIFY(!c.lineage.empty());
-        w.variations()->useCandidate(0);
+        QVERIFY(w.variations()->useCandidate(0).ok());
         QVERIFY(toJson(w.document()->comp()).dump() != before);
+        QVERIFY(w.document()->comp().metadata.count("lineage") == 0);    // MG-3576: only notes are taken
         w.document()->undo();
         QCOMPARE(toJson(w.document()->comp()).dump(), before);          // applying stays undoable
+        // MG-3576: a hand edit after the variations were made makes them stale; the edit stays.
+        a->trigger();
+        QVERIFY(w.document()->apply("hand edit", [](Composition& c) {
+            for (auto& t : c.tracks)
+                if (!t.notes.empty()) {
+                    t.notes.front().velocity = t.notes.front().velocity == 33 ? 34 : 33;
+                    return okStatus();
+                }
+            return Status::fail("test.no_note", "no note to edit");
+        }));
+        const auto edited = toJson(w.document()->comp()).dump();
+        auto stale = w.variations()->useCandidate(0);
+        QVERIFY(!stale.ok());
+        QCOMPARE(QString::fromStdString(stale.error().code), QString("variant.stale"));
+        QCOMPARE(toJson(w.document()->comp()).dump(), edited);
     }
     void librarySaveExportAndOpen() {  // MG-118: save/export add or update a row; opening a row opens the project
         QTemporaryDir d;
@@ -780,7 +826,21 @@ private slots:
         QVERIFY(w.extensionHost().enabled("sample_extension"));
         const auto before = w.document()->comp();
         w.findChild<QAction*>("actionGenerateExtension")->trigger();  // the single enabled extension is used
+        // MG-3575: a proposal beside the track's notes; nothing is written until accepted, nothing erased after.
+        QVERIFY(w.hasSelectionProposal());
+        QCOMPARE(toJson(w.document()->comp()).dump(), toJson(before).dump());
+        auto* acceptButton = w.findChild<QPushButton*>("acceptSelectionProposal");
+        QVERIFY(acceptButton && acceptButton->isVisibleTo(&w));
+        acceptButton->click();
+        QVERIFY(!w.hasSelectionProposal());
         const auto& after = w.document()->comp();
+        for (const auto& t : before.tracks)
+            for (const auto& n : t.notes) {
+                bool kept = false;
+                for (const auto& u : after.tracks)
+                    if (u.id == t.id) kept = std::find(u.notes.begin(), u.notes.end(), n) != u.notes.end();
+                QVERIFY(kept);
+            }
         QVERIFY(toJson(after).dump() != toJson(before).dump());
         for (std::size_t i = 0; i < before.tracks.size(); ++i) {
             auto outside = [&](const Track& t) { std::vector<Note> v; for (auto& n : t.notes) if (t.id != lead || n.start < a || n.start >= b) v.push_back(n); return v; };

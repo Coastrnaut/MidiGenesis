@@ -26,8 +26,8 @@ C++20, Qt-free core library `mg_core`. No new dependency, no random numbers. Cos
   ENERGY. Polyphony n: the notes that start in the bar are read by start; where more than n would sound, the middle notes end or fall away
   first, so that the highest and lowest stay.
 - Promises: after the patches, on the finished track. One warning per broken note, the first 20 per track and kind, then one with the total.
-- Scale: the song's key gets the named scale when the song is laid out; numerals come from the plan's key and are not touched. The key map
-  compares a span with the plan's key and then uses the song's key, so a plan without a key change keeps the scale.
+- Scale: the song's key gets the named scale while the notes are made; numerals come from the plan's key and are not touched. Before the
+  key changes are written the song gets the plan's key back, so the key signature of the MIDI file is that of KEY.
 - src/mgl/directives.cpp: `applyBarLevel` and `trackPromiseDiagnostics`. src/mgl/compiler.cpp: the calls. src/mgl/arrangement.cpp: the song's scale.
   src/mgl/semantic.cpp: ranges, unknown scale, drum map on a part without drums.
 - tests: tests/core_standalone/mgl_heard_words_check.cpp, registered in tests/mgl/CMakeLists.txt.

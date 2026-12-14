@@ -35,10 +35,10 @@ std::vector<GrammarProduction> buildProductions() {
          {"MGL 1\nTEMPO 90; KEY C_MAJOR\nSECTION A 4 BARS", "MGL 1;"},
          "A plan: the header MGL 1 first, then statements separated by line breaks or ';'."});
     add({"statement", "statement",
-         "composition | genre | channels | ppq | pickup | tempo | key | meter | section | harmony | theme | phrase | track | patch", "",
+         "composition | genre | channels | ppq | pickup | tempo | key | scale | meter | section | harmony | theme | phrase | track | patch", "",
          {"mgl.parse.unexpected_token", "mgl.parse.duplicate_statement"}, {}, {}, kStmt,
          {"PPQ 480", "TEMPO 120"},
-         "Canonical order written by `mgl format`: COMPOSITION, GENRE, CHANNELS, PPQ, PICKUP, KEY, TEMPO, METER, SECTION, HARMONY, THEME, PHRASE, TRACK, PATCH."});
+         "Canonical order written by `mgl format`: COMPOSITION, GENRE, CHANNELS, PPQ, PICKUP, KEY, SCALE, TEMPO, METER, SECTION, HARMONY, THEME, PHRASE, TRACK, PATCH."});
     add({"composition", "statement", R"("COMPOSITION" , String)", "Document", {"mgl.parse.duplicate_statement", "mgl.parse.expected"},
          {"mgl.schema.string_length"}, {{"COMPOSITION", kOncePerDocument}}, kStmt, {"COMPOSITION \"Night Bus\""},
          "The title (1..256 bytes)."});
@@ -60,6 +60,9 @@ std::vector<GrammarProduction> buildProductions() {
     add({"key", "statement", R"("KEY" , tonic_mode)", "KeySpec", {"mgl.parse.duplicate_statement", "mgl.parse.bad_key"},
          {"mgl.sem.unknown_scale", "mgl.sem.unknown_pitch_class"}, {{"KEY", kOncePerDocument}}, kStmt, {"KEY F#_DORIAN"},
          "Tonic and mode joined by '_'."});
+    add({"scale", "statement", R"('SCALE' , word)", "Document", {"mgl.parse.duplicate_statement", "mgl.parse.expected", "mgl.parse.bad_enum"},
+         {"mgl.sem.unknown_scale"}, {{"SCALE", kOncePerDocument}}, kStmt, {"SCALE BLUES"},
+         "The scale the engines use on the tonic of KEY; chord numerals and key changes keep to KEY."});
     add({"meter", "statement", R"("METER" , Fraction , [ "AT" , "BAR" , Integer ])", "MeterStmt", {"mgl.parse.bad_meter", "mgl.parse.expected"},
          {"mgl.time.meter_range", "mgl.time.meter_bar"}, {{"METER", kRepeatable}}, kStmt, {"METER 4/4", "METER 7/8 AT BAR 5"},
          "Digits only (6/8, not 6/8.)."});
@@ -68,11 +71,20 @@ std::vector<GrammarProduction> buildProductions() {
          {"mgl.sem.duplicate_name", "mgl.sem.range", "mgl.compile.locked_section"}, {{"SECTION", kRepeatable}}, kStmt,
          {"SECTION INTRO 4 BARS { TYPE INTRO; ENERGY 0.2 TO 0.6 }", "SECTION OUTRO 1 BAR"},
          "Sections run in order from bar 1 and define the form."});
-    add({"section_item", "item", R"("TYPE" , word | "ENERGY" , number , [ "TO" , number ] | "TENSION" , number | "HARMONY" , name)",
-         "SectionStmt", {"mgl.parse.duplicate_item", "mgl.parse.expected"}, {"mgl.sem.range", "mgl.sem.unknown_reference"},
+    add({"section_item", "item", R"("TYPE" , word | "ENERGY" , number , [ "TO" , number ] | "TENSION" , number | "HARMONY" , name | section_velocity | section_level)",
+         "SectionStmt", {"mgl.parse.duplicate_item", "mgl.parse.expected"}, {"mgl.sem.range", "mgl.sem.contradiction", "mgl.sem.unknown_reference"},
          {{"TYPE", kOnce}, {"ENERGY", kOnce}, {"TENSION", kOnce}, {"HARMONY", kOnce}}, "MGL 1\nSECTION A 4 BARS { %s }\n",
-         {"TYPE VERSE", "ENERGY 0.2 TO 0.6", "TENSION 0.7", "HARMONY main"},
+         {"TYPE VERSE", "ENERGY 0.2 TO 0.6", "TENSION 0.7", "VELOCITY 50 TO 100", "BAR 3 INTENSITY 0.2", "BARS 1..2 POLYPHONY 1", "HARMONY main"},
          "ENERGY a TO b ramps velocities; TENSION 0..1 (0.5 neutral); HARMONY selects a named harmony (default main)."});
+    add({"section_velocity", "item", R"("VELOCITY" , Integer , [ "TO" , Integer ])", "SectionStmt", {"mgl.parse.duplicate_item", "mgl.parse.expected"},
+         {"mgl.sem.range"}, {{"VELOCITY", kOnce}}, "MGL 1\nSECTION A 4 BARS { %s }\n", {"VELOCITY 50 TO 100", "VELOCITY 64"},
+         "The mean velocity (1..127) of each bar, on a straight line from the first to the last bar."});
+    add({"section_level", "item", R"("BAR" , Integer , bar_level | "BARS" , Integer , ".." , Integer , bar_level)", "BarLevel", {"mgl.parse.expected"},
+         {"mgl.sem.range", "mgl.sem.contradiction"}, {{"BAR", kRepeatable}, {"BARS", kRepeatable}}, "MGL 1\nSECTION A 4 BARS { %s }\n",
+         {"BAR 3 INTENSITY 0.2", "BARS 1..2 POLYPHONY 1"}, "A level of single bars, counted from 1 inside the section; each bar at most once."});
+    add({"bar_level", "operand", R"('INTENSITY' , number , [ 'POLYPHONY' , Integer ] | 'POLYPHONY' , Integer)", "BarLevel", {"mgl.parse.expected"}, {"mgl.sem.range"}, {},
+         "MGL 1\nSECTION A 4 BARS { BAR 3 %s }\n", {"INTENSITY 0.2", "POLYPHONY 1", "INTENSITY 0.2 POLYPHONY 2"},
+         "INTENSITY 0..1 scales the velocities (0.5 neutral); POLYPHONY 1..16 limits the notes that sound together in a track, drums excepted."});
     add({"harmony", "statement", R"("HARMONY" , [ name ] , "{" , harmony_bars , { ";" , [ harmony_item ] } , "}")", "HarmonyStmt",
          {"mgl.parse.expected", "mgl.parse.bad_identifier"}, {"mgl.sem.duplicate_name", "mgl.sem.unknown_chord", "mgl.compile.locked_chord"},
          {{"HARMONY", kRepeatable}}, kStmt, {"HARMONY { C | Am | F G | C }", "HARMONY loop { Dm7 | G7; VOICING DROP2; }"},
@@ -96,7 +108,7 @@ std::vector<GrammarProduction> buildProductions() {
          {"VOICING DROP2", "CADENCE AUTHENTIC AT BAR 4", "MODULATE G_MAJOR AT BAR 3", "LOCK BARS 1..2"},
          "Harmony bar numbers count the expanded progression from 1."});
     add({"voicing", "value", R"('CLOSE' | 'OPEN' | 'DROP2' | 'DROP3' | 'SPREAD')", "", {"mgl.parse.bad_enum"}, {"mgl.compile.no_effect"}, {},
-         "MGL 1\nHARMONY { C; VOICING %s }\n", {"OPEN", "drop3"}, "Recorded; engines voice the chords."});
+         "MGL 1\nHARMONY { C; VOICING %s }\n", {"OPEN", "drop3"}, "Shapes the chords of engine tracks that play chords, counted from the top voice."});
     add({"cadence", "value", R"('AUTHENTIC' | 'HALF' | 'PLAGAL' | 'DECEPTIVE')", "CadenceGoal", {"mgl.parse.bad_enum"}, {"mgl.compile.no_effect"}, {},
          "MGL 1\nHARMONY { C | G; CADENCE %s }\n", {"HALF", "plagal"}, "Default goal bar: the last bar."});
     add({"tonic_mode", "value", "Identifier | Symbol", "KeySpec", {"mgl.parse.bad_key"}, {"mgl.sem.unknown_scale", "mgl.sem.unknown_pitch_class"},
@@ -127,16 +139,19 @@ std::vector<GrammarProduction> buildProductions() {
          {"THEME MAIN { MOTIF D5 F5 R A5; RHYTHM 1/4 1/8 1/8 1/2 }", "THEME VAR FROM MAIN { TRANSFORM TRANSPOSE -2 }"},
          "FROM derives a theme from another; TRANSFORM steps apply in order."});
     add({"theme_item", "item",
-         R"("MOTIF" , motif_element , { motif_element } | "INTERVALS" , pitch , interval_step , { interval_step } | "RHYTHM" , duration , { duration } | "DEVELOPMENT" , development | "TRANSFORM" , transform | theme_meter)",
+         R"("MOTIF" , motif_element , { motif_element } | "INTERVALS" , pitch , interval_step , { interval_step } | "RHYTHM" , duration , { duration } | "DEVELOPMENT" , development | "TRANSFORM" , transform | theme_meter | theme_pickup)",
          "ThemeStmt", {"mgl.parse.duplicate_item", "mgl.parse.bad_pitch", "mgl.parse.bad_interval", "mgl.parse.bad_duration", "mgl.parse.bad_enum"},
          {"lint.theme.bar_sum", "mgl.compile.no_effect"},
          {{"MOTIF", kOnce}, {"INTERVALS", kOnce}, {"RHYTHM", kOnce}, {"DEVELOPMENT", kOnce}, {"TRANSFORM", kRepeatable}},
          "MGL 1\nTHEME T { %s }\n",
-         {"MOTIF D5 F5 R A5", "INTERVALS D5 3 R -4 2", "RHYTHM 1/4 1/8 1/8", "DEVELOPMENT SEQUENTIAL", "TRANSFORM INVERT D5", "METER 3/4"},
+         {"MOTIF D5 F5 R A5", "INTERVALS D5 3 R -4 2", "RHYTHM 1/4 1/8 1/8", "DEVELOPMENT SEQUENTIAL", "TRANSFORM INVERT D5", "METER 3/4", "PICKUP 1/4"},
          "RHYTHM gives one duration per motif item."});
     add({"theme_meter", "item", R"("METER" , Fraction)", "ThemeStmt", {"mgl.parse.duplicate_item", "mgl.parse.expected", "mgl.parse.bad_meter"},
          {"mgl.sem.range"}, {{"METER", kOnce}}, "MGL 1\nTHEME T { %s }\n", {"METER 3/4"},
          "The meter the theme is written in; its bars are regrouped in a section of another meter."});
+    add({"theme_pickup", "item", R"("PICKUP" , duration)", "ThemeStmt", {"mgl.parse.duplicate_item", "mgl.parse.expected", "mgl.parse.bad_duration"},
+         {"mgl.motif.upbeat", "mgl.compile.upbeat_silent"}, {{"PICKUP", kOnce}}, "MGL 1\nTHEME T { %s }\n", {"PICKUP 1/4"},
+         "The theme's first notes and rests up to this length are its upbeat; the note after it is on beat 1."});
     add({"motif_element", "value", R"(pitch | 'R')", "", {"mgl.parse.bad_pitch"}, {}, {}, "MGL 1\nTHEME T { MOTIF %s }\n", {"R", "G4"},
          "'R' is a rest."});
     add({"interval_step", "value", R"(Integer | 'R')", "IntervalMotif", {"mgl.parse.bad_interval"}, {}, {}, "MGL 1\nTHEME T { INTERVALS C4 %s }\n",
@@ -146,9 +161,9 @@ std::vector<GrammarProduction> buildProductions() {
          {"mgl.parse.bad_enum"}, {"mgl.compile.no_effect"}, {}, "MGL 1\nTHEME T { MOTIF C4 D4; RHYTHM 1/4 1/4; DEVELOPMENT %s }\n",
          {"inversion", "FRAGMENTATION"}, "Develops every second statement of the theme."});
     add({"transform", "operand",
-         R"('TRANSPOSE' , Integer | 'INVERT' , pitch | 'RETROGRADE' | 'AUGMENT' , ratio | 'DIMINISH' , ratio | 'FRAGMENT' , Integer , ".." , Integer)",
+         R"('TRANSPOSE' , Integer | 'DIATONIC' , Integer | 'INVERT' , pitch | 'RETROGRADE' | 'AUGMENT' , ratio | 'DIMINISH' , ratio | 'FRAGMENT' , Integer , ".." , Integer)",
          "MotifTransform", {"mgl.parse.bad_enum", "mgl.parse.expected"}, {"mgl.sem.range"}, {}, "MGL 1\nTHEME T FROM S { TRANSFORM %s }\n",
-         {"TRANSPOSE -2", "AUGMENT 3/2", "FRAGMENT 1..3", "RETROGRADE"}, "Transform words are identifier values, not keywords."});
+         {"TRANSPOSE -2", "DIATONIC 2", "AUGMENT 3/2", "FRAGMENT 1..3", "RETROGRADE"}, "Transform words are identifier values, not keywords."});
     add({"ratio", "value", "Integer | Fraction", "", {"mgl.parse.bad_beat"}, {}, {}, "MGL 1\nTHEME T FROM S { TRANSFORM DIMINISH %s }\n",
          {"2", "3/2"}, "Positive; no dots or tuplet."});
     add({"phrase", "statement", R"("PHRASE" , name , "{" , { ";" } , phrase_item , { ";" , [ phrase_item ] } , "}")", "PhraseStmt",
@@ -166,7 +181,7 @@ std::vector<GrammarProduction> buildProductions() {
          {{"TRACK", kRepeatable}}, kStmt, {"TRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER C2..C3 }"},
          "A track plays an ENGINE, a THEME (theme or phrase) or stays empty unless patched."});
     add({"track_item", "item",
-         R"("ENGINE" , Identifier | "ROLE" , word | "FOLLOW" , follow | "REGISTER" , pitch , ".." , pitch | "THEME" , name | "VARIATION" , number | "PARAM" , param | "SECTIONS" , name , { "," , name } | "CHANNEL" , Integer | "PROGRAM" , Integer | "INSTRUMENT" , name | "DENSITY" , number | "IN" , name , "{" , { ";" | override_item } , "}")",
+         R"("ENGINE" , Identifier | "ROLE" , word | "FOLLOW" , follow | "REGISTER" , pitch , ".." , pitch | "THEME" , name | "VARIATION" , number | "PARAM" , param | "SECTIONS" , name , { "," , name } | "CHANNEL" , Integer | "PROGRAM" , Integer | "INSTRUMENT" , name | "DENSITY" , number | "IN" , name , "{" , { ";" | override_item } , "}" | track_drum_map | track_max_leap)",
          "TrackStmt", {"mgl.parse.duplicate_item", "mgl.parse.expected", "mgl.parse.bad_pitch"},
          {"mgl.sem.unknown_engine", "mgl.sem.unknown_role", "mgl.sem.role_mismatch", "mgl.sem.range", "mgl.sem.unknown_reference",
           "lint.range.role_gate", "lint.register.engine_minimum"},
@@ -175,8 +190,15 @@ std::vector<GrammarProduction> buildProductions() {
           {"DENSITY", kOnce}, {"IN", kRepeatable}},
          "MGL 1\nSECTION A 4 BARS\nTRACK T { %s }\n",
          {"ENGINE pad_voice_led", "ROLE BASS", "FOLLOW HARMONY", "REGISTER C3..C5", "THEME MAIN", "VARIATION 0.3", "PARAM density = 2",
-          "SECTIONS A, B", "CHANNEL 10", "PROGRAM 33", "INSTRUMENT electric_bass", "DENSITY 0.5", "IN A { MUTE }"},
+          "SECTIONS A, B", "CHANNEL 10", "PROGRAM 33", "DRUM_MAP 36 38 42", "MAX_LEAP 12", "INSTRUMENT electric_bass", "DENSITY 0.5", "IN A { MUTE }"},
          "CHANNEL 1..16, PROGRAM 0..127; IN <section> overrides one section; PARAM names appear once each."});
+    add({"track_drum_map", "item", R"('DRUM_MAP' , Integer , { Integer })", "TrackStmt", {"mgl.parse.duplicate_item", "mgl.parse.expected"},
+         {"mgl.sem.range", "mgl.sem.contradiction", "mgl.compile.drum_map"}, {{"DRUM_MAP", kOnce}},
+         "MGL 1\nSECTION A 4 BARS\nTRACK T { %s }\n", {"DRUM_MAP 36 38 42"},
+         "The notes 0..127 the kit of a drum track has; every other note of the finished track is named. Changes no note."});
+    add({"track_max_leap", "item", R"('MAX_LEAP' , Integer)", "TrackStmt", {"mgl.parse.duplicate_item", "mgl.parse.expected"},
+         {"mgl.sem.range", "mgl.compile.max_leap"}, {{"MAX_LEAP", kOnce}}, "MGL 1\nSECTION A 4 BARS\nTRACK T { %s }\n", {"MAX_LEAP 12"},
+         "The largest step 1..127 of the highest notes in semitones; larger ones of the finished track are named. Changes no note."});
     add({"follow", "operand", R"("HARMONY" , [ Identifier , [ follow_mode ] ] | "TRACK" , name)", "FollowSpec", {"mgl.parse.expected"},
          {"mgl.sem.unknown_reference", "mgl.compile.unrealized"}, {}, "MGL 1\nTRACK T { FOLLOW %s }\n",
          {"HARMONY", "HARMONY main SNAP", "TRACK BASS"}, "FOLLOW TRACK and FOLLOW on engine tracks are recorded only."});
@@ -186,11 +208,15 @@ std::vector<GrammarProduction> buildProductions() {
          {"mgl.sem.unknown_param", "mgl.sem.param_range", "mgl.sem.param_integer", "mgl.sem.param_truncated", "mgl.sem.params_without_engine"},
          {}, "MGL 1\nTRACK T { ENGINE bass_octave; PARAM %s }\n", {"octave_jump = 0.5", "length = 4"}, "An engine parameter."});
     add({"override_item", "item",
-         R"("ENGINE" , Identifier | "THEME" , name | "DENSITY" , number | "VARIATION" , number | "PARAM" , param | "MUTE")",
+         R"("ENGINE" , Identifier | "THEME" , name | "DENSITY" , number | "VARIATION" , number | "PARAM" , param | "MUTE" | override_controller)",
          "SectionOverride", {"mgl.parse.duplicate_item", "mgl.parse.expected"}, {"mgl.sem.unknown_engine", "mgl.sem.unknown_reference"},
          {{"ENGINE", kOnce}, {"THEME", kOnce}, {"DENSITY", kOnce}, {"VARIATION", kOnce}, {"PARAM", kRepeatable}, {"MUTE", kOnce}},
          "MGL 1\nSECTION A 4 BARS\nTRACK T { IN A { %s } }\n",
-         {"ENGINE arp_up", "THEME HOOK", "DENSITY 0.4", "VARIATION 0.2", "PARAM rate = 2", "MUTE"}, "MUTE silences the track in that section."});
+         {"ENGINE arp_up", "THEME HOOK", "DENSITY 0.4", "VARIATION 0.2", "PARAM rate = 2", "CC 74 = 20 TO 110", "MUTE"},
+         "MUTE silences the track in that section."});
+    add({"override_controller", "item", R"("CC" , Integer , "=" , Integer , [ "TO" , Integer ])", "ControllerCurve", {"mgl.parse.expected"},
+         {"mgl.sem.range", "mgl.arr.duplicate_override"}, {{"CC", kRepeatable}}, "MGL 1\nSECTION A 4 BARS\nTRACK T { IN A { %s } }\n",
+         {"CC 74 = 20 TO 110", "CC 1 = 64"}, "Moves a controller (0..119) from a value to another over the section; each controller once."});
 
     // ---- patches (second start symbol) ----
     add({"patch", "start", R"("PATCH" , "TRACK" , name , bar_range , "{" , { ";" } , patch_op , { ";" , [ patch_op ] } , "}")", "PatchStmt",

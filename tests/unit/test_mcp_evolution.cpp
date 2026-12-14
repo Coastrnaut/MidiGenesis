@@ -220,6 +220,23 @@ void TestMcpEvolution::searchRespectsLocksAndRevision() {
              region.text.c_str());
     QCOMPARE(s->candidates.size(), std::size_t{0});
 
+    // MG-3561: where two sections have one name, the name alone is refused before the search; a place names one of them
+    {
+        mgtest::McpWorkspaceFixture two({{"duo.mgl", kDuo}});
+        const auto ot = two.open("duo.mgl");
+        auto place = searchArgs(ot, 3, 1, 6, 1, 1);
+        place["genes"].mutArray()[0]["section"] = Json("B, bar 5");
+        const auto placed = two.call("evolve.search", place);
+        QVERIFY2(!placed.isError, placed.text.c_str());
+        auto& tp = two.ws()->session(ot.session)->open.at(ot.project);
+        tp.project.score.sections[0].label = "B";
+        tp.revision = mgl::revisionOf(tp.project);
+        const std::size_t stored = two.ws()->session(ot.session)->candidates.size();
+        const auto both = two.call("evolve.search", with(searchArgs(ot, 3, 1, 6, 1, 1), {{"base_revision", Json(tp.revision)}}));
+        QVERIFY2(both.isError && both.text.find("mcp.evolve.region") != std::string::npos && both.text.find("B, bar 1; B, bar 5") != std::string::npos, both.text.c_str());
+        QCOMPARE(two.ws()->session(ot.session)->candidates.size(), stored);
+    }
+
     // candidate store with one free slot: a search keeping two candidates is refused and stores nothing
     mgtest::McpWorkspaceFixture g({{"duo.mgl", kDuo}});
     const auto og = g.open("duo.mgl");

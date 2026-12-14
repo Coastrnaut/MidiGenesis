@@ -7,15 +7,18 @@
 #include <map>
 #include <set>
 
+#include "midigenesis/ai/sent_names.h"
 #include "midigenesis/ai/structured.h"
 #include "midigenesis/analysis/calibration.h"
 #include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/analysis/playing_report.h"
+#include "midigenesis/core/text.h"
 #include "midigenesis/mgl/format.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/mgl/preview.h"
 #include "midigenesis/mgl/transaction.h"
 #include "midigenesis/orchestration/coordinator.h"
+#include "midigenesis/orchestration/lock_check.h"
 #include "specialists/specialist_util.h"
 
 namespace mg::orch {
@@ -166,13 +169,14 @@ Json sections(const Composition& c) {
     return j;
 }
 
-ai::ToolOutcome notes(const Json& in, const Composition& c) {
+// `name` is the sent name of the track asked for.
+ai::ToolOutcome notes(const Json& in, const Composition& c, const std::string& name) {
     int from = 0, to = 0;
     std::string why;
     if (!barRange(in, c, from, to, why)) return err("orch.songtool.range", why);
     const Tick t0 = c.timeMap.barToTick(from - 1), t1 = c.timeMap.barToTick(to);
     for (const auto& t : c.tracks) {
-        if (t.name != in["track"].asString()) continue;
+        if (t.name != name) continue;
         Json a = Json::array();
         std::size_t n = 0;
         bool truncated = false;
@@ -333,7 +337,7 @@ void referenceIssues(const Json& node, const Composition& c, std::vector<std::st
         if ((k == "bar" || k == "from_bar" || k == "to_bar" || k == "start_bar") && v.isInt() && (v.asInt() < 1 || v.asInt() > std::max(1, total)))
             issues.push_back("orch.songtool.answer " + p + ": bar " + std::to_string(v.asInt()) + " is outside 1.." + std::to_string(std::max(1, total)));
         auto trackKnown = [&](const std::string& name) {
-            return name.empty() || std::any_of(c.tracks.begin(), c.tracks.end(), [&](const Track& t) { return t.name == name; });
+            return name.empty() || !ai::SentTrackNames(c).tracksNamed(name).empty();  // as in the song or as it was sent (MG-3551)
         };
         if (k == "track" && v.isString() && !trackKnown(v.asString()))
             issues.push_back("orch.songtool.answer " + p + ": no track named '" + v.asString() + "'");
@@ -378,7 +382,7 @@ ChangeCheck checkChange(const Snapshot& base, const std::string& role, std::stri
 Json describe(const Footprint& f) {
     Json a = Json::array();
     const auto d = f.describe();
-    for (std::size_t i = 0; i < d.size() && i < 40; ++i) a.push(Json(d[i]));
+    for (std::size_t i = 0; i < d.size() && i < 40; ++i) a.push(Json(text::oneLine(d[i])));
     return a;
 }
 
@@ -445,7 +449,7 @@ NotelessCheck checkWithoutNotes(const Snapshot& base, const std::string& role, s
         out.issues.push_back(generalIssue(receipt.diagnostics.empty() ? std::string() : receipt.diagnostics.front().code));
         return out;
     }
-    if (!lockViolations(song.score, changed.score).empty()) {
+    if (!lockViolations(song.score, changed.score).empty() || !heardOtherwiseKeys(song.score, changed.score).empty()) {
         out.issues.push_back(generalIssue("mgl.tx.locked_track"));
         return out;
     }
@@ -642,12 +646,19 @@ Result<ChangeRequest> parseDraftChange(const Snapshot& base, const std::string& 
 
 ai::ToolOutcome runSongTool(std::string_view name, const Json& input, const SongToolTarget& t) {
     if (!t.snapshot) return err("orch.songtool.unavailable", "no song version is bound");
-    const Composition& c = t.snapshot->project.score;
     if (t.scope == ContentScope::StatisticsOnly && isWithheldTool(name))
         return err("orch.songtool.unavailable", "this task shares statistics only; the song's notes, plan and motifs are not given out");
+    const Composition& song = t.snapshot->project.score;
+    const bool plain = ai::hasPlainNames(song);
+    const Composition cleaned = plain ? Composition{} : ai::songForProvider(song);  // MG-3551: names from files as plain lines
+    const Composition& c = plain ? song : cleaned;
     if (name == "song.summary") return ok(summary(c));
     if (name == "song.sections") return ok(sections(c));
-    if (name == "song.notes") return notes(input, c);
+    if (name == "song.notes") {
+        const ai::SentTrackNames names(song);
+        const auto asked = names.tracksNamed(input["track"].asString());
+        return notes(input, c, asked.empty() ? input["track"].asString() : names.at(asked.front()));
+    }
     if (name == "song.harmony") return harmony(input, c);
     if (name == "song.motifs") return ok(motifs(c));
     if (name == "song.plan") return plan(t.snapshot->project);

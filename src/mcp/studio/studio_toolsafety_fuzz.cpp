@@ -539,6 +539,10 @@ public:
         mcp::ServerOptions o;  // default grants only
         o.quotas.enabled = false;
         o.songWorkspace = song;
+        // MG-3579: stdio calls are AI calls and the dispatch closes merge and promote without the person's --grant-merge.
+        // That is a permission, not input validation, so the probe names a merge target as that grant would; the
+        // recording handlers still never touch the song.
+        o.songMergeTarget = std::string("main");
         server_ = std::make_unique<mcp::McpServer>(std::move(reg), std::move(o));
     }
     bool accepts(const std::string& tool, const std::string& arguments) {

@@ -22,6 +22,8 @@ inline constexpr const char* kNotEstimated = "import.not_estimated";
 // MG-1604: what a normal import read past (SmfFile::tracksLeftOut, bytesLeftOut).
 inline constexpr const char* kTracksLeftOut = "import.tracks_left_out";
 inline constexpr const char* kBytesLeftOut = "import.bytes_left_out";
+// MG-1604: for how many notes the release velocity was not kept (ImportReport::releaseVelocities).
+inline constexpr const char* kReleaseVelocity = "import.release_velocity";
 // Whether a report line comes from opening the file (the codes above), in contrast to a warning about its events.
 bool isOpenNote(const std::string& code);
 inline constexpr int kBassBelowPitch = 48;  // the middle pitch of the line is below C3

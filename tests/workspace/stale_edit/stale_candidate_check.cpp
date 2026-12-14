@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/theory/checkers.h"
 #include "midigenesis/workspace/envelope.h"
 #include "midigenesis/workspace/selective_merge.h"
 #include "midigenesis/workspace/stale_edit.h"
@@ -146,6 +147,13 @@ int clash() {
     Composition later = older;
     later.tracks[0].notes[0].pitch = 76;
     CHECK(check(older, made, later).ok());
+    // Nor does a clash that only the newer song has: the person made it, not the proposal.
+    Composition clashing = base, harmless = base;
+    addTrack(clashing, "Low", TrackRole::Other, {60, 60, 40, 60});  // below the bass in bar 3
+    harmless.tracks[0].notes[0].pitch = 76;
+    const auto clashes = [](const Composition& c) { return mg::theory::checkVoiceLeadingMetric(c).findings.size(); };
+    CHECK(clashes(clashing) > clashes(base));
+    CHECK(check(base, harmless, clashing).ok());
     return 0;
 }
 }  // namespace

@@ -33,3 +33,8 @@ Phase 2 before 3.
 ## Implementation Strategy
 
 One commit.
+
+## Phase 5: Convergence
+
+- [X] T007 Plant a song with one track more in `outsideAndDistance` of tests/unit/test_orch_revision.cpp per the edge case "a track more or less" and FR-004 (partial)
+- [X] T008 Assert the seeds of the thrown-away variants in `rejectsPlantedVariants` of tests/unit/test_orch_revision.cpp per FR-006 (partial)

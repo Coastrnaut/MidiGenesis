@@ -24,6 +24,7 @@
 #include "midigenesis/core/lanes.h"
 #include "midigenesis/analysis/calibration.h"
 #include "midigenesis/analysis/ranking.h"
+#include "midigenesis/core/section_place.h"
 #include "midigenesis/evolution/crossover_catalog.h"
 #include "midigenesis/evolution/diversity_search.h"
 #include "midigenesis/evolution/evolution.h"
@@ -284,8 +285,22 @@ ToolOutcome search(const Json& a, ToolContext& ctx) {
         const bool hasSection = g.contains("section"), hasBars = g.contains("from_bar") || g.contains("to_bar");
         if (hasSection == hasBars || (hasBars && (!g.contains("from_bar") || !g.contains("to_bar") || g["from_bar"].asInt() > g["to_bar"].asInt())))
             return fail("mcp.evolve.region", "give either section or from_bar <= to_bar", path);
-        if (hasSection) gene.section = g["section"].asString();
-        else {
+        if (hasSection) {
+            // A name that fits two sections is refused, "Chorus, bar 17" names one of them (MG-3561). A place is turned into its
+            // bars, which the plan understands. A name that no section has is refused by the plan, as before.
+            const Composition& song = t.value().project->score;
+            gene.section = g["section"].asString();
+            if (const auto at = findSection(song.sections, *gene.section); at.ok()) {
+                const Section& s = song.sections[at.value()];
+                if (s.label != *gene.section) {
+                    gene.section.reset();
+                    gene.from = s.startBar - song.sections.front().startBar + 1;
+                    gene.to = gene.from + s.bars - 1;
+                }
+            } else if (at.error().code == "section.several") {
+                return fail("mcp.evolve.region", at.error().message, path + "/section");
+            }
+        } else {
             gene.from = static_cast<int>(g["from_bar"].asInt());
             gene.to = static_cast<int>(g["to_bar"].asInt());
         }
@@ -594,6 +609,7 @@ ToolOutcome search(const Json& a, ToolContext& ctx) {
         e["revision"] = Json(cand->revision);
         e["transaction"] = Json(mgl::transactionToJson(all[idx].tx).dump());
         e["gate_passed"] = Json(all[idx].gatePassed);
+        addHeard(e, cand->notes);
         st.push_back(std::move(e));
     }
     Json rep = Json::object();
@@ -846,7 +862,7 @@ ToolOutcome refineRun(const Json& a, ToolContext& ctx, Composition* bestOut) {
         gr.track = static_cast<std::size_t>(cfg.region.track);
         gr.from = start.timeMap.barToTick(std::max(0, cfg.region.startBar));
         gr.to = cfg.region.bars > 0 ? start.timeMap.barToTick(std::max(0, cfg.region.startBar) + cfg.region.bars) : start.endTick() + 1;
-        gr.label = start.tracks[gr.track].name + " region";
+        gr.label = ai::SentTrackNames(start).at(gr.track) + " region";
         regions.push_back(std::move(gr));
     }
     auto guardOf = [&start, regions](const Composition& c) {
@@ -1198,6 +1214,7 @@ void registerEvolutionTools(ToolRegistry& r) {
                 "rejected":{"type":"string"},"rejected_gene":{"type":"integer","minimum":0},"guard_alarms":{"type":"array","items":{"type":"string"}}}}},
               "population_final":{"type":"array","items":{"type":"object","required":["id","rank","front"],"properties":{"id":{"type":"string"},"rank":{"type":"integer"},"front":{"type":"integer"}}}},
               "stored":{"type":"array","items":{"type":"object","required":["individual","candidate_id","revision","transaction","gate_passed"],"properties":{
+                "heard":{"type":"array","maxItems":20,"description":"what now sounds different and why; tell the person","items":{"type":"string"}},
                 "gate_passed":{"type":"boolean"},"individual":{"type":"string"},"candidate_id":{"type":"string","pattern":"^c_[0-9a-f]{32}$"},"revision":{"type":"string"},"transaction":{"type":"string"}}}},
               "report":{"type":"object","required":["evaluations","rejected","generations","stop_reason","budget"],"properties":{
                 "evaluations":{"type":"integer","minimum":0,"maximum":64},"rejected":{"type":"integer"},"generations":{"type":"integer"},

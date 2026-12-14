@@ -63,6 +63,7 @@ Composition pairSong() {
             if (n.start == bar * kBar) n.start += kBar / 4, n.duration = kBar / 8;  // room for the held note
         }
     }
+    c.chords.clear();
     const char* names[] = {"C", "F", "G", "Am"};
     const std::vector<int> tones[] = {{0, 4, 7}, {5, 9, 0}, {7, 11, 2}, {9, 0, 4}};
     for (int b = 0; b < 20; ++b) {
@@ -123,6 +124,7 @@ std::string seedLocked() {
     auto p = w.make(r);
     if (!p.ok()) return p.error().code + ": " + p.error().message;
     FA_CHECK(p.value().a != p.value().b);
+    FA_CHECK(!p.value().sameNotes);
     FA_CHECK(p.value().seed == 7);
     const auto a = w.origin(p.value().a), b = w.origin(p.value().b);
     FA_CHECK(a.recorded && b.recorded);

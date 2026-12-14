@@ -415,9 +415,11 @@ Contract: `specs/197-mg-197-mcp-resources-and-prompts/contracts/resources-prompt
 
 Every tool error result text starts with a stable dotted code and `: ` (server and registry: `mcp.<area>.<reason>`; core codes
 passed through by tools keep their module prefix, e.g. `gen.bad_template`). The registry's own errors are
-`mcp.tool.invalid_arguments`, `mcp.tool.internal_error`, `mcp.tool.timeout` and `mcp.tool.bad_output`. Order of checks in
-`tools/call`: unknown tool (`-32602`) -> permission (`mcp.permission.denied`) -> argument size and quotas (`mcp.quota.*`) ->
-argument validation -> handler -> time budget -> output contract. Refused calls run nothing; quota refusals are audited with
+`mcp.tool.generate_writes_song`, `mcp.tool.host_control_closed`, `mcp.tool.invalid_arguments`, `mcp.tool.internal_error`,
+`mcp.tool.timeout` and `mcp.tool.bad_output`. Order of checks in `tools/call`: unknown tool (`-32602`) -> permission
+(`mcp.permission.denied`) -> argument size and quotas (`mcp.quota.*`) -> write class (MG-3579: a generate tool that would
+write the song or a file, `mcp.tool.generate_writes_song`; a host control called from an AI role's tool loop,
+`mcp.tool.host_control_closed`) -> argument validation -> handler -> time budget -> output contract. Refused calls run nothing; quota refusals are audited with
 decision `throttled` and consume no quota; permission denials consume no quota either.
 
 | Bound | Value | Enforced by | Test |

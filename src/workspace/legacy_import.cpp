@@ -181,7 +181,8 @@ Result<LegacyRead> readLegacy(const std::string& path, LegacyFormat format, std:
                 if (!midi::isPlausibilityWarning(w.code) && !midi::isOpenNote(w.code)) ++codes[w.code];
             for (const auto& w : rep.warnings) {
                 if (midi::isPlausibilityWarning(w.code)) r.warnings.push_back(midi::describeImportWarning(w));  // MG-879: one line each, with its place
-                if (midi::isOpenNote(w.code)) r.warnings.push_back(w.code + ": " + w.message);  // MG-2234, MG-1602
+                if (w.code == midi::kReleaseVelocity) r.dropped.push_back({"midi.release_velocity", w.message});  // MG-1604
+                else if (midi::isOpenNote(w.code)) r.warnings.push_back(w.code + ": " + w.message);  // MG-2234, MG-1602
             }
             for (const auto& [code, n] : codes) r.warnings.push_back(code + " x" + std::to_string(n));
             for (std::string& remark : theory::completeOpenedSong(opened->song, rep.tracksWithoutProgram)) r.warnings.push_back(std::move(remark));  // MG-3549, MG-3552

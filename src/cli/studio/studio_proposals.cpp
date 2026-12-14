@@ -14,6 +14,7 @@
 #include "studio_core.h"
 #include "studio_proposal_records.h"
 
+#include "midigenesis/core/text.h"
 #include "midigenesis/workspace/merge_action.h"
 #include "midigenesis/workspace/stale_edit.h"
 #include "midigenesis/workspace/utc_time.h"
@@ -24,6 +25,29 @@ namespace {
 
 using R = Result<Json>;
 constexpr std::size_t kMaxEventsScanned = 100000;
+
+// MG-2169: where a conflict of the merge report is, in the person's words: track names and bar numbers. The item is looked up in
+// the first of `songs` that has it.
+std::string conflictPlace(const Json& conflict, const std::vector<const Composition*>& songs) {
+    const std::string kind = conflict["kind"].asString(), id = conflict["identity"].asString();
+    const auto track = [](const Track& t) { return "track '" + text::oneLine(t.name) + "'"; };
+    for (const Composition* song : songs) {
+        const auto bar = [&](Tick tick) { return " in bar " + std::to_string(song->timeMap.tickToBar(tick).bar + 1); };
+        for (const Track& t : song->tracks) {
+            if (kind == "track" && std::to_string(t.id) == id) return track(t);
+            if (kind == "note")
+                for (const Note& n : t.notes)
+                    if (std::to_string(n.id) == id) return "a note of " + track(t) + bar(n.start);
+        }
+        if (kind == "chord")
+            for (const ChordEvent& c : song->chords)
+                if (std::to_string(c.start) == id) return "the chord" + bar(c.start);
+        if (kind == "section")
+            for (const Section& s : song->sections)
+                if (std::to_string(s.startBar) == id) return "the section from bar " + std::to_string(s.startBar + 1);
+    }
+    return kind == "constraint" ? "a rule of the song" : kind == "plan" ? "the song's plan" : "a " + kind;
+}
 
 std::string argWord(const Json& params, std::size_t i) {
     const Json& a = params["args"];
@@ -162,6 +186,32 @@ R cmdProposalsAccept(Invocation& inv) {
         if (act.report && !act.committed) inv.errorResult = *act.report;
         // A conflict on locked material is named as a lock refusal (the lock and its unit in the message).
         std::string locked;
+        if (mergeStale && act.report && !act.committed) {  // MG-2169: named by track and bar
+            const auto candidate = inv.service.snapshotAt(p.id);
+            std::vector<const Composition*> songs{&head->envelope.score};
+            if (candidate.ok()) songs.push_back(&candidate->envelope.score);
+            std::vector<std::string> places;
+            bool isLocked = false;
+            for (const bool wanted : {true, false}) {  // locks first; other conflicts only when nothing is locked
+                if (isLocked) break;
+                for (const auto& c : (*act.report)["conflicts"].asArray()) {
+                    if ((c["reason"].asString() == "locked") != wanted) continue;
+                    isLocked = wanted;
+                    const std::string place = conflictPlace(c, songs);
+                    if (std::find(places.begin(), places.end(), place) == places.end()) places.push_back(place);
+                }
+            }
+            if (!places.empty()) {
+                std::string names;
+                for (std::size_t i = 0; i < places.size() && i < 8; ++i) names += (i ? ", " : "") + places[i];
+                if (places.size() > 8) names += " and " + std::to_string(places.size() - 8) + " more";
+                const std::string code = isLocked ? "ws.merge.locked" : "ws.merge.conflicts";
+                recordRefusal(code);
+                return R::fail(code, (isLocked ? "the proposal changes locked material (lock on " + names + "); unlock it in the studio first"
+                                               : "the song and the proposal both changed " + names + "; choose in the studio") +
+                                         " or reject the proposal; nothing was changed");
+            }
+        }
         if (act.report)
             for (const auto& c : (*act.report)["conflicts"].asArray())
                 if (c["reason"].asString() == "locked") locked += (locked.empty() ? "" : ", ") + c["kind"].asString() + " " + c["identity"].asString();

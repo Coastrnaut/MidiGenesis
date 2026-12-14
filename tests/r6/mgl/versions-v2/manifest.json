@@ -372,6 +372,27 @@
         "migrations": [],
         "notes": {},
         "outcome": "accepted",
+        "smf_sha256": "a9d74f3378e46a4bcda41afb661d33f9fe15ce667c9471993cd635ad68febc55"
+      },
+      "file": "../versions/docs/r6-example-heard-words.mgl",
+      "file_sha256": "1c488581444a67d65f2d5ba8543d95732bcd5c9a642bf25a787d6b03fad6eaf9",
+      "form": "text",
+      "id": "r6-example-heard-words",
+      "origin": {
+        "commit": "PENDING",
+        "kind": "example",
+        "path": "docs/mgl/grammar.md"
+      },
+      "revision": "6",
+      "seed": 1
+    },
+    {
+      "expect": {
+        "errors": [],
+        "from_version": null,
+        "migrations": [],
+        "notes": {},
+        "outcome": "accepted",
         "smf_sha256": "5d6dcfb7ea700fb60d6af3f7424bc150e4146a53a5b9454b4d08d44f27739341"
       },
       "file": "../versions/docs/current-main-01.mgl",
@@ -474,14 +495,22 @@
       "revision": 3,
       "snapshot": "../versions/grammar/mgl-1.r3.grammar.json",
       "snapshot_sha256": "51d21f162d0ca83d1e2da7d37c6cc06a700144af88b56a8df404f8bd2f6601f8"
+    },
+    {
+      "classification": "additive",
+      "commit": "PENDING",
+      "language": "MGL 1",
+      "revision": 4,
+      "snapshot": "../versions/grammar/mgl-1.r4.grammar.json",
+      "snapshot_sha256": "846d62353bc6ac9260a13072e43d0c00fa9059592d7065d774611d0d77f28b7c"
     }
   ],
-  "grammar_revision": 3,
+  "grammar_revision": 4,
   "major": 1,
   "note": "MG-727 (R6-171) frozen MGL version corpus; contract docs/mgl/grammar/versioning.md. expect blocks are written by `r6_mgl_versions record` and reviewed by hand.",
   "previous": "tests/r6/mgl/versions/manifest.json",
   "reason": "MG-894: section ENERGY scales note velocities, so the recorded smf_sha256 of documents that declare a section ENERGY other than 0.5 changed. Version 1 (tests/r6/mgl/versions/manifest.json) is kept; documents and grammar snapshots are shared with version 1. expect blocks written by `r6_mgl_versions record tests/r6/mgl/versions-v2`.",
   "schema": "mg.mgl.versions/1",
-  "schema_revision": 5,
+  "schema_revision": 6,
   "version": 2
 }

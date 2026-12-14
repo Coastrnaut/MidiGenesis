@@ -202,10 +202,10 @@ struct Song {
         if (!svc.commit(req, ws::Actor::user()).ok()) std::printf("FAIL lock commit\n");
     }
     // Stages one proposal through `role run` (bass_specialist) that raises note `i` by one semitone; returns its id.
-    std::string stage(const fs::path& dir, std::size_t i, const std::string& name) {
+    std::string stage(const fs::path& dir, std::size_t i, const std::string& name, int up = 1) {
         const auto h = head();
         mg::Composition c = h.envelope.score;
-        c.tracks[0].notes[i].pitch += 1;
+        c.tracks[0].notes[i].pitch += up;
         const auto script = mockScript(dir / (name + ".mock.json"), {toolReply({proposeCall("call_1", h.token.str(), c)}), endReply("staged")});
         const RunOut r = runStudio({"studio", "role", "run", "bass_specialist", "--task", "raise note " + std::to_string(i), "--provider",
                                     "mock:" + script.generic_string(), "--project", "p"},
@@ -531,11 +531,13 @@ int modeMergeStale(const fs::path& dir) {
 
     // Overlaps: the same note, then its lock.
     edit([](mg::Composition& c) { c.tracks[0].notes[3].pitch += 7; });
-    refused(second, reviewed, "ws.merge.conflicts", "");
+    refused(second, reviewed, "ws.merge.conflicts", "a note of track 'Bass' in bar 1");
+    // The proposal's own version exists, but it is no version of main.
+    refused(second, second, "ws.service.stale", "is not a version of main");
     const std::string third = song.stage(dir, 1, "third");
     const std::string beforeLock = song.head().revision.id.str();
     song.lockNote(1);
-    refused(third, beforeLock, "ws.merge.locked", "lock");
+    refused(third, beforeLock, "ws.merge.locked", "lock on a note of track 'Bass' in bar 1");
 
     // The chords under the proposal changed.
     const std::string fourth = song.stage(dir, 0, "fourth");
@@ -553,6 +555,24 @@ int modeMergeStale(const fs::path& dir) {
     // A person who reviewed the newest version accepts it as before this feature.
     r = accept(fourth, song.head().revision.id.str(), {});
     EXPECT(r.code == 0 && r.result()["applied"].asBool() && !r.result()["stale_check"].isObject(), "accept against the newest version " + describe(r));
+
+    // A newer track lies just above the bass; only together with the raised note do the two cross.
+    const std::string fifth = song.stage(dir, 2, "fifth", 12);
+    const std::string beforeTrack = song.head().revision.id.str();
+    edit([](mg::Composition& c) {
+        mg::Track low = c.tracks[0];
+        low.id = c.allocateId();
+        low.name = "Low";
+        low.role = mg::TrackRole::Other;
+        low.channel = 5;
+        for (auto& n : low.notes) {
+            n.id = c.allocateId();
+            n.locked = false;
+            n.pitch += 4;
+        }
+        c.tracks.push_back(low);
+    });
+    refused(fifth, beforeTrack, "ws.proposal.semantic", "Low");
     if (g_failures) return 1;
     std::printf("r6_studio_roles_check: OK merge_stale\n");
     return 0;

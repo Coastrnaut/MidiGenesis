@@ -14,7 +14,7 @@
 ## Phase 3: Texts and compile
 
 - [X] T006 Change src/mgl/coverage.cpp and docs/mgl/grammar.md
-- [ ] T007 Compile mg_core and mg_core_tests without warnings
+- [X] T007 Compile mg_core and mg_core_tests without warnings
 - [ ] T008 Run the new and the changed tests (later, in the one full test run)
 
 ## Phase 4: Convergence
@@ -24,12 +24,14 @@
 
 ## Phase 5: Convergence
 
-- [ ] T011 [US3] Give the note mgl.compile.voicing_heard and the mark mgl.voicing in src/mgl/compiler.cpp, with their rows in src/mgl/diagnostic_registry.cpp and a sample in src/mgl/diagnostic_census.cpp per FR-007 (missing; reader, 2026-12-13)
-- [ ] T012 [US3] Give the note mgl.tx.voicing_region in regeneratePhrase, applied and in the dry run, in src/mgl/transaction.cpp per FR-008 (missing)
-- [ ] T013 [US3] Pass the notes on in src/workspace/legacy_import.cpp and in the proposal comparison of src/orchestration/workbench.cpp and src/gui/composer_workbench.cpp per FR-007, FR-008 (missing)
-- [ ] T014 [US3] Let buildMatch in src/mgl/replay.cpp answer different, and src/cli/studio/studio_reproduce.cpp name the reason, for a song without the mark per FR-009 (missing)
-- [ ] T015 Remove the finding about VOICING in src/orchestration/llm_song_plan.cpp per FR-010 (contradicts)
-- [ ] T016 [US3] Write the case announce in tests/core_standalone/mgl_heard_words_check.cpp, register backlog.cap_0172.ac02_voicing_change_announced in tests/mgl/CMakeLists.txt, and extend tests/cli/studio/reproduce/plan_replay_mcp_check.cpp per FR-007 to FR-009
-- [ ] T017 Regenerate resources/mgl/diagnostics.json and its digest in resources/MANIFEST.json per FR-007
-- [ ] T018 Change the note of the production voicing in src/mgl/grammar_export.cpp and the two grammar files with the language revision of MG-1409 per FR-010
+- [X] T011 [US3] Give the note mgl.compile.voicing_heard and the mark mgl.voicing in src/mgl/compiler.cpp, with their rows in src/mgl/diagnostic_registry.cpp and a sample in src/mgl/diagnostic_census.cpp per FR-007 (missing; reader, 2026-12-13)
+- [X] T012 [US3] Give the note mgl.tx.voicing_region in regeneratePhrase, applied and in the dry run, in src/mgl/transaction.cpp per FR-008 (missing)
+- [X] T013 [US3] Pass the notes on in src/workspace/legacy_import.cpp and in the proposal comparison of src/orchestration/workbench.cpp and src/gui/composer_workbench.cpp per FR-007, FR-008 (missing)
+- [X] T014 [US3] Let buildMatch in src/mgl/replay.cpp answer different, and src/cli/studio/studio_reproduce.cpp name the reason, for a song without the mark per FR-009 (missing)
+- [X] T015 Remove the finding about VOICING in src/orchestration/llm_song_plan.cpp per FR-010 (contradicts)
+- [X] T016 [US3] Write the case announce in tests/core_standalone/mgl_heard_words_check.cpp, register backlog.cap_0172.ac02_voicing_change_announced in tests/mgl/CMakeLists.txt, and extend tests/cli/studio/reproduce/plan_replay_mcp_check.cpp per FR-007 to FR-009
+- [X] T017 Regenerate resources/mgl/diagnostics.json and its digest in resources/MANIFEST.json per FR-007
+- [X] T018 Change the note of the production voicing in src/mgl/grammar_export.cpp and the two grammar files with the language revision of MG-1409 per FR-010
 - [ ] T019 New version of the AI texts, made by the owner of these texts (agent a595af5308bb7e15f) from the list in contracts/ai-texts.md per FR-010
+
+Ticked 2026-12-14: T007, T011, T012, T013, T014, T015, T016, T017, T018 are compiled (build b41 of f1f8c27c2, exit 0), not run. The tasks that run tests stay open.
