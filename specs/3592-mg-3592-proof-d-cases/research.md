@@ -10,8 +10,9 @@
   prints the first differing line.
 
 ## R3 Cap accounting
-- Decision: the record command reads the studio-wide call counter (MG-3588) and lists D's sends and the shared total;
-  the 24-call cap is shared by B, C, D and E (Codex d40c4f92a), so D may use at most 4 of it.
+- Decision: the record command reads the durable proof budget (MG-3588 FR-018) and lists D's sends against its share
+  of 4 and the budget's total against 24 (D 4, B 6, E 4, C 10; Codex ruling 9ede3ea1b item 2). Captured cases never
+  appear in the budget.
 
 ## R4 Live record source
 - Decision: built from the project's provider audit (MG-3588 call records, mg.claude_cli.cell_record/1) and candidate

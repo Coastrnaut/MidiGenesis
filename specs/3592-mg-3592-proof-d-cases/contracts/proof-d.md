@@ -8,4 +8,5 @@ about a locked lane; Section edit: lock violation; Global change: scope leak att
 
 `studio proof-d record --project <dir> --run <id> [--out out/proof-d]`: writes out/proof-d/<id>/record.json and prints
 the summary table for docs/lab/engineering/reports/proof-d-record.md; refuses `proofd.no_audit` when the project has no
-provider audit and `proofd.over_cap` (reported, never hidden) when D's sends exceed 4 or the shared total exceeds 24.
+provider audit and `proofd.over_cap` (reported, never hidden) when the proof budget shows more than 4 D sends or more than 24 in total (reads MG-3588's
+proof budget record; a missing record refuses `proofd.no_budget`).

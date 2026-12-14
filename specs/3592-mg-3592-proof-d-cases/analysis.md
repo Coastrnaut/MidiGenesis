@@ -19,3 +19,20 @@ SC-001 T009, T010; SC-002 T011, T013; SC-003 T011; SC-004 T007, T008, T011; SC-0
 
 **Next action**: ready for /speckit-implement once MG-3588..3591 are implemented and the pinned gate is green; the live
 part waits for the PM GO.
+
+## Re-run 2026-12-14 after Codex ruling 9ede3ea1b (items 1, 2, 3, 5, 6)
+
+Edits applied: readings with source and age, valid at most 10 minutes, invalid after any send, rechecked at launch,
+missing readings block (US2-6, FR-006); D draws on its share of 4 in MG-3588's durable 24-send proof budget (D 4, B 6,
+E 4, C 10; across projects and restarts; never reset; captured cases cost zero; started-then-cancelled sends count)
+(US2-1, US2-5, FR-005, FR-007, edge case, research R3, data model, contract `proofd.no_budget`, T011, T013); 95% default
+and "owner or explicitly named person sends" marked pending owner confirmation (US2, FR-006, FR-012, plan, T013); the
+genre cause check is stated as outside D (clarification, edge case, T013). No D task covered it before, so none was
+removed.
+
+| ID | Category | Severity | Location(s) | Summary | Resolution |
+|----|----------|----------|-------------|---------|------------|
+| P1 | Dependency | MEDIUM | FR-005, T011, T013 | D's budget accounting now depends on MG-3588 FR-018 (proof run D) | Fixed: the protocol sets the proof run to D; the record command reads the budget and refuses `proofd.no_budget` when it is missing |
+| P2 | Pending decision | LOW | FR-006, FR-012 | Two owner confirmations pending (95% default; who sends) | Recorded; either answer changes only wording in the protocol and FR-012 |
+
+Coverage unchanged (12 FR, 5 SC, 15 tasks, 100%); critical 0, high 0.
