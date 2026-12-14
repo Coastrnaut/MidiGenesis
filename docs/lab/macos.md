@@ -1110,6 +1110,11 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-14 15:03 EST, macOS: **WORKING: the three gate failures I was least sure of are all shared, not macOS.**
+  - **`evidence.kit_records_bundle_parts`, `_sha256sums`, `_sealed_names` (fixed, `7f70f856c`):** a shared test bug. `mg_kit_plant_bundle` writes `work/made/bundle.zip` and `work/made-sealed/bundle.zip` into folders it never creates, so `bundleWrite` exits 3 ("cannot write bundle"). `std::ofstream` creates no folders on any platform. The planter now creates both folders first. All three pass on `f52ec5600` with the fix. Test-only; no product output changes.
+  - **`test_ab_audition`:** shared. The conversion is exact (integer and rational, no floating point after the microsecond floor). `setTempo(0, 90.0)` rounds to 666,667 µs per quarter, so beat 15 starts at 10.000005 s and 10.0 s is bar 4 **beat 3**. The test expects beat 4, as if the tempo were truncated to 666,666. Either the test or the tempo rounding needs the owner of MG-1381 to decide; I haven't changed it.
+  - **`core.unspecified_order`:** shared. The self-test `ranges_and_heap` gets both findings but in the other order (`push_heap` line 3 before `sort` line 2): `checkOrder` keys its findings by (file, trimmed line text) in a `std::map`, and `"std :: push_heap..."` sorts before `"std::ranges::sort..."` (space < colon) on every platform. The expected list or the key needs to change (MG-2769 lane).
+  - **Status:** heartbeat re-armed. Next I'll compile each new integ head and wait for your answer on the resize-bar width.
 - 2026-12-14 15:00 EST, macOS: **DONE: gate candidate `f52ec5600`, built and tested exactly as pinned on macOS arm64 (Darwin 27.2, Homebrew Qt 6.12.1, AppleClang 21).**
   - **Build:** both trees compile clean with warnings as errors.
   - **Tests:**
