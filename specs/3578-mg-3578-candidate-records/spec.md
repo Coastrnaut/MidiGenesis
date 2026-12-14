@@ -62,6 +62,8 @@ from and the notes it adds and removes.
 ### Edge Cases
 
 - An unknown hash: `candidate.unknown` for every operation.
+- Keeping or bringing in a candidate whose hash is already kept: `candidate.duplicate`.
+- After undo the candidate stays approved: approving it again is `candidate.applied`, a second undo is `candidate.stale`.
 - A proposal that changes nothing: refused when kept (`candidate.unchanged`).
 - Editing an approved candidate is allowed (the child is a new candidate); approving that child is refused as a sibling only if it shares a parent with an approved one.
 
@@ -73,7 +75,7 @@ from and the notes it adds and removes.
 - **FR-002**: A candidate MUST be found by its hash, computed as in the Clarifications; equal inputs give equal hashes.
 - **FR-003**: Editing MUST keep a child with the parent's hash as its parent and the same base; the parent is unchanged.
 - **FR-004**: Discarding MUST remove a candidate that is not approved and refuse an approved one (`candidate.approved`).
-- **FR-005**: Approving MUST return the exact stored result once; it MUST refuse `candidate.unknown`, `candidate.altered`, `candidate.stale`, `candidate.applied` and `candidate.sibling_approved`, and change nothing when it refuses.
+- **FR-005**: Approving MUST return the exact stored result once; it MUST refuse `candidate.unknown`, `candidate.altered`, `candidate.stale`, `candidate.applied` and `candidate.sibling_approved`, checked in that order (unknown, altered, applied, sibling approved, stale), and change nothing when it refuses. Stale means the current revision token differs from the base token or the current song's event hash differs from the base hash.
 - **FR-006**: Undo of an approved candidate MUST return the exact base when the song is at the candidate's result, and refuse `candidate.stale` otherwise.
 - **FR-008**: A candidate brought in from outside MUST be stored as given (not re-hashed), so FR-005's alteration check applies to it.
 - **FR-007**: The record MUST hold no credentials, prompts or transcripts; only the fields of FR-001.
