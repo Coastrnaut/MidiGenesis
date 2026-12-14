@@ -112,8 +112,13 @@ void TestShortcutHelp::searchFilters() {
         for (int c = 0; c < 4; ++c) all += ref->table()->item(r, c)->text() + QLatin1Char(' ');
         QVERIFY2(all.contains(QStringLiteral("save"), Qt::CaseInsensitive), qPrintable(all));
     }
-    ref->setQuery(QStringLiteral("piano velocity"));  // all words must match
+    // All words must match. "piano velocity" alone also finds the two velocity-lane rows of MG-1556 and MG-1560.
+    ref->setQuery(QStringLiteral("piano velocity"));
+    QCOMPARE(ref->visibleRows(), 3);
+    ref->setQuery(QStringLiteral("piano velocity steps"));
     QCOMPARE(ref->visibleRows(), 1);
+    ref->setQuery(QStringLiteral("piano velocity ramp"));
+    QCOMPARE(ref->visibleRows(), 2);
     ref->setQuery(QStringLiteral("zzzz"));
     QCOMPARE(ref->visibleRows(), 0);
     QCOMPARE(ref->countText(), QStringLiteral("0 of %1 commands shown").arg(total));

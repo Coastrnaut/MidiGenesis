@@ -336,7 +336,7 @@ int checkNewerCandidateAfterAPart() {
         a.draft.tracks[2].notes.push_back(late);
         CHECK(a.save(first, "candidate/organ-2"));
         // The song goes into the line of the candidate: the organ is there once, with all bars.
-        auto back = ws::stageMerge(*a.s, "candidate/organ-2", "main", {});
+        auto back = ws::stageMerge(*a.s, a.saved.branch, "main", {});  // the branch is "<stem>-<base sequence>", as saveCandidate named it
         CHECK(back.ok() && back->clean() && onlyTrack(back->proposed.score, "Organ"));
         CHECK(onlyTrack(back->proposed.score, "Organ")->notes.size() == 9);
         CHECK((onlyTrack(back->proposed.score, "Strings") != nullptr) == ownTrack);
