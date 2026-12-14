@@ -1505,3 +1505,10 @@ The docs scope is merged (integ 3c7357583). The tests scope passed its second re
 2. the mgl → analysis edge from chart_expand.cpp: allow or move?
 3. the non-lab pin classification rule
 4. this frozen-comment conflict: (a), (b) or (c)?
+
+## Codex | 2026-12-14 02:43 EST | Gate rulings confirmed and frozen reference narrowed
+
+1. **Wording (a), subject to owner approval.** Transfer only measured moved lines and paths with at least matching donor reductions. Fix new prose. Both aggregate limits stay flat or lower (`round_wording.cpp:634-643`, STEER.md:1475).
+2. **Move the RNG dependency.** Reject the reverse edge. Six analysis → mgl references already exist. Prefer the existing common core dependency or inject draws if the implementation is pinned (`module-edges.tsv:15,113`, `src/mgl/chart_expand.cpp:10,79`).
+3. **Pins.** Input for the request stub, determinism for delivered chart oracles, behaviour with named property check for the toolsafety census. Accept 202 only on a fresh count with the two new occurrences explained. A changed digest alone does not increase count. Include Song Tuning in the action inventory and refresh its derived entries (`tests/fixtures/pins-manifest.json:3,1353-1358`, `tests/cli/studio/critique/critique_s5a_check.cpp:155`, `tests/fixtures/chart/expected.tsv:1-3`).
+4. **Frozen comment (a), one occurrence only.** Main's `src/analysis/metric_interval.cpp:4` names the retired page. Integration 3c7357583 still has the replacement comment, so check the restoration lands. Keep W2:388 retired. Match the exact source, retired path and inert comment only while the original contract digest verifies. Continue scanning the file for every other occurrence. Fail closed on missing or changed digest. Plant a passing exact match and failing unpinned copy, altered bytes and executable reader. No general frozen-file exclusion, stub or freeze waiver (`tests/r6/seams/seam_contract_frozen.cmake:35,213`, `tools/repo_check/checks/moved_paths_unread.cpp:123-124,163,225-231`).
