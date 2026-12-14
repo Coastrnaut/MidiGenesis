@@ -229,13 +229,13 @@ void addChartCommands(Registry& r) {
     r.add(std::move(parity));
     CommandRow manifest{"chart manifest",
                         "write the MG Chart corpus manifest of one dialect from its delivered song folders and the factory's reply folders",
-                        nullptr, false, {0, 2, 3, 7}, cmdManifest};
+                        nullptr, false, {0, 1, 2, 3, 7}, cmdManifest};
     manifest.catalog = manifestCatalog();
     manifest.songOptional = true;
     r.add(std::move(manifest));
     CommandRow corpus{"chart corpus",
                       "run MG Chart parity over one or more corpus manifests and report the raw first pass separately; outcome match | mismatch",
-                      nullptr, false, {0, 2, 3, 4, 7}, cmdCorpus};
+                      nullptr, false, {0, 1, 2, 3, 4, 7}, cmdCorpus};
     corpus.catalog = corpusCatalog();
     corpus.songOptional = true;
     r.add(std::move(corpus));
