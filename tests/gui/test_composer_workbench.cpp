@@ -79,6 +79,7 @@ private slots:
     void reviseFormDiscardsPreview();
     void proposalChangesDropCandidateAudio();  // MG-518
     void rejectDropsTheProposal();             // MG-568 follow-up (KJ-F3/F4)
+    void outlineTellsSectionsOfOneNameApart();  // MG-3561
 };
 
 void TestComposerWorkbench::dockAndAccessibility() {
@@ -446,6 +447,32 @@ void TestComposerWorkbench::rejectDropsTheProposal() {
     QVERIFY(!wbp.currentPreview().has_value());
     QVERIFY(!wbp.approveButton()->isEnabled());
     QVERIFY(wbp.statusText().contains(QStringLiteral("Rejected")));
+}
+
+// The song holds two sections "B": the one at bar 1 is locked, the plan's own B at bar 3 is not.
+void TestComposerWorkbench::outlineTellsSectionsOfOneNameApart() {
+    QTemporaryDir d;
+    MainWindow w(opts(d));
+    StudioDocument* doc = w.document();
+    ComposerWorkbench& wbp = *w.composerWorkbench();
+    QVERIFY(wbp.loadPlanText(fixtureText(), 5));
+    auto rows = [&] {
+        QStringList out;
+        for (int i = 0; i < wbp.outline()->topLevelItem(0)->childCount(); ++i) out << wbp.outline()->topLevelItem(0)->child(i)->text(0);
+        return out;
+    };
+    QCOMPARE(rows(), (QStringList{"A (2 bars)", "B (2 bars)"}));
+    QVERIFY(doc->apply("Lock B", [](Composition& c) {
+        c.sections[0].label = "B";
+        c.sections[0].locked = true;
+        return true;
+    }));
+    QCOMPARE(rows(), (QStringList{"A (2 bars)", "B, bar 3 (2 bars)"}));
+    QVERIFY(doc->apply("Lock the other B", [](Composition& c) {
+        c.sections[1].locked = true;
+        return true;
+    }));
+    QCOMPARE(rows(), (QStringList{"A (2 bars)", "B, bar 3 (2 bars) locked"}));
 }
 
 MG_QTEST_MAIN(test_composer_workbench, TestComposerWorkbench)
