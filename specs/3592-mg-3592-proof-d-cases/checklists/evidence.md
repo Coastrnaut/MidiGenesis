@@ -10,37 +10,37 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all fields of a captured case listed, including the expected transmitted bytes and the expected delta? [Completeness, Spec §FR-001, §FR-010]
-- [ ] CHK002 Are the contents of a live send record enumerated (call record, preview hash, outcome, delta, counts, stop rule)? [Completeness, Spec §FR-007]
-- [ ] CHK003 Is the case-kind coverage per verb stated as a minimum set (success, refusal, ambiguity, cancel, stale)? [Completeness, Spec §FR-002]
+- [x] CHK001 Are all fields of a captured case listed, including the expected transmitted bytes and the expected delta? [Completeness, Spec §FR-001, §FR-010]
+- [x] CHK002 Are the contents of a live send record enumerated (call record, preview hash, outcome, delta, counts, stop rule)? [Completeness, Spec §FR-007]
+- [x] CHK003 Is the case-kind coverage per verb stated as a minimum set (success, refusal, ambiguity, cancel, stale)? [Completeness, Spec §FR-002]
 
 ## Requirement Clarity
 
-- [ ] CHK004 Is "zero real calls" stated as something the suite proves (fails when the real program starts), not only configures? [Clarity, Spec §FR-003]
-- [ ] CHK005 Is "stale base" defined per verb? [Clarity, Spec §FR-011]
-- [ ] CHK006 Is "workspace delta" defined by countable fields (versions added, score hash before/after, candidates added)? [Clarity, Spec §US1-3]
+- [x] CHK004 Is "zero real calls" stated as something the suite proves (fails when the real program starts), not only configures? [Clarity, Spec §FR-003]
+- [x] CHK005 Is "stale base" defined per verb? [Clarity, Spec §FR-011]
+- [x] CHK006 Is "workspace delta" defined by countable fields (versions added, score hash before/after, candidates added)? [Clarity, Spec §US1-3]
 
 ## Requirement Consistency
 
-- [ ] CHK007 Is the cap accounting consistent: D at most 4 sends inside a 24-call total shared with B, C and E? [Consistency, Spec §FR-005, Edge Cases]
-- [ ] CHK008 Are the stop and pause thresholds (79% weekly stop, 95% five-hour pause) consistent with MG-3588 and CLAUDE.md? [Consistency, Spec §FR-006]
-- [ ] CHK009 Is the count of 24 kept separate from the two round-trip cases everywhere it appears? [Consistency, Spec §FR-009, §SC-001, §SC-005]
+- [x] CHK007 Is the cap accounting consistent: D at most 4 sends inside a 24-call total shared with B, C and E? [Consistency, Spec §FR-005, Edge Cases]
+- [x] CHK008 Are the stop and pause thresholds (79% weekly stop, 95% five-hour pause) consistent with MG-3588 and CLAUDE.md? [Consistency, Spec §FR-006]
+- [x] CHK009 Is the count of 24 kept separate from the two round-trip cases everywhere it appears? [Consistency, Spec §FR-009, §SC-001, §SC-005]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK010 Are SC-001..SC-005 countable with explicit numerators and denominators? [Measurability]
+- [x] CHK010 Are SC-001..SC-005 countable with explicit numerators and denominators? [Measurability]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK011 Are failed, 429 and spend-refused live sends covered as counted, not retried, and stopping? [Coverage, Spec §US2-5, Edge Cases]
-- [ ] CHK012 Is a mismatched stored reply (wrong case id) covered so a case can never pass by accident? [Coverage, Edge Cases, §FR-010]
-- [ ] CHK013 Is the sequence across days (readings and cap carried over) covered? [Coverage, Edge Cases]
+- [x] CHK011 Are failed, 429 and spend-refused live sends covered as counted, not retried, and stopping? [Coverage, Spec §US2-5, Edge Cases]
+- [x] CHK012 Is a mismatched stored reply (wrong case id) covered so a case can never pass by accident? [Coverage, Edge Cases, §FR-010]
+- [x] CHK013 Is the sequence across days (readings and cap carried over) covered? [Coverage, Edge Cases]
 
 ## Privacy and Authority
 
-- [ ] CHK014 Does the spec state what is committed (summary, hashes) and what stays local (replies, previews, transcripts), with no credentials, key or request-log files? [Completeness, Spec §FR-008, §FR-012]
-- [ ] CHK015 Is it explicit that the live sends need the PM GO and are made by the person, not by an agent session? [Clarity, Spec §FR-005, §FR-012]
-- [ ] CHK016 Is it explicit that fixtures avoid holdout material? [Assumption]
+- [x] CHK014 Does the spec state what is committed (summary, hashes) and what stays local (replies, previews, transcripts), with no credentials, key or request-log files? [Completeness, Spec §FR-008, §FR-012]
+- [x] CHK015 Is it explicit that the live sends need the PM GO and are made by the person, not by an agent session? [Clarity, Spec §FR-005, §FR-012]
+- [x] CHK016 Is it explicit that fixtures avoid holdout material? [Assumption]
 
 ## Notes
 

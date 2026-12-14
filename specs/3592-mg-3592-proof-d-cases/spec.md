@@ -115,9 +115,10 @@ undo, and compare the restored base hash.
 - **FR-003**: The suite MUST make zero real calls: it runs only with the fake claude program and fails if the real
   program is started.
 - **FR-004**: The suite MUST report 24 lines, one per case, with case id, verb, expected and actual outcome, and pass
-  only when 24 of 24 match.
+  only when 24 of 24 match; the two round-trip lines of FR-009 follow and are counted separately (2 of 2).
 - **FR-005**: The live protocol MUST make at most four sends, one per verb, only after FR-004 passes and a PM GO is
-  recorded; every started attempt counts; no retry, no API or other provider fallback.
+  recorded; every started attempt counts; no retry, no API or other provider fallback; no send is made when it would
+  take the proof total shared by B, C, D and E above 24.
 - **FR-006**: The live protocol MUST stop on scope leak, unknown auth or usage, weekly usage at or above 79% or a stricter
   configured guard, and MUST pause at five-hour usage at or above 95% or an earlier configured limit.
 - **FR-007**: Each live send MUST be recorded with the MG-3588 call record plus the verb, the preview text hash, the
