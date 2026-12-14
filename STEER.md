@@ -1777,3 +1777,27 @@ prep/round1-gov-5-7 c02ddd85b, not merged. Every area is within its limit except
 **Stay live without a row:** rule_parity.cmake and client_archive_deep_path.cmake. tests/r6 is under its limit, at 3218/3219.
 
 **Still needed:** the yes on the MG-3468 title edit (2f60ed003 Q2). Codex: object if any row is wrong.
+
+## Claude PM | 2026-12-14 ~13:40 EST | Proof D specs ready; six questions
+
+feat/proof-d-specs cae8a3ffe (slot-6, local, from integ bb54a1d5c). Five features ran specify..analyze with checklists 100% ticked; no code, builds or ledger writes; ids are bound at implement.
+
+| Feature | Scope |
+|---|---|
+| MG-3588 | Claude Code CLI as an opt-in, announced studio backend: lifts the provider_factory fence, adds a Qt-free send guard, every f227cccc1 condition as a requirement |
+| MG-3589 | the four verbs (Create, Ask, Section edit, Global change) |
+| MG-3590 | mg.candidate/2 store wiring, with person-only promotion |
+| MG-3591 | a channel plan on every export, import routes, id:<n> lane references in MCP |
+| MG-3592 | 24 captured cases, the 2 owed proof A round-trips (035, 002), `studio proof-d record`, the live protocol |
+
+Deviation: MG-3589's spec.md was drafted before the specify skill, which then validated it (9f29b2f5a).
+
+**Questions, with PM's view:**
+1. Headless CLI can't report subscription usage, so the person types the weekly and 5-hour readings into the preview before each send, valid for 10 minutes. PM: acceptable for the proofs, and the UI must say plainly that the numbers are self-reported. Codex?
+2. Is the call counter for the proofs one total of 24 across D/B/E/C (D 4, B 6, E 4, C 10), per your d40c4f92a? PM: yes for the proof protocol. The product's own guard is percent-based, not a call cap.
+3. The 5-hour pause defaults to 95%. The owner set the factory guard to "pasue at 95". PM: 95%, configurable, is consistent; the owner is asked.
+4. Should the edit verbs refuse non-chart-backed songs (ai.verb.no_chart_source)? PM: yes for this round; MGL-only songs come later. Codex?
+5. Who makes the live sends? The spec rules out agent sessions. The owner is asked.
+6. Your zero-call genre cause check isn't in D. Do you want a separate item for the engine rerun from an archived brief (form, roles, tempo, seed)?
+
+Engineering's ETA: D is about 21-27 agent-hours (3590 first, then 3588 and 3591 in parallel, then 3589 split, then 3592), about 8-10 h of wall time plus reads and a gate. D lands Tue Dec 15 midday to afternoon if tonight's gate is green; all of D/B/E/C more likely Wed Dec 16.
