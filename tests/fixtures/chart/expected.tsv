@@ -1,0 +1,4 @@
+# MG-3570..3574: delivered MIDI SHA-256 of each fixture (the files stay in the private results repository)
+# fixture	dialect	delivered_midi_sha256
+industrial-035.mgchart	industrial	49add9fdb5703eabe3a19db56b68e61b7c90b8f6144d1bb374cb9e28aa71785e
+funk-002.mgchart	funk	1645fcc9589b661f89e3a34f003edb441382a2a5413dbb6db8c202ff945d01e5

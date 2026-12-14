@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../../../docs/cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 142
+Catalog version: mg.studio.catalog/1 minor 151
 
-Commands: 142. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 151. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -19,7 +19,7 @@ Commands: 142. Parameters that do not match a command's parameter schema are ref
 | 4 | parse | parse error: request or input document is not valid |
 | 5 | validation | validation error: content fails a workspace or plan check |
 | 6 | export | export error: an export or generation produced no usable output |
-| 7 | refused | refused: stale, locked, in use, read-only, existing target or no persistent store |
+| 7 | refused | refused: stale, locked, in use, read-only, existing target, path too long or no persistent store |
 | 8 | consent_required | consent required before a provider may be contacted |
 | 9 | budget | budget limit reached; nothing further was sent |
 | 10 | provider_failure | provider failure without fallback (no silent switch, no automatic resend) |
@@ -2422,6 +2422,14 @@ Parameter schema:
       "minItems": 1,
       "type": "array"
     },
+    "content_scope": {
+      "description": "what the role's tools may share: literal-notes (default) or statistics-only (song.notes, song.plan, song.motifs, song.propose and song.read's include_score are not offered, so no change is staged)",
+      "enum": [
+        "literal-notes",
+        "statistics-only"
+      ],
+      "type": "string"
+    },
     "events": {
       "description": "print each tool-loop event as one JSON line on standard error",
       "type": "boolean"
@@ -2464,6 +2472,13 @@ Output schema (`result`):
 ```json
 {
   "properties": {
+    "content_scope": {
+      "enum": [
+        "literal_notes",
+        "statistics_only"
+      ],
+      "type": "string"
+    },
     "cost_usd": {
       "type": "number"
     },
@@ -5131,7 +5146,7 @@ Output schema (`result`):
 
 ## studio export
 
-the studio's export of one revision (--format mid|musicxml|mgproj|archive|package --out DIR) plus a manifest
+the studio's export of one revision (--format mid|musicxml|mgproj|archive|package|production --out DIR) plus a manifest
 
 - Side effect: read
 - Needs: consent no, budget no, base revision optional, persistent project no
@@ -5145,6 +5160,8 @@ Examples:
 - `studio export --input {song} --format wav --out {outdir} --json` -> exit 2: an unknown format is refused before anything runs
 - `studio export --input {song} --format mid --originality-screen --out {outdir} --json` -> exit 2: --originality-screen is for the package bundle only (studio.usage.originality_screen)
 - `studio export --input {song} --format mgproj --ai-provenance --out {outdir} --json` -> exit 2: --ai-provenance is for mid, musicxml and package only (studio.usage.ai_provenance)
+- `studio export --input {song} --format production --no-program-changes --out {outdir} --json` -> exit 0: the song and its stems as MIDI files for a DAW, without sound changes
+- `studio export --input {song} --format mid --song-marks --export-report --out {outdir} --json` -> exit 0: the song's MIDI file with its chords and part roles, and the report of what the file says differently
 
 Parameter schema:
 
@@ -5156,22 +5173,48 @@ Parameter schema:
       "description": "mid, musicxml and package: add the opt-in AI provenance mark when a version of the song was model-written (off by default)",
       "type": "boolean"
     },
+    "articulations": {
+      "description": "production only: the articulation map (default none)",
+      "enum": [
+        "none",
+        "keyswitch-basic",
+        "cc-basic"
+      ],
+      "type": "string"
+    },
     "branch": {
       "description": "branch whose head is addressed, default main",
       "maxLength": 256,
       "minLength": 1,
       "type": "string"
     },
+    "chord_symbols": {
+      "description": "musicxml and package: write the song's chords above the first part that is not drums (off by default)",
+      "type": "boolean"
+    },
+    "exclude_muted": {
+      "description": "mid, musicxml, package and production: leave muted tracks out (off by default)",
+      "type": "boolean"
+    },
+    "export_report": {
+      "description": "mid and musicxml: also write song.<format>.export_report.json, which lists what the file says differently and names the version; package: name the version in export_report.json",
+      "type": "boolean"
+    },
     "format": {
-      "description": "what to export",
+      "description": "what to export; production: the MIDI folder for a DAW that midi-export writes",
       "enum": [
         "mid",
         "musicxml",
         "mgproj",
         "archive",
-        "package"
+        "package",
+        "production"
       ],
       "type": "string"
+    },
+    "no_program_changes": {
+      "description": "production only: no program changes and no bank selects; the sounds are chosen in the DAW",
+      "type": "boolean"
     },
     "originality_screen": {
       "description": "package only: add originality_screen.json as the studio window's bundle does (no reference sources: not_screened)",
@@ -5192,6 +5235,10 @@ Parameter schema:
       "maxLength": 256,
       "minLength": 1,
       "type": "string"
+    },
+    "song_marks": {
+      "description": "mid and package: write the chords and the role of each part as text events that a later import reads back (off by default)",
+      "type": "boolean"
     }
   },
   "required": [
@@ -5482,11 +5529,19 @@ Output schema (`result`):
       ],
       "type": "object"
     },
+    "groove_baseline": {
+      "description": "--all only: mg.groove_baseline/1, every groove descriptor with its shuffled-pairing baseline and style reference",
+      "type": "object"
+    },
     "interpretation": {
       "enum": [
         "diagnostic, not quality"
       ],
       "type": "string"
+    },
+    "lead_repetition": {
+      "description": "--all only: mg.lead_repetition/1, exact bar repetition per lead with the advisory finding melody.looping",
+      "type": "object"
     },
     "realisation": {
       "description": "--all with an MGL plan input: source mgl_plan, seed, engine_mode, humanize off, groove 0",
@@ -5558,6 +5613,10 @@ Output schema (`result`):
       "required": [
         "revision"
       ],
+      "type": "object"
+    },
+    "theme_check": {
+      "description": "--all only: mg.theme_check/1, whether the notes tagged with a theme play its intervals, per section",
       "type": "object"
     },
     "unknown_count": {
@@ -6316,6 +6375,250 @@ Output schema (`result`):
     "format",
     "album",
     "files",
+    "manifest",
+    "engine_version",
+    "written"
+  ],
+  "type": "object"
+}
+```
+
+## studio album lanes
+
+show the album's DAW lane layout, store one (--set industrial-26 or a layout file) or remove it (--clear)
+
+- Side effect: write
+- Needs: consent no, budget no, base revision optional, persistent project yes
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `shown`, `set`, `cleared`
+
+Examples:
+
+- `studio album lanes --project {project} --json` -> exit 7: without an album there is no layout to show
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "album_base": {
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "clear": {
+      "description": "remove the stored layout",
+      "type": "boolean"
+    },
+    "reason": {
+      "maxLength": 2000,
+      "minLength": 1,
+      "type": "string"
+    },
+    "set": {
+      "description": "a shipped layout name or a layout file (midigenesis lanes copy); the album keeps its own copy",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "album": {
+      "properties": {
+        "author": {
+          "type": "string"
+        },
+        "hash": {
+          "type": "string"
+        },
+        "number": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "token": {
+          "type": "string"
+        },
+        "tracks": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "number",
+        "token",
+        "hash",
+        "author",
+        "reason",
+        "tracks"
+      ],
+      "type": "object"
+    },
+    "lane_layout": {
+      "description": "the stored mg.daw_layout document, or null"
+    },
+    "outcome": {
+      "enum": [
+        "shown",
+        "set",
+        "cleared"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "outcome",
+    "album",
+    "lane_layout"
+  ],
+  "type": "object"
+}
+```
+
+## studio album export-lanes
+
+one MIDI file per song on the lanes of the album's layout, every lane in every file, plus a manifest (--out DIR)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project yes
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 6 (export) 7 (refused)
+- Outcomes (`result.outcome`): `exported`
+
+Examples:
+
+- `studio album export-lanes --project {project} --out {outdir} --json` -> exit 7: without an album there is nothing to export
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "album_revision": {
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "assign": {
+      "description": "PART=LANE,...: in every song the part with this name goes to this lane",
+      "maxLength": 8192,
+      "minLength": 3,
+      "type": "string"
+    },
+    "exclude_muted": {
+      "type": "boolean"
+    },
+    "keep_sounds": {
+      "description": "keep program changes, bank selects and a volume and pan set once (at most 15 lanes besides the drums)",
+      "type": "boolean"
+    },
+    "out": {
+      "description": "existing output folder outside the project; existing files are never replaced",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "out"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "album": {
+      "properties": {
+        "author": {
+          "type": "string"
+        },
+        "hash": {
+          "type": "string"
+        },
+        "number": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "token": {
+          "type": "string"
+        },
+        "tracks": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "number",
+        "token",
+        "hash",
+        "author",
+        "reason",
+        "tracks"
+      ],
+      "type": "object"
+    },
+    "engine_version": {
+      "type": "string"
+    },
+    "files": {
+      "items": {
+        "description": "also bytes (integer) and sha256 (string), both null in a dry run of a folder or archive output",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "format": {
+      "type": "string"
+    },
+    "lanes": {
+      "description": "mg.lane_album/1: per song, where every part went",
+      "type": "object"
+    },
+    "manifest": {
+      "type": "object"
+    },
+    "outcome": {
+      "enum": [
+        "exported"
+      ],
+      "type": "string"
+    },
+    "written": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "outcome",
+    "format",
+    "album",
+    "files",
+    "lanes",
     "manifest",
     "engine_version",
     "written"
@@ -9235,6 +9538,85 @@ Output schema (`result`):
 }
 ```
 
+## studio edit tuning
+
+set how low the bass and the guitars of the song may play (--tuning drop_d, drop_c_sharp, drop_c or standard) as one version; no note changes (needs --base-revision unless --dry-run)
+
+- Side effect: write
+- Needs: consent no, budget no, base revision required, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio edit tuning --tuning drop_c --input {song} --dry-run --json` -> exit 0: the bass may go down to C1 and the guitars to C2 (dry run on a copy)
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch name or id, default main",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "tuning": {
+      "description": "standard removes the tuning",
+      "enum": [
+        "drop_d",
+        "drop_c_sharp",
+        "drop_c",
+        "standard"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "tuning"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "content_hash": {
+      "type": "string"
+    },
+    "revision": {
+      "type": "string"
+    },
+    "score_hash": {
+      "type": "string"
+    },
+    "sequence": {
+      "type": "integer"
+    },
+    "token": {
+      "type": "string"
+    },
+    "tuning": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "tuning",
+    "revision",
+    "token",
+    "sequence",
+    "content_hash",
+    "score_hash"
+  ],
+  "type": "object"
+}
+```
+
 ## studio lock list
 
 locked tracks, sections, notes, chords and region locks of the head or --revision
@@ -9670,6 +10052,255 @@ Output schema (`result`):
     "sequence",
     "content_hash",
     "score_hash"
+  ],
+  "type": "object"
+}
+```
+
+## studio part add
+
+write one new part that follows the chords, sections and tempo of the song, as a proposal (--role pad [--name TEXT] [--engine ID] [--section LABEL ...] [--seed N]); every other part stays as it is (needs --base-revision unless --dry-run)
+
+- Side effect: write
+- Needs: consent no, budget no, base revision required, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio part add --role pad --input {song} --dry-run --json` -> exit 0: a pad for the whole song (dry run on a copy)
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "engine": {
+      "description": "engine id; without it the usual one of the role",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "name": {
+      "description": "name of the part; without it the role, with a number when it is taken",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "role": {
+      "description": "what the part does: pad, bass, lead, strings, chords, arpeggio, drums ...",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
+    "section": {
+      "description": "--section LABEL (repeatable); without it the whole song",
+      "items": {
+        "maxLength": 256,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 256,
+      "minItems": 1,
+      "type": "array"
+    }
+  },
+  "required": [
+    "role"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "base_revision": {
+      "type": "string"
+    },
+    "engine": {
+      "type": "string"
+    },
+    "left_out_for_locks": {
+      "type": "integer"
+    },
+    "name": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "integer"
+    },
+    "proposal": {
+      "properties": {
+        "candidate_branch": {
+          "type": "string"
+        },
+        "candidate_hash": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "candidate_branch",
+        "candidate_hash"
+      ],
+      "type": "object"
+    },
+    "role": {
+      "type": "string"
+    },
+    "sections": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "seed": {
+      "type": "integer"
+    },
+    "track": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "proposal",
+    "base_revision",
+    "track",
+    "name",
+    "role",
+    "engine",
+    "seed",
+    "notes",
+    "left_out_for_locks",
+    "sections"
+  ],
+  "type": "object"
+}
+```
+
+## studio part alternatives
+
+write several versions of bars of one part, each as a proposal (--track ID --start-bar A --end-bar B [--n 3] [--engine ID] [--seed N]); everything outside the bars stays as it is (needs --base-revision unless --dry-run)
+
+- Side effect: write
+- Needs: consent no, budget no, base revision required, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio part alternatives --track 999999 --start-bar 0 --end-bar 1 --input {song} --dry-run --json` -> exit 5: a track that the song does not have exits 5 and writes nothing (ids: studio snapshot --out song.json)
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "end_bar": {
+      "description": "end bar, exclusive; bars without notes are filled, so a part can be carried on",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
+    "engine": {
+      "description": "engine id; without it the one the part was made with",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "n": {
+      "description": "--n 1 to 5 versions, default 3",
+      "maxLength": 8,
+      "minLength": 1,
+      "type": "string"
+    },
+    "start_bar": {
+      "description": "first bar, 0-based",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
+    "track": {
+      "description": "track id",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "track",
+    "start_bar",
+    "end_bar"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "base_revision": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "track": {
+      "type": "integer"
+    },
+    "versions": {
+      "items": {
+        "properties": {
+          "candidate_branch": {
+            "type": "string"
+          },
+          "candidate_hash": {
+            "type": "string"
+          },
+          "event_hash": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "notes_added": {
+            "type": "integer"
+          },
+          "notes_removed": {
+            "type": "integer"
+          },
+          "seed": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "candidate_branch",
+          "candidate_hash",
+          "seed",
+          "notes_removed",
+          "notes_added",
+          "event_hash"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "base_revision",
+    "track",
+    "name",
+    "versions"
   ],
   "type": "object"
 }
@@ -12398,6 +13029,10 @@ Output schema (`result`):
     "seed": {
       "type": "integer"
     },
+    "shared_channels": {
+      "description": "once the song is made, when tracks with different instruments share a MIDI channel: a sentence that names the first two",
+      "type": "string"
+    },
     "specialists": {
       "description": "once the song is made: role, run and reason of the harmony, percussion, counterpoint and expression specialists",
       "items": {
@@ -14735,6 +15370,84 @@ Output schema (`result`):
 }
 ```
 
+## studio album links
+
+share of each song's undeclared melodic figures found in another song of the album, with a chance baseline
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project yes
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `measured`, `not_measured`
+
+Examples:
+
+- `studio album links --project {project} --json` -> exit 7: without an album there is nothing to measure
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "album": {
+      "description": "album revision token, default the head",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "description": "rate, chance, rate_over_chance and verdict are null when the outcome is not_measured",
+  "properties": {
+    "album": {
+      "type": "object"
+    },
+    "links": {
+      "description": "mg.album.links/1: figures, chance interval, songs, motifs and the located links",
+      "type": "object"
+    },
+    "note": {
+      "type": "string"
+    },
+    "order": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "outcome": {
+      "enum": [
+        "measured",
+        "not_measured"
+      ],
+      "type": "string"
+    },
+    "reason": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "outcome",
+    "album",
+    "order",
+    "rate",
+    "chance",
+    "rate_over_chance",
+    "verdict",
+    "links",
+    "note"
+  ],
+  "type": "object"
+}
+```
+
 ## studio album duplicates
 
 near-duplicate passages between the album's songs in three representations, declared motif uses masked
@@ -14847,6 +15560,12 @@ Parameter schema:
     "order_profile": {
       "description": "order profile of the frozen catalogue (classic-v1, rise-v1, arch-v1) or none (default: none)",
       "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "profile_file": {
+      "description": "user order profile file, mg.album.order_profile/1 (seam bands per adjacent pair; not with order_profile)",
+      "maxLength": 4096,
       "minLength": 1,
       "type": "string"
     }
@@ -18023,6 +18742,322 @@ Output schema (`result`):
     "files",
     "set_sha256",
     "problems"
+  ],
+  "type": "object"
+}
+```
+
+## studio chart parity
+
+rebuild each song of a manifest from its effective MG Chart source and compare it with the delivered MIDI (canonical listing mid-canon/1); outcome match | mismatch
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 7 (refused)
+- Outcomes (`result.outcome`): `match`, `mismatch`
+
+Examples:
+
+- `studio chart parity {outdir}/manifest.tsv --json` -> exit 2: without --out is studio.usage.chart
+- `studio chart parity {outdir}/none.tsv --out {outdir}/parity.tsv --json` -> exit 3: a missing manifest is studio.io.chart
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "the manifest (tab-separated: id, dialect, raw_reply, effective_source, delivered_midi[, build_date])",
+      "items": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 1,
+      "minItems": 1,
+      "type": "array"
+    },
+    "out": {
+      "description": "required: the parity table to write (tab-separated, one row per song)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "overwrite": {
+      "description": "replace an existing --out file",
+      "type": "boolean"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "canon": {
+      "enum": [
+        "mid-canon/1"
+      ],
+      "type": "string"
+    },
+    "failed": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "matched": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "mismatched": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "outcome": {
+      "enum": [
+        "match",
+        "mismatch"
+      ],
+      "type": "string"
+    },
+    "rows": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "schema": {
+      "enum": [
+        "mg.chart.parity/1"
+      ],
+      "type": "string"
+    },
+    "table": {
+      "type": "string"
+    },
+    "written": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema",
+    "canon",
+    "outcome",
+    "rows",
+    "matched",
+    "mismatched",
+    "failed",
+    "table"
+  ],
+  "type": "object"
+}
+```
+
+## studio chart manifest
+
+write the MG Chart corpus manifest of one dialect from its delivered song folders and the factory's reply folders
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio chart manifest industrial {outdir} {outdir} --json` -> exit 2: without --out is studio.usage.chart
+- `studio chart manifest industrial {outdir}/none {outdir} --out {outdir}/m.tsv --json` -> exit 3: a missing delivered folder is studio.io.chart
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "dialect (industrial | funk), the delivered songs folder, the factory's replies folder",
+      "items": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 3,
+      "minItems": 3,
+      "type": "array"
+    },
+    "out": {
+      "description": "required: the manifest to write",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "overwrite": {
+      "description": "replace an existing --out file",
+      "type": "boolean"
+    },
+    "status": {
+      "description": "funk: the factory's status.tsv, read for each song's build date",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "build_date_from": {
+      "type": "object"
+    },
+    "dialect": {
+      "enum": [
+        "industrial",
+        "funk"
+      ],
+      "type": "string"
+    },
+    "manifest": {
+      "type": "string"
+    },
+    "rows": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "schema": {
+      "enum": [
+        "mg.chart.manifest/1"
+      ],
+      "type": "string"
+    },
+    "skipped": {
+      "items": {
+        "properties": {
+          "folder": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "folder",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "written": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema",
+    "dialect",
+    "rows",
+    "skipped",
+    "manifest"
+  ],
+  "type": "object"
+}
+```
+
+## studio chart corpus
+
+run MG Chart parity over one or more corpus manifests and report the raw first pass separately; outcome match | mismatch
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 7 (refused)
+- Outcomes (`result.outcome`): `match`, `mismatch`
+
+Examples:
+
+- `studio chart corpus {outdir}/manifest.tsv --json` -> exit 2: without --out is studio.usage.chart
+- `studio chart corpus {outdir}/none.tsv --out {outdir}/corpus.tsv --json` -> exit 3: a missing manifest is studio.io.chart
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "one or more manifests written by studio chart manifest",
+      "items": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 16,
+      "minItems": 1,
+      "type": "array"
+    },
+    "out": {
+      "description": "required: the corpus table to write",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "overwrite": {
+      "description": "replace an existing --out file",
+      "type": "boolean"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "canon": {
+      "enum": [
+        "mid-canon/1"
+      ],
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "match",
+        "mismatch"
+      ],
+      "type": "string"
+    },
+    "schema": {
+      "enum": [
+        "mg.chart.corpus/1"
+      ],
+      "type": "string"
+    },
+    "table": {
+      "type": "string"
+    },
+    "totals": {
+      "required": [
+        "industrial",
+        "funk",
+        "all"
+      ],
+      "type": "object"
+    },
+    "written": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema",
+    "canon",
+    "outcome",
+    "totals",
+    "table"
   ],
   "type": "object"
 }

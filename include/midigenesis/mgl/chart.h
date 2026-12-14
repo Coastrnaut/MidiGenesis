@@ -1,0 +1,273 @@
+#pragma once
+// MG Chart (.mgchart), MG-3570..3574: the line-based song text that Claude wrote for the 400 industrial metal and funk
+// songs of the command-line album pipeline. This header holds the reader's document (MG-3570), the expansion to notes
+// with the pipeline builders' exact timing (MG-3571) and the exact SMF writer (MG-3572). It sits beside MGL and does
+// not change MGL's reading of MGL text. Qt-free, part of mg_core; no file, network, provider or AI access, and the
+// compiler never reads a reference MIDI file.
+//
+// Reference behaviour: the pipeline builders (industrial song-tools build_song.py of 2026-12-13 02:34 and funk
+// tools/build_song.py with DECISIONS items 12 and 14), ported line by line. specs/3570-*/research.md R1-R5.
+#include <cstdint>
+#include <map>
+#include <optional>
+#include <set>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
+
+#include "midigenesis/core/score.h"
+
+namespace mg::chart {
+
+enum class Dialect { Industrial, Funk };
+std::optional<Dialect> dialectFromName(std::string_view name);  // "industrial" | "funk"
+const char* dialectName(Dialect d);
+
+// ---------------- dialect tables (the builders' lanes.py and kit.py) ----------------
+struct LaneInfo {
+    std::string code;       // "KICK", "GTL", ...
+    std::string trackName;  // "01 Kick", ...
+    int loose = 0;          // timing looseness in ticks
+    int spread = 3;         // loudness spread
+    int channel = 0;        // 9 for drum lanes, else the builder's rotation
+};
+struct DialectInfo {
+    Dialect dialect = Dialect::Industrial;
+    std::vector<LaneInfo> lanes;                          // in track order
+    std::vector<std::string> drumLanes;
+    std::vector<std::string> guitars;
+    std::vector<std::pair<std::string, int>> drums;       // drum names and pitches, in the builder's dict order
+    std::map<char, int> drumLoud;                         // grid letters of drum rows
+    std::map<char, int> noteLoud;                         // grid letters of notes lanes
+    std::vector<std::pair<std::string, std::string>> oldCodes;  // PART codes of the older industrial form
+    std::string credit;                                   // text meta written by the builder (funk: date appended)
+    bool funk() const { return dialect == Dialect::Funk; }
+    const LaneInfo* lane(std::string_view code) const;
+    int laneIndex(std::string_view code) const;           // -1 when unknown
+    std::optional<int> drum(std::string_view name) const;
+    std::string kindOf(std::string_view part) const;      // drums | guitar | notes | anvil; "" when not a lane
+    std::vector<std::string> covers(std::string_view part) const;
+    std::string drumLaneOfPitch(int pitch) const;         // DRUM_OF; "" when the pitch is no drum
+    std::string drumLaneOfName(std::string_view name) const;
+};
+const DialectInfo& dialectInfo(Dialect d);
+
+// ---------------- the reader's document (MG-3570) ----------------
+struct Span {
+    int line = 0;    // from 1; 0 = song level
+    int col = 0;     // byte column from 1 in the decoded line
+    int endCol = 0;  // exclusive
+};
+
+struct Diagnostic {
+    Span span;
+    std::string message;  // the builder's wording
+    std::string excerpt;  // the stripped line, first 90 characters ("" at song level)
+    bool songLevel = false;  // appended without a line ("no END OF SONG line ...", build remarks)
+    std::string text() const;  // the builder's problem line: "line N: message   [excerpt]" or the message itself
+};
+
+struct WrittenEvent {
+    std::string id;  // "<pattern>#<n>", n from 1 in the pattern's final event order
+    int bar = 0;
+    double step = 0;    // sixteenths inside the bar, after unit
+    double length = 0;  // sixteenths, after unit
+    std::vector<int> pitches;
+    int vel = 100;
+    std::string voice = "main";  // main | mute | open | large | small | far
+    std::string marks;
+    int line = 0;
+};
+
+struct Control {
+    int bar = 0;
+    double step = 0;
+    std::string kind;  // BEND DIP SWELL CC
+    std::vector<double> values;
+    int line = 0;
+};
+
+struct Metre {
+    int num = 4;
+    int den = 4;
+    bool operator==(const Metre&) const = default;
+};
+int stepsIn(const Metre& m);
+
+struct Pattern {
+    std::string name, part, kind;
+    Metre metre;
+    double unit = 1.0;
+    int vel = 0;
+    double length = 0.8;
+    std::optional<double> swing;  // funk
+    double late = 0.0;            // funk
+    std::vector<WrittenEvent> events;
+    std::vector<Control> controls;
+    int bar = 0;
+    int bars = 1;
+    std::optional<int> pump;
+    int line = 0;
+    Span span;
+    std::string copiedFrom;
+    int size() const { return stepsIn(metre); }
+};
+
+struct Use {  // one pattern occurrence in a section
+    std::string id;  // "s<section>.l<statement>.p<position>"
+    int a = 0, b = 0, st = 0;
+    double en = 999.0;
+    std::string pattern;
+    bool over = false, loop = false, once = false;
+    int up = 0, vel = 0;
+    double fade0 = 100, fade1 = 100;
+    int start = 0;
+    std::set<int> skip;
+    int line = 0;
+};
+
+struct Derive {
+    std::string to, from;
+    std::map<std::string, double> options;  // up steps min max vel later len top
+    bool has(const char* k) const { return options.count(k) != 0; }
+    double get(const char* k, double dflt) const {
+        auto it = options.find(k);
+        return it == options.end() ? dflt : it->second;
+    }
+};
+
+struct Mute {
+    int a = 0, b = 0, st = 0;
+    double en = 999.0;
+    std::vector<std::string> who;
+};
+
+struct TempoChange {
+    int a = 0, b = 0;
+    std::vector<double> values;
+};
+
+struct DerivedUse {
+    int a = 0, b = 0;
+    Derive derive;
+};
+
+struct Section {
+    std::string name;
+    int bars = 1;
+    std::vector<Metre> metres;
+    std::vector<TempoChange> tempo;
+    std::optional<double> swing;  // funk
+    std::vector<Use> uses;
+    std::vector<Mute> mutes;
+    std::vector<DerivedUse> derived;
+    int line = 0;
+    int statements = 0;  // statement counter (occurrence IDs)
+};
+
+struct Layer {
+    int line = 0;
+    Derive derive;
+    std::optional<std::vector<std::string>> sections;  // none = every section
+};
+
+struct ChartDocument {
+    Dialect dialect = Dialect::Industrial;
+    std::vector<std::string> lines;  // decoded lines (str.splitlines)
+    std::string title = "Untitled";
+    double tempo = 120.0;
+    Metre metre;
+    std::int64_t seed = 1;
+    double swing = 50.0;                   // funk header swing
+    std::optional<std::vector<int>> scale;  // sorted pitch classes
+    std::vector<std::pair<std::string, std::string>> alias;  // PART name -> lane, insertion order
+    std::map<std::string, std::string> aliasKind;
+    std::vector<Layer> layers;
+    std::vector<Pattern> patterns;  // definition order, unique names
+    std::vector<Section> sections;
+    std::vector<Diagnostic> problems;  // the builder's problem lines, in its order
+    bool finished = false;             // END OF SONG seen
+    std::string fatal;  // non-empty: the builder itself would have stopped here (an exception it does not catch)
+    const Pattern* pattern(std::string_view name) const;
+    std::optional<std::string> aliasOf(std::string_view name) const;
+};
+
+// Reads MG Chart text (any bytes; invalid UTF-8 replaced as Python's errors="replace"). Never fails: problems are in
+// ChartDocument::problems with the builder's wording.
+ChartDocument readChart(std::string_view text, Dialect dialect);
+// The column span of the statement on line `line` (from 1): the code part of the line, comment cut and stripped.
+// Every statement keeps its line, so this gives occurrences, sections, controls, layers and events their spans.
+Span statementSpan(const ChartDocument& doc, int line);
+
+// ---------------- expansion (MG-3571) ----------------
+// Versioned timing rules: "mgchart-timing/1" is the builders' behaviour of 2026-12-13 (swing on sixteenth-grid
+// patterns only, triplet units and compound metres left straight, CPython random.Random(seed) for looseness and
+// loudness spread, bend gestures resolved after all notes). A later change of the rules gets a new version string.
+inline constexpr const char* kTimingRules = "mgchart-timing/1";
+
+struct BuiltNote {  // one sounding note after looseness: what the builder's Part.note stored
+    int start = 0;
+    int length = 0;   // ticks (before the same-pitch overlap trim of the writer)
+    int pitch = 0;
+    int vel = 0;
+    std::string eventId;  // the written event it came from ("" for derived and layered notes)
+    std::string useId;    // the occurrence ("" for derived)
+};
+struct BuiltEvent {  // a controller or bend message of a lane, in the builder's order
+    int tick = 0;
+    std::vector<std::uint8_t> bytes;
+};
+struct BuiltLane {
+    LaneInfo info;
+    std::vector<BuiltNote> notes;
+    std::vector<BuiltEvent> events;
+};
+struct BuiltMeta {
+    int tick = 0;
+    int kind = 0;  // 0x51 tempo, 0x58 metre, 6 marker
+    std::vector<std::uint8_t> data;
+};
+struct SectionRow {
+    std::string name;
+    int bars = 0;
+    int events = 0;
+    std::vector<std::string> lanes;
+};
+struct BuiltSong {
+    std::string title, credit;
+    std::vector<BuiltMeta> meta;
+    std::vector<BuiltLane> lanes;
+    int now = 0;  // end of the last section in ticks
+    std::vector<SectionRow> table;
+    bool written = false;  // false: nothing to write (no notes at all), as the builder's NOTHING WRITTEN
+    std::string timingRules = kTimingRules;  // the rules that built it (FR-010)
+};
+
+struct ExpandOptions {
+    std::string credit;  // empty: the dialect's credit (funk: "... " + buildDate)
+    std::string buildDate = "2026-12-13";  // funk credit date (the builder wrote the day of the build)
+};
+
+// Expands a read document with the builder's exact rules. Song-level remarks of the build (unused patterns, bars
+// without notes, overlapping lanes, metre mismatch) are appended to doc.problems, in the builder's order.
+// Errors: chart.expand.unknown_drum_pitch (a pitch in a KIT pattern that is no drum: the builder would crash).
+Result<BuiltSong> expandChart(ChartDocument& doc, const ExpandOptions& options = {});
+
+// The builder's Standard MIDI file bytes (kit.Song.save): format 1, PPQ 480, conductor track then one track per lane.
+std::vector<std::uint8_t> writeSmf(const BuiltSong& song);
+
+// MG-3571: the same song as the one editable score (mg::Composition): one track per lane (empty lanes kept), notes
+// after the writer's same-pitch trim, controllers and bends, sections from the markers, tempo and metre map. Notes
+// carry the chart event ID in motifId ("chart:<event id>@<use id>").
+Composition toComposition(const BuiltSong& song, const ChartDocument& doc);
+
+// Reads, expands and writes in one call (no reference MIDI is read).
+struct CompileOutput {
+    ChartDocument doc;
+    BuiltSong song;
+    std::vector<std::uint8_t> smf;
+};
+Result<CompileOutput> compileChart(std::string_view text, Dialect dialect, const ExpandOptions& options = {});
+
+}  // namespace mg::chart

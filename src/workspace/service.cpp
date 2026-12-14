@@ -1,6 +1,7 @@
 // Workspace service (MG-322). See include/midigenesis/workspace/service.h and
 // specs/322-mg-322-workspace-service-api/contracts/service-api.md.
 #include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace/chart_project.h"
 
 #include "midigenesis/core/region_locks.h"
 
@@ -668,6 +669,9 @@ Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, co
             return R::fail("ws.service.out_of_scope", "change alters " + std::to_string(out.size()) +
                                                           " note(s) outside its declared scope: " + describeNoteIds(out));
     }
+    // MG-3573 (owner 2026-12-13 23:30): notes an AI wrote in an MG Chart are never overwritten by an engine, an agent or a
+    // script unless the person accepts the change (ws.service.ai_notes_protected). Songs without chart metadata pass.
+    if (auto st = chartproj::checkAiChartNotes(base->score, req.proposed.score, req.kind, caller); !st.ok()) return st.error();
     for (const auto& p : req.mergeParents) {
         if (p == head->id) return R::fail("ws.service.merge", "the branch head is already the first parent");
         auto r = rd.revision(p);
