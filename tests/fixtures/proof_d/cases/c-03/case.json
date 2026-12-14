@@ -1,0 +1,21 @@
+{
+  "expected_delta": {
+    "candidates_added": 0,
+    "score_hash_after": "",
+    "score_hash_before": "",
+    "versions_added": 0
+  },
+  "expected_outcome": "question.conflicting_control",
+  "fixture": null,
+  "id": "c-03",
+  "kind": "ambiguity",
+  "selection": null,
+  "sentence": "an industrial metal song at 140 BPM",
+  "status": "waits for MG-3589/3590 (slot-3): selection, reply.txt and expected_request.txt are written from the merged verb layer",
+  "steps": {
+    "controls": {
+      "tempo": 120
+    }
+  },
+  "verb": "create"
+}

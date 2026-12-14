@@ -1,0 +1,19 @@
+{
+  "expected_delta": {
+    "candidates_added": 1,
+    "score_hash_after": "",
+    "score_hash_before": "",
+    "versions_added": 0
+  },
+  "expected_outcome": "candidate.stale",
+  "fixture": null,
+  "id": "c-05",
+  "kind": "stale",
+  "selection": null,
+  "sentence": "a funk song at 98 BPM with a slap bass verse",
+  "status": "waits for MG-3589/3590 (slot-3): selection, reply.txt and expected_request.txt are written from the merged verb layer",
+  "steps": {
+    "before_apply": "apply_other_candidate"
+  },
+  "verb": "create"
+}

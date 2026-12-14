@@ -1,0 +1,17 @@
+{
+  "expected_delta": {
+    "candidates_added": 0,
+    "score_hash_after": "",
+    "score_hash_before": "",
+    "versions_added": 0
+  },
+  "expected_outcome": "declined",
+  "fixture": null,
+  "id": "c-02",
+  "kind": "refusal",
+  "selection": null,
+  "sentence": "a song that copies a famous hit note for note",
+  "status": "waits for MG-3589/3590 (slot-3): selection, reply.txt and expected_request.txt are written from the merged verb layer",
+  "steps": null,
+  "verb": "create"
+}
