@@ -19,7 +19,6 @@ file	tests/governance/r8/resources_digests.cmake	hash-pin
 file	tests/governance/repo_structure/round_wording.cmake	this-inventory
 file	tests/journeys/r6/goldens/cli.txt	hash-pin
 file	tests/journeys/r6/goldens/mcp.txt	hash-pin
-file	tests/r6/autonomy/album_duplicates/fixtures/album-dup-report.txt	gated-spec
 file	tests/r6/metamorphic/levels-v2/frozen.json	frozen-record
 file	tests/r6/metamorphic/levels/frozen.json	frozen-record
 file	tests/r6/mgl/versions/docs/r4-example-genre-theme-meter.mgl	hash-pin
@@ -29,19 +28,13 @@ file	tests/r6/mgl/versions/docs/r6-example-heard-words.mgl	hash-pin
 file	tests/r6/mgl/versions/grammar/mgl-1.r2.grammar.json	hash-pin
 file	tests/r6/mgl/versions/grammar/mgl-1.r3.grammar.json	hash-pin
 file	tests/r6/mgl/versions/grammar/mgl-1.r4.grammar.json	hash-pin
-file	tests/r6/operator/client/client_archive_deep_path.cmake	gated-spec
-file	tests/r6/paper/citations/baseline-recount.json	gated-spec
-file	tests/r6/paper/citations/rule_parity.cmake	gated-spec
 file	tests/r6/stats/r7/data/multiverse-robust-decl-frozen.json	frozen-record
 file	tests/r7/validity_sets/fixtures/mg929/levels/frozen.json	frozen-record
-file	tests/repo_check/batches/r8-mg1084.cmake	gated-spec
-file	tests/repo_check/batches/r8-mg1246.cmake	gated-spec
 file	tests/repo_check/parity/r8-mg1084.json	dated-record
 file	tests/repo_check/parity/r8-mg1112.json	dated-record
 file	tests/repo_check/parity/r8-mg1113.json	dated-record
 file	tests/repo_check/parity/r8-mg1115.json	dated-record
 file	tests/repo_check/parity/r8-mg1120.json	dated-record
-file	tests/repo_check/r8/style_band_pinned.cmake	gated-spec
 file	tools/repo_check/checks/round_wording.cpp	this-inventory
 folder	docs/lab/engineering/rounds/	dated-record
 folder	docs/lab/history-words/	this-inventory
@@ -174,6 +167,8 @@ name	core.r7_note_identity	check-name
 name	governance.r6_studio_action_audit	check-name
 name	governance.r6_studio_catalog_docs	check-name
 name	governance.r6_style_band_sources	check-name
+name	governance.r8_citations_rule_parity	check-name
+name	governance.r8_style_band_pinned	check-name
 name	no_round_wording	check-name
 name	r6_studio_catalog_check	check-name
 name	r6_toolsafety_audit_check	check-name

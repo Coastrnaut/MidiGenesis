@@ -26,7 +26,7 @@
 **Independent test**: `governance.portable_math_calls_selftest` finds the planted call; the real tree reports OK.
 
 - [X] T009 [US2] Add tools/repo_check/checks/portable_math_calls.cpp (scan src/generators and src/orchestration/specialists .cpp/.h; skip comments and `pmath::`-qualified calls; output per contract) with a planted self-test
-- [X] T010 [US2] Register the check and self-test in tests/repo_check/batches/r8-mg1246.cmake
+- [X] T010 [US2] Register the check and self-test in tests/repo_check/batches/mg-1246.cmake
 
 ## Phase 5: Polish
 

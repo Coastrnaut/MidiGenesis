@@ -41,7 +41,7 @@ src/generators/engines/{math_engines,spectral_mappings,integer_sequences}.cpp
 src/generators/textures/groove_algorithms.cpp
 src/orchestration/specialists/{expression_specialist,specialist_stage}.cpp
 tools/repo_check/checks/portable_math_calls.cpp          # new check
-tests/repo_check/batches/r8-mg1246.cmake                 # check registration (batch file, globbed)
+tests/repo_check/batches/mg-1246.cmake                 # check registration (batch file, globbed)
 tests/cmake/x8_contour_wave_census.cmake                 # census driver
 tests/fixtures/x8_census/contour_wave_v1.tsv             # census table
 tests/regression/CMakeLists.txt                          # census registration

@@ -5,6 +5,9 @@
       "why": "a copy of kept/r6-card.md stays checked"
     },
     {
+      "glob": "kept/r6-card.md"
+    },
+    {
       "glob": "notes/r6-new.md",
       "path": "notes/r6-new.md"
     }

@@ -144,7 +144,7 @@ tests/oracles/planted/**/*.txt	data	read by cmake/OracleIndependence.cmake
 tests/oracles/q11/**/*.txt	data	read by tests/oracles/q11/Q11Planted.cmake
 tests/oracles/stats_methods/**/*.txt	data	read by tests/oracles/stats_methods/StatsMethodsContract.cmake
 tests/oracles/theory/**/*.txt	data	read by cmake/OracleIndependence.cmake
-tests/r6/autonomy/album_duplicates/fixtures/album-dup-report.txt	data	recorded report, read by tests/r6/autonomy/album_duplicates/r6_album_duplicates.cmake
+tests/fixtures/album_duplicates/album-dup-report.txt	data	recorded report, read by tests/r6/autonomy/album_duplicates/r6_album_duplicates.cmake
 tests/r6/claims_docs/**/*.txt	data	read by tools/repo_check/checks/claims_docs.cpp
 tests/r6/critique/**/*.txt	data	read by tests/r6/critique/check/critique_check_mcp_check.cpp
 tests/r6/e26/**/*.txt	data	read by tests/r6/e26/test_e26.cpp
@@ -167,7 +167,7 @@ tests/r6/stats/**/*.txt	data	read by tests/r6/stats/r7/make_pins.py
 tests/r6/stats/r7/data/*.md	data	read by tests/r6/stats/r7/stats_cli.cmake
 tests/r6/theory/**/*.txt	data	read by tests/r6/theory/key/key_shipped_equivalence_check.cpp
 tests/r7/linux_qt/host-pins.txt	data	read by tests/r7/linux_qt/linux_qt.cmake
-tests/repo_check/fixtures/**/*.txt	data	read by tests/repo_check/r8/style_band_pinned.cmake
+tests/repo_check/fixtures/**/*.txt	data	read by tests/repo_check/style_band_pinned.cmake
 tests/repo_check/r6-281/**/*.html	data	read by tools/repo_check/checks/qt_attribution.cpp
 tests/repo_check/r6-281/**/*.txt	data	read by src/cli/studio/studio_listen.cpp
 tests/repo_check/r6-288/**/*.txt	data	read by tests/repo_check/r6-288/timing-project/CMakeLists.txt

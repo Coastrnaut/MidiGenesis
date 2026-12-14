@@ -15,8 +15,9 @@
 //   - the joined prefixes of engineering-joined-terms.txt (r6_, round5_, ...): the character before is not a letter or
 //     digit.
 // A match is `kept` when an allow-list row covers it (file, folder, or a kept name that contains the match on the same
-// line, or a `manifest-path` row naming the exact value of a "path" or "glob" field of tests/fixtures/pins-manifest.json,
-// which covers that one field line and nothing else of the manifest) or the file is a registration path (read from `mg_ledger registration-paths`, or from the same ledger function
+// line, or a `manifest-path` row: one exact file path (no trailing /, space or glob character) that covers only a line
+// of tests/fixtures/pins-manifest.json reading `"path": "<value>"` or `"glob": "<value>"` (a trailing comma allowed);
+// the same text in any other file, and every other line of the manifest, stay checked) or the file is a registration path (read from `mg_ledger registration-paths`, or from the same ledger function
 // in process when no --ledger-tool is given), `other-meaning` when it lies inside a phrase of
 // engineering-other-meanings.txt on the same line ("round-trip", "round(" ...), and `live` otherwise.
 // The allow-list in force is the union of research-allow-list.tsv and engineering-allow-list.tsv; --allow-list
@@ -229,8 +230,8 @@ void readAllowList(const fs::path& p, const std::string& label, std::vector<Allo
             ok = false;
         }
         if (ok && r.kind == "manifest-path" &&
-            (r.value.back() == '/' || r.value.find('"') != std::string::npos || r.value.find(' ') != std::string::npos)) {
-            errors.push_back(where + ": manifest-path value must be one exact file path");
+            (r.value.back() == '/' || r.value.find_first_of("\" *?[]{}") != std::string::npos)) {
+            errors.push_back(where + ": manifest-path value must be one exact file path (no folder, space or glob character)");
             ok = false;
         }
         if (ok && !seen.insert({r.kind, r.value}).second) {
