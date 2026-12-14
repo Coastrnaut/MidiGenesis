@@ -321,7 +321,7 @@ the plan, and the version then records its model label and id (`plan_model`, `pl
 without writing. `edit apply --ops FILE` applies up to 512 note operations (add, remove, modify, move, quantize,
 transpose by note id; [edit-ops.schema.json](schema/edit-ops.schema.json)) with the piano roll's rules as one version and
 lists the changed note ids; `lock add|remove --kind track|section|region|note|chord` locks or unlocks one unit as a
-`lock_change` version, and a command line clears a lock only with `--allow-lock-override`. `reproduce --mgl FILE --seed N`
+`lock_change` version, and a command line clears a lock only with `--allow-lock-override`; when two sections share a name, `--section "Chorus, bar 13"` names one of them (bars from 1) and the bare name is refused with a list of both. A change that would let locked bars be heard with another tempo, metre, key or controller value is refused in every workspace command; undo, redo and restore never are. `reproduce --mgl FILE --seed N`
 re-realises a recorded plan as `midigenesis mgl compile --out` does and compares the SMF with `--recorded FILE.mid` (per
 track) and/or `--expect-sha256 H` (`result.outcome` reproduced, not_reproduced or not_compared); without `--mgl` it
 replays the song's attached plan with its stored seed against the stored music and labels the recording build. For provider state the groups are `provider list|show|select|send`, `consent show|record` and `budget show|check|set` (offline by default;

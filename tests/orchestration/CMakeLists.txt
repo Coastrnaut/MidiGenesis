@@ -92,6 +92,12 @@ target_link_libraries(plain_names_check PRIVATE mg_core)
 mg_apply_flags(plain_names_check)
 add_test(NAME backlog.mg_3551.ac01_names_are_plain_for_ai COMMAND mg_core_tests plain_names_check)
 set_tests_properties(backlog.mg_3551.ac01_names_are_plain_for_ai PROPERTIES PASS_REGULAR_EXPRESSION "plain_names_check: OK")
+# MG-3551: the requests that are really sent, and an answer that names one of two tracks with equal names. Written and compiled, not run.
+mg_test_program(mg_core_tests sent_names_check core_standalone/sent_names_check.cpp)
+target_link_libraries(sent_names_check PRIVATE mg_core)
+mg_apply_flags(sent_names_check)
+add_test(NAME backlog.mg_3551.ac02_sent_requests_are_plain COMMAND mg_core_tests sent_names_check)
+set_tests_properties(backlog.mg_3551.ac02_sent_requests_are_plain PROPERTIES PASS_REGULAR_EXPRESSION "sent_names_check: OK")
 
 # Chore F6-1: redactText on long input never crashes or leaks (libstdc++/libc++ regex recursion; every preset incl. core-only).
 mg_test_program(mg_core_tests redaction_long_input_check core_standalone/redaction_long_input_check.cpp)

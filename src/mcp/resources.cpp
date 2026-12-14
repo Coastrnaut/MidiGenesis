@@ -6,6 +6,8 @@
 #include <string_view>
 #include <utility>
 
+#include "midigenesis/ai/privacy.h"
+#include "midigenesis/ai/sent_names.h"
 #include "midigenesis/core/score.h"
 #include "midigenesis/core/simple_id.h"
 #include "midigenesis/generators/math.h"
@@ -129,12 +131,14 @@ ResourceError argumentError(const std::string& message, const std::string& argum
 }
 
 Json summaryJson(const std::string& projectId, const ProjectEntry& entry, const OpenProject& op) {
-    const auto& score = op.project.score;
+    // MG-3551: names that came from a file are plain lines here.
+    const Composition score = ai::songForProvider(op.project.score);
+    const auto name = [](const std::string& s) { return ai::nameForProvider(s, ai::PrivacyPolicy{}); };
     Json s = Json::object();
     s["project_id"] = Json(projectId);
-    s["name"] = Json(entry.name);
+    s["name"] = Json(name(entry.name));
     s["revision"] = Json(op.revision);
-    s["title"] = Json(op.project.plan.title.value_or(score.title));
+    s["title"] = Json(op.project.plan.title ? name(*op.project.plan.title) : score.title);
     s["bars"] = Json(static_cast<std::int64_t>(score.totalBars()));
     Json key = Json::object();
     key["tonic_pitch_class"] = Json(static_cast<std::int64_t>(score.key.tonic));

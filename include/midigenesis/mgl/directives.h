@@ -27,6 +27,21 @@ inline constexpr const char* kNoEffectCode = "mgl.compile.no_effect";
 // Linear energy ramp over [s0, s1): e = e0 + (e1 - e0) * (start - s0) / (s1 - s0), clamped to 0..1; every velocity is
 // scaled by (0.6 + 0.4 e) / (0.6 + 0.4 e0), rounded and clamped to 1..127. No-op when e0 == e1 or s1 <= s0.
 void applyEnergyRamp(std::vector<Note>& notes, Tick s0, Tick s1, double e0, double e1);
+// MG-1404: gives the notes that start in the bar [b0, b1) its intensity (the velocity factor of ENERGY, 0.5 changes nothing) and
+// polyphony (not for drums): at most that many of them sound together. A held note ends where a new one needs its place; of notes
+// that start together the inner ones go first, then the lower one. Other notes are neither counted nor changed.
+void applyBarLevel(std::vector<Note>& notes, Tick b0, Tick b1, const BarLevel& level, bool drums);
+// MG-1404: what the tracks promise, checked on the finished song: every note is in the DRUM_MAP (mgl.compile.drum_map) and the top line
+// makes no step above MAX_LEAP (mgl.compile.max_leap). One warning with the bar for each break, at most 20 of a kind in a track,
+// then their total.
+std::vector<Diagnostic> trackPromiseDiagnostics(const Document& doc, const Composition& c, const MusicalTimeline& tl);
+// MG-1465: the events of a controller over the section [s0, s1): the start value at s0, the end value before s1, on a straight line
+// with at most eight events per quarter note and no two equal values in a row. A section without room for two events gets the end value.
+std::vector<ControlEvent> controllerCurve(const ControllerCurve& curve, Tick s0, Tick s1, int ppq);
+// MG-1519: moves the velocities of each bar so that their mean is the value of the line from `from` in the first bar of the section
+// to `to` in its last bar. Louder notes stay louder; where the accents would pass 1..127 they are made smaller until all fit. Notes
+// before the section (an upbeat) are a bar of their own with the start value. Starts, lengths and pitches stay.
+void applyVelocityCurve(std::vector<Note>& notes, const MusicalTimeline& tl, int startBar, int bars, int from, int to);
 // MG-894 section ENERGY velocity factor (docs/mgl/grammar.md, SECTION): every note of a section with `ENERGY a [TO b]`
 // gets v' = clamp(lround(v x (0.6 + 0.4 e) / 0.8), 1, 127), e = clamp(a + (b - a) t, 0, 1),
 // t = clamp((start - s0) / (s1 - s0), 0, 1) (t = 0 when s1 <= s0). Energy 0.5 is neutral (factor 1): exact no-op when

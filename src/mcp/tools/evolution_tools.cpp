@@ -21,8 +21,10 @@
 #include <vector>
 
 #include "midigenesis/analysis/analysis.h"
+#include "midigenesis/core/lanes.h"
 #include "midigenesis/analysis/calibration.h"
 #include "midigenesis/analysis/ranking.h"
+#include "midigenesis/core/section_place.h"
 #include "midigenesis/evolution/crossover_catalog.h"
 #include "midigenesis/evolution/diversity_search.h"
 #include "midigenesis/evolution/evolution.h"
@@ -283,8 +285,22 @@ ToolOutcome search(const Json& a, ToolContext& ctx) {
         const bool hasSection = g.contains("section"), hasBars = g.contains("from_bar") || g.contains("to_bar");
         if (hasSection == hasBars || (hasBars && (!g.contains("from_bar") || !g.contains("to_bar") || g["from_bar"].asInt() > g["to_bar"].asInt())))
             return fail("mcp.evolve.region", "give either section or from_bar <= to_bar", path);
-        if (hasSection) gene.section = g["section"].asString();
-        else {
+        if (hasSection) {
+            // A name that fits two sections is refused, "Chorus, bar 17" names one of them (MG-3561). A place is turned into its
+            // bars, which the plan understands. A name that no section has is refused by the plan, as before.
+            const Composition& song = t.value().project->score;
+            gene.section = g["section"].asString();
+            if (const auto at = findSection(song.sections, *gene.section); at.ok()) {
+                const Section& s = song.sections[at.value()];
+                if (s.label != *gene.section) {
+                    gene.section.reset();
+                    gene.from = s.startBar - song.sections.front().startBar + 1;
+                    gene.to = gene.from + s.bars - 1;
+                }
+            } else if (at.error().code == "section.several") {
+                return fail("mcp.evolve.region", at.error().message, path + "/section");
+            }
+        } else {
             gene.from = static_cast<int>(g["from_bar"].asInt());
             gene.to = static_cast<int>(g["to_bar"].asInt());
         }
@@ -305,6 +321,20 @@ ToolOutcome search(const Json& a, ToolContext& ctx) {
     const std::int64_t seed = a["seed"].asInt();
     RandomStream rng(static_cast<std::uint64_t>(seed));
     const mgl::Project& base = *t.value().project;
+    // MG-3580: a gene names its track by name or as "id:<n>". The plan knows tracks only by name, so a shared name is
+    // refused (by name or by ID); an ID of a uniquely named track becomes that name; an unknown track is left as before.
+    for (std::size_t gi = 0; gi < genes.size(); ++gi) {
+        const auto lane = findLane(base.score, genes[gi].track);
+        const std::string path = "/genes/" + std::to_string(gi) + "/track";
+        if (!lane.ok() && lane.error().code == "lane.ambiguous") return fail("mcp.evolve.ambiguous_track", lane.error().message, path);
+        if (!lane.ok()) continue;
+        const std::string& name = base.score.tracks[lane.value()].name;
+        std::size_t sharing = 0;
+        for (const auto& tr : base.score.tracks) sharing += tr.name == name ? 1 : 0;
+        if (sharing > 1)
+            return fail("mcp.evolve.ambiguous_track", "track " + laneLabel(base.score, lane.value()) + " shares its name with another track, and the plan changes tracks by name", path);
+        genes[gi].track = name;
+    }
     const Composition* lockRef = lockReferenceOf(a, t.value(), ctx);
     // MG-622: the regenerated region of each gene (melodic tracks are guarded; others are skipped by the core check).
     std::vector<evo::GuardRegion> regions;
@@ -579,6 +609,7 @@ ToolOutcome search(const Json& a, ToolContext& ctx) {
         e["revision"] = Json(cand->revision);
         e["transaction"] = Json(mgl::transactionToJson(all[idx].tx).dump());
         e["gate_passed"] = Json(all[idx].gatePassed);
+        addHeard(e, cand->notes);
         st.push_back(std::move(e));
     }
     Json rep = Json::object();
@@ -831,7 +862,7 @@ ToolOutcome refineRun(const Json& a, ToolContext& ctx, Composition* bestOut) {
         gr.track = static_cast<std::size_t>(cfg.region.track);
         gr.from = start.timeMap.barToTick(std::max(0, cfg.region.startBar));
         gr.to = cfg.region.bars > 0 ? start.timeMap.barToTick(std::max(0, cfg.region.startBar) + cfg.region.bars) : start.endTick() + 1;
-        gr.label = start.tracks[gr.track].name + " region";
+        gr.label = ai::SentTrackNames(start).at(gr.track) + " region";
         regions.push_back(std::move(gr));
     }
     auto guardOf = [&start, regions](const Composition& c) {
@@ -1141,7 +1172,7 @@ void registerEvolutionTools(ToolRegistry& r) {
     strategies["minItems"] = Json(1);
     strategies["maxItems"] = Json(8);
     strategies["items"] = stringSchema(1, 64, "registered strategy id (see engines.search)", "^[a-z][a-z0-9_]{0,63}$");
-    Json gene = objectSchema({{"track", stringSchema(1, 64, "track name in the plan")}, {"section", stringSchema(1, 64, "section to regenerate (or from_bar/to_bar)")},
+    Json gene = objectSchema({{"track", stringSchema(1, 64, "track name in the plan, or id:<n> when names repeat")}, {"section", stringSchema(1, 64, "section to regenerate (or from_bar/to_bar)")},
                               {"from_bar", intSchema(1, 100000, "first bar (1-based, inclusive)")}, {"to_bar", intSchema(1, 100000, "last bar (1-based, inclusive)")},
                               {"strategies", strategies}},
                              {"track", "strategies"});
@@ -1183,6 +1214,7 @@ void registerEvolutionTools(ToolRegistry& r) {
                 "rejected":{"type":"string"},"rejected_gene":{"type":"integer","minimum":0},"guard_alarms":{"type":"array","items":{"type":"string"}}}}},
               "population_final":{"type":"array","items":{"type":"object","required":["id","rank","front"],"properties":{"id":{"type":"string"},"rank":{"type":"integer"},"front":{"type":"integer"}}}},
               "stored":{"type":"array","items":{"type":"object","required":["individual","candidate_id","revision","transaction","gate_passed"],"properties":{
+                "heard":{"type":"array","maxItems":20,"description":"what now sounds different and why; tell the person","items":{"type":"string"}},
                 "gate_passed":{"type":"boolean"},"individual":{"type":"string"},"candidate_id":{"type":"string","pattern":"^c_[0-9a-f]{32}$"},"revision":{"type":"string"},"transaction":{"type":"string"}}}},
               "report":{"type":"object","required":["evaluations","rejected","generations","stop_reason","budget"],"properties":{
                 "evaluations":{"type":"integer","minimum":0,"maximum":64},"rejected":{"type":"integer"},"generations":{"type":"integer"},

@@ -52,5 +52,11 @@ User Story 1 and 2 ship together: the offer is only safe with its refusals.
 
 ## Phase 6: Convergence
 
-- [ ] T012 Call a changed meter or tempo "meter or tempo" in the reasons of src/workspace/stale_edit.cpp; a tempo edit was called "meter" per FR-007 (partial)
-- [ ] T013 Plant a tempo change and a meter change in the part's bars in tests/workspace/stale_edit/stale_reapply_check.cpp per SC-003, US2/AC1 (partial)
+- [X] T012 Call a changed meter or tempo "meter or tempo" in the reasons of src/workspace/stale_edit.cpp; a tempo edit was called "meter" per FR-007 (partial)
+- [X] T013 Plant a tempo change and a meter change in the part's bars in tests/workspace/stale_edit/stale_reapply_check.cpp per SC-003, US2/AC1 (partial)
+
+## Phase 7: Convergence
+
+- [X] T014 Add the slot `noOfferWhenReadOnly` to tests/gui/test_develop_idea_task_path.cpp: a window that can only read the project per FR-002 (partial)
+- [X] T015 Plant a clash that only the current song has in tests/workspace/stale_edit/stale_reapply_check.cpp `clashes` per FR-002 (partial)
+- [X] T016 Read both version numbers from the first 80 characters of the history text in tests/gui/test_develop_idea_task_path.cpp per FR-006 (partial)

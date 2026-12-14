@@ -22,7 +22,7 @@ constexpr std::array<const char*, 8> kDevelopments = {
     "none", "sequential", "inversion", "retrograde", "retrograde_inversion", "augmentation", "diminution", "fragmentation"};
 const std::vector<const char*> kVoicings = {"close", "open", "drop2", "drop3", "spread"};      // MG-152
 const std::vector<const char*> kCadences = {"authentic", "half", "plagal", "deceptive"};       // MG-152
-const std::vector<const char*> kTransformOps = {"transpose", "invert", "retrograde", "augment", "diminish", "fragment"};  // MG-153
+const std::vector<const char*> kTransformOps = {"transpose", "invert", "retrograde", "augment", "diminish", "fragment", "diatonic"};  // MG-153, MG-1409
 const std::vector<const char*> kPatchOps = {"clear", "note", "velocity", "articulation", "cc", "bend", "pressure"};     // MG-155, MG-1393
 const std::vector<const char*> kClearTargets = {"notes", "controls", "all"};                                            // MG-155
 const std::vector<const char*> kArticulations = {"normal", "staccato", "legato", "accent", "tenuto", "marcato"};        // MG-155
@@ -233,7 +233,7 @@ public:
         for (std::size_t k = 0; k < a->size(); ++k) {
             const std::string tp = at(at(p, "transforms"), k);
             const Json& e = (*a)[k];
-            if (!object(e, tp, "transform", {"axis", "factor", "from", "op", "semitones", "to"}, {"op"})) continue;
+            if (!object(e, tp, "transform", {"axis", "factor", "from", "op", "semitones", "steps", "to"}, {"op"})) continue;
             MotifTransform t;
             if (auto o = oneOf(e, "op", tp, kTransformOps)) t.op = *o;
             t.semitones = integer(e, "semitones", tp);
@@ -245,6 +245,7 @@ public:
             }
             t.from = integer(e, "from", tp);
             t.to = integer(e, "to", tp);
+            t.steps = integer(e, "steps", tp);
             out.push_back(std::move(t));
         }
         return out;
@@ -388,7 +389,7 @@ public:
         Document d;
         const std::string root;
         object(j, root, "document",
-               {"channels", "genre", "harmonies", "key", "meters", "mgl_version", "patches", "phrases", "pickup", "ppq", "sections", "tempos", "themes", "title", "tracks"},
+               {"channels", "genre", "harmonies", "key", "meters", "mgl_version", "patches", "phrases", "pickup", "ppq", "scale", "sections", "tempos", "themes", "title", "tracks"},
                {"mgl_version"});
         if (auto t = string(j, "title", root)) {
             if (t->empty() || t->size() > kMaxTitleBytes) {
@@ -400,6 +401,7 @@ public:
             }
         }
         d.genre = enumWord(j, "genre", root);
+        d.scale = enumWord(j, "scale", root);  // MG-1404
         d.repeatChannels = oneOf(j, "channels", root, {"repeat"}).has_value();  // MG-3546
         d.ppq = integer(j, "ppq", root);
         if (const Json* p = field(j, "pickup", root)) d.pickup = duration(*p, "/pickup");
@@ -439,7 +441,7 @@ public:
             for (std::size_t i = 0; i < a->size() && !sink_.full(); ++i) {
                 const std::string p = at("/sections", i);
                 const Json& e = (*a)[i];
-                if (!object(e, p, "section", {"bars", "energy", "energy_to", "harmony", "name", "tension", "type"}, {"bars", "name"})) continue;
+                if (!object(e, p, "section", {"bars", "energy", "energy_to", "harmony", "levels", "name", "tension", "type", "velocity", "velocity_to"}, {"bars", "name"})) continue;
                 SectionStmt s;
                 if (auto v = identifier(e, "name", p)) s.name = *v;
                 if (auto v = integer(e, "bars", p)) s.bars = *v;
@@ -448,6 +450,20 @@ public:
                 s.tension = number(e, "tension", p);
                 s.harmony = identifier(e, "harmony", p);
                 s.energyTo = number(e, "energy_to", p);  // MG-154
+                s.velocity = integer(e, "velocity", p);  // MG-1519
+                s.velocityTo = integer(e, "velocity_to", p);
+                if (const JsonArray* ls = array(e, "levels", p, true))  // MG-1404
+                    for (std::size_t k = 0; k < ls->size(); ++k) {
+                        const std::string lp = at(at(p, "levels"), k);
+                        const Json& le = (*ls)[k];
+                        if (!object(le, lp, "bar level", {"from", "intensity", "polyphony", "to"}, {"from", "to"})) continue;
+                        BarLevel l;
+                        if (auto v = integer(le, "from", lp)) l.from = *v;
+                        if (auto v = integer(le, "to", lp)) l.to = *v;
+                        l.intensity = number(le, "intensity", lp);
+                        l.polyphony = integer(le, "polyphony", lp);
+                        s.levels.push_back(l);
+                    }
                 d.sections.push_back(s);
             }
         }
@@ -467,7 +483,7 @@ public:
             for (std::size_t i = 0; i < a->size() && !sink_.full(); ++i) {
                 const std::string p = at("/themes", i);
                 const Json& e = (*a)[i];
-                if (!object(e, p, "theme", {"development", "from", "intervals", "meter", "motif", "name", "rhythm", "transforms"}, {"name"})) continue;
+                if (!object(e, p, "theme", {"development", "from", "intervals", "meter", "motif", "name", "pickup", "rhythm", "transforms"}, {"name"})) continue;
                 ThemeStmt t;
                 if (auto v = identifier(e, "name", p)) t.name = *v;
                 t.from = identifier(e, "from", p);
@@ -504,6 +520,7 @@ public:
                     if (auto v = integer(*tm, "denominator", at(p, "meter"))) meter.denominator = *v;
                     t.meter = meter;
                 }
+                if (const Json* up = field(e, "pickup", p)) t.pickup = duration(*up, at(p, "pickup"));  // MG-1478
                 d.themes.push_back(std::move(t));
             }
         }
@@ -517,12 +534,19 @@ public:
 
     void track(const Json& e, const std::string& p, Document& d) {
         if (!object(e, p, "track",
-                    {"channel", "density", "engine", "follow", "instrument", "name", "overrides", "params", "program", "register", "role", "sections",
+                    {"channel", "density", "drum_map", "engine", "follow", "instrument", "max_leap", "name", "overrides", "params", "program", "register", "role", "sections",
                      "theme", "variation"},
                     {"name"}))
             return;
         TrackStmt t;
         if (auto v = identifier(e, "name", p)) t.name = *v;
+        t.maxLeap = integer(e, "max_leap", p);  // MG-1404
+        if (const JsonArray* notes = array(e, "drum_map", p, true))
+            for (std::size_t k = 0; k < notes->size(); ++k) {
+                const Json& n = (*notes)[k];
+                if (n.isInt() && n.asInt() >= 0 && n.asInt() <= 127) t.drumMap.push_back(static_cast<int>(n.asInt()));
+                else typeError(at(at(p, "drum_map"), k), "a drum note must be an integer 0..127", n);
+            }
         // MG-154 arrangement fields.
         t.instrument = identifier(e, "instrument", p);
         t.density = number(e, "density", p);
@@ -530,7 +554,7 @@ public:
             for (std::size_t k = 0; k < ov->size(); ++k) {
                 const std::string op = at(at(p, "overrides"), k);
                 const Json& o = (*ov)[k];
-                if (!object(o, op, "override", {"density", "engine", "mute", "params", "section", "theme", "variation"}, {"section"})) continue;
+                if (!object(o, op, "override", {"controllers", "density", "engine", "mute", "params", "section", "theme", "variation"}, {"section"})) continue;
                 SectionOverride so;
                 if (auto v = identifier(o, "section", op)) so.section = *v;
                 so.engine = identifier(o, "engine", op);
@@ -542,6 +566,16 @@ public:
                     else so.mute = true;
                 }
                 params(o, op, so.params);
+                if (const JsonArray* cs = array(o, "controllers", op, true))  // MG-1465
+                    for (std::size_t c = 0; c < cs->size(); ++c) {
+                        const std::string cp = at(at(op, "controllers"), c);
+                        if (!object((*cs)[c], cp, "controller curve", {"controller", "from", "to"}, {"controller", "from"})) continue;
+                        ControllerCurve curve;
+                        if (auto v = integer((*cs)[c], "controller", cp)) curve.controller = *v;
+                        if (auto v = integer((*cs)[c], "from", cp)) curve.from = *v;
+                        curve.to = integer((*cs)[c], "to", cp);
+                        so.controllers.push_back(curve);
+                    }
                 t.overrides.push_back(std::move(so));
             }
         }
@@ -640,6 +674,7 @@ Json transformsJson(const std::vector<MotifTransform>& ts) {
         if (t.factor) o["factor"] = Json(beatToString(*t.factor));
         if (t.from) o["from"] = Json(*t.from);
         if (t.to) o["to"] = Json(*t.to);
+        if (t.steps) o["steps"] = Json(*t.steps);
         out.emplace_back(std::move(o));
     }
     return Json(std::move(out));
@@ -734,6 +769,7 @@ Json toJson(const Document& d) {
         k["mode"] = Json(d.key->mode);
         o["key"] = Json(std::move(k));
     }
+    if (d.scale) o["scale"] = Json(*d.scale);
     if (!d.tempos.empty()) {
         JsonArray a;
         for (const auto& t : d.tempos) {
@@ -766,6 +802,20 @@ Json toJson(const Document& d) {
             if (s.tension) e["tension"] = Json(*s.tension);
             if (s.harmony) e["harmony"] = Json(*s.harmony);
             if (s.energyTo) e["energy_to"] = Json(*s.energyTo);
+            if (s.velocity) e["velocity"] = Json(*s.velocity);
+            if (s.velocityTo) e["velocity_to"] = Json(*s.velocityTo);
+            if (!s.levels.empty()) {
+                JsonArray ls;
+                for (const auto& l : s.levels) {
+                    JsonObject lo;
+                    lo["from"] = Json(l.from);
+                    lo["to"] = Json(l.to);
+                    if (l.intensity) lo["intensity"] = Json(*l.intensity);
+                    if (l.polyphony) lo["polyphony"] = Json(*l.polyphony);
+                    ls.emplace_back(std::move(lo));
+                }
+                e["levels"] = Json(std::move(ls));
+            }
             a.emplace_back(std::move(e));
         }
         o["sections"] = Json(std::move(a));
@@ -846,6 +896,7 @@ Json toJson(const Document& d) {
                 tm["denominator"] = Json(t.meter->denominator);
                 e["meter"] = Json(std::move(tm));
             }
+            if (t.pickup) e["pickup"] = Json(t.pickup->toString());
             a.emplace_back(std::move(e));
         }
         o["themes"] = Json(std::move(a));
@@ -902,6 +953,12 @@ Json toJson(const Document& d) {
             }
             if (t.channel) e["channel"] = Json(*t.channel);
             if (t.program) e["program"] = Json(*t.program);
+            if (t.maxLeap) e["max_leap"] = Json(*t.maxLeap);
+            if (!t.drumMap.empty()) {
+                JsonArray notes;
+                for (const int n : t.drumMap) notes.emplace_back(n);
+                e["drum_map"] = Json(std::move(notes));
+            }
             if (t.instrument) e["instrument"] = Json(*t.instrument);
             if (t.density) e["density"] = Json(*t.density);
             if (!t.overrides.empty()) {
@@ -919,6 +976,17 @@ Json toJson(const Document& d) {
                     }
                     if (so.variation) oo["variation"] = Json(*so.variation);
                     if (so.mute) oo["mute"] = Json(true);
+                    if (!so.controllers.empty()) {
+                        JsonArray cs;
+                        for (const auto& curve : so.controllers) {
+                            JsonObject co;
+                            co["controller"] = Json(curve.controller);
+                            co["from"] = Json(curve.from);
+                            if (curve.to) co["to"] = Json(*curve.to);
+                            cs.emplace_back(std::move(co));
+                        }
+                        oo["controllers"] = Json(std::move(cs));
+                    }
                     ov.emplace_back(std::move(oo));
                 }
                 e["overrides"] = Json(std::move(ov));

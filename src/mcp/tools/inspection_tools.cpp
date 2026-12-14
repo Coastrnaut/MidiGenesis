@@ -9,6 +9,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/core/lanes.h"
 #include "midigenesis/core/text.h"
 #include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/analysis/originality_screen.h"
@@ -157,7 +158,7 @@ Json summarySchema(const char* schema) {
 ToolOutcome summary(const Json& a, ToolContext& ctx) {
     auto t = resolveTarget(a, ctx);
     if (!t.ok()) return fail(t.error());
-    const Composition& c = t.value().project->score;
+    const Composition& c = t.value().shown();
     Json r = Json::object();
     r["revision"] = Json(t.value().revision);
     r["candidate"] = Json(t.value().candidate);
@@ -193,7 +194,8 @@ ToolOutcome summary(const Json& a, ToolContext& ctx) {
         e["channel"] = Json(tr.channel + 1);
         e["program"] = Json(tr.program);
         e["engine"] = Json(tr.engine);
-        if (auto engines = mgl::engineListJson(t.value().project->plan, c, tr)) e["engines"] = std::move(*engines);  // MG-2232
+        const mgl::Project& pr = *t.value().project;  // the plan knows the tracks by their own names
+        if (auto engines = mgl::engineListJson(pr.plan, pr.score, pr.score.tracks[ti])) e["engines"] = std::move(*engines);  // MG-2232
         e["notes"] = Json(static_cast<std::int64_t>(tr.notes.size()));
         e["low"] = Json(tr.notes.empty() ? -1 : lo);
         e["high"] = Json(hi);
@@ -224,7 +226,7 @@ ToolOutcome summary(const Json& a, ToolContext& ctx) {
 ToolOutcome sections(const Json& a, ToolContext& ctx) {
     auto t = resolveTarget(a, ctx);
     if (!t.ok()) return fail(t.error());
-    const Composition& c = t.value().project->score;
+    const Composition& c = t.value().shown();
     const Page p = pageOf(a, kListDefault);
     const auto [first, last] = pageRange(p, c.sections.size());
     JsonArray items;
@@ -253,12 +255,14 @@ ToolOutcome sections(const Json& a, ToolContext& ctx) {
 ToolOutcome notes(const Json& a, ToolContext& ctx) {
     auto t = resolveTarget(a, ctx);
     if (!t.ok()) return fail(t.error());
-    const Composition& c = t.value().project->score;
-    const std::string name = a["track"].asString();
-    const Track* tr = nullptr;
-    for (const auto& x : c.tracks)
-        if (x.name == name) tr = &x;
-    if (!tr) return fail("mcp.inspect.unknown_track", "the score has no track with that name; see score.summary", "/track");
+    const Composition& c = t.value().shown();
+    // MG-3580 with MG-3551: a name is first mapped to the shown song's name; "id:<n>" is used as it is. A shared name is
+    // refused, never the last match.
+    const std::string asked = a["track"].asString();
+    const auto lane = findLane(c, asked.rfind("id:", 0) == 0 ? asked : t.value().shownTrack(asked));
+    if (!lane.ok() && lane.error().code == "lane.ambiguous") return fail("mcp.inspect.ambiguous_track", lane.error().message, "/track");
+    if (!lane.ok()) return fail("mcp.inspect.unknown_track", "the score has no track with that name; see score.summary", "/track");
+    const Track* tr = &c.tracks[lane.value()];
     auto w = barWindow(a, c);
     if (!w.ok()) return fail(w.error());
     const auto [t0, t1] = w.value();
@@ -286,7 +290,7 @@ ToolOutcome notes(const Json& a, ToolContext& ctx) {
         items.push_back(std::move(e));
     }
     Json r = pageResult(p, sel.size(), std::move(items));
-    r["track"] = Json(name);
+    r["track"] = Json(tr->name);
     return ok(std::move(r));
 }
 
@@ -295,7 +299,7 @@ ToolOutcome notes(const Json& a, ToolContext& ctx) {
 ToolOutcome harmony(const Json& a, ToolContext& ctx) {
     auto t = resolveTarget(a, ctx);
     if (!t.ok()) return fail(t.error());
-    const Composition& c = t.value().project->score;
+    const Composition& c = t.value().shown();
     auto w = barWindow(a, c);
     if (!w.ok()) return fail(w.error());
     const auto [t0, t1] = w.value();
@@ -332,7 +336,7 @@ ToolOutcome motifs(const Json& a, ToolContext& ctx) {
     auto t = resolveTarget(a, ctx);
     if (!t.ok()) return fail(t.error());
     const mgl::Project& pr = *t.value().project;
-    const Composition& c = pr.score;
+    const Composition& c = t.value().shown();
     const Page p = pageOf(a, kListDefault);
     const auto [first, last] = pageRange(p, c.motifs.size());
     JsonArray items;
@@ -451,7 +455,7 @@ Json pageOut(const char* itemSchema, std::initializer_list<std::pair<const char*
 ToolOutcome screen(const Json& a, ToolContext& ctx) {
     auto t = resolveTarget(a, ctx);
     if (!t.ok()) return fail(t.error());
-    const Composition& c = t.value().project->score;
+    const Composition& c = t.value().shown();
     std::vector<analysis::ScreenSource> sources;
     for (const auto& e : a["references"].asArray()) {
         analysis::ScreenSource s;
@@ -521,7 +525,7 @@ void registerInspectionTools(ToolRegistry& r) {
             "Lists the notes of one track that start inside an optional 1-based inclusive bar range, ordered by start then pitch, "
             "with id, ticks, 1-based bar, tick in bar, pitch, velocity, articulation and lock flag; paged (at most 500 per page). "
             "Read only.",
-            targetSchema({{"track", stringSchema(1, 64, "track name as in score.summary")}, {"from_bar", barSchema("first bar")},
+            targetSchema({{"track", stringSchema(1, 64, "track name as in score.summary, or id:<n> when names repeat")}, {"from_bar", barSchema("first bar")},
                           {"to_bar", barSchema("last bar")}, {"offset", offset}, {"limit", limitSchema(kNotesMax, kNotesDefault)}},
                          {"track"}),
             pageOut(R"({"type":"object","required":["id","start","duration","end","bar","tick_in_bar","pitch","velocity","articulation","locked"],"properties":{

@@ -6,15 +6,18 @@
 #include <cstddef>
 #include <cstdint>
 #include <initializer_list>
+#include <memory>
 #include <string>
 #include <utility>
 #include <vector>
 
+#include "midigenesis/ai/sent_names.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/mcp/music_tools.h"
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mcp/workspace.h"
+#include "midigenesis/mgl/directives.h"
 
 namespace mg::mcp::support {
 
@@ -161,6 +164,22 @@ struct Target {
     const mgl::Project* project = nullptr;
     std::string revision;
     bool candidate = false;
+    // MG-3551: the score for an answer: names, keys and chord names that came from a file are plain lines (a song with plain
+    // names is the score itself). Changes are always made to `project`. Valid as long as this target.
+    const Composition& shown() const {
+        if (!shown_ && ai::hasPlainNames(project->score)) return project->score;
+        if (!shown_) shown_ = std::make_shared<const Composition>(ai::songForProvider(project->score));
+        return *shown_;
+    }
+    // The name in shown() of the track that `name` means (as in the song or as it was sent); `name` when there is none.
+    std::string shownTrack(const std::string& name) const {
+        const ai::SentTrackNames names(project->score);
+        const auto found = names.tracksNamed(name);
+        return found.empty() ? name : names.at(found.front());
+    }
+
+private:
+    mutable std::shared_ptr<const Composition> shown_;
 };
 
 // Resolves session/project[/candidate] without changing the session: the project must be open; a candidate must belong to it.
@@ -186,6 +205,22 @@ inline Result<Target> resolveTarget(const Json& args, ToolContext& ctx) {
     t.revision = c->second.revision;
     t.candidate = true;
     return t;
+}
+
+// MG-3551 (MG-1518): what the person should hear about the sound, such as that VOICING now shapes the chords. `heard` is in the
+// answer only when there is something to say.
+inline void addHeard(Json& answer, const std::vector<mgl::Diagnostic>& found) {
+    JsonArray heard;
+    for (const auto& d : found)
+        if (heard.size() < 20 && (d.code == mgl::kVoicingHeardCode || d.code == "mgl.tx.voicing_region")) heard.emplace_back(d.message);
+    if (!heard.empty()) answer["heard"] = Json(std::move(heard));
+}
+inline Json heardSchema() {
+    return parse(R"({"type":"array","maxItems":20,"description":"what now sounds different and why; tell the person","items":{"type":"string"}})");
+}
+inline Json withHeard(Json answerSchema) {
+    answerSchema["properties"]["heard"] = heardSchema();
+    return answerSchema;
 }
 
 // Registers a built-in tool from its parts.

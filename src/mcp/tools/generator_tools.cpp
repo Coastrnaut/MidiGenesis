@@ -356,6 +356,7 @@ ToolOutcome apply(const Json& a, ToolContext& ctx) {
     r["notes_added"] = Json(static_cast<std::int64_t>(cand.diff.notesAdded.size()));
     r["notes_removed"] = Json(static_cast<std::int64_t>(cand.diff.notesRemoved.size()));
     r["notes_modified"] = Json(static_cast<std::int64_t>(cand.diff.notesModified.size()));
+    addHeard(r, cand.notes);
     Json prov = Json::object();
     prov["tool"] = Json("generator.apply");
     prov["tool_version"] = Json(kToolVersion);
@@ -421,8 +422,8 @@ void registerGeneratorTools(ToolRegistry& r) {
                   "measure what this parameter really does (MG-1545): runs at the default and at each of values"})js");
                 s["properties"]["values"] = parse(R"js({"type":"array","maxItems":16,"items":{"type":"number","minimum":-1e9,"maximum":1e9},
                   "description":"probed values of control (default: min, default, max)"})js");
-                s["properties"]["declares"] = parse(R"js({"type":"array","maxItems":5,"uniqueItems":true,"items":{"type":"string",
-                  "enum":["pitch","onset","duration","velocity","count"]},"description":"what the control states it changes (default: nothing)"})js");
+                s["properties"]["declares"] = parse(R"js({"type":"array","maxItems":5,"items":{"type":"string","maxLength":16,
+                  "enum":["pitch","onset","duration","velocity","count"]},"description":"what the control states it changes (default: nothing; a repeated name counts once)"})js");
                 s["properties"]["chord_response"] = parse(R"js({"type":"boolean","description":
                   "measure whether the engine follows a change of harmony (MG-1545; default false)"})js");
                 s["properties"]["chord_shift"] = parse(R"js({"type":"integer","minimum":1,"maximum":11,"description":
@@ -477,13 +478,13 @@ void registerGeneratorTools(ToolRegistry& r) {
             "opened project (or of one of its candidates) through an MGL transaction: locked tracks, sections and notes are kept, "
             "the base revision must match, and neither the project nor any file is changed.",
             std::move(in),
-            parse(R"({"type":"object","required":["candidate_id","project_id","base_revision","revision","notes_added","notes_removed","notes_modified","provenance"],"properties":{
+            withHeard(parse(R"({"type":"object","required":["candidate_id","project_id","base_revision","revision","notes_added","notes_removed","notes_modified","provenance"],"properties":{
               "candidate_id":{"type":"string","pattern":"^c_[0-9a-f]{32}$"},"project_id":{"type":"string"},"base_revision":{"type":"string"},"revision":{"type":"string"},
               "notes_added":{"type":"integer","minimum":0},"notes_removed":{"type":"integer","minimum":0},"notes_modified":{"type":"integer","minimum":0},
               "provenance":{"type":"object","required":["tool","tool_version","strategy","version","seed","track","section","from_bar","to_bar","method_origin","transaction"],"properties":{
                 "tool":{"type":"string"},"tool_version":{"type":"integer"},"strategy":{"type":"string"},"version":{"type":"integer"},"seed":{"type":"integer"},
                 "track":{"type":"string"},"section":{"type":"string"},"from_bar":{"type":"integer"},"to_bar":{"type":"integer"},
-                "method_origin":{"type":"string"},"transaction":{"type":"string"}}}}})"),
+                "method_origin":{"type":"string"},"transaction":{"type":"string"}}}}})")),
             {"candidate.write", "score.read"}, SideEffect::CandidateWrite, apply);
 }
 

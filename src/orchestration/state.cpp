@@ -10,7 +10,9 @@
 #include <utility>
 
 #include "midigenesis/core/region_locks.h"
+#include "midigenesis/core/section_place.h"
 #include "midigenesis/mgl/compiler.h"
+#include "midigenesis/orchestration/lock_check.h"
 #include "midigenesis/theory/theory.h"
 
 namespace mg::orch {
@@ -100,10 +102,18 @@ StateError applyLockEdits(Composition& c, const std::vector<LockEdit>& edits, st
             case LockTarget::Chord:
                 if (e.chordIndex < c.chords.size()) flag = &c.chords[e.chordIndex].locked;
                 break;
-            case LockTarget::Section:
-                for (auto& s : c.sections)
-                    if (s.label == e.name) flag = &s.locked;
+            case LockTarget::Section: {  // by a name that one section has, or by its place "Chorus, bar 17" (MG-3561)
+                const auto at = findSection(c.sections, e.name);
+                if (!at.ok()) {
+                    if (at.error().code == "section.several") return fail("orch.state.invalid_request", at.error().message);
+                    break;
+                }
+                Section& s = c.sections[at.value()];
+                flag = &s.locked;
+                key = "section:" + s.label;
+                identities.push_back(sectionLockKey(s));
                 break;
+            }
         }
         if (!flag) return fail("orch.state.invalid_request", "lock target " + lockKey(e.target, e) + " does not exist");
         if (*flag != e.locked) {
@@ -409,6 +419,20 @@ std::set<std::string> lockedTrackKeys(const Composition& c) {
     return out;
 }
 
+std::string sectionLockKey(const Section& s) { return "sectionat:" + std::to_string(s.startBar + 1) + ":" + s.label; }
+
+SectionLockChanges sectionLockChanges(const Composition& before, const Composition& after) {
+    SectionLockChanges out;
+    auto holds = [](const Composition& c, const Section& s) { return std::find(c.sections.begin(), c.sections.end(), s) != c.sections.end(); };
+    for (const Section& was : before.sections) {
+        Section other = was;
+        other.locked = !was.locked;
+        if (holds(after, was) || !holds(after, other) || holds(before, other)) continue;
+        (was.locked ? out.cleared : out.set).push_back(sectionLockKey(was));
+    }
+    return out;
+}
+
 std::string trackLockKey(const Composition& c, std::size_t index) {
     const std::string& name = c.tracks[index].name;
     if (countName(c, name) == 1) return "track:" + name;
@@ -447,7 +471,7 @@ std::vector<std::string> lockViolations(const Composition& before, const Composi
     }
     for (const auto& sec : before.sections) {
         const std::string k = "section:" + sec.label;
-        if (!sec.locked || isExempt(k)) continue;
+        if (!sec.locked || isExempt(k) || isExempt(sectionLockKey(sec))) continue;
         // Any equal section counts, not the first of that name: a song may have two called "Chorus" (MG-3558).
         if (std::find(after.sections.begin(), after.sections.end(), sec) == after.sections.end()) {
             out.push_back(k);
@@ -581,7 +605,9 @@ StageResult CompositionState::stage(const ChangeRequest& request) {
             if (request.lockEdits.empty()) return refuse(fail("orch.state.invalid_request", "lock update without edits"));
             std::vector<std::string> identities;
             if (auto e = applyLockEdits(next.score, request.lockEdits, locksChanged, identities); !e.ok()) return refuse(e);
-            exempt = locksChanged;
+            // "section:Chorus" would also exempt the other locked Chorus; the identity keys name the one that was meant.
+            for (const auto& k : locksChanged)
+                if (k.rfind("section:", 0) != 0) exempt.push_back(k);
             exempt.insert(exempt.end(), identities.begin(), identities.end());
             break;
         }
@@ -597,6 +623,10 @@ StageResult CompositionState::stage(const ChangeRequest& request) {
     if (auto e = applyConstraintEdits(constraints, request.constraintEdits, request.author, limits_, constraintsChanged); !e.ok()) return refuse(e);
     if (auto v = lockViolations(cur->project.score, next.score, exempt); !v.empty())
         return refuse(fail("orch.state.lock_violation", "the change would alter locked material: " + joinList(v)));
+    // Going back to an earlier state is never refused for how locked bars are heard (MG-3561).
+    if (request.kind != ChangeKind::Revert)
+        if (auto st = checkHeardAsBefore(cur->project.score, next.score, request.kind == ChangeKind::PlanRevision ? ControllerSource::PlanOnly : ControllerSource::Song); !st.ok())
+            return refuse(fail("orch.state.lock_violation", st.error().message));
 
     ChangePreview preview;
     preview.diff = mgl::diffProjects(cur->project, next);
