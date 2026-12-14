@@ -10,7 +10,7 @@
 ## Phase 2: Foundational
 
 - [ ] T002 Write include/midigenesis/export/export_planned.h and src/export/export_planned.cpp: ExportOptions (`ports` >= 1 default 1; `keepSourceRoutes` default true when any lane has a source route), ExportReport (routes with laneId, index, port, channel, shared, replayed; portsUsed; shares; sourceRoutesKept; files; refusal); calls planChannels then portSongs; writes nothing on refusal (export.channels.needs_ports, export.channels.invalid); names `<name>-port<N>.mid` when more than one port is used, the plain name otherwise
-- [ ] T003 [P] Tests in tests/export/test_export_planned.cpp: every existing export golden byte-identical through the planned path; contract rows; ids, names, locks unchanged across ports (FR-008)
+- [ ] T003 [P] Tests in tests/export/test_export_planned.cpp: every existing export golden byte-identical through the planned path; contract rows; ids, names, locks unchanged across ports (FR-008); every written file of the contract rows and the 32-lane fixture has no port/channel pair holding two incompatible lanes (SC-002, checked with lanesCompatible)
 
 ## Phase 3: User Story 1 - Export up to 32 lanes without clashes (P1)
 
