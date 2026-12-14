@@ -12,7 +12,7 @@
    "statistic": "mean"
   },
   "interpretation": "diagnostic, not quality",
-  "metric_count": 124,
+  "metric_count": 133,
   "metrics": [
    {
     "ci_high": 1.0,
@@ -1625,6 +1625,123 @@
     "sd": 0.07453559924999299,
     "unknown": 0,
     "unknown_all": false
+   },
+   {
+    "ci_high": 0.6186888548522858,
+    "ci_low": 0.5810006890146107,
+    "evidence_status": "unchecked",
+    "family": "literature",
+    "id": "harmony.melody_onset_chord_tone_ratio",
+    "kind": "descriptor",
+    "known": 5,
+    "mean": 0.5998447719334482,
+    "sd": 0.02423634149143556,
+    "unknown": 0,
+    "unknown_all": false
+   },
+   {
+    "ci_high": 0.6161844863731656,
+    "ci_low": 0.5474260568179605,
+    "evidence_status": "unchecked",
+    "family": "literature",
+    "id": "harmony.melodic_anchoring_index",
+    "kind": "descriptor",
+    "known": 5,
+    "mean": 0.5818052715955631,
+    "sd": 0.04409289853696349,
+    "unknown": 0,
+    "unknown_all": false
+   },
+   {
+    "ci_high": 0.7151253495093555,
+    "ci_low": 0.6778811586887741,
+    "evidence_status": "unchecked",
+    "family": "literature",
+    "id": "form.structureness_short",
+    "kind": "descriptor",
+    "known": 5,
+    "mean": 0.6913406157515116,
+    "sd": 0.026424892810742267,
+    "unknown": 0,
+    "unknown_all": false
+   },
+   {
+    "ci_high": 0.6498807437317572,
+    "ci_low": 0.6465261441479244,
+    "evidence_status": "unchecked",
+    "family": "literature",
+    "id": "form.structureness_mid",
+    "kind": "descriptor",
+    "known": 5,
+    "mean": 0.6479627296266625,
+    "sd": 0.0022060976840332334,
+    "unknown": 0,
+    "unknown_all": false
+   },
+   {
+    "ci_high": 0.6478519761683131,
+    "ci_low": 0.6455690941691755,
+    "evidence_status": "unchecked",
+    "family": "literature",
+    "id": "form.structureness_long",
+    "kind": "descriptor",
+    "known": 5,
+    "mean": 0.6466287805366646,
+    "sd": 0.001461486788353829,
+    "unknown": 0,
+    "unknown_all": false
+   },
+   {
+    "ci_high": 0.30595877355387313,
+    "ci_low": 0.29398140118818505,
+    "evidence_status": "unchecked",
+    "family": "literature",
+    "id": "rhythm.cross_track_beat_sync",
+    "kind": "descriptor",
+    "known": 5,
+    "mean": 0.2991126125389621,
+    "sd": 0.008113989603996577,
+    "unknown": 0,
+    "unknown_all": false
+   },
+   {
+    "ci_high": 0.0,
+    "ci_low": 0.0,
+    "evidence_status": "unchecked",
+    "family": "literature",
+    "id": "rhythm.cross_track_beat_dispersion",
+    "kind": "descriptor",
+    "known": 5,
+    "mean": 0.0,
+    "sd": 0.0,
+    "unknown": 0,
+    "unknown_all": false
+   },
+   {
+    "ci_high": 0.0,
+    "ci_low": 0.0,
+    "evidence_status": "unchecked",
+    "family": "literature",
+    "id": "rhythm.measured_swing_ratio",
+    "kind": "descriptor",
+    "known": 5,
+    "mean": 0.0,
+    "sd": 0.0,
+    "unknown": 0,
+    "unknown_all": false
+   },
+   {
+    "ci_high": 0.0,
+    "ci_low": 0.0,
+    "evidence_status": "unchecked",
+    "family": "literature",
+    "id": "form.section_exact_repeat_share",
+    "kind": "descriptor",
+    "known": 5,
+    "mean": 0.0,
+    "sd": 0.0,
+    "unknown": 0,
+    "unknown_all": false
    }
   ],
   "realisations": [
@@ -1649,7 +1766,7 @@
     "seed": 5
    }
   ],
-  "registry_size": 124,
+  "registry_size": 133,
   "schema": "mg.analyze_seeds.v1",
   "seeds": [
    1,
