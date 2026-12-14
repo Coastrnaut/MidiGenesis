@@ -180,7 +180,7 @@ most three times, choose by your own blind listening, and export.
 
 - The models plan; the engines and the compiler write the notes; the tools measure.
 - Metrics are guards, not quality scores. Only your own blind listening judges the music.
-- Every AI or MCP change arrives as a candidate you approve; locked material is never changed.
+- Every AI or MCP change arrives as a candidate you approve; locked material is never changed, and locked bars keep their tempo, metre, key and controller values. Where two sections share a name, tools and roles name one as "Chorus, bar 13".
 
 An album lives in one song workspace: an album bible (motifs, harmonic signature, palette, tempo band, keys) and an
 ordered track list, each track on its own branch. `midigenesis_ws album` commands set the bible, add tracks, sequence

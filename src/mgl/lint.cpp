@@ -7,6 +7,7 @@
 #include <set>
 #include <sstream>
 #include <tuple>
+#include <utility>
 
 #include "midigenesis/core/random.h"
 #include "midigenesis/generators/math.h"
@@ -394,7 +395,16 @@ void checkThemeBars(Collector& c, const Document& doc, const MotifResolution& m)
                       (bars.num / bars.den > 0 ? ", or shorten it to " + std::to_string(bars.num / bars.den) + " bar(s)" : std::string()),
                   {}, {}, name);
         }
+        // MG-1478: an upbeat ends at a bar line, so the theme is counted from the start of the bar (or bars) that hold it.
         Rational pos(0, 1);
+        std::int64_t barsBefore = 0;
+        if (const auto r = m.motifs.find(name); r != m.motifs.end() && r->second.upbeatItems > 0) {
+            Rational upbeat(0, 1);
+            for (std::size_t k = 0; k < r->second.upbeatItems; ++k) upbeat = upbeat + (*notes)[k].length;
+            const Rational q = upbeat / bar;
+            barsBefore = (q.num + q.den - 1) / q.den;
+            pos = Rational(barsBefore, 1) * bar - upbeat;
+        }
         for (std::size_t k = 0; k < notes->size(); ++k) {
             const auto& n = (*notes)[k];
             const Rational q = pos / bar;
@@ -404,7 +414,7 @@ void checkThemeBars(Collector& c, const Document& doc, const MotifResolution& m)
                 const Rational first = bar - inBar;
                 c.add(kBarline, Severity::Warning, loc, path,
                       "THEME " + name + " note " + std::to_string(k + 1) + " (" + pitchName(*n.pitch) + ", " + ratText(n.length) + ") starts in bar " +
-                          std::to_string(barIndex + 1) + " and sounds past the bar line",
+                          std::to_string(barIndex + 1 - barsBefore) + " and sounds past the bar line",
                       "split it at the bar line (" + ratText(first) + " then " + ratText(n.length - first) + ") or shorten it to " + ratText(first), {}, {}, name,
                       name + "|" + std::to_string(k));
             }
@@ -468,9 +478,17 @@ void checkThemeHarmony(Collector& c, const Document& doc, const MotifResolution&
                 items.emplace_back(n.pitch, ticks.num);
             }
             const auto meterBars = themeBars(doc, *theme, tl, sec.startBar, sec.bars);  // MG-1400
+            // MG-1478: an upbeat sounds before bar 1 or is left out the first time, as in the compiler.
+            std::size_t from = 0;
+            if (const auto r = m.motifs.find(*theme); r != m.motifs.end() && r->second.upbeatItems > 0) {
+                Tick upbeat = 0;
+                for (std::size_t k = 0; k < r->second.upbeatItems; ++k) upbeat += items[k].second;
+                if (sec.startBar == 1 && tl.pickupTicks() >= upbeat) pos -= upbeat;
+                else from = r->second.upbeatItems;
+            }
             while (pos < sec.endTick) {
                 const std::vector<ThemeItem> placed = meterBars ? regroupBars(items, *meterBars, pos) : items;
-                for (std::size_t k = 0; k < placed.size() && pos < sec.endTick; ++k) {
+                for (std::size_t k = std::exchange(from, std::size_t{0}); k < placed.size() && pos < sec.endTick; ++k) {
                     const auto& [pitch, length] = placed[k];
                     if (pitch) {
                         tiled.push_back({pos, k});

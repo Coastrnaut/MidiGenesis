@@ -4,6 +4,7 @@
 
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mcp/workspace.h"
+#include "tool_support.h"
 
 namespace mg::mcp {
 
@@ -145,6 +146,7 @@ ToolOutcome createCandidate(const Json& a, ToolContext& ctx) {
     r["notes_modified"] = countOf(d.notesModified);
     r["tracks_changed"] = stringsArray(d.tracksChanged);
     r["sections_changed"] = stringsArray(d.sectionsChanged);
+    support::addHeard(r, c.value()->notes);
     return ok(std::move(r));
 }
 
@@ -231,6 +233,7 @@ void registerWorkspaceTools(ToolRegistry& r) {
     candOut["properties"]["revision"] = parse(kRevision);
     candOut["properties"]["tracks_changed"] = parse(kStrings);
     candOut["properties"]["sections_changed"] = parse(kStrings);
+    candOut["properties"]["heard"] = support::heardSchema();
     add("candidate.create", "Create a candidate from a transaction",
         "Applies an MGL transaction to a copy of an open project (or of one of its candidates) and keeps the result as a "
         "temporary in-memory candidate. Locked tracks, sections, chords and notes are refused; the base revision must match. "

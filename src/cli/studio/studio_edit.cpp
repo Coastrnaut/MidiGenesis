@@ -24,6 +24,7 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/region_locks.h"
+#include "midigenesis/core/section_place.h"
 #include "midigenesis/pianoroll/edit.h"
 #include "midigenesis/pianoroll/snap.h"
 #include "midigenesis/theory/low_tuning.h"
@@ -402,13 +403,12 @@ Result<std::string> editLock(Composition& c, const Json& params, bool add) {
     if (kind == "section") {
         const std::string label = str(params, "section");
         if (label.empty()) return R(lockError("--kind section needs --section LABEL"));
-        for (auto& s : c.sections)
-            if (s.label == label) {
-                if (s.locked == add) return R(lockError("section '" + label + "' is already " + (add ? "locked" : "unlocked")));
-                s.locked = add;
-                return "section '" + label + "' (bar " + std::to_string(s.startBar + 1) + ", " + std::to_string(s.bars) + " bars)";
-            }
-        return R(lockError("no section '" + label + "' to " + verb));
+        const auto at = findSection(c.sections, label);  // a name, or "Chorus, bar 17" where two have one name (MG-3561)
+        if (!at.ok()) return R(lockError(at.error().message + " (nothing to " + verb + ")"));
+        Section& s = c.sections[at.value()];
+        if (s.locked == add) return R(lockError("section '" + s.label + "' (bar " + std::to_string(s.startBar + 1) + ") is already " + (add ? "locked" : "unlocked")));
+        s.locked = add;
+        return "section '" + s.label + "' (bar " + std::to_string(s.startBar + 1) + ", " + std::to_string(s.bars) + " bars)";
     }
     if (kind == "note") {
         const auto ids = idList(str(params, "notes"));

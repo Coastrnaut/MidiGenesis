@@ -65,6 +65,7 @@ struct Candidate {
     // transaction JSON, or the compile seed, or the compact refinement request).
     std::string origin = "transaction";
     std::string replay;
+    std::vector<mgl::Diagnostic> notes;  // MG-3551: what the transaction's receipt said although it went well
 };
 
 // MG-194 undo receipt: the state a removed candidate was derived from.

@@ -394,6 +394,8 @@ void TestOrchRevision::rejectsPlantedVariants() {
     QVERIFY2(unchanged.candidates.empty() && unchanged.skipped.empty(), why(unchanged).c_str());
     QCOMPARE(static_cast<int>(unchanged.rejected.size()), kAttempts);
     QCOMPARE(countReason(unchanged, "the window is (almost) unchanged"), kAttempts);
+    for (int i = 0; i < kAttempts; ++i)  // the first finding is tried with the plan's seed and the seven after it
+        QCOMPARE(unchanged.rejected[static_cast<std::size_t>(i)].candidate, "seed " + std::to_string(1 + static_cast<std::uint64_t>(i)));
 
     // (2) the bass notes of the window were changed by hand: the first variant differs from them, the others equal it
     mgl::Project edited = song;
@@ -453,6 +455,9 @@ void TestOrchRevision::outsideAndDistance() {
     Composition oneTrackLess = song;
     oneTrackLess.tracks.pop_back();
     QVERIFY(!unchanged(oneTrackLess));
+    Composition oneTrackMore = song;
+    oneTrackMore.tracks.push_back(oneTrackMore.tracks.back());
+    QVERIFY(!unchanged(oneTrackMore));
 
     auto line = [](int count) {
         std::vector<Note> notes;

@@ -45,4 +45,9 @@ US1 first; US2 is a test change only.
 
 ## Phase 5: Convergence
 
-- [ ] T011 Plant one click with snapping off (one beat) in the slot `clickResizeMatchesSnappedDrag` of tests/gui/test_layered_roll_move.cpp per FR-001, spec Edge Cases (partial: in the code, not in a test)
+- [X] T011 Plant one click with snapping off (one beat) in the slot `clickResizeMatchesSnappedDrag` of tests/gui/test_layered_roll_move.cpp per FR-001, spec Edge Cases (partial: in the code, not in a test)
+
+## Phase 6: Convergence
+
+- [X] T012 Compare each button with the same step from the keyboard in the slot `clickResizeMatchesSnappedDrag` of tests/gui/test_layered_roll_move.cpp per FR-002 (partial)
+- [X] T013 Assert that the four buttons have no shortcut and no access key in the slot `resizeButtonsInTheEditPage` of tests/gui/test_studio_pages.cpp per FR-008 (partial)

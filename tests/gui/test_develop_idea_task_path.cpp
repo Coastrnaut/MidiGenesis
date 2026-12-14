@@ -214,6 +214,7 @@ private slots:
     void staleHarmonyNamed();
     void staleEditPreparedAgain();
     void noOfferWhenOverlapping();
+    void noOfferWhenReadOnly();
 };
 
 void TestDevelopIdeaTaskPath::developIdea() {
@@ -642,7 +643,7 @@ void TestDevelopIdeaTaskPath::staleEditPreparedAgain() {
     QCOMPARE(panel->proposalState(), QStringLiteral("accepted"));
     QCOMPARE(doc->historyEntries().size(), versions + 2);  // the second sketch and the part
     const QString entry = doc->historyEntries(1).front().text;
-    QVERIFY2(entry.contains("(made on " + madeOn + ", placed on " + placedLast + ")"), qPrintable(entry));
+    QVERIFY2(entry.left(80).contains("(made on " + madeOn + ", placed on " + placedLast + ")"), qPrintable(entry));  // the list shows 80
     QCOMPARE(trackNotes(doc->comp(), "Bass"), bass);
     QCOMPARE(trackNotes(doc->comp(), "Drums"), drums);
     QCOMPARE(static_cast<int>(trackNotes(doc->comp(), "Sketch 100").size()), 1);
@@ -696,6 +697,26 @@ void TestDevelopIdeaTaskPath::noOfferWhenOverlapping() {
         QCOMPARE(panel->proposalState(), QStringLiteral("out_of_date"));
         QCOMPARE(doc->revisionToken(), head);
     }
+}
+
+// A second window on the same project can read it only: a part prepared there is refused after an edit, and no offer is made.
+void TestDevelopIdeaTaskPath::noOfferWhenReadOnly() {
+    QTemporaryDir d, d2;
+    const QString project = d.filePath("shared.mgworkspace");
+    MainWindow owner(opts(d, project));
+    QVERIFY(setHook(owner.document()));
+    MainWindow reader(opts(d2, project));
+    showActive(reader);
+    QVERIFY(reader.document()->workspaceReadOnly());
+    DevelopIdeaPanel* panel = reader.studioShell()->developIdeaPanel();
+    QVERIFY2(panel->accompany(), qPrintable(panel->statusLabel()->text()));
+    QVERIFY(addSketch(owner.document(), 100));
+    QVERIFY(reader.document()->followCommittedHead());
+    QVERIFY(!panel->acceptProposal());
+    QCOMPARE(panel->proposalState(), QStringLiteral("out_of_date"));
+    QVERIFY(!panel->reapplyButton()->isVisible());
+    QVERIFY(!panel->reapply());
+    QVERIFY2(panel->statusLabel()->text().contains("read-only"), qPrintable(panel->statusLabel()->text()));
 }
 
 MG_QTEST_MAIN(test_develop_idea_task_path, TestDevelopIdeaTaskPath)

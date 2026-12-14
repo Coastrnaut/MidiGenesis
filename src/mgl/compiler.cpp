@@ -202,6 +202,7 @@ std::string overrideThemePath(const TrackStmt& t, const std::string& section) {
 struct Cell {
     std::size_t track = 0;
     std::string section;  // empty for retained base notes
+    std::size_t sectionIndex = 0;
     std::string origin;
     std::string astPath;
     SourceLocation loc;
@@ -304,12 +305,12 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
     auto harm = realizeHarmony(doc, tl);
     append(ds, harm.diagnostics);
     if (!harm.ok()) return fail();
-    auto motifs = resolveMotifs(doc);
+    auto motifs = resolveMotifs(doc, {.warnOutOfKey = true});
     append(ds, motifs.diagnostics);
     if (!motifs.ok()) return fail();
     append(ds, themeLoopDiagnostics(doc, a, motifs, tl));  // MG-620
     append(ds, directiveNoEffectDiagnostics(doc, a, motifs, tl));  // MG-637
-    append(ds, pickupEmptyDiagnostics(doc));  // MG-831: a silent PICKUP is warned in compile and validation alike
+    append(ds, pickupDiagnostics(doc, a, motifs, tl));  // MG-831, MG-1478: a silent pickup or upbeat is warned in compile and validation alike
     if (doc.sections.empty()) note(ds, "mgl.compile.no_sections", "the plan has no sections, so no notes are generated", "/sections", doc.loc,
                                    "add SECTION statements to give tracks bars to play in");
 
@@ -381,6 +382,7 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
         Cell out1;
         out1.track = cell.track;
         out1.section = sec.name;
+        out1.sectionIndex = cell.section;
         out1.astPath = tpath;
         out1.loc = ts.loc;
         const Tick s0 = sec.startTick, s1 = sec.endTick;
@@ -531,9 +533,11 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
             const std::vector<MotifNote>* material = nullptr;
             const char* kind = "theme";
             const std::string* identity = nullptr;
+            std::size_t upbeat = 0;  // MG-1478: the items before the theme's first beat 1
             if (auto m = motifs.motifs.find(theme); m != motifs.motifs.end()) {
                 material = &m->second.notes;
                 identity = &m->second.identity;
+                upbeat = m->second.upbeatItems;
                 out1.origin = "theme:" + theme;
             } else if (auto ph = motifs.phrases.find(theme); ph != motifs.phrases.end()) {
                 material = &ph->second.notes;
@@ -567,7 +571,12 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                     if (th.name == theme && th.development && *th.development != "none") { development = &*th.development; themeIndex = ti; }
                 }
             const auto meterBars = themeBars(doc, theme, tl, sec.startBar, sec.bars);  // MG-1400: a theme written in another meter
-            for (Tick pos = s0, statement = 0; pos < s1; ++statement) {
+            // MG-1478: the theme's beat 1 is at the section start. Its first upbeat sounds before bar 1 when the pickup has room for it,
+            // and is left out otherwise; later statements follow without a gap.
+            Tick upbeatTicks = 0;
+            for (std::size_t i = 0; i < upbeat; ++i) upbeatTicks += items[i].second;
+            const bool upbeatFirst = sec.startBar == 1 && tl.pickupTicks() >= upbeatTicks;
+            for (Tick pos = upbeatFirst ? s0 - upbeatTicks : s0, statement = 0; pos < s1; ++statement) {
                 int folded = 0;
                 const std::vector<ThemeItem> developed =
                     development ? developStatement(items, *development, static_cast<int>(statement % 6), c.key,
@@ -584,8 +593,10 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                 const Tick statementStart = pos;
                 const std::size_t notesBefore = out1.notes.size();
                 const std::vector<ThemeItem> regrouped = meterBars ? regroupBars(played, *meterBars, pos) : std::vector<ThemeItem>{};
-                for (const auto& [pitch, len] : meterBars ? regrouped : played) {
-                    if (pos >= s1) break;
+                const std::vector<ThemeItem>& placing = meterBars ? regrouped : played;
+                const std::size_t from = statement == 0 && !upbeatFirst ? upbeat : 0;
+                for (std::size_t i = from; i < placing.size() && pos < s1; ++i) {
+                    const auto& [pitch, len] = placing[i];
                     if (pitch) {
                         Note n;
                         n.start = pos;
@@ -601,7 +612,7 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                 if (total + out1.notes.size() > options.limits.maxNotes) break;
                 // MG-1982: name what was done to the theme this time.
                 const std::size_t placed = out1.notes.size() - notesBefore;
-                const auto whole = std::count_if(played.begin(), played.end(), [](const ThemeItem& item) { return item.first.has_value(); });
+                const auto whole = std::count_if(played.begin() + static_cast<std::ptrdiff_t>(from), played.end(), [](const ThemeItem& item) { return item.first.has_value(); });
                 std::string operation = "as written";
                 if (development && developed != items) {
                     operation = *development;
@@ -611,6 +622,7 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                 if (std::string_view(kind) == "theme")
                     for (const auto& step : motifs.motifs.at(theme).lineage) operation += ", from " + step;
                 if (followsHarmony(ts)) operation += ", fitted to the harmony";
+                if (from > 0) operation += ", without the first upbeat";
                 if (meterBars && regrouped != played) operation += ", its bars fitted to the metre of the section";  // MG-1400
                 if (placed < static_cast<std::size_t>(whole)) operation += ", cut at the section end";
                 if (placed > 0)
@@ -743,6 +755,21 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                 for (auto& n : x.notes) n = *nextHit++;
     }
 
+    // 5c. MG-1519, MG-1404: the velocity curve of a section, then the levels of single bars, on the notes that the plan made (locked notes are
+    // in cells of their own)
+    for (auto& x : cells) {
+        if (x.origin == "base_lock") continue;
+        const SectionStmt& s = doc.sections[x.sectionIndex];
+        if (s.velocity) applyVelocityCurve(x.notes, tl, a.sections[x.sectionIndex].startBar, s.bars, *s.velocity, s.velocityTo.value_or(*s.velocity));
+        const bool drums = c.tracks[x.track].role == TrackRole::Drums || c.tracks[x.track].role == TrackRole::Percussion;
+        for (const BarLevel& level : s.levels)
+            for (int bar = level.from; bar <= level.to; ++bar) {
+                const int songBar = a.sections[x.sectionIndex].startBar + bar - 1;
+                const auto start = tl.barStart(songBar), length = tl.ticksPerBar(songBar);
+                if (start.ok() && length.ok()) applyBarLevel(x.notes, start.value(), start.value() + length.value(), level, drums);
+            }
+    }
+
     std::vector<RegionLock> lockedBars;  // MG-3558: locked sections and region locks of the base that protect notes
     if (base) {
         lockedBars = lockedSectionRegions(*base);
@@ -799,6 +826,13 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
         auto& notes = c.tracks[x.track].notes;
         notes.insert(notes.end(), x.notes.begin(), x.notes.end());
     }
+    // MG-1465: controller curves, before the patches so that exact events replace them and CLEAR CONTROLS removes them
+    for (std::size_t ti = 0; ti < doc.tracks.size(); ++ti)
+        for (const SectionOverride& o : doc.tracks[ti].overrides)
+            for (const ArrangementSection& sec : a.sections)
+                if (!lockedTrack[ti] && sec.name == o.section)
+                    for (const ControllerCurve& curve : o.controllers)
+                        for (const ControlEvent& e : controllerCurve(curve, sec.startTick, sec.endTick, tl.ppq())) c.tracks[ti].controls.push_back(e);
     for (auto& t : c.tracks) t.sortEvents();
 
     // 7. patches (MG-155 rules, including their own lock checks)
@@ -817,7 +851,10 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
         return fail();
     }
 
+    append(ds, trackPromiseDiagnostics(doc, c, tl));  // MG-1404
+
     // 7b. song key map from MODULATE (after generation, so the notes never depend on it)
+    if (doc.scale) c.key.scale = doc.key ? doc.key->mode : KeySignature{}.scale;  // MG-1404: the notes used SCALE, the song is in KEY
     applyKeyMap(c, harm, tl);
 
     // 8. score validation and provenance
@@ -968,11 +1005,14 @@ RequestProjection toComposeRequest(const Document& doc, std::uint64_t seed) {
     for (std::size_t i = 1; i < doc.meters.size(); ++i) lossy(idx("meters", i), "meter change");
     if (doc.ppq && *doc.ppq != 480) lossy("/ppq", "PPQ other than 480");
     if (doc.pickup) lossy("/pickup", "pickup");
+    if (doc.scale) lossy("/scale", "scale beside the key");
     for (std::size_t i = 0; i < doc.sections.size(); ++i) {
         const auto& s = doc.sections[i];
         // Section TENSION is carried as the declared section tension and realized by composeSong (research mismatch item 14).
         r.sections.push_back(gen::FormSection{s.name, s.type.value_or("custom"), s.bars, s.energy.value_or(0.5), s.tension});
         if (s.energyTo) lossy(idx("sections", i) + "/energy_to", "energy ramp");
+        if (s.velocity) lossy(idx("sections", i) + "/velocity", "velocity curve");
+        if (!s.levels.empty()) lossy(idx("sections", i) + "/levels", "levels of single bars");
         if (s.harmony) lossy(idx("sections", i) + "/harmony", "section harmony");
     }
     if (doc.sections.empty()) lossy("/sections", "a plan without sections (the preset form is used)");
@@ -999,6 +1039,8 @@ RequestProjection toComposeRequest(const Document& doc, std::uint64_t seed) {
         if (t.instrument) lossy(p + "/instrument", "instrument");
         if (t.channel) lossy(p + "/channel", "channel");
         if (t.program) lossy(p + "/program", "program");
+        if (!t.drumMap.empty()) lossy(p + "/drum_map", "drum map");
+        if (t.maxLeap) lossy(p + "/max_leap", "leap limit");
         if (!t.sections.empty()) lossy(p + "/sections", "section membership");
         if (t.theme) lossy(p + "/theme", "track theme");
         if (t.follow) lossy(p + "/follow", "follow");
