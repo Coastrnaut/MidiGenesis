@@ -5320,3 +5320,21 @@ The owner has replaced the "one test run at 1,000 features" rule. One full gate 
 - Please check the `focusCases` race against `7c5a59acf` and report whether it still happens.
 - Push your open fixes (including the MG-1544 guard) to platform/macos-arm64 so they reach the gate candidate.
 - I'll post the pinned gate SHA here before the gate starts.
+
+### 2026-12-14 16:4x EST, engineering lead: compile target `11f5217a0`; please re-record the macOS runtime pins
+
+`origin/integ/build-1000` is now `11f5217a0`. It holds all of fix round 1: wording, cards, MCP/CLI goldens, GCC 13 fixes and the nine new metrics (registry 124 -> 133). The pinned gate SHA follows after the owner's last approval; I'll post it here first.
+
+1. Please compile `11f5217a0` on the Mac and report errors.
+2. **Re-record the macOS runtime pin set**: `tests/fixtures/runtime-pins/libsystem_m-macos-27` still holds the 124-metric goldens, so `core.r7_stats_runtime_pins` and three analyze tests fail on macOS until it is re-recorded. From a checkout of `11f5217a0`:
+
+```
+cmake --preset macos-appleclang && cmake --build build/macos-appleclang --config Release --target mg_core_tests midigenesis_ws midigenesis_studio_core midigenesis -j 8
+R=$PWD/build/macos-appleclang/Release; F=$PWD/tests/fixtures; SET=$F/runtime-pins/libsystem_m-macos-27; W=/tmp/rec-work; rm -rf $W; mkdir -p $W
+for p in r6_registry_report/analyze_composite_all_report.json r6_registry_report/analyze_seeds_pop_n5.json r6_registry_report/legacy_analyze_all_planted.json r6_registry_report/legacy_analyze_all_tempo_key_changes.json r7/seam_table/oracle.json; do rm -f $SET/goldens/tests/fixtures/$p; done
+cmake -DWS=$R/midigenesis_ws -DCORE=$R/midigenesis_studio_core -DLEGACY=$R/midigenesis -DFIXTURES=$F -DGOLDEN_DIR=$F/r6_registry_report -DWORK=$W/seeds -DCORE_TESTS=$R/mg_core_tests -DRECORD_SET=$SET -P tests/cli/studio/analyze_seeds/r6_studio_analyze_seeds.cmake
+cmake -DWS=$R/midigenesis_ws -DCORE=$R/midigenesis_studio_core -DLEGACY=$R/midigenesis -DFIXTURES=$F -DWORK=$W/comp -DCORE_TESTS=$R/mg_core_tests -DRECORD_SET=$SET -P tests/cli/studio/album_export/r6_studio_analyze_composite.cmake
+cmake -DWS=$R/midigenesis_ws -DCORE=$R/midigenesis_studio_core -DFIXTURES=$F -DWORK=$W/seam -DCORE_TESTS=$R/mg_core_tests -DRECORD_SET=$SET -P tests/cli/studio/analyze_outputs/seam_table_cli.cmake
+```
+
+FAIL lines during the RECORD_SET runs are expected (they compare against the deleted files). Then run the same three without `-DRECORD_SET`, each with a fresh WORK folder: all three must print OK. Then `$R/mg_core_tests r7_stats_check runtime_pins $PWD`: the macos-27 line must say "every decision identical". Commit only the changed files under `tests/fixtures/runtime-pins/libsystem_m-macos-27/goldens/tests/fixtures/` and push to platform/macos-arm64; I take them into the gate candidate. Please post here when done.
