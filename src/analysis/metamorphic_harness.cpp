@@ -598,9 +598,13 @@ Result<CounterexampleFiles> counterexampleFiles(const RunReport& r) {
     f.mgl = *text.text;
     f.smf = midi::writeSmf(midi::compositionToSmf(cx.score));
     Json j = counterexampleJson(r, cx);
-    Json warnings = Json::array();
-    for (const auto& d : dec.diagnostics) warnings.mutArray().push_back(Json(d.code));
-    j[std::string("decompiler_diagnostics")] = warnings;
+    // The codes are gathered as strings and turned into one array (GCC 13 -Wmaybe-uninitialized on a pushed Json temporary).
+    std::vector<std::string> codes;
+    for (const auto& d : dec.diagnostics) codes.push_back(d.code);
+    JsonArray warnings;
+    warnings.reserve(codes.size());
+    for (const auto& c : codes) warnings.emplace_back(c);
+    j[std::string("decompiler_diagnostics")] = Json(std::move(warnings));
     f.json = j.dump(2) + "\n";
     return f;
 }

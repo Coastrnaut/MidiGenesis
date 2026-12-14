@@ -1071,7 +1071,7 @@ endif()
 if(TARGET midigenesis_ws)
     add_test(NAME cli.studio_analyze_reports
         COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/studio_analyze_reports"
-                -P "${CMAKE_CURRENT_SOURCE_DIR}/studio_analyze_reports.cmake")
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio_analyze_reports.cmake")
     set_tests_properties(cli.studio_analyze_reports PROPERTIES PASS_REGULAR_EXPRESSION "studio_analyze_reports: OK" TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
@@ -1082,7 +1082,7 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
         COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
                 "-DALBUMS=${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_motif/fixtures" "-DSONGS=${MG_FIXTURE_DIR}/r6/main/songs"
                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/studio_album_links"
-                -P "${CMAKE_CURRENT_SOURCE_DIR}/studio_album_links.cmake")
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio_album_links.cmake")
     set_tests_properties(cli.studio_album_links PROPERTIES PASS_REGULAR_EXPRESSION "studio_album_links: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()

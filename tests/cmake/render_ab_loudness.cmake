@@ -12,7 +12,9 @@ endfunction()
 function(write_song path title notes)
     set(_body "{\"chords\":[],\"key\":{\"scale\":\"major\",\"tonic\":0},\"keyChanges\":[],\"metadata\":{},\"motifs\":[],\"nextId\":20,\"schema\":\"midigenesis.composition\",\"schemaVersion\":1,\"sections\":[],\"seed\":1,\"time\":{\"meters\":[{\"bar\":0,\"denominator\":4,\"numerator\":4}],\"ppq\":480,\"tempos\":[{\"microsPerQuarter\":500000,\"tick\":0}]},\"title\":\"${title}\",\"tracks\":[{\"channel\":0,\"controls\":[],\"engine\":\"\",\"id\":10,\"locked\":false,\"muted\":false,\"name\":\"Lead\",\"notes\":[${notes}],\"program\":0,\"role\":\"lead\",\"solo\":false}]}")
     string(SHA256 _sha "${_body}")
-    file(WRITE "${path}" "{\"contentSha256\":\"${_sha}\",\"format\":\"midigenesis.project\",\"formatVersion\":1}\n${_body}\n")
+    # file(WRITE) writes CRLF on Windows, which breaks the body hash; file(CONFIGURE) keeps LF and adds the final newline.
+    set(_ps_text "{\"contentSha256\":\"${_sha}\",\"format\":\"midigenesis.project\",\"formatVersion\":1}\n${_body}")
+    file(CONFIGURE OUTPUT "${path}" CONTENT "@_ps_text@" @ONLY NEWLINE_STYLE UNIX)
 endfunction()
 function(render want out)
     execute_process(COMMAND "${CLI}" render ${ARGN} WORKING_DIRECTORY "${WORK}"

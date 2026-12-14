@@ -65,7 +65,8 @@ compose(slowest --brief "calm piano piece" --tempo 40)
 compose(fastest --brief "calm piano piece" --tempo 200)
 
 # A record with fields but no text is named after its genre, with a short mark.
-file(WRITE "${DIR}/fields.json" "{\"schema\":\"mg.composer.brief/1\",\"genre\":\"jazz\"}")
+# The record keeps its prompt field (the brief schema requires it, composer.brief.field) with no text in it.
+file(WRITE "${DIR}/fields.json" "{\"schema\":\"mg.composer.brief/1\",\"prompt\":\"\",\"genre\":\"jazz\"}")
 compose(fields --brief "${DIR}/fields.json")
 if(NOT fields MATCHES "^Jazz [0-9a-f]+$")
     message(FATAL_ERROR "a brief without text gave the title '${fields}'")

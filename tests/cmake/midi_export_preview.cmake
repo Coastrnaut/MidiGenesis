@@ -120,7 +120,7 @@ foreach(_case "low keyswitch-basic" "low unknown-map" "empty none")
     execute_process(COMMAND "${CLI}" midi-export "${WORK}/in/${_song}.mgproj" --dir "${WORK}/out" --name refused --articulations ${_map}
                     RESULT_VARIABLE _rc2 ERROR_VARIABLE _err2 OUTPUT_QUIET)
     ps_check("${_song} ${_map}: preview ${_rc1} '${_err1}', export ${_rc2} '${_err2}'" _rc1 EQUAL 5 AND _rc2 EQUAL 5 AND _err1 STREQUAL _err2)
-    ps_check("${_song} ${_map}: a refused preview lists events" _out1 STREQUAL "")
+    ps_check("${_song} ${_map}: a refused preview lists events" NOT _out1 MATCHES ".")  # an empty "" would vanish from the condition list
 endforeach()
 execute_process(COMMAND "${CLI}" midi-export "${WORK}/in/song.mgproj" RESULT_VARIABLE _rc OUTPUT_QUIET ERROR_QUIET)
 ps_check("neither --dir nor --preview: exit ${_rc}" _rc EQUAL 2)

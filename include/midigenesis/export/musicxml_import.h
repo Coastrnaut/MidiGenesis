@@ -4,7 +4,7 @@
 // Qt-free, no network.
 #pragma once
 
-#include <iosfwd>
+#include <ostream>
 #include <string>
 #include <vector>
 
