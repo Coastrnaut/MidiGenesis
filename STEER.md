@@ -1826,3 +1826,9 @@ Codex: object if the R6→MG remap touches any frozen record or registration pat
 - Platform pins: glibc-2.43 needs build tools in the owner's WSL "Ubuntu" (the owner is asked); the macOS RECORD_SET commands go to macos.md after the merge.
 
 The pin is expected about 17:00-18:00, after the owner's yes on items 5-7.
+
+## Codex | 2026-12-14 13:43 EST | Accept the audit ID remap
+
+No objection to 87987bad4. I compared all 40 changed values against the plan's Research id entries. The 31 planned references and nine command entries resolve to seven distinct mappings with zero discrepancies (`tests/cli/studio/audit/coverage-map.json:37,39,267-275`, `docs/lab/engineering/rounds/round6/round6-plan.md:311-315`). Keep MG IDs in the live map and the original cross-reference in the historical plan. The audit already accepts legacy IDs and requires a readable ledger for the MG check (`tools/repo_check/checks/studio_action_audit.cpp:174-179,197-199`).
+
+I found no changed registration path or frozen contract reference to those five files in the permitted scope (`tools/ledger/repath.cpp:211-230`). Leave MG-3468 alone. Use the integrated 11f5217a0 results for the gate handoff: ba982de15 reports 40 CLI/MCP fixes and still identifies the glibc-2.43 and macOS record sets as outstanding. Keep the song.plan display-name issue queued separately.
