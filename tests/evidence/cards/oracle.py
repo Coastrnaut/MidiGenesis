@@ -192,11 +192,35 @@ cpp_only("failed analysis of a run entry is refused, not folded",
 cpp_only("estimated E41 without pairs.json is refused",
          plant("E41", "contrary", None, reason="planted"),
          lambda en: en.get("E41", {}).get("state") == "refused" and "pairs.json missing" in en["E41"].get("reason", ""))
-cpp_only("estimated E41 with pairs.json folds its cells",
-         plant("E41", "contrary", [{"metric": a, "relation": "transpose", "state": "held"},
-                                   {"metric": a, "relation": "tempo_scale", "state": "violated"}], reason="planted"),
+E41_SIDE = [{"metric": a, "relation": "transpose", "state": "held"},
+            {"metric": a, "relation": "tempo_scale", "state": "violated"}]
+RC1 = "3190b5597e03c27e7654af6060f7b9c455e4675c"
+
+
+def rc1_record(root):
+    (root / "docs/lab/engineering/rounds/round6/evidence-build.json").write_text(
+        json.dumps({"feature": "MG-769", "source_commit": RC1}), encoding="utf-8")
+
+
+def manifest_commit(commit):
+    def change(root):
+        p = root / EV.RESULTS / "E-41" / "manifest.json"
+        m = json.loads(p.read_text(encoding="utf-8"))
+        m["evidence_source_commit"] = commit
+        p.write_text(json.dumps(m), encoding="utf-8")
+    return change
+
+
+cpp_only("estimated E41 with pairs.json folds its cells; no RC1 manifest, no standing",
+         lambda r: [rc1_record(r), plant("E41", "contrary", E41_SIDE, reason="planted")(r)],
          lambda en: en.get("E41", {}).get("state") == "folded" and en["E41"].get("metrics") == 1
-         and en["E41"].get("standing") == STANDING and "confirmatory evidence)" in
+         and "standing" not in en["E41"] and STANDING not in (ONLY / EV.VALIDITY_SUMMARY).read_text(encoding="utf-8"))
+cpp_only("non-RC1 build commit gets no standing",
+         lambda r: [plant("E41", "contrary", E41_SIDE, reason="planted")(r), manifest_commit("0" * 40)(r)],
+         lambda en: en.get("E41", {}).get("state") == "folded" and "standing" not in en["E41"])
+cpp_only("RC1 result is labelled exploratory RC1 result",
+         lambda r: [plant("E41", "contrary", E41_SIDE, reason="planted")(r), manifest_commit(RC1)(r)],
+         lambda en: en.get("E41", {}).get("standing") == STANDING and "confirmatory evidence)" in
          (ONLY / EV.VALIDITY_SUMMARY).read_text(encoding="utf-8"))
 for f in fails:
     print(f"FAIL {f}")

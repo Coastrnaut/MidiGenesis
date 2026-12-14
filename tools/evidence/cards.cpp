@@ -41,9 +41,11 @@ const Json kNull;
 const std::vector<std::pair<std::string, std::string>> kSources = {
     {"E41", "pairs.json"}, {"E43", "metrics.json"}, {"E44", "matrix.json"}};
 const std::string kValidityDir = std::string(kResultsDir) + "/validity";
-// MG-3587 (held for the owner, research ruling 255): every Round 6 result folded here ran on the RC1 frozen build,
-// which the owner made exploratory on 2026-12-09; a folded entry carries this standing in the index and the summary,
-// never "confirmatory". The frozen result.json files are not changed.
+// MG-3587 (held for the owner, research ruling 255): results run on the RC1 frozen build, which the owner made
+// exploratory on 2026-12-09, carry this standing in the index and the summary, never "confirmatory". RC1 means the
+// result's manifest.json evidence_source_commit equals the source_commit of the MG-769 evidence-build record
+// (kRc1BuildRecord); any other folded entry gets no standing. The frozen result.json files are not changed.
+const std::string kRc1BuildRecord = "docs/lab/engineering/rounds/round6/evidence-build.json";
 const std::string kRc1Standing = "exploratory RC1 result (owner 2026-12-09; not confirmatory evidence)";
 constexpr double kNaN = std::numeric_limits<double>::quiet_NaN();
 
@@ -639,7 +641,14 @@ Json validityFold(const fs::path& root, const fs::path& studio) {
         x["entry"] = Json(eid);
         x["state"] = Json("folded");
         x["outcome"] = res["outcome"];
-        x["standing"] = Json(kRc1Standing);
+        {
+            const std::optional<Json> build = readJson(root / pathFromUtf8(kRc1BuildRecord));
+            const std::optional<Json> man = readJson(folder / "manifest.json");
+            const bool rc1 = build && build->isObject() && pyEqual((*build)["feature"], Json("MG-769")) &&
+                             (*build)["source_commit"].isString() && man && man->isObject() &&
+                             pyEqual((*man)["evidence_source_commit"], (*build)["source_commit"]);
+            if (rc1) x["standing"] = Json(kRc1Standing);
+        }
         x["file"] = Json(rel);
         x["reason"] = res["reason"];
         x["metrics"] = Json(static_cast<std::int64_t>(folded.size()));
