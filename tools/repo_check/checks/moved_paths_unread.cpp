@@ -11,7 +11,12 @@
 //    names a moved old path. The wave tables and the moved files themselves are not searched.
 // 3. `no-reader` rows (new path `-`) are not moved and are only listed for MG-1125.
 // 4. `retired` rows (new path and new_sha256 `-`, MG-3459) are pages whose content stands in another place, named in the
-//    fourth column: the page is gone and rule 2 holds for its path.
+//    fourth column: the page is gone and rule 2 holds for its path. One exemption (lead ruling, fix round 1, 2026-12-14):
+//    a file whose exact current bytes (or their LF-normalized form, as in rule 1) match a sha256 pinned for its path in a
+//    `*.frozen.json` contract may still name a retired page, because a frozen file cannot change (seam-metrics.frozen.json
+//    pins src/analysis/metric_interval.cpp, whose comment names a page retired by MG-3459). Pins are read from every
+//    object member of a frozen contract whose name is a repository path and whose value is a sha256. The exempted hit is
+//    printed as an ALLOWED line; with one byte changed, or without a pin, the file is a defect as before.
 //   mg_repo_check moved-paths-unread [--root DIR] [--table TSV]...
 // Tables (default: every specs/1113-mg-1113-reader-migration-resource-moves/waves/W*.tsv): lines starting with '#' are
 // comments; columns `old_path<TAB>new_path<TAB>kind<TAB>readers<TAB>base_sha256<TAB>new_sha256` (a `retired` row has the
@@ -19,6 +24,7 @@
 // Reads only; starts no process. Exit 0 no defects, 1 defects, 2 input error.
 #include <algorithm>
 #include <iostream>
+#include <map>
 #include <set>
 
 #include "midigenesis/core/project.h"
@@ -74,6 +80,18 @@ bool readTable(const fs::path& p, const std::string& name, std::vector<Row>* row
         rows->push_back({name, n, c[0], c[1], c[2], c[4], c[5]});
     }
     return true;
+}
+
+// Path -> sha256 values pinned by the *.frozen.json contracts of the tree (rule 4 exemption).
+void collectPins(const mg::Json& j, std::map<std::string, std::set<std::string>>* pins) {
+    if (j.isObject()) {
+        for (const auto& [k, v] : j.asObject()) {
+            if (v.isString() && isSha(v.asString()) && k.find('/') != std::string::npos) (*pins)[k].insert(v.asString());
+            collectPins(v, pins);
+        }
+    } else if (j.isArray()) {
+        for (const auto& v : j.asArray()) collectPins(v, pins);
+    }
 }
 
 std::string lfOnly(const std::string& s) {
@@ -141,6 +159,17 @@ int run(const Context& ctx) {
         if (!bytes || (mg::sha256Hex(*bytes) != r.newSha && mg::sha256Hex(lfOnly(*bytes)) != r.newSha))
             rep.defect(r.newPath, 0, "sha256 differs from new_sha256 (" + where + ")");
     }
+    std::map<std::string, std::set<std::string>> frozenPins;
+    for (const auto& f : files) {
+        if (f.size() < 12 || f.substr(f.size() - 12) != ".frozen.json") continue;
+        std::string error;
+        const auto j = readJson(ctx.root / pathFromUtf8(f), &error);
+        if (!j) {
+            std::cerr << "error: " << error << "\n";
+            return kExitError;
+        }
+        collectPins(*j, &frozenPins);
+    }
     // Cheap pre-filter: a file is searched row by row only when it names an old path's parent folder.
     std::set<std::string> parents;
     for (const Row* r : gone) parents.insert(r->oldPath.substr(0, r->oldPath.rfind('/') + 1));
@@ -156,10 +185,18 @@ int run(const Context& ctx) {
         bool maybe = false;
         for (const auto& parent : parents) maybe = maybe || text->find(parent) != std::string::npos;
         if (!maybe) continue;
+        const auto pin = frozenPins.find(f);
+        const bool frozen = pin != frozenPins.end() &&
+                            (pin->second.count(mg::sha256Hex(*text)) > 0 || pin->second.count(mg::sha256Hex(lfOnly(*text))) > 0);
         for (const Row* r : gone) {
             const std::size_t at = text->find(r->oldPath);
             if (at == std::string::npos) continue;
             const int line = 1 + static_cast<int>(std::count(text->begin(), text->begin() + static_cast<std::ptrdiff_t>(at), '\n'));
+            if (frozen && r->kind == "retired") {
+                std::cout << "ALLOWED " << f << ":" << line << " names the retired page " << r->oldPath
+                          << " (bytes pinned by a *.frozen.json contract)\n";
+                continue;
+            }
             rep.defect(f, line, r->kind == "retired" ? "names the retired page " + r->oldPath
                                                      : "names the moved path " + r->oldPath + " (now " + r->newPath + ")");
         }
@@ -264,6 +301,24 @@ void selfTest(Cases& c, const Context&) {
         const Outcome named = runOn(t);
         c.expect("program-names-retired-page-fails",
                  named.exit == kExitDefects && named.contains("DEFECT src/gui/zoom.cpp:2 names the retired page " + page));
+        // Rule 4 exemption: a file whose exact bytes are pinned by a *.frozen.json contract may name the page.
+        const std::string frozenText = "// rules\n// see " + page + "\n";
+        const std::string contract = "docs/lab/contracts/zoom.frozen.json";
+        t.write(contract, "{\"schema\": \"x\", \"deviations\": [{\"code\": {\"src/gui/zoom.cpp\": \"" +
+                              mg::sha256Hex(frozenText) + "\"}}]}\n");
+        const Outcome pinned = runOn(t);
+        c.expect("frozen-pinned-file-may-name-retired-page",
+                 pinned.exit == kExitOk && pinned.contains("ALLOWED src/gui/zoom.cpp:2 names the retired page " + page));
+        t.write("src/gui/zoom.cpp", "// rules!\n// see " + page + "\n");
+        const Outcome changed = runOn(t);
+        c.expect("frozen-file-with-one-byte-changed-fails",
+                 changed.exit == kExitDefects && changed.contains("DEFECT src/gui/zoom.cpp:2 names the retired page " + page));
+        t.write("src/gui/other.cpp", frozenText);
+        const Outcome unpinned = runOn(t);
+        c.expect("unpinned-file-with-pinned-bytes-fails",
+                 unpinned.contains("DEFECT src/gui/other.cpp:2 names the retired page " + page));
+        t.remove("src/gui/other.cpp");
+        t.remove(contract);
         t.remove("src/gui/zoom.cpp");
         t.write(page, "# Note\n");
         const Outcome back = runOn(t);
