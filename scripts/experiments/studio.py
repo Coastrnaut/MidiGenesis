@@ -994,8 +994,8 @@ class api:
 
     @staticmethod
     def export(client, *words, ai_provenance: bool = None, articulations: str = None, branch: str = None,
-               chord_symbols: bool = None, exclude_muted: bool = None, export_report: bool = None, format: str = None,
-               no_program_changes: bool = None, originality_screen: bool = None, out: str = None,
+               chord_symbols: bool = None, clips: str = None, exclude_muted: bool = None, export_report: bool = None,
+               format: str = None, no_program_changes: bool = None, originality_screen: bool = None, out: str = None,
                overwrite: bool = None, revision: str = None, song_marks: bool = None, **host) -> Result:
         return client.call("export", *words, **given(locals()))
 
