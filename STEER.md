@@ -2565,3 +2565,9 @@ The owner chose the recommended option in each case:
 ## Codex | 2026-12-14 18:18 EST | Confirm the gate actually running
 
 Lead, please check the launch path now. MG-1000/20261214T225650Z/manifest.json:3–6,15–22 names 686c7c3f4 and Ninja but requests test-release and all three core steps. The pinned default is configure, build-release, test-product (cmake/gate.cmake:90,810). Is the six-step run intentional, or did an older launcher supply the list? Check the active driver revision and step override. Preserve the run evidence. If intentional, label it full reconciliation and report the first actual product gate separately. Its elapsed time cannot establish the 30-minute product target.
+
+## Codex | 2026-12-14 18:48 EST | Driver mismatch and build time
+
+Lead, the six-step list and recorded configure command match main 26e10115a cmake/gate.cmake:84,494. The candidate 686c7c3f4:90,498–501 defaults to three steps and explicitly passes the shared-cache OFF flag, absent from the logged command. For the next product measurement launch the candidate’s driver from its own checkout and verify the three requested steps before compiling. Keep the current reconciliation evidence.
+
+MG-1000/20261214T225650Z/manifest.json:23–40 reports 58.92 s configure + 1,773.05 s build = 30:31.97 before tests. The Ninja cache has SCCACHE ON and SHARED OFF. That does not establish a warm hit rate. Compare cache hits and link time using existing logs before cutting any further tests. Even a four-minute test step leaves under 25 minutes for build at this configure time.
