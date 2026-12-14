@@ -26,7 +26,7 @@ add_test(NAME governance.r8_release_candidate
             -P "${PROJECT_SOURCE_DIR}/tests/governance/repo_structure/release_candidate.cmake")
 set_tests_properties(governance.r8_release_candidate PROPERTIES TIMEOUT 600 LABELS "governance"
     SKIP_REGULAR_EXPRESSION "SKIPPED:")
-# MG-1052 (R8F42-AC02, AC04, AC06): disposable candidate checks
+# MG-1052 (refactor group F42-AC02, AC04, AC06): disposable candidate checks
 # (specs/1052-mg-1052-disposable-candidate-checks/contracts/candidate-checks.md).
 mg_add_repo_check(NAME governance.r8_candidate_checks_selftest CHECK candidate-checks ARGS --self-test
     PASS_REGULAR_EXPRESSION "candidate-checks self-test: OK")

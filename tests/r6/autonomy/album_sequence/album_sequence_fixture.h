@@ -1,8 +1,8 @@
 #pragma once
-// MG-765 (R6-101) test fixtures: short synthetic songs built in code, with one key, one tempo and four bars of 4/4 (a
+// MG-765 test fixtures: short synthetic songs built in code, with one key, one tempo and four bars of 4/4 (a
 // major-scale melody up and down in quarters, plus a whole-note triad track I IV V I), so the key estimated from the
 // notes and the realised tempo are known by construction; relation plans (mg.album.relations/1 steps) built in code;
-// frozen R6-004 songs compiled at seed 1 as `studio album add-track` compiles them.
+// frozen plan item 004 songs compiled at seed 1 as `studio album add-track` compiles them.
 #include <cstdint>
 #include <filesystem>
 #include <fstream>

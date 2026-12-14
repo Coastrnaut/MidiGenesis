@@ -1,6 +1,6 @@
 // MG-749 (R6-162) core.r6_critique_consistency:
 //  - every constructed slice pair of fixtures.json gives exactly its expected unchanged and flip counts;
-//  - repeat identity holds on R6-004 songs main-01 and main-02;
+//  - repeat identity holds on plan item 004 songs main-01 and main-02;
 //  - identical scores: 0 flips and every known slice unchanged;
 //  - a constructed median-shift score pair (bar 6 kept, bars 1-5 changed): bar 6 is an unchanged bar slice and its flip
 //    equals the flag rule |value - median| >= 0.15 applied to both localisations independently;
@@ -99,7 +99,7 @@ MG_TEST_MAIN_ARGS(r6_critique_consistency_check, int argc, char** argv) {
         std::printf("r6_critique_consistency_check: %d constructed pairs scored\n", n);
     }
 
-    // ---- repeat identity and mock stability on R6-004 songs ----
+    // ---- repeat identity and mock stability on plan item 004 songs ----
     for (const char* id : {"main-01", "main-02"}) {
         auto s = compileSong(root + "/tests/fixtures/r6/main/songs/" + id + ".mgl", 20261203);
         CHECK(s.has_value());

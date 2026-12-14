@@ -1,7 +1,7 @@
 # MG-894 cli.r6_energy_velocity_export: `studio export --input PLAN --format mid` on the hand-built ENERGY grid plans
 # (tests/fixtures/mgl/energy/grid.mgl.in at ENERGY 0.0, 0.1, ..., 1.0) writes MIDI files whose mean note-on velocity rises
 # strictly at every step, per file and per MIDI track, and equals the core-compiled song (check program `smf` mode).
-# Hand-built fixtures only (never the R6-004 songs, E03 output or the sealed holdout).
+# Hand-built fixtures only (never the plan item 004 songs, E03 output or the sealed holdout).
 #   cmake -DWS=<midigenesis_ws> -DRUNNER=<mg_core_tests> -DFIXTURES=<tests/fixtures/mgl> -DWORK=<dir> -P r6_energy_velocity_export.cmake
 cmake_minimum_required(VERSION 3.25)
 foreach(_v WS RUNNER FIXTURES WORK)

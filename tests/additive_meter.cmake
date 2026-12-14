@@ -1,4 +1,4 @@
-# MG-1065 (Round 8 F18-c): 7/8 2+2+3 additive drum pattern unit, additive accent groove and the meter-mismatch refusal
+# MG-1065 (the refactor plan F18-c): 7/8 2+2+3 additive drum pattern unit, additive accent groove and the meter-mismatch refusal
 # (no 4/4 fallback). Qt-free; links only mg_core. Included from tests/CMakeLists.txt.
 
 mg_test_program(mg_core_tests additive_meter_check core_standalone/additive_meter_check.cpp)

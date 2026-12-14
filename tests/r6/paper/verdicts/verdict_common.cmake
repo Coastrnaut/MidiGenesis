@@ -1,4 +1,4 @@
-# MG-973 (Round 7 HB) US3: shared steps of the re-pointed verdict drivers (results_registry.cmake, validity_summary.cmake,
+# MG-973 (the platform plan HB) US3: shared steps of the re-pointed verdict drivers (results_registry.cmake, validity_summary.cmake,
 # validity_cards.cmake). A driver copies the governed round-6 folders of the repository into a work folder, plants one
 # failing input at a time there and requires a failing verdict from `mg_evidence`, then requires `ok` on the repository.
 # It prints its unchanged OK line only when both hold; otherwise one `FAIL <case>: ...` line per problem and a fatal

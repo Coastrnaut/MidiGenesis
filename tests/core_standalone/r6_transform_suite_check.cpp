@@ -1,4 +1,4 @@
-// MG-675 (R6-018): planted-transform suite. Plants the 7 transforms x 4 levels into the 24 frozen R6-004 songs
+// MG-675: planted-transform suite. Plants the 7 transforms x 4 levels into the 24 frozen plan item 004 songs
 // (tests/fixtures/r6/main/songs, compiled with seed 20261203) with the frozen seeds of
 // tests/fixtures/r6/main/planted-transform-seeds.json and checks: every label lists its planted occurrence and the
 // output notes in the labelled window are exactly the planted notes (US1); byte-identical reruns, the seed is used,

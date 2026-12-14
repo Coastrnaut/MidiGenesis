@@ -20,7 +20,7 @@ build and test tokens. Holdout paths are never listed or walked. Never edit gate
 **Independent test**: the self-test names every planted item; the real tree passes.
 
 - [X] T004 [US1] Implement the `python-policy` subcommand in `tools/repo_check/checks/python_policy.cpp` (inputs `--files --tests --exceptions --census --retirement`; finding kinds `python-file`, `python-test`, `unapproved-exception`, `stale-exception`, `historical-changed`, `historical-active`, `census-mismatch`, `retirement-invalid`; exit 0 none, 1 findings, 2 unreadable input) (checks/*.cpp is globbed and MG_REPO_CHECK registers the subcommand, so main.cpp and CMakeLists.txt need no edit)
-- [X] T005 [US1] Register `governance.r8_no_python_selftest` (passes only when every planted case of T003 fails with its finding) in `tests/repo_check/batches/r8-mg1084.cmake`, with its parity record `tests/repo_check/parity/r8-mg1084.json` and its row in `tests/governance/dispositions.json`
+- [X] T005 [US1] Register `governance.r8_no_python_selftest` (passes only when every planted case of T003 fails with its finding) in `tests/repo_check/batches/mg-1084.cmake`, with its parity record `tests/repo_check/parity/r8-mg1084.json` and its row in `tests/governance/dispositions.json`
   (Note 2026-12-12: written and compiled; run deferred to the final test run. Its row in tests/test-audit.tsv is owed)
 - [ ] T005b [US1] Register `governance.r8_no_python` (a `cmake -P` driver writes the test listing to a file, then runs the check on the tracked-file list with `--tests`) in the change where it passes on the tree (FR-009; blocked: 170 census pending rows of MG-1083/MG-1085/MG-1084)
 

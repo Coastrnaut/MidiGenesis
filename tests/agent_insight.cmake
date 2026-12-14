@@ -1,4 +1,4 @@
-# Round 3 agent contribution visualization - findings, handoffs, conflicts, result summaries and stage history
+# Studio 2.0 agent contribution visualization - findings, handoffs, conflicts, result summaries and stage history
 # (MG-472..MG-476). Included from tests/CMakeLists.txt. Qt-free checks link only mg_core and run in every preset
 # including core-only; the Qt panel tests live in tests/gui.
 

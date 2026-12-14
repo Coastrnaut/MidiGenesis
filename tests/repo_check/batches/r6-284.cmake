@@ -1,4 +1,4 @@
-# Batch R6-284 (MG-859): goldens (scripts/update_goldens.py), re-pin cause (scripts/repin_cause_check.py) and the lab
+# Batch plan item 284 (MG-859): goldens (scripts/update_goldens.py), re-pin cause (scripts/repin_cause_check.py) and the lab
 # binary drop (scripts/lab_bin_drop.py) in C++ plus CMake front ends (cmake/goldens_update.cmake, cmake/repin_cause.cmake,
 # cmake/lab_bin_drop.cmake); parity record tests/repo_check/parity/r6-284.json. The former R6-249 (MG-651) Python
 # tests under tests/r6/goldens/ and tests/scripts/test_lab_bin_drop.py are cmake -P drivers under

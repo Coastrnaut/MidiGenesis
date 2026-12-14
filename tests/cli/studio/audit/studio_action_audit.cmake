@@ -1,4 +1,4 @@
-# MG-694 (R6-206): driver of the studio action audit. Captures the public command lists of the programs (their own
+# MG-694: driver of the studio action audit. Captures the public command lists of the programs (their own
 # --help output and the studio catalog) into WORK, then runs `mg_repo_check studio-action-audit`, which reads files only.
 #   cmake -DMG_EXE=<midigenesis> -DMG_WS_EXE=<midigenesis_ws> -DRC_EXE=<mg_repo_check> -DROOT=<repo> -DWORK=<dir>
 #         [-DMODE=check|rows|write] -P tests/cli/studio/audit/studio_action_audit.cmake

@@ -18,7 +18,9 @@ endfunction()
 function(ps_project path bars chords tracks)
     set(_body "{\"chords\":[${chords}],\"key\":{\"scale\":\"major\",\"tonic\":0},\"keyChanges\":[],\"metadata\":{},\"motifs\":[],\"nextId\":900,\"schema\":\"midigenesis.composition\",\"schemaVersion\":1,\"sections\":[{\"bars\":${bars},\"energy\":0.5,\"label\":\"a\",\"locked\":false,\"startBar\":0,\"tension\":0.5,\"type\":\"a\"}],\"seed\":1,\"time\":{\"meters\":[{\"bar\":0,\"denominator\":4,\"numerator\":4}],\"ppq\":480,\"tempos\":[{\"microsPerQuarter\":500000,\"tick\":0}]},\"title\":\"Small song\",\"tracks\":[${tracks}]}")
     string(SHA256 _sha "${_body}")
-    file(WRITE "${path}" "{\"contentSha256\":\"${_sha}\",\"format\":\"midigenesis.project\",\"formatVersion\":1}\n${_body}\n")
+    # file(WRITE) writes CRLF on Windows, which breaks the body hash; file(CONFIGURE) keeps LF and adds the final newline.
+    set(_ps_text "{\"contentSha256\":\"${_sha}\",\"format\":\"midigenesis.project\",\"formatVersion\":1}\n${_body}")
+    file(CONFIGURE OUTPUT "${path}" CONTENT "@_ps_text@" @ONLY NEWLINE_STYLE UNIX)
 endfunction()
 
 # The events of a MIDI file, read by the independent reader (mg_oracle_smf --dump), one list entry per event:

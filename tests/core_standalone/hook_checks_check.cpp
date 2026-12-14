@@ -1,4 +1,4 @@
-// MG-1056 (Round 8 G3, POP-01) hook checks: generation from the three slot engines (count, bars, seeds, refusals),
+// MG-1056 (the refactor plan G3, POP-01) hook checks: generation from the three slot engines (count, bars, seeds, refusals),
 // the checks on hand fixtures with hand values, rejection of invalid and identical candidates, the keep decision and
 // deterministic JSON without any score. Qt-free, offline.
 // Usage: hook_checks_check [generate|checks|reject|json] (no argument: all).

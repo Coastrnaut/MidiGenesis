@@ -1,4 +1,4 @@
-# Shared helpers of the batch R6-284 (MG-859) CTest drivers: failure counting, a logged tool call, local git in planted
+# Shared helpers of the batch plan item 284 (MG-859) CTest drivers: failure counting, a logged tool call, local git in planted
 # repositories, tree snapshots. Offline: local git and built programs only. Portable: execute_process only.
 #   Inputs every driver gets: SRC (repository root), REPO_CHECK (mg_repo_check), WORK (build folder).
 cmake_minimum_required(VERSION 3.25)

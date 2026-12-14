@@ -1,4 +1,4 @@
-# Round 7 M7 entry migrations (MG-947 E13, E60, E14; MG-948 E15, E26). Included from tests/evidence/entries/CMakeLists.txt
+# the platform plan M7 entry migrations (MG-947 E13, E60, E14; MG-948 E15, E26). Included from tests/evidence/entries/CMakeLists.txt
 # (same directory scope as tests/r6/experiments.cmake, so the research.r6_eNN tests exist here).
 #
 # B2 (D6): each migrated entry's old tests load the pre-migration analysis from one oracle export of scripts/experiments

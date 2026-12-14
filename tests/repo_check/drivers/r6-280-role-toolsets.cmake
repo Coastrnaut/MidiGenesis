@@ -1,4 +1,4 @@
-# CTest driver of core.role_toolsets_doc (MG-862, R6-280); run as `cmake -P`.
+# CTest driver of core.role_toolsets_doc (MG-862, plan item 280); run as `cmake -P`.
 # Inputs: MG_RC_EXE (mg_repo_check), MG_RC_ROOT (source dir), MG_RC_TOOL (mg_core_tests), MG_RC_WORK (scratch dir).
 # Runs `mg_core_tests role_tool_use_check --json` (the core role tool table), saves its output and passes it to
 # `mg_repo_check role-toolsets-doc check --table <file>`; mg_repo_check itself starts no process. Portable:

@@ -1,4 +1,4 @@
-# Batch R6-283 (MG-858): release tools, gate evidence and the quality gate; parity record
+# Batch plan item 283 (MG-858): release tools, gate evidence and the quality gate; parity record
 # tests/repo_check/parity/r6-283.json. The four tests keep their names and pass expressions; they run the CMake drivers
 # cmake/GateEvidence.cmake and cmake/QualityGate.cmake, which start git (and, for the negative quality suite, ctest -N
 # and the quality probe) and hand the output to `mg_repo_check gate-evidence|quality-gate`. Each registration joins

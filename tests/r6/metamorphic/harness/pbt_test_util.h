@@ -1,5 +1,5 @@
 #pragma once
-// MG-711 (R6-137) shared helpers of the property-harness checks: the test-only metrics (a correct interval metric and
+// MG-711 shared helpers of the property-harness checks: the test-only metrics (a correct interval metric and
 // the planted bug that reads absolute pitch) and file helpers. Qt-free, offline.
 #include <cmath>
 #include <cstdio>

@@ -1,4 +1,4 @@
-// MG-1067 (Round 8 F17-b) song from source in odd meters and long form. Independent tick tables (480 PPQ: 3/4 bar =
+// MG-1067 (the refactor plan F17-b) song from source in odd meters and long form. Independent tick tables (480 PPQ: 3/4 bar =
 // 1440, 7/8 bar = 1680, 4/4 bar = 1920), a one-beat pickup fixture, a 96-bar long form at 112 BPM, and the run limits
 // (cancel through the step hook, deadline through a fake clock, note limit). Qt-free, offline.
 // Usage: song_from_source_meter_check [meter34|meter78|conversion|pickup|long_form|limits]

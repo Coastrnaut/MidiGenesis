@@ -1,6 +1,6 @@
 // MG-976 (Round 7 HD) research.r6_e02_dry_run: the bounded dry run of the real E02 entry that test_e02.py ran after
 // its simulated cases (assertion map specs/976-.../evidence/test_e02.assertion-map.md, rows E02D-*). A planted root
-// (tests/harness/entry_root.h) holds the real E02 entry, its recorded frozen hash, two R6-004 songs with their sidecars,
+// (tests/harness/entry_root.h) holds the real E02 entry, its recorded frozen hash, two plan item 004 songs with their sidecars,
 // the tuning prompt attributes, absent MG-286 sources and the planted test override MAX_UNITS 2; the repository's runner
 // runs it in dry mode with the slot's binaries and one run seed (`--seeds`; N_SEEDS is not overridable and keeps its
 // registered 5, of which the run's one seed is used) as a subprocess (T4). Registered only where midigenesis_ws exists

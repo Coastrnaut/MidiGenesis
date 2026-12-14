@@ -1,0 +1,14 @@
+{
+ "files": {
+  "index.json": "74f679ae997a62cb31c6010f87c10d257c492fb92422285af7798bf33f8230c2"
+ },
+ "files_in_git_at_51735bd09": {
+  "docs/lab/engineering/rounds/round6/validity-summary.md": "ec002d3be650ca9e86fa10c78ad02ddd5de34629eb5915aeb78131d0e72da0df",
+  "tests/resources/generated/engineering/rounds/round6/metric-cards/index.md": "9bb7de5956c78de4c4a79be9f2909d4db63f5cbbe9bbf5a7edcd4219288f1f1c"
+ },
+ "kept_version": "the validity index (index.json here) and, read from git at 51735bd09, the summary and metric-card index of that version (untested 1488; E41, E43 and E44 not run)",
+ "pairs_json_source": "MidiGenesis-out rc1/offline/E41-r2/E-41/pairs.json, sha256 62abb5a0f9b391b3cbe4715af80051f746891ced244d25546bd89ce786435d6e, same run as results/E-41/result.json (byte-identical, sha256 bc006166b2b1f7578fdd95fae4c6ab9283f5269fb71845c5adca4f063a5eeaa1)",
+ "schema": "mg.r6.validity_version/1",
+ "superseded_by": "MG-3587 (research ruling 255; owner approved 2026-12-14 10:13 EST, decision 89: \"yes approve all three as recommended\"): mg_evidence cards fold with E41 folded from results/E-41/pairs.json (untested 771, failing 8, standing exploratory RC1 result), E43 and E44 not run",
+ "why_no_md_copies": "copies of the two pages would be counted documents and a generated page under docs/ (governance.r8_docs_count_live, governance.r8_generated_out_of_docs); git keeps their exact bytes"
+}

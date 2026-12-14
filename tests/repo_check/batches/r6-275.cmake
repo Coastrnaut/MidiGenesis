@@ -1,5 +1,5 @@
 # Batch R6-275 (MG-851): handoffs and the evaluation protocol; parity record tests/repo_check/parity/r6-275.json.
-# MG-581/MG-610/MG-612: Round 3 and Round 4 handoffs against the live ledger (open work and owner actions complete,
+# MG-581/MG-610/MG-612: Studio 2.0 and the AI-first plan handoffs against the live ledger (open work and owner actions complete,
 # limitations cite evidence, checkpoint current; was scripts/handoff_check.py); the self-test runs its planted cases.
 mg_add_repo_check(NAME governance.handoff CHECK handoff PASS_REGULAR_EXPRESSION "handoff: OK")
 mg_add_repo_check(NAME governance.handoff_negative CHECK handoff ARGS --self-test
@@ -13,7 +13,7 @@ set_tests_properties(docs.round5_handoff PROPERTIES TIMEOUT 120)
 mg_add_repo_check(NAME docs.round5_handoff_negative CHECK round5-handoff ARGS --self-test
     PASS_REGULAR_EXPRESSION "round5 handoff selftest: all [0-9]+ defects detected")
 set_tests_properties(docs.round5_handoff_negative PROPERTIES TIMEOUT 120)
-# MG-315: Round 3 evaluation protocol (owner walkthroughs, optional consenting sessions, accessibility, local
+# MG-315: Studio 2.0 evaluation protocol (owner walkthroughs, optional consenting sessions, accessibility, local
 # instrumentation); rejects automation or owner walkthroughs presented as participant research (was
 # scripts/evaluation_protocol_check.py); the cases of the former tests/scripts/test_evaluation_protocol_check.py run
 # in the self-test.

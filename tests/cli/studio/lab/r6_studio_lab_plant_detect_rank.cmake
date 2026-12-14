@@ -44,7 +44,7 @@ endmacro()
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}/a" "${WORK}/b" "${WORK}/pool" "${WORK}/empty")
 # Development songs only (research finding 2026-12-08): pop, rock and rnb from tests/fixtures/mgl/genres copied in as
-# main-01..03, and plant seed 7 (outside the registered planted-transform seed rule), so no registered R6-004 song or
+# main-01..03, and plant seed 7 (outside the registered planted-transform seed rule), so no registered plan item 004 song or
 # E04 planted unit is evaluated by this route test.
 set(_songs "${WORK}/songs")
 file(MAKE_DIRECTORY "${_songs}")

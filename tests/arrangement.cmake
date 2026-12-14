@@ -1,4 +1,4 @@
-# Round 3 arrangement editing (MG-437..MG-441). Included from tests/CMakeLists.txt. Qt-free checks link only mg_core
+# Studio 2.0 arrangement editing (MG-437..MG-441). Included from tests/CMakeLists.txt. Qt-free checks link only mg_core
 # and run in every preset including core-only; the Qt panel tests live in tests/gui.
 
 # MG-437: section move/duplicate/resize/split with note and harmony policy: per-item oracle, preview == commit, undo

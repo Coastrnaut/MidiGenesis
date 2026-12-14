@@ -485,7 +485,7 @@ std::string registryMarkdown() {
     // MG-275 catalog target
     const auto cs = metricCatalogSummary();
     o << "\n## Catalog target (MG-275)\n\n"
-      << "Round-2 target: at least " << kMetricCatalogTarget << " distinct metrics after deduplication. Registered: " << cs.registered
+      << "Target: at least " << kMetricCatalogTarget << " distinct metrics after deduplication. Registered: " << cs.registered
       << ", unique IDs: " << cs.uniqueIds << ", distinct after deduplication: " << cs.distinctAfterDedup
       << " (metrics declared `high-overlap` are merged transitively into one group; `shared-input` does not merge). "
       << "Field gaps: " << cs.incomplete.size() << ". Enforced by CTest `core.metric_catalog_target` (`metric_tool catalog-check`).\n\n"

@@ -1,7 +1,7 @@
 // MG-1083c1 (Round 8, family D): tests/r6/r7/op_check.py converted to a C++ program, one case per CTest
 // (evidence.r7_op_plan, _transcript, _replay, _new_experiment; same names, labels, timeouts and pass/fail lines).
 //
-// MG-956..959 (Round 7 OC): `mg_evidence op` (the subject) against the pre-MG-963 `studio.py op` of the
+// MG-956..959 (the platform plan OC): `mg_evidence op` (the subject) against the pre-MG-963 `studio.py op` of the
 // evidence.r7_oracle_runner export (the oracle, MG_R7_ORACLE_RUNNER; since MG-963 the repository's studio.py forwards
 // every op verb to mg_evidence), run from a launcher copy whose REPO is this repository and whose import path is the
 // export (the two path lines only). Both tools run the same steps one after the other at the same paths (the folder is

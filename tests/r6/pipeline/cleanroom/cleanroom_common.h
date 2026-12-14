@@ -1,4 +1,4 @@
-// MG-970 (Round 7 HB): shared steps of the converted clean-room tests (cleanroom_compare.cpp, cleanroom_planted_diff.cpp),
+// MG-970 (the platform plan HB): shared steps of the converted clean-room tests (cleanroom_compare.cpp, cleanroom_planted_diff.cpp),
 // the C++ counterpart of cleanroom_common.py: bundle pairs built from the MG-791 synthetic run folder (the candidate's copy
 // changed by a planted edit) with `mg_evidence bundle write`, and `mg_evidence cleanroom` as a subprocess. Everything
 // lives in a temporary folder.

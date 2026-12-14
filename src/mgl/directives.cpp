@@ -18,6 +18,9 @@
 #include "scale_steps.h"
 
 namespace mg::mgl {
+
+const char* const kVoicingHeardCode = "mgl.compile.voicing_heard";  // MG-1518, emitted by the compiler
+
 namespace {
 
 std::string idx(const char* kind, std::size_t i) { return std::string("/") + kind + "/" + std::to_string(i); }

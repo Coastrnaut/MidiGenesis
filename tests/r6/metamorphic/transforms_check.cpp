@@ -1,15 +1,15 @@
 // MG-707 (R6-136) core.r6_metamorphic_transforms: the metamorphic relation catalogue and the declared-change check.
-// Written before the implementation. Arguments: <R6-004 songs dir> <constructed fixtures dir>.
+// Written before the implementation. Arguments: <plan item 004 songs dir> <constructed fixtures dir>.
 //  (a) the catalogue lists exactly the seven relations, unique names, one expectation per component class in every
 //      expectation set (time_shift: bars and ticks), parameter range and inverse stated (US1-AS1, SC-001);
-//  (b) every transform on the in-test score, the constructed fixtures and the 24 R6-004 songs passes checkDeclared:
+//  (b) every transform on the in-test score, the constructed fixtures and the 24 plan item 004 songs passes checkDeclared:
 //      nothing outside the footprint changes and the declared map holds (US1-AS2, US1-AS5);
 //  (c) channel remap keeps channel 10 fixed and never fills it, for all 14 rotations and a swap; a permutation that
 //      moves channel 10 is refused (US1-AS3, SC-003);
 //  (d) a transposition leaving MIDI 0..127 is inapplicable, nothing clamped, the score returned unchanged (US1-AS4);
 //  (e) planted faults are reported: a velocity change, a drum transposition, a wrong amount (US1-AS6, SC-005);
 //  (f) enharmonic respelling changes spellings, passes checkDeclaredDocument and compiles to a byte-identical SMF for
-//      every engine-free song; R6-004 (engine) song results are printed (US2-AS3, SC-004);
+//      every engine-free song; plan item 004 (engine) song results are printed (US2-AS3, SC-004);
 //  (g) every transform is deterministic: applied twice, the same SMF bytes (FR-013).
 // Qt-free, offline.
 #include "mg_test_main.h"

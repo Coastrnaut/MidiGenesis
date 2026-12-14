@@ -1,10 +1,10 @@
-// MG-696 (R6-064): Qt-free checks of `studio song create` and `studio song status` on in-memory song workspaces (a test
+// MG-696: Qt-free checks of `studio song create` and `studio song status` on in-memory song workspaces (a test
 // host maps a project name to a fresh workspace built deterministically, so a dry run gets an identical copy).
 //   flow      core.r6_studio_song_flow: three briefs (tests/cli/studio/song/briefs, mg.composer.brief/1) x the five --until
 //             values exit 0 and report that step; parity with the studio page's calls (saveForDispatch,
 //             planDraftFromBrief, planOffline, generationPlanText, adoptAndStart, compilePlan) on an identical copy: plan
 //             text sha256, generation plan sha256 and draft head content hash per brief; main unchanged; approve only with
-//             --approve; usage, io, parse and validation refusals save nothing; the R6-004 sidecar path (--input, genre
+//             --approve; usage, io, parse and validation refusals save nothing; the plan item 004 sidecar path (--input, genre
 //             block, --out/--plan-out); song status.
 //   fallback  core.r6_studio_song_fallback_announced: offline by default (no provider key, 0 calls); each mock failure
 //             kind exits 10 with fallback {used:false} after exactly one provider call; --fallback offline continues
@@ -315,7 +315,7 @@ void flowMode() {
     EXPECT(again.code == 7 && again.errCode() == "studio.song.exists", "second create without --resume: " + describe(again));
     auto resumed = run(create("again", brief("01"), "generate", {"--resume"}));
     EXPECT(resumed.code == 0 && resumed.result()["step"].asString() == "generate" && resumed.result()["resumed"].asBool(), "resume: " + describe(resumed));
-    // The R6-004 sidecar path on --input: genre block, --out and --plan-out.
+    // The plan item 004 sidecar path on --input: genre block, --out and --plan-out.
     for (const auto& nn : {"01", "08", "16"}) {
         const std::string mid = mg::pathToUtf8(g_work / (std::string("side-") + nn + ".mid"));
         const std::string mgl = mg::pathToUtf8(g_work / (std::string("side-") + nn + ".mgl"));

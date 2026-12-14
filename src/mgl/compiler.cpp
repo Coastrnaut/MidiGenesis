@@ -62,6 +62,16 @@ void error(std::vector<Diagnostic>& ds, const std::string& code, const std::stri
 }
 
 void append(std::vector<Diagnostic>& to, const std::vector<Diagnostic>& from) { to.insert(to.end(), from.begin(), from.end()); }
+// The semantic stage already reports the channel assignment's warnings (checkArrangement); the arrangement stage repeats
+// them, so a warning that the semantic stage gave word for word is not added twice (MG-3546: "with one warning").
+void appendChannelStage(std::vector<Diagnostic>& to, const std::vector<Diagnostic>& from, const std::vector<Diagnostic>& semantic) {
+    for (const auto& d : from) {
+        const bool again = d.severity == Severity::Warning && std::any_of(semantic.begin(), semantic.end(), [&](const Diagnostic& s) {
+                               return s.severity == d.severity && s.code == d.code && s.path == d.path && s.message == d.message;
+                           });
+        if (!again) to.push_back(d);
+    }
+}
 
 bool sameTimeMap(const TimeMap& a, const TimeMap& b) {
     if (a.ppq() != b.ppq() || a.tempos().size() != b.tempos().size() || a.meters().size() != b.meters().size()) return false;
@@ -155,6 +165,10 @@ void reportUnrealized(const Document& doc, std::vector<Diagnostic>& ds) {
     // MG-637: ENERGY ... TO, VARIATION, DEVELOPMENT, section TENSION and CADENCE are realized (VOICING since MG-1518; the cases where a
     // realized directive cannot act) are warnings from directiveNoEffectDiagnostics.
     // MODULATE is realized (chord spelling and score key changes, research mismatch item 10): no note.
+    // MG-1396: GENRE is recorded (kept with the song and compared with a brief by analyze) and changes no note, so it is
+    // reported like every other recorded construct (MG-164 coverage contract).
+    if (doc.genre)
+        note(ds, code, "GENRE " + *doc.genre + " is recorded with the song and changes no note", "/genre", tokenSpan(doc, "/genre", doc.loc));
     for (std::size_t i = 0; i < doc.phrases.size(); ++i)
         if (std::none_of(doc.tracks.begin(), doc.tracks.end(), [&](const TrackStmt& t) {  // MG-164; MG-617: or an IN block plays it
                 return (!t.engine && t.theme && *t.theme == doc.phrases[i].name) ||
@@ -296,7 +310,7 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
     if (!tlr.ok()) return fail();
     const MusicalTimeline& tl = *tlr.timeline;
     auto arr = compileArrangement(doc, tl);
-    append(ds, arr.diagnostics);
+    appendChannelStage(ds, arr.diagnostics, sem.diagnostics);  // MG-3546: one channel warning, not one per stage
     if (!arr.ok()) return fail();
     const Arrangement& a = *arr.arrangement;
     Composition c = arrangementSkeleton(a, doc, tl);

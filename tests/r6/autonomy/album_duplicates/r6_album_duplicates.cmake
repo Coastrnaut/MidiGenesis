@@ -1,5 +1,5 @@
 # MG-746 (R6-102) cli.r6_album_duplicates: `studio album duplicates` through the real executables (cmake -P, offline,
-# 0 USD). Projects from frozen R6-004 songs; album fixtures/album-dup.json (bible motif RIFF from main-04):
+# 0 USD). Projects from frozen plan item 004 songs; album fixtures/album-dup.json (bible motif RIFF from main-04):
 #  - tracks main-01, main-04 and main-01 again: outcome flagged on the pair of the two main-01 copies only, report
 #    mg.album.duplicates/1 with versions, three provisional thresholds and the reference screen;
 #  - tracks main-01 and main-04: outcome clear, RIFF uses in main-04 listed as masked;
@@ -260,7 +260,7 @@ else()
 endif()
 
 # ---- MG-3008: the report is the one from before the track list was added ----
-# fixtures/album-dup-report.txt is the member "report" of this album as the program of 2026-12-12 14:05 wrote it, without
+# tests/fixtures/album_duplicates/album-dup-report.txt is the member "report" of this album as the program of 2026-12-12 14:05 wrote it, without
 # indentation. Every line must be the same; only a number may differ, by one in the ninth decimal, because another compiler
 # or C library may round the last digit differently. On Windows, where it was recorded, the bytes must be the same, too.
 function(lines_of text out_var)  # a list of lines; the characters that mean something in a CMake list are replaced
@@ -324,7 +324,7 @@ else()
             fail("the bytes of the report differ from the recorded ones: ${_got}")
         endif()
     endif()
-    file(READ "${HERE}/fixtures/album-dup-report.txt" _recorded)
+    file(READ "${FIXTURES}/album_duplicates/album-dup-report.txt" _recorded)
     string(REPLACE "\r\n" "\n" _recorded "${_recorded}")
     set(_recorded "\n\"report\": {\n${_recorded}")
     string(APPEND _report "\n")

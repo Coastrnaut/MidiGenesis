@@ -21,12 +21,12 @@ tools/repo_check/data/research/source-register.md text eol=lf merge=union
 # MG-651 structural MCP goldens, tool catalogue and pin manifest: LF so the update front end and the tests see one byte form
 tests/fixtures/mcp/interop/* text eol=lf
 tests/fixtures/pins-manifest.json text eol=lf
-# MG-649 sealed holdout: the hash file (and R6-235's unsealed copies) must stay byte-exact; the shared schema is LF
+# MG-649 sealed holdout: the hash file (and plan item 235's unsealed copies) must stay byte-exact; the shared schema is LF
 tests/fixtures/r6/holdout/** -text
 tests/fixtures/r6/brief-targets.schema.json text eol=lf
 # MG-665 overlap fixtures: X8 plans are byte copies of recorded evidence (sha256 in SOURCES.md); goldens compared exactly
 tests/fixtures/r6_decompile_overlap/** -text
-# MG-659 (R6-004) frozen main fixture set: hashes in manifest.json are taken over the exact LF bytes
+# MG-659 frozen main fixture set: hashes in manifest.json are taken over the exact LF bytes
 tests/fixtures/r6/main/** -text
 tests/fixtures/r6/manifest.json -text
 # MG-837 mg_ledger writer corpus: the expected file is the exact LF output of json.dumps(indent=2) (byte compare)
@@ -68,7 +68,7 @@ tests/fixtures/records/** -text
 tests/fixtures/r6/spend_safety/mg286/** -text
 tests/r6/transforms/labels/*.json -text
 tests/r6/transforms/labels-v2/*.json -text
-# MG-725 (R6-176) frozen theory definitions: the manifest pins the sha256 of the exact LF bytes; the fixtures (SMF binary,
+# MG-725 frozen theory definitions: the manifest pins the sha256 of the exact LF bytes; the fixtures (SMF binary,
 # JSON and MGL compared byte for byte with a regeneration) and the generator stay byte-exact in every checkout
 docs/lab/engineering/rounds/round6/contracts/theory-definitions.md text eol=lf
 tests/r6/theory/fixtures/** -text
@@ -102,7 +102,7 @@ specs/728-mg-728-reference-theory-checkers-built-from-the-frozen/blind-v1/** -te
 docs/lab/engineering/rounds/round6/contracts/seam-metrics.md -text
 # MG-683 journey goldens: compared line by line, LF in every checkout
 tests/journeys/r6/goldens/*.txt text eol=lf
-# MG-701 (R6-211) critique validation set: manifest.json pins the sha256 of the exact LF bytes (checker features verify them)
+# MG-701 critique validation set: manifest.json pins the sha256 of the exact LF bytes (checker features verify them)
 tests/r6/critique/validation_set/** text eol=lf
 scripts/experiments/critique_templates.json text eol=lf
 # MG-743 similarity-representation goldens: compared byte-exactly with the LF report
@@ -138,7 +138,7 @@ docs/lab/engineering/rounds/round6/results/validity/** text eol=lf
 docs/lab/engineering/rounds/round6/validity-summary.md text eol=lf
 # MG-904 multiverse CLI inputs: the declarations pin the SHA-256 of the exact LF raw-table bytes
 tests/r6/stats/r7/data/multiverse-* -text
-# MG-906 (Round 7 G1) mg_evidence fixtures: canonical-form goldens and planted inputs are compared byte for byte
+# MG-906 (the platform plan G1) mg_evidence fixtures: canonical-form goldens and planted inputs are compared byte for byte
 tests/evidence/** -text
 # MG-929: the synthetic frozen level set is hashed byte for byte (E43 freeze_check reads raw bytes)
 tests/r7/validity_sets/fixtures/mg929/** -text

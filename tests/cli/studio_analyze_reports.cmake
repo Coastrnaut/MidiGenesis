@@ -4,7 +4,8 @@
 #  - lead_repetition: share 0.875, seven copies in a row, one melody.looping finding;
 #  - theme_check: the compiled theme is realised, and its tagged figure equals the metric longform.theme_recurrence;
 #  - groove_baseline: five descriptors, each with value, shuffled_baseline and reference;
-#  - without --all none of the blocks is printed; a second run gives the same bytes.
+#  - without --all none of the blocks is printed; a second run at the same --clock and --seed gives the same bytes (the revision id
+#    of the imported song is made from them).
 # Inputs: -DWS= -DWORK=
 cmake_minimum_required(VERSION 3.25)
 
@@ -17,7 +18,7 @@ file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}")
 
 function(analyze out_var)
-    execute_process(COMMAND "${WS}" studio analyze ${ARGN} --input "${WORK}/loop.mgl" --json
+    execute_process(COMMAND "${WS}" studio analyze ${ARGN} --input "${WORK}/loop.mgl" --clock 2026-01-01T00:00:00Z --seed 1 --json
                     OUTPUT_VARIABLE _out ERROR_VARIABLE _err RESULT_VARIABLE _rc)
     if(NOT _rc EQUAL 0)
         message(FATAL_ERROR "studio analyze ${ARGN} exit ${_rc}: ${_out}${_err}")

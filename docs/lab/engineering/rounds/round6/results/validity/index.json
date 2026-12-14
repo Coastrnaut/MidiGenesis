@@ -1,8 +1,14 @@
 {
  "entries": [
   {
+   "effective_number": null,
    "entry": "E41",
-   "state": "not run"
+   "file": "docs/lab/engineering/rounds/round6/results/validity/E-41.json",
+   "metrics": 113,
+   "outcome": "contrary",
+   "reason": null,
+   "standing": "exploratory RC1 result (owner 2026-12-09; not confirmatory evidence)",
+   "state": "folded"
   },
   {
    "entry": "E43",
@@ -13,9 +19,18 @@
    "state": "not run"
   }
  ],
- "files": [],
+ "files": [
+  {
+   "entry": "E41",
+   "file": "docs/lab/engineering/rounds/round6/results/validity/E-41.json",
+   "sha256": "c0605593cbb89d0c6d7bf69bc852a942c3471f6d9c9f91fa7dc719efea96459f",
+   "source_result": "docs/lab/engineering/rounds/round6/results/E-41/result.json",
+   "source_result_sha256": "bc006166b2b1f7578fdd95fae4c6ab9283f5269fb71845c5adca4f063a5eeaa1",
+   "source_side": "docs/lab/engineering/rounds/round6/results/E-41/pairs.json",
+   "source_side_sha256": "62abb5a0f9b391b3cbe4715af80051f746891ced244d25546bd89ce786435d6e"
+  }
+ ],
  "not_run": [
-  "E41",
   "E43",
   "E44"
  ],

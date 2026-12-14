@@ -1,5 +1,5 @@
 // MG-715 (R6-140) core.r6_mt_analyzers: five analyzers get a recorded verdict under transpose (+3, -5) and time_shift
-// (bars +1, +4), over the 24 R6-004 songs and the in-test score. Arguments: <R6-004 songs dir> <verdicts.json> [--write].
+// (bars +1, +4), over the 24 plan item 004 songs and the in-test score. Arguments: <plan item 004 songs dir> <verdicts.json> [--write].
 //  key_estimate.notes_only / .shipped  tonic moved by k with the same scale (a tie or an undefined estimate preserved,
 //                                      tied keys moved); unchanged under time_shift;
 //  chord_labels       labelSpan per bar (bar 0 to the bar of the last onset) in the song's notes-only key (moved by k

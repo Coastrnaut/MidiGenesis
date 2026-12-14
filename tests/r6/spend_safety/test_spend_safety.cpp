@@ -1,4 +1,4 @@
-// MG-833 (R6-257): spend safety on the studio AI paths (RP-178 F5-04, F5-05, F5-06), offscreen.
+// MG-833: spend safety on the studio AI paths (RP-178 F5-04, F5-05, F5-06), offscreen.
 // gui.r6_composer_respects_session_limits (slots limit*, flowChain*, saveFailure*): the Provider Studio cost and request
 //   limits and prices hold for the composer session (a request over a limit is refused before sending) and for the AI
 //   song flow's connection (stricter of each limit; a changed limit rebuilds the chain); a composer session does not

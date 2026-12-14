@@ -1,4 +1,4 @@
-# MG-1066 (Round 8 F17-a): song from an 8-bar source (protected copy, role dropout, transitions, diagnosis, three-arm
+# MG-1066 (the refactor plan F17-a): song from an 8-bar source (protected copy, role dropout, transitions, diagnosis, three-arm
 # baseline). Qt-free; links only mg_core. Included from tests/CMakeLists.txt.
 # The same version as the top-level CMakeLists.txt, so the include changes no policy; it is here because the cmake -P
 # script tests/cli/song_from_source.cmake has the same file name (governance.cmake_script_policy matches by name).

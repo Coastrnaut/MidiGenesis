@@ -1,5 +1,5 @@
 // MG-668 (R6-007) core.r6_adherence_planted: Qt-free check of the adherence instrument (midigenesis/analysis/
-// brief_adherence.h) on the frozen R6-004 fixture main-01 (brief sidecar, MGL plan) and planted variants built in
+// brief_adherence.h) on the frozen plan item 004 fixture main-01 (brief sidecar, MGL plan) and planted variants built in
 // process: the unplanted baseline passes every field; a planted plan tempo, song tempo, transposed notes, merged
 // sections (same length) and a chord-map-only change each fail on exactly their own field; the realised key comes from
 // the notes only (a chord-map-only or declared-key-only change leaves it and its confidence identical); the shipped

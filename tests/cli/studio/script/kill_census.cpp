@@ -1,7 +1,7 @@
 // MG-697 (R6-070) cli.r6_studio_script_kill_census (formerly experiment E24; a CTest acceptance test, no experiment
 // entry): all-or-nothing of `studio run --atomic` under process kills, on real SQLite song workspaces.
 //
-// Parent mode (no arguments after the program name except the folders): for each of the 24 R6-004 songs
+// Parent mode (no arguments after the program name except the folders): for each of the 24 plan item 004 songs
 // (tests/fixtures/r6/main/songs/main-NN.mgl) and its authored script (tests/cli/studio/script/census/main-NN.jsonl, five
 // lines), with a generator seeded 20261203 + NN:
 //   1 reference atomic run (also counts the statements of the final commit's write transaction);

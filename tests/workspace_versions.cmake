@@ -1,4 +1,4 @@
-# Round 3 persistent versions and alternatives (MG-377..MG-381). Included from tests/CMakeLists.txt. Qt-free checks link
+# Studio 2.0 persistent versions and alternatives (MG-377..MG-381). Included from tests/CMakeLists.txt. Qt-free checks link
 # only mg_core and run in every preset including core-only; the SQLite variant is the Qt test test_workspace_versions.
 
 # MG-377: revision graph - immutable nodes, parent links and branch heads; acyclicity, sequence and branch-chain

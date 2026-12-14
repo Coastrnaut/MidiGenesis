@@ -5,7 +5,7 @@
 ## Summary
 
 1. Baseline: on the base commit, save the current recount output (per reason, total, provenance-gated count,
-   summary agreement) to `tests/r6/paper/citations/baseline-recount.json` with the base SHA ([data-model.md](data-model.md)).
+   summary agreement) to `tests/fixtures/citations/baseline-recount.json` with the base SHA ([data-model.md](data-model.md)).
 2. Rule: port `integrate.py`'s `countable` and `review_order` (and the revision >= 3 provenance gate) to C++ in
    `tools/evidence/sources.cpp` (the MG-1017 home), exposed as `mg_evidence sources recount --paper <dir> [--pin <commit>]`.
 3. Inputs: the recount reads `sources.md` and `assertionoutline.md` when research's merge has landed (MG-1121),
@@ -43,7 +43,7 @@ Post-design: PASS.
 
 ```text
 tools/evidence/sources.cpp, tools/evidence/sources.h (rule + recount)
-tests/r6/paper/citations/citations.cmake, baseline-recount.json (new), fixtures (unchanged bytes)
+tests/r6/paper/citations/citations.cmake, tests/fixtures/citations/baseline-recount.json (new), fixtures (unchanged bytes)
 scripts/experiments/citations.py (recount thin call)
 docs/lab/paper/SOURCES.md -> docs/lab/paper/sources.md (rename only)
 ```

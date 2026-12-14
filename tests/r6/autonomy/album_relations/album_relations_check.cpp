@@ -9,7 +9,7 @@
 //   US1-7 no plan: the default plan (all free), plan_source default;
 //   edge cases: half/double time within 3%, the tempo at the end of a tempo map, a track without music
 //   (not_measured no_music), fewer than two produced tracks (not_applicable), relation rules on chosen keys.
-// Usage: album_relations_check <albums dir> <R6-004 songs dir>
+// Usage: album_relations_check <albums dir> <plan item 004 songs dir>
 #include "mg_test_main.h"
 
 #include <cmath>

@@ -1,4 +1,4 @@
-# B2 oracle export (Round 7 M1, MG-930 D6): the pre-migration copy of an entry's analysis folder at a fixed revision,
+# B2 oracle export (the platform plan M1, MG-930 D6): the pre-migration copy of an entry's analysis folder at a fixed revision,
 # written fresh on every run (`mg_evidence equiv export` refuses a non-empty --out), then checked against its manifest.
 #   cmake -DEXE=<mg_evidence> -DREV=<sha> -DOUT=<dir> -DPATH=<repo path> -DREPO=<root> -DNAME=<test> -P oracle_export.cmake
 cmake_minimum_required(VERSION 3.25)

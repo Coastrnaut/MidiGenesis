@@ -1,4 +1,4 @@
-# MG-738 (R6-072): studio CLI guide and experiment cookbook. Included by tests/CMakeLists.txt, so
+# MG-738: studio CLI guide and experiment cookbook. Included by tests/CMakeLists.txt, so
 # CMAKE_CURRENT_SOURCE_DIR is tests/. Qt-free program; the recipes run offline (mock provider and replay only, 0 USD).
 set(_mg738_dir "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/docs")
 mg_test_program(mg_core_tests r6_cli_docs_check "${_mg738_dir}/docs_check.cpp")

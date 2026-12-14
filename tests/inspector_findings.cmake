@@ -1,4 +1,4 @@
-# MG-1055 (Round 8 F13-b): inspector findings (hanging note with an unapplied repair preview, golden findings JSON;
+# MG-1055 (the refactor plan F13-b): inspector findings (hanging note with an unapplied repair preview, golden findings JSON;
 # intentionally empty sections; advisory register clashes; selection filter). Qt-free; src/shell is part of mg_core.
 # Included from tests/CMakeLists.txt.
 

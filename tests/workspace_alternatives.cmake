@@ -1,4 +1,4 @@
-# Round 3 persistent versions and alternatives (MG-382..MG-386). Included from tests/CMakeLists.txt. Qt-free checks link
+# Studio 2.0 persistent versions and alternatives (MG-382..MG-386). Included from tests/CMakeLists.txt. Qt-free checks link
 # only mg_core and run in every preset including core-only; studio tests that need Qt live in tests/gui (globbed there).
 
 # MG-382: branch switch - round trip keeps heads and undo state, switching writes nothing, unknown/archived refused,

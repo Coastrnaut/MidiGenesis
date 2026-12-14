@@ -1,4 +1,4 @@
-# MG-685 (R6-063): provider, consent and budget studio commands. Included by tests/CMakeLists.txt, so
+# MG-685: provider, consent and budget studio commands. Included by tests/CMakeLists.txt, so
 # CMAKE_CURRENT_SOURCE_DIR is tests/. Offline: in-process mock and replay only, 0 USD.
 set(_mg685_dir "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/provider")
 set(_mg685_fx "${_mg685_dir}/fixtures")

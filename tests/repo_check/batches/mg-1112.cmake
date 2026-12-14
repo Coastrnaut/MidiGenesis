@@ -1,4 +1,4 @@
-# MG-1112 (Round 8 F43-A): generated pages out of docs/. The live tree: no generated-marker page under docs/ except
+# MG-1112 (the refactor plan F43-A): generated pages out of docs/. The live tree: no generated-marker page under docs/ except
 # the residuals named in tools/repo_check/data/generated-out-of-docs.tsv, every moved path gone and unread; the
 # self-test runs the planted cases (marker page, prose not a marker, old path present, new path missing, old-path reader).
 mg_add_repo_check(NAME governance.r8_generated_out_of_docs CHECK generated-out-of-docs

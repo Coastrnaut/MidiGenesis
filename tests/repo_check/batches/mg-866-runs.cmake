@@ -1,5 +1,5 @@
 # Batch MG-866 part "runs": checks that run product programs, ported from Python to mg_repo_check subcommands under
-# their unchanged CTest names. The program runs go through the job driver of batch R6-277, because mg_repo_check starts
+# their unchanged CTest names. The program runs go through the job driver of batch plan item 277, because mg_repo_check starts
 # no process. Parity record tests/repo_check/parity/mg-866-runs.json.
 #   journey-record-hygiene  former tests/r6/hardening/check_journey_record_hygiene.py
 #   known-answers           former tests/r6/hardening/derive_known_answers.py (selfTest only, no CTest of its own)
@@ -26,7 +26,7 @@ function(_mg_866_runs_jobs_test)
     set_property(GLOBAL APPEND PROPERTY MG_REPO_CHECK_REGISTRATIONS "${JT_NAME}\t${JT_CHECK}")
 endfunction()
 
-# MG-658 (R6-251): direct test of MG-641 FR-006 (no time stamp, absolute path or UUID-shaped id in journey records) and
+# MG-658: direct test of MG-641 FR-006 (no time stamp, absolute path or UUID-shaped id in journey records) and
 # SC-005 (two oracle regenerations byte-identical); regenerates into its own scratch folders (no shared files), the
 # process journey (`mg_core_tests round5_cli_journey`, converted from the Python harness by MG-968) only where
 # midigenesis_ws is built.
@@ -45,7 +45,7 @@ _mg_866_runs_jobs_test(NAME governance.round5_journey_record_hygiene CHECK journ
     ARGS ${_mg_866_journey_args}
     PASS_REGULAR_EXPRESSION "round5 journey record hygiene: OK")
 
-# MG-662 (R6-061): the studio command family through the executables (midigenesis_ws on a temporary project and
+# MG-662: the studio command family through the executables (midigenesis_ws on a temporary project and
 # midigenesis_studio_core on the same input).
 if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
     set(_mg_866_cli_args --ws "$<TARGET_FILE:midigenesis_ws>" --core "$<TARGET_FILE:midigenesis_studio_core>"

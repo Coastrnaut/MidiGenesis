@@ -1,4 +1,4 @@
-// MG-970 (Round 7 HB): shared steps of the converted self-check tests (selfcheck_preflight.cpp, selfcheck_postflight.cpp,
+// MG-970 (the platform plan HB): shared steps of the converted self-check tests (selfcheck_preflight.cpp, selfcheck_postflight.cpp,
 // selfcheck_planted.cpp), the C++ counterpart of selfcheck_common.py: a planted root with E81 and E82 (E82 after E81),
 // the slot binaries under bin/release and their planted evidence-build record; a clean run; `mg_evidence selfcheck` as a
 // subprocess; the planted outbound probe child, which stays a Python fixture run as a subprocess (T4): it listens on

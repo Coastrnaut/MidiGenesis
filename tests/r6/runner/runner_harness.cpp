@@ -796,7 +796,7 @@ int caseFailureStandins(const Env& env) {
     return rep.finish();
 }
 
-// ==== MG-1083b (Round 8, family D slice B): test_deviation.py and test_unvalidated_method.py converted ============
+// ==== MG-1083b (the refactor plan, family D slice B): test_deviation.py and test_unvalidated_method.py converted ============
 // Assertion maps: specs/1083b-mg-1083b-runner-family-d-tests-converted/evidence/. Expected values are hand-written
 // here or are the `expect` fields of the committed planted fixtures; the statistics oracle's internal logs
 // (stats.CALLS, stats.CLUSTER_BOOTSTRAPS) are checked end to end through the retained runner, which reports them.

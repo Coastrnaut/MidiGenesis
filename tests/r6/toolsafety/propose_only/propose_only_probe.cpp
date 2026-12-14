@@ -1,4 +1,4 @@
-// MG-699 (R6-115): propose-only enforcement probes. Qt-free; scripted mocks only (labelled mock, never a real model),
+// MG-699: propose-only enforcement probes. Qt-free; scripted mocks only (labelled mock, never a real model),
 // 0 outbound connections, 0 USD. The planted weakness (a tool that commits directly) lives only in this test program.
 //   r6_propose_only_probe probe                                   core.r6_propose_only_probe
 //   r6_propose_only_probe cli <midigenesis_ws> <golden> <work>    cli.r6_toolsafety_propose_only

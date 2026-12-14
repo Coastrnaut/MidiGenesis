@@ -37,7 +37,7 @@ endfunction()
 set(REUSE tests/fixtures/r6/album-reuse)
 set(BRIEFS tests/fixtures/r6/album-briefs)
 
-# Structural check of the derived songs under root R (C59b): every source song equals its registered R6-004 bytes
+# Structural check of the derived songs under root R (C59b): every source song equals its registered plan item 004 bytes
 # (sha256 in tests/fixtures/r6/manifest.json); every derived song is its original followed by exactly one PATCH line;
 # versions 1 and 2 of a song start at different bars. Sets <out>_ERRS to the number of violations.
 function(derived_check out R)

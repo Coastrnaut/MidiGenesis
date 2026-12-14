@@ -2,7 +2,7 @@
 //   0. self-test: the independence comparison, applied to a test-local stand-in that returns the chord-map report under
 //      the realised name, must flag it (so the check can see a mode that reads the chord map);
 //   1. chord-map perturbations (romans replaced by another vocabulary roman, spans shifted by one beat, map removed) on
-//      the 31 dev cadence passages and the 24 R6-004 songs: the realised report is byte-identical (scenario 1) and the
+//      the 31 dev cadence passages and the 24 plan item 004 songs: the realised report is byte-identical (scenario 1) and the
 //      chord-map report changes at every perturbed phrase end (scenario 2);
 //   2. inner-voice perturbation of the final span (passages with at least three voices): the realised finding at that
 //      phrase end changes, the chord-map report is byte-identical (scenario 3);

@@ -1,4 +1,4 @@
-# MG-740 (R6-185) agent-free operator replay checks (`cmake -P`, sessions recorded below the build tree with the real
+# MG-740 agent-free operator replay checks (`cmake -P`, sessions recorded below the build tree with the real
 # studio hosts): identity replay and its refusals, planted mismatches, and the end-to-end alias form with a mock
 # provider step, a studio script step and the provider census. Included from tests/governance/CMakeLists.txt; needs
 # Python 3 and the two studio hosts, like the MG-729 and MG-737 checks. Offline, 0 USD.

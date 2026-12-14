@@ -1,4 +1,4 @@
-# MG-732 (R6-071): CLI-GUI service-seam parity map, golden tests and repeat identity. Included by tests/CMakeLists.txt,
+# MG-732: CLI-GUI service-seam parity map, golden tests and repeat identity. Included by tests/CMakeLists.txt,
 # so CMAKE_CURRENT_SOURCE_DIR is tests/. Qt-free program; offline (no provider, no network). Verification checks by
 # construction, never claim support.
 set(_mg732_dir "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/parity")

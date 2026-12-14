@@ -7,6 +7,7 @@
 //   losses      planted losses are listed; a simple song loses nothing
 #include "mg_test_main.h"
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <string>
 #include <tuple>
@@ -80,7 +81,10 @@ int roundTrip() {
     }
     CHECK(back.title == c.title && back.key == c.key && back.keyChanges == c.keyChanges);
     CHECK(back.timeMap.barToTick(8) == c.timeMap.barToTick(8));
-    CHECK(back.timeMap.bpmAt(0) == 120 && back.timeMap.bpmAt(c.timeMap.barToTick(4) + 480) == 90 && back.timeMap.bpmAt(c.timeMap.barToTick(4)) == 120);
+    // 90 BPM is stored as whole microseconds per quarter (666667), so both songs hold the same 89.99995..., not 90 exactly
+    const Tick change = c.timeMap.barToTick(4) + 480;
+    CHECK(back.timeMap.tempos().size() == c.timeMap.tempos().size() && back.timeMap.bpmAt(0) == 120 && back.timeMap.bpmAt(change) == c.timeMap.bpmAt(change) &&
+          std::abs(back.timeMap.bpmAt(change) - 90) < 0.001 && back.timeMap.bpmAt(c.timeMap.barToTick(4)) == 120);
     CHECK(back.tracks[0].notes[1].articulation == Articulation::Staccato);
     CHECK(read.value().notation.empty());
     Composition withChords = c;  // and its chords, when they are written above the part

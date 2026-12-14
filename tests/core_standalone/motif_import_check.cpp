@@ -1,4 +1,4 @@
-// Qt-free imported motif check (MG-1071, Round 8 F16-b): links only mg_core. Argument: a work folder under the build
+// Qt-free imported motif check (MG-1071, the refactor plan F16-b): links only mg_core. Argument: a work folder under the build
 // tree; with "--write" after it, also writes import.mid and out.mid for MotifImportOracle.cmake.
 // US1: a two-voice Lead + Bass SMF written by the test is imported; the default voice of an imported song refuses with
 // motif.selection_ambiguous listing both voices (ranges and counts, no pitch list); the highest voice in bars 1-4 is the

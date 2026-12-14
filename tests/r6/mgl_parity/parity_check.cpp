@@ -1,4 +1,4 @@
-// MG-831 (R6-255, RP-178 F4-01): `midigenesis mgl validate` and the MCP tool mgl.validate (midigenesis_mcp and, in Qt
+// MG-831 (plan item 255, RP-178 F4-01): `midigenesis mgl validate` and the MCP tool mgl.validate (midigenesis_mcp and, in Qt
 // builds, midigenesis_ws_mcp) give one validation answer. Runs the shipped executables over the RP-178 area-4 corpus
 // (tests/r6/mgl_parity/corpus), every `mgl` block of docs/mgl/grammar.md and tests/resources/generated/reference/mgl/model-reference.md that starts with
 // `MGL 1`, docs/samples/morning_canon.mgl and one generated oversize source. For every source the transport can carry,

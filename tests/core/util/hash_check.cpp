@@ -1,4 +1,4 @@
-// MG-1026 (Round 8 F08-4): published SHA-256 vectors (in memory and streamed from a file), read failures, the 300 MiB
+// MG-1026 (the refactor plan F08-4): published SHA-256 vectors (in memory and streamed from a file), read failures, the 300 MiB
 // streamed golden, CRC-32 and FNV-1a check values. Expected values are typed here by hand.
 //   util_hash_check vectors <work> | large <work> | errors <work> | crc_fnv
 #include <cstdint>

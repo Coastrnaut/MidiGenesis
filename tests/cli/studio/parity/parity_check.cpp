@@ -1,4 +1,4 @@
-// MG-732 (R6-071): CLI-GUI service-seam parity map, golden tests and repeat identity. Qt-free; offline (no provider,
+// MG-732: CLI-GUI service-seam parity map, golden tests and repeat identity. Qt-free; offline (no provider,
 // no network). Verification checks by construction: reported in the paper's method section, never counted as claim
 // support. Contract: specs/732-mg-732-cli-gui-service-seam-parity-map-golden-tests-and/contracts/parity-check.md.
 //   r6_cli_parity_check map <root> [--write]                                  governance.r6_cli_parity

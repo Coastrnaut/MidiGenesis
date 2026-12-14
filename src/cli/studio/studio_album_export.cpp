@@ -1002,7 +1002,9 @@ Result<Json> cmdAlbumExportLanes(Invocation& inv) {
         options.assign = std::move(parsed.value());
     }
     const auto built = exporter::buildLaneAlbum(songs, *al.laneLayout, options);
-    if (!built.ok()) return Result<Json>::fail("ws.album.export_lanes", built.error().message);
+    // MG-3542 contract album-lanes.md: every failure of the build is a refused layout, song or assignment (lanes.*), exit 5,
+    // not an export failure (6); the lanes code stays in front of the message.
+    if (!built.ok()) return Result<Json>::fail("ws.album.lanes_refused", built.error().code + ": " + built.error().message);
 
     const ManifestPlace place = manifestPlace(inv, dir.value(), "album.lanes.manifest.json");
     std::vector<std::string> names{place.name};

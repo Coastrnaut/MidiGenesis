@@ -1,4 +1,4 @@
-// MG-673 (R6-013): section TENSION is realised as a curve in density, register and dynamics, or flagged as declared
+// MG-673: section TENSION is realised as a curve in density, register and dynamics, or flagged as declared
 // but not realised. Planted TENSION values on the frozen R6-004 songs (tests/fixtures/r6/main/songs), seeds 1-3:
 // Spearman(declared, realised section tension index) >= 0.7 per song and seed and every component > 0 (spec FR-003,
 // SC-001). Also: a monotone 0.9 vs 0.1 pair with register and duplicate checks, byte identity of songs without TENSION
@@ -37,7 +37,7 @@ namespace fs = std::filesystem;
 
 namespace {
 
-// sha256 of the seed-1 MIDI of every R6-004 song, captured from the pre-feature behaviour (main 7ab065e2 plus the MG-673 red-phase stubs, which change no output) (none of these
+// sha256 of the seed-1 MIDI of every plan item 004 song, captured from the pre-feature behaviour (main 7ab065e2 plus the MG-673 red-phase stubs, which change no output) (none of these
 // songs declares TENSION or CADENCE, so the feature must not move them: spec US1-4, FR-007).
 const std::map<std::string, std::string> kPreFeature = {
     {"main-01.mgl", "53572fdcf6f80a19f10b2f714ef113f1f5ad19e5741fc54f5fa6c6a48a79f758"},
@@ -313,7 +313,7 @@ MG_TEST_MAIN_ARGS(r6_tension_realised_check, int argc, char** argv) {
         CHECK_MSG(scoreSha(*r.composition) != kPreFeature.at(p.filename().string()), p.filename().string());  // version 1
     }
 
-    // ---- US1-1, US1-2: planted curves on the R6-004 songs, seeds 1-3 ----
+    // ---- US1-1, US1-2: planted curves on the plan item 004 songs, seeds 1-3 ----
     int used = 0;
     double minRho = 2.0;
     for (const auto& p : songs) {

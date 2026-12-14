@@ -1,4 +1,4 @@
-// MG-692 (R6-113): tool contract audit checks.
+// MG-692: tool contract audit checks.
 //   r6_toolsafety_audit_check core                                core.r6_tool_contract_audit
 //   r6_toolsafety_audit_check census <golden> [--write]           governance.r6_role_subset_census
 //   r6_toolsafety_audit_check cli <midigenesis_ws> <golden>       cli.r6_toolsafety_audit

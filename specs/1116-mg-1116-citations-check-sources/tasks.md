@@ -6,7 +6,7 @@
 ## Phase 1: Setup
 
 - [ ] T001 Confirm the start conditions (experiments ended, MG-1099 and MG-1017 recorded); note the base SHA _[MG-1099 is not recorded]_
-- [x] T002 On the base commit, save the current recount output to tests/r6/paper/citations/baseline-recount.json (`{ "base", "perReason", "countedLinks", "provenanceGated", "sourcesJson", "sourcesMdLine" }`, base = 40-hex SHA); record sha256 of the 10 paths `integrate.py` writes
+- [x] T002 On the base commit, save the current recount output to tests/fixtures/citations/baseline-recount.json (`{ "base", "perReason", "countedLinks", "provenanceGated", "sourcesJson", "sourcesMdLine" }`, base = 40-hex SHA); record sha256 of the 10 paths `integrate.py` writes
 
 ## Phase 2: Foundational
 

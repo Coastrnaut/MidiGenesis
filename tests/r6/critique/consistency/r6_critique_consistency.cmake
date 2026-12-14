@@ -1,6 +1,6 @@
 # MG-749 (R6-162) cli.r6_critique_consistency: `midigenesis_ws studio critique consistency` through the executable
 # (cmake -P, offline):
-#  - an R6-004 song with --seeds 1,2: exit 0, outcome measured, one pair, repeat identity true, mock label mock, cost 0;
+#  - an plan item 004 song with --seeds 1,2: exit 0, outcome measured, one pair, repeat identity true, mock label mock, cost 0;
 #  - two runs give a byte-identical result (the envelope's revision id is per run);
 #  - one seed, a bad seed, a duplicate seed, no input: exit 2 (studio.usage.critique_consistency); positional words and
 #    a non-MGL input: exit 2 from the studio's shared checks (studio.usage.params, studio.usage.input_format).
@@ -55,8 +55,9 @@ expect_usage("bad seed" studio.usage.critique_consistency --input "${_song}" --s
 expect_usage("duplicate seed" studio.usage.critique_consistency --input "${_song}" --seeds 3,3)
 expect_usage("positional words" studio.usage.params extra --input "${_song}" --seeds 1,2)
 expect_usage("no input" studio.usage.critique_consistency)
-file(WRITE "${WORK}/song.txt" "MGL 1\n")
-expect_usage("non-MGL input" studio.usage.input_format --input "${WORK}/song.txt" --seeds 1,2)
+# A file of no song format (MG-3545 made .txt a song text, which the import reads first).
+file(WRITE "${WORK}/song.abc" "MGL 1\n")
+expect_usage("non-MGL input" studio.usage.input_format --input "${WORK}/song.abc" --seeds 1,2)
 
 if(_failures GREATER 0)
     message(FATAL_ERROR "cli.r6_critique_consistency: ${_failures} failure(s)")

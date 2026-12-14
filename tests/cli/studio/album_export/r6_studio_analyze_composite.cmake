@@ -1,7 +1,7 @@
 # MG-895 cli.r6_studio_analyze_composite: `studio analyze --composite [--weights NAME]` reports the MG-086 composite with
 # the values legacy `midigenesis analyze` prints for the same song, on both studio hosts; without the option the output is
 # unchanged; `--weights` alone or an unknown profile is refused (exit 2, studio.usage.weights).
-# Fixtures are made in the work folder from existing inputs (never the R6-004 songs, E03 output or the sealed holdout):
+# Fixtures are made in the work folder from existing inputs (never the plan item 004 songs, E03 output or the sealed holdout):
 #   a) `midigenesis generate --preset techno --seed 7` (records its preset: source project)
 #   b) tests/fixtures/mgl/compile/reference.mgl compiled with `midigenesis mgl compile --project` (no preset: default)
 #   c) song a with `--weights jazz` (source explicit)
@@ -44,17 +44,27 @@ endmacro()
 
 # The studio output before MG-895 (built from the parent commit): sha256 of the `result.report` JSON of
 # `studio analyze [--all] --input song.mgproj --json` on fixture a. The report must not change without the option.
-set(_pin_base "28b3db77356863dbf550da33b6331462106aacde39cd7704974e95a898fe2f53")
+set(_pin_base_v1 "28b3db77356863dbf550da33b6331462106aacde39cd7704974e95a898fe2f53")
+# Version 2: MG-1248..MG-1253 grow the registry from 124 to 133 metrics (MG-1253 FR-008), so registry_size reads 133;
+# the 39 reported metrics and their values are unchanged (checked: replacing 133 by 124 gives version 1 exactly).
+set(_pin_base "555570e8933e01fb6575f737eefea31850b69b723bb46f6a78013abb88669ca0")
 # --all version 1 (before MG-895, on the parent commit) is kept; version 2 is the same report after merging main, where
 # MG-885 (seam deviation 2) makes the seam metrics use the V2 quantisation guard and record it (src/analysis/metric_seam.cpp).
 set(_pin_all_v1 "1081e0af65ab37fe3a2941d5c567dbb59ac3afa815170808654b5bde49e2ea9a")
 set(_pin_all_v2 "0aaaffca5c203270f2ab7a577e0639955f0f95874a4892fa3865c7fdef649622")
 # Version 3 is the same report after the next merge of main, where MG-877/MG-890 (sep/1) add cadence_voice_separation
 # to the seam report (src/analysis/metric_seam.cpp); the values are unchanged.
-set(_pin_all "ac3b8ae3c96e9c396b7ba9108fe9d0d4afe69ad584204fbc72c22f78e520c9d6")
+set(_pin_all_v3 "ac3b8ae3c96e9c396b7ba9108fe9d0d4afe69ad584204fbc72c22f78e520c9d6")
+# Version 4: the nine MG-1248..MG-1253 metrics join the --all report (count and registry_size 133); the 124 earlier
+# entries, their order and values are unchanged (checked against the version 3 golden).
+set(_pin_all "ab6860d31a23047e056441f4534cf3f4a0de26250598e5892de7a7d83bbbc06d")
 # sha256 of the whole legacy `midigenesis analyze a.mgproj [--weights jazz]` output before MG-895.
-set(_pin_legacy "376f3659aeda87fa02772766a17c8ba190a806aa66f0ce73f7907d2a3f4ff591")
-set(_pin_legacy_jazz "c3c6fe46b7158aacfb77c5410ea7081be1194f8e76efaadffdf8492bc28028c8")
+set(_pin_legacy_v1 "376f3659aeda87fa02772766a17c8ba190a806aa66f0ce73f7907d2a3f4ff591")
+set(_pin_legacy_jazz_v1 "c3c6fe46b7158aacfb77c5410ea7081be1194f8e76efaadffdf8492bc28028c8")
+# Version 2: MG-3056 FR-004 adds the "playing" report to `midigenesis analyze`; everything else is unchanged (checked:
+# removing that key gives version 1 exactly, with and without --weights jazz).
+set(_pin_legacy "0875593e7561f22de9a37036d4aa2baa547f754d5217e0e70e09ba6df6c9a4f3")
+set(_pin_legacy_jazz "0ad0c59ec3cf1be09b242f793b1cc29fe5a0e62189e88315aa7a769987df579e")
 
 # ---- fixtures ----
 run("${LEGACY}" o rc generate --preset techno --seed 7 --project "${WORK}/a.mgproj" --out "${WORK}/a.mid")

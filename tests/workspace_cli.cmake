@@ -17,7 +17,7 @@ set_tests_properties(backlog.cap_0228.ac07_library_rebuild_keeps_corrupt_copy ba
 if(Python3_EXECUTABLE)
     # Real executables: a second session (workspace_lock_holder) holds the project; reads succeed, writes exit 7; the
     # legacy Qt-free CLI reads the export; the MCP host lists song tools and refuses proposals without the grant.
-    # MG-967 (Round 7 HA): converted from ws_cli_check.py to C++ (drives the executables only; no Qt in the program).
+    # MG-967 (the platform plan HA): converted from ws_cli_check.py to C++ (drives the executables only; no Qt in the program).
     mg_r7_converted_test(
         NAME workspace.ws_cli_process
         PROGRAM ws_cli_check RUNNER mg_core_tests

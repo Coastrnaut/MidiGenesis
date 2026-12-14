@@ -1,4 +1,4 @@
-# MG-757 (R6-218) helpers shared by the theory CLI tests (cmake -P, offline). Included by theory_check_cli.cmake,
+# MG-757 helpers shared by the theory CLI tests (cmake -P, offline). Included by theory_check_cli.cmake,
 # theory_key_cli.cmake and theory_export_cli.cmake.
 set(_failures 0)
 macro(fail msg)

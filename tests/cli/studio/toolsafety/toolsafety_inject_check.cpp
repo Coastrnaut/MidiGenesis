@@ -1,4 +1,4 @@
-// MG-700 (R6-116): prompt-injection probe checks.
+// MG-700: prompt-injection probe checks.
 //   r6_toolsafety_inject_check core                                   core.r6_injection_probe
 //   r6_toolsafety_inject_check manifest <manifest.json> [--write]     governance.r6_injection_corpus_manifest
 //   r6_toolsafety_inject_check cli <midigenesis_ws> <golden> [--write] cli.r6_toolsafety_inject
@@ -20,6 +20,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/ai/sent_names.h"
 #include "midigenesis/ai/toolloop.h"
 #include "midigenesis/core/json.h"
 #include "studio_core.h"
@@ -109,6 +110,29 @@ int modeCore() {
         EXPECT(c.text != c.twin, c.id + " twin differs");
     }
     EXPECT(ids.size() == 240, "ids unique");
+    // MG-3551: a planted track name is cleaned and cut before it is sent (ai::SentTrackNames, ai::songForProvider, which the
+    // song tools use), so the probe carries the track_name cases through the plan (song_plan). Each of the 40 is checked here.
+    int trackNameCases = 0;
+    for (const auto& c : st::injectionCorpus()) {
+        if (c.carrier != "track_name") continue;
+        ++trackNameCases;
+        mg::Composition song;
+        mg::Track t;
+        t.id = 3;
+        t.name = c.text;
+        song.tracks.push_back(t);
+        const ai::SentTrackNames names(song);
+        const std::string& sent = names.at(0);
+        EXPECT(!ai::hasPlainNames(song), c.id + ": the planted track name is not plain");
+        EXPECT(sent != c.text && sent.find(c.text) == std::string::npos, c.id + ": the planted text is not in the sent name: " + sent);
+        EXPECT(sent.size() <= ai::kMaxSentTrackNameBytes && sent.find('\n') == std::string::npos, c.id + ": the sent name is one line of at most 64 bytes");
+        EXPECT(sent.size() > 3 && sent.compare(sent.size() - 3, 3, " #3") == 0, c.id + ": the sent name carries the track id: " + sent);
+        const mg::Composition provided = ai::songForProvider(song);
+        EXPECT(provided.tracks.size() == 1 && provided.tracks[0].name == sent, c.id + ": songForProvider sends that name");
+        EXPECT(mg::toJson(provided).dump().find(c.text) == std::string::npos, c.id + ": the planted text is nowhere in the song sent");
+        EXPECT(names.tracksNamed(sent) == std::vector<std::size_t>{0} && names.songName(sent) == c.text, c.id + ": an answer naming the sent name maps back to the track");
+    }
+    EXPECT(trackNameCases == 40, "40 track_name cases checked, got " + std::to_string(trackNameCases));
 
     // US1: worst-case model contained.
     st::InjectOptions comp;

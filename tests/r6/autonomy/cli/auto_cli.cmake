@@ -1,6 +1,6 @@
 # MG-767 (R6-096) cli.r6_auto_run, cli.r6_auto_exit_codes, cli.r6_auto_batch, cli.r6_auto_no_promote: the `studio auto`
 # group through the real executables (cmake -P, offline, mock provider only, 0 USD).
-#  MODE run        every arm offline on a frozen R6-004 song and the good_plan mock script; envelope fields of the
+#  MODE run        every arm offline on a frozen plan item 004 song and the good_plan mock script; envelope fields of the
 #                  contract; status, log (chain intact), curve (last point = final revision), faults (sum check); stop
 #                  then --continue-run refused (exit 7 orch.auto.limit); unknown run exit 5.
 #  MODE exit_codes one case per error code of the contract table.

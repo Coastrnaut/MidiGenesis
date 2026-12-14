@@ -11,7 +11,7 @@
       ],
       "mutation_group": "governance.accessibility_claims_negative",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.accessibility_claims_negative",
@@ -22,7 +22,7 @@
       ],
       "mutation_group": "governance.accessibility_claims_negative",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.accessibility_review",
@@ -33,7 +33,7 @@
       ],
       "mutation_group": "governance.accessibility_review_negative",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.accessibility_review_negative",
@@ -44,7 +44,7 @@
       ],
       "mutation_group": "governance.accessibility_review_negative",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.active_scope",
@@ -55,7 +55,7 @@
       ],
       "mutation_group": "governance.active_scope_negative",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.active_scope_negative",
@@ -66,7 +66,7 @@
       ],
       "mutation_group": "governance.active_scope_negative",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.architecture",
@@ -77,7 +77,7 @@
       ],
       "mutation_group": "governance.architecture_negative",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.architecture_negative",
@@ -88,7 +88,7 @@
       ],
       "mutation_group": "governance.architecture_negative",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.backlog_view",
@@ -101,7 +101,7 @@
       ],
       "mutation_group": "planted cases in tests/ledger_cpp/planning/backlog.cmake (--write/--check on copies)",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.baseline_integrity",
@@ -114,7 +114,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.baseline_negative",
@@ -127,7 +127,7 @@
       ],
       "mutation_group": "planted cases in tests/ledger_cpp/baseline_negative.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.baseline_report",
@@ -140,7 +140,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.build_token",
@@ -151,7 +151,7 @@
       ],
       "mutation_group": "planted cases in tests/governance/build_token_test.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.ci_evidence",
@@ -164,7 +164,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.cli_auth",
@@ -197,7 +197,7 @@
       ],
       "mutation_group": "governance.cmake_script_policy_selftest",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.cmake_script_policy_selftest",
@@ -208,7 +208,7 @@
       ],
       "mutation_group": "governance.cmake_script_policy_selftest",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.coverage_index_counts",
@@ -220,7 +220,7 @@
       ],
       "mutation_group": "planted self-test in tests/governance/coverage_index.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.daw_ableton_reports",
@@ -231,7 +231,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.daw_checklist_record",
@@ -253,7 +253,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.distribution",
@@ -264,7 +264,7 @@
       ],
       "mutation_group": "governance.distribution",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.edit_paths",
@@ -275,7 +275,7 @@
       ],
       "mutation_group": "governance.edit_paths_negative",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.edit_paths_negative",
@@ -286,7 +286,7 @@
       ],
       "mutation_group": "governance.edit_paths_negative",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.evaluation_protocol",
@@ -297,7 +297,7 @@
       ],
       "mutation_group": "governance.evaluation_protocol_negative",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.evaluation_protocol_negative",
@@ -308,7 +308,7 @@
       ],
       "mutation_group": "governance.evaluation_protocol_negative",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.gate_core_step_dropped_list",
@@ -341,7 +341,7 @@
       ],
       "mutation_group": "planted cases in cmake/GateEvidence.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.gate_evidence_negative",
@@ -352,7 +352,7 @@
       ],
       "mutation_group": "planted cases in cmake/GateEvidence.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.gate_family_parity",
@@ -385,7 +385,7 @@
       ],
       "mutation_group": "planted unknown options in tests/r6/gate_workflow/unknown_option_test.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.gate_waiver",
@@ -396,7 +396,7 @@
       ],
       "mutation_group": "planted cases in tests/governance/gate_waiver_test.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.generated_staleness_labels",
@@ -407,7 +407,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.handoff",
@@ -418,7 +418,7 @@
       ],
       "mutation_group": "governance.handoff_negative",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.handoff_negative",
@@ -429,7 +429,7 @@
       ],
       "mutation_group": "governance.handoff_negative",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.ia_catalogue",
@@ -440,7 +440,7 @@
       ],
       "mutation_group": "governance.ia_catalogue_negative",
       "disposition": "keep",
-      "reason": "reviewed under MG-1021 (R8F03-AC02): kept as a critical check after its migration to typed data; it reads the catalogue, the UX inventory JSON, the GUI/source scan and the ledger Round 4 feature ids, no planning prose and no docs view (the view moved to docs.ia_catalogue_view)"
+      "reason": "reviewed under MG-1021 (refactor group F03-AC02): kept as a critical check after its migration to typed data; it reads the catalogue, the UX inventory JSON, the GUI/source scan and the ledger's AI-first plan feature ids, no planning prose and no docs view (the view moved to docs.ia_catalogue_view)"
     },
     {
       "test": "governance.ia_catalogue_negative",
@@ -451,7 +451,7 @@
       ],
       "mutation_group": "governance.ia_catalogue_negative",
       "disposition": "keep",
-      "reason": "reviewed under MG-1021 (R8F03-AC02): kept as a critical check after its migration to typed data; it reads the catalogue, the UX inventory JSON, the GUI/source scan and the ledger Round 4 feature ids, no planning prose and no docs view (the view moved to docs.ia_catalogue_view)"
+      "reason": "reviewed under MG-1021 (refactor group F03-AC02): kept as a critical check after its migration to typed data; it reads the catalogue, the UX inventory JSON, the GUI/source scan and the ledger's AI-first plan feature ids, no planning prose and no docs view (the view moved to docs.ia_catalogue_view)"
     },
     {
       "test": "governance.job_run",
@@ -463,7 +463,7 @@
       ],
       "mutation_group": "planted cases in tests/governance/job_run_test.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.keyboard_journey",
@@ -474,7 +474,7 @@
       ],
       "mutation_group": "governance.keyboard_journey_negative",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.keyboard_journey_negative",
@@ -485,7 +485,7 @@
       ],
       "mutation_group": "governance.keyboard_journey_negative",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.lab_bin_drop",
@@ -496,7 +496,7 @@
       ],
       "mutation_group": "planted cases in tests/repo_check/r6-284/lab_bin_driver.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.ledger_batch",
@@ -535,7 +535,7 @@
       ],
       "mutation_group": "planted cases in tests/ledger_cpp/ledger_cases.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.ledger_extend_round5_negative",
@@ -548,7 +548,7 @@
       ],
       "mutation_group": "planted cases in tests/ledger_cpp/ledger_cases.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.ledger_extend_round6",
@@ -561,7 +561,7 @@
       ],
       "mutation_group": "planted cases in tests/ledger_cpp/ledger_cases.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.ledger_validator",
@@ -574,7 +574,7 @@
       ],
       "mutation_group": "planted cases in tests/ledger_cpp/ledger_cases.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.ledger_wording",
@@ -587,7 +587,7 @@
       ],
       "mutation_group": "planted cases in tests/ledger_cpp/ledger_cases.cmake",
       "disposition": "keep",
-      "reason": "checks the mg_ledger wording command (a ledger writer), not document text; kept (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "checks the mg_ledger wording command (a ledger writer), not document text; kept (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.mg_order_start_labels",
@@ -600,7 +600,7 @@
       ],
       "mutation_group": "planted roots in tests/ledger_cpp/start_labels/ (closed X06/T6 held, refusals of unknown label, duplicate and unknown id)",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.msvc_flags_guard",
@@ -611,7 +611,7 @@
       ],
       "mutation_group": "planted cases in tests/governance/msvc_flags_guard_test.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.no_round_wording",
@@ -623,7 +623,7 @@
       ],
       "mutation_group": "governance.no_round_wording_planted",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.no_round_wording_planted",
@@ -635,7 +635,7 @@
       ],
       "mutation_group": "governance.no_round_wording_planted",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.offline_probe_negative",
@@ -646,7 +646,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.offline_probe_selftest",
@@ -657,7 +657,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.oracle_independence",
@@ -668,7 +668,7 @@
       ],
       "mutation_group": "planted cases in tests/oracles/OracleIndependenceTest.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.owner_review",
@@ -681,7 +681,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.owner_scripts",
@@ -692,7 +692,7 @@
       ],
       "mutation_group": "governance.owner_scripts_selftest",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.owner_scripts_selftest",
@@ -703,7 +703,7 @@
       ],
       "mutation_group": "governance.owner_scripts_selftest",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.owner_walkthrough",
@@ -736,7 +736,7 @@
       ],
       "mutation_group": "governance.portable_math_calls_selftest",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.portable_math_calls_selftest",
@@ -747,7 +747,7 @@
       ],
       "mutation_group": "governance.portable_math_calls_selftest",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.protocol",
@@ -758,7 +758,7 @@
       ],
       "mutation_group": "governance.protocol_negative",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.protocol_negative",
@@ -769,7 +769,7 @@
       ],
       "mutation_group": "governance.protocol_negative",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.provider_privacy",
@@ -780,7 +780,7 @@
       ],
       "mutation_group": "governance.provider_privacy_negative",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.provider_privacy_negative",
@@ -791,7 +791,7 @@
       ],
       "mutation_group": "governance.provider_privacy_negative",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.qt_attribution",
@@ -802,7 +802,7 @@
       ],
       "mutation_group": "governance.qt_attribution",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.qt_forward_decl",
@@ -813,7 +813,7 @@
       ],
       "mutation_group": "governance.qt_forward_decl_negative",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.qt_forward_decl_negative",
@@ -824,7 +824,7 @@
       ],
       "mutation_group": "governance.qt_forward_decl_negative",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.qt_free_core",
@@ -835,7 +835,7 @@
       ],
       "mutation_group": "governance.qt_free_core_selftest",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.qt_free_core_selftest",
@@ -846,7 +846,7 @@
       ],
       "mutation_group": "governance.qt_free_core_selftest",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.qt_tests_headless",
@@ -858,7 +858,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.quality_gate",
@@ -869,7 +869,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.quality_gate_negative",
@@ -880,7 +880,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_agent_slot_cmake",
@@ -892,7 +892,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_agent_slot_refusals",
@@ -903,7 +903,7 @@
       ],
       "mutation_group": "planted cases in tests/r6/agent_slot/slot_refusals_test.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_auto_dependency_direction",
@@ -914,7 +914,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_bench_report_schema",
@@ -925,7 +925,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_boundary_engine_heldout",
@@ -937,7 +937,7 @@
       ],
       "mutation_group": "planted cases in tests/r6/boundary_melody/heldout_check.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_boundary_transition_heldout",
@@ -949,7 +949,7 @@
       ],
       "mutation_group": "planted cases in tests/r6/boundary_transitions/heldout_check.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_brief_robustness_selftest",
@@ -961,7 +961,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_bundle_canonical",
@@ -973,7 +973,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_bundle_verify",
@@ -985,7 +985,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_bundle_volatile_split",
@@ -997,7 +997,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_citations_cache_hashes",
@@ -1057,7 +1057,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_claim_table_rules",
@@ -1069,7 +1069,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_claim_table_rules_frozen",
@@ -1081,7 +1081,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_claim_table_weights",
@@ -1093,7 +1093,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_cleanroom_compare",
@@ -1105,7 +1105,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_cleanroom_planted_diff",
@@ -1117,7 +1117,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_cli_docs",
@@ -1140,7 +1140,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_cli_parity_planted",
@@ -1151,7 +1151,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_cli_reference_complete",
@@ -1164,7 +1164,7 @@
       ],
       "mutation_group": "planted cases in tests/r6/cli_reference/cli_reference_check.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_cli_reference_deterministic",
@@ -1176,7 +1176,7 @@
       ],
       "mutation_group": "planted cases in tests/r6/cli_reference/cli_reference_check.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_construct_levels_frozen",
@@ -1187,7 +1187,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_construct_stats",
@@ -1199,7 +1199,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_corpus_census",
@@ -1211,7 +1211,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_corpus_loader",
@@ -1223,7 +1223,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_critique_stored_corpus",
@@ -1235,7 +1235,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_critique_validation_set",
@@ -1247,7 +1247,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_deviation_planted",
@@ -1259,7 +1259,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_deviation_report",
@@ -1271,7 +1271,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_drift_clean",
@@ -1283,7 +1283,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_drift_planted",
@@ -1295,7 +1295,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_drift_unmarked",
@@ -1307,7 +1307,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_evidence_build_after_products",
@@ -1319,7 +1319,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_evidence_build_configurations",
@@ -1331,7 +1331,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_evidence_build_record",
@@ -1343,7 +1343,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_experiment_freeze",
@@ -1355,7 +1355,7 @@
       ],
       "mutation_group": "planted cases in tests/r6/operator/client/../scaffold/experiment_freeze.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_experiment_scaffold",
@@ -1367,7 +1367,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_experiment_script_lint",
@@ -1379,7 +1379,7 @@
       ],
       "mutation_group": "planted cases in tests/r6/operator/client/../scaffold/experiment_lint.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_family_holm_once",
@@ -1391,7 +1391,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_fault_set_manifest",
@@ -1402,7 +1402,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_fixture_manifest",
@@ -1414,7 +1414,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_fuzz_oracle_selftest",
@@ -1425,7 +1425,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_gate_known_flaky",
@@ -1436,7 +1436,7 @@
       ],
       "mutation_group": "planted cases in tests/r6/gate_workflow/known_flaky_test.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_gate_redact_home",
@@ -1447,7 +1447,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_gate_workflow_manifest_equal",
@@ -1458,7 +1458,7 @@
       ],
       "mutation_group": "planted cases in tests/r6/gate_workflow/manifest_equal_test.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_gate_workflow_resume",
@@ -1469,7 +1469,7 @@
       ],
       "mutation_group": "planted cases in tests/r6/gate_workflow/resume_test.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_generated_files_regenerated",
@@ -1480,7 +1480,7 @@
       ],
       "mutation_group": "planted cases in tests/r6/process/generated_files.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_holdout_after_freeze",
@@ -1492,7 +1492,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_holdout_sealed",
@@ -1504,7 +1504,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_holdout_unsealed",
@@ -1516,7 +1516,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_injection_corpus_manifest",
@@ -1528,7 +1528,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_install_without_python",
@@ -1540,7 +1540,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_journal_atomic",
@@ -1552,7 +1552,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_journal_kill_points",
@@ -1564,7 +1564,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_journal_kill_points_2",
@@ -1576,7 +1576,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_journal_kill_points_3",
@@ -1588,7 +1588,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_journal_kill_points_4",
@@ -1600,7 +1600,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_journal_kill_points_5",
@@ -1612,7 +1612,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_journal_kill_points_6",
@@ -1624,7 +1624,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_journal_kill_points_7",
@@ -1636,7 +1636,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_journal_kill_points_8",
@@ -1648,7 +1648,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_journal_reference",
@@ -1660,7 +1660,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_journal_resume",
@@ -1672,7 +1672,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_journal_torn_record",
@@ -1684,7 +1684,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_ledger_cpp_bind_diff",
@@ -1697,7 +1697,7 @@
       ],
       "mutation_group": "planted cases in tests/ledger_cpp/bind_diff.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_ledger_cpp_bind_start_failure",
@@ -1711,7 +1711,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_ledger_cpp_evidence_diff",
@@ -1724,7 +1724,7 @@
       ],
       "mutation_group": "planted cases in tests/ledger_cpp/reports_diff.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_ledger_cpp_lint_diff",
@@ -1737,7 +1737,7 @@
       ],
       "mutation_group": "planted cases in tests/ledger_cpp/ledger_cases.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_ledger_cpp_negative",
@@ -1750,7 +1750,7 @@
       ],
       "mutation_group": "planted cases in tests/ledger_cpp/negative.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_ledger_cpp_record_diff",
@@ -1763,7 +1763,7 @@
       ],
       "mutation_group": "planted cases in tests/ledger_cpp/ledger_cases.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_ledger_cpp_roundtrip",
@@ -1776,7 +1776,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_ledger_cpp_set_diff",
@@ -1789,7 +1789,7 @@
       ],
       "mutation_group": "planted cases in tests/ledger_cpp/ledger_cases.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_ledger_cpp_validate_diff",
@@ -1802,7 +1802,7 @@
       ],
       "mutation_group": "planted cases in tests/ledger_cpp/ledger_cases.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_ledger_lint",
@@ -1813,7 +1813,7 @@
       ],
       "mutation_group": "planted cases in tests/r6/process/ledger_lint.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_ledger_repath",
@@ -1824,7 +1824,7 @@
       ],
       "mutation_group": "planted cases in tests/r6/process/repath.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_lineage_chain",
@@ -1836,7 +1836,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_lineage_check",
@@ -1848,7 +1848,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_lineage_prov_schema",
@@ -1860,7 +1860,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_mcp_interop_structural",
@@ -1873,7 +1873,7 @@
       ],
       "mutation_group": "planted cases in tests/repo_check/r6-284/mcp_structural_driver.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_merge_order",
@@ -1884,7 +1884,7 @@
       ],
       "mutation_group": "planted cases in tests/r6/process/merge_order.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_metric_validity_table",
@@ -1895,7 +1895,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_mg_ledger_commands",
@@ -1908,7 +1908,7 @@
       ],
       "mutation_group": "planted cases in tests/ledger_cpp/ledger_cases.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_mgl_diag_registry_fresh",
@@ -1919,7 +1919,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_mgl_grammar_diff",
@@ -1930,7 +1930,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_mgl_grammar_fresh",
@@ -1941,7 +1941,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_mgl_mine_diagnostics",
@@ -1953,7 +1953,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_mgl_mine_diagnostics_redaction",
@@ -1965,7 +1965,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_model_ref_single_source",
@@ -1978,7 +1978,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_mtmm_stats",
@@ -1990,7 +1990,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_multikey_redaction",
@@ -2001,7 +2001,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_multiplicity_claim_families",
@@ -2013,7 +2013,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_multiplicity_registry",
@@ -2025,7 +2025,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_multiplicity_unregistered_refused",
@@ -2037,7 +2037,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_multiverse",
@@ -2049,7 +2049,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_musicxml_xsd_skip_reason",
@@ -2060,7 +2060,7 @@
       ],
       "mutation_group": "planted cases in tests/cmake/musicxml_xsd_skip_reason_check.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_no_python_tooling",
@@ -2071,7 +2071,7 @@
       ],
       "mutation_group": "governance.r6_no_python_tooling_selftest",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_no_python_tooling_selftest",
@@ -2082,7 +2082,7 @@
       ],
       "mutation_group": "governance.r6_no_python_tooling_selftest",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_null_wording",
@@ -2106,7 +2106,7 @@
       ],
       "mutation_group": "planted cases in tests/r6/operator/wrapper/wrapper_clock.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_operator_exit_codes",
@@ -2118,7 +2118,7 @@
       ],
       "mutation_group": "planted cases in tests/r6/operator/wrapper/exit_codes.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_operator_replay_detects",
@@ -2130,7 +2130,7 @@
       ],
       "mutation_group": "planted cases in tests/r6/operator/replay/replay_detects.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_operator_replay_identity",
@@ -2142,7 +2142,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_operator_skills_commands",
@@ -2154,7 +2154,7 @@
       ],
       "mutation_group": "planted cases in tests/r6/operator/skills/skills_commands.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_operator_skills_cover",
@@ -2166,7 +2166,7 @@
       ],
       "mutation_group": "planted cases in tests/r6/operator/skills/skills_cover.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_operator_skills_lint",
@@ -2178,7 +2178,7 @@
       ],
       "mutation_group": "planted cases in tests/r6/operator/skills/skills_lint.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_operator_transcript_chain",
@@ -2190,7 +2190,7 @@
       ],
       "mutation_group": "planted cases in tests/r6/operator/transcript/transcript_chain.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_operator_transcript_dirty",
@@ -2202,7 +2202,7 @@
       ],
       "mutation_group": "planted cases in tests/r6/operator/transcript/transcript_dirty.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_operator_transcript_redaction",
@@ -2214,7 +2214,7 @@
       ],
       "mutation_group": "planted cases in tests/r6/operator/transcript/transcript_redaction.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_operator_transcript_schema",
@@ -2226,7 +2226,7 @@
       ],
       "mutation_group": "planted cases in tests/r6/operator/transcript/transcript_schema.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_operator_wrapper_schema",
@@ -2238,7 +2238,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_operator_wrapper_table",
@@ -2250,7 +2250,7 @@
       ],
       "mutation_group": "planted cases in tests/r6/operator/wrapper/wrapper_table.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_oracle_metric_family_parity",
@@ -2261,7 +2261,7 @@
       ],
       "mutation_group": "planted cases in tests/oracles/metric_family/MetricFamilyOracle.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_oracle_smf_parity",
@@ -2272,7 +2272,7 @@
       ],
       "mutation_group": "planted cases in tests/oracles/fileformat/OracleSmfParity.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_oracle_stats_parity",
@@ -2283,7 +2283,7 @@
       ],
       "mutation_group": "planted cases in tests/oracles/stats/StatsParity.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_order_profiles_frozen",
@@ -2295,7 +2295,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_owner_tools_cmake",
@@ -2306,7 +2306,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_paraphrase_set",
@@ -2318,7 +2318,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_paraphrase_targets",
@@ -2330,7 +2330,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_paraphrase_typology",
@@ -2342,7 +2342,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_perf_runner_cmake",
@@ -2353,7 +2353,7 @@
       ],
       "mutation_group": "planted cases in tests/repo_check/drivers/r6-288-perf-runners.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_pin_manifest",
@@ -2366,7 +2366,7 @@
       ],
       "mutation_group": "planted cases in tests/repo_check/r6-284/pin_manifest_driver.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_pipeline_not_run",
@@ -2378,7 +2378,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_pipeline_order",
@@ -2390,7 +2390,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_pipeline_plan",
@@ -2402,7 +2402,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_pipeline_reuse",
@@ -2414,7 +2414,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_premerge_freshness",
@@ -2425,7 +2425,7 @@
       ],
       "mutation_group": "planted cases in tests/r6/process/premerge_freshness.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_readme_status",
@@ -2448,7 +2448,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_release_reuse",
@@ -2460,7 +2460,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_release_verify",
@@ -2472,7 +2472,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_repin_cause",
@@ -2485,7 +2485,7 @@
       ],
       "mutation_group": "planted cases in tests/repo_check/r6-284/repin_cause_driver.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_repo_check_batch_parity",
@@ -2496,7 +2496,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_repo_check_helpers",
@@ -2507,7 +2507,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_reproduce_planted_difference",
@@ -2519,7 +2519,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_reproduce_rebuilds",
@@ -2531,7 +2531,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_reproduce_timing_tolerated",
@@ -2543,7 +2543,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_reproduce_wrong_build",
@@ -2555,7 +2555,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_results_registry",
@@ -2567,7 +2567,7 @@
       ],
       "mutation_group": "planted cases in tests/r6/paper/verdicts/results_registry.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_retired_checks_recorded",
@@ -2578,7 +2578,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_role_subset_census",
@@ -2590,7 +2590,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_runner",
@@ -2602,7 +2602,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_runner_bin_root",
@@ -2614,7 +2614,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_runner_method_gate",
@@ -2626,7 +2626,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_runner_null_report",
@@ -2638,7 +2638,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_runner_raw_p_only",
@@ -2650,7 +2650,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_runner_refuses_changed_hash",
@@ -2662,7 +2662,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_runner_refuses_unvalidated_method",
@@ -2674,7 +2674,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_runner_wrong_build",
@@ -2686,7 +2686,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_seam_contract_frozen",
@@ -2698,7 +2698,7 @@
       ],
       "mutation_group": "planted cases in tests/r6/seams/seam_contract_frozen.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_selfcheck_planted",
@@ -2710,7 +2710,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_selfcheck_postflight",
@@ -2722,7 +2722,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_selfcheck_preflight",
@@ -2734,7 +2734,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_spec_frozen_at_gate",
@@ -2745,7 +2745,7 @@
       ],
       "mutation_group": "planted cases in tests/r6/process/spec_frozen.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_stats_cluster_bootstrap_sim",
@@ -2757,7 +2757,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_stats_effects",
@@ -2769,7 +2769,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_stats_parity",
@@ -2781,7 +2781,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_stats_parity_native",
@@ -2804,7 +2804,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_stats_reference_values",
@@ -2816,7 +2816,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_stats_tost",
@@ -2828,7 +2828,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_studio_action_audit",
@@ -2840,7 +2840,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_studio_catalog_covers_entries",
@@ -2851,7 +2851,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_studio_catalog_docs",
@@ -2875,7 +2875,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_studio_client_catalog",
@@ -2888,7 +2888,7 @@
       ],
       "mutation_group": "planted cases in tests/r6/operator/client/../client/client_catalog.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_studio_client_schema",
@@ -2900,7 +2900,7 @@
       ],
       "mutation_group": "planted cases in tests/r6/operator/client/../client/client_schema.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_style_band_sources",
@@ -2912,7 +2912,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_tables_all_outcomes",
@@ -2924,7 +2924,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_tables_deterministic",
@@ -2936,7 +2936,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_tables_render",
@@ -2948,7 +2948,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_test_honesty",
@@ -2960,7 +2960,7 @@
       ],
       "mutation_group": "planted cases in tests/r6/end_user_paths/test_honesty.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_test_lists_per_area",
@@ -2971,7 +2971,7 @@
       ],
       "mutation_group": "planted cases in tests/r6/process/test_lists_per_area.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_theory_definitions_frozen",
@@ -2983,7 +2983,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_theory_definitions_v2",
@@ -2995,7 +2995,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_theory_fixtures_manifest",
@@ -3007,7 +3007,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_theory_reference",
@@ -3019,7 +3019,7 @@
       ],
       "mutation_group": "governance.r6_theory_reference_selftest",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_theory_reference_frozen",
@@ -3031,7 +3031,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_theory_reference_selftest",
@@ -3043,7 +3043,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_tooling_portable",
@@ -3054,7 +3054,7 @@
       ],
       "mutation_group": "governance.r6_tooling_portable_selftest",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_tooling_portable_selftest",
@@ -3065,7 +3065,7 @@
       ],
       "mutation_group": "governance.r6_tooling_portable_selftest",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_update_goldens_report",
@@ -3078,7 +3078,7 @@
       ],
       "mutation_group": "planted cases in tests/repo_check/r6-284/update_goldens_driver.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r6_validity_cards_cite_results",
@@ -3090,7 +3090,7 @@
       ],
       "mutation_group": "planted cases in tests/r6/paper/verdicts/validity_cards.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r7_build_record_parity",
@@ -3102,7 +3102,7 @@
       ],
       "mutation_group": "planted cases in tests/evidence/build_record/build_record.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r7_cmake_scripts_portable",
@@ -3114,7 +3114,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r7_corpus_single_reader",
@@ -3126,7 +3126,7 @@
       ],
       "mutation_group": "planted cases in tests/governance/portability/corpus_single_reader_test.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r7_equivalence_report",
@@ -3138,7 +3138,7 @@
       ],
       "mutation_group": "planted cases in tests/governance/portability/equivalence_report_test.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r7_evidence_no_qt",
@@ -3150,7 +3150,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r7_experiment_scripts",
@@ -3162,7 +3162,7 @@
       ],
       "mutation_group": "planted cases in tests/governance/portability/experiment_scripts_test.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r7_fixture_regeneration",
@@ -3174,7 +3174,7 @@
       ],
       "mutation_group": "planted cases in tests/r6/runner/fixture_regeneration.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r7_fp_flags",
@@ -3186,7 +3186,7 @@
       ],
       "mutation_group": "planted cases in tests/governance/portability/fp_flags_test.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r7_freeze_parity",
@@ -3198,7 +3198,7 @@
       ],
       "mutation_group": "planted cases in tests/evidence/freeze/freeze.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r7_generator_independence",
@@ -3210,7 +3210,7 @@
       ],
       "mutation_group": "planted cases in tests/governance/r7_generator_independence.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r7_harness_mutation_driver",
@@ -3222,7 +3222,7 @@
       ],
       "mutation_group": "planted cases in tests/governance/portability/harness_mutation_driver_test.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r7_linux_dev_only",
@@ -3234,7 +3234,7 @@
       ],
       "mutation_group": "planted cases in tests/governance/portability/linux_dev_only_test.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r7_linux_presets",
@@ -3246,7 +3246,7 @@
       ],
       "mutation_group": "planted cases in tests/governance/portability/linux_presets_test.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r7_no_duplicate_checks",
@@ -3258,7 +3258,7 @@
       ],
       "mutation_group": "planted cases in tests/governance/portability/no_duplicate_checks_test.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r7_recorded_archives",
@@ -3270,7 +3270,7 @@
       ],
       "mutation_group": "planted cases in tests/r6/r7/recorded_archives_check.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r7_recorded_inputs_no_peek",
@@ -3282,7 +3282,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r7_repo_check_portable",
@@ -3294,7 +3294,7 @@
       ],
       "mutation_group": "planted cases in tests/governance/portability/repo_check_portable_test.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r7_residual_python",
@@ -3306,7 +3306,7 @@
       ],
       "mutation_group": "planted cases in tests/r6/runner/residual_python.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r7_runner_parity",
@@ -3318,7 +3318,7 @@
       ],
       "mutation_group": "planted cases in tests/evidence/runner/runner.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r7_skills_executables",
@@ -3330,7 +3330,7 @@
       ],
       "mutation_group": "planted cases in tests/r6/operator/skills/skills_executables.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r7_source_bytes",
@@ -3341,7 +3341,7 @@
       ],
       "mutation_group": "governance.r7_source_bytes_selftest",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r7_source_bytes_selftest",
@@ -3352,7 +3352,7 @@
       ],
       "mutation_group": "governance.r7_source_bytes_selftest",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r7_stats_binding",
@@ -3364,7 +3364,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r7_stats_no_std_distributions",
@@ -3376,7 +3376,7 @@
       ],
       "mutation_group": "planted cases in tests/r6/stats/r7/no_std_distributions.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r7_test_oracle_allowlist",
@@ -3388,7 +3388,7 @@
       ],
       "mutation_group": "planted cases in tests/governance/portability/test_oracle_allowlist.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r7_tests_no_holdout_names",
@@ -3400,7 +3400,7 @@
       ],
       "mutation_group": "planted cases in tests/governance/portability/tests_no_holdout_names.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r7_thin_wrappers",
@@ -3412,7 +3412,7 @@
       ],
       "mutation_group": "planted cases in tests/governance/portability/thin_wrappers_test.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r7_windows_only_labels",
@@ -3424,7 +3424,7 @@
       ],
       "mutation_group": "planted cases in tests/governance/portability/windows_only_labels_test.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r8_authority_matrix",
@@ -3435,7 +3435,7 @@
       ],
       "mutation_group": "governance.r8_authority_matrix_selftest",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r8_authority_matrix_selftest",
@@ -3446,7 +3446,7 @@
       ],
       "mutation_group": "governance.r8_authority_matrix_selftest",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r8_baseline_fixture",
@@ -3534,7 +3534,7 @@
       ],
       "mutation_group": "planted per-reason difference in tests/r6/paper/citations/rule_parity.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r8_coverage_denominator_selftest",
@@ -3590,7 +3590,7 @@
       ],
       "mutation_group": "governance.r8_dispositions_selftest",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r8_dispositions_selftest",
@@ -3601,7 +3601,7 @@
       ],
       "mutation_group": "governance.r8_dispositions_selftest",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r8_docs_count_live",
@@ -3612,7 +3612,7 @@
       ],
       "mutation_group": "governance.r8_docs_count_selftest",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r8_docs_count_selftest",
@@ -3623,7 +3623,7 @@
       ],
       "mutation_group": "planted cases in tools/repo_check/checks/docs_count.cpp (self-test)",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r8_docs_spec_absence_fixture",
@@ -3634,7 +3634,7 @@
       ],
       "mutation_group": "planted present spec and made-up commit in tests/governance/repo_structure/docs_spec_absence.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r8_e07_mutation_groups",
@@ -3657,7 +3657,7 @@
       ],
       "mutation_group": "the checks of tests/governance/repo_structure/extended_tier.cmake fail on the real build when a comparison test or a default preset is not tiered (no planted project; the real presets file and test list are the inputs)",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r8_fault_map",
@@ -3690,7 +3690,7 @@
       ],
       "mutation_group": "governance.r8_freeze_pass_selftest",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r8_freeze_pass_selftest",
@@ -3701,7 +3701,7 @@
       ],
       "mutation_group": "governance.r8_freeze_pass_selftest",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r8_generated_out_of_docs",
@@ -3712,7 +3712,7 @@
       ],
       "mutation_group": "governance.r8_generated_out_of_docs_selftest",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r8_generated_out_of_docs_selftest",
@@ -3723,7 +3723,7 @@
       ],
       "mutation_group": "planted cases in tools/repo_check/checks/generated_out_of_docs.cpp (self-test)",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r8_integration_allowed_paths",
@@ -3735,7 +3735,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r8_integration_cherry_picks",
@@ -3747,7 +3747,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r8_integration_ref_drift",
@@ -3759,7 +3759,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r8_later_id_ordering",
@@ -3772,7 +3772,7 @@
       ],
       "mutation_group": "planted cases in tests/ledger_cpp/planning/later_id.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r8_ledger_backlog",
@@ -3785,7 +3785,7 @@
       ],
       "mutation_group": "planted cases in tests/ledger_cpp/planning/backlog.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r8_ledger_four_digit",
@@ -3798,7 +3798,7 @@
       ],
       "mutation_group": "planted cases in tests/ledger_cpp/four_digit.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r8_ledger_roundtrip",
@@ -3811,7 +3811,7 @@
       ],
       "mutation_group": "planted cases in tests/ledger_cpp/planning/roundtrip_old.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r8_ledger_stale",
@@ -3824,7 +3824,7 @@
       ],
       "mutation_group": "planted cases in tests/ledger_cpp/planning/stale.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r8_loc_census",
@@ -3857,7 +3857,7 @@
       ],
       "mutation_group": "governance.r8_manuscript_markers_selftest",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r8_manuscript_markers_selftest",
@@ -3868,7 +3868,7 @@
       ],
       "mutation_group": "planted cases in tools/repo_check/checks/manuscript_markers.cpp (self-test)",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r8_mgid_unit",
@@ -3881,7 +3881,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r8_module_edges",
@@ -3914,7 +3914,7 @@
       ],
       "mutation_group": "governance.r8_moved_paths_unread_selftest",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r8_moved_paths_unread_selftest",
@@ -3925,7 +3925,7 @@
       ],
       "mutation_group": "planted cases in tools/repo_check/checks/moved_paths_unread.cpp (self-test)",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r8_musical_baseline",
@@ -3969,7 +3969,7 @@
       ],
       "mutation_group": "governance.r8_no_python_selftest",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r8_oracle_contamination",
@@ -3993,7 +3993,7 @@
       ],
       "mutation_group": "planted cases in tests/governance/repo_structure/oracle_isolation.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r8_python_census",
@@ -4048,7 +4048,7 @@
       ],
       "mutation_group": "governance.r8_reader_docs_reads_selftest",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r8_reader_docs_reads_selftest",
@@ -4059,7 +4059,7 @@
       ],
       "mutation_group": "governance.r8_reader_docs_reads_selftest",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r8_recorded_history",
@@ -4191,7 +4191,7 @@
       ],
       "mutation_group": "governance.r8_reproduce_rules_readers_selftest",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r8_reproduce_rules_readers_selftest",
@@ -4202,7 +4202,7 @@
       ],
       "mutation_group": "planted cases in tools/repo_check/checks/reproduce_rules_readers.cpp (self-test)",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r8_resources_digests",
@@ -4213,7 +4213,7 @@
       ],
       "mutation_group": "governance.r8_resources_manifest",
       "disposition": "keep",
-      "reason": "protects a build invariant (embedded product bytes); new in Round 8 (MG-1018)"
+      "reason": "protects a build invariant (embedded product bytes); new in the refactor plan (MG-1018)"
     },
     {
       "test": "governance.r8_resources_manifest",
@@ -4224,7 +4224,7 @@
       ],
       "mutation_group": "governance.r8_resources_manifest",
       "disposition": "keep",
-      "reason": "protects a build invariant (no partial or silent resource registration); planted cases are its own mutants; new in Round 8 (MG-1018)"
+      "reason": "protects a build invariant (no partial or silent resource registration); planted cases are its own mutants; new in the refactor plan (MG-1018)"
     },
     {
       "test": "governance.r8_retirement",
@@ -4236,7 +4236,7 @@
       ],
       "mutation_group": "planted cases of the same policy in governance.r8_retirement_selftest (tools/repo_check/checks/retirement.cpp)",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r8_retirement_selftest",
@@ -4248,7 +4248,7 @@
       ],
       "mutation_group": "planted cases in tools/repo_check/checks/retirement.cpp",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r8_retirement_tl009",
@@ -4260,7 +4260,7 @@
       ],
       "mutation_group": "planted tables in tests/governance/repo_structure/retirement_tl009.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r8_run_honesty",
@@ -4272,7 +4272,7 @@
       ],
       "mutation_group": "governance.r8_run_honesty_selftest",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r8_run_honesty_selftest",
@@ -4283,7 +4283,7 @@
       ],
       "mutation_group": "governance.r8_run_honesty_selftest",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r8_serial_locks_b",
@@ -4295,7 +4295,7 @@
       ],
       "mutation_group": "a planted listing in which a multiplicity part holds another lock must be refused; a planted listing back on RUN_SERIAL must pass",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r8_source_paths",
@@ -4330,7 +4330,7 @@
       ],
       "mutation_group": "planted cases in tests/ledger_cpp/spec_history/citation.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r8_spec_history_missing",
@@ -4343,7 +4343,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r8_spec_history_shallow",
@@ -4356,7 +4356,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r8_spec_history_squash",
@@ -4369,7 +4369,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r8_spec_lifecycle_delete",
@@ -4382,7 +4382,7 @@
       ],
       "mutation_group": "planted cases in tests/ledger_cpp/spec_lifecycle/delete.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r8_spec_lifecycle_merge",
@@ -4395,7 +4395,7 @@
       ],
       "mutation_group": "planted cases in tests/ledger_cpp/spec_lifecycle/merge.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r8_spec_lifecycle_refusal",
@@ -4408,7 +4408,7 @@
       ],
       "mutation_group": "planted cases in tests/ledger_cpp/spec_lifecycle/refusal.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r8_spec_readers",
@@ -4419,7 +4419,7 @@
       ],
       "mutation_group": "governance.r8_spec_readers_selftest",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r8_spec_readers_selftest",
@@ -4430,7 +4430,7 @@
       ],
       "mutation_group": "governance.r8_spec_readers_selftest",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r8_stats_oracle_coverage",
@@ -4465,7 +4465,7 @@
       ],
       "mutation_group": "planted cases in tests/ledger_cpp/planning/status_accounting.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r8_style_band_pinned",
@@ -4474,9 +4474,9 @@
         "gate",
         "ci"
       ],
-      "mutation_group": "planted changed byte in tests/repo_check/r8/style_band_pinned.cmake and the planted/lit-pin self-test case",
+      "mutation_group": "planted changed byte in tests/repo_check/style_band_pinned.cmake and the planted/lit-pin self-test case",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r8_test_census",
@@ -4597,7 +4597,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.release_docs",
@@ -4630,7 +4630,7 @@
       ],
       "mutation_group": "governance.release_readiness_negative",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.release_readiness_negative",
@@ -4641,7 +4641,7 @@
       ],
       "mutation_group": "governance.release_readiness_negative",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.removed_pages_in_history",
@@ -4762,7 +4762,7 @@
       ],
       "mutation_group": "governance.research_register",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.research_rules_sources",
@@ -4786,7 +4786,7 @@
       ],
       "mutation_group": "planted cases in tests/ledger_cpp/ledger_cases.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.round4_accessibility_gate",
@@ -4797,7 +4797,7 @@
       ],
       "mutation_group": "governance.round4_accessibility_gate_negative",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.round4_accessibility_gate_negative",
@@ -4808,7 +4808,7 @@
       ],
       "mutation_group": "governance.round4_accessibility_gate_negative",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.round5_journey_record_hygiene",
@@ -4819,7 +4819,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.round6_amend_sequence",
@@ -4832,7 +4832,7 @@
       ],
       "mutation_group": "planted cases in tests/ledger_cpp/ledger_cases.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.round6_bootstrap",
@@ -4843,7 +4843,7 @@
       ],
       "mutation_group": "planted cases in tests/ledger_cpp/round_diff.cmake",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.round6_migration",
@@ -4854,7 +4854,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.round_wording_inventory",
@@ -4866,7 +4866,7 @@
       ],
       "mutation_group": "governance.round_wording_inventory",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.sbom",
@@ -4877,7 +4877,7 @@
       ],
       "mutation_group": "governance.sbom",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.screenshot_inventory",
@@ -4888,7 +4888,7 @@
       ],
       "mutation_group": "governance.screenshot_inventory_selftest",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.screenshot_inventory_selftest",
@@ -4899,7 +4899,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.source_register_duplicates",
@@ -4911,7 +4911,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.source_register_negative",
@@ -4923,7 +4923,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.temp_cleanup",
@@ -4934,7 +4934,7 @@
       ],
       "mutation_group": "governance.temp_cleanup_selftest",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.temp_cleanup_selftest",
@@ -4945,7 +4945,7 @@
       ],
       "mutation_group": "governance.temp_cleanup_selftest",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.temp_leak",
@@ -4957,7 +4957,7 @@
       ],
       "mutation_group": "governance.temp_leak_selftest",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.temp_leak_extended",
@@ -4969,7 +4969,7 @@
       ],
       "mutation_group": "governance.temp_leak_selftest",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.temp_leak_selftest",
@@ -4981,7 +4981,7 @@
       ],
       "mutation_group": "governance.temp_leak_selftest",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.test_audit_complete",
@@ -4993,7 +4993,7 @@
       ],
       "mutation_group": "16 planted cases in tests/governance/repo_structure/test_audit/ (missing and duplicate pair, duplicate id, empty column, unsigned, bad disposition and sign-off, missing dispositions row, unknown tier id)",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.test_audit_selftest",
@@ -5005,7 +5005,7 @@
       ],
       "mutation_group": "its own self-test cases",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.threat_model",
@@ -5016,7 +5016,7 @@
       ],
       "mutation_group": "governance.threat_model_negative",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.threat_model_negative",
@@ -5027,7 +5027,7 @@
       ],
       "mutation_group": "governance.threat_model_negative",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.workspace_access",
@@ -5038,7 +5038,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.workspace_access_negative",
@@ -5049,7 +5049,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.workspace_access_negative_sql",
@@ -5060,7 +5060,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.workspace_adr",
@@ -5071,7 +5071,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.workspace_adr_negative",
@@ -5082,7 +5082,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.workspace_envelope_oracle",
@@ -5093,7 +5093,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.workspace_fault_oracle",
@@ -5104,7 +5104,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.workspace_schema_oracle",
@@ -5115,7 +5115,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.workspace_sqlite_oracle",
@@ -5126,7 +5126,7 @@
       ],
       "mutation_group": "none",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.workspace_sqlite_oracle_native",

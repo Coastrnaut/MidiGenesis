@@ -1,4 +1,4 @@
-// MG-687 (R6-019): all-voices fingerprints. Voice split rules (duplicate pitch, zero duration, varying counts, the 8+8
+// MG-687: all-voices fingerprints. Voice split rules (duplicate pitch, zero duration, varying counts, the 8+8
 // cap, identical lines once); the default (top) fingerprint equals a frozen copy of the pre-feature skyline rule on the 24
 // MG-675 golden input songs (units, occurrence track/start/end/note ids); all mode is a superset of top mode; one note
 // per onset gives equal fingerprints in both modes; a shared accompaniment under different top lines is more similar in

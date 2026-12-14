@@ -1,6 +1,6 @@
-# MG-752 (R6-196): the scripted, non-LLM session driver. mg_drv_session(<name>) performs what a research session does
+# MG-752: the scripted, non-LLM session driver. mg_drv_session(<name>) performs what a research session does
 # with the scaffold, in the scratch root ${R} of scaffold_common.cmake: `op new-experiment`, fill the draft
-# preregistration, list two fixtures (an R6-004 song and the mock provider script), extend run.py with one call on the
+# preregistration, list two fixtures (an plan item 004 song and the mock provider script), extend run.py with one call on the
 # mock provider, `op freeze`, then the runner's `--entry` run on the build's midigenesis_ws (BIN). Sets DRV_RUN_CODE.
 function(mg_drv_session name)
     mg_sc_op(n new-experiment ${name})

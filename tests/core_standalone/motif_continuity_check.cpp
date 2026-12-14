@@ -1,4 +1,4 @@
-// Qt-free motif continuity and constraint conflict check (MG-1062, Round 8 F15-b): links only mg_core.
+// Qt-free motif continuity and constraint conflict check (MG-1062, the refactor plan F15-b): links only mg_core.
 // The motif oracle below is written from the spec (FR-003), not from src/generators/motif_context.cpp: it reads notes
 // only, never the report.
 // US1: a 4-note hook in bar 1; bars 2-3 regenerated with the context arm and motif: the first 4 in-region notes carry the

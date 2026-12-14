@@ -1,4 +1,4 @@
-# Job driver of batch R6-277 (MG-853); run as `cmake -P`. It runs the product programs a documentation check asks for
+# Job driver of batch plan item 277 (MG-853); run as `cmake -P`. It runs the product programs a documentation check asks for
 # (documented command examples, count queries, generated pages, sample regeneration, MGL example validation), because
 # mg_repo_check itself starts no process (MG-836). Protocol: tools/repo_check/checks/doc_jobs.h.
 # Inputs: MG_RC_EXE (mg_repo_check), MG_RC_CHECK (subcommand), MG_RC_ROOT (repository root), MG_RC_WORK (scratch folder,

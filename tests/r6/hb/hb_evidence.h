@@ -1,4 +1,4 @@
-// MG-970 (Round 7 HB): shared test code of the converted evidence-pipeline harnesses (MG-970..MG-973).
+// MG-970 (the platform plan HB): shared test code of the converted evidence-pipeline harnesses (MG-970..MG-973).
 // Runs `mg_evidence` as a subprocess (T4) and reads its JSON stdout with the HA test-only JSON reader; never includes or
 // links mg_evidence code (T1). Contract: specs/970-mg-970-convert-bundle-cleanroom-selfcheck/contracts/hb-common.md.
 // Product-free: standard library, OS process API (through tests/harness) and tests/harness headers only.

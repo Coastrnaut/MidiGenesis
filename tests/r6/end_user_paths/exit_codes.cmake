@@ -1,4 +1,4 @@
-# MG-835 (R6-259, RP-178 F7-01): the documented exit codes of the CLI error paths (docs/cli/README.md: 2 usage, 3 I/O,
+# MG-835 (plan item 259, RP-178 F7-01): the documented exit codes of the CLI error paths (docs/cli/README.md: 2 usage, 3 I/O,
 # 4 parse, 5 validation), one table for the nine converted tests and cli.r6_exit_codes_exact.
 #   cmake -DCLI=<midigenesis> -DWORK=<dir> -DCASE=<name> [-DPLANT_CODE=<n>] -P exit_codes.cmake   one case (test cli.<name>)
 #   cmake -DCLI=<midigenesis> -DWORK=<dir> -P exit_codes.cmake                                    every case plus a plant

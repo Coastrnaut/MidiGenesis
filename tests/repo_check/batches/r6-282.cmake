@@ -1,4 +1,4 @@
-# Batch R6-282 (MG-857): release tools, the offline probe and the release readiness gate; parity record
+# Batch plan item 282 (MG-857): release tools, the offline probe and the release readiness gate; parity record
 # tests/repo_check/parity/r6-282.json. The old registrations lived in tests/regression/CMakeLists.txt,
 # tests/online_offer.cmake and tests/governance/CMakeLists.txt; names, pass expressions, conditions and timeouts are
 # kept. The full offline release regression is cmake/release_regression.cmake (opt-in, was scripts/release_regression.ps1).

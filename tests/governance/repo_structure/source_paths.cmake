@@ -1,4 +1,4 @@
-# MG-1029 (R8F09-AC05): no build, test or tool file names a source path of a moved subsystem that no longer exists.
+# MG-1029 (refactor group F09-AC05): no build, test or tool file names a source path of a moved subsystem that no longer exists.
 # Scans the text files of cmake/, tools/, tests/, scripts/, .github/ and every CMakeLists.txt for references
 # src/<subsystem>/... (SUBSYSTEMS, default analysis;ai;midi;export and, from MG-1030, generators;orchestration;cli;mcp)
 # that end in .cpp or .h or contain '*'.

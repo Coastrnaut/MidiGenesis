@@ -1,4 +1,4 @@
-# ux.inventory_drift driver (batch R6-268, MG-844; was the process part of scripts/ux_inventory.py).
+# ux.inventory_drift driver (batch plan item 268, MG-844; was the process part of scripts/ux_inventory.py).
 # Runs the studio enumeration tool (mg_studio_tests ux_inventory) offscreen without the developer API key variable,
 # then hands the live JSON files to `mg_repo_check ux-inventory`, which merges, renders and compares them.
 #   cmake -DMODE=check|generate|screenshots -DTOOL=<mg_studio_tests> -DREPO_CHECK=<mg_repo_check>

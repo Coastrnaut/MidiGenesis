@@ -1,4 +1,4 @@
-// MG-973 (Round 7 HB): decimal text helpers on digit strings only (no binary floating point, no product formatter):
+// MG-973 (the platform plan HB): decimal text helpers on digit strings only (no binary floating point, no product formatter):
 // half-even rounding of a decimal spelling to n places, and the `format(x, ".6g")` rendering the claim-table weights
 // test compares, applied to the shortest decimal spelling a JSON file holds.
 #pragma once

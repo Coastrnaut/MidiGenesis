@@ -1,4 +1,4 @@
-# Round 7 M9 entry migration (MG-931 E06; shared design specs/930-mg-930-migrate-e02-to-cli/research.md). Included from
+# the platform plan M9 entry migration (MG-931 E06; shared design specs/930-mg-930-migrate-e02-to-cli/research.md). Included from
 # tests/evidence/entries/CMakeLists.txt (same directory scope as tests/r6/experiments.cmake).
 #
 # B2 (D6): the old E06 test loads the pre-migration analysis from an oracle export of scripts/experiments/e06 at main

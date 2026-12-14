@@ -1,4 +1,4 @@
-// MG-831 (R6-255, RP-178 F4-04): the published model reference (tests/resources/generated/reference/mgl/model-reference.md, the language description sent
+// MG-831 (plan item 255, RP-178 F4-04): the published model reference (tests/resources/generated/reference/mgl/model-reference.md, the language description sent
 // to Claude and Qwen) equals the generated one, states that pickup notes are written with PATCH on bar 0 (and the
 // mgl.compile.pickup_empty warning), and its pickup_melody example as printed in the doc compiles with a note before the
 // first downbeat. mg_core only (Qt-free), offline.

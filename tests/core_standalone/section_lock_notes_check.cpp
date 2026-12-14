@@ -1,4 +1,4 @@
-// Qt-free locked-section material check (MG-202 FR-006, Round 5 lock-enforcement fix): links only mg_core and runs in
+// Qt-free locked-section material check (MG-202 FR-006, the album plan lock-enforcement fix): links only mg_core and runs in
 // every preset incl. core-only. A locked section protects its Section record AND the material inside its bar range on
 // every track: notes whose sounding interval [start, start + max(duration, 1)) overlaps
 // [barToTick(startBar), barToTick(startBar + bars)), controller events with a tick inside the range and chords whose
