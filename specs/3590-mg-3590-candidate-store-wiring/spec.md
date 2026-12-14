@@ -28,7 +28,15 @@ events once ... Require one approved child and exact undo"; "Engines work on cop
 
 ## Clarifications
 
-(none yet)
+### Session 2026-12-14
+
+Answered with the recommended option (autonomous run; reversible lead defaults).
+
+- Q: Where are the new candidate records saved: a second store, or the existing workspace candidate storage? → A: The existing MG-363 workspace candidate storage (the one durable store), with the MG-3578 record added as a versioned record (`mg.candidate/2`); `mg.candidate/1` records still read and are listed as legacy. No second store.
+- Q: Does MCP gain a tool that applies a candidate to the song? → A: No. MCP keeps create, list and discard; applying is the person's action in the studio (or the existing merge path when the person started the server with `--grant-merge`). The MCP tool count is unchanged.
+- Q: Is the theme clone made automatically or by an explicit action? → A: Automatically, when a motif edit is scoped to one cell of a shared theme; the clone is part of the candidate's result (not the song) and the preview says "theme cloned for <track>/<section>".
+- Q: What do autonomous runs leave behind? → A: Each kept step is a candidate on the run's draft branch; the main branch is unchanged until the person promotes; promotion records the person as approver (existing refusal `orch.auto.promotion_refused` stays).
+
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -92,8 +100,8 @@ grant.
    and the record fields of US1 scenario 1.
 2. **Given** a candidate, **When** `candidate.list` is called, **Then** it is listed with its record and approval state.
 3. **Given** a reserved or approved candidate, **When** `candidate.discard` is called, **Then** `candidate.approved`.
-4. **Given** an AI caller without the grant, **When** merge, promote or apply-to-song is called, **Then**
-   `mcp.tool.host_control_closed` and the song is unchanged.
+4. **Given** an AI caller without the grant, **When** merge or promote is called, **Then**
+   `mcp.tool.host_control_closed` and the song is unchanged; MCP has no tool that applies a candidate to the song.
 
 ---
 
@@ -164,6 +172,10 @@ only by the person's action.
   MG-3577 clone refusals are shown as named codes and stage nothing.
 - **FR-010**: Autonomous runs MUST stage candidates or draft-branch versions only; promotion and merge into the main
   branch MUST require the person's action and be recorded with the person as approver.
+- **FR-012**: Candidate records MUST be saved in the existing workspace candidate storage as `mg.candidate/2`; no second
+  store is added.
+- **FR-013**: A motif edit scoped to one cell of a shared theme MUST clone the theme inside the candidate's result
+  automatically and name the clone in the preview; the song is unchanged until Apply.
 - **FR-011**: Existing projects without candidate records MUST open unchanged; the older MG-363 candidates MUST still be
   listed (read-only, marked "legacy").
 
