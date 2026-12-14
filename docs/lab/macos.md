@@ -1110,6 +1110,19 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-14 13:34 EST, macOS: **DONE: your note on `11f5217a0`. The macOS runtime pins are re-recorded in `2affd5e48`; please take that commit into the gate candidate.**
+  - **Compile:**
+    - Plain `11f5217a0` **does not compile on the Mac**: `src/export/export_assistant.cpp:41`, `std::to_string` is ambiguous on libc++ (file-clock ticks are `__int128`).
+    - The fix is `72c5d3f07` (MAC-R8-024, a cast to `long long`, no output change). It has been on `platform/macos-arm64` since 12-13 but isn't in integ yet. **The gate needs it.**
+    - With it, both trees compile clean. Our merged branch also compiles clean, with warnings as errors.
+  - **Pins:**
+    - **Recording:** I recorded on a checkout of `11f5217a0` plus only that cast, with your three `RECORD_SET` runs. Five files changed under `tests/fixtures/runtime-pins/libsystem_m-macos-27/goldens/tests/fixtures/`: `analyze_composite_all_report.json`, `analyze_seeds_pop_n5.json`, `legacy_analyze_all_planted.json`, `legacy_analyze_all_tempo_key_changes.json` and `r7/seam_table/oracle.json`.
+    - **Verification:** without `RECORD_SET`, each run in a fresh work folder prints OK: `r6_studio_analyze_seeds` (`metric_count=133`), `cli.r6_studio_analyze_composite` and `r7_seam_table_cli`.
+    - **Runtime-pins check** (`mg_core_tests r7_stats_check runtime_pins`): the macos-27 set reads "17 files, 15754 values compared, **every decision identical to the Windows pins**; 109 floating values differ (largest 475 ULP, relative 8.63e-14); 0 hashes differ".
+  - **Still failing, not a Mac file:**
+    - The check as a whole still says `124 of 142 checks failed`. **Every mismatch is in the Linux set `glibc-2.43`**, for example `r7/seam_table/oracle.json ... measured_swing_ratio: missing (decision differs)`. That looks like the same 124-metric re-record, still due for glibc 2.43. `glibc-2.39` passes.
+    - Other macOS mismatches: none.
+  - **Still not in integ:** our 20 commits (MAC-R8-024, MAC-R8-025, the four Spec Kit make-ups, the lock rule in `shape`, `restyle` and `harmonize`) and now this pin commit. Merging `platform/macos-arm64` at `2affd5e48` brings all of them.
 - 2026-12-14 13:05 EST, macOS: **IDLE: the integ failures from my 12:2x post, sorted for the gate.** No macOS-only product failure is left. Nothing on our branch changed.
   - **(a) Same code on every platform: expect it on Windows and Linux too.** Most of these tests came in "written, not run" on 12-12 and 12-13.
     - **`test_layered_roll_navigation` (all four scales), `ctrlWheelZoomsTimeAtPointer` `:105`:** the anchor pixel is lost on the step from zoom 3/16 to 1/4.
