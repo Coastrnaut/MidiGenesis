@@ -5,6 +5,7 @@
 #include <tuple>
 #include <utility>
 
+#include "midigenesis/core/lanes.h"
 #include "midigenesis/mgl/chart.h"
 
 namespace mg::chart {
@@ -152,12 +153,23 @@ Composition toComposition(const BuiltSong& song, const ChartDocument& doc) {
     if (meters.empty()) meters.push_back({0, doc.metre.num, doc.metre.den});
     c.timeMap.setTempos(tempos);
     c.timeMap.setMeters(meters);
-    for (const auto& lane : song.lanes) {
-        Track t;
-        t.id = c.allocateId();
-        t.name = lane.info.trackName;
+    // Lane seam (MG-3580..3584): every chart lane is declared through core/lanes.h, so each gets a stable lane ID and
+    // empty lanes are kept. More lanes than one layout allows (never in the two dialects) fall back to plain tracks.
+    std::vector<LaneSpec> specs;
+    for (const auto& lane : song.lanes)
+        specs.push_back({lane.info.trackName, lane.info.channel == 9 ? TrackRole::Drums : TrackRole::Other, 0});
+    const bool declared = declareLanes(c, specs).ok();
+    for (std::size_t li = 0; li < song.lanes.size(); ++li) {
+        const auto& lane = song.lanes[li];
+        Track fresh;
+        Track& t = declared ? c.tracks[li] : fresh;
+        if (!declared) {
+            t.id = c.allocateId();
+            t.name = lane.info.trackName;
+            t.role = lane.info.channel == 9 ? TrackRole::Drums : TrackRole::Other;
+        }
         t.channel = lane.info.channel;
-        t.role = lane.info.channel == 9 ? TrackRole::Drums : TrackRole::Other;
+        t.sourceChannel = lane.info.channel;
         t.engine = "mgchart";
         for (const auto& group : soundingGroups(lane))
             for (const auto& n : group) {
@@ -177,7 +189,7 @@ Composition toComposition(const BuiltSong& song, const ChartDocument& doc) {
                 t.controls.push_back({e.tick, ControlType::PitchBend, 0, (e.bytes[1] | (e.bytes[2] << 7)) - 8192});
         }
         t.sortEvents();
-        c.tracks.push_back(std::move(t));
+        if (!declared) c.tracks.push_back(std::move(t));
     }
     return c;
 }

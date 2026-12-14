@@ -9,6 +9,7 @@
 #include <sstream>
 #include <string>
 
+#include "midigenesis/core/lanes.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/validate.h"
 #include "midigenesis/mgl/chart.h"
@@ -137,6 +138,11 @@ MG_TEST_MAIN_ARGS(chart_expand_check, int argc, char** argv) {
         const auto& out = ind.value();
         const mg::Composition c = toComposition(out.song, out.doc);
         CE_CHECK(c.tracks.size() == 26 && c.tracks[0].name == "01 Kick");
+        for (std::size_t i = 0; i < c.tracks.size(); ++i) {  // lanes declared through core/lanes.h (MG-3580..3584)
+            CE_CHECK(mg::laneIdUsable(c, i));
+            CE_CHECK(c.tracks[i].sourceChannel == c.tracks[i].channel);
+        }
+        CE_CHECK(mg::findLane(c, "01 Kick").ok() && mg::findLane(c, "01 Kick").value() == 0);
         std::size_t notes = 0;
         std::map<std::string, std::set<std::string>> usesOf;
         for (const auto& t : c.tracks)
