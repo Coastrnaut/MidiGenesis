@@ -430,3 +430,10 @@ target_link_libraries(half_cadence_chord_check PRIVATE mg_core)
 mg_apply_flags(half_cadence_chord_check)
 add_test(NAME backlog.cap_0455.ac01_choose_half_cadence_note_bar_chord COMMAND mg_core_tests half_cadence_chord_check)
 set_tests_properties(backlog.cap_0455.ac01_choose_half_cadence_note_bar_chord PROPERTIES PASS_REGULAR_EXPRESSION "half_cadence_chord_check: OK" TIMEOUT 300)
+
+# MG-3575: Ctrl+R and an extension make proposals that change only the exact selection (written, not run: BUILD-1000).
+mg_test_program(mg_core_tests selection_scope_core_check core_standalone/selection_scope_check.cpp)
+target_link_libraries(selection_scope_core_check PRIVATE mg_core)
+mg_apply_flags(selection_scope_core_check)
+add_test(NAME core.selection_scope COMMAND mg_core_tests selection_scope_core_check)
+set_tests_properties(core.selection_scope PROPERTIES PASS_REGULAR_EXPRESSION "selection_scope_check: OK")

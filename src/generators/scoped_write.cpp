@@ -1,0 +1,173 @@
+// MG-3575: proposals for the studio's selection writes (see scoped_write.h).
+#include "midigenesis/generators/scoped_write.h"
+
+#include <algorithm>
+
+#include "midigenesis/core/region_locks.h"
+#include "midigenesis/core/time.h"
+
+namespace mg::edit {
+
+namespace {
+
+const Track* findTrack(const Composition& c, StableId id) {
+    for (const auto& t : c.tracks)
+        if (t.id == id) return &t;
+    return nullptr;
+}
+
+Track* findTrack(Composition& c, StableId id) {
+    for (auto& t : c.tracks)
+        if (t.id == id) return &t;
+    return nullptr;
+}
+
+bool hasNote(const std::vector<Note>& notes, const Note& n) { return std::find(notes.begin(), notes.end(), n) != notes.end(); }
+
+Status checkSelection(const Composition& base, StableId track, Tick a, Tick b) {
+    if (a < 0 || b <= a) return Status::fail("regen.no_selection", "select a range of the song first; nothing was proposed");
+    const Track* t = findTrack(base, track);
+    if (!t) return Status::fail("regen.no_track", "the selected track is not in the song; nothing was proposed");
+    if (t->locked) return Status::fail("regen.locked", "track '" + t->name + "' is locked; nothing was proposed");
+    return okStatus();
+}
+
+// Locked sections and the notes-kind region locks: where a new note may not sound.
+struct LockedSpans {
+    std::vector<RegionLock> regions, sections;
+    bool protects(StableId track, const Note& n) const {
+        for (const auto& l : regions)
+            if ((l.kinds & kRegionNotes) && regionLockCovers(l, track) && noteSoundsIn(n, l)) return true;
+        for (const auto& l : sections)
+            if (noteSoundsIn(n, l)) return true;
+        return false;
+    }
+};
+
+Result<LockedSpans> lockedSpansOf(const Composition& c) {
+    auto rl = regionLocksOf(c);
+    if (!rl) return Result<LockedSpans>::fail("regen.locked", "the song's region locks cannot be read (" + rl.error().message + "); nothing was proposed");
+    LockedSpans s;
+    s.regions = rl.value();
+    s.sections = lockedSectionRegions(c);
+    return s;
+}
+
+void sortByOnset(std::vector<Note>& notes) {
+    std::stable_sort(notes.begin(), notes.end(), [](const Note& x, const Note& y) { return x.start != y.start ? x.start < y.start : x.pitch < y.pitch; });
+}
+
+// Checks the result with the MG-1059 scope check and fills the counts.
+Result<SelectionProposal> finish(const Composition& base, std::string baseToken, Composition result, StableId track, Tick a, Tick b,
+                                 int readStartBar, int readEndBar, int leftOutProtected) {
+    const Track* bt = findTrack(base, track);
+    const Track* rt = findTrack(result, track);
+    SelectionProposal sp;
+    for (const auto& n : bt->notes)
+        if (!hasNote(rt->notes, n)) ++sp.removed;
+    for (const auto& n : rt->notes)
+        if (!hasNote(bt->notes, n)) ++sp.added;
+    RegenScope scope;
+    scope.tracks = {track};
+    scope.begin = a;
+    scope.end = b;
+    auto p = makeScopedProposal(base, std::move(baseToken), std::move(result), scope);
+    if (!p) return p.error();
+    sp.proposal = std::move(p.value());
+    sp.readStartBar = readStartBar;
+    sp.readEndBar = readEndBar;
+    sp.leftOutProtected = leftOutProtected;
+    return sp;
+}
+
+}  // namespace
+
+Result<SelectionProposal> proposeSelectionRegeneration(const Composition& base, std::string baseToken, StableId track,
+                                                       Tick selectionStart, Tick selectionEnd, std::uint64_t seed) {
+    const Tick a = selectionStart, b = selectionEnd;
+    if (auto st = checkSelection(base, track, a, b); !st) return st.error();
+    const auto& tm = base.timeMap;
+    RegenSpec spec;
+    spec.tracks = {track};
+    spec.startBar = tm.tickToBar(a).bar;
+    const auto eb = tm.tickToBar(b);
+    spec.endBar = eb.bar + (eb.tickInBar > 0 ? 1 : 0);
+    spec.seed = seed;
+    Composition work = base;  // the engine reads and writes whole bars, on this copy only
+    auto rep = regenerateRegion(work, spec);
+    if (!rep) return rep.error();
+    const Track* bt = findTrack(base, track);
+    const Track* wt = findTrack(work, track);
+    if (!wt) return Result<SelectionProposal>::fail("regen.no_track", "the regenerated copy lost the track; nothing was proposed");
+    // Kept: every note of the song outside the selection, and inside it every note the engine kept (protected ones).
+    std::vector<Note> retained, fresh;
+    for (const auto& n : bt->notes)
+        if (n.start < a || n.start >= b || hasNote(wt->notes, n)) retained.push_back(n);
+    // Taken from the copy: only new notes that start inside the selection.
+    for (const auto& n : wt->notes)
+        if (n.start >= a && n.start < b && !hasNote(bt->notes, n)) fresh.push_back(n);
+    sortByOnset(fresh);
+    RegenReport counts;
+    std::vector<Note> notes = retained;
+    for (const auto& n : resolveFreshNotes(retained, std::move(fresh), a, b, counts)) notes.push_back(n);
+    Composition result = base;
+    Track* rt = findTrack(result, track);
+    rt->notes = std::move(notes);
+    rt->sortEvents();
+    result.nextId = std::max(result.nextId, work.nextId);  // the new notes keep the ids the copy gave them
+    auto sp = finish(base, std::move(baseToken), std::move(result), track, a, b, spec.startBar, spec.endBar, rep.value().leftOutProtected);
+    if (sp && sp.value().added == 0 && sp.value().removed == 0)
+        return Result<SelectionProposal>::fail("regen.unchanged", "the engine wrote no new note inside the selection; nothing was proposed");
+    return sp;
+}
+
+Result<SelectionProposal> proposeExtensionInsert(const Composition& base, std::string baseToken, StableId track,
+                                                 Tick selectionStart, Tick selectionEnd, std::vector<Note> fresh) {
+    const Tick a = selectionStart, b = selectionEnd;
+    if (auto st = checkSelection(base, track, a, b); !st) return st.error();
+    auto spans = lockedSpansOf(base);
+    if (!spans) return spans.error();
+    std::vector<Note> inside;
+    int leftOut = 0;
+    for (Note n : fresh) {
+        if (n.start < a || n.start >= b || n.duration <= 0) continue;
+        n.duration = std::min(n.duration, b - n.start);
+        n.locked = false;
+        n.id = 0;
+        if (spans.value().protects(track, n)) {
+            ++leftOut;
+            continue;
+        }
+        inside.push_back(n);
+    }
+    sortByOnset(inside);
+    const Track* bt = findTrack(base, track);
+    RegenReport counts;
+    auto kept = resolveFreshNotes(bt->notes, std::move(inside), a, b, counts);
+    if (kept.empty())
+        return Result<SelectionProposal>::fail("extension.empty", "the extension returned no note that fits inside the selection" +
+                                                                       std::string(leftOut > 0 ? " outside locked material" : "") + "; nothing was proposed");
+    Composition result = base;
+    Track* rt = findTrack(result, track);
+    for (Note n : kept) {
+        n.id = result.allocateId();
+        rt->notes.push_back(n);
+    }
+    rt->sortEvents();
+    const auto& tm = base.timeMap;
+    const auto eb = tm.tickToBar(b);
+    return finish(base, std::move(baseToken), std::move(result), track, a, b, tm.tickToBar(a).bar, eb.bar + (eb.tickInBar > 0 ? 1 : 0), leftOut);
+}
+
+std::string selectionProposalText(const Composition& base, const SelectionProposal& p) {
+    const auto& s = p.proposal.scope;
+    const Track* t = s.tracks.empty() ? nullptr : findTrack(base, s.tracks.front());
+    std::string text = "Proposal for " + (t ? "'" + t->name + "'" : std::string("the track")) + ": selection " +
+                       formatPosition(base.timeMap.positionAt(s.begin)) + " to " + formatPosition(base.timeMap.positionAt(s.end)) +
+                       ", the engine read bars " + std::to_string(p.readStartBar + 1) + "-" + std::to_string(p.readEndBar) + "; " +
+                       std::to_string(p.added) + " notes added, " + std::to_string(p.removed) + " removed";
+    if (p.leftOutProtected > 0) text += ", " + std::to_string(p.leftOutProtected) + " left out because of locks";
+    return text + ". Nothing is changed until you accept it.";
+}
+
+}  // namespace mg::edit

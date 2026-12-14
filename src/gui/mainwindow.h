@@ -5,10 +5,12 @@
 #include <atomic>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <set>
 
 #include "midigenesis/composer/song_text.h"
 #include "midigenesis/export/package.h"
+#include "midigenesis/generators/scoped_write.h"
 #include "midigenesis/midi/song_open.h"
 #include "midigenesis/qt/consent.h"
 #include "midigenesis/qt/credentials.h"
@@ -277,13 +279,21 @@ public:
     void setConsentPrompter(ConsentPrompter p) { consentPrompter_ = std::move(p); }
     qt::ConsentStore& consentStore() { return *consent_; }
     int composeWithProvider(const QString& prompt, std::uint64_t seed, const QString& title = QString());
+    // MG-3575: Ctrl+R makes a proposal on a copy for the exact selection; the song changes only on accept.
     Status regenerateSelection(std::uint64_t seed);
+    // MG-3575: the pending selection proposal (Ctrl+R or an extension). Accept writes it as one step through the song's
+    // approval path with the base it was made on (selection.stale when the song changed since; the proposal is then
+    // dropped); discard drops it. A new proposal replaces a pending one.
+    bool hasSelectionProposal() const { return selectionProposal_.has_value(); }
+    QString selectionProposalText() const;
+    Status acceptSelectionProposal();
+    void discardSelectionProposal();
     Status makeVariations(std::uint64_t seed);  // fills the variation browser; the document is not changed
 
     // Extensions (MG-120)
     ExtensionsDialog* extensionsDialog();
     qt::ExtensionHost& extensionHost() { return extHost_; }
-    Status generateFromExtension(const QString& id);  // into the selected track and bar range, one undo step
+    Status generateFromExtension(const QString& id);  // MG-3575: a proposal beside the selected track's notes, accepted as one step
 
     // MG-492: the open workspace's transcript port (writer-queue path); null while no workspace project is open.
     void setTranscriptPort(std::shared_ptr<mg::ws::TranscriptPort> port) { transcriptPort_ = std::move(port); }
@@ -398,6 +408,11 @@ private:
     std::function<QString()> importPathProvider_;  // MG-1075
     QString askSavePath();
     qt::ExtensionHost extHost_;
+    std::optional<edit::SelectionProposal> selectionProposal_;  // MG-3575
+    QString selectionProposalLabel_;
+    Status keepSelectionProposal(Result<edit::SelectionProposal> p, const QString& label);
+    void showSelectionProposalBar();
+    QPointer<QWidget> proposalBar_;
     ExtensionsDialog* extDialog_ = nullptr;
     std::unique_ptr<qt::ConsentStore> consent_;
     std::shared_ptr<qt::ProviderFactory> providerFactory_ = std::make_shared<qt::ProviderFactory>();  // MG-482

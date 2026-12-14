@@ -302,6 +302,15 @@ private slots:
         w.timeline()->setSelection(w.document()->comp().timeMap.barToTick(8), w.document()->comp().timeMap.barToTick(12));
         auto before = w.document()->comp();
         QVERIFY(w.regenerateSelection(99).ok());
+        // MG-3575: Ctrl+R makes a proposal; the song changes only when the person accepts it.
+        QVERIFY(w.hasSelectionProposal());
+        QVERIFY(w.selectionProposalText().contains("Nothing is changed until you accept it."));
+        QCOMPARE(toJson(w.document()->comp()).dump(), toJson(before).dump());
+        w.discardSelectionProposal();
+        QVERIFY(!w.hasSelectionProposal());
+        QCOMPARE(toJson(w.document()->comp()).dump(), toJson(before).dump());
+        QVERIFY(w.regenerateSelection(99).ok());
+        QVERIFY(w.acceptSelectionProposal().ok());
         Tick a = before.timeMap.barToTick(8), b = before.timeMap.barToTick(12);
         for (std::size_t i = 0; i < before.tracks.size(); ++i) {
             auto keep = [&](const Track& t) { std::vector<Note> v; for (auto& n : t.notes) if (t.id != leadId || n.start < a || n.start >= b) v.push_back(n); return v; };
@@ -312,6 +321,20 @@ private slots:
         qobject_cast<QAbstractButton*>(tp->cellWidget(leadRow, TrackPanel::Lock))->click();
         settle();
         QVERIFY(!w.regenerateSelection(100).ok());  // regeneration obeys the lock
+        w.document()->undo();
+        // MG-3575: a hand edit after the proposal makes it stale; the edit stays.
+        QVERIFY(!w.document()->comp().tracks[static_cast<std::size_t>(leadRow)].locked);
+        QVERIFY(w.regenerateSelection(101).ok());
+        QVERIFY(w.document()->apply("hand edit", [&](Composition& c) {
+            c.tracks[static_cast<std::size_t>(leadRow)].notes.front().velocity = 33;
+            return okStatus();
+        }));
+        const auto edited = toJson(w.document()->comp()).dump();
+        auto stale = w.acceptSelectionProposal();
+        QVERIFY(!stale.ok());
+        QCOMPARE(QString::fromStdString(stale.error().code), QString("selection.stale"));
+        QVERIFY(!w.hasSelectionProposal());
+        QCOMPARE(toJson(w.document()->comp()).dump(), edited);
         w.document()->undo();
         QVERIFY(!w.document()->comp().tracks[static_cast<std::size_t>(leadRow)].locked);
     }
@@ -780,7 +803,21 @@ private slots:
         QVERIFY(w.extensionHost().enabled("sample_extension"));
         const auto before = w.document()->comp();
         w.findChild<QAction*>("actionGenerateExtension")->trigger();  // the single enabled extension is used
+        // MG-3575: a proposal beside the track's notes; nothing is written until accepted, nothing erased after.
+        QVERIFY(w.hasSelectionProposal());
+        QCOMPARE(toJson(w.document()->comp()).dump(), toJson(before).dump());
+        auto* acceptButton = w.findChild<QPushButton*>("acceptSelectionProposal");
+        QVERIFY(acceptButton && acceptButton->isVisibleTo(&w));
+        acceptButton->click();
+        QVERIFY(!w.hasSelectionProposal());
         const auto& after = w.document()->comp();
+        for (const auto& t : before.tracks)
+            for (const auto& n : t.notes) {
+                bool kept = false;
+                for (const auto& u : after.tracks)
+                    if (u.id == t.id) kept = std::find(u.notes.begin(), u.notes.end(), n) != u.notes.end();
+                QVERIFY(kept);
+            }
         QVERIFY(toJson(after).dump() != toJson(before).dump());
         for (std::size_t i = 0; i < before.tracks.size(); ++i) {
             auto outside = [&](const Track& t) { std::vector<Note> v; for (auto& n : t.notes) if (t.id != lead || n.start < a || n.start >= b) v.push_back(n); return v; };
