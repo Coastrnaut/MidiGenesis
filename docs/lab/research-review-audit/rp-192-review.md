@@ -180,3 +180,5 @@ now cites.
 ### Cosmetic, not counted
 
 Draft lines 32-33 say "The brief cited". It was this review that cited b70:251.
+
+**Final verdict (2026-12-14, at 6d344739d): PASS.** N1 is fixed: the E32-r3-analysis Attempted cell matches b70:229 word for word, and the commit changes only that line. No finding is open. The spec items the draft marks as unmet (T013 R19-09 table, M-28, M-29, receipts 1-4, placeholders, REV-17) stay open.
