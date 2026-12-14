@@ -620,12 +620,12 @@
       "value": "studio setting; headless commands take their options per call"
     },
     {
-      "coverage": "unmapped",
+      "coverage": "studio",
       "id": "action:actionSongTuning",
       "kind": "action",
       "name": "Tuning",
       "task": "song",
-      "value": ""
+      "value": "edit tuning"
     },
     {
       "coverage": "none",
@@ -2168,8 +2168,7 @@
       "ia": {
         "none": 95,
         "planned": 15,
-        "studio": 25,
-        "unmapped": 1
+        "studio": 26
       },
       "legacy": {
         "legacy": 45,
@@ -2186,7 +2185,7 @@
     "ia": 136,
     "legacy": 70,
     "mcp": 83,
-    "unmapped": 1,
+    "unmapped": 0,
     "violations": 0
   }
 }

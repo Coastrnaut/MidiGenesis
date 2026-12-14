@@ -6435,6 +6435,7 @@ Output schema (`result`):
 
 ```json
 {
+  "description": "also lane_layout, always present: the stored mg.daw_layout document (object), or null",
   "properties": {
     "album": {
       "properties": {
@@ -6469,9 +6470,6 @@ Output schema (`result`):
       ],
       "type": "object"
     },
-    "lane_layout": {
-      "description": "the stored mg.daw_layout document, or null"
-    },
     "outcome": {
       "enum": [
         "shown",
@@ -6483,8 +6481,7 @@ Output schema (`result`):
   },
   "required": [
     "outcome",
-    "album",
-    "lane_layout"
+    "album"
   ],
   "type": "object"
 }
@@ -15408,7 +15405,7 @@ Output schema (`result`):
 
 ```json
 {
-  "description": "rate, chance, rate_over_chance and verdict are null when the outcome is not_measured",
+  "description": "also rate, chance, rate_over_chance and verdict, always present: numbers and the verdict string when measured, null when the outcome is not_measured",
   "properties": {
     "album": {
       "type": "object"
@@ -15441,10 +15438,6 @@ Output schema (`result`):
     "outcome",
     "album",
     "order",
-    "rate",
-    "chance",
-    "rate_over_chance",
-    "verdict",
     "links",
     "note"
   ],
@@ -15514,10 +15507,14 @@ Output schema (`result`):
     "tracks": {
       "description": "one row per album track: its branch and the song version compared (both null without a song)",
       "items": {
+        "description": "also branch and song_revision, always present: strings, or null without a song",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
         "required": [
-          "id",
-          "branch",
-          "song_revision"
+          "id"
         ],
         "type": "object"
       },
@@ -19045,6 +19042,18 @@ Output schema (`result`):
       "type": "string"
     },
     "totals": {
+      "description": "each: songs, matched, mismatched, failed, raw_first_pass_yes and build_date_from counts",
+      "properties": {
+        "all": {
+          "type": "object"
+        },
+        "funk": {
+          "type": "object"
+        },
+        "industrial": {
+          "type": "object"
+        }
+      },
       "required": [
         "industrial",
         "funk",

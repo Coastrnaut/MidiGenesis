@@ -1318,9 +1318,9 @@ void addAlbumExportCommands(Registry& r) {
                   "clear": {"type": "boolean", "description": "remove the stored layout"},
                   "album_base": {"type": "string", "minLength": 1, "maxLength": 128},
                   "reason": {"type": "string", "minLength": 1, "maxLength": 2000}}})js",
-                           R"js({"type": "object", "required": ["outcome", "album", "lane_layout"], "properties": {
-                  "outcome": {"type": "string", "enum": ["shown", "set", "cleared"]}, "album": @ALBUM@,
-                  "lane_layout": {"description": "the stored mg.daw_layout document, or null"}}})js",
+                           R"js({"type": "object", "required": ["outcome", "album"],
+                  "description": "also lane_layout, always present: the stored mg.daw_layout document (object), or null", "properties": {
+                  "outcome": {"type": "string", "enum": ["shown", "set", "cleared"]}, "album": @ALBUM@}})js",
                            "write",
                            {{{"studio", "album", "lanes", "--project", "{project}", "--json"}, 7, "without an album there is no layout to show"}},
                            {"shown", "set", "cleared"})));

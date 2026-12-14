@@ -220,6 +220,10 @@ ToolOutcome composeDraft(const Json& a, ToolContext& ctx) {
             req.meterDenominator = pr.meterDenominator;
         }
     }
+    // MG-1399, as the CLI compose: only the reference study composed with no options keeps the reference title; any
+    // option names the song after its preset.
+    if (custom && !a.contains("preset"))
+        if (auto p = gen::findPreset(req.preset); p.ok()) req.title = p.value().name + " song";
     if (a.contains("seed")) req.seed = static_cast<std::uint64_t>(a["seed"].asInt());
     if (a.contains("tempo")) req.tempo = a["tempo"].asDouble();
     if (a.contains("key")) {

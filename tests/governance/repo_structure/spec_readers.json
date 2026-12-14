@@ -280,6 +280,11 @@
       "reason": "expects the role tool-set doc to cite the MG-611 contract under specs/611-..."
     },
     {
+      "path": "tools/repo_check/checks/song_craft_register.cpp",
+      "class": "operational",
+      "reason": "reads the MG-1099 removed-lab-files table under specs/1099-... so register rows that cite a lab file MG-1099 removed still resolve"
+    },
+    {
       "path": "tools/repo_check/checks/songwriter_guide_ab.cpp",
       "class": "operational",
       "reason": "reads the MG-628 A/B protocol contract under specs/628-... from the active tree"

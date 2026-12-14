@@ -468,7 +468,7 @@ show the album's DAW lane layout, store one (--set industrial-26 or a layout fil
 
 - Side effect: write
 - Needs: song folder, base revision optional
-- Answer fields: `album`, `lane_layout`, `outcome`
+- Answer fields: `album`, `outcome`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
 
 ### studio album export-lanes
