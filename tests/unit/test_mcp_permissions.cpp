@@ -7,6 +7,7 @@
 #include <QtTest>
 
 #include <algorithm>
+#include <optional>
 #include <set>
 #include <string>
 #include <vector>
@@ -48,11 +49,12 @@ mcp::ToolRegistry registryWithMutation() {
 
 struct Server {
     mcp::McpServer server;
-    Server(mgtest::McpWorkspaceFixture& f, mcp::PermissionPolicy policy)
+    Server(mgtest::McpWorkspaceFixture& f, mcp::PermissionPolicy policy, std::optional<std::string> mergeTarget = std::nullopt)
         : server(registryWithMutation(), [&] {
               mcp::ServerOptions o;
               o.workspace = f.ws();
               o.permissions = std::move(policy);
+              o.songMergeTarget = std::move(mergeTarget);  // the person's --grant-merge (MG-654)
               return o;
           }()) {}
     Json call(const std::string& tool, const Json& arguments) {
@@ -170,13 +172,24 @@ void TestMcpPermissions::grantsOpenExactlyTheirClass() {
     Server se(f, e);
     QVERIFY(ok(se.call("export.midi", t)));
     QVERIFY(denied(se.call("edit.apply", withPatch), "candidate.write"));
-    // the embedding application can grant project.mutate; then (and only then) the mutation tool runs
+    // the embedding application can grant project.mutate; the server's caller is an AI (MG-3579 FR-006), so a project
+    // mutation is a host control: still refused before it runs, until the person also starts the server with --grant-merge
     mcp::PermissionPolicy m;
     QVERIFY(m.grant("project.mutate").ok());
     Server sm(f, m);
     g_mutated = false;
-    QVERIFY(ok(sm.call("test.mutate_project", Json::object())));
+    const Json closed = sm.call("test.mutate_project", Json::object());
+    QVERIFY(closed["result"]["isError"].asBool());
+    QVERIFY(closed["result"]["content"].asArray()[0]["text"].asString().find("mcp.tool.host_control_closed") != std::string::npos);
+    QVERIFY(!g_mutated);
+    Server merge(f, m, std::string("main"));
+    QVERIFY(ok(merge.call("test.mutate_project", Json::object())));
     QVERIFY(g_mutated);
+    // without the grant of project.mutate, --grant-merge alone opens nothing
+    g_mutated = false;
+    Server mergeOnly(f, mcp::PermissionPolicy{}, std::string("main"));
+    QVERIFY(denied(mergeOnly.call("test.mutate_project", Json::object()), "project.mutate"));
+    QVERIFY(!g_mutated);
 }
 
 void TestMcpPermissions::noShellNetworkOrCredentialTools() {

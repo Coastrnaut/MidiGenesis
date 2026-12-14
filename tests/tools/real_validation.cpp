@@ -2076,6 +2076,8 @@ std::optional<std::int64_t> deadlineNowMillis() {
     if (!g_share.nowUtcArg.empty()) return ai::parseUtcTimestamp(g_share.nowUtcArg);
     return QDateTime::currentMSecsSinceEpoch();
 }
+// The same clock as text, for the dry run's hard-stop check: a mock run's --now-utc, else the system clock.
+std::string deadlineNowUtc() { return g_share.nowUtcArg.empty() ? nowUtc() : g_share.nowUtcArg; }
 // MG-1079 FR-005 limit report (six-decimal USD strings), written only when --allowance-usd is given.
 Json limitReport() {
     Json l = Json::object();
@@ -2140,13 +2142,13 @@ Json dryCaps(const std::string& provider, double runWorst, bool mock, Json& reas
                 reasons.push(Json("budget.over_combined: the budget profile's " + usd6(static_cast<double>(profileMicros) / 1e6) +
                                   " USD plus the run's worst case " + usd6(runWorst) + " USD exceeds its combined cap " +
                                   usd6(static_cast<double>(g_profile->combinedCapMicros) / 1e6) + " USD"));
-            const bool ended = ai::keyRingHardStopReached(nowUtc(), g_profile->endUtc);
+            const bool ended = ai::keyRingHardStopReached(deadlineNowUtc(), g_profile->endUtc);
             c["hard_stop"] = g_profile->endUtc;
             c["hard_stop_reached"] = ended;
             if (ended) reasons.push(Json("budget.campaign_ended: the budget profile's end " + g_profile->endUtc + " has passed"));
             return c;
         }
-        const bool stopped = ai::keyRingHardStopReached(nowUtc());
+        const bool stopped = ai::keyRingHardStopReached(deadlineNowUtc());
         c["hard_stop"] = std::string(ai::kKeyRingHardStopText);
         c["hard_stop_reached"] = stopped;
         if (stopped) reasons.push(Json(std::string("keyring.hard_stop: the hard stop of ") + ai::kKeyRingHardStopText + " has passed"));
@@ -5826,6 +5828,7 @@ int cmdFullSong(const Args& a) {
     // MG-1134: the aisong-shaped blocks, the kept song and the records folder.
     const FullsongRun finished{fo, outDir, model, cb.effort.toStdString(), variantName + (g_cli ? "-cli" : ""), recordArm, identity, recorder, checkpoint, cb.wire, reference};
     const int recordsCode = addFullsongRecords(finished, r, svc, out);
+    if (recordFailed()) out["stop_reason"] = "real.record_write";  // FR-020: also the kept song and records written just above
     const std::string text = out.dump();
     writeFile(QDir(outDir).filePath("result.json"), text);
     std::printf("%s\n", text.c_str());
@@ -9437,7 +9440,11 @@ std::vector<WireProbeResult> wireProbe(const QStringList& options, int sends, Wi
     ai::StructuredRequest req;
     req.model = model;
     req.system = "fake probe system text";
-    req.turns = {{"user", mode == WireProbeMode::LongPrompt ? std::string(220000, 'x') : std::string("fake probe request"), {}, {}}};
+    // LongPrompt: 220,000 characters of words (an upper estimate of 110,000 tokens). Words, not one unbroken run: a run longer
+    // than secretscan::kMaxRun is replaced by the minimisation before the size is checked (MG-1031).
+    std::string longText;
+    while (mode == WireProbeMode::LongPrompt && longText.size() < 220000) longText += "probe ";
+    req.turns = {{"user", mode == WireProbeMode::LongPrompt ? longText : std::string("fake probe request"), {}, {}}};
     req.maxTokens = a.num("max-tokens", 1024);
     const auto price = claudePrice(model);
     const double worst = price ? wireWorstUsd(*price, req) : 0.0;
