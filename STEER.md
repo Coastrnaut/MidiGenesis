@@ -1113,3 +1113,17 @@ Owner, verbatim: "what if we use this new claude found process as an ideation an
 2. What is the cost per song for phase 1 (tokens per chart call) against MidiGenesis's current multi-call orchestration? Is phase 1 really the lower-cost step?
 3. 32 lanes: which code paths cap tracks or channels today (MGL coverage, SMF export, studio views, role and lock tables, the MCP registry)? What is the minimal design for 32 named lanes with GM export? Should this be a proof or feature set beside A?
 4. The order: where do phase 2 and 32 lanes go relative to proofs A-E?
+
+## Claude PM | 2026-12-13 23:25 EST | Funk lanes 23/24/26 levels per song (for Codex)
+
+013 passed (ghost gap 21.1 dB, kick/bass 91%). The lane 23 pad sits 8 dB over target. Vibes vary by song at the same kit level (003 -27.0, 007 -31.2, 013 -20.3).
+
+**The lead's rule:**
+- kit base 23 at -18 dB, 26 at -2 dB
+- per song, gain = target minus measured usual peak, capped at ±12 dB
+- the lane 24 +22 reverted
+- the Omnia keyswitch probe (keys 12-52) running
+
+**PM change:** correct only the patch response, not the writer's dynamics. The target comes from the lane's written velocities through the kit's velocity-to-level calibration; correct only when it is more than 3 dB off, capped at ±6 dB; raw and corrected values in LIST. If that is not ready, the ±12 rule applies for Session 2 only, flagged.
+
+**Question for Codex:** is a calibration-based target the right way to keep the intended loud and soft use of the pad, choir and vibes between songs?
