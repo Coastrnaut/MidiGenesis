@@ -27,7 +27,7 @@ VERBS = {"fold": ("write", ["cards", "fold"]), "check": ("check", ["cards", "che
 fails, steps = [], 0
 # MG-1112 moved the metric cards out of docs/; the old evidence.py still renders them at its own path. Each root holds them
 # where its program reads them, and the compared file names use CARDS for either folder.
-NEW_CARDS = "tests/resources/generated/engineering/rounds/round6/metric-cards"
+NEW_CARDS = "tests/resources/generated/" + Path(EV.METRIC_CARDS).relative_to("docs/lab").as_posix()  # MG-1112 move rule
 STANDING = "exploratory RC1 result (owner 2026-12-09; not confirmatory evidence)"  # MG-3587, mg_evidence only
 
 
@@ -140,7 +140,7 @@ step("unknown metric", "fold", plant("E41", "support", [{"metric": "no.such_metr
      "no.such_metric")
 step("check refused state", "check", expect='"ok"')
 
-# Fix round 1 (research ruling 255): mg_evidence only (the old evidence.py folds both cases the earlier way), on a third
+# Gate-prep fix 2026-12-14 (research ruling 255): mg_evidence only (the old evidence.py folds both cases the earlier way), on a third
 # root so the compared roots stay equal. A recorded not_run folds as "not run"; an estimated result without its side file
 # is refused, never folded with no cells.
 ONLY = WORK / "cpp-only"
@@ -199,10 +199,11 @@ cpp_only("estimated E41 without pairs.json is refused",
 E41_SIDE = [{"metric": a, "relation": "transpose", "state": "held"},
             {"metric": a, "relation": "tempo_scale", "state": "violated"}]
 RC1 = "3190b5597e03c27e7654af6060f7b9c455e4675c"
+RC1_RECORD = Path(EV.RESULTS).parent / "evidence-build.json"  # beside the results folder
 
 
 def rc1_record(root):
-    (root / "docs/lab/engineering/rounds/round6/evidence-build.json").write_text(
+    (root / RC1_RECORD).write_text(
         json.dumps({"feature": "MG-769", "source_commit": RC1}), encoding="utf-8")
 
 
@@ -225,7 +226,7 @@ cpp_only("non-RC1 build commit gets no standing",
 LATER = "1" * 40
 cpp_only("MG-769 record named in a newer record's supersedes keeps the label",
          lambda r: [plant("E41", "contrary", E41_SIDE, reason="planted")(r), manifest_commit(RC1)(r),
-                    (r / "docs/lab/engineering/rounds/round6/evidence-build.json").write_text(json.dumps(
+                    (r / RC1_RECORD).write_text(json.dumps(
                         {"feature": "MG-3585", "source_commit": LATER,
                          "supersedes": {"feature": "MG-769", "source_commit": RC1}}), encoding="utf-8")],
          lambda en: en.get("E41", {}).get("standing") == STANDING)

@@ -1073,7 +1073,7 @@
     {
       "glob": "tests/cli/studio_album_links.cmake",
       "class": "input",
-      "why": "an a9-<64 zeros> album revision token that no album has, input of the album links refusal case, not a pin (as in r6_album_duplicates.cmake)"
+      "why": "an a9-<64 zeros> album revision token that no album has, input of the album links refusal case, not a pin (as in the album duplicates check)"
     },
     {
       "glob": "tests/cmake/song_index_test.cmake",
@@ -1444,7 +1444,7 @@
       "path": "tests/cli/studio_album_links.cmake",
       "class": "input",
       "count": 1,
-      "why": "an a9-<64 zeros> album revision token that no album has, input of the album links refusal case, not a pin (as in r6_album_duplicates.cmake)"
+      "why": "an a9-<64 zeros> album revision token that no album has, input of the album links refusal case, not a pin (as in the album duplicates check)"
     },
     {
       "path": "tests/cmake/r6_export_report_every_path.cmake",

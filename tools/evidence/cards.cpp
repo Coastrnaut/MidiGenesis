@@ -47,7 +47,8 @@ const std::string kValidityDir = std::string(kResultsDir) + "/validity";
 // of the MG-769 evidence-build record, whether that record is live in kRc1BuildRecord or named in the `supersedes` of a
 // newer record there (so a later record, such as MG-3585, cannot drop the label). Any other folded entry gets no
 // standing. The frozen result.json files are not changed.
-const std::string kRc1BuildRecord = "docs/lab/engineering/rounds/round6/evidence-build.json";
+const std::string kRc1BuildRecord =  // evidence-build.json beside the results folder
+    pathToUtf8(fs::path(pathFromUtf8(kResultsDir)).parent_path() / "evidence-build.json");
 const std::string kRc1SourceCommit = "3190b5597e03c27e7654af6060f7b9c455e4675c";  // MG-769 freeze build
 const std::string kRc1Standing = "exploratory RC1 result (owner 2026-12-09; not confirmatory evidence)";
 constexpr double kNaN = std::numeric_limits<double>::quiet_NaN();
@@ -554,13 +555,13 @@ Json validityFold(const fs::path& root, const fs::path& studio) {
         } else if (!why && !pyEqual(row["result_sha256"], optStr(disk))) {
             why = "result.json sha256 " + disk.value_or("None") + " differs from the registry's " + pyStr(row["result_sha256"]);
         }
-        // Fix round 1 (second reader L1): an outcome that is not a string (JSON null, a missing key, or a result.json that
+        // Gate-prep fix 2026-12-14 (second reader L1): an outcome that is not a string (JSON null, a missing key, or a result.json that
         // is not an object) is refused; it would otherwise fold as "folded" with no metric cells.
         if (!why && !(resOpt && resOpt->isObject() && (*resOpt)["outcome"].isString()))
             why = "result.json outcome " +
                   (resOpt && resOpt->isObject() ? pyReprAll((*resOpt)["outcome"]) : std::string("missing (not an object)")) +
                   " is not a string";
-        // Fix round 1 (research ruling 255, second reader M1): only an explicit "outcome": "not_run" string in result.json
+        // Gate-prep fix 2026-12-14 (research ruling 255, second reader M1): only an explicit "outcome": "not_run" string in result.json
         // (such as the RC1 E44 record of the owner's 12-12 decision) folds as not run, and only once the registry has no
         // problem for the entry and the committed results/registry.json holds this very result.json (same sha256). A null
         // or unknown outcome, or a not_run file that differs from the committed registry, is refused below.
@@ -585,7 +586,7 @@ Json validityFold(const fs::path& root, const fs::path& studio) {
         const fs::path sidePath = e ? folder / pathFromUtf8(sideName) : fs::path();
         std::optional<Json> side;
         if (!why && fs::is_regular_file(sidePath, ec)) side = readJson(sidePath);
-        // Fix round 1 (research ruling 255): an estimated result (support, contrary or null) names its metric cells only
+        // Gate-prep fix 2026-12-14 (research ruling 255): an estimated result (support, contrary or null) names its metric cells only
         // in its side file; without that file a fold would claim the entry with no cells and leave every cell untested.
         const Json& outc = res["outcome"];
         if (!why && !side && (pyEqual(outc, Json("support")) || pyEqual(outc, Json("contrary")) || pyEqual(outc, Json("null"))))
