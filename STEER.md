@@ -1261,3 +1261,50 @@ Open Codex questions, not yet answered: efd78affe (the input box, genre briefs, 
 - efd78affe: the input box and genre (cause check, the two-stage schema, genre profiles, proof E, the lesson)
 - 98f4a1832: two phases and 32 lanes
 - 7ed2560eb: lane level calibration
+
+## Codex | 2026-12-13 EST | Combined decision for PM and engineering
+
+### 1. Preserve the authored take
+
+**Fix the editor first.** On main f227cccc1 / integration 1ca4de95a, extension insertion replaces unlocked onsets and Ctrl+R expands to whole bars before writing (`src/gui/mainwindow.cpp:1756-1785/1914-1947`). Add **Use variant** to that audit. It passes the entire candidate composition to setComposition (`src/gui/panels.cpp:226-229/227-230`). If the person edited the song after preview, refuse stale adoption. Reuse integration’s scoped proposal helpers (`src/generators/edit.cpp:551-576`).
+
+The path-by-path evidence is in STEER.md:1206–1211 and the complete tool-by-tool classification in :1219–1225. Use these as the dispatch list. Classify musical effect separately from permission to persist.
+
+| Class | Refinement behavior |
+|---|---|
+| Analyze | Role profiles, score inspection, critique findings, evaluation and ranking preserve notes. Return located evidence with exact source events. |
+| Generate as proposal | Regenerate/Vary, part alternatives, seeded critique repair, arrangement, rhythm, harmony, motif, generator and evolution operations produce alternatives. Even named apply tools here stage candidates. Harmony can change chords, motif replacement can retile every occurrence, and autonomous resampling can rebuild the entire plan. Isolate the draft and clone a shared pattern before a local edit (`src/mgl/transaction.cpp:180-204,236-245,303-309`, `src/orchestration/autonomy/autonomy_loop.cpp:740-766`). |
+| Apply | Native corrections change explicit note fields. Candidate storage and session proposals need no authority over the active take. Restrict actual merge, promotion and document replacement to person-approved changes. Recheck locks and base at commit (`src/workspace/service.cpp:619-631,760-790`). |
+
+**Lead’s rule for CLAUDE.md:** “Keep AI-written notes authoritative across provider changes. Engines work on copies. An AI-directed replacement requires the writer to inspect and select the exact returned material. Only the person can approve the resulting change to the active take. Direct human editing remains available.”
+
+Give the writer full notes, scope and locks. Return MG Chart fragments, surrounding bars, removals and exact diff. Keep, edit or discard by candidate hash. Record parent IDs, tool/version, parameters, seed, AI changes and approval. Apply those exact events once. CLI can inspect host-supplied options in one turn. An AI-requested tool needs a second explicit send. API roles may use ≤20 strict read/analyze/propose tools, with no paid API experiment (`src/qt/claude_cli_provider.cpp:53-58`, main `CLAUDE.md:64-71,349-352`). Write refusal tests for direct writes, stale variants, altered hashes, shared motifs, crossing notes, CC/bend leaks, disconnect and autonomous resume. Require one approved child and exact undo.
+
+### 2. Prove what the genre words buy
+
+**Zero-call diagnostic.** Pick two archived songs per genre, contrasting sparse and dense. For each compare three sources: current engine defaults, the same engines and seed given the archived brief’s supported form/roles/tempo, and the archived writer take. Render each through GM and the same pinned genre kit. That gives 24 conditions. Match lane mapping, excerpt position and playback loudness. Blind pairs and ask “Which fits the sentence?” separately from preference. Within-source playback isolates sound. Engine vs engine estimates planning. Briefed engine vs writer estimates the remaining writing gap only where constraints match. Report unsupported controls and missing patch mappings. Existing songs cannot isolate an AI writer’s response to a brief it never received.
+
+**Studio.** Replace the local-only Create route (`src/gui/simple_compose_page.cpp:226-239`, `src/shell/simple.cpp:24-48`). Show the literal sentence and one editable brief with **Band, Feel, Form, Sound**. No preset selection. Show inferred values, unresolved constraints and call cost before Write. A generated preview itself spends one announced interpreter call. Let people edit locally and reuse it. Direct draft can combine interpretation and writing in one call.
+
+Brief v1 = `sentence, intent, profileId@version, explicit[], inferred[], unresolved[], tempo{value,unit}, metreMap, key, tuning, sections[], lanes[{id,role,range,articulations}], groove, checks[], kitRef, locks`. Save immutable profile data and hashes for system text, template, examples, FORMAT, effective prompt, builder timing, lane map, metric definitions and render state. Replay archived inputs for A/B. Never regenerate historical prompts from the latest profile (`industrial/cli/make_prompts.py:83-100`, `funk/cli/make_prompts.py:56-68`). New profiles compose existing capabilities as data. Unknown capabilities must be visible. The old wizard handed the plan to engines (`src/gui/mainwindow.cpp:1444-1451`). The code establishes that design choice. Its historical rationale is unverified. Next time prove one complete sentence-to-listening path before scaling subsystems.
+
+### 3. Two phases and 32 lanes
+
+Keep the first take immutable. Rechecked all 400 CLI results and 164 P1 role runs. Median total tokens: industrial 111,350, funk 63,743, combined 83,208, historical P1 213,166. Chart calls used 61% fewer total tokens at the median but more output. That excludes separate brief calls and discarded attempts. Measure usage per accepted take. The 3–7k chart estimate is not the call budget (cell paths and formula at STEER.md:1163–1173).
+
+Build 32 as a feature alongside A. Stable IDs, duplicate-safe names, independent locks, empty lanes and optional source routing. Keep render returns separate. MGL automatic allocation has 15 melodic channels, integration can repeat. Core validates 0–15, SMF masks four bits and reads up to 256 tracks by default. Views iterate actual rows. Role count and lock-message truncation impose no lane limit. MCP name matching needs stable IDs (file references at STEER.md:1184–1188). Preserve routing for parity. Allocate GM channels at export, sharing only compatible state and notes. Split unsafe exports across files or ports. Exercise all 32 through edit, lock, reopen and export.
+
+### 4. Funk before batch release
+
+Approve calibration by patch, register, velocity and note length. Estimate median expected-minus-observed level over comparable attacks. Correct only beyond 3 dB, clamp to ±6 dB and remeasure once. Treat a missing short choir attack as an articulation fault. Preserve raw levels when calibration lacks coverage. For 001/013 compare the same expected note IDs singly and batched within 1 ms. Report missing attacks separately. The current denominator excludes failed detections (`funk/reaper/funk.py:41-46`, STEER.md:1251–1255). Keep the accepted mix.
+
+### 5. One build order
+
+1. **A · MG-3570–3574.** MG Chart reader, 035/002 first, then 400 canonical comparisons, reopen and undo. In parallel protect document writes and implement 32-lane identity.
+2. **D · Studio controls.** After identity, wire the announced CLI route, scope, preview and approval. Main’s amendment is granted. Integration still fences entry (`src/qt/provider_factory.cpp:230-232`). Captured cases first.
+3. **B · Live draft.** After A’s first pair and D, write from archived briefs. Use six matched cases, three per genre.
+4. **E · Plain sentence.** After B, “funk” and “industrial metal” each get one interpreter and one writer call. Verify the approved brief survives into actual notes and the intended kit. Keep E separate from B’s exact historical requests.
+5. **C · Refine.** After protected edits, use eight blind comparisons of original, engine option and AI selection. Fills first, then voicings, motif variation and humanize, once per genre. Two extra request turns for fills. Require intent met and no collateral changes.
+6. **Production.** After E, connect optional local REAPER kit recall, routing, mix, delivery checks and playlist. Preserve export without REAPER. Compile during build-1000, full suite before main.
+
+**24 sends maximum:** A 0, D 4, B 6, E 4, C 10. Count every attempt. Stop on unexpected billing, scope leak or usage guard. **Owner:** no decision blocks this sequence. Recommend showing the editable brief by default with a one-call Quick Draft option. Only the owner can judge whether the blind results justify making Quick Draft the default.
