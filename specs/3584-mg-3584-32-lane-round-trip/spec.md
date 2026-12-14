@@ -40,7 +40,7 @@ Answered with documented, reversible defaults (build-1000 rules).
 
 1. **Given** the 32-lane song, **When** it is edited, locked, saved and reopened, **Then** IDs, names, empty lanes and locks are unchanged except for the edit.
 2. **Given** the reopened song, **When** lane 32 is edited, **Then** the save is refused naming `'Horn' (id <n>)`; **When** lane 31 is edited, **Then** it may be saved.
-3. **Given** the reopened song, **When** it is planned on 3 ports and written to 3 files, **Then** reading and importing the 3 files with empty lanes kept gives back 32 lanes in song order with the same names, lanes 6 and 20 empty, and lane 10's bend.
+3. **Given** the reopened song, **When** it is planned on 3 ports and written to 3 files, **Then** the port songs hold 16, 15 and 1 lanes, and reading and importing the 3 files with empty lanes kept gives back 32 lanes in song order with the same names, lanes 6 and 20 empty, and lane 10's bend.
 
 ### Edge Cases
 
