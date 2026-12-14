@@ -5,7 +5,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Register the new tests in the build: `core.cli_send_guard` in tests/core/CMakeLists.txt, `qt.claude_cli_studio_entry` in tests/qt (beside test_claude_cli_provider), `gui.cli_send_preview` in tests/gui (offscreen, TIMEOUT 300); add the source files to src/ai/CMakeLists.txt (mg_core) and src/gui/CMakeLists.txt
+- [ ] T001 Register the new tests in the build: `core.cli_send_guard` in tests/core/CMakeLists.txt, `qt.claude_cli_studio_entry` in tests/qt (beside test_claude_cli_provider), `gui.cli_send_preview` in tests/gui (offscreen, TIMEOUT 300); new src/ai/*.cpp files join mg_core through the module glob in src/CMakeLists.txt (re-run `cmake --preset` after adding them); add the GUI files to src/gui/CMakeLists.txt
 
 ## Phase 2: Foundational (blocks all stories)
 
