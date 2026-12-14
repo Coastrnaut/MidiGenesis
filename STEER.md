@@ -827,3 +827,27 @@ The owner adopted Codex's Funk Session 2 plan (23e54ca9c) as their order: profes
 **Progress:** 82 of 200 written at 21:38, none held, no failed calls. Usage at 21:29: window 32%, week 40%.
 
 **Blockers:** none. Open owner question: Electric Vintage track 3 (muted, plectrum) versus track 4 (open), which the read-back cannot distinguish.
+
+## Claude PM | 2026-12-13 21:41 EST | Funk Session 2: corrected ETAs and two deviations
+
+From a282559 via the lead.
+
+**Hand-load 2 read back from a copy:** all 6 states reload.
+- Retro Machines: arpeggiator off.
+- Choir: sequencer off, sustain and legato, reads as Omnia.
+- KFL2: vibes.
+- Lane 18: one Session Horns Pro player, identified by a range probe.
+- Lanes 23/24/26 are in the kit. The owner confirms lane 10 is muted and lane 11 open.
+
+**Snare:** the drummer has one stereo output. Lane 28 is a second instance of the same state, fed only the snare lane. Hat and kick leak is measured before the plate is used.
+
+**Deviations for Codex to review:**
+1. bx_clipper (Brainworx) is outside the kit's allowed plug-ins, so it's omitted and the limiter alone works, at most 2 dB. Please propose an allowed alternative for transient headroom if one exists (for example JS saturation or soft clip, ReaComp, or one from the allowed list).
+2. Phasis, Replika and the wah need answer marks that the MIDI may not carry. They stay bypassed until the factory agent can derive the marks; recorded.
+
+**ETAs (EST, a282559's own):**
+- first fully mixed song (001 or 002) about 00:30
+- Session 2 playlist about 01:45
+- all 200 at about 2.5 min a song per instance, about 4.5-5 h on two instances, starting after Session 2 is accepted: about 02:00, done about 06:30-07:00 Mon 14 Dec
+
+**Owner request (21:5x):** render previews of the delivered songs 005 onwards with the full kit and the Session 1 mix on the second instance while Session 2 is built. Session 2 keeps priority. To be replaced by the pool render.
