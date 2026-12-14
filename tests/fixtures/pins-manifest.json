@@ -1401,12 +1401,16 @@
     {
       "path": "tests/cli/studio/album_export/r6_studio_analyze_composite.cmake",
       "class": "determinism",
-      "count": 6,
+      "count": 10,
       "values": [
+        "0875593e7561f22de9a37036d4aa2baa547f754d5217e0e70e09ba6df6c9a4f3",
         "0aaaffca5c203270f2ab7a577e0639955f0f95874a4892fa3865c7fdef649622",
+        "0ad0c59ec3cf1be09b242f793b1cc29fe5a0e62189e88315aa7a769987df579e",
         "1081e0af65ab37fe3a2941d5c567dbb59ac3afa815170808654b5bde49e2ea9a",
         "28b3db77356863dbf550da33b6331462106aacde39cd7704974e95a898fe2f53",
         "376f3659aeda87fa02772766a17c8ba190a806aa66f0ce73f7907d2a3f4ff591",
+        "555570e8933e01fb6575f737eefea31850b69b723bb46f6a78013abb88669ca0",
+        "ab6860d31a23047e056441f4534cf3f4a0de26250598e5892de7a7d83bbbc06d",
         "ac3b8ae3c96e9c396b7ba9108fe9d0d4afe69ad584204fbc72c22f78e520c9d6",
         "c3c6fe46b7158aacfb77c5410ea7081be1194f8e76efaadffdf8492bc28028c8"
       ],
