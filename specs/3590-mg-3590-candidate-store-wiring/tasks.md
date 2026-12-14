@@ -16,8 +16,8 @@
 ## Phase 3: User Story 1 - Every proposed change is a stored candidate (P1)
 
 - [ ] T005 [US1] Route generate-class tool results through CandidateFlow.keep in src/mcp/tools/generator_tools.cpp and the other generate-class tool files named by src/mcp/write_class.cpp (no tool writes the song)
-- [ ] T006 [US1] Studio candidate list in src/gui/candidate_browser_panel.cpp: id, source, tool, scope, state (open/approved/orphan/legacy); Apply shows the diff first; Discard; Undo
-- [ ] T007 [P] [US1] Registry check in tests/core/test_candidate_flow.cpp: every generate-class tool and product proposer reaches the song only through CandidateFlow.apply (SC-001)
+- [X] T006 [US1] Studio candidate list in src/gui/candidate_browser_panel.cpp: id, source, tool, scope, state (open/approved/orphan/legacy); Apply shows the diff first; Discard; Undo
+- [X] T007 [P] [US1] Registry check in tests/core/test_candidate_flow.cpp: every generate-class tool and product proposer reaches the song only through CandidateFlow.apply (SC-001)
 
 ## Phase 4: User Story 2 - Use variant through the store (P1)
 
@@ -26,7 +26,7 @@
 
 ## Phase 5: User Story 3 - MCP candidate tools carry the record (P1)
 
-- [ ] T010 [US3] In src/mcp/tools/workspace_tools.cpp make candidate.create/list/discard use CandidateFlow and return the record fields; argument names unchanged; no new tool
+- [X] T010 [US3] In src/mcp/tools/workspace_tools.cpp make candidate.create/list/discard use CandidateFlow and return the record fields; argument names unchanged; no new tool
 - [ ] T011 [P] [US3] Tests in tests/mcp/test_candidate_record_tools.cpp: create/list/discard record fields; discard of approved → candidate.approved; AI caller merge/promote → mcp.tool.host_control_closed; with --grant-merge open; tool count unchanged
 
 ## Phase 6: User Story 5 - Promotion and merge stay with the person (P1)
@@ -55,3 +55,8 @@ T004, T007, T009, T011, T013, T015 are tests in separate sections/files.
 ## Implementation strategy
 
 MVP: T002..T006 (store, flow, studio list). Then US2, US3, US5, US4.
+
+## Phase 9: Convergence
+
+- [ ] T018 Dock CandidateFlowPanel (src/gui/candidate_flow_panel.cpp) in the studio beside the MG-497 candidate browser so the person reaches list, Apply, Discard and Undo from the window per FR-001 (partial)
+- [ ] T019 Add the AI-caller rows to tests/unit/test_mcp_candidate_record.cpp (merge/promote refused with mcp.tool.host_control_closed, open with --grant-merge, tool count unchanged) and record the test names test_mcp_candidate_record and test_candidate_flow_gui in amendments/001.md per T011 (partial)
