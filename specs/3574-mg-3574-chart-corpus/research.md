@@ -10,8 +10,9 @@
 - Rationale: one build per song in the common case; the comparison is the MG-3572 canonical listing, so the two columns are comparable.
 
 ## R3 Funk build date
-- Decision: the delivered MIDI's last-write date (local) as `build_date` for funk; empty for industrial.
-- Rationale: the factory copies the built file the same day; the date only feeds the credit text, which the canonical listing ignores.
+- Decision: the date that follows the funk credit text inside the delivered MIDI (the builder wrote it there) as `build_date`; empty for industrial or when absent.
+- Rationale: exact and portable; file times change on copy and need a time zone. The date only feeds the credit text, which the canonical listing ignores.
+- Alternatives: the MIDI's last-write date (rejected: copy time and local time zone).
 
 ## R4 Order
 - Decision: rows in an ordered map keyed by (song number, folder name); no new sort call, so no order_sites row.
