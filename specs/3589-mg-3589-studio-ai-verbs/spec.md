@@ -148,7 +148,7 @@ Cancel at any point writes nothing.
 2. **Given** conflicting controls, **Then** the studio names the conflict and asks which value wins; nothing is sent.
 3. **Given** a reply that declines the task, **Then** the decline text is shown, nothing is applied and nothing resent.
 4. **Given** a send in progress, **When** Cancel is pressed, **Then** the run is stopped, nothing is written to the song,
-   and the attempt is recorded as cancelled.
+   nothing is resent, and the attempt is recorded as cancelled.
 
 ### Edge Cases
 
@@ -157,6 +157,8 @@ Cancel at any point writes nothing.
 - The reply names an occurrence or lane id that does not exist: `ai.verb.unknown_target`.
 - A section edit whose returned fragment ends on a note still sounding at the end tick: shown as a boundary conflict;
   Apply only after the person accepts the conflict.
+- A base note that starts before the begin tick and sounds into the scope is kept unchanged (as MG-3579's crossing-notes
+  case); a reply that shortens or removes it is `regen.outside_scope`.
 - The AI asks for a tool or more information: shown as text; a second send needs its own preview and Send (Codex
   d40c4f92a: "An AI-requested tool needs a second explicit send").
 - No AI connected: the message of MG-3588 US1 scenario 4; local generation is offered only as the person's own choice.
@@ -172,11 +174,14 @@ Cancel at any point writes nothing.
   (Create: the sentence, the verb and the format guide only).
 - **FR-003**: The outbound text MUST be built deterministically: the same song, selection, sentence and verb give the
   same bytes (so captured cases can check the exact transmitted text).
-- **FR-004**: A request that does not fit the route's limit MUST be refused before the preview
+- **FR-004**: A request that does not fit the route's limit (MG-3588 FR-017: 400,000 bytes of user text, or a lower
+  configured limit) MUST be refused before the preview
   (`ai.verb.context_overflow`); nothing is truncated.
 - **FR-005**: Before sending, the studio MUST ask one question at a time when the target is ambiguous or controls
   conflict (the first unresolved one; after an answer the request is rebuilt and checked again), MUST send nothing until
-  every question is answered, and MUST never send the question to the AI.
+  every question is answered, and MUST never send the question to the AI. A target is ambiguous when the sentence names
+  a section label with more than one occurrence and no occurrence is selected; controls conflict when the sentence states
+  a tempo, key or metre that differs from an explicit field value.
 - **FR-006**: Ask MUST have no write capability: no Apply, no candidate, no version.
 - **FR-007**: Section edit MUST bind the section occurrence, the lane ids and a half-open tick interval; Global change
   MUST bind the permitted fields and report the affected ranges.

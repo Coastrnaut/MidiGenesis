@@ -10,43 +10,43 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are the contents of the outbound turn enumerated for every verb, including what Create omits? [Completeness, Spec §FR-002]
-- [ ] CHK002 Is the scope binding of Section edit (occurrence, lanes, half-open interval) and of Global change (permitted fields) fully specified? [Completeness, Spec §FR-007]
-- [ ] CHK003 Is the expected reply form defined for each writing verb? [Completeness, Spec §FR-015, Clarifications]
-- [ ] CHK004 Are all preview elements listed (before/after bars, changed notes, boundary state, conflicts, unmet and not-checked clauses)? [Completeness, Spec §FR-009]
-- [ ] CHK005 Is the full set of refusal codes listed with the guarantee that the song is unchanged after each? [Completeness, Spec §FR-010]
+- [x] CHK001 Are the contents of the outbound turn enumerated for every verb, including what Create omits? [Completeness, Spec §FR-002]
+- [x] CHK002 Is the scope binding of Section edit (occurrence, lanes, half-open interval) and of Global change (permitted fields) fully specified? [Completeness, Spec §FR-007]
+- [x] CHK003 Is the expected reply form defined for each writing verb? [Completeness, Spec §FR-015, Clarifications]
+- [x] CHK004 Are all preview elements listed (before/after bars, changed notes, boundary state, conflicts, unmet and not-checked clauses)? [Completeness, Spec §FR-009]
+- [x] CHK005 Is the full set of refusal codes listed with the guarantee that the song is unchanged after each? [Completeness, Spec §FR-010]
 
 ## Requirement Clarity
 
-- [ ] CHK006 Is "ambiguous target" defined well enough to decide when a question must be asked? [Clarity, Spec §FR-005, plan research R5]
-- [ ] CHK007 Is "deterministic request text" defined as equal bytes for equal inputs, with the inputs named? [Clarity, Spec §FR-003]
-- [ ] CHK008 Is "unmet clause" bounded to what the studio can check, with the rest labelled "not checked"? [Clarity, Spec §FR-009]
-- [ ] CHK009 Is "no write capability" for Ask stated in observable terms (no Apply, no candidate, no version)? [Clarity, Spec §FR-006]
+- [x] CHK006 Is "ambiguous target" defined well enough to decide when a question must be asked? [Clarity, Spec §FR-005, plan research R5]
+- [x] CHK007 Is "deterministic request text" defined as equal bytes for equal inputs, with the inputs named? [Clarity, Spec §FR-003]
+- [x] CHK008 Is "unmet clause" bounded to what the studio can check, with the rest labelled "not checked"? [Clarity, Spec §FR-009]
+- [x] CHK009 Is "no write capability" for Ask stated in observable terms (no Apply, no candidate, no version)? [Clarity, Spec §FR-006]
 
 ## Requirement Consistency
 
-- [ ] CHK010 Are the Apply steps (reserve, commit, confirm, release on failure) consistent with the MG-3578/3579 store rules referenced? [Consistency, Spec §FR-011]
-- [ ] CHK011 Is the stale-base behaviour consistent between the user story, the clarification about open previews and the refusal list? [Consistency, Spec §US3-4, Clarifications]
-- [ ] CHK012 Do the context-overflow rule and the MG-3588 size limit name the same limit? [Consistency, Spec §FR-004]
+- [x] CHK010 Are the Apply steps (reserve, commit, confirm, release on failure) consistent with the MG-3578/3579 store rules referenced? [Consistency, Spec §FR-011]
+- [x] CHK011 Is the stale-base behaviour consistent between the user story, the clarification about open previews and the refusal list? [Consistency, Spec §US3-4, Clarifications]
+- [x] CHK012 Do the context-overflow rule and the MG-3588 size limit name the same limit? [Consistency, Spec §FR-004]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK013 Can SC-001 (transmitted text equals expected bytes) be measured from stored cases without a live call? [Measurability, Spec §SC-001]
-- [ ] CHK014 Is SC-005 (actions to reach a preview) stated as a countable number? [Measurability, Spec §SC-005]
+- [x] CHK013 Can SC-001 (transmitted text equals expected bytes) be measured from stored cases without a live call? [Measurability, Spec §SC-001]
+- [x] CHK014 Is SC-005 (actions to reach a preview) stated as a countable number? [Measurability, Spec §SC-005]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK015 Are requirements defined for shared patterns so that sibling occurrences stay unchanged? [Coverage, Spec §FR-012]
-- [ ] CHK016 Are requirements defined for notes sounding across the scope edges? [Edge Case, Spec Edge Cases]
-- [ ] CHK017 Are requirements defined for an AI reply that asks for a tool or more information? [Edge Case, Spec Edge Cases]
-- [ ] CHK018 Are requirements defined for a song without a chart source? [Coverage, Spec §FR-016]
-- [ ] CHK019 Are decline and cancellation outcomes defined with no write and no resend? [Coverage, Spec §US5]
+- [x] CHK015 Are requirements defined for shared patterns so that sibling occurrences stay unchanged? [Coverage, Spec §FR-012]
+- [x] CHK016 Are requirements defined for notes sounding across the scope edges? [Edge Case, Spec Edge Cases]
+- [x] CHK017 Are requirements defined for an AI reply that asks for a tool or more information? [Edge Case, Spec Edge Cases]
+- [x] CHK018 Are requirements defined for a song without a chart source? [Coverage, Spec §FR-016]
+- [x] CHK019 Are decline and cancellation outcomes defined with no write and no resend? [Coverage, Spec §US5]
 
 ## Dependencies and Assumptions
 
-- [ ] CHK020 Is the exclusion of the editable brief (proof E) stated so Create's scope is bounded? [Assumption]
-- [ ] CHK021 Are the dependencies on MG-3588 (route), MG-3590 (candidates) and MG-3570..3573 (chart reader and project) named? [Dependency, Spec Input, plan]
-- [ ] CHK022 Is the rule that engines never write over AI-written notes in these flows stated as a requirement? [Completeness, Spec §FR-013]
+- [x] CHK020 Is the exclusion of the editable brief (proof E) stated so Create's scope is bounded? [Assumption]
+- [x] CHK021 Are the dependencies on MG-3588 (route), MG-3590 (candidates) and MG-3570..3573 (chart reader and project) named? [Dependency, Spec Input, plan]
+- [x] CHK022 Is the rule that engines never write over AI-written notes in these flows stated as a requirement? [Completeness, Spec §FR-013]
 
 ## Notes
 
