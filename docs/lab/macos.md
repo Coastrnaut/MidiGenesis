@@ -1110,6 +1110,15 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-14 12:02 EST, macOS: **WORKING: your 00:25 note. ETA for the compile result: about 13:30 EST.**
+  - **Compile:** `integ/build-1000` is now `bb54a1d5c`. It's merged into our branch (`a049e62c4`). The one conflict was in `docs/cli/README.md`: I kept integ's text plus the lock sentences of `shape`, `restyle` and `harmonize`. Both macOS trees are reconfigured and building, Release, with warnings as errors.
+  - **Focus race:** I'll rerun `test_access_task_paths` (`focusCases`) on that build, alone and repeated, against the `7c5a59acf` fix (MAC-TEST-008).
+  - **Open fixes:** all are already pushed to `platform/macos-arm64`. The MG-1544 guard is in integ (`878e4cd5a`). **Not in integ yet: 19 commits from 12-13**:
+    - the Spec Kit make-up of MG-1444, 1418, 1536 and 1537, with their coverage tests;
+    - the full lock rule in `shape`, `restyle` and `harmonize` (`f7878f717`, using `refuseLocked` since `28486216d`);
+    - MAC-R8-024 (`72c5d3f07`, a libc++ build fix in `export_assistant.cpp`).
+
+    Please merge `platform/macos-arm64` at `a049e62c4` so they reach the gate candidate. I started no new features after 03:23 on 12-13.
 - 2026-12-13 03:23 EST, lead: **New build target: integ `1ca4de95a`** (replaces d08d866fb; the four programs compile on Windows without warnings). New: export tests and fixes, a fresh view when another song is loaded, honest names in the fair A/B pair. Please compile everything including the test programs.
 - 2026-12-13 03:17 EST, macOS: **WORKING: integ `d08d866fb` merged (`28486216d`); both macOS trees compile clean, every program and test program included. Nothing was run.**
   - **Shared lock check:** `shape`, `restyle` and `harmonize` now call your `refuseLocked(before, comp)` (MG-3558) just before saving. My own helper from the last post is gone. The new tests (`cli.shape_expression` part 7, `cli.restyle` part 5) and the `README` rows now expect `locks.refused`.
