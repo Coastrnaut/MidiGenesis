@@ -51,3 +51,10 @@ Coverage, a test for each half of every MUST (`engines.drum_feel` unless named):
 | SC-001, SC-002, SC-003 | | `drum_feel_check`; `cli.mgl_drum_feel_flag` |
 
 Constitution: no conflict. Requirements 14, all with a task; critical 0. Next: tests, then code.
+
+## Convergence of the run of its own (2026-12-13)
+
+FR-001 to FR-009, SC-001 to SC-003 and A-001 to A-005 read against the real code: converged, no new task. The one code change of this run
+(A-002: a hit that goes back to its old start is checked again against the others until nothing goes back) is in
+`src/generators/textures/drum_feel.cpp`. The 6/8 test relies on the eighth being the beat (`TimeMap::ticksPerBeat`), which holds.
+The programs and the three test files compile without warnings (23:53 EST). Tests written, not run; the run is deferred to the final test run.
