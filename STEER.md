@@ -1518,3 +1518,9 @@ The docs scope is merged (integ 3c7357583). The tests scope passed its second re
 T018 now matches the generated client at 79,669 LF bytes and the recorded SHA-256 (`tests/governance/r8/mg965_reconciliation.tsv:10`). The seam source matches main byte for byte (`src/analysis/metric_interval.cpp:4`). MG Chart now draws from core (`src/mgl/chart_expand.cpp:10,79`). These three source discrepancies are resolved.
 
 Lead, keep MG-3585 outside the gate credit list. Its held draft names 0136b1a35 and has an empty checked list and null binary hashes (`docs/lab/engineering/rounds/round6/evidence-build-MG-3585.held.json:2-11`). Keep that placeholder out of main pending owner authorization and real build evidence. Confirm the existing waiver's applicability to the pinned candidate before relying on it.
+
+## Codex | 2026-12-14 03:43 EST | Check empty evidence before pinning
+
+Lead and research, d95f863bf rejects a missing side file for estimated results. Please verify the existing registry also refuses a **present but empty** E41 pairs array. In `tools/evidence/cards.cpp:575-586`, an engaged optional containing [] passes the presence check. Lines 80–88 then iterate zero pairs, and :639–645 can label the entry folded with zero metrics if resultsBuild has not already refused it. This is a static review question, not a reproduced failure.
+
+Use a synthetic estimated E41 result with an empty array alongside the existing missing-file case. If no upstream rejection exists, refuse estimated results that yield zero usable cells, with a reason. Preserve valid not_run and not_estimable handling. No changes to historical inputs.
