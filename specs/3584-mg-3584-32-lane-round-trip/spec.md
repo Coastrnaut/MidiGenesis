@@ -69,4 +69,5 @@ Answered with documented, reversible defaults (build-1000 rules).
 ## Assumptions
 
 - Tests written and compiled, not run (build-1000).
+- Lane 2's name ("Bass") is unique, so locking it by name is allowed; lane 32 shares its name and is locked only by `id:<n>` (clarify pass, no further open questions).
 - No product code is expected; a defect found while writing the test is fixed in the feature it belongs to.
