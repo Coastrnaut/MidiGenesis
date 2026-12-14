@@ -114,7 +114,9 @@ std::string metaOf(const Composition& c, const char* key) {
 Result<RevisionEnvelope> chartEnvelope(std::string_view text, Dialect dialect, const std::string& writer, const chart::ExpandOptions& options) {
     using R = Result<RevisionEnvelope>;
     if (writer.empty()) return R::fail("chart.project.writer", "name the AI that wrote the chart (its writer label)");
-    auto built = chart::compileChart(text, dialect, options);
+    chart::ExpandOptions withWriter = options;
+    if (withWriter.model.empty()) withWriter.model = writer;  // the credit names the AI that wrote the chart (MG-3571 FR-013)
+    auto built = chart::compileChart(text, dialect, withWriter);
     if (!built.ok()) return built.error();
     const auto out = std::move(built).take();
     Composition score = chart::toComposition(out.song, out.doc);

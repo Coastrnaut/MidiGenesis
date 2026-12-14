@@ -84,12 +84,27 @@ MG_TEST_MAIN_ARGS(chart_expand_check, int argc, char** argv) {
     CE_CHECK(std::string(kTimingRules) == "mgchart-timing/1");
 
     // US1: byte-exact rebuilds of the two delivered songs
-    auto ind = compileChart(slurp(dir + "/industrial-035.mgchart"), Dialect::Industrial);
+    // The delivered songs were written by this model; its id comes from the run's records, never from the product (MG-172).
+    ExpandOptions writtenBy;
+    writtenBy.model = "claude-opus-5-5";
+    auto ind = compileChart(slurp(dir + "/industrial-035.mgchart"), Dialect::Industrial, writtenBy);
     CE_CHECK(ind.ok());
     CE_CHECK(mg::sha256Hex(ind.value().smf) == want.at("industrial-035.mgchart"));
     CE_CHECK(ind.value().song.lanes.size() == 26);
     CE_CHECK(ind.value().song.timingRules == "mgchart-timing/1");
-    auto fk = compileChart(slurp(dir + "/funk-002.mgchart"), Dialect::Funk);  // build date 2026-12-13 by default
+    auto fk = compileChart(slurp(dir + "/funk-002.mgchart"), Dialect::Funk, writtenBy);  // build date 2026-12-13 by default
+    {  // the credit names the planted model and the date; without a model it names none
+        CE_CHECK(ind.value().song.credit == "Composed by Claude, model claude-opus-5-5, 2026-12-12");
+        CE_CHECK(fk.value().song.credit == "Composed by Claude, model claude-opus-5-5, 2026-12-13");
+        ExpandOptions other;
+        other.model = "planted-model-7";
+        other.buildDate = "2026-12-14";
+        CE_CHECK(compileChart(slurp(dir + "/funk-002.mgchart"), Dialect::Funk, other).value().song.credit == "Composed by Claude, model planted-model-7, 2026-12-14");
+        CE_CHECK(compileChart(slurp(dir + "/industrial-035.mgchart"), Dialect::Industrial).value().song.credit == "Composed by Claude, 2026-12-12");
+        CE_CHECK(creditModel("xx Composed by Claude, model planted-model-7, 2026-12-14 yy") == "planted-model-7");
+        CE_CHECK(creditDateOf("xx Composed by Claude, model planted-model-7, 2026-12-14 yy") == "2026-12-14");
+        CE_CHECK(creditModel("Composed by Claude, 2026-12-14").empty() && creditDateOf("Composed by Claude, 2026-12-14") == "2026-12-14");
+    }
     CE_CHECK(fk.ok());
     CE_CHECK(mg::sha256Hex(fk.value().smf) == want.at("funk-002.mgchart"));
     CE_CHECK(fk.value().song.lanes.size() == 27);

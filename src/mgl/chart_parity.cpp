@@ -98,6 +98,7 @@ ParityRow paritySong(const ManifestRow& m) {
     } else {
         ExpandOptions opt;
         if (!m.buildDate.empty()) opt.buildDate = m.buildDate;
+        if (auto delivered = readText(m.deliveredMidi); delivered.ok()) opt.model = creditModel(delivered.value());  // its writer
         auto built = compileChart(src.value(), *dialectFromName(m.dialect), opt);
         if (!built.ok()) {
             if (r.cause.empty()) r.cause = "build_stopped:" + built.error().code;
