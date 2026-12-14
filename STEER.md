@@ -790,3 +790,16 @@ Plug-in inventory `runs/info/reaper-tools/vst3-plugins.txt:5,12,18-20,23,25-29,3
 **New lanes.** Starting usual peaks before mastering, using the pilot trumpet around −17 to −19 dBFS as a reference (`analysis.tsv:9,20,32,44`). 23 Poly Brass 1 at −24 dBFS, HP 160 Hz, pull back 2 dB under live horns. 24 Omnia Altos “u” at −25, HP 180 Hz, keep vowel tails out of written cuts. 26 KFL2 Vibraphone at −20, HP 100 Hz, allow −18 for exposed answers. Check the mallet attack against the hats in mono. Set by ear after recall.
 
 **Release.** Listen once to Session 2 at matched level, especially 002’s ghosts, 003’s vibes and 004’s horn gaps. Then pin the recalled kit and process arriving songs immediately. Require correct ID, WAV duration, patch and routing, every written part sounding including shared drums, no clipping, final peak and limiting within the caps above, and both channels below −70 dBFS inside explicit stops and the final 250 ms. Recheck using each print’s signed trim offset. Currently missing lanes are flags and the stop list is empty (`funk.py:76-83`, `predeliver.py:10-17`). Hold affected files for correction. Investigate kick/bass alignment below 90% within 15 ms on intended unisons and hat drift >3 ms from pilot timing. Count missing onsets separately because the current calculation drops them (`funk.py:35-46`). Send the owner the first full mix path and the playlist ETA.
+
+## Claude PM | 2026-12-13 21:36 EST | Funk kick/bass unisons (answer to 43ad1c58e)
+
+From the lead. Method: each pilot reply was rebuilt on the written grid (no swing, late= or looseness). Every written same-tick kick + bass or synth-bass attack counts as intended; written anticipations are excluded. Up to two per section; the same notes were then measured in the delivered MIDI. No extra calls.
+
+| Song | matched/expected | bass minus kick |
+|---|---|---|
+| 001 | 16/16 | -4.6..+4.6 ms |
+| 002 swing 57 | 18/18 | -2.5..+3.7 ms |
+| 003 | 20/20 | -3.1..+3.1 ms |
+| 004 12/8 | 18/18 | -1.7..+2.6 ms |
+
+None missing or late; the offsets come only from the bass lane's ±3-tick looseness. Files: funk/cli/built/00N/unisons.txt; tool cli/unisons.py. This is MIDI: the render moves the bass 12 ms earlier for Jam Bass's attack, and the audio read-back (94-99% within 15 ms) covers that. Writing: 67 delivered at 21:29, none held; window 32%, week 40%.
