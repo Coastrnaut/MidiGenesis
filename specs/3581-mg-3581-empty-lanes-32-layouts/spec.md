@@ -28,6 +28,7 @@ Answered with documented, reversible defaults (build-1000 rules).
 - Q: Which file tracks count as empty lanes on import? → A: In a format 1 file, a track after the first (the first is the conductor) that has a name and gives no score track. A format 0 file has one track and no lanes to keep.
 - Q: What instrument and channel does a kept empty lane get? → A: The instrument and channel of a program change on that track when there is one; otherwise channel 1 (index 0), instrument 1 (program 0), or the GM drum channel when its name or song mark says drums. Its role comes from the song mark when present, else from its name when the name is a role name, else "other".
 - Q: What does "a layout can declare up to 32 lanes" refuse? → A: A lane layout of more than 32 lanes is refused (`lane.too_many`) and nothing is added. The song itself keeps no hard limit (imports may hold up to 256 tracks); 32 is the size the lane features promise and test.
+- Q: A layout lane's role is one of the song's track roles; can it be unknown? → A: No; roles are given as the song's role values, so only the instrument can be out of range. The refusal names the lane's 1-based position and its name.
 - Q: Which channel does a declared lane get in the song? → A: Drum roles the GM drum channel; the others channels 1..16 without 10 in turn, as a starting value only. The real channels are given at export (MG-3582), so the song never refuses a 17th melodic lane.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -58,7 +59,7 @@ The pipeline's funk songs have 27 named lanes; several are empty in a given song
 1. **Given** an empty song, **When** a layout of 32 lanes is declared, **Then** the song has 32 empty tracks with new, distinct, non-zero IDs, in layout order, with the declared names, roles and instruments, and the IDs are returned in that order.
 2. **Given** a layout of 33 lanes, **When** it is declared, **Then** it is refused with `lane.too_many` and the song is unchanged.
 3. **Given** a layout with two lanes of one name, **When** it is declared, **Then** both are added (duplicate names are allowed, MG-3580).
-4. **Given** a lane with an instrument outside 1..128 or an unknown role, **When** declared, **Then** the layout is refused (`lane.invalid`) and the song unchanged.
+4. **Given** a lane with an instrument outside 1..128 (stored 0..127), **When** declared, **Then** the layout is refused (`lane.invalid`, naming the lane's position and name) and the song unchanged.
 
 ### User Story 3 - Nothing else caps the lanes (Priority: P2)
 
