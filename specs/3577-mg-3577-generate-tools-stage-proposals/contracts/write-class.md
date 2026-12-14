@@ -3,6 +3,7 @@
 | Declared side effect | Name | produces | keeps |
 |---|---|---|---|
 | ReadOnly | `*.preview`, `*.compare`, `evaluate.*` | DryRun | Nothing |
+| ReadOnly | generate-class (preview ideas) | MusicalMaterial | Nothing |
 | ReadOnly | other | Evidence | Nothing |
 | CandidateWrite | generate-class | StoredCandidate | CandidateOnly |
 | CandidateWrite | other | MusicalMaterial | CandidateOnly |

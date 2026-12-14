@@ -47,8 +47,8 @@ core.selection_scope.
 
 ## Design
 
-- `writeClassOf(spec)`: from the declared side effect and the name. ReadOnly → produces evidence (or dry run for
-  `*.preview`, `*.compare`, `evaluate.*`), keeps nothing. CandidateWrite → produces stored candidate (generate-class) or
+- `writeClassOf(spec)`: from the declared side effect and the name. ReadOnly → produces evidence (dry run for
+  `*.preview`, `*.compare`, `evaluate.*`; musical material for a generate-class tool), keeps nothing. CandidateWrite → produces stored candidate (generate-class) or
   musical material, keeps a candidate only. ProjectMutation → host action, keeps the song only with the person's
   approval. Export → output file, keeps a file.
 - `isGenerateClass(name)` / `isHostControl(name)`: the fixed lists of the spec's Clarifications (prefix `workspace.` and
