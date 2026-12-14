@@ -147,6 +147,7 @@ only by the person's action.
 - Two studio windows on one project: a candidate applied in one is `candidate.applied` or `candidate.stale` in the other.
 - A candidate whose parent version was deleted by undo history pruning: listed as `candidate.orphan` and cannot be applied.
 - Candidate records hold no credentials, prompts or transcripts (parameters are filtered as in MG-3578).
+- The studio stops between the commit and the confirmation: on reopen FR-014 decides; nothing is applied again.
 - A store rebuilt from saved records refuses an approved record whose result hash does not match (`candidate.altered`).
 
 ## Requirements *(mandatory)*
@@ -176,6 +177,9 @@ only by the person's action.
   store is added.
 - **FR-013**: A motif edit scoped to one cell of a shared theme MUST clone the theme inside the candidate's result
   automatically and name the clone in the preview; the song is unchanged until Apply.
+- **FR-014**: Reservations MUST NOT be saved. On reopen after a stop between the commit and the confirmation, a
+  candidate is recorded as approved only when the head version's score hash equals its result hash and the version's
+  change label names its id; otherwise it stays unapproved and is never applied automatically.
 - **FR-011**: Existing projects without candidate records MUST open unchanged; the older MG-363 candidates MUST still be
   listed (read-only, marked "legacy").
 

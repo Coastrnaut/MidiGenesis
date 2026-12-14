@@ -10,40 +10,40 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all product paths that may propose a change enumerated, so none can bypass the store? [Completeness, Spec §FR-001]
-- [ ] CHK002 Are the record fields that must be kept for each candidate enumerated? [Completeness, Spec §US1-1]
-- [ ] CHK003 Is the apply sequence (reserve, commit, confirm, release on failure) specified with the song state after each failure? [Completeness, Spec §FR-002]
-- [ ] CHK004 Are persistence and reopen requirements defined, including the portable archive? [Completeness, Spec §FR-004]
-- [ ] CHK005 Is the behaviour for a crash between the commit and the confirmation defined? [Gap, Recovery]
+- [x] CHK001 Are all product paths that may propose a change enumerated, so none can bypass the store? [Completeness, Spec §FR-001]
+- [x] CHK002 Are the record fields that must be kept for each candidate enumerated? [Completeness, Spec §US1-1]
+- [x] CHK003 Is the apply sequence (reserve, commit, confirm, release on failure) specified with the song state after each failure? [Completeness, Spec §FR-002]
+- [x] CHK004 Are persistence and reopen requirements defined, including the portable archive? [Completeness, Spec §FR-004]
+- [x] CHK005 Is the behaviour for a crash between the commit and the confirmation defined? [Gap, Recovery]
 
 ## Requirement Clarity
 
-- [ ] CHK006 Is "legacy" candidate behaviour (listed, read-only, not applicable) stated precisely? [Clarity, Spec §FR-011]
-- [ ] CHK007 Is "orphan" defined (base unreachable) with its refusal on apply? [Clarity, Spec Edge Cases]
-- [ ] CHK008 Is the boundary for AI callers stated with the exact tools closed and the grant that opens them? [Clarity, Spec §FR-008, Clarifications]
+- [x] CHK006 Is "legacy" candidate behaviour (listed, read-only, not applicable) stated precisely? [Clarity, Spec §FR-011]
+- [x] CHK007 Is "orphan" defined (base unreachable) with its refusal on apply? [Clarity, Spec Edge Cases]
+- [x] CHK008 Is the boundary for AI callers stated with the exact tools closed and the grant that opens them? [Clarity, Spec §FR-008, Clarifications]
 
 ## Requirement Consistency
 
-- [ ] CHK009 Are the refusal codes in this spec the same as the MG-3578/3579 store codes they reuse? [Consistency, Spec §US1]
-- [ ] CHK010 Is the "one durable store" rule consistent with the Studio 2.0 rule of no competing mutable stores? [Consistency, Spec §FR-012]
-- [ ] CHK011 Is the "no MCP apply tool" clarification consistent with US3 and FR-007? [Consistency]
+- [x] CHK009 Are the refusal codes in this spec the same as the MG-3578/3579 store codes they reuse? [Consistency, Spec §US1]
+- [x] CHK010 Is the "one durable store" rule consistent with the Studio 2.0 rule of no competing mutable stores? [Consistency, Spec §FR-012]
+- [x] CHK011 Is the "no MCP apply tool" clarification consistent with US3 and FR-007? [Consistency]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK012 Can SC-001 (no path changes the song without a candidate and the person's Apply) be verified objectively? [Measurability, Spec §SC-001]
-- [ ] CHK013 Are SC-002..SC-005 stated as counts or percentages? [Measurability]
+- [x] CHK012 Can SC-001 (no path changes the song without a candidate and the person's Apply) be verified objectively? [Measurability, Spec §SC-001]
+- [x] CHK013 Are SC-002..SC-005 stated as counts or percentages? [Measurability]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK014 Are concurrent windows on one project addressed? [Coverage, Spec Edge Cases]
-- [ ] CHK015 Are shared-theme edits through a phrase covered with a named refusal? [Edge Case, Spec §US4-2]
-- [ ] CHK016 Are autonomous resume cases (stale, already applied) covered? [Coverage, Spec §US5-2]
-- [ ] CHK017 Are requirements defined for records that hold forbidden content (credentials, prompts, transcripts)? [Coverage, Spec Edge Cases]
+- [x] CHK014 Are concurrent windows on one project addressed? [Coverage, Spec Edge Cases]
+- [x] CHK015 Are shared-theme edits through a phrase covered with a named refusal? [Edge Case, Spec §US4-2]
+- [x] CHK016 Are autonomous resume cases (stale, already applied) covered? [Coverage, Spec §US5-2]
+- [x] CHK017 Are requirements defined for records that hold forbidden content (credentials, prompts, transcripts)? [Coverage, Spec Edge Cases]
 
 ## Dependencies and Assumptions
 
-- [ ] CHK018 Are the deferring amendments named so the scope is traceable? [Traceability, Spec Input]
-- [ ] CHK019 Is the assumption that MG-3578/3579 rules are reused unchanged stated? [Assumption]
+- [x] CHK018 Are the deferring amendments named so the scope is traceable? [Traceability, Spec Input]
+- [x] CHK019 Is the assumption that MG-3578/3579 rules are reused unchanged stated? [Assumption]
 
 ## Notes
 
