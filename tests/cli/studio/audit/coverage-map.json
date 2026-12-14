@@ -84,6 +84,7 @@
     "action:actionSaveRecoveryCopy": "none:saved",
     "action:actionSearchHistory": "studio:history search",
     "action:actionSettings": "none:settings",
+    "action:actionSongTuning": "studio:edit tuning",
     "action:actionStartScreen": "none:view",
     "action:actionStop": "none:playback",
     "action:actionStorageCleanup": "none:backup",

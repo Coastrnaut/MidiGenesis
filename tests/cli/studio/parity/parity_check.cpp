@@ -27,6 +27,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/score.h"
 #include "midigenesis/export/package.h"
+#include "midigenesis/theory/low_tuning.h"
 #include "midigenesis/workspace/branch_switch.h"
 #include "midigenesis/workspace/consent_store.h"
 #include "midigenesis/workspace/candidate_promotion.h"
@@ -584,6 +585,24 @@ int modeGolden(const fs::path& root, const fs::path& scratch, const fs::path& tr
                          cli["redo_depth"] = r.result()["undo"]["redo_depth"];
                          return std::make_pair(cli.dump(), direct.dump());
                      }});
+    // MG-3549: Edit > Tuning applies theory::setSongTuning to the shown song as one gesture (StudioDocument::apply, then
+    // the autosave's DocumentBridge::edit); the CLI applies it and commits the same envelope. The labels differ by
+    // design, so the score hash is compared.
+    cases.push_back({"edit tuning", [] {
+                         Fixture a, b;
+                         RunOut r = studio({"studio", "edit", "tuning", "--tuning", "drop_c", "--base-revision", a.head().revision.id.str()}, a.store);
+                         EXPECT(r.code == 0, "edit tuning through the CLI " + describe(r));
+                         auto svc = b.service();
+                         auto bridge = ws::DocumentBridge::attach(svc, "main");
+                         std::string direct = "?";
+                         if (bridge.ok()) {
+                             mg::Composition next = bridge->head().envelope.score;
+                             if (mg::theory::setSongTuning(next, "drop_c").ok())
+                                 if (auto c = bridge->edit(std::move(next), "Set tuning"); c.ok())
+                                     if (auto s = b.service().snapshotAt(c->revision.str()); s.ok()) direct = s->revision.scoreHash;
+                         }
+                         return std::make_pair(r.result()["score_hash"].asString(), direct);
+                     }});
     cases.push_back({"history search", [] {
                          Fixture a, b;
                          RunOut r = studio({"studio", "history", "search", "--author", "user"}, a.store);
@@ -928,6 +947,7 @@ int modeRepeat(const std::string& wsExe, const fs::path& root, const fs::path& s
                    contentHash});
     const std::string mgl = mg::pathToUtf8(root / "tests/fixtures/r6/main/songs/main-02.mgl");
     dry.push_back({"plan apply", [mgl](Fixture&) { return std::vector<std::string>{"studio", "plan", "apply", "--mgl", mgl, "--replace"}; }, contentHash});
+    dry.push_back({"edit tuning", [](Fixture&) { return std::vector<std::string>{"studio", "edit", "tuning", "--tuning", "drop_c"}; }, contentHash});
     for (const auto& c : dry) {
         // midigenesis_ws serves a dry run a scratch copy of the song folder; here the copy is an equal fixture.
         Fixture f, copy;

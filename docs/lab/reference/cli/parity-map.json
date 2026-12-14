@@ -1149,15 +1149,27 @@
       ]
     },
     "edit tuning": {
-      "kind": "cli_only",
+      "kind": "seam",
+      "seam": "theory::setSongTuning on the head song, committed as one manual-edit envelope (ws::envelopeWithScore): the CLI through commitScore, the studio window through StudioDocument::apply and the autosave's DocumentBridge::edit (MG-3549)",
       "cli": [
         {
           "file": "src/cli/studio/studio_edit.cpp",
           "calls": [
-            "theory::setSongTuning("
+            "theory::setSongTuning(",
+            "ws::envelopeWithScore("
           ]
         }
-      ]
+      ],
+      "gui": [
+        {
+          "file": "src/gui/mainwindow.cpp",
+          "calls": [
+            "theory::setSongTuning(",
+            "doc_->apply("
+          ]
+        }
+      ],
+      "golden": true
     },
     "part add": {
       "kind": "cli_only",
@@ -2245,6 +2257,10 @@
     "action:actionSettings": {
       "kind": "exempt",
       "class": "settings"
+    },
+    "action:actionSongTuning": {
+      "kind": "seam",
+      "command": "edit tuning"
     },
     "action:actionStartScreen": {
       "kind": "exempt",

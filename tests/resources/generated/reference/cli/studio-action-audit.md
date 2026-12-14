@@ -8,7 +8,7 @@ Coverage: `studio` (a studio command does it headless), `planned` (the Round 6 f
 
 | Section | Rows | Coverage |
 |---|---|---|
-| ia | 135 | none 95, planned 15, studio 25 |
+| ia | 136 | none 95, planned 15, studio 26 |
 | legacy | 70 | legacy 45, planned 13, studio 12 |
 | mcp | 83 | mcp 67, planned 6, studio 10 |
 | experiments | 18 | planned 1, studio 17 |
@@ -82,6 +82,7 @@ None.
 | action:actionSaveRecoveryCopy | action | Save recovery copy | none | every studio command commits atomically to the song workspace; there is nothing to save, retry or recover |
 | action:actionSearchHistory | action | Search history | studio | history search |
 | action:actionSettings | action | Settings | none | studio setting; headless commands take their options per call |
+| action:actionSongTuning | action | Tuning | studio | edit tuning |
 | action:actionStartScreen | action | Start screen | none | visual, layout, theme or navigation action of the window; no musical state to script |
 | action:actionStop | action | Stop | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
 | action:actionStorageCleanup | action | Storage and clean-up | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
