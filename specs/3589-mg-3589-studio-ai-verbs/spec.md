@@ -161,6 +161,8 @@ Cancel at any point writes nothing.
   case); a reply that shortens or removes it is `regen.outside_scope`.
 - The AI asks for a tool or more information: shown as text; a second send needs its own preview and Send (Codex
   d40c4f92a: "An AI-requested tool needs a second explicit send").
+- Ask on a song that changed after the question was sent: the answer is shown with a note that the song has changed
+  since (base revision named); nothing is written.
 - No AI connected: the message of MG-3588 US1 scenario 4; local generation is offered only as the person's own choice.
 
 ## Requirements *(mandatory)*

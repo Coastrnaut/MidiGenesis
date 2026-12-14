@@ -19,7 +19,7 @@
 
 - [ ] T006 [US3] Implement checkVerbReply for section_edit in src/ai/verb_reply.cpp: read the fragment with the chart reader; `ai.verb.unknown_target`; context bars must equal the base (`ai.verb.context_mismatch`); copy the pattern for the placement (MG-3573 copyPatternForPlacement), splice, rebuild; makeScopedProposal and checkAiChartNotes (`regen.outside_scope` incl. CC and bend, `regen.lock_violation`); `ai.verb.no_op`; boundary state at begin/end; keep the crossing note unchanged
 - [ ] T007 [P] [US3] Tests in tests/core/test_ai_verbs.cpp: one case per section_edit contract row; sibling occurrences byte-identical in chart text and score; undo restores base hash; crossing note kept
-- [ ] T008 [US3] Studio preview in src/gui/ai_verb_preview.cpp/.h: before/after bars, added/removed notes per lane, boundary state, conflicts (boundary conflict needs acceptance before Apply), unmet and not-checked clauses, Apply/Cancel; Apply = reserve, commit with base token, confirm (release on failure; `candidate.stale` when the song moved)
+- [ ] T008 [US3] Studio preview in src/gui/ai_verb_preview.cpp/.h: before/after bars, added/removed notes per lane, boundary state, conflicts (boundary conflict needs acceptance before Apply), unmet and not-checked clauses, Apply/Cancel; Apply = reserve, commit with base token, confirm (release on failure; `candidate.stale` when the song moved). The candidate is kept through MG-3590 with details: parent version, tool `ai.verb.<verb>`, provider, CLI version, call record id and request hash (FR-008)
 
 ## Phase 4: User Story 1 - Create (P1)
 
@@ -32,8 +32,8 @@
 
 ## Phase 6: User Story 5 - Ambiguity, decline, cancel (P1)
 
-- [ ] T012 [US5] In src/gui/ai_verb_panel.cpp ask the VerbQuestion before any send (one at a time, never sent to the AI); show declines; Cancel stops the run through the MG-3588 provider cancel, writes nothing, resends nothing and records `cancelled`
-- [ ] T013 [P] [US5] GUI tests in tests/gui/test_ai_verbs_gui.cpp (fake claude): Create Apply/Cancel, Ask no-write, ambiguity question blocks send, decline, cancel, stale Apply
+- [ ] T012 [US5] In src/gui/ai_verb_panel.cpp show the selected provider, the verb and the scope beside the original sentence (FR-001); ask the VerbQuestion before any send (one at a time, never sent to the AI); show declines; Cancel stops the run through the MG-3588 provider cancel, writes nothing, resends nothing and records `cancelled`
+- [ ] T013 [P] [US5] GUI tests in tests/gui/test_ai_verbs_gui.cpp (fake claude): Create Apply/Cancel, Ask no-write, ambiguity question blocks send, decline, cancel, stale Apply, Ask after the song changed; and SC-005: a section edit reaches the preview in at most 3 actions after selecting bars
 
 ## Phase 7: User Story 4 - Global change (P2)
 
