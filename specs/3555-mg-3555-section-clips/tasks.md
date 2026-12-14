@@ -48,7 +48,7 @@ No setup task: the folders, targets and test drivers exist.
 - [X] T011 Describe the option and the box in `docs/cli/README.md`, `docs/lab/reference/guides/daw-compatibility.md` and `docs/guides/professional.md`
 - [X] T012 Add rows to `tests/test-audit.tsv` and `docs/lab/engineering/gates/core-step-dropped-tests.tsv`
 - [X] T013 Say in `specs/3481-mg-3481-clip-start-bend/amendments/004.md` that its clips can be reached now
-- [ ] T014 Compile all programs and test programs named above without warnings
+- [X] T014 Compile all programs and test programs named above without warnings
 - [ ] T015 Run `cli.midi_export.clips`, `cli.studio_export_production`, `test_production_midi`, `test_export_assistant`, `core.export_assistant_standalone` (left to
   the final test run)
 
