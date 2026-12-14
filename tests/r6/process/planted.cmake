@@ -1,4 +1,4 @@
-# MG-840 (R6-264): shared helpers of the MG-652 process drivers (premerge_freshness.cmake, merge_order.cmake,
+# MG-840: shared helpers of the MG-652 process drivers (premerge_freshness.cmake, merge_order.cmake,
 # spec_frozen.cmake): private scratch git repositories with planted ledgers, specs and branches, equal to the former
 # Python helper tests/r6/process/planted.py, plus the case runner that runs `mg_ledger premerge` and compares exit code
 # and normalized stdout of every case on a planted scratch repository with its fixture

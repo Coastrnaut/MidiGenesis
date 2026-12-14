@@ -1,6 +1,6 @@
 // research.r6_e13_loader_parity (MG-778, R6-046, User Story 2): E13's table counts equal the corpus loader's source
 // census, a dropped record is named (the falsifier), and the E13 code opens no file: every record comes from the loader.
-// Converted to C++ by MG-974 (Round 7 HC; was test_e13_loader_parity.py). Subject: the migrated E13 (MG-947) through the
+// Converted to C++ by MG-974 (the platform plan HC; was test_e13_loader_parity.py). Subject: the migrated E13 (MG-947) through the
 // repository runner, and `mg_evidence entry analyze --entry E13` on copies of the run folder, as subprocesses (T4). The
 // old in-process classify/parity calls become a planted recorded `studio corpus read` reply (one cap-hit call record
 // dropped, its listing sha256 updated) analysed by mg_evidence, as MG-947's equivalence test plants it.

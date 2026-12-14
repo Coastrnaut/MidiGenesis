@@ -1,4 +1,4 @@
-# MG-1066 (Round 8 F17-a): song from an 8-bar source (protected copy, role dropout, transitions, diagnosis, three-arm
+# MG-1066 (the refactor plan F17-a): song from an 8-bar source (protected copy, role dropout, transitions, diagnosis, three-arm
 # baseline). Qt-free; links only mg_core. Included from tests/CMakeLists.txt.
 
 mg_test_program(mg_core_tests song_from_source_check core_standalone/song_from_source_check.cpp)

@@ -1,7 +1,7 @@
-# Batch R6-274 (MG-850): Round 3-5 research note checks and the Round 3/4 user guide checks; parity record
+# Batch plan item 274 (MG-850): Studio 2.0-5 research note checks and the Studio 2.0/4 user guide checks; parity record
 # tests/repo_check/parity/r6-274.json. The source register reader is tools/repo_check/helpers/source_register.h
 # (the Python source register reader was removed by MG-869).
-# MG-304..MG-308: Round 3 human-factors research notes (structure, sources, traceability, no observed-user claims)
+# MG-304..MG-308: Studio 2.0 human-factors research notes (structure, sources, traceability, no observed-user claims)
 # (was scripts/round3_research_check.py); the negative test is the former tests/scripts/test_round3_research_check.py.
 # The literal "(" is written [(]: a backslash escape does not survive the mg_add_repo_check argument list.
 # A literal "(" is written [(]: a backslash escape does not survive the mg_add_repo_check argument list.
@@ -24,7 +24,7 @@ mg_add_repo_check(NAME docs.round4_research_mg583 CHECK round4-research ARGS --f
     PASS_REGULAR_EXPRESSION "round4 research MG-583: [0-9]+ decisions, [0-9]+ new sources cited, [0-9]+ sources cited, 7/7 topics, 5/5 owner decisions, 0 defects")
 mg_add_repo_check(NAME docs.round4_research_negative CHECK round4-research ARGS --self-test
     PASS_REGULAR_EXPRESSION "round4 research negative: [0-9]+/[0-9]+ mutations rejected, 0 failures")
-# MG-613: song craft research register (every Round 5 feature traced, new sources S1100..S1149 consistent with the
+# MG-613: song craft research register (every the album plan feature traced, new sources S1100..S1149 consistent with the
 # register, lab index, no fabricated listening or user research) (was scripts/round5_research_check.py and
 # tests/round5_research.cmake); the negative test mutates the real note and register in memory.
 mg_add_repo_check(NAME docs.round5_research_mg613 CHECK round5-research
@@ -32,7 +32,7 @@ mg_add_repo_check(NAME docs.round5_research_mg613 CHECK round5-research
 mg_add_repo_check(NAME docs.round5_research_negative CHECK round5-research ARGS --self-test
     PASS_REGULAR_EXPRESSION "round5 research negative: ([0-9]+)/[0-9]+ mutations rejected, 0 failures")
 set_tests_properties(docs.round5_research_mg613 docs.round5_research_negative PROPERTIES TIMEOUT 120)
-# MG-572..MG-574 Round 3 user guides and MG-604 AI-first quickstart: schema tables and migration numbers, menu paths
+# MG-572..MG-574 Studio 2.0 user guides and MG-604 AI-first quickstart: schema tables and migration numbers, menu paths
 # and keys, cited tests (registered names from ctest itself, listed by r6-274/guides_driver.cmake), workflow
 # traceability, native screenshots, links, flow steps and obsolete paths (was scripts/round3_guides_check.py); the
 # negative test is the former tests/scripts/test_round3_guides_check.py.

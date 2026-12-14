@@ -1,5 +1,5 @@
 #pragma once
-// MG-736 (R6-177) shared test-side loader of the key-estimate equivalence set (spec FR-011), in fixed order:
+// MG-736 shared test-side loader of the key-estimate equivalence set (spec FR-011), in fixed order:
 //   songs/<name>     24 R6-004 songs, tests/fixtures/r6/main/songs/*.mgl, MGL parse + compile (seed 20261203);
 //   dev-mid/<name>   415 MG-725 development passages, tests/r6/theory/fixtures/dev/*.mid, readSmf + smfToComposition
 //                    (no chord map);

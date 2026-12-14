@@ -1,4 +1,4 @@
-# Round 3 agent visualization controls (MG-477..MG-481). Included from tests/CMakeLists.txt. Qt-free checks link only
+# Studio 2.0 agent visualization controls (MG-477..MG-481). Included from tests/CMakeLists.txt. Qt-free checks link only
 # mg_core and run in every preset including core-only; the Qt panel tests live in tests/gui.
 
 # MG-477: agent filters - records from every session, OR within / AND across facets, brute-force oracle for visible

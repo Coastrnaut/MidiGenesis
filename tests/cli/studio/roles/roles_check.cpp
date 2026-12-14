@@ -1,4 +1,4 @@
-// MG-688 (R6-065): role task and proposal commands. Qt-free checks; the in-process mock provider only (labelled mock,
+// MG-688: role task and proposal commands. Qt-free checks; the in-process mock provider only (labelled mock,
 // never a real model), 0 outbound connections, 0 USD.
 //   r6_studio_roles_check role_run        <scratch dir>                       core.r6_studio_role_run
 //   r6_studio_roles_check proposal_accept <scratch dir>                       core.r6_studio_proposal_accept

@@ -1,5 +1,5 @@
 // MG-696 (R6-064) cli.r6_studio_song: `midigenesis_ws studio song create|status` (in process through mg::wscli::run, the
-// code of midigenesis_ws) on real SQLite project folders holding the R6-004 songs main-01 and main-08. Checks: a flow
+// code of midigenesis_ws) on real SQLite project folders holding the plan item 004 songs main-01 and main-08. Checks: a flow
 // stopped after every step and resumed with --resume ends equal to a straight run (plan text sha256, generation plan
 // sha256, draft head content hash); without --approve the flow stops at awaiting_approval and status reports no
 // approval; main's head never changes; --dry-run on a project persists nothing; an uncertain plan request (mock fault

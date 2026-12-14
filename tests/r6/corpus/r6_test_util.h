@@ -1,4 +1,4 @@
-// MG-974 (Round 7 HC): test-only helpers shared by the converted corpus, taxonomy, holdout and E13 harnesses.
+// MG-974 (the platform plan HC): test-only helpers shared by the converted corpus, taxonomy, holdout and E13 harnesses.
 // Product-free (standard library plus tests/harness): the subjects (`midigenesis_studio_core studio corpus ...`, the
 // retained `python -I scripts/experiments/corpus.py holdout unseal`, the experiment runner) are run as subprocesses;
 // JSON is read with the test-only reader of tests/harness and written here in Python's json.dumps layout, so fixture

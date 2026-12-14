@@ -1,5 +1,5 @@
 # Round 8 group G19 (round8/mg-1086-1087-lifecycle). One batch file per group, globbed by tests/repo_check/CMakeLists.txt.
-# MG-1087 (Round 8 F03-c, R8F03-AC01): retirement record tests/governance/retirement.json checked against the live CTest
+# MG-1087 (the refactor plan F03-c, refactor group F03-AC01): retirement record tests/governance/retirement.json checked against the live CTest
 # registry and the disposition table (governance.r8_retirement), the policy's planted cases including the AC01 removed
 # RC1 file (governance.r8_retirement_selftest), and the TL-009 helper on planted tables (governance.r8_retirement_tl009).
 mg_add_repo_check(NAME governance.r8_retirement_selftest CHECK retirement ARGS --self-test

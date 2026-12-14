@@ -1,9 +1,9 @@
 # MG-840 (R6-264) CTest governance.r6_spec_frozen_at_gate: a gated spec stays byte-identical; amendments go into files
-# named in the ledger notes (MG-652, R6-250, RP-167 P5). Runs every case of the former Python harness
+# named in the ledger notes (MG-652, plan item 250, RP-167 P5). Runs every case of the former Python harness
 # tests/r6/process/test_spec_frozen.py on `mg_ledger premerge frozen` instead of scripts/premerge_check.py: untouched
 # spec, spec/tasks edits and new files (FROZEN-DRIFT), referenced and unreferenced amendments, a badly named amendment,
-# pass without revision (NO-REVISION), the Round 6 default range and --all, the lint path (`mg_ledger lint` reports the
-# same FROZEN-DRIFT through the shared frozen-findings code) and the repository's own Round 6 specs. Each premerge case
+# pass without revision (NO-REVISION), the the Paper v2 plan default range and --all, the lint path (`mg_ledger lint` reports the
+# same FROZEN-DRIFT through the shared frozen-findings code) and the repository's own the Paper v2 plan specs. Each premerge case
 # on a scratch repository also compares exit code and normalized stdout with its fixture under
 # tests/r6/process/expected/spec_frozen/ (MG-873: recorded after the last differential run against the retired Python
 # script; -DRECORD=ON rewrites them). cmake -P; CMake only (portable rule, owner 2026-12-04).
@@ -66,7 +66,7 @@ planted_ledger("${R}" "${_f}")
 planted_commit("${R}" _o ledger)
 planted_case(pass_without_revision RC 1 CWD "${R}" TEXTS "NO-REVISION MG-700" ARGS frozen --repo "${R}" --from 1)
 
-# a Round 5 feature: historical drift is informational by default
+# a the album plan feature: historical drift is informational by default
 set(R "${SCRATCH}/range")
 planted_gated_repo("${R}" MG-600 SP REV)
 planted_write("${R}" "${SP}/spec.md" "changed\n")

@@ -1,4 +1,4 @@
-// MG-658 (R6-251): core.lead_rule_idempotent, direct test of MG-621 FR-020 ("The rule MUST be applied by one shared,
+// MG-658: core.lead_rule_idempotent, direct test of MG-621 FR-020 ("The rule MUST be applied by one shared,
 // deterministic core function over a plan, which reports what it added; applying it twice MUST add nothing the second
 // time"). On tests/fixtures/r6/hardening/lead_rule.mgl: the first application adds chord_snap (>= 1 addition), the
 // second adds nothing and leaves canonical-identical text; a second independent run (fresh parse) reports the same

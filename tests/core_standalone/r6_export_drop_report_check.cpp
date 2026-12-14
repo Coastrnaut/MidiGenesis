@@ -1,4 +1,4 @@
-// MG-648 (R6-027) Qt-free check: every package export lists each export difference as an item of export_report.json
+// MG-648 Qt-free check: every package export lists each export difference as an item of export_report.json
 // (planted tempo, key and same-pitch overlap cases; chord lengths and doubled pitches are kept since MG-1267/MG-1268), the MIDI file fixes the
 // same-pitch overlap, the report is deterministic, hashed in the manifest and carries the score structure check, and a
 // missing planted item is detected. Written before the implementation.

@@ -1,6 +1,6 @@
 // MG-697 (R6-070) core.r6_studio_script_atomic and core.r6_studio_script_refs: Qt-free checks of `studio run` and
 // `studio replay` on in-memory song workspaces (MemoryWorkspaceStore; every preset including core-only). A test host maps
-// a project name to a store into which the R6-004 song main-01 was imported; a dry run opens a fresh copy.
+// a project name to a store into which the plan item 004 song main-01 was imported; a dry run opens a fresh copy.
 //   atomic  passing script commits exactly one version; a planted failing line at positions 1, 3, 5 commits nothing and
 //           keeps the draft; --continue-on-error runs every line and still commits nothing; a script that changes
 //           nothing commits nothing; per-line mode keeps the versions of the lines before the failure; a target that

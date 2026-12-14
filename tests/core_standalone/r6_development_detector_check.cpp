@@ -1,9 +1,9 @@
-// MG-680 (R6-016): development detector. (US1) Hand-built songs with one motif and one developed occurrence of each
+// MG-680: development detector. (US1) Hand-built songs with one motif and one developed occurrence of each
 // type at bar 5 (exact, transposed, re_rhythmed, augmented, diminished, varied, fragmented, reharmonised), an absent
 // motif and the two refusals. (US2) The MG-675 golden planted set tests/r6/transforms/labels is the oracle: each
 // planted song is regenerated with the planting library (output_sha256 checked), the detector runs with the label's
 // source notes only, and every top-voice planting must be found in the labelled track, starting inside the labelled
-// window, with the type mapped from the transform; inner_voice is out of scope (top voice only, R6-019); refusals are
+// window, with the type mapped from the transform; inner_voice is out of scope (top voice only, plan item 019); refusals are
 // skipped. Negative control: with the planted notes deleted nothing starts in the window. Determinism: identical
 // report bytes on rerun. Qt-free; every preset incl. core-only.
 // Usage: r6_development_detector_check <tests/fixtures> <tests/r6/transforms/labels>

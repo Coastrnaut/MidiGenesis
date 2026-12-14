@@ -1,4 +1,4 @@
-# MG-826 (R6-090): Paper v2 evidence pack assembly (`release assemble|check`) on a planted pipeline root (E81, E82 run on
+# MG-826: Paper v2 evidence pack assembly (`release assemble|check`) on a planted pipeline root (E81, E82 run on
 # the slot binaries as the planted evidence build; E86 a not_run cost-class entry); offline, never of record. Included
 # by tests/r6/experiments.cmake (inside the Python3_FOUND block; CMAKE_CURRENT_SOURCE_DIR is tests/). Tests:
 # governance.r6_release_complete, governance.r6_release_verify, governance.r6_release_reuse.

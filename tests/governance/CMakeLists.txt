@@ -10,7 +10,7 @@ if(Python3_FOUND)
     # governance.ledger_extend_negative, governance.ledger_extend_round5_negative, governance.ledger_extend_round6 and
     # governance.round6_amend_sequence run the mg_ledger fixed case sets, tests/ledger_cpp/CMakeLists.txt (their Python
     # harnesses and scripts/ledger.py are deleted).
-    # MG-869 (R6-293): the gate worktree harness of the deleted PowerShell gate runner is retired; last verdict in
+    # MG-869: the gate worktree harness of the deleted PowerShell gate runner is retired; last verdict in
     # docs/lab/engineering/rounds/closed-notes.md. cmake/gate.cmake worktree mode: governance.r6_gate_workflow_*.
     # MG-133 governance.sbom: mg_repo_check sbom, tests/repo_check/batches/r6-281.cmake (MG-856).
     # MG-299 governance.distribution: mg_repo_check distribution, tests/repo_check/batches/r6-281.cmake (MG-856).
@@ -50,11 +50,11 @@ if(Python3_FOUND)
     add_test(NAME governance.round6_bootstrap COMMAND ${CMAKE_COMMAND} -DMG_LEDGER=$<TARGET_FILE:mg_ledger> -DREPO=${PROJECT_SOURCE_DIR} -DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/round_diff -P ${PROJECT_SOURCE_DIR}/tests/ledger_cpp/round_diff.cmake)
     set_tests_properties(governance.round6_bootstrap PROPERTIES TIMEOUT 600
         PASS_REGULAR_EXPRESSION "round_diff.cmake: all cases (SAME|CHECKED)")
-    # MG-644: Round 6 tooling bootstrap - extend --round 6 on ledger copies (643 -> 827, prior records unchanged, refusals)
-    # and the Round 6 migration audit (Round 5 archive, active plan, id map, manifest, ledger states, path rules)
+    # MG-644: the Paper v2 plan tooling bootstrap - extend --the Paper v2 plan on ledger copies (643 -> 827, prior records unchanged, refusals)
+    # and the the Paper v2 plan migration audit (the album plan archive, active plan, id map, manifest, ledger states, path rules)
     # governance.ledger_extend_round6: mg_ledger extend case set, tests/ledger_cpp/CMakeLists.txt (MG-870).
     # MG-644 governance.round6_migration: mg_repo_check round6-migration, tests/repo_check/batches/r6-291.cmake (MG-867).
-    # Round 6 amendments in sequence: a second amendment (cpptools, MG ids after MG-835) on copies of the proposal,
+    # the Paper v2 plan amendments in sequence: a second amendment (cpptools, MG ids after MG-835) on copies of the proposal,
     # id map, plans and ledger: refusals, dry run, idempotence, earlier records unchanged, audit, pre-amend helpers
     # governance.round6_amend_sequence: mg_ledger amend-round6 case set, tests/ledger_cpp/CMakeLists.txt (MG-870).
     # MG-725 (R6-176): frozen theory definitions (sha256 pinned in tests/r6/theory/fixtures/manifest.json, sources and
@@ -82,12 +82,12 @@ if(Python3_FOUND)
     set_tests_properties(governance.r6_paraphrase_targets PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "paraphrase targets: OK" TIMEOUT 300)
     add_test(NAME governance.r6_paraphrase_typology COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/experiments/validity.py" paraphrase check-typology --self-test)
     set_tests_properties(governance.r6_paraphrase_typology PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "paraphrase typology: OK" TIMEOUT 300)
-    # MG-716 (R6-142): brief-perturbation robustness harness, comparison self-test (no binary): a planted parser defect
+    # MG-716: brief-perturbation robustness harness, comparison self-test (no binary): a planted parser defect
     # (template syn_tempo_words's tempo form ignored) must be reported as tempo flips on exactly the affected paraphrases,
     # a control run reports none, a broken comparator and an unlabelled mock row are caught.
     add_test(NAME governance.r6_brief_robustness_selftest COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/experiments/validity.py" robustness self-test)
     set_tests_properties(governance.r6_brief_robustness_selftest PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "brief robustness self-test: OK" TIMEOUT 300)
-    # MG-728 (R6-178): clean-room Python reference of the nine theory rules and the key procedure, written only from the
+    # MG-728: clean-room Python reference of the nine theory rules and the key procedure, written only from the
     # frozen theory-definitions.md: hand-worked examples (selftest), the 415 development passages (dev) and the frozen
     # sha256 list in contracts/theory-reference-protocol.md with the clean-room scan (frozen). All three only read files.
     add_test(NAME governance.r6_theory_reference_selftest COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/experiments/theory_reference/test_theory_reference.py" selftest)
@@ -96,11 +96,11 @@ if(Python3_FOUND)
     set_tests_properties(governance.r6_theory_reference PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "theory reference: OK" TIMEOUT 300)
     add_test(NAME governance.r6_theory_reference_frozen COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/experiments/theory_reference/test_theory_reference.py" frozen)
     set_tests_properties(governance.r6_theory_reference_frozen PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "theory reference frozen: OK" TIMEOUT 300)
-    # MG-974 (Round 7 HC): test-only helper library of the converted corpus, taxonomy, holdout and E13 harnesses.
+    # MG-974 (the platform plan HC): test-only helper library of the converted corpus, taxonomy, holdout and E13 harnesses.
     include("${CMAKE_CURRENT_SOURCE_DIR}/r6/corpus/testkit.cmake")
-    # MG-664 (R6-220): recorded-plan corpus loader (single reader of recorded LLM data): planted duplicate, conflicting
+    # MG-664: recorded-plan corpus loader (single reader of recorded LLM data): planted duplicate, conflicting
     # duplicate, hash mismatch and unknown source on a fixture tree; frozen prompt attribute sidecars; single-reader scan
-    # MG-974 (Round 7 HC): converted from Python to C++; subjects `studio corpus read|census|attributes` (MG-913) and the
+    # MG-974 (the platform plan HC): converted from Python to C++; subjects `studio corpus read|census|attributes` (MG-913) and the
     # single-reader scan, as subprocesses.
     mg_r7_converted_test(
         NAME governance.r6_corpus_loader
@@ -117,8 +117,8 @@ if(Python3_FOUND)
              "${CMAKE_COMMAND}" "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/r6_corpus_loader")
     add_test(NAME governance.r6_corpus_loader COMMAND ${_mg_stamped_cmd})
     set_tests_properties(governance.r6_corpus_loader PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "corpus loader: OK" TIMEOUT 300)
-    # MG-664 (R6-220): source census regenerated from the committed evidence equals the committed census; X8 counts
-    # MG-974 (Round 7 HC): converted from Python to C++; subject `studio corpus census|read` (MG-913) as subprocesses; the
+    # MG-664: source census regenerated from the committed evidence equals the committed census; X8 counts
+    # MG-974 (the platform plan HC): converted from Python to C++; subject `studio corpus census|read` (MG-913) as subprocesses; the
     # skip rule (missing recorded sources) is computed by the test and prints the old skip line.
     mg_r7_converted_test(
         NAME governance.r6_corpus_census
@@ -133,9 +133,9 @@ if(Python3_FOUND)
              "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/r6_corpus_census")
     set_tests_properties(governance.r6_corpus_census PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "corpus census: OK" TIMEOUT 300
         SKIP_REGULAR_EXPRESSION "corpus census: SKIPPED \\(local evidence not available")
-    # MG-739 (R6-172): MGL diagnostic taxonomy of the recorded attempts (corpus.py taxonomy) on a planted fixture root:
+    # MG-739: MGL diagnostic taxonomy of the recorded attempts (corpus.py taxonomy) on a planted fixture root:
     # record counts, turns and removal, registry join, unregistered codes, determinism; canary refusal and report scan
-    # MG-974 (Round 7 HC): converted from Python to C++; subject `studio corpus taxonomy` (MG-913) as a subprocess. Still
+    # MG-974 (the platform plan HC): converted from Python to C++; subject `studio corpus taxonomy` (MG-913) as a subprocess. Still
     # exit-code judged (no pass pattern, T2).
     mg_r7_converted_test(
         NAME governance.r6_mgl_mine_diagnostics
@@ -161,10 +161,10 @@ if(Python3_FOUND)
                  "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/r6_mgl_${_mg739}")
         set_tests_properties(governance.r6_mgl_${_mg739} PROPERTIES LABELS governance TIMEOUT 300)
     endforeach()
-    # MG-672 (R6-160): stored Round 5 critique subset (MG-642 S5a/S5b with S4 facts) frozen through the R6-220 loader;
+    # MG-672: stored the album plan critique subset (MG-642 S5a/S5b with S4 facts) frozen through the plan item 220 loader;
     # regeneration equality, facts/hashes/census rows, not-selected coverage; planted failures and a network scan. MG-866:
     # the code moved to tests/r6/corpus/critique_stored/ (it reads only through the R6-220 reader); manifest.json stays
-    # MG-974 (Round 7 HC): converted from Python to C++; subject `studio corpus read` (MG-913) as a subprocess plus the
+    # MG-974 (the platform plan HC): converted from Python to C++; subject `studio corpus read` (MG-913) as a subprocess plus the
     # test-only builder stored_builder.cpp (port of stored_subset.py, which stays for E48); same skip line.
     mg_r7_converted_test(
         NAME governance.r6_critique_stored_corpus
@@ -182,7 +182,7 @@ if(Python3_FOUND)
              "${CMAKE_CURRENT_BINARY_DIR}/r6_critique_stored_corpus")
     set_tests_properties(governance.r6_critique_stored_corpus PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "critique stored corpus: OK" TIMEOUT 300
         SKIP_REGULAR_EXPRESSION "critique stored corpus: SKIPPED \\(local evidence not available")
-    # MG-666 (R6-002): preregistered experiment runner (scripts/experiments/run_experiment.py) on planted roots: frozen entry hash,
+    # MG-666: preregistered experiment runner (scripts/experiments/run_experiment.py) on planted roots: frozen entry hash,
     # manifest/attempt/deviation/result files, outcome wording, method gate, raw p only, evidence-build checks through
     # --version --json, frozen claim-table rules; statistics parity with paired_stats.h (program r6_stats_parity)
     # MG-972 (Round 7 HB): the eight runner tests converted from Python (tests/r6/runner/test_<script>.py) to one C++
@@ -217,7 +217,7 @@ if(Python3_FOUND)
         set_tests_properties(governance.r6_${_mg_r6_name} PROPERTIES LABELS governance
                              PASS_REGULAR_EXPRESSION "r6_${_mg_r6_name}: OK" TIMEOUT 600)
     endforeach()
-    # MG-975 (Round 7 HC): runner failure stand-ins, recorded-input no-peek, fixture regeneration, residual Python.
+    # MG-975 (the platform plan HC): runner failure stand-ins, recorded-input no-peek, fixture regeneration, residual Python.
     include("${PROJECT_SOURCE_DIR}/tests/r6/runner/r7_runner_checks.cmake")
     # Round 6 experiment-pipeline tests (MG-786, MG-776, MG-777, MG-778, MG-779): tests/r6/experiments.cmake
     include("${CMAKE_CURRENT_SOURCE_DIR}/r6/experiments.cmake")
@@ -226,7 +226,7 @@ if(Python3_FOUND)
     # Chore C48-2: on a CPython other than the pins' (crt.json "python") the oracle parity is Not Run (skipped), never passed.
     set_tests_properties(governance.r6_stats_parity PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_stats_parity: OK" TIMEOUT 300
         SKIP_REGULAR_EXPRESSION "r6_stats_parity: Not Run")
-    # MG-1048 (R8F33-AC06): three-way parity product / stats.py / native oracle mg_oracle_stats_methods on every case of
+    # MG-1048 (refactor group F33-AC06): three-way parity product / stats.py / native oracle mg_oracle_stats_methods on every case of
     # tests/oracles/stats_methods/parity/cases.json; the Python leg is Not Run on an unpinned CPython and the test still
     # fails on any product-versus-native difference. Judged by exit code; group logs in the build tree.
     add_test(NAME governance.r6_stats_parity_native COMMAND ${CMAKE_COMMAND}
@@ -241,7 +241,7 @@ if(Python3_FOUND)
              "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_no_std_distributions" -P "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/r7/no_std_distributions.cmake")
     set_tests_properties(governance.r7_stats_no_std_distributions PROPERTIES LABELS governance
                          PASS_REGULAR_EXPRESSION "r7_stats_no_std_distributions: OK" TIMEOUT 120)
-    # MG-706 (R6-126): automatic preregistration-deviation report in scripts/experiments/run_experiment.py; planted runs
+    # MG-706: automatic preregistration-deviation report in scripts/experiments/run_experiment.py; planted runs
     # for the Round 5 classes D1-D10 and the plan items X1-X6 (tests/r6/runner/planted_deviations), and the runner
     # integration (generated section, hand notes kept, round summary, exit codes) on a planted root
     # MG-1083b (Round 8): converted from tests/r6/runner/test_deviation.py to the r6_runner_harness cases
@@ -253,7 +253,7 @@ if(Python3_FOUND)
         set_tests_properties(governance.r6_deviation_${_mg_r6_dev} PROPERTIES LABELS governance
                              PASS_REGULAR_EXPRESSION "r6_deviation_${_mg_r6_dev}: OK" TIMEOUT 600)
     endforeach()
-    # MG-679 (R6-058): results registry (scripts/experiments/evidence.py): every E-NN entry listed once with weight, family,
+    # MG-679: results registry (scripts/experiments/evidence.py): every E-NN entry listed once with weight, family,
     # status and the values of its result files; the committed registry.json/registry.md equal a fresh build; planted
     # missing rows, changed outcomes and file problems fail (self-test on a synthetic root, then the repository check).
     # MG-973: re-pointed to tests/r6/paper/verdicts/results_registry.cmake over `mg_evidence results check` (planted
@@ -265,7 +265,7 @@ if(Python3_FOUND)
         set_tests_properties(governance.r6_results_registry PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_results_registry: OK"
                              FAIL_REGULAR_EXPRESSION "(^|[\r\n])FAIL " TIMEOUT 300)
     endif()
-    # MG-807 (R6-071): validity summary counts equal the counts on metric-cards/index.md (no binary needed).
+    # MG-807: validity summary counts equal the counts on metric-cards/index.md (no binary needed).
     # MG-973: re-pointed to tests/r6/paper/verdicts/validity_summary.cmake over `mg_evidence cards check --summary-only`.
     if(TARGET mg_evidence)
         add_test(NAME docs.r6_validity_summary COMMAND ${CMAKE_COMMAND} -DEVIDENCE=$<TARGET_FILE:mg_evidence>
@@ -281,12 +281,12 @@ if(Python3_FOUND)
     # Chore C48-2: Not Run (skipped) off the pins' CPython or on a runtime whose pin set has no stats.py oracle files.
     set_tests_properties(governance.r6_stats_power PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_stats_power: OK" TIMEOUT 900
         SKIP_REGULAR_EXPRESSION "r6_stats_power: Not Run")
-    # MG-710 (R6-124): effect sizes with percentile, cluster and BCa (sensitivity only) intervals in scripts/experiments/stats.py
+    # MG-710: effect sizes with percentile, cluster and BCa (sensitivity only) intervals in scripts/experiments/stats.py
     # against tests/r6/stats/effects_reference.json (published values) and hand computations.
     add_test(NAME governance.r6_stats_effects COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/test_effects.py"
              --evidence "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-710/effects-selftest.json")
     set_tests_properties(governance.r6_stats_effects PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_stats_effects: OK" TIMEOUT 600)
-    # MG-708 (R6-122): equivalence tests (TOST) in scripts/experiments/stats.py and the result.md wording guard with
+    # MG-708: equivalence tests (TOST) in scripts/experiments/stats.py and the result.md wording guard with
     # the freeze-time margin rule (run_experiment.wording_problems, evidence.py wording, freeze.py margin).
     add_test(NAME governance.r6_stats_tost COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/test_tost.py"
              --evidence "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-708/tost-selftest.json")
@@ -296,12 +296,12 @@ if(Python3_FOUND)
              --evidence "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-708/wording-selftest.json")
     add_test(NAME governance.r6_null_wording COMMAND ${_mg_stamped_cmd})
     set_tests_properties(governance.r6_null_wording PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_null_wording: OK" TIMEOUT 600)
-    # MG-714 (R6-125): multiverse and specification-curve engine (stats.py multiverse) on the planted tables of
+    # MG-714: multiverse and specification-curve engine (stats.py multiverse) on the planted tables of
     # tests/r6/stats/multiverse_reference.json: robust, fragile, mixed labels, no write outside the results folder.
     add_test(NAME governance.r6_multiverse COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/test_multiverse.py"
              --evidence "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-714/multiverse-selftest.json")
     set_tests_properties(governance.r6_multiverse PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_multiverse: OK" TIMEOUT 600)
-    # MG-718 (R6-146): construct-validity statistics in scripts/experiments/stats.py against the hand-computed values of
+    # MG-718: construct-validity statistics in scripts/experiments/stats.py against the hand-computed values of
     # tests/r6/metamorphic/stats/expected.json; both parts also scan for package functions defined twice.
     foreach(_mg_r6_cv IN ITEMS construct mtmm)
         add_test(NAME governance.r6_${_mg_r6_cv}_stats COMMAND ${Python3_EXECUTABLE} -I
@@ -310,7 +310,7 @@ if(Python3_FOUND)
         set_tests_properties(governance.r6_${_mg_r6_cv}_stats PROPERTIES LABELS governance
                              PASS_REGULAR_EXPRESSION "r6_${_mg_r6_cv}_stats: OK" TIMEOUT 600)
     endforeach()
-    # MG-709 (R6-123): multiplicity registry with claim-reason families (scripts/experiments/freeze.py registry,
+    # MG-709: multiplicity registry with claim-reason families (scripts/experiments/freeze.py registry,
     # stats.bh and stats.adjust_families); the three parts share one evidence file, so they run one at a time.
     # MG-1198: that file (.autonomy/evidence/MG-709/multiplicity-selftest.json) is the only shared resource, so the three
     # hold RESOURCE_LOCK mg709-multiplicity-evidence instead of RUN_SERIAL and the rest of the suite runs beside them.
@@ -358,7 +358,7 @@ if(Python3_FOUND)
     # MG-317 governance.workspace_adr(_negative): mg_repo_check workspace-adr, tests/repo_check/batches/r6-293.cmake (MG-869).
     # MG-319 governance.workspace_schema_oracle: converted to C++ on Qt's SQLite engine by MG-967 (D1), registered in
     # tests/qt/CMakeLists.txt.
-    # MG-320: independent hash oracle over the envelope components dumped by the core check; MG-967 (Round 7 HA):
+    # MG-320: independent hash oracle over the envelope components dumped by the core check; MG-967 (the platform plan HA):
     # converted from Python to C++ with the test-only sha256 and JSON reader of tests/harness (T1).
     mg_r7_converted_test(
         NAME governance.workspace_envelope_oracle
@@ -385,9 +385,9 @@ if(Python3_FOUND)
     # MG-584: governance.ia_catalogue(_negative) moved to tests/repo_check/batches/r6-268.cmake (MG-844).
     # MG-571 governance.release_readiness(_negative): mg_repo_check release-readiness, tests/repo_check/batches/r6-282.cmake (MG-857).
     # RP-173 integrity (MG-643 FR-010, MG-619 FR-016): the remaining read-only reconciliation tools (release readiness
-    # summary, Round 5 handoff) run under a guard that refuses sockets, ref-writing git commands and writes outside temp; tags
+    # summary, the album plan handoff) run under a guard that refuses sockets, ref-writing git commands and writes outside temp; tags
     # and the ledger byte-identical afterwards; the plan lint sources use no file or network API.
-    # MG-967 (Round 7 HA): converted from Python to C++ (the guard wrapped Python tools only; none since MG-867).
+    # MG-967 (the platform plan HA): converted from Python to C++ (the guard wrapped Python tools only; none since MG-867).
     mg_r7_converted_test(
         NAME governance.reconcile_no_side_effects
         PROGRAM reconcile_no_side_effects RUNNER mg_core_tests
@@ -424,24 +424,24 @@ if(Python3_FOUND)
     # and oracle.validity_statistics moved to tests/oracles/stats/Register.cmake (C++ oracle, MG-863).
     # Studio 2.0 UX/design document checks (MG-309..MG-313).
     include("${CMAKE_CURRENT_SOURCE_DIR}/ux_design_checks.cmake")
-    # Round 3 research review gate (MG-316) research.review_gate(_negative): mg_repo_check research-review,
+    # Studio 2.0 research review gate (MG-316) research.review_gate(_negative): mg_repo_check research-review,
     # tests/repo_check/batches/r6-278.cmake (MG-854).
     # Round 3 documentation guides (MG-575..MG-577): moved to tests/repo_check/batches/r6-273.cmake (mg_repo_check
     # guide-facts, MG-849).
     # Round 4 and Round 5 research notes (MG-583, MG-613): tests/repo_check/batches/r6-274.cmake (MG-850).
-    # MG-650 (R6-247) claims-code alignment checks (README, engines guide, MG-215 amendment): mg_repo_check claims-docs,
+    # MG-650 claims-code alignment checks (README, engines guide, MG-215 amendment): mg_repo_check claims-docs,
     # tests/repo_check/batches/mg-866-claims.cmake (MG-866).
-    # MG-663 (R6-086) citation integrity check in the release (offline, read-only; three governance tests).
+    # MG-663 citation integrity check in the release (offline, read-only; three governance tests).
     include("${CMAKE_CURRENT_SOURCE_DIR}/r6/paper/citations/citations.cmake")
 endif()
 
-# MG-693 (R6-181) operator guide command check (`cmake -P`, no Python, no built binary).
+# MG-693 operator guide command check (`cmake -P`, no Python, no built binary).
 include("${CMAKE_CURRENT_SOURCE_DIR}/r6/operator/guide/operator_guide.cmake")
 
-# MG-729 (R6-182) operator wrapper checks (`cmake -P`, planted cases): the verb and template tables of
+# MG-729 operator wrapper checks (`cmake -P`, planted cases): the verb and template tables of
 # scripts/experiments/studio.py against op-cli.md, catalog validation before any process starts, the one exit table.
 # cli.r6_operator_wrapper_smoke is registered in tests/cli/CMakeLists.txt.
-# MG-905 (Round 7 G7b): scripts/experiments/validated_methods.json equals a fresh `studio stats validate --out` from the
+# MG-905 (the platform plan G7b): scripts/experiments/validated_methods.json equals a fresh `studio stats validate --out` from the
 # repository root; every id validated, bound to a mg::xstats:: function and a studio stats command, one deviation each.
 if(TARGET midigenesis_studio_core)
     add_test(NAME governance.r7_stats_binding
@@ -476,29 +476,29 @@ if(Python3_FOUND AND TARGET midigenesis_studio_core AND TARGET midigenesis_ws)
         PASS_REGULAR_EXPRESSION "r6_operator_clock: OK"
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
 endif()
-# MG-737 (R6-184) operator transcript version 1: schema, hash chain, redaction (registered in the feature's own folder).
+# MG-737 operator transcript version 1: schema, hash chain, redaction (registered in the feature's own folder).
 include("${CMAKE_CURRENT_SOURCE_DIR}/r6/operator/transcript/transcript.cmake")
-# MG-740 (R6-185) agent-free operator replay: identity, planted mismatches and the alias form with the provider
+# MG-740 agent-free operator replay: identity, planted mismatches and the alias form with the provider
 # census (cli.r6_operator_replay is registered in the same feature file, label cli).
 include("${CMAKE_CURRENT_SOURCE_DIR}/r6/operator/replay/replay.cmake")
-# MG-752 (R6-196) Python studio client and experiment scaffold: catalog, schema, smoke, parity, scaffold, freeze,
+# MG-752 Python studio client and experiment scaffold: catalog, schema, smoke, parity, scaffold, freeze,
 # lint and authored replay (cli-labelled ones registered in the same feature file).
 include("${CMAKE_CURRENT_SOURCE_DIR}/r6/operator/client/client.cmake")
-# MG-810 (R6-187) operator skills: frontmatter and runbook hashes, command lines, offline-entry coverage.
+# MG-810 operator skills: frontmatter and runbook hashes, command lines, offline-entry coverage.
 include("${CMAKE_CURRENT_SOURCE_DIR}/r6/operator/skills/skills.cmake")
-# MG-814 (R6-197) desktop-app walkthrough: both forms per step, existing commands and skills, no install or settings edit.
+# MG-814 desktop-app walkthrough: both forms per step, existing commands and skills, no install or settings edit.
 include("${CMAKE_CURRENT_SOURCE_DIR}/r6/operator/walkthrough/walkthrough.cmake")
 
-# MG-652 (R6-250): process tooling - pre-merge freshness, ledger lint, per-area test lists, generated files, merge order,
+# MG-652: process tooling - pre-merge freshness, ledger lint, per-area test lists, generated files, merge order,
 # spec freeze. Offline; planted repositories live in private temporary directories.
-# MG-840 (R6-264): pre-merge freshness, merge order and spec freeze run on `mg_ledger premerge` (cmake -P drivers on
+# MG-840: pre-merge freshness, merge order and spec freeze run on `mg_ledger premerge` (cmake -P drivers on
 # scratch repositories, tests/r6/process/planted.cmake). MG-873: they compare with recorded fixtures
 # (tests/r6/process/expected/) instead of the retired Python script and no longer need Python.
 set(_mg652 "${CMAKE_CURRENT_SOURCE_DIR}/r6/process")
 add_test(NAME governance.r6_premerge_freshness COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>"
          "-DREPO=${PROJECT_SOURCE_DIR}"
          "-DSCRATCH=${CMAKE_BINARY_DIR}/r6_process/premerge_freshness" -P "${_mg652}/premerge_freshness.cmake")
-# MG-840 (R6-264): ledger lint and generated files run on mg_ledger (cmake -P drivers). MG-870: ledger lint no
+# MG-840: ledger lint and generated files run on mg_ledger (cmake -P drivers). MG-870: ledger lint no
 # longer runs the retired Python ledger tool beside it.
 add_test(NAME governance.r6_ledger_lint COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>"
          "-DREPO=${PROJECT_SOURCE_DIR}"
@@ -546,13 +546,13 @@ endif()
 # MG-651 (R6-249) stable goldens governance.r6_*: structural MCP oracle, one update path, pin classes, re-pin causes and the
 # model reference single source: mg_repo_check goldens|repin-cause|model-ref-single-source, tests/repo_check/batches/r6-284.cmake (MG-859).
 
-# MG-661 (R6-049): frozen human-reference band file vs the paper lit records, the metric registry and the built-in table:
+# MG-661: frozen human-reference band file vs the paper lit records, the metric registry and the built-in table:
 # mg_repo_check style-band-sources, tests/repo_check/batches/mg-866-claims.cmake (MG-866).
 
 # MG-658 (R6-251) governance.round5_journey_record_hygiene: mg_repo_check journey-record-hygiene,
 # tests/repo_check/batches/mg-866-runs.cmake (MG-866).
 
-# MG-841 (R6-265): `gate` workflow preset and cmake/gate.cmake (portable gate runner). cmake -P drivers on private
+# MG-841: `gate` workflow preset and cmake/gate.cmake (portable gate runner). cmake -P drivers on private
 # temporary repositories under the tests build directory; probe steps only, no product tree is configured or built.
 add_test(NAME governance.r6_gate_workflow_manifest_equal
          COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_gate_workflow_manifest_equal"
@@ -602,7 +602,7 @@ add_test(NAME governance.r6_gate_known_flaky
                  -P "${CMAKE_CURRENT_SOURCE_DIR}/r6/gate_workflow/known_flaky_test.cmake")
 set_tests_properties(governance.r6_gate_known_flaky PROPERTIES TIMEOUT 120
                      PASS_REGULAR_EXPRESSION "r6_gate_known_flaky: OK" FAIL_REGULAR_EXPRESSION "FAIL ")
-# MG-842 (R6-266): warm build slots with cmake/agent_slot.cmake on private scratch repositories (never the real slots).
+# MG-842: warm build slots with cmake/agent_slot.cmake on private scratch repositories (never the real slots).
 # The refusals test runs the default pre-merge command (`mg_ledger premerge`, MG-869) through MG_LEDGER; no Python.
 set(_mg842_env "MG_LEDGER=$<TARGET_FILE:mg_ledger>")
 foreach(_mg842_t cmake refusals)
@@ -645,9 +645,9 @@ set_tests_properties(governance.build_token PROPERTIES TIMEOUT 120
 # Chore C6: the token wrapper's job runner (tools/job_run) ends the whole tree when the runner or the wrapper is killed.
 # MG-988: the repository checks on the platform seam (no _WIN32 outside the offline probe's two platform
 # layers; one layer per host) and the agent, slot and gate scripts on the host rule (simulated POSIX host).
-# MG-983 (Round 7 L1): the Linux GCC/Clang presets (linux_presets) and the floating-point flag rules (fp_flags: no
+# MG-983 (the platform plan L1): the Linux GCC/Clang presets (linux_presets) and the floating-point flag rules (fp_flags: no
 # contraction on GCC/Clang, no fast-math or host-specific code generation in presets and CMake files); planted self-tests.
-# MG-960 (Round 7 OD): equivalence_report, the layout of the orchestration section of the Track C equivalence report
+# MG-960 (the platform plan OD): equivalence_report, the layout of the orchestration section of the Track C equivalence report
 # (rows O1-O9, rule 5.3 table, planted-case minimums, no holdout path); five planted copies must fail.
 # MG-963: no_duplicate_checks, no name moved to mg_evidence is defined again in its Python file (moved.txt);
 # the planted copy must be reported.
@@ -662,20 +662,20 @@ foreach(_r7t repo_check_portable cmake_scripts_portable linux_presets fp_flags e
     set_tests_properties(governance.r7_${_r7t} PROPERTIES TIMEOUT 300 LABELS governance
                          PASS_REGULAR_EXPRESSION "r7_${_r7t}: OK" FAIL_REGULAR_EXPRESSION "(^|\n)FAIL ")
 endforeach()
-# MG-961 (Round 7 OD): the Python under scripts/experiments outside the retained set only parses arguments and calls
+# MG-961 (the platform plan OD): the Python under scripts/experiments outside the retained set only parses arguments and calls
 # the executables; enforced (-DMODE=enforce) from the removal feature MG-965 on, with the named residuals of thin_wrappers_retained.txt.
 add_test(NAME governance.r7_thin_wrappers
          COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_thin_wrappers"
                  -DMODE=enforce -P "${CMAKE_CURRENT_LIST_DIR}/portability/thin_wrappers_test.cmake")
 set_tests_properties(governance.r7_thin_wrappers PROPERTIES TIMEOUT 300 LABELS governance
                      PASS_REGULAR_EXPRESSION "r7_thin_wrappers: OK" FAIL_REGULAR_EXPRESSION "(^|\n)FAIL ")
-# MG-913 (Round 7 G6): the recorded LLM data has one reader (corpus.py and the mg_core corpus module); planted self-test.
+# MG-913 (the platform plan G6): the recorded LLM data has one reader (corpus.py and the mg_core corpus module); planted self-test.
 add_test(NAME governance.r7_corpus_single_reader
          COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_corpus_single_reader"
                  -P "${CMAKE_CURRENT_LIST_DIR}/portability/corpus_single_reader_test.cmake")
 set_tests_properties(governance.r7_corpus_single_reader PROPERTIES TIMEOUT 300 LABELS governance
                      PASS_REGULAR_EXPRESSION "r7_corpus_single_reader: OK" FAIL_REGULAR_EXPRESSION "(^|\n)FAIL ")
-# MG-992 (Round 7 L4): Windows-only tests carry the windows_only label and a named reason (MG_SKIP_REASON), run
+# MG-992 (the platform plan L4): Windows-only tests carry the windows_only label and a named reason (MG_SKIP_REASON), run
 # unchanged on Windows and are disabled elsewhere (tests/windows_only.cmake); planted listings in the check's self-test.
 if(TARGET mg_repo_check)
     if(WIN32)
@@ -690,7 +690,7 @@ if(TARGET mg_repo_check)
                      -P "${CMAKE_CURRENT_LIST_DIR}/portability/windows_only_labels_test.cmake")
     set_tests_properties(governance.r7_windows_only_labels PROPERTIES TIMEOUT 300 LABELS governance)
 endif()
-# MG-993 (Round 7 L4): Linux jobs and tests never name registered evaluation inputs, the sealed set or a registered entry
+# MG-993 (the platform plan L4): Linux jobs and tests never name registered evaluation inputs, the sealed set or a registered entry
 # run (linux_dev_only, governance); the Track B runbook links reproduction-rules.md and states the Windows-only record
 # rules (track_b_runbook, docs). Planted cases in each check's self-test.
 if(TARGET mg_repo_check)
@@ -718,39 +718,39 @@ if(TARGET mg_job_run)
                      "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/job_run" -P "${CMAKE_CURRENT_LIST_DIR}/job_run_test.cmake")
     set_tests_properties(governance.job_run PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "job run: OK [(]15 cases[)]")
 endif()
-# MG-756 (R6-014): the seam contract and the code of the measure are frozen by sha256 (verified deviation chain), recorded
+# MG-756: the seam contract and the code of the measure are frozen by sha256 (verified deviation chain), recorded
 # before the boundary-aware engines MG-760/MG-766 started (UTC start times, git cross-check), and no engine, compiler or
 # CLI generation source refers to the seam metrics, the cadence checker or the registry (cmake -P, planted self-tests).
 add_test(NAME governance.r6_seam_contract_frozen
          COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" -P "${PROJECT_SOURCE_DIR}/tests/r6/seams/seam_contract_frozen.cmake")
 set_tests_properties(governance.r6_seam_contract_frozen PROPERTIES TIMEOUT 120 LABELS governance
                      PASS_REGULAR_EXPRESSION "r6_seam_contract_frozen: OK [(]59 self-test cases[)]")
-# MG-760 (R6-200): the boundary-aware engine names no held-out measure (seam metrics, cadence classifiers); self-test on a
+# MG-760: the boundary-aware engine names no held-out measure (seam metrics, cadence classifiers); self-test on a
 # planted file and an existence check of every held-out function (cmake -P; exit code decides).
 add_test(NAME governance.r6_boundary_engine_heldout
          COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_boundary_engine_heldout"
                  -P "${PROJECT_SOURCE_DIR}/tests/r6/boundary_melody/heldout_check.cmake")
 set_tests_properties(governance.r6_boundary_engine_heldout PROPERTIES TIMEOUT 120 LABELS governance)
-# MG-766 (R6-201): the boundary transition step names no held-out measure and includes no analysis or checkers header
+# MG-766: the boundary transition step names no held-out measure and includes no analysis or checkers header
 # (tier A), the engine path calls none (tier B); planted self-tests and an existence check (cmake -P; exit code decides).
 add_test(NAME governance.r6_boundary_transition_heldout
          COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_boundary_transition_heldout"
                  -P "${PROJECT_SOURCE_DIR}/tests/r6/boundary_transitions/heldout_check.cmake")
 set_tests_properties(governance.r6_boundary_transition_heldout PROPERTIES TIMEOUT 120 LABELS governance)
-# MG-717 (R6-145): the construct level set is frozen by its manifest sha256 (deviation entries only) and the planting
+# MG-717: the construct level set is frozen by its manifest sha256 (deviation entries only) and the planting
 # generator includes no metric or analysis header (cmake -P, with self-test cases).
 add_test(NAME governance.r6_construct_levels_frozen
          COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" -P "${PROJECT_SOURCE_DIR}/tests/r6/metamorphic/levels/frozen_check.cmake")
 set_tests_properties(governance.r6_construct_levels_frozen PROPERTIES TIMEOUT 120
                      PASS_REGULAR_EXPRESSION "r6_construct_levels_frozen: OK [(]4 self-test cases[)]")
-# MG-702 (R6-057): the order-profile catalogue is frozen by its sha256 (deviation entries only), no registered album
+# MG-702: the order-profile catalogue is frozen by its sha256 (deviation entries only), no registered album
 # experiment result (E31, E32) predates the freeze, and catalogue and program profiles agree (cmake -P, self-tests).
 add_test(NAME governance.r6_order_profiles_frozen
          COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" -P "${PROJECT_SOURCE_DIR}/tests/r6/album_arc/order_profiles_frozen.cmake")
 set_tests_properties(governance.r6_order_profiles_frozen PROPERTIES TIMEOUT 120 LABELS governance
                      PASS_REGULAR_EXPRESSION "r6_order_profiles_frozen: OK [(]5 self-test cases[)]")
 
-# MG-807 (R6-071): E41/E43/E44 results folded into card-results files and the metric cards re-rendered by the shipped
+# MG-807: E41/E43/E44 results folded into card-results files and the metric cards re-rendered by the shipped
 # renderer; every cited field chains to the results registry; planted breaks (edited result, edited card, stale summary,
 # unregistered metric) are caught, then the committed fold is checked.
 if(Python3_FOUND AND TARGET midigenesis_ws)
@@ -797,7 +797,7 @@ add_test(NAME governance.temp_leak_selftest COMMAND ${CMAKE_COMMAND} "-DCTEST=${
          -P "${CMAKE_CURRENT_SOURCE_DIR}/governance/temp_leak_selftest.cmake")
 set_tests_properties(governance.temp_leak_selftest PROPERTIES LABELS governance TIMEOUT 300
                      PASS_REGULAR_EXPRESSION "temp_leak_selftest: OK")
-# MG-963 T015 (Round 7): tests whose old side or moved runner names (validate, Run.raw_tables, the deviation report,
+# MG-963 T015 (the platform plan): tests whose old side or moved runner names (validate, Run.raw_tables, the deviation report,
 # render_md) come from the pre-MG-963 run_experiment.py of the evidence.r7_oracle_runner export (tests/evidence); the
 # repository's run_experiment.py forwards to mg_evidence. Load path only (tests/r6/runner/oracle_runner.py). Deferred to
 # the end of configure (several of these tests get their ENVIRONMENT set again later) and registered before the
@@ -951,10 +951,10 @@ else()  # no cross-directory test properties before CMake 3.28: run alone as bef
     set_tests_properties(governance.temp_leak governance.temp_leak_extended PROPERTIES RUN_SERIAL TRUE)
 endif()
 
-# MG-1004 (Round 8 F03-a, R8F03): the disposition table tests/governance/dispositions.json covers every registered
+# MG-1004 (the refactor plan F03-a, refactor group F03): the disposition table tests/governance/dispositions.json covers every registered
 # governance.* test (the list comes from this build's CTest registry each run, MG-1005's planned json-v1 contract);
-# R8F03-AC05 oracle isolation by a negative configure of a disposable project (tests/governance/repo_structure/oracle_project);
-# R8F03-AC06 test honesty by planted runners checked with mg_repo_check run-honesty. The two self-tests are in
+# refactor group F03-AC05 oracle isolation by a negative configure of a disposable project (tests/governance/repo_structure/oracle_project);
+# refactor group F03-AC06 test honesty by planted runners checked with mg_repo_check run-honesty. The two self-tests are in
 # tests/repo_check/batches/r8-g1.cmake.
 add_test(NAME governance.r8_dispositions COMMAND ${CMAKE_COMMAND} "-DREPO_CHECK=$<TARGET_FILE:mg_repo_check>"
     "-DREPO=${PROJECT_SOURCE_DIR}" "-DCTEST=${CMAKE_CTEST_COMMAND}" "-DBUILD_DIR=${CMAKE_BINARY_DIR}" "-DCONFIG=$<CONFIG>"
@@ -1027,7 +1027,7 @@ foreach(_mg_wn_test IN ITEMS backlog.r8_492.ac01 backlog.r8_493.ac02)
 endforeach()
 # MG-2766 (R8-493 AC-1): the five input-builder step scripts (E02, E06, E17, E29, E59) stay readable top to bottom
 # (size, opening description naming the step list, the C++ entry file and `entry analyze`, no private imports) and
-# were the first Round 7 migrations in research's order (MG-930..934; every other entry later). Planted copies under
+# were the first the platform plan migrations in research's order (MG-930..934; every other entry later). Planted copies under
 # the work folder are refused with their rule. Reads scripts as text; runs no Python.
 add_test(NAME backlog.r8_493.ac01 COMMAND ${CMAKE_COMMAND} "-DREPO=${PROJECT_SOURCE_DIR}"
     "-DWORK=${CMAKE_BINARY_DIR}/governance/backlog.r8_493.ac01"

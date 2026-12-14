@@ -1,4 +1,4 @@
-# Round 7 M8 entry migrations (MG-949: E34, E35, E36, E41, E46, E65). Included from tests/evidence/entries/CMakeLists.txt
+# the platform plan M8 entry migrations (MG-949: E34, E35, E36, E41, E46, E65). Included from tests/evidence/entries/CMakeLists.txt
 # (same directory scope as tests/r6/experiments.cmake, so the research.r6_eNN tests exist here).
 #
 # B2 (D6): each migrated entry's old test loads the pre-migration analysis from one oracle export of scripts/experiments

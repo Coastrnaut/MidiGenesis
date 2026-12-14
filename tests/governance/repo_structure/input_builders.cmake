@@ -1,6 +1,6 @@
 # MG-2766 (backlog.r8_493.ac01): the five input-builder step scripts research named first (E02, E06, E17, E29, E59;
 # docs/lab/round7/python-simplification-input.md, "Suggested order and target shape") stay readable top to bottom and
-# were the first Round 7 entry migrations, in research's order.
+# were the first the platform plan entry migrations, in research's order.
 #   cmake -DREPO=<source root> -DWORK=<scratch dir> [-DSCRIPTS=<folder of eNN/analysis.py>] -P input_builders.cmake
 # Rules, in plain steps (text search only; no Python is run):
 #   lines     each of the five is 50 to 120 lines long

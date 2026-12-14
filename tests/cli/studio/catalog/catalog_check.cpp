@@ -1,4 +1,4 @@
-// MG-684 (R6-062): checks of the machine-readable studio command catalog. One Qt-free program (mg_core_tests runner),
+// MG-684: checks of the machine-readable studio command catalog. One Qt-free program (mg_core_tests runner),
 // six modes, one named test each:
 //   r6_studio_catalog_check schema      <studio-catalog.schema.json> <fixture-song> <scratch dir>   core.r6_studio_catalog_schema
 //   r6_studio_catalog_check help_json   <midigenesis_ws> <midigenesis_studio_core> <work dir>        cli.r6_studio_help_json
@@ -495,7 +495,7 @@ int modeCliReference(const fs::path& file, bool write) {
 
 // ---------------- mode: covers ----------------
 const std::set<std::string>& legacyMidigenesis() {
-    // The commands the `midigenesis` executable has (src/cli/main.cpp); it gains no new command in Round 6.
+    // The commands the `midigenesis` executable has (src/cli/main.cpp); it gains no new command in the Paper v2 plan.
     static const std::set<std::string> s = {"generate", "validate",    "analyze",    "render",  "export",  "av",       "midi-export",
                                             "batch",    "campaign",    "reproduce",  "catalog", "presets", "aliases",  "strategies",
                                             "preview",  "pipeline",    "mgl",        "judge",   "adherence", "listen"};

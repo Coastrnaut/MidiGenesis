@@ -1,4 +1,4 @@
-# Round 3 candidate comparison and audition (MG-497..MG-511). Included from tests/CMakeLists.txt. Qt-free checks link
+# Studio 2.0 candidate comparison and audition (MG-497..MG-511). Included from tests/CMakeLists.txt. Qt-free checks link
 # only mg_core and run in every preset including core-only; the Qt panel tests live in tests/gui (glob).
 
 # MG-497: candidate browser - every stored candidate once with record fields, status from durable decisions, independent
@@ -33,7 +33,7 @@ target_link_libraries(ab_audition_check PRIVATE mg_core)
 mg_apply_flags(ab_audition_check)
 add_test(NAME core.ab_audition COMMAND mg_core_tests ab_audition_check)
 set_tests_properties(core.ab_audition PROPERTIES PASS_REGULAR_EXPRESSION "ab_audition_check: OK" TIMEOUT 300)
-# MG-1072 (R8F20-AC03, aligned AC04 case): aligned audition of 2..8 variants from a selected bar through a recording
+# MG-1072 (refactor group F20-AC03, aligned AC04 case): aligned audition of 2..8 variants from a selected bar through a recording
 # transport stub (same bar/beat on switch, releases, stop/cancel with all-notes-off, preview crash clean-up).
 mg_test_program(mg_core_tests audition_align_check core_standalone/audition_align_check.cpp)
 target_link_libraries(audition_align_check PRIVATE mg_core)

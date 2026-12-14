@@ -1,4 +1,4 @@
-// MG-974 (Round 7 HC): test-only port of make_tree() and the planted variants; see corpus_fixture_tree.h.
+// MG-974 (the platform plan HC): test-only port of make_tree() and the planted variants; see corpus_fixture_tree.h.
 #include "corpus_fixture_tree.h"
 
 #include "files.h"

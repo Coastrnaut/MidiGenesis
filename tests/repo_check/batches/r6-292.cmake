@@ -1,4 +1,4 @@
-# Batch R6-292 (MG-868): portability guard for the tooling. mg_repo_check tooling-portable scans tools/, tests/oracles/,
+# Batch plan item 292 (MG-868): portability guard for the tooling. mg_repo_check tooling-portable scans tools/, tests/oracles/,
 # the top-level cmake/*.cmake and the CTest drivers (CMake files under tests/, C++ under tests/repo_check/drivers/) for
 # Windows headers, Win32/COM calls, shell launches, cmd, PowerShell and Windows-only CMake commands, outside an
 # explicit allowlist kept in tools/repo_check/checks/tooling_portable.cpp. New check: the parity record

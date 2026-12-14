@@ -1,4 +1,4 @@
-# MG-978/MG-979 (Round 7 HD): the old-versus-new mutation run of one converted entry test (equivalence-checklist T2,
+# MG-978/MG-979 (the platform plan HD): the old-versus-new mutation run of one converted entry test (equivalence-checklist T2,
 # MG-966 driver tests/harness/mutation_driver.cmake). SPEC lists the cases, one per line (`#` comments):
 #   copy: <repo dir>,<repo dir>...                  folders the old Python test needs in each old-side tree
 #   old-args: <arguments>                           optional: arguments appended to every old-side command (MG-981:

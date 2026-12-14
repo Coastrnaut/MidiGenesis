@@ -2,7 +2,7 @@
 // simulated cases (old lines 70-113 and 175-186; assertion map
 // specs/982-mg-982-convert-entry-tests-e34-e35-e36-e41-e46-e65/evidence/test_e65.assertion-map.md, rows E65D-*).
 // Where this build's studio catalog lists `song create` (old has_song_create), the bounded dry run: a planted root
-// (tests/harness/entry_root.h) holds the real E65 entry, its step list scripts/experiments/e65/*.py, the two R6-004
+// (tests/harness/entry_root.h) holds the real E65 entry, its step list scripts/experiments/e65/*.py, the two plan item 004
 // briefs main-01 and main-02 (sidecar and song) and the planted test overrides
 // scripts/experiments/e65/test-overrides.json with the old two bounds (BRIEFS main-01 and main-02; PRESET_LIMIT 1, the
 // old `[:1]` of the non-default presets; the old test edited those two lines of a planted analysis copy, both are
@@ -112,7 +112,7 @@ MG_TEST_MAIN_ARGS(r6_e65_dry_run, int argc, char** argv) {
             }
             check(c, creates == 5 && adherences == 5, "E65D-05",
                   "bounded dry run: probe + 4 realisations, each scored with adherence: " + seen);
-            // Old line 146 (T035): every re-targeted brief the real step list wrote differs from its R6-004 sidecar only
+            // Old line 146 (T035): every re-targeted brief the real step list wrote differs from its plan item 004 sidecar only
             // in hints.genre, which names the cell's preset (the probe's `<brief>-none.json` has no genre).
             int retargeted = 0;
             bool genreOnly = true;

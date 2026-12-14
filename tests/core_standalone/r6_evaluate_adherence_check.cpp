@@ -1,8 +1,8 @@
 // MG-668 (R6-007) mcp.r6_evaluate_adherence: Qt-free check of the read-only MCP tool evaluate.adherence extended with
-// the optional `plan` input (links mg_mcp, and through it only mg_core). On a project opened from the frozen R6-004
+// the optional `plan` input (links mg_mcp, and through it only mg_core). On a project opened from the frozen plan item 004
 // plan main-01: `plan` alone adds the per-field `instrument` report (all score_vs_plan fields pass, realised and
 // shipped keys labelled); a plan with a planted TEMPO fails score_vs_plan.tempo with the signed margin; `brief` with
-// `plan` adds plan_vs_brief; `brief` or `mgl` alone is the unchanged Round 5 output (no `instrument`); both brief forms,
+// `plan` adds plan_vs_brief; `brief` or `mgl` alone is the unchanged the album plan output (no `instrument`); both brief forms,
 // unknown fields, nothing at all and a plan that does not load are refused; the revision is unchanged; the tool count
 // equals the committed interop catalog (no second adherence tool). Usage: r6_evaluate_adherence_check <source dir>.
 #include "mg_test_main.h"
@@ -96,7 +96,7 @@ int run(const fs::path& src) {
     CHECK(rb.structured["instrument"]["plan_vs_brief"]["length"]["given"].asBool(true) == false);
     CHECK(rb.structured["adherence"]["prompt"].isObject());  // the Round 5 document is still there
 
-    // brief or mgl alone: the Round 5 output, no instrument.
+    // brief or mgl alone: the the album plan output, no instrument.
     Json legacy = target;
     legacy["mgl"] = Json(plan);
     auto rl = f.call("evaluate.adherence", legacy);

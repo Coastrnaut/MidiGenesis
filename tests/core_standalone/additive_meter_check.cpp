@@ -1,4 +1,4 @@
-// MG-1065 (Round 8 F18-c) 7/8 additive drum unit and accent groove against hand rhythm fixtures (480 PPQ, 7/8 bar =
+// MG-1065 (the refactor plan F18-c) 7/8 additive drum unit and accent groove against hand rhythm fixtures (480 PPQ, 7/8 bar =
 // 1680 ticks, eighth = 240). Qt-free, offline. Usage: additive_meter_check [pattern|accents]
 #include "mg_test_main.h"
 

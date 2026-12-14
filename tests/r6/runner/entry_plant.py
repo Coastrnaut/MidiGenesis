@@ -206,7 +206,7 @@ def raw_table_checks(c, entry, scenario, failed=(), unknown=()):
 
 
 # ------------------------------------------------------------------- condition 9: real studio captures (FR-017 class)
-# Round 7 M4/M5 (MG-940/941 T006/T031/T005/T024, MG-942 T015, MG-944 T020): real `midigenesis_ws studio` replies on
+# the platform plan M4/M5 (MG-940/941 T006/T031/T005/T024, MG-942 T015, MG-944 T020): real `midigenesis_ws studio` replies on
 # development inputs (the slot build, offline, mock provider only), harvested from the MG-909 recorded files of a
 # bounded dry run (or one direct call) into a checked-in folder with a sha256 manifest; absolute folders are replaced by
 # <capture>, the help catalog is reduced to command ids (and the output or parameter schemas of the commands named). A harness then

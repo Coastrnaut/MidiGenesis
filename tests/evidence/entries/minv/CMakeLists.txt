@@ -1,4 +1,4 @@
-# Round 8 MG-1016 (F31-B): invariant-only tests for the invariant-tests entries of the MG-1015 crosswalk, plus the
+# the refactor plan MG-1016 (F31-B): invariant-only tests for the invariant-tests entries of the MG-1015 crosswalk, plus the
 # kept invariants of E29 and E31 (specs/1016-mg-1016-invariant-only-tests-18-entries). Fixture-fed C++ programs on the
 # r7_entry_cases harness (recorded dev cases, `mg_evidence entry analyze` as a subprocess; no studio, provider,
 # registered run or out/), each with a --mutate run registered WILL_FAIL; and the retained-invariant map

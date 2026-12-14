@@ -1,4 +1,4 @@
-# Round 3 Studio 2.0 shell (MG-392..MG-396). Included from tests/CMakeLists.txt. Qt-free checks link only mg_core and
+# Studio 2.0 Studio 2.0 shell (MG-392..MG-396). Included from tests/CMakeLists.txt. Qt-free checks link only mg_core and
 # run in every preset including core-only; the Qt shell tests live in tests/gui (globbed) and take RESOURCE_LOCK qt-offscreen here (MG-1197).
 
 # MG-392: shared presentation model and command dispatcher (five-view revision oracle, refusal table, log bound).

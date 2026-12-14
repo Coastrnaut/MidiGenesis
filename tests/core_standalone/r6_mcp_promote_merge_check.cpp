@@ -1,4 +1,4 @@
-// MG-654 (R6-025): Qt-free check of the MCP song tools song.merge and song.promote (links mg_mcp and through it only
+// MG-654: Qt-free check of the MCP song tools song.merge and song.promote (links mg_mcp and through it only
 // mg_core). Fixtures live in MemoryWorkspaceStore. Without the person's merge grant the tools are not part of the default
 // song-tool registration and, when registered, are denied by the permission policy (project.mutate) with nothing
 // written. With the grant (ServerOptions::songMergeTarget = "main", project.mutate granted by the host) a preview writes

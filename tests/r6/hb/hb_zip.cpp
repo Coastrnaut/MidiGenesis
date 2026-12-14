@@ -1,4 +1,4 @@
-// MG-970 (Round 7 HB): test-only stored-zip reader and writer (see hb_zip.h). Format: PKWARE APPNOTE 6.3, sections
+// MG-970 (the platform plan HB): test-only stored-zip reader and writer (see hb_zip.h). Format: PKWARE APPNOTE 6.3, sections
 // 4.3.7 (local file header), 4.3.12 (central directory header) and 4.3.16 (end of central directory record).
 #include "hb_zip.h"
 

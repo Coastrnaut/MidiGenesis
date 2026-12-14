@@ -1,4 +1,4 @@
-# Round 3 layered piano roll (MG-407..MG-410). Included from tests/CMakeLists.txt. Qt-free checks link only mg_core
+# Studio 2.0 layered piano roll (MG-407..MG-410). Included from tests/CMakeLists.txt. Qt-free checks link only mg_core
 # and run in every preset including core-only; the Qt raster backend test lives in tests/gui.
 
 # MG-407: scene, interval index (brute-force oracle), hit testing, draw list and recording backend.

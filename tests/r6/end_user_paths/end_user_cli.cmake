@@ -1,4 +1,4 @@
-# MG-835 (R6-259): end-user failure paths on the command line, run as a person meets them (CTest
+# MG-835: end-user failure paths on the command line, run as a person meets them (CTest
 # cli.r6_end_user_failure_paths; judged by its exit code).
 #   cmake -DCLI=<midigenesis> -DWS=<midigenesis_ws> -DEDGE=<edge dir> -DWORK=<dir> [-DPLANT=<plant>] -P end_user_cli.cmake
 # 1. Each SMF edge file: `midigenesis validate` exits 0 and prints its named import warning (RP-178 area 3).

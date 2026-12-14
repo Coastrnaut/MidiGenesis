@@ -1,5 +1,5 @@
 #pragma once
-// MG-678 (R6-045): shared mock pieces for the budget tests: a scripted provider of ok replies with reported usage, a
+// MG-678: shared mock pieces for the budget tests: a scripted provider of ok replies with reported usage, a
 // fake clock (no real waits) and labelled requests. Qt-free, offline, 0 USD.
 #include <atomic>
 #include <cstdint>

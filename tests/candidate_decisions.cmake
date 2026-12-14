@@ -1,4 +1,4 @@
-# Round 3 candidate decisions (MG-507..MG-511): keep as alternative, selective acceptance, reject and retain, candidate
+# Studio 2.0 candidate decisions (MG-507..MG-511): keep as alternative, selective acceptance, reject and retain, candidate
 # export. Included from tests/CMakeLists.txt. Qt-free checks link only mg_core and run in every preset including
 # core-only; the studio panel test lives in tests/gui (globbed there).
 

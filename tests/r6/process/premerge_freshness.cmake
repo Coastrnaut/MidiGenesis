@@ -1,5 +1,5 @@
 # MG-840 (R6-264) CTest governance.r6_premerge_freshness: the pre-merge check refuses stale gated evidence and open
-# checklist items (MG-652, R6-250, RP-167 P1). Runs every case of the former Python harness
+# checklist items (MG-652, plan item 250, RP-167 P1). Runs every case of the former Python harness
 # tests/r6/process/test_premerge_freshness.py on `mg_ledger premerge check` instead of scripts/premerge_check.py:
 #   - historical replay of the MG-202 spec edited after its gate (skipped when the commits are not in the clone),
 #   - the repository branch against HEAD under 10 s, an unknown revision (exit 2),
@@ -86,7 +86,7 @@ planted_case(unticked_after_merge_without_feature RC 0 CWD "${R}" ARGS check --r
 planted_case(unticked_after_merge_named_feature RC 1 CWD "${R}" TEXTS "UNTICKED MG-701"
     ARGS check --repo "${R}" --branch HEAD --base main --feature MG-701)
 
-# a Round 6 pass feature is always in scope (not in any branch diff: base == branch)
+# a the Paper v2 plan pass feature is always in scope (not in any branch diff: base == branch)
 set(R "${SCRATCH}/round6")
 planted_gated_repo("${R}" MG-650 SP REV)
 planted_write("${R}" "${SP}/spec.md" "edited\n")

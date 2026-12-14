@@ -1,4 +1,4 @@
-# MG-835 (R6-259, RP-178 F7-01): exact exit-code check for CLI error paths. Included by exit_codes.cmake.
+# MG-835 (plan item 259, RP-178 F7-01): exact exit-code check for CLI error paths. Included by exit_codes.cmake.
 #   mg_expect_exit(<name> <code> <message regex> <command> [args...])
 # Runs the command and stops with message(FATAL_ERROR) unless its exit code equals <code> and its stdout plus stderr
 # match <message regex>. A crash or any other code (CTest WILL_FAIL accepted any non-zero exit) fails. Harness plant:

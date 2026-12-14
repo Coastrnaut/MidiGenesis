@@ -1,7 +1,7 @@
 // MG-761 (R6-092) core.r6_auto_stop_rules: every stop rule (satisfied, budget_requests, budget_seconds, budget_cost,
 // budget_evaluations, patience, max_iterations, cancelled) stops a scripted run at the predicted iteration and names
 // itself. Part A drives the rule policy with scripted progress sequences (all 8 rules, the margin, rule ties). Part B
-// runs the MG-758 loop with the rule policy on a frozen R6-004 song and on an authored mock script: satisfied,
+// runs the MG-758 loop with the rule policy on a frozen plan item 004 song and on an authored mock script: satisfied,
 // budget_requests, budget_seconds, budget_evaluations, patience, max_iterations and cancelled each stop the loop at the
 // iteration predicted from the run's own anytime records; budget_cost cannot be reached offline (mock and offline
 // cost 0), so it is covered by part A only. Invalid rule settings are refused with orch.auto.loop.options.

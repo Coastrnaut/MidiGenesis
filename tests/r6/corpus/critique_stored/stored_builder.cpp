@@ -1,4 +1,4 @@
-// MG-974 (Round 7 HC): test-only port of stored_subset.py; see stored_builder.h.
+// MG-974 (the platform plan HC): test-only port of stored_subset.py; see stored_builder.h.
 #include "stored_builder.h"
 
 #include "files.h"

@@ -1,4 +1,4 @@
-# Round 3 usability and fault-injection testing (MG-552..). Included from tests/CMakeLists.txt.
+# Studio 2.0 usability and fault-injection testing (MG-552..). Included from tests/CMakeLists.txt.
 # The task success harness is scripted automation of the real studio; its numbers are not a usability result.
 
 # MG-552..MG-557, MG-606: the report checker self-test and the recorded reports (usability.task_success_checker,

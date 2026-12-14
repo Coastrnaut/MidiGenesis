@@ -1,4 +1,4 @@
-# MG-698 (R6-114): property-based schema fuzzing with an independent oracle. Included by tests/CMakeLists.txt, so
+# MG-698: property-based schema fuzzing with an independent oracle. Included by tests/CMakeLists.txt, so
 # CMAKE_CURRENT_SOURCE_DIR is tests/. Offline: in process, scripted mock only, 0 USD. The planted validator lives only in
 # this test program.
 set(_mg698_dir "${CMAKE_CURRENT_SOURCE_DIR}/r6/toolsafety/fuzz")

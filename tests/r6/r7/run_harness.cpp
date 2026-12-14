@@ -2,7 +2,7 @@
 // converted to one C++ program, one case per CTest (evidence.r7_run_entry, evidence.r7_run_rendering,
 // research.r7_runner_context; same names, labels, timeouts, RUN_SERIAL, environment and pass/fail lines).
 //
-// MG-951/952 (Round 7): `mg_evidence run --entry` (the subject, with the repository's run_experiment.py as its
+// MG-951/952 (the platform plan): `mg_evidence run --entry` (the subject, with the repository's run_experiment.py as its
 // analysis-step host) against run_experiment.py of the evidence.r7_oracle_runner export (the oracle,
 // MG_R7_ORACLE_RUNNER) on planted roots. Each pair runs both runners one after the other on the SAME planted root with a
 // fixed --clock (the old run's out/ folder is moved aside first), so run ids, song folders and paths match. Compared:

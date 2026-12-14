@@ -1,4 +1,4 @@
-// MG-974 (Round 7 HC): test-only C++ port of stored_subset.py (MG-672, R6-160), the builder and validator of the stored
+// MG-974 (the platform plan HC): test-only C++ port of stored_subset.py (MG-672, plan item 160), the builder and validator of the stored
 // Round 5 critique subset (tests/r6/critique/stored/manifest.json), for governance.r6_critique_stored_corpus (FR-008d).
 // It reads the loader's records as `midigenesis_studio_core studio corpus read` returns them and only the files those
 // records and the committed census name; it contacts no provider and includes no product header. stored_subset.py stays

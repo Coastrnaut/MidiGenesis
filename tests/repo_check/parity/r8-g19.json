@@ -1,7 +1,7 @@
 {
   "batch": "R8-G19",
   "mg": "MG-1082, MG-1083, MG-1087",
-  "note": "new Round 8 group G19 checks (MG-1082 python-census, extended by MG-1083 with the family D map; MG-1087 retirement record policy, R8F03-AC01), no old tool replaced",
+  "note": "new refactor plan group G19 checks (MG-1082 python-census, extended by MG-1083 with the family D map; MG-1087 retirement record policy, refactor group F03-AC01), no old tool replaced",
   "checks": [
     {
       "check": "python-census",

@@ -1,5 +1,5 @@
 # MG-746 (R6-102) cli.r6_album_duplicates: `studio album duplicates` through the real executables (cmake -P, offline,
-# 0 USD). Projects from frozen R6-004 songs; album fixtures/album-dup.json (bible motif RIFF from main-04):
+# 0 USD). Projects from frozen plan item 004 songs; album fixtures/album-dup.json (bible motif RIFF from main-04):
 #  - tracks main-01, main-04 and main-01 again: outcome flagged on the pair of the two main-01 copies only, report
 #    mg.album.duplicates/1 with versions, three provisional thresholds and the reference screen;
 #  - tracks main-01 and main-04: outcome clear, RIFF uses in main-04 listed as masked;

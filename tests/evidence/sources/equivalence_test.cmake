@@ -1,4 +1,4 @@
-# MG-1017 (Round 8 F36, AC06): `mg_evidence sources check` against the historical oracle scripts/experiments/citations.py
+# MG-1017 (the refactor plan F36, AC06): `mg_evidence sources check` against the historical oracle scripts/experiments/citations.py
 # (MG-663) on 5 planted roots: the MG-663 fixture tests/r6/paper/citations/fixtures/paper (copied to a scratch folder)
 # and 4 variants of it (a missing key, a duplicate link, a cached file with a changed byte, no cache folder). The
 # finding sets must be equal: keys (kind, id, lines, status, reason), recount (every field but the oracle's

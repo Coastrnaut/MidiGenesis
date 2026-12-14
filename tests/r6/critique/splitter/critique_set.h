@@ -1,5 +1,5 @@
 #pragma once
-// MG-723/MG-741 test support: read the frozen MG-701 critique validation set (R6-211) only through its manifest.
+// MG-723/MG-741 test support: read the frozen MG-701 critique validation set only through its manifest.
 // Every listed file's sha256 is recomputed first; a mismatch or a missing file refuses the load and names the file.
 #include <filesystem>
 #include <fstream>

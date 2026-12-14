@@ -8,7 +8,7 @@
 //   US1-3 drum_fill: last-bar velocities non-decreasing in (start, pitch) order, never lower than default, onsets and
 //         pitches equal default;
 //   US1-4 the same plan, seed and mode twice: byte-identical SMF;
-//   US1-5 default equals no option on the planted and the 24 R6-004 songs; no R6-004 song uses a `transition` engine,
+//   US1-5 default equals no option on the planted and the 24 plan item 004 songs; no plan item 004 song uses a `transition` engine,
 //         so its boundary-aware output equals MG-760's rule output (no transition step applied);
 //   US1-6 direct cases (final section, unknown position, empty window, no approach tone in register, duplicate
 //         collision, tie rules, arrival root outside the scale, fill never lowers) and no new diagnostic on any song;
@@ -340,7 +340,7 @@ MG_TEST_MAIN_ARGS(r6_boundary_transitions_check, int argc, char** argv) {
     EXPECT(pickups >= 18, "pickups checked in at least 18 sections (got " + std::to_string(pickups) + ")");
     EXPECT(fills >= 6, "fills checked in at least 6 boundaries (got " + std::to_string(fills) + ")");
 
-    // US1-5: R6-004 songs hold no transition engine; default identity; boundary-aware equals the MG-760 rule output.
+    // US1-5: plan item 004 songs hold no transition engine; default identity; boundary-aware equals the MG-760 rule output.
     std::vector<fs::path> mains;
     for (const auto& e : fs::directory_iterator(r6004))
         if (e.path().extension() == ".mgl") mains.push_back(e.path());

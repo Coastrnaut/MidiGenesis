@@ -1,4 +1,4 @@
-# MG-814 (R6-197) desktop-app walkthrough checks (`cmake -P` drivers running one embedded check script with
+# MG-814 desktop-app walkthrough checks (`cmake -P` drivers running one embedded check script with
 # `python -I`): both forms per step and existing commands and skills; no install step and no settings edit. Included
 # from tests/governance/CMakeLists.txt (label docs). Without midigenesis_ws the studio lines are not checked (a skip
 # line is printed). Offline, 0 USD.

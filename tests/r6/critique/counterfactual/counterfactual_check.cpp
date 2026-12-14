@@ -2,7 +2,7 @@
 //  - the hand-built answer key (answer-key.json) is scored exactly by the pure pair scorer;
 //  - the embedded mapping table equals tests/r6/critique/counterfactual/mapping.json byte for byte (LF) and its sha256
 //    equals the frozen constant; a changed table is refused before any arm runs;
-//  - every class and size planted twice on R6-004 songs gives byte-identical songs and labels; the label names class,
+//  - every class and size planted twice on plan item 004 songs gives byte-identical songs and labels; the label names class,
 //    size, track and bars, holds >= 2 edits, all inside the window on the labelled track, and the hashes agree;
 //  - skip reasons: too_short, no_bass, no_chords, no_eligible_window (locked target track);
 //  - the harness on one song: pairs scored, every arm offline or mock with cost 0, mock labelled `mock`, output

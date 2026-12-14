@@ -1,6 +1,6 @@
 // MG-976 (Round 7 HD) research.r6_e29_dry_run: the bounded dry run of the real E29 entry that test_e29.py ran with
 // `--dry` (assertion map specs/976-.../evidence/test_e29.assertion-map.md, rows E29D-*). A planted root
-// (tests/harness/entry_root.h) holds the real E29 entry, its recorded frozen hash, one R6-004 brief (main-01 plan and
+// (tests/harness/entry_root.h) holds the real E29 entry, its recorded frozen hash, one plan item 004 brief (main-01 plan and
 // targets sidecar), the step list's corpus files and the planted test overrides (SONG_IDS one brief); the repository's
 // runner runs it in dry mode with the slot's binaries and one seed as a subprocess (T4). Registered only where
 // midigenesis_ws exists (the Qt-free core build has no studio CLI). Never of record.

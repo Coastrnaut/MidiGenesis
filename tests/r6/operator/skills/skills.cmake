@@ -1,4 +1,4 @@
-# MG-810 (R6-187) operator skill checks (`cmake -P` drivers running one embedded check script with `python -I`):
+# MG-810 operator skill checks (`cmake -P` drivers running one embedded check script with `python -I`):
 # skill frontmatter and runbook hashes, command lines and entry ids, and offline-entry coverage of the family runbooks.
 # Included from tests/governance/CMakeLists.txt. Without midigenesis_ws the studio lines and the transcript header are
 # not checked (a skip line is printed). Offline, 0 USD.

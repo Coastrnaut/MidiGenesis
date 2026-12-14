@@ -1,4 +1,4 @@
-// MG-974 (Round 7 HC): test-only port of fixture.py; see taxonomy_fixture.h.
+// MG-974 (the platform plan HC): test-only port of fixture.py; see taxonomy_fixture.h.
 #include "taxonomy_fixture.h"
 
 #include "r6_test_util.h"

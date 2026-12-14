@@ -1,4 +1,4 @@
-// MG-658 (R6-251): unit.mcp_mgl_registers_bounds, direct test of MG-638 FR-009 (the `mgl.registers` MCP tool has
+// MG-658: unit.mcp_mgl_registers_bounds, direct test of MG-638 FR-009 (the `mgl.registers` MCP tool has
 // bounded input: MGL source of 1 to 262144 characters, 1 to 3 seeds, each 0..2147483647). Each bound is exercised at
 // both edges through the built-in registry: one past the limit is refused with the registry's documented
 // `mcp.tool.invalid_arguments` error naming the field (the planner never runs); the limit itself is accepted and the

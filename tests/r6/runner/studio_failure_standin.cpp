@@ -1,4 +1,4 @@
-// MG-975 (Round 7 HC) mg_studio_failure_standin: a test-only stand-in for a studio CLI, copied into a planted --dev-bin
+// MG-975 (the platform plan HC) mg_studio_failure_standin: a test-only stand-in for a studio CLI, copied into a planted --dev-bin
 // folder as midigenesis_studio_core by the evidence.r7_runner_failure_standins case of r6_runner_harness. It reads
 // MG_STUDIO_STANDIN and, without writing any file (it reads its arguments only for `--version`, see hang):
 //   crash      ends as a crashed process (Windows: 0xC0000005, an access violation exit status; POSIX: abort())

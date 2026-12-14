@@ -1,4 +1,4 @@
-// MG-971 (Round 7 HB): shared steps of the converted journal harnesses (formerly resume_common.py): an uninterrupted
+// MG-971 (the platform plan HB): shared steps of the converted journal harnesses (formerly resume_common.py): an uninterrupted
 // reference run listing its kill points, a run paused at one kill point and killed with its whole process tree, a
 // resume, and the resume record. Every run folder is called `run` so content roots compare across parents. The subject
 // `mg_evidence run-all` runs only as a subprocess (T1, T4).

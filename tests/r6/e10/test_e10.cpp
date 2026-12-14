@@ -8,7 +8,7 @@
 // the pinned M6 captures tests/evidence/entries/m6/real (adherence_score.json, campaign_job_result.json, help.json,
 // legacy_help.txt) with only the planted pass flags, scores, generations and flags changed. D only (lead ruling): the
 // sidecars are planted on a planted root (the five songs the old request check names carry the hand-written fields it
-// checks); no R6-004 file is read. The C13 raw-table checks of EP.raw_table_checks run on the E10 run folder's raw.json:
+// checks); no plan item 004 file is read. The C13 raw-table checks of EP.raw_table_checks run on the E10 run folder's raw.json:
 // its validity and the preregistered specification's estimate through `mg_evidence entry analyze --entry E39` on a
 // planted root whose robust control is that raw table. The old runner dry run stays a subprocess of the repository's
 // runner on a planted root with development songs (bounded by a test-overrides file instead of an edited analysis).

@@ -1,4 +1,4 @@
-# MG-752 (R6-196): helpers of the experiment scaffold, freeze and lint checks (`cmake -P`). Inputs: PYTHON, REPO, WORK.
+# MG-752: helpers of the experiment scaffold, freeze and lint checks (`cmake -P`). Inputs: PYTHON, REPO, WORK.
 # Every experiment is made in the scratch root ${WORK}/root (never in the repository's docs/lab/experiments).
 include("${CMAKE_CURRENT_LIST_DIR}/../client/client_common.cmake")
 set(R "${WORK}/root")

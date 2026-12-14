@@ -3,7 +3,7 @@
 // converted to one C++ program, one case per CTest (evidence.r7_reproduce, evidence.r7_reproduce_tracks,
 // evidence.r7_release; same names, labels, timeouts, environment and pass/fail lines).
 //
-// MG-954/955 (Round 7): `mg_evidence reproduce` (plain and with --track A|B|C [--causes FILE]) and `mg_evidence release
+// MG-954/955 (the platform plan): `mg_evidence reproduce` (plain and with --track A|B|C [--causes FILE]) and `mg_evidence release
 // assemble|check` against the pre-MG-964 evidence.py (the oracle; its launcher path is printed by
 // tests/r6/runner/oracle_evidence.py, which honours MG_R7_ORACLE_RUNNER) on planted pipeline roots from tests/r6/hb:
 // E81 and E82 (E86 too for release), the slot binaries recorded as a planted evidence build, one clean run committed as

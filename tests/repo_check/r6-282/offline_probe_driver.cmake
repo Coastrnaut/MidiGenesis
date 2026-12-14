@@ -1,4 +1,4 @@
-# governance.offline_probe_negative (MG-297; batch R6-282, MG-857): the former tests/scripts/test_offline_probe.py.
+# governance.offline_probe_negative (MG-297; batch plan item 282, MG-857): the former tests/scripts/test_offline_probe.py.
 # 1. `mg_repo_check offline-probe --self-test`: endpoint classification fixtures (RFC 1122 / RFC 4291 loopback
 #    definitions), environment scrubbing (names only, values never recorded) and the MG-585 pre-acceptance verdict.
 # 2. The seeded loopback child is detected when loopback is denied (exit 1, violation, not ok) and clean when allowed.

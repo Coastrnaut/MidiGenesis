@@ -1,4 +1,4 @@
-# Round 3 AI composer workspace - plan editing and review (MG-452..MG-456). Included from tests/CMakeLists.txt. Qt-free
+# Studio 2.0 AI composer workspace - plan editing and review (MG-452..MG-456). Included from tests/CMakeLists.txt. Qt-free
 # checks link only mg_core and run in every preset including core-only; the Qt panel tests live in tests/gui.
 
 # MG-452: plan editing - validation matrix, preview oracle (bar ranges, estimate, default plan graph, disabled kinds with

@@ -1,5 +1,5 @@
 // MG-746 (R6-102) core.r6_album_dup_guard: planted near-copies are flagged on the right pair and span, unplanted
-// frozen songs are not. Album: frozen R6-004 songs main-01..main-04 (album ids one..four). Unplanted: only the one
+// frozen songs are not. Album: frozen plan item 004 songs main-01..main-04 (album ids one..four). Unplanted: only the one
 // pre-existing near-copy (main-02 TUNE, main-03 VERSE_LINE: the same interval sequence) is flagged, on LEAD verse spans
 // by interval and contour; without main-03 the album is clear with 0 flags; per-pair whole and span maxima are printed
 // and stay below the thresholds (the record behind the provisional thresholds). Planted: the LEAD of main-01 bars 13-20 (CHORUS_1) copied into main-03 at bar 21 (VERSE_2) as a

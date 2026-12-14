@@ -1,4 +1,4 @@
-# MG-1087 (Round 8 F03-c): names recorded as retired or relabelled (old name) in tests/governance/retirement.json
+# MG-1087 (the refactor plan F03-c): names recorded as retired or relabelled (old name) in tests/governance/retirement.json
 # (schema mg.r8.retirement/1). The TL-009 snapshot rule of test_lists_per_area.cmake drops exactly these names from
 # its list of lost snapshot names; every other unregistered snapshot name still fails TL-009. A missing or malformed
 # table is a FATAL_ERROR, never an empty list (an empty list would hide nothing, but a misread table must not pass).
