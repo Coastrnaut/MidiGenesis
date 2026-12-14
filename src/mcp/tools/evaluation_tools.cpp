@@ -21,6 +21,7 @@
 #include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/analysis/playing_report.h"
 #include "midigenesis/analysis/ranking.h"
+#include "midigenesis/core/lanes.h"
 #include "midigenesis/core/validate.h"
 #include "midigenesis/mcp/music_tools.h"
 #include "midigenesis/mcp/tool_registry.h"
@@ -146,9 +147,12 @@ Result<MetricScope> scopeOf(const Json& a, const Composition& c, Composition& sc
     if (hasSection && hasBars) return Error{"mcp.evaluate.scope", "give either section or from_bar/to_bar, not both"};
     if (hasTrack) {
         sc.track = a["track"].asString();
-        for (std::size_t i = 0; i < c.tracks.size(); ++i)
-            if (c.tracks[i].name == sc.track) { sc.trackIndex = static_cast<std::int64_t>(i); break; }
-        if (sc.trackIndex < 0) return Error{"mcp.evaluate.unknown_track", "the score has no track '" + sc.track + "'; see score.summary"};
+        // MG-3580: by name when only one track has it, else by "id:<n>"; a shared name is refused, never the first match.
+        const auto lane = findLane(c, sc.track);
+        if (!lane.ok() && lane.error().code == "lane.ambiguous") return Error{"mcp.evaluate.ambiguous_track", lane.error().message};
+        if (!lane.ok()) return Error{"mcp.evaluate.unknown_track", "the score has no track '" + sc.track + "'; see score.summary"};
+        sc.trackIndex = static_cast<std::int64_t>(lane.value());
+        sc.track = c.tracks[lane.value()].name;
     }
     Tick t0 = std::numeric_limits<Tick>::min(), t1 = std::numeric_limits<Tick>::max();
     if (hasSection) {

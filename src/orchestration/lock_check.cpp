@@ -11,6 +11,7 @@
 #include <utility>
 #include <vector>
 
+#include "midigenesis/core/lanes.h"
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/orchestration/state.h"
 
@@ -272,16 +273,16 @@ std::string trackPart(const Composition& before, const Composition& after, const
         std::string change = "its settings would change";
         if (!now) change = "it would be gone";
         else if (!bars.empty()) change = barsText(bars) + " would change";
-        return "track '" + t.name + "' is locked (" + change + ")";
+        return "track " + laneLabel(before, i) + " is locked (" + change + ")";  // MG-3580: the ID when the name is shared
     }
     return key + " is locked";
 }
 
 std::string notePart(const Composition& before, const std::string& key) {
-    for (const auto& t : before.tracks)
-        for (const auto& n : t.notes)
+    for (std::size_t i = 0; i < before.tracks.size(); ++i)
+        for (const auto& n : before.tracks[i].notes)
             if (n.locked && "note:" + std::to_string(n.id) == key)
-                return "note " + std::to_string(n.id) + " of track '" + t.name + "' in " + barsOf(before.timeMap, n.start, soundEnd(n)) + " is locked";
+                return "note " + std::to_string(n.id) + " of track " + laneLabel(before, i) + " in " + barsOf(before.timeMap, n.start, soundEnd(n)) + " is locked";
     return key + " is locked";
 }
 

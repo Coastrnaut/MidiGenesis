@@ -67,6 +67,14 @@ mg_apply_flags(region_locks_check)
 add_test(NAME core.region_locks COMMAND mg_core_tests region_locks_check)
 set_tests_properties(core.region_locks PROPERTIES PASS_REGULAR_EXPRESSION "region_locks_check: OK" TIMEOUT 300)
 
+# MG-3580..3584: lanes - references by name and by "id:<n>", ambiguity refused, the ID in lock refusals; empty lanes and
+# 32-lane layouts; channel allocation at export; independent per-lane locks; the 32-lane round trip.
+mg_test_program(mg_core_tests lanes_check core_standalone/lanes_check.cpp)
+target_link_libraries(lanes_check PRIVATE mg_core)
+mg_apply_flags(lanes_check)
+add_test(NAME core.lanes COMMAND mg_core_tests lanes_check)
+set_tests_properties(core.lanes PROPERTIES PASS_REGULAR_EXPRESSION "lanes_check: OK" TIMEOUT 300)
+
 # MG-444: agent overlay - per-cell counts and items from real stored candidates and a session record, ids resolve,
 # task coverage by role, stale/missing/unreadable states, no percentages, reading writes nothing.
 mg_test_program(mg_core_tests agent_overlay_check core_standalone/agent_overlay_check.cpp)

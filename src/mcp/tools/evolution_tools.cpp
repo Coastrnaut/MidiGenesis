@@ -21,6 +21,7 @@
 #include <vector>
 
 #include "midigenesis/analysis/analysis.h"
+#include "midigenesis/core/lanes.h"
 #include "midigenesis/analysis/calibration.h"
 #include "midigenesis/analysis/ranking.h"
 #include "midigenesis/evolution/crossover_catalog.h"
@@ -305,6 +306,20 @@ ToolOutcome search(const Json& a, ToolContext& ctx) {
     const std::int64_t seed = a["seed"].asInt();
     RandomStream rng(static_cast<std::uint64_t>(seed));
     const mgl::Project& base = *t.value().project;
+    // MG-3580: a gene names its track by name or as "id:<n>". The plan knows tracks only by name, so a shared name is
+    // refused (by name or by ID); an ID of a uniquely named track becomes that name; an unknown track is left as before.
+    for (std::size_t gi = 0; gi < genes.size(); ++gi) {
+        const auto lane = findLane(base.score, genes[gi].track);
+        const std::string path = "/genes/" + std::to_string(gi) + "/track";
+        if (!lane.ok() && lane.error().code == "lane.ambiguous") return fail("mcp.evolve.ambiguous_track", lane.error().message, path);
+        if (!lane.ok()) continue;
+        const std::string& name = base.score.tracks[lane.value()].name;
+        std::size_t sharing = 0;
+        for (const auto& tr : base.score.tracks) sharing += tr.name == name ? 1 : 0;
+        if (sharing > 1)
+            return fail("mcp.evolve.ambiguous_track", "track " + laneLabel(base.score, lane.value()) + " shares its name with another track, and the plan changes tracks by name", path);
+        genes[gi].track = name;
+    }
     const Composition* lockRef = lockReferenceOf(a, t.value(), ctx);
     // MG-622: the regenerated region of each gene (melodic tracks are guarded; others are skipped by the core check).
     std::vector<evo::GuardRegion> regions;
