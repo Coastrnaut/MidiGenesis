@@ -35,7 +35,7 @@
 
 ## Phase 7: Polish
 
-- [ ] T013 Compile mg_core and lanes_check (--target, build token) with the group
+- [x] T013 Compile mg_core and lanes_check (--target, build token) with the group
 - [ ] T014 Run core.lanes (run deferred to the final test run)
 - [x] T015 Tell the lead: wiring a port option into `midigenesis export`, the studio export and MCP export is for the integration lane (in the group report)
 
