@@ -65,8 +65,20 @@ const std::vector<Required>& requiredSteps() {
     };
     return r;
 }
+// Owner decision 96 (2026-12-14): the fast gate's default steps. A manifest with a test-product step is a fast-gate run
+// and needs these three; the Qt-free proof is its configure step's link-closure guard plus the Qt-free tests that
+// test-product runs (docs/lab/engineering/fast-gate-plan.md), so it has no core steps.
+const std::vector<Required>& fastRequiredSteps() {
+    static const std::vector<Required> r = {
+        {"configure", {"configure"}, "cmake --preset windows-msvc"},
+        {"build-release", {"build-release"}, "--preset windows-msvc-release"},
+        {"test-product", {"test-product"}, "ctest --preset windows-msvc-product"},
+    };
+    return r;
+}
 bool isTestStep(const std::string& n) {
-    return n == "test-release" || n == "test-debug" || n == "core-test" || n == "core-test-release";
+    return n == "test-release" || n == "test-product" || n == "test-debug" || n == "core-test" ||
+           n == "core-test-release";
 }
 
 // MG-1202: a gate run on the Ninja + sccache presets records "preset_family": "windows-msvc-ninja" in its manifest
@@ -333,7 +345,7 @@ ManifestResult checkManifest(const fs::path& root, const fs::path& mpath, const 
     if (badFamily) findings.push_back(rel + ": preset_family is not a string");
     else if (!family.empty() && !ninja)
         findings.push_back(rel + ": unsupported preset_family '" + family + "' (" + kNinjaFamily + " or no key)");
-    for (const auto& req : requiredSteps()) {
+    for (const auto& req : steps.find("test-product") ? fastRequiredSteps() : requiredSteps()) {
         std::vector<const Value*> present;
         for (const auto& n : req.names)
             if (const Value* s = steps.find(n)) present.push_back(s);
