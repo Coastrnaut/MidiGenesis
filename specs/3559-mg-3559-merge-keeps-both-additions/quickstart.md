@@ -29,3 +29,18 @@ there (ecda58a5cffd89dd), the other way round (d7da6aaca27fdc1d), new notes in d
 
 Seen on the way, as before this feature: without plans, the engine record of a track that only the other version added does not come
 along (rows 4 and 7). Left as it is, because such merges must give the same bytes as before (FR-006).
+
+### Amendment 001: a candidate in parts
+
+Same song; the candidate has a new track ORGAN with 32 notes in 8 bars. STRINGS (8 notes) is the song's own new track. Old program =
+c812572a5; with 51e63d1fe the first two rows gave two ORGAN tracks with half of the notes each (second reading).
+
+| Case | Own track | Old | New |
+|---|---|---|---|
+| Bars 1 to 4, then 5 to 8 | no | ORGAN 32 | ORGAN 32 |
+| Bars 1 to 4, then everything | no | ORGAN 32 | ORGAN 32 |
+| Bars 1 to 4, then everything of a newer version | no | ORGAN 32 | ORGAN 32 |
+| Everything at once | no | ORGAN 32 | ORGAN 32 |
+| Each of the four | yes | not accepted (one question), STRINGS 8 | STRINGS 8, ORGAN 32 |
+
+The eight merges of the first table give the same fingerprints as before this amendment.

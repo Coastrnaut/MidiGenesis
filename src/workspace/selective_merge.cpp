@@ -772,6 +772,33 @@ ItemNumbers knownFrom(const RememberedNumbers& remembered, const RevisionGraph& 
         if (items.tracks.count(from) || items.notes.count(from)) out[from] = to;
     return out;
 }
+
+// A version that was taken in part is no parent of the song, but the song remembers it. All its items are known in both songs: in the one
+// that remembers it, and in the one that goes on from it. Result: number in the other version -> number in the current one.
+ItemNumbers takenInPart(WorkspaceService& service, const RevisionGraph& graph, const Snapshot& common, const Snapshot& current, const Snapshot& incoming) {
+    const RememberedNumbers here = rememberedNumbers(current.envelope.score), there = rememberedNumbers(incoming.envelope.score);
+    std::set<std::string> versions;
+    const auto collect = [&](const RememberedNumbers& remembered, const RevisionId& line) {
+        for (const auto& [version, numbers] : remembered) {
+            const auto id = RevisionId::parse(version);
+            if (id.ok() && graph.isAncestor(id.value(), line) && !graph.isAncestor(id.value(), common.revision.id)) versions.insert(version);
+        }
+    };
+    collect(here, incoming.revision.id);
+    collect(there, current.revision.id);
+    ItemNumbers out;
+    for (const std::string& version : versions) {
+        const auto taken = service.snapshotAt(version);
+        if (!taken.ok()) continue;
+        const ItemNumbers toCurrent = knownFrom(here, graph, taken.value()), toIncoming = knownFrom(there, graph, taken.value());
+        const auto add = [&](StableId id) { out.emplace(numberIn(toIncoming, id), numberIn(toCurrent, id)); };
+        for (const Track& t : taken->envelope.score.tracks) {
+            add(t.id);
+            for (const Note& n : t.notes) add(n.id);
+        }
+    }
+    return out;
+}
 }  // namespace
 
 Result<StagedMerge> stageMerge(WorkspaceService& service, std::string_view target, std::string_view incoming, const MergeScope& scope) {
@@ -805,6 +832,7 @@ Result<StagedMerge> stageMerge(WorkspaceService& service, std::string_view targe
     if (base) {
         known.inCurrent = knownFrom(rememberedNumbers(cur->envelope.score), graph.value(), *base);
         known.inIncoming = knownFrom(rememberedNumbers(inc->envelope.score), graph.value(), *base);
+        known.takenBefore = takenInPart(service, graph.value(), *base, cur.value(), inc.value());
     }
     auto merged = mergeEnvelopes(base ? &base->envelope : nullptr, cur->envelope, inc->envelope, scope, known);
     if (!merged.ok()) return merged.error();

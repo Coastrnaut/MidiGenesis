@@ -4,6 +4,8 @@
    remembered numbers of the current song and of the other version; without an entry the numbers are equal.
 2. A new item of the other version keeps its number when that number is free in the current song and in the common version, or when the
    current song has the same item: an equal note in the same track, or a track that is equal with all its notes.
+   Only a number that the current song has never given is free. An item of a version that was taken in part before
+   is not new: it has the number, and a track the channel, that it has in the song now (amendment 001).
 3. Otherwise it gets the next free number, in ascending order of its old number.
 4. These follow: the notes of a track, `preview.sound.<track>`, `engines.bars.<track>`, tracks in region locks, and the chosen tracks of
    a partial merge (the number as the other version has it; only when it has no such track, the number here counts).

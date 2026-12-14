@@ -6,7 +6,9 @@ line. Value: list of `[from, to, count]`, ascending by `from`: the items `from` 
 
 - Written when a merge gave new numbers, or when the other version brings entries of its own.
 - Entries of the other version are taken over and translated to the numbers of this song. Own entries stay.
-- An entry that cannot be read counts as not there.
+- Written, empty if need be, when a candidate with new items is taken in part: the version is no parent of the song (amendment 001).
+- An entry that cannot be read, or cannot be right, counts as not there: a number twice, or one that the song has not given yet. All
+  entries together have at most 1,000,000 numbers.
 
 **Numbers of a merge** (`StagedMerge::numbers`, not stored as such): old number in the other version → number in the merged song, for
 every item where they differ.
