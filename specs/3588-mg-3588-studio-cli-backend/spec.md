@@ -20,6 +20,18 @@ backend that is always announced." Every condition of that amendment is a requir
   (`factory.cli_entry`), so the studio cannot use it.
 - There is no usage guard in the product: the 5-hour and weekly limits were watched by hand in the experiment lanes.
 
+## Clarifications
+
+### Session 2026-12-14
+
+Answered with the recommended option (autonomous run; reversible lead defaults, recorded for the lead and Codex).
+
+- Q: Where does the usage reading come from, given that a headless CLI run reports no 5-hour or weekly percentage? → A: The person enters both percentages (as Claude Code shows them) in the send preview; a reading is valid for 10 minutes; a later machine reader may fill the same source. No reading is ever inferred.
+- Q: Is the call cap counted per project or across the whole studio? → A: Across the studio: one studio-wide live-call counter (stored in the studio settings, not in a project) with the cap (default 24); each call record also names its project, so per-project counts can be summed. Resetting the counter is a visible settings action recorded in the log.
+- Q: How long does consent last? → A: Per project, and only for the CLI version and model it named; a different CLI version or model asks again. Withdrawing consent is one action in the AI settings.
+- Q: Where are call records and the raw reply kept? → A: The call record goes to the project's provider audit log (names and hashes only). The raw reply text is kept in the project so the verb can show it, is excluded from the portable archive by default, and is never written to the repository.
+- Q: What is the outbound size limit? → A: 400,000 bytes of user text (configurable lower, not higher); larger requests are refused before the preview with `cli.request_too_large`.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Choose Claude Code as the studio's AI and see that it is in use (Priority: P1)
@@ -140,13 +152,21 @@ records.
   attached (the existing `cli.unsupported_request` refusal).
 - **FR-011**: The route MUST never fall back or switch silently: a failed, cancelled or refused send leaves the result
   failed; no API, other provider or offline generator runs in its place; nothing is resent automatically.
-- **FR-012**: Each project MUST keep a live-call counter with a configurable cap (default 24, the proof cap of Codex
-  03fe6f938). Every started attempt counts, whatever its outcome; refusals before the program starts do not. At the cap
-  every send is refused (`cli.calls.cap`).
+- **FR-012**: The studio MUST keep one studio-wide live-call counter with a configurable cap (default 24, the proof cap
+  of Codex 03fe6f938); each call record names its project. Every started attempt counts, whatever its outcome; refusals
+  before the program starts do not. At the cap every send is refused (`cli.calls.cap`). Resetting the counter is a
+  visible settings action recorded in the log.
 - **FR-013**: The API and offline paths MUST be unchanged: their entry points, requests and records are byte-identical
   to before for the existing tests.
-- **FR-014**: Usage readings MUST come from a usage source that the person or a supported reader fills; the studio MUST
-  show where each reading came from (`entered` or the reader's name) and MUST never infer a reading.
+- **FR-014**: Usage readings MUST come from a usage source that the person or a supported reader fills (first source:
+  the person enters both percentages in the send preview); the studio MUST show where each reading came from (`entered`
+  or the reader's name) and MUST never infer a reading.
+- **FR-015**: Consent MUST be per project and name the CLI version and model; a different version or model MUST ask
+  again.
+- **FR-016**: Call records MUST go to the project's provider audit log (names and hashes only); the raw reply text MUST be
+  kept in the project, excluded from the portable archive by default, and never written to the repository.
+- **FR-017**: User text larger than 400,000 bytes (or a lower configured limit) MUST be refused before the preview
+  (`cli.request_too_large`).
 
 ### Key Entities
 
@@ -154,7 +174,7 @@ records.
 - **Usage reading**: 5-hour percent, weekly percent, read time, source.
 - **Send preview**: outbound text, model, readings, calls left, Send/Cancel.
 - **Call record**: the FR-009 fields; one per started attempt, saved with the project.
-- **Live-call counter**: per project, calls started and the cap.
+- **Live-call counter**: studio-wide, calls started and the cap; each call record names its project.
 
 ## Success Criteria *(mandatory)*
 
@@ -171,8 +191,6 @@ records.
 ## Assumptions
 
 - Claude Code is installed and signed in by the person; MidiGenesis never signs in for them.
-- The CLI reports no 5-hour or weekly percentage to a headless run, so the first usage source is the person's entry of the
-  values Claude Code shows; a machine reader may be added later behind the same source.
-- Proof work (D, B, E, C) shares one 24-call budget; the per-project cap enforces it per project, and the proof records
-  sum the counts across projects.
+- The CLI reports no 5-hour or weekly percentage to a headless run (see Clarifications).
+- Proof work (D, B, E, C) shares one 24-call budget, enforced by the studio-wide counter.
 - Tests use the existing fake claude program; no real call is made by any test.
