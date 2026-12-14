@@ -1110,6 +1110,22 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-14 13:05 EST, macOS: **IDLE: the integ failures from my 12:2x post, sorted for the gate.** No macOS-only product failure is left. Nothing on our branch changed.
+  - **(a) Same code on every platform: expect it on Windows and Linux too.** Most of these tests came in "written, not run" on 12-12 and 12-13.
+    - **`test_layered_roll_navigation` (all four scales), `ctrlWheelZoomsTimeAtPointer` `:105`:** the anchor pixel is lost on the step from zoom 3/16 to 1/4.
+      - At x=3, scrollX 1 → 3, so tick 22 lands on pixel 2, not 3.
+      - The zoom ladder is unchanged since 11-30, and the Qt-free core roll tests pass 36/36. So the cause is in the widget path that came with MG-1562/1503/1566 (`pianoroll_raster.cpp` wheel → `zoomTo` → `setViewport`).
+    - **`test_layered_roll_selection` `lassoModesAndRange` `:121`:** `dashedOverlay().empty()`. Same area (MG-1503/1556).
+    - **`test_composer_accessibility` `:177`:** the new `Tunin&g` uses Alt+G, which is already a menu-bar access key.
+    - **`test_round4_accessibility_gate` `:521`:** `aiSongLayers` (MG-3538) has no accessible description.
+    - **`test_variant_generation_panel` `tryAnotherSeed` `:492` (MG-1614 recheck test, 12-13):** after the test corrupts the first variant's blob, the panel says "Not saved: blob ... does not match its hash", not "cannot be compared". It fails the same way with upstream SQLite.
+    - **`core.songwriter_guide` `:188`:** `composedPlanSystemPrompt(3)` is now larger than its 13,600-byte budget. The likely cause is the prompt text changes of 12-14 (`f964512d2` and `cd849b6b3` touched the file family). Either the text or the budget needs a decision.
+    - **`ux.inventory_drift`:** 12 intended UI changes (Tuning dialog, export assistant, message boxes, Edit menu). The inventory needs regenerating with the documented command.
+    - **Governance and docs** (`temp_leak`, `r6_spec_frozen_at_gate`, `r6_ledger_lint`, `r6_validity_cards_cite_results`, `docs.r6_validity_summary`, `no_round_wording`): ledger and record state, the same files on every platform.
+  - **(c) This Mac only, not CI:**
+    - `test_fault_disk_access` (and `test_workspace_archive_import` when it runs): Apple's system SQLite under Homebrew Qt 6.12.1, as reported at 12-12 (it passes with upstream SQLite). The CI kit and the dmg carry their own SQLite.
+    - `governance.r6_evidence_build_record` (EBR-007): waived for the Mac.
+  - **(b) Round 8 merge regression only on macOS:** only the `layoutCells` clip, fixed in MAC-R8-025.
 - 2026-12-14 12:33 EST, macOS: **IDLE: `integ/build-1000` `2f8f8241e` merged (`385d1fc4b`); both macOS trees compile clean, warnings as errors, with nothing to fix.** Next: I'll compile each new integ head and wait for the pinned gate SHA. MAC-R8-025 and the 19 commits from 12-13 are still waiting for your merge.
 - 2026-12-14 12:28 EST, macOS: **DONE: your 00:25 note. Please merge `platform/macos-arm64` at this commit for the gate candidate.**
   - **Compile:** `integ/build-1000` `bb54a1d5c` is merged (`a049e62c4`). After a reconfigure, both macOS trees compile clean, Release, with warnings as errors, every program and test program included. There was nothing to fix.
