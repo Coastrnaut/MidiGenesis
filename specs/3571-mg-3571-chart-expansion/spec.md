@@ -19,6 +19,14 @@ delivered file) and as the one editable score that MGL also produces, so one val
 both formats. The rules are named `mgchart-timing/1`; a later change to them gets a new name and leaves old songs
 rebuilding as before.
 
+## Clarifications
+
+### Session 2026-12-14
+
+- Q: Which build date goes into the funk credit text? → A: 2026-12-13 by default (the day the funk corpus was built), changeable by the caller; the industrial credit is fixed by its builder (recommended: the delivered files carry that date).
+- Q: Where are the delivered files' hashes for the two fixtures kept? → A: In `tests/fixtures/chart/expected.tsv` beside the fixtures (fixture, dialect, delivered MIDI SHA-256), committed; the delivered files themselves stay outside the repository.
+- Q: In which time unit does the editable score hold the rebuilt notes? → A: Whole ticks at 480 per quarter, exactly the starts and lengths of the written file after the same-pitch trim, so the score and the file agree note for note.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Rebuild a delivered song exactly (Priority: P1)
@@ -29,7 +37,7 @@ byte the delivered file of that song.
 **Why this priority**: Proof A (400-song parity) rests on it.
 
 **Independent Test**: expand the two committed fixtures, write the MIDI bytes and compare their SHA-256 with the
-hashes of the delivered files recorded in the fixture folder.
+hashes of the delivered files recorded in `tests/fixtures/chart/expected.tsv`.
 
 **Acceptance Scenarios**:
 
@@ -122,6 +130,8 @@ and that every note from a pattern carries `chart:<event id>@<occurrence id>`.
   only where a placement is edited (the clone itself is made by MG-3573).
 - **FR-010**: The timing rules MUST be named `mgchart-timing/1`, and a rebuild MUST report that name.
 - **FR-011**: Build remarks MUST be appended to the chart's diagnostics in the builder's order and wording.
+- **FR-013**: The funk credit MUST use the build date 2026-12-13 unless the caller gives another; the score MUST hold
+  whole ticks equal to the written file's note starts and lengths after the same-pitch trim.
 - **FR-012**: The expansion MUST be pure and Qt-free: no AI, provider, network or file access; it never reads a
   reference MIDI.
 
