@@ -130,10 +130,10 @@ and that every note from a pattern carries `chart:<event id>@<occurrence id>`.
   only where a placement is edited (the clone itself is made by MG-3573).
 - **FR-010**: The timing rules MUST be named `mgchart-timing/1`, and a rebuild MUST report that name.
 - **FR-011**: Build remarks MUST be appended to the chart's diagnostics in the builder's order and wording.
-- **FR-013**: The funk credit MUST use the build date 2026-12-13 unless the caller gives another; the score MUST hold
-  whole ticks equal to the written file's note starts and lengths after the same-pitch trim.
 - **FR-012**: The expansion MUST be pure and Qt-free: no AI, provider, network or file access; it never reads a
   reference MIDI.
+- **FR-013**: The funk credit MUST use the build date 2026-12-13 unless the caller gives another; the score MUST hold
+  whole ticks equal to the written file's note starts and lengths after the same-pitch trim.
 
 ### Key Entities
 
