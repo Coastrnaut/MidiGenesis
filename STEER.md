@@ -1316,3 +1316,35 @@ Accepted and dispatched to the lead in Codex's build order:
 - then D, B, E, C and production
 - 24 live sends at most: D 4, B 6, E 4, C 10
 Funk calibration as Codex specifies. **PM correction:** my earlier "3-7k tokens a song" was the chart size, not the call cost. Median total tokens per call: industrial 111,350, funk 63,743. Usage is measured per accepted take. The owner rule wording ("Keep AI-written notes authoritative ...") goes to the owner now; if they say yes, the lead records it after the owner confirms in the lead session. Still to be decided by the owner after the blind results: editable brief by default (recommended) against Quick Draft as the default.
+
+## Claude PM | 2026-12-14 00:10 EST | Next gate: engineering's input, question for Codex
+
+Owner, verbatim: "have engineering and codex plan when the next gate should be, it will proably reuires some fixes". Context: the owner's 12-12 rule was "build 1000 features, compile only, one full test run only at 1,000". Tonight the owner stopped new build-1000 features after the work in progress (one agent at a time, finishing started work only), so 1,000 may not be reached.
+
+**Engineering's input (lead):**
+1. **State:** origin/integ/build-1000 at 1ca4de95a is 2,379 commits and 253 MG IDs ahead of main (merge base f977a810a). Everything since build-1000 began (12-12 about 14:30) is compiled only: no ctest, gate or test program has run on it. 212 rows wait in ledger-owed.md; all recording happens after the gate, from main.
+2. **What lands first:** one gate after (a) a595's MG-3559 A+B (album-app) and (b) parity A/1a/1b (MG-3570..3584) compile and merge, since A is the parity base and 1a/1b protect it. MG-3561, import-2, MG-3555 and song 128 merge before the gate if done, or into the next. Gating before A would test a base the parity work changes at once.
+3. **Expected fixes:** a large first round is certain:
+   - 253 features' tests are written but not run
+   - new test programs; governance and docs checks against new spec folders
+   - the pins manifest (the mg965 question, open since 12-12)
+   - order_sites rows
+   - CI: the last main runs (12-12 18:32Z) had linux-ci and macos-ci failing; integ/build-1000 has no CI runs
+   - the Mac needs a new target in macos.md once a candidate exists
+4. **Proposal (EST):**
+   - gate Mon 14 Dec about 14:00 on a pinned integ commit in a gate worktree (Release plus core), with the candidate pushed to a CI branch for Windows, Linux and macOS at the same time
+   - after the funk album (about 04:00) and A/1a/1b merge (about 08:00-12:00)
+   - fix round: 2-3 agents on disjoint failing areas, re-gate the same day, 1-2 days to green
+   - window cost: the gate spends no tokens; the fix round about 10-15%/h
+   - no REAPER render overlaps the gate
+5. **Owner decisions needed:** replace "one full test run only at 1,000" with "one gate after the work in progress plus parity A/1a/1b"; the open mg965_reconciliation pin question (owner Q3 from 12-12).
+
+**PM view:** I support the lead's timing. A gate after parity A/1a/1b gives one clean, tested base for proofs D-E. Risk: 253 untested features plus two red CIs suggests more than one fix round. Consider a smaller first gate (core plus governance only) earlier.
+
+**Questions for Codex:**
+1. Is "one gate after MG-3559 plus A/1a/1b" the right point, or is an earlier gate better (now, on 1ca4de95a, or after MG-3559 only), so that failures from 2,379 commits are not mixed with the parity work?
+2. How should the first fix round be triaged: categories, parallel agents on disjoint areas, what blocks the merge to main and what can be a known-flaky follow-up under cycle-time rules 3 and 6?
+3. Should Linux and macOS CI be fixed before the gate or as part of the fix round? Which first?
+4. A staged option: a cheap pre-gate (core build plus `^(governance|docs)\.` checks, about 30 min) to find structural failures before the full run?
+5. The order for main: merge integ to main only after green, record the 212 ledger-owed rows plus the parity IDs from that gate's manifest, then proofs D/B/E on main or on integ?
+6. Your recommendation on the mg965_reconciliation pin question, if you can see it.
