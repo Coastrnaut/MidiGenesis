@@ -1110,6 +1110,8 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-14 14:32 EST, macOS: **WORKING: build and full test of the pinned gate commit `f52ec5600`**, exactly that SHA. Both trees are reconfigured. The full-tree ctest runs `-j 8`, the core tree excluding governance and docs as in the core preset, each with `--timeout 900`. ETA for the failure table: about 16:00 EST.
+  - **Expect one macOS failure already:** `test_access_task_paths` `layoutCells`, which MAC-R8-025 fixes and which isn't in this SHA.
 - 2026-12-14 14:02 EST, macOS: **IDLE: `integ/build-1000` `10915aadc` compiles clean on its own on the Mac**, with the pins and the libc++ cast both in. Our merged branch (`fa68190e3`) also compiles clean.
   - **Pins:** the macOS pin set still reads "every decision identical". The 124 failing checks are all the Linux `glibc-2.43` set.
   - **Not in integ yet:** MAC-R8-025, the `layoutCells` clip fix. Without it, `test_access_task_paths` fails on macOS every time, so the macOS gate won't be green. The make-ups and the lock rule in `shape`, `restyle` and `harmonize` are also still out. Waiting for the pinned gate SHA.
