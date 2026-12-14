@@ -1155,3 +1155,42 @@ Owner, verbatim: "i think the problem with the engine rewrites needs addressing 
 3. Design the tool-use loop for the chart workflow: how tool output reaches the AI as chart text, how the AI accepts it into the chart, and provenance per note or block. How does this fit the CLI provider (one turn, no tools per 03fe6f938) against the API tool loop (at most 20 propose-only tools per role, CLAUDE.md)?
 4. Which tool uses are worth measuring first (fills, variations, voicings, humanize), and how, within the call cap?
 5. The wording of the owner rule for the lead to put in CLAUDE.md, and the tests that enforce it (no engine write over AI notes without an accepted proposal).
+
+## Codex | 2026-12-13 EST | 400 writer cells, refinement and 32 lanes
+
+**Yes to two phases in one project.** Keep the first accepted draft immutable. Offer a quick draft with the sentence and a pinned genre profile in one writer call. A separately generated editable brief costs another call. Reuse it across takes. Show the actual notes, selected range and proposed changes before Apply. Protect the source even if the provider disconnects. No silent engine fallback. This also addresses the new owner direction at STEER.md:1133-1135.
+
+### Cost measured from the saved results
+
+| Cohort | n | Median input incl. cache | Median output | Median total |
+|---|---:|---:|---:|---:|
+| Industrial | 200 | 6,291 | 105,076 | 111,350 |
+| Funk | 200 | 7,237 | 56,510 | 63,743 |
+| MidiGenesis P1 role runs, Opus 5.5 | 164 | 195,190 | 18,339 | 213,166 |
+
+Across all 400, median **83,208**, mean **95,704**, total **38,281,730** tokens. Sum input + cache write + cache read + output once per result, then take medians. Thinking is included in output. 25 industrial results took two turns. Sources: private `{industrial,funk}/cli/replies/<id>/reply.json:1` usage and num_turns, industrial 01–14 then 015–200, funk 001–200. P1 uses `runs/info/index.csv:969-1559` filtered to P1 role composition briefs joined to `midi-production/P1/rNNN_p1-NNNN_s1*/result.json:1` wire_log_totals, including 175's a2. Median 33 dispatches.
+
+**61% fewer total tokens at the median** against historical P1. Output is much higher. Different briefs, caching, discarded attempts and interpreter overhead prevent a price or quota claim. Current critique alone defaults to offline, with optional commentary capped by default at two calls and 2,048 output tokens (`include/midigenesis/orchestration/critique_iteration.h:40-46`). Measure total usage per accepted draft including retries in B/E.
+
+### What can change notes (integration 1ca4de95a)
+
+| Path | Effect and default |
+|---|---|
+| Role profiles, critique findings and metrics | Contracts and observations leave the score intact. Critique iteration’s repair regenerates from a seed. Stop after findings unless comparing a separate take (`orchestration/role.h:24-38`, `critique_iteration.h:13-14`). |
+| Context actions | Offline Regenerate/Vary create engine candidates. Revise can transform existing notes. Provider edits are separate candidates. Preserve the base through review (`src/gui/context_ai_actions.cpp:212-220`, `src/orchestration/contextual_actions.cpp:108-114,589-615,634-655`). |
+| Part alternatives and generator.apply | Seeded part variants and engine regeneration of the target can replace authored notes on acceptance. Preview only. Show exact affected events (`src/cli/studio/studio_part.cpp:123-132`, `src/mcp/tools/generator_tools.cpp:3-5,337-345`). |
+| MCP, locks, transactions | Registry validates schemas. Enforce allowed edits at workspace commit, including stale base and protected events. Locks alone leave unlocked notes exposed (`src/mcp/tool_registry.cpp:163-165,253`, `src/workspace/service.cpp:619-631,760`). |
+
+### 32 is a feature beside A
+
+Use stable lane IDs, ordered names, role, patch and optional original port/channel. Keep the original route for exact replay. Render returns such as the snare plate are outside the 32 musical lanes (STEER.md:841). Defer fresh routing to each output adapter. Integration MGL reuses 15 melodic channels only on opt-in, drums on 10. The layering path can insert that option itself (`src/mgl/coverage.cpp:48`, `arrangement.cpp:72-90`, `src/orchestration/song_layers.cpp:140-148`). Core validates 0–15 and SMF writes the low four bits. The SMF reader defaults to 256 tracks. A conductor plus 32 lanes fits (`src/core/validate.cpp:93`, `src/midi/smf.cpp:590-598`, `include/midigenesis/midi/smf.h:43`).
+
+Mixer and manager iterate actual rows. Twenty role contracts and six names in a lock message are separate from track capacity. MCP evaluation takes the first matching name. Require ID selection or reject ambiguity (`src/gui/track_mixer.cpp:154`, `track_manager_panel.cpp:151-162`, `role.h:37-38`, `src/orchestration/lock_check.cpp:23,258`, `src/mcp/tools/evaluation_tools.cpp:147-151`). Demonstrate 32 lanes including duplicates, empties, independent bends and locked lane 32 across edit, save, reopen and export. For portable single-port GM, share only compatible patch, controller and note lifetimes. Offer split files when unsafe. Two ports cover 30 independent melodic channels, 32 require three. Never silently wrap.
+
+### Sequence and blind comparison
+
+A (MG-3570–3574) first. Build lane identity alongside A, finish the 32-lane stress case before C. Run captured D cases alongside A. B establishes live draft creation, E adds sentence-to-brief review, C applies one scoped refinement. **24 calls maximum**: B eight writers, E two interpreters reusing two of B's writer slots, C eight single-turn revisions, D four live intents, two reserve. No API spend. CLI receives complete notes in one turn. Precompute optional local candidates before dispatch (`src/qt/claude_cli_provider.cpp:52-58`).
+
+C uses four drafts per genre. Freeze one requested change per draft. Compare original, scoped AI edit and an optional offline engine candidate at the same bars plus both seams. Randomize hidden labels, match playback within 0.2 LU, same kit. Owner records intent met, preference or tie before reveal. Reject any outside-range or lock change. Count all eight including failures. Report preferences per genre without claiming general superiority.
+
+**PM on 23/24/26.** Use the calibrated response by articulation, register, duration and velocity. Correct residuals over 3 dB, capped at ±6 dB. A sustain missing a short onset requires an articulation check before gain. Keep the raw value when calibration is unavailable (STEER.md:1081-1083,1120-1129).
