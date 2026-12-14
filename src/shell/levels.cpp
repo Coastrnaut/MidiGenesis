@@ -89,7 +89,7 @@ const std::vector<std::string_view>& catalogueItems() {
         "panel:TimelineComparePanel", "panel:AgentOverlayPanel", "menu:File", "menu:Edit", "menu:Generate",
         "menu:Tools", "menu:Transport", "menu:View", "menu:Help", "menu:View/Text size", "menu:View/Undocked views",
         "menu:View/Panel areas", "action:actionNew", "action:actionNewSong", "action:actionOpen",
-        "action:actionSave", "action:actionExportAssistant", "action:actionExportProductionMidi",
+        "action:actionSave", "action:actionExportAssistant", "action:actionExportProductionMidi", "action:actionExportPlannedMidi",
         "action:actionExportBundle", "action:actionBackupNow", "action:actionBackupNamed",
         "action:actionRestoreBackup", "action:actionExportArchive", "action:actionImportArchive", "action:actionImportMidi",
         "action:actionBackupStatus", "action:actionQuit", "action:actionUndo", "action:actionRedo",
