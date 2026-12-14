@@ -19,6 +19,18 @@ Nothing: MG-3588..3591 add the route, verbs, candidate store wiring and lane wir
 400/400 with zero calls; its workspace items owed to D (Codex 01:13: "Carry missing Studio wiring into D explicitly") are
 the studio round trip of a chart project.
 
+## Clarifications
+
+### Session 2026-12-14
+
+Answered with the recommended option (autonomous run; reversible lead defaults).
+
+- Q: How is each captured case stored? → A: One folder per case under tests/fixtures/proof_d/cases/<case-id>/ with case.json (verb, fixture, selection, sentence, expected outcome, expected delta), reply.txt (the stored reply the fake claude returns) and expected_request.txt (the exact expected transmitted bytes); the fake claude refuses a request whose case id does not match.
+- Q: Do the two proof A round-trip cases count among the 24? → A: No. They are two extra cases (ids ra-035 and ra-002) reported on their own lines after the 24, so the proof D count stays 24 of 24 and the round trip 2 of 2.
+- Q: What does "stale base" mean for Create and Ask? → A: Create: another candidate is applied to the open project while the Create preview is open, so Apply refuses `candidate.stale`. Ask: the song changes while the answer is shown, so the answer is marked "based on an older version" and nothing is written.
+- Q: Who makes the four live sends, and how? → A: The person (the owner, or someone the owner names) in the studio GUI, through the same verb layer and preview the cases use; the lead only prepares the project and sentences and builds the record. No agent session drives a live send.
+- Q: Where does the live evidence go? → A: A run folder out/proof-d/<run-id>/ (gitignored) holding call records, previews, replies and deltas; the summary and file hashes are committed to docs/lab/engineering/reports/proof-d-record.md by a `studio proof-d record` command that reads the project's provider audit; never transcripts, credentials, key or request-log files.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - 24 captured cases pass offline (Priority: P1)
@@ -46,8 +58,8 @@ real call is made.
 
 ### User Story 2 - Four live sends, one per verb (Priority: P1)
 
-After the captured cases pass, the owner (or the lead under a PM GO) sends one live sentence per verb through the studio
-on the subscription. Each send is previewed, counted, guarded and recorded; the transmitted text and the workspace delta
+After the captured cases pass and the PM GO is recorded, the person (the owner, or someone the owner names) sends one live
+sentence per verb through the studio GUI on the subscription; no agent session drives a send. Each send is previewed, counted, guarded and recorded; the transmitted text and the workspace delta
 are checked against the case expectations for shape.
 
 **Why this priority**: It is the only evidence that the real route works end to end.
@@ -112,8 +124,15 @@ undo, and compare the restored base hash.
   outcome, the workspace delta and the running proof total (D's count and the shared 24-call total).
 - **FR-008**: The evidence record MUST be written as a run folder outside the repository (transcripts and replies stay
   there) with only hashes and the summary committed; no credentials, no key or request-log files.
-- **FR-009**: The two proof A round-trip cases (industrial 035, funk 002) MUST be part of the suite as captured cases with
-  zero calls.
+- **FR-009**: The two proof A round-trip cases (industrial 035, funk 002; ids ra-035, ra-002) MUST be part of the suite as
+  two extra captured cases with zero calls, reported after the 24 and not counted in them.
+- **FR-010**: Each captured case MUST live in tests/fixtures/proof_d/cases/<case-id>/ as case.json, reply.txt and
+  expected_request.txt; the fake claude MUST refuse a request whose case id does not match.
+- **FR-011**: Stale base MUST mean: Create, Section edit, Global change: the open song changed after the preview, so Apply
+  refuses `candidate.stale`; Ask: the answer is marked as based on an older version and nothing is written.
+- **FR-012**: Live sends MUST be made by the person in the studio GUI; the lead only prepares and records. The live record
+  MUST be built by `studio proof-d record` from the project's provider audit into out/proof-d/<run-id>/ with the summary
+  and hashes at docs/lab/engineering/reports/proof-d-record.md.
 
 ### Key Entities
 
