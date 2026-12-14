@@ -70,9 +70,12 @@ int body() {
     CHECK(operation(plan(three, "METER 4/4; ")) == "as written, its bars fitted to the metre of the section");
     CHECK(operation(plan(four, "METER 4/4; ")) == "as written");
 
-    // Planted: the theme without METER keeps the 4/4 grouping and crosses the bar lines.
+    // Planted: the theme without METER keeps the 4/4 grouping: the notes as written, one after the other, so its second written
+    // bar starts on beat 2 of the second 3/4 bar (these values happen not to cross a 3/4 bar line, so the starts are compared).
     const auto plain = notes(plan(three, ""));
-    CHECK(plain && !fitsBars(*plain, 3 * kQ, 12 * kQ));
+    const Events asWritten = {{0, kQ}, {kQ, kQ}, {2 * kQ, kQ}, {3 * kQ, kQ}, {4 * kQ, 2 * kQ}, {6 * kQ, 2 * kQ},
+                            {8 * kQ, kQ}, {9 * kQ, kQ}, {10 * kQ, kQ}, {11 * kQ, kQ}};
+    CHECK(plain && *plain == asWritten && *plain != expected);
 
     // In a section of its own meter the item changes nothing.
     const auto own = notes(plan(four, "METER 4/4; ")), ownPlain = notes(plan(four, ""));
