@@ -6,7 +6,7 @@
 // Offline: no provider, no network; writes only the table. Contract: specs/3572-mg-3572-chart-parity/contracts/.
 // MG-3574: `studio chart manifest <industrial|funk> <delivered-dir> <replies-dir> --out <manifest.tsv>` and
 // `studio chart corpus <manifest.tsv>... --out <table.tsv>` (contracts in specs/3574-mg-3574-chart-corpus/contracts/).
-// Registration (addChartCommands in studio_core.h / studio_commands.cpp) is the integration lane's (BUILD-1000).
+// Registered by addChartCommands (studio_core.h, studio_commands.cpp).
 #include <string>
 
 #include "studio_core.h"
@@ -219,9 +219,6 @@ CatalogInfo parityCatalog() {
 }
 
 }  // namespace
-
-// Declared here until the integration lane adds it to studio_core.h beside addCorpusCommands.
-void addChartCommands(Registry& r);
 
 void addChartCommands(Registry& r) {
     CommandRow parity{"chart parity",
