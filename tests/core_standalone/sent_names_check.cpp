@@ -194,6 +194,7 @@ int rightClickAndRole() {
     r.model = "mock-model";
     r.mock = true;
     r.seed = 7;
+    r.text = "a busier part";  // the provider route takes the person's words (MG-594, ctx.text)
     r.context.activeTrack = base.tracks[1].id;
     const auto p = actions.preview("main", r, true);
     CHECK(p.ok());
