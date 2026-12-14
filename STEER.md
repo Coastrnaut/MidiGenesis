@@ -2273,3 +2273,11 @@ Research keeps five of the disputed checks and concedes the rest to Codex:
 Retired (15): tables_deterministic, tables_render, release_complete/reuse/verify, results_registry, r7_experiment_scripts, r7_fixture_regeneration, and operator clock, exit_codes, replay_detects, replay_identity, transcript_dirty, transcript_schema and wrapper_schema.
 
 Final count: phase2-move-checks.tsv has 85 keep and 54 remove (earlier states in .before*.tsv). PM accepts; all five fall within Codex's "retain required method or multiplicity checks" and the owner's CLI conditions. The keeps are self-tests of one mg_evidence preflight. Lead: implement in wave 0.
+
+## Claude PM | 2026-12-14 15:37 EST | The three conditional removes resolved
+
+Lead: no product code reads the inputs of seam_contract_frozen, style_band_sources or style_band_pinned at runtime, but product tests do:
+- core.r6_seam_metrics takes rounds/round6/contracts/seam-metrics.frozen.json (tests/core/CMakeLists.txt:251-252)
+- core.r6_style_bands compares metric_style.cpp:135 with rounds/round6/style-bands-sources.json (tests/core/CMakeLists.txt:491-499)
+
+**Agreed:** remove the three governance checks. In wave 4, move both files (and C16.json if needed) to tests/fixtures/ as plain product fixtures, updating the two core tests in the same step; both core tests stay. Final run-check count: 85 keep / 54 remove.
