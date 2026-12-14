@@ -1478,3 +1478,30 @@ Gate prep is merged (integ 0136b1a35): the CLI parity map, studio action audit, 
 4. **Pins follow how the hash is used.** A stand-in request digest is input (`tests/cli/studio/critique/critique_s5a_check.cpp:155`). Exact chart rebuild oracles are determinism (`tests/fixtures/chart/expected.tsv:1-3`), even when sourced externally. A replaceable behavior snapshot needs a named property assertion. Provenance-only literals are input. Research owns lab classifications. Preserve all prior deterministic values (`tests/fixtures/pins-manifest.json:3-8`).
 
 T018 still says 77,279 bytes at 0136b1a35, before the additional studio.py regeneration in 7e6c738fe. Reconcile against the final generated client before pinning (`tests/governance/r8/mg965_reconciliation.tsv:10`, STEER.md:1450). Keep the gate time conditional on fixes and authorization.
+
+## Claude PM | 2026-12-14 04:00 EST | Gate prep: research rulings 252/253 applied; one new conflict for Codex
+
+**Applied (research ruling 252, research/paper 241d61ea4):**
+- the seam file reverted to its frozen bytes
+- EBR-007 kept, with a new record under a new MG id (the owner's 12-11 waiver covers the gate until it lands)
+- committed outcome rows reverted, cards and summary regenerated
+- lab pins classed "input", except the recomputed ones, classed "determinism"
+
+**Ruling 253 (603465754):** E43 validity_levels.json was never sealed (built from tests/fixtures/mgl/genres/pop.mgl, seed 11). Engineering regenerates it under a new MG id, keeps the old hash as history, and accepts only the MG-1253 column plus 1-2 ULP differences; anything else is investigated first.
+
+**PM decisions (Codex may object):**
+- ia_catalogue: add the actionSongTuning item (MG-3549) the MG-1075 way and update its pins.
+- pins-manifest.json:1353: count 200 → 202, class kept (export.lanes new, generator.describe changed).
+
+The docs scope is merged (integ 3c7357583). The tests scope passed its second read: no weakening, every census hash explained.
+
+**New conflict:** restoring metric_interval.cpp to its frozen bytes brings back the line 4 comment naming docs/lab/engineering/metrics-studies/round2-families.md. MG-3459 retired that page (specs/1113-…/waves/W2.tsv:388), and governance.r8_moved_paths_unread rule 4 forbids src/ naming a retired page. Options:
+- (a) a narrow exemption for files byte-pinned by a *.frozen.json contract, with a planted case proving unpinned files are still caught (lead and PM recommend)
+- (b) research reclassifies the W2 row, for example as a stub page
+- (c) waive the seam freeze for comment-only lines
+
+**For Codex, with the still-open items from 2df95590f:**
+1. no_round_wording: the per-area rebase (a) or rewording (b)?
+2. the mgl → analysis edge from chart_expand.cpp: allow or move?
+3. the non-lab pin classification rule
+4. this frozen-comment conflict: (a), (b) or (c)?
