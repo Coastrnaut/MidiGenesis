@@ -105,22 +105,28 @@ Engineering plans, round folders, release, security, research register and repor
   BEFORE merging or gating its work; keep a ready queue of next features with briefs; an unrecorded predecessor
   is not a blocker (disjoint files plus a divergence note); gates and CI never hold a slot empty. Check the
   running agent count at every notification.
-- **Gates skip Debug**: always use `cmake -DGATE_ACTION=run -DGATE_FEATURE=MG-NNN -P cmake/gate.cmake` (or
-  `cmake --workflow --preset gate`), whose default steps are configure, build-release, test-release, core-configure,
-  core-build-release, core-test-release (owner 2026-12-04: the local gate no longer builds Debug; CI keeps the Debug compile check for the full and the core
-  build. Owner 2026-12-03: core tests run on the Release core build; owner amendment 2026-12-11, build-engineer session
-  16:52 EST "yes to MG-1201, narrow the core test step", confirmed in the lead session "Yes, add both": once MG-1201 is
-  merged, core-test-release runs only core., unit., regression., policy. and perf. tests; the other duplicates run in
-  test-release, and governance.qt_free_core and the configure-time mg_core link check stay). CI skips docs-only pushes (docs/lab/**,
+- **Fast gate (owner decision 96, 2026-12-14: "do the slim down now and get me a gate that passes in 30 minutes,
+  im not waiting hours for the next gate"; confirmed in the lead session, "yes, put the fast gate wording in
+  CLAUDE.md")**: always use `cmake -DGATE_ACTION=run -DGATE_FEATURE=MG-NNN -DGATE_PRESET_FAMILY=windows-msvc-ninja -P
+  cmake/gate.cmake` (or `cmake --workflow --preset gate`). Its default steps are configure, build-release and
+  test-product. test-product runs only the product guards: the Release suite without the labels `history` and `full`
+  (tests/gate_scope.cmake). The Qt-free proof in the gate is the configure-time mg_core link-closure guard plus
+  governance.qt_free_core, build.qt_free_core_guard and build.core_only; CI keeps the Qt-free core builds and the Debug
+  compile check for the full and the core build. The separate core steps and the full Release suite still run by name
+  when needed (before a release candidate, for example):
+  `-DGATE_STEPS=configure,build-release,test-release,core-configure,core-build-release,core-test-release`. Phase-1
+  stopgap: CI still runs the `history` and `full` labels. In phase 2, with the owner's approval, the history checks are
+  removed outright, not kept in CI, so that any file can be edited, moved or deleted without them blocking it while CI
+  stays green. CI skips docs-only pushes (docs/lab/**,
   specs/rp-*/**, top-level *.md) and caches compiles with sccache (owner 2026-12-05: local Ninja agent builds use
   sccache too, see the slot rules; this reverses the Dec 4 CI-only decision). Round 5 scope is frozen (owner
-  2026-12-04): new fixes get Round 6 IDs. After each merge run `ctest --preset windows-msvc-release -R
-  "^(governance|docs)\." -j 8` on main. Test presets run ctest in parallel (`jobs` 16; owner 2026-12-07 "Yes, use 24": the gate's release test steps pass `-j 24`, `GATE_TEST_JOBS` overrides); mark any test that shares
+  2026-12-04): new fixes get Round 6 IDs. After each merge, product guards are checked by the next gate; governance
+  and docs checks run in CI (phase 1 only, see above). Test presets run ctest in parallel (`jobs` 16; owner 2026-12-07 "Yes, use 24": the gate's release test steps pass `-j 24`, `GATE_TEST_JOBS` overrides); mark any test that shares
   files with others `RUN_SERIAL`.
 - **Speed rules (owner, 2026-11-30)**: worktree agents build Release only (no Debug build; the
-  lead gate and CI still compile Debug). Research/design-only features (no C++/CMake changes) skip native builds and
-  run only their Python checkers plus `ctest --preset windows-msvc-release -R "^(governance|docs)\."`. The core-only
-  test presets exclude the build-independent `governance.*`/`docs.*` Python checks (they run in the Release suite).
+  CI still compiles Debug). Research/design-only features (no C++/CMake changes) skip native builds and tests; CI
+  runs the governance and docs checks (phase 1 only). The core-only test presets exclude the build-independent
+  `governance.*`/`docs.*` Python checks (they run in the Release suite in CI).
   Agent cap: 6 build-heavy agents plus up to 2 doc/research-only agents. Owner 2026-12-03: agents build and test with at most 8
   jobs (`-j 8`, ctest `-j 8`) at below-normal priority (`cmd //c "start /belownormal /wait /b cmake --build ... -j 8"`,
   children inherit it) so a running gate keeps the CPU; scripts start at most 4 helper processes at once (process-start failures 0xc0000142 seen under load).
@@ -139,11 +145,13 @@ Engineering plans, round folders, release, security, research register and repor
 - **Cycle-time rules (owner, 2026-12-04; items 1-5 and 7-9 approved, item 6 rejected)**:
   1. The batch gate runs in its own worktree on a pinned commit (`cmake -P cmake/gate.cmake` with `-DGATE_WORKTREE=ON -DGATE_COMMIT=<rev>`); merges to main
      continue while it runs.
-  2. Owner 2026-12-07 ("Yes, targeted tests", build engineer's proposal): after their final `git merge main` agents run
-     targeted tests through the test pool instead of the full Release ctest: (a) each feature's own tests (the
-     feature regexes), (b) `^(governance|docs)\.`, (c) the tests of every area they changed (tests registered from the
-     touched tests/ subfolders, plus the CLI, MCP and studio suites when src/cli*, src/mcp or src/studio changed). The
-     batch gate is the only full run. If gate failures rise clearly above about 20% over the next two days, go back
+  2. Owner 2026-12-07 ("Yes, targeted tests"), amended by owner decision 96 (2026-12-14): after their final
+     `git merge main` agents run targeted tests through the test pool: (a) each feature's own tests (the feature
+     regexes), (b) the tests of every area they changed (tests registered from the touched tests/ subfolders, plus
+     the CLI, MCP and studio suites when src/cli*, src/mcp or src/studio changed). When the change touches tests/,
+     cmake/ or CMake files, they also run (c) `ctest --preset agent-ninja-product`, the gate's product guards. They
+     no longer run `^(governance|docs)\.`. The gate runs the product guards; CI runs the whole suite, `history` and
+     `full` included, until phase 2. If gate failures rise clearly above about 20% over the next two days, go back
      to the full agent run.
   3. The lead skips local re-verification when a branch already contains current main and has a green full-suite
      log; the gate is the backstop.
