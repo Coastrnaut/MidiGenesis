@@ -167,6 +167,8 @@ src/generators/textures/rhythm_guide.cpp	1	values	whole numbers	std::sort(sorted
 src/generators/textures/rhythm_guide.cpp	1	values	whole numbers	std::sort(v.begin(), v.end());
 src/generators/tonal_motion.cpp	1	values	whole numbers	bool sameSet(std::vector<int> a, std::vector<int> b) { std::sort(a.begin(), a.end()); std::sort(b.begin(), b.end()); return a == b; }
 src/generators/voice_leading.cpp	1	values	pairs compared by both members	std::sort(ranked.begin(), ranked.end());
+src/mgl/chart_expand.cpp	1	values	pairs of (written start, real start); equal pairs are the same value	std::sort(begins.begin(), begins.end());
+src/mgl/chart_reader.cpp	1	values	names (text)	std::sort(sorted.begin(), sorted.end());
 src/mgl/compiler.cpp	1	values	whole numbers	std::sort(e.noteIds.begin(), e.noteIds.end());
 src/mgl/compiler.cpp	1	values	whole numbers	std::sort(ids.begin(), ids.end());
 src/mgl/decompiler.cpp	1	values	whole numbers	std::sort(a.begin(), a.end());

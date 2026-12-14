@@ -34,5 +34,5 @@
 - Decision: one `mg::Track` per lane in lane order (channel from the lane, program 0, name = track name), notes after
   the writer's same-pitch trim (dropped below 5 ticks), controls from the lane events (CC, pitch bend as -8192..8191),
   tempo and metre map from the meta, sections from the markers; `motifId = "chart:<event id>@<occurrence id>"` for
-  pattern notes, `"chart:derived@<section>"` for derived and layered notes.
+  pattern notes, `"chart:derived"` for derived and layered notes.
 - Rationale: FR-008, FR-013; occurrence-local identities let MG-3573 clone only the edited placement.
