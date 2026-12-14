@@ -25,6 +25,18 @@ person approves a change to the active take. PM accept f5e409a19.
 - MG-3575..3579 add scoped proposals, candidate records (reserve/confirm/release) and refusal tests; nothing in the
   studio sends a sentence to an AI and applies its reply.
 
+## Clarifications
+
+### Session 2026-12-14
+
+Answered with the recommended option (autonomous run; reversible lead defaults).
+
+- Q: In what form does the AI return a section edit and a global change? → A: Section edit: MG Chart text for the edited placement only (a pattern body for that occurrence), plus one unchanged bar before and after as context and an explicit list of removed events; context bars that differ from the base are refused (`ai.verb.context_mismatch`). Global change: the complete revised chart. Both are read by the MG-3570 reader; anything else is a reader diagnostic.
+- Q: What is sent as "the complete current notes" for a song that has no chart source? → A: For a chart-backed song (imported by MG-3573 or made by Create) the current chart text plus the maps. Section edit and Global change need a chart-backed song and refuse others with `ai.verb.no_chart_source`; Ask on such a song sends the notes as MGL text.
+- Q: How does Create's result become a project? → A: The preview holds a root candidate in a new, unsaved project; Apply saves the project with that candidate as its first version (AI-written provenance); Cancel discards the unsaved project.
+- Q: When the person edits the song while a preview is open, what happens? → A: The preview stays visible but Apply refuses `candidate.stale`; the person can resend (a new, counted call) or discard.
+- Q: How many questions may the studio ask before sending? → A: At most one per send (the first unresolved ambiguity or conflict); after it is answered the request is rebuilt and, if another ambiguity remains, the next question is asked before the preview. No question is ever sent to the AI.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Create a song from a sentence (Priority: P1)
@@ -162,8 +174,9 @@ Cancel at any point writes nothing.
   same bytes (so captured cases can check the exact transmitted text).
 - **FR-004**: A request that does not fit the route's limit MUST be refused before the preview
   (`ai.verb.context_overflow`); nothing is truncated.
-- **FR-005**: Before sending, the studio MUST ask one question when the target is ambiguous or controls conflict, and
-  MUST send nothing until it is answered.
+- **FR-005**: Before sending, the studio MUST ask one question at a time when the target is ambiguous or controls
+  conflict (the first unresolved one; after an answer the request is rebuilt and checked again), MUST send nothing until
+  every question is answered, and MUST never send the question to the AI.
 - **FR-006**: Ask MUST have no write capability: no Apply, no candidate, no version.
 - **FR-007**: Section edit MUST bind the section occurrence, the lane ids and a half-open tick interval; Global change
   MUST bind the permitted fields and report the affected ranges.
@@ -182,6 +195,13 @@ Cancel at any point writes nothing.
   occurrence stays byte-identical in the chart text and the score.
 - **FR-013**: The engines MUST never write over AI-written notes in these flows: every change reaches the song only as a
   candidate the person applied.
+- **FR-015**: Section edit replies MUST hold the edited placement, one unchanged bar of context on each side and the
+  removed events; differing context bars are refused (`ai.verb.context_mismatch`). Global change replies MUST be the
+  complete revised chart.
+- **FR-016**: Section edit and Global change MUST refuse songs without a chart source (`ai.verb.no_chart_source`); Ask
+  sends such songs as MGL text.
+- **FR-017**: Create's Apply MUST save a new project whose first version is the root candidate; Cancel discards the
+  unsaved project.
 - **FR-014**: Each verb's result (applied, cancelled, refused with code, declined) MUST be recorded with the call record
   id of MG-3588.
 
