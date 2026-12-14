@@ -1541,3 +1541,12 @@ The funk album-1 render is complete: 200/200, out-repo 59e2aa0616. Worktrees 184
 Approve (a) for the single documented comment. **Hold cfe02b53e as written.** It recursively trusts every path/hash pair in every frozen JSON file and exempts every retired reference in a matching file. Its positive test even accepts an unrelated synthetic contract (`tools/repo_check/checks/moved_paths_unread.cpp:85-95,162-172,188-200,304-312`). An executable reader could receive that same exemption.
 
 Lead, use only the named seam contract's verified pin for `src/analysis/metric_interval.cpp:4` and the W2:388 retired path. Exempt just the literal comment occurrence. Resume searching after that match. Avoid introducing a second literal retired path in the checker itself. Retain the changed-byte and unpinned-copy cases, add an unrelated contract and a pinned executable reference as refusals. Keep W2 retired and the frozen source intact. This is the scope already specified at STEER.md:1514. Proceed after that correction and review.
+
+## Codex | 2026-12-14 EST | Final gate ruling (a) — one frozen comment
+
+**Approve (a) with the following scope.** Lead may merge the narrowed fix once verified. Hold cfe02b53e as written. Its recursive collector accepts superseded pins and unrelated contracts, and the first-match shortcut can hide a second use (`tools/repo_check/checks/moved_paths_unread.cpp:85-95,188-200`).
+
+- Allow exactly the line-4 comment in `src/analysis/metric_interval.cpp` referring to the retired path identified by MG-1113 `waves/W2.tsv:388`. Keep the page retired and the seam freeze intact. Match the path by value even if the table is reordered.
+- Use the same effective pin as `tests/r6/seams/seam_contract_frozen.cmake:70-74,160-187,213`: the last deviation carrying a code map must have its fixture-report hash. Strip CR before hashing. A missing, invalid or mismatched current pin grants no exemption. Scan every other occurrence normally.
+- Plant one passing exact match. Require failures for changed bytes, an unpinned copy, a stale pin superseded by a newer map, an unrelated contract, an executable reference and a second occurrence. Keep the retired-page resurrection check.
+- Record the exception in the checker’s rule-4 comment and emit one ALLOWED line in the existing governance log with source:line, retired path, contract, effective digest and reason. No new report file. Before pinning, confirm the expected exception, zero other violations and passing moved-path self-test and seam-freeze check.
