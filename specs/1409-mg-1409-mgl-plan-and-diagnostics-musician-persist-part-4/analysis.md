@@ -33,3 +33,15 @@ change): docs/lab/ep-pilot/04_first_light.mgl, tests/fixtures/album/04_first_lig
 tests/fixtures/mgl/lint/p0/r1_04_first_light.mgl and tests/fixtures/orchestration/state_project.mgl. The other 29 plans with TRANSPOSE get none.
 The 15 plans in text form of tests/r6/mgl/versions-v2 compile to MIDI files with the recorded hashes (checked with the command line tool by hand;
 no test was run).
+
+Diagnostic registry regenerated 2026-12-14 (resources/mgl/diagnostics.json, 226 to 233 codes; its sha256 in resources/MANIFEST.json). Written with
+`midigenesis_ws studio mgl diagnostics --list/--explain`, which reads the same registry function as the documented tool
+`mg_core_tests r6_mgl_diag_registry_fresh --write`; that tool is a test program and no test program is run in this build. 223 of the 226 older
+entries are byte-equal. New: mgl.compile.drum_map, mgl.compile.max_leap, mgl.compile.upbeat_silent, mgl.compile.voicing_heard, mgl.motif.out_of_key,
+mgl.motif.upbeat, mgl.tx.voicing_region. Changed:
+- rule of mgl.arr.duplicate_override: "arrangement checks" to "override_controller", because the grammar now names the code in the new production
+  of `IN S { CC ... }` (the rule is the first production that names a code).
+- rule of mgl.sem.contradiction: "semantic checks" to "section_item", for the same reason (the section items name it since MG-1404).
+- example and message of lint.directive.no_effect: its seed plan with VOICING now says "no ENGINE track that plays chords uses the harmony"
+  instead of "engines voice the chords", because VOICING is heard since MG-1518.
+To be checked by governance.r6_mgl_diag_registry_fresh in the final test run.
