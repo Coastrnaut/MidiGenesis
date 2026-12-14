@@ -10,6 +10,7 @@
 #include "midigenesis/core/platform.h"
 #include "proc.h"
 #include "pyvalue.h"
+#include "run_preflight.h"
 #include "runner_checks.h"
 
 #include <algorithm>
@@ -424,7 +425,15 @@ Outcome runEntryCommand(const Args& a) {
     };
     // the tree state read above, before the output folder and attempts.jsonl were written (run_experiment.py order)
     po.tree = tree;
-    const Preflight pf = runPreflight(root, po);
+    // owner decision 97: the one registered-run preflight (run_preflight.h), phase start; without --revision and
+    // --profile the MG-769 form (the record is bound to HEAD when its commit is in this tree's history)
+    RunPreflightOptions rpo;
+    rpo.base = po;
+    rpo.revision = a.value("revision");
+    if (auto v = a.value("profile"); v && !v->empty()) rpo.profile = resolvePath(pathFromUtf8(*v));
+    if (auto v = a.value("spend-journal"); v && !v->empty()) rpo.spendJournal = resolvePath(pathFromUtf8(*v));
+    rpo.legacy = !rpo.revision && !rpo.profile;
+    const Preflight pf = runSharedPreflight(root, rpo);
     mg::Json checks = mg::Json::array();
     for (const auto& st : pf.report["steps"].asArray()) {
         checks.push(st);
@@ -756,9 +765,11 @@ std::vector<Command> runCommands() {
     run.summary = "run one registered entry as run_experiment.py does (checks, the Python analysis step, result, manifest)";
     run.schema = kRunSchema;
     run.usage = "--entry Exx [--bin-root DIR [--cleanroom-record FILE] | --dev-bin DIR] [--dry-run] [--mock] [--use-fallback] [--seeds LIST] "
-                "[--out DIR] [--evidence-dir DIR] [--root DIR] [--clock T] [--python EXE] [--runner FILE] | "
+                "[--out DIR] [--evidence-dir DIR] [--root DIR] [--clock T] [--python EXE] [--runner FILE] "
+                "[--revision REV] [--profile FILE] [--spend-journal FILE] | "
                 "--entry docs/lab/experiments/<name>/prereg.md [--bin DIR] [--root DIR] [--python EXE]";
     run.valueOptions = {"entry", "bin-root", "dev-bin", "seeds", "out", "evidence-dir", "root", "clock", "python", "runner", "bin",
+                        "revision", "profile", "spend-journal",
                         "cleanroom-record"};
     run.flagOptions = {"dry-run", "mock", "use-fallback"};
     run.run = runEntryCommand;
