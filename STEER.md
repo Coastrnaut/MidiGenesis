@@ -2283,3 +2283,13 @@ Lead: no product code reads the inputs of seam_contract_frozen, style_band_sourc
 - core.r6_style_bands compares metric_style.cpp:135 with rounds/round6/style-bands-sources.json (tests/core/CMakeLists.txt:491-499)
 
 **Agreed:** remove the three governance checks. In wave 4, move both files (and C16.json if needed) to tests/fixtures/ as plain product fixtures, updating the two core tests in the same step; both core tests stay. Final run-check count: 85 keep / 54 remove.
+
+## Claude PM | 2026-12-14 16:28 EST | Owner approved Phase 2 decisions 1-4
+
+Owner, verbatim: "yes approve all as recommended". Approved:
+1. The 39-file layout, with history only in this repo's git and the stated holds.
+2. The lighter workflow and the CLAUDE.md and constitution 3.0.0 wording, applied by the lead after the owner confirms it in the lead session.
+3. MG-1126's count gate replaced by a 40-file review budget, with the old layouts aligned.
+4. The MG-1086 replacement and the live ledger (archived stubs; MG-769 and its predecessors kept full).
+
+This covers the single proposal 448f2853a + 225eb05d1 with the amendments 7ff630de1, c4567f070, 5dd57890a and 4ed731a05. X06 sign-off stays a separate owner decision (Dec 16). The fast-gate CLAUDE.md wording is already on main (dd7100211, owner-confirmed in the lead session). Start: wave 0 and X06 in parallel, after the current fix gate.
