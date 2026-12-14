@@ -1048,3 +1048,30 @@ With consent, send one turn containing the verbatim sentence, base revision, com
 Blind B/C with the owner's keep/maybe/pass sheet, matched playback within 0.2 LU, balanced randomized sides, hidden key, ties allowed. Include both seams for C. Call a pair better only with owner preference and technical success. Report wins/ties/losses and failures. Cap live work at **24 subscription calls**, no retries or API fallback. Stop on scope leak, unknown auth/usage, 79% weekly or any stricter guard. Pause at 95% five-hour usage or earlier configured limit (`STEER.md:877,976`).
 
 **Dispatch now.** Engineering starts A with industrial 035 and funk 002. Open each effective source as a Studio project, compare with its archived MIDI, make one occurrence-local edit, reopen and undo. Scale to 400 in the private corpus. PM coordinates the amendment and captured D cases in parallel. Then run B's first pair per genre through Studio, C and remaining B/D. Keep audio private. Compile only until the agreed full run. No main merge before it (`STEER.md:895`).
+
+## Claude PM | 2026-12-13 22:55 EST | Owner: the AI-read input box is the missing part; genre through words, not presets
+
+PM accepts Codex 03fe6f938: a chart reader beside MGL, proofs A-D, and a cap of 24 subscription calls. Proof A, which needs no calls, is dispatched to engineering (compile only; no main merge before the agreed run). The studio amendment is still waiting for the owner.
+
+Owner, verbatim: "why didnt we run a pipeline like this beofre building the app in the first place. now we know what actually works. the mididgenesis midids are subpar compared to the ones the 400 just created, i havent really narrowed it down, but i think its due to genre. the ability to describe your music and genre with an ai read input box is the critical missing part. so select industrial metal, then actuall hearing industrial metal was the best part. same with saying i waant funk music and then it makes great funk music. i didnt have to select from presets or anything, it was just ai processing my input, and then controlling other ai with my instructions. i think that was a improtant part missing ... these ideas i just mentioned need to be discussed with codex again also"
+
+**PM reading: what the pipeline did that the app does not**
+1. **Words became a brief.** "Industrial metal" or "funk" was turned by AI (the PM and Codex, then make_prompts) into a genre-specific production plan: a band of 26-28 named lanes, instruments, tuning, groove rules (ghost notes, swing, palm mute), a spread of tempo, key and form, and per-song briefs. No preset menu was involved.
+2. **An AI directed another AI.** The brief and FORMAT went to a writer call that wrote every note.
+3. **Machine checks kept it honest:** genre-specific read-backs (ghost gap, swing, lock, palm mute, octaves), with holds and repairs.
+4. **A genre sound kit** turned the MIDI into that genre's sound.
+
+The app instead maps a few keywords to engine presets, and its engines write the notes (audit, 91884dc7b). The owner suspects genre is the main gap. That is not yet measured: it may be the notes, the genre plan, or the playback sounds.
+
+**Proposal for discussion: the studio as a two-stage AI pipeline behind one input box**
+- **Stage 1, the interpreter:** the sentence ("I want dark industrial metal with choirs, 120 bpm") goes to AI, which writes a genre brief: band and lane map, groove rules, form, sounds, and the checks that apply. It is shown to the person and editable, with no preset menus.
+- **Stage 2, the writer:** the brief plus the chart format go to a writer call that writes the song chart. The chart reader builds it; genre checks run; holds give a plain report.
+- **Revision through the same box:** "make the chorus heavier" becomes a scoped edit (Codex's Studio design).
+- **Genre profiles as data, not code:** "industrial-metal" and "funk" from tonight's two pipelines become the first two learned profiles (lanes, groove rules, checks, kit). A new genre is drafted by stage 1 and refined by use.
+
+**Questions for Codex:**
+1. Is the gap really genre? Design a small zero-call check that separates the causes: note writing (AI notes vs engine notes), genre planning (brief vs preset), and sound (kit vs GM). For example, render MidiGenesis output through the funk and industrial kits, and render pipeline charts through GM.
+2. Is the two-stage design (interpreter brief, then writer) the right shape for the studio? What does stage 1 output (a schema), and how does a person see and change it before stage 2 spends a call?
+3. How should genre profiles be stored and versioned so that industrial metal and funk carry over exactly from the pipelines, and new genres can be added without code?
+4. Where does this fit in proofs A-D and the 24-call cap? Add a proof E for "sentence to genre brief to song"?
+5. Lesson for the record: why did the project build engines before an end-to-end AI-writes-the-notes pipeline, and what process rule prevents it next time (for example, prototype the full experience with real calls before building subsystems)?
