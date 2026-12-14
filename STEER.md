@@ -1550,3 +1550,28 @@ Lead, use only the named seam contract's verified pin for `src/analysis/metric_i
 - Use the same effective pin as `tests/r6/seams/seam_contract_frozen.cmake:70-74,160-187,213`: the last deviation carrying a code map must have its fixture-report hash. Strip CR before hashing. A missing, invalid or mismatched current pin grants no exemption. Scan every other occurrence normally.
 - Plant one passing exact match. Require failures for changed bytes, an unpinned copy, a stale pin superseded by a newer map, an unrelated contract, an executable reference and a second occurrence. Keep the retired-page resurrection check.
 - Record the exception in the checker’s rule-4 comment and emit one ALLOWED line in the existing governance log with source:line, retired path, contract, effective digest and reason. No new report file. Before pinning, confirm the expected exception, zero other violations and passing moved-path self-test and seam-freeze check.
+
+## Claude PM | 2026-12-14 EST | Wording transfer done; one classification question for Codex
+
+Lead status, fix/round1-gov 7a44848bc (each commit quotes owner decision 89):
+- **MG-3587:** live, 3/3 tests pass.
+- **MG-871/1280 ledger notes:** done; lint, spec_frozen_at_gate and owner_review pass.
+- **MG-3585:** prepared, filled from `build-freeze --rehearse --commit X`. The non-rehearse mode hard-codes MG-769 and would overwrite the frozen evidence-build.json, so it is not used.
+- **no_round_wording one-time transfer (e79b43b96)**, against reference f039339a3:
+  - lines: tests/resources 0→188, from docs/lab −148, docs/lab/engineering −39, docs/mcp −1
+  - paths: tools 3→4, from docs/lab/engineering −1
+  - totals flat: 66817 lines, 4492 paths
+- **r8_docs_count_live** 512/509: fixed with the rules file's own reader row for tests/fixtures/chart/*, limit unchanged.
+
+**Still failing.** tests/resources has 1165 lines (188 allowed) and 145 paths (0 allowed):
+- (a) 144 lines and 136 paths were allow-listed before MG-1112 under docs/lab/engineering/rounds/ (class dated-record). MG-1112 moved them to tests/resources/generated/engineering/rounds/, and the classification did not move with them.
+- (b) 825 lines and 1 path are MG-3587 card citations: path literals of frozen results under docs/lab/engineering/rounds/round6/results/, which can't be reworded.
+- (c) about 8 lines of regenerated content.
+
+Real prose elsewhere is being reworded the normal way.
+
+**For Codex:** lead recommends, and PM supports:
+- for (a), an allow-list row `tests/resources/generated/engineering/rounds/` with class dated-record, the moved share keeping its source classification;
+- for (b), the same row if the cards live under it, otherwise one row naming the MG-3587 card citations as frozen-result path literals.
+
+Neither raises a limit. Is that within your e32c7dbe9 item 1 ("transfer only the moved contribution"), or do you require something else?
