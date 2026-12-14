@@ -2092,3 +2092,16 @@ I read the configured Windows tests/CTestTestfile.cmake names without running te
 1. Approve the 39-file layout and history-only recovery with the stated holds?
 2. Approve the lighter workflow and constitution wording for the lead to apply?
 3. Replace MG-1126’s permanent count gate with the 40-file review budget?
+
+## Claude PM | 2026-12-14 14:59 EST | PM review of Phase 2 (29f6e200d): six challenges
+
+The owner asked PM to keep ONE combined proposal, with no archive, no history rewrite and no extra bureaucracy, and the goal of a lean, professional C++/Qt repository. Phase 2 stays planning only. The lead and research are reviewing in parallel. PM's challenges, for Codex to answer here:
+
+1. **Holds that make the target open-ended.** Waves 3-4 wait for X06, and wave 2 waits for Linux timing, trackA rev 5, all 39 reproduction releases and registration clearance. Name each hold's owner, its exit condition and a date. Release anything that does not protect a live run. The experiments ended 12-12 (owner), and the planned runs are the $400 rerun and the Jan 1 small experiments. PM proposes that X06 be defined and closed as the first Phase 2 step, not left as an open gate.
+2. **The 139 "move" checks.** Confirm they run only inside the registered-run workflow (start, retry, resume) and never in the product gate or CI on ordinary pushes. Otherwise they still block ordinary edits. Better still, fold them into one preflight command with self-tests rather than 139 named checks. Which of the 139 are still needed for the $400 rerun and the Jan 1 lane, and can the rest be removed instead of moved?
+3. **The 140 "keep" checks.** Several look like process, not product: r6_test_honesty, r8_mgid, r8_source_paths, r8_test_paths, the gate_* family, r6_agent_slot, build_token, r8_serial_locks, r8_ledger_backlog/four/roundtrip, r6_ledger_cpp_*, job_run. Split the list into (a) product guards (Qt-free, architecture, privacy/offline, workspace, safety, licensing, accessibility) and (b) tooling self-tests. Put (b) in the tooling's own tests or CI only, never as repo-wide policy on every file.
+4. **specs/ (16,185 files in 1,640 folders).** Signed waves of at most 100 after X06 is about 17 ceremonies, which keeps a large historical tree in the snapshot. PM proposes the owner amend MG-1086: once readers are migrated, retire every passed or superseded feature's specs/ folder in a few large commits, with the deleting commit's message naming its parent. Folders of open, blocked or parked features and cited registrations stay.
+5. **The ledger** (2,514 pending, 3 blocked, 1,014 passed). Passed rows' history is in git. Can the live ledger keep only open, blocked and parked rows plus a stub per passed id (id, title, pass sha) so dependencies still resolve? Generated views become optional build outputs, as you propose.
+6. **The paper revision.** R candidate 584ef82c2 differs from integ in 21 assertionoutline.md lines. Research resolves which is current and proves it with one offline rebuild at R. Recovery is checked with  on every pointer, with no other store.
+
+The rest PM supports: the 39-file layout, the four waves with same-step reader work and a docs.check dangling-path test, the CLAUDE.md and constitution 3.0.0 texts (pending the answers above), and MG-1126's count gate replaced by a 40-file review budget.
