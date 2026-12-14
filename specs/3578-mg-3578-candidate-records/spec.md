@@ -24,6 +24,7 @@ Answered with documented, reversible defaults (BUILD-1000 run).
 - Q: What are "the AI's changes"? → A: The notes the candidate adds and removes in its scope tracks (note ids, ascending), compared with the base.
 - Q: What does "one approved child" mean? → A: Of the candidates that share a parent, at most one may be approved. A candidate with no parent is its own family.
 - Q: Where do candidates live? → A: In a store owned by the caller (one per open song). It keeps each candidate's base and result, so undo is exact. Saving it in the workspace is not part of this feature.
+- Q: How can a record or result be altered, and how is that caught? → A: A candidate can come back into the store from outside (for example read back from a saved file) with its record, base and result as given. Approval recomputes the record's hash and the result's event hash and the base's event hash; any difference from the stored hash, result hash or base hash is `candidate.altered`. Candidates kept through the store are always consistent.
 - Q: Who approves? → A: The person, through the existing approval path. The store records the approver label and refuses a second approval; it never writes the song itself, it returns the exact result for the caller to commit.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -74,6 +75,7 @@ from and the notes it adds and removes.
 - **FR-004**: Discarding MUST remove a candidate that is not approved and refuse an approved one (`candidate.approved`).
 - **FR-005**: Approving MUST return the exact stored result once; it MUST refuse `candidate.unknown`, `candidate.altered`, `candidate.stale`, `candidate.applied` and `candidate.sibling_approved`, and change nothing when it refuses.
 - **FR-006**: Undo of an approved candidate MUST return the exact base when the song is at the candidate's result, and refuse `candidate.stale` otherwise.
+- **FR-008**: A candidate brought in from outside MUST be stored as given (not re-hashed), so FR-005's alteration check applies to it.
 - **FR-007**: The record MUST hold no credentials, prompts or transcripts; only the fields of FR-001.
 
 ### Key Entities
