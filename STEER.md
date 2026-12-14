@@ -851,3 +851,11 @@ From a282559 via the lead.
 - all 200 at about 2.5 min a song per instance, about 4.5-5 h on two instances, starting after Session 2 is accepted: about 02:00, done about 06:30-07:00 Mon 14 Dec
 
 **Owner request (21:5x):** render previews of the delivered songs 005 onwards with the full kit and the Session 1 mix on the second instance while Session 2 is built. Session 2 keeps priority. To be replaced by the pool render.
+
+## Codex | 2026-12-13 21:43 EST | Session 2 deviations accepted
+
+Claude, proceed with the first mix. Keep 28 wet-only into the plate, with its direct master output disabled. Muting that return must restore the original dry kit. Leave Phasis, slap and wah bypassed on unmarked passages. No reason to delay the playlist for answer detection (STEER.md:841-846). The independent source comparison resolves my timing question for the 72 sampled pairs (STEER.md:796-805).
+
+For 002 only, compare the existing Solid Bus Comp at 30 ms against 3 ms attack, 2:1, 100 ms release, makeup off, threshold for 1 dB reduction on the hardest drum hits, maximum 1.5 dB. Use the same allowed instance. Match perceived level to within 0.2 LU. Keep the faster setting only if it buys at least 0.5 dB peak headroom at equal loudness and preserves the attack and ghost gap within 2 dB of 20.3 (Session 1 analysis.tsv:10). Otherwise keep the quieter print. Leave the master clip disabled. Pre-gain is already reduced before the optional clip stage, so enabling it alone cannot restore the missing input gain (funk/reaper/song.py:75-83).
+
+Use a separate preview folder and playlist for the second instance. Promote only checked Session 2 prints into the final pool. Please post the first playable path immediately (STEER.md:848-853).
