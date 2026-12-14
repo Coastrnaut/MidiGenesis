@@ -475,7 +475,8 @@ int checkEnginesAfterAnswers() {
     CHECK(inSection.ok() && inSection->proposed.score.metadata.count(key) == 0);
     Composition region = base;
     mg::RegionLock lock;
-    lock.id = "bar2";
+    lock.id = "rl2";  // a region lock: an rl id and a reason
+    lock.reason = "bar 2 is done";
     lock.start = 1920;
     lock.end = 2 * 1920;
     lock.kinds = mg::kRegionNotes;
@@ -1456,12 +1457,12 @@ int checkMergeAgain() {
 
         // More work on the organ in the idea, then the same merge again.
         i = idea.score();
-        note(i, 2, 0).pitch = 77;
+        note(i, 2, 0).pitch = 76;  // E, like the late note a tone of the C chords (no MG-745 chord-fit finding to approve)
         mg::Note late;
         late.id = i.allocateId();
         late.start = 7000;
         late.duration = 100;
-        late.pitch = 78;
+        late.pitch = 79;  // G
         i.tracks[2].notes.push_back(late);
         CHECK(idea.edit(i, "more organ").ok());
         auto again = stageMerge(svc, "main", "idea", {});
@@ -1498,10 +1499,10 @@ int checkMergeAgain() {
         CHECK(sameMusic(named(third, "Strings"), m.tracks[2]) && named(third, "Organ")->id == i.tracks[2].id);
         Composition last = idea.score();
         for (mg::Track& t : last.tracks)
-            if (t.name == "Strings") t.notes[0].pitch = 55;
+            if (t.name == "Strings") t.notes[0].pitch = 43;  // G, below the lead and a chord tone (no MG-745 finding to approve)
         CHECK(idea.edit(last, "strings in the idea").ok() && mergeInto(other, svc, "other", "idea").ok());
         const Composition end = other.score();
-        CHECK(end.tracks.size() == 5 && eachNumberOnce(end) && named(end, "Strings")->notes[0].pitch == 55);
+        CHECK(end.tracks.size() == 5 && eachNumberOnce(end) && named(end, "Strings")->notes[0].pitch == 43);
         CHECK(*named(end, "Flute") == o.tracks[3] && sameMusic(named(end, "Organ"), *named(idea.score(), "Organ")));
         CHECK(svc.verifyGraph(true).take().ok());
     }
@@ -1526,11 +1527,11 @@ int checkChosenTrackAfterTwoMerges() {
     MergeScope organ;
     for (mg::Track& t : both.tracks) {
         if (t.name == "Organ") organ.tracks = {t.id};
-        if (t.name == "Organ" || t.name == "Strings") t.notes[0].pitch = 99;
+        if (t.name == "Organ" || t.name == "Strings") t.notes[0].pitch = 96;  // C, a chord tone (no MG-745 chord-fit finding to approve)
     }
     CHECK(organ.tracks == std::vector<StableId>{named(main.score(), "Strings")->id});
     CHECK(idea.edit(both, "both changed").ok() && mergeInto(main, svc, "main", "idea", organ).ok());
-    CHECK(named(main.score(), "Organ")->notes[0].pitch == 99 && *named(main.score(), "Strings") == m.tracks[2]);
+    CHECK(named(main.score(), "Organ")->notes[0].pitch == 96 && *named(main.score(), "Strings") == m.tracks[2]);
     return 0;
 }
 

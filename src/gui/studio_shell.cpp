@@ -74,6 +74,7 @@
 #include <QSplitter>
 #include <QStackedWidget>
 #include <QStatusBar>
+#include <QStyle>
 #include <QTabBar>
 #include <QTabWidget>
 #include <QVBoxLayout>
@@ -485,6 +486,10 @@ QWidget* StudioShell::buildEditPage(QWidget* legacyEditors) {
     // MG-2495: resize with clicks only. In the tab row, so the roll keeps its height; only for the layered roll.
     auto* resizeBar = new RollResizeBar(roll_, editViews_);
     editViews_->setCornerWidget(resizeBar, Qt::TopRightCorner);
+    // The style places the corner widget just above the pane, whose frame overlaps the tab row; a taller bar would start
+    // above the tab widget (FR-004: in the tab row). The tools added later (isolate, snap, more) made it one pixel too tall.
+    const int overlap = editViews_->style()->pixelMetric(QStyle::PM_TabBarBaseOverlap, nullptr, editViews_);
+    resizeBar->setMaximumHeight(std::max(1, editViews_->tabBar()->sizeHint().height() - overlap));
     resizeBar->setVisible(editViews_->currentWidget() == layered);
     connect(editViews_, &QTabWidget::currentChanged, resizeBar, [this, resizeBar, layered] {
         resizeBar->setVisible(editViews_->currentWidget() == layered);

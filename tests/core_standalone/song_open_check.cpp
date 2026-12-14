@@ -590,7 +590,9 @@ int refusals() {
         const std::string path = pathToUtf8(dir.path() / "refused.mid");
         CHECK(writeFileAtomic(path, bytes));
         const auto imported = ws::readLegacy(path, ws::LegacyFormat::Midi);
-        CHECK(!imported && imported.error().code == code);
+        // The import into a song folder refuses as every legacy read does (MG-333 plan: ws.import.read, the reader's code and
+        // message passed on in front of the message).
+        CHECK(!imported && imported.error().code == "ws.import.read" && imported.error().message.rfind(code + ": ", 0) == 0);
     }
     return 0;
 }

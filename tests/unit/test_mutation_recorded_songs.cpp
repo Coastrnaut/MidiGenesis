@@ -32,16 +32,16 @@ struct Recorded {
 };
 
 const Recorded kRecorded[] = {
-    {"motif.transpose_diatonic", ""},
-    {"motif.sequence", ""},
-    {"rhythm.swing_eighths", ""},
-    {"rhythm.syncopate", ""},
-    {"harmony.substitute", ""},
-    {"harmony.relative_swap", ""},
-    {"arrangement.harmonize_third", ""},
-    {"arrangement.pedal_tonic", ""},
-    {"expression.articulation_accent_beats", ""},
-    {"expression.ghost_offbeats", ""},
+    {"motif.transpose_diatonic", "3d692819cf5dc73fcc52aedd9aac35e06bf4f212582cf400612bdfc24030bab2"},
+    {"motif.sequence", "92e138c7dadd20f5d6ebe377ccca16f3244700abdddf66bd720e2df5bb899e5c"},
+    {"rhythm.swing_eighths", "170b7f31740e94fcff1b8ca5170e42822743bad1ac2f922d40b316d002f6138c"},
+    {"rhythm.syncopate", "127931ce9258c1404f4a396db6cddae3c4bcf7fec35770decebaf6ce313a89f0"},
+    {"harmony.substitute", "0fd91ced620629de148e8f59c4d6236524a76c96eb66808deb3afe93f4ee1177"},
+    {"harmony.relative_swap", "e256488660cad1f8e20abdcf89bbc708125cea9412e872869c57f25528038366"},
+    {"arrangement.harmonize_third", "bb6f20b9ef783f7392a18376db0f74ce409442cf1b3936a82f90fd20b9fb64fc"},
+    {"arrangement.pedal_tonic", "e7b44ebf6ae68e00e62446d51fc32ab043880cffb0c4a596c45c0920546ceffa"},
+    {"expression.articulation_accent_beats", "47c4a92970582d34f40e47f6d58f286f736c2ebc737fb9de9ea0a776f52e4fc0"},
+    {"expression.ghost_offbeats", "bac6400a586472e15c98fa411d91506ca0c566ae804fe0413fbe21ad830de8fe"},
 };
 
 // Four bars of 4/4 in C major: C, Am, F and G, with a melody of quarters and eighths.

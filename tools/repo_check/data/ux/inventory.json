@@ -49,7 +49,8 @@
         "action:actionMergeFromBranch",
         "action:actionPromoteCandidate",
         "action:actionCandidateDecisions",
-        "action:actionSearchHistory"
+        "action:actionSearchHistory",
+        "action:actionSongTuning"
       ]
     },
     {
@@ -445,6 +446,18 @@
       "shortcut_native": "Ctrl+Alt+H",
       "checkable": false,
       "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionSongTuning",
+      "menu": "menu:Edit",
+      "text": "Tuning...",
+      "objectName": "actionSongTuning",
+      "mnemonic": "G",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "Choose how low the bass and the guitars of this song may play; no note changes",
       "shows_dock": ""
     },
     {
@@ -1361,6 +1374,7 @@
         "control:dockGenerators/generatorStartBar",
         "control:dockGenerators/generatorBars",
         "control:dockGenerators/generatorPreview",
+        "control:dockGenerators/generatorStop",
         "control:dockGenerators/generatorKeepA",
         "control:dockGenerators/generatorKeepB",
         "control:dockGenerators/generatorApply",
@@ -1724,6 +1738,9 @@
         "control:ExportAssistantDialog/exportTrackMidi",
         "control:ExportAssistantDialog/exportStemMetadata",
         "control:ExportAssistantDialog/exportAudioPreviews",
+        "control:ExportAssistantDialog/exportNoProgramChanges",
+        "control:ExportAssistantDialog/exportExcludeMuted",
+        "control:ExportAssistantDialog/exportSectionClips",
         "control:ExportAssistantDialog/exportFolder",
         "control:ExportAssistantDialog/exportBrowse",
         "control:ExportAssistantDialog/exportName",
@@ -2117,6 +2134,20 @@
       "controls": []
     },
     {
+      "id": "dialog:QInputDialog:Add a drum row",
+      "kind": "source-scan",
+      "class": "QInputDialog",
+      "title": "Add a drum row",
+      "modal": true,
+      "entries": [
+        "function:RollResizeBar::askDrumRow"
+      ],
+      "files": [
+        "src/gui/roll_resize_bar.cpp"
+      ],
+      "controls": []
+    },
+    {
       "id": "dialog:QInputDialog:Generate with extension",
       "kind": "source-scan",
       "class": "QInputDialog",
@@ -2173,6 +2204,20 @@
       "controls": []
     },
     {
+      "id": "dialog:QInputDialog:Set velocity",
+      "kind": "source-scan",
+      "class": "QInputDialog",
+      "title": "Set velocity",
+      "modal": true,
+      "entries": [
+        "function:RollResizeBar::askVelocity"
+      ],
+      "files": [
+        "src/gui/roll_resize_bar.cpp"
+      ],
+      "controls": []
+    },
+    {
       "id": "dialog:QInputDialog:Switch branch",
       "kind": "source-scan",
       "class": "QInputDialog",
@@ -2180,6 +2225,20 @@
       "modal": true,
       "entries": [
         "function:MainWindow::switchBranchInteractive"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
+    },
+    {
+      "id": "dialog:QInputDialog:Tuning",
+      "kind": "live",
+      "class": "QInputDialog",
+      "title": "Tuning",
+      "modal": true,
+      "entries": [
+        "action:actionSongTuning"
       ],
       "files": [
         "src/gui/mainwindow.cpp"
@@ -2196,6 +2255,7 @@
         "dock:dockComposerSession",
         "function:ExportAssistantDialog::askReplace",
         "function:MainWindow::MainWindow",
+        "function:MainWindow::askAboutUnsavedSong",
         "function:MainWindow::askCloseAfterFailedSave",
         "function:MainWindow::exportBundleTo",
         "function:MainWindow::importMidiFile",
@@ -3660,6 +3720,21 @@
       "tool_tip": "",
       "accessible_name": "Preview strategy without changing the document",
       "spoken_name": "Preview strategy without changing the document",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": false,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:dockGenerators/generatorStop",
+      "owner": "dock:dockGenerators",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Stop",
+      "tool_tip": "",
+      "accessible_name": "Stop the running preview; its result is discarded",
+      "spoken_name": "Stop the running preview; its result is discarded",
       "has_object_name": true,
       "has_accessible_name": true,
       "enabled": false,
@@ -5317,6 +5392,51 @@
       "focusable": true
     },
     {
+      "id": "control:ExportAssistantDialog/exportNoProgramChanges",
+      "owner": "dialog:ExportAssistantDialog",
+      "type": "QCheckBox",
+      "kind": "button",
+      "text": "No program changes (the sounds are chosen in the DAW)",
+      "tool_tip": "",
+      "accessible_name": "",
+      "spoken_name": "No program changes (the sounds are chosen in the DAW)",
+      "has_object_name": true,
+      "has_accessible_name": false,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:ExportAssistantDialog/exportExcludeMuted",
+      "owner": "dialog:ExportAssistantDialog",
+      "type": "QCheckBox",
+      "kind": "button",
+      "text": "Leave out muted tracks",
+      "tool_tip": "",
+      "accessible_name": "",
+      "spoken_name": "Leave out muted tracks",
+      "has_object_name": true,
+      "has_accessible_name": false,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:ExportAssistantDialog/exportSectionClips",
+      "owner": "dialog:ExportAssistantDialog",
+      "type": "QCheckBox",
+      "kind": "button",
+      "text": "One folder of clips per section",
+      "tool_tip": "The song has no sections.",
+      "accessible_name": "",
+      "spoken_name": "One folder of clips per section",
+      "has_object_name": true,
+      "has_accessible_name": false,
+      "enabled": false,
+      "hidden": false,
+      "focusable": true
+    },
+    {
       "id": "control:ExportAssistantDialog/exportFolder",
       "owner": "dialog:ExportAssistantDialog",
       "type": "QLineEdit",
@@ -6251,6 +6371,7 @@
       "action:actionMergeFromBranch",
       "action:actionPromoteCandidate",
       "action:actionCandidateDecisions",
+      "action:actionSongTuning",
       "action:actionMakeVariations",
       "action:actionExtensions",
       "action:actionTranscriptControls",
@@ -6355,9 +6476,11 @@
       "dialog:QFileDialog:New song workspace folder",
       "dialog:QFileDialog:Save alternative as new song",
       "dialog:QFileDialog:SoundFont",
+      "dialog:QInputDialog:Add a drum row",
       "dialog:QInputDialog:Generate with extension",
       "dialog:QInputDialog:Promote candidate",
       "dialog:QInputDialog:Restore version",
+      "dialog:QInputDialog:Set velocity",
       "dialog:QInputDialog:Switch branch",
       "dialog:QMessageBox",
       "dialog:QMessageBox:Cancel run",
@@ -6383,9 +6506,9 @@
   },
   "counts": {
     "menus": 9,
-    "actions": 80,
+    "actions": 81,
     "docks": 16,
-    "controls": 227,
-    "dialogs": 58
+    "controls": 231,
+    "dialogs": 61
   }
 }

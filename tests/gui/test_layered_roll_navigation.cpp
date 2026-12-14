@@ -96,13 +96,19 @@ void TestLayeredRollNavigation::ctrlWheelZoomsTimeAtPointer() {
     const std::string before = r.json();
     QVERIFY(r.view.accessibleDescription().contains(QStringLiteral("Zoom: 1 px per 8 ticks, rows 8 px")));
     for (double x : {3.4, 117.6, 250.0, 318.9}) {
+        // MG-1566 FR-006: steps at one pointer keep the time that was under it before the first step (no drift from the
+        // rounding of each step), so every step is checked against that first view.
+        const Viewport first = r.view.viewport();
         for (int dir : {1, 1, -1, -1, -1}) {
             const Viewport vp = r.view.viewport();
             r.wheel(QPointF(x, 50.5), QPoint(0, 120 * dir), Qt::ControlModifier);
             const Viewport now = r.view.viewport();
             QVERIFY(!(now.zoom == vp.zoom));
             QCOMPARE(now.scrollY, vp.scrollY);
-            QVERIFY(anchoredH(vp, now, std::int64_t(std::floor(x))));  // floored logical pixel is the anchor
+            QVERIFY(anchoredH(first, now, std::int64_t(std::floor(x))));  // floored logical pixel is the anchor
+            // Each step on its own also keeps the time that was under the pointer within 2 px of it (a loose step bound).
+            const std::int64_t ax = std::int64_t(std::floor(x));
+            QVERIFY(std::llabs(std::int64_t(now.xOfTick(vp.firstTickAtX(ax))) - ax) <= 2);
         }
     }
     QCOMPARE(r.json(), before);

@@ -1391,7 +1391,7 @@
     },
     {
       "confidence" : 1.0,
-      "explanation" : "best segment bars 8..9 repeated 31 time(s) over 70 bars",
+      "explanation" : "fittest segment bars 8..9 repeated 31 time(s) over 70 bars",
       "family" : "literature",
       "id" : "form.structureness_short",
       "kind" : "descriptor",
@@ -1402,7 +1402,7 @@
     },
     {
       "confidence" : 1.0,
-      "explanation" : "best segment bars 0..7 repeated 7 time(s) over 70 bars",
+      "explanation" : "fittest segment bars 0..7 repeated 7 time(s) over 70 bars",
       "family" : "literature",
       "id" : "form.structureness_mid",
       "kind" : "descriptor",
@@ -1413,7 +1413,7 @@
     },
     {
       "confidence" : 1.0,
-      "explanation" : "best segment bars 22..31 repeated 5 time(s) over 70 bars",
+      "explanation" : "fittest segment bars 22..31 repeated 5 time(s) over 70 bars",
       "family" : "literature",
       "id" : "form.structureness_long",
       "kind" : "descriptor",
