@@ -2,7 +2,9 @@
 # the gate's single rerun does not mask a deterministic failure, a rerun-only pass is reported as flaky by the gate's
 # own parser, and an unavailable extended check is reported as not run (specs/1014-mg-1014-test-tiers, build.tier_gate).
 #   cmake -DSOURCE=<repo> -DWORK=<dir> [-DMAKE_PROGRAM=<ninja>] -P tier_gate_test.cmake
-# Planted project (LANGUAGES NONE): governance.fast_ok passes; core.critical always fails (unrelated to the fast set);
+# Planted project (LANGUAGES NONE): governance.qt_free_core passes (a name on the gate list of tests/gate_scope.cmake,
+# whose configure refuses an unlisted governance or docs name; the planted command is only `cmake -E true`);
+# core.critical always fails (unrelated to the fast set);
 # core.flaky fails on its first run and passes on the second (counter file under WORK); sanitizer.asan is declared
 # with mg_tier_unavailable(... REASON ... FOLLOWUP MG-1094).
 # The known-flaky check evaluates the _gate_known_flaky function text read from cmake/gate.cmake (gate.cmake itself is
@@ -61,7 +63,7 @@ file(WRITE "${src}/CMakeLists.txt" "cmake_minimum_required(VERSION 3.25)
 project(planted_tier_gate LANGUAGES NONE)
 enable_testing()
 include(\"${SOURCE}/tests/tiers.cmake\")
-add_test(NAME governance.fast_ok COMMAND \${CMAKE_COMMAND} -E true)
+add_test(NAME governance.qt_free_core COMMAND \${CMAKE_COMMAND} -E true)
 add_test(NAME core.critical COMMAND \${CMAKE_COMMAND} -E false)
 add_test(NAME core.flaky COMMAND \${CMAKE_COMMAND} \"-DCOUNTER=${WORK}/flaky.counter\" -P \"${src}/flaky.cmake\")
 mg_tier_unavailable(sanitizer.asan REASON \"no ASan runtime on this host\" FOLLOWUP MG-1094)
@@ -75,7 +77,7 @@ endif()
 # AC05 (1): the fast tier passes and does not run the unrelated critical test
 execute_process(COMMAND "${CMAKE_CTEST_COMMAND}" ${planted_cfg} -L "^tier_fast$" WORKING_DIRECTORY "${bld}"
                 RESULT_VARIABLE rc OUTPUT_VARIABLE o ERROR_VARIABLE e)
-if(NOT rc EQUAL 0 OR "${o}" MATCHES "core[.]critical" OR NOT "${o}" MATCHES "governance[.]fast_ok")
+if(NOT rc EQUAL 0 OR "${o}" MATCHES "core[.]critical" OR NOT "${o}" MATCHES "governance[.]qt_free_core")
     _tg_fail("fast tier (${rc}): ${o}${e}")
 else()
     message("tier_gate: AC05 fast tier passes without the unrelated test")

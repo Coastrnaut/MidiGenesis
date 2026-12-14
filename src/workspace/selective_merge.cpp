@@ -155,10 +155,11 @@ Status applyMergeValue(RevisionEnvelope& e, MergeItemKind kind, const std::strin
             }
             Track* target = s.findTrack(value.noteTrack);
             if (!target) return Status::fail("ws.merge.track", "track " + std::to_string(value.noteTrack) + " of note " + identity + " is not in the result");
-            if (holder == target) {
+            if (holder == target && holder->notes[index].start == value.note->start) {
                 holder->notes[index] = *value.note;
                 return okStatus();
             }
+            // A note that moves (to another track, or to another start in its own) is placed again in start order.
             if (holder) holder->notes.erase(holder->notes.begin() + static_cast<std::ptrdiff_t>(index));
             auto pos = std::upper_bound(target->notes.begin(), target->notes.end(), *value.note,
                                         [](const Note& a, const Note& b) { return a.start < b.start; });
@@ -320,7 +321,13 @@ std::optional<std::vector<EngineBars>> mergedEngineBars(const Track& track, cons
     if (!was || !now || !other) return std::nullopt;  // a record that cannot be read
 
     std::vector<EngineBars> result;
-    for (int bar = 1; bar <= merged.totalBars(); ++bar) {
+    // totalBars() follows the sections when there are any; the notes may go on after the last one.
+    int bars = merged.totalBars();
+    if (const Tick end = merged.endTick(); end > 0) {
+        const auto pos = merged.timeMap.tickToBar(end);
+        bars = std::max(bars, pos.bar + (pos.tickInBar > 0 ? 1 : 0));
+    }
+    for (int bar = 1; bar <= bars; ++bar) {
         const Tick from = merged.timeMap.barToTick(bar - 1), to = merged.timeMap.barToTick(bar);
         const auto notes = notesBetween(&track, from, to);
         const auto baseNotes = notesBetween(before, from, to), ourNotes = notesBetween(ours, from, to), theirNotes = notesBetween(theirs, from, to);
