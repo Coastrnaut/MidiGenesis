@@ -43,3 +43,7 @@ T003 (lanes) and T005/T006 (orchestration, arrange, workspace) touch different f
 ## Strategy
 
 MVP: US1 + US2.
+
+## Phase 7: Convergence
+
+- [ ] T012 Write `locks.track_ids` (only when not empty) in the compressed agent context of src/orchestration/context_compression.cpp, which lists locked tracks by name only, per FR-003 (partial)
