@@ -46,6 +46,12 @@ private:
     std::map<std::string, std::shared_ptr<Value>> cache_;
 };
 
+// The ledger's features with every archived row replaced by its full row from archived_from, for readers that need
+// spec_path or predecessors (repath's gated-spec guard, spec-history, spec-lifecycle). A stub that cannot be resolved
+// (no git, no pointer, or a broken one) stays a stub; validate reports it.
+std::vector<Value> resolvedFeatures(const Value& doc, const fs::path& root);
+bool hasArchivedRows(const Value& doc);
+
 // The stub of a full row (id, name, kind, state, source_revision, in that order).
 Value makeArchivedStub(const Value& full);
 

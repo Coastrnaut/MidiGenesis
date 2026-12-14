@@ -451,6 +451,9 @@ int cmdNoteBatch(const Paths& P, const std::vector<std::pair<std::string, std::s
         const std::string where = "row " + std::to_string(r + 1) + " (" + id + ")";
         if (!at.count(id)) errs.push_back(where + ": " + id + " is not in the ledger");
         if (note.empty()) errs.push_back(where + ": the note is empty");
+        // owner decision 97: an archived row stays as verified; notes go on its full row after `mg_ledger restore`
+        if (at.count(id) && isArchivedRow(feats.arr[at.at(id)]))
+            errs.push_back(where + ": " + id + " is an archived pass row (restore it first: mg_ledger restore " + id + ")");
     }
     std::vector<std::string> shown;
     if (errs.empty()) {
@@ -1331,6 +1334,19 @@ int cmdExtend(const Paths& P, const ExtendArgs& a) {
         return 2;
     }
     const RoundCfg& cfg = *cfgOpt;
+    // owner decision 97: extend compares full historical records; an archived ledger is refused before any work
+    if (const auto bytes = readIfPresent(P.ledger)) {
+        bool archived = false;
+        try {
+            archived = hasArchivedRows(parse(*bytes));
+        } catch (const std::exception&) {
+            // an unreadable ledger is reported by extend itself, as before
+        }
+        if (archived) {
+            printLine("REFUSED extend: the ledger holds archived rows; extend reads full records (restore them first)");
+            return 1;
+        }
+    }
     const std::string manShown = (a.manifest && !a.manifest->empty())
                                      ? pyPathStr(*a.manifest)
                                      : pyPathStr(pathToUtf8(P.root) + "/" + cfg.manifest);
@@ -1431,6 +1447,10 @@ int cmdCurrent(const Paths& P, const std::string& id) {
 int cmdReal(const Paths& P, const RealArgs& a) {
     LoadedLedger L = loadLedger(P.ledger);
     Value& f = findFeature(L.doc, a.id);
+    if (isArchivedRow(f)) {  // owner decision 97
+        printLine("REFUSED " + a.id + ": archived pass row; restore the full row first (mg_ledger restore " + a.id + ")");
+        return 1;
+    }
     Value* rv = f.find("real_validation");
     if (!rv) throw PythonError("KeyError: 'real_validation'");
     if (!rv->isObject()) throw PythonError("TypeError: real_validation is not a dict");

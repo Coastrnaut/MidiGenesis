@@ -144,6 +144,29 @@ std::optional<Value> ArchiveResolver::fullRow(const ArchiveSource& start, const 
     return std::nullopt;
 }
 
+bool hasArchivedRows(const Value& doc) {
+    const Value* feats = doc.isObject() ? doc.find("features") : nullptr;
+    return feats && feats->isArray() &&
+           std::any_of(feats->arr.begin(), feats->arr.end(), [](const Value& f) { return isArchivedRow(f); });
+}
+
+std::vector<Value> resolvedFeatures(const Value& doc, const fs::path& root) {
+    std::vector<Value> out;
+    const Value* feats = doc.isObject() ? doc.find("features") : nullptr;
+    if (!feats || !feats->isArray()) return out;
+    out = feats->arr;
+    if (!hasArchivedRows(doc)) return out;
+    auto src = archiveSource(doc);
+    if (!src) return out;
+    ArchiveResolver res(root);
+    for (Value& f : out) {
+        if (!isArchivedRow(f)) continue;
+        std::string why;
+        if (auto full = res.fullRow(*src, strOf(f, "id"), why)) f = *full;
+    }
+    return out;
+}
+
 Value makeArchivedStub(const Value& full) {
     Value s;
     s.kind = Value::Kind::Object;
@@ -234,8 +257,26 @@ std::vector<std::string> archivedRowProblems(const Value& doc, const fs::path& r
         errs.push_back("archived_from: " + why);
         return errs;
     }
+    // Hardening (reader L1): a stub whose id is a full row that is not a pass in the committed ledger at HEAD (same path)
+    // was reopened there; archiving it again would hide the open work. One extra `git show` when HEAD differs from the
+    // pointer commit; skipped when HEAD has no ledger at that path.
+    const Value* headLedger = nullptr;
+    std::map<std::string, std::string> headState;  // id -> state of a full row at HEAD
+    if (auto head = resolveCommit(root, "HEAD"); head && *head != src->commit) {
+        std::string w;
+        headLedger = res.ledgerAt(ArchiveSource{*head, src->path}, w);
+        if (const Value* hf = headLedger ? headLedger->find("features") : nullptr; hf && hf->isArray())
+            for (const Value& f : hf->arr)
+                if (!isArchivedRow(f)) headState[strOf(f, "id")] = strOf(f, "state");
+    }
     for (const Value* s : stubs) {
         const std::string id = strOf(*s, "id");
+        if (auto it = headState.find(id); it != headState.end() && it->second != "pass") {
+            errs.push_back(id + ": archived row, but the committed ledger at HEAD holds it as " +
+                           (it->second.empty() ? std::string("?") : it->second) +
+                           " (a reopened feature is never archived again)");
+            continue;
+        }
         std::string w;
         auto full = res.fullRow(*src, id, w);
         if (!full) {
@@ -380,6 +421,12 @@ int cmdCompact(const Paths& P, const std::vector<std::string>& rest) {
 
     // protected rows stay full: the freeze record and its predecessors (evidence-build reader), the baseline-digest
     // records, and every --keep id
+    {  // reader L5: every --keep id must be a ledger id (a typo would otherwise archive the row it meant to keep)
+        std::set<std::string> ids;
+        for (const Value& f : feats->arr) ids.insert(strOf(f, "id"));
+        for (const std::string& k : o.keep)
+            if (!ids.count(k)) return compactUsage("--keep " + k + " is not a ledger id");
+    }
     std::set<std::string> keep = o.keep;
     for (const Value& f : feats->arr)
         if (strOf(f, "id") == kFreezeId) {
