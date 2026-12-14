@@ -2,6 +2,8 @@
 //   MG-3580 stable lane IDs: lane references by name and by "id:<n>", ambiguity refused, lock refusals carry the ID.
 //   MG-3581 empty lanes and 32-lane layouts: save/reopen and export keep empty lanes, import keeps them with keepEmptyLanes
 //           (and gives the old result without it), layouts of 32 accepted and 33 refused, no other lane limit.
+//   MG-3582 channel allocation at export: 30 independent lanes fit 2 ports and 32 need 3, sharing only when compatible,
+//           safe document channels kept, source routes replayed and saved only when set.
 #include "mg_test_main.h"
 #include <cstdio>
 #include <string>
@@ -10,6 +12,7 @@
 #include "midigenesis/core/lanes.h"
 #include "midigenesis/core/score.h"
 #include "midigenesis/core/validate.h"
+#include "midigenesis/export/channel_plan.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/orchestration/lock_check.h"
 
@@ -231,6 +234,212 @@ int mg3581Layouts() {
     return 0;
 }
 
+// MG-3582 helpers: n melodic lanes, all document channel 0, instrument = lane number, one note each (key differs per lane).
+Composition melodicLanes(int n) {
+    Composition c;
+    c.title = "melodic";
+    for (int k = 0; k < n; ++k) {
+        Track t = lane(c, "M" + std::to_string(k + 1), TrackRole::Other, 0, k);
+        t.notes.push_back(note(c, 0, kBar, 40 + k));
+        c.tracks.push_back(t);
+    }
+    return c;
+}
+
+// The channels of the channel events in a written port song, per file track (conductor first).
+std::vector<std::vector<int>> writtenChannels(const Composition& song) {
+    std::vector<std::vector<int>> out;
+    auto file = midi::readSmf(midi::writeSmf(midi::compositionToSmf(song)));
+    if (!file.ok()) return out;
+    for (const auto& tr : file.value().tracks) {
+        std::vector<int> chans;
+        for (const auto& e : tr.events)
+            if (!e.isMeta() && !e.isSysEx()) chans.push_back(e.channel());
+        out.push_back(chans);
+    }
+    return out;
+}
+
+int mg3582Ports() {
+    using namespace mg::exporter;
+    // 30 independent melodic lanes: 2 ports, 15 each, no drum channel, no share
+    const Composition thirty = melodicLanes(30);
+    auto two = planChannels(thirty, {2, false});
+    CHECK(two.ok());
+    CHECK(two.value().ports == 2 && two.value().shares.empty() && two.value().routes.size() == 30);
+    int perPort[2] = {0, 0};
+    for (const auto& r : two.value().routes) {
+        CHECK(r.channel != kPercussionChannel && r.channel >= 0 && r.channel <= 15 && !r.shared);
+        ++perPort[r.port];
+    }
+    CHECK(perPort[0] == 15 && perPort[1] == 15);
+    CHECK(two.value().routes[0].port == 0 && two.value().routes[0].channel == 0);  // the document channel is kept first
+    // 32: refused with 2 ports, naming 3 and the first lane that did not fit; 3 ports hold 15, 15, 2
+    const Composition all = melodicLanes(32);
+    auto refused = planChannels(all, {2, false});
+    CHECK(!refused.ok() && refused.error().code == "export.channels.needs_ports");
+    CHECK(contains(refused.error().message, "need 3 ports") && contains(refused.error().message, "'M31'"));
+    auto three = planChannels(all, {3, false});
+    CHECK(three.ok() && three.value().ports == 3 && three.value().shares.empty());
+    // one port by default: 16 independent lanes refused
+    CHECK(!planChannels(melodicLanes(16)).ok());
+    CHECK(planChannels(melodicLanes(15)).ok());
+    // per-port songs: only their lanes, in song order, planned channels, IDs, names and locks kept
+    Composition lockedAll = all;
+    lockedAll.tracks[31].locked = true;
+    auto plan = planChannels(lockedAll, {3, false});
+    CHECK(plan.ok());
+    const auto songs = portSongs(lockedAll, plan.value());
+    CHECK(songs.size() == 3);
+    CHECK(songs[0].tracks.size() == 15 && songs[1].tracks.size() == 15 && songs[2].tracks.size() == 2);
+    std::size_t next = 0;
+    for (int p = 0; p < 3; ++p) {
+        for (const auto& t : songs[p].tracks) {
+            const auto& r = plan.value().routes[next];
+            CHECK(r.port == p && t.id == lockedAll.tracks[next].id && t.name == lockedAll.tracks[next].name);
+            CHECK(t.channel == r.channel && t.locked == lockedAll.tracks[next].locked && t.notes == lockedAll.tracks[next].notes);
+            ++next;
+        }
+        CHECK(songs[p].title == lockedAll.title);
+        // the written file carries exactly the planned channels, track by track
+        const auto chans = writtenChannels(songs[p]);
+        CHECK(chans.size() == songs[p].tracks.size() + 1);
+        for (std::size_t k = 0; k < songs[p].tracks.size(); ++k)
+            for (int ch : chans[k + 1]) CHECK(ch == songs[p].tracks[k].channel);
+    }
+    CHECK(next == 32 && songs[2].tracks.back().locked);
+    // no lanes: one empty port; an invalid document channel and zero ports refused
+    Composition empty;
+    auto none = planChannels(empty);
+    CHECK(none.ok() && none.value().ports == 1 && none.value().routes.empty());
+    Composition invalid = melodicLanes(2);
+    invalid.tracks[1].channel = 16;
+    CHECK(!planChannels(invalid).ok() && planChannels(invalid).error().code == "export.channels.invalid");
+    CHECK(!planChannels(thirty, {0, false}).ok() && planChannels(thirty, {0, false}).error().code == "export.channels.invalid");
+    return 0;
+}
+
+int mg3582Sharing() {
+    using namespace mg::exporter;
+    // 17 lanes; lanes 16 and 17 copy the instrument of lanes 1 and 2 and play other keys: they share on one port
+    auto doubled = [] {
+        Composition c = melodicLanes(15);
+        Track a = lane(c, "Double 1", TrackRole::Other, 0, 0);
+        a.notes.push_back(note(c, 0, kBar, 80));
+        Track b = lane(c, "Double 2", TrackRole::Other, 0, 1);
+        b.notes.push_back(note(c, 0, kBar, 81));
+        c.tracks.push_back(a);
+        c.tracks.push_back(b);
+        return c;
+    };
+    const Composition ok = doubled();
+    auto shared = planChannels(ok);
+    CHECK(shared.ok() && shared.value().ports == 1 && shared.value().shares.size() == 2);
+    CHECK(shared.value().routes[15].shared && shared.value().routes[15].channel == shared.value().routes[0].channel);
+    CHECK(shared.value().routes[16].shared && shared.value().routes[16].channel == shared.value().routes[1].channel);
+    CHECK(contains(shared.value().shares[0], "'M1' and 'Double 1' share port 1 channel"));
+    // a bend on lane 16 makes it incompatible: one port refused, two accepted without a share for it
+    Composition bent = doubled();
+    bent.tracks[15].controls.push_back({0, ControlType::PitchBend, 0, 1024});
+    auto bentOne = planChannels(bent);
+    CHECK(!bentOne.ok() && bentOne.error().code == "export.channels.needs_ports" && contains(bentOne.error().message, "need 2 ports"));
+    auto bentTwo = planChannels(bent, {2, false});
+    CHECK(bentTwo.ok() && bentTwo.value().routes[15].port == 1 && !bentTwo.value().routes[15].shared);
+    // a note of lane 2's key while lane 2's note sounds: refused
+    Composition clash = doubled();
+    clash.tracks[16].notes.push_back(note(clash, kBar / 2, kBar, clash.tracks[1].notes[0].pitch));
+    CHECK(!planChannels(clash).ok());
+    // the same key right after lane 2's note ends is fine
+    Composition after = doubled();
+    after.tracks[16].notes.push_back(note(after, kBar, kBar, after.tracks[1].notes[0].pitch));
+    CHECK(planChannels(after).ok());
+    // compatibility itself
+    CHECK(lanesCompatible(ok.tracks[0], ok.tracks[15]));
+    CHECK(!lanesCompatible(ok.tracks[0], ok.tracks[1]));          // instruments differ
+    CHECK(!lanesCompatible(bent.tracks[0], bent.tracks[15]));     // controls differ
+    // a second drum lane that clashes with the first goes to the next port's drum channel
+    Composition drums;
+    Track k1 = lane(drums, "Kit", TrackRole::Drums, kPercussionChannel, 0);
+    k1.notes.push_back(note(drums, 0, kBar, 36));
+    Track k2 = lane(drums, "Kit 2", TrackRole::Drums, kPercussionChannel, 0);
+    k2.notes.push_back(note(drums, 0, kBar, 36));
+    drums.tracks = {k1, k2};
+    auto kits = planChannels(drums, {2, false});
+    CHECK(kits.ok() && kits.value().routes[1].port == 1 && kits.value().routes[1].channel == kPercussionChannel);
+    return 0;
+}
+
+int mg3582KeepsSafeChannels() {
+    using namespace mg::exporter;
+    // drums on channel 10 plus 15 melodic lanes on distinct document channels (as MGL allocates them): unchanged, one port
+    Composition c;
+    Track kit = lane(c, "Drums", TrackRole::Drums, kPercussionChannel, 0);
+    kit.notes.push_back(note(c, 0, kBar, 36));
+    c.tracks.push_back(kit);
+    int ch = 15;
+    for (int k = 0; k < 15; ++k, --ch) {
+        if (ch == kPercussionChannel) --ch;
+        Track t = lane(c, "Part " + std::to_string(k + 1), TrackRole::Other, ch, k);
+        t.notes.push_back(note(c, 0, kBar, 50 + k));
+        c.tracks.push_back(t);
+    }
+    auto plan = planChannels(c);
+    CHECK(plan.ok() && plan.value().ports == 1 && plan.value().shares.empty());
+    for (std::size_t i = 0; i < c.tracks.size(); ++i) CHECK(plan.value().routes[i].channel == c.tracks[i].channel);
+    // CHANNELS REPEAT with compatible repeated lanes: shared as written
+    Composition rep = c;
+    Track again = lane(rep, "Part 1 again", TrackRole::Other, c.tracks[1].channel, c.tracks[1].program);
+    again.notes.push_back(note(rep, kBar, kBar, 90));
+    rep.tracks.push_back(again);
+    auto repPlan = planChannels(rep);
+    CHECK(repPlan.ok() && repPlan.value().ports == 1 && repPlan.value().shares.size() == 1);
+    CHECK(repPlan.value().routes.back().channel == c.tracks[1].channel && repPlan.value().routes.back().shared);
+    return 0;
+}
+
+int mg3582SourceRoutes() {
+    using namespace mg::exporter;
+    // routes on two ports, two lanes deliberately on one channel with different instruments: replayed exactly
+    Composition c = melodicLanes(4);
+    c.tracks[0].sourcePort = 1;
+    c.tracks[0].sourceChannel = 4;
+    c.tracks[1].sourcePort = 1;
+    c.tracks[1].sourceChannel = 4;
+    c.tracks[2].sourcePort = 0;
+    c.tracks[2].sourceChannel = 0;
+    auto plan = planChannels(c, {2, true});
+    CHECK(plan.ok() && plan.value().ports == 2);
+    CHECK(plan.value().routes[0].replayed && plan.value().routes[0].port == 1 && plan.value().routes[0].channel == 4);
+    CHECK(plan.value().routes[1].replayed && plan.value().routes[1].port == 1 && plan.value().routes[1].channel == 4);
+    CHECK(plan.value().routes[1].shared);
+    CHECK(plan.value().routes[2].port == 0 && plan.value().routes[2].channel == 0);
+    CHECK(!plan.value().routes[3].replayed && !(plan.value().routes[3].port == 0 && plan.value().routes[3].channel == 0));
+    // without replay the routes are ignored
+    auto plain = planChannels(c);
+    CHECK(plain.ok() && plain.value().ports == 1 && plain.value().shares.empty());
+    // a source port beyond the allowed ports is refused
+    auto tooFew = planChannels(c, {1, true});
+    CHECK(!tooFew.ok() && tooFew.error().code == "export.channels.needs_ports" && contains(tooFew.error().message, "'M1'"));
+    // saved and reopened with the routes; a song without routes has no "source" key
+    auto reopened = compositionFromJson(toJson(c));
+    CHECK(reopened.ok());
+    CHECK(reopened.value().tracks[0].sourcePort == 1 && reopened.value().tracks[0].sourceChannel == 4);
+    CHECK(reopened.value().tracks[3].sourcePort == -1 && reopened.value().tracks[3].sourceChannel == -1);
+    CHECK(toJson(reopened.value()).dump() == toJson(c).dump());
+    CHECK(!contains(toJson(melodicLanes(3)).dump(), "\"source\""));
+    // half a route, or one out of range, makes the song unreadable
+    Json half = toJson(melodicLanes(1));
+    Json src = Json::object();
+    src["port"] = 0;
+    half["tracks"].mutArray()[0]["source"] = src;
+    auto bad = compositionFromJson(half);
+    CHECK(!bad.ok() && bad.error().code == "schema.range");
+    src["channel"] = 16;
+    half["tracks"].mutArray()[0]["source"] = src;
+    CHECK(!compositionFromJson(half).ok());
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN(lanes_check) {
@@ -238,6 +447,10 @@ MG_TEST_MAIN(lanes_check) {
     if (mg3580LockText() != 0) return 1;
     if (mg3581RoundTrip() != 0) return 1;
     if (mg3581Layouts() != 0) return 1;
+    if (mg3582Ports() != 0) return 1;
+    if (mg3582Sharing() != 0) return 1;
+    if (mg3582KeepsSafeChannels() != 0) return 1;
+    if (mg3582SourceRoutes() != 0) return 1;
     std::printf("lanes_check: OK\n");
     return 0;
 }
