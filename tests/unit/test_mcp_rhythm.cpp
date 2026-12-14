@@ -182,6 +182,11 @@ void TestMcpRhythm::deterministic() {
     QCOMPARE(feel.structured["preservation"]["bar_changes"].asInt(), std::int64_t{0});
     QCOMPARE(feel.structured["provenance"]["params"]["feel_values"].asString(), std::string("convention, not measured"));
     QVERIFY(f.call("rhythm.drums", with(a, {{"feel_percent", Json(101)}})).isError);
+    const auto registry = mcp::builtinRegistry();
+    const auto* drums = registry.find("rhythm.drums");
+    QVERIFY(drums != nullptr);
+    const std::string text = drums->inputSchema["properties"]["feel_percent"]["description"].asString();
+    QVERIFY(text.find("convention, not measured") != std::string::npos);
 }
 
 void TestMcpRhythm::accentChangesOnlyVelocity() {

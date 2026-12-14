@@ -55,6 +55,23 @@ std::string SelectivePreview::summary() const {
     return s;
 }
 
+namespace {
+// MG-3559: a candidate that is taken in part is no parent of the song. The song remembers it, also when no number changed, so that its
+// new tracks and notes are known when more of it is taken later.
+void rememberCandidate(ws::StagedMerge& merge) {
+    const auto common = notesOf(merge.base.score);
+    bool hasNewItems = false;
+    for (const Track& t : merge.incoming.score.tracks) {
+        hasNewItems = hasNewItems || std::none_of(merge.base.score.tracks.begin(), merge.base.score.tracks.end(), [&](const Track& b) { return b.id == t.id; });
+        for (const Note& n : t.notes) hasNewItems = hasNewItems || !common.count(n.id);
+    }
+    if (!hasNewItems || merge.applied.empty()) return;
+    auto numbers = ws::rememberedNumbers(merge.proposed.score);
+    numbers.emplace(merge.numbersOf, ws::ItemNumbers{});
+    ws::rememberNumbers(merge.proposed.score, numbers);
+}
+}  // namespace
+
 Result<SelectivePreview> previewSelection(ws::WorkspaceService& service, std::string_view target, std::string_view candidate,
                                           std::string_view candidateHash, const AcceptanceSelection& sel) {
     using R = Result<SelectivePreview>;
@@ -98,6 +115,7 @@ Result<SelectivePreview> previewSelection(ws::WorkspaceService& service, std::st
         return out;
     }
     out.staged = std::move(staged).take();
+    rememberCandidate(out.staged.merge);
     const ws::StagedMerge& m = out.staged.merge;
     for (const auto& c : m.conflicts)
         out.problems.push_back({DependencyKind::Conflict, std::string(ws::mergeItemKindName(c.kind)) + ":" + c.identity,
@@ -108,17 +126,14 @@ Result<SelectivePreview> previewSelection(ws::WorkspaceService& service, std::st
     // Dependencies of the taken notes.
     auto base = service.snapshotAt(m.baseRevision.str());
     if (!base.ok()) return base.error();
-    const auto inNotes = notesOf(cs);
-    std::set<StableId> renumberedTo;
-    for (const auto& [from, to] : m.renumbered) renumberedTo.insert(to);
+    const auto inNotes = notesOf(m.incoming.score);  // with the numbers of the merged song (MG-3559)
     auto inRegion = [&](Tick t) { return !scope.begin || (t >= *scope.begin && t < *scope.end); };
-    auto trackSelected = [&](StableId id) { return sel.tracks.empty() || std::find(sel.tracks.begin(), sel.tracks.end(), id) != sel.tracks.end(); };
+    auto trackSelected = [&](StableId id) { return m.scope.tracks.empty() || std::find(m.scope.tracks.begin(), m.scope.tracks.end(), id) != m.scope.tracks.end(); };
     std::size_t takenNotes = 0;
     for (const auto& a : m.applied) {
         if (a.rfind("note:", 0) != 0) continue;
         ++takenNotes;
         const StableId id = static_cast<StableId>(std::stoull(a.substr(5)));
-        if (renumberedTo.count(id)) continue;  // an independently created note, taken at its own place
         auto it = inNotes.find(id);
         if (it == inNotes.end()) continue;  // a removal: nothing lands outside the selection
         if (!inRegion(it->second.note.start) || !trackSelected(it->second.track))

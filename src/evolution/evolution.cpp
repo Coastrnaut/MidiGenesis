@@ -143,9 +143,9 @@ MutationResult mutate(Composition& c, Mutation m, RandomStream& rng) {
     switch (m) {
         case Mutation::Phrase: {
             gen::StrategyInput in;
-            in.ctx = gen::contextFromComposition(c);
-            in.role = t.role;
             in.startBar = sec < 0 ? 0 : c.sections[static_cast<std::size_t>(sec)].startBar;
+            in.ctx = gen::contextFromComposition(c, in.startBar);  // MG-1645, MG-1663
+            in.role = t.role;
             in.bars = sec < 0 ? std::max(1, c.totalBars()) : c.sections[static_cast<std::size_t>(sec)].bars;
             int lo = 127, hi = 0; for (auto& n : t.notes) { lo = std::min(lo, n.pitch); hi = std::max(hi, n.pitch); }
             in.low = std::max(inst.low, lo - 2); in.high = std::min(inst.high, std::max(hi + 2, in.low + 12));

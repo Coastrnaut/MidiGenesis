@@ -121,8 +121,9 @@ std::string withoutComments(std::string_view text) {
 }
 
 // The text without the spaces that stand beside a sign, which mean nothing to the plan language. Texts in quotes stay as they are.
+// Round brackets and the colon are no such signs: they belong to a word or a number (C7(b9) is a chord, C7 (b9) is an error).
 std::string withoutIdleSpaces(const std::string& text) {
-    const auto isSign = [](char c) { return std::string_view("{}[]();:,|=").find(c) != std::string_view::npos; };
+    const auto isSign = [](char c) { return std::string_view("{}[];,|=").find(c) != std::string_view::npos; };
     std::string out;
     bool quoted = false;
     for (std::size_t i = 0; i < text.size(); ++i) {

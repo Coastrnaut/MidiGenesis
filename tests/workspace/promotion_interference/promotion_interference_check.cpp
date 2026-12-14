@@ -6,6 +6,7 @@
 // no flag for: draft with the same new chords,
 // chords changed only in bars without draft notes, drums, removed-only notes, an untouched main).
 #include "mg_test_main.h"
+#include <algorithm>
 #include <cstdio>
 #include <functional>
 #include <optional>
@@ -198,6 +199,30 @@ int caseScope() {
     return 0;
 }
 
+// MG-3559: draft and main each added a track, so the notes of the draft get new numbers. The clash is found all the same.
+int caseNewNumbers() {
+    const auto addPart = [](const std::string& name) {
+        return [name](Composition& c) {
+            mg::Track t;
+            t.id = c.allocateId();
+            t.name = name;
+            t.channel = 5;
+            c.tracks.push_back(t);
+            addNotes(c, name, {3, 4}, 60);
+        };
+    };
+    Setup w;
+    CHECK(prepare(w, addPart("Organ"), [&](Composition& c) { addPart("Strings")(c); reharmonise(c); }) == 0);
+    auto staged = stagePromotion(*w.svc, "main", w.saved.revision.str(), w.saved.hash);
+    CHECK(staged.ok() && staged->merge.clean() && staged->merge.renumbered.size() == 3);
+    CHECK(staged->interference.size() == 1 && staged->interference[0].trackName == "Organ");
+    CHECK((staged->interference[0].bars == std::vector<int>{3, 4}));
+    const auto& tracks = staged->merge.proposed.score.tracks;
+    CHECK(std::count_if(tracks.begin(), tracks.end(), [&](const mg::Track& t) { return t.id == staged->interference[0].track && t.name == "Organ"; }) == 1);
+    std::printf("new numbers: the clash of a track with a new number is listed\n");
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN(promotion_interference_check) {
@@ -205,6 +230,7 @@ MG_TEST_MAIN(promotion_interference_check) {
     if (casePlanted() != 0) return 1;
     if (caseAc2() != 0) return 1;
     if (caseScope() != 0) return 1;
+    if (caseNewNumbers() != 0) return 1;
     std::printf("promotion_interference_check: OK\n");
     return 0;
 }

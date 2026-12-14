@@ -21,3 +21,5 @@ Tried by hand on 2026-12-13 with the built command line: 14 files written for th
 pitch in the song was right, and the four kinds that are not read were named with bar and part. Eleven bad files were refused with a reason, among them an external entity; the UTF-16 one had the wrong reason. The tests were not run.
 
 Coverage 5 of 5 requirements. No constitution conflict. No open finding.
+
+Which test covers which half of a requirement: [amendments/001.md](amendments/001.md).

@@ -938,7 +938,10 @@ Result<ProductionResult> exportProductionMidi(const Composition& c, const std::s
     auto write = [&](const std::string& rel, const std::vector<std::uint8_t>& bytes) -> Status {
         auto st = midi::writeFileAtomic(pathToUtf8(staging / pathFromUtf8(rel)), bytes);
         if (st) res.files.push_back(rel);
-        if (st && !opt.failAfterFile.empty() && rel == opt.failAfterFile) return Status::fail("production.io", "simulated write failure after " + rel);
+        if (st && !opt.failAfterFile.empty() && rel == opt.failAfterFile) {
+            if (opt.beforeFailure) opt.beforeFailure();
+            return Status::fail("production.io", "simulated write failure after " + rel);
+        }
         return st;
     };
     const midi::SmfFile songOut = songFileSmf(p, opt);  // MG-1390: without muted tracks when the option is on

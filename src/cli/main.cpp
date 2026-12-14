@@ -133,7 +133,7 @@ int usage() {
                  "usage:   (a song file may also be a MusicXML score: .musicxml or .xml)\n"
                  "  midigenesis --version [--json]   (--json: build provenance as one JSON object)\n"
                  "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N | --duration SECONDS|M:SS] [--meter N/D] [--beats dotted] [--instruments A,B] [--mood TEXT] [--constraints A;B] [--layers N] [--tuning ID] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--drums-follow-bass | --kick-bass [--bass-budget N]] [--drum-rules 1|2] [--guard-pad-bass [--one-note-riff ROLE[,ROLE]]] --out FILE.mid [--project FILE.mgproj]\n"
-                 "  midigenesis validate FILE.mid [--lenient]\n"
+                 "  midigenesis validate FILE.mid|FILE.musicxml [--lenient]   (does not list mistakes in the notation of a score; score-check does)\n"
                  "  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE] [--all] [--brief BRIEF.json]   (--all: every catalogue metric, not only the 39 baseline ones; --brief: compare the genre the plan states with the brief)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav\n"
                  "  midigenesis render A.mgproj --ab B.mgproj --out A.wav --out-b B.wav [--match-loudness]   (two versions to compare; matching turns the louder one down)\n"
@@ -471,6 +471,13 @@ int cmdGenerate(const Args& a) {
 
 int cmdValidate(const Args& a) {
     if (a.positional.size() != 1) return usage();
+    if (exporter::isScorePath(a.positional[0])) {  // MG-1603
+        auto score = exporter::loadScoreFile(a.positional[0], std::cerr);
+        if (!score) return fail(score.error().code.rfind("io.", 0) == 0 ? 3 : 4, "[" + score.error().code + "] " + score.error().message);
+        const auto found = validateComposition(score.value());
+        std::cout << formatDiagnostics(found) << "tracks=" << score.value().tracks.size() << " ppq=" << score.value().timeMap.ppq() << "\n";
+        return hasErrors(found) ? 5 : 0;
+    }
     auto bytes = midi::readMidiFile(a.positional[0]);
     if (!bytes) return fail(3, bytes.error().message);
     auto opened = midi::openSong(bytes.value(), a.positional[0], {a.has("lenient")});
@@ -1427,7 +1434,7 @@ int cmdRestyle(const Args& a) {
     if (!comp.keyDeclared) std::cout << "note: the file declares no key; restyling in " << assumedKeyText(comp.key) << " (assumed)\n";
     RandomStream rng(seed);
     gen::RestyleReport rep;
-    auto out = gen::restyleBars(track->notes, gen::contextFromComposition(comp), static_cast<int>(first - 1), static_cast<int>(last - 1), o, rng, &rep);
+    auto out = gen::restyleBars(track->notes, gen::contextFromComposition(comp, static_cast<int>(first - 1)), static_cast<int>(first - 1), static_cast<int>(last - 1), o, rng, &rep);
     if (!out) return fail(5, "[" + out.error().code + "] " + out.error().message);
     track->notes = out.value();
     for (auto& n : track->notes)
@@ -1805,7 +1812,7 @@ int cmdPipeline(const Args& a) {
         c.key = fx.key;
         c.chords = fx.chords;
     }
-    auto res = gen::runPipeline(p.value(), gen::contextFromComposition(c));
+    auto res = gen::runPipeline(p.value(), gen::contextFromComposition(c, p.value().startBar));
     if (!res) return fail(6, "[" + res.error().code + "] " + res.error().message);
     if (a.has("json")) std::cout << gen::pipelineResultJson(res.value()).dump(1) << "\n";
     else {

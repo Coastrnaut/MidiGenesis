@@ -26,3 +26,5 @@ Coverage 12 of 12 requirements. No constitution conflict. No open critical findi
 The documents were first written by script in one pass, and checked again on 2026-12-13; the result is in [amendments/001.md](amendments/001.md).
 
 A finding that came in later, and its correction: [amendments/002.md](amendments/002.md).
+
+The test for each half of a requirement is listed in [amendments/003.md](amendments/003.md).

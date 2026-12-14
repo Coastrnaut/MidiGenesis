@@ -8,15 +8,16 @@ end of the tab row above the roll.
 
 More, Only used drum rows, folds a drum track: the roll shows one row for each drum that has a note, the highest key on
 top, with its number and name ("36 Bass Drum 1"). More, Add a drum row, adds the row of a drum that has no note yet, so you
-can draw on it. Switching it off, or making another instrument active, shows all rows at the place where you were.
+can draw on it. Notes of other tracks whose row is not shown cannot be selected in this view, so no command changes them
+unseen; a selected one is let go when folding starts. Switching it off, or making another instrument active, shows all rows at the place where you were.
 
 ## A time range
 
 Hold Alt and drag over an empty place to set a time range. Ctrl+Alt+Shift+Right and Ctrl+Alt+Shift+Left move its end by one
 grid step, also through empty bars (by one beat when snapping is off). Without a range they start from the selected notes.
 The notes that start in the range are selected. L plays the range in a loop, or the selected notes when there is no
-range; Shift+L ends the loop. Escape removes it. Jumping to another
-place and moving the playhead never change the range.
+range; Shift+L ends the loop. (Ctrl+L switches the loop of the transport, and Ctrl+Shift+L the Professional level.) Escape
+removes the range. Jumping to another place and moving the playhead never change it.
 
 ## Moving notes to the grid, with swing
 

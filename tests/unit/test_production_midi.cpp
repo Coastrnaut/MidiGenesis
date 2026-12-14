@@ -409,6 +409,17 @@ private slots:
         QVERIFY(exportProductionMidi(c, (base / "mine" / "a" / "b").string(), make).ok());
         QVERIFY(fs::exists(base / "mine" / "a" / "b"));
         fs::remove_all(base / "mine");
+        // A made folder that something else has put a file into meanwhile stays, with the file: the file comes after the
+        // folders were made and before the export fails and clears up.
+        const fs::path shared = base / "shared";
+        make.failAfterFile = "stems.json";
+        make.beforeFailure = [&] { std::ofstream(shared / "other.txt") << "mine"; };
+        const auto failed = exportProductionMidi(c, (shared / "b").string(), make);
+        QVERIFY(!failed.ok());
+        QCOMPARE(failed.error().code, std::string("production.io"));
+        QVERIFY(fs::exists(shared / "other.txt"));
+        QVERIFY(!fs::exists(shared / "b"));
+        fs::remove_all(shared);
         Composition none;
         QCOMPARE(exportProductionMidi(none, f.path().toStdString(), {}).error().code, std::string("production.empty"));
     }

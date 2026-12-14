@@ -70,18 +70,6 @@ Result<std::vector<Section>> chosenSections(const Composition& song, const std::
     return all;
 }
 
-// The key that counts in a bar: that of the last change up to it, else the key of the song.
-KeySignature keyInBar(const Composition& song, int bar) {
-    KeySignature key = song.key;
-    int from = -1;
-    for (const KeyChange& change : song.keyChanges)
-        if (change.bar <= bar && change.bar >= from) {
-            key = change.key;
-            from = change.bar;
-        }
-    return key;
-}
-
 // Locked sections, and the bars that are locked for this track.
 Result<std::vector<RegionLock>> locksOf(const Composition& song, StableId track) {
     using R = Result<std::vector<RegionLock>>;
@@ -125,8 +113,7 @@ Result<NewPart> composeNewPart(const Composition& song, const NewPartRequest& re
     for (std::size_t i = 0; i < sections->size(); ++i) {
         const Section& section = sections.value()[i];
         gen::StrategyInput in;
-        in.ctx = gen::contextFromComposition(song);  // MG-1645: counts the beats as the song does
-        in.ctx.key = keyInBar(song, section.startBar);
+        in.ctx = gen::contextFromComposition(song, section.startBar);  // MG-1645: counts the beats as the song does; MG-1663: the key of these bars
         in.role = request.role;
         in.startBar = section.startBar;
         in.bars = section.bars;

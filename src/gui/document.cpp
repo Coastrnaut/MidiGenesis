@@ -30,6 +30,28 @@
 
 namespace mg::gui {
 
+namespace {
+// MG-1562: one number for the title, the tracks and the notes of a version, independent of the order of the notes.
+std::uint64_t versionKey(const Composition& c) {
+    const auto mix = [](std::uint64_t h, std::uint64_t v) {
+        h = (h ^ v) * 0x9E3779B97F4A7C15ull;
+        return h ^ (h >> 29);
+    };
+    std::uint64_t key = mix(1, c.tracks.size());
+    for (const char ch : c.title) key = mix(key, static_cast<unsigned char>(ch));
+    for (const Track& t : c.tracks) {
+        std::uint64_t notes = 0;
+        for (const Note& n : t.notes) {
+            std::uint64_t one = mix(mix(2, static_cast<std::uint64_t>(n.id)), static_cast<std::uint64_t>(n.start));
+            one = mix(one, static_cast<std::uint64_t>(n.duration));
+            notes += mix(one, static_cast<std::uint64_t>(n.pitch * 256 + n.velocity));
+        }
+        key = mix(mix(key, static_cast<std::uint64_t>(t.id)), notes);
+    }
+    return key;
+}
+}  // namespace
+
 // Owned in destruction-safe order: the bridge refers to the service, the service to the store; the lock outlives both.
 struct StudioDocument::WorkspaceLink {
     // MG-547: the workspace writer thread with its own connection; stores completed edits off the UI thread (debounce
@@ -74,7 +96,11 @@ StudioDocument::StudioDocument(QObject* parent) : QObject(parent) {
     saveTimer_ = new QTimer(this);
     saveTimer_->setSingleShot(true);
     connect(saveTimer_, &QTimer::timeout, this, &StudioDocument::onSaveTimer);
-    connect(this, &StudioDocument::changed, this, [this] { ++displaySeq_; });
+    connect(this, &StudioDocument::changed, this, [this] {
+        ++displaySeq_;
+        if (!previewing()) songOf_.try_emplace(versionKey(comp()), song_);
+    });
+    songOf_[versionKey(comp_)] = song_;
     checkpointTimer_ = new QTimer(this);
     checkpointTimer_->setInterval(1000);
     connect(checkpointTimer_, &QTimer::timeout, this, &StudioDocument::onCheckpointTimer);
@@ -367,7 +393,23 @@ void StudioDocument::setComposition(const Composition& c, const QString& label) 
 }
 
 void StudioDocument::loadSong(const Composition& c, const QString& label) {
+    const std::uint64_t before = versionKey(comp());
     setComposition(c, label);
+    if (versionKey(comp()) == before && versionKey(c) != before) return;  // refused: the song shown is still the same one
+    startSong();
+    emit songLoaded();
+}
+
+void StudioDocument::startSong() {
+    song_ = ++songs_;
+    songOf_[versionKey(comp())] = song_;
+}
+
+// A version that this session has not seen yet counts as one of the song shown.
+void StudioDocument::tellWhenOtherSong() {
+    const auto it = songOf_.find(versionKey(comp()));
+    if (it == songOf_.end() || it->second == song_) return;
+    song_ = it->second;
     emit songLoaded();
 }
 
@@ -425,9 +467,10 @@ void StudioDocument::undo() {
         }
         ok();
         emit changed();
+        tellWhenOtherSong();
         return;
     }
-    if (auto* c = history_.undo()) { comp_ = *c; dirty_ = true; ++legacySeq_; emit changed(); }
+    if (auto* c = history_.undo()) { comp_ = *c; dirty_ = true; ++legacySeq_; emit changed(); tellWhenOtherSong(); }
 }
 
 void StudioDocument::redo() {
@@ -441,9 +484,10 @@ void StudioDocument::redo() {
         }
         ok();
         emit changed();
+        tellWhenOtherSong();
         return;
     }
-    if (auto* c = history_.redo()) { comp_ = *c; dirty_ = true; ++legacySeq_; emit changed(); }
+    if (auto* c = history_.redo()) { comp_ = *c; dirty_ = true; ++legacySeq_; emit changed(); tellWhenOtherSong(); }
 }
 
 Status StudioDocument::save(const QString& path) {
@@ -468,6 +512,8 @@ Status StudioDocument::load(const QString& path) {
         QString why;
         if (!commitEdit(c.value(), tr("Open project %1").arg(QFileInfo(path).fileName()), &why) || !flushPending(&why))
             return Status::fail(lastErrorCode_.toStdString(), why.toStdString());
+        startSong();
+        emit songLoaded();
         return okStatus();
     }
     comp_ = c.value();
@@ -478,6 +524,7 @@ Status StudioDocument::load(const QString& path) {
     dirty_ = false;
     ++legacySeq_;
     emit changed();
+    startSong();
     emit projectOpened();  // MG-404
     return okStatus();
 }
@@ -495,7 +542,7 @@ bool StudioDocument::hasRecovery() const { return !ws_ && !journalPath_.isEmpty(
 Status StudioDocument::recover() {
     auto c = RecoveryJournal(journalPath_.toStdString()).recoverLatest();
     if (!c) return c.error();
-    setComposition(c.value(), "recovered from journal");
+    loadSong(c.value(), "recovered from journal");
     journalWritten_ = true;  // MG-345: the recovered journal is now this window's
     return okStatus();
 }
@@ -751,6 +798,7 @@ bool StudioDocument::restoreVersion(const QString& target, QString* error) {
     }
     ok();
     emit changed();
+    tellWhenOtherSong();
     return true;
 }
 
@@ -1018,6 +1066,7 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
     dirty_ = false;
     ok();
     emit changed();
+    startSong();
     emit projectOpened();  // MG-404
     return okStatus();
 }

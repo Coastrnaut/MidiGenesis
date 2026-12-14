@@ -23,6 +23,10 @@ std::vector<EngineBars> plannedEngineBars(const Document& plan, const std::strin
 // The record of the track, else the plan. nullopt: the record cannot be read.
 std::optional<std::vector<EngineBars>> engineBars(const Document& plan, const Composition& song, const Track& track);
 
+// True when the plan has no track of this name and no complete record stands in for it, as after a track was renamed: then nobody
+// knows which engine wrote its bars.
+bool planLost(const Document& plan, const Composition& song, const Track& track);
+
 // Keeps `bars` as the record of the track; without a record when the plan says the same.
 void setEngineBars(const Document& plan, Composition& song, const Track& track, const std::vector<EngineBars>& bars);
 

@@ -1,6 +1,7 @@
 // Song marks: the chords and the part roles of a song as marked text events in a MIDI file, so that a later import gets them
 // back (MG-1527, MG-1532). Opt-in on export; a file without marks is read exactly as before. Qt-free.
-//   "mg:chord {...}"          first track, at the chord's start: {"bass","length","notes","roman","root","symbol"}
+//   "mg:chord {...}"          first track, at the chord's start: {"bass","length","notes","roman","root","symbol"},
+//                             and "estimated":true for a chord that was guessed from the notes
 //   "mg:role <channel> <role>" part track, tick 0; the channel counts from 1
 #pragma once
 

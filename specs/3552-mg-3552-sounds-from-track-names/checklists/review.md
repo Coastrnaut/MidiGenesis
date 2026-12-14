@@ -31,6 +31,14 @@
 
 - [x] CHK010 Can "songs that name programs stay the same" be decided by comparing bytes? [Measurability, Spec §FR-006]
 
+## Questions added in the run of its own (2026-12-13)
+
+- [x] CHK011 Is it said what happens to the choice of a sound when two versions of a song are merged? [Gap, Coverage]
+- [x] CHK012 Is the precedence named when a file names programs for some tracks only and a drum track has none? [Clarity, Spec Edge Cases]
+- [x] CHK013 Are the remarks countable: one remark per opening, with the number of tracks? [Measurability, Spec FR-005]
+
 ## Notes
 
 Reviewed on 2026-12-13, each item against spec, plan and contracts. CHK003 was open at first: FR-001 now defines when a name counts as known. All others were met as written.
+
+Run of its own on 2026-12-13, every item from the start. CHK011 was open and is answered by amendment 001. All others are met.

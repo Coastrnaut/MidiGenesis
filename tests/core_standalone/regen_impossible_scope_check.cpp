@@ -97,6 +97,13 @@ int fullyLockedBarsAreRefused() {
     auto two = request(other, 0, 4);
     two.tracks.push_back(lead);
     RI_CHECK(refusalProblem(other, two, "rl1").empty());
+    // The same with a lock of the track itself; alone it has no others to name.
+    other = open;
+    other.tracks[0].locked = true;
+    const auto refused = edit::regenerateRegion(other, two);
+    const auto alone = edit::regenerateRegion(other, request(other, 0, 4));
+    RI_CHECK(!refused.ok() && refused.error().code == "regen.locked" && refused.error().message.find("leave this track out") != std::string::npos);
+    RI_CHECK(!alone.ok() && alone.error().message.find("leave this track out") == std::string::npos);
     return 0;
 }
 

@@ -1,10 +1,13 @@
 // MG-1526, MG-1527, MG-1532: what a song keeps when its MIDI file is exported and imported again. Modes:
 //   reexport  the second export equals the first one, byte for byte; a song with an empty track is stable from then on
+//   examples  the example songs of the repository: <folder> ...; first and second export are equal byte for byte
 //   chords    the chord marks come back as the same chords; damaged marks are left out and named; a foreign file has none
 //   roles     chords and part roles come back together
 //   ai_mark   the text of the AI mark is in the song's information
 #include "mg_test_main.h"
+#include <algorithm>
 #include <cstdio>
+#include <filesystem>
 #include <string>
 #include <vector>
 
@@ -79,7 +82,7 @@ ChordEvent chord(Tick start, Tick length, const std::string& symbol, const std::
     return e;
 }
 bool same(const ChordEvent& a, const ChordEvent& b) {
-    return a.start == b.start && a.duration == b.duration && a.symbol == b.symbol && a.roman == b.roman && a.root == b.root && a.bass == b.bass && a.pitchClasses == b.pitchClasses;
+    return a.start == b.start && a.duration == b.duration && a.symbol == b.symbol && a.roman == b.roman && a.root == b.root && a.bass == b.bass && a.pitchClasses == b.pitchClasses && a.estimated == b.estimated;
 }
 bool same(const std::vector<ChordEvent>& a, const std::vector<ChordEvent>& b) {
     if (a.size() != b.size()) return false;
@@ -127,6 +130,24 @@ int reexport() {
     return 0;
 }
 
+int examples(int count, char** folders) {
+    std::vector<std::string> paths;
+    for (int i = 0; i < count; ++i)
+        for (const auto& e : std::filesystem::directory_iterator(folders[i]))
+            if (e.path().extension() == ".mid") paths.push_back(e.path().string());
+    std::sort(paths.begin(), paths.end());
+    CHECK(paths.size() >= 8);
+    for (const std::string& path : paths) {
+        const auto song = midi::openSongFile(path);
+        CHECK(song.ok());
+        const Bytes first = exported(song.value().song);
+        if (exported(imported(first)) == first) continue;
+        std::fprintf(stderr, "the second export differs: %s\n", path.c_str());
+        return 1;
+    }
+    return 0;
+}
+
 int chords() {
     Composition c = fullSong();
     c.chords = someChords();
@@ -137,11 +158,16 @@ int chords() {
     CHECK(same(back.chords, c.chords));
     CHECK(report.droppedMeta == 0);
     CHECK(exported(back) == exported(c));  // the marks change nothing else
+    Composition guessed = c;
+    guessed.chords[1].estimated = true;
+    const Composition stillGuessed = imported(exported(guessed, true));
+    CHECK(same(stillGuessed.chords, guessed.chords) && stillGuessed.chords[1].estimated && !stillGuessed.chords[0].estimated);
 
     CHECK(imported(exported(c)).chords.empty());
     const std::string longName(65, 'C');
     const std::vector<std::string> damaged = {"no json", "{}", R"({"bass":-1,"length":480,"notes":[2],"roman":"","root":2,"symbol":")" + longName + "\"}", R"({"bass":-1,"length":0,"notes":[2],"roman":"","root":2,"symbol":"D"})",
                                               R"({"bass":-1,"length":480,"notes":[12],"roman":"","root":2,"symbol":"D"})",
+                                              R"({"bass":-1,"estimated":"yes","length":480,"notes":[2],"roman":"","root":2,"symbol":"D"})",
                                               R"({"bass":12,"length":480,"notes":[2],"roman":"","root":2,"symbol":"D"})"};
     auto file = midi::compositionToSmf(c);
     midi::addSongMarks(c, file);
@@ -237,7 +263,7 @@ int aiMark() {
 
 MG_TEST_MAIN_ARGS(midi_round_trip_check, int argc, char** argv) {
     const std::string mode = argc > 1 ? argv[1] : "";
-    const int failed = mode == "reexport" ? reexport() : mode == "chords" ? chords() : mode == "roles" ? roles() : mode == "ai_mark" ? aiMark() : 2;
+    const int failed = mode == "reexport" ? reexport() : mode == "examples" ? examples(argc - 2, argv + 2) : mode == "chords" ? chords() : mode == "roles" ? roles() : mode == "ai_mark" ? aiMark() : 2;
     if (failed == 0) std::printf("midi_round_trip_check %s: OK\n", mode.c_str());
     return failed;
 }
