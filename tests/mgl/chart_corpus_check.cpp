@@ -135,7 +135,7 @@ MG_TEST_MAIN_ARGS(chart_corpus_check, int argc, char** argv) {
     CC_CHECK(!corpusAllMatched(run));
     {
         const std::string table = corpusTableText(run);
-        CC_CHECK(table.rfind(std::string(kParityHeader) + "\traw_from\traw_first_pass\traw_first_pass_cause\n", 0) == 0);
+        CC_CHECK(table.rfind(std::string(kParityHeader) + "\traw_from\traw_first_pass\traw_first_pass_cause\tbuild_date_from\n", 0) == 0);
         std::size_t lines = 0;
         for (char c : table) lines += c == '\n';
         CC_CHECK(lines == 5);

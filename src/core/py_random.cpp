@@ -1,9 +1,9 @@
-// MG-929: see include/midigenesis/analysis/py_random.h.
-#include "midigenesis/analysis/py_random.h"
+// MG-929: see include/midigenesis/core/py_random.h (moved from analysis by the MG Chart module-edge fix).
+#include "midigenesis/core/py_random.h"
 
 #include <array>
 
-namespace mg::analysis::pyrandom {
+namespace mg::pyrandom {
 
 namespace {
 
@@ -174,4 +174,4 @@ std::uint64_t PyRandom::randbelow(std::uint64_t n) {
     return r;
 }
 
-}  // namespace mg::analysis::pyrandom
+}  // namespace mg::pyrandom
