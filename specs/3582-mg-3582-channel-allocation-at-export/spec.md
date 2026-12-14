@@ -92,7 +92,7 @@ Answered with documented, reversible defaults (build-1000 rules).
 - **FR-004**: A lane MUST keep its document channel when that is free or compatible; otherwise the order of the Clarifications applies.
 - **FR-005**: When the lanes do not fit the allowed ports, the plan MUST be refused with `export.channels.needs_ports`, naming the ports needed and the first lane that did not fit; it MUST NOT wrap.
 - **FR-006**: The export library MUST make one song per port from a plan: only that port's lanes, in song order, with planned channels, everything else unchanged.
-- **FR-007**: A lane MAY carry a source route (port >= 0, channel 0..15), saved only when set; with replay on, the plan MUST keep it exactly.
+- **FR-007**: A lane MAY carry a source route: both a port (>= 0) and a channel (0..15). It is saved only when set; a saved route with a missing or out-of-range part makes the song unreadable (`schema.range`), so half a route never exists. With replay on, the plan MUST keep it exactly.
 - **FR-008**: A planned channel MUST always be within 0..15, so the four-bit SMF channel equals the plan.
 
 ### Key Entities

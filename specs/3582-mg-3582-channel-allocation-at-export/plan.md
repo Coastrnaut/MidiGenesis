@@ -48,7 +48,7 @@ tests/core_standalone/lanes_check.cpp     section MG-3582
 
 ## Design
 
-1. **Model** (FR-007). `int sourcePort = -1; int sourceChannel = -1;` after `group`. JSON: `"source": {"port": p, "channel": c}` only when either is >= 0; on read, port >= 0 and channel 0..15 or the song is refused (`schema.range`).
+1. **Model** (FR-007). `int sourcePort = -1; int sourceChannel = -1;` after `group`. JSON: `"source": {"port": p, "channel": c}` only when both are set (a route is both or neither); on read, both present with port >= 0 and channel 0..15, or the song is refused (`schema.range`).
 2. **Compatibility** (FR-003). Lanes A and B: same program; controls equal as lists; no pair (a in A, b in B) with a.pitch == b.pitch and [a.start, a.start + max(dur,1)) overlapping [b.start, ...). A group on one channel is compatible with a lane when every member is.
 3. **Placement** (FR-001, FR-002, FR-004, FR-005). Ports grow on demand up to 32. For each lane in order (replayed lanes first): candidates = {9} for drums/percussion, else 0..15 without 9. Per port p from 0: (a) document channel if free; (b) first free candidate; (c) document channel if compatible; (d) first compatible candidate. First hit wins; otherwise next port. A replayed lane takes its source route as is (port grows to fit). After placement, ports used > allowed → `export.channels.needs_ports` with the count and the first lane placed on a port beyond the allowed ones (or the first replayed lane with a port beyond them).
 4. **Shares**: one line per lane that joined an occupied channel: `'<a>' and '<b>' share port <p+1> channel <c+1>`, labels from laneLabel.
