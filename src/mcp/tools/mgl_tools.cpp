@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "midigenesis/mcp/tool_registry.h"
+#include "midigenesis/mgl/chart_check.h"
 #include "midigenesis/mgl/diagnostic.h"
 #include "midigenesis/mgl/diagnostic_registry.h"
 #include "midigenesis/mgl/editor.h"
@@ -346,6 +347,40 @@ ToolOutcome runGrammar(const Json& args, ToolContext&) {
                         "/code");
 }
 
+// MG-3593 (design v2 F1): chart.check returns chart::checkJson, the same object as `studio chart check`.
+Json chartCheckOutputSchema() {
+    return Json::parse(R"js({"type":"object","additionalProperties":false,
+        "required":["schema","rules","timing","dialect","accepted","counts","range","findings","findings_total","summary"],"properties":{
+        "schema":{"type":"string","enum":["mg.chart.check/1"]},
+        "rules":{"type":"string","description":"check rules version (codes and severities)"},
+        "timing":{"type":"string","description":"expansion timing rules version"},
+        "dialect":{"type":"string","enum":["industrial","funk"]},
+        "accepted":{"type":"boolean","description":"true when there is no error finding"},
+        "counts":{"type":"object","additionalProperties":false,"required":["error","warning","note"],"properties":{
+            "error":{"type":"integer","minimum":0},"warning":{"type":"integer","minimum":0},"note":{"type":"integer","minimum":0}}},
+        "range":{"type":"string","enum":["assessed","partial","unassessed"],"description":"lane range check; unassessed without a lane manifest"},
+        "lane_manifest":{"type":"object","additionalProperties":false,"properties":{"version":{"type":"string"},"kit_revision":{"type":"string"}}},
+        "findings":{"type":"array","maxItems":500,"items":{"type":"object","additionalProperties":false,
+            "required":["code","severity","phase","line","col","end_col","message","excerpt"],"properties":{
+            "code":{"type":"string"},"severity":{"type":"string","enum":["error","warning","note"]},
+            "phase":{"type":"string","enum":["read","expand","check"]},
+            "line":{"type":"integer","minimum":0,"description":"from 1; 0 at song level"},
+            "col":{"type":"integer","minimum":0},"end_col":{"type":"integer","minimum":0},
+            "message":{"type":"string"},"excerpt":{"type":"string"}}}},
+        "findings_total":{"type":"integer","minimum":0},
+        "summary":{"type":"object","additionalProperties":false,"required":["patterns","sections","bars","lanes_used","finished"],"properties":{
+            "patterns":{"type":"integer","minimum":0},"sections":{"type":"integer","minimum":0},"bars":{"type":"integer","minimum":0},
+            "lanes_used":{"type":"array","items":{"type":"string"}},"finished":{"type":"boolean"}}}}})js").value();
+}
+
+ToolOutcome runChartCheck(const Json& args, ToolContext&) {
+    const auto dialect = chart::dialectFromName(args["dialect"].asString());
+    if (!dialect) return errorOutcome("chart.check.dialect: the dialect is industrial or funk", "/dialect");
+    ToolOutcome o;
+    o.structured = chart::checkJson(chart::checkChart(args["source"].asString(), *dialect));
+    return o;
+}
+
 }  // namespace
 
 void registerMglTools(ToolRegistry& r) {
@@ -436,6 +471,23 @@ void registerMglTools(ToolRegistry& r) {
     gr.sideEffect = SideEffect::ReadOnly;
     gr.handler = runGrammar;
     addBuiltin(r, std::move(gr));
+
+    ToolSpec ch;  // MG-3593 (design v2 F1)
+    ch.name = "chart.check";
+    ch.title = "Check MG Chart text";
+    ch.description = "Reads MG Chart text of one dialect (industrial or funk) and expands it with the builders' timing rules, then "
+                     "returns every located problem with a stable code, severity (error, warning, note), phase (read, expand, "
+                     "check), line and column span, plus counts, a short summary and accepted (no error). Lane range is "
+                     "unassessed until a lane manifest is supplied. The same result as `studio chart check`; reads no files and "
+                     "changes nothing.";
+    ch.inputSchema = Json::parse(R"js({"type":"object","additionalProperties":false,"required":["source","dialect"],"properties":{
+        "source":{"type":"string","minLength":1,"maxLength":262144,"description":"MG Chart text"},
+        "dialect":{"type":"string","enum":["industrial","funk"],"maxLength":10,"description":"the chart dialect"}}})js").value();
+    ch.outputSchema = chartCheckOutputSchema();
+    ch.capabilities = {"mgl.read"};
+    ch.sideEffect = SideEffect::ReadOnly;
+    ch.handler = runChartCheck;
+    addBuiltin(r, std::move(ch));
 }
 
 }  // namespace mg::mcp

@@ -6,6 +6,9 @@
 // Offline: no provider, no network; writes only the table. Contract: specs/3572-mg-3572-chart-parity/contracts/.
 // MG-3574: `studio chart manifest <industrial|funk> <delivered-dir> <replies-dir> --out <manifest.tsv>` and
 // `studio chart corpus <manifest.tsv>... --out <table.tsv>` (contracts in specs/3574-mg-3574-chart-corpus/contracts/).
+// MG-3593 (design v2 F1): `studio chart check <chart.txt> --dialect <industrial|funk>` returns chart::checkJson, the same
+// object as the MCP tool chart.check; `studio chart check-corpus <manifest.tsv>... --out <table.tsv>` checks the raw reply
+// and the effective source of every manifest row apart (specs/3593-mg-3593-chart-check/).
 // Registered by addChartCommands (studio_core.h, studio_commands.cpp).
 #include <string>
 
@@ -13,7 +16,9 @@
 
 #include "midigenesis/analysis/corpus.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/project.h"
 #include "midigenesis/midi/smf_canon.h"
+#include "midigenesis/mgl/chart_check.h"
 #include "midigenesis/mgl/chart_corpus.h"
 #include "midigenesis/mgl/chart_parity.h"
 
@@ -175,6 +180,91 @@ Result<Json> cmdCorpus(Invocation& inv) {
     return j;
 }
 
+Result<Json> cmdCheck(Invocation& inv) {
+    using R = Result<Json>;
+    const Json& args = inv.params["args"];
+    if (!args.isArray() || args.size() != 1 || !args.asArray()[0].isString() || args.asArray()[0].asString().empty())
+        return R::fail("studio.usage.chart", "give exactly one chart file: studio chart check <chart.txt> --dialect <industrial|funk>");
+    const auto dialect = chart::dialectFromName(inv.params["dialect"].asString());
+    if (!dialect) return R::fail("studio.usage.chart", "--dialect is industrial or funk");
+    const std::string path = args.asArray()[0].asString();
+    if (auto e = holdout(path)) return R(*e);
+    auto text = readText(path, 64u * 1024u * 1024u);
+    if (!text.ok()) return R::fail("studio.io.chart", "cannot read the chart: " + text.error().message);
+    return chart::checkJson(chart::checkChart(text.value(), *dialect));
+}
+
+Result<Json> cmdCheckCorpus(Invocation& inv) {
+    using R = Result<Json>;
+    const Json& args = inv.params["args"];
+    if (!args.isArray() || args.size() < 1)
+        return R::fail("studio.usage.chart", "studio chart check-corpus <manifest.tsv> [<manifest.tsv> ...] --out <table.tsv>");
+    for (const auto& a : args.asArray())
+        if (!a.isString() || a.asString().empty()) return R::fail("studio.usage.chart", "each manifest is a non-empty path");
+    if (!outGiven(inv)) return R::fail("studio.usage.chart", "--out <table.tsv> is required: the check table is always written to a file");
+    const std::string out = inv.params["out"].asString();
+    if (auto e = holdout(out)) return R(*e);
+    for (const auto& a : args.asArray())
+        if (auto e = holdout(a.asString())) return R(*e);
+    std::vector<chart::CorpusManifestRow> rows;
+    for (const auto& a : args.asArray()) {
+        auto part = chart::readCorpusManifest(a.asString());
+        if (!part.ok()) {
+            if (part.error().code == "chart.parity.manifest_io") return R::fail("studio.io.chart", part.error().message);
+            return R::fail("studio.parse.chart", part.error().message);
+        }
+        for (auto& r : part.value()) rows.push_back(std::move(r));
+    }
+    for (const auto& r : rows)  // every path of every row is checked before any chart is read
+        for (const auto& p : {r.row.rawReply, r.row.effectiveSource})
+            if (auto e = holdout(p)) return R(*e);
+    const auto run = chart::runCheckCorpus(rows);
+    auto w = inv.writeOutput(out, chart::checkCorpusTableText(run), "tsv");
+    if (!w.ok()) return R(w.error());
+    Json j = Json::object();
+    j["schema"] = "mg.chart.check-corpus/1";
+    j["rules"] = chart::kCheckRules;
+    j["timing"] = chart::kTimingRules;
+    j["totals"] = chart::checkCorpusTotalsJson(run);
+    j["table"] = pathToUtf8(pathFromUtf8(out).filename());
+    j["written"] = w.value();
+    return j;
+}
+
+CatalogInfo checkCatalog() {
+    CatalogInfo c;
+    c.params = schemaOf(R"json({"type": "object", "additionalProperties": false, "properties": {
+        "args": {"type": "array", "minItems": 1, "maxItems": 1, "items": {"type": "string", "minLength": 1, "maxLength": 4096}, "description": "the MG Chart text file"},
+        "dialect": {"type": "string", "enum": ["industrial", "funk"], "description": "required: the chart dialect"}}})json");
+    c.output = schemaOf(R"json({"type": "object", "required": ["schema", "rules", "timing", "dialect", "accepted", "counts", "range", "findings", "findings_total", "summary"], "properties": {
+        "schema": {"type": "string", "enum": ["mg.chart.check/1"]}, "rules": {"type": "string"}, "timing": {"type": "string"},
+        "dialect": {"type": "string", "enum": ["industrial", "funk"]}, "accepted": {"type": "boolean"}, "counts": {"type": "object"},
+        "range": {"type": "string", "enum": ["assessed", "partial", "unassessed"]}, "lane_manifest": {"type": "object"},
+        "findings": {"type": "array", "items": {"type": "object"}}, "findings_total": {"type": "integer", "minimum": 0}, "summary": {"type": "object"}}})json");
+    c.sideEffect = "read";
+    c.baseRevision = "none";
+    c.examples = {{{"studio", "chart", "check", "{outdir}/none.txt", "--json"}, 2, "without --dialect is studio.usage.chart"},
+                  {{"studio", "chart", "check", "{outdir}/none.txt", "--dialect", "funk", "--json"}, 3, "a missing chart is studio.io.chart"}};
+    return c;
+}
+
+CatalogInfo checkCorpusCatalog() {
+    CatalogInfo c;
+    c.params = schemaOf(R"json({"type": "object", "additionalProperties": false, "properties": {
+        "args": {"type": "array", "minItems": 1, "maxItems": 16, "items": {"type": "string", "minLength": 1, "maxLength": 4096}, "description": "one or more manifests written by studio chart manifest"},
+        "out": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "required: the check table to write"},
+        "overwrite": {"type": "boolean", "description": "replace an existing --out file"}}})json");
+    c.output = schemaOf(R"json({"type": "object", "required": ["schema", "rules", "timing", "totals", "table"], "properties": {
+        "schema": {"type": "string", "enum": ["mg.chart.check-corpus/1"]}, "rules": {"type": "string"}, "timing": {"type": "string"},
+        "totals": {"type": "object", "description": "industrial, industrial-001-014, industrial-015-200, funk, raw_from=source, all: songs, raw and source checked and accepted, raw_equals_source, error codes by songs"},
+        "table": {"type": "string"}, "written": {"type": "object"}}})json");
+    c.sideEffect = "read";
+    c.baseRevision = "none";
+    c.examples = {{{"studio", "chart", "check-corpus", "{outdir}/manifest.tsv", "--json"}, 2, "without --out is studio.usage.chart"},
+                  {{"studio", "chart", "check-corpus", "{outdir}/none.tsv", "--out", "{outdir}/check.tsv", "--json"}, 3, "a missing manifest is studio.io.chart"}};
+    return c;
+}
+
 CatalogInfo manifestCatalog() {
     CatalogInfo c;
     c.params = schemaOf(R"json({"type": "object", "additionalProperties": false, "properties": {
@@ -253,6 +343,18 @@ void addChartCommands(Registry& r) {
     corpus.catalog = corpusCatalog();
     corpus.songOptional = true;
     r.add(std::move(corpus));
+    CommandRow check{"chart check",
+                     "check one MG Chart text: every located problem with a stable code, severity and phase, and accepted (no error); the same result as the MCP tool chart.check",
+                     nullptr, false, {0, 1, 2, 3, 7}, cmdCheck};
+    check.catalog = checkCatalog();
+    check.songOptional = true;
+    r.add(std::move(check));
+    CommandRow checkCorpus{"chart check-corpus",
+                           "run chart check over one or more corpus manifests, raw reply and effective source apart, with totals per dialect, industrial 001-014 and raw_from=source apart",
+                           nullptr, false, {0, 1, 2, 3, 4, 7}, cmdCheckCorpus};
+    checkCorpus.catalog = checkCorpusCatalog();
+    checkCorpus.songOptional = true;
+    r.add(std::move(checkCorpus));
 }
 
 }  // namespace mg::studio
