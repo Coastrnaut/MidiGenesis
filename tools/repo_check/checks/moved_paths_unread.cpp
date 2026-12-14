@@ -101,10 +101,11 @@ std::string effectivePin(const fs::path& root, const std::string& rel) {
     if (!j || !j->isObject() || !(*j)["deviations"].isArray()) return "";
     const mg::Json* last = nullptr;
     for (const auto& d : (*j)["deviations"].asArray())
-        if (d.isObject() && d["code"].isObject()) last = &d;
+        if (d.isObject() && d.contains("code")) last = &d; // any `code` key, as accepted_code in seam_contract_frozen.cmake
     if (!last) return "";
     const mg::Json& fx = (*last)["fixture_reports_sha256"];
     if (!fx.isString() || !isSha(fx.asString())) return "";
+    if (!(*last)["code"].isObject()) return ""; // a non-object code map grants nothing
     const mg::Json& pin = (*last)["code"][rel];
     return pin.isString() && isSha(pin.asString()) ? pin.asString() : "";
 }
@@ -386,6 +387,10 @@ void selfTest(Cases& c, const Context&) {
         t.remove("src/analysis/metric_pitch.cpp");
         contract(deviation(body, true) + ", " + deviation("newer measure code\n", true));
         c.expect("frozen-exception-stale-pin-fails", runOn(t).contains(defect4));
+        contract(deviation(body, true) + ", {\"code\": null, \"fixture_reports_sha256\": \"" + fx + "\"}");
+        const Outcome nullCode = runOn(t);
+        c.expect("frozen-exception-later-null-code-grants-nothing",
+                 nullCode.exit == kExitDefects && nullCode.contains(defect4) && !nullCode.contains("ALLOWED"));
         contract(deviation(body, false));
         c.expect("frozen-exception-pin-without-fixture-hash-fails", runOn(t).contains(defect4));
         t.remove(kExceptionContract);
