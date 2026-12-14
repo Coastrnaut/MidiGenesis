@@ -1,7 +1,7 @@
 # MG-1418 cli.song_from_source: `midigenesis song-from-source` builds a song from an 8-bar source and a section plan;
 # --no-transitions leaves out the planned fills and pickups only (AC-2 reachable). Exit code decides (FATAL_ERROR on
 # failure). Written, not run (owner direction 2026-12-12).
-#   1. an 8-bar source from `midigenesis generate --bars 8`, a three-section plan with a fill and a pickup join;
+#   1. an 8-bar source from `midigenesis generate --form classical_aba --bars 8` (MG-1395: at least one bar per section), a three-section plan with a fill and a pickup join;
 #   2. the build exits 0, writes a project of 24 bars and says transitions=on; the same build twice is byte-identical;
 #   3. with --no-transitions it exits 0, says transitions=off and names each join left out; the two songs differ;
 #   4. a plan whose bars are not whole sources or a plan file that is not a sections object exits 5;
@@ -22,15 +22,15 @@ macro(fail msg)
     math(EXPR _failures "${_failures} + 1")
 endmacro()
 
-execute_process(COMMAND "${EXE}" generate --preset pop --seed 11 --bars 8 --out "${WORK}/source.mid" --project "${WORK}/source.mgproj"
+execute_process(COMMAND "${EXE}" generate --preset pop --seed 11 --form classical_aba --bars 8 --out "${WORK}/source.mid" --project "${WORK}/source.mgproj"
                 OUTPUT_QUIET ERROR_QUIET RESULT_VARIABLE _rs)
 if(NOT _rs EQUAL 0)
     message(FATAL_ERROR "song_from_source: could not make the 8-bar source (exit ${_rs})")
 endif()
 file(WRITE "${WORK}/plan.json" [=[{"preset": "pop", "seed": 3, "sections": [
-  {"label": "intro", "type": "intro", "bars": 8, "energy": 0.4, "roles": ["Drums", "Bass", "Piano"], "carries_source": true},
-  {"label": "verse", "type": "verse", "bars": 8, "energy": 0.6, "roles": ["Drums", "Bass", "Piano", "Lead"], "transition_in": "fill"},
-  {"label": "chorus", "type": "chorus", "bars": 8, "energy": 0.9, "roles": ["Drums", "Bass", "Piano", "Lead"], "transition_in": "pickup"}]}]=])
+  {"label": "intro", "type": "intro", "bars": 8, "energy": 0.4, "roles": ["drums", "bass", "piano"], "carries_source": true},
+  {"label": "verse", "type": "verse", "bars": 8, "energy": 0.6, "roles": ["drums", "bass", "piano", "lead"], "transition_in": "fill"},
+  {"label": "chorus", "type": "chorus", "bars": 8, "energy": 0.9, "roles": ["drums", "bass", "piano", "lead"], "transition_in": "pickup"}]}]=])
 
 foreach(_n a b)
     execute_process(COMMAND "${EXE}" song-from-source "${WORK}/source.mgproj" --plan "${WORK}/plan.json" --out "${WORK}/${_n}.mgproj"
@@ -63,7 +63,7 @@ else()
     endif()
 endif()
 
-file(WRITE "${WORK}/bad_bars.json" [=[{"sections": [{"label": "a", "bars": 0, "roles": ["Bass"]}]}]=])
+file(WRITE "${WORK}/bad_bars.json" [=[{"sections": [{"label": "a", "bars": 0, "roles": ["bass"]}]}]=])
 file(WRITE "${WORK}/bad_shape.json" [=[{"plan": []}]=])
 foreach(_bad bad_bars bad_shape)
     execute_process(COMMAND "${EXE}" song-from-source "${WORK}/source.mgproj" --plan "${WORK}/${_bad}.json" --out "${WORK}/${_bad}.mgproj"
@@ -91,13 +91,13 @@ endforeach()
 
 # 6. MG-3497 plan keys: a 7/8 source with "additive_groups" [3, 2, 2] and "hats_per_unit" 2 builds; hats_per_unit on
 #    the 4/4 source, a group that is not a whole number, or 5 hats per unit exit 5.
-execute_process(COMMAND "${EXE}" generate --preset pop --seed 11 --bars 8 --meter 7/8 --out "${WORK}/source78.mid"
+execute_process(COMMAND "${EXE}" generate --preset pop --seed 11 --form classical_aba --bars 8 --meter 7/8 --out "${WORK}/source78.mid"
                 --project "${WORK}/source78.mgproj" OUTPUT_QUIET ERROR_QUIET RESULT_VARIABLE _r78)
 file(WRITE "${WORK}/plan78.json" [=[{"seed": 2, "additive_groups": [3, 2, 2], "hats_per_unit": 2, "sections": [
-  {"label": "a", "type": "verse", "bars": 8, "energy": 0.6, "roles": ["Drums", "Bass"], "carries_source": true}]}]=])
-file(WRITE "${WORK}/plan44_hats.json" [=[{"hats_per_unit": 2, "sections": [{"label": "a", "type": "verse", "bars": 8, "roles": ["Drums"]}]}]=])
-file(WRITE "${WORK}/plan78_bad_group.json" [=[{"additive_groups": [3, 2.5, 2], "sections": [{"label": "a", "type": "verse", "bars": 8, "roles": ["Drums"]}]}]=])
-file(WRITE "${WORK}/plan78_bad_hats.json" [=[{"additive_groups": [3, 2, 2], "hats_per_unit": 5, "sections": [{"label": "a", "type": "verse", "bars": 8, "roles": ["Drums"]}]}]=])
+  {"label": "a", "type": "verse", "bars": 8, "energy": 0.6, "roles": ["drums", "bass"], "carries_source": true}]}]=])
+file(WRITE "${WORK}/plan44_hats.json" [=[{"hats_per_unit": 2, "sections": [{"label": "a", "type": "verse", "bars": 8, "roles": ["drums"]}]}]=])
+file(WRITE "${WORK}/plan78_bad_group.json" [=[{"additive_groups": [3, 2.5, 2], "sections": [{"label": "a", "type": "verse", "bars": 8, "roles": ["drums"]}]}]=])
+file(WRITE "${WORK}/plan78_bad_hats.json" [=[{"additive_groups": [3, 2, 2], "hats_per_unit": 5, "sections": [{"label": "a", "type": "verse", "bars": 8, "roles": ["drums"]}]}]=])
 if(NOT _r78 EQUAL 0)
     fail("6: could not make the 7/8 source (exit ${_r78})")
 else()

@@ -92,7 +92,8 @@ ps_check("stems.json has no lane report" _layout STREQUAL "industrial-26")
 execute_process(COMMAND "${CLI}" export song.mgproj --dir . --name score --no-audio WORKING_DIRECTORY "${WORK}" RESULT_VARIABLE _rc OUTPUT_QUIET ERROR_QUIET)
 ps_check("the score was not made" _rc EQUAL 0)
 lanes(0 "notes=5" export score/score.musicxml --layout industrial-26 --out from-score.mid)
-file(WRITE "${WORK}/packed.mxl" "PK")
+string(ASCII 80 75 3 4 _zip_signature)  # PK\x03\x04, the first bytes of every .mxl (a zip archive)
+file(WRITE "${WORK}/packed.mxl" "${_zip_signature} an archive")
 lanes(4 "musicxml" export packed.mxl --layout industrial-26 --out no.mid)
 
 # Refusals write nothing.

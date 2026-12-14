@@ -24,7 +24,9 @@ endfunction()
 
 set(body "{\"chords\":[],\"key\":{\"scale\":\"major\",\"tonic\":0},\"keyChanges\":[],\"metadata\":{},\"motifs\":[],\"nextId\":20,\"schema\":\"midigenesis.composition\",\"schemaVersion\":1,\"sections\":[],\"seed\":1,\"time\":{\"meters\":[{\"bar\":0,\"denominator\":4,\"numerator\":4}],\"ppq\":480,\"tempos\":[{\"microsPerQuarter\":500000,\"tick\":0}]},\"title\":\"Loop\",\"tracks\":[{\"channel\":0,\"controls\":[],\"engine\":\"\",\"id\":10,\"locked\":false,\"muted\":false,\"name\":\"Lead\",\"notes\":[[1,0,480,60,90,0,false,\"\"],[2,1920,480,62,90,0,false,\"\"],[3,3840,480,64,90,0,false,\"\"],[4,5760,1920,120,90,0,false,\"\"]],\"program\":0,\"role\":\"lead\",\"solo\":false}]}")
 string(SHA256 sha "${body}")
-file(WRITE "${WORK}/song.mgproj" "{\"contentSha256\":\"${sha}\",\"format\":\"midigenesis.project\",\"formatVersion\":1}\n${body}\n")
+# file(WRITE) writes CRLF on Windows, which breaks the body hash; file(CONFIGURE) keeps LF and adds the final newline.
+set(_ps_text "{\"contentSha256\":\"${sha}\",\"format\":\"midigenesis.project\",\"formatVersion\":1}\n${body}")
+file(CONFIGURE OUTPUT "${WORK}/song.mgproj" CONTENT "@_ps_text@" @ONLY NEWLINE_STYLE UNIX)
 file(SHA256 "${WORK}/song.mgproj" before)
 
 # Bar 3 with one bar before it, three passes: 4 s, then twice 2 s.

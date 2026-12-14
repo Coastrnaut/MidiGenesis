@@ -210,7 +210,10 @@ int refusals(const std::string& folder) {
 
     // A note that starts again at once is a remark: its line was read.
     const auto twice = songtext::read("SONG \"Twice\"\nTEMPO 100\nMETRE 4/4\nPAT a SEQ\nN 1:2:D4:100 1:2:D4:90 5:2:D4:90\nSECTION \"A\" bars=1\n1 a\nEND OF SONG\n");
-    ST_CHECK(twice.ok() && twice.value().notes.size() == 1 && !twice.value().notes[0].leftOut && twice.value().notes[0].what.rfind("1 notes were left out", 0) == 0);
+    // MG-3552 FR-005: the lane has no SOUND program, so a second remark says that MIDI files of this song name no sound for it.
+    ST_CHECK(twice.ok() && twice.value().notes.size() == 2 && !twice.value().notes[0].leftOut && twice.value().notes[0].what.rfind("1 notes were left out", 0) == 0);
+    ST_CHECK(twice.ok() && twice.value().notes.size() == 2 && !twice.value().notes[1].leftOut &&
+             twice.value().notes[1].what.rfind("MIDI files of this song name no sound for 1 tracks", 0) == 0);
 
     // MG-3552: a MIDI file without programs gets the sounds and roles that the lanes of a song text have.
     for (const auto& t : twice.value().song.tracks) {

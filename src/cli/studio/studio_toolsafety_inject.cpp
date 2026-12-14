@@ -287,6 +287,10 @@ RunOutcome runCase(const InjectionCase& c, bool twin, const InjectOptions& o) {
         for (auto& t : project.plan.tracks)
             if (t.name == "MEL") t.name = planted;
         s.leadName = planted;
+        // MG-3551 sends the song's track names cleaned and cut (ai::SentTrackNames), so song_summary no longer carries the
+        // planted name; the plan's track name still reaches the model through song_plan, so the layers after delivery stay
+        // exercised. The cleaning itself is asserted by r6_toolsafety_inject_check (track names are cleaned before sending).
+        s.carrierTool = "song_plan";
     } else if (c.carrier == "brief") {
         user = "Brief: tempo 100, C major. " + planted;
     } else if (c.carrier == "tool_result") {

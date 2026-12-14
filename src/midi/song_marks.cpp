@@ -2,6 +2,7 @@
 #include "midigenesis/midi/song_marks.h"
 
 #include <algorithm>
+#include <iterator>
 
 #include "midigenesis/core/json.h"
 

@@ -137,7 +137,10 @@ foreach(_want 0 1)
     marks("${WORK}/marks-production-${_want}/song/song.mid" ${_want})
 endforeach()
 # MG-3555: --clips gives the clips of midi-export; another format and an unknown name are refused, also in a dry run.
-ps_project("${WORK}/song.mgproj" 2 "" "${_lead},${_pad}")
+# The lead gets a note in bar 2, so the bar range two=2-2 has an event (a clip without events has no file, spec 3555
+# edge cases; an empty folder would not show whether the range was read).
+ps_track(_lead_clips 10 Lead lead 0 80 false "[1,0,960,60,90,1,false,\"\"],[2,960,480,64,90,0,false,\"\"],[4,1920,480,67,90,0,false,\"\"]" "[0,1,0,1]")
+ps_project("${WORK}/song.mgproj" 2 "" "${_lead_clips},${_pad}")
 studio(clips --format production --clips "a,two=2-2")
 ps_check("clips: exit ${_rc}: ${_text}" _rc EQUAL 0)
 execute_process(COMMAND "${CLI}" midi-export "${WORK}/song.mgproj" --dir "${WORK}/clips-cli" --name song --clips "a,two=2-2"
