@@ -12,7 +12,8 @@
 #             Out of the gate; CI and on demand (`ctest --preset <family>-release`, or `ctest -L ^full$`).
 #   unlisted  a governance.* or docs.* name that is on none of the lists below. tests/tiers.cmake refuses it at
 #             configure: add it to MG_GATE_GOVERNANCE or MG_GATE_DOCS (product guard), or to a history or full list.
-# Lookup order: the gate lists, then history, then full. Plain names and plain prefixes only (no patterns).
+# Lookup order: the gate lists, then history, then full. governance.* and docs.* names are exact names only, so every
+# new one needs an explicit decision; other tests use plain names and plain prefixes (no patterns).
 # Script mode: cmake -DNAMES=<file> -P tests/gate_scope.cmake prints `<gate|history|full|unlisted>\t<name>` per line.
 if(CMAKE_SCRIPT_MODE_FILE)
     cmake_minimum_required(VERSION 3.25)
@@ -75,26 +76,52 @@ set(MG_GATE_HISTORY_DOCS
     round5_research_negative prompt_kit_ab_mg625 prompt_kit_ab_negative songwriter_guide_ab_mg628
     songwriter_guide_ab_negative r6_validity_summary r7_track_b_runbook)
 
-# --- full: governance.* that test the process and experiment tools (prefixes after "governance.") -------------
-set(MG_GATE_FULL_GOVERNANCE_PREFIXES
-    gate_ r6_gate_ job_run build_token temp_ cmake_script_policy r6_tooling_portable r7_cmake_scripts_portable
-    r7_repo_check_portable r6_repo_check_ repo_check_helpers r6_no_python_tooling r8_no_python_selftest r6_ledger_cpp_
-    r6_mg_ledger_ ledger_validator ledger_batch ledger_crash_safety r6_stats_ r7_stats_ r6_journal_ r6_runner
-    r7_runner_parity r6_operator_ r6_oracle_stats_parity r6_oracle_metric_family_parity r6_reproduce_ r6_pipeline_
-    r6_release_ r6_bundle_ r6_lineage_ r6_selfcheck_ r6_tables_ r6_theory_reference r6_corpus_loader r6_critique_
-    r6_cleanroom_ r6_drift_ r6_multiverse r6_mtmm_stats r6_construct_stats r6_family_holm_once r6_multiplicity_
-    r6_fuzz_oracle_selftest r7_harness_mutation_driver r8_test_select_ r8_disposable_candidate r8_candidate_checks_
-    r8_native_fixture_faults r8_serial_locks_b r8_test_temp_reset r6_experiment_ r6_agent_slot_ r6_owner_tools_cmake
-    r6_perf_runner_cmake r7_experiment_scripts r7_equivalence_report r8_stats_oracle_coverage sbom distribution
-    qt_attribution r7_thin_wrappers r7_residual_python lab_bin_drop)
+# --- full: governance.* that test the process and experiment tools (exact names after "governance.") --------
+set(MG_GATE_FULL_DOCS "")
+set(MG_GATE_FULL_GOVERNANCE
+    build_token cmake_script_policy cmake_script_policy_selftest distribution gate_core_step_dropped_list
+    gate_core_step_dropped_list_selftest gate_family_parity gate_preset_family_manifest gate_unknown_option
+    gate_waiver job_run lab_bin_drop ledger_batch ledger_crash_safety ledger_validator qt_attribution
+    r6_agent_slot_cmake r6_agent_slot_refusals r6_bundle_canonical r6_bundle_verify r6_bundle_volatile_split
+    r6_cleanroom_compare r6_cleanroom_planted_diff r6_construct_stats r6_corpus_loader r6_critique_stored_corpus
+    r6_critique_validation_set r6_drift_clean r6_drift_planted r6_drift_unmarked r6_experiment_scaffold
+    r6_experiment_script_lint r6_family_holm_once r6_fuzz_oracle_selftest r6_gate_known_flaky r6_gate_redact_home
+    r6_gate_workflow_manifest_equal r6_gate_workflow_resume r6_journal_atomic r6_journal_kill_points
+    r6_journal_kill_points_2 r6_journal_kill_points_3 r6_journal_kill_points_4 r6_journal_kill_points_5
+    r6_journal_kill_points_6 r6_journal_kill_points_7 r6_journal_kill_points_8 r6_journal_reference
+    r6_journal_resume r6_journal_torn_record r6_ledger_cpp_bind_diff r6_ledger_cpp_bind_start_failure
+    r6_ledger_cpp_evidence_diff r6_ledger_cpp_lint_diff r6_ledger_cpp_negative r6_ledger_cpp_record_diff
+    r6_ledger_cpp_roundtrip r6_ledger_cpp_set_diff r6_ledger_cpp_validate_diff r6_lineage_chain r6_lineage_check
+    r6_lineage_prov_schema r6_mg_ledger_commands r6_mtmm_stats r6_multiplicity_claim_families
+    r6_multiplicity_registry r6_multiplicity_unregistered_refused r6_multiverse r6_no_python_tooling
+    r6_no_python_tooling_selftest r6_operator_clock r6_operator_exit_codes r6_operator_replay_detects
+    r6_operator_replay_identity r6_operator_skills_commands r6_operator_skills_cover r6_operator_skills_lint
+    r6_operator_transcript_chain r6_operator_transcript_dirty r6_operator_transcript_redaction
+    r6_operator_transcript_schema r6_operator_wrapper_schema r6_operator_wrapper_table
+    r6_oracle_metric_family_parity r6_oracle_stats_parity r6_owner_tools_cmake r6_perf_runner_cmake
+    r6_pipeline_not_run r6_pipeline_order r6_pipeline_plan r6_pipeline_reuse r6_release_complete r6_release_reuse
+    r6_release_verify r6_repo_check_batch_parity r6_repo_check_helpers r6_reproduce_planted_difference
+    r6_reproduce_rebuilds r6_reproduce_timing_tolerated r6_reproduce_wrong_build r6_runner r6_runner_bin_root
+    r6_runner_method_gate r6_runner_null_report r6_runner_raw_p_only r6_runner_refuses_changed_hash
+    r6_runner_refuses_unvalidated_method r6_runner_wrong_build r6_selfcheck_planted r6_selfcheck_postflight
+    r6_selfcheck_preflight r6_stats_cluster_bootstrap_sim r6_stats_effects r6_stats_parity r6_stats_parity_native
+    r6_stats_power r6_stats_reference_values r6_stats_tost r6_tables_all_outcomes r6_tables_deterministic
+    r6_tables_render r6_theory_reference r6_theory_reference_selftest r6_tooling_portable
+    r6_tooling_portable_selftest r7_cmake_scripts_portable r7_equivalence_report r7_experiment_scripts
+    r7_harness_mutation_driver r7_repo_check_portable r7_residual_python r7_runner_parity r7_stats_binding
+    r7_stats_no_std_distributions r7_thin_wrappers r8_candidate_checks_data r8_candidate_checks_selftest
+    r8_disposable_candidate r8_native_fixture_faults r8_no_python_selftest r8_serial_locks_b
+    r8_stats_oracle_coverage r8_stats_oracle_coverage_selftest r8_test_select_fixture r8_test_select_selftest
+    r8_test_temp_reset repo_check_helpers_shard2 repo_check_helpers_shard3 sbom temp_cleanup temp_cleanup_selftest
+    temp_leak temp_leak_extended temp_leak_selftest)
 
 # --- full: other tests (plain prefixes of the whole name, and single names) ------------------------------------
-# research and experiment tooling (mg_evidence), the operator, studio-client and kill-census families, and the
-# stats and research oracles. Each slow single test took a minute or more in the 12-12 gate (MG-1000 run
+# research and experiment tooling (mg_evidence), the operator and studio-client families, and the stats and research
+# oracles. The kill census (cli.r6_studio_script_kill_census and its shards _2.._4, MG-697/MG-1200) stays in the gate:
+# it is the live-process workspace save and recovery guard, and each shard runs other authored scripts. Each slow single test took a minute or more in the 12-12 gate (MG-1000 run
 # 20261212T172615Z).
 set(MG_GATE_FULL_PREFIXES
-    evidence. research. cli.operator_ cli.r6_operator_ cli.studio_client_cli_parity cli.r6_studio_client_
-    cli.r6_studio_script_kill_census)
+    evidence. research. cli.operator_ cli.r6_operator_ cli.studio_client_cli_parity cli.r6_studio_client_)
 set(MG_GATE_FULL_TESTS
     oracle.theory_parity oracle.stats_bootstrap_mc oracle.stats_methods_contract oracle.study_statistics
     oracle.validity_statistics oracle.rng_reference
@@ -167,19 +194,18 @@ function(mg_gate_scope name out)
         if(family STREQUAL "governance")
             set(gate_list MG_GATE_GOVERNANCE)
             set(history_list MG_GATE_HISTORY_GOVERNANCE)
-            set(full_prefixes ${MG_GATE_FULL_GOVERNANCE_PREFIXES})
+            set(full_list MG_GATE_FULL_GOVERNANCE)
         else()
             set(gate_list MG_GATE_DOCS)
             set(history_list MG_GATE_HISTORY_DOCS)
-            set(full_prefixes "")
+            set(full_list MG_GATE_FULL_DOCS)
         endif()
         if(rest IN_LIST ${gate_list})
             set(scope "")
         elseif(rest IN_LIST ${history_list})
             set(scope history)
         else()
-            _mg_gate_scope_starts(tool "${rest}" ${full_prefixes})
-            if(tool)
+            if(rest IN_LIST ${full_list})
                 set(scope full)
             else()
                 set(scope unlisted)

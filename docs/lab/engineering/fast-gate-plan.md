@@ -11,7 +11,8 @@ Default steps: `configure`, `build-release`, `test-product`.
 - `test-product` runs `ctest --preset <family>-product --repeat until-pass:2 -j 24`. The `<family>-product` test
   presets are the Release suite without the labels `history` and `full` (and without `tier_extended`, as before).
 - The earlier six steps stay available:
-  - workflow: `cmake --workflow --preset gate-full`;
+  - workflow: `cmake --workflow --preset gate-full`, or `gate-full-extended` (the same six steps with test-extended,
+    the MG-1014 extended tier, right after test-release);
   - script: `-DGATE_STEPS=configure,build-release,test-release,core-configure,core-build-release,core-test-release`.
 - Run the gate on the Ninja family: `-DGATE_PRESET_FAMILY=windows-msvc-ninja`. Its build goes through sccache. The
   Visual Studio family has no compiler cache: tonight's VS `build-release` took 948 s after a large change.
@@ -22,10 +23,14 @@ Default steps: `configure`, `build-release`, `test-product`.
 its existing deferred configure pass.
 
 - Every test outside governance.* and docs.* is in the gate. The exceptions are the full prefixes and single names
-  listed in the file. A new product test is therefore a gate test by default.
-- governance.* and docs.* tests are on explicit lists: gate (`MG_GATE_GOVERNANCE`, `MG_GATE_DOCS`), history, or full.
-  The configure step refuses a governance or docs test that is on none of them (`tiers: <name>: a governance or docs
-  test on no list ...`). A new check therefore cannot drop out of the gate silently: its author picks the list.
+  listed in the file (evidence., research., the cli operator and studio-client families, six oracles and seven slow
+  single tests). A new product test is therefore a gate test by default.
+- governance.* and docs.* tests are on exact-name lists only: gate (`MG_GATE_GOVERNANCE`, `MG_GATE_DOCS`), history
+  (`MG_GATE_HISTORY_*`) or full (`MG_GATE_FULL_GOVERNANCE`, `MG_GATE_FULL_DOCS`). There are no prefixes for them, so a
+  new name such as `governance.r6_bundle_new_check` matches nothing even though listed names start the same way. The
+  configure step refuses a governance or docs test on no list (`tiers: <name>: a governance or docs test on no list
+  ...`). A new check therefore cannot drop out of the gate silently: its author picks the list. build.tiers plants
+  such names (T12, T13) and expects the refusal.
 - Lookup order: the gate lists, then history, then full. Plain names and plain prefixes only, no patterns.
 
 Counts are from `ctest -N` of a configured tree at the branch head: 2801 registered tests, 2659 of them in the Release
@@ -33,15 +38,19 @@ suite.
 
 | Scope | Release suite | What |
 |---|---|---|
-| gate (no label) | 2148 | product guards |
-| `full` | 345 (+142 tier_extended) | useful, slow, or tests of the research and process tools |
+| gate (no label) | 2152 | product guards |
+| `full` | 341 (+142 tier_extended) | useful, slow, or tests of the research and process tools |
 | `history` | 166 | history and process governance |
 
-### Gate: 2148 tests
+### Gate: 2152 tests
 
 - Product groups, whole: core, unit, regression, policy, perf, cli (all but the full families below), mcp, mgl, midi,
   export, backlog, fullsong, catalog, ux, usability, gui, workspace, studio and Qt offscreen `test_*`, build, listen,
   daw, release and the rest. The MIDI/MGL goldens are in these groups.
+- The kill census, all four tests: cli.r6_studio_script_kill_census and _2, _3, _4 (MG-697, sharded by MG-1200). It
+  is the live-process workspace save and recovery guard: seeded process kills at line boundaries and inside the commit
+  transaction, all-or-nothing on main. The shards split the 24 authored scripts by song (1-6, 7-12, 13-18, 19-24), so
+  one shard alone misses the other scripts' cases; all four stay.
 - The product oracles, which are C++ and CMake oracles of product behaviour: oracle.production_midi(_negative,
   _fixture), smf_contract, smf_reader_selftest, export_bundle, cli_bundle, lock_contract, tempo_map,
   theory_contract, theory_entry_boundary(*), song_fit, metric_calibration, metric_families,
@@ -61,13 +70,12 @@ suite.
   - The full list is MG_GATE_GOVERNANCE in tests/gate_scope.cmake.
 - 34 docs tests: the user-facing guides and references (MG_GATE_DOCS).
 
-### Full (CI and on demand): 345 tests in the Release suite
+### Full (CI and on demand): 341 tests in the Release suite
 
 - evidence.* and research.*: the experiment pipeline (mg_evidence) and the research checks.
 - Six oracles, by name: oracle.theory_parity (263-560 s), plus the stats and research oracles stats_bootstrap_mc,
   stats_methods_contract, study_statistics, validity_statistics and rng_reference.
-- cli.*: the operator and replay families, the studio-client parity and client families, the kill-census family,
-  and six slow single tests (60 s or more), plus ne6.reserve_last_2u.
+- cli.*: the operator and replay families, the studio-client parity and client families, and six slow single tests (60 s or more), plus ne6.reserve_last_2u.
 - governance.* that test the process and experiment tools: the gate, build-token and job-run tooling, ledger tool
   parity and ledger stress (ledger_batch, ledger_crash_safety), repo_check helpers, the stats, journal, runner,
   operator, reproduce, pipeline, release, bundle, lineage and selfcheck tools, the experiment Python policy
@@ -124,7 +132,8 @@ release candidate.
     `linux-gcc-product`, `linux-clang-product` and `macos-appleclang-product`. Each inherits its `-release` preset
     and excludes the label `^(tier_extended|history|full)$`.
   - New presets named `gate-full`: a configure preset that inherits `gate` and fixes MG_GATE_STEPS to the six steps,
-    a matching test preset, and a workflow preset.
+    a matching test preset, and a workflow preset. `gate-full-extended` does the same with test-extended after
+    test-release.
   - The `gate` descriptions name the new default steps.
 - `cmake/gate.cmake`:
   - `_GATE_DEFAULT_STEPS` is `configure build-release test-product`; with GATE_EXTENDED it is
@@ -132,7 +141,11 @@ release candidate.
   - test-product is added to the known steps, the test-step regex, the -j 24 rule, the Ninja msvc_env wrap and the
     waiver inventory. The waiver manifest's inventory hash falls back to test-product-inventory.txt.
 - `tools/repo_check/checks/gate_evidence.cpp`: a manifest with a test-product step needs configure, build-release and
-  test-product (`ctest --preset windows-msvc-product`). Older manifests are checked as before.
+  test-product (`ctest --preset windows-msvc-product`). Older manifests are checked as before. A test-product step
+  narrowed with `-R` or `-E` (for example through GATE_TEST_REGEX) is refused: a fast-gate record needs the whole
+  product suite. The self-test plants that case ("fast gate narrowed").
+- `tests/cmake/tiers_test.cmake` (build.tiers): the planted projects use listed governance and docs names and check
+  the history and full labels; T12 and T13 plant unlisted names and expect the configure refusal.
 - Tests that pin the default steps: `tests/r6/gate_workflow` (default-step-commands.txt, resume_test.cmake, the
   fixture README) and `tests/governance/portability/cmake_scripts_portable_test.cmake`.
 
@@ -161,13 +174,13 @@ cli.r6_studio_analyze_seams_block 59. All 40 are out of the gate.
 
 ## Estimate for the new gate
 
-- test-product: 2964 sec*proc on tonight's per-test times and 3887 on 12-12's, with the longest test 54-89 s.
-  Tonight's run reached about 10 sec*proc per wall second and 12-12's about 13, so test-product takes about
-  4.5-6.5 min. That is a quarter to a third of tonight's 1120 s and 12-12's 2016 s.
+- test-product: 3294 sec*proc on tonight's per-test times and 4193 on 12-12's (the four kill-census tests add about
+  305-330 of that), with the longest test 54-90 s. Tonight's run reached about 10 sec*proc per wall second and 12-12's
+  about 13, so test-product takes about 5.5-7 min. That is a quarter to a third of tonight's 1120 s and 12-12's 2016 s.
 - configure: about 25 s on an existing tree. A first Ninja configure of the gate worktree takes longer.
 - build-release: depends on the change and the cache. 1-2 min for a small change with a warm sccache. The first Ninja
   gate in the gate worktree fills the cache, so expect up to about 16 min that one time (tonight's VS full build: 948 s).
-- Total: about 7-10 min for a normal gate with a warm cache, and up to about 23 min for a cold one. Both are under 30.
+- Total: about 8-11 min for a normal gate with a warm cache, and up to about 24 min for a cold one. Both are under 30.
 
 ## Risks
 

@@ -1,23 +1,25 @@
 # Fast gate scope: every registered test, classified
 
-Made at 50acfca4b from `ctest -N` of a configured windows-msvc-ninja tree, run through the test token: 2801 registered
+Made on feat/fast-gate (review round 3) from `ctest -N` of a configured windows-msvc-ninja tree, run through the test token: 2801 registered
 tests, the tier_extended ones included. Classifier: tests/gate_scope.cmake, run as
 `cmake -DNAMES=<names> -P tests/gate_scope.cmake`. The labels the configure applied agree with it.
-`ctest --preset windows-msvc-ninja-product -N` lists 2149 tests: 2148 gate tests plus 1 fixture setup
-(governance.r8_test_temp_reset) that ctest adds for them. No governance or docs name is unlisted.
+`ctest --preset windows-msvc-ninja-product -N` lists 2153 tests: 2152 gate tests plus 1 fixture setup
+(governance.r8_test_temp_reset) that ctest adds for them. No governance or docs name is unlisted. governance.* and
+docs.* names are matched as exact names only (no prefixes); the kill census (cli.r6_studio_script_kill_census and
+_2.._4) is in the gate.
 
 | Scope | All registered | In the Release suite (no tier_extended) |
 |---|---|---|
-| gate | 2148 | 2148 |
-| full | 487 | 345 |
+| gate | 2152 | 2152 |
+| full | 483 | 341 |
 | history | 166 | 166 |
 
 Release-suite time per scope, from the per-test times of two gates (sec*proc under -j 24):
 
 | Gate run | gate tests | gate sec*proc | longest gate test | out of gate sec*proc |
 |---|---|---|---|---|
-| MG-1000 20261214T192936Z (tonight) | 2122 timed | 2964 | governance.r7_skills_executables 54 s | 8211 |
-| MG-1000 20261212T172615Z | 1862 timed | 3887 | governance.r7_skills_executables 89 s | 14136 |
+| MG-1000 20261214T192936Z (tonight) | 2125 timed | 3294 | cli.r6_studio_script_kill_census_2 90 s | 7880 |
+| MG-1000 20261212T172615Z | 1865 timed | 4193 | governance.r7_skills_executables 89 s | 13830 |
 
 ## history (166)
 
@@ -188,7 +190,7 @@ Release-suite time per scope, from the per-test times of two gates (sec*proc und
 - governance.test_audit_complete
 - governance.test_audit_selftest
 
-## full (487)
+## full (483)
 
 The 142 tier_extended tests (research.r6_e*, research.r7_equiv_*, and similar) are full too; they were already outside the gate.
 
@@ -203,10 +205,6 @@ The 142 tier_extended tests (research.r6_e*, research.r7_equiv_*, and similar) a
 - cli.r6_studio_catalog_sufficiency
 - cli.r6_studio_client_cli_parity
 - cli.r6_studio_client_smoke
-- cli.r6_studio_script_kill_census
-- cli.r6_studio_script_kill_census_2
-- cli.r6_studio_script_kill_census_3
-- cli.r6_studio_script_kill_census_4
 - cli.r7_plan_set
 - cli.r7_theory_fixtures_generate
 - cli.r8_explicit_inputs

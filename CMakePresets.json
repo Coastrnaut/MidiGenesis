@@ -133,6 +133,16 @@
       }
     },
     {
+      "name": "gate-full-extended",
+      "inherits": "gate",
+      "displayName": "Gate driver, the six-step gate plus the extended tier",
+      "description": "Owner decision 96 (2026-12-14): gate-full with the step test-extended (the extended test tier of MG-1014) right after test-release.",
+      "binaryDir": "${sourceDir}/build/gate-full-extended",
+      "cacheVariables": {
+        "MG_GATE_STEPS": "configure,build-release,test-release,test-extended,core-configure,core-build-release,core-test-release"
+      }
+    },
+    {
       "name": "linux-base",
       "hidden": true,
       "displayName": "Linux x64 base (MG-983)",
@@ -884,6 +894,12 @@
       "displayName": "Gate steps, the six-step gate"
     },
     {
+      "name": "gate-full-extended",
+      "inherits": "gate",
+      "configurePreset": "gate-full-extended",
+      "displayName": "Gate steps, the six-step gate plus the extended tier"
+    },
+    {
       "name": "linux-gcc-debug",
       "configurePreset": "linux-gcc",
       "configuration": "Debug",
@@ -1103,6 +1119,20 @@
     }
   ],
   "workflowPresets": [
+    {
+      "name": "gate-full-extended",
+      "displayName": "Gate, six steps plus test-extended after test-release",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "gate-full-extended"
+        },
+        {
+          "type": "test",
+          "name": "gate-full-extended"
+        }
+      ]
+    },
     {
       "name": "gate-full",
       "displayName": "Gate, six steps: configure, Release build and tests, core configure, core Release build and tests",
