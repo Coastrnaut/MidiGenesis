@@ -25,14 +25,21 @@ PY, CPP = WORK / "py", WORK / "cpp"
 VERBS = {"fold": ("write", ["cards", "fold"]), "check": ("check", ["cards", "check"]),
          "summary": ("summary-check", ["cards", "check", "--summary-only"])}
 fails, steps = [], 0
+# MG-1112 moved the metric cards out of docs/; the old evidence.py still renders them at its own path. Each root holds them
+# where its program reads them, and the compared file names use CARDS for either folder.
+NEW_CARDS = "tests/resources/generated/engineering/rounds/round6/metric-cards"
+
+
+def cards(root):
+    return EV.METRIC_CARDS if root == PY else NEW_CARDS
 
 
 def files(root):
     out = {}
-    for base in (EV.VALIDITY_DIR, EV.METRIC_CARDS):
+    for base in (EV.VALIDITY_DIR, cards(root)):
         for p in sorted((root / base).rglob("*")):
             if p.is_file():
-                out[p.relative_to(root).as_posix()] = p.read_bytes().replace(b"\r\n", b"\n")
+                out[p.relative_to(root).as_posix().replace(cards(root), "CARDS")] = p.read_bytes().replace(b"\r\n", b"\n")
     s = root / EV.VALIDITY_SUMMARY
     out["summary"] = s.read_bytes() if s.is_file() else None
     out["tmp"] = sorted(p.name for p in (root / "out").glob("validity-check-*")) if (root / "out").is_dir() else []
@@ -54,6 +61,9 @@ def step(name, verb, change=None, expect=None, studio=True, code_only=False):
     pout = pout[:pout.rfind("}\n") + 2] if prc == 0 else ""
     r = subprocess.run([EXE, *words, "--root", str(CPP), *extra], capture_output=True, timeout=900)
     cout, cerr = r.stdout.decode("utf-8"), r.stderr.decode("utf-8")
+    pout = pout.replace(EV.METRIC_CARDS, "CARDS")  # only the cards folder differs (MG-1112); every other byte is compared
+    cout, cerr = cout.replace(NEW_CARDS, "CARDS"), cerr.replace(NEW_CARDS, "CARDS")
+    err = io.StringIO(err.getvalue().replace(EV.METRIC_CARDS, "CARDS"))
     same_err = code_only or prc == 0 or err.getvalue() == cerr
     if prc != r.returncode or pout != cout or not same_err:
         fails.append(f"{name}: exit {r.returncode} vs {prc}\n--- python\n{pout}{err.getvalue()}--- mg_evidence\n{cout}{cerr}")
@@ -70,7 +80,7 @@ def plant(eid, outcome, side, **kw):
 
 def edit(rel, old, new):
     def change(root):
-        p = root / rel
+        p = root / rel.replace("{cards}", cards(root))
         p.write_bytes(p.read_bytes().replace(old, new, 1))
     return change
 
@@ -79,7 +89,7 @@ shutil.rmtree(WORK, ignore_errors=True)
 for root in (PY, CPP):
     (root / freeze.EXPERIMENTS).parent.mkdir(parents=True)
     shutil.copyfile(REPO / freeze.EXPERIMENTS, root / freeze.EXPERIMENTS)
-    shutil.copytree(REPO / EV.METRIC_CARDS, root / EV.METRIC_CARDS)
+    shutil.copytree(REPO / NEW_CARDS, root / cards(root))
 ids = [c["id"] for c in EV.card_render(PY, Path(STUDIO))["cards"]]
 a, b, c3, d4, e5 = ids[:5]
 step("needs studio", "fold", studio=None, expect="needs --studio")
@@ -107,10 +117,10 @@ step("check planted", "check", expect='"outcome": "ok"')
 step("summary planted", "summary", studio=None, expect='"ok"')
 step("edited result", "check", edit(f"{EV.RESULTS}/E-41/result.json", b"planted | contrary", b"edited by hand"), '"broken"')
 step("restored result", "check", edit(f"{EV.RESULTS}/E-41/result.json", b"edited by hand", b"planted | contrary"), '"ok"')
-step("edited page", "check", edit(f"{EV.METRIC_CARDS}/{a}.md", b"| holds |", b"| fails |"), '"stale"')
-step("restored page", "check", edit(f"{EV.METRIC_CARDS}/{a}.md", b"| fails |", b"| holds |"), '"ok"')
-step("extra page", "check", lambda r: (r / EV.METRIC_CARDS / "zz-extra.md").write_text("x\n"), "not a rendered page")
-step("extra page removed", "check", lambda r: (r / EV.METRIC_CARDS / "zz-extra.md").unlink(), '"ok"')
+step("edited page", "check", edit("{cards}/" + f"{a}.md", b"| holds |", b"| fails |"), '"stale"')
+step("restored page", "check", edit("{cards}/" + f"{a}.md", b"| fails |", b"| holds |"), '"ok"')
+step("extra page", "check", lambda r: (r / cards(r) / "zz-extra.md").write_text("x\n"), "not a rendered page")
+step("extra page removed", "check", lambda r: (r / cards(r) / "zz-extra.md").unlink(), '"ok"')
 step("changed side", "check", edit(f"{EV.RESULTS}/E-44/matrix.json", b"24", b"25"), "changed since the fold")
 step("edited card-results", "check", edit(f"{EV.VALIDITY_DIR}/E-41.json", b"holds", b"fails"), "differs from the index")
 step("stale summary", "summary", edit(EV.VALIDITY_SUMMARY, b"Counts: failing ", b"Counts: failing 9"), '"stale"', studio=None)
@@ -131,7 +141,7 @@ step("check refused state", "check", expect='"ok"')
 ONLY = WORK / "cpp-only"
 (ONLY / freeze.EXPERIMENTS).parent.mkdir(parents=True)
 shutil.copyfile(REPO / freeze.EXPERIMENTS, ONLY / freeze.EXPERIMENTS)
-shutil.copytree(REPO / EV.METRIC_CARDS, ONLY / EV.METRIC_CARDS)
+shutil.copytree(REPO / NEW_CARDS, ONLY / NEW_CARDS)
 
 
 def cpp_only(name, change, expect, absent=None):
