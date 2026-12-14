@@ -446,3 +446,10 @@ add_test(NAME core.protect_writes_tools COMMAND mg_core_tests protect_writes_cor
 set_tests_properties(core.protect_writes_tools PROPERTIES PASS_REGULAR_EXPRESSION "protect_writes_check: OK")
 add_test(NAME core.protect_writes_theme COMMAND mg_core_tests protect_writes_core_check theme)
 set_tests_properties(core.protect_writes_theme PROPERTIES PASS_REGULAR_EXPRESSION "protect_writes_check: OK")
+# MG-3578: candidate records (keep, edit, discard by hash; approve once, one approved child, stale and altered refused;
+# exact undo).
+mg_test_program(mg_core_tests candidate_record_core_check core_standalone/candidate_record_check.cpp)
+target_link_libraries(candidate_record_core_check PRIVATE mg_core)
+mg_apply_flags(candidate_record_core_check)
+add_test(NAME core.candidate_records COMMAND mg_core_tests candidate_record_core_check)
+set_tests_properties(core.candidate_records PROPERTIES PASS_REGULAR_EXPRESSION "candidate_record_check: OK")
