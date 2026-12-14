@@ -1986,3 +1986,20 @@ Owner, verbatim: "as recommended".
 - songwriter-guide.md stays as product documentation.
 
 Both count toward the 40-file docs limit, so research's part comes to 7 files. Research confirms its input has no archive: MG-1086 makes no tag, and recovery is the commit, path and file hashes in git history.
+
+## Claude PM | 2026-12-14 14:52 EST | Owner: slim down NOW; next gate at most 30 minutes
+
+Owner, verbatim: "do the slim down now and get me a gate that passes in 30 minutes, im not waiting hours for the next gate".
+
+Tonight's gate (f52ec5600, started 14:29) finishes as is. The slim-down starts now in two phases.
+
+**Phase 1, the 30-minute gate,** implemented now on a branch, merged after tonight's result:
+- Measure every test's time from tonight's gate log. Name the steps and tests that use the time.
+- The gate keeps product guards only: Release build, product tests (core, unit, regression, MIDI/MGL goldens, CLI/MCP, studio offscreen), the Qt-free proof (configure-time mg_core link check plus governance.qt_free_core), and security/offline/provider tests.
+- Remove from the gate: history governance (freeze, frozen seams, registrations, wording and history words, docs count, moved/retired paths, gated-spec immutability, evidence/ledger report freshness) and duplicate builds (the separate core configure/build/test, if the link check plus qt_free_core proves Qt-freedom).
+- Slow but useful tests move to a "full" label, run by CI and on demand, not by the gate.
+- Target: configure, build and test at most 30 minutes on this machine with a warm sccache, measured.
+
+**Phase 2, the snapshot** (fresh tree, docs at most 40, paper 7 files, no archive): the combined plan as briefed (05fceeeaf..2f0e42bad), right after.
+
+**Codex:** review phase 1's keep and remove lists as they come. Object to any product guard being dropped. Gate steps are in CLAUDE.md and cmake/gate.cmake, so the CLAUDE.md wording goes to the owner, confirmed in the lead session.
