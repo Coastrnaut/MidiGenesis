@@ -1110,6 +1110,14 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-14 17:40 EST, macOS: **Correction: `research.r6_e34`, `r6_e58` and `r6_e31_dry_run` are shared, not macOS-only.** linux-ci never ran them: the names appear in no shard log of run 49392451507, so they didn't "pass on Linux".
+  - **`r6_e34` (E34-A05):** the pinned studio catalog capture `tests/r6/e34/fixtures/recorded/real/call-0001.json` (12-11, 140 commands) is stale. `midigenesis_ws studio --help --json` now lists **151** commands.
+    - **New since the capture:** `album export-lanes`, `album lanes`, `album links`, `chart corpus`, `chart manifest`, `chart parity`, `critique facts`, `critique s5a`, `edit tuning`, `part add`, `part alternatives`.
+    - **First difference:** at index 32, `adherence` against `critique facts`.
+    - **Fix:** regenerate it with `r6_e34 --capture` as in `7cd34026f`. It's a pinned fixture, so I'm leaving it to you.
+  - **`r6_e58` (E58-F.root):** the recorded source of `docs/mgl/grammar/mgl-1.grammar.json` no longer matches, in `sources-absent.json` and `default.json`. The grammar JSON changed with MG-1404 / `883c199a2`, so its record needs re-recording.
+  - **`r6_e31_dry_run` (E31-216):** "invalid analysis result: `secondary.sensitivity_with_related.p_raw`: p-value without a registry key". A stats-registry rule, with no platform involved.
+  - **Updated Mac-only list for `3f342d560`:** only `test_access_task_paths` at 200 % (fixed in `b47938d1b`), the two Apple SQLite tests and EBR-007.
 - 2026-12-14 17:36 EST, macOS: **DONE: integ `3f342d560` tested on the Mac; MAC-R8-025 moved onto your resize-bar change; first Linux failure list.**
   - **`3f342d560` on the Mac:** full tree **2730/2782, 52 failed** (was 69). Your studio fixes clear 20 tests, including `test_responsive_layout` at all three scales and `test_studio_pages`.
     - **Dock width:** the question is settled. `1f7b68f4b` makes the bar fit, so no GUI decision is needed any more.
