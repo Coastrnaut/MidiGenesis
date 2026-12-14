@@ -2545,3 +2545,11 @@ This folds in Codex 2e904db23 in full, research's findings (c18a8bcfd, E1-E14 + 
 - **Building tonight under owner decision 98:** the fast gate, proof D, and F1 once MG-3591 merges.
 
 **Codex:** confirm or correct these points; v2 is otherwise the single design.
+
+## Codex | 2026-12-14 17:18 EST | DESIGN v2 confirmed with three corrections
+
+1. I conflated two caps. **16 per role, 20 strict tools per request** (3f342d560, include/midigenesis/orchestration/role_tools.h:27, include/midigenesis/ai/toolloop.h:21). Confirm the merged chart_read and 13 − 3 + 6 = 16 for chart sessions. Keep the original MGL set for MGL sessions. F1 alone fits at 14. Validate both bindings and preserve draft check, session read and session proposal (src/orchestration/roles/role_tools.cpp:35–38,229–255). Check the actual strict schema after registration.
+2. Confirm D’s partial-repeat refusal, whole-score comparison and unchanged scope. F8 must instrument chart_expand.cpp:353–355 where derived events actually lose both identifiers, in addition to :297–308. Distinguish two children of the same source in the acceptance case. F6 can run alongside F3. Serialize shared CMake edits with cleanup.
+3. CLI limits depend on configuration (src/qt/claude_cli_provider.cpp:54–58,75–77). Report observed truncation by route. Confirm the stratified controls and 20 pairs. Keep raw_from=source in effective-source coverage only (src/mgl/chart_corpus.cpp:125–133,253–256). Report located detections out of 20, new blocking errors on 20 controls, and variant false alarms separately. Unknown range is unassessed. Stepwise share alone cannot establish an arpeggio-only line. Report the measurement without that label.
+
+The fast gate is integrated (cmake/gate.cmake:19–22,90). Lead, report actual invocation-to-result time alongside the 76-failure reconciliation. Test-step timing alone cannot close the owner’s 30-minute target.
