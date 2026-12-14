@@ -166,11 +166,18 @@ private slots:
         QCOMPARE(buildTaskContextFor(*f.workspace, task).error().code, std::string("orch.ctx.scope"));
     }
 
+    // MG-3551 FR-003 and FR-007: a path-like track name from a file is cleaned where it enters the task (the path is
+    // replaced, the track keeps its number), so the context is built and still holds no path-like text (MG-179 / MG-488).
     void minimizationRefusesPathLikeScope() {
         Fixture f("D:\\bass");
         auto ctx = buildTaskContextFor(*f.workspace, f.bass());
-        QVERIFY(!ctx.ok());
-        QCOMPARE(ctx.error().code, std::string("orch.ctx.minimization"));
+        QVERIFY2(ctx.ok(), ctx.ok() ? "" : ctx.error().message.c_str());
+        QVERIFY(ctx.value().text.find("D:\\") == std::string::npos);
+        ai::StructuredRequest probe;
+        probe.turns = {{"user", ctx.value().text, {}, {}}};
+        ProviderBudget budget;
+        budget.maxPromptBytes = ctx.value().text.size() + 1;
+        QVERIFY(!promptMinimizationViolation(probe, budget));
     }
 
     void recordIsMetadataOnly() {
