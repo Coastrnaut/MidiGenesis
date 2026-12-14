@@ -445,10 +445,11 @@ void registerGeneratorTools(ToolRegistry& r) {
                 Json s = runInputSchema(strategyIdSchema(), true, true);
                 s["properties"]["follow_chords"] =
                     parse(R"js({"type":"boolean","description":"run a lead engine in chord-following mode (MG-1539; default false)"})js");
+                // start and duration are ticks, bounded by the piano roll's tick domain 0..2^40 (kMaxTick, MG-408).
                 s["properties"]["shape_notes"] = parse(R"js({"type":"array","minItems":1,"maxItems":4096,"description":
                   "notes of an existing part for an expression strategy (ex_*) to shape; pitches never change (MG-1536)",
                   "items":{"type":"object","required":["start","duration","pitch"],"additionalProperties":false,"properties":{
-                  "start":{"type":"integer","minimum":0},"duration":{"type":"integer","minimum":1},
+                  "start":{"type":"integer","minimum":0,"maximum":1099511627776},"duration":{"type":"integer","minimum":1,"maximum":1099511627776},
                   "pitch":{"type":"integer","minimum":0,"maximum":127},"velocity":{"type":"integer","minimum":1,"maximum":127}}}})js");
                 s["properties"]["controls"] = parse(R"js({"type":"object","additionalProperties":false,"description":
                   "with shape_notes: also return the strategy's tempo map, sustain pedal (CC64) and expression (CC11) (MG-1536; default off)",
