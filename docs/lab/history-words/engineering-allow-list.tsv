@@ -33,6 +33,7 @@ name	core.r7_note_identity	check-name
 name	governance.r6_studio_action_audit	check-name
 name	governance.r6_studio_catalog_docs	check-name
 name	no_round_wording	check-name
+name	r6_studio_catalog_check	check-name
 name	round-wording	check-name
 name	round_wording	check-name
 file	cmake/integration_review_legacy_schema.txt	kept-name
