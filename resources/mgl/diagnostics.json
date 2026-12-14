@@ -210,6 +210,51 @@
       "unreachable": "internal value-parse result; every caller wraps it in a stage code (bad_beat, bad_duration, bad_pitch, schema.*)"
     },
     {
+      "code": "mgl.clone.not_used",
+      "hint": "never",
+      "rule": "clone checks",
+      "severity": "error",
+      "stage": "clone",
+      "template": "track '{x}' does not play theme '{x}' in section '{x}'; nothing was changed",
+      "unreachable": "raised by the clone-a-theme-for-one-cell call (MG-3577), not by plan input; protect_writes_check covers it"
+    },
+    {
+      "code": "mgl.clone.unknown_section",
+      "hint": "never",
+      "rule": "clone checks",
+      "severity": "error",
+      "stage": "clone",
+      "template": "the plan has no section '{x}'",
+      "unreachable": "raised by the clone-a-theme-for-one-cell call (MG-3577), not by plan input; protect_writes_check covers it"
+    },
+    {
+      "code": "mgl.clone.unknown_theme",
+      "hint": "never",
+      "rule": "clone checks",
+      "severity": "error",
+      "stage": "clone",
+      "template": "the plan has no theme '{x}'",
+      "unreachable": "raised by the clone-a-theme-for-one-cell call (MG-3577), not by plan input; protect_writes_check covers it"
+    },
+    {
+      "code": "mgl.clone.unknown_track",
+      "hint": "never",
+      "rule": "clone checks",
+      "severity": "error",
+      "stage": "clone",
+      "template": "the plan has no track '{x}'",
+      "unreachable": "raised by the clone-a-theme-for-one-cell call (MG-3577), not by plan input; protect_writes_check covers it"
+    },
+    {
+      "code": "mgl.clone.via_phrase",
+      "hint": "never",
+      "rule": "clone checks",
+      "severity": "error",
+      "stage": "clone",
+      "template": "track '{x}' plays theme '{x}' in section '{x}' through phrase '{x}'; give that cell its own phrase first. Nothing was changed",
+      "unreachable": "raised by the clone-a-theme-for-one-cell call (MG-3577), not by plan input; protect_writes_check covers it"
+    },
+    {
       "code": "mgl.compile.clipped",
       "hint": "sometimes",
       "rule": "compile checks",
@@ -2247,6 +2292,6 @@
       "unreachable": "needs a workspace project to apply the transaction against; the census only loads transaction JSON"
     }
   ],
-  "count": 233,
+  "count": 238,
   "schema": "midigenesis.mgl.diagnostics.v1"
 }
