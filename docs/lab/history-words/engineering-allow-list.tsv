@@ -26,6 +26,9 @@ folder	specs/	gated-spec
 folder	tests/governance/repo_structure/round_wording/	this-inventory
 folder	tests/governance/repo_structure/round_wording_check/	this-inventory
 folder	tests/resources/generated/engineering/rounds/	dated-record
+name	core.r7_note_identity	check-name
+name	governance.r6_studio_action_audit	check-name
+name	governance.r6_studio_catalog_docs	check-name
 name	no_round_wording	check-name
 name	round-wording	check-name
 name	round_wording	check-name
