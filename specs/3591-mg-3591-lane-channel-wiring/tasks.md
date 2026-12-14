@@ -36,7 +36,7 @@
 
 ## Phase 7: Polish
 
-- [ ] T014 Update the CLI command catalogue and MCP schemas for the new options (regenerated, not hand-edited) and audit rows in tests/test-audit.tsv
+- [x] T014 Update the CLI command catalogue and MCP schemas for the new options (regenerated, not hand-edited) and audit rows in tests/test-audit.tsv
 - [ ] T015 Targeted tests of quickstart, `^(governance|docs)\.`, and the touched export, midi, mcp, cli, gui areas; ask the lead to rerun `studio chart corpus` (400/400 must hold)
 
 ## Dependencies
