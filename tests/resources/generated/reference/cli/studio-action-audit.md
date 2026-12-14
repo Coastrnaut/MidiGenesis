@@ -9,7 +9,7 @@ Coverage: `studio` (a studio command does it headless), `planned` (the Round 6 f
 | Section | Rows | Coverage |
 |---|---|---|
 | ia | 135 | none 95, planned 15, studio 25 |
-| legacy | 55 | legacy 30, planned 13, studio 12 |
+| legacy | 70 | legacy 45, planned 13, studio 12 |
 | mcp | 83 | mcp 67, planned 6, studio 10 |
 | experiments | 18 | planned 1, studio 17 |
 
@@ -163,18 +163,29 @@ None.
 
 | Program | Command | Coverage | Command, feature or reason |
 |---|---|---|---|
+| midigenesis | additive-compare | legacy | research or listening tool of the legacy CLI; stays available, not for the experiment runs |
 | midigenesis | adherence | studio | adherence |
 | midigenesis | aliases | legacy | read-only listing of engines, presets, prompt aliases or strategies; stays available |
 | midigenesis | analyze | planned | R6-069 |
-| midigenesis | av | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for Round 6 experiments |
+| midigenesis | av | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
+| midigenesis | bass-lag | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | batch | studio | run |
-| midigenesis | campaign | legacy | research or listening tool of the legacy CLI; stays available, not for Round 6 experiments |
+| midigenesis | beat-feel | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
+| midigenesis | campaign | legacy | research or listening tool of the legacy CLI; stays available, not for the experiment runs |
 | midigenesis | catalog | legacy | read-only listing of engines, presets, prompt aliases or strategies; stays available |
 | midigenesis | export | planned | R6-069 |
 | midigenesis | generate | studio | song create |
-| midigenesis | judge flip | legacy | research or listening tool of the legacy CLI; stays available, not for Round 6 experiments |
-| midigenesis | listen package | legacy | research or listening tool of the legacy CLI; stays available, not for Round 6 experiments |
-| midigenesis | listen rank | legacy | research or listening tool of the legacy CLI; stays available, not for Round 6 experiments |
+| midigenesis | harmonize | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
+| midigenesis | judge flip | legacy | research or listening tool of the legacy CLI; stays available, not for the experiment runs |
+| midigenesis | lanes check | legacy | DAW lane layout files of the legacy CLI (list, show, check, copy, change, and export a song onto the lanes); the studio commands album lanes and album export-lanes cover an album's layout |
+| midigenesis | lanes copy | legacy | DAW lane layout files of the legacy CLI (list, show, check, copy, change, and export a song onto the lanes); the studio commands album lanes and album export-lanes cover an album's layout |
+| midigenesis | lanes export | legacy | DAW lane layout files of the legacy CLI (list, show, check, copy, change, and export a song onto the lanes); the studio commands album lanes and album export-lanes cover an album's layout |
+| midigenesis | lanes list | legacy | DAW lane layout files of the legacy CLI (list, show, check, copy, change, and export a song onto the lanes); the studio commands album lanes and album export-lanes cover an album's layout |
+| midigenesis | lanes remove | legacy | DAW lane layout files of the legacy CLI (list, show, check, copy, change, and export a song onto the lanes); the studio commands album lanes and album export-lanes cover an album's layout |
+| midigenesis | lanes set | legacy | DAW lane layout files of the legacy CLI (list, show, check, copy, change, and export a song onto the lanes); the studio commands album lanes and album export-lanes cover an album's layout |
+| midigenesis | lanes show | legacy | DAW lane layout files of the legacy CLI (list, show, check, copy, change, and export a song onto the lanes); the studio commands album lanes and album export-lanes cover an album's layout |
+| midigenesis | listen package | legacy | research or listening tool of the legacy CLI; stays available, not for the experiment runs |
+| midigenesis | listen rank | legacy | research or listening tool of the legacy CLI; stays available, not for the experiment runs |
 | midigenesis | mgl compile | studio | plan apply |
 | midigenesis | mgl decompile | legacy | MGL file tool of the legacy CLI; the studio plan commands cover lint, diff and apply |
 | midigenesis | mgl format | legacy | MGL file tool of the legacy CLI; the studio plan commands cover lint, diff and apply |
@@ -186,11 +197,15 @@ None.
 | midigenesis | midi-export | planned | R6-069 |
 | midigenesis | pipeline | studio | run |
 | midigenesis | presets | legacy | read-only listing of engines, presets, prompt aliases or strategies; stays available |
-| midigenesis | preview | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for Round 6 experiments |
+| midigenesis | preview | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | render | planned | R6-069 |
-| midigenesis | reproduce | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for Round 6 experiments |
+| midigenesis | reproduce | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
+| midigenesis | restyle | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
+| midigenesis | score-check | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
+| midigenesis | shape | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
+| midigenesis | song-from-source | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | strategies | legacy | read-only listing of engines, presets, prompt aliases or strategies; stays available |
-| midigenesis | validate | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for Round 6 experiments |
+| midigenesis | validate | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis_ws | album add-track | planned | R6-069 |
 | midigenesis_ws | album check | planned | R6-069 |
 | midigenesis_ws | album export | planned | R6-069 |
