@@ -274,8 +274,7 @@ std::vector<std::string> archivedRowProblems(const Value& doc, const fs::path& r
         if (auto it = headState.find(id); it != headState.end() && it->second != "pass") {
             errs.push_back(id + ": archived row, but the committed ledger at HEAD holds it as " +
                            (it->second.empty() ? std::string("?") : it->second) +
-                           " (a reopened feature is never archived again)");
-            continue;
+                           ", not pass (an open or reopened feature is never archived)");
         }
         std::string w;
         auto full = res.fullRow(*src, id, w);

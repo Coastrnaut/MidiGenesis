@@ -4,7 +4,9 @@
 # stubs and prints the before/after comparison, the archived features' spec folders are deleted, and validate, backlog,
 # the generated views, premerge and lint still accept the ledger. Planted stubs (state, revision, name, unknown id,
 # pending at the parent, reused id, extra field, missing or unknown pointer, unknown kind) are refused, restore and a
-# reopen bring the full row back, and bind/record/set/wording refuse an archived row. The repository ledger is never
+# reopen bring the full row back, bind/record/set/wording/note/real/extend refuse an archived row, repath,
+# spec-history and spec-lifecycle read an archived row's full row, compact refuses an unknown --keep id, and a stub that
+# the committed ledger at HEAD holds open is refused. The repository ledger is never
 # read or written. CMake only (portable rule).
 #   -DMG_LEDGER=<mg_ledger> -DSCRATCH=<dir>
 cmake_minimum_required(VERSION 3.28)
@@ -316,6 +318,7 @@ string(JSON PJ SET "${CL}" features ${I140} "{\"id\": \"MG-140\", \"name\": \"De
 _ar_planted(pending_at_parent "MG-140: archived row does not match its full row at")
 string(FIND "${out}" "state pending at the parent, not pass" _pp)
 _sh_check("planted pending_at_parent: names the parent state" NOT _pp EQUAL -1)
+_sh_has("planted pending_at_parent: HEAD holds it open" "MG-140: archived row, but the committed ledger at HEAD holds it as pending, not pass")
 string(JSON PJ SET "${CL}" archived_from commit "\"${GATED}\"")
 _ar_planted(unknown_at_parent "MG-137: archived row cannot be verified (MG-137 is not in the ledger at")
 string(JSON PJ SET "${CL}" features ${I139} "{\"id\": \"MG-138\", \"name\": \"Beta\", \"kind\": \"archived\", \"state\": \"pass\", \"source_revision\": \"${GATED}\"}")
@@ -339,6 +342,6 @@ _sh_commit("${R}" "MG-139 reopened")
 _ar_plant(rearchived "${CL}")
 _ar_run("${R}" "${PL}" validate)
 _sh_check("planted rearchived: validate exit 1" rc EQUAL 1)
-_sh_has("planted rearchived: refused" "MG-139: archived row, but the committed ledger at HEAD holds it as pending")
+_sh_has("planted rearchived: refused" "MG-139: archived row, but the committed ledger at HEAD holds it as pending, not pass")
 
 _sh_finish()
