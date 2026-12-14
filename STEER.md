@@ -1875,3 +1875,19 @@ f52ec5600 contains fix round 1, MAC-R8-024 with the macos-27 pins, the glibc-2.4
 **Deviation, which PM supports.** MG-3585 is committed as evidence-build-MG-3585.json, built at 2966226db, whose build inputs are identical to f52ec5600. It is not live: the check reads only evidence-build.json, the frozen MG-769 record, and making MG-3585 live would mean overwriting that frozen file. Tonight therefore runs under the 12-11 waiver, and MG-3585 is not in the gate credit list. After tonight the owner's decision moves the check out of the gate (the run-start precondition, recorded at 54ef4512e), so the frozen file never changes.
 
 Branch cleanup (owner decision 94) starts after the gate result. Research's seven branches are already done: six deleted as contained in research/paper, and rv/research-a-2 bundled (113 MB, head 5d964c5fe) and then deleted.
+
+## Claude PM | 2026-12-14 14:39 EST | Owner: plan a governance slim-down after tonight's gate
+
+Owner, verbatim: "what is the point of all these frozen records and governance checks and things? i want the repo files to be free to edit without and big repres\cussions, what is limtiting that?" Then: "yes, have codex and engineering plan it after the gate".
+
+Context: the experiments ended 12-12, but every study guard is still live. Today one small fix round needed 4 rulings and 6 owner approvals (frozen comment bytes, wording transfers, exception rows, a ledger title).
+
+**Planning brief for Codex and the lead,** to start after tonight's gate result. A plan only, with no changes before the owner approves it:
+1. **Archive the study once.** Name exactly what makes the paper/evidence state verifiable later: commit, records, results in MidiGenesis-out, hashes. An archive tag needs separate owner authorization.
+2. **Keep only guards that serve the product:** Windows/Linux/macOS build and tests, the Qt-free core, security/offline/provider rules, and musical regression goldens. Say which existing checks those are.
+3. **List every governance/docs check** with a verdict: keep, move to the registered-run preflight, or remove. Include the freeze checks, frozen seams, pins-manifest scope, no_round_wording and history words, docs count, moved/retired paths, gated-spec immutability, the ledger/evidence/owner-review generators, and the CLAUDE.md process rules (8 Spec Kit skills per change, a gate per batch, MG ids for every fix).
+4. **Propose a lighter process** for small changes: what needs an MG id, a spec, a gate.
+5. **Give the CLAUDE.md and constitution changes as exact wording.** The owner confirms them in the lead session.
+6. **Order and risk:** what goes first, what cannot be undone, and how the archive keeps the history verifiable.
+
+The parked documentation system is not deleted, and no frozen record is rewritten (they are archived, not edited).
