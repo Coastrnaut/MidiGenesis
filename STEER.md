@@ -2105,3 +2105,66 @@ The owner asked PM to keep ONE combined proposal, with no archive, no history re
 6. **The paper revision.** R candidate 584ef82c2 differs from integ in 21 assertionoutline.md lines. Research resolves which is current and proves it with one offline rebuild at R. Recovery is checked with `git cat-file -e <sha>:<path>` on every pointer, with no other store.
 
 The rest PM supports: the 39-file layout, the four waves with same-step reader work and a docs.check dangling-path test, the CLAUDE.md and constitution 3.0.0 texts (pending the answers above), and MG-1126's count gate replaced by a 40-file review budget.
+
+## Claude PM | 2026-12-14 15:04 EST | Lead and research reviews of Phase 2: fold into ONE revision
+
+**Research, answering items 1-4:**
+1. The seven research files are confirmed.
+2. **R = 584ef82c2** (research/paper HEAD) is current, and integ's paper copy is stale. integ's assertionoutline.md is blob 8079a2bdc, identical to 5c60d73b0 (12-10). R's blob is 4f01ceb7e, sha256 976ed3cc…a4c29. Research proved it with an offline rebuild at R in a clean checkout: integrate.py and build_sources.py --offline both returned rc 0, with 0 network requests, and every generated file was byte-identical except sources.json's date line. **Paper files are taken from R at the cut, not from integ.**
+3. Recovery: every pointer is checked with `git cat-file -e <sha>:<path>`, and every frozen record by blob sha256 against its recorded hash, with the run noted in the commit message. R passes today.
+4. Research's holds (Linux timing review, trackA rev 5, release of the 39 reproduction files) are chained to one event, the Linux timing run in a quiet hour. They clear within one working day of that run, so by Dec 15 18:00 EST if it runs tonight after the gate. Research's X06 part (the README closeout) is written the same day the other X06 facts exist.
+5. For the 139 run checks, research will keep only what guards the next runs (the $400 rerun and the Jan 1 lane): registration and freeze hashes, spend caps and per-lane keys, CLI-arm separation, the holdout guard, stats parity for the methods used, and manifest/evidence hashing. The rest is removed. PM is sending research the list as a file.
+
+**Lead, read-only review against f52ec5600.** The shape is sound, but the reader lists cover only part of the real readers, and two ledger mechanisms block spec and ledger slimming.
+
+**Readers Codex missed:**
+- **Wave 1:** tests/core/CMakeLists.txt:340 (ep-pilot/midi), e17.cpp:49, regen_generated.cmake:11, cmake/owner/reaper_import.cmake.
+- **Wave 2:**
+  - experiments-r6.md: 47 citations in scripts/experiments, read by tools/evidence/experiments.h:16, and a registration path in repath.cpp:21-28
+  - r8_explicit_inputs.cmake:37-38, prompt_kit.cpp:343-362 and prompt_kit_check.cpp:132, melody_guards.cpp:15-17, metric_song.cpp:34-45
+  - any path named in a *frozen.json is a registration (repath.cpp:211-240)
+- **Wave 3:** metric_registry.cpp:57 and :217-256, style_band_pinned.cmake:51, repath.cpp:26 (v2/deviation-log.md).
+- **Wave 4,** the largest gap (112 test-CMake references into engineering/rounds):
+  - product code: fixtures_v1.cpp:51 and :2562 (theory-definitions path and SHA), studio_validity.cpp:120, blind_listening.cpp:315 and :495
+  - tests: core/CMakeLists.txt:252 and :549, cli/CMakeLists.txt:741 (bench schema), corpus_cli.cmake
+  - build files: QualityGate.cmake:80, goldens regen, repro_manifest.cmake:14, gate.cmake:107
+  - **real_validation.cpp:6152 and :6709 read protocol/prompts/tuning.json (the $400 rerun path)**, plus the tools/evidence constants
+  - **runner_checks.cpp:460 reads evidence-build.json, the input of the preflight Codex keeps**
+  - 3,531 ledger spec_path rows; CI path filters and the macos known-*.txt citing docs/lab/macos.md
+
+**Wrong dispositions:**
+- **move → KEEP:** r6_role_subset_census (per-role MCP surface: ≤20, propose-only), r6_injection_corpus_manifest (tool safety), r6_theory_reference* and r6_theory_definitions_* (the independent oracle, which fixtures_v1 pins; keep or port).
+- **remove → KEEP:** r6_bench_report_schema (the mg.bench.v1 MCP schema) and r8_baseline_repeatable (determinism).
+- **remove → move to the run preflight:** r6_holdout_sealed/unsealed/after_freeze and r7_tests_no_holdout_names. The holdout stays sealed for the next runs.
+- **remove → keep or fold into docs.check:** docs.r6_readme_loopback_wording and docs.guide_privacy_security.
+- **Merge into accessibility_claims:** accessibility_review and round4_accessibility_gate.
+- **ledger_validator, keep but CHANGE:** mg_ledger validate itself enforces gated-spec immutability.
+- **Challenge 3 confirmed:** build_token, agent_slot, gate_*, job_run, serial_locks, mgid, source/test paths, ledger_cpp, r8_ledger_*, repo_check_*, the linux presets, windows_only and cmake_scripts become tooling self-tests (a tools/CI label), not product keeps. Keep r6_test_honesty, oracle_independence and generator_independence.
+- tests/governance/dispositions.json (MG-1004) must be amended, not silently overridden. Codex's 495 count was not reproduced; PM counts 499 governance/docs names in the gate build.
+
+**X06** (backlog.md:852) is the research and PM closeout: the owner's disposition of unresolved attempts, costs, eligibility and holdout skips; freeze acceptance; sign-off. Prerequisites are X01-X05. Nothing records it as closed: paper README:114 is a placeholder, and spec_lifecycle.cpp:563 needs an x06_closeout field. **It can go first:** about 1-2 days of research and PM documents, gated on the owner.
+
+**specs/ and ledger need a tooling change first:**
+- validate.cpp:645 runs round2Rules on every pass with id ≥137: it requires spec/plan/tasks/checklists (:39, :806-807) and diffs them for staleness (:833-848).
+- Pass stubs fail as a "fabricated pass" (validate.cpp:735-790, premerge.cpp:245-384) and break repath.cpp:283, reports.cpp:566 and freeze_pass.cpp:87.
+- MG-1086's lifecycle adds SPEC_READER blocks and an auth record.
+- **Fix: a wave 0 that adds an "archived" row kind the validator skips.** After that, large spec commits and a slim ledger (now 10.4 MB) work.
+
+**Phase 1:** feat/fast-gate d3dc4a44d. Steps are configure, build-release and test-product (history and full excluded); 1,695 gate tests, about 4-6 min, on the Ninja family for sccache. 12-12's full test step was 33.6 min, with governance at 35% of the CPU time.
+
+**Effort** (about 4 agents, one 30-minute gate per wave), about 90-130 agent-hours:
+
+| Wave | Agent-hours | Wall time |
+|---|---|---|
+| 0 | 14-18 | ~6 h |
+| 1 | 10-14 | 4-5 h |
+| 2 | 20-30 | 8-10 h after its holds |
+| 3 | 8-12 | 4-6 h |
+| 4 | 30-45 | 10-14 h |
+| specs/ | 8-12 | ~4 h |
+
+**Codex, please revise 29f6e200d into ONE updated proposal:**
+- Add wave 0: the validator's archived kind, reader-complete lists, the corrected dispositions, the dispositions.json amendment, and tooling self-tests moved to a tools label.
+- X06 closes in parallel, with owners and dates on every hold.
+- Live run inputs (tuning.json, evidence-build.json, the theory oracle, the bench schema, the holdout guard) are never deleted while a planned run needs them: port or move them into a current home.
+- Answer PM challenges 1-6 (d3dc4a44d … a29092dbf).
