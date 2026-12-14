@@ -12,6 +12,7 @@
 #include <cstdlib>
 #include <map>
 #include <set>
+#include <sstream>
 
 #include "midigenesis/ai/verbs.h"
 #include "midigenesis/core/project.h"
@@ -221,7 +222,6 @@ std::vector<BarRef> barRefsIn(const std::string& text, int totalBars) {
 Result<VerbCheck> checkSectionEdit(const VerbRequest& req, const Composition& base, const Blocks& b, VerbCheck chk) {
     using R = Result<VerbCheck>;
     const auto d = req.dialect;
-    const auto& info = chart::dialectInfo(d);
     std::set<std::string> allowed;
     for (const auto& p : req.placements) allowed.insert(p.substr(0, p.find(' ')));
     std::string text = req.chartText;
@@ -246,8 +246,14 @@ Result<VerbCheck> checkSectionEdit(const VerbRequest& req, const Composition& ba
             if (!trimmed(l).empty() || !newBlock.empty()) newBlock.push_back(l);
         while (!newBlock.empty() && trimmed(newBlock.back()).empty()) newBlock.pop_back();
         if (newBlock.empty()) return refuse("ai.verb.unknown_target", "the edit of " + id + " holds no PAT definition");
-        const auto head = words(newBlock.front());
-        const auto old = words(doc.lines[static_cast<std::size_t>(pat->line - 1)]);
+        auto fields = [](const std::string& line) {  // whitespace fields, lower case (pattern names keep '_')
+            std::vector<std::string> f;
+            std::istringstream in(detail::lowerAscii(line));
+            for (std::string w; in >> w;) f.push_back(w);
+            return f;
+        };
+        const auto head = fields(newBlock.front());
+        const auto old = fields(doc.lines[static_cast<std::size_t>(pat->line - 1)]);
         if (head.size() < 3 || head[0] != "pat") return refuse("ai.verb.unknown_target", "the edit of " + id + " does not start with a PAT line");
         if (old.size() < 3 || head[2] != old[2])
             return refuse("ai.verb.unknown_target", "the edit of " + id + " plays part " + head[2] + ", the placement plays " + (old.size() > 2 ? old[2] : "?"));

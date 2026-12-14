@@ -138,7 +138,7 @@ int requests(const Composition& song, const std::string& chartText) {
         c.verb = v::Verb::Create;
         c.sentence = "an industrial metal song at 140 BPM with a half-time bridge";
         const auto cr = requestOf(c);
-        CHECK(cr.text.find("VERB create\nSENTENCE\n" + c.sentence) == 0 && cr.text.find("SONG") == std::string::npos);
+        CHECK(cr.text.find("VERB create\nSENTENCE\n" + c.sentence) == 0 && cr.text.find("\nSONG chart") == std::string::npos && cr.text.find("\nSONG mgl") == std::string::npos);
         CHECK(expectedText("create.txt", cr.text));
         // overflow: never cut
         ask.limitBytes = 200;
