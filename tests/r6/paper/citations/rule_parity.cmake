@@ -1,4 +1,4 @@
-# MG-1116 (Round 8 F43-D2, governance.r8_citations_rule_parity): the C++ counting rule (`mg_evidence sources check`,
+# MG-1116 (refactor group F43-D2, governance.r8_citations_rule_parity): the C++ counting rule (`mg_evidence sources check`,
 # MG-1017) gives the same recount as the paper's Python rule on the planted paper folder: counted links per reason and
 # in total, the provenance-gated count, the verdicts and the summary agreement. The literature records of the real paper
 # are on branch research/paper, where research recounts them. Both sides only read; the 10 paper files integrate.py's

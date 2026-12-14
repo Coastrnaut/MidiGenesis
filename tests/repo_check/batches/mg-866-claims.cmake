@@ -25,6 +25,6 @@ set_tests_properties(governance.r6_style_band_sources PROPERTIES LABELS governan
 add_test(NAME governance.r8_style_band_pinned
     COMMAND ${CMAKE_COMMAND} "-DREPO_CHECK=$<TARGET_FILE:mg_repo_check>" "-DROOT=${PROJECT_SOURCE_DIR}"
             "-DWORK=${CMAKE_BINARY_DIR}/r8_style_band_pinned"
-            -P "${PROJECT_SOURCE_DIR}/tests/repo_check/r8/style_band_pinned.cmake")
+            -P "${PROJECT_SOURCE_DIR}/tests/repo_check/style_band_pinned.cmake")
 set_tests_properties(governance.r8_style_band_pinned PROPERTIES LABELS governance TIMEOUT 300
     PASS_REGULAR_EXPRESSION "style_band_pinned: OK")

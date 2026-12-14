@@ -73,6 +73,8 @@ if(MODE STREQUAL "inventory")
         "unknown-kind.tsv|: unknown kind 'glob'"
         "duplicate.tsv|: duplicate row file kept/old.md"
         "orphan-name.tsv|name row 'other.md' is not the last part of a file or folder row"
+        "manifest-folder.tsv|: manifest-path value must be one exact file path"
+        "manifest-glob.tsv|: manifest-path value must be one exact file path"
         "missing.tsv|cannot read allow-list")
     foreach(_case IN LISTS _bad)
         string(FIND "${_case}" "|" _bar)
