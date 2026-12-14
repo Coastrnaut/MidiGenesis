@@ -29,7 +29,6 @@ tests/resources/generated/mcp/tool-catalog.md
 docs/mgl/README.md
 docs/mgl/grammar.md
 docs/mgl/grammar/versioning.md
-docs/samples/README.md
 examples/README.md
 scripts/README.md
 scripts/experiments/README.md

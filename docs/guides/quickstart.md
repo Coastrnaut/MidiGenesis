@@ -258,8 +258,8 @@ $ midigenesis presets
 57 presets
 ```
 
-Plans in MGL are covered in the [MGL reference](../mgl/README.md), and short pieces made this way are in
-[sample compositions](../samples/README.md). Every command is in the [command-line reference](../cli/README.md).
+Plans in MGL are covered in the [MGL reference](../mgl/README.md), with a short sample plan in
+[examples/morning_canon.mgl](../../examples/morning_canon.mgl). Every command is in the [command-line reference](../cli/README.md).
 
 ## Next steps
 

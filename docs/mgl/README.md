@@ -30,20 +30,20 @@ change locked tracks, chords or notes.
 
 ## A plan from start to finish
 
-The sample plan [morning_canon.mgl](../samples/morning_canon.mgl) (written for this repository) is used below; the
-documentation checker runs these commands in a scratch folder that holds a copy of `docs/samples/` as `samples/`.
+The sample plan [morning_canon.mgl](../../examples/morning_canon.mgl) (written for this repository) is used below; the
+documentation checker runs these commands in a scratch folder that holds a copy of `examples/`.
 
 ```console mg-verify
 # Validate, then confirm the plan is already in canonical form.
-$ midigenesis mgl validate samples/morning_canon.mgl
-ok samples/morning_canon.mgl warnings=0 notes=0
-$ midigenesis mgl format samples/morning_canon.mgl --check
-canonical samples/morning_canon.mgl
+$ midigenesis mgl validate examples/morning_canon.mgl
+ok examples/morning_canon.mgl warnings=0 notes=0
+$ midigenesis mgl format examples/morning_canon.mgl --check
+canonical examples/morning_canon.mgl
 # Compile with a seed; also write a project that remembers the plan.
-$ midigenesis mgl compile samples/morning_canon.mgl --seed 303 --out canon.mid --project canon.mgproj
+$ midigenesis mgl compile examples/morning_canon.mgl --seed 303 --out canon.mid --project canon.mgproj
 wrote canon.mid tracks=4 notes=144 bars=8 seed=303
 # The revision identifies the plan and project pair that a patch must be based on.
-$ midigenesis mgl revision samples/morning_canon.mgl canon.mgproj
+$ midigenesis mgl revision examples/morning_canon.mgl canon.mgproj
 r1-...
 ```
 

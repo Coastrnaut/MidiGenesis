@@ -19,7 +19,6 @@ Pages for people who use MidiGenesis and for developers who build it. New here? 
 | [MCP server](mcp/README.md) | Setup in Claude Code or Claude Desktop, grants, limits; [tool catalog](../tests/resources/generated/mcp/tool-catalog.md) |
 | [MGL](mgl/README.md) | The plan language; [grammar](mgl/grammar.md) |
 | [Architecture](architecture/README.md) | Layers, dependency rules, workspace authority |
-| [Samples](samples/README.md) | Short sample pieces, reproducible by hash |
 | [Licenses](licenses/THIRD_PARTY_NOTICES.md) | Third-party notices |
 
 Machine-readable data used by the tools stays next to these pages (`catalog/fixtures.json`,

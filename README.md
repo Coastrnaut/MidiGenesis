@@ -88,7 +88,7 @@ $ midigenesis reproduce out/MySong/generation_settings.json
 identical: identical canonical MIDI
 ```
 
-Short pieces made this way, with their exact commands and hashes, are in [sample compositions](docs/samples/README.md).
+A short sample plan in MGL is [examples/morning_canon.mgl](examples/morning_canon.mgl).
 Batch examples: [examples/](examples/README.md).
 
 ## Documentation
