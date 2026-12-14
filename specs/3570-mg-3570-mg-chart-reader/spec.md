@@ -127,8 +127,9 @@ recorded line numbers.
 - **FR-008**: The reader MUST be part of the Qt-free core, beside MGL, without changing MGL's reading of MGL text.
 - **FR-009**: Diagnostics MUST be located (line from 1, byte column span from 1 with exclusive end) and keep the builder's message text, so a reader of the
   list sees the same lines the pipeline reported.
-- **FR-011**: Writing chart text is out of scope here (MG-3573).
 - **FR-010**: The format MUST be called "MG Chart" and its files `.mgchart` in names, diagnostics and documentation.
+
+- **FR-011**: Writing chart text is out of scope here (MG-3573).
 
 ### Key Entities
 
