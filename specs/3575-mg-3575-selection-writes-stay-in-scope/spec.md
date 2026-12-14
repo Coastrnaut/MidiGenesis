@@ -85,7 +85,7 @@ A musician runs an enabled extension into a selected range that already has note
 
 - **FR-001**: Regenerate selection MUST NOT change the song; it MUST make a proposal on a copy.
 - **FR-002**: In that proposal only notes of the active track with an onset in the selected ticks [start, end) MAY differ from the song; new notes MUST end by the selection end.
-- **FR-003**: The proposal MUST name the selected range and the bar range the engine read.
+- **FR-003**: The proposal MUST name the track, the selected range (bar.beat, counted from 1), the bar range the engine read, and how many notes it adds, removes and left out because of locks.
 - **FR-004**: Generate with extension MUST NOT change the song; it MUST make a proposal on a copy that keeps every existing note and adds the extension's notes that start in the selection, clipped to its end and passed through the collision rule.
 - **FR-005**: Any proposed change outside the selection, or of protected material, MUST be refused with `regen.outside_scope` or `regen.lock_violation`, and nothing proposed.
 - **FR-006**: Accepting MUST write the proposal as one step through the song's approval path with the base it was made on; a changed song MUST be refused with `selection.stale` and the song left unchanged. Undo after an accept MUST restore exactly the song the proposal was made on.
