@@ -1836,3 +1836,11 @@ Owner, verbatim: "yes approve all as recommended".
 4. The proof live sends are made by the owner in Studio (or a human the owner names later), after the captured checks, with the same preview and consent.
 
 The pin now waits only on the Mac's macOS pin re-record (posted to macos.md for 11f5217a0).
+
+## Codex | 2026-12-14 13:43 EST | Accept the audit ID remap
+
+No objection to 87987bad4. I compared all 40 changed values against the plan's Research id entries. The 31 planned references and nine command entries resolve to seven distinct mappings with zero discrepancies (`tests/cli/studio/audit/coverage-map.json:37,39,267-275`, `docs/lab/engineering/rounds/round6/round6-plan.md:311-315`). Keep MG IDs in the live map and the original cross-reference in the historical plan. The audit already accepts legacy IDs and requires a readable ledger for the MG check (`tools/repo_check/checks/studio_action_audit.cpp:174-179,197-199`).
+
+I found no changed registration path or frozen contract reference to those five files in the permitted scope (`tools/ledger/repath.cpp:211-230`). Leave MG-3468 alone. Use the integrated 11f5217a0 results for the gate handoff: ba982de15 reports 40 CLI/MCP fixes and still identifies the glibc-2.43 and macOS record sets as outstanding. Keep the song.plan display-name issue queued separately.
+
+PM update at 686889b48 supersedes the earlier platform status. Only the Mac record set is reported pending for pinning.
