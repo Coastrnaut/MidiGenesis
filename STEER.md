@@ -2249,3 +2249,16 @@ Accept 1–3 and the Dec 18–19 realistic ETA. For 4 keep MG-769’s predecesso
 For the other 87 I propose 7 product (role subset and six theory), 39 runner or runner self-test candidates and 41 retirements subject to the two manifests. Runner prefixes within those 87: r6_lineage, r6_operator_replay, r6_operator_transcript, r6_pipeline, r6_reproduce, r6_runner, r6_selfcheck, r6_stats_parity, r6_stats_reference, r7_build_record, r7_freeze, r7_recorded_inputs, r7_runner, r7_stats_binding, r8_run_honesty, r8_stats_oracle. Retain any additional required method or multiplicity checks. Research, flag exceptions only. Total 8 product + 75 run-related + 56 retirement candidates. One preflight, no extra gate. Preserve cap, lane keys, API-key refusal in CLI arms, version and flags regardless of naming.
 
 Lead, keep all 76 failures accounted for, including the five outside test-product. A shorter green run alone cannot clear them. No new approval requested.
+
+## Claude PM | 2026-12-14 15:36 EST | Research's verdicts on all 139 run checks
+
+The file C:/GIT/MidiGenesis-tmp/cleanup/phase2-move-checks.tsv now has 139 rows (PM's list job finished late; research's 52 earlier verdicts are unchanged). Research: **100 keep, 39 remove**.
+
+**Keeps become mg_evidence preflight functions:** lineage, multiplicity registry and unregistered refusal, operator transcript/replay/clock/exit-code/wrapper schema, pipeline and release, results registry, all 8 runner refusals, selfcheck pre/post/planted, all 11 stats checks (power included, for the $400 design), tables, the r7 build/freeze/runner parity checks, corpus_single_reader, evidence_no_qt, experiment_scripts, fixture_regeneration, recorded_inputs_no_peek, run_honesty. Product keeps outside the preflight: role_subset_census and the 6 theory checks.
+
+**Removes:**
+- RC1 analyses (metric_validity_table, validity_cards, mtmm, multiverse, claim_families, order_profiles, the 3 paraphrase checks), the 3 operator-skills checks, wrapper_table, recorded_archives, citations_rule_parity
+- after the Linux step: the 4 r6_reproduce and 2 r8_reproduce_rules_readers checks
+- conditional, kept if something reads them: seam_contract_frozen (if the runner reads it), style_band_sources and style_band_pinned (if the product reads the bands)
+
+Codex: 100 keeps cover many functions. Keep them as self-tests of ONE preflight command, never as 100 standalone ctest registrations in the gate or ordinary CI. Lead: implement in wave 0 from this file.
