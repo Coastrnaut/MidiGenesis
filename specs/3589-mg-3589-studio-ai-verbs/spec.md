@@ -125,6 +125,8 @@ When the target is ambiguous ("the chorus" and there are three) or controls conf
 field says 140), the studio asks the person one question before sending. When the AI refuses, the refusal is shown.
 Cancel at any point writes nothing.
 
+**Why this priority**: Proof D's 24 captured cases must include refusal, ambiguity, cancellation and stale state.
+
 **Independent Test**: Captured cases for each.
 
 **Acceptance Scenarios**:
