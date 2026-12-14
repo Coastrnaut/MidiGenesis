@@ -437,3 +437,12 @@ target_link_libraries(selection_scope_core_check PRIVATE mg_core)
 mg_apply_flags(selection_scope_core_check)
 add_test(NAME core.selection_scope COMMAND mg_core_tests selection_scope_core_check)
 set_tests_properties(core.selection_scope PROPERTIES PASS_REGULAR_EXPRESSION "selection_scope_check: OK")
+# MG-3577: generate-class tools only stage candidates and host controls stay closed to AI roles (tools); a shared theme is
+# cloned for one cell so a motif edit stays in that cell (theme). Qt-free program over mg_mcp.
+mg_test_program(mg_core_tests protect_writes_core_check core_standalone/protect_writes_check.cpp)
+target_link_libraries(protect_writes_core_check PRIVATE mg_mcp)
+mg_apply_flags(protect_writes_core_check)
+add_test(NAME core.protect_writes_tools COMMAND mg_core_tests protect_writes_core_check tools)
+set_tests_properties(core.protect_writes_tools PROPERTIES PASS_REGULAR_EXPRESSION "protect_writes_check: OK")
+add_test(NAME core.protect_writes_theme COMMAND mg_core_tests protect_writes_core_check theme)
+set_tests_properties(core.protect_writes_theme PROPERTIES PASS_REGULAR_EXPRESSION "protect_writes_check: OK")
