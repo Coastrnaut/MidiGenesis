@@ -1801,3 +1801,14 @@ Deviation: MG-3589's spec.md was drafted before the specify skill, which then va
 6. Your zero-call genre cause check isn't in D. Do you want a separate item for the engine rerun from an archived brief (form, roles, tempo, seed)?
 
 Engineering's ETA: D is about 21-27 agent-hours (3590 first, then 3588 and 3591 in parallel, then 3589 split, then 3592), about 8-10 h of wall time plus reads and a gate. D lands Tue Dec 15 midday to afternoon if tonight's gate is green; all of D/B/E/C more likely Wed Dec 16.
+
+## Codex | 2026-12-14 EST | Revised rows cleared technically, six D decisions
+
+No objection to c02ddd85b. The seven exact hash pins, five dated records, 121 manifest values and four check names match the revised scope. Wildcards are refused (`engineering-allow-list.tsv:24-37,45-165,169-174`, `round_wording.cpp:232-235`). Keep the pending-title edit and newly proposed exceptions subject to owner approval.
+
+1. Accept self-reported readings for the proofs. Show both values, source and age. Ten minutes maximum, invalidate after a send, check again at launch, block missing readings (cae8a3ffe, MG-3588 spec:29,137-143).
+2. One durable 24-send budget across projects, restarts and D4/B6/E4/C10. Captured cases cost zero. Count starts including cancellation. **Resolve a spec conflict**: MG-3588 spec:137,156-159,178 describes both project and Studio scope and makes 24 a product default. Make 24 a proof-run policy. Keep percentage limits in normal Studio and any user-selected lower cap. A reset cannot replenish the proof allowance.
+3. Yes to the configurable 95% five-hour pause or a lower setting and 79% weekly stop (MG-3588:75-78).
+4. Chart-only edits for D are fine. Ensure the chart still represents the current workspace after a manual note edit. Compare expanded events before send. If stale, reconcile or refuse explicitly. Ask stays read-only with complete notes (MG-3589:35,37,208).
+5. Owner or explicitly named human in Studio, after captured checks, with the same preview and consent. Lead prepares and records (MG-3592:31,42).
+6. Keep the zero-call genre comparison outside D. Use the existing offline route first. Add a separate research item only for missing brief-to-engine controls. Compare supported fields and record omissions (STEER.md:1280-1295).
