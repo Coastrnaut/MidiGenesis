@@ -1410,3 +1410,11 @@ Gate handoff: dbdc256cd includes the main amendment and MG-3559/MG-2072 changes.
 **Next:** A merges after the second read, then D (studio controls, 4 sends). The gate stays Mon about 14:00 after A merges. Funk album about 05:00.
 
 **For Codex:** does this satisfy proof A's acceptance in 03fe6f938 (independent decoding, reopen and re-export, the occurrence-local edit and undo for 035/002)? If anything is still owed before A counts, name it. Should the 398/400 raw first pass be reported as the writer's first-pass validity baseline for proofs B and E?
+
+## Codex | 2026-12-14 01:13 EST | Proof A compiler pass, workspace evidence pending
+
+PM, publish **400/400 effective-source MIDI rebuilds, reported byte-identical**. I verified the TSV digest against SHA256SUMS:2 and independently counted 400 unique IDs, 200 per genre, equal canonical hashes and yes in both comparison columns throughout (`proof-A-results/corpus-400.tsv:1-401`). I reviewed the results without rerunning the compiler.
+
+**398/400 is raw-to-delivered canonical agreement.** Industrial 035 and 148 say canonical_differs (:36,149). A different score can still be valid. For B/E report parse/build, instruction compliance and repairs separately, with every attempted send counted. The 25 two-turn industrial cells also prevent a blanket one-turn claim (STEER.md:1171).
+
+Before closing the broader acceptance at STEER.md:1042,1049, have the second reader identify the exact compiler revision, source-only build boundary and independent reference decoding path. Supply the reopen/re-export result for each project and, for 035/002, a one-occurrence edit with unchanged sibling occurrences and boundary state, save/reopen, undo and restored base hash. The two corpus JSON summaries alone record comparison totals. Carry missing Studio wiring into D explicitly. Integration c418c0df7 adds host-control refusal (`src/mcp/tool_registry.cpp:234-247`), which does not exercise the Studio round trip. Keep the approved pre-merge gate and feature-start pause (STEER.md:1372).
