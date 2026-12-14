@@ -62,7 +62,8 @@ std::string recordText(const CandidateRecord& r) {
 
 std::string recordHash(const CandidateRecord& r) { return sha256Hex(recordText(r)); }
 
-Result<std::string> CandidateStore::store(CandidateRecord record, const Composition& base, const Composition& result) {
+Result<std::string> CandidateStore::store(CandidateRecord record, const Composition& base, const Composition& result,
+                                          std::vector<StableId> extraProtected) {
     record.baseHash = canonicalEventHash(base);
     record.resultHash = canonicalEventHash(result);
     if (record.baseHash == record.resultHash) return refusal("candidate.unchanged", "this candidate changes no note of the song");
@@ -71,7 +72,12 @@ Result<std::string> CandidateStore::store(CandidateRecord record, const Composit
     record.id = recordHash(record);
     if (entries_.count(record.id)) return refusal("candidate.duplicate", "this candidate is already kept");
     const std::string id = record.id;
-    entries_.emplace(id, Entry{std::move(record), base, result});
+    Entry e;
+    e.record = std::move(record);
+    e.base = base;
+    e.result = result;
+    e.extraProtected = std::move(extraProtected);
+    entries_.emplace(id, std::move(e));
     return id;
 }
 
@@ -80,7 +86,7 @@ Result<std::string> CandidateStore::keep(const ScopedProposal& proposal, Candida
     r.details = std::move(details);
     r.baseToken = proposal.baseToken;
     r.scope = proposal.scope;
-    return store(std::move(r), proposal.base, proposal.result);
+    return store(std::move(r), proposal.base, proposal.result, proposal.extraProtected);
 }
 
 Result<std::string> CandidateStore::edit(const std::string& parentId, const Composition& result, CandidateDetails details) {
@@ -91,19 +97,22 @@ Result<std::string> CandidateStore::edit(const std::string& parentId, const Comp
     r.details.parentIds = {parentId};
     r.baseToken = it->second.record.baseToken;
     r.scope = it->second.record.scope;
-    const Composition base = it->second.base;  // copy: store() may rehash the map
-    return store(std::move(r), base, result);
+    // F3b: the same scope and lock check as makeScopedProposal, against the parent's scope and protected notes.
+    if (auto ok = checkScopedResult(it->second.base, result, r.scope, it->second.extraProtected); !ok) return ok.error();
+    // std::map keeps references valid when store() inserts the child, so the parent's base is passed as is.
+    return store(std::move(r), it->second.base, result, it->second.extraProtected);
 }
 
 Status CandidateStore::discard(const std::string& id) {
     auto it = entries_.find(id);
     if (it == entries_.end()) return refusal("candidate.unknown", "there is no candidate " + id);
-    if (it->second.record.approval.approved) return refusal("candidate.approved", "an approved candidate is kept with the song's history");
+    if (it->second.record.approval.approved || it->second.reserved)
+        return refusal("candidate.approved", "an approved candidate is kept with the song's history");
     entries_.erase(it);
     return okStatus();
 }
 
-Result<Composition> CandidateStore::approve(const std::string& id, const Composition& current, const std::string& currentToken,
+Result<Composition> CandidateStore::reserve(const std::string& id, const Composition& current, const std::string& currentToken,
                                             const std::string& approver, const std::string& label) {
     auto it = entries_.find(id);
     if (it == entries_.end()) return refusal("candidate.unknown", "there is no candidate " + id);
@@ -112,32 +121,60 @@ Result<Composition> CandidateStore::approve(const std::string& id, const Composi
         canonicalEventHash(e.base) != e.record.baseHash)
         return refusal("candidate.altered", "this candidate no longer matches its record");
     if (e.record.approval.approved) return refusal("candidate.applied", "this candidate was already applied");
+    if (e.reserved) return refusal("candidate.reserved", "this candidate is already being applied");
     const auto& parents = e.record.details.parentIds;
     for (const auto& [otherId, other] : entries_) {
-        if (otherId == id || !other.record.approval.approved) continue;
+        if (otherId == id || (!other.record.approval.approved && !other.reserved)) continue;
         for (const auto& p : other.record.details.parentIds)
             if (std::find(parents.begin(), parents.end(), p) != parents.end())
                 return refusal("candidate.sibling_approved", "another version of " + p + " was already approved");
     }
     if (currentToken != e.record.baseToken || canonicalEventHash(current) != e.record.baseHash)
         return refusal("candidate.stale", "the song changed after this candidate was made");
-    e.record.approval = CandidateApproval{true, approver, label};
+    e.reserved = true;
+    e.pending = CandidateApproval{true, approver, label};
     return e.result;
 }
 
-Result<Composition> CandidateStore::undo(const std::string& id, const Composition& current) const {
+Status CandidateStore::confirm(const std::string& id) {
     auto it = entries_.find(id);
     if (it == entries_.end()) return refusal("candidate.unknown", "there is no candidate " + id);
-    const Entry& e = it->second;
+    if (!it->second.reserved) return refusal("candidate.not_reserved", "this candidate is not being applied");
+    it->second.record.approval = it->second.pending;
+    it->second.reserved = false;
+    it->second.pending = CandidateApproval{};
+    return okStatus();
+}
+
+Status CandidateStore::release(const std::string& id) {
+    auto it = entries_.find(id);
+    if (it == entries_.end()) return refusal("candidate.unknown", "there is no candidate " + id);
+    if (!it->second.reserved) return refusal("candidate.not_reserved", "this candidate is not being applied");
+    it->second.reserved = false;
+    it->second.pending = CandidateApproval{};
+    return okStatus();
+}
+
+Result<Composition> CandidateStore::undo(const std::string& id, const Composition& current) {
+    auto it = entries_.find(id);
+    if (it == entries_.end()) return refusal("candidate.unknown", "there is no candidate " + id);
+    Entry& e = it->second;
     if (!e.record.approval.approved || canonicalEventHash(current) != e.record.resultHash)
         return refusal("candidate.stale", "the song is not at this candidate's result");
+    e.record.approval = CandidateApproval{};  // F2: the candidate and its siblings can be used again
     return e.base;
 }
 
 Status CandidateStore::adopt(CandidateRecord record, Composition base, Composition result) {
     if (entries_.count(record.id)) return refusal("candidate.duplicate", "this candidate is already kept");
+    // F3b: the same scope and lock check as makeScopedProposal, against the record's scope.
+    if (auto ok = checkScopedResult(base, result, record.scope); !ok) return ok;
     const std::string id = record.id;
-    entries_.emplace(id, Entry{std::move(record), std::move(base), std::move(result)});
+    Entry e;
+    e.record = std::move(record);
+    e.base = std::move(base);
+    e.result = std::move(result);
+    entries_.emplace(id, std::move(e));
     return okStatus();
 }
 

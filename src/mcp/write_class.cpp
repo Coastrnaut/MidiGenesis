@@ -59,16 +59,15 @@ bool isGenerateClass(std::string_view name) {
     return std::binary_search(v.begin(), v.end(), name, [](const auto& a, const auto& b) { return std::string_view(a) < std::string_view(b); });
 }
 
-bool isHostControl(std::string_view name) {
-    return name == "song.merge" || name == "song.promote" || name == "edit.undo" || name == "candidate.discard" ||
-           startsWith(name, "workspace.") || startsWith(name, "export.");
-}
+// MG-3579 (second read F1): only tools that change the song or the project are host controls. Session and reading tools
+// (workspace.*), candidate housekeeping (edit.undo, candidate.discard) and exports (granted separately) stay open.
+bool isHostControl(std::string_view name) { return name == "song.merge" || name == "song.promote"; }
 
 WriteClass writeClassOf(const ToolSpec& spec) {
     WriteClass w;
     w.name = spec.name;
     w.generateClass = isGenerateClass(spec.name);
-    w.hostControl = isHostControl(spec.name);
+    w.hostControl = isHostControl(spec.name) || spec.sideEffect == SideEffect::ProjectMutation;
     switch (spec.sideEffect) {
         case SideEffect::ReadOnly:
             w.keeps = Keeps::Nothing;

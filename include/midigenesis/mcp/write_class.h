@@ -1,8 +1,8 @@
 #pragma once
 // MG-3577: what each MCP tool produces and what it can keep, two labels read from its declared side effect and name, and
 // one check over a registry: no generate-class tool can keep the song or a file (engines work on copies and store
-// candidates; only an approved change reaches the active take), and no host control (merge, promote, undo, discard,
-// workspace, export) is admissible for an AI role's tool loop. Toolservice layer: no Qt, no sockets, no processes.
+// candidates; only an approved change reaches the active take), and no host control (merge, promote, any project
+// mutation) is admissible for an AI role's tool loop. Toolservice layer: no Qt, no sockets, no processes.
 // Contract: specs/3577-mg-3577-generate-tools-stage-proposals/contracts/write-class.md.
 #include <string>
 #include <string_view>
@@ -29,8 +29,9 @@ struct WriteClass {
 // tools included, sorted by name.
 const std::vector<std::string>& generateClassTools();
 bool isGenerateClass(std::string_view name);
-// Tools that change the song or the workspace for the person: song.merge, song.promote, edit.undo, candidate.discard,
-// every workspace.* and export.* tool.
+// Tools that change the song or the project for the person: song.merge and song.promote (MG-3579 F1 narrowed the list;
+// writeClassOf also counts every tool declared as a project mutation). Session tools, candidate housekeeping and exports
+// are not host controls.
 bool isHostControl(std::string_view name);
 
 WriteClass writeClassOf(const ToolSpec& spec);

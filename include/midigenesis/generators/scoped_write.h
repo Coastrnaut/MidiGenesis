@@ -41,8 +41,11 @@ std::string selectionProposalText(const Composition& base, const SelectionPropos
 
 // MG-3576: "Use variant". Adopts from `variant` only the notes of the tracks whose notes differ, over the whole song,
 // as one scoped proposal on `base` (new notes get ids from the base). Nothing else of the variant is adopted (its
-// lineage, a track's recorded engine name, chords, tempo, other tracks). Refusals: variant.other_song (the track ids
-// differ), variant.unchanged (no track's notes differ), and the scope check's regen.lock_violation / regen.outside_scope.
+// lineage, a track's recorded engine name, chords, tempo, other tracks). MG-3579 F4: protected notes of the song stay;
+// a variant note with the same content as one (pitch, start, length, velocity) is that note, a variant note that would
+// sound in a locked range is skipped, and the rest is adopted. Refusals: variant.other_song (the track ids differ),
+// variant.unchanged (no track's notes differ apart from protected ones), regen.locked (unreadable region locks), and
+// the scope check's regen.lock_violation / regen.outside_scope.
 Result<ScopedProposal> adoptVariant(const Composition& base, std::string baseToken, const Composition& variant);
 
 }  // namespace mg::edit

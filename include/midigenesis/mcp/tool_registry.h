@@ -53,7 +53,7 @@ struct ToolContext {
     std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now();  // MG-199: server clock at admission
     ws::WorkspaceService* songWorkspace = nullptr;  // MG-331: song workspace bound by the host (null = not available)
     std::optional<std::string> songMergeTarget;     // MG-654: branch named by the person's --grant-merge (empty = none)
-    bool aiRole = false;  // MG-3579: set for calls from an AI role's tool loop; host controls are refused for them
+    bool aiRole = false;  // MG-3579: set for AI callers (role tool loops, stdio MCP); host controls refused unless granted
     bool expired() const { return std::chrono::steady_clock::now() > deadline; }
 };
 
@@ -96,7 +96,8 @@ public:
     Json toolList() const;                             // array of toolListEntry, sorted by name
     // Validates arguments, runs the handler, validates its output. nullopt when the tool is unknown.
     // MG-3579: refused before the handler runs: a generate-class tool that would keep the song or a file
-    // (mcp.tool.generate_writes_song), and a host control called with ctx.aiRole set (mcp.tool.host_control_closed).
+    // (mcp.tool.generate_writes_song), and a host control called with ctx.aiRole set and no songMergeTarget grant
+    // (mcp.tool.host_control_closed).
     std::optional<ToolOutcome> call(std::string_view name, const Json& args, ToolContext& ctx) const;
 
 private:

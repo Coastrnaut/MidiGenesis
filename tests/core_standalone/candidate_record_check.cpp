@@ -16,6 +16,14 @@ namespace {
 using namespace mg;
 constexpr Tick kBar = 1920;
 
+// MG-3579 F2: reserve, then confirm as after a successful commit.
+Result<Composition> approveNow(edit::CandidateStore& s, const std::string& id, const Composition& cur, const std::string& tok,
+                               const std::string& who, const std::string& label) {
+    auto r = s.reserve(id, cur, tok, who, label);
+    if (r) (void)s.confirm(id);
+    return r;
+}
+
 Composition song() {
     Composition c;
     c.title = "candidate records";
@@ -100,16 +108,16 @@ int run() {
     // US3: stale first (the song moved on), then approve once.
     Composition edited = base;
     edited.tracks[0].notes[0].velocity = 33;
-    CHECK(CODE(store.approve(childA.value(), edited, token, "person", "Use edit"), "candidate.stale"));
-    CHECK(CODE(store.approve(childA.value(), base, "rev-8", "person", "Use edit"), "candidate.stale"));
+    CHECK(CODE(approveNow(store, childA.value(), edited, token, "person", "Use edit"), "candidate.stale"));
+    CHECK(CODE(approveNow(store, childA.value(), base, "rev-8", "person", "Use edit"), "candidate.stale"));
     CHECK(!store.find(childA.value())->approval.approved);  // a refusal changes nothing
-    auto applied = store.approve(childA.value(), base, token, "person", "Use edit");
+    auto applied = approveNow(store, childA.value(), base, token, "person", "Use edit");
     CHECK(applied.ok());
     CHECK(edit::canonicalEventHash(applied.value()) == edit::canonicalEventHash(raised(base, 3)));
     CHECK(store.find(childA.value())->approval.approved && store.find(childA.value())->approval.approver == "person");
     CHECK(store.find(childA.value())->id == childA.value());  // approval does not change the id
-    CHECK(CODE(store.approve(childA.value(), base, token, "person", "again"), "candidate.applied"));
-    CHECK(CODE(store.approve(childB.value(), base, token, "person", "Use other"), "candidate.sibling_approved"));
+    CHECK(CODE(approveNow(store, childA.value(), base, token, "person", "again"), "candidate.applied"));
+    CHECK(CODE(approveNow(store, childB.value(), base, token, "person", "Use other"), "candidate.sibling_approved"));
     CHECK(CODE(store.discard(childA.value()), "candidate.approved"));
 
     // Exact undo, refused once the song moved on or after it was undone.
@@ -127,17 +135,89 @@ int run() {
     edit::CandidateRecord copy = *store.find(id.value());
     edit::CandidateStore loaded;
     CHECK(loaded.adopt(copy, base, raised(base, 9)).ok());
-    CHECK(CODE(loaded.approve(copy.id, base, token, "person", "load"), "candidate.altered"));
+    CHECK(CODE(approveNow(loaded, copy.id, base, token, "person", "load"), "candidate.altered"));
     CHECK(CODE(loaded.adopt(copy, base, raised(base, 2)), "candidate.duplicate"));
     edit::CandidateRecord forged = copy;
     forged.details.seed = 999;  // the id no longer matches the record
     edit::CandidateStore loaded2;
     CHECK(loaded2.adopt(forged, base, raised(base, 2)).ok());
-    CHECK(CODE(loaded2.approve(forged.id, base, token, "person", "load"), "candidate.altered"));
+    CHECK(CODE(approveNow(loaded2, forged.id, base, token, "person", "load"), "candidate.altered"));
     edit::CandidateStore loaded3;
     CHECK(loaded3.adopt(copy, base, raised(base, 2)).ok());
-    CHECK(loaded3.approve(copy.id, base, token, "person", "load").ok());  // an unaltered copy applies
-    CHECK(CODE(store.approve("nope", base, token, "person", "x"), "candidate.unknown"));
+    CHECK(approveNow(loaded3, copy.id, base, token, "person", "load").ok());  // an unaltered copy applies
+    CHECK(CODE(approveNow(store, "nope", base, token, "person", "x"), "candidate.unknown"));
+    return 0;
+}
+
+// MG-3579 F2: approval is reserved, then confirmed after the commit; a failed commit releases it; undo clears it.
+int twoStep() {
+    const Composition base = song();
+    const std::string token = "rev-1";
+    auto p = edit::makeScopedProposal(base, token, raised(base, 2), scopeOf(base));
+    CHECK(p.ok());
+    edit::CandidateStore store;
+    auto root = store.keep(p.value(), details("generator.apply", 1));
+    CHECK(root.ok());
+    auto a = store.edit(root.value(), raised(base, 3), details("edit.apply", 0));
+    auto b = store.edit(root.value(), raised(base, 4), details("edit.apply", 0));
+    CHECK(a.ok() && b.ok());
+
+    // Reserved: not yet approved; the same candidate and its siblings wait; a failed commit releases it.
+    auto got = store.reserve(a.value(), base, token, "person", "Use A");
+    CHECK(got.ok());
+    CHECK(edit::canonicalEventHash(got.value()) == edit::canonicalEventHash(raised(base, 3)));
+    CHECK(!store.find(a.value())->approval.approved);
+    CHECK(CODE(store.reserve(a.value(), base, token, "person", "again"), "candidate.reserved"));
+    CHECK(CODE(store.reserve(b.value(), base, token, "person", "Use B"), "candidate.sibling_approved"));
+    CHECK(CODE(store.discard(a.value()), "candidate.approved"));
+    CHECK(store.release(a.value()).ok());  // the commit failed
+    CHECK(!store.find(a.value())->approval.approved);
+    CHECK(CODE(store.release(a.value()), "candidate.not_reserved"));
+    CHECK(CODE(store.confirm(a.value()), "candidate.not_reserved"));
+    CHECK(CODE(store.confirm("nope"), "candidate.unknown"));
+
+    // Reserved again, committed, confirmed.
+    CHECK(store.reserve(a.value(), base, token, "person", "Use A").ok());
+    CHECK(store.confirm(a.value()).ok());
+    CHECK(store.find(a.value())->approval.approved && store.find(a.value())->approval.label == "Use A");
+    CHECK(CODE(store.reserve(b.value(), base, token, "person", "Use B"), "candidate.sibling_approved"));
+
+    // Undo clears the approval: the candidate and its sibling can be used again on the restored song.
+    auto back = store.undo(a.value(), raised(base, 3));
+    CHECK(back.ok());
+    CHECK(!store.find(a.value())->approval.approved);
+    CHECK(store.reserve(b.value(), back.value(), token, "person", "Use B").ok());
+    CHECK(store.confirm(b.value()).ok());
+    return 0;
+}
+
+// MG-3579 F3b: edit and adopt apply the scope and lock check of makeScopedProposal against the parent's or record's scope.
+int scopeChecked() {
+    Composition base = song();
+    base.tracks[0].notes[5].locked = true;  // starts at 2400, inside bar 2
+    const std::string token = "rev-1";
+    Composition ok = raised(base, 2);
+    ok.tracks[0].notes[5] = base.tracks[0].notes[5];  // the locked note stays
+    auto p = edit::makeScopedProposal(base, token, ok, scopeOf(base));
+    CHECK(p.ok());
+    edit::CandidateStore store;
+    auto root = store.keep(p.value(), details("generator.apply", 2));
+    CHECK(root.ok());
+
+    Composition outside = ok;
+    outside.tracks[0].notes[0].pitch += 1;  // bar 1: outside the parent's scope
+    CHECK(CODE(store.edit(root.value(), outside, details("edit.apply", 0)), "regen.outside_scope"));
+    Composition unlocked = ok;
+    unlocked.tracks[0].notes[5].pitch += 1;  // the locked note changed
+    CHECK(CODE(store.edit(root.value(), unlocked, details("edit.apply", 0)), "regen.lock_violation"));
+    CHECK(store.size() == 1);
+
+    edit::CandidateRecord rec = *store.find(root.value());
+    edit::CandidateStore other;
+    CHECK(CODE(other.adopt(rec, base, outside), "regen.outside_scope"));
+    CHECK(CODE(other.adopt(rec, base, unlocked), "regen.lock_violation"));
+    CHECK(other.size() == 0);
+    CHECK(other.adopt(rec, base, ok).ok());
     return 0;
 }
 
@@ -145,6 +225,8 @@ int run() {
 
 MG_TEST_MAIN(candidate_record_core_check) {
     if (int r = run()) return r;
+    if (int r = twoStep()) return r;
+    if (int r = scopeChecked()) return r;
     std::printf("candidate_record_check: OK\n");
     return 0;
 }

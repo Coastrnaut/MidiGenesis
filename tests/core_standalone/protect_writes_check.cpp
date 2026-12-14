@@ -61,8 +61,9 @@ int tools() {
         CHECK(w.hostControl && w.produces == mcp::Produces::HostAction && w.keeps == mcp::Keeps::SongWithApproval);
         CHECK(mcp::classifyTool(*s) == mcp::ToolAdmission::Inadmissible);
     }
-    CHECK(mcp::isHostControl("song.promote") && mcp::isHostControl("edit.undo") && mcp::isHostControl("export.midi") &&
-          mcp::isHostControl("workspace.open_session"));
+    CHECK(mcp::isHostControl("song.promote") && mcp::isHostControl("song.merge"));
+    // MG-3579 F1: session tools, candidate housekeeping and exports stay open.
+    CHECK(!mcp::isHostControl("edit.undo") && !mcp::isHostControl("export.midi") && !mcp::isHostControl("workspace.open_session"));
     CHECK(!mcp::isHostControl("song.export") && !mcp::isHostControl("song.propose"));
     CHECK(mcp::isGenerateClass("generator.apply") && !mcp::isGenerateClass("score.notes"));
     CHECK(std::is_sorted(mcp::generateClassTools().begin(), mcp::generateClassTools().end()));

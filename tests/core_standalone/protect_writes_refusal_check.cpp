@@ -5,6 +5,8 @@
 #include <algorithm>
 #include <cctype>
 #include <cstdio>
+#include <filesystem>
+#include <memory>
 #include <limits>
 #include <optional>
 #include <string>
@@ -14,7 +16,11 @@
 #include "midigenesis/generators/candidate_record.h"
 #include "midigenesis/generators/edit.h"
 #include "midigenesis/generators/scoped_write.h"
+#include "midigenesis/mcp/protocol.h"
+#include "midigenesis/mcp/server.h"
+#include "midigenesis/mcp/song_workspace.h"
 #include "midigenesis/mcp/tool_registry.h"
+#include "midigenesis/mcp/workspace.h"
 #include "midigenesis/mcp/write_class.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/parser.h"
@@ -31,6 +37,14 @@ const char* g_case = "";
 namespace {
 using namespace mg;
 constexpr Tick kBar = 1920;
+
+// MG-3579 F2: reserve, then confirm as after a successful commit.
+Result<Composition> approveNow(edit::CandidateStore& s, const std::string& id, const Composition& cur, const std::string& tok,
+                               const std::string& who, const std::string& label) {
+    auto r = s.reserve(id, cur, tok, who, label);
+    if (r) (void)s.confirm(id);
+    return r;
+}
 
 Composition song() {
     Composition c;
@@ -128,8 +142,8 @@ int staleVariants() {
     Composition handEdited = base;
     handEdited.tracks[0].notes[0].velocity = 33;
     const std::string edited = edit::canonicalEventHash(handEdited);
-    CHECK(CODE(store.approve(id.value(), handEdited, "rev-2", "person", "Use variant"), "candidate.stale"));
-    CHECK(CODE(store.approve(id.value(), handEdited, token, "person", "Use variant"), "candidate.stale"));
+    CHECK(CODE(approveNow(store, id.value(), handEdited, "rev-2", "person", "Use variant"), "candidate.stale"));
+    CHECK(CODE(approveNow(store, id.value(), handEdited, token, "person", "Use variant"), "candidate.stale"));
     CHECK(edit::canonicalEventHash(handEdited) == edited);
     CHECK(!store.find(id.value())->approval.approved);
 
@@ -153,12 +167,12 @@ int alteredHashes() {
 
     edit::CandidateStore swapped;
     CHECK(swapped.adopt(rec, base, raised(base, 9)).ok());  // result no longer matches the record
-    CHECK(CODE(swapped.approve(rec.id, base, token, "person", "load"), "candidate.altered"));
+    CHECK(CODE(approveNow(swapped, rec.id, base, token, "person", "load"), "candidate.altered"));
     edit::CandidateRecord forged = rec;
     forged.details.tool = "song.promote";  // id no longer matches the record text
     edit::CandidateStore forgedStore;
     CHECK(forgedStore.adopt(forged, base, raised(base, 2)).ok());
-    CHECK(CODE(forgedStore.approve(forged.id, base, token, "person", "load"), "candidate.altered"));
+    CHECK(CODE(approveNow(forgedStore, forged.id, base, token, "person", "load"), "candidate.altered"));
     CHECK(!swapped.find(rec.id)->approval.approved && !forgedStore.find(forged.id)->approval.approved);
     return 0;
 }
@@ -284,7 +298,7 @@ int disconnect() {
     edit::CandidateStore reopened;
     CHECK(reopened.adopt(rec, base, raised(base, 2)).ok());
     CHECK(!reopened.find(rec.id)->approval.approved);
-    CHECK(CODE(reopened.approve(rec.id, moved, "rev-2", "person", "late"), "candidate.stale"));
+    CHECK(CODE(approveNow(reopened, rec.id, moved, "rev-2", "person", "late"), "candidate.stale"));
     CHECK(!reopened.find(rec.id)->approval.approved);
     return 0;
 }
@@ -298,19 +312,25 @@ int autonomousResume() {
     edit::CandidateStore store;
     auto id = store.keep(p.value(), details(9));
     CHECK(id.ok());
-    auto applied = store.approve(id.value(), base, token, "person", "apply");
+    auto applied = approveNow(store, id.value(), base, token, "person", "apply");
     CHECK(applied.ok());
-    CHECK(CODE(store.approve(id.value(), base, token, "resumed run", "apply again"), "candidate.applied"));
+    CHECK(CODE(approveNow(store, id.value(), base, token, "resumed run", "apply again"), "candidate.applied"));
     auto back = store.undo(id.value(), applied.value());
     CHECK(back.ok());
-    CHECK(CODE(store.approve(id.value(), back.value(), token, "resumed run", "after undo"), "candidate.applied"));
+    // The undo is a new revision of the song: a resumed run holding the old token is stale, even on the same notes.
+    CHECK(CODE(approveNow(store, id.value(), back.value(), "rev-3", "resumed run", "after undo"), "candidate.stale"));
+    // A run that resumes while the person's commit is still in flight cannot take the same candidate.
+    auto held = store.reserve(id.value(), back.value(), token, "person", "again");
+    CHECK(held.ok());
+    CHECK(CODE(store.reserve(id.value(), back.value(), token, "resumed run", "too"), "candidate.reserved"));
+    CHECK(store.release(id.value()).ok());
 
     auto q = edit::makeScopedProposal(base, token, raised(base, 5), bar2(base));
     CHECK(q.ok());
     edit::CandidateStore staged;
     auto sid = staged.keep(q.value(), details(10));
     CHECK(sid.ok());
-    CHECK(CODE(staged.approve(sid.value(), applied.value(), "rev-2", "resumed run", "stale"), "candidate.stale"));
+    CHECK(CODE(approveNow(staged, sid.value(), applied.value(), "rev-2", "resumed run", "stale"), "candidate.stale"));
     return 0;
 }
 
@@ -349,11 +369,115 @@ int runtimeDispatch() {
     return 0;
 }
 
+// F4: a locked note of the song that the variant carries under another id is matched by content and kept, and the rest
+// of the variant is adopted instead of the whole adoption failing.
+int lockedVariantNotes() {
+    g_case = "locked_variant_notes";
+    Composition base = song();
+    base.tracks[0].notes[5].locked = true;  // 2400, inside bar 2
+    Composition variant = raised(base, 2);
+    variant.tracks[0].notes[5] = base.tracks[0].notes[5];
+    variant.tracks[0].notes[5].id += 500;  // the variant's copy has its own ids
+    variant.tracks[0].notes[5].locked = false;
+    auto p = edit::adoptVariant(base, "rev-1", variant);
+    if (!p.ok()) std::fprintf(stderr, "%s: %s\n", g_case, p.error().message.c_str());
+    CHECK(p.ok());
+    const auto& notes = p.value().result.tracks[0].notes;
+    CHECK(has(notes, base.tracks[0].notes[5]));  // the song's locked note, with its own id
+    CHECK(std::count_if(notes.begin(), notes.end(), [](const Note& n) { return n.start == 2400; }) == 1);
+    CHECK(has(notes, base.tracks[0].notes[0]));  // bar 1 unchanged
+    int raisedNotes = 0;
+    for (const auto& n : notes)
+        if (n.start >= kBar && n.start < 2 * kBar && !n.locked) ++raisedNotes;
+    CHECK(raisedNotes == 3);
+    // Only the locked note differs (by id): nothing to adopt.
+    Composition onlyLocked = base;
+    onlyLocked.tracks[0].notes[5].id += 500;
+    onlyLocked.tracks[0].notes[5].locked = false;
+    CHECK(CODE(edit::adoptVariant(base, "rev-1", onlyLocked), "variant.unchanged"));
+    return 0;
+}
+
+Json stdioCall(mcp::McpServer& server, int id, const char* tool, Json arguments) {
+    Json meta = Json::object();
+    meta[mcp::kMetaProtocolVersion] = Json(mcp::kModernRevision);
+    meta[mcp::kMetaClientCapabilities] = Json::object();
+    Json params = Json::object();
+    params["name"] = Json(tool);
+    params["arguments"] = std::move(arguments);
+    params["_meta"] = meta;
+    Json msg = Json::object();
+    msg["jsonrpc"] = Json("2.0");
+    msg["id"] = Json(id);
+    msg["method"] = Json("tools/call");
+    msg["params"] = std::move(params);
+    auto r = server.handle(msg);
+    return r ? *r : Json::object();
+}
+bool stdioError(const Json& r) { return r.contains("error") || r["result"]["isError"].asBool(false); }
+std::string stdioText(const Json& r) {
+    if (r.contains("error")) return r["error"]["message"].asString();
+    const auto& c = r["result"]["content"];
+    return c.isArray() && !c.asArray().empty() ? c.asArray()[0]["text"].asString() : std::string();
+}
+
+// F1: the stdio MCP client is an AI. Session tools stay open; merge and promote are closed unless the person started the
+// server with --grant-merge (songMergeTarget), and then they reach the tool.
+int stdioHostControls() {
+    g_case = "stdio_host_controls";
+    mcp::WorkspaceConfig cfg;
+    cfg.roots = {std::filesystem::temp_directory_path()};  // only sessions are opened: nothing is listed or written
+    auto sessions = mcp::WorkspaceSessions::create(cfg);
+    CHECK(sessions.ok());
+    {
+        mcp::ServerOptions o;
+        o.workspace = sessions.value().get();
+        mcp::McpServer server(mcp::builtinRegistry(), std::move(o));
+        Json opened = stdioCall(server, 1, "workspace.open_session", Json::object());
+        if (stdioError(opened)) std::fprintf(stderr, "%s: %s\n", g_case, stdioText(opened).c_str());
+        CHECK(!stdioError(opened));
+        Json args = Json::object();
+        args["session_id"] = opened["result"]["structuredContent"]["session_id"];
+        if (!args["session_id"].isString()) {  // older result shape: the id is in the text block
+            auto parsed = Json::parse(stdioText(opened));
+            CHECK(parsed.ok());
+            args["session_id"] = parsed.value()["session_id"];
+        }
+        Json closed = stdioCall(server, 2, "workspace.close_session", args);
+        CHECK(!stdioError(closed));
+    }
+    for (const char* n : {"workspace.list_projects", "workspace.open_project", "workspace.open_session", "workspace.close_session",
+                          "workspace.info", "workspace.quota", "edit.undo", "candidate.discard", "export.midi"})
+        CHECK(!mcp::isHostControl(n));
+
+    const auto mergeServer = [](bool target) {
+        mcp::ToolRegistry r;
+        mcp::registerSongWorkspaceTools(r);
+        mcp::registerSongMergeTools(r);
+        mcp::ServerOptions o;
+        (void)o.permissions.grant("project.mutate");
+        if (target) o.songMergeTarget = std::string("main");
+        return std::make_unique<mcp::McpServer>(std::move(r), std::move(o));
+    };
+    Json mergeArgs = Json::object();
+    mergeArgs["from"] = Json("idea");
+    mergeArgs["into"] = Json("main");
+    auto closedServer = mergeServer(false);
+    for (const char* tool : {"song.merge", "song.promote"}) {
+        Json r = stdioCall(*closedServer, 3, tool, mergeArgs);
+        CHECK(stdioError(r) && stdioText(r).find("mcp.tool.host_control_closed") != std::string::npos);
+    }
+    auto grantedServer = mergeServer(true);
+    Json r = stdioCall(*grantedServer, 4, "song.merge", mergeArgs);
+    CHECK(stdioText(r).find("mcp.tool.host_control_closed") == std::string::npos);  // the grant lets the call reach the tool
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN(protect_writes_refusal_core_check) {
     for (int (*c)() : {directWrites, staleVariants, alteredHashes, sharedMotifs, crossingNotes, ccBendLeaks, disconnect,
-                       autonomousResume, runtimeDispatch})
+                       autonomousResume, runtimeDispatch, lockedVariantNotes, stdioHostControls})
         if (int r = c()) return r;
     std::printf("protect_writes_refusal_check: OK\n");
     return 0;

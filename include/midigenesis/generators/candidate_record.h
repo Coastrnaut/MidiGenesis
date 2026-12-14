@@ -2,8 +2,8 @@
 // MG-3578: candidate records. Every staged change carries where it came from (parents, tool, version, parameters, seed),
 // what it was made on (base token and event hash), what it holds (result event hash, scope, the notes it adds and
 // removes) and whether the person approved it. The store keeps, edits and discards candidates by hash, approves each at
-// most once (one approved child per parent) and undoes exactly. It never writes the song: approve returns the exact result
-// for the caller to commit through the existing approval path. Part of mg_core: no Qt, no I/O, no provider calls.
+// most once (one approved child per parent) and undoes exactly. It never writes the song: reserve returns the exact result
+// for the caller to commit through the existing approval path, then confirm records it (MG-3579 F2: two steps). Part of mg_core: no Qt, no I/O, no provider calls.
 // Contract: specs/3578-mg-3578-candidate-records/contracts/candidate-store.md.
 #include <cstdint>
 #include <map>
@@ -48,19 +48,28 @@ class CandidateStore {
 public:
     // candidate.unchanged (the result equals the base), candidate.duplicate.
     Result<std::string> keep(const ScopedProposal& proposal, CandidateDetails details);
-    // A child of `parentId` with the parent's base, base token and scope; parentIds = {parentId}.
-    // candidate.unknown, candidate.unchanged, candidate.duplicate.
+    // A child of `parentId` with the parent's base, base token, scope and protected notes; parentIds = {parentId}.
+    // candidate.unknown, the scope and lock check of makeScopedProposal against the parent's scope
+    // (regen.outside_scope, regen.lock_violation), candidate.unchanged, candidate.duplicate.
     Result<std::string> edit(const std::string& parentId, const Composition& result, CandidateDetails details);
-    // candidate.unknown, candidate.approved.
+    // candidate.unknown, candidate.approved (approved or reserved).
     Status discard(const std::string& id);
-    // The exact stored result, once. Checks in order: candidate.unknown, candidate.altered (record, result or base no
-    // longer match their hashes), candidate.applied, candidate.sibling_approved, candidate.stale (token or event hash of
-    // `current` differ from the base).
-    Result<Composition> approve(const std::string& id, const Composition& current, const std::string& currentToken,
+    // MG-3579 (second read F2): approval is two steps. reserve() returns the exact stored result and holds the candidate;
+    // the caller commits it to the song and then calls confirm(), or release() when the commit failed. Checks in order:
+    // candidate.unknown, candidate.altered (record, result or base no longer match their hashes), candidate.applied,
+    // candidate.reserved (already held), candidate.sibling_approved (another child of a parent is approved or held),
+    // candidate.stale (token or event hash of `current` differ from the base).
+    Result<Composition> reserve(const std::string& id, const Composition& current, const std::string& currentToken,
                                 const std::string& approver, const std::string& label);
-    // The exact base when the candidate is approved and `current` is at its result; candidate.unknown, candidate.stale.
-    Result<Composition> undo(const std::string& id, const Composition& current) const;
-    // A candidate brought in from outside, stored as given (not re-hashed); candidate.duplicate.
+    // Records the approval of a reserved candidate; candidate.unknown, candidate.not_reserved.
+    Status confirm(const std::string& id);
+    // Drops a reservation (the commit failed); candidate.unknown, candidate.not_reserved.
+    Status release(const std::string& id);
+    // The exact base when the candidate is approved and `current` is at its result, and the approval is cleared so the
+    // candidate and its siblings can be used again; candidate.unknown, candidate.stale.
+    Result<Composition> undo(const std::string& id, const Composition& current);
+    // A candidate brought in from outside, stored as given (not re-hashed). The scope and lock check of
+    // makeScopedProposal against the record's scope (regen.outside_scope, regen.lock_violation), candidate.duplicate.
     Status adopt(CandidateRecord record, Composition base, Composition result);
     const CandidateRecord* find(const std::string& id) const;
     std::size_t size() const { return entries_.size(); }
@@ -69,8 +78,12 @@ private:
     struct Entry {
         CandidateRecord record;
         Composition base, result;
+        std::vector<StableId> extraProtected;  // the proposal's protected notes (not part of the record)
+        bool reserved = false;
+        CandidateApproval pending;  // who and what label, until confirm()
     };
-    Result<std::string> store(CandidateRecord record, const Composition& base, const Composition& result);
+    Result<std::string> store(CandidateRecord record, const Composition& base, const Composition& result,
+                              std::vector<StableId> extraProtected);
     std::map<std::string, Entry> entries_;
 };
 

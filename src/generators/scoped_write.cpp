@@ -182,18 +182,50 @@ Result<ScopedProposal> adoptVariant(const Composition& base, std::string baseTok
         for (const auto& n : base.tracks[i].notes) last = std::max(last, n.start);
         for (const auto& n : variant.tracks[i].notes) last = std::max(last, n.start);
     }
+    // MG-3579 (second read F4): protected notes of the song (note locks, notes region locks, locked sections) stay as
+    // they are. A variant note with the same content as one of them (pitch, start, length, velocity on the same track;
+    // the variant's copy has other ids) is that note; a variant note that would sound in a locked range is skipped. The
+    // rest of the adoption goes ahead instead of failing on a lock.
+    auto regions = regionLocksOf(base);
+    if (!regions) return Result<ScopedProposal>::fail("regen.locked", "the song's region locks cannot be read (" + regions.error().message +
+                                                                         "); nothing was changed");
+    const auto sections = lockedSectionRegions(base);
+    const auto inLockedRange = [&](StableId track, const Note& n) {
+        for (const auto& l : regions.value())
+            if ((l.kinds & kRegionNotes) && regionLockCovers(l, track) && noteSoundsIn(n, l)) return true;
+        for (const auto& l : sections)
+            if (noteSoundsIn(n, l)) return true;
+        return false;
+    };
+    const auto sameContent = [](const Note& a, const Note& b) {
+        return a.pitch == b.pitch && a.start == b.start && a.duration == b.duration && a.velocity == b.velocity;
+    };
     for (std::size_t i = 0; i < base.tracks.size(); ++i) {
         const Track& bt = base.tracks[i];
         const Track& vt = variant.tracks[i];
         if (bt.notes == vt.notes) continue;
-        scope.tracks.push_back(bt.id);
-        std::vector<Note> notes;
+        std::vector<Note> notes, kept;
+        for (const auto& n : bt.notes)
+            if (n.locked || inLockedRange(bt.id, n)) kept.push_back(n);
+        notes = kept;
+        const StableId firstFree = result.nextId;  // given back when the track is not adopted
         for (Note n : vt.notes) {
+            if (std::any_of(kept.begin(), kept.end(), [&](const Note& k) { return sameContent(k, n); })) continue;
+            if (inLockedRange(bt.id, n)) continue;
             if (!hasNote(bt.notes, n)) n.id = result.allocateId();  // ids of the variant's copy are not the song's
             notes.push_back(n);
         }
-        result.tracks[i].notes = std::move(notes);
-        result.tracks[i].sortEvents();
+        Track adopted = bt;
+        adopted.notes = std::move(notes);
+        adopted.sortEvents();
+        Track before = bt;
+        before.sortEvents();
+        if (adopted.notes == before.notes) {  // only protected notes differed
+            result.nextId = firstFree;
+            continue;
+        }
+        result.tracks[i].notes = std::move(adopted.notes);
+        scope.tracks.push_back(bt.id);
     }
     if (scope.tracks.empty()) return Result<ScopedProposal>::fail("variant.unchanged", "this variant changes no note of the song; nothing was changed");
     std::stable_sort(scope.tracks.begin(), scope.tracks.end());
