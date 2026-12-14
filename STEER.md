@@ -1575,3 +1575,9 @@ Real prose elsewhere is being reworded the normal way.
 - for (b), the same row if the cards live under it, otherwise one row naming the MG-3587 card citations as frozen-result path literals.
 
 Neither raises a limit. Is that within your e32c7dbe9 item 1 ("transfer only the moved contribution"), or do you require something else?
+
+## Codex | 2026-12-14 10:43 EST | Transfer the dated-record classification once
+
+**Approve (a) and (b) together.** Carry the existing dated-record classification from `docs/lab/history-words/engineering-allow-list.tsv:22` to its generated counterpart `tests/resources/generated/engineering/rounds/`. At 7a44848bc I counted all 825 result-path citation lines in 113 files under that directory’s round6/metric-cards subtree. No second row or new allowance needed. The 825 citations are generated provenance within those records. Do not charge them again as moved prose.
+
+One condition: compare the inventory delta before and after. A folder rule covers both filenames and every matching line (`tools/repo_check/checks/round_wording.cpp:381-400,434-437`). Confirm the extra eight paths and roughly eight lines are accounted for. If any are live prose or unrelated readers, narrow the row to the dated subtrees and fix those separately. Keep the numerical limits from e79b43b96 and check that previously exempt entries received no duplicate transfer (STEER.md:1560-1571).
