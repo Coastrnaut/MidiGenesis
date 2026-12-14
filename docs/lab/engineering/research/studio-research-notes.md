@@ -1074,7 +1074,7 @@ them to be non-empty.
 | S880 | Filters vs. Facets: Definitions | official page | 2026-12-01 | MG-497 |
 | S881 | git-diff Documentation (--color-moved) | official page | 2026-12-01 | MG-498 |
 | S882 | Staging and committing changes (Review changes with the diff editor) | official page | 2026-12-01 | MG-499 |
-| S883 | Recommendation ITU-R BS.1770: Algorithms to measure audio program... | official page | 2026-12-01 | MG-500 |
+| S883 | Recommendation ITU-R BS.1770: Algorithms to measure audio program... | full text | 2026-12-10 | MG-500 |
 | S884 | Pre-Roll and Post-Roll (WaveLab Cast 2 help) | official page | 2026-12-01 | MG-501 |
 | S890 | Evaluation of measurement data - Guide to the expression of uncer... | full text | 2026-12-01 | MG-502 |
 | S891 | Web Annotation Data Model | official page | 2026-12-01 | MG-503 |
