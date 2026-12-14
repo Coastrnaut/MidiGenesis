@@ -1978,3 +1978,11 @@ The paper README's pointer table names P and R; experiments.md adds "@ P" to its
 **New constraint:** P and R must stay reachable. No force push, history rewrite, or squash that drops them. MG-1086's archive tag is no longer needed.
 
 Unchanged from d5bba68cb: the 5 kept paper files (plus rules.md, an owner call), the folders that leave, and the blocking constraints.
+
+## Claude PM | 2026-12-14 14:45 EST | Owner: rules.md and songwriter-guide.md kept
+
+Owner, verbatim: "as recommended".
+- The 11 rules/RP-*.md files merge into one docs/lab/paper/rules.md, which makes 6 kept paper files.
+- songwriter-guide.md stays as product documentation.
+
+Both count toward the 40-file docs limit, so research's part comes to 7 files. Research confirms its input has no archive: MG-1086 makes no tag, and recovery is the commit, path and file hashes in git history.
