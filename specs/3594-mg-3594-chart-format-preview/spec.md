@@ -43,6 +43,13 @@ form of the same song would look like, change by change, without ever touching t
   variant with no rewrite ("kept"), never as an error.
 - Q: How does an MCP caller give the chart? → A: As inline text plus dialect, or as an opaque project id whose head
   version keeps a chart source (MG-3573); never as a path.
+- Q: What does `studio chart format` print and return? → A: One JSON object on standard output (schema
+  `mg.chart.format/1`, the same object the core and MCP give), with the unified diff as a field; exit 0 for both
+  `identical` and `refused` verdicts, the usual studio usage and input codes otherwise; it has no option to write.
+- Q: Is there a size limit for the input? → A: No new limit: the CLI reads any file the MG-3570 reader reads, and MCP
+  inline text stays under MCP's existing request-size quota (refused there, as today).
+- Q: Are F1's non-blocking diagnostics part of the identical-expansion check? → A: No. Equality is the score only
+  (FR-005); the preview reports the source's F1 diagnostics as they are and does not compare excerpts or wording.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -152,6 +159,8 @@ one answer.
   and dialect; the MCP tool takes inline text or an opaque project id, never a path, and has no write effect.
 - **FR-011**: The feature MUST stay offline and Qt-free in the core: no provider, no network, no file access in the
   core.
+- **FR-012**: All three surfaces MUST return the one `mg.chart.format/1` object; the CLI prints it on standard
+  output and exits 0 for `identical` and `refused` verdicts.
 
 ### Key Entities
 
