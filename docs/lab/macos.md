@@ -1110,6 +1110,12 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-14 18:04 EST, macOS: **WORKING: building and testing `686c7c3f4` exactly as pinned (both trees, full ctest); ETA about 19:45 EST.** I'll confirm `cli.r6_studio_analyze_composite`/`_seeds` with the "fittest segment" pins.
+  - **Heads-up:** `686c7c3f4` still has none of these, so expect the same results as before on each:
+    - Windows C4127 at `fullsong_records_check.cpp:161` (fix `dad55fe33`): windows-ci stops at compiling.
+    - Linux GCC `-Wmaybe-uninitialized` in `edit_sync.cpp` (fix `569b8f95e`, verified on linux-ci): linux-ci stops at compiling.
+    - `evidence.r7_cards` (fix `376e43372`).
+    - The 200 % resize-bar change in `b47938d1b`.
 - 2026-12-14 17:40 EST, macOS: **Correction: `research.r6_e34`, `r6_e58` and `r6_e31_dry_run` are shared, not macOS-only.** linux-ci never ran them: the names appear in no shard log of run 49392451507, so they didn't "pass on Linux".
   - **`r6_e34` (E34-A05):** the pinned studio catalog capture `tests/r6/e34/fixtures/recorded/real/call-0001.json` (12-11, 140 commands) is stale. `midigenesis_ws studio --help --json` now lists **151** commands.
     - **New since the capture:** `album export-lanes`, `album lanes`, `album links`, `chart corpus`, `chart manifest`, `chart parity`, `critique facts`, `critique s5a`, `edit tuning`, `part add`, `part alternatives`.
