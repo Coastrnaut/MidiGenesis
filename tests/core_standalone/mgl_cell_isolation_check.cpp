@@ -36,7 +36,7 @@ const char* const kPickupSong =
     "MGL 1\nPPQ 96\nPICKUP 1/4\nKEY C_MAJOR\nTEMPO 100\nMETER 4/4\nMETER 3/4 AT BAR 5\n"
     "SECTION A 4 BARS { ENERGY 0.4 TO 0.7; TENSION 0.8 }\nSECTION B 4 BARS { ENERGY 0.8 }\n"
     "HARMONY { C | Am | F | G | C | F | G | C; CADENCE AUTHENTIC AT BAR 8 }\n"
-    "PATCH TRACK BASS BAR 0 { NOTE C2 AT BAR 0 BEAT 1 LENGTH 1/4 }\n";
+    "PATCH TRACK BASS BAR 0 { NOTE C2 AT BAR 0 BEAT 4 LENGTH 1/4 }\n";  // the pickup is the last beat of bar 0
 
 std::string planText(const std::string& head, const Edit& edit = {}) {
     auto block = [&](const char* track) { return edit.track == track ? "; IN " + edit.section + " { " + edit.block + " }" : std::string(); };

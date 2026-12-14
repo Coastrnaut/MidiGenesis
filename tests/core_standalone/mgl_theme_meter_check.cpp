@@ -70,9 +70,22 @@ int body() {
     CHECK(operation(plan(three, "METER 4/4; ")) == "as written, its bars fitted to the metre of the section");
     CHECK(operation(plan(four, "METER 4/4; ")) == "as written");
 
-    // Planted: the theme without METER keeps the 4/4 grouping and crosses the bar lines.
+    // Planted: the theme without METER keeps the 4/4 grouping: the notes as written, one after the other, so its second written
+    // bar starts on beat 2 of the second 3/4 bar (these values do not cross a 3/4 bar line; the halves below do).
     const auto plain = notes(plan(three, ""));
-    CHECK(plain && !fitsBars(*plain, 3 * kQ, 12 * kQ));
+    const Events asWritten = {{0, kQ}, {kQ, kQ}, {2 * kQ, kQ}, {3 * kQ, kQ}, {4 * kQ, 2 * kQ}, {6 * kQ, 2 * kQ},
+                            {8 * kQ, kQ}, {9 * kQ, kQ}, {10 * kQ, kQ}, {11 * kQ, kQ}};
+    CHECK(plain && *plain == asWritten && *plain != expected);
+    // Planted with values that cross: four halves in two written 4/4 bars. Without METER the second half (beats 3 and 4 of
+    // the written bar) crosses the 3/4 bar line; with METER 4/4 every note keeps inside a 3/4 bar.
+    const auto halves = [&](const std::string& item) {
+        return notes("MGL 1\nPPQ 480\n" + three + "SECTION A 4 BARS\nTHEME MAIN { " + item +
+                     "MOTIF C5 D5 E5 F5; RHYTHM 1/2 1/2 1/2 1/2 }\nTRACK LEAD { ROLE lead; THEME MAIN }\n");
+    };
+    const auto crossing = halves(""), regrouped = halves("METER 4/4; ");
+    const Events halvesAsWritten = {{0, 2 * kQ}, {2 * kQ, 2 * kQ}, {4 * kQ, 2 * kQ}, {6 * kQ, 2 * kQ}, {8 * kQ, 2 * kQ}, {10 * kQ, 2 * kQ}};
+    CHECK(crossing && *crossing == halvesAsWritten && !fitsBars(*crossing, 3 * kQ, 12 * kQ));
+    CHECK(regrouped && fitsBars(*regrouped, 3 * kQ, 12 * kQ));
 
     // In a section of its own meter the item changes nothing.
     const auto own = notes(plan(four, "METER 4/4; ")), ownPlain = notes(plan(four, ""));

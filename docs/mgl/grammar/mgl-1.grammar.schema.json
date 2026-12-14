@@ -45,7 +45,7 @@
             ]
           },
           "propertyNames": {
-            "pattern": "^[A-Z]+$",
+            "pattern": "^[A-Z][A-Z_]*$",
             "type": "string"
           },
           "type": "object"
