@@ -93,6 +93,24 @@ bool pathExists(const fs::path& root, std::string p) {
     return fs::exists(notetext::joinPath(root, p), ec);
 }
 
+// Lab files that MG-1099 took out of the repository: the first column of its removed-files table. Their text stays in
+// the git history (CTest governance.removed_pages_in_history compares each blob) and on research/paper at 4dfaf356b, so
+// a note row that cites one still points at real, unchanged evidence.
+const char* kRemovedLabFiles = "specs/1099-mg-1099-documentation-consolidation-below-40-docs/removed-lab-files.tsv";
+
+std::set<std::string> removedLabFiles(const fs::path& root) {
+    std::set<std::string> out;
+    std::string err;
+    const auto text = notetext::readUtf8(root / pathFromUtf8(kRemovedLabFiles), &err);
+    if (!text) return out;
+    for (const auto& line : notetext::splitNl(notetext::replaceAll(*text, "\r", ""))) {
+        const auto tab = line.find('\t');
+        if (tab == std::string::npos || line.rfind("path\t", 0) == 0 || line.rfind("#", 0) == 0) continue;
+        out.insert(line.substr(0, tab));
+    }
+    return out;
+}
+
 bool startsWithAny(std::string_view s, const std::vector<std::string>& prefixes) {
     for (const auto& p : prefixes)
         if (startsWith(s, p)) return true;
@@ -123,6 +141,7 @@ std::vector<std::string> check(const std::string& text, const py::Value& reg, co
     const bool fmapOk = fmapV && fmapV->isObj();
     const auto planIds = round5Ids();
     const std::set<std::string> planIdSet(planIds.begin(), planIds.end());
+    const std::set<std::string> removed = removedLabFiles(root);
 
     const auto rows = table(notetext::sectionOr(secs, "Traceability matrix"));
     std::map<std::string, int> seen;
@@ -161,10 +180,11 @@ std::vector<std::string> check(const std::string& text, const py::Value& reg, co
         }
         bool lab = false;
         // Owner 2026-12-05: .autonomy/evidence/ is local only (not in git); a path there need not exist in this checkout.
+        // A lab file recorded as removed by MG-1099 need not exist either (see removedLabFiles).
         for (const auto& p : paths) {
             if (!startsWithAny(p, kPathRoots))
                 errs.push_back("ERROR evidence: " + fid + " path '" + p + "' is outside the allowed roots");
-            else if (!pathExists(root, p) && !startsWith(p, ".autonomy/evidence/"))
+            else if (!pathExists(root, p) && !startsWith(p, ".autonomy/evidence/") && !removed.count(p))
                 errs.push_back("ERROR evidence: " + fid + " path '" + p + "' does not exist");
             else if (startsWith(p, "docs/lab/") && !startsWith(p, "docs/lab/engineering/"))
                 lab = true;
@@ -216,8 +236,9 @@ std::vector<std::string> check(const std::string& text, const py::Value& reg, co
             errs.push_back("ERROR lab-index: row '" + (r.empty() ? std::string("?") : r[0]) + "' names no backticked path");
             continue;
         }
+        // A lab file recorded as removed by MG-1099 still counts (see removedLabFiles).
         for (const auto& p : ps) {
-            if (!startsWith(p, "docs/lab/") || !pathExists(root, p))
+            if (!startsWith(p, "docs/lab/") || (!pathExists(root, p) && !removed.count(p)))
                 errs.push_back("ERROR lab-index: '" + p + "' does not exist under docs/lab/");
             else
                 ++nlab;

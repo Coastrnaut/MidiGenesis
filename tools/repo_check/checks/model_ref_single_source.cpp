@@ -23,6 +23,11 @@ const std::string kSongwriter = "tests/core_standalone/songwriter_guide_check.cp
 const std::vector<std::string> kGoldens = {"tests/fixtures/mcp/interop/legacy_2025-11-25.expected.jsonl",
                                            "tests/fixtures/mcp/interop/resources_2026-07-28.expected.jsonl"};
 
+// The published model reference is the output of `midigenesis mgl examples` (compared byte for byte by CTest
+// cli.mgl_examples_drift and the r6_model_reference_pickup program), so it states the schema hash as the program prints it; nobody copies it
+// by hand. It lived under docs/ (not scanned) until the generated-pages move of MG-1112.
+const std::string kGeneratedReference = "tests/resources/generated/reference/mgl/model-reference.md";
+
 struct Failure {
     std::string text;
 };
@@ -43,6 +48,7 @@ std::vector<std::string> holders(const fs::path& root, const std::vector<std::st
     std::vector<std::string> out;
     for (const auto& rel : files) {
         if (!goldenutil::startsWith(rel, "tests/") && !goldenutil::startsWith(rel, "include/") && !goldenutil::startsWith(rel, "src/")) continue;
+        if (rel == kGeneratedReference) continue;
         const auto text = readText(root / pathFromUtf8(rel));
         if (text && text->find(value) != std::string::npos) out.push_back(rel);
     }
