@@ -23,6 +23,7 @@ Answered with documented, reversible defaults (BUILD-1000 run).
 - Q: What if the variant is not a version of the open song? → A: When its parts are not the open song's parts (by identity), it is refused with `variant.other_song`, and nothing changes. Opening it as a song of its own stays possible elsewhere.
 - Q: What if a variant changes nothing? → A: Refused with `variant.unchanged`.
 - Q: Locks? → A: Locked notes, locked parts, locked sections and region locks are checked as for any scoped change; a variant that would change them is refused (`regen.lock_violation`) and nothing changes.
+- Q: Does a stale list disappear? → A: No. The list stays for listening and comparing; every use is refused until variations are made again.
 - Q: How does the person see the refusal? → A: In a line of text under the Variations table.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -60,6 +61,7 @@ The person makes variations and uses one without editing in between.
 
 - A variant that would change a locked note or a note in a locked section: refused, nothing changes.
 - Variations made on an empty song: none are made (unchanged behaviour).
+- A stale list stays visible; comparing still works; only using is refused.
 - The candidate list is replaced by a new "Make variations": the new list records the song as it is then.
 
 ## Requirements *(mandatory)*
