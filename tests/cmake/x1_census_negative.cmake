@@ -88,7 +88,8 @@ file(WRITE "${copy}/tests/fixtures/x1_census/briefs.json" "${_b}")
 execute_process(COMMAND "${CMAKE_COMMAND}" "-DMG=${MG}" "-DROOT=${copy}" "-DTABLE=${TABLE}" "-DWORK=${WORK}/byte-run"
         -P "${CENSUS}"
     RESULT_VARIABLE brc OUTPUT_VARIABLE bout ERROR_VARIABLE berr TIMEOUT 900)
-if(brc EQUAL 0 OR NOT "${bout}${berr}" MATCHES "x1_census: briefs sha256 [0-9a-f]+ != pinned 3b1a61af")
+# message(FATAL_ERROR) wraps its text at the spaces, so a space of the message may come out as a line break and indent.
+if(brc EQUAL 0 OR NOT "${bout}${berr}" MATCHES "x1_census: briefs sha256[ \n]+[0-9a-f]+ != pinned[ \n]+3b1a61af")
     message("FAIL a planted briefs byte was not refused by the sha256 guard: ${bout}${berr}")
     math(EXPR FAILS "${FAILS} + 1")
 endif()

@@ -559,8 +559,12 @@ private slots:
         const Composition a = longSong(), b = slowerCandidate(a);
         const double endA = a.timeMap.tickToSeconds(31 * 480 + 400);
         const auto plain = exporter::planElapsedSwitch(b, 10.0, true, AbSide::B);
-        QCOMPARE(QString::fromStdString(plain.text), QString("Switched to B at 10.0 s, bar 4 beat 4 (playing)"));
+        // 90 BPM is 666667 us per quarter, so 10.0 s is tick 7199.995: still in beat 3 (positionAtSeconds floors to the tick).
+        QCOMPARE(QString::fromStdString(plain.text), QString("Switched to B at 10.0 s, bar 4 beat 3 (playing)"));
         QVERIFY(plain.resume);
+        // Away from a beat boundary: 10.2 s is 15.3 quarters (tick 7344), well inside beat 4 of bar 4.
+        const auto inBeat = exporter::planElapsedSwitch(b, 10.2, true, AbSide::B);
+        QCOMPARE(QString::fromStdString(inBeat.text), QString("Switched to B at 10.2 s, bar 4 beat 4 (playing)"));
         const auto late = exporter::planElapsedSwitch(a, 20.0, false, AbSide::A);  // A is the shorter song
         QVERIFY(std::abs(late.toSeconds - endA) < 1e-9);
         QVERIFY2(QString::fromStdString(late.text).endsWith("; moved to the end of A"), late.text.c_str());
@@ -599,7 +603,7 @@ private slots:
         QVERIFY(ab.switchTo(AbSide::B).ok());
         QVERIFY(!ab.playing());
         QVERIFY(std::abs(ab.position() - 10.0) <= 0.01);
-        QVERIFY2(panel.stateText().contains("at 10.0 s, bar 4 beat 4 (paused)"), qPrintable(panel.stateText()));
+        QVERIFY2(panel.stateText().contains("at 10.0 s, bar 4 beat 3 (paused)"), qPrintable(panel.stateText()));  // tick 7199, as above
         // Past the end of the shorter side A.
         t.seek(20.0);
         QVERIFY(ab.switchTo(AbSide::A).ok());

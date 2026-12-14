@@ -164,7 +164,11 @@ bool AiSongFlow::askForPlan() {
         return false;
     }
     if (!planner_) planner_ = std::make_unique<orch::SongSessionPlanner>(*svc);
-    const composer::SongBrief b = brief_ ? brief_() : composer::SongBrief{};
+    composer::SongBrief b = brief_ ? brief_() : composer::SongBrief{};
+    // MG-1982 T017: "Ask for a new plan" is offered for a plan in review also when the song was opened again, where the Brief
+    // tab is empty. Then the new plan is asked for with the brief saved in the song before the plan shown.
+    if (composer::briefIsEmpty(b) && step() == composer::AiFlowStep::Review)
+        if (auto stored = composer::loadBriefDraft(*svc, branch()); stored.ok() && stored.value()) b = *stored.value();
     auto ticket = composer::saveForDispatch(*svc, branch(), b);  // saved before anything is asked
     if (!ticket.ok()) {
         setStep(composer::AiFlowStep::Brief);
@@ -498,6 +502,7 @@ AiSongFlowPanel::AiSongFlowPanel(AiSongFlow* flow, QWidget* parent) : QWidget(pa
     layers_ = new QSpinBox(layersRow_);
     layers_->setObjectName(QStringLiteral("aiSongLayers"));
     layers_->setAccessibleName(tr("Number of layers of the AI song, drums included"));
+    layers_->setAccessibleDescription(tr("How many tracks the AI song has, drums included. Not set: the AI decides."));
     layers_->setRange(orch::kMinSongLayers - 1, orch::kMaxSongLayers);
     layers_->setSpecialValueText(tr("Not set"));
     layersLabel->setBuddy(layers_);

@@ -705,12 +705,14 @@ void TestDevelopIdeaTaskPath::noOfferWhenReadOnly() {
     const QString project = d.filePath("shared.mgworkspace");
     MainWindow owner(opts(d, project));
     QVERIFY(setHook(owner.document()));
+    QVERIFY(owner.document()->flushAutosave());  // the owner's edit is stored (autosave debounce) before the second window reads
     MainWindow reader(opts(d2, project));
     showActive(reader);
     QVERIFY(reader.document()->workspaceReadOnly());
     DevelopIdeaPanel* panel = reader.studioShell()->developIdeaPanel();
     QVERIFY2(panel->accompany(), qPrintable(panel->statusLabel()->text()));
     QVERIFY(addSketch(owner.document(), 100));
+    QVERIFY(owner.document()->flushAutosave());
     QVERIFY(reader.document()->followCommittedHead());
     QVERIFY(!panel->acceptProposal());
     QCOMPARE(panel->proposalState(), QStringLiteral("out_of_date"));

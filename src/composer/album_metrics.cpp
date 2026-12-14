@@ -766,14 +766,9 @@ Result<AlbumLinks> albumLinks(const Album& a, const std::vector<const Compositio
     analysis::AlbumLinkOptions options;
     options.draws = 1;
     const analysis::AlbumLinkReport report = analysis::albumLinks(songs, motifs, options);
-    if (!report.measured) {
-        out.status = "not_applicable";
-        out.reason = report.reason;
-        return out;
-    }
-    out.status = "measured";
 
-    // Declared links: searchable motifs found in two or more songs (the MG-630 recurrence rule).
+    // Declared links: searchable motifs found in two or more songs (the MG-630 recurrence rule). Counted also when MG-1234
+    // measures nothing because every shared figure belongs to a declared motif (held out, counted as declared).
     for (const auto& s : shapes) {
         if (!s.searchable()) continue;
         std::size_t songsWith = 0;
@@ -781,6 +776,13 @@ Result<AlbumLinks> albumLinks(const Album& a, const std::vector<const Compositio
             if (scores[i] && !findMotif(s, *scores[i], i).empty()) ++songsWith;
         if (songsWith >= 2) ++out.declared;
     }
+
+    if (!report.measured) {
+        out.status = "not_applicable";
+        out.reason = report.reason;
+        return out;
+    }
+    out.status = "measured";
 
     out.undeclared = report.linkCount;
     out.pairsComplete = report.links.size() == report.linkCount;

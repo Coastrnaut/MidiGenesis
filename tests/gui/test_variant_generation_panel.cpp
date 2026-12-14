@@ -475,8 +475,18 @@ private slots:
         QCOMPARE(seeds, QList<quint64>({103}));
         QVERIFY2(panel.statusText().contains("seed 103 was not stored"), qPrintable(panel.statusText()));
 
-        // The stored notes of the new variant cannot be read again: it says so instead of calling them new or the same.
-        panel.setEngine("mock:claude", "pp_0011223344556677", "mock-model", true, 100, engine);
+        // The stored notes of the new variant cannot be read again: it says so instead of calling them new or the same. The
+        // engine states no summary here, so no rationale is recorded (MG-455 reads the stored candidate for that, and would meet
+        // the damaged copy before the comparison does).
+        panel.setEngine("mock:claude", "pp_0011223344556677", "mock-model", true, 100, [&](const orch::VariantWork& work) -> Result<orch::VariantProduct> {
+            auto out = engine(work);
+            if (out.ok()) {
+                orch::NotePatch patch;
+                patch.add = {orch::NoteAdd{"Bass", 40 + static_cast<int>(work.seed % static_cast<std::uint64_t>(distinctPitches)), 240, 240, 90}};
+                out.value().roleResult = orch::roleResultDocument("", {}, patch);
+            }
+            return out;
+        });
         panel.selectJob(7);
         table->selectRow(1);
         QVERIFY(button->isEnabled());

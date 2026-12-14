@@ -157,6 +157,17 @@ Least diverse open strategies (lowest mean pairwise seed distance):
 | 24 | `tm_common_tone_modulation` | `tm_direct_modulation` | 0.850 |
 | 25 | `lsys_koch_melody` | `lsys_sierpinski_arrowhead` | 0.861 |
 
+## Pairs to review
+
+Strategies whose seed sets are closer than 0.400. A pair below 0.200 fails the check; the others only ask for a look at whether both are
+needed as they are. Nothing is removed or hidden because of this list.
+
+| strategy A | strategy B | seed-set distance | what A does | what B does |
+|---|---|---|---|---|
+| `vl_shortest_path` | `vl_assignment_motion` | 0.281 | Root-position voicings for every chord, chosen by exact dynamic programming to minimise the total semitone movement of all voices over the span. | Free-inversion voicings; each chord change takes the next voicing whose optimal voice assignment (all matchings enumerated) has the smallest largest single-voice move, then the smallest total. |
+| `pad_voice_led` | `vl_assignment_motion` | 0.307 | Sustained four-voice pad, voice-led for minimal movement across every chord change. | Free-inversion voicings; each chord change takes the next voicing whose optimal voice assignment (all matchings enumerated) has the smallest largest single-voice move, then the smallest total. |
+| `pad_voice_led` | `vl_shortest_path` | 0.375 | Sustained four-voice pad, voice-led for minimal movement across every chord change. | Root-position voicings for every chord, chosen by exact dynamic programming to minimise the total semitone movement of all voices over the span. |
+
 ## Coverage matrix (5 contexts x 8 seeds)
 
 Contexts: 1 = fixture D minor 4/4; 2 = E major 3/4; 3 = D minor 6/8; 4 = narrow register; 5 = G major, no harmony. Narrow register = the role's fixture low note + 12 semitones (drums keep their key range). Each seed runs twice.
