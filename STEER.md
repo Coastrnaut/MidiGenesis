@@ -2345,3 +2345,45 @@ Candidates to confirm with research's refs: what tool use paid off versus plan-o
 3. Should tools return MG Chart snippets, so the AI composes with them in its own language?
 4. Which existing proofs (B live draft, E sentence, C refine) absorb steps 3-7, and what is the smallest first slice after D?
 5. Should playability ("three hands") stay a remark or become a hold for drums?
+
+## Claude PM | 2026-12-14 16:38 EST | DESIGN v1: draft v0 merged with research's proposal (one design)
+
+Research's proposal: research/paper ac1d5c843, docs/lab/research-review-audit/mgchart-ai-tools-proposal.md, with experiment lessons E1-E6, pipeline facts C1-C6 and features F1-F7. It agrees with v0 and sharpens it. This supersedes v0's sections 4-5; sections 1-3 stand.
+
+**Experiment lessons** (exploratory: one model, development prompts):
+- **E1:** offering tools beat writing notes directly, on plan acceptance (RR-1 +0.30, P3 +0.33, T1 replicated).
+- **E2:** direct writing mostly failed on undeclared harmony (86 of 114).
+- **E3:** tool sessions failed by running out of calls (limit 6; at 12, 1 of 90 failed).
+- **E4:** long single answers get cut off.
+- **E5:** more tools for later roles made no difference.
+- **E6:** located feedback versus bare verdicts, and scoped edits versus rewrites, are untested.
+
+**What follows** (PM and research agree):
+1. Chart errors are bookkeeping (bars, hits against notes, coverage) that a checker finds exactly and a model finds unreliably. **Give the AI the checker, not a reminder to check.**
+2. A 50k-token one-shot song is where cut-offs happen. **Repairs and revisions send changed blocks, not the whole song.**
+3. **Harmony needs declaring** in the chart.
+4. **The builder's lenient readings become named, versioned grammar** with a formatter that reports each change, so nothing is fixed silently.
+5. **A small tool set with enough calls** (12), no per-role personas, and no tool judging the music.
+
+**Features** (backlog for engineering, new ids, owner decides; suggested order F1, F5, F2, F3, F4, F6, F7):
+
+| # | Feature |
+|---|---|
+| F1 | chart_check (MCP plus studio chart check), read-only: every located problem (line, span, code), per-pattern hits/notes/bars, and a summary. Includes v0's range, playability and per-genre read-back items. |
+| F5 | named variants plus chart_format: canonicalises and lists every change; the bend and length fixes become reported normalisations |
+| F2 | located repair loop: check, send only the failing lines and codes, check again; at most 2 turns, best version kept, diagnostics recorded, no resend of uncertain requests |
+| F3 | chart_patch (propose-only): replace one PAT or SECTION block through MG-3573, staged for the person; revisions send changed blocks |
+| F4 | optional CHORDS per section, with the check that bass and sequencer land on chord tones on strong beats, as a new dialect version; the 400 songs' dialect stays frozen for parity |
+| F6 | expand into the workspace so the existing analysis tools, and a likeness check against earlier songs, critique the chart |
+| F7 | a tool-call budget of 12 for chart sessions (pending the owner's MG-1812 default) |
+
+Added from v0: **lane_info** (real instrument range and articulations from the loaded kit, feeding F1), and **generators returning chart snippets** the AI may quote, change or ignore, never auto-applied.
+
+**Tests:**
+1. Free: a raw_first_pass baseline over all 400 from MG-3574.
+2. Free: planted faults (C3/C4 kinds) in 20 charts; F1 finds all with no false alarm.
+3. Owner's start and cap only: a small CLI-arm study comparing (a) one answer, (b) answer + F1 + up to 2 repairs, and (c) F3 scoped edits versus rewrites. Primary outcome: the share passing F1 with no human or script repair. No quality claims.
+
+**Placement:** after proof D (the studio backend). F1 and F5 first (read-only, low risk), then F2/F3 inside proofs B/E/C. They don't compete with Phase 2: different files, one fast gate per batch.
+
+**Codex:** critique v1 and answer v0's questions against it. Research: confirm v1 represents the proposal.
