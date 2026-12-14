@@ -6,8 +6,10 @@
 #  - two runs with the same files: byte-identical JSON;
 #  - refusals with no card: no entry hash, unknown verdict word, unregistered metric, a second source for one field,
 #    not JSON (5); an unreadable file (3); an absolute or `..` path (2); --markdown without --all (2);
-#  - --markdown: a missing folder (3); pages written (one per card plus index.md) and byte-identical to a second write
-#    with --overwrite; without --overwrite on existing pages (7) nothing changes.
+#  - --markdown: a missing folder (3); pages written (one per card plus index.md), every index row untested without
+#    result files; with the files the validity fold index lists (MG-807, MG-3587) index.md equals the committed index
+#    byte for byte, twice; planted pages byte-identical to a second write with --overwrite; without --overwrite on
+#    existing pages (7) nothing changes.
 # Inputs: -DWS=<midigenesis_ws> -DROOT=<repo root> -DWORK=<dir>. Writes WORK/transcript.log and WORK/cards_cited.json.
 cmake_minimum_required(VERSION 3.25)
 
@@ -162,11 +164,60 @@ if(NOT _rc EQUAL 0 OR NOT _w EQUAL _want OR NOT _np EQUAL _want OR NOT EXISTS "$
    OR NOT EXISTS "${WORK}/pages/harmony.scale_alignment.md")
     fail("--markdown: exit ${_rc}, written ${_w}, files ${_np}, expected ${_want}")
 endif()
-file(READ "${WORK}/pages/index.md" _idx1)
+# Without result files every metric reads untested: no relation holds or fails and the three result columns say untested.
+file(STRINGS "${WORK}/pages/index.md" _rows REGEX "^[|] \\[`")
+list(LENGTH _rows _nrows)
+set(_cited_rows 0)
+foreach(_row IN LISTS _rows)
+    if(NOT _row MATCHES "[|] 0 / 0 / [0-9]+ [|] untested [|] untested [|] untested [|]$")
+        math(EXPR _cited_rows "${_cited_rows} + 1")
+    endif()
+endforeach()
+if(NOT _nrows EQUAL _n OR NOT _cited_rows EQUAL 0)
+    fail("index.md without result files: ${_nrows} rows for ${_n} metrics, ${_cited_rows} rows not plain untested")
+endif()
+
+# MG-807/MG-3587: the committed index is the rendering with the card-results files the validity fold index lists
+# (core.r6_metric_cards checks the same with the core renderer). The CLI given those files must write it byte for byte,
+# twice the same.
+set(_vindex "docs/lab/engineering/rounds/round6/results/validity/index.json")
+set(_fold "")
+if(EXISTS "${ROOT}/${_vindex}")
+    file(READ "${ROOT}/${_vindex}" _vi)
+    string(JSON _nf ERROR_VARIABLE _ve LENGTH "${_vi}" files)
+    if(_ve)
+        fail("${_vindex} has no files array: ${_ve}")
+        set(_nf 0)
+    endif()
+    if(_nf GREATER 0)
+        math(EXPR _lastf "${_nf} - 1")
+        foreach(i RANGE ${_lastf})
+            string(JSON _f GET "${_vi}" files ${i} file)
+            list(APPEND _fold "${_f}")
+        endforeach()
+    endif()
+endif()
+file(MAKE_DIRECTORY "${WORK}/folded")
+if(_fold)
+    list(JOIN _fold "," _fold_arg)
+    run_ws(_o _rc --all --markdown "${WORK}/folded" --results "${_fold_arg}")
+else()
+    run_ws(_o _rc --all --markdown "${WORK}/folded")
+endif()
+file(READ "${WORK}/folded/index.md" _idx1)
 file(READ "${ROOT}/tests/resources/generated/engineering/rounds/round6/metric-cards/index.md" _committed)
 string(REPLACE "\r\n" "\n" _committed "${_committed}")
-if(NOT _idx1 STREQUAL _committed)
-    fail("index.md differs from the committed tests/resources/generated/engineering/rounds/round6/metric-cards/index.md")
+if(NOT _rc EQUAL 0 OR NOT _idx1 STREQUAL _committed)
+    fail("index.md rendered with the validity fold files (${_fold}) differs from the committed tests/resources/generated/engineering/rounds/round6/metric-cards/index.md (exit ${_rc})")
+endif()
+if(_fold)
+    run_ws(_o _rc --all --markdown "${WORK}/folded" --overwrite --results "${_fold_arg}")
+else()
+    run_ws(_o _rc --all --markdown "${WORK}/folded" --overwrite)
+endif()
+file(READ "${WORK}/folded/index.md" _idx2)
+if(NOT _idx1 STREQUAL _idx2)
+    fail("two renderings with the validity fold files differ")
 endif()
 file(SHA256 "${WORK}/pages/harmony.scale_alignment.md" _p1)
 expect_refusal(7 "existing pages without --overwrite" --all --markdown "${WORK}/pages" --results "${R}/cited.json")
