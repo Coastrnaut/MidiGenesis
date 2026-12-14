@@ -6071,7 +6071,7 @@
         "test": "core.r7_stats_runtime_pins",
         "what": "every decision and every hash other than content_hash equals the Windows golden; floats within 4 ULP or 1e-12 relative"
       },
-      "why": "chore C48-2 runtime pin sets: outputs of cli.r6_studio_analyze_seeds, cli.r6_studio_analyze_composite and cli.r7_seam_table that differ on that C runtime from the Windows file of the same path (floating point only; smf, notes and score hashes compare equal)"
+      "why": "chore C48-2 runtime pin sets: the studio analyze seeds and composite outputs and the seam table output that differ on that C runtime from the Windows file of the same path (floating point only; smf, notes and score hashes compare equal)"
     },
     {
       "path": "tests/fixtures/runtime-pins/glibc-2.43/goldens/tests/fixtures/r6_registry_report/legacy_analyze_all_tempo_key_changes.json",

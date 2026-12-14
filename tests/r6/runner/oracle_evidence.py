@@ -5,8 +5,8 @@ Python side of an old-against-new comparison (or imported its functions as an or
 C++. These tests use the old evidence.py instead: scripts/experiments of the `evidence.r7_oracle_runner` export
 (MG_R7_ORACLE_RUNNER) when set, else a git archive of scripts/experiments at tests/r6/evidence_slim/old_rev.txt cached
 in the temporary folder. evidence.py, run_experiment.py, freeze.py and stats.py of that revision are used together.
-Only path lines are re-pointed (the import path to the old folder, the old default root to this repository, and the
-files evidence.py found beside itself); every other line is the old code.
+Only path lines are re-pointed (the import path to the old folder, the old default root to this repository, the
+files evidence.py found beside itself, and a folder the repository has since moved); every other line is the old code.
 
   launcher()  the old evidence.py as a script (python -I <launcher> <form> ...)
   load()      the old evidence.py as a module (sys.path and sys.modules are restored after the load)
@@ -29,6 +29,9 @@ LINES = (  # (old text, new text with {lib} / {repo}, expected count or None for
     ("sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))", "sys.path.insert(0, {lib!r})", 1),
     ("Path(__file__).resolve().parents[2]", "Path({repo!r})", None),
     ("Path(__file__).resolve().parent / ", "Path({lib!r}) / ", None),
+    # MG-1112 moved the generated metric cards out of docs/ (tests/resources/generated/...); the old constant points there.
+    ('METRIC_CARDS = "docs/lab/engineering/rounds/round6/metric-cards"',
+     'METRIC_CARDS = "tests/resources/generated/engineering/rounds/round6/metric-cards"', 1),
 )
 
 
