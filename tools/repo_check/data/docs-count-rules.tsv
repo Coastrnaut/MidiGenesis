@@ -64,6 +64,7 @@ tests/evidence/token_bound/**/*.txt	data	read by tests/evidence/token_bound/chec
 tests/export/bundle_safety/expected.txt	data	read by tests/export/bundle_safety/CMakeLists.txt
 tests/export/smf_contract/**/*.txt	data	read by tests/export/smf_contract/SmfExportContract.cmake
 tests/fixtures/chart/*	data	chart fixtures and their expected hashes, read by tests/mgl/chart_corpus_check.cpp
+tests/fixtures/proof_d/cases/**	data	captured proof D cases (case.json, reply.txt, expected_request.txt), read by tests/core_standalone/proof_d_case.h
 tests/fixtures/gen1146/shared-facts.txt	data	read by tests/qt/gen/gen_readonly_context.cpp
 tests/fixtures/lab/cycles/c01_lead_pop_bands/*.md	data	read by tests/cli/studio/listen/listen_cli.cmake
 tests/fixtures/lab/cycles/c02_bass_common_practice/*.md	data	read by tests/cli/studio/listen/listen_cli.cmake
