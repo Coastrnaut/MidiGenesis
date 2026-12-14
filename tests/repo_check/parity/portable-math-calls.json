@@ -1,0 +1,16 @@
+{
+  "batch": "portable-math-calls",
+  "mg": "MG-1246",
+  "note": "new subcommand portable-math-calls (core math calls that may differ between platforms), no old tool replaced",
+  "checks": [
+    {
+      "check": "portable-math-calls",
+      "tests": [
+        "governance.portable_math_calls",
+        "governance.portable_math_calls_selftest"
+      ],
+      "replaces": [],
+      "cases": []
+    }
+  ]
+}
