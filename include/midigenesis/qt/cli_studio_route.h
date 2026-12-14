@@ -141,7 +141,7 @@ public:
     // Test seams.
     void setClock(std::function<std::int64_t()> clock) { clock_ = std::move(clock); }
     int programStarts() const { return programStarts_; }  // starts allowed by the last check (this route object)
-    // Lines of the project's route log (refusals: code, auth mode, variable names only).
+    // Lines of the project's refusal log (refusals: code, auth mode, variable names only).
     static QString providerFolder(const QString& projectDir);  // <projectDir>/provider/claude-cli
 
 private:

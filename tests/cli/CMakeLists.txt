@@ -1262,3 +1262,10 @@ if(TARGET midigenesis)
     set_tests_properties(cli.mgl_drum_feel_flag PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "mgl_drum_feel_flag: OK"
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-3592: `studio proof-d record` on a synthetic project (rows, counts, over-cap report, stop rule, refusals; offline).
+if(TARGET midigenesis_studio_core)
+    add_test(NAME cli.proof_d_record
+        COMMAND ${CMAKE_COMMAND} "-DCORE=$<TARGET_FILE:midigenesis_studio_core>" "-DFIX=${PROJECT_SOURCE_DIR}/tests/fixtures/proof_d/record"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/proof_d_record" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/proof_d_record.cmake")
+    set_tests_properties(cli.proof_d_record PROPERTIES PASS_REGULAR_EXPRESSION "proof_d_record: OK" TIMEOUT 300)
+endif()

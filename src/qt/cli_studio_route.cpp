@@ -296,7 +296,7 @@ void CliStudioRoute::logRefusal(const CliSendPreview& p, const GuardDecision& d,
     if (p.projectDir.isEmpty()) return;
     JsonArray vars;
     for (const auto& n : names) vars.push_back(Json(n));
-    appendLine(QDir(providerFolder(p.projectDir)).filePath(QStringLiteral("route.log")),
+    appendLine(QDir(providerFolder(p.projectDir)).filePath(QStringLiteral("refusals.jsonl")),
                Json(JsonObject{{"schema", "mg.studio_cli_refusal/1"},
                                {"at", isoTime(now())},
                                {"code", d.code},
@@ -480,6 +480,9 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
     JsonObject rec = out.callRecord.asObject();
     rec["flags"] = Json(recordFlags(sentArgs));
     rec["auth_mode"] = authMode;
+    // The text actually handed to the provider (system prompt + blank line + standard input), hashed independently of
+    // the preview, so a record shows when the two ever differ (MG-3592 SC-003).
+    rec["sent_sha256"] = sha256(req.system.empty() ? req.turns[0].text : req.system + "\n\n" + req.turns[0].text);
     out.callRecord = Json(std::move(rec));
     if (!p.projectDir.isEmpty()) appendLine(QDir(folder).filePath(QStringLiteral("calls.jsonl")), out.callRecord.dump());
     return out;

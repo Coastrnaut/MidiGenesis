@@ -226,7 +226,7 @@ private slots:
         QCOMPARE(QString::fromStdString(out.decision.code), QString("cli.api_key_source"));
         QVERIFY(!out.started);
         QVERIFY(!QFileInfo::exists(r.record()));
-        const QByteArray log = readAll(CliStudioRoute::providerFolder(r.project()) + "/route.log");
+        const QByteArray log = readAll(CliStudioRoute::providerFolder(r.project()) + "/refusals.jsonl");
         QVERIFY(log.contains("ANTHROPIC_API_KEY"));
         QVERIFY(log.contains("cli.api_key_source"));
         QVERIFY(log.contains("auth_mode"));

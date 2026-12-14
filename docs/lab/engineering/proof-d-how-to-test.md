@@ -51,7 +51,7 @@ is never resent, and no other AI is used in its place.
 
 - Call records (names and hashes only): `<project folder>/provider/claude-cli/calls.jsonl`.
 - Raw reply of call N: `<project folder>/provider/claude-cli/replies/call-N.txt` (never archived or committed).
-- Refusals: `<project folder>/provider/claude-cli/route.log`.
+- Refusals: `<project folder>/provider/claude-cli/refusals.jsonl`.
 - Proof budget (one line per started proof send, never reset): `claude-cli/proof-budget.jsonl` beside the AI settings.
 - The lead then runs `studio proof-d record` and commits only the summary and hashes
   (docs/lab/engineering/reports/proof-d-record.md).
