@@ -74,4 +74,33 @@ Result<std::size_t> findLane(const Composition& c, std::string_view ref) {
     return Error{"lane.unknown", "no track is named '" + std::string(ref) + "'"};
 }
 
+Result<std::vector<StableId>> declareLanes(Composition& c, const std::vector<LaneSpec>& lanes) {
+    if (lanes.size() > kMaxLanes)
+        return Error{"lane.too_many", "a lane layout holds at most " + std::to_string(kMaxLanes) + " lanes; this one has " + std::to_string(lanes.size())};
+    for (std::size_t k = 0; k < lanes.size(); ++k)
+        if (lanes[k].program < 0 || lanes[k].program > 127)
+            return Error{"lane.invalid", "lane " + std::to_string(k + 1) + " '" + lanes[k].name + "': instrument " + std::to_string(lanes[k].program + 1) +
+                                             " is outside 1..128"};
+    auto isDrum = [](TrackRole r) { return r == TrackRole::Drums || r == TrackRole::Percussion; };
+    std::size_t melodic = 0;
+    for (const auto& t : c.tracks) melodic += isDrum(t.role) ? 0 : 1;
+    std::vector<StableId> ids;
+    ids.reserve(lanes.size());
+    for (const auto& spec : lanes) {
+        Track t;
+        t.id = c.allocateId();
+        t.name = spec.name;
+        t.role = spec.role;
+        t.program = spec.program;
+        if (isDrum(spec.role)) t.channel = kPercussionChannel;
+        else {
+            const int slot = static_cast<int>(melodic++ % 15);  // 0..14 -> channels 0..15 without 9
+            t.channel = slot < kPercussionChannel ? slot : slot + 1;
+        }
+        ids.push_back(t.id);
+        c.tracks.push_back(std::move(t));
+    }
+    return ids;
+}
+
 }  // namespace mg
