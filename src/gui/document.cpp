@@ -583,7 +583,7 @@ Status StudioDocument::shutdown(const std::function<void()>& stopDispatch, QStri
     if (!report.failures.empty()) {
         Error e = report.failures.front();
         for (const auto& f : report.failures)
-            if (f.code.rfind("ws.service.locked", 0) != 0 && f.code != "ws.service.stale") {
+            if (f.code.rfind("ws.service.lock", 0) != 0 && f.code != "ws.service.stale") {  // also lock_change_content
                 e = f;  // the first failure that is not a refusal of the edit itself
                 break;
             }

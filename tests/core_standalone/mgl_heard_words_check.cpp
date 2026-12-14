@@ -742,7 +742,7 @@ int promises() {
     CHECK(locked.ok() && locked.composition->tracks[0].notes == base.tracks[0].notes && warnings(locked, "mgl.compile.drum_map", mapPath) == 1);
 
     // More than 20 breaks: 20 are named, then their total.
-    const auto many = play("MGL 1\nPPQ 480\nSECTION A 4 BARS\nTHEME HATS { MOTIF C#3 D3 D#3 E3 F3 F#3 G3 G#3; RHYTHM 1/8 }\nTRACK KIT { ROLE DRUMS; THEME HATS; DRUM_MAP 36 }\n");
+    const auto many = play("MGL 1\nPPQ 480\nSECTION A 4 BARS\nTHEME HATS { MOTIF C#3 D3 D#3 E3 F3 F#3 G3 G#3; RHYTHM 1/8 1/8 1/8 1/8 1/8 1/8 1/8 1/8 }\nTRACK KIT { ROLE DRUMS; THEME HATS; DRUM_MAP 36 }\n");
     CHECK(many.ok() && many.composition->tracks[0].notes.size() == 32 && warnings(many, "mgl.compile.drum_map", mapPath) == 21);
     CHECK(std::count_if(many.diagnostics.begin(), many.diagnostics.end(), [](const mgl::Diagnostic& d) { return d.message.find("32 breaks in all") != std::string::npos; }) == 1);
 
@@ -913,7 +913,7 @@ int scaleBesideKey() {
     // Key changes are those of the plan without the scale.
     const auto changed = song("SCALE BLUES\n", "; MODULATE C_MAJOR AT BAR 3; MODULATE A_MINOR AT BAR 4");
     CHECK(changed.ok() && changed.composition->key == (KeySignature{9, "minor"}));
-    CHECK(changed.composition->keyChanges == (std::vector<KeyChange>{{3, {0, "major"}}, {4, {9, "minor"}}}));
+    CHECK(changed.composition->keyChanges == (std::vector<KeyChange>{{2, {0, "major"}}, {3, {9, "minor"}}}));  // score bars count from 0
     CHECK(chords(changed) == chords(song("", "; MODULATE C_MAJOR AT BAR 3; MODULATE A_MINOR AT BAR 4")));
 
     // Without KEY the tonic is C. An unknown scale and a second SCALE are refused.

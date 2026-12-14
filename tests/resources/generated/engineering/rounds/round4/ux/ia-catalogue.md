@@ -33,8 +33,8 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Command palette only | 14 |
 | In Arrange:  | 14 |
 | In Create:  | 20 |
-| In Edit:  | 10 |
-| In Header:  | 60 |
+| In Edit:  | 12 |
+| In Header:  | 61 |
 | In Review:  | 41 |
 | In Start:  | 20 |
 | Panels > AI roles | 6 |
@@ -251,7 +251,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Connect AI (`action:actionConnectAi`) | Connect Claude with an API key or use a model running on this computer. | new_user, composer | rare | ai_setup | no | File > Connect AI... | In Header: connection | - | Alt+F, E | MG-586 | Connect Claude with your API key, or use a model on this computer. Nothing is sent until you agree. |
 | Settings (`action:actionSettings`) | Opens the one Settings window: AI, audio and MIDI, appearance, keyboard and advanced. | new_user, composer, producer, reviewer, developer | sometimes | settings | no | Tools > Settings... (MG-601) | In Header: menu bar | - | Ctrl+, | MG-601 | Opens all settings in one window. Search with Ctrl+F to find any setting by name. |
 
-## Dialogs (64)
+## Dialogs (67)
 
 | Name | Purpose | Users | Frequency | Task | Primary | Today | Round 4 home | Panels group | Keys | Moved by | Help |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -287,6 +287,9 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | SoundFont (`dialog:QFileDialog:SoundFont`) | Pick a SoundFont file. | producer | rare | settings | no | Instrument preview > SoundFont | Settings > Audio and MIDI | - | Settings > Audio and MIDI | MG-601 | Pick a SoundFont file for richer instrument sound. |
 | Generate with extension (`dialog:QInputDialog:Generate with extension`) | Pick the extension to generate with. | producer, developer | rare | create | no | Tools > Generate (extension) | Command palette only | - | Alt+T, G | MG-598 | Pick which extension fills the selected track. |
 | Named backup (`dialog:QInputDialog:Named backup`) | Name a backup. | composer | rare | song | no | File > Create Named Backup | In Review: history | - | Alt+F, M | MG-600 | Give the backup a name you will recognise. |
+| Tuning (`dialog:QInputDialog:Tuning`) | Choose the tuning of bass and guitars of the song. | composer, producer | rare | song | no | Edit > Tuning... | In Header: song menu | - | Alt+E, G | MG-596 | Standard or a low tuning; no note changes. |
+| Add a drum row (`dialog:QInputDialog:Add a drum row`) | Show one more drum row while only the used rows are shown. | composer, producer | rare | song | no | Layered roll > More > Add a drum row... | In Edit: selection actions | - | Tab to More in the roll's tab row, then Enter | MG-596 | Pick a General MIDI drum to add as a row of the drum lanes. |
+| Set velocity (`dialog:QInputDialog:Set velocity`) | Give the selected notes one velocity. | composer, producer | sometimes | song | no | Layered roll > More > Set velocity... | In Edit: selection actions | - | Tab to More in the roll's tab row, then Enter | MG-596 | Type the velocity (1 to 127) for every selected note. |
 | Promote candidate (choose) (`dialog:QInputDialog:Promote candidate`) | Pick the candidate to promote. | composer, reviewer | sometimes | review | no | Edit > Promote candidate | In Review: compare | - | Alt+E, P | MG-600 | Pick the candidate to make part of the song. |
 | Restore version (choose) (`dialog:QInputDialog:Restore version`) | Pick the version to restore. | composer, producer | sometimes | review | no | Edit > Restore version | In Review: history | - | Alt+E, V | MG-600 | Pick the version to bring back. |
 | Switch branch (choose) (`dialog:QInputDialog:Switch branch`) | Pick the branch to show. | composer, producer | rare | review | no | Edit > Switch branch | In Review: history | - | Ctrl+Alt+B | MG-600 | Pick the branch to show. |

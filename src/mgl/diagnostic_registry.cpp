@@ -30,6 +30,7 @@ constexpr const char* kTx = "needs a workspace project to apply the transaction 
 constexpr const char* kMidi = "needs a crafted MIDI file with that content; the census decompiles only malformed bytes";
 constexpr const char* kValue = "internal value-parse result; every caller wraps it in a stage code (bad_beat, bad_duration, bad_pitch, schema.*)";
 constexpr const char* kImport = "raised while reading ABC text or a JSON note list (MG-1600), which the census does not seed; note_import_check covers it";
+constexpr const char* kClone = "raised by the clone-a-theme-for-one-cell call (MG-3577), not by plan input; protect_writes_check covers it";
 constexpr const char* kSchemaAuthor = "raised only for a malformed schema; the published MGL JSON Schema has none";
 
 // clang-format off
@@ -55,6 +56,11 @@ const Row kRows[] = {
     {"mgl.arr.too_many_tracks", 'w', 'a', "", ""},
     {"mgl.arr.unknown_instrument", 'e', 'a', "", ""},
     {"mgl.beat", 'e', 'n', "invalid beat '{x}' (expected a positive N or N/D, beat 1 = downbeat)", kValue},
+    {"mgl.clone.not_used", 'e', 'n', "track '{x}' does not play theme '{x}' in section '{x}'; nothing was changed", kClone},
+    {"mgl.clone.unknown_section", 'e', 'n', "the plan has no section '{x}'", kClone},
+    {"mgl.clone.unknown_theme", 'e', 'n', "the plan has no theme '{x}'", kClone},
+    {"mgl.clone.unknown_track", 'e', 'n', "the plan has no track '{x}'", kClone},
+    {"mgl.clone.via_phrase", 'e', 'n', "track '{x}' plays theme '{x}' in section '{x}' through phrase '{x}'; give that cell its own phrase first. Nothing was changed", kClone},
     {"mgl.compile.clipped", 'w', 's', "{n} engine notes outside their section were dropped or shortened to the section end",
      "defensive: the engine registry already confines engine output to the requested bars (MG-051), so no shipped engine reaches it"},
     {"mgl.compile.density_strong_beats", 'n', 'a', "", ""},
@@ -292,7 +298,7 @@ std::string stageOf(const std::string& code) {
         {"lint.too_many_findings", "limit"}, {"mgl.too_many_diagnostics", "limit"}, {"mgl.preview.", "limit"},
         {"lint.", "lint"}, {"mgl.lex.", "lex"}, {"mgl.parse.", "parse"}, {"mgl.schema.", "schema"},
         {"mgl.jsonschema.", "jsonschema"}, {"mgl.sem.", "semantic"}, {"mgl.time.", "time"}, {"mgl.motif.", "motif"},
-        {"mgl.harm.", "harmony"}, {"mgl.arr.", "arrangement"}, {"mgl.compile.", "compile"}, {"mgl.patch.", "patch"},
+        {"mgl.harm.", "harmony"}, {"mgl.clone.", "clone"}, {"mgl.arr.", "arrangement"}, {"mgl.compile.", "compile"}, {"mgl.patch.", "patch"},
         {"mgl.fmt.", "format"}, {"mgl.migrate.", "migrate"}, {"mgl.decompile.", "decompile"}, {"mgl.import.", "import"}, {"mgl.tx.", "transaction"},
     };
     for (const auto& [p, s] : prefixes)
@@ -318,7 +324,7 @@ std::string hintWord(char c) { return c == 'a' ? "always" : c == 'n' ? "never" :
 
 const std::vector<std::string>& diagnosticStages() {
     static const std::vector<std::string> s = {"lex", "parse", "schema", "jsonschema", "semantic", "time", "motif", "harmony", "arrangement",
-                                               "lint", "compile", "patch", "format", "migrate", "decompile", "import", "transaction", "value", "limit"};
+                                               "lint", "compile", "patch", "format", "migrate", "decompile", "import", "transaction", "clone", "value", "limit"};
     return s;
 }
 

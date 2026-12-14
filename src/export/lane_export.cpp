@@ -420,10 +420,14 @@ std::vector<ControlEvent> joinControls(const Composition& c, const Target& t, bo
                                 " events), because part " + std::to_string(it->second.first + 1) + " decides it");
         }
     }
-    std::map<std::size_t, std::string> actsOnAll;  // part -> what it moves for the other parts too
+    std::map<std::size_t, std::vector<std::string>> actsOnAll;  // part -> what it moves for the other parts too
     for (const auto& [course, from] : courses)
-        if (alike[course] < seen.size() && !from.second.empty() && (keepSounds || !isSound(course))) actsOnAll[from.first] += (actsOnAll.count(from.first) ? ", " : "") + course;
-    for (const auto& [part, what] : actsOnAll) notes.push_back(where + "part " + std::to_string(part + 1) + " decides the " + what + " of every part of the lane");
+        if (alike[course] < seen.size() && !from.second.empty() && (keepSounds || !isSound(course))) actsOnAll[from.first].push_back(course);
+    for (const auto& [part, what] : actsOnAll) {  // "the A", "the A and the B", "the A, the B and the C" (MG-3540 amendment 002: plain English)
+        std::string list;
+        for (std::size_t k = 0; k < what.size(); ++k) list += (k == 0 ? "the " : k + 1 == what.size() ? " and the " : ", the ") + what[k];
+        notes.push_back(where + "part " + std::to_string(part + 1) + " decides " + list + " of every part of the lane");
+    }
     std::vector<ControlEvent> out;
     for (const auto& [course, from] : courses) out.insert(out.end(), from.second.begin(), from.second.end());
     return out;

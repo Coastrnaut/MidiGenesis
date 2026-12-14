@@ -117,7 +117,7 @@ void applyCadence(std::vector<Note>& notes, const CadencePoint& cp, TrackRole ro
 
 // MG-1518: HARMONY VOICING is heard since this feature. The compiler says so in one note and marks the song; a song without the mark
 // whose plan has a heard voicing was made before and has other chords.
-inline constexpr const char* kVoicingHeardCode = "mgl.compile.voicing_heard";
+extern const char* const kVoicingHeardCode;  // "mgl.compile.voicing_heard", defined in src/mgl/directives.cpp beside its emitter
 inline constexpr const char* kVoicingHeardText = "VOICING now shapes the chords; songs made before this version sound different";
 inline constexpr const char* kVoicingMetadataKey = "mgl.voicing";  // "heard", or absent
 // Whether a track of this role plays chords that follow it.
