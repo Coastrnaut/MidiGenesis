@@ -26,6 +26,16 @@ notes. Split unsafe exports across files or ports. Exercise all 32 through edit,
 - Only `evaluate.metrics`, `score.notes` and `evolve.search` accept `id:<n>` for a track; other MCP tools match tracks by
   name, which is ambiguous when two lanes share a name.
 
+## Clarifications
+
+### Session 2026-12-14
+
+Answered with the recommended option (autonomous run; reversible lead defaults).
+
+- Q: Does every export run the channel plan, or only songs that need it? → A: Every export runs it. The plan keeps each lane's document channel whenever it is free or shared only with a compatible lane, so a song without clashes gets exactly its document channels and its file is byte-identical; a test pins every existing export golden.
+- Q: Is "keep source routes" on by default? → A: On by default when at least one lane has a source route (an imported file), off otherwise; the person can turn it off, and the export report says whether it was on.
+- Q: How are the files of a multi-port export named, in every front end? → A: `<name>-port1.mid`, `<name>-port2.mid`, ... in the folder of the chosen output name, the same rule in the CLI, the studio and MCP (MCP writes them only under its existing export grant and returns their names).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Export a song with up to 32 lanes without channel clashes (Priority: P1)
@@ -114,7 +124,6 @@ survive edit, lock, save, reopen and export.
 - A document channel outside 0..15: `export.channels.invalid`, no file.
 - A song of more than 32 lanes: allowed by the plan (the 256-track read limit stays); the report says how many ports.
 - Two ports requested for a song that fits one: one file is written and the report says one port was used.
-- Studio export to a single file name with two ports: files are named `<name>-port1.mid`, `<name>-port2.mid`.
 
 ## Requirements *(mandatory)*
 
@@ -135,6 +144,10 @@ survive edit, lock, save, reopen and export.
   refused (`lane.ambiguous`); an unknown id MUST be refused (`lane.unknown`).
 - **FR-007**: Songs created from a layout or an AI chart MUST declare their lanes so empty lanes keep their ids, names,
   order and locks through edit, save, reopen and export.
+- **FR-009**: "Keep source routes" MUST default on when at least one lane has a source route and off otherwise, and
+  the report MUST say whether it was on.
+- **FR-010**: Multi-port exports MUST be named `<name>-port<N>.mid` (N from 1) beside the chosen output name in every
+  front end; MCP writes them only under its export grant.
 - **FR-008**: Lane ids and locks MUST be unchanged by the channel plan and by splitting across ports.
 
 ### Key Entities
