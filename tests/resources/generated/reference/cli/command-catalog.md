@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../../../docs/cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 151
+Catalog version: mg.studio.catalog/1 minor 153
 
-Commands: 151. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 153. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -19069,6 +19069,206 @@ Output schema (`result`):
     "schema",
     "canon",
     "outcome",
+    "totals",
+    "table"
+  ],
+  "type": "object"
+}
+```
+
+## studio chart check
+
+check one MG Chart text: every located problem with a stable code, severity and phase, and accepted (no error); the same result as the MCP tool chart.check
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio chart check {outdir}/none.txt --json` -> exit 2: without --dialect is studio.usage.chart
+- `studio chart check {outdir}/none.txt --dialect funk --json` -> exit 3: a missing chart is studio.io.chart
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "the MG Chart text file",
+      "items": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 1,
+      "minItems": 1,
+      "type": "array"
+    },
+    "dialect": {
+      "description": "required: the chart dialect",
+      "enum": [
+        "industrial",
+        "funk"
+      ],
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "accepted": {
+      "type": "boolean"
+    },
+    "counts": {
+      "type": "object"
+    },
+    "dialect": {
+      "enum": [
+        "industrial",
+        "funk"
+      ],
+      "type": "string"
+    },
+    "findings": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "findings_total": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "lane_manifest": {
+      "type": "object"
+    },
+    "range": {
+      "enum": [
+        "assessed",
+        "partial",
+        "unassessed"
+      ],
+      "type": "string"
+    },
+    "rules": {
+      "type": "string"
+    },
+    "schema": {
+      "enum": [
+        "mg.chart.check/1"
+      ],
+      "type": "string"
+    },
+    "summary": {
+      "type": "object"
+    },
+    "timing": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "rules",
+    "timing",
+    "dialect",
+    "accepted",
+    "counts",
+    "range",
+    "findings",
+    "findings_total",
+    "summary"
+  ],
+  "type": "object"
+}
+```
+
+## studio chart check-corpus
+
+run chart check over one or more corpus manifests, raw reply and effective source apart, with totals per dialect, industrial 001-014 and raw_from=source apart
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio chart check-corpus {outdir}/manifest.tsv --json` -> exit 2: without --out is studio.usage.chart
+- `studio chart check-corpus {outdir}/none.tsv --out {outdir}/check.tsv --json` -> exit 3: a missing manifest is studio.io.chart
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "one or more manifests written by studio chart manifest",
+      "items": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 16,
+      "minItems": 1,
+      "type": "array"
+    },
+    "out": {
+      "description": "required: the check table to write",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "overwrite": {
+      "description": "replace an existing --out file",
+      "type": "boolean"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "rules": {
+      "type": "string"
+    },
+    "schema": {
+      "enum": [
+        "mg.chart.check-corpus/1"
+      ],
+      "type": "string"
+    },
+    "table": {
+      "type": "string"
+    },
+    "timing": {
+      "type": "string"
+    },
+    "totals": {
+      "description": "industrial, industrial-001-014, industrial-015-200, funk, raw_from=source, all: songs, raw and source checked and accepted, raw_equals_source, error codes by songs",
+      "type": "object"
+    },
+    "written": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema",
+    "rules",
+    "timing",
     "totals",
     "table"
   ],

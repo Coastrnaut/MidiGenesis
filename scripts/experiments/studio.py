@@ -899,6 +899,14 @@ class api:
         return client.call("budget show", *words, **given(locals()))
 
     @staticmethod
+    def chart_check(client, *words, dialect: str = None, **host) -> Result:
+        return client.call("chart check", *words, **given(locals()))
+
+    @staticmethod
+    def chart_check_corpus(client, *words, out: str = None, overwrite: bool = None, **host) -> Result:
+        return client.call("chart check-corpus", *words, **given(locals()))
+
+    @staticmethod
     def chart_corpus(client, *words, out: str = None, overwrite: bool = None, **host) -> Result:
         return client.call("chart corpus", *words, **given(locals()))
 
