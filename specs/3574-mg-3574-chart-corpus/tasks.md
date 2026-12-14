@@ -40,3 +40,7 @@ US1 alone gives a reviewable manifest; US2 is the proof.
 - T009: configure rc=0; build c3574-b1 (`mg_core_mgl chart_corpus_check mg_studio_cli`, 510 steps after the integ merge) rc=0, token 2/4, no warnings. core.chart_corpus written, not run (BUILD-1000).
 - T006: the commands join `chart parity` in addChartCommands; registration in studio_core.h / studio_commands.cpp is still the lead's change.
 - The corpus run itself (quickstart) has not run: the factory processes were still running.
+
+## Phase 6: Convergence
+
+- [ ] T010 Move the funk build-date read out of scanCorpus into fillBuildDates, called by `chart manifest` only after every row path passed the holdout guard, in include/midigenesis/mgl/chart_corpus.h, src/mgl/chart_corpus.cpp, src/cli/studio/studio_chart.cpp and tests/mgl/chart_corpus_check.cpp per FR-010 (partial)
