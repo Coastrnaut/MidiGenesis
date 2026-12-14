@@ -106,6 +106,9 @@ void TestLayeredRollNavigation::ctrlWheelZoomsTimeAtPointer() {
             QVERIFY(!(now.zoom == vp.zoom));
             QCOMPARE(now.scrollY, vp.scrollY);
             QVERIFY(anchoredH(first, now, std::int64_t(std::floor(x))));  // floored logical pixel is the anchor
+            // Each step on its own also keeps the time that was under the pointer within 2 px of it (a loose step bound).
+            const std::int64_t ax = std::int64_t(std::floor(x));
+            QVERIFY(std::llabs(std::int64_t(now.xOfTick(vp.firstTickAtX(ax))) - ax) <= 2);
         }
     }
     QCOMPARE(r.json(), before);
