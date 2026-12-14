@@ -10,6 +10,7 @@
 #include <set>
 #include <sstream>
 
+#include "midigenesis/core/file_names.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/package.h"
