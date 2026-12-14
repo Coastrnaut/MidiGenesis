@@ -152,7 +152,7 @@ None of these changes a registered result. Each is disclosed in the papers or in
 
 ### Closeout update for the owner's sign-off on 2026-12-16 (draft, research, 2026-12-14)
 
-The owner approved the repository snapshot on 2026-12-14 ("yes approve all as recommended", relayed by the PM). This
+The owner approved the repository snapshot on 2026-12-14 ("yes approve all as recommended", relayed by the PM; steer entry a44fc3c20). This
 update closes the record for that snapshot. It changes no registered result and no claim grade. Research's independent
 check is [x06-independent-check-2026-12-14.md](../research-review-audit/x06-independent-check-2026-12-14.md); the PM's
 check is a separate text.
