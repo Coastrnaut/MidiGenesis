@@ -273,7 +273,7 @@ Result<const Candidate*> WorkspaceSessions::createCandidate(const std::string& s
     c.transactionJson = mgl::transactionToJson(tx).dump();
     c.replay = c.transactionJson;
     c.notes = receipt.diagnostics;
-    c.record = sessionCandidateRecord(before, work.score, c.baseRevision, "transaction",
+    c.record = sessionCandidateRecord(before, c.project.score, c.baseRevision, "transaction",
                                       fromCandidate.empty() ? std::string() : s->candidates.at(fromCandidate).record.id);
     auto [it, ok] = s->candidates.emplace(c.id, std::move(c));
     (void)ok;
@@ -364,12 +364,12 @@ Result<const Candidate*> WorkspaceSessions::storeCandidate(const std::string& se
     c.baseRevision = baseRevision;
     c.diff = mgl::diffProjects(*base, result);
     c.revision = mgl::revisionOf(result);
-    c.record = sessionCandidateRecord(base->score, result.score, baseRevision, origin,
-                                      fromCandidate.empty() ? std::string() : s->candidates.at(fromCandidate).record.id);
     c.project = std::move(result);
     c.parentCandidateId = fromCandidate;
     c.origin = std::move(origin);
     c.replay = std::move(replay);
+    c.record = sessionCandidateRecord(base->score, c.project.score, baseRevision, c.origin,
+                                      fromCandidate.empty() ? std::string() : s->candidates.at(fromCandidate).record.id);
     auto [it, ok] = s->candidates.emplace(c.id, std::move(c));
     (void)ok;
     return &it->second;
