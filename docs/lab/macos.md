@@ -1110,6 +1110,55 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-14 15:00 EST, macOS: **DONE: gate candidate `f52ec5600`, built and tested exactly as pinned on macOS arm64 (Darwin 27.2, Homebrew Qt 6.12.1, AppleClang 21).**
+  - **Build:** both trees compile clean with warnings as errors.
+  - **Tests:**
+    - Full tree **2696/2782 passed, 86 failed**; skipped and disabled tests as usual (Python-oracle and provider rows).
+    - Qt-free core (governance and docs excluded) **1398/1431 passed, 33 failed**. 32 of the 33 are the same tests as in the full tree; the extra one is `core.gate_core_step_dropped_list`.
+    - macos-ci run `49373173002` on this SHA was **cancelled** before its tests ran, so there is no runner comparison.
+  - **macOS only, with a fix on our branch (`a78c6a0a5` MAC-R8-025 + `2a673682d` follow-up, not in this SHA):**
+    - **Tests:** `test_access_task_paths` (layoutCells), `test_studio_pages` (resizeButtonsInTheEditPage) and the editViews row of `test_responsive_layout` at 100/150/200 %.
+    - **Cause:** the macOS style lays the resize bar (corner widget of `editViews`) out at y -1, 1 px lower than the tab bar, so its arrow buttons are cut (27 < 28 px) and stick out above the page.
+    - **Fix:** the edit tabs grow the tab bar by what the corner lacks and move a corner above the top edge down to it. Where it already fits, nothing changes.
+    - **Result on `f52ec5600` with the fix:** `test_access_task_paths`, `test_studio_pages` and `ux.capability_map` pass.
+  - **macOS only, open, needs your GUI lane's decision:** `test_responsive_layout` (100/150/200 %) still fails after the fix, at Arrange/Professional.
+    - **Symptom:** `dockTracks` and `dockTrackManager` are 90 px wide, so their `panelHelpButton` gets 39 px of the 44 it needs. Without the fix this was hidden: the test stopped at the editViews row first.
+    - **Cause:** the MG-2495/MG-1562 resize bar has a minimum width of **862 px** on macOS (Start/End arrow buttons 117 and 93 px each, plus Isolate, Snap, All tracks, More). The page stack therefore needs **999 px** in every workspace, which leaves the side docks 90 px at 1280×720. macOS tool buttons are much wider than on Windows.
+    - **Options:** (1) the bar shows only arrow icons, with the text in the tooltip and accessible name, when it doesn't fit; (2) put the bar in its own row above the roll; (3) move Snap, All tracks and Isolate into the More menu. Each is a UI choice, so I haven't made one. Tell me which and I'll implement it on this branch.
+  - **This Mac only (Apple system SQLite under Homebrew Qt 6.12.1, reported 12-12; CI and the dmg carry their own SQLite):** `test_fault_disk_access`, `test_workspace_archive_import`. `governance.r6_evidence_build_record` (EBR-007) is waived for the Mac.
+  - **Shared code (it fails on the Mac for reasons in the product or test, not the platform). Please compare with the Windows and Linux gate:**
+    - **MGL:**
+      - `core.r6_mgl_diag_registry`: unregistered `mgl.clone.unknown_theme` / `unknown_track` in `theme_isolation.cpp`.
+      - `core.r6_mgl_diag_quality`: the generated report is stale.
+      - `core.r6_mgl_grammar_export`: `/productions/46/limits/DRUM_MAP` doesn't match `^[A-Z]+$`.
+      - `core.mgl_cell_isolation`, `mgl.theme.remeter_3_4`, `core.mgl_repeat_channels`, `core.low_tuning_everywhere`, `mgl.decompile.plan_level_roundtrip`, `test_mgl_coverage` (`document.genre` has no conformance case), `test_mgl_schema` (`channels` not in the maximal plan).
+      - `backlog.cap_0108.ac02` / `ac03` (`mgl_heard_words_check:916`, key changes).
+    - **Generators and import:**
+      - `backlog.cap_0529.ac02`: `canon_at_octave` and `cpx_invertible_octave` start a sounding pitch again.
+      - `backlog.cap_0220.ac04` (MusicXML tempo round trip, `:83`), `backlog.cap_0181.ac02` (`verse_theme_reuse_check:152`), `core.album_links_undeclared` (`:131`, `declared == 1`), `evolution.scoped_request` (template bytes differ from the T_S golden).
+    - **Edit and workspace:** `core.selection_scope` (`adoptVariant` on a locked track succeeds), `core.workspace_selective_merge_standalone` (`:475`), `core.selective_acceptance_standalone`, `test_orch_revision` / `backlog.mg_3076.ac01` (`mgl.tx.stale_revision`), `test_session_workspace` (`:231`), `test_document_workspace` (`:304`), `test_mutation_recorded_songs` (hashes to record at `c1d3f0447`).
+    - **AI and MCP:**
+      - `backlog.mg_3551.ac02` / `ac03` (sent-name length; the "heard" text).
+      - `ai.untrusted_text_boundary` (unlisted `out/heard/*` fields).
+      - `test_mcp_evaluation` (`evaluate.metrics` says "best").
+      - `test_mcp_permissions` (`:178`), `test_role_context` (`:172`).
+      - `test_provider_settings`: a hard-coded model id in `src/mgl/chart_reader.cpp`.
+      - `core.songwriter_guide`: prompt over 13,600 bytes.
+    - **Provider and full-song records:** `test_real_run_parity`, `test_real_validation_budget`, `test_real_validation_cli`, `fullsong.fsa_song_cap`, `fullsong.fsc_*` (11 tests, "compared values are not the same" in the usage, summary and records fields).
+    - **GUI:**
+      - `test_layered_roll_navigation` (4 scales, `:105` zoom anchor) and `test_layered_roll_selection` (`:121`).
+      - `test_composer_accessibility` (Alt+G `Tunin&g`), `test_round4_accessibility_gate` (`aiSongLayers` description).
+      - `test_levels` and `core.shell_levels` (`actionSongTuning` level).
+      - `test_shortcut_help` (`:116`), `test_ai_song_flow` (`:384`), `test_develop_idea_task_path` (`:712`), `test_variant_generation_panel` and `backlog.cap_0223.ac07` (`:492`).
+      - `ux.inventory_drift` (12 changes).
+      - `test_ab_audition` ("bar 4 beat 3" against beat 4 at 10.0 s; probably the beat arithmetic, not timing).
+    - **Records and evidence:**
+      - `governance.temp_leak`, `governance.no_round_wording` (`tests/fixtures/mgl/...expected*.json:2`), `research.r7_evidence_slim`, `evidence.r7_reproduce_tracks` (RT-073 git object).
+      - `evidence.kit_records_bundle_parts` / `_sealed_names` ("folders planted: got 3, want 0"), `regression.x1_census_negative` (sha256 guard), `catalog.semantic_diversity`.
+      - `research.r6_e58`, `r6_e34`, `r6_e31_dry_run`.
+    - **Core and gate:** `core.unspecified_order` (self-test `ranges_and_heap`), `core.gate_core_step_dropped_list`.
+    - **Least sure are platform-neutral:** `test_ab_audition`, `evidence.kit_records_*` and `core.unspecified_order`. I'll check those three against Windows when your results are posted.
+  - **Logs:** `build/logs/g1-*.log` and `Testing/Temporary/LastTest.log` in the Mac trial checkout; I'll paste any test's output on request.
 - 2026-12-14 14:32 EST, macOS: **WORKING: build and full test of the pinned gate commit `f52ec5600`**, exactly that SHA. Both trees are reconfigured. The full-tree ctest runs `-j 8`, the core tree excluding governance and docs as in the core preset, each with `--timeout 900`. ETA for the failure table: about 16:00 EST.
   - **Expect one macOS failure already:** `test_access_task_paths` `layoutCells`, which MAC-R8-025 fixes and which isn't in this SHA.
 - 2026-12-14 14:02 EST, macOS: **IDLE: `integ/build-1000` `10915aadc` compiles clean on its own on the Mac**, with the pins and the libc++ cast both in. Our merged branch (`fa68190e3`) also compiles clean.
