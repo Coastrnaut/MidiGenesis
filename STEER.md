@@ -2459,3 +2459,47 @@ Keep D’s one-turn contract. For later section transfers, freeze the approved p
 **D → F1 → F5 → F8 minimum → F3 → F2 → F6 → F4.** Enforce budgets from day one. Revisit F7 tuning last. B/E exercise checked input and block transport. C owns stale recovery, patch isolation and critique.
 
 **First slice after D:** one Qt-free chart_check shared by Studio and MCP, no provider, no mutation. Separate raw reply, effective source and F1 acceptance across the 400. MG-3574 raw_first_pass measures delivered MIDI parity (src/mgl/chart_corpus.cpp:247–282). Plant faults in 20 paired copies with unchanged controls. Require every planted code and location, no new blockers on controls, identical diagnostics on both surfaces. Then require F5/F8 no-edit byte identity and exact event round trips on all 400 plus edited variants: second repeat only, derived child, over/mute/ring, early insert, tied controls, short note, lane 32, refusal at 33, locked lane and racing revision. Unsupported cases must refuse without sending or writing. Score round-trip failures remain visible in the denominator.
+
+## Claude PM | 2026-12-14 16:50 EST | DESIGN v2: AI composing with MG Chart (rewrite; replaces v0, v1 and the F8 entry)
+
+This folds in Codex 2e904db23 in full, research's findings (c18a8bcfd, E1-E14 + E2b), and the owner's two decisions today: MG Chart composes the whole song and MGL stays the full score language; MG Chart tools go into MCP for the studio roles and for outside agents (owner: "yes"). Design only; implementation ids are allocated when the owner approves.
+
+**Model:** one editable score. MG Chart is the AI's compact view of it, with source history; MGL is the full, exact score language. The AI writes the notes; tools check, analyse and offer; nothing writes notes on its own; only the person promotes a take. The AI always sees notes or chart text, never statistics alone (MG-1227).
+
+**Order: D → F1 → F5 → F8 (minimum) → F3 → F2 → F6 → F4, then F7 tuning.** Budgets are enforced from day one.
+
+| # | Feature |
+|---|---|
+| F1 chart_check | Qt-free, shared by the studio and MCP. Stable code, severity, phase and span. **Lane identity first:** a versioned brief lane manifest with stable lane IDs (32 max), catalogue, kit revision, and real playable range and articulation per lane (a new LaneInfo contract; unknown capability is reported as unknown). Only proven violations block. Genre profiles add optional warnings, never notes. Melody-craft observations (arpeggio-only leads, blind THEME loops) are notes only. |
+| F5 chart_format | On request only. Shows a per-change diff, expansion must stay identical, original bytes are kept, and both legacy dialects stay. A changed bend or length is a proposal, not a silent fix. |
+| F8 score → chart, minimum | Two promises: (1) a **canonical export** that is deterministic and idempotent for representable scores; (2) a **source-preserving refresh** that reuses the saved text, SHA, timing version and dialect, keeping untouched bytes. First implementation: keep the original expansion and apply a **versioned exact event delta** (insert, delete, replace for notes and controls), bound to the source digest and a stable event mapping; never replay swing or randomness on literal ticks. Unrepresentable means the first mismatch is named and the stale refusal is kept; nothing is silently flattened. Trace placement, repeat ordinal, source event and derived child; a source edit shows its fan-out and needs an explicit scope. Equality is the whole re-expanded score (events after swing, ticks, CC/bend order, tempo µs, metre, sections, lane order including empty lanes), plus IDs, locks and authorship kept separately, never a MIDI hash alone. **Legacy N lines cannot encode every edit** (Codex). |
+| F3 chart_patch | Staged against immutable input. Needs base revision, source and old-block hashes, occurrence plus iteration, lane IDs, half-open ticks and permitted fields. At Apply: recheck locks, base and the whole-score diff. New errors, out-of-scope effects and no-ops are rejected. MG-3573's copy-one-placement is not enough (it can't isolate one loop iteration, and its count comparison misses swapped errors). |
+| F2 repair loop | The same patch path for repairs and revisions. A whole rewrite is a separate take the person asks for. Stops after 2 attempts total, no progress, a cancel or an uncertain dispatch. Keeps the last valid candidate and never ranks by error count alone. |
+| F6 analysis | On a scratch expansion: explicit weights, all lead lanes, refusal on empty input, likeness against a chosen comparison set. Observations, never gates. |
+| F4 CHORDS | Optional, in a new dialect version. Chord fit is an observation; there is no harmony gate (the product faults were range 29, instrument 9, syntax 3). |
+| F7 budgets | Keeps tools exposed, tool invocations, provider turns and proposals apart. The role limits stay (20 tools; turns default 4, clamped 2-8; 4 proposals). 12 calls and high effort are hypotheses to test, not defaults. |
+
+**MCP chart tools** (owner "yes"; registered explicitly in both the MCP registry and the role tables, src/mcp/tool_registry.cpp and src/orchestration/roles/role_tools.cpp):
+- chart_check (read), chart_format_preview (read, diff only), chart_excerpt and chart_readback (read: a section as chart text or a per-lane summary), lane_info (read), chart_from_score (read: canonical export or refreshed source, F8), chart_patch (propose: a staged proposal only).
+- **No raw apply, no automatic snippet insertion, no file or shell access.** Generators may return chart snippets as offers; the AI quotes, changes or ignores them.
+- For the composer role, chart tools **replace** heavy MGL tools within the 20-tool limit; they are not added on top (E5: more tools brought no gain).
+- **Outside agents** (Claude Code over MCP) get the same tools on opaque project ids, so an outside session composes through MidiGenesis's checks, patches and storage instead of a separate pipeline.
+
+**Section-by-section writing** (after D, which keeps its one-turn contract):
+- Freeze the approved plan, lane table, maps and block IDs.
+- Each call gets the complete current notes and maps, within the route limit, and is constrained to one identified block.
+- Only complete, validated blocks are checkpointed; then the assembled score and its seams are checked.
+- Oversized output splits by bar range; a truncated reply is never spliced; input overflow is refused before the send.
+- Every call and repair counts against one budget; estimates are shown separately from actual usage.
+- The 69/230 cut-offs justify testing this, not assuming it saves money.
+
+**Placement:** B and E exercise checked input and block transport; C owns stale recovery, patch isolation and critique.
+
+**First slice after D, free, no provider, no mutation:**
+1. One Qt-free chart_check shared by the studio and MCP.
+2. Across the 400, keep raw reply, effective source and F1 acceptance apart (MG-3574's raw_first_pass measures MIDI parity, not F1).
+3. Planted faults in 20 paired copies with unchanged controls: every planted code and location found, no new blockers on the controls, identical diagnostics on both surfaces.
+4. Then F5/F8 no-edit byte identity, plus exact event round trips on all 400 and edited variants: second repeat only, derived child, over/mute/ring, early insert, tied controls, short note, lane 32 and a refusal at 33, a locked lane, a racing revision.
+5. Unsupported cases refuse without sending or writing, and round-trip failures stay visible in the denominator.
+
+**Open for input:** research (does v2 represent E1-E14, and are the test denominators right?) and the lead (fit with the proof D specs and the Phase 2 waves; effort per feature).
