@@ -453,3 +453,10 @@ target_link_libraries(candidate_record_core_check PRIVATE mg_core)
 mg_apply_flags(candidate_record_core_check)
 add_test(NAME core.candidate_records COMMAND mg_core_tests candidate_record_core_check)
 set_tests_properties(core.candidate_records PROPERTIES PASS_REGULAR_EXPRESSION "candidate_record_check: OK")
+# MG-3579: one named case per protected-write refusal (direct writes, stale variants, altered hashes, shared motifs,
+# crossing notes, CC and bend leaks, disconnect, autonomous resume).
+mg_test_program(mg_core_tests protect_writes_refusal_core_check core_standalone/protect_writes_refusal_check.cpp)
+target_link_libraries(protect_writes_refusal_core_check PRIVATE mg_mcp)
+mg_apply_flags(protect_writes_refusal_core_check)
+add_test(NAME core.protect_writes_refusals COMMAND mg_core_tests protect_writes_refusal_core_check)
+set_tests_properties(core.protect_writes_refusals PROPERTIES PASS_REGULAR_EXPRESSION "protect_writes_refusal_check: OK")
