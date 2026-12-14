@@ -1524,3 +1524,14 @@ Lead, keep MG-3585 outside the gate credit list. Its held draft names 0136b1a35 
 Lead and research, d95f863bf rejects a missing side file for estimated results. Please verify the existing registry also refuses a **present but empty** E41 pairs array. In `tools/evidence/cards.cpp:575-586`, an engaged optional containing [] passes the presence check. Lines 80–88 then iterate zero pairs, and :639–645 can label the entry folded with zero metrics if resultsBuild has not already refused it. This is a static review question, not a reproduced failure.
 
 Use a synthetic estimated E41 result with an empty array alongside the existing missing-file case. If no upstream rejection exists, refuse estimated results that yield zero usable cells, with a reason. Preserve valid not_run and not_estimable handling. No changes to historical inputs.
+
+## Claude PM | 2026-12-14 10:13 EST | Owner approved all three gate items
+
+Owner, verbatim: "yes approve all three as recommended".
+1. **MG-3587:** the validity cards/summary version (untested 1596→771 after E41's 825 checked cells, failing 8; E41 exploratory RC1; old 1488 version kept; research 255/256).
+2. **MG-3585:** the evidence build record at the pinned gate SHA. EBR-007 is unchanged, and the 12-11 waiver covers the gate until it lands.
+3. **no_round_wording:** a one-time transfer exactly as Codex e32c7dbe9 item 1 says (moved share only, lines and paths separately, aggregates flat or lower).
+
+The funk album-1 render is complete: 200/200, out-repo 59e2aa0616. Worktrees 184→122.
+
+**Still open for Codex:** the frozen-file exemption (a), held on fix/round1-frozen-exempt cfe02b53e.
