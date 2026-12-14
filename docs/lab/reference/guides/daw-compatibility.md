@@ -343,3 +343,127 @@ Windows error dialogs are suppressed during loading.
   identities, re-render determinism).
 
 License review: `docs/lab/engineering/licenses-review/review-register.md` rows 14-15 and `docs/licenses/THIRD_PARTY_NOTICES.md`.
+
+<!-- The two parts below were pages of their own (docs/lab/reference/production/round-trip.md and piano-roll-tools.md) until 14 December 2026; their text is unchanged except for heading levels. -->
+
+## What survives an export and an import
+
+A MIDI file or a score holds less than a song. This page says what comes back when you import a file that was exported here.
+
+### MIDI
+
+Export, import and export again: the two MIDI files are equal, byte for byte, with three exceptions. A track without notes and
+controllers has nothing that an import could keep, so it is missing from the second file. A song without a title gets the name of the
+file when it is opened. And when two notes of one key start
+together, the export moves one of them by a tick (it says so in its report); note ends of one tick can then stand in another order
+in the second file, with the same music. From then on nothing changes.
+
+Not in the file: articulations (a DAW gets them as keyswitches or controllers with `midi-export --articulations`), mute and solo.
+
+Opt-in: `--song-marks` writes the chords and the role of each part as text events. An import reads them back, other programs
+ignore them.
+
+```text
+midigenesis export song.mgproj --dir out --song-marks
+midigenesis midi-export song.mgproj --dir daw --song-marks
+midigenesis studio export --input song.mgproj --format mid --song-marks --out out
+```
+
+A chord mark that was damaged is left out and named in the import warnings (`import.chord_text_ignored`). When two marks name
+different roles for a part, neither counts and the role follows the sound, as without marks. The text of an AI mark stays in the
+song's information after an import.
+
+### Score
+
+`midigenesis` reads MusicXML scores (`.musicxml`, `.xml`) wherever it takes a MIDI file. Tied notes become one note. Keys, metres,
+tempo, dynamics, chord symbols, staccato, accent, tenuto, marcato and drums are read. Grace notes, repeats, lyrics, slurs and
+other signs are not; each is listed. Compressed scores (`.mxl`) are refused: save the score as `.musicxml` first.
+A note, rest or step with a wrong length is left out and named, and so is a note without a readable octave. The metre of the first
+part holds for the whole song; another metre in a later part is named.
+
+```text
+midigenesis score-check song.mgproj
+score notes=812 kept=805 f1=0.9914
+loss bar 5, part 2 "Pad": C4 at tick 7680 lasts 240 instead of 480 ticks
+```
+
+The command writes the score of the song, reads it back and lists the differences: the first five of every kind in every part and
+how many more there are. `--json` lists all of them. `kept` counts the notes that come back with the same pitch, start and length.
+Notes of one part that start together share one loudness in the score, so a soft hi-hat under a loud snare comes back louder.
+`notation` lines are mistakes in the score itself:
+
+| Finding | Meaning |
+|---|---|
+| spelling | a note of the key is written on the line of another note, such as F for E# in F# major |
+| overfull bar | a voice holds more than its bar |
+| broken tie | a tie does not reach a note of the same pitch |
+
+### Exporting what you hear
+
+`--exclude-muted` leaves muted tracks out; the export report names them. The export is refused when nothing would be left. Solo is
+for listening and never changes an export.
+
+The guided export in the studio looks at the folder again before it writes. When a listed file appeared, went away or was changed
+since the list was shown, it writes nothing and shows the new list.
+
+`studio export --export-report` writes `song.mid.export_report.json` (or `song.musicxml.export_report.json`) beside the file. It
+lists what the file says differently and names the version of the song it came from. With `--format package` the version is added
+to the package's own report.
+
+## Piano roll tools
+
+These tools belong to the layered piano roll of the Edit page. They change what you see or help with one edit at a time.
+Nothing is written to the song until a note is changed, and every change is one undo step. The buttons stand at the right
+end of the tab row above the roll.
+
+### Only the drums you use
+
+More, Only used drum rows, folds a drum track: the roll shows one row for each drum that has a note, the highest key on
+top, with its number and name ("36 Bass Drum 1"). More, Add a drum row, adds the row of a drum that has no note yet, so you
+can draw on it. Notes of other tracks whose row is not shown cannot be selected in this view, so no command changes them
+unseen; a selected one is let go when folding starts. Switching it off, or making another instrument active, shows all rows at the place where you were.
+
+### A time range
+
+Hold Alt and drag over an empty place to set a time range. Ctrl+Alt+Shift+Right and Ctrl+Alt+Shift+Left move its end by one
+grid step, also through empty bars (by one beat when snapping is off). Without a range they start from the selected notes.
+The notes that start in the range are selected. L plays the range in a loop, or the selected notes when there is no
+range; Shift+L ends the loop. (Ctrl+L switches the loop of the transport, and Ctrl+Shift+L the Professional level.) Escape
+removes the range. Jumping to another place and moving the playhead never change it.
+
+### Moving notes to the grid, with swing
+
+More, Move notes to the grid, works on the selected notes, and only on those that start in the time range when there is one.
+Straight moves each note to the nearest grid line. The swing entries put every second grid position later: 50 % is straight,
+66 % is close to a triplet feel. The new places are shown first, with a list that says for each moving note how far it moves
+and why. Enter applies it, Escape drops it. Notes that stay are only counted.
+
+The grid is the one of the roll. The Snap button switches snapping on or off for drawing, moving and resizing; holding Alt
+does the opposite for one drag.
+
+### Velocity
+
+- More, Set velocity, gives all selected notes one value from 1 to 127.
+- In the velocity lane, R makes a straight ramp from the first to the last selected note by time, so the notes of a chord are
+  equally loud. Shift+R goes by the order of the notes, the lower note of a chord first, so a chord rises too.
+- E and Shift+E show the same two ramps without applying them. The old and the new value stand beside each note that
+  changes. Enter applies exactly these values, Escape drops them. A new selection drops them too.
+
+### New and moved notes
+
+- A new note gets the length of the note you moved or resized last. Before that it is one grid step long. Dragging still
+  sets the length by hand.
+- More, Hear notes while dragging them, plays a note with the sound of the active track each time it reaches another key.
+  It is off at the start.
+
+### Going back
+
+- U goes back one zoom step, up to 50 steps.
+- Shift+U brings back the earlier selection, up to 50 steps. It does not touch the song; Ctrl+Z still undoes edits. Notes
+  that are gone or locked are left out.
+
+### All tracks for a moment
+
+The roll normally edits the active track only. Hold the All tracks button to edit the notes of every visible track until you
+let go, or click it to do so for one edit. Locked and hidden tracks stay out. Afterwards the tracks you could edit before
+are back. An edit that changes several tracks at once still asks you to confirm with Enter.
