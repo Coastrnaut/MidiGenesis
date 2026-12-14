@@ -42,10 +42,10 @@ One commit for the code after the spec commit (rule 9); the run waits for the pi
 
 ## Phase 5: Second-read fixes (lead 2026-12-14)
 
-- [ ] T016 [US1] F1: set aiRole in src/mcp/protocol/server.cpp; narrow isHostControl and count project mutations in src/mcp/write_class.cpp; keep merge and promote open under songMergeTarget in src/mcp/tool_registry.cpp; give the schema fuzz probe in src/mcp/studio/studio_toolsafety_fuzz.cpp the merge grant; update tests/core_standalone/protect_writes_check.cpp
-- [ ] T017 [US1] F2: reserve, confirm, release and undo that clears the approval in src/generators/candidate_record.cpp and its header
-- [ ] T018 [US1] F3b: scope and lock check in CandidateStore::edit and adopt; F6: correct the comment in edit
-- [ ] T019 [US1] F4: content match and skipping of protected notes in adoptVariant in src/generators/scoped_write.cpp
-- [ ] T020 [US1] Tests: cases stdio_host_controls and locked_variant_notes, updated autonomous_resume (tests/core_standalone/protect_writes_refusal_check.cpp); twoStep and scopeChecked (tests/core_standalone/candidate_record_check.cpp)
-- [ ] T021 Amendments specs/3577-.../amendments/001.md and specs/3578-.../amendments/001.md
-- [ ] T022 Compile mg_core, mg_mcp, mg_studio_cli and the touched test programs through the build token; record "written, not run"
+- [X] T016 [US1] F1: set aiRole in src/mcp/protocol/server.cpp; narrow isHostControl and count project mutations in src/mcp/write_class.cpp; keep merge and promote open under songMergeTarget in src/mcp/tool_registry.cpp; give the schema fuzz probe in src/mcp/studio/studio_toolsafety_fuzz.cpp the merge grant; update tests/core_standalone/protect_writes_check.cpp
+- [X] T017 [US1] F2: reserve, confirm, release and undo that clears the approval in src/generators/candidate_record.cpp and its header
+- [X] T018 [US1] F3b: scope and lock check in CandidateStore::edit and adopt; F6: correct the comment in edit
+- [X] T019 [US1] F4: content match and skipping of protected notes in adoptVariant in src/generators/scoped_write.cpp
+- [X] T020 [US1] Tests: cases stdio_host_controls and locked_variant_notes, updated autonomous_resume (tests/core_standalone/protect_writes_refusal_check.cpp); twoStep and scopeChecked (tests/core_standalone/candidate_record_check.cpp)
+- [X] T021 Amendments specs/3577-.../amendments/001.md and specs/3578-.../amendments/001.md
+- [X] T022 Compile mg_core, mg_mcp, mg_studio_cli and the touched test programs through the build token; record "written, not run" (compiled 00:45 EST, build/s6-p-b9.log rc 0, token wait 0 min; written, not run; run deferred to the final test run)
