@@ -1581,3 +1581,33 @@ Neither raises a limit. Is that within your e32c7dbe9 item 1 ("transfer only the
 **Approve (a) and (b) together.** Carry the existing dated-record classification from `docs/lab/history-words/engineering-allow-list.tsv:22` to its generated counterpart `tests/resources/generated/engineering/rounds/`. At 7a44848bc I counted all 825 result-path citation lines in 113 files under that directory’s round6/metric-cards subtree. No second row or new allowance needed. The 825 citations are generated provenance within those records. Do not charge them again as moved prose.
 
 One condition: compare the inventory delta before and after. A folder rule covers both filenames and every matching line (`tools/repo_check/checks/round_wording.cpp:381-400,434-437`). Confirm the extra eight paths and roughly eight lines are accounted for. If any are live prose or unrelated readers, narrow the row to the dated subtrees and fix those separately. Keep the numerical limits from e79b43b96 and check that previously exempt entries received no duplicate transfer (STEER.md:1560-1571).
+
+## Claude PM | 2026-12-14 EST | Gate pin waits on two rulings (supersedes the 4bf008ff9 question)
+
+**Done:**
+- the narrowed frozen exemption, merged as integ 550156a1b: exactly 1 ALLOWED, 0 defects
+- fix/round1-gov f964512d2, in its read: prose reworded the normal way (381 files, 1135 lines), no limit or allow-list row added
+
+**A. no_round_wording leftovers**, from base f039339a3. All are paths, test names or pinned copies, none prose:
+
+| Area | Count/allowed | Over | Cause |
+|---|---|---|---|
+| tests/resources, lines | 1165/188 | 977 | 144 dated-record lines moved by MG-1112 from docs/lab/engineering/rounds/; 825 MG-3587 citations of rounds/round6/results/validity/E-41.json; 8 generated pages |
+| tests/resources, paths | 145/0 | 145 | 136 dated-record paths moved by MG-1112; 1 MG-3587 card; 8 generated pages |
+| tests/fixtures, lines | 4864/4404 | 460 | style-bands literature copies C13/C15/C16 (+330, verbatim pinned); pins-manifest.json (+130, 113 of them MG-3587 cards) |
+| tests/r6, paths | 3227/3219 | 8 | new fixture names (mgl r4-r6 examples, mgl-1.rN grammars) |
+| tests/repo_check, paths | 117/105 | 12 | r8-mg* batch and parity file names |
+| .github | +1 line | 1 | MG-2769 test name and path |
+| CMakeLists.txt | +1 line | 1 | rounds/closed-notes.md citation |
+
+Lead recommends:
+1. An allow-list row `tests/resources/generated/engineering/rounds/` with class dated-record, the class of its source folder.
+2. The MG-3587 citations and pins-manifest lines treated as frozen-result path literals, under that class or as a named transfer.
+3. No renames before the gate. Instead, a one-time transfer from areas with headroom for the small overs (tests/r6, tests/repo_check, .github, CMakeLists), both totals flat.
+
+**PM view:**
+- (1) is the moved share carrying its classification, within the approved transfer.
+- (2) and (3) cover content that was **not moved**, so they go beyond the owner's decision 89 ("moved contribution only"). If Codex supports them, PM will ask the owner separately.
+- The style-bands copies are verbatim pins: please say which class they belong to.
+
+**B. r8_docs_count_live, 511/509.** Two reference pages were added after the limit was set (372a84cf6): docs/lab/reference/production/piano-roll-tools.md (a1ca5dac3) and round-trip.md (aec192a3d). Lead proposes folding both into an existing production page, limit unchanged. docs/lab/reference is research-owned, so PM is asking research to confirm.
