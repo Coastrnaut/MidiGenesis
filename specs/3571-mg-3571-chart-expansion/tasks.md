@@ -1,0 +1,50 @@
+# Tasks: MG Chart expansion to one editable score
+
+**Input**: specs/3571-mg-3571-chart-expansion/ (spec, plan, research, data-model, contracts)
+**Tests**: requested (Constitution V); written and compiled, not run (BUILD-1000).
+
+## Phase 1: Setup
+
+- [ ] T001 Record the delivered MIDI SHA-256 of both fixtures in tests/fixtures/chart/expected.tsv (fixture, dialect, sha256)
+
+## Phase 2: Foundational
+
+- [ ] T002 Song state in src/mgl/chart_expand.cpp: tempo (`int(60e6 / bpm)` 3 bytes), section (metre meta only when it changes, marker for the first bar, bar starts `num * 4 * 480 // den`), one seeded generator `PyRandom(|SEED|)`, per lane note() with the builder's draws and `max(0, int(t + dt))`, `max(20, int(steps * 120))`, cc() and bend() with int ticks and clamps
+
+## Phase 3: User Story 1 - Rebuild a delivered song exactly (P1)
+
+**Independent test**: both fixtures write bytes with the SHA-256 of expected.tsv.
+
+- [ ] T003 [US1] Occurrence placement in src/mgl/chart_expand.cpp: over, the lane-already-plays remark, loop spans, bar mapping with from= and once, the metre remark, skip, stop, inside(), fade, up, vel, anvil layers, KIT drum lanes (error chart.expand.unknown_drum_pitch), controls (DIP, BEND, SWELL, CC) and PUMP
+- [ ] T004 [US1] Derived lanes and LAYER jobs, mutes (ALL, ring, shortening), note placement with ornaments (/ \ ~), empty-bar remark, section table, unused pattern and missing LAYER section remarks in src/mgl/chart_expand.cpp
+- [ ] T005 [US1] write_bends (gesture resolution after all notes) in src/mgl/chart_expand.cpp
+- [ ] T006 [US1] writeSmf (kit.Song.save port: conductor track, lane tracks, pitch groups, same-pitch trim, stable sort by tick and priority, end at now + 1920) in src/mgl/chart_smf.cpp
+- [ ] T007 [US1] compileChart (read, expand, write) in src/mgl/chart_smf.cpp
+- [ ] T008 [US1] Test: both fixtures hash to expected.tsv; seed 7 and seed 8 differ only on lanes with looseness or spread, in tests/mgl/chart_expand_check.cpp (written, not run)
+
+## Phase 4: User Story 2 - Explicit timing rules (P1)
+
+**Independent test**: swing cases land on the computed ticks.
+
+- [ ] T009 [US2] Funk swing precedence, straight cases and late= with swung() in src/mgl/chart_expand.cpp; kTimingRules reported
+- [ ] T010 [US2] Test: SWING 58 moves the second sixteenth to tick 139 (before looseness, on a lane with none), unit=4/3 and metre=6/8 stay straight, in tests/mgl/chart_expand_check.cpp (written, not run)
+
+## Phase 5: User Story 3 - Editable score (P2)
+
+**Independent test**: 035 converts to 26 tracks and as many notes as note-ons.
+
+- [ ] T011 [US3] toComposition in src/mgl/chart_smf.cpp: one track per lane (name, channel), notes after the trim, CC and pitch bend controls, tempo and metre map, sections from markers, motifId "chart:<event id>@<occurrence id>"
+- [ ] T012 [US3] Test: track count, note count equals note-ons, a pattern used twice carries two occurrence IDs, validateComposition gives no error, in tests/mgl/chart_expand_check.cpp (written, not run)
+
+## Phase 6: Polish
+
+- [ ] T013 Register core.chart_expand in tests/mgl/CMakeLists.txt and add order_sites.tsv rows for new std::sort uses in tests/core_standalone/order_sites.tsv
+- [ ] T014 Compile mg_core_mgl and chart_expand_check through cmake/build_token.cmake (-j 8, below normal, --target only)
+
+## Dependencies
+
+T001, T002 first; T003-T007 in order; US2 after T003; US3 after T006; T013-T014 last. Same files, so little runs in parallel.
+
+## Implementation Strategy
+
+US1 (byte rebuild) is the MVP; US2 refines timing already needed by funk; US3 feeds MG-3573.
