@@ -1,6 +1,7 @@
 # MG-1185 no-growth ratchet: allowed live lines and live paths per area (MG-1184 areas). Values only go down;
 # each rename feature lowers its area with mg_repo_check round-wording --lower-ratchet.
 # c-r8-2 fix-forward (lead decision 2026-12-11): areas raised once to the merged tree of gate C-R8-2, whose branches were written before the ratchet existed; values only go down from here.
+# One-time move transfer (owner 2026-12-14 10:13 EST, decision 89, Codex e32c7dbe9 item 1): only the live share of verified cross-area moves since f039339a3 moves with the files; lines tests/resources +188 = docs/lab -148, docs/lab/engineering -39, docs/mcp -1; paths tools +1 = docs/lab/engineering -1; both totals unchanged.
 .autonomy	2	1
 .claude	16	11
 .gitattributes	74	0
@@ -14,10 +15,10 @@ README.md	2	0
 cmake	59	0
 docs/cli	82	0
 docs/guides	4	0
-docs/lab	20255	48
-docs/lab/engineering	5073	15
+docs/lab	20107	48
+docs/lab/engineering	5034	14
 docs/licenses	1	0
-docs/mcp	1	0
+docs/mcp	0	0
 docs/metrics	81	0
 docs/mgl	11	0
 include	368	0
@@ -57,6 +58,7 @@ tests/r8	6	1
 tests/regression	4	0
 tests/reliability	72	1
 tests/repo_check	688	105
+tests/resources	188	0
 tests/scripts	79	4
 tests/support	5	1
 tests/theory	72	3
@@ -64,4 +66,4 @@ tests/tools	110	0
 tests/unit	68	0
 tests/workspace	20	0
 tests/workspace_qt	24	1
-tools	2216	3
+tools	2216	4
