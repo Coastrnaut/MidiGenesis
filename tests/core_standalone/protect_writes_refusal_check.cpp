@@ -2,6 +2,7 @@
 // variants, altered hashes, shared motifs, crossing notes, CC and bend leaks, disconnect, autonomous resume, and the
 // run-time refusals in the tool dispatch. Calls only the product functions of MG-3575..3579. Written for the pinned gate after MG-3570..3584; not run before it (BUILD-1000).
 #include "mg_test_main.h"
+#include "mg_temp_dir.h"
 #include <algorithm>
 #include <cctype>
 #include <cstdio>
@@ -426,7 +427,11 @@ std::string stdioText(const Json& r) {
 int stdioHostControls() {
     g_case = "stdio_host_controls";
     mcp::WorkspaceConfig cfg;
-    cfg.roots = {std::filesystem::temp_directory_path()};  // only sessions are opened: nothing is listed or written
+    // Only sessions are opened: nothing is listed or written. The root is still a folder of this test's own, removed
+    // at the end, rather than the whole temporary folder.
+    const mgtest::ScopedTempDir root("mg_protect_writes_stdio_");
+    CHECK(root.ok());
+    cfg.roots = {root.path()};
     auto sessions = mcp::WorkspaceSessions::create(cfg);
     CHECK(sessions.ok());
     {

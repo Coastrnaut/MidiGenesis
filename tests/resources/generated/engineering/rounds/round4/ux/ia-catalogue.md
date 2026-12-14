@@ -34,7 +34,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | In Arrange:  | 14 |
 | In Create:  | 20 |
 | In Edit:  | 10 |
-| In Header:  | 59 |
+| In Header:  | 60 |
 | In Review:  | 41 |
 | In Start:  | 20 |
 | Panels > AI roles | 6 |
@@ -174,7 +174,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | View > Undocked views submenu (`menu:View/Undocked views`) | Open the editor or analysis in its own window. | new_user, composer, producer, reviewer | sometimes | navigate | no | Menu bar | In Header: menu bar | - | Alt+V, U | MG-596 | Open a second window on the same song, for a second monitor. |
 | View > Panel areas submenu (`menu:View/Panel areas`) | Fold left, right or bottom panels; focus on editor. | new_user, composer, producer, reviewer | sometimes | navigate | no | Menu bar | In Header: menu bar | - | Alt+V, N | MG-596 | Fold panel areas away to give the editor more room, and bring them back. |
 
-## Menu commands (71)
+## Menu commands (72)
 
 | Name | Purpose | Users | Frequency | Task | Primary | Today | Round 4 home | Panels group | Keys | Moved by | Help |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -204,6 +204,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Promote candidate (`action:actionPromoteCandidate`) | Make a stored candidate a version of the song. | composer, reviewer | sometimes | review | no | Edit > Promote candidate... | In Review: compare | - | Alt+E, P | MG-600 | Make a candidate you compared part of the song, as one new version. |
 | Candidate decisions (`action:actionCandidateDecisions`) | List decisions taken on candidates. | composer, reviewer | rare | review | no | Edit > Candidate decisions... | In Review: compare | - | Alt+E, D | MG-600 | Decisions you took on candidates, with reasons. |
 | Search history (`action:actionSearchHistory`) | Search versions and decisions. | composer, reviewer | rare | review | no | Edit > Search history... | In Review: history | - | Ctrl+Alt+H | MG-600 | Search the song history by words, role or date. |
+| Tuning (`action:actionSongTuning`) | Choose how low the bass and the guitars of the song may play. | composer, producer | rare | song | no | Edit > Tuning... | In Header: song menu | - | Alt+E, G | MG-596 | Standard or a low tuning for bass and guitars; set from the lowest notes when a song is opened. One undo step, no note changes. |
 | Compose (all options) (`action:actionCompose`) | Composition wizard with every setting, including planning with a configured model. | composer, producer | sometimes | create | no | Generate > Compose... | In Create: more options | - | Ctrl+G | MG-592 | Compose with every setting: genre, key, tempo, instruments, seed, and planning with a model you set up. |
 | Regenerate selection (`action:actionRegenerate`) | Regenerate the selected bars or track. | composer, producer | sometimes | edit | no | Generate > Regenerate selection | In Edit: selection actions | - | Ctrl+R | MG-594 | Make new music for the selected bars. Locked notes stay. |
 | Make variations (`action:actionMakeVariations`) | Generate variations of the song. | composer, reviewer | sometimes | review | no | Generate > Make variations | In Review: alternatives | - | Alt+G, V | MG-600 | Make alternative versions of the song to compare. |

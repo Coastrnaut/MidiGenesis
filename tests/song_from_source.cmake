@@ -1,5 +1,8 @@
 # MG-1066 (the refactor plan F17-a): song from an 8-bar source (protected copy, role dropout, transitions, diagnosis, three-arm
 # baseline). Qt-free; links only mg_core. Included from tests/CMakeLists.txt.
+# The same version as the top-level CMakeLists.txt, so the include changes no policy; it is here because the cmake -P
+# script tests/cli/song_from_source.cmake has the same file name (governance.cmake_script_policy matches by name).
+cmake_minimum_required(VERSION 3.25)
 
 mg_test_program(mg_core_tests song_from_source_check core_standalone/song_from_source_check.cpp)
 target_link_libraries(song_from_source_check PRIVATE mg_core)

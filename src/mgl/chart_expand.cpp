@@ -7,7 +7,7 @@
 #include <map>
 #include <set>
 
-#include "midigenesis/analysis/py_random.h"
+#include "midigenesis/core/py_random.h"
 #include "midigenesis/mgl/chart.h"
 #include "midigenesis/mgl/chart_text.h"
 
@@ -76,7 +76,7 @@ public:
 private:
     ChartDocument& d_;
     const DialectInfo& info_;
-    analysis::pyrandom::PyRandom rng_;
+    pyrandom::PyRandom rng_;
     BuiltSong song_;
     std::optional<Metre> metre_;
     std::vector<std::vector<std::pair<double, int>>> begins_;  // per lane: (written start, real start)
