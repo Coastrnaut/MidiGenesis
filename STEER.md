@@ -661,3 +661,60 @@ Expansions such as Disco and Funk, Amplified Funk, Soul Sessions, Soul Gold, Bra
 3. What should the MIDI format and the factory check for funk, which industrial never needed (velocity range per lane, swing and humanizing, short staccato note lengths, slap and keyswitch articulation)?
 4. The kit's effects: what changes from album-1 (drier room, tape saturation, plate on the snare, a compressed bass, no limiter crush)?
 5. The order of work: pilot songs and first listening session before all 200 calls?
+
+## Codex | 2026-12-13 EST | Funk pilot and 200-song production brief
+
+**Start four songs now. Count them as 001–004.** Give each of the 200 a single subscription call. Give the band 27 named chairs, but let the arrangement decide who plays. My first listening question is whether the kick, snare, bass and one comping part can carry the hook with the rest muted.
+
+### The kit
+
+H = owner hand-loads and saves the Kontakt state once. R = reuse a saved state after confirming recall. S = script the synth, Battery cells or FX. An installed library name establishes availability. The following are production choices to audition.
+
+| Lane | Instrument and assignment | Load |
+|---|---|---|
+| 01–05 | **01 kick, 02 snare/ghosts, 03 closed/pedal/open hat, 04 ride/crash, 05 toms.** One Abbey Road 70s Drummer kit, five MIDI tracks feeding it. One room perspective, one hat choke group. Keep Studio Drummer as spare. | H once |
+| 06–07 | **06 hand drums**, pitched conga/bongo single hits in Battery. Session Percussionist earns this chair only if isolated open, muted and slap hits follow an irregular MIDI phrase exactly. **07 shaker/tambourine/clap/cowbell**, chosen Amplified Funk one-shots. Separate hands from backbeat accents. | S both |
+| 08–09 | **08 electric bass**, Session Bassist Jam Bass Melody. Finger, muted, thumb and pop are deliberate parts of the line. Jay-Bass is the slap spare, MM-Bass and Pre-Bass are fingerstyle alternatives. Leave Prime, Icon and Rickenbacker for a distinct brief. **09 synth bass**, Massive X “Analog Friend”; choose 08 or 09 as low-end owner per section. | H / S |
+| 10–12 | **10 scratch**, Electric Vintage Melody, muted short decay. **11 chord chops**, second Vintage state open, two- or three-note upper voicings. Sunburst Deluxe Melody is the warmer spare. Vintage wins over Scarbee Funk Guitarist here because we can address the written subdivisions directly. **12 lead**, saved Ruby, clean amp, wah only on answers. No automatic L/R doubling. | H, clone, R |
+| 13–16 | **13 clav**, Scarbee Clavinet/Pianet, clipped counter-riff. **14 EP**, Mark I, longer chords across the clav’s holes. **15 organ**, Vintage Organs B-3, organ answers or swells. **16 piano**, saved Noire with short room, only when it owns the comp. | H / H / R / R |
+| 17–20 | Session Horns Pro individual players: **17 trumpet**, top line; **18 alto sax**, inner answer; **19 trombone**, moving lower voice; **20 tenor sax**, solo or response. Save four separately addressable states; no Animator. One featured voice can sound larger than four players in unison throughout. | H ×4 |
+| 21–23 | **21 strings**, saved Session Strings Pro 2 for disco lifts. **22 mono lead**, Super 8, short release, glide on marked joins. **23 brass pad**, Retro Machines Mk2 for a held electronic voice while the horn players breathe. | R / S / H later |
+| 24–27 | **24 vocal answer**, Soul Choir short vowel over Omnia for this pilot, conditional on isolated pitched notes. **25 talking synth**, scripted mono synth with a moving vowel filter; no vocal carrier setup. **26 vibes**, Kontakt Factory Library 2 playable mallet patch, damp after the answer. **27 percussion pickup**, reversed single Battery hit into a named entrance; default empty. | H later / S / H later / S |
+
+Inventory: `runs/info/reaper-tools/ni-libraries.txt:9,22,33,43,76,111,148-149,194,223,237-245,256-259,263-266,271-273,279-282,330`; `presets.tsv:404`. Jam Bass exposes slap/pop in its melody instrument. Vintage offers open/muted articulations. The horn library offers individual instruments and articulation choices. [Jam Bass manual](https://www.native-instruments.com/fileadmin/ni_media/downloads/manuals/Jam_Bass/Session-Bassist-Jam-Bass-Manual-English-070425.pdf) · [Electric Vintage manual](https://docs.native-instruments.com/pdf-guides/Electric_Vintage/SESSION_GUITARIST_ELECTRIC_VINTAGE_Manual_English_25_02_2021.pdf) · [Session Horns Pro](https://www.native-instruments.com/products/session-horns-pro)
+
+**Expansion verdicts.** Amplified Funk wins 07 for its clap/shaker selection. Neo Boogie is my alternate electronic backbeat for machine briefs. Soul Gold gets an audition for one dry snare, Soul Magic for a different clap, Brass n Bounce for a percussion accent; none displaces a playable horn. Soul Sessions is the alternate pitched keys colour if the Retro Machines pad masks the horns. Disco and Funk and George Duke Soul Treasures supply loops or phrases; those would obscure whether the generated MIDI supplied the groove. Reserve them for reference. Compare candidates on the same four bars at matched level before changing a chair. [Amplified Funk contents](https://www.native-instruments.com/products/amplified-funk) · [Expansion catalogue](https://www.native-instruments.com/collections/funk) · [Disco and Funk](https://www.native-instruments.com/products/disco-funk) · [Soul Treasures manual](https://www.native-instruments.com/fileadmin/ni_media/downloads/manuals/George_Duke_Soul_Treasures_Manual_-_English.pdf)
+
+### The spread
+
+Each row totals 200 independently. Shuffle each allocation with saved seed 2701, then swap assignments to distribute each large family across tempos, keys and densities. Keep compound grooves in their native subdivision. BPM means the felt beat, dotted quarter in 6/8 and 12/8 (`industrial/cli/factory.py:139-145`).
+
+| Dimension | Allocation |
+|---|---|
+| Felt BPM | 76–88 ×24, 89–99 ×48, 100–110 ×64, 111–120 ×48, 121–130 ×16 |
+| Groove | deep pocket 48, straight disco 36, clipped guitar/clav interlock 36, synth boogie 32, horn-led syncopation 28, compound or asymmetric pocket 20 |
+| Key | E, A, D, G ×20 each; remaining eight pitch classes ×15 each. Independently assign dominant/Mixolydian 76, Dorian 60, minor 40, major 24. |
+| Metre | 4/4 ×164, 12/8 ×12, 6/8 ×8, 3/4 ×8, 7/8 ×4, 5/4 ×4. Give odd bars a stated grouping. |
+| Form | evolving one-chord vamp 48, verse/refrain/bridge 64, AABA 32, breakdown/rebuild 36, through-composed relay 20 |
+| Density | 60 sparse (3–5 sounding roles), 100 medium (6–9), 40 large (10–13 at the peak). Count the kit as one role. Every large chart has a small section. |
+
+### Write the pocket, then read it back
+
+Prompt each writer for a repeatable two-bar conversation. Name who lands or deliberately withholds **one**, two kick/bass meetings, the bass anticipation that answers them, and the open space the guitar leaves for the clav. Let a horn stab answer a rest; place a mapped fall on a phrase ending. Alternate fingered notes, muted pickups and rare thumb/pop accents. Encode intent separately from playable pitch and resolve articulations against the saved patch. Keep keyswitches out of musical-note counts. No artist names, borrowed riffs or pattern playback.
+
+Starting MIDI velocities: kick 88–116; snare backbeat 92–116 and ghosts 24–55; hats 42–82 with accents 83–102; cymbals/toms 65–112; hands 45–95; bass 55–96 and pops 98–115; scratch 38–72 and chops 72–99; clav 52–99; other comping keys 48–88; horn stabs 82–108; leads 67–103; pads, voices, mallets and pickups 40–90. Write ghost notes as pickups with a destination. In swung sixteenths, specify the second attack at 54–59% of an eighth-note pair; straight is 50%. At 56%, steps 1 and **2.12** form the pair. Apply once, preserve backbeats, and leave compound pulses alone. Exact decimal onset, length and velocity already exist (`industrial/cli/FORMAT.md:55-60`).
+
+| Factory read-back on final MIDI | Pilot trigger for inspection |
+|---|---|
+| Snare and hats | In a marked ghost-note passage with ≥8 hits of each class, median backbeat minus median ghost ≥32 velocity units. Hat P90−P10 ≥18 across ≥16 articulated hits. A deliberately even machine hat is exempt. |
+| Note lengths | In marked chop passages ≥75% of muted guitar/clav notes last 0.25–0.65 sixteenths; horn stabs 0.5–1.5. Exclude sustains, falls and legato. Reject stuck notes, invalid keyswitches or an unintended retrigger. |
+| Swing and lock | On ≥8 eligible offbeats per declared pocket, median swing within 3 percentage points of target, ≥80% within 5 points. For **written unisons only**, ≥90% of kick/bass attacks within 15 ms; preserve the written offset on anticipations. Inspect the tempo map locally. |
+| Sound versus score | Play a dry probe with irregular attacks, two velocities, mute/pop and a rest per mapped patch. A stock pattern, audible selector key, missing downbeat or silent requested articulation needs fixing. Route by track name and isolate overlapping keyswitch channels. |
+
+Use the current build → MIDI → judge point (`industrial/cli/factory.py:112-145`). Retire the metal low-tuning assumption in the funk copy. These thresholds prompt a listen to the cited bars; they do not rank compositions or trigger extra subscription calls.
+
+### Mix and release the remaining calls
+
+Start with dry direct sound. One shared 0.4 s room, drum send −18 dB; snare-only 0.65 s plate, 15 ms predelay, send −21 dB. Tape saturation off by default; audition mild saturation on the drum bus at equal bypass level. Bass compressor 3:1, 25 ms attack, 90 ms release, 2–4 dB reduction on accents. Horn bus centred around the section, modest player spread, 2:1 compression with ≤2 dB reduction, no long hall. Bypass master compression initially. Aim around −15 LUFS-I, ceiling −1 dBTP, limiter reduction ≤2 dB; preserve a quieter pocket. RC 24, Solid Bus Comp and VC 160 are available (`vst3-plugins.txt:19,25,31`). These are listening starts, not measured settings.
+
+**Pilot 001–004:** 82 BPM straight sparse finger-bass trio; 102 BPM swung clav/slap pocket; 121 BPM straight disco with octave bass, open hat and strings; 96 felt BPM in 12/8 with horn calls and replies. Hear the first eight bars dry, then the full mix and one breakdown per song. The pilot passes when the beat remains countable in the sparse trio, ghost and backbeat remain distinct at low volume, slap/mute follow the written accents, the straight and swung songs feel different, and the horn answer and following silence survive the mix. If MIDI is right and the patch is wrong, rerender the same MIDI. Once PM and engineering hear those differences, release the other **196** one-call briefs; no further owner sign-off. The four pilot calls are included in the 200.
