@@ -5828,6 +5828,7 @@ int cmdFullSong(const Args& a) {
     // MG-1134: the aisong-shaped blocks, the kept song and the records folder.
     const FullsongRun finished{fo, outDir, model, cb.effort.toStdString(), variantName + (g_cli ? "-cli" : ""), recordArm, identity, recorder, checkpoint, cb.wire, reference};
     const int recordsCode = addFullsongRecords(finished, r, svc, out);
+    if (recordFailed()) out["stop_reason"] = "real.record_write";  // FR-020: also the kept song and records written just above
     const std::string text = out.dump();
     writeFile(QDir(outDir).filePath("result.json"), text);
     std::printf("%s\n", text.c_str());
