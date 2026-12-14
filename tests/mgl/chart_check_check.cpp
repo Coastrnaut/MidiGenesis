@@ -370,11 +370,13 @@ int caseCore(const fs::path& fix) {
     }
     // One wording per area, checked directly
     {
-        const ChartCheck c = checkChart("SONG \"T\"\nPAT d KIT\nN 1:1:C1,C#9:100\nSECTION A bars=1\n1 d\nEND OF SONG\n", Dialect::Industrial);
+        const ChartCheck c = checkChart("SONG \"T\"\nPAT d BASS\nG X... : Q9\nSECTION A bars=1\n1 d\nEND OF SONG\n", Dialect::Industrial);
         CK(!c.accepted && c.findings[0].code == "chart.syntax.note" && c.findings[0].span.line == 3 && c.findings[0].phase == Phase::Read);
+        const ChartCheck k = checkChart("SONG \"T\"\nPAT d KIT\nN 1:1:C1,C#9:100\nSECTION A bars=1\n1 d\nEND OF SONG\n", Dialect::Industrial);
+        CK(!k.accepted && k.findings.back().phase == Phase::Expand && k.findings.back().code.rfind("chart.expand.", 0) == 0);
         const ChartCheck t = checkChart("SONG \"T\"\n", Dialect::Funk);
         CK(!t.accepted && t.findings.back().code == "chart.syntax.truncated" && t.findings.back().songLevel);
-        const ChartCheck u = checkChart("SONG \"T\"\nPAT a BASS\nG X... : C2\nPAT b BASS\nG X... : C2\nSECTION A bars=1\n1 a\nEND OF SONG\n",
+        const ChartCheck u = checkChart("SONG \"T\"\nPAT a BASS\nG X... .... .... .... : C2\nPAT b BASS\nG X... .... .... .... : C2\nSECTION A bars=1\n1 a\nEND OF SONG\n",
                                         Dialect::Funk);
         bool unused = false;
         for (const auto& f : u.findings) unused = unused || (f.code == "chart.reference.unused_pattern" && f.phase == Phase::Expand && f.severity == Severity::Warning);
@@ -413,7 +415,9 @@ int caseCore(const fs::path& fix) {
     }
     // ... while industrial, which never had them, still refuses O in a drum grid
     {
-        const ChartCheck c = checkChart("SONG \"T\"\nPAT k KIT\nKICK O...\nSECTION A bars=1\n1 k\nEND OF SONG\n", Dialect::Industrial);
+        const ChartCheck c = checkChart("SONG \"T\"\nPAT k KIT\n" + dialectInfo(Dialect::Industrial).drums.front().first +
+                                            " O... .... .... ....\nSECTION A bars=1\n1 k\nEND OF SONG\n",
+                                        Dialect::Industrial);
         CK(!c.accepted && c.findings[0].code == "chart.syntax.grid_char");
     }
 
