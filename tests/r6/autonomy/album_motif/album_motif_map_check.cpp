@@ -1,5 +1,5 @@
 // MG-703 (R6-099) core.r6_album_motif_map: every planted use of a bible motif is located with the right form or type,
-// track, voice and bar. Album: frozen R6-004 main-01 with a track "plant" carrying the five-note test motif at bars 2
+// track, voice and bar. Album: frozen plan item 004 main-01 with a track "plant" carrying the five-note test motif at bars 2
 // (exact), 6 (transposed +5), 10 (inverted), 14 (retrograde), 18 (re-rhythmed) and 22 (augmented x2), plus a track
 // "inner" whose lower voice carries the motif under a held upper line (bar 26); main-02 as a second song; a planned
 // track without a song version (not_measured); a two-note motif (not_searchable). Reruns are identical and the JSON

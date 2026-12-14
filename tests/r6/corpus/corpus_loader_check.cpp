@@ -5,7 +5,7 @@
 // (refused, nothing yielded); record labels and grades; the frozen prompt attribute sidecars (counts, regeneration by
 // the rule and sha256 pins, a planted hand edit, the holdout prompt hash against preregistration v1); and the
 // single-reader rule with a planted violation.
-// Converted to C++ by MG-974 (Round 7 HC; was test_corpus_loader.py, which imported corpus.py in process). Subjects
+// Converted to C++ by MG-974 (the platform plan HC; was test_corpus_loader.py, which imported corpus.py in process). Subjects
 // (subprocesses): `midigenesis_studio_core studio corpus read|census|attributes` (MG-913, the loader after G6) and the
 // single-reader scan behind governance.r7_corpus_single_reader (tests/governance/portability/corpus_single_reader_test.cmake, run
 // with cmake -P on the repository and on the planted root). The holdout prompt hash is recomputed with the test-only

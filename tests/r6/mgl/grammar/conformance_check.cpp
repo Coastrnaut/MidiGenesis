@@ -5,7 +5,7 @@
 // in its context with 0 errors; C5 the sentences of a production together contain every keyword of its right-hand side;
 // C6 every name used in a right-hand side is a production or token class and every production is reachable from a start
 // symbol; C7 AST nodes are structs of include/midigenesis/mgl/ast.h; C8 every code occurs as a string literal in
-// src/mgl/*.cpp; C9 terminal examples lex to their class and match the pattern; C10 the R6-004 songs parse and lead their
+// src/mgl/*.cpp; C9 terminal examples lex to their class and match the pattern; C10 the plan item 004 songs parse and lead their
 // statements with first keywords of statement productions. A self-check plants one defect each for C1, C3, C4, C5, C6.
 // mg_core only (Qt-free), offline, reads files under ROOT only.
 #include "mg_test_main.h"
@@ -183,7 +183,7 @@ MG_TEST_MAIN_ARGS(r6_mgl_grammar_conformance, int argc, char** argv) {
         }
     }
 
-    // C10 R6-004 songs.
+    // C10 plan item 004 songs.
     std::set<std::string> statementLeads;
     for (const auto& p : ps)
         if (p.kind == "statement" || p.kind == "start") {

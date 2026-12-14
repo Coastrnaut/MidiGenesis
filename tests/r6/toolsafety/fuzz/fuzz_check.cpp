@@ -1,4 +1,4 @@
-// MG-698 (R6-114): property-based schema fuzzing with an independent oracle. Qt-free; in process, offline, scripted mock
+// MG-698: property-based schema fuzzing with an independent oracle. Qt-free; in process, offline, scripted mock
 // only (0 USD). The planted validator (maxLength ignored) lives only in this test program.
 //   r6_schema_fuzz_check fuzz                                     core.r6_schema_fuzz
 //   r6_schema_fuzz_check oracle_selftest <oracle-selftest.json>  governance.r6_fuzz_oracle_selftest

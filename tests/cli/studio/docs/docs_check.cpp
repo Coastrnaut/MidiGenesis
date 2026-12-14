@@ -1,4 +1,4 @@
-// MG-738 (R6-072): studio CLI guide and experiment cookbook checks. Qt-free; offline (recipes use only offline runs,
+// MG-738: studio CLI guide and experiment cookbook checks. Qt-free; offline (recipes use only offline runs,
 // the mock provider and replay; 0 USD). Contract: specs/738-mg-738-studio-cli-guide-and-experiment-cookbook/contracts/docs-check.md.
 //   r6_cli_docs_check docs <root>                                          governance.r6_cli_docs
 //   r6_cli_docs_check cookbook <midigenesis_ws|none> <root> <work> <transcript>   docs.r6_cli_cookbook_runs

@@ -1,4 +1,4 @@
-# Round 7 G4 (MG-920..MG-923): tests of the analysis-output commands that replace experiment Python. Included once from
+# the platform plan G4 (MG-920..MG-923): tests of the analysis-output commands that replace experiment Python. Included once from
 # tests/CMakeLists.txt. Core checks are Qt-free (mg_core_tests); CLI checks run the real studio hosts on development
 # fixtures and synthetic files only (never an R6-004 song or brief, a registered input or out/r6-holdout).
 set(_r7g4_dir "${CMAKE_CURRENT_LIST_DIR}")

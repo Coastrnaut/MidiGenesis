@@ -1,4 +1,4 @@
-# Windows-only test registry (MG-992, Round 7 L4). Included last by tests/CMakeLists.txt, after every registration.
+# Windows-only test registry (MG-992, the platform plan L4). Included last by tests/CMakeLists.txt, after every registration.
 # Each entry names the Windows-only facility the test checks. Off Windows these tests are reported "Not Run (Disabled)"
 # with the reason in MG_SKIP_REASON; on Windows they run unchanged. A test that fails on Linux because of a product
 # portability defect is fixed, never listed here. Checked by governance.r7_windows_only_labels.

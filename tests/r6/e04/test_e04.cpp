@@ -6,7 +6,7 @@
 // tests/r6/e04/recorded/ and analysed by `mg_evidence entry analyze --entry E04` as a subprocess. The recorded replies
 // are the old simulator's, recorded by the MG-943 harness (tests/r6/e04/test_e04_entry.py) in the step list's MG-909
 // form on its planted dev root (research S10: dev songs as main-01..24, the seed fixture, the genre folder; never the
-// 24 R6-004 songs), kept as recorded/roots/default.json. No studio process runs. Expected values are hand-written
+// 24 plan item 004 songs), kept as recorded/roots/default.json. No studio process runs. Expected values are hand-written
 // constants. The missing-command case stops at the catalog stage (no full analysis was recorded): it is graded by
 // `entry analyze --stage catalog` on a planted catalog reply. The bounded real-binary dry run is research.r6_e04_dry_run (test_e04_dry_run.cpp).
 #include "entry_cases.h"

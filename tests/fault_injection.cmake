@@ -1,4 +1,4 @@
-# Round 3 usability and fault-injection testing (MG-558..MG-562): real helper processes killed with TerminateProcess at
+# Studio 2.0 usability and fault-injection testing (MG-558..MG-562): real helper processes killed with TerminateProcess at
 # exact acknowledged points on real SQLite song folders, reopened through the studio's startup. Process-kill evidence
 # only: no hardware power cut is performed or claimed (MG-351 owner step). Every provider is a scripted, labelled mock
 # behind the provider factory's adapter seam; nothing is sent to any real endpoint. Included from tests/CMakeLists.txt.

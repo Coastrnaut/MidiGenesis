@@ -5,7 +5,7 @@ How to run it: build the Release preset and run `ctest --preset windows-msvc-rel
 
 A folder with test data keeps its own note beside the data: how the data was made, what each file must give and when it may change.
 
-## MG-695 album checks (R6-056)
+## MG-695 album checks
 
 Folder: `tests/album/checks/`
 
@@ -25,7 +25,7 @@ Checks that every declared album constraint is measured on the realised tracks
 Fixtures: the frozen R6-004 songs (`tests/fixtures/r6/main/songs`, compiled with seed 20261203), the MG-629 album
 fixture and readings built in the tests. No goldens, no hashes. Offline; Qt-free core.
 
-## MG-691 (R6-069) studio album, export, analyze and metrics tests
+## MG-691 studio album, export, analyze and metrics tests
 
 Folder: `tests/cli/studio/album_export/`
 
@@ -40,7 +40,7 @@ How to run it: build the Release preset and run `ctest --preset windows-msvc-rel
 Fixtures: the frozen R6-004 songs `tests/fixtures/r6/main/songs/main-01.mgl`, `main-02.mgl`, `main-03.mgl` (MG-659;
 LLM-written plans, provenance in tests/fixtures/r6/README.md). Album files are written by the tests from those songs.
 
-## MG-676 (R6-023) archive data-only renders
+## MG-676 archive data-only renders
 
 Folder: `tests/core/r6_archive/`
 
@@ -72,7 +72,7 @@ How to run it: build the Release preset and run `ctest --preset windows-msvc-rel
   one..four). Unplanted: only the pre-existing near-copy main-02/main-03 (`TUNE` and `VERSE_LINE` share an interval
   sequence) is flagged, on `LEAD` verse spans; without main-03 the album is clear with 0 flags; per-pair whole and span
   maxima are printed (the record behind the provisional thresholds). Planted: main-01 `LEAD` bars 13-20 copied into main-03 at bar 21 as one of
-  the R6-018 kinds `transpose` (+3), `re_rhythm` (durations rotated, onsets re-spaced) and `inner_voice` (the line
+  the plan item 018 kinds `transpose` (+3), `re_rhythm` (durations rotated, onsets re-spaced) and `inner_voice` (the line
   under a held upper note), or every pitched track of those bars transplanted unchanged; the pair (one, three) carries
   a span flag on the right spans and no other pair is flagged. Reruns are byte-identical; each album runs under 60 s.
 - `album_dup_mask_check.cpp` - CTest `core.r6_album_dup_mask`: a five-note motif planted four times in main-02 and
@@ -91,7 +91,7 @@ How to run it: build the Release preset and run `ctest --preset windows-msvc-rel
   again from the new program, together with the checksum in the script.
 - `fixtures/album-dup.json` - `mg.album/1` album whose bible motif is main-04's `RIFF`; tracks are added by the test.
 
-## MG-765 album sequencing tests (R6-101)
+## MG-765 album sequencing tests
 
 Folder: `tests/r6/autonomy/album_sequence/`
 

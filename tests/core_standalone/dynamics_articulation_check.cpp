@@ -1,4 +1,4 @@
-// MG-1064 (Round 8 F18-b) velocity curve over editable tracks with a locked lead, staccato/legato with the documented
+// MG-1064 (the refactor plan F18-b) velocity curve over editable tracks with a locked lead, staccato/legato with the documented
 // overlap policy, and the independent articulation oracle with planted faults. Hand fixtures at 480 PPQ (4/4 bar =
 // 1920 ticks). Qt-free, offline. Usage: dynamics_articulation_check [curve|articulation|oracle]
 #include "mg_test_main.h"

@@ -1,4 +1,4 @@
-// MG-835 (R6-259, RP-178 area 7): end-user paths in the main window, as a person meets them (offscreen, scripted,
+// MG-835 (plan item 259, RP-178 area 7): end-user paths in the main window, as a person meets them (offscreen, scripted,
 // offline). CTest gui.r6_end_user_failure_paths.
 //   approveThenUndoInWindow (W7-20): a song workspace open in the main window, the composer session stages a change,
 //     the person approves it and chooses Edit > Undo: the song is exactly as before the approval.

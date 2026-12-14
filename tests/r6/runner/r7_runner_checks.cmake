@@ -1,4 +1,4 @@
-# MG-975 (Round 7 HC): runner failure stand-ins, the recorded-input no-peek check, the fixture regeneration test and the
+# MG-975 (the platform plan HC): runner failure stand-ins, the recorded-input no-peek check, the fixture regeneration test and the
 # residual-Python check (equivalence-checklist rows O2, O3, O9 and O10, section 5.5, rulings 6.4a; spec
 # specs/975-mg-975-runner-standins-recorded-input-checks). Included from tests/governance/CMakeLists.txt inside its
 # Python3_FOUND block, after the MG-972 runner program r6_runner_harness.

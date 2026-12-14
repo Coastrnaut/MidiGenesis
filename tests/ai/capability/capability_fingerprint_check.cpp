@@ -204,7 +204,7 @@ MG_TEST_MAIN_ARGS(capability_fingerprint_check, int argc, char** argv) {
     }
     {
         // effort asked while the levels are unknown (facts from metadata that did not report them); the mock adapter
-        // declares its levels, so this case reads the facts directly (fix-forward c-r8-2)
+        // declares its levels, so this case reads the facts directly (an earlier gate fix-forward)
         auto f = *factsFromFile(dir / "variant-structured-output.json");
         f.effortLevels = Json(std::string(kCapabilityUnknown));
         StructuredRequest req = request();

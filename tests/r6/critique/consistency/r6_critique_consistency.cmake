@@ -1,6 +1,6 @@
 # MG-749 (R6-162) cli.r6_critique_consistency: `midigenesis_ws studio critique consistency` through the executable
 # (cmake -P, offline):
-#  - an R6-004 song with --seeds 1,2: exit 0, outcome measured, one pair, repeat identity true, mock label mock, cost 0;
+#  - an plan item 004 song with --seeds 1,2: exit 0, outcome measured, one pair, repeat identity true, mock label mock, cost 0;
 #  - two runs give a byte-identical result (the envelope's revision id is per run);
 #  - one seed, a bad seed, a duplicate seed, no input: exit 2 (studio.usage.critique_consistency); positional words and
 #    a non-MGL input: exit 2 from the studio's shared checks (studio.usage.params, studio.usage.input_format).

@@ -1,5 +1,5 @@
-# Round 8 MG-1015 (F31-A): the 42-entry crosswalk (entries.tsv), its check and retirement query (crosswalk.cmake,
-# R8F31-AC01), the planted self-test, and the call-provenance case (R8F31-AC03). Qt-free and offline; never reads
+# the refactor plan MG-1015 (F31-A): the 42-entry crosswalk (entries.tsv), its check and retirement query (crosswalk.cmake,
+# refactor group F31-AC01), the planted self-test, and the call-provenance case (refactor group F31-AC03). Qt-free and offline; never reads
 # out/ or the holdout. Included from tests/evidence/entries/CMakeLists.txt.
 add_test(NAME evidence.r8_crosswalk
          COMMAND ${CMAKE_COMMAND} "-DREPO=${PROJECT_SOURCE_DIR}" -P "${CMAKE_CURRENT_LIST_DIR}/crosswalk.cmake")

@@ -1,4 +1,4 @@
-// MG-831 (R6-255, RP-178 F4-04): a PICKUP sounds where the guide says. The model-reference pickup_melody example compiles
+// MG-831 (plan item 255, RP-178 F4-04): a PICKUP sounds where the guide says. The model-reference pickup_melody example compiles
 // with a note inside the pickup (before the first downbeat of bar 1) at several seeds; a PICKUP plan with no note written
 // into bar 0 gets exactly one warning mgl.compile.pickup_empty from compile and from the shared validation (checkPlan),
 // without changing ok; plans with a bar-0 PATCH NOTE or without PICKUP get none. mg_core only (Qt-free), offline.

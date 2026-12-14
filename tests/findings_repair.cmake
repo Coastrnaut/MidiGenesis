@@ -1,4 +1,4 @@
-# MG-1057 (Round 8 F13-b): a repair of one finding is refused inside protected scope (lock rule of every versioned
+# MG-1057 (the refactor plan F13-b): a repair of one finding is refused inside protected scope (lock rule of every versioned
 # change, event-diff scope check). Qt-free; src/shell is part of mg_core. Included from tests/CMakeLists.txt.
 
 mg_test_program(mg_core_tests findings_repair_check core_standalone/findings_repair_check.cpp)

@@ -1,4 +1,4 @@
-# Round 7 mg_evidence tests (MG-906 onward; tools/evidence). Included from tests/CMakeLists.txt. CTest names start
+# the platform plan mg_evidence tests (MG-906 onward; tools/evidence). Included from tests/CMakeLists.txt. CTest names start
 # with `evidence.` (label evidence) or `governance.` (label governance). Planted fixtures only; never the holdout.
 
 # MG-906: skeleton (help, version, envelope, exit codes, canonical forms) and the Qt/network guard proof.
@@ -312,10 +312,10 @@ if(Python3_EXECUTABLE)
                          FAIL_REGULAR_EXPRESSION "FAIL |r7_claims: FAILED")
 endif()
 
-# Round 7 M1 entry migrations (MG-930..934): oracle exports, equivalence and entry-command tests.
+# the platform plan M1 entry migrations (MG-930..934): oracle exports, equivalence and entry-command tests.
 include("${CMAKE_CURRENT_LIST_DIR}/entries/CMakeLists.txt")
 
-# MG-956..959 (Round 7 OC): `mg_evidence op` against `studio.py op` (the oracle; since MG-963 the studio.py of the
+# MG-956..959 (the platform plan OC): `mg_evidence op` against `studio.py op` (the oracle; since MG-963 the studio.py of the
 # evidence.r7_oracle_runner export, the repository's forwards to mg_evidence) on development inputs; the two tools
 # run the same steps one after the other at the same paths. plan, transcript and replay start the studio hosts (Qt
 # targets), so the Qt-free core build skips them; new-experiment needs Python only.
@@ -436,7 +436,7 @@ foreach(_mg_prom corpus determinism regress record drift)
     set_tests_properties(evidence.r8_kit_prom_${_mg_prom} PROPERTIES LABELS evidence TIMEOUT 600)
 endforeach()
 
-# MG-1017 (Round 8 F36): mg_evidence sources check (keys, recount, cache, claims, privacy, equivalence with
+# MG-1017 (the refactor plan F36): mg_evidence sources check (keys, recount, cache, claims, privacy, equivalence with
 # citations.py, caller dispositions, no network library).
 include("${CMAKE_CURRENT_LIST_DIR}/sources/CMakeLists.txt")
 # MG-1069: recipe lifecycle decisions (mg_evidence kit recipe-decide | recipe-callers, midigenesis recipes status) on run

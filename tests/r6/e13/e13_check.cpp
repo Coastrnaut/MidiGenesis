@@ -1,6 +1,6 @@
 // research.r6_e13 (MG-778, R6-046, User Story 1): the registered E13 analysis, run by the repository's runner on a
 // planted root holding the real E13 entry and a synthetic recorded corpus (dry runs, never of record).
-// Converted to C++ by MG-974 (Round 7 HC; was test_e13.py). Subject: the migrated E13 (the step list
+// Converted to C++ by MG-974 (the platform plan HC; was test_e13.py). Subject: the migrated E13 (the step list
 // scripts/experiments/e13/analysis.py plus `mg_evidence entry analyze --entry E13`, MG-947) run through
 // `python -I scripts/experiments/run_experiment.py E13 --root ROOT [--dev-bin DIR]` as a subprocess (T4). The planted
 // corpus is the test-only port e13_corpus_fixture.cpp of e13_fixture.py.

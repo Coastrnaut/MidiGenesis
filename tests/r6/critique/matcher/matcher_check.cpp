@@ -1,5 +1,5 @@
 // MG-741 (R6-210) core.r6_critique_match: planted statements of every label and reason against planted facts; then the
-// frozen MG-701 set (R6-211), read only through its manifest, split by the MG-723 splitter from each statement's text
+// frozen MG-701 set, read only through its manifest, split by the MG-723 splitter from each statement's text
 // and matched against its song's facts. Fails when any constructed contradicted or unsupported statement is labelled
 // supported, when two runs differ, or when the report differs from the committed first-run report
 // tests/r6/critique/matcher/validation-report.json (written once by `--write`, after the planted cases pass; a second

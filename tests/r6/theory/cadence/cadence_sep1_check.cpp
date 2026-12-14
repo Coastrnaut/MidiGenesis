@@ -6,7 +6,7 @@
 //   bass and top on separated outer voices (a resting lowest line gives bass none; top = the highest line's last onset);
 //   US1 fixture: melody, bass and a chord track overlapping by 120 ticks: scope monophonic_tracks, separated_tracks,
 //         line names, finding evidence separation and composition_tracks;
-//   I5 R6-004 census, default engine mode only (compiled with seed 20261203, no humanising), sep/1 + guard V2: no song
+//   I5 plan item 004 census, default engine mode only (compiled with seed 20261203, no humanising), sep/1 + guard V2: no song
 //         diagnostic_polyphonic, the 14 census songs list their chord track; per-song scope printed;
 //   I1 default options = explicit none, no new field; I3 no overlapping voice track: findings and not-applicable entries
 //         byte-identical between none and sep/1 (dev fixtures and the songs without overlap).
@@ -309,7 +309,7 @@ MG_TEST_MAIN_ARGS(r6_theory_cadence_sep1_check, int argc, char** argv) {
         ++devIdentical;
     }
 
-    // I5 census + I1/I3 on the 24 R6-004 songs (default engine mode only).
+    // I5 census + I1/I3 on the 24 plan item 004 songs (default engine mode only).
     const std::map<std::string, std::string> census = {
         {"main-01", "KEYS"},   {"main-02", "KEYS"},   {"main-19", "KEYS"},  {"main-21", "KEYS"},  {"main-04", "GUITAR"},
         {"main-05", "GUITAR"}, {"main-06", "GUITAR"}, {"main-07", "PIANO"}, {"main-09", "PIANO"}, {"main-13", "PAD"},

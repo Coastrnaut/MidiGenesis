@@ -1,4 +1,4 @@
-# MG-1017 (Round 8 F36, AC04): the caller/disposition record tests/evidence/sources/dispositions.tsv. Each row names a
+# MG-1017 (the refactor plan F36, AC04): the caller/disposition record tests/evidence/sources/dispositions.tsv. Each row names a
 # script, its purpose, its callers (`file:line`, separated by ", "; `-` for none outside docs/lab/paper), a disposition
 # (port, retire, research-decides) and an owner (engineering, research). Every caller file must exist and name the
 # script's file name within 3 lines of the given line. A caller may instead be anchored by text, `file@<text>`: the

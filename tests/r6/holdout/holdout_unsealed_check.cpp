@@ -1,5 +1,5 @@
-// MG-776 (R6-235, User Story 1) holdout unseal and verification on a synthetic stand-in set. Converted to C++ by
-// MG-974 (Round 7 HC; was test_holdout_unsealed.py, a T3 file: every condition, constant, outcome string, exit code and
+// MG-776 (plan item 235, User Story 1) holdout unseal and verification on a synthetic stand-in set. Converted to C++ by
+// MG-974 (the platform plan HC; was test_holdout_unsealed.py, a T3 file: every condition, constant, outcome string, exit code and
 // file count is copied exactly). Never opens the real sealed set: the stand-in lives in the scratch folder under the
 // build tree. Subjects (subprocesses): the retained `python -I scripts/experiments/corpus.py holdout unseal` (T4) and
 // `midigenesis_studio_core studio corpus holdout-verify --root` (MG-913, which owns verification after G6).

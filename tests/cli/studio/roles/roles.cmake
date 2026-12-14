@@ -1,4 +1,4 @@
-# MG-688 (R6-065): role task and proposal commands. Included by tests/CMakeLists.txt, so CMAKE_CURRENT_SOURCE_DIR is
+# MG-688: role task and proposal commands. Included by tests/CMakeLists.txt, so CMAKE_CURRENT_SOURCE_DIR is
 # tests/. Offline: the in-process mock provider only (labelled mock), 0 outbound connections, 0 USD.
 set(_mg688_dir "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/roles")
 

@@ -1,5 +1,5 @@
 // MG-735 (R6-169) governance.r6_mgl_diag_registry_fresh: the committed diagnostics registry equals the registry export
-// byte for byte; a planted one-byte difference is detected. MG-1019 (Round 8 F07-2): the registry lives at
+// byte for byte; a planted one-byte difference is detected. MG-1019 (the refactor plan F07-2): the registry lives at
 // resources/mgl/diagnostics.json, and the sha256 of its row mgl.diagnostics in resources/MANIFEST.json must equal the
 // digest of the generated text; a planted stale manifest digest is detected. --write prints the digest to record (the
 // manifest stays hand-edited).

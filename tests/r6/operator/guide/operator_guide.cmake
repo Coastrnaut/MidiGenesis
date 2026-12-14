@@ -1,4 +1,4 @@
-# MG-693 (R6-181) operator guide command check. Offline, read-only, `cmake -P` (no Python, no built binary).
+# MG-693 operator guide command check. Offline, read-only, `cmake -P` (no Python, no built binary).
 # Included from tests/governance/CMakeLists.txt; the docs. prefix keeps it in the Release suite only.
 cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 add_test(NAME docs.r6_operator_guide_commands

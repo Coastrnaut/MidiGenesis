@@ -1,4 +1,4 @@
-# MG-737 (R6-184) operator transcript checks (`cmake -P`, planted cases on scratch sessions below the build tree):
+# MG-737 operator transcript checks (`cmake -P`, planted cases on scratch sessions below the build tree):
 # schema and provenance, the hash chain and its tamper cases, redaction of secret-like arguments, and (MG-888) the dirty
 # source tree state of the build. Included from tests/governance/CMakeLists.txt; needs Python 3 and the two studio
 # hosts, like the MG-729 checks.

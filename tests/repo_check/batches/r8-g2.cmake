@@ -1,6 +1,6 @@
 # Round 8 group G2 census and baseline (round8/mg-1005-1010-census). One batch file per group, globbed by
 # tests/repo_check/CMakeLists.txt, so the group edits no shared registration list.
-# MG-1005 (R8F05-AC02, R8F05-AC05): test census from the CTest json-v1 listing (no test run) with a bounded inventory.
+# MG-1005 (refactor group F05-AC02, refactor group F05-AC05): test census from the CTest json-v1 listing (no test run) with a bounded inventory.
 mg_add_repo_check(NAME governance.r8_test_census_selftest CHECK test-census ARGS --self-test
     PASS_REGULAR_EXPRESSION "test-census self-test: OK")
 add_test(NAME governance.r8_test_census
@@ -50,13 +50,13 @@ add_test(NAME governance.r8_capability_catalog
             -P "${PROJECT_SOURCE_DIR}/tests/governance/repo_structure/catalog_run.cmake")
 # Judged by its exit code (the driver stops with FATAL_ERROR on any failure).
 set_tests_properties(governance.r8_capability_catalog PROPERTIES TIMEOUT 600 LABELS "governance")
-# MG-1008 (R8F28-AC01..AC03 tooling): build timing runner additions proven on the planted fixture project only.
+# MG-1008 (refactor group F28-AC01..AC03 tooling): build timing runner additions proven on the planted fixture project only.
 add_test(NAME governance.r8_build_timing_fixture
     COMMAND ${CMAKE_COMMAND} "-DSOURCE=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_BINARY_DIR}/r8_build_timing"
             -P "${PROJECT_SOURCE_DIR}/tests/governance/repo_structure/build_timing_fixture.cmake")
 # Judged by its exit code (the driver stops with FATAL_ERROR on any failure).
 set_tests_properties(governance.r8_build_timing_fixture PROPERTIES TIMEOUT 600 LABELS "governance")
-# MG-1009 (R8F06-AC01..AC03): timing summary and coverage denominator (planted inputs only; no timing sample of the
+# MG-1009 (refactor group F06-AC01..AC03): timing summary and coverage denominator (planted inputs only; no timing sample of the
 # product) and the repeatable musical baseline (five development cases, offline, independent SMF reader).
 mg_add_repo_check(NAME governance.r8_timing_summary_selftest CHECK timing-summary ARGS --self-test
     PASS_REGULAR_EXPRESSION "timing-summary self-test: OK")
@@ -74,7 +74,7 @@ add_test(NAME governance.r8_baseline_repeatable
             -P "${PROJECT_SOURCE_DIR}/tests/governance/repo_structure/baseline_repeatable.cmake")
 # Judged by its exit code (the driver stops with FATAL_ERROR on any failure).
 set_tests_properties(governance.r8_baseline_repeatable PROPERTIES TIMEOUT 900 LABELS "governance")
-# MG-1010 (R8F06-AC04): musical baseline on development input (offline generation with requested tempo and key, read
+# MG-1010 (refactor group F06-AC04): musical baseline on development input (offline generation with requested tempo and key, read
 # by the independent SMF reader; objective deviations only, no score, not auditioned). AC05/AC06 stay not evaluated.
 mg_add_repo_check(NAME governance.r8_musical_baseline_selftest CHECK musical-baseline ARGS --self-test
     PASS_REGULAR_EXPRESSION "musical-baseline self-test: OK")

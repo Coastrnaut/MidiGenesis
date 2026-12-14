@@ -4,7 +4,7 @@
 // and labels, the A4 statement, the output-cap section with its RT-C12-1 verdict, no MG-286 cell on P031..P040, the
 // holdout hash and the sidecar pins; a changed evidence file of a temporary source copy makes --check differ; no record
 // or census field carries a request id, idempotency key, reply text or prompt text.
-// Converted to C++ by MG-974 (Round 7 HC; was test_corpus_census.py). Subject: `midigenesis_studio_core studio corpus
+// Converted to C++ by MG-974 (the platform plan HC; was test_corpus_census.py). Subject: `midigenesis_studio_core studio corpus
 // census|read` (MG-913) as subprocesses. Skip rule computed by the test (corpus.py missing_local_sources): with any listed
 // recorded source absent, the old skip line is printed byte for byte and the program exits 0 (CTest SKIP_REGULAR_EXPRESSION).
 // Usage: mg_core_tests corpus_census_check STUDIO_EXE REPO_ROOT WORK_DIR

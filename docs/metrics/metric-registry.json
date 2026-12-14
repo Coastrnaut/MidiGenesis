@@ -1,7 +1,7 @@
 {
   "baseline_count": 39,
-  "count": 132,
-  "distinct_after_dedup": 128,
+  "count": 133,
+  "distinct_after_dedup": 129,
   "metrics": [
     {
       "baseline": true,
@@ -3697,6 +3697,34 @@
       ],
       "units": "long:short eighth ratio",
       "unknown_when": "fewer than 4 eighth pairs",
+      "version": 1
+    },
+    {
+      "baseline": false,
+      "card": {
+        "construct": "estimates: more sections play the previous section again",
+        "evidence_status": "unchecked",
+        "interpretation": "diagnostic, not quality",
+        "known_failure_modes": "none recorded (no validity check)",
+        "reference": "no validity check recorded; registry source: Dai, Zhang and Dannenberg 2020, Automatic Analysis and Influence of Hierarchical Structure on Melody, Rhythm and Harmony in Popular Music, arXiv:2010.07518, Sec 4.1-4.2 (about 20% of sections exactly repeat the previous one; here on declared sections and all pitched tracks, range uncalibrated); original implementation (MG-1253)"
+      },
+      "category": "longform",
+      "confidence": "min(1, compared transitions / 6)",
+      "direction": "more sections play the previous section again",
+      "family": "literature",
+      "fixture": "tests/core_standalone/literature_metrics_check.cpp planted fixtures (one mode per metric)",
+      "formula": "sections in order of start bar; content = set of (track, start relative to the section start, duration, pitch) of non-drum notes of positive duration starting in the section; a transition (two consecutive sections) is compared when either section has content, and is a repeat when both have the same number of bars, the same length of every bar and the same non-empty content; raw = repeats / compared transitions",
+      "id": "form.section_exact_repeat_share",
+      "kind": "descriptor",
+      "overlap": "shared-input: form.repeated_block_coverage, form.section_contrast",
+      "scope": "section transitions",
+      "source": "Dai, Zhang and Dannenberg 2020, Automatic Analysis and Influence of Hierarchical Structure on Melody, Rhythm and Harmony in Popular Music, arXiv:2010.07518, Sec 4.1-4.2 (about 20% of sections exactly repeat the previous one; here on declared sections and all pitched tracks, range uncalibrated); original implementation (MG-1253)",
+      "target_range": [
+        0.05,
+        0.4
+      ],
+      "units": "share of transitions",
+      "unknown_when": "fewer than two sections, or no transition with a pitched note",
       "version": 1
     }
   ],

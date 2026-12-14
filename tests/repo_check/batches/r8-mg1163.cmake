@@ -1,4 +1,4 @@
-# Round 8 MG-1163 (OD-R8-15): every-test audit record tests/test-audit.tsv. A batch file of its own (globbed by
+# the refactor plan MG-1163 (refactor owner decision 15): every-test audit record tests/test-audit.tsv. A batch file of its own (globbed by
 # tests/repo_check/CMakeLists.txt), so no shared registration list is edited.
 mg_add_repo_check(NAME governance.test_audit_selftest CHECK test-audit ARGS --self-test
     PASS_REGULAR_EXPRESSION "test-audit self-test: OK")

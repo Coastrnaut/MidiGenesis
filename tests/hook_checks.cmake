@@ -1,4 +1,4 @@
-# MG-1056 (Round 8 G3, POP-01): hook candidates from the three slot engines and their checks on actual notes (MG-1054
+# MG-1056 (the refactor plan G3, POP-01): hook candidates from the three slot engines and their checks on actual notes (MG-1054
 # findings). Qt-free; links only mg_core. Included from tests/CMakeLists.txt.
 
 mg_test_program(mg_core_tests hook_checks_check core_standalone/hook_checks_check.cpp)

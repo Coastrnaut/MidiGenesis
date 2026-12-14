@@ -1,4 +1,4 @@
-# MG-1064 (Round 8 F18-b): velocity curve, staccato/legato articulation and the independent articulation oracle.
+# MG-1064 (the refactor plan F18-b): velocity curve, staccato/legato articulation and the independent articulation oracle.
 # Qt-free; links only mg_core. Included from tests/CMakeLists.txt.
 
 mg_test_program(mg_core_tests dynamics_articulation_check core_standalone/dynamics_articulation_check.cpp)

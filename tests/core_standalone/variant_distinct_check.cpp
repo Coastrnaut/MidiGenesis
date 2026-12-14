@@ -1,4 +1,4 @@
-// Qt-free MG-1072 distinctness check (R8F20-AC02), linking only mg_core. Planted pairs: metadata-only differences (track
+// Qt-free MG-1072 distinctness check (refactor group F20-AC02), linking only mg_core. Planted pairs: metadata-only differences (track
 // name, note ids, event order inside one tick, programs and controls) give equal keys; one-event differences (onset,
 // pitch, velocity, duration, tempo) give different keys; a scoped key ignores notes outside the scope and keeps tempo and
 // meter. Diversity input: the first built-in MG-1068 recipe with at least two roles composed with seeds 1..6; its groups

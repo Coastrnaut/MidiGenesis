@@ -560,7 +560,7 @@ std::string providerTrace() {
     return {};
 }
 
-// ---------------- MG-1072 reject-all (R8F20-AC04 core cases) ----------------
+// ---------------- MG-1072 reject-all (refactor group F20-AC04 core cases) ----------------
 
 std::size_t rejectionEvents(World& w) {
     auto evs = w.store.read().take()->events(200000).value();

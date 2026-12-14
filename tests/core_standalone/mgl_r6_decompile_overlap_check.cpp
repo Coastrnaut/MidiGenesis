@@ -1,4 +1,4 @@
-// MG-665 (R6-224) lossless decompile of same-pitch overlapping notes. Qt-free: links mg_core only (every preset).
+// MG-665 lossless decompile of same-pitch overlapping notes. Qt-free: links mg_core only (every preset).
 // ctest mgl.r6_decompile_overlap_lossless. For each overlap fixture (planted composition, the two X8 plans compiled with
 // their recorded seeds): decompile, format, parse back, compile, fold the overflow lanes onto their tracks and require
 // the lossless note-event projection to equal the original (0 lost, 0 added). Also checks the lane tracks (after all

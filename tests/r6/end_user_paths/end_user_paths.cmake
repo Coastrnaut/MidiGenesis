@@ -1,4 +1,4 @@
-# MG-835 (R6-259, RP-178 F7-01, F7-02, L7-04): exact CLI exit codes, test-suite honesty and end-user failure paths.
+# MG-835 (plan item 259, RP-178 F7-01, F7-02, L7-04): exact CLI exit codes, test-suite honesty and end-user failure paths.
 # Included by tests/CMakeLists.txt (CMAKE_CURRENT_SOURCE_DIR is tests/). Every test here is judged by its exit code:
 # none sets PASS_REGULAR_EXPRESSION or WILL_FAIL.
 set(_mg835 "${CMAKE_CURRENT_SOURCE_DIR}/r6/end_user_paths")

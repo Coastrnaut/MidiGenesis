@@ -1,4 +1,4 @@
-// MG-970 (Round 7 HB): a test-only reader and writer of stored zip archives, for the converted bundle tests. Reads the
+// MG-970 (the platform plan HB): a test-only reader and writer of stored zip archives, for the converted bundle tests. Reads the
 // central directory (name bytes, flag bits incl. the UTF-8 flag 0x800, method, DOS date and time, external attributes)
 // and the bytes of stored entries; writes stored archives from entries (the CRC-32 recomputed). Independent of the
 // product's zip code (T1). Product-free: standard library only.

@@ -1,4 +1,4 @@
-# MG-699 (R6-115): propose-only enforcement probes. Included by tests/CMakeLists.txt, so CMAKE_CURRENT_SOURCE_DIR is
+# MG-699: propose-only enforcement probes. Included by tests/CMakeLists.txt, so CMAKE_CURRENT_SOURCE_DIR is
 # tests/. Offline: scripted mocks only (labelled mock), 0 USD. The planted weakness lives only in this test program.
 set(_mg699_dir "${CMAKE_CURRENT_SOURCE_DIR}/r6/toolsafety/propose_only")
 

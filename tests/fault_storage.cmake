@@ -1,4 +1,4 @@
-# Round 3 storage fault injection (MG-563..MG-567). Included from tests/CMakeLists.txt. Qt-free checks link only mg_core
+# Studio 2.0 storage fault injection (MG-563..MG-567). Included from tests/CMakeLists.txt. Qt-free checks link only mg_core
 # and run in every preset including core-only; real-file tests need the Qt SQLite adapter and run serially.
 
 # MG-563: disk full and access failure during autosave. Core: an uncertain commit (published, then reported failed) is

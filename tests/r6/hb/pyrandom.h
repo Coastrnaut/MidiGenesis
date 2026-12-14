@@ -1,4 +1,4 @@
-// MG-971 (Round 7 HB): a test-only reimplementation of CPython's random.Random for non-negative integer seeds
+// MG-971 (the platform plan HB): a test-only reimplementation of CPython's random.Random for non-negative integer seeds
 // (MT19937 with init_by_array over the 32-bit words of the seed, getrandbits, _randbelow by rejection, randrange,
 // randint, choice), so a converted test draws the same points as the old Python harness for any count. It is an
 // independent reference written from the published algorithm (Matsumoto and Nishimura 1998; CPython

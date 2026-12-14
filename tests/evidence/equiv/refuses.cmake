@@ -1,5 +1,5 @@
 # MG-907 evidence.r7_equiv_refuses_registered: every refusal of `mg_evidence equiv run` / `equiv compare` (holdout,
-# holdout backup, sealed fixtures, the registered R6-004 set, a folder containing them, registered seeds, class I run,
+# holdout backup, sealed fixtures, the registered plan item 004 set, a folder containing them, registered seeds, class I run,
 # class I statistic, registered mode through a runner argument, non-empty WORK) happens before any process starts or
 # any file is written; then `equiv run` on a planted git repository with a stand-in runner gives identical for an
 # unchanged revision and different for a planted behaviour change, and removes its worktrees.

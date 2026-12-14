@@ -1,5 +1,5 @@
 # MG-668 (R6-007) cli.r6_studio_adherence: `studio adherence` through the real executables (cmake -P, offline).
-#  - baseline: frozen R6-004 brief sidecar main-01, plan main-01.mgl, song realised from it: outcome pass; two
+#  - baseline: frozen plan item 004 brief sidecar main-01, plan main-01.mgl, song realised from it: outcome pass; two
 #    midigenesis_ws runs and one midigenesis_studio_core run give identical bytes; the result equals the golden;
 #  - planted cases (files written in WORK from the fixture text): plan TEMPO 132, song TEMPO 132, a plan with one more
 #    section of the same total length and chords, a song whose harmony is a whole tone up (declared KEY unchanged): each fails on

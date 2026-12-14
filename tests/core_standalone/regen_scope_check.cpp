@@ -1,4 +1,4 @@
-// Qt-free scoped regeneration check (MG-1059, Round 8 F14-a): links only mg_core.
+// Qt-free scoped regeneration check (MG-1059, the refactor plan F14-a): links only mg_core.
 // AC01: regenerating bars 5-8 of Lead, Bass and Drums keeps every note outside the scope, every note-locked note, every
 // note under a notes-kind region lock and every note of a locked section exactly; unselected tracks, chords and metadata
 // stay byte-identical; a planted one-tick change outside the scope and a planted change of a locked note are refused

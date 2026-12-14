@@ -2,7 +2,7 @@
 // the old tests/r6/e08/test_e08.py (its T008 RealCtx run with real process kills and its planted-root dry run) because
 // they need the Qt studio binaries (registered only if(TARGET midigenesis_ws)). The repository's runner runs the entry
 // with the slot binaries on a planted root holding dev songs as main-01..24 (tests/fixtures/mgl/genres, never the 24
-// R6-004 songs). The bounds (6 histories, 3 calibration histories) go only through test-overrides.json, never by
+// plan item 004 songs). The bounds (6 histories, 3 calibration histories) go only through test-overrides.json, never by
 // editing the analysis. The planted root keeps the entry's recorded hash. Two runs: with the repository's
 // validated-method registry (real kills and real read-backs) and without it (refused at the method gate). Never of
 // record.

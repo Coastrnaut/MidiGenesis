@@ -1,4 +1,4 @@
-// MG-673 (R6-013): declared CADENCE targets are met at every declared phrase end and section end, engines receive the
+// MG-673: declared CADENCE targets are met at every declared phrase end and section end, engines receive the
 // cadence points in their position-in-form cue, and a cadence point that no pitched ENGINE track realises is flagged
 // as declared but not realised. Planted plans: AUTHENTIC, HALF, PLAGAL, DECEPTIVE x keys C_MAJOR, G_MAJOR, F_MAJOR,
 // D_MINOR x lead engines contour_arch, phrase_sentence, ne_piecewise_target x seeds 1-5, one 8-bar section over a

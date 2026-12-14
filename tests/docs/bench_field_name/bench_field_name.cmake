@@ -10,7 +10,7 @@ if(NOT CMAKE_SCRIPT_MODE_FILE)
     return()
 endif()
 
-# The benchmark page round2-comparative-tuning.md is a part of the metrics studies page since MG-3459 (amendment 008).
+# The former comparative-tuning benchmark page is a part of the metrics studies page since MG-3459 (amendment 008).
 set(_document "${SRC}/docs/lab/engineering/metrics-studies/studies.md")
 set(_statements
     "In a cell, `accepted` counts the refinement proposals the search kept."

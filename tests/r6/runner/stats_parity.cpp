@@ -1,4 +1,4 @@
-// MG-666 (R6-002) statistics parity program: links mg_core only (Qt-free, every preset).
+// MG-666 statistics parity program: links mg_core only (Qt-free, every preset).
 //   r6_stats_parity write <parity_vectors.json> <out.json>
 //       writes the include/midigenesis/analysis/paired_stats.h results for the shared vectors (Wilcoxon fields,
 //       rank-biserial r, quantile7, seeded bootstrap of r, Holm) as canonical JSON; governance.r6_stats_parity
