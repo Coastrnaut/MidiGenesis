@@ -32,6 +32,10 @@ struct ClaudeCliConfig {
     QString transcriptDir;            // Q7: when set, the raw output is saved here (a run folder under out/)
     QString transcriptName;           // file name inside transcriptDir (default "cli-stream.jsonl")
     std::function<mg::ai::EnvMap()> environmentSource;  // test seam: the parent environment (default: this process)
+    // MG-3588: called once immediately before the program is started (after the argument checks, the auth preflight and
+    // the cell folder). A failure of any kind but None refuses the run and nothing is started. The studio route re-runs
+    // its send guard here and writes the proof budget row (FR-005, FR-018).
+    std::function<mg::ai::ProviderFailure(const std::vector<std::string>& args, const std::string& authMode)> beforeStart;
 };
 
 enum class CliRunEnd { Exited, Timeout, IdleTimeout, Cancelled, OutputTooLarge, StartFailed, Refused };

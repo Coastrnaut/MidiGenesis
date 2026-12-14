@@ -1,0 +1,167 @@
+#pragma once
+// MG-3588: the studio's opt-in, announced Claude Code CLI route (owner amendment 2026-12-13, CLAUDE.md: "The studio may
+// use Claude Code CLI headless mode as an opt-in backend that is always announced"). It owns the route settings, the
+// per-project consent (CLI version + model), the personal call counter, the session's weekly stop and the durable proof
+// budget (proof-budget.jsonl), and runs one send at a time through the provider factory's studio_claude_cli entry with
+// the MG-1208 provider. Every send is prepared first (the exact outbound text is shown to the person), checked by the
+// Qt-free guard (midigenesis/ai/cli_send_guard.h) at Send and again immediately before the program starts, and recorded
+// (schema mg.studio_cli_call/1, names and hashes only) in the project's provider folder. The raw reply is kept in that
+// folder (never in the workspace database, so never in a portable archive) and never in the repository. Nothing here
+// falls back to the API, another provider or offline generation, retries or resends. Never reads Claude Code's stored
+// credentials or any variable value.
+#include <QString>
+#include <QStringList>
+#include <atomic>
+#include <cstdint>
+#include <functional>
+#include <map>
+#include <memory>
+#include <mutex>
+#include <optional>
+#include <string>
+
+#include "midigenesis/ai/claude_cli.h"
+#include "midigenesis/ai/cli_send_guard.h"
+#include "midigenesis/ai/provider.h"
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/result.h"
+
+namespace mg::qt {
+
+// The announcement wherever the connected AI is named (FR-002).
+inline constexpr const char* kCliRouteLabel = "Claude Code (subscription)";
+// Shown when the program is missing (FR-002 / US1 scenario 4).
+inline constexpr const char* kCliNotConnectedText =
+    "No AI connected. Connect Claude Code or choose local generation using recognized settings.";
+
+// Which program the route runs. Production: the person's `claude` (found or given in the AI settings, never chosen by
+// itself). Tests: the fake claude (fake = true, every response and record a mock; never writes the proof budget).
+struct CliProgram {
+    QString program;
+    QStringList prefixArgs;         // test seam (the fake's runner name)
+    std::string cliVersion;         // `claude --version` text, shown and recorded
+    bool fake = false;
+    mg::ai::EnvMap extraEnv;        // test seam (fake replay settings); never credential-named
+    std::function<mg::ai::EnvMap()> environmentSource;  // test seam; default: this process
+    QString workRoot;               // parent of the cell folder; empty = the system temporary folder
+    mg::ai::CliOptionalSupport support;
+    int timeoutMs = 600000;
+    int idleTimeoutMs = 120000;
+    int maxOutputTokens = 8192;
+};
+
+struct CliConsentEntry {
+    std::string cliVersion, model, acceptedAt, wordingSha256;
+    bool withdrawn = false;
+};
+
+struct CliRouteState {
+    bool chosen = false;                       // opt-in; never set by detection
+    mg::ai::CliRouteSettings settings;         // model, effort, limits, personal cap, proof run
+    std::int64_t personalCallsStarted = 0;
+    std::map<std::string, CliConsentEntry> consents;  // project id -> consent
+};
+
+// One prepared send: what the preview shows. The outbound text is exactly what the program receives (system prompt as
+// --system-prompt, user text on standard input).
+struct CliSendPreview {
+    std::string projectId;
+    QString projectDir;
+    std::string verb;                  // e.g. create | ask | section_edit | global_change (free text, recorded)
+    std::string system, user;
+    std::int64_t bytes = 0;            // system + user
+    std::string outboundSha256;        // sha256 of transmittedText()
+    std::string model, cliVersion;
+    mg::ai::CallsLeft callsLeft;
+    mg::ai::ProofRun proofRun = mg::ai::ProofRun::None;
+    // The transmitted text as one byte string, the form shown in the preview and stored in captured cases: the system
+    // prompt, a blank line, then the user text (just the user text when there is no system prompt).
+    std::string transmittedText() const { return system.empty() ? user : system + "\n\n" + user; }
+};
+
+struct CliSendOutcome {
+    mg::ai::GuardDecision decision;    // the last guard decision (allow when the program ran)
+    bool started = false;
+    std::int64_t callNumber = 0;       // 0 when nothing started
+    mg::ai::StructuredResponse response;
+    Json callRecord;                   // mg.studio_cli_call/1, null when nothing started
+    QString replyPath;                 // the raw reply file in the project's provider folder (empty when none)
+};
+
+class CliStudioRoute {
+public:
+    // settingsFile: the route state (JSON). dataDir: the per-user studio data folder holding proof-budget.jsonl.
+    CliStudioRoute(QString settingsFile, QString dataDir);
+    ~CliStudioRoute();
+
+    Status load();  // a missing file is the default state (not chosen)
+    Status save() const;
+    const CliRouteState& state() const { return state_; }
+    QString proofBudgetFile() const;
+    QString settingsFile() const { return settingsFile_; }
+
+    // ---- choice and settings (the AI settings) ----
+    Status choose(bool on);                                 // the person's own choice; saved
+    Status setSettings(const mg::ai::CliRouteSettings& s);  // validated (cli.settings.*); cap changes are logged; saved
+    QStringList settingsLog() const { return settingsLog_; }
+    void setProgram(std::optional<CliProgram> p);           // nullopt: not installed / not found
+    const std::optional<CliProgram>& program() const { return program_; }
+    bool connected() const { return state_.chosen && program_.has_value(); }
+    // "Claude Code (subscription) <version>" when chosen and connected; the not-connected text when chosen without a
+    // program; empty when not chosen.
+    QString announcement() const;
+
+    // ---- consent (per project, CLI version + model; FR-003, FR-015) ----
+    static QString consentWording(const QString& cliVersion, const QString& model);
+    bool hasConsent(const std::string& projectId) const;  // for the current program version and model
+    Status recordConsent(const std::string& projectId);   // after the person accepted the wording; saved
+    Status withdrawAllConsent();                          // one action in the AI settings; saved
+
+    // ---- sends ----
+    // Refuses route.not_chosen, cli.not_connected, cli.request_too_large (before the preview).
+    Result<CliSendPreview> prepare(const std::string& projectId, const QString& projectDir, const std::string& verb,
+                                   const std::string& system, const std::string& user) const;
+    // The guard at the time of the check (Send pressed). Reads the proof budget; starts nothing.
+    mg::ai::GuardDecision check(const CliSendPreview& p, const std::optional<mg::ai::UsageReading>& reading) const;
+    // Send: the guard again; on allow, the provider through the factory (studio_claude_cli), whose last step before the
+    // start runs the guard a third time and writes the proof budget row. One attempt; never resent. Blocking: run it off
+    // the GUI thread; cancel() may be called from another thread.
+    CliSendOutcome send(const CliSendPreview& p, const std::optional<mg::ai::UsageReading>& reading);
+    void cancel();
+    bool sending() const { return sending_.load(); }
+
+    bool sessionStopped() const { return sessionStopped_; }
+    std::optional<std::int64_t> lastSendStartedAt() const { return lastSendStartedAt_; }
+    // Test seams.
+    void setClock(std::function<std::int64_t()> clock) { clock_ = std::move(clock); }
+    int programStarts() const { return programStarts_; }  // starts allowed by the last check (this route object)
+    // Lines of the project's route log (refusals: code, auth mode, variable names only).
+    static QString providerFolder(const QString& projectDir);  // <projectDir>/provider/claude-cli
+
+private:
+    std::int64_t now() const;
+    mg::ai::SendFacts facts(const CliSendPreview& p, const std::optional<mg::ai::UsageReading>& reading,
+                            const std::vector<std::string>& args, const std::vector<std::string>& apiKeyNames) const;
+    void applyDecision(const mg::ai::GuardDecision& d);
+    void logRefusal(const CliSendPreview& p, const mg::ai::GuardDecision& d, const std::string& authMode,
+                    const std::vector<std::string>& names) const;
+
+    QString settingsFile_, dataDir_;
+    CliRouteState state_;
+    std::optional<CliProgram> program_;
+    QStringList settingsLog_;
+    bool sessionStopped_ = false;
+    std::optional<std::int64_t> lastSendStartedAt_;
+    std::function<std::int64_t()> clock_;
+    int programStarts_ = 0;
+    std::atomic<bool> sending_{false};
+    std::mutex m_;
+    std::shared_ptr<mg::ai::ModelProvider> current_;
+};
+
+// The call record of one started attempt (schema mg.studio_cli_call/1, data-model.md). Names and hashes only.
+Json studioCliCallRecord(const CliSendPreview& p, std::int64_t callNumber, const mg::ai::UsageReading& reading,
+                         const Json& cellRecord, const std::string& replySha256, const std::string& failureCode,
+                         const std::string& effort, std::int64_t startedAt);
+
+}  // namespace mg::qt

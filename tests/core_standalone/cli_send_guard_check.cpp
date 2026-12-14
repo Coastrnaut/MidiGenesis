@@ -2,6 +2,7 @@
 // budget record. One named case per contract row plus the boundaries of tasks.md T004. Starts no program, never a model.
 #include "mg_test_main.h"
 #include <cstdio>
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <string>

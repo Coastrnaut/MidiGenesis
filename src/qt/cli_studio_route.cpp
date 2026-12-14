@@ -1,0 +1,484 @@
+// MG-3588: the studio's opt-in, announced Claude Code CLI route (see the header and
+// specs/3588-mg-3588-studio-cli-backend). One send at a time; the guard runs at Send and again immediately before the
+// program starts; nothing is resent and nothing else runs in its place.
+#include "midigenesis/qt/cli_studio_route.h"
+
+#include <QCryptographicHash>
+#include <QDateTime>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QSaveFile>
+#include <QTimeZone>
+
+#include "midigenesis/ai/proof_budget.h"
+#include "midigenesis/qt/claude_cli.h"
+#include "midigenesis/qt/provider_factory.h"
+
+namespace mg::qt {
+
+using namespace mg::ai;
+
+namespace {
+
+std::string sha256(const std::string& s) {
+    return QCryptographicHash::hash(QByteArray(s.data(), static_cast<qsizetype>(s.size())), QCryptographicHash::Sha256)
+        .toHex()
+        .toStdString();
+}
+
+std::string isoTime(std::int64_t secs) {
+    return QDateTime::fromSecsSinceEpoch(secs, QTimeZone::UTC).toString(Qt::ISODate).toStdString();
+}
+
+std::filesystem::path toPath(const QString& s) {
+#if defined(_WIN32)
+    return std::filesystem::path(s.toStdWString());
+#else
+    return std::filesystem::path(s.toStdString());
+#endif
+}
+
+// The flag list for the record: every argument, except that the value after --system-prompt is replaced by its hash
+// (the prompt text is outbound content, recorded only as a hash).
+JsonArray recordFlags(const std::vector<std::string>& args) {
+    JsonArray out;
+    for (std::size_t i = 0; i < args.size(); ++i) {
+        out.push_back(Json(args[i]));
+        if (args[i] == "--system-prompt" && i + 1 < args.size()) {
+            out.push_back(Json("sha256:" + sha256(args[i + 1])));
+            ++i;
+        }
+    }
+    return out;
+}
+
+bool appendLine(const QString& file, const std::string& line) {
+    QDir().mkpath(QFileInfo(file).absolutePath());
+    QFile f(file);
+    if (!f.open(QIODevice::WriteOnly | QIODevice::Append)) return false;
+    const QByteArray b = QByteArray::fromStdString(line + "\n");
+    const bool ok = f.write(b) == b.size() && f.flush();
+    f.close();
+    return ok;
+}
+
+}  // namespace
+
+CliStudioRoute::CliStudioRoute(QString settingsFile, QString dataDir)
+    : settingsFile_(std::move(settingsFile)), dataDir_(std::move(dataDir)) {
+    state_.settings.model = "claude-opus-5-5";
+}
+
+CliStudioRoute::~CliStudioRoute() = default;
+
+std::int64_t CliStudioRoute::now() const { return clock_ ? clock_() : QDateTime::currentSecsSinceEpoch(); }
+
+QString CliStudioRoute::proofBudgetFile() const { return QDir(dataDir_).filePath(QStringLiteral("proof-budget.jsonl")); }
+
+QString CliStudioRoute::providerFolder(const QString& projectDir) {
+    return QDir(projectDir).filePath(QStringLiteral("provider/claude-cli"));
+}
+
+Status CliStudioRoute::load() {
+    QFile f(settingsFile_);
+    if (!f.exists()) return Unit{};
+    if (!f.open(QIODevice::ReadOnly)) return Error{"cli.settings.unreadable", "the Claude Code route settings cannot be read"};
+    auto j = Json::parse(f.readAll().toStdString());
+    if (!j || !j.value().isObject() || j.value()["schema"].asString() != "mg.studio_cli_route/1")
+        return Error{"cli.settings.unreadable", "the Claude Code route settings do not read"};
+    const Json& o = j.value();
+    CliRouteState s;
+    s.chosen = o["chosen"].asBool(false);
+    s.settings.model = o["model"].asString("claude-opus-5-5");
+    s.settings.effort = o["effort"].asString();
+    s.settings.pauseLimitPercent = o["pause_limit_percent"].asDouble(kCliDefaultPauseLimitPercent);
+    if (o["personal_call_cap"].isNumber()) s.settings.personalCallCap = static_cast<int>(o["personal_call_cap"].asInt());
+    const auto proof = parseProofRun(o["proof_run"].asString("none"));
+    s.settings.proofRun = proof ? *proof : ProofRun::None;
+    s.settings.sizeLimitBytes = o["size_limit_bytes"].asInt(kCliMaxRequestBytes);
+    s.personalCallsStarted = o["personal_calls_started"].asInt(0);
+    if (o["consents"].isObject())
+        for (const auto& [pid, c] : o["consents"].asObject())
+            s.consents[pid] = CliConsentEntry{c["cli_version"].asString(), c["model"].asString(), c["accepted_at"].asString(),
+                                              c["wording_sha256"].asString(), c["withdrawn"].asBool(false)};
+    if (o["settings_log"].isArray())
+        for (const auto& l : o["settings_log"].asArray()) settingsLog_ << QString::fromStdString(l.asString());
+    if (auto v = validateCliRouteSettings(s.settings); !v) return v.error();
+    state_ = std::move(s);
+    return Unit{};
+}
+
+Status CliStudioRoute::save() const {
+    JsonObject consents;
+    for (const auto& [pid, c] : state_.consents)
+        consents[pid] = Json(JsonObject{{"cli_version", c.cliVersion},
+                                        {"model", c.model},
+                                        {"accepted_at", c.acceptedAt},
+                                        {"wording_sha256", c.wordingSha256},
+                                        {"withdrawn", c.withdrawn}});
+    JsonArray log;
+    for (const auto& l : settingsLog_) log.push_back(Json(l.toStdString()));
+    const auto& st = state_.settings;
+    const Json o(JsonObject{{"schema", "mg.studio_cli_route/1"},
+                            {"chosen", state_.chosen},
+                            {"model", st.model},
+                            {"effort", st.effort},
+                            {"pause_limit_percent", st.pauseLimitPercent},
+                            {"personal_call_cap", st.personalCallCap ? Json(*st.personalCallCap) : Json(nullptr)},
+                            {"proof_run", proofRunName(st.proofRun)},
+                            {"size_limit_bytes", st.sizeLimitBytes},
+                            {"personal_calls_started", state_.personalCallsStarted},
+                            {"consents", Json(std::move(consents))},
+                            {"settings_log", Json(std::move(log))}});
+    QDir().mkpath(QFileInfo(settingsFile_).absolutePath());
+    QSaveFile f(settingsFile_);
+    if (!f.open(QIODevice::WriteOnly)) return Error{"cli.settings.write", "the Claude Code route settings cannot be saved"};
+    f.write(QByteArray::fromStdString(o.dump(2) + "\n"));
+    if (!f.commit()) return Error{"cli.settings.write", "the Claude Code route settings cannot be saved"};
+    return Unit{};
+}
+
+Status CliStudioRoute::choose(bool on) {
+    state_.chosen = on;
+    settingsLog_ << QStringLiteral("%1 backend %2 by the person")
+                        .arg(QString::fromStdString(isoTime(now())), on ? QStringLiteral("chosen") : QStringLiteral("turned off"));
+    return save();
+}
+
+Status CliStudioRoute::setSettings(const CliRouteSettings& s) {
+    if (auto v = validateCliRouteSettings(s); !v) return v.error();
+    if (s.personalCallCap != state_.settings.personalCallCap)
+        settingsLog_ << QStringLiteral("%1 personal call cap %2 -> %3")
+                            .arg(QString::fromStdString(isoTime(now())),
+                                 state_.settings.personalCallCap ? QString::number(*state_.settings.personalCallCap) : QStringLiteral("none"),
+                                 s.personalCallCap ? QString::number(*s.personalCallCap) : QStringLiteral("none"));
+    if (s.proofRun != ProofRun::None && s.proofRun != state_.settings.proofRun) {
+        // Choosing a proof run creates the record once; afterwards a missing record refuses cli.proof.budget_unknown.
+        if (auto i = initProofBudget(toPath(proofBudgetFile())); !i) return i.error();
+        settingsLog_ << QStringLiteral("%1 proof run %2").arg(QString::fromStdString(isoTime(now())),
+                                                              QString::fromStdString(proofRunName(s.proofRun)));
+    }
+    state_.settings = s;
+    return save();
+}
+
+void CliStudioRoute::setProgram(std::optional<CliProgram> p) { program_ = std::move(p); }
+
+QString CliStudioRoute::announcement() const {
+    if (!state_.chosen) return {};
+    if (!program_) return QString::fromUtf8(kCliNotConnectedText);
+    return QStringLiteral("%1 %2").arg(QString::fromUtf8(kCliRouteLabel), QString::fromStdString(program_->cliVersion)).trimmed();
+}
+
+QString CliStudioRoute::consentWording(const QString& cliVersion, const QString& model) {
+    return QStringLiteral(
+               "Use Claude Code (subscription), version %1, model %2, for this project. Each send runs Claude Code on your "
+               "Claude subscription: the text shown in the send preview (the instructions and your song text) leaves this "
+               "computer. Before every send you see that text, your five-hour and weekly usage and the calls left. The usage "
+               "guard pauses at your five-hour limit (95% unless you set it lower) and stops at 79% of the week. Nothing is "
+               "sent without your Send, nothing is resent, and no other AI is used in its place. MidiGenesis never reads "
+               "Claude Code's sign-in.")
+        .arg(cliVersion, model);
+}
+
+bool CliStudioRoute::hasConsent(const std::string& projectId) const {
+    auto it = state_.consents.find(projectId);
+    if (it == state_.consents.end() || it->second.withdrawn || !program_) return false;
+    return it->second.cliVersion == program_->cliVersion && it->second.model == state_.settings.model;
+}
+
+Status CliStudioRoute::recordConsent(const std::string& projectId) {
+    if (!program_) return Error{"cli.not_connected", kCliNotConnectedText};
+    const QString wording = consentWording(QString::fromStdString(program_->cliVersion), QString::fromStdString(state_.settings.model));
+    state_.consents[projectId] = CliConsentEntry{program_->cliVersion, state_.settings.model, isoTime(now()),
+                                                 sha256(wording.toStdString()), false};
+    return save();
+}
+
+Status CliStudioRoute::withdrawAllConsent() {
+    for (auto& [pid, c] : state_.consents) c.withdrawn = true;
+    settingsLog_ << QStringLiteral("%1 consent withdrawn for every project").arg(QString::fromStdString(isoTime(now())));
+    return save();
+}
+
+Result<CliSendPreview> CliStudioRoute::prepare(const std::string& projectId, const QString& projectDir, const std::string& verb,
+                                               const std::string& system, const std::string& user) const {
+    if (!state_.chosen) return Error{"route.not_chosen", "Claude Code is not the chosen AI; nothing was prepared"};
+    if (!program_) return Error{"cli.not_connected", kCliNotConnectedText};
+    CliSendPreview p;
+    p.projectId = projectId;
+    p.projectDir = projectDir;
+    p.verb = verb;
+    p.system = system;
+    p.user = user;
+    p.bytes = static_cast<std::int64_t>(system.size() + user.size());
+    if (p.bytes > state_.settings.sizeLimitBytes)
+        return Error{"cli.request_too_large", "the request has " + std::to_string(p.bytes) + " bytes, over the limit of " +
+                                                  std::to_string(state_.settings.sizeLimitBytes) + "; nothing was prepared"};
+    p.outboundSha256 = sha256(p.transmittedText());
+    p.model = state_.settings.model;
+    p.cliVersion = program_->cliVersion;
+    p.proofRun = state_.settings.proofRun;
+    std::vector<ProofBudgetRow> rows;
+    if (p.proofRun != ProofRun::None)
+        if (auto r = readProofBudget(toPath(proofBudgetFile()), false); r) rows = std::move(r).take();
+    p.callsLeft = callsLeft(state_.settings, state_.personalCallsStarted, rows);
+    return p;
+}
+
+SendFacts CliStudioRoute::facts(const CliSendPreview& p, const std::optional<UsageReading>& reading,
+                                const std::vector<std::string>& args, const std::vector<std::string>& apiKeyNames) const {
+    SendFacts f;
+    auto it = state_.consents.find(p.projectId);
+    if (it != state_.consents.end())
+        f.consent = CliConsentRecord{true, it->second.withdrawn, it->second.cliVersion, it->second.model};
+    f.cliVersion = program_ ? program_->cliVersion : std::string{};
+    f.apiKeyVariables = apiKeyNames;
+    f.args = args;
+    f.userTextBytes = p.bytes;
+    f.settings = state_.settings;
+    f.reading = reading;
+    f.lastSendStartedAt = lastSendStartedAt_;
+    if (state_.settings.proofRun != ProofRun::None) {
+        if (auto r = readProofBudget(toPath(proofBudgetFile()), false); r) f.proofRows = std::move(r).take();
+    }
+    f.personalCallsStarted = state_.personalCallsStarted;
+    f.now = now();
+    f.sessionStopped = sessionStopped_;
+    return f;
+}
+
+void CliStudioRoute::applyDecision(const GuardDecision& d) {
+    if (d.setsSessionStop) sessionStopped_ = true;
+    if (d.clearsSessionStop) sessionStopped_ = false;
+}
+
+void CliStudioRoute::logRefusal(const CliSendPreview& p, const GuardDecision& d, const std::string& authMode,
+                                const std::vector<std::string>& names) const {
+    if (p.projectDir.isEmpty()) return;
+    JsonArray vars;
+    for (const auto& n : names) vars.push_back(Json(n));
+    appendLine(QDir(providerFolder(p.projectDir)).filePath(QStringLiteral("route.log")),
+               Json(JsonObject{{"schema", "mg.studio_cli_refusal/1"},
+                               {"at", isoTime(now())},
+                               {"code", d.code},
+                               {"auth_mode", authMode.empty() ? std::string("not checked") : authMode},
+                               {"api_key_variables", Json(std::move(vars))},
+                               {"verb", p.verb}})
+                   .dump());
+}
+
+GuardDecision CliStudioRoute::check(const CliSendPreview& p, const std::optional<UsageReading>& reading) const {
+    if (!program_) {
+        GuardDecision d;
+        d.code = "cli.not_connected";
+        d.message = kCliNotConnectedText;
+        return d;
+    }
+    const EnvMap parent = program_->environmentSource ? program_->environmentSource() : processEnvironmentMap();
+    return decideSend(facts(p, reading, {}, apiKeyVariables(parent, program_->extraEnv)));
+}
+
+void CliStudioRoute::cancel() {
+    std::lock_guard lock(m_);
+    if (current_) current_->cancel();
+}
+
+CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional<UsageReading>& reading) {
+    CliSendOutcome out;
+    if (sending_.exchange(true)) {
+        out.decision.code = "cli.busy";
+        out.decision.message = "another Claude Code send is running; nothing was started";
+        return out;
+    }
+    struct Done {
+        std::atomic<bool>& f;
+        ~Done() { f = false; }
+    } done{sending_};
+    if (!state_.chosen || !program_) {
+        out.decision.code = state_.chosen ? "cli.not_connected" : "route.not_chosen";
+        out.decision.message = state_.chosen ? kCliNotConnectedText : "Claude Code is not the chosen AI; nothing was started";
+        return out;
+    }
+    const CliProgram prog = *program_;
+    auto envNames = [&prog] {
+        const EnvMap parent = prog.environmentSource ? prog.environmentSource() : processEnvironmentMap();
+        return apiKeyVariables(parent, prog.extraEnv);
+    };
+    // 1. At Send.
+    {
+        const auto names = envNames();
+        out.decision = decideSend(facts(p, reading, {}, names));
+        if (!out.decision.allow) {
+            applyDecision(out.decision);
+            logRefusal(p, out.decision, {}, names);
+            return out;
+        }
+    }
+
+    bool started = false;
+    std::int64_t startedAt = 0;
+    std::vector<std::string> sentArgs;
+    std::string authMode;
+    ClaudeCodeCliConfig cfg;
+    cfg.run.program = prog.program;
+    cfg.run.programPrefixArgs = prog.prefixArgs;
+    cfg.run.cliVersion = prog.cliVersion;
+    cfg.run.workRoot = prog.workRoot;
+    cfg.run.timeoutMs = prog.timeoutMs;
+    cfg.run.idleTimeoutMs = prog.idleTimeoutMs;
+    cfg.run.extraEnv = prog.extraEnv;
+    cfg.run.environmentSource = prog.environmentSource;
+    // 2. Immediately before the start: the guard again, then the proof budget row and the counter (written first, so
+    //    a started send always counts, even after a crash).
+    cfg.run.beforeStart = [&](const std::vector<std::string>& args, const std::string& auth) -> ProviderFailure {
+        const auto names = envNames();
+        GuardDecision d = decideSend(facts(p, reading, args, names));
+        if (!d.allow) {
+            applyDecision(d);
+            logRefusal(p, d, auth, names);
+            out.decision = d;
+            return makeFailure(FailureKind::PolicyRefused, d.code, d.message);
+        }
+        applyDecision(d);
+        const std::int64_t t = now();
+        const std::int64_t call = state_.personalCallsStarted + 1;
+        if (state_.settings.proofRun != ProofRun::None && !prog.fake) {
+            if (auto w = appendProofBudgetRow(toPath(proofBudgetFile()), ProofBudgetRow{state_.settings.proofRun, p.projectId, call, t}); !w) {
+                GuardDecision u;
+                u.code = "cli.proof.budget_unknown";
+                u.message = "the proof budget record could not be written; nothing was started";
+                out.decision = u;
+                logRefusal(p, u, auth, names);
+                return makeFailure(FailureKind::PolicyRefused, u.code, u.message);
+            }
+        }
+        state_.personalCallsStarted = call;
+        if (auto s = save(); !s) {
+            // The counter could not be saved: still counted in memory; the attempt goes ahead only when the record of
+            // a proof run was written (above). Outside a proof run the personal cap is refused rather than lost.
+            GuardDecision u;
+            u.code = "cli.settings.write";
+            u.message = "the call counter could not be saved; nothing was started";
+            out.decision = u;
+            return makeFailure(FailureKind::PolicyRefused, u.code, u.message);
+        }
+        lastSendStartedAt_ = t;
+        startedAt = t;
+        out.callNumber = call;
+        out.decision = d;
+        sentArgs = args;
+        authMode = auth;
+        started = true;
+        ++programStarts_;
+        return ProviderFailure{};
+    };
+    cfg.model = QString::fromStdString(state_.settings.model);
+    cfg.maxTokens = prog.maxOutputTokens;
+    cfg.effort = QString::fromStdString(state_.settings.effort);
+    cfg.support = prog.support;
+    const std::string pid = p.projectId;
+    cfg.consent = [this, pid] { return hasConsent(pid); };
+    cfg.fake = prog.fake;
+    cfg.cliVersion = prog.cliVersion;
+
+    ProviderChainOptions o;
+    o.entry = ProviderEntryPoint::StudioClaudeCli;
+    o.claudeCli = cfg;
+    ProviderFactory factory;
+    auto chain = factory.build(std::move(o));
+    if (!chain) {
+        out.decision = GuardDecision{};
+        out.decision.code = chain.error().code;
+        out.decision.message = chain.error().message;
+        return out;
+    }
+    std::shared_ptr<ProviderChain> live(std::move(chain).take());
+    {
+        std::lock_guard lock(m_);
+        current_ = live;
+    }
+    StructuredRequest req;
+    req.model = state_.settings.model;
+    req.system = p.system;
+    req.turns = {ChatTurn{"user", p.user, {}, {}}};
+    req.maxTokens = prog.maxOutputTokens;
+    out.response = live->send(req);
+    {
+        std::lock_guard lock(m_);
+        current_.reset();
+    }
+    out.started = started;
+    if (!started) {
+        if (out.decision.allow) {  // refused inside the provider (consent, preflight, flags) before the start
+            out.decision.allow = false;
+            out.decision.code = out.response.failure.code;
+            out.decision.message = out.response.failure.message;
+            logRefusal(p, out.decision, authMode, envNames());
+        }
+        return out;
+    }
+    Json cell;
+    if (auto* cli = dynamic_cast<ClaudeCodeCliProvider*>(&live->adapter())) cell = cli->lastCellRecord();
+    const std::string replySha = out.response.text.empty() ? std::string{} : sha256(out.response.text);
+    const QString folder = providerFolder(p.projectDir);
+    if (!p.projectDir.isEmpty()) {
+        if (!out.response.text.empty()) {
+            out.replyPath = QDir(folder).filePath(QStringLiteral("replies/call-%1.txt").arg(out.callNumber));
+            QDir().mkpath(QFileInfo(out.replyPath).absolutePath());
+            QSaveFile rf(out.replyPath);
+            if (rf.open(QIODevice::WriteOnly)) {
+                rf.write(QByteArray::fromStdString(out.response.text));
+                if (!rf.commit()) out.replyPath.clear();
+            } else {
+                out.replyPath.clear();
+            }
+        }
+    }
+    UsageReading r = reading ? *reading : UsageReading{};
+    out.callRecord = studioCliCallRecord(p, out.callNumber, r, cell, replySha, out.response.ok ? std::string{} : out.response.failure.code,
+                                         state_.settings.effort, startedAt);
+    // Fields known only here: the full flag list (system prompt as a hash) and the auth mode of this start.
+    JsonObject rec = out.callRecord.asObject();
+    rec["flags"] = Json(recordFlags(sentArgs));
+    rec["auth_mode"] = authMode;
+    out.callRecord = Json(std::move(rec));
+    if (!p.projectDir.isEmpty()) appendLine(QDir(folder).filePath(QStringLiteral("calls.jsonl")), out.callRecord.dump());
+    return out;
+}
+
+Json studioCliCallRecord(const CliSendPreview& p, std::int64_t callNumber, const UsageReading& reading, const Json& cell,
+                         const std::string& replySha256, const std::string& failureCode, const std::string& effort,
+                         std::int64_t startedAt) {
+    const Json usage(JsonObject{{"five_hour_percent", reading.fiveHourPercent},
+                                {"weekly_percent", reading.weeklyPercent},
+                                {"read_at", isoTime(reading.readAt)},
+                                {"age_seconds", startedAt - reading.readAt},
+                                {"source", reading.source}});
+    return Json(JsonObject{
+        {"schema", "mg.studio_cli_call/1"},
+        {"call_number", callNumber},
+        {"project_id", p.projectId},
+        {"verb", p.verb},
+        {"proof_run", proofRunName(p.proofRun)},
+        {"cli_version", p.cliVersion},
+        {"flags", Json::array()},
+        {"auth_mode", cell["auth_mode"].asString()},
+        {"model", p.model},
+        {"effort", effort},
+        {"usage", usage},
+        {"outbound_sha256", p.outboundSha256},
+        {"outbound_bytes", p.bytes},
+        {"reply_sha256", replySha256},
+        {"started_at", isoTime(startedAt)},
+        {"run_end", cell["run_end"].asString()},
+        {"failure_code", failureCode},
+        {"mock", cell["mock"].asBool(false)},
+        {"argv_sha256", cell["argv_sha256"].asString()},
+        {"binary_sha256", cell["binary_sha256"].asString()},
+        {"stdout_sha256", cell["stdout_sha256"].asString()},
+    });
+}
+
+}  // namespace mg::qt
