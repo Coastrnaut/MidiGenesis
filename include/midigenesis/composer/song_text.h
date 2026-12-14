@@ -3,7 +3,7 @@
 // specs/3545-mg-3545-open-song-texts/) as a song. The notes equal those that `build_song.py` writes from the same text.
 // The file is only read: its text is data, never run and never followed. No Qt, no network.
 #include <cstddef>
-#include <iosfwd>
+#include <ostream>
 #include <string>
 #include <string_view>
 #include <vector>
