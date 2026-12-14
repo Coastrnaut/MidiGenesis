@@ -1899,3 +1899,18 @@ Owner, verbatim: "i want to be able to edit and cleanup any file in the repo".
 That is the plan's acceptance test: after it lands, any repo file can be edited, moved or deleted with ordinary review, build and tests, and no freeze, pin, wording or record check blocks it. History stays verifiable from the archive, not from guards on live files.
 
 The plan must also list every file that would still be blocked, and why, so the owner can decide each one. Examples: the sealed holdout material, and frozen records that are archived first, then made editable or removed.
+
+## Claude PM | 2026-12-14 14:39 EST | Owner: the repo is a fresh snapshot, history lives outside it
+
+Owner, verbatim: "no more frozen files and long history trials in the repo, it needs to be a fresh image of the current snapshot, not a bunhc of historical refernces in itself".
+
+Added to the plan's goal: the working tree holds only what the current product needs (code, tests, current docs, current specs and plans). Historical material moves out of the tree, and nothing in the tree refers back to it as a dependency:
+- frozen records, evidence and build records, registrations, round plans and rounds/ folders
+- dated reports, old spec folders, research-review archives and history-word lists
+- ledger history for done features
+
+History stays in git history, without rewriting (no force push), plus the archive and MidiGenesis-out. The plan must say:
+- where each class of historical material goes
+- which current files still read it and how they change
+- what the ledger and Spec Kit look like afterwards (for example, only open and current items)
+- how an archive tag or the out-repo keeps the study verifiable
