@@ -4,8 +4,10 @@
 //            documented funk variants, the lane manifest hook with synthetic manifests, and the corpus check table.
 //   mcp    - the MCP tool chart.check returns exactly chart::checkJson (the object `studio chart check` returns) for
 //            both fixtures and every planted copy; bad input is a typed error.
-//   corpus - local free run only (not registered): chart_check_check corpus <out-dir> <manifest.tsv>...; picks 10 songs
-//            per dialect by the same seed, plants into the effective source and writes planted.tsv and a summary.
+//   corpus - development check only (not registered, not counted): chart_check_check corpus <out-dir> <manifest.tsv>...;
+//            picks 10 songs per dialect by seed 3593, plants into the effective source and writes planted.tsv.
+//   listed - the counted free run (not registered): chart_check_check listed <out-dir> <list.tsv> <line-seed>
+//            <manifest.tsv>...; songs and fault kinds come from the frozen list file, never from a draw here.
 // Argument 1 is the case, argument 2 the fixture folder (tests/fixtures/chart). Reads only; the corpus case writes only
 // into <out-dir>. No provider, no network.
 #include "mg_test_main.h"
@@ -596,6 +598,106 @@ int caseCorpus(const fs::path& outDir, const std::vector<std::string>& manifests
     return 0;
 }
 
+// The counted free run (research's frozen plan, mg3593-free-slice-plan.md on research/paper 3239d5e76): the songs and
+// fault kinds come from a list file (dialect, song, kind per tab-separated row; '#' lines are comments), never from a
+// draw here. The line inside each chart is picked by the seeded generator from --seed and the row index, and written to
+// planted.tsv. A row with no candidate line for its kind is reported as not located (no other kind is substituted).
+int caseListed(const fs::path& outDir, const std::string& listPath, std::uint64_t seed, const std::vector<std::string>& manifests) {
+    std::map<std::string, const CorpusManifestRow*> byId;
+    std::vector<CorpusManifestRow> rows;
+    for (const auto& m : manifests) {
+        auto part = readCorpusManifest(m);
+        CK(part.ok());
+        for (auto& r : part.value()) rows.push_back(std::move(r));
+    }
+    for (const auto& r : rows) {
+        for (const auto& p : {r.row.rawReply, r.row.effectiveSource}) {
+            std::string low = p;
+            for (auto& c : low) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+            CK(low.find("holdout") == std::string::npos);
+        }
+        byId[r.row.id] = &r;
+    }
+    struct Item {
+        std::string dialect, song;
+        Kind kind{};
+    };
+    std::vector<Item> items;
+    for (const auto& raw : linesOf(slurp(pathFromUtf8(listPath)))) {
+        const std::string l = trimmed(raw);
+        if (l.empty() || l[0] == '#') continue;
+        const auto w = words(l);
+        CK(w.size() == 3);
+        Item it{w[0], w[1], Kind::SyntaxNote};
+        bool known = false;
+        for (Kind k : kKinds)
+            if (w[2] == kindName(k)) it.kind = k, known = true;
+        CK(known && dialectFromName(w[0]) && byId.count(w[1]));
+        items.push_back(it);
+    }
+    std::error_code ec;
+    fs::create_directories(outDir, ec);
+    std::ofstream out(outDir / "planted.tsv", std::ios::binary);
+    out << "row\tdialect\tsong\tkind\tline\texpected_code\tlocated\tnew_errors\tconsequence_errors\tcontrol_errors\n";
+    std::ofstream var(outDir / "variants.tsv", std::ios::binary);
+    var << "song\tvariant\tcontrol_errors\tvariant_errors\tfalse_alarm\n";
+    std::map<std::string, int> located, copies;
+    int newErr = 0, consequence = 0, controlsClean = 0, variantRuns = 0, variantAlarms = 0;
+    std::vector<std::string> controlsWithErrors;
+    for (std::size_t i = 0; i < items.size(); ++i) {
+        const auto& it = items[i];
+        const Dialect d = *dialectFromName(it.dialect);
+        const std::string text = slurp(pathFromUtf8(byId.at(it.song)->row.effectiveSource));
+        CK(!text.empty());
+        const ChartCheck control = checkChart(text, d);
+        const std::uint64_t pick = lcg(seed + i) >> 17;
+        const auto p = plant(text, d, it.kind, pick);
+        ++copies[it.dialect];
+        if (!p) {
+            out << i + 1 << "\t" << it.dialect << "\t" << it.song << "\t" << kindName(it.kind) << "\t\t" << expectedCode(it.kind)
+                << "\tno_candidate\t\t\t" << control.errors << "\n";
+            continue;
+        }
+        const ChartCheck planted = checkChart(p->text, d);
+        const Score s = score(control, planted, *p);
+        located[it.dialect] += s.located;
+        if (control.errors > 0) {
+            controlsWithErrors.push_back(it.song);
+        } else {
+            ++controlsClean;
+            newErr += s.newErrors - s.consequenceErrors;
+            consequence += s.consequenceErrors;
+        }
+        out << i + 1 << "\t" << it.dialect << "\t" << it.song << "\t" << kindName(it.kind) << "\t" << p->line << "\t" << expectedCode(it.kind)
+            << "\t" << (s.located ? "yes" : "no") << "\t" << s.newErrors - s.consequenceErrors << "\t" << s.consequenceErrors << "\t"
+            << control.errors << "\n";
+        if (d == Dialect::Funk) {
+            const auto base = errorKeys(control);
+            for (const auto& [name, vt] : funkVariants(text)) {
+                ++variantRuns;
+                const auto ve = checkChart(vt, d);
+                const bool alarm = errorKeys(ve) != base;
+                variantAlarms += alarm;
+                var << it.song << "\t" << name << "\t" << control.errors << "\t" << ve.errors << "\t" << (alarm ? "yes" : "no") << "\n";
+            }
+        }
+    }
+    std::string cwe;
+    for (const auto& c : controlsWithErrors) cwe += (cwe.empty() ? "" : ", ") + c;
+    std::ofstream sum(outDir / "summary.txt", std::ios::binary);
+    sum << "rules " << kCheckRules << " timing " << kTimingRules << " line seed " << seed << " list " << listPath << "\n"
+        << "1. located: industrial " << located["industrial"] << "/" << copies["industrial"] << ", funk " << located["funk"] << "/"
+        << copies["funk"] << ", total " << located["industrial"] + located["funk"] << "/" << copies["industrial"] + copies["funk"] << "\n"
+        << "2. new errors (other lines, consequences apart) on copies with clean controls (" << controlsClean << "): " << newErr
+        << "; consequence errors: " << consequence << "\n"
+        << "3. controls with errors of their own (" << controlsWithErrors.size() << "): " << (cwe.empty() ? "none" : cwe) << "\n"
+        << "4. funk variant copies " << variantRuns << ", false alarms " << variantAlarms << "\n";
+    std::printf("chart_check_check listed: located %d/%zu new %d consequences %d controls-with-errors %zu variants %d alarms %d\n",
+                located["industrial"] + located["funk"], items.size(), newErr, consequence, controlsWithErrors.size(), variantRuns,
+                variantAlarms);
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(chart_check_check, int argc, char** argv) {
@@ -606,6 +708,11 @@ MG_TEST_MAIN_ARGS(chart_check_check, int argc, char** argv) {
     const std::string c = argv[1];
     if (c == "core") return caseCore(pathFromUtf8(argv[2]));
     if (c == "mcp") return caseMcp(pathFromUtf8(argv[2]));
+    if (c == "listed" && argc >= 6) {  // listed <out-dir> <list.tsv> <line-seed> <manifest>...
+        std::vector<std::string> m;
+        for (int i = 5; i < argc; ++i) m.push_back(argv[i]);
+        return caseListed(pathFromUtf8(argv[2]), argv[3], std::stoull(argv[4]), m);
+    }
     if (c == "corpus") {
         std::vector<std::string> m;
         for (int i = 3; i < argc; ++i) m.push_back(argv[i]);
