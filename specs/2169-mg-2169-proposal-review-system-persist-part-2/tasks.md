@@ -49,3 +49,11 @@ One commit; User Story 1 alone would be unsafe, so both stories ship together.
 ## Phase 6: Convergence
 
 - [X] T010 Add newer edits of the meter and the tempo to tests/workspace/stale_edit/stale_candidate_check.cpp per FR-003 (partial)
+
+## Phase 7: Convergence, 2026-12-13 (a named test for each half of every MUST)
+
+- [X] T011 Plant a clash that only the newer song has, in tests/workspace/stale_edit/stale_candidate_check.cpp: it does not count per FR-004 (partial)
+- [X] T012 Give a version that exists but is not one of the main song (the proposal's own) as `--base`, and a proposal whose merge makes a new clash between
+  parts, in tests/cli/studio/roles/roles_check.cpp: refused, recorded, nothing changed per FR-002, FR-004 and FR-006 (partial)
+- [X] T013 Name the track and the bar of the notes that are in conflict or locked in src/cli/studio/studio_proposals.cpp; today the message gives a count or
+  the inner number of the note; check both texts in tests/cli/studio/roles/roles_check.cpp per FR-007 (partial)

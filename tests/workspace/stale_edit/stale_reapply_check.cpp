@@ -10,6 +10,7 @@
 
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/core/engine_record.h"
+#include "midigenesis/theory/checkers.h"
 #include "midigenesis/workspace/stale_edit.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
@@ -195,6 +196,13 @@ int clashes() {
     Composition moved = dip;
     addTrack(moved, "Pad", TrackRole::Other, {84});
     CHECK(again(q, moved).ok());
+    // Two tracks of the current song cross each other, away from the part: the person made that clash, not the part.
+    Composition crossing = base;
+    addTrack(crossing, "High", TrackRole::Other, {60, 60, 60, 60});
+    addTrack(crossing, "Middle", TrackRole::Other, {55, 55, 65, 55});
+    const auto clashesIn = [](const Composition& c) { return mg::theory::checkVoiceLeadingMetric(c).findings.size(); };
+    CHECK(clashesIn(crossing) > clashesIn(base));
+    CHECK(again(p, crossing).ok());
     return 0;
 }
 

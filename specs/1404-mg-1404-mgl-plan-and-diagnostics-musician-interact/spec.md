@@ -60,6 +60,8 @@ The lead decided in advance that the documented default is taken where it can be
 ### Edge Cases
 
 - More than 20 broken promises of one kind in a track: the first 20 are named, then their total.
+- The same drum note several times in one bar: one warning with the number of times.
+- The finished song and its key signature keep the key of the plan; the scale only forms the notes.
 - Chords in a part with a leap limit: the highest notes are compared. A leap over a rest counts too.
 - A bar outside the section, an empty list of drum notes, a limit below 1 or an unknown scale: the plan is refused with the reason.
 - A drum map on a track that is not a drum or percussion track: refused.

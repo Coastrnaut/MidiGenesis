@@ -256,6 +256,10 @@ void TestLayeredRollMove::clickResizeMatchesSnappedDrag() {
         QCOMPARE(clicked.note(clicked.n0)->duration, c.duration);
         QCOMPARE(toJson(clicked.doc.comp()).dump(), toJson(dragged.doc.comp()).dump());
         QVERIFY(noteIds(clicked.doc.comp()) == ids);
+        Rig typed(false, true);  // the same step from the keyboard
+        QTest::mouseClick(&typed.view, Qt::LeftButton, {}, typed.body(typed.n0));
+        QTest::keyClick(&typed.view, c.dx < 0 ? Qt::Key_Left : Qt::Key_Right, Qt::AltModifier | (c.endEdge ? Qt::ShiftModifier : Qt::ControlModifier));
+        QCOMPARE(toJson(typed.doc.comp()).dump(), toJson(clicked.doc.comp()).dump());
         QVERIFY(button->isEnabled());  // the note stays selected, so the next click goes on
         QCOMPARE(undoSteps(clicked.doc), steps + 1);
         QCOMPARE(undoSteps(dragged.doc), steps + 1);

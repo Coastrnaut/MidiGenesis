@@ -158,7 +158,7 @@ Json summarySchema(const char* schema) {
 ToolOutcome summary(const Json& a, ToolContext& ctx) {
     auto t = resolveTarget(a, ctx);
     if (!t.ok()) return fail(t.error());
-    const Composition& c = t.value().project->score;
+    const Composition& c = t.value().shown();
     Json r = Json::object();
     r["revision"] = Json(t.value().revision);
     r["candidate"] = Json(t.value().candidate);
@@ -194,7 +194,8 @@ ToolOutcome summary(const Json& a, ToolContext& ctx) {
         e["channel"] = Json(tr.channel + 1);
         e["program"] = Json(tr.program);
         e["engine"] = Json(tr.engine);
-        if (auto engines = mgl::engineListJson(t.value().project->plan, c, tr)) e["engines"] = std::move(*engines);  // MG-2232
+        const mgl::Project& pr = *t.value().project;  // the plan knows the tracks by their own names
+        if (auto engines = mgl::engineListJson(pr.plan, pr.score, pr.score.tracks[ti])) e["engines"] = std::move(*engines);  // MG-2232
         e["notes"] = Json(static_cast<std::int64_t>(tr.notes.size()));
         e["low"] = Json(tr.notes.empty() ? -1 : lo);
         e["high"] = Json(hi);
@@ -225,7 +226,7 @@ ToolOutcome summary(const Json& a, ToolContext& ctx) {
 ToolOutcome sections(const Json& a, ToolContext& ctx) {
     auto t = resolveTarget(a, ctx);
     if (!t.ok()) return fail(t.error());
-    const Composition& c = t.value().project->score;
+    const Composition& c = t.value().shown();
     const Page p = pageOf(a, kListDefault);
     const auto [first, last] = pageRange(p, c.sections.size());
     JsonArray items;
@@ -254,9 +255,11 @@ ToolOutcome sections(const Json& a, ToolContext& ctx) {
 ToolOutcome notes(const Json& a, ToolContext& ctx) {
     auto t = resolveTarget(a, ctx);
     if (!t.ok()) return fail(t.error());
-    const Composition& c = t.value().project->score;
-    // MG-3580: by name when only one track has it, else by "id:<n>"; a shared name is refused, never the last match.
-    const auto lane = findLane(c, a["track"].asString());
+    const Composition& c = t.value().shown();
+    // MG-3580 with MG-3551: a name is first mapped to the shown song's name; "id:<n>" is used as it is. A shared name is
+    // refused, never the last match.
+    const std::string asked = a["track"].asString();
+    const auto lane = findLane(c, asked.rfind("id:", 0) == 0 ? asked : t.value().shownTrack(asked));
     if (!lane.ok() && lane.error().code == "lane.ambiguous") return fail("mcp.inspect.ambiguous_track", lane.error().message, "/track");
     if (!lane.ok()) return fail("mcp.inspect.unknown_track", "the score has no track with that name; see score.summary", "/track");
     const Track* tr = &c.tracks[lane.value()];
@@ -296,7 +299,7 @@ ToolOutcome notes(const Json& a, ToolContext& ctx) {
 ToolOutcome harmony(const Json& a, ToolContext& ctx) {
     auto t = resolveTarget(a, ctx);
     if (!t.ok()) return fail(t.error());
-    const Composition& c = t.value().project->score;
+    const Composition& c = t.value().shown();
     auto w = barWindow(a, c);
     if (!w.ok()) return fail(w.error());
     const auto [t0, t1] = w.value();
@@ -333,7 +336,7 @@ ToolOutcome motifs(const Json& a, ToolContext& ctx) {
     auto t = resolveTarget(a, ctx);
     if (!t.ok()) return fail(t.error());
     const mgl::Project& pr = *t.value().project;
-    const Composition& c = pr.score;
+    const Composition& c = t.value().shown();
     const Page p = pageOf(a, kListDefault);
     const auto [first, last] = pageRange(p, c.motifs.size());
     JsonArray items;
@@ -452,7 +455,7 @@ Json pageOut(const char* itemSchema, std::initializer_list<std::pair<const char*
 ToolOutcome screen(const Json& a, ToolContext& ctx) {
     auto t = resolveTarget(a, ctx);
     if (!t.ok()) return fail(t.error());
-    const Composition& c = t.value().project->score;
+    const Composition& c = t.value().shown();
     std::vector<analysis::ScreenSource> sources;
     for (const auto& e : a["references"].asArray()) {
         analysis::ScreenSource s;

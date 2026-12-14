@@ -9,11 +9,16 @@
 #include <set>
 
 #include "midigenesis/core/hash.h"
+#include "midigenesis/mgl/directives.h"
 #include "midigenesis/mgl/semantic.h"
+#include "midigenesis/theory/theory.h"
+#include "plan_values.h"
+#include "scale_steps.h"
 
 namespace mg::mgl {
 namespace {
 
+constexpr std::size_t kNamedNotes = 8;  // MG-1409: notes named in one warning
 constexpr std::int64_t kMaxTerm = std::int64_t(1) << 31;  // numerator/denominator bound for lengths and offsets
 
 std::string ratioText(const Rational& r) { return r.den == 1 ? std::to_string(r.num) : std::to_string(r.num) + "/" + std::to_string(r.den); }
@@ -50,22 +55,23 @@ Rational totalLength(const std::vector<MotifNote>& notes) {
 
 std::string describeTransform(const MotifTransform& t) {
     if (t.op == "transpose") return "transpose(" + std::to_string(t.semitones.value_or(0)) + ")";
+    if (t.op == "diatonic") return "diatonic(" + std::to_string(t.steps.value_or(0)) + ")";
     if (t.op == "invert") return "invert(" + t.axis.value_or("?") + ")";
     if (t.op == "augment" || t.op == "diminish") return t.op + "(" + (t.factor ? ratioText(*t.factor) : std::string("?")) + ")";
     if (t.op == "fragment") return "fragment(" + std::to_string(t.from.value_or(0)) + ".." + std::to_string(t.to.value_or(0)) + ")";
     return t.op;
 }
 
-Result<std::vector<MotifNote>> applyTransform(const std::vector<MotifNote>& notes, const MotifTransform& t) {
+Result<std::vector<MotifNote>> applyTransform(const std::vector<MotifNote>& notes, const MotifTransform& t, const KeySignature* key) {
     // Argument shape: exactly the arguments the op needs.
     const bool wantSemis = t.op == "transpose", wantAxis = t.op == "invert", wantFactor = t.op == "augment" || t.op == "diminish",
-               wantRange = t.op == "fragment";
-    if (!wantSemis && !wantAxis && !wantFactor && !wantRange && t.op != "retrograde")
+               wantRange = t.op == "fragment", wantSteps = t.op == "diatonic";
+    if (!wantSteps && !wantSemis && !wantAxis && !wantFactor && !wantRange && t.op != "retrograde")
         return fail("mgl.motif.argument", "unknown transform '" + t.op + "'");
     if (wantSemis != t.semitones.has_value() || wantAxis != t.axis.has_value() || wantFactor != t.factor.has_value() ||
-        wantRange != (t.from.has_value() || t.to.has_value()) || (wantRange && !(t.from && t.to)))
+        wantSteps != t.steps.has_value() || wantRange != (t.from.has_value() || t.to.has_value()) || (wantRange && !(t.from && t.to)))
         return fail("mgl.motif.argument", "transform '" + t.op + "' needs " +
-                                              (wantSemis ? "exactly 'semitones'" : wantAxis ? "exactly 'axis'" : wantFactor ? "exactly 'factor'"
+                                              (wantSteps ? "exactly 'steps'" : wantSemis ? "exactly 'semitones'" : wantAxis ? "exactly 'axis'" : wantFactor ? "exactly 'factor'"
                                                                                                     : wantRange ? "exactly 'from' and 'to'" : "no arguments"));
     std::vector<MotifNote> out = notes;
     auto movePitches = [&](auto&& fn, const std::string& what) -> Result<std::vector<MotifNote>> {
@@ -82,6 +88,14 @@ Result<std::vector<MotifNote>> applyTransform(const std::vector<MotifNote>& note
         if (*t.semitones < -127 || *t.semitones > 127) return fail("mgl.motif.argument", "transposition must be -127..127 semitones");
         const int n = *t.semitones;
         return movePitches([n](int p) { return p + n; }, describeTransform(t));
+    }
+    if (wantSteps) {
+        if (*t.steps < -127 || *t.steps > 127) return fail("mgl.motif.argument", "a diatonic move must be -127..127 scale steps");
+        const KeySignature home = key ? *key : KeySignature{};
+        auto scale = theory::findScale(home.scale);  // an unknown mode is reported by the semantic pass
+        const std::vector<int> iv = scale.ok() && !scale.value().intervals.empty() ? scale.value().intervals : std::vector<int>{0, 2, 4, 5, 7, 9, 11};
+        const int tonic = ((home.tonic % 12) + 12) % 12, n = *t.steps;
+        return movePitches([&](int p) { return moveBySteps(p, n, tonic, iv); }, describeTransform(t));
     }
     if (t.op == "invert") {
         auto axis = pitchToMidi(*t.axis);
@@ -112,6 +126,13 @@ Result<std::vector<MotifNote>> applyTransform(const std::vector<MotifNote>& note
 
 namespace {
 
+// The key as a score writes it; nothing when the tonic or the mode is unknown (the semantic pass reports that).
+std::optional<KeySignature> keyOf(const std::string& tonic, const std::string& mode) {
+    auto pc = theory::pitchClassFromName(tonic);
+    if (!pc.ok() || !theory::findScale(mode).ok()) return std::nullopt;
+    return KeySignature{pc.value(), mode};
+}
+
 enum class State { Unvisited, InProgress, Done, Failed };
 
 class Resolver {
@@ -125,6 +146,15 @@ public:
         phraseRes_.resize(d.phrases.size());
         themeLevel_.assign(d.themes.size(), 0);
         phraseLevel_.assign(d.phrases.size(), 0);
+        if (!d.key && !d.scale) return;
+        home_ = keyOf(d.key ? d.key->tonic : "C", d.scale ? *d.scale : d.key->mode);  // MG-1404: SCALE before the mode of KEY
+        if (!d.key) return;
+        std::vector<std::optional<KeySignature>> keys{home_, keyOf(d.key->tonic, d.key->mode)};
+        for (const auto& h : d.harmonies)
+            for (const auto& m : h.modulations) keys.push_back(keyOf(m.tonic, m.mode));
+        for (const auto& k : keys)
+            if (k)
+                for (const int i : theory::findScale(k->scale).value().intervals) inKeys_.insert((k->tonic + i) % 12);
     }
 
     MotifResolution run() {
@@ -154,6 +184,8 @@ private:
     std::vector<int> themeLevel_, phraseLevel_;  // MG-166: reference chain levels
     std::size_t total_ = 0;                     // MG-166: resolved items so far
     bool budgetReported_ = false;
+    std::optional<KeySignature> home_;  // MG-1409: the plan's KEY
+    std::set<int> inKeys_;              // the pitch classes of KEY, SCALE and every MODULATE; empty without KEY
     std::vector<std::optional<ResolvedMotif>> themeRes_;
     std::vector<std::optional<ResolvedPhrase>> phraseRes_;
     std::vector<Node> path_;
@@ -211,17 +243,42 @@ private:
         return true;
     }
 
+    // MG-1409: names the notes that a run of TRANSPOSE statements (the first at `first`) took out of every key. The song stays.
+    void warnOutOfKey(const std::vector<MotifNote>& before, const std::vector<MotifNote>& after, const std::string& name, const std::string& first,
+                      SourceLocation loc) {
+        const auto inKey = [&](int pitch) { return inKeys_.count(pitch % 12) != 0; };
+        std::vector<int> left;
+        for (std::size_t i = 0; i < before.size() && i < after.size(); ++i)
+            if (before[i].pitch && after[i].pitch && inKey(*before[i].pitch) && !inKey(*after[i].pitch) &&
+                std::find(left.begin(), left.end(), *after[i].pitch) == left.end())
+                left.push_back(*after[i].pitch);
+        if (left.empty()) return;
+        std::string text;
+        for (std::size_t i = 0; i < left.size() && i < kNamedNotes; ++i) text += (i ? ", " : "") + pitchName(left[i]);
+        if (left.size() > kNamedNotes) text += " and " + std::to_string(left.size() - kNamedNotes) + " more";
+        sink_.warning("mgl.motif.out_of_key", "TRANSPOSE moves '" + name + "' out of the key: " + text, first, loc,
+                      "use DIATONIC with a number of scale steps to stay in the key, or keep the notes if they are meant");
+    }
+
     // Applies transforms; reports at <base>/<k> on failure.
     bool transformAll(std::vector<MotifNote>& notes, const std::vector<MotifTransform>& ts, const std::string& base, SourceLocation loc,
-                      std::vector<std::string>* lineage) {
+                      const std::string& name, std::vector<std::string>* lineage) {
+        std::vector<MotifNote> before;  // the notes before a run of TRANSPOSE statements, which count as one move
+        std::size_t first = 0;
         for (std::size_t k = 0; k < ts.size(); ++k) {
-            auto r = applyTransform(notes, ts[k]);
+            if (ts[k].op == "transpose" && (k == 0 || ts[k - 1].op != "transpose")) {
+                before = notes;
+                first = k;
+            }
+            auto r = applyTransform(notes, ts[k], home_ ? &*home_ : nullptr);
             if (!r.ok()) {
                 err(r.error().code, r.error().message, base + "/" + std::to_string(k), loc, "see the MGL motif contract: transforms and their arguments");
                 return false;
             }
             notes = std::move(r.value());
             if (lineage) lineage->push_back(describeTransform(ts[k]));
+            if (o_.warnOutOfKey && !inKeys_.empty() && ts[k].op == "transpose" && (k + 1 == ts.size() || ts[k + 1].op != "transpose"))
+                warnOutOfKey(before, notes, name, base + "/" + std::to_string(first), loc);
         }
         return true;
     }
@@ -315,13 +372,29 @@ private:
             }
             for (std::size_t k = 0; k < t.rhythm.size(); ++k) m.notes[k].length = t.rhythm[k].value();
         }
-        if (!transformAll(m.notes, t.transforms, p + "/transforms", t.loc, &m.lineage)) return std::nullopt;
+        if (!transformAll(m.notes, t.transforms, p + "/transforms", t.loc, t.name, &m.lineage)) return std::nullopt;
         if (m.notes.size() > kMaxMotifItems) {
             err("mgl.motif.too_long", "theme '" + t.name + "' resolves to more than " + std::to_string(kMaxMotifItems) + " items", p, t.loc);
             return std::nullopt;
         }
+        if (t.pickup && !upbeat(m, t, p + "/pickup")) return std::nullopt;
         m.identity = motifIdentity(m.notes);
         return m;
+    }
+
+    // MG-1478: the first notes and rests that are the upbeat the theme states.
+    bool upbeat(ResolvedMotif& m, const ThemeStmt& t, const std::string& path) {
+        const auto refused = [&](const std::string& why, const std::string& hint) {
+            err("mgl.motif.upbeat", "theme '" + t.name + "' cannot have the upbeat " + t.pickup->toString() + ": " + why, path, t.loc, hint);
+            return false;
+        };
+        if (themeMeter(d_, t.name)) return refused("it also has its own METER", "keep PICKUP or METER: each places the bars in its own way");
+        const Rational length = t.pickup->value();
+        Rational sum(0, 1);
+        while (m.upbeatItems < m.notes.size() && sum < length) sum = sum + m.notes[m.upbeatItems++].length;
+        if (!(sum == length)) return refused("no note or rest ends there", "give the length of the first notes and rests that come before beat 1");
+        if (m.upbeatItems == m.notes.size()) return refused("the whole theme is that long", "the note on beat 1 and what follows belong to the theme too");
+        return true;
     }
 
     std::string refHint(const std::string& name) const {
@@ -389,7 +462,7 @@ private:
                     err("mgl.sem.unknown_reference", "unknown theme or phrase '" + *item.ref + "'", ip + "/ref", ph.loc, refHint(*item.ref));
                     return std::nullopt;
                 }
-                if (!transformAll(notes, item.transforms, ip + "/transforms", ph.loc, nullptr)) return std::nullopt;
+                if (!transformAll(notes, item.transforms, ip + "/transforms", ph.loc, *item.ref, nullptr)) return std::nullopt;
                 Recurrence rec;
                 rec.ref = *item.ref;
                 rec.sourceIdentity = srcIdentity;

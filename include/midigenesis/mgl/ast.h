@@ -84,6 +84,14 @@ struct MeterStmt {
     SourceLocation loc;
 };
 
+// MG-1404: a level of its own for the bars from..to of a section, counted from 1 inside it.
+struct BarLevel {
+    int from = 1;
+    int to = 1;
+    std::optional<double> intensity;  // 0..1, 0.5 changes nothing
+    std::optional<int> polyphony;     // 1..16 notes that sound together in a track
+};
+
 struct SectionStmt {
     std::string name;
     int bars = 0;
@@ -92,6 +100,9 @@ struct SectionStmt {
     std::optional<double> tension;
     std::optional<std::string> harmony;
     std::optional<double> energyTo;  // MG-154: linear ramp from `energy` to this value over the section
+    std::optional<int> velocity;     // MG-1519: 1..127, the mean velocity of the first bar
+    std::optional<int> velocityTo;   // MG-1519: the mean velocity of the last bar; needs `velocity`
+    std::vector<BarLevel> levels;    // MG-1404: a bar at most once
     SourceLocation loc;
 };
 
@@ -134,14 +145,15 @@ struct HarmonyStmt {
 inline constexpr const char* kRest = "r";
 
 // MG-153 motif transform. Required arguments per op: transpose: semitones; invert: axis; augment/diminish: factor;
-// fragment: from, to (1-based, inclusive); retrograde: none. Argument presence is a semantic rule (mgl.motif.argument).
+// fragment: from, to (1-based, inclusive); retrograde: none; diatonic: steps (MG-1409). Argument presence is a semantic rule (mgl.motif.argument).
 struct MotifTransform {
-    std::string op;  // transpose | invert | retrograde | augment | diminish | fragment
+    std::string op;  // transpose | invert | retrograde | augment | diminish | fragment | diatonic
     std::optional<int> semitones;
     std::optional<std::string> axis;  // pitch name
     std::optional<Rational> factor;   // positive rational
     std::optional<int> from;
     std::optional<int> to;
+    std::optional<int> steps;  // MG-1409: scale steps of the plan's key
     bool operator==(const MotifTransform&) const = default;
 };
 
@@ -160,6 +172,7 @@ struct ThemeStmt {
     std::optional<IntervalMotif> intervals;   // MG-153
     std::vector<MotifTransform> transforms;   // MG-153, applied in order
     std::optional<MeterStmt> meter;           // MG-1400: the meter the theme is written in (bar unused); unset = as placed
+    std::optional<Duration> pickup;           // MG-1478: the length of the upbeat the theme starts with; unset = no upbeat
     SourceLocation loc;
 };
 
@@ -186,6 +199,13 @@ struct FollowSpec {
     std::optional<FollowMode> mode;  // MG-620: `FOLLOW HARMONY <name> SNAP|TRANSPOSE`; only with kind Harmony
 };
 
+// MG-1465: a MIDI controller over one section, on a straight line from `from` to `to`; without `to` one event at its start.
+struct ControllerCurve {
+    int controller = 0;  // 0..119
+    int from = 0;        // 0..127
+    std::optional<int> to;
+};
+
 // MG-154 section-specific strategy of a track (applies only to `section`).
 struct SectionOverride {
     std::string section;
@@ -195,6 +215,7 @@ struct SectionOverride {
     std::optional<double> variation;    // 0..1
     bool mute = false;
     std::optional<std::string> theme;   // MG-617: THEME or PHRASE played in this section (replaces the track's material)
+    std::vector<ControllerCurve> controllers;  // MG-1465: each controller at most once
 };
 
 struct TrackStmt {
@@ -213,6 +234,8 @@ struct TrackStmt {
     std::vector<std::string> sections;
     std::optional<int> channel;  // 1..16 (human numbering)
     std::optional<int> program;  // 0..127
+    std::vector<int> drumMap;    // MG-1404: the notes the kit has, 0..127; empty = nothing is promised
+    std::optional<int> maxLeap;  // MG-1404: the largest step of the top line in semitones, 1..127
     SourceLocation loc;
 };
 
@@ -248,6 +271,7 @@ struct Document {
     std::optional<int> ppq;
     std::optional<Duration> pickup;
     std::optional<KeySpec> key;
+    std::optional<std::string> scale;  // MG-1404: the notes the engines use; chord numerals and key changes keep to the key
     std::vector<TempoStmt> tempos;
     std::vector<MeterStmt> meters;
     std::vector<SectionStmt> sections;

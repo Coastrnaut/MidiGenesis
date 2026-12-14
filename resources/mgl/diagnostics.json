@@ -22,13 +22,13 @@
     },
     {
       "code": "lint.directive.no_effect",
-      "example": "MGL 1\\x0aCOMPOSITION \"Lint seed\"\\x0aKEY C_MAJOR\\x0aTEMPO 100\\x0aMETER 4/4\\x0aSECTION VERSE 8 BARS { TYPE VERSE; HARMONY loop }\\x0aSECTION CHORUS 8 BARS { TYPE CHORUS; HARMONY loop }\\x0aHARMONY loop { C | Am | F | G; VOICING OPEN }\\x0aTHEME HOOK { MOTIF C5 E5 A4 C5 F4 A4 G4 B4; RHYTHM 1/2 1/2 1/2 1/2 1/2 1/2 1/2 1/2 }\\x0aTRACK DRUMS { ENGINE drums_rock; ROLE DRUMS }\\x0aTRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER E1..G2; PROGRAM 33 }\\x0aTRACK PAD { ENGINE pad_voice_led; ROLE PAD; REGISTER C3..G4; PROGRAM 89 }\\x0aTRACK LEAD { ROLE LEAD; THEME HOOK; PROGRAM 81 }\\x0a",
+      "example": "MGL 1\\x0aCOMPOSITION \"Lint seed\"\\x0aKEY C_MAJOR\\x0aTEMPO 100\\x0aMETER 4/4\\x0aSECTION VERSE 8 BARS { TYPE VERSE; HARMONY loop }\\x0aSECTION CHORUS 8 BARS { TYPE CHORUS; HARMONY loop }\\x0aHARMONY loop { C | Am | F | G; VOICING OPEN }\\x0aTHEME HOOK { MOTIF C5 E5 A4 C5 F4 A4 G4 B4; RHYTHM 1/2 1/2 1/2 1/2 1/2 1/2 1/2 1/2 }\\x0aTRACK DRUMS { ENGINE drums_rock; ROLE DRUMS }\\x0aTRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER E1..G2; PROGRAM 33 }\\x0aTRACK LEAD { ROLE LEAD; THEME HOOK; PROGRAM 81 }\\x0a",
       "example_kind": "plan",
       "hint": "always",
       "rule": "lint.directive.no_effect",
       "severity": "warning",
       "stage": "lint",
-      "template": "harmony loop: VOICING has no effect (engines voice the chords; chord events keep pitch classes only)"
+      "template": "harmony loop: VOICING has no effect (no ENGINE track that plays chords uses the harmony)"
     },
     {
       "code": "lint.names.duplicate",
@@ -145,7 +145,7 @@
       "example": "MGL 1\\x0aSECTION A 4 BARS\\x0aTRACK T { IN A { MUTE }; IN A { DENSITY 0.2 } }",
       "example_kind": "plan",
       "hint": "always",
-      "rule": "arrangement checks",
+      "rule": "override_controller",
       "severity": "error",
       "stage": "arrangement",
       "template": "section 'A' is overridden twice"
@@ -238,6 +238,16 @@
       "unreachable": "only with CompileOptions::developmentFoldDiagnostics (MG-1071); the census compiles with the default options"
     },
     {
+      "code": "mgl.compile.drum_map",
+      "example": "MGL 1\\x0aSECTION A 1 BARS\\x0aTRACK D { ROLE drums; DRUM_MAP 36 38 }\\x0aPATCH TRACK D BAR 1 { NOTE C#3 AT BAR 1 LENGTH 1/4 }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "track_drum_map",
+      "severity": "warning",
+      "stage": "compile",
+      "template": "track D: note 49 in bar 1 is not in the DRUM_MAP"
+    },
+    {
       "code": "mgl.compile.empty_track",
       "example": "MGL 1\\x0aKEY C_MAJOR\\x0aTEMPO 100\\x0aMETER 4/4\\x0aSECTION A 4 BARS { HARMONY h }\\x0aHARMONY h { C | Am | F | G }\\x0aTHEME T { MOTIF C5 E5 G5 E5; RHYTHM 1/4 1/4 1/4 1/4 }\\x0aTRACK EMPTY { ROLE pad }",
       "example_kind": "plan",
@@ -301,6 +311,16 @@
       "stage": "compile",
       "template": "track '{x}' of the base composition is locked or holds locked notes but the plan has no such track",
       "unreachable": "needs a base composition (locks or another time map); the census compiles without a base"
+    },
+    {
+      "code": "mgl.compile.max_leap",
+      "example": "MGL 1\\x0aSECTION A 1 BARS\\x0aTHEME T { MOTIF C4 C5; RHYTHM 1/2 1/2 }\\x0aTRACK L { ROLE lead; THEME T; MAX_LEAP 5 }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "track_max_leap",
+      "severity": "warning",
+      "stage": "compile",
+      "template": "track L: the leap from C4 to C5 in bar 1 is 12 semitones, more than MAX_LEAP 5"
     },
     {
       "code": "mgl.compile.no_effect",
@@ -377,6 +397,26 @@
       "severity": "note",
       "stage": "compile",
       "template": "track BASS: THEME is ignored because the track has an ENGINE"
+    },
+    {
+      "code": "mgl.compile.upbeat_silent",
+      "example": "MGL 1\\x0aSECTION A 4 BARS\\x0aTHEME T { MOTIF G4 C5 E5 G5; PICKUP 1/4 }\\x0aTRACK L { ROLE lead; THEME T; CHANNEL 1 }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "theme_pickup",
+      "severity": "warning",
+      "stage": "compile",
+      "template": "the first upbeat of THEME T is not heard: the song has no PICKUP for the upbeat 1/4"
+    },
+    {
+      "code": "mgl.compile.voicing_heard",
+      "example": "MGL 1\\x0aKEY C_MAJOR\\x0aSECTION A 4 BARS\\x0aHARMONY { C | Am | F | G; VOICING CLOSE }\\x0aTRACK PAD { ENGINE pad_voice_led; ROLE PAD; REGISTER C2..C7 }",
+      "example_kind": "plan",
+      "hint": "never",
+      "rule": "compile checks",
+      "severity": "note",
+      "stage": "compile",
+      "template": "VOICING now shapes the chords; songs made before this version sound different"
     },
     {
       "code": "mgl.decompile.chord",
@@ -1104,6 +1144,16 @@
       "template": "fragment {x} is not inside 1..2"
     },
     {
+      "code": "mgl.motif.out_of_key",
+      "example": "MGL 1\\x0aKEY C_MAJOR\\x0aTHEME T { MOTIF C5 E5 G5; TRANSFORM TRANSPOSE 2 }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "motif checks",
+      "severity": "warning",
+      "stage": "motif",
+      "template": "TRANSPOSE moves 'T' out of the key: F#5"
+    },
+    {
       "code": "mgl.motif.range",
       "example": "MGL 1\\x0aTHEME T { MOTIF G9; TRANSFORM TRANSPOSE 1 }",
       "example_kind": "plan",
@@ -1131,6 +1181,16 @@
       "stage": "motif",
       "template": "the plan's themes and phrases resolve to more than {n} items in total",
       "unreachable": "resource limit far above the census inputs; the MG-166 robustness tests exercise it"
+    },
+    {
+      "code": "mgl.motif.upbeat",
+      "example": "MGL 1\\x0aTHEME T { MOTIF G4 C5 E5 G5; PICKUP 1/8 }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "theme_pickup",
+      "severity": "error",
+      "stage": "motif",
+      "template": "theme 'T' cannot have the upbeat {x}: no note or rest ends there"
     },
     {
       "code": "mgl.parse.bad_beat",
@@ -1636,7 +1696,7 @@
       "example": "MGL 1\\x0aTEMPO 100\\x0aTEMPO 120",
       "example_kind": "plan",
       "hint": "always",
-      "rule": "semantic checks",
+      "rule": "section_item",
       "severity": "error",
       "stage": "semantic",
       "template": "two tempos at the same position (also /tempos/0)"
@@ -2176,8 +2236,17 @@
       "stage": "transaction",
       "template": "the composition has no track '{x}'",
       "unreachable": "needs a workspace project to apply the transaction against; the census only loads transaction JSON"
+    },
+    {
+      "code": "mgl.tx.voicing_region",
+      "hint": "always",
+      "rule": "transaction checks",
+      "severity": "note",
+      "stage": "transaction",
+      "template": "VOICING now shapes the chords of the bars made again in track '{x}'; the rest of the song keeps its old chords",
+      "unreachable": "needs a workspace project to apply the transaction against; the census only loads transaction JSON"
     }
   ],
-  "count": 226,
+  "count": 233,
   "schema": "midigenesis.mgl.diagnostics.v1"
 }

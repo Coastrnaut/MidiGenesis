@@ -49,7 +49,7 @@ Json targetSchema() {
 ToolOutcome roles(const Json& a, ToolContext& ctx) {
     auto t = resolveTarget(a, ctx);
     if (!t.ok()) return fail(t.error());
-    const Composition& c = t.value().project->score;
+    const Composition& c = t.value().shown();
     const auto lanes = gen::defaultLanes();
     JsonArray parts;
     std::set<int> present;
@@ -98,7 +98,7 @@ ToolOutcome roles(const Json& a, ToolContext& ctx) {
 ToolOutcome density(const Json& a, ToolContext& ctx) {
     auto t = resolveTarget(a, ctx);
     if (!t.ok()) return fail(t.error());
-    const Composition& c = t.value().project->score;
+    const Composition& c = t.value().shown();
     const Page pg = pageOf(a, 32);
     const auto [first, last] = pageRange(pg, c.sections.size());
     JsonArray items;
@@ -144,7 +144,7 @@ ToolOutcome density(const Json& a, ToolContext& ctx) {
 ToolOutcome orchestratePreview(const Json& a, ToolContext& ctx) {
     auto t = resolveTarget(a, ctx);
     if (!t.ok()) return fail(t.error());
-    const Composition& c = t.value().project->score;
+    const Composition& c = t.value().shown();
     std::vector<Track> copy;
     JsonArray skipped;
     for (const auto& tr : c.tracks) {
@@ -364,11 +364,12 @@ ToolOutcome apply(const Json& a, ToolContext& ctx) {
     for (std::size_t i = 0; structure && i < b.timeMap.meters().size(); ++i)
         structure = b.timeMap.meters()[i].bar == n.timeMap.meters()[i].bar && b.timeMap.meters()[i].numerator == n.timeMap.meters()[i].numerator &&
                     b.timeMap.meters()[i].denominator == n.timeMap.meters()[i].denominator;
+    const ai::SentTrackNames names(b);  // MG-3551: the answer names tracks as score.summary does
     for (std::size_t i = 0; structure && i < b.tracks.size(); ++i) {
         const bool same = b.tracks[i] == n.tracks[i];
-        if (declared.count(b.tracks[i].name)) (same ? unchanged : changed).push_back(b.tracks[i].name);
-        else if (same) unchanged.push_back(b.tracks[i].name);
-        else outside.push_back(b.tracks[i].name);
+        if (declared.count(b.tracks[i].name)) (same ? unchanged : changed).push_back(names.at(i));
+        else if (same) unchanged.push_back(names.at(i));
+        else outside.push_back(names.at(i));
     }
     if (!structure || !outside.empty()) {
         const std::string cid = cand.id;

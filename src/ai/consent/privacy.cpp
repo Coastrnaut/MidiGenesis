@@ -1,6 +1,7 @@
 // MG-179 privacy: redaction, minimal score context, request sanitising, redaction wrapper and retention
 // disclosures. Core module: no Qt, no network, no I/O.
 #include "midigenesis/ai/privacy.h"
+#include "midigenesis/ai/sent_names.h"
 
 #include <algorithm>
 #include <cctype>
@@ -133,7 +134,7 @@ std::string minimalScoreContext(const Composition& c, const PrivacyPolicy& p, Re
     std::ostringstream os;
     const auto meter = c.timeMap.meterAtBar(0);
     os << "tempo: " << fmt(c.timeMap.bpmAt(0), "%g") << " BPM\nmeter: " << meter.numerator << "/" << meter.denominator
-       << "\nkey: " << theory::spellPitchClass(c.key.tonic, false) << " " << c.key.scale << "\n";
+       << "\nkey: " << theory::spellPitchClass(c.key.tonic, false) << " " << plainValue(c.key.scale) << "\n";
     os << "title: " << (p.shareTitle ? nameForProvider(c.title, p, &r) : std::string("(title withheld)")) << "\n";
     os << "sections:\n";
     for (const auto& s : c.sections) {
@@ -142,7 +143,7 @@ std::string minimalScoreContext(const Composition& c, const PrivacyPolicy& p, Re
         const Tick a = c.timeMap.barToTick(s.startBar), b = c.timeMap.barToTick(s.startBar + s.bars);
         int n = 0;
         for (const auto& ch : c.chords)
-            if (ch.start >= a && ch.start < b && n++ < 16) os << " " << redactText(ch.roman, p, &r);
+            if (ch.start >= a && ch.start < b && n++ < 16) os << " " << redactText(plainValue(ch.roman), p, &r);
         os << "\n";
     }
     os << "tracks:\n";
@@ -289,7 +290,14 @@ std::string replaceInContent(const std::string& content, const std::vector<Track
 std::vector<TrackAlias> songTrackAliases(const Composition& c) {
     std::vector<TrackAlias> out;
     std::map<TrackRole, int> perRole;
-    for (const auto& t : c.tracks) out.push_back({t.name, roleName(t.role) + " " + std::to_string(++perRole[t.role])});
+    const SentTrackNames names(c);
+    for (std::size_t i = 0; i < c.tracks.size(); ++i) {
+        const Track& t = c.tracks[i];
+        const std::string alias = roleName(t.role) + " " + std::to_string(++perRole[t.role]);
+        // MG-3551: the cleaned name is withheld too. It comes first, so that an answer leads back to exactly this track.
+        if (names.at(i) != t.name) out.push_back({names.at(i), alias});
+        out.push_back({t.name, alias});
+    }
     return out;
 }
 

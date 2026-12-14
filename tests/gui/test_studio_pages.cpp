@@ -621,6 +621,7 @@ void TestStudioPages::resizeButtonsInTheEditPage() {
         QVERIFY2(page.contains(at) && at.bottom() <= rollTop + 1, name);  // beside the tabs, not over the roll
         QCOMPARE(b->focusPolicy(), Qt::TabFocus);
         QVERIFY(b->accessibleName().startsWith(b->text()));
+        QVERIFY(b->shortcut().isEmpty() && !b->text().contains(QLatin1Char('&')));  // no shortcut, no access key
         QVERIFY(!b->isEnabled());  // nothing selected
     }
     if (views->count() > 1) {
