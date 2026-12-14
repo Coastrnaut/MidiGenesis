@@ -1,6 +1,3 @@
 configure: cmake --preset windows-msvc -DMIDIGENESIS_SCCACHE_SHARED=OFF
 build-release: cmake --build --preset windows-msvc-release -j 24
-test-release: ctest --preset windows-msvc-release --repeat until-pass:2 -j 24
-core-configure: cmake --preset windows-msvc-core -DMIDIGENESIS_SCCACHE_SHARED=OFF
-core-build-release: cmake --build --preset windows-msvc-core-release -j 24
-core-test-release: ctest --preset windows-msvc-core-release --repeat until-pass:2 -j 24 -R ^(core|unit|regression|policy|perf)\.|^cli\.(version|reproduce)$
+test-product: ctest --preset windows-msvc-product --repeat until-pass:2 -j 24
