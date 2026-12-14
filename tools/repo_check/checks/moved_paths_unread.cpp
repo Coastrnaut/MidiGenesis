@@ -378,12 +378,12 @@ void selfTest(Cases& c, const Context&) {
         c.expect("frozen-exception-changed-bytes-fail", changed.exit == kExitDefects && changed.contains(defect4) &&
                                                              !changed.contains("ALLOWED"));
         t.write(src, body);
-        t.write("src/analysis/metric_copy.cpp", body);
+        t.write("src/analysis/metric_pitch.cpp", body);
         const Outcome copy = runOn(t);
         c.expect("frozen-exception-unpinned-copy-fails",
-                 copy.exit == kExitDefects && copy.contains("DEFECT src/analysis/metric_copy.cpp:4 names the retired page " + page) &&
+                 copy.exit == kExitDefects && copy.contains("DEFECT src/analysis/metric_pitch.cpp:4 names the retired page " + page) &&
                      copy.contains(allowed));
-        t.remove("src/analysis/metric_copy.cpp");
+        t.remove("src/analysis/metric_pitch.cpp");
         contract(deviation(body, true) + ", " + deviation("newer measure code\n", true));
         c.expect("frozen-exception-stale-pin-fails", runOn(t).contains(defect4));
         contract(deviation(body, false));
