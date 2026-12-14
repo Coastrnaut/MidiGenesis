@@ -154,7 +154,7 @@ void selfTest(Cases& c, const Context&) {
         return runWith({"--objects", utf8(o)});
     };
     const Outcome ok = compare(blob + " blob 12\n" + blob2 + " blob 3\n");
-    c.expect("clean", ok.exit == kExitOk && ok.contains("removed pages: OK, 2 pages of 6 tables"));
+    c.expect("clean", ok.exit == kExitOk && ok.contains("removed pages: OK, 2 pages of " + std::to_string(kTables.size()) + " tables"));
     c.expect("missing-page", compare(commit + ":docs/a.md missing\n" + blob2 + " blob 3\n").exit == kExitDefects);
     c.expect("other-content", compare(blob2 + " blob 12\n" + blob2 + " blob 3\n").contains("docs/a.md is not in the history"));
     c.expect("folder-is-no-page", compare(blob + " tree 12\n" + blob2 + " blob 3\n").exit == kExitDefects);
