@@ -332,6 +332,7 @@ private:
     ws::FlushResult settleStore(bool fromFlush);   // waits for the store in flight and applies its answer
     void onCheckpointTimer();  // MG-343
     void startSong();          // MG-1562: what is shown now is a song of its own
+    void tellChanged();        // changed(), and songLoaded() when the version shown now belongs to another song
     void tellWhenOtherSong();  // MG-1562: after a step to another version: songLoaded() when it belongs to another song
 
     Composition comp_;

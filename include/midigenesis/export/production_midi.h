@@ -163,6 +163,18 @@ Result<ProductionResult> exportProductionMidi(const Composition& c, const std::s
 // MG-1431: the keyswitches and controller events an export with these options would add, and the controller events each
 // track would hold, as text lines. Refuses what exportProductionMidi refuses, except for the folder; writes nothing.
 Result<std::string> articulationPreview(const Composition& c, const ProductionOptions& opt);
+// MG-3555: one clip per section that has bars, in song order. Sections whose names would give the same folder are told
+// apart by a number: "chorus", "chorus 2".
+std::vector<ClipRequest> sectionClips(const Composition& c);
+// Reads the text of --clips: "all", or items separated by commas, each the name of a clip of sectionClips or
+// NAME=FIRST-LAST (bars from 1). Errors: production.clip_text (an empty item), production.clip_range (an unknown name,
+// no sections). Whether the bars are inside the song is checked by productionClips and by the export.
+Result<std::vector<ClipRequest>> parseClips(const std::string& text, const Composition& c);
+// The clips of opt.clips with the files that the export writes for them; only bars, folder, files and empty are filled.
+// Writes nothing. Errors: production.clip_range.
+Result<std::vector<ClipRecord>> productionClips(const Composition& c, const ProductionSmf& built, const ProductionOptions& opt);
+// What `midi-export --preview --clips` prints: one line per clip. Errors: those of the export.
+Result<std::string> clipPreview(const Composition& c, const ProductionOptions& opt);
 std::string dawImportChecklist(const Json& stemsMetadata);
 
 // MG-1391: the one DAW import on record. The checklist states it as a record of other files and never as a result of

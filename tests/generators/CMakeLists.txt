@@ -140,6 +140,11 @@ add_test(NAME cli.midi_export.no_program_changes COMMAND ${CMAKE_COMMAND} "-DCLI
          "-DORACLE=$<TARGET_FILE:mg_oracle_smf>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/midi_export_no_program_changes"
          -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/midi_export_no_program_changes.cmake")
 set_tests_properties(cli.midi_export.no_program_changes PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "midi_export_no_program_changes: OK")
+# MG-3555: midi-export --clips.
+add_test(NAME cli.midi_export.clips COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
+         "-DORACLE=$<TARGET_FILE:mg_oracle_smf>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/midi_export_clips"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/midi_export_clips.cmake")
+set_tests_properties(cli.midi_export.clips PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "midi_export_clips: OK")
 # MG-1523: the song as one MIDI track.
 mg_test_program(mg_core_tests midi_format0_check core_standalone/midi_format0_check.cpp)
 target_link_libraries(midi_format0_check PRIVATE mg_core)

@@ -28,7 +28,7 @@ namespace mg::exporter {
 
 class SynthBackend;
 
-enum class AssistantKind : std::uint8_t { SongMidi, TrackMidi, StemMetadata, AudioPreview };
+enum class AssistantKind : std::uint8_t { SongMidi, TrackMidi, StemMetadata, AudioPreview, SectionClip };
 
 struct AssistantChoice {
     bool songMidi = true;
@@ -37,6 +37,7 @@ struct AssistantChoice {
     bool audioPreviews = false;
     bool programChanges = true;  // MG-2246: false leaves out program changes and bank selects (ProductionOptions::programChanges)
     bool excludeMuted = false;  // MG-1532: leave muted tracks out (ProductionOptions::excludeMuted), also out of the previews
+    bool sectionClips = false;  // MG-3555: one folder of clips for each section, see sectionClips()
     std::string name;  // empty = the song title ("Untitled" when empty); always made file-safe
     std::string failAfterFile;  // MG-1077 test hook, passed to ProductionOptions::failAfterFile; empty = off
 };
@@ -51,7 +52,7 @@ struct AssistantFile {
 struct AssistantPlan {
     std::string directory;  // <parentDir>/<name>
     std::string name;
-    std::vector<AssistantFile> files;  // song, stems, metadata, audio
+    std::vector<AssistantFile> files;  // song, stems, clips, metadata, audio
     std::vector<std::string> existing() const;
     // True when `other` names the same files in the same place and none of them appeared, went away or was written since.
     bool sameTarget(const AssistantPlan& other) const;
@@ -68,7 +69,8 @@ struct AssistantResult {
 
 using ConfirmReplace = std::function<bool(const std::vector<std::string>& existingRelative)>;
 
-// Errors: export.nothing, production.no_parent, production.empty and production.* from building the stems.
+// Errors: export.nothing, production.no_parent, production.empty, production.clip_range (clips of a song without
+// sections) and production.* from building the stems.
 Result<AssistantPlan> planAssistantExport(const Composition& c, const std::string& parentDir, const AssistantChoice& choice);
 // MG-1529: `shown` is the plan the person looked at. When the planned files are no longer as that list says, or change while
 // `confirm` is open, nothing is written (export.target_changed) and the caller shows the list again.

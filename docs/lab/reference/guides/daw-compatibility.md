@@ -189,6 +189,7 @@ applied only to the exported copy.
 ```
 midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME]
         [--articulations none|keyswitch-basic|cc-basic|MAP.json] [--lanes LANES.json] [--exclude-muted] [--no-program-changes] [--song-marks]
+        [--clips all|NAME,NAME=FIRST-LAST,...]
 ```
 
 Output: `DIR/NAME/` with `NAME.mid`, `stems/NN-<track>.mid`, `stems.json`, `daw_import_checklist.md`. An existing
@@ -258,6 +259,11 @@ track, target, interpolation, event count and `replace`), song file fingerprint.
 file (or `excluded`: `empty` / `muted`), name, role, `muted` flag, channel (1..16), program and General MIDI name, note count
 (keyswitches excluded), keyswitch count and clamps, mixed chords, articulation controller events, pitch range, first
 and last event tick, duration, SHA-256 and size, lanes applied.
+
+`--clips` (also `studio export --format production --clips` and the box "One folder of clips per section" of the guided export) writes
+clips: `all` for every section with bars, in song order, or a list of section names and `NAME=FIRST-LAST` bar ranges. A name that comes
+twice is numbered from 2 on (`chorus`, `chorus 2`), and the numbered names are accepted in a list. Each clip is a folder
+`clips/<name>/` with one file per track that plays in it; `stems.json` lists the clips under `clips[]`.
 
 A clip (a section written as its own file) starts with the program, the held pedal, the pitch bend and the channel pressure
 that the song has at that moment. `clips[].start_state` lists a bend or pressure that was carried over; other controllers in

@@ -96,7 +96,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"render", {{"out", "ab", "out-b", "loop-bars", "lead-in", "lead-out", "passes", "transpose"}, {"match-loudness"}}},
         {"export", {{"dir", "name"}, {"no-audio", "replace", "format-0", "chord-symbols", "exclude-muted", "song-marks"}}},
         {"av", {{"dir", "name", "fps"}, {}}},
-        {"midi-export", {{"dir", "name", "articulations", "lanes"}, {"exclude-muted", "preview", "no-program-changes", "song-marks"}}},
+        {"midi-export", {{"dir", "name", "articulations", "lanes", "clips"}, {"exclude-muted", "preview", "no-program-changes", "song-marks"}}},
         {"shape", {{"track", "strategy", "seed", "out"}, {"tempo-map", "pedal", "expression"}}},
         {"score-check", {{}, {"json"}}},
         {"song-from-source", {{"plan", "preset", "seed", "out"}, {"no-transitions"}}},
@@ -140,8 +140,8 @@ int usage() {
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav --loop-bars A-B [--lead-in N] [--lead-out N] [--passes N] [--transpose N]   (a loop; the lead-in plays once, the file is not changed)\n"
                  "  midigenesis export FILE.mgproj --dir DIR [--name NAME] [--no-audio] [--replace] [--format-0] [--chord-symbols] [--exclude-muted] [--song-marks]\n"
                  "  midigenesis av FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--fps N]   (audiovisual package + visual feed)\n"
-                 "  midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--articulations none|keyswitch-basic|cc-basic|MAP.json] [--lanes LANES.json] [--exclude-muted] [--no-program-changes] [--song-marks]\n"
-                 "  midigenesis midi-export FILE.mid|FILE.mgproj --preview [--articulations ...] [--lanes LANES.json] [--exclude-muted] [--no-program-changes]   (lists what would be added; writes nothing)\n"
+                 "  midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--articulations none|keyswitch-basic|cc-basic|MAP.json] [--lanes LANES.json] [--exclude-muted] [--no-program-changes] [--song-marks] [--clips all|NAME,NAME=FIRST-LAST,...]\n"
+                 "  midigenesis midi-export FILE.mid|FILE.mgproj --preview [--articulations ...] [--lanes LANES.json] [--exclude-muted] [--no-program-changes] [--clips ...]   (lists what would be added; writes nothing)\n"
                  "  midigenesis score-check FILE.mid|FILE.mgproj|FILE.musicxml [--json]   (what the song's MusicXML score would not say, and mistakes in its notation; writes nothing)\n"
                  "  midigenesis lanes list|show|check|copy|set|remove|export ...   (one named track per lane of a DAW set; run: midigenesis lanes)\n"
                  "  midigenesis batch CONFIG.json --dir DIR\n"
@@ -1538,7 +1538,7 @@ int cmdSongFromSource(const Args& a) {
 int cmdMidiExport(const Args& a) {
     if (a.positional.size() != 1 || (!a.has("dir") && !a.has("preview"))) return usage();
     if (a.has("preview") && (a.has("dir") || a.has("name"))) return fail(2, "--preview writes nothing, so it goes without --dir and --name");
-    for (const char* k : {"name", "articulations", "lanes"})
+    for (const char* k : {"name", "articulations", "lanes", "clips"})
         if (a.has(k) && a.get(k).empty()) return usage();
     auto c = loadAny(a.positional[0]);
     // MG-878: a file that cannot be read is I/O (3), as in analyze; a file that is read but is no song stays 4.
@@ -1570,10 +1570,17 @@ int cmdMidiExport(const Args& a) {
     o.songMarks = a.has("song-marks");                // MG-1527
     o.createFolders = true;  // MG-1520: as `export` does
     o.name = a.get("name");
+    if (a.has("clips")) {  // MG-3555
+        auto clips = exporter::parseClips(a.get("clips"), c.value());
+        if (!clips) return fail(clips.error().code == "production.clip_text" ? 2 : 5, "[" + clips.error().code + "] " + clips.error().message);
+        o.clips = std::move(clips).take();
+    }
     if (a.has("preview")) {  // MG-1431: the same checks, no file
         const auto text = exporter::articulationPreview(c.value(), o);
         if (!text) return fail(5, "[" + text.error().code + "] " + text.error().message);
-        std::cout << text.value();
+        const auto clips = exporter::clipPreview(c.value(), o);  // nothing without --clips
+        if (!clips) return fail(5, "[" + clips.error().code + "] " + clips.error().message);
+        std::cout << text.value() << clips.value();
         return 0;
     }
     auto r = exporter::exportProductionMidi(c.value(), a.get("dir"), o);
@@ -1585,7 +1592,9 @@ int cmdMidiExport(const Args& a) {
     const auto& v = r.value();
     exporter::printMidiExportReport(std::cerr, v.files.empty() ? std::string() : v.files.front(), v.midiReport);  // MG-830
     std::cout << "midi-export " << v.directory << " stems=" << v.stems << " excluded=" << v.excluded << " keyswitches=" << v.keyswitches
-              << " lane_events=" << v.laneEvents << " song_sha256=" << v.songSha256 << "\n";
+              << " lane_events=" << v.laneEvents << " song_sha256=" << v.songSha256;
+    if (!o.clips.empty()) std::cout << " clips=" << v.clips.size();
+    std::cout << "\n";
     return 0;
 }
 

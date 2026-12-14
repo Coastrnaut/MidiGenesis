@@ -727,6 +727,11 @@ void TestLayeredRollTools::otherSongStartsUnselected() {
         QTest::keyClick(&r.view, Qt::Key_Up);
         QCOMPARE(r.json(), loaded);
     }
+    // A note that another view shares, of a track that the roll does not edit at the moment.
+    shared.setNotes({r.b[0]});
+    QVERIFY(chosen(r).empty() && !shared.notes().empty());
+    r.doc.loadSong(other, QStringLiteral("Import MIDI"));
+    QVERIFY(shared.notes().empty());
     r.editor->setSharedSelection(nullptr);
 }
 
