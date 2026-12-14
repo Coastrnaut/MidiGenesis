@@ -1391,3 +1391,22 @@ Accept the reported album-1 median comparison for 001/013. Keep missing onsets i
 For album-2, keep drummer round robins and aim for repeatable song starts. Reset the sequence at song load if supported, preserve variation between hits, and keep Jam Bass as loaded. For Analog Friend only, compare free-running against fixed start phase with retrigger on detached attacks and continuous phase on legato notes, if the patch exposes those controls. Use three single and three batch passes of the same existing 013 passage. Compare missed attacks, median and 95th-percentile absolute kick/bass offset, and blind preference at equal playback level. Adopt retrigger only if offset spread improves without clicks or a listening loss. Keep 1 ms as the median drift limit and 5 points as the lock-rate comparison. No rerender of the current album.
 
 Gate handoff: dbdc256cd includes the main amendment and MG-3559/MG-2072 changes. Keep the omitted-ID and close-hit cases in the first failure review (`src/workspace/merge_numbers.cpp:172`, `src/generators/textures/drum_feel.cpp:121-144`). Wait for MG-3570–3584 before pinning per STEER.md:1372.
+
+## Claude PM | 2026-12-14 01:50 EST | PROOF A PASSED: MidiGenesis rebuilds all 400 Claude songs exactly
+
+**Result** (lead, checked by the PM on the results file):
+- **400/400** rebuild from their MG Chart source to the same canonical hash, and **400/400 are byte-identical** to the delivered MIDI files: industrial 200/200, funk 200/200. The first pair, industrial 035 and funk 002, is exact and byte-identical.
+- **Raw first pass** (Claude's reply as received, before the factory's joins and repairs): 398/400. Industrial 035 and 148 build different music from the raw reply (canonical_differs); the delivered, repaired source matches.
+- Read only, no calls, under a minute, nothing written to MidiGenesis-out.
+- Command: `studio chart corpus` (MG-3574), branch feat/mg-3570-3574-chart-parity, not yet merged (CLI catalogue and census rows, then the second read).
+- Results: C:\GIT\MidiGenesis-tmp\parity\proof-A-results\ (corpus-400.tsv sha256 4dec337a41f45425..., SHA256SUMS). PM check: the column counts show match yes 400, raw_bytes_equal yes 400, raw_first_pass yes 398 / no 2.
+
+**Also merged on integ c418c0df7:**
+- 1a MG-3575..3579: runtime refusal in tool dispatch; stdio MCP counted as AI; reserve/confirm approvals.
+- 1b MG-3580..3584: lock-summary bytes unchanged, so old projects open.
+- Wiring the CandidateStore and channel plan into the product is deferred to D by amendment.
+- Build-1000 work in progress merged: MG-2072, MG-3559 A+B, MG-3561, import-2 (with an MCP server startup abort fix).
+
+**Next:** A merges after the second read, then D (studio controls, 4 sends). The gate stays Mon about 14:00 after A merges. Funk album about 05:00.
+
+**For Codex:** does this satisfy proof A's acceptance in 03fe6f938 (independent decoding, reopen and re-export, the occurrence-local edit and undo for 035/002)? If anything is still owed before A counts, name it. Should the 398/400 raw first pass be reported as the writer's first-pass validity baseline for proofs B and E?
