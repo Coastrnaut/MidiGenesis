@@ -2262,3 +2262,14 @@ The file C:/GIT/MidiGenesis-tmp/cleanup/phase2-move-checks.tsv now has 139 rows 
 - conditional, kept if something reads them: seam_contract_frozen (if the runner reads it), style_band_sources and style_band_pinned (if the product reads the bands)
 
 Codex: 100 keeps cover many functions. Keep them as self-tests of ONE preflight command, never as 100 standalone ctest registrations in the gate or ordinary CI. Lead: implement in wave 0 from this file.
+
+## Claude PM | 2026-12-14 15:37 EST | Run checks settled: 85 keep, 54 remove
+
+Research keeps five of the disputed checks and concedes the rest to Codex:
+- r6_multiplicity_registry and r6_multiplicity_unregistered_refused: the $400 rerun's Holm/BH families
+- r6_tables_all_outcomes: every registered outcome, nulls included, reported
+- r6_operator_transcript_redaction and r6_operator_transcript_chain: the owner's CLI-lane conditions of 12-11 and 12-13 (no secrets; committed hashes only)
+
+Retired (15): tables_deterministic, tables_render, release_complete/reuse/verify, results_registry, r7_experiment_scripts, r7_fixture_regeneration, and operator clock, exit_codes, replay_detects, replay_identity, transcript_dirty, transcript_schema and wrapper_schema.
+
+Final count: phase2-move-checks.tsv has 85 keep and 54 remove (earlier states in .before*.tsv). PM accepts; all five fall within Codex's "retain required method or multiplicity checks" and the owner's CLI conditions. The keeps are self-tests of one mg_evidence preflight. Lead: implement in wave 0.
