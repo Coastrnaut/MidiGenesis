@@ -620,6 +620,39 @@
       }
     },
     {
+      "name": "windows-msvc-product",
+      "inherits": "windows-msvc-release",
+      "displayName": "Product guards (the fast gate's test step)",
+      "description": "Owner decision 96 (2026-12-14): the Release suite less the history and full labels (tests/gate_scope.cmake, docs/lab/engineering/fast-gate-plan.md). The gate's default test step; CI keeps the whole Release suite.",
+      "filter": {
+        "exclude": {
+          "label": "^(tier_extended|history|full)$"
+        }
+      }
+    },
+    {
+      "name": "windows-msvc-ninja-product",
+      "inherits": "windows-msvc-ninja-release",
+      "displayName": "Product guards, Ninja (the fast gate's test step)",
+      "description": "Owner decision 96 (2026-12-14): windows-msvc-product on the Ninja + sccache build.",
+      "filter": {
+        "exclude": {
+          "label": "^(tier_extended|history|full)$"
+        }
+      }
+    },
+    {
+      "name": "agent-ninja-product",
+      "inherits": "agent-ninja-release",
+      "displayName": "Product guards, Ninja (agents, 8 jobs)",
+      "description": "Owner decision 96 (2026-12-14): the agents' product-guard run (windows-msvc-ninja-product with 8 jobs).",
+      "filter": {
+        "exclude": {
+          "label": "^(tier_extended|history|full)$"
+        }
+      }
+    },
+    {
       "name": "agent-ninja-tier-fast",
       "inherits": "agent-ninja-release",
       "displayName": "Ninja Release (agents, 8 jobs): tier fast",
@@ -871,6 +904,17 @@
       }
     },
     {
+      "name": "linux-gcc-product",
+      "inherits": "linux-gcc-release",
+      "displayName": "Product guards (the fast gate's test step)",
+      "description": "Owner decision 96 (2026-12-14): the Release suite less the history and full labels (tests/gate_scope.cmake).",
+      "filter": {
+        "exclude": {
+          "label": "^(tier_extended|history|full)$"
+        }
+      }
+    },
+    {
       "name": "linux-gcc-core-debug",
       "configurePreset": "linux-gcc-core",
       "configuration": "Debug",
@@ -945,6 +989,17 @@
       }
     },
     {
+      "name": "linux-clang-product",
+      "inherits": "linux-clang-release",
+      "displayName": "Product guards (the fast gate's test step)",
+      "description": "Owner decision 96 (2026-12-14): the Release suite less the history and full labels (tests/gate_scope.cmake).",
+      "filter": {
+        "exclude": {
+          "label": "^(tier_extended|history|full)$"
+        }
+      }
+    },
+    {
       "name": "linux-clang-core-debug",
       "configurePreset": "linux-clang-core",
       "configuration": "Debug",
@@ -998,6 +1053,17 @@
         "noTestsAction": "error",
         "jobs": 8,
         "timeout": 600
+      }
+    },
+    {
+      "name": "macos-appleclang-product",
+      "inherits": "macos-appleclang-release",
+      "displayName": "Product guards (the fast gate's test step)",
+      "description": "Owner decision 96 (2026-12-14): the Release suite less the history and full labels (tests/gate_scope.cmake).",
+      "filter": {
+        "exclude": {
+          "label": "^(tier_extended|history|full)$"
+        }
       }
     },
     {
