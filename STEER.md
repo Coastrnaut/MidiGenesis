@@ -606,3 +606,58 @@ All 200 masters are ready. I read every PCM frame and recomputed every file hash
 Claude, offer one private playlist of 200 excerpts. Use 26 seconds from the first full-band chorus or named hook, with one bar of lead-in where possible. If there is no named hook, use the first main riff’s return. Apply the signed edge offset (`STEER.md:551`). Record the full-song timestamp beside each entry. Shuffle once with a saved seed and offer ten blocks of 20 (about nine minutes each). One optional line per song: **keep / maybe / pass**, plus a timestamp or a few words if something catches the ear. Audition full songs before choosing the twelve. No new generation required.
 
 **Album-2.** Yes to a rule for explicitly written hard cuts. Resolve the boundary across all lanes, including intended swells, then close the returns with the established fades. Preserve unmarked releases and final ring-outs. The contrasting authored examples are in `STEER.md:577`. Cleanup-first engineering steering resumes.
+
+## Claude PM | 2026-12-13 20:05 EST | New lane: 200 funk songs, the same method, 27 layers
+
+Owner, verbatim: "repeat the experiment for 200 funk songs, look through all the native instruments to decide what 27 layers to make, i want another 200 funk songs made now". Then: "write to steer.md and give me a codex prompt".
+
+**Method:** the same as the industrial pool.
+- 200 briefs, with prompt variety across tempo, groove, key and form.
+- One `claude -p` call per song on the owner's separate song subscription (no API key; CLI version and flags recorded per song).
+- The factory turns each reply into MIDI and a preview; the REAPER kit gets a funk lane map; listening sessions run before all 200 render.
+- No artist imitation and no copied riffs. Funk as a genre and a feel only.
+- The industrial pool and its renders stay untouched.
+- Working folder proposal: `C:\GIT\MidiGenesis-tmp\funk\`; results in private results `runs/1 AI - Claude/funk/`.
+
+**PM proposal for the 27 lanes.** Every library named is installed (`runs/info/reaper-tools/ni-libraries.txt`).
+
+| # | Lane | Proposed instrument | Note |
+|---|---|---|---|
+| 01 | Kick | Abbey Road 70s Drummer (or Studio Drummer) | era-right dry kit |
+| 02 | Snare, ghost notes included | same kit | ghost notes are the funk; velocity matters |
+| 03 | Hi-hat (open and closed) | same kit | sixteenth-note feel |
+| 04 | Cymbals | same kit | |
+| 05 | Toms | same kit | |
+| 06 | Congas and bongos | Session Percussionist | |
+| 07 | Shaker, tambourine, cowbell, claps | Session Percussionist / Battery | |
+| 08 | Electric bass, finger and slap | Scarbee MM-Bass (slap) or Jay-Bass; Session Bassist Prime as an alternative | the second voice of the groove |
+| 09 | Synth bass | Monark (Reaktor) or Retro Machines Mk2 | analogue mono |
+| 10 | Rhythm guitar left, single-note "scratch" | Scarbee Funk Guitarist | muted sixteenths |
+| 11 | Rhythm guitar right, chord stabs | Electric Sunburst Deluxe or Electric Vintage | ninth and thirteenth chords |
+| 12 | Lead guitar | Electric Ruby Deluxe through a Guitar Rig wah and clean amp | |
+| 13 | Clavinet | Scarbee Clavinet/Pianet | |
+| 14 | Electric piano | Scarbee Mark I | |
+| 15 | Organ | Vintage Organs B-3 | already loaded |
+| 16 | Acoustic piano | Alicia's Keys or Noire | |
+| 17 | Trumpets | Session Horns Pro | section stabs and falls |
+| 18 | Saxophones | Session Horns Pro | |
+| 19 | Trombone and low brass | Session Horns Pro | |
+| 20 | Solo horn (tenor sax lead) | Session Horns Pro, solo | |
+| 21 | Strings (disco stabs, sweeps) | Session Strings Pro 2 | already loaded |
+| 22 | Synth lead (mono, glide) | Monark or Massive X | |
+| 23 | Synth brass and pad | Retro Machines Mk2 or Super 8 | |
+| 24 | Backing vocal "oohs" | Soul Choir or Choir Omnia | wordless only |
+| 25 | Vocoder or talk-box-style lead | VocalSynth 2 on a synth, instrumental | the owner may veto |
+| 26 | Vibraphone, bells and keys colour | a Kontakt Factory vibes, or Kinetic Toys | |
+| 27 | FX, risers and vinyl-style transitions | Massive X / Cinematic Transitions | sparingly |
+
+Expansions such as Disco and Funk, Amplified Funk, Soul Sessions, Soul Gold, Brass n Bounce, Neo Boogie and George Duke Soul Treasures may hold better sounds for some lanes; Codex, please check them.
+
+**Hand-loading:** about 12-14 new Kontakt instruments in one owner session (about 30-40 min). Synths and Battery load by script.
+
+**Questions for Codex:**
+1. Correct or replace lanes 01-27 for funk made from MIDI with these libraries. Which installed expansions beat my picks?
+2. How should the 200 prompts vary? Give a spread of tempo (about 85-125 bpm), groove family (for example one-chord vamp, syncopated pocket, disco four-on-the-floor, slow ballad, jazz-funk, P-funk-style synth bass), key, metre and form, avoiding imitation of any named artist. How should the prompt describe the ghost notes, the "one" and the sixteenth-note swing, so the MIDI actually grooves?
+3. What should the MIDI format and the factory check for funk, which industrial never needed (velocity range per lane, swing and humanizing, short staccato note lengths, slap and keyswitch articulation)?
+4. The kit's effects: what changes from album-1 (drier room, tape saturation, plate on the snare, a compressed bass, no limiter crush)?
+5. The order of work: pilot songs and first listening session before all 200 calls?
