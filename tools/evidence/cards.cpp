@@ -41,7 +41,7 @@ const Json kNull;
 const std::vector<std::pair<std::string, std::string>> kSources = {
     {"E41", "pairs.json"}, {"E43", "metrics.json"}, {"E44", "matrix.json"}};
 const std::string kValidityDir = std::string(kResultsDir) + "/validity";
-// MG-3587 (held for the owner, research ruling 255): results run on the RC1 frozen build, which the owner made
+// MG-3587 (research ruling 255; owner approved 2026-12-14 10:13 EST, decision 89): results run on the RC1 frozen build, which the owner made
 // exploratory on 2026-12-09, carry this standing in the index and the summary, never "confirmatory". RC1 means the
 // result's manifest.json evidence_source_commit is the RC1 source commit: the fixed kRc1SourceCommit, or the source_commit
 // of the MG-769 evidence-build record, whether that record is live in kRc1BuildRecord or named in the `supersedes` of a
