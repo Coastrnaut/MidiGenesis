@@ -189,7 +189,7 @@ private:
     void startBars() {
         starts_.clear();
         out_.sections.push_back({section_->name, static_cast<int>(out_.metres.size()), section_->bars});
-        for (const Metre m : section_->metres) {
+        for (const Metre& m : section_->metres) {
             out_.metres.push_back(m);
             starts_.push_back(now_);
             now_ += stepsIn(m) * kStep;
