@@ -1,7 +1,7 @@
 {
   "batch": "R8-MG1120",
   "mg": "MG-1120",
-  "note": "new refactor plan check manuscript-markers (F43-D6), no old tool replaced",
+  "note": "new Round 8 check manuscript-markers (F43-D6), no old tool replaced",
   "checks": [
     {
       "check": "manuscript-markers",

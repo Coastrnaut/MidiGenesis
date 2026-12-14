@@ -1,7 +1,7 @@
 {
   "batch": "R8-G1",
   "mg": "MG-1000, MG-1003, MG-1004",
-  "note": "new refactor plan group G1 checks (MG-1000 freeze-pass and authority-matrix, MG-1003 spec-readers, MG-1004 dispositions and run-honesty), no old tool replaced",
+  "note": "new Round 8 group G1 checks (MG-1000 freeze-pass and authority-matrix, MG-1003 spec-readers, MG-1004 dispositions and run-honesty), no old tool replaced",
   "checks": [
     {
       "check": "authority-matrix",

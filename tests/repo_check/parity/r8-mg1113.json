@@ -1,7 +1,7 @@
 {
   "batch": "R8-MG1113",
   "mg": "MG-1113",
-  "note": "new refactor plan check moved-paths-unread (F43-B), no old tool replaced",
+  "note": "new Round 8 check moved-paths-unread (F43-B), no old tool replaced",
   "checks": [
     {
       "check": "moved-paths-unread",

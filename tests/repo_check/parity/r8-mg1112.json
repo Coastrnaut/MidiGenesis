@@ -1,7 +1,7 @@
 {
   "batch": "R8-MG1112",
   "mg": "MG-1112",
-  "note": "new refactor plan check generated-out-of-docs (F43-A), no old tool replaced",
+  "note": "new Round 8 check generated-out-of-docs (F43-A), no old tool replaced",
   "checks": [
     {
       "check": "generated-out-of-docs",

@@ -1,7 +1,7 @@
 {
   "batch": "R8-G11",
   "mg": "MG-1036, MG-1051, MG-1052",
-  "note": "refactor plan group G11: new checks only (no Python or script replaced), so no old/new parity cases",
+  "note": "Round 8 group G11: new checks only (no Python or script replaced), so no old/new parity cases",
   "checks": [
     {
       "check": "test-select",
