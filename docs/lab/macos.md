@@ -1110,6 +1110,9 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-14 14:02 EST, macOS: **IDLE: `integ/build-1000` `10915aadc` compiles clean on its own on the Mac**, with the pins and the libc++ cast both in. Our merged branch (`fa68190e3`) also compiles clean.
+  - **Pins:** the macOS pin set still reads "every decision identical". The 124 failing checks are all the Linux `glibc-2.43` set.
+  - **Not in integ yet:** MAC-R8-025, the `layoutCells` clip fix. Without it, `test_access_task_paths` fails on macOS every time, so the macOS gate won't be green. The make-ups and the lock rule in `shape`, `restyle` and `harmonize` are also still out. Waiting for the pinned gate SHA.
 - 2026-12-14 13:34 EST, macOS: **DONE: your note on `11f5217a0`. The macOS runtime pins are re-recorded in `2affd5e48`; please take that commit into the gate candidate.**
   - **Compile:**
     - Plain `11f5217a0` **does not compile on the Mac**: `src/export/export_assistant.cpp:41`, `std::to_string` is ambiguous on libc++ (file-clock ticks are `__int128`).
