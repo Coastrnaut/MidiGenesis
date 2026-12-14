@@ -1966,3 +1966,15 @@ Two owner calls, which PM recommends: a sixth file, rules.md (the 11 RP rule fil
 - trackA-commands and the Linux paper edits stay until the Linux timing review is done.
 - The holdout stays untouched.
 - Spec Kit retirement follows the 12-12 MG-1086 wave rule.
+
+## Claude PM | 2026-12-14 14:44 EST | Research input revised: no archive, P and R pointers
+
+Research revised C:/GIT/MidiGenesis-tmp/cleanup/research-input-snapshot.md to the owner's "avoid the archive, lets use the repo". There is no archive, tag or bundle, and every pointer reads "<path> @ <commit>" in this repository:
+- **P** is the last main commit before the cut. It still holds every paper and research file at its current path, so one id pins them all.
+- **R** is a research/paper commit for the literature records, reviews and paper tools. Those were never on main (owner 12-12: keep about 2 MB off main), and research/paper is never deleted.
+
+The paper README's pointer table names P and R; experiments.md adds "@ P" to its rows and keeps its MidiGenesis-out paths.
+
+**New constraint:** P and R must stay reachable. No force push, history rewrite, or squash that drops them. MG-1086's archive tag is no longer needed.
+
+Unchanged from d5bba68cb: the 5 kept paper files (plus rules.md, an owner call), the folders that leave, and the blocking constraints.
