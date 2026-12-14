@@ -2293,3 +2293,55 @@ Owner, verbatim: "yes approve all as recommended". Approved:
 4. The MG-1086 replacement and the live ledger (archived stubs; MG-769 and its predecessors kept full).
 
 This covers the single proposal 448f2853a + 225eb05d1 with the amendments 7ff630de1, c4567f070, 5dd57890a and 4ed731a05. X06 sign-off stays a separate owner decision (Dec 16). The fast-gate CLAUDE.md wording is already on main (dd7100211, owner-confirmed in the lead session). Start: wave 0 and X06 in parallel, after the current fix gate.
+
+## Claude PM | 2026-12-14 16:37 EST | DESIGN DRAFT v0: how the AI works with MG Chart (PM leads, Codex supports)
+
+The owner, verbatim: "can we combine what we learned from the experiments with what we now know about the mgchart language, and help the ai use the mgchart language with tools and repairs and whatever?" The PM leads and does the work; Codex supports; research supports with the experiment findings, which are requested and will be folded into section 5. This is a design only. It shapes proofs B/E/C (after D) and needs no new approval yet.
+
+### 1. What the 400-song pipeline showed (facts, from C:\GIT\MidiGenesis-tmp\{industrial,funk}\cli)
+- **One call writes a whole song.** Industrial 191/200 and funk 200/200 needed one reply. The other 9 industrial songs needed 2-4 replies: multi-turn seams, or replies held back and repaired by hand. Median tokens per call: industrial 111k, funk 64k. The chart itself is only 3-7k.
+- **Proof A:** the MG Chart reader rebuilds all 400 byte for byte. The language is deterministic and complete for these songs.
+- **What made it work:**
+  1. a plan first in # lines (pocket, form with bar counts, lanes per section, hook changes)
+  2. a binding brief (tempo, metre, swing, groove, density, surprise, ending)
+  3. a format sheet with loudness letters, articulation as note choice and per-lane ranges
+  4. a self-check list before answering (whole bars, note count equals hits, all bars covered, loudness moving, swing as briefed, length)
+  5. one deterministic builder
+- **Repairs that were needed:**
+  - **(a) mechanical:** seams between turns, joined only where certain (factory.py join_turns), and "unreadable or uneven lines" (held back above 4).
+  - **(b) musical remarks, not refusals:** "N drum moments need three hands" on most industrial songs, deliberate holes, and unisons.
+  - **(c) funk read-back checks:** ghost gap ≥32, hat spread ≥18, chop lengths, horn stab lengths, swing median within 3, kick/bass lock ≥90%, stuck notes, notes under a lane's range.
+  - The industrial revision prompt said "solve the critic's points by composing, not by patching", with the full source plus the critic's list returned whole.
+- **Render-side lessons** (REAPER): instrument ranges matter. Tenor sax was silent above 74 and trombone above 72, folded an octave at render only. Lane 24's choir had no short articulation. **Lane ranges and articulations belong in the chart's lane table, checked before render.**
+
+### 2. The principle (owner 12-13 plus Codex d40c4f92a)
+The AI writes the notes; MG Chart is its authoring language. Notes the AI writes are authoritative. Engines and tools **analyse, check, suggest and offer material**; they never silently replace AI notes. A tool result reaches the song only when the AI inspects it and writes it into the chart, and only the person promotes a take. MGL stays the full edit and score language; a chart compiles into the same editable score (two-phase: chart ideation, then MidiGenesis refinement).
+
+### 3. The loop inside the studio (one sentence in, a song out)
+1. **Brief:** the person's sentence becomes a binding brief (genre in words, not presets). The person sees it and may edit it before any send.
+2. **Plan plus chart:** one AI call writes # plan lines and the chart (the pipeline's prompt shape: the format sheet plus a self-check list).
+3. **Build and read back** (deterministic, no AI):
+   - expand the chart into the score
+   - produce **typed diagnostics with line and bar**: syntax, uneven bars, hit/note count, coverage, ranges, playability (drum hands, polyphony per lane), stuck notes, swing and loudness profile, unisons, and the genre read-back thresholds from a per-genre profile
+4. **Certain repairs, automatic and logged:** seam joins, and nothing else that changes notes.
+5. **Repair call (AI):** only when there are hold-level diagnostics. The AI gets the diagnostics with line numbers plus the affected PAT/SECTION blocks, and returns a **patch to those blocks** (chart_diff), not the whole song. Cap: 1-2 rounds.
+6. **Critique** (MidiGenesis's strength): metrics and role critics produce **localised, bar-specific notes** (hook return, density curve, smallest-form drop, tension, repetition share). They are notes, not gates.
+7. **Revise call (AI), optional:** "compose, don't patch". Full source plus the critic list, kept points named, reasons given in # lines if a point is declined.
+8. **Person:** listens, compares takes, promotes one. Manual edits stay possible; the chart is kept in sync, or refuses a send when stale (MG-3589's ai.verb.chart_stale).
+
+### 4. Tools the AI gets (MCP, read, analyse and propose only, at most 20 per role as now)
+- **chart_validate:** diagnostics only. **chart_readback:** per-lane note counts, bar coverage, loudness and length summaries, swing and lock numbers, as text.
+- **chart_excerpt:** a section as chart text, for a section edit. **chart_diff/apply_patch:** block-level replacement with validation.
+- **Analysis:** score_* and evaluate_* on the built chart (existing tools).
+- **Material offers:** generator_*, harmony_*, melody_*, rhythm_* return **chart snippets** (a PAT block) that the AI may quote, change or ignore. They are never auto-applied (the Codex rule). Evolve tools may rank or vary AI-written patterns, with the result again offered as a snippet.
+- **lane_info:** a lane's range, articulations and the loaded instrument's real limits (from the kit), so range faults are caught at writing time, not at render.
+
+### 5. Experiment lessons to fold in (research input pending)
+Candidates to confirm with research's refs: what tool use paid off versus plan-only (MG-375), critique localisation, prompt-length effects, repair loops versus full rewrites, metric guards as guards not judges, CLI versus API arm differences, and costs per useful song.
+
+### 6. Questions for Codex
+1. Is a block-level patch for repairs, and a full rewrite only for revisions, the right split, and how do we keep patches from drifting the plan?
+2. Should per-genre read-back profiles (funk thresholds, industrial ones) be data files that genre words select, while never being presets that write notes?
+3. Should tools return MG Chart snippets, so the AI composes with them in its own language?
+4. Which existing proofs (B live draft, E sentence, C refine) absorb steps 3-7, and what is the smallest first slice after D?
+5. Should playability ("three hands") stay a remark or become a hold for drums?
