@@ -16,6 +16,14 @@ research. All experiment results are exploratory (one model, development prompts
 | E4 | Long single answers get cut off. | most of protocol F's failures were plans cut at the output limit |
 | E5 | Giving the later roles more tools did not show a difference. | O vs O-min: every interval includes 0 |
 | E6 | Untested so far: whether located repair feedback beats a bare verdict, and whether scoped edits beat whole rewrites. | RP-240 rule 13; RP-241 rules 1, 9 |
+| E7 | Effort: plans accepted on the same 30 briefs were low 19, medium 28, high 30 (effort mixed with time). | songwriter-guide.md:137 |
+| E8 | Plan stops come from briefs, not seeds: with an 8,192-token plan limit, 32 of 136 songs stopped, 26 of them from 5 of 20 briefs. Role answers at 1,500 tokens failed less than at 400 (failed share 0.45 lower), but T2's own rule was not met. | songwriter-guide.md:138, 145-146 |
+| E9 | Cost: tools 0.393 against 0.190 USD per accepted plan (54/60 against 35/60). A finished AI song costs about 0.70 USD (0.77 with failed tries). | songwriter-guide.md:140, 151 |
+| E10 | RP-031: the role route (arm C) beat one plan with one repair (A) and a 2-turn tool loop (B). Against the best of ten plans at about the same cost (D), no difference was shown (20 of 30 briefs tied; the test was weak). | v2/rp031-report-v2.md:431-455 |
+| E11 | Melody craft (offline trial): first AI drafts were arpeggios; THEMEs loop blindly over the harmony; registers must be planned across the whole mix. | songwriter-guide.md:287-300 |
+| E12 | Metric guards: the key check reads a song with no notes as C major; melody metrics read only the first LEAD track; composites are gameable; analyze without --weights uses the wrong preset. | songwriter-guide.md:109-127 |
+| E13 | Not measured at all: CLI arm against API arm (no CLI cell ran in RC1; the 400 chart songs have no API twin), and located critique against a bare verdict. | closing records §1d; RP-241 rule 9 |
+| E14 | Rules for designing any such study: roles (RP-239), plan versus direct notes (RP-240), repair (RP-241), tool grounding (RP-242). | docs/lab/paper/rules/ |
 
 ### From the MG Chart album pipeline (Claude Code CLI, 400 songs, no API spend)
 
