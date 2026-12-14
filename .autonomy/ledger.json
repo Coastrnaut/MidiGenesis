@@ -85702,7 +85702,7 @@
       "attempts": 1,
       "source_revision": "3d3a0eb75f042812dc43c632bf6fdf0900ff487b",
       "started_utc": "2026-12-06T05:06:36+00:00",
-      "updated_utc": "2026-12-06T10:32:31+00:00",
+      "updated_utc": "2026-12-14T15:28:05+00:00",
       "checks": [
         {
           "name": "configure",
@@ -85771,7 +85771,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "R6 amendment followups1205: lead amendment window 2026-12-05 (throughput rule 4): owner-approved multi-key Claude credentials and announced rollover (MG-871, MG-872), the ledger Python part B (MG-873), the theory red-team follow-ups of MG-725, MG-728 and MG-736 (MG-874..MG-876) and the MG-753 dependency of schedule rule 3; engineering-only, no research id"
+        "R6 amendment followups1205: lead amendment window 2026-12-05 (throughput rule 4): owner-approved multi-key Claude credentials and announced rollover (MG-871, MG-872), the ledger Python part B (MG-873), the theory red-team follow-ups of MG-725, MG-728 and MG-736 (MG-874..MG-876) and the MG-753 dependency of schedule rule 3; engineering-only, no research id",
+        "amendment note: specs/871-mg-871-multi-key-claude-credential-store-and-announced-key/amendments/001.md (what a failed request costs the key, a decision per failure kind, a ledger that could not be written); named under the owner approval of 2026-12-14 10:13 EST, decision 89: \"yes approve all three as recommended\""
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -111196,7 +111197,7 @@
       "attempts": 1,
       "source_revision": "7f296d614b8ad13a1605b91c3ace1b2a512dfffe",
       "started_utc": "2026-12-12T07:25:19+00:00",
-      "updated_utc": "2026-12-12T15:07:41+00:00",
+      "updated_utc": "2026-12-14T15:28:05+00:00",
       "checks": [
         {
           "name": "configure",
@@ -111265,7 +111266,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-57 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-674 (pass)."
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-57 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-674 (pass).",
+        "amendment note: specs/1280-mg-1280-keep-the-plan-value-per-conflicting-field-in-the-ai-song-flo/amendments/001.md (a tempo or metre that nobody chose is the plan's); named under the owner approval of 2026-12-14 10:13 EST, decision 89: \"yes approve all three as recommended\""
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -172369,7 +172371,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-12T22:53:12+00:00",
+  "updated_utc": "2026-12-14T15:28:07+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
