@@ -23,7 +23,7 @@ Tests are written and compiled, not run: the one full run comes later. `[P]`: ot
 - [ ] T007 [US1] The places ahead of it: `src/workspace/envelope.cpp`, `merge_conflicts.cpp`, `request_journal.cpp`, `workbench_bridge.cpp` (FR-002)
 - [ ] T008 [US1] Roles: `src/orchestration/state.cpp`, `result_ingestion.cpp`, `song_tools.cpp`, `specialists/specialist_util.cpp` (FR-002)
 - [ ] T009 [US1] Templates: `src/arrange/templates.cpp`, `template_alternative.cpp` (FR-002)
-- [ ] T010 [US1] Plain merge, `src/workspace/selective_merge.cpp`: the two calls of plan D8, added by the agent of MG-3559, with the case "ten other changes come over" (FR-001a, SC-003a)
+- [x] T010 [US1] Plain merge, `src/workspace/selective_merge.cpp`: the two calls of plan D8 (the case "ten other changes come over" is still to be written: T022)
 
 ## Phase 4: User Story 2 - Going back and changing one's mind (P1)
 
@@ -45,10 +45,19 @@ Tests are written and compiled, not run: the one full run comes later. `[P]`: ot
 
 ## Phase 6: Polish
 
-- [ ] T019 [P] One sentence each in `docs/cli/README.md` and the guide of the AI tools (FR-004, FR-007)
-- [ ] T020 Ten projects without locks, before and after, by hand: same versions and fingerprints (FR-010, SC-003)
-- [ ] T021 A test named for each half of every MUST, as a table in spec.md
+- [x] T019 [P] One sentence each in `docs/cli/README.md` and the guide of the AI tools (FR-004, FR-007)
+- [ ] T020 Ten projects without locks, before and after, by hand: same versions and fingerprints (FR-010, SC-003). Not tried by anyone.
+- [x] T021 A test named for each half of every MUST, as a table in spec.md
 
 ## Order
 
 T001, then T002 to T004. Story 1 before story 2, because going back is the exception to its rule. Story 3 needs T003 and T004 only. T010 waits for T002 to be merged. The first useful step is story 1 with story 2: without the exception the rule must not ship.
+
+## State on 2026-12-13 (stopped by the owner's order: finish only, then stop)
+
+Done and compiled before this point: T002, T003, T004 code; the places of D2. Written: T005, T011, T013 cases in `locked_bars_workspace_check.cpp` and `section_place_check.cpp`, cases in `test_orch_state.cpp`, `studio_edit_core_check.cpp`, `test_mcp_evolution.cpp`, `test_composer_workbench.cpp` (written, not run). T010 added after the merge of integ c6ab97a3f.
+
+Open:
+
+- [x] T022 [US1] (written, not run) Merge case in `locked_bars_workspace_check.cpp`: a branch with a new volume at bar 1 on the Lead and ten note changes; the ten come over, the track is a conflict "locked" with "keep current" only (FR-001a, SC-003a)
+- [ ] T023 Tick T001, T005-T009, T011-T018 once a second reader has read them; T019 docs sentence; T020 ten projects by hand; T021 table of tests per MUST; converge.

@@ -133,3 +133,22 @@ A merge leaves out tempo, metre and key changes of the incoming branch and doesn
 - Places that use a section name without a lock or a guard (a section to evaluate, a clip by section, a theme in a section, the list of changed sections) stay as listed in MG-3558.
 - The settings of a track that isn't locked (its instrument, volume or pan setting as a whole) stay outside, as in MG-3558.
 - Limits of MG-3558 hold here too: values are compared per track, not per shared MIDI channel, and a note that only rings through a held pedal counts as silent.
+
+## Tests per requirement (T021)
+
+All are written, not run (BUILD-1000: run deferred to the final test run).
+
+| Requirement | First half | Test | Second half and its test |
+|---|---|---|---|
+| FR-001 | refused for every kind of new change | `locked_bars_workspace_check` changes() | a song without locks is not refused: `locked_bars_workspace_check` changes() allowed cases |
+| FR-001a | the track is one "locked" question with keep-current only, the rest merges | `locked_bars_workspace_check` merges() SC-003a block | a whole merge still heard otherwise is refused, naming the bars: `locked_bars_workspace_check` merges() key and resolveConflicts cases |
+| FR-002 | refused before anything is stored | `locked_bars_workspace_check` changes() and merges(): state() equal before and after | the places ahead of the workspace: test_orch_state (roles), `locked_bars_workspace_check` (saveCandidate, applyManualEdit, resolveConflicts); templates, song tools and result ingestion: none new, read only |
+| FR-003 | undo, redo and restore are not refused | `locked_bars_workspace_check` goingBack() | opening a stored project is not refused: `locked_bars_workspace_check` goingBack() reopen |
+| FR-004 | the words of the refusal and the advice | `locked_bars_workspace_check` changes() texts | the "leave it out of the change" part for roles: test_orch_state |
+| FR-004a | old refusals keep their words | existing lock tests, unchanged (none edited) | old codes kept: `locked_bars_workspace_check` changes() code checks |
+| FR-005 | one shared function | `lock_check` (MG-3558) and `locked_bars_workspace_check` keys() | the harmony lane before the bars: `locked_bars_workspace_check` changes() key at the bar before |
+| FR-006 | a lock change holds no content | `locked_bars_workspace_check` goingBack() unlock plus key in one step | a plain unlock passes: `locked_bars_workspace_check` goingBack() |
+| FR-007 | two of one name: nothing changed and both listed | `section_place_check`, test_orch_state "VERSE, bar 2", studio_edit_core_check TwoChoruses, test_mcp_evolution | "NAME, bar N" accepted: the same tests, the hit cases |
+| FR-008 | unlock one of two | `locked_bars_workspace_check` twoOfOneName() | the other stays protected: `locked_bars_workspace_check` twoOfOneName() |
+| FR-009 | the outline marks only the locked one | test_composer_workbench outlineTellsSectionsOfOneNameApart | the bar is shown for shared names: the same slot |
+| FR-010 | songs without locks unchanged | T020, by hand, not tried | stored lock fingerprints unchanged: none new; the stored list keeps names only (`locked_bars_workspace_check` twoOfOneName()) |

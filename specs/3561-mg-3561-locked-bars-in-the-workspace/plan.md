@@ -75,7 +75,7 @@ The merged song is the target's song with the items that were taken, so tempo, m
 
 It is true when putting the incoming track's settings and controllers (not its notes) on the track of the same id lets locked bars of `current` be heard differently, or changes controllers inside them.
 
-`src/workspace/selective_merge.cpp` is being edited for MG-3559, so the agent there adds these two calls, after the function is merged:
+`src/workspace/selective_merge.cpp` was being edited for MG-3559; after its fixes were merged (integ c6ab97a3f) the lead gave the two calls back to this feature, and they are in:
 
 1. In `selectiveMerge`, step 1 "Track headers", the last argument of `decide(MergeItemKind::Track, ...)` becomes
    `(c.track && c.track->locked) || controlsLocked || (c.track && i.track && orch::trackHeardOtherwise(current.score, *i.track))`.
@@ -84,7 +84,7 @@ It is true when putting the incoming track's settings and controllers (not its n
    `if (auto st = orch::checkHeardAsBefore(current.score, out.proposed.score); !st.ok()) return Error{"ws.merge.locked", st.error().message};`
    with `#include "midigenesis/orchestration/lock_check.h"`.
 
-Until then the service refuses such a merge as a whole when it is stored. Tests of the two calls come with them; they are named in tasks.md.
+Limit: a track's name, instrument, volume setting and controllers are one merge item, so "keep current" keeps them together.
 
 ## Project Structure
 

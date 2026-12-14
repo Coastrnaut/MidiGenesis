@@ -15,6 +15,7 @@
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/merge_conflicts.h"
+#include "midigenesis/workspace/selective_merge.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/workbench_bridge.h"
 
@@ -181,6 +182,29 @@ int merges() {
     fresh.id = 99999;
     fresh.controls = {{0, ControlType::ControlChange, 7, 40}};
     CHECK(!orch::trackHeardOtherwise(now, fresh) && !orch::trackHeardOtherwise(song(), w.with(volume(0, 40)).tracks[0]));
+    // SC-003a: the other version gives the Lead a new volume at bar 1 and changes ten Bass notes outside the locked Chorus. The
+    // ten come over; the Lead is one question, "locked", whose only answer is to keep the current track.
+    {
+        const auto& cur = w.person->head().envelope;
+        const auto theirs = w.envelope([](Composition& c) {
+            c.tracks[0].controls.push_back({0, ControlType::ControlChange, 7, 40});
+            c.tracks[0].sortEvents();
+            for (int bar : {0, 1, 2, 3, 8, 9, 10, 11, 12, 13}) c.tracks[1].notes[static_cast<std::size_t>(bar)].pitch += 1;
+        });
+        const auto m = ws::mergeEnvelopes(&cur, cur, theirs, ws::MergeScope{});
+        CHECK(m.ok() && m.value().conflicts.size() == 1);
+        const auto& q = m.value().conflicts.front();
+        CHECK(q.kind == ws::MergeItemKind::Track && q.identity == std::to_string(cur.score.tracks[0].id) && q.reason == "locked");
+        CHECK(m.value().applied.size() == 10);
+        const Composition& got = m.value().proposed.score;
+        CHECK(got.tracks[0].controls == cur.score.tracks[0].controls);
+        for (int bar : {0, 1, 2, 3, 8, 9, 10, 11, 12, 13})
+            CHECK(got.tracks[1].notes[static_cast<std::size_t>(bar)].pitch == cur.score.tracks[1].notes[static_cast<std::size_t>(bar)].pitch + 1);
+        const auto rows = ws::conflictRows(m.value());
+        CHECK(rows.size() == 1 && rows.front().options == std::vector<ws::ConflictChoice>{ws::ConflictChoice::KeepCurrent});
+        const auto kept = ws::resolveConflicts(m.value(), {{rows.front().key, ws::ConflictChoice::KeepCurrent, std::nullopt}});
+        CHECK(kept.ok() && text(kept.value().proposed.score) == text(got));
+    }
     // A resolved merge is checked again.
     ws::StagedMerge staged;
     staged.current = w.person->head().envelope;

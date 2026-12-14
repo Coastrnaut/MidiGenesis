@@ -465,12 +465,12 @@ void TestComposerWorkbench::outlineTellsSectionsOfOneNameApart() {
     QVERIFY(doc->apply("Lock B", [](Composition& c) {
         c.sections[0].label = "B";
         c.sections[0].locked = true;
-        return true;
+        return okStatus();
     }));
     QCOMPARE(rows(), (QStringList{"A (2 bars)", "B, bar 3 (2 bars)"}));
     QVERIFY(doc->apply("Lock the other B", [](Composition& c) {
         c.sections[1].locked = true;
-        return true;
+        return okStatus();
     }));
     QCOMPARE(rows(), (QStringList{"A (2 bars)", "B, bar 3 (2 bars) locked"}));
 }
