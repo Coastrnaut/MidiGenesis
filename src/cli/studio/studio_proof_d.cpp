@@ -181,7 +181,7 @@ Result<Json> cmdRecord(Invocation& inv) {
     j["d_sends"] = Json(dSends);
     j["budget_total"] = Json(total);
     j["over_cap"] = overCap;
-    j["stop_rule"] = rec["stop_rule"];
+    j["stop_rule"] = firstStop.empty() ? std::string("none") : firstStop;  // "none" when no stop rule fired
     j["summary"] = table.str();
     j["written"] = w.value();
     if (overCap) inv.warnings.push_back("proofd.over_cap: the proof budget shows more than 4 D sends or more than 24 in total");
@@ -200,7 +200,7 @@ CatalogInfo recordCatalog() {
     c.output = schemaOf(R"json({"type": "object", "required": ["schema", "outcome", "attempts", "d_sends", "budget_total", "over_cap", "summary"], "properties": {
         "schema": {"type": "string", "enum": ["mg.proofd.record/1"]}, "outcome": {"type": "string", "enum": ["ok", "mismatch", "over_cap"]},
         "attempts": {"type": "integer", "minimum": 0}, "d_sends": {"type": "integer", "minimum": 0}, "budget_total": {"type": "integer", "minimum": 0},
-        "over_cap": {"type": "boolean"}, "stop_rule": {"type": ["string", "null"]}, "summary": {"type": "string"}, "written": {"type": "object"}}})json");
+        "over_cap": {"type": "boolean"}, "stop_rule": {"type": "string", "description": "the first refusal that stops the protocol, or none"}, "summary": {"type": "string"}, "written": {"type": "object"}}})json");
     c.outcomes = {"ok", "mismatch", "over_cap"};
     c.sideEffect = "read";
     c.baseRevision = "none";

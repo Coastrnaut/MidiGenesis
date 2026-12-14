@@ -1369,6 +1369,34 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `aiLocalContext` | control | AI settings window, local model group | Global | Both | Status bar > AI settings, Alt+C | 1 | MG-591: context length in tokens (unknown = 0) |
 | `aiLocalStatus` | control | AI settings window, local model group | Global | Both | Status bar > AI settings; Tab reads the last outcome | 1 | MG-591: detection result and local connection outcomes |
 | `aiSettingsPrivacy` | control | AI settings window, what is sent and to whom group | Global | Both | Status bar > AI settings | 1 | MG-591: generated from the payload policy |
+| `cliRouteSettings` | control | AI settings window, Claude Code (subscription) section | Global | Both | Status bar > AI settings | 1 | MG-3588: the Claude Code section; shown only when the studio offers the route |
+| `cliRouteGroup` | control | AI settings window, Claude Code (subscription) section | Global | Both | Status bar > AI settings | 1 | MG-3588: groups the route settings |
+| `cliRouteChosen` | control | AI settings window, Claude Code (subscription) section | Global | Both | Status bar > AI settings | 1 | MG-3588: opt-in check box; never on by default, never set by detecting a program |
+| `cliRouteProgram` | control | AI settings window, Claude Code (subscription) section | Global | Both | Status bar > AI settings | 1 | MG-3588: path of the claude program the person chose |
+| `cliRouteFind` | control | AI settings window, Claude Code (subscription) section | Global | Both | Status bar > AI settings | 1 | MG-3588: Find Claude Code; asks only `--version`, sends nothing |
+| `cliRouteModel` | control | AI settings window, Claude Code (subscription) section | Global | Both | Status bar > AI settings | 1 | MG-3588: model passed to the CLI (default: its newest Opus alias) |
+| `cliRouteEffort` | control | AI settings window, Claude Code (subscription) section | Global | Both | Status bar > AI settings | 1 | MG-3588: effort passed to the CLI |
+| `cliRoutePauseLimit` | control | AI settings window, Claude Code (subscription) section | Global | Both | Status bar > AI settings | 1 | MG-3588: 5-hour pause limit, 1..95 percent (default 95) |
+| `cliRouteCallCap` | control | AI settings window, Claude Code (subscription) section | Global | Both | Status bar > AI settings | 1 | MG-3588: optional personal call cap (0 = none); changes are logged |
+| `cliRouteSizeLimit` | control | AI settings window, Claude Code (subscription) section | Global | Both | Status bar > AI settings | 1 | MG-3588: request size limit, at most 400,000 bytes |
+| `cliRouteProofRun` | control | AI settings window, Claude Code (subscription) section | Global | Both | Status bar > AI settings | 1 | MG-3588: proof run (none, D, B, E, C) drawing on the 24-send budget |
+| `cliRouteApply` | control | AI settings window, Claude Code (subscription) section | Global | Both | Status bar > AI settings | 1 | MG-3588: saves the route settings |
+| `cliRouteWithdraw` | control | AI settings window, Claude Code (subscription) section | Global | Both | Status bar > AI settings | 1 | MG-3588: withdraws every project consent for the route |
+| `cliRouteAnnouncement` | control | AI settings window, Claude Code (subscription) section | Global | Both | Status bar > AI settings | 1 | MG-3588: announces the route, CLI version and model |
+| `cliRouteStatus` | control | AI settings window, Claude Code (subscription) section | Global | Both | Status bar > AI settings | 1 | MG-3588: result of the last settings action |
+| `cliSendPreview` | control | Send preview window, opened by each Claude Code send | Global | Both | AI menu verb > Send | 2 | MG-3588: the send preview; nothing starts until Send |
+| `cliPreviewRoute` | control | Send preview window, opened by each Claude Code send | Global | Both | AI menu verb > Send | 2 | MG-3588: route, CLI version and model of this send |
+| `cliPreviewTextHeader` | control | Send preview window, opened by each Claude Code send | Global | Both | AI menu verb > Send | 2 | MG-3588: byte count and SHA-256 of the outbound text |
+| `cliPreviewText` | control | Send preview window, opened by each Claude Code send | Global | Both | AI menu verb > Send | 2 | MG-3588: the exact outbound text, read-only |
+| `cliPreviewFiveHour` | control | Send preview window, opened by each Claude Code send | Global | Both | AI menu verb > Send | 2 | MG-3588: 5-hour usage reading entered by the person |
+| `cliPreviewWeekly` | control | Send preview window, opened by each Claude Code send | Global | Both | AI menu verb > Send | 2 | MG-3588: weekly usage reading entered by the person |
+| `cliPreviewUseReadings` | control | Send preview window, opened by each Claude Code send | Global | Both | AI menu verb > Send | 2 | MG-3588: records both readings with their time and source |
+| `cliPreviewReading` | control | Send preview window, opened by each Claude Code send | Global | Both | AI menu verb > Send | 2 | MG-3588: shows the readings, their source and age |
+| `cliPreviewCallsLeft` | control | Send preview window, opened by each Claude Code send | Global | Both | AI menu verb > Send | 2 | MG-3588: personal and proof calls left |
+| `cliPreviewStatus` | control | Send preview window, opened by each Claude Code send | Global | Both | AI menu verb > Send | 2 | MG-3588: guard result or send outcome with its code |
+| `cliPreviewSend` | control | Send preview window, opened by each Claude Code send | Global | Both | AI menu verb > Send | 2 | MG-3588: sends after consent and the guard check |
+| `cliPreviewStop` | control | Send preview window, opened by each Claude Code send | Global | Both | AI menu verb > Send | 2 | MG-3588: stops a running send (the attempt still counts) |
+| `cliPreviewCancel` | control | Send preview window, opened by each Claude Code send | Global | Both | AI menu verb > Send | 2 | MG-3588: closes without sending (default button) |
 | `aiPrivacySummary` | control | AI settings window, what is sent and to whom group | Global | Both | Status bar > AI settings, then Tab | 1 | MG-591: read-only summary text (recipient, sent, not sent, limits, retention) |
 | `aiKeyReplace` | control | AI settings window, Claude API key group | Global | Both | Status bar > AI settings, then Tab | 1 | MG-591: stores the pasted key after the shape check |
 | `aiKeyTest` | control | AI settings window, Claude API key group | Global | Both | Status bar > AI settings, then Tab | 1 | MG-591: checks the stored key through the MG-587 key check; says "untested" without one |

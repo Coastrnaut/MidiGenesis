@@ -53,6 +53,11 @@ private slots:
         QTemporaryDir tmp;
         CliStudioRoute route(tmp.filePath("cli-route.json"), tmp.filePath("data"));
         QVERIFY(route.choose(true).ok());
+        {
+            auto m = route.state().settings;
+            m.model = "claude-opus-5-5";  // entered by the person; the product holds no model id
+            QVERIFY(route.setSettings(m).ok());
+        }
         route.setProgram(fakeProgramFor(tmp.filePath("rec.json")));
         const std::string system = "You edit songs.\nKeep the bar count.";
         const std::string user = "Section edit: chorus 2, bars 17-24.\r\nMake it brighter. \xC3\xA9";
@@ -105,6 +110,11 @@ private slots:
         QTemporaryDir tmp;
         CliStudioRoute route(tmp.filePath("cli-route.json"), tmp.filePath("data"));
         QVERIFY(route.choose(true).ok());
+        {
+            auto m = route.state().settings;
+            m.model = "claude-opus-5-5";  // entered by the person; the product holds no model id
+            QVERIFY(route.setSettings(m).ok());
+        }
         route.setProgram(fakeProgramFor(tmp.filePath("rec.json")));
         auto s = route.state().settings;
         s.proofRun = ProofRun::D;

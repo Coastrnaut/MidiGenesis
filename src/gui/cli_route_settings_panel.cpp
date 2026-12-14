@@ -45,6 +45,7 @@ CliRouteSettingsPanel::CliRouteSettingsPanel(std::shared_ptr<qt::CliStudioRoute>
     model_ = new QLineEdit(box);
     model_->setObjectName(QStringLiteral("cliRouteModel"));
     model_->setAccessibleName(tr("Claude Code model (full id)"));
+    model_->setPlaceholderText(tr("A full model id starting with claude-"));
     form->addRow(tr("Model:"), model_);
     effort_ = new QComboBox(box);
     effort_->setObjectName(QStringLiteral("cliRouteEffort"));

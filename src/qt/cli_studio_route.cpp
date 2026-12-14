@@ -69,7 +69,6 @@ bool appendLine(const QString& file, const std::string& line) {
 
 CliStudioRoute::CliStudioRoute(QString settingsFile, QString dataDir)
     : settingsFile_(std::move(settingsFile)), dataDir_(std::move(dataDir)) {
-    state_.settings.model = "claude-opus-5-5";
 }
 
 CliStudioRoute::~CliStudioRoute() = default;
@@ -93,7 +92,7 @@ Status CliStudioRoute::load() {
     CliRouteState s;
     s.chosen = o["chosen"].asBool(false);
     s.programPath = QString::fromStdString(o["program_path"].asString());
-    s.settings.model = o["model"].asString("claude-opus-5-5");
+    s.settings.model = o["model"].asString("");
     s.settings.effort = o["effort"].asString();
     s.settings.pauseLimitPercent = o["pause_limit_percent"].asDouble(kCliDefaultPauseLimitPercent);
     if (o["personal_call_cap"].isNumber()) s.settings.personalCallCap = static_cast<int>(o["personal_call_cap"].asInt());
@@ -243,6 +242,9 @@ Result<CliSendPreview> CliStudioRoute::prepare(const std::string& projectId, con
                                                const std::string& system, const std::string& user) const {
     if (!state_.chosen) return Error{"route.not_chosen", "Claude Code is not the chosen AI; nothing was prepared"};
     if (!program_) return Error{"cli.not_connected", kCliNotConnectedText};
+    // No model id is built into the product (the CLI needs a full id, never an alias): the person enters it once.
+    if (state_.settings.model.empty())
+        return Error{"cli.model_missing", "enter the Claude Code model id (a full id starting with claude-) in AI settings > Claude Code; nothing was prepared"};
     CliSendPreview p;
     p.projectId = projectId;
     p.projectDir = projectDir;

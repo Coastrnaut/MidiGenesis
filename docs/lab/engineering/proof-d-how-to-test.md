@@ -15,7 +15,7 @@ rules are in docs/lab/engineering/reports/proof-d-protocol.md.
 2. Open Settings > AI. In "Claude Code (subscription)" tick "Use Claude Code (subscription) for the studio's AI
    actions". The studio looks for `claude` and shows "Found Claude Code <version>". If not found, type the program's
    full path and press "Find Claude Code".
-3. Check the model, leave "Pause at five-hour usage" at 95% (or lower), set "Proof run" to "proof D", press Apply.
+3. Type the model id (a full id starting with claude-; the studio has none built in), leave "Pause at five-hour usage" at 95% (or lower), set "Proof run" to "proof D", press Apply.
 4. The status bar reads "AI: connected, Claude Code (subscription) <version>, <model>".
 
 ## 2. Each send: consent, preview, usage

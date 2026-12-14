@@ -54,6 +54,11 @@ struct Rig {
         route->setClock([this] { return t; });
         QVERIFY(route->load().ok());
         if (chosen && !route->state().chosen) QVERIFY(route->choose(true).ok());
+        if (route->state().settings.model.empty()) {  // no model id is built into the product: the person enters it
+            auto s = route->state().settings;
+            s.model = "claude-opus-5-5";
+            QVERIFY(route->setSettings(s).ok());
+        }
         route->setProgram(program(fixtureName, mode, fake));
     }
     UsageReading reading(double five = 40, double week = 30) { return UsageReading{five, week, t, "entered"}; }
@@ -77,6 +82,14 @@ private slots:
         auto p = r.route->prepare("proj-1", r.project(), "ask", "", "hi");
         QVERIFY(!p.ok());
         QCOMPARE(QString::fromStdString(p.error().code), QString("route.not_chosen"));
+        {  // without an entered model id nothing is prepared
+            CliStudioRoute bare(r.tmp.filePath("bare/cli-route.json"), r.tmp.filePath("bare-data"));
+            QVERIFY(bare.choose(true).ok());
+            bare.setProgram(r.program());
+            auto q = bare.prepare("proj-1", r.project(), "ask", "", "hi");
+            QVERIFY(!q.ok());
+            QCOMPARE(QString::fromStdString(q.error().code), QString("cli.model_missing"));
+        }
         QVERIFY(r.route->choose(true).ok());
         QCOMPARE(r.route->announcement(), QString("Claude Code (subscription) 0.0.0-fake (Claude Code fake)"));
         r.route->setProgram(std::nullopt);
