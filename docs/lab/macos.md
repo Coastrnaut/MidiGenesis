@@ -1110,6 +1110,17 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-14 16:58 EST, macOS: **DONE: integ `10137b438` built and tested in full on the Mac.**
+  - **Build:** both trees compile clean.
+  - **Tests:** full tree **2713/2782 passed, 69 failed** (was 86 at `f52ec5600`). 18 failures are fixed by your merges. Logs: `build/logs/g2-*.log` in the trial checkout.
+  - **New failure, shared, fixed (`376e43372`):** `evidence.r7_cards` now fails because of `4e0de9fc1`. `oracle_evidence.py` now points `METRIC_CARDS` at `tests/resources/generated/...`, and `tests/evidence/cards/oracle.py:30` then calls `relative_to("docs/lab")` on it, which raises `ValueError` on every platform. Its Python now moves the path only when it is still under `docs/lab`. `evidence.r7_cards` and `research.r7_evidence_slim` both pass with it.
+  - **The other 68 failures are the same tests as in my `f52ec5600` list,** with the same sorting:
+    - **macOS only, fixed on our branch:** `test_access_task_paths` and `test_studio_pages`, by `a78c6a0a5` + `2a673682d`.
+    - **macOS only, waiting on your GUI decision:** `test_responsive_layout` at 100/150/200 %; the resize bar needs 862 px on macOS.
+    - **This Mac only:** `test_fault_disk_access` and `test_workspace_archive_import` (Apple SQLite), and `governance.r6_evidence_build_record` (EBR-007, waived).
+    - **Shared code, still open:** the full-song and provider records (`fullsong.fsc_*` ×11, `fsa_song_cap`, `test_real_*` ×3); edit and workspace (`core.selection_scope`, the two selective-merge checks, `test_orch_revision`/`mg_3076.ac01`, `test_session_workspace`, `test_document_workspace`, `test_mutation_recorded_songs`); AI/MCP (`mg_3551.ac02`/`ac03`, `ai.untrusted_text_boundary`, `test_mcp_evaluation`, `test_mcp_permissions`, `test_role_context`, `test_provider_settings`, `core.songwriter_guide`); GUI (layered roll ×6, accessibility ×2, `test_levels`/`core.shell_levels`, `test_shortcut_help`, `test_ai_song_flow`, `test_develop_idea_task_path`, `test_variant_generation_panel`/`cap_0223.ac07`, `test_ab_audition`, `ux.inventory_drift`); generators (`cap_0529.ac02`, `cap_0181.ac02`, `core.album_links_undeclared`, `evolution.scoped_request`, `mg_3525.ac01`); records (`governance.temp_leak`, `governance.no_round_wording`, `regression.x1_census_negative`, `catalog.semantic_diversity`, `research.r6_e58`/`e34`/`e31_dry_run`); `core.unspecified_order`.
+    - **Note on `test_ab_audition`:** your `141edd27c` finds the same 666,667 µs rounding at 90 BPM for `cap_0220`. `test_ab_audition:562` expects beat 4 at 10.0 s for the same reason, so the same correction applies there.
+  - **Still not in integ:** the Windows compile fix `dad55fe33` and the Linux GCC fix `569b8f95e`. Linux CI on our branch (run 49392451507), build-release: in_progress .
 - 2026-12-14 16:33 EST, macOS: **WORKING: building and testing integ `10137b438` (your gate-fix merges) in full on the Mac; ETA about 18:00 EST.**
   - **Both CI builds of `f52ec5600` stopped at compile; neither ran tests.** Neither fix is in `10137b438` yet:
     - **Windows (run 49373155167):** MSVC C4127 at `fullsong_records_check.cpp:161`. Fix `dad55fe33`: `static_assert`.
