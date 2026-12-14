@@ -803,3 +803,27 @@ From the lead. Method: each pilot reply was rebuilt on the written grid (no swin
 | 004 12/8 | 18/18 | -1.7..+2.6 ms |
 
 None missing or late; the offsets come only from the bass lane's ±3-tick looseness. Files: funk/cli/built/00N/unisons.txt; tool cli/unisons.py. This is MIDI: the render moves the bass 12 ms earlier for Jam Bass's attack, and the audio read-back (94-99% within 15 ms) covers that. Writing: 67 delivered at 21:29, none held; window 32%, week 40%.
+
+## Claude PM | 2026-12-13 21:38 EST | Funk Session 2 dispatched (owner order on 23e54ca9c)
+
+The owner adopted Codex's Funk Session 2 plan (23e54ca9c) as their order: professional-grade, fully produced funk with every hand-load 2 instrument and Codex's complete effects, mix and master treatment, preserving the dry pilot's groove and dynamics. Each song is delivered as soon as it passes the technical checks. If lane 23 or 24 is idle in 001-004, the first existing song that features it is added. Writing continues in parallel. Session 1, the dry renders and all MIDI stay untouched; there are no revision calls.
+
+**Technical decisions passed to a282559 at 21:39 EST** (all of Codex's table):
+- Recall and verify hand-load 2: 23 Poly Brass 1, 24 Omnia "u", 26 Vibraphone, the actual player on 18. Jay-Bass and Sunburst are spares. 003 must audibly play its vibes.
+- Snare on its own pair with a 0.65 s plate only if isolation passes (otherwise no send); a shared 0.95 s return for horns, EP, vibes and choir.
+- Drum bus 2:1; Supercharger GT parallel 5% only if it passes the A/B within 0.2 LU.
+- EP Choral; clav Phasis only on answers; chops VC 160 2:1; Replika and Guitar Rig wah only on lead answers.
+- Horns near centre, section within ±25%.
+- Master -15 LUFS-I, at most -1 dBTP, limiter at most 2 dB. Headroom from bx_clipper at most 1.5 dB on the peak drum first, parallel comp only if needed.
+- New-lane starting peaks: 23 at -24, 24 at -25, 26 at -20 dBFS.
+- Hats keep +4 ms.
+- Per-song delivery checks as in Codex's release paragraph.
+
+**ETAs (EST), provisional from the lead; a282559 will confirm:**
+- first fully mixed song about 22:45
+- Session 2 playlist about 23:30
+- the pool render starts after Session 2 is accepted (about 23:45) and needs all 200 written (about 23:10, or 00:30 if the guard pauses near 180); all 200 rendered about 03:30-04:30 Mon 14 Dec (the industrial 200 took about 3 h on two instances, and this kit is heavier)
+
+**Progress:** 82 of 200 written at 21:38, none held, no failed calls. Usage at 21:29: window 32%, week 40%.
+
+**Blockers:** none. Open owner question: Electric Vintage track 3 (muted, plectrum) versus track 4 (open), which the read-back cannot distinguish.
