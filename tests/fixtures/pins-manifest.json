@@ -1352,12 +1352,12 @@
     {
       "path": "tests/cli/studio/toolsafety/census.golden.json",
       "class": "behaviour",
-      "count": 200,
+      "count": 202,
       "property_check": {
         "test": "governance.r6_role_subset_census",
         "what": "rebuilds the census from the compiled-in registries, song tools and role tables and requires it to equal the golden byte for byte"
       },
-      "why": "MG-692 tool contract census: schema_sha256 and description_sha256 fingerprint the input schema and description of every tool an agent can reach, so a change to the tool surface is reviewed; rewritten only by r6_toolsafety_audit_check census --write"
+      "why": "MG-692 tool contract census: schema_sha256 and description_sha256 fingerprint the input schema and description of every tool an agent can reach, so a change to the tool surface is reviewed; rewritten only by r6_toolsafety_audit_check census --write; count 200 to 202 in fix round 1 (PM ruling 2026-12-14): export.lanes is new (MG-3540) and generator.describe changed (MG-1545)"
     },
     {
       "path": "tests/cmake/r6_export_report_every_path.cmake",
