@@ -196,6 +196,9 @@ struct ChartDocument {
 // Reads MG Chart text (any bytes; invalid UTF-8 replaced as Python's errors="replace"). Never fails: problems are in
 // ChartDocument::problems with the builder's wording.
 ChartDocument readChart(std::string_view text, Dialect dialect);
+// The column span of the statement on line `line` (from 1): the code part of the line, comment cut and stripped.
+// Every statement keeps its line, so this gives occurrences, sections, controls, layers and events their spans.
+Span statementSpan(const ChartDocument& doc, int line);
 
 // ---------------- expansion (MG-3571) ----------------
 // Versioned timing rules: "mgchart-timing/1" is the builders' behaviour of 2026-12-13 (swing on sixteenth-grid

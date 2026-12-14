@@ -52,3 +52,7 @@ MVP: US1.
 - Reference counts for the tests come from the builders' own reading of the fixtures: industrial 035 has 143 patterns,
   32 sections, 314 occurrences, 3598 written events and no problems; funk 002 has 47, 10, 153, 646 and no problems.
 - Tests are written and compiled, not run (BUILD-1000); core.chart_reader runs in the one full test run.
+
+## Phase 7: Convergence
+
+- [X] T016 Give every statement (occurrence, section, control, layer, written event) its column span, not only patterns: a public statementSpan(document, line) in include/midigenesis/mgl/chart.h and src/mgl/chart_reader.cpp, with a test line in tests/mgl/chart_reader_check.cpp per FR-004 (partial)

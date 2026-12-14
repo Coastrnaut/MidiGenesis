@@ -385,17 +385,7 @@ private:
         g.excerpt = n ? py::firstChars(py::strip(d_.lines[static_cast<std::size_t>(n - 1)]), 90) : "";
         d_.problems.push_back(std::move(g));
     }
-    Span spanOf(int n) const {
-        Span s;
-        s.line = n;
-        if (n <= 0) return s;
-        const std::string& raw = d_.lines[static_cast<std::size_t>(n - 1)];
-        const std::string code = py::strip(py::cutComment(raw));
-        const auto at = code.empty() ? std::string::npos : raw.find(code);
-        s.col = at == std::string::npos ? 1 : static_cast<int>(at) + 1;
-        s.endCol = s.col + static_cast<int>(code.size());
-        return s;
-    }
+    Span spanOf(int n) const { return statementSpan(d_, n); }
     bool isKind(std::string_view x) const { return !info_.kindOf(x).empty(); }
     bool isLane(std::string_view x) const { return info_.lane(x) != nullptr; }
     std::string oldCode(const std::string& x) const {
@@ -1115,6 +1105,18 @@ void Reader::sectionLine(int n, const std::string& word, const std::string& rest
 }
 
 }  // namespace
+
+Span statementSpan(const ChartDocument& doc, int line) {
+    Span s;
+    s.line = line;
+    if (line <= 0 || static_cast<std::size_t>(line) > doc.lines.size()) return s;
+    const std::string& raw = doc.lines[static_cast<std::size_t>(line - 1)];
+    const std::string code = py::strip(py::cutComment(raw));
+    const auto at = code.empty() ? std::string::npos : raw.find(code);
+    s.col = at == std::string::npos ? 1 : static_cast<int>(at) + 1;
+    s.endCol = s.col + static_cast<int>(code.size());
+    return s;
+}
 
 ChartDocument readChart(std::string_view text, Dialect dialect) {
     ChartDocument doc;

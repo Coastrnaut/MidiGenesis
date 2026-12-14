@@ -112,6 +112,11 @@ MG_TEST_MAIN_ARGS(chart_reader_check, int argc, char** argv) {
                 CR_CHECK(shifted.sections[s].uses[u].line == a.sections[s].uses[u].line + 1);
             }
         CR_CHECK(a.patterns[0].events.empty() || a.patterns[0].events[0].id == a.patterns[0].name + "#1");
+        // FR-004: every statement has a column span; an indented use with a comment spans only its code
+        const ChartDocument sp = readChart(kHead + "PAT d KIT\nkick X...............\nSECTION A bars=1\n  1 d   // here\nEND OF SONG\n", Dialect::Industrial);
+        CR_CHECK(sp.sections.size() == 1 && sp.sections[0].uses.size() == 1);
+        const Span us = statementSpan(sp, sp.sections[0].uses[0].line);
+        CR_CHECK(us.line == 7 && us.col == 3 && us.endCol == 6);
     }
 
     // Python-equal helpers
