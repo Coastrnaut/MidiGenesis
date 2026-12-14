@@ -8,8 +8,10 @@
 // notes without their changed chord, a note on an unselected new track, locked material, a selection with no change, a
 // moved target (stale), a confirmed hash different from the preview, and invalid selections.
 #include "mg_test_main.h"
+#include <algorithm>
 #include <cstdio>
 #include <functional>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -222,10 +224,165 @@ int run() {
     }
     return 0;
 }
+// A new track with one note in each of the first bars.
+void addPart(Composition& c, const std::string& name, int bars = 4) {
+    Track t;
+    t.id = c.allocateId();
+    t.name = name;
+    t.channel = 5;
+    for (int b = 0; b < bars; ++b) {
+        Note n;
+        n.id = c.allocateId();
+        n.start = b * kBar;
+        n.duration = 480;
+        n.pitch = 60 + b;
+        t.notes.push_back(n);
+    }
+    c.tracks.push_back(t);
+}
+
+// The only track with this name, or nothing.
+const Track* onlyTrack(const Composition& c, const std::string& name) {
+    const Track* found = nullptr;
+    for (const Track& t : c.tracks)
+        if (t.name == name) {
+            if (found) return nullptr;
+            found = &t;
+        }
+    return found;
+}
+
+// A candidate with a new track of eight bars; the song may have a new track of its own. Takes some bars (0, 0: all).
+struct Accepting {
+    ws::MemoryWorkspaceStore store;
+    std::optional<ws::WorkspaceService> s;
+    std::optional<ws::DocumentBridge> person;
+    Composition draft;
+    ws::SavedCandidate saved;
+
+    bool start(bool ownTrack) {
+        s.emplace(ws::WorkspaceService::create(store, "Parts").take());
+        person.emplace(ws::DocumentBridge::attach(*s).take());
+        if (!person->edit(song(), "seed").ok()) return false;
+        const auto base = s->snapshot("main").value();
+        draft = base.envelope.score;
+        addPart(draft, "Organ", 8);
+        auto first = save(base, "candidate/organ");
+        if (!first) return false;
+        if (!ownTrack) return true;
+        Composition own = person->score();
+        addPart(own, "Strings", 8);
+        return person->edit(own, "strings").ok();
+    }
+    bool save(const ws::Snapshot& from, const char* branch) {
+        auto r = ws::saveCandidate(*s, from, branch, ws::envelopeFromScore(draft).value(), "arranger", "organ", "all",
+                                   ws::ProviderRef{"pp_fake0123456789", "qwen-label"});
+        if (r.ok()) saved = r.value();
+        return r.ok();
+    }
+    bool take(int fromBar, int toBar) {
+        auto p = previewSelection(*s, "main", saved.revision.str(), saved.hash, {{draft.tracks[2].id}, fromBar, toBar, false, false});
+        return p.ok() && p->safe() && acceptSelection(*person, p.value(), p->previewHash, "part").ok();
+    }
+    // The number of organ notes; -1 when the organ is there twice or not at all, or when the own track is not as it was.
+    int organNotes(bool ownTrack) const {
+        const Composition now = person->score();
+        const Track* organ = onlyTrack(now, "Organ");
+        const Track* own = onlyTrack(now, "Strings");
+        if (!organ || (own != nullptr) != ownTrack || (own && own->notes.size() != 8)) return -1;
+        for (std::size_t i = 0; i < organ->notes.size(); ++i)
+            if (organ->notes[i].start != static_cast<Tick>(i) * kBar) return -1;
+        return static_cast<int>(organ->notes.size());
+    }
+};
+
+int checkCandidateInParts() {
+    for (const bool ownTrack : {false, true}) {
+        Accepting parts;
+        CHECK(parts.start(ownTrack));
+        CHECK(parts.take(1, 4) && parts.organNotes(ownTrack) == 4);
+        CHECK(parts.take(5, 8) && parts.organNotes(ownTrack) == 8);
+        Accepting whole;
+        CHECK(whole.start(ownTrack));
+        CHECK(whole.take(1, 4) && whole.take(0, 0) && whole.organNotes(ownTrack) == 8);
+        // Taking it once more finds nothing new.
+        auto again = previewSelection(*whole.s, "main", whole.saved.revision.str(), whole.saved.hash, {{}, 0, 0, false, false});
+        CHECK(again.ok() && !again->safe());
+        // A note that the person changed is a question, and not one more note.
+        Accepting edited;
+        CHECK(edited.start(ownTrack) && edited.take(1, 4));
+        Composition now = edited.person->score();
+        now.tracks.back().notes[1].pitch = 40;
+        CHECK(edited.person->edit(now, "my note").ok());
+        auto asked = previewSelection(*edited.s, "main", edited.saved.revision.str(), edited.saved.hash, {{}, 0, 0, false, false});
+        CHECK(asked.ok() && asked->staged.merge.conflicts.size() == 1 && edited.take(5, 8) && edited.organNotes(ownTrack) == 8);
+        CHECK(onlyTrack(edited.person->score(), "Organ")->notes[1].pitch == 40);
+    }
+    return 0;
+}
+
+int checkNewerCandidateAfterAPart() {
+    for (const bool ownTrack : {false, true}) {
+        Accepting a;
+        CHECK(a.start(ownTrack) && a.take(1, 4));
+        // The assistant goes on from its version: one changed note and one new one.
+        const auto first = a.s->snapshotAt(a.saved.revision.str()).value();
+        a.draft.tracks[2].notes[6].pitch = 50;
+        Note late;
+        late.id = a.draft.allocateId();
+        late.start = 8 * kBar;
+        late.duration = 480;
+        late.pitch = 51;
+        a.draft.tracks[2].notes.push_back(late);
+        CHECK(a.save(first, "candidate/organ-2"));
+        // The song goes into the line of the candidate: the organ is there once, with all bars.
+        auto back = ws::stageMerge(*a.s, "candidate/organ-2", "main", {});
+        CHECK(back.ok() && back->clean() && onlyTrack(back->proposed.score, "Organ"));
+        CHECK(onlyTrack(back->proposed.score, "Organ")->notes.size() == 9);
+        CHECK((onlyTrack(back->proposed.score, "Strings") != nullptr) == ownTrack);
+        // And the newer version into the song.
+        CHECK(a.take(0, 0) && a.organNotes(ownTrack) == 9);
+        CHECK(onlyTrack(a.person->score(), "Organ")->notes[6].pitch == 50);
+    }
+    return 0;
+}
+
+// MG-3559: an earlier draft brought a track that has another number in the song. A later draft moves one of its notes out of the
+// selected bars; this is found although the note has two numbers.
+int checkSelectionAfterAnEarlierMerge() {
+    ws::MemoryWorkspaceStore store;
+    auto s = ws::WorkspaceService::create(store, "Twice").take();
+    auto person = ws::DocumentBridge::attach(s).take();
+    CHECK(person.edit(song(), "seed").ok());
+    const auto base = s.snapshot("main").value();
+    Composition draft = base.envelope.score, own = base.envelope.score;
+    addPart(draft, "Pad");
+    addPart(own, "Strings");
+    const ws::ProviderRef provider{"pp_fake0123456789", "qwen-label"};
+    auto first = ws::saveCandidate(s, base, "candidate/one", ws::envelopeFromScore(draft).value(), "arranger", "pad", "all", provider);
+    CHECK(first.ok() && person.edit(own, "strings").ok());
+    auto staged = ws::stagePromotion(s, "main", first->revision.str(), first->hash, {});
+    CHECK(staged.ok() && staged->merge.clean() && ws::commitPromotion(person, staged.value(), "pad").ok());
+
+    const StableId pad = draft.tracks[2].id;
+    draft.tracks[2].notes[1].start = 6 * kBar;  // from bar 2 to bar 7
+    draft.tracks[2].sortEvents();
+    auto second = ws::saveCandidate(s, s.snapshotAt(first->revision.str()).value(), "candidate/two", ws::envelopeFromScore(draft).value(),
+                                    "arranger", "pad moved", "bar 2", provider);
+    CHECK(second.ok());
+    auto narrow = previewSelection(s, "main", second->revision.str(), second->hash, {{pad}, 2, 2, false, false});
+    CHECK(narrow.ok() && !narrow->safe());
+    CHECK(std::any_of(narrow->problems.begin(), narrow->problems.end(), [](const auto& p) { return p.kind == DependencyKind::MovedOutside; }));
+    auto wide = previewSelection(s, "main", second->revision.str(), second->hash, {{pad}, 2, 7, false, false});
+    CHECK(wide.ok() && wide->safe() && acceptSelection(person, wide.value(), wide->previewHash, "pad moved").ok());
+    const Composition now = person.score();
+    CHECK(now.tracks.size() == 4 && now.tracks[2] == own.tracks[2] && now.tracks[3].notes.back().start == 6 * kBar);
+    return 0;
+}
 }  // namespace
 
 MG_TEST_MAIN(selective_acceptance_core_check) {
-    const int rc = run();
+    const int rc = run() != 0 || checkSelectionAfterAnEarlierMerge() != 0 || checkCandidateInParts() != 0 || checkNewerCandidateAfterAPart() != 0 ? 1 : 0;
     if (rc == 0) std::printf("selective_acceptance_check: OK\n");
     return rc;
 }

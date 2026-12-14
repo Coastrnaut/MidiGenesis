@@ -20,6 +20,9 @@
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/score.h"
+#include "midigenesis/mgl/compiler.h"
+#include "midigenesis/mgl/parser.h"
+#include "midigenesis/mgl/transaction.h"
 #include "midigenesis/workspace/branch_switch.h"
 #include "midigenesis/workspace/candidate_promotion.h"
 #include "midigenesis/workspace/document_bridge.h"
@@ -588,9 +591,43 @@ void exitCodesAndCatalog() {
     EXPECT(st::builtinRegistry().validate().ok(), "registry valid");
 }
 
+// MG-2072: a stored version with a plan and a drum feel is reproduced with the stored percentage, and the answer names it. The same
+// version without the stored percentage is not reproduced.
+void storedDrumFeel() {
+    const auto parsed = mg::mgl::parseText(
+        "MGL 1\nCOMPOSITION \"Made up\"\nKEY A_MINOR\nTEMPO 96\nMETER 4/4\nSECTION A 4 BARS\nHARMONY main { Am | F | C | G }\n"
+        "TRACK DRUMS { ENGINE drums_rock; ROLE DRUMS }\n");
+    mg::mgl::CompileOptions options;
+    options.seed = 3;
+    options.drumFeelPercent = 60;
+    const auto felt = mg::mgl::compile(*parsed.document, options);
+    EXPECT(felt.ok(), "the plan with a drum feel compiles");
+    if (!felt.ok()) return;
+    for (const bool stored : {true, false}) {
+        Fx fx = project("feel", Fixture::Clean);
+        auto svc = WorkspaceService::open(*fx.store);
+        const auto before = svc->snapshot("main").value();
+        mg::mgl::Project compiled{*parsed.document, *felt.composition};
+        if (!stored) compiled.score.metadata.erase("mgl.drum_feel");
+        ChangeRequest r;
+        r.branch = "main";
+        r.baseToken = before.token.str();
+        r.proposed = envelopeFromProject(compiled, {}).value();
+        r.kind = ChangeKind::MglCompile;
+        r.reason = "compile";
+        const auto done = svc->commit(r, Actor::user());
+        EXPECT(done.ok(), "the compiled song is stored");
+        const RunOut run = studio({"reproduce"}, "feel");
+        const Json& result = run.env["result"];
+        EXPECT(run.code == 0 && result["outcome"].asString() == (stored ? "reproduced" : "not_reproduced"), "reproduce a drum feel:" + why(run));
+        EXPECT(result["drum_feel"].asInt(0) == (stored ? 60 : 0), "reproduce names the drum feel:" + why(run));
+    }
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(r6_studio_branch_check, int, char**) {
+    storedDrumFeel();
     exitCodesAndCatalog();
     mergeAndPromote();
     restoreAndShow();
