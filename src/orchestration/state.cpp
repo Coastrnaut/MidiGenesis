@@ -222,7 +222,12 @@ Json constraintToJson(const IntentConstraint& c) {
 LockSummary lockSummaryOf(const Composition& c) {
     LockSummary l;
     for (const auto& t : c.tracks) {
-        if (t.locked) l.tracks.push_back(t.name);
+        if (t.locked) {
+            l.tracks.push_back(t.name);
+            // MG-3583: name the lane by ID when its name does not identify it
+            const auto sameName = std::count_if(c.tracks.begin(), c.tracks.end(), [&](const Track& o) { return o.name == t.name; });
+            if (t.name.empty() || sameName > 1) l.trackIds.push_back(t.id);
+        }
         for (const auto& n : t.notes)
             if (n.locked) l.notes.push_back(n.id);
     }
@@ -246,6 +251,11 @@ Json lockSummaryToJson(const LockSummary& l) {
     locks["notes"] = ln;
     locks["chords"] = lc;
     locks["sections"] = ls;
+    if (!l.trackIds.empty()) {  // MG-3583: only when present, so existing summaries and hashes are unchanged
+        Json ids = Json::array();
+        for (auto id : l.trackIds) ids.push(static_cast<std::uint64_t>(id));
+        locks["track_ids"] = ids;
+    }
     if (!l.regions.empty()) {  // MG-443: only when present, so existing summaries and hashes are unchanged
         Json lr = Json::array();
         for (const auto& x : l.regions) lr.push(x);

@@ -103,4 +103,11 @@ Result<std::vector<StableId>> declareLanes(Composition& c, const std::vector<Lan
     return ids;
 }
 
+Result<std::size_t> setLaneLock(Composition& c, std::string_view ref, bool locked) {
+    auto at = findLane(c, ref);
+    if (!at.ok()) return at;
+    c.tracks[at.value()].locked = locked;
+    return at;
+}
+
 }  // namespace mg

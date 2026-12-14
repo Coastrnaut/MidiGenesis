@@ -4,7 +4,10 @@
 //           (and gives the old result without it), layouts of 32 accepted and 33 refused, no other lane limit.
 //   MG-3582 channel allocation at export: 30 independent lanes fit 2 ports and 32 need 3, sharing only when compatible,
 //           safe document channels kept, source routes replayed and saved only when set.
+//   MG-3583 independent lane locks: one of two same-named lanes locked by ID, edits checked per lane, the lock summary
+//           names shared-name lanes by ID (only then), locks kept through reopen and per-port songs.
 #include "mg_test_main.h"
+#include <algorithm>
 #include <cstdio>
 #include <string>
 #include <vector>
@@ -15,6 +18,7 @@
 #include "midigenesis/export/channel_plan.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/orchestration/lock_check.h"
+#include "midigenesis/orchestration/state.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
 
@@ -440,6 +444,105 @@ int mg3582SourceRoutes() {
     return 0;
 }
 
+// 32 melodic lanes with one note each; lanes 31 and 32 (indices 30, 31) are both named "Horn".
+Composition hornPair() {
+    Composition c = melodicLanes(32);
+    c.tracks[30].name = "Horn";
+    c.tracks[31].name = "Horn";
+    return c;
+}
+
+int mg3583LockOne() {
+    Composition c = hornPair();
+    const std::string before = toJson(c).dump();
+    // by the shared name: refused, unchanged
+    auto byName = setLaneLock(c, "Horn", true);
+    CHECK(!byName.ok() && byName.error().code == "lane.ambiguous" && toJson(c).dump() == before);
+    CHECK(!setLaneLock(c, "Nobody", true).ok() && toJson(c).dump() == before);
+    // by ID: only lane 32
+    const StableId horn32 = c.tracks[31].id;
+    auto byId = setLaneLock(c, "id:" + std::to_string(horn32), true);
+    CHECK(byId.ok() && byId.value() == 31);
+    int lockedCount = 0;
+    for (const auto& t : c.tracks) lockedCount += t.locked ? 1 : 0;
+    CHECK(lockedCount == 1 && c.tracks[31].locked && !c.tracks[30].locked);
+    // the same state again: accepted, no change
+    const std::string lockedJson = toJson(c).dump();
+    CHECK(setLaneLock(c, "id:" + std::to_string(horn32), true).ok() && toJson(c).dump() == lockedJson);
+    // editing lane 31 may be saved; editing lane 32 is refused and names it by ID
+    Composition edit31 = c;
+    edit31.tracks[30].notes[0].velocity = 50;
+    CHECK(orch::checkLocksBeforeSaving(c, edit31).ok());
+    Composition edit32 = c;
+    edit32.tracks[31].notes[0].velocity = 50;
+    auto refused = orch::checkLocksBeforeSaving(c, edit32);
+    CHECK(!refused.ok() && contains(refused.error().message, "'Horn' (id " + std::to_string(horn32) + ")"));
+    // reordering keeps the lock with the ID: lane 32 moved first, still locked, still protected
+    Composition moved = c;
+    std::rotate(moved.tracks.begin(), moved.tracks.begin() + 31, moved.tracks.end());
+    CHECK(moved.tracks[0].id == horn32 && moved.tracks[0].locked);
+    CHECK(orch::checkLocksBeforeSaving(c, moved).ok());
+    Composition movedEdit = moved;
+    movedEdit.tracks[0].notes[0].velocity = 50;
+    CHECK(!orch::checkLocksBeforeSaving(c, movedEdit).ok());
+    // unlock by ID
+    CHECK(setLaneLock(c, "id:" + std::to_string(horn32), false).ok() && !c.tracks[31].locked);
+    return 0;
+}
+
+int mg3583Summary() {
+    // unique names: no "track_ids", the summary as before
+    Composition unique = melodicLanes(4);
+    unique.tracks[2].locked = true;
+    const auto uniqueSummary = orch::lockSummaryOf(unique);
+    CHECK(uniqueSummary.trackIds.empty() && uniqueSummary.tracks.size() == 1 && uniqueSummary.tracks[0] == "M3");
+    CHECK(!contains(orch::lockSummaryToJson(uniqueSummary).dump(), "track_ids"));
+    // shared name: lane 32's ID listed
+    Composition on32 = hornPair();
+    on32.tracks[31].locked = true;
+    const auto s32 = orch::lockSummaryOf(on32);
+    CHECK(s32.tracks.size() == 1 && s32.tracks[0] == "Horn");
+    CHECK(s32.trackIds.size() == 1 && s32.trackIds[0] == on32.tracks[31].id);
+    CHECK(contains(orch::lockSummaryToJson(s32).dump(), "\"track_ids\":[" + std::to_string(on32.tracks[31].id) + "]"));
+    // moving the lock to lane 31 changes the summary
+    Composition on31 = hornPair();
+    on31.tracks[30].locked = true;
+    CHECK(orch::lockSummaryToJson(orch::lockSummaryOf(on31)).dump() != orch::lockSummaryToJson(s32).dump());
+    // both locked: both IDs in song order; an empty name is listed too
+    Composition both = hornPair();
+    both.tracks[30].locked = true;
+    both.tracks[31].locked = true;
+    both.tracks[0].name.clear();
+    both.tracks[0].locked = true;
+    const auto sb = orch::lockSummaryOf(both);
+    CHECK(sb.trackIds.size() == 3 && sb.trackIds[0] == both.tracks[0].id && sb.trackIds[1] == both.tracks[30].id &&
+          sb.trackIds[2] == both.tracks[31].id);
+    return 0;
+}
+
+int mg3583ReopenAndExport() {
+    using namespace mg::exporter;
+    Composition c = hornPair();
+    for (std::size_t i : {std::size_t{1}, std::size_t{16}, std::size_t{31}}) c.tracks[i].locked = true;
+    auto lockedIds = [](const Composition& song) {
+        std::vector<StableId> ids;
+        for (const auto& t : song.tracks)
+            if (t.locked) ids.push_back(t.id);
+        return ids;
+    };
+    const std::vector<StableId> expected = lockedIds(c);
+    CHECK(expected.size() == 3);
+    auto reopened = compositionFromJson(toJson(c));
+    CHECK(reopened.ok() && lockedIds(reopened.value()) == expected);
+    auto plan = planChannels(c, {3, false});
+    CHECK(plan.ok());
+    std::vector<StableId> fromPorts;
+    for (const auto& song : portSongs(c, plan.value()))
+        for (StableId id : lockedIds(song)) fromPorts.push_back(id);
+    CHECK(fromPorts == expected);
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN(lanes_check) {
@@ -451,6 +554,9 @@ MG_TEST_MAIN(lanes_check) {
     if (mg3582Sharing() != 0) return 1;
     if (mg3582KeepsSafeChannels() != 0) return 1;
     if (mg3582SourceRoutes() != 0) return 1;
+    if (mg3583LockOne() != 0) return 1;
+    if (mg3583Summary() != 0) return 1;
+    if (mg3583ReopenAndExport() != 0) return 1;
     std::printf("lanes_check: OK\n");
     return 0;
 }

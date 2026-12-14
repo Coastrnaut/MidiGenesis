@@ -87,6 +87,7 @@ KeySignature keyAt(const KeySignature& base, const std::vector<KeyChange>& chang
 std::vector<std::string> lockKeys(const orch::LockSummary& l) {
     std::vector<std::string> out;
     for (const auto& t : l.tracks) out.push_back("track:" + t);
+    for (auto id : l.trackIds) out.push_back("track:id:" + std::to_string(id));  // MG-3583
     for (auto n : l.notes) out.push_back("note:" + std::to_string(n));
     for (auto c : l.chords) out.push_back("chord:" + std::to_string(c));
     for (const auto& s : l.sections) out.push_back("section:" + s);

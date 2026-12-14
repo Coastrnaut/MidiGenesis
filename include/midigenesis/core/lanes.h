@@ -39,4 +39,10 @@ struct LaneSpec {
 // value only (drum roles the GM drum channel, the others 0..15 without 9 in turn); channels are given at export (MG-3582).
 Result<std::vector<StableId>> declareLanes(Composition& c, const std::vector<LaneSpec>& lanes);
 
+// ---- MG-3583: lane locks ----
+// Locks or unlocks the one lane `ref` names (findLane rules) and returns its index. An ambiguous or unknown reference
+// returns findLane's error and changes nothing; setting the state a lane already has is accepted. The lock follows the
+// lane's stable ID through edits, reordering, save and reopen (MG-829 lock check).
+Result<std::size_t> setLaneLock(Composition& c, std::string_view ref, bool locked);
+
 }  // namespace mg
