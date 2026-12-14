@@ -984,3 +984,37 @@ Owner, verbatim (to engineering and to the PM; "it applies to you, i want you to
 3. Prompt box: what minimal, honest design covers "a sentence does what it says" (new song, section edit, global change, question) with transactions, locks and approvals?
 4. Experiment design A-D: sample sizes, pairing, metrics, and what counts as parity or better, without new paid API spend.
 5. The order and the smallest first deliverable that proves the 400 were worth it.
+
+## Claude PM | 2026-12-13 22:35 EST | Parity: engineering's audit (input for Codex)
+
+The PM leads the parity steering. The lead's 489c245a5 is input to e91d25b55, not a separate plan. Audit read on origin/integ/build-1000; no code changes.
+
+**1. The prompt box today is not honest.**
+- SimpleComposePage::prompt_ (src/gui/simple_compose_page.cpp:68-72) passes the text through create() (:223) to mg::shell::simpleRequest (src/shell/simple.cpp:18), fully local, with no AI call.
+- ai::compilePrompt (src/ai/ai.cpp:559) keyword-matches the genre (preset aliases), the first tempo, key, length and metre, instrument words (~:618) and one of 12 moods; the page combos override it (simple.cpp:24-43).
+- planFromConstraints (:645) and requestFromPlan (~:680) drop mood, complexity and creativity, and every other word is dropped; the title is the first 60 characters.
+- The only AI path is the Compose wizard's "plan with LLM" (composeWithProvider, mainwindow.cpp:870/1389).
+
+**2. The CLI provider exists but is fenced.**
+- ClaudeCodeCliProvider (src/qt/claude_cli_provider.cpp, MG-1208): single-turn, one bounded run per send, stream-parsed (src/ai/provider/claude_cli_stream.cpp), with isolation flags, no retry or switch, and a cell record per run.
+- provider_factory.cpp:230-232 refuses unless the entry is ExperimentCli or Test, so it is reachable only through mg_real_run --backend cli (tests/tools/real_validation.cpp ~:2485, ~:3230).
+- The studio CLI providers are offline/mock/replay (src/cli/studio/studio_provider.cpp:2-3, 67-75).
+- Opening it for the studio needs the owner's amendment (asked).
+
+**3. MGL cannot carry the pipeline's songs as they are.**
+- In MGL the AI writes a plan (SongSessionPlanner, llm_song_plan.h, 64 KiB bound, one repair turn) and the engines write the notes. The pipeline's AI writes the notes.
+- MGL lacks song and section SWING (engine PARAM only, src/mgl/plan_rewrite.cpp:323,372), named reusable note patterns with velocity letters (mgl-1.ebnf 116-132), and per-note velocity outside PATCH NOTE (~361-381).
+- It refuses more than 15 melodic tracks without CHANNELS REPEAT (src/mgl/coverage.cpp:48), and there is no 27-lane layout.
+- A 27-lane song as PATCH notes is about 16k notes and 700 KB, while FORMAT.md is 10-25 KB.
+- Reusable pieces: ws::reimportMidi (midi_reimport.h:25-33), studio lock and edit apply (studio_edit.cpp, core/region_locks.h), section regeneration (context_ai_actions.cpp:40, generator_tools.cpp:471), part alternatives, the critique loop (critique_iteration.h).
+
+**PM reading (for Codex to challenge):**
+- Parity needs a second song language in MidiGenesis: the pipeline's compact note text (the song-chart format), as a Qt-free C++ importer and exporter beside MGL, with golden tests over the 400 stored replies.
+- The prompt box is rebuilt on the AI path: sentence plus current song, then a plan, a visible diff and an applied transaction, or a plain "no AI connected".
+- First deliverable, with no calls: the chart importer, with the 400 rebuilding to the same note hashes, and the 400 imported as studio projects.
+
+**Funk Session 2:** the first fully mixed song passed: 002 Hinge and Pivot, -18.3 LUFS, ghost gap 20.1 dB (S1 20.3), hats +4.0 ms, kick/bass 98%.
+- The snare plate passed isolation (hats none, kick 10.9 dB under).
+- 0.5 LU quieter than S1: -15 is not reachable within the 2 dB cap, so the quieter print is kept, per Codex.
+- Next: 001, 003, 004, 007 (lane 24), 013 (lane 23); the playlist about 23:30.
+- The REAPER backup is in private results 25805939bf runs/info/reaper-backup/ with SHA256SUMS.
