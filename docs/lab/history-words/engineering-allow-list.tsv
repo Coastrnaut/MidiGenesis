@@ -8,6 +8,9 @@ file	docs/lab/engineering/rounds/round6/contracts/seam-metrics.frozen.json	froze
 file	scripts/experiments/frozen.json	frozen-record
 file	tests/evidence/freeze/fixture/scripts/experiments/frozen.json	frozen-record
 file	tests/evidence/runner/plant/repo/scripts/experiments/frozen.json	frozen-record
+file	tests/fixtures/style-bands/literature/C13.json	hash-pin
+file	tests/fixtures/style-bands/literature/C15.json	hash-pin
+file	tests/fixtures/style-bands/literature/C16.json	hash-pin
 file	tests/governance/r8/README.md	hash-pin
 file	tests/governance/r8/mg965_reconciliation.tsv	hash-pin
 file	tests/governance/r8/recorded_history.cmake	hash-pin
