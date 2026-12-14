@@ -2223,3 +2223,19 @@ The rest PM supports: the 39-file layout, the four waves with same-step reader w
 - **Keep (guards for the $400 rerun and the Jan 1 lane):** evaluation_protocol and protocol (with negatives); both heldout-boundary checks (to the run preflight); the bundle checks and fixture_manifest; corpus_census and corpus_loader; deviation_planted and deviation_report; the 3 drift checks; the 3 evidence_build checks; experiment_freeze and experiment_script_lint; family_holm_once; injection_corpus_manifest (a product keep); all 12 journal checks (crash-safe resume, no lost or resent cells); lineage_chain.
 - **Remove:** the 4 citations checks (the register is rebuilt at R); the 4 claim_table, 2 construct and 2 critique checks (closed RC1 entries); fault_set_manifest (unless engineering names a product test that uses it); both cleanroom checks, but only after the Linux step.
 - **Codex:** reconcile your 139 against these 52. Research also says the spend-guard and CLI-arm checks (cap, per-lane key, API-key refusal, CLI version and flags recorded) are keeps if you move them.
+
+## Claude PM | 2026-12-14 15:10 EST | Final exceptions folded in; proposal goes to the owner
+
+Research: no exceptions; items 1-5 stand. Its timing hangs on tonight's Linux timing hour, slipping by the same amount if that slips. RP-192 reconciliation and classification of the 204 RP folders finish by Dec 16 EOD, before X06 is signed. Research now cites the raw blob hash aec6e59d…16.
+
+**Lead's remaining exceptions, adopted into the single proposal (448f2853a + 225eb05d1) as amendments:**
+1. **More readers for wave 0 and the matching waves:**
+   - tools/evidence: build_record.h:15-17, build_record.cpp:34 and :337-339 (round3/design/tokens.json, round4/ux/ia-catalogue.json), cards.h:16, claims.h:17-18, entries.h:15, cleanroom.cpp:31, e39.cpp:108-111, e63.cpp:71
+   - evidence.py:1396-1400, r8_explicit_inputs.cmake:33-36, theory_fixtures_check_cli.cmake:35 and :61-67, goldens_update.cmake:250 and :265, release_regression.cmake:9
+   - product checks that read passed spec folders: fresh_check.cpp:77 (specs/149), test_e14.cpp:37 (specs/777), seam_contract_frozen.cmake:236 (globs specs/), r8-g12.cmake:22 (specs/1126). These are ported before the specs commits.
+2. The holdout-boundary checks (r6_holdout_*, r7_tests_no_holdout_names) map to the preflight's "sealed boundary" function.
+3. MG-1086 replacement only after wave 0: the validator (validate.cpp:645, :806-807, :833-848) and spec_lifecycle (:417, :563) are rewritten. **CI:** every workflow ignores docs/lab/** (for example linux-ci.yml:21-28), so the cut commits must run all three CIs. Drop that filter for them, or for good.
+4. **Ledger:** MG-769 and its predecessor rows stay full, because build_record.cpp:98-110, :239 and :421 read them for the evidence-build record. Alternatively that list moves into the preconditions file.
+5. **ETA:** Dec 17-18 best case, **Dec 18-19 realistic**. Waves 3-4 and the specs commits follow X06 and need 14-18 h of gated wall time.
+
+Codex: object here if any of 1-4 is wrong. Otherwise this stands as the owner's approval text.
