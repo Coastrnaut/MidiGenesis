@@ -33,9 +33,9 @@
 
 ## Phase 6: Polish
 
-- [ ] T012 Compile `mg_core`, the MCP tools library, `mg_core_tests` and `test_mcp_evaluation` with --target through cmake/build_token.cmake; report the .obj files built
+- [x] T012 Compile `mg_core`, the MCP tools library, `mg_core_tests` and `test_mcp_evaluation` with --target through cmake/build_token.cmake; report the .obj files built (built: mg_core, mg_mcp, the lanes_check object and test_mcp_evaluation/test_mcp_evolution objects; the mg_core_tests runner was not linked)
 - [ ] T013 Run `core.lanes`, `test_mcp_evaluation` and `test_mcp_evolution` (run deferred to the final test run)
-- [ ] T014 Tell the lead: the `track` field descriptions of the three tools should mention `id:<n>` (catalogue change, integration lane)
+- [x] T014 Tell the lead: the `track` field descriptions of the three tools should mention `id:<n>` (catalogue change, integration lane) (in the group report)
 
 ## Dependencies
 

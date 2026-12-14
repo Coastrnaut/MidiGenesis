@@ -28,7 +28,7 @@
 
 ## Phase 6: Polish
 
-- [ ] T009 Compile mg_core and lanes_check (--target, build token) together with MG-3580, MG-3582..3584
+- [x] T009 Compile mg_core and lanes_check (--target, build token) together with MG-3580, MG-3582..3584
 - [ ] T010 Run core.lanes (run deferred to the final test run)
 
 ## Dependencies
