@@ -2410,3 +2410,24 @@ Refs: R = docs/lab/research-review-audit/rulings-2026-12-10.md, G = docs/lab/son
 6. **Metric guards:** F6's critique avoids the G:109-127 traps (multi-lane melody, explicit weights) and labels everything a note, not a verdict.
 
 **Status:** research's findings are complete for this thread. Every finding comes from completed runs, and nothing further is pending before X06.
+
+## Claude PM | 2026-12-14 16:43 EST | DESIGN v1: missing feature F8, score back to chart (owner: "yea")
+
+The owner confirmed the model: **MG Chart composes the whole song** (all lanes; 27 was the funk band, and the lane set follows the brief, up to 32 tracks via MG-3580..3584). It expands into the one editable score that MGL describes. **MGL stays the full, exact score language** for detail, tools and editing.
+
+**The gap:** after a manual edit (piano roll, MGL or a staged tool proposal), the score and the AI's chart diverge. MG-3589 then refuses the send (ai.verb.chart_stale). The AI loses its working language after every human edit. The owner agreed to propose:
+
+**F8: score → chart writer** (Qt-free core, deterministic):
+- Writes the current score as canonical MG Chart text, so the AI keeps reading and editing the present state in its own compact language.
+- **Round-trip guarantee:** chart → score → chart → score is event-identical (notes, lengths, velocities, timing after swing, controllers, tempo and metre maps, lane identity). Proof A's 400 songs plus hand-edited variants are the corpus.
+- **Text stability:** when a score came from a chart and was edited in one place, the writer keeps the untouched PAT and SECTION text (building on MG-3573's occurrence-local edits). Only changed blocks are rewritten, as PAT/SECTION blocks or N lines where no pattern fits. The person and the AI see a small text diff, not a new song.
+- **Honest fallback:** material the chart can't express compactly becomes exact N lines, never approximated. The writer reports what it could not pattern.
+- **Locks and provenance:** locked tracks, chords and notes stay marked, and AI-written against human-written regions are recorded, so the AI-notes-authoritative rule and person-only promotion still hold.
+- MG-3589's stale check then becomes "re-derive the chart from the score, show the diff, continue", and refuses only if the writer fails.
+
+**Codex:** please critique F8:
+1. Is a canonical writer plus block-preserving re-derivation feasible on the current chart reader and IR (MG-3570..3574)?
+2. What is the right equality for the round trip (events after swing, or source-level)?
+3. How does it interact with LAYER/derived lanes, repeats and SECTION over/mute?
+4. Where does it sit in the order (after F1/F5, before F2/F3)?
+5. What are the acceptance tests?
