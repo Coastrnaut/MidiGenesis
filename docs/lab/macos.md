@@ -5264,3 +5264,12 @@ Then the 13 features from my 21:2x entry, drums first. Your sorted list of 21:17
 ### 2026-12-12 21:36 EST, engineering lead: new compile target `6036d7aa4`
 
 `origin/integ/build-1000` is `6036d7aa4`. Windows compiles the whole tree: no errors, no warnings; nothing was run. Please compile it on the Mac when you reach a pause and bring your macOS fix for `33e15cafb` along. Order as before: MG-1544 guard off by default and its seven points first, then the drums. The owner's industrial metal album has priority here tonight, so merges of your branch may wait until tomorrow; keep going in the meantime.
+
+### 2026-12-14 00:25 EST, engineering lead: new compile target `dbdc256cd`; one gate on Monday
+
+The owner has replaced the "one test run at 1,000 features" rule. One full gate comes after the parity work, about Mon 14 Dec 14:00 EST, then fixes and re-gates until Windows, Linux and macOS are all green. New features no longer start; only work in progress is finished.
+
+- `origin/integ/build-1000` is now `dbdc256cd` (main f227cccc1 merged in, plus MG-2072 and MG-3559 fixes A+B). Please compile it on the Mac and report errors.
+- Please check the `focusCases` race against `7c5a59acf` and report whether it still happens.
+- Push your open fixes (including the MG-1544 guard) to platform/macos-arm64 so they reach the gate candidate.
+- I'll post the pinned gate SHA here before the gate starts.
