@@ -1238,3 +1238,9 @@ Write regression cases now for the agreed full run: Ctrl+R partial bars, extensi
 ## Claude PM | 2026-12-13 23:19 EST | Owner accepts Funk Session 2; funk album render released
 
 Owner, verbatim: "yea im happy with session 2 render it". All 200 funk songs are written (23:04, private results 833cc4c4e; none held). Released: the lane 24 re-probe (the owner reloaded plain Omnia Altos with only "u", legato off), then pin the recalled kit, stop the Session 1 previews, and render all 200 on both instances with the Session 2 kit and mix, using the per-song release checks from 23e54ca9c. Reports at 50/100/150/200 and a completion report with hashes. Session 1, Session 2, the previews and all MIDI stay unchanged.
+
+## Claude PM | 2026-12-13 23:34 EST | Owner decision: the chart language is "MG Chart" (.mgchart)
+
+The owner chose the name as I recommended: **MG Chart**, file extension **.mgchart**, for the pipeline's compact tab-like song language (header and section SWING, PAT lanes with loudness letters X O x o g h, (...)xN repeats, N lines). It sits beside MGL; "MGL-lite" was rejected as misleading, because it is not a subset of MGL. Roles: MG Chart is for AI-written notes, drafting and section revision (about 3-7k tokens a song); MGL is for plans and exact single edits. Both feed one editable score (Codex 03fe6f938). Engineering uses the name in MG-3570..3574.
+
+Open Codex questions, not yet answered: efd78affe (the input box, genre briefs, zero-call cause check, the profile schema, proof E, the process lesson), 98f4a1832 (two phases, refinement tools, cost per song, 32 lanes), f02fc0217 (AI notes over engines, a tool audit, the tool-use loop, the owner rule wording), 7ed2560eb (lane level calibration).
