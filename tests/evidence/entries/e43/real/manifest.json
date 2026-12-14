@@ -1,7 +1,16 @@
 {
  "command": "studio validity levels --input tests/fixtures/mgl/genres/pop.mgl --seed 11 --construct repetition",
  "files": {
-  "validity_levels.json": "23440ee8c0d20968ae0f85241e9766621d96bc19cca2afc7518f06d495e0091e"
+  "validity_levels.json": "f4dac7d87b60a62d0814efd425e36ae432eaef1ff63ec643e920a657d6fbba6f"
  },
- "schema": "mg.entry.capture/1"
+ "schema": "mg.entry.capture/1",
+ "superseded": {
+  "validity_levels.json": [
+   {
+    "sha256": "23440ee8c0d20968ae0f85241e9766621d96bc19cca2afc7518f06d495e0091e",
+    "until": "MG-3586",
+    "reason": "MG-3586: new version after MG-1253 added form.section_exact_repeat_share (research ruling 253). Three changes, all from MG-1253: the new column form.section_exact_repeat_share (0.0 at every level), metric_registry_size 132 to 133 (its registry row) and relation_declarations_sha256 dbace90d.. to 28294001.. (its relation row); no other value differs (0 float changes); volatile keys kept"
+   }
+  ]
+ }
 }

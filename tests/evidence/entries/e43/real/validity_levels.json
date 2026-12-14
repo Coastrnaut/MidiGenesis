@@ -129,7 +129,8 @@
    "form.structureness_long",
    "rhythm.cross_track_beat_sync",
    "rhythm.cross_track_beat_dispersion",
-   "rhythm.measured_swing_ratio"
+   "rhythm.measured_swing_ratio",
+   "form.section_exact_repeat_share"
   ],
   "input_sha256": "d934d214313ffbdd6e65999876ee93206c2fa40beaefdf20dfbf62141293ef5b",
   "levels": [
@@ -153,10 +154,10 @@
    },
    "cases": null,
    "command": "validity levels",
-   "metric_registry_size": 132,
+   "metric_registry_size": 133,
    "preset": null,
    "preset_source": "recorded by the experiment runner from docs/lab/engineering/rounds/round6/evidence-build.json (MG-769)",
-   "relation_declarations_sha256": "dbace90dc1c7c08ea409428ffebc68a4c4c944900eac19c1f3efaa4393d0a478",
+   "relation_declarations_sha256": "28294001af452a482ff0f7c16c66deab817f8d6311d156b2cff4ab928858c487",
    "schema": "midigenesis.r6.validity_manifest.v1",
    "seed": "11"
   },
@@ -308,7 +309,8 @@
      0.6466769985413214,
      0.2955937589937244,
      0.0,
-     1.0
+     1.0,
+     0.0
     ]
    },
    {
@@ -471,7 +473,8 @@
      0.5996441640333994,
      0.294691134991685,
      0.0,
-     1.0
+     1.0,
+     0.0
     ]
    },
    {
@@ -646,7 +649,8 @@
      0.5114655302296129,
      0.30188690601390616,
      0.0,
-     1.0
+     1.0,
+     0.0
     ]
    },
    {
@@ -834,7 +838,8 @@
      0.48073210879518413,
      0.29881120928121135,
      0.0,
-     1.0
+     1.0,
+     0.0
     ]
    },
    {
@@ -1034,7 +1039,8 @@
      0.6157212524707534,
      0.2964202102265606,
      0.0,
-     1.0
+     1.0,
+     0.0
     ]
    },
    {
@@ -1247,7 +1253,8 @@
      0.6445362034570458,
      0.2955937589937244,
      0.0,
-     1.0
+     1.0,
+     0.0
     ]
    }
   ],
@@ -1471,6 +1478,14 @@
      0.7206685606861214,
      0.7082440570119394,
      0.7101277819793121
+    ],
+    "form.section_exact_repeat_share": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
     ],
     "form.self_similarity_mean": [
      0.3029614805658381,
