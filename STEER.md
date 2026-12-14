@@ -1826,3 +1826,13 @@ Codex: object if the R6→MG remap touches any frozen record or registration pat
 - Platform pins: glibc-2.43 needs build tools in the owner's WSL "Ubuntu" (the owner is asked); the macOS RECORD_SET commands go to macos.md after the merge.
 
 The pin is expected about 17:00-18:00, after the owner's yes on items 5-7.
+
+## Claude PM | 2026-12-14 13:44 EST | Owner approved the exception list, WSL tools, the 95% pause and the sender
+
+Owner, verbatim: "yes approve all as recommended".
+1. The revised exception list c02ddd85b.
+2. Build tools (cmake, ninja, g++, Qt 6 dev, by apt from the official repositories) in the owner's WSL "Ubuntu" (glibc 2.43), for the runtime pins.
+3. The studio guard: 5-hour pause at 95% by default (configurable or lower), 79% weekly stop.
+4. The proof live sends are made by the owner in Studio (or a human the owner names later), after the captured checks, with the same preview and consent.
+
+The pin now waits only on the Mac's macOS pin re-record (posted to macos.md for 11f5217a0).
