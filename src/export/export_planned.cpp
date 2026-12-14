@@ -51,20 +51,9 @@ Result<PlannedExport> exportMidiPlanned(const Composition& song, const std::stri
     auto plan = planChannels(song, po);
     if (!plan.ok()) return plan.error();
     out.plan = std::move(plan).take();
-    // A replayed source route is placed as it is; when it lands on a lane it cannot share with, the export is refused
-    // (US2-3, SC-002) rather than written with two incompatible lanes on one port and channel.
-    for (std::size_t i = 0; i < out.plan.routes.size(); ++i)
-        for (std::size_t k = i + 1; k < out.plan.routes.size(); ++k) {
-            const LaneRoute& a = out.plan.routes[i];
-            const LaneRoute& b = out.plan.routes[k];
-            if (a.port != b.port || a.channel != b.channel || (!a.replayed && !b.replayed)) continue;
-            if (lanesCompatible(song.tracks[a.index], song.tracks[b.index])) continue;
-            return Result<PlannedExport>::fail(
-                "export.channels.needs_ports",
-                "the source routes put " + laneLabel(song, a.index) + " and " + laneLabel(song, b.index) + " on port " +
-                    std::to_string(a.port + 1) + " channel " + std::to_string(a.channel + 1) +
-                    ", which would change their sound; export with source routes off; nothing was written");
-        }
+    // A replayed source route is placed exactly as the source file had it, also when the source put two lanes that
+    // differ on one channel (the delivered industrial charts do): replay is for parity, so it reproduces the source.
+    // Such shares are listed in plan.shares like any other; lanes without a route never join a lane they would change.
     if (out.plan.ports > options.ports) {
         std::string lanes;
         int count = 0;

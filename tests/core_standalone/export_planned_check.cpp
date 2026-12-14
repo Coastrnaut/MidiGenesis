@@ -8,7 +8,7 @@
 //           and channels refused.
 //   SC-002  no written file holds two incompatible lanes on one channel.
 //   FR-005  import records source port (FF 21, else 0) and channel; replay gives the imported song's canonical hash
-//           (synthetic two-port file, funk 002 and industrial 035 charts); a replayed clash is refused.
+//           (synthetic two-port file, funk 002 and industrial 035 charts), shares of the source included (amendment A8).
 #include "mg_test_main.h"
 #include <algorithm>
 #include <cstdio>
@@ -135,7 +135,9 @@ int fixturesUnchanged(const std::filesystem::path& root) {
             std::fprintf(stderr, "changed by the plan: %s\n", it->path().string().c_str());
             return 1;
         }
-        CHECK(noIncompatibleSharing(planned.value()) == 0);
+        // SC-002 on the plan's own placement: with routes off nothing incompatible shares a channel
+        auto placed = exportMidiPlanned(song.value(), "song.mid", {32, false});
+        CHECK(placed.ok() && noIncompatibleSharing(placed.value()) == 0);
         ++identical;
     }
     CHECK(identical >= 10);
@@ -261,11 +263,14 @@ int sourceRoutes(const std::filesystem::path& fixtures) {
     auto off = exportMidiPlanned(two, "two.mid", {1, false});
     CHECK(off.ok() && !off.value().sourceRoutesKept && off.value().files.size() == 1);
     CHECK(off.value().plan.routes[1].channel != off.value().plan.routes[0].channel);
-    // a replayed route that would put two incompatible lanes on one channel: refused, nothing made
-    Composition clash = two;
-    clash.tracks[1].sourcePort = 0;
-    auto refused = exportMidiPlanned(clash, "two.mid", {2, std::nullopt});
-    CHECK(!refused.ok() && refused.error().code == "export.channels.needs_ports" && contains(refused.error().message, "source routes"));
+    // a replayed route that puts two different lanes on one channel, as the source file did: replayed exactly, the
+    // share listed in the report (A8)
+    Composition shared = two;
+    shared.tracks[1].sourcePort = 0;
+    auto sharedReplay = exportMidiPlanned(shared, "two.mid");
+    CHECK(sharedReplay.ok() && sharedReplay.value().files.size() == 1 && sharedReplay.value().plan.shares.size() == 1);
+    CHECK(sharedReplay.value().plan.routes[1].replayed && sharedReplay.value().plan.routes[1].shared);
+    CHECK(sharedReplay.value().files[0].bytes == canonical(shared));
     // the two delivered charts: imported, then replayed, give the imported song's canonical hash
     int charts = 0;
     for (const auto& [file, dialect] : {std::pair{"funk-002.mgchart", chart::Dialect::Funk}, std::pair{"industrial-035.mgchart", chart::Dialect::Industrial}}) {
