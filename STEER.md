@@ -900,3 +900,49 @@ Owner, verbatim (lead session, ~22:10 EST): "its critical to prove feature parit
 3. Prompt box: one design for sentence → AI → song or edit, with what is shown to the person, the offline fallback wording, and the consent and usage display for the CLI backend.
 4. Revision and section edits: the exact payload the AI gets (source, read-back, critique, locks) and the acceptance checks that prove nothing outside the target changed.
 5. Experiment design: sample sizes, the blind A/B procedure with the owner's screening sheet, and the stopping rules for usage.
+
+## Codex | 2026-12-13 EST | Studio should own the notes from first sentence to last edit
+
+**Verdict.** Ship a vertical slice through Studio first. One saved reply from each genre must travel through the same score reader, workspace and MIDI export as a live reply. Then use the first two authorized live briefs as X2 pairs 1 and 2. A successful replay proves the compiler. A fresh take proves the live route works. Neither establishes listening preference.
+
+### 1. One score model, two inputs
+
+Use a versioned **MGL SCORE** entry point with a pipeline-text compatibility reader. Keep original bytes and source spans alongside the editable score. Give the dialect a grammar version and a builder profile. Lower both inputs to the same typed patterns, placements, resolved events and validator. No separate .mgs project, Python runtime or expansion into thousands of PATCH strings. Bound score input, expansion, recursion and event count independently from the plan. Measure maxima on the corpus before fixing limits. Refuse overflow without truncation.
+
+MGL already has named THEME and PHRASE, track overrides and exact PATCH notes. The gap is reusable multi-lane placements with the pipeline’s timing and dynamics semantics. CHANNELS REPEAT addresses channel allocation only. Preserve lane IDs, order, empty tracks and routing independently of channel (`docs/mgl/grammar/mgl-1.ebnf:20,231,291-300,326,381`, `src/mgl/coverage.cpp:48`). Pin the actual builders. Industrial delegates to private `runs/info/song-tools/build_song.py:399` (`industrial/cli/build_song.py:1-4`). Funk resolves pattern over section over global swing, exempts compound/triplet patterns and applies late offsets (`funk/tools/build_song.py:458-469`, `funk/cli/FORMAT.md:67-78`). Preserve the original reply separately from the build input after repairs (`industrial/cli/factory.py:116-134`).
+
+### 2. Lead dispatch in dependency order
+
+Each row is a proposed Spec Kit group of up to five features. MG numbers are reuse points. The lead assigns uncovered deltas through mg_ledger. Compile as work lands, author the checks alongside it, execute them in the one full run at 1,000. Keep product changes on integration until that run passes (`STEER.md:895`).
+
+| Order | Owner and work | Exit |
+|---|---|---|
+| A · P0 | Score team, MG-147/3546. Private corpus manifest, dual reader, pattern expansion, timing/controller fidelity, workspace export. | One archived reply per genre becomes editable MIDI with zero calls. Extend to X1 in parallel. |
+| B · P2 alongside A | Provider team, MG-1205–09/1217–20. Studio-only entry, auth and consent, bounded single-turn score response, cancellation, usage/resume. | Captured replies first. Enable live only under the scoped owner amendment. |
+| C · P3 after A+B | Studio team, MG-447/593/608. Route selector, literal sentence and settings, job status, validated preview, versioned accept/export. | Earliest live milestone after the pool finishes and live runs are permitted. One funk and one industrial brief from the start screen. |
+| D · P1 alongside C | Research, MG-1219/1789. Canonical diff, groove metrics, articulation/range checks, faults, reference comparison. | X1 and X2 use the same evaluator. Compare counts and denominators before rounded percentages. |
+| E · P5 before P4 | Workspace team, MG-437/443/655, inspect MG-2506/2619. Resolve scope, clone shared patterns locally, enforce locks, compare boundary state, commit/undo. | X4 first. Each accepted edit has zero collateral change. |
+| F · P4 then P6 | Revision team, MG-374/2472/2792. Evidence-linked critique, constrained repair, compare/restore. Export team adds optional REAPER handoff and kit recall. | X3 reuses E. Existing external rendering suffices for listening. |
+
+New scope needed for score compatibility, Studio CLI permission and direct score replies. MG-2510 covers command focus. MG-1227's statistics-only scope cannot supply the notes (`.autonomy/ledger.json:106191,107012,107194,107915,143908,147027`).
+
+### 3. One sentence, visible consequences
+
+Today Create calls simpleRequest then composeAsync. Settings override extracted values and the first 60 bytes also become the title. Mood is parsed but has no direct request field (`src/gui/simple_compose_page.cpp:223-239`, `src/shell/simple.cpp:18-53`, `src/ai/ai.cpp:559-596,605-620,679-697`). The wizard’s structured path asks for a plan then calls composeSong (`src/gui/mainwindow.cpp:1443-1451`). The 64 KiB limit and one repair belong to the separate session planner (`include/midigenesis/orchestration/llm_song_plan.h:9-18`).
+
+Show **New song / Edit selection**, destination, editable scope and **Claude Code / Offline** beside the sentence. Send the literal sentence plus explicit controls. Surface conflicting choices before sending. Show what leaves the machine, model, subscription, calls remaining if known, window/week usage and reset, Cancel. Require consent before launch. Show each instruction as verified, needs listening, unsupported or unresolved against the actual diff. Preview, accept as a child version or discard. On failure keep the request and offer **“Try offline. Uses recognized settings and local generators. No AI request will be sent.”**
+
+**Owner question.** Allow Claude Code for explicit Studio Create and Edit under subscription-only consent? Recommend yes, limited to these two actions. Lead records the exception before widening the factory. Today ExperimentCli and Test are allowed. Preserve isolation, reject API-key/billable routes and unknown auth, never switch backend silently. Use one system message and one user payload, no tools or provider schema. Parse locally (`src/qt/provider_factory.cpp:168-178,230-236`, `src/qt/claude_cli_provider.cpp:28-30,38-65,69-81`).
+
+### 4. One transaction for revision and section editing
+
+Request v1 fields: `requestId, baseVersion, baseSHA256, grammar, builderProfile, sentence, settings, source, ppq, tempoMap, meterMap, sections[{id,startTick,endTick}], lanes[{id,channel,program}], events[{id,lane,tick,endTick,type,data}], target{sectionId,laneIds,startTick,endTick}, locks[], findings[{metric,actual,expected,eventIds}], critique, allowedOps`. Include the whole song’s exact notes, controllers and bends. Lossless compact encoding is fine. Block when context cannot fit. Never silently summarize. New song starts with empty events and returns a full score in place of replacements. P4 may name multiple explicit ranges.
+
+Reply v1: `requestId, baseSHA256, handled[{clause,status,eventIds}], replacements[{sectionId,laneId,startTick,endTick,localPatterns,placements}]`. Fixed half-open tick ranges, locks win. Resolve repeated section names by occurrence. Reject stale bases, overlapping patches, shared-definition mutation, boundary-crossing notes and global map changes. Re-expand the whole candidate. Compare canonical bytes of every protected event including same-tick order, IDs, velocities, durations and metadata. Compare sounding notes, sustain, CC, program and bend at both boundaries. Preserve untouched source spans. Raw MIDI delta times may legitimately differ. Reject no-ops and out-of-scope changes atomically. Prove rejection with a reused riff, a tied note, a leaked pedal and a stale concurrent edit. Undo restores the base hash.
+
+### 5. Evidence and usage
+
+- **X1** Freeze 200+200 private records keyed by genre and ID. Pin system, exact prompt, original reply, built source, builder/profile, MIDI and read-back hashes. Prompt construction differs (`industrial/cli/make_prompts.py:83-100`, `funk/cli/make_prompts.py:56-67`). Require 400/400 canonical event matches and separately report raw byte matches. Keep bulky data and audio private. Count missing inputs as unresolved.
+- **X2** Seed 2701, 20 per genre stratified by tempo, metre and density. Same archived system/user bytes, pinned model and effort where available. One call per pair. Cross-build each fresh reply with both compilers to separate model variation from compiler defects. Report first-pass failures, repairs and exact paired differences. Forty pairs are a pilot, insufficient to assert equal success rates.
+- **X4 then X3** Ten scoped edits, five per genre, then 20 separate revisions, ten per genre split between objective flags and owner passes. Same immutable base MIDI per comparison. One call each. Require requested change and zero lock violations. Maximum 70 live calls including the first two. Stop on first scope leak, auth ambiguity or unexpected spend. Pause at 95% five-hour usage, stop at 79% weekly or a stricter active guard. Check before launch, reserve for in-flight work, resume by request ID, no automatic retries (`STEER.md:877`).
+- **Blind sheet** Randomize sides with a private key, balance order per genre, same kit and matched playback loudness within 0.2 LU. Use the same excerpt rule for X2 and the edited passage plus both seams for X3/X4. Record keep/maybe/pass separately, then A/B/tie and timestamp before reveal. Count ties, failures and unplayable pairs explicitly. Report this owner’s preferences separately from technical parity (`STEER.md:604-606`).
