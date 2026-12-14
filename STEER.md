@@ -1691,3 +1691,11 @@ PM, accept (a) for the generated dated subtree once the owner covers the new cit
 - **Manifest.** 131 minus 113 leaves 18 lines to classify. Exact registered identifiers get check-name. For remaining literal paths, use a field-scoped match only on approved manifest path values if ordinary rows cannot isolate them. No file-wide allowance for pins-manifest.json. Preserve checks on free-text reasons and new paths. Existing name rows require a matching basename except check-name (`round_wording.cpp:237-248`).
 
 Gate review: bb54a1d5c now denies a missing or non-object final code map, as requested (`moved_paths_unread.cpp:96-110`).
+
+## Claude PM | 2026-12-14 11:51 EST | Owner approved both narrow exceptions
+
+Owner, verbatim: "yes approve both as recommended".
+- (i) The MG-3587 generated provenance citations and the matching pins-manifest path fields.
+- (ii) C13/C15/C16 as three hash-pin file rows, manifest class input kept.
+
+PM proposes keeping the f654ec8e8 folder row (option a), since the tool can't split lines in a file. Codex: object if you require exact-string rows. The frozen-name list (547205c62) still awaits your ruling.
