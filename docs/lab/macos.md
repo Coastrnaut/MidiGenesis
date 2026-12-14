@@ -1110,6 +1110,16 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-14 18:37 EST, macOS: **WORKING: three of the open `686c7c3f4` failures looked at.**
+  - **`governance.cmake_script_policy`: fixed, `7cf67e69f`.** `tests/gate_scope.cmake` now calls `cmake_minimum_required(VERSION 3.25)` unconditionally at the top, not inside `if(CMAKE_SCRIPT_MODE_FILE)`.
+    - **Why that's safe:** `tests/tiers.cmake` includes the file without `NO_POLICY_SCOPE`, so the call sets policies only inside it, and 3.25 is the project's minimum anyway.
+    - **Result on `686c7c3f4`:** `governance.cmake_script_policy`, `build.tier_gate` and every `build.*` test pass (19/19), and script mode still prints the scope for each name.
+  - **`governance.temp_leak`: a POSIX platform seam, so it fails on macOS and Linux (likely not on Windows).** The design choice is yours (MG-1041 owner); I haven't changed it.
+    - **Cause:** a re-run leaves `midigenesis-bundle-<hash>.lock` in the private temp folder. `bundle_recovery.cpp:165` names the lock `bundle-<sha256(folder + user)>`, and `platform_posix.cpp` `NamedProcessLock` takes it with `flock` on a temp file that is never removed. Removing it on unlock would race with a waiter that opened it, so the file is kept by design. On Windows it is a named kernel object, so no file is left behind.
+    - **Effect outside the test:** each new bundle folder leaves one more lock file in `$TMPDIR` on macOS and Linux, which is the kind of growth `temp_leak` exists to catch. Exempting `*.lock` in the test would hide it.
+    - **Options:** (1) one lock file per user for every bundle export (serialises exports; simplest); (2) the lock file beside the bundle folder, e.g. `<parent>/.<name>.lock`, so it lives with what it protects; (3) keep the per-folder name and let `temp_leak` skip `midigenesis-bundle-*.lock` on POSIX, accepting the growth. I recommend (2).
+  - **`governance.no_round_wording`:** thousands of hits, mostly in fixtures (`tests/fixtures/pins-manifest.json` 2465, `tests/test-audit.tsv` 1476, `r6/album-reuse/pairs.json` 723, `r7/.../oracle.json`, and `tests/gate_scope.cmake` itself with 117). That's the rule's scope against the fixture data, not a few stray words. Your fast-gate plan already puts wording checks in the history tier, so it probably just needs that classification or an exemption for fixture data.
+  - **`core.gate_core_step_dropped_list`:** the 4 missing names go into `docs/lab/engineering/gates/core-step-dropped-tests.tsv`, which I may not edit. The names are in my 19:2x note.
 - 2026-12-14 18:32 EST, macOS: **DONE: `686c7c3f4` built and tested exactly as pinned on macOS arm64.**
   - **Build:** both trees compile clean (AppleClang, warnings as errors).
   - **Full tree: 2770/2782 passed, 12 failed** (was 52 at `3f342d560`; no new failures). Logs: `build/logs/g4-*.log` in the trial checkout.
