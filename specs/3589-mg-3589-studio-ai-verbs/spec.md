@@ -33,6 +33,7 @@ Answered with the recommended option (autonomous run; reversible lead defaults).
 
 - Q: In what form does the AI return a section edit and a global change? → A: Section edit: MG Chart text for the edited placement only (a pattern body for that occurrence), plus one unchanged bar before and after as context and an explicit list of removed events; context bars that differ from the base are refused (`ai.verb.context_mismatch`). Global change: the complete revised chart. Both are read by the MG-3570 reader; anything else is a reader diagnostic.
 - Q: What is sent as "the complete current notes" for a song that has no chart source? → A: For a chart-backed song (imported by MG-3573 or made by Create) the current chart text plus the maps. Section edit and Global change need a chart-backed song and refuse others with `ai.verb.no_chart_source`; Ask on such a song sends the notes as MGL text.
+- Codex ruling 9ede3ea1b (relayed by the lead, 2026-12-14), item 4: chart-only edits are fine for D. After a manual note edit, the studio compares the chart's expanded events with the song's current events before sending; when they differ (the chart is stale) the edit verbs refuse explicitly with `ai.verb.chart_stale` naming the differing lanes and bars (reconciling manual edits back into the chart is not part of D). Ask stays read-only and always sees the complete current notes: chart text when it matches the song, otherwise the song's notes as MGL text with a line saying the chart is out of date.
 - Q: How does Create's result become a project? → A: The preview holds a root candidate in a new, unsaved project; Apply saves the project with that candidate as its first version (AI-written provenance); Cancel discards the unsaved project.
 - Q: When the person edits the song while a preview is open, what happens? → A: The preview stays visible but Apply refuses `candidate.stale`; the person can resend (a new, counted call) or discard.
 - Q: How many questions may the studio ask before sending? → A: At most one per send (the first unresolved ambiguity or conflict); after it is answered the request is rebuilt and, if another ambiguity remains, the next question is asked before the preview. No question is ever sent to the AI.
@@ -161,6 +162,8 @@ Cancel at any point writes nothing.
   case); a reply that shortens or removes it is `regen.outside_scope`.
 - The AI asks for a tool or more information: shown as text; a second send needs its own preview and Send (Codex
   d40c4f92a: "An AI-requested tool needs a second explicit send").
+- A manual note edit after the chart was imported: Section edit and Global change refuse `ai.verb.chart_stale` before the
+  preview (lanes and bars named); Ask sends the current notes as MGL text instead of the stale chart.
 - Ask on a song that changed after the question was sent: the answer is shown with a note that the song has changed
   since (base revision named); nothing is written.
 - No AI connected: the message of MG-3588 US1 scenario 4; local generation is offered only as the person's own choice.
@@ -207,6 +210,10 @@ Cancel at any point writes nothing.
   complete revised chart.
 - **FR-016**: Section edit and Global change MUST refuse songs without a chart source (`ai.verb.no_chart_source`); Ask
   sends such songs as MGL text.
+- **FR-018**: Before building a Section edit or Global change request, the verb layer MUST expand the song's chart and
+  compare the expanded events with the song's current events; any difference MUST refuse `ai.verb.chart_stale` naming the
+  differing lanes and bars, with nothing sent. Ask MUST send the chart only when it matches; otherwise it MUST send the
+  complete current notes as MGL text, marked as such, and stays read-only (Codex ruling 9ede3ea1b item 4).
 - **FR-017**: Create's Apply MUST save a new project whose first version is the root candidate; Cancel discards the
   unsaved project.
 - **FR-014**: Each verb's result (applied, cancelled, refused with code, declined) MUST be recorded with the call record

@@ -3,6 +3,8 @@
 `Result<VerbRequest> buildVerbRequest(const VerbInput&)`
 - `ai.verb.context_overflow` when text bytes exceed the route limit (MG-3588 FR-017).
 - `ai.verb.no_chart_source` for section_edit/global_change on a song without chart text.
+- `ai.verb.chart_stale` for section_edit/global_change when the chart's expanded events differ from the song's current
+  events (lanes and bars named); Ask sends MGL text of the current notes instead, with a stale-chart line.
 - returns a VerbQuestion instead of a request while an ambiguity or conflict is unresolved.
 
 `Result<VerbCheck> checkVerbReply(const VerbRequest&, const Song& base, std::string_view reply)`

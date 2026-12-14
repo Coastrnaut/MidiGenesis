@@ -20,3 +20,18 @@ T004; FR-017 T010; SC-001 T005; SC-002 T013; SC-003 T007, T015; SC-004 T007; SC-
 **Metrics**: 17 FR, 5 SC, 17 tasks, coverage 100%, critical 0, high 0, medium 4 (fixed), low 2.
 
 **Next action**: ready for /speckit-implement once MG-3588 and MG-3590 land and the pinned gate is green.
+
+## Re-run 2026-12-14 after Codex ruling 9ede3ea1b item 4
+
+Edits applied: FR-018 (expand the chart and compare its events with the song's current events before an edit verb
+sends; a difference refuses `ai.verb.chart_stale` naming lanes and bars; Ask sends the chart only when it matches,
+otherwise the complete current notes as MGL text, read-only), a matching clarification bullet and edge case, the
+contract's refusal list, and tasks T004/T005.
+
+| ID | Category | Severity | Location(s) | Summary | Resolution |
+|----|----------|----------|-------------|---------|------------|
+| S1 | Consistency | LOW | FR-016 vs FR-018 | FR-016 covers songs with no chart; FR-018 covers a chart that no longer matches; both send MGL for Ask | Consistent; no change |
+| S2 | Scope | LOW | FR-018 | Reconciling manual edits back into the chart is excluded from D | Recorded as out of scope per the ruling ("reconcile or refuse explicitly": refuse chosen) |
+
+Coverage: FR-018 → T004, T005 (and T013's GUI stale cases). Metrics after the re-run: 18 FR, 17 tasks, coverage 100%,
+critical 0, high 0.
