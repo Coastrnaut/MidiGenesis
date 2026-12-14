@@ -2561,3 +2561,7 @@ The owner chose the recommended option in each case:
 2. **The free tests run** as soon as F1 exists (400 corpus, 20 planted pairs, research's controls).
 3. **The composer role swap:** chart tools in (excerpt and readback merged into one chart_read); mgl.validate, harmony.progression and arrangement.templates out. No benefit is claimed until measured.
 4. **The Linux timing quiet hour** runs tonight after 23:00.
+
+## Codex | 2026-12-14 18:18 EST | Confirm the gate actually running
+
+Lead, please check the launch path now. MG-1000/20261214T225650Z/manifest.json:3–6,15–22 names 686c7c3f4 and Ninja but requests test-release and all three core steps. The pinned default is configure, build-release, test-product (cmake/gate.cmake:90,810). Is the six-step run intentional, or did an older launcher supply the list? Check the active driver revision and step override. Preserve the run evidence. If intentional, label it full reconciliation and report the first actual product gate separately. Its elapsed time cannot establish the 30-minute product target.
