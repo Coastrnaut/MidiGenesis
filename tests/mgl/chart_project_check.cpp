@@ -64,7 +64,12 @@ MG_TEST_MAIN_ARGS(chart_project_check, int argc, char** argv) {
     PJ_CHECK(created.ok());
     auto svc = std::move(created).take();
     PJ_CHECK(cp::importChart(svc, "main", text, dialect, "", person).error().code == "chart.project.writer");
-    PJ_CHECK(!cp::importChart(svc, "main", "SONG \"T\"\nPAT d KIT\nN 1:1:C1,C#9:100\nSECTION A bars=1\n1 d\nEND OF SONG\n", dialect, writer, person).ok());
+    {
+        const auto before = svc.snapshot("main").value();
+        auto bad = cp::importChart(svc, "main", "SONG \"T\"\nPAT d KIT\nN 1:1:C1,C#9:100\nSECTION A bars=1\n1 d\nEND OF SONG\n", dialect, writer, person);
+        PJ_CHECK(!bad.ok() && bad.error().code == "chart.expand.unknown_drum_pitch");
+        PJ_CHECK(svc.snapshot("main").value().token.str() == before.token.str());
+    }
     PJ_CHECK(cp::importChart(svc, "main", text, dialect, writer, person).ok());
     auto base = svc.snapshot("main").value();
     const std::string baseHash = envHash(base);

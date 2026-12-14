@@ -54,4 +54,4 @@ MVP is US1 + US3 (version plus protection, the owner's rule); US2 completes the 
 
 ## Phase 7: Convergence
 
-- [ ] T014 Assert the failed import returns chart.expand.unknown_drum_pitch and leaves the head revision unchanged in tests/mgl/chart_project_check.cpp per US1 edge case / T004 (partial)
+- [X] T014 Assert the failed import returns chart.expand.unknown_drum_pitch and leaves the head revision unchanged in tests/mgl/chart_project_check.cpp per US1 edge case / T004 (partial)
