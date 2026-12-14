@@ -2532,6 +2532,10 @@
       "kind": "exempt",
       "class": "playback"
     },
+    "dialog:QInputDialog:Add a drum row": {
+      "kind": "exempt",
+      "class": "presentation"
+    },
     "dialog:QInputDialog:Generate with extension": {
       "kind": "exempt",
       "class": "extension"
@@ -2548,9 +2552,27 @@
       "kind": "seam",
       "command": "revision restore"
     },
+    "dialog:QInputDialog:Set velocity": {
+      "kind": "divergent",
+      "command": "edit apply",
+      "gui": [
+        {
+          "file": "src/gui/roll_resize_bar.cpp",
+          "calls": [
+            "roll_->setSelectionVelocity("
+          ]
+        }
+      ],
+      "reason": "the roll sets one velocity on the selected notes in the open document (LayeredRollWidget::setSelectionVelocity); headless, edit apply commits modify operations with a velocity",
+      "audit_reason": "the audit counts the user task (set note velocities headless); the roll edits its selection, edit apply commits explicit modify operations"
+    },
     "dialog:QInputDialog:Switch branch": {
       "kind": "seam",
       "command": "branch switch"
+    },
+    "dialog:QInputDialog:Tuning": {
+      "kind": "seam",
+      "command": "edit tuning"
     },
     "dialog:QMessageBox": {
       "kind": "exempt",

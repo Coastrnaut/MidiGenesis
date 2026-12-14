@@ -596,6 +596,32 @@ Every panel has one anchor group in the Panels tab.
 - **Today:** Hosted in its own panel on the Edit page, right (professional level), tabbed with Chords (MG-596)
 - **Moved by:** MG-596
 
+<a id="ref-dialog-qinputdialog-add-a-drum-row"></a>
+### Add a drum row
+
+- **Id:** `dialog:QInputDialog:Add a drum row` (window or dialog)
+- **What it does:** Show one more drum row while only the used rows are shown.
+- **When you need it:** Rarely; task: song; for composer, producer
+- **On the Studio tab:** The Edit page (Ctrl+2); region: selection actions
+- **In the Panels tab:** Not anchored in the Panels tab
+- **Keys:** Tab to More in the roll's tab row, then Enter
+- **Help line:** Pick a General MIDI drum to add as a row of the drum lanes.
+- **Today:** Layered roll > More > Add a drum row...
+- **Moved by:** MG-596
+
+<a id="ref-dialog-qinputdialog-set-velocity"></a>
+### Set velocity
+
+- **Id:** `dialog:QInputDialog:Set velocity` (window or dialog)
+- **What it does:** Give the selected notes one velocity.
+- **When you need it:** Sometimes; task: song; for composer, producer
+- **On the Studio tab:** The Edit page (Ctrl+2); region: selection actions
+- **In the Panels tab:** Not anchored in the Panels tab
+- **Keys:** Tab to More in the roll's tab row, then Enter
+- **Help line:** Type the velocity (1 to 127) for every selected note.
+- **Today:** Layered roll > More > Set velocity...
+- **Moved by:** MG-596
+
 <a id="ref-dialog-qmessagebox"></a>
 ### Confirmations (general)
 
@@ -1523,6 +1549,19 @@ Every panel has one anchor group in the Panels tab.
 - **Keys:** Ctrl+S
 - **Help line:** Choose where to save the song the first time.
 - **Today:** File > Save (first time)
+- **Moved by:** MG-596
+
+<a id="ref-dialog-qinputdialog-tuning"></a>
+### Tuning
+
+- **Id:** `dialog:QInputDialog:Tuning` (window or dialog)
+- **What it does:** Choose the tuning of bass and guitars of the song.
+- **When you need it:** Rarely; task: song; for composer, producer
+- **On the Studio tab:** The studio header, on every page; region: song menu
+- **In the Panels tab:** Not anchored in the Panels tab
+- **Keys:** Alt+E, G
+- **Help line:** Standard or a low tuning; no note changes.
+- **Today:** Edit > Tuning...
 - **Moved by:** MG-596
 
 <a id="ref-dialog-qmessagebox-about-midigenesis"></a>

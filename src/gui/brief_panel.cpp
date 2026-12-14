@@ -112,7 +112,7 @@ BriefPanel::BriefPanel(StudioDocument* doc, QWidget* parent) : QWidget(parent), 
     tuning_->setAccessibleName(tr("Tuning of bass and guitars"));
     tuning_->addItem(tr("Standard (bass from E1)"), QString());
     for (const auto& t : theory::lowTunings()) tuning_->addItem(qs(t.title), qs(t.id));
-    form->addRow(tr("Tunin&g"), tuning_);
+    form->addRow(tr("Tuning of &bass and guitars"), tuning_);  // Alt+B: G is the Generate menu
 
     instruments_ = new QPlainTextEdit(this);
     instruments_->setObjectName(QStringLiteral("briefInstruments"));
