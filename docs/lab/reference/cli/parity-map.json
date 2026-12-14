@@ -2035,6 +2035,10 @@
       "kind": "seam",
       "command": "export"
     },
+    "action:actionExportPlannedMidi": {
+      "kind": "seam",
+      "command": "export"
+    },
     "action:actionExportProductionMidi": {
       "kind": "divergent",
       "command": "export",
