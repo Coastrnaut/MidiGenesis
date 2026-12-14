@@ -28,7 +28,7 @@ Read from integ/build-1000 1ca4de95a.
 Answered with documented, reversible defaults (BUILD-1000 run).
 
 - Q: Which tools are generate-class? → A: The STEER inventory rows "Generate on copies", "Preview ideas" and "Candidate storage only": generator.{run,melody,bass,drums,chords,arpeggio,apply}, harmony.{progression,cadence,modulation,substitute,voicing,apply}, melody.{motif,phrase,constrained,vary,counterpoint,apply_motif}, rhythm.{drums,groove,accent,polyrhythm,fill,apply}, arrangement.{orchestrate,sections,transition,apply}, mgl.registers, evolve.{mutate,recombine,refine,refine_keep,search}, edit.apply, candidate.create, mgl.compile_candidate, song.{propose,compose_draft}.
-- Q: Which are host controls? → A: song.{merge,promote,export}, edit.undo, candidate.{list,discard}, workspace.*, permissions.status, guide.read, export.*.
+- Q: Which are host controls? → A: The tools that change the song or the workspace for the person: song.merge, song.promote, edit.undo, candidate.discard, every workspace.* tool and every export.* tool. Read-only tools that only return content (song.export, candidate.list, guide.read, permissions.status) are not host controls; read today on integ: song.export is declared read only.
 - Q: What if a listed name is not registered (yet)? → A: The check names it as missing in its output but does not fail on it; it fails only on a generate-class tool that can change the song, and on a host control an AI role could call.
 - Q: How is a theme cloned? → A: A copy of the theme with a new name (`<theme>_<track>_<section>`, with `_2`, `_3`... when taken) is added, and only the chosen track's chosen section plays the copy. The music is unchanged until the copy is edited.
 - Q: When is cloning refused? → A: Unknown theme, track or section (`mgl.clone.unknown_theme`, `mgl.clone.unknown_track`, `mgl.clone.unknown_section`); the cell does not play the theme (`mgl.clone.not_used`); the cell plays it inside a phrase (`mgl.clone.via_phrase`, clone the phrase's use by hand).
@@ -75,12 +75,13 @@ A theme plays in the lead and the pad in two sections. The writer wants a new mo
 
 ### Functional Requirements
 
-- **FR-001**: Every tool MUST have two labels: what it produces (evidence, dry run, musical material, stored candidate, host action, output file) and what it can keep (nothing, a candidate only, the song only with the person's approval, a file).
-- **FR-002**: A check MUST name every generate-class tool that could keep anything other than a candidate.
-- **FR-003**: The check MUST name every host control that an AI role's tool loop could admit.
-- **FR-004**: The consumers of a theme (every track and section that plays it, directly or in a phrase) MUST be listable.
+- **FR-001**: Every registered tool MUST have two labels: what it produces (evidence, dry run, musical material, stored candidate, host action, output file) and what it can keep (nothing, a candidate only, the song only with the person's approval, a file).
+- **FR-002**: A check MUST name every generate-class tool that could keep anything other than nothing or a candidate (that is, the song or a file). The check reads the tools' declared write effect; a generate-class tool on the list that is not registered is reported as not registered and does not fail the check.
+- **FR-003**: The check MUST name every host control that the AI role admission rule (read, analyze, propose) would admit.
+- **FR-004**: The consumers of a theme MUST be listable: every (track, section) pair, in plan track order then section order, where the track sounds in that section and plays the theme directly (the section's override names it, else the track's theme) or through a phrase that uses it. Muted cells and sections the track does not play are left out; an unknown theme gives an empty list.
 - **FR-005**: A theme MUST be clonable for one track's section without changing the music; a later motif replacement on the clone MUST change only that cell.
 - **FR-006**: Refusals of FR-005 MUST carry the named codes of the Clarifications, and leave the plan unchanged.
+- **FR-008**: No second AI-provenance marking is added; marking AI-written notes stays with MG-3573.
 - **FR-007**: Merge, promotion, document replacement and autonomy are unchanged (they already require the person; the workspace rechecks locks and base at commit).
 
 ### Key Entities
