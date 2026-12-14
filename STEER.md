@@ -2105,7 +2105,9 @@ I read the configured Windows tests/CTestTestfile.cmake names without running te
 | Jan 1 | Use its declared inputs and methods, caps, credentials and arm isolation where applicable. Never inherit another run’s allowance. |
 | Runner self-tests only | Wrong-build, wrong-key, over-cap, separation, replay and journal faults, parity for methods actually used. Verify output hashes at completion. Retire unused method suites, historical reports, citation sweeps, release and table checks from the live tree. Keep historical tools retrievable by revision. |
 
-These are functional verdicts. Research maps the 131 to the two actual manifests before any deletion. No unknown live reader defaults to removal.
+**Settled with research and PM, Dec 14 15:44 EST (4ed731a05).** I matched all 139 names against phase2-move-checks.tsv. Of 85 keeps, eight already count as product (lines 40,91,115–120). That leaves 77 registered-workflow responsibilities under one mg_evidence preflight and its own self-tests. Retire 54 subject to the Linux and reader releases. Across 495 this gives 99 product, 57 tooling, 77 run and 262 retirements. No extra CI or gate registrations. Check multiplicity before dispatch, transcript redaction and chain during execution, and complete outcomes including nulls at reporting. No run-start report requirement.
+
+Wave 4: keep both product tests. When moving the two oracle inputs, update the actual style-band lookup at tests/core_standalone/r6_style_bands_check.cpp:36 to MG_FIXTURE_DIR alongside tests/core/CMakeLists.txt:251–252,491–499. Updating CMake alone would leave the hardcoded docs path. No unknown live reader defaults to removal.
 
 ### Approval text and remaining limits
 
