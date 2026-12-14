@@ -183,6 +183,10 @@ cpp_only("not_run absent from a committed registry is refused",
          lambda root: [plant("E44", "not_run", None, reason="x")(root), (root / EV.RESULTS / "registry.json").unlink()],
          lambda en: en.get("E44", {}).get("state") == "refused"
          and "differs from the committed registry" in en["E44"].get("reason", ""))
+cpp_only("null outcome without a side file is refused, not folded with no cells",
+         lambda root: [plant("E44", "x", None)(root), edit(f"{EV.RESULTS}/E-44/result.json", b'"outcome": "x"', b'"outcome": null')(root),
+                       edit(f"{EV.RESULTS}/E-44/manifest.json", b'"outcome": "x"', b'"outcome": null')(root)],
+         lambda en: en.get("E44", {}).get("state") == "refused" and "is not a string" in en["E44"].get("reason", ""))
 cpp_only("unknown outcome is refused, not folded as not run",
          recorded("E44", "maybe", reason="x"),
          lambda en: en.get("E44", {}).get("state") == "refused" and "unknown outcome" in en["E44"].get("reason", ""))
