@@ -26,6 +26,10 @@ For a hit: two numbers between -1 and 1 are drawn from the seed and the name "dr
 - shift = (lean + first number x spread) x share x largest shift x percentage
 - velocity = velocity + (second number x velocity spread + added) x percentage
 
+Both are rounded to whole numbers. Then the limits (amendment 001): a hit stays in its bar; it goes back to its old start when the new
+one would touch a locked hit of the same drum or change the order of two hits; a hit that would touch the next one of the same drum ends
+there; the velocity stays within 1 to 127. Hits that touched before are left as they are.
+
 | Where | Name |
 |---|---|
 | command | `midigenesis mgl compile PLAN --out FILE.mid --drum-feel PERCENT` |

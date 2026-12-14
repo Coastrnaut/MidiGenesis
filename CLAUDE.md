@@ -61,6 +61,14 @@ Engineering plans, round folders, release, security, research register and repor
   credentials or other secrets. Only lanes started with an explicit CLI backend use it, never the in-app path. CLI cells
   are a separate arm, never pooled with API cells, with the CLI version and flags recorded per cell; transcripts stay in
   out/ run folders and only their hashes are committed (owner ~17:40 EST via PM, "yea approved as recommended").
+  Owner amendment 2026-12-13 (~23:00 EST, PM session: "yes allow claude code in the studio"; confirmed in the lead
+  session, "yes add it"): this replaces "never the in-app path" above. The studio may use Claude Code CLI headless mode
+  as an opt-in backend that is always announced. The conditions above still hold: research's isolation flags, never
+  `--bare`; refuse to start when any API-key variable is set, and log the auth mode; never read, copy or log Claude Code's
+  stored credentials or other secrets. A usage guard pauses at the configured 5-hour limit and stops at 79% of the week.
+  Each call records the CLI version and flags. The person consents before the first call and sees the outbound content
+  and usage before each send. There is no silent fallback or switch to the API or another provider, and the API and
+  offline paths are unchanged. In experiments, CLI cells stay a separate arm.
 - No specialized neural music models, training, tokenizer expansion or distillation in active scope. Preserve historical specs/evidence; remove obsolete runtime candidates and paths with migration tests (MG-138). Claude via official API or local stdio MCP, local Qwen optional. Core remains Qt/network-free.
 - Research primary literature and official APIs; record source, claims, limitations, provenance and independent fixtures in docs/lab/engineering/research/round2-musical-intelligence.md and the source register. No copied music/corpora or fabricated listening.
 - Implement MGL, musical tool registry/MCP, 20 role profiles, localized critique, >=250 strategies and >=100 metrics. Enforce track/chord/note locks, transactional changes and user approvals. Preserve historical fixture hashes or version changes explicitly.

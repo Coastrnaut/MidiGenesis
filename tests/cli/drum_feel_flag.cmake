@@ -2,6 +2,7 @@
 #   1. without the flag, and with 0, the file has the same bytes, and the project does not name the setting;
 #   2. with 60 the file differs, two such compiles are equal, and the project stores "60";
 #   3. 101 and a word are refused, and nothing is written.
+#   4. the help says that the values are a convention, not measured.
 #   cmake -DMG=<midigenesis> -DWORK=<scratch dir> -P drum_feel_flag.cmake
 cmake_minimum_required(VERSION 3.25)
 
@@ -51,5 +52,10 @@ if(NOT _sha_plain STREQUAL _sha_zero OR NOT _at_plain EQUAL -1 OR NOT _at_zero E
 endif()
 if(_sha_plain STREQUAL _sha_feel OR NOT _sha_feel STREQUAL _sha_again OR _at_feel EQUAL -1)
     message(FATAL_ERROR "drum_feel_flag: --drum-feel 60 does not change the file, is not repeatable or is not stored")
+endif()
+execute_process(COMMAND "${MG}" mgl OUTPUT_VARIABLE _help ERROR_VARIABLE _help_err)
+string(FIND "${_help}${_help_err}" "Its values are a convention, not measured" _label)
+if(_label EQUAL -1)
+    message(FATAL_ERROR "drum_feel_flag: the help does not say where the values of --drum-feel come from")
 endif()
 message("mgl_drum_feel_flag: OK")
