@@ -103,6 +103,12 @@ MG_TEST_MAIN_ARGS(chart_expand_check, int argc, char** argv) {
         CE_CHECK(compileChart(slurp(dir + "/industrial-035.mgchart"), Dialect::Industrial).value().song.credit == "Composed by Claude, 2026-12-12");
         CE_CHECK(creditModel("xx Composed by Claude, model planted-model-7, 2026-12-14 yy") == "planted-model-7");
         CE_CHECK(creditDateOf("xx Composed by Claude, model planted-model-7, 2026-12-14 yy") == "2026-12-14");
+        {  // a label with ':' or blanks is written so that it reads back
+            ExpandOptions odd;
+            odd.model = "local:qwen 27b";
+            const auto c = compileChart(slurp(dir + "/industrial-035.mgchart"), Dialect::Industrial, odd).value().song.credit;
+            CE_CHECK(c == "Composed by Claude, model local-qwen-27b, 2026-12-12" && creditModel(c) == "local-qwen-27b" && creditDateOf(c) == "2026-12-12");
+        }
         CE_CHECK(creditModel("Composed by Claude, 2026-12-14").empty() && creditDateOf("Composed by Claude, 2026-12-14") == "2026-12-14");
     }
     CE_CHECK(fk.ok());

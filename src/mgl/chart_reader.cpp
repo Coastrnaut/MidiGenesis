@@ -89,7 +89,11 @@ bool startsWith(std::string_view s, std::string_view p) { return s.substr(0, p.s
 }  // namespace
 
 std::string creditText(const DialectInfo& info, const std::string& model, const std::string& buildDate) {
-    return info.creditLead + ", " + (model.empty() ? std::string() : "model " + model + ", ") + (info.funk() ? buildDate : info.creditDate);
+    // The model label as creditModel reads it back: letters, digits, '.', '_' and '-' (anything else becomes '-'), at most 64.
+    std::string label = model.substr(0, 64);
+    for (char& c : label)
+        if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '.' || c == '_')) c = '-';
+    return info.creditLead + ", " + (label.empty() ? std::string() : "model " + label + ", ") + (info.funk() ? buildDate : info.creditDate);
 }
 
 namespace {
