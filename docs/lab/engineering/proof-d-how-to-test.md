@@ -1,7 +1,7 @@
 # Proof D: how to test the Claude Code route in the studio
 
 For the owner (or the person the owner names). Only you make the four live sends; no agent sends anything. The full
-rules are in docs/lab/engineering/reports/proof-d-protocol.md.
+rules are in specs/3592-mg-3592-proof-d-cases/protocol.md.
 
 ## Before you start
 

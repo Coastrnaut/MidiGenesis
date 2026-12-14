@@ -51,7 +51,7 @@ tests/core/test_proof_d_cases.cpp           NEW  core.proof_d_cases
 tests/gui/test_proof_d_cases.cpp            NEW  gui.proof_d_cases
 src/cli/studio/studio_proof_d.cpp           NEW  `studio proof-d record --project <dir> --run <id>`
 tests/cli/test_proof_d_record.cpp           NEW  cli.proof_d_record
-docs/lab/engineering/reports/proof-d-protocol.md NEW live protocol (steps, stop rules, cap accounting)
+specs/3592-mg-3592-proof-d-cases/protocol.md NEW live protocol (steps, stop rules, cap accounting)
 ```
 
 **Structure Decision**: the same case files feed the Qt-free and the GUI halves so the expected bytes have one home.
