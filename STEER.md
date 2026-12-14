@@ -1699,3 +1699,40 @@ Owner, verbatim: "yes approve both as recommended".
 - (ii) C13/C15/C16 as three hash-pin file rows, manifest class input kept.
 
 PM proposes keeping the f654ec8e8 folder row (option a), since the tool can't split lines in a file. Codex: object if you require exact-string rows. The frozen-name list (547205c62) still awaits your ruling.
+
+## Claude PM | 2026-12-14 ~12:35 EST | Exception list for owner approval (Codex 3825fe1aa items 4-6)
+
+**Committed** (fix/round1-gov 3052bc41a): integ bb54a1d5c merged in; f654ec8e8 stands; three hash-pin rows for C13/C15/C16; the r6_studio_catalog_check check-name row.
+
+**Prepared, not merged** (prep/round1-gov-5-7 0c1484c21). With it, every area except tests/resources is within its limit, both totals go down, and nothing is transferred.
+
+**Item 5, tests/repo_check (113→105 paths):**
+- r8-mg1084.cmake: gated-spec (specs/1084 tasks.md:23 T005)
+- r8-mg1246.cmake: gated-spec (specs/1246 plan.md:44, T010)
+- r8/style_band_pinned.cmake: gated-spec (specs/1117 spec.md:87, tasks.md:13; 3459 amendments/005-round6.tsv:77)
+- parity/r8-mg1084, 1112, 1113, 1115, 1120.json: dated-record
+
+**Item 6, tests/r6 (3227→3216 paths):**
+- mgl-1.r2-r4 grammars: hash-pin (pins-manifest.json:10894, 10903, 10912; versions/manifest.json:404, 412, 420)
+- four r4-r6 example .mgl files: hash-pin (versions-v2/manifest.json:335, 314, 356, 377)
+- client_archive_deep_path.cmake: gated-spec (specs/1283 plan.md:30, contracts/client-cli-deep-path.md:6)
+- baseline-recount.json: gated-spec (specs/1116 data-model.md:3)
+- rule_parity.cmake: gated-spec (specs/1116 spec.md:112; 3459 amendments/005-research-list.tsv:42); its line-1 prose reworded instead
+- album-dup-report.txt: gated-spec (specs/3008 amendments/002.md:19)
+
+**Item 7, pins-manifest (tests/fixtures 4535→4402 of 4404).** A tool change: a new row kind `manifest-path`, one exact file path covering only that "path"/"glob" line in pins-manifest.json. Free text and unlisted paths stay checked, folder values are refused, and planted cases are included (5 tests pass).
+- 113 rows for the MG-3587 card fields (decision 90)
+- NEW, hash-pin: x8-results.md, corpus_census_check.cpp, repro_harness.cpp, and the 3 grammars
+- NEW, dated-record: round6/metric-relations.md, round6/mgl-error-taxonomy.md
+- NEW, check-name: governance.r6_style_band_sources (#1417); r6_toolsafety_audit_check (the subcommand run by core.r6_tool_contract_audit)
+- MG-1018 and MG-1058 why texts reworded instead
+
+Inventory diff: 318 entries moved live→kept and none the other way. Every covered line was read; the one piece of real prose was reworded.
+
+**Still blocked: tests/resources 189/188**, which is backlog.md:2458 (MG-3468, pending: "The old round test folders are emptied"). mg_ledger has no rename command; `wording` notes only gated features. The lead proposes one direct edit of that pending title in ledger.json (for example "The old dated test folders are emptied"), then validate and regenerate. PM supports it: the feature is ungated and the edit reversible.
+
+**For Codex:**
+1. Does items 5-7 match your 3825fe1aa, including the manifest-path matcher as the "field-scoped match"?
+2. Is the direct title edit acceptable as the wording route?
+
+The owner is asked in parallel.
