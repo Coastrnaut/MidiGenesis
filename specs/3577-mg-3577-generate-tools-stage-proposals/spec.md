@@ -32,6 +32,7 @@ Answered with documented, reversible defaults (BUILD-1000 run).
 - Q: What if a listed name is not registered (yet)? → A: The check names it as missing in its output but does not fail on it; it fails only on a generate-class tool that can change the song, and on a host control an AI role could call.
 - Q: How is a theme cloned? → A: A copy of the theme with a new name (`<theme>_<track>_<section>`, with `_2`, `_3`... when taken) is added, and only the chosen track's chosen section plays the copy. The music is unchanged until the copy is edited.
 - Q: When is cloning refused? → A: Unknown theme, track or section (`mgl.clone.unknown_theme`, `mgl.clone.unknown_track`, `mgl.clone.unknown_section`); the cell does not play the theme (`mgl.clone.not_used`); the cell plays it inside a phrase (`mgl.clone.via_phrase`, clone the phrase's use by hand).
+- Q: Does the check stop a tool at run time? → A: No new run-time refusal: the declared side effects already keep candidate tools away from the song and host controls out of role tool loops. The check is a function the dispatch can call and a test that fails when a registration breaks the rule. The registry and dispatch are shared files of the integration lane; wiring the function into them is reported to the lead.
 - Q: AI provenance? → A: Marking chart notes as AI-written is MG-3573 (another lane). This feature adds no second marking.
 
 ## User Scenarios & Testing *(mandatory)*
