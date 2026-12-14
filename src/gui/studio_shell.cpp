@@ -176,10 +176,11 @@ CommandSource triggerSource() {
     return qobject_cast<QMenu*>(QApplication::activePopupWidget()) ? CommandSource::Menu : CommandSource::Shortcut;
 }
 
-// MG-2495 / MAC-R8-025: a corner widget of a QTabWidget is laid out in the tab row, and on macOS the style makes it one
-// pixel lower than the tab bar, which cut the resize bar's arrow buttons. After each layout the edit tabs check the corner
-// widget and, if it is lower than its minimum size, ask the tab bar for that much more height. Where the corner widget
-// fits already (Windows), nothing changes.
+// MG-2495 / MAC-R8-025: a corner widget of a QTabWidget is laid out in the tab row, and on macOS the style places it one
+// pixel above the tab widget and one pixel lower than the tab bar, which cut the resize bar's arrow buttons. After each
+// layout the edit tabs check the corner widget: if it is lower than its minimum size, the tab bar asks for that much more
+// height, and a corner above the top edge is moved down to it. Where the corner widget fits already (Windows), nothing
+// changes.
 class CornerFitTabBar final : public QTabBar {
 public:
     using QTabBar::QTabBar;
@@ -212,6 +213,11 @@ public:
     }
 
 protected:
+    bool event(QEvent* e) override {
+        const bool done = QTabWidget::event(e);
+        if (e->type() == QEvent::LayoutRequest) fitCorner();
+        return done;
+    }
     void resizeEvent(QResizeEvent* e) override {
         QTabWidget::resizeEvent(e);
         fitCorner();
@@ -227,6 +233,7 @@ private:
         if (!corner || !corner->isVisible()) return;
         const int missing = corner->minimumSizeHint().height() - corner->height();
         if (missing > 0) bar_->setAtLeast(bar_->height() + missing);
+        if (corner->y() < 0) corner->move(corner->x(), 0);
     }
 
     CornerFitTabBar* bar_;
