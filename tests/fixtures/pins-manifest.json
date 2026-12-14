@@ -6290,6 +6290,42 @@
       "why": "MG-1109 scoped request goldens: T_S and T_W are the blanked first-request and repair template bytes of the builder (src/evolution/scoped_request.cpp) and their sha256; evolution.scoped_request rebuilds them from the dev briefs and compares byte for byte, so a change needs regenerated goldens with a reason (scoped_request_test --write), never an edit in place"
     },
     {
+      "path": "tests/fixtures/scoped/T_S.v2.golden",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "a5caea402830f7fb29e041467612bb32ab7a9844cfef075a0648d807a0532527"
+      ],
+      "why": "MG-1109 scoped request goldens, version 2 (evolution.scoped_request reads the .v2 files; v1 files and pins kept): only the system_sha256 of the template changes, because the system turn embeds the MGL model reference, which changed with the MGL language revisions MG-1393..1409, MG-1465, MG-1478 and MG-1519 and the shorter model reference rules of the gate f52ec5600 fix; written by scoped_request_test --write, never an edit in place"
+    },
+    {
+      "path": "tests/fixtures/scoped/T_S.v2.sha256",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "2b964aa403dd7b4a3c67b16325048c0b13493a89bc20b4b5657992a6d4341a41"
+      ],
+      "why": "MG-1109 scoped request goldens, version 2 (evolution.scoped_request reads the .v2 files; v1 files and pins kept): only the system_sha256 of the template changes, because the system turn embeds the MGL model reference, which changed with the MGL language revisions MG-1393..1409, MG-1465, MG-1478 and MG-1519 and the shorter model reference rules of the gate f52ec5600 fix; written by scoped_request_test --write, never an edit in place"
+    },
+    {
+      "path": "tests/fixtures/scoped/T_W.v2.golden",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "a5caea402830f7fb29e041467612bb32ab7a9844cfef075a0648d807a0532527"
+      ],
+      "why": "MG-1109 scoped request goldens, version 2 (evolution.scoped_request reads the .v2 files; v1 files and pins kept): only the system_sha256 of the template changes, because the system turn embeds the MGL model reference, which changed with the MGL language revisions MG-1393..1409, MG-1465, MG-1478 and MG-1519 and the shorter model reference rules of the gate f52ec5600 fix; written by scoped_request_test --write, never an edit in place"
+    },
+    {
+      "path": "tests/fixtures/scoped/T_W.v2.sha256",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "9c884bad127338db045067884cfb48d849297c44b9b854d88486d950f099a83e"
+      ],
+      "why": "MG-1109 scoped request goldens, version 2 (evolution.scoped_request reads the .v2 files; v1 files and pins kept): only the system_sha256 of the template changes, because the system turn embeds the MGL model reference, which changed with the MGL language revisions MG-1393..1409, MG-1465, MG-1478 and MG-1519 and the shorter model reference rules of the gate f52ec5600 fix; written by scoped_request_test --write, never an edit in place"
+    },
+    {
       "path": "tests/fixtures/style-bands/literature/C13.json",
       "class": "input",
       "count": 45,
