@@ -30,7 +30,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 
 | Home | Items |
 |---|---|
-| Command palette only | 14 |
+| Command palette only | 15 |
 | In Arrange:  | 14 |
 | In Create:  | 20 |
 | In Edit:  | 10 |
@@ -174,7 +174,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | View > Undocked views submenu (`menu:View/Undocked views`) | Open the editor or analysis in its own window. | new_user, composer, producer, reviewer | sometimes | navigate | no | Menu bar | In Header: menu bar | - | Alt+V, U | MG-596 | Open a second window on the same song, for a second monitor. |
 | View > Panel areas submenu (`menu:View/Panel areas`) | Fold left, right or bottom panels; focus on editor. | new_user, composer, producer, reviewer | sometimes | navigate | no | Menu bar | In Header: menu bar | - | Alt+V, N | MG-596 | Fold panel areas away to give the editor more room, and bring them back. |
 
-## Menu commands (72)
+## Menu commands (73)
 
 | Name | Purpose | Users | Frequency | Task | Primary | Today | Round 4 home | Panels group | Keys | Moved by | Help |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -185,6 +185,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Save (`action:actionSave`) | Save the song. | new_user, composer | every session | song | yes | File > Save | In Header: save state | - | Ctrl+S | MG-596 | Save the song. In a song workspace every change is already saved as a version. |
 | Guided export (`action:actionExportAssistant`) | Choose song MIDI, track MIDI, stem metadata and audio previews; see every file first. | new_user, composer, producer | sometimes | song | yes | File > Guided export... | In Header: song menu | - | Alt+F, G | MG-596 | Export MIDI files and audio previews. You see every file before anything is written. |
 | Export production MIDI (`action:actionExportProductionMidi`) | Write song and per-track MIDI with stem metadata directly. | producer | rare | song | no | File > Export production MIDI... | Command palette only | - | Alt+F, P | MG-598 | Write the song and one MIDI file per track with stem notes, without the guided steps. |
+| Export MIDI file (`action:actionExportPlannedMidi`) | Write the song as one MIDI file, or one per port, with every lane on a channel that keeps its sound. | producer | rare | song | no | File > Export MIDI file... | Command palette only | - | Alt+F, F | MG-598 | Write the song as a MIDI file; lanes that cannot share a channel get their own, or another file when you allow it. |
 | Export bundle (`action:actionExportBundle`) | Write the full production bundle. | producer, developer | rare | song | no | File > Export bundle... | Command palette only | - | Alt+F, B | MG-598 | Write the full production bundle for a DAW and for reproducing the song. |
 | Back up now (`action:actionBackupNow`) | Write a verified copy of the song history. | composer | rare | song | no | File > Back Up Now | In Review: history | - | Alt+F, K | MG-600 | Write a checked copy of the whole song history to its backup folder. |
 | Create named backup (`action:actionBackupNamed`) | Keep a named backup that is never removed automatically. | composer | rare | song | no | File > Create Named Backup... | In Review: history | - | Alt+F, M | MG-600 | Keep a named backup that is never removed automatically. |
