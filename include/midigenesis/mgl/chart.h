@@ -241,6 +241,7 @@ struct BuiltSong {
     int now = 0;  // end of the last section in ticks
     std::vector<SectionRow> table;
     bool written = false;  // false: nothing to write (no notes at all), as the builder's NOTHING WRITTEN
+    std::string timingRules = kTimingRules;  // the rules that built it (FR-010)
 };
 
 struct ExpandOptions {

@@ -87,6 +87,7 @@ MG_TEST_MAIN_ARGS(chart_expand_check, int argc, char** argv) {
     CE_CHECK(ind.ok());
     CE_CHECK(mg::sha256Hex(ind.value().smf) == want.at("industrial-035.mgchart"));
     CE_CHECK(ind.value().song.lanes.size() == 26);
+    CE_CHECK(ind.value().song.timingRules == "mgchart-timing/1");
     auto fk = compileChart(slurp(dir + "/funk-002.mgchart"), Dialect::Funk);  // build date 2026-12-13 by default
     CE_CHECK(fk.ok());
     CE_CHECK(mg::sha256Hex(fk.value().smf) == want.at("funk-002.mgchart"));

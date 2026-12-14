@@ -55,3 +55,7 @@ US1 (byte rebuild) is the MVP; US2 refines timing already needed by funk; US3 fe
   files is measured by core.chart_expand in the full run and by `studio chart parity` over the corpus (MG-3574).
 - Builder stops (exceptions the builder does not catch) become chart.expand.builder_stopped, a reader stop
   chart.expand.reader_stopped; derived and layered notes carry motifId "chart:derived".
+
+## Phase 7: Convergence
+
+- [X] T015 Report the timing rules on every built song (BuiltSong::timingRules = kTimingRules in include/midigenesis/mgl/chart.h, checked in tests/mgl/chart_expand_check.cpp) per FR-010 (partial)
