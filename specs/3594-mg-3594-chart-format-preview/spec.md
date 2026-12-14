@@ -71,7 +71,7 @@ changes, the diff, the identical-expansion verdict, and that the input bytes and
 2. **Given** a funk chart with `A4 4\`, **When** previewed, **Then** one change of variant
    `funk.m_mark_after_length/1` rewrites it to `A4\ 4`.
 3. **Given** any previewed chart, **When** the formatted text is expanded, **Then** its score equals the source's
-   score under v2 equality, and the preview reports `expansion: identical`.
+   score under v2 equality, and the preview reports `verdict: identical`.
 4. **Given** a canonical chart, **When** previewed twice (and the formatted text previewed again), **Then** the change
    list is empty and the formatted text equals the source byte for byte.
 
