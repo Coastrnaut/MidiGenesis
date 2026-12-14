@@ -11,6 +11,7 @@
 
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/audio.h"
+#include "midigenesis/export/export_planned.h"
 #include "midigenesis/export/lane_export.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/mcp/music_tools.h"
@@ -76,10 +77,31 @@ ToolOutcome exportMidi(const Json& args, ToolContext& ctx) {
     auto t = resolveTarget(args, ctx);
     if (!t.ok()) return fail(t.error());
     const Composition& c = t.value().project->score;
-    midi::SmfExportReport midiReport;  // MG-830: returned as export_report (the lines every CLI MIDI path prints)
-    const auto bytes = midi::writeSmf(midi::compositionToSmf(c, midi::SmfExportVersion::V3, &midiReport));
-    if (bytes.size() > kMaxExportBytes)
+    // MG-3591: the channel plan places every lane (export/export_planned.h); a song that fits its document channels is
+    // returned byte-identically to before. With more than one port each port's file is returned in `files`.
+    exporter::PlannedExportOptions po;
+    po.ports = static_cast<int>(args["ports"].asInt(1));
+    if (args.contains("keep_source_routes")) po.keepSourceRoutes = args["keep_source_routes"].asBool();
+    const auto planned = exporter::exportMidiPlanned(c, exporter::safeFileName(c.title.empty() ? std::string("song") : c.title) + ".mid", po);
+    if (!planned.ok()) return fail(planned.error());
+    std::size_t total = 0;
+    for (const auto& f : planned.value().files) total += f.bytes.size();
+    if (total > kMaxExportBytes)
         return fail("mcp.export.too_large", "the Standard MIDI File exceeds " + std::to_string(kMaxExportBytes) + " bytes; export it from the studio");
+    const auto& first = planned.value().files.front();
+    const auto& bytes = first.bytes;
+    const midi::SmfExportReport& midiReport = first.midiReport;  // MG-830: returned as export_report (the lines every CLI MIDI path prints)
+    Json files = Json::array();
+    for (const auto& f : planned.value().files) {
+        Json x = Json::object();
+        x["name"] = Json(f.name);
+        x["port"] = Json(f.port + 1);
+        x["bytes"] = Json(static_cast<std::int64_t>(f.bytes.size()));
+        x["sha256"] = Json(f.sha256);
+        x["base64"] = Json(base64Encode(f.bytes));
+        x["tracks"] = Json(static_cast<std::int64_t>(f.song.tracks.size()));
+        files.push(std::move(x));
+    }
     Json r = Json::object();
     r["format"] = Json("smf");
     r["mime_type"] = Json("audio/midi");
@@ -90,6 +112,8 @@ ToolOutcome exportMidi(const Json& args, ToolContext& ctx) {
     r["notes"] = Json(noteCount(c));
     r["ppq"] = Json(static_cast<std::int64_t>(c.timeMap.ppq()));
     r["export_report"] = exporter::midiExportReportJson(midiReport);
+    r["channel_plan"] = exporter::plannedExportReportJson(planned.value());
+    r["files"] = std::move(files);
     r["provenance"] = provenance(t.value());
     return ok(std::move(r));
 }
@@ -106,8 +130,20 @@ ToolOutcome exportLanes(const Json& args, ToolContext& ctx) {
     options.keepEmpty = args["keep_empty"].asBool(false);
     options.keepSounds = args["keep_sounds"].asBool(false);
     options.excludeMuted = args["exclude_muted"].asBool(false);
-    if (args["assign"].isArray())
-        for (const auto& a : args["assign"].asArray()) options.assign.push_back({a["part"].asString(), static_cast<int>(a["lane"].asInt())});
+    if (args["assign"].isArray()) {
+        const Composition& song = t.value().project->score;
+        for (const auto& a : args["assign"].asArray()) {
+            // MG-3591 (FR-006): "id:<n>" names one part by its stable id (passed on as its number; lane.unknown when no
+            // part holds it). A name keeps its meaning here: every part with that name goes to the lane (MG-3540).
+            std::string part = a["part"].asString();
+            if (part.rfind("id:", 0) == 0) {
+                const auto lane = resolveLaneRef(song, part);
+                if (!lane.ok()) return fail(lane.error());
+                part = std::to_string(lane.value() + 1);
+            }
+            options.assign.push_back({part, static_cast<int>(a["lane"].asInt())});
+        }
+    }
     const auto lanes = exporter::buildLaneSong(t.value().project->score, layout.value(), options);
     if (!lanes.ok()) return fail(lanes.error());
     const auto built = exporter::buildProductionSmf(lanes.value().song, exporter::laneProductionOptions(lanes.value()));
@@ -254,11 +290,33 @@ void registerExportTools(ToolRegistry& r) {
         "sha256":{"type":"string"},"base64":{"type":"string"},"tracks":{"type":"integer"},"notes":{"type":"integer"},"ppq":{"type":"integer"}}})");
     midiOut["properties"]["export_report"] = parse(kExportReportSchema);  // MG-830
     midiOut["properties"]["provenance"] = prov;
+    // MG-3591: the channel plan of the export and one entry per written port (file).
+    midiOut["properties"]["channel_plan"] = parse(R"({"type":"object","required":["schema","version","ports_allowed","ports_used","source_routes_kept","files","routes","shares"],"properties":{
+        "schema":{"type":"string","enum":["mg.planned_export"]},"version":{"type":"integer"},"ports_allowed":{"type":"integer","minimum":1},"ports_used":{"type":"integer","minimum":1},
+        "source_routes_kept":{"type":"boolean"},"files":{"type":"array","items":{"type":"string"}},
+        "routes":{"type":"array","items":{"type":"object","required":["lane","index","port","channel","shared","replayed"],"properties":{"lane":{"type":"integer"},"index":{"type":"integer"},
+          "port":{"type":"integer","minimum":1},"channel":{"type":"integer","minimum":1,"maximum":16},"shared":{"type":"boolean"},"replayed":{"type":"boolean"}}}},
+        "shares":{"type":"array","items":{"type":"string"}}},"description":"the port and channel of every lane, the shared channels and whether source routes were replayed"})");
+    midiOut["properties"]["files"] = parse(R"({"type":"array","minItems":1,"items":{"type":"object","required":["name","port","bytes","sha256","base64","tracks"],"properties":{
+        "name":{"type":"string"},"port":{"type":"integer","minimum":1},"bytes":{"type":"integer","minimum":0},"sha256":{"type":"string"},"base64":{"type":"string"},"tracks":{"type":"integer"}}},
+        "description":"one Standard MIDI File per used port; the top-level fields describe the first"})");
+    midiOut["required"].push(Json("channel_plan"));
+    midiOut["required"].push(Json("files"));
+    Json ports = Json::object();
+    ports["type"] = Json("integer");
+    ports["minimum"] = Json(1);
+    ports["maximum"] = Json(32);
+    ports["description"] = Json("ports (files) the lanes may use, default 1; lanes that need more are refused with export.channels.needs_ports");
+    Json keepRoutes = Json::object();
+    keepRoutes["type"] = Json("boolean");
+    keepRoutes["description"] = Json("replay each imported lane's source port and channel (default: on when a lane has one)");
     addTool(r, "export.midi", "Export a Standard MIDI File",
             "Returns the Standard MIDI File of an opened project or candidate as base64 content in the result (at most 180000 bytes) "
-            "with its SHA-256. Nothing is written to disk; saving a file stays a user action in the studio. Requires the export "
-            "permission the user grants when starting the server.",
-            objectSchema({{"session_id", sid}, {"project_id", pid}, {"candidate_id", cid}}, {"session_id", "project_id"}),
+            "with its SHA-256. Every lane gets a port and channel from the channel plan (channel_plan); with ports above 1 a song "
+            "that needs more than 16 channels is returned as one file per port (files). Nothing is written to disk; saving a file "
+            "stays a user action in the studio. Requires the export permission the user grants when starting the server.",
+            objectSchema({{"session_id", sid}, {"project_id", pid}, {"candidate_id", cid}, {"ports", ports}, {"keep_source_routes", keepRoutes}},
+                         {"session_id", "project_id"}),
             std::move(midiOut), caps, SideEffect::Export, exportMidi);
 
     Json lanesOut = parse(R"({"type":"object","required":["format","mime_type","bytes","sha256","base64","tracks","notes","lane_report","export_report","provenance"],"properties":{
@@ -273,7 +331,7 @@ void registerExportTools(ToolRegistry& r) {
         s["description"] = Json(description);
         return s;
     };
-    Json assignment = objectSchema({{"part", stringSchema(1, 200, "the part's name, or its number in the song counted from 1")},
+    Json assignment = objectSchema({{"part", stringSchema(1, 200, std::string("the part's name, or its number in the song counted from 1, ") + kLaneRefHint)},
                                     {"lane", intSchema(1, exporter::kMaxLaneNumber, "the lane's number")}}, {"part", "lane"});
     Json assign = Json::object();
     assign["type"] = Json("array");
