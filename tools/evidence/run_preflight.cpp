@@ -130,9 +130,15 @@ std::optional<RunRefusal> bindRevision(Ctx& c, const fs::path& root, const mg::J
                               *resolved + " (an old record never serves another revision)");
         target = *resolved;
     } else {
-        // the MG-769 form: bound only when the record's commit is in HEAD's history (planted roots hold none; an object
-        // merely present, e.g. through an alternate object store, is not history). The explicit form above binds always.
-        if (src.empty() || runGit(root, {"merge-base", "--is-ancestor", src, "HEAD"}).rc != 0) return std::nullopt;
+        // the MG-769 form: the record's commit is the intended revision and must be HEAD or an ancestor of HEAD; a
+        // commit on another branch or unknown to this tree is refused (lead decision 2026-12-14, the conservative choice;
+        // an object merely present through an alternate object store is not history)
+        if (src.empty()) return c.fail("intended_revision", "stale_build", "the evidence-build record names no source_commit");
+        if (runGit(root, {"merge-base", "--is-ancestor", src, "HEAD"}).rc != 0)
+            return c.fail("intended_revision", "stale_build",
+                          "the evidence-build record's commit " + src +
+                              " is not HEAD or an ancestor of HEAD (another branch or an unknown commit); an old record never "
+                              "serves another revision");
         target = src;
     }
     const auto head = gitOut(root, {"rev-parse", "HEAD"});

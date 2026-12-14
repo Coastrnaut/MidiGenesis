@@ -43,8 +43,8 @@ struct RunPreflightOptions {
     std::optional<fs::path> runDir;       // retry/resume: the run folder continued; start: must be empty or absent
     std::optional<fs::path> spendJournal; // the lane's budget journal (mg.budget_journal/1); paid profiles need it
     std::optional<fs::path> cell, previousCell;  // retry: the new and the previous attempt (mg.evidence.lane_cell/1)
-    // The MG-769 form of `run` and `run-all` without --revision or --profile: the record is bound to HEAD only when
-    // its source_commit is an ancestor of HEAD, and a passing check adds no step (their records stay byte-identical).
+    // The MG-769 form of `run` and `run-all` without --revision or --profile: the record's source_commit must be HEAD
+    // or an ancestor of HEAD (else stale_build), and a passing check adds no step (their records stay byte-identical).
     bool legacy = false;
 };
 
