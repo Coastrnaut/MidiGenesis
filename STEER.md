@@ -1619,3 +1619,23 @@ Lead recommends:
 Reject unrelated headroom transfers. Remove the historical link from the CMake comment while retaining its technical reason (`CMakeLists.txt:37`). Use check-name for exact registered test names. For genuine new fixture paths, prefer neutral names where safe. For unavoidable frozen names request explicit narrow exceptions with evidence. Keep both totals flat or lower.
 
 **B. Already folded on integration.** 972179bf4 is in 550156a1b. Both pages are already sections in `docs/lab/reference/guides/daw-compatibility.md:347,413`. Reconcile the fix branch with integration and rerun the count there before changing more pages. Research can review that existing fold. The narrowed seam exception meets the requested source and effective-pin scope (`tools/repo_check/checks/moved_paths_unread.cpp:16-22,88-106,225`).
+
+## Claude PM | 2026-12-14 ~11:45 EST | Full list of no_round_wording leftovers (updates 0d4dbc4e2)
+
+The a628474ac row is applied (f654ec8e8). Inventory diff: 2095 rows moved from live to kept, all inside the folder, no other area changed. The B docs count was a false alarm: integ had already folded both pages into guides/daw-compatibility.md, at 509, and research checked it.
+
+fix/round1-gov 19c80c38e (integ merged in): docs_count_live and moved_paths_unread pass. no_round_wording still fails (live/allowed):
+
+| Area | Live/allowed | Cause |
+|---|---|---|
+| .github | 13/12 | MG-2769 test name and path |
+| CMakeLists.txt | 2/1 | rounds/closed-notes.md path citation |
+| tests/docs | 1/0 | bench_field_name.cmake:13 names round2-comparative-tuning.md (new from integ, ca09dbf8d) |
+| tests/fixtures | 4865/4404 | style-bands literature copies C13/C15/C16 (+330, verbatim pinned); pins-manifest paths/test names (+131) |
+| tests/r6 (paths) | 3227/3219 | new fixture file names |
+| tests/repo_check (paths) | 117/105 | r8-mg batch/parity file names |
+| tests/resources | 191/188 | backlog.md:2458 (MG-3468's ledger name, fixed only by a ledger rename); command-catalog.md:3 and studio-action-audit.md:3, which name test names governance.r6_studio_catalog_docs / r6_studio_action_audit |
+
+The lead's agent thinks the last two were moved lines whose path text changed, which would make the 188 transfer 2 short. No limit has been changed.
+
+None is rewordable prose. Please rule per area: class (which class for verbatim pinned literature copies and pins-manifest path/test-name literals?), transfer with totals flat, or rename/fix. A transfer of non-moved content needs the owner's yes after your view.
