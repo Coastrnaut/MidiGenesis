@@ -71,7 +71,7 @@ the rebuild to a temporary folder) gives two rows with match yes and totals 2 ma
 - A file with more or fewer tracks than the other: the first difference names the first missing track.
 - A track with no events besides its name (an empty lane) counts as a track and is compared.
 - Tempo, metre and marker events in a track other than the first are kept in their own track.
-- A manifest line with the wrong number of columns: refused with its line number before any song runs.
+- A manifest line with the wrong number of columns, a header missing a required column, or a dialect other than `industrial` or `funk`: refused (exit 4) with its line number before any song runs.
 - A manifest or output path naming a holdout folder is refused before any read.
 
 ## Requirements *(mandatory)*
@@ -87,8 +87,8 @@ the rebuild to a temporary folder) gives two rows with match yes and totals 2 ma
 - **FR-007**: The decoder MUST share no code with the MG Chart writer, and the rebuild MUST NOT read the delivered file.
 - **FR-008**: `studio chart parity <manifest>` MUST read a tab-separated manifest with a header and the columns `id`, `dialect`, `raw_reply`, `effective_source`, `delivered_midi` (paths absolute or relative to the manifest's folder), and an optional `build_date` column for the funk credit date.
 - **FR-009**: The command MUST write the table named by `--out` with the columns `id`, `dialect`, `raw_reply_sha256`, `effective_source_sha256`, `delivered_midi_sha256`, `rebuilt_canonical_sha256`, `delivered_canonical_sha256`, `raw_bytes_equal`, `match`, `first_difference`, `cause`, one row per manifest row in manifest order.
-- **FR-010**: Every non-matching row MUST name a cause from the fixed list `canonical_differs`, `build_stopped:<code>`, `missing_file:<column>`, `delivered_unreadable`, `rebuilt_empty`; a row matches only when the canonical hashes are equal.
-- **FR-011**: The command MUST report totals (rows, matched, mismatched, failed) and the outcome `match` or `mismatch` with exit 0; an unreadable manifest exits 3, a malformed manifest 4, usage errors (including a missing `--out`) 2.
+- **FR-010**: Every non-matching row MUST name a cause from the fixed list `canonical_differs`, `build_stopped:<code>`, `missing_file:<column>`, `delivered_unreadable`, `rebuilt_empty`; a row matches only when the canonical hashes are equal. `rebuilt_empty` means the source built but wrote no file (no notes at all); `delivered_unreadable` means the delivered file is not a Standard MIDI file the decoder accepts.
+- **FR-011**: The command MUST report totals (rows, matched, mismatched = rows with `canonical_differs`, failed = rows with any other cause) and the outcome `match` or `mismatch` with exit 0; an unreadable manifest exits 3, a malformed manifest 4, usage errors (including a missing `--out`) 2.
 - **FR-012**: The command MUST refuse (exit 7) any manifest, listed file or output path that names a holdout folder, before reading it, and an existing output file unless `--overwrite` is given.
 - **FR-013**: Everything runs offline; no AI or provider call and no network.
 
