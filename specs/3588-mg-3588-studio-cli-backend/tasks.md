@@ -9,9 +9,9 @@
 
 ## Phase 2: Foundational (blocks all stories)
 
-- [ ] T002 Write include/midigenesis/ai/cli_send_guard.h: SendFacts, UsageReading (`fiveHourPercent` 0..100, `weeklyPercent` 0..100, `readAt`, `source` "entered" or reader name), CliRouteSettings (`pauseLimitPercent` 1..95 default 95, values above 95 refused `cli.settings.pause_limit`; `callCap` >= 0 default 24; `sizeLimitBytes` 1..400000 default 400000), GuardDecision; no Qt
-- [ ] T003 Implement decideSend in src/ai/cli_send_guard.cpp in the contract's order: consent.required, cli.api_key_source, cli.flag_forbidden, cli.request_too_large, cli.calls.cap, cli.usage.unknown (missing or older than 600 s), cli.usage.weekly_stop (>= 79.0, sets the session stop), cli.usage.five_hour_pause (>= pauseLimit), allow
-- [ ] T004 [P] Write tests/core/test_cli_send_guard.cpp: one named case per contract row plus boundaries 79.0/78.9 weekly, exactly pauseLimit, 600/601 s freshness, settings validation (96 refused), session stop cleared only by a reading below 79
+- [ ] T002 Write include/midigenesis/ai/cli_send_guard.h: SendFacts, UsageReading (`fiveHourPercent` 0..100, `weeklyPercent` 0..100, `readAt`, `source` "entered" or reader name), CliRouteSettings (`pauseLimitPercent` 1..95 default 95, values above 95 refused `cli.settings.pause_limit`; `personalCallCap` none by default or >= 1; `proofRun` none default | D | B | E | C; ProofBudgetRow (`proof`, `projectId`, `callNumber`, `startedAt`) with shares D 4, B 6, E 4, C 10; `sizeLimitBytes` 1..400000 default 400000), GuardDecision; no Qt
+- [ ] T003 Implement decideSend in src/ai/cli_send_guard.cpp in the contract's order: consent.required, cli.api_key_source, cli.flag_forbidden, cli.request_too_large, cli.proof.budget_unknown, cli.proof.budget_spent, cli.calls.cap (personal cap only), cli.usage.unknown (missing, older than 600 s, or taken before the last send start), cli.usage.weekly_stop (>= 79.0, sets the session stop), cli.usage.five_hour_pause (>= pauseLimit), allow
+- [ ] T004 [P] Write tests/core/test_cli_send_guard.cpp: one named case per contract row plus boundaries 79.0/78.9 weekly, exactly pauseLimit, 600/601 s freshness, settings validation (96 refused), session stop cleared only by a reading below 79, a reading invalidated by a send start, each proof share boundary (D 4th allowed, 5th refused), unreadable budget refused, no cap by default
 
 ## Phase 3: User Story 1 - Choose Claude Code and see it announced (P1)
 
@@ -28,9 +28,9 @@
 
 **Independent test**: scripted readings and the fake; sends below, at and above each limit and with unknown usage.
 
-- [ ] T011 [US2] Write src/gui/cli_send_preview.h/.cpp: outbound text byte for byte (system + user), model, reading entry for both percentages with read time and source, calls left, Send/Cancel; Send calls decideSend and starts only on allow
-- [ ] T012 [US2] Studio-wide counter and settings (pause limit, cap, size limit, counter reset recorded in the log) in src/gui/ai_settings_page.cpp and the studio settings store
-- [ ] T013 [P] [US2] Write tests/gui/test_cli_send_preview.cpp (offscreen): preview shows exact bytes; each refusal shows its code and leaves the fake unstarted; a started attempt increments the counter; cancel after start counts and records `cancelled`
+- [ ] T011 [US2] Write src/gui/cli_send_preview.h/.cpp: outbound text byte for byte (system + user), model, reading entry for both percentages shown with source and age, calls left, Send/Cancel; Send calls decideSend, and the route calls it again immediately before launch; starts only on allow both times
+- [ ] T012 [US2] Settings in src/gui/ai_settings_page.cpp and the studio settings store: pause limit, optional personal cap (change logged), size limit, proof run choice; proof budget store include/midigenesis/ai/proof_budget.h + src/ai/proof_budget.cpp (append-only `proof-budget.jsonl` in the per-user data folder, row written before the program starts, no reset or edit API, fake-program sends never write)
+- [ ] T013 [P] [US2] Write tests/gui/test_cli_send_preview.cpp (offscreen): preview shows exact bytes; each refusal shows its code and leaves the fake unstarted; a started attempt increments the personal counter and, in a proof run, writes one budget row; cancel after start counts and records `cancelled`; restart of the studio keeps the budget; a captured case on the fake writes no row
 
 ## Phase 5: User Story 3 - Safe and traceable (P1)
 

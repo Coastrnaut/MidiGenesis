@@ -26,10 +26,13 @@ backend that is always announced." Every condition of that amendment is a requir
 
 Answered with the recommended option (autonomous run; reversible lead defaults, recorded for the lead and Codex).
 
-- Q: Where does the usage reading come from, given that a headless CLI run reports no 5-hour or weekly percentage? → A: The person enters both percentages (as Claude Code shows them) in the send preview; a reading is valid for 10 minutes; a later machine reader may fill the same source. No reading is ever inferred.
-- Q: Is the call cap counted per project or across the whole studio? → A: Across the studio: one studio-wide live-call counter (stored in the studio settings, not in a project) with the cap (default 24); each call record also names its project, so per-project counts can be summed. Resetting the counter is a visible settings action recorded in the log.
+- Q: Where does the usage reading come from, given that a headless CLI run reports no 5-hour or weekly percentage? → A: The person enters both percentages (as Claude Code shows them) in the send preview; a reading is valid for at most 10 minutes and becomes invalid after any send; a later machine reader may fill the same source. No reading is ever inferred. (Confirmed by Codex ruling 9ede3ea1b, item 1.)
+- Q: Is the call cap counted per project or across the whole studio? → A: Superseded by Codex ruling 9ede3ea1b item 2 (below): the 24 is a proof-run budget, not a product cap.
 - Q: How long does consent last? → A: Per project, and only for the CLI version and model it named; a different CLI version or model asks again. Withdrawing consent is one action in the AI settings.
 - Q: Where are call records and the raw reply kept? → A: The call record goes to the project's provider audit log (names and hashes only). The raw reply text is kept in the project so the verb can show it, is excluded from the portable archive by default, and is never written to the repository.
+- Codex ruling 9ede3ea1b (relayed by the lead, 2026-12-14), item 1: self-reported readings are acceptable; both values are shown with their source and age, valid for at most 10 minutes, invalid after any send, checked again at launch; missing readings block the send.
+- Codex ruling 9ede3ea1b, item 2: one durable 24-send proof budget across projects and restarts, split D 4, B 6, E 4, C 10; captured cases cost zero; a started send counts even if cancelled; no reset replenishes it. The 24 is a proof-run policy, not a product default: normal studio use keeps the percentage limits plus any lower call cap the person chooses (none by default).
+- Codex ruling 9ede3ea1b, item 3: the 95% five-hour pause (configurable lower) and the 79% weekly stop are accepted by Codex; the 95% default is **pending owner confirmation**.
 - Q: What is the outbound size limit? → A: 400,000 bytes of user text (configurable lower, not higher); larger requests are refused before the preview with `cli.request_too_large`.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -59,8 +62,8 @@ action before and after consent; count the program starts.
 
 ### User Story 2 - Every send is previewed and guarded (Priority: P1)
 
-Before each send the person sees the exact outbound text, the current 5-hour and weekly usage, the calls left under the
-project's cap and the model. The send happens only when the person presses Send.
+Before each send the person sees the exact outbound text, the current 5-hour and weekly usage with their source and age,
+the calls left (under the person's own cap if one is set, and under the proof's share in a proof run) and the model. The send happens only when the person presses Send.
 
 **Why this priority**: The amendment requires the outbound content and usage before each send, and the guard is the
 spend-safety rule of the subscription.
@@ -71,17 +74,22 @@ each limit, and with unknown usage; check the refusal code and that the fake was
 **Acceptance Scenarios**:
 
 1. **Given** usage 40% (5-hour) and 30% (week), **When** a send is prepared, **Then** the preview shows the outbound text
-   byte for byte, both usage values with the time they were read, the calls left and the model, and Send is enabled.
-2. **Given** 5-hour usage at or above the configured pause limit (default 95%, or a lower configured value), **When** Send
+   byte for byte, both usage values with their source and age, the calls left and the model, and Send is enabled.
+2. **Given** 5-hour usage at or above the configured pause limit (default 95%, pending owner confirmation; or a lower
+   configured value), **When** Send
    is pressed, **Then** the send is paused with `cli.usage.five_hour_pause`, nothing is started, and the preview names the
    limit and the reading.
 3. **Given** weekly usage at or above 79%, **When** Send is pressed, **Then** the route stops with
    `cli.usage.weekly_stop`, nothing is started, and every later send in the session is refused with the same code until
    a new reading below the limit is entered.
-4. **Given** no usage reading, or a reading older than the freshness limit, **When** Send is pressed, **Then**
-   `cli.usage.unknown`, nothing is started.
-5. **Given** the project's live-call counter has reached its cap, **When** Send is pressed, **Then** `cli.calls.cap`,
+4. **Given** no usage reading, a reading older than 10 minutes, or a reading taken before the last send started,
+   **When** Send is pressed, or when the program is about to be launched, **Then** `cli.usage.unknown`, nothing is
+   started.
+5. **Given** the person has set their own call cap and it is reached, **When** Send is pressed, **Then** `cli.calls.cap`,
    nothing is started.
+6. **Given** a proof run (D, B, E or C) whose share of the 24-send proof budget is spent, or whose budget record cannot
+   be read, **When** Send is pressed, **Then** `cli.proof.budget_spent` or `cli.proof.budget_unknown`, nothing is
+   started; restarting the studio or opening another project does not restore any send.
 
 ---
 
@@ -115,8 +123,11 @@ records.
   the switch is the person's own choice and is announced as such.
 - The CLI program disappears between preview and Send: `cli.start_failed`, nothing resent, the call counter does not
   move (no program started), and the preview says so.
-- The program starts and then fails or is cancelled: the attempt counts against the cap (every attempt counts, Codex
-  d40c4f92a section 5) and is recorded.
+- The program starts and then fails or is cancelled: the attempt counts against the person's cap and, in a proof run,
+  the proof budget (every attempt counts, Codex d40c4f92a section 5 and ruling 9ede3ea1b) and is recorded.
+- The studio crashes after the program started: the proof budget row was written before the start, so the send still
+  counts.
+- Captured cases run on the fake program are never proof sends and never touch the proof budget.
 - A reading of exactly 79.0% weekly stops; 78.9% does not. A reading of exactly the 5-hour limit pauses.
 - An outbound text larger than the route's limit is refused before the preview (`cli.request_too_large`).
 - A reply that is not a single text answer (tool calls, more than one turn) is refused as the existing
@@ -134,12 +145,13 @@ records.
 - **FR-003**: The route MUST obtain the person's consent before the first call of a project; consent is recorded with the
   time, the CLI version and the wording shown, and withdrawn consent refuses every later send (`consent.required`).
 - **FR-004**: Before each send the route MUST show the exact outbound text (system and user text, byte for byte), the
-  model, the latest 5-hour and weekly usage readings with their read times, and the calls left under the project's cap,
-  and MUST send only on the person's explicit Send.
+  model, the latest 5-hour and weekly usage readings with their source and age, and the calls left (the person's cap if
+  set; the proof share in a proof run), and MUST send only on the person's explicit Send.
 - **FR-005**: The usage guard MUST pause a send when the 5-hour reading is at or above the configured pause limit
-  (default 95%; a lower value may be configured, a higher one is refused at configuration with
-  `cli.settings.pause_limit`), MUST stop the route when the
-  weekly reading is at or above 79%, and MUST refuse when either reading is missing or older than 10 minutes. Codes:
+  (default 95%, pending owner confirmation; a lower value may be configured, a higher one is refused at configuration
+  with `cli.settings.pause_limit`), MUST stop the route when the weekly reading is at or above 79%, and MUST refuse when
+  either reading is missing, older than 10 minutes or taken before the last send started; the readings MUST be checked
+  at Send and again immediately before the program is launched. Codes:
   `cli.usage.five_hour_pause`, `cli.usage.weekly_stop`, `cli.usage.unknown`.
 - **FR-006**: The route MUST refuse to start when any API-key variable is set (the existing MG-1209 preflight,
   `cli.api_key_source`) and MUST log the auth mode for every attempt, naming variables only by name.
@@ -153,10 +165,15 @@ records.
   attached (the existing `cli.unsupported_request` refusal).
 - **FR-011**: The route MUST never fall back or switch silently: a failed, cancelled or refused send leaves the result
   failed; no API, other provider or offline generator runs in its place; nothing is resent automatically.
-- **FR-012**: The studio MUST keep one studio-wide live-call counter with a configurable cap (default 24, the proof cap
-  of Codex 03fe6f938); each call record names its project. Every started attempt counts, whatever its outcome; refusals
-  before the program starts do not. At the cap every send is refused (`cli.calls.cap`). Resetting the counter is a
-  visible settings action recorded in the log.
+- **FR-012**: Normal studio use MUST have no default call cap: the percentage limits of FR-005 apply, plus an optional
+  call cap the person chooses (refused `cli.calls.cap` when reached; the person may change or reset their own cap, and
+  the change is logged). Every started attempt counts, whatever its outcome; refusals before the program starts do not.
+- **FR-018**: A proof run (chosen in the AI settings: none by default, or D, B, E, C) MUST draw on one durable 24-send
+  proof budget shared across projects and restarts, split D 4, B 6, E 4, C 10. The budget is an append-only record in the
+  studio's per-user data folder: a row (proof, project id, time, call number) is written before the program starts, so
+  every started send counts even if cancelled, failed or followed by a crash. No action resets, edits or replenishes it.
+  A spent share refuses `cli.proof.budget_spent`; a missing or unreadable record in a proof run refuses
+  `cli.proof.budget_unknown`. Sends on the fake program (captured cases) never write to the budget.
 - **FR-013**: The API and offline paths MUST be unchanged: their entry points, requests and records are byte-identical
   to before for the existing tests.
 - **FR-014**: Usage readings MUST come from a usage source that the person or a supported reader fills (first source:
@@ -171,18 +188,20 @@ records.
 
 ### Key Entities
 
-- **CLI route settings**: chosen backend, pinned model, effort, pause limit, call cap, consent record.
-- **Usage reading**: 5-hour percent, weekly percent, read time, source.
-- **Send preview**: outbound text, model, readings, calls left, Send/Cancel.
+- **CLI route settings**: chosen backend, pinned model, effort, pause limit, optional personal call cap, proof run
+  (none, D, B, E, C), consent record.
+- **Usage reading**: 5-hour percent, weekly percent, read time, source; invalid after 10 minutes or after any send start.
+- **Send preview**: outbound text, model, readings with source and age, calls left, Send/Cancel.
 - **Call record**: the FR-009 fields; one per started attempt, saved with the project.
-- **Live-call counter**: studio-wide, calls started and the cap; each call record names its project.
+- **Personal call counter**: studio-wide count of started sends against the person's optional cap.
+- **Proof budget**: append-only, per user, 24 sends split D 4, B 6, E 4, C 10; never reset.
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
 - **SC-001**: 0 program starts before consent, before Send, with an API-key variable set, at a guard limit, with unknown
-  usage or at the call cap, across the feature's refusal tests.
+  usage, at the personal call cap or with a spent or unreadable proof budget, across the feature's refusal tests.
 - **SC-002**: 100% of started attempts have a call record with all FR-009 fields and no secret value.
 - **SC-003**: 0 command lines with `--bare`; 100% carry the isolation flags.
 - **SC-004**: The existing API, local and offline provider tests pass unchanged (0 changed goldens): at least
@@ -195,5 +214,6 @@ records.
 
 - Claude Code is installed and signed in by the person; MidiGenesis never signs in for them.
 - The CLI reports no 5-hour or weekly percentage to a headless run (see Clarifications).
-- Proof work (D, B, E, C) shares one 24-call budget, enforced by the studio-wide counter.
+- Proof work (D, B, E, C) shares one 24-send budget enforced by the proof budget record (FR-018); this is a proof-run
+  policy, not a product default.
 - Tests use the existing fake claude program; no real call is made by any test.
