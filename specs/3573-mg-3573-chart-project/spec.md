@@ -109,6 +109,7 @@ chart note is refused with that code and nothing is stored; the same proposed sc
 - **FR-008**: Undo MUST restore the previous version's score content hash.
 - **FR-009**: The workspace MUST refuse with `ws.service.ai_notes_protected` any change that alters, moves or removes an AI-written note unless it is an accepted proposal (kind approval, or a merge the person makes of a branch); an undo, redo or restore; a person's chart edit that re-expands edited chart text (the new version keeps chart provenance and its text hash differs); or an interactive person's manual or lock edit. Changes by agents, the system or any non-interactive caller, and changes of kind agent patch, MGL compile or constraints that alter such a note, are refused. A note counts as altered when, by note id, it is missing from the new version or differs in start, length, pitch, loudness or provenance.
 - **FR-010**: The refusal message MUST name the number of protected notes the change touches and the first one's event id, and nothing is stored.
+- **FR-010a**: Removing or changing the version's AI-writer provenance (`mgchart.writer`) counts as altering every AI-written note, under the same allowed callers as FR-009; a note that keeps its content but moves to another track counts as altered.
 - **FR-011**: The protection MUST NOT affect songs without AI-written notes or changes that leave every AI-written note unchanged.
 - **FR-012**: Everything runs offline, Qt-free, with no provider call; the generation-tool design is out of scope.
 

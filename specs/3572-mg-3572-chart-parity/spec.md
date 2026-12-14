@@ -61,7 +61,7 @@ the rebuild to a temporary folder) gives two rows with match yes and totals 2 ma
 1. **Given** a manifest with N rows, **When** `studio chart parity <manifest> --out <table>` runs, **Then** the table has a header and N rows in manifest order with: song id, dialect, raw-reply hash, effective-source hash, delivered-MIDI hash, rebuilt canonical hash, delivered canonical hash, raw byte equality, match, first difference and cause.
 2. **Given** a row whose effective source does not build (a reader or builder stop), **When** the command runs, **Then** that row's match is no, its cause names the diagnostic code, and later rows still run.
 3. **Given** a row whose file is missing, **When** the command runs, **Then** that row's match is no with cause `missing_file` naming the column, and the run continues.
-4. **Given** a run finishes, **When** the result is printed, **Then** it gives the totals (rows, matched, mismatched, failed) and the outcome `match` only when every row matched, `mismatch` otherwise.
+4. **Given** a run finishes, **When** the result is printed, **Then** it gives the totals (rows, matched, mismatched, failed) and the outcome `match` only when there is at least one row and every row matched, `mismatch` otherwise (an empty manifest proves nothing).
 
 ---
 
@@ -88,7 +88,7 @@ the rebuild to a temporary folder) gives two rows with match yes and totals 2 ma
 - **FR-008**: `studio chart parity <manifest>` MUST read a tab-separated manifest with a header and the columns `id`, `dialect`, `raw_reply`, `effective_source`, `delivered_midi` (paths absolute or relative to the manifest's folder), and an optional `build_date` column for the funk credit date.
 - **FR-009**: The command MUST write the table named by `--out` with the columns `id`, `dialect`, `raw_reply_sha256`, `effective_source_sha256`, `delivered_midi_sha256`, `rebuilt_canonical_sha256`, `delivered_canonical_sha256`, `raw_bytes_equal`, `match`, `first_difference`, `cause`, one row per manifest row in manifest order.
 - **FR-010**: Every non-matching row MUST name a cause from the fixed list `canonical_differs`, `build_stopped:<code>`, `missing_file:<column>`, `delivered_unreadable`, `rebuilt_empty`; a row matches only when the canonical hashes are equal. `rebuilt_empty` means the source built but wrote no file (no notes at all); `delivered_unreadable` means the delivered file is not a Standard MIDI file the decoder accepts.
-- **FR-011**: The command MUST report totals (rows, matched, mismatched = rows with `canonical_differs`, failed = rows with any other cause) and the outcome `match` or `mismatch` with exit 0; an unreadable manifest exits 3, a malformed manifest 4, usage errors (including a missing `--out`) 2.
+- **FR-011**: The command MUST report totals (rows, matched, mismatched = rows with `canonical_differs`, failed = rows with any other cause) and the outcome `match` (at least one row, all matched) or `mismatch` with exit 0; an unreadable manifest exits 3, a malformed manifest 4, usage errors (including a missing `--out`) 2.
 - **FR-012**: The command MUST refuse (exit 7) any manifest, listed file or output path that names a holdout folder, before reading it, and an existing output file unless `--overwrite` is given.
 - **FR-013**: Everything runs offline; no AI or provider call and no network.
 

@@ -55,3 +55,8 @@ MVP is US1 + US3 (version plus protection, the owner's rule); US2 completes the 
 ## Phase 7: Convergence
 
 - [X] T014 Assert the failed import returns chart.expand.unknown_drum_pitch and leaves the head revision unchanged in tests/mgl/chart_project_check.cpp per US1 edge case / T004 (partial)
+
+## Phase R: Second-reader fixes (2026-12-14)
+
+- [X] T101 M2: dropping or changing mgchart.writer counts as altering the AI notes (same allow-list) in src/workspace/chart_project.cpp; core.chart_project checks the two-step bypass (strip the writer, then rewrite a note) per FR-010a
+- [X] T102 L1: notes are compared with their track, so a note moved to another track is altered, in src/workspace/chart_project.cpp; core.chart_project checks it per FR-010a

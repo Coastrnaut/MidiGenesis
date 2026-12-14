@@ -44,3 +44,7 @@ US1 alone gives a reviewable manifest; US2 is the proof.
 ## Phase 6: Convergence
 
 - [X] T010 Move the funk build-date read out of scanCorpus into fillBuildDates, called by `chart manifest` only after every row path passed the holdout guard, in include/midigenesis/mgl/chart_corpus.h, src/mgl/chart_corpus.cpp, src/cli/studio/studio_chart.cpp and tests/mgl/chart_corpus_check.cpp per FR-010 (partial)
+
+## Phase R: Second-reader fixes (2026-12-14)
+
+- [X] T101 M3: funk build date from the factory's status.tsv (`--status`), else the delivered credit line; `build_date_from` column in the manifest and the corpus table, counts in the totals, in include/midigenesis/mgl/chart_corpus.h, src/mgl/chart_corpus.cpp, src/cli/studio/studio_chart.cpp; core.chart_corpus checks both sources per FR-005

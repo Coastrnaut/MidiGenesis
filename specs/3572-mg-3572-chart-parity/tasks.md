@@ -51,3 +51,7 @@ MVP is US1 (decoder and comparison); US2 adds the manifest run that MG-3574 uses
 - Compiled: mg_midi, mg_core_mgl, chart_parity_check, mg_studio_cli (build/c3572-b1.log, exit 0). core.chart_parity written and compiled, not run (BUILD-1000).
 - Shared-registry change for the integration lane (T012): add `void addChartCommands(Registry& r);  // MG-3572: chart parity (studio_chart.cpp)` to src/cli/studio/studio_core.h beside addCorpusCommands, and `addChartCommands(r);  // MG-3572` in src/cli/studio/studio_commands.cpp after `addCorpusCommands(r);`. Options used: positional manifest (params.args), --out and --overwrite, which the studio parser already maps for every command. The local declaration in studio_chart.cpp can stay or be removed then.
 - The corpus run (industrial 035, funk 002, then 400) is MG-3574's and waits for the factory stop and the window reset (brief rule).
+
+## Phase R: Second-reader fixes (2026-12-14)
+
+- [X] T101 M1: an empty manifest is never a match: parityAllMatched (rows > 0 and all matched) in include/midigenesis/mgl/chart_parity.h, used by `chart parity` in src/cli/studio/studio_chart.cpp; core.chart_parity checks it
