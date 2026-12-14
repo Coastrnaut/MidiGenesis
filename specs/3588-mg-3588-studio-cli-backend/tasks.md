@@ -37,9 +37,9 @@
 **Independent test**: planted variables and the fake; read the call records.
 
 - [ ] T014 [US3] In src/qt/claude_cli_provider.cpp refuse a built argument list containing `--bare` with cli.flag_forbidden before start
-- [ ] T015 [US3] Extend the cell record to the studio call record `mg.studio_cli_call/1` (callNumber, projectId, usage readings, outboundSha256, replySha256 plus the existing version, flags, auth mode, model, effort, run end, failure code, mock) in src/qt/claude_cli_provider.cpp and include/midigenesis/qt/claude_cli.h; write it to the project's provider audit port
+- [ ] T015 [US3] Extend the cell record to the studio call record `mg.studio_cli_call/1` (callNumber, projectId, usage readings, outboundSha256, replySha256 plus the existing version, flags, auth mode, model, effort, run end, failure code, mock) in src/qt/claude_cli_provider.cpp and include/midigenesis/qt/claude_cli.h; write it to the project's provider audit port; a refusal before start writes one log line (code, auth mode, variable names only) and no call record (FR-006)
 - [ ] T016 [US3] Keep the raw reply text in the project's provider folder, excluded from the portable archive by default (FR-016)
-- [ ] T017 [P] [US3] Extend tests/qt/test_claude_cli_provider.cpp: --bare refusal; record fields complete; no variable values in the record or log; API-key variable set gives cli.api_key_source with 0 starts; a failed send is not resent and no other provider runs
+- [ ] T017 [P] [US3] Extend tests/qt/test_claude_cli_provider.cpp: --bare refusal; record fields complete; no variable values in the record or log; API-key variable set gives cli.api_key_source with 0 starts; a failed send is not resent and no other provider runs; a request with two turns, tools or an output schema is refused cli.unsupported_request with 0 starts (FR-010)
 
 ## Phase 6: Polish
 
