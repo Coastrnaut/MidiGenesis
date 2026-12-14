@@ -24,13 +24,15 @@ tests/gui/test_studio_pages.cpp. Written and compiled, not run.
 | MUST, each half | Where in the test |
 |---|---|
 | FR-001 four buttons / one grid step / one beat without snapping | P / R: the four cases / R: "Snapping off" (T011) |
-| FR-002 the edit of the keyboard / its limits and locks | missing, T012 (R compares with the drag) / R: the note locked afterwards, the shortest length |
+| FR-002 the edit of the keyboard / its limits and locks | written (T012) (R compares with the drag) / R: the note locked afterwards, the shortest length |
 | FR-003 one history step / the same note numbers | R: undo steps, one undo / R: the set of ids |
 | FR-004 unavailable with nothing selected / hidden with the single-track roll | R, P / P: the second tab |
 | FR-005 nothing changes / the reason is in the window | R: song and steps / R: the status text; B: the line in the window |
 | FR-006 own name with edge and direction / Tab | P / P |
 | FR-007 no more height / 1280x720 | P: above the roll, in the tab row / P |
-| FR-008 no shortcut / no access key | missing, T013 |
+| FR-008 no shortcut / no access key | written (T013) |
 | SC-004 three ways to cancel | C: ids and undo steps |
 
 Two tasks added (T012, T013).
+
+Compiled on 2026-12-14 (build of cd4aae52f, exit 0): the tasks above are written and compiled, not run. Nothing missing.
