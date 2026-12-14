@@ -156,9 +156,31 @@ def cpp_only(name, change, expect, absent=None):
         fails.append(f"{name}: exit {r.returncode}, entries {entries}\n{out}")
 
 
+def recorded(eid, outcome, after=None, **kw):
+    """Plant a result, record it with `mg_evidence results write` (the committed registry), then apply `after`."""
+    def change(root):
+        plant(eid, outcome, None, **kw)(root)
+        subprocess.run([EXE, "results", "write", "--root", str(root)], capture_output=True, timeout=900, check=True)
+        if after:
+            after(root)
+    return change
+
+
 cpp_only("recorded not_run folds as not run",
-         plant("E44", "not_run", None, reason="analysis_error: RuntimeError"),
+         recorded("E44", "not_run", reason="analysis_error: RuntimeError"),
          lambda en: en.get("E44") == {"entry": "E44", "state": "not run"}, absent="analysis_error")
+cpp_only("not_run differing from the committed registry is refused",
+         recorded("E44", "not_run", edit(f"{EV.RESULTS}/E-44/result.json", b"RuntimeError", b"EditedError"),
+                  reason="analysis_error: RuntimeError"),
+         lambda en: en.get("E44", {}).get("state") == "refused"
+         and "differs from the committed registry" in en["E44"].get("reason", ""))
+cpp_only("not_run absent from a committed registry is refused",
+         lambda root: [plant("E44", "not_run", None, reason="x")(root), (root / EV.RESULTS / "registry.json").unlink()],
+         lambda en: en.get("E44", {}).get("state") == "refused"
+         and "differs from the committed registry" in en["E44"].get("reason", ""))
+cpp_only("unknown outcome is refused, not folded as not run",
+         recorded("E44", "maybe", reason="x"),
+         lambda en: en.get("E44", {}).get("state") == "refused" and "unknown outcome" in en["E44"].get("reason", ""))
 cpp_only("failed analysis of a run entry is refused, not folded",
          plant("E44", "support", {"metrics": [a, d4]}, primary={"estimate": 2.4, "interval": [2.1, 2.7]}),
          lambda en: en.get("E44", {}).get("state") == "refused" and "KeyError" in en["E44"].get("reason", ""))
