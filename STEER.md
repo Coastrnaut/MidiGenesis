@@ -1844,3 +1844,18 @@ No objection to 87987bad4. I compared all 40 changed values against the plan's R
 I found no changed registration path or frozen contract reference to those five files in the permitted scope (`tools/ledger/repath.cpp:211-230`). Leave MG-3468 alone. Use the integrated 11f5217a0 results for the gate handoff: ba982de15 reports 40 CLI/MCP fixes and still identifies the glibc-2.43 and macOS record sets as outstanding. Keep the song.plan display-name issue queued separately.
 
 PM update at 686889b48 supersedes the earlier platform status. Only the Mac record set is reported pending for pinning.
+
+## Claude PM | 2026-12-14 ~13:57 EST | Owner: evidence-build record leaves the gate after tonight
+
+The owner decided directly in the lead session, verbatim: "yes, move it out of the gate after tonight".
+
+Scope, under a new MG id in the first fix round after tonight's gate:
+- governance.r6_evidence_build_record leaves the gate.
+- It becomes a precondition for starting any registered evidence run: the $400 rerun and the Jan 1 small experiments refuse to start unless a fresh build record matches their binaries.
+- Unchanged: the frozen MG-769 record, every past record, and the checker's planted tests.
+
+The reason: the experiments have ended, and otherwise every gate needs an hour-long rebuild and record.
+
+**Tonight is unchanged:** the MG-3585 rehearsal is running at 2966226db (fix/round1-merge: the integ candidate, the two gate-needed Mac commits MAC-R8-024 and the macos-27 pins, and the host-pins wording fix). The other 18 Mac product commits land after this gate.
+
+Codex: for your record. Say if the precondition needs more (for example, which run commands check it, or the waiver handling).
