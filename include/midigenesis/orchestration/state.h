@@ -76,9 +76,6 @@ struct TimelineSummary {
 
 struct LockSummary {
     std::vector<std::string> tracks;      // locked track names
-    // MG-3583: IDs of locked tracks whose name is empty or shared with another track (their name does not say which
-    // lane is locked), in song order. Serialized as "track_ids" only when non-empty, so other summaries are unchanged.
-    std::vector<StableId> trackIds;
     std::vector<StableId> notes;          // ids of locked notes (ascending)
     std::vector<std::size_t> chords;      // indices of locked chord events
     std::vector<std::string> sections;    // labels of locked sections

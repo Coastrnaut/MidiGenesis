@@ -11,6 +11,7 @@
 #include "mg_test_main.h"
 #include <algorithm>
 #include <cstdio>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -492,33 +493,60 @@ int mg3583LockOne() {
     return 0;
 }
 
+// The stored lock summary as it was written before MG-3583 (tracks, notes, chords, sections, regions only when
+// present). Reopening an older revision compares the stored blob byte for byte (ws.envelope.locks), so the summary
+// must keep exactly these bytes (amendment 001).
+Json preChangeLockSummary(const orch::LockSummary& l) {
+    Json locks = Json::object();
+    Json lt = Json::array(), ln = Json::array(), lc = Json::array(), ls = Json::array();
+    for (const auto& t : l.tracks) lt.push(t);
+    for (auto n : l.notes) ln.push(static_cast<std::uint64_t>(n));
+    for (auto c : l.chords) lc.push(static_cast<std::uint64_t>(c));
+    for (const auto& x : l.sections) ls.push(x);
+    locks["tracks"] = lt;
+    locks["notes"] = ln;
+    locks["chords"] = lc;
+    locks["sections"] = ls;
+    if (!l.regions.empty()) {
+        Json lr = Json::array();
+        for (const auto& x : l.regions) lr.push(x);
+        locks["regions"] = lr;
+    }
+    return locks;
+}
+
 int mg3583Summary() {
-    // unique names: no "track_ids", the summary as before
+    // amendment 001: the stored summary is unchanged, also for a locked shared-name or empty-name lane
     Composition unique = melodicLanes(4);
     unique.tracks[2].locked = true;
     const auto uniqueSummary = orch::lockSummaryOf(unique);
-    CHECK(uniqueSummary.trackIds.empty() && uniqueSummary.tracks.size() == 1 && uniqueSummary.tracks[0] == "M3");
-    CHECK(!contains(orch::lockSummaryToJson(uniqueSummary).dump(), "track_ids"));
-    // shared name: lane 32's ID listed
+    CHECK(uniqueSummary.tracks.size() == 1 && uniqueSummary.tracks[0] == "M3");
+    CHECK(orch::lockSummaryToJson(uniqueSummary).dump() == preChangeLockSummary(uniqueSummary).dump());
     Composition on32 = hornPair();
     on32.tracks[31].locked = true;
     const auto s32 = orch::lockSummaryOf(on32);
     CHECK(s32.tracks.size() == 1 && s32.tracks[0] == "Horn");
-    CHECK(s32.trackIds.size() == 1 && s32.trackIds[0] == on32.tracks[31].id);
-    CHECK(contains(orch::lockSummaryToJson(s32).dump(), "\"track_ids\":[" + std::to_string(on32.tracks[31].id) + "]"));
-    // moving the lock to lane 31 changes the summary
+    const std::string stored32 = orch::lockSummaryToJson(s32).dump();
+    CHECK(stored32 == preChangeLockSummary(s32).dump());
+    CHECK(!contains(stored32, "track_ids") && !contains(stored32, "track:id:"));
+    // per-lane identity comes from the MG-829 identity keys ("trackid:<id>"), not from the stored summary
+    CHECK(orch::lockedTrackKeys(on32) == std::set<std::string>{"trackid:" + std::to_string(on32.tracks[31].id)});
     Composition on31 = hornPair();
     on31.tracks[30].locked = true;
-    CHECK(orch::lockSummaryToJson(orch::lockSummaryOf(on31)).dump() != orch::lockSummaryToJson(s32).dump());
-    // both locked: both IDs in song order; an empty name is listed too
+    CHECK(orch::lockedTrackKeys(on31) == std::set<std::string>{"trackid:" + std::to_string(on31.tracks[30].id)});
+    CHECK(orch::lockedTrackKeys(on31) != orch::lockedTrackKeys(on32));
+    // both Horns and an empty-name lane locked: three identity keys; the stored summary still has the old bytes
     Composition both = hornPair();
     both.tracks[30].locked = true;
     both.tracks[31].locked = true;
     both.tracks[0].name.clear();
     both.tracks[0].locked = true;
+    const auto keys = orch::lockedTrackKeys(both);
+    CHECK(keys.size() == 3 && keys.count("trackid:" + std::to_string(both.tracks[0].id)) == 1 &&
+          keys.count("trackid:" + std::to_string(both.tracks[30].id)) == 1 &&
+          keys.count("trackid:" + std::to_string(both.tracks[31].id)) == 1);
     const auto sb = orch::lockSummaryOf(both);
-    CHECK(sb.trackIds.size() == 3 && sb.trackIds[0] == both.tracks[0].id && sb.trackIds[1] == both.tracks[30].id &&
-          sb.trackIds[2] == both.tracks[31].id);
+    CHECK(orch::lockSummaryToJson(sb).dump() == preChangeLockSummary(sb).dump());
     return 0;
 }
 

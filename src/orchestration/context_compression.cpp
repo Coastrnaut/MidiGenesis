@@ -254,11 +254,6 @@ ContextSummary compressContext(const Snapshot& s, const ContextOptions& o) {
         locks["notes"] = ln;
         locks["chords"] = lc;
         locks["sections"] = ls;
-        if (!s.locks.trackIds.empty()) {  // MG-3583: which same-named lane is locked; absent otherwise (bytes unchanged)
-            Json ids = Json::array();
-            for (auto x : s.locks.trackIds) ids.push(static_cast<std::int64_t>(x));
-            locks["track_ids"] = ids;
-        }
         j["locks"] = locks;
         Json feats = Json::array();
         if (detail == ContextDetail::Bars) {

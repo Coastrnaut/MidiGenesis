@@ -16,7 +16,6 @@ namespace {
 std::set<std::string> lockKeys(const orch::LockSummary& l) {
     std::set<std::string> out;
     for (const auto& t : l.tracks) out.insert("track:" + t);
-    for (auto id : l.trackIds) out.insert("track:id:" + std::to_string(id));  // MG-3583
     for (auto n : l.notes) out.insert("note:" + std::to_string(n));
     for (auto c : l.chords) out.insert("chord:" + std::to_string(c));
     for (const auto& s : l.sections) out.insert("section:" + s);

@@ -140,7 +140,10 @@ Result<ChannelPlan> planChannels(const Composition& song, const ChannelPlanOptio
                 done = true;
             }
         }
-        if (!done)  // cannot happen with at most 32 ports per lane count, kept as a guard
+        // Reachable: the song may hold more than 32 lanes (planChannels does not cap the count), so more than 32
+        // drum lanes that cannot share channel 10, or lanes that clash with replayed source routes, can fill every
+        // port; the plan is then refused rather than written wrong.
+        if (!done)
             return Result<ChannelPlan>::fail("export.channels.needs_ports",
                                              "the lanes need more than " + std::to_string(kMaxPlanPorts) + " ports");
     }
