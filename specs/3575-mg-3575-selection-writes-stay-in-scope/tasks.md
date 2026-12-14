@@ -17,7 +17,7 @@
 
 - [ ] T003 [US1] Implement `proposeSelectionRegeneration` in src/generators/scoped_write.cpp: whole bars regenerated on a copy, only new notes with an onset in [start, end) kept through `resolveFreshNotes`, checked with `makeScopedProposal` (scope: one track, the exact ticks)
 - [ ] T004 [US1] Implement `selectionProposalText` in src/generators/scoped_write.cpp: track, selection as bar.beat from 1, bars read, added, removed, left out
-- [ ] T005 [US1] Replace the direct write in `MainWindow::regenerateSelection` with a pending proposal; add `acceptSelectionProposal`, `discardSelectionProposal`, `selectionProposalText` and actions `actionAcceptSelectionProposal`, `actionDiscardSelectionProposal` in src/gui/mainwindow.h and src/gui/mainwindow.cpp
+- [ ] T005 [US1] Replace the direct write in `MainWindow::regenerateSelection` with a pending proposal; add `acceptSelectionProposal`, `discardSelectionProposal`, `selectionProposalText` and the status-bar buttons `acceptSelectionProposal`, `discardSelectionProposal` in src/gui/mainwindow.h and src/gui/mainwindow.cpp
 - [ ] T006 [P] [US1] Write the regeneration cases of tests/core_standalone/selection_scope_check.cpp (half bar, bar-aligned equals whole bars, locked note kept, crossing note kept, planted spill refused) and register `core.selection_scope` in tests/generators/CMakeLists.txt (written, not run; run deferred to the final test run)
 
 ## Phase 4: User Story 2 - An extension adds, it does not erase (P1)

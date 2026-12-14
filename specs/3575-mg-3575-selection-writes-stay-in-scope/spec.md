@@ -26,7 +26,7 @@ Answered with documented, reversible defaults (BUILD-1000 run, no owner question
 - Q: Does the extension still replace the old notes in the selection? → A: No. Its notes are added beside them. A new note that would overlap a kept note of the same pitch is shortened or left out by the existing collision rule (at least 30 ticks kept). A person who wants the old notes gone deletes them by hand, which stays available.
 - Q: Ctrl+R needs whole bars to run the engine. What is written? → A: The engine reads and writes the whole bars on a copy. From that copy only notes that start inside the exact selection are kept, clipped to the selection end; everything else is as before. The proposal shows both ranges: the selection (what may change) and the bars the engine read.
 - Q: What if a result still changes something outside the selection? → A: It is refused with `regen.outside_scope` and the location, and nothing is proposed.
-- Q: How does the person accept or discard? → A: Two commands in the Generate menu: "Accept selection proposal" and "Discard selection proposal". A new proposal replaces a pending one (the old one is discarded).
+- Q: How does the person accept or discard? → A: Two buttons that appear in the status bar while a proposal waits: "Accept proposal" and "Discard proposal" (buttons, not menu commands, so the shared command catalogues need no new rows; the lead may promote them later). A new proposal replaces a pending one (the old one is discarded).
 - Q: What if the song changed after the proposal was made? → A: Accept refuses with `selection.stale` ("the song changed after this proposal was made; nothing was changed. Make a new proposal."), and the proposal is dropped.
 - Q: What does undo after an accept restore? → A: Exactly the song the proposal was made on; accept is one undo step.
 - Q: Locks? → A: Locked tracks are refused before anything is made (`ui.locked`), as today. Locked notes, region locks and locked sections are kept by the scope check; accept rechecks them through the song's approval path.
@@ -85,7 +85,7 @@ A musician runs an enabled extension into a selected range that already has note
 
 - **FR-001**: Regenerate selection MUST NOT change the song; it MUST make a proposal on a copy.
 - **FR-002**: In that proposal only notes of the active track with an onset in the selected ticks [start, end) MAY differ from the song; new notes MUST end by the selection end.
-- **FR-003**: The proposal MUST name the track, the selected range (bar.beat, counted from 1), the bar range the engine read, and how many notes it adds, removes and left out because of locks.
+- **FR-003**: The proposal MUST name the track, the selected range (bar.beat.tick, bar and beat counted from 1), the bar range the engine read, and how many notes it adds, removes and left out because of locks.
 - **FR-004**: Generate with extension MUST NOT change the song; it MUST make a proposal on a copy that keeps every existing note and adds the extension's notes that start in the selection, clipped to its end and passed through the collision rule.
 - **FR-005**: Any proposed change outside the selection, or of protected material, MUST be refused with `regen.outside_scope` or `regen.lock_violation`, and nothing proposed.
 - **FR-006**: Accepting MUST write the proposal as one step through the song's approval path with the base it was made on; a changed song MUST be refused with `selection.stale` and the song left unchanged. Undo after an accept MUST restore exactly the song the proposal was made on.

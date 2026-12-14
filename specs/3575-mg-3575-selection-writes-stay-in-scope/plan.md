@@ -40,7 +40,7 @@ Checked again after the design: no change.
 ```text
 include/midigenesis/generators/scoped_write.h   new: SelectionProposal, proposeSelectionRegeneration, proposeExtensionInsert, selectionProposalText
 src/generators/scoped_write.cpp                 new (globbed source)
-src/gui/mainwindow.h, mainwindow.cpp            pending proposal, accept and discard actions
+src/gui/mainwindow.h, mainwindow.cpp            pending proposal, accept and discard buttons
 tests/core_standalone/selection_scope_check.cpp new
 tests/generators/CMakeLists.txt                 registration of core.selection_scope
 tests/gui/test_studio.cpp                       Ctrl+R and extension cases accept the proposal first

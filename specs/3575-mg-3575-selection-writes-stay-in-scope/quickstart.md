@@ -6,4 +6,4 @@ Compile (BUILD-1000: compile only, through the build token):
 
 At the final test run: `ctest --preset windows-msvc-release -R "^core\.selection_scope$|^gui\.studio"`. Expected: `selection_scope_check: OK`.
 
-By hand in the studio: select half a bar on the lead, press Ctrl+R, see the status line name both ranges, check the song is unchanged, Generate > Accept selection proposal, check only notes in the selection changed, Edit > Undo gives the old song.
+By hand in the studio: select half a bar on the lead, press Ctrl+R, see the status line name both ranges, check the song is unchanged, the Accept proposal button in the status bar, check only notes in the selection changed, Edit > Undo gives the old song.

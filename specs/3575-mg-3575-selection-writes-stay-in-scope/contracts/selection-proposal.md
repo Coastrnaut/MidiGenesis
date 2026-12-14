@@ -12,4 +12,4 @@ std::string selectionProposalText(const Composition& base, const SelectionPropos
 
 Refusals (nothing proposed, `base` untouched): `regen.no_selection` (end <= start), `regen.no_track`, `regen.locked` (locked track, or locks cannot be read, or the region is fully locked), `regen.outside_scope`, `regen.lock_violation`, `extension.empty` (no note left inside the selection), and the `regenerateRegion` errors.
 
-Window actions: `actionRegenerate` (Ctrl+R) and `actionGenerateExtension` make a proposal; `actionAcceptSelectionProposal` and `actionDiscardSelectionProposal` finish it. Accept on a changed song: `selection.stale`, message "the song changed after this proposal was made; nothing was changed. Make a new proposal."
+Window: `actionRegenerate` (Ctrl+R) and `actionGenerateExtension` make a proposal; the status-bar buttons `acceptSelectionProposal` and `discardSelectionProposal` (in the widget `selectionProposalBar`) finish it. Accept on a changed song: `selection.stale`, message "the song changed after this proposal was made; nothing was changed. Make a new proposal."
