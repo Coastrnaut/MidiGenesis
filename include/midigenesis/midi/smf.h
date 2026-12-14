@@ -166,6 +166,14 @@ struct ImportReport {
     bool hasWarning(const std::string& code) const;
 };
 Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& report);
+// MG-3581: import choices. keepEmptyLanes: a named track after the first (the conductor) of a format 1 file that gives no
+// score track becomes an empty lane at its place (instrument and channel of its program change, else of its role mark, else
+// channel 1 instrument 1; role from the role mark, else its name when that is a role name, else drums on channel 10, else
+// other). Off by default, so every existing import stays as it was.
+struct ImportOptions {
+    bool keepEmptyLanes = false;
+};
+Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& report, const ImportOptions& options);
 
 Result<std::vector<std::uint8_t>> readFileBytes(const std::string& path, std::size_t maxBytes = 64u * 1024u * 1024u);
 Status writeFileAtomic(const std::string& path, const std::vector<std::uint8_t>& bytes);

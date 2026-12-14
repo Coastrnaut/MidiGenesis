@@ -176,6 +176,12 @@ Json toJson(const Composition& c) {
         e["muted"] = t.muted;
         e["solo"] = t.solo;
         if (!t.group.empty()) e["group"] = t.group;  // MG-438: absent when unset (existing bytes unchanged)
+        if (t.sourcePort >= 0 && t.sourceChannel >= 0) {  // MG-3582: absent when unset (existing bytes unchanged)
+            Json route = Json::object();
+            route["port"] = t.sourcePort;
+            route["channel"] = t.sourceChannel;
+            e["source"] = route;
+        }
         Json notes = Json::array();
         for (const auto& n : t.notes) {
             // compact positional form: [id,start,duration,pitch,velocity,articulation,locked,motif]
@@ -363,6 +369,17 @@ Result<Composition> compositionFromJson(const Json& raw) {
         tr.solo = t["solo"].asBool();
         tr.group = t["group"].asString();
         if (tr.group.size() > 64) return R::fail("schema.range", "track group longer than 64 bytes");
+        if (t.contains("source")) {  // MG-3582: a source route is both parts or none
+            const Json& route = t["source"];
+            if (!route.isObject() || !route["port"].isInt() || !route["channel"].isInt())
+                return R::fail("schema.range", "track source needs a port and a channel");
+            const auto port = route["port"].asInt();
+            const auto channel = route["channel"].asInt();
+            if (!inRange(port, 0, 255) || !inRange(channel, 0, 15))
+                return R::fail("schema.range", "track source port must be 0..255 and channel 0..15");
+            tr.sourcePort = static_cast<int>(port);
+            tr.sourceChannel = static_cast<int>(channel);
+        }
         for (const auto& n : t["notes"].asArray()) {
             const auto& a = n.asArray();
             if (a.size() < 5) return R::fail("schema.note", "note array too short");
