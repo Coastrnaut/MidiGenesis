@@ -62,7 +62,7 @@
       "entry": "E49",
       "program": "studio",
       "span": "midigenesis_ws studio mgl",
-      "value": "R6-174"
+      "value": "MG-805"
     },
     {
       "command": "mgl repair",
@@ -225,7 +225,7 @@
       "kind": "action",
       "name": "Connect AI",
       "task": "ai_setup",
-      "value": "R6-063"
+      "value": "MG-685"
     },
     {
       "coverage": "none",
@@ -241,7 +241,7 @@
       "kind": "action",
       "name": "Guided export",
       "task": "song",
-      "value": "R6-069"
+      "value": "MG-691"
     },
     {
       "coverage": "studio",
@@ -257,7 +257,7 @@
       "kind": "action",
       "name": "Export production MIDI",
       "task": "song",
-      "value": "R6-069"
+      "value": "MG-691"
     },
     {
       "coverage": "none",
@@ -745,7 +745,7 @@
       "kind": "dialog",
       "name": "Consent",
       "task": "ai_setup",
-      "value": "R6-063"
+      "value": "MG-685"
     },
     {
       "coverage": "planned",
@@ -753,7 +753,7 @@
       "kind": "dialog",
       "name": "Guided export",
       "task": "song",
-      "value": "R6-069"
+      "value": "MG-691"
     },
     {
       "coverage": "none",
@@ -817,7 +817,7 @@
       "kind": "dialog",
       "name": "Payload inspector",
       "task": "ai_setup",
-      "value": "R6-063"
+      "value": "MG-685"
     },
     {
       "coverage": "planned",
@@ -825,7 +825,7 @@
       "kind": "dialog",
       "name": "Provider hand-off",
       "task": "create",
-      "value": "R6-063"
+      "value": "MG-685"
     },
     {
       "coverage": "none",
@@ -849,7 +849,7 @@
       "kind": "dialog",
       "name": "Export evaluation",
       "task": "review",
-      "value": "R6-069"
+      "value": "MG-691"
     },
     {
       "coverage": "planned",
@@ -857,7 +857,7 @@
       "kind": "dialog",
       "name": "Export into",
       "task": "song",
-      "value": "R6-069"
+      "value": "MG-691"
     },
     {
       "coverage": "none",
@@ -873,7 +873,7 @@
       "kind": "dialog",
       "name": "Export preview as MIDI",
       "task": "create",
-      "value": "R6-069"
+      "value": "MG-691"
     },
     {
       "coverage": "planned",
@@ -881,7 +881,7 @@
       "kind": "dialog",
       "name": "Export production MIDI into",
       "task": "song",
-      "value": "R6-069"
+      "value": "MG-691"
     },
     {
       "coverage": "studio",
@@ -897,7 +897,7 @@
       "kind": "dialog",
       "name": "Export song",
       "task": "song",
-      "value": "R6-069"
+      "value": "MG-691"
     },
     {
       "coverage": "none",
@@ -937,7 +937,7 @@
       "kind": "dialog",
       "name": "Load key file",
       "task": "ai_setup",
-      "value": "R6-063"
+      "value": "MG-685"
     },
     {
       "coverage": "none",
@@ -1057,7 +1057,7 @@
       "kind": "dialog",
       "name": "Consent needed",
       "task": "ai_setup",
-      "value": "R6-063"
+      "value": "MG-685"
     },
     {
       "coverage": "none",
@@ -1169,7 +1169,7 @@
       "kind": "dialog",
       "name": "Send again",
       "task": "review",
-      "value": "R6-063"
+      "value": "MG-685"
     },
     {
       "coverage": "none",
@@ -1259,7 +1259,7 @@
       "command": "analyze",
       "coverage": "planned",
       "program": "midigenesis",
-      "value": "R6-069"
+      "value": "MG-691"
     },
     {
       "command": "av",
@@ -1301,7 +1301,7 @@
       "command": "export",
       "coverage": "planned",
       "program": "midigenesis",
-      "value": "R6-069"
+      "value": "MG-691"
     },
     {
       "command": "generate",
@@ -1427,7 +1427,7 @@
       "command": "midi-export",
       "coverage": "planned",
       "program": "midigenesis",
-      "value": "R6-069"
+      "value": "MG-691"
     },
     {
       "command": "pipeline",
@@ -1451,7 +1451,7 @@
       "command": "render",
       "coverage": "planned",
       "program": "midigenesis",
-      "value": "R6-069"
+      "value": "MG-691"
     },
     {
       "command": "reproduce",
@@ -1499,49 +1499,49 @@
       "command": "album add-track",
       "coverage": "planned",
       "program": "midigenesis_ws",
-      "value": "R6-069"
+      "value": "MG-691"
     },
     {
       "command": "album check",
       "coverage": "planned",
       "program": "midigenesis_ws",
-      "value": "R6-069"
+      "value": "MG-691"
     },
     {
       "command": "album export",
       "coverage": "planned",
       "program": "midigenesis_ws",
-      "value": "R6-069"
+      "value": "MG-691"
     },
     {
       "command": "album history",
       "coverage": "planned",
       "program": "midigenesis_ws",
-      "value": "R6-069"
+      "value": "MG-691"
     },
     {
       "command": "album metrics",
       "coverage": "planned",
       "program": "midigenesis_ws",
-      "value": "R6-069"
+      "value": "MG-691"
     },
     {
       "command": "album sequence",
       "coverage": "planned",
       "program": "midigenesis_ws",
-      "value": "R6-069"
+      "value": "MG-691"
     },
     {
       "command": "album set",
       "coverage": "planned",
       "program": "midigenesis_ws",
-      "value": "R6-069"
+      "value": "MG-691"
     },
     {
       "command": "album show",
       "coverage": "planned",
       "program": "midigenesis_ws",
-      "value": "R6-069"
+      "value": "MG-691"
     },
     {
       "command": "backup",
@@ -1571,7 +1571,7 @@
       "command": "export",
       "coverage": "planned",
       "program": "midigenesis_ws",
-      "value": "R6-069"
+      "value": "MG-691"
     },
     {
       "command": "health",
@@ -1783,7 +1783,7 @@
       "coverage": "planned",
       "matched": "evaluate.metrics",
       "tool": "evaluate.metrics",
-      "value": "R6-069"
+      "value": "MG-691"
     },
     {
       "coverage": "mcp",
@@ -1837,25 +1837,25 @@
       "coverage": "planned",
       "matched": "export.*",
       "tool": "export.audio_preview",
-      "value": "R6-069"
+      "value": "MG-691"
     },
     {
       "coverage": "planned",
       "matched": "export.*",
       "tool": "export.lanes",
-      "value": "R6-069"
+      "value": "MG-691"
     },
     {
       "coverage": "planned",
       "matched": "export.*",
       "tool": "export.midi",
-      "value": "R6-069"
+      "value": "MG-691"
     },
     {
       "coverage": "planned",
       "matched": "export.*",
       "tool": "export.musicxml",
-      "value": "R6-069"
+      "value": "MG-691"
     },
     {
       "coverage": "mcp",
@@ -1987,13 +1987,13 @@
       "coverage": "planned",
       "matched": "metrics.*",
       "tool": "metrics.catalog",
-      "value": "R6-069"
+      "value": "MG-691"
     },
     {
       "coverage": "planned",
       "matched": "metrics.*",
       "tool": "metrics.styles",
-      "value": "R6-069"
+      "value": "MG-691"
     },
     {
       "coverage": "studio",
