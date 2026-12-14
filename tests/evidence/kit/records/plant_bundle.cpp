@@ -80,6 +80,8 @@ int main(int argc, char** argv) {
         put(run / "songs.txt", "one song\n");
         put(run / "result.txt", "songs 1\n");
         put(run / "notes.txt", std::string(1500, 'n') + "\n");
+        // bundle write writes into an existing folder (as evidence.py did), so the planted folders are made here
+        fs::create_directories(work / "made");
         bundleWrite(run, work / "made" / "bundle.zip");
         const std::string bundle = readBytes(work / "made" / "bundle.zip").value();
         const std::string manifest = readBytes(work / "made" / "bundle-manifest.json").value();
@@ -124,6 +126,7 @@ int main(int argc, char** argv) {
 
         // A bundle with an entry that has a sealed name, and a folder with one beside it.
         put(run / "holdout-songs.txt", "sealed\n");
+        fs::create_directories(work / "made-sealed");
         bundleWrite(run, work / "made-sealed" / "bundle.zip");
         const std::string withSealed = readBytes(work / "made-sealed" / "bundle.zip").value();
         putParts(work / "sealed", withSealed);
