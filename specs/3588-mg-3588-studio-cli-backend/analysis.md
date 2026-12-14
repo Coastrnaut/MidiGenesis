@@ -57,3 +57,10 @@ tasks T002, T003, T004, T011, T012, T013 follow.
 | R3 | Pending decision | LOW | FR-005 | 95% five-hour default pending owner confirmation | Recorded; only the default value can change |
 
 Metrics after the re-run: 18 FR, 5 SC, 19 tasks, coverage 100%, critical 0, high 0.
+
+## Re-run 2026-12-14 after owner decision 91
+
+Owner decision 91 (relayed by the PM: "yes approve all as recommended") confirms the 95% five-hour pause as the
+default, configurable or set lower, with the 79% weekly stop. The "pending owner confirmation" marks in the
+clarifications, US2-2, FR-005 and the data model were replaced with the decision. Finding R3 is closed. No new
+findings: critical 0, high 0; coverage unchanged (18 FR, 19 tasks, 100%).

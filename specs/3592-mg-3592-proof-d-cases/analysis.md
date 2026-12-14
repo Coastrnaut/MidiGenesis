@@ -36,3 +36,12 @@ removed.
 | P2 | Pending decision | LOW | FR-006, FR-012 | Two owner confirmations pending (95% default; who sends) | Recorded; either answer changes only wording in the protocol and FR-012 |
 
 Coverage unchanged (12 FR, 5 SC, 15 tasks, 100%); critical 0, high 0.
+
+## Re-run 2026-12-14 after owner decision 91
+
+Owner decision 91 (relayed by the PM: "yes approve all as recommended") confirms the 95% default (configurable or set
+lower, with the 79% weekly stop) and that the owner makes the live sends in Studio, or a person the owner names later,
+after the captured checks and with the same preview and consent, while the lead prepares and records. The "pending
+owner confirmation" marks in the clarifications, US2, US2-4, FR-006, FR-012, the plan and protocol task T013 were
+replaced with the decision. Finding P2 is closed. No new findings: critical 0, high 0; coverage unchanged (12 FR,
+15 tasks, 100%).

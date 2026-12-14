@@ -1,7 +1,7 @@
 # Data model: MG-3588
 
 - **CliRouteSettings** (studio settings): `backend` (`claude_code_cli` | other), `model`, `effort`, `pauseLimitPercent`
-  (1..95, default 95, pending owner confirmation; values above 95 refused `cli.settings.pause_limit`), `personalCallCap` (none by default, or >= 1),
+  (1..95, default 95, confirmed in owner decision 91; values above 95 refused `cli.settings.pause_limit`), `personalCallCap` (none by default, or >= 1),
   `personalCallsStarted` (>= 0), `proofRun` (`none` default | `D` | `B` | `E` | `C`), `sizeLimitBytes` (1..400000, default 400000).
 - **CliConsent** (per project): `cliVersion`, `model`, `acceptedAt` (ISO time), `wordingSha256`, `withdrawn` (bool).
 - **UsageReading**: `fiveHourPercent` (0..100), `weeklyPercent` (0..100), `readAt`, `source` (`entered` | reader name).

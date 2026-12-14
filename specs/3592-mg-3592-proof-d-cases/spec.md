@@ -29,7 +29,7 @@ Answered with the recommended option (autonomous run; reversible lead defaults).
 - Q: Do the two proof A round-trip cases count among the 24? → A: No. They are two extra cases (ids ra-035 and ra-002) reported on their own lines after the 24, so the proof D count stays 24 of 24 and the round trip 2 of 2.
 - Q: What does "stale base" mean for Create and Ask? → A: Create: another candidate is applied to the open project while the Create preview is open, so Apply refuses `candidate.stale`. Ask: the song changes while the answer is shown, so the answer is marked "based on an older version" and nothing is written.
 - Q: Who makes the four live sends, and how? → A: The person (the owner, or someone the owner names) in the studio GUI, through the same verb layer and preview the cases use; the lead only prepares the project and sentences and builds the record. No agent session drives a live send.
-- Codex ruling 9ede3ea1b (relayed by the lead, 2026-12-14): (1) self-reported usage readings are acceptable; both values are shown with source and age, valid at most 10 minutes, invalid after any send, checked again at launch; missing readings block the send. (2) The proof budget is one durable 24-send budget across projects and restarts, split D 4, B 6, E 4, C 10 (MG-3588 FR-018); captured cases cost zero; a started send counts even if cancelled; no reset replenishes it. (3) The 95% five-hour pause (configurable lower) and the 79% weekly stop are accepted by Codex; the 95% default is **pending owner confirmation**. (5) Sends are made by the owner or an explicitly named person in the studio, after the captured checks, with the same preview and consent; the lead prepares and records: **pending owner confirmation**. (6) Codex's genre cause check stays outside D: no D task covers it; it uses the existing offline route first, and a separate research item covers only missing brief-to-engine controls.
+- Codex ruling 9ede3ea1b (relayed by the lead, 2026-12-14): (1) self-reported usage readings are acceptable; both values are shown with source and age, valid at most 10 minutes, invalid after any send, checked again at launch; missing readings block the send. (2) The proof budget is one durable 24-send budget across projects and restarts, split D 4, B 6, E 4, C 10 (MG-3588 FR-018); captured cases cost zero; a started send counts even if cancelled; no reset replenishes it. (3) The 95% five-hour pause (configurable lower) and the 79% weekly stop are accepted by Codex; the 95% default is confirmed by the owner (owner decision 91, relayed by the PM: "yes approve all as recommended"). (5) Sends are made by the owner or an explicitly named person in the studio, after the captured checks, with the same preview and consent; the lead prepares and records. Confirmed by the owner (owner decision 91, relayed by the PM: "yes approve all as recommended"): the owner makes the live sends in Studio, or a person the owner names later, after the captured checks and with the same preview and consent; the lead prepares and records. (6) Codex's genre cause check stays outside D: no D task covers it; it uses the existing offline route first, and a separate research item covers only missing brief-to-engine controls.
 - Q: Where does the live evidence go? → A: A run folder out/proof-d/<run-id>/ (gitignored) holding call records, previews, replies and deltas; the summary and file hashes are committed to docs/lab/engineering/reports/proof-d-record.md by a `studio proof-d record` command that reads the project's provider audit; never transcripts, credentials, key or request-log files.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -59,7 +59,7 @@ real call is made.
 
 ### User Story 2 - Four live sends, one per verb (Priority: P1)
 
-After the captured cases pass and the PM GO is recorded, the owner or an explicitly named person (pending owner confirmation) sends one live
+After the captured cases pass and the PM GO is recorded, the owner (or a person the owner names later; owner decision 91) sends one live
 sentence per verb through the studio GUI on the subscription; no agent session drives a send. Each send is previewed, counted, guarded and recorded; the transmitted text and the workspace delta
 are checked against the case expectations for shape.
 
@@ -76,7 +76,7 @@ are checked against the case expectations for shape.
    in the preview), the reply hash, the outcome and the workspace delta.
 3. **Given** a stop rule (scope leak, unknown auth or usage, weekly at or above 79%, a stricter guard), **When** it
    fires, **Then** the protocol stops, the remaining sends are not made, and the record says which rule fired.
-4. **Given** five-hour usage at or above 95% (default pending owner confirmation; or the earlier configured limit), **When** a send is due, **Then** the
+4. **Given** five-hour usage at or above 95% (the default, confirmed in owner decision 91; or the earlier configured limit), **When** a send is due, **Then** the
    protocol pauses and resumes only after a new reading below the limit.
 5. **Given** a failed or cancelled live send that had started, **Then** it is not retried, no API or other provider is
    used, and it still counts against D's share.
@@ -128,7 +128,7 @@ undo, and compare the restored base hash.
   draw only on D's share (4) of the durable 24-send proof budget (MG-3588 FR-018: D 4, B 6, E 4, C 10, across projects
   and restarts, never reset); captured cases cost zero.
 - **FR-006**: The live protocol MUST stop on scope leak, unknown auth or usage, weekly usage at or above 79% or a stricter
-  configured guard, and MUST pause at five-hour usage at or above 95% (default pending owner confirmation) or an earlier configured limit;
+  configured guard, and MUST pause at five-hour usage at or above 95% (the default, configurable or set lower; owner decision 91) or an earlier configured limit;
   readings are shown with source and age, valid at most 10 minutes, invalid after any send and checked again at launch;
   missing readings block the send.
 - **FR-007**: Each live send MUST be recorded with the MG-3588 call record plus the verb, the preview text hash, the
@@ -141,8 +141,8 @@ undo, and compare the restored base hash.
   expected_request.txt; the fake claude MUST refuse a request whose case id does not match.
 - **FR-011**: Stale base MUST mean: Create, Section edit, Global change: the open song changed after the preview, so Apply
   refuses `candidate.stale`; Ask: the answer is marked as based on an older version and nothing is written.
-- **FR-012**: Live sends MUST be made by the owner or an explicitly named person in the studio GUI, after the captured
-  checks, with the same preview and consent (pending owner confirmation); the lead only prepares and records. The live record
+- **FR-012**: Live sends MUST be made by the owner in Studio, or a person the owner names later, after the captured
+  checks and with the same preview and consent (owner decision 91, relayed by the PM: "yes approve all as recommended"); the lead only prepares and records. The live record
   MUST be built by `studio proof-d record` from the project's provider audit into out/proof-d/<run-id>/ with the summary
   and hashes at docs/lab/engineering/reports/proof-d-record.md.
 

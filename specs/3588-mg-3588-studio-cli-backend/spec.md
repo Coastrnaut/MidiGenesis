@@ -32,7 +32,7 @@ Answered with the recommended option (autonomous run; reversible lead defaults, 
 - Q: Where are call records and the raw reply kept? → A: The call record goes to the project's provider audit log (names and hashes only). The raw reply text is kept in the project so the verb can show it, is excluded from the portable archive by default, and is never written to the repository.
 - Codex ruling 9ede3ea1b (relayed by the lead, 2026-12-14), item 1: self-reported readings are acceptable; both values are shown with their source and age, valid for at most 10 minutes, invalid after any send, checked again at launch; missing readings block the send.
 - Codex ruling 9ede3ea1b, item 2: one durable 24-send proof budget across projects and restarts, split D 4, B 6, E 4, C 10; captured cases cost zero; a started send counts even if cancelled; no reset replenishes it. The 24 is a proof-run policy, not a product default: normal studio use keeps the percentage limits plus any lower call cap the person chooses (none by default).
-- Codex ruling 9ede3ea1b, item 3: the 95% five-hour pause (configurable lower) and the 79% weekly stop are accepted by Codex; the 95% default is **pending owner confirmation**.
+- Codex ruling 9ede3ea1b, item 3: the 95% five-hour pause (configurable lower) and the 79% weekly stop are accepted by Codex; the 95% default is confirmed by the owner (owner decision 91, relayed by the PM: "yes approve all as recommended"): 95% is the default, configurable or set lower, with the 79% weekly stop.
 - Q: What is the outbound size limit? → A: 400,000 bytes of user text (configurable lower, not higher); larger requests are refused before the preview with `cli.request_too_large`.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -75,7 +75,7 @@ each limit, and with unknown usage; check the refusal code and that the fake was
 
 1. **Given** usage 40% (5-hour) and 30% (week), **When** a send is prepared, **Then** the preview shows the outbound text
    byte for byte, both usage values with their source and age, the calls left and the model, and Send is enabled.
-2. **Given** 5-hour usage at or above the configured pause limit (default 95%, pending owner confirmation; or a lower
+2. **Given** 5-hour usage at or above the configured pause limit (default 95%, confirmed in owner decision 91; or a lower
    configured value), **When** Send
    is pressed, **Then** the send is paused with `cli.usage.five_hour_pause`, nothing is started, and the preview names the
    limit and the reading.
@@ -148,7 +148,7 @@ records.
   model, the latest 5-hour and weekly usage readings with their source and age, and the calls left (the person's cap if
   set; the proof share in a proof run), and MUST send only on the person's explicit Send.
 - **FR-005**: The usage guard MUST pause a send when the 5-hour reading is at or above the configured pause limit
-  (default 95%, pending owner confirmation; a lower value may be configured, a higher one is refused at configuration
+  (default 95%, confirmed in owner decision 91; a lower value may be configured, a higher one is refused at configuration
   with `cli.settings.pause_limit`), MUST stop the route when the weekly reading is at or above 79%, and MUST refuse when
   either reading is missing, older than 10 minutes or taken before the last send started; the readings MUST be checked
   at Send and again immediately before the program is launched. Codes:

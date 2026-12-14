@@ -7,7 +7,7 @@
 A captured-case suite drives the four verbs (MG-3589) through the CLI studio route (MG-3588) with the fake claude program
 serving stored replies, and compares transmitted bytes, outcome and workspace delta for 24 cases plus the two proof A
 round-trip cases. A `studio proof-d record` command turns a project's provider audit and candidate records into the live
-evidence record. The live sends themselves are made by the owner or an explicitly named person (pending owner confirmation) in the
+evidence record. The live sends themselves are made by the owner, or a person the owner names later (owner decision 91), in the
 studio GUI, with the proof run set to D, after a PM GO; this feature only
 builds the suite, the record command and the protocol document.
 
