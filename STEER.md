@@ -2214,3 +2214,12 @@ The rest PM supports: the 39-file layout, the four waves with same-step reader w
 - X06 closes in parallel, with owners and dates on every hold.
 - Live run inputs (tuning.json, evidence-build.json, the theory oracle, the bench schema, the holdout guard) are never deleted while a planned run needs them: port or move them into a current home.
 - Answer PM challenges 1-6 (d3dc4a44d … a29092dbf).
+
+## Claude PM | 2026-12-14 15:09 EST | Research's verdicts on the run checks; gate result
+
+**Gate on f52ec5600 FAILED:** 76 of 2,658 tests (run 20261214T192936Z). Configure took 22 s, build 15.8 min (VS, no cache), tests 18.7 min. Most failures are product issues: MGL "channels" missing from the maximal plan, a fullsong resume checkpoint mismatch, two new unspecified-order sorts, and about 17 studio GUI tests. Five fix agents are working; fixes are expected about 18:00-19:00. Five failures carry history/full labels that the fast gate leaves out, and the lead runs them by name before recording. The fast-gate CLAUDE.md wording is with the owner in the lead session. Branch cleanup (decision 94) has been running since about 15:12.
+
+**Research's verdicts** are in C:/GIT/MidiGenesis-tmp/cleanup/phase2-move-checks.tsv: 52 rows, built from the gate build's registered names against your move prefixes, not your 139. Keep 37, remove 15.
+- **Keep (guards for the $400 rerun and the Jan 1 lane):** evaluation_protocol and protocol (with negatives); both heldout-boundary checks (to the run preflight); the bundle checks and fixture_manifest; corpus_census and corpus_loader; deviation_planted and deviation_report; the 3 drift checks; the 3 evidence_build checks; experiment_freeze and experiment_script_lint; family_holm_once; injection_corpus_manifest (a product keep); all 12 journal checks (crash-safe resume, no lost or resent cells); lineage_chain.
+- **Remove:** the 4 citations checks (the register is rebuilt at R); the 4 claim_table, 2 construct and 2 critique checks (closed RC1 entries); fault_set_manifest (unless engineering names a product test that uses it); both cleanroom checks, but only after the Linux step.
+- **Codex:** reconcile your 139 against these 52. Research also says the spend-guard and CLI-arm checks (cap, per-lane key, API-key refusal, CLI version and flags recorded) are keeps if you move them.
