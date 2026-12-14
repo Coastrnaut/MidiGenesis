@@ -6,6 +6,8 @@
 //           safe document channels kept, source routes replayed and saved only when set.
 //   MG-3583 independent lane locks: one of two same-named lanes locked by ID, edits checked per lane, the lock summary
 //           names shared-name lanes by ID (only then), locks kept through reopen and per-port songs.
+//   MG-3584 the 32-lane round trip: one song through declare, edit, lock, reopen, lock check, channel plan, per-port songs,
+//           MIDI write, read and import, keeping IDs, names, empty lanes and locks wherever they exist.
 #include "mg_test_main.h"
 #include <algorithm>
 #include <cstdio>
@@ -543,6 +545,117 @@ int mg3583ReopenAndExport() {
     return 0;
 }
 
+// MG-3584: lane 1 "Kit" (drums), lanes 2..32 melodic with instrument = lane number; lane 2 "Bass", lanes 3/4 "Guitar",
+// lanes 31/32 "Horn", lanes 6 and 20 empty, lane 10 with a bend; every other lane one note.
+Composition roundTripSong() {
+    Composition c;
+    c.title = "round trip 32";
+    std::vector<LaneSpec> specs;
+    for (int k = 1; k <= 32; ++k) {
+        std::string name = "Lane " + std::to_string(k);
+        TrackRole role = TrackRole::Other;
+        if (k == 1) { name = "Kit"; role = TrackRole::Drums; }
+        if (k == 2) { name = "Bass"; role = TrackRole::Bass; }
+        if (k == 3 || k == 4) name = "Guitar";
+        if (k == 31 || k == 32) name = "Horn";
+        specs.push_back({name, role, k == 1 ? 0 : k});
+    }
+    if (!declareLanes(c, specs).ok()) return c;
+    for (std::size_t i = 0; i < c.tracks.size(); ++i) {
+        if (i == 5 || i == 19) continue;
+        c.tracks[i].notes.push_back(note(c, 0, kBar / 2, i == 0 ? 36 : 40 + static_cast<int>(i)));
+    }
+    c.tracks[9].controls.push_back({0, ControlType::PitchBend, 0, 2048});
+    return c;
+}
+
+struct LaneState {
+    StableId id;
+    std::string name;
+    bool empty;
+    bool locked;
+    bool operator==(const LaneState&) const = default;
+};
+
+std::vector<LaneState> snapshotOf(const std::vector<Track>& tracks) {
+    std::vector<LaneState> out;
+    for (const auto& t : tracks) out.push_back({t.id, t.name, t.notes.empty(), t.locked});
+    return out;
+}
+
+int mg3584RoundTrip() {
+    using namespace mg::exporter;
+    // 1 declare
+    Composition song = roundTripSong();
+    CHECK(song.tracks.size() == 32);
+    const StableId horn31 = song.tracks[30].id, horn32 = song.tracks[31].id;
+    // 2 edit lane 31 by ID
+    auto at31 = findLane(song, "id:" + std::to_string(horn31));
+    CHECK(at31.ok() && at31.value() == 30);
+    const auto beforeEdit = snapshotOf(song.tracks);
+    song.tracks[at31.value()].notes.push_back(note(song, kBar, kBar / 2, 90));
+    CHECK(snapshotOf(song.tracks) == beforeEdit);
+    // 3 lock lane 32 by ID and lane 2 by its unique name
+    CHECK(setLaneLock(song, "id:" + std::to_string(horn32), true).ok());
+    CHECK(setLaneLock(song, "Bass", true).ok());
+    CHECK(!setLaneLock(song, "Horn", true).ok());
+    std::vector<LaneState> expected = snapshotOf(song.tracks);
+    int lockedCount = 0;
+    for (const auto& l : expected) lockedCount += l.locked ? 1 : 0;
+    CHECK(lockedCount == 2 && expected[1].locked && expected[31].locked);
+    CHECK(expected[5].empty && expected[19].empty);
+    // 4 save and reopen
+    auto reopened = compositionFromJson(toJson(song));
+    CHECK(reopened.ok());
+    const Composition& back = reopened.value();
+    CHECK(snapshotOf(back.tracks) == expected);
+    CHECK(back.tracks[9].controls == song.tracks[9].controls);
+    // 5 the lock check on the reopened song: lane 31 may change, lane 32 may not
+    Composition edit31 = back;
+    edit31.tracks[30].notes[0].velocity = 40;
+    CHECK(orch::checkLocksBeforeSaving(back, edit31).ok());
+    Composition edit32 = back;
+    edit32.tracks[31].notes[0].velocity = 40;
+    auto refused = orch::checkLocksBeforeSaving(back, edit32);
+    CHECK(!refused.ok() && contains(refused.error().message, "'Horn' (id " + std::to_string(horn32) + ")"));
+    // 6 channel plan: 2 ports refused, 3 ports give 16, 15 and 1 lanes in song order with every ID, name, emptiness and lock
+    auto twoPorts = planChannels(back, {2, false});
+    CHECK(!twoPorts.ok() && twoPorts.error().code == "export.channels.needs_ports");
+    auto plan = planChannels(back, {3, false});
+    CHECK(plan.ok() && plan.value().ports == 3 && plan.value().shares.empty());
+    const auto ports = portSongs(back, plan.value());
+    CHECK(ports.size() == 3);
+    CHECK(ports[0].tracks.size() == 16 && ports[1].tracks.size() == 15 && ports[2].tracks.size() == 1);
+    std::vector<Track> joined;
+    for (const auto& p : ports) joined.insert(joined.end(), p.tracks.begin(), p.tracks.end());
+    CHECK(snapshotOf(joined) == expected);
+    // 7 and 8: write, read and import each port file with empty lanes kept
+    std::vector<Track> imported;
+    for (const auto& p : ports) {
+        auto file = midi::readSmf(midi::writeSmf(midi::compositionToSmf(p)));
+        CHECK(file.ok());
+        CHECK(file.value().tracks.size() == p.tracks.size() + 1);
+        midi::ImportReport report;
+        midi::ImportOptions keep;
+        keep.keepEmptyLanes = true;
+        auto in = midi::smfToComposition(file.value(), report, keep);
+        CHECK(in.ok());
+        imported.insert(imported.end(), in.value().tracks.begin(), in.value().tracks.end());
+    }
+    CHECK(imported.size() == 32);
+    for (std::size_t i = 0; i < 32; ++i) {
+        CHECK(imported[i].name == expected[i].name);
+        CHECK(imported[i].notes.empty() == expected[i].empty);
+    }
+    bool bendKept = false;
+    for (const auto& ev : imported[9].controls)
+        if (ev.type == ControlType::PitchBend && ev.tick == 0 && ev.b == 2048) bendKept = true;
+    CHECK(bendKept);
+    // the MIDI reader limit stays 256 tracks
+    CHECK(midi::ReadLimits{}.maxTracks == 256);
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN(lanes_check) {
@@ -557,6 +670,7 @@ MG_TEST_MAIN(lanes_check) {
     if (mg3583LockOne() != 0) return 1;
     if (mg3583Summary() != 0) return 1;
     if (mg3583ReopenAndExport() != 0) return 1;
+    if (mg3584RoundTrip() != 0) return 1;
     std::printf("lanes_check: OK\n");
     return 0;
 }
