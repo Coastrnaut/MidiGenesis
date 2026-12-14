@@ -522,7 +522,7 @@ void registerInspectionTools(ToolRegistry& r) {
             "Lists the notes of one track that start inside an optional 1-based inclusive bar range, ordered by start then pitch, "
             "with id, ticks, 1-based bar, tick in bar, pitch, velocity, articulation and lock flag; paged (at most 500 per page). "
             "Read only.",
-            targetSchema({{"track", stringSchema(1, 64, "track name as in score.summary")}, {"from_bar", barSchema("first bar")},
+            targetSchema({{"track", stringSchema(1, 64, "track name as in score.summary, or id:<n> when names repeat")}, {"from_bar", barSchema("first bar")},
                           {"to_bar", barSchema("last bar")}, {"offset", offset}, {"limit", limitSchema(kNotesMax, kNotesDefault)}},
                          {"track"}),
             pageOut(R"({"type":"object","required":["id","start","duration","end","bar","tick_in_bar","pitch","velocity","articulation","locked"],"properties":{

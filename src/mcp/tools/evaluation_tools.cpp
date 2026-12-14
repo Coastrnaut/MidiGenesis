@@ -687,7 +687,7 @@ void registerEvaluationTools(ToolRegistry& r) {
     mschema["properties"]["offset"] = offsetSchema();
     mschema["properties"]["limit"] = limitSchema(200, 50);
     // MG-627: scope and compact output
-    mschema["properties"]["track"] = stringSchema(1, 64, "measure only this track (name as in score.summary)");
+    mschema["properties"]["track"] = stringSchema(1, 64, "measure only this track (name as in score.summary, or id:<n> when names repeat)");
     mschema["properties"]["section"] = stringSchema(1, 64, "measure only notes starting in this section (label as in score.sections)");
     mschema["properties"]["from_bar"] = intSchema(1, 100000, "first bar of the measured region (1-based score bars as in score.notes)");
     mschema["properties"]["to_bar"] = intSchema(1, 100000, "last bar of the measured region (1-based, inclusive)");
@@ -697,7 +697,7 @@ void registerEvaluationTools(ToolRegistry& r) {
                         "family or ids): value (omitted when unknown, never zero), raw value, units, confidence, explanation, what a higher "
                         "value means and the advisory range; with a style, whether the value lies below, within or above the calibrated "
                         "or advisory band (a degenerate calibrated band, band_degenerate, is read against the advisory range; see metrics.styles). "
-                        "Optional scope: track (name) and section or from_bar/to_bar measure only those notes (scope in the result). "
+                        "Optional scope: track (name, or id:<n> for a repeated name) and section or from_bar/to_bar measure only those notes (scope in the result). "
                         "compact keeps id, value, confidence, unknown and the fit (descriptors, prose and, with a style, the advisory range "
                         "are omitted).") + measuring,
             std::move(mschema),

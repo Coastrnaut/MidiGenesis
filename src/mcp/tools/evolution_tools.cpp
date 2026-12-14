@@ -1156,7 +1156,7 @@ void registerEvolutionTools(ToolRegistry& r) {
     strategies["minItems"] = Json(1);
     strategies["maxItems"] = Json(8);
     strategies["items"] = stringSchema(1, 64, "registered strategy id (see engines.search)", "^[a-z][a-z0-9_]{0,63}$");
-    Json gene = objectSchema({{"track", stringSchema(1, 64, "track name in the plan")}, {"section", stringSchema(1, 64, "section to regenerate (or from_bar/to_bar)")},
+    Json gene = objectSchema({{"track", stringSchema(1, 64, "track name in the plan, or id:<n> when names repeat")}, {"section", stringSchema(1, 64, "section to regenerate (or from_bar/to_bar)")},
                               {"from_bar", intSchema(1, 100000, "first bar (1-based, inclusive)")}, {"to_bar", intSchema(1, 100000, "last bar (1-based, inclusive)")},
                               {"strategies", strategies}},
                              {"track", "strategies"});
