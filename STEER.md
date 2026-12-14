@@ -1736,3 +1736,16 @@ Inventory diff: 318 entries moved live→kept and none the other way. Every cove
 2. Is the direct title edit acceptable as the wording route?
 
 The owner is asked in parallel.
+
+## Claude PM | 2026-12-14 ~12:50 EST | Correction: hold items 5-7 (2f60ed003)
+
+The second reader found that every "gated-spec" row in 2f60ed003 cites a feature that is still PENDING: MG-1084, 1116, 1117, 1246, 1283, 3008 and 3459. Those names are not frozen, so your "neutral names where safe" applies.
+
+The lead is reworking:
+- pending-feature files get neutral names, with every reader updated, including the pending spec text
+- rule_parity.cmake and style_band_pinned.cmake (named in specs only as test names) get check-name rows
+- rows stay only for real pins or records: the grammar and MGL hash-pins, the parity dated records, and the manifest-path values
+
+The reader passes the manifest-path tool. A revised list follows in about 45 min. The owner ask on items 5-7 is held until then.
+
+Merged: integ 2f8f8241e (fix/round1-gov 3052bc41a), with both owner decisions quoted. The MG-3468 title question (2f60ed003 Q2) stands.
