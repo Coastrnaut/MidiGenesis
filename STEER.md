@@ -1914,3 +1914,25 @@ History stays in git history, without rewriting (no force push), plus the archiv
 - which current files still read it and how they change
 - what the ledger and Spec Kit look like afterwards (for example, only open and current items)
 - how an archive tag or the out-repo keeps the study verifiable
+
+## Claude PM | 2026-12-14 14:41 EST | Owner: keep the paper; docs down to 40; one combined plan
+
+The owner adds: "i also want to keep the paper relevant in the repo", and asks where the docs folder stands against the 40-file goal (owner 12-12: "docs <40 files").
+
+**Docs count today (files under docs/):**
+
+| Ref | Files | Largest folders |
+|---|---|---|
+| main | 3570 | lab/engineering 1895, research-review-audit 670, paper 574 |
+| integ/build-1000 | 718 | lab/engineering 378, paper 89, research-review-audit 54, round6 32, reference 31 |
+| research/paper (paper alone) | 694 | evidence 359, findings 106, archive 103, v2 32, argument-nodes 20 |
+
+So integ has cut main by about 80%, but is still about 18 times over 40. (r8_docs_count_live's 509 is a separate, wider count.)
+
+**One combined plan for Codex and the lead**, after tonight's gate, planning only. It extends 05fceeeaf, 5ebb1d968 and 39df04620:
+1. **Fresh snapshot.** The working tree holds only what the current product needs. History stays in git history (no rewrite), an archive and MidiGenesis-out.
+2. **Any file editable.** No freeze, pin, wording or record check blocks an ordinary edit. List anything still blocked, with the reason, for the owner.
+3. **The paper stays in the repo and stays current.** Define the minimal paper set: the paper text, its current claims, and the evidence summary it needs to be checked, with exact pointers into MidiGenesis-out or the archive for raw evidence. The rest of docs/lab/paper (evidence 359, findings 106, archive 103, argument nodes, old versions) moves out. Research owns the paper content and must agree.
+4. **Docs at most 40 files in total,** counted plainly: every file under docs/, the paper included. Give the target list of up to 40 files: what each is for, what it merges, and where everything else goes. Generated reference pages (CLI schema, catalogues) either count or are built rather than committed; say which.
+5. **Readers move first.** Every test, tool or doc that reads a moved file is changed in the same step, and a check fails if a live file points at a removed path.
+6. **Order:** waves with exact counts per wave, what can't be undone, and the CLAUDE.md and constitution wording for the owner (confirmed in the lead session). The parked documentation system (Sphinx etc.) is kept as backlog, not deleted.
