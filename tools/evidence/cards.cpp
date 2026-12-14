@@ -544,6 +544,12 @@ Json validityFold(const fs::path& root, const fs::path& studio) {
         } else if (!why && !pyEqual(row["result_sha256"], optStr(disk))) {
             why = "result.json sha256 " + disk.value_or("None") + " differs from the registry's " + pyStr(row["result_sha256"]);
         }
+        // Fix round 1 (second reader L1): an outcome that is not a string (JSON null, a missing key, or a result.json that
+        // is not an object) is refused; it would otherwise fold as "folded" with no metric cells.
+        if (!why && !(resOpt && resOpt->isObject() && (*resOpt)["outcome"].isString()))
+            why = "result.json outcome " +
+                  (resOpt && resOpt->isObject() ? pyReprAll((*resOpt)["outcome"]) : std::string("missing (not an object)")) +
+                  " is not a string";
         // Fix round 1 (research ruling 255, second reader M1): only an explicit "outcome": "not_run" string in result.json
         // (such as the RC1 E44 record of the owner's 12-12 decision) folds as not run, and only once the registry has no
         // problem for the entry and the committed results/registry.json holds this very result.json (same sha256). A null
