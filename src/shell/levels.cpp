@@ -95,7 +95,7 @@ const std::vector<std::string_view>& catalogueItems() {
         "action:actionBackupStatus", "action:actionQuit", "action:actionUndo", "action:actionRedo",
         "action:actionRetrySave", "action:actionSaveRecoveryCopy", "action:actionSwitchBranch",
         "action:actionRestoreVersion", "action:actionMergeFromBranch", "action:actionPromoteCandidate",
-        "action:actionCandidateDecisions", "action:actionSearchHistory", "action:actionCompose",
+        "action:actionCandidateDecisions", "action:actionSearchHistory", "action:actionSongTuning", "action:actionCompose",
         "action:actionRegenerate", "action:actionMakeVariations", "action:actionExtensions",
         "action:actionTranscriptControls", "action:actionGenerateExtension", "action:actionStorageCleanup",
         "action:actionRegisterPlanner",
