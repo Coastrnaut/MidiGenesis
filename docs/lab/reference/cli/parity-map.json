@@ -356,7 +356,7 @@
           "file": "src/gui/mainwindow.cpp",
           "calls": [
             "exporter::makeVariation(",
-            "edit::regenerateRegion("
+            "edit::proposeSelectionRegeneration("
           ]
         }
       ],
@@ -757,6 +757,28 @@
         }
       ]
     },
+    "album lanes": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_album_export.cpp",
+          "calls": [
+            "exporter::shippedLayout("
+          ]
+        }
+      ]
+    },
+    "album export-lanes": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_album_export.cpp",
+          "calls": [
+            "exporter::buildLaneAlbum("
+          ]
+        }
+      ]
+    },
     "auto run": {
       "kind": "cli_only",
       "cli": [
@@ -1122,6 +1144,39 @@
           "file": "src/cli/studio/studio_edit.cpp",
           "calls": [
             "inv.service.commit("
+          ]
+        }
+      ]
+    },
+    "edit tuning": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_edit.cpp",
+          "calls": [
+            "theory::setSongTuning("
+          ]
+        }
+      ]
+    },
+    "part add": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_part.cpp",
+          "calls": [
+            "arrange::composeNewPart("
+          ]
+        }
+      ]
+    },
+    "part alternatives": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_part.cpp",
+          "calls": [
+            "arrange::composeAlternatives("
           ]
         }
       ]
@@ -2140,7 +2195,7 @@
         {
           "file": "src/gui/mainwindow.cpp",
           "calls": [
-            "edit::regenerateRegion("
+            "edit::proposeSelectionRegeneration("
           ]
         }
       ],
