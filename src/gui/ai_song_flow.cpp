@@ -498,6 +498,7 @@ AiSongFlowPanel::AiSongFlowPanel(AiSongFlow* flow, QWidget* parent) : QWidget(pa
     layers_ = new QSpinBox(layersRow_);
     layers_->setObjectName(QStringLiteral("aiSongLayers"));
     layers_->setAccessibleName(tr("Number of layers of the AI song, drums included"));
+    layers_->setAccessibleDescription(tr("How many tracks the AI song has, drums included. Not set: the AI decides."));
     layers_->setRange(orch::kMinSongLayers - 1, orch::kMaxSongLayers);
     layers_->setSpecialValueText(tr("Not set"));
     layersLabel->setBuddy(layers_);
