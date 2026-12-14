@@ -141,14 +141,26 @@ one answer.
   its reason and expected effect.
 - **FR-004**: Version 1 MUST name exactly these variants: `funk.n_bracket_chord/1`, `funk.m_mark_after_length/1`,
   `funk.drum_o/1`; and these normalisations: `text.trailing_space/1`, `text.inner_space/1`. Rules version string:
-  `mgchart-format/1`.
+  `mgchart-format/1`. Canonical forms:
+
+  | Rule | Old | New | Kind |
+  |---|---|---|---|
+  | `funk.n_bracket_chord/1` | `[E3 A3 C#4]` inside an `N` line | `E3,A3,C#4` | variant |
+  | `funk.m_mark_after_length/1` | `A4 4\` in an `M` line (marks after the length) | `A4\ 4` (marks on the note) | variant; on a bracketed chord token (`[A4 C5] 4\`) a proposal, because the builder drops that mark |
+  | `funk.drum_o/1` | `O` in a funk drum row | unchanged | kept |
+  | `text.trailing_space/1` | spaces or tabs at the end of a statement line | removed | normalisation |
+  | `text.inner_space/1` | a run of spaces or tabs between words of a statement | one space | normalisation |
+
+  The three `funk.*` rules apply only when the dialect is `funk`; in the industrial dialect only the two `text.*`
+  rules apply, and the older industrial `PART` form is left as written.
 - **FR-005**: The formatted text MUST expand to a score equal to the source's under design v2 equality (lanes in
   order including empty lanes, every note's ticks, pitch and velocity after swing and seeded timing, controller and
   bend order, tempo in microseconds, metre and section boundaries) and with the same event IDs; a change that breaks
   this MUST be demoted to a proposal (`expansion_changed`) and left out.
 - **FR-006**: A reading whose canonical form would change a bend, a note length or any other expanded event MUST be
   reported as a proposal and never applied.
-- **FR-007**: Untouched bytes MUST stay identical, including comments, blank lines and each line's ending; formatting
+- **FR-007**: Only bytes inside a statement's span (MG-3570 `statementSpan`) may change; comment lines, code fences,
+  blank lines, each line's ending and the header title text MUST stay identical; formatting
   the formatted text again MUST give no changes (idempotent).
 - **FR-008**: Both dialects MUST keep being read exactly as today (MG-3570..3572 unchanged); the preview adds no new
   grammar and refuses nothing the reader accepts.
@@ -174,11 +186,14 @@ one answer.
 
 - **SC-001**: On every chart of the MG-3574 corpus that builds (both dialects), the preview's formatted text expands
   identically to the source (0 mismatches) and leaves the source bytes unchanged (input hash equal before and after).
+  Charts that are refused are counted and reported per dialect beside the total, never dropped from the denominator.
 - **SC-002**: Formatting the formatted text gives 0 changes on every corpus chart.
 - **SC-003**: Each of the three funk variants and the two normalisations is found at its known line and span in its
   fixture, with 0 extra changes on a canonical control chart.
 - **SC-004**: The proposal fixture (`[A4 C5] 4\`) yields exactly one proposal and 0 applied changes on that line.
 - **SC-005**: Core, CLI and MCP outputs are byte-identical JSON for the five fixtures.
+- **SC-006**: One preview of any corpus chart finishes in under 1 second on the record machine, measured in the corpus
+  run (the slowest chart and its time are reported).
 
 ## Assumptions
 

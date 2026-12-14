@@ -33,7 +33,7 @@ and an MCP case in their existing suites; fixtures are small inline texts in the
 
 **Project Type**: library function plus CLI and MCP surfaces.
 
-**Performance Goals**: one preview of a corpus chart in under 1 s on the record machine (two expansions plus one
+**Performance Goals**: SC-006, one preview of a corpus chart in under 1 s on the record machine (two expansions plus one
 per demoted change at worst; measured in the corpus test, not assumed).
 
 **Constraints**: offline, deterministic, Qt-free core; no write effect on any surface.
