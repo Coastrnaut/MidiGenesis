@@ -53,6 +53,8 @@ The engineer runs the corpus over a manifest and gets the parity table of MG-357
 - A path argument or a manifest path that names a holdout folder: refused before anything is read.
 - The manifest output exists and `--overwrite` is absent: refused, nothing written.
 - A reply folder name with two digits (the industrial factory's first fourteen songs, `01`..`14`): used when the three-digit name is absent.
+- The delivered or replies folder is missing or unreadable: refused with `studio.io.chart` (exit 3), nothing written; a missing reply inside a readable replies folder is not an error (the fallback of FR-004 applies).
+- A manifest with a header and no rows: the corpus run writes the header only, totals are all zero and the outcome is `mismatch`, because nothing was proven.
 - The same delivered folder tree read twice: identical manifests (rows sorted by song number).
 - The factory still writing songs: the commands only read; running over the corpus waits for the factory to stop (operator rule, not a product check).
 
@@ -68,7 +70,7 @@ The engineer runs the corpus over a manifest and gets the parity table of MG-357
 - **FR-006**: Numbered folders with zero or several MIDI files MUST be listed in the command result as skipped, with the reason, and never written as rows.
 - **FR-007**: `studio chart corpus` MUST take one or more manifests and `--out` and write the parity table (MG-3572 columns, same order) followed by `raw_from`, `raw_first_pass` (`yes` | `no` | `stopped` | empty when the raw reply is missing) and `raw_first_pass_cause`.
 - **FR-008**: Raw first pass MUST equal the parity match when the raw reply's bytes equal the effective source's bytes; otherwise the raw reply (`reply.txt` exactly as received, never the joined or repaired text) MUST be rebuilt alone and compared canonically with the delivered MIDI.
-- **FR-009**: Totals MUST count every row once as matched (exact canonical match), mismatched (both sides read, music differs) or failed (anything else), plus the raw first-pass yes count, per dialect and overall; a documented cause never makes a row matched. The run's outcome is `match` only when every row matched, else `mismatch`, with exit 0 either way.
+- **FR-009**: Totals MUST count every row once as matched (exact canonical match), mismatched (both sides read, music differs) or failed (anything else), plus the raw first-pass yes count, per dialect and overall; a documented cause never makes a row matched. The run's outcome is `match` only when there is at least one row and every row matched, else `mismatch`, with exit 0 either way.
 - **FR-010**: Every path argument and the manifest's paths MUST pass the holdout guard; a holdout path is refused (exit 7) before any file is read.
 - **FR-011**: Both commands read only; they write nothing but `--out`, refuse an existing `--out` without `--overwrite`, and make no network or AI call.
 - **FR-012**: The run order for the proof is industrial 035 and funk 002 first, then all 400, only after the factory processes have stopped and the 5-hour window has reset (operator procedure, recorded in quickstart).
