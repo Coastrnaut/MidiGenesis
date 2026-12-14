@@ -4,7 +4,9 @@
 # moved out of docs/ (git show <rev>:<old path> | sha256sum at 1334e4b3b); they are never read from
 # resources/MANIFEST.json. Each moved file, with CRLF folded to LF, must still have its digest.
 # Re-pinned since the move (lead ruling, fix round 1, 2026-12-14): resources/ux/ia-catalogue.json gained the item for
-# MG-3549's Edit > Tuning menu action (action:actionSongTuning); its digest is that of the file with the item.
+# MG-3549's Edit > Tuning menu action (action:actionSongTuning); its digest is that of the file with the item. The
+# determinism pin keeps the earlier version's value (the catalogue as moved, before that item):
+#   36b37f3f5d6bccea52753a4b85a8aa7f0d2e36564c2974a20dd590970a34df81
 # Then the sources the product configure generated (GEN) must embed exactly the working-copy bytes of each file, with the icons in file-name
 # order. Reads files only.
 cmake_minimum_required(VERSION 3.25)
