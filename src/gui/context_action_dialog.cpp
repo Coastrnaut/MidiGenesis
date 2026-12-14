@@ -119,6 +119,17 @@ ContextActionDialog::ContextActionDialog(ws::WorkspaceService& song, QString bra
     connect(seed_, &QSpinBox::valueChanged, this, again);
     connect(editKind_, &QComboBox::currentIndexChanged, this, again);
     connect(amount_, &QSpinBox::valueChanged, this, again);
+    // MG-3551 FR-006 (amendment 001): with no words of the person, the provider route starts from the default instruction
+    // in the words box; the person reads it and sends it. Nothing is sent here.
+    auto prefill = [this] {
+        if (!words_->toPlainText().isEmpty() || route_->currentData().toInt() != int(ContextRoute::Provider)) return;
+        auto snap = song_->snapshot(branch_.toStdString());
+        if (!snap.ok()) return;
+        auto words = suggestedContextWords(snap.value().envelope.score, base_);
+        if (words.ok()) words_->setPlainText(QString::fromStdString(words.value()));
+    };
+    prefill();
+    connect(route_, &QComboBox::currentIndexChanged, this, prefill);
     connect(route_, &QComboBox::currentIndexChanged, this, again);
     connect(words_, &QPlainTextEdit::textChanged, this, again);
     resize(560, 520);

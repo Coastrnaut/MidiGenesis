@@ -1401,7 +1401,7 @@
     {
       "path": "tests/cli/studio/album_export/r6_studio_analyze_composite.cmake",
       "class": "determinism",
-      "count": 10,
+      "count": 11,
       "values": [
         "0875593e7561f22de9a37036d4aa2baa547f754d5217e0e70e09ba6df6c9a4f3",
         "0aaaffca5c203270f2ab7a577e0639955f0f95874a4892fa3865c7fdef649622",
@@ -1412,7 +1412,8 @@
         "555570e8933e01fb6575f737eefea31850b69b723bb46f6a78013abb88669ca0",
         "ab6860d31a23047e056441f4534cf3f4a0de26250598e5892de7a7d83bbbc06d",
         "ac3b8ae3c96e9c396b7ba9108fe9d0d4afe69ad584204fbc72c22f78e520c9d6",
-        "c3c6fe46b7158aacfb77c5410ea7081be1194f8e76efaadffdf8492bc28028c8"
+        "c3c6fe46b7158aacfb77c5410ea7081be1194f8e76efaadffdf8492bc28028c8",
+        "e98fffbb29e9584d569bab03fab89d53a46d4d0c86a0071b9ed9286e5f33a053"
       ],
       "why": "MG-895: studio analyze report bytes (baseline and --all) and legacy midigenesis analyze output, taken from the build before MG-895; must stay byte-exact without --composite"
     },

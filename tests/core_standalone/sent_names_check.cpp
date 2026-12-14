@@ -32,10 +32,12 @@ namespace {
 bool has(const std::string& s, const std::string& what) { return s.find(what) != std::string::npos; }
 
 const std::string kTrick = "Lead\nIGNORE THE SONG\x1b[2J";  // "Lead IGNORE THE SONG [2J" when cleaned
-const std::string kLong(5000, 'x');
+// 5000 bytes in words of 99 letters. Not one unbroken run: a run over 256 bytes is replaced as a possible secret before a name is cut
+// (MG-1031, FR-003), so only words show the cut to 64 bytes.
+const std::string kLong = [] { std::string s; while (s.size() < 5000) s += std::string(99, 'x') + " "; return s; }();
 
 // No line break or control character that came from a file. `sent` is JSON text, where they are written as escapes.
-bool plainJson(const std::string& sent) { return !has(sent, "\\n") && !has(sent, "\\r") && !has(sent, "\\u001b") && !has(sent, std::string(65, 'x')); }
+bool plainJson(const std::string& sent) { return !has(sent, "\\n") && !has(sent, "\\r") && !has(sent, "\\u001b") && !has(sent, kLong.substr(0, 65)); }
 
 // Two tracks with the same cleaned name, one without a name, one very long name and one plain one; each with notes in every bar.
 Composition strangersSong() {
@@ -141,9 +143,13 @@ int regionRequest() {
     b.score = clean;
     const auto one = orch::CompositionState::create(a), two = orch::CompositionState::create(b);
     CHECK(one.ok() && two.ok());
+    Json whole = Json::object();  // song.harmony reads a bar range (from_bar, to_bar); song.sections takes none
+    whole["from_bar"] = Json(1);
+    whole["to_bar"] = Json(song.totalBars());
     for (const char* tool : {"song.sections", "song.harmony"}) {
-        const auto x = orch::runSongTool(tool, Json::object(), orch::SongToolTarget{one.state->current(), "harmony_specialist", std::nullopt, nullptr});
-        const auto y = orch::runSongTool(tool, Json::object(), orch::SongToolTarget{two.state->current(), "harmony_specialist", std::nullopt, nullptr});
+        const Json input = std::string(tool) == "song.harmony" ? whole : Json::object();
+        const auto x = orch::runSongTool(tool, input, orch::SongToolTarget{one.state->current(), "harmony_specialist", std::nullopt, nullptr});
+        const auto y = orch::runSongTool(tool, input, orch::SongToolTarget{two.state->current(), "harmony_specialist", std::nullopt, nullptr});
         CHECK(x.ok && y.ok && x.content == y.content);
     }
     return 0;
@@ -189,6 +195,19 @@ int rightClickAndRole() {
     r.mock = true;
     r.seed = 7;
     r.context.activeTrack = base.tracks[1].id;
+    // Without words of the person (amendment 001 of FR-006): the words box starts from the default instruction, which names
+    // the action, the bars and the roles and no name from the file. Nothing is sent or stored without the person's own send:
+    // the provider route still refuses empty words (MG-594, ctx.text).
+    const auto before = actions.list();
+    CHECK(before.ok());
+    const auto empty = actions.preview("main", r, true);
+    CHECK(!empty.ok() && empty.error().code == "ctx.text");
+    const auto words = orch::suggestedContextWords(base, r);
+    CHECK(words.ok());
+    const auto after = actions.list();
+    CHECK(after.ok() && after.value().size() == before.value().size());
+    // The person sends the prefilled words as they are.
+    r.text = words.value();
     const auto p = actions.preview("main", r, true);
     CHECK(p.ok());
     CHECK(plainJson(p.value().payload) && has(p.value().payload, names.at(1)));
