@@ -525,12 +525,7 @@ Json validityFold(const fs::path& root, const fs::path& studio) {
         const Json row = rows.count(eid) ? rows[eid] : Json::object();
         const fs::path folder = e ? root / kResultsDir / pathFromUtf8("E-" + e->number) : fs::path();
         const std::optional<Json> resOpt = e ? readJson(folder / "result.json") : std::nullopt;
-        // Fix round 1 (research ruling 255): a result recorded as not run (registry status not_run, such as the RC1 E44
-        // record of the owner's 12-12 decision) folds as not run, like a missing result; its reason is not an analysis
-        // that failed. Only a result whose analysis ran is folded or refused below.
-        const bool recordedNotRun = resOpt && (pyEqual(row["status"], Json("not_run")) ||
-                                               (resOpt->isObject() && pyEqual((*resOpt)["outcome"], Json("not_run"))));
-        if (e && (!resOpt || recordedNotRun)) {
+        if (e && !resOpt) {
             notRun.push(Json(eid));
             Json x = Json::object();
             x["entry"] = Json(eid);
@@ -553,6 +548,28 @@ Json validityFold(const fs::path& root, const fs::path& studio) {
             why = "results registry: " + j;
         } else if (!why && !pyEqual(row["result_sha256"], optStr(disk))) {
             why = "result.json sha256 " + disk.value_or("None") + " differs from the registry's " + pyStr(row["result_sha256"]);
+        }
+        // Fix round 1 (research ruling 255, second reader M1): only an explicit "outcome": "not_run" string in result.json
+        // (such as the RC1 E44 record of the owner's 12-12 decision) folds as not run, and only once the registry has no
+        // problem for the entry and the committed results/registry.json holds this very result.json (same sha256). A null
+        // or unknown outcome, or a not_run file that differs from the committed registry, is refused below.
+        if (!why && res.isObject() && res["outcome"].isString() && res["outcome"].asString() == "not_run") {
+            const std::optional<Json> committed = readJson(root / kResultsDir / "registry.json");
+            Json have;
+            if (committed && committed->isObject() && (*committed)["entries"].isArray())
+                for (const auto& r : (*committed)["entries"].asArray())
+                    if (pyEqual(r["id"], Json(eid))) have = r["result_sha256"];
+            if (!pyEqual(have, optStr(disk))) {
+                why = "not_run result.json sha256 " + disk.value_or("None") + " differs from the committed registry's " +
+                      pyStr(have);
+            } else {
+                notRun.push(Json(eid));
+                Json x = Json::object();
+                x["entry"] = Json(eid);
+                x["state"] = Json("not run");
+                ientries.push(x);
+                continue;
+            }
         }
         const fs::path sidePath = e ? folder / pathFromUtf8(sideName) : fs::path();
         std::optional<Json> side;
