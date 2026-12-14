@@ -87,9 +87,10 @@ int changesKeepLowNotes() {
         for (const auto& origin : child.value().noteOrigins) lifted = lifted || (origin.parent == 'B' && origin.repaired);
         LT_CHECK(lifted == !tuned);
     }
-    // A variation of the export may use the low strings, and never goes below them.
+    // A variation of the export may use the low strings, and never goes below them. The octave bass keeps its root an octave
+    // under the top of the range, so the tuning shows (root and fifth start near the middle of the range: the same notes either way).
     for (const bool tuned : {true, false}) {
-        const auto other = exporter::makeVariation(lowSong(tuned), {"bass", TrackRole::Bass, "bass_root_fifth"}, 5);
+        const auto other = exporter::makeVariation(lowSong(tuned), {"bass", TrackRole::Bass, "bass_octave"}, 5);
         LT_CHECK(other.ok() && !other.value().tracks[0].notes.empty());
         LT_CHECK(tuned ? lowest(other.value()) >= kLowestC && lowest(other.value()) < kUsualLowest : lowest(other.value()) >= kUsualLowest);
     }

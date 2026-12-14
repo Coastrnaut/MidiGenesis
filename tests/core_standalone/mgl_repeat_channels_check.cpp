@@ -65,7 +65,10 @@ int plans() {
 
     // Without the line: refused, and the hint names it.
     const auto refused = mgl::checkPlan(planWith("", 30));
-    RC_CHECK(!refused.ok() && countOf(refused.diagnostics, "mgl.arr.too_many_tracks") == 1);
+    // one refusal; the semantic stage also gives the same code as an early warning (MG-154: plans from before stay valid there)
+    int refusals = 0;
+    for (const auto& d : refused.diagnostics) refusals += d.code == "mgl.arr.too_many_tracks" && d.severity == mgl::Severity::Error ? 1 : 0;
+    RC_CHECK(!refused.ok() && refusals == 1);
     for (const auto& d : refused.diagnostics)
         if (d.code == "mgl.arr.too_many_tracks") RC_CHECK(d.hint.find("CHANNELS REPEAT") != std::string::npos);
 

@@ -544,8 +544,9 @@ public:
         if (const JsonArray* notes = array(e, "drum_map", p, true))
             for (std::size_t k = 0; k < notes->size(); ++k) {
                 const Json& n = (*notes)[k];
-                if (n.isInt() && n.asInt() >= 0 && n.asInt() <= 127) t.drumMap.push_back(static_cast<int>(n.asInt()));
-                else typeError(at(at(p, "drum_map"), k), "a drum note must be an integer 0..127", n);
+                // the range 0..127 is a semantic rule (mgl.sem.range at the note, MG-1404 spec); here only the type
+                if (n.isInt() && n.asInt() >= std::numeric_limits<int>::min() && n.asInt() <= std::numeric_limits<int>::max()) t.drumMap.push_back(static_cast<int>(n.asInt()));
+                else typeError(at(at(p, "drum_map"), k), "a drum note must be an integer", n);
             }
         // MG-154 arrangement fields.
         t.instrument = identifier(e, "instrument", p);

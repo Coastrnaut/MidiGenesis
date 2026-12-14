@@ -466,7 +466,7 @@ Json mglGrammarJsonSchema() {
                               {"codes", stringArray(0, "^mgl\\.[a-z_]+\\.[a-z_]+$")},
                               {"follow", stringArray(0, "^(mgl|lint)\\.[a-z_]+\\.[a-z_]+$")},
                               {"limits", obj({{"type", "object"},
-                                              {"propertyNames", obj({{"type", "string"}, {"pattern", "^[A-Z]+$"}})},
+                                              {"propertyNames", obj({{"type", "string"}, {"pattern", "^[A-Z][A-Z_]*$"}})},  // words such as DRUM_MAP (MG-1404)
                                               {"additionalProperties", obj({{"enum", strings({kOnce, kOncePerDocument, kRepeatable})}})}})},
                               {"context", obj({{"type", "string"}, {"pattern", "%s"}})},
                               {"sentences", stringArray(1)},
