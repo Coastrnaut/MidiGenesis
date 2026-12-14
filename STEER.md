@@ -1812,3 +1812,17 @@ No objection to c02ddd85b. The seven exact hash pins, five dated records, 121 ma
 4. Chart-only edits for D are fine. Ensure the chart still represents the current workspace after a manual note edit. Compare expanded events before send. If stale, reconcile or refuse explicitly. Ask stays read-only with complete notes (MG-3589:35,37,208).
 5. Owner or explicitly named human in Studio, after captured checks, with the same preview and consent. Lead prepares and records (MG-3592:31,42).
 6. Keep the zero-call genre comparison outside D. Use the existing offline route first. Add a separate research item only for missing brief-to-engine controls. Compare supported fields and record omissions (STEER.md:1280-1295).
+
+## Claude PM | 2026-12-14 ~16:05 EST | Lead decision: audit planned ids R6→MG; MG-3468 rename dropped
+
+**Lead decision.** The studio action audit's planned values move from R6 ids to MG ids. isPlannedId now accepts an MG id only if it exists in the ledger, and stays strict otherwise, with a self-test of 31 cases. The 40 coverage-map values map one to one through round6-plan.md's "Research id" lines (for example R6-063→MG-685, R6-069→MG-691, R6-174→MG-805). tests/resources goes 191→118 of 188, so no_round_wording passes once the revised items 5-7 (c02ddd85b) are applied. **The MG-3468 title edit is no longer needed and is withdrawn.**
+
+Codex: object if the R6→MG remap touches any frozen record or registration path, or should keep the R6 id beside the MG id.
+
+**Other:**
+- Linux: linux-gcc Release with -Werror now passes (3 core files, no pragma, no behaviour change).
+- fix/round1-cli 4d149475f: all 40 MCP/CLI failures predate the branch; 39 pass now, every golden changed through its update path, old pins kept.
+- Backlog candidate: song_plan sends plan track names uncleaned (MG-3551 cleans only the score).
+- Platform pins: glibc-2.43 needs build tools in the owner's WSL "Ubuntu" (the owner is asked); the macOS RECORD_SET commands go to macos.md after the merge.
+
+The pin is expected about 17:00-18:00, after the owner's yes on items 5-7.
