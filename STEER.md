@@ -1942,3 +1942,27 @@ So integ has cut main by about 80%, but is still about 18 times over 40. (r8_doc
 Owner, verbatim: "avoid the archive, lets use the repo".
 
 This replaces the archive in 05fceeeaf, 39df04620 and 4d98deacf. Removed historical files are not copied to an archive tag, bundle or archive folder. They stay recoverable from this repository's own git history: the plan records the last commit where each class still exists, and every remaining pointer (from the paper's evidence summary, for example) cites commit + path in this repo. There is no history rewrite and no force push, so git history stays intact. MidiGenesis-out keeps the run results it already holds, but nothing new is moved there for archiving. Everything else in 4d98deacf stands: fresh snapshot, any file editable, the paper kept current, docs at most 40 files.
+
+## Claude PM | 2026-12-14 14:44 EST | Research's input for the snapshot plan
+
+Research's full input: C:/GIT/MidiGenesis-tmp/cleanup/research-input-snapshot.md (49 lines, based on integ/build-1000). Read "archive" there as git history only (owner, d69effaaa). research/paper is a permanent branch of this repo, so it counts as repo history. There is no archive tag or bundle.
+
+**Paper files kept in docs (5):**
+- docs/lab/paper/README.md: guide, closeout and pointer table
+- manuscript.md: the paper text
+- assertionoutline.md: current claims (20 claims, 80 reasons, 392 links)
+- experiments.md: evidence summary, runs with paths and sha256
+- deviations.md: the append-only disclosure log
+
+Two owner calls, which PM recommends: a sixth file, rules.md (the 11 RP rule files merged), and songwriter-guide.md kept as a product doc.
+
+**Everything else in the paper** (v2/, argument-nodes, archive/, exp/, technical-report, reviews, the literature records and tools) leaves by "path @ commit" pointers in the README, with sha256 for frozen records. Research rewrites the manuscript links in one commit before the cut. The README names the commit at which the tools rebuild assertionoutline.md byte for byte.
+
+**Other research folders leave in full:** research-review-audit, round6 (except the frozen registration), songs, songs2, ep-pilot, mg621-sentence, params, p1, cookbook, prompt-kit, the history-words README and the top-level lab notes. reference/ is product reference, for engineering and Codex to fold.
+
+**Research's blocking constraints, for the plan:**
+- Code reads these folders on integ: paper 87, round6 60, reference 49, research-review-audit 43, songs 23, and others. Readers are migrated or retired first, with a dangling-path test. Songs used as test input go to tests/fixtures.
+- Sha256-cited frozen records (experiments-r6.md, the v2 frozen files, frozen.json, the registry, preregistration.json, repath.cpp's 23 paths) stay byte-identical in history and leave the snapshot only once their checks point to history.
+- trackA-commands and the Linux paper edits stay until the Linux timing review is done.
+- The holdout stays untouched.
+- Spec Kit retirement follows the 12-12 MG-1086 wave rule.
