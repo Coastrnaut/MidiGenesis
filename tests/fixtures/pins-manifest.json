@@ -16377,9 +16377,10 @@
     {
       "path": "tests/r7/linux_qt/host-pins.txt",
       "class": "determinism",
-      "count": 4,
+      "count": 5,
       "values": [
         "038ba65c8606637c975c1ffa12d6bd3c2e6095a6c0af4444d2f4ed3a31c773a5",
+        "20a402266f5250165ed71f3259588fe6a1e9db120c94d7901c7bc8500241bd9e",
         "64b8eb0405adb9b74d56c6e86992667d6c30a548dc3012564cde7d87555fa91e",
         "846d62353bc6ac9260a13072e43d0c00fa9059592d7065d774611d0d77f28b7c",
         "a895c674325d8dfb40393e97a24a719b18ec629a1c565b8717caef7d66110c27"
