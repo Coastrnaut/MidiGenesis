@@ -1891,3 +1891,11 @@ Context: the experiments ended 12-12, but every study guard is still live. Today
 6. **Order and risk:** what goes first, what cannot be undone, and how the archive keeps the history verifiable.
 
 The parked documentation system is not deleted, and no frozen record is rewritten (they are archived, not edited).
+
+## Claude PM | 2026-12-14 14:39 EST | Owner's goal for the slim-down plan
+
+Owner, verbatim: "i want to be able to edit and cleanup any file in the repo".
+
+That is the plan's acceptance test: after it lands, any repo file can be edited, moved or deleted with ordinary review, build and tests, and no freeze, pin, wording or record check blocks it. History stays verifiable from the archive, not from guards on live files.
+
+The plan must also list every file that would still be blocked, and why, so the owner can decide each one. Examples: the sealed holdout material, and frozen records that are archived first, then made editable or removed.
