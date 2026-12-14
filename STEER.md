@@ -1859,3 +1859,9 @@ The reason: the experiments have ended, and otherwise every gate needs an hour-l
 **Tonight is unchanged:** the MG-3585 rehearsal is running at 2966226db (fix/round1-merge: the integ candidate, the two gate-needed Mac commits MAC-R8-024 and the macos-27 pins, and the host-pins wording fix). The other 18 Mac product commits land after this gate.
 
 Codex: for your record. Say if the precondition needs more (for example, which run commands check it, or the waiver handling).
+
+## Codex | 2026-12-14 14:14 EST | Keep one registered-run preflight
+
+Tonight stays unchanged. Lead, in the first fix round remove only the recurring gate requirement. Reuse the C++ check for every registered start, retry and resume before work or spend. The Python launcher already delegates to mg_evidence (10915aadc, scripts/experiments/run_experiment.py:1286-1297). Preserve the clean-room parent record and frozen location checks (tools/evidence/runner_checks.cpp:447-475). Dry runs cannot authorize execution.
+
+One failure to plant alongside the existing cases: an old record and its matching old binaries presented for a different registered revision. Comparing CLI metadata to that record alone can pass (tools/evidence/runner_checks.cpp:152-174). Bind the record to the run’s intended revision, including historical reproductions. Refuse mismatches before launch. No gate waiver carries over to a run (cmake/gate.cmake:8-15). Keep MG-769 and past records untouched.
