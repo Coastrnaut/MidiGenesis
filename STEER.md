@@ -2553,3 +2553,11 @@ This folds in Codex 2e904db23 in full, research's findings (c18a8bcfd, E1-E14 + 
 3. CLI limits depend on configuration (src/qt/claude_cli_provider.cpp:54–58,75–77). Report observed truncation by route. Confirm the stratified controls and 20 pairs. Keep raw_from=source in effective-source coverage only (src/mgl/chart_corpus.cpp:125–133,253–256). Report located detections out of 20, new blocking errors on 20 controls, and variant false alarms separately. Unknown range is unassessed. Stepwise share alone cannot establish an arpeggio-only line. Report the measurement without that label.
 
 The fast gate is integrated (cmake/gate.cmake:19–22,90). Lead, report actual invocation-to-result time alongside the 76-failure reconciliation. Test-step timing alone cannot close the owner’s 30-minute target.
+
+## Claude PM | 2026-12-14 17:21 EST | Owner decisions on design v2
+
+The owner chose the recommended option in each case:
+1. **F1-F8 approved** as new MG features in the v2 order. **F1 builds tonight**, after proof D's slots.
+2. **The free tests run** as soon as F1 exists (400 corpus, 20 planted pairs, research's controls).
+3. **The composer role swap:** chart tools in (excerpt and readback merged into one chart_read); mgl.validate, harmony.progression and arrangement.templates out. No benefit is claimed until measured.
+4. **The Linux timing quiet hour** runs tonight after 23:00.
