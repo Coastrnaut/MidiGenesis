@@ -24,6 +24,7 @@
 
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
+#include "midigenesis/workspace/merge_numbers.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/service.h"
 
@@ -71,11 +72,13 @@ struct StagedMerge {
     std::string currentToken;                      // the commit is prepared against this version of the target
     MergeScope scope;
     RevisionEnvelope current;                      // the target version the merge was prepared on
-    RevisionEnvelope base, incoming;               // the common version and the other one
+    RevisionEnvelope base, incoming;               // the common version and the other one, with the numbers of the merged song
+    ItemNumbers numbers;                           // MG-3559: number in the other version -> in the merged song, where they differ
+    std::string numbersOf;                         // MG-3559: the version that these numbers belong to; empty: not remembered
     RevisionEnvelope proposed;                     // current + every non-conflicting incoming change in scope
     std::vector<MergeConflict> conflicts;          // sorted by kind, then identity
     std::vector<std::string> applied;              // "<kind>:<identity>" taken from incoming, sorted
-    std::vector<std::pair<StableId, StableId>> renumbered;  // incoming note id -> new id
+    std::vector<std::pair<StableId, StableId>> renumbered;  // new incoming tracks and notes in `proposed`: old number -> new number
     std::vector<std::string> resolved;             // MG-385: "<key>=<choice>" after resolveConflicts
     std::vector<StableId> droppedNotes;            // MG-655: incoming note changes not taken because locked (sorted, unique)
     bool clean() const { return conflicts.empty(); }
@@ -111,8 +114,11 @@ void setTrackFacts(Composition& merged, const StagedMerge& staged, const std::ma
 
 // Pure three-way merge of envelopes (no store). `base` empty -> ws.merge.no_ancestor; a result that would still change
 // locked material of `current` -> ws.merge.locked.
+// MG-3559: `known` has what earlier merges say about the numbers of the common version.
 Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* base, const RevisionEnvelope& current, const RevisionEnvelope& incoming,
-                                   const MergeScope& scope);
+                                   const MergeScope& scope, const KnownNumbers& known = {});
+// MG-3559: the new tracks and notes of the other version that are in `song` with a new number, ascending by the old one.
+std::vector<std::pair<StableId, StableId>> newNumbersIn(const Composition& song, const StagedMerge& staged);
 
 // Target branch (name or id) <- incoming (branch, revision id or named version). Reads only. Errors: ws.merge.scope,
 // ws.merge.unknown, ws.merge.no_ancestor (no common ancestor or its content cannot be read), ws.merge.nothing (incoming

@@ -54,3 +54,6 @@ with the written tests; no row is missing. Open: T011 and A106 (the test run).
 
 Known limit: the answers are tried one at a time. Two answers that fit alone and change locked music together are still refused with
 `ws.merge.locked`, and nothing is written.
+
+Amendment 002 (2026-12-13), order as before: amendment, tests, code. Compared with the code: 3 requirements, nothing open except the test
+run (B104). Its table of tests matches the written tests.

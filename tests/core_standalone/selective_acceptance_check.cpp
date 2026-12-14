@@ -8,6 +8,7 @@
 // notes without their changed chord, a note on an unselected new track, locked material, a selection with no change, a
 // moved target (stale), a confirmed hash different from the preview, and invalid selections.
 #include "mg_test_main.h"
+#include <algorithm>
 #include <cstdio>
 #include <functional>
 #include <string>
@@ -222,10 +223,57 @@ int run() {
     }
     return 0;
 }
+// MG-3559: an earlier draft brought a track that has another number in the song. A later draft moves one of its notes out of the
+// selected bars; this is found although the note has two numbers.
+int checkSelectionAfterAnEarlierMerge() {
+    const auto addPart = [](Composition& c, const std::string& name) {
+        Track t;
+        t.id = c.allocateId();
+        t.name = name;
+        t.channel = 5;
+        for (int b = 0; b < 4; ++b) {
+            Note n;
+            n.id = c.allocateId();
+            n.start = b * kBar;
+            n.duration = 480;
+            n.pitch = 60;
+            t.notes.push_back(n);
+        }
+        c.tracks.push_back(t);
+    };
+    ws::MemoryWorkspaceStore store;
+    auto s = ws::WorkspaceService::create(store, "Twice").take();
+    auto person = ws::DocumentBridge::attach(s).take();
+    CHECK(person.edit(song(), "seed").ok());
+    const auto base = s.snapshot("main").value();
+    Composition draft = base.envelope.score, own = base.envelope.score;
+    addPart(draft, "Pad");
+    addPart(own, "Strings");
+    const ws::ProviderRef provider{"pp_fake0123456789", "qwen-label"};
+    auto first = ws::saveCandidate(s, base, "candidate/one", ws::envelopeFromScore(draft).value(), "arranger", "pad", "all", provider);
+    CHECK(first.ok() && person.edit(own, "strings").ok());
+    auto staged = ws::stagePromotion(s, "main", first->revision.str(), first->hash, {});
+    CHECK(staged.ok() && staged->merge.clean() && ws::commitPromotion(person, staged.value(), "pad").ok());
+
+    const StableId pad = draft.tracks[2].id;
+    draft.tracks[2].notes[1].start = 6 * kBar;  // from bar 2 to bar 7
+    draft.tracks[2].sortEvents();
+    auto second = ws::saveCandidate(s, s.snapshotAt(first->revision.str()).value(), "candidate/two", ws::envelopeFromScore(draft).value(),
+                                    "arranger", "pad moved", "bar 2", provider);
+    CHECK(second.ok());
+    auto narrow = previewSelection(s, "main", second->revision.str(), second->hash, {{pad}, 2, 2, false, false});
+    CHECK(narrow.ok() && !narrow->safe());
+    CHECK(std::any_of(narrow->problems.begin(), narrow->problems.end(), [](const auto& p) { return p.kind == DependencyKind::MovedOutside; }));
+    auto wide = previewSelection(s, "main", second->revision.str(), second->hash, {{pad}, 2, 7, false, false});
+    CHECK(wide.ok() && wide->safe() && acceptSelection(person, wide.value(), wide->previewHash, "pad moved").ok());
+    const Composition now = person.score();
+    CHECK(now.tracks.size() == 4 && now.tracks[2] == own.tracks[2] && now.tracks[3].notes.back().start == 6 * kBar);
+    return 0;
+}
 }  // namespace
 
 MG_TEST_MAIN(selective_acceptance_core_check) {
-    const int rc = run();
+    const int rc = run() != 0 || checkSelectionAfterAnEarlierMerge() != 0 ? 1 : 0;
     if (rc == 0) std::printf("selective_acceptance_check: OK\n");
     return rc;
 }

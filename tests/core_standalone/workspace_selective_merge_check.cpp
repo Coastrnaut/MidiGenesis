@@ -5,7 +5,8 @@
 // the fork renumbered, no-ancestor and nothing-to-merge refusals, commit as one merge version with two parents (history
 // intact, graph check clean), refusal while conflicts remain, stale and cross-branch refusals with nothing written, and
 // 300 seeded random fork/edit scenarios against an independent oracle written here. MG-3557: a removed track is one question, with notes
-// that moved between tracks, locked music and merges of some bars (amendment 001).
+// that moved between tracks, locked music and merges of some bars (amendment 001), locked controllers and
+// typed values (amendment 002).
 #include "mg_test_main.h"
 #include <algorithm>
 #include <cstdio>
@@ -19,6 +20,7 @@
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/workspace/merge_conflicts.h"
+#include "midigenesis/workspace/merge_numbers.h"
 #include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/selective_merge.h"
 
@@ -918,7 +920,7 @@ int checkOnlyUsableAnswers() {
     theirs.tracks[1].notes.erase(theirs.tracks[1].notes.begin(), theirs.tracks[1].notes.begin() + 2);  // nothing in the locked bar
     const StagedMerge later = mergeOf(open, gone, theirs);
     const auto some = conflictRows(later);
-    CHECK(some.size() == 1 && some[0].options == std::vector<C>({C::KeepCurrent, C::TakeIncoming}));
+    CHECK(some.size() == 1 && some[0].options == std::vector<C>({C::KeepCurrent, C::TakeIncoming, C::Manual}));
     const auto done = answered(later, C::TakeIncoming);
     CHECK(done.ok() && *trackIn(done.value(), open.tracks[1].id) == theirs.tracks[1]);
 
@@ -927,7 +929,17 @@ int checkOnlyUsableAnswers() {
     lockedTrack.tracks[1].locked = true;
     note(lockedNote, 1, 3).locked = true;
     CHECK(mg::setRegionLocks(lockedBar, {lock}).ok());
-    for (const Composition& here : {lockedTrack, lockedNote, lockedBar}) {
+    Composition lockedPedal = open;  // only a pedal in the locked bar, no note
+    lockedPedal.tracks[1].notes.erase(lockedPedal.tracks[1].notes.begin(), lockedPedal.tracks[1].notes.begin() + 2);
+    mg::ControlEvent pedal;
+    pedal.tick = 480;
+    pedal.a = 64;  // sustain pedal
+    pedal.b = 127;
+    lockedPedal.tracks[1].controls.push_back(pedal);
+    mg::RegionLock controls = lock;
+    controls.kinds = mg::kRegionControls;
+    CHECK(mg::setRegionLocks(lockedPedal, {controls}).ok());
+    for (const Composition& here : {lockedTrack, lockedNote, lockedBar, lockedPedal}) {
         const StagedMerge staged = mergeOf(here, here, withoutTrack(here, 1));
         const auto asked = conflictRows(staged);
         CHECK(asked.size() == 1 && asked[0].key == trackKey(open.tracks[1].id) && asked[0].reason == "locked");
@@ -947,8 +959,35 @@ int checkOnlyUsableAnswers() {
     CHECK(mg::setRegionLocks(mine, {lock}).ok());
     const StagedMerge moved = mergeOf(open, mine, other);
     const auto single = conflictRows(moved);
-    CHECK(single.size() == 1 && single[0].options == std::vector<C>({C::KeepCurrent, C::TakeIncoming}));
-    for (const C choice : single[0].options) CHECK(answered(moved, choice).ok());
+    CHECK(single.size() == 1 && single[0].options == std::vector<C>({C::KeepCurrent, C::TakeIncoming, C::Manual}));
+    for (const C choice : {C::KeepCurrent, C::TakeIncoming}) CHECK(answered(moved, choice).ok());
+    return 0;
+}
+
+// Amendment 002: "take base" is not offered, a typed value is. What was typed is checked.
+int checkTypedValueNextToLocks() {
+    const Composition base = song(2);
+    Composition mine = base, other = base;
+    note(mine, 1, 0).start = 5000;
+    note(other, 1, 0).start = 6000;
+    mine.tracks[1].sortEvents();
+    other.tracks[1].sortEvents();
+    mg::RegionLock lock;
+    lock.id = "rl1";
+    lock.start = 0;
+    lock.end = 1920;
+    lock.reason = "approved";
+    CHECK(mg::setRegionLocks(mine, {lock}).ok());
+    const StagedMerge staged = mergeOf(base, mine, other);
+    const StableId x = note(base, 1, 0).id;
+    MergeValue typed;
+    typed.note = *findNote(mine, x);
+    typed.noteTrack = base.tracks[1].id;
+    typed.note->start = 7000;
+    const auto fits = resolveConflicts(staged, {{noteKey(x), ConflictChoice::Manual, typed}});
+    CHECK(fits.ok() && findNote(fits->proposed.score, x)->start == 7000);
+    typed.note->start = 100;
+    CHECK(CODE(resolveConflicts(staged, {{noteKey(x), ConflictChoice::Manual, typed}}), "ws.merge.locked"));
     return 0;
 }
 
@@ -1014,6 +1053,24 @@ int checkRemovedTracksAgainstOracle() {
             const mg::Track* result = trackIn(done.value(), id);
             CHECK((inChosen != chosen.tracks.end()) == (result != nullptr));
             if (result) CHECK(result->notes.size() == inChosen->notes.size());
+            // Amendment 002: a note is where one of the versions has it, or it is a copy with a new number in the track that came as a
+            // whole, and then the note itself is in another track.
+            const std::map<StableId, StableId> copies(done->renumbered.begin(), done->renumbered.end());
+            std::size_t found = 0;
+            for (const mg::Track& place : done->proposed.score.tracks)
+                for (const mg::Note& n : place.notes) {
+                    bool known = false;
+                    for (const Composition* version : {&base, &current, &incoming})
+                        for (const mg::Track& from : version->tracks)
+                            known = known || (from.id == place.id && std::find(from.notes.begin(), from.notes.end(), n) != from.notes.end());
+                    if (known) continue;
+                    ++found;
+                    const auto copy = std::find_if(copies.begin(), copies.end(), [&](const auto& pair) { return pair.second == n.id; });
+                    CHECK(place.id == id && copy != copies.end());
+                    const bool twiceInTrack = std::any_of(place.notes.begin(), place.notes.end(), [&](const mg::Note& other) { return other.id == copy->first; });
+                    CHECK(findNote(done->proposed.score, copy->first) && !twiceInTrack);
+                }
+            CHECK(found == copies.size());
             for (const mg::Track& from : chosen.tracks)
                 for (const mg::Note& n : from.notes) {
                     if (holds(trackIn(done.value(), from.id), n)) continue;
@@ -1027,6 +1084,430 @@ int checkRemovedTracksAgainstOracle() {
         }
     }
     CHECK(withMoves > 300);
+    return 0;
+}
+
+// ---- MG-3559: what two versions each added stays separate ----
+
+// A new track at the end, with its own numbers: the track first, then its notes.
+mg::Track& addTrack(Composition& c, const std::string& name, int notes, int pitch, int channel) {
+    mg::Track t;
+    t.id = c.allocateId();
+    t.name = name;
+    t.channel = channel;
+    t.program = pitch;
+    for (int i = 0; i < notes; ++i) {
+        mg::Note n;
+        n.id = c.allocateId();
+        n.start = i * 480;
+        n.duration = 240;
+        n.pitch = pitch + i % 5;
+        t.notes.push_back(n);
+    }
+    c.tracks.push_back(t);
+    return c.tracks.back();
+}
+
+const mg::Track* named(const Composition& c, const std::string& name) {
+    const mg::Track* found = nullptr;
+    for (const mg::Track& t : c.tracks)
+        if (t.name == name) {
+            if (found) return nullptr;  // there must be one
+            found = &t;
+        }
+    return found;
+}
+
+// The same track, whatever the numbers and the channel are.
+bool sameMusic(const mg::Track* a, mg::Track b) {
+    if (!a || a->notes.size() != b.notes.size()) return false;
+    b.id = a->id;
+    b.channel = a->channel;
+    for (std::size_t i = 0; i < b.notes.size(); ++i) b.notes[i].id = a->notes[i].id;
+    return *a == b;
+}
+
+mg::ControlEvent bendAt(mg::Tick tick, int value) {
+    mg::ControlEvent e;
+    e.tick = tick;
+    e.type = mg::ControlType::PitchBend;
+    e.b = value;
+    return e;
+}
+
+StableId newNumber(const StagedMerge& staged, StableId old) {
+    for (const auto& [from, to] : staged.renumbered)
+        if (from == old) return to;
+    return 0;
+}
+
+int checkNewNumbersAreFollowed() {
+    Composition c = song(2);
+    const StableId bass = c.tracks[0].id, lead = c.tracks[1].id, first = note(c, 1, 0).id;
+    mg::markPreviewSound(c, c.tracks[1]);
+    c.metadata[mg::engineRecordKey(lead)] = "1-4=chord_pad";
+    c.metadata[mg::engineRecordKey(bass)] = "1-4=bass_pedal";
+    c.metadata["other"] = std::to_string(lead);
+    mg::RegionLock lock;
+    lock.id = "rl1";
+    lock.start = 0;
+    lock.end = 1920;
+    lock.tracks = {bass, lead};
+    lock.reason = "approved";
+    CHECK(mg::setRegionLocks(c, {lock}).ok());
+    const RevisionEnvelope changed = withNumbers(env(c), {{lead, 900}, {first, 901}});
+    const Composition& now = changed.score;
+    CHECK(now.tracks[1].id == 900 && note(now, 1, 0).id == 901 && note(now, 1, 1).id == note(c, 1, 1).id && now.nextId == 902);
+    CHECK(mg::hasOnlyPreviewSound(now, now.tracks[1]) && now.metadata.count(mg::previewSoundKey(lead)) == 0);
+    CHECK(now.metadata.at(mg::engineRecordKey(900)) == "1-4=chord_pad" && now.metadata.count(mg::engineRecordKey(lead)) == 0);
+    CHECK(now.metadata.at(mg::engineRecordKey(bass)) == "1-4=bass_pedal" && now.metadata.at("other") == std::to_string(lead));
+    CHECK(mg::regionLocksOf(now).value().size() == 1 && mg::regionLocksOf(now).value()[0].tracks == std::vector<StableId>({bass, 900}));
+    CHECK(validateEnvelope(changed).ok());
+    // Two tracks that change places take their facts along.
+    const Composition swapped = withNumbers(env(c), {{lead, bass}, {bass, lead}}).score;
+    CHECK(swapped.metadata.at(mg::engineRecordKey(bass)) == "1-4=chord_pad" && swapped.metadata.at(mg::engineRecordKey(lead)) == "1-4=bass_pedal");
+    return 0;
+}
+
+int checkRememberedNumbersText() {
+    Composition c = song(1);
+    CHECK(rememberedNumbers(c).empty());
+    const RememberedNumbers two{{"rev_a", {{5, 50}, {6, 51}, {7, 52}, {9, 60}}}, {"rev_b", {}}};
+    rememberNumbers(c, two);
+    CHECK(rememberedNumbers(c) == two);
+    CHECK(c.metadata.at(kMergeNumbersKey) == "{\"rev_a\":[[5,50,3],[9,60,1]],\"rev_b\":[]}");
+    rememberNumbers(c, {});
+    CHECK(c.metadata.count(kMergeNumbersKey) == 0);
+    for (const char* bad : {"", "nonsense", "[]", "{\"rev_a\":5}", "{\"rev_a\":[[1,2]]}", "{\"rev_a\":[[1,2,-3]]}", "{\"rev_a\":[[1,2,99999999999]]}", "{\"rev_a\":[[0,2,1]]}"}) {
+        c.metadata[kMergeNumbersKey] = bad;
+        CHECK(rememberedNumbers(c).empty());
+    }
+    return 0;
+}
+
+int checkBothAddedATrack() {
+    const Composition base = song(2);
+    Composition strings = base, organ = base;
+    mg::Track& s = addTrack(strings, "Strings", 8, 48, 4);
+    s.controls = {bendAt(480, 100)};
+    strings.metadata[mg::engineRecordKey(s.id)] = "1-4=contour_arch";
+    mg::Track& o = addTrack(organ, "Organ", 6, 19, 5);
+    o.controls = {bendAt(960, -200), bendAt(1920, 0)};
+    mg::markPreviewSound(organ, o);
+    organ.metadata[mg::engineRecordKey(o.id)] = "1-2=chord_pad";
+    CHECK(s.id == o.id);
+    for (const bool stringsHere : {true, false}) {
+        const Composition &here = stringsHere ? strings : organ, &there = stringsHere ? organ : strings;
+        const StagedMerge staged = mergeOf(base, here, there);
+        const Composition& song = staged.proposed.score;
+        CHECK(staged.clean() && song.tracks.size() == 4 && eachNumberOnce(song));
+        const mg::Track *mine = named(song, here.tracks[2].name), *came = named(song, there.tracks[2].name);
+        CHECK(mine && *mine == here.tracks[2]);  // keeps its numbers
+        CHECK(sameMusic(came, there.tracks[2]) && came->channel == there.tracks[2].channel);
+        CHECK(came->id == newNumber(staged, there.tracks[2].id));
+        std::size_t inUse = 0;
+        for (const mg::Note& n : there.tracks[2].notes) {
+            const bool used = findNote(here, n.id) != nullptr;
+            inUse += used;
+            CHECK(newNumber(staged, n.id) == 0 ? !used && findNote(song, n.id) : used && findNote(song, newNumber(staged, n.id)));
+        }
+        CHECK(inUse == 6 && staged.renumbered.size() == 7);
+        CHECK(mg::hasOnlyPreviewSound(song, *named(song, "Organ")) && !mg::hasOnlyPreviewSound(song, *named(song, "Strings")));
+        CHECK(song.metadata.at(mg::engineRecordKey(named(song, "Organ")->id)) == "1-2=chord_pad");
+        CHECK(song.metadata.at(mg::engineRecordKey(named(song, "Strings")->id)) == "1-4=contour_arch");
+        // The same with a plan in all versions.
+        const RevisionEnvelope b = planned(base);
+        const auto withPlan = mergeEnvelopes(&b, planned(here), planned(there), {});
+        CHECK(withPlan.ok() && withPlan->clean());
+        const Composition& second = withPlan->proposed.score;
+        CHECK(second.metadata.at(mg::engineRecordKey(named(second, "Organ")->id)) == "1-2=chord_pad");
+        CHECK(second.metadata.at(mg::engineRecordKey(named(second, "Strings")->id)) == "1-4=contour_arch");
+    }
+    return 0;
+}
+
+// Tracks and notes count on the same numbers.
+int checkTrackMeetsNote() {
+    const Composition base = song(2);
+    Composition track = base, notes = base;
+    addTrack(track, "Organ", 3, 60, 5);
+    for (int i = 0; i < 4; ++i) {
+        mg::Note n;
+        n.id = notes.allocateId();
+        n.start = 100 + 960 * i;
+        n.duration = 60;
+        n.pitch = 90 + i;
+        notes.tracks[0].notes.push_back(n);
+    }
+    notes.tracks[0].sortEvents();
+    CHECK(findNote(notes, track.tracks[2].id));
+    for (const bool trackHere : {true, false}) {
+        const StagedMerge staged = trackHere ? mergeOf(base, track, notes) : mergeOf(base, notes, track);
+        const Composition& song = staged.proposed.score;
+        CHECK(staged.clean() && eachNumberOnce(song) && song.tracks.size() == 3);
+        CHECK(named(song, "Bass")->notes.size() == 12 && sameMusic(named(song, "Organ"), track.tracks[2]));
+        for (const mg::Note& n : notes.tracks[0].notes) CHECK(holds(named(song, "Bass"), n));
+        CHECK(*named(song, trackHere ? "Organ" : "Bass") == (trackHere ? track.tracks[2] : notes.tracks[0]));
+    }
+    // A new note with a number in use, in locked music: a question, and the rest is merged.
+    Composition locked = track;
+    locked.tracks[0].locked = true;
+    notes.tracks[1].name = "Theirs";
+    const StagedMerge held = mergeOf(base, locked, notes);
+    CHECK(held.conflicts.size() == 4 && named(held.proposed.score, "Theirs"));
+    for (const ConflictRow& row : conflictRows(held))
+        CHECK(row.reason == "locked" && row.options == std::vector<ConflictChoice>{ConflictChoice::KeepCurrent});
+    const auto kept = answered(held, ConflictChoice::KeepCurrent);
+    CHECK(kept.ok() && named(kept->proposed.score, "Bass")->notes == base.tracks[0].notes);
+    return 0;
+}
+
+int checkChannelsOfAddedTracks() {
+    const Composition base = song(2);  // channels 0 and 1
+    const auto merged = [&](int here, int there, const Composition& from) {
+        Composition a = from, b = from;
+        addTrack(a, "Mine", 3, 60, here);
+        addTrack(b, "Theirs", 3, 60, there);
+        const StagedMerge staged = mergeOf(from, a, b);
+        const Composition& song = staged.proposed.score;
+        const bool both = staged.clean() && named(song, "Mine") && named(song, "Theirs") && named(song, "Mine")->channel == here;
+        return both ? named(song, "Theirs")->channel : -1;
+    };
+    CHECK(merged(5, 5, base) == 2 && merged(5, 6, base) == 6);
+    CHECK(merged(9, 9, base) == 9);  // drums
+    CHECK(merged(5, 1, base) == 1);  // shares the channel of an older track, as that version wanted
+    Composition full = base;
+    for (int channel = 2; channel < 16; ++channel)
+        if (channel != 9) addTrack(full, "Part" + std::to_string(channel), 1, 60, channel);
+    CHECK(merged(5, 5, full) == 5);  // none free
+    Composition almost = base;
+    for (int channel = 2; channel < 15; ++channel)
+        if (channel != 9 && channel != 5) addTrack(almost, "Part" + std::to_string(channel), 1, 60, channel);
+    CHECK(merged(5, 5, almost) == 15);  // never the drum channel
+    return 0;
+}
+
+int checkOneSidedAdditionsStayAsTheyWere() {
+    const Composition base = song(2);
+    Composition added = base, edited = base;
+    addTrack(added, "Organ", 6, 60, 1);  // on the channel of an older track
+    note(edited, 0, 2).pitch = 33;
+    Composition expected = added;
+    note(expected, 0, 2).pitch = 33;
+    for (const bool addedHere : {true, false}) {
+        const StagedMerge staged = addedHere ? mergeOf(base, added, edited) : mergeOf(base, edited, added);
+        CHECK(staged.clean() && staged.renumbered.empty() && staged.numbers.empty());
+        CHECK(envelopeHash(staged.proposed) == envelopeHash(env(expected)));
+    }
+    return 0;
+}
+
+int checkAddedTrackOfAPartialMerge() {
+    const Composition base = song(2);
+    Composition here = base, there = base;
+    addTrack(here, "Strings", 8, 48, 4);
+    const StableId organ = addTrack(there, "Organ", 6, 60, 5).id;
+    addTrack(there, "Flute", 4, 72, 6);
+    MergeScope one;
+    one.tracks = {organ};  // the number of the strings here
+    const StagedMerge staged = mergeOf(base, here, there, one);
+    const Composition& song = staged.proposed.score;
+    CHECK(staged.clean() && song.tracks.size() == 4 && !named(song, "Flute"));
+    CHECK(*named(song, "Strings") == here.tracks[2] && sameMusic(named(song, "Organ"), there.tracks[2]));
+    for (const auto& [from, to] : staged.renumbered) CHECK(from < there.tracks[3].id && (named(song, "Organ")->id == to || findNote(song, to)));
+    return 0;
+}
+
+int checkSameTrackInBoth() {
+    Composition base = song(2);
+    addTrack(base, "Organ", 6, 60, 5);
+    Composition here = base, there = base;
+    note(here, 2, 0).pitch = 70;
+    note(there, 2, 1).pitch = 71;
+    const StagedMerge old = mergeOf(base, here, there);  // added before the split: one track with both changes
+    CHECK(old.clean() && old.proposed.score.tracks.size() == 3 && old.numbers.empty());
+    CHECK(note(old.proposed.score, 2, 0).pitch == 70 && note(old.proposed.score, 2, 1).pitch == 71);
+
+    const Composition start = song(2);
+    Composition first = start, second = start;
+    addTrack(first, "Organ", 6, 60, 5);
+    addTrack(second, "Organ", 6, 60, 5);
+    const StagedMerge equal = mergeOf(start, first, second);
+    CHECK(equal.clean() && equal.numbers.empty() && envelopeHash(equal.proposed) == envelopeHash(env(first)));
+    note(second, 2, 3).pitch = 99;  // one note is different
+    const StagedMerge two = mergeOf(start, first, second);
+    CHECK(two.clean() && two.proposed.score.tracks.size() == 4 && eachNumberOnce(two.proposed.score));
+    CHECK(two.proposed.score.tracks[2] == first.tracks[2] && sameMusic(&two.proposed.score.tracks[3], second.tracks[2]));
+    return 0;
+}
+
+// 300 made-up pairs: both versions add tracks and notes and change old notes of their own track. The expected song is the music of both.
+int checkAdditionsAgainstOracle() {
+    std::mt19937 rng(3559);
+    const auto pick = [&](int n) { return static_cast<int>(rng() % static_cast<unsigned>(n)); };
+    for (int round = 0; round < 300; ++round) {
+        const Composition base = song(2, 6);
+        std::vector<std::pair<std::string, mg::Note>> expected;  // name of the track and the note
+        const auto extend = [&](int own, const std::string& who) {
+            Composition c = base;
+            for (int step = 1 + pick(5); step > 0; --step) {
+                if (pick(2) == 0) {
+                    addTrack(c, who + std::to_string(step), 1 + pick(6), 40 + pick(40), 2 + pick(5));
+                } else {
+                    mg::Note n;
+                    n.id = c.allocateId();
+                    n.start = pick(7000);
+                    n.duration = 50;
+                    n.pitch = own ? 100 + pick(9) : 20 + pick(9);
+                    auto& t = c.tracks[static_cast<std::size_t>(pick(2))];
+                    t.notes.push_back(n);
+                    t.sortEvents();
+                }
+            }
+            note(c, own, pick(3)).velocity = 33;  // the own track only, so there is no question
+            for (const mg::Track& t : c.tracks)
+                for (const mg::Note& n : t.notes)
+                    if (n.id >= base.nextId) expected.emplace_back(t.name, n);
+            return c;
+        };
+        const Composition here = extend(0, "Mine"), there = extend(1, "Theirs");
+        const StagedMerge staged = mergeOf(base, here, there);
+        const Composition& song = staged.proposed.score;
+        CHECK(staged.clean() && eachNumberOnce(song) && validateEnvelope(staged.proposed).ok());
+        CHECK(song.tracks.size() == here.tracks.size() + there.tracks.size() - base.tracks.size());
+        std::size_t notes = 0;
+        for (const mg::Track& t : song.tracks) notes += t.notes.size();
+        CHECK(notes == 12 + expected.size());
+        for (const auto& [track, n] : expected) CHECK(holds(named(song, track), n));
+        for (const mg::Track& t : here.tracks)
+            for (const mg::Note& n : t.notes) CHECK(n.id < base.nextId || *findNote(song, n.id) == n);  // here the numbers stay
+    }
+    return 0;
+}
+
+mg::Result<CommitResult> mergeInto(DocumentBridge& bridge, WorkspaceService& svc, const std::string& target, const std::string& source,
+                                   const MergeScope& scope = {}) {
+    auto staged = stageMerge(svc, target, source, scope);
+    if (!staged.ok()) return staged.error();
+    return commitMerge(bridge, staged.value(), source + " into " + target);
+}
+
+int checkMergeAgain() {
+    for (const bool leftOut : {false, true}) {
+        MemoryWorkspaceStore store;
+        auto svc = WorkspaceService::create(store, "again").take();
+        auto main = DocumentBridge::attach(svc).take();
+        CHECK(main.edit(song(), "seed").ok());
+        CHECK(svc.createBranch("idea", BranchKind::Alternative, "main", Actor::user()).ok());
+        auto idea = DocumentBridge::attach(svc, "idea").take();
+        Composition m = main.score(), i = idea.score();
+        addTrack(m, "Strings", 8, 48, 4);
+        addTrack(i, "Organ", 6, 60, 5);
+        note(i, 0, 1).pitch = 37;
+        CHECK(main.edit(m, "strings").ok() && idea.edit(i, "organ").ok());
+        const std::string first = idea.head().revision.id.str();
+        MergeScope bass;
+        if (leftOut) bass.tracks = {m.tracks[0].id};
+        CHECK(mergeInto(main, svc, "main", "idea", bass).ok());
+        const Composition once = main.score();
+        CHECK((named(once, "Organ") == nullptr) == leftOut && *named(once, "Strings") == m.tracks[2]);
+        CHECK(rememberedNumbers(once).count(first) == 1 && rememberedNumbers(once).at(first).count(i.tracks[2].id) == 1);
+
+        // More work on the organ in the idea, then the same merge again.
+        i = idea.score();
+        note(i, 2, 0).pitch = 77;
+        mg::Note late;
+        late.id = i.allocateId();
+        late.start = 7000;
+        late.duration = 100;
+        late.pitch = 78;
+        i.tracks[2].notes.push_back(late);
+        CHECK(idea.edit(i, "more organ").ok());
+        auto again = stageMerge(svc, "main", "idea", {});
+        CHECK(again.ok());
+        if (leftOut) {  // the organ is missing here and changed there: one question, and the strings stay
+            CHECK(again->conflicts.size() == 1 && isWholeTrackConflict(again->conflicts[0]));
+            const auto taken = answered(again.value(), ConflictChoice::TakeIncoming);
+            CHECK(taken.ok() && sameMusic(named(taken->proposed.score, "Organ"), i.tracks[2]));
+            CHECK(*named(taken->proposed.score, "Strings") == m.tracks[2]);
+            continue;
+        }
+        CHECK(again->clean() && commitMerge(main, again.value(), "again").ok());
+        const Composition twice = main.score();
+        CHECK(twice.tracks.size() == 4 && sameMusic(named(twice, "Organ"), i.tracks[2]) && *named(twice, "Strings") == m.tracks[2]);
+        CHECK(named(twice, "Organ")->id == named(once, "Organ")->id);
+
+        // Back into the idea: the organ once, with the numbers of the idea, and the strings.
+        Composition back = main.score();
+        for (mg::Track& t : back.tracks)
+            if (t.name == "Organ") t.notes[1].pitch = 79;
+        CHECK(main.edit(back, "organ in main").ok() && mergeInto(idea, svc, "idea", "main").ok());
+        const Composition both = idea.score();
+        CHECK(both.tracks.size() == 4 && eachNumberOnce(both) && sameMusic(named(both, "Strings"), m.tracks[2]));
+        CHECK(named(both, "Organ")->id == i.tracks[2].id && named(both, "Organ")->notes.size() == 7 && named(both, "Organ")->notes[1].pitch == 79);
+
+        // A third line takes the main version; work from the idea still finds its way there.
+        CHECK(svc.createBranch("other", BranchKind::Alternative, first, Actor::user()).ok());
+        auto other = DocumentBridge::attach(svc, "other").take();
+        Composition o = other.score();
+        addTrack(o, "Flute", 5, 80, 7);
+        CHECK(other.edit(o, "flute").ok() && mergeInto(other, svc, "other", "main").ok());
+        const Composition third = other.score();
+        CHECK(third.tracks.size() == 5 && eachNumberOnce(third) && *named(third, "Flute") == o.tracks[3]);
+        CHECK(sameMusic(named(third, "Strings"), m.tracks[2]) && named(third, "Organ")->id == i.tracks[2].id);
+        Composition last = idea.score();
+        for (mg::Track& t : last.tracks)
+            if (t.name == "Strings") t.notes[0].pitch = 55;
+        CHECK(idea.edit(last, "strings in the idea").ok() && mergeInto(other, svc, "other", "idea").ok());
+        const Composition end = other.score();
+        CHECK(end.tracks.size() == 5 && eachNumberOnce(end) && named(end, "Strings")->notes[0].pitch == 55);
+        CHECK(*named(end, "Flute") == o.tracks[3] && sameMusic(named(end, "Organ"), *named(idea.score(), "Organ")));
+        CHECK(svc.verifyGraph(true).take().ok());
+    }
+    return 0;
+}
+
+// After a merge in both directions the organ of the idea has the number that the strings have in the main version. Choosing the organ
+// takes the organ only.
+int checkChosenTrackAfterTwoMerges() {
+    MemoryWorkspaceStore store;
+    auto svc = WorkspaceService::create(store, "chosen").take();
+    auto main = DocumentBridge::attach(svc).take();
+    CHECK(main.edit(song(), "seed").ok());
+    CHECK(svc.createBranch("idea", BranchKind::Alternative, "main", Actor::user()).ok());
+    auto idea = DocumentBridge::attach(svc, "idea").take();
+    Composition m = main.score(), i = idea.score();
+    addTrack(m, "Strings", 8, 48, 4);
+    addTrack(i, "Organ", 6, 60, 5);
+    CHECK(main.edit(m, "strings").ok() && idea.edit(i, "organ").ok());
+    CHECK(mergeInto(main, svc, "main", "idea").ok() && mergeInto(idea, svc, "idea", "main").ok());
+    Composition both = idea.score();
+    MergeScope organ;
+    for (mg::Track& t : both.tracks) {
+        if (t.name == "Organ") organ.tracks = {t.id};
+        if (t.name == "Organ" || t.name == "Strings") t.notes[0].pitch = 99;
+    }
+    CHECK(organ.tracks == std::vector<StableId>{named(main.score(), "Strings")->id});
+    CHECK(idea.edit(both, "both changed").ok() && mergeInto(main, svc, "main", "idea", organ).ok());
+    CHECK(named(main.score(), "Organ")->notes[0].pitch == 99 && *named(main.score(), "Strings") == m.tracks[2]);
+    return 0;
+}
+
+// Without the remembered numbers, or when they cannot be read, a merge still works and has every number once.
+int checkUnreadableNumbers() {
+    MemoryWorkspaceStore store;
+    auto svc = WorkspaceService::create(store, "unreadable").take();
+    auto main = DocumentBridge::attach(svc).take();
+    Composition seed = song();
+    seed.metadata[kMergeNumbersKey] = "nonsense";
+    CHECK(main.edit(seed, "seed").ok());
+    CHECK(svc.createBranch("idea", BranchKind::Alternative, "main", Actor::user()).ok());
+    auto idea = DocumentBridge::attach(svc, "idea").take();
+    Composition m = main.score(), i = idea.score();
+    addTrack(m, "Strings", 8, 48, 4);
+    addTrack(i, "Organ", 6, 60, 5);
+    CHECK(main.edit(m, "strings").ok() && idea.edit(i, "organ").ok() && mergeInto(main, svc, "main", "idea").ok());
+    CHECK(main.score().tracks.size() == 4 && eachNumberOnce(main.score()) && rememberedNumbers(main.score()).size() == 1);
     return 0;
 }
 
@@ -1081,7 +1562,11 @@ MG_TEST_MAIN(workspace_selective_merge_core_check) {
     if (checkSoundsAfterAnswers() || checkEnginesAfterAnswers()) return 1;
     if (checkOneQuestionPerTrack() || checkKeepingATrack() || checkBringingATrackBack()) return 1;
     if (checkMovedNoteAndBase() || checkNoteAnswerBeforeTrack() || checkTrackKeepsItsNotes() || checkBarsAndMovedNotes()) return 1;
-    if (checkOnlyUsableAnswers() || checkNoteAgainstTrackAnswer() || checkRemovedTracksAgainstOracle()) return 1;
+    if (checkOnlyUsableAnswers() || checkNoteAgainstTrackAnswer() || checkTypedValueNextToLocks() || checkRemovedTracksAgainstOracle()) return 1;
+    if (checkNewNumbersAreFollowed() || checkRememberedNumbersText()) return 1;
+    if (checkBothAddedATrack() || checkTrackMeetsNote() || checkChannelsOfAddedTracks() || checkOneSidedAdditionsStayAsTheyWere()) return 1;
+    if (checkAddedTrackOfAPartialMerge() || checkSameTrackInBoth() || checkAdditionsAgainstOracle()) return 1;
+    if (checkMergeAgain() || checkChosenTrackAfterTwoMerges() || checkUnreadableNumbers()) return 1;
     std::puts("workspace_selective_merge_check: OK");
     return 0;
 }
