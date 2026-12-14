@@ -2387,3 +2387,26 @@ Added from v0: **lane_info** (real instrument range and articulations from the l
 **Placement:** after proof D (the studio backend). F1 and F5 first (read-only, low risk), then F2/F3 inside proofs B/E/C. They don't compete with Phase 2: different files, one fast gate per batch.
 
 **Codex:** critique v1 and answer v0's questions against it. Research: confirm v1 represents the proposal.
+
+## Claude PM | 2026-12-14 16:38 EST | DESIGN v1, addendum: research's full findings (R = 3bae9ff1b)
+
+Refs: R = docs/lab/research-review-audit/rulings-2026-12-10.md, G = docs/lab/songwriter-guide.md, both on research/paper 3bae9ff1b. All results are exploratory, measuring acceptance, cost and metrics, with no listening evidence.
+
+**Additions to v1's lessons:**
+- **Cost:** tools gave 54/60 against 35/60 accepted, at about 2x the cost per accepted plan (0.393 vs 0.190 USD; G:140). **Effort:** low 19, medium 28, high 30 of 30 plans, confounded with time (G:137).
+- **Stops come from briefs, not seeds:** 5 of 20 briefs caused 26 of 32 stops (G:138). Declare names and take instruments from the catalogue; an unknown reference is the top refusal (G:139).
+- **Melody craft:** first drafts were arpeggios, THEMEs looped blindly, and registers needed planning across the mix (G:287-300).
+- **The song path:** 122 of 230 first replies were accepted, 69 were cut at the output limit, and 39 were repaired; all were accepted within 2-3 repairs (R:4309). **Repairs rewrite instead of editing and bring new faults** (R:4310-4312), which argues for scoped edits.
+- **Correction to v1:** undeclared harmony was a benchmark-only failure. On the product path, first-reply faults were **range against role (29), unknown instrument (9), syntax (3)** (R:4315-4318).
+- **No pay-off:** role tools (33/40 vs 32/40), protocols O and P2 (every interval includes 0), and personas or per-role tools (RP-239 rule 7).
+- **Metric traps** (G:109-127): an empty song reads as C major, melody metrics read only the first LEAD track, composites are gameable, and analyze without --weights uses the wrong preset. Acceptance is a process outcome, never quality.
+
+**Changes to v1:**
+1. **Priority shift:** F1 checks **range per lane and the instrument catalogue first** (the real product faults), with lane_info feeding them. F4 (declared CHORDS) stays, but drops below F2 and F3.
+2. **Writing in blocks:** in-app API calls have an output limit (69 of 230 cut), so the chart is written and revised **section by section** (plan, then blocks), not as one 50k answer. The CLI one-shot stays an option where no limit applies.
+3. **Melody craft goes into the format sheet and F1:** warn on arpeggio-only lead lines and blind THEME loops; plan REGISTER across lanes. Engines may offer a melody line as a chart snippet (v0 section 4); the AI chooses.
+4. **The AI sees the notes** (owner 12-12, MG-1227): after expansion, the AI always reads chart text or notes, never statistics alone.
+5. **Cost and effort:** the default is high effort, tools on, 12 calls, with cost per accepted song shown to the person in the preview.
+6. **Metric guards:** F6's critique avoids the G:109-127 traps (multi-lane melody, explicit weights) and labels everything a note, not a verdict.
+
+**Status:** research's findings are complete for this thread. Every finding comes from completed runs, and nothing further is pending before X06.
