@@ -397,6 +397,10 @@ void setTrackFacts(Composition& merged, const StagedMerge& staged, const std::ma
             else merged.metadata.erase(engineRecordKey(track.id));  // a track that is gone takes its facts along
         }
     const CurrentLocks locks = locksOf(current);
+    const auto addedTrack = [&](const Composition& song) {
+        return std::any_of(song.tracks.begin(), song.tracks.end(), [&](const Track& t) { return !trackOf(base, t.id); });
+    };
+    const bool bothAddedTracks = addedTrack(current) && addedTrack(incoming);  // MG-3559
     for (const Track& track : merged.tracks) {
         const MergeSide side = sideOfSound(track, base, current, incoming, staged.scope, trackAnswers);
         const RevisionEnvelope& version = side == MergeSide::Incoming ? staged.incoming : side == MergeSide::Base ? staged.base : staged.current;
@@ -405,6 +409,7 @@ void setTrackFacts(Composition& merged, const StagedMerge& staged, const std::ma
         if (asWhole && side != MergeSide::Current) takeEngineRecord(merged, staged, track, version);
         else if (asWhole) continue;  // the record of the current version, as it is
         else if (const auto bars = mergedEngineBars(track, merged, staged, locks)) mgl::setEngineBars(*staged.current.plan, merged, track, *bars);
+        else if (bothAddedTracks && !trackOf(base, track.id) && !trackOf(current, track.id)) takeEngineRecord(merged, staged, track, staged.incoming);
     }
 }
 
@@ -487,18 +492,36 @@ std::vector<std::pair<StableId, StableId>> placeWholeTracks(RevisionEnvelope& me
     return renumbered;
 }
 
-Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* base, const RevisionEnvelope& current, const RevisionEnvelope& incoming,
-                                   const MergeScope& scope) {
-    if (auto s = validateMergeScope(scope); !s.ok()) return s.error();
-    if (!base) return Error{"ws.merge.no_ancestor", "the common ancestor of the two versions is not available; nothing can be merged"};
+std::vector<std::pair<StableId, StableId>> newNumbersIn(const Composition& song, const StagedMerge& staged) {
+    const Side there = tracksOf(song), common = tracksOf(staged.base.score);
+    const auto in = [](const Side& s, StableId id) { return s.tracks.count(id) || s.notes.count(id); };
+    std::vector<std::pair<StableId, StableId>> out;
+    for (const auto& [from, to] : staged.numbers)
+        if (in(there, to) && !in(common, to)) out.emplace_back(from, to);
+    return out;
+}
+
+Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* common, const RevisionEnvelope& current, const RevisionEnvelope& theirs,
+                                   const MergeScope& chosen, const KnownNumbers& known) {
+    if (auto s = validateMergeScope(chosen); !s.ok()) return s.error();
+    if (!common) return Error{"ws.merge.no_ancestor", "the common ancestor of the two versions is not available; nothing can be merged"};
     StagedMerge out;
-    out.scope = scope;
-    out.base = *base;
     out.current = current;
-    out.incoming = incoming;
-    const Side B = sideOf(*base), C = sideOf(current), I = sideOf(incoming);
     RevisionEnvelope R = current;
-    R.score.nextId = std::max(current.score.nextId, incoming.score.nextId);
+    R.score.nextId = std::max(current.score.nextId, theirs.score.nextId);
+    // MG-3559: from here on, equal numbers mean the same item in all three versions.
+    out.numbers = numbersForMerge(common->score, current.score, theirs.score, known, R.score.nextId);
+    out.numbersOf = known.incomingVersion;
+    out.base = withNumbers(*common, known.inCurrent);
+    out.incoming = withNumbers(theirs, out.numbers);
+    separateChannels(out.base.score, current.score, out.incoming.score);
+    out.scope = chosen;  // the chosen tracks are those of the other version
+    const Side other = tracksOf(theirs.score);
+    for (StableId& id : out.scope.tracks)
+        if (other.tracks.count(id)) id = numberIn(out.numbers, id);
+    const MergeScope& scope = out.scope;
+    const RevisionEnvelope &base = out.base, &incoming = out.incoming;
+    const Side B = sideOf(base), C = sideOf(current), I = sideOf(incoming);
     const CurrentLocks locks = locksOf(current.score);
     // Whether the place of a note is locked in the current version.
     auto lockedPlace = [&](const MergeValue& v) {
@@ -543,11 +566,12 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* base, const RevisionE
                 }
         return false;
     };
-    // Whether the track cannot go without a change of locked music: it has some, or the incoming version moved one of its notes there.
+    // Whether the track cannot go without a change of locked music: it has some (notes, controllers or bends), or the incoming version
+    // moved one of its notes there.
     auto lockedMusicInTheWay = [&](StableId id) {
-        if (locks.trackLocked(id)) return true;
-        for (const auto& [note, place] : C.notes)
-            if (place.second == id && locks.noteLocked(noteValue(C, note))) return true;
+        Composition without = current.score;
+        std::erase_if(without.tracks, [&](const Track& t) { return t.id == id; });
+        if (!orch::lockViolations(current.score, without).empty()) return true;
         for (const auto& [note, place] : B.notes)
             if (place.second == id && lockedPlace(noteValue(I, note))) return true;
         return false;
@@ -593,8 +617,7 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* base, const RevisionE
         if (!in && !leftRemovedTrack) continue;
         // MG-3557: a note that is in a whole track there comes with that track. Here it stays, unless it is another note with that number.
         if (i.note && wholeTracks.count(i.noteTrack)) continue;
-        const bool sameNumberOnly = !b.note && c.note && i.note;
-        if (c.note && wholeTracks.count(c.noteTrack) && !sameNumberOnly) continue;
+        if (c.note && wholeTracks.count(c.noteTrack)) continue;
         // A note that went only because its whole track was removed there. If it is in another track here, it stays; if the incoming
         // version moved it to another track, it comes like a new note.
         if (b.note && wholeTracks.count(b.noteTrack)) {
@@ -604,18 +627,6 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* base, const RevisionE
                 if (auto s = decide(MergeItemKind::Note, std::to_string(id), MergeValue{}, c, i, lockedPlace(i)); !s.ok()) return s.error();
                 continue;
             }
-        }
-        // Independently created notes that share an id after the fork: the incoming one gets a new id.
-        if (!b.note && c.note && i.note && !(c == i)) {
-            MergeValue moved = i;
-            moved.note->id = R.score.allocateId();
-            if (applyMergeValue(R, MergeItemKind::Note, std::to_string(moved.note->id), moved).ok()) {
-                out.renumbered.emplace_back(id, moved.note->id);
-                out.applied.push_back("note:" + std::to_string(moved.note->id));
-            } else {
-                out.conflicts.push_back(MergeConflict{MergeItemKind::Note, std::to_string(id), "missing_track", b, c, i});
-            }
-            continue;
         }
         const bool locked = locks.noteLocked(c) || lockedPlace(i);
         if (auto s = decide(MergeItemKind::Note, std::to_string(id), b, c, i, locked); !s.ok()) return s.error();
@@ -700,8 +711,10 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* base, const RevisionE
         v.planHash = std::string(planStateName(e.planState)) + ":" + (enc.ok() && enc->plan ? enc->plan->hash : std::string());
         return v;
     };
-    const MergeValue pb = planOf(*base), pc = planOf(current), pi = planOf(incoming);
+    const MergeValue pb = planOf(*common), pc = planOf(current), pi = planOf(theirs);
     if (!(pi == pb) && !(pi == pc)) out.conflicts.push_back(MergeConflict{MergeItemKind::Plan, "plan", "plan_not_merged", pb, pc, pi});
+    rememberNumbers(R.score, numbersAfterMerge(current.score, incoming.score, out.numbers, out.numbersOf));
+    out.renumbered = newNumbersIn(R.score, out);
     // 5. Envelope: the merged music on top of the current version (an attached plan is detached when the music changed;
     // MG-328 rules); constraints as merged. Region-lock violations that remain are reported as lock conflicts.
     auto env = envelopeWithScore(current, R.score, "merge of " + std::to_string(out.applied.size()) + " change(s)");
@@ -740,6 +753,54 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* base, const RevisionE
 }
 
 
+namespace {
+// MG-3559: the numbers that the items of the common version have in a song, from what the song remembers. The entry of the version that
+// is nearest to the common one counts, and only the items of the common version are read from it: later items of that version can have
+// the same numbers as later items of another one.
+ItemNumbers knownFrom(const RememberedNumbers& remembered, const RevisionGraph& graph, const Snapshot& common) {
+    std::optional<RevisionId> nearest;
+    for (const auto& [version, numbers] : remembered) {
+        const auto id = RevisionId::parse(version);
+        if (!id.ok() || !graph.isAncestor(common.revision.id, id.value())) continue;
+        if (!nearest || graph.isAncestor(id.value(), *nearest)) nearest = id.value();
+    }
+    ItemNumbers out;
+    if (!nearest) return out;
+    const ItemNumbers& numbers = remembered.at(nearest->str());
+    const Side items = tracksOf(common.envelope.score);
+    for (const auto& [from, to] : numbers)
+        if (items.tracks.count(from) || items.notes.count(from)) out[from] = to;
+    return out;
+}
+
+// A version that was taken in part is no parent of the song, but the song remembers it. All its items are known in both songs: in the one
+// that remembers it, and in the one that goes on from it. Result: number in the other version -> number in the current one.
+ItemNumbers takenInPart(WorkspaceService& service, const RevisionGraph& graph, const Snapshot& common, const Snapshot& current, const Snapshot& incoming) {
+    const RememberedNumbers here = rememberedNumbers(current.envelope.score), there = rememberedNumbers(incoming.envelope.score);
+    std::set<std::string> versions;
+    const auto collect = [&](const RememberedNumbers& remembered, const RevisionId& line) {
+        for (const auto& [version, numbers] : remembered) {
+            const auto id = RevisionId::parse(version);
+            if (id.ok() && graph.isAncestor(id.value(), line) && !graph.isAncestor(id.value(), common.revision.id)) versions.insert(version);
+        }
+    };
+    collect(here, incoming.revision.id);
+    collect(there, current.revision.id);
+    ItemNumbers out;
+    for (const std::string& version : versions) {
+        const auto taken = service.snapshotAt(version);
+        if (!taken.ok()) continue;
+        const ItemNumbers toCurrent = knownFrom(here, graph, taken.value()), toIncoming = knownFrom(there, graph, taken.value());
+        const auto add = [&](StableId id) { out.emplace(numberIn(toIncoming, id), numberIn(toCurrent, id)); };
+        for (const Track& t : taken->envelope.score.tracks) {
+            add(t.id);
+            for (const Note& n : t.notes) add(n.id);
+        }
+    }
+    return out;
+}
+}  // namespace
+
 Result<StagedMerge> stageMerge(WorkspaceService& service, std::string_view target, std::string_view incoming, const MergeScope& scope) {
     if (auto s = validateMergeScope(scope); !s.ok()) return s.error();
     auto branches = service.branches();
@@ -766,7 +827,14 @@ Result<StagedMerge> stageMerge(WorkspaceService& service, std::string_view targe
         auto b = service.snapshotAt(nca->str());
         if (b.ok()) base = std::move(b).take();
     }
-    auto merged = mergeEnvelopes(base ? &base->envelope : nullptr, cur->envelope, inc->envelope, scope);
+    KnownNumbers known;
+    known.incomingVersion = i.str();
+    if (base) {
+        known.inCurrent = knownFrom(rememberedNumbers(cur->envelope.score), graph.value(), *base);
+        known.inIncoming = knownFrom(rememberedNumbers(inc->envelope.score), graph.value(), *base);
+        known.takenBefore = takenInPart(service, graph.value(), *base, cur.value(), inc.value());
+    }
+    auto merged = mergeEnvelopes(base ? &base->envelope : nullptr, cur->envelope, inc->envelope, scope, known);
     if (!merged.ok()) return merged.error();
     StagedMerge out = std::move(merged).take();
     out.target = *tb;

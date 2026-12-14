@@ -43,16 +43,12 @@ Result<Snapshot> verifyCandidate(WorkspaceService& service, std::string_view can
 namespace {
 
 // MG-1240: the candidate with only the notes this merge takes from it, so that tracks and regions left out of the
-// merge are not reported.
-Composition mergedPartOf(const Composition& candidate, const StagedMerge& merge) {
+// merge are not reported. It has the numbers of the merged song (MG-3559).
+Composition mergedPartOf(const StagedMerge& merge) {
     const std::set<std::string> applied(merge.applied.begin(), merge.applied.end());
-    const std::map<StableId, StableId> renumbered(merge.renumbered.begin(), merge.renumbered.end());
-    Composition out = candidate;
+    Composition out = merge.incoming.score;
     for (auto& t : out.tracks)
-        std::erase_if(t.notes, [&](const Note& n) {
-            const auto it = renumbered.find(n.id);
-            return !applied.count("note:" + std::to_string(it == renumbered.end() ? n.id : it->second));
-        });
+        std::erase_if(t.notes, [&](const Note& n) { return !applied.count("note:" + std::to_string(n.id)); });
     return out;
 }
 
@@ -66,12 +62,8 @@ Result<StagedPromotion> stagePromotion(WorkspaceService& service, std::string_vi
     auto merge = stageMerge(service, target, snap->revision.id.str(), scope);
     if (!merge.ok()) return merge.error();
     StagedPromotion out{snap->revision.id, snap->revision.envelopeHash, snap->revision.author, std::nullopt, std::move(merge).take()};
-    if (options.checkHarmony) {  // MG-1240: read the merge base; its errors are staging errors (nothing partial)
-        auto base = service.snapshotAt(out.merge.baseRevision.str());
-        if (!base.ok()) return base.error();
-        out.interference = harmonicInterference(base->envelope.score, out.merge.current.score,
-                                                mergedPartOf(snap->envelope.score, out.merge));
-    }
+    if (options.checkHarmony)  // MG-1240
+        out.interference = harmonicInterference(out.merge.base.score, out.merge.current.score, mergedPartOf(out.merge));
     if (auto meta = service.revisionMetadata(snap->revision.id.str()); meta.ok()) out.provider = meta->provider;
     return out;
 }

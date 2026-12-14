@@ -670,7 +670,9 @@ TrackRole inferRole(int channel, int program) {
 }
 }  // namespace
 
-Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep) {
+Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep) { return smfToComposition(smf, rep, ImportOptions{}); }
+
+Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep, const ImportOptions& options) {
     Composition c;
     try {
         c.timeMap = TimeMap(smf.division);
@@ -857,6 +859,7 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep) {
     }
     // Pass 2: channel events per (source track, channel) -> canonical tracks.
     for (std::size_t ti = 0; ti < smf.tracks.size(); ++ti) {
+        const std::size_t tracksBefore = c.tracks.size();  // MG-3581: whether this file track gave a score track
         std::string name;
         std::map<int, Track> byChannel;
         std::set<int> hasProgram;  // channels that have had a program change
@@ -944,6 +947,28 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep) {
             tr.engine = "import";
             tr.sortEvents();
             c.tracks.push_back(std::move(tr));
+        }
+        // MG-3581: a named empty part track stays a lane when the caller asks for it (FR-003).
+        if (options.keepEmptyLanes && smf.format == 1 && ti > 0 && !name.empty() && c.tracks.size() == tracksBefore) {
+            Track lane;
+            std::optional<TrackRole> marked;
+            if (!byChannel.empty()) {  // a program change without notes or controllers
+                lane.channel = byChannel.begin()->first;
+                lane.program = byChannel.begin()->second.program;
+                marked = markedRole(smf.tracks[ti], lane.channel);
+            } else {
+                for (int ch = 0; ch < 16 && !marked; ++ch)
+                    if ((marked = markedRole(smf.tracks[ti], ch))) lane.channel = ch;
+            }
+            if (marked) lane.role = *marked;
+            else if (const auto named = roleFromName(name); named.ok()) lane.role = named.value();
+            else lane.role = lane.channel == kPercussionChannel ? TrackRole::Drums : TrackRole::Other;
+            if ((lane.role == TrackRole::Drums || lane.role == TrackRole::Percussion) && byChannel.empty() && !marked) lane.channel = kPercussionChannel;
+            lane.id = c.allocateId();
+            lane.name = name;
+            lane.engine = "import";
+            if (byChannel.empty()) rep.tracksWithoutProgram.push_back(lane.id);  // MG-3552: the file names no program for it
+            c.tracks.push_back(std::move(lane));
         }
     }
     readChordMarks(smf, c, rep);

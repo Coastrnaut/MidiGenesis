@@ -421,8 +421,8 @@ void registerGeneratorTools(ToolRegistry& r) {
                   "measure what this parameter really does (MG-1545): runs at the default and at each of values"})js");
                 s["properties"]["values"] = parse(R"js({"type":"array","maxItems":16,"items":{"type":"number","minimum":-1e9,"maximum":1e9},
                   "description":"probed values of control (default: min, default, max)"})js");
-                s["properties"]["declares"] = parse(R"js({"type":"array","maxItems":5,"uniqueItems":true,"items":{"type":"string",
-                  "enum":["pitch","onset","duration","velocity","count"]},"description":"what the control states it changes (default: nothing)"})js");
+                s["properties"]["declares"] = parse(R"js({"type":"array","maxItems":5,"items":{"type":"string","maxLength":16,
+                  "enum":["pitch","onset","duration","velocity","count"]},"description":"what the control states it changes (default: nothing; a repeated name counts once)"})js");
                 s["properties"]["chord_response"] = parse(R"js({"type":"boolean","description":
                   "measure whether the engine follows a change of harmony (MG-1545; default false)"})js");
                 s["properties"]["chord_shift"] = parse(R"js({"type":"integer","minimum":1,"maximum":11,"description":

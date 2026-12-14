@@ -9,6 +9,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/core/lanes.h"
 #include "midigenesis/core/text.h"
 #include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/analysis/originality_screen.h"
@@ -254,11 +255,11 @@ ToolOutcome notes(const Json& a, ToolContext& ctx) {
     auto t = resolveTarget(a, ctx);
     if (!t.ok()) return fail(t.error());
     const Composition& c = t.value().project->score;
-    const std::string name = a["track"].asString();
-    const Track* tr = nullptr;
-    for (const auto& x : c.tracks)
-        if (x.name == name) tr = &x;
-    if (!tr) return fail("mcp.inspect.unknown_track", "the score has no track with that name; see score.summary", "/track");
+    // MG-3580: by name when only one track has it, else by "id:<n>"; a shared name is refused, never the last match.
+    const auto lane = findLane(c, a["track"].asString());
+    if (!lane.ok() && lane.error().code == "lane.ambiguous") return fail("mcp.inspect.ambiguous_track", lane.error().message, "/track");
+    if (!lane.ok()) return fail("mcp.inspect.unknown_track", "the score has no track with that name; see score.summary", "/track");
+    const Track* tr = &c.tracks[lane.value()];
     auto w = barWindow(a, c);
     if (!w.ok()) return fail(w.error());
     const auto [t0, t1] = w.value();
@@ -286,7 +287,7 @@ ToolOutcome notes(const Json& a, ToolContext& ctx) {
         items.push_back(std::move(e));
     }
     Json r = pageResult(p, sel.size(), std::move(items));
-    r["track"] = Json(name);
+    r["track"] = Json(tr->name);
     return ok(std::move(r));
 }
 
@@ -521,7 +522,7 @@ void registerInspectionTools(ToolRegistry& r) {
             "Lists the notes of one track that start inside an optional 1-based inclusive bar range, ordered by start then pitch, "
             "with id, ticks, 1-based bar, tick in bar, pitch, velocity, articulation and lock flag; paged (at most 500 per page). "
             "Read only.",
-            targetSchema({{"track", stringSchema(1, 64, "track name as in score.summary")}, {"from_bar", barSchema("first bar")},
+            targetSchema({{"track", stringSchema(1, 64, "track name as in score.summary, or id:<n> when names repeat")}, {"from_bar", barSchema("first bar")},
                           {"to_bar", barSchema("last bar")}, {"offset", offset}, {"limit", limitSchema(kNotesMax, kNotesDefault)}},
                          {"track"}),
             pageOut(R"({"type":"object","required":["id","start","duration","end","bar","tick_in_bar","pitch","velocity","articulation","locked"],"properties":{

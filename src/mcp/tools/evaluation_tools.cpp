@@ -21,6 +21,7 @@
 #include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/analysis/playing_report.h"
 #include "midigenesis/analysis/ranking.h"
+#include "midigenesis/core/lanes.h"
 #include "midigenesis/core/validate.h"
 #include "midigenesis/mcp/music_tools.h"
 #include "midigenesis/mcp/tool_registry.h"
@@ -146,9 +147,12 @@ Result<MetricScope> scopeOf(const Json& a, const Composition& c, Composition& sc
     if (hasSection && hasBars) return Error{"mcp.evaluate.scope", "give either section or from_bar/to_bar, not both"};
     if (hasTrack) {
         sc.track = a["track"].asString();
-        for (std::size_t i = 0; i < c.tracks.size(); ++i)
-            if (c.tracks[i].name == sc.track) { sc.trackIndex = static_cast<std::int64_t>(i); break; }
-        if (sc.trackIndex < 0) return Error{"mcp.evaluate.unknown_track", "the score has no track '" + sc.track + "'; see score.summary"};
+        // MG-3580: by name when only one track has it, else by "id:<n>"; a shared name is refused, never the first match.
+        const auto lane = findLane(c, sc.track);
+        if (!lane.ok() && lane.error().code == "lane.ambiguous") return Error{"mcp.evaluate.ambiguous_track", lane.error().message};
+        if (!lane.ok()) return Error{"mcp.evaluate.unknown_track", "the score has no track '" + sc.track + "'; see score.summary"};
+        sc.trackIndex = static_cast<std::int64_t>(lane.value());
+        sc.track = c.tracks[lane.value()].name;
     }
     Tick t0 = std::numeric_limits<Tick>::min(), t1 = std::numeric_limits<Tick>::max();
     if (hasSection) {
@@ -683,7 +687,7 @@ void registerEvaluationTools(ToolRegistry& r) {
     mschema["properties"]["offset"] = offsetSchema();
     mschema["properties"]["limit"] = limitSchema(200, 50);
     // MG-627: scope and compact output
-    mschema["properties"]["track"] = stringSchema(1, 64, "measure only this track (name as in score.summary)");
+    mschema["properties"]["track"] = stringSchema(1, 64, "measure only this track (name as in score.summary, or id:<n> when names repeat)");
     mschema["properties"]["section"] = stringSchema(1, 64, "measure only notes starting in this section (label as in score.sections)");
     mschema["properties"]["from_bar"] = intSchema(1, 100000, "first bar of the measured region (1-based score bars as in score.notes)");
     mschema["properties"]["to_bar"] = intSchema(1, 100000, "last bar of the measured region (1-based, inclusive)");
@@ -693,7 +697,7 @@ void registerEvaluationTools(ToolRegistry& r) {
                         "family or ids): value (omitted when unknown, never zero), raw value, units, confidence, explanation, what a higher "
                         "value means and the advisory range; with a style, whether the value lies below, within or above the calibrated "
                         "or advisory band (a degenerate calibrated band, band_degenerate, is read against the advisory range; see metrics.styles). "
-                        "Optional scope: track (name) and section or from_bar/to_bar measure only those notes (scope in the result). "
+                        "Optional scope: track (name, or id:<n> for a repeated name) and section or from_bar/to_bar measure only those notes (scope in the result). "
                         "compact keeps id, value, confidence, unknown and the fit (descriptors, prose and, with a style, the advisory range "
                         "are omitted).") + measuring,
             std::move(mschema),
