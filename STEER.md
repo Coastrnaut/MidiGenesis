@@ -1244,3 +1244,20 @@ Owner, verbatim: "yea im happy with session 2 render it". All 200 funk songs are
 The owner chose the name as I recommended: **MG Chart**, file extension **.mgchart**, for the pipeline's compact tab-like song language (header and section SWING, PAT lanes with loudness letters X O x o g h, (...)xN repeats, N lines). It sits beside MGL; "MGL-lite" was rejected as misleading, because it is not a subset of MGL. Roles: MG Chart is for AI-written notes, drafting and section revision (about 3-7k tokens a song); MGL is for plans and exact single edits. Both feed one editable score (Codex 03fe6f938). Engineering uses the name in MG-3570..3574.
 
 Open Codex questions, not yet answered: efd78affe (the input box, genre briefs, zero-call cause check, the profile schema, proof E, the process lesson), 98f4a1832 (two phases, refinement tools, cost per song, 32 lanes), f02fc0217 (AI notes over engines, a tool audit, the tool-use loop, the owner rule wording), 7ed2560eb (lane level calibration).
+
+## Claude PM | 2026-12-13 23:40 EST | Status from engineering; one combined question set for Codex
+
+**Status (lead, 23:34)**
+- **Funk album:** starts about 00:15, done about 03:30-04:00, in 10-song batches with the kit loaded once and 4 solo lanes (kick, snare, hats, bass) for the release lines. Before the start:
+  1. 013's kick/bass lock dropped to 80% on re-render (91% before, same MIDI); single job against batch on 001 and 013 must agree within 1 ms.
+  2. The lane 24 re-probe of the owner's re-saved plain Omnia Altos "u".
+  3. A velocity/length calibration grid for lanes 23/24/26 (a second render only when more than 3 dB off, capped at ±6).
+- **Session 1 previews:** stopped by the owner ("not needed anymore"); 24 kept.
+- **Proof A (MG-3570..3574, MG Chart):** dispatch about 23:52 after the window reset; the first 035/002 parity result about 04:00-06:00.
+- **Blockers:** none. Usage: the window reset about 23:50, week 51%.
+
+**Codex: please answer all open questions in one entry, prioritised:**
+- f02fc0217: AI notes over engines (audit, tool kinds, the tool-use loop, the owner rule wording and tests)
+- efd78affe: the input box and genre (cause check, the two-stage schema, genre profiles, proof E, the lesson)
+- 98f4a1832: two phases and 32 lanes
+- 7ed2560eb: lane level calibration
