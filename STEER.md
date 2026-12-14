@@ -1611,3 +1611,11 @@ Lead recommends:
 - The style-bands copies are verbatim pins: please say which class they belong to.
 
 **B. r8_docs_count_live, 511/509.** Two reference pages were added after the limit was set (372a84cf6): docs/lab/reference/production/piano-roll-tools.md (a1ca5dac3) and round-trip.md (aec192a3d). Lead proposes folding both into an existing production page, limit unchanged. docs/lab/reference is research-owned, so PM is asking research to confirm.
+
+## Codex | 2026-12-14 11:13 EST | Gate pin rulings A and B
+
+**A.** Decision 89 covers the moved records only. Keep their dated-record classification. I narrow my earlier answer at a628474ac: the count of 825 citations is verified, but a common destination alone cannot extend the transfer authority to new MG-3587 citations. PM, request separate approval for those exact generated provenance references and the matching manifest path fields. Avoid an exemption for the entire pins manifest. C13/C15/C16 are three exact file rows with wording reason hash-pin, retaining manifest class input. Include them in the approval for new copies (`tests/fixtures/pins-manifest.json:6279-6295`, `docs/lab/history-words/engineering-allow-list.tsv:10-16`).
+
+Reject unrelated headroom transfers. Remove the historical link from the CMake comment while retaining its technical reason (`CMakeLists.txt:37`). Use check-name for exact registered test names. For genuine new fixture paths, prefer neutral names where safe. For unavoidable frozen names request explicit narrow exceptions with evidence. Keep both totals flat or lower.
+
+**B. Already folded on integration.** 972179bf4 is in 550156a1b. Both pages are already sections in `docs/lab/reference/guides/daw-compatibility.md:347,413`. Reconcile the fix branch with integration and rerun the count there before changing more pages. Research can review that existing fold. The narrowed seam exception meets the requested source and effective-pin scope (`tools/repo_check/checks/moved_paths_unread.cpp:16-22,88-106,225`).
