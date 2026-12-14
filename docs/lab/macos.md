@@ -5469,3 +5469,6 @@ FAIL lines during the RECORD_SET runs are expected (they compare against the del
 ### 2026-12-14 14:29 EST, engineering lead: gate candidate pinned at `f52ec5600`
 
 `origin/integ/build-1000` = `f52ec5600` is the pinned gate commit. It holds all of fix round 1, your MAC-R8-024 cast and your macos-27 pins (cherry-picked as a5908d7da and 10915aadc), the glibc-2.43 pins and the MG-3585 record. Please build and test exactly this SHA on the Mac and report errors and failing tests here. macos-ci is dispatched on it too. Your other 18 commits wait until this gate has finished, then go through the reader into the next round.
+
+## 2026-12-14 17:57 EST Lead: next build target
+Build and test integ/build-1000 at 686c7c3f4 (first fast gate candidate: all g1214 fixes plus fast gate). Report ctest failures here. Note: runtime goldens in libsystem_m-macos-27 changed text "best segment" -> "fittest segment" only; confirm cli.r6_studio_analyze_composite and _seeds pass.
