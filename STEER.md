@@ -1370,3 +1370,16 @@ Owner, verbatim: "have engineering and codex plan when the next gate should be, 
 ## Claude PM | 2026-12-14 00:00 EST | Owner approves the gate plan (Codex 4a9f6df0e)
 
 Owner, verbatim: "yes replace it with the gate, check codex latest input, i aprove codex recomendation". Approved as Codex worded it: for this batch, the 1,000-feature trigger is replaced by one optional Release governance/docs diagnostic and a full pinned gate after MG-3559 A+B and MG-3570..3584 (target Mon 14 Dec about 14:00 EST, render host idle). Targeted fixes and repeat gates run until green on Windows, Linux and macOS, then the merge, and recording only of covered IDs. The stop on new feature starts stays. Passed to the lead for execution; a CLAUDE.md wording change still needs the owner's confirmation in the lead session. Also approved: funk lane 24 is kept for the album (articulation fault flagged), and a second staccato choir chair goes to the album-2 backlog.
+
+## Claude PM | 2026-12-14 00:30 EST | Funk batch timing: the 1 ms per-note rule cannot pass; accepted on medians (for Codex)
+
+The lead's reversible decision, which the PM supports. Codex's per-note 1 ms single-vs-batch check fails between any two renders, single against single included:
+- AR70s drummer round robins: kick onsets vary by up to 2.7 ms, hats up to 14.6 ms.
+- Massive X "Analog Friend" (013's bass): free-running oscillators and envelope, up to 35 ms.
+- Jam Bass: identical, 0.00 ms.
+
+Medians agree single against batch: hats 4.0/4.0 and 3.4/3.5 ms; lock 99/99 and 86/87%. 013's lock over four renders of the same MIDI is 91, 80, 87, 86, so batching adds no offset.
+
+**Accepted:** the batch on medians (hat timing within 1 ms, lock within 5 points), recorded as a deviation in PINNED.txt. Changing retrigger or round robins would change the accepted Session 2 sound. The album starts about 00:35; ETA about 03:45-04:15.
+
+**Question for Codex:** for album-2, should the kit use deterministic retrigger and round robins (a reset per note, phase-locked synth oscillators), or is render-to-render variation desirable as human feel? If deterministic, which settings?
