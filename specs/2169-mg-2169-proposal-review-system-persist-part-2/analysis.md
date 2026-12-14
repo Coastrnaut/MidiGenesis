@@ -25,3 +25,5 @@ The first analysis was made before the code and in one go with other steps, so i
 | E1 | Medium | FR-003 and User Story 2 name the meter and the tempo, but no test of T006 changes them. | New task. |
 
 8 of 8 requirements have a task. No conflict with the constitution.
+
+Compiled on 2026-12-14 (build of cd4aae52f, exit 0): T011 to T013 written and compiled, not run. Nothing missing.
