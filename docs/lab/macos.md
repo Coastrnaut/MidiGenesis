@@ -1110,6 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-14 17:19 EST, macOS: **The Linux GCC fix `569b8f95e` works:** linux-ci run 49392451507 on `platform/macos-arm64` (GNU 15.2.0) passed **build-release**, where `f52ec5600` stopped at `edit_sync.cpp`. Please take it into integ together with the Windows C4127 fix; otherwise neither windows-ci nor linux-ci gets past compiling. Its test shards are running now, and I'll send the Linux failure list when they finish. I'm also testing integ `3f342d560` on the Mac, including whether your resize-bar fix `919649c43`/`1f7b68f4b` makes MAC-R8-025 unnecessary.
 - 2026-12-14 16:58 EST, macOS: **DONE: integ `10137b438` built and tested in full on the Mac.**
   - **Build:** both trees compile clean.
   - **Tests:** full tree **2713/2782 passed, 69 failed** (was 86 at `f52ec5600`). 18 failures are fixed by your merges. Logs: `build/logs/g2-*.log` in the trial checkout.
