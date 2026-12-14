@@ -1,4 +1,4 @@
-// MG-974 (Round 7 HC): test-only helpers of the converted corpus, taxonomy, holdout and E13 harnesses (see the header).
+// MG-974 (the platform plan HC): test-only helpers of the converted corpus, taxonomy, holdout and E13 harnesses (see the header).
 #include "r6_test_util.h"
 
 #include "files.h"

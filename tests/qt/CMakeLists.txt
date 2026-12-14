@@ -440,7 +440,7 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME gui.keymap_lists_roll_keys COMMAND mg_studio_tests test_keyboard_action_map rollKeysListed)
     set_tests_properties(gui.keymap_lists_roll_keys PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
-    # MG-828 (R6-252), RP-178 F1-01/F1-02: the real studio connection flow with scripted local detection and a scripted
+    # MG-828, RP-178 F1-01/F1-02: the real studio connection flow with scripted local detection and a scripted
     # MOCK Claude model list (nothing contacted). One program outside the test_*.cpp glob, one ctest per QTest slot.
     mg_test_program(mg_studio_tests r6_connect_flow gui/r6_connect_flow.cpp)
     target_link_libraries(r6_connect_flow PRIVATE mg_core mg_gui Qt6::Test Qt6::Core Qt6::Widgets Qt6::Network)
@@ -463,7 +463,7 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME ux.r6_metric_tooltip COMMAND mg_studio_tests test_r6_metric_tooltip)
     set_tests_properties(ux.r6_metric_tooltip PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
-    # MG-832 (R6-256, RP-178 F5-02): composer Cancel and close stop the provider request in flight within 2 s (scripted
+    # MG-832 (plan item 256, RP-178 F5-02): composer Cancel and close stop the provider request in flight within 2 s (scripted
     # slow provider, offscreen, no network). Named test gui.r6_composer_cancel_stops_request.
     mg_test_program(mg_studio_tests test_r6_composer_cancel_stops_request ${CMAKE_CURRENT_SOURCE_DIR}/r6/provider_cancel/test_composer_cancel_stops_request.cpp)
     target_link_libraries(test_r6_composer_cancel_stops_request PRIVATE mg_core mg_gui Qt6::Test Qt6::Core Qt6::Widgets Qt6::Network)
@@ -473,7 +473,7 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME gui.r6_composer_cancel_stops_request COMMAND mg_studio_tests test_r6_composer_cancel_stops_request)
     set_tests_properties(gui.r6_composer_cancel_stops_request PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 120 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
-    # MG-833 (R6-257, RP-178 F5-04/F5-05/F5-06): Provider Studio limits and prices hold on the composer session and the AI
+    # MG-833 (plan item 257, RP-178 F5-04/F5-05/F5-06): Provider Studio limits and prices hold on the composer session and the AI
     # song flow chain; spend is recorded in the song's ledger and shown in the Cost and tokens panel (scripted priced
     # adapter, offscreen, no network, 0 USD). One program, two named ctests over its slot groups.
     mg_test_program(mg_studio_tests test_r6_spend_safety ${CMAKE_CURRENT_SOURCE_DIR}/r6/spend_safety/test_spend_safety.cpp)
@@ -487,7 +487,7 @@ if(MIDIGENESIS_BUILD_QT)
              costPanelUncertainAfterReopen costPanelKeyboardAndNames)
     set_tests_properties(gui.r6_composer_respects_session_limits gui.r6_cost_panel_shows_spend PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
-    # MG-834 (R6-258, RP-178 F5-07): the Run controls' Promote draft merges the draft into main (main edits made after
+    # MG-834 (plan item 258, RP-178 F5-07): the Run controls' Promote draft merges the draft into main (main edits made after
     # the draft was created are kept; conflicts refuse with the items listed). Offscreen, scripted MOCK candidates only.
     mg_test_program(mg_studio_tests test_r6_promote_merges_main_edits ${CMAKE_CURRENT_SOURCE_DIR}/r6/drafts_provenance/test_promote_merges_main_edits.cpp)
     target_link_libraries(test_r6_promote_merges_main_edits PRIVATE mg_core mg_gui Qt6::Test Qt6::Core Qt6::Widgets Qt6::Network)
@@ -580,7 +580,7 @@ if(MIDIGENESIS_BUILD_QT)
     set_tests_properties(test_accessibility_review PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 180)
     # MG-541: activates both shells and drives Tab, Shift+Tab and Space through every control.
     set_tests_properties(test_accessibility_gate PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600)
-    # MG-608: Round 4 accessibility gate over every new or moved Round 4 surface (MOCK providers; offscreen).
+    # MG-608: the AI-first plan accessibility gate over every new or moved the AI-first plan surface (MOCK providers; offscreen).
     set_tests_properties(test_round4_accessibility_gate PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600)
     target_compile_definitions(test_accessibility_review PRIVATE MG_DOCS_DIR="${PROJECT_SOURCE_DIR}/docs")
     # MG-568: drives the W7 keyboard-only journey in both shells and compares failures with the document's register.
@@ -707,7 +707,7 @@ if(MIDIGENESIS_BUILD_QT)
     set_tests_properties(studio.startup_unknown_shell PROPERTIES TIMEOUT 60 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 
-    # MG-319 governance.workspace_schema_oracle; MG-967 (Round 7 HA, decision D1): converted from Python's sqlite3 to
+    # MG-319 governance.workspace_schema_oracle; MG-967 (the platform plan HA, decision D1): converted from Python's sqlite3 to
     # Qt's SQLite engine with hand-written SQL and constants (moved here from tests/governance/CMakeLists.txt, whose
     # Python block it left; the core build has no Qt and does not register it).
     if(TARGET Qt6::Sql)

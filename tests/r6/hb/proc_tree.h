@@ -1,4 +1,4 @@
-// MG-971 (Round 7 HB): start a command that pauses itself at a test kill point, wait for its pause file and kill its
+// MG-971 (the platform plan HB): start a command that pauses itself at a test kill point, wait for its pause file and kill its
 // whole process tree there (the converted kill-and-resume journal tests). The child runs in an HA Session: on Windows
 // in a job object, so the kill ends the orchestrator and every runner, analysis and CLI child at once (what
 // `taskkill /F /T` did for the old harness); on POSIX in its own process group, killed with SIGKILL. No helper process

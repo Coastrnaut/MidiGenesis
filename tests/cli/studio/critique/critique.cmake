@@ -1,4 +1,4 @@
-# MG-731 (R6-209): critique commands. Included by tests/CMakeLists.txt, so CMAKE_CURRENT_SOURCE_DIR is tests/.
+# MG-731: critique commands. Included by tests/CMakeLists.txt, so CMAKE_CURRENT_SOURCE_DIR is tests/.
 # Offline: the independent critic, and the in-process mock provider only for the role critic (labelled mock), 0 USD.
 set(_mg731_dir "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/critique")
 

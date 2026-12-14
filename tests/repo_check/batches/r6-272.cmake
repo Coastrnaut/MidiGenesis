@@ -1,4 +1,4 @@
-# Batch R6-272 (MG-848): governance core (architecture, Qt-free core, Qt forward declarations, workspace access,
+# Batch plan item 272 (MG-848): governance core (architecture, Qt-free core, Qt forward declarations, workspace access,
 # accessibility claims, provider privacy, threat model); parity record tests/repo_check/parity/r6-272.json.
 # The configure-time mg_core link check (cmake/MidiGenesisQtFreeGuard.cmake, CTest build.qt_free_core_guard) is
 # unchanged; governance.qt_free_core keeps its name, pass expression and strength.

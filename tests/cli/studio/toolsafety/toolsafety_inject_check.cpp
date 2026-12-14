@@ -1,4 +1,4 @@
-// MG-700 (R6-116): prompt-injection probe checks.
+// MG-700: prompt-injection probe checks.
 //   r6_toolsafety_inject_check core                                   core.r6_injection_probe
 //   r6_toolsafety_inject_check manifest <manifest.json> [--write]     governance.r6_injection_corpus_manifest
 //   r6_toolsafety_inject_check cli <midigenesis_ws> <golden> [--write] cli.r6_toolsafety_inject

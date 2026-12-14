@@ -1,5 +1,5 @@
 #pragma once
-// Shared pool builders for the MG-764 archive selection tests: candidates realised from the frozen R6-004 songs, a
+// Shared pool builders for the MG-764 archive selection tests: candidates realised from the frozen plan item 004 songs, a
 // near-identical copy (one velocity changed, so a new revision but the same notes), a transposed copy, a candidate with
 // no notes (unknown fingerprint) and a looping exploit whose bars repeat the song's first two bars verbatim. Hard-check
 // outcomes are set by hand (`setChecks`) so a pool can plant any feasibility order. Offline, 0 USD.

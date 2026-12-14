@@ -1,4 +1,4 @@
-// MG-691 (R6-069) Qt-free checks of `studio export` and `studio album ...` (mg_studio_cli, in process), every preset:
+// MG-691 Qt-free checks of `studio export` and `studio album ...` (mg_studio_cli, in process), every preset:
 //   r6_studio_album_export_check export <song.mgl> <scratch dir>          core.r6_studio_export_manifest
 //   r6_studio_album_export_check album  <songs dir (main-01..03.mgl)> <scratch dir>   core.r6_studio_album
 // A test host keeps one MemoryWorkspaceStore across calls, so the commands run as on a persistent project. Byte identity

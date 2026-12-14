@@ -1,4 +1,4 @@
-# Screenshot inventory driver (batch R6-271, MG-847; was the process part of scripts/screenshot_inventory.py).
+# Screenshot inventory driver (batch plan item 271, MG-847; was the process part of scripts/screenshot_inventory.py).
 #   cmake -DMODE=plan-run -DTOOL=<mg_studio_tests> -DREPO_CHECK=<mg_repo_check> -DROOT=<source dir> -DOUT=<dir>
 #         [-DPROGRAM=screenshot_inventory] -P screenshot_driver.cmake
 #       CTest ux.screenshot_inventory_plan: runs the tool once with --dry-run --round4-only on the offscreen platform

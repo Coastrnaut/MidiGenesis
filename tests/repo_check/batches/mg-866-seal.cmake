@@ -1,13 +1,13 @@
-# MG-866 (part "seal"): the Round 6 sealed holdout check (MG-649, R6-245) and the frozen main fixture set check (MG-659,
+# MG-866 (part "seal"): the Paper v2 plan sealed holdout check (MG-649, plan item 245) and the frozen main fixture set check (MG-659,
 # R6-004) are ported from tests/r6/holdout_sealed/*.py and tests/r6/fixture_manifest/*.py to mg_repo_check under their
 # unchanged CTest names (subcommands holdout-sealed, fixture-manifest; the seeded redraw is draw-targets). Parity record
 # tests/repo_check/parity/mg-866-seal.json.
 
-# MG-649 (R6-245): sealed holdout hash file (72 files + set hash), brief-target schema, no holdout file in the
-# repository, authoring record without instrument paths, R6-245 before batch 5, and the shared holdout directory
+# MG-649: sealed holdout hash file (72 files + set hash), brief-target schema, no holdout file in the
+# repository, authoring record without instrument paths, plan item 245 before batch 5, and the shared holdout directory
 # ({main checkout}/out/r6-holdout, default root kept) when present; negative self-tests first. The git reads (git-top
 # probe, `git ls-files -s`, `git ls-files -m -o`, and the planted git repositories of the self-test) run through the job
-# driver of batch R6-277, because mg_repo_check starts no process.
+# driver of batch plan item 277, because mg_repo_check starts no process.
 function(_mg_866_seal_jobs_test)
     cmake_parse_arguments(JT "" "NAME;CHECK;TIMEOUT;PASS_REGULAR_EXPRESSION" "ARGS" ${ARGN})
     set(arg_defs "")
@@ -38,7 +38,7 @@ _mg_866_seal_jobs_test(NAME governance.r6_holdout_sealed CHECK holdout-sealed TI
     ARGS --git "${_mg_866_seal_git}" --all
     PASS_REGULAR_EXPRESSION "holdout sealed: OK")
 
-# MG-659 (R6-004): frozen main fixture set (24 briefs with target sidecars, 24 MGL songs, planted-transform seeds):
+# MG-659: frozen main fixture set (24 briefs with target sidecars, 24 MGL songs, planted-transform seeds):
 # manifest hashes and set hash, seeded redraw, prose and song targets, holdout seal by hash, fixture change after a
 # recorded run; planted-defect self-test first
 mg_add_repo_check(NAME governance.r6_fixture_manifest CHECK fixture-manifest ARGS --all

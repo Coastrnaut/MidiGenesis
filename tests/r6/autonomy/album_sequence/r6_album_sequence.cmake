@@ -1,5 +1,5 @@
 # MG-765 (R6-101) cli.r6_album_sequence: `studio album sequence` through the real executables (cmake -P, offline,
-# 0 USD). Projects start from the frozen R6-004 song main-24; albums take main-01, main-03 and main-02 (seed 1).
+# 0 USD). Projects start from the frozen plan item 004 song main-24; albums take main-01, main-03 and main-02 (seed 1).
 #  - an album with the MG-759 stored relation plan (tests/r6/autonomy/album_relations/albums/cli_album_with_relations.json,
 #    dominant at both steps): exit 0, outcome sequenced, mg.album.sequence/1, plan_source album, method exhaustive,
 #    6 orders, chosen and current orders of 3 tracks with percentiles, 3 curve points; the album is not changed (same

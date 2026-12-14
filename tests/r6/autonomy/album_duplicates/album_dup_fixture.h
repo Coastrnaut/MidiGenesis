@@ -1,7 +1,7 @@
 #pragma once
-// MG-746 test fixtures: frozen R6-004 songs and helpers that copy a bar range of one song into another song on new
+// MG-746 test fixtures: frozen plan item 004 songs and helpers that copy a bar range of one song into another song on new
 // tracks, as a transposed, re-rhythmed or re-voiced copy of one track, or as an unchanged transplant of every pitched
-// track. The kinds carry the R6-018 transform names (transpose, re_rhythm, inner_voice) plus "transplant"; R6-018's
+// track. The kinds carry the plan item 018 transform names (transpose, re_rhythm, inner_voice) plus "transplant"; plan item 018's
 // own planting works inside one song, so the cross-song copies are made here.
 #include <algorithm>
 #include <string>

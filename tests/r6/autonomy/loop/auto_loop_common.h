@@ -1,7 +1,7 @@
 #pragma once
 // Shared Qt-free fixture for the MG-758 autonomy loop tests (and its successors MG-761..MG-764): a memory song
 // workspace whose main holds the MG-367 mode song, a draft branch `draft-auto`, an autonomous MG-359 session on it
-// started by the person with explicit limits, the frozen R6-004 songs and sidecars, and helpers that build located
+// started by the person with explicit limits, the frozen plan item 004 songs and sidecars, and helpers that build located
 // constraints the seed realisation fails. Offline: nothing is sent anywhere; the only provider is the scripted mock.
 #include <algorithm>
 #include <cstdio>

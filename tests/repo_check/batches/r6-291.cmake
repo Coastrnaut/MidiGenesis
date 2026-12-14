@@ -1,6 +1,6 @@
-# Batch R6-291 (MG-867): the Round 3-5 migration audits and the R1/R2 frozen-history checks are retired (owner decision
+# Batch plan item 291 (MG-867): the Studio 2.0-5 migration audits and the R1/R2 frozen-history checks are retired (owner decision
 # 2026-12-04, "Yes, retire them"); their last verdicts are kept in docs/lab/engineering/rounds/round6/retired-checks.md
-# with the stored outputs under .autonomy/evidence/MG-867/retired/. The Round 6 migration audit is ported to C++ under
+# with the stored outputs under .autonomy/evidence/MG-867/retired/. The Paper v2 plan migration audit is ported to C++ under
 # its unchanged CTest name. Parity record tests/repo_check/parity/r6-291.json (full lines in
 # .autonomy/evidence/MG-867/parity.md).
 
@@ -9,10 +9,10 @@
 mg_add_repo_check(NAME governance.r6_retired_checks_recorded CHECK retired-checks
     PASS_REGULAR_EXPRESSION "retired checks: 17 records, 7 scripts, 0 defects")
 
-# MG-644: Round 6 migration audit (Round 5 archive, six plans, Round 6 plan against the proposal, id map and freeze
+# MG-644: the Paper v2 plan migration audit (the album plan archive, six plans, the Paper v2 plan plan against the proposal, id map and freeze
 # reference, append and amendment manifests, ledger state, path rules, ledger validator) plus the planted cases of its
 # former Python harness. The git reads (`git show`, `git merge-base --is-ancestor`) run through the job driver of batch
-# R6-277, because mg_repo_check starts no process.
+# plan item 277, because mg_repo_check starts no process.
 function(_mg_r6_291_jobs_test)
     cmake_parse_arguments(JT "" "NAME;CHECK;TIMEOUT;PASS_REGULAR_EXPRESSION" "ARGS" ${ARGN})
     set(arg_defs "")

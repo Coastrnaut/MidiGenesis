@@ -1,7 +1,7 @@
 // research.r6_e04_dry_run (MG-980 Round 7 HE): the bounded real-binary runs of the registered E04 entry, moved out of
 // the old tests/r6/e04/test_e04.py (its T007 RealCtx run and its planted-root dry run) because they need the Qt studio
 // binaries (registered only if(TARGET midigenesis_ws)). The repository's runner runs the entry with the slot binaries
-// on a planted root holding dev songs as main-01..24 (research S10: tests/fixtures/mgl/genres, never the 24 R6-004
+// on a planted root holding dev songs as main-01..24 (research S10: tests/fixtures/mgl/genres, never the 24 plan item 004
 // songs), the seed fixture, the genre folder and the recorded-source list (copied as a file only: the recorded
 // sources are absent from the planted root, so source c is not estimable; no recorded data is read). The bounds (two
 // songs, two transforms, two levels) go only through test-overrides.json, never by editing the analysis. E04 was frozen

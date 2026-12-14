@@ -2,7 +2,7 @@
 # that needs no real benchmark, build tree or GPU.
 #   gate:     cmake/perf_gate.cmake against a scratch build folder whose benchmark programs (or consolidated test
 #             runners) are copies of mg_perf_standin writing the manifest's recorded baseline reports; the run folder
-#             is checked with mg_repo_check performance-gate check (the R6-276 checks).
+#             is checked with mg_repo_check performance-gate check (the plan item 276 checks).
 #   timing:   cmake/build_timing.cmake on a copy of the fixture project tests/repo_check/r6-288/timing-project.
 #   campaign: cmake/campaign.cmake with the real midigenesis CLI on tests/fixtures/campaign_small.json.
 #   guides and portability: the guides name the new commands and the dropped sampling, and no deleted script; the new

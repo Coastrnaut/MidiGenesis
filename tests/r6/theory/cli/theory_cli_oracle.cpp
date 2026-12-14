@@ -1,4 +1,4 @@
-// MG-757 (R6-218) oracle for the studio theory CLI tests: prints, for one song file, the product library's own results
+// MG-757 oracle for the studio theory CLI tests: prints, for one song file, the product library's own results
 // as canonical JSON, read through the same legacy reader the studio CLI uses (readLegacy, seed 1). The cmake tests
 // compare the CLI's `result` with these. Calls mg_core only; never the Python reference (independence rule B5).
 //   r6_theory_cli_oracle check <song> <rules>   -> the families object {voice?, metric?, cadence?} for the rules

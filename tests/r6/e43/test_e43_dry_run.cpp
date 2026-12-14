@@ -1,7 +1,7 @@
 // MG-976 (Round 7 HD) research.r6_e43_dry_run: the bounded dry run of the real E43 entry that test_e43.py ran after its
 // simulated cases (bounded_dry_run, old lines 202-240; assertion map specs/976-.../evidence/test_e43.assertion-map.md,
 // rows E43D-*). A planted root (tests/harness/entry_root.h) holds the real E43 entry, its recorded frozen hash, the
-// MG-717 level-set manifest and frozen hash, two R6-004 main songs and the planted test overrides (constructs repetition
+// MG-717 level-set manifest and frozen hash, two plan item 004 main songs and the planted test overrides (constructs repetition
 // and density, two songs, one seed, 200 resamples); its holdout folder is a synthetic stand-in (two development songs
 // renamed song-01/song-02) unsealed in the MG-776 layout as tests/r6/holdout/standin.py plant_unsealed does it: a git
 // repository with the rendered sealed.sha256, an evidence-build record naming the first commit, the copied files and an

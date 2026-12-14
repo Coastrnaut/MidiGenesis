@@ -1,4 +1,4 @@
-// MG-658 (R6-251): core.theme_recurrence_known_answers, direct test of MG-615 FR-005 (theme recurrence is unknown, with a
+// MG-658: core.theme_recurrence_known_answers, direct test of MG-615 FR-005 (theme recurrence is unknown, with a
 // reason, with no motifs, no sections, or no note tagged with a recorded motif) and FR-006 (otherwise the share of
 // sections containing a note of the main theme; main theme = motif in the most sections, ties to the first recorded;
 // the explanation names it; a note counts in a section when its onset is at or after the section's first tick and

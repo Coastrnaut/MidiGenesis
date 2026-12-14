@@ -1,4 +1,4 @@
-# Batch R6-281 (MG-856): release tools in portable C++. scripts/{qt_attribution,check_package,sbom,distribution_check}.py
+# Batch plan item 281 (MG-856): release tools in portable C++. scripts/{qt_attribution,check_package,sbom,distribution_check}.py
 # and their harnesses tests/scripts/test_{qt_attribution,sbom,distribution_check}.py became the mg_repo_check
 # subcommands qt-attribution, check-package, sbom and distribution plus cmake/qt_attribution.cmake (run at install by
 # install(CODE)) and cmake/check_package.cmake (ZIP and clean-PATH launches); the test names are kept. Parity record

@@ -1,4 +1,4 @@
-# planted runner (MG-1004, R8F03-AC06): fails on attempt 1 and passes on attempt 2 (a retry must not count as a pass)
+# planted runner (MG-1004, refactor group F03-AC06): fails on attempt 1 and passes on attempt 2 (a retry must not count as a pass)
 cmake_minimum_required(VERSION 3.28)
 message("attempt 1")
 message("-- FAIL flaky case")

@@ -1,4 +1,4 @@
-# Batch R6-270 (MG-846): UX glossary, trust language, task analysis, keyboard journey and task success checks;
+# Batch plan item 270 (MG-846): UX glossary, trust language, task analysis, keyboard journey and task success checks;
 # parity record tests/repo_check/parity/r6-270.json. The former Python harnesses are the --self-test of each subcommand.
 # MG-310: glossary and label consistency in tools/repo_check/data/ux (was scripts/ux_glossary_check.py).
 mg_add_repo_check(NAME ux.glossary CHECK ux-glossary

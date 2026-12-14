@@ -1,5 +1,5 @@
 // MG-689 (R6-067) cli.r6_studio_edit: `midigenesis_ws studio edit apply` and `studio lock` on real (SQLite) project
-// directories. The R6-004 song main-01 (seed 20261203) is imported with `midigenesis_ws import` into two directories;
+// directories. The plan item 004 song main-01 (seed 20261203) is imported with `midigenesis_ws import` into two directories;
 // one op file through `studio edit apply` on the first and the same piano-roll edits through the studio's document
 // bridge (one gesture of the person) on the second give the same content and score hash. A track locked with `studio
 // lock add` refuses an op on it through the real midigenesis_ws executable (exit 7) and the database bytes stay

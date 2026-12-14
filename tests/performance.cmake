@@ -1,8 +1,8 @@
-# Round 3 performance and large projects (MG-542..). Included from tests/CMakeLists.txt.
+# Studio 2.0 performance and large projects (MG-542..). Included from tests/CMakeLists.txt.
 # Measurement tools are evidence tools run natively by hand; CTest runs smoke passes and checks reports only (no timing
 # claims from CTest).
 
-# MG-852 (R6-276): the report checkers (MG-542, MG-544, MG-545, MG-546, MG-548, MG-550) and the MG-551 gate checks are
+# MG-852: the report checkers (MG-542, MG-544, MG-545, MG-546, MG-548, MG-550) and the MG-551 gate checks are
 # mg_repo_check subcommands; their checker/record tests are registered in tests/repo_check/batches/r6-276.cmake under
 # the same names (parity record tests/repo_check/parity/r6-276.json). The smoke tests below run the benchmarks and then
 # the subcommand with --smoke.

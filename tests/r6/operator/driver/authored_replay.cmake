@@ -1,5 +1,5 @@
 # MG-752 (R6-196) cli.r6_operator_authored_replay (replaces the cut entries E53/E55, lead decision D4): the driver
-# authors one client script per R6-004 song (deduplicated by the song's sha256) from the cookbook families that take a
+# authors one client script per plan item 004 song (deduplicated by the song's sha256) from the cookbook families that take a
 # single song (inspect: info and analyze; calibration: lab plant; persistence: an atomic `studio run --script`), runs
 # it, replays its recorded call list agent-free and script-free on a fresh scratch (`op replay`, MG-740) and re-executes
 # the script in a new session. Every lint-clean script: replay `replayed` with every step identical, identical result

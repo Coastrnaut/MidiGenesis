@@ -22,7 +22,7 @@ namespace {
 
 using r7e::Envelope;
 
-// load_stored stays Python in the step list (the R6-220 corpus loader import path, ruling): its source is pinned by
+// load_stored stays Python in the step list (the plan item 220 corpus loader import path, ruling): its source is pinned by
 // hash, from `def load_stored(` up to the next top-level `def`, LF line ends.
 const char* const kLoadStoredSha256 = "9ebb9039db17e92c222c88d1cbd69e75edadde7a674b070afa1a6f56ce81b70f";
 // Old sites with no new assertion: the simulated studio's own stub and call-shape lines (the fake studio is removed).

@@ -1,4 +1,4 @@
-# MG-970..MG-973 (Round 7 HB): product-free shared test code of the converted evidence-pipeline harnesses
+# MG-970..MG-973 (the platform plan HB): product-free shared test code of the converted evidence-pipeline harnesses
 # (contract: specs/970-mg-970-convert-bundle-cleanroom-selfcheck/contracts/hb-common.md). Links only mg_test_harness;
 # converted programs link it through `ALLOW_LINKS hb_test_support` so governance.r7_test_oracle_allowlist sees it.
 # Included by tests/r6/experiments.cmake.

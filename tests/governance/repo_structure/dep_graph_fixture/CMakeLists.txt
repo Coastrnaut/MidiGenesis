@@ -1,4 +1,4 @@
-# MG-1006 (R8F05-AC06) dependency-graph fixture: three units; shared.h reaches a.cpp directly and b.cpp through mid.h,
+# MG-1006 (refactor group F05-AC06) dependency-graph fixture: three units; shared.h reaches a.cpp directly and b.cpp through mid.h,
 # c.cpp includes neither. Configured, built and asked for its planned rebuild by tests/governance/repo_structure/dep_graph.cmake
 # (a copy in the build tree; never added to the main build).
 cmake_minimum_required(VERSION 3.25)

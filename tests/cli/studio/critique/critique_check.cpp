@@ -1,4 +1,4 @@
-// MG-731 (R6-209): critique commands. Qt-free checks; the independent critic offline and the in-process mock provider
+// MG-731: critique commands. Qt-free checks; the independent critic offline and the in-process mock provider
 // only for the role critic (labelled mock, never a real model), 0 outbound connections, 0 USD.
 //   r6_studio_critique_check run <scratch dir>                                    core.r6_studio_critique_run
 //   r6_studio_critique_check cli <midigenesis_ws|none> <work dir> <transcript>    cli.r6_studio_critique

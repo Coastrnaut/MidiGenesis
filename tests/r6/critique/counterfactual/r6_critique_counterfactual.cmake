@@ -1,6 +1,6 @@
 # MG-748 (R6-161) cli.r6_critique_counterfactual: `midigenesis_ws studio critique counterfactual` through the
 # executable (cmake -P, offline):
-#  - one class and size on an R6-004 song: exit 0, outcome scored, mapping_sha256 equals the committed table's sha256,
+#  - one class and size on an plan item 004 song: exit 0, outcome scored, mapping_sha256 equals the committed table's sha256,
 #    one scored pair with every requested arm, cost 0, the mock arm labelled mock;
 #  - two runs give a byte-identical result (the envelope's revision id is per run);
 #  - a short song (4 bars) with size 8: exit 0, outcome incomplete, the pair skipped with reason too_short;

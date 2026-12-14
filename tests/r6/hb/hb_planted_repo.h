@@ -1,4 +1,4 @@
-// MG-971 (Round 7 HB): planted git repositories for the evidence-build checks, the C++ counterpart of
+// MG-971 (the platform plan HB): planted git repositories for the evidence-build checks, the C++ counterpart of
 // tests/r6/evidence_build/planted.py: a `main` branch with commits touching chosen paths, a planted ledger whose MG-769
 // entry has N predecessors with gated revisions, the freeze-preconditions and parser-inputs records, and planted
 // evidence-build records shaped as specs/769 data-model.md says. Product-free; git runs as a subprocess.

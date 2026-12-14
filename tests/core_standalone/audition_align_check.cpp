@@ -1,4 +1,4 @@
-// Qt-free MG-1072 aligned audition check (R8F20-AC03, plus the aligned preview-crash case of R8F20-AC04), mg_core only.
+// Qt-free MG-1072 aligned audition check (refactor group F20-AC03, plus the aligned preview-crash case of refactor group F20-AC04), mg_core only.
 // A recording transport stub (note on/off and all-notes-off per channel, no device) plays 2..8 variants from the
 // selected bar through each variant's own tempo map: every variant starts at the bar's first beat, a switch lands on the
 // same bar and beat and releases what the source was sounding, stop and cancel leave zero sounding notes and a cleared

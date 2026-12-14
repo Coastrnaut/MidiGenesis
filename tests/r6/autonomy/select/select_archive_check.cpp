@@ -1,5 +1,5 @@
 // MG-764 (R6-095) core.r6_auto_select_archive: the archive keeps distinct candidates without losing the best. On pools
-// built from the frozen R6-004 songs with planted near-identical copies (same notes, new revision), transposed copies,
+// built from the frozen plan item 004 songs with planted near-identical copies (same notes, new revision), transposed copies,
 // lower-feasibility songs and a song without notes: the best feasible candidate is always first; every kept pair has a
 // known Jaccard similarity below 0.6 and no planted copy is kept; no kept song has more satisfied hard checks than one
 // kept before it; shuffled pools give the same archive; the greedy flag keeps exactly the best; invalid settings are

@@ -1,4 +1,4 @@
-# Batch R6-271 (MG-847): accessibility review, owner walkthrough and screenshot inventory checks; parity record
+# Batch plan item 271 (MG-847): accessibility review, owner walkthrough and screenshot inventory checks; parity record
 # tests/repo_check/parity/r6-271.json.
 # MG-540: owner Narrator and high-contrast walkthrough (scripts, records, limitations; results only when recorded)
 # (was scripts/accessibility_review_check.py).

@@ -170,7 +170,7 @@ void TestLocalDetect::ownerQwenV1() {
     QCOMPARE(r.offer->model.baseUrl, detectBaseUrl(port(srv)));
     QCOMPARE(r.offer->label, QString("Use local model Qwen3.8 27B"));
     QCOMPARE(r.offer->params.contextTokens, 66048);
-    // Round 4 integration: the MG-588 derivation is the default (modest 4096-token cap, context / 4 bound).
+    // the AI-first plan integration: the MG-588 derivation is the default (modest 4096-token cap, context / 4 bound).
     QCOMPARE(r.offer->params.maxOutputTokens, 16512);  // owner follow-up: min(max(context/4, 8192), 32768)
     QCOMPARE(r.offer->params.timeoutSeconds, 472);     // 60 s + output / 40 tokens per second
     QVERIFY(r.offer->params.supportsTools);
@@ -384,7 +384,7 @@ void TestLocalDetect::interimDerivationValidates() {
     QVERIFY(!interimDeriveLocalParameters(noTools).supportsTools);
 }
 
-// Round 4 integration: deriveLocalParameters is mg::ai::metadataFromLocalModel + mg::ai::deriveParameters (MG-588) and
+// the AI-first plan integration: deriveLocalParameters is mg::ai::metadataFromLocalModel + mg::ai::deriveParameters (MG-588) and
 // always yields values the provider settings accept (falling back to the interim rule only where MG-588 refuses).
 void TestLocalDetect::sharedDerivationValidates() {
     struct Case { int ctx; int out; int ctxOut; const char* origin; };

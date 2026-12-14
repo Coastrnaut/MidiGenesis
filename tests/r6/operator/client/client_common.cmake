@@ -1,4 +1,4 @@
-# MG-752 (R6-196): helpers shared by the studio client and experiment scaffold checks (`cmake -P`). Inputs: PYTHON,
+# MG-752: helpers shared by the studio client and experiment scaffold checks (`cmake -P`). Inputs: PYTHON,
 # REPO, WORK; WS (midigenesis_ws, empty when the target is not built). Builds on the MG-729 helpers (mg_op,
 # mg_op_expect, mg_op_fail, mg_op_report). Each check runs short Python client scripts with `python -I` (the scripts a
 # research session would write) and reads their last stdout line, a JSON summary. Offline, 0 USD; writes only below WORK.

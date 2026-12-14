@@ -1,4 +1,4 @@
-# Song and album guide driver of batch R6-273 (MG-849); run as `cmake -P`. Starts the built product tools whose live
+# Song and album guide driver of batch plan item 273 (MG-849); run as `cmake -P`. Starts the built product tools whose live
 # catalogues the guide check reads (the part of the former scripts/song_album_guide_check.py that started processes),
 # writes every output into WORK, then runs `mg_repo_check song-album-guide --root ROOT --catalogue WORK [...]`; the
 # checker itself starts no process.

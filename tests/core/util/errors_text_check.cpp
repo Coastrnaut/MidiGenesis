@@ -1,4 +1,4 @@
-// MG-1023 (Round 8 F08-1): shared error vocabulary, the canonical exit-code table and its subsets, the boundary
+// MG-1023 (the refactor plan F08-1): shared error vocabulary, the canonical exit-code table and its subsets, the boundary
 // mappings and the ASCII string helpers. Expected values are typed here by hand.
 //   util_errors_text_check errors | text | exit_table_agree | error_boundaries
 #include <iostream>

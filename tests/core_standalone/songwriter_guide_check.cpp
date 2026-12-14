@@ -180,7 +180,7 @@ MG_TEST_MAIN(songwriter_guide_check) {
     // ---- NFR-002 / NFR-003: size budgets ----
     {
         const std::string v3 = composedPlanSystemPrompt(3);
-        // 12,000 at MG-628; 12,800 after the Round 5 model-reference additions (theme overrides, FOLLOW HARMONY): about
+        // 12,000 at MG-628; 12,800 after the album plan model-reference additions (theme overrides, FOLLOW HARMONY): about
         // 3,200 tokens, so system + 4,096 output + a brief still fit an 8,192-token local context. 13,300 after mismatch
         // item 23 (keyword rules, TENSION/CADENCE wording; 13,257 bytes): about 3,310 tokens, about 780 left for the brief.
         // 13,600 after MG-831 (RP-178 F4-04: the pickup_melody example writes its pickup with PATCH on bar 0 and one PICKUP
