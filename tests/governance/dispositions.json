@@ -4474,7 +4474,7 @@
         "gate",
         "ci"
       ],
-      "mutation_group": "planted changed byte in tests/repo_check/r8/style_band_pinned.cmake and the planted/lit-pin self-test case",
+      "mutation_group": "planted changed byte in tests/repo_check/style_band_pinned.cmake and the planted/lit-pin self-test case",
       "disposition": "keep",
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },

@@ -87,7 +87,7 @@ How to run it: build the Release preset and run `ctest --preset windows-msvc-rel
   planted alerts without versions, exempted motif uses or the status of a limit)
   and a source check that the guard files name no near-literal mechanism outside comments. Registered only when
   `midigenesis_ws` is built.
-  `fixtures/album-dup-report.txt` is the recorded report of its album. When the comparison itself is changed on purpose, record it
+  `tests/fixtures/album_duplicates/album-dup-report.txt` is the recorded report of its album. When the comparison itself is changed on purpose, record it
   again from the new program, together with the checksum in the script.
 - `fixtures/album-dup.json` - `mg.album/1` album whose bible motif is main-04's `RIFF`; tracks are added by the test.
 
