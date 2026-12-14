@@ -1,0 +1,373 @@
+# Hinge and Pivot: original funk instrumental, A mixolydian, 102 bpm, SWING 57 (header only)
+# POCKET (2 bars, kick+bass). Bar 1: bass and kick land the one together (thumb in refrains); they meet again at step 11.
+#   Bar 2: the kick withholds the one and the bass only ghosts it. They meet at steps 3, 9 and 11.
+#   The answer: B1 on the a of 4, then G1 at step 16, an anticipation from below into the next A1.
+#   Bass and kick both rest on beat 2 of each bar, where the snare backbeat sits alone.
+# INTERLOCK: clav states the hook A3 C#4 D4 E4 (1 1 1 3) on beat 1. Guitar answers it a beat later on off-sixteenths (6 8 10 12).
+#   In bar 2 the guitar scratches beats 1-2, then leaves beats 3-4 open for the clav's tritone chops and E3 pickup.
+#   Bar 4 of each four: clav restates the hook on beat 3 (clavVb), bass runs up, hats open on the and-of-2.
+# SURPRISE: refrains use the same bass line slapped (thumb on the one, pops on the and-of-two). Verses are fingered with muted pickups.
+# HARMONY: verse A7 vamp. Refrain A A D D A A G G (everything moves together: D7, G7 = bVII7). Bridge D9 vamp.
+# FORM (68 bars x 2.35 s, plus the final ritard = about 2:42)
+#  Intro 4      clav+gtl alone (1-2) | +kick/hats (3) | snare pickup + bass pickup (4)
+#  Verse1 8     kit, fingered bass, clav, gtl | 5: +soft guitar chops
+#  Refrain1 8   slap bass, tamb, chops | 5: +organ swells | 8: fill
+#  Verse2 8     clav+bass+kit+congas (gtl rests 1-2) | 3: gtl back | 5: sax/bone stabs answer the rest at beat 3
+#  Refrain2 8   + tpt/sax/bone stabs, fall on bar 8 | 5: +organ = 9 roles, the peak
+#  Bridge 8     D9: ride, congas, new bass, EP, scratch 16ths | 5: sax/bone rising + chops | 7: clav hook on D | 8: stop
+#  Breakdown 4  smallest form: kick, sidestick and muted bass only | 3: clav hook returns | 4: snare build + reverse hit
+#  Refrain3 8   rebuild: slap, kit, clav, gtl only | 5: horn stabs, organ, chops
+#  Refrain4 8   the trumpet states the hook once in full | 5: clav jumps an octave into unison with it, sax in thirds below | 8: band stops
+#  Out 4        fingered pocket, ritard | bar 4: clav+gtl play the figure in unison, a beat of rest, then one dead strum
+# The hook changes: clav/gtl trade -> on D in the bridge -> trumpet full statement with the clav in octave unison -> final unison
+
+SONG "Hinge and Pivot"
+TEMPO 102
+METRE 4/4
+SWING 57
+KEY A B C# D E F# G
+SOUND CLAV 7
+SOUND GTL 28
+SOUND BASS 33
+
+PAT bassV BASS len=0.9
+G x-g. ..oh ..x- oxg. | g.x- ..o. x-x. .gox : A1 A1' A2 E2' A1 C#2 D2 E2' A1' A1 G2 E2 G1 A1' B1 G1
+
+PAT bassS BASS len=0.9
+G X.g. ..Xh ..x- oxg. | o.x- ..X. x-x. .gox : A1' A1' A2' E2' A1 C#2 D2 E2' A1' A1 G2' E2 G1 A1' B1 G1
+
+PAT bassVend BASS len=0.9
+G g.x- ..o. x.og xox. : A1' A1 G2 E2 F#2 G2' A2 G2 E2
+
+PAT bassSend BASS len=0.9
+G o.x- ..X. x.og XoX. : A1' A1 G2' E2 F#2 G2' A2' G2 E2'
+
+PAT bassPick BASS len=0.9
+G .... .... .... g.ox : E2' G2 G1
+
+PAT bassB BASS len=0.9
+G x-.g ..x. o-.. x.gx | o... x-.. x.o. ogx. : D2 D2' A2 C3 A2 D2' F#2 A2 D2 C3 A2 F#2 E2' C2
+
+PAT bassEnd BASS
+G x-.. .... .... .... : A1
+
+PAT clavV CLAV len=0.45
+G xooX -... .... .o.g | .... .... .xg. xg.o : A3 C#4 D4 E4 [G3 C#4] [G3 C#4] [C#4 E4] [C#4 E4] [C#4 G4] [C#4 G4] E3
+
+PAT clavVb CLAV len=0.45
+G .... .... xooX -.gx : A3 C#4 D4 E4 E3 [G3 C#4 E4]
+
+PAT clavEnd CLAV
+M r 16
+BAR 1
+N 1:0.7:A3:94 2:0.6:C#4:80 3:0.6:D4:86 4:2.6:E4:104
+
+PAT gtlV GTL len=0.4
+G .... gogo hogx g.h. | ohxg hg.o .... .... : [E3 A3 C#4] A3 [E3 A3 C#4] C#4 [E3 A3 C#4] D4 [E3 A3 C#4] E4 [E3 A3 C#4] [E3 A3 C#4] E4 [E3 A3 C#4] E4 [E3 A3 C#4] [E3 A3 C#4] [E3 A3 C#4] A3
+
+PAT gtlB GTL len=0.4
+G g.xh g.xh g.xh g.oh | g.xh g.xh ghxh x... : [A3 D4 F#4] D4 [A3 D4 F#4] [A3 D4 F#4] D4 [A3 D4 F#4] [A3 D4 F#4] D4 [A3 D4 F#4] [A3 D4 F#4] C4 [A3 D4 F#4] [A3 D4 F#4] D4 [A3 D4 F#4] [A3 D4 F#4] D4 [A3 D4 F#4] [A3 D4 F#4] [A3 D4 F#4] D4 [A3 D4 F#4] A3
+
+PAT gtlEnd GTL
+M r 16
+BAR 1
+N 1:0.6:A3:70 2:0.5:C#4:62 3:0.5:D4:66 4:2.2:E4:76 11:0.4:[E3 A3 C#4]:56
+
+PAT chopV GTR len=0.5
+G .... ..o. .... ..o. | .... ..x. .... .... : [E4 G4 C#5]
+
+PAT chopR GTR len=0.5
+G .... ..x. .... ..o. | .... ..x. .... ...x : [E4 G4 C#5] [E4 G4 C#5] [E4 G4 C#5] [G4 C#5 E5]
+
+PAT chopB GTR len=0.5
+G ..x. ..o. .... ..x. | ..x. .... ..o. .... : [A4 C5 F#5]
+
+PAT organR ORGAN
+M @64 r 2 [C#4 E4 G4] 26 r 4
+SWELL 1 50 > 110 20
+
+PAT epB EP
+M @62 [C4 E4 F#4 A4] 14 r 2 [A3 C4 E4 F#4] 12 r 4
+
+PAT hornT TPT
+M @100 r 16
+M r 8 E5' 2 r 1 E5' 2 r 3
+M r 16
+M r 8 A5' 2 r 1 A5' 2 r 3
+M r 16
+M r 8 E5' 2 r 1 E5' 2 r 3
+M r 16
+M r 8 D5' 2 r 1 D5\ 3 r 2
+
+PAT hornS SAX
+M @94 r 16
+M r 8 C#5' 2 r 1 C#5' 2 r 3
+M r 16
+M r 8 F#5' 2 r 1 F#5' 2 r 3
+M r 16
+M r 8 C#5' 2 r 1 C#5' 2 r 3
+M r 16
+M r 8 B4' 2 r 1 B4\ 3 r 2
+
+PAT hornB BONE
+M @92 r 16
+M r 8 G4' 2 r 1 G4' 2 r 3
+M r 16
+M r 8 C5' 2 r 1 C5' 2 r 3
+M r 16
+M r 8 G4' 2 r 1 G4' 2 r 3
+M r 16
+M r 8 F4' 2 r 1 F4\ 3 r 2
+
+PAT hornVS SAX
+M @88 r 16
+M r 8 C#5' 2 r 1 E5 1 r 4
+
+PAT hornVB BONE
+M @84 r 16
+M r 8 G3' 2 r 1 A3 1 r 4
+
+PAT bSax SAX
+M @68 F#4 8 A4 8
+M C5 8 D5 8
+M @76 E5~ 12 r 4
+M F#5 4 E5\ 4 r 8
+
+PAT bBone BONE
+M @66 D3 16
+M C3 16
+M @72 A2 12 r 4
+M C3 4 D3 4 r 8
+
+PAT tptHook TPT
+M @98 A4 1 C#5 1 D5 1 E5~ 5 r 2 G5 2 E5 2 r 2
+M D5 2 C#5 2 A4 4\ r 8
+M @102 D5 1 F#5 1 G5 1 A5~ 5 r 2 G5 2 F#5 2 r 2
+M E5 2 D5 2 C5 4 r 8
+M @96 A4 1 C#5 1 D5 1 E5 3 r 2 A4 1 C#5 1 D5 1 E5 3 r 2
+M G5 2 F#5 2 E5 2 D5 2 C#5 4 r 4
+M @100 G4 1 B4 1 C5 1 D5~ 5 r 2 F5 2 D5 2 r 2
+M D5 2 B4 2 G4 4\ r 8
+
+PAT fxRev FX
+M @70 r 8 C4 8
+
+PAT kitV KIT
+kick  X... .... ..x. .... | ..x. .... X.o. ....
+snare .... x..g ..g. x..g | .h.. x... .g.g x..h
+hat   o.xg o.xg o.xg o.xg | o.xg o.xg o.xg o...
+open  .... .... .... .... | .... .... .... ..x.
+
+PAT kitVb KIT
+kick  ..x. .... X.o. ..o.
+snare .h.g x... .g.g x...
+hat   o.xg o..g o.xg o.xg
+open  .... ..x. .... ....
+
+PAT kitI KIT
+kick  X... .... ..x. ....
+hat   o.xg o.xg o.xg o.xg
+
+PAT kitR KIT
+kick  X... .... ..x. .... | ..x. .... X.o. ....
+snare .... x..g ..g. x..g | .h.. x... .g.g x..h
+hat   x.og x.og x.og x.og | x.og x.og x.og x...
+open  .... .... .... .... | .... .... .... ..x.
+tamb  .... x... .... x... | .... x... .... x.g.
+
+PAT kitRb KIT
+kick  ..x. .... X.o. ..o.
+snare .h.g x... .g.g x..g
+hat   x.og x..g x.og x.og
+open  .... ..x. .... ....
+tamb  .... x... .... x...
+
+PAT crashA KIT
+crash X... .... .... ....
+
+PAT congaV KIT
+congamute ..g. ..o. ..g. .go. | ..g. ..o. ..g. o.o.
+conga     .... ...x .... ...x | .... ...x .... ....
+congalow  .... .... x... .... | .... .... .... ...o
+
+PAT kitB KIT
+kick      X... ..x. X... .... | X... .... X.x. ....
+snare     .... x..g .... x.g. | .... x... ..g. x.hg
+ride      x.o. x.ox x.o. x.o. | x.o. x.ox x.o. x.oo
+congamute ..g. ..o. ..g. ..o. | ..g. ..o. ..g. o.o.
+conga     .... ...x .... ...x | .... ...x .... ....
+
+PAT kitK KIT
+kick      X... .... ..x. .... | ..x. .... X.o. ....
+sidestick .... x... .... o... | .... x... .... x...
+snare     ...g .... .g.. ..g. | .g.. ...h ..g. ....
+pedal     ..o. ..g. ..o. ..g. | ..o. ..g. ..o. ..o.
+
+PAT fill1 KIT
+kick  ..x. .... X.o. ....
+snare .... .... ..g. goxx
+hat   o.xg o.xg o... ....
+
+PAT fill2 KIT
+kick  ..x. .... X.o. x...
+snare .h.. x... .g.g .xx.
+hat   o.xg o.xg o.xg ....
+open  .... .... .... ...x
+
+PAT fill3 KIT
+kick  ..x. .... X.o. ...x
+snare .h.. x... .g.g xgx.
+hat   x.og x.og x.og ....
+tamb  .... x... .... ....
+
+PAT fill4 KIT
+kick  ..x. .... X.o. .x.x
+snare .h.. x... .g.. .x.x
+hat   o.xg o.xg o.xg ....
+
+PAT fill5 KIT
+kick  ..x. .... X.o. ....
+snare .h.. x... .g.g ....
+hat   x.og x.og x.og ....
+tamb  .... x... .... ....
+tom1  .... .... .... x...
+tom2  .... .... .... .x..
+tom4  .... .... .... ..x.
+tom5  .... .... .... ...X
+
+PAT fill6 KIT
+kick  X... ..x. X... ....
+snare .... x..g ..g. .g.x
+ride  x.o. x.ox x.o. ....
+tom6  .... .... .... x.x.
+
+PAT fill7 KIT
+kick      ..x. .... X... ...x
+sidestick .... x... .... ....
+snare     .... .... hggo oxox
+pedal     ..o. ..g. .... ....
+
+PAT fill8 KIT
+kick   ..x. .... X.o. .x..
+snare  .h.. x... .g.g ..xx
+hat    x.og x.og x.og ....
+splash .... .... .... x...
+tamb   .... x... .... ....
+
+PAT fill9 KIT
+kick  ..x. .... X.o. x...
+snare .h.. x... .g.g x...
+hat   x.og x.og x.og x...
+tamb  .... x... .... ....
+
+PAT fillOut KIT
+kick  X... .... ..x. ..x.
+snare .... x..g ..g. x.go
+hat   o.xg o.xg o.xg ....
+
+PAT kitEnd KIT
+kick  x... .... .... ....
+
+SECTION "Intro" bars=4
+1-4 clavV, gtlV
+3 kitI
+4 fill1
+4 bassPick
+
+SECTION "Verse 1" bars=8
+1-8 kitV, bassV, clavV, gtlV
+4 kitVb over
+4 clavVb over
+4 bassVend over
+5-8 chopV
+8 fill2 over
+
+SECTION "Refrain 1" bars=8
+1-8 kitR
+1 crashA
+1-2 bassS, clavV, gtlV, chopR
+3-4 bassS up=5, clavV up=5, gtlV up=5, chopR up=5
+5-6 bassS, clavV, gtlV, chopR
+7-8 bassS up=-2, clavV up=-2, gtlV up=-2, chopR up=-2
+4 kitRb over
+4 clavVb up=5 over
+5-6 organR
+7-8 organR up=-2
+8 fill3 over
+8 bassSend up=-2 over
+
+SECTION "Verse 2" bars=8
+1-8 kitV, bassV, clavV, congaV
+3-8 gtlV
+4 kitVb over
+4 clavVb over
+4 bassVend over
+5-8 hornVS, hornVB
+8 fill4 over
+
+SECTION "Refrain 2" bars=8
+1-8 kitR, hornT, hornS, hornB
+1 crashA
+1-2 bassS, clavV, gtlV, chopR
+3-4 bassS up=5, clavV up=5, gtlV up=5, chopR up=5
+5-6 bassS, clavV, gtlV, chopR
+7-8 bassS up=-2, clavV up=-2, gtlV up=-2, chopR up=-2
+4 kitRb over
+4 clavVb up=5 over
+5-6 organR
+7-8 organR up=-2
+8 fill5 over
+8 bassSend up=-2 over
+
+SECTION "Bridge" bars=8
+1-8 kitB, bassB, gtlB, epB
+1 crashA
+5-8 bSax, bBone, chopB
+7-8 clavV up=5
+8 fill6 over
+8:13-16 mute BASS EP GTL GTR SAX BONE CLAV
+
+SECTION "Breakdown" bars=4
+1-4 kitK, bassV vel=-10
+3-4 clavV
+4 fill7 over
+4 fxRev
+
+SECTION "Refrain 3" bars=8
+1-8 kitR
+1 crashA
+1-2 bassS, clavV, gtlV
+3-4 bassS up=5, clavV up=5, gtlV up=5
+5-6 bassS, clavV, gtlV, chopR
+7-8 bassS up=-2, clavV up=-2, gtlV up=-2, chopR up=-2
+4 kitRb over
+4 clavVb up=5 over
+5-8 hornT from=5, hornS from=5, hornB from=5
+5-6 organR
+7-8 organR up=-2
+8 fill8 over
+8 bassSend up=-2 over
+
+SECTION "Refrain 4" bars=8
+1-8 kitR, tptHook
+1 crashA
+5 crashA
+1-2 bassS, clavV, gtlV, chopR, organR
+3-4 bassS up=5, clavV up=5, gtlV up=5, chopR up=5, organR up=5
+5-6 bassS, clavV up=12, gtlV, chopR, organR
+7-8 bassS up=-2, clavV up=10, gtlV up=-2, chopR up=-2, organR up=-2
+5-6 SAX from TPT steps=-2 vel=-10
+4 kitRb over
+4 clavVb up=5 over
+8 fill9 over
+8 bassSend up=-2 over
+8:14-16 mute BASS CLAV GTL GTR ORGAN
+
+SECTION "Out" bars=4
+1-3 bassV, clavV, gtlV
+1-2 kitV
+3 fillOut
+4 kitEnd, bassEnd, clavEnd, gtlEnd
+TEMPO 3-4 102 > 92
+
+END OF SONG

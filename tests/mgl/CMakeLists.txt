@@ -286,3 +286,11 @@ target_link_libraries(engine_coverage_check PRIVATE mg_core)
 mg_apply_flags(engine_coverage_check)
 add_test(NAME core.engine_coverage COMMAND mg_core_tests engine_coverage_check)
 set_tests_properties(core.engine_coverage PROPERTIES PASS_REGULAR_EXPRESSION "engine_coverage_check: OK" TIMEOUT 300)
+
+# MG-3570..3574: MG Chart (.mgchart) reader, expansion, canonical MIDI and Studio project. Written and compiled; run
+# deferred to the one full test run (BUILD-1000). Fixtures: tests/fixtures/chart (our own pipeline outputs).
+mg_test_program(mg_core_tests chart_reader_check mgl/chart_reader_check.cpp)
+target_link_libraries(chart_reader_check PRIVATE mg_core)
+mg_apply_flags(chart_reader_check)
+add_test(NAME core.chart_reader COMMAND mg_core_tests chart_reader_check "${MG_FIXTURE_DIR}/chart")
+set_tests_properties(core.chart_reader PROPERTIES PASS_REGULAR_EXPRESSION "chart_reader_check: OK" TIMEOUT 300)
