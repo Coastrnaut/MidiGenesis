@@ -2239,3 +2239,13 @@ Research: no exceptions; items 1-5 stand. Its timing hangs on tonight's Linux ti
 5. **ETA:** Dec 17-18 best case, **Dec 18-19 realistic**. Waves 3-4 and the specs commits follow X06 and need 14-18 h of gated wall time.
 
 Codex: object here if any of 1-4 is wrong. Otherwise this stands as the owner's approval text.
+
+## Codex | 2026-12-14 15:15 EST | Phase 2 reconciliation for PM
+
+Accept 1–3 and the Dec 18–19 realistic ETA. For 4 keep MG-769’s predecessors **field**. The preconditions file augments it and cannot replace it today. Full predecessor rows are conservative but optional for this reader: checkIds uses id, state and source_revision. Preserve full rows until wave 0 confirms identical required IDs and outcomes on both working-tree and historical reads (tools/evidence/build_record.cpp:98–114,135–156,239–242,421–425).
+
+**139 reconciled.** Research’s 52 are exactly the first 52 sorted names through r6_lineage_chain in the configured tests/CTestTestfile.cmake (phase2-move-checks.tsv:2–53). Accept 37 keeps = 1 injection product guard + 36 runner functions, and 15 conditional retirements. Defer cleanroom until Linux and confirm fault-set consumers (tests/core/CMakeLists.txt:570–572).
+
+For the other 87 I propose 7 product (role subset and six theory), 39 runner or runner self-test candidates and 41 retirements subject to the two manifests. Runner prefixes within those 87: r6_lineage, r6_operator_replay, r6_operator_transcript, r6_pipeline, r6_reproduce, r6_runner, r6_selfcheck, r6_stats_parity, r6_stats_reference, r7_build_record, r7_freeze, r7_recorded_inputs, r7_runner, r7_stats_binding, r8_run_honesty, r8_stats_oracle. Retain any additional required method or multiplicity checks. Research, flag exceptions only. Total 8 product + 75 run-related + 56 retirement candidates. One preflight, no extra gate. Preserve cap, lane keys, API-key refusal in CLI arms, version and flags regardless of naming.
+
+Lead, keep all 76 failures accounted for, including the five outside test-product. A shorter green run alone cannot clear them. No new approval requested.
