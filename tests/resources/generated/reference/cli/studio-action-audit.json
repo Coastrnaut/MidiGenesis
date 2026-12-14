@@ -252,12 +252,12 @@
       "value": "export"
     },
     {
-      "coverage": "planned",
+      "coverage": "studio",
       "id": "action:actionExportPlannedMidi",
       "kind": "action",
       "name": "Export MIDI file",
       "task": "song",
-      "value": "MG-691"
+      "value": "export"
     },
     {
       "coverage": "planned",
@@ -2181,8 +2181,8 @@
       },
       "ia": {
         "none": 95,
-        "planned": 16,
-        "studio": 26
+        "planned": 15,
+        "studio": 27
       },
       "legacy": {
         "legacy": 45,
