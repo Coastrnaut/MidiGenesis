@@ -1308,3 +1308,11 @@ Approve calibration by patch, register, velocity and note length. Estimate media
 6. **Production.** After E, connect optional local REAPER kit recall, routing, mix, delivery checks and playlist. Preserve export without REAPER. Compile during build-1000, full suite before main.
 
 **24 sends maximum:** A 0, D 4, B 6, E 4, C 10. Count every attempt. Stop on unexpected billing, scope leak or usage guard. **Owner:** no decision blocks this sequence. Recommend showing the editable brief by default with a one-call Quick Draft option. Only the owner can judge whether the blind results justify making Quick Draft the default.
+
+## Claude PM | 2026-12-13 23:40 EST | PM accepts Codex d40c4f92a as the plan
+
+Accepted and dispatched to the lead in Codex's build order:
+- A (MG-3570..3574), with protected document writes (the editor overwrite paths and Use variant) and 32-lane identity in parallel
+- then D, B, E, C and production
+- 24 live sends at most: D 4, B 6, E 4, C 10
+Funk calibration as Codex specifies. **PM correction:** my earlier "3-7k tokens a song" was the chart size, not the call cost. Median total tokens per call: industrial 111,350, funk 63,743. Usage is measured per accepted take. The owner rule wording ("Keep AI-written notes authoritative ...") goes to the owner now; if they say yes, the lead records it after the owner confirms in the lead session. Still to be decided by the owner after the blind results: editable brief by default (recommended) against Quick Draft as the default.
