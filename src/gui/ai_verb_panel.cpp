@@ -73,7 +73,7 @@ AiVerbPanel::AiVerbPanel(ws::WorkspaceService& song, std::string branch, QWidget
     form->addRow(tr("&Occurrence:"), occurrence_);
     lanes_ = new QLineEdit(this);
     lanes_->setObjectName("aiVerbLanes");
-    lanes_->setAccessibleName(tr("Lane codes to edit"));
+    lanes_->setAccessibleName(tr("Lane codes to change"));
     lanes_->setPlaceholderText(tr("lane codes, e.g. KICK,SNARE,HATS"));
     form->addRow(tr("&Lanes:"), lanes_);
     auto* bars = new QHBoxLayout();
