@@ -119,8 +119,11 @@ std::vector<Note> applyDrumFeel(std::vector<Note> notes, const TimeMap& timeMap,
     for (std::size_t i = 0; i < notes.size(); ++i) byPitch[notes[i].pitch].push_back(i);
     for (auto& [pitch, hits] : byPitch) {
         std::stable_sort(hits.begin(), hits.end(), [&](std::size_t a, std::size_t b) { return before[a].start < before[b].start; });
-        // First the hits that must go back to their old place (next to a locked hit, or out of order), then the ones to shorten.
-        for (const bool shorten : {false, true})
+        // First the hits that must go back to their old place (next to a locked hit, or out of order). A hit that went back can be in
+        // the way of another one that moved, so this is repeated until nothing goes back. Then the hits that are too long are shortened.
+        bool shorten = false;
+        while (true) {
+            bool wentBack = false;
             for (std::size_t i = 0; i < hits.size(); ++i)
                 for (std::size_t k = i + 1; k < hits.size(); ++k) {
                     const std::size_t a = hits[i], b = hits[k];
@@ -130,10 +133,14 @@ std::vector<Note> applyDrumFeel(std::vector<Note> notes, const TimeMap& timeMap,
                     if (goBack && !shorten) {
                         putBack(a);
                         putBack(b);
+                        wentBack = true;
                     } else if (!goBack && shorten) {
                         notes[a].duration = notes[b].start - notes[a].start;
                     }
                 }
+            if (shorten) break;
+            shorten = !wentBack;
+        }
     }
     return notes;
 }

@@ -25,4 +25,7 @@ Replaces the line "track removed in i, c unchanged since b" of `specs/384-*/cont
 - Amendment 001: answers about single notes are applied first, then all whole tracks. If a note's answer puts it into a whole track, the
   track brings it; if the answer for that track does not have the same note: `ws.merge.resolution`, and nothing changes.
 - Reason `locked`: the removal would change locked music. `take_incoming` and `manual` are not offered; `take_base` only if it changes
-  nothing that is locked. The same check leaves out `take_base` and `manual` for a single item whose old place is locked now.
+  nothing that is locked. The same check leaves out `take_base` for a single item whose old place is locked now.
+- Amendment 002: `manual` is offered whenever `take_incoming` is; a typed value that changes locked music gives `ws.merge.locked`.
+- Amendment 002: a copy of a note with a new number is only in a whole track that an answer brought, and only when the note itself is in
+  another track because a version moved it there.
