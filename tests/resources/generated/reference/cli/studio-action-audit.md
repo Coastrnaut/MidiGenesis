@@ -8,7 +8,7 @@ Coverage: `studio` (a studio command does it headless), `planned` (the feature t
 
 | Section | Rows | Coverage |
 |---|---|---|
-| ia | 137 | none 95, planned 15, studio 27 |
+| ia | 139 | none 96, planned 15, studio 28 |
 | legacy | 70 | legacy 45, planned 13, studio 12 |
 | mcp | 84 | mcp 67, planned 7, studio 10 |
 | experiments | 18 | planned 1, studio 17 |
@@ -36,7 +36,6 @@ None.
 | action:actionExportArchive | action | Export portable archive | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
 | action:actionExportAssistant | action | Guided export | planned | MG-691 |
 | action:actionExportBundle | action | Export bundle | studio | export |
-| action:actionExportPlannedMidi | action | Export MIDI file | studio | export |
 | action:actionExportProductionMidi | action | Export production MIDI | planned | MG-691 |
 | action:actionExtensions | action | Extensions | none | extensions run inside the studio host only |
 | action:actionFocusEditor | action | Focus on editor | none | visual, layout, theme or navigation action of the window; no musical state to script |
@@ -128,11 +127,14 @@ None.
 | dialog:QFileDialog:Save alternative as new song | dialog | Save alternative as new song | none | saves a copy as a new song folder; headless: export the version and import it into a new directory |
 | dialog:QFileDialog:Save project | dialog | Save project | none | every studio command commits atomically to the song workspace; there is nothing to save, retry or recover |
 | dialog:QFileDialog:SoundFont | dialog | SoundFont | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
+| dialog:QInputDialog:Add a drum row | dialog | Add a drum row | none | visual, layout, theme or navigation action of the window; no musical state to script |
 | dialog:QInputDialog:Generate with extension | dialog | Generate with extension | none | extensions run inside the studio host only |
 | dialog:QInputDialog:Named backup | dialog | Named backup | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
 | dialog:QInputDialog:Promote candidate | dialog | Promote candidate (choose) | studio | branch promote |
 | dialog:QInputDialog:Restore version | dialog | Restore version (choose) | studio | revision restore |
+| dialog:QInputDialog:Set velocity | dialog | Set velocity | studio | edit apply |
 | dialog:QInputDialog:Switch branch | dialog | Switch branch (choose) | studio | branch switch |
+| dialog:QInputDialog:Tuning | dialog | Tuning | studio | edit tuning |
 | dialog:QMessageBox | dialog | Confirmations (general) | none | a confirmation of another action; headless commands take explicit flags instead (--dry-run, --base-revision, --replace, --allow-lock-override) |
 | dialog:QMessageBox:About MidiGenesis | dialog | About MidiGenesis | none | help or about content; the same text is in docs/ |
 | dialog:QMessageBox:Backup status | dialog | Backup status (message) | none | workspace backup, archive and storage upkeep of the studio; not a musical command |

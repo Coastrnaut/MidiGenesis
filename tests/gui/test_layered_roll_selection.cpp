@@ -118,8 +118,16 @@ void TestLayeredRollSelection::lassoModesAndRange() {
     QCOMPARE(during[0].y, 0);
     QCOMPARE(during[0].h, r.view.height());
     QTest::mouseRelease(&r.view, Qt::LeftButton, Qt::AltModifier, QPoint(170, 115));
-    QVERIFY(dashedOverlay().empty());
     QCOMPARE(r.sel(), (std::set<StableId>{r.a2}));
+    // MG-1560 (clarification "How long does the range stay?"): the lasso is gone, the time range it set stays drawn over the
+    // full height until Escape.
+    const auto kept = dashedOverlay();
+    QCOMPARE(kept.size(), std::size_t(1));
+    QCOMPARE(kept[0].x, 100);
+    QCOMPARE(kept[0].y, 0);
+    QCOMPARE(kept[0].h, r.view.height());
+    QTest::keyClick(&r.view, Qt::Key_Escape);
+    QVERIFY(dashedOverlay().empty());
     r.drag(QPoint(100, 115), QPoint(170, 115), Qt::AltModifier);  // time range ticks 800..1367: a2 only
     QCOMPARE(r.sel(), (std::set<StableId>{r.a2}));
     QVERIFY(r.countVisible(many(1, 1, {r.a2})));

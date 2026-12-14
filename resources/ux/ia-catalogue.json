@@ -6080,6 +6080,93 @@
    "reachable_today": true
   },
   {
+   "id": "dialog:QInputDialog:Tuning",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Tuning",
+   "purpose": "Choose the tuning of bass and guitars of the song.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "song",
+   "primary": false,
+   "current": "Edit > Tuning...",
+   "home": {
+    "type": "contextual",
+    "target": "header/song menu"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+E, G",
+   "help": "Standard or a low tuning; no note changes.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:QInputDialog:Add a drum row",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Add a drum row",
+   "purpose": "Show one more drum row while only the used rows are shown.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "song",
+   "primary": false,
+   "current": "Layered roll > More > Add a drum row...",
+   "home": {
+    "type": "contextual",
+    "target": "edit/selection actions"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Tab to More in the roll's tab row, then Enter",
+   "help": "Pick a General MIDI drum to add as a row of the drum lanes.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:QInputDialog:Set velocity",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Set velocity",
+   "purpose": "Give the selected notes one velocity.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "sometimes",
+   "task": "song",
+   "primary": false,
+   "current": "Layered roll > More > Set velocity...",
+   "home": {
+    "type": "contextual",
+    "target": "edit/selection actions"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Tab to More in the roll's tab row, then Enter",
+   "help": "Type the velocity (1 to 127) for every selected note.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
    "id": "dialog:QInputDialog:Promote candidate",
    "kind": "dialog",
    "shells": [

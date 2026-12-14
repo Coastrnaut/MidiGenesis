@@ -252,14 +252,6 @@
       "value": "export"
     },
     {
-      "coverage": "studio",
-      "id": "action:actionExportPlannedMidi",
-      "kind": "action",
-      "name": "Export MIDI file",
-      "task": "song",
-      "value": "export"
-    },
-    {
       "coverage": "planned",
       "id": "action:actionExportProductionMidi",
       "kind": "action",
@@ -989,6 +981,14 @@
     },
     {
       "coverage": "none",
+      "id": "dialog:QInputDialog:Add a drum row",
+      "kind": "dialog",
+      "name": "Add a drum row",
+      "task": "song",
+      "value": "visual, layout, theme or navigation action of the window; no musical state to script"
+    },
+    {
+      "coverage": "none",
       "id": "dialog:QInputDialog:Generate with extension",
       "kind": "dialog",
       "name": "Generate with extension",
@@ -1021,11 +1021,27 @@
     },
     {
       "coverage": "studio",
+      "id": "dialog:QInputDialog:Set velocity",
+      "kind": "dialog",
+      "name": "Set velocity",
+      "task": "song",
+      "value": "edit apply"
+    },
+    {
+      "coverage": "studio",
       "id": "dialog:QInputDialog:Switch branch",
       "kind": "dialog",
       "name": "Switch branch (choose)",
       "task": "review",
       "value": "branch switch"
+    },
+    {
+      "coverage": "studio",
+      "id": "dialog:QInputDialog:Tuning",
+      "kind": "dialog",
+      "name": "Tuning",
+      "task": "song",
+      "value": "edit tuning"
     },
     {
       "coverage": "none",
@@ -2180,9 +2196,9 @@
         "studio": 17
       },
       "ia": {
-        "none": 95,
+        "none": 96,
         "planned": 15,
-        "studio": 27
+        "studio": 28
       },
       "legacy": {
         "legacy": 45,
@@ -2196,7 +2212,7 @@
       }
     },
     "experiments": 18,
-    "ia": 137,
+    "ia": 139,
     "legacy": 70,
     "mcp": 84,
     "unmapped": 0,
