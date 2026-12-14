@@ -28,6 +28,7 @@ Answered with documented, reversible defaults (build-1000 rules: no blocking que
 - Q: What happens with a name that two or more tracks share? → A: The tool refuses with a named diagnostic (`mcp.evaluate.ambiguous_track`, `mcp.inspect.ambiguous_track`, `mcp.evolve.ambiguous_track`) whose message lists every matching track as `'<name>' (id <n>)` and asks for `id:<n>`. It never picks one.
 - Q: Does every lock message change? → A: No. The ID is added where the name alone does not identify the lane: when another track of the song has the same name, or the name is empty. A refusal about a uniquely named track keeps its MG-3558 wording, so the existing contract and its tests stay valid. Lead decision, reversible.
 - Q: Is a track ID 0 or a repeated ID usable? → A: No. `id:<n>` finds only a usable ID (non-zero, held by one track), the rule locks already use.
+- Q: `evolve.search` changes a gene's track through the song plan, which knows tracks only by name. What does `id:<n>` do there? → A: It is accepted when it points at a track whose name is unique; the gene then works on that name. When the track's name is shared, the search refuses with `mcp.evolve.ambiguous_track`, since the plan could not tell the tracks apart. A gene naming an unknown track keeps today's behaviour (no guard region for it), so FR-006 holds.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -44,7 +45,8 @@ A song has two lanes called "Guitar" (a pipeline song with a doubled part). The 
 1. **Given** two tracks named "Guitar" with IDs 4 and 9, **When** `evaluate.metrics` is asked for track "Guitar", **Then** it refuses with `mcp.evaluate.ambiguous_track` and the message names `'Guitar' (id 4)` and `'Guitar' (id 9)`.
 2. **Given** the same song, **When** it is asked for `id:9`, **Then** it measures the second Guitar track and reports that track's name.
 3. **Given** the same song, **When** `score.notes` is asked for "Guitar", **Then** it refuses with `mcp.inspect.ambiguous_track`; with `id:4` it lists the first track's notes.
-4. **Given** a gene of `evolve.search` naming "Guitar", **When** the search starts, **Then** it refuses with `mcp.evolve.ambiguous_track` before any candidate is made.
+4. **Given** a gene of `evolve.search` naming "Guitar" or `id:9`, **When** the search starts, **Then** it refuses with `mcp.evolve.ambiguous_track` before any candidate is made.
+5. **Given** a gene naming `id:<n>` of a uniquely named track, **When** the search starts, **Then** it works on that track as if its name had been given.
 
 ### User Story 2 - A unique name works as before (Priority: P1)
 
@@ -85,6 +87,7 @@ A song has two lanes called "Guitar" (a pipeline song with a doubled part). The 
 - **FR-002**: When two or more tracks have the name, the lookup MUST fail with an ambiguity error listing every match as `'<name>' (id <n>)` in stored order, and MUST NOT pick one.
 - **FR-003**: When nothing matches, the lookup MUST fail with an unknown error.
 - **FR-004**: `evaluate.metrics` (scope track), `score.notes` and `evolve.search` (gene track) MUST use the lookup. Their unknown-track codes stay; their new ambiguity codes are `mcp.evaluate.ambiguous_track`, `mcp.inspect.ambiguous_track` and `mcp.evolve.ambiguous_track`.
+- **FR-004a**: In `evolve.search`, `id:<n>` MUST be accepted only for a track with a unique name (the gene then uses that name); a shared name, given by name or by ID, MUST be refused with `mcp.evolve.ambiguous_track` before any candidate is made. An unknown gene track keeps today's behaviour.
 - **FR-005**: Lock refusals (`locks.refused`, MG-3558) MUST add ` (id <n>)` after a track's quoted name wherever another track of the song before the change has the same name or the name is empty, for locked tracks and for the track of a locked note.
 - **FR-006**: Songs whose track names are unique MUST give the same tool results and the same refusal texts as before.
 - **FR-007**: The tool input schemas and the MCP tool catalogue MUST NOT change in this feature; the lead receives the wording change for the field descriptions.
