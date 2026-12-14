@@ -31,7 +31,7 @@ namespace {
 QString pct(double v) { return QString::number(v, 'f', v == static_cast<int>(v) ? 0 : 1) + QLatin1Char('%'); }
 }  // namespace
 
-CliSendPreview::CliSendPreview(qt::CliStudioRoute& route, qt::CliSendPreview preview, QWidget* parent, ConsentAsk ask)
+CliSendPreviewDialog::CliSendPreviewDialog(qt::CliStudioRoute& route, qt::CliSendPreview preview, QWidget* parent, ConsentAsk ask)
     : QDialog(parent), route_(route), preview_(std::move(preview)), ask_(std::move(ask)) {
     setObjectName(QStringLiteral("cliSendPreview"));
     setWindowTitle(tr("Send to Claude Code (subscription)"));
@@ -119,7 +119,7 @@ CliSendPreview::CliSendPreview(qt::CliStudioRoute& route, qt::CliSendPreview pre
     cancel_->setObjectName(QStringLiteral("cliPreviewCancel"));
     cancel_->setDefault(true);  // the safe default: nothing is sent
     connect(send_, &QPushButton::clicked, this, [this] { (void)pressSend(); });
-    connect(stop_, &QPushButton::clicked, this, &CliSendPreview::pressStop);
+    connect(stop_, &QPushButton::clicked, this, &CliSendPreviewDialog::pressStop);
     connect(cancel_, &QPushButton::clicked, this, &QDialog::reject);
     buttons->addStretch(1);
     buttons->addWidget(send_);
@@ -129,24 +129,24 @@ CliSendPreview::CliSendPreview(qt::CliStudioRoute& route, qt::CliSendPreview pre
 
     ageTimer_ = new QTimer(this);
     ageTimer_->setInterval(15000);
-    connect(ageTimer_, &QTimer::timeout, this, &CliSendPreview::refreshReading);
+    connect(ageTimer_, &QTimer::timeout, this, &CliSendPreviewDialog::refreshReading);
     ageTimer_->start();
     refreshReading();
     resize(720, 560);
 }
 
-CliSendPreview::~CliSendPreview() {
+CliSendPreviewDialog::~CliSendPreviewDialog() {
     if (job_ && !job_->done) route_.cancel();
 }
 
-void CliSendPreview::enterReading(double fiveHourPercent, double weeklyPercent) {
+void CliSendPreviewDialog::enterReading(double fiveHourPercent, double weeklyPercent) {
     five_->setValue(fiveHourPercent);
     week_->setValue(weeklyPercent);
     reading_ = mg::ai::UsageReading{fiveHourPercent, weeklyPercent, QDateTime::currentSecsSinceEpoch(), "entered"};
     refreshReading();
 }
 
-void CliSendPreview::refreshReading() {
+void CliSendPreviewDialog::refreshReading() {
     if (!reading_) {
         reading_label_->setText(tr("No usage reading yet. Enter the five-hour and weekly usage that Claude Code shows, then "
                                    "press \"Use these readings\". Without a reading nothing is sent."));
@@ -161,7 +161,7 @@ void CliSendPreview::refreshReading() {
                                 .arg(pct(route_.state().settings.pauseLimitPercent)));
 }
 
-QString CliSendPreview::pressSend() {
+QString CliSendPreviewDialog::pressSend() {
     if (job_) return QStringLiteral("cli.busy");
     // Consent: once per project, for this CLI version and model.
     if (!route_.hasConsent(preview_.projectId)) {
@@ -221,11 +221,11 @@ QString CliSendPreview::pressSend() {
     return QStringLiteral("allow");
 }
 
-void CliSendPreview::pressStop() {
+void CliSendPreviewDialog::pressStop() {
     if (job_) route_.cancel();
 }
 
-void CliSendPreview::finish(qt::CliSendOutcome out) {
+void CliSendPreviewDialog::finish(qt::CliSendOutcome out) {
     outcome_ = std::move(out);
     stop_->setEnabled(false);
     cancel_->setEnabled(true);
@@ -246,9 +246,9 @@ void CliSendPreview::finish(qt::CliSendOutcome out) {
     emit sendFinished();
 }
 
-QString CliSendPreview::outboundText() const { return text_->toPlainText(); }
-QString CliSendPreview::readingText() const { return reading_label_->text(); }
-QString CliSendPreview::callsLeftText() const { return calls_->text(); }
-QString CliSendPreview::statusText() const { return status_->text(); }
+QString CliSendPreviewDialog::outboundText() const { return text_->toPlainText(); }
+QString CliSendPreviewDialog::readingText() const { return reading_label_->text(); }
+QString CliSendPreviewDialog::callsLeftText() const { return calls_->text(); }
+QString CliSendPreviewDialog::statusText() const { return status_->text(); }
 
 }  // namespace mg::gui

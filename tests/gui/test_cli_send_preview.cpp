@@ -60,7 +60,7 @@ private slots:
         QVERIFY(p.ok());
         int asked = 0;
         bool allow = false;
-        CliSendPreview dlg(route, p.value(), nullptr, [&](const QString& wording) {
+        CliSendPreviewDialog dlg(route, p.value(), nullptr, [&](const QString& wording) {
             ++asked;
             return allow && wording.contains("Claude Code (subscription)");
         });
@@ -112,7 +112,7 @@ private slots:
         QVERIFY(route.setSettings(s).ok());
         auto p = route.prepare("proj-1", tmp.filePath("project"), "create", "", "a song");
         QVERIFY(p.ok());
-        CliSendPreview dlg(route, p.value(), nullptr, [](const QString&) { return true; });
+        CliSendPreviewDialog dlg(route, p.value(), nullptr, [](const QString&) { return true; });
         QVERIFY(dlg.callsLeftText().contains("Calls left under your cap: 2"));
         QVERIFY(dlg.callsLeftText().contains("Proof D sends left: 4"));
     }

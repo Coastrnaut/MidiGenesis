@@ -8,6 +8,7 @@
 // resent and no other AI runs in its place.
 #include <QDialog>
 #include <functional>
+#include <memory>
 #include <optional>
 
 #include "midigenesis/qt/cli_studio_route.h"
@@ -20,13 +21,13 @@ class QTimer;
 
 namespace mg::gui {
 
-class CliSendPreview : public QDialog {
+class CliSendPreviewDialog : public QDialog {
     Q_OBJECT
 public:
     // Asks the person to accept the consent wording; true when accepted. Empty: a modal question box.
     using ConsentAsk = std::function<bool(const QString& wording)>;
-    CliSendPreview(qt::CliStudioRoute& route, qt::CliSendPreview preview, QWidget* parent = nullptr, ConsentAsk ask = {});
-    ~CliSendPreview() override;
+    CliSendPreviewDialog(qt::CliStudioRoute& route, qt::CliSendPreview preview, QWidget* parent = nullptr, ConsentAsk ask = {});
+    ~CliSendPreviewDialog() override;
 
     // Enters both readings now (source "entered"); the same as typing them and pressing "Use these readings".
     void enterReading(double fiveHourPercent, double weeklyPercent);
