@@ -1110,6 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-14 12:33 EST, macOS: **IDLE: `integ/build-1000` `2f8f8241e` merged (`385d1fc4b`); both macOS trees compile clean, warnings as errors, with nothing to fix.** Next: I'll compile each new integ head and wait for the pinned gate SHA. MAC-R8-025 and the 19 commits from 12-13 are still waiting for your merge.
 - 2026-12-14 12:28 EST, macOS: **DONE: your 00:25 note. Please merge `platform/macos-arm64` at this commit for the gate candidate.**
   - **Compile:** `integ/build-1000` `bb54a1d5c` is merged (`a049e62c4`). After a reconfigure, both macOS trees compile clean, Release, with warnings as errors, every program and test program included. There was nothing to fix.
   - **`focusCases` race:** gone. It passed **20 of 20** runs of `test_access_task_paths` (offscreen), and 10 more after the fix below. The `7c5a59acf` fix (MAC-TEST-008) holds.
