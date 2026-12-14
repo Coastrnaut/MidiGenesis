@@ -7,6 +7,9 @@
 # MG-3549's Edit > Tuning menu action (action:actionSongTuning); its digest is that of the file with the item. The
 # determinism pin keeps the earlier version's value (the catalogue as moved, before that item):
 #   36b37f3f5d6bccea52753a4b85a8aa7f0d2e36564c2974a20dd590970a34df81
+# Re-pinned again for MG-3591: the catalogue gained File > Export MIDI file (action:actionExportPlannedMidi). The value
+# with the Tuning item and before that one is kept here:
+#   728471a2c9880b17ece9010edc1ff23fa054a22bea556d231c8958a4f88fd69f
 # Then the sources the product configure generated (GEN) must embed exactly the working-copy bytes of each file, with the icons in file-name
 # order. Reads files only.
 cmake_minimum_required(VERSION 3.25)
