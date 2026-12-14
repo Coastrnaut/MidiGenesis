@@ -58,7 +58,7 @@ set_tests_properties(catalog.discovery_lab_negative PROPERTIES TIMEOUT 600 PASS_
 add_test(NAME catalog.engine_limits COMMAND mg_core_tests catalog_tool limits-check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(catalog.engine_limits PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "engine_limits: [0-9]+ engines, report fresh")
 add_test(NAME catalog.cli_reachability COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
-    "-DFIXTURES=${PROJECT_SOURCE_DIR}/docs/catalog/fixtures.json" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/catalog_reachability.cmake")
+    "-DFIXTURES=${CMAKE_CURRENT_SOURCE_DIR}/fixtures.json" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/catalog_reachability.cmake")
 set_tests_properties(catalog.cli_reachability PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "catalog_reachability: [0-9]+ ids ok")
 
 # MG-257 metric registry tool + Qt-free frozen-baseline regression (runs in every preset, incl. core-only).

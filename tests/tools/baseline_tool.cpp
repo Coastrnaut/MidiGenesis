@@ -203,7 +203,7 @@ MG_TEST_MAIN_ARGS(baseline_tool, int argc, char** argv) {
     if (argc != 3) { std::fprintf(stderr, "usage: baseline_tool generate|check <repo>\n"); return 2; }
     const std::string mode = argv[1], repo = argv[2];
     if (mode == "generate") {
-        auto fixtures = readText(repo + "/docs/catalog/fixtures.json");
+        auto fixtures = readText(repo + "/tests/catalog/fixtures.json");
         if (!fixtures) { std::fprintf(stderr, "cannot read fixtures.json\n"); return 2; }
         auto fj = Json::parse(fixtures.value());
         if (!fj) { std::fprintf(stderr, "bad fixtures.json\n"); return 2; }

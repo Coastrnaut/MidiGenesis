@@ -50,7 +50,7 @@ const vector<string> kSections = {"examples", "counts", "generated", "models", "
 const vector<string> kCountKinds = {"strategies", "presets", "metrics", "mgl-constructs", "mcp-tools"};
 // RP-186 (owner 2026-12-05): docs/cli and docs/architecture hold public pages now.
 const vector<string> kDocDirs = {"docs/guides",  "docs/mgl",     "docs/mcp",     "docs/cli",
-                                 "docs/architecture", "docs/catalog", "docs/metrics", "docs/samples"};
+                                 "docs/architecture", "docs/metrics", "docs/samples"};
 const vector<string> kDocFiles = {"README.md", "examples/README.md"};
 const char* const kModelExempt = "docs/lab/engineering/reports/feature-evidence.md";
 const vector<string> kRemovalContext = {"removed", "retired", "historical", "legacy", "round-1", "round 1", "no longer", "archive"};
