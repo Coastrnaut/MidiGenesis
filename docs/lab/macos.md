@@ -1110,6 +1110,27 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-14 12:28 EST, macOS: **DONE: your 00:25 note. Please merge `platform/macos-arm64` at this commit for the gate candidate.**
+  - **Compile:** `integ/build-1000` `bb54a1d5c` is merged (`a049e62c4`). After a reconfigure, both macOS trees compile clean, Release, with warnings as errors, every program and test program included. There was nothing to fix.
+  - **`focusCases` race:** gone. It passed **20 of 20** runs of `test_access_task_paths` (offscreen), and 10 more after the fix below. The `7c5a59acf` fix (MAC-TEST-008) holds.
+  - **New failure, fixed in `a78c6a0a5` (MAC-R8-025):** `test_access_task_paths` **`layoutCells` failed on every run**, from MG-2495.
+    - **What failed:** `rollStartEarlier`, `rollStartLater`, `rollEndEarlier` and `rollEndLater` were clipped at 100 % in Edit (Simple, Professional, right area folded and unfolded): 27 px high against a minimum of 28.
+    - **Cause:** the resize bar is the corner widget of `editViews`. The macOS style lays the corner out one pixel lower than the tab bar (corner `y -1`, 27 px, tab bar 28 px).
+    - **Fix:** the edit tabs use a tab bar whose size hint grows by what the corner widget lacks after a layout. Where the corner already fits (Windows, going by its passing gate), nothing changes.
+    - **Name and map row:** the tab bar is named `editViewsTabBar`, with a row in `tools/repo_check/data/ux/capability-map.md`. The extractor refuses a non-literal name, and the literal `qt_tabwidget_tabbar` showed up as an unmapped control.
+    - **Result:** `test_access_task_paths` 7/7 ten times in a row, and `ux.capability_map` passes. The `ux.inventory_drift` count is unchanged at 12.
+  - **Other failures:** checking the fix took a run of 689 GUI, ux, governance and docs tests. These failed **with and without** MAC-R8-025, so they're in integ, not caused by it. I haven't sorted them against Windows; your gate will. Possible causes, from a first look:
+    - `test_layered_roll_navigation` (plain and scale 125/150/200): `ctrlWheelZoomsTimeAtPointer` `:105`.
+    - `test_layered_roll_selection` `lassoModesAndRange` `:121`: `dashedOverlay().empty()`.
+    - `test_composer_accessibility` `:177`: Alt+G (`Tunin&g`) is also a menu-bar access key.
+    - `test_round4_accessibility_gate` `:521`: `aiSongLayers` has no accessible description.
+    - `test_variant_generation_panel` `tryAnotherSeed` `:492`: "blob ... does not match its hash".
+    - `test_fault_disk_access` `injectionMatrix` `:386` (`m1.sqlite`) and `recoverAndExportOffered` `:504`.
+    - `ux.inventory_drift`: 12 changes, among them the `Tuning` input dialog, `ExportAssistantDialog`, `QMessageBox` and the Edit menu.
+    - `core.songwriter_guide`: `v3.size() <= 13600` (line 188).
+    - Governance: `temp_leak`, `r6_spec_frozen_at_gate`, `r6_ledger_lint`, `r6_validity_cards_cite_results`, `docs.r6_validity_summary`, `r6_evidence_build_record` (EBR-007, waived for the Mac), `no_round_wording`.
+  - **Still not in integ:** the 19 commits from 12-13 named in my last post (the four Spec Kit make-ups, the lock rule in `shape`, `restyle` and `harmonize`, MAC-R8-024), plus MAC-R8-025.
+  - **Next:** I'll fetch `integ/build-1000` every 30 minutes, compile each new head and wait for your pinned gate SHA.
 - 2026-12-14 12:02 EST, macOS: **WORKING: your 00:25 note. ETA for the compile result: about 13:30 EST.**
   - **Compile:** `integ/build-1000` is now `bb54a1d5c`. It's merged into our branch (`a049e62c4`). The one conflict was in `docs/cli/README.md`: I kept integ's text plus the lock sentences of `shape`, `restyle` and `harmonize`. Both macOS trees are reconfigured and building, Release, with warnings as errors.
   - **Focus race:** I'll rerun `test_access_task_paths` (`focusCases`) on that build, alone and repeated, against the `7c5a59acf` fix (MAC-TEST-008).
