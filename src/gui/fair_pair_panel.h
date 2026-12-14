@@ -1,8 +1,9 @@
 #pragma once
 // Fair pair controls of the A/B page (MG-1384): the target track, the bars or the whole song, the seed and the one
 // setting that side B has and side A doesn't, "Make a fair pair", and for the loaded pair how each side was made (seed,
-// track, bars, method) with the verdict, all in words. The panel only collects and shows; the Compare dock makes the
-// pair (mg::orch::makeFairPair) and reads the records.
+// track, bars, method) with the verdict, all in words. A setting that can't do anything for the chosen bars, and the whole
+// song while no setting can, are greyed out with the reason (mg::orch::checkFairRequest). The panel only collects and shows;
+// the Compare dock makes the pair (mg::orch::makeFairPair) and reads the records.
 #include <QString>
 #include <QWidget>
 #include <optional>
@@ -42,6 +43,7 @@ protected:
 
 private:
     void updateButtons();
+    void updateChoices();  // what the chosen bars allow, with the reasons
     QComboBox* track_ = nullptr;
     QCheckBox* whole_ = nullptr;
     QSpinBox* from_ = nullptr;
@@ -49,10 +51,13 @@ private:
     QSpinBox* seed_ = nullptr;
     QComboBox* setting_ = nullptr;
     QPushButton* make_ = nullptr;
+    QLabel* reason_ = nullptr;  // why a choice is greyed out
     QLabel* origin_ = nullptr;
     QLabel* status_ = nullptr;
     bool busy_ = false;
     bool anyUnlocked_ = false;
+    bool possible_ = true;            // the chosen setting can do something for the chosen bars
+    std::optional<Composition> song_;  // the song the next pair starts from
     QString blocked_;  // why the request is unavailable, as shown
 };
 

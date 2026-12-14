@@ -14,6 +14,7 @@
 # MG-3448: search added.
 # MG-3459: note-marks added.
 # MG-1123: removed-pages added.
+# Gate prep 2026-12-14: portable-math-calls (MG-1246) and python-policy (MG-1084) added (registered by build-1000 features).
 accessibility-claims
 accessibility-review
 active-scope
@@ -77,10 +78,12 @@ owner-walkthrough
 panel-reference
 perf-baseline
 performance-gate
+portable-math-calls
 prompt-kit-ab
 protocol
 provider-privacy
 python-census
+python-policy
 qt-attribution
 qt-forward-decl
 qt-free-core

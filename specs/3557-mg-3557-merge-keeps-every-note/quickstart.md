@@ -43,3 +43,7 @@ Done on 2026-12-13 with the same song and a third track (organ, 24 notes). The p
 | E: the lead is locked here and removed there | keep | 32, 24, 24 after 25 questions | 32, 24, 24 after one question |
 
 The table of the first hand trial was repeated: the same numbers. The three merges without a question still have the same fingerprint.
+
+Amendment 002: the lead with a pedal event in a bar whose controllers are locked, removed by the other version: before refused with
+`ws.merge.locked`, now one question (keep current, take base); with "keep current" the 24 notes and the pedal stay. All numbers of the
+table above were the same again.

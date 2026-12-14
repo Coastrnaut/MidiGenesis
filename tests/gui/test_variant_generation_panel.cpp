@@ -24,6 +24,7 @@
 #include <atomic>
 
 #include "../core_standalone/session_mode_fixture.h"
+#include "midigenesis/orchestration/candidate_store.h"
 #include "midigenesis/orchestration/parallel_roles.h"
 #include "midigenesis/orchestration/variant_jobs.h"
 #include "midigenesis/workspace/service.h"
@@ -374,6 +375,10 @@ private slots:
         // Another seed gives other notes: one new job with one variant; the first job is unchanged.
         distinctPitches = 8;
         seeds.clear();
+        auto* trackList = panel.findChild<QListWidget*>("variantTracks");
+        QVERIFY(trackList && trackList->count() == 1);
+        trackList->item(0)->setCheckState(Qt::Unchecked);  // the tracks of the duplicate's job count, not the window's
+        QVERIFY(button->isEnabled());
         button->click();
         QVERIFY(panel.busy());
         QVERIFY(!button->isEnabled());
@@ -385,6 +390,8 @@ private slots:
         QCOMPARE(jobs->size(), std::size_t(2));
         QCOMPARE(jobs->back().spec.count, 1);
         QCOMPARE(jobs->back().stored(), 1);
+        QVERIFY(jobs->back().spec.tracks == std::vector<std::string>{"Bass"} && jobs->back().spec.engine == jobs->front().spec.engine);
+        trackList->item(0)->setCheckState(Qt::Checked);
         QCOMPARE(panel.rowText(0, 1), QString("5"));
         for (std::size_t i = 0; i < before.size(); ++i) {
             QVERIFY(jobs->front().rows[i].result == before[i].result);
@@ -437,9 +444,11 @@ private slots:
         table->selectRow(1);
         QVERIFY(button->isEnabled());
         seeds.clear();
+        panel.findChild<QSpinBox*>("variantMaxRequests")->setValue(4);  // the limits shown now
         QVERIFY(panel.tryAnotherSeed());
         QVERIFY(waitIdle(panel));
         QCOMPARE(seeds, QList<quint64>({102}));
+        QCOMPARE(static_cast<int>(w.jobs->list(task)->back().spec.limits.maxRequests), 4);
         QVERIFY2(panel.statusText().contains("You can try another seed"), qPrintable(panel.statusText()));
         QVERIFY(button->isEnabled());
 
@@ -465,6 +474,22 @@ private slots:
         QVERIFY(waitIdle(panel));
         QCOMPARE(seeds, QList<quint64>({103}));
         QVERIFY2(panel.statusText().contains("seed 103 was not stored"), qPrintable(panel.statusText()));
+
+        // The stored notes of the new variant cannot be read again: it says so instead of calling them new or the same.
+        panel.setEngine("mock:claude", "pp_0011223344556677", "mock-model", true, 100, engine);
+        panel.selectJob(7);
+        table->selectRow(1);
+        QVERIFY(button->isEnabled());
+        auto now = w.jobs->list(task);
+        QVERIFY(now.ok() && now->size() == 10);
+        auto first = orch::loadCandidate(*w.song, now->at(7).rows[0].result->candidate);
+        QVERIFY(first.ok());
+        QVERIFY(w.store.corruptBlobForTest(first->record.patchHash, "damaged"));
+        seeds.clear();
+        QVERIFY(panel.tryAnotherSeed());
+        QVERIFY(waitIdle(panel));
+        QCOMPARE(seeds, QList<quint64>({104}));
+        QVERIFY2(panel.statusText().contains("Seed 104 gave a variant that cannot be compared"), qPrintable(panel.statusText()));
     }
 
     // MG-1073 US3 (R8F20-AC05, UI part; the X06 transport-spy assertion is MG-1078's follow-up).

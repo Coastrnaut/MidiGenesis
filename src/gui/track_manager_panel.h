@@ -32,11 +32,12 @@ public:
     StableId selectedTrack() const;
     QString statusText() const;
 
+    void refresh();  // reads the song and the layers again
+
 signals:
     void layersChanged();  // colour or reconciliation changed the layer model
 
 private:
-    void refresh();
     bool applySong(const QString& label, const std::function<Status(Composition&)>& op);
     void rename();
     void moveBy(int delta);

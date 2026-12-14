@@ -176,6 +176,12 @@ Json toJson(const Composition& c) {
         e["muted"] = t.muted;
         e["solo"] = t.solo;
         if (!t.group.empty()) e["group"] = t.group;  // MG-438: absent when unset (existing bytes unchanged)
+        if (t.sourcePort >= 0 && t.sourceChannel >= 0) {  // MG-3582: absent when unset (existing bytes unchanged)
+            Json route = Json::object();
+            route["port"] = t.sourcePort;
+            route["channel"] = t.sourceChannel;
+            e["source"] = route;
+        }
         Json notes = Json::array();
         for (const auto& n : t.notes) {
             // compact positional form: [id,start,duration,pitch,velocity,articulation,locked,motif]
@@ -294,13 +300,20 @@ Result<Composition> compositionFromJson(const Json& raw) {
     if (!inRange(ppq, 1, 32767)) return R::fail("schema.range", "ppq out of range");
     try {
         TimeMap tm(static_cast<int>(ppq));
+        std::vector<TempoChange> tempos;
         for (const auto& t : time["tempos"].asArray()) {
             std::int64_t us = t["microsPerQuarter"].asInt(0);
-            if (!inRange(us, 1, 16'777'215)) return R::fail("schema.range", "tempo out of range");
-            tm.setTempoMicros(t["tick"].asInt(0), static_cast<std::uint32_t>(us));
+            if (!inRange(us, 1, 16'777'215)) {
+                tm.setTempos(tempos);  // the first fault of the file is named: an earlier tempo may lie before the start
+                return R::fail("schema.range", "tempo out of range");
+            }
+            tempos.push_back({t["tick"].asInt(0), static_cast<std::uint32_t>(us)});
         }
+        tm.setTempos(tempos);
+        std::vector<MeterChange> meters;
         for (const auto& m : time["meters"].asArray())
-            tm.setMeter(static_cast<int>(m["bar"].asInt(0)), static_cast<int>(m["numerator"].asInt(4)), static_cast<int>(m["denominator"].asInt(4)));
+            meters.push_back({static_cast<int>(m["bar"].asInt(0)), static_cast<int>(m["numerator"].asInt(4)), static_cast<int>(m["denominator"].asInt(4))});
+        tm.setMeters(meters);
         c.timeMap = tm;
     } catch (const std::exception& e) {
         return R::fail("schema.time", e.what());
@@ -356,6 +369,17 @@ Result<Composition> compositionFromJson(const Json& raw) {
         tr.solo = t["solo"].asBool();
         tr.group = t["group"].asString();
         if (tr.group.size() > 64) return R::fail("schema.range", "track group longer than 64 bytes");
+        if (t.contains("source")) {  // MG-3582: a source route is both parts or none
+            const Json& route = t["source"];
+            if (!route.isObject() || !route["port"].isInt() || !route["channel"].isInt())
+                return R::fail("schema.range", "track source needs a port and a channel");
+            const auto port = route["port"].asInt();
+            const auto channel = route["channel"].asInt();
+            if (!inRange(port, 0, 255) || !inRange(channel, 0, 15))
+                return R::fail("schema.range", "track source port must be 0..255 and channel 0..15");
+            tr.sourcePort = static_cast<int>(port);
+            tr.sourceChannel = static_cast<int>(channel);
+        }
         for (const auto& n : t["notes"].asArray()) {
             const auto& a = n.asArray();
             if (a.size() < 5) return R::fail("schema.note", "note array too short");

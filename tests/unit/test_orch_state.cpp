@@ -390,6 +390,14 @@ void TestOrchState::lockedMaterialRefused() {
         QVERIFY(!s.ok());
         QVERIFY(s.error.code == "orch.state.mgl" || s.error.code == "orch.state.lock_violation");
     }
+    // MG-3561: the place of a section names it too; a place without one is an unknown target
+    orch::LockEdit place = sec;
+    place.name = "VERSE, bar 1";
+    place.locked = false;
+    QVERIFY(commit(*st, lockRequest(*st->current(), place)));
+    QVERIFY(st->current()->locks.sections.empty());
+    place.name = "VERSE, bar 2";
+    expectStageRefused(*st, lockRequest(*st->current(), place), "orch.state.invalid_request");
     // unknown lock targets are invalid requests
     orch::LockEdit bad = lockTrack("NOPE");
     expectStageRefused(*st, lockRequest(*st->current(), bad), "orch.state.invalid_request");

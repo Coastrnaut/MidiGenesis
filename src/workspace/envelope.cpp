@@ -7,6 +7,7 @@
 #include <stdexcept>
 
 #include "midigenesis/core/validate.h"
+#include "midigenesis/orchestration/lock_check.h"
 
 namespace mg::ws {
 namespace {
@@ -245,6 +246,7 @@ RevisionToken tokenFor(const RevisionEnvelope& e, std::uint64_t sequence) { retu
 Result<RevisionEnvelope> applyManualEdit(const RevisionEnvelope& base, Composition edited, std::string reason) {
     if (auto v = orch::lockViolations(base.score, edited); !v.empty())
         return failR<RevisionEnvelope>("ws.envelope.locked", "the edit changes locked material: " + v.front());
+    if (auto st = orch::checkHeardAsBefore(base.score, edited); !st.ok()) return failR<RevisionEnvelope>("ws.envelope.locked", st.error().message);  // MG-3561
     RevisionEnvelope e = base;
     e.locks = orch::lockSummaryOf(edited);
     e.score = std::move(edited);

@@ -281,4 +281,13 @@ std::set<std::string> lockedTrackKeys(const Composition& c);
 // The violation key of track `index` of `c` ("track:<name>" or "track:<name>#<position>").
 std::string trackLockKey(const Composition& c, std::size_t index);
 
+// MG-3561: the key of one section among several of its name: "sectionat:17:Chorus", the first bar counted from 1. Worked out
+// when needed, never stored: a LockSummary holds names only. lockViolations exempts a locked section by it too.
+std::string sectionLockKey(const Section& s);
+// The sections that `before` and `after` both hold, equal in everything but the lock.
+struct SectionLockChanges {
+    std::vector<std::string> cleared, set;  // sectionLockKey
+};
+SectionLockChanges sectionLockChanges(const Composition& before, const Composition& after);
+
 }  // namespace mg::orch

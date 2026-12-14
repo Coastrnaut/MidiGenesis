@@ -53,6 +53,10 @@ const std::vector<AllowEntry>& realAllowlist() {
         {"cmake/msvc_env.cmake", {"shell-command"}, Kind::Permanent, "",
          "local Ninja builds: loads the MSVC x64 developer environment from vcvars64.bat, which only cmd can run; "
          "Windows-only by nature (the product is native Windows MSVC)"},
+        {"tests/evidence/kit/records.cmake", {"shell-command"}, Kind::Permanent, "",
+         "MG-1506 link cases: a Windows folder junction (cmd /c mklink /J) is the only folder link that needs no special "
+         "right; CMake's file(CREATE_LINK SYMBOLIC) needs Developer Mode or elevation there. Inside if(WIN32); other "
+         "platforms use file(CREATE_LINK)"},
     };
     return list;
 }

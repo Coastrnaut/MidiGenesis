@@ -10,7 +10,7 @@
 // entries); its analyses remove their own folders.
 // Rules (comment lines are never scanned):
 //   cpp-no-cleanup     a C++ file uses temp_directory_path but has no removal: remove_all, remove(, cleanupTemp,
-//                      ScopedTempDir or TempTree (tests/support/mg_temp_dir.h, tools/repo_check TempTree);
+//                      ScopedTempDir, TempGuard or TempTree (tests/support/mg_temp_dir.h, tools/repo_check TempTree);
 //   qt-kept            QTemporaryDir set not to remove itself (setAutoRemove with false);
 //   py-no-cleanup      a Python file calls tempfile.mkdtemp but never removes a tree (cleanup_temp, remove_tree,
 //                      rmtree; TemporaryDirectory removes itself and is not flagged);
@@ -96,7 +96,7 @@ void scanFile(const std::string& rel, Lang lang, const std::string& text, std::v
     if (lang == Lang::Cpp) {
         if (has(code, "temp_directory_path") &&
             !(has(code, "remove_all") || has(code, "remove(") || has(code, "cleanupTemp") || has(code, "ScopedTempDir") ||
-              has(code, "TempTree")))
+              has(code, "TempGuard") || has(code, "TempTree")))
             hits.push_back({rel, firstLine("temp_directory_path"), "cpp-no-cleanup", "temp_directory_path"});
         if (has(code, kKeepQt)) hits.push_back({rel, firstLine(kKeepQt), "qt-kept", kKeepQt});
     } else if (lang == Lang::Python) {
@@ -246,11 +246,12 @@ void selfTest(Cases& c, const Context&) {
             {"tests/x/ok5.py", "import tempfile\nwith tempfile.TemporaryDirectory() as d:\n    pass\n"},
             {"tests/x/ok6.py", "# shutil.rmtree(x, ignore_errors=True)\nshutil.rmtree(work, ignore_errors=True)\n"},
             {"tests/x/ok7.cmake", "set(t \"" + envTemp + "/mg\")\nfile(REMOVE_RECURSE \"${t}\")\n"},
+            {"tests/x/ok8.cpp", "const auto d = fs::" + tdp + " / \"mg_x\";\nconst mgtest::TempGuard g(d);\n"},
             {"src/x/product.cpp", "auto d = fs::" + tdp + ";\n"},
             {"scripts/experiments/e99/analysis.py", "tmp = " + mkd + ")\n"},
         });
-        c.expect("non-hits", s.exit == kExitOk && hasLine(s, "temp cleanup: OK (7 files, 0 allowlisted hits)"),
-                 "removal paths, comments, TemporaryDirectory and unguarded files are not flagged");
+        c.expect("non-hits", s.exit == kExitOk && hasLine(s, "temp cleanup: OK (8 files, 0 allowlisted hits)"),
+                 "removal paths (TempGuard included), comments, TemporaryDirectory and unguarded files are not flagged");
     }
     // Allowlist: an entry allows its hit; a stale entry is a defect.
     {

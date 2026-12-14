@@ -83,6 +83,22 @@ int roundTrip() {
     CHECK(back.timeMap.bpmAt(0) == 120 && back.timeMap.bpmAt(c.timeMap.barToTick(4) + 480) == 90 && back.timeMap.bpmAt(c.timeMap.barToTick(4)) == 120);
     CHECK(back.tracks[0].notes[1].articulation == Articulation::Staccato);
     CHECK(read.value().notation.empty());
+    Composition withChords = c;  // and its chords, when they are written above the part
+    for (const auto& [at, root, symbol] : std::vector<std::tuple<Tick, int, std::string>>{{0, 2, "Dm7"}, {1920, 7, "G7"}}) {
+        ChordEvent e;
+        e.start = at;
+        e.duration = 1920;
+        e.symbol = symbol;
+        e.root = root;
+        withChords.chords.push_back(e);
+    }
+    ScoreOptions symbols;
+    symbols.chordSymbols = true;
+    const auto chordScore = toMusicXml(withChords, nullptr, symbols);
+    CHECK(chordScore.ok());
+    const auto chordsBack = readMusicXml(chordScore.value().xml);
+    CHECK(chordsBack.ok() && chordsBack.value().song.chords.size() == 2);
+    for (std::size_t i = 0; i < 2; ++i) CHECK(chordsBack.value().song.chords[i].start == Tick(i) * 1920 && chordsBack.value().song.chords[i].root == withChords.chords[i].root);
 
     // A planted fault: without its tie the long note is in pieces, and the comparison sees it.
     std::string cut = score.value().xml;
@@ -172,7 +188,9 @@ int badFiles() {
     };
     std::string deep;
     for (int i = 0; i < 100; ++i) deep += "<a>";
+    const std::string huge = good + std::string(64u * 1024u * 1024u, ' ');
     const struct { std::string text, code, line; } bad[] = {
+        {huge, "musicxml.too_large", "64 MB"},
         {"", "musicxml.syntax", "line 1"},
         {std::string("PK\x03\x04 an archive"), "musicxml.compressed", "save it as .musicxml"},
         {good.substr(0, good.size() / 2), "musicxml.syntax", "line"},
@@ -268,6 +286,18 @@ int losses() {
     const auto missing = musicXmlLosses(simple, shorter);
     CHECK(missing.ok() && missing.value().kept == 2 && count(missing.value().losses, "note_missing", 1) == 1 && missing.value().losses.size() == 1);
     CHECK(missing.value().losses[0].detail == "D4 at tick 480 is not in the score");
+
+    // A note too many, and one whose tie ends nowhere.
+    Composition fewer = simple;
+    fewer.tracks[0].notes.pop_back();
+    const auto added = musicXmlLosses(fewer, xml.value().xml);
+    CHECK(added.ok() && added.value().kept == 2 && count(added.value().losses, "note_added", 1) == 1);
+    std::string untied = xml.value().xml;
+    const std::size_t at = untied.find(note62), end = untied.find("</duration>", at);
+    CHECK(at != std::string::npos && end != std::string::npos);
+    untied.insert(end + 11, kTieStart);
+    const auto tied = musicXmlLosses(simple, untied);
+    CHECK(tied.ok() && count(tied.value().losses, "broken_tie", 1) == 1);
 
     Composition c = simple;
     c.timeMap.setTempo(0, 123.4);

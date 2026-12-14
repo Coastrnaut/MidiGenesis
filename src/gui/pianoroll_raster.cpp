@@ -257,7 +257,8 @@ void LayeredRollWidget::setScene(std::shared_ptr<const Scene> scene, const mg::T
     order_ = scene_ ? LayerOrder::fromScene(*scene_) : LayerOrder{};
     cancelGesture();  // MG-421: a song change ends a drag (pre-press selection restored)
     gesture_.setSnap(snap_, timeMap_);
-    if (scene_) gesture_.syncSelection(*scene_);
+    // MG-1503: without the folded rows, which may gain one from this song; refreshDrumRows hands over the new ones.
+    (void)gesture_.setShownRows(scene_.get(), {});
     quantizePreview_.clear();  // MG-417: a preview never survives a song change
     reasons_->hide();
     quantizeText_.clear();
@@ -453,7 +454,10 @@ void LayeredRollWidget::refreshDrumRows() {
     std::vector<int> rows;
     if (drumFold_ && scene_ && lanePresentation().kind == LaneMode::DrumLanes)
         rows = usedDrumRows(wholeScene_ ? *wholeScene_ : *scene_, order_, addedDrumRows_);
-    if (rows == vp_.rows) return;
+    if (rows == vp_.rows) {
+        if (gesture_.setShownRows(scene_.get(), rows)) emit selectionChanged();
+        return;
+    }
     if (vp_.rows.empty()) unfolded_ = vp_;
     Viewport v = vp_;
     if (rows.empty() && unfolded_) {
@@ -463,7 +467,9 @@ void LayeredRollWidget::refreshDrumRows() {
         v.scrollY = 0;
     }
     vp_.rows = std::move(rows);
+    const bool dropped = gesture_.setShownRows(scene_.get(), vp_.rows);  // hidden notes do not stay selected
     setViewport(v);
+    if (dropped) emit selectionChanged();
 }
 
 Viewport LayeredRollWidget::unfoldedViewport() const {
@@ -789,12 +795,15 @@ void LayeredRollWidget::setWideScope(bool on) {
 }
 
 void LayeredRollWidget::forgetSong() {
-    gesture_.forgetSong();
+    stopHearing();
+    const bool dropped = gesture_.forgetSong();
     zoomHistory_.clear();
     selectionHistory_.clear();
     addedDrumRows_.clear();
     refreshDrumRows();
     updateAccessibleText();
+    if (dropped) emit selectionChanged();
+    update();
 }
 
 void LayeredRollWidget::updateAccessibleText() {
@@ -1093,7 +1102,7 @@ void LayeredRollWidget::backOneZoomStep() {
 void LayeredRollWidget::selectEarlier() {
     if (!scene_) return;
     selectionHistory_.record(gesture_.selection());  // another active track may have cleared it without a gesture
-    const auto was = selectionHistory_.back(*scene_, gesture_.scope());
+    const auto was = selectionHistory_.back(*scene_, gesture_.scope(), vp_.rows);
     if (!was) return showStatus(tr("There is no earlier selection."));
     std::vector<StableId> ids;
     for (const NoteTarget& t : *was) ids.push_back(t.noteId);

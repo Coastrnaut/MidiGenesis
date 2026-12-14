@@ -42,11 +42,12 @@ std::string fileState(const fs::path& p) {
     // the cast changes nothing.
     return bytes + "/" + (ec ? "?" : std::to_string(static_cast<long long>(time.time_since_epoch().count())));
 }
-ProductionOptions productionOptions(const AssistantChoice& choice, const std::string& name) {
+ProductionOptions productionOptions(const Composition& c, const AssistantChoice& choice, const std::string& name) {
     ProductionOptions opt;
     opt.name = name;
     opt.programChanges = choice.programChanges;
     opt.excludeMuted = choice.excludeMuted;
+    if (choice.sectionClips) opt.clips = sectionClips(c);
     opt.failAfterFile = choice.failAfterFile;
     return opt;
 }
@@ -65,7 +66,7 @@ std::string stemBase(const Composition& c, std::size_t ti) {
 
 Result<AssistantPlan> planAssistantExport(const Composition& c, const std::string& parentDir, const AssistantChoice& choice) {
     using R = Result<AssistantPlan>;
-    if (!choice.songMidi && !choice.trackMidi && !choice.stemMetadata && !choice.audioPreviews)
+    if (!choice.songMidi && !choice.trackMidi && !choice.stemMetadata && !choice.audioPreviews && !choice.sectionClips)
         return R::fail("export.nothing", "nothing is selected to export");
     std::error_code ec;
     const fs::path parent = pathFromUtf8(parentDir);
@@ -75,7 +76,9 @@ Result<AssistantPlan> planAssistantExport(const Composition& c, const std::strin
     if (!anyEvents) return R::fail("production.empty", "the composition has no notes or controller events");
     AssistantPlan plan;
     plan.name = assistantName(c, choice);
-    auto built = buildProductionSmf(c, productionOptions(choice, plan.name));  // the options of the run decide which stems exist
+    const ProductionOptions opt = productionOptions(c, choice, plan.name);
+    if (choice.sectionClips && opt.clips.empty()) return R::fail("production.clip_range", "the song has no sections");
+    auto built = buildProductionSmf(c, opt);  // the options of the run decide which stems exist
     if (!built) return built.error();
     if (choice.excludeMuted)
         if (auto rest = withoutMutedTracks(c); !rest) return rest.error();
@@ -95,6 +98,12 @@ Result<AssistantPlan> planAssistantExport(const Composition& c, const std::strin
     if (choice.songMidi) add(plan.name + ".mid", AssistantKind::SongMidi);
     if (choice.trackMidi)
         for (auto ti : stems) add("stems/" + stemBase(c, ti) + ".mid", AssistantKind::TrackMidi);
+    if (choice.sectionClips) {
+        const auto clips = productionClips(c, built.value(), opt);
+        if (!clips) return clips.error();
+        for (const auto& clip : clips.value())
+            for (const auto& [track, rel] : clip.files) add(rel, AssistantKind::SectionClip);
+    }
     if (choice.stemMetadata) {
         add("stems.json", AssistantKind::StemMetadata);
         add("daw_import_checklist.md", AssistantKind::StemMetadata);
@@ -142,7 +151,7 @@ Result<AssistantResult> runAssistantExport(const Composition& c, const std::stri
     const bool needProduction = std::any_of(res.plan.files.begin(), res.plan.files.end(), [](const AssistantFile& f) { return f.kind != AssistantKind::AudioPreview; });
     std::set<std::string> produced;
     if (needProduction) {
-        auto prod = exportProductionMidi(c, pathToUtf8(staging), productionOptions(choice, res.plan.name));
+        auto prod = exportProductionMidi(c, pathToUtf8(staging), productionOptions(c, choice, res.plan.name));
         if (!prod) return prod.error();
         produced.insert(prod.value().files.begin(), prod.value().files.end());
         for (const auto& f : res.plan.files)

@@ -19,21 +19,19 @@ RollResizeBar::RollResizeBar(LayeredRollWidget* roll, QWidget* parent) : QWidget
     row->setContentsMargins(0, 0, 0, 0);
     row->setSpacing(2);
     struct Spec {
-        const char* object;
         QString text, name, tip;
         bool endEdge;
         int steps;
     };
     const Spec specs[] = {
-        {"rollStartEarlier", tr("Start"), tr("Start earlier"), tr("Start the selected notes one grid step earlier; their end stays"), false, -1},
-        {"rollStartLater", tr("Start"), tr("Start later"), tr("Start the selected notes one grid step later; their end stays"), false, 1},
-        {"rollEndEarlier", tr("End"), tr("End earlier"), tr("End the selected notes one grid step earlier; their start stays"), true, -1},
-        {"rollEndLater", tr("End"), tr("End later"), tr("End the selected notes one grid step later; their start stays"), true, 1},
+        {tr("Start"), tr("Start earlier"), tr("Start the selected notes one grid step earlier; their end stays"), false, -1},
+        {tr("Start"), tr("Start later"), tr("Start the selected notes one grid step later; their end stays"), false, 1},
+        {tr("End"), tr("End earlier"), tr("End the selected notes one grid step earlier; their start stays"), true, -1},
+        {tr("End"), tr("End later"), tr("End the selected notes one grid step later; their start stays"), true, 1},
     };
     for (std::size_t i = 0; i < buttons_.size(); ++i) {
         const Spec& s = specs[i];
         auto* b = new QToolButton(this);
-        b->setObjectName(QLatin1String(s.object));
         b->setText(s.text);
         b->setArrowType(s.steps < 0 ? Qt::LeftArrow : Qt::RightArrow);
         b->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
@@ -48,6 +46,11 @@ RollResizeBar::RollResizeBar(LayeredRollWidget* roll, QWidget* parent) : QWidget
         row->addWidget(b);
         buttons_[i] = b;
     }
+    // Literal names, so the GUI inventory (mg_repo_check ux-gui-inventory) sees every control.
+    buttons_[0]->setObjectName(QStringLiteral("rollStartEarlier"));
+    buttons_[1]->setObjectName(QStringLiteral("rollStartLater"));
+    buttons_[2]->setObjectName(QStringLiteral("rollEndEarlier"));
+    buttons_[3]->setObjectName(QStringLiteral("rollEndLater"));
     // MG-1562
     isolate_ = new QToolButton(this);
     isolate_->setObjectName(QStringLiteral("rollIsolate"));
@@ -79,9 +82,9 @@ RollResizeBar::RollResizeBar(LayeredRollWidget* roll, QWidget* parent) : QWidget
 }
 
 void RollResizeBar::addTools(QLayout* row) {
-    const auto button = [&](const char* object, const QString& text, const QString& tip) {
+    // Names are set with literals at each call, so the GUI inventory (mg_repo_check ux-gui-inventory) sees them.
+    const auto button = [&](const QString& text, const QString& tip) {
         auto* b = new QToolButton(this);
-        b->setObjectName(QLatin1String(object));
         b->setText(text);
         b->setAccessibleName(text);
         b->setAccessibleDescription(tip);
@@ -92,23 +95,24 @@ void RollResizeBar::addTools(QLayout* row) {
         row->addWidget(b);
         return b;
     };
-    snap_ = button("rollSnap", tr("Snap"), tr("Drawing, moving and resizing keep to the grid. Hold Alt to do the opposite for one drag."));
-    widen_ = button("rollWiden", tr("All tracks"), tr("Edit the notes of all visible tracks: hold it, or click it for one edit. Locked tracks stay out."));
-    auto* more = button("rollMore", tr("More"), tr("More piano roll tools"));
+    snap_ = button(tr("Snap"), tr("Drawing, moving and resizing keep to the grid. Hold Alt to do the opposite for one drag."));
+    widen_ = button(tr("All tracks"), tr("Edit the notes of all visible tracks: hold it, or click it for one edit. Locked tracks stay out."));
+    auto* more = button(tr("More"), tr("More piano roll tools"));
+    snap_->setObjectName(QStringLiteral("rollSnap"));
+    widen_->setObjectName(QStringLiteral("rollWiden"));
+    more->setObjectName(QStringLiteral("rollMore"));
     more->setCheckable(false);
     more->setPopupMode(QToolButton::InstantPopup);
     auto* menu = new QMenu(more);
     // The part after the tab is shown as the key; the keys belong to the roll, so no window shortcut is made here.
-    const auto entry = [&](QMenu* m, const char* object, const QString& text) {
-        QAction* a = m->addAction(text);
-        a->setObjectName(QLatin1String(object));
-        return a;
-    };
-    fold_ = entry(menu, "rollFoldDrums", tr("Only used drum rows"));
+    fold_ = menu->addAction(tr("Only used drum rows"));
+    fold_->setObjectName(QStringLiteral("rollFoldDrums"));
     fold_->setCheckable(true);
-    QAction* addRow = entry(menu, "rollAddDrumRow", tr("Add a drum row..."));
+    QAction* addRow = menu->addAction(tr("Add a drum row..."));
+    addRow->setObjectName(QStringLiteral("rollAddDrumRow"));
     menu->addSeparator();
-    setVelocity_ = entry(menu, "rollSetVelocity", tr("Set velocity..."));
+    setVelocity_ = menu->addAction(tr("Set velocity..."));
+    setVelocity_->setObjectName(QStringLiteral("rollSetVelocity"));
     quantize_ = menu->addMenu(tr("Move notes to the grid"));
     quantize_->setObjectName(QStringLiteral("rollQuantize"));
     for (int swing : {0, 54, 58, 62, 66}) {
@@ -116,13 +120,18 @@ void RollResizeBar::addTools(QLayout* row) {
         a->setData(swing);
         if (roll_) connect(a, &QAction::triggered, roll_, [roll = roll_.data(), swing] { emit roll->quantizeRequested(swing); });
     }
-    QAction* longer = entry(menu, "rollRangeLonger", tr("Time range one step longer") + QStringLiteral("\tCtrl+Alt+Shift+Right"));
-    QAction* shorter = entry(menu, "rollRangeShorter", tr("Time range one step shorter") + QStringLiteral("\tCtrl+Alt+Shift+Left"));
+    QAction* longer = menu->addAction(tr("Time range one step longer") + QStringLiteral("\tCtrl+Alt+Shift+Right"));
+    longer->setObjectName(QStringLiteral("rollRangeLonger"));
+    QAction* shorter = menu->addAction(tr("Time range one step shorter") + QStringLiteral("\tCtrl+Alt+Shift+Left"));
+    shorter->setObjectName(QStringLiteral("rollRangeShorter"));
     menu->addSeparator();
-    QAction* zoomBack = entry(menu, "rollZoomBack", tr("Back one zoom step") + QStringLiteral("\tU"));
-    QAction* earlier = entry(menu, "rollEarlierSelection", tr("Earlier selection") + QStringLiteral("\tShift+U"));
+    QAction* zoomBack = menu->addAction(tr("Back one zoom step") + QStringLiteral("\tU"));
+    zoomBack->setObjectName(QStringLiteral("rollZoomBack"));
+    QAction* earlier = menu->addAction(tr("Earlier selection") + QStringLiteral("\tShift+U"));
+    earlier->setObjectName(QStringLiteral("rollEarlierSelection"));
     menu->addSeparator();
-    QAction* hear = entry(menu, "rollHearMoves", tr("Hear notes while dragging them"));
+    QAction* hear = menu->addAction(tr("Hear notes while dragging them"));
+    hear->setObjectName(QStringLiteral("rollHearMoves"));
     hear->setCheckable(true);
     more->setMenu(menu);
     if (!roll_) return;

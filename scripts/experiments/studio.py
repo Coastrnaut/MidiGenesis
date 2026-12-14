@@ -770,6 +770,20 @@ class api:
         return client.call("album export", *words, **given(locals()))
 
     @staticmethod
+    def album_export_lanes(client, *words, album_revision: str = None, assign: str = None, exclude_muted: bool = None,
+                           keep_sounds: bool = None, out: str = None, **host) -> Result:
+        return client.call("album export-lanes", *words, **given(locals()))
+
+    @staticmethod
+    def album_lanes(client, *words, album_base: str = None, clear: bool = None, reason: str = None, set: str = None,
+                    **host) -> Result:
+        return client.call("album lanes", *words, **given(locals()))
+
+    @staticmethod
+    def album_links(client, *words, album: str = None, **host) -> Result:
+        return client.call("album links", *words, **given(locals()))
+
+    @staticmethod
     def album_motif_map(client, *words, album: str = None, **host) -> Result:
         return client.call("album motif-map", *words, **given(locals()))
 
@@ -782,7 +796,8 @@ class api:
         return client.call("album relations", *words, **given(locals()))
 
     @staticmethod
-    def album_sequence(client, *words, album: str = None, order_profile: str = None, **host) -> Result:
+    def album_sequence(client, *words, album: str = None, order_profile: str = None, profile_file: str = None,
+                       **host) -> Result:
         return client.call("album sequence", *words, **given(locals()))
 
     @staticmethod
@@ -884,6 +899,18 @@ class api:
         return client.call("budget show", *words, **given(locals()))
 
     @staticmethod
+    def chart_corpus(client, *words, out: str = None, overwrite: bool = None, **host) -> Result:
+        return client.call("chart corpus", *words, **given(locals()))
+
+    @staticmethod
+    def chart_manifest(client, *words, out: str = None, overwrite: bool = None, status: str = None, **host) -> Result:
+        return client.call("chart manifest", *words, **given(locals()))
+
+    @staticmethod
+    def chart_parity(client, *words, out: str = None, overwrite: bool = None, **host) -> Result:
+        return client.call("chart parity", *words, **given(locals()))
+
+    @staticmethod
     def consent_record(client, *words, i_agree: bool = None, scope: str = None, **host) -> Result:
         return client.call("consent record", *words, **given(locals()))
 
@@ -962,9 +989,14 @@ class api:
         return client.call("edit apply", *words, **given(locals()))
 
     @staticmethod
-    def export(client, *words, ai_provenance: bool = None, branch: str = None, format: str = None,
-               originality_screen: bool = None, out: str = None, overwrite: bool = None, revision: str = None,
-               **host) -> Result:
+    def edit_tuning(client, *words, branch: str = None, tuning: str = None, **host) -> Result:
+        return client.call("edit tuning", *words, **given(locals()))
+
+    @staticmethod
+    def export(client, *words, ai_provenance: bool = None, articulations: str = None, branch: str = None,
+               chord_symbols: bool = None, clips: str = None, exclude_muted: bool = None, export_report: bool = None,
+               format: str = None, no_program_changes: bool = None, originality_screen: bool = None, out: str = None,
+               overwrite: bool = None, revision: str = None, song_marks: bool = None, **host) -> Result:
         return client.call("export", *words, **given(locals()))
 
     @staticmethod
@@ -1146,6 +1178,16 @@ class api:
         return client.call("mgl validate", *words, **given(locals()))
 
     @staticmethod
+    def part_add(client, *words, engine: str = None, name: str = None, role: str = None, section: list = None,
+                 **host) -> Result:
+        return client.call("part add", *words, **given(locals()))
+
+    @staticmethod
+    def part_alternatives(client, *words, end_bar: str = None, engine: str = None, n: str = None, start_bar: str = None,
+                          track: str = None, **host) -> Result:
+        return client.call("part alternatives", *words, **given(locals()))
+
+    @staticmethod
     def plan_apply(client, *words, branch: str = None, mgl: str = None, plan_audit_id: str = None, replace: bool = None,
                    **host) -> Result:
         return client.call("plan apply", *words, **given(locals()))
@@ -1169,7 +1211,7 @@ class api:
         return client.call("plan show", *words, **given(locals()))
 
     @staticmethod
-    def proposals_accept(client, *words, base: str = None, **host) -> Result:
+    def proposals_accept(client, *words, base: str = None, merge_stale: bool = None, **host) -> Result:
         return client.call("proposals accept", *words, **given(locals()))
 
     @staticmethod
@@ -1225,8 +1267,8 @@ class api:
         return client.call("role list", *words, **given(locals()))
 
     @staticmethod
-    def role_run(client, *words, events: bool = None, max_turns: int = None, provider: str = None, session: str = None,
-                 task: str = None, **host) -> Result:
+    def role_run(client, *words, content_scope: str = None, events: bool = None, max_turns: int = None,
+                 provider: str = None, session: str = None, task: str = None, **host) -> Result:
         return client.call("role run", *words, **given(locals()))
 
     @staticmethod
@@ -1266,13 +1308,14 @@ class api:
     @staticmethod
     def song_create(client, *words, abandon_uncertain: bool = None, accept_plan_value: list = None,
                     approve: bool = None, branch: str = None, brief: str = None, fallback: str = None,
-                    model: str = None, out: str = None, overwrite: bool = None, plan_out: str = None,
-                    provider: str = None, resume: bool = None, session: str = None, until: str = None,
-                    **host) -> Result:
+                    layers: int = None, model: str = None, out: str = None, overwrite: bool = None,
+                    plan_out: str = None, provider: str = None, resume: bool = None, session: str = None,
+                    tuning: str = None, until: str = None, **host) -> Result:
         return client.call("song create", *words, **given(locals()))
 
     @staticmethod
-    def song_status(client, *words, branch: str = None, brief: str = None, **host) -> Result:
+    def song_status(client, *words, branch: str = None, brief: str = None, layers: int = None, tuning: str = None,
+                    **host) -> Result:
         return client.call("song status", *words, **given(locals()))
 
     @staticmethod

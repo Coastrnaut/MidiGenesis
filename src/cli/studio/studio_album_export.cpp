@@ -215,8 +215,9 @@ Result<Json> cmdExport(Invocation& inv) {
     if (chordSymbols && format != "musicxml" && format != "package")
         return Result<Json>::fail("studio.usage.chord_symbols", "--chord-symbols is valid only with --format musicxml or package");
     const std::string articulations = str(inv.params, "articulations");
-    if (format != "production" && (given("no_program_changes") || !articulations.empty()))
-        return Result<Json>::fail("studio.usage.production_option", "--articulations and --no-program-changes are valid only with --format production");
+    const bool clipsGiven = inv.params["clips"].isString();  // MG-3555
+    if (format != "production" && (given("no_program_changes") || !articulations.empty() || clipsGiven))
+        return Result<Json>::fail("studio.usage.production_option", "--articulations, --no-program-changes and --clips are valid only with --format production");
     const bool excludeMuted = given("exclude_muted"), songMarks = given("song_marks"), exportReport = given("export_report");
     if (excludeMuted && (format == "mgproj" || format == "archive"))  // MG-1529
         return Result<Json>::fail("studio.usage.exclude_muted", "--exclude-muted is valid only with --format mid, musicxml, package or production");
@@ -344,9 +345,18 @@ Result<Json> cmdExport(Invocation& inv) {
         auto map = exporter::builtinArticulationMap(articulations.empty() ? "none" : articulations, score.timeMap.ppq());
         if (!map.ok()) return Result<Json>::fail("studio.usage.production_option", map.error().message);
         opt.articulation = map.value();
+        if (clipsGiven) {
+            auto clips = exporter::parseClips(str(inv.params, "clips"), score);
+            if (!clips.ok() && clips.error().code == "production.clip_text")
+                return Result<Json>::fail("studio.usage.production_option", clips.error().message);
+            if (!clips.ok()) return Result<Json>::fail("studio.export.production", "[" + clips.error().code + "] " + clips.error().message);
+            opt.clips = std::move(clips).take();
+        }
         if (inv.dryRun) {
-            if (auto built = exporter::buildProductionSmf(score, opt); !built.ok())
-                return Result<Json>::fail("studio.export.production", "[" + built.error().code + "] " + built.error().message);
+            auto built = exporter::buildProductionSmf(score, opt);
+            if (!built.ok()) return Result<Json>::fail("studio.export.production", "[" + built.error().code + "] " + built.error().message);
+            if (auto clips = exporter::productionClips(score, built.value(), opt); !clips.ok())
+                return Result<Json>::fail("studio.export.production", "[" + clips.error().code + "] " + clips.error().message);
             files.push_back(fileEntry(folder + "/", std::nullopt, std::nullopt));
         } else {
             auto p = exporter::exportProductionMidi(score, pathToUtf8(dir.value()), opt);
@@ -1074,12 +1084,13 @@ CatalogInfo exportCatalog() {
     c.params = schemaOf(fill(R"js({"type": "object", "additionalProperties": false, "required": ["format", "out"], "properties": {
         @ADDR@,
         "format": {"type": "string", "enum": ["mid", "musicxml", "mgproj", "archive", "package", "production"], "description": "what to export; production: the MIDI folder for a DAW that midi-export writes"},
-        "chord_symbols": {"type": "boolean", "description": "musicxml and package: write the song's chords above the first part (off by default)"},
+        "chord_symbols": {"type": "boolean", "description": "musicxml and package: write the song's chords above the first part that is not drums (off by default)"},
         "articulations": {"type": "string", "enum": ["none", "keyswitch-basic", "cc-basic"], "description": "production only: the articulation map (default none)"},
         "exclude_muted": {"type": "boolean", "description": "mid, musicxml, package and production: leave muted tracks out (off by default)"},
         "song_marks": {"type": "boolean", "description": "mid and package: write the chords and the role of each part as text events that a later import reads back (off by default)"},
         "export_report": {"type": "boolean", "description": "mid and musicxml: also write song.<format>.export_report.json, which lists what the file says differently and names the version; package: name the version in export_report.json"},
         "no_program_changes": {"type": "boolean", "description": "production only: no program changes and no bank selects; the sounds are chosen in the DAW"},
+        "clips": {"type": "string", "description": "production only: also write sections as clips, one MIDI file per track: all, or a comma-separated list of section names and NAME=FIRST-LAST bars"},
         "out": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "existing output folder outside the project"},
         "overwrite": {"type": "boolean", "description": "replace existing outputs"},
         "originality_screen": {"type": "boolean", "description": "package only: add originality_screen.json as the studio window's bundle does (no reference sources: not_screened)"},
@@ -1307,9 +1318,9 @@ void addAlbumExportCommands(Registry& r) {
                   "clear": {"type": "boolean", "description": "remove the stored layout"},
                   "album_base": {"type": "string", "minLength": 1, "maxLength": 128},
                   "reason": {"type": "string", "minLength": 1, "maxLength": 2000}}})js",
-                           R"js({"type": "object", "required": ["outcome", "album", "lane_layout"], "properties": {
-                  "outcome": {"type": "string", "enum": ["shown", "set", "cleared"]}, "album": @ALBUM@,
-                  "lane_layout": {"description": "the stored mg.daw_layout document, or null"}}})js",
+                           R"js({"type": "object", "required": ["outcome", "album"],
+                  "description": "also lane_layout, always present: the stored mg.daw_layout document (object), or null", "properties": {
+                  "outcome": {"type": "string", "enum": ["shown", "set", "cleared"]}, "album": @ALBUM@}})js",
                            "write",
                            {{{"studio", "album", "lanes", "--project", "{project}", "--json"}, 7, "without an album there is no layout to show"}},
                            {"shown", "set", "cleared"})));

@@ -20,3 +20,5 @@ Tried by hand on 2026-12-13 with the built command line: a generated jazz song h
 damaged by hand is named by `validate` and counted by `studio info`. The tests were not run.
 
 Coverage 4 of 4 requirements. No constitution conflict. No open finding.
+
+Which test covers which half of a requirement: [amendments/001.md](amendments/001.md).

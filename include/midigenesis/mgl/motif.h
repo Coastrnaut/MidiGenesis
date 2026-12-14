@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "midigenesis/core/result.h"
+#include "midigenesis/core/score.h"
 #include "midigenesis/core/time.h"
 #include "midigenesis/mgl/ast.h"
 #include "midigenesis/mgl/diagnostic.h"
@@ -32,7 +33,8 @@ std::string motifIdentity(const std::vector<MotifNote>& notes);
 Rational totalLength(const std::vector<MotifNote>& notes);
 
 // Applies one transform exactly. Errors: mgl.motif.argument, mgl.motif.range, mgl.motif.factor, mgl.motif.fragment_range.
-Result<std::vector<MotifNote>> applyTransform(const std::vector<MotifNote>& notes, const MotifTransform& t);
+// `key`: the key whose scale steps DIATONIC counts (MG-1409); none means C major, the key of a song without KEY.
+Result<std::vector<MotifNote>> applyTransform(const std::vector<MotifNote>& notes, const MotifTransform& t, const KeySignature* key = nullptr);
 std::string describeTransform(const MotifTransform& t);  // lineage label, e.g. "invert(D5)", "augment(3/2)"
 
 struct ResolvedMotif {
@@ -40,6 +42,7 @@ struct ResolvedMotif {
     std::vector<MotifNote> notes;
     std::string identity;
     std::vector<std::string> lineage;  // FROM source name (if any) followed by transform labels
+    std::size_t upbeatItems = 0;       // MG-1478: how many of the first notes and rests are the upbeat
 };
 
 struct Recurrence {
@@ -62,6 +65,8 @@ struct MotifOptions {
     // false: theme FROM cycles and unknown FROM targets are left to the semantic pass (mgl.sem.cycle /
     // mgl.sem.unknown_reference) so they are not reported twice.
     bool reportThemeGraph = true;
+    // MG-1409: warn (mgl.motif.out_of_key) when TRANSPOSE takes notes out of every key the plan states.
+    bool warnOutOfKey = false;
 };
 
 struct MotifResolution {

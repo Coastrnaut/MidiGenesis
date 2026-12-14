@@ -264,7 +264,7 @@ void registerExportTools(ToolRegistry& r) {
     Json lanesOut = parse(R"({"type":"object","required":["format","mime_type","bytes","sha256","base64","tracks","notes","lane_report","export_report","provenance"],"properties":{
         "format":{"type":"string","enum":["smf"]},"mime_type":{"type":"string"},"bytes":{"type":"integer","minimum":0,"maximum":180000},
         "sha256":{"type":"string"},"base64":{"type":"string"},"tracks":{"type":"integer"},"notes":{"type":"integer"},
-        "lane_report":{"type":"object","required":["layout","parts","lanes","not_written"],"description":"where every part went, what every lane holds and what is not written"}}})");
+        "lane_report":{"type":"object","required":["layout","parts","lanes","not_written"],"properties":{"layout":{"type":"string"},"parts":{"type":"array","items":{"type":"object"}},"lanes":{"type":"array","items":{"type":"object"}},"not_written":{"type":"array","items":{"type":"string"}}},"description":"where every part went, what every lane holds and what is not written"}}})");
     lanesOut["properties"]["export_report"] = parse(kExportReportSchema);
     lanesOut["properties"]["provenance"] = prov;
     const auto flag = [](const std::string& description) {

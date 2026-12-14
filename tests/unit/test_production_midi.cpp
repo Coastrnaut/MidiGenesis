@@ -409,10 +409,84 @@ private slots:
         QVERIFY(exportProductionMidi(c, (base / "mine" / "a" / "b").string(), make).ok());
         QVERIFY(fs::exists(base / "mine" / "a" / "b"));
         fs::remove_all(base / "mine");
+        // A made folder that something else has put a file into meanwhile stays, with the file: the file comes after the
+        // folders were made and before the export fails and clears up.
+        const fs::path shared = base / "shared";
+        make.failAfterFile = "stems.json";
+        make.beforeFailure = [&] { std::ofstream(shared / "other.txt") << "mine"; };
+        const auto failed = exportProductionMidi(c, (shared / "b").string(), make);
+        QVERIFY(!failed.ok());
+        QCOMPARE(failed.error().code, std::string("production.io"));
+        QVERIFY(fs::exists(shared / "other.txt"));
+        QVERIFY(!fs::exists(shared / "b"));
+        fs::remove_all(shared);
         Composition none;
         QCOMPARE(exportProductionMidi(none, f.path().toStdString(), {}).error().code, std::string("production.empty"));
     }
     // Reference export of the articulation fixture for the independent oracle (oracle.production_midi_fixture).
+    // MG-3555: the clips of all sections, the text of --clips, and the clip files named before the export.
+    void sectionClipsAndClipText() {
+        auto c = fixture();
+        c.sections = {{"chorus", "chorus", 0, 1, 0.5, 0.5, false}, {"Chorus", "chorus", 1, 1, 0.5, 0.5, false},
+                      {"", "custom", 2, 1, 0.5, 0.5, false}, {"chorus 2", "custom", 3, 1, 0.5, 0.5, false}, {"gap", "custom", 4, 0, 0.5, 0.5, false}};
+        const auto all = sectionClips(c);
+        QCOMPARE(all.size(), std::size_t(4));  // the section of zero bars gives none
+        QCOMPARE(all[0].name, std::string("chorus"));
+        QCOMPARE(all[1].name, std::string("Chorus 3"));  // capital letters give the same folder; "chorus 2" is another section's name
+        QCOMPARE(all[2].name, std::string("section"));
+        QCOMPARE(all[3].name, std::string("chorus 2"));
+        QCOMPARE(all[1].startBar, 2);
+        QCOMPARE(all[1].bars, 1);
+        // The text of --clips.
+        auto parsed = parseClips(" chorus 2 , hook=2-3", c);
+        QVERIFY(parsed.ok());
+        QCOMPARE(parsed->size(), std::size_t(2));
+        QCOMPARE(parsed->at(0).startBar, 4);
+        QCOMPARE(parsed->at(1).name, std::string("hook"));
+        QCOMPARE(parsed->at(1).startBar, 2);
+        QCOMPARE(parsed->at(1).bars, 2);
+        QCOMPARE(parseClips("all", c)->size(), std::size_t(4));
+        for (const char* empty : {"", " ", "chorus,", ",chorus", "chorus,,hook=1-2"})
+            QCOMPARE(parseClips(empty, c).error().code, std::string("production.clip_text"));
+        const auto unknown = parseClips("bridge", c);
+        QCOMPARE(unknown.error().code, std::string("production.clip_range"));
+        QVERIFY(unknown.error().message.find("chorus, Chorus 3, section, chorus 2") != std::string::npos);
+        for (const char* bad : {"hook=3-2", "hook=0-2", "=1-2", "hook=a-2", "hook=1"})
+            QCOMPARE(parseClips(bad, c).error().code, std::string("production.clip_range"));
+        Composition none = fixture();
+        none.sections.clear();
+        QCOMPARE(parseClips("all", none).error().code, std::string("production.clip_range"));
+        QCOMPARE(parseClips("hook=1-2", none)->size(), std::size_t(1));
+        c.sections.push_back({"a=1-2", "custom", 5, 1, 0.5, 0.5, false});  // a name that reads like a range: the section is meant
+        QCOMPARE(parseClips("a=1-2", c)->at(0).startBar, 6);
+        // A range after the last bar, and the same clip twice, are refused by the export and by the list of files alike.
+        ProductionOptions o;
+        o.clips = parseClips("chorus,chorus", c).value();
+        const auto built = buildProductionSmf(c, o).value();
+        QCOMPARE(productionClips(c, built, o).error().code, std::string("production.clip_range"));
+        o.clips = parseClips("late=6-99", c).value();
+        QCOMPARE(productionClips(c, built, o).error().code, std::string("production.clip_range"));
+        QTemporaryDir d;
+        QCOMPARE(exportProductionMidi(c, d.path().toStdString(), o).error().code, std::string("production.clip_range"));
+        QVERIFY(fs::is_empty(pathFromUtf8(d.path().toStdString())));
+        // The files named before the export are the files written.
+        o.clips = parseClips("all", c).value();
+        o.name = "named";
+        const auto listed = productionClips(c, built, o);
+        QVERIFY(listed.ok());
+        auto r = exportProductionMidi(c, d.path().toStdString(), o);
+        QVERIFY2(r.ok(), r.ok() ? "" : r.error().message.c_str());
+        QCOMPARE(listed->size(), r->clips.size());
+        for (std::size_t i = 0; i < listed->size(); ++i) {
+            QVERIFY(listed->at(i).files == r->clips[i].files);
+            QVERIFY(listed->at(i).empty == r->clips[i].empty);
+        }
+        QVERIFY(!r->clips.front().files.empty());
+        const auto preview = clipPreview(c, o);
+        QVERIFY(preview.ok() && preview->find("clip \"Chorus 3\" bars=2-2") != std::string::npos);
+        ProductionOptions plain;
+        QCOMPARE(clipPreview(c, plain).value(), std::string());  // nothing without clips
+    }
     void writeReferenceExportForOracle() {
         fs::path ref = fs::path(pathFromUtf8(MG_ARTIFACT_DIR)) / "production_ref";
         std::error_code ec;

@@ -620,6 +620,14 @@
       "value": "studio setting; headless commands take their options per call"
     },
     {
+      "coverage": "studio",
+      "id": "action:actionSongTuning",
+      "kind": "action",
+      "name": "Tuning",
+      "task": "song",
+      "value": "edit tuning"
+    },
+    {
       "coverage": "none",
       "id": "action:actionStartScreen",
       "kind": "action",
@@ -1230,6 +1238,12 @@
   ],
   "legacy": [
     {
+      "command": "additive-compare",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "research or listening tool of the legacy CLI; stays available, not for the experiment runs"
+    },
+    {
       "command": "adherence",
       "coverage": "studio",
       "program": "midigenesis",
@@ -1251,7 +1265,13 @@
       "command": "av",
       "coverage": "legacy",
       "program": "midigenesis",
-      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for Round 6 experiments"
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
+      "command": "bass-lag",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
     },
     {
       "command": "batch",
@@ -1260,10 +1280,16 @@
       "value": "run"
     },
     {
+      "command": "beat-feel",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
       "command": "campaign",
       "coverage": "legacy",
       "program": "midigenesis",
-      "value": "research or listening tool of the legacy CLI; stays available, not for Round 6 experiments"
+      "value": "research or listening tool of the legacy CLI; stays available, not for the experiment runs"
     },
     {
       "command": "catalog",
@@ -1284,22 +1310,70 @@
       "value": "song create"
     },
     {
+      "command": "harmonize",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
       "command": "judge flip",
       "coverage": "legacy",
       "program": "midigenesis",
-      "value": "research or listening tool of the legacy CLI; stays available, not for Round 6 experiments"
+      "value": "research or listening tool of the legacy CLI; stays available, not for the experiment runs"
+    },
+    {
+      "command": "lanes check",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "DAW lane layout files of the legacy CLI (list, show, check, copy, change, and export a song onto the lanes); the studio commands album lanes and album export-lanes cover an album's layout"
+    },
+    {
+      "command": "lanes copy",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "DAW lane layout files of the legacy CLI (list, show, check, copy, change, and export a song onto the lanes); the studio commands album lanes and album export-lanes cover an album's layout"
+    },
+    {
+      "command": "lanes export",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "DAW lane layout files of the legacy CLI (list, show, check, copy, change, and export a song onto the lanes); the studio commands album lanes and album export-lanes cover an album's layout"
+    },
+    {
+      "command": "lanes list",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "DAW lane layout files of the legacy CLI (list, show, check, copy, change, and export a song onto the lanes); the studio commands album lanes and album export-lanes cover an album's layout"
+    },
+    {
+      "command": "lanes remove",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "DAW lane layout files of the legacy CLI (list, show, check, copy, change, and export a song onto the lanes); the studio commands album lanes and album export-lanes cover an album's layout"
+    },
+    {
+      "command": "lanes set",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "DAW lane layout files of the legacy CLI (list, show, check, copy, change, and export a song onto the lanes); the studio commands album lanes and album export-lanes cover an album's layout"
+    },
+    {
+      "command": "lanes show",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "DAW lane layout files of the legacy CLI (list, show, check, copy, change, and export a song onto the lanes); the studio commands album lanes and album export-lanes cover an album's layout"
     },
     {
       "command": "listen package",
       "coverage": "legacy",
       "program": "midigenesis",
-      "value": "research or listening tool of the legacy CLI; stays available, not for Round 6 experiments"
+      "value": "research or listening tool of the legacy CLI; stays available, not for the experiment runs"
     },
     {
       "command": "listen rank",
       "coverage": "legacy",
       "program": "midigenesis",
-      "value": "research or listening tool of the legacy CLI; stays available, not for Round 6 experiments"
+      "value": "research or listening tool of the legacy CLI; stays available, not for the experiment runs"
     },
     {
       "command": "mgl compile",
@@ -1371,7 +1445,7 @@
       "command": "preview",
       "coverage": "legacy",
       "program": "midigenesis",
-      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for Round 6 experiments"
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
     },
     {
       "command": "render",
@@ -1383,7 +1457,31 @@
       "command": "reproduce",
       "coverage": "legacy",
       "program": "midigenesis",
-      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for Round 6 experiments"
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
+      "command": "restyle",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
+      "command": "score-check",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
+      "command": "shape",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
+      "command": "song-from-source",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
     },
     {
       "command": "strategies",
@@ -1395,7 +1493,7 @@
       "command": "validate",
       "coverage": "legacy",
       "program": "midigenesis",
-      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for Round 6 experiments"
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
     },
     {
       "command": "album add-track",
@@ -2070,10 +2168,10 @@
       "ia": {
         "none": 95,
         "planned": 15,
-        "studio": 25
+        "studio": 26
       },
       "legacy": {
-        "legacy": 30,
+        "legacy": 45,
         "planned": 13,
         "studio": 12
       },
@@ -2084,8 +2182,8 @@
       }
     },
     "experiments": 18,
-    "ia": 135,
-    "legacy": 55,
+    "ia": 136,
+    "legacy": 70,
     "mcp": 83,
     "unmapped": 0,
     "violations": 0

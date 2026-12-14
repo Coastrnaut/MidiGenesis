@@ -194,6 +194,35 @@ private slots:
         QVERIFY(box->isChecked());  // the last export's choice
     }
 
+    void sectionClipsBox() {  // MG-3555: off by default, remembered, keyboard and spoken name, greyed out without sections
+        QTemporaryDir d, out;
+        MainWindow w(opts(d));
+        Composition c = song();
+        w.document()->setComposition(c, "test");
+        auto* dlg = w.exportAssistant();
+        dlg->setFolder(out.path());
+        dlg->prepare();
+        auto* box = dlg->findChild<QCheckBox*>("exportSectionClips");
+        QVERIFY(box && !box->isChecked() && !box->isEnabled());  // the song has no sections
+        QVERIFY(!box->toolTip().isEmpty());
+        QVERIFY(box->text().contains("&s"));
+        QVERIFY(!box->text().remove('&').isEmpty());
+        c.sections = {{"intro", "intro", 0, 1, 0.5, 0.5, false}, {"intro", "intro", 1, 1, 0.5, 0.5, false}};
+        for (auto& t : c.tracks) t.notes.push_back({c.allocateId(), 1920, 300, 70, 90});
+        w.document()->setComposition(c, "test");
+        dlg->prepare();
+        QVERIFY(box->isEnabled() && box->toolTip().isEmpty());
+        QVERIFY(!dlg->planText().contains("clips/"));
+        box->setChecked(true);
+        QVERIFY(dlg->choice().sectionClips);
+        QVERIFY(dlg->planText().contains("clips/intro/01-Keys.mid") && dlg->planText().contains("clips/intro 2/03-Drums.mid"));
+        QVERIFY(dlg->run().ok());
+        QVERIFY(QFile::exists(out.filePath("Guided/clips/intro 2/02-Bass.mid")));
+        box->setChecked(false);
+        dlg->prepare();
+        QVERIFY(box->isChecked());  // the last export's choice
+    }
+
     void changedTargetShowsTheListAgain() {  // MG-1529
         QTemporaryDir d, out;
         MainWindow w(opts(d));

@@ -7,6 +7,7 @@
 #include <cmath>
 #include <functional>
 #include <queue>
+#include <set>
 #include <sstream>
 #include <tuple>
 
@@ -179,17 +180,20 @@ private:
             s ? "did you mean " + *s + "?" : "list the genres with `midigenesis presets`");
     }
 
+    void unknownScale(const std::string& name, const std::string& path, SourceLocation loc) {
+        std::vector<std::string> names;
+        for (const auto& s : theory::builtinScales()) names.push_back(s.name);
+        auto s = nearestName(name, names);
+        err("mgl.sem.unknown_scale", "unknown scale '" + name + "'", path, loc,
+            s ? "did you mean " + *s + "?" : "use a scale from the theory library, e.g. major, minor, dorian, harmonic_minor");
+    }
+
     void key() {
+        if (d_.scale && !theory::findScale(*d_.scale).ok()) unknownScale(*d_.scale, "/scale", d_.loc);  // MG-1404
         if (!d_.key) return;
         if (!theory::pitchClassFromName(d_.key->tonic).ok())
             err("mgl.sem.unknown_pitch_class", "unknown key tonic '" + d_.key->tonic + "'", "/key/tonic", d_.key->loc, "use A-G with optional # or b");
-        if (!theory::findScale(d_.key->mode).ok()) {
-            std::vector<std::string> names;
-            for (const auto& s : theory::builtinScales()) names.push_back(s.name);
-            auto s = nearestName(d_.key->mode, names);
-            err("mgl.sem.unknown_scale", "unknown scale '" + d_.key->mode + "'", "/key/mode", d_.key->loc,
-                s ? "did you mean " + *s + "?" : "use a scale from the theory library, e.g. major, minor, dorian, harmonic_minor");
-        }
+        if (!theory::findScale(d_.key->mode).ok()) unknownScale(d_.key->mode, "/key/mode", d_.key->loc);
     }
 
     // ---------------- symbol tables ----------------
@@ -218,6 +222,25 @@ private:
         err("mgl.sem.unknown_reference", "unknown " + what + " '" + name + "'", path, loc, suggestion(name, names, fallback));
     }
 
+    // MG-1404: levels name bars of their section, each at most once.
+    void barLevels(const SectionStmt& s, const std::string& p) {
+        std::set<int> named;
+        for (std::size_t k = 0; k < s.levels.size(); ++k) {
+            const BarLevel& l = s.levels[k];
+            const std::string lp = p + "/levels/" + std::to_string(k), bars = "1.." + std::to_string(s.bars) + ", the bars of section " + s.name;
+            if (l.intensity && !(*l.intensity >= 0.0 && *l.intensity <= 1.0)) range(lp + "/intensity", s.loc, "intensity", fmt(*l.intensity), "0..1");
+            if (l.polyphony && (*l.polyphony < 1 || *l.polyphony > 16)) range(lp + "/polyphony", s.loc, "polyphony", std::to_string(*l.polyphony), "1..16");
+            if (!l.intensity && !l.polyphony) err("mgl.sem.contradiction", "a bar level of section '" + s.name + "' says nothing", lp, s.loc, "give INTENSITY, POLYPHONY or both");
+            if (l.from < 1 || l.from > s.bars) { range(lp + "/from", s.loc, "bar", std::to_string(l.from), bars); continue; }
+            if (l.to < l.from || l.to > s.bars) { range(lp + "/to", s.loc, "last bar", std::to_string(l.to), std::to_string(l.from) + ".." + std::to_string(s.bars)); continue; }
+            for (int bar = l.from; bar <= l.to; ++bar)
+                if (!named.insert(bar).second) {
+                    err("mgl.sem.contradiction", "bar " + std::to_string(bar) + " of section '" + s.name + "' has two levels", lp, s.loc, "name each bar once");
+                    break;
+                }
+        }
+    }
+
     void sections() {
         for (std::size_t i = 0; i < d_.sections.size(); ++i) {
             const SectionStmt& s = d_.sections[i];
@@ -225,6 +248,11 @@ private:
             if (s.bars < 1 || s.bars > 1024) range(p + "/bars", s.loc, "section length", std::to_string(s.bars) + " bars", "1..1024 bars");
             if (s.energy && !(*s.energy >= 0.0 && *s.energy <= 1.0)) range(p + "/energy", s.loc, "energy", fmt(*s.energy), "0..1");
             if (s.tension && !(*s.tension >= 0.0 && *s.tension <= 1.0)) range(p + "/tension", s.loc, "tension", fmt(*s.tension), "0..1");
+            for (const auto& [value, where] : {std::pair{s.velocity, "/velocity"}, std::pair{s.velocityTo, "/velocity_to"}})  // MG-1519
+                if (value && (*value < 1 || *value > 127)) range(p + where, s.loc, "velocity", std::to_string(*value), "1..127");
+            barLevels(s, p);
+            if (s.velocityTo && !s.velocity)
+                err("mgl.sem.contradiction", "section '" + s.name + "' has an end velocity but no start velocity", p + "/velocity_to", s.loc, "write VELOCITY <start> TO <end>");
             if (s.harmony && !sym_.harmonies.count(*s.harmony))
                 unknownRef("harmony", *s.harmony, sym_.harmonies, p + "/harmony", s.loc, "declare it with HARMONY " + *s.harmony + " { ... }");
         }
@@ -352,6 +380,9 @@ private:
                 if (!sym_.sections.count(t.sections[k]))
                     unknownRef("section", t.sections[k], sym_.sections, p + "/sections/" + std::to_string(k), t.loc, "declare SECTION " + t.sections[k] + " <bars> BARS");
             if (t.channel && (*t.channel < 1 || *t.channel > 16)) range(p + "/channel", t.loc, "MIDI channel", std::to_string(*t.channel), "1..16");
+            for (std::size_t k = 0; k < t.drumMap.size(); ++k)  // MG-1404
+                if (t.drumMap[k] < 0 || t.drumMap[k] > 127) range(p + "/drum_map/" + std::to_string(k), t.loc, "drum note", std::to_string(t.drumMap[k]), "0..127");
+            if (t.maxLeap && (*t.maxLeap < 1 || *t.maxLeap > 127)) range(p + "/max_leap", t.loc, "leap", std::to_string(*t.maxLeap), "1..127 semitones");
             if (t.program && (*t.program < 0 || *t.program > 127)) range(p + "/program", t.loc, "GM program", std::to_string(*t.program), "0..127");
         }
     }

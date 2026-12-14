@@ -15,7 +15,11 @@
 
 #include "../core_standalone/pianoroll_multitrack_fixture.h"
 #include "document.h"
+#include "editors.h"
 #include "midigenesis/pianoroll/expression.h"
+#include "midigenesis/timeline/hierarchy.h"
+#include "midigenesis/timeline/range.h"
+#include "midigenesis/timeline/selection.h"
 #include "pianoroll_edit.h"
 #include "pianoroll_keyboard.h"
 #include "pianoroll_raster.h"
@@ -111,6 +115,8 @@ private slots:
     void rangeAndJumpAreDistinct();
     void momentaryScope();
     void earlierSelection();
+    void otherSongStartsUnselected();
+    void undoAcrossSongs();
 };
 
 // MG-1503
@@ -150,6 +156,17 @@ void TestLayeredRollTools::foldedDrums() {
     r.drag(from, from + QPoint(0, 2 * r.view.viewport().rowHeight));
     QCOMPARE(r.note(r.a[3])->pitch, 42);
     r.doc.undo();
+    // A zoom of the time made while the rows are folded stays, the added row goes; row height and place are as before.
+    r.view.zoomTime(1, 100);
+    const Viewport zoomed = r.view.viewport();
+    QVERIFY(!(zoomed.zoom == before.zoom));
+    fold->trigger();
+    QVERIFY(r.view.viewport().zoom == zoomed.zoom && r.view.viewport().scrollX == zoomed.scrollX);
+    QVERIFY(r.view.viewport().rowHeight == before.rowHeight && r.view.viewport().scrollY == before.scrollY);
+    r.view.setViewport(before);
+    fold->trigger();
+    QCOMPARE(r.view.viewport().rows, (std::vector<int>{49, 42, 38, 36}));
+    r.view.showDrumRow(46);
     // Another instrument: all rows; back on the drums the fold is there again.
     QVERIFY(r.editor->setActiveTrack(r.B).ok());
     QVERIFY(r.view.viewport().rows.empty());
@@ -159,11 +176,49 @@ void TestLayeredRollTools::foldedDrums() {
     QVERIFY(r.view.unfoldedViewport() == before);
     r.view.restoreUnfoldedViewport(before);
     QCOMPARE(r.view.viewport().rows, (std::vector<int>{49, 46, 42, 38, 36}));
+    // With both tracks editable, selecting all and deleting leaves the melody note that has no row.
+    r.editor->setMultiTrack({r.A, r.B});
+    r.editor->confirmScope();
+    QTest::keyClick(&r.view, Qt::Key_A, Qt::ControlModifier);
+    QCOMPARE(chosen(r), std::set<StableId>(r.a.begin(), r.a.end()));
+    QTest::keyClick(&r.view, Qt::Key_Delete);
+    QVERIFY(r.doc.comp().tracks[0].notes.empty());
+    QVERIFY(r.note(r.b[0]) != nullptr);
+    r.doc.undo();
+    QCOMPARE(r.json(), song);
+    // A note moved by key onto a row that was not there yet stays selected, so the next key moves it on.
+    r.view.adoptSelection({r.a[0]});
+    QTest::keyClick(&r.view, Qt::Key_Up);
+    QCOMPARE(r.note(r.a[0])->pitch, 37);
+    QCOMPARE(chosen(r), std::set<StableId>{r.a[0]});
+    QTest::keyClick(&r.view, Qt::Key_Up);
+    QCOMPARE(r.note(r.a[0])->pitch, 38);
+    QCOMPARE(chosen(r), std::set<StableId>{r.a[0]});
+    QTest::keyClick(&r.view, Qt::Key_Up, Qt::ShiftModifier);
+    QCOMPARE(r.note(r.a[0])->pitch, 50);
+    for (int i = 0; i < 3; ++i) r.doc.undo();
+    QCOMPARE(r.json(), song);
+    QCOMPARE(chosen(r), std::set<StableId>{r.a[0]});
+    // Folding lets go of a selected note that it hides, and the other views are told.
+    fold->trigger();
+    QTest::keyClick(&r.view, Qt::Key_A, Qt::ControlModifier);
+    QVERIFY(chosen(r).count(r.b[0]) == 1);
+    QSignalSpy told(&r.view, &gui::LayeredRollWidget::selectionChanged);
+    fold->trigger();
+    QCOMPARE(told.count(), 1);
+    QVERIFY(chosen(r).count(r.b[0]) == 0 && chosen(r).size() == r.a.size());
+    r.editor->setFocusMode();
     fold->trigger();
     r.view.gesture().clearSelection();
     QVERIFY(r.view.viewport() == before);
     QCOMPARE(r.view.currentDrawList().digest(), picture);
     QCOMPARE(r.json(), song);
+    // Another song: the rows that were added for the last one go.
+    fold->trigger();
+    r.view.showDrumRow(46);
+    QCOMPARE(r.view.viewport().rows, (std::vector<int>{49, 46, 42, 38, 36}));
+    r.doc.loadSong(r.song, QStringLiteral("New"));
+    QCOMPARE(r.view.viewport().rows, (std::vector<int>{49, 42, 38, 36}));
 }
 
 // MG-1556
@@ -262,6 +317,11 @@ void TestLayeredRollTools::timeRangeKeys() {
     emit r.doc.projectOpened();
     QVERIFY(r.view.gesture().timeRange().empty());
     QCOMPARE(r.view.gesture().lastLength(), Tick(0));
+    r.view.adoptSelection({r.a[0]});  // the selection went with the last song, too
+    QTest::keyClick(&r.view, Qt::Key_Right, kRangeKeys);
+    QVERIFY(!r.view.gesture().timeRange().empty());
+    r.doc.loadSong(r.song, QStringLiteral("New"));
+    QVERIFY(r.view.gesture().timeRange().empty());
 }
 
 void TestLayeredRollTools::swingInRange() {
@@ -517,10 +577,39 @@ void TestLayeredRollTools::momentaryScope() {
     r.doc.undo();
     QCOMPARE(r.json(), song);
 
+    // A refused edit does not use it up, and neither does a hidden track get into it.
+    all->click();
+    const EditScope moment = r.view.gesture().scope();
+    NoteEdit locked2 = velocityEdit(*r.editor->scene(), {{r.b[0], r.B}}, {{r.b[0], 30}}, moment.token());
+    locked2.targets[0] = {inLocked, C};
+    locked2.velocities[0].noteId = inLocked;
+    QVERIFY(!r.editor->submit(locked2, moment).ok());
+    QCOMPARE(r.json(), song);
+    QVERIFY(r.view.wideScope() && all->isChecked());
+    all->click();
+    TrackLayerModel layers = r.editor->layers();
+    QVERIFY(layers.setVisible(r.B, false).ok());
+    r.editor->setLayers(layers);
+    all->click();
+    QVERIFY(r.view.wideScope() && r.view.gesture().scope().contains(r.A));
+    QVERIFY(!r.view.gesture().scope().contains(r.B) && !r.view.gesture().scope().contains(C));
+    r.view.adoptSelection({r.a[0], r.b[0]});
+    QCOMPARE(chosen(r), std::set<StableId>{r.a[0]});
+    all->click();
+    QVERIFY(layers.setVisible(r.B, true).ok());
+    r.editor->setLayers(layers);
+    QCOMPARE(r.view.gesture().scope().token(), before);
+
     // Another song ends it.
     all->click();
     emit r.doc.projectOpened();
     QVERIFY(!r.view.wideScope() && !all->isChecked());
+    all->click();
+    QVERIFY(r.view.wideScope());
+    r.doc.loadSong(c, QStringLiteral("Import MIDI"));  // a new, composed or imported song
+    QVERIFY(!r.view.wideScope() && !all->isChecked());
+    QCOMPARE(r.view.gesture().scope().token(), before);
+    QCOMPARE(r.json(), song);
 
     // Escape or a second click ends it without an edit.
     all->click();
@@ -570,6 +659,14 @@ void TestLayeredRollTools::earlierSelection() {
     QCOMPARE(chosen(r), std::set<StableId>{r.a[0]});
     QCOMPARE(r.json(), song);
     QCOMPARE(r.doc.canUndo(), undoable);
+    // Ctrl+Z is not a key of the roll: it goes on to the window, whose undo takes back the last edit.
+    QKeyEvent undo(QEvent::KeyPress, Qt::Key_Z, Qt::ControlModifier);
+    undo.ignore();
+    const Viewport place = r.view.viewport();
+    r.view.setFocus();
+    QApplication::sendEvent(&r.view, &undo);
+    QVERIFY(!undo.isAccepted() && r.view.viewport() == place);
+    QCOMPARE(chosen(r), std::set<StableId>{r.a[0]});
     // A selection that was lost because another track was active for a while comes back too.
     r.view.adoptSelection({r.a[1], r.a[2]});
     QVERIFY(r.editor->setActiveTrack(r.B).ok());
@@ -581,6 +678,118 @@ void TestLayeredRollTools::earlierSelection() {
     emit r.doc.projectOpened();
     QTest::keyClick(&r.view, Qt::Key_U, Qt::ShiftModifier);
     QCOMPARE(r.view.statusText(), QStringLiteral("There is no earlier selection."));
+    r.view.adoptSelection({r.a[1]});
+    r.view.adoptSelection({r.a[2]});
+    r.doc.loadSong(r.song, QStringLiteral("Compose"));
+    r.view.showStatus(QString());
+    QTest::keyClick(&r.view, Qt::Key_U, Qt::ShiftModifier);
+    QCOMPARE(r.view.statusText(), QStringLiteral("There is no earlier selection."));
+}
+
+// Another song whose tracks and notes have the same numbers: nothing stays selected, here and in the other views.
+void TestLayeredRollTools::otherSongStartsUnselected() {
+    tl::SharedSelection shared;
+    Rig r;
+    r.editor->setSharedSelection(&shared);
+    gui::PianoRollWidget single(&r.doc);  // the roll of one track has a chosen note of its own
+    single.setTrack(r.A);
+    Composition other = r.song;
+    for (Track& t : other.tracks)
+        for (Note& n : t.notes) n.start += 240;
+    for (const bool project : {false, true}) {
+        const Composition& next = project ? r.song : other;
+        QTest::mouseClick(&r.view, Qt::LeftButton, {}, r.on(r.a[1]));
+        QTest::keyClick(&r.view, Qt::Key_Right, Qt::ControlModifier);
+        QVERIFY(!chosen(r).empty() && r.view.gesture().cursor() != 0);
+        QVERIFY(!shared.notes().empty());
+        auto lanes = tl::Timeline::build(r.doc.comp());
+        QVERIFY(lanes.ok());
+        auto bars = tl::selectBars(lanes.value(), r.doc.comp(), 0, 1);
+        QVERIFY(bars.ok());
+        shared.setRange(std::move(bars).take());
+        QVERIFY(!chosen(r).empty());
+        single.select(r.a[1]);
+        QSignalSpy told(&r.view, &gui::LayeredRollWidget::selectionChanged);
+        if (project) {
+            r.doc.setComposition(next, QStringLiteral("fixture"));
+            emit r.doc.projectOpened();
+        } else {
+            r.doc.loadSong(next, QStringLiteral("Import MIDI"));
+        }
+        QVERIFY(chosen(r).empty() && shared.notes().empty());
+        QVERIFY(!shared.range());
+        QCOMPARE(single.selected(), StableId(0));
+        QCOMPARE(r.view.gesture().cursor(), StableId(0));
+        QVERIFY(told.count() >= 1);
+        const std::string loaded = r.json();
+        QCOMPARE(loaded, toJson(next).dump());
+        QTest::keyClick(&r.view, Qt::Key_Delete);
+        QTest::keyClick(&r.view, Qt::Key_Up);
+        QCOMPARE(r.json(), loaded);
+    }
+    // A note that another view shares, of a track that the roll does not edit at the moment.
+    shared.setNotes({r.b[0]});
+    QVERIFY(chosen(r).empty() && !shared.notes().empty());
+    r.doc.loadSong(other, QStringLiteral("Import MIDI"));
+    QVERIFY(shared.notes().empty());
+    r.editor->setSharedSelection(nullptr);
+}
+
+// MG-1562: undo and redo of an edit keep the selection and the hidden tracks; undo and redo to another song do not.
+void TestLayeredRollTools::undoAcrossSongs() {
+    Rig r;
+    Composition other = r.song;
+    other.title = "Another";
+    for (Track& t : other.tracks)
+        for (Note& n : t.notes) n.start += 240;
+    const std::set<StableId> one = {r.a[1]};
+    const auto choose = [&r] {
+        TrackLayerModel layers = r.editor->layers();
+        const bool hid = layers.setVisible(r.B, false).ok();
+        r.editor->setLayers(layers);
+        r.view.adoptSelection({r.a[1]});
+        return hid;
+    };
+    const auto shown = [&r] { return r.editor->layers().find(r.B)->visible; };
+    const auto edit = [&r] {
+        return r.doc.apply(QStringLiteral("louder"), [](Composition& c) {
+            c.tracks[0].notes[0].velocity += 1;
+            return okStatus();
+        });
+    };
+    const auto keeps = [&] { return chosen(r) == one && !shown(); };
+    const std::string first = r.json();
+    QSignalSpy told(&r.doc, &gui::StudioDocument::songLoaded);
+    QVERIFY(choose() && keeps());
+    QVERIFY(edit() && keeps());
+    r.doc.undo();
+    QCOMPARE(r.json(), first);
+    QVERIFY(keeps());
+    r.doc.redo();
+    QVERIFY(keeps());
+    r.doc.undo();
+    QCOMPARE(told.count(), 0);
+
+    r.doc.loadSong(other, QStringLiteral("Import MIDI"));
+    QVERIFY(chosen(r).empty() && shown());
+    QVERIFY(choose() && keeps());
+    QVERIFY(edit());
+    r.doc.undo();
+    QVERIFY(keeps());
+    QCOMPARE(told.count(), 1);
+    r.doc.undo();  // back to the first song
+    QCOMPARE(r.json(), first);
+    QVERIFY(chosen(r).empty() && shown());
+    QCOMPARE(told.count(), 2);
+    QVERIFY(choose() && keeps());
+    r.doc.redo();  // and to the other one again
+    QCOMPARE(r.json(), toJson(other).dump());
+    QVERIFY(chosen(r).empty() && shown());
+    QCOMPARE(told.count(), 3);
+    QVERIFY(choose() && keeps());
+    r.doc.redo();  // an edit of this song
+    QVERIFY(keeps());
+    QCOMPARE(told.count(), 3);
 }
 
 MG_QTEST_MAIN(test_layered_roll_tools, TestLayeredRollTools)

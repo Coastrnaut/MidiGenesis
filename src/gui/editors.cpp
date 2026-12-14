@@ -97,6 +97,9 @@ PianoRollWidget::PianoRollWidget(StudioDocument* doc, QWidget* parent) : QWidget
     setFocusPolicy(Qt::StrongFocus);
     setMinimumHeight(200);
     connect(doc_, &StudioDocument::changed, this, qOverload<>(&QWidget::update));
+    // MG-1575: notes are numbered anew in every song, so the chosen note does not stay when another song is shown.
+    connect(doc_, &StudioDocument::projectOpened, this, [this] { select(0); });
+    connect(doc_, &StudioDocument::songLoaded, this, [this] { select(0); });
 }
 void PianoRollWidget::setTrack(StableId id) { track_ = id; selected_ = 0; update(); }
 QPointF PianoRollWidget::notePos(Tick t, int pitch) const { return {double(t) * pxPerTick_, double(topPitch_ - pitch) * noteH_}; }

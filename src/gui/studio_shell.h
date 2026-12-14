@@ -310,6 +310,7 @@ private:
     bool viewReady_ = false;  // the project's view was restored (or there was none): from now on changes are saved
     QString viewMessage_;
     void scheduleViewSave();
+    void showAllTracks();  // MG-1562
     QString legacyViewKey() const;
     QPointer<TrackManagerPanel> trackManager_;        // MG-403
     // MG-402

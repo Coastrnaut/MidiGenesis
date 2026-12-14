@@ -323,6 +323,7 @@ Result<std::vector<ai::ClientTool>> buildRoleClientTools(const ToolRegistry& reg
             if (run.mainChanged) return {false, "mcp.roletools.main_changed: the main branch changed during this run; no further tool calls"};
             ToolContext ctx;  // fresh deadline per call; bound to the song workspace only
             ctx.songWorkspace = &song;
+            ctx.aiRole = true;  // MG-3579: host controls are refused in the dispatch
             // MG-1227: only the offered optional parameters reach the registry (a withheld parameter is dropped even if a
             // loop without schema checks passed it through).
             Json input = offeredInput;
@@ -374,6 +375,7 @@ orch::RegistryToolResolver registryToolResolver(const ToolRegistry& registry) {
         const std::string name = e.tool;
         t.handler = [&registry, name](const Json& input) -> ai::ToolOutcome {
             ToolContext ctx;  // no song workspace, no session: the tool only computes from its arguments
+            ctx.aiRole = true;  // MG-3579
             auto out = registry.call(name, input, ctx);
             if (!out) return {false, "unknown tool"};
             return {!out->isError, out->text.empty() ? out->structured.dump() : out->text};

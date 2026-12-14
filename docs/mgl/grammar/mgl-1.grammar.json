@@ -104,8 +104,8 @@
       "kind": "statement",
       "limits": {},
       "name": "statement",
-      "note": "Canonical order written by `mgl format`: COMPOSITION, GENRE, CHANNELS, PPQ, PICKUP, KEY, TEMPO, METER, SECTION, HARMONY, THEME, PHRASE, TRACK, PATCH.",
-      "rhs": "composition | genre | channels | ppq | pickup | tempo | key | meter | section | harmony | theme | phrase | track | patch",
+      "note": "Canonical order written by `mgl format`: COMPOSITION, GENRE, CHANNELS, PPQ, PICKUP, KEY, SCALE, TEMPO, METER, SECTION, HARMONY, THEME, PHRASE, TRACK, PATCH.",
+      "rhs": "composition | genre | channels | ppq | pickup | tempo | key | scale | meter | section | harmony | theme | phrase | track | patch",
       "sentences": [
         "PPQ 480",
         "TEMPO 120"
@@ -262,6 +262,28 @@
       ]
     },
     {
+      "ast": "Document",
+      "codes": [
+        "mgl.parse.duplicate_statement",
+        "mgl.parse.expected",
+        "mgl.parse.bad_enum"
+      ],
+      "context": "MGL 1\n%s\n",
+      "follow": [
+        "mgl.sem.unknown_scale"
+      ],
+      "kind": "statement",
+      "limits": {
+        "SCALE": "once_per_document"
+      },
+      "name": "scale",
+      "note": "The scale the engines use on the tonic of KEY; chord numerals and key changes keep to KEY.",
+      "rhs": "'SCALE' , word",
+      "sentences": [
+        "SCALE BLUES"
+      ]
+    },
+    {
       "ast": "MeterStmt",
       "codes": [
         "mgl.parse.bad_meter",
@@ -318,6 +340,7 @@
       "context": "MGL 1\nSECTION A 4 BARS { %s }\n",
       "follow": [
         "mgl.sem.range",
+        "mgl.sem.contradiction",
         "mgl.sem.unknown_reference"
       ],
       "kind": "item",
@@ -329,12 +352,80 @@
       },
       "name": "section_item",
       "note": "ENERGY a TO b ramps velocities; TENSION 0..1 (0.5 neutral); HARMONY selects a named harmony (default main).",
-      "rhs": "\"TYPE\" , word | \"ENERGY\" , number , [ \"TO\" , number ] | \"TENSION\" , number | \"HARMONY\" , name",
+      "rhs": "\"TYPE\" , word | \"ENERGY\" , number , [ \"TO\" , number ] | \"TENSION\" , number | \"HARMONY\" , name | section_velocity | section_level",
       "sentences": [
         "TYPE VERSE",
         "ENERGY 0.2 TO 0.6",
         "TENSION 0.7",
+        "VELOCITY 50 TO 100",
+        "BAR 3 INTENSITY 0.2",
+        "BARS 1..2 POLYPHONY 1",
         "HARMONY main"
+      ]
+    },
+    {
+      "ast": "SectionStmt",
+      "codes": [
+        "mgl.parse.duplicate_item",
+        "mgl.parse.expected"
+      ],
+      "context": "MGL 1\nSECTION A 4 BARS { %s }\n",
+      "follow": [
+        "mgl.sem.range"
+      ],
+      "kind": "item",
+      "limits": {
+        "VELOCITY": "once"
+      },
+      "name": "section_velocity",
+      "note": "The mean velocity (1..127) of each bar, on a straight line from the first to the last bar.",
+      "rhs": "\"VELOCITY\" , Integer , [ \"TO\" , Integer ]",
+      "sentences": [
+        "VELOCITY 50 TO 100",
+        "VELOCITY 64"
+      ]
+    },
+    {
+      "ast": "BarLevel",
+      "codes": [
+        "mgl.parse.expected"
+      ],
+      "context": "MGL 1\nSECTION A 4 BARS { %s }\n",
+      "follow": [
+        "mgl.sem.range",
+        "mgl.sem.contradiction"
+      ],
+      "kind": "item",
+      "limits": {
+        "BAR": "repeatable",
+        "BARS": "repeatable"
+      },
+      "name": "section_level",
+      "note": "A level of single bars, counted from 1 inside the section; each bar at most once.",
+      "rhs": "\"BAR\" , Integer , bar_level | \"BARS\" , Integer , \"..\" , Integer , bar_level",
+      "sentences": [
+        "BAR 3 INTENSITY 0.2",
+        "BARS 1..2 POLYPHONY 1"
+      ]
+    },
+    {
+      "ast": "BarLevel",
+      "codes": [
+        "mgl.parse.expected"
+      ],
+      "context": "MGL 1\nSECTION A 4 BARS { BAR 3 %s }\n",
+      "follow": [
+        "mgl.sem.range"
+      ],
+      "kind": "operand",
+      "limits": {},
+      "name": "bar_level",
+      "note": "INTENSITY 0..1 scales the velocities (0.5 neutral); POLYPHONY 1..16 limits the notes that sound together in a track, drums excepted.",
+      "rhs": "'INTENSITY' , number , [ 'POLYPHONY' , Integer ] | 'POLYPHONY' , Integer",
+      "sentences": [
+        "INTENSITY 0.2",
+        "POLYPHONY 1",
+        "INTENSITY 0.2 POLYPHONY 2"
       ]
     },
     {
@@ -481,7 +572,7 @@
       "kind": "value",
       "limits": {},
       "name": "voicing",
-      "note": "Recorded; engines voice the chords.",
+      "note": "Shapes the chords of engine tracks that play chords, counted from the top voice.",
       "rhs": "'CLOSE' | 'OPEN' | 'DROP2' | 'DROP3' | 'SPREAD'",
       "sentences": [
         "OPEN",
@@ -738,14 +829,15 @@
       },
       "name": "theme_item",
       "note": "RHYTHM gives one duration per motif item.",
-      "rhs": "\"MOTIF\" , motif_element , { motif_element } | \"INTERVALS\" , pitch , interval_step , { interval_step } | \"RHYTHM\" , duration , { duration } | \"DEVELOPMENT\" , development | \"TRANSFORM\" , transform | theme_meter",
+      "rhs": "\"MOTIF\" , motif_element , { motif_element } | \"INTERVALS\" , pitch , interval_step , { interval_step } | \"RHYTHM\" , duration , { duration } | \"DEVELOPMENT\" , development | \"TRANSFORM\" , transform | theme_meter | theme_pickup",
       "sentences": [
         "MOTIF D5 F5 R A5",
         "INTERVALS D5 3 R -4 2",
         "RHYTHM 1/4 1/8 1/8",
         "DEVELOPMENT SEQUENTIAL",
         "TRANSFORM INVERT D5",
-        "METER 3/4"
+        "METER 3/4",
+        "PICKUP 1/4"
       ]
     },
     {
@@ -768,6 +860,29 @@
       "rhs": "\"METER\" , Fraction",
       "sentences": [
         "METER 3/4"
+      ]
+    },
+    {
+      "ast": "ThemeStmt",
+      "codes": [
+        "mgl.parse.duplicate_item",
+        "mgl.parse.expected",
+        "mgl.parse.bad_duration"
+      ],
+      "context": "MGL 1\nTHEME T { %s }\n",
+      "follow": [
+        "mgl.motif.upbeat",
+        "mgl.compile.upbeat_silent"
+      ],
+      "kind": "item",
+      "limits": {
+        "PICKUP": "once"
+      },
+      "name": "theme_pickup",
+      "note": "The theme's first notes and rests up to this length are its upbeat; the note after it is on beat 1.",
+      "rhs": "\"PICKUP\" , duration",
+      "sentences": [
+        "PICKUP 1/4"
       ]
     },
     {
@@ -837,9 +952,10 @@
       "limits": {},
       "name": "transform",
       "note": "Transform words are identifier values, not keywords.",
-      "rhs": "'TRANSPOSE' , Integer | 'INVERT' , pitch | 'RETROGRADE' | 'AUGMENT' , ratio | 'DIMINISH' , ratio | 'FRAGMENT' , Integer , \"..\" , Integer",
+      "rhs": "'TRANSPOSE' , Integer | 'DIATONIC' , Integer | 'INVERT' , pitch | 'RETROGRADE' | 'AUGMENT' , ratio | 'DIMINISH' , ratio | 'FRAGMENT' , Integer , \"..\" , Integer",
       "sentences": [
         "TRANSPOSE -2",
+        "DIATONIC 2",
         "AUGMENT 3/2",
         "FRAGMENT 1..3",
         "RETROGRADE"
@@ -969,7 +1085,7 @@
       },
       "name": "track_item",
       "note": "CHANNEL 1..16, PROGRAM 0..127; IN <section> overrides one section; PARAM names appear once each.",
-      "rhs": "\"ENGINE\" , Identifier | \"ROLE\" , word | \"FOLLOW\" , follow | \"REGISTER\" , pitch , \"..\" , pitch | \"THEME\" , name | \"VARIATION\" , number | \"PARAM\" , param | \"SECTIONS\" , name , { \",\" , name } | \"CHANNEL\" , Integer | \"PROGRAM\" , Integer | \"INSTRUMENT\" , name | \"DENSITY\" , number | \"IN\" , name , \"{\" , { \";\" | override_item } , \"}\"",
+      "rhs": "\"ENGINE\" , Identifier | \"ROLE\" , word | \"FOLLOW\" , follow | \"REGISTER\" , pitch , \"..\" , pitch | \"THEME\" , name | \"VARIATION\" , number | \"PARAM\" , param | \"SECTIONS\" , name , { \",\" , name } | \"CHANNEL\" , Integer | \"PROGRAM\" , Integer | \"INSTRUMENT\" , name | \"DENSITY\" , number | \"IN\" , name , \"{\" , { \";\" | override_item } , \"}\" | track_drum_map | track_max_leap",
       "sentences": [
         "ENGINE pad_voice_led",
         "ROLE BASS",
@@ -981,9 +1097,56 @@
         "SECTIONS A, B",
         "CHANNEL 10",
         "PROGRAM 33",
+        "DRUM_MAP 36 38 42",
+        "MAX_LEAP 12",
         "INSTRUMENT electric_bass",
         "DENSITY 0.5",
         "IN A { MUTE }"
+      ]
+    },
+    {
+      "ast": "TrackStmt",
+      "codes": [
+        "mgl.parse.duplicate_item",
+        "mgl.parse.expected"
+      ],
+      "context": "MGL 1\nSECTION A 4 BARS\nTRACK T { %s }\n",
+      "follow": [
+        "mgl.sem.range",
+        "mgl.sem.contradiction",
+        "mgl.compile.drum_map"
+      ],
+      "kind": "item",
+      "limits": {
+        "DRUM_MAP": "once"
+      },
+      "name": "track_drum_map",
+      "note": "The notes 0..127 the kit of a drum track has; every other note of the finished track is named. Changes no note.",
+      "rhs": "'DRUM_MAP' , Integer , { Integer }",
+      "sentences": [
+        "DRUM_MAP 36 38 42"
+      ]
+    },
+    {
+      "ast": "TrackStmt",
+      "codes": [
+        "mgl.parse.duplicate_item",
+        "mgl.parse.expected"
+      ],
+      "context": "MGL 1\nSECTION A 4 BARS\nTRACK T { %s }\n",
+      "follow": [
+        "mgl.sem.range",
+        "mgl.compile.max_leap"
+      ],
+      "kind": "item",
+      "limits": {
+        "MAX_LEAP": "once"
+      },
+      "name": "track_max_leap",
+      "note": "The largest step 1..127 of the highest notes in semitones; larger ones of the finished track are named. Changes no note.",
+      "rhs": "'MAX_LEAP' , Integer",
+      "sentences": [
+        "MAX_LEAP 12"
       ]
     },
     {
@@ -1069,14 +1232,37 @@
       },
       "name": "override_item",
       "note": "MUTE silences the track in that section.",
-      "rhs": "\"ENGINE\" , Identifier | \"THEME\" , name | \"DENSITY\" , number | \"VARIATION\" , number | \"PARAM\" , param | \"MUTE\"",
+      "rhs": "\"ENGINE\" , Identifier | \"THEME\" , name | \"DENSITY\" , number | \"VARIATION\" , number | \"PARAM\" , param | \"MUTE\" | override_controller",
       "sentences": [
         "ENGINE arp_up",
         "THEME HOOK",
         "DENSITY 0.4",
         "VARIATION 0.2",
         "PARAM rate = 2",
+        "CC 74 = 20 TO 110",
         "MUTE"
+      ]
+    },
+    {
+      "ast": "ControllerCurve",
+      "codes": [
+        "mgl.parse.expected"
+      ],
+      "context": "MGL 1\nSECTION A 4 BARS\nTRACK T { IN A { %s } }\n",
+      "follow": [
+        "mgl.sem.range",
+        "mgl.arr.duplicate_override"
+      ],
+      "kind": "item",
+      "limits": {
+        "CC": "repeatable"
+      },
+      "name": "override_controller",
+      "note": "Moves a controller (0..119) from a value to another over the section; each controller once.",
+      "rhs": "\"CC\" , Integer , \"=\" , Integer , [ \"TO\" , Integer ]",
+      "sentences": [
+        "CC 74 = 20 TO 110",
+        "CC 1 = 64"
       ]
     },
     {
@@ -1189,13 +1375,13 @@
     "=",
     ".."
   ],
-  "revision": 3,
+  "revision": 4,
   "semantics": "docs/mgl/README.md",
   "start": [
     "document",
     "patch"
   ],
-  "table_sha256": "c7e2954e9db18637ef7c4d93d1d195ddf5b56b6af48774712073d5134be9d31f",
+  "table_sha256": "6c27e063697614c1ba6254bdc5dace04f549282d9ea3a850749f6c5e0e3a4571",
   "terminals": [
     {
       "codes": [

@@ -37,7 +37,15 @@ endif()
 if(CXX)
     list(APPEND cfg_args "-DCMAKE_CXX_COMPILER=${CXX}")
 endif()
-execute_process(COMMAND "${CMAKE_COMMAND}" ${cfg_args}
+# The disposable configure compiles CMake's compiler checks, so with MSVC it needs the developer environment (rc.exe,
+# the SDK libraries) that the Ninja build was configured in. ctest run outside it (no VSCMD_ARG_TGT_ARCH) gets it from
+# cmake/msvc_env.cmake, as the agent and gate wrappers do; elsewhere msvc_env.cmake is a pass-through.
+set(dev_env "")
+if(CMAKE_HOST_WIN32 AND CXX MATCHES "[/\\\\]cl\\.exe$" AND NOT DEFINED ENV{VSCMD_ARG_TGT_ARCH})
+    set(dev_env "${CMAKE_COMMAND}" -P "${REPO}/cmake/msvc_env.cmake" --)
+    message("-- oracle isolation: ${CXX} outside a developer environment; configuring through cmake/msvc_env.cmake")
+endif()
+execute_process(COMMAND ${dev_env} "${CMAKE_COMMAND}" ${cfg_args}
     RESULT_VARIABLE rc OUTPUT_VARIABLE o ERROR_VARIABLE e TIMEOUT 600)
 file(WRITE "${WORK}/configure.log" "${o}${e}")
 if(NOT rc EQUAL 0)

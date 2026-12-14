@@ -6,6 +6,7 @@
 
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/semantic.h"
+#include "midigenesis/orchestration/lock_check.h"
 #include "midigenesis/orchestration/prompt_kit.h"
 #include "midigenesis/orchestration/state.h"
 
@@ -85,6 +86,11 @@ DryRun dryRun(const mgl::Project& base, mgl::Transaction tx) {
         out.failure = "the dry run would alter locked material (" + out.locks.front() + ")";
         return out;
     }
+    if (auto st = checkHeardAsBefore(base.score, out.project.score); !st.ok()) {  // MG-3561
+        out.locks = heardOtherwiseKeys(base.score, out.project.score);
+        out.failure = st.error().message;
+        return out;
+    }
     out.ok = true;
     return out;
 }
@@ -116,6 +122,11 @@ DryRun planDryRun(const mgl::Project& base, const mgl::Document& plan, std::uint
     out.locks = lockViolations(base.score, out.project.score);
     if (!out.locks.empty()) {
         out.failure = "the dry run would alter locked material (" + out.locks.front() + ")";
+        return out;
+    }
+    if (auto st = checkHeardAsBefore(base.score, out.project.score, ControllerSource::PlanOnly); !st.ok()) {  // MG-3561
+        out.locks = heardOtherwiseKeys(base.score, out.project.score);
+        out.failure = st.error().message;
         return out;
     }
     out.ok = true;

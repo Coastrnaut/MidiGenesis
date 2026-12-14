@@ -168,6 +168,39 @@ MG_TEST_MAIN(export_assistant_core_check) {
     CHECK(!fs::exists(base / "a" / "Audio fails" / "audio"));
     CHECK(noStaging(base / "a"));
 
+    // MG-3555: clips of every section. The listed clip files are the written ones and equal to the production export's.
+    Composition sectioned = c;
+    sectioned.sections = {{"verse", "verse", 0, 1, 0.5, 0.5, false}, {"verse", "verse", 1, 1, 0.5, 0.5, false}};
+    AssistantChoice clipsOnly;
+    clipsOnly.songMidi = clipsOnly.trackMidi = clipsOnly.stemMetadata = false;
+    clipsOnly.sectionClips = true;
+    clipsOnly.name = "Clips";
+    auto clipPlan = planAssistantExport(sectioned, (base / "a").string(), clipsOnly);
+    CHECK(clipPlan.ok());
+    std::set<std::string> clipFiles;
+    for (const auto& f : clipPlan.value().files) {
+        CHECK(f.kind == AssistantKind::SectionClip);
+        clipFiles.insert(f.relative);
+    }
+    CHECK(clipFiles.count("clips/verse/01-Piano.mid") == 1 && clipFiles.count("clips/verse 2/01-Piano.mid") == 0);  // the notes end in bar 1
+    auto clipRun = runAssistantExport(sectioned, (base / "a").string(), clipsOnly, confirmYes);
+    CHECK(clipRun.ok());
+    CHECK(listRel(base / "a" / "Clips") == clipFiles);  // clips alone: no stems.json
+    ProductionOptions withClips;
+    withClips.name = "Clips";
+    withClips.clips = sectionClips(sectioned);
+    fs::create_directories(base / "c");
+    auto prodClips = exportProductionMidi(sectioned, (base / "c").string(), withClips);
+    CHECK(prodClips.ok());
+    for (const auto& f : clipFiles) CHECK(bytes(base / "a" / "Clips" / f) == bytes(base / "c" / "Clips" / f));
+    // Again: the clip files of the earlier export are named for replacement.
+    std::vector<std::string> again;
+    auto clipAgain = runAssistantExport(sectioned, (base / "a").string(), clipsOnly, [&](const std::vector<std::string>& e) { again = e; return false; });
+    CHECK(clipAgain.ok() && clipAgain.value().cancelled && std::set<std::string>(again.begin(), again.end()) == clipFiles);
+    // Without the box the plan is as before; a song without sections cannot have clips.
+    CHECK(planAssistantExport(sectioned, (base / "a").string(), choice).value().files.size() == 6);
+    CHECK(planAssistantExport(c, (base / "a").string(), clipsOnly).error().code == "production.clip_range");
+
     std::error_code ec;
     fs::remove_all(base, ec);
     std::printf("export_assistant_check: OK\n");

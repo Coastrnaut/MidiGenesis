@@ -13,7 +13,9 @@
 #include <QObject>
 #include <QString>
 #include <QStringList>
+#include <cstdint>
 #include <functional>
+#include <map>
 #include <memory>
 #include <optional>
 
@@ -309,7 +311,9 @@ signals:
     void changed();
     void saveStateChanged();  // MG-342: the save badge may have changed
     void projectOpened();     // MG-404: a song workspace was attached or a .mgproj file was opened (legacy)
-    void songLoaded();        // MG-1562: another song took the place of the one shown (new, composed, imported, library)
+    // MG-1562: another song took the place of the one shown (new, composed, imported, library; also by undo, redo or an
+    // earlier version). Follows changed(). projectOpened() stands for the same when a project is opened.
+    void songLoaded();
     void journalLarge(qint64 bytes);  // MG-344: the journal stayed at or above the warning size after maintenance
     void backupStatusChanged();       // MG-348
 
@@ -327,6 +331,9 @@ private:
     void onStoreFinished(std::uint64_t ticket);    // queued from the writer thread
     ws::FlushResult settleStore(bool fromFlush);   // waits for the store in flight and applies its answer
     void onCheckpointTimer();  // MG-343
+    void startSong();          // MG-1562: what is shown now is a song of its own
+    void tellChanged();        // changed(), and songLoaded() when the version shown now belongs to another song
+    void tellWhenOtherSong();  // MG-1562: after a step to another version: songLoaded() when it belongs to another song
 
     Composition comp_;
     UndoHistory history_{200};
@@ -338,6 +345,9 @@ private:
     std::uint64_t legacySeq_ = 1;
     std::uint64_t displaySeq_ = 0;  // counts changed() emissions; distinguishes successive pending states
     QString lastErrorCode_;
+    // MG-1562: which song each version seen in this session belongs to, by a number made from its tracks and notes.
+    std::map<std::uint64_t, int> songOf_;
+    int song_ = 0, songs_ = 0;  // the song shown; how many there were
     std::unique_ptr<WorkspaceLink> ws_;
     RecoveryDecider recoveryDecider_;                 // MG-346
     std::shared_ptr<const ws::RecoveryScan> scan_;    // MG-346: the last startup scan

@@ -22,3 +22,5 @@ Read-only check of spec, plan and tasks on 2026-12-12.
 Coverage 10 of 10 requirements. No constitution conflict. No open critical finding.
 
 The documents were first written by script in one pass, and checked again on 2026-12-13; the result is in [amendments/002.md](amendments/002.md).
+
+The test for each half of a requirement is listed in [amendments/003.md](amendments/003.md).

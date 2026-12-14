@@ -23,7 +23,7 @@
     {"id": "kit.fidelity-rules-dev", "kind": "kit.rules", "path": "resources/kit/fidelity-rules-dev.json", "schema_version": 1, "sha256": "f0592f7807141da9a02369132e4a6accde64a32308b176244d35cdb7f5076868", "consumer": "mg_evidence", "mode": "data"},
     {"id": "kit.corpus-dev-v1", "kind": "kit.corpus", "path": "resources/kit/corpus/kit-dev-v1.json", "schema_version": 1, "sha256": "d6a80554d212ab51c9aec563837d10225c90df8129594e9fb18ee61e9448529f", "consumer": "mg_evidence", "mode": "data"},
     {"id": "kit.corpus-exclusions", "kind": "kit.corpus", "path": "resources/kit/corpus-exclusions.json", "schema_version": 1, "sha256": "a757e93335e8358ab5565b07838780fd78fe91e0b7bf008ed3db5a4b1f6c2e95", "consumer": "mg_evidence", "mode": "data"},
-    {"id": "mgl.diagnostics", "kind": "mgl.diagnostics", "path": "resources/mgl/diagnostics.json", "schema_version": 1, "sha256": "39e94519a2f14182a8870a31b36a5c8ce4986bd209e691e66cf9946ca286797e", "consumer": "mg_core_tests", "mode": "data"},
-    {"id": "ux.ia-catalogue", "kind": "ux.ia-catalogue", "path": "resources/ux/ia-catalogue.json", "schema_version": 1, "sha256": "36b37f3f5d6bccea52753a4b85a8aa7f0d2e36564c2974a20dd590970a34df81", "consumer": "mg_core", "mode": "embed"}
+    {"id": "mgl.diagnostics", "kind": "mgl.diagnostics", "path": "resources/mgl/diagnostics.json", "schema_version": 1, "sha256": "f89a4d28c2cabd7006cf68aa6aa3ecd030fc84a0c73dcc6b41fc59d91ffda0a1", "consumer": "mg_core_tests", "mode": "data"},
+    {"id": "ux.ia-catalogue", "kind": "ux.ia-catalogue", "path": "resources/ux/ia-catalogue.json", "schema_version": 1, "sha256": "728471a2c9880b17ece9010edc1ff23fa054a22bea556d231c8958a4f88fd69f", "consumer": "mg_core", "mode": "embed"}
   ]
 }

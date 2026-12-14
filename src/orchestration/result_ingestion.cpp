@@ -6,8 +6,10 @@
 #include <set>
 #include <utility>
 
+#include "midigenesis/ai/sent_names.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/transaction.h"
+#include "midigenesis/orchestration/lock_check.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/workspace/workbench_bridge.h"
 
@@ -98,11 +100,9 @@ struct Located {
 };
 
 struct BaseIndex {
-    std::map<std::string, std::vector<std::size_t>, std::less<>> tracksByName;
     std::map<StableId, Located> notes;
     explicit BaseIndex(const Composition& c) {
         for (std::size_t t = 0; t < c.tracks.size(); ++t) {
-            tracksByName[c.tracks[t].name].push_back(t);
             for (std::size_t n = 0; n < c.tracks[t].notes.size(); ++n) notes[c.tracks[t].notes[n].id] = Located{t, n};
         }
     }
@@ -338,17 +338,21 @@ IngestResult checkNotePatch(const Composition& base, const IngestScope& scope, c
     }
     const BaseIndex index(base);
     const ScopeCheck sc(base, scope);
+    const ai::SentTrackNames names(base);  // MG-3551: an answer names a track as it was sent or as it is in the song
+    std::vector<std::size_t> addTo;        // the track of each addition
     std::set<StableId> touched;
     for (std::size_t i = 0; i < patch.add.size(); ++i) {
         const auto& a = patch.add[i];
         const std::string path = idx("/patch/add", i);
-        auto it = index.tracksByName.find(a.track);
-        if (a.track.empty() || a.track.size() > kMaxIngestTrackNameBytes || it == index.tracksByName.end())
+        const auto found = names.tracksNamed(a.track);
+        addTo.push_back(found.empty() ? 0 : found.front());
+        if (found.empty())
             is.add("ingest.track", path + "/track", "the track does not exist in the base version");
-        else if (it->second.size() > 1)
+        else if (found.size() > 1)
             is.add("ingest.track", path + "/track", "the track name is ambiguous in the base version");
         checkRanges(is, path, a.pitch, a.start, a.duration, a.velocity);
-        if (a.start >= 0 && a.duration >= 1 && a.start <= kMaxPatchTick && a.duration <= kMaxPatchTick) sc.span(is, path, a.track, a.start, a.duration);
+        if (a.start >= 0 && a.duration >= 1 && a.start <= kMaxPatchTick && a.duration <= kMaxPatchTick)
+            sc.span(is, path, found.empty() ? a.track : base.tracks[found.front()].name, a.start, a.duration);
     }
     for (std::size_t i = 0; i < patch.remove.size(); ++i) {
         const std::string path = idx("/patch/remove", i);
@@ -401,15 +405,15 @@ IngestResult checkNotePatch(const Composition& base, const IngestScope& scope, c
         }
         t.notes = std::move(kept);
     }
-    for (const auto& a : patch.add) {
-        const std::size_t ti = index.tracksByName.find(a.track)->second.front();
+    for (std::size_t i = 0; i < patch.add.size(); ++i) {
+        const auto& a = patch.add[i];
         Note n;
         n.id = cand.allocateId();
         n.pitch = a.pitch;
         n.start = a.start;
         n.duration = a.duration;
         n.velocity = a.velocity;
-        cand.tracks[ti].notes.push_back(n);
+        cand.tracks[addTo[i]].notes.push_back(n);
     }
     for (auto& t : cand.tracks) t.sortEvents();
 
@@ -423,6 +427,7 @@ IngestResult checkNotePatch(const Composition& base, const IngestScope& scope, c
         return q;
     }
     r.patch = patch;
+    for (auto& a : r.patch.add) a.track = names.songName(a.track);
     std::sort(r.patch.remove.begin(), r.patch.remove.end());
     std::stable_sort(r.patch.modify.begin(), r.patch.modify.end(), [](const NoteModify& a, const NoteModify& b) { return a.id < b.id; });
     r.resultHash = notePatchHash(r.patch);
@@ -442,7 +447,7 @@ IngestResult ingestRoleResultJson(const Composition& base, const IngestScope& sc
     const auto& fs = value["findings"].asArray();
     if (fs.size() > kMaxFindings) is.add("ingest.oversized", "/findings", "more than 64 findings");
     const ScopeCheck sc(base, scope);
-    const BaseIndex index(base);
+    const ai::SentTrackNames names(base);
     std::vector<Finding> findings;
     for (std::size_t i = 0; i < fs.size() && i < kMaxFindings; ++i) {
         const auto& f = fs[i];
@@ -454,7 +459,8 @@ IngestResult ingestRoleResultJson(const Composition& base, const IngestScope& sc
         if (x.message.empty() || x.message.size() > kMaxFindingBytes) is.add("ingest.finding", path + "/message", "a finding message has 1..500 bytes");
         if (x.track.size() > kMaxIngestTrackNameBytes) is.add("ingest.finding", path + "/track", "a finding track name has at most 64 bytes");
         if (!sc.barInScope(x.bar)) is.add("ingest.finding", path + "/bar", "the finding points outside the task scope");
-        if (!x.track.empty() && (!index.tracksByName.count(x.track) || !sc.trackInScope(x.track)))
+        const auto found = names.tracksNamed(x.track);
+        if (!x.track.empty() && (found.empty() || !sc.trackInScope(base.tracks[found.front()].name)))
             is.add("ingest.finding", path + "/track", "the finding names a track outside the task scope");
         x.message = cleanText(x.message);
         x.track = cleanText(x.track);
@@ -620,6 +626,8 @@ ToolRunVerdict ingestToolRun(ws::WorkspaceService& song, const ws::Snapshot& bas
         for (auto& i : pr.issues) local.add(i.code, path + i.path, i.message);
         ScopeCheck(base.envelope.score, scope).footprint(local, c.footprint);
         for (const auto& lv : lockViolations(base.envelope.score, cand)) local.add("ingest.lock", path + "/lock:" + lv, "the change alters locked material");
+        for (const auto& lv : heardOtherwiseKeys(base.envelope.score, cand))  // MG-3561
+            local.add("ingest.lock", path + "/lock:" + lv, "the change would let locked bars be heard with another tempo, metre, key or controller value");
         if (env.value().constraints != base.envelope.constraints) local.add("ingest.scope", path, "the candidate changes the song constraints");
         for (auto& i : local.list) is.add(i.code, i.path, i.message);
         c.valid = ok && local.empty();

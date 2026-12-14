@@ -74,7 +74,8 @@ CatalogInfo duplicatesCatalog() {
         "album": {"type": "object"}, "order": {"type": "array", "items": {"type": "string"}},
         "report": {"type": "object", "description": "mg.album.duplicates/1"}, "note": {"type": "string"},
         "tracks": {"type": "array", "description": "one row per album track: its branch and the song version compared (both null without a song)",
-            "items": {"type": "object", "required": ["id", "branch", "song_revision"]}}}})js");
+            "items": {"type": "object", "required": ["id"], "description": "also branch and song_revision, always present: strings, or null without a song",
+                "properties": {"id": {"type": "string"}}}}}})js");
     c.outcomes = {"flagged", "clear", "too_few_songs"};
     c.sideEffect = "read";
     c.examples = {{{"studio", "album", "duplicates", "--project", "{project}", "--json"}, 7, "without an album there is nothing to compare"}};

@@ -7,6 +7,7 @@
 #include <sstream>
 
 #include "midigenesis/analysis/metric_registry.h"
+#include "midigenesis/orchestration/lock_check.h"
 #include "midigenesis/theory/checkers.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/orchestration/state.h"
@@ -115,7 +116,7 @@ std::vector<ConflictRow> conflictRows(const StagedMerge& staged) {
             // MG-3557 amendment 001: only the answers that leave locked music as it is
             if (c.incomingFits) r.options.push_back(ConflictChoice::TakeIncoming);
             if (c.baseFits) r.options.push_back(ConflictChoice::TakeBase);
-            if (c.incomingFits && c.baseFits) r.options.push_back(ConflictChoice::Manual);
+            if (c.incomingFits) r.options.push_back(ConflictChoice::Manual);  // what was typed is checked when it is applied
         }
         rows.push_back(std::move(r));
     }
@@ -137,6 +138,23 @@ bool valueKindMatches(MergeItemKind k, const MergeValue& v) {
         case MergeItemKind::Plan: return false;
     }
     return false;
+}
+}  // namespace
+
+namespace {
+// MG-3559: a note of the other version that came with its whole track and got one more new number is remembered with that one.
+void rememberCopies(StagedMerge& merge, const std::vector<WholeTrackAnswer>& answers, const std::vector<std::pair<StableId, StableId>>& copies) {
+    std::set<StableId> fromIncoming;
+    for (const WholeTrackAnswer& answer : answers)
+        if (answer.value && answer.side == MergeSide::Incoming)
+            for (const Note& n : answer.value->notes) fromIncoming.insert(n.id);
+    for (const auto& [number, copy] : copies) {
+        if (!fromIncoming.count(number)) continue;
+        StableId there = number;  // its number in the other version
+        for (const auto& [from, to] : merge.numbers)
+            if (to == number) there = from;
+        merge.numbers[there] = copy;
+    }
 }
 }  // namespace
 
@@ -221,7 +239,11 @@ Result<StagedMerge> resolveConflicts(const StagedMerge& staged, const std::vecto
         return bad("the answer for note " + std::to_string(wanted.note->id) + " puts it into track '" + name +
                    "', but the answer for that track does not have this note; choose another answer for one of them");
     }
-    for (const auto& pair : placeWholeTracks(result, staged, wholeTracks)) out.renumbered.push_back(pair);
+    const auto copies = placeWholeTracks(result, staged, wholeTracks);
+    out.renumbered = newNumbersIn(result.score, staged);
+    out.renumbered.insert(out.renumbered.end(), copies.begin(), copies.end());
+    rememberCopies(out, wholeTracks, copies);
+    rememberNumbers(result.score, numbersAfterMerge(staged.current.score, staged.incoming.score, out.numbers, out.numbersOf));
     setTrackFacts(result.score, staged, trackAnswers);  // MG-3552, MG-2232
     auto env = envelopeWithScore(staged.current, result.score, "merge with resolved conflicts");
     if (!env.ok()) return env.error();
@@ -233,6 +255,7 @@ Result<StagedMerge> resolveConflicts(const StagedMerge& staged, const std::vecto
     }
     const auto violations = orch::lockViolations(staged.current.score, finalEnv.score);
     if (!violations.empty()) return Error{"ws.merge.locked", "the choices would change locked material: " + violations.front()};
+    if (auto st = orch::checkHeardAsBefore(staged.current.score, finalEnv.score); !st.ok()) return Error{"ws.merge.locked", st.error().message};  // MG-3561
     out.proposed = std::move(finalEnv);
     out.conflicts.clear();
     for (const auto& r : resolutions) out.resolved.push_back(r.key + "=" + std::string(conflictChoiceName(r.choice)));

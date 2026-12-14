@@ -144,7 +144,9 @@ In a song workspace every change is a version, and nothing is ever deleted from 
   pending work.
 - **Edit > Merge from branch...** picks the branch and what to merge (for example only the active track, or a bar
   range). Where both branches changed the same thing, you choose Keep current, Take incoming, Take base or a manual
-  value. The result is one version with both branches as parents; locks are respected.
+  value. The result is one version with both branches as parents; locks are respected. Two answers that are fine alone
+  but would change locked music together are refused; then nothing is changed, and you choose again. Tracks and notes
+  that were added in both branches are all kept; a new track that shares its MIDI channel with one moves to a free channel.
 - **Edit > Restore version...** shows what would change, then adds the chosen version again as a new version; undo
   returns to the state before the restore.
 - **Edit > Search history...** (<kbd>Ctrl+Alt+H</kbd>) filters versions by author, assistant role, provider, model,
@@ -199,7 +201,8 @@ score, not judgements of how it sounds.
 ## Export
 
 **File > Guided export...** writes the full song MIDI, one MIDI file per track, stem metadata and audio previews; it
-lists every file first and never changes the song. Tick **No program changes** when the sounds are chosen in the DAW.
+lists every file first and never changes the song. Tick **No program changes** when the sounds are chosen in the DAW, and **One folder of clips per section** for one MIDI file per
+track and section (greyed out when the song has no sections).
 
 **File > Export production MIDI...** writes a folder ready to drag into a DAW: the song as `<name>.mid`, one file per
 track under `stems/`, `stems.json` with the stem metadata, and `daw_import_checklist.md`, a DAW import checklist with

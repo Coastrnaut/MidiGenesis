@@ -243,8 +243,10 @@ StudioShell::StudioShell(MainWindow* window) : QObject(window), w_(window) {
     connect(w_->document(), &StudioDocument::projectOpened, this, [this] {
         recordRecentSong();  // MG-586: the start screen's recent songs
         viewReady_ = false;
+        showAllTracks();  // the project's own saved view follows
         if (restored_) (void)restoreViewSession();  // later opens; the first one runs after restoreState()
     });
+    connect(w_->document(), &StudioDocument::songLoaded, this, &StudioShell::showAllTracks);
     if (roll_) connect(roll_, &LayeredRollWidget::viewportChanged, this, [this] { scheduleViewSave(); });
     if (auto* insp = w_->findChild<QDockWidget*>(QStringLiteral("dockInspector")))
         connect(insp, &QDockWidget::visibilityChanged, this, [this] { scheduleViewSave(); });
@@ -1867,6 +1869,14 @@ std::vector<AuxWindow*> StudioShell::auxWindows(shell::AuxKind kind) const {
 
 void StudioShell::scheduleViewSave() {
     if (viewReady_ && !viewRestoring_ && viewSave_) viewSave_->start();
+}
+
+// MG-1562: another song is shown. Tracks are numbered anew in every song, so the layers start again: all tracks visible,
+// the first one active, no colours of the last song.
+void StudioShell::showAllTracks() {
+    auto fresh = roll::TrackLayerModel::fromSong(w_->document()->comp());
+    layers_ = fresh.ok() ? std::move(fresh).take() : roll::TrackLayerModel{};
+    if (trackManager_) trackManager_->refresh();  // passes the layers on to the piano roll and the timelines
 }
 
 QString StudioShell::legacyViewKey() const {

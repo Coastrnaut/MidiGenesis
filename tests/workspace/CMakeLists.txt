@@ -85,6 +85,14 @@ target_link_libraries(section_lock_notes_check PRIVATE mg_core)
 mg_apply_flags(section_lock_notes_check)
 add_test(NAME core.section_lock_notes COMMAND mg_core_tests section_lock_notes_check)
 set_tests_properties(core.section_lock_notes PROPERTIES PASS_REGULAR_EXPRESSION "section_lock_notes_check: OK")
+# MG-3561: locked bars are heard as before in the song workspace; the place of a section. Written and compiled, not run.
+foreach(_check locked_bars_workspace section_place)
+    mg_test_program(mg_core_tests ${_check}_check core_standalone/${_check}_check.cpp)
+    target_link_libraries(${_check}_check PRIVATE mg_core)
+    mg_apply_flags(${_check}_check)
+    add_test(NAME core.${_check} COMMAND mg_core_tests ${_check}_check)
+    set_tests_properties(core.${_check} PROPERTIES PASS_REGULAR_EXPRESSION "${_check}_check: OK")
+endforeach()
 # MG-655 (R6-029): Qt-free note-level section locks on the commit and merge paths, and declared commit scope (every preset
 # incl. core-only).
 foreach(_r6 IN ITEMS section_lock_notes declared_scope)

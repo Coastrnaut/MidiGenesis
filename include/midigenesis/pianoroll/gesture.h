@@ -73,7 +73,10 @@ public:
     const EditScope& scope() const { return scope_; }
     const std::vector<NoteTarget>& selection() const { return selection_; }  // ascending note ID
     std::vector<StableId> selectedIds() const;
-    // Drops selected notes that no longer exist, moved to another track or left the scope.
+    // MG-1503: the pitch rows that the view shows (Viewport::rows). A note without a row cannot be selected; selected ones
+    // and the note cursor are dropped. Returns true when that changed the selection. `scene` may be null (no song).
+    bool setShownRows(const Scene* scene, const std::vector<int>& rows);
+    // Drops selected notes that no longer exist, moved to another track, left the scope or have no row in the view.
     void syncSelection(const Scene& scene);
 
     GestureResult press(const Scene& scene, const LayerOrder& order, const Viewport& vp, std::int64_t x, std::int64_t y,
@@ -95,7 +98,7 @@ public:
     GestureResult resizeEdge(const Scene& scene, Edge edge, int steps);
     GestureResult deleteSelection();
     // MG-414 keyboard paths: each call yields at most one edit (clamped like drags); None when it would change nothing.
-    GestureResult selectAll(const Scene& scene);                // every unlocked note of the scope's tracks
+    GestureResult selectAll(const Scene& scene);                // every unlocked note of the scope's tracks that has a row
     GestureResult nudge(const Scene& scene, Tick deltaTick, int deltaPitch);
     GestureResult changeVelocity(const Scene& scene, int deltaVelocity);
 
@@ -163,15 +166,15 @@ public:
     bool dragging() const { return state_ == State::Dragging; }
     const DragPreview& preview() const { return preview_; }
     StableId pressedNote() const { return pressNote_; }  // MG-1560: the note the drag started on
-    void forgetSong() {  // another song was opened: its time range and last length mean nothing there
-        timeRange_ = {};
-        lastLength_ = 0;
-    }
+    // Another song was opened. Notes are numbered anew in every song, so nothing that was chosen by number may stay: the
+    // selection, the cursor, a held gesture, the time range and the last length go. True when notes were selected.
+    bool forgetSong();
 
 private:
     enum class State : std::uint8_t { Idle, Pressed, Dragging, Marquee, Drawing };
     State state_ = State::Idle;
     EditScope scope_;
+    std::vector<int> rows_;  // MG-1503; empty = all pitches are shown
     std::vector<NoteTarget> selection_;
     std::vector<NoteTarget> preSelection_;  // MG-421: selection before the current note press (restored on cancel)
     bool constrain_ = false;

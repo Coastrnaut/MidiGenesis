@@ -876,7 +876,7 @@ void MainWindow::buildMenus() {
     });
     act(gen, tr("&Regenerate selection"), "actionRegenerate", QKeySequence(Qt::CTRL | Qt::Key_R), [this] {
         auto st = regenerateSelection(static_cast<std::uint64_t>(QDateTime::currentMSecsSinceEpoch()));
-        statusBar()->showMessage(st ? tr("Selection regenerated") : QString::fromStdString(st.error().message));
+        if (!st) statusBar()->showMessage(QString::fromStdString(st.error().message));  // success: the proposal text is shown
     });
     act(gen, tr("Make &variations"), "actionMakeVariations", QKeySequence(), [this] {
         auto st = makeVariations(static_cast<std::uint64_t>(QDateTime::currentMSecsSinceEpoch()));
@@ -906,7 +906,7 @@ void MainWindow::buildMenus() {
             if (!ok) return;
         }
         auto st = generateFromExtension(id);
-        statusBar()->showMessage(st ? tr("Generated into the selection with extension %1").arg(id) : QString::fromStdString(st.error().message));
+        if (!st) statusBar()->showMessage(QString::fromStdString(st.error().message));  // success: the proposal text is shown
     });
     // MG-401: command palette (both shells): every window command by name or music term; unavailable ones never run.
     // MG-389: what the history stores, the storage budget and explicit removal of unwanted assistant candidates.
@@ -1914,38 +1914,90 @@ Status MainWindow::generateFromExtension(const QString& id) {
     auto notes = extHost_.generate(id, a, b, low, std::min(high, 127));
     if (!notes) return notes.error();
     if (notes.value().empty()) return Status::fail("extension.empty", "the extension returned no valid notes for this range");
-    QString err;
-    bool ok = doc_->apply(tr("Extension %1 into selection").arg(id), [&](Composition& c) {
-        Track* t = nullptr;
-        for (auto& x : c.tracks) if (x.id == trackId) t = &x;
-        if (!t) return Status::fail("ui.no_track", "track not found");
-        if (t->locked) return Status::fail("ui.locked", "the selected track is locked");
-        // unlocked notes starting in the range are replaced; locked notes are kept
-        std::erase_if(t->notes, [&](const Note& n) { return !n.locked && n.start >= a && n.start < b; });
-        for (Note n : notes.value()) { n.id = c.allocateId(); t->notes.push_back(n); }
-        std::stable_sort(t->notes.begin(), t->notes.end(), [](const Note& x, const Note& y) { return x.start < y.start; });
-        return okStatus();
-    }, &err);
-    return ok ? okStatus() : Status::fail("ui.extension", err.toStdString());
+    // MG-3575: the extension's notes go beside the track's notes on a copy; nothing is erased and nothing is written
+    // until the person accepts the proposal.
+    return keepSelectionProposal(edit::proposeExtensionInsert(doc_->comp(), doc_->revisionToken().toStdString(), trackId, a, b, notes.value()),
+                                 tr("Extension %1 into selection").arg(id));
 }
 
 Status MainWindow::regenerateSelection(std::uint64_t seed) {
     Tick a = timeline_->selectionStart(), b = timeline_->selectionEnd();
     if (b <= a) return Status::fail("ui.no_selection", "select a bar range in the timeline first");
     if (!roll_->track()) return Status::fail("ui.no_track", "select a track first");
-    const auto& tm = doc_->comp().timeMap;
-    edit::RegenSpec spec;
-    spec.tracks = {roll_->track()};
-    spec.startBar = tm.tickToBar(a).bar;
-    auto eb = tm.tickToBar(b);
-    spec.endBar = eb.bar + (eb.tickInBar > 0 ? 1 : 0);
-    spec.seed = seed;
+    // MG-3575: the engine works on a copy; only notes that start inside the exact selection may change.
+    const QString token = doc_->revisionToken();  // first: a waiting edit becomes part of the base
+    auto p = edit::proposeSelectionRegeneration(doc_->comp(), token.toStdString(), roll_->track(), a, b, seed);
+    QString label;
+    if (p) label = tr("Regenerate selection (bars %1-%2 read)").arg(p.value().readStartBar + 1).arg(p.value().readEndBar);
+    return keepSelectionProposal(std::move(p), label);
+}
+
+Status MainWindow::keepSelectionProposal(Result<edit::SelectionProposal> p, const QString& label) {
+    if (!p) return p.error();
+    selectionProposal_ = std::move(p.value());  // replaces a pending one
+    selectionProposalLabel_ = label;
+    showSelectionProposalBar();
+    statusBar()->showMessage(selectionProposalText());
+    return okStatus();
+}
+
+// MG-3575: Accept and Discard sit in the status bar while a proposal waits (buttons, not menu actions, so the action
+// catalogues of other lanes stay as they are; the lead may promote them to menu actions).
+void MainWindow::showSelectionProposalBar() {
+    if (!proposalBar_) {
+        proposalBar_ = new QWidget(this);
+        proposalBar_->setObjectName("selectionProposalBar");
+        auto* lay = new QHBoxLayout(proposalBar_);
+        lay->setContentsMargins(0, 0, 0, 0);
+        auto* accept = new QPushButton(tr("Accept proposal"), proposalBar_);
+        accept->setObjectName("acceptSelectionProposal");
+        accept->setAccessibleName(tr("Accept the selection proposal"));
+        auto* discard = new QPushButton(tr("Discard proposal"), proposalBar_);
+        discard->setObjectName("discardSelectionProposal");
+        discard->setAccessibleName(tr("Discard the selection proposal"));
+        lay->addWidget(accept);
+        lay->addWidget(discard);
+        connect(accept, &QPushButton::clicked, this, [this] {
+            auto st = acceptSelectionProposal();
+            statusBar()->showMessage(st ? tr("Proposal accepted") : QString::fromStdString(st.error().message));
+        });
+        connect(discard, &QPushButton::clicked, this, [this] {
+            discardSelectionProposal();
+            statusBar()->showMessage(tr("Proposal discarded; the song is unchanged"));
+        });
+        statusBar()->addPermanentWidget(proposalBar_);
+    }
+    proposalBar_->setVisible(selectionProposal_.has_value());
+}
+
+QString MainWindow::selectionProposalText() const {
+    if (!selectionProposal_) return QString();
+    return QString::fromStdString(edit::selectionProposalText(selectionProposal_->proposal.base, *selectionProposal_));
+}
+
+Status MainWindow::acceptSelectionProposal() {
+    if (!selectionProposal_) return Status::fail("selection.no_proposal", "there is no proposal to accept; select a range and make one first");
+    const edit::SelectionProposal sp = std::move(*selectionProposal_);
+    selectionProposal_.reset();  // accepted or refused, a proposal is used once
+    showSelectionProposalBar();
+    const QString base = QString::fromStdString(sp.proposal.baseToken);
+    const auto stale = [] {
+        return Status::fail("selection.stale", "the song changed after this proposal was made; nothing was changed. Make a new proposal.");
+    };
+    if (doc_->revisionToken() != base) return stale();
     QString err;
-    bool ok = doc_->apply(tr("Regenerate bars %1-%2").arg(spec.startBar + 1).arg(spec.endBar), [&](Composition& c) {
-        auto r = edit::regenerateRegion(c, spec);
-        return r ? okStatus() : Status(r.error());
-    }, &err);
-    return ok ? okStatus() : Status::fail("ui.regen", err.toStdString());
+    if (!doc_->approve(sp.proposal.result, base, selectionProposalLabel_, &err)) {
+        if (doc_->lastErrorCode() == QStringLiteral("ws.service.stale")) return stale();
+        return Status::fail(doc_->lastErrorCode().isEmpty() ? "selection.refused" : doc_->lastErrorCode().toStdString(),
+                            err.toStdString() + "; nothing was changed");
+    }
+    return okStatus();
+}
+
+void MainWindow::discardSelectionProposal() {
+    selectionProposal_.reset();
+    selectionProposalLabel_.clear();
+    showSelectionProposalBar();
 }
 
 QString MainWindow::exportArchive(const QString& target) {

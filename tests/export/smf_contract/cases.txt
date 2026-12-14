@@ -50,6 +50,8 @@ timebase_planted timebase_ac04 timebase_meter_bar.txt
 #     every clip file), the production oracle passes on the v3 pack, the checklist lists the clip and the policy
 #   clips_invalid <label> <request>...: the clips_basic case refused, line <label> of expected/clips_invalid.txt
 #   clips_none <case>: song and stems byte-identical with and without clips, version 3 and an empty clips array
+#   clips_bytes <case> <request> <file>=<sha256>...: every file of the clip has the bytes that a program of 2026-12-12,
+#   before MG-3481, wrote (clips that start without bend and pressure)
 #   clips_planted <case> <request> <file>: a wrong expectation in planted/ that the check must reject
 #   a request is NAME:START:BARS (1-based start bar) or NAME:@section
 clips clips_basic chorus:@chorus
@@ -62,6 +64,8 @@ clips_invalid end d:10:8
 clips_invalid section e:@bridge
 clips_invalid duplicate dup:1:2 dup:3:2
 clips_none clips_basic
+clips_bytes clips_basic chorus:@chorus 01-Keys.mid=f6a96816a62d2a85a57acc920b0445066c6a796192c49b39a6b95f301d21d3ee 03-Drums.mid=3846619841503d9288467b14c5689bdd7b6e47476d72447a4bd0634e7df3e7a1
+clips_bytes clips_timebase tb:5:2 01-Lead.mid=f93f0347eef60860ab6303c5dddf9f0347698b2a70b9e16dda6634680011b7a3
 clips_planted clips_basic chorus:@chorus clips_tail_not_cut.txt
 clips_planted clips_basic chorus:@chorus clips_pickup_written.txt
 clips_planted clips_basic chorus:@chorus clips_wrong_length.txt

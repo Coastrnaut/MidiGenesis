@@ -1,0 +1,207 @@
+// MG-3571: the builder's Standard MIDI writer (kit.Song.save) and the conversion of a built MG Chart song to the one
+// editable score (mg::Composition). Qt-free, no I/O.
+#include <algorithm>
+#include <map>
+#include <tuple>
+#include <utility>
+
+#include "midigenesis/core/lanes.h"
+#include "midigenesis/mgl/chart.h"
+
+namespace mg::chart {
+
+namespace {
+
+constexpr int kPpq = 480;
+constexpr int kTail = 1920;
+
+void var(std::vector<std::uint8_t>& out, std::uint32_t n) {
+    std::uint8_t buf[5];
+    int k = 0;
+    buf[k++] = static_cast<std::uint8_t>(n & 127);
+    while ((n >>= 7) != 0) buf[k++] = static_cast<std::uint8_t>((n & 127) | 128);
+    while (k > 0) out.push_back(buf[--k]);
+}
+
+std::vector<std::uint8_t> meta(int kind, const std::vector<std::uint8_t>& data) {
+    std::vector<std::uint8_t> out = {0xFF, static_cast<std::uint8_t>(kind)};
+    var(out, static_cast<std::uint32_t>(data.size()));
+    out.insert(out.end(), data.begin(), data.end());
+    return out;
+}
+std::vector<std::uint8_t> bytesOf(const std::string& s) { return std::vector<std::uint8_t>(s.begin(), s.end()); }
+
+struct Ev {
+    int tick, prio;
+    std::vector<std::uint8_t> bytes;
+};
+
+void be32(std::vector<std::uint8_t>& out, std::uint32_t v) {
+    for (int s = 24; s >= 0; s -= 8) out.push_back(static_cast<std::uint8_t>(v >> s));
+}
+
+void chunk(std::vector<std::uint8_t>& file, std::vector<Ev> events) {
+    std::stable_sort(events.begin(), events.end(), [](const Ev& a, const Ev& b) { return std::tie(a.tick, a.prio) < std::tie(b.tick, b.prio); });
+    std::vector<std::uint8_t> data;
+    int last = 0;
+    for (const auto& e : events) {
+        var(data, static_cast<std::uint32_t>(e.tick - last));
+        data.insert(data.end(), e.bytes.begin(), e.bytes.end());
+        last = e.tick;
+    }
+    file.insert(file.end(), {'M', 'T', 'r', 'k'});
+    be32(file, static_cast<std::uint32_t>(data.size()));
+    file.insert(file.end(), data.begin(), data.end());
+}
+
+struct Sounding {  // one note after the writer's same-pitch trim
+    int start, length, pitch, vel;
+    std::string eventId, useId;
+};
+
+// kit.Song.save's note pass: notes sorted, grouped by pitch in first-appearance order, each ending 4 ticks before the
+// next of the same pitch, notes under 5 ticks left out.
+std::vector<std::vector<Sounding>> soundingGroups(const BuiltLane& lane) {
+    std::vector<const BuiltNote*> sorted;
+    for (const auto& n : lane.notes) sorted.push_back(&n);
+    std::stable_sort(sorted.begin(), sorted.end(), [](const BuiltNote* a, const BuiltNote* b) {
+        return std::tie(a->start, a->length, a->pitch, a->vel) < std::tie(b->start, b->length, b->pitch, b->vel);
+    });
+    std::vector<int> order;
+    std::map<int, std::vector<const BuiltNote*>> by;
+    for (const auto* n : sorted) {
+        if (!by.count(n->pitch)) order.push_back(n->pitch);
+        by[n->pitch].push_back(n);
+    }
+    std::vector<std::vector<Sounding>> out;
+    for (int k : order) {
+        const auto& ns = by[k];
+        std::vector<Sounding> group;
+        for (std::size_t i = 0; i < ns.size(); ++i) {
+            int d = ns[i]->length;
+            if (i + 1 < ns.size()) d = std::min(d, ns[i + 1]->start - ns[i]->start - 4);
+            if (d < 5) continue;
+            group.push_back({ns[i]->start, d, k, ns[i]->vel, ns[i]->eventId, ns[i]->useId});
+        }
+        out.push_back(std::move(group));
+    }
+    return out;
+}
+
+}  // namespace
+
+std::vector<std::uint8_t> writeSmf(const BuiltSong& song) {
+    if (!song.written) return {};
+    const int end = song.now + kTail;
+    std::vector<std::uint8_t> tracks;
+    std::vector<Ev> head = {{0, 0, meta(3, bytesOf(song.title))}, {0, 0, meta(1, bytesOf(song.credit))}};
+    for (const auto& m : song.meta) head.push_back({m.tick, 0, meta(m.kind, m.data)});
+    head.push_back({end, 9, meta(0x2F, {})});
+    chunk(tracks, std::move(head));
+    for (const auto& lane : song.lanes) {
+        std::vector<Ev> ev = {{0, 0, meta(3, bytesOf(lane.info.trackName))}};
+        for (const auto& e : lane.events) ev.push_back({e.tick, 1, e.bytes});
+        const auto ch = static_cast<std::uint8_t>(lane.info.channel);
+        for (const auto& group : soundingGroups(lane))
+            for (const auto& n : group) {
+                ev.push_back({n.start, 3, {static_cast<std::uint8_t>(0x90 | ch), static_cast<std::uint8_t>(n.pitch), static_cast<std::uint8_t>(n.vel)}});
+                ev.push_back({n.start + n.length, 2, {static_cast<std::uint8_t>(0x80 | ch), static_cast<std::uint8_t>(n.pitch), 0}});
+            }
+        ev.push_back({end, 9, meta(0x2F, {})});
+        chunk(tracks, std::move(ev));
+    }
+    std::vector<std::uint8_t> file = {'M', 'T', 'h', 'd', 0, 0, 0, 6, 0, 1};
+    const auto count = static_cast<std::uint16_t>(song.lanes.size() + 1);
+    file.push_back(static_cast<std::uint8_t>(count >> 8));
+    file.push_back(static_cast<std::uint8_t>(count));
+    file.push_back(static_cast<std::uint8_t>(kPpq >> 8));
+    file.push_back(static_cast<std::uint8_t>(kPpq & 0xFF));
+    file.insert(file.end(), tracks.begin(), tracks.end());
+    return file;
+}
+
+Composition toComposition(const BuiltSong& song, const ChartDocument& doc) {
+    Composition c;
+    c.title = song.title;
+    c.seed = static_cast<std::uint64_t>(doc.seed < 0 ? -doc.seed : doc.seed);
+    c.metadata["mgchart.dialect"] = dialectName(doc.dialect);
+    c.metadata["mgchart.timing"] = kTimingRules;
+    c.metadata["mgchart.credit"] = song.credit;
+    std::vector<mg::TempoChange> tempos;
+    std::vector<MeterChange> meters;
+    int bar = 0;
+    for (const auto& s : doc.sections) {
+        mg::Section sec;
+        sec.label = s.name;
+        sec.type = "custom";
+        sec.startBar = bar;
+        sec.bars = s.bars;
+        c.sections.push_back(sec);
+        for (int i = 0; i < s.bars; ++i) {
+            const Metre& m = s.metres[static_cast<std::size_t>(i)];
+            if (meters.empty() || meters.back().numerator != m.num || meters.back().denominator != m.den)
+                meters.push_back({bar + i, m.num, m.den});
+        }
+        bar += s.bars;
+    }
+    for (const auto& m : song.meta)
+        if (m.kind == 0x51 && m.data.size() == 3) {
+            const std::uint32_t us = (static_cast<std::uint32_t>(m.data[0]) << 16) | (static_cast<std::uint32_t>(m.data[1]) << 8) | m.data[2];
+            if (!tempos.empty() && tempos.back().tick == m.tick) tempos.back().microsPerQuarter = us;  // the later one counts
+            else tempos.push_back({m.tick, us});
+        }
+    if (meters.empty()) meters.push_back({0, doc.metre.num, doc.metre.den});
+    c.timeMap.setTempos(tempos);
+    c.timeMap.setMeters(meters);
+    // Lane seam (MG-3580..3584): every chart lane is declared through core/lanes.h, so each gets a stable lane ID and
+    // empty lanes are kept. More lanes than one layout allows (never in the two dialects) fall back to plain tracks.
+    std::vector<LaneSpec> specs;
+    for (const auto& lane : song.lanes)
+        specs.push_back({lane.info.trackName, lane.info.channel == 9 ? TrackRole::Drums : TrackRole::Other, 0});
+    const bool declared = declareLanes(c, specs).ok();
+    for (std::size_t li = 0; li < song.lanes.size(); ++li) {
+        const auto& lane = song.lanes[li];
+        Track fresh;
+        Track& t = declared ? c.tracks[li] : fresh;
+        if (!declared) {
+            t.id = c.allocateId();
+            t.name = lane.info.trackName;
+            t.role = lane.info.channel == 9 ? TrackRole::Drums : TrackRole::Other;
+        }
+        t.channel = lane.info.channel;
+        t.sourceChannel = lane.info.channel;
+        t.engine = "mgchart";
+        for (const auto& group : soundingGroups(lane))
+            for (const auto& n : group) {
+                Note note;
+                note.id = c.allocateId();
+                note.start = n.start;
+                note.duration = n.length;
+                note.pitch = n.pitch;
+                note.velocity = n.vel;
+                note.motifId = n.eventId.empty() ? "chart:derived" : "chart:" + n.eventId + "@" + n.useId;
+                t.notes.push_back(std::move(note));
+            }
+        for (const auto& e : lane.events) {
+            if (e.bytes.size() != 3) continue;
+            if ((e.bytes[0] & 0xF0) == 0xB0) t.controls.push_back({e.tick, ControlType::ControlChange, e.bytes[1], e.bytes[2]});
+            else if ((e.bytes[0] & 0xF0) == 0xE0)
+                t.controls.push_back({e.tick, ControlType::PitchBend, 0, (e.bytes[1] | (e.bytes[2] << 7)) - 8192});
+        }
+        t.sortEvents();
+        if (!declared) c.tracks.push_back(std::move(t));
+    }
+    return c;
+}
+
+Result<CompileOutput> compileChart(std::string_view text, Dialect dialect, const ExpandOptions& options) {
+    CompileOutput out;
+    out.doc = readChart(text, dialect);
+    auto built = expandChart(out.doc, options);
+    if (!built) return built.error();
+    out.song = std::move(built).take();
+    out.smf = writeSmf(out.song);
+    return out;
+}
+
+}  // namespace mg::chart

@@ -350,8 +350,11 @@ void selfTest(Cases& c, const Context& ctx) {
         {"doc-deleted-script", kDawDoc, "cmake/owner/reaper_import.cmake", "cmake/owner/reaper_import.cmake (was run_reaper_import.ps1)",
          "daw-compatibility.md names the deleted scripts/daw/run_reaper_import.ps1"},
     };
+    // The no-dry-run case removes every "DRY RUN OK" line (reaper_import has one per path since MG-1392), as does the
+    // owner-doc case for its file name.
     for (const auto& b : bads) {
-        const std::string mutated = replaceOnce(normalise(base[b.file]), b.from, b.to, b.file == kOwnerDoc);
+        const std::string mutated = replaceOnce(normalise(base[b.file]), b.from, b.to,
+                                                  b.file == kOwnerDoc || std::string(b.name) == "no-dry-run");
         if (mutated == normalise(base[b.file])) {
             c.expect(std::string(b.name) + "-applies", false, "planted change did not apply: " + b.from);
             continue;
