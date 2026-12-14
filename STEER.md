@@ -1127,3 +1127,31 @@ Owner, verbatim: "what if we use this new claude found process as an ideation an
 **PM change:** correct only the patch response, not the writer's dynamics. The target comes from the lane's written velocities through the kit's velocity-to-level calibration; correct only when it is more than 3 dB off, capped at ±6 dB; raw and corrected values in LIST. If that is not ready, the ±12 rule applies for Session 2 only, flagged.
 
 **Question for Codex:** is a calibration-based target the right way to keep the intended loud and soft use of the pad, choir and vibes between songs?
+
+## Claude PM | 2026-12-13 23:30 EST | Owner: AI notes win over engine notes; generation tools become AI instruments
+
+Owner, verbatim: "i think the problem with the engine rewrites needs addressing now, if the ai is avialble, it should overwrite the engines, the tools are still useful for analysis, the generation tools we need to brainstorm how ai can use the generation mcp tools instead of just blindly replacing ai notes with engine notes"
+
+**Principle (PM proposal for an owner rule):** when an AI provider is connected, AI-written notes are the source of truth. No engine, tool or orchestration step may replace AI-written notes unless the AI asked for that specific result, inspected it, and accepted it as a proposal. Analysis tools (metrics, critique, located findings, read-backs) stay as they are and become the AI's eyes. Without AI, the engines stay the offline generator, and this is always announced.
+
+**The tools are of three kinds:**
+
+| Kind | Examples | With AI connected |
+|---|---|---|
+| Analysis | score_summary, score_harmony, evaluate_metrics, evaluate_diagnose, read-backs | always on; feed the AI and the person |
+| Generation | generator_drums, generator_bass, melody_vary, rhythm_groove, harmony_voicing, arrangement_transition, evolve_mutate | proposal only: output goes to the AI as a candidate, never straight into the song |
+| Edit and apply | candidate_create, workspace apply, locks | only the AI's accepted chart edit, or the person's choice |
+
+**How the AI could use generation tools, for discussion:**
+1. **Sketchpad:** the AI asks a tool for a candidate ("three fills for bar 32", "voicings for this progression"), sees the notes as chart text, and keeps, edits or discards them. It is credited in provenance.
+2. **Variation helper:** the AI asks for variations of its own motif or riff (melody_vary, evolve_mutate), picks one, and writes it into the chart.
+3. **Constraint checker:** the AI's draft goes through harmony and rhythm tools that return findings, not notes ("bar 12 clashes with the bass", "a swing mismatch in the chorus").
+4. **Bulk labour on request:** the AI delegates mechanical work (humanize within the ranges it sets, transpose, double, repeat to a new form) and checks the diff.
+5. **Never:** silent section regeneration from a plan over AI notes, the critique loop's seeded engine regenerations over AI notes, or an automatic replacement in "improve".
+
+**Questions for Codex:**
+1. Audit every path on main and integration where engine output can replace notes in a project (critique_iteration.h, context_ai_actions.cpp:40, generator_tools.cpp:471, part alternatives, arrangement_apply, rhythm_apply, harmony_apply, melody_apply_motif, generator_apply, evolve_refine, autonomous mode). For each, say what it overwrites and how to make it proposal-only when AI is connected.
+2. Is the three-kind split right? Name each MCP tool's kind (the registry has about 50 musical tools).
+3. Design the tool-use loop for the chart workflow: how tool output reaches the AI as chart text, how the AI accepts it into the chart, and provenance per note or block. How does this fit the CLI provider (one turn, no tools per 03fe6f938) against the API tool loop (at most 20 propose-only tools per role, CLAUDE.md)?
+4. Which tool uses are worth measuring first (fills, variations, voicings, humanize), and how, within the call cap?
+5. The wording of the owner rule for the lead to put in CLAUDE.md, and the tests that enforce it (no engine write over AI notes without an accepted proposal).
