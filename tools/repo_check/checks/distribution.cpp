@@ -1156,7 +1156,12 @@ std::vector<ReleaseCase> cases() {
                      fixture(dir, repo);
                      manifest(dir, package(dir));
                      py::Value d = claimsOf(dir);
-                     firstVerified(d)->set("evidence", py::Value::array({rel::str(".autonomy/evidence/MG-000/absent.log")}));
+                     // Added beside the claim's other evidence, so that only the missing file is the problem (a
+                     // package claim such as DC-01 still cites a file that shows what the package holds).
+                     py::Value* c = firstVerified(d);
+                     auto ev = list(field(*c, "evidence"));
+                     ev.push_back(rel::str(".autonomy/evidence/MG-000/absent.log"));
+                     c->set("evidence", py::Value::array(ev));
                      writeClaims(dir, d);
                  },
                  withRoot({"--manifest", "{dir}/manifest.json"}), 1,

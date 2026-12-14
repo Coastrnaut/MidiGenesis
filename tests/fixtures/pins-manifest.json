@@ -1054,6 +1054,81 @@
       "glob": "tests/r6/e*/test_e*.cpp",
       "class": "determinism",
       "why": "MG-976..978 (Round 7 HD/HE) block 8 of the converted entry programs: the sha256 of the LF form of scripts/experiments/frozen.json (check ENN-B8), so a registration change fails before any run of record; frozen.json may never change in place, a new registration needs a new pin with a reason"
+    },
+    {
+      "glob": "tests/fixtures/lab/cycles/*/report.json",
+      "class": "input",
+      "why": "Lab cycle reports (research lab records copied as test fixtures): the sha256 values are provenance of the cycle inputs and outputs they report, inputs of the lab checks, not an output pin of this repository (lead ruling 252: lab pins are input)"
+    },
+    {
+      "glob": "tests/fixtures/lab/promoted.json",
+      "class": "input",
+      "why": "Lab promotion record (research lab record copied as a fixture): sha256 values are provenance of the promoted entries, inputs of the lab checks, not an output pin (lead ruling 252: lab pins are input)"
+    },
+    {
+      "glob": "tests/cli/studio/critique/critique_s5a_check.cpp",
+      "class": "input",
+      "why": "kRequestSha: a planted stand-in (5f repeated) for a sent request body's hash, input of the critique S5a refusal cases, not a pin"
+    },
+    {
+      "glob": "tests/cli/studio_album_links.cmake",
+      "class": "input",
+      "why": "an a9-<64 zeros> album revision token that no album has, input of the album links refusal case, not a pin (as in r6_album_duplicates.cmake)"
+    },
+    {
+      "glob": "tests/cmake/song_index_test.cmake",
+      "class": "determinism",
+      "why": "SHA-256 known-answer vectors (sha256 of 'abc' and of the empty string, FIPS 180-2): the song index hashing must reproduce them byte for byte; they never change"
+    },
+    {
+      "glob": "tests/cmake/x1_census.cmake",
+      "class": "determinism",
+      "why": "MG-1118 BRIEFS_SHA256: pin of tests/fixtures/x1_census/briefs.json, recomputed by the script before any command runs; a changed brief file needs a new pin with a reason"
+    },
+    {
+      "glob": "tests/export/smf_contract/cases.txt",
+      "class": "determinism",
+      "why": "SMF contract clip cases: SHA-256 of the exported clip bytes, recomputed by the SMF contract test; the MIDI writer must keep these bytes (a change adds a new case version)"
+    },
+    {
+      "glob": "tests/fixtures/chart/expected.tsv",
+      "class": "determinism",
+      "why": "MG-3570..3574 delivered MIDI SHA-256 of each chart fixture, recomputed by tests/mgl/chart_expand_check.cpp from the expansion; the fixtures must rebuild to the delivered bytes"
+    },
+    {
+      "glob": "tests/fixtures/r6_corpus_census/x8-results.md",
+      "class": "input",
+      "why": "copy of the research X8 results record: the binary SHA-256 values are provenance of the recorded run, inputs of the corpus census check, not an output pin"
+    },
+    {
+      "glob": "tests/r6/corpus/corpus_census_check.cpp",
+      "class": "determinism",
+      "why": "kX8Sha256: pin of the x8-results.md fixture copy (f84b7340b), recomputed by the corpus census check before it reads the copy"
+    },
+    {
+      "glob": "tests/fixtures/style-bands/literature/C1?.json",
+      "class": "input",
+      "why": "copies of research's literature records C13, C15 and C16 (docs/lab/paper/evidence/literature at a1369a447): their cache_sha256 values are provenance of the cited sources, inputs of governance.r6_style_band_sources, not an output pin"
+    },
+    {
+      "glob": "tests/fixtures/style-bands/literature/pins.json",
+      "class": "determinism",
+      "why": "pins of the three literature record copies (name, commit, sha256), recomputed from the copies by governance.r6_style_band_sources; a new copy adds a new pin"
+    },
+    {
+      "glob": "tests/governance/repo_structure/python_exceptions.tsv",
+      "class": "determinism",
+      "why": "MG-1084 sha256 of the bytes of each historical Python file kept for the record, recomputed by mg_repo_check python-policy; historical files never change in place"
+    },
+    {
+      "glob": "tests/r6/r7/repro_harness.cpp",
+      "class": "determinism",
+      "why": "kRulesSha: the pinned MG-1115 rules hash; the harness recomputes sha256 of the rules command output (RT-070) and of the written document"
+    },
+    {
+      "glob": "tests/resources/generated/*",
+      "class": "input",
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
     }
   ],
   "files": [
@@ -1338,6 +1413,12 @@
       "why": "MG-895: studio analyze report bytes (baseline and --all) and legacy midigenesis analyze output, taken from the build before MG-895; must stay byte-exact without --composite"
     },
     {
+      "path": "tests/cli/studio/critique/critique_s5a_check.cpp",
+      "class": "input",
+      "count": 1,
+      "why": "kRequestSha: a planted stand-in (5f repeated) for a sent request body's hash, input of the critique S5a refusal cases, not a pin"
+    },
+    {
       "path": "tests/cli/studio/lab/fixtures/mg286-report-template.json",
       "class": "input",
       "count": 2,
@@ -1360,6 +1441,12 @@
       "why": "MG-692 tool contract census: schema_sha256 and description_sha256 fingerprint the input schema and description of every tool an agent can reach, so a change to the tool surface is reviewed; rewritten only by r6_toolsafety_audit_check census --write; count 200 to 202 in fix round 1 (PM ruling 2026-12-14): export.lanes is new (MG-3540) and generator.describe changed (MG-1545)"
     },
     {
+      "path": "tests/cli/studio_album_links.cmake",
+      "class": "input",
+      "count": 1,
+      "why": "an a9-<64 zeros> album revision token that no album has, input of the album links refusal case, not a pin (as in r6_album_duplicates.cmake)"
+    },
+    {
       "path": "tests/cmake/r6_export_report_every_path.cmake",
       "class": "determinism",
       "count": 1,
@@ -1367,6 +1454,25 @@
         "e74a98253232debadec62c43a7bf52877571ebbbeac450d791937db04d6e498f"
       ],
       "why": "MG-830: SMF export version 3 bytes of clean_major.mgl seed 1 (pinned from main fed79d96): the export report never changes the MIDI writer"
+    },
+    {
+      "path": "tests/cmake/song_index_test.cmake",
+      "class": "determinism",
+      "count": 2,
+      "values": [
+        "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ],
+      "why": "SHA-256 known-answer vectors (sha256 of 'abc' and of the empty string, FIPS 180-2): the song index hashing must reproduce them byte for byte; they never change"
+    },
+    {
+      "path": "tests/cmake/x1_census.cmake",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "3b1a61af473c1be0c3090b3daa37a0fc33b7ee4049acc3cdb88ad2ff5a124c72"
+      ],
+      "why": "MG-1118 BRIEFS_SHA256: pin of tests/fixtures/x1_census/briefs.json, recomputed by the script before any command runs; a changed brief file needs a new pin with a reason"
     },
     {
       "path": "tests/core/util/file_io_check.cpp",
@@ -1449,7 +1555,7 @@
     {
       "path": "tests/core_standalone/prompt_kit_check.cpp",
       "class": "behaviour",
-      "count": 32,
+      "count": 33,
       "property_check": {
         "test": "core.prompt_kit",
         "what": "every prompt version is reproduced byte for byte and older versions stay available"
@@ -1970,7 +2076,7 @@
     {
       "path": "tests/evidence/entries/e43/real/manifest.json",
       "class": "input",
-      "count": 1,
+      "count": 2,
       "why": "MG-930..934 (research condition 9): real studio output on development songs and plans (E59: `studio snapshot`, `lab control`, `analyze --all --composite --input`, `metrics card --all`; E02 and E29: the commands each step list calls), pinned by each folder's manifest.json; file, note and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence, MG-895 parity), not output pins"
     },
     {
@@ -3627,6 +3733,17 @@
       "why": "MG-1153 (Round 8) token-bound fixtures: the ended-lane table and expected report carry the hashes of synthetic lane logs; test input checked by evidence.r8_token_bound, not an output pin"
     },
     {
+      "path": "tests/export/smf_contract/cases.txt",
+      "class": "determinism",
+      "count": 3,
+      "values": [
+        "3846619841503d9288467b14c5689bdd7b6e47476d72447a4bd0634e7df3e7a1",
+        "f6a96816a62d2a85a57acc920b0445066c6a796192c49b39a6b95f301d21d3ee",
+        "f93f0347eef60860ab6303c5dddf9f0347698b2a70b9e16dda6634680011b7a3"
+      ],
+      "why": "SMF contract clip cases: SHA-256 of the exported clip bytes, recomputed by the SMF contract test; the MIDI writer must keep these bytes (a change adds a new case version)"
+    },
+    {
       "path": "tests/fixtures/catalog_baseline_118.json",
       "class": "determinism",
       "count": 119,
@@ -3754,6 +3871,70 @@
       "why": "the 118 baseline strategies frozen before round 2: fixture output hashes keep their ids and bytes"
     },
     {
+      "path": "tests/fixtures/chart/expected.tsv",
+      "class": "determinism",
+      "count": 2,
+      "values": [
+        "1645fcc9589b661f89e3a34f003edb441382a2a5413dbb6db8c202ff945d01e5",
+        "49add9fdb5703eabe3a19db56b68e61b7c90b8f6144d1bb374cb9e28aa71785e"
+      ],
+      "why": "MG-3570..3574 delivered MIDI SHA-256 of each chart fixture, recomputed by tests/mgl/chart_expand_check.cpp from the expansion; the fixtures must rebuild to the delivered bytes"
+    },
+    {
+      "path": "tests/fixtures/lab/cycles/c01_lead_pop_bands/report.json",
+      "class": "input",
+      "count": 63,
+      "why": "Lab cycle reports (research lab records copied as test fixtures): the sha256 values are provenance of the cycle inputs and outputs they report, inputs of the lab checks, not an output pin of this repository (lead ruling 252: lab pins are input)"
+    },
+    {
+      "path": "tests/fixtures/lab/cycles/c02_bass_common_practice/report.json",
+      "class": "input",
+      "count": 26,
+      "why": "Lab cycle reports (research lab records copied as test fixtures): the sha256 values are provenance of the cycle inputs and outputs they report, inputs of the lab checks, not an output pin of this repository (lead ruling 252: lab pins are input)"
+    },
+    {
+      "path": "tests/fixtures/lab/cycles/c03_drums_electronic/report.json",
+      "class": "input",
+      "count": 40,
+      "why": "Lab cycle reports (research lab records copied as test fixtures): the sha256 values are provenance of the cycle inputs and outputs they report, inputs of the lab checks, not an output pin of this repository (lead ruling 252: lab pins are input)"
+    },
+    {
+      "path": "tests/fixtures/lab/cycles/c04_sequence_stepwise/report.json",
+      "class": "input",
+      "count": 48,
+      "why": "Lab cycle reports (research lab records copied as test fixtures): the sha256 values are provenance of the cycle inputs and outputs they report, inputs of the lab checks, not an output pin of this repository (lead ruling 252: lab pins are input)"
+    },
+    {
+      "path": "tests/fixtures/lab/cycles/c05_arpeggio_register/report.json",
+      "class": "input",
+      "count": 60,
+      "why": "Lab cycle reports (research lab records copied as test fixtures): the sha256 values are provenance of the cycle inputs and outputs they report, inputs of the lab checks, not an output pin of this repository (lead ruling 252: lab pins are input)"
+    },
+    {
+      "path": "tests/fixtures/lab/cycles/c06_lead_leap_band/report.json",
+      "class": "input",
+      "count": 63,
+      "why": "Lab cycle reports (research lab records copied as test fixtures): the sha256 values are provenance of the cycle inputs and outputs they report, inputs of the lab checks, not an output pin of this repository (lead ruling 252: lab pins are input)"
+    },
+    {
+      "path": "tests/fixtures/lab/cycles/c07_bass_interval_band/report.json",
+      "class": "input",
+      "count": 26,
+      "why": "Lab cycle reports (research lab records copied as test fixtures): the sha256 values are provenance of the cycle inputs and outputs they report, inputs of the lab checks, not an output pin of this repository (lead ruling 252: lab pins are input)"
+    },
+    {
+      "path": "tests/fixtures/lab/cycles/c08_drums_syncopation_band/report.json",
+      "class": "input",
+      "count": 40,
+      "why": "Lab cycle reports (research lab records copied as test fixtures): the sha256 values are provenance of the cycle inputs and outputs they report, inputs of the lab checks, not an output pin of this repository (lead ruling 252: lab pins are input)"
+    },
+    {
+      "path": "tests/fixtures/lab/promoted.json",
+      "class": "input",
+      "count": 5,
+      "why": "Lab promotion record (research lab record copied as a fixture): sha256 values are provenance of the promoted entries, inputs of the lab checks, not an output pin (lead ruling 252: lab pins are input)"
+    },
+    {
       "path": "tests/fixtures/mcp/interop/tools.catalog.txt",
       "class": "behaviour",
       "count": 83,
@@ -3869,12 +4050,12 @@
       "class": "determinism",
       "count": 6,
       "values": [
+        "158eae704754ffddc741217da4a34c54927a80bffa76a0f475a4077e761c1a47",
         "6126033b3cb00a5933c58e52257fed2f9938fd0799830ad9c3d61d762dcc720a",
         "620d94efd2673ae94cdd780f1a74982a92d3032b49a55931e02e526a4b2c5b1b",
-        "158eae704754ffddc741217da4a34c54927a80bffa76a0f475a4077e761c1a47",
         "8fffeda3dc3738f796659192193f019d4dca2599aad477d14b808e8ef85054cb",
-        "c3a01a86e85b0df32a78b51ebe859a969f5b37b71c3c42078a41a8b0e1c5cf56",
-        "960066c94f02b67ce481faf6940e573bd7851dbf9aa99518391b55df91e9894b"
+        "960066c94f02b67ce481faf6940e573bd7851dbf9aa99518391b55df91e9894b",
+        "c3a01a86e85b0df32a78b51ebe859a969f5b37b71c3c42078a41a8b0e1c5cf56"
       ],
       "why": "MG-1196 research ruling 165 part 2a: sha256 of the S5a system text and of the S5a facts on the dev fixture songs at commit 3190b5597 (core.s5a_reference, core.studio_critique_facts, cli.studio_critique_facts); never change"
     },
@@ -4040,6 +4221,12 @@
       "class": "input",
       "count": 1,
       "why": "RP-179 C12-R1: byte-exact copies of the recorded MG-286 real Claude run (plan, MIDI and system prompt hashes are recorded provenance) read by core.budget_estimate_vs_recorded; input data, not output pins"
+    },
+    {
+      "path": "tests/fixtures/r6_corpus_census/x8-results.md",
+      "class": "input",
+      "count": 2,
+      "why": "copy of the research X8 results record: the binary SHA-256 values are provenance of the recorded run, inputs of the corpus census check, not an output pin"
     },
     {
       "path": "tests/fixtures/r6_decompile_overlap/x8/SOURCES.md",
@@ -6089,6 +6276,35 @@
       "why": "MG-1109 scoped request goldens: T_S and T_W are the blanked first-request and repair template bytes of the builder (src/evolution/scoped_request.cpp) and their sha256; evolution.scoped_request rebuilds them from the dev briefs and compares byte for byte, so a change needs regenerated goldens with a reason (scoped_request_test --write), never an edit in place"
     },
     {
+      "path": "tests/fixtures/style-bands/literature/C13.json",
+      "class": "input",
+      "count": 45,
+      "why": "copies of research's literature records C13, C15 and C16 (docs/lab/paper/evidence/literature at a1369a447): their cache_sha256 values are provenance of the cited sources, inputs of governance.r6_style_band_sources, not an output pin"
+    },
+    {
+      "path": "tests/fixtures/style-bands/literature/C15.json",
+      "class": "input",
+      "count": 56,
+      "why": "copies of research's literature records C13, C15 and C16 (docs/lab/paper/evidence/literature at a1369a447): their cache_sha256 values are provenance of the cited sources, inputs of governance.r6_style_band_sources, not an output pin"
+    },
+    {
+      "path": "tests/fixtures/style-bands/literature/C16.json",
+      "class": "input",
+      "count": 57,
+      "why": "copies of research's literature records C13, C15 and C16 (docs/lab/paper/evidence/literature at a1369a447): their cache_sha256 values are provenance of the cited sources, inputs of governance.r6_style_band_sources, not an output pin"
+    },
+    {
+      "path": "tests/fixtures/style-bands/literature/pins.json",
+      "class": "determinism",
+      "count": 3,
+      "values": [
+        "5b73505aa1dba644ec2a9ba1fdc4ef3765f9966f7a73afdea3c6404f9ba10043",
+        "75c33fc5d2ca88506326c27b7d68d9b3af69c68d899e11dfc89ccd1fa3e1476f",
+        "cf8eb6fae44b197af76605bed904ee449f50416d7212130073a8d818a39b5e98"
+      ],
+      "why": "pins of the three literature record copies (name, commit, sha256), recomputed from the copies by governance.r6_style_band_sources; a new copy adds a new pin"
+    },
+    {
       "path": "tests/fixtures/workspace/schema/v1_negative.sql",
       "class": "input",
       "count": 20,
@@ -6529,6 +6745,54 @@
         "f19bb2349f2da46c1a06197eafd12d21d91ecbe6b5f440e24b252d7a983dc819"
       ],
       "why": "MG-1018 canonical resources tree: SHA-256 (CRLF folded to LF) of each resource file taken before the move; the moved files under resources/ must keep these bytes, a value never changes in place; re-pinned in fix round 1 (PM ruling 2026-12-14): resources/ux/ia-catalogue.json gained MG-3549's Edit > Tuning menu action, the earlier value is kept beside the new one"
+    },
+    {
+      "path": "tests/governance/repo_structure/python_exceptions.tsv",
+      "class": "determinism",
+      "count": 40,
+      "values": [
+        "07d34f9a83fc5666bb66bd88ef069c8c3298bf6333f9c9047053393b44766ef4",
+        "09a8c178e0b0c7702888f0576cc67bf7a100c1160afe9a4c6667f3a2bf495a00",
+        "0ab8a268e330393ad56cdca5e1ddaaf85a1cb7c0903a6c4daa636c846778bb4c",
+        "150a23e852a61686c69bcb3b423fa93b74ee8fb5674f987307a685aa3f7ff2c2",
+        "1921f2b57b559d63854d7f68e617bd268b9ce06db04a6cbb1b4b1e45363ddc5a",
+        "1b924fc97b0ed661fa45735186d7a7e13becb7b5b8717274e85e4e3ddf71d095",
+        "1e85a939fd07f9e1cb37c512595c680b088f28ba31cd0ee117d13703a6ff4287",
+        "21b484bda8619e93cc118d5d43d9e97318b4d56244f935ca08bf83b2705df9d8",
+        "21ddfc1b7dd5b500d15764da6ded8a119e61bb098ebf907854c8f5d08b0cf718",
+        "232453de0f0bf7599a993cb171b0dc9a94e15033b0811c85fda07c384f5b2ef0",
+        "55365dd8a7b1392d167f5c78ec2f735af95db91b66040be34bcb1dc4d0343386",
+        "567461eeb2bea27508655972f17281b35c6532e11c971686afc0e4b8dc9eca00",
+        "5e674ad34a13c13ef9fec6050cd4445283e07ae53a533a84b8a5513f33d411f4",
+        "6bf4849f9b6554a1dc0a84dfe0d88aa6cf4c56afbe2ceb2f65788767d4e99f03",
+        "745b7006f833817dc7ee4ff4b602a81b134fb3a21d17978d4b9b2e2693ad0eab",
+        "86a38638f8e48cc1439c9d997a7cc4c84a8833a908a4d8bea309bc34c65e35eb",
+        "909c6c018ea436f074d6c8533731b2952e59044058f12ee61574f922bd2d87d8",
+        "93c662bb6bf2a38ee68a849d3d2e2036e1bf1f81cd97aaeba619f9cb08351b21",
+        "960a8c7b32529329aa955cb0eac0271b16f11003625e7ffef8045263e52acc02",
+        "96b6fa836c74057a1d8ebb14f45c20e69a7473469a8b1e0c324b700cdff21906",
+        "9775001367e374f8ae4e763ee3eee2b78bd3f916f4ce74bfb92c3d2d8c2d8d43",
+        "9bc2875415517622181554befefe66ed3d8ade0c7a02764bcba61606cf38c77c",
+        "a1e5fcec3228113758be7ba99c5590dc282066533ccc76d598b2fe9cad25f471",
+        "a273ea6ba59f3975266ac070bf50a219fa73075e3e2fbc6f020d51f5d5d86482",
+        "a58c07ce00520aa81f98dd31a31ee076efd48988aa97c642ba9a6bdcb98e3837",
+        "a82705d56961bf4935db28bfeb4286256c123ee6703a4b56a869410279a9d39f",
+        "ab3fa57011224d8a84051c781e60af1c5e0b5a5ff5e525155cd2f1a735d16e10",
+        "ac2cefb192460718c12ab2fdb8b74df65b853181865075f365c851fd3299176b",
+        "b873ff66d19aa6cec46194fc44cfe0f2ab668a94a1e8ddfcf95ead9e8d80018a",
+        "b9661eb6f3bcf6d6e39855f2298c98b92f9f7b96793df924777f189ad487a549",
+        "ba1f87411a5c622bcb6307a98034d159d5d28486b42e72cb661befb10f2c4f1c",
+        "bbea64240d5977fa9c7875383dc799e09faece5a079a967f4e96073c512f9f6d",
+        "bcf522bcb307e79685e9d0aa886a452a532c26542044f55f2a642db197d1217e",
+        "bf1b876d9c198cbde19ed9dec408f48e11a54a5085df9e7ab570a703196f8719",
+        "c26c839c06342977170dee1449133e7de8ca677a0733abbde48e60fa60048f84",
+        "ca231d04aac6c5e4bae89b0ef216e0c1bf1361aec24f7553ce8e611d8df5f55f",
+        "dc675edeeb14f91a0e1dd04a9228018bafd1efaf240261038912c5f1128eca19",
+        "e0cae80e4877c80485ef85d75c079415f70dae33e3062ca93d8ef82ae293ebc3",
+        "e34543a27b8981038bdfd20e2aaa505512da7cd558403ec1a2050efdb2061b7d",
+        "e49b9eb1269f97212b838ff5e05b4c8cd02b44edf2fd2c2f579dc31813b407e6"
+      ],
+      "why": "MG-1084 sha256 of the bytes of each historical Python file kept for the record, recomputed by mg_repo_check python-policy; historical files never change in place"
     },
     {
       "path": "tests/harness/selftest/harness_selftest.cpp",
@@ -7998,7 +8262,7 @@
     {
       "path": "tests/r6/autonomy/album_duplicates/r6_album_duplicates.cmake",
       "class": "input",
-      "count": 1,
+      "count": 2,
       "why": "MG-746 unknown album token case: an a9-<64 zeros> revision token that no album has, input of the ws.album.token refusal, not a pin"
     },
     {
@@ -8022,6 +8286,15 @@
         "what": "compares the library table with the contract document table, recomputes the hash and requires a planted renamed or redefined copy to change it"
       },
       "why": "MG-763 kPinnedHash: sha256 of the frozen failure taxonomy table (mg-763/1); a rename or meaning change must fail core.r6_auto_failure_taxonomy, an added code is a version bump with a new pin"
+    },
+    {
+      "path": "tests/r6/corpus/corpus_census_check.cpp",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "d98ac5e87318cb57dbdc282a801761ab4831a0822af3c92c61dda60881d5a355"
+      ],
+      "why": "kX8Sha256: pin of the x8-results.md fixture copy (f84b7340b), recomputed by the corpus census check before it reads the copy"
     },
     {
       "path": "tests/r6/critique/matcher/validation-report.json",
@@ -10557,16 +10830,18 @@
     {
       "path": "tests/r6/mgl/versions-v2/manifest.json",
       "class": "determinism",
-      "count": 40,
+      "count": 46,
       "values": [
         "00522b2e2815c56aa535da6aced6aef7201f08b0dfd70e3cc03257f4e64ea054",
         "049ce3f83de8fc3436054c1e6b4b2077bfde8c51e27116a0b509c6edd02bdb10",
         "09d23fab039fb15f1aab6c4ceda8ed0f4e7b7597170c20c00d747a87056bd873",
+        "1c488581444a67d65f2d5ba8543d95732bcd5c9a642bf25a787d6b03fad6eaf9",
         "252c5e46e511b6d883ef66e1d8dde03fb5f8caf57dc55771ddbc7873e16f0a48",
         "278e9f44e7f9f898a6fc702ca04c957842ad23d5e68e1ec1549e98d3e2a47159",
         "295bb1d30f56ae6c4037a3aa2dd3e092d89641b0d8037688ab745c72fe55accd",
         "3164561c189c9e223e874be38ceaf49cbc49ddbad6cc168853ff06bff5fdc313",
         "31a074eafc6a83d78b2493c3feb43ae8c9b281264e214fdf77439fe8d7141d9b",
+        "379b2ed1aa56145a15d1bfb0454dfc47af2463e02d2feb002c547989bb66411b",
         "3cc1fda217c7b4caa060306c94cbc67a04c12409232b6749064aa31bb3edf3a2",
         "3e657d8fd7431d28c1c08a665ce0155fd65cd60346c5bdcfdf18fe9173ae3ee6",
         "3fb87e37ba0bc89a4889c7687c15163e03a907220a3be81e2129de778e3e67d8",
@@ -10575,17 +10850,20 @@
         "4b6e594503579a39010d7e9b566acfdb9f0c66f7cb8390e29951ef1a0d0f2aed",
         "4d1d8e5ff0d58d772f29839474649ab2ba116be612fc2acad7cb53c96e97189a",
         "4dbd3a18112b4438f3c0d315de193752286c9563af4f1b4ee4e42ceffc6f0891",
+        "51d21f162d0ca83d1e2da7d37c6cc06a700144af88b56a8df404f8bd2f6601f8",
         "548642f2cd600fdd5f21fc03fa4533a24b1633f8e4294621753badff39b45006",
         "5d6dcfb7ea700fb60d6af3f7424bc150e4146a53a5b9454b4d08d44f27739341",
         "64b8eb0405adb9b74d56c6e86992667d6c30a548dc3012564cde7d87555fa91e",
         "71d9a9b919c34bec68ae5a378b224b47c6f9aa42a1c4910a647a4758e073d492",
         "7936e887d10a260f6a9c9b72f670fa0d2e14588cefe8fd66733f70e0c9dad08b",
         "7d2b64ea795fb87cc578030ca65411a77a01deb4e4c462a735e308eb362d0759",
+        "846d62353bc6ac9260a13072e43d0c00fa9059592d7065d774611d0d77f28b7c",
         "84bda9f423d57abe944cd58cdb4f1a5e768630a2f09f68d17d025002a989d63c",
         "8e1304ff774e8f89b3f223893639e527197270e20520b11cf00f0cb91b38d17a",
         "9690f1fcc67e491f67f2d6f9dc8340b13936ce6d8c5ed0b2ea2a4e5859d22654",
         "9c301c76335291b4ac708ee0cbe0b5280cedafedc1cad454810c6024e1926d97",
         "a9882a05ec99c4b0daf3ae0838fcf87b65fcda7b6ac788fc195885134735d18d",
+        "a9d74f3378e46a4bcda41afb661d33f9fe15ce667c9471993cd635ad68febc55",
         "aef03c2fe13582b027bda7aa1ddd507fccdd54835c8dcc8a17d9a0ef503c1424",
         "c10f3611e2142c27e361f3c7ccf9d0610d196743c92af2e1f1d2c6d57a845698",
         "c15a79618cb2fedb88d0d67bc09a008204a83963e5b47aaff81aafaea27b0f51",
@@ -10593,6 +10871,7 @@
         "cdf7527eb815951dbd3816c8e7ca96b5321e56810a4da71fb7266720768651fe",
         "ce4ba72f8d36e221e3b4a3769f688f1de978b4ec1965eeacec6b2ca64485beb6",
         "d75de02b27555227b79f8603cb2a0ba3d6b982aac94daf02d6b31cdbeb486928",
+        "da9db6b86021387558461953329b352001544b9c21492d118633321c09283c24",
         "df3aae67b6b7b3cc1261b3e37df6c085a0b8b050dad9616ef3692a214f8961ea",
         "e3a35045d87c76d53631f0ad9f27273bdd78a64b84291024213d41cd1f2fceb0",
         "e4a8303f1d115abc06cfa2c10503b812211231a6989d5d00d0c9b92410b22f27",
@@ -10621,9 +10900,27 @@
       "why": "MG-727: frozen copy of each MGL grammar revision (its table_sha256 as exported at that revision); never edited, a new revision adds a new copy"
     },
     {
+      "path": "tests/r6/mgl/versions/grammar/mgl-1.r3.grammar.json",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "c7e2954e9db18637ef7c4d93d1d195ddf5b56b6af48774712073d5134be9d31f"
+      ],
+      "why": "MG-727: frozen copy of each MGL grammar revision (its table_sha256 as exported at that revision); never edited, a new revision adds a new copy"
+    },
+    {
+      "path": "tests/r6/mgl/versions/grammar/mgl-1.r4.grammar.json",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "6c27e063697614c1ba6254bdc5dace04f549282d9ea3a850749f6c5e0e3a4571"
+      ],
+      "why": "MG-727: frozen copy of each MGL grammar revision (its table_sha256 as exported at that revision); never edited, a new revision adds a new copy"
+    },
+    {
       "path": "tests/r6/mgl/versions/manifest.json",
       "class": "determinism",
-      "count": 36,
+      "count": 38,
       "values": [
         "00522b2e2815c56aa535da6aced6aef7201f08b0dfd70e3cc03257f4e64ea054",
         "049ce3f83de8fc3436054c1e6b4b2077bfde8c51e27116a0b509c6edd02bdb10",
@@ -10640,6 +10937,7 @@
         "44ad7fb447b99dac4681d292c2258e77690bf6a1f21f73ba9effb9dfb2c0bcd0",
         "496c4898a7977df0fae7fd7770811ebc995d24091ae5f7f533bc7a97110a6f7e",
         "4d1d8e5ff0d58d772f29839474649ab2ba116be612fc2acad7cb53c96e97189a",
+        "51d21f162d0ca83d1e2da7d37c6cc06a700144af88b56a8df404f8bd2f6601f8",
         "53572fdcf6f80a19f10b2f714ef113f1f5ad19e5741fc54f5fa6c6a48a79f758",
         "548642f2cd600fdd5f21fc03fa4533a24b1633f8e4294621753badff39b45006",
         "64b8eb0405adb9b74d56c6e86992667d6c30a548dc3012564cde7d87555fa91e",
@@ -10647,6 +10945,7 @@
         "75812207f7363d9172faa1ceeced1d20872f42c246b2a0e64dcd3a1b3a7dbac8",
         "7c76b119016d963278857e8e44d2a9589d38185e85ec2792da0090b60643eb9d",
         "7d2b64ea795fb87cc578030ca65411a77a01deb4e4c462a735e308eb362d0759",
+        "846d62353bc6ac9260a13072e43d0c00fa9059592d7065d774611d0d77f28b7c",
         "8e1304ff774e8f89b3f223893639e527197270e20520b11cf00f0cb91b38d17a",
         "9c301c76335291b4ac708ee0cbe0b5280cedafedc1cad454810c6024e1926d97",
         "a238a6492e5d6ff2571787a7b58593f90eead2e1a790328f7b1fe742e51a72fa",
@@ -10795,6 +11094,15 @@
         "what": "the committed synthetic run folder tests/r6/pipeline/bundle/fixture-run/ is bundled and its content rows and content root equal the golden; two bundles are byte-identical"
       },
       "why": "MG-791: content part (per-file sha256 and content root) of the bundle of a committed synthetic run folder; re-recorded with the test's --write-golden in a commit that states the reason (canonical form or fixture change)"
+    },
+    {
+      "path": "tests/r6/r7/repro_harness.cpp",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "5291a33caf105082dac02b1cc24dc08fd134a3f3464ad32731d7a0bddb6e9a6a"
+      ],
+      "why": "kRulesSha: the pinned MG-1115 rules hash; the harness recomputes sha256 of the rules command output (RT-070) and of the written document"
     },
     {
       "path": "tests/r6/recorded-archives.json",
@@ -16461,6 +16769,30 @@
       "class": "input",
       "count": 4,
       "why": "MG-856: frozen copy of docs/licenses/dependencies.json used as the SBOM source of the install-without-python fixture (input)"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-relations.md",
+      "class": "input",
+      "count": 4,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/mgl-error-taxonomy.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/reference/cli/command-catalog.md",
+      "class": "input",
+      "count": 1,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/reference/mgl/model-reference.md",
+      "class": "input",
+      "count": 1,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
     },
     {
       "path": "tests/scripts/test_workspace_schema.cpp",

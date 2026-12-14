@@ -1,0 +1,146 @@
+{
+ "bin_root": "out/r6-evidence/0136b1a35b8fa61e64dc67531d0065d1590a4d12",
+ "binary_sha256_note": "binary sha256 values are informational only: MSVC binaries embed paths and link timestamps; builds are matched on source commit, build type, /fp mode, Qt flag and compiler",
+ "checked": [],
+ "configurations": {
+  "core-release": {
+   "bin_dir": "out/r6-evidence/0136b1a35b8fa61e64dc67531d0065d1590a4d12/core-release",
+   "binary_sha256": {
+    "midigenesis": null,
+    "midigenesis_studio_core": null
+   },
+   "build_command": "cmake --build trees/core-release --config Release -j 8 --target midigenesis midigenesis_studio_core",
+   "build_tree": "out/r6-evidence/0136b1a35b8fa61e64dc67531d0065d1590a4d12/trees/core-release",
+   "build_type": "Release",
+   "clis": [
+    "midigenesis",
+    "midigenesis_studio_core"
+   ],
+   "compile_flags": "/DWIN32 /D_WINDOWS /EHsc /O2 /Ob2 /DNDEBUG",
+   "compiler": null,
+   "configure_command": "cmake -S src --preset windows-msvc-core -B trees/core-release",
+   "engine_version": null,
+   "extra_flags": "",
+   "fp_mode": "precise",
+   "make_program": "MSBuild.exe",
+   "named_as": "windows-msvc-core-release",
+   "preset": "windows-msvc-core",
+   "qt": false,
+   "tools": []
+  },
+  "fp-fast-probe": {
+   "bin_dir": "out/r6-evidence/0136b1a35b8fa61e64dc67531d0065d1590a4d12/fp-fast-probe",
+   "binary_sha256": {
+    "midigenesis": null,
+    "midigenesis_studio_core": null,
+    "midigenesis_ws": null,
+    "midigenesis_ws_mcp": null
+   },
+   "build_command": "cmake --build trees/fp-fast-probe --config Release -j 8 --target midigenesis midigenesis_ws midigenesis_ws_mcp midigenesis_studio_core",
+   "build_tree": "out/r6-evidence/0136b1a35b8fa61e64dc67531d0065d1590a4d12/trees/fp-fast-probe",
+   "build_type": "Release",
+   "clis": [
+    "midigenesis",
+    "midigenesis_ws",
+    "midigenesis_ws_mcp",
+    "midigenesis_studio_core"
+   ],
+   "compile_flags": "/fp:fast  /DWIN32 /D_WINDOWS /EHsc /O2 /Ob2 /DNDEBUG",
+   "compiler": null,
+   "configure_command": "cmake -S src --preset windows-msvc -B trees/fp-fast-probe",
+   "engine_version": null,
+   "extra_flags": "CXXFLAGS=/fp:fast",
+   "fp_mode": "fast",
+   "make_program": "MSBuild.exe",
+   "named_as": "windows-msvc-release with /fp:fast",
+   "preset": "windows-msvc",
+   "qt": true,
+   "tools": []
+  },
+  "release": {
+   "bin_dir": "out/r6-evidence/0136b1a35b8fa61e64dc67531d0065d1590a4d12/release",
+   "binary_sha256": {
+    "mg_evidence": null,
+    "mg_evidence_poll": null,
+    "mg_qt_tests": null,
+    "mg_repo_check": null,
+    "midigenesis": null,
+    "midigenesis_studio_core": null,
+    "midigenesis_ws": null,
+    "midigenesis_ws_mcp": null
+   },
+   "build_command": "cmake --build trees/release --config Release -j 8 --target midigenesis midigenesis_ws midigenesis_ws_mcp midigenesis_studio_core mg_evidence mg_evidence_poll mg_repo_check mg_qt_tests",
+   "build_tree": "out/r6-evidence/0136b1a35b8fa61e64dc67531d0065d1590a4d12/trees/release",
+   "build_type": "Release",
+   "clis": [
+    "midigenesis",
+    "midigenesis_ws",
+    "midigenesis_ws_mcp",
+    "midigenesis_studio_core"
+   ],
+   "compile_flags": "/DWIN32 /D_WINDOWS /EHsc /O2 /Ob2 /DNDEBUG",
+   "compiler": null,
+   "configure_command": "cmake -S src --preset windows-msvc -B trees/release",
+   "engine_version": null,
+   "extra_flags": "",
+   "fp_mode": "precise",
+   "make_program": "MSBuild.exe",
+   "named_as": "windows-msvc-release",
+   "preset": "windows-msvc",
+   "qt": true,
+   "tools": [
+    "mg_evidence",
+    "mg_evidence_poll",
+    "mg_repo_check",
+    "mg_qt_tests"
+   ]
+  }
+ },
+ "feature": "MG-3585",
+ "fixture_set": {
+  "path": "tests/fixtures/r6/manifest.json",
+  "set_sha256": "e274c2e7349a79aa74c6fdf1da7e98bd146d08453ce5876c97c6a4e0de3ac906",
+  "sha256": "b9cc8ccd7e79179653b201d741ab7ededb59ae4cf937319cf30ae8795a11a181"
+ },
+ "fixture_set_sha256": "e274c2e7349a79aa74c6fdf1da7e98bd146d08453ce5876c97c6a4e0de3ac906",
+ "held": {
+  "not_live": "this file is not docs/lab/engineering/rounds/round6/evidence-build.json, so no check reads it; it becomes the live record only by an owner-authorized change",
+  "placeholder": "source_commit is the integ/build-1000 head 0136b1a35 as a placeholder; the lead replaces it with the pinned candidate SHA. recorded_utc, checked, compiler, engine_version and every binary_sha256 stay null until the evidence build is made at that SHA after the owner authorizes it; nothing here was built or measured.",
+  "reason": "Codex ruling e32c7dbe9: the MG-896/MG-1196 consent interface change (include/midigenesis/qt/consent.h:31-37 textVersion and localServerDataCategories; include/midigenesis/workspace/consent_store.h:35-37 kConsentTextVersion and kLocalConsentTextVersion) is a required build-input change after the MG-769 freeze, so the evidence build needs a new version under MG-3585. The live check (mg_evidence build check record) also lists 2795 build-input changes in 702 commits since 3190b5597, so this record covers all of them, not only the consent headers.",
+  "status": "held for owner authorization"
+ },
+ "holdout_hash_file": {
+  "path": "tests/fixtures/r6/holdout/sealed.sha256",
+  "sha256": "647199e7f94fe2b5d3764d5cb541845024ba4b3d70959e324aefbd7c03761019"
+ },
+ "parser_inputs": {
+  "prompt_key_parser_fix": {
+   "commit_checked": "4effd7d0558b717fa75c34fa086cecc6212fd6b0",
+   "decision": "merged",
+   "merge_commit": "1fe09d7231a1b648014806457007987df8c10b87"
+  },
+  "prompt_tempo_parser_fix": {
+   "commit_checked": "68d69280bc5ab5c98e640633435a9972fef590fc",
+   "decision": "merged",
+   "merge_commit": "1fe09d7231a1b648014806457007987df8c10b87"
+  }
+ },
+ "recorded_utc": null,
+ "runtime": {
+  "crt_mode": "dynamic (MultiThreadedDLL, the CMake default)",
+  "job_desktop": "none",
+  "math_runtime": "ucrtbase 10.0.26100.10248",
+  "note": "recorded only (chore C30b); no compiler or runtime pin",
+  "ucrtbase": "10.0.26100.10248"
+ },
+ "schema": "midigenesis.r6.evidence_build.v1",
+ "source_commit": "0136b1a35b8fa61e64dc67531d0065d1590a4d12",
+ "source_worktree": "out/r6-evidence/0136b1a35b8fa61e64dc67531d0065d1590a4d12/src",
+ "supersedes": {
+  "feature": "MG-769",
+  "kept": "the MG-769 record and its digests stay unchanged; this record is a new version beside it",
+  "path": "docs/lab/engineering/rounds/round6/evidence-build.json",
+  "sha256": "43dd397e4e4069cd4b5878128c0f9cee116407d3b1832aba50e1d581d041b869",
+  "source_commit": "3190b5597e03c27e7654af6060f7b9c455e4675c"
+ }
+}

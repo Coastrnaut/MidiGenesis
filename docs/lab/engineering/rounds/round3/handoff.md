@@ -48,7 +48,7 @@ Then start Claude Code in the repository and paste the one-shot prompt below. Th
 ```text
 You are the lead agent for MidiGenesis (native Windows x64, C++20, MSVC, CMake presets, Qt 6 Widgets). Read CLAUDE.md,
 .specify/memory/constitution.md, .autonomy/ledger.json (current, next_action, every feature not in state pass), the
-newest checkpoint under .autonomy/checkpoints/, docs/lab/engineering/rounds/round3/handoff.md, docs/lab/engineering/release/release-readiness.md and
+newest checkpoint under .autonomy/checkpoints/, docs/lab/engineering/rounds/round3/handoff.md, tests/resources/generated/engineering/release/release-readiness.md and
 docs/lab/engineering/rounds/closed-notes.md. Round 3 (MG-302..MG-581) is the active scope. Do not re-append ledger entries
 or rewrite historical records.
 
@@ -150,7 +150,7 @@ Collected from the Round 3 evidence and divergence notes; each row cites where i
 | Package contents | The package installs only the command line and the studio; the workspace CLI and the MCP server are not installed; the optional OpenGL DLLs are unverified until a staged package is rebuilt. | `docs/lab/engineering/release/packaging.md` |
 | Owner validation | Clean VM, devices, GPU console, speakers, Narrator and listening are owner-only and not performed; automation is not user research. | `docs/lab/owner/owner-validation.md` `docs/lab/engineering/release/packaging.md` |
 | Real-provider runs | The full MG-375 plan-only vs tool-use comparison (140 windows) and the MG-286 real-model arms are in progress in another session; only the reduced 7-window run and the smoke runs are recorded. | `.autonomy/evidence/MG-375/README.md` |
-| Release readiness | Engineering verdict no-go; release HOLD. | `docs/lab/engineering/release/release-readiness.md` |
+| Release readiness | Engineering verdict no-go; release HOLD. | `tests/resources/generated/engineering/release/release-readiness.md` |
 
 ## Future backlog
 

@@ -200,6 +200,10 @@ Encrypted HTTP: the only form MidiGenesis uses to reach a remote model provider.
 
 Internet protocol; an IP address names a computer on a network.
 
+## ITU
+
+International Telecommunication Union: the standards body whose recommendation BS.1770 says how loudness is measured.
+
 ## JSON
 
 JavaScript Object Notation: a plain text data format of objects, lists, strings and numbers.
@@ -219,6 +223,10 @@ Large language model, such as Claude or Qwen.
 ## LM
 
 Language model, as in LM Studio: a program that runs a language model on this computer.
+
+## LU
+
+Loudness unit: the step of the loudness scale of BS.1770. A difference of 1 LU is a difference of 1 decibel.
 
 ## MIDI
 
