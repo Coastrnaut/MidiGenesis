@@ -19,6 +19,14 @@ this text itself, with no AI call, as the first step of rebuilding every deliver
 the reader only; expansion to notes is MG-3571, the canonical MIDI and parity tool MG-3572, the Studio project
 MG-3573 and the 400-song run MG-3574.
 
+## Clarifications
+
+### Session 2026-12-13
+
+- Q: How are columns of a source span counted? → A: In bytes of the UTF-8 line, from 1, with an exclusive end; a span also names its line from 1 (recommended: byte columns survive a save that keeps untouched bytes, which MG-3573 needs).
+- Q: Does this feature also write chart text back? → A: No; writing (occurrence-local edits that keep untouched text) belongs to MG-3573. The reader only keeps the spans that make it possible.
+- Q: What does the reader do with a chart whose dialect the caller names wrongly? → A: It reads with the named dialect and reports what that builder would report; it never guesses or switches the dialect.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Read an industrial chart (Priority: P1)
@@ -117,8 +125,9 @@ recorded line numbers.
   text, as described in User Story 3.
 - **FR-007**: The reader MUST be pure: no file, network, process, provider or AI access; it never reads a MIDI file.
 - **FR-008**: The reader MUST be part of the Qt-free core, beside MGL, without changing MGL's reading of MGL text.
-- **FR-009**: Diagnostics MUST be located (line, column span) and keep the builder's message text, so a reader of the
+- **FR-009**: Diagnostics MUST be located (line from 1, byte column span from 1 with exclusive end) and keep the builder's message text, so a reader of the
   list sees the same lines the pipeline reported.
+- **FR-011**: Writing chart text is out of scope here (MG-3573).
 - **FR-010**: The format MUST be called "MG Chart" and its files `.mgchart` in names, diagnostics and documentation.
 
 ### Key Entities
