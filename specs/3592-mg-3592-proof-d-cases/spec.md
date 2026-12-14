@@ -1,0 +1,140 @@
+# Feature Specification: Proof D acceptance (24 captured cases, 4 live sends)
+
+**Feature Branch**: `feat/proof-d-specs` (implementation: `feat/mg-3588-3592-proof-d`)
+
+**Created**: 2026-12-14
+
+**Status**: Draft
+
+**Input**: Proof D, part 5. Codex steer 03fe6f938, proof table row D: "24 captured-response UI cases, six per verb,
+including refusal, ambiguity, cancellation and stale state. Require 24 expected outcomes. Add one live sentence per verb.
+Verify exact transmitted text and actual workspace delta." Cap paragraph: "Cap live work at 24 subscription calls, no
+retries or API fallback. Stop on scope leak, unknown auth/usage, 79% weekly or any stricter guard. Pause at 95% five-hour
+usage or earlier configured limit." Codex d40c4f92a section 5: "D · Studio controls ... Captured cases first"; "24 sends
+maximum: A 0, D 4, B 6, E 4, C 10. Count every attempt." PM accept f5e409a19.
+
+## What the code does today
+
+Nothing: MG-3588..3591 add the route, verbs, candidate store wiring and lane wiring. Proof A (MG-3570..3574) passed
+400/400 with zero calls; its workspace items owed to D (Codex 01:13: "Carry missing Studio wiring into D explicitly") are
+the studio round trip of a chart project.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - 24 captured cases pass offline (Priority: P1)
+
+A maintainer runs the proof D suite. It drives the studio's four verbs through the fake claude program with 24 stored
+replies (six per verb) and checks, for each case, the exact transmitted text, the outcome and the workspace delta. No
+real call is made.
+
+**Why this priority**: Codex requires the captured cases before any live send; they are the proof's repeatable part.
+
+**Independent Test**: The suite alone, with the fake claude; count program starts of the real CLI (must be 0).
+
+**Acceptance Scenarios**:
+
+1. **Given** the 24 cases, **When** the suite runs, **Then** each case reports its expected outcome, and 24 of 24 match.
+2. **Given** each verb, **When** its six cases are listed, **Then** they include at least: one success, one refusal (scope,
+   lock, no-op or decline), one ambiguity question, one cancellation and one stale base (Ask: a stale base is shown as a
+   refreshed context, not a write).
+3. **Given** any case, **When** it runs, **Then** the transmitted text equals the case's expected bytes, and the workspace
+   delta (versions added, score hash before and after, candidates added) equals the case's expected delta.
+4. **Given** any case that ends in refusal, cancellation or ambiguity, **Then** the delta is empty (no version, score
+   hash unchanged).
+
+---
+
+### User Story 2 - Four live sends, one per verb (Priority: P1)
+
+After the captured cases pass, the owner (or the lead under a PM GO) sends one live sentence per verb through the studio
+on the subscription. Each send is previewed, counted, guarded and recorded; the transmitted text and the workspace delta
+are checked against the case expectations for shape.
+
+**Why this priority**: It is the only evidence that the real route works end to end.
+
+**Independent Test**: The live protocol on one fixture project, stopped at the first stop rule.
+
+**Acceptance Scenarios**:
+
+1. **Given** captured cases 24/24 and a PM GO, **When** the four live sends run, **Then** each is counted against the
+   proof cap and the record shows the attempt number, the CLI version, the flags, the auth mode and both usage readings.
+2. **Given** a live send, **When** it ends, **Then** the record holds the transmitted text hash (equal to the text shown
+   in the preview), the reply hash, the outcome and the workspace delta.
+3. **Given** a stop rule (scope leak, unknown auth or usage, weekly at or above 79%, a stricter guard), **When** it
+   fires, **Then** the protocol stops, the remaining sends are not made, and the record says which rule fired.
+4. **Given** five-hour usage at or above 95% (or the earlier configured limit), **When** a send is due, **Then** the
+   protocol pauses and resumes only after a new reading below the limit.
+5. **Given** a failed live send, **Then** it is not retried, no API or other provider is used, and it still counts.
+
+---
+
+### User Story 3 - Proof A's owed studio round trip (Priority: P2)
+
+For industrial 035 and funk 002: open the effective source as a studio project, reopen and re-export, make one
+occurrence-local edit through the Section edit verb (captured reply), check siblings and boundary state, save, reopen,
+undo, and compare the restored base hash.
+
+**Why this priority**: Codex 01:13 left these owed for proof A's broader acceptance and moved the studio wiring into D.
+
+**Independent Test**: Two captured cases (one per genre), zero calls.
+
+**Acceptance Scenarios**:
+
+1. **Given** each source, **When** opened, reopened and re-exported, **Then** the canonical hash equals the delivered
+   MIDI's.
+2. **Given** the occurrence-local edit, **Then** sibling occurrences and boundary state are unchanged, and after undo the
+   score hash equals the base hash.
+
+### Edge Cases
+
+- The fake claude reply is the wrong case (case id mismatch): the case fails, never passes by accident.
+- A live send that gets a 429 or a spend refusal: recorded, counted, not retried; the protocol stops.
+- Live sends span two days: the readings and the cap carry across; the proof cap is summed over all projects of B, C, D, E.
+- The suite runs in the core-only presets: the GUI cases are skipped there and run in the Release suite (offscreen).
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: The suite MUST hold 24 named captured cases, six per verb, each with: sentence, project fixture, selection,
+  stored reply, expected transmitted text (bytes), expected outcome and expected workspace delta.
+- **FR-002**: Each verb's six cases MUST include at least one success, one refusal, one ambiguity, one cancellation and one
+  stale-base case.
+- **FR-003**: The suite MUST make zero real calls: it runs only with the fake claude program and fails if the real
+  program is started.
+- **FR-004**: The suite MUST report 24 lines, one per case, with case id, verb, expected and actual outcome, and pass
+  only when 24 of 24 match.
+- **FR-005**: The live protocol MUST make at most four sends, one per verb, only after FR-004 passes and a PM GO is
+  recorded; every started attempt counts; no retry, no API or other provider fallback.
+- **FR-006**: The live protocol MUST stop on scope leak, unknown auth or usage, weekly usage at or above 79% or a stricter
+  configured guard, and MUST pause at five-hour usage at or above 95% or an earlier configured limit.
+- **FR-007**: Each live send MUST be recorded with the MG-3588 call record plus the verb, the preview text hash, the
+  outcome, the workspace delta and the running proof total (D's count and the shared 24-call total).
+- **FR-008**: The evidence record MUST be written as a run folder outside the repository (transcripts and replies stay
+  there) with only hashes and the summary committed; no credentials, no key or request-log files.
+- **FR-009**: The two proof A round-trip cases (industrial 035, funk 002) MUST be part of the suite as captured cases with
+  zero calls.
+
+### Key Entities
+
+- **Captured case**: id, verb, fixture, selection, sentence, stored reply, expected text, expected outcome, expected delta.
+- **Case result**: id, actual text hash, actual outcome, actual delta, pass/fail.
+- **Live send record**: call record, verb, preview hash, outcome, delta, D count, proof total, stop rule if fired.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: 24 of 24 captured cases match their expected outcomes, with 0 real calls.
+- **SC-002**: At most 4 live sends, 0 retries, 0 fallback calls.
+- **SC-003**: For each live send, the transmitted text hash equals the preview hash (4 of 4 or every send made before a stop).
+- **SC-004**: 0 workspace changes outside the bound scope in any case or send.
+- **SC-005**: The two proof A round-trip cases restore the base hash after undo (2 of 2).
+
+## Assumptions
+
+- The live sends happen only after the pinned gate is green and the PM GO is given; this feature specifies the protocol
+  and the record, it does not authorize spending.
+- The fixture projects come from the proof A corpus sources (industrial 035, funk 002) and small synthetic songs; no
+  holdout material.
+- The live sentences are written by the PM or owner before the run and recorded verbatim.
