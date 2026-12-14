@@ -1352,12 +1352,12 @@
     {
       "path": "tests/cli/studio/toolsafety/census.golden.json",
       "class": "behaviour",
-      "count": 200,
+      "count": 202,
       "property_check": {
         "test": "governance.r6_role_subset_census",
         "what": "rebuilds the census from the compiled-in registries, song tools and role tables and requires it to equal the golden byte for byte"
       },
-      "why": "MG-692 tool contract census: schema_sha256 and description_sha256 fingerprint the input schema and description of every tool an agent can reach, so a change to the tool surface is reviewed; rewritten only by r6_toolsafety_audit_check census --write"
+      "why": "MG-692 tool contract census: schema_sha256 and description_sha256 fingerprint the input schema and description of every tool an agent can reach, so a change to the tool surface is reviewed; rewritten only by r6_toolsafety_audit_check census --write; count 200 to 202 in fix round 1 (PM ruling 2026-12-14): export.lanes is new (MG-3540) and generator.describe changed (MG-1545)"
     },
     {
       "path": "tests/cmake/r6_export_report_every_path.cmake",
@@ -1970,7 +1970,7 @@
     {
       "path": "tests/evidence/entries/e43/real/manifest.json",
       "class": "input",
-      "count": 1,
+      "count": 2,
       "why": "MG-930..934 (research condition 9): real studio output on development songs and plans (E59: `studio snapshot`, `lab control`, `analyze --all --composite --input`, `metrics card --all`; E02 and E29: the commands each step list calls), pinned by each folder's manifest.json; file, note and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence, MG-895 parity), not output pins"
     },
     {
@@ -6506,7 +6506,7 @@
     {
       "path": "tests/governance/r8/resources_digests.cmake",
       "class": "determinism",
-      "count": 18,
+      "count": 19,
       "values": [
         "13e81e20dc747eb31378a55d35ee3432b9fe4eb0f4ac5730293b2e7dcb9a8b53",
         "2a8415d7621f8716ef0437d65b7100acdc2987e43f3b2b6fe0a2ff0690b5a98e",
@@ -6514,6 +6514,7 @@
         "53d48330593c5ee704b4c3b5ca951e022280949a2d23ec28f1dc95bdb0ae1f70",
         "5d7066f11a5ad2ebb1824ff03282547503c0272c47f63e46f67207a8f9d47aa7",
         "6c0a4248de316025df8084aff3812aff299e2b73b7c12d5c89f537818eb1a093",
+        "728471a2c9880b17ece9010edc1ff23fa054a22bea556d231c8958a4f88fd69f",
         "7b5af6da60dcaff995c3f50dfc0f6017ede29f1d03be1f34c7e42d1ba6e77d30",
         "9d926eb0fbcc7fffcefd3fb61e0cb27635375df20736a052763b47dd1a8425c7",
         "a555b0ff447e6e167c4b65ef477ca982dd931e3acfc6042a07f3b5ee16e9d9b6",
@@ -6527,7 +6528,7 @@
         "efa64ca91e7b2fcc54050e790f451476198dab36db5c5967cf2e4f6be56966bd",
         "f19bb2349f2da46c1a06197eafd12d21d91ecbe6b5f440e24b252d7a983dc819"
       ],
-      "why": "MG-1018 canonical resources tree: SHA-256 (CRLF folded to LF) of each resource file taken before the move; the moved files under resources/ must keep these bytes, a value never changes in place"
+      "why": "MG-1018 canonical resources tree: SHA-256 (CRLF folded to LF) of each resource file taken before the move; the moved files under resources/ must keep these bytes, a value never changes in place; re-pinned in fix round 1 (PM ruling 2026-12-14): resources/ux/ia-catalogue.json gained MG-3549's Edit > Tuning menu action, the earlier value is kept beside the new one"
     },
     {
       "path": "tests/harness/selftest/harness_selftest.cpp",

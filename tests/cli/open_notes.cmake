@@ -1,5 +1,6 @@
 # MG-2234: `midigenesis analyze` says in the error output which track of a MIDI file became the bass; the normal output is unchanged.
 # Usage: cmake -DEXE=<midigenesis> -DWRITER=<mg_core_tests> -DWORK=<folder> -P open_notes.cmake
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 file(MAKE_DIRECTORY "${WORK}")
 execute_process(COMMAND "${WRITER}" song_open_check write_low_keys "${WORK}/low_keys.mid" RESULT_VARIABLE code)
 if(NOT code EQUAL 0)
