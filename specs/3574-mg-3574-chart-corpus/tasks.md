@@ -43,4 +43,4 @@ US1 alone gives a reviewable manifest; US2 is the proof.
 
 ## Phase 6: Convergence
 
-- [ ] T010 Move the funk build-date read out of scanCorpus into fillBuildDates, called by `chart manifest` only after every row path passed the holdout guard, in include/midigenesis/mgl/chart_corpus.h, src/mgl/chart_corpus.cpp, src/cli/studio/studio_chart.cpp and tests/mgl/chart_corpus_check.cpp per FR-010 (partial)
+- [X] T010 Move the funk build-date read out of scanCorpus into fillBuildDates, called by `chart manifest` only after every row path passed the holdout guard, in include/midigenesis/mgl/chart_corpus.h, src/mgl/chart_corpus.cpp, src/cli/studio/studio_chart.cpp and tests/mgl/chart_corpus_check.cpp per FR-010 (partial)

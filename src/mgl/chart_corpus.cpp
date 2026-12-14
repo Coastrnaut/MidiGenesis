@@ -85,7 +85,6 @@ Result<CorpusScan> scanCorpus(const std::string& dialect, const std::string& del
     std::error_code ec;
     if (!fs::is_directory(delivered, ec)) return R::fail("chart.corpus.folder", "no delivered songs folder: " + deliveredDir);
     if (!fs::is_directory(replies, ec)) return R::fail("chart.corpus.folder", "no replies folder: " + repliesDir);
-    const std::string credit = *d == Dialect::Funk ? dialectInfo(*d).credit : std::string();
     std::map<std::pair<int, std::string>, CorpusManifestRow> rows;  // ordered by (number, folder name)
     std::map<std::string, std::string> skipped;
     fs::directory_iterator it(delivered, ec), end;
@@ -128,16 +127,21 @@ Result<CorpusScan> scanCorpus(const std::string& dialect, const std::string& del
             r.rawFrom = "source";
         }
         r.row.rawReply = pathToUtf8(raw);
-        if (!credit.empty()) {
-            auto bytes = readText(r.row.deliveredMidi);
-            if (bytes.ok()) r.row.buildDate = creditDate(bytes.value(), credit);
-        }
         rows[{std::stoi(nnn), name}] = std::move(r);
     }
     CorpusScan scan;
     for (auto& [k, r] : rows) scan.rows.push_back(std::move(r));
     for (auto& [f, why] : skipped) scan.skipped.push_back({f, why});
     return scan;
+}
+
+void fillBuildDates(CorpusScan& scan) {
+    for (auto& r : scan.rows) {
+        const auto d = dialectFromName(r.row.dialect);
+        if (!d || *d != Dialect::Funk) continue;
+        auto bytes = readText(r.row.deliveredMidi);
+        if (bytes.ok()) r.row.buildDate = creditDate(bytes.value(), dialectInfo(*d).credit);
+    }
 }
 
 std::string manifestText(const CorpusScan& scan) {

@@ -93,6 +93,16 @@ MG_TEST_MAIN_ARGS(chart_corpus_check, int argc, char** argv) {
     // the same tree gives the same manifest
     CC_CHECK(manifestText(scanCorpus("industrial", mg::pathToUtf8(del), mg::pathToUtf8(rep)).value()) == manifestText(scan.value()));
 
+    {  // funk: the build date comes from the delivered credit line, and only through fillBuildDates
+        const fs::path fdel = tmp / "fdelivered";
+        put(fdel / "002 Hinge" / "Hinge - 27 tracks.mid", funkMid);
+        put(fdel / "002 Hinge" / "source.txt", funk);
+        auto fs1 = scanCorpus("funk", mg::pathToUtf8(fdel), mg::pathToUtf8(rep));
+        CC_CHECK(fs1.ok() && fs1.value().rows.size() == 1 && fs1.value().rows[0].row.buildDate.empty());
+        fillBuildDates(fs1.value());
+        CC_CHECK(fs1.value().rows[0].row.buildDate == "2026-12-13");
+    }
+
     // the manifest round trip keeps raw_from
     const fs::path manifest = tmp / "industrial.tsv";
     put(manifest, manifestText(scan.value()));

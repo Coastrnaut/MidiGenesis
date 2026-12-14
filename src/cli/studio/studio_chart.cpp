@@ -102,6 +102,7 @@ Result<Json> cmdManifest(Invocation& inv) {
     for (const auto& r : scan.value().rows)
         for (const auto& p : {r.row.rawReply, r.row.effectiveSource, r.row.deliveredMidi})
             if (auto e = holdout(p)) return R(*e);
+    chart::fillBuildDates(scan.value());  // reads the delivered files only now (FR-010)
     auto w = inv.writeOutput(out, chart::manifestText(scan.value()), "tsv");
     if (!w.ok()) return R(w.error());
     Json skipped = Json::array();

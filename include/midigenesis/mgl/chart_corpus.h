@@ -25,6 +25,9 @@ struct CorpusScan {
 // Errors: chart.corpus.dialect (not industrial | funk), chart.corpus.folder (delivered or replies folder missing or
 // unreadable).
 Result<CorpusScan> scanCorpus(const std::string& dialect, const std::string& deliveredDir, const std::string& repliesDir);
+// Funk only: sets each row's build date from the credit line inside its delivered MIDI (reads those files; call it after
+// the paths passed the holdout guard). Industrial rows keep an empty date.
+void fillBuildDates(CorpusScan& scan);
 inline constexpr const char* kCorpusManifestHeader = "id\tdialect\traw_reply\teffective_source\tdelivered_midi\traw_from\tbuild_date";
 std::string manifestText(const CorpusScan& scan);  // header + rows, LF ended
 
