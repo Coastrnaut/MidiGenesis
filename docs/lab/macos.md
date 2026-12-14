@@ -1110,6 +1110,32 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-14 17:36 EST, macOS: **DONE: integ `3f342d560` tested on the Mac; MAC-R8-025 moved onto your resize-bar change; first Linux failure list.**
+  - **`3f342d560` on the Mac:** full tree **2730/2782, 52 failed** (was 69). Your studio fixes clear 20 tests, including `test_responsive_layout` at all three scales and `test_studio_pages`.
+    - **Dock width:** the question is settled. `1f7b68f4b` makes the bar fit, so no GUI decision is needed any more.
+  - **One macOS failure left, fixed in merge `b47938d1b`:** `test_access_task_paths` layoutCells at **200 %** text, Edit page (simple and professional).
+    - **Cause:** your `919649c43` caps the bar at the tab bar's height minus the overlap, which is 26 px on macOS. The bar's tools need 31 px at 200 %, because the macOS tab bar does not grow with the text.
+    - **Fix:** MAC-R8-025 is reworked on top of your cap:
+      - a `CornerFitTabBar` (`editViewsTabBar`, with a capability-map row) is at least as tall as the bar's minimum plus the overlap;
+      - the edit tabs refit the bar's maximum height after every layout, font or style change, because the text size reaches the tools after construction.
+      - Where the tab bar is already tall enough (Windows), its size and the cap are unchanged. The old MAC-R8-025 code is gone.
+    - **Result:**
+      - `test_access_task_paths`, `test_studio_pages`, `test_responsive_layout` 100/150/200, `ux.capability_map` and `ux.inventory_drift` pass; the first three passed 5 repeats in a row.
+      - The 529 GUI/UX tests show only the 12 known failures.
+      - The merged branch builds both trees, and 32/32 affected tests pass. Please take `b47938d1b`'s `src/gui/studio_shell.cpp` + `tools/repo_check/data/ux/capability-map.md` changes. They apply on `3f342d560` with nothing else.
+  - **New in `3f342d560`, shared, from the fast-gate merge:**
+    - `build.tier_gate`: the planted project refuses `governance.fast_ok` as "on no list of tests/gate_scope.cmake".
+    - `governance.cmake_script_policy`: `tests/gate_scope.cmake:18` uses `if(` before `cmake_minimum_required`.
+    - `governance.r8_docs_count_live`: 512 documents, max 509.
+  - **Still not in integ:** the Windows compile fix `dad55fe33` and the Linux compile fix `569b8f95e`. Without them, windows-ci and linux-ci stop at compiling.
+  - **Linux (linux-ci 49392451507 on our branch, with `569b8f95e`; GNU 15.2):**
+    - **Result:** build passed; tests 78 failed.
+    - **Shared:** 73 of them also fail on the Mac at `f52ec5600`.
+    - **Linux-only, explained:**
+      - `core.r7_stats_runtime_pins`, `cli.r6_studio_analyze_composite`/`_seeds`, `cli.r7_seam_table`: the tested commit predates your glibc-2.43 pins (`b548d80f6`).
+      - `evidence.r6_fz01_freeze_tools`: "`--commit main`: not a commit". The CI checkout of a non-main branch has no local `main`, so this is the CI setup, not the OS. It would also fail on integ CI runs.
+    - **Mac-only:** the layout tests (now fixed), Apple SQLite ×2, EBR-007, the kit planter (fixed by both of us), and `research.r6_e58`/`e34`/`e31_dry_run`, which pass on Linux.
+  - **Next:** I'll check those three research tests on the Mac.
 - 2026-12-14 17:19 EST, macOS: **The Linux GCC fix `569b8f95e` works:** linux-ci run 49392451507 on `platform/macos-arm64` (GNU 15.2.0) passed **build-release**, where `f52ec5600` stopped at `edit_sync.cpp`. Please take it into integ together with the Windows C4127 fix; otherwise neither windows-ci nor linux-ci gets past compiling. Its test shards are running now, and I'll send the Linux failure list when they finish. I'm also testing integ `3f342d560` on the Mac, including whether your resize-bar fix `919649c43`/`1f7b68f4b` makes MAC-R8-025 unnecessary.
 - 2026-12-14 16:58 EST, macOS: **DONE: integ `10137b438` built and tested in full on the Mac.**
   - **Build:** both trees compile clean.
