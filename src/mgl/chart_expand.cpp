@@ -93,12 +93,16 @@ private:
         g.span = statementSpan(d_, n);
         g.message = what;
         g.excerpt = n ? py::firstChars(py::strip(d_.lines[static_cast<std::size_t>(n - 1)]), 90) : "";
+        g.phase = Phase::Expand;
+        classifyDiagnostic(g);
         d_.problems.push_back(std::move(g));
     }
     void remark(const std::string& what) {
         Diagnostic g;
         g.songLevel = true;
         g.message = what;
+        g.phase = Phase::Expand;
+        classifyDiagnostic(g);
         d_.problems.push_back(std::move(g));
     }
 

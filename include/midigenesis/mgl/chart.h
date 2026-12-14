@@ -60,13 +60,27 @@ struct Span {
     int endCol = 0;  // exclusive
 };
 
+// MG-3593 (chart_check, design v2 F1): every diagnostic carries a stable code, a severity and the phase that found it.
+enum class Severity { Error, Warning, Note };
+enum class Phase { Read, Expand, Check };
+const char* severityName(Severity s);  // "error" | "warning" | "note"
+const char* phaseName(Phase p);        // "read" | "expand" | "check"
+
 struct Diagnostic {
     Span span;
     std::string message;  // the builder's wording
     std::string excerpt;  // the stripped line, first 90 characters ("" at song level)
     bool songLevel = false;  // appended without a line ("no END OF SONG line ...", build remarks)
+    std::string code;        // MG-3593: chart.<area>.<name>, from classifyDiagnostic
+    Severity severity = Severity::Error;
+    Phase phase = Phase::Read;
     std::string text() const;  // the builder's problem line: "line N: message   [excerpt]" or the message itself
 };
+
+// MG-3593: the one table from the builder's fixed wordings to a stable code and severity (src/mgl/chart_codes.cpp).
+// Sets d.code and d.severity from d.message and d.phase; an unknown wording gets chart.read.other (error) or
+// chart.expand.other (warning), never nothing.
+void classifyDiagnostic(Diagnostic& d);
 
 struct WrittenEvent {
     std::string id;  // "<pattern>#<n>", n from 1 in the pattern's final event order

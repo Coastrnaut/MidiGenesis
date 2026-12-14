@@ -383,6 +383,8 @@ private:
         g.span = spanOf(n);
         g.message = what;
         g.excerpt = n ? py::firstChars(py::strip(d_.lines[static_cast<std::size_t>(n - 1)]), 90) : "";
+        g.phase = Phase::Read;
+        classifyDiagnostic(g);
         d_.problems.push_back(std::move(g));
     }
     Span spanOf(int n) const { return statementSpan(d_, n); }
@@ -463,6 +465,8 @@ void Reader::read() {
         Diagnostic g;
         g.songLevel = true;
         g.message = "no END OF SONG line: the text may be cut off";
+        g.phase = Phase::Read;
+        classifyDiagnostic(g);
         d_.problems.push_back(g);
     }
 }
