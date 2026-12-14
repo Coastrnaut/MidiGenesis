@@ -1,0 +1,126 @@
+#pragma once
+// MG-3589 studio AI verbs panel (T011, T012, T016): Create, Ask, Section edit and Global change over the song's MG Chart.
+// Beside the person's sentence it shows the announced backend, the verb and the scope (FR-001). Prepare builds the
+// request (Qt-free ai::verbs layer); an ambiguity or control conflict becomes one question at a time that is never sent;
+// otherwise the exact outbound text is shown and nothing is sent until the person confirms. One attempt per send, never
+// resent; Cancel stops the running call and writes nothing. A reply is checked; Ask shows the answer with bar links;
+// a decline is shown as such; an edit result is kept as an MG-3590 candidate before the preview and reaches the song
+// only by the person's Apply. Every verb ends with one recorded outcome carrying the call record id (FR-014).
+#include <QString>
+#include <QStringList>
+#include <QWidget>
+
+#include <memory>
+#include <optional>
+#include <vector>
+
+#include "ai_verb_transport.h"
+#include "midigenesis/ai/verbs.h"
+#include "midigenesis/orchestration/candidate_flow.h"
+
+class QComboBox;
+class QLabel;
+class QLineEdit;
+class QPlainTextEdit;
+class QPushButton;
+class QSpinBox;
+template <typename T>
+class QFutureWatcher;
+
+namespace mg::gui {
+
+class AiVerbPreview;
+
+class AiVerbPanel : public QWidget {
+    Q_OBJECT
+public:
+    AiVerbPanel(ws::WorkspaceService& song, std::string branch, QWidget* parent = nullptr);
+    ~AiVerbPanel() override;
+
+    void setTransport(std::shared_ptr<VerbTransport> transport);
+    void setVerb(ai::verbs::Verb verb);
+    ai::verbs::Verb verb() const;
+    void setSentence(const QString& sentence);
+    // The host's selection: occurrence, lanes and ticks (section edit), or an occurrence for Ask. Shown as the scope.
+    void setSelection(const ai::verbs::VerbScope& scope);
+    void setControls(const ai::verbs::VerbControls& controls);
+    void setCritique(const QString& critique);
+    void setCreateDialect(chart::Dialect d) { createDialect_ = d; }
+
+    // Prepare (the "Prepare send" button): a question, a refusal, or the outbound text awaiting confirmation.
+    bool prepare();
+    QString questionText() const;
+    QStringList questionChoices() const;
+    bool answerQuestion(int choice);  // answers the shown question and prepares again
+    QString outboundText() const;     // what will be sent (empty until prepared)
+    bool confirmSend();               // starts the one send; false when nothing is prepared or no backend
+    void cancel();                    // stops a running send; nothing is written or resent
+    bool busy() const;
+
+    QString statusText() const;
+    QString answerText() const;       // Ask answer or decline text, bar links marked
+    QStringList barLinks() const;     // "bar:<n>" of bars that exist
+    void openBarLink(const QString& link);  // as a click on a bar link
+    AiVerbPreview* preview() const { return preview_; }
+    bool applyResult();               // the person's Apply
+    void cancelResult();              // the person's Cancel of a shown result
+    const std::vector<ai::verbs::VerbOutcome>& outcomes() const { return outcomes_; }
+    std::optional<std::string> keptCandidate() const { return candidate_; }
+    QString scopeText() const;
+    void refreshSong();  // re-reads the song's sections into the occurrence list
+    QString backendText() const;
+
+signals:
+    void barRequested(int bar);
+    void songChanged();
+    void createApplied();
+
+private:
+    void reply(const VerbSendResult& r);
+    void record(std::string kind, std::string code, std::string version = {});
+    void setStatus(const QString& s);
+    void resetRun();
+    void updateHeader();
+
+    ws::WorkspaceService* song_;
+    std::string branch_;
+    std::shared_ptr<VerbTransport> transport_;
+    ai::verbs::VerbInput input_;
+    ai::verbs::VerbScope selection_;
+    chart::Dialect createDialect_ = chart::Dialect::Industrial;
+    std::optional<ai::verbs::VerbQuestion> question_;
+    std::optional<ai::verbs::VerbRequest> request_;
+    std::optional<Composition> base_;
+    std::optional<ai::verbs::VerbCheck> check_;
+    std::optional<std::string> candidate_;
+    std::optional<orch::CandidateFlow> flow_;
+    std::string callRecordId_, cliVersion_;
+    std::vector<ai::verbs::VerbOutcome> outcomes_;
+    QStringList links_;
+
+    QLabel* backend_ = nullptr;
+    QComboBox* verbBox_ = nullptr;
+    QLabel* scope_ = nullptr;
+    QComboBox* occurrence_ = nullptr;
+    QLineEdit* lanes_ = nullptr;
+    QSpinBox* barFrom_ = nullptr;
+    QSpinBox* barTo_ = nullptr;
+    void selectionFromControls();
+    bool filling_ = false;
+    bool pinnedTransport_ = false;
+    QPlainTextEdit* sentence_ = nullptr;
+    QLineEdit* fields_ = nullptr;
+    QPushButton* prepare_ = nullptr;
+    QLabel* question_label_ = nullptr;
+    QComboBox* choices_ = nullptr;
+    QPushButton* answer_ = nullptr;
+    QPlainTextEdit* outbound_ = nullptr;
+    QPushButton* send_ = nullptr;
+    QPushButton* cancel_ = nullptr;
+    QLabel* answerLabel_ = nullptr;
+    QLabel* status_ = nullptr;
+    AiVerbPreview* preview_ = nullptr;
+    QFutureWatcher<VerbSendResult>* watcher_ = nullptr;
+};
+
+}  // namespace mg::gui

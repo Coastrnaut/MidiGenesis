@@ -1,0 +1,100 @@
+#pragma once
+// MG-3589 seam between the verb panel and the backend that sends a prepared verb request. The panel shows the exact
+// outbound text and asks the person to confirm before it calls send(); a transport sends once, never resends, never falls
+// back to another backend, and reports a cancelled call as cancelled. The MG-3588 studio CLI route (CliStudioRoute:
+// prepare, its own preview and consent, guard, send, call record) joins here with one adapter at merge; until then
+// ModelProviderVerbTransport adapts any ai::ModelProvider (tests: the scripted mock, never a real model).
+#include <QString>
+
+#include <atomic>
+#include <functional>
+#include <memory>
+#include <string>
+
+#include "midigenesis/ai/provider.h"
+#include "midigenesis/ai/verbs.h"
+
+namespace mg::gui {
+
+struct VerbSendResult {
+    bool ok = false;           // a reply arrived
+    bool cancelled = false;    // the person cancelled (nothing applied, nothing resent)
+    std::string reply;         // the reply text (ok)
+    std::string failureCode;   // !ok: the backend's refusal or failure code
+    std::string failureText;
+    std::string callRecordId;  // the backend's call record id (MG-3588 route: the call record), "" when none started
+    std::string cliVersion;    // recorded in the candidate details when known
+};
+
+class VerbTransport {
+public:
+    virtual ~VerbTransport() = default;
+    // The announced backend, shown beside the sentence (FR-001), e.g. "Claude Code (subscription) 2.1.0".
+    virtual QString label() const = 0;
+    virtual bool isMock() const = 0;
+    // Blocking; called off the GUI thread. One attempt.
+    virtual VerbSendResult send(const ai::verbs::VerbRequest& request) = 0;
+    virtual void cancel() = 0;  // from the GUI thread while send() runs
+    // FR-014: the outcome of the verb with the call record id (the route writes it beside its call record).
+    virtual void recordOutcome(const ai::verbs::VerbOutcome& outcome) { (void)outcome; }
+};
+
+// Any ai::ModelProvider as a transport: the request text is the one user turn; the response's request id is the call
+// record id.
+class ModelProviderVerbTransport : public VerbTransport {
+public:
+    ModelProviderVerbTransport(std::shared_ptr<ai::ModelProvider> provider, QString label, int maxTokens = 8192)
+        : provider_(std::move(provider)), label_(std::move(label)), maxTokens_(maxTokens) {}
+    QString label() const override { return label_; }
+    bool isMock() const override { return provider_->isMock(); }
+    VerbSendResult send(const ai::verbs::VerbRequest& request) override {
+        cancelled_ = false;
+        provider_->resetCancel();
+        ai::StructuredRequest req;
+        req.maxTokens = maxTokens_;
+        req.role = "ai_verb";
+        req.turns.push_back(ai::ChatTurn{"user", request.text, {}, {}, {}});
+        const auto r = provider_->send(req);
+        VerbSendResult out;
+        out.callRecordId = r.requestId;
+        if (cancelled_) {
+            out.cancelled = true;
+            return out;
+        }
+        out.ok = r.ok;
+        out.reply = r.text;
+        if (!r.ok) {
+            out.failureCode = r.failure.code.empty() ? std::string("ai.provider.failed") : r.failure.code;
+            out.failureText = r.failure.message;
+        }
+        return out;
+    }
+    void cancel() override {
+        cancelled_ = true;
+        provider_->cancel();
+    }
+    std::vector<ai::verbs::VerbOutcome> outcomes;  // recorded outcomes (tests read them)
+    void recordOutcome(const ai::verbs::VerbOutcome& o) override { outcomes.push_back(o); }
+
+private:
+    std::shared_ptr<ai::ModelProvider> provider_;
+    QString label_;
+    int maxTokens_;
+    std::atomic<bool> cancelled_{false};
+};
+
+// The studio's verb backend. Join point for the MG-3588 route: the AI settings wiring calls setVerbTransportSource with an
+// adapter over CliStudioRoute when the person chooses Claude Code (and clears it when they leave it). Until a source is
+// set, the panel says no AI is connected and sends nothing; there is no default backend and no fallback.
+using VerbTransportSource = std::function<std::shared_ptr<VerbTransport>()>;
+inline VerbTransportSource& verbTransportSourceSlot() {
+    static VerbTransportSource source;
+    return source;
+}
+inline void setVerbTransportSource(VerbTransportSource source) { verbTransportSourceSlot() = std::move(source); }
+inline std::shared_ptr<VerbTransport> currentVerbTransport() {
+    const auto& s = verbTransportSourceSlot();
+    return s ? s() : nullptr;
+}
+
+}  // namespace mg::gui

@@ -287,6 +287,21 @@ Status MainWindow::loadSongPaused() {  // MG-525: same material and key as Play,
     return transport_->claimAndLoad(transport::TransportOwner::Song, "song", key, c, {}, instrumentPreview_->backend().get());
 }
 
+Status MainWindow::goToBar(int bar) {  // MG-3589
+    auto st = loadSongPaused();
+    if (!st) {
+        statusBar()->showMessage(tr("Nothing to play: no unmuted track has notes"));
+        transportStatus_->refresh();
+        return st;
+    }
+    const Composition& c = doc_->comp();
+    const int b = std::clamp(bar - 1, 0, std::max(1, c.totalBars()) - 1);
+    transport_->seek(c.timeMap.tickToSeconds(c.timeMap.barToTick(b)));
+    transportStatus_->refresh();
+    statusBar()->showMessage(tr("Bar %1").arg(b + 1));
+    return okStatus();
+}
+
 Status MainWindow::stepBar(int delta) {  // MG-525
     auto st = loadSongPaused();
     if (!st) {
