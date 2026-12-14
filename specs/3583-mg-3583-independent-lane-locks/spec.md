@@ -74,7 +74,7 @@ Answered with documented, reversible defaults (build-1000 rules).
 
 ### Functional Requirements
 
-- **FR-001**: A lane MUST be lockable and unlockable by a lane reference (MG-3580); an ambiguous or unknown reference MUST change nothing.
+- **FR-001**: A lane MUST be lockable and unlockable by a lane reference (MG-3580); an ambiguous or unknown reference MUST change nothing, and setting a lane to the state it already has is accepted without change.
 - **FR-002**: The lock of a lane MUST follow its stable ID through edits, reordering, save and reopen.
 - **FR-003**: The lock summary MUST list the IDs of locked lanes whose name is shared or empty, in song order, saved as `track_ids` only when not empty.
 - **FR-004**: Comparisons of two lock summaries MUST treat a change in that ID list as a lock change.
