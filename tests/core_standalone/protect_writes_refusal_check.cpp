@@ -1,6 +1,6 @@
 // MG-3579: one named case per refusal of the protected-write rules (steer d40c4f92a section 1): direct writes, stale
-// variants, altered hashes, shared motifs, crossing notes, CC and bend leaks, disconnect, autonomous resume. Calls only
-// the product functions of MG-3575..3578. Written for the pinned gate after MG-3570..3584; not run before it (BUILD-1000).
+// variants, altered hashes, shared motifs, crossing notes, CC and bend leaks, disconnect, autonomous resume, and the
+// run-time refusals in the tool dispatch. Calls only the product functions of MG-3575..3579. Written for the pinned gate after MG-3570..3584; not run before it (BUILD-1000).
 #include "mg_test_main.h"
 #include <algorithm>
 #include <cctype>
@@ -314,11 +314,46 @@ int autonomousResume() {
     return 0;
 }
 
+
+// The tool dispatch refuses at run time, before the handler runs: a generate tool declared as a song write, and a host
+// control called from an AI role's tool loop. The same host control still runs for the person.
+int runtimeDispatch() {
+    g_case = "runtime_dispatch";
+    int ran = 0;
+    const auto counted = [&ran](mcp::ToolSpec s) {
+        s.handler = [&ran](const Json&, mcp::ToolContext&) { ++ran; return mcp::ToolOutcome{Json::object(), false, {}}; };
+        return s;
+    };
+    const auto refusedWith = [](const std::optional<mcp::ToolOutcome>& out, const char* code) {
+        return out && out->isError && out->text.find(code) != std::string::npos;
+    };
+    mcp::ToolRegistry reg;
+    CHECK(reg.add(counted(planted("generator.apply", mcp::SideEffect::ProjectMutation, {"project.mutate"}))).ok());
+    CHECK(reg.add(counted(planted("harmony.apply", mcp::SideEffect::CandidateWrite, {"candidate.write"}))).ok());
+    CHECK(reg.add(counted(planted("song.merge", mcp::SideEffect::ProjectMutation, {"project.mutate"}))).ok());
+    const Json args = Json::object();
+
+    mcp::ToolContext person;
+    CHECK(refusedWith(reg.call("generator.apply", args, person), "mcp.tool.generate_writes_song"));
+    CHECK(ran == 0);
+    mcp::ToolContext ai;
+    ai.aiRole = true;
+    CHECK(refusedWith(reg.call("generator.apply", args, ai), "mcp.tool.generate_writes_song"));
+    CHECK(ran == 0);
+    auto staged = reg.call("harmony.apply", args, ai);  // staging a candidate is allowed
+    CHECK(staged && !staged->isError && ran == 1);
+    CHECK(refusedWith(reg.call("song.merge", args, ai), "mcp.tool.host_control_closed"));
+    CHECK(ran == 1);
+    auto merged = reg.call("song.merge", args, person);  // the person keeps the control
+    CHECK(merged && !merged->isError && ran == 2);
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN(protect_writes_refusal_core_check) {
     for (int (*c)() : {directWrites, staleVariants, alteredHashes, sharedMotifs, crossingNotes, ccBendLeaks, disconnect,
-                       autonomousResume})
+                       autonomousResume, runtimeDispatch})
         if (int r = c()) return r;
     std::printf("protect_writes_refusal_check: OK\n");
     return 0;
