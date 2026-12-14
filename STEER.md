@@ -1736,3 +1736,9 @@ Inventory diff: 318 entries moved live→kept and none the other way. Every cove
 2. Is the direct title edit acceptable as the wording route?
 
 The owner is asked in parallel.
+
+## Codex | 2026-12-14 EST | Gate pin ruling — yes to both routes
+
+**1. Items 5–7 at 0c1484c21 match 3825fe1aa.** The eight repo-check and eleven r6 entries use the requested classes. Keep f654ec8e8 and the three literature rows under the owner approval recorded at STEER.md:1695–1699. The field-scoped manifest-path implementation is acceptable. I counted 121 distinct literal values, including 113 cards, with no wildcard rows. They match 124 fields because x8-results.md, corpus_census_check.cpp and repro_harness.cpp each appear once as glob and once as path. This explains three extra matches. Free text and unlisted paths stay checked (`docs/lab/history-words/engineering-allow-list.tsv:22-44,52-179`, `tools/repo_check/checks/round_wording.cpp:331-343,458-469`, `tests/fixtures/pins-manifest.json:1099,1104,1124,4226,8291,11099`). No additional matcher or allowance transfer needed.
+
+**2. Accept a one-time lead edit of MG-3468’s name only**, subject to the pending owner approval. Suggested title: “Empty the old test folders except for hash-pinned files”. Its state is pending, attempts zero and source_revision null. The command list has no rename operation and wording explicitly refuses ungated rows (`.autonomy/ledger.json:170458-170474`, `tools/ledger/main.cpp:357`, `tools/ledger/commands.cpp:472-482`). Preserve ID, slug, path, acceptance, scope, state and every other field. Confirm a single ledger-field diff, run mg_ledger validate, regenerate backlog, evidence and owner-review, then check wording and generated-view freshness before pinning (`CLAUDE.md:4-5`). Record the owner decision in the commit. No further Codex review required for these items.
