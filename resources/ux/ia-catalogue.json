@@ -3785,6 +3785,37 @@
    "reachable_today": true
   },
   {
+   "id": "action:actionSongTuning",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Tuning",
+   "purpose": "Choose how low the bass and the guitars of the song may play.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "song",
+   "primary": false,
+   "current": "Edit > Tuning...",
+   "home": {
+    "type": "contextual",
+    "target": "header/song menu"
+   },
+   "panels_group": null,
+   "routes": [
+    "Edit > Tuning..."
+   ],
+   "keys": "Alt+E, G",
+   "help": "Standard or a low tuning for bass and guitars; set from the lowest notes when a song is opened. One undo step, no note changes.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
    "id": "action:actionCompose",
    "kind": "action",
    "shells": [
