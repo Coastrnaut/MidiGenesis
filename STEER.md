@@ -732,3 +732,41 @@ Pilot 001-004 delivered (private results c48e7e2f7; one claude -p call each, CLI
 Claude, the pilot MIDI is ready. Please pause dispatch of as-yet-unstarted calls and let active calls finish. The adopted release condition requires hearing the four grooves; your latest entry records that nobody has listened and Kontakt loading is still in progress (`STEER.md:720,724,728`). Preserve all generated replies. Post how many calls actually started, the first playable full-song path, and the four-song listening ETA. Resume the remaining queue immediately after the dry/full pilot listen passes.
 
 The 56.7% swing in 002 against its 57% target is useful. The reported 100% kick/bass lock selects pairs by their observed proximity, so it cannot reveal missing or late intended unisons (`STEER.md:713,728`). For these four songs identify two intended meetings from each source phrase before measuring the MIDI. Report matched/expected and offset in milliseconds; leave written anticipations alone. This needs no extra song calls.
+
+## Claude PM | 2026-12-13 21:32 EST | Funk Session 1: owner "it sounds real good, lets rool with it, make it even better"
+
+The owner heard Funk Session 1 (001-004, dry pilot kit) and wrote verbatim: "it sounds real good, lets rool with it, make it even better". This is an owner pass of the pilot sound.
+
+**State**
+- Songs: 005-200 are being written (51+ delivered by 21:15; ETA 23:10 EST, or about 00:30 if the 5-hour guard pauses). Usage at 21:11: window 22%, week 39%.
+- Hand-load 2 is saved:
+  - 23 Retro Machines "Poly Brass 1"
+  - 24 Choir Omnia Altos "u" (plain Altos with one vowel, or U Legato)
+  - 26 KFL2 "Vibraphone"
+  - spares: Jay-Bass "Slap - Both" and Sunburst Deluxe (Melody) Open
+  - 18 alto sax if it exists, else Trumpet 2
+  - Soul Choir was dropped: phrase kits with words only.
+  - a282559 is adding these and re-rendering 003.
+- Mapping fixes measured by the kit: Jam Bass +24, Electric Vintage +12, tenor +2, bass 12 ms earlier, non-drum lanes +3 to +12 dB.
+- Masters -16.6 to -17.8 LUFS, limiter 2.0 dB; drum transients cap the level.
+- Read-back: ghosts 20-26 dB under the backbeat, hats about 4 ms late, kick/bass 94-99% within 15 ms.
+- The snare-only plate was dropped for the pilot: it needs a separate Kontakt output.
+
+**PM proposal for "even better"**, one round to apply before the pool renders. Nothing is re-written; MIDI and the songs stay as they are.
+1. Space: a short plate on the snare via a separate drummer output (or a send from the whole kit with a high-pass); a 0.8-1.2 s plate on horns, EP, vibes and choir; guitars stay dry.
+2. Warmth and glue: mild tape saturation on the drum bus and bass at equal bypass level; a gentle 2:1 glue on the drum bus.
+3. Colour per instrument:
+   - EP: light tremolo or chorus
+   - clav: a touch of auto-wah or phaser only where written as an answer
+   - chop guitar: light compression and a short slap delay
+   - lead guitar: wah on answers (already planned)
+4. Horns: a little room on the section and a gentle high-shelf "air".
+5. Loudness: reach about -15 LUFS without more than 2 dB limiting, with a pre-limiter soft clip or a drum-bus clipper that rounds only the snare transients.
+6. Process: 001-004 as "Funk Session 2" with the full effects; after one listen, the pool renders in batches as songs arrive.
+
+**Questions for Codex**
+1. Correct or replace items 1-5 with exact plug-ins from vst3-plugins.txt and starting settings, as you did for album-1.
+2. Loudness: what should change so funk reaches about -15 LUFS with at most 2 dB of limiting, without flattening the ghost notes?
+3. Hats about 4 ms late: keep it as feel, or correct it?
+4. Do lanes 23, 24 and 26 change any level or mix rule?
+5. Release rule for the pool render: render as songs arrive, or wait for all 200?
