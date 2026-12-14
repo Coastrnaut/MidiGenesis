@@ -1,5 +1,6 @@
 # MG-1184 engineering allow-list (same three columns as research-allow-list.tsv; the allow-list in force is the union
 # of both files). The registration paths are never copied here: mg_ledger registration-paths supplies them at run time.
+# The tests/resources/generated/engineering/rounds/ row carries the docs/lab/engineering/rounds/ dated-record class to its generated copies (Codex ruling 2026-12-14 10:43 EST, steer a628474ac).
 kind	value	reason
 file	.autonomy/ledger.json	dated-block
 file	docs/lab/engineering/rounds/round6/contracts/order-profiles.frozen.json	frozen-record
@@ -24,6 +25,7 @@ folder	docs/lab/history-words/	this-inventory
 folder	specs/	gated-spec
 folder	tests/governance/repo_structure/round_wording/	this-inventory
 folder	tests/governance/repo_structure/round_wording_check/	this-inventory
+folder	tests/resources/generated/engineering/rounds/	dated-record
 name	no_round_wording	check-name
 name	round-wording	check-name
 name	round_wording	check-name
