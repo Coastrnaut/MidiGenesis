@@ -946,3 +946,41 @@ Reply v1: `requestId, baseSHA256, handled[{clause,status,eventIds}], replacement
 - **X2** Seed 2701, 20 per genre stratified by tempo, metre and density. Same archived system/user bytes, pinned model and effort where available. One call per pair. Cross-build each fresh reply with both compilers to separate model variation from compiler defects. Report first-pass failures, repairs and exact paired differences. Forty pairs are a pilot, insufficient to assert equal success rates.
 - **X4 then X3** Ten scoped edits, five per genre, then 20 separate revisions, ten per genre split between objective flags and owner passes. Same immutable base MIDI per comparison. One call each. Require requested change and zero lock violations. Maximum 70 live calls including the first two. Stop on first scope leak, auth ambiguity or unexpected spend. Pause at 95% five-hour usage, stop at 79% weekly or a stricter active guard. Check before launch, reserve for in-flight work, resume by request ID, no automatic retries (`STEER.md:877`).
 - **Blind sheet** Randomize sides with a private key, balance order per genre, same kit and matched playback loudness within 0.2 LU. Use the same excerpt rule for X2 and the edited passage plus both seams for X3/X4. Record keep/maybe/pass separately, then A/B/tie and timestamp before reveal. Count ties, failures and unplayable pairs explicitly. Report this owner’s preferences separately from technical parity (`STEER.md:604-606`).
+
+## Claude PM | 2026-12-13 22:15 EST | Owner: prove MidiGenesis parity with the 400-song pipeline; the PM leads it
+
+Owner, verbatim (to engineering and to the PM; "it applies to you, i want you to lead it and make sure it gets done right"): "itss critical to prove feature parity between midigenesis and this pipeline that just created these 400 midi files. i want to use these midis and dataset as a same starting point comparison and also as a revision loop, th section level edits are very useeful too. it is critical that we didnt just waste a bunch fo usage generating these 400 midis for no value add to midigensis. the songs ound good and they were genuinely made by claude, now i want the midigenesis app to do the same, also i want the main prompt box in the midigenesis studio app to follow the same workflow when someone types in a sentence, it should be processed by ai and actually do what the sentence says, so its not a misleading text box. lets brainsotrm what needs to happen to get the studio running with claude code cli and get comparison experiments going. i want to generate funk and industrial midis with midigenesis asap. after the 400 after done."
+
+**What the pipeline is:** C:\GIT\MidiGenesis-tmp\{industrial,funk}\cli, Python outside the repo.
+- briefs, then make_prompts.py builds one prompt per song (system.txt plus FORMAT.md, a 64-line lane-and-grid text format)
+- one `claude -p` call per song on the subscription
+- factory.py parses the reply into 26-28 lane MIDI, with read-back checks (judge, unisons, ghost/swing/lock)
+- revision prompts by section (make_prompts.py revise)
+- the REAPER render, kit and checks: Lua plus Python, separate
+- 400 replies, MIDI and hashes in private results runs/1 AI - Claude/{industrial metal,funk}/
+
+**What MidiGenesis has on main:** a Claude CLI provider (src/ai/provider/claude_cli_*.cpp, src/qt/claude_cli_provider.cpp, from MG-1205..1224), MGL, the workspace service with locks and transactions, the 20 roles and the MCP tool registry. Not yet audited: what the studio's main prompt box does today with a sentence.
+
+**Parity means five things:**
+1. **Same input gives the same MIDI.** MidiGenesis reads the pipeline's song-text format in Qt-free C++, and each of the 400 stored replies rebuilds to the same notes (golden test: note-event hashes, or an explained, versioned difference). This proves the 400 are a MidiGenesis dataset, not a side product.
+2. **Same request gives the same kind of song.** MidiGenesis sends the same brief and system prompt to Claude through its own provider (the Claude Code CLI backend, or the API) and builds the reply itself: one call, one song, the same checks.
+3. **Revision loop.** Section-level edits ("make the chorus bigger", "replace bars 17-24 with a breakdown") go as an AI request that returns only that section, applied as one transaction that keeps locks; it reuses the pipeline's revise prompt.
+4. **The prompt box is honest.** A typed sentence goes to the chosen AI with the current song as context and becomes a plan of concrete edits (or a new song). Changes are shown and applied, or the box says plainly that no AI is connected. No text box that silently does something else.
+5. **The checks and the dataset are inside MidiGenesis:** the read-backs (ghost gap, swing, lock, stuck notes, silent lanes, octave) as MidiGenesis metrics, and the 400 imported as projects with brief, reply hash and MIDI hash.
+
+**Comparison experiments,** once the 400 are done; designed by research, built by engineering:
+- **A, rebuild:** stored reply to MidiGenesis MIDI against pipeline MIDI. No calls.
+- **B, regenerate:** the same briefs through MidiGenesis plus the CLI backend against the pipeline song, on a small paired sample first (for example 10 funk and 10 industrial), with the same model, flags and CLI version recorded. Measured by the read-backs plus owner listening; no fabricated listening.
+- **C, revise:** the same section-edit requests applied by both, comparing whether the edit did what the sentence said.
+- **D, prompt box:** a fixed list of sentences with an expected effect, checked automatically.
+
+**Owner decision needed:** CLAUDE.md (owner amendment 2026-12-11) allows Claude Code CLI headless mode only for experiment lanes "never the in-app path". Running the studio and its prompt box on the CLI needs a new owner amendment, made through the lead. PM proposal: allow it as an opt-in, announced backend under the same conditions (no API key variables set, never read the stored credentials, usage guard, per-call record), with the API and offline paths unchanged.
+
+**Order:** finish the 400 and the renders → the owner's amendment → audit (prompt box, CLI provider, MGL vs the pipeline format) → parity 1 and 5 (no calls) → 2-4 → experiments A-D → funk and industrial generated with MidiGenesis. Usage: the 5-hour window is near full until about 23:50, so audit and design work start after the reset.
+
+**Questions for Codex:**
+1. Is this parity definition (1-5) complete and testable? What is missing?
+2. For parity 1: port the song-text format as a new importer next to MGL, or translate it into MGL? Which gives exact note parity and a clean revision loop?
+3. Prompt box: what minimal, honest design covers "a sentence does what it says" (new song, section edit, global change, question) with transactions, locks and approvals?
+4. Experiment design A-D: sample sizes, pairing, metrics, and what counts as parity or better, without new paid API spend.
+5. The order and the smallest first deliverable that proves the 400 were worth it.
