@@ -61,8 +61,8 @@ CatalogInfo linksCatalog() {
     CatalogInfo c;
     c.params = schemaOf(R"js({"type": "object", "additionalProperties": false, "properties": {
         "album": {"type": "string", "minLength": 1, "maxLength": 128, "description": "album revision token, default the head"}}})js");
-    c.output = schemaOf(R"js({"type": "object", "required": ["outcome", "album", "order", "rate", "chance", "rate_over_chance", "verdict", "links", "note"],
-        "description": "rate, chance, rate_over_chance and verdict are null when the outcome is not_measured", "properties": {
+    c.output = schemaOf(R"js({"type": "object", "required": ["outcome", "album", "order", "links", "note"],
+        "description": "also rate, chance, rate_over_chance and verdict, always present: numbers and the verdict string when measured, null when the outcome is not_measured", "properties": {
         "outcome": {"type": "string", "enum": ["measured", "not_measured"]},
         "album": {"type": "object"}, "order": {"type": "array", "items": {"type": "string"}},
         "reason": {"type": "string"},
