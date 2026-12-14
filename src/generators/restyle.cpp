@@ -86,11 +86,15 @@ Result<std::vector<Note>> restyleBars(const std::vector<Note>& notes, const Cont
     V prevBar;  // the restyled bar before, for chains
     for (int b = firstBar; b <= lastBar; ++b) {
         const Tick ba = tm.barToTick(b), bz = tm.barToTick(b + 1);
-        const auto rel = b > firstBar ? barRelation(notes, ctx, b) : std::nullopt;
+        // The relation to the bar before as a plain flag and step count (0 when there is none), so no optional is copied
+        // into the report (GCC 13 -Wmaybe-uninitialized on that copy); the behaviour is the same.
+        const std::optional<int> found = b > firstBar ? barRelation(notes, ctx, b) : std::nullopt;
+        const bool related = found.has_value();
+        const int relSteps = found.value_or(0);
         const V src = barNotes(notes, tm, b);
         V made;
-        if (rel) {
-            rep.relations.push_back({b, *rel});
+        if (related) {
+            rep.relations.push_back({b, relSteps});
             // Lead 2026-12-13: the copy keeps this bar's own velocities (the original note sounding at that offset).
             auto ownVelocity = [&](Tick offset, int fallback) {
                 int v = src.empty() ? fallback : src.front().velocity;
@@ -100,7 +104,7 @@ Result<std::vector<Note>> restyleBars(const std::vector<Note>& notes, const Cont
             };
             for (Note n : prevBar) {
                 n.start += ba - tm.barToTick(b - 1);
-                n.pitch = moveBySteps(n.pitch, *rel, ctx.key.tonic, s);
+                n.pitch = moveBySteps(n.pitch, relSteps, ctx.key.tonic, s);
                 n.velocity = ownVelocity(n.start - ba, n.velocity);
                 n.id = 0;  // new notes: the caller gives ids
                 made.push_back(n);
