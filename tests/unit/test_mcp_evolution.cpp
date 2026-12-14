@@ -84,6 +84,7 @@ private slots:
     void mutatePreview();
     void recombinePreview();
     void refinePreview();
+    void geneTrackByStableId();  // MG-3580
     void refineKeep();  // MG-626
 };
 
@@ -454,6 +455,43 @@ void TestMcpEvolution::refineKeep() {
     QVERIFY(none.isError);
     QVERIFY2(none.text.find("mcp.evolve.no_change") != std::string::npos, none.text.c_str());
     QCOMPARE(s->candidates.size(), stored);
+}
+
+// MG-3580: a gene names its track by name or as "id:<n>". A name two tracks share is refused (by name and by ID), never
+// the first match; the ID of a uniquely named track works like its name. Written, not run (BUILD-1000).
+void TestMcpEvolution::geneTrackByStableId() {
+    auto geneArgs = [](const mgtest::McpWorkspaceFixture::Opened& o, const std::string& revision, const std::string& track) {
+        Json genes(JsonArray{args({{"track", Json(track)}, {"section", Json("B")},
+                                   {"strategies", Json(JsonArray{Json("contour_arch"), Json("contour_wave")})}})});
+        return with(target(o), {{"base_revision", Json(revision)}, {"genes", genes}, {"objectives", objectives()}, {"population", Json(4)},
+                                {"generations", Json(1)}, {"max_evaluations", Json(10)}, {"keep", Json(1)}, {"seed", Json(1)}, {"guards", Json(false)}});
+    };
+    {
+        mgtest::McpWorkspaceFixture f({{"duo.mgl", kDuo}});
+        const auto o = f.open("duo.mgl");
+        auto& proj = f.ws()->session(o.session)->open.at(o.project);
+        StableId leadId = 0;
+        for (const auto& t : proj.project.score.tracks)
+            if (t.name == "LEAD") leadId = t.id;
+        QVERIFY(leadId != 0);
+        auto byId = f.call("evolve.search", geneArgs(o, o.revision, "id:" + std::to_string(leadId)));
+        QVERIFY2(!byId.isError, byId.text.c_str());
+        QVERIFY(byId.text.find("ambiguous_track") == std::string::npos);
+    }
+    mgtest::McpWorkspaceFixture f({{"duo.mgl", kDuo}});
+    const auto o = f.open("duo.mgl");
+    auto& proj = f.ws()->session(o.session)->open.at(o.project);
+    StableId leadId = 0;
+    for (auto& t : proj.project.score.tracks)
+        if (t.name == "LEAD") { t.name = "BASS"; leadId = t.id; }
+    proj.revision = mgl::revisionOf(proj.project);
+    const std::size_t before = f.ws()->session(o.session)->candidates.size();
+    for (const std::string& ref : {std::string("BASS"), "id:" + std::to_string(leadId)}) {
+        auto r = f.call("evolve.search", geneArgs(o, proj.revision, ref));
+        QVERIFY2(r.isError, ref.c_str());
+        QVERIFY2(r.text.find("mcp.evolve.ambiguous_track") != std::string::npos, r.text.c_str());
+    }
+    QCOMPARE(f.ws()->session(o.session)->candidates.size(), before);
 }
 
 MG_QTEST_MAIN(test_mcp_evolution, TestMcpEvolution)
