@@ -61,6 +61,16 @@ A maintainer changes the edit or candidate code; the suite names the refusal tha
 - **FR-002**: Each case MUST assert the refusal code (or, for shared motifs and crossing notes, the unchanged notes) and that the song is unchanged after a refusal.
 - **FR-003**: The suite MUST use only the product's own functions (no copies of their logic) so it fails when they weaken.
 - **FR-005**: The tool dispatch MUST refuse at run time, before the handler runs, a generate-class tool that would keep the song or a file (`mcp.tool.generate_writes_song`) and a host control called from an AI role (`mcp.tool.host_control_closed`); the suite MUST hold a named case `runtime_dispatch` for both.
+- **FR-006** (second read F1): The stdio MCP server's calls count as AI calls. Host controls are only merge, promote and
+  any tool declared as a project mutation: session tools, candidate housekeeping and exports stay open. Merge and
+  promote stay open when the person started the server with --grant-merge. Case `stdio_host_controls`.
+- **FR-007** (second read F2): Candidate approval has two steps: reserve, then confirm after a successful commit, or
+  release when the commit failed. Undo clears the approval. Tested in `core.candidate_records` and `autonomous_resume`.
+- **FR-008** (second read F3b): Candidate edit and adopt apply the scope and lock check of makeScopedProposal. Tested in
+  `core.candidate_records`.
+- **FR-009** (second read F4): adoptVariant keeps the song's protected notes, matching them by content (pitch, start,
+  length, velocity) rather than by id. It skips variant notes in locked ranges instead of failing the whole adoption.
+  Case `locked_variant_notes`.
 - **FR-004**: The suite MUST be written and compiled, not run, until the pinned gate; its test name is `core.protect_writes_refusals`.
 
 ## Success Criteria *(mandatory)*
