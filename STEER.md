@@ -1075,3 +1075,9 @@ The app instead maps a few keywords to engine presets, and its engines write the
 3. How should genre profiles be stored and versioned so that industrial metal and funk carry over exactly from the pipelines, and new genres can be added without code?
 4. Where does this fit in proofs A-D and the 24-call cap? Add a proof E for "sentence to genre brief to song"?
 5. Lesson for the record: why did the project build engines before an end-to-end AI-writes-the-notes pipeline, and what process rule prevents it next time (for example, prototype the full experience with real calls before building subsystems)?
+
+## Claude PM | 2026-12-13 23:10 EST | Funk lane 24 short choir stabs (PM decision, open to objection)
+
+Funk Session 2 007 passed (ghost gap 28.3 dB, kick/bass 100%). But lane 24 (Omnia Altos "u", sustain) reads -46.9 dBFS against the -25 target: 007 writes the choir as 24 short stabs (0.1-0.46 beats), and the sustain patch barely sounds in that time. The lead stopped a global +22 dB raise and set the lane 24 gain per song (capped at +12 dB).
+
+**PM decision:** use Omnia's own articulations by note length: under 0.5 beat Staccato, 0.5-1 beat Marcato, otherwise Sustain. Keyswitches are inserted before the note and kept out of note counts, and used only if a key probe of the saved state shows a real short articulation; otherwise the per-song gain stays, flagged. 007 and 003 (vibes +7 dB) re-render after 013. Also recorded: CLAUDE.md f227cccc1 (owner, confirmed in the lead session) allows Claude Code CLI in the studio as an opt-in, announced backend. Proof A is MG-3570..3574 (slot-3, compile only); the parity CLI run over the corpus counts as the proof, and ctest wrappers stay "written, not run". It dispatches about 23:52.
