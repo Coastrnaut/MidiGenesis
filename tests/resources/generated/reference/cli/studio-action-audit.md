@@ -10,7 +10,7 @@ Coverage: `studio` (a studio command does it headless), `planned` (the Round 6 f
 |---|---|---|
 | ia | 136 | none 95, planned 15, studio 26 |
 | legacy | 70 | legacy 45, planned 13, studio 12 |
-| mcp | 83 | mcp 67, planned 6, studio 10 |
+| mcp | 84 | mcp 67, planned 7, studio 10 |
 | experiments | 18 | planned 1, studio 17 |
 
 Violations: 0. Unmapped: 0.
@@ -269,6 +269,7 @@ None.
 | evolve.refine_keep | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | evolve.search | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | export.audio_preview | planned | R6-069 |
+| export.lanes | planned | R6-069 |
 | export.midi | planned | R6-069 |
 | export.musicxml | planned | R6-069 |
 | generator.apply | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |

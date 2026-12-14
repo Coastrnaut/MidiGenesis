@@ -1842,6 +1842,12 @@
     {
       "coverage": "planned",
       "matched": "export.*",
+      "tool": "export.lanes",
+      "value": "R6-069"
+    },
+    {
+      "coverage": "planned",
+      "matched": "export.*",
       "tool": "export.midi",
       "value": "R6-069"
     },
@@ -2177,14 +2183,14 @@
       },
       "mcp": {
         "mcp": 67,
-        "planned": 6,
+        "planned": 7,
         "studio": 10
       }
     },
     "experiments": 18,
     "ia": 136,
     "legacy": 70,
-    "mcp": 83,
+    "mcp": 84,
     "unmapped": 0,
     "violations": 0
   }
