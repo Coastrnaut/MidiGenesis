@@ -10,37 +10,37 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are the three export front ends (CLI, studio, MCP) each named with how the port count is chosen? [Completeness, Spec §FR-003]
-- [ ] CHK002 Are the contents of the export report enumerated? [Completeness, Spec §FR-004]
-- [ ] CHK003 Is it specified how source port and channel are derived on import, including tracks with no channel event? [Completeness, Spec §US2-1]
-- [ ] CHK004 Are the refusal codes for clashes, too few ports and invalid channels listed, with "no file written"? [Completeness, Spec §FR-002, Edge Cases]
+- [x] CHK001 Are the three export front ends (CLI, studio, MCP) each named with how the port count is chosen? [Completeness, Spec §FR-003]
+- [x] CHK002 Are the contents of the export report enumerated? [Completeness, Spec §FR-004]
+- [x] CHK003 Is it specified how source port and channel are derived on import, including tracks with no channel event? [Completeness, Spec §US2-1]
+- [x] CHK004 Are the refusal codes for clashes, too few ports and invalid channels listed, with "no file written"? [Completeness, Spec §FR-002, Edge Cases]
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "byte-identical to before" tied to concrete reference sets (existing export goldens and the proof A corpus)? [Clarity, Spec §FR-001, §SC-001]
-- [ ] CHK006 Is "compatible sharing" defined by reference to the MG-3582 rule rather than left open? [Clarity, Assumptions]
-- [ ] CHK007 Is the ambiguous-name rule stated precisely (two or more lanes share the name) with the unique-name behaviour unchanged? [Clarity, Spec §FR-006]
+- [x] CHK005 Is "byte-identical to before" tied to concrete reference sets (existing export goldens and the proof A corpus)? [Clarity, Spec §FR-001, §SC-001]
+- [x] CHK006 Is "compatible sharing" defined by reference to the MG-3582 rule rather than left open? [Clarity, Assumptions]
+- [x] CHK007 Is the ambiguous-name rule stated precisely (two or more lanes share the name) with the unique-name behaviour unchanged? [Clarity, Spec §FR-006]
 
 ## Requirement Consistency
 
-- [ ] CHK008 Is the default of "keep source routes" consistent between the user story, the clarification and FR-009? [Consistency]
-- [ ] CHK009 Is the multi-port file naming the same in the clarification, FR-010 and the user stories? [Consistency]
-- [ ] CHK010 Do the requirements keep lane ids and locks unchanged through planning and splitting, consistent with MG-3583? [Consistency, Spec §FR-008]
+- [x] CHK008 Is the default of "keep source routes" consistent between the user story, the clarification and FR-009? [Consistency]
+- [x] CHK009 Is the multi-port file naming the same in the clarification, FR-010 and the user stories? [Consistency]
+- [x] CHK010 Do the requirements keep lane ids and locks unchanged through planning and splitting, consistent with MG-3583? [Consistency, Spec §FR-008]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK011 Are SC-001..SC-004 countable and tied to named fixtures (32-lane fixture, goldens, registry)? [Measurability]
+- [x] CHK011 Are SC-001..SC-004 countable and tied to named fixtures (32-lane fixture, goldens, registry)? [Measurability]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK012 Are drum-lane overflow, more than 32 lanes and a port request larger than needed covered? [Coverage, Edge Cases]
-- [ ] CHK013 Is the case of a source route clashing with an incompatible lane covered? [Coverage, Spec §US2-3]
-- [ ] CHK014 Are empty lanes covered through save, reopen and export? [Coverage, Spec §US4]
+- [x] CHK012 Are drum-lane overflow, more than 32 lanes and a port request larger than needed covered? [Coverage, Edge Cases]
+- [x] CHK013 Is the case of a source route clashing with an incompatible lane covered? [Coverage, Spec §US2-3]
+- [x] CHK014 Are empty lanes covered through save, reopen and export? [Coverage, Spec §US4]
 
 ## Dependencies and Assumptions
 
-- [ ] CHK015 Are the deferring amendments (MG-3582 S1, MG-3580 L1) named so the scope is traceable? [Traceability, Spec Input]
-- [ ] CHK016 Is the 256-track read limit stated as unchanged? [Assumption, Edge Cases]
+- [x] CHK015 Are the deferring amendments (MG-3582 S1, MG-3580 L1) named so the scope is traceable? [Traceability, Spec Input]
+- [x] CHK016 Is the 256-track read limit stated as unchanged? [Assumption, Edge Cases]
 
 ## Notes
 

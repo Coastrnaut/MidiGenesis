@@ -147,7 +147,7 @@ survive edit, lock, save, reopen and export.
 - **FR-009**: "Keep source routes" MUST default on when at least one lane has a source route and off otherwise, and
   the report MUST say whether it was on.
 - **FR-010**: Multi-port exports MUST be named `<name>-port<N>.mid` (N from 1) beside the chosen output name in every
-  front end; MCP writes them only under its export grant.
+  front end; when only one port is used the plain chosen name is kept; MCP writes them only under its export grant.
 - **FR-008**: Lane ids and locks MUST be unchanged by the channel plan and by splitting across ports.
 
 ### Key Entities
