@@ -240,6 +240,7 @@
   "mcp": {
     "arrangement.*": "mcp:mcp_musical",
     "candidate.*": "studio:proposals list",
+    "chart.check": "studio:chart check",
     "edit.*": "mcp:mcp_musical",
     "edit.apply": "studio:edit apply",
     "engines.search": "mcp:mcp_musical",
