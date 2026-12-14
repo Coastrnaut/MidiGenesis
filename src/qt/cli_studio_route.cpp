@@ -8,7 +8,9 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QProcess>
 #include <QSaveFile>
+#include <QStandardPaths>
 #include <QTimeZone>
 
 #include "midigenesis/ai/proof_budget.h"
@@ -90,6 +92,7 @@ Status CliStudioRoute::load() {
     const Json& o = j.value();
     CliRouteState s;
     s.chosen = o["chosen"].asBool(false);
+    s.programPath = QString::fromStdString(o["program_path"].asString());
     s.settings.model = o["model"].asString("claude-opus-5-5");
     s.settings.effort = o["effort"].asString();
     s.settings.pauseLimitPercent = o["pause_limit_percent"].asDouble(kCliDefaultPauseLimitPercent);
@@ -122,6 +125,7 @@ Status CliStudioRoute::save() const {
     const auto& st = state_.settings;
     const Json o(JsonObject{{"schema", "mg.studio_cli_route/1"},
                             {"chosen", state_.chosen},
+                            {"program_path", state_.programPath.toStdString()},
                             {"model", st.model},
                             {"effort", st.effort},
                             {"pause_limit_percent", st.pauseLimitPercent},
@@ -163,7 +167,40 @@ Status CliStudioRoute::setSettings(const CliRouteSettings& s) {
     return save();
 }
 
-void CliStudioRoute::setProgram(std::optional<CliProgram> p) { program_ = std::move(p); }
+void CliStudioRoute::setProgram(std::optional<CliProgram> p) {
+    program_ = std::move(p);
+    if (program_ && !program_->fake && program_->program != state_.programPath) {
+        state_.programPath = program_->program;
+        (void)save();
+    }
+}
+
+std::optional<CliProgram> CliStudioRoute::findProgram(const QString& givenPath) {
+    QString path = givenPath.trimmed();
+    if (path.isEmpty()) path = QStandardPaths::findExecutable(QStringLiteral("claude"));
+    if (path.isEmpty() || !QFileInfo(path).isFile()) return std::nullopt;
+    QProcess p;
+    p.setProgram(path);
+    p.setArguments({QStringLiteral("--version")});
+    p.start();
+    if (!p.waitForStarted(10000) || !p.waitForFinished(20000) || p.exitStatus() != QProcess::NormalExit || p.exitCode() != 0) {
+        p.kill();
+        p.waitForFinished(2000);
+        return std::nullopt;
+    }
+    const QString version = QString::fromUtf8(p.readAllStandardOutput()).trimmed().split(QLatin1Char('\n')).value(0).trimmed();
+    if (version.isEmpty()) return std::nullopt;
+    CliProgram prog;
+    prog.program = QFileInfo(path).absoluteFilePath();
+    prog.cliVersion = version.toStdString();
+    return prog;
+}
+
+bool CliStudioRoute::ensureProgram() {
+    if (!state_.chosen) return false;
+    if (!program_) setProgram(findProgram(state_.programPath));
+    return program_.has_value();
+}
 
 QString CliStudioRoute::announcement() const {
     if (!state_.chosen) return {};

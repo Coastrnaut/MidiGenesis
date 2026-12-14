@@ -1,5 +1,9 @@
 // MG-590 wiring of the persistent AI connection status (see the header).
 #include "ai_connection_wiring.h"
+
+#include <QDir>
+#include <QFileInfo>
+#include <QStandardPaths>
 #include "settings_window.h"
 
 #include <QApplication>
@@ -138,9 +142,29 @@ AiSettingsPage* AiConnectionWiring::createAiSettingsPage(QWidget* parent) {
     deps.post = [w](const QString& text, bool assertive) {
         if (w && w->alertCenter()) w->alertCenter()->post(AlertKind::Provider, assertive ? AlertLevel::Assertive : AlertLevel::Polite, text);
     };
+    deps.cliRoute = cliRoute();
     auto* page = new AiSettingsPage(std::move(deps), parent);
     connect(page, &AiSettingsPage::settingsChanged, this, &AiConnectionWiring::providerSettingsChanged);
+    connect(page, &AiSettingsPage::settingsChanged, this, [this] { (void)announceCliRoute(); });
     return page;
+}
+
+std::shared_ptr<qt::CliStudioRoute> AiConnectionWiring::cliRoute() {
+    if (!cliRoute_) {
+        const QString base = settingsFile_.isEmpty() ? QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)
+                                                     : QFileInfo(settingsFile_).absolutePath();
+        const QString dir = QDir(base).filePath(QStringLiteral("claude-cli"));
+        cliRoute_ = std::make_shared<qt::CliStudioRoute>(QDir(dir).filePath(QStringLiteral("cli-route.json")), dir);
+        (void)cliRoute_->load();  // an unreadable file leaves the route off (not chosen)
+    }
+    return cliRoute_;
+}
+
+QString AiConnectionWiring::announceCliRoute() {
+    auto r = cliRoute();
+    if (!r->state().chosen || !r->program() || !indicator_) return r->announcement();
+    indicator_->announceCliRoute(QString::fromStdString(r->program()->cliVersion), QString::fromStdString(r->state().settings.model));
+    return r->announcement();
 }
 
 AiSettingsPage* AiConnectionWiring::openAiSettings() {

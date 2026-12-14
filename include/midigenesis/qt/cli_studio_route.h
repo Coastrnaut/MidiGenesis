@@ -57,6 +57,7 @@ struct CliConsentEntry {
 
 struct CliRouteState {
     bool chosen = false;                       // opt-in; never set by detection
+    QString programPath;                       // the program the person found or gave (empty: the PATH)
     mg::ai::CliRouteSettings settings;         // model, effort, limits, personal cap, proof run
     std::int64_t personalCallsStarted = 0;
     std::map<std::string, CliConsentEntry> consents;  // project id -> consent
@@ -104,7 +105,12 @@ public:
     Status choose(bool on);                                 // the person's own choice; saved
     Status setSettings(const mg::ai::CliRouteSettings& s);  // validated (cli.settings.*); cap changes are logged; saved
     QStringList settingsLog() const { return settingsLog_; }
-    void setProgram(std::optional<CliProgram> p);           // nullopt: not installed / not found
+    void setProgram(std::optional<CliProgram> p);           // nullopt: not installed / not found; path saved
+    // Looks for the program (the given path, else `claude` on the PATH) and asks it for its version only (`--version`:
+    // no prompt, nothing sent to a model). nullopt when it is missing or does not answer.
+    static std::optional<CliProgram> findProgram(const QString& givenPath);
+    // When the route is chosen and has no program yet: findProgram(saved path). Never chooses the route.
+    bool ensureProgram();
     const std::optional<CliProgram>& program() const { return program_; }
     bool connected() const { return state_.chosen && program_.has_value(); }
     // "Claude Code (subscription) <version>" when chosen and connected; the not-connected text when chosen without a

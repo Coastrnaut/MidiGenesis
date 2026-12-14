@@ -1,0 +1,324 @@
+// MG-3588 T013/T017: the studio's Claude Code CLI route end to end on the fake claude (every response a mock, never
+// evidence, never a real call): opt-in and announcement, consent per project (version + model), the guard at Send and
+// before the start, the personal cap, the durable proof budget across restarts, the call record (names and hashes only),
+// the raw reply kept in the project's provider folder, refusals that start nothing, cancel after start counts, and no
+// resend or fallback.
+#include "mg_test_main.h"
+#include <QCryptographicHash>
+#include <QDir>
+#include <QFile>
+#include <QTemporaryDir>
+#include <QtTest>
+#include <thread>
+
+#include "claude_cli_test_util.h"
+#include "midigenesis/ai/proof_budget.h"
+#include "midigenesis/qt/cli_studio_route.h"
+
+using namespace mg;
+using namespace mg::ai;
+using namespace mg::qt;
+using namespace mg::test::cli;
+
+namespace {
+
+constexpr std::int64_t kT0 = 1800000000;
+
+std::string sha(const std::string& s) {
+    return QCryptographicHash::hash(QByteArray::fromStdString(s), QCryptographicHash::Sha256).toHex().toStdString();
+}
+
+struct Rig {
+    QTemporaryDir tmp;
+    std::int64_t t = kT0;
+    std::unique_ptr<CliStudioRoute> route;
+    QString record() const { return tmp.filePath("fake-record.json"); }
+    QString project() const { return tmp.filePath("project"); }
+
+    CliProgram program(const char* fixtureName = "success.jsonl", const char* mode = "replay", bool fake = true) const {
+        CliProgram p;
+        p.program = fakeProgram();
+        p.prefixArgs = {fakeName()};
+        p.cliVersion = "0.0.0-fake (Claude Code fake)";
+        p.fake = fake;
+        p.environmentSource = cleanEnvironment;
+        p.extraEnv = {{"FAKE_CLAUDE_RECORD", record().toStdString()},
+                      {"FAKE_CLAUDE_FIXTURE", fixture(fixtureName).toStdString()},
+                      {"FAKE_CLAUDE_MODE", mode}};
+        p.timeoutMs = 20000;
+        p.idleTimeoutMs = 10000;
+        return p;
+    }
+    void open(bool chosen = true, const char* fixtureName = "success.jsonl", const char* mode = "replay", bool fake = true) {
+        route = std::make_unique<CliStudioRoute>(tmp.filePath("settings/cli-route.json"), tmp.filePath("data"));
+        route->setClock([this] { return t; });
+        QVERIFY(route->load().ok());
+        if (chosen && !route->state().chosen) QVERIFY(route->choose(true).ok());
+        route->setProgram(program(fixtureName, mode, fake));
+    }
+    UsageReading reading(double five = 40, double week = 30) { return UsageReading{five, week, t, "entered"}; }
+    CliSendPreview prepare(const std::string& user = "make the chorus brighter", const std::string& system = "You edit songs.") {
+        auto p = route->prepare("proj-1", project(), "section_edit", system, user);
+        if (!p) qWarning("prepare: %s", p.error().code.c_str());
+        return p.ok() ? p.value() : CliSendPreview{};
+    }
+};
+
+}  // namespace
+
+class TestClaudeCliStudioRoute : public QObject {
+    Q_OBJECT
+private slots:
+    void optInAndAnnouncement() {
+        Rig r;
+        r.open(false);
+        QVERIFY(!r.route->state().chosen);  // never chosen by itself, even with the program present
+        QVERIFY(r.route->announcement().isEmpty());
+        auto p = r.route->prepare("proj-1", r.project(), "ask", "", "hi");
+        QVERIFY(!p.ok());
+        QCOMPARE(QString::fromStdString(p.error().code), QString("route.not_chosen"));
+        QVERIFY(r.route->choose(true).ok());
+        QCOMPARE(r.route->announcement(), QString("Claude Code (subscription) 0.0.0-fake (Claude Code fake)"));
+        r.route->setProgram(std::nullopt);
+        QCOMPARE(r.route->announcement(), QString::fromUtf8(kCliNotConnectedText));
+        auto q = r.route->prepare("proj-1", r.project(), "ask", "", "hi");
+        QCOMPARE(QString::fromStdString(q.error().code), QString("cli.not_connected"));
+        QVERIFY(!QFileInfo::exists(r.record()));
+    }
+    void consentPerProjectVersionAndModel() {
+        Rig r;
+        r.open();
+        const auto p = r.prepare();
+        auto out = r.route->send(p, r.reading());
+        QCOMPARE(QString::fromStdString(out.decision.code), QString("consent.required"));
+        QVERIFY(!out.started);
+        QVERIFY(!QFileInfo::exists(r.record()));
+        QVERIFY(r.route->recordConsent("proj-1").ok());
+        QVERIFY(r.route->hasConsent("proj-1"));
+        QVERIFY(!r.route->hasConsent("proj-2"));
+        // Another CLI version asks again.
+        CliProgram other = r.program();
+        other.cliVersion = "9.9.9 (other)";
+        r.route->setProgram(other);
+        QVERIFY(!r.route->hasConsent("proj-1"));
+        r.route->setProgram(r.program());
+        // Another model asks again.
+        auto s = r.route->state().settings;
+        s.model = "claude-sonnet-5";
+        QVERIFY(r.route->setSettings(s).ok());
+        QVERIFY(!r.route->hasConsent("proj-1"));
+        s.model = "claude-opus-5-5";
+        QVERIFY(r.route->setSettings(s).ok());
+        QVERIFY(r.route->hasConsent("proj-1"));
+        QVERIFY(r.route->withdrawAllConsent().ok());
+        QVERIFY(!r.route->hasConsent("proj-1"));
+        const QString wording = CliStudioRoute::consentWording("1.2.3", "claude-opus-5-5");
+        QVERIFY(wording.contains("Claude Code (subscription)") && wording.contains("1.2.3") && wording.contains("79%") &&
+                wording.contains("95%") && wording.contains("leaves this computer"));
+    }
+    void allowedSendIsExactAndRecorded() {
+        Rig r;
+        r.open();
+        QVERIFY(r.route->recordConsent("proj-1").ok());
+        const auto p = r.prepare("make the chorus brighter", "You edit songs.");
+        QCOMPARE(QString::fromStdString(p.transmittedText()), QString("You edit songs.\n\nmake the chorus brighter"));
+        QCOMPARE(p.outboundSha256, sha(p.transmittedText()));
+        QVERIFY(!p.callsLeft.personal && !p.callsLeft.proof);  // no cap by default, no proof run
+        r.t += 5;
+        const auto reading = UsageReading{40, 30, r.t - 2, "entered"};
+        const auto out = r.route->send(p, reading);
+        QVERIFY2(out.started, out.decision.code.c_str());
+        QVERIFY2(out.response.ok, out.response.failure.code.c_str());
+        QVERIFY(out.response.isMock);
+        QCOMPARE(out.callNumber, std::int64_t(1));
+        QCOMPARE(r.route->programStarts(), 1);
+        // The fake received the user text byte for byte on standard input.
+        const Json fake = readJson(r.record());
+        QCOMPARE(fake["stdin_sha256"].asString(), sha("make the chorus brighter"));
+        // The call record: every FR-009 field, names and hashes only.
+        const Json& rec = out.callRecord;
+        QCOMPARE(QString::fromStdString(rec["schema"].asString()), QString("mg.studio_cli_call/1"));
+        QCOMPARE(rec["call_number"].asInt(), std::int64_t(1));
+        QCOMPARE(QString::fromStdString(rec["project_id"].asString()), QString("proj-1"));
+        QCOMPARE(QString::fromStdString(rec["cli_version"].asString()), QString("0.0.0-fake (Claude Code fake)"));
+        QCOMPARE(QString::fromStdString(rec["auth_mode"].asString()), QString("subscription (no API-key variables set)"));
+        QCOMPARE(QString::fromStdString(rec["model"].asString()), QString("claude-opus-5-5"));
+        QVERIFY(rec.contains("effort"));
+        QCOMPARE(rec["usage"]["five_hour_percent"].asDouble(), 40.0);
+        QCOMPARE(rec["usage"]["weekly_percent"].asDouble(), 30.0);
+        QCOMPARE(QString::fromStdString(rec["usage"]["source"].asString()), QString("entered"));
+        QCOMPARE(rec["usage"]["age_seconds"].asInt(), std::int64_t(2));
+        QCOMPARE(rec["outbound_sha256"].asString(), p.outboundSha256);
+        QCOMPARE(rec["reply_sha256"].asString(), sha("Fake plan text for tests."));
+        QCOMPARE(QString::fromStdString(rec["run_end"].asString()), QString("exited"));
+        QVERIFY(rec["failure_code"].asString().empty());
+        QVERIFY(rec["mock"].asBool());
+        bool sawPrint = false, sawSystemHash = false, sawBare = false;
+        for (const auto& f : rec["flags"].asArray()) {
+            sawPrint |= f.asString() == "-p" || f.asString() == "--print";
+            sawSystemHash |= f.asString() == "sha256:" + sha("You edit songs.");
+            sawBare |= f.asString() == "--bare";
+        }
+        QVERIFY(sawPrint && sawSystemHash && !sawBare);
+        const std::string dumped = rec.dump();
+        QVERIFY(dumped.find("You edit songs") == std::string::npos);
+        QVERIFY(dumped.find("chorus brighter") == std::string::npos);
+        QVERIFY(dumped.find("Fake plan text") == std::string::npos);
+        // Saved with the project: one line in calls.jsonl, the raw reply in replies/ (outside the workspace database).
+        const QString folder = CliStudioRoute::providerFolder(r.project());
+        QCOMPARE(readAll(folder + "/calls.jsonl").count('\n'), 1);
+        QCOMPARE(out.replyPath, folder + "/replies/call-1.txt");
+        QCOMPARE(readAll(out.replyPath), QByteArray("Fake plan text for tests."));
+        // The reading is invalid after the send started: the same reading is refused, nothing started.
+        const auto again = r.route->send(p, reading);
+        QCOMPARE(QString::fromStdString(again.decision.code), QString("cli.usage.unknown"));
+        QCOMPARE(r.route->programStarts(), 1);
+        // The counter persisted (studio restart).
+        Rig* same = &r;
+        CliStudioRoute reopened(same->tmp.filePath("settings/cli-route.json"), same->tmp.filePath("data"));
+        QVERIFY(reopened.load().ok());
+        QCOMPARE(reopened.state().personalCallsStarted, std::int64_t(1));
+    }
+    void guardRefusalsStartNothing() {
+        Rig r;
+        r.open();
+        QVERIFY(r.route->recordConsent("proj-1").ok());
+        const auto p = r.prepare();
+        auto refusedWith = [&](const std::optional<UsageReading>& rd, const char* code) {
+            const auto out = r.route->send(p, rd);
+            QCOMPARE(QString::fromStdString(out.decision.code), QString(code));
+            QVERIFY(!out.started);
+        };
+        refusedWith(std::nullopt, "cli.usage.unknown");
+        refusedWith(UsageReading{40, 30, r.t - 601, "entered"}, "cli.usage.unknown");
+        refusedWith(r.reading(95, 30), "cli.usage.five_hour_pause");
+        refusedWith(r.reading(10, 79), "cli.usage.weekly_stop");
+        QVERIFY(r.route->sessionStopped());
+        refusedWith(std::nullopt, "cli.usage.weekly_stop");  // the session stays stopped
+        QCOMPARE(r.route->programStarts(), 0);
+        QVERIFY(!QFileInfo::exists(r.record()));
+        QCOMPARE(r.route->state().personalCallsStarted, std::int64_t(0));
+        // A new reading below 79% clears the stop.
+        const auto ok = r.route->send(p, r.reading(10, 78.9));
+        QVERIFY2(ok.started, ok.decision.code.c_str());
+        QVERIFY(!r.route->sessionStopped());
+        // Too large: refused before the preview.
+        auto big = r.route->prepare("proj-1", r.project(), "ask", "", std::string(400001, 'x'));
+        QCOMPARE(QString::fromStdString(big.error().code), QString("cli.request_too_large"));
+        // Settings: a pause limit above 95 is refused at configuration.
+        auto s = r.route->state().settings;
+        s.pauseLimitPercent = 96;
+        QCOMPARE(QString::fromStdString(r.route->setSettings(s).error().code), QString("cli.settings.pause_limit"));
+    }
+    void apiKeyVariableRefusedNamesOnly() {
+        Rig r;
+        r.open();
+        QVERIFY(r.route->recordConsent("proj-1").ok());
+        CliProgram prog = r.program();
+        prog.environmentSource = [] {
+            auto m = cleanEnvironment();
+            m["ANTHROPIC_API_KEY"] = "sk-planted-value-never-logged";
+            return m;
+        };
+        r.route->setProgram(prog);
+        const auto p = r.prepare();
+        const auto out = r.route->send(p, r.reading());
+        QCOMPARE(QString::fromStdString(out.decision.code), QString("cli.api_key_source"));
+        QVERIFY(!out.started);
+        QVERIFY(!QFileInfo::exists(r.record()));
+        const QByteArray log = readAll(CliStudioRoute::providerFolder(r.project()) + "/route.log");
+        QVERIFY(log.contains("ANTHROPIC_API_KEY"));
+        QVERIFY(log.contains("cli.api_key_source"));
+        QVERIFY(log.contains("auth_mode"));
+        QVERIFY(!log.contains("sk-planted"));
+        QVERIFY(!QFileInfo::exists(CliStudioRoute::providerFolder(r.project()) + "/calls.jsonl"));
+    }
+    void personalCapCountsStartsOnly() {
+        Rig r;
+        r.open();
+        QVERIFY(r.route->recordConsent("proj-1").ok());
+        auto s = r.route->state().settings;
+        s.personalCallCap = 1;
+        QVERIFY(r.route->setSettings(s).ok());
+        QVERIFY(r.route->settingsLog().join('\n').contains("personal call cap none -> 1"));
+        const auto p = r.prepare();
+        QCOMPARE(p.callsLeft.personal.value_or(-1), std::int64_t(1));
+        QCOMPARE(QString::fromStdString(r.route->send(p, std::nullopt).decision.code), QString("cli.usage.unknown"));  // no count
+        QVERIFY(r.route->send(p, r.reading()).started);
+        r.t += 1;
+        QCOMPARE(QString::fromStdString(r.route->send(p, r.reading()).decision.code), QString("cli.calls.cap"));
+        QCOMPARE(r.route->programStarts(), 1);
+    }
+    void proofBudgetDurableAndCapturedCasesFree() {
+        Rig r;
+        r.open();
+        QVERIFY(r.route->recordConsent("proj-1").ok());
+        auto s = r.route->state().settings;
+        s.proofRun = ProofRun::D;
+        QVERIFY(r.route->setSettings(s).ok());
+        QVERIFY(QFileInfo::exists(r.route->proofBudgetFile()));
+        const auto file = std::filesystem::path(r.route->proofBudgetFile().toStdWString());
+        // A captured case on the fake program never writes the budget.
+        QVERIFY(r.route->send(r.prepare(), r.reading()).started);
+        QCOMPARE(readProofBudget(file, false).value().size(), std::size_t(0));
+        // A non-fake program (here the fake binary marked as not fake, so the budget path is exercised) writes one row
+        // per started send, before the start; D's 5th send is refused.
+        r.route->setProgram(r.program("success.jsonl", "replay", false));
+        for (int i = 0; i < 4; ++i) {
+            r.t += 10;
+            const auto out = r.route->send(r.prepare(), r.reading());
+            QVERIFY2(out.started, out.decision.code.c_str());
+        }
+        QCOMPARE(readProofBudget(file, false).value().size(), std::size_t(4));
+        r.t += 10;
+        auto spent = r.route->send(r.prepare(), r.reading());
+        QCOMPARE(QString::fromStdString(spent.decision.code), QString("cli.proof.budget_spent"));
+        // Restart and another project: still spent.
+        r.open(true, "success.jsonl", "replay", false);
+        QVERIFY(r.route->recordConsent("proj-2").ok());
+        auto p2 = r.route->prepare("proj-2", r.tmp.filePath("project-2"), "ask", "", "hello");
+        QCOMPARE(p2.value().callsLeft.proof.value_or(-1), 0);
+        r.t += 10;
+        QCOMPARE(QString::fromStdString(r.route->send(p2.value(), r.reading()).decision.code), QString("cli.proof.budget_spent"));
+        // Proof B has its own share.
+        s = r.route->state().settings;
+        s.proofRun = ProofRun::B;
+        QVERIFY(r.route->setSettings(s).ok());
+        r.t += 10;
+        QVERIFY(r.route->send(r.route->prepare("proj-2", r.tmp.filePath("project-2"), "ask", "", "hello").value(), r.reading()).started);
+        // A missing record refuses budget_unknown.
+        QVERIFY(QFile::remove(r.route->proofBudgetFile()));
+        r.t += 10;
+        QCOMPARE(QString::fromStdString(r.route->send(r.route->prepare("proj-2", r.tmp.filePath("project-2"), "ask", "", "hello").value(),
+                                                      r.reading()).decision.code),
+                 QString("cli.proof.budget_unknown"));
+    }
+    void cancelAfterStartCountsAndFailureNotResent() {
+        Rig r;
+        r.open(true, "success.jsonl", "hang");
+        QVERIFY(r.route->recordConsent("proj-1").ok());
+        const auto p = r.prepare();
+        std::thread canceller([&] {
+            for (int i = 0; i < 400 && r.route->programStarts() == 0; ++i) std::this_thread::sleep_for(std::chrono::milliseconds(25));
+            std::this_thread::sleep_for(std::chrono::milliseconds(200));
+            r.route->cancel();
+        });
+        const auto out = r.route->send(p, r.reading());
+        canceller.join();
+        QVERIFY(out.started);
+        QVERIFY(!out.response.ok);
+        QCOMPARE(r.route->state().personalCallsStarted, std::int64_t(1));
+        QCOMPARE(QString::fromStdString(out.callRecord["run_end"].asString()), QString("cancelled"));
+        QVERIFY(!out.callRecord["failure_code"].asString().empty());
+        // A failing program: one start, a failed result, no resend, no other provider.
+        Rig f;
+        f.open(true, "success.jsonl", "exit:1");
+        QVERIFY(f.route->recordConsent("proj-1").ok());
+        const auto failed = f.route->send(f.prepare(), f.reading());
+        QVERIFY(failed.started);
+        QCOMPARE(f.route->programStarts(), 1);
+    }
+};
+
+MG_QTEST_GUILESS_MAIN(test_claude_cli_studio_route, TestClaudeCliStudioRoute)
+#include "test_claude_cli_studio_route.moc"

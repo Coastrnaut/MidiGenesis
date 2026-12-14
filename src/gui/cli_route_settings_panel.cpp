@@ -1,0 +1,161 @@
+// MG-3588 US1: Claude Code (subscription) settings (see the header).
+#include "cli_route_settings_panel.h"
+
+#include <QCheckBox>
+#include <QComboBox>
+#include <QDoubleSpinBox>
+#include <QFileInfo>
+#include <QFormLayout>
+#include <QGroupBox>
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QLineEdit>
+#include <QPushButton>
+#include <QSpinBox>
+#include <QVBoxLayout>
+#include <algorithm>
+
+namespace mg::gui {
+
+CliRouteSettingsPanel::CliRouteSettingsPanel(std::shared_ptr<qt::CliStudioRoute> route, Finder finder, QWidget* parent)
+    : QWidget(parent), route_(std::move(route)), finder_(finder ? std::move(finder) : Finder(&qt::CliStudioRoute::findProgram)) {
+    setObjectName(QStringLiteral("cliRouteSettings"));
+    auto* column = new QVBoxLayout(this);
+    column->setContentsMargins(0, 0, 0, 0);
+    auto* box = new QGroupBox(tr("Claude Code (subscription)"), this);
+    box->setObjectName(QStringLiteral("cliRouteGroup"));
+    column->addWidget(box);
+    auto* form = new QFormLayout(box);
+
+    chosen_ = new QCheckBox(tr("Use Claude Code (subscription) for the studio's AI actions"), box);
+    chosen_->setObjectName(QStringLiteral("cliRouteChosen"));
+    chosen_->setToolTip(tr("Off by default. Every send is previewed and needs your Send; consent is asked per project."));
+    form->addRow(chosen_);
+    auto* progRow = new QHBoxLayout();
+    program_ = new QLineEdit(box);
+    program_->setObjectName(QStringLiteral("cliRouteProgram"));
+    program_->setPlaceholderText(tr("Found on the PATH when empty"));
+    program_->setAccessibleName(tr("Claude Code program"));
+    auto* find = new QPushButton(tr("Find Claude Code"), box);
+    find->setObjectName(QStringLiteral("cliRouteFind"));
+    find->setToolTip(tr("Looks for the claude program and asks it for its version. Nothing is sent to a model."));
+    progRow->addWidget(program_, 1);
+    progRow->addWidget(find);
+    form->addRow(tr("Program:"), progRow);
+    model_ = new QLineEdit(box);
+    model_->setObjectName(QStringLiteral("cliRouteModel"));
+    model_->setAccessibleName(tr("Claude Code model (full id)"));
+    form->addRow(tr("Model:"), model_);
+    effort_ = new QComboBox(box);
+    effort_->setObjectName(QStringLiteral("cliRouteEffort"));
+    for (const char* e : {"", "low", "medium", "high", "xhigh", "max"}) effort_->addItem(*e ? QString::fromLatin1(e) : tr("default"), QString::fromLatin1(e));
+    form->addRow(tr("Effort:"), effort_);
+    pause_ = new QDoubleSpinBox(box);
+    pause_->setObjectName(QStringLiteral("cliRoutePauseLimit"));
+    pause_->setRange(1, 95);
+    pause_->setDecimals(1);
+    pause_->setSuffix(QStringLiteral("%"));
+    pause_->setAccessibleName(tr("Pause sends at this five-hour usage (95% or lower)"));
+    form->addRow(tr("Pause at five-hour usage:"), pause_);
+    form->addRow(tr("Stop at weekly usage:"), new QLabel(tr("79% (fixed)"), box));
+    cap_ = new QSpinBox(box);
+    cap_->setObjectName(QStringLiteral("cliRouteCallCap"));
+    cap_->setRange(0, 100000);
+    cap_->setSpecialValueText(tr("no cap"));
+    cap_->setAccessibleName(tr("Your own call cap (0 = no cap)"));
+    form->addRow(tr("Your call cap:"), cap_);
+    size_ = new QSpinBox(box);
+    size_->setObjectName(QStringLiteral("cliRouteSizeLimit"));
+    size_->setRange(1, static_cast<int>(mg::ai::kCliMaxRequestBytes));
+    size_->setSuffix(tr(" bytes"));
+    form->addRow(tr("Largest request:"), size_);
+    proof_ = new QComboBox(box);
+    proof_->setObjectName(QStringLiteral("cliRouteProofRun"));
+    proof_->addItem(tr("none"), QStringLiteral("none"));
+    for (const char* p : {"D", "B", "E", "C"}) proof_->addItem(tr("proof %1").arg(QString::fromLatin1(p)), QString::fromLatin1(p));
+    proof_->setToolTip(tr("A proof run draws on the durable 24-send proof budget (D 4, B 6, E 4, C 10). It is never reset."));
+    form->addRow(tr("Proof run:"), proof_);
+    auto* buttons = new QHBoxLayout();
+    auto* apply = new QPushButton(tr("Apply"), box);
+    apply->setObjectName(QStringLiteral("cliRouteApply"));
+    auto* withdraw = new QPushButton(tr("Withdraw consent"), box);
+    withdraw->setObjectName(QStringLiteral("cliRouteWithdraw"));
+    withdraw->setToolTip(tr("Withdraw Claude Code consent for every project; the next send asks again."));
+    buttons->addWidget(apply);
+    buttons->addWidget(withdraw);
+    buttons->addStretch(1);
+    form->addRow(buttons);
+    announcement_ = new QLabel(box);
+    announcement_->setObjectName(QStringLiteral("cliRouteAnnouncement"));
+    announcement_->setWordWrap(true);
+    form->addRow(announcement_);
+    status_ = new QLabel(box);
+    status_->setObjectName(QStringLiteral("cliRouteStatus"));
+    status_->setWordWrap(true);
+    status_->setFocusPolicy(Qt::TabFocus);
+    form->addRow(status_);
+
+    connect(chosen_, &QCheckBox::toggled, this, [this](bool on) { (void)setChosen(on); });
+    connect(find, &QPushButton::clicked, this, [this] { (void)findProgram(); });
+    connect(apply, &QPushButton::clicked, this, [this] { (void)applySettings(); });
+    connect(withdraw, &QPushButton::clicked, this, [this] { (void)withdrawConsent(); });
+    refresh();
+}
+
+void CliRouteSettingsPanel::refresh() {
+    const auto& st = route_->state();
+    const QSignalBlocker block(chosen_);
+    chosen_->setChecked(st.chosen);
+    model_->setText(QString::fromStdString(st.settings.model));
+    effort_->setCurrentIndex(std::max(0, effort_->findData(QString::fromStdString(st.settings.effort))));
+    pause_->setValue(st.settings.pauseLimitPercent);
+    cap_->setValue(st.settings.personalCallCap.value_or(0));
+    size_->setValue(static_cast<int>(st.settings.sizeLimitBytes));
+    proof_->setCurrentIndex(std::max(0, proof_->findData(QString::fromStdString(mg::ai::proofRunName(st.settings.proofRun)))));
+    program_->setText(route_->program() ? route_->program()->program : st.programPath);
+    announcement_->setText(st.chosen ? tr("Connected AI: %1").arg(route_->announcement())
+                                     : tr("Claude Code is not used. Turn it on above to choose it."));
+}
+
+QString CliRouteSettingsPanel::show(const QString& text) {
+    status_->setText(text);
+    refresh();
+    emit routeChanged();
+    return text;
+}
+
+QString CliRouteSettingsPanel::setChosen(bool on) {
+    if (auto s = route_->choose(on); !s) return show(QString::fromStdString(s.error().code + ": " + s.error().message));
+    if (on && !route_->program()) (void)findProgram();
+    return show(on ? tr("Claude Code (subscription) chosen. Every send is previewed and needs your Send.")
+                   : tr("Claude Code turned off. Nothing is sent through it."));
+}
+
+QString CliRouteSettingsPanel::findProgram() {
+    auto prog = finder_(program_->text());
+    route_->setProgram(prog);
+    if (!prog) return show(QString::fromUtf8(qt::kCliNotConnectedText));
+    return show(tr("Found Claude Code %1.").arg(QString::fromStdString(prog->cliVersion)));
+}
+
+QString CliRouteSettingsPanel::applySettings() {
+    mg::ai::CliRouteSettings s = route_->state().settings;
+    s.model = model_->text().trimmed().toStdString();
+    s.effort = effort_->currentData().toString().toStdString();
+    s.pauseLimitPercent = pause_->value();
+    s.personalCallCap = cap_->value() > 0 ? std::optional<int>(cap_->value()) : std::nullopt;
+    s.sizeLimitBytes = size_->value();
+    s.proofRun = mg::ai::parseProofRun(proof_->currentData().toString().toStdString()).value_or(mg::ai::ProofRun::None);
+    if (auto r = route_->setSettings(s); !r) return show(QString::fromStdString(r.error().code + ": " + r.error().message));
+    return show(tr("Claude Code settings saved."));
+}
+
+QString CliRouteSettingsPanel::withdrawConsent() {
+    if (auto r = route_->withdrawAllConsent(); !r) return show(QString::fromStdString(r.error().code + ": " + r.error().message));
+    return show(tr("Claude Code consent withdrawn for every project. The next send asks again."));
+}
+
+QString CliRouteSettingsPanel::statusText() const { return status_->text(); }
+QString CliRouteSettingsPanel::announcementText() const { return announcement_->text(); }
+
+}  // namespace mg::gui
