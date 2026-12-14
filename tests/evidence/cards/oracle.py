@@ -28,6 +28,7 @@ fails, steps = [], 0
 # MG-1112 moved the metric cards out of docs/; the old evidence.py still renders them at its own path. Each root holds them
 # where its program reads them, and the compared file names use CARDS for either folder.
 NEW_CARDS = "tests/resources/generated/engineering/rounds/round6/metric-cards"
+STANDING = "exploratory RC1 result (owner 2026-12-09; not confirmatory evidence)"  # MG-3587, mg_evidence only
 
 
 def cards(root):
@@ -39,9 +40,13 @@ def files(root):
     for base in (EV.VALIDITY_DIR, cards(root)):
         for p in sorted((root / base).rglob("*")):
             if p.is_file():
-                out[p.relative_to(root).as_posix().replace(cards(root), "CARDS")] = p.read_bytes().replace(b"\r\n", b"\n")
+                data = p.read_bytes().replace(b"\r\n", b"\n")
+                if p.name == "index.json" and root == CPP:  # MG-3587 adds the RC1 standing; the rest must match
+                    data = data.replace(b',\n   "standing": "' + STANDING.encode() + b'"', b"")
+                out[p.relative_to(root).as_posix().replace(cards(root), "CARDS")] = data
     s = root / EV.VALIDITY_SUMMARY
-    out["summary"] = s.read_bytes() if s.is_file() else None
+    out["summary"] = s.read_bytes().replace((", " + STANDING).encode(), b"") if s.is_file() and root == CPP else (
+        s.read_bytes() if s.is_file() else None)
     out["tmp"] = sorted(p.name for p in (root / "out").glob("validity-check-*")) if (root / "out").is_dir() else []
     return out
 
@@ -168,7 +173,9 @@ cpp_only("estimated E41 without pairs.json is refused",
 cpp_only("estimated E41 with pairs.json folds its cells",
          plant("E41", "contrary", [{"metric": a, "relation": "transpose", "state": "held"},
                                    {"metric": a, "relation": "tempo_scale", "state": "violated"}], reason="planted"),
-         lambda en: en.get("E41", {}).get("state") == "folded" and en["E41"].get("metrics") == 1)
+         lambda en: en.get("E41", {}).get("state") == "folded" and en["E41"].get("metrics") == 1
+         and en["E41"].get("standing") == STANDING and "confirmatory evidence)" in
+         (ONLY / EV.VALIDITY_SUMMARY).read_text(encoding="utf-8"))
 for f in fails:
     print(f"FAIL {f}")
 print(f"r7_cards steps {steps}, failures {len(fails)}")

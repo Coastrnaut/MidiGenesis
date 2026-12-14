@@ -41,6 +41,10 @@ const Json kNull;
 const std::vector<std::pair<std::string, std::string>> kSources = {
     {"E41", "pairs.json"}, {"E43", "metrics.json"}, {"E44", "matrix.json"}};
 const std::string kValidityDir = std::string(kResultsDir) + "/validity";
+// MG-3587 (held for the owner, research ruling 255): every Round 6 result folded here ran on the RC1 frozen build,
+// which the owner made exploratory on 2026-12-09; a folded entry carries this standing in the index and the summary,
+// never "confirmatory". The frozen result.json files are not changed.
+const std::string kRc1Standing = "exploratory RC1 result (owner 2026-12-09; not confirmatory evidence)";
 constexpr double kNaN = std::numeric_limits<double>::quiet_NaN();
 
 // A dict key the fold stores: strings (the metric registry's ids). Python accepts other hashables here but then fails
@@ -332,7 +336,8 @@ std::string summaryMd(const std::vector<Json>& cards, const Json& index) {
         "|---|---|---|---|---|"};
     for (const auto& e : index["entries"].asArray()) {
         const Json& reason = e["reason"];
-        lines.push_back("| " + pyStr(e["entry"]) + " | " + pyStr(e["state"]) + " | " + orDash(e["outcome"]) + " | " +
+        const std::string outcome = orDash(e["outcome"]) + (pyTruthy(e["standing"]) ? ", " + pyStr(e["standing"]) : "");
+        lines.push_back("| " + pyStr(e["entry"]) + " | " + pyStr(e["state"]) + " | " + outcome + " | " +
                         (pyTruthy(e["file"]) ? "`" + pyStr(e["file"]) + "`" : std::string("-")) + " | " +
                         cell(pyTruthy(reason) ? reason : Json("-")) + " |");
     }
@@ -617,6 +622,7 @@ Json validityFold(const fs::path& root, const fs::path& studio) {
         x["entry"] = Json(eid);
         x["state"] = Json("folded");
         x["outcome"] = res["outcome"];
+        x["standing"] = Json(kRc1Standing);
         x["file"] = Json(rel);
         x["reason"] = res["reason"];
         x["metrics"] = Json(static_cast<std::int64_t>(folded.size()));
