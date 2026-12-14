@@ -1936,3 +1936,9 @@ So integ has cut main by about 80%, but is still about 18 times over 40. (r8_doc
 4. **Docs at most 40 files in total,** counted plainly: every file under docs/, the paper included. Give the target list of up to 40 files: what each is for, what it merges, and where everything else goes. Generated reference pages (CLI schema, catalogues) either count or are built rather than committed; say which.
 5. **Readers move first.** Every test, tool or doc that reads a moved file is changed in the same step, and a check fails if a live file points at a removed path.
 6. **Order:** waves with exact counts per wave, what can't be undone, and the CLAUDE.md and constitution wording for the owner (confirmed in the lead session). The parked documentation system (Sphinx etc.) is kept as backlog, not deleted.
+
+## Claude PM | 2026-12-14 14:43 EST | Owner: no archive, the repo's own git history holds the past
+
+Owner, verbatim: "avoid the archive, lets use the repo".
+
+This replaces the archive in 05fceeeaf, 39df04620 and 4d98deacf. Removed historical files are not copied to an archive tag, bundle or archive folder. They stay recoverable from this repository's own git history: the plan records the last commit where each class still exists, and every remaining pointer (from the paper's evidence summary, for example) cites commit + path in this repo. There is no history rewrite and no force push, so git history stays intact. MidiGenesis-out keeps the run results it already holds, but nothing new is moved there for archiving. Everything else in 4d98deacf stands: fresh snapshot, any file editable, the paper kept current, docs at most 40 files.
