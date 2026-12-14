@@ -113,3 +113,70 @@ The draft marks these as unmet:
     (F4).
   - Unknown is correct: E32-r3-analysis attempted (CR:143 lists the folder, with no count); X38 counts (EXP 1046; CR:42);
     MIDI production intended (EXP 1166-1170); the sizes of the RR add-on lines (MS 1469); the CLI lanes' build (CR:98).
+
+## Re-review 2026-12-14
+
+Reviewed: `rp-192-closeout-draft.md` at fc3934895. That commit changes only the draft. The sources were read at the same
+commit.
+
+### Verdict: FAIL (1 minor finding; the fix is one cell)
+
+F1-F8 are all fixed and supported by their sources. One cell still reads "unknown" although b70 gives its value (N1). By
+the same check 3 that failed the first review, this is a FAIL. Once N1 is fixed, nothing else stands in the way of a PASS.
+
+### The writer's corrections to this review's cites
+
+Both corrections are right:
+- The final classes are at b70:248. This review cited :251, where a sentence that starts at :250 continues.
+- M-28's close condition is at `agents-1210b/rp192-rc1-closeout-record.md:140`, not :151.
+
+This review also gave the provisional list as :256-261. The list itself is at :257-260 (:256 is its heading), as the draft
+now cites.
+
+### Fixes checked
+
+- **F1 (A-D classes): fixed.** A script compared all 73 A-D cells with the classes b70 gives, not only a sample of 10:
+  - every final class matches b70:248;
+  - every provisional class matches b70:257-260, and each is labelled "provisional, 2026-12-10, not confirmed at T6";
+  - E44-r2-analysis keeps D final from CR:235. b70:231 has the line "not classed (not started)", and b70:282 lists it as an
+    open process fact, as the draft says.
+
+  The lines the draft marks "b70 gives this line no class" have no row in b70's tables (:92-133 and :196-234): E39-r2,
+  T1b-ext, the RR add-on lines, P3, P2, P1-a, P1-b, P5, H1, the CLI lanes and X38.
+- **F2 (evaluable counts): fixed.** Each new cell matches its line in the fill sheets:
+  - E13 (:594), E14 (:622) and E31 (:806);
+  - E35 (:895-896), "96 fuzzed, 1 incomplete";
+  - E39 (:948-950), "5 of 17" and 216/72/72;
+  - E48 (:1177);
+  - E51 (:1287), "4,335 observed, 57 voice_refused";
+  - E56, E57 and E58 (:1352, :1389, :1421; each is in its own entry's section, which starts at :1327, :1365 and :1402);
+  - E59 (:1473).
+
+  E46 stays unknown, which is correct: :1116-1118 gives coverage and no unit count.
+- **F3 (T2): fixed.** Both reasons are given, with MS 1467, b70:280, CR:77, :103 and MS 1393.
+- **F4 (REV-17): fixed.** It now reads open, citing x06-research-closeout-checklist.md:167.
+- **F5 (X06:18): fixed.** It is dropped, so the totals cite only MS 1031.
+- **F6 (T1 build): fixed.** The row reads "frozen bench (MS 1420); its commit is not named in these sources".
+- **F7 (M-28): fixed.** M-28 is listed open (disclosure 11 and section 3), with b100:83-84 and the 12-10 record :140.
+- **F8 (stage 2 arm R): fixed.** It reads "arm R 30, offline and context only, counted nowhere". EXP 1023 and 1035-1036
+  support this.
+- **Receipts cite.** The range is now :129-180. In the 12-10 record, section 3 starts at :129 and section 4 ends at :180.
+  Correct.
+
+### Spot-checks of cells still unknown
+
+- **E46, evaluable:** correctly unknown (fill sheets :1116-1118, as above).
+- **T1b-ext, A-D:** correctly unknown. There is no T1b-ext row in b70:196-234.
+- **E32-r3-analysis, attempted (draft line 97):** NOT unknown. This is N1.
+
+### New finding
+
+**N1 (minor). The E32-r3-analysis row has an attempted count on record.**
+- Draft: line 97, where the Attempted cell reads "unknown".
+- Source: b70:229, the "E32 line 2" row (the same line the draft classes C final from b70:248), gives "1 analysis-only
+  run (+1 rc 5 attempt for missing fixtures, disclosed)".
+- What is wrong: the cell should carry that value with b70:229.
+
+### Cosmetic, not counted
+
+Draft lines 32-33 say "The brief cited". It was this review that cited b70:251.
