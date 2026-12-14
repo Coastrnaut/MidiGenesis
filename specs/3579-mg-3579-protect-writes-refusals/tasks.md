@@ -35,7 +35,7 @@ One commit for the code after the spec commit (rule 9); the run waits for the pi
 
 ## Phase 4: Run-time dispatch refusal and registration (lead 2026-12-14)
 
-- [ ] T012 [US1] Add ToolContext::aiRole in include/midigenesis/mcp/tool_registry.h; refuse mcp.tool.generate_writes_song and mcp.tool.host_control_closed in ToolRegistry::call in src/mcp/tool_registry.cpp; set aiRole in both role tool loops in src/mcp/tools/role_tools.cpp
-- [ ] T013 [US1] Case runtime_dispatch in tests/core_standalone/protect_writes_refusal_check.cpp (handler not run on refusal; the person's host-control call runs)
-- [ ] T014 Add TIMEOUT 300 to the five new tests in tests/generators/CMakeLists.txt and their audit rows AUDIT-03011..03015 in tests/test-audit.tsv
-- [ ] T015 Compile mg_mcp and protect_writes_refusal_core_check through the build token; record "written, not run"
+- [X] T012 [US1] Add ToolContext::aiRole in include/midigenesis/mcp/tool_registry.h; refuse mcp.tool.generate_writes_song and mcp.tool.host_control_closed in ToolRegistry::call in src/mcp/tool_registry.cpp; set aiRole in both role tool loops in src/mcp/tools/role_tools.cpp
+- [X] T013 [US1] Case runtime_dispatch in tests/core_standalone/protect_writes_refusal_check.cpp (handler not run on refusal; the person's host-control call runs)
+- [X] T014 Add TIMEOUT 300 to the five new tests in tests/generators/CMakeLists.txt and their audit rows AUDIT-03011..03015 in tests/test-audit.tsv
+- [X] T015 Compile mg_mcp and protect_writes_refusal_core_check through the build token; record "written, not run" (compiled 00:33 EST, build/s6-p-b8.log rc 0, token wait 0 min; written, not run; run deferred to the final test run)
