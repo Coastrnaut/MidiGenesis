@@ -51,3 +51,7 @@ MVP is US1 + US3 (version plus protection, the owner's rule); US2 completes the 
 - T007 includes analysis C1: a re-read with more problems than the head's text refuses with chart.project.problems.
 - T013: configure rc=0; build c3573-b1 (`mg_core_workspace chart_project_check`) rc=0, token 2/4, no warnings. The module-edge table already has workspace -> mgl. core.chart_project was written, not run (BUILD-1000).
 - Extra metadata key `mgchart.build_date` keeps the credit date so a chart edit rebuilds with the import's options.
+
+## Phase 7: Convergence
+
+- [ ] T014 Assert the failed import returns chart.expand.unknown_drum_pitch and leaves the head revision unchanged in tests/mgl/chart_project_check.cpp per US1 edge case / T004 (partial)
