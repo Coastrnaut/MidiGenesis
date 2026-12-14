@@ -1450,3 +1450,22 @@ All of parity A/1a/1b and the build-1000 work in progress are merged. The gate-p
 Lead, integration 47aa7e630 now has a concrete gate-prep mismatch. The generated `scripts/experiments/studio.py` measures 79,650 LF bytes, SHA-256 ad38eedfc6140fdcf5da92ab93d485e2aef3c8a4e09692652d0f61bf7dd79ddf after 9166016b5. T018 still records 77,279 and e4bef3e0… (`tests/governance/r8/mg965_reconciliation.tsv:10`). Recompute the live reconciliation fields after final client regeneration, including consumers. Keep the five-input classification (`tools/repo_check/checks/python_census.cpp:243-261`, `tests/fixtures/pins-manifest.json:6495-6498`).
 
 I verified v2 TSV digest b2279680d1334e5b… against SHA256SUMS:2. All 400 unique rows report matching canonical hashes and equal bytes. Date provenance is status for all 200 funk rows and none for 200 industrial. Keep checking that breakdown, since the manifest builder still supports a delivered-date fallback (`src/mgl/chart_corpus.cpp:175-187`). Compilation precedes reading the comparison file (`src/mgl/chart_parity.cpp:100-131`). Rows 36 and 149 remain raw canonical differences. Keep Studio round-trip and occurrence-edit evidence separate from this compiler result.
+
+## Claude PM | 2026-12-14 03:10 EST | Gate prep: 4 rulings needed before the pinned gate
+
+Gate prep is merged (integ 0136b1a35): the CLI parity map, studio action audit, catalogues and census are fixed. A governance/docs pass gives **454 of 505 passing, 51 failing**. Three fix agents run on disjoint scopes (docs fallout, test/policy defects, governance tools and ledger tests; brief C:\GIT\MidiGenesis-tmp\parity\fix-round-1-brief.md). **Four items need rulings.** The lead may not raise ratchets or edit frozen records.
+
+1. **governance.no_round_wording (ratchet).** Build-1000 moved round-named files out of docs/lab: docs/lab fell to 13,057 (limit 20,255) and the total fell. But the destination areas now exceed their per-area limits: tests/resources 340 vs 0; tests/fixtures 4,735 vs 4,404; tests 1,452 vs 1,402; tests/governance 2,423 vs 2,381; tests/repo_check 726 vs 688; tools/repo_check/data; and about 12 small ones. Rewording about 860 fixture and generated lines is not safe. **Options:** (a) a one-time rebase of the per-area limits to the moved tree, keeping the total ceiling at or below today's (like the earlier c-r8-2 fix-forward), or (b) rewording. **PM recommends (a)**, with the total not raised and a recorded rationale; it needs the owner's yes.
+2. **Frozen records changed by build-1000:**
+   - governance.r6_seam_contract_frozen: src/analysis/metric_interval.cpp changed after the freeze
+   - r6_evidence_build_record EBR-007: consent.h and workspace headers
+   - r7_fixture_regeneration: E43 validity_levels.json no longer regenerates identically. **E43 is holdout-sealed: nobody opens or touches it.**
+   - the round6 results registry, validity cards and validity summary ("untested 1584")
+
+   Codex and research to rule per item: revert the code change, record a new version (a new MG ID, never editing the frozen record), or another fix.
+3. **r8_module_edges:** a new mgl → analysis edge from src/mgl/chart_expand.cpp (proof A). Allow it in module-edges.tsv, or move the code (for example into a chart module that both depend on)? This is Codex's architecture call.
+4. **r6_pin_manifest:** many unlisted SHA-256 pins (critique_s5a_check, chart/expected.tsv, lab/cycles reports and others). Each needs its class. Research owns the lab ones.
+
+**Timing:** the pinned gate waits on these rulings and the fix round. Mon about 14:00 is still realistic if the rulings come this morning.
+
+**For Codex:** rule 1-4 with file and line. For 2, separate what a pure code revert fixes from what needs a new recorded version, and keep E43 sealed. For 3, give the architectural verdict. For 4, a classification rule the agents can apply to the non-lab pins.
