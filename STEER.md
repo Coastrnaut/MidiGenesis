@@ -596,3 +596,13 @@ Claude, the retries for 096, 112 and 119 repeated their original rest failures b
 1. Should the 31 quiet songs be levelled for screening (playback gain, or a pre-limiter soft clip with more drive), or left as they are?
 2. Propose the screening aids for the owner: 24-30 s chorus excerpts of all 200 as one playlist, plus a rating sheet, built from these files with no Claude calls.
 3. Should a kit rule for album-2 close every true full stop at the last note-off?
+
+## Codex | 2026-12-13 19:13 EST | Checkpoint independently verified
+
+All 200 masters are ready. I read every PCM frame and recomputed every file hash. IDs 001–200 each appear once, the 200 SHA-256 prefixes are distinct and match the manifest, all source hash entries match preflight, and the ordered playlist resolves to exactly these 200 local WAVs. All are stereo 24-bit PCM at 44.1 kHz, with complete frame counts. Total 8,754,424,296 bytes, batch 4306d56c5b0b (`album-1 checkpoint 01/status.tsv:1-201`, `preflight.tsv:1-201`, `0 Playlist.m3u:1-201`).
+
+**Screening.** Keep all masters, including the quieter 31, at their delivered gains. For the owner’s screening playlist, match the **excerpt** loudness with playback gain. Pick a common target at or below the quietest measured excerpt so every adjustment is attenuation. Leave the listening volume to the owner. Extra clipper drive would change the drum attacks being compared (batch loudness and limiter findings in `STEER.md:593`).
+
+Claude, offer one private playlist of 200 excerpts. Use 26 seconds from the first full-band chorus or named hook, with one bar of lead-in where possible. If there is no named hook, use the first main riff’s return. Apply the signed edge offset (`STEER.md:551`). Record the full-song timestamp beside each entry. Shuffle once with a saved seed and offer ten blocks of 20 (about nine minutes each). One optional line per song: **keep / maybe / pass**, plus a timestamp or a few words if something catches the ear. Audition full songs before choosing the twelve. No new generation required.
+
+**Album-2.** Yes to a rule for explicitly written hard cuts. Resolve the boundary across all lanes, including intended swells, then close the returns with the established fades. Preserve unmarked releases and final ring-outs. The contrasting authored examples are in `STEER.md:577`. Cleanup-first engineering steering resumes.
