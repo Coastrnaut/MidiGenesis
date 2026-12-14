@@ -1559,3 +1559,11 @@ add_test(NAME core.note_identity_receipts COMMAND ${CMAKE_COMMAND} -DSELF_TEST=O
          "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/note_identity_receipts"
          -P "${PROJECT_SOURCE_DIR}/tests/core_standalone/note_identity_receipts.cmake")
 set_tests_properties(core.note_identity_receipts PROPERTIES PASS_REGULAR_EXPRESSION "note_identity_receipts self-test: OK" TIMEOUT 300)
+
+# MG-3590: the candidate flow (keep, list, apply, discard, undo over the song workspace; save and reopen; the stop between
+# commit and confirmation; legacy records; two windows; orphans; autonomy and the theme clone).
+mg_test_program(mg_core_tests candidate_flow_check core/test_candidate_flow.cpp)
+target_link_libraries(candidate_flow_check PRIVATE mg_core)
+mg_apply_flags(candidate_flow_check)
+add_test(NAME core.candidate_flow COMMAND mg_core_tests candidate_flow_check)
+set_tests_properties(core.candidate_flow PROPERTIES PASS_REGULAR_EXPRESSION "candidate_flow_check: OK" TIMEOUT 300)
