@@ -222,6 +222,16 @@ cpp_only("estimated E41 with pairs.json folds its cells; no RC1 manifest, no sta
 cpp_only("non-RC1 build commit gets no standing",
          lambda r: [plant("E41", "contrary", E41_SIDE, reason="planted")(r), manifest_commit("0" * 40)(r)],
          lambda en: en.get("E41", {}).get("state") == "folded" and "standing" not in en["E41"])
+LATER = "1" * 40
+cpp_only("MG-769 record named in a newer record's supersedes keeps the label",
+         lambda r: [plant("E41", "contrary", E41_SIDE, reason="planted")(r), manifest_commit(RC1)(r),
+                    (r / "docs/lab/engineering/rounds/round6/evidence-build.json").write_text(json.dumps(
+                        {"feature": "MG-3585", "source_commit": LATER,
+                         "supersedes": {"feature": "MG-769", "source_commit": RC1}}), encoding="utf-8")],
+         lambda en: en.get("E41", {}).get("standing") == STANDING)
+cpp_only("a result of the superseding build gets no standing",
+         lambda r: [plant("E41", "contrary", E41_SIDE, reason="planted")(r), manifest_commit(LATER)(r)],
+         lambda en: en.get("E41", {}).get("state") == "folded" and "standing" not in en["E41"])
 cpp_only("RC1 result is labelled exploratory RC1 result",
          lambda r: [plant("E41", "contrary", E41_SIDE, reason="planted")(r), manifest_commit(RC1)(r)],
          lambda en: en.get("E41", {}).get("standing") == STANDING and "confirmatory evidence)" in

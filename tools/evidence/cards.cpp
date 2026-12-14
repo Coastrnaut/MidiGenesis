@@ -43,9 +43,12 @@ const std::vector<std::pair<std::string, std::string>> kSources = {
 const std::string kValidityDir = std::string(kResultsDir) + "/validity";
 // MG-3587 (held for the owner, research ruling 255): results run on the RC1 frozen build, which the owner made
 // exploratory on 2026-12-09, carry this standing in the index and the summary, never "confirmatory". RC1 means the
-// result's manifest.json evidence_source_commit equals the source_commit of the MG-769 evidence-build record
-// (kRc1BuildRecord); any other folded entry gets no standing. The frozen result.json files are not changed.
+// result's manifest.json evidence_source_commit is the RC1 source commit: the fixed kRc1SourceCommit, or the source_commit
+// of the MG-769 evidence-build record, whether that record is live in kRc1BuildRecord or named in the `supersedes` of a
+// newer record there (so a later record, such as MG-3585, cannot drop the label). Any other folded entry gets no
+// standing. The frozen result.json files are not changed.
 const std::string kRc1BuildRecord = "docs/lab/engineering/rounds/round6/evidence-build.json";
+const std::string kRc1SourceCommit = "3190b5597e03c27e7654af6060f7b9c455e4675c";  // MG-769 freeze build
 const std::string kRc1Standing = "exploratory RC1 result (owner 2026-12-09; not confirmatory evidence)";
 constexpr double kNaN = std::numeric_limits<double>::quiet_NaN();
 
@@ -648,12 +651,22 @@ Json validityFold(const fs::path& root, const fs::path& studio) {
         x["state"] = Json("folded");
         x["outcome"] = res["outcome"];
         {
-            const std::optional<Json> build = readJson(root / pathFromUtf8(kRc1BuildRecord));
+            std::set<std::string> rc1Commits = {kRc1SourceCommit};
+            const auto addMg769 = [&rc1Commits](const Json& rec) {
+                if (rec.isObject() && pyEqual(rec["feature"], Json("MG-769")) && rec["source_commit"].isString())
+                    rc1Commits.insert(rec["source_commit"].asString());
+            };
+            if (const std::optional<Json> build = readJson(root / pathFromUtf8(kRc1BuildRecord)); build && build->isObject()) {
+                addMg769(*build);
+                const Json& sup = (*build)["supersedes"];
+                if (sup.isArray())
+                    for (const auto& s : sup.asArray()) addMg769(s);
+                else
+                    addMg769(sup);
+            }
             const std::optional<Json> man = readJson(folder / "manifest.json");
-            const bool rc1 = build && build->isObject() && pyEqual((*build)["feature"], Json("MG-769")) &&
-                             (*build)["source_commit"].isString() && man && man->isObject() &&
-                             pyEqual((*man)["evidence_source_commit"], (*build)["source_commit"]);
-            if (rc1) x["standing"] = Json(kRc1Standing);
+            const Json& esc = man && man->isObject() ? (*man)["evidence_source_commit"] : Json();
+            if (esc.isString() && rc1Commits.count(esc.asString())) x["standing"] = Json(kRc1Standing);
         }
         x["file"] = Json(rel);
         x["reason"] = res["reason"];
