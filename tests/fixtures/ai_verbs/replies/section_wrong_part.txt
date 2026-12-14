@@ -1,0 +1,6 @@
+BEGIN EDIT {{PLACEMENT}}
+PAT riffX GTL
+G X... X... X... X... : E2
+END EDIT
+{{CONTEXT}}
+REMOVED none

@@ -1,0 +1,12 @@
+BEGIN EDIT {{PLACEMENT}}
+PAT beatHalf KIT
+kick  X... .... .... ....
+snare .... .... X... ....
+hat   (x.x.)x4
+END EDIT
+BEGIN CONTEXT BEFORE
+KICK bar=1 tick=0 len=60 pitch=36 vel=100
+END CONTEXT
+BEGIN CONTEXT AFTER
+END CONTEXT
+REMOVED none

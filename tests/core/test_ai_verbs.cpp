@@ -1,0 +1,464 @@
+// MG-3589: the studio AI verbs' Qt-free layer (core.ai_verbs). Request bytes (deterministic, equal to the stored expected
+// texts), context overflow, no chart source, chart_stale after a manual note edit (edit verbs refused, Ask sends the
+// current notes as MGL text), one question at a time, and one case per contract row of contracts/verbs.md on stored
+// replies (tests/fixtures/ai_verbs/replies; {{CONTEXT}}, {{PLACEMENT}} and {{REMOVED}} are what the AI echoes from the
+// request). Section edits: siblings byte-identical in chart text and score, 0 events changed outside the scope (whole-score
+// event diff), the crossing note kept, Undo through the MG-3590 flow restores the base hash. Synthetic fixtures only; no
+// provider, no network. Arguments: the fixture folder (tests/fixtures/ai_verbs) [--write-expected].
+#include "mg_test_main.h"
+
+#include <cstdio>
+#include <cstring>
+#include <fstream>
+#include <optional>
+#include <sstream>
+#include <string>
+#include <vector>
+
+#include "midigenesis/ai/verbs.h"
+#include "midigenesis/core/project.h"
+#include "midigenesis/generators/edit.h"
+#include "midigenesis/mgl/chart.h"
+#include "midigenesis/orchestration/candidate_flow.h"
+#include "midigenesis/workspace/chart_project.h"
+#include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace/store.h"
+
+#define CHECK(x) do { if (!(x)) { std::printf("ai_verbs_check: FAIL %s (line %d)\n", #x, __LINE__); return 1; } } while (0)
+#define CODE(r, c) ([&](const auto& res_) { if (res_.ok()) std::printf("unexpected success\n"); else if (res_.error().code != (c)) std::printf("code %s: %s\n", res_.error().code.c_str(), res_.error().message.c_str()); return !res_.ok() && res_.error().code == (c); }(r))
+
+namespace {
+using namespace mg;
+namespace v = mg::ai::verbs;
+namespace cp = mg::ws::chartproj;
+
+std::string dir;
+bool writeExpected = false;
+
+std::string slurp(const std::string& path) {
+    std::ifstream f(path, std::ios::binary);
+    std::ostringstream s;
+    s << f.rdbuf();
+    return s.str();
+}
+
+std::string replaceAll(std::string s, const std::string& from, const std::string& to) {
+    for (std::size_t i = 0; (i = s.find(from, i)) != std::string::npos; i += to.size()) s.replace(i, from.size(), to);
+    return s;
+}
+
+std::string contextBlock(const v::VerbRequest& r) {
+    std::string t = "BEGIN CONTEXT BEFORE\n";
+    for (const auto& l : r.contextBefore) t += l + "\n";
+    t += "END CONTEXT\nBEGIN CONTEXT AFTER\n";
+    for (const auto& l : r.contextAfter) t += l + "\n";
+    return t + "END CONTEXT";
+}
+
+std::string reply(const std::string& name, const v::VerbRequest& r, const std::string& removed = "none") {
+    std::string t = slurp(dir + "/replies/" + name);
+    t = replaceAll(t, "{{CONTEXT}}", contextBlock(r));
+    t = replaceAll(t, "{{PLACEMENT}}", r.placements.empty() ? std::string("none") : r.placements.front().substr(0, r.placements.front().find(' ')));
+    return replaceAll(t, "{{REMOVED}}", removed);
+}
+
+std::string join(const std::vector<std::string>& xs) {
+    std::string s;
+    for (std::size_t i = 0; i < xs.size(); ++i) s += (i ? " " : "") + xs[i];
+    return s.empty() ? "none" : s;
+}
+
+bool expectedText(const std::string& name, const std::string& text) {
+    const std::string path = dir + "/expected/" + name;
+    if (writeExpected) {
+        std::ofstream(path, std::ios::binary) << text;
+        return true;
+    }
+    const std::string want = slurp(path);
+    if (want != text) std::printf("request %s differs from %s (%zu vs %zu bytes)\n", name.c_str(), path.c_str(), text.size(), want.size());
+    return want == text;
+}
+
+Tick barTick(const Composition& c, int bar1) { return c.timeMap.barToTick(bar1 - 1); }
+
+v::VerbInput editInput(const Composition& song, const std::string& token) {
+    v::VerbInput in;
+    in.verb = v::Verb::SectionEdit;
+    in.sentence = "make the drums half-time here";
+    in.baseRevision = "rev_test";
+    in.baseToken = token;
+    in.song = &song;
+    in.scope.occurrenceId = "s2";
+    in.scope.lanes = {"KICK", "SNARE", "HATS"};
+    in.scope.begin = barTick(song, 5);
+    in.scope.end = barTick(song, 9);
+    return in;
+}
+
+v::VerbRequest requestOf(const v::VerbInput& in) {
+    auto p = v::buildVerbRequest(in);
+    if (!p.ok()) std::printf("request refused: %s %s\n", p.error().code.c_str(), p.error().message.c_str());
+    return *p.value().request;
+}
+
+int requests(const Composition& song, const std::string& chartText) {
+    const std::string token = "w1-2-test";
+    // determinism and the stored bytes
+    {
+        v::VerbInput ask;
+        ask.verb = v::Verb::Ask;
+        ask.sentence = "why does the second chorus feel weaker than the verse?";
+        ask.baseRevision = "rev_test";
+        ask.baseToken = token;
+        ask.song = &song;
+        ask.scope.occurrenceId = "s4";
+        ask.critique = "the choruses repeat the verse riff";
+        auto a = v::buildVerbRequest(ask), b = v::buildVerbRequest(ask);
+        CHECK(a.ok() && b.ok() && a.value().request && b.value().request);
+        CHECK(a.value().request->text == b.value().request->text);
+        const auto& t = a.value().request->text;
+        CHECK(t.find("SENTENCE\n" + ask.sentence + "\nEND SENTENCE\n") != std::string::npos);
+        CHECK(t.find("BASE revision=rev_test score=" + edit::canonicalEventHash(song)) != std::string::npos);
+        CHECK(t.find("the choruses repeat the verse riff") != std::string::npos);
+        CHECK(t.find("SONG chart dialect=industrial\n" + chartText) != std::string::npos);
+        CHECK(a.value().request->textSha256 == sha256Hex(t));
+        CHECK(expectedText("ask.txt", t));
+        auto e = requestOf(editInput(song, token));
+        CHECK(e.placements.size() == 1 && e.placements.front().rfind("s2.", 0) == 0);
+        CHECK(!e.contextBefore.empty() && !e.contextAfter.empty());
+        CHECK(expectedText("section_edit.txt", e.text));
+        v::VerbInput g = editInput(song, token);
+        g.verb = v::Verb::GlobalChange;
+        g.sentence = "raise the whole song by a whole step";
+        g.scope = {};
+        g.scope.permittedFields = v::fieldsNamedIn(g.sentence);
+        CHECK(g.scope.permittedFields == std::vector<v::Field>{v::Field::Pitch});
+        CHECK(expectedText("global_change.txt", requestOf(g).text));
+        v::VerbInput c;
+        c.verb = v::Verb::Create;
+        c.sentence = "an industrial metal song at 140 BPM with a half-time bridge";
+        const auto cr = requestOf(c);
+        CHECK(cr.text.find("VERB create\nSENTENCE\n" + c.sentence) == 0 && cr.text.find("SONG") == std::string::npos);
+        CHECK(expectedText("create.txt", cr.text));
+        // overflow: never cut
+        ask.limitBytes = 200;
+        CHECK(CODE(v::buildVerbRequest(ask), "ai.verb.context_overflow"));
+        v::VerbInput longer = ask;
+        longer.limitBytes = v::kRouteLimitBytes;
+        longer.sentence = std::string(4001, 'a');
+        CHECK(CODE(v::buildVerbRequest(longer), "ai.verb.sentence"));
+    }
+    // no chart source: edit verbs refused, Ask sends MGL text
+    {
+        Composition plain = song;
+        plain.metadata.clear();
+        CHECK(CODE(v::buildVerbRequest(editInput(plain, token)), "ai.verb.no_chart_source"));
+        v::VerbInput ask;
+        ask.verb = v::Verb::Ask;
+        ask.sentence = "what key is this in?";
+        ask.song = &plain;
+        auto r = requestOf(ask);
+        CHECK(r.songForm == "mgl" && !r.chartStale && r.text.find("SONG mgl\n") != std::string::npos);
+    }
+    // FR-018: a manual note edit makes the chart stale
+    {
+        Composition edited = song;
+        Track* snare = nullptr;
+        for (auto& t : edited.tracks)
+            if (t.name == "02 Snare") snare = &t;
+        CHECK(snare && !snare->notes.empty());
+        snare->notes.front().velocity = snare->notes.front().velocity > 64 ? 30 : 120;
+        const auto st = v::chartStaleness(edited);
+        CHECK(st.hasChart && st.stale && st.lanes == std::vector<std::string>{"02 Snare"} && st.bars == std::vector<int>{1});
+        auto refused = v::buildVerbRequest(editInput(edited, token));
+        CHECK(CODE(refused, "ai.verb.chart_stale"));
+        CHECK(refused.error().message.find("02 Snare") != std::string::npos);
+        v::VerbInput g = editInput(edited, token);
+        g.verb = v::Verb::GlobalChange;
+        g.scope = {};
+        g.scope.permittedFields = {v::Field::Pitch};
+        CHECK(CODE(v::buildVerbRequest(g), "ai.verb.chart_stale"));
+        v::VerbInput ask;
+        ask.verb = v::Verb::Ask;
+        ask.sentence = "what changed?";
+        ask.song = &edited;
+        auto r = requestOf(ask);
+        CHECK(r.songForm == "mgl" && r.chartStale && r.text.find("out of date") != std::string::npos);
+        CHECK(!v::chartStaleness(song).stale);
+    }
+    // one question at a time, never sent
+    {
+        v::VerbInput in = editInput(song, token);
+        in.sentence = "make the chorus louder at 90 bpm";
+        in.scope.occurrenceId.clear();
+        in.verb = v::Verb::Ask;
+        in.controls.tempo = 120;
+        auto q = v::buildVerbRequest(in);
+        CHECK(q.ok() && q.value().question && !q.value().request);
+        CHECK(q.value().question->topic == "target" && q.value().question->choices.size() == 2);
+        CHECK(q.value().question->choices[0] == "s2 Chorus" && q.value().question->choices[1] == "s4 Chorus");
+        in.resolved.insert("target");
+        auto q2 = v::buildVerbRequest(in);
+        CHECK(q2.ok() && q2.value().question && q2.value().question->topic == "tempo");
+        in.resolved.insert("tempo");
+        auto r = v::buildVerbRequest(in);
+        CHECK(r.ok() && r.value().request && !r.value().question);
+        CHECK(r.value().request->text.find("Which") == std::string::npos);
+    }
+    // scope refusals, incl. tightening (a): part of one pass of a (...)xN repeat
+    {
+        v::VerbInput in = editInput(song, token);
+        in.scope.occurrenceId = "s9";
+        CHECK(CODE(v::buildVerbRequest(in), "ai.verb.unknown_target"));
+        in = editInput(song, token);
+        in.scope.lanes = {"NOPE"};
+        CHECK(CODE(v::buildVerbRequest(in), "ai.verb.unknown_target"));
+        in = editInput(song, token);
+        in.scope.end = in.scope.begin + 960;  // half of bar 5: the hat repeat of that pass is cut
+        CHECK(CODE(v::buildVerbRequest(in), "ai.verb.unknown_target"));
+        in = editInput(song, token);
+        in.scope.end = barTick(song, 7);  // bars 5-6: whole passes
+        CHECK(v::buildVerbRequest(in).ok());
+        in = editInput(song, token);
+        in.scope.end = barTick(song, 12);
+        CHECK(CODE(v::buildVerbRequest(in), "ai.verb.scope"));
+    }
+    return 0;
+}
+
+int sectionEdits(const std::string& chartText) {
+    ws::MemoryWorkspaceStore store;
+    auto svc = ws::WorkspaceService::create(store, "verbs").value();
+    ws::Actor person = ws::Actor::user();
+    person.fileImport = true;
+    CHECK(cp::importChart(svc, "main", chartText, chart::Dialect::Industrial, "claude-test", person).ok());
+    auto head = svc.snapshot("main").value();
+    const Composition base = head.envelope.score;
+    const std::string token = head.token.str();
+    const auto req = requestOf(editInput(base, token));
+
+    // decline, unknown target, wrong part, context mismatch, unreadable, outside scope, no-op
+    {
+        auto d = v::checkVerbReply(req, &base, reply("decline.txt", req));
+        CHECK(d.ok() && d.value().kind == v::ReplyKind::Decline && !d.value().result && d.value().text.find("DECLINE") == 0);
+        CHECK(CODE(v::checkVerbReply(req, &base, reply("section_unknown_target.txt", req)), "ai.verb.unknown_target"));
+        CHECK(CODE(v::checkVerbReply(req, &base, reply("section_wrong_part.txt", req)), "ai.verb.unknown_target"));
+        CHECK(CODE(v::checkVerbReply(req, &base, reply("section_context_mismatch.txt", req)), "ai.verb.context_mismatch"));
+        auto u = v::checkVerbReply(req, &base, reply("section_unreadable.txt", req));
+        CHECK(u.ok() && !u.value().diagnostics.empty() && !u.value().canApply());
+        CHECK(u.value().diagnostics.front().find("line ") == 0);
+        CHECK(CODE(v::checkVerbReply(req, &base, reply("section_noop.txt", req)), "ai.verb.no_op"));
+        v::VerbInput narrow = editInput(base, token);
+        narrow.scope.end = barTick(base, 7);  // bars 5-6 only: the looped pattern also changes bars 7-8
+        const auto nreq = requestOf(narrow);
+        CHECK(CODE(v::checkVerbReply(nreq, &base, reply("section_outside.txt", nreq)), "regen.outside_scope"));
+    }
+    // lock violation: the snare lane is locked
+    {
+        Composition locked = base;
+        for (auto& t : locked.tracks)
+            if (t.name == "02 Snare") t.locked = true;
+        const auto lreq = requestOf(editInput(locked, token));
+        CHECK(CODE(v::checkVerbReply(lreq, &locked, reply("section_valid.txt", lreq)), "regen.lock_violation"));
+    }
+    // valid: the REMOVED list must name the removed events, else a conflict the person must accept
+    auto first = v::checkVerbReply(req, &base, reply("section_valid.txt", req));
+    CHECK(first.ok() && first.value().result);
+    const std::string removed = join(first.value().removedEvents);
+    CHECK(!first.value().removedEvents.empty());
+    CHECK(!first.value().conflicts.empty());  // "REMOVED {{REMOVED}}" filled with "none"
+    auto ok = v::checkVerbReply(req, &base, reply("section_valid.txt", req, removed));
+    CHECK(ok.ok() && ok.value().canApply() && ok.value().kind == v::ReplyKind::Fragment);
+    const auto& chk = ok.value();
+    CHECK(chk.conflicts.empty());
+    CHECK(v::wholeScoreEventDiff(base, *chk.result, chk.scope) == 0);  // SC-004
+    CHECK(edit::canonicalEventHash(*chk.result) != edit::canonicalEventHash(base));
+    {
+        int removedNotes = 0;
+        for (const auto& lc : chk.changes) removedNotes += lc.removed;
+        CHECK(removedNotes > 0);
+    }
+    // siblings: the second chorus (s4) is byte-identical in the score, and the original pattern text is unchanged
+    {
+        const Tick b4 = barTick(base, 13), e4 = barTick(base, 17);
+        for (std::size_t i = 0; i < base.tracks.size(); ++i) {
+            std::vector<Note> x, y;
+            for (const auto& n : base.tracks[i].notes)
+                if (n.start >= b4 && n.start < e4) x.push_back(n);
+            for (const auto& n : chk.result->tracks[i].notes)
+                if (n.start >= b4 && n.start < e4) y.push_back(n);
+            CHECK(x == y);
+        }
+        CHECK(chk.resultChart.find("PAT beat KIT\nkick  X... ..X. X... ..X.\nsnare .... X... .... X...\nhat   (x.x.)x4\n") != std::string::npos);
+        CHECK(chk.resultChart.find("PAT beat_2 KIT") != std::string::npos);
+        const std::string& src = chk.result->metadata.at(cp::kSourceKey);
+        CHECK(src == chk.resultChart);
+        CHECK(chk.result->metadata.at(v::kEventsShaKey) == sha256Hex(v::chartEventsText(*chk.result)));
+        CHECK(!v::chartStaleness(*chk.result).stale);  // FR-018 stays quiet after the applied edit
+    }
+    // apply through the MG-3590 flow, then undo restores the base hash (SC-003)
+    {
+        auto flow = orch::CandidateFlow::open(svc, "main").value();
+        edit::CandidateDetails det;
+        det.tool = "ai.verb.section_edit";
+        det.parameters = {{"provider", "claude-code"}, {"request_sha256", req.textSha256}};
+        auto id = flow.keep(chk.proposal(req, base), det, orch::CandidateSource::AiVerb);
+        CHECK(id.ok());
+        CHECK(flow.apply(id.value(), ws::Actor::user(), "half-time drums").ok());
+        const auto applied = svc.snapshot("main").value().envelope.score;
+        CHECK(edit::canonicalEventHash(applied) == edit::canonicalEventHash(*chk.result));
+        CHECK(applied.metadata.at(cp::kSourceKey) == chk.resultChart);
+        CHECK(flow.undo(id.value(), ws::Actor::user()).ok());
+        CHECK(edit::canonicalEventHash(svc.snapshot("main").value().envelope.score) == edit::canonicalEventHash(base));
+    }
+    // the crossing pad note (bar 16 into bar 17) is kept while the outro's pad is edited
+    {
+        v::VerbInput in;
+        in.verb = v::Verb::SectionEdit;
+        in.sentence = "make the outro pad softer and higher";
+        in.baseToken = token;
+        in.song = &base;
+        in.scope.occurrenceId = "s5";
+        in.scope.lanes = {"PAD"};
+        in.scope.begin = barTick(base, 17);
+        in.scope.end = barTick(base, 19);
+        const auto preq = requestOf(in);
+        auto probe = v::checkVerbReply(preq, &base, reply("section_pad_outro.txt", preq));
+        CHECK(probe.ok() && probe.value().result);
+        auto pad = v::checkVerbReply(preq, &base, reply("section_pad_outro.txt", preq, join(probe.value().removedEvents)));
+        CHECK(pad.ok() && pad.value().canApply());
+        const Track* bt = nullptr;
+        const Track* rt = nullptr;
+        for (std::size_t i = 0; i < base.tracks.size(); ++i)
+            if (base.tracks[i].name == "21 Dark pad") {
+                bt = &base.tracks[i];
+                rt = &pad.value().result->tracks[i];
+            }
+        CHECK(bt && rt);
+        bool crossing = false;
+        for (const auto& n : bt->notes)
+            if (n.start < in.scope.begin && n.end() > in.scope.begin) {
+                crossing = true;
+                CHECK(std::find(rt->notes.begin(), rt->notes.end(), n) != rt->notes.end());
+            }
+        CHECK(crossing);
+        CHECK(!pad.value().atBegin.sounding.empty());  // the boundary state names the crossing note
+        CHECK(v::wholeScoreEventDiff(base, *pad.value().result, pad.value().scope) == 0);
+    }
+    return 0;
+}
+
+int globalCreateAsk(const std::string& chartText) {
+    ws::MemoryWorkspaceStore store;
+    auto svc = ws::WorkspaceService::create(store, "verbs").value();
+    ws::Actor person = ws::Actor::user();
+    person.fileImport = true;
+    CHECK(cp::importChart(svc, "main", chartText, chart::Dialect::Industrial, "claude-test", person).ok());
+    auto head = svc.snapshot("main").value();
+    const Composition base = head.envelope.score;
+    v::VerbInput in = editInput(base, head.token.str());
+    in.verb = v::Verb::GlobalChange;
+    in.sentence = "raise the whole song by a whole step";
+    in.scope = {};
+    in.scope.permittedFields = {v::Field::Pitch};
+    const auto req = requestOf(in);
+    auto g = v::checkVerbReply(req, &base, slurp(dir + "/replies/global_pitch.txt"));
+    CHECK(g.ok() && g.value().canApply() && g.value().kind == v::ReplyKind::ChartFull);
+    CHECK(!g.value().affectedRanges.empty() && !g.value().changes.empty());
+    for (const auto& lc : g.value().changes) CHECK(lc.lane == "09 Picked bass" || lc.lane == "12 Guitar left chug");
+    CHECK(CODE(v::checkVerbReply(req, &base, slurp(dir + "/replies/global_velocity.txt")), "ai.verb.field_not_permitted"));
+    CHECK(CODE(v::checkVerbReply(req, &base, slurp(dir + "/replies/global_added.txt")), "ai.verb.field_not_permitted"));
+    CHECK(CODE(v::checkVerbReply(req, &base, slurp(dir + "/replies/global_tempo.txt")), "ai.verb.field_not_permitted"));
+    CHECK(CODE(v::checkVerbReply(req, &base, slurp(dir + "/replies/global_noop.txt")), "ai.verb.no_op"));
+    auto d = v::checkVerbReply(req, &base, slurp(dir + "/replies/decline.txt"));
+    CHECK(d.ok() && d.value().kind == v::ReplyKind::Decline);
+    {  // a locked lane cannot be transposed
+        Composition locked = base;
+        for (auto& t : locked.tracks)
+            if (t.name == "09 Picked bass") t.locked = true;
+        CHECK(CODE(v::checkVerbReply(req, &locked, slurp(dir + "/replies/global_pitch.txt")), "regen.lock_violation"));
+    }
+    {  // apply and undo through the flow
+        auto flow = orch::CandidateFlow::open(svc, "main").value();
+        edit::CandidateDetails det;
+        det.tool = "ai.verb.global_change";
+        auto id = flow.keep(g.value().proposal(req, base), det, orch::CandidateSource::AiVerb);
+        CHECK(id.ok());
+        CHECK(flow.apply(id.value(), ws::Actor::user(), "up a whole step").ok());
+        CHECK(flow.undo(id.value(), ws::Actor::user()).ok());
+        CHECK(edit::canonicalEventHash(svc.snapshot("main").value().envelope.score) == edit::canonicalEventHash(base));
+    }
+    // create
+    {
+        v::VerbInput c;
+        c.verb = v::Verb::Create;
+        c.sentence = "an industrial metal song at 140 BPM with a half-time bridge";
+        const auto creq = requestOf(c);
+        auto ok = v::checkVerbReply(creq, nullptr, slurp(dir + "/replies/create_valid.txt"));
+        CHECK(ok.ok() && ok.value().kind == v::ReplyKind::ChartSong && ok.value().canApply());
+        CHECK(ok.value().dialect == chart::Dialect::Industrial && ok.value().result->sections.size() == 2);
+        CHECK(ok.value().resultChart.find("SONG \"Iron Sentence\"") == 0);
+        auto bad = v::checkVerbReply(creq, nullptr, slurp(dir + "/replies/create_unreadable.txt"));
+        CHECK(bad.ok() && !bad.value().canApply() && !bad.value().diagnostics.empty());
+        auto dec = v::checkVerbReply(creq, nullptr, slurp(dir + "/replies/decline.txt"));
+        CHECK(dec.ok() && dec.value().kind == v::ReplyKind::Decline && !dec.value().result);
+        c.sentence = "a funk song for a slow dance";
+        CHECK(v::dialectNamedIn(c.sentence) == chart::Dialect::Funk);
+        CHECK(v::dialectNamedIn("a song") == std::nullopt);
+    }
+    // ask: read only, bar references
+    {
+        v::VerbInput a;
+        a.verb = v::Verb::Ask;
+        a.sentence = "why is the chorus weak?";
+        a.song = &base;
+        a.scope.occurrenceId = "s2";
+        const auto areq = requestOf(a);
+        const std::string before = edit::canonicalEventHash(base);
+        auto ans = v::checkVerbReply(areq, &base, slurp(dir + "/replies/ask_answer.txt"));
+        CHECK(ans.ok() && ans.value().kind == v::ReplyKind::Text && !ans.value().result && !ans.value().canApply());
+        std::vector<int> bars;
+        for (const auto& r : ans.value().barRefs) bars.push_back(r.bar * (r.exists ? 1 : -1));
+        CHECK((bars == std::vector<int>{5, 5, 6, 7, 8, -99}));
+        CHECK(edit::canonicalEventHash(base) == before);
+    }
+    // the outcome line (FR-014)
+    CHECK((v::VerbOutcome{"refused", "ai.verb.no_op", "", "call-7"}.text() == "ai.verb.outcome refused ai.verb.no_op call=call-7"));
+    return 0;
+}
+
+}  // namespace
+
+MG_TEST_MAIN_ARGS(ai_verbs_check, int argc, char** argv) {
+    if (argc < 2) {
+        std::printf("ai_verbs_check: FAIL no fixture folder\n");
+        return 1;
+    }
+    dir = argv[1];
+    writeExpected = argc > 2 && std::strcmp(argv[2], "--write-expected") == 0;
+    const std::string chartText = slurp(dir + "/industrial-small.mgchart");
+    auto compiled = chart::compileChart(chartText, chart::Dialect::Industrial);
+    if (!compiled.ok()) {
+        std::printf("ai_verbs_check: FAIL fixture does not build: %s\n", compiled.error().message.c_str());
+        return 1;
+    }
+    for (const auto& p : compiled.value().doc.problems) std::printf("fixture remark: %s\n", p.text().c_str());
+    auto env = cp::chartEnvelope(chartText, chart::Dialect::Industrial, "claude-test");
+    if (!env.ok()) return 1;
+    const Composition song = env.value().score;
+    if (int r = requests(song, chartText)) return r;
+    if (int r = sectionEdits(chartText)) return r;
+    if (int r = globalCreateAsk(chartText)) return r;
+    {  // the funk fixture builds and gives a chart request
+        const std::string funk = slurp(dir + "/funk-small.mgchart");
+        auto fenv = cp::chartEnvelope(funk, chart::Dialect::Funk, "claude-test");
+        CHECK(fenv.ok());
+        v::VerbInput a;
+        a.verb = v::Verb::Ask;
+        a.sentence = "is the clav too busy?";
+        a.song = &fenv.value().score;
+        CHECK(requestOf(a).text.find("SONG chart dialect=funk\n") != std::string::npos);
+    }
+    std::printf("ai_verbs_check: OK\n");
+    return 0;
+}
