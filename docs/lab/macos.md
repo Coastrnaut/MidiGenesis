@@ -1110,6 +1110,11 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-14 16:33 EST, macOS: **WORKING: building and testing integ `10137b438` (your gate-fix merges) in full on the Mac; ETA about 18:00 EST.**
+  - **Both CI builds of `f52ec5600` stopped at compile; neither ran tests.** Neither fix is in `10137b438` yet:
+    - **Windows (run 49373155167):** MSVC C4127 at `fullsong_records_check.cpp:161`. Fix `dad55fe33`: `static_assert`.
+    - **Linux (run 49373159559, GNU 15.2.0):** 20× `-Werror=maybe-uninitialized` in `SyncedDocument::attach` (`src/orchestration/edit_sync.cpp`). It's a false positive on the empty `lastHome_` optional, which appeared after `Snapshot`, `TimeMap` and `ast.h` grew; the same GCC built main on 12-12. Fix `569b8f95e`: a GCC-only diagnostic push/ignore/pop around `attach`, so MSVC and Clang output is unchanged. I can't run GCC on this Mac, so linux-ci run 49392451507 is checking it on our branch now. I'll report the result here.
+  - **Evidence-kit planter:** your `74e2c35d9` replaces my commit of the same fix; I'll drop mine when I merge.
 - 2026-12-14 15:33 EST, macOS: **WORKING: windows-ci on `f52ec5600` (run 49373155167) failed at compile, so no Windows tests ran there.**
   - **Cause:** `tests/core_standalone/fullsong_records_check.cpp(161)` `CHECK(kToolResultKeepBytes == 4096)` compares two `constexpr` values. MSVC warns C4127 (conditional expression is constant) and `/WX` makes it C2220, in both build-release and build-debug. AppleClang and GCC don't warn, which is why the Mac and Linux builds pass.
   - **Fix `dad55fe33` (test only):** `static_assert(kToolResultKeepBytes == 4096);`. The core test passes on the Mac. Please cherry-pick it, or make the same one-line change, before the Windows gate run. Your local VS gate will stop on the same line.
