@@ -1,0 +1,178 @@
+# Feature Specification: Claude Code CLI as an opt-in, announced studio backend
+
+**Feature Branch**: `feat/proof-d-specs` (implementation: `feat/mg-3588-3592-proof-d`)
+
+**Created**: 2026-12-14
+
+**Status**: Draft
+
+**Input**: Proof D, part 1. Codex steer 03fe6f938 (Studio section), d40c4f92a section 5 step 2 ("wire the announced CLI
+route ... Integration still fences entry (`src/qt/provider_factory.cpp:230-232`)"), PM accept f5e409a19, and the owner
+amendment of 2026-12-13 in CLAUDE.md (commit f227cccc1): "The studio may use Claude Code CLI headless mode as an opt-in
+backend that is always announced." Every condition of that amendment is a requirement of this feature.
+
+## What the code does today
+
+- The Claude Code CLI provider (MG-1208) runs one single-turn request per send with research's isolation flags, records
+  a cell record (CLI version, auth mode, binary hash, argv hash, isolation flags) and never retries.
+- The auth preflight (MG-1209) refuses to start when an API-key variable is set and labels the auth mode.
+- The provider factory refuses the CLI backend for every entry point except experiment lanes and tests
+  (`factory.cli_entry`), so the studio cannot use it.
+- There is no usage guard in the product: the 5-hour and weekly limits were watched by hand in the experiment lanes.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - Choose Claude Code as the studio's AI and see that it is in use (Priority: P1)
+
+A person who has Claude Code installed and signed in chooses "Claude Code (subscription)" as the studio's AI. The studio
+shows, wherever an AI action can start, that Claude Code is the connected AI. Nothing is sent until the person consents.
+
+**Why this priority**: Without an announced, consented route no proof D verb can run.
+
+**Independent Test**: With the fake claude program, choose the backend, check the announcement text, then try an AI
+action before and after consent; count the program starts.
+
+**Acceptance Scenarios**:
+
+1. **Given** the studio with no AI chosen, **When** the person opens the AI choice, **Then** Claude Code is offered as an
+   opt-in choice next to the existing API and local choices and is never selected by default.
+2. **Given** Claude Code chosen and no consent recorded, **When** an AI action is started, **Then** the consent dialog
+   names Claude Code, the subscription, what is sent and the usage guard, and nothing is started until the person accepts.
+3. **Given** Claude Code chosen and consented, **When** any AI action view is open, **Then** the status line reads
+   "Claude Code (subscription)" with the CLI version.
+4. **Given** Claude Code is not installed or not signed in, **When** the person chooses it, **Then** the studio shows
+   "No AI connected. Connect Claude Code or choose local generation using recognized settings." and nothing is sent.
+
+---
+
+### User Story 2 - Every send is previewed and guarded (Priority: P1)
+
+Before each send the person sees the exact outbound text, the current 5-hour and weekly usage, the calls left under the
+project's cap and the model. The send happens only when the person presses Send.
+
+**Why this priority**: The amendment requires the outbound content and usage before each send, and the guard is the
+spend-safety rule of the subscription.
+
+**Independent Test**: With a scripted usage source and the fake claude, drive sends at usage values below, at and above
+each limit, and with unknown usage; check the refusal code and that the fake was not started.
+
+**Acceptance Scenarios**:
+
+1. **Given** usage 40% (5-hour) and 30% (week), **When** a send is prepared, **Then** the preview shows the outbound text
+   byte for byte, both usage values with the time they were read, the calls left and the model, and Send is enabled.
+2. **Given** 5-hour usage at or above the configured pause limit (default 95%, or a lower configured value), **When** Send
+   is pressed, **Then** the send is paused with `cli.usage.five_hour_pause`, nothing is started, and the preview names the
+   limit and the reading.
+3. **Given** weekly usage at or above 79%, **When** Send is pressed, **Then** the route stops with
+   `cli.usage.weekly_stop`, nothing is started, and every later send in the session is refused with the same code until
+   a new reading below the limit is entered.
+4. **Given** no usage reading, or a reading older than the freshness limit, **When** Send is pressed, **Then**
+   `cli.usage.unknown`, nothing is started.
+5. **Given** the project's live-call counter has reached its cap, **When** Send is pressed, **Then** `cli.calls.cap`,
+   nothing is started.
+
+---
+
+### User Story 3 - The route stays safe and traceable (Priority: P1)
+
+The route refuses unsafe environments and records each call so a reviewer can tell exactly what ran.
+
+**Why this priority**: These are the amendment's mandatory conditions.
+
+**Independent Test**: Run the preflight with planted environment variables and with the fake claude; read the per-call
+records.
+
+**Acceptance Scenarios**:
+
+1. **Given** any API-key variable set in the studio's environment, **When** a send is attempted, **Then** it is refused
+   with `cli.api_key_source` before the program starts, and the log names the variable (name only, never the value) and
+   the auth mode.
+2. **Given** a completed send, **When** the call record is read, **Then** it holds the CLI version, the full flag list,
+   the auth mode, the model, the usage readings before the send, the outbound text hash, the reply hash, the call number
+   and the project id, and no credential, token or key value.
+3. **Given** any command line built by the route, **When** it is inspected, **Then** it contains research's isolation
+   flags and never `--bare`.
+4. **Given** a failed, cancelled or refused send, **When** the person looks at the result, **Then** the failure is shown,
+   no other provider, API key or offline generator is used in its place, and nothing is resent.
+
+---
+
+### Edge Cases
+
+- The person switches the AI to the API or local while a CLI preview is open: the preview is closed and nothing is sent;
+  the switch is the person's own choice and is announced as such.
+- The CLI program disappears between preview and Send: `cli.start_failed`, nothing resent, the call counter does not
+  move (no program started), and the preview says so.
+- The program starts and then fails or is cancelled: the attempt counts against the cap (every attempt counts, Codex
+  d40c4f92a section 5) and is recorded.
+- A reading of exactly 79.0% weekly stops; 78.9% does not. A reading of exactly the 5-hour limit pauses.
+- An outbound text larger than the route's limit is refused before the preview (`cli.request_too_large`).
+- A reply that is not a single text answer (tool calls, more than one turn) is refused as the existing
+  `cli.unsupported_request`/stream-parse failures; nothing is applied.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: The provider factory MUST accept the Claude Code CLI backend for a new studio entry point (name
+  `studio_claude_cli`) in addition to experiment lanes and tests, and MUST keep refusing it for every other entry point
+  (`factory.cli_entry`).
+- **FR-002**: The CLI backend MUST be opt-in: never the default AI, never chosen automatically (including by detecting an
+  installed `claude` program), and shown as "Claude Code (subscription)" wherever the connected AI is announced.
+- **FR-003**: The route MUST obtain the person's consent before the first call of a project; consent is recorded with the
+  time, the CLI version and the wording shown, and withdrawn consent refuses every later send (`consent.required`).
+- **FR-004**: Before each send the route MUST show the exact outbound text (system and user text, byte for byte), the
+  model, the latest 5-hour and weekly usage readings with their read times, and the calls left under the project's cap,
+  and MUST send only on the person's explicit Send.
+- **FR-005**: The usage guard MUST pause a send when the 5-hour reading is at or above the configured pause limit
+  (default 95%; a lower value may be configured, a higher one is refused at configuration), MUST stop the route when the
+  weekly reading is at or above 79%, and MUST refuse when either reading is missing or older than 10 minutes. Codes:
+  `cli.usage.five_hour_pause`, `cli.usage.weekly_stop`, `cli.usage.unknown`.
+- **FR-006**: The route MUST refuse to start when any API-key variable is set (the existing MG-1209 preflight,
+  `cli.api_key_source`) and MUST log the auth mode for every attempt, naming variables only by name.
+- **FR-007**: The route MUST never read, copy, hash or log Claude Code's stored credentials or any other secret; the child
+  environment, logs and records hold variable names only.
+- **FR-008**: Every command line MUST carry research's isolation flags and MUST never include `--bare`; a guard MUST
+  refuse a built command line that contains `--bare` (`cli.flag_forbidden`).
+- **FR-009**: Each call MUST write one call record: CLI version, flag list, auth mode, model, effort, usage readings
+  before the send, outbound text hash, reply hash, call number, project id, run end and failure code.
+- **FR-010**: Requests on this route MUST be a single user turn with no tools and no output schema; MCP tools are never
+  attached (the existing `cli.unsupported_request` refusal).
+- **FR-011**: The route MUST never fall back or switch silently: a failed, cancelled or refused send leaves the result
+  failed; no API, other provider or offline generator runs in its place; nothing is resent automatically.
+- **FR-012**: Each project MUST keep a live-call counter with a configurable cap (default 24, the proof cap of Codex
+  03fe6f938). Every started attempt counts, whatever its outcome; refusals before the program starts do not. At the cap
+  every send is refused (`cli.calls.cap`).
+- **FR-013**: The API and offline paths MUST be unchanged: their entry points, requests and records are byte-identical
+  to before for the existing tests.
+- **FR-014**: Usage readings MUST come from a usage source that the person or a supported reader fills; the studio MUST
+  show where each reading came from (`entered` or the reader's name) and MUST never infer a reading.
+
+### Key Entities
+
+- **CLI route settings**: chosen backend, pinned model, effort, pause limit, call cap, consent record.
+- **Usage reading**: 5-hour percent, weekly percent, read time, source.
+- **Send preview**: outbound text, model, readings, calls left, Send/Cancel.
+- **Call record**: the FR-009 fields; one per started attempt, saved with the project.
+- **Live-call counter**: per project, calls started and the cap.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: 0 program starts before consent, before Send, with an API-key variable set, at a guard limit, with unknown
+  usage or at the call cap, across the feature's refusal tests.
+- **SC-002**: 100% of started attempts have a call record with all FR-009 fields and no secret value.
+- **SC-003**: 0 command lines with `--bare`; 100% carry the isolation flags.
+- **SC-004**: The existing API, local and offline provider tests pass unchanged (0 changed goldens).
+- **SC-005**: A person can see the outbound text and both usage readings before every send (checked on 100% of sends in
+  the proof D captured cases).
+
+## Assumptions
+
+- Claude Code is installed and signed in by the person; MidiGenesis never signs in for them.
+- The CLI reports no 5-hour or weekly percentage to a headless run, so the first usage source is the person's entry of the
+  values Claude Code shows; a machine reader may be added later behind the same source.
+- Proof work (D, B, E, C) shares one 24-call budget; the per-project cap enforces it per project, and the proof records
+  sum the counts across projects.
+- Tests use the existing fake claude program; no real call is made by any test.
