@@ -130,8 +130,9 @@ std::optional<RunRefusal> bindRevision(Ctx& c, const fs::path& root, const mg::J
                               *resolved + " (an old record never serves another revision)");
         target = *resolved;
     } else {
-        // the MG-769 form: bound only when the record's commit is in this tree's history (planted roots hold none)
-        if (src.empty() || runGit(root, {"cat-file", "-e", src + "^{commit}"}).rc != 0) return std::nullopt;
+        // the MG-769 form: bound only when the record's commit is in HEAD's history (planted roots hold none; an object
+        // merely present, e.g. through an alternate object store, is not history). The explicit form above binds always.
+        if (src.empty() || runGit(root, {"merge-base", "--is-ancestor", src, "HEAD"}).rc != 0) return std::nullopt;
         target = src;
     }
     const auto head = gitOut(root, {"rev-parse", "HEAD"});
