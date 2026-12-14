@@ -152,7 +152,7 @@ int lossesAreNamed() {
     const auto& lines = r.value().notes;
     CHECK(anyHas(lines, "1 notes end early, because another part of the lane plays the same key again"));
     CHECK(anyHas(lines, "the pitch bend and parameter numbers of part 2 \"GTR L OPEN\" is not written (3 events)"));
-    CHECK(anyHas(lines, "part 1 decides the volume of every part"));
+    CHECK(anyHas(lines, "part 1 decides the pitch bend and parameter numbers, volume of every part of the lane"));  // both of its moving courses
     CHECK(anyHas(lines, "the bank select and program of part 2 \"GTR L OPEN\" is not written (2 events), because part 1 decides it"));
     for (const auto& e : trackOf(r.value(), 12).controls) CHECK(!(e.type == ControlType::ControlChange && (e.a == 6 || e.a >= 100)));
 
