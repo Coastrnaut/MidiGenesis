@@ -124,6 +124,41 @@ step("bad E41 row", "fold", plant("E41", "support", ["x"]), "AttributeError")
 step("unknown metric", "fold", plant("E41", "support", [{"metric": "no.such_metric", "relation": "transpose", "state": "held"}]),
      "no.such_metric")
 step("check refused state", "check", expect='"ok"')
+
+# Fix round 1 (research ruling 255): mg_evidence only (the old evidence.py folds both cases the earlier way), on a third
+# root so the compared roots stay equal. A recorded not_run folds as "not run"; an estimated result without its side file
+# is refused, never folded with no cells.
+ONLY = WORK / "cpp-only"
+(ONLY / freeze.EXPERIMENTS).parent.mkdir(parents=True)
+shutil.copyfile(REPO / freeze.EXPERIMENTS, ONLY / freeze.EXPERIMENTS)
+shutil.copytree(REPO / EV.METRIC_CARDS, ONLY / EV.METRIC_CARDS)
+
+
+def cpp_only(name, change, expect, absent=None):
+    global steps
+    steps += 1
+    change(ONLY)
+    r = subprocess.run([EXE, "cards", "fold", "--root", str(ONLY), "--studio", STUDIO], capture_output=True, timeout=900)
+    out = r.stdout.decode("utf-8") + r.stderr.decode("utf-8")
+    index = ONLY / EV.VALIDITY_DIR / "index.json"
+    entries = {x["entry"]: x for x in json.loads(index.read_text(encoding="utf-8"))["entries"]} if index.is_file() else {}
+    if r.returncode != 0 or not expect(entries) or (absent and absent in out):
+        fails.append(f"{name}: exit {r.returncode}, entries {entries}\n{out}")
+
+
+cpp_only("recorded not_run folds as not run",
+         plant("E44", "not_run", None, reason="analysis_error: RuntimeError"),
+         lambda en: en.get("E44") == {"entry": "E44", "state": "not run"}, absent="analysis_error")
+cpp_only("failed analysis of a run entry is refused, not folded",
+         plant("E44", "support", {"metrics": [a, d4]}, primary={"estimate": 2.4, "interval": [2.1, 2.7]}),
+         lambda en: en.get("E44", {}).get("state") == "refused" and "KeyError" in en["E44"].get("reason", ""))
+cpp_only("estimated E41 without pairs.json is refused",
+         plant("E41", "contrary", None, reason="planted"),
+         lambda en: en.get("E41", {}).get("state") == "refused" and "pairs.json missing" in en["E41"].get("reason", ""))
+cpp_only("estimated E41 with pairs.json folds its cells",
+         plant("E41", "contrary", [{"metric": a, "relation": "transpose", "state": "held"},
+                                   {"metric": a, "relation": "tempo_scale", "state": "violated"}], reason="planted"),
+         lambda en: en.get("E41", {}).get("state") == "folded" and en["E41"].get("metrics") == 1)
 for f in fails:
     print(f"FAIL {f}")
 print(f"r7_cards steps {steps}, failures {len(fails)}")

@@ -520,7 +520,12 @@ Json validityFold(const fs::path& root, const fs::path& studio) {
         const Json row = rows.count(eid) ? rows[eid] : Json::object();
         const fs::path folder = e ? root / kResultsDir / pathFromUtf8("E-" + e->number) : fs::path();
         const std::optional<Json> resOpt = e ? readJson(folder / "result.json") : std::nullopt;
-        if (e && !resOpt) {
+        // Fix round 1 (research ruling 255): a result recorded as not run (registry status not_run, such as the RC1 E44
+        // record of the owner's 12-12 decision) folds as not run, like a missing result; its reason is not an analysis
+        // that failed. Only a result whose analysis ran is folded or refused below.
+        const bool recordedNotRun = resOpt && (pyEqual(row["status"], Json("not_run")) ||
+                                               (resOpt->isObject() && pyEqual((*resOpt)["outcome"], Json("not_run"))));
+        if (e && (!resOpt || recordedNotRun)) {
             notRun.push(Json(eid));
             Json x = Json::object();
             x["entry"] = Json(eid);
@@ -547,6 +552,11 @@ Json validityFold(const fs::path& root, const fs::path& studio) {
         const fs::path sidePath = e ? folder / pathFromUtf8(sideName) : fs::path();
         std::optional<Json> side;
         if (!why && fs::is_regular_file(sidePath, ec)) side = readJson(sidePath);
+        // Fix round 1 (research ruling 255): an estimated result (support, contrary or null) names its metric cells only
+        // in its side file; without that file a fold would claim the entry with no cells and leave every cell untested.
+        const Json& outc = res["outcome"];
+        if (!why && !side && (pyEqual(outc, Json("support")) || pyEqual(outc, Json("contrary")) || pyEqual(outc, Json("null"))))
+            why = sideName + " missing beside the " + pyStr(outc) + " result: its metric cells cannot be folded";
         Json folded = Json::object();
         if (!why) {
             try {
