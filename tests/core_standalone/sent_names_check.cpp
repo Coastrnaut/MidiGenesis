@@ -194,8 +194,20 @@ int rightClickAndRole() {
     r.model = "mock-model";
     r.mock = true;
     r.seed = 7;
-    r.text = "a busier part";  // the provider route takes the person's words (MG-594, ctx.text)
     r.context.activeTrack = base.tracks[1].id;
+    // Without words of the person (amendment 001 of FR-006): the words box starts from the default instruction, which names
+    // the action, the bars and the roles and no name from the file. Nothing is sent or stored without the person's own send:
+    // the provider route still refuses empty words (MG-594, ctx.text).
+    const auto before = actions.list();
+    CHECK(before.ok());
+    const auto empty = actions.preview("main", r, true);
+    CHECK(!empty.ok() && empty.error().code == "ctx.text");
+    const auto words = orch::suggestedContextWords(base, r);
+    CHECK(words.ok());
+    const auto after = actions.list();
+    CHECK(after.ok() && after.value().size() == before.value().size());
+    // The person sends the prefilled words as they are.
+    r.text = words.value();
     const auto p = actions.preview("main", r, true);
     CHECK(p.ok());
     CHECK(plainJson(p.value().payload) && has(p.value().payload, names.at(1)));
