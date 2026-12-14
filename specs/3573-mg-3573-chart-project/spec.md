@@ -18,6 +18,14 @@ it. The owner's rule of 13 Dec 23:30 applies from the first version: notes the A
 an engine's notes. An engine change that would alter them is refused with a named reason unless the person accepted it
 as a proposal. How the AI itself uses the generation tools is a separate design (Codex) and is not built here.
 
+## Clarifications
+
+### Session 2026-12-14
+
+- Q: Which callers may still change AI-written notes by hand, outside an accepted proposal? → A: The person working interactively (a manual or lock edit by the person in the studio, not through a script or command line) and the person's chart edit (US2); agents, the system, every non-interactive caller (command lines, scripts, engine runs) and the kinds agent patch and MGL compile are refused. This keeps hand editing in the piano roll and stops every engine path.
+- Q: How is the private copy of a pattern named? → A: `<pattern>_<n>` with the smallest n from 2 upward that no pattern already uses.
+- Q: Is the writer label required on import? → A: Yes; an empty writer is refused with `chart.project.writer` and nothing is stored.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Open a chart as a song version (Priority: P1)
@@ -82,7 +90,8 @@ chart note is refused with that code and nothing is stored; the same proposed sc
 
 - An unknown placement id: refused with `chart.project.no_occurrence`; the text is unchanged.
 - A placement option value outside the reader's accepted range: refused with the reader's own diagnostic after the edit; nothing is saved.
-- A copy name that would collide: a numeric suffix is added until unique.
+- A copy name that would collide: the next n is taken until the name is unused.
+- An empty writer label on import: refused with `chart.project.writer`; nothing is stored.
 - A version without chart text: the edit functions refuse with `chart.project.no_source`.
 - A song without AI-written notes is never affected by the protection.
 
@@ -94,11 +103,11 @@ chart note is refused with that code and nothing is stored; the same proposed sc
 - **FR-002**: Every imported note MUST carry AI-written provenance: the writer, the source SHA-256 (at song level) and its event and placement id (per note); derived notes name `derived`.
 - **FR-003**: An import that does not build MUST store nothing and return the build's diagnostic code.
 - **FR-004**: The placement edit MUST change only the edited placement's text (set or replace one `up=` or `vel=` option), leaving every other byte of the text identical.
-- **FR-005**: The private copy MUST insert a verbatim copy of the pattern's definition directly after the original, under a new unique name, and rename only the edited placement's pattern word; no other byte changes, and the rebuilt music is unchanged.
+- **FR-005**: The private copy MUST insert a verbatim copy of the pattern's definition directly after the original, under the name `<pattern>_<n>` (smallest unused n from 2), and rename only the edited placement's pattern word; no other byte changes, and the rebuilt music is unchanged.
 - **FR-006**: An edit MUST be saved as a new version (a person's manual edit) holding the re-expanded score and the new text, through the same service checks (locks, stale base, scope).
 - **FR-007**: Reopening a workspace MUST give back the same head content hash and text; re-export MUST equal the rebuild of the saved text.
 - **FR-008**: Undo MUST restore the previous version's score content hash.
-- **FR-009**: The workspace MUST refuse with `ws.service.ai_notes_protected` any change that alters, moves or removes an AI-written note unless it is an accepted proposal (kind approval), an undo, redo or restore, or a person's chart edit that re-expands edited chart text (the new version keeps chart provenance and its text hash differs).
+- **FR-009**: The workspace MUST refuse with `ws.service.ai_notes_protected` any change that alters, moves or removes an AI-written note unless it is an accepted proposal (kind approval); an undo, redo or restore; a person's chart edit that re-expands edited chart text (the new version keeps chart provenance and its text hash differs); or an interactive person's manual or lock edit. Changes by agents, the system or any non-interactive caller, and changes of kind agent patch or MGL compile, are refused.
 - **FR-010**: The refusal message MUST name the number of protected notes the change touches and the first one's event id, and nothing is stored.
 - **FR-011**: The protection MUST NOT affect songs without AI-written notes or changes that leave every AI-written note unchanged.
 - **FR-012**: Everything runs offline, Qt-free, with no provider call; the generation-tool design is out of scope.
