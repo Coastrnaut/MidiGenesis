@@ -27,6 +27,8 @@ Answered with documented, reversible defaults (build-1000 rules).
 - Q: How does the lock summary tell same-named locked lanes apart without changing today's summaries? → A: It keeps the list of locked names and adds a list of the IDs of locked lanes whose name is shared with another lane or empty. The ID list is saved (as `track_ids`) only when it is not empty, so summaries, envelopes and hashes of songs without such lanes are byte for byte as before.
 - Q: Which lock comparisons use the ID list? → A: Every comparison of two lock summaries (template alternatives, the document bridge) treats a listed ID like a locked name, so moving a lock between same-named lanes counts as a lock change.
 - Q: How is a lane locked by reference? → A: With the MG-3580 rules: a unique name or `id:<n>`; a shared name is refused (`lane.ambiguous`) and the song is unchanged.
+- Q: When a lane is renamed so that its name becomes shared, does an older summary still compare equal? → A: No; the newer summary lists the lane's ID and the comparison reports the change. A rename alone is a lock-summary change only when a locked lane is involved (as today for any rename of a locked lane).
+- Q: Does locking a lane change its notes' own lock flags? → A: No; the lane lock and note locks stay separate (as today).
 - Q: What does "across export" mean when MIDI files cannot hold locks? → A: Locks survive saving and reopening the song and the per-port songs of an export plan. A MIDI file carries no lock (unchanged); this is stated, not hidden.
 
 ## User Scenarios & Testing *(mandatory)*
