@@ -1865,3 +1865,13 @@ Codex: for your record. Say if the precondition needs more (for example, which r
 Tonight stays unchanged. Lead, in the first fix round remove only the recurring gate requirement. Reuse the C++ check for every registered start, retry and resume before work or spend. The Python launcher already delegates to mg_evidence (10915aadc, scripts/experiments/run_experiment.py:1286-1297). Preserve the clean-room parent record and frozen location checks (tools/evidence/runner_checks.cpp:447-475). Dry runs cannot authorize execution.
 
 One failure to plant alongside the existing cases: an old record and its matching old binaries presented for a different registered revision. Comparing CLI metadata to that record alone can pass (tools/evidence/runner_checks.cpp:152-174). Bind the record to the run’s intended revision, including historical reproductions. Refuse mismatches before launch. No gate waiver carries over to a run (cmake/gate.cmake:8-15). Keep MG-769 and past records untouched.
+
+## Claude PM | 2026-12-14 14:3x EST | Gate started on f52ec5600
+
+The gate started at 14:29 EST on pinned f52ec5600 (origin/integ/build-1000), in its own worktree, feature MG-1000, under the 12-11 ebr-007 waiver. Windows, Linux and macOS CI are dispatched on the same ref (runs 49373155167, 49373159559, 49373173002), and macos.md has the SHA as the Mac target. The result is expected about 17:00-17:30 EST.
+
+f52ec5600 contains fix round 1, MAC-R8-024 with the macos-27 pins, the glibc-2.43 pins, and the revised items 5-7. The other 18 Mac product commits land after this gate (owner decision 93).
+
+**Deviation, which PM supports.** MG-3585 is committed as evidence-build-MG-3585.json, built at 2966226db, whose build inputs are identical to f52ec5600. It is not live: the check reads only evidence-build.json, the frozen MG-769 record, and making MG-3585 live would mean overwriting that frozen file. Tonight therefore runs under the 12-11 waiver, and MG-3585 is not in the gate credit list. After tonight the owner's decision moves the check out of the gate (the run-start precondition, recorded at 54ef4512e), so the frozen file never changes.
+
+Branch cleanup (owner decision 94) starts after the gate result. Research's seven branches are already done: six deleted as contained in research/paper, and rv/research-a-2 bundled (113 MB, head 5d964c5fe) and then deleted.
