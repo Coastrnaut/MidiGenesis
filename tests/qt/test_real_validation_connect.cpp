@@ -463,7 +463,7 @@ void TestRealValidationConnect::capIsClamped() {
     QCOMPARE(r["cap_usd"].asDouble(), 91.711733);  // owner, 2026-12-03
 }
 
-// ---------------- chore C15: Round 6 shares on the MG-871 key ring (MOCK keys and MOCK adapter only) ----------------
+// ---------------- chore C15: the Paper v2 plan shares on the MG-871 key ring (MOCK keys and MOCK adapter only) ----------------
 void TestRealValidationConnect::shareFlagsRefusedWithoutSending() {
     const QString ledger = ringLedger("ring-flags", 200'000'000, 0);
     QVERIFY(!ledger.isEmpty());
@@ -479,7 +479,7 @@ void TestRealValidationConnect::shareFlagsRefusedWithoutSending() {
                   "--mock", "yes"}),
              2);
     QCOMPARE(run(shareRun(ledger, path("share-spendfile")) + QStringList{"--spend-file", path("elsewhere.jsonl")}), 2);
-    // A real (non-mock) Claude run without --share is refused before any chain exists: the Round 5 route is closed.
+    // A real (non-mock) Claude run without --share is refused before any chain exists: the album plan route is closed.
     // MG-1078: the authorization gate runs first, so the refusal is auth.missing (no --authorization record), exit 3,
     // written to authorization-refused.json; no wire log exists, nothing was sent.
     QCOMPARE(run({"aisong", "--out", path("share-none"), "--work", path("share-none-w"), "--provider", "claude", "--key-file", keyFile_,

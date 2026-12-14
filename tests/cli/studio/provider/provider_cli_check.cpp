@@ -1,4 +1,4 @@
-// MG-685 (R6-063): the provider, consent and budget commands through the persistent host midigenesis_ws.
+// MG-685: the provider, consent and budget commands through the persistent host midigenesis_ws.
 //   r6_studio_provider_cli_check cli    <midigenesis_ws> <fixtures dir> <work dir> <transcript file>
 //       cli.r6_studio_provider: the quickstart sequence on a temporary project (envelopes, exit codes, manifests)
 //   r6_studio_provider_cli_check census <midigenesis_ws> <mg_repo_check> <fixtures dir> <work dir>

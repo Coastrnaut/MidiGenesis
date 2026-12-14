@@ -1,4 +1,4 @@
-# Batch R6-288 (MG-864): the performance gate, build timing and campaign runners as CMake scripts
+# Batch plan item 288 (MG-864): the performance gate, build timing and campaign runners as CMake scripts
 # (cmake/perf_gate.cmake, cmake/build_timing.cmake, cmake/campaign.cmake). Parity record
 # tests/repo_check/parity/r6-288.json (full lines in .autonomy/evidence/MG-864/parity.md).
 #
@@ -7,7 +7,7 @@
 add_executable(mg_perf_standin "${CMAKE_CURRENT_SOURCE_DIR}/repo_check/drivers/perf_standin.cpp")
 mg_apply_flags(mg_perf_standin)
 # MG-864: every runner against the stand-in, a fixture CMake project and a small real campaign; the gate run folder is
-# checked with mg_repo_check performance-gate (the R6-276 checks); guide and portability checks. The registration joins
+# checked with mg_repo_check performance-gate (the plan item 276 checks); guide and portability checks. The registration joins
 # MG_REPO_CHECK_REGISTRATIONS under performance-gate so governance.r6_repo_check_batch_parity checks its record.
 add_test(NAME governance.r6_perf_runner_cmake
     COMMAND ${CMAKE_COMMAND}

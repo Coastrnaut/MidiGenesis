@@ -1,4 +1,4 @@
-// MG-980..MG-982 (Round 7 HE): shared test code of the converted entry tests; see he_entry.h.
+// MG-980..MG-982 (the platform plan HE): shared test code of the converted entry tests; see he_entry.h.
 #include "he_entry.h"
 
 #include "files.h"

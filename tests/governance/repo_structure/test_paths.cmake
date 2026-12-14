@@ -1,4 +1,4 @@
-# MG-1033 (R8F24-AC04): after a capability layout move of test folders, no build, test, tool, script, CI or product
+# MG-1033 (refactor group F24-AC04): after a capability layout move of test folders, no build, test, tool, script, CI or product
 # file names a moved-away test folder, every new folder exists and no old folder is left behind.
 # MAP is tab separated (old folder, new folder, capability), '#' lines are comments, paths relative to ROOT.
 # Scans the text files of cmake/, tools/, tests/, scripts/, .github/, src/ and every CMakeLists.txt (comments

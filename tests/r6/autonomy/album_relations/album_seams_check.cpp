@@ -7,7 +7,7 @@
 //   US2-4 / SC-004: two runs give byte-identical JSON, equal to golden/ok3.json;
 //   US2-5: an empty window gives not_measured (empty_window) for the six seam ids, never pass;
 //   FR-008: the nine album_seam.* ids are album-scope descriptors with unchecked cards, not in the per-song registry.
-// Usage: album_seams_check <albums dir> <R6-004 songs dir> <golden dir> [--write-golden | --probe]
+// Usage: album_seams_check <albums dir> <plan item 004 songs dir> <golden dir> [--write-golden | --probe]
 //   --write-golden rewrites golden/ok3.json (review the diff); --probe prints the keys, tempi and seam values of the 24
 //   songs in order (fixture design aid). Neither runs in CTest.
 #include "mg_test_main.h"

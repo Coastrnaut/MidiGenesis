@@ -144,7 +144,7 @@ Registered metrics: **133** (baseline: 39, frozen values in `tests/fixtures/metr
 
 ## Catalog target (MG-275)
 
-Round-2 target: at least 100 distinct metrics after deduplication. Registered: 133, unique IDs: 133, distinct after deduplication: 129 (metrics declared `high-overlap` are merged transitively into one group; `shared-input` does not merge). Field gaps: 0. Enforced by CTest `core.metric_catalog_target` (`metric_tool catalog-check`).
+Target: at least 100 distinct metrics after deduplication. Registered: 133, unique IDs: 133, distinct after deduplication: 129 (metrics declared `high-overlap` are merged transitively into one group; `shared-input` does not merge). Field gaps: 0. Enforced by CTest `core.metric_catalog_target` (`metric_tool catalog-check`).
 
 Metric values are estimates of measurable properties, not claims of quality; counting them is not a quality claim either.
 

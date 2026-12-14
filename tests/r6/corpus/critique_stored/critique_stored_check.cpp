@@ -6,7 +6,7 @@
 // hash, wrong item hash, unknown record or source, n_items mismatch) are reported; the builder sources include no
 // network header (a planted copy including one is caught); the single-reader rule of MG-664 holds; the manifest carries
 // no request id, reply, prompt or hand label field.
-// Converted to C++ by MG-974 (Round 7 HC; was test_critique_stored_corpus.py). Subject: `midigenesis_studio_core studio
+// Converted to C++ by MG-974 (the platform plan HC; was test_critique_stored_corpus.py). Subject: `midigenesis_studio_core studio
 // corpus read` (MG-913) as a subprocess plus the test-only builder stored_builder.cpp (port of stored_subset.py).
 // Skip rule computed by the test (corpus.py missing_local_sources): with any listed recorded source absent, the old skip
 // line is printed byte for byte and the program exits 0 (CTest SKIP_REGULAR_EXPRESSION).

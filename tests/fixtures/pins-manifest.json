@@ -1073,7 +1073,7 @@
     {
       "glob": "tests/cli/studio_album_links.cmake",
       "class": "input",
-      "why": "an a9-<64 zeros> album revision token that no album has, input of the album links refusal case, not a pin (as in r6_album_duplicates.cmake)"
+      "why": "an a9-<64 zeros> album revision token that no album has, input of the album links refusal case, not a pin (as in the album duplicates check)"
     },
     {
       "glob": "tests/cmake/song_index_test.cmake",
@@ -1448,7 +1448,7 @@
       "path": "tests/cli/studio_album_links.cmake",
       "class": "input",
       "count": 1,
-      "why": "an a9-<64 zeros> album revision token that no album has, input of the album links refusal case, not a pin (as in r6_album_duplicates.cmake)"
+      "why": "an a9-<64 zeros> album revision token that no album has, input of the album links refusal case, not a pin (as in the album duplicates check)"
     },
     {
       "path": "tests/cmake/r6_export_report_every_path.cmake",
@@ -16777,9 +16777,687 @@
       "why": "MG-856: frozen copy of docs/licenses/dependencies.json used as the SBOM source of the install-without-python fixture (input)"
     },
     {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/arrangement.density_balance.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/arrangement.instrumentation_coverage.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/arrangement.polyphony.md",
+      "class": "input",
+      "count": 12,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/arrangement.register_collisions.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/arrangement.role_separation.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/arrangement.section_contrast.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/development.motif_edit_distance.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/development.novelty_ratio.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/development.repetition_balance.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/development.transformation_diversity.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/expression.articulation_variety.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/expression.dynamic_arc_fit.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/expression.microtiming.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/expression.velocity_arc.md",
+      "class": "input",
+      "count": 12,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/expression.velocity_range.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/expressive.accent_consistency.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/expressive.articulation_ratio.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/expressive.dynamic_range.md",
+      "class": "input",
+      "count": 12,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/expressive.phrase_end_lengthening.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/expressive.tempo_deviation.md",
+      "class": "input",
+      "count": 12,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/expressive.velocity_contour_correlation.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/form.boundary_novelty.md",
+      "class": "input",
+      "count": 12,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/form.motif_recurrence.md",
+      "class": "input",
+      "count": 12,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/form.phrase_length_entropy.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/form.repeated_block_coverage.md",
+      "class": "input",
+      "count": 12,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/form.section_contrast.md",
+      "class": "input",
+      "count": 12,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/form.self_similarity_mean.md",
+      "class": "input",
+      "count": 12,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/groove.accent_agreement.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/groove.complementary_coverage.md",
+      "class": "input",
+      "count": 12,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/groove.kick_bass_alignment.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/groove.onset_collision_density.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/groove.timing_deviation.md",
+      "class": "input",
+      "count": 12,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/harmony.accented_nct_resolution.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/harmony.cadence_coverage.md",
+      "class": "input",
+      "count": 12,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/harmony.cadence_strength.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/harmony.change_rate.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/harmony.chord_tone_duration.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/harmony.chord_tone_ratio.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/harmony.chromaticism.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/harmony.common_tone_retention.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/harmony.dissonance_rate.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/harmony.harmonic_rhythm_regularity.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/harmony.progression_entropy.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/harmony.scale_alignment.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/harmony.voice_leading_smoothness.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/interval.contour_reversal_rate.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/interval.gap_fill.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/interval.leap_ratio.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/interval.longest_repeat.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/interval.mean_abs.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/interval.transition_entropy.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/longform.energy_arc_fit.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/longform.final_resolution.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/longform.form_balance.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/longform.repetition_balance.md",
+      "class": "input",
+      "count": 12,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/longform.tension_resolution.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/longform.transition_smoothness.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/melody.contour_variety.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/melody.interval_entropy.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/melody.leap_recovery.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/melody.motif_recurrence.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/melody.phrase_development.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/melody.pitch_entropy.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/melody.range_usage.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/melody.stepwise_ratio.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/pitch.class_entropy_weighted.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/pitch.class_transition_entropy.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/pitch.range_semitones.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/pitch.register_shift_jsd.md",
+      "class": "input",
+      "count": 12,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/pitch.repeated_ratio.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/pitch.unique_count.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/rhythm.accent_alignment.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/rhythm.density_consistency.md",
+      "class": "input",
+      "count": 12,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/rhythm.diversity.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/rhythm.duration_entropy.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/rhythm.groove_consistency.md",
+      "class": "input",
+      "count": 12,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/rhythm.ioi_median.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/rhythm.lhl_syncopation.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/rhythm.meter_coherence.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/rhythm.metric_accent_alignment.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/rhythm.onset_entropy.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/rhythm.pattern_similarity.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/rhythm.syncopation.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/seam.cadence_at_boundary.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/seam.closing_long_note.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/seam.closing_tonic.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/seam.density_step.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/seam.harmonic_continuity.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/seam.pitch_jump.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/song.energy_curve_fit.md",
+      "class": "input",
+      "count": 12,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/song.hook_distinctiveness.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/song.melody_chord_tone_time.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/song.melody_fit_section_min.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/song.melody_in_scale_time.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/song.melody_strong_beat_chord_tones.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/song.section_contrast.md",
+      "class": "input",
+      "count": 12,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/tension.centroid_motion.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/tension.key_distance.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/tension.pc_dispersion.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/tension.resolution_lag.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/texture.active_track_variance.md",
+      "class": "input",
+      "count": 12,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/texture.density_arc.md",
+      "class": "input",
+      "count": 12,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/texture.empty_beat_rate.md",
+      "class": "input",
+      "count": 12,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/texture.polyphony_mean.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/texture.polyphony_variance.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/texture.register_occupancy.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/texture.sustained_overlap.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/voice.assignment_cost.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/voice.crossing_rate.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/voice.outer_contrary_motion.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/voice.parallel_perfect_rate.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/voice.spacing_wide_rate.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/voice.unresolved_tendency.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
       "path": "tests/resources/generated/engineering/rounds/round6/metric-relations.md",
       "class": "input",
-      "count": 4,
+      "count": 5,
       "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
     },
     {

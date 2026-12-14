@@ -1,6 +1,6 @@
-// MG-776 (R6-235, User Story 2): the holdout is unsealed only after the evidence build (MG-769) is recorded, the unseal
-// commit descends from its source commit, and only experiment features (and the Round 6 integration feature) depend on
-// MG-776. Converted to C++ by MG-974 (Round 7 HC; was test_holdout_after_freeze.py, a T3 file: every condition,
+// MG-776 (plan item 235, User Story 2): the holdout is unsealed only after the evidence build (MG-769) is recorded, the unseal
+// commit descends from its source commit, and only experiment features (and the the Paper v2 plan integration feature) depend on
+// MG-776. Converted to C++ by MG-974 (the platform plan HC; was test_holdout_after_freeze.py, a T3 file: every condition,
 // constant, outcome string and exit code copied exactly). Synthetic stand-in only; the real sealed set is never opened.
 // Subjects (subprocesses): the retained `python -I scripts/experiments/corpus.py holdout unseal` (T4) and
 // `midigenesis_studio_core studio corpus holdout-verify --root` (MG-913); the ledger rule reads .autonomy/ledger.json

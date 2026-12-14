@@ -1,6 +1,6 @@
-# MG-1015 (Round 8 F31-A, R8F31-AC01): check of the 42-entry crosswalk and the retirement query.
+# MG-1015 (the refactor plan F31-A, refactor group F31-AC01): check of the 42-entry crosswalk and the retirement query.
 #   cmake -DREPO=<repo root> [-DCROSSWALK=<tsv>] [-DREGISTRY=<json>] [-DFROZEN=<json>] [-DRETIRE=<Exx>] -P crosswalk.cmake
-# The crosswalk (entries.tsv beside this script) has one row per registered Round 6 entry. The check holds it equal
+# The crosswalk (entries.tsv beside this script) has one row per registered the Paper v2 plan entry. The check holds it equal
 # to the registration files (scripts/experiments/evidence_registry.json, frozen.json), checks every field rule of
 # specs/1015-mg-1015-42-entry-crosswalk/data-model.md and that each historical commit resolves when Git history is
 # available. -DRETIRE=<id> also answers whether that id may retire (contracts/crosswalk-check.md). Offline,

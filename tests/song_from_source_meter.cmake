@@ -1,4 +1,4 @@
-# MG-1067 (Round 8 F17-b): song from source in odd meters (3/4, 7/8 additive drums), pickup policy, long form and run
+# MG-1067 (the refactor plan F17-b): song from source in odd meters (3/4, 7/8 additive drums), pickup policy, long form and run
 # limits (cancel, deadline, note limit). Qt-free; links only mg_core. Included from tests/CMakeLists.txt.
 
 mg_test_program(mg_core_tests song_from_source_meter_check core_standalone/song_from_source_meter_check.cpp)

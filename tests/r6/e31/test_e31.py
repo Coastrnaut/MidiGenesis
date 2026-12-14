@@ -18,7 +18,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "runner"))
 import entry_plant as EP  # noqa: E402
 
-# MG-937 (B2, Round 7 M2): the pre-migration analysis from the oracle export (tests/evidence/entries/CMakeLists.txt)
+# MG-937 (B2, the platform plan M2): the pre-migration analysis from the oracle export (tests/evidence/entries/CMakeLists.txt)
 ANALYSIS = Path(os.environ["MG_R7_ORACLE"]) / "scripts" / "experiments" / "e31" / "analysis.py"
 sys.path.insert(0, str(EP.REPO / "scripts" / "experiments"))
 RATES = {"A_better": {"A": 0.30, "B": 0.10, "C": 0.05}, "tie": {"A": 0.10, "B": 0.10, "C": 0.05},

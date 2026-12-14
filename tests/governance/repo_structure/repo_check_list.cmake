@@ -1,4 +1,4 @@
-# MG-1028 (R8F09-AC02): the renames keep every public subcommand name. Runs `<REPO_CHECK> list` and compares the
+# MG-1028 (refactor group F09-AC02): the renames keep every public subcommand name. Runs `<REPO_CHECK> list` and compares the
 # registered names with the recorded list EXPECTED (one name per line, `#` lines skipped, `list` and `self-test`
 # built-ins excluded). Prints MISSING <name> for a recorded name no longer registered and EXTRA <name> for a new one.
 #

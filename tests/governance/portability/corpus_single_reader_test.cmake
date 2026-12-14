@@ -2,7 +2,7 @@
 # *.cmake, CMakeLists.txt, *.ps1) under scripts/, src/, include/, tools/, tests/ or cmake/ that names the source list
 # corpus_sources.json, or a file under scripts/experiments that names the recorded evidence folder (corpus.py's
 # single_reader_violations rule), fails unless the allow-list below names it: corpus.py, the mg_core corpus sources,
-# the studio corpus handler, the corpus tests and this check, and the Round 6 experiment tests that only skip when the
+# the studio corpus handler, the corpus tests and this check, and the Paper v2 plan experiment tests that only skip when the
 # local recorded sources are absent. Self-test: a planted second reader in WORK must fail. Only those folders are
 # scanned (never out/).
 #   cmake -DROOT=<repo> -DWORK=<dir> -P corpus_single_reader_test.cmake

@@ -1,4 +1,4 @@
-// MG-828 (R6-252), RP-178 F1-02: Qt-free check of OnlineOfferPolicy::snapshot()/withdraw(). Links only mg_core; runs in
+// MG-828, RP-178 F1-02: Qt-free check of OnlineOfferPolicy::snapshot()/withdraw(). Links only mg_core; runs in
 // every preset including core-only. A cancelled connection journey returns the session to exactly the state recorded
 // at its start (mode, stored choice, provider) without an announcement; withdraw is refused once the journey connected
 // or fell back (those have their own outcome) and for an inconsistent snapshot.

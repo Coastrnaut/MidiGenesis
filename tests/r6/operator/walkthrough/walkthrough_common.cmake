@@ -1,4 +1,4 @@
-# MG-814 (R6-197): helpers shared by the desktop-app walkthrough checks (`cmake -P`). Inputs: PYTHON, REPO, WORK, DOC
+# MG-814: helpers shared by the desktop-app walkthrough checks (`cmake -P`). Inputs: PYTHON, REPO, WORK, DOC
 # (the walkthrough, default docs/lab/engineering/rounds/round6/operator/desktop-app.md); WS (midigenesis_ws, empty when
 # the target is not built). One embedded Python script (run with `python -I`; it imports
 # scripts/experiments/studio.py for the wrapper verbs, their options and the studio request checks) reads the

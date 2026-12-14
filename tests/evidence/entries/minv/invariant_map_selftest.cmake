@@ -1,4 +1,4 @@
-# MG-1016 (Round 8 F31-B): planted self-test of invariant_map.cmake (FR-004).
+# MG-1016 (the refactor plan F31-B): planted self-test of invariant_map.cmake (FR-004).
 #   cmake -DREPO=<repo root> -DWORK=<scratch dir> -P invariant_map_selftest.cmake
 # Each planted map (a copy of the committed invariants.tsv with one change) must fail naming the entry and field; the
 # committed map must pass against a planted list of registered tests. The scratch folder is removed at the end.

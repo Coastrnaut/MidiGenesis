@@ -4,7 +4,7 @@
 // validate replies keyed by the item file name, repair outcomes planted per code and arm) is a recorded run folder built
 // from tests/r6/e50/recorded/ (the step list's recording in the MG-943 equivalence harness, research.r7_equiv_e50) inside
 // a planted root whose SONGS folder holds three development songs (tests/fixtures/mgl/genres, read in place; never the
-// 24 R6-004 songs), and analysed by `mg_evidence entry analyze --entry E50` as a subprocess (the full grade, or the
+// 24 plan item 004 songs), and analysed by `mg_evidence entry analyze --entry E50` as a subprocess (the full grade, or the
 // catalog and items stages where the old run stopped there). No studio process runs, mock provider only. Expected values
 // are hand-written constants for three songs (items per code: the example and three re-seeded songs). The bounded
 // real-binary dry run is research.r6_e50_dry_run (test_e50_dry_run.cpp).

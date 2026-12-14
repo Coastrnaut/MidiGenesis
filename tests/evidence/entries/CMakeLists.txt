@@ -1,4 +1,4 @@
-# Round 7 M1 entry migrations (MG-930..934; shared design specs/930-mg-930-migrate-e02-to-cli/research.md). Included
+# the platform plan M1 entry migrations (MG-930..934; shared design specs/930-mg-930-migrate-e02-to-cli/research.md). Included
 # from tests/evidence/CMakeLists.txt after tests/r6/experiments.cmake (same directory scope).
 #
 # B2 (D6): each migrated entry's old test loads the pre-migration analysis from an oracle export of scripts/experiments
@@ -19,7 +19,7 @@ if(Python3_EXECUTABLE AND TARGET midigenesis_studio_core AND TARGET midigenesis)
                              ENVIRONMENT "MG_R7_ORACLE=${MG_R7_ORACLE_E59}")
     endif()
     # MG-934: E59 step list and `mg_evidence entry analyze --entry E59` against the oracle: S equivalence on development
-    # songs and seeds, I controls of the R6-004 references byte for byte, planted failure paths, refusals, describe,
+    # songs and seeds, I controls of the plan item 004 references byte for byte, planted failure paths, refusals, describe,
     # overrides and the source check. Offline only, never registered, never the holdout.
     # It starts midigenesis_ws (Qt) and mg_evidence from the build folder, so the Qt-free core build skips it.
     if(TARGET midigenesis_ws AND TARGET mg_evidence)
@@ -65,7 +65,7 @@ foreach(_e e02 e17 e29)
     endif()
 endforeach()
 
-# Round 7 M2 (MG-935..937, wave 2: E43, E63, E57, E52, E31). One oracle export of scripts/experiments at main before
+# the platform plan M2 (MG-935..937, wave 2: E43, E63, E57, E52, E31). One oracle export of scripts/experiments at main before
 # the wave-2 rewrites (E63's old script loads E57's from the same tree). Each old test runs on the export (load path
 # only); each research.r7_equiv_eNN runs the old analysis and the new step list plus `mg_evidence entry analyze` on the
 # same simulated studio (P: the old test's Sim cases, recorded through the runner's MG-909 recording) and, where the
@@ -109,7 +109,7 @@ include("${CMAKE_CURRENT_LIST_DIR}/m4/CMakeLists.txt")  # Round 7 M4 (MG-940/941
 include("${CMAKE_CURRENT_LIST_DIR}/m3/CMakeLists.txt")  # Round 7 M3 (MG-938, MG-939)
 include("${CMAKE_CURRENT_LIST_DIR}/m6/CMakeLists.txt")  # Round 7 M6 (MG-945, MG-946)
 
-# Round 7 M5 (MG-942): E39 and E32. One oracle export per entry folder at main before the rewrites (19d282eb1, after
+# the platform plan M5 (MG-942): E39 and E32. One oracle export per entry folder at main before the rewrites (19d282eb1, after
 # chores C29 and C35); the old tests load the oracle (load path only), the r7_equiv tests compare old and new.
 set(MG_R7_ORACLE_M5_REV 19d282eb1d8c339f3a994fb4cb1cc9d2f7f16ffa)  # main before the M5 rewrites (MG-942..944)
 foreach(_e e39 e32 e50 e58 e56)
@@ -225,7 +225,7 @@ if(TARGET mg_evidence_lib)
     add_test(NAME evidence.r7_entries_unit COMMAND mg_evidence_entries_tests)
     # Judged by its exit code (1 on any failed check) plus FAIL lines; no pass pattern (test honesty).
     set_tests_properties(evidence.r7_entries_unit PROPERTIES LABELS evidence TIMEOUT 120 FAIL_REGULAR_EXPRESSION "FAIL:")
-    # Round 8 (RC1 E32 not_run analysis_error): planted, synthetic checks of the E32 non-finite guards (empty positive or
+    # the refactor plan (RC1 E32 not_run analysis_error): planted, synthetic checks of the E32 non-finite guards (empty positive or
     # reuse group, n = 1, k = inf) and of the canonical writer naming a non-finite number's path. Qt-free.
     add_executable(mg_evidence_e32_nonfinite_tests "${CMAKE_CURRENT_LIST_DIR}/test_e32_nonfinite.cpp")
     target_link_libraries(mg_evidence_e32_nonfinite_tests PRIVATE mg_evidence_lib)
@@ -244,7 +244,7 @@ endif()
 include("${CMAKE_CURRENT_LIST_DIR}/m8/CMakeLists.txt")  # Round 7 M8 (MG-949)
 include("${CMAKE_CURRENT_LIST_DIR}/m9/CMakeLists.txt")  # Round 7 M9 (MG-931 E06)
 
-# MG-976..982 (Round 7 HD sweep): a converted entry test whose bounded dry run is not converted yet keeps the old
+# MG-976..982 (the platform plan HD sweep): a converted entry test whose bounded dry run is not converted yet keeps the old
 # Python test (still the oracle, kept on disk) registered as research.r6_eNN_dry_run where the studio CLI exists
 # (fragments tests/r6/eNN/eNN.cmake list it in MG_R7_LEGACY_DRY_RUNS). It takes the oracle fixtures and environment
 # set above on research.r6_eNN, so it loads the same oracle export.

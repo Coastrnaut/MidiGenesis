@@ -1,4 +1,4 @@
-# MG-1063 (Round 8 F18-a): rhythm guide, guided bass bi_kick_guided/1, swing, kick/bass relationship and the opt-in
+# MG-1063 (the refactor plan F18-a): rhythm guide, guided bass bi_kick_guided/1, swing, kick/bass relationship and the opt-in
 # coordinated song route with the default-route parity pins. Qt-free; links only mg_core. Included from
 # tests/CMakeLists.txt.
 

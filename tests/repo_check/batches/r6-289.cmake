@@ -1,4 +1,4 @@
-# Batch R6-289 (MG-865): owner tooling in CMake. The owner scripts live in cmake/owner/ (cmake -P); only
+# Batch plan item 289 (MG-865): owner tooling in CMake. The owner scripts live in cmake/owner/ (cmake -P); only
 # docs/lab/engineering/owner-tools/hyperv-clean-vm.ps1 (moved from scripts/owner by MG-869) stays PowerShell. Parity
 # record tests/repo_check/parity/r6-289.json (full lines in .autonomy/evidence/MG-865/parity.md).
 #

@@ -2,7 +2,7 @@
 // 1.0 in each representation invariant to their transform and below 1.0 where the contract's table says so:
 //   transpose L1-4: interval, contour, onset 1.0; re_rhythm L4: contour 1.0, interval and onset < 1.0;
 //   inner_voice L1-4: interval, contour, onset 1.0, and in the output song's host window the source is contained in
-//   the all-voices interval set (1.0); the top-voice containment there is printed for contrast, not asserted (R6-018
+//   the all-voices interval set (1.0); the top-voice containment there is printed for contrast, not asserted (plan item 018
 //   moves the copy into a middle track, where it is often that track's own top line); augment L1-4: interval and
 //   contour 1.0, onset < 1.0.
 // interval and contour comparisons are made at the default n (6) and at n = 3 steps, onset at its default 2 bars: the

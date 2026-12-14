@@ -352,7 +352,7 @@ std::string catalogMarkdown(const Registry& registry) {
     std::ostringstream o;
     o << "# Studio command catalog\n\n"
       << "Generated from the studio registration table by `mg_core_tests r6_studio_catalog_check docs "
-         "tests/resources/generated/reference/cli/command-catalog.md --write` (MG-684, R6-062); do not edit by hand. "
+         "tests/resources/generated/reference/cli/command-catalog.md --write` (MG-684); do not edit by hand. "
          "`governance.r6_studio_catalog_docs` fails when this page is stale.\n\n"
       << "The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio "
          "--help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema "

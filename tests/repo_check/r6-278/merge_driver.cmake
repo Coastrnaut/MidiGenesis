@@ -1,4 +1,4 @@
-# governance.source_register_negative (RP-174; batch R6-278, MG-854): the former tests/scripts/test_source_register_check.py.
+# governance.source_register_negative (RP-174; batch plan item 278, MG-854): the former tests/scripts/test_source_register_check.py.
 # 1. `mg_repo_check source-register --self-test`: every fixture, a sources.json beside the folder, JSON output,
 #    Markdown rules, CRLF, usage and I/O errors, the reader agreement and the canonical committed files.
 # 2. Union-merge damage end to end: two branches add the same entry and feature row to a Markdown view merged with

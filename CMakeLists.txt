@@ -34,7 +34,7 @@ endif()
 if(MSVC AND NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
     message(FATAL_ERROR "MidiGenesis requires an x64 MSVC toolchain (got 32-bit).")
 endif()
-# C48-1 (T4 in docs/lab/engineering/rounds/closed-notes.md): off Windows the agent, gate and test scripts end with cmake_language(EXIT <code>)
+# Off Windows the agent, gate and test scripts end with cmake_language(EXIT <code>)
 # (CMake 3.29+): the build token's try mode (2), the MusicXML schema skip (77) and the gate's step codes depend on the
 # real code, and below 3.29 every non-zero code would become 1. Windows keeps the 3.25 minimum (guarded fallbacks).
 # Nothing is downloaded: the person installs a newer CMake.

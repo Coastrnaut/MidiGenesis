@@ -1,5 +1,5 @@
 // MG-894 Qt-free check core.r6_energy_velocity_monotone: a section ENERGY scales note velocities as docs/mgl/grammar.md
-// says. Hand-built fixtures only (tests/fixtures/mgl/energy; never the R6-004 songs, E03 output or the sealed holdout).
+// says. Hand-built fixtures only (tests/fixtures/mgl/energy; never the plan item 004 songs, E03 output or the sealed holdout).
 //   core FIXTURE_DIR             grid 0.0..1.0: section and per-track mean velocity strictly increasing, no note at 1 or
 //                                127, pitched notes non-decreasing, only velocities change; rising and falling ramps; ramp
 //                                start equals the constant start; neutral plans keep their pinned hashes; factor values.

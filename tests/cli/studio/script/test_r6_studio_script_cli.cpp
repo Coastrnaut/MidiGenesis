@@ -1,5 +1,5 @@
 // MG-697 (R6-070) cli.r6_studio_script and cli.r6_studio_replay: `midigenesis_ws studio run|replay` (in process through
-// mg::wscli::run, the code of midigenesis_ws) on real SQLite project folders and R6-004 fixtures. Runs with the census
+// mg::wscli::run, the code of midigenesis_ws) on real SQLite project folders and plan item 004 fixtures. Runs with the census
 // folder (tests/cli/studio/script/census) as working directory, so the scripts' relative op files resolve.
 //   script  for three songs: a passing atomic script adds exactly one version to main; the same script with a failing
 //           line planted at line 3 leaves main's head and version count unchanged and keeps the draft; every transcript

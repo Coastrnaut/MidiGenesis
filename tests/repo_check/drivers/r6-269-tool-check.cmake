@@ -1,4 +1,4 @@
-# Tool-then-check driver of batch R6-269 (MG-845); run as `cmake -P`. Starts a program whose output a repository check
+# Tool-then-check driver of batch plan item 269 (MG-845); run as `cmake -P`. Starts a program whose output a repository check
 # reads (the studio replay tool for ux-baseline, the palette dump for the design-tokens oracle), then runs
 # `mg_repo_check <check> --root <root> <check args> --raw <stdout file> --tool-exit <code> --tool-stderr <stderr file>
 # --elapsed-s <seconds>` [--revision <git short revision>] [--date <YYYY-MM-DD>]. The checker starts no process.

@@ -1,4 +1,4 @@
-# MG-978/MG-979 (Round 7 HD): old-side trees of an entry-test mutation run (MG-966 driver, equivalence-checklist T2).
+# MG-978/MG-979 (the platform plan HD): old-side trees of an entry-test mutation run (MG-966 driver, equivalence-checklist T2).
 # Writes <WORK>/<NAME>: copies of the repository folders the old Python test needs (COPY, repository-relative) and, when
 # FILE is given, replaces the one occurrence of the literal OLD by NEW in <WORK>/<NAME>/<FILE> (a planted input of the
 # old simulated studio, or a constant of the oracle analysis copy). Never writes to the repository.

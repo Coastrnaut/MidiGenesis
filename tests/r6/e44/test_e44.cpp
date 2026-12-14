@@ -2,7 +2,7 @@
 // Converted from tests/r6/e44/test_e44.py (assertion map specs/978-mg-978-convert-entry-tests-e01-e07-e44-e51-e42-e47/
 // evidence/test_e44.assertion-map.md). Each scenario of the old simulated studio (24 songs x 5 seeds x 4 engine
 // families of planted `validity matrix` replies: independent noise, copies, a column unknown on a third of the songs, a
-// constant; a synthetic recorded corpus read through the R6-220 loader; a family collapsed to fallback; crashes; no
+// constant; a synthetic recorded corpus read through the plan item 220 loader; a family collapsed to fallback; crashes; no
 // command) is a recorded run folder of the E44 step list built from tests/r6/e44/recorded/ and analysed by
 // `mg_evidence entry analyze --entry E44` as a subprocess. The chore C19 census runs on the four real captures of
 // tests/r6/e44/fixtures (read only, registration-frozen); the chore C29 cells without a required key and the "kept

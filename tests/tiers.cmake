@@ -1,6 +1,6 @@
-# MG-1014 (Round 8 F27-D / F26): test tiers (specs/1014-mg-1014-test-tiers/contracts/tiers.md).
+# MG-1014 (the refactor plan F27-D / F26): test tiers (specs/1014-mg-1014-test-tiers/contracts/tiers.md).
 # Every CTest test gets exactly one primary tier label: tier_gate (the full gate: every test, the default),
-# tier_extended or tier_release (opt-in tiers, filled only through the OD-R8-15 audit with a DISPOSITION).
+# tier_extended or tier_release (opt-in tiers, filled only through the refactor owner decision 15 audit with a DISPOSITION).
 # tier_fast is a subset of tier_gate: governance./docs./build. names plus `mg_tier_entry(... TIER fast)` entries.
 # Existing labels are kept. Paid runs are never tests: the label `paid` is refused here and a command argument
 # `real_validation` is refused by cmake/tier_manifest.cmake.
@@ -189,10 +189,10 @@ function(_mg_tiers_apply)
     file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/tiers/entries.tsv" CONTENT "${entries_text}" @ONLY)
 endfunction()
 
-# Tier map (entries filled by the OD-R8-15 audit; at delivery every test was in tier_gate).
+# Tier map (entries filled by the refactor owner decision 15 audit; at delivery every test was in tier_gate).
 #
 # Extended tier (owner, PM session 2026-12-10 18:22 EST, "Pull it forward (Rec.)"; amendments/001.md of MG-1014 and
-# MG-1087): the historical old-versus-new comparisons of the Round 6 experiments and the Round 7 Python-to-C++ moves.
+# MG-1087): the historical old-versus-new comparisons of the Paper v2 plan experiments and the platform plan Python-to-C++ moves.
 # They leave the default test presets and the gate's default steps and run on demand (`ctest --preset
 # windows-msvc-tier-extended` or `windows-msvc-ninja-tier-extended`, or the gate option `-DGATE_EXTENDED=ON`), and must
 # run with a logged result before T6 on the X06 candidate, before the 400 study's H2 hash, before the RP-222
@@ -203,11 +203,11 @@ mg_tier_family(research.r6_e TIER extended DISPOSITION "MG-1014 amendments/001.m
                CONDITIONAL)
 mg_tier_family(research.r7_equiv_ TIER extended DISPOSITION "MG-1014 amendments/001.md (owner 2026-12-10 18:22 EST)"
                CONDITIONAL)
-# DISPOSITION names the OD-R8-15 audit row (tests/test-audit.tsv, MG-1163 FR-005); the reason is MG-1014 amendments/001.md
+# DISPOSITION names the refactor owner decision 15 audit row (tests/test-audit.tsv, MG-1163 FR-005); the reason is MG-1014 amendments/001.md
 # (owner 2026-12-10 18:22 EST).
 mg_tier_entry(research.r7_runner_slim TIER extended DISPOSITION AUDIT-01817 CONDITIONAL)
 # MG-1199: the leak check of research.r6_e51 (extended-tier above) runs in the same tier; the default
-# governance.temp_leak no longer re-runs it (OD-R8-15 row in specs/1199-mg-1199-temp-leak-first-run-per-test-check/evidence).
+# governance.temp_leak no longer re-runs it (refactor owner decision 15 row in specs/1199-mg-1199-temp-leak-first-run-per-test-check/evidence).
 # Audit row AUDIT-02380 (MG-1163 FR-005): MG-1199, research.r6_e51 is extended-tier since MG-1014/1087.
 mg_tier_entry(governance.temp_leak_extended TIER extended DISPOSITION AUDIT-02380 CONDITIONAL)
 

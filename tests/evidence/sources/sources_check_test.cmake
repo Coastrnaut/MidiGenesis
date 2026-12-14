@@ -1,4 +1,4 @@
-# MG-1017 (Round 8 F36): cases of `mg_evidence sources check` on the hand fixtures under fixtures/ (synthetic, dev
+# MG-1017 (the refactor plan F36): cases of `mg_evidence sources check` on the hand fixtures under fixtures/ (synthetic, dev
 # inputs only; nothing under docs/lab/paper or out/ is read).
 #   cmake -DEVIDENCE=<mg_evidence> -DFIXTURES=<tests/evidence/sources/fixtures> -DWORK=<scratch> -DCASE=<case> -P sources_check_test.cmake
 # CASE keys      AC01: every identifier row of fixtures/keys equals keys-expected.tsv (kind, id, lines, status, reason)

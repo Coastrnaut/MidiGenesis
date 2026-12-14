@@ -1,4 +1,4 @@
-# MG-740 (R6-185): helpers shared by the replay checks (`cmake -P`). Inputs: PYTHON, REPO, BIN, WS, WORK. Builds on the
+# MG-740: helpers shared by the replay checks (`cmake -P`). Inputs: PYTHON, REPO, BIN, WS, WORK. Builds on the
 # MG-737 transcript helpers (mg_tr_*) and the MG-729 wrapper helpers (mg_op, mg_op_expect, mg_op_fail, mg_op_report).
 include("${CMAKE_CURRENT_LIST_DIR}/../transcript/transcript_common.cmake")
 set(MG_RP_CLOCK --clock 2026-01-01T00:00:00Z --seed 7)

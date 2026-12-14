@@ -1,5 +1,5 @@
 #pragma once
-// MG-753 (R6-217) shared test support for the three cadence tests. Written from the MG-725 `mg.theory.notes/1` format
+// MG-753 shared test support for the three cadence tests. Written from the MG-725 `mg.theory.notes/1` format
 // and the fixture label files only (rule B5: no reference implementation file is read).
 //  - loadPassage: notes.json -> Composition (one track per voice in role order, track name = voice name, chord map
 //    from `chords`, key from `key`, PPQ 480 4/4) plus its phrase_ends and declared voice order, and the paired

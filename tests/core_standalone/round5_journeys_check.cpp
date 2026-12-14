@@ -1,7 +1,7 @@
-// Round 5 scripted journeys (MG-641). Qt-free: links mg_mcp/mg_core and runs in every preset including core-only.
+// the album plan scripted journeys (MG-641). Qt-free: links mg_mcp/mg_core and runs in every preset including core-only.
 // Contract: specs/641-mg-641-round-5-scripted-journeys/contracts/round5-journeys.md.
 //
-// Five end-to-end journeys walk the Round 5 song and album stages (brief to plan, lint, compile, metrics, critique,
+// Five end-to-end journeys walk the album plan song and album stages (brief to plan, lint, compile, metrics, critique,
 // revision, album sequencing, export) through the product's public surfaces: the MG-593 song planner and MG-592 flow
 // helper, the real McpServer (built-in registry plus the song workspace tools) answering JSON-RPC tools/call messages,
 // the workspace service, the MG-281/MG-625 independent critic and the MG-629/MG-630 album service and metrics.

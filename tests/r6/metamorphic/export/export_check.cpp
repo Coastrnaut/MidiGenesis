@@ -1,5 +1,5 @@
 // MG-715 (R6-140) core.r6_mt_export: SMF export/import and MGL compile under the R6-136 relations, over the 24 R6-004
-// songs and the in-test score. Arguments: <R6-004 songs dir> <verdicts.json> [--write].
+// songs and the in-test score. Arguments: <plan item 004 songs dir> <verdicts.json> [--write].
 //  smf_round_trip x channel_remap   (rotation by 3, swap 0<->1; channel 10 fixed): the remapped song and the original
 //                                   are exported (current SMF version) and imported; track for track the notes (start,
 //                                   duration, pitch, velocity) are equal and the channel is the permuted channel;

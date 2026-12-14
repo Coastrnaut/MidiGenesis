@@ -1,4 +1,4 @@
-# Round 3 workspace bridges (MG-327..MG-331). Included from tests/CMakeLists.txt. Qt-free checks link only mg_core and
+# Studio 2.0 workspace bridges (MG-327..MG-331). Included from tests/CMakeLists.txt. Qt-free checks link only mg_core and
 # run in every preset including core-only; studio tests that need Qt live in tests/gui (globbed there).
 
 # MG-327: document bridge - one version per gesture, shared stale and lock checks for manual edits and approvals,

@@ -1,4 +1,4 @@
-// MG-685 (R6-063): Qt-free in-process checks of the studio provider, consent and budget commands (mg_studio_cli), run in
+// MG-685: Qt-free in-process checks of the studio provider, consent and budget commands (mg_studio_cli), run in
 // every preset. A test host serves one in-memory workspace per --project name, so consent and budget state persist
 // across commands of one mode. Offline: only the in-process mock and replay providers; 0 USD.
 //   r6_studio_provider_check select       <fixtures dir> <scratch dir>   core.r6_studio_provider_select

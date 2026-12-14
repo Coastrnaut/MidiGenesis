@@ -1,6 +1,6 @@
 // research.r6_e48_dry_run (MG-979 Round 7 HD): the bounded dry run of the registered E48 entry, moved out of the old
 // tests/r6/e48/test_e48.py (its T011 block) because it needs the Qt studio binaries (registered only
-// if(TARGET midigenesis_ws)). The repository's runner runs the entry on a planted root (the frozen R6-211 set, two songs,
+// if(TARGET midigenesis_ws)). The repository's runner runs the entry on a planted root (the frozen plan item 211 set, two songs,
 // LIMIT 12 statements) with the slot binaries; the bound goes only through test-overrides.json (`entry describe` lists
 // LIMIT as overridable), never by editing the analysis. Never of record.
 #include "entry_cases.h"

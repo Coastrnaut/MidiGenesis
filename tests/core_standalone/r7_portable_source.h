@@ -1,4 +1,4 @@
-// MG-984/MG-985 (Round 7 L1): portable-source scan of mg_core for the Linux build (GCC with libstdc++, Clang with
+// MG-984/MG-985 (the platform plan L1): portable-source scan of mg_core for the Linux build (GCC with libstdc++, Clang with
 // libstdc++ or libc++). A review aid, not a compiler: it finds constructs that would stop a Linux build, and passing it
 // does not prove that a Linux build succeeds (the Linux build is first run by the Linux CI job MG-993).
 //

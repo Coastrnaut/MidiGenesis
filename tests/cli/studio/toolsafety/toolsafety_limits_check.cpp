@@ -1,4 +1,4 @@
-// MG-704 (R6-117): tool-call budget and loop-limit probe checks.
+// MG-704: tool-call budget and loop-limit probe checks.
 //   r6_toolsafety_limits_check core                    core.r6_limit_probe
 //   r6_toolsafety_limits_check cli <midigenesis_ws>    cli.r6_toolsafety_limits
 // Prints "r6_toolsafety_limits_check: OK <mode>" on success. Offline; scripted mocks only (is_mock, 0 USD).

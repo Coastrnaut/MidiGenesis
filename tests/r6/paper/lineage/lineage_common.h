@@ -1,4 +1,4 @@
-// MG-973 (Round 7 HB): shared code of the converted lineage tests, the C++ counterpart of lineage_common.py: the
+// MG-973 (the platform plan HB): shared code of the converted lineage tests, the C++ counterpart of lineage_common.py: the
 // committed synthetic run folder (fixtures/run, entries E-81 and E-82) copied to a temporary folder and bundled with
 // `mg_evidence bundle write`, a runner for `mg_evidence lineage ...`, the fixture's planted hashes (sha256 of short
 // labels) and the independent PROV-JSON structure validator (copied from lineage_common.validate_prov).

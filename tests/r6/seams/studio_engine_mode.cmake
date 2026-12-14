@@ -1,6 +1,6 @@
 # MG-891 cli.r6_studio_analyze_engine_mode (cmake -P, offline). `--engine-mode`, `--humanize off` and `--groove 0` on
 # `studio snapshot` and `studio analyze`, on ONE hand-built plan written by this script into its work directory
-# (research condition 5: boundary-aware only on hand-built or planted fixtures; never the R6-004 songs, the E17
+# (research condition 5: boundary-aware only on hand-built or planted fixtures; never the plan item 004 songs, the E17
 # variants or MG-760/MG-766 output). Every input is logged.
 #  US2-1 no option and --engine-mode default give the same snapshot file as `midigenesis mgl compile` (default);
 #  US2-2 boundary-aware snapshot --out equals `midigenesis mgl compile --engine-mode boundary-aware` (same seed) and

@@ -1,4 +1,4 @@
-// MG-658 (R6-251): core.judge_mock_label_everywhere, direct test of MG-631 FR-012 ("Mock results MUST carry the mock
+// MG-658: core.judge_mock_label_everywhere, direct test of MG-631 FR-012 ("Mock results MUST carry the mock
 // label everywhere they are reported and MUST never be counted as real model results"). Every deterministic mock judge
 // kind judges the fixed set (tests/fixtures/judge/fixed-set.json) through the durable judge on an in-memory workspace
 // with a fixed clock; the mock label is checked in each core output form: returned decisions and their JSON, every

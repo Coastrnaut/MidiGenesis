@@ -1,4 +1,4 @@
-# MG-1028 (R8F09-AC02): the repository checker names files, namespaces and check registrations by capability, not by
+# MG-1028 (refactor group F09-AC02): the repository checker names files, namespaces and check registrations by capability, not by
 # the round that added them. Scans every file below ROOT (default tools/repo_check) and reports
 #   - a file name starting with rN_ or roundN_ (case-insensitive),
 #   - a namespace (or namespace alias) named rN, rN_N or roundN,

@@ -1,6 +1,6 @@
 // MG-686 (R6-066) core.r6_studio_plan_apply: Qt-free checks of `studio plan show|lint|diff|apply` on in-memory song
 // workspaces (MemoryWorkspaceStore; a test host maps a project name to a fixture built deterministically with a fixed
-// clock and seeded ids, so a dry run gets an identical copy). Fixtures: the frozen R6-004 songs main-01..03 (argument 1:
+// clock and seeded ids, so a dry run gets an identical copy). Fixtures: the frozen plan item 004 songs main-01..03 (argument 1:
 // the songs directory) plus small edits of them written to a temporary directory. Checks: apply to a fresh song exits 0
 // with one mgl_compile version, the plan attached and the music hash equal to the stand-alone compile of the same plan
 // and seed; syntax, validation and lint errors refuse with 4/5, located diagnostics and nothing written; dry run exits 0

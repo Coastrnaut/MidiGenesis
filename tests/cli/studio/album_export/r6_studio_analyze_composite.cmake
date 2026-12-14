@@ -1,7 +1,7 @@
 # MG-895 cli.r6_studio_analyze_composite: `studio analyze --composite [--weights NAME]` reports the MG-086 composite with
 # the values legacy `midigenesis analyze` prints for the same song, on both studio hosts; without the option the output is
 # unchanged; `--weights` alone or an unknown profile is refused (exit 2, studio.usage.weights).
-# Fixtures are made in the work folder from existing inputs (never the R6-004 songs, E03 output or the sealed holdout):
+# Fixtures are made in the work folder from existing inputs (never the plan item 004 songs, E03 output or the sealed holdout):
 #   a) `midigenesis generate --preset techno --seed 7` (records its preset: source project)
 #   b) tests/fixtures/mgl/compile/reference.mgl compiled with `midigenesis mgl compile --project` (no preset: default)
 #   c) song a with `--weights jazz` (source explicit)

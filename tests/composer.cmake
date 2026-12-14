@@ -1,4 +1,4 @@
-# Round 3 AI composer workspace (MG-447..). Included from tests/CMakeLists.txt. Qt-free checks link only mg_core and run in
+# Studio 2.0 AI composer workspace (MG-447..). Included from tests/CMakeLists.txt. Qt-free checks link only mg_core and run in
 # every preset including core-only; the Qt panel tests live in tests/gui (globbed) and take RESOURCE_LOCK qt-offscreen here (MG-1197).
 
 # MG-447: natural-language brief (round trip, strict parse, validation table, conversion oracle, no dispatch while typing,

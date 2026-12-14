@@ -4,14 +4,14 @@
 mg_add_repo_check(NAME ux.capability_map CHECK ux-capability
     PASS_REGULAR_EXPRESSION "capability map: [0-9]+ mapped, [0-9]+ extracted, 0 orphans, 0 stale, 0 defects")
 mg_add_repo_check(NAME ux.capability_map_negative CHECK ux-capability ARGS --self-test)
-# MG-584: Round 4 information-architecture catalogue covers every inventory menu, action, dock, dialog and Studio 2.0
+# MG-584: the AI-first plan information-architecture catalogue covers every inventory menu, action, dock, dialog and Studio 2.0
 # dock tab; no primary item homed only in the View menu, Panels tab or palette (was scripts/ia_catalogue_check.py).
 mg_add_repo_check(NAME governance.ia_catalogue CHECK ia-catalogue
     PASS_REGULAR_EXPRESSION "ia catalogue: [0-9]+ items, [0-9]+ inventory ids covered, 0 orphans, 0 defects")
 mg_add_repo_check(NAME governance.ia_catalogue_negative CHECK ia-catalogue ARGS --self-test
     PASS_REGULAR_EXPRESSION "ia catalogue selftest: all [0-9]+ defects detected")
-# MG-1021 (R8F03-AC02): the two critical tests above read typed data only (catalogue, inventory JSON, GUI/source
-# scan, ledger Round 4 ids); the docs view of the catalogue is checked here, in the docs-view class.
+# MG-1021 (refactor group F03-AC02): the two critical tests above read typed data only (catalogue, inventory JSON, GUI/source
+# scan, ledger's AI-first plan ids); the docs view of the catalogue is checked here, in the docs-view class.
 mg_add_repo_check(NAME docs.ia_catalogue_view CHECK ia-catalogue ARGS --docs-view
     PASS_REGULAR_EXPRESSION "ia catalogue: [0-9]+ items, [0-9]+ inventory ids covered, 0 orphans, 0 defects")
 # MG-302: baseline UX inventory (was scripts/ux_inventory.py). Needs the studio enumeration tool, so it exists only in

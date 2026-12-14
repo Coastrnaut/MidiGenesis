@@ -163,13 +163,13 @@ target_link_libraries(mgl_theme_meter_check PRIVATE mg_core)
 mg_apply_flags(mgl_theme_meter_check)
 add_test(NAME mgl.theme.remeter_3_4 COMMAND mg_core_tests mgl_theme_meter_check)
 set_tests_properties(mgl.theme.remeter_3_4 PROPERTIES PASS_REGULAR_EXPRESSION "mgl_theme_meter_check: OK")
-# C++ bundle oracle since MG-861 (R6-286).
+# C++ bundle oracle since MG-861.
 add_test(NAME oracle.cli_bundle COMMAND mg_oracle_bundle "${MG_CLI_OUT}/Composition_cli")
 set_tests_properties(oracle.cli_bundle PROPERTIES FIXTURES_REQUIRED cli_bundle)
 # MG-127: e2e.reference_song moved to tests/oracles/stats/Register.cmake (C++ oracle, MG-863).
 
 # MG-130/MG-131: visual interchange sample adapter over the checked-in v1 fixture and over the reference audiovisual
-# export written by test_visual (C++ mg_oracle_visual since MG-861, R6-286).
+# export written by test_visual (C++ mg_oracle_visual since MG-861, plan item 286).
 add_test(NAME oracle.visual_fixture COMMAND mg_oracle_visual fixture "${MG_FIXTURE_DIR}/visual_events_v1.json")
 set_tests_properties(oracle.visual_fixture PROPERTIES PASS_REGULAR_EXPRESSION "fixture ok: v1 ")
 if(MIDIGENESIS_BUILD_QT)
@@ -180,7 +180,7 @@ if(MIDIGENESIS_BUILD_QT)
     set_tests_properties(oracle.visual_av_delayed PROPERTIES FIXTURES_REQUIRED visual_av PASS_REGULAR_EXPRESSION "av ok: ")
 endif()
 
-# MG-665 (R6-224): lossless decompile of same-pitch overlapping notes (overflow lanes). Qt-free (every preset).
+# MG-665: lossless decompile of same-pitch overlapping notes (overflow lanes). Qt-free (every preset).
 mg_test_program(mg_core_tests mgl_r6_decompile_overlap_check core_standalone/mgl_r6_decompile_overlap_check.cpp)
 target_link_libraries(mgl_r6_decompile_overlap_check PRIVATE mg_core)
 mg_apply_flags(mgl_r6_decompile_overlap_check)
@@ -193,7 +193,7 @@ if(MIDIGENESIS_BUILD_QT)
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 
-# MG-831 (R6-255, RP-178 F4-04): a PICKUP sounds where the guide says (reference example, mgl.compile.pickup_empty) and the
+# MG-831 (plan item 255, RP-178 F4-04): a PICKUP sounds where the guide says (reference example, mgl.compile.pickup_empty) and the
 # published model reference shows PATCH on bar 0. Qt-free (mg_core only).
 foreach(_mg831 r6_mgl_pickup_sounds:pickup_check r6_model_reference_pickup:reference_check)
     string(REPLACE ":" ";" _mg831 "${_mg831}")
@@ -208,7 +208,7 @@ add_test(NAME docs.r6_model_reference_pickup COMMAND mg_core_tests r6_model_refe
 set_tests_properties(core.r6_mgl_pickup_sounds PROPERTIES PASS_REGULAR_EXPRESSION "r6_mgl_pickup_sounds: OK" TIMEOUT 300)
 set_tests_properties(docs.r6_model_reference_pickup PROPERTIES PASS_REGULAR_EXPRESSION "r6_model_reference_pickup: OK" TIMEOUT 300)
 
-# MG-724 (R6-166): machine-readable MGL grammar generated from one Qt-free table (mg_core only; every preset).
+# MG-724: machine-readable MGL grammar generated from one Qt-free table (mg_core only; every preset).
 #   core.r6_mgl_grammar_export      in-process export check + `midigenesis mgl grammar` CLI cases (script driver)
 #   core.r6_mgl_grammar_conformance grammar table vs lexer keywords, parser sentences, AST, codes, R6-004 songs
 #   governance.r6_mgl_grammar_fresh committed docs/mgl/grammar/* equal the export; superseded docs point to it

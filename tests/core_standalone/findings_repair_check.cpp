@@ -1,4 +1,4 @@
-// MG-1057 (Round 8 F13-b) findings repair check: a hanging-note repair is refused inside protected scope (note, track,
+// MG-1057 (the refactor plan F13-b) findings repair check: a hanging-note repair is refused inside protected scope (note, track,
 // section, region and malformed region locks, chord locks on a caller copy), an edit outside the finding is caught,
 // and the refusal codes come in their order; the input song's hash never changes. The event diff below is written in
 // the test, independently of the product's scope check. Qt-free, offline.

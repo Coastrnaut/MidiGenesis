@@ -131,7 +131,7 @@ MG_TEST_MAIN(prompt_kit_check) {
         PK_CHECK(findPrompt("plan.system", 1)->labSource == "MG-593");
         PK_CHECK(contains(findPrompt("plan.system", 2)->labSource, "docs/lab/prompt-kit/04-s1-mgl-plan.md"));
         PK_CHECK(findPrompt("nope") == nullptr && findPrompt("plan.system", 9) == nullptr);
-        // MG-1018 (R8F07-AC03): the strict lookup refuses an unknown id or version with orch.prompt.unknown, no text.
+        // MG-1018 (refactor group F07-AC03): the strict lookup refuses an unknown id or version with orch.prompt.unknown, no text.
         {
             const auto unknownId = requirePrompt("nope");
             const auto unknownVersion = requirePrompt("plan.system", 9);

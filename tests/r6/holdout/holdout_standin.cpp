@@ -1,4 +1,4 @@
-// MG-974 (Round 7 HC): test-only port of standin.py; see holdout_standin.h.
+// MG-974 (the platform plan HC): test-only port of standin.py; see holdout_standin.h.
 #include "holdout_standin.h"
 
 #include "files.h"

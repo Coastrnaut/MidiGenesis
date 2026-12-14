@@ -1,4 +1,4 @@
-# MG-1016 (Round 8 F31-B): check of the retained-invariant map (invariants.tsv beside this script).
+# MG-1016 (the refactor plan F31-B): check of the retained-invariant map (invariants.tsv beside this script).
 #   cmake -DREPO=<repo root> (-DBUILD_DIR=<build tree> -DCTEST=<ctest> [-DCONFIG=<cfg>] | -DTESTS_FILE=<names>)
 #         [-DMAP=<tsv>] [-DCROSSWALK=<tsv>] -P invariant_map.cmake
 # Every MG-1015 crosswalk row with disposition invariant-tests, plus E29 and E31 (retire rows whose kept invariant

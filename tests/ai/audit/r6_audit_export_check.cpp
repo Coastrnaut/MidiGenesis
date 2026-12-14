@@ -258,8 +258,8 @@ MG_TEST_MAIN_ARGS(r6_audit_export_check, int argc, char** argv) {
     check(!fs::exists(missing, ec), "nothing written for the missing folder");
 
     // US2-5
-    Run r5 = run(exe, "studio audit export --out " + q(work / "out" / "d.jsonl") + " --json", errFile);
-    check(r5.exit == 2 && env(r5)["error"]["code"].asString() == "studio.usage.audit", "no audit argument exits 2");
+    Run noArg = run(exe, "studio audit export --out " + q(work / "out" / "d.jsonl") + " --json", errFile);
+    check(noArg.exit == 2 && env(noArg)["error"]["code"].asString() == "studio.usage.audit", "no audit argument exits 2");
     Run r5b = run(exe, "studio audit export " + q(raw) + " --json", errFile);
     check(r5b.exit == 2 && env(r5b)["error"]["code"].asString() == "studio.usage.params", "no --out exits 2 (parameter schema)");
 

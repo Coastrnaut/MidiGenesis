@@ -35,7 +35,7 @@ endmacro()
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}/a" "${WORK}/b")
 # Development songs only (research ruling 2026-12-08): pop.mgl and rock.mgl planted as main-01/main-02 in the work
-# folder, so no registered R6-004 song is planted or put through the guard by this route test.
+# folder, so no registered plan item 004 song is planted or put through the guard by this route test.
 set(_songs "${WORK}/songs")
 file(MAKE_DIRECTORY "${_songs}")
 file(COPY_FILE "${REPO}/tests/fixtures/mgl/genres/pop.mgl" "${_songs}/main-01.mgl")

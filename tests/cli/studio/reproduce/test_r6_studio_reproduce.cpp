@@ -1,5 +1,5 @@
 // MG-670 (R6-009) cli.r6_studio_reproduce_mgl: `midigenesis_ws studio reproduce` re-realises recorded MGL plans. The
-// R6-004 songs main-01..03 are recorded with the stand-alone `midigenesis mgl compile --seed 20261203 --out x.mid`; the
+// plan item 004 songs main-01..03 are recorded with the stand-alone `midigenesis mgl compile --seed 20261203 --out x.mid`; the
 // studio command reproduces each against the recorded file and its sha256 (outcome reproduced, per-track hashes); an SMF
 // recorded with seed 7 is a planted mismatch (not_reproduced, every listed track really differs); two fresh processes
 // with --clock print byte-identical reports; a workspace imported from main-02 with the seed reproduces its stored plan

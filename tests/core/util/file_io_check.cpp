@@ -1,4 +1,4 @@
-// MG-1025 (Round 8 F08-4, AC02): the shared atomic writer (fault at every step, a child killed before the replace, two
+// MG-1025 (the refactor plan F08-4, AC02): the shared atomic writer (fault at every step, a child killed before the replace, two
 // writers racing), the bounded reader, the path helpers and the forwards' unchanged codes and messages.
 //   util_file_io_check faults <work> | kill <work> | kill_child <work> [replace] | replace <work> | place <work> | race <work> | read <work> | paths <work>
 #include <atomic>

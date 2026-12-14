@@ -1,6 +1,6 @@
 // MG-976 (Round 7 HD) research.r6_e59_dry_run: the bounded dry run of the real E59 entry that test_e59.py ran after its
 // simulated cases (assertion map specs/976-.../evidence/test_e59.assertion-map.md, rows E59D-*). A planted root
-// (tests/harness/entry_root.h) holds the real E59 entry, its recorded frozen hash, two R6-004 songs and the planted test
+// (tests/harness/entry_root.h) holds the real E59 entry, its recorded frozen hash, two plan item 004 songs and the planted test
 // overrides (two songs, one seed); the repository's runner runs it in dry mode with the slot's binaries as a subprocess
 // (T4). Registered only where midigenesis_ws exists (the Qt-free core build has no studio CLI). Never of record.
 //   mg_core_tests r6_e59_dry_run --repo DIR --python EXE --dev-bin DIR --work DIR

@@ -1,5 +1,5 @@
 #pragma once
-// MG-832 (R6-256): scripted slow provider for the provider-cancel tests. Qt-free, no network, 0 USD. Each send blocks
+// MG-832: scripted slow provider for the provider-cancel tests. Qt-free, no network, 0 USD. Each send blocks
 // until the test releases it, the provider is cancelled, or `holdMs` elapses (then it answers ok). Like the real
 // adapters it keeps a sticky cancel flag that only resetCancel() clears, and refuses a send while the flag is set
 // ("cancelled before request"). It counts sends (requests that reached it), cancels and resets; every answer is

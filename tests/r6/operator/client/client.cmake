@@ -1,4 +1,4 @@
-# MG-752 (R6-196) Python studio client and experiment scaffold checks (`cmake -P` drivers that run client scripts with
+# MG-752 Python studio client and experiment scaffold checks (`cmake -P` drivers that run client scripts with
 # `python -I`): the generated wrapper block, request validation before any program starts, a mock-provider smoke
 # session, client/CLI parity, the experiment scaffold with the scripted session driver, freeze integrity, the
 # reproducibility lint and the authored-script replay. Included from tests/governance/CMakeLists.txt. Without

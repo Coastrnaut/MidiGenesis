@@ -1,4 +1,4 @@
-// MG-662 (R6-061) Qt-free checks of the studio command family core (mg_studio_cli), run in every preset including the
+// MG-662 Qt-free checks of the studio command family core (mg_studio_cli), run in every preset including the
 // core-only one. Usage:
 //   r6_studio_core_check envelope    <schema.json> <fixture-song> <scratch-dir>
 //   r6_studio_core_check exit_codes  <fixture-song> <scratch-dir>

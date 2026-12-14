@@ -1,4 +1,4 @@
-# Batch R6-277 (MG-853): documentation checks in C++ (docs check, MGL grammar reference, release docs, online-offer
+# Batch plan item 277 (MG-853): documentation checks in C++ (docs check, MGL grammar reference, release docs, online-offer
 # docs); parity record tests/repo_check/parity/r6-277.json (full lines in .autonomy/evidence/MG-853/parity.md).
 #
 # The docs check and the grammar check run the built product tools. mg_repo_check starts no process, so these tests run

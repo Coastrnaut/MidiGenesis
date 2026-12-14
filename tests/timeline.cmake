@@ -1,4 +1,4 @@
-# Round 3 arrangement timeline (MG-432..MG-436). Included from tests/CMakeLists.txt. Qt-free checks link only mg_core
+# Studio 2.0 arrangement timeline (MG-432..MG-436). Included from tests/CMakeLists.txt. Qt-free checks link only mg_core
 # and run in every preset including core-only; the Qt timeline widget test lives in tests/gui.
 
 # MG-432: section/track/clip hierarchy derived from the song (per-tick oracle, read-only, staleness, plan status).
@@ -9,7 +9,7 @@ add_test(NAME core.timeline_hierarchy COMMAND mg_core_tests timeline_hierarchy_c
 set_tests_properties(core.timeline_hierarchy PROPERTIES PASS_REGULAR_EXPRESSION "timeline_hierarchy_check: OK" TIMEOUT 300)
 
 # MG-432: the timeline module is a read model: no persistence, workspace writer, Qt or network in its sources.
-# MG-967 (Round 7 HA): converted from timeline_readonly_check.py to cmake -P (evidence in
+# MG-967 (the platform plan HA): converted from timeline_readonly_check.py to cmake -P (evidence in
 # specs/967-mg-967-convert-workspace-oracles/evidence/; the Python3 guard is gone, recorded in the assertion map).
 mg_r7_converted_test(
     NAME core.timeline_readonly

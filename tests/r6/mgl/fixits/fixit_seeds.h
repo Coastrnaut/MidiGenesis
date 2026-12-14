@@ -1,5 +1,5 @@
 #pragma once
-// MG-750 (R6-170) seeded set for the fix-it tests (research R4): per covered code at least 20 plans.
+// MG-750 seeded set for the fix-it tests (research R4): per covered code at least 20 plans.
 //  - structural codes: the MG-735 seed variants 0..24 of the code (diagnostic_census.cpp);
 //  - nearest-name codes: deterministic misspellings (drop, swap, double, replace one character) of real names (engines,
 //    roles, instruments, scales, declared names, engine parameters, voicings), so each seeded word has a near candidate.

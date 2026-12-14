@@ -1,5 +1,5 @@
 // MG-686 (R6-066) cli.r6_studio_plan: `midigenesis_ws studio plan apply` on real (SQLite) project directories. For the
-// frozen R6-004 songs main-01..03 at seed 20261203, the music the studio command commits (score without the plan mirror)
+// frozen plan item 004 songs main-01..03 at seed 20261203, the music the studio command commits (score without the plan mirror)
 // equals what `midigenesis mgl compile --seed S --project x.mgproj` followed by `midigenesis_ws import x.mgproj` stores
 // (both through the real executables). An invalid plan (syntax: exit 4, validation: exit 5) through the real
 // midigenesis_ws executable leaves the project's database bytes unchanged, as does a dry run. A transcript (command,

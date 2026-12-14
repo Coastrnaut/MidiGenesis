@@ -1,4 +1,4 @@
-// MG-1063 (Round 8 F18-a) rhythm guide, guided bass bi_kick_guided/1, swing and the kick/bass relationship:
+// MG-1063 (the refactor plan F18-a) rhythm guide, guided bass bi_kick_guided/1, swing and the kick/bass relationship:
 // hand tick tables (480 PPQ), hand kick fixtures, planted displaced accent, energy/space controls, the opt-in
 // coordinated song route and the default-route parity hashes pinned on this branch before song.cpp was edited.
 // Qt-free, offline. Usage: rhythm_guide_check [swing|guide|guided|relation|energy|coordinated|coordinated_groove|parity|--print-baseline]

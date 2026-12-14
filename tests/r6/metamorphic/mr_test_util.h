@@ -1,5 +1,5 @@
 #pragma once
-// MG-707 (R6-136) shared helpers of the metamorphic relation checks: load MGL songs, compile them, build small scores.
+// MG-707 shared helpers of the metamorphic relation checks: load MGL songs, compile them, build small scores.
 // Qt-free, offline; reads only the fixture directories given on the command line.
 #include <algorithm>
 #include <cstdio>

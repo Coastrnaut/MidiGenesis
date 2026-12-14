@@ -21,13 +21,13 @@ set_tests_properties(docs.songwriter_guide_ab_mg628 PROPERTIES TIMEOUT 120)
 mg_add_repo_check(NAME docs.songwriter_guide_ab_negative CHECK songwriter-guide-ab ARGS --self-test
     PASS_REGULAR_EXPRESSION "self-test: [0-9]+/[0-9]+ mutations detected")
 set_tests_properties(docs.songwriter_guide_ab_negative PROPERTIES TIMEOUT 120)
-# MG-606: Round 4 scripted journeys summary, rendered from the task success record (scripted, not a usability result;
+# MG-606: the AI-first plan scripted journeys summary, rendered from the task success record (scripted, not a usability result;
 # was scripts/round4_journeys_report.py).
 mg_add_repo_check(NAME docs.round4_scripted_journeys CHECK round4-journeys
     PASS_REGULAR_EXPRESSION "round4 scripted journeys: OK journeys=8 runs=3")
 mg_add_repo_check(NAME docs.round4_scripted_journeys_negative CHECK round4-journeys ARGS --self-test
     PASS_REGULAR_EXPRESSION "round4 scripted journeys selftest: all 5 defects detected")
-# MG-608: Round 4 accessibility gate report (surfaces from the gate test, owner rows pending, no unsupported claims;
+# MG-608: the AI-first plan accessibility gate report (surfaces from the gate test, owner rows pending, no unsupported claims;
 # was scripts/round4_accessibility_gate_check.py).
 mg_add_repo_check(NAME governance.round4_accessibility_gate CHECK round4-accessibility-gate
     PASS_REGULAR_EXPRESSION "round4 accessibility gate: OK surfaces=18")

@@ -61,7 +61,7 @@ set(MG_FEED_WORK "${CMAKE_CURRENT_BINARY_DIR}/visual_feed_pkg")
 add_test(NAME cli.av_package COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>" "-DWORK=${MG_FEED_WORK}"
          -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/av_package_test.cmake")
 set_tests_properties(cli.av_package PROPERTIES FIXTURES_SETUP visual_feed_pkg PASS_REGULAR_EXPRESSION "av .* feed_frames=[0-9]+")
-# C++ oracle since MG-861 (R6-286): mg_oracle_visual feed (tests/oracles/fileformat).
+# C++ oracle since MG-861: mg_oracle_visual feed (tests/oracles/fileformat).
 add_test(NAME oracle.visual_feed_alignment COMMAND mg_oracle_visual feed "${MG_FEED_WORK}/pkg")
 set_tests_properties(oracle.visual_feed_alignment PROPERTIES FIXTURES_REQUIRED visual_feed_pkg
     PASS_REGULAR_EXPRESSION "alignment ok: frames=[0-9]+ section_cues=[0-9]+ beat_cues=[0-9]+ mismatches=0")
@@ -206,7 +206,7 @@ add_test(NAME cli.render.loop_audition COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_
          "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/render_loop_audition" -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/render_loop_audition.cmake")
 set_tests_properties(cli.render.loop_audition PROPERTIES TIMEOUT 120
     PASS_REGULAR_EXPRESSION "render_loop_audition: OK")
-# C++ oracles since MG-861 (R6-286): mg_oracle_smf (independent SMF reader and production oracle, its built-in reader
+# C++ oracles since MG-861: mg_oracle_smf (independent SMF reader and production oracle, its built-in reader
 # self-test) and the CMake negative-control driver that tampers copies of the reference export (tests/oracles/fileformat).
 add_test(NAME oracle.production_midi COMMAND mg_oracle_smf
          "${MG_PROD_WORK}/ref/piece" --project "${MG_PROD_WORK}/piece.mgproj" --lanes "${MG_PROD_FIX}/lanes_expression.json")
@@ -225,7 +225,7 @@ set_tests_properties(oracle.smf_reader_selftest PROPERTIES PASS_REGULAR_EXPRESSI
 add_test(NAME oracle.tempo_map COMMAND mg_oracle_tempo_map "${MG_FIXTURE_DIR}/tempo_map/reference_v1.json" --self-test)
 set_tests_properties(oracle.tempo_map PROPERTIES PASS_REGULAR_EXPRESSION "tempo_map_oracle: OK cases=5 probes=35 inverse=18")
 
-# MG-1068 (Round 8 F19-a): recipes interface, validation, CLI and MCP tools.
+# MG-1068 (the refactor plan F19-a): recipes interface, validation, CLI and MCP tools.
 # core.recipes: planted single-defect table, built-in catalog compose (5 recipes x seeds 1/7/42) and stable ids.
 mg_test_program(mg_core_tests recipes_check core_standalone/recipes_check.cpp)
 target_link_libraries(recipes_check PRIVATE mg_core)
@@ -331,7 +331,7 @@ add_test(NAME backlog.cap_0183.ac05_show_lead_engine_chord_responsivenes COMMAND
 set_tests_properties(backlog.cap_0183.ac05_show_lead_engine_chord_responsivenes PROPERTIES PASS_REGULAR_EXPRESSION "control_response_check: OK" TIMEOUT 300)
 add_test(NAME backlog.cap_0183.ac06_show_named_bars_changed_engine_param COMMAND mg_core_tests control_response_check ac6)
 set_tests_properties(backlog.cap_0183.ac06_show_named_bars_changed_engine_param PROPERTIES PASS_REGULAR_EXPRESSION "control_response_check: OK" TIMEOUT 300)
-# MG-1069 (Round 8 F19-b): recipe lifecycle rules (promotion, refusals, staleness, demotion, pairs, retirement).
+# MG-1069 (the refactor plan F19-b): recipe lifecycle rules (promotion, refusals, staleness, demotion, pairs, retirement).
 mg_test_program(mg_core_tests recipe_lifecycle_check core_standalone/recipe_lifecycle_check.cpp)
 target_link_libraries(recipe_lifecycle_check PRIVATE mg_core)
 mg_apply_flags(recipe_lifecycle_check)
