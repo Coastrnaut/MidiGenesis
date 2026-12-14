@@ -26,3 +26,8 @@ tools/repo_check/checks/threat_model.cpp	src/mcp/tool.cpp	planted file of the th
 tools/repo_check/checks/workspace_access.cpp	src/mcp/m.cpp	planted file of the workspace_access self-test (MG-1030)
 tests/governance/repo_structure/source_paths.cmake	src/cli/studio/x.cpp	source_paths self-test case 6 (missing path in a moved cli subfolder)
 tests/governance/repo_structure/source_paths.cmake	src/cli/studio/studio_present.cpp	source_paths self-test case 6 (existing path, written in the scratch tree)
+tools/repo_check/checks/portable_math_calls.cpp	src/generators/clean.cpp	planted file of the portable-math-calls self-test (MG-1246)
+tools/repo_check/checks/portable_math_calls.cpp	src/generators/bad.cpp	planted file of the portable-math-calls self-test (MG-1246)
+tools/repo_check/checks/portable_math_calls.cpp	src/orchestration/specialists/s.h	planted file of the portable-math-calls self-test (MG-1246)
+tools/repo_check/checks/portable_math_calls.cpp	src/generators/g.cpp	planted file of the portable-math-calls self-test (MG-1246)
+tests/resources/generated/engineering/backlog/backlog.md	src/orchestration/role_tools.cpp	prose of the pending ledger item MG-2220, rendered by mg_ledger backlog --write; the ledger text names the file as it was when the item was written

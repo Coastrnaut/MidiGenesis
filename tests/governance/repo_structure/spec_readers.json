@@ -30,9 +30,19 @@
       "reason": "Spec Kit script persists specs/<feature> in .specify/feature.json"
     },
     {
+      "path": "cmake/docs_count_record.cmake",
+      "class": "operational",
+      "reason": "passes the MG-1126 count record specs/1126-*/count-record-2.tsv to mg_repo_check docs-count as the ratchet record"
+    },
+    {
       "path": "tests/fixtures/native/mutation_groups.cmake",
       "class": "operational",
       "reason": "MG-1035 reads the MG-978 E07 mutation case list specs/978-.../evidence/test_e07.mutation-cases.txt from the active tree (governance.r8_e07_mutation_groups)"
+    },
+    {
+      "path": "tests/governance/CMakeLists.txt",
+      "class": "operational",
+      "reason": "passes the MG-2765 wording note under specs/2765-*/ to the test that checks it"
     },
     {
       "path": "tests/governance/repo_structure/docs_spec_absence.cmake",
@@ -150,6 +160,11 @@
       "reason": "globs the active specs/<num>-* folders to read seam contracts"
     },
     {
+      "path": "tests/repo_check/batches/r8-g12.cmake",
+      "class": "operational",
+      "reason": "passes the MG-1126 count record specs/1126-*/count-record-2.tsv to the docs-count check it registers"
+    },
+    {
       "path": "tools/ledger/bind.cpp",
       "class": "operational",
       "reason": "bind writes spec_path specs/NNN-slug and starts the Spec Kit scripts in the active tree"
@@ -215,6 +230,11 @@
       "reason": "builds the expected spec_path specs/NNN-slug of migrated Round 6 records"
     },
     {
+      "path": "tools/repo_check/checks/moved_paths_unread.cpp",
+      "class": "operational",
+      "reason": "reads the MG-1113 wave tables under specs/1113-*/waves/ by default; its self-test plants specs/ paths in a scratch tree"
+    },
+    {
       "path": "tools/repo_check/checks/no_python_tooling.cpp",
       "class": "operational",
       "reason": "allows Python under specs/rp-*/ research folders of the active tree"
@@ -233,6 +253,16 @@
       "path": "tools/repo_check/checks/read_trace.cpp",
       "class": "operational",
       "reason": "MG-1006 read-trace check classifies recorded file reads under docs/ and specs/ by prefix and plants a specs/ path in its self-test tree"
+    },
+    {
+      "path": "tools/repo_check/checks/removed_pages.cpp",
+      "class": "operational",
+      "reason": "reads the MG-3459 and MG-1099 removed-page tables under specs/ that record each retired page's commit and blob"
+    },
+    {
+      "path": "tools/repo_check/checks/repo_search.cpp",
+      "class": "fixture",
+      "reason": "its self-test plants a specs/ path holding the holdout word in a scratch tree to prove the search leaves it out"
     },
     {
       "path": "tools/repo_check/checks/retired_checks.cpp",

@@ -5192,6 +5192,10 @@ Parameter schema:
       "description": "musicxml and package: write the song's chords above the first part that is not drums (off by default)",
       "type": "boolean"
     },
+    "clips": {
+      "description": "production only: also write sections as clips, one MIDI file per track: all, or a comma-separated list of section names and NAME=FIRST-LAST bars",
+      "type": "string"
+    },
     "exclude_muted": {
       "description": "mid, musicxml, package and production: leave muted tracks out (off by default)",
       "type": "boolean"
