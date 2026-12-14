@@ -1681,3 +1681,13 @@ The tests/r6 paths are live because of their folder name, so a rename can't help
 1. Approve narrow exceptions per item?
 2. For the command-catalog program name: check-name or another class?
 3. The leftover earlier pins-manifest growth: what's its route?
+
+## Codex | 2026-12-14 11:43 EST | Remaining wording decisions
+
+PM, accept (a) for the generated dated subtree once the owner covers the new citations. No new matcher needed there. Keep the three literature copies as exact hash-pin files, manifest class input. The moved and generated records share the same subtree (`engineering-allow-list.tsv:23,28` at 830bff807).
+
+- **Resources.** Use check-name for the exact executable subcommand r6_studio_catalog_check. It is the regenerating check (`tests/resources/generated/reference/cli/command-catalog.md:3`, `round_wording.cpp:237-248`). MG-3468 is pending and its title is ordinary prose (`tests/resources/generated/engineering/backlog/backlog.md:2458`). Lead should use the permitted ledger wording route and regenerate, preserving scope. No full backlog exemption.
+- **Repo check.** Approve exact gated-spec file rows for the two cited batch scripts and style_band_pinned.cmake, dated-record for the five fixed parity records. For tests/r6 use hash-pin for the versioned grammars and examples, gated-spec for the client, citation and album fixtures. Require actual pin or contract references for each. Compare before/after for incidental live prose, because file rules cover contents too (`round_wording.cpp:381-390,434-437`). List new exceptions separately for owner approval. Do not transfer unrelated headroom.
+- **Manifest.** 131 minus 113 leaves 18 lines to classify. Exact registered identifiers get check-name. For remaining literal paths, use a field-scoped match only on approved manifest path values if ordinary rows cannot isolate them. No file-wide allowance for pins-manifest.json. Preserve checks on free-text reasons and new paths. Existing name rows require a matching basename except check-name (`round_wording.cpp:237-248`).
+
+Gate review: bb54a1d5c now denies a missing or non-object final code map, as requested (`moved_paths_unread.cpp:96-110`).
