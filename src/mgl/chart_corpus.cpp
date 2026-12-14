@@ -1,6 +1,7 @@
 // MG-3574: corpus manifest from the delivered folders, and the corpus run with the raw first pass.
 #include "midigenesis/mgl/chart_corpus.h"
 
+#include <algorithm>
 #include <filesystem>
 #include <map>
 #include <sstream>
@@ -73,6 +74,9 @@ void count(CorpusTotals& t, const CorpusRow& r) {
     else if (r.parity.cause == "canonical_differs") ++t.mismatched;
     else ++t.failed;
     if (r.rawFirstPass == "yes") ++t.rawFirstPassYes;
+    if (r.buildDateFrom == "status") ++t.dateFromStatus;
+    else if (r.buildDateFrom == "delivered") ++t.dateFromDelivered;
+    else ++t.dateFromNone;
 }
 
 }  // namespace
@@ -135,20 +139,61 @@ Result<CorpusScan> scanCorpus(const std::string& dialect, const std::string& del
     return scan;
 }
 
-void fillBuildDates(CorpusScan& scan) {
+Status fillBuildDates(CorpusScan& scan, const std::string& statusFile) {
+    std::map<std::string, std::string> statusDate;  // song number -> YYYY-MM-DD
+    if (!statusFile.empty()) {
+        auto text = readText(statusFile, 64u * 1024u * 1024u);
+        if (!text.ok()) return Status::fail("chart.corpus.status", "cannot read the status file: " + text.error().message);
+        std::istringstream in(text.value());
+        std::string ln;
+        long numCol = -1, timeCol = -1;
+        bool header = true;
+        while (std::getline(in, ln)) {
+            if (!ln.empty() && ln.back() == '\r') ln.pop_back();
+            if (ln.empty()) continue;
+            const auto f = splitTabs(ln);
+            if (header) {
+                for (std::size_t i = 0; i < f.size(); ++i) {
+                    if (f[i] == "number") numCol = static_cast<long>(i);
+                    if (f[i] == "time") timeCol = static_cast<long>(i);
+                }
+                if (numCol < 0 || timeCol < 0) return Status::fail("chart.corpus.status", "the status file has no number and time columns");
+                header = false;
+                continue;
+            }
+            if (static_cast<std::size_t>(std::max(numCol, timeCol)) >= f.size()) continue;
+            const std::string& t = f[static_cast<std::size_t>(timeCol)];
+            if (t.size() >= 10) {
+                const std::string d = t.substr(0, 10);
+                bool ok = true;
+                for (std::size_t i = 0; i < 10; ++i) ok = ok && ((i == 4 || i == 7) ? d[i] == '-' : isDigit(d[i]));
+                if (ok) statusDate[f[static_cast<std::size_t>(numCol)]] = d;
+            }
+        }
+    }
     for (auto& r : scan.rows) {
+        r.buildDateFrom = "none";
+        r.row.buildDate.clear();
         const auto d = dialectFromName(r.row.dialect);
         if (!d || *d != Dialect::Funk) continue;
+        const std::string nnn = r.row.id.size() >= 3 ? r.row.id.substr(r.row.id.size() - 3) : std::string();
+        if (auto it = statusDate.find(nnn); it != statusDate.end()) {
+            r.row.buildDate = it->second;
+            r.buildDateFrom = "status";
+            continue;
+        }
         auto bytes = readText(r.row.deliveredMidi);
         if (bytes.ok()) r.row.buildDate = creditDate(bytes.value(), dialectInfo(*d).credit);
+        if (!r.row.buildDate.empty()) r.buildDateFrom = "delivered";
     }
+    return okStatus();
 }
 
 std::string manifestText(const CorpusScan& scan) {
     std::string s = std::string(kCorpusManifestHeader) + "\n";
     for (const auto& r : scan.rows)
         s += r.row.id + "\t" + r.row.dialect + "\t" + r.row.rawReply + "\t" + r.row.effectiveSource + "\t" + r.row.deliveredMidi + "\t" +
-             r.rawFrom + "\t" + r.row.buildDate + "\n";
+             r.rawFrom + "\t" + r.row.buildDate + "\t" + (r.buildDateFrom.empty() ? std::string("none") : r.buildDateFrom) + "\n";
     return s;
 }
 
@@ -156,14 +201,14 @@ Result<std::vector<CorpusManifestRow>> readCorpusManifest(const std::string& pat
     using R = Result<std::vector<CorpusManifestRow>>;
     auto rows = readManifest(path);
     if (!rows.ok()) return R::fail(rows.error().code, path + ": " + rows.error().message);
-    // raw_from is an extra column the parity reader skips; take it by line number.
-    std::map<int, std::string> rawFrom;
+    // raw_from and build_date_from are extra columns the parity reader skips; take them by line number.
+    std::map<int, std::string> rawFrom, dateFrom;
     auto text = readText(path, 64u * 1024u * 1024u);
     if (text.ok()) {
         std::istringstream in(text.value());
         std::string ln;
         int lineNo = 0;
-        long col = -1;
+        long col = -1, dcol = -1;
         while (std::getline(in, ln)) {
             ++lineNo;
             if (!ln.empty() && ln.back() == '\r') ln.pop_back();
@@ -174,9 +219,11 @@ Result<std::vector<CorpusManifestRow>> readCorpusManifest(const std::string& pat
                 col = -2;
                 for (std::size_t i = 0; i < f.size(); ++i)
                     if (f[i] == "raw_from") col = static_cast<long>(i);
+                    else if (f[i] == "build_date_from") dcol = static_cast<long>(i);
                 continue;
             }
             if (col >= 0 && static_cast<std::size_t>(col) < f.size()) rawFrom[lineNo] = f[static_cast<std::size_t>(col)];
+            if (dcol >= 0 && static_cast<std::size_t>(dcol) < f.size()) dateFrom[lineNo] = f[static_cast<std::size_t>(dcol)];
         }
     }
     std::vector<CorpusManifestRow> out;
@@ -184,6 +231,8 @@ Result<std::vector<CorpusManifestRow>> readCorpusManifest(const std::string& pat
         CorpusManifestRow r;
         auto it = rawFrom.find(m.line);
         r.rawFrom = it == rawFrom.end() ? std::string() : it->second;
+        auto dt = dateFrom.find(m.line);
+        r.buildDateFrom = dt == dateFrom.end() ? std::string("none") : dt->second;
         r.row = std::move(m);
         out.push_back(std::move(r));
     }
@@ -194,6 +243,7 @@ CorpusRow corpusSong(const CorpusManifestRow& m) {
     CorpusRow r;
     r.parity = paritySong(m.row);
     r.rawFrom = m.rawFrom;
+    r.buildDateFrom = m.buildDateFrom.empty() ? std::string("none") : m.buildDateFrom;
     auto raw = readText(m.row.rawReply);
     if (!raw.ok()) {
         r.rawFirstPassCause = "missing_file:raw_reply";
@@ -255,12 +305,12 @@ std::string corpusTableText(const CorpusRun& run) {
     bool header = true;
     while (std::getline(in, ln)) {
         if (header) {
-            out += ln + "\traw_from\traw_first_pass\traw_first_pass_cause\n";
+            out += ln + "\traw_from\traw_first_pass\traw_first_pass_cause\tbuild_date_from\n";
             header = false;
             continue;
         }
         const auto& r = run.rows[i++];
-        out += ln + "\t" + r.rawFrom + "\t" + r.rawFirstPass + "\t" + r.rawFirstPassCause + "\n";
+        out += ln + "\t" + r.rawFrom + "\t" + r.rawFirstPass + "\t" + r.rawFirstPassCause + "\t" + r.buildDateFrom + "\n";
     }
     return out;
 }

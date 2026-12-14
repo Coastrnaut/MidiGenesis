@@ -35,6 +35,8 @@ Result<std::vector<ManifestRow>> readManifest(const std::string& path);
 
 ParityRow paritySong(const ManifestRow& row);
 ParityRun runParity(const std::vector<ManifestRow>& rows);
+// At least one row and every row matched: an empty manifest proves nothing.
+bool parityAllMatched(const ParityRun& run);
 
 inline constexpr const char* kParityHeader =
     "id\tdialect\traw_reply_sha256\teffective_source_sha256\tdelivered_midi_sha256\trebuilt_canonical_sha256\t"

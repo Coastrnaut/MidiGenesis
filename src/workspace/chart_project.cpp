@@ -1,6 +1,7 @@
 // MG-3573: MG Chart versions, byte-preserving placement edits and the AI-written notes protection.
 #include "midigenesis/workspace/chart_project.h"
 
+#include <algorithm>
 #include <map>
 #include <vector>
 
@@ -248,20 +249,28 @@ Result<CommitResult> commitChartEdit(WorkspaceService& service, std::string_view
 
 Status checkAiChartNotes(const Composition& base, const Composition& proposed, ChangeKind kind, const Actor& caller) {
     if (!base.metadata.count(kWriterKey)) return okStatus();
-    std::map<StableId, const Note*> next;
+    std::map<StableId, std::pair<StableId, const Note*>> next;  // note id -> (track id, note)
     for (const auto& t : proposed.tracks)
-        for (const auto& n : t.notes) next[n.id] = &n;
-    std::size_t altered = 0;
+        for (const auto& n : t.notes) next[n.id] = {t.id, &n};
+    std::size_t altered = 0, aiNotes = 0;
     std::string first;
     for (const auto& t : base.tracks)
         for (const auto& n : t.notes) {
             if (n.motifId.rfind("chart:", 0) != 0) continue;
+            ++aiNotes;
             auto it = next.find(n.id);
-            const bool same = it != next.end() && it->second->start == n.start && it->second->duration == n.duration &&
-                              it->second->pitch == n.pitch && it->second->velocity == n.velocity && it->second->motifId == n.motifId;
+            const Note* q = it == next.end() ? nullptr : it->second.second;
+            const bool same = q && it->second.first == t.id && q->start == n.start && q->duration == n.duration && q->pitch == n.pitch &&
+                              q->velocity == n.velocity && q->motifId == n.motifId;  // a note moved to another track is altered
             if (same) continue;
             if (altered++ == 0) first = n.motifId.substr(6);
         }
+    // Removing or changing the writer provenance would leave the notes unprotected for the next change: it alters them all.
+    const auto keptWriter = proposed.metadata.find(kWriterKey);
+    if (keptWriter == proposed.metadata.end() || keptWriter->second != base.metadata.at(kWriterKey)) {
+        if (altered == 0) first = "the writer provenance (" + std::string(kWriterKey) + ")";
+        altered = std::max(altered, std::max<std::size_t>(aiNotes, 1));
+    }
     if (altered == 0) return okStatus();
     const bool person = caller.kind == ActorKind::User;
     if (person && (kind == ChangeKind::Approval || kind == ChangeKind::Merge || kind == ChangeKind::Undo || kind == ChangeKind::Redo ||
@@ -270,7 +279,7 @@ Status checkAiChartNotes(const Composition& base, const Composition& proposed, C
     const auto keep = proposed.metadata.find(kWriterKey);
     const auto oldSha = base.metadata.find(kSourceShaKey);
     const auto newSha = proposed.metadata.find(kSourceShaKey);
-    if (person && kind == ChangeKind::ManualEdit && keep != proposed.metadata.end() && newSha != proposed.metadata.end() &&
+    if (person && kind == ChangeKind::ManualEdit && keep != proposed.metadata.end() && keep->second == base.metadata.at(kWriterKey) && newSha != proposed.metadata.end() &&
         (oldSha == base.metadata.end() || oldSha->second != newSha->second))
         return okStatus();  // the person's chart edit: re-expanded edited text, provenance kept
     if (person && !caller.nonInteractive && (kind == ChangeKind::ManualEdit || kind == ChangeKind::LockChange)) return okStatus();

@@ -139,6 +139,8 @@ ParityRow paritySong(const ManifestRow& m) {
     return r;
 }
 
+bool parityAllMatched(const ParityRun& run) { return !run.rows.empty() && run.matched == static_cast<int>(run.rows.size()); }
+
 ParityRun runParity(const std::vector<ManifestRow>& rows) {
     ParityRun run;
     for (const auto& m : rows) {

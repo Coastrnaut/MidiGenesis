@@ -174,6 +174,37 @@ MG_TEST_MAIN_ARGS(chart_project_check, int argc, char** argv) {
         approval.decision = ws::DecisionInput{ws::DecisionKind::Approve, std::nullopt, "the person accepted it"};
         PJ_CHECK(svc.commit(approval, ws::Actor::user()).ok());
     }
+    {  // two-step bypass (M2): stripping the writer provenance with the notes unchanged is itself refused
+        auto h = svc.snapshot("main").value();
+        ws::RevisionEnvelope stripped = h.envelope;
+        stripped.score.metadata.erase(cp::kWriterKey);
+        ws::ChangeRequest strip{"main", h.token.str(), stripped, ws::ChangeKind::ManualEdit, "drop the writer", "song", {}};
+        auto r = svc.commit(strip, ws::Actor::cli());
+        PJ_CHECK(!r.ok() && r.error().code == cp::kProtectedCode);
+        PJ_CHECK(r.error().message.find(cp::kWriterKey) != std::string::npos);
+        ws::RevisionEnvelope renamed = h.envelope;
+        renamed.score.metadata[cp::kWriterKey] = "some engine";
+        ws::ChangeRequest rename{"main", h.token.str(), renamed, ws::ChangeKind::ManualEdit, "change the writer", "song", {}};
+        PJ_CHECK(svc.commit(rename, ws::Actor::cli()).error().code == cp::kProtectedCode);
+        PJ_CHECK(envHash(svc.snapshot("main").value()) == envHash(h));  // so the second step never meets an unprotected song
+    }
+    {  // a note moved to another track with the same content is altered (L1)
+        auto h = svc.snapshot("main").value();
+        ws::RevisionEnvelope moved = h.envelope;
+        std::size_t from = moved.score.tracks.size(), to = moved.score.tracks.size();
+        for (std::size_t i = 0; i < moved.score.tracks.size(); ++i) {
+            if (from == moved.score.tracks.size() && !moved.score.tracks[i].notes.empty()) from = i;
+            else if (to == moved.score.tracks.size() && from != i) to = i;
+        }
+        PJ_CHECK(from < moved.score.tracks.size() && to < moved.score.tracks.size());
+        Note n = moved.score.tracks[from].notes.front();
+        moved.score.tracks[from].notes.erase(moved.score.tracks[from].notes.begin());
+        moved.score.tracks[to].notes.push_back(n);
+        moved.score.tracks[to].sortEvents();
+        ws::ChangeRequest move{"main", h.token.str(), moved, ws::ChangeKind::ManualEdit, "move a note", "song", {}};
+        auto r = svc.commit(move, ws::Actor::cli());
+        PJ_CHECK(!r.ok() && r.error().code == cp::kProtectedCode);
+    }
     {  // a change that leaves every AI note alone is never refused
         auto h = svc.snapshot("main").value();
         ws::RevisionEnvelope more = h.envelope;

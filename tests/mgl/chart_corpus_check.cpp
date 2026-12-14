@@ -99,8 +99,18 @@ MG_TEST_MAIN_ARGS(chart_corpus_check, int argc, char** argv) {
         put(fdel / "002 Hinge" / "source.txt", funk);
         auto fs1 = scanCorpus("funk", mg::pathToUtf8(fdel), mg::pathToUtf8(rep));
         CC_CHECK(fs1.ok() && fs1.value().rows.size() == 1 && fs1.value().rows[0].row.buildDate.empty());
-        fillBuildDates(fs1.value());
-        CC_CHECK(fs1.value().rows[0].row.buildDate == "2026-12-13");
+        CC_CHECK(fillBuildDates(fs1.value()).ok());
+        CC_CHECK(fs1.value().rows[0].row.buildDate == "2026-12-13" && fs1.value().rows[0].buildDateFrom == "delivered");
+        // the factory's own record wins when given (M3): the date of the row's time column, source "status"
+        put(tmp / "status.tsv", "number\ttitle\tstate\ttime\n002\tHinge\tdelivered\t2026-12-12 23:59\n");
+        CC_CHECK(fillBuildDates(fs1.value(), mg::pathToUtf8(tmp / "status.tsv")).ok());
+        CC_CHECK(fs1.value().rows[0].row.buildDate == "2026-12-12" && fs1.value().rows[0].buildDateFrom == "status");
+        CC_CHECK(manifestText(fs1.value()).find("\t2026-12-12\tstatus\n") != std::string::npos);
+        put(tmp / "status-other.tsv", "number\ttime\n009\t2026-12-01 10:00\n");  // not listed: back to the delivered file
+        CC_CHECK(fillBuildDates(fs1.value(), mg::pathToUtf8(tmp / "status-other.tsv")).ok());
+        CC_CHECK(fs1.value().rows[0].buildDateFrom == "delivered");
+        put(tmp / "status-bad.tsv", "number\ttitle\n002\tHinge\n");
+        CC_CHECK(fillBuildDates(fs1.value(), mg::pathToUtf8(tmp / "status-bad.tsv")).error().code == "chart.corpus.status");
     }
 
     // the manifest round trip keeps raw_from
@@ -120,6 +130,8 @@ MG_TEST_MAIN_ARGS(chart_corpus_check, int argc, char** argv) {
     CC_CHECK(run.industrial.songs == 4 && run.industrial.matched == 3 && run.industrial.mismatched == 1 && run.industrial.failed == 0);
     CC_CHECK(run.industrial.rawFirstPassYes == 2 && run.funk.songs == 0 && run.all.songs == 4);
     CC_CHECK(run.all.matched + run.all.mismatched + run.all.failed == run.all.songs);
+    CC_CHECK(run.rows[0].buildDateFrom == "none" && run.industrial.dateFromNone == 4 && run.all.dateFromStatus == 0);
+    CC_CHECK(corpusTableText(run).find("\tbuild_date_from\n") != std::string::npos);
     CC_CHECK(!corpusAllMatched(run));
     {
         const std::string table = corpusTableText(run);

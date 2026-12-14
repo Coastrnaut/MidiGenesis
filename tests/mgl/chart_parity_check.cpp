@@ -95,6 +95,7 @@ MG_TEST_MAIN_ARGS(chart_parity_check, int argc, char** argv) {
          "901\tindustrial\tbad.mgchart\tbad.mgchart\ti.mid\n");
     auto rows = readManifest(mg::pathToUtf8(tmp / "manifest.tsv"));
     CP_CHECK(rows.ok() && rows.value().size() == 4 && rows.value()[1].line == 4);
+    CP_CHECK(!parityAllMatched(runParity({})));  // an empty manifest is never a match (M1)
     const auto run = runParity(rows.value());
     CP_CHECK(run.rows.size() == 4 && run.matched == 2 && run.mismatched == 0 && run.failed == 2);
     CP_CHECK(run.rows[0].match && run.rows[0].rawBytesEqual == "yes" && run.rows[0].rebuiltCanonicalSha256 == run.rows[0].deliveredCanonicalSha256);

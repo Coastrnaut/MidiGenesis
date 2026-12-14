@@ -60,7 +60,7 @@ Result<Json> cmdParity(Invocation& inv) {
     Json j = Json::object();
     j["schema"] = kParitySchema;
     j["canon"] = midi::canon::kCanonRules;
-    j["outcome"] = run.matched == static_cast<int>(run.rows.size()) ? "match" : "mismatch";
+    j["outcome"] = chart::parityAllMatched(run) ? "match" : "mismatch";
     j["rows"] = Json(static_cast<std::int64_t>(run.rows.size()));
     j["matched"] = Json(static_cast<std::int64_t>(run.matched));
     j["mismatched"] = Json(static_cast<std::int64_t>(run.mismatched));
@@ -77,6 +77,11 @@ Json totalsJson(const chart::CorpusTotals& t) {
     j["mismatched"] = Json(static_cast<std::int64_t>(t.mismatched));
     j["failed"] = Json(static_cast<std::int64_t>(t.failed));
     j["raw_first_pass_yes"] = Json(static_cast<std::int64_t>(t.rawFirstPassYes));
+    Json d = Json::object();  // where each row's build date came from (FR-005)
+    d["status"] = Json(static_cast<std::int64_t>(t.dateFromStatus));
+    d["delivered"] = Json(static_cast<std::int64_t>(t.dateFromDelivered));
+    d["none"] = Json(static_cast<std::int64_t>(t.dateFromNone));
+    j["build_date_from"] = std::move(d);
     return j;
 }
 
@@ -86,13 +91,14 @@ Result<Json> cmdManifest(Invocation& inv) {
     using R = Result<Json>;
     const Json& args = inv.params["args"];
     if (!args.isArray() || args.size() != 3)
-        return R::fail("studio.usage.chart", "studio chart manifest <industrial|funk> <delivered-dir> <replies-dir> --out <manifest.tsv>");
+        return R::fail("studio.usage.chart", "studio chart manifest <industrial|funk> <delivered-dir> <replies-dir> --out <manifest.tsv> [--status <status.tsv>]");
     for (const auto& a : args.asArray())
         if (!a.isString() || a.asString().empty()) return R::fail("studio.usage.chart", "the three arguments are non-empty words");
     if (!outGiven(inv)) return R::fail("studio.usage.chart", "--out <manifest.tsv> is required");
     const std::string dialect = args.asArray()[0].asString(), delivered = args.asArray()[1].asString(),
                       replies = args.asArray()[2].asString(), out = inv.params["out"].asString();
-    for (const auto& p : {delivered, replies, out})
+    const std::string status = inv.params["status"].isString() ? inv.params["status"].asString() : std::string();
+    for (const auto& p : {delivered, replies, out, status})
         if (auto e = holdout(p)) return R(*e);
     auto scan = chart::scanCorpus(dialect, delivered, replies);
     if (!scan.ok()) {
@@ -102,7 +108,12 @@ Result<Json> cmdManifest(Invocation& inv) {
     for (const auto& r : scan.value().rows)
         for (const auto& p : {r.row.rawReply, r.row.effectiveSource, r.row.deliveredMidi})
             if (auto e = holdout(p)) return R(*e);
-    chart::fillBuildDates(scan.value());  // reads the delivered files only now (FR-010)
+    // Reads the status file and the delivered files only now (FR-005, FR-010).
+    if (auto st = chart::fillBuildDates(scan.value(), status); !st.ok()) return R::fail("studio.io.chart", st.error().message);
+    Json dateFrom = Json::object();
+    for (const char* k : {"status", "delivered", "none"}) dateFrom[k] = Json(std::int64_t{0});
+    for (const auto& r : scan.value().rows)
+        dateFrom[r.buildDateFrom] = Json(dateFrom[r.buildDateFrom].asInt() + 1);
     auto w = inv.writeOutput(out, chart::manifestText(scan.value()), "tsv");
     if (!w.ok()) return R(w.error());
     Json skipped = Json::array();
@@ -117,6 +128,7 @@ Result<Json> cmdManifest(Invocation& inv) {
     j["dialect"] = dialect;
     j["rows"] = Json(static_cast<std::int64_t>(scan.value().rows.size()));
     j["skipped"] = std::move(skipped);
+    j["build_date_from"] = std::move(dateFrom);
     j["manifest"] = pathToUtf8(pathFromUtf8(out).filename());
     j["written"] = w.value();
     return j;
@@ -168,12 +180,13 @@ CatalogInfo manifestCatalog() {
     c.params = schemaOf(R"json({"type": "object", "additionalProperties": false, "properties": {
         "args": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "string", "minLength": 1, "maxLength": 4096}, "description": "dialect (industrial | funk), the delivered songs folder, the factory's replies folder"},
         "out": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "required: the manifest to write"},
+        "status": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "funk: the factory's status.tsv, read for each song's build date"},
         "overwrite": {"type": "boolean", "description": "replace an existing --out file"}}})json");
     c.output = schemaOf(R"json({"type": "object", "required": ["schema", "dialect", "rows", "skipped", "manifest"], "properties": {
         "schema": {"type": "string", "enum": ["mg.chart.manifest/1"]}, "dialect": {"type": "string", "enum": ["industrial", "funk"]},
         "rows": {"type": "integer", "minimum": 0},
         "skipped": {"type": "array", "items": {"type": "object", "required": ["folder", "reason"], "properties": {"folder": {"type": "string"}, "reason": {"type": "string"}}}},
-        "manifest": {"type": "string"}, "written": {"type": "object"}}})json");
+        "build_date_from": {"type": "object"}, "manifest": {"type": "string"}, "written": {"type": "object"}}})json");
     c.sideEffect = "read";
     c.baseRevision = "none";
     c.examples = {{{"studio", "chart", "manifest", "industrial", "{outdir}", "{outdir}", "--json"}, 2, "without --out is studio.usage.chart"},
