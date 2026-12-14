@@ -1,0 +1,252 @@
+// MG-3588 Qt-free check: the studio Claude Code CLI send guard (contracts/cli-send-guard.md) and the append-only proof
+// budget record. One named case per contract row plus the boundaries of tasks.md T004. Starts no program, never a model.
+#include "mg_test_main.h"
+#include <cstdio>
+#include <filesystem>
+#include <fstream>
+#include <string>
+
+#include "midigenesis/ai/cli_send_guard.h"
+#include "midigenesis/ai/proof_budget.h"
+
+namespace {
+int failures = 0;
+void check(bool ok, const std::string& what) {
+    if (!ok) {
+        std::printf("FAIL %s\n", what.c_str());
+        ++failures;
+    }
+}
+
+using namespace mg::ai;
+
+constexpr std::int64_t kNow = 1800000000;
+
+SendFacts allowed() {
+    SendFacts f;
+    f.consent = CliConsentRecord{true, false, "2.1.0 (Claude Code)", "claude-opus-5-5"};
+    f.cliVersion = "2.1.0 (Claude Code)";
+    f.args = {"-p", "--model", "claude-opus-5-5", "--output-format", "stream-json"};
+    f.userTextBytes = 1000;
+    f.settings.model = "claude-opus-5-5";
+    f.reading = UsageReading{40.0, 30.0, kNow - 30, "entered"};
+    f.now = kNow;
+    f.proofRows = std::vector<ProofBudgetRow>{};
+    return f;
+}
+
+void expect(const SendFacts& f, const std::string& code, const std::string& name) {
+    const GuardDecision d = decideSend(f);
+    check(d.code == code && d.allow == (code == "allow"), name + ": expected " + code + ", got " + d.code);
+}
+
+std::vector<ProofBudgetRow> rows(ProofRun p, int n) {
+    std::vector<ProofBudgetRow> r;
+    for (int i = 0; i < n; ++i) r.push_back(ProofBudgetRow{p, "proj", i + 1, kNow - 1000 + i});
+    return r;
+}
+}  // namespace
+
+MG_TEST_MAIN(cli_send_guard_check) {
+    // ---- contract rows, in table order ----
+    expect(allowed(), "allow", "allow");
+    {
+        auto f = allowed();
+        f.consent.present = false;
+        expect(f, "consent.required", "no consent");
+        f = allowed();
+        f.consent.withdrawn = true;
+        expect(f, "consent.required", "withdrawn consent");
+        f = allowed();
+        f.cliVersion = "2.2.0 (Claude Code)";
+        expect(f, "consent.required", "other CLI version");
+        f = allowed();
+        f.settings.model = "claude-sonnet-5";
+        expect(f, "consent.required", "other model");
+    }
+    {
+        auto f = allowed();
+        f.apiKeyVariables = {"ANTHROPIC_API_KEY"};
+        const auto d = decideSend(f);
+        check(d.code == "cli.api_key_source", "api key variable refused");
+        check(d.message.find("ANTHROPIC_API_KEY") != std::string::npos, "api key refusal names the variable");
+    }
+    {
+        auto f = allowed();
+        f.args.push_back("--bare");
+        expect(f, "cli.flag_forbidden", "--bare refused");
+        f = allowed();
+        f.args.push_back("--bare=true");
+        expect(f, "cli.flag_forbidden", "--bare=... refused");
+    }
+    {
+        auto f = allowed();
+        f.userTextBytes = 400001;
+        expect(f, "cli.request_too_large", "over 400,000 bytes");
+        f.userTextBytes = 400000;
+        expect(f, "allow", "exactly 400,000 bytes");
+        f.settings.sizeLimitBytes = 1000;
+        f.userTextBytes = 1001;
+        expect(f, "cli.request_too_large", "over a lower configured limit");
+    }
+    {
+        auto f = allowed();
+        f.settings.proofRun = ProofRun::D;
+        f.proofRows = std::nullopt;
+        expect(f, "cli.proof.budget_unknown", "proof budget unreadable");
+        f.settings.proofRun = ProofRun::None;
+        expect(f, "allow", "no proof run ignores the budget record");
+    }
+    {
+        // Each proof share boundary: the last send of the share is allowed, the next refused.
+        for (ProofRun p : {ProofRun::D, ProofRun::B, ProofRun::E, ProofRun::C}) {
+            auto f = allowed();
+            f.settings.proofRun = p;
+            f.proofRows = rows(p, proofShare(p) - 1);
+            expect(f, "allow", "proof " + proofRunName(p) + " last send allowed");
+            f.proofRows = rows(p, proofShare(p));
+            expect(f, "cli.proof.budget_spent", "proof " + proofRunName(p) + " share spent");
+        }
+        check(proofShare(ProofRun::D) + proofShare(ProofRun::B) + proofShare(ProofRun::E) + proofShare(ProofRun::C) == 24,
+              "shares sum to 24");
+        // Other proofs' rows do not use D's share, but all count against the total of 24.
+        auto f = allowed();
+        f.settings.proofRun = ProofRun::D;
+        f.proofRows = rows(ProofRun::C, 10);
+        expect(f, "allow", "C rows leave D's share");
+        auto r = rows(ProofRun::C, 10);
+        for (auto x : rows(ProofRun::B, 6)) r.push_back(x);
+        for (auto x : rows(ProofRun::E, 4)) r.push_back(x);
+        for (auto x : rows(ProofRun::C, 4)) r.push_back(x);  // more C than its share (planted): total 24
+        f.proofRows = r;
+        expect(f, "cli.proof.budget_spent", "total of 24 spent");
+        const auto left = callsLeft(f.settings, 0, *f.proofRows);
+        check(left.proof && *left.proof == 0 && !left.personal, "calls left: proof 0, no personal cap");
+    }
+    {
+        auto f = allowed();
+        check(!f.settings.personalCallCap, "no personal cap by default");
+        f.personalCallsStarted = 100000;
+        expect(f, "allow", "no cap by default, many calls");
+        f.settings.personalCallCap = 3;
+        f.personalCallsStarted = 2;
+        expect(f, "allow", "under the personal cap");
+        f.personalCallsStarted = 3;
+        expect(f, "cli.calls.cap", "personal cap reached");
+    }
+    {
+        auto f = allowed();
+        f.reading = std::nullopt;
+        expect(f, "cli.usage.unknown", "no reading");
+        f = allowed();
+        f.reading->readAt = kNow - 600;
+        expect(f, "allow", "reading 600 s old");
+        f.reading->readAt = kNow - 601;
+        expect(f, "cli.usage.unknown", "reading 601 s old");
+        f = allowed();
+        f.lastSendStartedAt = kNow - 10;  // the reading (kNow - 30) was taken before the last send started
+        expect(f, "cli.usage.unknown", "reading invalidated by a send start");
+        f.reading->readAt = kNow - 5;
+        expect(f, "allow", "new reading after the send");
+        f = allowed();
+        f.reading->source.clear();
+        expect(f, "cli.usage.unknown", "reading without a source");
+        f = allowed();
+        f.reading->weeklyPercent = 101;
+        expect(f, "cli.usage.unknown", "reading out of range");
+    }
+    {
+        auto f = allowed();
+        f.reading->weeklyPercent = 79.0;
+        const auto d = decideSend(f);
+        check(d.code == "cli.usage.weekly_stop" && d.setsSessionStop, "weekly 79.0 stops the session");
+        f.reading->weeklyPercent = 78.9;
+        expect(f, "allow", "weekly 78.9 allowed");
+        // Session stop: later sends are refused with the same code until a valid reading below 79.
+        f.sessionStopped = true;
+        f.reading = std::nullopt;
+        expect(f, "cli.usage.weekly_stop", "stopped session without a reading");
+        f.reading = UsageReading{10, 80, kNow - 10, "entered"};
+        expect(f, "cli.usage.weekly_stop", "stopped session with weekly 80");
+        f.reading = UsageReading{10, 50, kNow - 10, "entered"};
+        const auto c = decideSend(f);
+        check(c.allow && c.clearsSessionStop, "a reading below 79 clears the stop");
+    }
+    {
+        auto f = allowed();
+        f.reading->fiveHourPercent = 95.0;
+        expect(f, "cli.usage.five_hour_pause", "five-hour exactly 95 pauses");
+        f.reading->fiveHourPercent = 94.9;
+        expect(f, "allow", "five-hour 94.9 allowed");
+        f.settings.pauseLimitPercent = 80;
+        f.reading->fiveHourPercent = 80;
+        expect(f, "cli.usage.five_hour_pause", "five-hour exactly the configured 80 pauses");
+    }
+    {
+        // Order: an earlier row wins when several apply.
+        auto f = allowed();
+        f.consent.present = false;
+        f.apiKeyVariables = {"ANTHROPIC_API_KEY"};
+        f.reading = std::nullopt;
+        expect(f, "consent.required", "order: consent before api key");
+        f = allowed();
+        f.apiKeyVariables = {"ANTHROPIC_API_KEY"};
+        f.args.push_back("--bare");
+        expect(f, "cli.api_key_source", "order: api key before --bare");
+        f = allowed();
+        f.settings.proofRun = ProofRun::D;
+        f.proofRows = rows(ProofRun::D, 4);
+        f.settings.personalCallCap = 1;
+        f.personalCallsStarted = 5;
+        expect(f, "cli.proof.budget_spent", "order: proof budget before personal cap");
+        f = allowed();
+        f.settings.personalCallCap = 1;
+        f.personalCallsStarted = 1;
+        f.reading = std::nullopt;
+        expect(f, "cli.calls.cap", "order: personal cap before usage");
+        f = allowed();
+        f.reading->weeklyPercent = 90;
+        f.reading->fiveHourPercent = 99;
+        expect(f, "cli.usage.weekly_stop", "order: weekly before five-hour");
+    }
+    {
+        // Settings validation.
+        CliRouteSettings s;
+        check(s.pauseLimitPercent == 95.0 && s.proofRun == ProofRun::None && s.sizeLimitBytes == 400000, "defaults");
+        check(validateCliRouteSettings(s).ok(), "defaults valid");
+        s.pauseLimitPercent = 96;
+        check(!validateCliRouteSettings(s) && validateCliRouteSettings(s).error().code == "cli.settings.pause_limit", "pause 96 refused");
+        s.pauseLimitPercent = 50;
+        check(validateCliRouteSettings(s).ok(), "pause 50 allowed");
+        s.personalCallCap = 0;
+        check(!validateCliRouteSettings(s), "cap 0 refused");
+        s.personalCallCap = 1;
+        s.sizeLimitBytes = 400001;
+        check(!validateCliRouteSettings(s), "size 400001 refused");
+    }
+    {
+        // Proof budget record: append-only rows, missing and unreadable files.
+        namespace fs = std::filesystem;
+        const fs::path dir = fs::temp_directory_path() / ("mg-proof-budget-" + std::to_string(kNow) + "-" + std::to_string(std::rand()));
+        fs::remove_all(dir);
+        const fs::path file = dir / "proof-budget.jsonl";
+        check(!readProofBudget(file, false), "missing record unreadable");
+        check(readProofBudget(file, true).ok() && readProofBudget(file, true).value().empty(), "missing record as empty when allowed");
+        check(initProofBudget(file).ok() && readProofBudget(file, false).ok(), "init creates an empty record");
+        check(!appendProofBudgetRow(file, ProofBudgetRow{ProofRun::None, "p", 1, kNow}), "none never writes");
+        check(appendProofBudgetRow(file, ProofBudgetRow{ProofRun::D, "p1", 1, kNow}).ok(), "append D");
+        check(appendProofBudgetRow(file, ProofBudgetRow{ProofRun::C, "p2", 1, kNow + 1}).ok(), "append C");
+        check(initProofBudget(file).ok(), "init leaves an existing record");
+        auto r = readProofBudget(file, false);
+        check(r.ok() && r.value().size() == 2 && r.value()[0].proof == ProofRun::D && r.value()[1].projectId == "p2", "rows read back");
+        {
+            std::ofstream out(file, std::ios::binary | std::ios::app);
+            out << "not json\n";
+        }
+        auto bad = readProofBudget(file, false);
+        check(!bad && bad.error().code == "proof.budget_unreadable", "a damaged line makes the record unreadable");
+        fs::remove_all(dir);
+    }
+    if (failures == 0) std::printf("cli_send_guard_check: OK\n");
+    return failures == 0 ? 0 : 1;
+}

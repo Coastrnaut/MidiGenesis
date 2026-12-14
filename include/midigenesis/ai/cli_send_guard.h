@@ -1,0 +1,105 @@
+#pragma once
+// MG-3588: the send guard of the studio's Claude Code CLI route (owner amendment 2026-12-13: "the studio may use Claude
+// Code CLI headless mode as an opt-in backend that is always announced"). Qt-free and pure: it decides whether one send
+// may start, in the fixed order of specs/3588-mg-3588-studio-cli-backend/contracts/cli-send-guard.md. It starts nothing,
+// reads nothing and never infers a usage reading. The studio calls it at Send and again immediately before the program
+// is launched; only `allow` both times starts the program.
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "midigenesis/core/result.h"
+
+namespace mg::ai {
+
+// Proof runs (Codex ruling 9ede3ea1b item 2): one durable 24-send proof budget split D 4, B 6, E 4, C 10.
+enum class ProofRun { None, D, B, E, C };
+std::string proofRunName(ProofRun p);                         // none | D | B | E | C
+std::optional<ProofRun> parseProofRun(std::string_view text); // the names above
+int proofShare(ProofRun p);                                   // D 4, B 6, E 4, C 10, None 0
+inline constexpr int kProofBudgetTotal = 24;
+
+inline constexpr double kCliDefaultPauseLimitPercent = 95.0;   // owner decision 91
+inline constexpr double kCliWeeklyStopPercent = 79.0;          // owner amendment 2026-12-13
+inline constexpr std::int64_t kCliReadingMaxAgeSeconds = 600;  // Codex ruling 9ede3ea1b item 1
+inline constexpr std::int64_t kCliMaxRequestBytes = 400000;    // spec 3588 FR-017
+
+struct CliRouteSettings {
+    std::string model;                                    // pinned full id, claude-...
+    std::string effort;                                   // "" or low | medium | high | xhigh | max
+    double pauseLimitPercent = kCliDefaultPauseLimitPercent;  // 1..95
+    std::optional<int> personalCallCap;                   // none by default, or >= 1
+    ProofRun proofRun = ProofRun::None;
+    std::int64_t sizeLimitBytes = kCliMaxRequestBytes;    // 1..400000
+};
+// cli.settings.pause_limit (outside 1..95), cli.settings.call_cap (< 1), cli.settings.size_limit (outside 1..400000).
+Status validateCliRouteSettings(const CliRouteSettings& s);
+
+// A usage reading. Times are seconds since the Unix epoch.
+struct UsageReading {
+    double fiveHourPercent = 0;  // 0..100
+    double weeklyPercent = 0;    // 0..100
+    std::int64_t readAt = 0;
+    std::string source;          // "entered" or the reader's name
+};
+// cli.usage.invalid when a percentage is outside 0..100, the source is empty or the time is not set.
+Status validateUsageReading(const UsageReading& r);
+
+struct CliConsentRecord {
+    bool present = false;
+    bool withdrawn = false;
+    std::string cliVersion;
+    std::string model;
+};
+
+struct ProofBudgetRow {
+    ProofRun proof = ProofRun::None;
+    std::string projectId;
+    std::int64_t callNumber = 0;
+    std::int64_t startedAt = 0;
+};
+
+struct SendFacts {
+    CliConsentRecord consent;
+    std::string cliVersion;                     // the version of the program about to run
+    std::vector<std::string> apiKeyVariables;   // names only (MG-1209 apiKeyVariables)
+    std::vector<std::string> args;              // the built command line
+    std::int64_t userTextBytes = 0;             // system + user text
+    CliRouteSettings settings;
+    std::optional<UsageReading> reading;
+    std::optional<std::int64_t> lastSendStartedAt;
+    std::optional<std::vector<ProofBudgetRow>> proofRows;  // nullopt: the record is missing or unreadable
+    std::int64_t personalCallsStarted = 0;
+    std::int64_t now = 0;
+    bool sessionStopped = false;                // set by an earlier weekly stop
+};
+
+struct GuardDecision {
+    bool allow = false;
+    std::string code;          // "allow" or the refusal code
+    std::string message;       // plain English, names only
+    bool setsSessionStop = false;   // cli.usage.weekly_stop
+    bool clearsSessionStop = false; // a valid reading under 79% while the session was stopped
+    int proofSendsUsed = 0;    // rows of the chosen proof run
+    int proofTotalUsed = 0;    // all rows
+};
+
+// The contract's table order: consent.required, cli.api_key_source, cli.flag_forbidden, cli.request_too_large,
+// cli.proof.budget_unknown, cli.proof.budget_spent, cli.calls.cap, cli.usage.unknown, cli.usage.weekly_stop,
+// cli.usage.five_hour_pause, allow. A session stopped by the weekly limit stays stopped until a valid reading below 79%.
+GuardDecision decideSend(const SendFacts& f);
+
+// True when the reading is valid at `now`: not older than 600 s, not in the future by more than 60 s, and taken after
+// the start of the last send.
+bool readingFresh(const UsageReading& r, std::int64_t now, std::optional<std::int64_t> lastSendStartedAt);
+
+// Calls left for the preview: under the personal cap (nullopt: no cap) and under the proof share (nullopt: no proof run).
+struct CallsLeft {
+    std::optional<std::int64_t> personal;
+    std::optional<int> proof;
+};
+CallsLeft callsLeft(const CliRouteSettings& s, std::int64_t personalCallsStarted, const std::vector<ProofBudgetRow>& rows);
+
+}  // namespace mg::ai

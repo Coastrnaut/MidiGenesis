@@ -1559,3 +1559,10 @@ add_test(NAME core.note_identity_receipts COMMAND ${CMAKE_COMMAND} -DSELF_TEST=O
          "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/note_identity_receipts"
          -P "${PROJECT_SOURCE_DIR}/tests/core_standalone/note_identity_receipts.cmake")
 set_tests_properties(core.note_identity_receipts PROPERTIES PASS_REGULAR_EXPRESSION "note_identity_receipts self-test: OK" TIMEOUT 300)
+
+# MG-3588: Qt-free send guard of the studio's Claude Code CLI route and the append-only proof budget (every preset).
+mg_test_program(mg_core_tests cli_send_guard_check core_standalone/cli_send_guard_check.cpp)
+target_link_libraries(cli_send_guard_check PRIVATE mg_core)
+mg_apply_flags(cli_send_guard_check)
+add_test(NAME core.cli_send_guard COMMAND mg_core_tests cli_send_guard_check)
+set_tests_properties(core.cli_send_guard PROPERTIES PASS_REGULAR_EXPRESSION "cli_send_guard_check: OK")
