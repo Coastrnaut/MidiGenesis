@@ -9440,7 +9440,11 @@ std::vector<WireProbeResult> wireProbe(const QStringList& options, int sends, Wi
     ai::StructuredRequest req;
     req.model = model;
     req.system = "fake probe system text";
-    req.turns = {{"user", mode == WireProbeMode::LongPrompt ? std::string(220000, 'x') : std::string("fake probe request"), {}, {}}};
+    // LongPrompt: 220,000 characters of words (an upper estimate of 110,000 tokens). Words, not one unbroken run: a run longer
+    // than secretscan::kMaxRun is replaced by the minimisation before the size is checked (MG-1031).
+    std::string longText;
+    while (mode == WireProbeMode::LongPrompt && longText.size() < 220000) longText += "probe ";
+    req.turns = {{"user", mode == WireProbeMode::LongPrompt ? longText : std::string("fake probe request"), {}, {}}};
     req.maxTokens = a.num("max-tokens", 1024);
     const auto price = claudePrice(model);
     const double worst = price ? wireWorstUsd(*price, req) : 0.0;
