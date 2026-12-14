@@ -18,6 +18,14 @@ at each tick). The hash of that listing is the canonical hash. A command reads a
 its effective MG Chart source, and writes one row per song with the hashes, the verdict and, for a mismatch, the first
 place the two files differ. The delivered MIDI is only decoded for comparison; the build never reads it.
 
+## Clarifications
+
+### Session 2026-12-14
+
+- Q: How does the command signal a mismatch: by its exit code or in its result? → A: In its result, as the studio's other checks do: exit 0 with outcome `match` (every row matched) or `mismatch`; exit 3 when the manifest cannot be read, 4 when it is malformed, 7 for a holdout path or an existing output without `--overwrite`, 2 for usage errors.
+- Q: What happens when `--out` is not given? → A: Refused as a usage error (exit 2) before any song runs; the table is always a file.
+- Q: What happens when the output file already exists? → A: Refused (exit 7) unless `--overwrite` is given, so an earlier run's table is never replaced by accident.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Compare a rebuilt song with its delivered file (Priority: P1)
@@ -53,7 +61,7 @@ the rebuild to a temporary folder) gives two rows with match yes and totals 2 ma
 1. **Given** a manifest with N rows, **When** `studio chart parity <manifest> --out <table>` runs, **Then** the table has a header and N rows in manifest order with: song id, dialect, raw-reply hash, effective-source hash, delivered-MIDI hash, rebuilt canonical hash, delivered canonical hash, raw byte equality, match, first difference and cause.
 2. **Given** a row whose effective source does not build (a reader or builder stop), **When** the command runs, **Then** that row's match is no, its cause names the diagnostic code, and later rows still run.
 3. **Given** a row whose file is missing, **When** the command runs, **Then** that row's match is no with cause `missing_file` naming the column, and the run continues.
-4. **Given** a run finishes, **When** the result is printed, **Then** it gives the totals (rows, matched, mismatched, failed) and exits 0 only when every row matched.
+4. **Given** a run finishes, **When** the result is printed, **Then** it gives the totals (rows, matched, mismatched, failed) and the outcome `match` only when every row matched, `mismatch` otherwise.
 
 ---
 
@@ -80,8 +88,8 @@ the rebuild to a temporary folder) gives two rows with match yes and totals 2 ma
 - **FR-008**: `studio chart parity <manifest>` MUST read a tab-separated manifest with a header and the columns `id`, `dialect`, `raw_reply`, `effective_source`, `delivered_midi` (paths absolute or relative to the manifest's folder), and an optional `build_date` column for the funk credit date.
 - **FR-009**: The command MUST write the table named by `--out` with the columns `id`, `dialect`, `raw_reply_sha256`, `effective_source_sha256`, `delivered_midi_sha256`, `rebuilt_canonical_sha256`, `delivered_canonical_sha256`, `raw_bytes_equal`, `match`, `first_difference`, `cause`, one row per manifest row in manifest order.
 - **FR-010**: Every non-matching row MUST name a cause from the fixed list `canonical_differs`, `build_stopped:<code>`, `missing_file:<column>`, `delivered_unreadable`, `rebuilt_empty`; a row matches only when the canonical hashes are equal.
-- **FR-011**: The command MUST print totals (rows, matched, mismatched, failed) and exit 0 when all rows match and with the documented mismatch exit code otherwise; usage errors exit 2.
-- **FR-012**: The command MUST refuse any manifest, listed file or output path that names a holdout folder, before reading it.
+- **FR-011**: The command MUST report totals (rows, matched, mismatched, failed) and the outcome `match` or `mismatch` with exit 0; an unreadable manifest exits 3, a malformed manifest 4, usage errors (including a missing `--out`) 2.
+- **FR-012**: The command MUST refuse (exit 7) any manifest, listed file or output path that names a holdout folder, before reading it, and an existing output file unless `--overwrite` is given.
 - **FR-013**: Everything runs offline; no AI or provider call and no network.
 
 ### Key Entities
