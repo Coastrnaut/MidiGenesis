@@ -18,7 +18,7 @@ builds the suite, the record command and the protocol document.
 **Storage**: tests/fixtures/proof_d/cases/<case-id>/ (case.json, reply.txt, expected_request.txt); live run folder
 out/proof-d/<run-id>/ (gitignored); record docs/lab/engineering/reports/proof-d-record.md
 **Testing**: `gui.proof_d_cases` (offscreen; drives the verb panel and preview with the fake claude, 26 lines),
-`core.proof_d_cases` (Qt-free verb-layer half of the same cases, runs in the core suite), `cli.proof_d_record`
+`core.proof_d_cases` (Qt-free half: request bytes from the verb layer and reply.txt fed directly, no program start; runs in the core suite; the zero-call proof is the GUI half's), `cli.proof_d_record`
 (record command on a synthetic audit)
 **Target Platform**: Windows x64 of record
 **Project Type**: desktop app + CLI
