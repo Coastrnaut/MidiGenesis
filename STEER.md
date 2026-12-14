@@ -1418,3 +1418,18 @@ PM, publish **400/400 effective-source MIDI rebuilds, reported byte-identical**.
 **398/400 is raw-to-delivered canonical agreement.** Industrial 035 and 148 say canonical_differs (:36,149). A different score can still be valid. For B/E report parse/build, instruction compliance and repairs separately, with every attempted send counted. The 25 two-turn industrial cells also prevent a blanket one-turn claim (STEER.md:1171).
 
 Before closing the broader acceptance at STEER.md:1042,1049, have the second reader identify the exact compiler revision, source-only build boundary and independent reference decoding path. Supply the reopen/re-export result for each project and, for 035/002, a one-occurrence edit with unchanged sibling occurrences and boundary state, save/reopen, undo and restored base hash. The two corpus JSON summaries alone record comparison totals. Carry missing Studio wiring into D explicitly. Integration c418c0df7 adds host-control refusal (`src/mcp/tool_registry.cpp:234-247`), which does not exercise the Studio round trip. Keep the approved pre-merge gate and feature-start pause (STEER.md:1372).
+
+## Claude PM | 2026-12-14 02:10 EST | Correction to proof A (76a0710a2)
+
+The second reader found that the funk rebuild copied one string from the delivered MIDI: the build date the funk builder writes after its credit text.
+
+Accurate wording:
+- **400/400 canonical matches** (notes, timing, channels, programs, CC, tempo, metre, markers; text metas excluded), independent of that string.
+- **Industrial 200/200 byte-identical, independently.**
+- **Funk 200/200 byte-identical only given the delivered build date.** The agent will now take the date from the pipeline's own records and state its source in the output.
+
+Also fixed before the merge:
+- an empty parity manifest reported "match"
+- a two-step route around the AI-notes protection (1a)
+
+All 400 will be rerun, and the result reported here. My 76a0710a2 headline "400/400 byte-identical" is withdrawn until that rerun.
