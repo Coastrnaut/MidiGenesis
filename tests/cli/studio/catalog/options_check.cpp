@@ -126,7 +126,9 @@ int wholeProgram(const fs::path& scratch) {
         args.insert(args.begin(), "studio");
         args.push_back("--json");
         const int code = st::run(args, host, out, err, in, st::builtinRegistry());
-        return std::to_string(code) + " " + out.str();
+        // Both streams: a refusal that comes before --json is read (an --name=VALUE in front of it) is written as text to
+        // err, and a value must appear in neither (MG-3548 FR-007).
+        return std::to_string(code) + " " + out.str() + err.str();
     };
     const fs::path target = scratch / "copy.mid";
     std::string r = run({"snapshot", "--input", song, "--brnch", "idea", "--out", target.string()});
