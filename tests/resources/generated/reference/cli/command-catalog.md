@@ -18894,6 +18894,12 @@ Parameter schema:
     "overwrite": {
       "description": "replace an existing --out file",
       "type": "boolean"
+    },
+    "status": {
+      "description": "funk: the factory's status.tsv, read for each song's build date",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
     }
   },
   "type": "object"
@@ -18905,6 +18911,9 @@ Output schema (`result`):
 ```json
 {
   "properties": {
+    "build_date_from": {
+      "type": "object"
+    },
     "dialect": {
       "enum": [
         "industrial",

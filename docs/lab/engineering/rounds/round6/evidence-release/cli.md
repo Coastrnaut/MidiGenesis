@@ -1296,7 +1296,7 @@ write the MG Chart corpus manifest of one dialect from its delivered song folder
 
 - Side effect: read
 - Needs: base revision none
-- Answer fields: `dialect`, `manifest`, `rows`, `schema`, `skipped`, `written`
+- Answer fields: `build_date_from`, `dialect`, `manifest`, `rows`, `schema`, `skipped`, `written`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 7 refused
 
 ### studio chart corpus
