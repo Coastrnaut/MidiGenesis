@@ -1042,6 +1042,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `composePage` | control | Studio 2.0 shell, Create page beside the Compose with AI card | Compose | Both | Create tab or Ctrl+1 | 1 | MG-393 page; MG-394 Simple mode content; MG-596 the offline path |
 | `editPage` | control | Studio 2.0 shell, Edit workspace | Edit | Both | Edit tab or Ctrl+2 | 1 | MG-393 |
 | `editViews` | control | Studio 2.0 shell, Edit workspace | Edit | Both | Edit tab; Layered roll and Single-track roll tabs | 1 | MG-393 keeps the classic single-track roll and timeline |
+| `editViewsTabBar` | control | Studio 2.0 shell, Edit workspace | Edit | Both | Edit tab; the row of the Layered roll and Single-track roll tabs | 1 | MAC-R8-025: the tab row of `editViews`, at least as tall as the resize bar beside it |
 | `layeredRollArea` | control | Studio 2.0 shell, Edit workspace > Layered roll | Edit | Both | Edit tab (default editor) | 1 | MG-393 hosts `layeredPianoRoll` with `pianoKeyboard` |
 | `rollResizeBar` | control | Studio 2.0 shell, Edit workspace > Layered roll, right end of the editor tab row | Edit | Both | Edit tab, beside the editor tabs | 1 | MG-2495 resize the selected notes with clicks; hidden for the single-track roll |
 | `rollStartEarlier` | control | Studio 2.0 shell, Edit workspace > Layered roll, right end of the editor tab row | Edit | Both | Edit tab > select a note > Start, left arrow; also Alt+Ctrl+Left | 1 | MG-2495 start one grid step earlier |

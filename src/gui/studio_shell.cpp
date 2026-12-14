@@ -70,7 +70,9 @@
 #include <QMenu>
 #include <QMenuBar>
 #include <QPushButton>
+#include <QResizeEvent>
 #include <QSettings>
+#include <QShowEvent>
 #include <QSplitter>
 #include <QStackedWidget>
 #include <QStatusBar>
@@ -173,6 +175,62 @@ QDockWidget* shellDock(QMainWindow* w, QWidget* content, const QString& title, c
 CommandSource triggerSource() {
     return qobject_cast<QMenu*>(QApplication::activePopupWidget()) ? CommandSource::Menu : CommandSource::Shortcut;
 }
+
+// MG-2495 / MAC-R8-025: a corner widget of a QTabWidget is laid out in the tab row, and on macOS the style makes it one
+// pixel lower than the tab bar, which cut the resize bar's arrow buttons. After each layout the edit tabs check the corner
+// widget and, if it is lower than its minimum size, ask the tab bar for that much more height. Where the corner widget
+// fits already (Windows), nothing changes.
+class CornerFitTabBar final : public QTabBar {
+public:
+    using QTabBar::QTabBar;
+    void setAtLeast(int h) {
+        if (h <= atLeast_) return;
+        atLeast_ = h;
+        updateGeometry();
+    }
+    QSize sizeHint() const override {
+        QSize s = QTabBar::sizeHint();
+        s.setHeight(std::max(s.height(), atLeast_));
+        return s;
+    }
+    QSize minimumSizeHint() const override {
+        QSize s = QTabBar::minimumSizeHint();
+        s.setHeight(std::max(s.height(), atLeast_));
+        return s;
+    }
+
+private:
+    int atLeast_ = 0;
+};
+
+class EditTabs final : public QTabWidget {
+public:
+    explicit EditTabs(QWidget* parent) : QTabWidget(parent), bar_(new CornerFitTabBar(this)) {
+        bar_->setObjectName(QStringLiteral("editViewsTabBar"));
+        bar_->setDrawBase(false);  // as QTabWidget sets up its own tab bar
+        setTabBar(bar_);
+    }
+
+protected:
+    void resizeEvent(QResizeEvent* e) override {
+        QTabWidget::resizeEvent(e);
+        fitCorner();
+    }
+    void showEvent(QShowEvent* e) override {
+        QTabWidget::showEvent(e);
+        fitCorner();
+    }
+
+private:
+    void fitCorner() {
+        QWidget* corner = cornerWidget(Qt::TopRightCorner);
+        if (!corner || !corner->isVisible()) return;
+        const int missing = corner->minimumSizeHint().height() - corner->height();
+        if (missing > 0) bar_->setAtLeast(bar_->height() + missing);
+    }
+
+    CornerFitTabBar* bar_;
+};
 }  // namespace
 
 StudioShell::StudioShell(MainWindow* window) : QObject(window), w_(window) {
@@ -404,7 +462,7 @@ QWidget* StudioShell::buildEditPage(QWidget* legacyEditors) {
     page->setObjectName(QStringLiteral("editPage"));
     auto* lay = new QVBoxLayout(page);
     lay->setContentsMargins(0, 0, 0, 0);
-    editViews_ = new QTabWidget(page);
+    editViews_ = new EditTabs(page);
     editViews_->setObjectName(QStringLiteral("editViews"));
     editViews_->setAccessibleName(tr("Editors"));
     // Layered roll (MG-407..MG-425) with its piano keyboard; one view over the document, edits as one undo step each.
