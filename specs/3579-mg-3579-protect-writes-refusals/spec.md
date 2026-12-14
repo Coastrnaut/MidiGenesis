@@ -22,6 +22,7 @@ Answered with documented, reversible defaults (BUILD-1000 run).
 
 - Q: What counts as "disconnect" without a provider? → A: The AI's part ends after it made a proposal and before anyone approved it (the candidate store or proposal is left behind). Nothing reaches the song: the song is unchanged, the candidate stays unapproved, and a store rebuilt from the saved record still needs the person's approval on an unchanged song.
 - Q: What counts as "autonomous resume"? → A: A resumed run tries to apply what it staged before. It is refused when the song moved on (`candidate.stale`) or the candidate was already applied (`candidate.applied`). Autonomy's draft-branch rule (no self-promotion) is unchanged and tested elsewhere.
+- Q: How is a stale variant tested without the studio? → A: The variant's adoption proposal (edit::adoptVariant on the song as it was) is kept as a candidate; the song is then hand-edited; approving the candidate against the edited song and its new token is `candidate.stale`. The studio's own refusal (`variant.stale`) is tested in test_studio (MG-3576).
 - Q: Are GUI tests part of this suite? → A: No. The suite is Qt-free, so it also runs in the core-only presets; the GUI cases are in test_studio (MG-3575, MG-3576).
 - Q: One case per refusal or more? → A: At least one named case per refusal, eight in all; each prints its name when it fails.
 
@@ -37,7 +38,7 @@ A maintainer changes the edit or candidate code; the suite names the refusal tha
 
 1. **Given** a result that changes a note outside the scope, **When** it is checked as a scoped change, **Then** it is refused (`regen.outside_scope`).
 2. **Given** a generate-class tool registered as a project write, **When** the write classes are checked, **Then** it is named.
-3. **Given** variations made before a hand edit, **When** a variant is adopted against the edited song's token, **Then** the candidate route refuses it (`candidate.stale`), and a variant of another song is refused (`variant.other_song`).
+3. **Given** variations made before a hand edit, **When** the variant's kept adoption is approved on the edited song, **Then** it is refused (`candidate.stale`), and a variant of another song is refused (`variant.other_song`).
 4. **Given** a candidate whose result no longer matches its record, **When** it is approved, **Then** `candidate.altered`.
 5. **Given** a theme shared by two tracks, **When** one cell's clone gets a new motif, **Then** every other consumer's notes are unchanged.
 6. **Given** a note that starts before the selection and sounds into it, **When** the selection is regenerated, **Then** the note is kept.
