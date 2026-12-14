@@ -8,13 +8,13 @@ Each seeded instance scores the first diagnostic of its seeded code: Q1 register
 offending text, Q4 non-empty hint. Rates are `rate [Wilson 95% low, high] (hits/scored)`; `-` = not scored. Errors only in the
 primary tables; warnings and notes are listed apart.
 
-Instances: 3575 hand-written seed variants, 30 MG-726 invalid-mode cases.
+Instances: 3725 hand-written seed variants, 30 MG-726 invalid-mode cases.
 
 ## All errors
 
 | Q1 code | Q2 locator | Q3 names offending text | Q4 hint |
 |---|---|---|---|
-| 1.000 [0.999, 1.000] (3000/3000) | 0.991 [0.987, 0.994] (2900/2925) | 0.854 [0.838, 0.869] (1726/2020) | 0.767 [0.751, 0.781] (2300/3000) |
+| 1.000 [0.999, 1.000] (3025/3025) | 0.992 [0.988, 0.994] (2925/2950) | 0.856 [0.840, 0.871] (1751/2045) | 0.769 [0.753, 0.783] (2325/3025) |
 
 ## Errors per stage
 
@@ -28,7 +28,7 @@ Instances: 3575 hand-written seed variants, 30 MG-726 invalid-mode cases.
 | limit | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | - | - | 1.000 [0.867, 1.000] (25/25) |
 | lint | 100 | 100 | 1.000 [0.963, 1.000] (100/100) | 1.000 [0.963, 1.000] (100/100) | 1.000 [0.951, 1.000] (75/75) | 1.000 [0.963, 1.000] (100/100) |
 | migrate | 100 | 100 | 1.000 [0.963, 1.000] (100/100) | 1.000 [0.963, 1.000] (100/100) | 1.000 [0.929, 1.000] (50/50) | 1.000 [0.963, 1.000] (100/100) |
-| motif | 200 | 200 | 1.000 [0.981, 1.000] (200/200) | 0.875 [0.822, 0.914] (175/200) | 1.000 [0.970, 1.000] (125/125) | 1.000 [0.981, 1.000] (200/200) |
+| motif | 225 | 225 | 1.000 [0.983, 1.000] (225/225) | 0.889 [0.841, 0.924] (200/225) | 1.000 [0.975, 1.000] (150/150) | 1.000 [0.983, 1.000] (225/225) |
 | parse | 470 | 465 | 1.000 [0.992, 1.000] (465/465) | 1.000 [0.992, 1.000] (465/465) | 0.952 [0.926, 0.969] (376/395) | 1.000 [0.992, 1.000] (465/465) |
 | patch | 125 | 125 | 1.000 [0.970, 1.000] (125/125) | 1.000 [0.970, 1.000] (125/125) | 1.000 [0.951, 1.000] (75/75) | 1.000 [0.970, 1.000] (125/125) |
 | schema | 400 | 400 | 1.000 [0.990, 1.000] (400/400) | 1.000 [0.990, 1.000] (375/375) | 1.000 [0.987, 1.000] (300/300) | 0.562 [0.514, 0.610] (225/400) |
@@ -90,6 +90,7 @@ Instances: 3575 hand-written seed variants, 30 MG-726 invalid-mode cases.
 | `mgl.motif.fragment_range` | motif | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) |
 | `mgl.motif.range` | motif | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) |
 | `mgl.motif.too_deep` | motif | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 0.000 [0.000, 0.133] (0/25) | - | 1.000 [0.867, 1.000] (25/25) |
+| `mgl.motif.upbeat` | motif | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) |
 | `mgl.parse.bad_beat` | parse | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) |
 | `mgl.parse.bad_chord` | parse | 30 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.839, 1.000] (20/20) | 1.000 [0.867, 1.000] (25/25) |
 | `mgl.parse.bad_duration` | parse | 30 | 30 | 1.000 [0.886, 1.000] (30/30) | 1.000 [0.886, 1.000] (30/30) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.886, 1.000] (30/30) |
@@ -177,13 +178,18 @@ Instances: 3575 hand-written seed variants, 30 MG-726 invalid-mode cases.
 | `mgl.arr.instrument_role` | arrangement | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) |
 | `mgl.arr.too_many_tracks` | arrangement | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 0.000 [0.000, 0.133] (0/25) | 0.000 [0.000, 0.133] (0/25) | 1.000 [0.867, 1.000] (25/25) |
 | `mgl.compile.density_strong_beats` | compile | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) |
+| `mgl.compile.drum_map` | compile | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | - | 1.000 [0.867, 1.000] (25/25) |
 | `mgl.compile.empty_track` | compile | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) |
 | `mgl.compile.engine_fallback` | compile | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) |
+| `mgl.compile.max_leap` | compile | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | - | 1.000 [0.867, 1.000] (25/25) |
 | `mgl.compile.no_sections` | compile | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | - | - | 1.000 [0.867, 1.000] (25/25) |
 | `mgl.compile.pickup_empty` | compile | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | - | 1.000 [0.867, 1.000] (25/25) |
 | `mgl.compile.theme_loop` | compile | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 0.000 [0.000, 0.133] (0/25) | - | 1.000 [0.867, 1.000] (25/25) |
 | `mgl.compile.unrealized` | compile | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | - | 0.000 [0.000, 0.133] (0/25) |
+| `mgl.compile.upbeat_silent` | compile | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | - | 1.000 [0.867, 1.000] (25/25) |
+| `mgl.compile.voicing_heard` | compile | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 0.000 [0.000, 0.133] (0/25) | - | 0.000 [0.000, 0.133] (0/25) |
 | `mgl.fmt.comments_dropped` | format | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | - | - | 1.000 [0.867, 1.000] (25/25) |
+| `mgl.motif.out_of_key` | motif | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | - | 1.000 [0.867, 1.000] (25/25) |
 | `mgl.patch.boundary_note` | patch | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 0.000 [0.000, 0.133] (0/25) | - | 1.000 [0.867, 1.000] (25/25) |
 | `mgl.sem.density_mode_unused` | semantic | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 0.000 [0.000, 0.133] (0/25) | - | 1.000 [0.867, 1.000] (25/25) |
 | `mgl.sem.param_truncated` | semantic | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) |
@@ -194,6 +200,11 @@ Instances: 3575 hand-written seed variants, 30 MG-726 invalid-mode cases.
 | code | stage | note |
 |---|---|---|
 | `mgl.beat` | value | internal value-parse result; every caller wraps it in a stage code (bad_beat, bad_duration, bad_pitch, schema.*) |
+| `mgl.clone.not_used` | clone | raised by the clone-a-theme-for-one-cell call (MG-3577), not by plan input; protect_writes_check covers it |
+| `mgl.clone.unknown_section` | clone | raised by the clone-a-theme-for-one-cell call (MG-3577), not by plan input; protect_writes_check covers it |
+| `mgl.clone.unknown_theme` | clone | raised by the clone-a-theme-for-one-cell call (MG-3577), not by plan input; protect_writes_check covers it |
+| `mgl.clone.unknown_track` | clone | raised by the clone-a-theme-for-one-cell call (MG-3577), not by plan input; protect_writes_check covers it |
+| `mgl.clone.via_phrase` | clone | raised by the clone-a-theme-for-one-cell call (MG-3577), not by plan input; protect_writes_check covers it |
 | `mgl.compile.clipped` | compile | defensive: the engine registry already confines engine output to the requested bars (MG-051), so no shipped engine reaches it |
 | `mgl.compile.development_fold` | compile | only with CompileOptions::developmentFoldDiagnostics (MG-1071); the census compiles with the default options |
 | `mgl.compile.engine_failed` | compile | needs an engine that fails at run time; no shipped engine fails on a validated plan |
@@ -276,6 +287,7 @@ Instances: 3575 hand-written seed variants, 30 MG-726 invalid-mode cases.
 | `mgl.tx.unknown_section` | transaction | needs a workspace project to apply the transaction against; the census only loads transaction JSON |
 | `mgl.tx.unknown_theme` | transaction | needs a workspace project to apply the transaction against; the census only loads transaction JSON |
 | `mgl.tx.unknown_track` | transaction | needs a workspace project to apply the transaction against; the census only loads transaction JSON |
+| `mgl.tx.voicing_region` | transaction | needs a workspace project to apply the transaction against; the census only loads transaction JSON |
 
 ## Seeded codes reached fewer than 25 times
 
