@@ -20,9 +20,9 @@ compiled, not run.
 | MUST, each half | Where in the test |
 |---|---|
 | FR-001 offered for a duplicate / for nothing else | T: row 3 / nothing selected, row 2 |
-| FR-002 unused seed / tracks of the job / engine and limits of the window | T: seeds 5, 6 to 8, 0, 102 / missing, T009 / missing, T009 |
+| FR-002 unused seed / tracks of the job / engine and limits of the window | T: seeds 5, 6 to 8, 0, 102 / written (T009) / written (T009) |
 | FR-003 requested, stored, counted like Generate | T: one job with one stored variant in the same list, made by the same generator |
-| FR-004 different / the same, as which / not comparable | T "gave a different variant" / T "variant 1 of job 1" / missing, T010 |
+| FR-004 different / the same, as which / not comparable | T "gave a different variant" / T "variant 1 of job 1" / written (T010) |
 | FR-005 goes on / three at most / says so / not offered again | T: seeds 6, 7, 8 / the text / the button and the call |
 | FR-006 one request with a provider | T: seeds {102} |
 | FR-007 not when Generate is not / not while a job runs | T: consent denied, read-only / T: after the click |
@@ -30,3 +30,5 @@ compiled, not run.
 | FR-009 keyboard / name and description | N |
 
 Two tasks added (T009, T010).
+
+Compiled on 2026-12-14 (build of cd4aae52f, exit 0): the tasks above are written and compiled, not run. Nothing missing.
