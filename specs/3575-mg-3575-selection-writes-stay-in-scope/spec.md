@@ -28,6 +28,7 @@ Answered with documented, reversible defaults (BUILD-1000 run, no owner question
 - Q: What if a result still changes something outside the selection? → A: It is refused with `regen.outside_scope` and the location, and nothing is proposed.
 - Q: How does the person accept or discard? → A: Two commands in the Generate menu: "Accept selection proposal" and "Discard selection proposal". A new proposal replaces a pending one (the old one is discarded).
 - Q: What if the song changed after the proposal was made? → A: Accept refuses with `selection.stale` ("the song changed after this proposal was made; nothing was changed. Make a new proposal."), and the proposal is dropped.
+- Q: What does undo after an accept restore? → A: Exactly the song the proposal was made on; accept is one undo step.
 - Q: Locks? → A: Locked tracks are refused before anything is made (`ui.locked`), as today. Locked notes, region locks and locked sections are kept by the scope check; accept rechecks them through the song's approval path.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -87,7 +88,7 @@ A musician runs an enabled extension into a selected range that already has note
 - **FR-003**: The proposal MUST name the selected range and the bar range the engine read.
 - **FR-004**: Generate with extension MUST NOT change the song; it MUST make a proposal on a copy that keeps every existing note and adds the extension's notes that start in the selection, clipped to its end and passed through the collision rule.
 - **FR-005**: Any proposed change outside the selection, or of protected material, MUST be refused with `regen.outside_scope` or `regen.lock_violation`, and nothing proposed.
-- **FR-006**: Accepting MUST write the proposal as one step through the song's approval path with the base it was made on; a changed song MUST be refused with `selection.stale` and the song left unchanged.
+- **FR-006**: Accepting MUST write the proposal as one step through the song's approval path with the base it was made on; a changed song MUST be refused with `selection.stale` and the song left unchanged. Undo after an accept MUST restore exactly the song the proposal was made on.
 - **FR-007**: Discarding MUST leave the song unchanged; a new proposal MUST replace a pending one.
 - **FR-008**: Direct note editing by the person MUST be unchanged.
 - **FR-009**: The helpers that build the proposals MUST be free of the user-interface library, so the command line and tests can use them.
