@@ -36,7 +36,7 @@ struct KnownNumbers {
 
 // The number in the merged song for each item of `incoming` that needs a different one. An item of the common version gets the number
 // that it has in the current song; a new item keeps its number if it is free or if the current song has the same item, otherwise it
-// gets `next`, which counts on. In a song that remembers numbers, a number that was given before is not free.
+// gets `next`, which counts on. A number that the song has given before is not free.
 ItemNumbers numbersForMerge(const Composition& base, const Composition& current, const Composition& incoming, const KnownNumbers& known,
                             StableId& next);
 

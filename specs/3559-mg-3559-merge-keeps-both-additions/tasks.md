@@ -62,5 +62,5 @@ Done: T001 to T019; the tests are written and compiled, not run. Next: converge,
 
 ## Phase 7: Convergence of amendment 001
 
-- [ ] T023 Test, then code: a track that was left out of a merge and kept its number does not lose it to a third version
+- [x] T023 Test, then code: a track that was left out of a merge and kept its number does not lose it to a third version
   (`checkLeftOutTrackThenThirdVersion`, `src/workspace/merge_numbers.cpp`) per FR-008 and A-003 (partial)

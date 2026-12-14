@@ -168,11 +168,9 @@ ItemNumbers numbersForMerge(const Composition& base, const Composition& current,
     }
 
     // New tracks that keep their number: it is free, or the current song has the very same track.
-    const bool remembers = !rememberedNumbers(current).empty();
     const auto isNew = [&](StableId id) { return commonByNumber.count(id) == 0 && takenBefore.count(id) == 0; };
-    const auto taken = [&](StableId id) {
-        return commonHere.count(id) || takenHere.count(id) || notesHere.count(id) || trackOf(current, id) || (remembers && id < current.nextId);
-    };
+    // A number that the song has given before is not free, also when nothing has it now: it can belong to something that was left out.
+    const auto taken = [&](StableId id) { return id < current.nextId || commonHere.count(id) || notesHere.count(id) || trackOf(current, id); };
     std::set<StableId> sameTracks;
     for (const Track& t : incoming.tracks) {
         const Track* here = trackOf(current, t.id);

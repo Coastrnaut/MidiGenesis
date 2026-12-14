@@ -50,3 +50,9 @@ written, not run; the run is deferred to the final test run (T020).
 
 Findings for later: no command can answer a merge question; region locks and motifs of the other version are not merged; without plans,
 the engine record of a track that only the other version added does not come along.
+
+## Convergence of amendment 001 (2026-12-13)
+
+A-001 to A-004 and FR-001 to FR-009 read against the real code. One finding, closed: a left-out track that kept its number had no entry,
+and a third version could take the number (T023). Now a number that the song has given before is never free. The contract and the
+amendment say so. Everything compiles without warnings; tests written, not run.
