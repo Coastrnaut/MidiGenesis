@@ -5,6 +5,8 @@
 #include "commands.h"
 #include "mgid.h"
 
+#include "archive.h"
+
 #include "canon.h"
 #include "clock.h"
 #include "output.h"
@@ -284,6 +286,11 @@ std::string waiverProblem(const Paths& P, const Value& m, const fs::path& manife
 int cmdRecord(const Paths& P, const RecordArgs& a) {
     LoadedLedger L = loadLedger(P.ledger);
     Value& f = findFeature(L.doc, a.id);
+    if (isArchivedRow(f)) {  // owner decision 97
+        printLine("REFUSED " + a.id + ": archived pass row; a passed feature is not recorded again (restore the full "
+                  "row with `mg_ledger restore " + a.id + "` and reopen it, or use a new MG id)");
+        return 1;
+    }
     std::string err;
     std::optional<Value> mo = readJson(pathFromUtf8(a.manifest), a.manifest, err, true);
     if (!mo) throw PythonError("cannot read the manifest: " + err);
@@ -371,6 +378,20 @@ int cmdSet(const Paths& P, const SetArgs& a) {
     LoadedLedger L = loadLedger(P.ledger);
     Value& f = findFeature(L.doc, a.id);
     if (!STATES.count(a.state)) throw PythonError("invalid state " + a.state);
+    if (isArchivedRow(f)) {
+        // owner decision 97: reopening an archived row restores its full row from archived_from first; any other change
+        // to it is refused (the stub stays as verified)
+        if (a.state == "pass" || strip(a.reopenOwner.value_or("")).empty()) {
+            printLine("REFUSED " + a.id + ": archived pass row; only a reopen (--reopen-owner \"<reason>\") restores and "
+                      "changes it");
+            return 1;
+        }
+        if (std::string why = restoreArchivedRow(P.root, L.doc, a.id); !why.empty()) {
+            printLine("REFUSED " + a.id + ": cannot restore the full row: " + why);
+            return 1;
+        }
+        printLine(a.id + ": full row restored from archived_from");
+    }
     Value old = pyItem(f, "state");
     if (pyEq(old, Value::str("pass")) && a.state != "pass") {
         std::string reason = strip(a.reopenOwner.value_or(""));
@@ -474,6 +495,10 @@ int cmdWording(const Paths& P, const WordingArgs& a) {
     Value& f = findFeature(L.doc, a.id);
     const std::string note = strip(a.note);
     if (note.empty()) throw PythonError("wording: --note must not be empty");
+    if (isArchivedRow(f)) {  // owner decision 97: an archived row has no spec folder to compare
+        printLine("REFUSED " + a.id + ": archived pass row; its spec is read at its source_revision, not edited");
+        return 1;
+    }
     const Value* rev = pyGet(f, "source_revision");
     const Value* spv = pyGet(f, "spec_path");
     if (!truthyOpt(rev)) {
@@ -602,6 +627,7 @@ std::vector<PremergeFinding> premergeFrozenFindings(const fs::path& root, const 
     std::vector<RepathItem> repathItems;
     for (const Value& f : pyIter(pyItem(led, "features"))) {
         if (!isStr(pyGet(f, "state"), "pass")) continue;
+        if (isArchivedRow(f)) continue;  // owner decision 97: no spec folder to freeze; read at its revision
         if (!all && fnum(&pyItem(f, "id")) < frm) continue;
         const Value& id = pyItem(f, "id");
         const Value* spv = pyGet(f, "spec_path");
