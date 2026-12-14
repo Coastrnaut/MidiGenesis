@@ -75,7 +75,7 @@ Then start Claude Code in the repository and paste the one-shot prompt below. Th
 You are the lead agent for MidiGenesis (native Windows x64, C++20, MSVC, CMake presets, Qt 6 Widgets). Read CLAUDE.md,
 .specify/memory/constitution.md, .autonomy/ledger.json (current, next_action, every feature not in state pass), the
 newest checkpoint under .autonomy/checkpoints/, docs/lab/engineering/rounds/round4/handoff.md, docs/lab/engineering/rounds/round4/round4-plan.md,
-docs/lab/engineering/release/release-readiness.md and docs/lab/engineering/release/final-reconciliation.md. Round 4 (MG-582..MG-610 plus MG-611) is the
+tests/resources/generated/engineering/release/release-readiness.md and docs/lab/engineering/release/final-reconciliation.md. Round 4 (MG-582..MG-610 plus MG-611) is the
 active scope. Do not re-append ledger entries or rewrite historical records.
 
 1. Round 4 is complete apart from owner-only checks. Run the resume commands; if any Round 4 record is not pass,
@@ -158,7 +158,7 @@ no musical-quality claim. The spend ledger `.autonomy/evidence/real-runs-2026120
 | Accessibility | Narrator, high-contrast and Axe.Windows checks of the Round 4 surfaces are owner-pending; contrast on the custom-drawn Edit and Arrange pages and stylesheet-only colours is not measured. | `docs/lab/engineering/rounds/round4/accessibility-gate.md` |
 | Screenshots | Native screenshots were re-captured (MG-609); their visual review is owner-only. | `.autonomy/evidence/MG-609/native-20261203T030258Z/README.md` |
 | Hosted CI | `test_local_detect` and `test_real_validation_connect` fail only on the hosted runner (Qt 6.8.3); cause not yet named. | `.github/workflows/windows-ci.yml` |
-| Performance and CI | Round 3 performance misses and the hosted CI verdict keep the engineering verdict no-go. | `docs/lab/engineering/release/release-readiness.md` |
+| Performance and CI | Round 3 performance misses and the hosted CI verdict keep the engineering verdict no-go. | `tests/resources/generated/engineering/release/release-readiness.md` |
 | Owner validation | Clean VM, devices, GPU console, speakers, Narrator and listening are owner-only and not performed; automation is not user research. | `docs/lab/owner/owner-validation.md` |
 
 ## Future backlog

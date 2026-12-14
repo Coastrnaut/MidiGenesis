@@ -82,6 +82,17 @@ _lg_run("${L}" ${PE} MG_LEDGER_TEST_FAULT=before-plan -- allocate --apply --name
 _lg_check("crash before the plan's replace exit 3" "rc EQUAL 3")
 _hash(_s1)
 _lg_check("crash before the plan's replace leaves ledger and plan whole" "\"${_s1}\" STREQUAL \"${_s0}\"")
+# The crash comes after the new plan was written beside the old one (the check runs before every replace attempt), so
+# the only trace is that one temporary file, holding the new entry; it is removed here so later cases start clean.
+file(GLOB _tmp "${SCRATCH}/*.tmp")
+list(LENGTH _tmp _ntmp)
+_lg_check("crash before the plan's replace leaves only one temporary file" "_ntmp EQUAL 1")
+if(_ntmp EQUAL 1)
+    file(READ "${_tmp}" _tt)
+    string(FIND "${_tt}" "Early crash" _tpos)
+    _lg_check("crash before the plan's replace: the temporary file is the new plan" "NOT _tpos EQUAL -1")
+endif()
+file(REMOVE ${_tmp})
 
 # ---------------------------------------------------------------- a writer that ignores the lock, seen just before the replace
 set(OTHER "${SCRATCH}/other.json")

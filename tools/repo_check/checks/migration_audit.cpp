@@ -865,12 +865,15 @@ Value sortedList(const Value& v) {
 // it is left out before notes are compared with the manifest or the id map. Likewise an "amendment note: ..." entry
 // (lead decision 2026-12-07, reversible): `mg_ledger lint` requires an amendment added after the gate to be named in
 // the ledger notes (AMENDMENT-UNREFERENCED), and that note is ledger history too (first case: MG-663 amendments/001.md
-// for the paper archive move).
+// for the paper archive move). A "Path note <date>: ..." entry is ledger history as well: the lead records there where a
+// file named in the plan text moved to (first case 2026-12-12: scripts/owner -> cmake/owner on MG-865, MG-868, MG-869);
+// the plan text itself is unchanged.
 Value planNotes(const Value& v) {
     if (v.kind != Value::Kind::Array) return v;
     Value o{Value::Kind::Array};
     for (const auto& n : v.arr)
-        if (!(n.isString() && (n.text.rfind("owner reopen ", 0) == 0 || n.text.rfind("amendment note: ", 0) == 0)))
+        if (!(n.isString() && (n.text.rfind("owner reopen ", 0) == 0 || n.text.rfind("amendment note: ", 0) == 0 ||
+                               n.text.rfind("Path note ", 0) == 0)))
             o.arr.push_back(n);
     return o;
 }
