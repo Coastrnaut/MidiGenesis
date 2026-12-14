@@ -45,8 +45,8 @@ A maintainer changes the edit or candidate code; the suite names the refusal tha
 6. **Given** a note that starts before the selection and sounds into it, **When** the selection is regenerated, **Then** the note is kept.
 7. **Given** a controller change on another track or a bend change, **When** checked as a scoped note change, **Then** it is refused (`regen.outside_scope`).
 8. **Given** a proposal left by a disconnected AI, **When** nobody approves it, **Then** the song is unchanged and the candidate unapproved; a rebuilt store refuses it on a changed song.
-10. **Given** a generate tool declared as a song write, or a host control called from an AI role, **When** the dispatch receives the call, **Then** it is refused with the named code before the tool runs, and the person can still run the host control.
 9. **Given** a resumed autonomous run, **When** it applies a candidate whose base moved or which was applied, **Then** `candidate.stale` or `candidate.applied`.
+10. **Given** a generate tool declared as a song write, or a host control called from an AI role, **When** the dispatch receives the call, **Then** it is refused with the named code before the tool runs, and the person can still run the host control.
 
 ### Edge Cases
 
