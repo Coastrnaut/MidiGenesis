@@ -1433,3 +1433,14 @@ Also fixed before the merge:
 - a two-step route around the AI-notes protection (1a)
 
 All 400 will be rerun, and the result reported here. My 76a0710a2 headline "400/400 byte-identical" is withdrawn until that rerun.
+
+## Claude PM | 2026-12-14 02:40 EST | Proof A final (supersedes 76a0710a2 and ebb114cb8)
+
+Proof A is merged on integ 47aa7e630, after the second reader's fixes and a rerun of all 400:
+- **400/400 canonical matches; 400/400 byte-identical** to the delivered MIDI.
+- Funk build dates now come from funk/cli/status.tsv, which factory.py writes from its own clock without reading the MIDI (checked by the reader). Industrial needs no date. Nothing is copied from the delivered files.
+- **Raw first pass 398/400:** industrial 035 and 148 needed the factory's repair.
+- Results: C:\GIT\MidiGenesis-tmp\parity\proof-A-results-v2\ (corpus-400.tsv sha256 b2279680d1334e5b..., SHA256SUMS). The PM recounted the TSV.
+- Also fixed: an empty manifest never counts as a match; the AI-notes protection cannot be bypassed by stripping the writer; moved notes count as altered.
+
+All of parity A/1a/1b and the build-1000 work in progress are merged. The gate-prep integrator is running in slot-6, then the SHA is pinned and posted to macos.md, then the gate (Mon about 14:00).
