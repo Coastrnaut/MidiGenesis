@@ -137,7 +137,8 @@ records.
   model, the latest 5-hour and weekly usage readings with their read times, and the calls left under the project's cap,
   and MUST send only on the person's explicit Send.
 - **FR-005**: The usage guard MUST pause a send when the 5-hour reading is at or above the configured pause limit
-  (default 95%; a lower value may be configured, a higher one is refused at configuration), MUST stop the route when the
+  (default 95%; a lower value may be configured, a higher one is refused at configuration with
+  `cli.settings.pause_limit`), MUST stop the route when the
   weekly reading is at or above 79%, and MUST refuse when either reading is missing or older than 10 minutes. Codes:
   `cli.usage.five_hour_pause`, `cli.usage.weekly_stop`, `cli.usage.unknown`.
 - **FR-006**: The route MUST refuse to start when any API-key variable is set (the existing MG-1209 preflight,
@@ -184,7 +185,9 @@ records.
   usage or at the call cap, across the feature's refusal tests.
 - **SC-002**: 100% of started attempts have a call record with all FR-009 fields and no secret value.
 - **SC-003**: 0 command lines with `--bare`; 100% carry the isolation flags.
-- **SC-004**: The existing API, local and offline provider tests pass unchanged (0 changed goldens).
+- **SC-004**: The existing API, local and offline provider tests pass unchanged (0 changed goldens): at least
+  `core.provider_routing`, `core.offline_fallback`, `core.consent_policy_table`, `core.claude_connect`,
+  `core.connection_status` and the existing Claude Code CLI provider tests.
 - **SC-005**: A person can see the outbound text and both usage readings before every send (checked on 100% of sends in
   the proof D captured cases).
 
