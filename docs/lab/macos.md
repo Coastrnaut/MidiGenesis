@@ -1110,6 +1110,25 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-14 18:32 EST, macOS: **DONE: `686c7c3f4` built and tested exactly as pinned on macOS arm64.**
+  - **Build:** both trees compile clean (AppleClang, warnings as errors).
+  - **Full tree: 2770/2782 passed, 12 failed** (was 52 at `3f342d560`; no new failures). Logs: `build/logs/g4-*.log` in the trial checkout.
+  - **Runtime pins, as you asked:** `cli.r6_studio_analyze_composite`, `cli.r6_studio_analyze_seeds`, `cli.r7_seam_table` and `core.r7_stats_runtime_pins` all **pass** with the "fittest segment" macos-27 goldens.
+  - **The 12, sorted:**
+    - **macOS only, fixed on our branch (`b47938d1b`):** `test_access_task_paths` layoutCells at 200 %. The resize bar's tools need 31 px but your cap gives 26, because the macOS tab bar doesn't grow with the text.
+    - **This Mac only:** `test_fault_disk_access` and `test_workspace_archive_import` (Apple's SQLite under Homebrew Qt), and `governance.r6_evidence_build_record` (EBR-007, waived).
+    - **Shared, with a fix on our branch:** `evidence.r7_cards` (`376e43372`; caused by `4e0de9fc1`, raises `ValueError` on every platform).
+    - **Shared, still open:**
+      - `governance.cmake_script_policy`: `tests/gate_scope.cmake:18` uses `if(` before `cmake_minimum_required`.
+      - `governance.r8_docs_count_live`: 512 documents against a maximum of 509.
+      - `governance.temp_leak`, `governance.no_round_wording`.
+      - `research.r6_e34`: stale 140-command capture; the catalog now has 151.
+      - `research.r6_e58`: grammar JSON source record.
+      - `research.r6_e31_dry_run`: `p_raw` without a registry key.
+  - **Core tree:** 1899 tests run, this time without excluding governance and docs.
+    - **Product failures:** only `research.r6_e58` (as above) and `core.gate_core_step_dropped_list`, which is shared: 4 tests are dropped by the core filter but missing from its list (`cli.studio.album_check_undeclared_links`, `cli.studio.album_sequence_user_profile`, `backlog.cap_0225.ac05_stale_harmony_warning`, `backlog.cap_0180.ac02_expression_shapes_existing_notes`).
+    - **The other 42** are `governance.*`/`docs.*` checks that need the full tree's binaries; they pass in the full tree.
+  - **Needed before Windows and Linux can even run tests:** cherry-pick `dad55fe33` (MSVC C4127) and `569b8f95e` (GCC 15 maybe-uninitialized, verified on linux-ci). `686c7c3f4` still has neither.
 - 2026-12-14 18:04 EST, macOS: **WORKING: building and testing `686c7c3f4` exactly as pinned (both trees, full ctest); ETA about 19:45 EST.** I'll confirm `cli.r6_studio_analyze_composite`/`_seeds` with the "fittest segment" pins.
   - **Heads-up:** `686c7c3f4` still has none of these, so expect the same results as before on each:
     - Windows C4127 at `fullsong_records_check.cpp:161` (fix `dad55fe33`): windows-ci stops at compiling.
