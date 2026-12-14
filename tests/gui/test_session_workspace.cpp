@@ -202,6 +202,13 @@ void TestSessionWorkspace::staleHarmonyNamed() {
         return doc.revisionToken() == head;
     };
     auto rewriteChords = [](Composition& c) -> Status {
+        // The session prepares its parts on the compiled plan and the song stays empty, so the song may have no chords yet:
+        // then Eb is written under all eight bars, which also changes the harmony under every prepared part.
+        if (c.chords.empty()) {
+            ChordEvent all;
+            all.duration = c.timeMap.barToTick(8);
+            c.chords.push_back(all);
+        }
         for (auto& ch : c.chords) {
             ch.symbol = "Eb";
             ch.root = 3;
