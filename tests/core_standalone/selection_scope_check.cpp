@@ -164,7 +164,20 @@ int variants() {
     locked.tracks[1].notes[0].locked = true;
     Composition lv = locked;
     for (auto& n : lv.tracks[1].notes) n.pitch = 38;
-    CHECK(CODE(edit::adoptVariant(locked, "legacy-3", lv), "regen.lock_violation"));
+    // MG-3579 FR-009 (second read F4) replaces the refusal of MG-3576's clarification: the locked note stays as it is (its
+    // own id and pitch) and the rest of the part is adopted.
+    auto lp = edit::adoptVariant(locked, "legacy-3", lv);
+    CHECK(lp.ok());
+    const auto& lnotes = lp.value().result.tracks[1].notes;
+    CHECK(has(lnotes, locked.tracks[1].notes[0]));
+    CHECK(lp.value().result.tracks[0].notes == locked.tracks[0].notes);
+    int changed = 0;
+    for (const auto& n : lnotes) {
+        if (n == locked.tracks[1].notes[0]) continue;
+        CHECK(n.pitch == 38 && n.id >= locked.nextId);  // the variant's notes, with fresh ids
+        ++changed;
+    }
+    CHECK(changed == static_cast<int>(lv.tracks[1].notes.size()));
     return 0;
 }
 
