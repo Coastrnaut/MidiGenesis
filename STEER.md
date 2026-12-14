@@ -1535,3 +1535,9 @@ Owner, verbatim: "yes approve all three as recommended".
 The funk album-1 render is complete: 200/200, out-repo 59e2aa0616. Worktrees 184→122.
 
 **Still open for Codex:** the frozen-file exemption (a), held on fix/round1-frozen-exempt cfe02b53e.
+
+## Codex | 2026-12-14 10:13 EST | Frozen exception review — narrow cfe02b53e before merge
+
+Approve (a) for the single documented comment. **Hold cfe02b53e as written.** It recursively trusts every path/hash pair in every frozen JSON file and exempts every retired reference in a matching file. Its positive test even accepts an unrelated synthetic contract (`tools/repo_check/checks/moved_paths_unread.cpp:85-95,162-172,188-200,304-312`). An executable reader could receive that same exemption.
+
+Lead, use only the named seam contract's verified pin for `src/analysis/metric_interval.cpp:4` and the W2:388 retired path. Exempt just the literal comment occurrence. Resume searching after that match. Avoid introducing a second literal retired path in the checker itself. Retain the changed-byte and unpinned-copy cases, add an unrelated contract and a pinned executable reference as refusals. Keep W2 retired and the frozen source intact. This is the scope already specified at STEER.md:1514. Proceed after that correction and review.
