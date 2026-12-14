@@ -5,6 +5,7 @@
 #include <algorithm>
 
 #include "midigenesis/core/json.h"
+#include "midigenesis/orchestration/lock_check.h"
 #include "midigenesis/orchestration/session_service.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/orchestration/task_lifecycle.h"
@@ -198,6 +199,7 @@ Result<Receipt> RequestJournal::recordReceipt(const ReceiptInput& in) {
             return R::fail("ws.journal.invalid", "the proposed version changes the locks of its base version");
         if (auto v = orch::lockViolations(baseEnv->score, in.proposed.score, {}); !v.empty())
             return R::fail("ws.journal.invalid", "the proposed version alters locked material (" + v.front() + ")");
+        if (auto st = orch::checkHeardAsBefore(baseEnv->score, in.proposed.score); !st.ok()) return R::fail("ws.journal.invalid", st.error().message);  // MG-3561
     }
     auto candId = ids_->next<IdKind::Candidate>();
     auto propId = ids_->next<IdKind::Proposal>();

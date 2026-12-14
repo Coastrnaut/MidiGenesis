@@ -1,6 +1,8 @@
 // Composer workbench panel (MG-293). See composer_workbench.h.
 #include "composer_workbench.h"
 
+#include <algorithm>
+
 #include <QComboBox>
 #include <QFormLayout>
 #include <QHBoxLayout>
@@ -295,11 +297,16 @@ void ComposerWorkbench::refreshPlan() {
     const auto& plan = st.project->plan;
     const auto& c = doc_->comp();
     auto* secs = new QTreeWidgetItem(outline_, {tr("Sections")});
+    int at = c.sections.empty() ? 0 : c.sections.front().startBar;  // the plan's sections follow each other
     for (const auto& s : plan.sections) {
+        // MG-3561: the song may hold two sections of one name; then the one at the same bar counts, and the row says its bar.
+        const auto named = std::count_if(c.sections.begin(), c.sections.end(), [&](const Section& x) { return x.label == s.name; });
         bool locked = false;
         for (const auto& cs : c.sections)
-            if (cs.label == s.name && cs.locked) locked = true;
-        new QTreeWidgetItem(secs, {QString("%1 (%2 bars)%3").arg(qs(s.name)).arg(s.bars).arg(locked ? tr(" locked") : QString())});
+            if (cs.label == s.name && (named == 1 || cs.startBar == at) && cs.locked) locked = true;
+        const QString place = named > 1 ? tr(", bar %1").arg(at + 1) : QString();
+        new QTreeWidgetItem(secs, {QString("%1%2 (%3 bars)%4").arg(qs(s.name), place).arg(s.bars).arg(locked ? tr(" locked") : QString())});
+        at += s.bars;
     }
     auto* harms = new QTreeWidgetItem(outline_, {tr("Harmonies")});
     for (const auto& h : plan.harmonies) {

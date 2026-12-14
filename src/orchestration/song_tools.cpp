@@ -16,6 +16,7 @@
 #include "midigenesis/mgl/preview.h"
 #include "midigenesis/mgl/transaction.h"
 #include "midigenesis/orchestration/coordinator.h"
+#include "midigenesis/orchestration/lock_check.h"
 #include "specialists/specialist_util.h"
 
 namespace mg::orch {
@@ -445,7 +446,7 @@ NotelessCheck checkWithoutNotes(const Snapshot& base, const std::string& role, s
         out.issues.push_back(generalIssue(receipt.diagnostics.empty() ? std::string() : receipt.diagnostics.front().code));
         return out;
     }
-    if (!lockViolations(song.score, changed.score).empty()) {
+    if (!lockViolations(song.score, changed.score).empty() || !heardOtherwiseKeys(song.score, changed.score).empty()) {
         out.issues.push_back(generalIssue("mgl.tx.locked_track"));
         return out;
     }

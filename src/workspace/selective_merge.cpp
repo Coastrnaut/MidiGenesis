@@ -9,6 +9,7 @@
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/mgl/engine_coverage.h"
 #include "midigenesis/workspace/scope_check.h"
+#include "midigenesis/orchestration/lock_check.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/workspace/branch_switch.h"
 #include "midigenesis/workspace/merge_conflicts.h"
@@ -597,7 +598,9 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* common, const Revisio
                                             if ((r.kinds & kRegionControls) && regionLockCovers(r, id)) return true;
                                         return false;
                                     }();
-        if (auto s = decide(MergeItemKind::Track, std::to_string(id), b, c, i, (c.track && c.track->locked) || controlsLocked); !s.ok())
+        // MG-3561: also a track whose settings or controllers would let locked bars be heard differently; the rest merges.
+        const bool heardLocked = c.track && i.track && orch::trackHeardOtherwise(current.score, *i.track);
+        if (auto s = decide(MergeItemKind::Track, std::to_string(id), b, c, i, (c.track && c.track->locked) || controlsLocked || heardLocked); !s.ok())
             return s.error();
     }
     // 2. Notes (in scope: track in scope and start inside the region on any side).
@@ -728,6 +731,8 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* common, const Revisio
     }
     if (auto v = orch::lockViolations(current.score, out.proposed.score); !v.empty())
         return Error{"ws.merge.locked", "the merge would change locked material: " + v.front()};
+    if (auto st = orch::checkHeardAsBefore(current.score, out.proposed.score); !st.ok())  // MG-3561: what an item can't keep out
+        return Error{"ws.merge.locked", st.error().message};
     // MG-655: the merge scope is the merge's declared scope (shared check); notes of tracks the merge removed are a
     // track-level item and not counted.
     {

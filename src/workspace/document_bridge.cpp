@@ -47,7 +47,8 @@ ChangeKind gestureKind(const RevisionEnvelope& base, const Composition& edited) 
     auto before = lockKeys(base.locks), after = lockKeys(orch::lockSummaryOf(edited));
     before.merge(orch::lockedTrackKeys(base.score));
     after.merge(orch::lockedTrackKeys(edited));
-    return before == after ? ChangeKind::ManualEdit : ChangeKind::LockChange;
+    const auto sections = orch::sectionLockChanges(base.score, edited);  // MG-3561: also one of two sections of one name
+    return before == after && sections.cleared.empty() && sections.set.empty() ? ChangeKind::ManualEdit : ChangeKind::LockChange;
 }
 
 Result<RevisionEnvelope> envelopeWithScore(const RevisionEnvelope& base, Composition score, std::string reason) {
