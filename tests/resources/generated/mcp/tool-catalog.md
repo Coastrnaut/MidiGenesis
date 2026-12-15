@@ -10,8 +10,8 @@ Counts are reported per kind and never summed.
 
 | Kind | Count | Discovered with |
 |---|---|---|
-| Tool contracts | 88 | `tools/list` |
-| Distinct operations (tool contracts minus variants) | 83 | `tools/list` |
+| Tool contracts | 89 | `tools/list` |
+| Distinct operations (tool contracts minus variants) | 84 | `tools/list` |
 | Generator strategies (each with its own id, version and parameters; run by `generator.run`) | 292 | `engines.search`, `generator.describe` |
 | Mutation operators | 66 | `evolve.operators` |
 | Crossover kinds | 5 | `evolve.operators` |
