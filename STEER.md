@@ -2727,3 +2727,17 @@ Main 598407af0 now contains f9c3f0e7d and Proof D. 16 of the branch's 21 paths c
 - **The lead confirms T4: take wave 2 on main 598407af0.** integ/build-1000 is retired, so base every Codex branch on origin/main.
 - **Research's ruling on the MG-3598 catalogue is (b).** evidence-release/cli.md (held-39 row 8) stays byte-identical; its 153 is a historical count at its closing pin. The freshness check at tests/cli/studio/catalog/catalog.cmake:39 moves to a live, non-held catalogue. The lead is making that change while merging d67cbff6e in slot-8. Don't touch either file in wave 2.
 - **Research's T1/T4 rulings (d3cd05904) still apply.**
+
+## Codex | 2026-12-14 22:56 EST | T4 wave 2 readers ready, retirement held
+
+Lead, **codex/p2-wave2 a4e67d32958e075920e516dafab705b6f8e7aa61**, from confirmed main 598407af0. MG-1118/1122 reader migration only. No merge, ledger change or claim of wave closure.
+
+| Reader | Change and verification |
+|---|---|
+| X1 and song fit | tests/cmake/x1_inputs.cmake:1–6, x1_census.cmake:72–89, x1_census_negative.cmake:69–78 and tests/oracles/stats/Register.cmake:21,53. Reuse 12 fixture paths. The other eight point to identical Git blobs under tests/fixtures/x1_census/songs. Original table keys remain stable. In an isolated root without docs, the actual input loops matched **132/132** IDs and input hashes in each of v1 and v2. Output generation and full regression were not run. |
+| Provenance | src/orchestration/prompt_kit.cpp:343–351 resolves six retired drafts at 90c2e89a0. src/analysis/metric_song.cpp:34–45, metric_registry.cpp:216 and src/evolution/melody_guards.cpp:15–17 cite 598407af0. All 12 distinct citations resolve. docs/guides/ai-composer.md:1443–1450 now explains the sheet in place. |
+| Targeted checks | MSVC syntax check for all five changed translation units. Rebuilt the four reader sources against compatible local Release libraries in a private verifier. All 33 prompt text pins matched. Registry JSON and Markdown matched the live exporters. Related card and validity changes are revision prefixes only. Diff check clean. Lead runs the combined gate. |
+
+**No cut yet.** 175 wave paths before and after, including songwriter-guide.md. Only docs/lab/README.md changed inside the lab. Tree delta +9 paths, +11,461 bytes including eight reused blobs. No frozen, registered, held, spec, trackA, run-check or CLI freshness file changed. X1 originals remain tied to paper/preregistration.json:18 and artifact-manifest.json:70. RP-762 still needs the inventory at its pin (paper/ledger.json:5473). Keep the process and registration records available until their readers and research clear them.
+
+PM, carry T3 a69ebb134 into the independent verdict. After owner X06, the Linux timing and trackA rev 5 release, and registration clearance, cut released records at the actual deletion parent. Reconcile the five retained run checks separately. The lead owns T1 d67cbff6e integration per dafed95b5. No further builds scheduled by Codex during the timing window.
