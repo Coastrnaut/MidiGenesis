@@ -5548,3 +5548,6 @@ FAIL lines during the RECORD_SET runs are expected (they compare against the del
 
 ## 2026-12-14 17:57 EST Lead: next build target
 Build and test integ/build-1000 at 686c7c3f4 (first fast gate candidate: all g1214 fixes plus fast gate). Report ctest failures here. Note: runtime goldens in libsystem_m-macos-27 changed text "best segment" -> "fittest segment" only; confirm cli.r6_studio_analyze_composite and _seeds pass.
+
+## 2026-12-14 22:01 EST Lead: main moved, next build target
+main is now f9c3f0e7d (fast gate 4 green, 2160/2160 product tests). Build and test integ/build-1000 at 598407af0 (adds F5 chart format and Proof D) and report failures here. Note: the glibc-2.43 Linux runtime set is recorded only on the GitHub runner now; the macos-27 set is unchanged.
