@@ -8,11 +8,11 @@ ai	mgl	1	MG-1254: the local model gets the MGL grammar; reviewed by the lead
 ai	theory	3	
 analysis	ai	3	
 analysis	composer	2	cycle
-analysis	core	106	
+analysis	core	107	MG-3598: read-only chart analysis
 analysis	evolution	1	cycle
 analysis	export	2	cycle
 analysis	generators	5	cycle
-analysis	mgl	6	
+analysis	mgl	7	MG-3598: read-only chart analysis
 analysis	midi	5	cycle
 analysis	theory	15	cycle
 arrange	analysis	2	
@@ -99,7 +99,7 @@ gui	timeline	9
 gui	workspace	31	
 gui	workspace_qt	3	
 mcp	ai	7	
-mcp	analysis	3	
+mcp	analysis	4	MG-3598: read-only chart analysis
 mcp	core	24	
 mcp	evolution	1	
 mcp	export	2	

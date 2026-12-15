@@ -21,6 +21,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/midi/smf_canon.h"
 #include "midigenesis/mgl/chart_check.h"
+#include "midigenesis/analysis/chart_analysis.h"
 #include "midigenesis/mgl/chart_corpus.h"
 #include "midigenesis/mgl/chart_parity.h"
 
@@ -219,6 +220,31 @@ Result<Json> cmdCheck(Invocation& inv) {
     return chart::checkJson(chart::checkChart(text.value(), *dialect, opt));
 }
 
+Result<Json> cmdAnalyzeChart(Invocation& inv) {
+    using R = Result<Json>;
+    const Json& args = inv.params["args"];
+    const auto dialect = chart::dialectFromName(inv.params["dialect"].asString());
+    if (!dialect || !args.isArray() || args.size() != 1 || inv.params["weights"].asString().empty())
+        return R::fail("studio.usage.chart", "give a chart file, --dialect industrial|funk and --weights PROFILE");
+    const auto file = args.asArray().front().asString();
+    if (auto e = holdout(file)) return R(*e);
+    auto source = readText(file, 262144);
+    if (!source.ok()) return R::fail("studio.io.chart", source.error().message);
+    Json options = Json::object();
+    options["weights"] = inv.params["weights"];
+    if (inv.params.contains("loop_bars")) options["loop_bars"] = inv.params["loop_bars"];
+    if (inv.params.contains("references")) {
+        const auto refs = inv.params["references"].asString();
+        if (auto e = holdout(refs)) return R(*e);
+        auto bytes = readText(refs, 3u << 20);
+        if (!bytes.ok()) return R::fail("studio.io.chart", bytes.error().message);
+        auto list = Json::parse(bytes.value());
+        if (!list.ok() || !list.value().isArray()) return R::fail("studio.usage.chart", "references must be a JSON array");
+        options["references"] = list.value();
+    }
+    return chart::analyzeChart(source.value(), *dialect, options);
+}
+
 Result<Json> cmdCheckCorpus(Invocation& inv) {
     using R = Result<Json>;
     const Json& args = inv.params["args"];
@@ -272,6 +298,22 @@ CatalogInfo checkCatalog() {
     c.baseRevision = "none";
     c.examples = {{{"studio", "chart", "check", "{outdir}/none.txt", "--json"}, 2, "without --dialect is studio.usage.chart"},
                   {{"studio", "chart", "check", "{outdir}/none.txt", "--dialect", "funk", "--json"}, 3, "a missing chart is studio.io.chart"}};
+    return c;
+}
+
+CatalogInfo analysisCatalog() {
+    CatalogInfo c;
+    c.params = schemaOf(R"json({"type":"object","additionalProperties":false,"properties":{
+        "args":{"type":"array","minItems":1,"maxItems":1,"items":{"type":"string","minLength":1,"maxLength":4096},"description":"MG Chart text file"},
+        "dialect":{"type":"string","enum":["industrial","funk"],"description":"required chart dialect"},
+        "weights":{"type":"string","minLength":1,"maxLength":128,"description":"required explicit composite profile"},
+        "loop_bars":{"type":"integer","minimum":1,"maximum":4096,"description":"declared harmony loop in bars"},
+        "references":{"type":"string","minLength":1,"maxLength":4096,"description":"JSON array of approved inline comparison charts"}}})json");
+    c.output = chart::analysisOutputSchema();
+    c.sideEffect = "read";
+    c.baseRevision = "none";
+    c.examples = {{{"studio", "chart", "analyze", "{outdir}/none.txt", "--json"}, 2, "missing dialect and weights"},
+                  {{"studio", "chart", "analyze", "{outdir}/none.txt", "--dialect", "funk", "--weights", "rock", "--json"}, 3, "missing input"}};
     return c;
 }
 
@@ -376,6 +418,11 @@ void addChartCommands(Registry& r) {
     check.catalog = checkCatalog();
     check.songOptional = true;
     r.add(std::move(check));
+    CommandRow analyze{"chart analyze", "inspect an MG Chart score with explicit weights and optional comparison charts",
+                       nullptr, false, {0, 1, 2, 3, 7}, cmdAnalyzeChart};
+    analyze.catalog = analysisCatalog();
+    analyze.songOptional = true;
+    r.add(std::move(analyze));
     CommandRow checkCorpus{"chart check-corpus",
                            "run chart check over one or more corpus manifests, raw reply and effective source apart, with totals per dialect, industrial 001-014 and raw_from=source apart",
                            nullptr, false, {0, 1, 2, 3, 4, 7}, cmdCheckCorpus};

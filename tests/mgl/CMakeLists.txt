@@ -343,3 +343,9 @@ add_test(NAME core.chart_check COMMAND mg_core_tests chart_check_check core "${M
 set_tests_properties(core.chart_check PROPERTIES PASS_REGULAR_EXPRESSION "chart_check_check core: OK" TIMEOUT 300)
 add_test(NAME mcp.chart_check COMMAND mg_core_tests chart_check_check mcp "${MG_FIXTURE_DIR}/chart")
 set_tests_properties(mcp.chart_check PROPERTIES PASS_REGULAR_EXPRESSION "chart_check_check mcp: OK" TIMEOUT 300)
+
+mg_test_program(mg_core_tests chart_analysis_check mgl/chart_analysis_check.cpp)
+target_link_libraries(chart_analysis_check PRIVATE mg_mcp mg_core)
+mg_apply_flags(chart_analysis_check)
+add_test(NAME mgl.chart_analysis COMMAND mg_core_tests chart_analysis_check "${MG_FIXTURE_DIR}/chart")
+set_tests_properties(mgl.chart_analysis PROPERTIES TIMEOUT 180)

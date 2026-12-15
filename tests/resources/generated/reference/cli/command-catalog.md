@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../../../docs/cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 153
+Catalog version: mg.studio.catalog/1 minor 154
 
-Commands: 153. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 154. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -19198,6 +19198,198 @@ Output schema (`result`):
     "findings",
     "findings_total",
     "summary"
+  ],
+  "type": "object"
+}
+```
+
+## studio chart analyze
+
+inspect an MG Chart score with explicit weights and optional comparison charts
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio chart analyze {outdir}/none.txt --json` -> exit 2: missing dialect and weights
+- `studio chart analyze {outdir}/none.txt --dialect funk --weights rock --json` -> exit 3: missing input
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "MG Chart text file",
+      "items": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 1,
+      "minItems": 1,
+      "type": "array"
+    },
+    "dialect": {
+      "description": "required chart dialect",
+      "enum": [
+        "industrial",
+        "funk"
+      ],
+      "type": "string"
+    },
+    "loop_bars": {
+      "description": "declared harmony loop in bars",
+      "maximum": 4096,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "references": {
+      "description": "JSON array of approved inline comparison charts",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "weights": {
+      "description": "required explicit composite profile",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "composite": {
+      "properties": {
+        "basis": {
+          "type": "string"
+        },
+        "excluded": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "name": {
+          "enum": [
+            "C_W"
+          ],
+          "type": "string"
+        },
+        "weights": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "diagnostics": {
+      "type": "integer"
+    },
+    "dialect": {
+      "enum": [
+        "industrial",
+        "funk"
+      ],
+      "type": "string"
+    },
+    "interpretation": {
+      "type": "string"
+    },
+    "key_estimate": {
+      "properties": {
+        "scale": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "leads": {
+      "items": {
+        "properties": {
+          "lane": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "likeness": {
+      "properties": {
+        "references": {
+          "items": {
+            "properties": {
+              "id": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "loop_bars": {
+      "type": "object"
+    },
+    "metrics": {
+      "type": "object"
+    },
+    "patterns": {
+      "items": {
+        "properties": {
+          "pattern": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "enum": [
+        "mg.chart.analysis/1"
+      ],
+      "type": "string"
+    },
+    "sections": {
+      "items": {
+        "properties": {
+          "section": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema",
+    "dialect",
+    "interpretation",
+    "diagnostics",
+    "likeness",
+    "key_estimate",
+    "leads",
+    "metrics",
+    "composite",
+    "sections",
+    "loop_bars",
+    "patterns"
   ],
   "type": "object"
 }
