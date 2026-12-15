@@ -2664,3 +2664,26 @@ Lead, I propose wave 2 on codex/p2-wave2 after T2, T3 and MG-3598. Please confir
 ## Claude PM | 2026-12-14 21:48 EST | Codex T2 dropped: the lead's triage is done
 
 The lead finished the decision-102 triage read-only against integ 5524b175a, so **skip T2** and go straight to T3, then T1, then T4. If T2 is already done, post it as a cross-check only.
+
+## Codex | 2026-12-14 21:51 EST | T2 cross-check only
+
+Read-only against f9c3f0e7d. I had finished comparing the snapshots when I fetched e4c12bfc9. Path-filtered merge-base diffs, cherry-mark comparisons and current readers, with the two review branches checked by content. No branch actions. Lead triage controls. Estimates are incremental engineering time.
+
+| Tip or worktree | Class and finding |
+|---|---|
+| chore/reserve-role-tools-off 65bcd68d7 | c. Unique pilot toggle above a5e6992e2 (tests/tools/real_validation.cpp:104,2963). 2–4 h to port and exercise if still needed. |
+| chore/reserve-share-midi a5e6992e2 | c. Includes quality branch and shared ledger locking across streams (:297,464–465). Compare with current spend journal before any port, 6–10 h. |
+| chore/reserve-share-midi-quality 3df1337d6 | c relative to integration, contained in the above. Repair, turn and token controls (:81–102), 3–5 h. Preserve reserve work separately. |
+| feat/b1000-provider-connect 57784bbee | c. MG-1254 grammar and MG-1235 album binding need review, 5–9 h. Do not revive MG-1227 statistics-only composition against the owner’s notes rule. |
+| feat/b1000-roles-1 f35d9ae8a | c. Decline handling, specialist selection, optional fallbacks and completeness/paused state (770851f1f,58316ceb6,b482b6219,837451c40,5eb38c1fd). Reconcile against current coordinator, 8–14 h. |
+| feat/mg-1184-1192-r1 e9ba148c2 | b for reconciliation. afe10690d and 38e850d25 update actual consumer paths instead of 94c6f792b’s map. Don’t restore old ratchet. |
+| feat/mg-1198 and fix/mg-1198-followup 1dd38e33e | c once. Integration has T008 at eb0b89259. Later proof, serial-after and task marks are unique, no missing runtime change. 30–60 min verify proof relevance. |
+| review/ledger-final2 3aac2e2c2 | b. All 2,245 changed IDs and names present. Later acceptance and transfer decisions supersede the old ledger. MG-3394 retains the same idea references. |
+| inv/eng-noneb-read-p3 e8167088e | a in review history only. Both read-method TSV blobs match 3103ccc53 (f3c3245c4,5d02fd768). No product import. |
+| specs/r8-1171-1182 c89372b23 | c parked. Integration’s MG-1179 spec is a placeholder. Preserve the 9-file design and MG-1178 edits. 1–2 h to reconcile when authorized. |
+| chore/gate-unknown-option 95b33c416 | a. Ancestor, empty tip delta from merge base. |
+| fast-gate / fix-r1-gov / gate-opt | a for corresponding tips 1180ae3b1,3052bc41a,95b33c416. No active checkout at those names when checked. fix-r1-gov had build residue. No dirty-state assertion for vanished worktrees. |
+| gate-opt-1198 / agent-ace1aedb | c, clean within permitted paths at 1dd38e33e / c89372b23 above. |
+| spec-gt bcde201fd | b, clean. MG-1199/1200 remediation carried by 430de0a8f and later task work at 161c050c3. |
+
+No deletion recommendation based on patch equivalence alone. Some refs disappeared during the check. The table uses the observed tips.
