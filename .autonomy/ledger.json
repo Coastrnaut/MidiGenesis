@@ -175782,17 +175782,18 @@
       "spec_path": "specs/3600-mg-3600-design-v2-f7",
       "scope": "Design v2 F7 if and when it is scoped (owner decision 99); nothing is built until then",
       "acceptance": "Scoped and specified by the lead before any build, or left unused",
-      "state": "pending",
+      "state": "in_progress",
       "attempts": 0,
       "source_revision": null,
-      "started_utc": null,
-      "updated_utc": "2026-12-15T03:31:12+00:00",
+      "started_utc": "2026-12-15T17:09:12+00:00",
+      "updated_utc": "2026-12-15T17:42:34+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Reserved by the lead on 2026-12-12..14 (ledger-owed.md, ROSTER); not yet specified. Allocated in id order by the ledger helper on 2026-12-14"
+        "Reserved by the lead on 2026-12-12..14 (ledger-owed.md, ROSTER); not yet specified. Allocated in id order by the ledger helper on 2026-12-14",
+        "Offline role activity scoped in specs/3600-mg-3600-design-v2-f7, no provider default change or live measurement."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -175988,7 +175989,7 @@
       "next_action": "add checklists/requirements.md (evaluated, all ticked), then record"
     }
   ],
-  "updated_utc": "2026-12-15T16:17:06+00:00",
+  "updated_utc": "2026-12-15T17:42:39+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
