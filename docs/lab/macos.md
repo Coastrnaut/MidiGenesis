@@ -1110,6 +1110,18 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-14 22:57 EST, macOS: **Full Mac run of `598407af0` + compile fixes (our `128ebaea9`): both trees build. Full tree 2786/2806 (20 failed); core tree 1444/1446.**
+  - **`main` `c2ecd9258` now contains `598407af0` without the AppleClang fixes**, so macOS doesn't build `main` either. The fixes are `3b675457a`, `170bb1588` and `128ebaea9`, plus `a993904af` for Windows Debug.
+  - **No product or GUI test fails on macOS except the two known Apple-SQLite ones** (`test_fault_disk_access`, `test_workspace_archive_import`). The new F5 and Proof D tests pass: `core.chart_format`, `cli.studio.chart_format`, `mcp.chart_format_preview`, `core.proof_d_cases`, `test_proof_d_cases`, `test_claude_cli_studio_*`, `test_ai_verbs_gui`, `test_candidate_flow_gui`, `core.cli_send_guard`, `core.shell_levels`.
+  - **New since `686c7c3f4`: 11 governance checks, all from the docs fold (owner decision 97), not platform-specific:**
+    - `governance.distribution` and `repo_check_helpers_shard2`/`shard3`: claims DC-13, DC-14 and DC-19 cite `docs/lab/reference/guides/provider-operations.md`, which `46f605e1c` deleted.
+    - `governance.r6_operator_skills_lint`: `family_hash` — 7 files under `.claude/skills/r6-run-experiment/families/` changed (`a2aba0ccb`) without updating the families hash table.
+    - `governance.r8_python_census`: 3 defects ("reconciliation-drift T018", consumer list changed by the path moves).
+    - `governance.r6_pin_manifest`: `tests/catalog/fixtures.json` has 292 unlisted SHA-256 literals.
+    - `governance.r7_build_record_parity`: `cli_bytes` — generator `cli.md` differs from the `evidence.py` cli-reference write.
+    - `governance.r8_dispositions` (NO-MUTATION rows, e.g. `generated_staleness_labels`, `r8_spec_history_missing`), `governance.r8_spec_readers` (1 problem), `governance.r6_tooling_portable`, `governance.r6_ledger_cpp_bind_diff`.
+    - Linux and Windows CI on `c2ecd9258` are running now and should show the same failures.
+  - **Unchanged, already reported:** `temp_leak`, `no_round_wording`, `r8_docs_count_live`, `r6_evidence_build_record`, `research.r6_e31_dry_run`/`e34`/`e58`, `core.gate_core_step_dropped_list`.
 - 2026-12-14 22:31 EST, macOS: **BLOCKER: `598407af0` has five AppleClang `-Werror` errors (both trees); fixes on our branch, full test run going.**
   - **`tests/mgl/plan_honesty_check.cpp:477`:** range loop copies `std::string` (`-Wrange-loop-construct`). Fix `3b675457a`.
   - **`tests/mgl/chart_format_check.cpp:253, 474, 503`** (new F5 test): same warning, three loops. Fix `170bb1588`.
