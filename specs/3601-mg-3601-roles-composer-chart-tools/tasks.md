@@ -7,7 +7,7 @@ Commits are on `feat/chart-roles-swap` (merge c50d9e9fa) unless noted.
 - [x] T002 [US1] chart.read and lane.info as core song tools, both bindings (FR-002, FR-003): c1bad2955;
   `test_mcp_role_tools` `composerChartTools`
 - [x] T003 [US3] Composer table swap to 16 entries, other roles unchanged (FR-001): c1bad2955; `core.role_tools`,
-  `test_composer_role_tools`
+  `test_mcp_role_tools`
 - [x] T004 [US1] Song-bound chart.format_preview, chart.from_score, chart.patch with bridge-filled project_id,
   workspace-only (FR-004): c1bad2955; `test_mcp_role_tools`
 - [x] T005 [US2] chart.patch as a propose tool, staged result recorded as the run's staged proposal, main unchanged

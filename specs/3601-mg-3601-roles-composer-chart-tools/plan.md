@@ -85,14 +85,14 @@ Reader findings, applied after the first review:
   project_id; the chart_patch probe step.
 - `tests/ai/scope/content_scope_check.cpp`: content-scope oracle withholds the chart-text tools.
 - Generated: `tests/cli/studio/toolsafety/census.golden.json`, `tests/fixtures/pins-manifest.json`, the propose-only
-  golden, `docs/lab/engineering/rounds/round4/role-toolsets.md` (from `tools/repo_check/checks/role_toolsets_doc.cpp`).
+  golden, `tests/resources/generated/engineering/rounds/round4/role-toolsets.md` (from `tools/repo_check/checks/role_toolsets_doc.cpp`).
 
 ## Tests
 
 - `test_mcp_role_tools` `composerChartTools`: the composer's workspace tools on a chart song: chart_read, lane_info,
   chart_from_score, chart_format_preview and chart_patch; main unchanged and one staged proposal (SC-002); comments from
   a stranger's file dropped; offered schemas (no project_id, scope.placement/iteration, format_preview without input).
-- `core.role_tools`, `test_composer_role_tools`: `validateRoleToolSets` clean, 16 entries, 15/11 per binding (SC-001).
+- `core.role_tools` (tests/core_standalone/role_tools_check.cpp) and `test_mcp_role_tools`: `validateRoleToolSets` clean, 16 entries, 15/11 per binding (SC-001).
 - `governance.r6_role_subset_census`, `cli.r6_toolsafety_audit`, `core.role_toolsets_doc`: census and generated
   table match (FR-006).
 - `cli.r6_toolsafety_fuzz`, `core.r6_schema_fuzz`, `test_mcp_fuzz`: schemas against the registry.
