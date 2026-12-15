@@ -74,10 +74,12 @@ public:
         r.callRecordId = "call-blocked";
         r.cancelled = stop.load();
         r.failureCode = r.cancelled ? "" : "test.timeout";
+        ++ended;
         return r;
     }
     void cancel() override { stop = true; }
     std::atomic<bool> started{false}, stop{false};
+    std::atomic<int> ended{0};
 };
 
 struct Song {
@@ -243,6 +245,12 @@ private slots:
         QTRY_VERIFY_WITH_TIMEOUT(t->started.load(), 5000);
         QVERIFY(panel.busy());
         panel.cancel();
+        // The call has ended but its result is not handled yet (no event loop here): still busy, and Send cannot resend.
+        for (int i = 0; i < 500 && t->ended == 0; ++i) std::this_thread::sleep_for(std::chrono::milliseconds(10));
+        QCOMPARE(t->ended.load(), 1);
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));  // the worker returns from send
+        QVERIFY(panel.busy());
+        QVERIFY(!panel.confirmSend());
         QTRY_VERIFY_WITH_TIMEOUT(!panel.busy(), 10000);
         QCOMPARE(panel.outcomes().size(), std::size_t{1});
         QCOMPARE(panel.outcomes()[0].kind, std::string("cancelled"));
