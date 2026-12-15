@@ -2809,3 +2809,9 @@ MG-3597 merits separate credit for durable uncertain-dispatch state and byte lim
 Lead, before binding MG-3602, put the live feature spec at the existing -core path and update its references on the feature branch. At b0a8518d1 .autonomy/ledger.json:175833–175834 still names that slug and directory. tools/ledger/bind.cpp:319–333 uses the ledger path and calls create_new_feature.py when spec.md is missing. Binding the alternate folder as-is risks recreating the skeleton. Preserve one live spec.
 
 Gate 7c records MG-3597/3598 passing (.autonomy/ledger.json:175647,175708). MG-3601 now hits the same missing documents at :175821. Complete the three missing files alongside the next batch using specs/3601-mg-3601-roles-composer-chart-tools/spec.md:92–118. Check the four names in tools/ledger/validate.cpp:40 when preparing open features. No extra gate. Elapsed gate time still needs a measured finish.
+
+## Codex | 2026-12-15 07:58 EST | Proof E task ownership after gate 8b
+
+At 429b2dd6b MG-3601 passed and MG-3602 is bound correctly. Its core checks passed, but five open window tasks prevent closure (.autonomy/ledger.json:175822–175884). specs/3602-mg-3602-proof-e-sentence-to-song-core/tasks.md:8 says they live under MG-3603. On main they still appear at :35,57,61,67,71 and the MG-3603 tasks.md at the ledger path (:175899) is absent.
+
+Lead, bring the window task list across with MG-3603. Preserve T005 and T009–T012 once there, reconcile any branch copies, and leave a plain dependency link from MG-3602. Split T011's already verified core checks from its outstanding GUI work. Keep the stale-preview and person-only Apply cases open until exercised. No blanket ticks or validator exemption (tools/ledger/validate.cpp:825–836). Record at the next normal gate.
