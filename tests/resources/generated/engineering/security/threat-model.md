@@ -1,6 +1,6 @@
 # MidiGenesis threat model
 
-Generated from `docs/lab/engineering/security/threat-register.json` by `mg_repo_check threat-model --write`.
+Generated from `docs/architecture/threat-register.json` by `mg_repo_check threat-model --write`.
 Do not edit by hand; CTest `governance.threat_model` fails when this file is stale.
 
 Likelihood and impact use a three-level scale (low, medium, high) for prioritising only; they are

@@ -7,6 +7,13 @@ MidiGenesis does not promise how long anyone keeps anything. It tells you what i
 you ask, and where copies can remain. What a provider keeps is the provider's own statement (see
 [What providers say they keep](#what-providers-say-they-keep)).
 
+## Defaults
+
+Network access is off by default. Check the provider, endpoint and consent settings before sending data.
+Treat imported MIDI, projects and model replies as untrusted input. The
+[threat register](../architecture/threat-register.json) names the checks for each mitigation.
+Report a vulnerability privately through the repository's GitHub security advisory form.
+
 ## Provider data flow
 
 The studio offers AI generation first and falls back to offline. The safeguards:
@@ -173,8 +180,7 @@ More detail: [provider operations](ai-composer.md#reference-provider-operations-
 This guide covers what happens to your music and your words when you use a model provider, what MidiGenesis keeps,
 what a project archive contains, and how API keys are handled. It describes behaviour that exists and is tested on
 main; each statement is listed with its source and test under "Source facts". The full threat model is
-[tests/resources/generated/engineering/security/threat-model.md](../../tests/resources/generated/engineering/security/threat-model.md) (MG-144), and the older reference page is
-[docs/lab/engineering/security/security.md](../lab/engineering/security/security.md).
+[tests/resources/generated/engineering/security/threat-model.md](../../tests/resources/generated/engineering/security/threat-model.md) (MG-144).
 
 MidiGenesis does not promise how long anyone keeps anything. It tells you what it stores itself, what it deletes when
 you ask, and where copies can remain. What a provider keeps is the provider's own statement, quoted with sources in the
@@ -343,7 +349,7 @@ the lists in `include/midigenesis/ai/audit.h` and `tests/tools/real_validation.h
 
 ### Threat model alignment
 
-The threats below are entries of the MG-144 register (`docs/lab/engineering/security/threat-register.json`); every test named here is
+The threats below are entries of the MG-144 register (`docs/architecture/threat-register.json`); every test named here is
 one the register lists for that threat. `mg_repo_check threat-model` (CTest `governance.threat_model`) checks
 the register and that the generated model is current.
 
@@ -378,7 +384,7 @@ owned by MG-150 in the register, so the generated model lists them as open. This
 - [AI composer guide](ai-composer.md): local or cloud, modes, what is saved and when.
 - [Provider privacy notice](#reference-provider-privacy-notice): recipients and what each provider says it keeps.
 - [Provider operations](ai-composer.md#reference-provider-operations-budgets-resilience-local-servers-privacy-and-audit): every pipeline layer in reference depth.
-- [Threat model](../../tests/resources/generated/engineering/security/threat-model.md) and [security reference](../lab/engineering/security/security.md).
+- [Threat model](../../tests/resources/generated/engineering/security/threat-model.md) and [threat register](../architecture/threat-register.json).
 
 ### Source facts
 

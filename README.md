@@ -21,7 +21,7 @@ same request and seed give byte-identical MIDI with the same build. Nothing is d
 outbound connection is made: a plain launch contacts nothing, opening AI settings checks only this computer (a
 loopback probe for a local model server such as LM Studio), and remote providers are contacted only after you accept
 AI generation and choose an explicitly allowlisted HTTPS provider such as the Claude API. See
-[security](docs/lab/engineering/security/security.md).
+[security](docs/guides/privacy-security.md).
 
 ## What it does
 
