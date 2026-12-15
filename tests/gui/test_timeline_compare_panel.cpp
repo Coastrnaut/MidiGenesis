@@ -228,7 +228,10 @@ private slots:
         QCOMPARE(av->currentDrawList().digest(), beats1);
         QCOMPARE(bv->currentDrawList().digest(), beats0);
         QCOMPARE(dump(doc.comp()), doc0);
-        for (const auto& d : namingDefects(&panel)) QFAIL(qPrintable(d.rule + " " + d.path + " " + d.detail));
+        {  // QVERIFY2, not QFAIL in a loop: MSVC Debug reports the loop increment as unreachable (C4702)
+            const auto ds = namingDefects(&panel);
+            QVERIFY2(ds.isEmpty(), qPrintable(ds.isEmpty() ? QString() : ds.front().rule + " " + ds.front().path + " " + ds.front().detail));
+        }
     }
 
     // MG-1386: the marks of changed places, sections, tracks and scrolling on both axes, with two tempo changes.

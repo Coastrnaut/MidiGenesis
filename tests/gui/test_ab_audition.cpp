@@ -749,7 +749,10 @@ private slots:
         // A newly loaded pair clears the last outcome.
         QVERIFY(dock.openCandidate(hash));
         QVERIFY(panel->outcomeText().isEmpty());
-        for (const auto& d : namingDefects(panel)) QFAIL(qPrintable(d.rule + " " + d.path + " " + d.detail));
+        {  // QVERIFY2, not QFAIL in a loop: MSVC Debug reports the loop increment as unreachable (C4702)
+            const auto ds = namingDefects(panel);
+            QVERIFY2(ds.isEmpty(), qPrintable(ds.isEmpty() ? QString() : ds.front().rule + " " + ds.front().path + " " + ds.front().detail));
+        }
     }
 
     // MG-1382: "No" is what Enter and Escape answer.
@@ -817,7 +820,10 @@ private slots:
             }
         QCOMPARE(seen, 4);
         QVERIFY(!panel->keysText().contains("Ctrl+T,"));
-        for (const auto& d : namingDefects(panel)) QFAIL(qPrintable(d.rule + " " + d.path + " " + d.detail));
+        {  // QVERIFY2, not QFAIL in a loop: MSVC Debug reports the loop increment as unreachable (C4702)
+            const auto ds = namingDefects(panel);
+            QVERIFY2(ds.isEmpty(), qPrintable(ds.isEmpty() ? QString() : ds.front().rule + " " + ds.front().path + " " + ds.front().detail));
+        }
     }
 
     // MG-1382: a lock, a newer edit of the same note, and a version made while the question is open each refuse the
@@ -952,7 +958,10 @@ private slots:
         QVERIFY(track && whole && from && to && seed && make);
         QCOMPARE(track->count(), 2);
         QCOMPARE(seed->value(), 1);
-        for (const auto& d : namingDefects(dock.abPanel())) QFAIL(qPrintable(d.rule + " " + d.path + " " + d.detail));
+        {  // QVERIFY2, not QFAIL in a loop: MSVC Debug reports the loop increment as unreachable (C4702)
+            const auto ds = namingDefects(dock.abPanel());
+            QVERIFY2(ds.isEmpty(), qPrintable(ds.isEmpty() ? QString() : ds.front().rule + " " + ds.front().path + " " + ds.front().detail));
+        }
 
         const std::string head = s.snapshot("main").value().revision.id.str();
         track->setCurrentIndex(track->findText("Lead"));
