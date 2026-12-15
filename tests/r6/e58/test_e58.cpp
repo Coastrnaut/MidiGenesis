@@ -35,6 +35,13 @@ std::string replaceAll(std::string s, const std::string& from, const std::string
     return s;
 }
 
+// The recorded roots predate later MGL revisions. Keep their exact grammar (a320a1744)
+// under its original logical name in each planted project. The manifest still checks its hash.
+fs::path fixtureSource(const r7e::Args& a, const std::string& path) {
+    if (path == "docs/mgl/grammar/mgl-1.grammar.json") return a.src / "tests/r6/e58/grammar-v1.json";
+    return r7e::srcFile(a, path);
+}
+
 // The planted root (recorded/roots/<name>.json): `src` rows (tracked, hash-checked) or `blob` rows (recorded bytes,
 // @WORK@/@SRC@ replaced by the root: the harness ran the step list inside its root).
 void plantRoot(const r7e::Args& a, const std::string& name, const fs::path& dir) {
@@ -45,7 +52,7 @@ void plantRoot(const r7e::Args& a, const std::string& name, const fs::path& dir)
     for (const auto& f : doc.find("files")->items) {
         std::string bytes;
         if (const auto* s = f.find("src"))
-            bytes = r7e::recordedSource(r7e::srcFile(a, s->text), r7e::text(f.find("sha256")));
+            bytes = r7e::recordedSource(fixtureSource(a, s->text), r7e::text(f.find("sha256")));
         else
             bytes = replaceAll(replaceAll(mgh::readBytes(a.recorded / "blobs" / r7e::text(f.find("blob"))), "@WORK@",
                                           dir.generic_string()),
@@ -61,7 +68,7 @@ void rootRows(mgh::Report& r, const r7e::Args& a, const std::string& id) {
         const auto doc = r7e::parse(mgh::readBytes(de.path()));
         for (const auto& f : doc.find("files")->items) {
             ++rows;
-            const bool ok = f.find("src") ? mgh::sha256Hex(r7e::recordedSource(r7e::srcFile(a, f.find("src")->text),
+            const bool ok = f.find("src") ? mgh::sha256Hex(r7e::recordedSource(fixtureSource(a, f.find("src")->text),
                                                                        r7e::text(f.find("sha256")))) == r7e::text(f.find("sha256"))
                                           : f.find("blob") && mgh::sha256File(a.recorded / "blobs" / r7e::text(f.find("blob"))) ==
                                                                   r7e::text(f.find("sha256"));
@@ -135,7 +142,7 @@ void defaultBlock(mgh::Report& r, const r7e::Args& a) {
                 num(at(fun, "/claude-tools/accepted")) == 1 && num(at(fun, "/local-llm/accepted")) == 0,
             "E58-161", "US2-2 funnel over every cell, failed counted: " + dumpAt(fun, "/claude-tools"));
     const auto con = res.file("constructs.json");  // US2-1
-    const auto grammar = r7e::parse(mgh::readBytes(a.src / "docs" / "mgl" / "grammar" / "mgl-1.grammar.json"));
+    const auto grammar = r7e::parse(mgh::readBytes(fixtureSource(a, "docs/mgl/grammar/mgl-1.grammar.json")));
     const auto* kw = at(con, "/claude-direct-mgl/keywords");
     bool voicing = false;
     if (const auto* nu = at(con, "/claude-direct-mgl/never_used"))
