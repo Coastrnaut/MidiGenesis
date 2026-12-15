@@ -94,6 +94,10 @@ public:
     bool write();           // Write: the writer send's preview, or with no backend the announced offline song
     bool confirmSend();     // the person's confirm of the shown preview: one send
     void cancelSend();      // stops a running send; nothing is resent
+    // MG-3603 M1: the person closes every send of the song's proof runs that has no known outcome (uncertain_closed,
+    // never resent); until then no new run starts (proof_e.open_send).
+    bool closeOpenSends();
+    QPushButton* closeSendButton() const { return closeSend_; }
     bool apply();           // the person's Apply
     void cancelResult();    // the person's Cancel: main gets nothing
 
@@ -145,6 +149,7 @@ private:
     QLabel* cost_ = nullptr;
     QPushButton* send_ = nullptr;
     QPushButton* stop_ = nullptr;
+    QPushButton* closeSend_ = nullptr;
     QPlainTextEdit* result_ = nullptr;
     QPushButton* apply_ = nullptr;
     QPushButton* cancel_ = nullptr;

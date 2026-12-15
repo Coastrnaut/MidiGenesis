@@ -307,8 +307,14 @@ int caseFlow() {
         CHECK(CODE(se::prepareBrief(*p.svc, r, kFunk), "proof_e.open_send"));
         CHECK(CODE(se::sendWrite(*p.svc, flow, r, pw.value(), b, kBackend, cap.transport(), cap.transport(), never), "proof_e.open_send"));
         CHECK(cap.requests.size() == 1);  // nothing resent
-        CHECK(CODE(cp::closeOpenSend(*p.svc, r.branch, r.id, ws::Actor::agent("writer")), "candidate.person_only"));
-        CHECK(cp::closeOpenSend(*p.svc, r.branch, r.id, ws::Actor::user()).ok());
+        // MG-3603 M1: the open send blocks a new run as well (another brief/* branch), until the person closes it
+        CHECK(CODE(se::startRun(*p.svc, kBackend, true, ws::Actor::user()), "proof_e.open_send"));
+        auto open = se::openSongSends(*p.svc);
+        CHECK(open.ok() && open.value().size() == 1 && open.value()[0].branch == r.branch && open.value()[0].run == r.id);
+        CHECK(CODE(se::closeSend(*p.svc, open.value()[0], ws::Actor::agent("writer")), "candidate.person_only"));
+        auto closed = se::closeSend(*p.svc, open.value()[0], ws::Actor::user());
+        CHECK(closed.ok() && closed.value()["outcome"].asString() == "uncertain_closed");
+        CHECK(se::openSongSends(*p.svc).value().empty());
         CHECK(se::openRunSends(*p.svc, r).value().empty());
         CHECK(CODE(se::prepareWrite(*p.svc, r, b), "proof_e.step_done"));  // the person starts a new run
         se::Run r2 = se::startRun(*p.svc, kBackend, true, ws::Actor::user()).value();

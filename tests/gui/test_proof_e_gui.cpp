@@ -50,6 +50,21 @@ std::shared_ptr<ModelProviderVerbTransport> scripted(const std::vector<std::stri
     return std::make_shared<ModelProviderVerbTransport>(p, QStringLiteral("Captured replies"), 1024);
 }
 
+// A send that ends cancelled after it started: its outcome is unknown, so it stays open until the person closes it.
+class CancelledTransport : public VerbTransport {
+public:
+    QString label() const override { return QStringLiteral("Cancelled mock"); }
+    bool isMock() const override { return true; }
+    VerbSendResult send(const ai::verbs::VerbRequest&) override {
+        ++calls;
+        VerbSendResult r;
+        r.cancelled = true;
+        return r;
+    }
+    void cancel() override {}
+    int calls = 0;
+};
+
 struct Song {
     ws::MemoryWorkspaceStore store;
     std::optional<ws::WorkspaceService> svc;
@@ -177,6 +192,27 @@ private slots:
         QVERIFY(!panel.apply());
         QVERIFY(panel.statusText().contains("candidate.stale"));
         QCOMPARE(s.mainRevision(), main0);
+    }
+
+    void openSendBlocksUntilClosed() {  // M1: an unknown outcome blocks every new run until the person closes it
+        Song s;
+        ProofEPanel panel(*s.svc);
+        auto t = std::make_shared<CancelledTransport>();
+        panel.setTransport(t);
+        panel.setSentence(kFunk);
+        QVERIFY(panel.localBrief());
+        QVERIFY(panel.write());
+        QVERIFY(!panel.confirmSend());
+        QCOMPARE(t->calls, 1);
+        QVERIFY(panel.closeSendButton()->isEnabled());
+        QVERIFY(!panel.write());  // a new run is refused
+        QVERIFY(panel.statusText().contains("proof_e.open_send"));
+        QCOMPARE(t->calls, 1);  // nothing resent
+        QTest::mouseClick(panel.closeSendButton(), Qt::LeftButton);
+        QVERIFY(panel.statusText().contains("uncertain_closed"));
+        QVERIFY(!panel.closeSendButton()->isEnabled());
+        QVERIFY(panel.write());  // the person starts a new run
+        QCOMPARE(t->calls, 1);
     }
 
     void offlineWriteAnnounced() {

@@ -372,7 +372,11 @@ ProofEPanel::ProofEPanel(ws::WorkspaceService& song, QWidget* parent) : QWidget(
     stop_->setObjectName("proofEStop");
     stop_->setAccessibleName(tr("Stop the running send; nothing is resent"));
     srow->addWidget(send_);
+    closeSend_ = new QPushButton(tr("Close the open send"), this);
+    closeSend_->setObjectName("proofECloseSend");
+    closeSend_->setAccessibleName(tr("Close a send with no known outcome; it is never resent"));
     srow->addWidget(stop_);
+    srow->addWidget(closeSend_);
     root->addLayout(srow);
     result_ = new QPlainTextEdit(this);
     result_->setObjectName("proofEResult");
@@ -398,6 +402,7 @@ ProofEPanel::ProofEPanel(ws::WorkspaceService& song, QWidget* parent) : QWidget(
     connect(write_, &QPushButton::clicked, this, [this] { (void)write(); });
     connect(send_, &QPushButton::clicked, this, [this] { (void)confirmSend(); });
     connect(stop_, &QPushButton::clicked, this, [this] { cancelSend(); });
+    connect(closeSend_, &QPushButton::clicked, this, [this] { (void)closeOpenSends(); });
     connect(apply_, &QPushButton::clicked, this, [this] { (void)apply(); });
     connect(cancel_, &QPushButton::clicked, this, [this] { cancelResult(); });
     connect(editor_, &BriefEditor::edited, this, [this] { updateButtons(); });
@@ -433,6 +438,8 @@ void ProofEPanel::updateButtons() {
     write_->setEnabled(!sending_ && editor_->hasBrief());
     send_->setEnabled(!sending_ && pending_.has_value());
     stop_->setEnabled(sending_);
+    auto open = se::openSongSends(*song_);
+    closeSend_->setEnabled(!sending_ && open.ok() && !open.value().empty());
     const bool kept = run_ && run_->outcome == "kept";
     apply_->setEnabled(!sending_ && (kept || offline_.has_value()));
     cancel_->setEnabled(!sending_ && (kept || offline_.has_value()));
@@ -627,6 +634,25 @@ void ProofEPanel::cancelSend() {
     if (!sending_ || !runTransport_) return;
     runTransport_->cancel();
     setStatus(tr("Stopping the send; nothing will be written or resent."));
+}
+
+bool ProofEPanel::closeOpenSends() {
+    if (sending_) return false;
+    auto open = se::openSongSends(*song_);
+    if (!open.ok() || open.value().empty()) return false;
+    std::set<std::string> done;  // one close per run closes all its open attempts
+    for (const auto& s : open.value()) {
+        if (!done.insert(s.branch + "|" + s.run).second) continue;
+        auto c = se::closeSend(*song_, s, ws::Actor::user());
+        if (!c.ok()) {
+            setStatus(tr("Close refused (%1): %2").arg(q(c.error().code), q(c.error().message)));
+            updateButtons();
+            return false;
+        }
+    }
+    setStatus(tr("Closed %1 send(s) with no known outcome (uncertain_closed). Nothing was resent; a new run can start.").arg(done.size()));
+    updateButtons();
+    return true;
 }
 
 void ProofEPanel::showResult() {

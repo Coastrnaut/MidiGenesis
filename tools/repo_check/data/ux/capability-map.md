@@ -1520,6 +1520,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `proofEOutbound` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3603 the exact text that will be sent |
 | `proofESend` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3603 sends the shown text once |
 | `proofEStop` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3603 stops a running send; nothing is resent |
+| `proofECloseSend` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3603 M1 the person closes a send with no known outcome; never resent |
 | `proofEResult` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3603 chart check and the brief comparison beside Apply |
 | `proofEApply` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3603 the person's Apply of the kept song to the main line |
 | `proofECancel` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3603 discards the result; the main line is unchanged |

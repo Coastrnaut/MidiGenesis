@@ -133,6 +133,10 @@ void endRun(ws::WorkspaceService& service, const Run& run) {
 }  // namespace
 
 Result<Run> startRun(ws::WorkspaceService& service, std::string backend, bool mock, const ws::Actor& person) {
+    if (auto open = openSongSends(service); !open.ok()) return open.error();
+    else if (!open.value().empty())
+        return Result<Run>::fail("proof_e.open_send", "send " + open.value().front().key + " on " + open.value().front().branch +
+                                                          " has no known outcome; close it before a new run (nothing is resent)");
     Run run;
     run.id = newRunId();
     run.branch = "brief/" + run.id;
@@ -386,6 +390,27 @@ Result<ws::CommitResult> applyKept(ws::WorkspaceService& service, const Run& run
 void cancelRun(Run& run) {
     if (run.outcome == "kept" || run.outcome == "open") run.outcome = "cancelled";
     run.chart.clear();
+}
+
+}  // namespace mg::orch::sentence
+
+namespace mg::orch::sentence {
+
+Result<std::vector<OpenSend>> openSongSends(ws::WorkspaceService& service) {
+    auto branches = service.branches();
+    if (!branches.ok()) return branches.error();
+    std::vector<OpenSend> out;
+    for (const auto& b : branches.value()) {
+        if (b.name.rfind("brief/", 0) != 0) continue;
+        auto open = cp::openRepairSends(service, b.name);
+        if (!open.ok()) return open.error();
+        for (const auto& k : open.value()) out.push_back(OpenSend{b.name, k.substr(0, k.rfind('/')), k});
+    }
+    return out;
+}
+
+Result<Json> closeSend(ws::WorkspaceService& service, const OpenSend& send, const ws::Actor& person) {
+    return cp::closeOpenSend(service, send.branch, send.run, person);
 }
 
 }  // namespace mg::orch::sentence
