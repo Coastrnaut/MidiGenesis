@@ -165,7 +165,10 @@ AiVerbPanel::AiVerbPanel(ws::WorkspaceService& song, std::string branch, QWidget
     connect(proofE_, &ProofEPanel::songChanged, this, &AiVerbPanel::songChanged);
 
     watcher_ = new QFutureWatcher<VerbSendResult>(this);
-    connect(watcher_, &QFutureWatcher<VerbSendResult>::finished, this, [this] { reply(watcher_->result()); });
+    connect(watcher_, &QFutureWatcher<VerbSendResult>::finished, this, [this] {
+        awaitingReply_ = false;
+        reply(watcher_->result());
+    });
     connect(prepare_, &QPushButton::clicked, this, [this] { (void)prepare(); });
     connect(answer_, &QPushButton::clicked, this, [this] { (void)answerQuestion(choices_->currentIndex()); });
     connect(send_, &QPushButton::clicked, this, [this] { (void)confirmSend(); });
@@ -315,7 +318,9 @@ QString AiVerbPanel::statusText() const { return status_->text(); }
 QString AiVerbPanel::answerText() const { return answerLabel_->text(); }
 QStringList AiVerbPanel::barLinks() const { return links_; }
 QString AiVerbPanel::outboundText() const { return outbound_->toPlainText(); }
-bool AiVerbPanel::busy() const { return watcher_ && watcher_->isRunning(); }
+// Busy until the result is handled, not only until the call ends: between the two the request is still set, and a Send
+// would send it a second time.
+bool AiVerbPanel::busy() const { return awaitingReply_; }
 
 QString AiVerbPanel::questionText() const { return question_ ? q(question_->text) : QString(); }
 QStringList AiVerbPanel::questionChoices() const {
@@ -410,13 +415,14 @@ bool AiVerbPanel::confirmSend() {
     const v::VerbRequest req = *request_;
     if (song_) t->setProject(song_->info().id.str(), QString());  // MG-3588: consent and records are per project
     setStatus(tr("Sending once to %1...").arg(transport_->label()));
+    awaitingReply_ = true;
     watcher_->setFuture(QtConcurrent::run([t, req] { return t->send(req); }));
     updateHeader();
     return true;
 }
 
 void AiVerbPanel::cancel() {
-    if (!busy() || !transport_) return;
+    if (!watcher_->isRunning() || !transport_) return;  // an ended call has nothing left to stop
     transport_->cancel();
     setStatus(tr("Cancelling; nothing will be written or resent."));
 }
