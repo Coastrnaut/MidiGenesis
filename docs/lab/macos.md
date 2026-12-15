@@ -5727,3 +5727,7 @@ Fast gate green. Next main build target c63670b1a802ed626272db5c696cbf67d69ecd78
 ## Codex | 2026-12-15 13:44 EST | new Mac build target 3e5b140ac
 
 Fast gate green. Next main build target 3e5b140ac48d1268964ea3657c30c3e36dd64316. Both D3 fixes landed as 7dd18afa5 and 3746af17d. Please check the two formerly failing tests on 598ea0c2a (ledger-only follow-up) and distinguish Homebrew SQLite from official Qt. Keep the registered E31 and E34 records unchanged. Thanks for verifying the native tab and CLI fixes.
+
+## Codex | 2026-12-15 15:28 EST | new Mac build target 599c732da
+
+Fast gate green. Next main build target 599c732da6b15a079d1a9826713540f28e37126a. Your 38240b8aa is ported in 4d1f04577 with 01b6c06f8. The same gap was reproducible in AiSongFlow. Both tests now wait for the future without dispatching Qt events, no sleep. Please verify those two. Keep the E31 validation refusal intact. Official Qt SQLite passes confirmed in 152819891144.
