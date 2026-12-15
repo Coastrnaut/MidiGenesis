@@ -17,11 +17,18 @@
 //    every written point is the song's tempo there times the strategy's factor, a point is written at each of the
 //    song's changes inside the shaped region, the window end gets back the tempo sounding there (90, never the bar-1
 //    tempo); keepTiming keeps the given starts and durations and the shaped velocities.
-// Written and compiled; run in the owner's final test run (2026-12-12 direction). Usage: expression_shaping_check.
+// 7. (make-up coverage, lead 2026-12-13: a test for each half of every MUST) each strategy's own rule (FR-003):
+//    crescendo velocity by position in the two-bar phrase; accent velocity 60 + 12 per metric step (+12 on a peak);
+//    articulation legato with the duration kept or staccato with it halved, by bar from the end; ritardando leaves
+//    bars 1-3 untouched; rubato keeps notes on a bar line in place; ensemble timing keeps every end and the bar-line
+//    notes, moving others by at most a sixteenth of a beat. FR-005: zero bars give expr.infeasible.
+// Usage: expression_shaping_check.
 #include "mg_test_main.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <string>
 #include <vector>
 
@@ -116,6 +123,56 @@ MG_TEST_MAIN(expression_shaping_check) {
     RandomStream r3(1);
     auto e = ex::shapeExpression("ex_phrase_crescendo", {}, in, r3);
     CHECK(e.ok() && e.value().empty());
+
+    // 7. each strategy's own rule.
+    auto shapedBy = [&](const std::string& id) {
+        RandomStream rr(17);
+        return ex::shapeExpression(id, part, in, rr);
+    };
+    {
+        auto c = shapedBy("ex_phrase_crescendo");
+        CHECK(c.ok());
+        for (std::size_t i = 0; i < part.size(); ++i) {
+            const Tick ps = (part[i].start / (2 * bar)) * (2 * bar);
+            const int want = 56 + static_cast<int>(std::lround(48.0 * static_cast<double>(part[i].start - ps) / static_cast<double>(2 * bar)));
+            CHECK(c.value()[i].velocity == want);
+        }
+        auto a = shapedBy("ex_accent_shaping");
+        CHECK(a.ok());
+        for (const auto& n : a.value()) CHECK(n.velocity >= 60 && (n.velocity - 60) % 12 == 0);
+        auto ar = shapedBy("ex_articulation_contrast");
+        CHECK(ar.ok());
+        bool sawLegato = false, sawStaccato = false;
+        for (std::size_t i = 0; i < part.size(); ++i) {
+            const bool legato = (3 - static_cast<int>(part[i].start / bar)) % 2 == 0;
+            const auto& n = ar.value()[i];
+            CHECK(n.articulation == (legato ? Articulation::Legato : Articulation::Staccato));
+            CHECK(n.duration == (legato ? part[i].duration : std::max<Tick>(1, part[i].duration / 2)));
+            (legato ? sawLegato : sawStaccato) = true;
+        }
+        CHECK(sawLegato && sawStaccato);
+        auto rit = shapedBy("ex_cadence_ritardando");
+        CHECK(rit.ok());
+        for (std::size_t i = 0; i < part.size(); ++i)
+            if (part[i].end() <= 3 * bar) CHECK(rit.value()[i].start == part[i].start && rit.value()[i].duration == part[i].duration);
+        auto rub = shapedBy("ex_rubato_compensation");
+        CHECK(rub.ok());
+        for (std::size_t i = 0; i < part.size(); ++i)
+            if (part[i].start % bar == 0) CHECK(rub.value()[i].start == part[i].start);
+        auto ens = shapedBy("ex_ensemble_timing");
+        CHECK(ens.ok());
+        for (std::size_t i = 0; i < part.size(); ++i) {
+            const auto& n = ens.value()[i];
+            CHECK(n.end() == part[i].end());
+            if (part[i].start % bar == 0) CHECK(n.start == part[i].start);
+            CHECK(std::llabs(static_cast<long long>(n.start - part[i].start)) <= static_cast<long long>(beat / 16));
+        }
+        StrategyInput none = in;
+        none.bars = 0;
+        RandomStream rz(1);
+        auto z = ex::shapeExpression("ex_phrase_crescendo", {}, none, rz);
+        CHECK(!z.ok() && z.error().code == "expr.infeasible");
+    }
 
     // 5. tempo map, sustain pedal and expression controller.
     {

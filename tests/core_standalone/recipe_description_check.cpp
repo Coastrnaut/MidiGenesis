@@ -8,7 +8,13 @@
 //   5. role names match whole words only ("padding" does not name the pad role);
 //   6. the catalogue check puts the recipe id in the field path;
 //   7. validateRecipe gives the same findings for the planted recipes as for the built-in they copy (no new code there).
-// Written and compiled; run in the owner's final test run (2026-12-12 direction). Usage: recipe_description_check.
+// Make-up coverage (lead 2026-12-13: a test for each half of every MUST):
+//   8. FR-001 kinds: a role the preset lacks is role_added (role and strategy named), a changed strategy and a changed
+//      instrument are role_changed;
+//   9. FR-004 order: two planted copies are reported in catalogue order;
+//  10. FR-005 other fields: the built-in ids are the five first sketches, each at version 1;
+//  11. FR-007: the checks give the same result twice.
+// Usage: recipe_description_check.
 #include "mg_test_main.h"
 
 #include <algorithm>
@@ -67,6 +73,12 @@ MG_TEST_MAIN(recipe_description_check) {
     const auto sf = checkRecipeDescription(silent);
     CHECK(hasCode(sf, "recipe.description_no_difference") && !hasCode(sf, "recipe.description_copies_preset"));
 
+    // 3b. (T009) an empty description names nothing and copies nothing.
+    Recipe empty = base;
+    empty.description.clear();
+    const auto ef = checkRecipeDescription(empty);
+    CHECK(ef.size() == 1 && ef.front().code == "recipe.description_no_difference");
+
     // 4. tempo range named, any case.
     Recipe tempo = silent;
     tempo.description = "Short pop sketch at 100-120 bpm. Technical combination only; no listening claim.";
@@ -98,6 +110,58 @@ MG_TEST_MAIN(recipe_description_check) {
     // 7. validateRecipe is unchanged by the description check.
     CHECK(codesOf(validateRecipe(copied)) == codesOf(validateRecipe(base)));
     CHECK(codesOf(validateRecipe(silent)) == codesOf(validateRecipe(base)));
+
+    // 8. the other difference kinds.
+    Recipe flat = base;
+    flat.tempoMin = preset.value().tempoMin;
+    flat.tempoMax = preset.value().tempoMax;
+    flat.tempoDefault = std::clamp(flat.tempoDefault, flat.tempoMin, flat.tempoMax);
+    CHECK(!flat.roles.empty());
+    Recipe withBrass = flat;
+    RecipeRole brass = flat.roles.front();
+    brass.role = TrackRole::Brass;
+    brass.strategy = "made_up_brass_line";
+    withBrass.roles.push_back(brass);
+    const auto brassDiffs = recipePresetDifferences(withBrass, preset.value());
+    CHECK(!brassDiffs.empty() && brassDiffs.back().kind == "role_added" &&
+          brassDiffs.back().tokens == (std::vector<std::string>{"brass", "made_up_brass_line"}));
+    Recipe newStrategy = flat;
+    newStrategy.roles.front().strategy = "made_up_strategy";
+    const auto stratDiffs = recipePresetDifferences(newStrategy, preset.value());
+    CHECK(stratDiffs.size() == 1 && stratDiffs[0].kind == "role_changed" && stratDiffs[0].tokens.back() == "made_up_strategy");
+    Recipe newInstrument = flat;
+    newInstrument.roles.front().instrument = "Made Up Instrument";
+    const auto instDiffs = recipePresetDifferences(newInstrument, preset.value());
+    CHECK(instDiffs.size() == 1 && instDiffs[0].kind == "role_changed" && instDiffs[0].tokens.size() == 1);
+
+    // 9. catalogue order with two findings.
+    std::vector<Recipe> two = builtin.recipes();
+    CHECK(two.size() >= 2);
+    for (std::size_t i = 0; i < 2; ++i) {
+        auto pr = findPreset(two[i].preset);
+        CHECK(pr.ok());
+        two[i].description = pr.value().description;
+    }
+    auto twoCat = RecipeCatalog::make(two, {});
+    CHECK(twoCat.ok());
+    std::vector<std::string> fields;
+    for (const auto& f : checkRecipeCatalogDescriptions(twoCat.value()))
+        if (f.code == "recipe.description_copies_preset") fields.push_back(f.field);
+    CHECK(fields == (std::vector<std::string>{"recipes[" + two[0].id + "].description", "recipes[" + two[1].id + "].description"}));
+
+    // 10. only descriptions changed: ids and versions of the built-in recipes.
+    std::vector<std::string> ids;
+    for (const auto& r : builtin.recipes()) {
+        ids.push_back(r.id);
+        CHECK(r.version == 1);
+    }
+    CHECK(ids == (std::vector<std::string>{"pop_first_sketch", "rock_first_sketch", "lofi_first_sketch", "rnb_first_sketch", "trap_first_sketch"}));
+
+    // 11. the same result twice.
+    CHECK(codesOf(checkRecipeCatalogDescriptions(twoCat.value())) == codesOf(checkRecipeCatalogDescriptions(twoCat.value())));
+    const auto again = recipePresetDifferences(withBrass, preset.value());
+    CHECK(again.size() == brassDiffs.size());
+    for (std::size_t i = 0; i < again.size(); ++i) CHECK(again[i].kind == brassDiffs[i].kind && again[i].tokens == brassDiffs[i].tokens);
 
     std::printf("recipe_description_check: OK\n");
     return 0;
