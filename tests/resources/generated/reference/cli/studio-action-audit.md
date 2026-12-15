@@ -8,7 +8,7 @@ Coverage: `studio` (a studio command does it headless), `planned` (the feature t
 
 | Section | Rows | Coverage |
 |---|---|---|
-| ia | 142 | none 96, planned 15, studio 31 |
+| ia | 143 | none 97, planned 15, studio 31 |
 | legacy | 70 | legacy 45, planned 13, studio 12 |
 | mcp | 86 | mcp 67, planned 7, studio 12 |
 | experiments | 18 | planned 1, studio 17 |
@@ -96,6 +96,7 @@ None.
 | action:actionTransportLoop | action | Loop | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
 | action:actionTransportToStart | action | Return to start (Studio 2.0 duplicate) | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
 | action:actionUndo | action | Undo | studio | revision restore |
+| dialog:CliSendPreviewDialog | dialog | Send to Claude Code (subscription) | none | the send preview of the studio's opt-in Claude Code (subscription) route; headless runs have no Claude Code route, and proof-d record reads the route's records |
 | dialog:CommandPalette | dialog | Command palette | none | visual, layout, theme or navigation action of the window; no musical state to script |
 | dialog:CompositionWizard | dialog | New composition | studio | song create |
 | dialog:ConsentDialog | dialog | Consent | planned | MG-685 |

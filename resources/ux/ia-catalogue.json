@@ -3277,10 +3277,7 @@
    "keys": "Alt+F, F",
    "help": "Write the song as a MIDI file; lanes that cannot share a channel get their own, or another file when you allow it.",
    "moved_by": "MG-598",
-   "covers": [
-    "dialog:QDialog",
-    "dialog:QFileDialog:Export MIDI file"
-   ],
+   "covers": [],
    "reachable_today": true
   },
   {
