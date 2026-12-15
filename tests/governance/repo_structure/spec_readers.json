@@ -50,6 +50,11 @@
       "reason": "MG-1053 disposable-repository fixture: plants and retires specs/001-x in a git repo under the build tree"
     },
     {
+      "path": "tests/ledger_cpp/archive/archive.cmake",
+      "class": "fixture",
+      "reason": "plants specs/137..142 folders and spec_path values in a disposable repository under the build tree"
+    },
+    {
       "path": "tests/ledger_cpp/bind_diff.cmake",
       "class": "fixture",
       "reason": "bind expected-output cases plant specs/ folders in a scratch tree"
