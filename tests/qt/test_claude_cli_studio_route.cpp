@@ -6,6 +6,7 @@
 #include "mg_test_main.h"
 #include <QCryptographicHash>
 #include <QDir>
+#include <QFileInfo>
 #include <QFile>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -74,6 +75,27 @@ struct Rig {
 class TestClaudeCliStudioRoute : public QObject {
     Q_OBJECT
 private slots:
+    // MG-3592 SC-003 (reader L1): a secret term registered between Prepare and Send changes the bytes the invoker would
+    // write; the hash of those bytes differs from the preview's, so the send is refused before the start.
+    void transmittedBytesDifferFromPreviewRefused() {
+        Rig r;
+        r.open();
+        QVERIFY(r.route->recordConsent("proj-1").ok());
+        const auto p = r.prepare("make the zorblaxquux chorus brighter");
+        const QByteArray saved = qgetenv("COMPUTERNAME");
+        qputenv("COMPUTERNAME", "zorblaxquux");  // now a personal term the privacy filter replaces
+        const auto out = r.route->send(p, r.reading(10, 20));
+        if (saved.isNull()) qunsetenv("COMPUTERNAME");
+        else qputenv("COMPUTERNAME", saved);
+        QCOMPARE(QString::fromStdString(out.decision.code), QString("cli.preview_mismatch"));
+        QVERIFY(!out.started);
+        QVERIFY(!QFileInfo::exists(r.record()));  // the program never ran
+        QVERIFY(readAll(QDir(CliStudioRoute::providerFolder(r.project())).filePath("refusals.jsonl")).contains("cli.preview_mismatch"));
+        // unchanged environment: the same preview sends, and the call record's sent hash equals the preview's
+        const auto ok = r.route->send(p, r.reading(10, 20));
+        QVERIFY2(ok.started, ok.decision.code.c_str());
+        QCOMPARE(ok.callRecord["sent_sha256"].asString(), p.outboundSha256);
+    }
     void optInAndAnnouncement() {
         Rig r;
         r.open(false);

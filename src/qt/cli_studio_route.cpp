@@ -403,6 +403,17 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
     cfg.run.environmentSource = prog.environmentSource;
     // 2. Immediately before the start: the guard again, then the proof budget row and the counter (written first, so
     //    a started send always counts, even after a crash).
+    std::string transmittedSha;
+    cfg.run.checkTransmitted = [&](const std::string& transmitted) -> ProviderFailure {
+        transmittedSha = sha256(transmitted);
+        if (transmittedSha == p.outboundSha256) return ProviderFailure{};
+        GuardDecision d;
+        d.code = "cli.preview_mismatch";
+        d.message = "the text about to be sent differs from the text the preview showed; nothing was started";
+        out.decision = d;
+        logRefusal(p, d, {}, envNames());
+        return makeFailure(FailureKind::PolicyRefused, d.code, d.message);
+    };
     cfg.run.beforeStart = [&](const std::vector<std::string>& args, const std::string& auth) -> ProviderFailure {
         const auto names = envNames();
         GuardDecision d = decideSend(facts(p, reading, args, names));
@@ -515,9 +526,9 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
     JsonObject rec = out.callRecord.asObject();
     rec["flags"] = Json(recordFlags(sentArgs));
     rec["auth_mode"] = authMode;
-    // The text actually handed to the provider (system prompt + blank line + standard input), hashed independently of
-    // the preview, so a record shows when the two ever differ (MG-3592 SC-003).
-    rec["sent_sha256"] = sha256(req.system.empty() ? req.turns[0].text : req.system + "\n\n" + req.turns[0].text);
+    // The bytes the invoker actually wrote (system prompt argument + blank line + standard input), hashed where they are
+    // written, so a record shows when they ever differ from the preview (MG-3592 SC-003; a mismatch is refused).
+    rec["sent_sha256"] = transmittedSha;  // the bytes the invoker wrote (stdin plus the --system-prompt value)
     out.callRecord = Json(std::move(rec));
     if (!p.projectDir.isEmpty()) appendLine(QDir(folder).filePath(QStringLiteral("calls.jsonl")), out.callRecord.dump());
     return out;

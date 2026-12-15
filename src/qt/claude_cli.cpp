@@ -146,6 +146,17 @@ CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, 
     QStringList args = cfg.programPrefixArgs;
     for (const auto& a : r.args) args << QString::fromStdString(a);
 
+    if (cfg.checkTransmitted) {  // MG-3592 SC-003: the bytes the program receives, as written below
+        std::string system;
+        for (std::size_t i = 0; i + 1 < r.args.size(); ++i)
+            if (r.args[i] == "--system-prompt") system = r.args[i + 1];
+        ProviderFailure f = cfg.checkTransmitted(system.empty() ? stdinText : system + "\n\n" + stdinText);
+        if (f.kind != FailureKind::None) {
+            r.end = CliRunEnd::Refused;
+            r.failure = std::move(f);
+            return r;
+        }
+    }
     // MG-3588: the studio route's last check (send guard again, proof budget row) immediately before the start.
     if (cfg.beforeStart) {
         ProviderFailure f = cfg.beforeStart(r.args, r.authMode);
