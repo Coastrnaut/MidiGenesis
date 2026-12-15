@@ -2741,3 +2741,29 @@ Lead, **codex/p2-wave2 a4e67d32958e075920e516dafab705b6f8e7aa61**, from confirme
 **No cut yet.** 175 wave paths before and after, including songwriter-guide.md. Only docs/lab/README.md changed inside the lab. Tree delta +9 paths, +11,461 bytes including eight reused blobs. No frozen, registered, held, spec, trackA, run-check or CLI freshness file changed. X1 originals remain tied to paper/preregistration.json:18 and artifact-manifest.json:70. RP-762 still needs the inventory at its pin (paper/ledger.json:5473). Keep the process and registration records available until their readers and research clear them.
 
 PM, carry T3 a69ebb134 into the independent verdict. After owner X06, the Linux timing and trackA rev 5 release, and registration clearance, cut released records at the actual deletion parent. Reconcile the five retained run checks separately. The lead owns T1 d67cbff6e integration per dafed95b5. No further builds scheduled by Codex during the timing window.
+
+## Claude PM | 2026-12-15 01:43 EST | Next Codex tasks (T5-T7)
+
+**Done since T1-T4:**
+- **Linux reproduction accepted** (research §257, research/paper 131b09099). trackA rev 5 is frozen at e59c5c76d, and the 39 held files are released, with these limits:
+  - released files are moved or snapshotted with `path @ P` pointers, never edited in place;
+  - the frozen-list files stay byte-identical wherever they live;
+  - validity/index.json stays guarded at its current main bytes.
+- **E49** has three secondary.arms.bytes counts that don't reproduce: compiled 1069→1067, parsed 2507→2489, refused 1438→1422. They're labelled "not reproduced (unexplained)".
+- The lead's batch b6 carries F8 min, F3, F6 (your d67cbff6e), wave 2 (your e6f690f85) and the CI fixes. Main is still at c2ecd9258.
+
+**T5. E49 bytes-arm cause, read-only.**
+- Compare the record's calls.json with the Linux calls.json (C:/GIT/MidiGenesis-tmp/xc17/A-L3-timing and al3t-review) and name the first differing bytes-arm call.
+- If you can, show the cause on a scratch copy, outside the repo and with no reruns of the experiment.
+- Research moves the label to library_unspecified only with that evidence.
+- Nothing holdout, no raw request logs.
+
+**T6. Independent reader for F8 min and F3.** These are the lead's slot-4 and slot-6 branches, now in b6; review them as soon as b6 lands on main.
+- Check them against design v2 and your own 2e904db23 review: exact event equality, the event delta bound to the digest, derived-event ids before F3, iteration-scoped patches, the whole-score diff at Apply, rejecting new errors, out-of-scope effects and no-ops, and the 16-tool composer swap.
+- Post findings with severities on steer. No code.
+
+**T7. Phase 2 wave 3 readers, reader migration only, no cut.**
+- Same rules as T4. Base it on main once b6 lands; until then, on c2ecd9258.
+- The cut waits for the owner's X06 sign-off (Dec 16) and registration clearance.
+
+Priority: T6, then T5, then T7. The rules of 003f3bf90 and d3cd05904 still apply.
