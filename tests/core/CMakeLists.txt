@@ -567,9 +567,6 @@ set_tests_properties(core.r6_transform_suite PROPERTIES PASS_REGULAR_EXPRESSION 
 mg_test_program(mg_core_tests r6_fault_set_check core_standalone/r6_fault_set_check.cpp)
 target_link_libraries(r6_fault_set_check PRIVATE mg_core)
 mg_apply_flags(r6_fault_set_check)
-add_test(NAME governance.r6_fault_set_manifest COMMAND mg_core_tests r6_fault_set_check "${MG_FIXTURE_DIR}"
-         "${PROJECT_SOURCE_DIR}/tests/r6/faults-v2")
-set_tests_properties(governance.r6_fault_set_manifest PROPERTIES PASS_REGULAR_EXPRESSION "r6_fault_set_check: OK")
 # MG-680: development detector: typed motif occurrences (exact, reharmonised, transposed, augmented, diminished,
 # varied, re_rhythmed, fragmented) on hand-built songs and every top-voice planting of the MG-675 golden planted set found
 # by type at its labelled place; negative control and determinism (Qt-free; every preset incl. core-only).

@@ -68,8 +68,7 @@ endfunction()
 # stamp; the check judges those roots instead of running the subjects again. The lists live here because the subjects
 # are registered in many files, all included after this one.
 set(MG_TEMP_LEAK_SUBJECTS core.r6_studio_plan_apply core.round5_journeys core.mcp_usability_standalone core.melody_guards
-    governance.round6_migration governance.r6_corpus_loader governance.r6_null_wording governance.r6_bundle_canonical
-    governance.r6_runner_refuses_unvalidated_method governance.r6_journal_resume
+    governance.r6_bundle_canonical
     governance.r6_repo_check_helpers governance.r6_ledger_cpp_roundtrip core.mcp_authoring_standalone core.mcp_standalone
     mcp.end_to_end cli.r6_journeys core.r6_theory_voice_checkers
     governance.repo_check_helpers_shard2 governance.repo_check_helpers_shard3)

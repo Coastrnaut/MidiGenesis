@@ -646,7 +646,7 @@
       "description": "Owner decision 96 (2026-12-14): the Release suite less the history and full labels (tests/gate_scope.cmake, docs/lab/engineering/fast-gate-plan.md). The gate's default test step; CI keeps the whole Release suite.",
       "filter": {
         "exclude": {
-          "label": "^(tier_extended|history|full)$"
+          "label": "^(tier_extended|registered_run|full)$"
         }
       }
     },
@@ -657,7 +657,7 @@
       "description": "Owner decision 96 (2026-12-14): windows-msvc-product on the Ninja + sccache build.",
       "filter": {
         "exclude": {
-          "label": "^(tier_extended|history|full)$"
+          "label": "^(tier_extended|registered_run|full)$"
         }
       }
     },
@@ -668,7 +668,7 @@
       "description": "Owner decision 96 (2026-12-14): the agents' product-guard run (windows-msvc-ninja-product with 8 jobs).",
       "filter": {
         "exclude": {
-          "label": "^(tier_extended|history|full)$"
+          "label": "^(tier_extended|registered_run|full)$"
         }
       }
     },
@@ -942,7 +942,7 @@
       "description": "Owner decision 96 (2026-12-14): the Release suite less the history and full labels (tests/gate_scope.cmake).",
       "filter": {
         "exclude": {
-          "label": "^(tier_extended|history|full)$"
+          "label": "^(tier_extended|registered_run|full)$"
         }
       }
     },
@@ -1027,7 +1027,7 @@
       "description": "Owner decision 96 (2026-12-14): the Release suite less the history and full labels (tests/gate_scope.cmake).",
       "filter": {
         "exclude": {
-          "label": "^(tier_extended|history|full)$"
+          "label": "^(tier_extended|registered_run|full)$"
         }
       }
     },
@@ -1094,7 +1094,7 @@
       "description": "Owner decision 96 (2026-12-14): the Release suite less the history and full labels (tests/gate_scope.cmake).",
       "filter": {
         "exclude": {
-          "label": "^(tier_extended|history|full)$"
+          "label": "^(tier_extended|registered_run|full)$"
         }
       }
     },
