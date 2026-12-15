@@ -23,6 +23,11 @@
       "why": "Catalog oracle (moved from docs/catalog/fixtures.json in phase 2 wave 1, dc125833f): one sha256 per catalog engine, the fingerprint of its output for the fixed catalog input and seed; test_catalog reruns every engine twice and compares the fingerprint byte for byte, so an output change needs a regenerated fixture (catalog_tool) with a new version and a reason, never an edit in place"
     },
     {
+      "glob": "tests/governance/frozen/frozen-paths.tsv",
+      "class": "input",
+      "why": "Frozen-files guard (governance.frozen_files, research ruling 2026-12-15): the sha256 values record the content of research's frozen T4 records and the validity index at their ruled bytes; they are provenance the guard compares the listed files against, not an output pin of a build, and change only with a research ruling"
+    },
+    {
       "glob": "tests/evidence/run_preflight/run_preflight.cmake",
       "class": "input",
       "why": "run-preflight self-test: the all-zero sha256 values are planted profile inputs (a changed, sealed or outside input and a tuning input) that mg_evidence run-preflight must refuse; test input, not an output pin"
