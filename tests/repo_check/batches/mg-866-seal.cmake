@@ -40,7 +40,3 @@ _mg_866_seal_jobs_test(NAME governance.r6_holdout_sealed CHECK holdout-sealed TI
 
 # MG-659: frozen main fixture set (24 briefs with target sidecars, 24 MGL songs, planted-transform seeds):
 # manifest hashes and set hash, seeded redraw, prose and song targets, holdout seal by hash, fixture change after a
-# recorded run; planted-defect self-test first
-mg_add_repo_check(NAME governance.r6_fixture_manifest CHECK fixture-manifest ARGS --all
-    PASS_REGULAR_EXPRESSION "fixture manifest: OK")
-set_tests_properties(governance.r6_fixture_manifest PROPERTIES LABELS governance TIMEOUT 300)

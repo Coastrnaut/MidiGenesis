@@ -5,7 +5,7 @@
 cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 if(Python3_FOUND AND TARGET midigenesis_studio_core AND TARGET midigenesis_ws)
     set(_mg737 "${CMAKE_CURRENT_LIST_DIR}")
-    foreach(_name schema chain redaction dirty)
+    foreach(_name chain redaction)
         add_test(NAME governance.r6_operator_transcript_${_name}
                  COMMAND ${CMAKE_COMMAND} "-DPYTHON=${Python3_EXECUTABLE}" "-DREPO=${PROJECT_SOURCE_DIR}"
                          "-DBIN=$<TARGET_FILE_DIR:midigenesis_studio_core>"

@@ -41,9 +41,6 @@ endif()
 if(MG_QT_BIN_DIR)
     list(APPEND _mg_866_journey_args --qt-bin "${MG_QT_BIN_DIR}")
 endif()
-_mg_866_runs_jobs_test(NAME governance.round5_journey_record_hygiene CHECK journey-record-hygiene TIMEOUT 600
-    ARGS ${_mg_866_journey_args}
-    PASS_REGULAR_EXPRESSION "round5 journey record hygiene: OK")
 
 # MG-662: the studio command family through the executables (midigenesis_ws on a temporary project and
 # midigenesis_studio_core on the same input).

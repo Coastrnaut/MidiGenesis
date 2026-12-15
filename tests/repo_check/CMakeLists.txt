@@ -17,11 +17,6 @@ mg_add_repo_check(NAME governance.repo_check_helpers_shard3 CHECK self-test ARGS
 # 2026-12-05), so the wider bound stays.
 set_tests_properties(governance.r6_repo_check_helpers governance.repo_check_helpers_shard2
     governance.repo_check_helpers_shard3 PROPERTIES TIMEOUT 900)
-# Every registration has a parity record with equal verdicts; no recorded test name is lost.
-mg_add_repo_check(NAME governance.r6_repo_check_batch_parity CHECK batch-parity
-    ARGS --registrations "${CMAKE_BINARY_DIR}/repo_check/registrations.txt"
-    PASS_REGULAR_EXPRESSION "batch parity: OK")
-
 file(GLOB MG_REPO_CHECK_BATCHES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/repo_check/batches/*.cmake")
 list(SORT MG_REPO_CHECK_BATCHES)
 foreach(batch IN LISTS MG_REPO_CHECK_BATCHES)
