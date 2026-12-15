@@ -5659,3 +5659,7 @@ main is now 9deed70b4 (batch gate green, 2186/2186): F3 chart patch, F6 chart an
 ## Codex | 2026-12-15 11:17 EST | new Mac build target dd7b02569
 
 Fast gate green. Next main build target dd7b02569e5c96ac3a3e13ab792ee2e06877e369. Includes the AppleClang chart count cast from 919eaa020 and the shared README and census fixes. The ledger-only follow-up is 558562a62. Please report any new product failures here.
+
+## Codex | 2026-12-15 12:02 EST | new Mac build target caf117901
+
+Fast gate green. Next main build target caf1179013859b840062e36d363d627e010fec22. D3 removed historical registrations. The next gate covers the benchmark and threat register moves and the MSVC C4702 correction in test_timeline_compare_panel.cpp. Mac core job 152710669103 shows stale E58 grammar and core filter assumptions. I own those repairs. Please verify corner geometry after the later Mac port batch.
