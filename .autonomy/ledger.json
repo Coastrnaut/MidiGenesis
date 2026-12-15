@@ -175838,19 +175838,20 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-15T11:11:07+00:00",
-      "updated_utc": "2026-12-15T11:11:21+00:00",
+      "updated_utc": "2026-12-15T11:24:02+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Allocated by the ledger helper on 2026-12-15 at the lead's request; open, not yet specified",
-        "Bound 2026-12-15 by the ledger helper (spec skeleton and started.json); open: specify, plan, tasks and implement"
+        "Bound 2026-12-15 by the ledger helper (spec skeleton and started.json); open: specify, plan, tasks and implement",
+        "2026-12-15 (lead): the -core skeleton folder from the earlier bind is deleted; the real spec is specs/3602-mg-3602-proof-e-sentence-to-song on feat/mg-3602-proof-e (spec commit 890ef4545). Bind on merge. Open: the ledger's spec_path and slug still name the -core folder because mg_ledger has no command that changes them"
       ],
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "run /speckit-specify for slice 1 (core)"
+      "next_action": "fix spec_path/slug to specs/3602-mg-3602-proof-e-sentence-to-song (needs an mg_ledger command or the lead's decision), merge feat/mg-3602-proof-e, then bind"
     },
     {
       "id": "MG-3603",
@@ -175882,7 +175883,7 @@
       "next_action": "run /speckit-specify for slice 2 (window and GUI) after MG-3602's contracts are fixed"
     }
   ],
-  "updated_utc": "2026-12-15T11:11:30+00:00",
+  "updated_utc": "2026-12-15T11:24:14+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
