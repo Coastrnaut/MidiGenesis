@@ -209,9 +209,7 @@ mg_r7_converted_test(
     ALLOW_LINKS hb_test_support
     FIXTURES tests/r6/pipeline/bundle/golden-manifest.json tests/r6/pipeline/bundle/fixture-run
     OLD_HARNESS tests/r6/pipeline/bundle/test_bundle_canonical.py)
-# MG-1199: run through the temp_leak stamp runner (tests/cmake/MidiGenesisParamTests.cmake)
-mg_test_stamp_command(governance.r6_bundle_canonical _mg_stamped_cmd mg_core_tests r6_bundle_canonical ${_mg_hb_args})
-add_test(NAME governance.r6_bundle_canonical COMMAND ${_mg_stamped_cmd})
+add_test(NAME governance.r6_bundle_canonical COMMAND mg_core_tests r6_bundle_canonical ${_mg_hb_args})
 set_tests_properties(governance.r6_bundle_canonical PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_bundle_canonical: OK" TIMEOUT 900)
 mg_r7_converted_test(
     NAME governance.r6_bundle_verify

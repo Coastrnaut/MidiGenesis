@@ -237,7 +237,7 @@ jobs:
           retention-days: 1
           compression-level: 1
           if-no-files-found: error
-  # The full Release suite (less the three identity checks above) in 8 shards balanced by the previous run's test
+  # The Release suite excluding registered_run (less the three identity checks above) in 8 shards balanced by the previous run's test
   # durations. RUN_SERIAL tests stay serial inside their shard; shards run on separate runners with separate
   # checkouts, so tests that share files never meet. ctest adds the fixture setup tests a selected test requires to its
   # shard.

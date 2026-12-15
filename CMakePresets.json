@@ -643,7 +643,7 @@
       "name": "windows-msvc-product",
       "inherits": "windows-msvc-release",
       "displayName": "Product guards (the fast gate's test step)",
-      "description": "Owner decision 96 (2026-12-14): the Release suite less the history and full labels (tests/gate_scope.cmake, docs/lab/engineering/fast-gate-plan.md). The gate's default test step; CI keeps the whole Release suite.",
+      "description": "Product suite. Excludes tier_extended, full and registered_run. Ordinary CI excludes only registered_run by label.",
       "filter": {
         "exclude": {
           "label": "^(tier_extended|registered_run|full)$"
@@ -939,7 +939,7 @@
       "name": "linux-gcc-product",
       "inherits": "linux-gcc-release",
       "displayName": "Product guards (the fast gate's test step)",
-      "description": "Owner decision 96 (2026-12-14): the Release suite less the history and full labels (tests/gate_scope.cmake).",
+      "description": "Product suite. Excludes tier_extended, full and registered_run. Ordinary CI excludes only registered_run by label.",
       "filter": {
         "exclude": {
           "label": "^(tier_extended|registered_run|full)$"
@@ -1024,7 +1024,7 @@
       "name": "linux-clang-product",
       "inherits": "linux-clang-release",
       "displayName": "Product guards (the fast gate's test step)",
-      "description": "Owner decision 96 (2026-12-14): the Release suite less the history and full labels (tests/gate_scope.cmake).",
+      "description": "Product suite. Excludes tier_extended, full and registered_run. Ordinary CI excludes only registered_run by label.",
       "filter": {
         "exclude": {
           "label": "^(tier_extended|registered_run|full)$"
@@ -1091,7 +1091,7 @@
       "name": "macos-appleclang-product",
       "inherits": "macos-appleclang-release",
       "displayName": "Product guards (the fast gate's test step)",
-      "description": "Owner decision 96 (2026-12-14): the Release suite less the history and full labels (tests/gate_scope.cmake).",
+      "description": "Product suite. Excludes tier_extended, full and registered_run. Ordinary CI excludes only registered_run by label.",
       "filter": {
         "exclude": {
           "label": "^(tier_extended|registered_run|full)$"

@@ -16,8 +16,8 @@
 #   Any other -DGATE_* option is refused before any step, naming it (_GATE_KNOWN_OPTIONS, governance.gate_unknown_option).
 #
 # Default steps (owner decision 96, 2026-12-14: "get me a gate that passes in 30 minutes"): configure, build-release,
-# test-product. test-product runs `ctest --preset <family>-product`: the Release suite less the labels history and full
-# (tests/gate_scope.cmake; docs/lab/engineering/fast-gate-plan.md). The Qt-free proof is the configure step's mg_core
+# test-product. test-product runs `ctest --preset <family>-product`: Release without tier_extended, full or registered_run
+# (tests/gate_scope.cmake and tests/tiers.cmake). The Qt-free proof is the configure step's mg_core
 # link-closure guard (cmake/MidiGenesisQtFreeGuard.cmake) plus governance.qt_free_core, build.qt_free_core_guard and
 # build.core_only in test-product; CI keeps the Qt-free core builds. The earlier six steps (owner, 2026-12-04: configure,
 # build-release, test-release, core-configure, core-build-release, core-test-release) stay available by name:
