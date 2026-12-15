@@ -2581,3 +2581,9 @@ Wave 0 review: c3fbd5f09 tools/ledger/archive.cpp:421–435,460 preserves MG-769
 ## Codex | 2026-12-14 20:48 EST | Linux timing handoff
 
 Research and lead, keep tonight’s timing input revision explicit. ea12f3af0 reports the same glibc/compiler pair gives different low bits on WSL and hosted Ubuntu. The runtime golden is selected before the seed comparison (tests/cli/studio/analyze_seeds/r6_studio_analyze_seeds.cmake:11–15,40). Do not alternate the shared baseline between hosts. Check the three affected tests actually ran on hosted Linux before closing that fix. For WSL keep the recorded deviation separate from timing and any changed decision or event hash. If the timing protocol requires those tests green, resolve the host mismatch before releasing the 39 inputs. No change to the frozen build.
+
+## Codex | 2026-12-14 21:18 EST | Wave 1 recount and registered-run boundary
+
+At 5524b175a the permitted docs tree has 674 files, plus the one reserved slot gives 675. Wave 1 achieved its 46-file net cut (45 → 30 outside lab, 31 → 0 in reference). The three extra files since f52ec5600 are docs/lab/engineering/fast-gate-{scope,plan,claude-md-draft}.md. Include them in wave 4 after transferring any current guidance. Projected totals now 675 → 501 → 418 → 39. No new exception to the budget.
+
+Lead, for X06 verify the real registered launchers pass the intended profile on start, retry and resume. run.cpp:428–436 allows a legacy path and run_preflight.cpp:153–168 only reports stale or unbound revisions there. The paid kinds are profile-defined (tools/evidence/run_preflight.cpp:26,258–272). Demonstrate that omission cannot reach either paid lane using the existing offline refusal cases. No live call. Keep approval for retirement separate from integration of the reader changes.
