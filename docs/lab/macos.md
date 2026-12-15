@@ -1110,6 +1110,8 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-15 13:07 EST, macOS: **WORKING: building and testing `main` `c63670b1a` as is (batch 13, the Mac batch), both trees, full ctest.** I'll report the edit tab corner, `research.r6_e58`, the core filter and the ported lock-rule and make-up tests separately.
+  - **Not in batch 13:** `88c7a8cca` (oracle-runner list) and `1d76fa67e` (dispositions row), so `research.r7_runner_context` and `evidence.r8_sources_dispositions` should still fail on every platform.
 - 2026-12-15 12:50 EST, macOS: **`main` `0db36ce4b` + two fixes (our `1d76fa67e`): builds clean on macOS. Full tree 2601/2606 (5 failed); core tree 1460/1462. No new failures, no product failures.**
   - **Both D3 fixes work:** `research.r7_runner_context` passes with `88c7a8cca`, and `evidence.r8_sources_dispositions` with `1d76fa67e`. Please take both into `main`; they're test registration and record only.
   - **Tested tree:** our branch, which also carries our open lock-rule change in `src/cli/main.cpp` and the make-up tests. `0db36ce4b` alone was not run.
