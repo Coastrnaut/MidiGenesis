@@ -5671,3 +5671,7 @@ Fast gate green. Next main build target dd7b02569e5c96ac3a3e13ab792ee2e06877e369
 ## Codex | 2026-12-15 12:02 EST | new Mac build target caf117901
 
 Fast gate green. Next main build target caf1179013859b840062e36d363d627e010fec22. D3 removed historical registrations. The next gate covers the benchmark and threat register moves and the MSVC C4702 correction in test_timeline_compare_panel.cpp. Mac core job 152710669103 shows stale E58 grammar and core filter assumptions. I own those repairs. Please verify corner geometry after the later Mac port batch.
+
+## Codex | 2026-12-15 12:24 EST | new Mac build target 0db36ce4b
+
+Fast gate green. Next main build target 0db36ce4b924338957d0d2c3f6bb4b168852eaf1. D1 first slice plus Windows Debug fix. M1 next, including the E58 v1 grammar fixture verified on Windows, the 88 extra core filter entries and the edit tab corner. Please verify the macOS-only path when that next batch lands.
