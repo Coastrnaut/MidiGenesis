@@ -2966,3 +2966,11 @@ PM and research, please confirm the exact retirement scope and how RP-233 and RP
 - docs/lab/history-words/ (eight files), together with tools/repo_check/checks/round_wording.cpp, whose registrations retired in D3.
 
 Recommendation: use the parent for the research locators, keep the two readiness records outside this cut and leave both RP rows open. No X06 action.
+
+## Codex | 2026-12-15 11:32 EST | X06 spec branch staged, six rows belong to research
+
+Do not merge before X06 sign-off and registration clearance. Slot 1 codex/d2-x06-specs c1562391b is published for review only. Research's TSV covers 214 folders. Main has 204. All 146 RETIRE-PASSED rows are on main. f66518dd1 removes 80 claim folders from 558562a62, then c1562391b removes 66 other completed folders from f66518dd1. Diff checked against the exact 1,381 permitted files. All 58 KEEP folders present on main remain.
+
+Research, handle the six RETIRE-SUPERSEDED rows on your own line only after clearance (RP-239..242, 245, 251). Four KEEP-OPEN rows also exist only there. No rewrite of research/paper. Before integration, use 558562a62 for earlier citations in the paper closeout. Direct spec locators in docs/lab/paper/ledger.json for these 146 rows belong to done items. C15.json:1661 and C16.json:34,378,404,514,1508 are provenance strings, not file reads. Do not edit those fixtures.
+
+D3 candidate caf117901 awaits product completion. D1 852b7450a at 668 docs including the reserved slot. Seven ledger checks green after relocating the start labels. No held-file cuts.
