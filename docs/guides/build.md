@@ -282,7 +282,7 @@ All three are on by default, change no compiled output and can be turned off at 
   the configured tree has no compiler launcher and no MSBuild `Directory.Build.props` unless the cache is active.
   CI is the only place that downloads sccache. It uses the `windows-msvc-ci-ninja` presets (Ninja Multi-Config,
   configured inside a `vcvars64` developer environment) with a pinned, checksum-verified sccache and the GitHub
-  Actions cache; see [Regression and CI](../lab/engineering/process/regression-and-ci.md). The same presets work locally from a Developer
+  Actions cache; see [Regression and CI](#regression-and-ci). The same presets work locally from a Developer
   PowerShell if you install sccache yourself.
 - **Qt code generation only where needed**. `qt_standard_project_setup()` turns `AUTOMOC` and `AUTOUIC` on everywhere.
   With the Visual Studio generators, every target that has them also gets two helper projects
@@ -555,3 +555,37 @@ up to 12 generations) on a 32-logical-processor machine with an Nvidia RTX A6000
 
 One fully busy core on this machine is about 3.1 % of the machine. The best-candidate SHA-256 of all
 8 jobs was identical between the interrupted+resumed run and the uninterrupted run.
+
+## Regression and CI
+
+Use a clean checkout at the candidate commit. The checkout supplies the gate definitions even when a separate
+worktree builds the code. Run the gate from a Developer PowerShell with the project's Qt and Ninja on PATH.
+
+```powershell
+$revision = git rev-parse HEAD
+cmake -DGATE_ACTION=run -DGATE_FEATURE=MG-1000 -DGATE_PRESET_FAMILY=windows-msvc-ninja -DGATE_WORKTREE=ON -DGATE_COMMIT=$revision -P cmake/gate.cmake
+```
+
+Replace MG-1000 with the batch's evidence ID. The default gate configures, builds Release and runs the product
+suite. The configure step checks the Qt-free link boundary. CI also builds the core independently. Full,
+extended and registered-run checks are outside the product suite. Debug compilation runs in CI.
+
+Check the revision, clean-tree flag, step results and log hashes in
+`.autonomy/evidence/<id>/<run>/manifest.json`. Check skips and retries in the product log. Only record a feature
+when its required tests actually passed at that revision. Use `mg_ledger record` with the manifest and the
+feature's test filter, then validate the ledger. Check hosted CI separately for the same commit. A cancelled job
+gives no verdict. For a file move, use `mg_ledger registration-unchanged --base <pre-move-commit>` to check
+the registered inputs. If an approved move changes spec references, record the old and new paths with
+`mg_ledger repath`. Registered inputs cannot be repathed.
+
+### Tests under load
+
+- Measure work with `mg::test::threadCpuMs()` or a concurrent load probe. For actual responsiveness, repeat the
+  measurement under the same bound. Wait for state changes with Qt's `QTRY_COMPARE_WITH_TIMEOUT` or
+  `QTRY_VERIFY_WITH_TIMEOUT`. Keep production deadlines intact.
+- Give tests private scratch directories. Use CTest `RESOURCE_LOCK` for shared resources and `PROCESSORS`
+  for jobs that occupy several cores. `RUN_SERIAL` only serializes one CTest invocation.
+- Clean up on failure too, including read-only files. C++ tests use `mgtest::ScopedTempDir` or
+  `mgtest::cleanupTemp()`. Repository checks can use `TempTree` or the job driver's scratch directory when
+  exiting between rounds. Python drivers can use `tempfile.TemporaryDirectory`. Use the build tree for CMake
+  scratch files. Set `MG_KEEP_TEMP=1` only to debug a failure. It disables leak counting.
