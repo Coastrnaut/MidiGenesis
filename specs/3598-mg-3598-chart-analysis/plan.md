@@ -33,8 +33,10 @@ How it works:
 
 C++20, mg_core only (Qt-free); no provider, no network, no project write. CLI: `src/cli/studio/studio_chart.cpp`
 (reads the chart and an optional references file through the studio's guarded file read). MCP:
-`src/mcp/tools/mgl_tools.cpp` (inline sources only, `SideEffect::ReadOnly`). Test: `mgl.chart_analysis`
-(`tests/mgl/chart_analysis_check.cpp`, fixtures `tests/fixtures/chart/industrial-035.mgchart`, `funk-002.mgchart`).
+`src/mcp/tools/mgl_tools.cpp` (inline sources only, `SideEffect::ReadOnly`). Tests (`tests/mgl/chart_analysis_check.cpp`, fixtures `tests/fixtures/chart/industrial-035.mgchart`,
+`funk-002.mgchart`): `mgl.chart_analysis` (core), `cli.studio.chart_analyze` (studio success path and references file),
+`mgl.chart_analysis_planted_corpus` (the corpus routine on a planted manifest). The 400-chart run is the unregistered
+`corpus` case, run as a development run (C:/GIT/MidiGenesis-tmp/f6-corpus).
 
 ## Constitution check
 
