@@ -66,6 +66,8 @@ Json refreshJson(const RefreshResult& r);
 namespace detail {
 // Test seam: the base score with the delta applied (FR-007).
 Composition applyDelta(const Composition& base, const RefreshResult& r);
+// Test seam: the refresh with one trace of the rebuilt chart removed, to prove chart.refresh.untraced.
+Result<RefreshResult> refreshDroppingOneTrace(const Composition& score, const std::string& revision);
 }  // namespace detail
 
 }  // namespace mg::ws::chartproj

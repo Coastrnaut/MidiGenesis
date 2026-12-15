@@ -38,4 +38,5 @@ Tool `chart.from_score`, read only, permission `mgl.read`.
 | F1 error codes | chart_check blocks the source; `diagnostics` holds F1 findings. |
 | the build's own code | The source does not expand (for example `chart.expand.*`). |
 | `chart.refresh.unrepresentable` | A difference other than notes and controls of existing lanes; `mismatch` names the first. |
+| `chart.refresh.untraced` | A note of the rebuilt chart has no trace (an internal fault); refused, never a delta without traces. |
 | `chart.refresh.not_reproduced` | The delta does not reproduce the score (duplicate note ids, internal fault). |

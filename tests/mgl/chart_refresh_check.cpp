@@ -278,6 +278,11 @@ int caseCore(const fs::path& dir) {
         auto r = refreshed(c);
         CK(verdictOf(r) == "unchanged" && r.value().otherChanges.size() == 2);
     }
+    {  // L3: a base note without a trace refuses the refresh with a stable code
+        auto r = cp::detail::refreshDroppingOneTrace(base, "rev-x");
+        CK(r.ok() && r.value().verdict == "refused" && r.value().refusals[0].code == "chart.refresh.untraced" && r.value().notes.empty());
+        CK(r.value().traced + 1 == r.value().baseNotes);
+    }
     {  // L2: a section lock is reported in locks.changed, never refused
         Composition c = base;
         c.sections[0].locked = !c.sections[0].locked;

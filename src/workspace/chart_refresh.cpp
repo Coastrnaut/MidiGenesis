@@ -186,7 +186,18 @@ Composition applyDelta(const Composition& base, const RefreshResult& r) {
 
 }  // namespace detail
 
-Result<RefreshResult> refreshFromScore(const Composition& score, const std::string& revision) {
+namespace {
+Result<RefreshResult> refreshImpl(const Composition& score, const std::string& revision, bool dropOneTrace);
+}  // namespace
+
+Result<RefreshResult> refreshFromScore(const Composition& score, const std::string& revision) { return refreshImpl(score, revision, false); }
+
+namespace detail {
+Result<RefreshResult> refreshDroppingOneTrace(const Composition& score, const std::string& revision) { return refreshImpl(score, revision, true); }
+}  // namespace detail
+
+namespace {
+Result<RefreshResult> refreshImpl(const Composition& score, const std::string& revision, bool dropOneTrace) {
     RefreshResult r;
     r.revision = revision;
     r.timing = metaOf(score, kTimingKey);
@@ -253,6 +264,7 @@ Result<RefreshResult> refreshFromScore(const Composition& score, const std::stri
         if (!built.ok()) return built.error();  // chartEnvelope built it a moment ago: an internal fault
         const auto out = std::move(built).take();
         (void)chart::toComposition(out.song, out.doc, &traces);
+        if (dropOneTrace && !traces.empty()) traces.erase(traces.begin());  // test seam only
     }
     std::map<std::string, int> keyCount, fanOut;
     for (const auto& t : base.tracks) {
@@ -267,6 +279,11 @@ Result<RefreshResult> refreshFromScore(const Composition& score, const std::stri
     }
     for (const auto& [k, c] : keyCount)
         if (c > 1) r.traceCollisions += c;
+    if (r.traced != r.baseNotes) {  // every base note must be traced, or the delta could not name where an edit came from
+        refuse(r, "chart.refresh.untraced", std::to_string(r.baseNotes - r.traced) + " of " + std::to_string(r.baseNotes) +
+                                                " notes of the rebuilt chart have no trace");
+        return r;
+    }
     if (auto m = firstMismatch(base, current); !m.empty()) {
         r.mismatch = m;
         refuse(r, "chart.refresh.unrepresentable", "this edit cannot be carried as a note and control delta: " + m);
@@ -371,6 +388,8 @@ Result<RefreshResult> refreshFromScore(const Composition& score, const std::stri
     r.verdict = r.notes.empty() && r.controls.empty() ? "unchanged" : "delta";
     return r;
 }
+
+}  // namespace
 
 Json refreshJson(const RefreshResult& r) {
     Json j = Json::object();

@@ -222,7 +222,8 @@ MCP `chart.from_score`. Compare the JSON.
   - `chart.refresh.timing_version`: another timing rules version;
   - MG-3573's `chart.project.no_source`: no kept source or dialect;
   - F1's error codes: chart_check blocks the source;
-  - the build's own code: the source does not build.
+  - the build's own code: the source does not build;
+  - `chart.refresh.untraced`: a note of the rebuilt chart has no trace (FR-001 broken; an internal fault).
 
   A refusal MUST return no delta.
 - **FR-009**: The refresh MUST be read only: it MUST NOT write a file, a version or the score, and MUST NOT call a
