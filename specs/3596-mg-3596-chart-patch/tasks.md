@@ -66,7 +66,7 @@ code.
 - [x] T013 Regenerate the shared outputs: the command catalog, the parity map entries for the two commands, the action
   audit, studio.py and the CLI reference (cmake/regen_generated.cmake). Add the test-audit rows of the four tests to
   tests/test-audit.tsv.
-- [ ] T014 Run the checklist review (checklists/review.md, every item checked against spec and plan), then the targeted
+- [x] T014 Run the checklist review (checklists/review.md, every item checked against spec and plan), then the targeted
   tests and `ctest --preset agent-ninja-product`.
 
 ## Dependencies
