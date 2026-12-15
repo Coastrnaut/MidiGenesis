@@ -499,6 +499,19 @@
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
+      "test": "governance.ledger_archived_rows",
+      "invariant": "governance.ledger_archived_rows (phase 2 wave 0, owner decision 97): on a disposable repository, mg_ledger compact turns verified passes into archived stubs with a before/after comparison; validate, backlog, the views, premerge and lint accept the compacted ledger; planted bad stubs are refused; restore and reopen bring the full row back; the write commands refuse an archived row. The repository ledger is never read or written",
+      "consumers": [
+        "ci",
+        "label:governance",
+        "label:ledger_cpp",
+        "label:tooling"
+      ],
+      "mutation_group": "planted cases in tests/ledger_cpp/archive/archive.cmake",
+      "disposition": "keep",
+      "reason": "protects the ledger against lost rows when passes are archived (the stubs, restore and the readers); kept until a test review says otherwise"
+    },
+    {
       "test": "governance.ledger_batch",
       "invariant": "governance.ledger_batch (batch ledger edits chore): mg_ledger allocate --from-tsv writes a ledger and plan byte-identical to the same rows given to single allocate --apply calls and never writes an append manifest; mg_ledger note --from-tsv writes the ledger that repeated set ID <same state> --note calls write; amend-acceptance refuses passed, gate-recorded and unknown ids and changes only acceptance and notes; any bad row writes nothing",
       "consumers": [

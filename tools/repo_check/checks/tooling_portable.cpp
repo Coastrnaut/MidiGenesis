@@ -57,6 +57,10 @@ const std::vector<AllowEntry>& realAllowlist() {
          "MG-1506 link cases: a Windows folder junction (cmd /c mklink /J) is the only folder link that needs no special "
          "right; CMake's file(CREATE_LINK SYMBOLIC) needs Developer Mode or elevation there. Inside if(WIN32); other "
          "platforms use file(CREATE_LINK)"},
+        {"tests/evidence/run_preflight/run_preflight.cmake", {"shell-command"}, Kind::Permanent, "",
+         "run-preflight L2 sealed-path case: the same Windows folder junction (cmd /c mklink /J) as the MG-1506 link "
+         "cases, so the sealed check is tested through a link without Developer Mode or elevation. Inside if(WIN32); "
+         "other platforms use file(CREATE_LINK)"},
     };
     return list;
 }

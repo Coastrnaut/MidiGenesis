@@ -2,6 +2,7 @@
 # each rename feature lowers its area with mg_repo_check round-wording --lower-ratchet.
 # c-r8-2 fix-forward (lead decision 2026-12-11): areas raised once to the merged tree of gate C-R8-2, whose branches were written before the ratchet existed; values only go down from here.
 # One-time move transfer (owner 2026-12-14 10:13 EST, decision 89, Codex e32c7dbe9 item 1): only the live share of verified cross-area moves since f039339a3 moves with the files; lines tests/resources +188 = docs/lab -148, docs/lab/engineering -39, docs/mcp -1; paths tools +1 = docs/lab/engineering -1; both totals unchanged.
+# Second one-time move transfer (PM ruling 2026-12-15 under the overnight standing authorization; bridge until the check's Phase 2 removal): the docs folds 46f605e1c and 90f606074 moved docs/lab text into the product docs; lines docs +15, docs/architecture +8, docs/guides +34 (4 -> 38), docs/mcp +1, docs/mgl +1 (11 -> 12) = docs/lab -59; total unchanged.
 .autonomy	2	1
 .claude	16	11
 .gitattributes	74	0
@@ -13,14 +14,16 @@ CMakeLists.txt	1	0
 CMakePresets.json	3	0
 README.md	2	0
 cmake	59	0
+docs	15	0
+docs/architecture	8	0
 docs/cli	82	0
-docs/guides	4	0
-docs/lab	20107	48
+docs/guides	38	0
+docs/lab	20048	48
 docs/lab/engineering	5034	14
 docs/licenses	1	0
-docs/mcp	0	0
+docs/mcp	1	0
 docs/metrics	81	0
-docs/mgl	11	0
+docs/mgl	12	0
 include	368	0
 resources	18	0
 scripts	616	0

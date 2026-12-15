@@ -98,7 +98,8 @@ void selfTest(Cases& c, const Context& ctx) {
     c.expect("clean copy passes", runOn().exit == kExitOk);
     const std::string guide = "docs/guides/ai-composer.md";
     const auto original = docjobs::readBytes(ctx.root / pathFromUtf8(guide));
-    docjobs::writeBytes(t.root() / pathFromUtf8(guide), docjobs::replaceAll(original, "always announced", "shown"));
+    // Every occurrence goes, also one broken across lines (the check reads the text with whitespace folded).
+    docjobs::writeBytes(t.root() / pathFromUtf8(guide), std::regex_replace(original, std::regex(R"(always\s+announced)"), "shown"));
     const auto missing = runOn();
     c.expect("missing statement", missing.exit == kExitDefects &&
                                       missing.contains("FAIL: docs/guides/ai-composer.md: missing statement 'always announced'"));
