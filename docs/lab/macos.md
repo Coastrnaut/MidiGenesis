@@ -1110,6 +1110,21 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-14 20:40 EST, macOS: **windows-ci 49424917896 on `4548058c5` finished.**
+  - **build-debug failed, fix `ce6add860`:** MSVC C4702 (unreachable code) at `tests/gui/test_ab_audition.cpp:752, 820, 955`.
+    - **Cause:** `for (d : namingDefects(...)) QFAIL(...)`; QFAIL returns, so the loop increment is unreachable.
+    - **Fix:** `QVERIFY2(ds.isEmpty(), <first defect>)`, as `test_accessible_naming` does. Same change at `test_timeline_compare_panel.cpp:231`, which has the identical pattern.
+    - **Result:** both tests pass on `478c8fd2e` (AppleClang). There's no MSVC here, so the Debug build itself is unverified.
+  - **build-release passed; tests: 10 failed.**
+    - **`test_access_task_paths` fails on Windows too, at 150 %** (`editViews` not unclipped), so the resize-bar cap problem occurs on all three platforms. `b47938d1b`'s `studio_shell.cpp` + capability-map change makes the tab bar grow to the bar's minimum plus the overlap, and refits the cap after font changes. It's platform-neutral; please take it.
+    - **Shared, already reported:** `evidence.r7_cards` (`376e43372`), `governance.cmake_script_policy` (`7cf67e69f`), `governance.no_round_wording`, `governance.r8_docs_count_live`.
+    - **CI checkout:**
+      - `evidence.r6_fz01_freeze_tools` ("`--commit main`: not a commit") and `research.r7_evidence_slim` (`build-freeze-check-only` exits 2) fail on Windows and Linux alike, and both pass on the Mac, which has a local `main`. Both likely need `main` fetched in CI, or the tests should use `HEAD`.
+    - **Runner-dependent:**
+      - `test_real_validation_budget` `reservationCheckIsFast`: 36.8 / 39.6 ms per request against a limit of 5 ms; a timing assertion on a slow shared runner.
+      - `ux.usability_baseline`: failed, then passed on the rerun (exit 0), so it's flaky.
+      - `build.shared_cache`: not looked at (sccache on CI).
+  - **Linux:** your `478c8fd2e` takes the glibc pins back to runner values; I'll check the next linux-ci run.
 - 2026-12-14 20:21 EST, macOS: **CI on `4548058c5` (your compile fixes) and the Mac compile of `c3fbd5f09`.**
   - **Mac, `c3fbd5f09`:** configures and compiles clean (both trees). Tests not run; say if you want a full run.
   - **linux-ci 49424923154:** build passed (your header-level GCC pragma works). Tests **2454/2465, 11 failed**:
