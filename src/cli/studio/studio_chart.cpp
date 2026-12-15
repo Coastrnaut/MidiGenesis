@@ -526,7 +526,7 @@ CatalogInfo repairCatalog() {
         "block": {"type": "array", "minItems": 1, "maxItems": 4, "items": {"type": "string", "minLength": 5, "maxLength": 200}, "description": "with --revise: one named block per option, PAT name or SECTION name"},
         "max_request_bytes": {"type": "integer", "minimum": 1, "maximum": 4000000, "description": "the run's request byte budget (default 400000)"},
         "max_reply_bytes": {"type": "integer", "minimum": 1, "maximum": 4000000, "description": "the run's reply byte budget (default 2 x 64 KiB)"},
-        "close_uncertain": {"type": "string", "minLength": 1, "maxLength": 64, "description": "the person closes run RUN's send that has no outcome; nothing is sent"}}})json");
+        "close_uncertain": {"type": "string", "minLength": 1, "maxLength": 64, "description": "the person closes run RUN's open send (no outcome, or an uncertain or cancelled one); nothing is sent"}}})json");
     c.output = schemaOf(R"json({"type": "object", "required": ["schema", "outcome"], "properties": {
         "schema": {"type": "string", "enum": ["mg.chart.repair/1"]}, "run": {"type": "string"}, "kind": {"type": "string", "enum": ["repair", "revision"]},
         "outcome": {"type": "string", "enum": ["repaired", "revised", "attempts_used", "no_progress", "cancelled", "uncertain", "failed", "budget", "nothing_to_repair", "refused", "uncertain_closed"]},

@@ -19771,7 +19771,7 @@ Parameter schema:
       "type": "string"
     },
     "close_uncertain": {
-      "description": "the person closes run RUN's send that has no outcome; nothing is sent",
+      "description": "the person closes run RUN's open send (no outcome, or an uncertain or cancelled one); nothing is sent",
       "maxLength": 64,
       "minLength": 1,
       "type": "string"
