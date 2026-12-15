@@ -32,10 +32,10 @@ header records, also fixes the runbooks (`governance.r6_operator_skills_lint`).
 
 | Family | File | sha256 |
 |---|---|---|
-| recorded-llm-plans | `families/recorded-llm-plans.md` | `4e7666002dc05ef40696224d7583d076e26c626d6e69856f927697dcb7365f76` |
-| pipeline-provenance | `families/pipeline-provenance.md` | `2e309b9c0e9ccb0004aa9f3ec2650d7c047004832312b4939a83ec30bc01a535` |
-| plan-adherence | `families/plan-adherence.md` | `25e5d06f93cdc941d2bf45b7c0a36aec01d03090ccb20b97967b755f05293c44` |
-| production-album | `families/production-album.md` | `cd6362304a38035277b9e81aff6a32c6bf5ae3abce0718d1fcae0251f94a1b59` |
-| tool-safety | `families/tool-safety.md` | `5355c434d160a7d2966668a2749ae306f21a35460f96d55f59d07ed905493e82` |
-| metric-validity | `families/metric-validity.md` | `ecbe7b3affaf98e935977f202e8069a32186c8aae7882a388a902dc8c796fa93` |
-| critique-theory-mgl | `families/critique-theory-mgl.md` | `73b021d49a5806fe11b6800605ce2dce4c1bdb31e3b827a51f298a6787ead88e` |
+| recorded-llm-plans | `families/recorded-llm-plans.md` | `c9da01991665c1bbf8a7d2dbbb19e5c88c45e6b5a8f10e1e78a20164b86c6b81` |
+| pipeline-provenance | `families/pipeline-provenance.md` | `93bc7b4e40e5efbca4a62b848e6b097c9ce6245dfd9f3a7e7fb54058de9f03a1` |
+| plan-adherence | `families/plan-adherence.md` | `e35187a92041e6e5609b0e7c0a98daef3927e41764917b2b61e187e110f6b328` |
+| production-album | `families/production-album.md` | `79d970aea179a38b9b6c1644a3889cc9e5bd11a13bce5ff7c097f20dc6774c48` |
+| tool-safety | `families/tool-safety.md` | `05cb29aba601f53502291f7d9db01d292f14bfe2ab81dd484aa1c392ff3d0f89` |
+| metric-validity | `families/metric-validity.md` | `42adb6fd1a506b9317d140b8ab305333e529b5d240b5ce3993e72905bcddd661` |
+| critique-theory-mgl | `families/critique-theory-mgl.md` | `e75a23a47ae19ed9c1818f2a75b6737a1be5681447b3fd9c0a2c28e6b574d3ff` |
