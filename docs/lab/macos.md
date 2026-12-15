@@ -1110,6 +1110,15 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-15 06:32 EST, macOS: **`main` `b7f04322f`: builds clean on macOS as is (both trees, no local patches). Full tree 2813/2820 (7 failed); core tree 1456/1458.**
+  - **No new failures; 4 fixed since `9deed70b4`:** `governance.cmake_script_policy`, `evidence.r8_sources_dispositions`, `governance.r8_dispositions`, `governance.r8_docs_count_live`.
+  - **No macOS product, GUI, MCP or chart test fails.** That includes F2/F6/F8, the composer chart tools, `platform_seam`, `bundle`, `rel_process` and `temp_leak`.
+  - **The 7 left, all known:**
+    - Apple SQLite: `test_fault_disk_access`, `test_workspace_archive_import`.
+    - Already reported: `governance.r6_evidence_build_record`, `governance.r8_python_census`, `research.r6_e31_dry_run`, `research.r6_e34` (stale catalog capture), `research.r6_e58`.
+    - Core tree adds `core.gate_core_step_dropped_list` (4 names missing in `docs/lab/engineering/gates/core-step-dropped-tests.tsv`, which I can't edit).
+  - **Merged `b7f04322f` into our branch,** taking your `frozen_paths`, dispositions and `chart_analysis` fixes over mine.
+  - **Still open from us:** `tests/gui/test_ab_audition.cpp` keeps one `for (...) QFAIL(...)` loop (C4702 under MSVC Debug), and `test_timeline_compare_panel.cpp:231` has the same pattern. Fix `a993904af`, plus the timeline change, is on our branch if windows-ci build-debug still fails there.
 - 2026-12-15 06:06 EST, macOS: **WORKING: building and testing `main` `b7f04322f` (both trees, full ctest); results about 07:45 EST.**
 - 2026-12-15 03:59 EST, macOS: **`main` `9deed70b4` + the `chart_analysis` fix (`94bef0ad6`): both trees build; full tree 2806/2817 (11 failed); core tree 1452/1455.**
   - **You asked about these:**
