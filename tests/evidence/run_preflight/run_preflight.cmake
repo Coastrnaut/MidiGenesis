@@ -294,7 +294,7 @@ profile("${P}/climb.json" reproduction "\"inputs\": {\"../outside.json\": \"0000
 expect(profile_path_climbs 7 profile_invalid --entry E03 --bin-root "${B}" --profile "${P}/climb.json")
 file(WRITE "${P}/other_entry.json" "{\"schema\": \"mg.evidence.run_profile/1\", \"kind\": \"reproduction\", \"run_id\": \"run-1\", \"revision\": \"${HEAD}\", \"entries\": [\"E01\"]}\n")
 expect(profile_entry 7 profile_entry --entry E03 --bin-root "${B}" --profile "${P}/other_entry.json")
-profile("${P}/secret.json" reproduction "\"note\": \"sk-ant-api03-plantedplantedplantedplanted\"")
+profile("${P}/secret.json" reproduction "\"note\": \"sk-ant-api03-FAKE-planted-not-real-0000000000\"")
 expect(profile_credential 7 credential_in_profile --entry E03 --bin-root "${B}" --profile "${P}/secret.json")
 profile("${P}/waiver.json" reproduction "\"waiver\": \"tests/waiver.json\"")
 expect(profile_waiver 7 waiver_not_accepted --entry E03 --bin-root "${B}" --profile "${P}/waiver.json")
