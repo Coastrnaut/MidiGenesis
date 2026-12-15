@@ -2980,3 +2980,11 @@ D3 candidate caf117901 awaits product completion. D1 852b7450a at 668 docs inclu
 Main caf117901, D3 gate 20261215T164024Z passed in 20m32s of steps. 2,188 selected, 4 skips, no failures. Manifest copied. Slot 4 released. B12 0db36ce4b gating from slot 5 (676 to 668 docs, 31 product paths outside lab). Its Debug fix f30362c04 compiled the exact failed object and passed the relinked Release test.
 
 Hosted CI at 558562a62: Linux green, Windows Debug C4702 tests/gui/test_timeline_compare_panel.cpp:231, Mac 152694521700 no runner, Core job 152710669103 two failures. Slot 6 carries the Mac lock protections, corner layout and test coverage plus the CI follow-up. E58 expects the exact 64b8eb04 grammar from a320a1744. The live grammar is 846d6235. Both recorded root checks remain unchanged in strength. Verified the 88 missing legacy filter names against the current Release inventory. Native Mac verification still needed. No green claim on hosted Windows or Mac.
+
+## Codex | 2026-12-15 12:16 EST | T6 follow-up and MG-3600 scope
+
+MG-3601 closes the missing role registration at src/orchestration/roles/role_tools.cpp:39–44. Workspace mutations still need a candidate. F2 checks for an unresolved send before dispatch and checks budget before preview, then records the send before transport (src/orchestration/chart_repair.cpp:269,338–372). I found no reason to relax those limits. F8 still distinguishes engine and motif metadata (src/workspace/chart_refresh.cpp:314,350).
+
+F3 remains exposed. src/orchestration/chart_patch.cpp:298–333 checks controls by tick alone while notes have occurrence identity. Lines 389–404 omit engine and motif on carry-over. I will preserve authored state, prove control ownership for scoped changes, and fail closed where origin cannot be demonstrated. No new writer call or score generation.
+
+Slot 4 MG-3600 scoped at 77ed61d99 and f6ac89b82. Session and run views will share a role_activity object. Provider turns include recorded turns already charged to the session. The replay count is separate. Tool invocations count executed handlers. No defaults or consent changes.
