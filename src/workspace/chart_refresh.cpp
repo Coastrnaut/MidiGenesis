@@ -67,7 +67,9 @@ std::string firstMismatch(const Composition& base, const Composition& cur) {
     for (std::size_t i = 0; i < std::max(base.sections.size(), cur.sections.size()); ++i) {
         if (i >= base.sections.size()) return "sections: section " + str(static_cast<std::int64_t>(i)) + " (" + cur.sections[i].label + ") was added";
         if (i >= cur.sections.size()) return "sections: section " + str(static_cast<std::int64_t>(i)) + " (" + base.sections[i].label + ") was removed";
-        if (!(base.sections[i] == cur.sections[i])) return "sections: section " + str(static_cast<std::int64_t>(i)) + " (" + base.sections[i].label + ") changed";
+        Section a = base.sections[i], b = cur.sections[i];
+        a.locked = b.locked = false;  // a section lock is reported in locks.changed, never a mismatch
+        if (!(a == b)) return "sections: section " + str(static_cast<std::int64_t>(i)) + " (" + base.sections[i].label + ") changed";
     }
     if (base.chords != cur.chords) return "chords: the chord list changed";
     if (base.motifs != cur.motifs) return "motifs: the motif list changed";
@@ -281,6 +283,10 @@ Result<RefreshResult> refreshFromScore(const Composition& score, const std::stri
         if (a.group != b.group) r.otherChanges.push_back(at + ": group");
         if (a.engine != b.engine) r.otherChanges.push_back(at + ": engine");
     }
+    for (std::size_t i = 0; i < base.sections.size(); ++i)
+        if (base.sections[i].locked != current.sections[i].locked)
+            r.lockChanges.push_back("section " + std::to_string(i) + " (" + base.sections[i].label + ") locked: " + (base.sections[i].locked ? "true" : "false") + " -> " +
+                                    (current.sections[i].locked ? "true" : "false"));
     std::set<std::string> metaKeys;
     for (const auto& [k, v] : base.metadata) metaKeys.insert(k);
     for (const auto& [k, v] : current.metadata) metaKeys.insert(k);

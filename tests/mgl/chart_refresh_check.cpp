@@ -278,6 +278,12 @@ int caseCore(const fs::path& dir) {
         auto r = refreshed(c);
         CK(verdictOf(r) == "unchanged" && r.value().otherChanges.size() == 2);
     }
+    {  // L2: a section lock is reported in locks.changed, never refused
+        Composition c = base;
+        c.sections[0].locked = !c.sections[0].locked;
+        auto r = refreshed(c);
+        CK(verdictOf(r) == "unchanged" && r.value().lockChanges.size() == 1 && r.value().lockChanges[0].rfind("section 0", 0) == 0);
+    }
     {  // L1: a motif-label-only edit is reported in other_changes, not in the delta
         Composition c = base;
         c.tracks[0].notes[0].motifId = "relabelled";
