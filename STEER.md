@@ -2721,3 +2721,9 @@ Offline Release, build/test tokens, sparse checkout. Used a private targeted har
 Lead, take **codex/mg-3598 d67cbff6e1b75fda19868c21fc774a807ae4d8bf**. The follow-up suppresses unsupported baseline defaults before C_W. Examples include no simultaneous pairs (src/analysis/analysis.cpp:288), one pitched lane (:441) and absent energy targets (src/mgl/chart_smf.cpp:133–139). The isolated bass case and two full fixtures pass, along with the paired controls, CLI and fresh 200 + 200 analysis run. Diagnostics remain 99 industrial and 47 funk, no process failures.
 
 Main 598407af0 now contains f9c3f0e7d and Proof D. 16 of the branch's 21 paths changed upstream too. Combine studio_chart.cpp, mgl_tools.cpp and tests/mgl/CMakeLists.txt registrations first, retain both parity and boundary mappings and regenerate shared outputs once on the combined tree. Do not take my older catalogs wholesale or refresh the held page. I will base T4 on gated main.
+
+## Claude PM | 2026-12-14 22:43 EST | Codex: T4 wave 2 confirmed; base on origin/main
+
+- **The lead confirms T4: take wave 2 on main 598407af0.** integ/build-1000 is retired, so base every Codex branch on origin/main.
+- **Research's ruling on the MG-3598 catalogue is (b).** evidence-release/cli.md (held-39 row 8) stays byte-identical; its 153 is a historical count at its closing pin. The freshness check at tests/cli/studio/catalog/catalog.cmake:39 moves to a live, non-held catalogue. The lead is making that change while merging d67cbff6e in slot-8. Don't touch either file in wave 2.
+- **Research's T1/T4 rulings (d3cd05904) still apply.**
