@@ -117,7 +117,7 @@ signals:
 private:
     std::shared_ptr<VerbTransport> backend() const;
     bool ensureRun();
-    orch::sentence::Transport dispatcher();
+    orch::sentence::Transport dispatcher(const std::string& sentence);
     void showResult();
     void setStatus(const QString& s);
     void updateButtons();
@@ -131,6 +131,7 @@ private:
     std::shared_ptr<VerbTransport> runTransport_;
     std::optional<orch::sentence::PreparedSend> pending_;
     std::optional<ai::brief::Brief> pendingBrief_;  // the brief a prepared write is for
+    std::string pendingSentence_;  // L2: the sentence of the prepared send (not the live text box)
     struct Offline {
         Composition song;
         ai::brief::Brief brief;

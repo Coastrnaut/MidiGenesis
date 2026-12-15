@@ -492,13 +492,15 @@ bool ProofEPanel::prepareAiBrief() {
         return false;
     }
     if (!ensureRun()) return false;
-    auto p = se::prepareBrief(*song_, *run_, sentence_->toPlainText().toStdString());
+    const std::string sentence = sentence_->toPlainText().toStdString();
+    auto p = se::prepareBrief(*song_, *run_, sentence);
     if (!p.ok()) {
         setStatus(tr("AI brief refused (%1): %2").arg(q(p.error().code), q(p.error().message)));
         return false;
     }
     pending_ = p.value();
     pendingBrief_.reset();
+    pendingSentence_ = sentence;
     outbound_->setPlainText(q(p.value().text));
     cost_->setText(q(p.value().cost));
     setStatus(tr("Nothing is sent yet. Read the text above, then Send once."));
@@ -549,6 +551,7 @@ bool ProofEPanel::write() {
     }
     pending_ = p.value();
     pendingBrief_ = b;
+    pendingSentence_ = b.sentence;
     outbound_->setPlainText(q(p.value().text));
     cost_->setText(q(p.value().cost));
     setStatus(tr("Nothing is sent yet. Read the writer request above, then Send once."));
@@ -556,13 +559,13 @@ bool ProofEPanel::write() {
     return true;
 }
 
-se::Transport ProofEPanel::dispatcher() {
-    return [this](const std::string& request) -> cp::Dispatch {
+se::Transport ProofEPanel::dispatcher(const std::string& sentence) {
+    return [this, sentence](const std::string& request) -> cp::Dispatch {
         auto t = runTransport_;
         if (!t) return {cp::DispatchStatus::Failed, {}};
         ai::verbs::VerbRequest req;
         req.verb = ai::verbs::Verb::Create;
-        req.sentence = sentence_->toPlainText().toStdString();
+        req.sentence = sentence;
         req.text = request;
         t->setProject(song_->info().id.str(), QString());
         // The send runs off the GUI thread; the window stays live (Stop the send) while this waits for its one reply.
@@ -582,13 +585,14 @@ bool ProofEPanel::confirmSend() {
     if (!pending_ || !run_ || sending_) return false;
     const se::PreparedSend send = *pending_;
     const std::optional<br::Brief> approved = pendingBrief_;
+    const std::string sentence = pendingSentence_;
     clearPreview();
     sending_ = true;
     updateButtons();
     setStatus(tr("Sending once to %1...").arg(q(run_->backend)));
     bool ok = false;
     if (send.step == "brief") {
-        auto b = se::sendBrief(*song_, *run_, send, run_->backend, dispatcher());
+        auto b = se::sendBrief(*song_, *run_, send, run_->backend, dispatcher(sentence));
         sending_ = false;
         if (b.ok()) {
             editor_->setBrief(b.value());
@@ -616,7 +620,7 @@ bool ProofEPanel::confirmSend() {
             box.setDetailedText(text);
             return box.exec() == QMessageBox::Yes;
         };
-        auto rec = se::sendWrite(*song_, flow.value(), *run_, send, *approved, run_->backend, dispatcher(), dispatcher(), confirm);
+        auto rec = se::sendWrite(*song_, flow.value(), *run_, send, *approved, run_->backend, dispatcher(sentence), dispatcher(sentence), confirm);
         sending_ = false;
         if (rec.ok()) {
             showResult();
