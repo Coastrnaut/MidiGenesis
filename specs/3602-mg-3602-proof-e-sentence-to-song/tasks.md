@@ -43,7 +43,7 @@ blocks Brief and Write until closed; declined repair ends `declined` with nothin
 - [ ] T007 [US2] `compareBrief` (tempo +/-0.5 BPM, metre map, key as scale pitch classes, sections and bars, lanes with
   notes, locked lanes empty, kit drum names; tuning "not checked") in src/ai/brief.cpp
 - [ ] T008 [US2] core.proof_e_flow in tests/core/test_proof_e_flow.cpp (US1 and US2 cases plus the open-send, oversize,
-  route-limit and one-backend refusals), registered in tests/core/CMakeLists.txt
+  route-limit and one-backend refusals), registered in tests/core/CMakeLists.txt (mg_test_program in mg_core_tests, as core.ai_verbs)
 
 ## Phase 5: User Story 3 - Approve, or the announced offline fallback (P1)
 
@@ -54,7 +54,7 @@ offline song labelled offline with mismatches shown, 0 sends.
   `offlineRequest` in src/ai/brief.cpp; Write, preview of each send, Apply and Cancel in src/gui/simple_compose_page.cpp
   and src/gui/ai_verb_panel.cpp (the offline route announced, never silent)
 - [ ] T010 [US3] test_proof_e_gui in tests/gui/test_proof_e_gui.cpp (offscreen: Brief, Write with a captured transport,
-  repair confirm, Apply; Cancel; offline Write), registered in tests/gui/CMakeLists.txt; core.proof_e_flow gains the
+  repair confirm, Apply; Cancel; offline Write), picked up by the gui/test_*.cpp glob of tests/qt/CMakeLists.txt (as test_ai_verbs_gui is); core.proof_e_flow gains the
   Apply/Cancel/offline cases
 
 ## Phase 6: Polish
