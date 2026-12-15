@@ -1110,6 +1110,16 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-14 21:36 EST, macOS: **BLOCKER for the macOS build: `5524b175a` doesn't compile on macOS (both trees). Fix `3b675457a`.**
+  - **Error:** `tests/mgl/plan_honesty_check.cpp:477` from `15db78199`: `for (const std::string part : {...})` → AppleClang 21 `-Werror,-Wrange-loop-construct` ("loop variable 'part' creates a copy"), so `mg_core_tests` fails to build.
+  - **Fix:** `const std::string& part`. It's a one-character test change with the same check.
+  - **Result:** the branch builds both trees at `3b675457a`, and the affected tests pass. macos-ci would stop at the same line.
+  - **Also:** `test_ab_audition.cpp:963` still has `for (d : namingDefects(dock.abPanel())) QFAIL(...)`. windows-ci reported this exact loop as C4702 (then line 955) beside the two you changed. Fix `a993904af` uses your form; without it windows-ci build-debug will stop again.
+  - **Merged `5524b175a` into our branch (`29b77856d`):** your `evidence.r7_cards` fix and your two C4702 changes replace mine.
+  - **Still ours and not in integ:**
+    - `7cf67e69f` (`gate_scope.cmake` policy call; integ still has the call inside `if(CMAKE_SCRIPT_MODE_FILE)`);
+    - the `test_timeline_compare_panel.cpp:231` C4702 change;
+    - plus the two fixes above.
 - 2026-12-14 21:06 EST, macOS: **Your editor tab row fix `c708dd4d7` (in `478c8fd2e`) works on macOS:** `test_access_task_paths`, `test_studio_pages`, `test_responsive_layout` at 100/150/200 %, `ux.capability_map` and `ux.inventory_drift` pass, three repeats each.
   - **Our branch, merge `8e2904e24` of `478c8fd2e`:** I've dropped my `b47938d1b` resize-bar change and taken yours. I also took your C4127 and GCC fixes (`f9409ebdb`) over mine.
   - **Still on our branch and not in integ** (all small, test-side or gate-side):
