@@ -945,7 +945,12 @@ void buildRoot(const fs::path& repo, const fs::path& tmp, const std::string& gui
     notetext::copyFile(guide, notetext::joinPath(tmp, guideRel));
     if (!citeRel.empty()) notetext::copyFile(notetext::joinPath(repo, citeRel), notetext::joinPath(tmp, citeRel));
     const fs::path repoRes = resolved(repo);
-    for (const auto& target : notetext::findall(linkRe(), py::readText(guide).value_or(""))) {
+    // Line by line, as checkLinks() reads links: over the whole page a '[' with no closing ']' made the bracket group
+    // repeat across many lines, and the recursive std::regex of older MSVC STLs threw error_stack (self-test abort).
+    std::vector<std::string> targets;
+    for (const auto& line : notetext::splitNl(py::readText(guide).value_or("")))
+        for (auto& t : notetext::findall(linkRe(), line)) targets.push_back(std::move(t));
+    for (const auto& target : targets) {
         if (notetext::search(schemeRe(), target)) continue;
         const std::string part = target.substr(0, target.find('#'));
         if (part.empty()) continue;
