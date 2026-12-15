@@ -801,13 +801,21 @@ int run(const Context& ctx) {
     }
     std::error_code ec;
     const fs::path guide = guideArg ? fs::absolute(*guideArg, ec).lexically_normal() : ctx.root / pathFromUtf8(kGuideRel);
+    // The kept page must hold the folded part (a missing heading is an error and nothing is written); only an explicit
+    // --guide file (a planted page in the page's own form) is read whole when it has no such heading.
+    const folded::Form form = guideArg ? folded::Form::PageForm : folded::Form::Kept;
+    const auto missing = [&]() {
+        std::cout << "song album guide: " << folded::missingPart(kGuideRel, kGuidePart) << "\n";
+        return kExitError;
+    };
     if (plant) {
         auto text = ux::readUniversal(guide);
-        if (text) text = folded::foldedPart(*text, kGuidePart);
         if (!text) {
             std::cout << "song album guide: guide not found: " << ux::nativePath(guide) << "\n";
             return kExitError;
         }
+        text = folded::foldedPart(*text, kGuidePart, form);
+        if (!text) return missing();
         int k = 0;
         for (const auto& [cls, mutate] : mutations()) {
             char idx[8];
@@ -849,7 +857,9 @@ int run(const Context& ctx) {
         return kExitError;
     }
     const std::string full = ux::readUniversal(guide).value_or("");
-    const std::string text = folded::foldedPart(full, kGuidePart);
+    const auto part = folded::foldedPart(full, kGuidePart, form);
+    if (!part) return missing();
+    const std::string text = *part;
     if (selfTestMode) return liveSelfTest(cat, text, nullptr, false);
     Checker c(cat);
     c.check(text);
@@ -867,8 +877,9 @@ int run(const Context& ctx) {
             std::cout << "song album guide: no generated block markers to write into\n";
             return kExitDefects;
         }
-        const folded::Region part = folded::region(full, kGuidePart);
-        ux::writeLf(guide, part.found ? folded::splice(part, *updated) : *updated);
+        const folded::Region region = folded::region(full, kGuidePart);
+        if (!region.found && form == folded::Form::Kept) return missing();  // never write the part over the whole page
+        ux::writeLf(guide, region.found ? folded::splice(region, *updated) : *updated);
         c = Checker(cat);
         c.check(*updated);
     }

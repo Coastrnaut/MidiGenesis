@@ -19,12 +19,18 @@ struct Page {
     std::map<std::string, std::string> records;  // name -> text, without the mark
     std::vector<std::string> doubled;            // names whose mark is there more than once
     int headings = 0;                            // lines that start with "## ADR ": must be one per record
+    bool partFound = true;                       // false: kPart is not in the page (then no records)
 };
 
 inline Page read(const std::string& pageText) {
-    const std::string text = folded::foldedPart(pageText, kPart);
-    const std::string open = "<!-- decision: ", close = " -->";
+    const auto part = folded::foldedPart(pageText, kPart, folded::Form::Kept);
     Page page;
+    if (!part) {
+        page.partFound = false;
+        return page;
+    }
+    const std::string& text = *part;
+    const std::string open = "<!-- decision: ", close = " -->";
     std::string* record = nullptr;
     std::size_t at = 0;
     while (at < text.size()) {

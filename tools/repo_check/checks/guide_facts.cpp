@@ -527,7 +527,10 @@ Findings adrIndexRule(const std::string& text, Repo& repo) {
             if (key == page && hash != std::string::npos) anchors.insert(target.substr(hash + 1));
         }
     const auto& text0 = repo.text(decisions::kPage);
-    const auto records = decisions::read(text0 ? *text0 : std::string()).records;
+    const auto decided = decisions::read(text0 ? *text0 : std::string());
+    const auto& records = decided.records;
+    if (!decided.partFound && text0 && !text0->empty())
+        f.push_back({0, "adr-index", folded::missingPart(decisions::kPage, decisions::kPart)});
     if (records.empty()) f.push_back({0, "adr-index", std::string(decisions::kPage) + " has no decisions"});
     for (const auto& [name, record] : records)
         if (const std::string anchor = decisions::headingAnchor(record); !anchors.count(anchor))
@@ -821,11 +824,17 @@ std::vector<std::pair<std::string, std::string>> mutations(const Guide& cfg, con
     return out;
 }
 
-// The checked text: the part of the kept page that holds the former guide page.
-std::optional<std::string> guideText(Repo& repo, const Guide& cfg) {
+// The checked text: the part of the kept page that holds the former guide page. Unreadable file or missing part:
+// nullopt, with the reason in *why.
+std::optional<std::string> guideText(Repo& repo, const Guide& cfg, std::string* why = nullptr) {
     const auto& text = repo.text(cfg.path);
-    if (!text) return std::nullopt;
-    return folded::foldedPart(*text, cfg.part);
+    if (!text) {
+        if (why) *why = cfg.path + ": guide unreadable";
+        return std::nullopt;
+    }
+    auto part = folded::foldedPart(*text, cfg.part, folded::Form::Kept);
+    if (!part && why) *why = folded::missingPart(cfg.path, cfg.part);
+    return part;
 }
 
 // ---------------------------------------------------------------------------------------------- entry points
@@ -836,9 +845,11 @@ int runGuide(const Context& ctx, const std::string& name, const std::optional<fs
         return kExitError;
     }
     Repo repo(ctx.root, ctx.files);
-    const auto text = textFile ? ux::readUniversal(*textFile) : guideText(repo, *cfg);
+    std::string why = cfg->path + ": guide unreadable";
+    // An explicit --text file is a planted page in the page's own form: read whole.
+    const auto text = textFile ? ux::readUniversal(*textFile) : guideText(repo, *cfg, &why);
     if (!text) {
-        std::cout << "ERROR " << cfg->path << ": guide unreadable\n";
+        std::cout << "ERROR " << why << "\n";
         return kExitError;
     }
     Stats st;
@@ -857,9 +868,10 @@ int writePlants(const Context& ctx, const fs::path& dir) {
     Repo repo(ctx.root, ctx.files);
     int n = 0;
     for (const auto& cfg : guides()) {
-        const auto text = guideText(repo, cfg);
+        std::string why;
+        const auto text = guideText(repo, cfg, &why);
         if (!text) {
-            std::cout << "ERROR " << cfg.path << ": guide unreadable\n";
+            std::cout << "ERROR " << why << "\n";
             return kExitError;
         }
         int k = 0;
@@ -896,10 +908,11 @@ void selfTest(Cases& c, const Context& ctx) {
     int total = 0;
     std::vector<std::string> missed;
     for (const auto& cfg : guides()) {
-        const auto text = guideText(repo, cfg);
+        std::string why;
+        const auto text = guideText(repo, cfg, &why);
         if (!text) {
-            std::cout << "MISSED " << cfg.name << ": guide unreadable\n";
-            c.expect(cfg.name + " readable", false, "guide unreadable");
+            std::cout << "MISSED " << cfg.name << ": " << why << "\n";
+            c.expect(cfg.name + " readable", false, why);
             return;
         }
         const auto base = checkGuide(cfg, *text, repo, nullptr);
@@ -929,6 +942,19 @@ void selfTest(Cases& c, const Context& ctx) {
         });
         if (!hit) missed.push_back("developer-architecture:empty decisions page");
         c.expect("empty decisions page", hit, "planted defect not detected");
+    }
+    {  // the folded guide's heading is renamed: a named defect, never the whole kept page (owner decision 97, M1)
+        ++total;
+        Repo renamed(ctx.root, ctx.files);
+        const Guide& guide = *findGuide("ai-composer");
+        std::string page = repo.text(guide.path).value_or(std::string());
+        const auto at = page.find(guide.part);
+        if (at != std::string::npos) page.replace(at, guide.part.size(), "## Reference: AI composer guide (renamed)");
+        renamed.setText(guide.path, page);
+        std::string why;
+        const bool hit = !guideText(renamed, guide, &why) && why.find("FOLDED-PART-MISSING") != std::string::npos;
+        if (!hit) missed.push_back("ai-composer:renamed folded heading");
+        c.expect("renamed folded heading", hit, "planted defect not detected");
     }
     for (const auto& m : missed) std::cout << "MISSED " << m << "\n";
     if (missed.empty()) std::cout << "guide facts selftest: all " << total << " defects detected\n";

@@ -122,12 +122,17 @@ struct Result {
     std::vector<std::string> defects;
 };
 
+// load() records a named folded part that is missing from its kept page under this key prefix (owner decision 97, M1).
+const std::string kMissingKey = "#missing:";
+
 Result check(const Files& files, const Record& record) {
     Result r;
     auto need = [&](bool cond, const std::string& fid, const std::string& path, const std::string& detail) {
         ++r.checks;
         if (!cond) r.defects.push_back(fid + " " + path + " " + detail);
     };
+    for (const auto& [key, text] : files)
+        if (key.rfind(kMissingKey, 0) == 0) r.defects.push_back(text.value_or(key));
     const std::string song = get(files, kSongGuide);
     const std::string budget = section(song, "Budget");
     need(!budget.empty(), "F8-02", kSongGuide, "no '## Budget' section");
@@ -187,11 +192,28 @@ Result check(const Files& files, const Record& record) {
     return r;
 }
 
+const std::vector<std::string>& inputs() {
+    static const std::vector<std::string> v = {kSongGuide, kTrouble, kTroubleCited, kWsFormat, kMainWindow, kRecoveryTest};
+    return v;
+}
+std::string baseOf(const std::string& rel) { return rel.substr(0, rel.find('#')); }
+std::string headingOf(const std::string& rel) {
+    const auto part = kParts.find(rel);
+    return part == kParts.end() ? std::string() : part->second;
+}
+
+// Reads every input as the page it was before the fold; a missing named part is a defect, never the whole page.
 void load(const fs::path& root, Files& files, Record& record) {
-    for (const auto& rel : {kSongGuide, kTrouble, kTroubleCited, kWsFormat, kMainWindow, kRecoveryTest}) {
-        const auto part = kParts.find(rel);
-        files[rel] = ux::readUniversal(root / pathFromUtf8(rel.substr(0, rel.find('#'))));
-        if (files[rel]) *files[rel] = folded::pageText(folded::region(*files[rel], part == kParts.end() ? "" : part->second));
+    for (const auto& rel : inputs()) {
+        files[rel] = ux::readUniversal(root / pathFromUtf8(baseOf(rel)));
+        if (!files[rel] || (rel.find('#') == std::string::npos && rel != kTrouble)) continue;
+        const folded::Region region = folded::region(*files[rel], headingOf(rel));
+        if (region.found) {
+            *files[rel] = folded::pageText(region);
+        } else {
+            files[kMissingKey + rel] = folded::missingPart(baseOf(rel), headingOf(rel));
+            files[rel] = std::nullopt;
+        }
     }
     record.reset();
     auto raw = readText(root / pathFromUtf8(kRunRecord));
@@ -251,10 +273,14 @@ const std::vector<Plant>& plants() {
     return p;
 }
 
+// Planted roots are written in the kept form: each planted page is spliced back into its kept page.
 int writePlants(const fs::path& root, const fs::path& dir) {
     Files files;
     Record record;
     load(root, files, record);
+    std::map<std::string, std::string> kept;
+    for (const auto& rel : inputs())
+        if (const auto t = ux::readUniversal(root / pathFromUtf8(baseOf(rel)))) kept[baseOf(rel)] = *t;
     int k = 0;
     for (const auto& p : plants()) {
         Files fs = files;
@@ -268,7 +294,21 @@ int writePlants(const fs::path& root, const fs::path& dir) {
         const fs::path out = dir / pathFromUtf8(name);
         std::error_code ec;
         fs::remove_all(out, ec);
-        for (const auto& [rel, text] : fs)
+        std::map<std::string, std::optional<std::string>> pages(kept.begin(), kept.end());
+        for (const auto& rel : inputs()) {
+            const auto it = fs.find(rel);
+            if (it == fs.end() || !it->second) {
+                if (rel.find('#') == std::string::npos) pages[rel] = std::nullopt;  // a planted missing file
+                continue;
+            }
+            auto& page = pages[baseOf(rel)];
+            if (rel.find('#') == std::string::npos && rel != kTrouble) page = *it->second;
+            else if (page) {
+                const folded::Region region = folded::region(*page, headingOf(rel));
+                if (region.found) page = folded::splice(region, *it->second);  // never over the whole kept page
+            }
+        }
+        for (const auto& [rel, text] : pages)
             if (text) ux::writeLf(out / pathFromUtf8(rel), *text);
         if (rec) ux::writeLf(out / pathFromUtf8(kRunRecord), py::dumps(*rec, 2, false) + "\n");
     }

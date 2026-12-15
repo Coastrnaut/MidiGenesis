@@ -56,9 +56,10 @@ const std::vector<Guide>& guides() {
     return g;
 }
 
-// The checked page of a guide file: its own text, or the folded part named by `part`.
-std::string pageOf(const std::string& full, const std::string& part) {
-    return folded::pageText(folded::region(full, part));
+// The checked page of a guide file: its own text, or the folded part named by `part`; nullopt when that heading is
+// missing (a named defect, never the whole kept page; planted roots are written in the kept form).
+std::optional<std::string> pageOf(const std::string& full, const std::string& part) {
+    return folded::foldedPart(full, part, folded::Form::Kept);
 }
 const Guide* findGuide(const std::string& f) {
     for (const auto& g : guides())
@@ -245,19 +246,26 @@ class GuideChecker {
 public:
     GuideChecker(fs::path root, const Guide& g, std::set<std::string> registered, std::string source)
         : root_(std::move(root)), g_(g), registered_(std::move(registered)), source_(std::move(source)) {
-        text_ = pageOf(py::readText(notetext::joinPath(root_, g_.rel)).value_or(std::string()), g_.part);
+        const auto page = pageOf(py::readText(notetext::joinPath(root_, g_.rel)).value_or(std::string()), g_.part);
+        if (!page) missing_.push_back(folded::missingPart(g_.rel, g_.part));
+        text_ = page.value_or(std::string());
         prose_ = proseLines(notetext::splitNl(text_));
         citeRel_ = g_.citeRel.empty() ? g_.rel : g_.citeRel;
-        citeProse_ = g_.citeRel.empty()
-                         ? prose_
-                         : proseLines(notetext::splitNl(
-                               pageOf(py::readText(notetext::joinPath(root_, g_.citeRel)).value_or(std::string()), g_.citePart)));
+        if (!g_.citeRel.empty()) {
+            const auto cite =
+                pageOf(py::readText(notetext::joinPath(root_, g_.citeRel)).value_or(std::string()), g_.citePart);
+            if (!cite) missing_.push_back(folded::missingPart(g_.citeRel, g_.citePart));
+            citeProse_ = proseLines(notetext::splitNl(cite.value_or(std::string())));
+        } else {
+            citeProse_ = prose_;
+        }
         for (const auto& t : registered_) {
             const auto dot = t.find('.');
             if (dot != std::string::npos) prefixes_.insert(t.substr(0, dot));
         }
     }
     const std::vector<std::string>& run() {
+        for (const auto& m : missing_) defects_.push_back(m);
         const bool keys = std::find(g_.sections.begin(), g_.sections.end(), "keys") != g_.sections.end();
         for (const auto& s : g_.sections) {
             if (s == "menus") checkMenus(keys);
@@ -279,7 +287,7 @@ private:
     std::set<std::string> registered_, prefixes_;
     std::string source_, text_, citeRel_;
     std::vector<std::pair<int, std::string>> prose_, citeProse_;  // citeProse_: lines of citeRel_ (TRACE, offline cite)
-    std::vector<std::string> defects_;
+    std::vector<std::string> defects_, missing_;
     Stats st_;
 
     void defect(const std::string& cls, long long line, const std::string& detail, const std::string& rel = {}) {
@@ -973,7 +981,9 @@ fs::path applyMutation(const fs::path& root, const Guide& g, const Mutation& m) 
     // m.text is a page of the checked form; it goes back into its place in the kept page.
     const fs::path page = notetext::joinPath(root, m.cite ? g.citeRel : g.rel);
     const std::string full = py::readText(page).value_or(std::string());
-    py::writeText(page, folded::splice(folded::region(full, m.cite ? g.citePart : g.part), m.text));
+    const folded::Region region = folded::region(full, m.cite ? g.citePart : g.part);
+    if (!region.found) return extra;  // no part to replace: never write the part over the whole kept page
+    py::writeText(page, folded::splice(region, m.text));
     return extra;
 }
 
@@ -992,7 +1002,7 @@ int plant(const Context& ctx, const fs::path& out) {
         };
         const fs::path cleanDir = prepare("clean copy");
         py::writeText(notetext::joinPath(cleanDir, g.rel), *clean);
-        for (const auto& m : mutations(g.feature, pageOf(*clean, g.part), pageOf(citeClean, g.citePart)))
+        for (const auto& m : mutations(g.feature, pageOf(*clean, g.part).value_or(""), pageOf(citeClean, g.citePart).value_or("")))
             applyMutation(prepare(m.label), g, m);
     }
     std::cout << "round3 guides plant: " << n << " cases written\n";
@@ -1058,7 +1068,7 @@ void selfTest(Cases& cs, const Context& ctx) {
             failures.push_back(g.feature + ": clean copy does not pass");
             continue;
         }
-        for (const auto& m : mutations(g.feature, pageOf(*clean, g.part), pageOf(citeClean, g.citePart))) {
+        for (const auto& m : mutations(g.feature, pageOf(*clean, g.part).value_or(""), pageOf(citeClean, g.citePart).value_or(""))) {
             ++total;
             if (m.anchorMissing) {
                 failures.push_back(g.feature + ": " + m.label + ": mutation anchor not found");

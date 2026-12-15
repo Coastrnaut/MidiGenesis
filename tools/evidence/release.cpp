@@ -251,8 +251,8 @@ std::string renderCliReference(const Json& cat) {
             std::to_string(cat["commands"].asArray().size()) + " commands). Do not edit by hand.",
         "",
         "How to use the commands: the [studio CLI guide](../../../../../cli/README.md#start-here) and the",
-        "[experiment cookbook](../../../../reference/cli/cookbook-experiments.md). Full per-command contracts (parameters,",
-        "examples): the [command catalog](../../../../reference/cli/command-catalog.md).", "",
+        "[experiment cookbook](../../../../../cli/README.md#reference-studio-cli-experiment-cookbook). Full per-command contracts (parameters,",
+        "examples): the [command catalog](../../../../../../tests/resources/generated/reference/cli/command-catalog.md).", "",
         "## Envelope", "",
         "Every command prints one JSON object (schema `mg.studio.cli/1`) when run with `--json`. Its fields: " +
             joinTicks(cat["envelope_fields"]) + "; a failed call adds `error` (`code`, `message`). The",

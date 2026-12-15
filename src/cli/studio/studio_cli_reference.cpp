@@ -28,8 +28,8 @@ std::string cliReferenceMarkdown(const Json& cat, const std::vector<std::string>
             " commands). Do not edit by hand.",
         "",
         "How to use the commands: the [studio CLI guide](../../../../../cli/README.md#start-here) and the",
-        "[experiment cookbook](../../../../reference/cli/cookbook-experiments.md). Full per-command contracts (parameters,",
-        "examples): the [command catalog](../../../../reference/cli/command-catalog.md).", "",
+        "[experiment cookbook](../../../../../cli/README.md#reference-studio-cli-experiment-cookbook). Full per-command contracts (parameters,",
+        "examples): the [command catalog](../../../../../../tests/resources/generated/reference/cli/command-catalog.md).", "",
         "## Envelope", ""};
     std::string fields;
     for (const auto& k : envelopeFields) fields += (fields.empty() ? "`" : ", `") + k + "`";

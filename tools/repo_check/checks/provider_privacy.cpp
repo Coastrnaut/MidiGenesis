@@ -288,7 +288,9 @@ Edit appendToSection(const std::string& rel, const std::string& heading, const s
 
 void makeRoot(const fs::path& dst, const fs::path& repo) {
     // only the notice part, as for the review below
-    py::writeText(dst / pathFromUtf8(kNotice), folded::foldedPart(py::readText(repo / pathFromUtf8(kNotice)).value_or(""), kNoticePart));
+    py::writeText(dst / pathFromUtf8(kNotice),
+                  folded::foldedPart(py::readText(repo / pathFromUtf8(kNotice)).value_or(""), kNoticePart, folded::Form::Kept)
+                      .value_or(std::string()));
     // only the review part: the planted edits look for the first match in the file
     py::writeText(dst / pathFromUtf8(kReview), notetext::notePart(py::readText(repo / pathFromUtf8(kReview)).value_or(""), "MG-495"));
     // The harness wrote the register as one legacy sources.json; only ids and informs matter to the check.
@@ -364,13 +366,33 @@ std::vector<gov::Plant> plants() {
         pl.ci = true;
         p.push_back(pl);
     }
+    // Planted roots hold only the notice part in the page's own form: they are read with the explicit flag.
+    for (auto& pl : p) pl.args.push_back(folded::kPageFormFlag);
+    // owner decision 97 (wave 1 review M1): the kept page with a renamed notice heading is a named error
+    p.push_back({"notice_heading_renamed",
+                 [](const fs::path& d, const fs::path& repo) {
+                     makeRoot(d, repo);
+                     auto page = py::readText(repo / pathFromUtf8(kNotice)).value_or("");
+                     const auto at = page.find(kNoticePart);
+                     if (at != std::string::npos) page.replace(at, std::string(kNoticePart).size(), "## Reference: Privacy notice");
+                     py::writeText(d / pathFromUtf8(kNotice), page);
+                 },
+                 2, {"FOLDED-PART-MISSING docs/guides/privacy-security.md"}});
     return p;
 }
 
 int run(const Context& ctx) {
     if (const auto dir = gov::plantDir(ctx)) return gov::writePlants(plants(), *dir, ctx.root, "provider-privacy");
     auto notice = py::readText(ctx.root / pathFromUtf8(kNotice));
-    if (notice) *notice = folded::foldedPart(*notice, kNoticePart);
+    if (notice) {
+        const auto form = gov::hasArg(ctx, folded::kPageFormFlag) ? folded::Form::PageForm : folded::Form::Kept;
+        const auto part = folded::foldedPart(*notice, kNoticePart, form);
+        if (!part) {
+            std::cout << "ERROR " << folded::missingPart(kNotice, kNoticePart) << "\n";
+            return kExitError;
+        }
+        *notice = *part;
+    }
     auto review = py::readText(ctx.root / pathFromUtf8(kReview));
     if (review) *review = notetext::notePart(*review, "MG-495");
     if (!notice || !review) {

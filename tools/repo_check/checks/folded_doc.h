@@ -6,10 +6,14 @@
 //                          one level higher (so the `##` heading becomes the page's `#` title), and the lines before
 //                          the part as empty lines, so line numbers still match the kept page;
 //   splice(region, page)   puts a page of that form (for example a planted copy) back in its place in the kept page;
-//   foldedPart(text, h)    pageText(region(text, h)), or the text unchanged when the heading is not in it (planted test
-//                          pages are written in the page's own form).
+//   foldedPart(text, h, f) pageText(region(text, h)). A named heading that is not in the text is an error (nullopt;
+//                          the reader reports missingPart and writes nothing), so a renamed or removed heading never
+//                          widens a check to the whole kept page. Only Form::PageForm, chosen by an explicit flag for
+//                          planted test roots written in the page's own form (kPageFormFlag, or an explicit
+//                          --guide/--glossary file), reads such a text whole.
 // Lines are split on "\n"; a "\r" before it stays part of the line.
 #pragma once
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -128,9 +132,25 @@ inline std::string splice(const Region& r, const std::string& page) {
     return (r.folded ? r.before : std::string()) + body + r.after;
 }
 
-inline std::string foldedPart(const std::string& text, const std::string& heading) {
+// How a reader takes a text that lacks the named heading.
+enum class Form {
+    Kept,      // the kept page: the heading must be there
+    PageForm,  // a planted test root in the page's own form (explicit flag only): read whole
+};
+
+// The argument that selects Form::PageForm for planted test roots.
+inline constexpr const char* kPageFormFlag = "--page-form";
+
+inline std::optional<std::string> foldedPart(const std::string& text, const std::string& heading, Form form) {
     const Region r = region(text, heading);
-    return r.found ? pageText(r) : text;
+    if (r.found) return pageText(r);
+    if (form == Form::PageForm) return text;
+    return std::nullopt;
+}
+
+// The defect line of a reader whose named part is missing.
+inline std::string missingPart(const std::string& file, const std::string& heading) {
+    return "FOLDED-PART-MISSING " + file + ": no '" + heading + "' heading (the folded part was renamed or removed)";
 }
 
 }  // namespace mg::repo_check::folded
