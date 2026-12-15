@@ -544,9 +544,9 @@ StageOutcome stageText(ws::WorkspaceService& service, CandidateFlow& flow, const
     if (newText == headText) return refuse("chart.patch.no_op", "the new block is the old block");
     if (!added.empty()) {
         std::string first;
-        for (const auto& d : resultErrors) {
+        if (!resultErrors.empty()) {
+            const auto& d = resultErrors.front();
             first = d.code + " at line " + std::to_string(d.span.line) + ": " + d.message;
-            break;
         }
         return refuse("chart.patch.new_errors", std::to_string(added.size()) + " error(s) the song did not have, first " + added.front() +
                                                      (first.empty() ? std::string() : " (" + first + ")"));

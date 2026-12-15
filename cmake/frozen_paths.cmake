@@ -9,6 +9,7 @@
 #                                                         and no generator names a frozen path
 # A path's sha256 is taken over its bytes with CRLF read as LF (the repository bytes under core.autocrlf).
 # The refusal message is stable: "frozen.write_refused: <path> is a frozen file (tests/governance/frozen/frozen-paths.tsv)".
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST, CMP0054) as in the top-level project
 include_guard(GLOBAL)
 
 set(MG_FROZEN_LIST_REL "tests/governance/frozen/frozen-paths.tsv")
