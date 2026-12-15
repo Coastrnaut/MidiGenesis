@@ -58,5 +58,5 @@ MVP: T002..T006 (store, flow, studio list). Then US2, US3, US5, US4.
 
 ## Phase 9: Convergence
 
-- [ ] T018 Dock CandidateFlowPanel (src/gui/candidate_flow_panel.cpp) in the studio beside the MG-497 candidate browser so the person reaches list, Apply, Discard and Undo from the window per FR-001 (partial)
+- [X] T018 Dock CandidateFlowPanel (src/gui/candidate_flow_panel.cpp) in the studio beside the MG-497 candidate browser so the person reaches list, Apply, Discard and Undo from the window per FR-001 (partial) (composer tab "Kept candidates", MG-3589 amendments/002.md item 6)
 - [ ] T019 Add the AI-caller rows to tests/unit/test_mcp_candidate_record.cpp (merge/promote refused with mcp.tool.host_control_closed, open with --grant-merge, tool count unchanged) and record the test names test_mcp_candidate_record and test_candidate_flow_gui in amendments/001.md per T011 (partial)

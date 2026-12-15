@@ -3748,6 +3748,33 @@
       "why": "SMF contract clip cases: SHA-256 of the exported clip bytes, recomputed by the SMF contract test; the MIDI writer must keep these bytes (a change adds a new case version)"
     },
     {
+      "path": "tests/fixtures/ai_verbs/expected/ask.txt",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "ea57ce5fa6aef094e9d13a0fa6d67dfefc15ebc4f5ab800c33d0917665c5c1d4"
+      ],
+      "why": "MG-3589 expected request text: the BASE line carries the score hash of the synthetic industrial fixture song, recomputed by tests/core/test_ai_verbs.cpp; equal inputs must give equal request bytes"
+    },
+    {
+      "path": "tests/fixtures/ai_verbs/expected/global_change.txt",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "ea57ce5fa6aef094e9d13a0fa6d67dfefc15ebc4f5ab800c33d0917665c5c1d4"
+      ],
+      "why": "MG-3589 expected request text: the BASE line carries the score hash of the synthetic industrial fixture song, recomputed by tests/core/test_ai_verbs.cpp; equal inputs must give equal request bytes"
+    },
+    {
+      "path": "tests/fixtures/ai_verbs/expected/section_edit.txt",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "ea57ce5fa6aef094e9d13a0fa6d67dfefc15ebc4f5ab800c33d0917665c5c1d4"
+      ],
+      "why": "MG-3589 expected request text: the BASE line carries the score hash of the synthetic industrial fixture song, recomputed by tests/core/test_ai_verbs.cpp; equal inputs must give equal request bytes"
+    },
+    {
       "path": "tests/fixtures/catalog_baseline_118.json",
       "class": "determinism",
       "count": 119,
@@ -6772,11 +6799,12 @@
     {
       "path": "tests/governance/r8/resources_digests.cmake",
       "class": "determinism",
-      "count": 20,
+      "count": 21,
       "values": [
         "13e81e20dc747eb31378a55d35ee3432b9fe4eb0f4ac5730293b2e7dcb9a8b53",
         "2a8415d7621f8716ef0437d65b7100acdc2987e43f3b2b6fe0a2ff0690b5a98e",
         "36b37f3f5d6bccea52753a4b85a8aa7f0d2e36564c2974a20dd590970a34df81",
+        "3ff13d783c4e1c887be04210dc253884b2140da4ef27760db5b4951f1ccd1d5d",
         "53d48330593c5ee704b4c3b5ca951e022280949a2d23ec28f1dc95bdb0ae1f70",
         "5d7066f11a5ad2ebb1824ff03282547503c0272c47f63e46f67207a8f9d47aa7",
         "6c0a4248de316025df8084aff3812aff299e2b73b7c12d5c89f537818eb1a093",
@@ -6795,7 +6823,7 @@
         "efa64ca91e7b2fcc54050e790f451476198dab36db5c5967cf2e4f6be56966bd",
         "f19bb2349f2da46c1a06197eafd12d21d91ecbe6b5f440e24b252d7a983dc819"
       ],
-      "why": "MG-1018 canonical resources tree: SHA-256 (CRLF folded to LF) of each resource file taken before the move; the moved files under resources/ must keep these bytes, a value never changes in place; re-pinned in the first gate-prep fix (PM ruling 2026-12-14): resources/ux/ia-catalogue.json gained MG-3549's Edit > Tuning menu action, the earlier value is kept beside the new one; re-pinned again in fix round 2 (2026-12-14): items of the Tuning, Add a drum row and Set velocity dialogs (MG-3549, MG-1503, MG-1556), earlier values kept"
+      "why": "MG-1018 canonical resources tree: SHA-256 (CRLF folded to LF) of each resource file taken before the move; the moved files under resources/ must keep these bytes, a value never changes in place; re-pinned in the first gate-prep fix (PM ruling 2026-12-14): resources/ux/ia-catalogue.json gained MG-3549's Edit > Tuning menu action, the earlier value is kept beside the new one; re-pinned again in fix round 2 (2026-12-14): items of the Tuning, Add a drum row and Set velocity dialogs (MG-3549, MG-1503, MG-1556), earlier values kept; re-pinned again for MG-3589/MG-3590 (2026-12-14): the AI verbs and Kept candidates tabs of the composer dock, earlier values kept"
     },
     {
       "path": "tests/governance/repo_structure/python_exceptions.tsv",
