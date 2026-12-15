@@ -19114,6 +19114,18 @@ Parameter schema:
         "funk"
       ],
       "type": "string"
+    },
+    "lanes": {
+      "description": "a lane manifest JSON file: kit_revision and lanes (lane code, track name or id:<n>; low, high, articulations)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "layout": {
+      "description": "a DAW lane layout file (mg.daw_layout); its lane ranges reach the chart's lanes through the lane export",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
     }
   },
   "type": "object"

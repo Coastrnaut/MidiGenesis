@@ -899,7 +899,7 @@ class api:
         return client.call("budget show", *words, **given(locals()))
 
     @staticmethod
-    def chart_check(client, *words, dialect: str = None, **host) -> Result:
+    def chart_check(client, *words, dialect: str = None, lanes: str = None, layout: str = None, **host) -> Result:
         return client.call("chart check", *words, **given(locals()))
 
     @staticmethod
