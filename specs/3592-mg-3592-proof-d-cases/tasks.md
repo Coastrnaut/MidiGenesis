@@ -51,5 +51,5 @@ MVP: T002..T009 (core half with 24 cases). Then the GUI half, record command, pr
 
 ## Phase 7: Convergence
 
-- [ ] T016 Refuse Apply of a Create result with `candidate.stale` when the open song changed after the preview (src/gui/ai_verb_panel.cpp); case c-05 expects candidate.stale in both halves per FR-011 (contradicts)
-- [ ] T017 Mark an Ask answer "based on an older version" when the song changed after the preview, nothing written (src/gui/ai_verb_panel.cpp); case a-05 changes the song during the answer per FR-011 (partial)
+- [x] T016 Refuse Apply of a Create result with `candidate.stale` when the open song changed after the preview (src/gui/ai_verb_panel.cpp); case c-05 expects candidate.stale in both halves per FR-011 (contradicts)
+- [x] T017 Mark an Ask answer "based on an older version" when the song changed after the preview, nothing written (src/gui/ai_verb_panel.cpp); case a-05 changes the song during the answer per FR-011 (partial)

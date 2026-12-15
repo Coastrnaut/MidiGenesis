@@ -242,7 +242,11 @@ private slots:
         panel.setTransport(transport);
         panel.setVerb(v::Verb::Ask);
         panel.setSentence(QString::fromStdString(c->sentence));
+        v::VerbScope occ;
+        occ.occurrenceId = "s4";  // "Occurrence:" the second chorus
+        panel.setSelection(occ);
         QVERIFY(panel.prepare());  // "Prepare send..."
+        QVERIFY(panel.questionText().isEmpty());
         QString shown;
         int starts = -1;
         QTimer clicker;  // acts once the modal send window is open (it runs its own event loop)
