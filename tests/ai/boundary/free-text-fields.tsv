@@ -621,7 +621,12 @@ tool-result	mcp:export.lanes:out/mime_type	data-only	mcp-results	-
 tool-result	mcp:export.lanes:out/provenance/revision	data-only	mcp-results	-
 tool-result	mcp:export.lanes:out/sha256	data-only	mcp-results	-
 tool-result	mcp:export.midi:out/base64	data-only	mcp-results	-
+tool-result	mcp:export.midi:out/channel_plan/files/*	data-only	mcp-results	-
+tool-result	mcp:export.midi:out/channel_plan/shares/*	data-only	mcp-results	-
 tool-result	mcp:export.midi:out/export_report/lines/*	data-only	mcp-results	-
+tool-result	mcp:export.midi:out/files/*/base64	data-only	mcp-results	-
+tool-result	mcp:export.midi:out/files/*/name	data-only	mcp-results	-
+tool-result	mcp:export.midi:out/files/*/sha256	data-only	mcp-results	-
 tool-result	mcp:export.midi:out/mime_type	data-only	mcp-results	-
 tool-result	mcp:export.midi:out/provenance/revision	data-only	mcp-results	-
 tool-result	mcp:export.midi:out/sha256	data-only	mcp-results	-
