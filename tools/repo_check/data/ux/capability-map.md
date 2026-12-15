@@ -61,6 +61,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `actionComposerWorkbench` | action | View > Composer workbench | Compose | Both | View menu > Composer workbench, or Compose workspace (default panel) | 1 |  |
 | `actionExportBundle` | action | File > Export bundle | Global | Both | File menu > Export > Production bundle; AI-first Export step | 2 |  |
 | `actionExportProductionMidi` | action | File > Export production MIDI | Global | Both | File menu > Export > Production MIDI; AI-first Export step | 2 |  |
+| `actionExportPlannedMidi` | action | File > Export MIDI file | Global | Both | File menu > Export MIDI file | 1 | MG-3591 the song as MIDI with every lane placed by the channel plan |
 | `actionExportAssistant` | action | File > Guided export... | Global | Both | File menu > Guided export; AI-first Export step | 1 | MG-524: guided export reusing the production export; every file listed first; replace only after confirmation |
 | `actionBackupNow` | action | File > Back Up Now | Global | Both | File menu > Back Up Now | 1 | MG-348: verified backup of the song workspace (MG-347 snapshot) |
 | `actionBackupNamed` | action | File > Create Named Backup... | Global | Both | File menu > Create Named Backup | 1 | MG-348: named backups are never removed automatically |
@@ -77,6 +78,9 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `exportStemMetadata` | control | Guided export dialog | Global | Both | File menu > Guided export > Stem metadata | 1 | MG-524 stems.json and DAW import checklist |
 | `exportAudioPreviews` | control | Guided export dialog | Global | Both | File menu > Guided export > Audio previews | 1 | MG-524 song and per-track WAV |
 | `exportNoProgramChanges` | control | Guided export dialog | Global | Both | File menu > Guided export > No program changes | 1 | MG-2246 MIDI without program changes; the sounds are chosen in the DAW |
+| `exportSplitPorts` | control | Export MIDI file dialog | Global | Both | File menu > Export MIDI file > Split across files when needed | 1 | MG-3591 one file per port when the lanes need more than 16 channels |
+| `exportKeepSourceRoutes` | control | Export MIDI file dialog | Global | Both | File menu > Export MIDI file > Keep source routes | 1 | MG-3591 an imported song goes back to its ports and channels |
+| `plannedMidiExportDialog` | control | Export MIDI file dialog | Global | Both | File menu > Export MIDI file | 1 | MG-3591 the two choices of the MIDI file export |
 | `exportExcludeMuted` | control | Guided export dialog | Global | Both | File menu > Guided export > Leave out muted tracks | 1 | leave muted tracks out of the export (fa990f35f) |
 | `exportSectionClips` | control | Guided export dialog | Global | Both | File menu > Guided export > One folder of clips per section | 1 | MG-3555 one folder of MIDI clips per section |
 | `exportFolder` | control | Guided export dialog | Global | Both | File menu > Guided export > Folder | 1 | MG-524 destination parent folder |

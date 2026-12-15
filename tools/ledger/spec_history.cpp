@@ -7,6 +7,7 @@
 #include <optional>
 #include <set>
 
+#include "archive.h"
 #include "json.h"
 #include "output.h"
 #include "process.h"
@@ -117,7 +118,8 @@ std::vector<LedgerFeature> ledgerFeatures(const Paths& P) {
     std::vector<LedgerFeature> out;
     const Value* feats = L.doc.find("features");
     if (!feats || !feats->isArray()) throw PythonError("TypeError: features is not a list");
-    for (const Value& f : feats->arr) {
+    // owner decision 97: an archived row is read as its full row at archived_from, so its spec folder stays mapped
+    for (const Value& f : resolvedFeatures(L.doc, P.root)) {
         LedgerFeature lf;
         if (const Value* id = f.find("id"); id && id->isString()) lf.id = id->text;
         if (const Value* sp = f.find("spec_path"); sp && sp->isString() && !sp->text.empty())

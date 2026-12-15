@@ -11,7 +11,11 @@
 # (dialog:QInputDialog:Tuning) and the roll's Add a drum row and Set velocity (MG-1503, MG-1556). Earlier value, with the
 # Tuning action item only:
 #   728471a2c9880b17ece9010edc1ff23fa054a22bea556d231c8958a4f88fd69f
-# Re-pinned again (MG-3589/MG-3590, 2026-12-14): the AI verbs and Kept candidates tabs of the composer dock. Earlier value:
+# Re-pinned again (2026-12-14) for MG-3589/MG-3590 (the AI verbs and Kept candidates tabs of the composer dock) and
+# MG-3591 (File > Export MIDI file, action:actionExportPlannedMidi); the value below holds both. The two branch values, kept:
+#   df17807df9f5905c552b74b5019734d89b0dd3f0d86813caae2e0639d48d6462 (MG-3589/3590)
+#   1d6783265d65dadd7b7fce42d52947c9a751cbc57b0006ba2ff4f451dc40497d (MG-3591)
+# Earlier value, with the three dialogs of fix round 2:
 #   7c5f3aba729f234f2d410922622dbf28aee59d31deca46466a7cd00045d6a166
 # Then the sources the product configure generated (GEN) must embed exactly the working-copy bytes of each file, with the icons in file-name
 # order. Reads files only.
@@ -39,7 +43,7 @@ set(want
     "resources/design/icons/stop.svg=b301da4651f8b0ed0d089343e2fc74ef9ff9d5ee17d3ad9cbbce224a3598f0eb"
     "resources/design/icons/task.svg=13e81e20dc747eb31378a55d35ee3432b9fe4eb0f4ac5730293b2e7dcb9a8b53"
     "resources/design/icons/uncertain.svg=2a8415d7621f8716ef0437d65b7100acdc2987e43f3b2b6fe0a2ff0690b5a98e"
-    "resources/ux/ia-catalogue.json=df17807df9f5905c552b74b5019734d89b0dd3f0d86813caae2e0639d48d6462")
+    "resources/ux/ia-catalogue.json=d9223497704a414c9ebe0379534369f9eb5957618d8fe1d02573cd2725ef9c9e")
 set(bad "")
 set(equal 0)
 foreach(pair IN LISTS want)
