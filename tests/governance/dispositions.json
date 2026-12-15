@@ -311,6 +311,28 @@
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
+      "test": "governance.frozen_files",
+      "invariant": "research's frozen records listed in tests/governance/frozen/frozen-paths.tsv keep their pinned bytes (CRLF read as LF), and generators refuse to write a listed path (frozen.write_refused)",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.frozen_files_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.frozen_files_selftest",
+      "invariant": "research's frozen records listed in tests/governance/frozen/frozen-paths.tsv keep their pinned bytes (CRLF read as LF), and generators refuse to write a listed path (frozen.write_refused) (planted self-test cases: a changed copy, a refused write, no generator naming a frozen path)",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.frozen_files_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
       "test": "governance.gate_core_step_dropped_list",
       "invariant": "MG-1201: the dropped list of the narrowed gate core test step matches the gate's core filter and every listed test runs in test-release; the explicit keeps cli.version and cli.reproduce stay in the core step (amendments 001, 002)",
       "consumers": [
