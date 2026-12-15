@@ -6,7 +6,7 @@
 // an uncertain write that blocks every next send until the person closes it (never resent), another backend, a brief
 // edited after its preview, the comparison (and its mismatches), the main line untouched, the mock never a real model,
 // and the timing bound on a 300-bar chart. Synthetic captured replies only (tests/fixtures/proof_e); no provider, no
-// network, no program start. Argument: the fixture folder.
+// network, no program start. Both sentences come from the Proof E spec. Argument: the fixture folder.
 // MG-3603: Apply (person only; stale after a brief edit or a main move; the kept chart byte for byte with one
 // proof_e.apply event), Cancel (nothing on main) and the offline request (preset, stand-in note, no profile refused).
 #include "mg_test_main.h"
