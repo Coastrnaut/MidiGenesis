@@ -13,7 +13,7 @@ Generated (MG-733) by `midigenesis_ws studio metrics card --all --markdown <fold
 | scope | section or 8-bar block |
 | direction | consecutive sections differ more in density, register and number of active parts |
 | unknown when | fewer than two segments with onsets (no declared sections and fewer than 16 bars, or silent) |
-| source | research finding F6 (docs/lab/ai-songwriting-agenda.md: confidence 0 on a 160-bar piece) and EP-4; section-level differences in rock songs, Temperley and de Clercq 2013 S1121 (MG-623); original implementation; a descriptor, not a quality score |
+| source | research finding F6 (598407af0:docs/lab/ai-songwriting-agenda.md: confidence 0 on a 160-bar piece) and EP-4; section-level differences in rock songs, Temperley and de Clercq 2013 S1121 (MG-623); original implementation; a descriptor, not a quality score |
 
 ## Validity record
 
@@ -21,7 +21,7 @@ Generated (MG-733) by `midigenesis_ws studio metrics card --all --markdown <fold
 |---|---|
 | construct | estimates: consecutive sections differ more in density, register and number of active parts |
 | evidence status | unchecked |
-| reference | no validity check recorded; registry source: research finding F6 (docs/lab/ai-songwriting-agenda.md: confidence 0 on a 160-bar piece) and EP-4; section-level differences in rock songs, Temperley and de Clercq 2013 S1121 (MG-623); original implementation; a descriptor, not a quality score |
+| reference | no validity check recorded; registry source: research finding F6 (598407af0:docs/lab/ai-songwriting-agenda.md: confidence 0 on a 160-bar piece) and EP-4; section-level differences in rock songs, Temperley and de Clercq 2013 S1121 (MG-623); original implementation; a descriptor, not a quality score |
 | known failure modes | none recorded (no validity check) |
 | interpretation | diagnostic, not quality |
 
