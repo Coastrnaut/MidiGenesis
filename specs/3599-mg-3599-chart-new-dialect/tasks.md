@@ -6,8 +6,10 @@ gate run.
 
 ## Phase 1: Baseline
 
-- [ ] T001 Record the baseline before any edit: the regression tests of plan.md pass on the starting main, and the four
-  corpus tables (f1, f5, f6, f8 in C:/GIT/MidiGenesis-tmp) are rerun and saved with SHA256SUMS as the comparison point
+- [x] T001 Record the baseline before any edit: the regression tests of plan.md pass on the starting main, and the four
+  corpus tables (f1, f5, f6, f8 in C:/GIT/MidiGenesis-tmp) are rerun and saved with SHA256SUMS as the comparison point.
+  Done at origin/main 429b2dd6b (its regression tests passed in gate 8b, MG-1000 run 20261215T121058Z): development run
+  C:/GIT/MidiGenesis-tmp/f4-baseline (f1, f5, f6, f8, README.txt, SHA256SUMS)
 
 ## Phase 2: Reader and score (User Story 1, FR-001..006)
 

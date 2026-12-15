@@ -116,12 +116,13 @@ The composer uses the existing tools on a version-2 chart: analysis (F6), format
 
 ### Edge Cases
 
-- A version line after the first PAT or SECTION: an error at that line; the chart is read as version 1 up to it.
+- A version line after the first PAT or SECTION: read exactly as today (an error at that line); the chart stays
+  version 1.
 - An unknown version (`CHART 3`, `CHART two`): an error naming the versions this build reads; nothing is guessed.
 - A slash chord (`D/F#`): the bass note F sharp is a chord tone.
 - A chord covering a bar where the metre changes: the strong-beat rule is applied per bar with that bar's metre.
-- Notes with a looseness offset: the strong-beat test uses the written position (bar and step), not the loosened tick, so
-  the observation does not depend on the seed.
+- Notes with a looseness offset: a note within half a sixteenth (plus the lane's looseness, at most 3 ticks) of a strong
+  beat counts as on it, so the seed does not change the observation; a pattern's `late=` offset is at most half a step.
 - A drum lane named in a fit request, or a lane that does not exist in the dialect: not observed (only the bass lanes of
   the dialect are read).
 - Very many chord-fit notes: each section and lane gives at most one note, with at most 8 located misses listed and the
@@ -137,7 +138,8 @@ The composer uses the existing tools on a version-2 chart: analysis (F6), format
   chart without that line is version 1. The dialect name (industrial or funk) is still given by the caller as today.
 - **FR-002**: Version 1 of both dialects is frozen: the reader, codes, expansion, timing rules (`mgchart-timing/1`),
   check, format, refresh, patch, analysis and corpus outputs for version-1 text keep their current bytes, including for
-  text that contains `CHART` or `CHORDS` lines.
+  text that contains `CHORDS` lines or a `CHART` line after its first PAT or SECTION. None of the 400 delivered songs
+  and none of the committed fixtures contains a `CHART` or `CHORDS` line.
 - **FR-003**: In a version-2 chart, a SECTION may hold any number of `CHORDS <bars> <chord>` lines, one chord each,
   where `<bars>` uses the section's existing bar-range form and `<chord>` is a chord name the product's chord reader
   accepts (for example `C`, `Em`, `G7`, `F#m7b5`, `D/F#`).
@@ -146,7 +148,7 @@ The composer uses the existing tools on a version-2 chart: analysis (F6), format
 - **FR-005**: In a version-2 song, the declared chords become the song's chord list (one entry per CHORDS line, marked
   declared, not estimated). Bars without a declared chord have no chord.
 - **FR-006**: CHORDS and version problems are located errors with stable codes in the existing F1 form (code, severity,
-  phase, line and column span): `chart.version.unknown`, `chart.version.position`, `chart.chords.symbol` (unreadable
+  phase, line and column span): `chart.version.unknown` (a `CHART` line before the first PAT or SECTION that does not say 2), `chart.chords.symbol` (unreadable
   chord name), `chart.chords.bars` (bars outside the section or unreadable), `chart.chords.overlap` (a bar covered twice).
 - **FR-007**: The F1 check of a version-2 chart adds one chord-fit observation per section and bass lane that has at
   least one strong-beat note under a declared chord: code `chart.check.chord_fit`, severity note, phase check, the
@@ -161,7 +163,7 @@ The composer uses the existing tools on a version-2 chart: analysis (F6), format
   also requires an equal chord list.
 - **FR-011** (F8 refresh): a version-2 refresh keeps the version and `CHORDS` lines' bytes when the score's chord list
   equals the declared one, and otherwise refuses naming the first differing chord (code `chart.refresh.chords`). The
-  canonical export of a version-2 song writes its version line and its `CHORDS` lines.
+  minimum stage of F8 has no canonical export, so none is added here.
 - **FR-012** (F3 patch): a SECTION patch may change `CHORDS` lines; each chord change is listed as an effect and is in
   scope only inside the patch's time range. The version line is outside every block and is never patched.
 - **FR-013** (F2 repair loop): chord-fit notes are never sent for repair; the FR-006 errors are, like any other error.
