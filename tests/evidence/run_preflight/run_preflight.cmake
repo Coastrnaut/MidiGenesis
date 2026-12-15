@@ -309,7 +309,14 @@ math(EXPR n_cases "${n_cases} + 1")
 if(NOT RUN_RC EQUAL 7 OR NOT RUN_OUT MATCHES "profile_required")
     list(APPEND failures "run_paid_kind_loose: want exit 7 naming profile_required, got exit ${RUN_RC} (see run_paid_kind_loose.out.txt)")
 endif()
-execute_process(COMMAND "${B}/release/mg_evidence${EXT}" run-all --root "${R}" --bin-root "${B}" --only E03
+set(regs "")
+foreach(e E01 E02 E03)
+    string(APPEND regs "{\"id\": \"${e}\", \"cost\": \"offline\", \"depends_on\": []},")
+endforeach()
+string(REGEX REPLACE ",$" "" regs "${regs}")
+file(WRITE "${WORK}/paid_kind/registry.json" "{\"schema\": \"midigenesis.r6.evidence_registry.v1\", \"entries\": [${regs}]}\n")
+execute_process(COMMAND "${B}/release/mg_evidence${EXT}" run-all --root "${R}" --bin-root "${B}"
+                        --registry "${WORK}/paid_kind/registry.json" --out "${WORK}/paid_kind/out"
                 RESULT_VARIABLE rc OUTPUT_VARIABLE so ERROR_VARIABLE se)
 math(EXPR n_cases "${n_cases} + 1")
 if(NOT rc EQUAL 7 OR NOT "${so}${se}" MATCHES "profile_required")

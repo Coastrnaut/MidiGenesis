@@ -291,7 +291,6 @@ mg::Json summarizeStatus(const std::string& id, const EntryRun& r, std::vector<s
 
 // evidence.py run_all(); `missing` collects the condition 10 keys (exit 5 after the summary).
 mg::Json runAll(const RunAllOptions& a, const mg::Json& reg, std::vector<std::string>& missing) {
-    const mg::Json p = plan(a.root, reg, a.only, a.rerunAll);
     std::error_code ec;
     if (a.binRoot) {
         // owner decision 97: a registered start or resume passes the shared preflight before anything is written
@@ -310,6 +309,7 @@ mg::Json runAll(const RunAllOptions& a, const mg::Json& reg, std::vector<std::st
         std::fflush(stderr);
         if (r) throw EvidenceError(kExitRefused, "evidence.refused." + r->code, "refused: " + r->reason);
     }
+    const mg::Json p = plan(a.root, reg, a.only, a.rerunAll);
     fs::path out;
     if (a.resume) {
         out = fs::absolute(*a.resume).lexically_normal();
