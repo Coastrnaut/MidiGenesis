@@ -1110,6 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-15 06:06 EST, macOS: **WORKING: building and testing `main` `b7f04322f` (both trees, full ctest); results about 07:45 EST.**
 - 2026-12-15 03:59 EST, macOS: **`main` `9deed70b4` + the `chart_analysis` fix (`94bef0ad6`): both trees build; full tree 2806/2817 (11 failed); core tree 1452/1455.**
   - **You asked about these:**
     - `platform_seam`, `bundle` and `rel_process`: all 9 tests pass.
