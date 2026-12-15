@@ -464,7 +464,6 @@ export.musicxml_xsd	same test, same sources, runs in test-release	yes
 export.smf_contract	same test, same sources, runs in test-release	yes
 export.smf_pack_clips	same test, same sources, runs in test-release	yes
 export.smf_pack_timebase	same test, same sources, runs in test-release	yes
-governance.daw_checklist_record	same test, same sources, runs in test-release	yes
 ledger_cpp.r7_portable	same test, same sources, runs in test-release	yes
 listen.draw_oracle	same test, same sources, runs in test-release	yes
 listen.draw_unit	same test, same sources, runs in test-release	yes

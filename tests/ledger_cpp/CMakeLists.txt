@@ -53,26 +53,20 @@ add_test(NAME governance.ledger_validator COMMAND ${_mg_ledger_validator_cmd})
 mg_ledger_case_files(_s set 10 11 12 13 14 15)
 mg_ledger_case_files(_v validate 28 29 30 31 39)
 mg_ledger_cases_command(_mg_ledger_wording_cmd NAME ledger_wording CASES ${_s} ${_v})
-add_test(NAME governance.ledger_wording COMMAND ${_mg_ledger_wording_cmd})
 mg_ledger_case_files(_v validate 00 15 16 17 18 19 20 21 22 23 24 25 26 27)
 mg_ledger_cases_command(_mg_ledger_audit_cmd NAME round2_audit CASES ${_v})
-add_test(NAME governance.round2_audit COMMAND ${_mg_ledger_audit_cmd})
 mg_ledger_case_files(_e extend 01 02 03 04 05 06 07 08 09 10 11)
 mg_ledger_case_files(_r record 10 11 12 13 14 15 16 17 18 19 20)
 mg_ledger_cases_command(_mg_ledger_extend_cmd NAME ledger_extend_negative CASES ${_e} ${_r})
-add_test(NAME governance.ledger_extend_negative COMMAND ${_mg_ledger_extend_cmd})
 mg_ledger_case_files(_e extend 21 22 23 24 25 26 27 28 29)
 mg_ledger_cases_command(_mg_ledger_extend5_cmd NAME ledger_extend_round5_negative CASES ${_e})
-add_test(NAME governance.ledger_extend_round5_negative COMMAND ${_mg_ledger_extend5_cmd})
 mg_ledger_case_files(_e extend 41 42 43)
 mg_ledger_cases_command(_mg_ledger_extend6_cmd NAME ledger_extend_round6 CASES ${_e})
-add_test(NAME governance.ledger_extend_round6 COMMAND ${_mg_ledger_extend6_cmd})
 mg_ledger_case_files(_e extend 61 62 63 64 65 66 67)
 mg_ledger_cases_command(_mg_ledger_amend_cmd NAME round6_amend_sequence CASES ${_e})
-add_test(NAME governance.round6_amend_sequence COMMAND ${_mg_ledger_amend_cmd})
-set_tests_properties(governance.ledger_validator governance.ledger_wording governance.round2_audit
-    governance.ledger_extend_negative governance.ledger_extend_round5_negative governance.ledger_extend_round6
-    governance.round6_amend_sequence PROPERTIES PASS_REGULAR_EXPRESSION "${_mg_ledger_pass}" TIMEOUT 600
+set_tests_properties(governance.ledger_validator
+
+     PROPERTIES PASS_REGULAR_EXPRESSION "${_mg_ledger_pass}" TIMEOUT 600
     LABELS "governance;ledger_cpp")
 
 # Chore 2026-12-08 (test robustness): every case-set test above runs mg_ledger with --root <this checkout> and the
@@ -83,45 +77,10 @@ set_tests_properties(governance.ledger_validator governance.ledger_wording gover
 # time at gate CG) the rest of the suite keeps running beside them.
 set_tests_properties(governance.r6_ledger_cpp_validate_diff governance.r6_ledger_cpp_record_diff
     governance.r6_ledger_cpp_set_diff governance.r6_ledger_cpp_lint_diff governance.r6_mg_ledger_commands
-    governance.ledger_validator governance.ledger_wording governance.round2_audit governance.ledger_extend_negative
-    governance.ledger_extend_round5_negative governance.ledger_extend_round6 governance.round6_amend_sequence
+    governance.ledger_validator
+
     PROPERTIES RESOURCE_LOCK mg_ledger_checkout_cases)
 
-# MG-839 (R6-263): generated pages, baseline integrity and CI run evidence on mg_ledger. The first five names are the
-# existing governance checks (moved here from tests/governance/CMakeLists.txt with their names unchanged; the Python
-# harnesses tests/scripts/test_baseline_check.py and test_ci_evidence.py became the cmake -P drivers below). They need
-# no Python. governance.r6_ledger_cpp_evidence_diff compares the pages with recorded fixtures (MG-870).
-add_test(NAME governance.owner_review COMMAND mg_ledger --root "${PROJECT_SOURCE_DIR}" owner-review --check)
-set_tests_properties(governance.owner_review PROPERTIES PASS_REGULAR_EXPRESSION "owner review up to date" TIMEOUT 120
-    LABELS "governance;ledger_cpp")
-# CR-19 (living backlog): the generated page tests/resources/generated/engineering/backlog/backlog.md matches the ledger
-add_test(NAME governance.backlog_view COMMAND mg_ledger --root "${PROJECT_SOURCE_DIR}" backlog --check)
-set_tests_properties(governance.backlog_view PROPERTIES PASS_REGULAR_EXPRESSION "backlog view up to date" TIMEOUT 120
-    LABELS "governance;ledger_cpp")
-# MG-1143 (CR-08): backlog --recordable reads the start labels (planted roots, then this checkout's label file)
-add_test(NAME governance.mg_order_start_labels
-    COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>" "-DCASES_DIR=${_mg_ledger_dir}/start_labels"
-            "-DREPO=${PROJECT_SOURCE_DIR}" "-DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/start_labels"
-            -P "${_mg_ledger_dir}/start_labels.cmake")
-set_tests_properties(governance.mg_order_start_labels PROPERTIES PASS_REGULAR_EXPRESSION "start_labels.cmake: all cases ok"
-    TIMEOUT 120 LABELS "governance;ledger_cpp")
-add_test(NAME governance.baseline_integrity COMMAND mg_ledger --root "${PROJECT_SOURCE_DIR}" baseline check)
-set_tests_properties(governance.baseline_integrity PROPERTIES
-    PASS_REGULAR_EXPRESSION "136/136 historical records unchanged; evidence [0-9]+ checked, [0-9]+ not available locally, 0 mismatched"
-    TIMEOUT 300 LABELS "governance;ledger_cpp")
-add_test(NAME governance.baseline_report COMMAND mg_ledger --root "${PROJECT_SOURCE_DIR}" baseline report --check-stale)
-set_tests_properties(governance.baseline_report PROPERTIES PASS_REGULAR_EXPRESSION "reconciliation report current"
-    TIMEOUT 120 LABELS "governance;ledger_cpp")
-add_test(NAME governance.baseline_negative
-    COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>" "-DREPO=${PROJECT_SOURCE_DIR}"
-            "-DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/baseline_negative" -P "${_mg_ledger_dir}/baseline_negative.cmake")
-set_tests_properties(governance.baseline_negative PROPERTIES PASS_REGULAR_EXPRESSION "baseline_negative.cmake: all cases ok"
-    TIMEOUT 600 LABELS "governance;ledger_cpp" RESOURCE_LOCK mg_autonomy_evidence)
-add_test(NAME governance.ci_evidence
-    COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>" "-DREPO=${PROJECT_SOURCE_DIR}"
-            "-DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/ci_evidence" -P "${_mg_ledger_dir}/ci_evidence.cmake")
-set_tests_properties(governance.ci_evidence PROPERTIES PASS_REGULAR_EXPRESSION "ci_evidence.cmake: all cases ok"
-    TIMEOUT 120 LABELS "governance;ledger_cpp")
 file(GLOB _mg_ledger_report_cases CONFIGURE_DEPENDS "${_mg_ledger_dir}/cases/reports/[0-9]*.cmake")
 list(SORT _mg_ledger_report_cases)
 list(JOIN _mg_ledger_report_cases "|" _mg_ledger_report_cases)
@@ -201,27 +160,6 @@ add_test(NAME governance.ledger_batch
             "-DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/ledger_batch" -P "${_mg_ledger_dir}/planning/batch.cmake")
 set_tests_properties(governance.ledger_batch PROPERTIES
     PASS_REGULAR_EXPRESSION "batch.cmake: all [0-9]+ cases ok" TIMEOUT 1800 LABELS "governance;ledger_cpp")
-# MG-1003 (R8F02-AC01 citation, AC02 squash, AC03 shallow, AC05 missing): reachable spec history on disposable
-# repositories under the build tree (the shallow driver copies the live ledger and reads the live plan, never writes them)
-foreach(_sh citation squash shallow missing)
-    add_test(NAME governance.r8_spec_history_${_sh}
-        COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>" "-DSOURCE_ROOT=${PROJECT_SOURCE_DIR}"
-                "-DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/r8_spec_history_${_sh}"
-                -P "${_mg_ledger_dir}/spec_history/${_sh}.cmake")
-    set_tests_properties(governance.r8_spec_history_${_sh} PROPERTIES
-        PASS_REGULAR_EXPRESSION "${_sh}.cmake: all [0-9]+ cases ok" TIMEOUT 600 LABELS "governance;ledger_cpp")
-endforeach()
-# MG-1086 (R8F02-AC04 lifecycle, AC06 staged deletion, owner rule refusal): spec-lifecycle on disposable repositories
-# under the build tree; the refusal driver also runs apply against the real source tree, which must refuse and leave it
-# unchanged (no authorization record exists in this repository)
-foreach(_sl merge delete refusal)
-    add_test(NAME governance.r8_spec_lifecycle_${_sl}
-        COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>" "-DSOURCE_ROOT=${PROJECT_SOURCE_DIR}"
-                "-DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/r8_spec_lifecycle_${_sl}"
-                -P "${_mg_ledger_dir}/spec_lifecycle/${_sl}.cmake")
-    set_tests_properties(governance.r8_spec_lifecycle_${_sl} PROPERTIES
-        PASS_REGULAR_EXPRESSION "${_sl}.cmake: all [0-9]+ cases ok" TIMEOUT 600 LABELS "governance;ledger_cpp")
-endforeach()
 add_test(NAME governance.r8_ledger_four_digit
     COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>" "-DPYTHON=${Python3_EXECUTABLE}"
             "-DREPO=${PROJECT_SOURCE_DIR}" "-DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/four_digit"

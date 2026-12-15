@@ -960,9 +960,10 @@ private slots:
         QVERIFY(track && whole && from && to && seed && make);
         QCOMPARE(track->count(), 2);
         QCOMPARE(seed->value(), 1);
-        {  // QVERIFY2, not QFAIL in a loop: MSVC Debug reports the loop increment as unreachable (C4702)
-            const auto ds = namingDefects(dock.abPanel());
-            QVERIFY2(ds.isEmpty(), qPrintable(ds.isEmpty() ? QString() : ds.front().rule + " " + ds.front().path + " " + ds.front().detail));
+        // one QFAIL for the first defect: a QFAIL inside the loop made its increment unreachable (C4702 in Debug)
+        if (const auto defects = namingDefects(dock.abPanel()); !defects.empty()) {
+            const auto& d = defects.front();
+            QFAIL(qPrintable(d.rule + " " + d.path + " " + d.detail));
         }
 
         const std::string head = s.snapshot("main").value().revision.id.str();

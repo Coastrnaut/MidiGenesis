@@ -5,7 +5,7 @@
 # Planted projects (LANGUAGES NONE, so no compiler is needed) include ${SOURCE}/tests/tiers.cmake:
 #   clean  unlisted test -> tier_gate; governance./docs./build. names -> tier_gate + tier_fast; an existing label is
 #          kept; a CONDITIONAL entry for an absent test is skipped; the reconciliation passes (gate == all). The
-#          fast gate's scope labels (owner decision 96, tests/gate_scope.cmake): a listed history name gets history, a
+#          scope labels (tests/gate_scope.cmake): a run check gets registered_run, a
 #          listed full name and an evidence. name get full, a listed gate name gets neither.
 #   T1..T6 configure refusals: extended entry without DISPOSITION, unregistered entry, duplicate entry, test in two
 #          primary tiers, label `paid`, mg_tier_unavailable without FOLLOWUP. Each must stop configure with `tiers:`
@@ -115,7 +115,7 @@ endfunction()
 _tt_project(clean "add_test(NAME core.plain COMMAND \${CMAKE_COMMAND} -E true)
 add_test(NAME governance.qt_free_core COMMAND \${CMAKE_COMMAND} -E true)
 add_test(NAME docs.check COMMAND \${CMAKE_COMMAND} -E true)
-add_test(NAME governance.owner_review COMMAND \${CMAKE_COMMAND} -E true)
+add_test(NAME governance.ledger_batch COMMAND \${CMAKE_COMMAND} -E true)
 add_test(NAME governance.r6_bundle_verify COMMAND \${CMAKE_COMMAND} -E true)
 add_test(NAME build.check COMMAND \${CMAKE_COMMAND} -E true)
 add_test(NAME evidence.labelled COMMAND \${CMAKE_COMMAND} -E true)
@@ -130,16 +130,16 @@ if(NOT tt_rc EQUAL 0)
     _tt_fail("clean planted project did not configure (${tt_rc}): ${_o}${_e}")
 else()
     _tt_labels("${WORK}/clean/build" got)
-    # Owner decision 96: governance and docs names come from the lists of tests/gate_scope.cmake (gate, history, full).
+    # Owner decision 96: governance and docs names come from the lists of tests/gate_scope.cmake (gate, registered_run, full).
     set(want "build.check=tier_fast,tier_gate" "core.plain=tier_gate" "docs.check=tier_fast,tier_gate"
-             "evidence.labelled=evidence,full,tier_gate" "governance.owner_review=history,tier_fast,tier_gate"
-             "governance.qt_free_core=tier_fast,tier_gate" "governance.r6_bundle_verify=full,tier_fast,tier_gate"
+             "evidence.labelled=evidence,full,tier_gate" "governance.ledger_batch=full,tier_fast,tier_gate"
+             "governance.qt_free_core=tier_fast,tier_gate" "governance.r6_bundle_verify=registered_run,tier_fast,tier_gate"
              "sub.late=tier_gate")
     list(SORT got)
     if(NOT "${got}" STREQUAL "${want}")
         _tt_fail("clean labels [${got}], expected [${want}]")
     else()
-        message("tiers_test: clean labels ok (8 tests, unlisted and late tests in tier_gate, fast subset, existing label kept, gate scope labels history and full)")
+        message("tiers_test: clean labels ok (8 tests, unlisted and late tests in tier_gate, fast subset, existing label kept, gate scope labels registered_run and full)")
     endif()
     execute_process(COMMAND "${CMAKE_COMMAND}" "-DBUILD_DIR=${WORK}/clean/build" -DCONFIG=Debug "-DOUT=${WORK}/clean/manifests"
                             -P "${SOURCE}/cmake/tier_manifest.cmake"

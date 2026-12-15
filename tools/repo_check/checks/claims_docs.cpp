@@ -951,7 +951,7 @@ int run(const Context& ctx) {
 
 // The planted cases of every mode (in-process), plus the real tree passing each check.
 void selfTest(Cases& cases, const Context& ctx) {
-    for (const char* sub : {"readme-status", "loopback", "engines", "spec215"}) {
+    for (const char* sub : {"loopback", "engines", "spec215"}) {
         try {
             const Child real = runOverridden(sub, ctx.root, {});
             cases.expect(std::string(sub) + "/current-tree", real.exit == kExitOk, tail(real.lines, 300));

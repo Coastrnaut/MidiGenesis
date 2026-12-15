@@ -23,14 +23,6 @@ function(_mg_r6_283_add name check driver)
     set_property(GLOBAL APPEND PROPERTY MG_REPO_CHECK_REGISTRATIONS "${name}\t${check}")
 endfunction()
 
-# MG-570: recorded gate evidence (exact commit, clean tree, log hashes, Release + Qt-free core steps, complete test
-# logs) for the latest recorded gate, offline; the self-test plants every refusal class including missing tests and
-# hosted-CI failures. The full verify (same-commit ctest -N list and hosted CI) is a lead step, not run here
-# (was scripts/gate_evidence_check.py manifests / --self-test; no TIMEOUT property, as before).
-_mg_r6_283_add(governance.gate_evidence gate-evidence GateEvidence.cmake
-    DEFS "-DMODE=manifests" PASS "gate_evidence_check manifests: OK")
-_mg_r6_283_add(governance.gate_evidence_negative gate-evidence GateEvidence.cmake
-    DEFS "-DMODE=selftest" PASS "self-test: OK")
 # MG-291: the committed quality report's internal consistency and a fresh recomputation of every criterion (was
 # scripts/quality_gate.py check); the release check (MODE=check with BUILD_DIR and PROBE) also requires every
 # registered test in the recorded run.

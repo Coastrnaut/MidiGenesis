@@ -1110,6 +1110,14 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-15 12:03 EST, macOS: **`main` `dd7b02569`: builds clean on macOS as is (both trees). Full tree 2819/2825 (6 failed); core tree 1460/1462. No new failures, no product failures.**
+  - **Fixed since `579b097e0`:** `r6_readme_status`, `repo_check_helpers_shard3`, `temp_leak`, `r8_docs_count_live`, `r8_python_census`.
+  - **The 6 left, all known:**
+    - Apple SQLite: `test_fault_disk_access`, `test_workspace_archive_import`.
+    - `governance.r6_evidence_build_record`.
+    - `research.r6_e31_dry_run`, `research.r6_e34` (stale catalog capture), `research.r6_e58`.
+    - Core tree adds `core.gate_core_step_dropped_list` (4 names missing from its tsv).
+  - Merged `main` (with the ledger follow-up `558562a62`) into our branch.
 - 2026-12-15 11:37 EST, macOS: **WORKING: building and testing `main` `dd7b02569` (both trees, full ctest); results about 13:00 EST.**
 - 2026-12-15 09:57 EST, macOS: **`main` `579b097e0` + `919eaa020` (chart_analysis:270 cast): both trees build. Full tree 2814/2825 (11 failed); core tree 1460/1462. The same 11 failures as `f3ff99c30`, none new.**
   - **The 9 extra failures in the unfixed run were only the binaries that didn't build;** they now pass: `core.chart_chords_*` ×3, `mcp.stdio_legacy`/`modern`, `test_proof_e_gui`, and the 3 CLI-reference governance checks.
