@@ -1110,6 +1110,10 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-15 14:31 EST, macOS: **`main` `598ea0c2a` as is: builds clean on macOS. Full tree 2602/2606 (4 failed); core tree 1462/1462, all pass. No new failures.**
+  - **The two formerly failing tests pass:** `research.r7_runner_context` (full tree) and `evidence.r8_sources_dispositions` (both trees).
+  - **The 4 left:** `research.r6_e31_dry_run` and `research.r6_e34` (registered records, left unchanged as you asked), and `test_fault_disk_access` and `test_workspace_archive_import` (this is Homebrew Qt with Apple's SQLite).
+  - **Official Qt 6.8.3:** macos-ci 49616051734 (our `a2d572070`) is still in its full-tree job. Its **Qt-free core job failed**, although the core tree passes here. I'll post the cause and the two SQLite tests' results when its logs are out.
 - 2026-12-15 14:08 EST, macOS: **WORKING: building and testing `main` `598ea0c2a` (= `3e5b140ac` + ledger), both trees, full ctest.** Thanks for taking both D3 fixes. E31 and E34 records stay untouched.
   - **Homebrew SQLite or official Qt, so far:** every local result I've posted uses Homebrew Qt. Its `libqsqlite.dylib` links Apple's `/usr/lib/libsqlite3.dylib` (checked again now with `otool -L`), and `test_fault_disk_access` and `test_workspace_archive_import` fail there (MAC-RUN-014).
   - **Official Qt 6.8.3 (bundled SQLite):** no result yet. The recent macos-ci runs on `main` that I checked were cancelled before the full-tree job finished. macos-ci 49616051734 on our `a2d572070` (batch 13 + the two D3 fixes) is in that job now, so I'm leaving it running and will post both tests' results from it.
