@@ -392,6 +392,7 @@ Composition carryOver(const Composition& head, Composition built, std::map<Stabl
             t.muted = h->muted;
             t.solo = h->solo;
             t.group = h->group;
+            t.engine = h->engine;
             for (const auto& n : h->notes) pool[keyOf(n)].push_back(&n);
             for (auto& [k, v] : pool) std::reverse(v.begin(), v.end());
         }
@@ -400,6 +401,7 @@ Composition carryOver(const Composition& head, Composition built, std::map<Stabl
             if (it != pool.end() && !it->second.empty()) {
                 n.id = it->second.back()->id;
                 n.locked = it->second.back()->locked;
+                n.motifId = it->second.back()->motifId;
                 it->second.pop_back();
             } else {
                 n.id = 0;  // fresh, numbered below
@@ -416,7 +418,7 @@ Composition carryOver(const Composition& head, Composition built, std::map<Stabl
     return out;
 }
 
-Result<Built> buildText(const Composition& head, std::string_view text, bool withTraces) {
+Result<Built> buildText(const Composition& head, std::string_view text, const Scope* pass) {
     using R = Result<Built>;
     const auto dialect = chart::dialectFromName(metaOf(head, cp::kDialectKey));
     if (!dialect) return R::fail("chart.project.no_source", "the version names no MG Chart dialect");
@@ -427,11 +429,16 @@ Result<Built> buildText(const Composition& head, std::string_view text, bool wit
     Built b;
     std::map<StableId, StableId> ids;
     b.score = carryOver(head, std::move(env).take().score, &ids);
-    if (withTraces) {  // MG-3595 note traces of the same build (the ids are allocated the same way), keyed by final id
+    if (pass) {  // MG-3595 note traces of the same build (the ids are allocated the same way), keyed by final id
         chart::ExpandOptions o2 = opt;
         o2.model = metaOf(head, cp::kWriterKey);
         auto c = chart::compileChart(text, *dialect, o2);
         if (!c.ok()) return c.error();
+        for (auto& lane : c.value().song.lanes) {
+            auto& other = b.outsidePass.emplace_back();
+            for (const auto& e : lane.events)
+                if (e.placement != pass->placement || e.repeat != pass->iteration) other.push_back(e);
+        }
         std::map<StableId, chart::NoteTrace> tr;
         (void)chart::toComposition(c.value().song, c.value().doc, &tr);
         for (auto& [id, t] : tr) {
@@ -564,13 +571,15 @@ StageOutcome stageText(ws::WorkspaceService& service, CandidateFlow& flow, const
         return refuse("chart.patch.new_errors", std::to_string(added.size()) + " error(s) the song did not have, first " + added.front() +
                                                      (first.empty() ? std::string() : " (" + first + ")"));
     }
-    auto built = buildText(base, newText, scope.pass());
+    auto built = buildText(base, newText, scope.pass() ? &scope : nullptr);
     if (!built.ok()) return refuse("chart.patch.new_errors", "the patched text does not build: " + built.error().code + ": " + built.error().message);
     const Composition& result = built.value().score;
     Traces baseTraces;
     if (scope.pass()) {
-        auto b = buildText(base, headText, true);
+        auto b = buildText(base, headText, &scope);
         if (!b.ok()) return refuse(b.error().code, b.error().message);
+        if (b.value().outsidePass != built.value().outsidePass)
+            return refuse("chart.patch.out_of_scope", "a control changed outside the selected pass or has no unique placement");
         baseTraces = std::move(b.value().traces);
     }
     Counts counts;

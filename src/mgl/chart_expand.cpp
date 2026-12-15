@@ -139,10 +139,10 @@ private:
             l.notes.push_back({std::max(0, pyInt(t + dt)), std::max(20, pyInt(steps * kStep)), p, v, src.eventId, src.useId, std::move(tr)});
         }
     }
-    void cc(int li, double t, int number, double value) {
+    void cc(int li, double t, int number, double value, const std::string& placement = {}, int repeat = -1) {
         BuiltLane& l = song_.lanes[static_cast<std::size_t>(li)];
         l.events.push_back({pyInt(t), {static_cast<std::uint8_t>(0xB0 | l.info.channel), static_cast<std::uint8_t>(number),
-                                       static_cast<std::uint8_t>(clampInt(pyInt(value), 0, 127))}});
+                                       static_cast<std::uint8_t>(clampInt(pyInt(value), 0, 127))}, placement, repeat});
     }
     void bend(int li, double t, double semis) {
         BuiltLane& l = song_.lanes[static_cast<std::size_t>(li)];
@@ -155,7 +155,8 @@ private:
         const double back = points.back().first + hold;
         gestures_[static_cast<std::size_t>(li)].push_back({std::move(points), back});
     }
-    void control(const std::vector<int>& voices, double t, const std::string& kind, const std::vector<double>& v) {
+    void control(const std::vector<int>& voices, double t, const std::string& kind, const std::vector<double>& v,
+                 const std::string& placement, int repeat) {
         for (int li : voices) {
             if (kind == "DIP") {
                 std::vector<std::pair<double, double>> pts;
@@ -170,7 +171,7 @@ private:
                 std::vector<double> w = v;
                 if (kind == "SWELL") w.insert(w.begin(), 11.0);
                 const double a = w[1], b = w[2], n = w[3];
-                for (int k = 0; k < 17; ++k) cc(li, t + k * n * kStep / 16, pyInt(w[0]), a + (b - a) * k / 16);
+                for (int k = 0; k < 17; ++k) cc(li, t + k * n * kStep / 16, pyInt(w[0]), a + (b - a) * k / 16, placement, repeat);
             }
         }
     }
@@ -332,14 +333,15 @@ void Builder::doSection(std::size_t si, std::set<std::string>& used) {
                 }
             }
             for (const auto& c : p.controls)
-                if (c.bar == sp.b && sp.t + c.step * kStep < stop) control(coverLanes(p.part), sp.t + c.step * kStep, c.kind, c.values);
+                if (c.bar == sp.b && sp.t + c.step * kStep < stop)
+                    control(coverLanes(p.part), sp.t + c.step * kStep, c.kind, c.values, u.id, sp.rep);
             if (p.pump) {
                 const double pump = *p.pump;
                 const int beats = static_cast<int>(py::floorDivInt(stop - sp.t, kStep));
                 const double vals[4] = {pump, pump + (127 - pump) * .3, pump + (127 - pump) * .8, 127};
                 for (int beat = 0; beat < beats; beat += 4)
                     for (int k = 0; k < 4; ++k)
-                        for (int li : coverLanes(p.part)) cc(li, sp.t + (beat + k) * kStep, 11, vals[k]);
+                        for (int li : coverLanes(p.part)) cc(li, sp.t + (beat + k) * kStep, 11, vals[k], u.id, sp.rep);
             }
         }
     }

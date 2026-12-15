@@ -341,6 +341,39 @@ int caseCore() {
         r = stagePatch(*s4.svc, f4, p4, orch::CandidateSource::Tool);
         CK(toJson(r)["scope"]["pass_begin"].asInt() == 1920);
     }
+    // Two placements sound in the same bar. Naming the lead lane does not give the
+    // keys placement ownership of the lead's controller, even at the same tick.
+    {
+        Song overlap;
+        CK(open(overlap, song(kKeys, kLead, kKick, "1-2 keys, kit\n1 lead")));
+        auto candidates = orch::CandidateFlow::open(*overlap.svc, "main").take();
+        const auto& score = head(overlap).envelope.score;
+        const auto doc = chart::readChart(ws::chartproj::chartSourceOf(score).value(), Dialect::Funk);
+        std::string keysPlacement, leadPlacement;
+        for (const auto& u : doc.sections.front().uses) {
+            if (u.pattern == "lead") leadPlacement = u.id;
+            if (u.pattern == "keys") keysPlacement = u.id;
+        }
+        CK(!leadPlacement.empty() && !keysPlacement.empty());
+        auto p = patchOf(overlap, {"PAT", "lead"}, "PAT lead TPT\nCC 11 1 50 80 1\n" + kLead, {laneOf(score, "lead")}, {"controls"});
+        p.scope.iteration = 0;
+        p.scope.placement = keysPlacement;
+        auto wrong = stagePatch(*overlap.svc, candidates, p, orch::CandidateSource::Tool);
+        if (firstCode(wrong) != "chart.patch.out_of_scope")
+            std::printf("overlap: %s %s\n", wrong.verdict.c_str(), wrong.refusals.empty() ? "" : wrong.refusals.front().message.c_str());
+        CK(wrong.verdict == "refused" && firstCode(wrong) == "chart.patch.out_of_scope");
+        p.scope.placement = leadPlacement;
+        const auto controlsOnly = stagePatch(*overlap.svc, candidates, p, orch::CandidateSource::Tool);
+        CK(firstCode(controlsOnly) == "candidate.unchanged");  // reached the store, not a scope refusal
+        // CandidateStore requires a note delta. Test the same controller alongside a
+        // permitted edit to the owner's note, without changing that store-wide rule.
+        p.fields.push_back("pitch");
+        p.newBlock.replace(p.newBlock.find("B4"), 2, "C5");
+        const auto right = stagePatch(*overlap.svc, candidates, p, orch::CandidateSource::Tool);
+        if (right.verdict != "staged")
+            std::printf("control owner: %s %s\n", firstCode(right).c_str(), right.refusals.empty() ? "" : right.refusals.front().message.c_str());
+        CK(right.verdict == "staged");
+    }
     // MG-3597 L: a trace-matched note belongs to the pass only inside the pass ticks widened by its lane's allowance.
     {
         Composition a;
@@ -356,6 +389,12 @@ int caseCore() {
         t.notes.push_back(n);
         a.tracks.push_back(t);
         Composition b = a;
+        a.tracks.front().engine = "editor";
+        a.tracks.front().notes.front().motifId = "hand label";
+        const auto carried = mg::orch::chartpatch::detail::carryOver(a, b);
+        CK(carried.tracks.front().engine == "editor");
+        CK(carried.tracks.front().notes.front().motifId == "hand label");
+        b = a;
         mg::orch::chartpatch::detail::Scope sc;
         sc.lanes = {5};
         sc.begin = 0;
