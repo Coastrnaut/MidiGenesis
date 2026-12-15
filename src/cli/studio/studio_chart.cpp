@@ -533,7 +533,7 @@ void addChartCommands(Registry& r) {
     format.songOptional = true;
     r.add(std::move(format));
     CommandRow patch{"chart patch",
-                     "stage one PAT or SECTION block patch of the song's kept MG Chart source as a kept candidate, checked against its base, block, scope and fields; never applies; the same result as the MCP tool chart.patch",
+                     "stage one pattern or section block patch of the song's kept MG Chart source as a kept candidate, checked against its base, block, scope and fields; never applies; the same result as the MCP tool chart.patch",
                      [](const Json&) { return true; }, true, {0, 1, 2, 3, 4, 7}, cmdPatch};
     patch.catalog = patchCatalog();
     r.add(std::move(patch));

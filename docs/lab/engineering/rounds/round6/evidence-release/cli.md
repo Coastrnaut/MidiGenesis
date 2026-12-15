@@ -1328,7 +1328,7 @@ preview the canonical form of one MG Chart text as a diff only: named variants a
 
 ### studio chart patch
 
-stage one PAT or SECTION block patch of the song's kept MG Chart source as a kept candidate, checked against its base, block, scope and fields; never applies; the same result as the MCP tool chart.patch
+stage one pattern or section block patch of the song's kept MG Chart source as a kept candidate, checked against its base, block, scope and fields; never applies; the same result as the MCP tool chart.patch
 
 - Side effect: propose
 - Needs: song folder, base revision required

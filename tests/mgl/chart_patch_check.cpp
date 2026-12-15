@@ -236,6 +236,18 @@ int caseCore() {
     // One more note draws one more number from the song's seeded humanising, so later lanes move too: the whole-score
     // comparison names that as out of scope rather than staging a change the patch did not declare.
     CK(refused(patchOf(s, {"PAT", "lead"}, "PAT lead TPT\nM A4 4 B4 4 C5 4 r 4", {lead}, {"pitch", "notes"}), "chart.patch.out_of_scope"));
+    // a swapped error is new: the head's chart.syntax.note is fixed, a note out of range takes its place
+    {
+        Song e;
+        CK(open(e, song(kKeys, "M A4 4 Z4 4 r 8", kKick)));
+        auto fe = orch::CandidateFlow::open(*e.svc, "main").take();
+        const StableId el = laneOf(head(e).envelope.score, "lead");
+        const PatchResult r = stagePatch(*e.svc, fe, patchOf(e, {"PAT", "lead"}, "PAT lead TPT\nM A4 4 G12 4 r 8", {el},
+                                                             {"notes", "pitch", "start", "length", "velocity", "articulation", "controls"}),
+                                         orch::CandidateSource::Tool);
+        CK(r.verdict == "refused" && firstCode(r) == "chart.patch.new_errors" && openCandidates(fe) == 0);
+        CK(toJson(r)["check"]["new_errors"].size() == 1 && toJson(r)["check"]["fixed"].size() == 1);
+    }
     // a section change that alters the song's bars is out of scope
     CK(refused(patchOf(s, {"SECTION", "A"}, "SECTION \"A\" bars=3\n1-3 keys, lead, kit", {lead, keys, laneOf(base, "kit")},
                        {"notes", "pitch", "start", "length", "velocity", "articulation", "controls"}),
@@ -293,13 +305,27 @@ int caseCore() {
         // the head is again the build of its kept source: a second patch stages
         const PatchResult r2 = stagePatch(*s.svc, flow, patchOf(s, {"PAT", "lead"}, kLeadBlock, {lead}, {"pitch"}), orch::CandidateSource::Tool);
         CK(r2.verdict == "staged");
+        // a lock on the patched lane added after staging: Apply names the lock and changes nothing
+        CK(userEdit(s, [&](Composition& c) {
+            for (auto& t : c.tracks)
+                if (t.id == lead) t.locked = true;
+        }));
+        const std::string lockedAt = head(s).revision.id.str();
+        CK(applyPatch(*s.svc, flow, r2.candidate, ws::Actor::user()).error().code == "chart.patch.locked");
+        CK(head(s).revision.id.str() == lockedAt);
+        CK(flow.discard(r2.candidate).ok());
+        CK(userEdit(s, [&](Composition& c) {
+            for (auto& t : c.tracks) t.locked = false;
+        }));
+        const PatchResult r3 = stagePatch(*s.svc, flow, patchOf(s, {"PAT", "lead"}, kLeadBlock, {lead}, {"pitch"}), orch::CandidateSource::Tool);
+        CK(r3.verdict == "staged");
         // the song moves (a lock on another lane): Apply refuses the stale base
         CK(userEdit(s, [&](Composition& c) {
             for (auto& t : c.tracks)
                 if (t.id == keys) t.locked = true;
         }));
-        CK(applyPatch(*s.svc, flow, r2.candidate, ws::Actor::user()).error().code == "chart.patch.stale_base");
-        CK(flow.discard(r2.candidate).ok());
+        CK(applyPatch(*s.svc, flow, r3.candidate, ws::Actor::user()).error().code == "chart.patch.stale_base");
+        CK(flow.discard(r3.candidate).ok());
         // a locked lane refuses staging
         CK(userEdit(s, [&](Composition& c) {
             for (auto& t : c.tracks)

@@ -27,3 +27,14 @@
      replies.
    - Rationale: no live calls in this slice. The live studio wiring (Claude Code or API) is a later slice and reuses
      MG-3588's guards.
+
+7. **Found in implementation.**
+   - The candidate id is the record hash, so the same patch staged again after a discard gets the same id. The MG-3590
+     reload kept only the first `kept` event, so such a candidate vanished after a reload (Apply said
+     `candidate.unknown`). Fixed in `CandidateFlow::reload`: a `kept` event after a discard lists the candidate again
+     (core.candidate_flow and core.chart_patch pass).
+   - A note count change in one lane moves the seeded humanising of later lanes, and the build can move a note across
+     a bar line (tick 1919 for bar 2). The pass reach and the out-of-scope outcome are recorded in plan decision 6.
+   - The MCP schema has one type per value, so `candidate` is "" when nothing is kept, on every surface.
+   - Progress in the repair loop is judged in the working text's own frame (the trial against the text the attempt
+     was sent), so a second attempt's fixes count after the first attempt's block changed the line numbers.

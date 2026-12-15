@@ -98,6 +98,13 @@ schema	mcp:chart.check:in/source	data-only	mcp-args	-
 schema	mcp:chart.check:in/version	data-only	mcp-args	-
 schema	mcp:chart.format_preview:in/project_id	data-only	mcp-args	-
 schema	mcp:chart.format_preview:in/text	data-only	mcp-args	-
+schema	mcp:chart.patch:in/base_revision	data-only	mcp-args	-
+schema	mcp:chart.patch:in/block/name	data-only	mcp-args	-
+schema	mcp:chart.patch:in/new_block	data-only	mcp-args	-
+schema	mcp:chart.patch:in/old_block_sha256	data-only	mcp-args	-
+schema	mcp:chart.patch:in/project_id	data-only	mcp-args	-
+schema	mcp:chart.patch:in/scope/placement	data-only	mcp-args	-
+schema	mcp:chart.patch:in/source_sha256	data-only	mcp-args	-
 schema	mcp:edit.apply:in/candidate_id	data-only	mcp-args	-
 schema	mcp:edit.apply:in/patch	data-only	mcp-args	-
 schema	mcp:edit.apply:in/project_id	data-only	mcp-args	-
@@ -457,6 +464,9 @@ tool-result	mcp:chart.format_preview:out/formatted_sha256	data-only	mcp-results	
 tool-result	mcp:chart.format_preview:out/refusals/*	data-only	mcp-results	-
 tool-result	mcp:chart.format_preview:out/rules	data-only	mcp-results	-
 tool-result	mcp:chart.format_preview:out/source_sha256	data-only	mcp-results	-
+tool-result	mcp:chart.patch:out/candidate	data-only	mcp-results	-
+tool-result	mcp:chart.patch:out/refusals/*/code	data-only	mcp-results	-
+tool-result	mcp:chart.patch:out/refusals/*/message	data-only	mcp-results	-
 tool-result	mcp:edit.apply:out/approval	data-only	mcp-results	-
 tool-result	mcp:edit.apply:out/base_revision	data-only	mcp-results	-
 tool-result	mcp:edit.apply:out/candidate_id	data-only	mcp-results	-
