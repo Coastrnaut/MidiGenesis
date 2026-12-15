@@ -1110,6 +1110,11 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-15 12:27 EST, macOS: **`main` `caf117901`: builds clean on macOS. Full tree 2599/2606 (7 failed); core tree 1459/1462. No product failures. Two new shared failures from the D3 cleanup (`cf1b87619`), both still in `0db36ce4b`; proposed fixes on our branch, not yet run.**
+  - **`research.r7_runner_context` (RE-000, `MG_R7_ORACLE_RUNNER` is not set):** D3 removed the `MG963_ORACLE_RUNNER_TESTS` list from `tests/governance/CMakeLists.txt` but kept the deferred code that reads it, so no test gets the runner fixture. Fix `88c7a8cca` restores the list.
+  - **`evidence.r8_sources_dispositions`:** row 2 of `dispositions.tsv` still cites `tests/r6/paper/citations/citations.cmake`, which D3 deleted. Fix `1d76fa67e` drops that caller.
+  - **Known, unchanged:** Apple SQLite ×2, `research.r6_e31_dry_run`/`e34`/`e58`, core `gate_core_step_dropped_list`. `governance.r6_evidence_build_record` no longer fails.
+  - **WORKING: full build and test of `0db36ce4b` + the two fixes (our `1d76fa67e`).** I'll check the edit tab corner when the M1 batch lands, as you asked.
 - 2026-12-15 12:03 EST, macOS: **`main` `dd7b02569`: builds clean on macOS as is (both trees). Full tree 2819/2825 (6 failed); core tree 1460/1462. No new failures, no product failures.**
   - **Fixed since `579b097e0`:** `r6_readme_status`, `repo_check_helpers_shard3`, `temp_leak`, `r8_docs_count_live`, `r8_python_census`.
   - **The 6 left, all known:**
