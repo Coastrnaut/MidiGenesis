@@ -8,7 +8,7 @@
 // F2's open-send rule covers brief, write and repair sends alike: an uncertain or cancelled send is never resent and
 // blocks the next send until the person closes it. One run uses one backend. The main line is never written here; the
 // person's Apply (slice 2) commits the kept chart.
-// Contract: specs/3602-mg-3602-proof-e-sentence-to-song/contracts/proof-e.md.
+// Contract: specs/3602-mg-3602-proof-e-sentence-to-song-core/contracts/proof-e.md.
 #include <functional>
 #include <optional>
 #include <string>

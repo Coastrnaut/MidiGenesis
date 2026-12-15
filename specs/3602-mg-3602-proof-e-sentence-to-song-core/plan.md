@@ -1,7 +1,7 @@
 # Implementation Plan: Proof E, one sentence to a kept song through an editable brief
 
 **Branch**: `feat/mg-3602-proof-e` | **Date**: 2026-12-15 | **Spec**: [spec.md](spec.md)
-**Input**: Feature specification from `specs/3602-mg-3602-proof-e-sentence-to-song/spec.md`
+**Input**: Feature specification from `specs/3602-mg-3602-proof-e-sentence-to-song-core/spec.md`
 
 ## Summary
 
@@ -50,7 +50,7 @@ Post-design re-check: unchanged (Pass). No complexity exceptions.
 ### Documentation (this feature)
 
 ```text
-specs/3602-mg-3602-proof-e-sentence-to-song/
+specs/3602-mg-3602-proof-e-sentence-to-song-core/
 ├── spec.md, plan.md, research.md, data-model.md, quickstart.md
 ├── contracts/proof-e.md
 ├── checklists/requirements.md, checklists/review.md

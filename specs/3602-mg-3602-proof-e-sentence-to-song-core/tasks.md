@@ -5,7 +5,7 @@
 captured transport). Captured or mock replies only; no paid or CLI calls; a mock is never reported as a real model.
 **Start condition**: implement only after batch b7 is on main (lead's word: b7f04322f, gate 7c green, 2026-12-15).
 **Split (lead, 2026-12-15)**: slice 1 = MG-3602, the core proof path over captured replies: T001-T004 and T006-T008
-(T005, the brief editor, is window work). Slice 2 = its own id (allocated by the lead): T005 and T009-T012, the window,
+(T005, the brief editor, is window work). Slice 2 = MG-3603 (specs/3603-mg-3603-proof-e-sentence-to-song-window; its tasks live there): T005 and T009-T012, the window,
 `test_proof_e_gui`, Apply and the offline route in the window. Live sends stay parked (captured replies only).
 
 ## Phase 1: Setup
@@ -32,7 +32,7 @@ reply read after a confirm; invalid and oversize replies refused `brief.reply_in
 
 - [x] T004 [US1] `localBrief` (token scanning, no regex; genre via `verbs::dialectNamedIn`), `checkBrief`,
   `interpreterText`, `readBriefReply` (one object only, at most 64 KiB) in src/ai/brief.cpp
-- [ ] T005 [US1] Brief editor (Band, Feel, Form, Sound; marks as text; keyboard reachable; cost line) in
+- [ ] T005 (MG-3603) [US1] Brief editor (Band, Feel, Form, Sound; marks as text; keyboard reachable; cost line) in
   src/gui/brief_editor.h and src/gui/brief_editor.cpp, and Brief in the main text box in src/gui/simple_compose_page.cpp
 
 ## Phase 4: User Story 2 - Brief to a checked, repaired chart (P1)
@@ -54,21 +54,21 @@ blocks Brief and Write until closed; declined repair ends `declined` with nothin
 Independent test: Apply commits main as the person with the brief hashes; Cancel adds no main version; no provider:
 offline song labelled offline with mismatches shown, 0 sends.
 
-- [ ] T009 [US3] `applyKept` (person only, `candidate.stale` when main moved or the brief was edited after the preview) in src/orchestration/sentence_song.cpp and
+- [ ] T009 (MG-3603) [US3] `applyKept` (person only, `candidate.stale` when main moved or the brief was edited after the preview) in src/orchestration/sentence_song.cpp and
   `offlineRequest` in src/ai/brief.cpp; Write, preview of each send, Apply and Cancel in src/gui/simple_compose_page.cpp
   and src/gui/ai_verb_panel.cpp (the brief comparison and chart check shown beside Apply; the offline route announced,
   never silent)
-- [ ] T010 [US3] test_proof_e_gui in tests/gui/test_proof_e_gui.cpp (offscreen: Brief, Write with a captured transport,
+- [ ] T010 (MG-3603) [US3] test_proof_e_gui in tests/gui/test_proof_e_gui.cpp (offscreen: Brief, Write with a captured transport,
   repair confirm, Apply; Cancel; offline Write), picked up by the gui/test_*.cpp glob of tests/qt/CMakeLists.txt (as test_ai_verbs_gui is); core.proof_e_flow gains the
   Apply/Cancel/offline cases
 
 ## Phase 6: Polish
 
-- [ ] T011 Test-audit rows for core.proof_e_flow and test_proof_e_gui appended to tests/test-audit.tsv (append only);
+- [ ] T011 (MG-3603) Test-audit rows for core.proof_e_flow and test_proof_e_gui appended to tests/test-audit.tsv (append only);
   sources added to the mg_core and gui source lists; targeted tests (`core.proof_e_flow`, `test_proof_e_gui`,
   `core.ai_verbs`, `core.chart_repair_loop`, the gui suite; core.proof_e_flow times brief, check and comparison on a
   300-bar chart under 1 s) and, since CMake and tests change, `agent-ninja-product`
-- [ ] T012 Tick tasks, update specs/3602-mg-3602-proof-e-sentence-to-song/quickstart.md with what ran, and report per
+- [ ] T012 (MG-3603) Tick tasks, update specs/3603-mg-3603-proof-e-sentence-to-song-window/quickstart.md with what ran, and report per
   requirement
 
 ## Dependencies

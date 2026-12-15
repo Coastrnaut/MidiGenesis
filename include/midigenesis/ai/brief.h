@@ -7,7 +7,7 @@
 // interpreter call (reply: one mg.brief/1 object, at most 64 KiB); writerBriefBlock is the BRIEF section of the writer
 // request (MG-3589 Create); compareBrief says which brief values the written chart kept. Nothing here sends, reads a
 // file or writes a song.
-// Contract: specs/3602-mg-3602-proof-e-sentence-to-song/contracts/proof-e.md.
+// Contract: specs/3602-mg-3602-proof-e-sentence-to-song-core/contracts/proof-e.md.
 #include <cstddef>
 #include <optional>
 #include <string>
