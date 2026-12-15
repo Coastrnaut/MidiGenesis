@@ -3,9 +3,9 @@
 
 #include <QComboBox>
 #include <QDoubleSpinBox>
-#include <QEventLoop>
+#include <QCoreApplication>
 #include <QFormLayout>
-#include <QFutureWatcher>
+#include <QFuture>
 #include <QGroupBox>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -13,6 +13,7 @@
 #include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QThread>
 #include <QVBoxLayout>
 #include <QtConcurrent/QtConcurrentRun>
 
@@ -114,9 +115,8 @@ void markSaid(br::Brief& b, const std::string& field) {
     b.unresolved = keep;
 }
 
-QLabel* markLabel(QWidget* parent, const QString& name) {
+QLabel* markLabel(QWidget* parent) {  // a text line (not a named control)
     auto* l = new QLabel(parent);
-    l->setObjectName(name);
     l->setWordWrap(true);
     return l;
 }
@@ -137,7 +137,7 @@ BriefEditor::BriefEditor(QWidget* parent) : QWidget(parent) {
     profile_->setAccessibleName(tr("Genre profile"));
     profile_->addItem(tr("none chosen"), QString());
     for (const auto& p : br::profiles()) profile_->addItem(q(p.name + " (" + p.idAtVersion() + ")"), q(p.idAtVersion()));
-    profileMark_ = markLabel(band, "briefProfileMark");
+    profileMark_ = markLabel(band);
     bandForm->addRow(tr("&Profile:"), profile_);
     bandForm->addRow(QString(), profileMark_);
     lanes_ = new QLabel(band);
@@ -146,13 +146,13 @@ BriefEditor::BriefEditor(QWidget* parent) : QWidget(parent) {
     lanes_->setTextInteractionFlags(Qt::TextSelectableByKeyboard | Qt::TextSelectableByMouse);
     lanes_->setFocusPolicy(Qt::StrongFocus);
     lanes_->setAccessibleName(tr("Lanes"));
-    bandMark_ = markLabel(band, "briefLanesMark");
+    bandMark_ = markLabel(band);
     bandForm->addRow(tr("Lanes:"), lanes_);
     bandForm->addRow(QString(), bandMark_);
     locks_ = new QLineEdit(band);
     locks_->setObjectName("briefLocks");
     locks_->setAccessibleName(tr("Locked lanes, comma separated (the writer leaves them empty)"));
-    locksMark_ = markLabel(band, "briefLocksMark");
+    locksMark_ = markLabel(band);
     bandForm->addRow(tr("Loc&ked lanes:"), locks_);
     bandForm->addRow(QString(), locksMark_);
     root->addWidget(band);
@@ -160,23 +160,23 @@ BriefEditor::BriefEditor(QWidget* parent) : QWidget(parent) {
     auto* feel = new QGroupBox(tr("Feel"), this);
     auto* feelForm = new QFormLayout(feel);
     tempo_ = new QDoubleSpinBox(feel);
-    tempo_->setObjectName("briefTempo");
+    tempo_->setObjectName("briefEditorTempo");
     tempo_->setAccessibleName(tr("Tempo in beats per minute"));
     tempo_->setRange(20, 300);
     tempo_->setDecimals(1);
-    tempoMark_ = markLabel(feel, "briefTempoMark");
+    tempoMark_ = markLabel(feel);
     feelForm->addRow(tr("&Tempo (BPM):"), tempo_);
     feelForm->addRow(QString(), tempoMark_);
     metre_ = new QLineEdit(feel);
     metre_->setObjectName("briefMetre");
     metre_->setAccessibleName(tr("Metre map, for example 4/4 or 1:4/4, 9:3/4"));
-    metreMark_ = markLabel(feel, "briefMetreMark");
+    metreMark_ = markLabel(feel);
     feelForm->addRow(tr("&Metre:"), metre_);
     feelForm->addRow(QString(), metreMark_);
     key_ = new QLineEdit(feel);
     key_->setObjectName("briefKey");
     key_->setAccessibleName(tr("Key: tonic and mode, for example A dorian"));
-    keyMark_ = markLabel(feel, "briefKeyMark");
+    keyMark_ = markLabel(feel);
     feelForm->addRow(tr("&Key:"), key_);
     feelForm->addRow(QString(), keyMark_);
     root->addWidget(feel);
@@ -186,7 +186,7 @@ BriefEditor::BriefEditor(QWidget* parent) : QWidget(parent) {
     sections_ = new QLineEdit(form);
     sections_->setObjectName("briefSections");
     sections_->setAccessibleName(tr("Sections and bars, for example Intro:8, Verse:16"));
-    sectionsMark_ = markLabel(form, "briefSectionsMark");
+    sectionsMark_ = markLabel(form);
     formForm->addRow(tr("Sec&tions:"), sections_);
     formForm->addRow(QString(), sectionsMark_);
     root->addWidget(form);
@@ -198,14 +198,14 @@ BriefEditor::BriefEditor(QWidget* parent) : QWidget(parent) {
     kit_->setTextInteractionFlags(Qt::TextSelectableByKeyboard | Qt::TextSelectableByMouse);
     kit_->setFocusPolicy(Qt::StrongFocus);
     kit_->setAccessibleName(tr("Kit"));
-    kitMark_ = markLabel(sound, "briefKitMark");
+    kitMark_ = markLabel(sound);
     soundForm->addRow(tr("Kit:"), kit_);
     soundForm->addRow(QString(), kitMark_);
     root->addWidget(sound);
 
-    unresolved_ = markLabel(this, "briefUnresolved");
+    unresolved_ = markLabel(this);
     root->addWidget(unresolved_);
-    cost_ = markLabel(this, "briefCost");
+    cost_ = markLabel(this);
     cost_->setAccessibleName(tr("Cost of the next step"));
     root->addWidget(cost_);
 
@@ -362,7 +362,7 @@ ProofEPanel::ProofEPanel(ws::WorkspaceService& song, QWidget* parent) : QWidget(
     outbound_->setReadOnly(true);
     outbound_->setTabChangesFocus(true);
     root->addWidget(outbound_);
-    cost_ = markLabel(this, "proofECost");
+    cost_ = markLabel(this);
     root->addWidget(cost_);
     auto* srow = new QHBoxLayout();
     send_ = new QPushButton(tr("Send &once"), this);
@@ -390,7 +390,7 @@ ProofEPanel::ProofEPanel(ws::WorkspaceService& song, QWidget* parent) : QWidget(
     arow->addWidget(apply_);
     arow->addWidget(cancel_);
     root->addLayout(arow);
-    status_ = markLabel(this, "proofEStatus");
+    status_ = markLabel(this);
     root->addWidget(status_);
 
     connect(brief_, &QPushButton::clicked, this, [this] { (void)localBrief(); });
@@ -559,12 +559,12 @@ se::Transport ProofEPanel::dispatcher() {
         req.text = request;
         t->setProject(song_->info().id.str(), QString());
         // The send runs off the GUI thread; the window stays live (Stop the send) while this waits for its one reply.
-        QFutureWatcher<VerbSendResult> watcher;
-        QEventLoop loop;
-        connect(&watcher, &QFutureWatcher<VerbSendResult>::finished, &loop, &QEventLoop::quit);
-        watcher.setFuture(QtConcurrent::run([t, req] { return t->send(req); }));
-        if (!watcher.isFinished()) loop.exec();
-        const VerbSendResult r = watcher.result();
+        QFuture<VerbSendResult> future = QtConcurrent::run([t, req] { return t->send(req); });
+        while (!future.isFinished()) {
+            QCoreApplication::processEvents();
+            QThread::msleep(10);
+        }
+        const VerbSendResult r = future.result();
         if (r.cancelled) return {cp::DispatchStatus::Cancelled, {}};
         if (!r.ok) return {cp::DispatchStatus::Failed, r.failureText};
         return {cp::DispatchStatus::Ok, r.reply};

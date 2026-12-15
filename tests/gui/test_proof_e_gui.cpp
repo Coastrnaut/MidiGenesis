@@ -76,7 +76,9 @@ private slots:
         }
         QCOMPARE(e->markText("tempo"), QStringLiteral("said"));
         QCOMPARE(e->markText("sections"), QStringLiteral("inferred"));
-        QVERIFY(e->findChild<QLabel*>("briefTempoMark")->text().contains("said"));
+        int saidLines = 0;  // the mark is shown as text beside the field
+        for (auto* l : e->findChildren<QLabel*>()) saidLines += l->text() == QStringLiteral("Mark: said");
+        QVERIFY(saidLines >= 2);  // profile and tempo
         QVERIFY(e->costLine().contains("0 calls"));  // no AI connected: Write is offline
         QVERIFY(panel.routeText().contains("No AI connected"));
         QCOMPARE(e->tempoBox()->value(), 104.0);
