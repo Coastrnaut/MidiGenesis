@@ -12,11 +12,16 @@
 #include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <memory>
 #include <optional>
 #include <string>
 #include <vector>
 
 #include "midigenesis/core/json.h"
+#include "midigenesis/mgl/chart.h"
+#include "midigenesis/workspace/chart_project.h"
+#include "midigenesis/workspace/ids.h"
+#include "midigenesis/workspace/service.h"
 
 namespace mg::test::proofd {
 
@@ -126,6 +131,57 @@ inline std::string resultLine(const CapturedCase& c, const std::string& actual, 
     const bool pass = actual == c.expectedOutcome && textOk && deltaOk;
     return c.id + " " + c.verb + " " + c.kind + " expected=" + c.expectedOutcome + " actual=" + actual + " text=" +
            (textOk ? "yes" : "no") + " delta=" + (deltaOk ? "yes" : "no") + " " + (pass ? "PASS" : "FAIL");
+}
+
+// A repeatable identifier stream (fixed clock, counting bytes), so both halves mint the same revision ids and the
+// request's BASE line is the same bytes in core.proof_d_cases and test_proof_d_cases.
+inline std::unique_ptr<mg::ws::IdGenerator> repeatableIds() {
+    auto n = std::make_shared<std::uint8_t>(std::uint8_t{0});
+    return std::make_unique<mg::ws::IdGenerator>([] { return std::int64_t{1765670400000}; },
+                                                 [n](std::uint8_t* out, std::size_t k) {
+                                                     for (std::size_t i = 0; i < k; ++i) out[i] = static_cast<std::uint8_t>((*n)++);
+                                                     return true;
+                                                 });
+}
+
+// The case's manual note edit: the first note of the "02 Snare" lane changes velocity (not through the chart).
+inline mg::Composition manualEdit(mg::Composition c) {
+    for (auto& t : c.tracks)
+        if (t.name == "02 Snare" && !t.notes.empty()) t.notes.front().velocity = t.notes.front().velocity > 64 ? 30 : 120;
+    return c;
+}
+
+inline bool commitScore(mg::ws::WorkspaceService& svc, const mg::Composition& score, const std::string& reason,
+                        mg::ws::ChangeKind kind = mg::ws::ChangeKind::ManualEdit) {
+    auto h = svc.snapshot("main");
+    if (!h.ok()) return false;
+    auto env = mg::ws::envelopeFromScore(score);
+    if (!env.ok()) return false;
+    mg::ws::ChangeRequest change{"main", h.value().token.str(), env.value(), kind, reason, "song", {}};
+    return svc.commit(change, mg::ws::Actor::user()).ok();
+}
+
+// The song a case starts from, the same in both halves: the fixture chart imported, then the case's locks and a manual
+// edit made before the request ("" = ready; otherwise what failed).
+inline std::string setupSong(mg::ws::WorkspaceService& svc, const CapturedCase& c, const std::filesystem::path& repoRoot) {
+    if (c.fixture.empty()) return {};
+    const auto text = readText(repoRoot / c.fixture);
+    if (!text) return "fixture missing: " + c.fixture;
+    mg::ws::Actor person = mg::ws::Actor::user();
+    person.fileImport = true;
+    const auto d = c.fixture.find("funk") != std::string::npos ? mg::chart::Dialect::Funk : mg::chart::Dialect::Industrial;
+    if (auto r = mg::ws::chartproj::importChart(svc, "main", *text, d, "claude-test", person); !r.ok()) return "fixture: " + r.error().code;
+    if (!c.steps["locks"].asArray().empty()) {
+        mg::Composition s = svc.snapshot("main").value().envelope.score;
+        for (const auto& lane : c.steps["locks"].asArray())
+            for (auto& t : s.tracks)
+                if (t.name == lane.asString()) t.locked = true;
+        if (!commitScore(svc, s, "lock", mg::ws::ChangeKind::LockChange)) return "lock commit refused";
+    }
+    if (c.steps["manual_edit"].asString() == "before_request" &&
+        !commitScore(svc, manualEdit(svc.snapshot("main").value().envelope.score), "manual edit"))
+        return "manual edit refused";
+    return {};
 }
 
 }  // namespace mg::test::proofd

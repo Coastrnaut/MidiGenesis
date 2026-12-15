@@ -5,10 +5,11 @@
     "score_hash_before": "base",
     "versions_added": 0
   },
-  "expected_outcome": "declined",
+  "expected_outcome": "answered",
   "fixture": "tests/fixtures/ai_verbs/industrial-small.mgchart",
   "id": "a-02",
   "kind": "refusal",
+  "note": "Ask never changes the song: a refusal reply is shown as the answer text (contracts/verbs.md, Ask)",
   "selection": {
     "occurrence": "s2"
   },

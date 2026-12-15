@@ -1,9 +1,40 @@
 Half-time drums for this chorus: kick on one, snare on three, hats unchanged.
-BEGIN EDIT {{PLACEMENT}}
+BEGIN EDIT s2.l1.p3
 PAT beatHalf KIT
 kick  X... .... .... ....
 snare .... .... X... ....
 hat   (x.x.)x4
 END EDIT
-{{CONTEXT}}
-REMOVED {{REMOVED}}
+BEGIN CONTEXT BEFORE
+KICK bar=4 tick=5760 len=60 pitch=36 vel=119
+KICK bar=4 tick=6480 len=60 pitch=36 vel=120
+KICK bar=4 tick=6720 len=60 pitch=36 vel=119
+KICK bar=4 tick=7440 len=60 pitch=36 vel=117
+SNARE bar=4 tick=6241 len=60 pitch=38 vel=121
+SNARE bar=4 tick=7201 len=60 pitch=38 vel=123
+HATS bar=4 tick=5762 len=60 pitch=42 vel=93
+HATS bar=4 tick=6001 len=60 pitch=42 vel=95
+HATS bar=4 tick=6238 len=60 pitch=42 vel=97
+HATS bar=4 tick=6479 len=60 pitch=42 vel=96
+HATS bar=4 tick=6719 len=60 pitch=42 vel=95
+HATS bar=4 tick=6962 len=60 pitch=42 vel=92
+HATS bar=4 tick=7198 len=60 pitch=42 vel=97
+HATS bar=4 tick=7442 len=60 pitch=42 vel=97
+END CONTEXT
+BEGIN CONTEXT AFTER
+KICK bar=9 tick=15360 len=60 pitch=36 vel=117
+KICK bar=9 tick=16080 len=60 pitch=36 vel=119
+KICK bar=9 tick=16320 len=60 pitch=36 vel=118
+KICK bar=9 tick=17040 len=60 pitch=36 vel=123
+SNARE bar=9 tick=15841 len=60 pitch=38 vel=123
+SNARE bar=9 tick=16801 len=60 pitch=38 vel=123
+HATS bar=9 tick=15361 len=60 pitch=42 vel=96
+HATS bar=9 tick=15600 len=60 pitch=42 vel=93
+HATS bar=9 tick=15839 len=60 pitch=42 vel=95
+HATS bar=9 tick=16079 len=60 pitch=42 vel=93
+HATS bar=9 tick=16319 len=60 pitch=42 vel=92
+HATS bar=9 tick=16560 len=60 pitch=42 vel=91
+HATS bar=9 tick=16800 len=60 pitch=42 vel=91
+HATS bar=9 tick=17041 len=60 pitch=42 vel=91
+END CONTEXT
+REMOVED none

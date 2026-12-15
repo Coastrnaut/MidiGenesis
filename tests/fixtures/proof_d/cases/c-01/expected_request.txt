@@ -1,0 +1,6 @@
+VERB create
+SENTENCE
+an industrial metal song at 140 BPM with a half-time bridge
+END SENTENCE
+FORMAT
+Reply with one complete MG Chart song between the lines BEGIN CHART and END CHART: SONG, TEMPO, METRE, KEY, PAT definitions, SECTION lines with placements, and END OF SONG. If you cannot write it, reply DECLINE: and the reason.

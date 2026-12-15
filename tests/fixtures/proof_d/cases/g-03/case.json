@@ -10,7 +10,7 @@
   "id": "g-03",
   "kind": "ambiguity",
   "selection": null,
-  "sentence": "take the whole song up to 140 BPM",
+  "sentence": "raise the whole song by a whole step at 140 BPM",
   "status": "captured: request bytes in expected_request.txt, reply in reply.txt (from the MG-3589 synthetic replies; no real call)",
   "steps": {
     "controls": {

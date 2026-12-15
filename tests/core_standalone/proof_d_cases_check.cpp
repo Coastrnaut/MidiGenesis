@@ -62,13 +62,6 @@ std::string join(const std::vector<std::string>& xs) {
 
 void writeFile(const fs::path& p, const std::string& text) { std::ofstream(p, std::ios::binary) << text; }
 
-// The case's manual edit: the first note of the "02 Snare" lane changes velocity (not through the chart).
-Composition manualEdit(Composition c) {
-    for (auto& t : c.tracks)
-        if (t.name == "02 Snare" && !t.notes.empty()) t.notes.front().velocity = t.notes.front().velocity > 64 ? 30 : 120;
-    return c;
-}
-
 struct Run {
     std::string outcome;
     bool textOk = true;
@@ -80,36 +73,27 @@ Run runCase(pd::CapturedCase& c) {
     Run run;
     const mg::Json& steps = c.steps;
     ws::MemoryWorkspaceStore store;
-    auto svc = ws::WorkspaceService::create(store, "proof-d " + c.id).value();
-    ws::Actor person = ws::Actor::user();
-    person.fileImport = true;
-    std::string chartText;
-    if (!c.fixture.empty()) {
-        chartText = pd::readText(repoRoot / c.fixture).value_or("");
-        const auto d = c.fixture.find("funk") != std::string::npos ? chart::Dialect::Funk : chart::Dialect::Industrial;
-        if (auto r = cp::importChart(svc, "main", chartText, d, "claude-test", person); !r.ok()) {
-            run.outcome = "fixture:" + r.error().code;
-            return run;
-        }
+    auto ids = pd::repeatableIds();
+    auto svc = ws::WorkspaceService::create(store, "proof-d", *ids).value();
+    if (const auto why = pd::setupSong(svc, c, repoRoot); !why.empty()) {
+        run.outcome = why;
+        return run;
     }
     auto versions = [&]() -> std::int64_t {
-        auto h = svc.history("main", 100000);
+        auto h = svc.history("main", 1000);
         return h.ok() ? static_cast<std::int64_t>(h.value().size()) : 0;
     };
     auto head = svc.snapshot("main");
-    Composition base = head.ok() ? head.value().envelope.score : Composition{};
-    const std::string token = head.ok() ? head.value().token.str() : std::string();
+    const Composition base = head.value().envelope.score;
+    const Composition& asked = base;
+    const std::string token = head.value().token.str();
     const std::int64_t versionsBefore = versions();
     run.hashBefore = edit::canonicalEventHash(base);
-    for (const auto& lane : steps["locks"].asArray())
-        for (auto& t : base.tracks)
-            if (t.name == lane.asString()) t.locked = true;
-    Composition asked = steps["manual_edit"].asString() == "before_request" ? manualEdit(base) : base;
 
     v::VerbInput in;
     in.verb = c.verb == "create" ? v::Verb::Create : c.verb == "ask" ? v::Verb::Ask : c.verb == "section_edit" ? v::Verb::SectionEdit : v::Verb::GlobalChange;
     in.sentence = c.sentence;
-    in.baseRevision = c.fixture.empty() ? std::string() : std::string("rev_case");
+    in.baseRevision = c.fixture.empty() ? std::string() : head.value().revision.id.str();
     in.baseToken = token;
     in.song = c.fixture.empty() ? nullptr : &asked;
     const mg::Json& sel = c.selection;
@@ -151,7 +135,10 @@ Run runCase(pd::CapturedCase& c) {
         writeFile(c.dir / "reply.txt", reply);
     }
     auto checked = v::checkVerbReply(req, basePtr, reply, chart::Dialect::Industrial);
-    if (!checked.ok()) return finish(checked.error().code);
+    if (!checked.ok()) {
+        if (c.expectedOutcome != checked.error().code) std::printf("%s reply refused: %s\n", c.id.c_str(), checked.error().message.c_str());
+        return finish(checked.error().code);
+    }
     const v::VerbCheck& chk = checked.value();
     if (chk.kind == v::ReplyKind::Decline) return finish("declined");
     if (!chk.diagnostics.empty()) return finish("diagnostics");
@@ -162,7 +149,7 @@ Run runCase(pd::CapturedCase& c) {
         if (steps["cancel_at"].asString() == "preview") return finish("cancelled");
         if (steps["manual_edit"].asString() == "before_apply") {  // an unrelated song is open and edited first
             if (!cp::importChart(svc, "main", "SONG \"Open\"\nTEMPO 100\nMETRE 4/4\nKEY C D E F G A B\nPAT p BASS\nG X... : C2\nSECTION \"A\" bars=1\n1 p\nEND OF SONG\n",
-                                 chart::Dialect::Industrial, "claude-test", person).ok())
+                                 chart::Dialect::Industrial, "claude-test", ws::Actor::user()).ok())
                 return finish("fixture:open_song");
         }
         auto r = cp::importChart(svc, "main", chk.resultChart, chk.dialect, "claude-code", ws::Actor::user());
@@ -181,9 +168,7 @@ Run runCase(pd::CapturedCase& c) {
         return finish("cancelled");
     }
     if (steps["manual_edit"].asString() == "before_apply") {
-        auto h = svc.snapshot("main").value();
-        ws::ChangeRequest change{"main", h.token.str(), ws::envelopeFromScore(manualEdit(h.envelope.score)).value(), ws::ChangeKind::ManualEdit, "manual edit", "song", {}};
-        if (!svc.commit(change, ws::Actor::user()).ok()) return finish("fixture:manual_edit");
+        if (!pd::commitScore(svc, pd::manualEdit(svc.snapshot("main").value().envelope.score), "manual edit")) return finish("fixture:manual_edit");
     }
     auto applied = flow.value().apply(id.value(), ws::Actor::user(), "AI " + std::string(v::verbName(in.verb)));
     if (!applied.ok()) return finish(applied.error().code);

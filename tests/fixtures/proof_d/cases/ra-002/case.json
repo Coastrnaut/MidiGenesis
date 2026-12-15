@@ -3,18 +3,25 @@
     "candidates_added": 1,
     "score_hash_after": "base",
     "score_hash_before": "base",
-    "versions_added": 1
+    "versions_added": 2
   },
   "expected_outcome": "applied.undone",
   "fixture": "tests/fixtures/chart/funk-002.mgchart",
   "id": "ra-002",
   "kind": "other",
-  "selection": null,
+  "note": "round trip: Apply adds one version, Undo another; the score returns to the base hash",
+  "selection": {
+    "begin_bar": 13,
+    "end_bar": 21,
+    "lanes": [
+      "KICK"
+    ],
+    "occurrence": "s3"
+  },
   "sentence": "tighten the kick in this occurrence only",
-  "status": "waits for MG-3589/3590 (slot-3): selection, reply.txt and expected_request.txt are written from the merged verb layer",
+  "status": "captured: request bytes in expected_request.txt, reply in reply.txt (written for this case; no real call)",
   "steps": {
-    "round_trip": true,
-    "scope": "one occurrence of a repeated groove, KIT"
+    "round_trip": true
   },
   "verb": "section_edit"
 }

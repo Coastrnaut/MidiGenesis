@@ -5,19 +5,27 @@
     "score_hash_before": "base",
     "versions_added": 0
   },
-  "expected_outcome": "question.ambiguous_target",
+  "expected_outcome": "question.conflicting_control",
   "fixture": "tests/fixtures/ai_verbs/industrial-small.mgchart",
   "id": "s-03",
   "kind": "ambiguity",
+  "note": "a section edit always names its occurrence, so its question is the conflicting tempo, asked before anything is sent",
   "selection": {
+    "begin_bar": 5,
+    "end_bar": 9,
     "lanes": [
       "KICK",
       "SNARE",
       "HATS"
-    ]
+    ],
+    "occurrence": "s2"
   },
-  "sentence": "make the drums half-time in the chorus",
+  "sentence": "make the drums half-time here at 90 bpm",
   "status": "captured: request bytes in expected_request.txt, reply in reply.txt (from the MG-3589 synthetic replies; no real call)",
-  "steps": null,
+  "steps": {
+    "controls": {
+      "tempo": 120
+    }
+  },
   "verb": "section_edit"
 }

@@ -3,13 +3,13 @@
     "candidates_added": 0,
     "score_hash_after": "result",
     "score_hash_before": "base",
-    "versions_added": 1
+    "versions_added": 2
   },
   "expected_outcome": "applied",
   "fixture": null,
   "id": "c-05",
   "kind": "stale",
-  "note": "FR-011: a created song has no base; after a manual edit to the open song the result still applies as a new version on top",
+  "note": "FR-011: a created song has no base; another song opened and changed between Send and Apply does not stop the created song applying as the next version",
   "selection": null,
   "sentence": "an industrial metal song at 140 BPM with a half-time bridge",
   "status": "captured: request bytes in expected_request.txt, reply in reply.txt (from the MG-3589 synthetic replies; no real call)",

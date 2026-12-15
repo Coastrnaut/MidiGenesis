@@ -1,0 +1,229 @@
+// MG-3592 T010 (offscreen): the 24 captured proof D cases and the 2 round trips through the real studio path: the AI
+// verbs panel, the verb transport over the Claude Code route (CliRouteVerbTransport), the route's send preview with its
+// consent and guard, and the fake claude in case mode (MG_FAKE_CLAUDE_CASE), which refuses unless the transmitted text
+// equals the case's expected_request.txt byte for byte. The song starts as in core.proof_d_cases (same fixture, locks,
+// manual edits and repeatable ids), so the request bytes are the same in both halves. Prints one result line per case,
+// then "proof_d: 24/24 cases, round_trip: 2/2, real_calls: 0". The fake only; never the real program.
+#include "mg_test_main.h"
+#include <QTemporaryDir>
+#include <QtTest>
+
+#include <filesystem>
+#include <memory>
+
+#include "ai_verb_panel.h"
+#include "ai_verb_preview.h"
+#include "claude_cli_test_util.h"
+#include "cli_send_preview.h"
+#include "cli_verb_transport.h"
+#include "midigenesis/generators/edit.h"
+#include "midigenesis/orchestration/candidate_flow.h"
+#include "midigenesis/workspace/store.h"
+#include "../core_standalone/proof_d_case.h"
+
+using namespace mg;
+using namespace mg::qt;
+using namespace mg::gui;
+using namespace mg::test::cli;
+namespace v = mg::ai::verbs;
+namespace pd = mg::test::proofd;
+namespace fs = std::filesystem;
+
+namespace {
+const fs::path kCases = fs::path(MG_PROOF_D_FIXTURES) / "cases";
+const fs::path kRoot = fs::path(MG_PROOF_D_FIXTURES) / ".." / ".." / "..";
+
+CliProgram caseProgram(const pd::CapturedCase& c, const QString& record) {
+    CliProgram p;
+    p.program = fakeProgram();
+    p.prefixArgs = {fakeName()};
+    p.cliVersion = "0.0.0-fake (Claude Code fake)";
+    p.fake = true;
+    p.environmentSource = cleanEnvironment;
+    p.extraEnv = {{"FAKE_CLAUDE_RECORD", record.toStdString()},
+                  {"MG_FAKE_CLAUDE_CASE", c.dir.string()},
+                  {"MG_FAKE_CLAUDE_CASE_ID", c.id}};
+    p.timeoutMs = 20000;
+    p.idleTimeoutMs = 10000;
+    return p;
+}
+
+v::Verb verbOf(const std::string& s) {
+    return s == "create" ? v::Verb::Create : s == "ask" ? v::Verb::Ask : s == "section_edit" ? v::Verb::SectionEdit : v::Verb::GlobalChange;
+}
+
+std::int64_t versions(ws::WorkspaceService& svc) {
+    auto h = svc.history("main", 1000);
+    return h.ok() ? static_cast<std::int64_t>(h.value().size()) : 0;
+}
+
+std::string scoreHash(ws::WorkspaceService& svc) {
+    auto h = svc.snapshot("main");
+    return h.ok() ? edit::canonicalEventHash(h.value().envelope.score) : std::string();
+}
+
+struct CaseRun {
+    std::string outcome;
+    bool textOk = true, deltaOk = true;
+    int realStarts = 0, starts = 0;
+};
+}  // namespace
+
+class TestProofDCases : public QObject {
+    Q_OBJECT
+private:
+    CaseRun runCase(pd::CapturedCase& c) {
+        CaseRun run;
+        QTemporaryDir tmp;
+        ws::MemoryWorkspaceStore store;
+        auto ids = pd::repeatableIds();
+        auto svc = ws::WorkspaceService::create(store, "proof-d", *ids).value();
+        if (const auto why = pd::setupSong(svc, c, kRoot); !why.empty()) {
+            run.outcome = why;
+            return run;
+        }
+        auto route = std::make_shared<CliStudioRoute>(tmp.filePath("cli-route.json"), tmp.filePath("data"));
+        if (!route->choose(true).ok()) return run;
+        auto m = route->state().settings;
+        m.model = "claude-opus-5-5";  // entered by the person; the product holds no model id
+        if (!route->setSettings(m).ok()) return run;
+        route->setProgram(caseProgram(c, tmp.filePath("rec.json")));
+        (void)route->recordConsent(svc.info().id.str());  // the person allowed Claude Code for this project earlier
+
+        const mg::Json& steps = c.steps;
+        bool textOk = true;
+        auto transport = std::make_shared<CliRouteVerbTransport>(route, tmp.filePath("data"), [&](CliSendPreviewDialog& dlg) -> std::optional<CliSendOutcome> {
+            // The preview shows exactly what the fake compares: the expected request bytes.
+            if (!c.hasExpectedRequest || dlg.outboundText().toStdString() != c.expectedRequest) {
+                textOk = false;
+                std::printf("%s preview: %s\n", c.id.c_str(), pd::firstDifference(c.expectedRequest, dlg.outboundText().toStdString()).c_str());
+            }
+            if (steps["cancel_at"].asString() == "sending") return std::nullopt;  // the person closes the send window
+            dlg.setSynchronous(true);
+            dlg.enterReading(10, 10);
+            (void)dlg.pressSend();
+            return dlg.outcome();
+        });
+
+        AiVerbPanel panel(svc, "main");
+        panel.setTransport(transport);
+        panel.setVerb(verbOf(c.verb));
+        panel.setSentence(QString::fromStdString(c.sentence));
+        const auto base = svc.snapshot("main").value().envelope.score;
+        const std::int64_t versionsBefore = versions(svc);
+        const std::string hashBefore = scoreHash(svc);
+        if (c.selection.isObject()) {
+            v::VerbScope s;
+            s.occurrenceId = c.selection["occurrence"].asString();
+            for (const auto& l : c.selection["lanes"].asArray()) s.lanes.push_back(l.asString());
+            if (c.selection["begin_bar"].asInt() > 0) {
+                s.begin = base.timeMap.barToTick(static_cast<int>(c.selection["begin_bar"].asInt()) - 1);
+                s.end = base.timeMap.barToTick(static_cast<int>(c.selection["end_bar"].asInt()) - 1);
+            }
+            panel.setSelection(s);
+        }
+        if (steps["controls"]["tempo"].asInt() > 0) {
+            v::VerbControls ctl;
+            ctl.tempo = static_cast<int>(steps["controls"]["tempo"].asInt());
+            panel.setControls(ctl);
+        }
+        std::int64_t candidates = 0;
+        std::string resultHash;
+        auto finish = [&](std::string outcome) {
+            run.outcome = std::move(outcome);
+            run.textOk = textOk;
+            run.starts = route->programStarts();
+            run.realStarts = route->program() && !route->program()->fake ? route->programStarts() : 0;
+            const std::int64_t added = versions(svc) - versionsBefore;
+            const std::string after = scoreHash(svc);
+            bool ok = added == c.delta.versionsAdded && candidates == c.delta.candidatesAdded;
+            if (c.delta.scoreHashAfter == "base") ok = ok && after == hashBefore;
+            if (c.delta.scoreHashAfter == "result" && c.verb != "create" && c.kind != "stale") ok = ok && after == resultHash;
+            if (!ok)
+                std::printf("%s delta: versions %lld, candidates %lld, score %s\n", c.id.c_str(), static_cast<long long>(added),
+                            static_cast<long long>(candidates), after == hashBefore ? "unchanged" : "changed");
+            run.deltaOk = ok;
+            return run;
+        };
+
+        if (!panel.prepare()) return finish(panel.statusText().section('(', 1).section(')', 0, 0).toStdString());
+        if (!panel.questionText().isEmpty()) {
+            const auto choices = panel.questionChoices();
+            const bool target = !choices.isEmpty() && choices.front().startsWith('s') && choices.front().contains(' ');
+            return finish(target ? "question.ambiguous_target" : "question.conflicting_control");
+        }
+        if (!panel.confirmSend()) return finish("not_sent");
+        if (!QTest::qWaitFor([&] { return !panel.busy(); }, 30000)) return finish("timeout");
+        if (panel.outcomes().empty() && !panel.preview()->applyEnabled()) return finish("no_result");
+        if (!panel.outcomes().empty()) {
+            const auto& o = panel.outcomes().back();
+            if (o.kind == "answered") {
+                const bool stale = panel.outboundText().contains("out of date") || panel.statusText().contains("out of date") ||
+                                   QString::fromStdString(c.expectedRequest).contains("out of date");
+                return finish(stale ? "answered.stale" : "answered");
+            }
+            if (o.kind == "refused" && o.code == "ai.verb.unreadable") return finish("diagnostics");
+            if (o.kind == "refused") return finish(o.code);
+            return finish(o.kind);
+        }
+        // A result is shown: an edit result was kept as a candidate before it was shown.
+        if (panel.keptCandidate()) candidates = 1;
+        const std::optional<std::string> kept = panel.keptCandidate();
+        if (steps["cancel_at"].asString() == "preview") {
+            panel.cancelResult();
+            return finish("cancelled");
+        }
+        if (steps["manual_edit"].asString() == "before_apply") {
+            if (c.verb == "create") {
+                (void)ws::chartproj::importChart(svc, "main",
+                                                 "SONG \"Open\"\nTEMPO 100\nMETRE 4/4\nKEY C D E F G A B\nPAT p BASS\nG X... : C2\nSECTION \"A\" bars=1\n1 p\nEND OF SONG\n",
+                                                 chart::Dialect::Industrial, "claude-test", ws::Actor::user());
+            } else {
+                (void)pd::commitScore(svc, pd::manualEdit(svc.snapshot("main").value().envelope.score), "manual edit");
+            }
+        }
+        const bool applied = panel.applyResult();
+        if (!applied) {
+            const auto& o = panel.outcomes();
+            return finish(o.empty() ? std::string("apply_refused") : o.back().code);
+        }
+        resultHash = scoreHash(svc);
+        if (steps["round_trip"].asBool() && kept) {
+            auto flow = orch::CandidateFlow::open(svc, "main");
+            if (!flow.ok() || !flow.value().undo(*kept, ws::Actor::user()).ok()) return finish("undo_refused");
+            return finish("applied.undone");
+        }
+        return finish("applied");
+    }
+
+private slots:
+    void capturedCases() {
+        int cases = 0, passed = 0, trips = 0, tripsPassed = 0, realCalls = 0;
+        for (const auto& dir : pd::caseFolders(kCases)) {
+            std::string error;
+            auto c = pd::loadCase(dir, error);
+            QVERIFY2(c.has_value(), error.c_str());
+            const CaseRun r = runCase(*c);
+            realCalls += r.realStarts;
+            const std::string line = pd::resultLine(*c, r.outcome, r.textOk, r.deltaOk);
+            std::printf("%s\n", line.c_str());
+            const bool pass = line.compare(line.size() - 4, 4, "PASS") == 0;
+            if (c->id.rfind("ra-", 0) == 0) {
+                ++trips;
+                tripsPassed += pass;
+            } else {
+                ++cases;
+                passed += pass;
+            }
+        }
+        std::printf("proof_d: %d/%d cases, round_trip: %d/%d, real_calls: %d\n", passed, cases, tripsPassed, trips, realCalls);
+        QCOMPARE(cases, 24);
+        QCOMPARE(passed, 24);
+        QCOMPARE(trips, 2);
+        QCOMPARE(tripsPassed, 2);
+        QCOMPARE(realCalls, 0);
+    }
+};
+
+MG_QTEST_MAIN(test_proof_d_cases, TestProofDCases)
+#include "test_proof_d_cases.moc"
