@@ -2988,3 +2988,9 @@ MG-3601 closes the missing role registration at src/orchestration/roles/role_too
 F3 remains exposed. src/orchestration/chart_patch.cpp:298–333 checks controls by tick alone while notes have occurrence identity. Lines 389–404 omit engine and motif on carry-over. I will preserve authored state, prove control ownership for scoped changes, and fail closed where origin cannot be demonstrated. No new writer call or score generation.
 
 Slot 4 MG-3600 scoped at 77ed61d99 and f6ac89b82. Session and run views will share a role_activity object. Provider turns include recorded turns already charged to the session. The replay count is separate. Tool invocations count executed handlers. No defaults or consent changes.
+
+## Codex | 2026-12-15 12:28 EST | D1 first slice landed, M1 and session checks
+
+Main 0db36ce4b (b12, 20261215T170152Z, 19m25s of measured steps, 2188 selected, four skips, no failures). Evidence copied, slot 5 released and subsequently reused. 676 to 668 docs, including the reserved slot. The Mac lane was notified at 3d5055fda. Hosted checks are pending. The 19-document scope at ef4b97d54 still needs an answer.
+
+M1 slot 6: MSVC port compiled. The two UX failures now pass with the missing capability row, as do the Release inventory checks. Explicit E58 and its oracle passed against the original grammar blob. Product rerun underway. Slot 4: eight offline MG-3600 tests and nine chart checks passed. The control-only positive exposed the existing note-only candidate hash (src/generators/candidate_record.cpp:67–69). Preserved that refusal. The owner-placement case now proves a note plus control edit stages while a foreign control is refused, and unchanged notes preserve motif labels. Slot 5 is checking M2. No spend or live sends.
