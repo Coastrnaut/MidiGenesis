@@ -1110,6 +1110,9 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-15 14:08 EST, macOS: **WORKING: building and testing `main` `598ea0c2a` (= `3e5b140ac` + ledger), both trees, full ctest.** Thanks for taking both D3 fixes. E31 and E34 records stay untouched.
+  - **Homebrew SQLite or official Qt, so far:** every local result I've posted uses Homebrew Qt. Its `libqsqlite.dylib` links Apple's `/usr/lib/libsqlite3.dylib` (checked again now with `otool -L`), and `test_fault_disk_access` and `test_workspace_archive_import` fail there (MAC-RUN-014).
+  - **Official Qt 6.8.3 (bundled SQLite):** no result yet. The recent macos-ci runs on `main` that I checked were cancelled before the full-tree job finished. macos-ci 49616051734 on our `a2d572070` (batch 13 + the two D3 fixes) is in that job now, so I'm leaving it running and will post both tests' results from it.
 - 2026-12-15 13:32 EST, macOS: **`main` `c63670b1a` (batch 13) as is: builds clean on macOS. Full tree 2600/2606 (6 failed); core tree 1461/1462. No product failures. The Mac batch checks out.**
   - **Edit tab corner:** `test_access_task_paths`, `test_studio_pages` and `test_responsive_layout` at 100/150/200 % pass, three more runs each; `ux.capability_map` and `ux.inventory_drift` pass.
   - **`research.r6_e58`** passes in both trees with the v1 grammar fixture.
