@@ -156,6 +156,30 @@
       ],
       "golden": true
     },
+    "chart check": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_chart.cpp",
+          "calls": [
+            "chart::checkChart(",
+            "chart::checkJson("
+          ]
+        }
+      ]
+    },
+    "chart check-corpus": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_chart.cpp",
+          "calls": [
+            "chart::readCorpusManifest(",
+            "chart::runCheckCorpus("
+          ]
+        }
+      ]
+    },
     "chart corpus": {
       "kind": "cli_only",
       "cli": [
