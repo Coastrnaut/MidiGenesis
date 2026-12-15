@@ -35,7 +35,16 @@ This feature adds:
   code plus its line for lines outside the block (lines after the block shift by the block's change in line count), or
   its code plus "in block" for lines inside the block, or its code plus "song" for song-level findings. An error whose
   key (with multiplicity) is not among the base's error keys is new. So a fixed error swapped for a different one is
-  refused.
+  refused. When a repair candidate replaced two blocks, the rule holds per block: lines inside block k get the key code
+  plus "in block k", and lines outside both blocks shift by the line-count changes of the blocks above them.
+- Q: Which ticks are "in scope" for a note or control that starts inside and ends outside? → A: The start tick decides.
+  A note is in scope when its start lies in the scope ticks, whatever its length; a control is in scope by its tick.
+- Q: How does the repair loop's second attempt relate to the first? → A: The loop keeps a working text: the head's kept
+  source with the first attempt's block in it. The second reply's block is spliced into that working text. The repair
+  candidate is the working text's build, staged against the head. So a repair candidate may differ from the head in up
+  to two blocks, one per attempt; a `chart.patch` request is always one block. The repair staging runs FR-003 and
+  FR-005 to FR-008 with the scope of all lanes over the whole song and all fields permitted. FR-002's block checks run
+  per attempt against the working text.
 - Q: How are the permitted fields checked without F8 note traces? → A: On the notes inside the scope, the base and the
   result are compared as multisets after removing the permitted fields. Inserting or deleting notes needs the `notes`
   field. Controls in scope need the `controls` field. F8's traces may later improve the report only; they are not needed.
@@ -154,6 +163,8 @@ resend); a cancel.
    **Then** the loop stops with `uncertain`, nothing is resent and the attempt is recorded.
 6. **Given** a cancel before or during an attempt, **When** it happens, **Then** the loop stops with `cancelled`.
 7. **Given** a chart with no errors, **When** a repair is asked, **Then** `chart.repair.nothing_to_repair` and no request.
+8. **Given** a definite dispatch failure (the transport knows the request was not delivered), **When** it happens,
+   **Then** the loop stops with `failed`, nothing is resent, no other transport is tried and the attempt is recorded.
 
 ---
 
@@ -164,12 +175,18 @@ resend); a cancel.
 - A new block that is two blocks, another kind or another name, or includes `END OF SONG` (`chart.patch.block_shape`).
 - A song that is not a chart version (MG-3573's `chart.project.no_source`); a kept source whose SHA-256 does not match
   (`chart.patch.source_mismatch`).
+- A head whose score is not the build of its kept source: the song holds edits the text does not carry
+  (`chart.patch.source_stale`). F8's refresh (MG-3595) is the way back. A patch never rebuilds over such edits.
+- A malformed request: a missing field, an unknown block kind or field, no lanes, no fields, or a placement without an
+  iteration (`chart.patch.request`).
 - A patch whose result does not build (the build's own `chart.expand.*` code, refused as a new error).
 - A ticks range that is empty or reversed (`chart.patch.scope`); a lane id that the score does not have
   (`chart.patch.scope`).
 - Line endings: the patched text keeps the source's line ending style; a new block's own line endings are converted to it.
-- Repair: a reply larger than the route's limit or empty (`chart.repair.reply`, counts as an attempt); a reply whose block
-  is one that was not sent (`chart.repair.reply`).
+- Repair: a reply over the size limit (64 KiB by default) or empty (`chart.repair.reply`, counts as an attempt); a reply
+  whose block is one that was not sent (`chart.repair.reply`).
+- A patched result that does not build: its build error is an F1 error the base did not have, so it is refused as
+  `chart.patch.new_errors`.
 
 ## Requirements *(mandatory)*
 
@@ -185,29 +202,38 @@ resend); a cancel.
 - **FR-003**: Staging MUST check the patched text with F1 (MG-3593 `checkChart`, same options as the base) and refuse
   with `chart.patch.new_errors` when any error location key (Clarifications) of the result is not among the base's.
 - **FR-004**: Staging MUST build both texts as MG-3573 does and compare the whole scores: tempo map, metre map,
-  sections, lane table (order, ids, names, channels, programs) and, per lane, notes and controls. Every difference MUST
-  lie on a scope lane and inside the scope ticks (or the placement pass's ticks when given); any other difference is
+  sections, key, key changes, chords, lane table (order, ids, names, roles, channels, programs) and, per lane, notes and
+  controls. Every difference MUST lie on a scope lane with its start tick inside the scope ticks (or the placement pass's
+  ticks when given); any other difference is
   `chart.patch.out_of_scope`, naming the first one.
 - **FR-005**: Inside the scope, removing the permitted fields MUST leave the base and result note multisets equal, and
   controls equal unless `controls` is permitted; otherwise `chart.patch.field_not_permitted`.
 - **FR-006**: A new block equal to the old block, or a result score equal to the base score, MUST be `chart.patch.no_op`.
 - **FR-007**: Staging MUST refuse `chart.patch.locked` when any changed note or control lies on a locked lane, is a
   locked note, or falls in a locked region of the base.
-- **FR-008**: A staged patch MUST be kept as one MG-3590 kept candidate (source `ai_verb` for AI callers, `tool`
-  otherwise) whose result is the patched build with the patched text as its kept source; its saved parameters MUST hold
-  the patch (FR-001 fields, new block's SHA-256 instead of credentials or prompts) so Apply can rebuild it. The preview
-  MUST show the block before and after, F1's result, the scope and the counts of changed notes and controls.
-- **FR-009**: Apply MUST be the person's action only and MUST recheck, before the commit: the head is the base, no lock of
-  the head covers the change (FR-007 on the head) and rebuilding the patch from the head's kept source gives exactly the
-  stored result. Any failure refuses and leaves the song unchanged.
-- **FR-010**: The repair loop MUST start only when F1 finds errors and MUST send, per attempt, the errors (code, line,
-  message) and the full text of each block they sit in, plus the song's lane table, through an injected transport. It
-  MUST accept a reply only as one block of the kind and name of a block it sent, and stage it through FR-002..FR-008 with
-  a scope of that block's lanes over the whole song and all fields permitted.
-- **FR-011**: The loop MUST stop after 2 attempts in total, after an attempt without progress (Clarifications), on
-  cancel, or on an uncertain dispatch; it MUST never resend a request. It MUST keep only the last valid candidate (a later
-  valid attempt builds on the earlier one and replaces it in the result), never choose between attempts by error count
-  alone, and record every attempt: request SHA-256, reply SHA-256, outcome, codes and F1 counts.
+- **FR-008**: A staged patch MUST be kept as one MG-3590 kept candidate whose result is the patched build with the
+  patched text as its kept source. The candidate source is `ai_verb` when an AI proposes it (MCP `chart.patch`, the
+  repair loop) and `tool` for `studio chart patch`. Its saved parameters MUST hold only: the base revision, the source
+  SHA-256, and per replaced block its kind, name, old SHA-256 and new SHA-256, plus the scope and fields. They hold no
+  prompt, no reply text and no credential; the new block text is found in the result's kept source. The preview MUST
+  show the block before and after, F1's result, the scope and the counts of changed notes and controls.
+- **FR-009**: Apply MUST be the person's action only and MUST recheck, before the commit: the head is the base, the head's
+  kept source and every replaced block still have the recorded old SHA-256, no lock of the head covers the change
+  (FR-007 on the head), and splicing each recorded new block (taken from the result's kept source by its kind and name,
+  with the recorded new SHA-256) into the head's kept source and building it gives exactly the stored result. This holds
+  for one-block patches and two-block repair candidates alike. Any failure refuses and leaves the song unchanged.
+- **FR-010**: The repair loop MUST start only when F1 finds errors. Per attempt it MUST send, through an injected
+  transport: the errors (code, line, message), the full text of each block they sit in, and the song's lane table (per
+  lane: id, name, channel). It MUST accept a reply only as one block of the kind and name of a block it sent; an empty
+  reply or one over the size limit (64 KiB by default, the caller's limit when given) is refused as `chart.repair.reply`.
+  Staging follows the Clarifications (working text, up to two blocks).
+- **FR-011**: The loop MUST stop after 2 attempts in total; after an attempt without progress (Clarifications); on
+  cancel (outcome `cancelled`); on an uncertain dispatch, where it is not known whether the request was received
+  (`uncertain`); or on a definite dispatch failure, known not delivered (`failed`). It MUST never resend a request, never
+  switch to another transport or provider, and never fall back silently. It MUST keep only the last valid candidate: a
+  later valid attempt builds on the earlier one, replaces it, and the earlier one is discarded. It MUST never choose
+  between attempts by error count alone. It MUST record every attempt: request SHA-256, reply SHA-256, status, outcome,
+  codes and F1 counts.
 - **FR-012**: The core MUST be Qt-free with no file, network or provider access of its own. `studio chart patch` (a patch
   file) and `studio chart repair` (captured replies from files, offline) and the MCP tool `chart.patch` (propose only,
   opaque project id) MUST return the same result object (`mg.chart.patch/1`, `mg.chart.repair/1`) for the same input.
@@ -221,7 +247,7 @@ resend); a cancel.
 - **Patch result**: verdict (`staged` or `refused`), refusals with codes, the candidate id, the preview, the scope used,
   F1 results of base and result, and the counts of changed notes and controls.
 - **Repair record** (`mg.chart.repair/1`): the attempts (FR-011), the outcome (`repaired`, `attempts_used`,
-  `no_progress`, `cancelled`, `uncertain`, `nothing_to_repair`) and the kept candidate id.
+  `no_progress`, `cancelled`, `uncertain`, `failed`, `nothing_to_repair`) and the kept candidate id.
 
 ## Success Criteria *(mandatory)*
 
@@ -232,7 +258,7 @@ resend); a cancel.
 - **SC-002**: For each staged patch, applying it as a person gives one version whose score equals the stored result and
   whose kept source is the patched text (0 mismatches); every Apply after a lock or head change is refused (0 commits).
 - **SC-003**: A swapped error (one fixed, one different one added) is refused in 100% of the planted cases.
-- **SC-004**: The repair loop's captured-reply cases (Story 4, 7 scenarios) end with the stated outcome, with at most 2
+- **SC-004**: The repair loop's captured-reply cases (Story 4, 8 scenarios) end with the stated outcome, with at most 2
   requests each and 0 resends.
 - **SC-005**: The studio command and MCP tool give byte-identical results to the core for the same patch.
 

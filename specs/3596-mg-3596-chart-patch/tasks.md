@@ -50,7 +50,7 @@ code.
 
 ## Phase 6: User Story 4 - Repair loop (P2)
 
-- [ ] T009 [US4] Write the 7 captured-reply scenarios of Story 4 in tests/mgl/chart_patch_check.cpp (`core.chart_repair`
+- [ ] T009 [US4] Write the 8 captured-reply scenarios of Story 4 in tests/mgl/chart_patch_check.cpp (`core.chart_repair`
   mode), each counting requests (at most 2, no resend).
 - [ ] T010 [US4] Implement `repairChart` in src/orchestration/chart_repair.cpp (plan decision 10).
 

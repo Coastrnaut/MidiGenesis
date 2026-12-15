@@ -116,25 +116,34 @@ Post-design re-check: no change.
    - the result is the carried-over build;
    - the scope is the scope lanes over the scope ticks.
 
-   It is kept with `CandidateFlow::keep`, with details holding the patch fields (the new block's SHA-256, never the text
-   of a prompt). Kept candidates are saved with their result score, so the patched text travels in the result's
-   `mgchart.source`.
-9. **Apply** (`applyChartPatch(flow, id, person)`). It reads the candidate and requires that the head token is its base,
-   that the head's source and block still have the recorded hashes, and that `checkLocksBeforeSaving(head, result)`
-   passes. It rebuilds the patch from the head and the recorded new block, using the result's `mgchart.source` block
-   bytes, and requires a result equal to the stored one. Then it calls `CandidateFlow::apply`.
-10. **Repair loop** (`repairChart`). Inputs: the flow, the song head, an `RepairTransport` function (request text →
-    `{status: ok|uncertain|failed, reply}`), a cancel flag and a size limit. Per attempt:
+   It is kept with `CandidateFlow::keep`. The details hold only the fields of spec FR-008: the base revision, the source
+   SHA-256, the list of replaced blocks (kind, name, old and new SHA-256), the scope and the fields. They never hold
+   prompt or reply text. The source is `ai_verb` for MCP and the repair loop and `tool` for the studio command. Kept
+   candidates are saved with their result score, so the patched text travels in the result's `mgchart.source`.
+9. **Apply** (`applyPatch(flow, service, id, person)`). It reads the candidate and requires:
+   - the head token is the candidate's base;
+   - the head's source and each recorded block still have the recorded hashes;
+   - `checkLocksBeforeSaving(head, result)` passes;
+   - re-splicing each recorded new block (taken from the result's `mgchart.source` by kind and name, with its recorded
+     new SHA-256) into the head's source and rebuilding with carry-over gives a score equal to the stored result.
+
+   This is the same for one block and for two-block repair candidates. Then it calls `CandidateFlow::apply`.
+10. **Repair loop** (`repairChart`). Inputs: the flow, the song head, a `RepairTransport` function (request text →
+    `{status: ok|uncertain|failed|cancelled, reply}`), a cancel flag and a size limit of 64 KiB by default. It keeps one
+    working text, which starts as the head's kept source. Per attempt:
     - Build the request: the errors with line, code and message, then each block that holds an error, with its kind and
       name, then the lane table.
     - Send it once, then parse the reply:
       - strip one code fence;
       - read the reply as a chart fragment and require exactly one header line of a sent block's kind and name;
-      - stage it with the scope of all lanes over the whole song and all fields permitted.
-    - Progress: the patch is staged and fixes at least one error key that was sent.
-    - The second attempt is built on the first attempt's result text. It is staged against the same base, since staging
-      is against the head and the first candidate is not applied. Only the last valid candidate stays; an earlier one is
-      discarded when a later one is staged.
+      - check the block against the working text (FR-002 block checks), splice it into a trial text, and stage the
+        trial text against the head: F1 error keys per replaced block (spec Clarifications), carry-over, no-op and
+        locks, with the scope of all lanes over the whole song and all fields permitted.
+    - Progress: the attempt is staged and fixes at least one error key it was sent. Then the trial text becomes the
+      working text.
+    - The second attempt's candidate replaces the first: the first is discarded with `CandidateFlow::discard`.
+    - Uncertain, failed and cancelled dispatches stop the loop at once. Nothing is resent and no other transport exists
+      to switch to.
 11. **Surfaces.**
     - `studio chart patch --project DIR --patch FILE [--branch B]` prints `mg.chart.patch/1`.
     - `studio chart repair --project DIR --replies FILE` replays captured replies in order. It never sends; a missing

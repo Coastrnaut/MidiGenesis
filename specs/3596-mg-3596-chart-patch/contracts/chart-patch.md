@@ -37,3 +37,18 @@
 - `studio chart repair --project DIR --replies FILE [--branch B]`: FILE is `{"replies": [{"status": "ok", "text": ...},
   ...]}`. Prints the RepairRecord. Exits as above. It never contacts a provider.
 - MCP `chart.patch` (propose): input `project_id` plus the request fields. Output: the PatchResult. No path, no apply.
+
+## Candidate source and stored parameters
+
+The candidate source is `ai_verb` for MCP `chart.patch` and the repair loop, and `tool` for `studio chart patch`. The
+stored parameters hold only:
+- `base_revision`, `source_sha256`;
+- `blocks` `[{kind, name, old_sha256, new_sha256}]` (one entry, or up to two for a repair);
+- the scope and the fields.
+
+They hold no prompt, no reply text and no credential.
+
+## Repair outcomes
+
+`repaired`, `attempts_used`, `no_progress`, `cancelled`, `uncertain` (not known whether received), `failed` (known not
+delivered) and `nothing_to_repair`. Every stop sends nothing more: no resend and no other transport.

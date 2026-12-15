@@ -28,11 +28,13 @@
 
 ## RepairRecord (`mg.chart.repair/1`)
 
-- `schema`, `outcome`: one of `repaired`, `attempts_used`, `no_progress`, `cancelled`, `uncertain`, `nothing_to_repair`;
+- `schema`, `outcome`: one of `repaired`, `attempts_used`, `no_progress`, `cancelled`, `uncertain`, `failed`,
+  `nothing_to_repair`;
 - `attempts` `[{n, request_sha256, reply_sha256, status (ok|uncertain|failed|cancelled), block, verdict, refusals,
   errors_before, errors_after, fixed}]`;
 - `candidate`: the last valid candidate id, or null;
 - `errors` `{start, end}`.
 
 State: the loop starts only when there are errors, then runs one attempt and possibly a second. Each attempt ends in one
-of: staged with progress, staged without progress, refused, uncertain or cancelled. There are at most 2 attempts.
+of: staged with progress, staged without progress, refused, uncertain, failed or cancelled. There are at most 2
+attempts. A repair candidate may replace up to two blocks of the head, one per attempt.
