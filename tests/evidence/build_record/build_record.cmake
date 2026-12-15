@@ -375,6 +375,13 @@ if(CLI)
         set(two "<missing>")
         if(EXISTS "${proot}/docs/lab/engineering/rounds/round6/evidence-release/cli.md")
             file(READ "${proot}/docs/lab/engineering/rounds/round6/evidence-release/cli.md" two)
+            # The oracle predates the page moves of owner decision 97: its two link targets are mapped through the
+            # recorded moves (the cookbook folded into docs/cli/README.md by 46f605e1c, the command catalog moved to
+            # tests/resources/generated/ by 2b002834e). Every other byte is compared as written.
+            string(REPLACE "](../../../../reference/cli/cookbook-experiments.md)"
+                           "](../../../../../cli/README.md#reference-studio-cli-experiment-cookbook)" two "${two}")
+            string(REPLACE "](../../../../reference/cli/command-catalog.md)"
+                           "](../../../../../../tests/resources/generated/reference/cli/command-catalog.md)" two "${two}")
         endif()
         if(NOT prc EQUAL 0 OR NOT one STREQUAL two)
             list(APPEND failures "cli_bytes: generator cli.md differs from evidence.py cli-reference write (${prc}) ${pse}")

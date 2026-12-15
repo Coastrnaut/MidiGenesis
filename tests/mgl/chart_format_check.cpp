@@ -250,7 +250,7 @@ int caseCore(const fs::path& fixtures) {
         CK(p.formatted == text && p.formattedSha256 == p.sourceSha256);
     }
     // empty text, blank text and a chart that writes no notes: chart.format.nothing
-    for (const std::string text : {std::string(), std::string(" \n\t\n"), std::string("SONG \"T\"\nTEMPO 100\nEND OF SONG\n")}) {
+    for (const std::string& text : {std::string(), std::string(" \n\t\n"), std::string("SONG \"T\"\nTEMPO 100\nEND OF SONG\n")}) {
         const FormatPreview p = preview(text, Dialect::Funk, &ok);
         if (!(ok && p.verdict == "refused")) {
             auto r = previewFormat(text, Dialect::Funk);
@@ -471,7 +471,7 @@ int caseCorpus(const fs::path& outDir, const std::vector<std::string>& manifests
         const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
         if (ms > slowest) slowest = ms, slowestId = row.row.id;
         const bool unchanged = sha256Hex(text) == before;
-        for (const std::string key : {row.row.dialect, std::string("all")}) {
+        for (const std::string& key : {row.row.dialect, std::string("all")}) {
             Totals& t = totals[key];
             ++t.charts;
             if (!unchanged) ++t.sourceChanged;
@@ -500,7 +500,7 @@ int caseCorpus(const fs::path& outDir, const std::vector<std::string>& manifests
         table << row.row.id << "\t" << row.row.dialect << "\t" << p.verdict << "\t" << refusals << "\t" << p.changes.size() << "\t" << appliedCount(p)
               << "\t" << variants << "\t" << kept << "\t" << proposals << "\t" << demoted << "\t" << norm << "\t"
               << (p.verdict == "identical" ? (identical ? "yes" : "no") : "-") << "\t" << second << "\t" << (unchanged ? "yes" : "no") << "\t" << ms << "\n";
-        for (const std::string key : {row.row.dialect, std::string("all")}) {
+        for (const std::string& key : {row.row.dialect, std::string("all")}) {
             Totals& t = totals[key];
             if (p.verdict == "identical") {
                 ++t.identical;

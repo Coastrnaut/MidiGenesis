@@ -474,7 +474,7 @@ int songSpecialistsSaid() {
         const std::string words((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
         const std::size_t split = words.find("\n## Reference: AI composer guide (MG-575)");
         PH_CHECK(split != std::string::npos);
-        for (const std::string part : {words.substr(0, split), words.substr(split == std::string::npos ? 0 : split)})
+        for (const std::string& part : {words.substr(0, split), words.substr(split == std::string::npos ? 0 : split)})
             PH_CHECK(part.find("harmony, percussion, counterpoint and expression specialists") != std::string::npos);
     }
 
