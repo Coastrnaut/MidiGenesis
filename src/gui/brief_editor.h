@@ -108,7 +108,7 @@ public:
     QString routeText() const;
     QPushButton* applyButton() const { return apply_; }
     QPushButton* sendButton() const { return send_; }
-    const std::optional<orch::sentence::Run>& run() const { return run_; }
+    const orch::sentence::Run* run() const { return run_.get(); }
     bool offlineResult() const { return offline_.has_value(); }
 
 signals:
@@ -127,7 +127,7 @@ private:
     std::shared_ptr<VerbTransport> transport_;
     bool pinned_ = false;
     std::function<bool(const QString&)> repairConfirm_;
-    std::optional<orch::sentence::Run> run_;
+    std::shared_ptr<orch::sentence::Run> run_;  // M2: a running send holds its own reference
     std::shared_ptr<VerbTransport> runTransport_;
     std::optional<orch::sentence::PreparedSend> pending_;
     std::optional<ai::brief::Brief> pendingBrief_;  // the brief a prepared write is for

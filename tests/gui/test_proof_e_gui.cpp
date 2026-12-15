@@ -10,9 +10,14 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
+#include <QPointer>
+#include <QTimer>
 #include <QtTest>
 
+#include <atomic>
+#include <chrono>
 #include <fstream>
+#include <thread>
 #include <sstream>
 
 #include "brief_editor.h"
@@ -63,6 +68,23 @@ public:
     }
     void cancel() override {}
     int calls = 0;
+};
+
+// A slow send that ends only when cancelled (or after 5 s): the panel is closed while it runs.
+class SlowTransport : public VerbTransport {
+public:
+    QString label() const override { return QStringLiteral("Slow mock"); }
+    bool isMock() const override { return true; }
+    VerbSendResult send(const ai::verbs::VerbRequest&) override {
+        started = true;
+        for (int i = 0; i < 500 && !stop; ++i) std::this_thread::sleep_for(std::chrono::milliseconds(10));
+        VerbSendResult r;
+        r.cancelled = stop.load();
+        r.failureCode = r.cancelled ? "" : "test.timeout";
+        return r;
+    }
+    void cancel() override { stop = true; }
+    std::atomic<bool> started{false}, stop{false};
 };
 
 struct Song {
@@ -215,6 +237,28 @@ private slots:
         QCOMPARE(t->calls, 1);
     }
 
+    void closedMidSend() {  // M2: the panel goes away while its send runs; nothing touches it afterwards
+        Song s;
+        auto* panel = new ProofEPanel(*s.svc);
+        auto t = std::make_shared<SlowTransport>();
+        panel->setTransport(t);
+        panel->setSentence(kFunk);
+        QVERIFY(panel->localBrief());
+        QVERIFY(panel->write());
+        QPointer<ProofEPanel> guard(panel);
+        QTimer::singleShot(100, [&] {
+            QVERIFY(t->started.load());
+            QVERIFY(!panel->write());  // refused while the send runs
+            QVERIFY(!panel->localBrief());
+            delete panel;
+        });
+        QVERIFY(!panel->confirmSend());
+        QVERIFY(guard.isNull());
+        QVERIFY(t->stop.load());  // the transport was cancelled
+        auto open = orch::sentence::openSongSends(*s.svc);  // the cancelled send stays open for the person to close
+        QVERIFY(open.ok() && open.value().size() == 1);
+    }
+
     void offlineWriteAnnounced() {
         Song s;
         const std::string main0 = s.mainRevision();
@@ -223,7 +267,7 @@ private slots:
         QVERIFY(panel.localBrief());
         QVERIFY(panel.write());
         QVERIFY(panel.offlineResult());
-        QVERIFY(!panel.run().has_value());  // no run, no send
+        QVERIFY(panel.run() == nullptr);  // no run, no send
         QVERIFY(panel.outboundText().isEmpty());
         QVERIFY(panel.resultText().startsWith("OFFLINE"));
         QVERIFY(panel.resultText().contains("stands in"));

@@ -12,6 +12,7 @@
 #include <QLineEdit>
 #include <QMessageBox>
 #include <QPlainTextEdit>
+#include <QPointer>
 #include <QPushButton>
 #include <QThread>
 #include <QVBoxLayout>
@@ -458,6 +459,7 @@ void ProofEPanel::clearPreview() {
 }
 
 bool ProofEPanel::localBrief() {
+    if (sending_) return false;  // M2: never while a send runs (studio_shell calls this directly)
     auto b = br::localBrief(sentence_->toPlainText().toStdString());
     if (!b.ok()) {
         setStatus(tr("Brief refused (%1): %2").arg(q(b.error().code), q(b.error().message)));
@@ -480,13 +482,14 @@ bool ProofEPanel::ensureRun() {
         setStatus(tr("Could not start the run (%1): %2").arg(q(r.error().code), q(r.error().message)));
         return false;
     }
-    run_ = r.value();
+    run_ = std::make_shared<se::Run>(r.value());
     runTransport_ = t;
     offline_.reset();
     return true;
 }
 
 bool ProofEPanel::prepareAiBrief() {
+    if (sending_) return false;
     if (!backend()) {
         setStatus(tr("No AI connected: the AI brief needs one. Brief reads the sentence here with no send."));
         return false;
@@ -509,6 +512,7 @@ bool ProofEPanel::prepareAiBrief() {
 }
 
 bool ProofEPanel::write() {
+    if (sending_) return false;
     if (!editor_->hasBrief()) {
         setStatus(tr("Press Brief first: Write works from a brief."));
         return false;
@@ -559,23 +563,33 @@ bool ProofEPanel::write() {
     return true;
 }
 
+// One send through the run's transport (M2). The call runs off the GUI thread; this waits for its one reply while the
+// window stays live (Stop the send). Everything the wait needs is held here by value or shared ownership, never through
+// the panel: if the panel is destroyed meanwhile, the transport is cancelled, the send ends cancelled (never resent) and
+// the core records its outcome on the song, which outlives the panel.
 se::Transport ProofEPanel::dispatcher(const std::string& sentence) {
-    return [this, sentence](const std::string& request) -> cp::Dispatch {
-        auto t = runTransport_;
-        if (!t) return {cp::DispatchStatus::Failed, {}};
+    QPointer<ProofEPanel> self(this);
+    auto t = runTransport_;
+    const std::string projectId = song_->info().id.str();
+    return [self, t, sentence, projectId](const std::string& request) -> cp::Dispatch {
+        if (!t || !self) return {cp::DispatchStatus::Cancelled, {}};
         ai::verbs::VerbRequest req;
         req.verb = ai::verbs::Verb::Create;
         req.sentence = sentence;
         req.text = request;
-        t->setProject(song_->info().id.str(), QString());
-        // The send runs off the GUI thread; the window stays live (Stop the send) while this waits for its one reply.
+        t->setProject(projectId, QString());
         QFuture<VerbSendResult> future = QtConcurrent::run([t, req] { return t->send(req); });
+        bool cancelled = false;
         while (!future.isFinished()) {
+            if (!self && !cancelled) {  // the panel went away mid-send: stop the call, never resend
+                t->cancel();
+                cancelled = true;
+            }
             QCoreApplication::processEvents();
             QThread::msleep(10);
         }
         const VerbSendResult r = future.result();
-        if (r.cancelled) return {cp::DispatchStatus::Cancelled, {}};
+        if (r.cancelled || cancelled) return {cp::DispatchStatus::Cancelled, {}};
         if (!r.ok) return {cp::DispatchStatus::Failed, r.failureText};
         return {cp::DispatchStatus::Ok, r.reply};
     };
@@ -583,17 +597,22 @@ se::Transport ProofEPanel::dispatcher(const std::string& sentence) {
 
 bool ProofEPanel::confirmSend() {
     if (!pending_ || !run_ || sending_) return false;
+    // M2: the send holds its own references (run, song, transport); `this` is checked after every wait.
+    QPointer<ProofEPanel> self(this);
+    const std::shared_ptr<se::Run> run = run_;
+    ws::WorkspaceService* song = song_;
     const se::PreparedSend send = *pending_;
     const std::optional<br::Brief> approved = pendingBrief_;
     const std::string sentence = pendingSentence_;
+    const se::Transport dispatch = dispatcher(sentence);
     clearPreview();
     sending_ = true;
     updateButtons();
-    setStatus(tr("Sending once to %1...").arg(q(run_->backend)));
+    setStatus(tr("Sending once to %1...").arg(q(run->backend)));
     bool ok = false;
     if (send.step == "brief") {
-        auto b = se::sendBrief(*song_, *run_, send, run_->backend, dispatcher(sentence));
-        sending_ = false;
+        auto b = se::sendBrief(*song, *run, send, run->backend, dispatch);
+        if (!self) return false;
         if (b.ok()) {
             editor_->setBrief(b.value());
             setStatus(tr("AI brief received and checked against the profile. Edit any field, then Write."));
@@ -602,29 +621,33 @@ bool ProofEPanel::confirmSend() {
             setStatus(tr("The AI brief did not arrive (%1): %2. It is not resent.").arg(q(b.error().code), q(b.error().message)));
         }
     } else if (approved) {
-        auto flow = orch::CandidateFlow::open(*song_, run_->branch);
+        auto flow = orch::CandidateFlow::open(*song, run->branch);
         if (!flow.ok()) {
             sending_ = false;
             setStatus(tr("Write refused (%1): %2").arg(q(flow.error().code), q(flow.error().message)));
             updateButtons();
             return false;
         }
-        auto confirm = [this](const std::string& request) {
+        auto confirm = [self, run](const std::string& request) {
+            if (!self) return false;
             const QString text = q(request);
-            if (repairConfirm_) return repairConfirm_(text);
-            QMessageBox box(QMessageBox::Question, tr("Send a repair request?"),
-                            tr("Chart check found errors. Send this repair request once to %1 (%2 bytes)? Nothing is sent if you decline.")
-                                .arg(q(run_->backend))
+            if (self->repairConfirm_) return self->repairConfirm_(text) && !self.isNull();
+            // No parent: the panel may go away while the question is open; the answer then counts as declined.
+            QMessageBox box(QMessageBox::Question, QObject::tr("Send a repair request?"),
+                            QObject::tr("Chart check found errors. Send this repair request once to %1 (%2 bytes)? Nothing is sent if you decline.")
+                                .arg(q(run->backend))
                                 .arg(request.size()),
-                            QMessageBox::Yes | QMessageBox::No, this);
+                            QMessageBox::Yes | QMessageBox::No);
+            box.setWindowModality(Qt::ApplicationModal);
             box.setDetailedText(text);
-            return box.exec() == QMessageBox::Yes;
+            const bool yes = box.exec() == QMessageBox::Yes;
+            return yes && !self.isNull();
         };
-        auto rec = se::sendWrite(*song_, flow.value(), *run_, send, *approved, run_->backend, dispatcher(sentence), dispatcher(sentence), confirm);
-        sending_ = false;
+        auto rec = se::sendWrite(*song, flow.value(), *run, send, *approved, run->backend, dispatch, dispatch, confirm);
+        if (!self) return false;
         if (rec.ok()) {
             showResult();
-            ok = run_->outcome == "kept";
+            ok = run->outcome == "kept";
         } else {
             setStatus(tr("Write did not complete (%1): %2. Nothing is kept or resent.").arg(q(rec.error().code), q(rec.error().message)));
         }
@@ -688,6 +711,7 @@ void ProofEPanel::showResult() {
 }
 
 bool ProofEPanel::apply() {
+    if (sending_) return false;
     if (offline_) {
         const br::Brief now = editor_->brief();
         auto head = song_->snapshot("main");
@@ -736,6 +760,7 @@ bool ProofEPanel::apply() {
 }
 
 void ProofEPanel::cancelResult() {
+    if (sending_) return;
     if (offline_) offline_.reset();
     else if (run_) se::cancelRun(*run_);
     result_->clear();
