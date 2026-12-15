@@ -175934,52 +175934,53 @@
       "spec_path": "specs/3603-mg-3603-proof-e-sentence-to-song-window",
       "scope": "Proof E slice 2 (lead brief 2026-12-15): the studio window and GUI for the sentence-to-song path of slice 1",
       "acceptance": "Specified by its own spec (scenarios, success criteria and named tests)",
-      "state": "in_progress",
-      "attempts": 1,
-      "source_revision": "579b097e09dbf58c9d7ba8aee82e89135e49aff1",
+      "state": "pass",
+      "attempts": 2,
+      "source_revision": "dd7b02569e5c96ac3a3e13ab792ee2e06877e369",
       "started_utc": "2026-12-15T11:11:07+00:00",
-      "updated_utc": "2026-12-15T14:03:42+00:00",
+      "updated_utc": "2026-12-15T16:16:54+00:00",
       "checks": [
         {
           "name": "configure",
           "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
           "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261215T134228Z/configure.log",
-          "log_sha256": "b0ceac690c2728570b0245bbb4d056aacc4b930ec5d69bbf92470e86ddbb4778",
+          "log": ".autonomy/evidence/MG-1000/20261215T155220Z/configure.log",
+          "log_sha256": "dc7b78d74cc19147933cd79c14b2daa6b0f1f148095b638d7b3e8b1e4eed98d3",
           "kind": "native-windows",
-          "run_id": "20261215T134228Z",
+          "run_id": "20261215T155220Z",
           "tests": "^(test_proof_e_gui|core\\.proof_e_flow)$"
         },
         {
           "name": "build-release",
           "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
           "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261215T134228Z/build-release.log",
-          "log_sha256": "2985c8db1f8b8a798514bca4d6318dd7d83a85e2229463b65b01fa2361d4fdc1",
+          "log": ".autonomy/evidence/MG-1000/20261215T155220Z/build-release.log",
+          "log_sha256": "28e3ed6ddf6eaac75ce9461617a05d823fdc25bb24cae640502ecfa7aee3376d",
           "kind": "native-windows",
-          "run_id": "20261215T134228Z",
+          "run_id": "20261215T155220Z",
           "tests": "^(test_proof_e_gui|core\\.proof_e_flow)$"
         },
         {
           "name": "test-product",
           "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
           "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261215T134228Z/test-product.log",
-          "log_sha256": "d687ad655af0b6a72c174a4ca96e3422a88ef14c2e4f22de3749b0d2cd61ec44",
+          "log": ".autonomy/evidence/MG-1000/20261215T155220Z/test-product.log",
+          "log_sha256": "32423d73d93a732c96150d744c76b2667bbdd15056c09e9d57972f008a17de38",
           "kind": "native-windows",
-          "run_id": "20261215T134228Z",
+          "run_id": "20261215T155220Z",
           "tests": "^(test_proof_e_gui|core\\.proof_e_flow)$"
         }
       ],
       "evidence": [
-        ".autonomy/evidence/MG-1000/20261215T134228Z/manifest.json"
+        ".autonomy/evidence/MG-1000/20261215T155220Z/manifest.json"
       ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Allocated by the ledger helper on 2026-12-15 at the lead's request; open, not yet specified; follows slice 1",
         "Bound 2026-12-15 by the ledger helper (spec skeleton and started.json); open; follows MG-3602",
-        "Gate 9b (run 20261215T134228Z, 579b097e0): checks recorded (test_proof_e_gui, core.proof_e_flow Passed); pass refused: spec directory lacks checklists/requirements.md"
+        "Gate 9b (run 20261215T134228Z, 579b097e0): checks recorded (test_proof_e_gui, core.proof_e_flow Passed); pass refused: spec directory lacks checklists/requirements.md",
+        "Gate 10 (MG-1000 run 20261215T155220Z, dd7b02569) includes the slice 2 requirements checklist, test_proof_e_gui and core.proof_e_flow."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -175987,7 +175988,7 @@
       "next_action": "add checklists/requirements.md (evaluated, all ticked), then record"
     }
   ],
-  "updated_utc": "2026-12-15T14:03:44+00:00",
+  "updated_utc": "2026-12-15T16:17:06+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
