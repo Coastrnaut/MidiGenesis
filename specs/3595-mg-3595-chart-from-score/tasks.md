@@ -83,7 +83,7 @@
   - unchanged and planted-edit reproduction per dialect;
   - refusals by code;
   - trace collisions and the slowest song.
-- [ ] T016 Merge origin/integ/build-1000, build, and run the feature tests, the `chart_` tests, the touched-area
+- [X] T016 Merge origin/integ/build-1000, build, and run the feature tests, the `chart_` tests, the touched-area
   tests and `ctest --preset agent-ninja-product`. Report.
 
 ## Dependencies
