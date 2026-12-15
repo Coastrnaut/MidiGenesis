@@ -19,6 +19,9 @@ struct Scope {
     std::string placement;
     int iteration = -1;
     Tick passBegin = 0, passEnd = 0;
+    // MG-3597 FR-010 (F3 reader note L): a trace-matched note belongs to the pass only when its start lies in
+    // [passBegin - a, passEnd + a), a = its lane's looseness + 60 (late= is at most half a step); by track id.
+    std::map<StableId, Tick> allowance;
     bool pass() const { return !placement.empty(); }
 };
 using Traces = std::map<StableId, chart::NoteTrace>;

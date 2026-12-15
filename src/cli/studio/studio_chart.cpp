@@ -36,6 +36,7 @@
 #include "midigenesis/orchestration/candidate_flow.h"
 #include "midigenesis/orchestration/chart_patch.h"
 #include "midigenesis/workspace/chart_refresh.h"
+#include "midigenesis/workspace/cli_driver.h"
 
 namespace mg::studio {
 
@@ -329,8 +330,20 @@ Result<Json> cmdPatch(Invocation& inv) {
 Result<Json> cmdRepair(Invocation& inv) {
     using R = Result<Json>;
     namespace cpch = orch::chartpatch;
-    if (inv.params["args"].isArray() && inv.params["args"].size() != 0)
-        return R::fail("studio.usage.chart", "studio chart repair takes no words: studio chart repair --replies FILE --project DIR [--branch B]");
+    const char* usage = "studio chart repair --replies FILE [--revise TEXT --block REF ...] [--max-request-bytes N] [--max-reply-bytes N] "
+                        "--project DIR [--branch B], or studio chart repair --close-uncertain RUN --project DIR [--branch B]";
+    if (inv.params["args"].isArray() && inv.params["args"].size() != 0) return R::fail("studio.usage.chart", std::string("studio chart repair takes no words: ") + usage);
+    cpch::RepairOptions o;
+    if (auto e = branchOption(inv, o.branch)) return R(*e);
+    // MG-3597 FR-003: the person closes an open send; nothing is sent. The command line acts as the person (Actor::cli, the
+    // studio convention of RP-179 C07-R3 and MG-1226), so the close is recorded with its driver.
+    if (inv.params.contains("close_uncertain")) {
+        for (const char* k : {"replies", "revise", "block", "max_request_bytes", "max_reply_bytes"})
+            if (inv.params.contains(k)) return R::fail("studio.usage.chart", "--close-uncertain goes alone: it records the close and sends nothing");
+        auto closed = cpch::closeOpenSend(inv.service, o.branch, inv.params["close_uncertain"].asString(), ws::Actor::cli(inv.allowLockOverride, ws::detectedCliDriver()));
+        if (!closed.ok()) return R::fail("studio.refused.chart", closed.error().code + ": " + closed.error().message);
+        return closed.value();
+    }
     auto j = readJsonFile(inv, "replies", "the captured replies");
     if (!j.ok()) return R(j.error());
     const Json& list = j.value()["replies"];
@@ -348,8 +361,26 @@ Result<Json> cmdRepair(Invocation& inv) {
         d.reply = x["text"].asString();
         replies.push_back(std::move(d));
     }
-    cpch::RepairOptions o;
-    if (auto e = branchOption(inv, o.branch)) return R(*e);
+    // MG-3597 FR-004: one byte budget per run.
+    if (inv.params.contains("max_request_bytes")) o.maxRequestBytes = static_cast<std::size_t>(inv.params["max_request_bytes"].asInt());
+    if (inv.params.contains("max_reply_bytes")) o.maxReplyBytes = static_cast<std::size_t>(inv.params["max_reply_bytes"].asInt());
+    // MG-3597 FR-006: a revision names its blocks as "PAT name" or "SECTION name".
+    if (inv.params.contains("revise") != inv.params.contains("block"))
+        return R::fail("studio.usage.chart", "--revise TEXT and --block REF go together (one --block per named block)");
+    if (inv.params.contains("revise")) {
+        cpch::Revision rv;
+        rv.instruction = inv.params["revise"].asString();
+        for (const auto& b : inv.params["block"].asArray()) {
+            const std::string ref = b.asString();
+            const auto sp = ref.find(' ');
+            if (sp == std::string::npos || (ref.substr(0, sp) != "PAT" && ref.substr(0, sp) != "SECTION"))
+                return R::fail("studio.usage.chart", "--block names a block as \"PAT name\" or \"SECTION name\"");
+            std::string name = ref.substr(sp + 1);
+            if (name.size() >= 2 && name.front() == '"' && name.back() == '"') name = name.substr(1, name.size() - 2);
+            rv.blocks.push_back({ref.substr(0, sp), name});
+        }
+        o.revision = std::move(rv);
+    }
     auto flow = orch::CandidateFlow::open(inv.service, o.branch);
     if (!flow.ok()) return R::fail("studio.io.chart", "cannot open the kept candidates: " + flow.error().code + ": " + flow.error().message);
     auto f = std::move(flow).take();
@@ -490,13 +521,20 @@ CatalogInfo repairCatalog() {
     CatalogInfo c;
     c.params = schemaOf(R"json({"type": "object", "additionalProperties": false, "properties": {
         "replies": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "required: captured replies {\"replies\": [{\"status\": ok|uncertain|failed|cancelled, \"text\"}]}, used in order; no provider is called"},
-        "branch": {"type": "string", "minLength": 1, "maxLength": 200, "description": "the branch (default main)"}}})json");
-    c.output = schemaOf(R"json({"type": "object", "required": ["schema", "outcome", "attempts", "candidate", "refusals", "errors"], "properties": {
-        "schema": {"type": "string", "enum": ["mg.chart.repair/1"]},
-        "outcome": {"type": "string", "enum": ["repaired", "attempts_used", "no_progress", "cancelled", "uncertain", "failed", "nothing_to_repair", "refused"]},
+        "branch": {"type": "string", "minLength": 1, "maxLength": 200, "description": "the branch (default main)"},
+        "revise": {"type": "string", "minLength": 1, "maxLength": 16000, "description": "a revision: the person's instruction (1 to 4000 characters) for the blocks named by --block"},
+        "block": {"type": "array", "minItems": 1, "maxItems": 4, "items": {"type": "string", "minLength": 5, "maxLength": 200}, "description": "with --revise: one named block per option, PAT name or SECTION name"},
+        "max_request_bytes": {"type": "integer", "minimum": 1, "maximum": 4000000, "description": "the run's request byte budget (default 400000)"},
+        "max_reply_bytes": {"type": "integer", "minimum": 1, "maximum": 4000000, "description": "the run's reply byte budget (default 2 x 64 KiB)"},
+        "close_uncertain": {"type": "string", "minLength": 1, "maxLength": 64, "description": "the person closes run RUN's open send (no outcome, or an uncertain or cancelled one); nothing is sent"}}})json");
+    c.output = schemaOf(R"json({"type": "object", "required": ["schema", "outcome"], "properties": {
+        "schema": {"type": "string", "enum": ["mg.chart.repair/1"]}, "run": {"type": "string"}, "kind": {"type": "string", "enum": ["repair", "revision"]},
+        "outcome": {"type": "string", "enum": ["repaired", "revised", "attempts_used", "no_progress", "cancelled", "uncertain", "failed", "budget", "nothing_to_repair", "refused", "uncertain_closed"]},
         "attempts": {"type": "array", "items": {"type": "object"}}, "candidate": {"type": "string", "description": "the kept candidate id; empty when none is kept"},
-        "refusals": {"type": "array", "items": {"type": "object"}}, "errors": {"type": "object"}}})json");
-    c.outcomes = {"repaired", "attempts_used", "no_progress", "cancelled", "uncertain", "failed", "nothing_to_repair", "refused"};
+        "refusals": {"type": "array", "items": {"type": "object"}}, "errors": {"type": "object"},
+        "budget": {"type": "object", "description": "max, reserved and actual request and reply bytes of the run"},
+        "closed": {"type": "array", "items": {"type": "string"}, "description": "with --close-uncertain: the run/attempt sends closed"}}})json");
+    c.outcomes = {"repaired", "revised", "attempts_used", "no_progress", "cancelled", "uncertain", "failed", "budget", "nothing_to_repair", "refused", "uncertain_closed"};
     c.sideEffect = "propose";
     c.baseRevision = "optional";
     c.examples = {{{"studio", "chart", "repair", "--project", "{project}", "--json"}, 2, "without --replies is studio.usage.chart"},
@@ -627,7 +665,7 @@ void addChartCommands(Registry& r) {
     patch.catalog = patchCatalog();
     r.add(std::move(patch));
     CommandRow repair{"chart repair",
-                      "repair the chart check errors of the song's kept MG Chart source over captured replies only (no provider): at most 2 attempts, one block per reply, the last valid candidate kept; never applies",
+                      "repair the chart check errors of the song's kept MG Chart source, or revise named blocks (--revise, --block), over captured replies only (no provider): at most 2 attempts, one byte budget per run, every send recorded before it goes and an open send closed only by --close-uncertain; the last valid candidate kept; never applies",
                       [](const Json&) { return true; }, true, {0, 1, 2, 3, 4, 7}, cmdRepair};
     repair.catalog = repairCatalog();
     r.add(std::move(repair));

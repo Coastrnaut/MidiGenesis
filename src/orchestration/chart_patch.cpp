@@ -292,7 +292,10 @@ Status compareScores(const Composition& base, const Composition& result, const S
         if (!std::binary_search(scope.lanes.begin(), scope.lanes.end(), lane) || n.start < scope.begin || n.start >= scope.end) return false;
         if (!traces) return false;
         auto it = traces->find(n.id);
-        return it != traces->end() && it->second.placement == scope.placement && it->second.repeat == scope.iteration;
+        if (it == traces->end() || it->second.placement != scope.placement || it->second.repeat != scope.iteration) return false;
+        const auto al = scope.allowance.find(lane);
+        const Tick a = al == scope.allowance.end() ? 60 : al->second;
+        return n.start >= scope.passBegin - a && n.start < scope.passEnd + a;
     };
     const bool notesFree = fields.count("notes") != 0;
     for (std::size_t ti = 0; ti < base.tracks.size(); ++ti) {
@@ -718,6 +721,12 @@ PatchResult stagePatch(ws::WorkspaceService& service, CandidateFlow& flow, const
         scope.iteration = *patch.scope.iteration;
         scope.passBegin = pass.value().first;
         scope.passEnd = pass.value().second;
+        for (const auto& t : base.tracks) {
+            Tick a = 60;
+            for (const auto& l : chart::dialectInfo(*dialect).lanes)
+                if (l.trackName == t.name) a = l.loose + 60;
+            scope.allowance[t.id] = a;
+        }
         if (std::max(scope.begin, scope.passBegin) >= std::min(scope.end, scope.passEnd))
             return refuse("chart.patch.scope", "the pass and the scope ticks do not overlap");
     }

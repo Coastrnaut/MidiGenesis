@@ -109,14 +109,37 @@ struct Dispatch {
 };
 // Sends one request and says what became of it; the loop calls it at most twice and never with the same request twice.
 using RepairTransport = std::function<Dispatch(const std::string& request)>;
+// MG-3597 (design v2 F2): a revision is the person's instruction for 1..4 named blocks, sent on the same path.
+inline constexpr std::size_t kMaxRevisionChars = 4000;
+inline constexpr std::size_t kMaxRevisionBlocks = 4;
+inline constexpr std::size_t kDefaultMaxRequestBytes = 400000;  // one run's request bytes (the MG-3588 route limit)
+inline constexpr const char* kRepairEventSchema = "mg.chart.repair.event/1";
+inline constexpr const char* kRepairSentEvent = "chart.repair.sent";
+inline constexpr const char* kRepairOutcomeEvent = "chart.repair.outcome";
+inline constexpr const char* kRepairEndedEvent = "chart.repair.ended";
+struct Revision {
+    std::string instruction;
+    std::vector<BlockRef> blocks;
+};
 struct RepairOptions {
     std::string branch = "main";
     std::size_t replyLimit = kDefaultReplyLimit;
     std::function<bool()> cancelled;  // asked before each attempt
+    // MG-3597 FR-004: one byte budget per run; 0 = the default (kDefaultMaxRequestBytes, 2 x replyLimit).
+    std::size_t maxRequestBytes = 0;
+    std::size_t maxReplyBytes = 0;
+    std::optional<Revision> revision;  // MG-3597 FR-006..FR-009: a revision instead of a repair
 };
 // Runs the loop on the branch head and returns the mg.chart.repair/1 record. The last valid candidate stays kept in
 // `flow`; an earlier one is discarded when a later one is staged. Never applies.
 Json repairChart(ws::WorkspaceService& service, CandidateFlow& flow, const RepairTransport& transport, const RepairOptions& options = {});
+// MG-3597 FR-002/FR-003: the run events of the branch are written before each send (sent), after it (outcome) and at the
+// end (ended); a run refuses chart.repair.open_send while a sent event has no outcome. openRepairSends lists the open
+// ones as "run/attempt"; closeOpenSend (the person only) records uncertain_closed and the end for `run`, never sends.
+Result<std::vector<std::string>> openRepairSends(ws::WorkspaceService& service, const std::string& branch);
+Result<Json> closeOpenSend(ws::WorkspaceService& service, const std::string& branch, const std::string& run, const ws::Actor& person);
+// The request text of revision attempt 1: the instruction, the named blocks and the lane table, no errors.
+std::string revisionRequestText(std::string_view text, chart::Dialect dialect, const Composition& score, const Revision& revision);
 // The request text of one attempt (exposed for tests and the record's hash).
 std::string repairRequestText(std::string_view text, chart::Dialect dialect, const Composition& score, int attempt,
                               const std::vector<chart::Diagnostic>& errors, std::vector<BlockRef>* sentBlocks = nullptr);
