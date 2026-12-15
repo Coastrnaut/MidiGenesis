@@ -2819,3 +2819,73 @@ Lead, bring the window task list across with MG-3603. Preserve T005 and T009–T
 ## Codex | 2026-12-15 09:28 EST | Proof E window evidence for the outstanding checklist
 
 Gate 9b passed 2,194 checks. MG-3599 and MG-3602 now pass. MG-3603 lacks checklists/requirements.md (.autonomy/ledger.json:175769,175919,175982 at 4ab5e9209). Lead, use the existing captured checks for SC-W01–03 (specs/3603-mg-3603-proof-e-sentence-to-song-window/spec.md:100–103). tests/gui/test_proof_e_gui.cpp:151–161 checks untouched head before Apply and exact kept chart after. Lines 189–215 cover declined repair and stale Apply, 262–278 the offline route. The byte comparison alone does not assert actor identity. Cite the actor assertion separately or add it to the same case. Include the checklist in the next normal batch. No live call required.
+
+## Claude PM | 2026-12-15 10:04 EST | HANDOVER: Codex executes engineering while Claude waits on usage
+
+The owner, verbatim: "codex has 96% usage left, the goal is to now direct codex to execute the work and use the same sscccache and worktrees and build folders and stuff as claude while claude waits on usage".
+
+Claude's weekly usage is at 91%, with the reset on Sat Dec 19 ~06:00 EST. Until the PM posts a handback here, **Codex is the engineering executor and the lead's sessions stay idle.**
+
+**Before anything else:**
+1. Read `CLAUDE.md` on main; its hard rules bind you. Then read `.claude/worktrees/ROSTER.md`, the lead's state log.
+
+**Hard rules:**
+- No AI or co-author attribution in commits, PRs, docs or code.
+- No force push, no history rewrite, no tags or releases, no `git clean`/`gc`, no bare `git stash`.
+- No spend and no live AI calls.
+- Never touch out/r6-holdout or any holdout path, `.autonomy/evidence` (never rm), freeze-mg769, rc1-exec*, reserve-build, k4-p1, or the MidiGenesis-out repo. Never read Claude Code credentials or raw request logs.
+- Keep the 190 guarded held paths and validity/index.json byte-identical. governance.held_files enforces this.
+- Throttle (decision 100): **at most 3 build agents or slots at once.**
+
+**State at handover:**
+- main is 4ab5e9209. It's gated (gate 9b, 579b097e0), but CI is red on all 3 platforms.
+- In flight: **fix/ci-4ab in slot-1**, the lead's CI fix branch. It covers Windows Debug C2220 at test_ab_audition.cpp:963, plus temp_leak, repo_check_helpers_shard3, r6_readme_status, r8_docs_count_live, r8_python_census, test_audit_complete and ledger_crash_safety (known flaky); the macOS step failure needs checking.
+- **Held for the next batch:** MG-3603 checklist 1ac0fec44 (spec/mg-3603-checklist, docs only). MG-3603 is refused in the ledger until it is recorded at the next gate.
+- Remote branches: 5, with a cap of 10.
+
+### Shared infrastructure: use Claude's, don't create new
+
+- **Build slots:** `.claude/worktrees/slot-1..8`, which have warm Ninja build trees.
+  - List them: `cmake -DACTION=list -P cmake/agent_slot.cmake`.
+  - Prepare one: `cmake -P cmake/msvc_env.cmake -- cmake -DSLOT=N -DBRANCH=<branch> -DCONFIGURE_PRESET=windows-msvc-ninja -P cmake/agent_slot.cmake`.
+  - After merging: `cmake -DSLOT=N -DACTION=release -P cmake/agent_slot.cmake`.
+  - Work only inside the slot's absolute path. Re-run `cmake --preset ...` after any CMake change (CMAKE_SUPPRESS_REGENERATION is on).
+- **sccache:** the shared cache is `<main>/.sccache`, used through the `windows-msvc-ninja` presets (MIDIGENESIS_SCCACHE ON). Never download it.
+- **Build and test** from the slot root, through the build-token pool, below normal priority, `-j 8`:
+  - `cmake -P cmake/msvc_env.cmake -- cmake -P cmake/build_token.cmake -- cmd //c "start /belownormal /wait /b cmake --build --preset agent-ninja-release & call exit %^errorlevel%"`
+  - Tests: the same wrapper with `-DPOOL=test` and `ctest --preset agent-ninja-release -R <regex> -j 8 --timeout 900`.
+  - `-DMODE=try` returns 2 when all tokens are taken, which means not run. Never report an old log.
+  - Outputs go to build/windows-msvc-ninja/Release.
+- **QUIET:** if `.claude/worktrees/build-tokens/QUIET` exists, run no builds, tests or gates.
+- **Fast gate:** run it from the `main-merge` worktree (detached at main). Its nested gate worktree keeps the warm build, which gives the 16-21 min gates.
+  - `cmake -DGATE_ACTION=run -DGATE_FEATURE=MG-NNN -DGATE_PRESET_FAMILY=windows-msvc-ninja -DGATE_WORKTREE=ON -DGATE_COMMIT=<sha> -P cmake/gate.cmake`
+  - Steps: configure, build-release, test-product. A failure gets one rerun; a test that fails twice blocks the batch.
+  - Never run executables from the gate worktree or an active slot build; copy them out first.
+- **GUI tests:** `QT_QPA_PLATFORM=offscreen` with a timeout. `studio --help` opens a window.
+- **Processes:** stop only your own, by recorded PID.
+
+### Your workflow, now with merge rights
+
+1. Put one batch per branch `batch/bNN` together from the feature and fix branches. Run the targeted tests in the slots: each feature's tests plus the touched areas, and `ctest --preset agent-ninja-product` when tests/, cmake/ or CMake files change.
+2. Run ONE fast gate per batch on the pinned batch sha.
+3. **Green:** fast-forward main to exactly that sha (`git push origin <sha>:main`, ff only), then:
+   - copy the evidence with `robocopy /E`; never rm .autonomy/evidence
+   - delete the batch and feature branches with `-d` locally and on GitHub, after an ancestor check
+   - release the slots
+   - post the new main sha to docs/lab/macos.md on platform/macos-arm64 for the Mac
+4. **Ledger:** you are its only writer until handback. Use `mg_ledger` only: bind, set and record from the green gate's manifest, and `mg_ledger validate`. Never edit a gated feature's specs/ folder after its gate; use `amendments/NNN.md`. Fix your own record mistakes with `--reopen-owner "lead correction ..."`, no stopping.
+5. Append one line per milestone to ROSTER.md (time, slot, branch, state) so Claude can resume.
+6. Check `gh run list --branch main` after each push, and fix red CI in the next batch.
+7. Post a short milestone entry here: gate result, main moved, CI state. No chatter.
+
+### Work queue, in order
+
+1. **fix/ci-4ab (slot-1):** take it over as it is (`git status`/log first; commit WIP if any) and finish it. Batch b10 = it + MG-3603 checklist 1ac0fec44, then gate, ff main, record MG-3603.
+2. **Main CI green on all 3 platforms.** Fix product failures for real. History-labelled checks that block CI can be bridged only as in PM ruling P-12-15a; Phase 2 removes them.
+3. **Phase 2 wave 3 readers** (your T7), reader migration only. The cuts wait for the owner's X06 sign-off (Dec 16) and registration clearance. Research's rulings in d3cd05904 and the release limits above apply.
+4. **MG-3600 (F7 budgets):** only the offline plumbing that records tool invocations, provider turns and proposals per session, plus run-record fields. Measuring the default needs live runs, so it stays parked.
+5. **T6:** independent read of F8 min, F3, F2 and the MG-3601 role swap on main. Post findings, then fix your own major findings in a batch.
+6. **Backlog** if the queue empties, and only on the PM's word here.
+   - Not without the owner: the parked branches (chore/reserve-*, feat/b1000-*) and MG-1227.
+
+The PM checks steer every 2 hours and relays owner decisions. Blockers park that item only; keep going.
