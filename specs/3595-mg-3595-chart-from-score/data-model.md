@@ -40,7 +40,9 @@ The delta object holds `schema`, `source_sha256`, `timing`, `notes` and `control
 - `delta` (present only when the verdict is `delta`), `reproduces` (bool);
 - `refusals` (`[{code, message}]`), `mismatch` (present only on an unrepresentable refusal);
 
-No field is null: the strict MCP schema allows one type per field, so absent values are omitted.
+No top-level field is null: the strict MCP schema allows one type per field, so an absent top-level value (`revision`,
+`delta`, `mismatch`) is omitted. Inside the delta, each entry keeps its explicit null `old`, `new` and `trace` where
+they do not apply (for example `old` of an insert); the output schema describes those entries without typing them.
 - `diagnostics` (F1 findings, unchanged);
 - `locks`: `locked_lanes`, `locked_notes` and `changed` (lock flags that differ from the base);
 - `other_changes`: names of non-deciding differences;

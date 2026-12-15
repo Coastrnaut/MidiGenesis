@@ -228,7 +228,8 @@ MCP `chart.from_score`. Compare the JSON.
   A refusal MUST return no delta.
 - **FR-009**: The refresh MUST be read only: it MUST NOT write a file, a version or the score, and MUST NOT call a
   provider or the network. It MUST be deterministic: the same score gives the same object byte for byte.
-- **FR-010**: The result MUST report locks and authorship separately:
+- **FR-010**: The result MUST report locks and authorship separately (a section's lock flag is compared the same way:
+  reported, never a mismatch; a motif-label-only note edit is listed in `other_changes`, never in the delta):
   - locked lanes, locked notes and lock flags changed since the base;
   - the writer of the chart (the MG-3573 writer label).
 - **FR-011**: The core function, `studio chart from-score` (project head, `--branch` or `--revision`) and the MCP read

@@ -395,7 +395,9 @@ Json refreshJson(const RefreshResult& r) {
     Json j = Json::object();
     j["schema"] = kRefreshSchema;
     j["verdict"] = r.verdict;
-    if (!r.revision.empty()) j["revision"] = r.revision;  // omitted when none (the MCP schema has no null type)
+    // Top-level absent values are omitted (the strict MCP schema has one type per field); delta entries below keep
+    // explicit nulls for old, new and trace where they do not apply.
+    if (!r.revision.empty()) j["revision"] = r.revision;
     j["dialect"] = r.dialect;
     j["timing"] = r.timing;
     j["writer"] = r.writer;
