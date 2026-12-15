@@ -9,7 +9,9 @@
 #include <string_view>
 #include <vector>
 
+#include "midigenesis/core/daw_layout.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/result.h"
 #include "midigenesis/mgl/chart.h"
 #include "midigenesis/mgl/chart_corpus.h"
 
@@ -22,12 +24,15 @@ inline constexpr std::size_t kMaxListedFindings = 500;
 
 // ---------------- lane manifest hook (FR-004) ----------------
 // What the loaded kit can play on one lane. Each field is optional: an absent field is unknown, and unknown is never a
-// pass and never a fault. MG-3591's lane wiring supplies the manifest (stable lane ids, kit revision); until then
-// callers pass none and the range is "unassessed".
+// pass and never a fault. Two sources plug in (MG-3591 wiring): a manifest whose lanes are named by lane reference, and a
+// DAW lane layout (MG-3539, core/daw_layout.h) whose lane ranges reach the chart's lanes through the lane export's own
+// part-to-lane rule (buildLaneSong). A reference is the dialect's lane code ("BASS"), else the MG-3580 rule on the
+// chart's score (findLane: the track name when it is unique, or "id:<n>"); an ambiguous or unknown reference is a
+// chart.lane.unresolved warning and leaves that lane unassessed.
 struct LaneCapability {
-    std::string lane;                                       // the dialect's lane code ("BASS", "GTL", ...)
+    std::string lane;                                       // lane reference
     std::optional<int> low, high;                           // lowest and highest playable MIDI pitch
-    std::optional<std::vector<std::string>> articulations;  // voices the kit plays (main mute open large small far)
+    std::optional<std::vector<std::string>> articulations;  // chart voices the kit plays (main mute open large small far)
 };
 struct LaneManifest {
     std::string version;      // manifest format version, for example "mg.lane-manifest/1"
@@ -35,9 +40,13 @@ struct LaneManifest {
     std::vector<LaneCapability> lanes;
     const LaneCapability* find(std::string_view lane) const;
 };
+// {"version"?, "kit_revision"?, "lanes": [{"lane", "low"?, "high"?, "articulations"?}]}, the shape of MCP chart.check's
+// `lanes`/`kit_revision` inputs and of `studio chart check --lanes FILE`. Refusal: chart.check.lanes.
+Result<LaneManifest> laneManifestFromJson(const Json& j);
 
 struct CheckOptions {
-    const LaneManifest* lanes = nullptr;  // none: range and articulation "unassessed"
+    const LaneManifest* lanes = nullptr;              // none: no manifest
+    const exporter::LaneLayout* layout = nullptr;     // none: no layout; without both, range is "unassessed"
 };
 
 struct CheckSummary {

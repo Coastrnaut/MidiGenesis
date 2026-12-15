@@ -4,10 +4,12 @@
 // hash the SMF per track); MG-751 adds mgl.grammar (the committed grammar bundle and diagnostic registry entries). They take
 // MGL source text (or a diagnostic code) as an argument and never read or write files.
 #include <algorithm>
+#include <optional>
 #include <string>
 #include <vector>
 
 #include "midigenesis/mcp/tool_registry.h"
+#include "tool_support.h"
 #include "midigenesis/mgl/chart_check.h"
 #include "midigenesis/mgl/diagnostic.h"
 #include "midigenesis/mgl/diagnostic_registry.h"
@@ -376,9 +378,35 @@ Json chartCheckOutputSchema() {
 ToolOutcome runChartCheck(const Json& args, ToolContext&) {
     const auto dialect = chart::dialectFromName(args["dialect"].asString());
     if (!dialect) return errorOutcome("chart.check.dialect: the dialect is industrial or funk", "/dialect");
+    chart::CheckOptions opt;
+    std::optional<chart::LaneManifest> manifest;
+    if (args.contains("lanes")) {  // the lane hook: references follow MG-3591's id:<n> rule (support::laneRefSchema)
+        Json m = Json::object();
+        m["lanes"] = args["lanes"];
+        m["kit_revision"] = args["kit_revision"].asString();
+        auto parsed = chart::laneManifestFromJson(m);
+        if (!parsed.ok()) return errorOutcome(parsed.error().code + ": " + parsed.error().message, "/lanes");
+        manifest = std::move(parsed).take();
+        opt.lanes = &*manifest;
+    }
     ToolOutcome o;
-    o.structured = chart::checkJson(chart::checkChart(args["source"].asString(), *dialect));
+    o.structured = chart::checkJson(chart::checkChart(args["source"].asString(), *dialect, opt));
     return o;
+}
+
+Json chartCheckInputSchema() {
+    Json s = Json::parse(R"js({"type":"object","additionalProperties":false,"required":["source","dialect"],"properties":{
+        "source":{"type":"string","minLength":1,"maxLength":262144,"description":"MG Chart text"},
+        "dialect":{"type":"string","enum":["industrial","funk"],"maxLength":10,"description":"the chart dialect"},
+        "kit_revision":{"type":"string","minLength":1,"maxLength":128,"description":"the kit the lane capabilities come from"},
+        "lanes":{"type":"array","maxItems":32,"description":"optional lane capabilities; without them the range is unassessed",
+            "items":{"type":"object","additionalProperties":false,"required":["lane"],"properties":{
+            "low":{"type":"integer","minimum":0,"maximum":127,"description":"lowest playable MIDI pitch"},
+            "high":{"type":"integer","minimum":0,"maximum":127,"description":"highest playable MIDI pitch"},
+            "articulations":{"type":"array","maxItems":6,"items":{"type":"string","enum":["main","mute","open","large","small","far"],"maxLength":5},
+                "description":"the chart voices the kit plays on this lane"}}}}}})js").value();
+    s["properties"]["lanes"]["items"]["properties"]["lane"] = support::laneRefSchema("the chart lane code or track name");
+    return s;
 }
 
 }  // namespace
@@ -478,11 +506,9 @@ void registerMglTools(ToolRegistry& r) {
     ch.description = "Reads MG Chart text of one dialect (industrial or funk) and expands it with the builders' timing rules, then "
                      "returns every located problem with a stable code, severity (error, warning, note), phase (read, expand, "
                      "check), line and column span, plus counts, a short summary and accepted (no error). Lane range is "
-                     "unassessed until a lane manifest is supplied. The same result as `studio chart check`; reads no files and "
+                     "unassessed unless lane capabilities are given (lane code, track name or id:<n>). The same result as `studio chart check`; reads no files and "
                      "changes nothing.";
-    ch.inputSchema = Json::parse(R"js({"type":"object","additionalProperties":false,"required":["source","dialect"],"properties":{
-        "source":{"type":"string","minLength":1,"maxLength":262144,"description":"MG Chart text"},
-        "dialect":{"type":"string","enum":["industrial","funk"],"maxLength":10,"description":"the chart dialect"}}})js").value();
+    ch.inputSchema = chartCheckInputSchema();
     ch.outputSchema = chartCheckOutputSchema();
     ch.capabilities = {"mgl.read"};
     ch.sideEffect = SideEffect::ReadOnly;

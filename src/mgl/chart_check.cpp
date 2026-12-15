@@ -5,7 +5,9 @@
 #include <set>
 #include <utility>
 
+#include "midigenesis/core/lanes.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/export/lane_export.h"
 #include "midigenesis/mgl/chart_text.h"
 
 namespace mg::chart {
@@ -57,46 +59,92 @@ std::string pitchName(int p) {
     return std::string(n[((p % 12) + 12) % 12]) + std::to_string(p / 12 - 1);
 }
 
-// FR-004: the lane hook. Proven violations only: a known range or articulation list that a note leaves.
-void laneChecks(const ChartDocument& doc, const BuiltSong* song, const LaneManifest& m, ChartCheck& out) {
-    out.laneManifestVersion = m.version;
-    out.kitRevision = m.kitRevision;
+struct Cap {
+    std::optional<int> low, high;
+    std::optional<std::vector<std::string>> articulations;
+};
+
+void rangeAndArticulation(const ChartDocument& doc, const BuiltSong& song, const std::map<std::size_t, Cap>& caps, ChartCheck& out) {
     int lanesUsed = 0, lanesKnown = 0;
-    if (song) {
-        for (const auto& lane : song->lanes) {
-            if (lane.notes.empty()) continue;
-            ++lanesUsed;
-            const LaneCapability* cap = m.find(lane.info.code);
-            if (!cap || (!cap->low && !cap->high)) continue;
-            ++lanesKnown;
-            std::set<std::pair<int, int>> seen;  // (line, pitch): one finding per written line and pitch
-            for (const auto& n : lane.notes) {
-                const bool low = cap->low && n.pitch < *cap->low, high = cap->high && n.pitch > *cap->high;
-                if (!low && !high) continue;
-                const WrittenEvent* w = n.eventId.empty() ? nullptr : writtenEvent(doc, n.eventId);
-                const int line = w ? w->line : 0;
-                if (!seen.insert({line, n.pitch}).second) continue;
-                std::string why = "lane " + lane.info.code + " plays " + pitchName(n.pitch) + ", " +
-                                  (low ? "below its lowest playable " + pitchName(*cap->low) : "above its highest playable " + pitchName(*cap->high));
-                if (!w) why += " (derived or layered note)";
-                out.findings.push_back(finding(doc, line, Phase::Check, "chart.lane.out_of_range", Severity::Error, why));
-            }
+    for (std::size_t li = 0; li < song.lanes.size(); ++li) {
+        const auto& lane = song.lanes[li];
+        if (lane.notes.empty()) continue;
+        ++lanesUsed;
+        const auto it = caps.find(li);
+        if (it == caps.end() || (!it->second.low && !it->second.high)) continue;
+        ++lanesKnown;
+        const Cap& cap = it->second;
+        std::set<std::pair<int, int>> seen;  // (line, pitch): one finding per written line and pitch
+        for (const auto& n : lane.notes) {
+            const bool low = cap.low && n.pitch < *cap.low, high = cap.high && n.pitch > *cap.high;
+            if (!low && !high) continue;
+            const WrittenEvent* w = n.eventId.empty() ? nullptr : writtenEvent(doc, n.eventId);
+            const int line = w ? w->line : 0;
+            if (!seen.insert({line, n.pitch}).second) continue;
+            std::string why = "lane " + lane.info.code + " plays " + pitchName(n.pitch) + ", " +
+                              (low ? "below its lowest playable " + pitchName(*cap.low) : "above its highest playable " + pitchName(*cap.high));
+            if (!w) why += " (derived or layered note)";
+            out.findings.push_back(finding(doc, line, Phase::Check, "chart.lane.out_of_range", Severity::Error, why));
         }
     }
+    const DialectInfo& info = dialectInfo(doc.dialect);
     for (const auto& p : doc.patterns) {
         if (p.kind == "drums" || p.kind == "anvil") continue;
-        const LaneCapability* cap = m.find(p.part);
-        if (!cap || !cap->articulations) continue;
+        const int li = info.laneIndex(p.part);
+        const auto it = li < 0 ? caps.end() : caps.find(static_cast<std::size_t>(li));
+        if (it == caps.end() || !it->second.articulations) continue;
+        const auto& arts = *it->second.articulations;
         std::set<std::pair<int, std::string>> seen;
         for (const auto& e : p.events) {
-            const auto& arts = *cap->articulations;
             if (std::find(arts.begin(), arts.end(), e.voice) != arts.end()) continue;
             if (!seen.insert({e.line, e.voice}).second) continue;
             out.findings.push_back(finding(doc, e.line, Phase::Check, "chart.lane.articulation", Severity::Error,
-                                           "lane " + p.part + " has no '" + e.voice + "' articulation in kit " + m.kitRevision));
+                                           "lane " + p.part + " has no '" + e.voice + "' articulation in kit " + out.kitRevision));
         }
     }
-    out.range = lanesUsed == 0 ? "unassessed" : lanesKnown == lanesUsed ? "assessed" : lanesKnown == 0 ? "unassessed" : "partial";
+    out.range = lanesUsed == 0 || lanesKnown == 0 ? "unassessed" : lanesKnown == lanesUsed ? "assessed" : "partial";
+}
+
+// FR-004: the lane hook. Capabilities from the manifest (by lane reference) and from the layout (through the lane
+// export's part-to-lane rule); the manifest wins for a lane both name. Only proven violations are errors.
+void laneChecks(const ChartDocument& doc, const BuiltSong& song, const CheckOptions& o, ChartCheck& out) {
+    const Composition score = toComposition(song, doc);
+    const DialectInfo& info = dialectInfo(doc.dialect);
+    std::map<std::size_t, Cap> caps;
+    if (o.layout) {
+        auto ls = exporter::buildLaneSong(score, *o.layout);
+        if (!ls.ok()) {
+            out.findings.push_back(finding(doc, 0, Phase::Check, "chart.lane.layout", Severity::Warning,
+                                           "the lane layout cannot place this chart: " + ls.error().code + ": " + ls.error().message));
+        } else {
+            for (const auto& part : ls.value().parts) {
+                if (part.number == 0 || part.number > song.lanes.size() || part.lanes.size() != 1) continue;  // one lane, or unknown
+                for (const auto& t : ls.value().lanes)
+                    if (t.number == part.lanes[0].first && t.range && !t.extra)
+                        caps[part.number - 1] = Cap{t.range->first, t.range->second, std::nullopt};
+            }
+        }
+        out.laneManifestVersion = std::string(exporter::kLayoutSchema) + "/" + std::to_string(exporter::kLayoutVersion);
+        out.kitRevision = o.layout->name;
+    }
+    if (o.lanes) {
+        for (const auto& c : o.lanes->lanes) {
+            int li = info.laneIndex(c.lane);
+            if (li < 0) {
+                auto r = findLane(score, c.lane);
+                if (!r.ok()) {
+                    out.findings.push_back(finding(doc, 0, Phase::Check, "chart.lane.unresolved", Severity::Warning,
+                                                   "lane manifest: " + r.error().code + ": " + r.error().message));
+                    continue;
+                }
+                li = static_cast<int>(r.value());
+            }
+            caps[static_cast<std::size_t>(li)] = Cap{c.low, c.high, c.articulations};
+        }
+        out.laneManifestVersion = o.lanes->version;
+        out.kitRevision = o.lanes->kitRevision;
+    }
+    rangeAndArticulation(doc, song, caps, out);
 }
 
 }  // namespace
@@ -116,7 +164,7 @@ ChartCheck checkChart(std::string_view text, Dialect dialect, const CheckOptions
         if (built.ok()) song = std::move(built).take();
         else out.findings.push_back(finding(doc, 0, Phase::Expand, built.error().code, Severity::Error, built.error().message));
     }
-    if (options.lanes) laneChecks(doc, song ? &*song : nullptr, *options.lanes, out);
+    if (song && (options.lanes || options.layout)) laneChecks(doc, *song, options, out);
     for (const auto& f : out.findings) {
         if (f.severity == Severity::Error) ++out.errors;
         else if (f.severity == Severity::Warning) ++out.warnings;
@@ -184,6 +232,35 @@ Json checkJson(const ChartCheck& c) {
     s["finished"] = c.summary.finished;
     j["summary"] = std::move(s);
     return j;
+}
+
+Result<LaneManifest> laneManifestFromJson(const Json& j) {
+    using R = Result<LaneManifest>;
+    if (!j.isObject() || !j["lanes"].isArray()) return R::fail("chart.check.lanes", "a lane manifest is an object with a lanes array");
+    LaneManifest m;
+    m.version = j["version"].isString() ? j["version"].asString() : std::string("mg.lane-manifest/1");
+    m.kitRevision = j["kit_revision"].asString();
+    if (j["lanes"].size() > 64) return R::fail("chart.check.lanes", "at most 64 lanes");
+    for (const auto& l : j["lanes"].asArray()) {
+        if (!l.isObject() || !l["lane"].isString() || l["lane"].asString().empty())
+            return R::fail("chart.check.lanes", "each lane names its lane (a lane code, a track name or id:<n>)");
+        LaneCapability c;
+        c.lane = l["lane"].asString();
+        for (const char* k : {"low", "high"}) {
+            if (!l.contains(k)) continue;
+            if (!l[k].isInt() || l[k].asInt() < 0 || l[k].asInt() > 127) return R::fail("chart.check.lanes", std::string(k) + " is a MIDI pitch 0..127");
+            (std::string(k) == "low" ? c.low : c.high) = static_cast<int>(l[k].asInt());
+        }
+        if (c.low && c.high && *c.low > *c.high) return R::fail("chart.check.lanes", "low is above high for lane " + c.lane);
+        if (l.contains("articulations")) {
+            if (!l["articulations"].isArray()) return R::fail("chart.check.lanes", "articulations is a list of voices");
+            std::vector<std::string> a;
+            for (const auto& x : l["articulations"].asArray()) a.push_back(x.asString());
+            c.articulations = std::move(a);
+        }
+        m.lanes.push_back(std::move(c));
+    }
+    return m;
 }
 
 // ---------------- corpus ----------------

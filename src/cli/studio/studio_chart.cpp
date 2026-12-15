@@ -10,11 +10,13 @@
 // object as the MCP tool chart.check; `studio chart check-corpus <manifest.tsv>... --out <table.tsv>` checks the raw reply
 // and the effective source of every manifest row apart (specs/3593-mg-3593-chart-check/).
 // Registered by addChartCommands (studio_core.h, studio_commands.cpp).
+#include <optional>
 #include <string>
 
 #include "studio_core.h"
 
 #include "midigenesis/analysis/corpus.h"
+#include "midigenesis/core/daw_layout.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/midi/smf_canon.h"
@@ -191,7 +193,30 @@ Result<Json> cmdCheck(Invocation& inv) {
     if (auto e = holdout(path)) return R(*e);
     auto text = readText(path, 64u * 1024u * 1024u);
     if (!text.ok()) return R::fail("studio.io.chart", "cannot read the chart: " + text.error().message);
-    return chart::checkJson(chart::checkChart(text.value(), *dialect));
+    chart::CheckOptions opt;  // the lane hook (FR-004): --lanes (the MCP lanes shape) and --layout (a DAW lane layout)
+    std::optional<chart::LaneManifest> manifest;
+    std::optional<exporter::LaneLayout> layout;
+    for (const char* key : {"lanes", "layout"}) {
+        if (!inv.params[key].isString()) continue;
+        const std::string file = inv.params[key].asString();
+        if (auto e = holdout(file)) return R(*e);
+        auto bytes = readText(file, 1u << 20);
+        if (!bytes.ok()) return R::fail("studio.io.chart", std::string("cannot read --") + key + ": " + bytes.error().message);
+        auto j = Json::parse(bytes.value());
+        if (!j.ok()) return R::fail("studio.parse.chart", std::string("--") + key + " is not JSON");
+        if (std::string(key) == "lanes") {
+            auto m = chart::laneManifestFromJson(j.value());
+            if (!m.ok()) return R::fail("studio.parse.chart", m.error().code + ": " + m.error().message);
+            manifest = std::move(m).take();
+            opt.lanes = &*manifest;
+        } else {
+            auto l = exporter::layoutFromJson(j.value());
+            if (!l.ok()) return R::fail("studio.parse.chart", l.error().code + ": " + l.error().message);
+            layout = std::move(l).take();
+            opt.layout = &*layout;
+        }
+    }
+    return chart::checkJson(chart::checkChart(text.value(), *dialect, opt));
 }
 
 Result<Json> cmdCheckCorpus(Invocation& inv) {
@@ -235,7 +260,9 @@ CatalogInfo checkCatalog() {
     CatalogInfo c;
     c.params = schemaOf(R"json({"type": "object", "additionalProperties": false, "properties": {
         "args": {"type": "array", "minItems": 1, "maxItems": 1, "items": {"type": "string", "minLength": 1, "maxLength": 4096}, "description": "the MG Chart text file"},
-        "dialect": {"type": "string", "enum": ["industrial", "funk"], "description": "required: the chart dialect"}}})json");
+        "dialect": {"type": "string", "enum": ["industrial", "funk"], "description": "required: the chart dialect"},
+        "lanes": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "a lane manifest JSON file: kit_revision and lanes (lane code, track name or id:<n>; low, high, articulations)"},
+        "layout": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "a DAW lane layout file (mg.daw_layout); its lane ranges reach the chart's lanes through the lane export"}}})json");
     c.output = schemaOf(R"json({"type": "object", "required": ["schema", "rules", "timing", "dialect", "accepted", "counts", "range", "findings", "findings_total", "summary"], "properties": {
         "schema": {"type": "string", "enum": ["mg.chart.check/1"]}, "rules": {"type": "string"}, "timing": {"type": "string"},
         "dialect": {"type": "string", "enum": ["industrial", "funk"]}, "accepted": {"type": "boolean"}, "counts": {"type": "object"},

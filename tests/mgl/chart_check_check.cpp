@@ -26,8 +26,10 @@
 #include <vector>
 
 #include "midigenesis/ai/structured.h"
+#include "midigenesis/core/daw_layout.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/mcp/role_tools.h"
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mgl/chart.h"
 #include "midigenesis/mgl/chart_check.h"
@@ -462,6 +464,77 @@ int caseCore(const fs::path& fix) {
         CK(art > 0 && arts.range == "unassessed");
     }
 
+    // MG-3591 wiring: lane references by id:<n> (findLane on the chart's score), unresolved references, a DAW lane layout
+    {
+        auto built = compileChart(funk, Dialect::Funk);
+        CK(built.ok());
+        const Composition score = toComposition(built.value().song, built.value().doc);
+        const LaneInfo* bass = dialectInfo(Dialect::Funk).lane("BASS");
+        CK(bass);
+        std::string bassId;
+        for (const auto& t : score.tracks)
+            if (t.name == bass->trackName) bassId = "id:" + std::to_string(t.id);
+        CK(!bassId.empty());
+        Json mj = Json::object();
+        mj["kit_revision"] = "synthetic-ids";
+        Json lanes = Json::array();
+        Json one = Json::object();
+        one["lane"] = bassId;
+        one["low"] = 60;
+        one["high"] = 72;
+        lanes.push(one);
+        Json bad = Json::object();
+        bad["lane"] = "no such lane";
+        lanes.push(bad);
+        mj["lanes"] = lanes;
+        auto m = laneManifestFromJson(mj);
+        CK(m.ok());
+        CheckOptions o;
+        o.lanes = &m.value();
+        const ChartCheck c = checkChart(funk, Dialect::Funk, o);
+        int range = 0, unresolved = 0;
+        for (const auto& f : c.findings) {
+            range += f.code == "chart.lane.out_of_range";
+            unresolved += f.code == "chart.lane.unresolved" && f.severity == Severity::Warning;
+        }
+        CK(range > 0 && unresolved == 1 && c.range == "partial");
+        // the MCP surface takes the same lanes and gives the same result
+        static const mcp::ToolRegistry registry = mcp::builtinRegistry();
+        mcp::ToolContext ctx;
+        Json a = Json::object();
+        a["source"] = Json(funk);
+        a["dialect"] = Json("funk");
+        a["kit_revision"] = Json("synthetic-ids");
+        a["lanes"] = lanes;
+        const auto viaMcp = registry.call("chart.check", a, ctx);
+        CK(viaMcp && !viaMcp->isError && viaMcp->structured.dump() == checkJson(c).dump());
+        Json low = Json::object();
+        low["lane"] = "BASS";
+        low["low"] = 80;
+        low["high"] = 70;
+        Json badLanes = Json::array();
+        badLanes.push(low);
+        mj["lanes"] = badLanes;
+        CK(!laneManifestFromJson(mj).ok());
+
+        exporter::LaneLayout layout;
+        layout.name = "synthetic-layout";
+        layout.title = "Synthetic";
+        exporter::Lane l;
+        l.number = 1;
+        l.name = "Bass";
+        l.words = {"bass"};
+        l.range = std::pair<int, int>{60, 72};
+        layout.lanes.push_back(l);
+        CheckOptions lo;
+        lo.layout = &layout;
+        const ChartCheck viaLayout = checkChart(funk, Dialect::Funk, lo);
+        int layoutRange = 0;
+        for (const auto& f : viaLayout.findings) layoutRange += f.code == "chart.lane.out_of_range";
+        std::printf("chart_check_check: layout range findings %d, range %s, kit %s\n", layoutRange, viaLayout.range.c_str(), viaLayout.kitRevision.c_str());
+        CK(layoutRange > 0 && viaLayout.kitRevision == "synthetic-layout");
+    }
+
     // Corpus check table on a temporary manifest of the two fixtures
     {
         const auto tmp = fs::temp_directory_path() / ("mg-chart-check-" + sha256Hex(fix.string()).substr(0, 12));
@@ -527,7 +600,11 @@ int caseMcp(const fs::path& fix) {
         const mcp::ToolRegistry reg = mcp::builtinRegistry();
         const mcp::ToolSpec* spec = reg.find("chart.check");
         CK(spec && spec->sideEffect == mcp::SideEffect::ReadOnly);
-        const auto rep = ai::checkProviderSchema(spec->inputSchema);
+        // as a role would bind it: the strict projection with both optional lane inputs (mcp/role_tools.h)
+        const auto projected = mcp::strictProjection(spec->inputSchema, {"kit_revision", "lanes"});
+        CK(projected.ok());
+        const auto rep = ai::checkProviderSchema(projected.value());
+        for (const auto& pr : rep.problems) std::printf("chart_check_check: provider schema %s\n", pr.c_str());
         CK(rep.ok);
     }
     bool err = false;
