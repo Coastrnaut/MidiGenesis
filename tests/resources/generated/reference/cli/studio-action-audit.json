@@ -1777,6 +1777,12 @@
     },
     {
       "coverage": "studio",
+      "matched": "chart.analyze",
+      "tool": "chart.analyze",
+      "value": "chart analyze"
+    },
+    {
+      "coverage": "studio",
       "matched": "chart.check",
       "tool": "chart.check",
       "value": "chart check"

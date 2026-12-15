@@ -1,6 +1,6 @@
 # MG-964 (T012): governance.r6_cli_reference_complete|deterministic on the catalog page target (MG-916,
 # `mg_core_tests r6_studio_catalog_check cli_reference <cli.md> [--write]`), which replaced `evidence.py cli-reference`.
-#   complete:      the committed docs/lab/engineering/rounds/round6/evidence-release/cli.md is a fresh rendering, and a
+#   complete:      the committed tests/resources/generated/reference/cli/cli-reference.md is a fresh rendering, and a
 #                  planted copy with one command section removed is reported stale (else no OK line);
 #   deterministic: two --write renderings into WORK are byte-identical.
 # Offline, 0 USD; reads the repository, writes only WORK.
@@ -13,7 +13,7 @@ foreach(v TESTS_EXE ROOT WORK MODE)
 endforeach()
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}")
-set(CLI "${ROOT}/docs/lab/engineering/rounds/round6/evidence-release/cli.md")
+set(CLI "${ROOT}/tests/resources/generated/reference/cli/cli-reference.md")
 function(catalog out_rc out_text)
     execute_process(COMMAND "${TESTS_EXE}" r6_studio_catalog_check cli_reference ${ARGN} RESULT_VARIABLE rc
                     OUTPUT_VARIABLE o ERROR_VARIABLE e TIMEOUT 300)

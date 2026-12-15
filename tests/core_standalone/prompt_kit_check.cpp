@@ -108,6 +108,8 @@ MG_TEST_MAIN(prompt_kit_check) {
         for (const auto& e : cat) {
             PK_CHECK(seen.insert({e.id, e.version}).second);
             PK_CHECK(!e.purpose.empty() && !e.labSource.empty() && !e.text.empty());
+            if (contains(e.labSource, "docs/lab/prompt-kit/"))
+                PK_CHECK(e.labSource.starts_with("90c2e89a08d7945bcba692b70bf5f1eff6b5137e:docs/lab/prompt-kit/"));
             PK_CHECK(e.hash().size() == 64);
             // project-authored texts only: no URLs, user paths or key-shaped text
             PK_CHECK(!contains(e.text, "http://") && !contains(e.text, "https://") && !contains(e.text, "C:\\") && !contains(e.text, "sk-ant-"));
@@ -129,7 +131,7 @@ MG_TEST_MAIN(prompt_kit_check) {
         PK_CHECK(pinsMatch);
         PK_CHECK(findPrompt("plan.system")->version == 3);  // newest (MG-628 v3; the planner default stays 2)
         PK_CHECK(findPrompt("plan.system", 1)->labSource == "MG-593");
-        PK_CHECK(contains(findPrompt("plan.system", 2)->labSource, "docs/lab/prompt-kit/04-s1-mgl-plan.md"));
+        PK_CHECK(findPrompt("plan.system", 2)->labSource == "90c2e89a08d7945bcba692b70bf5f1eff6b5137e:docs/lab/prompt-kit/04-s1-mgl-plan.md");
         PK_CHECK(findPrompt("nope") == nullptr && findPrompt("plan.system", 9) == nullptr);
         // MG-1018 (refactor group F07-AC03): the strict lookup refuses an unknown id or version with orch.prompt.unknown, no text.
         {

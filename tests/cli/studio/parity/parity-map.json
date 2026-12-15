@@ -156,6 +156,17 @@
       ],
       "golden": true
     },
+    "chart analyze": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_chart.cpp",
+          "calls": [
+            "chart::analyzeChart("
+          ]
+        }
+      ]
+    },
     "chart check": {
       "kind": "cli_only",
       "cli": [

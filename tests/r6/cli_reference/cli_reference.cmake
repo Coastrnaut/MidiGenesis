@@ -1,5 +1,5 @@
 # MG-754: the evidence pack's generated studio CLI reference
-# (docs/lab/engineering/rounds/round6/evidence-release/cli.md). MG-964: `evidence.py cli-reference` was replaced by the
+# (tests/resources/generated/reference/cli/cli-reference.md). MG-964: `evidence.py cli-reference` was replaced by the
 # catalog page target (MG-916, `mg_core_tests r6_studio_catalog_check cli_reference <cli.md> [--write]`); the two tests
 # keep their names and run cli_reference_check.cmake over it (complete adds a planted page missing one command).
 # Included by tests/r6/experiments.cmake (CMAKE_CURRENT_SOURCE_DIR is tests/). Offline, 0 USD.

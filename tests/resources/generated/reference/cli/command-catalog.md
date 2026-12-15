@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../../../docs/cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 158
+Catalog version: mg.studio.catalog/1 minor 157
 
-Commands: 158. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 157. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -19311,6 +19311,198 @@ Output schema (`result`):
 }
 ```
 
+## studio chart analyze
+
+inspect an MG Chart score with explicit weights and optional comparison charts
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio chart analyze {outdir}/none.txt --json` -> exit 2: missing dialect and weights
+- `studio chart analyze {outdir}/none.txt --dialect funk --weights rock --json` -> exit 3: missing input
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "MG Chart text file",
+      "items": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 1,
+      "minItems": 1,
+      "type": "array"
+    },
+    "dialect": {
+      "description": "required chart dialect",
+      "enum": [
+        "industrial",
+        "funk"
+      ],
+      "type": "string"
+    },
+    "loop_bars": {
+      "description": "declared harmony loop in bars",
+      "maximum": 4096,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "references": {
+      "description": "JSON array of approved inline comparison charts",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "weights": {
+      "description": "required explicit composite profile",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "composite": {
+      "properties": {
+        "basis": {
+          "type": "string"
+        },
+        "excluded": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "name": {
+          "enum": [
+            "C_W"
+          ],
+          "type": "string"
+        },
+        "weights": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "diagnostics": {
+      "type": "integer"
+    },
+    "dialect": {
+      "enum": [
+        "industrial",
+        "funk"
+      ],
+      "type": "string"
+    },
+    "interpretation": {
+      "type": "string"
+    },
+    "key_estimate": {
+      "properties": {
+        "scale": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "leads": {
+      "items": {
+        "properties": {
+          "lane": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "likeness": {
+      "properties": {
+        "references": {
+          "items": {
+            "properties": {
+              "id": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "loop_bars": {
+      "type": "object"
+    },
+    "metrics": {
+      "type": "object"
+    },
+    "patterns": {
+      "items": {
+        "properties": {
+          "pattern": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "enum": [
+        "mg.chart.analysis/1"
+      ],
+      "type": "string"
+    },
+    "sections": {
+      "items": {
+        "properties": {
+          "section": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema",
+    "dialect",
+    "interpretation",
+    "diagnostics",
+    "likeness",
+    "key_estimate",
+    "leads",
+    "metrics",
+    "composite",
+    "sections",
+    "loop_bars",
+    "patterns"
+  ],
+  "type": "object"
+}
+```
+
 ## studio chart from-score
 
 the addressed version's kept MG Chart text, unchanged or with an exact note and control delta proved against the score, or a refusal naming the first mismatch; read only; the same result as the MCP tool chart.from_score
@@ -19437,198 +19629,6 @@ Output schema (`result`):
     "locks",
     "other_changes",
     "counts"
-  ],
-  "type": "object"
-}
-```
-
-## studio chart patch
-
-stage one pattern or section block patch of the song's kept MG Chart source as a kept candidate, checked against its base, block, scope and fields; never applies; the same result as the MCP tool chart.patch
-
-- Side effect: propose
-- Needs: consent no, budget no, base revision required, persistent project yes
-- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 7 (refused)
-- Outcomes (`result.outcome`): none (no verdict field)
-
-Examples:
-
-- `studio chart patch --project {project} --json` -> exit 2: without --patch is studio.usage.chart
-- `studio chart patch --patch {outdir}/none.json --project {project} --json` -> exit 3: a missing patch file is studio.io.chart
-
-Parameter schema:
-
-```json
-{
-  "additionalProperties": false,
-  "properties": {
-    "branch": {
-      "description": "the branch (default: the patch's branch, else main)",
-      "maxLength": 200,
-      "minLength": 1,
-      "type": "string"
-    },
-    "patch": {
-      "description": "required: the patch JSON file: branch?, base_revision, source_sha256, block {kind PAT|SECTION, name}, old_block_sha256, new_block, scope {lanes, begin, end, placement?, iteration?}, fields",
-      "maxLength": 4096,
-      "minLength": 1,
-      "type": "string"
-    }
-  },
-  "type": "object"
-}
-```
-
-Output schema (`result`):
-
-```json
-{
-  "properties": {
-    "block": {
-      "items": {
-        "type": "object"
-      },
-      "type": "array"
-    },
-    "candidate": {
-      "description": "the kept candidate id; empty when none is kept",
-      "type": "string"
-    },
-    "changes": {
-      "type": "object"
-    },
-    "check": {
-      "type": "object"
-    },
-    "preview": {
-      "type": "object"
-    },
-    "refusals": {
-      "items": {
-        "type": "object"
-      },
-      "type": "array"
-    },
-    "schema": {
-      "enum": [
-        "mg.chart.patch/1"
-      ],
-      "type": "string"
-    },
-    "scope": {
-      "type": "object"
-    },
-    "verdict": {
-      "enum": [
-        "staged",
-        "refused"
-      ],
-      "type": "string"
-    }
-  },
-  "required": [
-    "schema",
-    "verdict",
-    "refusals",
-    "candidate",
-    "block",
-    "scope",
-    "check",
-    "changes",
-    "preview"
-  ],
-  "type": "object"
-}
-```
-
-## studio chart repair
-
-repair the chart check errors of the song's kept MG Chart source over captured replies only (no provider): at most 2 attempts, one block per reply, the last valid candidate kept; never applies
-
-- Side effect: propose
-- Needs: consent no, budget no, base revision optional, persistent project yes
-- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 7 (refused)
-- Outcomes (`result.outcome`): `repaired`, `attempts_used`, `no_progress`, `cancelled`, `uncertain`, `failed`, `nothing_to_repair`, `refused`
-
-Examples:
-
-- `studio chart repair --project {project} --json` -> exit 2: without --replies is studio.usage.chart
-- `studio chart repair --replies {outdir}/none.json --project {project} --json` -> exit 3: a missing replies file is studio.io.chart
-
-Parameter schema:
-
-```json
-{
-  "additionalProperties": false,
-  "properties": {
-    "branch": {
-      "description": "the branch (default main)",
-      "maxLength": 200,
-      "minLength": 1,
-      "type": "string"
-    },
-    "replies": {
-      "description": "required: captured replies {\"replies\": [{\"status\": ok|uncertain|failed|cancelled, \"text\"}]}, used in order; no provider is called",
-      "maxLength": 4096,
-      "minLength": 1,
-      "type": "string"
-    }
-  },
-  "type": "object"
-}
-```
-
-Output schema (`result`):
-
-```json
-{
-  "properties": {
-    "attempts": {
-      "items": {
-        "type": "object"
-      },
-      "type": "array"
-    },
-    "candidate": {
-      "description": "the kept candidate id; empty when none is kept",
-      "type": "string"
-    },
-    "errors": {
-      "type": "object"
-    },
-    "outcome": {
-      "enum": [
-        "repaired",
-        "attempts_used",
-        "no_progress",
-        "cancelled",
-        "uncertain",
-        "failed",
-        "nothing_to_repair",
-        "refused"
-      ],
-      "type": "string"
-    },
-    "refusals": {
-      "items": {
-        "type": "object"
-      },
-      "type": "array"
-    },
-    "schema": {
-      "enum": [
-        "mg.chart.repair/1"
-      ],
-      "type": "string"
-    }
-  },
-  "required": [
-    "schema",
-    "outcome",
-    "attempts",
-    "candidate",
-    "refusals",
-    "errors"
   ],
   "type": "object"
 }

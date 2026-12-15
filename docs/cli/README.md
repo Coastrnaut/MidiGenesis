@@ -16,6 +16,31 @@ a model.
 
 The MCP servers `midigenesis_mcp` and `midigenesis_ws_mcp` are described in the [MCP page](../mcp/README.md).
 
+## Inspect a chart
+
+Run `midigenesis_ws studio chart analyze my.mgchart --dialect funk --weights rock --json`.
+Choose `industrial` or `funk` to match the source. The weights name a separate
+analysis profile. The example explicitly selects rock weights for comparison.
+Use the same profile across the charts you compare.
+
+The command expands the text in memory. Check `diagnostics` first and use
+`studio chart check` to locate problems. The C_W composite reports its profile,
+coverage and excluded metrics. An unknown observation has insufficient evidence.
+A score with no sounding notes is refused.
+
+Each lead has its own row. Industrial uses the lanes `GTS`, `LEAD` and `LEAD2`. Funk uses
+`GTS`, `SOLO` and `LEAD`. A single triad and no steps across four or more onsets
+suggest a possible broken chord. Repetition alone gives no step estimate.
+Add `--loop-bars 4` to compare used pattern lengths with a declared four-bar
+harmony loop. Different lengths can still align when one divides the other.
+
+For likeness, `--references chosen.json` takes an array of up to eight
+objects with `id`, `dialect`, `source` (inline chart text) and `provenance`
+(`original` or `approved:` followed by the reason). Overlap describes only the
+chosen references. The read-only MCP tool `chart.analyze` takes the same array
+inline and uses `loop_bars`. These observations cannot establish quality or
+originality and never change the project.
+
 ## `midigenesis` commands
 
 Run `midigenesis` with no arguments (or `midigenesis --help`) for the full usage text. Commands that read a `.mid` file also read a
@@ -496,6 +521,7 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio chart manifest` | write the MG Chart corpus manifest of one dialect from its delivered song folders and the factory's reply folders | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-manifest) |
 | `studio chart corpus` | run MG Chart parity over one or more corpus manifests and report the raw first pass separately; outcome match or mismatch | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-corpus) |
 | `studio proof-d record` | build the proof D live record from a project's Claude Code call records and the proof budget (hashes only); outcome ok, mismatch or over_cap | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-proof-d-record) |
+| `studio chart analyze` | inspect an MG Chart score with explicit weights and optional comparison charts | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-analyze) |
 | `studio chart check` | check one MG Chart text: every located problem with a stable code, severity and phase, and accepted (no error); the same result as the MCP tool chart.check | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-check) |
 | `studio chart from-score` | the addressed version's kept MG Chart text, unchanged or with an exact note and control delta proved against the score, or a refusal naming the first mismatch; read only; the same result as the MCP tool chart.from_score | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-from-score) |
 | `studio chart format` | preview the canonical form of one MG Chart text as a diff only: named variants and whitespace normalisations proved to expand to the same score, changes to the music as proposals; the same result as the MCP tool chart.format_preview | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-format) |

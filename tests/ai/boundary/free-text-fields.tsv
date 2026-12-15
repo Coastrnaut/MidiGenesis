@@ -92,6 +92,11 @@ schema	mcp:candidate.create:in/transaction	data-only	mcp-args	-
 schema	mcp:candidate.discard:in/candidate_id	data-only	mcp-args	-
 schema	mcp:candidate.discard:in/session_id	data-only	mcp-args	-
 schema	mcp:candidate.list:in/session_id	data-only	mcp-args	-
+schema	mcp:chart.analyze:in/references/*/id	data-only	mcp-args	-
+schema	mcp:chart.analyze:in/references/*/provenance	data-only	mcp-args	-
+schema	mcp:chart.analyze:in/references/*/source	data-only	mcp-args	-
+schema	mcp:chart.analyze:in/source	data-only	mcp-args	-
+schema	mcp:chart.analyze:in/weights	data-only	mcp-args	-
 schema	mcp:chart.check:in/kit_revision	data-only	mcp-args	-
 schema	mcp:chart.check:in/lanes/*/lane	data-only	mcp-args	-
 schema	mcp:chart.check:in/source	data-only	mcp-args	-
@@ -448,6 +453,15 @@ tool-result	mcp:candidate.list:out/candidates/*/base_revision	data-only	mcp-resu
 tool-result	mcp:candidate.list:out/candidates/*/candidate_id	data-only	mcp-results	-
 tool-result	mcp:candidate.list:out/candidates/*/project_id	data-only	mcp-results	-
 tool-result	mcp:candidate.list:out/candidates/*/revision	data-only	mcp-results	-
+tool-result	mcp:chart.analyze:out/composite/basis	data-only	mcp-results	-
+tool-result	mcp:chart.analyze:out/composite/excluded/*	data-only	mcp-results	-
+tool-result	mcp:chart.analyze:out/composite/weights	data-only	mcp-results	-
+tool-result	mcp:chart.analyze:out/interpretation	data-only	mcp-results	-
+tool-result	mcp:chart.analyze:out/key_estimate/scale	data-only	mcp-results	-
+tool-result	mcp:chart.analyze:out/leads/*/lane	data-only	mcp-results	-
+tool-result	mcp:chart.analyze:out/likeness/references/*/id	data-only	mcp-results	-
+tool-result	mcp:chart.analyze:out/patterns/*/pattern	data-only	mcp-results	-
+tool-result	mcp:chart.analyze:out/sections/*/section	data-only	mcp-results	-
 tool-result	mcp:chart.check:out/findings/*/code	data-only	mcp-results	-
 tool-result	mcp:chart.check:out/findings/*/excerpt	data-only	mcp-results	-
 tool-result	mcp:chart.check:out/findings/*/message	data-only	mcp-results	-

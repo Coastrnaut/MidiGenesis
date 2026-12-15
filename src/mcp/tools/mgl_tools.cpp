@@ -12,6 +12,7 @@
 #include "tool_support.h"
 #include "midigenesis/mgl/chart_check.h"
 #include "midigenesis/mgl/chart_format.h"
+#include "midigenesis/analysis/chart_analysis.h"
 #include "midigenesis/mgl/diagnostic.h"
 #include "midigenesis/mgl/diagnostic_registry.h"
 #include "midigenesis/mgl/editor.h"
@@ -690,6 +691,34 @@ void registerMglTools(ToolRegistry& r) {
     fp.sideEffect = SideEffect::ReadOnly;
     fp.handler = runChartFormatPreview;
     addBuiltin(r, std::move(fp));
+    ToolSpec inspect;
+    inspect.name = "chart.analyze";
+    inspect.title = "Analyze MG Chart text";
+    inspect.description = "Reports score observations, lead lanes, sections and a named weighted composite. "
+                          "Optional references are supplied inline. No file access or edits. Unknown values are explicit.";
+    inspect.inputSchema = Json::parse(R"js({"type":"object","additionalProperties":false,"required":["source","dialect","weights"],
+      "properties":{"source":{"type":"string","minLength":1,"maxLength":262144,"description":"MG Chart text"},
+      "dialect":{"type":"string","enum":["industrial","funk"],"maxLength":10,"description":"chart dialect"},
+      "weights":{"type":"string","minLength":1,"maxLength":128,"description":"explicit composite profile"},
+      "loop_bars":{"type":"integer","minimum":1,"maximum":4096,"description":"declared harmony loop in bars"},
+      "references":{"type":"array","maxItems":8,"description":"chosen comparison charts",
+      "items":{"type":"object","additionalProperties":false,"required":["id","source","dialect","provenance"],"properties":{
+      "id":{"type":"string","minLength":1,"maxLength":80},"source":{"type":"string","minLength":1,"maxLength":262144},
+      "dialect":{"type":"string","enum":["industrial","funk"],"maxLength":10},
+      "provenance":{"type":"string","minLength":1,"maxLength":128,"description":"original or approved: with a reason"}}}}}})js").value();
+    inspect.outputSchema = chart::analysisOutputSchema();
+    inspect.capabilities = {"mgl.read"};
+    inspect.sideEffect = SideEffect::ReadOnly;
+    inspect.handler = [](const Json& args, ToolContext&) {
+        const auto dialect = chart::dialectFromName(args["dialect"].asString());
+        if (!dialect) return errorOutcome("chart.analysis.dialect: unknown dialect", "/dialect");
+        auto result = chart::analyzeChart(args["source"].asString(), *dialect, args);
+        if (!result.ok()) return errorOutcome(result.error().code + ": " + result.error().message, "/");
+        ToolOutcome out;
+        out.structured = std::move(result).take();
+        return out;
+    };
+    addBuiltin(r, std::move(inspect));
 
     ToolSpec fs;  // MG-3595 (design v2 F8 minimum)
     fs.name = "chart.from_score";

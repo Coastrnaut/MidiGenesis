@@ -130,7 +130,8 @@ set(MG_GATE_FULL_TESTS
 
 # --- gate: governance.* and docs.* product guards (exact names; every other governance/docs name is refused) ---
 set(MG_GATE_GOVERNANCE
-    accessibility_claims accessibility_claims_negative accessibility_review accessibility_review_negative
+    accessibility_claims accessibility_claims_negative accessibility_review accessibility_review_negative frozen_files
+    frozen_files_selftest
     architecture architecture_negative cli_auth cli_auth_selftest edit_paths edit_paths_negative
     evaluation_protocol evaluation_protocol_negative generated_staleness_labels handoff handoff_negative
     ia_catalogue ia_catalogue_negative keyboard_journey keyboard_journey_negative msvc_flags_guard
