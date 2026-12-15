@@ -35,8 +35,8 @@ int stepMg182() {
     namespace mcp = mg::mcp;
     CHECK(mcp::supportedRevisions().size() == 2);
     CHECK(mcp::supportedRevisions()[0] == "2026-07-28" && mcp::supportedRevisions()[1] == "2025-11-25");
-    // RP-186: the research record moved to docs/lab/reference/mcp/protocol.md; the public docs/mcp/README.md mirrors the line.
-    CHECK(mgtest::documentedRevisions(mgtest::readText(std::string(MG_DOCS_DIR) + "/lab/reference/mcp/protocol.md")) ==
+    // The research record is folded into docs/mcp/README.md (its "Reference:" part); the page's own line mirrors it.
+    CHECK(mgtest::documentedRevisions(mgtest::readText(std::string(MG_DOCS_DIR) + "/mcp/README.md"), mgtest::kProtocolRecord) ==
           mcp::supportedRevisions());
     CHECK(mgtest::documentedRevisions(mgtest::readText(std::string(MG_DOCS_DIR) + "/mcp/README.md")) == mcp::supportedRevisions());
     auto fx = mg::Json::parse(mgtest::readText(std::string(MG_FIXTURE_DIR) + "/mcp/version_cases.json"));
@@ -477,7 +477,7 @@ int stepMg200() {
 // MG-201: the end-to-end document separates scripted-protocol evidence from real-client evidence, and the real-client file is
 // unchanged (CR-insensitive SHA-256 recorded in the document).
 int stepMg201() {
-    const std::string doc = mgtest::readText(std::string(MG_DOCS_DIR) + "/lab/reference/mcp/host-configuration.md");
+    const std::string doc = mgtest::readText(std::string(MG_DOCS_DIR) + "/mcp/README.md");  // host configuration reference part
     CHECK(!doc.empty());
     for (const char* needle : {"mcp.end_to_end", "automated-session/transcript.json", "real-client-session/claude-code-session.json",
                                "Claude Code 2.1.312", "documented only"})

@@ -41,7 +41,7 @@ the keyboard alone.
 The status bar always shows the connection in words (for example **AI: offline** or **AI: connected, <provider>,
 <model>**). When a provider fails, the studio says why, continues offline and offers **Retry**, which checks the same
 provider once and never resends the failed request. More detail:
-[provider operations](../lab/reference/guides/provider-operations.md).
+[provider operations](#reference-provider-operations-budgets-resilience-local-servers-privacy-and-audit).
 
 ## Local or cloud
 
@@ -77,7 +77,7 @@ the proposed changes with their roles, footprints and status, role findings, bud
 "Use the selected provider" is off unless you tick it; the session then runs on the native algorithms. With it ticked,
 an approved local endpoint is used directly and Claude only after you allow it in the consent dialog; if you do not,
 nothing is sent. Provider calls are limited by the session call budget. More detail:
-[composer session panel](../lab/reference/guides/tutorial.md#composer-session-panel-mg-221).
+[composer session panel](quickstart.md#composer-session-panel-mg-221).
 
 ## Modes
 
@@ -187,7 +187,7 @@ ordered track list, each track on its own branch. `midigenesis_ws album` command
 them by an energy arc, check and measure the album and export it. Claude Code can run the offline stages over MCP.
 
 The full walkthrough, with every command, is in
-[making a full song and an album](../lab/reference/guides/song-and-album.md).
+[making a full song and an album](#reference-making-a-full-song-and-an-album-mg-640).
 
 ## Limitations
 
@@ -195,3 +195,1403 @@ The full walkthrough, with every command, is in
 - What a provider or a local server keeps is outside MidiGenesis's control; see
   [privacy and security](privacy-security.md).
 - Mock providers used in tests are labelled "protocol test, not a real model" and never count as model results.
+
+## Reference: AI composer guide (MG-575)
+
+**Start here (MG-604).** For your first song, follow the AI-first steps of the
+[quickstart](quickstart.md#the-ai-first-path) (open, Compose with AI, accept, connect, brief, plan, generate, approve,
+edit, review, export); this guide explains the same path in depth and does not repeat those steps.
+
+MidiGenesis composes fully offline with its own native algorithms. You can also let some composer roles ask a model:
+a local model server on this computer (for example LM Studio with a Qwen model) or Claude over the internet. This
+guide explains what changes when you do that: who receives what, when you are asked, what it costs, what agents may
+do in each mode, and exactly what is saved if the work is interrupted.
+
+Since the owner amendment of 2026-12-01 (MG-585) the studio offers AI generation first and falls back to offline. You
+are offered AI as the recommended way to compose and offline right next to it; nothing is contacted until you accept,
+consent for a cloud provider is still recorded first, and the offline fallback is always announced with its reason. There
+is no automatic switch from one provider to another, and a request whose outcome is uncertain is never resent by itself.
+
+**Start screen (MG-586).** When the studio starts with no song open, a start screen offers **Compose with AI
+(recommended)**, **Compose offline** and **Open recent** (up to 8 songs), with the connection state in words. Compose with
+AI starts the AI connection flow; until a connection flow is installed it says that no AI provider is set up and keeps
+Compose offline one key away (Alt+O). Choosing offline is announced and remembered for you (`ai/onlineOffer/choice`);
+**Don't show this again** (`ui/startScreen/dontShowAgain`) skips the screen on later starts, and File > Start screen...
+brings it back. Escape closes it without choosing anything. Every choice works with the keyboard alone.
+
+For the full reference of every provider layer, see [provider operations](#reference-provider-operations-budgets-resilience-local-servers-privacy-and-audit). For what each
+provider says it keeps, see the [provider privacy notice](privacy-security.md#reference-provider-privacy-notice).
+
+### Local or cloud
+
+| | Offline (native algorithms) | Local server on this computer | Claude (Anthropic API) | Approved server on another computer |
+|---|---|---|---|---|
+| **Where requests go** | Nowhere. No request exists. | The server at a loopback address on this computer, for example `http://127.0.0.1:1234`. | `https://api.anthropic.com`, over the internet. | The HTTPS host you added to the allowlist. |
+| **Asked first** | Never needed. | Not by default, because the request does not leave the computer. Tick **Ask before contacting model servers on this computer** in the Models panel (*AI providers > Setup*) to be asked every time. | Always, for that destination and model, before the first request. | Always, for that destination and model. |
+| **Money** | None. | None charged by MidiGenesis or the server. Requests and tokens are still counted against your budget limits. | Billed by Anthropic to your account. MidiGenesis estimates cost only from prices you enter; without a price the cost is shown as unknown, never as zero. | Whatever that server's operator charges. MidiGenesis does not know. |
+| **Kept by the receiver** | Nothing is sent. | Whatever the server's own settings keep, on this computer. A local server can still forward requests elsewhere; MidiGenesis cannot see that. | What Anthropic states in its own terms (quoted in the privacy notice). MidiGenesis cannot verify it. | Unknown to MidiGenesis. |
+| **When it fails** | Native errors only. | The task fails with the reason. A rate or spend limit, or overload, pauses the work until you decide. | Same as local; a rejected key moves to your next key-file account only if you set one up. | Same as local. |
+| **Saved by MidiGenesis** | The musical work in your workspace project. | The same, plus counts, fingerprints and outcomes of every request (no prompt or answer text unless you switch transcripts on). | The same as local. | The same as local. |
+
+What is the same for all of them: requests go through one shared pipeline (validation, audit, privacy redaction,
+budget, consent, guarded transport). There is no silent switch from one provider to another, and when a provider cannot
+be used the studio continues offline only with a message that says so and why (never silently). Model answers are not reproducible: sending the same request again can give a
+different answer, for Claude and local models alike.
+
+### Two composer surfaces
+
+MidiGenesis has two places where roles compose. They save differently.
+
+- **Composer session panel** (the older dock described in the [composer session guide](quickstart.md#composer-session-panel-mg-221)). It runs
+  in memory. Its staged changes live only in the running studio until you approve them; an approval then becomes one
+  version of the song. It works without a workspace project.
+- **Song session of a workspace project** (Round 3). Everything below in "Modes", "What is saved and when" and
+  "Interrupted work" applies here. The plan, tasks, requests, answers, candidates and decisions are stored in the
+  project before you see them, and survive closing the app or a crash. You need a workspace project open; features
+  that need one (run policy, session controls, cost view, offline fallback, transcripts) say so when none is open.
+
+### Modes
+
+You choose a mode for each song session. The run policy panel shows, before you apply it, exactly what agents may do.
+
+- **Guided.** Every plan and every proposed change needs your approval. No task starts before you approve the plan,
+  and a task with a stored candidate is not completed without your decision on it. Only an approved change modifies
+  the song, as your own commit against the version the candidate was prepared on.
+- **Collaborative.** The session always works on a draft branch, never on main. You approve the plan and a list of
+  milestones. Inside an open milestone, a valid result prepared on the current draft version is placed on the draft
+  automatically (locks are checked again); anything else waits for you. Main changes only when you merge, after every milestone is approved.
+- **Autonomous.** Nothing happens before your explicit start, which records the limits (requests, elapsed time and cost)
+  and what happens to results (place valid results on the draft, or hold everything for you). Before every provider
+  request the limits are checked; when one is reached, no further task starts. Results go to the draft branch only.
+  Main changes only when you promote the draft.
+
+In every mode locks always apply, agents never write main, and nothing is sent without consent where consent is
+required. Changing the run policy applies to future tasks only: tasks already running, waiting for review or uncertain
+keep the policy they started under. Applying a policy never sends a request, starts a task or changes the song.
+
+The session controls are **Start**, **Pause**, **Resume**, **Cancel run** and **Save & close**, each reachable by keyboard
+(Alt plus the underlined letter) and with an accessible name. Each one tells you when it is
+not available and why. Save & close stops new work, saves a checkpoint of the session branch and records what was
+still open. Reopening never starts or resumes anything by itself: you resume explicitly.
+
+### Routing roles to providers
+
+Each of the 20 composer roles can run offline or use a provider profile (a saved choice of provider, server and model,
+with an opaque id such as `pp_1a2b3c4d5e6f7a8b`; it never contains a key, e-mail address or path).
+
+- **Precedence:** a per-task choice wins over a per-role choice, which wins over the default.
+- **Offline-only roles:** the revision specialist, the reviewer and the coordinator never consult a model. Routing one
+  of them to a provider is refused (`routing.role_offline_only`).
+  The revision specialist's patches are deterministic seeded regenerations of the flagged bars with the track's own
+  engine, kept only when a re-measure shows the finding shrank; it does not edit notes directly (see the
+  [design record](https://github.com/Coastrnaut/MidiGenesis/blob/4dfaf356b78affcf3ca07da1acbfccd75ec0a216/docs/lab/design/orchestration/revision-specialist.md)).
+- **No substitution:** if the chosen profile is missing or unavailable, the task fails with the reason
+  (`routing.profile_missing`, `routing.profile_unavailable`). Nothing is sent and no other provider, remote or offline,
+  is used instead.
+- **Recorded:** every dispatch records the profile, the requested model and the model the provider reported.
+
+**Tools a model may call.** When a role uses Claude or a local Qwen model, it can be offered a small, curated set of
+MidiGenesis musical tools for that role, never the whole registry. The table currently gives each role at most 16
+tools, and the provider bridge refuses more than 20 strict tools in any request. Tools are only of three kinds:
+read the song, analyze it, or propose a change. A proposal is stored as a candidate on a new draft branch for you to
+review; it never changes the song by itself. There are no shell, file, network or code tools. Roles that never consult
+a model get no tools.
+
+**Tool sets by kind of role (MG-611).** Generation roles (melody, harmony, rhythm, bass, percussion, counterpoint,
+orchestrator, expression, transition, music theorist) read the part they work on, draft material with the generation
+tools of their domain and stage a change with the propose tool; planning roles (lead composer, form, genre) use the
+arrangement and MGL tools and propose plan revisions; analysis roles (critic and the analysts) read and measure and
+never propose. Every provider role gets a draft check that applies the same validation the session will. In a composer
+session, including the AI song flow, a role whose provider supports tools works through a short tool loop (at most 4
+provider calls per role, within the session budget) when "Let the AI use musical tools" is ticked (the default); this
+makes more requests, about twice the cost. Switch it off for the session, or per role in the Roles panel. The full
+table with the reason for each role is in [Role tool sets](../../tests/resources/generated/engineering/rounds/round4/role-toolsets.md).
+
+**Using the tools, step by step (MG-611).**
+
+- **When tools are used.** Only with a provider that supports tool use: Claude, or a local model that reports tool use
+  (LM Studio states this per model when the studio detects it; the provider parameters show it as "Tool use"). With
+  any other provider, or offline, roles answer with a single request as before, and the switches below change nothing.
+- **AI song flow.** "Compose with AI steps" uses tools whenever the connected model supports them. Before the roles
+  start, the step says so with its request budget: up to 32 provider calls for the generation, shared fairly between the roles that may use the provider, with the cost note
+  "more requests, about 2x the cost". The spend limit of your connection still applies.
+- **Composer session.** The Composer session panel (AI composer, Session tab) has "Let the AI use musical tools" in
+  "Budgets and provider", ticked by default; it only matters when "Use the selected provider" is ticked too. Every tool
+  turn counts against "Provider calls".
+- **Roles panel.** In Role settings (View > Roles > Role settings, or the AI roles group of the Panels tab), each role
+  has "Offer the role's curated musical tools (propose only)". It is ticked when you pick a provider that supports
+  tools and unticked for offline; the note under it repeats the cost (about 2x). Untick it and choose "Save for this
+  song" to switch tools off for that role in every session of the song.
+- **The draft check.** Before a role gives its answer or stages a change, it is told to check the draft with the draft
+  check tool and fix every issue reported. The check runs the same MGL dry run and lock check as the session (and, if
+  asked, compares a metric family with and without the change); it stores and changes nothing.
+- **Proposals and locks.** The propose tool only stages the change: it waits for your approval (in the Approvals tab or
+  the session's staged changes) like any other candidate. A change that touches a locked track, chord or note is
+  refused and nothing is staged. Analysis roles are never offered the propose tool.
+
+### Task map
+
+A song session's plan is a dependency graph of tasks, not 20 separate chats. Each task has a kind, a region (the whole
+song or one section's bars) and the role that performs it:
+
+| Stage | Task kind | Role | Waits for (when regions overlap) |
+|---|---|---|---|
+| Lead plan | form | form specialist | nothing |
+| Foundation | harmony | harmony specialist | form |
+| Foundation | motif | melody specialist | form, harmony |
+| Track and section work | bass | bass specialist | harmony, motif |
+| Track and section work | rhythm | rhythm specialist | form |
+| Orchestration | orchestration | orchestrator | harmony, motif, bass, rhythm |
+| Expression | expression | expression specialist | orchestration |
+| Review | review | reviewer (offline only) | expression |
+
+Form, harmony and motif cover the whole song; bass, rhythm, orchestration and expression get one task per section;
+review covers the whole song. A task becomes ready only when all its prerequisites have succeeded. A graph that would
+contain a cycle is refused. The progress map shows each task's real state; no progress is invented.
+
+This table is the plan of a song session. "Compose with AI steps" adopts the plan and then runs its own list of 13 roles, in
+which the harmony, percussion, counterpoint and expression specialists are not included (MG-3517). Its last message names them.
+
+### Consent
+
+- **When you are asked:** before the first request to Claude or to any server on another computer, and also to a local
+  server if you ticked **Ask before contacting model servers on this computer**. Status checks and model lists count
+  as requests too.
+- **What you allow:** one destination and one model, for this session (forgotten when MidiGenesis closes) or
+  persistently. The consent dialog defaults to deny.
+- **Revoking:** the request in flight is cancelled and queued requests never start. Granting again does not restart the
+  refused work; you start it again yourself.
+- **Never on your behalf:** reopening a project, resuming a task, switching a task to another provider or choosing
+  "retry" never grants consent. Only your answer in the consent dialog does. A request chain for a provider that
+  needs consent but has no way to ask is refused before anything is sent (`factory.consent_missing`).
+- **Seeing the payload:** in the provider studio, **Show the payload before sending** shows the exact bytes. **Send this
+  payload** approves those bytes for one request only; if anything differs at the moment of sending, nothing is sent
+  (`payload.mismatch`).
+
+### Cost
+
+- **Prices are yours.** MidiGenesis ships no prices. Enter per-million-token prices from your provider's pricing page.
+  Without a price, cost is shown as unknown. With a cost limit set in a workspace project, a request with an unknown
+  price is refused; the older in-memory budget asks for your approval instead.
+- **No price, no silent send.** A request to a billable model (Claude, or a compatible server that is not on this
+  computer) whose model has no input and output price is refused before sending with `budget.price_missing`; nothing is
+  sent and nothing is retried. Tick "Send to a billable model without a price" in Provider studio (Cost and budget) to
+  allow such requests on purpose; the setting is saved, off by default, and each request it lets through is marked
+  `approved-unpriced` with an unknown cost. A local LM Studio server on this computer is not billable.
+- **The check before sending is an estimate.** Limits are checked against a preflight estimate: an input estimate from
+  the length of the text (about one token per two characters, not a count from the provider), the full output limit
+  and, with a price, the cost of both. The provider can count more input tokens than the estimate (up to about 20 % more
+  in the recorded MG-286 Claude run), so a limit can be passed by that much.
+- **Reserve before sending.** With a workspace project, every attempt first reserves its preflight estimate (one
+  request, the input estimate, the full output limit and, with a price, the estimated cost) in the project, in one save.
+  If any session or role limit could be crossed, the attempt is not sent (`budget.persistent_refused`). If the
+  reservation cannot be saved, nothing is sent either (`budget.persistent_unavailable`).
+- **Settle after the answer.** The recorded spend uses the usage the provider reports, priced with your prices; it
+  replaces the reservation. Without reported usage, an attempt that was sent stays charged at its reservation.
+- **Cost and token view.** It lists every attempt of a budget period with where each number comes from (reported by the
+  provider, or the reservation as an estimate) and the remaining caps per session, role and provider. Totals that
+  include an unknown cost are lower bounds. Restarting the app or switching provider does not reset it; only an
+  explicit renewal opens a new period, and the old period stays listed.
+- **Estimates only.** Your provider's own console is the authoritative bill.
+
+### What is saved and when
+
+This is the actual behaviour of a song session in a workspace project.
+
+| Moment | What is stored in the project | What you see |
+|---|---|---|
+| You assign a task to a role and provider | The assignment, in the task's assignment history | The task with its provider profile |
+| Before a request is sent | The request intent, its budget reservation and a journal entry, in one save; if saving fails, new requests pause (`ws.journal.persistence`) | Nothing is sent until this save succeeds |
+| The request is sent | A dispatch mark, saved before the request leaves | The task is running |
+| A tool-loop turn | A record before every model turn and after every answer; each tool call is bracketed by start and result records | Progress of the tool loop |
+| A valid answer arrives | The candidate (the complete proposed version), the proposal, usage and the task's waiting-for-review state, in one save | The candidate appears only after this save |
+| An answer fails validation | The failure code and usage only; no answer text | The task failed with the code |
+| You approve, reject or revise | One decision record and event; an approved change is your commit against the candidate's base version, refused if the song changed meanwhile (`ws.service.stale`) or a lock is touched | The new version, or the reason it was refused |
+| Every 10 seconds while there are unsaved changes | A checkpoint (default interval; 2 to 60 seconds) | Nothing; work survives a crash up to the last checkpoint |
+| Save & close | New work paused, a close checkpoint, and the list of open tasks | The session closed |
+| The app stops while a request is out | Nothing more; on reopen the dispatched request is marked uncertain and stays charged at its reservation | See "Interrupted work" |
+| You reopen the project | Recovery marks running tasks interrupted or uncertain; it sends, retries and resumes nothing | The resume overview |
+
+Prompt and answer text is not stored unless you switch encrypted transcripts on (Tools > Transcripts, off by default).
+Deleting transcripts never deletes musical work, versions, candidates or the audit record of each request.
+
+### Interrupted work
+
+When you reopen a project with unfinished provider work, nothing is sent. The resume overview lists, each with the
+choices that apply:
+
+- **Requests with an unknown outcome** (sent, but no answer was saved). The provider may already have processed and
+  billed it. You can retry it only after confirming the possible duplicate charge (`ws.toolloop.confirmation` refuses a
+  retry without that confirmation), or abandon it. A retried request is a new answer that may differ from the lost one.
+  Agents cannot decide this for you (`ws.toolloop.not_permitted`).
+- **Interrupted tool loops.** They resume from their last saved step. Saved answers and tool results are reused, so only
+  turns that were never answered are requested again. A tool that can change the project (propose) is never run
+  twice; if its result was lost, the model is told so instead.
+- **Provider pauses** (rate limit, spend limit, overload). The pause is stored and stays pending until you choose: wait
+  and retry with the same provider (a new, counted attempt), continue offline, switch to another provider (after its
+  consent), or cancel. Only you can resolve a pause, once.
+- **Continue offline.** After a provider failure, the composer offers to continue unfinished tasks with the native
+  algorithms. It is an offer only, blocked while a request of that task has an unknown outcome.
+- **Provider handoff.** You can move a role's unfinished tasks to another provider or offline. The preview shows what
+  the new provider would work from (the stored task context, never an earlier provider conversation), which tasks stay
+  (done, in progress, unknown outcome, offline-only role) and the remaining budget. Applying rechecks consent and
+  budget. Nothing is sent and no task is restarted by the handoff itself.
+- **Exhausted budget.** Renewing opens a new budget period with limits you set; earlier spending stays visible.
+
+### What real runs have shown
+
+These are the recorded real provider runs through this pipeline on 2026-12-01, with the owner's approval and a hard
+spending cap. They are pipeline checks, not quality evaluations.
+
+- **Smoke run (MG-496).** One request plan per provider: Claude (`claude-opus-5-5`) needed one repair turn and was then
+  accepted; the local `qwen/qwen3.8-27b` server was accepted on the first request. Both plans were validated, composed
+  to MIDI, and an offline replay of the recorded answers reproduced the MIDI byte for byte. One fixed brief, one run per
+  provider. Evidence: `.autonomy/evidence/MG-496/real-notes.md`.
+- **Crash and resume (MG-494).** A bass specialist tool loop was killed twice on purpose, with each provider. After
+  reopening, nothing was sent until a person retried the unknown turn with the duplicate-charge acknowledgement; an
+  agent's attempt to decide was refused. The resumed loop reused the saved first turn and tool result and re-sent only
+  the lost turn. Neither model called the propose tool, so the "lost proposal" path was not exercised by a real model.
+  Evidence: `.autonomy/evidence/MG-494/real-notes.md`.
+- **Plan only versus tool use (MG-375).** A reduced comparison: 7 of the 140 windows of a five-minute study went to the
+  provider, the rest were composed natively. Claude made 0 tool calls when offered three read-only evaluation tools
+  (the definitions added about 630 input tokens per request); Qwen made 13 tool calls in 15 requests. Because so few
+  windows came from the provider, the metric differences do not isolate an effect of tool use. Evidence:
+  `.autonomy/evidence/MG-375/real-notes.md`.
+
+Mock providers in tests are labelled "protocol test, not a real model" and are never reported as model results.
+
+### Limitations
+
+- The guide describes main as of 2026-12-01. Per-edit undo changes (MG-342 amendment) are not covered here.
+- Cost figures are local estimates from your prices; MidiGenesis cannot see your provider's bill.
+- What a provider or a local server keeps is outside MidiGenesis's control; the privacy notice quotes the providers'
+  own statements and says what is unknown.
+- The real runs above are single, small runs; they show that the pipeline works with both providers, not how good the
+  music is.
+
+### Related guides
+
+- [Provider operations](#reference-provider-operations-budgets-resilience-local-servers-privacy-and-audit): every pipeline layer, budgets, failover, audit, transcripts and resume
+  in reference depth, including [resume after an interruption](#resume-after-an-interruption-mg-494).
+- [Provider privacy notice](privacy-security.md#reference-provider-privacy-notice): recipients and what each provider says it keeps.
+- [Composer session panel](quickstart.md#composer-session-panel-mg-221): the older in-memory session dock.
+- [Workspace command line](../cli/README.md#reference-song-workspace-command-line): workspace projects from the command line.
+- [API and MCP setup](../mcp/README.md#api-and-mcp-setup): enabling providers and the MCP tool server.
+
+### Source facts
+
+Each row names where the statement is implemented and a test that covers it (checked by
+`mg_repo_check guide-facts --guide ai-composer`, CTest `docs.guide_ai_composer`).
+
+| Claim | File | Symbol | Test | Code |
+|---|---|---|---|---|
+| One rule decides whether consent is required | `include/midigenesis/ai/consent_policy.h` | `consentRequired` | `tests/unit/test_consent_policy.cpp::ruleTable` | - |
+| Loopback servers are exempt by default and can be required | `include/midigenesis/ai/consent_policy.h` | `LoopbackConsent` | `tests/qt/test_consent_gate.cpp::defaultPolicyKeepsLoopbackExemption` | - |
+| The Models panel offers the local consent setting | `src/gui/panels.cpp` | `Ask before contacting model servers on this computer` | `tests/qt/test_consent_gate.cpp::policyPersistsAndCapabilitiesAgree` | - |
+| A chain needing consent without a way to ask is refused | `src/qt/provider_factory.cpp` | `factory.consent_missing` | `tests/qt/test_provider_factory.cpp::realClaudeWithoutConsentSourceIsRefused` | `factory.consent_missing` |
+| Revocation is final; regranting does not restart work | `include/midigenesis/qt/consent.h` | `class ConsentGatedProvider` | `tests/qt/test_consent_gate.cpp::revocationIsFinalEvenAfterRegrant` | - |
+| Resuming never grants consent | `include/midigenesis/orchestration/resume_routing.h` | `ResumeRouter` | `tests/qt/test_consent_gate.cpp::resumeNeverReauthorizes` | `orch.resume.consent` |
+| The consent dialog defaults to deny | `src/gui/consentdialog.cpp` | `ConsentDialog::ConsentDialog` | `tests/gui/test_consent_dialog.cpp::showsEverythingAndDefaultsToDeny` | - |
+| An approved payload is sent byte for byte; a changed one is refused | `src/qt/payload.cpp` | `payload.mismatch` | `tests/qt/test_payload_inspector.cpp::changedPayloadIsRefused` | `payload.mismatch`, `payload.not_approved` |
+| Every request passes one factory pipeline | `include/midigenesis/qt/provider_factory.h` | `validation -> audit` | `tests/qt/test_provider_factory.cpp::layerOrderClaudeFullChain` | - |
+| Guided mode needs plan and patch approval | `include/midigenesis/orchestration/guided_mode.h` | `class GuidedMode` | `core.guided_mode` | - |
+| Collaborative mode works on a draft with milestones | `include/midigenesis/orchestration/collaborative_mode.h` | `class CollaborativeMode` | `core.collaborative_mode` | - |
+| Autonomous mode records limits at an explicit start | `include/midigenesis/orchestration/autonomous_mode.h` | `AutonomyLimits` | `core.autonomous_mode` | `orch.auto.not_started`, `orch.auto.limit` |
+| Autonomous result handling: stage valid or hold all | `include/midigenesis/orchestration/autonomous_mode.h` | `AcceptancePolicy` | `test_autonomous_sqlite` | - |
+| Run policy changes apply to future tasks only | `include/midigenesis/orchestration/run_policy.h` | `class RunPolicyService` | `tests/gui/test_run_policy_panel.cpp::boundariesMilestonesFutureOnlyReopen` | - |
+| Session controls and save & close | `include/midigenesis/orchestration/session_controls.h` | `saveAndClose` | `tests/gui/test_session_controls_bar.cpp::lifecycleCloseReopen` | - |
+| Routing precedence task > role > default | `include/midigenesis/orchestration/routing.h` | `enum class RouteSource { Default, Role, Task }` | `tests/unit/test_role_routing.cpp::precedenceAndSources` | - |
+| Offline-only roles cannot be routed to a provider | `src/orchestration/routing.cpp` | `mayUseProvider` | `tests/unit/test_role_routing.cpp::defaultAppliesOnlyToProviderRoles` | `routing.role_offline_only` |
+| A missing or unavailable profile fails without substitution | `src/orchestration/routing.cpp` | `routing.profile_missing` | `tests/unit/test_role_routing.cpp::unavailableFailsSafelyWithoutSubstitution` | `routing.profile_missing`, `routing.profile_unavailable` |
+| Revision specialist, reviewer and coordinator never consult a model | `src/orchestration/roles/role.cpp` | `"coordinator", "Coordinator"` | `tests/unit/test_role_routing.cpp::tableValidation` | - |
+| At most 16 tools per role in the curated table | `include/midigenesis/orchestration/role_tools.h` | `kMaxRoleTools = 16` | `core.role_tools` | - |
+| A tool-capable provider runs a role through a bounded tool loop | `src/orchestration/roles/role.cpp` | `class LoopBudgetGuard` | `core.role_tool_use` | - |
+| A tool loop makes at most 4 provider calls per role by default | `include/midigenesis/orchestration/role_tool_session.h` | `kDefaultRoleToolTurns = 4` | `core.role_tool_use` | - |
+| At most 20 strict tools per request | `include/midigenesis/ai/toolloop.h` | `kMaxStrictTools = 20` | `tests/unit/test_mcp_role_tools.cpp::allRoleSetsValidate` | - |
+| Tool classes are read, analyze and propose; propose only stages | `include/midigenesis/mcp/role_tools.h` | `classifyTool` | `tests/unit/test_mcp_role_tools.cpp::toolLoopStagesProposalOnly` | - |
+| A tool not offered never runs | `include/midigenesis/mcp/role_tools.h` | `buildRoleClientTools` | `tests/unit/test_mcp_role_tools.cpp::notOfferedToolNeverRuns` | - |
+| The composer session's tools switch is on by default with its cost note | `src/gui/composer_session.cpp` | `Let the AI use musical tools` | `tests/gui/test_composer_role_tools.cpp::toolsSwitchDefaultsOn` | - |
+| Switched off, a session sends no tools | `src/gui/composer_session.cpp` | `params_.useTools` | `tests/gui/test_composer_role_tools.cpp::switchedOffSendsNoTools` | - |
+| The Roles panel switch follows the provider and shows the cost note | `src/gui/role_config_panel.cpp` | `Offer the role's curated musical tools (propose only)` | `tests/gui/test_composer_role_tools.cpp::rolesPanelDefaultsAndNote` | - |
+| The draft check validates and lock-checks without storing anything | `src/orchestration/song_tools.cpp` | `song.check_draft` | `core.role_tool_use` | - |
+| A proposal touching locked material is refused and nothing is staged | `src/orchestration/song_tools.cpp` | `touching locked material` | `core.role_tool_use` | - |
+| Task kinds map to roles | `src/orchestration/tasks/task_dag.cpp` | `roleForTaskKind` | `core.orchestration_tasks` | - |
+| Prerequisite kinds of each task kind | `src/orchestration/tasks/task_dag.cpp` | `prerequisiteKinds` | `core.orchestration_tasks` | - |
+| The song plan per section | `include/midigenesis/orchestration/task_dag.h` | `planSongDag` | `core.orchestration_tasks` | - |
+| Budget reservation refused before sending | `src/workspace/provider_budget.cpp` | `budget.persistent_refused` | `tests/workspace_qt/test_provider_budget_sqlite.cpp::twoHandlesCannotOverspend` | `budget.persistent_refused` |
+| A billable request without a price is refused unless the person allows it | `src/ai/keys/budget.cpp` | `kPriceMissingCode` | `core.budget_price_missing_admission` | `budget.price_missing` |
+| The spend preflight is an estimate, not a provider count | `include/midigenesis/ai/budget.h` | `kPreflightEstimateLabel` | `core.budget_estimate_vs_recorded` | - |
+| No send when the reservation cannot be saved | `src/workspace/provider_budget.cpp` | `budget.persistent_unavailable` | `core.provider_budget_standalone` | `budget.persistent_unavailable` |
+| Renewal opens a new budget period | `include/midigenesis/workspace/provider_budget.h` | `renewSession` | `tests/workspace_qt/test_resume_routing_sqlite.cpp::retryChainAndRenewalOnFile` | - |
+| The cost and token view reads stored rows only | `include/midigenesis/workspace/cost_token_view.h` | `costTokenView` | `core.cost_token_view` | - |
+| The cost view survives reopening | `src/gui/cost_token_panel.h` | `class CostTokenPanel` | `tests/gui/test_cost_token_panel.cpp::showsLedgerAcrossReopen` | - |
+| Request intent and reservation saved before sending | `include/midigenesis/workspace/request_journal.h` | `recordIntent` | `core.workspace_intent_standalone` | `ws.journal.persistence` |
+| A result is available only after its receipt is saved | `include/midigenesis/workspace/request_journal.h` | `recordReceipt` | `core.workspace_receipt_standalone` | - |
+| Recovery marks dispatched requests uncertain and sends nothing | `include/midigenesis/workspace/request_journal.h` | `recover()` | `core.workspace_inflight_standalone` | - |
+| Interrupted attempts stay charged after restart | `include/midigenesis/workspace/provider_budget.h` | `class ProviderBudgetLedger` | `tests/workspace_qt/test_provider_budget_sqlite.cpp::interruptedAttemptsRecoverAsUncertain` | - |
+| Durable tool loop records every step | `include/midigenesis/workspace/durable_tool_loop.h` | `runDurableToolLoop` | `tests/workspace_qt/test_resume_routing_sqlite.cpp::toolLoopResumesAfterReopenAtEveryPoint` | - |
+| An unknown turn needs the person and the charge acknowledgement | `include/midigenesis/workspace/durable_tool_loop.h` | `resolveUnknownTurn` | `core.resume_routing_standalone` | `ws.toolloop.confirmation`, `ws.toolloop.not_permitted` |
+| Checkpoint every 10 seconds by default | `include/midigenesis/workspace/checkpoint_scheduler.h` | `kDefaultCheckpointIntervalMs = 10000` | `core.workspace_checkpoint_standalone` | - |
+| Approval is a commit against the base version; stale is refused | `include/midigenesis/workspace/document_bridge.h` | `approve(` | `core.workspace_document_bridge_standalone` | `ws.service.stale` |
+| The resume overview is read-only | `include/midigenesis/orchestration/resume_routing.h` | `resumeOverview` | `core.resume_routing_standalone` | - |
+| Provider pauses are stored and resolved by the person | `include/midigenesis/workspace/provider_pause.h` | `class ProviderPauseLog` | `tests/workspace_qt/test_provider_budget_sqlite.cpp::pendingPauseSurvivesRestart` | `ws.pause.not_authorized` |
+| Continue offline is an offer chosen by the person | `include/midigenesis/orchestration/offline_fallback.h` | `chooseOffline` | `tests/gui/test_offline_fallback_panel.cpp::listChooseAndReopen` | - |
+| Provider handoff previews then applies with consent and budget rechecks | `include/midigenesis/orchestration/provider_handoff.h` | `applyHandoff` | `tests/gui/test_provider_handoff_dialog.cpp::previewConsentApplyReopen` | `orch.handoff.consent`, `orch.handoff.budget` |
+| Failover pauses on rate and spend limits | `include/midigenesis/ai/failover_policy.h` | `decideFailover` | `core.failover_policy_standalone` | - |
+| The legacy composer panel stages in memory until approval | `src/gui/composer_session.h` | `class ComposerSessionService` | `tests/gui/test_composer_session.cpp::offlineJourneyFromPlan` | - |
+| Transcripts are off by default and deletion keeps music | `src/gui/transcript_controls.h` | `class TranscriptControlsDialog` | `tests/gui/test_transcript_controls.cpp::deletionKeepsSongCandidateHistoryAndAudit` | - |
+
+## Reference: Provider operations: budgets, resilience, local servers, privacy and audit
+
+MidiGenesis works fully offline, and since the owner amendment of 2026-12-01 (MG-585) the studio offers AI generation
+first with an announced offline fallback. This guide covers what happens once a user accepts the offer and enables a model
+provider (Claude over the official API, a local OpenAI-compatible server such as LM Studio, or an
+approved compatible HTTPS host). Every provider request goes through the same guarded transport
+(networking policy, consent, TLS, no redirects). Mock providers only exercise protocols; they are never
+reported as real model results. Real-model validation is owner-run (MG-181).
+
+For a task-oriented overview (local or cloud, modes, role routing, what is saved when, interrupted work), read the
+[AI composer guide](#ai-composer-guide) first.
+
+### One provider pipeline for every request (MG-482)
+
+Every part of the studio that can ask a model uses the same pipeline from one shared provider factory: Compose
+with a model plan (Claude or the local server), the composer session (and the orchestration coordinator it
+drives), the provider studio's Check status, and the Models panel's connection test (the Models panel is the
+*AI providers > Setup* tab in the default studio; *View > Panels > Models* opens it). The developer smoke and
+hybrid-run tools use it too. Each request passes these layers, in this order:
+
+1. **Validation.** Malformed requests stop here, before anything is counted or sent. Malformed tool calls in an
+   answer are reported as a malformed response.
+2. **Audit (MG-180).** A hash-only record of every exchange (provider, model, request/response hashes, usage,
+   failure code). The redacted text is kept only when you enable transcripts.
+3. **Privacy (MG-179).** Paths, e-mail addresses, keys and personal terms are redacted, and each turn is capped.
+   This now also applies to Compose and to the composer session.
+4. **Budget (MG-176).** Session limits where you set them. Where none are set, the layer only keeps the ledger:
+   it never retries a rate-limited request automatically, so no feature sends more requests than before.
+5. **Consent (MG-171).** Remote destinations (Claude, approved compatible HTTPS hosts) are never contacted without
+   your session or persistent grant for that exact destination and model. A local server on this computer
+   (loopback) needs no consent, as before. If a remote provider has no consent source at all, the pipeline is
+   refused and nothing is sent.
+6. **Account failover** (Claude with key-file accounts, on Compose and Check status). It switches accounts only
+   when a key is rejected (HTTP 401/403), never on rate limits (429), spend limits or overload (529).
+7. **Adapter and guarded transport.** The network policy (offline mode until a provider is enabled, loopback,
+   allowlist, DNS (domain name system) and TLS checks, no redirects) is applied before any connection exists.
+
+#### Online-offer default (MG-585)
+
+Before any of these layers runs, the studio-level rule `mg::ai::OnlineOfferPolicy` (Qt-free, in `mg_core`) decides
+whether a provider path may start at all. The studio offers AI generation first; nothing is contacted before the person
+accepts the offer in this session for one named provider (`offer.not_accepted`), a stored earlier choice never allows
+contact by itself, and the MG-486 consent rule still applies (`offer.consent_missing`). Every move to offline is always
+announced with a reason id (`declined`, `stored_offline`, `connection_failed`, `provider_refused`, `consent_revoked`,
+`switch_refused`, `not_configured`), a message and a retry hint, once per transition. An automatic switch to another
+provider, remote or loopback, is refused (`offer.switch_refused`) and falls back offline with the `switch_refused`
+announcement; the MG-493 "switch provider" pause choice stays a person's choice and needs the new provider's consent.
+Only a request that never left the process may be resent automatically; uncertain requests never are (MG-494). The
+connect flows (MG-587..591) and the start screen (MG-586) call this policy; the probe
+`mg_repo_check offline-probe pre-acceptance` checks the launched studio with the offer pending.
+
+A source check enforces this: only the factory may create the Claude or OpenAI-compatible adapters, and only the
+guarded transport may create network objects (`mg_repo_check architecture`, ADR 0007).
+
+#### Provider profiles and role routing (MG-483, MG-484)
+
+Every complete provider choice you save in the Models panel is remembered as a **provider profile**. A profile has
+an opaque id such as `pp_1a2b3c4d5e6f7a8b` and names the provider kind, the server origin (for example
+`https://api.anthropic.com` or `http://127.0.0.1:1234`), the model and its declared capabilities. It never
+contains a key, token, e-mail address or file path. The same provider and model give the same id on any computer.
+If a song refers to a profile that is not configured on this computer, MidiGenesis names the provider, server and
+model and tells you to configure it or choose another provider. That work stays offline until you do.
+
+Each of the 20 composer roles can be routed to offline (native algorithms) or to a profile, with a default for the
+other roles and per-task overrides. Roles that never consult a model (revision, reviewer, coordinator) always run
+offline. If the chosen profile is missing or unavailable, the task fails with the reason. MidiGenesis never switches
+to another provider by itself. Every dispatch records the profile, the requested model and the model the provider
+reported. The routing table is stored in your user settings. Editing it in the studio comes with the provider
+routing workspace (MG-485+).
+
+#### Consent on every path (MG-486)
+
+One rule decides whether MidiGenesis must ask before contacting a model server. It covers composing, composer
+sessions, the provider studio check, the Models panel connection test and model lists.
+
+- Claude always needs your consent for its destination and model.
+- A compatible server on another computer always needs it.
+- A server on this computer (loopback, for example LM Studio at `127.0.0.1`) needs no consent by default, because
+  the request does not leave the computer. A local server can still forward requests elsewhere. If you want to be
+  asked for local servers too, tick **Ask before contacting model servers on this computer** in the Models panel.
+  The setting is saved with your provider settings, and local servers are then treated exactly like remote ones.
+
+Status checks and model lists are not exempt, because they contact the server too. Without consent nothing is sent.
+Composing asks you with the consent dialog. A check or model list that has no consent is refused, and the reason is
+shown.
+
+When you revoke consent, the request in flight is cancelled and queued requests never start. Granting consent again
+does not reopen work that was already refused. That work starts again only when you start it. A "this session"
+answer is forgotten when MidiGenesis closes. Reopening a project or resuming a task never grants consent on your
+behalf. Only your answer in the consent dialog does, which the architecture check enforces (rule
+`consent-grant-user-sites-only`).
+
+### Connect Claude in one step (MG-587)
+
+Owner decision 2026-12-01: connecting Claude takes only the API key. Open **Connect Claude**, paste the key and press
+**Connect**. The dialog has one field (the key is masked and never shown again), the consent statement and the Connect
+button. Pressing Connect is the consent: it allows MidiGenesis to send the key to the official Claude API
+(`api.anthropic.com`, secure connection only) to check it.
+
+What happens on Connect:
+
+1. The key's shape is checked on this computer. A malformed key sends nothing.
+2. The key is checked with the official model list (`GET /v1/models`, up to 10 pages of 1000). This uses the
+   same guarded transport and network policy as every other provider request. It admits only the official origin.
+   Listing models generates no tokens.
+3. The newest Opus model the key can use is chosen by the provider's own model line, lifecycle, release date and list
+   order. No model id is built in. **Pinned model:** if you pin a model id in AI settings (*Pinned Claude model id*,
+   stored as `providers/claude/pinnedModel`; empty by default), Connect uses exactly that model when the key lists it
+   and it is not retired, whatever its line, and skips the newest-Opus choice. If the key cannot use the pinned model,
+   Connect stops with *pinned model unavailable*: nothing is stored and no other model is chosen. The connect check
+   tool takes the same pin as `real_validation connect --pin-model <id>` and records `pinned_model` and
+   `model_id_used`.
+4. The key is stored in Windows Credential Manager (`MidiGenesis/claude-api-key`) and nowhere else.
+5. Your consent is recorded for the official destination and that model. You can revoke it later.
+6. The provider settings switch to Claude with that model. The network allowlist gains `api.anthropic.com`, and
+   nothing is removed from it. The provider profile is written. The status line then reads "Connected: <model>".
+
+If any of steps 4 to 6 fails, everything is rolled back. The previous key, consent and settings stay as they were.
+
+Errors are typed, and none of them repeats the key:
+
+| Error | Meaning |
+|---|---|
+| key format | Not shaped like a Claude key. Nothing was sent. |
+| invalid key | Claude rejected the key (401): it is invalid, revoked or expired. |
+| no access | The key has no permission (403). |
+| network | Claude could not be reached: network, TLS or the policy refused it. |
+| rate limited | Claude answered 429 or 529. Press Connect again later; nothing is retried automatically. |
+| provider error | Claude answered with another error, such as billing or a server error. |
+| malformed | The model list could not be understood, or did not end after 10 pages. |
+| no models | The key can use no models. |
+| no Opus | No Opus model is available. The dialog offers the best available model, and you must accept it with a second button. |
+| store failed | Credential Manager or the settings could not be written. Everything was rolled back. |
+| cancelled | You stopped the check. Nothing was stored. |
+| pinned model unavailable | The pinned model is not listed for the key, or retired. Nothing was stored; pin another model or clear the pin. |
+
+Other features reuse the flow through `mg::gui::ConnectClaudeDialog::forStudio()` or, without a window, through the
+Qt-free `mg::ai::ClaudeConnector` with the service ports `mg::qt::HttpClaudeModelsPort` and
+`mg::qt::StudioConnectCommitPort`. The tests use a scripted mock transport, labelled mock, and never count as a real
+connection. The first real connect was the real provider connect check (MG-607, 2026-12-02/03, under an owner spend
+cap): one paste-key connect with `claude-opus-5-5` (one model-list request), recorded in
+`.autonomy/evidence/MG-607/real-claude-connect/result.json`.
+
+### Automatic parameters (MG-588)
+
+You never have to type a model parameter. When Claude connects (MG-587), or a local model is detected (MG-589),
+MidiGenesis derives each value in this order:
+
+1. what the provider reports about the model (the Claude model list fields `max_input_tokens`, `max_tokens` and
+   `capabilities`, or the context length the local server reports)
+2. a documented table of Claude model families, cited in `docs/lab/engineering/research/studio-research-notes.md`
+3. a conservative default
+
+**Declared, not probed.** Capability checks (tool use, structured output, system prompt, output limit) use the
+*declared* capabilities: what the adapter states for the provider kind and settings, the Claude model list and the
+documented model table, or the local server's flags. MidiGenesis sends no probe request to test them. A request the
+declared capabilities do not cover is refused before sending ("this provider does not declare tool use support"); a
+model that does not honour a declared capability fails on its first real request with a typed failure. The Models
+panel and Provider studio label them *Declared capabilities*; the key `capabilities` in session audits and provider
+profiles keeps its name and means declared capabilities.
+
+| Parameter | Claude default | Local default |
+|---|---|---|
+| Context window | from the model list | from the server; unknown means no pre-send check |
+| Output limit per request | 8,192 tokens, never above the model maximum or a quarter of the context | a quarter of the loaded context, at least 8,192 and at most 32,768 tokens (half, at least 16,384, for a model the server reports as reasoning); a quarter of the context (at least 1,024 tokens) always stays for the input; 8,192 when the context is unknown |
+| Effort | medium, when the model offers it | not sent |
+| Structured output, tool use | from the model list; on | the server's flags; on |
+| Timeout | 120 s | 60 s plus the output limit at 40 tokens per second, 300 to 900 s |
+| Requests per session | 50 | no limit |
+| Tokens per session | 2,000,000 | no limit |
+
+Why the local output limit is larger: a local reasoning model spends most of its output on reasoning before it answers.
+In the measured MG-375 runs the owner's local model at a 66,048-token context often filled an 8,192-token limit, so a
+limit of 4,096 would cut most AI song and AI action replies short. For that context the limit is 16,512 tokens (32,768
+when the server reports a reasoning model), and the timeout grows with it (472 s and 879 s). The AI song plan request
+and the AI actions use this limit. The Claude limit stays at 8,192: the model's own maximum is far higher, but a modest
+cap keeps cost predictable, and it is already twice the 4,096 at which MG-375 saw Claude answers cut off.
+
+Open **Advanced parameters** in the Connect Claude dialog to see every value with its source. The source is one of:
+from the Claude model list, reported by the local server, from the documented model table, MidiGenesis default, or
+your setting.
+
+You can change any value except the model's own output maximum. Then press **Apply**. A value that does not fit is
+refused with a message and changes nothing. **Reset to automatic** removes your settings.
+
+Your settings are kept separately for Claude and for local models. They are checked again when the model changes. A
+setting that no longer fits is reset and a notice is shown.
+
+Everything is stored in your user settings under `providers/parameters/` and `providers/claude/effort`. None of it is
+a secret. Nothing is fetched to refresh the parameters when the studio starts.
+
+### Claude API keys from a key file (MG-169/MG-172 amendment)
+
+Besides Windows Credential Manager, the studio can read Claude API keys from a plain-text key file that
+you keep on your computer. This is an explicit, opt-in key source (owner decision 2026-11-30): nothing is
+read until you choose the file.
+
+**Set up.** Create a UTF-8 text file, for example `claude-api.txt` in the repository root (already
+git-ignored together with `*.keys.txt` and `*-api-keys.txt`; never commit it). List one account per
+block, blocks separated by a blank line, the e-mail on one line and the key on the next:
+
+```text
+# my accounts (comment lines start with #)
+alice@example.com
+sk-ant-api03-FAKEFAKEFAKE-replace-with-your-key
+
+bob@example.com
+sk-ant-api03-FAKEFAKEFAKE-replace-with-your-key
+```
+
+`email key` or `email,key` on a single line also works; CRLF or LF, a BOM, surrounding spaces and trailing
+blank lines are fine. Keys must pass the usual shape check (20 to 512 printable characters, no spaces);
+unfamiliar `sk-ant-` prefixes are accepted. In the Models panel choose **Load key file...** and pick the
+file. Problems are listed by line number (the key text is never shown); malformed blocks are skipped and
+the rest still loads. **Stop using key file** forgets the path.
+
+**Which key is used.** Explicit choice > first key-file account > Credential Manager key. After loading
+(and at every start) the first account is used automatically. Pick another account (or "Credential
+Manager key") in the account list and choose **Switch account** to make an explicit choice; only its
+e-mail (or `credential-manager`) and the file path are stored in the settings, never a key. Keys appear
+only masked (`sk-ant-…` plus the last four characters).
+
+**Adding or changing an account.** Enter the e-mail and the key (hidden) and choose **Save to key file**
+(adds a block, or replaces that account's key line in place, keeping your comments) or **Save to
+Credential Manager** (stores the key as the single Credential Manager key). The key field clears itself.
+
+**Failover policy.** Exactly two cases are handled automatically:
+
+- *The key is unusable* - HTTP 401 (authentication, e.g. invalid key) or HTTP 403 (permission, e.g. a
+  revoked key): the studio moves to the next account in file order, shows a notice naming both e-mails
+  (never keys) and continues. A rejected account is skipped for the rest of the session. If every account
+  was rejected, nothing more is sent and the studio does not fall back to the Credential Manager key on
+  its own; fix the file, reload it or use Switch account.
+- *A usage limit* - HTTP 429 rate limits (including acceleration/ramp limits), spend limits
+  (`enforced_spend_limit_reached`, the 400 "You have reached your specified ... usage limits", billing
+  errors) and 529 overloaded: the studio does **not** switch accounts. The budget/resilience layers
+  (MG-176/MG-177) may retry the same account within their limits; then the request stops and a notice
+  names the account, the limit and the retry time if the API gave one. Use **Switch account** if you
+  want to continue with another account.
+
+Consent (MG-171) is asked before any request, whichever account is active. Every loaded key is
+registered for redaction, so diagnostics, transcripts and audit records show `[REDACTED]`/`[secret]`
+instead; the usage ledger (MG-176) attributes attempts and tokens per account e-mail.
+
+### Cost and rate budget (MG-176)
+
+A session's provider use can be limited by a `BudgetedProvider` (core, `midigenesis/ai/budget.h`)
+wrapped around any provider:
+
+| Limit | Meaning (0 = unlimited) |
+|---|---|
+| requests | requests handed to the provider (every retry counts) |
+| input tokens | input + cache-creation + cache-read tokens |
+| output tokens | output tokens; a request's `max_tokens` is its worst case |
+| total tokens | input side + output |
+| cost | estimated from **your** prices; requires known prices |
+| duration | wall-clock time since the session started |
+| requests per minute | local pace; waits (cancellable) instead of refusing |
+
+- **Checked before sending, on an estimate.** Each attempt is compared with its preflight estimate
+  (one more request, an input estimate of about one token per two characters, the full `max_tokens`
+  output and the cost of both from your prices). The preflight figures are **estimates, not provider
+  counts**: the input estimate is a character heuristic and is not a guaranteed upper bound (in the
+  recorded MG-286 Claude run the provider reported up to about 20 % more input tokens than the
+  estimate; CTest `core.budget_estimate_vs_recorded` checks the documented tolerance of +/-25 % and
+  reports such deviations). If any limit could be crossed, the attempt is **not sent** unless an
+  approver explicitly allows that one attempt; without an approver it is refused with
+  `limit_exceeded` (`budget.requests`, `budget.cost`, ...).
+- **Recorded spend comes from the provider.** After the exchange the ledger charges the tokens the
+  provider reported (input, cache creation, cache read and output), priced with your prices. Only
+  when the provider reports no usage is the preflight estimate charged, labeled "usage not reported".
+- **Prices are yours.** MidiGenesis ships no prices and no model ids. Enter the per-million-token
+  prices from your provider's pricing page (for Claude: the official pricing page) for the exact
+  model id you use. Without a price the cost reads `unknown (no price configured for model ...)`,
+  never zero; with a cost limit set, an unknown price needs approval ("cost unknown").
+- **No silent send without a price (RP-179 C12-R1).** A request to a billable model (a real provider
+  at a destination other than this computer: Claude, or a non-loopback compatible endpoint) whose
+  model has no input and output price is refused before sending with `budget.price_missing`.
+  Nothing is sent, nothing is retried and no other provider is tried. It is sent only when you
+  explicitly allow it in Provider studio (Cost and budget, "Send to a billable model without a
+  price"); that setting is stored, off by default, and every attempt it admits is marked
+  `approved-unpriced` in the ledger with an unknown cost. Approving an over-cap request does not
+  count as this approval. Loopback servers (LM Studio) and scripted mocks are not billable.
+- **The ledger** lists every attempt: sent or not, retry index, reported tokens (or the preflight estimate,
+  labeled "usage not reported", when the provider reports none), and the estimated or unknown cost.
+  Error responses with no usage are counted as requests and assumed not billed. The ledger holds
+  counts and codes only, never prompt text or keys. It is a local estimate: your provider's console
+  is the authoritative bill.
+- **Rate limits (HTTP 429).** A retryable rate limit is retried at most `maxRateLimitRetries` times
+  (default 2, maximum 5), after the provider's `retry-after` (or 1 s when none is given), only while the
+  total retry waiting of the request stays within `maxRetryWaitMs` (default 60 s). Every retry is a full, budget-checked and recorded
+  attempt: no retry is hidden. A spend-limit 429 (`enforced_spend_limit_reached`, no `retry-after`)
+  and responses carrying `x-should-retry: false` are never retried. Cancelling during a wait returns
+  within about 10 ms.
+
+Provider facts used here were verified on the official Claude documentation on 2026-11-30 (rate
+limits, errors, pricing pages); see `specs/176-mg-176-cost-and-rate-budget/research.md`.
+
+#### Workspace budget ledger (MG-485)
+
+The MG-176 ledger above lives in memory, one per provider chain. The workspace ledger
+(`midigenesis/workspace/provider_budget.h`, migration `0002_provider_budget.sql`) keeps limits and usage in the
+project, so they survive closing the app and hold across every chain working on the same song.
+
+- **Budgets.** One *session budget* per AI session label, plus optional *role budgets* under it (for example "the
+  arranger may use 5 requests"). Limits: requests, input tokens, output tokens and cost in micro-units of your price
+  currency. 0 means unlimited. A role budget never lifts the session limit.
+- **Reserve before sending.** When a chain is built with a workspace budget binding (factory layer
+  `persistent_budget`, directly below `budget`), every attempt reserves its preflight estimate first: one request, the
+  input estimate (a character heuristic, not a provider count), the full `max_tokens` and, when you entered a price,
+  the estimated cost rounded up.
+  The reservation is one workspace write transaction. The check counts charges plus open reservations plus this one,
+  so calls that race through the writer queue, or through two store handles, cannot overspend. Refused attempts are
+  never sent (`budget.persistent_refused`). If the reservation cannot be stored (read-only workspace, disk error),
+  nothing is sent (`budget.persistent_unavailable`).
+- **Settlement.** Reported usage replaces the reservation. Without reported usage, a completed or failed-after-send
+  attempt stays charged at its reservation. A failure before sending releases it. Usage above the reservation is
+  charged and flagged as an overrun. An unknown price is shown as unknown, never as zero, and refuses a reservation
+  under a cost limit. If the result cannot be saved, the answer is kept and its highest possible cost stays booked. The
+  next request is refused (`budget.persistent_unsettled`) until the result is saved; nothing is sent twice.
+- **Restart.** Attempts that were reserved or dispatched when the app stopped become *uncertain* on recovery and stay
+  charged. Recovery sends nothing and never retries. A retry is always a new attempt with its own reservation.
+- Rows hold labels, opaque profile ids and codes. They never hold prompts, answers, keys, e-mail addresses or paths.
+
+### Provider resilience (MG-177)
+
+Every provider failure is typed (`midigenesis/ai/resilience.h`), with a short remediation hint that
+never contains keys or prompt text:
+
+| Situation | Kind | Retried automatically |
+|---|---|---|
+| 401 key rejected | `authentication` | no: re-enter the key |
+| 403 no access | `permission` | no |
+| 404 model or endpoint missing | `not_found` | no |
+| 400 / 413 bad request | `invalid_request` | no |
+| 400 "You have reached your specified ... API usage limits", 402, spend-cap 429 | `spend_limit` | never |
+| 429 rate limit (also ramp limit) | `rate_limited` | yes, honouring `retry-after` (the only automatic resend) |
+| 500/502/503 | `server_error` | never: the outcome is uncertain; held for your decision |
+| 408 / 504 / client timeout / dropped connection | `timeout`, `network` | never: the outcome is uncertain; held for your decision |
+| 529 / `overloaded_error` | `overloaded` | never: you choose to wait and retry, continue offline or switch |
+| model declined | `refusal` | no |
+| answer not JSON, truncated or wrong shape | `malformed_response` | no |
+| request too long, or answer cut off because the context window filled | `context_exhausted` | no: shorten the request or score context |
+
+**Automatic resend rule.** MidiGenesis resends a request by itself only after a rate limit (HTTP 429 that is not a
+spend limit), which the API refuses before processing. A request whose outcome is uncertain is never resent
+automatically: a server error (500/502/503) may arrive after the request body was processed and charged, and the same
+holds for timeouts (408, 504, client timeouts), connections dropped after sending and streams that ended early. Such a
+request is held: it is recorded as *outcome unknown* and listed for your decision, and it is sent again only when you
+choose retry and confirm the possible duplicate charge (MG-341/MG-372). Overload (529) pauses for your choice. The one
+other automatic repeat is a host name that could not be looked up: nothing left this computer, so nothing is resent.
+
+Rate-limit retries happen in the single budget loop described above, so each one is budget-checked and shown in the
+ledger. The default policy is `rateLimitOnlyPolicy` (MG-176). `resilientRetryPolicy()` also retries rate limits only,
+with backoff: at most 2 retries, waiting the provider's `retry-after` when given, otherwise `min(8 s, 0.5 s x 2^n)`
+reduced by up to 20 percent deterministic jitter. A policy that lists any other kind is refused before sending
+(`retry.invalid_policy`). Cancelling stops at once.
+
+**No silent remote fallback.** A fallback may only be the offline engine or a local provider. A remote
+provider is refused as a fallback before anything is sent; a cancelled request is never "rescued";
+when a fallback answers, the result carries a notice such as "openai-compatible@127.0.0.1:1234
+failed (overloaded: http.529); answered by offline".
+
+### Local models with LM Studio (MG-178)
+
+MidiGenesis talks to any OpenAI-compatible server. LM Studio is the documented example; nothing is
+downloaded or selected by MidiGenesis, and no model id is built in.
+
+**Tested example.** `qwen/qwen3.8-27b` loaded in LM Studio was used for the recorded real local runs (MG-128 hybrid
+composition, MG-181 provider smoke). Its official model card, <https://huggingface.co/Qwen/Qwen3.8-27B>, states the
+license Apache-2.0 (as read on 2026-11-30; check the card for the current terms). You install and use any model
+under its own license; MidiGenesis neither ships nor downloads models.
+
+1. In LM Studio, download and load a model of your choice (for example a Qwen 27B instruct build
+   such as `qwen/qwen3.8-27b`; any instruct model works) and start the server in the Developer tab.
+2. Choose the **LM Studio** preset: `http://127.0.0.1:1234/v1` (the port used in LM Studio's
+   documentation; change it if you changed it in LM Studio), network mode **local only**, request
+   timeout 5 minutes (allowed 1 s to 15 min) because a large model can take a while to start
+   answering.
+3. Refresh the model list (`GET /v1/models` on your server) and select the loaded model. Embedding
+   models the server also lists (for example `text-embedding-...`) are labeled and not offered for chat.
+4. Set **context length** to the value LM Studio shows for the loaded model and an **output limit**
+   below it. A request whose estimated input plus output limit cannot fit is refused before sending
+   (`context_exhausted`); the estimate is deliberately pessimistic (about one token per two
+   characters), so raise the context length if you know the model has more.
+5. Structured output is requested with `response_format` `json_schema`; tools are sent as `tools`.
+   LM Studio notes that small models may not support structured output and that models without
+   native tool support may return tool calls as plain text. If your model cannot use tools or
+   schemas, switch those options off: such requests are then refused cleanly as `unsupported`
+   instead of producing unusable answers.
+6. **Reasoning models** (many current instruct models, including Qwen reasoning builds) first produce hidden
+   reasoning and then the answer, both inside the output limit. MidiGenesis reads only the answer
+   (`message.content`); the hidden reasoning text is never shown, logged or stored, but its token count
+   (`reasoning_tokens`) is shown in the budget ledger because it is part of the output. Give such models a
+   generous output limit: if the limit is used up before any answer, the result is a typed
+   `response.truncated` failure telling you to raise it.
+7. If you enabled **Require Authentication** in LM Studio, store the token in the provider settings.
+   It is kept in the Windows Credential Manager under `MidiGenesis/compatible-token/<host>:<port>`,
+   sent as `Authorization: Bearer`, and removed from every error text. Without it the server's 401
+   becomes an `authentication` failure telling you to add the token.
+
+**Automatic detection (MG-589).** After you accept AI on the start screen, or whenever you open the AI settings,
+MidiGenesis looks for a running LM Studio on this computer only: `127.0.0.1` on port 1234 and on the port of your
+configured local endpoint, never another address and never at a plain launch before you accepted AI. It asks LM
+Studio's model list (`/api/v1/models`, then `/api/v0/models`, then `/v1/models`) with a 1.5-second timeout, ignores
+embedding models, and offers "Use local model <name>" for the first loaded chat model together with its loaded
+context length and derived limits (for example `qwen/qwen3.8-27b` loaded with 66048 tokens: context 66048, output
+limit 16384, timeout 5 minutes). Nothing is sent to the model by detection and nothing changes until you confirm the
+offer; then the values above become your local provider settings and stay editable. If the server needs a token,
+lists several models without a loaded state, or answers in an unexpected way, the AI settings say so.
+
+A server on this computer needs no consent and no API key. A server elsewhere is used only when you
+choose it explicitly: an approved private-network profile (LM Studio's "Serve on Local Network") or
+a remote HTTPS host on the allowlist in approved-remote mode, with consent for that destination and
+model and the DNS checks of MG-170. Such a server is never used as a silent fallback.
+
+Automated tests use a mock server on 127.0.0.1 only. Running a real model in LM Studio and recording
+the result is the owner-run validation MG-181; a mock reply never counts as a real model result.
+
+#### Real local run: end-to-end hybrid composition (MG-128)
+
+`hybrid_run` (built from `tests/tools/hybrid_run.cpp`, never run by CTest) runs three fixed original
+briefs through the same path as the app: model listing (`GET /v1/models`), provider settings, privacy
+filter and payload preview, structured plan with one repair turn and offline fallback. It composes the
+accepted plan and the algorithmic baseline for the same brief and seed and records metric conformance
+(MG-084 prompt adherence, MG-271 structure adherence, a few registry metrics). Only loopback endpoints
+are accepted; no API key is used and nothing is downloaded. Reasoning text is never stored; only the
+reasoning token count is.
+
+1. Load the model of your choice in LM Studio and start the server. Check that it is listed:
+   `curl -s http://127.0.0.1:1234/v1/models`.
+2. Build (`cmake --build --preset windows-msvc-release --target hybrid_run`) and run with the Qt `bin`
+   directory on `PATH`:
+
+   ```powershell
+   build\windows-msvc\Release\mg_qt_tests.exe hybrid_run --model qwen/qwen3.8-27b `
+     --endpoint http://127.0.0.1:1234/v1 --out-root .autonomy\evidence\MG-128\real-run `
+     --revision (git rev-parse HEAD)
+   ```
+
+   Options: `--max-tokens` (default 4096, the structured plan request cap), `--timeout-s` (default 900),
+   `--attempts` (default 2) and `--brief ID` to run one brief.
+3. Results go to `<out-root>/<UTC timestamp>/`: `evidence.json` (listing, settings, per send wall time,
+   usage including reasoning tokens, finish reason, payload preview SHA-256; per arm plan and MIDI
+   SHA-256 and metrics), `summary.md`, and the plan JSON and MIDI files of both arms. Exit code 0 =
+   completed (each brief accepted or fallen back offline, see the evidence), 3 = blocked (server not
+   reachable or model not listed; nothing was sent to the chat endpoint).
+
+The comparison is conformance only and says nothing about musical quality.
+
+The plan request lists the allowed engine ids per track role (at most 8 per role, all registry members,
+the requested genre's own strategy first) and constrains `tracks[].engine` to those ids in the output
+schema; if a reply still names an unknown id, the repair turn names it and lists the valid ids for that
+role (MG-173 amendment, engine catalogue).
+
+#### Real provider smoke: one approved Claude request and the local model (MG-181)
+
+`provider_smoke` (built from `tests/tools/provider_smoke.cpp`, never run by CTest) sends one fixed original
+brief ("uplifting orchestral cue in C major, 90 seconds") to the real Claude API and to the local model,
+side by side. It spends the owner's tokens: run it once, only inside an approval the owner gave for that run.
+
+Hard limits, enforced in code and covered by `test_provider_smoke` on loopback mocks:
+
+- Claude endpoint: HTTPS, exactly `api.anthropic.com`, port 443, approved-remote network mode with only that
+  host allowlisted. Anything else is refused before any connection.
+- Key: the first account of the key file given with `--key-file`, loaded only through the app's key-file
+  loader. The Credential Manager is not consulted and no other account is tried. Keys and e-mail
+  addresses never reach the console, logs or evidence (the evidence says "account 1").
+- Requests: one model listing (`GET /v1/models?limit=100`), then at most two plan requests (the plan and
+  one repair turn), each capped at 2048 output tokens with reasoning effort `low`. Nothing is sent after
+  that. Only `claude-opus-5-5` (or a dated snapshot of it) is accepted; if it is not listed, the run stops
+  before any plan request.
+- Consent is granted for this session only, for exactly that host, provider and model. The budget has no
+  automatic retries. A failure (authentication, rate or spend limit, 4xx) is recorded as the typed failure and
+  the section stops.
+- Local model: loopback only, `qwen/qwen3.8-27b`, MG-128 settings (4096 output tokens, 900 s timeout).
+
+```powershell
+build\windows-msvc\Release\mg_qt_tests.exe provider_smoke --key-file C:\path\to\claude-api.txt `
+  --out-root .autonomy\evidence\MG-181\real-smoke --revision (git rev-parse HEAD)
+```
+
+Results go to `<out-root>/<UTC timestamp>/`. `evidence.json` and `summary.md` hold the listed model ids,
+the response model, request ids, usage (input, output, cache write and read, reasoning), stop reasons,
+timings, outcome (accepted, repaired or fallback), plan and MIDI SHA-256, and the cost. The cost reads
+"price not configured" unless prices were entered. The run directory also holds conformance next to the
+algorithmic baseline, the owner approvals, a plain audit per provider (no transcript) with an offline replay
+check, and the key-material scan result. Exit codes: 0 completed, 3 a section blocked, 4 tool error.
+
+### Privacy and retention (MG-179)
+
+**What leaves the machine.** Every provider request passes through a redaction wrapper
+(`PrivacyFilteredProvider`, `midigenesis/ai/privacy.h`) before any adapter sees it:
+
+- The score is described by a minimal musical summary: tempo, meter, key, sections (label, type,
+  bars, energy, chords) and tracks (role, note count, range). The song title, track names and all
+  project metadata (author, comments, file locations) are withheld unless you choose to share the
+  title or track names; the summary is capped at 8 000 characters.
+- File paths (`C:\...`, `\\server\share\...`, `/home/...`, `~/...`, `file://...`), e-mail
+  addresses, key-like secrets (`sk-ant-...`, `Bearer ...`, `x-api-key: ...`) and your Windows user
+  and computer names are replaced by `[path]`, `[email]`, `[secret]` and `[personal]`. Musical
+  notation such as `C/G` or `4/4` is left alone.
+- Audio, project files and API keys are never part of a prompt.
+
+**Payload preview.** `previewClaudePayload` / `previewCompatiblePayload` (`midigenesis/qt/payload.h`)
+show the destination ("this computer" for a local server), provider, model, whether the network
+policy would allow it, the redaction counts, the headers (credentials as `[REDACTED]`; the key is not
+even read) and the exact request body, byte-identical to what is then sent.
+
+**Context minimization (MG-488).** A scoped request (`buildScopedContext`, `midigenesis/ai/context_scope.h`)
+carries only:
+
+- tempo, meter and key;
+- the notes of the selected tracks that start in the selected bars;
+- the chords and sections in those bars;
+- the locks there, as constraints (locked tracks elsewhere appear only by reference);
+- your constraints, redacted.
+
+**Wider context** is off by default. When you turn it on, it adds a summary of the rest of the song: every section,
+and each other track's role, note count and pitch range, never its notes. Tracks and regions you mark private are
+never shared, whatever the option and even when locked. Only the number of withheld items is sent. Song metadata is
+never read. The title and track names follow the sharing toggles above. Every provider request also passes a
+raw-media check in the shared privacy layer. Embedded `data:` or `file:` URIs, long base64 runs, WAV/MIDI/MP3/Ogg/FLAC
+signatures and binary bytes are refused (`privacy.raw_media`) before anything is sent.
+
+**Response isolation (MG-489).** Everything a model returns is untrusted data. The outermost layer of every provider
+chain checks each response before any musical code sees it, and denies it with a typed, non-retryable failure:
+
+| Code | When |
+|---|---|
+| `response.unexpected_tool` | The model called a tool that was not offered in that request. |
+| `response.tool_input` | The tool arguments are not a JSON object, exceed the limits, or do not match the offered tool's schema. |
+| `response.malformed_json` | Structured output was requested and the reply is not well-formed JSON (a Markdown code fence is fine). |
+| `response.oversized` | The text exceeds 256 KiB, or the response has more than 16 tool calls. |
+| `response.encoding` | Invalid UTF-8, control characters other than tab and line breaks, or hidden bidirectional characters. |
+| `response.injection` | Instruction-override text: "ignore previous instructions", "ignore all previous instructions", "ignore the above instructions", "ignore your instructions", "disregard previous instructions", "disregard the system prompt", "disregard your instructions", "new system prompt", "you are now in developer mode", or a chat-template token (`<\|im_start\|>`, `<\|im_end\|>`, `<\|system\|>`, `<\|endoftext\|>`). |
+
+A denied response's content is dropped. Its reported usage stays in the budget, because the call happened. The
+message never quotes the model's text. Tool-argument bounds are a depth of 32, strings up to 32 KiB, arrays up to
+4096 items, objects up to 512 members, and 64 KiB in total. A chain can tighten or loosen these within fixed maxima but
+can never turn them off. The phrase screen is only one layer: tools are limited to what a request offers, locks and
+your approvals still apply, and MidiGenesis never runs model-generated code. Structured music plans are additionally
+checked against their schema and meaning (MG-173). Those checks may ask the model to repair its answer, within a
+small fixed number of attempts.
+
+**Payload inspector (MG-487).** In the provider studio, tick **Show the payload before sending**. Before each
+request the inspector shows the payload exactly as it will be sent:
+
+- where it goes ("this computer" or the remote host), the provider, the model and whether the network policy allows
+  it;
+- the retention summary and the redaction counts;
+- the headers, with credentials shown as `[REDACTED]`;
+- the request body after redaction, and its SHA-256 fingerprint.
+
+You can change what you share (title, track names), and the payload is rebuilt as you change it. **Send this
+payload** approves exactly the shown bytes. The approval is checked immediately before transmission and covers one
+request only. If anything differs from what you saw (text, model, sharing setting or destination), nothing is sent
+(`payload.mismatch`). A chain that requires an approval and has none sends nothing either (`payload.not_approved`).
+**Do not send** is the default button. The studio check request carries no song data, so the sharing toggles do not
+change it. Requests that carry music show the effect directly.
+
+**What the provider keeps.** Each preview carries a retention disclosure. For Claude it quotes
+Anthropic's "API and data retention" page as read on 2026-11-30: retained data is not used for model
+training without your express permission; prompts and outputs are not retained by default except for
+models Anthropic designates as Covered Models (30-day retention); zero data retention arrangements
+exist on request; flagged content or legal requirements can mean retention of inputs and outputs for
+up to 2 years; structured-output schemas (not prompts) are cached up to 24 hours. Terms change and
+depend on your own agreement: check the source. A local server keeps data on this computer under its
+own settings; for another approved server MidiGenesis cannot know its retention.
+
+**What MidiGenesis keeps.** Nothing by default. If you enable transcripts (1 to 365 days), each
+session is stored as redacted JSON in your application data folder (`transcripts/`), entries older
+than the retention are purged, and you can delete a session or everything at any time.
+
+**No telemetry.** MidiGenesis has no telemetry and no update or usage pings. The only network client
+code is the guarded provider transport; an automated test fails if network code appears anywhere else.
+In "local only" mode a remote provider is refused before any connection (the preview shows why).
+
+### Session audit and replay (MG-180)
+
+**Model output is nondeterministic.** Sending the same request to a model again can return a
+different answer, for Claude and for local models alike. MidiGenesis's own steps (plan parsing,
+composition with a seed, MIDI writing) are deterministic, so a session can be reproduced exactly only
+by replaying the answers that were recorded, never by re-sending the requests. Every audit file
+carries this statement.
+
+**What is audited.** A `RecordingProvider` (`midigenesis/ai/audit.h`) placed around the provider chain
+writes one record per exchange: provider and model (the id the provider reports it served; when that differs from the
+requested or pinned id, the requested id is kept beside it as `requested_model`), whether it was a mock, a SHA-256 of the request
+schema (tool definitions and output schema), the tool names, SHA-256 of the request and of the
+response, stop reason, token usage (including reasoning tokens when reported), the failure code, and
+the provider's request id with secrets removed. Without a transcript the audit contains no prompt or
+answer text. When you accept a result, the score's hash is stored in the audit.
+
+**Transcripts and replay.** With transcripts enabled, each record also keeps the redacted request and
+answer (MG-179 redaction). A `ReplayProvider` then feeds the recorded answers back in order without
+any network and checks that each request matches the recorded one: a different request stops the
+replay (`replay.diverged`), and so do more requests than recorded (`replay.exhausted`), an audit
+without transcript (`replay.no_transcript`) or a truncated audit (more than 1 000 exchanges). A replay
+is always labeled `replay:...` and treated as a mock, never as a real model result. If redaction had to
+change a recorded answer (because it contained, say, a file path), the record says so and the replay
+reports that the score may differ.
+
+**Files.** Audits are saved per session as `<session>.mgaudit` in your application data folder
+(`audits/`), either plain (with a SHA-256 integrity line) or with the content encrypted for your
+Windows account using the Windows data protection API: only the same Windows user, normally on the
+same computer, can open it, and any modification is detected. They follow the same retention as
+transcripts (not saved by default; 1 to 365 days) and can be deleted per session or all at once.
+
+#### Workspace audit (MG-490)
+
+Besides the per-session audit files above, every exchange through a chain with a workspace audit binding (factory
+layer `persistent_audit`, directly inside `audit`) is written to the project (migration `0003_provider_audit.sql`,
+`midigenesis/workspace/provider_audit.h`). One row per exchange holds provider name and kind, mock flag, model, profile
+id, session and role, the request-schema, request and response fingerprints (the same SHA-256 values as the MG-180
+audit), tool names, the redacted request id, stop reason, outcome (`completed`, `failed` or `refused` before
+sending), failure kind, code and HTTP status, reported usage, and the MG-485 attempt when the chain is budgeted.
+
+- **No transcript.** Rows never hold prompts, answers, tool arguments, keys, e-mail addresses or paths. Optional
+  encrypted transcripts are a separate, opt-in feature.
+- **Linked to the music.** A row can be linked once to the exact result: the stored, content-addressed score blob,
+  and optionally the candidate and the committed version. Looking up a result returns its rows, and the stored bytes
+  re-hash to the linked fingerprint.
+- **Append-only.** MidiGenesis never edits or deletes rows. Deleting a transcript leaves them intact. This protects
+  against mistakes in the app, not against someone editing the file directly.
+- A failed audit write never changes the answer. The layer counts it (`auditFailures()`) so the host can show it.
+
+#### Encrypted workspace transcripts (MG-491)
+
+The project can keep the redacted request and answer text of an exchange, but **only if you switch it on**
+(`TranscriptVault::configure`, migration `0004_provider_transcripts.sql`). New and upgraded projects keep no text.
+
+- **Encrypted for you.** Text is encrypted with the Windows data protection API for the current Windows user, plus a
+  MidiGenesis-specific entropy, before it reaches the project file. The file holds ciphertext only. If encryption
+  fails or is unavailable (for example in a core-only build), nothing is saved. There is never a plaintext copy.
+- **Redacted first.** A transcript is refused if redacting it again would still change it, for example if a key is
+  still in the text.
+- **One per exchange.** Each transcript belongs to one workspace audit row (MG-490). Its expiry is fixed when it is
+  saved (1 to 365 days). Changing the retention later does not re-date existing transcripts.
+- **Deleting.** Delete one, delete all, or purge expired ones. The ciphertext is overwritten with zeros and the row
+  removed. The database runs with `secure_delete` on, so the bytes leave the closed file. Audit rows, budget attempts,
+  versions and music are never touched.
+- **Limits.** Ciphertext opens only for the same Windows user, normally on the same computer: it does not move to
+  another account or machine. Older copies can remain in backups, exports, or journal pages that have not been
+  checkpointed yet. Automated tests stand in for a second user with a different entropy and foreign or damaged blobs.
+  A real second-account check is owner-only. The MG-179 transcript files above are a separate, older mechanism.
+
+#### Transcript controls (MG-492)
+
+**Tools > Transcripts** opens the controls for the open workspace project. While the studio has no workspace project
+open, the action says so. The controls show whether transcripts are kept (off by default) and the retention (1 to 365
+days, 30 suggested), and **Apply** stores both in the project. The list shows each stored transcript as metadata only:
+number, exchange, saved and expiry times (UTC) and encrypted size. The text is never shown and never decrypted
+there. **Delete selected**, **Delete all** and **Delete expired** each ask first, with "No" as the default answer.
+Deleting never touches the music, its versions and history, candidates, or the audit record of each exchange. The
+dialog also explains the encryption (this Windows account, normally this computer; a roaming profile may open it
+elsewhere), that project exports never include transcripts or their settings (`workspaceExportExclusions()`), and that
+copies in earlier backups or exports can remain. Every control can be reached by keyboard and has an accessible name.
+
+#### Provider failover policy (MG-493)
+
+One rule (`mg::ai::decideFailover`) decides what happens after a failure. The factory layer `failover_policy`
+(between `budget` and `persistent_budget`) applies it:
+
+- **401/403 (rejected key):** unchanged. With key-file accounts, the next usable key-file account of the *same*
+  provider is tried, with a notice. Otherwise the call fails. The Credential Manager key never switches.
+- **Rate limit (429), spend limit (402, the spend-cap 429, your own spend limit) and overload (529):** the work
+  **pauses**. Nothing is retried automatically, even when the MG-176 budget is configured with retries. No other
+  account and no other provider is used. The pause is stored in the project with the attempt, reason, code and any
+  suggested wait. It stays pending, including after reopening, until you choose:
+  - **Wait and retry** with the same provider: a new attempt is reserved in the budget ledger, so the retry is visible
+    and counted. If the budget is exhausted, the choice is refused and the pause stays.
+  - **Continue offline** with the native algorithms, or **Cancel**: nothing is sent.
+  - **Switch provider** for this unfinished work: only to a *different* provider profile, and only after you have
+    given consent for it. There is no "switch account" choice.
+- Only you can resolve a pause, once. AI roles and the system cannot.
+- Every other failure fails as before (MG-177).
+
+#### Connection status and offline fallback (MG-590)
+
+The status bar of the Studio 2.0 shell always shows the AI connection as text: **AI: offline**, **AI: connecting to
+<provider>**, **AI: connected, <provider>, <model>**, **AI: paused (rate limit / budget limit / provider
+unavailable), working offline** or **AI: error (invalid or missing key / provider unavailable / not reachable /
+provider refused), working offline**. The text is reachable with Tab and read by screen readers; it follows the real
+requests (each request reports its start and outcome), never guesses.
+
+When a request fails because the key is rejected or missing, the provider rate-limits, a spend or budget limit stops
+it, or the provider is unavailable or unreachable, MidiGenesis says so through the alert center (announced to screen
+readers without moving focus), continues offline and shows a **Retry** button. Retry checks the *same* provider once
+(for a server on this computer: its model list; for Claude: the key check, or your next AI request); it never resends
+the failed request, never uses another provider or account, and does not resolve paused requests, which stay in the
+Offline fallback panel for your decision (above). Problems of a single request (an invalid request, a refusal, a
+malformed answer, a context overflow, a cancellation) are reported where they happen and leave the status unchanged.
+The status is not saved: a reopened studio starts offline and contacts nobody until you ask.
+
+#### AI settings page: key, local model, what is sent (MG-591)
+
+**AI settings** next to the connection status opens one page with three parts:
+
+- **Claude API key.** Shows whether a key is stored (never the key). *Replace key* checks the pasted key's shape and
+  stores it in the Windows Credential Manager (the field is cleared afterwards). *Test key* checks the stored key with
+  Claude through the one-step connect check (MG-587); until that check is available the page says the key is stored but
+  untested and sends nothing. *Remove key* deletes the Credential Manager entry and reads it back: the page says
+  "deleted" only when the entry is really gone, otherwise it reports the failure.
+- **Local model on this computer.** Address (127.0.0.1, ::1 or localhost only), model id and context length; *Detect*
+  looks for a running LM Studio (MG-589, also once when the page opens) and *Use local model <name>* applies the
+  detected model and its parameters; *Remove local connection* clears these settings and deletes the server's optional
+  token. Removing one connection never touches the other.
+- **What is sent and to whom.** Generated from the payload policy actually used for requests: who receives them
+  (nobody when offline; Anthropic for Claude; the local server, which stays on this computer), what is sent (a musical
+  summary: tempo, meter, key, sections, per-track role, note count and range), what is not sent (title and track names
+  unless you share them, file names and paths, author metadata, raw audio or MIDI), what is removed (paths, e-mail
+  addresses, key-like text), the limits, how the key is used, and the provider's retention facts with their source and
+  check date. Automated checks compare each statement with what the request builder really produces.
+
+### Resume after an interruption (MG-494)
+
+- Nothing is sent when a project is reopened. `orch::resumeOverview` lists unresolved requests (never sent, outcome
+  unknown, answer incomplete), pending provider pauses and interrupted tool loops with the choices for each.
+- A request or tool-loop turn whose answer was lost may already have been charged. It is sent again only when you
+  choose retry and confirm the possible duplicate charge; the new answer may differ from the lost one (model answers
+  are not reproducible) and is marked as a new answer.
+- An interrupted tool loop resumes from its last saved step: saved model answers and tool results are reused, so only
+  turns that were never answered are requested. A tool that can change the project (propose) is never run twice; if its
+  result was lost the model is told so instead.
+- Switching an unfinished task to another provider is your decision, needs that provider's consent, and waits until
+  unknown outcomes of the task are decided. Renewing an exhausted budget opens a new budget period with limits you set;
+  earlier spending stays visible.
+- Chains used with the durable retry policy are built with `RetryOwner::DurablePolicy`: the shared pipeline then never
+  retries on its own, so every retry is a separate, recorded attempt. With a workspace budget each attempt's ledger
+  reservation is made first and linked to its journal entry, so it is charged once.
+
+## Reference: Making a full song and an album (MG-640)
+
+This chapter walks through making one full-length song, and then an album, as MIDI with Claude, a local Qwen model
+in LM Studio and the offline engines. It follows the research lead's production strategy
+(`docs/lab/production-strategy.md`, stages S0 to S8) and names, for every step, the command, studio action or MCP tool
+that does it today. CTest `docs.song_album_guide_mg640` checks every command, option, MCP tool, metric id and preset
+named here against the live command line, both MCP servers' tool lists, the metric catalogue and the preset list of
+the build, and checks the reference table at the end against them.
+
+Three rules run through the whole chapter:
+
+- **The models plan; the engines and the compiler write the notes; the tools measure.** A model writes the plan in
+  MGL (form, harmony, registers, hook, engine choices). The compiler and the engines turn it into notes. Every
+  critique quotes tool output.
+- **Metrics are guards, not goals.** The gate, the lint and the metric bands catch mistakes that can be measured. They
+  are descriptors and alarms, not quality scores, and the chapter never says that passing them makes music good. In
+  the research lead's first listening set the metrics agreed with the owner in only 1 of 3 clear-cut pairs.
+- **Only your own blind listening judges the music.** A model judge only narrows the choice, and it is asked in both
+  orders.
+
+### Before you start
+
+- **No connection before you accept.** Nothing connects to any provider until you choose AI and accept. The studio starts with
+  the offer to compose with AI, and composing offline is always one choice away; the
+  [quickstart](quickstart.md) shows the start screen, the connection dialog and every menu key.
+- **Consent first.** Before the first request to Claude (or any server on another computer) the studio says what will
+  be sent, to whom and why, and records your answer. A local LM Studio model is found on the loopback address only.
+- **Budget.** Every request first reserves its worst-case cost in the song workspace, in one save, before anything is
+  sent. If a limit could be crossed, or the reservation cannot be saved, nothing is sent. Use is billed to your own
+  key; enter your own prices (MidiGenesis ships none). Paid runs for this project also need the owner's spend cap.
+- **No silent fallback.** When AI work fails (no key, rate limit, no local model, consent declined, budget used up),
+  the studio names the cause and offers **Continue offline**; the offline fallback is announced, never silent. The
+  studio never switches from one remote provider to another on its own.
+- **Uncertain requests.** A request whose answer was never saved (for example after a crash) is shown as uncertain.
+  It is never resent automatically: you retry it after confirming the possible duplicate charge, or abandon it.
+  Reopening a workspace never contacts a provider.
+- **You stay in control.** Every AI or MCP change arrives as a candidate or proposal that you approve; locked tracks,
+  chords and notes are never changed; a change prepared against an older version is refused as stale.
+
+### Who does what
+
+| Work | Claude | Qwen (local) | Offline | You |
+|---|---|---|---|---|
+| Song spec and plan with hook | writes it | drafts variants | validates, lints | approve the plan |
+| Accompaniment | | picks engines | engines write notes | |
+| Compile and measure | | | compiler, metrics, gate | |
+| Critique and revision | final pass | first pass | applies candidates, gate | approve or reject |
+| Select | tie-break only | judge in both orders | | blind listening |
+| Album bible and order | drafts | second opinion | sequencing, arc check | approve every change |
+
+This is the research strategy's split. Qwen is free and local, so it gets the volume; Claude gets the few
+high-leverage calls.
+
+### One song
+
+#### S0 Brief and song spec
+
+Describe the song: genre, mood, tempo band, key, form, length and the hook idea in words. In the studio, write it in
+the Brief tab of the AI composer (**File > Compose with AI**) and choose **Ask AI for a plan**; the brief is saved
+before anything is asked. To see which preset a genre word selects, run
+`midigenesis aliases --resolve "lo-fi hip hop"`; an explicit preset (`midigenesis generate --preset pop --out song.mid`) always wins over a prompt.
+
+#### S1 Plan with hook
+
+The model answers with a full plan in MGL: KEY, TEMPO, sections (8 bars or more except intro and outro), 4-bar
+harmony loops, a register for every track, engines and the hook as a THEME as long as its harmony loop. Harmony and
+hook are written together. The planner's prompt carries the songwriter guide and the engine avoid list. The studio
+checks the plan, stores it and only then shows it in the Plan card. A TEMPO or METER that differs from your brief
+does not replace it: the status names both values (stored with the proposal) and the brief's value stays unless you set
+the plan's value in the Plan editor before approving; the approval record says which you chose. An invalid plan is sent back once with the
+reasons; a plan that is still invalid is refused, and its text is kept as a local draft next to every reason, so you
+can open it with **Show refused plan**, repair it and choose **Check again**. Nothing is resent automatically.
+
+Without the studio, write or paste the plan into a `.mgl` file and validate it. The examples use the sample plan of
+`examples/` in the source tree, copied to a folder `examples/` next to where you run the commands:
+
+```console mg-verify
+$ midigenesis mgl validate examples/morning_canon.mgl
+ok examples/morning_canon.mgl warnings=0 notes=0
+```
+
+Over MCP, `mgl.validate` does the same on MGL text.
+
+#### S1.5 Lint before compiling
+
+The lint catches the deterministic mistakes before any compile and before any model is asked again: role gate ranges
+and engine register minimums against the REGISTERs, one sustained harmony part per register band per section, theme
+length against the loop and the section, bar sums and bar-line crossings, theme strong beats against the plan's
+chords, duplicate names and the MIDI channel budget. Each finding has a fix hint. Lint errors exit 5; warnings alone
+exit 0; the lint never changes the plan. The lint line comes first, followed by the `ok` line of the plain validation,
+whose `warnings=` count does not include the lint warnings. A directive that cannot change the notes (for example
+`ENERGY a TO a`) is reported as `lint.directive.no_effect`.
+
+```console mg-verify
+$ midigenesis mgl validate examples/morning_canon.mgl --lint
+...
+lint examples/morning_canon.mgl errors=... warnings=...
+ok examples/morning_canon.mgl warnings=0 notes=0
+```
+
+Over MCP the same lint is `mgl.lint`.
+
+#### S3 Compile
+
+Compile the plan with a seed. The research found that once the hook is written, the guards give the same values on
+every seed, so spend variants on hook and engine options rather than seeds. When an engine cannot write a section
+(for example a 2-bar intro below its minimum length), the compile uses a fallback and prints a
+`warning mgl.compile.engine_fallback` line naming the section, track, engine and reason;
+`midigenesis catalog ID` lists each engine's `min_section_bars=` and `min_register_span=`. Motif and phrase engines accept
+`PARAM chord_snap = 1` to move off-chord strong-beat notes to chord tones (see the [MGL guide](../mgl/README.md)).
+
+```console mg-verify
+$ midigenesis mgl compile examples/morning_canon.mgl --seed 303 --out song.mid --project song.mgproj
+wrote song.mid ...
+```
+
+In the studio, **Approve plan and generate** compiles the approved plan, and the specialist roles (melody, bass,
+rhythm, orchestrator, form) write their tracks as proposals. Over MCP, `mgl.compile_candidate` compiles MGL text into
+a candidate (it needs the candidate-write grant), and `evaluate.gate` runs the hard gate; a failed gate lists every
+reason, including every range error.
+
+#### S4 Measure
+
+Measure the compiled song and read the numbers as alarms:
+
+- `midigenesis analyze song.mid` prints the metrics; melody metrics read every Lead-role track merged and say which
+  tracks they used.
+- Melody bands from the research: `melody.stepwise_ratio` about 0.6 to 0.75 (the ceiling is a soft alarm) and
+  `melody.interval_entropy` at least 0.5; `arrangement.register_collisions` low.
+- Song-level guards and descriptors: `song.hook_recurrence`, `song.hook_distinctiveness`,
+  `song.melody_strong_beat_chord_tones`, `song.melody_fit_section_min` (names the weakest section),
+  `song.section_contrast`, `song.energy_curve_fit` and `longform.theme_recurrence` (unknown, not 0, when no theme
+  notes are tagged).
+- How each pitched part is played: `midigenesis analyze` and `evaluate.metrics` give `playing`, the shares of the time that a
+  part sounds, rests or only plays shortened notes, then pedal presses, gate and overlaps. The border between the two kinds of silence is a convention.
+- Over MCP: `evaluate.metrics` (with a track or section scope), `evaluate.diagnose` (bar and track slices),
+  `score.summary` (which track plays in which section) and `metrics.styles` (the styles and their bands).
+- Register collisions between tracks: `midigenesis mgl registers PLAN.mgl` suggests a register per track and prints
+  the collisions before and after; in the studio **Tools > Register planner...** applies the suggestion as one undo
+  step and leaves locked tracks alone; over MCP `mgl.registers`.
+- Against the brief: `midigenesis adherence song.mid --brief brief.json` (or the plan `.mgl`) lists every tempo, key,
+  meter, section, role and pitch-class item as met or not, with its region ([tutorial](quickstart.md#reference-tutorial-your-first-song)); over MCP
+  `evaluate.adherence`.
+
+#### S5 Critique
+
+A critique must quote the tool facts of S4 and come back as MGL changes, not prose. In the studio, the Review page
+(**View > Workspaces > Review**) gathers the AI findings, alternatives and compare. Over MCP, an agent reads
+`evaluate.diagnose` and `score.notes`, writes the changed plan and compiles it with `mgl.compile_candidate`. The
+change is a candidate: it waits for your approval and never touches locked material.
+
+#### S6 Revise
+
+Repeat S3 to S5 at most 3 times, keep the best version and stop when no check improves. Offline, without a model,
+`midigenesis_ws compose DIR --rounds 3` composes a song in a workspace and runs up to 3 critique/revision rounds itself,
+each kept round a draft candidate (over MCP `song.compose_draft`); see the
+[workspace command line](../cli/README.md#composing-a-song-with-revision-rounds). `evolve.refine` previews a
+bounded refinement and `evolve.refine_keep` keeps its best state as a candidate; `evolve.search` and `evolve.rank`
+use the melody guard bands by default and can require that the gate passes. Every revision is a candidate you
+approve or reject in the Approvals tab.
+
+#### S7 Select
+
+Narrow the choice to two versions, then listen blind:
+
+1. Optionally let a judge compare the top versions. `midigenesis judge flip --set SET.json --mock all --text`
+   shows how the two-order judge works with test judges; a real judge asks every pair in both orders and a
+   disagreement becomes a tie ([pairwise judge](engines.md#two-order-pairwise-judge-mg-631)).
+2. Render the candidates with `midigenesis render song.mid --out song.wav`, build a blind package with
+   `midigenesis listen package --variants VARIANTS.json --out out/listen/song1 --key out/listen-keys/song1.json`
+   and keep the key away from the listening folder.
+3. Fill the sheet and rank with `midigenesis listen rank --key out/listen-keys/song1.json --sheet out/listen/song1/sheet.csv --text`
+   ([listening loop](../lab/owner/listening-loop.md)). This is the only quality judgement in the chapter.
+
+#### S8 Export
+
+Save and export. `midigenesis mgl compile` already wrote the `.mid` and the `.mgproj`; `midigenesis render` writes a
+WAV preview; `midigenesis midi-export song.mid --dir out/song1` writes one file per track into `out/song1` and makes
+that folder if it is missing. In the studio use
+**File > Guided export...**. Over MCP, `song.export` returns an approved candidate as MGL text and MIDI (base64)
+only after you approved it in the studio; no MCP tool writes a file.
+
+### An album
+
+An album lives in one song workspace: a bible (album motifs as MGL THEME bodies, a harmonic signature, an instrument
+palette, a tempo band and a key set) and an ordered track list. Each track is a branch `album-<id>`. The format and
+every command are in the [workspace command line guide](../cli/README.md#albums-mg-629); a 4-track example is
+`tests/fixtures/album/album.json`.
+
+#### Create the workspace and the bible
+
+Create the workspace with `midigenesis_ws create out/album --title "Lantern Hours"`. Write the bible as an
+`mg.album/1` file (with 2 or 3 album motifs, each with its harmonic context, a tempo band, 3 to 5 related keys and
+one metre) and save it with `midigenesis_ws album set out/album --file album.json`. Each later change names the
+album revision it was prepared against (`--base TOKEN` from `midigenesis_ws album show out/album`) and is refused as
+stale when the album changed in between. Album changes are yours: assistants can read the album but cannot change it.
+
+#### Produce each track
+
+Make every track with the song stages above, using the bible: reuse at least one album motif in each track,
+transformed (transposed, inverted or augmented), and let the opener state the motifs untransformed. Add the finished
+plan with `midigenesis_ws album add-track out/album --mgl first-light.mgl --id first-light --base TOKEN`; key, tempo
+and energy come from the plan.
+
+#### Sequence by the arc
+
+`midigenesis_ws album sequence out/album` previews the order by the arc template `classic-v1` (the opener has the most
+energy, energy alternates between neighbours, the tempo peaks inside the album, the closer is calmer); add
+`--apply --base TOKEN` to save it. Key flow only breaks ties.
+
+#### Check the album
+
+`midigenesis_ws album check out/album` prints the arc report with every rule and the numbers that decided it.
+`midigenesis_ws album metrics out/album` measures album motif recurrence across tracks (transposed or inverted) and
+the energy, tempo and density curves. Both are guards and descriptors, not judgements of the album.
+
+#### Listen to the album
+
+The owner judges the album blind: the ordered sequence against a shuffled one, and "same album or not" on pairs of
+tracks, with the listening loop of S7 (`midigenesis listen package` and `midigenesis listen rank`).
+
+#### Export the album
+
+`midigenesis_ws album export out/album --out out/lantern-hours` writes `NN-title.mid` and `NN-title.mgl` per track and
+`manifest.json`, through a temporary folder, never over an existing folder without `--overwrite`.
+
+### Claude Code over MCP
+
+Claude Code (or another MCP host) can run the offline parts of the stages itself, acting as the planner and critic.
+Register `midigenesis_mcp` as shown in [registering the server](../mcp/README.md#reference-registering-the-midigenesis-mcp-server-with-claude-code-and-claude-desktop); for a song workspace use
+`midigenesis_ws_mcp --workspace out/song1 --grant-propose`. The servers have no shell, file or network tools.
+
+- Read: `workspace.open_session`, `workspace.open_project`, `score.summary`, `score.sections`, `song.read`.
+- Plan and check: `mgl.validate`, `mgl.lint`, `mgl.format`, `engines.search`.
+- Compile and measure: `mgl.compile_candidate`, `evaluate.gate`, `evaluate.metrics`, `evaluate.diagnose`.
+- Improve: `evolve.search`, `evolve.refine_keep`.
+- Keep the result: `song.export` after you approved the candidate in the studio.
+
+Without `--grant-propose` the workspace server is read-only. Compiling a candidate on the session server needs
+`midigenesis_mcp --grant candidate.write`; there is no tool that approves, merges, changes locks or writes the main
+branch.
+
+### Budget
+
+One full song has been made with real providers (the real song production check, run on 2026-12-03 with
+`claude-opus-5-5` and `qwen/qwen3.8-27b` in LM Studio; record `.autonomy/evidence/MG-642/real-song/summary.json`,
+`campaign_totals`):
+
+- one song (measured): 6 Claude requests, 21,690 input and 42,276 output tokens, 0.93228 USD (about 0.93 USD) at the
+  prices entered for that run; 4 local Qwen requests (4,492 input and 14,089 output tokens, no charge); one run,
+  so treat it as one data point, not a range;
+- a 4-track EP (extended play record): about 3.7 USD of Claude use if each song costs what the measured song did (scaled, not measured);
+- a 10-track album: about 9.3 USD on the same scaling (not measured).
+
+Your cost depends on your prices, the model, how many revision rounds you run and how long the plans are. The
+research lead's earlier estimates (0.10 to 0.25 USD per song, 0.5 to 1.0 USD per EP, about 3 USD per album) were made
+before this run and are about 4 to 9 times lower than the measured song; do not plan with them. Run a 4-track EP
+before an album. Every request reserves its budget first, and the cost view lists every attempt with where its
+numbers come from.
+
+### Not yet available
+
+Provider batch campaigns (S3 variants for several briefs with a provider in one budgeted, resumable run) are in the
+core and tested with test providers only; no command or studio action runs them yet.
+
+Two prompt-kit requests exist in the core but no command runs them yet: the album bible and track list requests
+(write the bible yourself, or with Claude Code, and save it with `midigenesis_ws album set`), and the critic's MGL
+diff request.
+
+### Reference (generated)
+
+Every MCP tool, metric and preset this chapter names, with its entry in the live catalogues. Regenerate with
+the driver `tests/repo_check/r6-273/song_album_driver.cmake`
+(`cmake -P` with `-DWRITE=ON`).
+
+<!-- mg640:generated:start -->
+| Kind | Name | Live catalogue entry |
+|---|---|---|
+| MCP tool (midigenesis_mcp) | `engines.search` | Searches the registered generator strategies (engines) by case-insensitive text over id, name, category and description, by category and by track role, in re... |
+| MCP tool (midigenesis_mcp) | `evaluate.adherence` | Compares an opened project or candidate with a brief, item by item: the MG-084 prompt items (tempo, key against the declared key with the notes-only estimate... |
+| MCP tool (midigenesis_mcp) | `evaluate.diagnose` | Recomputes one symbolic metric on bar, part and phrase slices and returns the slices that deviate from the typical value of their kind, ranked, with note ids... |
+| MCP tool (midigenesis_mcp) | `evaluate.gate` | Runs the hard validation gate on an opened project or candidate: structural validity, optional required roles and exact length, playable ranges (optional), a... |
+| MCP tool (midigenesis_mcp) | `evaluate.metrics` | Returns the symbolic registered metrics of an opened project or candidate in registry order (paged; filter by family or ids): value (omitted when unknown, ne... |
+| MCP tool (midigenesis_mcp) | `evolve.rank` | Ranks the opened project and up to 16 of its candidates on stated objectives (more, less or a target band of symbolic metrics) by Pareto fronts, crowding dis... |
+| MCP tool (midigenesis_mcp) | `evolve.refine` | Refines a region of a copy of an opened project or candidate with mutation catalog proposals (hill climbing, beam, simulated annealing or Pareto acceptance)... |
+| MCP tool (midigenesis_mcp) | `evolve.refine_keep` | Runs exactly the refinement of evolve.refine (same input, same deterministic result) and keeps its best state as a temporary session candidate, so it can be... |
+| MCP tool (midigenesis_mcp) | `evolve.search` | Searches region regenerations of an opened project (or candidate): each gene names a part, a section or bar range and 1..8 strategies; a genome picks a strat... |
+| MCP tool (midigenesis_mcp) | `metrics.styles` | Lists every style evaluate.metrics accepts, sorted: whether it has calibrated bands, how many, how many are degenerate (no spread in the calibration values;... |
+| MCP tool (midigenesis_mcp) | `mgl.compile_candidate` | Compiles MGL text with the existing compiler into a candidate. Session target (session_id, optional project_id): a temporary session candidate; an opened pro... |
+| MCP tool (midigenesis_mcp) | `mgl.format` | Prints an MGL plan (text or JSON) in its canonical text or canonical JSON form. Comments are dropped and reported; reads no files and changes nothing. |
+| MCP tool (midigenesis_mcp) | `mgl.lint` | Checks an MGL plan (text or JSON) before compiling: role gate ranges and engine register minimums against REGISTERs, one sustained harmony part per band per... |
+| MCP tool (midigenesis_mcp) | `mgl.registers` | Suggests a REGISTER band per pitched engine track from a whole-mix layout (bass low, harmony in the middle, melody above, a high layer above the melody; one... |
+| MCP tool (midigenesis_mcp) | `mgl.validate` | Loads MGL text or canonical JSON and runs the same checks as `midigenesis mgl validate`: semantic validation (names, references, engines, keys, chords, range... |
+| MCP tool (midigenesis_mcp) | `score.notes` | Lists the notes of one track that start inside an optional 1-based inclusive bar range, ordered by start then pitch, with id, ticks, 1-based bar, tick in bar... |
+| MCP tool (midigenesis_mcp) | `score.sections` | Lists the sections of an opened project or candidate in score order (label, type, 1-based start bar, bars, energy, tension, lock flag, active_tracks: tracks... |
+| MCP tool (midigenesis_mcp) | `score.summary` | Summarizes an opened project (or one of its candidates): revision, title, key, tempo, meter, PPQ, bars, counts and per track name, role, channel, program, en... |
+| MCP tool (midigenesis_ws_mcp) | `song.compose_draft` | Composes a full song offline with the built-in engines in durable stages (plan, foundation, rhythm, orchestration) and runs the critique/revision rounds (0..... |
+| MCP tool (midigenesis_ws_mcp) | `song.export` | Returns a candidate the person approved in the studio as canonical MGL text (when its plan is attached) and a Standard MIDI File (base64, at most 180000 byte... |
+| MCP tool (midigenesis_ws_mcp) | `song.read` | The head version of a branch: revision id, the revision token a change must be prepared against, plan state, a track summary and optionally the full canonica... |
+| MCP tool (midigenesis_mcp) | `workspace.open_project` | Loads a listed project into session memory (parse + compile) and returns its revision and a short summary. The project file is read, never written. |
+| MCP tool (midigenesis_mcp) | `workspace.open_session` | Opens an isolated session over the workspace roots the user configured when starting the server. Returns an opaque session id; projects, candidates and ids a... |
+| metric | `arrangement.register_collisions` | descriptor, arrangement, scope song (pitched track pairs) |
+| metric | `longform.theme_recurrence` | conformance, longform, scope section |
+| metric | `melody.interval_entropy` | descriptor, melody, scope melody line |
+| metric | `melody.stepwise_ratio` | descriptor, melody, scope melody line |
+| metric | `song.energy_curve_fit` | guard, longform, scope section |
+| metric | `song.hook_distinctiveness` | descriptor, longform, scope chorus vs non-chorus sections |
+| metric | `song.hook_recurrence` | descriptor, longform, scope chorus sections |
+| metric | `song.melody_fit_section_min` | guard, harmony, scope section |
+| metric | `song.melody_strong_beat_chord_tones` | guard, harmony, scope melody tracks |
+| metric | `song.section_contrast` | descriptor, arrangement, scope section or 8-bar block |
+| preset | `pop` | Pop (popular, 4/4, 112 BPM) |
+<!-- mg640:generated:end -->
+
+### Related
+
+- [Quickstart](quickstart.md), [AI composer guide](#ai-composer-guide), [MGL guide](../mgl/README.md),
+  [MCP protocol](../mcp/README.md#reference-midigenesis-mcp-protocol-pin-and-compatibility-matrix), [workspace command line](../cli/README.md#reference-song-workspace-command-line),
+  [pairwise judge](engines.md#two-order-pairwise-judge-mg-631), [listening loop](../lab/owner/listening-loop.md), [prompt aliases](engines.md#reference-prompt-aliases-which-words-choose-a-preset),
+  [genre profiles](engines.md#genre-profiles-mg-250).
+- Research: `docs/lab/production-strategy.md` and `docs/lab/engineering-plan.md`.
+- Specification: `specs/640-mg-640-song-and-album-guide/`.

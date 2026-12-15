@@ -73,8 +73,8 @@ private slots:
     }
     void deterministicAndMatchesCommittedFixtures() {
         const auto& reg = GeneratorRegistry::builtin();
-        std::ifstream f(std::string(MG_FIXTURE_DIR) + "/../../docs/catalog/fixtures.json", std::ios::binary);
-        QVERIFY2(f.good(), "docs/catalog/fixtures.json missing (generate with catalog_tool)");
+        std::ifstream f(std::string(MG_FIXTURE_DIR) + "/../../tests/catalog/fixtures.json", std::ios::binary);
+        QVERIFY2(f.good(), "tests/catalog/fixtures.json missing (generate with catalog_tool)");
         std::stringstream ss; ss << f.rdbuf();
         auto j = Json::parse(ss.str());
         QVERIFY(j.ok());

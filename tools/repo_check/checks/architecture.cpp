@@ -131,6 +131,7 @@ std::vector<std::regex> compile(const std::vector<Value>& pats) {
 std::size_t checkAdrs(const fs::path& root, const Value& rules, std::vector<std::string>& problems) {
     const auto page = decisions::read(gov::readUniversal(root / pathFromUtf8(decisions::kPage)));
     const auto& adrs = page.records;
+    if (!page.partFound) problems.push_back("ADR " + folded::missingPart(decisions::kPage, decisions::kPart));
     if (adrs.empty()) problems.push_back(std::string("ADR ") + decisions::kPage + " has no decisions");
     for (const auto& name : page.doubled) problems.push_back("ADR " + name + " stands twice in " + decisions::kPage);
     if (page.headings != static_cast<int>(adrs.size()))
@@ -389,14 +390,18 @@ std::vector<gov::Plant> plants() {
         replaceIn(d / pathFromUtf8(decisions::kPage), "Accepted (2026-11-30, MG-143)", "Proposed");
     }));
     p.push_back(plant("decision_without_mark", 1, P{"9 headings", "8 decision marks"}, [](const fs::path& d) {
-        const fs::path page = d / pathFromUtf8(decisions::kPage);
-        gov::writeFile(d, decisions::kPage, gov::readUniversal(page) + "\n## ADR 0009: no mark\n");
+        replaceIn(d / pathFromUtf8(decisions::kPage), decisions::kPart, std::string(decisions::kPart) + "\n\n### ADR 0009: no mark\n");
     }));
-    p.push_back(plant("decisions_page_empty", 1, P{"decisions.md has no decisions"},
+    p.push_back(plant("decisions_page_empty", 1, P{"README.md has no decisions"},
                       [](const fs::path& d) { gov::writeFile(d, decisions::kPage, ""); }));
+    // owner decision 97 (wave 1 review M1): a renamed folded heading is a named defect, never the whole page
+    p.push_back(plant("decisions_part_renamed", 1, P{"FOLDED-PART-MISSING docs/architecture/README.md", "has no decisions"},
+                      [](const fs::path& d) {
+                          replaceIn(d / pathFromUtf8(decisions::kPage), decisions::kPart, "## Reference: Decisions (renamed)");
+                      }));
     p.push_back(plant("decision_mark_twice", 1, P{"0002-mgl-in-core stands twice"}, [](const fs::path& d) {
-        const fs::path page = d / pathFromUtf8(decisions::kPage);
-        gov::writeFile(d, decisions::kPage, gov::readUniversal(page) + "\n<!-- decision: 0002-mgl-in-core -->\n## ADR 0002: again\n");
+        replaceIn(d / pathFromUtf8(decisions::kPage), decisions::kPart,
+                  std::string(decisions::kPart) + "\n\n<!-- decision: 0002-mgl-in-core -->\n### ADR 0002: again\n");
     }));
     p.push_back(plant("rule_must_cite_existing_adr", 1, P{"9999-missing"}, [](const fs::path& d) {
         replaceIn(d / pathFromUtf8(kRules), "0005-mcp-tool-service-process", "9999-missing");

@@ -1,5 +1,5 @@
 // Catalog developer tool (links mg_core only, no Qt).
-//   catalog_tool fixtures <repo root>           MG-059: write docs/catalog/fixtures.json and
+//   catalog_tool fixtures <repo root>           MG-059: write tests/catalog/fixtures.json and
 //                                               tests/resources/generated/reference/catalog/strategies.md from the builtin catalog.
 //                                               Fixtures are golden-master hashes; regenerate only on an intended,
 //                                               reviewed algorithm change.
@@ -60,7 +60,7 @@ std::string lf(const std::string& s) {
     for (char c : s) if (c != '\r') o += c;
     return o;
 }
-std::filesystem::path catalogDir(const std::string& root) { return std::filesystem::path(root) / "docs" / "catalog"; }
+std::filesystem::path catalogDir(const std::string& root) { return std::filesystem::path(root) / "tests" / "catalog"; }
 // Generated reference pages (strategies.md, engine-limits.md) live under tests/resources/generated (MG-1112); fixtures.json stays.
 std::filesystem::path catalogPageDir(const std::string& root) {
     return std::filesystem::path(root) / "tests" / "resources" / "generated" / "reference" / "catalog";
@@ -211,9 +211,9 @@ int integration(const std::string& root, bool write) {
     std::vector<CatalogGap> gaps = validateCatalogMetadata(reg);
 
     std::string fixturesText;
-    if (!readFile(catalogDir(root) / "fixtures.json", fixturesText)) { std::fprintf(stderr, "docs/catalog/fixtures.json missing\n"); return 1; }
+    if (!readFile(catalogDir(root) / "fixtures.json", fixturesText)) { std::fprintf(stderr, "tests/catalog/fixtures.json missing\n"); return 1; }
     auto fj = Json::parse(fixturesText);
-    if (!fj) { std::fprintf(stderr, "docs/catalog/fixtures.json does not parse\n"); return 1; }
+    if (!fj) { std::fprintf(stderr, "tests/catalog/fixtures.json does not parse\n"); return 1; }
     const auto& fx = fj.value()["fixtures"];
     if (fx.size() != all.size()) gaps.push_back({"*", "fixture", "committed fixtures cover " + std::to_string(fx.size()) + " ids, registry has " + std::to_string(all.size())});
 
@@ -249,7 +249,7 @@ int integration(const std::string& root, bool write) {
     md += "- Registered strategies: " + std::to_string(all.size()) + " (target >= " + std::to_string(kCatalogStrategyTarget) + ")\n";
     md += "- Strategies without any gap: " + std::to_string(clean) + "\n";
     md += "- Distinct fixture outputs (seed " + std::to_string(kCatalogFixtureSeed) + ", default parameters): " + std::to_string(byFingerprint.size()) + "\n";
-    md += "- Committed fixture matches (`docs/catalog/fixtures.json`): " + std::to_string(fixtureMatches) + "\n";
+    md += "- Committed fixture matches (`tests/catalog/fixtures.json`): " + std::to_string(fixtureMatches) + "\n";
     md += "- Category vocabulary: " + std::to_string(catalogCategoryVocabulary().size()) + " names (closed list in `src/generators/catalog_integration.cpp`)\n\n";
     md += "## Rules checked per strategy\n\n"
           "- id matches `^[a-z][a-z0-9_]{0,63}$` (MCP strategy id schema) and is unique; name non-empty and unique; version >= 1\n"

@@ -96,6 +96,18 @@ foreach(_mg_r7 "evidence.r7_preflight|preflight" "evidence.r7_result_check|resul
                      "-DWORK=${CMAKE_BINARY_DIR}/evidence/${_mg_r7_name}" -P "${CMAKE_CURRENT_LIST_DIR}/runner/runner.cmake")
     set_tests_properties(${_mg_r7_name} PROPERTIES LABELS evidence TIMEOUT 600 PASS_REGULAR_EXPRESSION "r7_runner: OK")
 endforeach()
+
+# Owner decision 97 (phase 2 wave 0): self-tests of the one registered-run preflight (`mg_evidence run-preflight`,
+# tools/evidence/run_preflight.h) for start, retry and resume on planted roots, profiles, cells, run-all journals and spend
+# journals (no spend). tests/evidence/run_preflight/kept-checks.tsv maps each kept run check of the phase 2 list to the
+# case that covers it. Label evidence: a tooling test, never a product gate step (the evidence. names are out of the gate).
+add_test(NAME evidence.run_preflight_selftest
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSTANDIN=$<TARGET_FILE:mg_evidence_standin_cli>"
+                 "-DSRC=${CMAKE_CURRENT_LIST_DIR}/run_preflight" "-DPLANT=${CMAKE_CURRENT_LIST_DIR}/runner/plant"
+                 "-DGIT=${GIT_EXECUTABLE}" "-DWORK=${CMAKE_BINARY_DIR}/evidence/run_preflight_selftest"
+                 -P "${CMAKE_CURRENT_LIST_DIR}/run_preflight/run_preflight.cmake")
+set_tests_properties(evidence.run_preflight_selftest PROPERTIES LABELS evidence TIMEOUT 900
+                     PASS_REGULAR_EXPRESSION "run_preflight_selftest: OK")
 # MG-963 T015: the old Python runner for the parity tests is run_experiment.py of the oracle export (scripts/experiments at the revision in
 # tests/r6/runner/slim/old_rev.txt, main before MG-963); the repository's run_experiment.py forwards to
 # mg_evidence and is only the new side's analysis-step host.

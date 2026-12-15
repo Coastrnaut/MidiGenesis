@@ -1,5 +1,5 @@
 // MG-182 MCP protocol pin: the supported revision list (2026-07-28 modern, 2025-11-25 legacy) is defined once and equals the
-// research record in docs/lab/reference/mcp/protocol.md (RP-186); version selection and JSON-RPC envelope rules follow the official examples in
+// protocol record folded into docs/mcp/README.md; version selection and JSON-RPC envelope rules follow the official examples in
 // tests/fixtures/mcp/version_cases.json (compatibility-matrix oracle); only the six permitted error codes are ever produced.
 #include "mg_test_main.h"
 #include <QtTest>
@@ -35,9 +35,9 @@ void TestMcpProtocol::revisionListIsPinned() {
 }
 
 void TestMcpProtocol::revisionListMatchesResearchRecord() {
-    const std::string doc = mgtest::readText(std::string(MG_DOCS_DIR) + "/lab/reference/mcp/protocol.md");
-    QVERIFY2(!doc.empty(), "docs/lab/reference/mcp/protocol.md missing");
-    QVERIFY(mgtest::documentedRevisions(doc) == mcp::supportedRevisions());
+    const std::string doc = mgtest::readText(std::string(MG_DOCS_DIR) + "/mcp/README.md");
+    QVERIFY2(!doc.empty(), "docs/mcp/README.md missing");
+    QVERIFY(mgtest::documentedRevisions(doc, mgtest::kProtocolRecord) == mcp::supportedRevisions());
     QVERIFY(doc.find("https://modelcontextprotocol.io/specification/2026-07-28") != std::string::npos);
     QVERIFY(doc.find("https://modelcontextprotocol.io/specification/2025-11-25") != std::string::npos);
     QVERIFY(doc.find("2026-11-30") != std::string::npos);  // access date

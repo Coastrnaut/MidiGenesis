@@ -176,9 +176,9 @@ int cmdCheck(int argc, char** argv) {
     }
     // The lab never changes the catalog: same strategy count, and committed catalog fixtures of promoted strategies hold.
     if (reg.size() != strategiesBefore) problems.push_back("registry size changed during the lab run");
-    if (auto fx = readFile(root / "docs" / "catalog" / "fixtures.json")) {
+    if (auto fx = readFile(root / "tests" / "catalog" / "fixtures.json")) {
         auto j = Json::parse(*fx);
-        if (!j) problems.push_back("docs/catalog/fixtures.json unreadable");
+        if (!j) problems.push_back("tests/catalog/fixtures.json unreadable");
         else
             for (const auto& p : all.value()) {
                 auto info = reg.info(p.strategy);
@@ -187,7 +187,7 @@ int cmdCheck(int argc, char** argv) {
                 if (!out || catalogFingerprint(out.value()) != j.value()["fixtures"][p.strategy]["sha256"].asString())
                     problems.push_back("catalog fixture of " + p.strategy + " changed");
             }
-    } else problems.push_back("docs/catalog/fixtures.json missing");
+    } else problems.push_back("tests/catalog/fixtures.json missing");
 
     if (successful < 5) problems.push_back("only " + std::to_string(successful) + " successful cycles (need >= 5)");
     for (const auto& p : problems) std::fprintf(stderr, "FAIL %s\n", p.c_str());

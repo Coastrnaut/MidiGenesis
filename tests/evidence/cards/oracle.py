@@ -25,11 +25,9 @@ PY, CPP = WORK / "py", WORK / "cpp"
 VERBS = {"fold": ("write", ["cards", "fold"]), "check": ("check", ["cards", "check"]),
          "summary": ("summary-check", ["cards", "check", "--summary-only"])}
 fails, steps = [], 0
-# MG-1112 moved the metric cards out of docs/; the old evidence.py still renders them at its own path. Each root holds them
-# where its program reads them, and the compared file names use CARDS for either folder.
-_CARDS = Path(EV.METRIC_CARDS)  # the oracle loader may already point the old constant at the new folder (4e0de9fc1)
-NEW_CARDS = (_CARDS.as_posix() if _CARDS.is_relative_to("tests/resources/generated")
-             else "tests/resources/generated/" + _CARDS.relative_to("docs/lab").as_posix())  # MG-1112 move rule
+# MG-1112 moved the metric cards out of docs/. oracle_evidence re-points the old evidence.py's METRIC_CARDS to the moved
+# folder (4e0de9fc1), so both programs read the same folder; the compared file names still use CARDS for it.
+NEW_CARDS = EV.METRIC_CARDS
 STANDING = "exploratory RC1 result (owner 2026-12-09; not confirmatory evidence)"  # MG-3587, mg_evidence only
 
 

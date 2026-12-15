@@ -337,7 +337,7 @@ function(mg_round_trip_test name program mode)
 endfunction()
 mg_round_trip_test(backlog.cap_0173.ac05_export_import_reexport_identical midi_round_trip_check reexport)
 mg_round_trip_test(core.midi_round_trip_examples midi_round_trip_check examples
-    "${PROJECT_SOURCE_DIR}/docs/samples" "${PROJECT_SOURCE_DIR}/docs/lab/ep-pilot/midi")
+    "${PROJECT_SOURCE_DIR}/tests/fixtures/r7/smf")
 mg_round_trip_test(backlog.cap_0173.ac06_chord_symbols_round_trip midi_round_trip_check chords)
 mg_round_trip_test(backlog.cap_0177.ac01_chord_map_and_roles_round_trip midi_round_trip_check roles)
 mg_round_trip_test(backlog.cap_0178.ac02_ai_marks_round_trip midi_round_trip_check ai_mark)

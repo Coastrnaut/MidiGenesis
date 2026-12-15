@@ -31,10 +31,10 @@ const std::vector<std::pair<std::string, std::vector<std::string>>>& required() 
           "uncertain requests", "Amendment 2.2.0 (2026-12-01)"}},
         {"docs/guides/privacy-security.md",
          {kCommon, "before you accept", "always announced", "offline-probe pre-acceptance", "ai/onlineOffer/choice"}},
-        // RP-186 (owner 2026-12-05): the provider operations guide moved to the lab reference copy (text unchanged).
-        {"docs/lab/reference/guides/provider-operations.md",
-         {kCommon, "before the person accepts", "always announced", "switch_refused", "mg::ai::OnlineOfferPolicy"}},
-        {"docs/guides/ai-composer.md", {kCommon, "always announced", "no automatic switch"}},
+        // The provider operations reference is folded into this page (owner decision 97, phase 2 wave 1).
+        {"docs/guides/ai-composer.md",
+         {kCommon, "before the person accepts", "always announced", "switch_refused", "mg::ai::OnlineOfferPolicy",
+          "no automatic switch"}},
         {"docs/lab/engineering/release/offline-regression.md",
          {"offline-probe pre-acceptance", "release.offline_pre_acceptance"}},
     };

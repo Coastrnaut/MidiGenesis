@@ -749,9 +749,10 @@ private slots:
         // A newly loaded pair clears the last outcome.
         QVERIFY(dock.openCandidate(hash));
         QVERIFY(panel->outcomeText().isEmpty());
-        {  // QVERIFY2, not QFAIL in a loop: MSVC Debug reports the loop increment as unreachable (C4702)
-            const auto ds = namingDefects(panel);
-            QVERIFY2(ds.isEmpty(), qPrintable(ds.isEmpty() ? QString() : ds.front().rule + " " + ds.front().path + " " + ds.front().detail));
+        {
+            QString naming;
+            for (const auto& d : namingDefects(panel)) naming += d.rule + " " + d.path + " " + d.detail + "\n";
+            QVERIFY2(naming.isEmpty(), qPrintable(naming));
         }
     }
 
@@ -820,9 +821,10 @@ private slots:
             }
         QCOMPARE(seen, 4);
         QVERIFY(!panel->keysText().contains("Ctrl+T,"));
-        {  // QVERIFY2, not QFAIL in a loop: MSVC Debug reports the loop increment as unreachable (C4702)
-            const auto ds = namingDefects(panel);
-            QVERIFY2(ds.isEmpty(), qPrintable(ds.isEmpty() ? QString() : ds.front().rule + " " + ds.front().path + " " + ds.front().detail));
+        {
+            QString naming;
+            for (const auto& d : namingDefects(panel)) naming += d.rule + " " + d.path + " " + d.detail + "\n";
+            QVERIFY2(naming.isEmpty(), qPrintable(naming));
         }
     }
 
@@ -958,10 +960,7 @@ private slots:
         QVERIFY(track && whole && from && to && seed && make);
         QCOMPARE(track->count(), 2);
         QCOMPARE(seed->value(), 1);
-        {  // QVERIFY2, not QFAIL in a loop: MSVC Debug reports the loop increment as unreachable (C4702)
-            const auto ds = namingDefects(dock.abPanel());
-            QVERIFY2(ds.isEmpty(), qPrintable(ds.isEmpty() ? QString() : ds.front().rule + " " + ds.front().path + " " + ds.front().detail));
-        }
+        for (const auto& d : namingDefects(dock.abPanel())) QFAIL(qPrintable(d.rule + " " + d.path + " " + d.detail));
 
         const std::string head = s.snapshot("main").value().revision.id.str();
         track->setCurrentIndex(track->findText("Lead"));

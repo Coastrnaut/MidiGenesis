@@ -1,6 +1,6 @@
 # MG-1169: the glossary and jargon check (mg_repo_check jargon, tools/repo_check/checks/jargon.cpp).
 #   docs.jargon_check           the real tree: every abbreviation in the docs of maintained-docs.txt resolves to
-#                               docs/glossary.md or to a definition at its first use; every listed README opens with
+#                               docs/README.md or to a definition at its first use; every listed README opens with
 #                               "What this is:" and "How to run it:" and has no pattern in that first section.
 #   docs.jargon_check_negative  the planted tree planted/: each planted case must fail, naming its file and line.
 #   docs.jargon_check_selftest  the check's own planted cases (mg_repo_check jargon --self-test).

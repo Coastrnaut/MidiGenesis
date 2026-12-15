@@ -8,7 +8,7 @@ preset including core-only) regenerates it and fails when this copy is stale or 
 - Registered strategies: 292 (target >= 250)
 - Strategies without any gap: 292
 - Distinct fixture outputs (seed 2026, default parameters): 292
-- Committed fixture matches (`docs/catalog/fixtures.json`): 292
+- Committed fixture matches (`tests/catalog/fixtures.json`): 292
 - Category vocabulary: 36 names (closed list in `src/generators/catalog_integration.cpp`)
 
 ## Rules checked per strategy

@@ -1,4 +1,4 @@
-// Provider, consent and budget commands (MG-685, R6-063); see studio_provider.h and docs/cli/provider-state.md.
+// Provider, consent and budget commands (MG-685, R6-063); see studio_provider.h and docs/cli/README.md.
 // Qt-free and network-free: the only providers are the in-process mock (fault-injection decorator over the scripted
 // mock) and replay of a session audit. Consent lives in the one per-user consent store shared with the studio window
 // (MG-896, midigenesis/workspace/consent_store.h: song grants bound to the song's project id and consent anchor);
