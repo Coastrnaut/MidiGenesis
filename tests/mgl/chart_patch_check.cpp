@@ -242,9 +242,10 @@ int caseCore() {
         CK(open(e, song(kKeys, "M A4 4 Z4 4 r 8", kKick)));
         auto fe = orch::CandidateFlow::open(*e.svc, "main").take();
         const StableId el = laneOf(head(e).envelope.score, "lead");
-        const PatchResult r = stagePatch(*e.svc, fe, patchOf(e, {"PAT", "lead"}, "PAT lead TPT\nM A4 4 G12 4 r 8", {el},
+        const PatchResult r = stagePatch(*e.svc, fe, patchOf(e, {"PAT", "lead"}, "PAT lead TPT\nM A4 4 A9 4 r 8", {el},
                                                              {"notes", "pitch", "start", "length", "velocity", "articulation", "controls"}),
                                          orch::CandidateSource::Tool);
+        if (firstCode(r) != "chart.patch.new_errors") std::printf("chart_patch_check: swapped %s %s %s\n", r.verdict.c_str(), firstCode(r).c_str(), toJson(r)["check"].dump().c_str());
         CK(r.verdict == "refused" && firstCode(r) == "chart.patch.new_errors" && openCandidates(fe) == 0);
         CK(toJson(r)["check"]["new_errors"].size() == 1 && toJson(r)["check"]["fixed"].size() == 1);
     }
