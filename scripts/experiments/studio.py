@@ -923,6 +923,14 @@ class api:
         return client.call("chart parity", *words, **given(locals()))
 
     @staticmethod
+    def chart_patch(client, *words, branch: str = None, patch: str = None, **host) -> Result:
+        return client.call("chart patch", *words, **given(locals()))
+
+    @staticmethod
+    def chart_repair(client, *words, branch: str = None, replies: str = None, **host) -> Result:
+        return client.call("chart repair", *words, **given(locals()))
+
+    @staticmethod
     def consent_record(client, *words, i_agree: bool = None, scope: str = None, **host) -> Result:
         return client.call("consent record", *words, **given(locals()))
 

@@ -168,6 +168,29 @@
         }
       ]
     },
+    "chart patch": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_chart.cpp",
+          "calls": [
+            "orch::chartpatch::stagePatch(",
+            "orch::chartpatch::toJson("
+          ]
+        }
+      ]
+    },
+    "chart repair": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_chart.cpp",
+          "calls": [
+            "cpch::repairChart("
+          ]
+        }
+      ]
+    },
     "chart check-corpus": {
       "kind": "cli_only",
       "cli": [
