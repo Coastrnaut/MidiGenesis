@@ -42,8 +42,20 @@ std::string portFileName(const std::string& name, int port) {
     return stem + "-port" + std::to_string(port + 1) + ext;
 }
 
-Result<PlannedExport> exportMidiPlanned(const Composition& song, const std::string& name, const PlannedExportOptions& options) {
+Result<PlannedExport> exportMidiPlanned(const Composition& given, const std::string& name, const PlannedExportOptions& options) {
     if (options.ports < 1) return Result<PlannedExport>::fail("export.channels.invalid", "an export needs at least one port");
+    // Lead review M2: a lane whose channel the person changed after import no longer follows its source, so its old route
+    // is not replayed and the plan places it like any other lane (on its new channel when that is free). planChannels
+    // (MG-3582) replays whatever route a track holds; the stale routes are dropped here, on a copy, for every front end.
+    const bool stale = std::any_of(given.tracks.begin(), given.tracks.end(),
+                                   [](const Track& t) { return t.sourcePort >= 0 && t.sourceChannel >= 0 && t.channel != t.sourceChannel; });
+    Composition fresh;
+    if (stale) {
+        fresh = given;
+        for (Track& t : fresh.tracks)
+            if (t.channel != t.sourceChannel) t.sourcePort = t.sourceChannel = -1;
+    }
+    const Composition& song = stale ? fresh : given;
     PlannedExport out;
     out.portsAllowed = options.ports;
     out.sourceRoutesKept = options.keepSourceRoutes.value_or(hasSourceRoutes(song));

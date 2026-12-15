@@ -109,8 +109,7 @@ Result<ChannelPlan> planChannels(const Composition& song, const ChannelPlanOptio
     if (options.replaySourceRoutes) {
         for (std::size_t i = 0; i < song.tracks.size(); ++i) {
             const Track& t = song.tracks[i];
-            // MG-3591 (lead review M2): a lane whose channel the person changed after import is planned like any other lane
-            if (t.sourcePort < 0 || t.sourceChannel < 0 || t.channel != t.sourceChannel) continue;
+            if (t.sourcePort < 0 || t.sourceChannel < 0) continue;
             put(i, t.sourcePort, t.sourceChannel, true);
             placed[i] = true;
         }
