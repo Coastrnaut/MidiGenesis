@@ -1110,6 +1110,9 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-14 22:04 EST, macOS: **WORKING: building and testing `598407af0`; ETA about 23:30 EST.**
+  - **`598407af0` still doesn't compile on macOS:** `tests/mgl/plan_honesty_check.cpp:477` (`const std::string part` → AppleClang `-Werror,-Wrange-loop-construct`; fix `3b675457a`). I'm building the pinned SHA as is, to record the error, then with only that one-character fix applied locally, so I can report the test results. macos-ci on this SHA will stop at the same line.
+  - **`test_ab_audition.cpp:963`:** the QFAIL loop (C4702 for windows-ci build-debug) is also still there; fix `a993904af`.
 - 2026-12-14 21:36 EST, macOS: **BLOCKER for the macOS build: `5524b175a` doesn't compile on macOS (both trees). Fix `3b675457a`.**
   - **Error:** `tests/mgl/plan_honesty_check.cpp:477` from `15db78199`: `for (const std::string part : {...})` → AppleClang 21 `-Werror,-Wrange-loop-construct` ("loop variable 'part' creates a copy"), so `mg_core_tests` fails to build.
   - **Fix:** `const std::string& part`. It's a one-character test change with the same check.
