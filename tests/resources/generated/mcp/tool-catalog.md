@@ -51,6 +51,7 @@ Counts are reported per kind and never summed.
 | `chart.analyze` | Analyze MG Chart text | read_only | mgl.read | dialect, source, weights | loop_bars, references |
 | `chart.check` | Check MG Chart text | read_only | mgl.read | dialect, source | kit_revision, lanes, version |
 | `chart.format_preview` | Preview the canonical form of MG Chart text | read_only | mgl.read | - | dialect, project_id, text |
+| `chart.from_score` | MG Chart of the current score | read_only | mgl.read | project_id | - |
 | `edit.apply` | Apply a patch as a new candidate | candidate_write | candidate.write, score.read | patch, project_id, session_id | candidate_id |
 | `edit.compare` | Compare two revisions | read_only | score.read | project_id, session_id | from_candidate_id, to_candidate_id |
 | `edit.preview` | Preview a patch | read_only | score.read | patch, project_id, session_id | candidate_id |

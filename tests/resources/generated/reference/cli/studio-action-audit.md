@@ -259,6 +259,7 @@ None.
 | chart.analyze | studio | chart analyze |
 | chart.check | studio | chart check |
 | chart.format_preview | studio | chart format |
+| chart.from_score | studio | chart from-score |
 | edit.apply | studio | edit apply |
 | edit.compare | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | edit.preview | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
