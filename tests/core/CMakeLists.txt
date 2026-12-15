@@ -1559,3 +1559,34 @@ add_test(NAME core.note_identity_receipts COMMAND ${CMAKE_COMMAND} -DSELF_TEST=O
          "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/note_identity_receipts"
          -P "${PROJECT_SOURCE_DIR}/tests/core_standalone/note_identity_receipts.cmake")
 set_tests_properties(core.note_identity_receipts PROPERTIES PASS_REGULAR_EXPRESSION "note_identity_receipts self-test: OK" TIMEOUT 300)
+
+# MG-3588: Qt-free send guard of the studio's Claude Code CLI route and the append-only proof budget (every preset).
+mg_test_program(mg_core_tests cli_send_guard_check core_standalone/cli_send_guard_check.cpp)
+target_link_libraries(cli_send_guard_check PRIVATE mg_core)
+mg_apply_flags(cli_send_guard_check)
+add_test(NAME core.cli_send_guard COMMAND mg_core_tests cli_send_guard_check)
+set_tests_properties(core.cli_send_guard PROPERTIES PASS_REGULAR_EXPRESSION "cli_send_guard_check: OK")
+
+# MG-3590: the candidate flow (keep, list, apply, discard, undo over the song workspace; save and reopen; the stop between
+# commit and confirmation; legacy records; two windows; orphans; autonomy and the theme clone).
+mg_test_program(mg_core_tests candidate_flow_check core/test_candidate_flow.cpp)
+target_link_libraries(candidate_flow_check PRIVATE mg_core)
+mg_apply_flags(candidate_flow_check)
+add_test(NAME core.candidate_flow COMMAND mg_core_tests candidate_flow_check)
+set_tests_properties(core.candidate_flow PROPERTIES PASS_REGULAR_EXPRESSION "candidate_flow_check: OK" TIMEOUT 300)
+
+# MG-3589: the studio AI verbs' Qt-free layer (request bytes, chart staleness, one question at a time, every reply contract
+# row on stored replies, siblings and the whole-score event diff, undo through the MG-3590 flow). Synthetic fixtures only.
+mg_test_program(mg_core_tests ai_verbs_check core/test_ai_verbs.cpp)
+target_link_libraries(ai_verbs_check PRIVATE mg_core)
+mg_apply_flags(ai_verbs_check)
+add_test(NAME core.ai_verbs COMMAND mg_core_tests ai_verbs_check "${MG_FIXTURE_DIR}/ai_verbs")
+set_tests_properties(core.ai_verbs PROPERTIES PASS_REGULAR_EXPRESSION "ai_verbs_check: OK" TIMEOUT 300)
+
+# MG-3592 T009: the 24 captured proof D cases and the round trips on the Qt-free verb layer and candidate flow (no program
+# start, no network; the GUI half is test_proof_d_cases).
+mg_test_program(mg_core_tests proof_d_cases_check core_standalone/proof_d_cases_check.cpp)
+target_link_libraries(proof_d_cases_check PRIVATE mg_core)
+mg_apply_flags(proof_d_cases_check)
+add_test(NAME core.proof_d_cases COMMAND mg_core_tests proof_d_cases_check "${MG_FIXTURE_DIR}/proof_d/cases" "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.proof_d_cases PROPERTIES PASS_REGULAR_EXPRESSION "proof_d_cases_check: OK" TIMEOUT 300)

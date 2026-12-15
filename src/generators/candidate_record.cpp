@@ -178,6 +178,46 @@ Status CandidateStore::adopt(CandidateRecord record, Composition base, Compositi
     return okStatus();
 }
 
+Status CandidateStore::restore(CandidateRecord record, Composition base, Composition result, std::vector<StableId> extraProtected) {
+    if (recordHash(record) != record.id || canonicalEventHash(base) != record.baseHash || canonicalEventHash(result) != record.resultHash)
+        return refusal("candidate.altered", "a saved candidate no longer matches its record");
+    if (entries_.count(record.id)) return refusal("candidate.duplicate", "this candidate is already kept");
+    const std::string id = record.id;
+    Entry e;
+    e.record = std::move(record);
+    e.base = std::move(base);
+    e.result = std::move(result);
+    e.extraProtected = std::move(extraProtected);
+    entries_.emplace(id, std::move(e));
+    return okStatus();
+}
+
+const Composition* CandidateStore::baseOf(const std::string& id) const {
+    auto it = entries_.find(id);
+    return it == entries_.end() ? nullptr : &it->second.base;
+}
+
+const Composition* CandidateStore::resultOf(const std::string& id) const {
+    auto it = entries_.find(id);
+    return it == entries_.end() ? nullptr : &it->second.result;
+}
+
+const std::vector<StableId>* CandidateStore::extraProtectedOf(const std::string& id) const {
+    auto it = entries_.find(id);
+    return it == entries_.end() ? nullptr : &it->second.extraProtected;
+}
+
+bool CandidateStore::isReserved(const std::string& id) const {
+    auto it = entries_.find(id);
+    return it != entries_.end() && it->second.reserved;
+}
+
+std::vector<std::string> CandidateStore::ids() const {
+    std::vector<std::string> out;
+    for (const auto& [id, e] : entries_) out.push_back(id);
+    return out;
+}
+
 const CandidateRecord* CandidateStore::find(const std::string& id) const {
     auto it = entries_.find(id);
     return it == entries_.end() ? nullptr : &it->second.record;

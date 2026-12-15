@@ -1,0 +1,7 @@
+BEGIN EDIT {{PLACEMENT}}
+PAT beatHalf KIT
+kick  X... .... .... ....
+WOBBLE this is not a chart line
+END EDIT
+{{CONTEXT}}
+REMOVED none

@@ -172,6 +172,8 @@ public:
     // a bar step keeps playing when the song was playing. Errors: transport.empty (nothing to play).
     void returnToStart();
     Status stepBar(int delta);
+    // MG-3589: a bar link of an AI answer moves the position to the start of `bar` (from 1); playing continues.
+    Status goToBar(int bar);
     void announcePosition();
     TransportStatusLabel* transportStatus() { return transportStatus_; }
 

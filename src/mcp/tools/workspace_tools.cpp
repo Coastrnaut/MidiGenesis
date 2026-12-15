@@ -52,6 +52,33 @@ Json candidateJson(const Candidate& c) {
     j["project_id"] = Json(c.projectId);
     j["base_revision"] = Json(c.baseRevision);
     j["revision"] = Json(c.revision);
+    // MG-3590: the full MG-3578 record (approval state included; session candidates are never applied by a tool).
+    const auto& r = c.record;
+    Json rec = Json::object();
+    rec["id"] = Json(r.id);
+    JsonArray parents;
+    for (const auto& p : r.details.parentIds) parents.emplace_back(p);
+    rec["parent_ids"] = Json(std::move(parents));
+    rec["tool"] = Json(r.details.tool);
+    rec["tool_version"] = Json(static_cast<std::int64_t>(r.details.toolVersion));
+    Json params = Json::object();
+    for (const auto& [k, v] : r.details.parameters) params[k] = Json(v);
+    rec["parameters"] = params;
+    rec["seed"] = Json(std::to_string(r.details.seed));
+    rec["base_token"] = Json(r.baseToken);
+    rec["base_hash"] = Json(r.baseHash);
+    rec["result_hash"] = Json(r.resultHash);
+    rec["scope"] = Json(edit::regenScopeText(r.scope));
+    JsonArray added, removed;
+    for (StableId id : r.added) added.emplace_back(static_cast<std::int64_t>(id));
+    for (StableId id : r.removed) removed.emplace_back(static_cast<std::int64_t>(id));
+    rec["added"] = Json(std::move(added));
+    rec["removed"] = Json(std::move(removed));
+    Json approval = Json::object();
+    approval["approved"] = Json(r.approval.approved);
+    approval["approver"] = Json(r.approval.approver);
+    rec["approval"] = approval;
+    j["record"] = rec;
     return j;
 }
 

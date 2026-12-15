@@ -22,6 +22,7 @@
     "mcp_musical": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels",
     "mcp_mgl": "MGL text tool over source text (format or register proposal); the legacy midigenesis mgl command has the file form",
     "mcp_meta": "MCP session, permission or guide tool; no counterpart outside MCP",
+    "claude_code_send": "the send preview of the studio's opt-in Claude Code (subscription) route; headless runs have no Claude Code route, and proof-d record reads the route's records",
     "registers": "proposes a whole-mix register layout for the plan; headless through the MCP tool mgl.registers or midigenesis mgl registers, then plan apply"
   },
   "ia": {
@@ -98,6 +99,7 @@
     "action:actionTransportLoop": "none:playback",
     "action:actionTransportToStart": "none:playback",
     "action:actionUndo": "studio:revision restore",
+    "dialog:CliSendPreviewDialog": "none:claude_code_send",
     "dialog:CommandPalette": "none:view",
     "dialog:CompositionWizard": "studio:song create",
     "dialog:ConsentDialog": "planned:MG-685",

@@ -6,6 +6,7 @@
 #include <QToolButton>
 #include <algorithm>
 
+#include "midigenesis/qt/cli_studio_route.h"
 #include "status_bar_fit.h"
 
 namespace mg::gui {
@@ -62,6 +63,11 @@ void ConnectionStatusIndicator::onConnected(const QString& model) { apply(machin
 void ConnectionStatusIndicator::onFailure(const mg::ai::ProviderFailure& failure) { apply(machine_.failed(failure)); }
 void ConnectionStatusIndicator::onBudgetStopped() { apply(machine_.budgetStopped()); }
 void ConnectionStatusIndicator::onWentOffline() { apply(machine_.wentOffline()); }
+void ConnectionStatusIndicator::announceCliRoute(const QString& cliVersion, const QString& model) {
+    const QString label = QStringLiteral("%1 %2").arg(QString::fromUtf8(qt::kCliRouteLabel), cliVersion).trimmed();
+    apply(machine_.connectRequested(mg::ai::ProviderKind::Claude, label.toStdString(), model.toStdString()));
+    apply(machine_.connected(model.toStdString()));
+}
 
 bool ConnectionStatusIndicator::retry() {
     const auto t = machine_.retryRequested();

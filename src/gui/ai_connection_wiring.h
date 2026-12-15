@@ -14,6 +14,7 @@
 #include "midigenesis/ai/provider.h"
 #include "connection_status_indicator.h"
 #include "midigenesis/qt/ai_account.h"
+#include "midigenesis/qt/cli_studio_route.h"
 #include "midigenesis/qt/local_detect.h"
 #include "midigenesis/qt/provider_factory.h"
 
@@ -58,6 +59,14 @@ public:
     void setDetectRunner(qt::LocalDetectService::Runner r) { detectRunner_ = std::move(r); }
     // Round 4 integration: the window's credential store for the page (null = Windows Credential Manager).
     void setCredentialStore(std::shared_ptr<qt::CredentialStore> s) { store_ = std::move(s); }
+    // MG-3588: the window's Claude Code (subscription) route, created on first use: its settings live beside the
+    // provider settings file (claude-cli/cli-route.json; the per-user app data folder when that is empty) and the proof
+    // budget in the same folder. Opt-in; announced in the status when chosen and found. Tests may set their own.
+    std::shared_ptr<qt::CliStudioRoute> cliRoute();
+    // Also installs the verb panel's backend over this route (MG-3589 T016 join).
+    void setCliRoute(std::shared_ptr<qt::CliStudioRoute> r);
+    // Announces the route in the status when it is chosen and its program is known; returns the announcement.
+    QString announceCliRoute();
 
 signals:
     // The AI settings page changed the provider settings (key, local connection, detected model).
@@ -76,6 +85,7 @@ private:
     qt::KeyTester keyTester_;
     qt::LocalDetectService::Runner detectRunner_;
     std::shared_ptr<qt::CredentialStore> store_;
+    std::shared_ptr<qt::CliStudioRoute> cliRoute_;
     QPointer<QWidget> settingsWindow_;
     QPointer<AiSettingsPage> settingsPage_;
 };

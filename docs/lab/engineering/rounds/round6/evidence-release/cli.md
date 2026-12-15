@@ -1344,6 +1344,15 @@ run chart check over one or more corpus manifests, raw reply and effective sourc
 - Answer fields: `rules`, `schema`, `table`, `timing`, `totals`, `written`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 7 refused
 
+### studio proof-d record
+
+build the proof D live record from a project's Claude Code call records and the proof budget (hashes only); outcome ok | mismatch | over_cap
+
+- Side effect: read
+- Needs: base revision none
+- Answer fields: `attempts`, `budget_total`, `d_sends`, `outcome`, `over_cap`, `schema`, `stop_rule`, `summary`, `written`
+- Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 7 refused
+
 ### studio stats describe
 
 registered constants and validated method ids of the experiment statistics module (no song needed)

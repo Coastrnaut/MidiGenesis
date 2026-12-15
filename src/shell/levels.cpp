@@ -35,7 +35,7 @@ const std::vector<std::string_view>& simpleItems() {
         "tab:dockProviders/providerStudio", "tab:dockComposer/workbench", "tab:dockComposer/brief",
         "tab:dockComposer/templates", "tab:dockComposer/plan_card", "tab:dockComposer/approvals",
         "tab:dockComposer/run_controls", "tab:dockComposer/next_step", "tab:dockComposer/offline_fallback",
-        "tab:dockCompare/browser", "tab:dockRoles/settings", "menu:File", "menu:Edit", "menu:Generate", "menu:Tools",
+        "tab:dockComposer/ai_verbs", "tab:dockComposer/kept_candidates", "tab:dockCompare/browser", "tab:dockRoles/settings", "menu:File", "menu:Edit", "menu:Generate", "menu:Tools",
         "menu:Transport", "menu:View", "menu:Help", "menu:View/Text size", "menu:View/Undocked views",
         "menu:View/Panel areas", "action:actionNew", "action:actionNewSong", "action:actionOpen",
         "action:actionSave", "action:actionImportMidi", "action:actionExportAssistant", "action:actionQuit", "action:actionUndo",
@@ -59,7 +59,7 @@ const std::vector<std::string_view>& simpleItems() {
         "dialog:QMessageBox:Replace the brief?", "dialog:QMessageBox:Unsaved changes", "dialog:StorageDialog",
         "dialog:TranscriptControlsDialog", "dialog:QuickStartWizard", "dialog:CommandPalette",
         "action:actionStartScreen", "action:actionComposeWithAi", "action:actionConnectAi",
-        "tab:dockComposer/ai_song", "action:actionSettings", "dialog:SettingsWindow",
+        "tab:dockComposer/ai_song", "action:actionSettings", "dialog:SettingsWindow", "dialog:CliSendPreviewDialog",
     };
     return s;
 }
@@ -80,6 +80,7 @@ const std::vector<std::string_view>& catalogueItems() {
         "tab:dockComposer/approvals", "tab:dockComposer/proposal", "tab:dockComposer/correction",
         "tab:dockComposer/variants", "tab:dockComposer/run_policy", "tab:dockComposer/run_controls",
         "tab:dockComposer/next_step", "tab:dockComposer/offline_fallback", "tab:dockComposer/cost_tokens",
+        "tab:dockComposer/ai_verbs", "tab:dockComposer/kept_candidates",
         "tab:dockCompare/browser", "tab:dockCompare/diff", "tab:dockCompare/side_by_side", "tab:dockCompare/ab",
         "tab:dockCompare/metrics", "tab:dockCompare/notes", "tab:dockCompare/preferences",
         "tab:dockCompare/revision", "tab:dockCompare/ranking", "tab:dockRoles/catalog", "tab:dockRoles/cards",
@@ -139,6 +140,7 @@ const std::vector<std::string_view>& catalogueItems() {
         "dialog:TakeReviewDialog", "dialog:CommandPalette", "dialog:ProviderHandoffDialog",
         "action:actionStartScreen", "action:actionComposeWithAi", "action:actionConnectAi",
         "tab:dockComposer/ai_song", "area:aiActionKeys", "action:actionSettings", "dialog:SettingsWindow",
+        "dialog:CliSendPreviewDialog",
     };
     return v;
 }

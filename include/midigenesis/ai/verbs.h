@@ -1,0 +1,181 @@
+#pragma once
+// MG-3589: the studio's four AI verbs over MG Chart songs (Create, Ask, Section edit, Global change), Qt-free.
+// buildVerbRequest turns the person's sentence, the song (chart text and maps), the selection, the locks and the latest
+// critique into one deterministic user turn (fixed section order, UTF-8, LF, no timestamps); it asks one question first
+// when the target is ambiguous or a control conflicts, refuses requests that do not fit the route, songs without chart
+// text for the edit verbs, and charts that no longer match the song's notes (FR-018). checkVerbReply reads the reply with
+// the MG-3570 chart reader, splices a section edit into a private copy of the placement's pattern (MG-3573), rebuilds the
+// notes and checks scope, locks, permitted fields and no-op. A passing reply carries the scoped proposal that the MG-3590
+// candidate flow keeps; nothing here writes the song, sends anything or reads a file. Part of mg_core.
+// Contract: specs/3589-mg-3589-studio-ai-verbs/contracts/verbs.md (+ amendments/001.md).
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <set>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "midigenesis/core/result.h"
+#include "midigenesis/core/score.h"
+#include "midigenesis/generators/edit.h"
+#include "midigenesis/mgl/chart.h"
+
+namespace mg::ai::verbs {
+
+enum class Verb { Create, Ask, SectionEdit, GlobalChange };
+const char* verbName(Verb v);  // create | ask | section_edit | global_change
+std::optional<Verb> verbFromName(std::string_view name);
+
+enum class Field { Pitch, Velocity, Length, Timing, Program, Controllers };
+const char* fieldName(Field f);  // pitch | velocity | length | timing | program | controllers
+std::optional<Field> fieldFromName(std::string_view name);
+// The fields a sentence names ("higher", "pitch", "transpose", "louder", "velocity", ...), in Field order; the panel shows
+// them for confirmation as the default permitted set.
+std::vector<Field> fieldsNamedIn(std::string_view sentence);
+
+inline constexpr std::size_t kRouteLimitBytes = 400000;  // MG-3588 FR-017
+inline constexpr std::size_t kMaxSentenceChars = 4000;
+// Recorded by an applied verb result: SHA-256 of chartEventsText of the version's score (FR-018 reads it).
+inline constexpr const char* kEventsShaKey = "mgchart.events_sha256";
+
+struct VerbScope {
+    std::string occurrenceId;        // section_edit: "s<k>", k from 1 in section order; ask: optional selection
+    std::vector<std::string> lanes;  // section_edit: lane codes ("KICK", "BASS", ...)
+    Tick begin = 0, end = 0;         // section_edit: [begin, end), inside the occurrence
+    std::vector<Field> permittedFields;  // global_change
+};
+
+struct VerbControls {  // explicit field values beside the sentence (unset = not given)
+    std::optional<int> tempo;          // bpm
+    std::optional<std::string> key;    // e.g. "C# minor"
+    std::optional<std::string> metre;  // e.g. "4/4"
+};
+
+struct VerbInput {
+    Verb verb = Verb::Ask;
+    std::string sentence;      // verbatim
+    std::string baseRevision;  // "rev_..." ("" for create)
+    std::string baseToken;     // workspace token of `song`
+    const Composition* song = nullptr;  // current notes (create: unused)
+    VerbScope scope;
+    std::string critique;  // latest stored critique, "" = none
+    VerbControls controls;
+    std::set<std::string> resolved;  // answered questions: "target", "tempo", "key", "metre"
+    std::size_t limitBytes = kRouteLimitBytes;
+};
+
+struct VerbQuestion {
+    std::string kind;   // ambiguous_target | conflicting_control
+    std::string topic;  // target | tempo | key | metre
+    std::string text;
+    std::vector<std::string> choices;  // ambiguous_target: "s<k> <label>"; conflict: the two values
+};
+
+struct VerbRequest {
+    Verb verb = Verb::Ask;
+    std::string sentence, baseRevision, baseToken, baseScoreHash;
+    VerbScope scope;
+    std::string songForm;  // chart | mgl | none
+    bool chartStale = false;
+    std::string chartText;  // the song's chart text (edit verbs)
+    chart::Dialect dialect = chart::Dialect::Industrial;
+    std::vector<std::string> contextBefore, contextAfter;  // section_edit: the bars the reply must repeat unchanged
+    std::vector<std::string> placements;                   // section_edit: placements of the occurrence on the scope lanes
+    std::string text;        // the one user turn
+    std::string textSha256;
+};
+
+struct VerbPrepared {  // exactly one is set
+    std::optional<VerbQuestion> question;
+    std::optional<VerbRequest> request;
+};
+
+// Errors: ai.verb.sentence (empty or above 4000 characters), ai.verb.no_song, ai.verb.no_chart_source,
+// ai.verb.chart_stale (lanes and bars named), ai.verb.scope (malformed selection), ai.verb.unknown_target (an occurrence
+// or lane that does not exist, or an interval covering part of a (...)xN repeat), ai.verb.context_overflow.
+Result<VerbPrepared> buildVerbRequest(const VerbInput& input);
+
+// FR-018 (tightening c): the song's events in the comparable form: every lane in order (empty lanes included) with its
+// notes as built (after swing), its controllers and bends in stored order, the tempo map in microseconds per quarter,
+// the metre map and the sections.
+std::string chartEventsText(const Composition& c);
+struct ChartStaleness {
+    bool hasChart = false;
+    bool stale = false;
+    std::vector<std::string> lanes;  // track names that differ
+    std::vector<int> bars;           // bars (from 1) that differ, ascending
+    std::string summary() const;     // "lanes 05 Bass; bars 17, 18"
+};
+ChartStaleness chartStaleness(const Composition& song);
+
+// SC-004 (tightening b): the number of note, controller and bend events that differ between `a` and `b` outside
+// `scope` (other tracks, and events of the scope tracks whose tick lies outside [begin, end)), plus differing tempo,
+// metre and section rows. 0 = nothing outside the scope changed.
+std::size_t wholeScoreEventDiff(const Composition& a, const Composition& b, const edit::RegenScope& scope);
+
+enum class ReplyKind { ChartSong, Fragment, ChartFull, Text, Decline };
+const char* replyKindName(ReplyKind k);  // chart_song | fragment | chart_full | text | decline
+
+struct BarRef {
+    int bar = 0;  // from 1
+    bool exists = false;
+    std::size_t pos = 0, len = 0;  // in the reply text
+};
+
+struct LaneChange {
+    std::string lane;  // track name
+    int added = 0, removed = 0, changed = 0;
+};
+
+struct BoundaryState {
+    Tick tick = 0;
+    std::vector<std::string> sounding;  // "<lane> <pitch>" of notes sounding across the tick
+    std::vector<std::string> pedal;     // lanes with the sustain pedal down
+    std::vector<std::string> bends;     // "<lane> <value>" of non-zero bends
+};
+
+struct VerbCheck {
+    ReplyKind kind = ReplyKind::Text;
+    std::string rawSha256;
+    std::vector<std::string> diagnostics;  // the chart reader's problems with line numbers
+    std::string text;                      // answer or decline text
+    std::vector<BarRef> barRefs;           // ask
+    std::optional<Composition> result;     // create, section_edit, global_change
+    std::string resultChart;
+    chart::Dialect dialect = chart::Dialect::Industrial;
+    edit::RegenScope scope;
+    std::vector<StableId> extraProtected;
+    std::vector<LaneChange> changes;
+    BoundaryState atBegin, atEnd;
+    std::vector<std::string> conflicts;    // boundary conflicts: Apply only after the person accepts them
+    std::vector<std::string> unmet;        // checkable clauses not met
+    std::vector<std::string> notChecked;   // clauses the studio cannot check
+    std::vector<std::string> affectedRanges;  // global_change: "<occurrence> <lane> bars a-b"
+    std::vector<std::string> removedListed;   // section_edit: event ids the reply says it removed
+    std::vector<std::string> removedEvents;   // section_edit: event ids of the base notes the reply removed
+    bool canApply() const { return result.has_value() && diagnostics.empty(); }
+    // The proposal for the candidate flow (base token and score of the request).
+    edit::ScopedProposal proposal(const VerbRequest& request, const Composition& base) const;
+};
+
+// Refusals (song unchanged): ai.verb.unknown_target, ai.verb.context_mismatch, regen.outside_scope (notes, controllers,
+// bends, tempo, metre, sections), regen.lock_violation, ai.verb.no_op, ai.verb.field_not_permitted. A reply that does not
+// read is returned with diagnostics and no result (Apply disabled); a reply without the verb's blocks is a decline.
+// `base` is the request's song (unused for create); `createDialect` is used by create when the sentence names no genre.
+Result<VerbCheck> checkVerbReply(const VerbRequest& request, const Composition* base, std::string_view reply,
+                                 chart::Dialect createDialect = chart::Dialect::Industrial);
+
+// The dialect the sentence's genre names (industrial or funk), if any.
+std::optional<chart::Dialect> dialectNamedIn(std::string_view sentence);
+
+// MG-3589 FR-014: the outcome of one verb, recorded with the MG-3588 call record id.
+struct VerbOutcome {
+    std::string kind;  // applied | cancelled | refused | declined | answered
+    std::string code;  // refused: the refusal code
+    std::string versionId;  // applied: the new version
+    std::string callRecordId;
+    std::string text() const;  // "ai.verb.outcome <kind> [code] [version] call=<id>"
+};
+
+}  // namespace mg::ai::verbs

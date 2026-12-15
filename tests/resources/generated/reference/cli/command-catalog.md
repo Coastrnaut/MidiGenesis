@@ -19527,6 +19527,128 @@ Output schema (`result`):
 }
 ```
 
+## studio proof-d record
+
+build the proof D live record from a project's Claude Code call records and the proof budget (hashes only); outcome ok | mismatch | over_cap
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 7 (refused)
+- Outcomes (`result.outcome`): `ok`, `mismatch`, `over_cap`
+
+Examples:
+
+- `studio proof-d record {outdir} --json` -> exit 2: without --run is studio.usage.proofd
+- `studio proof-d record {outdir} --run r1 --budget {outdir}/b.jsonl --json` -> exit 7: a project without call records is studio.refused.proofd.no_audit
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "the project folder whose provider/claude-cli call records are read",
+      "items": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 1,
+      "minItems": 1,
+      "type": "array"
+    },
+    "budget": {
+      "description": "required: the studio's proof-budget.jsonl",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "out": {
+      "description": "the folder that receives <run>/record.json (default out/proof-d)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "outcomes": {
+      "description": "optional verb outcomes, one JSON object per line",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "overwrite": {
+      "description": "replace an existing record.json",
+      "type": "boolean"
+    },
+    "run": {
+      "description": "required: the run id (one folder name)",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "attempts": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "budget_total": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "d_sends": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "outcome": {
+      "enum": [
+        "ok",
+        "mismatch",
+        "over_cap"
+      ],
+      "type": "string"
+    },
+    "over_cap": {
+      "type": "boolean"
+    },
+    "schema": {
+      "enum": [
+        "mg.proofd.record/1"
+      ],
+      "type": "string"
+    },
+    "stop_rule": {
+      "description": "the first refusal that stops the protocol, or none",
+      "type": "string"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "written": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema",
+    "outcome",
+    "attempts",
+    "d_sends",
+    "budget_total",
+    "over_cap",
+    "summary"
+  ],
+  "type": "object"
+}
+```
+
 ## studio stats describe
 
 registered constants and validated method ids of the experiment statistics module (no song needed)

@@ -1,0 +1,7 @@
+A softer, higher pad note in the last bar.
+BEGIN EDIT {{PLACEMENT}}
+PAT padO2 PAD
+M @50 B3 16
+END EDIT
+{{CONTEXT}}
+REMOVED {{REMOVED}}
