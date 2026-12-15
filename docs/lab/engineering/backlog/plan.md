@@ -9839,3 +9839,15 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3600 — Design v2 F7 (reserved, to be scoped)
 
 **Dependency:** none. **Spec slug:** mg-3600-design-v2-f7. **Scope:** Design v2 F7 if and when it is scoped (owner decision 99); nothing is built until then. **Acceptance:** Scoped and specified by the lead before any build, or left unused.
+
+#### MG-3601 — Composer chart tools role swap
+
+**Dependency:** none. **Spec slug:** mg-3601-roles-composer-chart-tools. **Scope:** Owner decision 99 (design v2; PM 2026-12-14 17:21 EST): the lead_composer role is offered six chart tools (chart.check, chart.read, lane.info, chart.format_preview, chart.from_score, chart.patch) in place of mgl.validate, harmony.progression and arrangement.templates, within the cap of 16; no benefit is claimed until measured. Spec specs/3601-mg-3601-roles-composer-chart-tools (merged as MG-TBD-roles, ea218913b). **Acceptance:** The acceptance scenarios and success criteria of specs/3601-mg-3601-roles-composer-chart-tools/spec.md.
+
+#### MG-3602 — Proof E slice 1: sentence to song, core
+
+**Dependency:** none. **Spec slug:** mg-3602-proof-e-sentence-to-song-core. **Scope:** Proof E slice 1 (lead brief 2026-12-15): the Qt-free core path from one sentence to a song. **Acceptance:** Specified by its own spec (scenarios, success criteria and named tests).
+
+#### MG-3603 — Proof E slice 2: sentence to song, window and GUI
+
+**Dependency:** MG-3602. **Spec slug:** mg-3603-proof-e-sentence-to-song-window. **Scope:** Proof E slice 2 (lead brief 2026-12-15): the studio window and GUI for the sentence-to-song path of slice 1. **Acceptance:** Specified by its own spec (scenarios, success criteria and named tests).

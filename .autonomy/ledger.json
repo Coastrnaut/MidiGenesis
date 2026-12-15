@@ -172575,23 +172575,57 @@
       "spec_path": "specs/3538-mg-3538-choose-how-many-layers",
       "scope": "As specified in specs/3538-mg-3538-choose-how-many-layers/spec.md",
       "acceptance": "The acceptance scenarios and success criteria of specs/3538-mg-3538-choose-how-many-layers/spec.md",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "b7f04322fabded328f43e70c6700cbc72d36f938",
       "started_utc": null,
-      "updated_utc": "2026-12-15T03:35:02+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-15T11:08:07+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/configure.log",
+          "log_sha256": "681933a2499e44c2b7b952db053d69403f3b31a3437bd5f3ffb8bd8d1033e509",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(ai.song_layers|core.prompt_kit|test_ai_song_flow|test_brief_panel|test_mcp_resources)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/build-release.log",
+          "log_sha256": "731ba8147c76c8fc4146bc6d8e5c77127def1cb3774c7969edb26edeb25de7b2",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(ai.song_layers|core.prompt_kit|test_ai_song_flow|test_brief_panel|test_mcp_resources)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/test-product.log",
+          "log_sha256": "4536c1aaa298a06de8ea4412f55f0bc48648d274ffdcbb93c80dc3b847f78422",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(ai.song_layers|core.prompt_kit|test_ai_song_flow|test_brief_panel|test_mcp_resources)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1000/20261215T104527Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Reserved by the lead on 2026-12-12..14 (ledger-owed.md, ROSTER); its spec folder was merged to main before this allocation. Allocated afterwards in id order by the ledger helper on 2026-12-14 (no ledger records existed past MG-3537)",
-        "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): work merged and the product tests ran green in gate 4; pass held only by the open 'run the tests' task of tasks.md (written as deferred to the final test run). Tick it after checking that the named tests ran in gate 4, then record from that run"
+        "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): work merged and the product tests ran green in gate 4; pass held only by the open 'run the tests' task of tasks.md (written as deferred to the final test run). Tick it after checking that the named tests ran in gate 4, then record from that run",
+        "Gate 7c (MG-1000 run 20261215T104527Z, b7f04322f, product guards 2189/2189): ai.song_layers, core.prompt_kit, test_ai_song_flow, test_brief_panel, test_mcp_resources\r Passed in test-product.log"
       ],
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "none (pass)"
     },
     {
       "id": "MG-3539",
@@ -172602,23 +172636,57 @@
       "spec_path": "specs/3539-mg-3539-daw-lane-layout",
       "scope": "As specified in specs/3539-mg-3539-daw-lane-layout/spec.md",
       "acceptance": "The acceptance scenarios and success criteria of specs/3539-mg-3539-daw-lane-layout/spec.md",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "b7f04322fabded328f43e70c6700cbc72d36f938",
       "started_utc": null,
-      "updated_utc": "2026-12-15T03:35:02+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-15T11:08:11+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/configure.log",
+          "log_sha256": "681933a2499e44c2b7b952db053d69403f3b31a3437bd5f3ffb8bd8d1033e509",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(core.daw_layout|cli.lanes.layouts)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/build-release.log",
+          "log_sha256": "731ba8147c76c8fc4146bc6d8e5c77127def1cb3774c7969edb26edeb25de7b2",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(core.daw_layout|cli.lanes.layouts)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/test-product.log",
+          "log_sha256": "4536c1aaa298a06de8ea4412f55f0bc48648d274ffdcbb93c80dc3b847f78422",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(core.daw_layout|cli.lanes.layouts)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1000/20261215T104527Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Reserved by the lead on 2026-12-12..14 (ledger-owed.md, ROSTER); its spec folder was merged to main before this allocation. Allocated afterwards in id order by the ledger helper on 2026-12-14 (no ledger records existed past MG-3537)",
-        "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): work merged and the product tests ran green in gate 4; pass held only by the open 'run the tests' task of tasks.md (written as deferred to the final test run). Tick it after checking that the named tests ran in gate 4, then record from that run"
+        "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): work merged and the product tests ran green in gate 4; pass held only by the open 'run the tests' task of tasks.md (written as deferred to the final test run). Tick it after checking that the named tests ran in gate 4, then record from that run",
+        "Gate 7c (MG-1000 run 20261215T104527Z, b7f04322f, product guards 2189/2189): core.daw_layout, cli.lanes.layouts\r Passed in test-product.log"
       ],
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "none (pass)"
     },
     {
       "id": "MG-3540",
@@ -172629,23 +172697,57 @@
       "spec_path": "specs/3540-mg-3540-lane-export",
       "scope": "As specified in specs/3540-mg-3540-lane-export/spec.md",
       "acceptance": "The acceptance scenarios and success criteria of specs/3540-mg-3540-lane-export/spec.md",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "b7f04322fabded328f43e70c6700cbc72d36f938",
       "started_utc": null,
-      "updated_utc": "2026-12-15T03:35:02+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-15T11:08:16+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/configure.log",
+          "log_sha256": "681933a2499e44c2b7b952db053d69403f3b31a3437bd5f3ffb8bd8d1033e509",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(core.lane_export|cli.lanes.export|test_mcp_export)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/build-release.log",
+          "log_sha256": "731ba8147c76c8fc4146bc6d8e5c77127def1cb3774c7969edb26edeb25de7b2",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(core.lane_export|cli.lanes.export|test_mcp_export)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/test-product.log",
+          "log_sha256": "4536c1aaa298a06de8ea4412f55f0bc48648d274ffdcbb93c80dc3b847f78422",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(core.lane_export|cli.lanes.export|test_mcp_export)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1000/20261215T104527Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Reserved by the lead on 2026-12-12..14 (ledger-owed.md, ROSTER); its spec folder was merged to main before this allocation. Allocated afterwards in id order by the ledger helper on 2026-12-14 (no ledger records existed past MG-3537)",
-        "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): work merged and the product tests ran green in gate 4; pass held only by the open 'run the tests' task of tasks.md (written as deferred to the final test run). Tick it after checking that the named tests ran in gate 4, then record from that run"
+        "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): work merged and the product tests ran green in gate 4; pass held only by the open 'run the tests' task of tasks.md (written as deferred to the final test run). Tick it after checking that the named tests ran in gate 4, then record from that run",
+        "Gate 7c (MG-1000 run 20261215T104527Z, b7f04322f, product guards 2189/2189): core.lane_export, cli.lanes.export, test_mcp_export\r Passed in test-product.log"
       ],
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "none (pass)"
     },
     {
       "id": "MG-3541",
@@ -172656,23 +172758,57 @@
       "spec_path": "specs/3541-mg-3541-lane-note-maps",
       "scope": "As specified in specs/3541-mg-3541-lane-note-maps/spec.md",
       "acceptance": "The acceptance scenarios and success criteria of specs/3541-mg-3541-lane-note-maps/spec.md",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "b7f04322fabded328f43e70c6700cbc72d36f938",
       "started_utc": null,
-      "updated_utc": "2026-12-15T03:35:02+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-15T11:08:22+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/configure.log",
+          "log_sha256": "681933a2499e44c2b7b952db053d69403f3b31a3437bd5f3ffb8bd8d1033e509",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(core.lane_note_maps)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/build-release.log",
+          "log_sha256": "731ba8147c76c8fc4146bc6d8e5c77127def1cb3774c7969edb26edeb25de7b2",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(core.lane_note_maps)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/test-product.log",
+          "log_sha256": "4536c1aaa298a06de8ea4412f55f0bc48648d274ffdcbb93c80dc3b847f78422",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(core.lane_note_maps)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1000/20261215T104527Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Reserved by the lead on 2026-12-12..14 (ledger-owed.md, ROSTER); its spec folder was merged to main before this allocation. Allocated afterwards in id order by the ledger helper on 2026-12-14 (no ledger records existed past MG-3537)",
-        "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): work merged and the product tests ran green in gate 4; pass held only by the open 'run the tests' task of tasks.md (written as deferred to the final test run). Tick it after checking that the named tests ran in gate 4, then record from that run"
+        "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): work merged and the product tests ran green in gate 4; pass held only by the open 'run the tests' task of tasks.md (written as deferred to the final test run). Tick it after checking that the named tests ran in gate 4, then record from that run",
+        "Gate 7c (MG-1000 run 20261215T104527Z, b7f04322f, product guards 2189/2189): core.lane_note_maps\r Passed in test-product.log"
       ],
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "none (pass)"
     },
     {
       "id": "MG-3542",
@@ -172683,23 +172819,57 @@
       "spec_path": "specs/3542-mg-3542-album-layout",
       "scope": "As specified in specs/3542-mg-3542-album-layout/spec.md",
       "acceptance": "The acceptance scenarios and success criteria of specs/3542-mg-3542-album-layout/spec.md",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "b7f04322fabded328f43e70c6700cbc72d36f938",
       "started_utc": null,
-      "updated_utc": "2026-12-15T03:35:02+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-15T11:08:28+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/configure.log",
+          "log_sha256": "681933a2499e44c2b7b952db053d69403f3b31a3437bd5f3ffb8bd8d1033e509",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(cli.lanes.album|core.album_lane_layout)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/build-release.log",
+          "log_sha256": "731ba8147c76c8fc4146bc6d8e5c77127def1cb3774c7969edb26edeb25de7b2",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(cli.lanes.album|core.album_lane_layout)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/test-product.log",
+          "log_sha256": "4536c1aaa298a06de8ea4412f55f0bc48648d274ffdcbb93c80dc3b847f78422",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(cli.lanes.album|core.album_lane_layout)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1000/20261215T104527Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Reserved by the lead on 2026-12-12..14 (ledger-owed.md, ROSTER); its spec folder was merged to main before this allocation. Allocated afterwards in id order by the ledger helper on 2026-12-14 (no ledger records existed past MG-3537)",
-        "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): work merged and the product tests ran green in gate 4; pass held only by the open 'run the tests' task of tasks.md (written as deferred to the final test run). Tick it after checking that the named tests ran in gate 4, then record from that run"
+        "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): work merged and the product tests ran green in gate 4; pass held only by the open 'run the tests' task of tasks.md (written as deferred to the final test run). Tick it after checking that the named tests ran in gate 4, then record from that run",
+        "Gate 7c (MG-1000 run 20261215T104527Z, b7f04322f, product guards 2189/2189): cli.lanes.album, core.album_lane_layout\r Passed in test-product.log"
       ],
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "none (pass)"
     },
     {
       "id": "MG-3543",
@@ -172736,23 +172906,57 @@
       "spec_path": "specs/3544-mg-3544-preview-with-many-tracks",
       "scope": "As specified in specs/3544-mg-3544-preview-with-many-tracks/spec.md",
       "acceptance": "The acceptance scenarios and success criteria of specs/3544-mg-3544-preview-with-many-tracks/spec.md",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "b7f04322fabded328f43e70c6700cbc72d36f938",
       "started_utc": null,
-      "updated_utc": "2026-12-15T03:35:02+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-15T11:08:34+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/configure.log",
+          "log_sha256": "681933a2499e44c2b7b952db053d69403f3b31a3437bd5f3ffb8bd8d1033e509",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(test_fluidsynth_backend)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/build-release.log",
+          "log_sha256": "731ba8147c76c8fc4146bc6d8e5c77127def1cb3774c7969edb26edeb25de7b2",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(test_fluidsynth_backend)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/test-product.log",
+          "log_sha256": "4536c1aaa298a06de8ea4412f55f0bc48648d274ffdcbb93c80dc3b847f78422",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(test_fluidsynth_backend)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1000/20261215T104527Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Reserved by the lead on 2026-12-12..14 (ledger-owed.md, ROSTER); its spec folder was merged to main before this allocation. Allocated afterwards in id order by the ledger helper on 2026-12-14 (no ledger records existed past MG-3537)",
-        "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): work merged and the product tests ran green in gate 4; pass held only by the open 'run the tests' task of tasks.md (written as deferred to the final test run). Tick it after checking that the named tests ran in gate 4, then record from that run"
+        "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): work merged and the product tests ran green in gate 4; pass held only by the open 'run the tests' task of tasks.md (written as deferred to the final test run). Tick it after checking that the named tests ran in gate 4, then record from that run",
+        "Gate 7c (MG-1000 run 20261215T104527Z, b7f04322f, product guards 2189/2189): test_fluidsynth_backend\r Passed in test-product.log"
       ],
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "none (pass)"
     },
     {
       "id": "MG-3545",
@@ -172763,23 +172967,57 @@
       "spec_path": "specs/3545-mg-3545-open-song-texts",
       "scope": "As specified in specs/3545-mg-3545-open-song-texts/spec.md",
       "acceptance": "The acceptance scenarios and success criteria of specs/3545-mg-3545-open-song-texts/spec.md",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "b7f04322fabded328f43e70c6700cbc72d36f938",
       "started_utc": null,
-      "updated_utc": "2026-12-15T03:35:02+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-15T11:08:39+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/configure.log",
+          "log_sha256": "681933a2499e44c2b7b952db053d69403f3b31a3437bd5f3ffb8bd8d1033e509",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(midi.song_text)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/build-release.log",
+          "log_sha256": "731ba8147c76c8fc4146bc6d8e5c77127def1cb3774c7969edb26edeb25de7b2",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(midi.song_text)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/test-product.log",
+          "log_sha256": "4536c1aaa298a06de8ea4412f55f0bc48648d274ffdcbb93c80dc3b847f78422",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(midi.song_text)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1000/20261215T104527Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Reserved by the lead on 2026-12-12..14 (ledger-owed.md, ROSTER); its spec folder was merged to main before this allocation. Allocated afterwards in id order by the ledger helper on 2026-12-14 (no ledger records existed past MG-3537)",
-        "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): work merged and the product tests ran green in gate 4; pass held only by the open 'run the tests' task of tasks.md (written as deferred to the final test run). Tick it after checking that the named tests ran in gate 4, then record from that run"
+        "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): work merged and the product tests ran green in gate 4; pass held only by the open 'run the tests' task of tasks.md (written as deferred to the final test run). Tick it after checking that the named tests ran in gate 4, then record from that run",
+        "Gate 7c (MG-1000 run 20261215T104527Z, b7f04322f, product guards 2189/2189): midi.song_text\r Passed in test-product.log"
       ],
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "none (pass)"
     },
     {
       "id": "MG-3546",
@@ -172790,23 +173028,57 @@
       "spec_path": "specs/3546-mg-3546-repeated-channels-in-plans",
       "scope": "As specified in specs/3546-mg-3546-repeated-channels-in-plans/spec.md",
       "acceptance": "The acceptance scenarios and success criteria of specs/3546-mg-3546-repeated-channels-in-plans/spec.md",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "b7f04322fabded328f43e70c6700cbc72d36f938",
       "started_utc": null,
-      "updated_utc": "2026-12-15T03:35:02+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-15T11:08:45+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/configure.log",
+          "log_sha256": "681933a2499e44c2b7b952db053d69403f3b31a3437bd5f3ffb8bd8d1033e509",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(core.mgl_repeat_channels|core.r6_mgl_version_corpus)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/build-release.log",
+          "log_sha256": "731ba8147c76c8fc4146bc6d8e5c77127def1cb3774c7969edb26edeb25de7b2",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(core.mgl_repeat_channels|core.r6_mgl_version_corpus)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/test-product.log",
+          "log_sha256": "4536c1aaa298a06de8ea4412f55f0bc48648d274ffdcbb93c80dc3b847f78422",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(core.mgl_repeat_channels|core.r6_mgl_version_corpus)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1000/20261215T104527Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Reserved by the lead on 2026-12-12..14 (ledger-owed.md, ROSTER); its spec folder was merged to main before this allocation. Allocated afterwards in id order by the ledger helper on 2026-12-14 (no ledger records existed past MG-3537)",
-        "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): work merged and the product tests ran green in gate 4; pass held only by the open 'run the tests' task of tasks.md (written as deferred to the final test run). Tick it after checking that the named tests ran in gate 4, then record from that run"
+        "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): work merged and the product tests ran green in gate 4; pass held only by the open 'run the tests' task of tasks.md (written as deferred to the final test run). Tick it after checking that the named tests ran in gate 4, then record from that run",
+        "Gate 7c (MG-1000 run 20261215T104527Z, b7f04322f, product guards 2189/2189): core.mgl_repeat_channels, core.r6_mgl_version_corpus\r Passed in test-product.log"
       ],
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "none (pass)"
     },
     {
       "id": "MG-3547",
@@ -172817,23 +173089,57 @@
       "spec_path": "specs/3547-mg-3547-low-tuning-everywhere",
       "scope": "As specified in specs/3547-mg-3547-low-tuning-everywhere/spec.md",
       "acceptance": "The acceptance scenarios and success criteria of specs/3547-mg-3547-low-tuning-everywhere/spec.md",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "b7f04322fabded328f43e70c6700cbc72d36f938",
       "started_utc": null,
-      "updated_utc": "2026-12-15T03:35:02+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-15T11:08:49+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/configure.log",
+          "log_sha256": "681933a2499e44c2b7b952db053d69403f3b31a3437bd5f3ffb8bd8d1033e509",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(core.low_tuning_everywhere)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/build-release.log",
+          "log_sha256": "731ba8147c76c8fc4146bc6d8e5c77127def1cb3774c7969edb26edeb25de7b2",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(core.low_tuning_everywhere)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/test-product.log",
+          "log_sha256": "4536c1aaa298a06de8ea4412f55f0bc48648d274ffdcbb93c80dc3b847f78422",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(core.low_tuning_everywhere)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1000/20261215T104527Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Reserved by the lead on 2026-12-12..14 (ledger-owed.md, ROSTER); its spec folder was merged to main before this allocation. Allocated afterwards in id order by the ledger helper on 2026-12-14 (no ledger records existed past MG-3537)",
-        "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): work merged and the product tests ran green in gate 4; pass held only by the open 'run the tests' task of tasks.md (written as deferred to the final test run). Tick it after checking that the named tests ran in gate 4, then record from that run"
+        "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): work merged and the product tests ran green in gate 4; pass held only by the open 'run the tests' task of tasks.md (written as deferred to the final test run). Tick it after checking that the named tests ran in gate 4, then record from that run",
+        "Gate 7c (MG-1000 run 20261215T104527Z, b7f04322f, product guards 2189/2189): core.low_tuning_everywhere\r Passed in test-product.log"
       ],
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "none (pass)"
     },
     {
       "id": "MG-3548",
@@ -172844,23 +173150,57 @@
       "spec_path": "specs/3548-mg-3548-studio-options",
       "scope": "As specified in specs/3548-mg-3548-studio-options/spec.md",
       "acceptance": "The acceptance scenarios and success criteria of specs/3548-mg-3548-studio-options/spec.md",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "b7f04322fabded328f43e70c6700cbc72d36f938",
       "started_utc": null,
-      "updated_utc": "2026-12-15T03:35:02+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-15T11:08:54+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/configure.log",
+          "log_sha256": "681933a2499e44c2b7b952db053d69403f3b31a3437bd5f3ffb8bd8d1033e509",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(core.r6_studio_options|cli.option_needs_value|cli.unknown_option|workspace.cli_option_needs_value|workspace.cli_option_unknown)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/build-release.log",
+          "log_sha256": "731ba8147c76c8fc4146bc6d8e5c77127def1cb3774c7969edb26edeb25de7b2",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(core.r6_studio_options|cli.option_needs_value|cli.unknown_option|workspace.cli_option_needs_value|workspace.cli_option_unknown)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/test-product.log",
+          "log_sha256": "4536c1aaa298a06de8ea4412f55f0bc48648d274ffdcbb93c80dc3b847f78422",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(core.r6_studio_options|cli.option_needs_value|cli.unknown_option|workspace.cli_option_needs_value|workspace.cli_option_unknown)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1000/20261215T104527Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Reserved by the lead on 2026-12-12..14 (ledger-owed.md, ROSTER); its spec folder was merged to main before this allocation. Allocated afterwards in id order by the ledger helper on 2026-12-14 (no ledger records existed past MG-3537)",
-        "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): work merged; pass held by tasks.md T009 and T014 (test runs deferred to the final test run); gate 4 ran the product tests green. Tick after checking, then record"
+        "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): work merged; pass held by tasks.md T009 and T014 (test runs deferred to the final test run); gate 4 ran the product tests green. Tick after checking, then record",
+        "Gate 7c (MG-1000 run 20261215T104527Z, b7f04322f, product guards 2189/2189): core.r6_studio_options, cli.option_needs_value, cli.unknown_option, workspace.cli_option_needs_value, workspace.cli_option_unknown\r Passed in test-product.log"
       ],
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "none (pass)"
     },
     {
       "id": "MG-3549",
@@ -172871,23 +173211,57 @@
       "spec_path": "specs/3549-mg-3549-opened-songs-know-their-tuning",
       "scope": "As specified in specs/3549-mg-3549-opened-songs-know-their-tuning/spec.md",
       "acceptance": "The acceptance scenarios and success criteria of specs/3549-mg-3549-opened-songs-know-their-tuning/spec.md",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "b7f04322fabded328f43e70c6700cbc72d36f938",
       "started_utc": null,
-      "updated_utc": "2026-12-15T03:35:02+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-15T11:08:59+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/configure.log",
+          "log_sha256": "681933a2499e44c2b7b952db053d69403f3b31a3437bd5f3ffb8bd8d1033e509",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(core.opened_song|test_develop_idea_task_path)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/build-release.log",
+          "log_sha256": "731ba8147c76c8fc4146bc6d8e5c77127def1cb3774c7969edb26edeb25de7b2",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(core.opened_song|test_develop_idea_task_path)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/test-product.log",
+          "log_sha256": "4536c1aaa298a06de8ea4412f55f0bc48648d274ffdcbb93c80dc3b847f78422",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(core.opened_song|test_develop_idea_task_path)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1000/20261215T104527Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Reserved by the lead on 2026-12-12..14 (ledger-owed.md, ROSTER); its spec folder was merged to main before this allocation. Allocated afterwards in id order by the ledger helper on 2026-12-14 (no ledger records existed past MG-3537)",
-        "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): work merged and the product tests ran green in gate 4; pass held only by the open 'run the tests' task of tasks.md (written as deferred to the final test run). Tick it after checking that the named tests ran in gate 4, then record from that run"
+        "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): work merged and the product tests ran green in gate 4; pass held only by the open 'run the tests' task of tasks.md (written as deferred to the final test run). Tick it after checking that the named tests ran in gate 4, then record from that run",
+        "Gate 7c (MG-1000 run 20261215T104527Z, b7f04322f, product guards 2189/2189): core.opened_song, test_develop_idea_task_path\r Passed in test-product.log"
       ],
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "none (pass)"
     },
     {
       "id": "MG-3550",
@@ -172898,23 +173272,57 @@
       "spec_path": "specs/3550-mg-3550-import-never-hangs",
       "scope": "As specified in specs/3550-mg-3550-import-never-hangs/spec.md",
       "acceptance": "The acceptance scenarios and success criteria of specs/3550-mg-3550-import-never-hangs/spec.md",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "b7f04322fabded328f43e70c6700cbc72d36f938",
       "started_utc": null,
-      "updated_utc": "2026-12-15T03:35:02+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-15T11:09:03+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/configure.log",
+          "log_sha256": "681933a2499e44c2b7b952db053d69403f3b31a3437bd5f3ffb8bd8d1033e509",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(backlog.mg_3550.ac01_near_event_limit|backlog.mg_3550.ac02_same_as_one_by_one)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/build-release.log",
+          "log_sha256": "731ba8147c76c8fc4146bc6d8e5c77127def1cb3774c7969edb26edeb25de7b2",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(backlog.mg_3550.ac01_near_event_limit|backlog.mg_3550.ac02_same_as_one_by_one)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/test-product.log",
+          "log_sha256": "4536c1aaa298a06de8ea4412f55f0bc48648d274ffdcbb93c80dc3b847f78422",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(backlog.mg_3550.ac01_near_event_limit|backlog.mg_3550.ac02_same_as_one_by_one)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1000/20261215T104527Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Reserved by the lead on 2026-12-12..14 (ledger-owed.md, ROSTER); its spec folder was merged to main before this allocation. Allocated afterwards in id order by the ledger helper on 2026-12-14 (no ledger records existed past MG-3537)",
-        "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): work merged and the product tests ran green in gate 4; pass held only by the open 'run the tests' task of tasks.md (written as deferred to the final test run). Tick it after checking that the named tests ran in gate 4, then record from that run"
+        "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): work merged and the product tests ran green in gate 4; pass held only by the open 'run the tests' task of tasks.md (written as deferred to the final test run). Tick it after checking that the named tests ran in gate 4, then record from that run",
+        "Gate 7c (MG-1000 run 20261215T104527Z, b7f04322f, product guards 2189/2189): backlog.mg_3550.ac01_near_event_limit, backlog.mg_3550.ac02_same_as_one_by_one\r Passed in test-product.log"
       ],
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "none (pass)"
     },
     {
       "id": "MG-3551",
@@ -172925,23 +173333,57 @@
       "spec_path": "specs/3551-mg-3551-names-plain-for-ai",
       "scope": "As specified in specs/3551-mg-3551-names-plain-for-ai/spec.md",
       "acceptance": "The acceptance scenarios and success criteria of specs/3551-mg-3551-names-plain-for-ai/spec.md",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "b7f04322fabded328f43e70c6700cbc72d36f938",
       "started_utc": null,
-      "updated_utc": "2026-12-15T03:35:02+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-15T11:09:07+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/configure.log",
+          "log_sha256": "681933a2499e44c2b7b952db053d69403f3b31a3437bd5f3ffb8bd8d1033e509",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(backlog.mg_3551.ac01_names_are_plain_for_ai|backlog.mg_3551.ac02_sent_requests_are_plain|backlog.mg_3551.ac03_mcp_names_are_plain)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/build-release.log",
+          "log_sha256": "731ba8147c76c8fc4146bc6d8e5c77127def1cb3774c7969edb26edeb25de7b2",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(backlog.mg_3551.ac01_names_are_plain_for_ai|backlog.mg_3551.ac02_sent_requests_are_plain|backlog.mg_3551.ac03_mcp_names_are_plain)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/test-product.log",
+          "log_sha256": "4536c1aaa298a06de8ea4412f55f0bc48648d274ffdcbb93c80dc3b847f78422",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(backlog.mg_3551.ac01_names_are_plain_for_ai|backlog.mg_3551.ac02_sent_requests_are_plain|backlog.mg_3551.ac03_mcp_names_are_plain)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1000/20261215T104527Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Reserved by the lead on 2026-12-12..14 (ledger-owed.md, ROSTER); its spec folder was merged to main before this allocation. Allocated afterwards in id order by the ledger helper on 2026-12-14 (no ledger records existed past MG-3537)",
-        "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): work merged; pass held by tasks.md T007 and T021 (test runs deferred to the final test run); gate 4 ran the product tests green. Tick after checking, then record"
+        "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): work merged; pass held by tasks.md T007 and T021 (test runs deferred to the final test run); gate 4 ran the product tests green. Tick after checking, then record",
+        "Gate 7c (MG-1000 run 20261215T104527Z, b7f04322f, product guards 2189/2189): backlog.mg_3551.ac01_names_are_plain_for_ai, backlog.mg_3551.ac02_sent_requests_are_plain, backlog.mg_3551.ac03_mcp_names_are_plain\r Passed in test-product.log"
       ],
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "none (pass)"
     },
     {
       "id": "MG-3552",
@@ -172952,23 +173394,57 @@
       "spec_path": "specs/3552-mg-3552-sounds-from-track-names",
       "scope": "As specified in specs/3552-mg-3552-sounds-from-track-names/spec.md",
       "acceptance": "The acceptance scenarios and success criteria of specs/3552-mg-3552-sounds-from-track-names/spec.md",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "b7f04322fabded328f43e70c6700cbc72d36f938",
       "started_utc": null,
-      "updated_utc": "2026-12-15T03:35:02+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-15T11:09:12+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/configure.log",
+          "log_sha256": "681933a2499e44c2b7b952db053d69403f3b31a3437bd5f3ffb8bd8d1033e509",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(core.opened_song|midi.song_text)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/build-release.log",
+          "log_sha256": "731ba8147c76c8fc4146bc6d8e5c77127def1cb3774c7969edb26edeb25de7b2",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(core.opened_song|midi.song_text)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/test-product.log",
+          "log_sha256": "4536c1aaa298a06de8ea4412f55f0bc48648d274ffdcbb93c80dc3b847f78422",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(core.opened_song|midi.song_text)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1000/20261215T104527Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Reserved by the lead on 2026-12-12..14 (ledger-owed.md, ROSTER); its spec folder was merged to main before this allocation. Allocated afterwards in id order by the ledger helper on 2026-12-14 (no ledger records existed past MG-3537)",
-        "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): work merged and the product tests ran green in gate 4; pass held only by the open 'run the tests' task of tasks.md (written as deferred to the final test run). Tick it after checking that the named tests ran in gate 4, then record from that run"
+        "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): work merged and the product tests ran green in gate 4; pass held only by the open 'run the tests' task of tasks.md (written as deferred to the final test run). Tick it after checking that the named tests ran in gate 4, then record from that run",
+        "Gate 7c (MG-1000 run 20261215T104527Z, b7f04322f, product guards 2189/2189): core.opened_song, midi.song_text\r Passed in test-product.log"
       ],
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "none (pass)"
     },
     {
       "id": "MG-3553",
@@ -172979,23 +173455,57 @@
       "spec_path": "specs/3553-mg-3553-plan-names-its-harmonies",
       "scope": "As specified in specs/3553-mg-3553-plan-names-its-harmonies/spec.md",
       "acceptance": "The acceptance scenarios and success criteria of specs/3553-mg-3553-plan-names-its-harmonies/spec.md",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "b7f04322fabded328f43e70c6700cbc72d36f938",
       "started_utc": null,
-      "updated_utc": "2026-12-15T03:35:02+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-15T11:09:16+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/configure.log",
+          "log_sha256": "681933a2499e44c2b7b952db053d69403f3b31a3437bd5f3ffb8bd8d1033e509",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(core.prompt_kit_plan|core.prompt_kit)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/build-release.log",
+          "log_sha256": "731ba8147c76c8fc4146bc6d8e5c77127def1cb3774c7969edb26edeb25de7b2",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(core.prompt_kit_plan|core.prompt_kit)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/test-product.log",
+          "log_sha256": "4536c1aaa298a06de8ea4412f55f0bc48648d274ffdcbb93c80dc3b847f78422",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(core.prompt_kit_plan|core.prompt_kit)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1000/20261215T104527Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Reserved by the lead on 2026-12-12..14 (ledger-owed.md, ROSTER); its spec folder was merged to main before this allocation. Allocated afterwards in id order by the ledger helper on 2026-12-14 (no ledger records existed past MG-3537)",
-        "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): work merged and the product tests ran green in gate 4; pass held only by the open 'run the tests' task of tasks.md (written as deferred to the final test run). Tick it after checking that the named tests ran in gate 4, then record from that run"
+        "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): work merged and the product tests ran green in gate 4; pass held only by the open 'run the tests' task of tasks.md (written as deferred to the final test run). Tick it after checking that the named tests ran in gate 4, then record from that run",
+        "Gate 7c (MG-1000 run 20261215T104527Z, b7f04322f, product guards 2189/2189): core.prompt_kit_plan, core.prompt_kit\r Passed in test-product.log"
       ],
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "none (pass)"
     },
     {
       "id": "MG-3554",
@@ -173032,23 +173542,57 @@
       "spec_path": "specs/3555-mg-3555-section-clips",
       "scope": "As specified in specs/3555-mg-3555-section-clips/spec.md",
       "acceptance": "The acceptance scenarios and success criteria of specs/3555-mg-3555-section-clips/spec.md",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "b7f04322fabded328f43e70c6700cbc72d36f938",
       "started_utc": null,
-      "updated_utc": "2026-12-15T03:35:02+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-15T11:09:21+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/configure.log",
+          "log_sha256": "681933a2499e44c2b7b952db053d69403f3b31a3437bd5f3ffb8bd8d1033e509",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(cli.midi_export.clips|cli.studio_export_production|test_production_midi|test_export_assistant|core.export_assistant_standalone)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/build-release.log",
+          "log_sha256": "731ba8147c76c8fc4146bc6d8e5c77127def1cb3774c7969edb26edeb25de7b2",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(cli.midi_export.clips|cli.studio_export_production|test_production_midi|test_export_assistant|core.export_assistant_standalone)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/test-product.log",
+          "log_sha256": "4536c1aaa298a06de8ea4412f55f0bc48648d274ffdcbb93c80dc3b847f78422",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(cli.midi_export.clips|cli.studio_export_production|test_production_midi|test_export_assistant|core.export_assistant_standalone)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1000/20261215T104527Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Reserved by the lead on 2026-12-12..14 (ledger-owed.md, ROSTER); its spec folder was merged to main before this allocation. Allocated afterwards in id order by the ledger helper on 2026-12-14 (no ledger records existed past MG-3537)",
-        "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): work merged and the product tests ran green in gate 4; pass held only by the open 'run the tests' task of tasks.md (written as deferred to the final test run). Tick it after checking that the named tests ran in gate 4, then record from that run"
+        "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): work merged and the product tests ran green in gate 4; pass held only by the open 'run the tests' task of tasks.md (written as deferred to the final test run). Tick it after checking that the named tests ran in gate 4, then record from that run",
+        "Gate 7c (MG-1000 run 20261215T104527Z, b7f04322f, product guards 2189/2189): cli.midi_export.clips, cli.studio_export_production, test_production_midi, test_export_assistant, core.export_assistant_standalone\r Passed in test-product.log"
       ],
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "none (pass)"
     },
     {
       "id": "MG-3556",
@@ -173085,23 +173629,57 @@
       "spec_path": "specs/3557-mg-3557-merge-keeps-every-note",
       "scope": "As specified in specs/3557-mg-3557-merge-keeps-every-note/spec.md",
       "acceptance": "The acceptance scenarios and success criteria of specs/3557-mg-3557-merge-keeps-every-note/spec.md",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "b7f04322fabded328f43e70c6700cbc72d36f938",
       "started_utc": null,
-      "updated_utc": "2026-12-15T03:35:02+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-15T11:09:25+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/configure.log",
+          "log_sha256": "681933a2499e44c2b7b952db053d69403f3b31a3437bd5f3ffb8bd8d1033e509",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(core.workspace_selective_merge_standalone|core.workspace_merge_conflicts_standalone)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/build-release.log",
+          "log_sha256": "731ba8147c76c8fc4146bc6d8e5c77127def1cb3774c7969edb26edeb25de7b2",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(core.workspace_selective_merge_standalone|core.workspace_merge_conflicts_standalone)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/test-product.log",
+          "log_sha256": "4536c1aaa298a06de8ea4412f55f0bc48648d274ffdcbb93c80dc3b847f78422",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(core.workspace_selective_merge_standalone|core.workspace_merge_conflicts_standalone)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1000/20261215T104527Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Reserved by the lead on 2026-12-12..14 (ledger-owed.md, ROSTER); its spec folder was merged to main before this allocation. Allocated afterwards in id order by the ledger helper on 2026-12-14 (no ledger records existed past MG-3537)",
-        "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): work merged and the product tests ran green in gate 4; pass held only by the open 'run the tests' task of tasks.md (written as deferred to the final test run). Tick it after checking that the named tests ran in gate 4, then record from that run"
+        "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): work merged and the product tests ran green in gate 4; pass held only by the open 'run the tests' task of tasks.md (written as deferred to the final test run). Tick it after checking that the named tests ran in gate 4, then record from that run",
+        "Gate 7c (MG-1000 run 20261215T104527Z, b7f04322f, product guards 2189/2189): core.workspace_selective_merge_standalone, core.workspace_merge_conflicts_standalone\r Passed in test-product.log"
       ],
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "none (pass)"
     },
     {
       "id": "MG-3558",
@@ -173172,23 +173750,57 @@
       "spec_path": "specs/3559-mg-3559-merge-keeps-both-additions",
       "scope": "As specified in specs/3559-mg-3559-merge-keeps-both-additions/spec.md",
       "acceptance": "The acceptance scenarios and success criteria of specs/3559-mg-3559-merge-keeps-both-additions/spec.md",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "b7f04322fabded328f43e70c6700cbc72d36f938",
       "started_utc": null,
-      "updated_utc": "2026-12-15T03:35:02+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-15T11:09:30+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/configure.log",
+          "log_sha256": "681933a2499e44c2b7b952db053d69403f3b31a3437bd5f3ffb8bd8d1033e509",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(core.workspace_selective_merge_standalone)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/build-release.log",
+          "log_sha256": "731ba8147c76c8fc4146bc6d8e5c77127def1cb3774c7969edb26edeb25de7b2",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(core.workspace_selective_merge_standalone)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/test-product.log",
+          "log_sha256": "4536c1aaa298a06de8ea4412f55f0bc48648d274ffdcbb93c80dc3b847f78422",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(core.workspace_selective_merge_standalone)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1000/20261215T104527Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Reserved by the lead on 2026-12-12..14 (ledger-owed.md, ROSTER); its spec folder was merged to main before this allocation. Allocated afterwards in id order by the ledger helper on 2026-12-14 (no ledger records existed past MG-3537)",
-        "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): work merged and the product tests ran green in gate 4; pass held only by the open 'run the tests' task of tasks.md (written as deferred to the final test run). Tick it after checking that the named tests ran in gate 4, then record from that run"
+        "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): work merged and the product tests ran green in gate 4; pass held only by the open 'run the tests' task of tasks.md (written as deferred to the final test run). Tick it after checking that the named tests ran in gate 4, then record from that run",
+        "Gate 7c (MG-1000 run 20261215T104527Z, b7f04322f, product guards 2189/2189): core.workspace_selective_merge_standalone\r Passed in test-product.log"
       ],
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "none (pass)"
     },
     {
       "id": "MG-3560",
@@ -174060,23 +174672,57 @@
       "spec_path": "specs/3580-mg-3580-stable-lane-ids",
       "scope": "As specified in specs/3580-mg-3580-stable-lane-ids/spec.md",
       "acceptance": "The acceptance scenarios and success criteria of specs/3580-mg-3580-stable-lane-ids/spec.md",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "b7f04322fabded328f43e70c6700cbc72d36f938",
       "started_utc": null,
-      "updated_utc": "2026-12-15T03:35:02+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-15T11:09:34+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/configure.log",
+          "log_sha256": "681933a2499e44c2b7b952db053d69403f3b31a3437bd5f3ffb8bd8d1033e509",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(core.lanes|test_mcp_evaluation|test_mcp_evolution)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/build-release.log",
+          "log_sha256": "731ba8147c76c8fc4146bc6d8e5c77127def1cb3774c7969edb26edeb25de7b2",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(core.lanes|test_mcp_evaluation|test_mcp_evolution)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/test-product.log",
+          "log_sha256": "4536c1aaa298a06de8ea4412f55f0bc48648d274ffdcbb93c80dc3b847f78422",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(core.lanes|test_mcp_evaluation|test_mcp_evolution)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1000/20261215T104527Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Reserved by the lead on 2026-12-12..14 (ledger-owed.md, ROSTER); its spec folder was merged to main before this allocation. Allocated afterwards in id order by the ledger helper on 2026-12-14 (no ledger records existed past MG-3537)",
-        "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): work merged and the product tests ran green in gate 4; pass held only by the open 'run the tests' task of tasks.md (written as deferred to the final test run). Tick it after checking that the named tests ran in gate 4, then record from that run"
+        "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): work merged and the product tests ran green in gate 4; pass held only by the open 'run the tests' task of tasks.md (written as deferred to the final test run). Tick it after checking that the named tests ran in gate 4, then record from that run",
+        "Gate 7c (MG-1000 run 20261215T104527Z, b7f04322f, product guards 2189/2189): core.lanes, test_mcp_evaluation, test_mcp_evolution\r Passed in test-product.log"
       ],
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "none (pass)"
     },
     {
       "id": "MG-3581",
@@ -174087,23 +174733,57 @@
       "spec_path": "specs/3581-mg-3581-empty-lanes-32-layouts",
       "scope": "As specified in specs/3581-mg-3581-empty-lanes-32-layouts/spec.md",
       "acceptance": "The acceptance scenarios and success criteria of specs/3581-mg-3581-empty-lanes-32-layouts/spec.md",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "b7f04322fabded328f43e70c6700cbc72d36f938",
       "started_utc": null,
-      "updated_utc": "2026-12-15T03:35:02+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-15T11:09:39+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/configure.log",
+          "log_sha256": "681933a2499e44c2b7b952db053d69403f3b31a3437bd5f3ffb8bd8d1033e509",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(core.lanes)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/build-release.log",
+          "log_sha256": "731ba8147c76c8fc4146bc6d8e5c77127def1cb3774c7969edb26edeb25de7b2",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(core.lanes)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/test-product.log",
+          "log_sha256": "4536c1aaa298a06de8ea4412f55f0bc48648d274ffdcbb93c80dc3b847f78422",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(core.lanes)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1000/20261215T104527Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Reserved by the lead on 2026-12-12..14 (ledger-owed.md, ROSTER); its spec folder was merged to main before this allocation. Allocated afterwards in id order by the ledger helper on 2026-12-14 (no ledger records existed past MG-3537)",
-        "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): work merged and the product tests ran green in gate 4; pass held only by the open 'run the tests' task of tasks.md (written as deferred to the final test run). Tick it after checking that the named tests ran in gate 4, then record from that run"
+        "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): work merged and the product tests ran green in gate 4; pass held only by the open 'run the tests' task of tasks.md (written as deferred to the final test run). Tick it after checking that the named tests ran in gate 4, then record from that run",
+        "Gate 7c (MG-1000 run 20261215T104527Z, b7f04322f, product guards 2189/2189): core.lanes\r Passed in test-product.log"
       ],
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "none (pass)"
     },
     {
       "id": "MG-3582",
@@ -174114,23 +174794,57 @@
       "spec_path": "specs/3582-mg-3582-channel-allocation-at-export",
       "scope": "As specified in specs/3582-mg-3582-channel-allocation-at-export/spec.md",
       "acceptance": "The acceptance scenarios and success criteria of specs/3582-mg-3582-channel-allocation-at-export/spec.md",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "b7f04322fabded328f43e70c6700cbc72d36f938",
       "started_utc": null,
-      "updated_utc": "2026-12-15T03:35:02+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-15T11:09:43+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/configure.log",
+          "log_sha256": "681933a2499e44c2b7b952db053d69403f3b31a3437bd5f3ffb8bd8d1033e509",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(core.lanes)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/build-release.log",
+          "log_sha256": "731ba8147c76c8fc4146bc6d8e5c77127def1cb3774c7969edb26edeb25de7b2",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(core.lanes)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/test-product.log",
+          "log_sha256": "4536c1aaa298a06de8ea4412f55f0bc48648d274ffdcbb93c80dc3b847f78422",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(core.lanes)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1000/20261215T104527Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Reserved by the lead on 2026-12-12..14 (ledger-owed.md, ROSTER); its spec folder was merged to main before this allocation. Allocated afterwards in id order by the ledger helper on 2026-12-14 (no ledger records existed past MG-3537)",
-        "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): work merged and the product tests ran green in gate 4; pass held only by the open 'run the tests' task of tasks.md (written as deferred to the final test run). Tick it after checking that the named tests ran in gate 4, then record from that run"
+        "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): work merged and the product tests ran green in gate 4; pass held only by the open 'run the tests' task of tasks.md (written as deferred to the final test run). Tick it after checking that the named tests ran in gate 4, then record from that run",
+        "Gate 7c (MG-1000 run 20261215T104527Z, b7f04322f, product guards 2189/2189): core.lanes\r Passed in test-product.log"
       ],
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "none (pass)"
     },
     {
       "id": "MG-3583",
@@ -174141,23 +174855,57 @@
       "spec_path": "specs/3583-mg-3583-independent-lane-locks",
       "scope": "As specified in specs/3583-mg-3583-independent-lane-locks/spec.md",
       "acceptance": "The acceptance scenarios and success criteria of specs/3583-mg-3583-independent-lane-locks/spec.md",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "b7f04322fabded328f43e70c6700cbc72d36f938",
       "started_utc": null,
-      "updated_utc": "2026-12-15T03:35:02+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-15T11:09:48+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/configure.log",
+          "log_sha256": "681933a2499e44c2b7b952db053d69403f3b31a3437bd5f3ffb8bd8d1033e509",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(core.lanes)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/build-release.log",
+          "log_sha256": "731ba8147c76c8fc4146bc6d8e5c77127def1cb3774c7969edb26edeb25de7b2",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(core.lanes)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/test-product.log",
+          "log_sha256": "4536c1aaa298a06de8ea4412f55f0bc48648d274ffdcbb93c80dc3b847f78422",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(core.lanes)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1000/20261215T104527Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Reserved by the lead on 2026-12-12..14 (ledger-owed.md, ROSTER); its spec folder was merged to main before this allocation. Allocated afterwards in id order by the ledger helper on 2026-12-14 (no ledger records existed past MG-3537)",
-        "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): work merged and the product tests ran green in gate 4; pass held only by the open 'run the tests' task of tasks.md (written as deferred to the final test run). Tick it after checking that the named tests ran in gate 4, then record from that run"
+        "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): work merged and the product tests ran green in gate 4; pass held only by the open 'run the tests' task of tasks.md (written as deferred to the final test run). Tick it after checking that the named tests ran in gate 4, then record from that run",
+        "Gate 7c (MG-1000 run 20261215T104527Z, b7f04322f, product guards 2189/2189): core.lanes\r Passed in test-product.log"
       ],
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "none (pass)"
     },
     {
       "id": "MG-3584",
@@ -174168,23 +174916,57 @@
       "spec_path": "specs/3584-mg-3584-32-lane-round-trip",
       "scope": "As specified in specs/3584-mg-3584-32-lane-round-trip/spec.md",
       "acceptance": "The acceptance scenarios and success criteria of specs/3584-mg-3584-32-lane-round-trip/spec.md",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "b7f04322fabded328f43e70c6700cbc72d36f938",
       "started_utc": null,
-      "updated_utc": "2026-12-15T03:35:02+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-15T11:09:53+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/configure.log",
+          "log_sha256": "681933a2499e44c2b7b952db053d69403f3b31a3437bd5f3ffb8bd8d1033e509",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(core.lanes)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/build-release.log",
+          "log_sha256": "731ba8147c76c8fc4146bc6d8e5c77127def1cb3774c7969edb26edeb25de7b2",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(core.lanes)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/test-product.log",
+          "log_sha256": "4536c1aaa298a06de8ea4412f55f0bc48648d274ffdcbb93c80dc3b847f78422",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(core.lanes)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1000/20261215T104527Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Reserved by the lead on 2026-12-12..14 (ledger-owed.md, ROSTER); its spec folder was merged to main before this allocation. Allocated afterwards in id order by the ledger helper on 2026-12-14 (no ledger records existed past MG-3537)",
-        "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): work merged and the product tests ran green in gate 4; pass held only by the open 'run the tests' task of tasks.md (written as deferred to the final test run). Tick it after checking that the named tests ran in gate 4, then record from that run"
+        "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): work merged and the product tests ran green in gate 4; pass held only by the open 'run the tests' task of tasks.md (written as deferred to the final test run). Tick it after checking that the named tests ran in gate 4, then record from that run",
+        "Gate 7c (MG-1000 run 20261215T104527Z, b7f04322f, product guards 2189/2189): core.lanes\r Passed in test-product.log"
       ],
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "none (pass)"
     },
     {
       "id": "MG-3585",
@@ -174817,23 +175599,57 @@
       "spec_path": "specs/3597-mg-3597-chart-repair-loop",
       "scope": "Design v2 F2 loop (owner decision 99). The MG-3596 spec on feat/mg-3596-f3-patch names F2 with F3: the lead decides whether F2 stays its own item or is folded into MG-3596",
       "acceptance": "Specified by its own spec, or closed as folded into MG-3596 by the lead",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "b7f04322fabded328f43e70c6700cbc72d36f938",
       "started_utc": null,
-      "updated_utc": "2026-12-15T08:01:04+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-15T11:09:57+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/configure.log",
+          "log_sha256": "681933a2499e44c2b7b952db053d69403f3b31a3437bd5f3ffb8bd8d1033e509",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(core.chart_repair_loop|core.chart_patch|cli.studio.chart_patch)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/build-release.log",
+          "log_sha256": "731ba8147c76c8fc4146bc6d8e5c77127def1cb3774c7969edb26edeb25de7b2",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(core.chart_repair_loop|core.chart_patch|cli.studio.chart_patch)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/test-product.log",
+          "log_sha256": "4536c1aaa298a06de8ea4412f55f0bc48648d274ffdcbb93c80dc3b847f78422",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(core.chart_repair_loop|core.chart_patch|cli.studio.chart_patch)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1000/20261215T104527Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Reserved by the lead on 2026-12-12..14 (ledger-owed.md, ROSTER); not yet specified. Allocated in id order by the ledger helper on 2026-12-14",
-        "Possible overlap with MG-3596 (passed at gate 6, 9deed70b4): the MG-3596 spec also covers the F2 repair loop (core.chart_repair passed). Decision pending from slot-6: keep MG-3597 as its own item or close it as folded into MG-3596"
+        "Possible overlap with MG-3596 (passed at gate 6, 9deed70b4): the MG-3596 spec also covers the F2 repair loop (core.chart_repair passed). Decision pending from slot-6: keep MG-3597 as its own item or close it as folded into MG-3596",
+        "Gate 7c (MG-1000 run 20261215T104527Z, b7f04322f, product guards 2189/2189): core.chart_repair_loop, core.chart_patch, cli.studio.chart_patch\r Passed in test-product.log"
       ],
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "none (pass)"
     },
     {
       "id": "MG-3598",
@@ -174844,56 +175660,57 @@
       "spec_path": "specs/3598-mg-3598-chart-analysis",
       "scope": "Design v2 F6 analysis (owner decision 99); spec on branch codex/mg-3598 (specs/3598-mg-3598-chart-analysis)",
       "acceptance": "The acceptance scenarios and success criteria of specs/3598-mg-3598-chart-analysis/spec.md once merged",
-      "state": "pending",
-      "attempts": 1,
-      "source_revision": "9deed70b474b26ad9640a68743271250af852b98",
+      "state": "pass",
+      "attempts": 3,
+      "source_revision": "b7f04322fabded328f43e70c6700cbc72d36f938",
       "started_utc": null,
-      "updated_utc": "2026-12-15T08:01:04+00:00",
+      "updated_utc": "2026-12-15T11:10:11+00:00",
       "checks": [
         {
           "name": "configure",
           "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
           "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261215T072418Z/configure.log",
-          "log_sha256": "e3e0bc088e5c4b43bf63e0aa7efcc1d5ff5de87358ecc03a6a89bb889a61bdc3",
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/configure.log",
+          "log_sha256": "681933a2499e44c2b7b952db053d69403f3b31a3437bd5f3ffb8bd8d1033e509",
           "kind": "native-windows",
-          "run_id": "20261215T072418Z",
-          "tests": "^mgl\\.chart_analysis$"
+          "run_id": "20261215T104527Z",
+          "tests": "^(mgl\\.chart_analysis|mgl\\.chart_analysis_planted_corpus|cli\\.studio\\.chart_analyze)$"
         },
         {
           "name": "build-release",
           "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
           "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261215T072418Z/build-release.log",
-          "log_sha256": "4c5806749314592ae4f4dff398c7820e175c43e7691ec786ba0c9ed617258315",
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/build-release.log",
+          "log_sha256": "731ba8147c76c8fc4146bc6d8e5c77127def1cb3774c7969edb26edeb25de7b2",
           "kind": "native-windows",
-          "run_id": "20261215T072418Z",
-          "tests": "^mgl\\.chart_analysis$"
+          "run_id": "20261215T104527Z",
+          "tests": "^(mgl\\.chart_analysis|mgl\\.chart_analysis_planted_corpus|cli\\.studio\\.chart_analyze)$"
         },
         {
           "name": "test-product",
           "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
           "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261215T072418Z/test-product.log",
-          "log_sha256": "c5074077ca33985c79d9b0be055610751aba72463226b5fb1a346415de8cf7e4",
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/test-product.log",
+          "log_sha256": "4536c1aaa298a06de8ea4412f55f0bc48648d274ffdcbb93c80dc3b847f78422",
           "kind": "native-windows",
-          "run_id": "20261215T072418Z",
-          "tests": "^mgl\\.chart_analysis$"
+          "run_id": "20261215T104527Z",
+          "tests": "^(mgl\\.chart_analysis|mgl\\.chart_analysis_planted_corpus|cli\\.studio\\.chart_analyze)$"
         }
       ],
       "evidence": [
-        ".autonomy/evidence/MG-1000/20261215T072418Z/manifest.json"
+        ".autonomy/evidence/MG-1000/20261215T104527Z/manifest.json"
       ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Reserved by the lead on 2026-12-12..14 (ledger-owed.md, ROSTER); not yet specified. Allocated in id order by the ledger helper on 2026-12-14",
-        "Gate 6 (MG-1000 run 20261215T072418Z, 9deed70b4, 2186/2186): checks recorded, mgl.chart_analysis passed in test-product.log. Pass refused by mg_ledger: the spec directory has only spec.md (lacks plan.md, tasks.md, checklists/requirements.md); needs those (all ticked) on a later gate revision, or a validator rule for short specs under owner decision 97"
+        "Gate 6 (MG-1000 run 20261215T072418Z, 9deed70b4, 2186/2186): checks recorded, mgl.chart_analysis passed in test-product.log. Pass refused by mg_ledger: the spec directory has only spec.md (lacks plan.md, tasks.md, checklists/requirements.md); needs those (all ticked) on a later gate revision, or a validator rule for short specs under owner decision 97",
+        "Gate 7c (MG-1000 run 20261215T104527Z, b7f04322f, product guards 2189/2189): mgl.chart_analysis, mgl.chart_analysis_planted_corpus, cli.studio.chart_analyze Passed in test-product.log; the gate-6 checks (run 20261215T072418Z, before plan/tasks/checklist existed) were replaced (--replace)"
       ],
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "none (pass)"
     },
     {
       "id": "MG-3599",
@@ -174904,22 +175721,23 @@
       "spec_path": "specs/3599-mg-3599-chart-new-dialect",
       "scope": "Design v2 F4 new dialect (owner decision 99); not yet specified",
       "acceptance": "Specified by a Spec Kit spec before any build",
-      "state": "pending",
+      "state": "in_progress",
       "attempts": 0,
       "source_revision": null,
-      "started_utc": null,
-      "updated_utc": "2026-12-15T03:31:12+00:00",
+      "started_utc": "2026-12-15T11:11:28+00:00",
+      "updated_utc": "2026-12-15T11:11:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Reserved by the lead on 2026-12-12..14 (ledger-owed.md, ROSTER); not yet specified. Allocated in id order by the ledger helper on 2026-12-14"
+        "Reserved by the lead on 2026-12-12..14 (ledger-owed.md, ROSTER); not yet specified. Allocated in id order by the ledger helper on 2026-12-14",
+        "Open 2026-12-15: its spec is specs/3599-mg-3599-chart-new-dialect on feat/mg-3599-f4-spec (f9b39b384), not on main yet; not bound here (bind would create a template folder on main that conflicts with that branch). Bind on the branch or after its merge"
       ],
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "merge feat/mg-3599-f4-spec, then bind and implement"
     },
     {
       "id": "MG-3600",
@@ -174946,9 +175764,125 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3601",
+      "name": "Composer chart tools role swap",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3601-roles-composer-chart-tools",
+      "spec_path": "specs/3601-mg-3601-roles-composer-chart-tools",
+      "scope": "Owner decision 99 (design v2; PM 2026-12-14 17:21 EST): the lead_composer role is offered six chart tools (chart.check, chart.read, lane.info, chart.format_preview, chart.from_score, chart.patch) in place of mgl.validate, harmony.progression and arrangement.templates, within the cap of 16; no benefit is claimed until measured. Spec specs/3601-mg-3601-roles-composer-chart-tools (merged as MG-TBD-roles, ea218913b)",
+      "acceptance": "The acceptance scenarios and success criteria of specs/3601-mg-3601-roles-composer-chart-tools/spec.md",
+      "state": "in_progress",
+      "attempts": 1,
+      "source_revision": "b7f04322fabded328f43e70c6700cbc72d36f938",
+      "started_utc": "2026-12-15T11:10:29+00:00",
+      "updated_utc": "2026-12-15T11:11:18+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/configure.log",
+          "log_sha256": "681933a2499e44c2b7b952db053d69403f3b31a3437bd5f3ffb8bd8d1033e509",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(test_mcp_role_tools|test_composer_role_tools|core\\.role_tools|core\\.role_toolsets_doc|governance\\.r6_role_subset_census|ai\\.content_scope|cli\\.r6_toolsafety_propose_only)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/build-release.log",
+          "log_sha256": "731ba8147c76c8fc4146bc6d8e5c77127def1cb3774c7969edb26edeb25de7b2",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(test_mcp_role_tools|test_composer_role_tools|core\\.role_tools|core\\.role_toolsets_doc|governance\\.r6_role_subset_census|ai\\.content_scope|cli\\.r6_toolsafety_propose_only)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/test-product.log",
+          "log_sha256": "4536c1aaa298a06de8ea4412f55f0bc48648d274ffdcbb93c80dc3b847f78422",
+          "kind": "native-windows",
+          "run_id": "20261215T104527Z",
+          "tests": "^(test_mcp_role_tools|test_composer_role_tools|core\\.role_tools|core\\.role_toolsets_doc|governance\\.r6_role_subset_census|ai\\.content_scope|cli\\.r6_toolsafety_propose_only)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1000/20261215T104527Z/manifest.json"
+      ],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Allocated by the ledger helper on 2026-12-15 at the lead's request (gate 7c); the id was already used in the spec folder and code comments by ea218913b",
+        "Gate 7c (MG-1000 run 20261215T104527Z, b7f04322f): checks recorded; test_mcp_role_tools, test_composer_role_tools, core.role_tools, core.role_toolsets_doc, governance.r6_role_subset_census, ai.content_scope, cli.r6_toolsafety_propose_only Passed. Pass refused by mg_ledger: the spec directory has only spec.md (lacks plan.md, tasks.md, checklists/requirements.md). Bound 2026-12-15 (started.json); the template plan.md the bind copied was not kept"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "write plan.md, tasks.md and checklists/requirements.md (all ticked against the landed code), then record from the next gate"
+    },
+    {
+      "id": "MG-3602",
+      "name": "Proof E slice 1: sentence to song, core",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3602-proof-e-sentence-to-song-core",
+      "spec_path": "specs/3602-mg-3602-proof-e-sentence-to-song-core",
+      "scope": "Proof E slice 1 (lead brief 2026-12-15): the Qt-free core path from one sentence to a song",
+      "acceptance": "Specified by its own spec (scenarios, success criteria and named tests)",
+      "state": "in_progress",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": "2026-12-15T11:11:07+00:00",
+      "updated_utc": "2026-12-15T11:11:21+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Allocated by the ledger helper on 2026-12-15 at the lead's request; open, not yet specified",
+        "Bound 2026-12-15 by the ledger helper (spec skeleton and started.json); open: specify, plan, tasks and implement"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "run /speckit-specify for slice 1 (core)"
+    },
+    {
+      "id": "MG-3603",
+      "name": "Proof E slice 2: sentence to song, window and GUI",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3602"
+      ],
+      "slug": "mg-3603-proof-e-sentence-to-song-window",
+      "spec_path": "specs/3603-mg-3603-proof-e-sentence-to-song-window",
+      "scope": "Proof E slice 2 (lead brief 2026-12-15): the studio window and GUI for the sentence-to-song path of slice 1",
+      "acceptance": "Specified by its own spec (scenarios, success criteria and named tests)",
+      "state": "in_progress",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": "2026-12-15T11:11:07+00:00",
+      "updated_utc": "2026-12-15T11:11:24+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Allocated by the ledger helper on 2026-12-15 at the lead's request; open, not yet specified; follows slice 1",
+        "Bound 2026-12-15 by the ledger helper (spec skeleton and started.json); open; follows MG-3602"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "run /speckit-specify for slice 2 (window and GUI) after MG-3602's contracts are fixed"
     }
   ],
-  "updated_utc": "2026-12-15T08:01:07+00:00",
+  "updated_utc": "2026-12-15T11:11:30+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -175146,7 +176080,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2314,
+    "count": 2317,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
