@@ -6,6 +6,7 @@ ai	core	41
 ai	generators	3	
 ai	mgl	1	MG-1254: the local model gets the MGL grammar; reviewed by the lead
 ai	theory	3	
+ai	workspace	1	MG-3589: the verb reply check builds a scoped proposal with the workspace types; recorded by the slot agent for the lead's review
 analysis	ai	3	
 analysis	composer	2	cycle
 analysis	core	106	

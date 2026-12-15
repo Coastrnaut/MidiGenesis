@@ -1,4 +1,6 @@
 #include "studio_shell.h"
+#include "ai_verb_panel.h"
+#include "candidate_flow_panel.h"
 #include "ai_connection.h"
 #include "consentdialog.h"
 #include "ai_connection_flow.h"
@@ -1027,6 +1029,34 @@ void StudioShell::consolidateDocks() {
                "approvals", tr("Approvals"));
         addTab(host(tr("proposal details"), [](ComposerServices& s, QWidget* p) -> QWidget* { return new ProposalDetailPanel(s.song, p); }),
                "proposal", tr("Proposal"));
+        // MG-3589/MG-3590: the AI verbs over the song's chart and the kept candidates they and other tools leave; every
+        // write is the person's Apply. The backend is the one chosen in the AI settings (none: nothing can be sent).
+        addTab(host(tr("the AI verbs"),
+                    [this](ComposerServices& s, QWidget* p) -> QWidget* {
+                        // A scroll area keeps the dock's minimum width small at large text sizes (the edit views keep
+                        // their room, test_access_task_paths layoutCells).
+                        auto* scroll = new QScrollArea(p);
+                        scroll->setWidgetResizable(true);
+                        scroll->setFrameShape(QFrame::NoFrame);
+                        auto* verbs = new AiVerbPanel(s.song, "main", scroll);
+                        connect(verbs, &AiVerbPanel::songChanged, this, [this] { followStoredSong(); });
+                        connect(verbs, &AiVerbPanel::createApplied, this, [this] { followStoredSong(); });
+                        connect(verbs, &AiVerbPanel::barRequested, this, [this](int bar) { (void)w_->goToBar(bar); });
+                        scroll->setWidget(verbs);
+                        return scroll;
+                    }),
+               "ai_verbs", tr("AI verbs"));
+        addTab(host(tr("the kept candidates"),
+                    [this](ComposerServices& s, QWidget* p) -> QWidget* {
+                        auto* scroll = new QScrollArea(p);
+                        scroll->setWidgetResizable(true);
+                        scroll->setFrameShape(QFrame::NoFrame);
+                        auto* kept = new CandidateFlowPanel(s.song, "main", scroll);
+                        connect(kept, &CandidateFlowPanel::songChanged, this, [this] { followStoredSong(); });
+                        scroll->setWidget(kept);
+                        return scroll;
+                    }),
+               "kept_candidates", tr("Kept candidates"));
         addTab(host(tr("inline corrections"), [](ComposerServices& s, QWidget* p) -> QWidget* { return new InlineCorrectionPanel(s.song, p); }),
                "correction", tr("Correction"));
         addTab(host(tr("variant generation"),

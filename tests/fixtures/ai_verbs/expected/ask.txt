@@ -1,0 +1,80 @@
+VERB ask
+SENTENCE
+why does the second chorus feel weaker than the verse?
+END SENTENCE
+BASE revision=rev_test score=ea57ce5fa6aef094e9d13a0fa6d67dfefc15ebc4f5ab800c33d0917665c5c1d4
+SCOPE selection=s4
+LOCKS
+none
+CRITIQUE
+the choruses repeat the verse riff
+END CRITIQUE
+MAPS
+tempo tick=0 us=500000 bpm=120.000
+metre bar=1 4/4
+section s1 "Verse" bars=1-4 ticks=[0,7680)
+section s2 "Chorus" bars=5-8 ticks=[7680,15360)
+section s3 "Verse" bars=9-12 ticks=[15360,23040)
+section s4 "Chorus" bars=13-16 ticks=[23040,30720)
+section s5 "Outro" bars=17-18 ticks=[30720,34560)
+lane 1 KICK "01 Kick" channel=10 notes=64
+lane 2 SNARE "02 Snare" channel=10 notes=32
+lane 3 HATS "03 Hats" channel=10 notes=128
+lane 4 CYM "04 Cymbals" channel=10 notes=0
+lane 5 TOMS "05 Toms" channel=10 notes=0
+lane 6 MACH "06 Machine percussion" channel=10 notes=0
+lane 7 METAL "07 Metal hits" channel=7 notes=0
+lane 8 IMPACT "08 Big impacts" channel=8 notes=0
+lane 9 BASS "09 Picked bass" channel=9 notes=72
+lane 10 SUB "10 Sub bass" channel=11 notes=0
+lane 11 SEQ "11 Sequenced synth bass" channel=12 notes=0
+lane 12 GTL "12 Guitar left chug" channel=13 notes=128
+lane 13 GTR "13 Guitar right chug" channel=14 notes=0
+lane 14 GTW "14 Guitar wide chords" channel=15 notes=0
+lane 15 GTS "15 Guitar lead and squeals" channel=16 notes=0
+lane 16 CLEAN "16 Clean guitar" channel=1 notes=0
+lane 17 LEAD "17 Lead synth" channel=2 notes=0
+lane 18 LEAD2 "18 Lead double or harmony" channel=3 notes=0
+lane 19 ARP "19 Arpeggio" channel=4 notes=0
+lane 20 STAB "20 Stabs" channel=5 notes=0
+lane 21 PAD "21 Dark pad" channel=6 notes=2
+lane 22 CHOIR "22 Choir" channel=7 notes=0
+lane 23 STRINGS "23 Strings" channel=8 notes=0
+lane 24 PIANO "24 Piano and bells" channel=9 notes=0
+lane 25 DRONE "25 Drone" channel=11 notes=0
+lane 26 RISE "26 Risers and reverse effects" channel=12 notes=0
+SONG chart dialect=industrial
+# MG-3589 synthetic test song (written for the verb tests; no copied music). The riff, bass and beat patterns are shared by
+# both choruses; a pad note in the last bar of the second chorus sounds into the outro (bar 17).
+SONG "Verb Fixture"
+TEMPO 120
+METRE 4/4
+KEY E F# G A B C D
+PAT riff GTL
+G X.X. X.X. X.X. X.X. : E2
+PAT bassA BASS
+G X... X... X... X... : E1
+PAT beat KIT
+kick  X... ..X. X... ..X.
+snare .... X... .... X...
+hat   (x.x.)x4
+PAT padL PAD
+M @70 E3 32
+PAT padO PAD
+M @60 G3 16
+SECTION "Verse" bars=4
+1-4 riff, bassA, beat
+SECTION "Chorus" bars=4
+1-4 riff, bassA, beat
+SECTION "Verse" bars=4
+1-4 riff, bassA, beat
+SECTION "Chorus" bars=4
+1-4 riff, bassA, beat
+4 padL
+SECTION "Outro" bars=2
+1-2 bassA
+2 padO
+END OF SONG
+END SONG
+FORMAT
+Answer in plain text. Name bars as "bar N" or "bars N-M" (from 1). You cannot change the song.

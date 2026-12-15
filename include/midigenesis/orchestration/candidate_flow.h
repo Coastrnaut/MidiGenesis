@@ -1,0 +1,117 @@
+#pragma once
+// MG-3590: the one path from a proposed change to the song. Every change an AI verb (MG-3589), Use variant, a generate tool
+// or an autonomous run proposes is kept here as an MG-3578 candidate record before it can reach the song, saved with the
+// project in the existing workspace candidate storage (blob kind candidate, schema mg.candidate/2; MG-363's
+// mg.candidate/1 records are still listed, read-only, as legacy). Applying is the person's action: reserve, one workspace
+// commit of the exact stored result with the person's approval (the approval record is written in the same transaction),
+// then confirm; a failed commit releases the reservation and the song is unchanged. Reservations are never saved. Part of
+// mg_core: no Qt, no network, no provider calls. Contract: specs/3590-mg-3590-candidate-store-wiring/contracts/candidate-flow.md.
+#include <cstdint>
+#include <functional>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/result.h"
+#include "midigenesis/generators/candidate_record.h"
+#include "midigenesis/workspace/ids.h"
+#include "midigenesis/workspace/service.h"
+
+namespace mg::orch {
+
+inline constexpr const char* kCandidateRecordSchemaV2 = "mg.candidate/2";
+inline constexpr const char* kCandidateFlowEventSchema = "mg.candidate.event/2";
+inline constexpr const char* kCandidateKeptEvent = "candidate.kept";
+inline constexpr const char* kCandidateApprovedEvent = "candidate.approved";
+inline constexpr const char* kCandidateUndoneEvent = "candidate.undone";
+inline constexpr const char* kCandidateDiscardedEvent = "candidate.discarded";
+
+enum class CandidateSource { AiVerb, Variant, Tool, Autonomy };
+const char* candidateSourceName(CandidateSource s);  // ai_verb | variant | tool | autonomy
+std::optional<CandidateSource> candidateSourceFromName(std::string_view name);
+
+enum class CandidateState { Open, Reserved, Approved, Orphan, Legacy };
+const char* candidateStateName(CandidateState s);  // open | reserved | approved | orphan | legacy
+
+// One saved candidate: the MG-3578 record (approval included) plus where it came from and what it was made on.
+struct FlowCandidate {
+    edit::CandidateRecord record;  // record.id is the candidate id (the record hash); legacy: the MG-363 record hash
+    CandidateSource source = CandidateSource::Tool;
+    std::string branch;          // branch id the candidate was made for
+    std::string baseRevision;    // "rev_..." of the base ("" when it was not found: orphan)
+    std::int64_t createdAt = 0;  // Unix ms
+    std::vector<StableId> extraProtected;
+    std::string note;            // shown in the preview, e.g. "theme cloned for Lead/chorus"
+    CandidateState state = CandidateState::Open;
+    bool legacy = false;
+    std::string blobHash;        // the saved record blob
+};
+
+// mg.candidate/2 bytes: the record fields, source, branch, base revision, time, protected notes, note, and the exact base
+// and result scores. Never prompts, transcripts or credentials (the parameters are the caller's, filtered by keep()).
+Json flowCandidateToJson(const FlowCandidate& c, const Composition& base, const Composition& result);
+struct ParsedFlowCandidate {
+    FlowCandidate candidate;
+    Composition base, result;
+};
+Result<ParsedFlowCandidate> flowCandidateFromJson(const Json& j);  // candidate.record
+
+class CandidateFlow {
+public:
+    using Clock = std::function<std::int64_t()>;
+    // Reads every saved candidate of `branch` (name or id); none is applied. FR-014: a candidate without a saved approval
+    // whose result is the head's notes and whose id the head's change label names is recorded as approved (the stop
+    // between commit and confirmation); otherwise it stays open.
+    static Result<CandidateFlow> open(ws::WorkspaceService& service, std::string branch, ws::IdGenerator& ids = ws::processIdGenerator(),
+                                      Clock clock = {});
+
+    // Keeps a proposal (scope and lock checked by its maker) and saves it before returning. Parameters whose name or value
+    // looks like a credential, prompt or transcript are refused (candidate.parameters). Refusals: candidate.unchanged,
+    // candidate.duplicate, candidate.parameters, ws.store.*.
+    Result<std::string> keep(const edit::ScopedProposal& proposal, edit::CandidateDetails details, CandidateSource source,
+                             std::string note = {});
+    // A child of a kept candidate (an edit of it): as edit::CandidateStore::edit, saved like keep().
+    Result<std::string> keepEdit(const std::string& parentId, const Composition& result, edit::CandidateDetails details,
+                                 CandidateSource source, std::string note = {});
+    // Oldest first, legacy (mg.candidate/1) records after the others.
+    std::vector<FlowCandidate> list() const;
+    const FlowCandidate* find(const std::string& id) const;
+    const Composition* baseOf(const std::string& id) const;
+    const Composition* resultOf(const std::string& id) const;
+
+    // The person's Apply. Refusals (song unchanged): candidate.person_only (an agent or the system), candidate.legacy,
+    // candidate.orphan, and those of reserve (candidate.unknown, candidate.altered, candidate.applied, candidate.reserved,
+    // candidate.sibling_approved, candidate.stale); a failed commit releases the reservation and returns its error.
+    Result<ws::CommitResult> apply(const std::string& id, const ws::Actor& person, const std::string& label);
+    // candidate.unknown, candidate.approved, candidate.legacy.
+    Status discard(const std::string& id);
+    // Restores the exact base as a new version and clears the approval: candidate.person_only, candidate.unknown,
+    // candidate.stale (not applied, or the song is not at its result), candidate.orphan.
+    Result<ws::CommitResult> undo(const std::string& id, const ws::Actor& person);
+    // Re-reads the saved candidates (another window may have applied one).
+    Status reload();
+
+    const edit::CandidateStore& store() const { return store_; }
+
+private:
+    CandidateFlow(ws::WorkspaceService& service, std::string branch, ws::IdGenerator& ids, Clock clock)
+        : service_(&service), branch_(std::move(branch)), ids_(&ids), clock_(std::move(clock)) {}
+    Result<std::string> save(const std::string& id, CandidateSource source, std::string note);
+    Status appendEvent(ws::StoreTransaction& tx, const char* kind, const std::string& id, const std::string& extra);
+    Result<ws::EventRecord> makeEvent(const char* kind, const std::string& id, const std::string& extra);
+    std::optional<std::string> revisionOfToken(const std::string& token);
+    ws::WorkspaceService* service_;
+    std::string branch_;
+    std::string branchId_;
+    ws::IdGenerator* ids_;
+    Clock clock_;
+    edit::CandidateStore store_;
+    std::vector<FlowCandidate> entries_;  // in keep order, mirrors store_ (approval state follows it)
+    std::vector<FlowCandidate> legacy_;
+};
+
+// The label written with an applied candidate's version: "<label> [candidate <id>]" (FR-014 reads it back).
+std::string candidateChangeLabel(const std::string& label, const std::string& id);
+
+}  // namespace mg::orch

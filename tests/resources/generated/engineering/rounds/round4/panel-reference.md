@@ -22,7 +22,7 @@ Every panel has one anchor group in the Panels tab.
 
 | Group | Purpose | Panels |
 |---|---|---|
-| Create and AI composer | Brief, plan, run and advanced creation tools. | [MGL plan](#ref-dock-dockmgl), [Generators](#ref-dock-dockgenerators), [AI composer](#ref-dock-dockcomposer), [Composer session](#ref-tab-dockcomposer-session), [Compose with AI steps](#ref-tab-dockcomposer-ai-song), [Brief](#ref-tab-dockcomposer-brief), [Templates](#ref-tab-dockcomposer-templates), [Prompt history](#ref-tab-dockcomposer-history), [Plan card](#ref-tab-dockcomposer-plan-card), [Plan editor](#ref-tab-dockcomposer-plan-editor), [Region instructions](#ref-tab-dockcomposer-regions), [Inline correction](#ref-tab-dockcomposer-correction), [Run policy](#ref-tab-dockcomposer-run-policy), [Run controls](#ref-tab-dockcomposer-run-controls), [Next step](#ref-tab-dockcomposer-next-step), [Offline fallback](#ref-tab-dockcomposer-offline-fallback) |
+| Create and AI composer | Brief, plan, run and advanced creation tools. | [MGL plan](#ref-dock-dockmgl), [Generators](#ref-dock-dockgenerators), [AI composer](#ref-dock-dockcomposer), [Composer session](#ref-tab-dockcomposer-session), [Compose with AI steps](#ref-tab-dockcomposer-ai-song), [Brief](#ref-tab-dockcomposer-brief), [Templates](#ref-tab-dockcomposer-templates), [Prompt history](#ref-tab-dockcomposer-history), [Plan card](#ref-tab-dockcomposer-plan-card), [Plan editor](#ref-tab-dockcomposer-plan-editor), [Region instructions](#ref-tab-dockcomposer-regions), [Inline correction](#ref-tab-dockcomposer-correction), [Run policy](#ref-tab-dockcomposer-run-policy), [Run controls](#ref-tab-dockcomposer-run-controls), [Next step](#ref-tab-dockcomposer-next-step), [Offline fallback](#ref-tab-dockcomposer-offline-fallback), [AI verbs](#ref-tab-dockcomposer-ai-verbs), [Kept candidates](#ref-tab-dockcomposer-kept-candidates) |
 | Edit | Note, chord and track editing panels. | [Tracks](#ref-dock-docktracks), [Chords](#ref-dock-dockchords), [Context inspector](#ref-dock-dockinspector), [Region locks](#ref-panel-regionlockpanel) |
 | Arrange and sound | Sections, tracks, lanes, instruments and mixing. | [Sound (instrument preview)](#ref-dock-instrumentpreviewdock), [Instrument browser](#ref-dock-instrumentbrowserdock), [Track mixer](#ref-dock-trackmixerdock), [Energy curve](#ref-dock-dockenergycurve), [Harmony lane](#ref-dock-dockharmonylane), [Motif lane](#ref-dock-dockmotiflane), [Section inspector](#ref-dock-docksectionedit), [Track manager](#ref-dock-docktrackmanager), [Arrangement templates](#ref-panel-arrangementtemplatepanel) |
 | Review and compare | Proposals, candidates, quality and alternatives. | [Quality](#ref-dock-dockquality), [Alternatives (Variations)](#ref-dock-dockvariations), [Evaluation](#ref-dock-dockevaluation), [Compare candidates](#ref-dock-dockcompare), [Composer workbench](#ref-tab-dockcomposer-workbench), [Approvals](#ref-tab-dockcomposer-approvals), [Proposal details](#ref-tab-dockcomposer-proposal), [Variant generation](#ref-tab-dockcomposer-variants), [Candidates](#ref-tab-dockcompare-browser), [Differences](#ref-tab-dockcompare-diff), [Side by side](#ref-tab-dockcompare-side-by-side), [A/B listening](#ref-tab-dockcompare-ab), [Metric comparison](#ref-tab-dockcompare-metrics), [Candidate notes](#ref-tab-dockcompare-notes), [Preferences](#ref-tab-dockcompare-preferences), [Revision requests](#ref-tab-dockcompare-revision), [Ranking](#ref-tab-dockcompare-ranking), [Timeline comparison](#ref-panel-timelinecomparepanel) |
@@ -372,6 +372,32 @@ Every panel has one anchor group in the Panels tab.
 - **Help line:** When the AI cannot continue, you can carry on offline. The studio says so; it never switches by itself.
 - **Today:** AI composer > Offline fallback
 - **Moved by:** MG-590
+
+<a id="ref-tab-dockcomposer-ai-verbs"></a>
+### AI verbs
+
+- **Id:** `tab:dockComposer/ai_verbs` (panel (tab inside a dock))
+- **What it does:** Ask about, edit part of, change or create a song with the chosen AI; the person sees what is sent and applies every result.
+- **When you need it:** Every session; task: create; for new user, composer; a primary task
+- **On the Studio tab:** The Create page (Ctrl+1); region: ai verbs
+- **In the Panels tab:** Group Create and AI composer
+- **Keys:** Prepare send, then Send; Apply or Cancel the result
+- **Help line:** Write one sentence, choose what the AI should do and which bars, check the text that will be sent, then send it once. Nothing changes until you apply the result.
+- **Today:** AI composer > AI verbs
+- **Moved by:** MG-596
+
+<a id="ref-tab-dockcomposer-kept-candidates"></a>
+### Kept candidates
+
+- **Id:** `tab:dockComposer/kept_candidates` (panel (tab inside a dock))
+- **What it does:** Every kept candidate of the song with its source and state; apply after seeing the changes, discard, or undo an applied one.
+- **When you need it:** Sometimes; task: create; for new user, composer, reviewer; a primary task
+- **On the Studio tab:** The Create page (Ctrl+1); region: ai verbs
+- **In the Panels tab:** Group Create and AI composer
+- **Keys:** Select a row, then Apply, Discard or Undo apply
+- **Help line:** Results from the AI and tools wait here. Apply shows what changes first; Undo apply returns the song to the version before.
+- **Today:** AI composer > Kept candidates
+- **Moved by:** MG-596
 
 <a id="ref-tab-dockroles-progress"></a>
 ### Progress map
