@@ -35,10 +35,12 @@ The delta object holds `schema`, `source_sha256`, `timing`, `notes` and `control
 ## Refresh result (`mg.chart.refresh/1`)
 
 - `schema`, `verdict` (`unchanged`, `delta`, `refused`);
-- `revision`, `dialect`, `timing`, `writer`;
+- `revision` (omitted when none), `dialect`, `timing`, `writer`;
 - `source_sha256`, `text` (the kept source, byte for byte; empty when refused without a source);
-- `delta` (null unless `delta`), `reproduces` (bool);
-- `refusals` (`[{code, message}]`), `mismatch` (string or null);
+- `delta` (present only when the verdict is `delta`), `reproduces` (bool);
+- `refusals` (`[{code, message}]`), `mismatch` (present only on an unrepresentable refusal);
+
+No field is null: the strict MCP schema allows one type per field, so absent values are omitted.
 - `diagnostics` (F1 findings, unchanged);
 - `locks`: `locked_lanes`, `locked_notes` and `changed` (lock flags that differ from the base);
 - `other_changes`: names of non-deciding differences;

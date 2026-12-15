@@ -8,7 +8,7 @@
 - [x] CHK002 Each user story has Given/When/Then scenarios
 - [x] CHK003 Every refusal code in the contract appears in the spec (FR-008, edge cases), and none redefines an F1 or MG-3573 code
 - [x] CHK004 "fan_out" and the source event of a derived note are defined (FR-001, FR-006)
-- [x] CHK005 The CLI exit codes in the spec, plan, tasks and contract agree ({0,1,2,3})
+- [x] CHK005 The CLI exit codes in the spec, plan, tasks and contract agree ({0,1,2,3,4,5,7}: verdicts 0, usage 2, the shared workspace mapping otherwise)
 - [x] CHK006 The MCP result cap and its effect on surface byte identity are stated (FR-011)
 - [x] CHK007 Read-only, no provider, no network, no automatic resend or write: stated (FR-009) and the MCP tool is read only (contract)
 - [x] CHK008 The equality definition (FR-004) matches design v2's row, and non-deciding fields are reported, not refused (FR-010)

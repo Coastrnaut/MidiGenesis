@@ -111,10 +111,12 @@ Post-design re-check: no change.
      keys outside `mgchart.*`.
 8. **Surfaces (FR-011)**.
    - `studio chart from-score [--branch B | --revision R]` on `--project`. It follows `studio album export`'s
-     revision addressing and exits 0 for every verdict, 2 for usage and 3 for I/O (exits {0,1,2,3}).
+     revision addressing and exits 0 for every verdict, 2 for usage, and the shared workspace mapping otherwise (exits {0,1,2,3,4,5,7}).
    - The MCP tool `chart.from_score {project_id}` reuses F5's song-workspace binding (`mcp.song.unavailable`,
      `chart.from_score.unknown_project`). It is read only, with permission `mgl.read`.
    - Both pass the snapshot's revision id to the core, so all three objects are equal.
+   - Comparison runs on both scores in their stored form (`toJson` then `compositionFromJson`). An in-memory chart score
+     keeps a source channel without a port, which the workspace does not store (found while testing).
    - The tool count becomes 87. Role tool lists are unchanged.
 9. **Placement**. The core function lives in `src/workspace/chart_refresh.cpp`
    (`include/midigenesis/workspace/chart_refresh.h`, namespace `mg::ws::chartproj`). It needs `chartEnvelope` and the

@@ -195,7 +195,8 @@ MCP `chart.from_score`. Compare the JSON.
   hash. Every existing chart fixture and golden MUST stay byte-identical.
 - **FR-003**: The refresh MUST rebuild the base from the kept source exactly as the MG-3573 import does (text, dialect,
   writer and build date), after checking the kept source SHA-256 and the timing version.
-- **FR-004**: Equality MUST be design v2's whole-score equality:
+- **FR-004**: Equality MUST be design v2's whole-score equality, on both scores in their stored (workspace
+  serialization) form:
   - lane order including empty lanes, and each lane's id, name, role, channel, program and source route;
   - every note's start, length, pitch, velocity and articulation, after swing and seeded timing;
   - each lane's controls in order (type, tick, number and value, including ties);
@@ -232,8 +233,8 @@ MCP `chart.from_score`. Compare the JSON.
 - **FR-011**: The core function, `studio chart from-score` (project head, `--branch` or `--revision`) and the MCP read
   tool `chart.from_score` (input `project_id`, the bound song workspace id, main head) MUST return the same
   `mg.chart.refresh/1` object. The MCP tool takes no path and has no write effect. The CLI exits 0 for `unchanged`,
-  `delta` and `refused`; 2 for usage errors (`--branch` with `--revision`, a malformed revision id); 3 when the
-  project cannot be opened or the revision is not found. Byte identity across the surfaces holds for every result
+  `delta` and `refused`; 2 for usage errors (`--branch` with `--revision`, a malformed revision id); workspace
+  errors (no project, an unknown revision, a busy or damaged store) take the shared studio exit mapping (3, 4, 5 or 7). Byte identity across the surfaces holds for every result
   that fits the MCP result cap; a larger result is the MCP layer's own refusal, never a cut object.
 - **FR-012**: F1's diagnostic type, codes, severity, phase and blocking answer, and MG-3573's metadata keys and
   `chart.project.no_source`, MUST be reused, never redefined.
@@ -245,7 +246,8 @@ MCP `chart.from_score`. Compare the JSON.
 - **Refresh result** (`mg.chart.refresh/1`):
   - the verdict (`unchanged`, `delta` or `refused`), the source text and SHA-256, the dialect, the timing version and
     the revision;
-  - the delta, `reproduces`, refusals with `mismatch`, F1 diagnostics;
+  - the delta (present only on `delta`), `reproduces`, refusals with `mismatch` (present only on a refusal), F1
+    diagnostics;
   - the locks and authorship report, and the trace collision count.
 
 ## Success Criteria *(mandatory)*

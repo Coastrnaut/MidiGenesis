@@ -14,7 +14,7 @@ internal fault. `Json toJson(const RefreshResult&)` serialises it with sorted ke
 |---|---|
 | 0 | unchanged, delta or refused (`result` holds the object) |
 | 2 | usage: `studio.usage.snapshot` (both given), `studio.usage.revision` |
-| 3 | `studio.io.*` or a workspace error (no project, revision not found) |
+| 3, 4, 5, 7 | workspace errors through the shared studio mapping (no project, unknown revision, damaged or busy store) |
 
 It is read only (`sideEffect` read) and the base revision is the one addressed.
 
