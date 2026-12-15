@@ -1,0 +1,345 @@
+// MG-3602 (proof E): one sentence to a kept song (see include/midigenesis/orchestration/sentence_song.h).
+#include "midigenesis/orchestration/sentence_song.h"
+
+#include <atomic>
+
+#include "midigenesis/core/project.h"
+#include "midigenesis/mgl/chart_check.h"
+#include "midigenesis/workspace/chart_project.h"
+#include "midigenesis/workspace/store.h"
+
+namespace mg::orch::sentence {
+
+namespace {
+
+namespace cp = chartpatch;
+namespace br = ai::brief;
+
+std::string newRunId() {
+    static std::atomic<std::uint64_t> counter{0};
+    return "pe_" + sha256Hex("proof_e|" + std::to_string(ws::utcNow().ms) + "|" + std::to_string(++counter)).substr(0, 16);
+}
+
+Result<std::string> branchIdOf(ws::WorkspaceService& service, const std::string& branch) {
+    auto head = service.snapshot(branch);
+    if (!head.ok()) return head.error();
+    return head.value().branch.id.str();
+}
+
+// The F2 run events (mg.chart.repair.event/1), so one open-send rule covers every send of the draft branch.
+Status appendEvent(ws::WorkspaceService& service, const std::string& branchId, const char* kind, Json payload, bool repairSchema = true) {
+    if (repairSchema) payload["schema"] = Json(cp::kRepairEventSchema);
+    auto eid = ws::processIdGenerator().next<ws::IdKind::Event>();
+    if (!eid.ok()) return eid.error();
+    auto tx = service.store().write();
+    if (!tx.ok()) return tx.error();
+    if (auto st = tx.value()->appendEvent(ws::EventRecord{eid.value(), kind, branchId, payload.dump(), ws::utcNow()}); !st.ok()) return st;
+    return tx.value()->commit();
+}
+
+std::string costText(const Run& run, std::size_t bytes, int callsAfter) {
+    return "this send: 1 call, " + std::to_string(bytes) + " bytes; this run: " + std::to_string(run.sends + 1) + " of at most " +
+           std::to_string(callsAfter) + " calls; backend " + run.backend + (run.mock ? " (mock, not a real model)" : "");
+}
+
+Status refuseBefore(ws::WorkspaceService& service, const Run& run, const char* step) {
+    auto open = openRunSends(service, run);
+    if (!open.ok()) return open.error();
+    if (!open.value().empty())
+        return Status::fail("proof_e.open_send", "send " + open.value().front() + " has no known outcome; close it before sending again (nothing is resent)");
+    for (const auto& s : run.steps.asArray())
+        if (s["step"].asString() == step) return Status::fail("proof_e.step_done", std::string("this run already sent its ") + step + "; start a new run");
+    if (run.sends >= kMaxSends) return Status::fail("proof_e.send_limit", "this run has used its " + std::to_string(kMaxSends) + " sends");
+    return okStatus();
+}
+
+// One send: the sent event before it, the transport once, the outcome event after it. Returns the reply.
+Result<std::string> sendOnce(ws::WorkspaceService& service, Run& run, const PreparedSend& send, const std::string& backend,
+                             const Transport& transport, std::size_t replyLimit) {
+    using R = Result<std::string>;
+    if (backend != run.backend)
+        return R::fail("proof_e.backend", "this run sends through " + run.backend + "; another backend (" + backend +
+                                              ") starts a new run only when the person chooses it");
+    if (auto st = refuseBefore(service, run, send.step.c_str()); !st.ok()) return st.error();
+    if (sha256Hex(send.text) != send.sha256) return R::fail("proof_e.stale_send", "the prepared text changed after its preview");
+    auto bid = branchIdOf(service, run.branch);
+    if (!bid.ok()) return bid.error();
+    const int attempt = run.sends + 1;
+    Json sent = Json::object();
+    sent["run"] = Json(run.id);
+    sent["attempt"] = Json(attempt);
+    sent["kind"] = Json(send.step);
+    sent["backend"] = Json(run.backend);
+    sent["request_sha256"] = Json(send.sha256);
+    sent["request_bytes"] = Json(static_cast<std::int64_t>(send.bytes));
+    if (auto st = appendEvent(service, bid.value(), cp::kRepairSentEvent, sent); !st.ok()) return st.error();  // durable first
+    const cp::Dispatch d = transport(send.text);
+    ++run.sends;
+    Json row = Json::object();
+    row["step"] = Json(send.step);
+    row["attempt"] = Json(attempt);
+    row["request_sha256"] = Json(send.sha256);
+    row["request_bytes"] = Json(static_cast<std::int64_t>(send.bytes));
+    row["status"] = Json(cp::dispatchStatusName(d.status));
+    if (d.status == cp::DispatchStatus::Ok) {
+        row["reply_sha256"] = Json(sha256Hex(d.reply));
+        row["reply_bytes"] = Json(static_cast<std::int64_t>(d.reply.size()));
+    }
+    Json out = Json::object();
+    out["run"] = Json(run.id);
+    out["attempt"] = Json(attempt);
+    out["status"] = row["status"];
+    if (row.contains("reply_sha256")) out["reply_sha256"] = row["reply_sha256"];
+    if (auto st = appendEvent(service, bid.value(), cp::kRepairOutcomeEvent, out); !st.ok()) {
+        row["status"] = Json("failed");
+        run.steps.push(row);
+        run.outcome = "failed";
+        run.code = st.error().code;
+        return st.error();
+    }
+    run.steps.push(row);
+    switch (d.status) {
+        case cp::DispatchStatus::Ok: break;
+        case cp::DispatchStatus::Uncertain:
+            run.outcome = "uncertain";
+            run.code = "proof_e.send_uncertain";
+            return R::fail(run.code, "the " + send.step + " send has no known outcome; it is never resent, and the person closes it");
+        case cp::DispatchStatus::Cancelled:
+            run.outcome = "cancelled";
+            run.code = "proof_e.send_cancelled";
+            return R::fail(run.code, "the " + send.step + " send was cancelled after it started; it is never resent, and the person closes it");
+        case cp::DispatchStatus::Failed:
+            run.outcome = "failed";
+            run.code = "proof_e.send_failed";
+            return R::fail(run.code, "the backend refused or failed the " + send.step + " send; nothing is resent or switched");
+    }
+    if (d.reply.size() > replyLimit) {
+        run.outcome = "refused";
+        run.code = send.step == "brief" ? "brief.reply_invalid" : "proof_e.reply_too_large";
+        return R::fail(run.code, "the reply is " + std::to_string(d.reply.size()) + " bytes, above the limit of " + std::to_string(replyLimit));
+    }
+    return d.reply;
+}
+
+void endRun(ws::WorkspaceService& service, const Run& run) {
+    auto bid = branchIdOf(service, run.branch);
+    if (!bid.ok()) return;
+    Json e = Json::object();
+    e["run"] = Json(run.id);
+    e["outcome"] = Json(run.outcome);
+    (void)appendEvent(service, bid.value(), cp::kRepairEndedEvent, e);
+}
+
+}  // namespace
+
+Result<Run> startRun(ws::WorkspaceService& service, std::string backend, bool mock, const ws::Actor& person) {
+    Run run;
+    run.id = newRunId();
+    run.branch = "brief/" + run.id;
+    run.backend = std::move(backend);
+    run.mock = mock;
+    auto b = service.createBranch(run.branch, ws::BranchKind::Draft, "main", person);
+    if (!b.ok()) return b.error();
+    return run;
+}
+
+Result<std::vector<std::string>> openRunSends(ws::WorkspaceService& service, const Run& run) { return cp::openRepairSends(service, run.branch); }
+
+Result<PreparedSend> prepareBrief(ws::WorkspaceService& service, const Run& run, std::string_view sentence) {
+    using R = Result<PreparedSend>;
+    if (sentence.empty() || sentence.size() > br::kMaxSentenceChars * 4) return R::fail("brief.sentence", "write a sentence of 1 to 4000 characters");
+    if (auto st = refuseBefore(service, run, "brief"); !st.ok()) return st.error();
+    PreparedSend p;
+    p.step = "brief";
+    p.text = br::interpreterText(sentence);
+    p.sha256 = sha256Hex(p.text);
+    p.bytes = p.text.size();
+    p.cost = costText(run, p.bytes, kMaxSends);
+    return p;
+}
+
+Result<br::Brief> sendBrief(ws::WorkspaceService& service, Run& run, const PreparedSend& send, const std::string& backend, const Transport& transport) {
+    using R = Result<br::Brief>;
+    if (send.step != "brief") return R::fail("proof_e.step", "this is not a brief send");
+    // The sentence is the one the interpreter text holds (between SENTENCE and END SENTENCE).
+    const auto a = send.text.find("SENTENCE\n"), e = send.text.find("\nEND SENTENCE\n");
+    if (a == std::string::npos || e == std::string::npos || e < a + 9) return R::fail("proof_e.step", "this is not a brief send");
+    const std::string sentence = send.text.substr(a + 9, e - a - 9);
+    auto reply = sendOnce(service, run, send, backend, transport, br::kMaxReplyBytes);
+    if (!reply.ok()) {
+        endRun(service, run);
+        return reply.error();
+    }
+    auto b = br::readBriefReply(reply.value(), sentence);
+    if (!b.ok()) {
+        run.outcome = "refused";
+        run.code = b.error().code;
+        endRun(service, run);
+        return b.error();
+    }
+    run.brief = b.value();
+    return b;
+}
+
+Result<PreparedSend> prepareWrite(ws::WorkspaceService& service, const Run& run, const br::Brief& approved) {
+    using R = Result<PreparedSend>;
+    const auto rows = br::checkBrief(approved);
+    if (!rows.empty() || !approved.unresolved.empty()) {
+        const auto& first = rows.empty() ? approved.unresolved.front() : rows.front();
+        return R::fail("brief.unresolved", "the brief has unresolved values (" + first.field + ": " + first.reason + "); resolve them before Write");
+    }
+    if (auto st = refuseBefore(service, run, "write"); !st.ok()) return st.error();
+    ai::verbs::VerbInput in;
+    in.verb = ai::verbs::Verb::Create;
+    in.sentence = approved.sentence;
+    in.brief = br::writerBriefBlock(approved);
+    auto prepared = ai::verbs::buildVerbRequest(in);
+    if (!prepared.ok()) return prepared.error();
+    if (!prepared.value().request) return R::fail("proof_e.question", prepared.value().question->text);
+    PreparedSend p;
+    p.step = "write";
+    p.text = prepared.value().request->text;
+    p.sha256 = sha256Hex(p.text);
+    p.bytes = p.text.size();
+    p.briefHash = br::briefHash(approved);
+    p.cost = costText(run, p.bytes, kMaxSends);
+    return p;
+}
+
+Result<Json> sendWrite(ws::WorkspaceService& service, CandidateFlow& flow, Run& run, const PreparedSend& send, const br::Brief& approved,
+                       const std::string& backend, const Transport& transport, const Transport& repairTransport,
+                       const std::function<bool(const std::string& request)>& confirmRepair) {
+    using R = Result<Json>;
+    if (send.step != "write") return R::fail("proof_e.step", "this is not a write send");
+    if (br::briefHash(approved) != send.briefHash)
+        return R::fail("proof_e.stale_brief", "the brief changed after the preview; prepare the write again");
+    auto prof = br::findProfile(approved.profile);
+    if (!prof.ok()) return prof.error();
+    run.dialect = prof.value().dialect;
+    auto reply = sendOnce(service, run, send, backend, transport, ai::verbs::kRouteLimitBytes);
+    if (!reply.ok()) {
+        endRun(service, run);
+        return reply.error();
+    }
+    run.brief = approved;
+    auto bid = branchIdOf(service, run.branch);
+    if (!bid.ok()) return bid.error();
+    {  // the brief the run writes from, beside its sends (hash only when it does not fit an event)
+        Json e = Json::object();
+        e["schema"] = Json(kRunSchema);
+        e["run"] = Json(run.id);
+        e["brief_sha256"] = Json(br::briefHash(approved));
+        e["profile_sha256"] = Json(prof.value().sha256);
+        const std::string text = br::briefJson(approved);
+        if (text.size() < 12 * 1024) e["brief"] = Json(text);
+        if (auto st = appendEvent(service, bid.value(), kBriefEvent, e, false); !st.ok()) return st.error();
+    }
+    // The reply's chart: MG-3589 Create's reader (BEGIN CHART ... END CHART, or a whole song); a decline is no chart.
+    ai::verbs::VerbRequest req;
+    req.verb = ai::verbs::Verb::Create;
+    req.sentence = approved.sentence;
+    auto chk = ai::verbs::checkVerbReply(req, nullptr, reply.value(), run.dialect);
+    if (!chk.ok() || chk.value().kind != ai::verbs::ReplyKind::ChartSong) {
+        run.outcome = "declined";
+        run.code = "proof_e.no_chart";
+        endRun(service, run);
+        return R::fail(run.code, "the reply holds no whole MG Chart song (a decline or a fragment); nothing is kept or resent");
+    }
+    const std::string text = chk.value().resultChart;
+    // AI-written notes on the draft branch: the writer is the backend; the main line is not touched.
+    // An agent commits only agent_patch changes, and only off the main line (ws.service.not_permitted otherwise).
+    auto imp = [&]() -> Result<ws::CommitResult> {
+        auto env = ws::chartproj::chartEnvelope(text, run.dialect, run.backend);
+        if (!env.ok()) return env.error();
+        auto head = service.snapshot(run.branch);
+        if (!head.ok()) return head.error();
+        ws::ChangeRequest req;
+        req.branch = run.branch;
+        req.baseToken = head.value().token.str();
+        req.proposed = std::move(env).take();
+        req.kind = ws::ChangeKind::AgentPatch;
+        req.reason = "MG Chart import (proof E writer, run " + run.id + ")";
+        req.scope = "song";
+        return service.commit(req, ws::Actor::agent("writer"));
+    }();
+    if (!imp.ok()) {
+        run.outcome = "refused";
+        run.code = imp.error().code;
+        endRun(service, run);
+        return imp.error();
+    }
+    const auto check = chart::checkChart(text, run.dialect);
+    run.check = chart::checkJson(check);
+    std::string kept = text;
+    if (check.errors > 0) {
+        if (auto st = flow.reload(); !st.ok()) return st.error();
+        cp::RepairOptions o;
+        o.branch = run.branch;
+        o.maxRequestBytes = 0;
+        Transport counted = [&](const std::string& request) {
+            ++run.sends;
+            return repairTransport(request);
+        };
+        // Each repair send is the caller's to confirm (its own preview); the transport is the run's backend.
+        o.confirm = [&](const std::string& request) { return run.sends < kMaxSends && confirmRepair && confirmRepair(request); };
+        run.repair = cp::repairChart(service, flow, counted, o);
+        for (const auto& a : run.repair["attempts"].asArray()) {
+            const std::string st = a["status"].asString();
+            if (st == "declined" || st == "not_sent" || !a.contains("request_sha256")) continue;
+            Json row = Json::object();
+            row["step"] = Json("repair");
+            row["attempt"] = a["n"];
+            row["request_sha256"] = a["request_sha256"];
+            row["status"] = Json(st);
+            if (a.contains("reply_sha256")) row["reply_sha256"] = a["reply_sha256"];
+            run.steps.push(row);
+        }
+        const std::string outcome = run.repair["outcome"].asString();
+        run.candidate = run.repair["candidate"].asString();
+        if (outcome != "repaired" || run.candidate.empty()) {
+            run.outcome = outcome == "uncertain" || outcome == "cancelled" || outcome == "declined" ? outcome : "refused";
+            run.code = "proof_e.repair_" + (outcome.empty() ? std::string("refused") : outcome);
+            Json rec = runRecord(run);
+            endRun(service, run);
+            return rec;  // a record, not an error: the person sees the errors that remain; nothing is kept
+        }
+        const Composition* result = flow.resultOf(run.candidate);
+        auto src = result ? ws::chartproj::chartSourceOf(*result) : Result<std::string>::fail("chart.project.no_source", "no result");
+        if (!src.ok()) return src.error();
+        kept = src.value();
+    }
+    run.chart = kept;
+    run.comparison = br::compareBrief(approved, kept, run.dialect).toJson();
+    run.outcome = "kept";
+    endRun(service, run);
+    return runRecord(run);
+}
+
+Json runRecord(const Run& run) {
+    Json r = Json::object();
+    r["schema"] = Json(kRunSchema);
+    r["run"] = Json(run.id);
+    r["branch"] = Json(run.branch);
+    r["backend"] = Json(run.backend);
+    r["mock"] = Json(run.mock);
+    r["real_model"] = Json(!run.mock);
+    if (run.brief) {
+        r["brief_sha256"] = Json(br::briefHash(*run.brief));
+        auto p = br::findProfile(run.brief->profile);
+        r["profile"] = Json(run.brief->profile);
+        r["profile_sha256"] = Json(p.ok() ? p.value().sha256 : std::string());
+    }
+    r["dialect"] = Json(chart::dialectName(run.dialect));
+    r["steps"] = run.steps;
+    r["sends"] = Json(run.sends);
+    r["check"] = run.check;
+    r["repair"] = run.repair;
+    r["comparison"] = run.comparison;
+    r["chart_sha256"] = Json(run.chart.empty() ? std::string() : sha256Hex(run.chart));
+    r["candidate"] = Json(run.candidate);
+    r["outcome"] = Json(run.outcome);
+    r["code"] = Json(run.code);
+    return r;
+}
+
+}  // namespace mg::orch::sentence

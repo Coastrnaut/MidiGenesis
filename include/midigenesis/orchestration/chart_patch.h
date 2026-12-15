@@ -129,6 +129,10 @@ struct RepairOptions {
     std::size_t maxRequestBytes = 0;
     std::size_t maxReplyBytes = 0;
     std::optional<Revision> revision;  // MG-3597 FR-006..FR-009: a revision instead of a repair
+    // MG-3602 (proof E): asked with each request text after its budget is reserved and before its sent event; false =
+    // the person declined this send: nothing is sent or recorded as sent, the attempt is "declined" and the run ends
+    // "declined". Unset = every send goes ahead (MG-3597).
+    std::function<bool(const std::string& request)> confirm;
 };
 // Runs the loop on the branch head and returns the mg.chart.repair/1 record. The last valid candidate stays kept in
 // `flow`; an earlier one is discarded when a later one is staged. Never applies.
