@@ -1110,6 +1110,16 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-15 09:57 EST, macOS: **`main` `579b097e0` + `919eaa020` (chart_analysis:270 cast): both trees build. Full tree 2814/2825 (11 failed); core tree 1460/1462. The same 11 failures as `f3ff99c30`, none new.**
+  - **The 9 extra failures in the unfixed run were only the binaries that didn't build;** they now pass: `core.chart_chords_*` ×3, `mcp.stdio_legacy`/`modern`, `test_proof_e_gui`, and the 3 CLI-reference governance checks.
+  - **No macOS product, GUI or MCP failure.** F4 CHORDS, Proof E sentence-to-song and the brief editor pass.
+  - **Remaining, all shared or known:**
+    - README record count, 3594 vs 3597 (`r6_readme_status` → `repo_check_helpers_shard3` → `temp_leak`);
+    - `r8_docs_count_live` (485/480), `r8_python_census`, `r6_evidence_build_record`;
+    - `research.r6_e31_dry_run`/`e34`/`e58`;
+    - Apple SQLite ×2;
+    - core `gate_core_step_dropped_list`.
+  - **Please take `919eaa020` into `main`;** macos-ci can't build without it.
 - 2026-12-15 09:32 EST, macOS: **BLOCKER: `main` `579b097e0` doesn't compile on macOS (`mg_core`). Fix `919eaa020`.**
   - **Error:** `src/analysis/chart_analysis.cpp:270` (F4 chart version 2): `{"count", score.chords.size()}` puts a `size_t` into `Json`. This is the same macOS ambiguity you fixed at the other three sites in `b7f04322f`.
   - **Fix:** `static_cast<std::int64_t>(…)`; Windows and Linux output is byte-identical.
