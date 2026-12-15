@@ -21,7 +21,7 @@ time, after the latest of those lands.
 
 ## Phase 2: Foundational (tests first)
 
-- [ ] T004 Write tests/mgl/chart_format_check.cpp with inline fixtures: funk bracket chord, mark after length, bracketed-chord proposal `[A4 C5] 4\`, funk drum `O`, trailing and inner spaces, a canonical control, CRLF and comment lines, an F1-blocking chart, empty text and invalid UTF-8; plus the two files in tests/fixtures/chart. Assert input bytes and SHA-256 unchanged after every call (FR-002)
+- [X] T004 Write tests/mgl/chart_format_check.cpp with inline fixtures: funk bracket chord, mark after length, bracketed-chord proposal `[A4 C5] 4\`, funk drum `O`, trailing and inner spaces, a canonical control, CRLF and comment lines, an F1-blocking chart, empty text and invalid UTF-8; plus the two files in tests/fixtures/chart. Assert input bytes and SHA-256 unchanged after every call (FR-002)
 
 ## Phase 3: User Story 1 - See the canonical form as a diff (P1, MVP)
 
