@@ -355,3 +355,18 @@ add_test(NAME core.chart_check COMMAND mg_core_tests chart_check_check core "${M
 set_tests_properties(core.chart_check PROPERTIES PASS_REGULAR_EXPRESSION "chart_check_check core: OK" TIMEOUT 300)
 add_test(NAME mcp.chart_check COMMAND mg_core_tests chart_check_check mcp "${MG_FIXTURE_DIR}/chart")
 set_tests_properties(mcp.chart_check PROPERTIES PASS_REGULAR_EXPRESSION "chart_check_check mcp: OK" TIMEOUT 300)
+# MG-3595 (design v2 F8 minimum): trace - every chart note has a unique trace and the score is unchanged; core - the
+# source-preserving refresh (unchanged, exact delta proved by re-application, refusals naming the first mismatch);
+# mcp: chart.from_score equals the core object; cli: `studio chart from-score` (in process) equals the core and MCP
+# objects, including an older --revision. Reads only; no provider, no network.
+mg_test_program(mg_core_tests chart_refresh_check mgl/chart_refresh_check.cpp)
+target_link_libraries(chart_refresh_check PRIVATE mg_studio_cli mg_mcp mg_core)
+mg_apply_flags(chart_refresh_check)
+add_test(NAME core.chart_trace COMMAND mg_core_tests chart_refresh_check trace "${MG_FIXTURE_DIR}/chart")
+set_tests_properties(core.chart_trace PROPERTIES PASS_REGULAR_EXPRESSION "chart_refresh_check trace: OK" TIMEOUT 300)
+add_test(NAME core.chart_refresh COMMAND mg_core_tests chart_refresh_check core "${MG_FIXTURE_DIR}/chart")
+set_tests_properties(core.chart_refresh PROPERTIES PASS_REGULAR_EXPRESSION "chart_refresh_check core: OK" TIMEOUT 300)
+add_test(NAME mcp.chart_from_score COMMAND mg_core_tests chart_refresh_check mcp "${MG_FIXTURE_DIR}/chart")
+set_tests_properties(mcp.chart_from_score PROPERTIES PASS_REGULAR_EXPRESSION "chart_refresh_check mcp: OK" TIMEOUT 300)
+add_test(NAME cli.studio.chart_from_score COMMAND mg_core_tests chart_refresh_check cli "${MG_FIXTURE_DIR}/chart")
+set_tests_properties(cli.studio.chart_from_score PROPERTIES PASS_REGULAR_EXPRESSION "chart_refresh_check cli: OK" TIMEOUT 300)

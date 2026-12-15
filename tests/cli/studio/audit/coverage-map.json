@@ -247,6 +247,7 @@
     "candidate.*": "studio:proposals list",
     "chart.check": "studio:chart check",
     "chart.format_preview": "studio:chart format",
+    "chart.from_score": "studio:chart from-score",
     "edit.*": "mcp:mcp_musical",
     "edit.apply": "studio:edit apply",
     "engines.search": "mcp:mcp_musical",

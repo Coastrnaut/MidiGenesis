@@ -57,6 +57,7 @@ void chunk(std::vector<std::uint8_t>& file, std::vector<Ev> events) {
 struct Sounding {  // one note after the writer's same-pitch trim
     int start, length, pitch, vel;
     std::string eventId, useId;
+    NoteTrace trace;  // MG-3595
 };
 
 // kit.Song.save's note pass: notes sorted, grouped by pitch in first-appearance order, each ending 4 ticks before the
@@ -81,7 +82,7 @@ std::vector<std::vector<Sounding>> soundingGroups(const BuiltLane& lane) {
             int d = ns[i]->length;
             if (i + 1 < ns.size()) d = std::min(d, ns[i + 1]->start - ns[i]->start - 4);
             if (d < 5) continue;
-            group.push_back({ns[i]->start, d, k, ns[i]->vel, ns[i]->eventId, ns[i]->useId});
+            group.push_back({ns[i]->start, d, k, ns[i]->vel, ns[i]->eventId, ns[i]->useId, ns[i]->trace});
         }
         out.push_back(std::move(group));
     }
@@ -120,7 +121,7 @@ std::vector<std::uint8_t> writeSmf(const BuiltSong& song) {
     return file;
 }
 
-Composition toComposition(const BuiltSong& song, const ChartDocument& doc) {
+Composition toComposition(const BuiltSong& song, const ChartDocument& doc, std::map<StableId, NoteTrace>* traces) {
     Composition c;
     c.title = song.title;
     c.seed = static_cast<std::uint64_t>(doc.seed < 0 ? -doc.seed : doc.seed);
@@ -180,6 +181,7 @@ Composition toComposition(const BuiltSong& song, const ChartDocument& doc) {
                 note.pitch = n.pitch;
                 note.velocity = n.vel;
                 note.motifId = n.eventId.empty() ? "chart:derived" : "chart:" + n.eventId + "@" + n.useId;
+                if (traces) (*traces)[note.id] = n.trace;
                 t.notes.push_back(std::move(note));
             }
         for (const auto& e : lane.events) {

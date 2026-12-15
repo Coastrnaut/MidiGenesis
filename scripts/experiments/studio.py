@@ -915,6 +915,10 @@ class api:
         return client.call("chart format", *words, **given(locals()))
 
     @staticmethod
+    def chart_from_score(client, *words, branch: str = None, revision: str = None, **host) -> Result:
+        return client.call("chart from-score", *words, **given(locals()))
+
+    @staticmethod
     def chart_manifest(client, *words, out: str = None, overwrite: bool = None, status: str = None, **host) -> Result:
         return client.call("chart manifest", *words, **given(locals()))
 

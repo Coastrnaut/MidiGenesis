@@ -25,6 +25,7 @@
 #include "midigenesis/mgl/replay.h"
 #include "midigenesis/mgl/semantic.h"
 #include "midigenesis/workspace/chart_project.h"
+#include "midigenesis/workspace/chart_refresh.h"
 #include "midigenesis/workspace/service.h"
 
 namespace mg::mcp {
@@ -475,6 +476,45 @@ Json chartFormatOutputSchema() {
         "refusals":{"type":"array","items":{"type":"string"}}}})js").value();
 }
 
+// MG-3595 (design v2 F8 minimum): chart.from_score returns ws::chartproj::refreshJson of the bound song workspace's
+// main head, the same object as `studio chart from-score`. Read only; the project is the bound workspace id only.
+ToolOutcome runChartFromScore(const Json& args, ToolContext& ctx) {
+    if (!args.contains("project_id") || !args["project_id"].isString()) return errorOutcome("chart.from_score.input: give project_id", "/project_id");
+    if (!ctx.songWorkspace) return errorOutcome("mcp.song.unavailable: no song workspace is bound to this server", "/project_id");
+    auto snap = ctx.songWorkspace->snapshot("main");
+    if (!snap.ok()) return errorOutcome(snap.error().code + ": " + snap.error().message, "/project_id");
+    if (snap.value().workspace.str() != args["project_id"].asString())
+        return errorOutcome("chart.from_score.unknown_project: unknown project id; read it with song.info", "/project_id");
+    auto r = ws::chartproj::refreshFromScore(snap.value().envelope.score, snap.value().revision.id.str());
+    if (!r.ok()) return errorOutcome(r.error().code + ": " + r.error().message, "");
+    ToolOutcome o;
+    o.structured = ws::chartproj::refreshJson(r.value());
+    return o;
+}
+
+Json chartFromScoreInputSchema() {
+    return Json::parse(R"js({"type":"object","additionalProperties":false,"required":["project_id"],"properties":{
+        "project_id":{"type":"string","minLength":1,"maxLength":128,"description":"the bound song workspace id (song.info); its main head is refreshed"}}})js").value();
+}
+
+Json chartFromScoreOutputSchema() {
+    return Json::parse(R"js({"type":"object","additionalProperties":false,
+        "required":["schema","verdict","dialect","timing","writer","source_sha256","text","reproduces","refusals","diagnostics","locks","other_changes","counts"],"properties":{
+        "schema":{"type":"string","enum":["mg.chart.refresh/1"]},
+        "verdict":{"type":"string","enum":["unchanged","delta","refused"],"description":"unchanged: the score is the chart's expansion; delta: the chart plus an exact event delta; refused: see refusals and mismatch"},
+        "revision":{"type":"string","description":"the version read (omitted when none)"},"dialect":{"type":"string"},"timing":{"type":"string"},"writer":{"type":"string"},
+        "source_sha256":{"type":"string"},
+        "text":{"type":"string","description":"the kept MG Chart source, byte for byte"},
+        "delta":{"type":"object","description":"present only when verdict is delta; mg.chart.delta/1: source_sha256, timing, notes (kind insert, delete or replace; lane, lane_name, id, old, new; trace and fan_out for delete and replace) and controls (kind, lane, lane_name, at, old, new)"},
+        "reproduces":{"type":"boolean","description":"the delta applied to the chart's expansion gives the current score"},
+        "refusals":{"type":"array","items":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"}}}},
+        "mismatch":{"type":"string","description":"the first difference a delta cannot carry (refused only)"},
+        "diagnostics":{"type":"array","items":{"type":"object","description":"chart.check findings of the source"}},
+        "locks":{"type":"object","description":"locked_lanes, locked_notes and changed lock flags (reported, never refused)"},
+        "other_changes":{"type":"array","items":{"type":"string"}},
+        "counts":{"type":"object","description":"base_notes, current_notes, traced, trace_collisions"}}})js").value();
+}
+
 }  // namespace
 
 void registerMglTools(ToolRegistry& r) {
@@ -597,6 +637,23 @@ void registerMglTools(ToolRegistry& r) {
     fp.sideEffect = SideEffect::ReadOnly;
     fp.handler = runChartFormatPreview;
     addBuiltin(r, std::move(fp));
+
+    ToolSpec fs;  // MG-3595 (design v2 F8 minimum)
+    fs.name = "chart.from_score";
+    fs.title = "MG Chart of the current score";
+    fs.description = "Gives the MG Chart view of the bound song's current score (project_id from song.info). An unedited "
+                     "chart song returns its saved chart text byte for byte. After edits to notes or controllers it returns the "
+                     "same text plus an exact event delta (insert, delete, replace), bound to the source SHA-256 and the "
+                     "expansion's note ids, with each touched note's trace (source event, placement, repeat, derived parent) "
+                     "and fan-out; the delta is proved to reproduce the score. Other edits (tempo, metre, sections, lanes, key, "
+                     "chords) are refused with the first mismatch named; nothing is flattened. The same result as `studio chart "
+                     "from-score`; reads no files and changes nothing.";
+    fs.inputSchema = chartFromScoreInputSchema();
+    fs.outputSchema = chartFromScoreOutputSchema();
+    fs.capabilities = {"mgl.read"};
+    fs.sideEffect = SideEffect::ReadOnly;
+    fs.handler = runChartFromScore;
+    addBuiltin(r, std::move(fs));
 }
 
 }  // namespace mg::mcp
