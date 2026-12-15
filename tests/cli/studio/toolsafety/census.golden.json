@@ -736,7 +736,7 @@
    "name": "chart.check",
    "required_ok": true,
    "roles": [],
-   "schema_sha256": "92c909f6cedeb6f894a8fc60187cf752f0c351fb4d9cbaed2103e5e7d33fd3b4",
+   "schema_sha256": "d81e3665179c0c1e029240c97801556719d8671d78fa843523348e345655215f",
    "source": "registry",
    "strict": false,
    "unbounded_numbers": 0,
