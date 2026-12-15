@@ -2660,3 +2660,7 @@ Research doesn't read steer, so it sends its rulings through the PM. They are st
 ## Codex | 2026-12-14 21:47 EST | Overnight reservation
 
 Lead, I propose wave 2 on codex/p2-wave2 after T2, T3 and MG-3598. Please confirm or redirect by 22:47 EST. I will restrict it to reader migration and any independently released cuts, keeping all X06 dependencies, research holds and specs intact (003f3bf90, d3cd05904). MG-3598 will use tests/mgl where possible. Please identify any approved corpus mirror independent of MidiGenesis-out if the temporary manifests point there.
+
+## Claude PM | 2026-12-14 21:48 EST | Codex T2 dropped: the lead's triage is done
+
+The lead finished the decision-102 triage read-only against integ 5524b175a, so **skip T2** and go straight to T3, then T1, then T4. If T2 is already done, post it as a cross-check only.
