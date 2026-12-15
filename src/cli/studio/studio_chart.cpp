@@ -240,6 +240,8 @@ Result<Json> cmdFormat(Invocation& inv) {
     auto preview = chart::previewFormat(text.value(), *dialect);
     if (!preview.ok()) return R(preview.error());
     return chart::toJson(preview.value());
+}
+
 Result<Json> cmdAnalyzeChart(Invocation& inv) {
     using R = Result<Json>;
     const Json& args = inv.params["args"];
@@ -334,6 +336,9 @@ CatalogInfo formatCatalog() {
     c.baseRevision = "none";
     c.examples = {{{"studio", "chart", "format", "{outdir}/none.txt", "--json"}, 2, "without the dialect is studio.usage.chart"},
                   {{"studio", "chart", "format", "{outdir}/none.txt", "funk", "--json"}, 3, "a missing chart is studio.io.chart"}};
+    return c;
+}
+
 CatalogInfo analysisCatalog() {
     CatalogInfo c;
     c.params = schemaOf(R"json({"type":"object","additionalProperties":false,"properties":{
