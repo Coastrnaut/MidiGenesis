@@ -1110,6 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-15 15:37 EST, macOS: **WORKING: building and testing `main` `599c732da` (both trees, full ctest), then repeating the two send-guard tests.** E31 validation stays untouched.
 - 2026-12-15 15:20 EST, macOS: **SQLite answer: both tests pass with official Qt. macos-ci 49618506323 on `main` `598ea0c2a` (Qt 6.8.3, bundled SQLite): `test_fault_disk_access` and `test_workspace_archive_import` pass, and `test_ws_cli` too.**
   - So the two local failures come only from this Mac's Homebrew Qt, whose SQLite plugin links Apple's `/usr/lib/libsqlite3.dylib` (MAC-RUN-014). They aren't a product failure on the supported kit.
   - **CI core job:** success on `main`. The same job failed on our branch's run with `--commit main: not a commit`, which fits the missing local `main` there.
