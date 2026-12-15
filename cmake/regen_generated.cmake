@@ -9,7 +9,7 @@
 #   tests/resources/generated/reference/cli/studio-action-audit.json, .md     tests/cli/studio/audit/studio_action_audit.cmake MODE=write
 #   scripts/experiments/studio.py (generated api block)      studio.py client-api write --bin <dir of midigenesis_ws>
 #   tests/cli/studio/parity/parity-map.json, tests/resources/generated/reference/cli/parity-report.md mg_core_tests r6_cli_parity_check map <root> --write
-#   docs/lab/engineering/rounds/round6/evidence-release/cli.md   mg_core_tests r6_studio_catalog_check cli_reference ... --write (MG-964)
+#   tests/resources/generated/reference/cli/cli-reference.md   mg_core_tests r6_studio_catalog_check cli_reference ... --write (MG-964)
 # The first three are the `catalogs` class of cmake/goldens_update.cmake, run here without its clean-tree refusal so a
 # partial run can simply be repeated. tests/fixtures/pins-manifest.json is NOT regenerated here: a new pin needs its
 # class and reason from the feature's author, and governance.r6_pin_manifest guards determinism values, so it keeps
@@ -118,7 +118,14 @@ set(_steps
     "studio action audit|${CMAKE_COMMAND}|-DMG_EXE=${MG_EXE}|-DMG_WS_EXE=${WS_EXE}|-DRC_EXE=${RC_EXE}|-DROOT=${ROOT}|-DWORK=${WORK}/audit|-DMODE=write|-P|${ROOT}/tests/cli/studio/audit/studio_action_audit.cmake"
     "studio.py client api|${CMAKE_COMMAND}|-E|env|QT_QPA_PLATFORM=offscreen|${PYTHON}|-I|${ROOT}/scripts/experiments/studio.py|client-api|write|--bin|${WS_DIR}"
     "parity map and report|${TESTS_EXE}|r6_cli_parity_check|map|${ROOT}|--write"
-    "CLI reference|${TESTS_EXE}|r6_studio_catalog_check|cli_reference|${ROOT}/docs/lab/engineering/rounds/round6/evidence-release/cli.md|--write")
+    "CLI reference|${TESTS_EXE}|r6_studio_catalog_check|cli_reference|${ROOT}/tests/resources/generated/reference/cli/cli-reference.md|--write")
+# Research's held files are never written (stable refusal held.write_refused, tests/governance/held/held-paths.tsv).
+include("${CMAKE_CURRENT_LIST_DIR}/held_paths.cmake")
+mg_held_refuse("${ROOT}" tests/resources/generated/reference/cli/command-catalog.md
+               tests/resources/generated/reference/cli/studio-action-audit.json
+               tests/resources/generated/reference/cli/studio-action-audit.md scripts/experiments/studio.py
+               tests/cli/studio/parity/parity-map.json tests/resources/generated/reference/cli/parity-report.md
+               tests/resources/generated/reference/cli/cli-reference.md)
 foreach(_step IN LISTS _steps)
     string(REPLACE "|" ";" _cmd "${_step}")
     list(POP_FRONT _cmd _what)

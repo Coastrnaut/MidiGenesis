@@ -32,9 +32,11 @@ std::vector<std::string> catalogDefects(const Registry& registry);
 std::vector<std::string> entryProblems(const CommandRow& row);
 // Host-independent page text of tests/resources/generated/reference/cli/command-catalog.md.
 std::string catalogMarkdown(const Registry& registry);
-// The evidence pack's studio CLI reference (docs/lab/engineering/rounds/round6/evidence-release/cli.md, MG-916):
-// evidence.py render_cli_reference over a host's catalog and the sorted field names of its --help --json envelope.
-std::string cliReferenceMarkdown(const Json& catalog, const std::vector<std::string>& envelopeFields);
+// The studio CLI reference (MG-916) over a host's catalog and the sorted field names of its --help --json envelope.
+// live: the current list, tests/resources/generated/reference/cli/cli-reference.md (cmake/regen_generated.cmake).
+// Otherwise evidence.py render_cli_reference byte for byte, the text of the held evidence-release/cli.md, which no
+// generator writes (tests/governance/held/held-paths.tsv).
+std::string cliReferenceMarkdown(const Json& catalog, const std::vector<std::string>& envelopeFields, bool live = false);
 // Validates params against the row's parameter schema (no schema: ok). Failure: studio.usage.params naming the pointer.
 Status validateParams(const CommandRow& row, const Json& params);
 // MG-3548: no option is dropped. `options` holds every option of the command line with all of its values. A parameter of the

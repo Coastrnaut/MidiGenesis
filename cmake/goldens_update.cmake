@@ -12,7 +12,7 @@
 # tests/cmake/mcp_stdio_test.cmake in write mode from the built midigenesis_mcp), regression (`regression_tool check`;
 # only when it fails `regression_tool repin` writes a new library version with the reason), journeys
 # (`round5_journeys_check --write-oracles`), catalogs (C7: the studio catalogs from the built mg_core_tests, midigenesis
-# and midigenesis_ws: tests/resources/generated/reference/cli/command-catalog.md, the evidence-release cli.md, studio-action-audit.json/.md and the generated api block
+# and midigenesis_ws: tests/resources/generated/reference/cli/command-catalog.md, the CLI reference (cli-reference.md), studio-action-audit.json/.md and the generated api block
 # of scripts/experiments/studio.py; PYTHON or python on PATH), pins (tests/fixtures/pins-manifest.json). Refusals exit 2 and write
 # nothing: missing or empty REASON, an unknown class, a dirty tree, a missing or stale binary. MCP_SERVER replaces the
 # command that serves MCP (planted tests); staleness is still judged on the build folder's midigenesis_mcp. The JSON
@@ -247,9 +247,15 @@ foreach(_cls IN LISTS _gu_classes)
         get_filename_component(_ws_dir "${_gu_p_ws_exe}" DIRECTORY)
         set(_steps
             "command catalog|${_gu_p_tests_exe}|r6_studio_catalog_check|docs|${ROOT}/tests/resources/generated/reference/cli/command-catalog.md|--write"
-            "cli reference|${_gu_p_tests_exe}|r6_studio_catalog_check|cli_reference|${ROOT}/docs/lab/engineering/rounds/round6/evidence-release/cli.md|--write"
+            "cli reference|${_gu_p_tests_exe}|r6_studio_catalog_check|cli_reference|${ROOT}/tests/resources/generated/reference/cli/cli-reference.md|--write"
             "studio action audit|${CMAKE_COMMAND}|-DMG_EXE=${_gu_p_mg_exe}|-DMG_WS_EXE=${_gu_p_ws_exe}|-DRC_EXE=${REPO_CHECK}|-DROOT=${ROOT}|-DWORK=${_gu_work}/audit|-DMODE=write|-P|${ROOT}/tests/cli/studio/audit/studio_action_audit.cmake"
             "client api|${CMAKE_COMMAND}|-E|env|QT_QPA_PLATFORM=offscreen|${PYTHON}|-I|${ROOT}/scripts/experiments/studio.py|client-api|write|--bin|${_ws_dir}")
+        # Research's held files are never written (held.write_refused, tests/governance/held/held-paths.tsv).
+        include("${CMAKE_CURRENT_LIST_DIR}/held_paths.cmake")
+        mg_held_refuse("${ROOT}" tests/resources/generated/reference/cli/command-catalog.md
+                       tests/resources/generated/reference/cli/cli-reference.md
+                       tests/resources/generated/reference/cli/studio-action-audit.json
+                       tests/resources/generated/reference/cli/studio-action-audit.md scripts/experiments/studio.py)
         foreach(_step IN LISTS _steps)
             string(REPLACE "|" ";" _cmd "${_step}")
             list(POP_FRONT _cmd _what)
@@ -262,7 +268,7 @@ ${out}${err}")
                 return()
             endif()
         endforeach()
-        foreach(_f tests/resources/generated/reference/cli/command-catalog.md docs/lab/engineering/rounds/round6/evidence-release/cli.md
+        foreach(_f tests/resources/generated/reference/cli/command-catalog.md tests/resources/generated/reference/cli/cli-reference.md
                    tests/resources/generated/reference/cli/studio-action-audit.json
                    tests/resources/generated/reference/cli/studio-action-audit.md scripts/experiments/studio.py)
             file(APPEND "${_gu_written}" "${_f}

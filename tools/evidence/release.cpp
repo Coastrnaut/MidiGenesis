@@ -31,6 +31,7 @@
 #include <algorithm>
 #include <chrono>
 #include <ctime>
+#include <fstream>
 #include <regex>
 #include <set>
 
@@ -51,6 +52,23 @@ constexpr const char* kReproduceCommand = "python -I scripts/experiments/evidenc
 constexpr const char* kUsage = "release needs an action: assemble or check";
 
 fs::path absPath(const std::string& s) { return fs::absolute(pathFromUtf8(s)).lexically_normal(); }
+
+// Research's held files (<root>/tests/governance/held/held-paths.tsv): this tool never writes one. A root without the
+// list (a planted root) holds nothing.
+bool isHeld(const fs::path& root, const std::string& rel) {
+    std::ifstream in(root / "tests" / "governance" / "held" / "held-paths.tsv", std::ios::binary);
+    for (std::string line; std::getline(in, line);) {
+        if (line.empty() || line[0] == '#') continue;
+        if (line.substr(0, line.find('\t')) == rel) return true;
+    }
+    return false;
+}
+
+void refuseHeld(const fs::path& root, const std::string& rel) {
+    if (isHeld(root, rel))
+        throw EvidenceError(kExitIo, "held.write_refused",
+                            "held.write_refused: " + rel + " is a held file (tests/governance/held/held-paths.tsv)");
+}
 
 fs::path resolved(const fs::path& p) {
     std::error_code ec;
@@ -296,6 +314,7 @@ Captured cliReferenceStep(const fs::path& root, const std::optional<fs::path>& p
         std::error_code ec;
         if (!program || !fs::is_regular_file(*program, ec))
             throw EvidenceError(kExitIo, "evidence.io.studio", "write needs the studio program (--program <midigenesis_ws>)");
+        refuseHeld(root, kCliReference);
         const std::string text = renderCliReference(studioCatalog(*program));
         if (!atomicWrite(root / pathFromUtf8(kCliReference), text))
             throw EvidenceError(kExitIo, "evidence.io.write", std::string("cannot write ") + kCliReference);
@@ -577,6 +596,7 @@ Json releaseAssemble(const Options& a) {
             const std::string d = "E-" + num;
             for (const char* name : run::kRunFiles)
                 if (fs::is_regular_file(run / d / name, ec)) {
+                    refuseHeld(root, std::string(kResultsDir) + "/" + d + "/" + name);
                     fs::create_directories(root / pathFromUtf8(kResultsDir) / d, ec);
                     fs::copy_file(run / d / name, root / pathFromUtf8(kResultsDir) / d / name, fs::copy_options::overwrite_existing, ec);
                 }

@@ -1040,3 +1040,13 @@ add_test(NAME governance.r8_oracle_contamination COMMAND ${CMAKE_COMMAND} "-DROO
     -P "${PROJECT_SOURCE_DIR}/tests/governance/repo_structure/oracle_contamination.cmake")
 set_tests_properties(governance.r8_oracle_contamination PROPERTIES LABELS governance TIMEOUT 300
     PASS_REGULAR_EXPRESSION "r8_oracle_contamination: OK files=[1-9][0-9]* exceptions=[0-9]+")
+# Research's held files (tests/governance/held/held-paths.tsv, 39 rows of the hold list): each keeps its bytes at
+# 6486ee3b9 (CRLF read as LF) until research releases it; the selftest plants a changed copy, a refused write and
+# checks that no generator names a held path or results/validity/index.json (cmake/held_paths.cmake).
+add_test(NAME governance.held_files COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}" -DMODE=check
+    -P "${PROJECT_SOURCE_DIR}/cmake/held_paths.cmake")
+add_test(NAME governance.held_files_selftest COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}" -DMODE=selftest
+    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/held_files_selftest" -P "${PROJECT_SOURCE_DIR}/cmake/held_paths.cmake")
+set_tests_properties(governance.held_files governance.held_files_selftest PROPERTIES LABELS governance TIMEOUT 120
+    PASS_REGULAR_EXPRESSION "held_paths (check|selftest): OK [(]190 paths"
+    FAIL_REGULAR_EXPRESSION "(^|[\r\n])FAIL ")
