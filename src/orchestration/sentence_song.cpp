@@ -361,12 +361,9 @@ Result<ws::CommitResult> applyKept(ws::WorkspaceService& service, const Run& run
     if (!head.ok()) return head.error();
     if (head.value().token.str() != run.mainToken)
         return R::fail("candidate.stale", "the main line changed after this song was shown; write again");
-    auto r = ws::chartproj::importChart(service, "main", run.chart, run.dialect, run.backend, caller);
-    if (!r.ok()) return r;
     Json e = Json::object();
     e["schema"] = Json(kRunSchema);
     e["run"] = Json(run.id);
-    e["version"] = Json(r.value().revision.str());
     e["brief_sha256"] = Json(br::briefHash(*run.brief));
     // An event holds at most 16 KiB: the brief text when small (it is on the draft branch's proof_e.brief event in any
     // case), the check counts, the comparison and the run record by hash, the mismatch count, the backend and mock flag.
@@ -383,8 +380,25 @@ Result<ws::CommitResult> applyKept(ws::WorkspaceService& service, const Run& run
     e["mismatches"] = Json(mismatches);
     e["comparison_sha256"] = Json(sha256Hex(run.comparison.dump()));
     e["record_sha256"] = Json(sha256Hex(runRecord(run).dump()));
-    if (auto st = appendEvent(service, head.value().branch.id.str(), kApplyEvent, e, false); !st.ok()) return st.error();
-    return r;
+    // L1: the version and its proof_e.apply event are one transaction (the store's same-transaction hook): both or
+    // neither. The base is the main head the result was shown on, so a move in between is refused by the service too.
+    auto env = ws::chartproj::chartEnvelope(run.chart, run.dialect, run.backend);
+    if (!env.ok()) return env.error();
+    ws::ChangeRequest req;
+    req.branch = "main";
+    req.baseToken = run.mainToken;
+    req.proposed = std::move(env).take();
+    req.kind = ws::ChangeKind::ManualEdit;
+    req.reason = "MG Chart import";
+    req.scope = "song";
+    const std::string mainId = head.value().branch.id.str();
+    req.alsoInTransaction = [e, mainId](ws::StoreTransaction& tx, const ws::RevisionId& revision) mutable -> Status {
+        e["version"] = Json(revision.str());
+        auto eid = ws::processIdGenerator().next<ws::IdKind::Event>();
+        if (!eid.ok()) return eid.error();
+        return tx.appendEvent(ws::EventRecord{eid.value(), kApplyEvent, mainId, e.dump(), ws::utcNow()});
+    };
+    return service.commit(req, caller);
 }
 
 void cancelRun(Run& run) {
