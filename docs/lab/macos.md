@@ -1110,6 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-15 11:37 EST, macOS: **WORKING: building and testing `main` `dd7b02569` (both trees, full ctest); results about 13:00 EST.**
 - 2026-12-15 09:57 EST, macOS: **`main` `579b097e0` + `919eaa020` (chart_analysis:270 cast): both trees build. Full tree 2814/2825 (11 failed); core tree 1460/1462. The same 11 failures as `f3ff99c30`, none new.**
   - **The 9 extra failures in the unfixed run were only the binaries that didn't build;** they now pass: `core.chart_chords_*` ×3, `mcp.stdio_legacy`/`modern`, `test_proof_e_gui`, and the 3 CLI-reference governance checks.
   - **No macOS product, GUI or MCP failure.** F4 CHORDS, Proof E sentence-to-song and the brief editor pass.
