@@ -1,7 +1,7 @@
 # Family runbook: Recorded LLM plans
 
 What this family measures: re-analyses of recorded Claude and Qwen plans and the parser-only route (no provider call; recorded data through the R6-220 corpus loader). Background on the studio commands the analyses use: the experiment
-cookbook (docs/lab/reference/cli/cookbook-experiments.md); you do not run those commands yourself here.
+cookbook (docs/cli/README.md); you do not run those commands yourself here.
 
 Entries: E13, E56, E57, E58, E59, E63
 

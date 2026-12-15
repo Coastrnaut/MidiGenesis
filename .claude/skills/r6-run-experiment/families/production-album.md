@@ -1,7 +1,7 @@
 # Family runbook: Production and album
 
 What this family measures: selection, the autonomous loop and album coherence. Background on the studio commands the analyses use: the experiment
-cookbook (docs/lab/reference/cli/cookbook-experiments.md); you do not run those commands yourself here.
+cookbook (docs/cli/README.md); you do not run those commands yourself here.
 
 Entries: E11, E29, E31, E32
 

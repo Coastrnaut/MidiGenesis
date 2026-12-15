@@ -1683,20 +1683,6 @@
   ],
   "dialogs": [
     {
-      "id": "dialog:CliSendPreviewDialog",
-      "kind": "source-scan",
-      "class": "CliSendPreviewDialog",
-      "title": "",
-      "modal": true,
-      "entries": [
-        "function:CliRouteVerbTransport::runPreview"
-      ],
-      "files": [
-        "src/gui/cli_verb_transport.cpp"
-      ],
-      "controls": []
-    },
-    {
       "id": "dialog:CompositionWizard",
       "kind": "live",
       "class": "mg::gui::CompositionWizard",
@@ -2308,7 +2294,6 @@
       "modal": true,
       "entries": [
         "dock:dockComposerSession",
-        "function:CliSendPreviewDialog::pressSend",
         "function:ExportAssistantDialog::askReplace",
         "function:MainWindow::MainWindow",
         "function:MainWindow::askAboutUnsavedSong",
@@ -2319,7 +2304,6 @@
         "function:TrackManagerPanel::confirmRemoval"
       ],
       "files": [
-        "src/gui/cli_send_preview.cpp",
         "src/gui/composer_session.cpp",
         "src/gui/export_assistant_dialog.cpp",
         "src/gui/mainwindow.cpp",
@@ -6519,7 +6503,6 @@
     "duplicate_mnemonics": [],
     "local_shortcuts_shadowing_menu_mnemonics": [],
     "modal_dialog_sites": [
-      "dialog:CliSendPreviewDialog",
       "dialog:ConsentDialog",
       "dialog:HistorySearchDialog",
       "dialog:MergeDialog",
@@ -6569,6 +6552,6 @@
     "actions": 82,
     "docks": 16,
     "controls": 231,
-    "dialogs": 64
+    "dialogs": 63
   }
 }

@@ -1,20 +1,18 @@
 # Maintained docs checked by docs.jargon_check (MG-1169). Owner: the lead. One repository path per line, no wildcards;
 # lines starting with # are comments. Adding a doc is a one-line change; a listed path that does not exist fails.
 # First list (MG-1169 FR-004): every tracked README.md outside specs/ and docs/lab/, every docs/*.md and docs/<folder>/*.md
-# outside docs/lab/, the glossary, and docs/lab/engineering/README.md. Research docs join through RP-224.
+# outside docs/lab/ (the glossary is part of docs/README.md), and docs/lab/engineering/README.md. Research docs join through RP-224.
 # Not listed: planted test READMEs (folders named planted/) and the six READMEs whose bytes are pinned by a sha256
 # manifest (two fixture folders, the frozen critique validation set, the two fault sets and the paraphrased briefs);
 # editing them would change a frozen fixture's hash.
 # Not listed yet: the READMEs inside folders whose names still carry history wording (the folder-rename features
 # MG-1186..1195 add them when they rename those folders; naming them here would grow governance.no_round_wording).
 # They already open with "What this is:" and "How to run it:".
-docs/glossary.md
 docs/lab/engineering/README.md
 README.md
 docs/README.md
 docs/architecture/README.md
 docs/cli/README.md
-docs/cli/provider-state.md
 docs/guides/ai-composer.md
 docs/guides/build.md
 docs/guides/engines.md
@@ -29,7 +27,6 @@ tests/resources/generated/mcp/tool-catalog.md
 docs/mgl/README.md
 docs/mgl/grammar.md
 docs/mgl/grammar/versioning.md
-docs/samples/README.md
 examples/README.md
 scripts/README.md
 scripts/experiments/README.md

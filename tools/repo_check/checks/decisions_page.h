@@ -1,24 +1,36 @@
 // The page of architecture decisions: several decision records in one file. A record starts at the comment line
 // `<!-- decision: 0001-name -->` and ends at the next such line or at the end of the page. The rule file and the guides
 // cite a record by that name or by its four digits. Text before the first record belongs to no record.
+// The page is folded into docs/architecture/README.md under kPart (owner decision 97, phase 2 wave 1); read() looks
+// only at that part, with its headings one level higher, as the page was before the fold.
 #pragma once
 #include <map>
 #include <string>
 #include <vector>
 
+#include "checks/folded_doc.h"
+
 namespace mg::repo_check::decisions {
 
-inline constexpr const char* kPage = "docs/lab/reference/architecture/decisions.md";
+inline constexpr const char* kPage = "docs/architecture/README.md";
+inline constexpr const char* kPart = "## Reference: Architecture: layers, portability and decisions";
 
 struct Page {
     std::map<std::string, std::string> records;  // name -> text, without the mark
     std::vector<std::string> doubled;            // names whose mark is there more than once
     int headings = 0;                            // lines that start with "## ADR ": must be one per record
+    bool partFound = true;                       // false: kPart is not in the page (then no records)
 };
 
-inline Page read(const std::string& text) {
-    const std::string open = "<!-- decision: ", close = " -->";
+inline Page read(const std::string& pageText) {
+    const auto part = folded::foldedPart(pageText, kPart, folded::Form::Kept);
     Page page;
+    if (!part) {
+        page.partFound = false;
+        return page;
+    }
+    const std::string& text = *part;
+    const std::string open = "<!-- decision: ", close = " -->";
     std::string* record = nullptr;
     std::size_t at = 0;
     while (at < text.size()) {

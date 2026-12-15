@@ -59,7 +59,7 @@ int g_failures = 0;
         }                                                                                     \
     } while (0)
 
-constexpr const char* kMapPath = "docs/lab/reference/cli/parity-map.json";
+constexpr const char* kMapPath = "tests/cli/studio/parity/parity-map.json";
 constexpr const char* kReportPath = "tests/resources/generated/reference/cli/parity-report.md";
 constexpr const char* kIaPath = "resources/ux/ia-catalogue.json";
 constexpr const char* kAuditMapPath = "tests/cli/studio/audit/coverage-map.json";

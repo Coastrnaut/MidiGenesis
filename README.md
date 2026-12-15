@@ -35,7 +35,7 @@ AI generation and choose an explicitly allowlisted HTTPS provider such as the Cl
   ([professional guide](docs/guides/professional.md), [AI composer](docs/guides/ai-composer.md)).
 - **Language models (optional).** Claude over the official API or a local server such as LM Studio plan pieces that
   the built-in engines then compose, with consent, budgets and audit.
-- **MCP.** A stdio MCP server with <!--count:mcp-tools-->84 tools behind explicit grants ([MCP setup](docs/mcp/README.md)).
+- **MCP.** A stdio MCP server with <!--count:mcp-tools-->85 tools behind explicit grants ([MCP setup](docs/mcp/README.md)).
 - **Export.** MIDI, per-track MIDI, MusicXML, WAV preview and reproducible bundles.
 
 ## Status
@@ -47,7 +47,7 @@ round is <!--status:round-->Round 8 and the ledger holds <!--status:records-->35
 [release and packaging](docs/lab/engineering/release/packaging.md),
 [release readiness](tests/resources/generated/engineering/release/release-readiness.md). Metrics are explained estimates, not
 judgements of quality; no listening study was run. What is not done or not verified is listed in the
-[full project overview](docs/lab/reference/README.md#status).
+[full project overview](docs/README.md#status).
 
 ## Quick start
 
@@ -88,7 +88,7 @@ $ midigenesis reproduce out/MySong/generation_settings.json
 identical: identical canonical MIDI
 ```
 
-Short pieces made this way, with their exact commands and hashes, are in [sample compositions](docs/samples/README.md).
+A short sample plan in MGL is [examples/morning_canon.mgl](examples/morning_canon.mgl).
 Batch examples: [examples/](examples/README.md).
 
 ## Documentation

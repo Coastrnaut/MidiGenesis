@@ -19,7 +19,7 @@ target_link_libraries(daw_checklist_record_check PRIVATE mg_core)
 mg_apply_flags(daw_checklist_record_check)
 add_test(NAME governance.daw_checklist_record COMMAND mg_core_tests daw_checklist_record_check
     "${MG_DAW_TESTS}/records/reaper-import-2026-12-01.json"
-    "${CMAKE_CURRENT_SOURCE_DIR}/../docs/lab/reference/guides/daw-compatibility.md")
+    "${CMAKE_CURRENT_SOURCE_DIR}/../docs/guides/professional.md")
 set_tests_properties(governance.daw_checklist_record PROPERTIES TIMEOUT 120
     PASS_REGULAR_EXPRESSION "daw_checklist_record_check: OK")
 

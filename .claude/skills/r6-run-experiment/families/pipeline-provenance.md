@@ -1,7 +1,7 @@
 # Family runbook: Pipeline and provenance
 
 What this family measures: determinism, export round trips, recovery, egress, rerun reproducibility, the specification curve and performance. Background on the studio commands the analyses use: the experiment
-cookbook (docs/lab/reference/cli/cookbook-experiments.md); you do not run those commands yourself here.
+cookbook (docs/cli/README.md); you do not run those commands yourself here.
 
 Entries: E01, E07, E08, E15, E26, E39, E46
 

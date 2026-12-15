@@ -176,6 +176,29 @@ QDockWidget* shellDock(QMainWindow* w, QWidget* content, const QString& title, c
 CommandSource triggerSource() {
     return qobject_cast<QMenu*>(QApplication::activePopupWidget()) ? CommandSource::Menu : CommandSource::Shortcut;
 }
+// The editor tabs are at least as tall as the tools in their corner need (MG-2495 FR-004: the tools stand in the tab row).
+// The style puts a corner widget just above the pane, whose frame overlaps the tab row, so the row grows by that overlap too.
+// The row grows with the text size instead of the tools being cut to the row (MG-534 clip scan: at 150 % the tools need
+// 25 px and a row-high cap left them 22 px).
+class EditTabBar : public QTabBar {
+public:
+    using QTabBar::QTabBar;
+
+protected:
+    QSize tabSizeHint(int index) const override {
+        QSize s = QTabBar::tabSizeHint(index);
+        auto* tabs = qobject_cast<QTabWidget*>(parentWidget());
+        if (QWidget* corner = tabs ? tabs->cornerWidget(Qt::TopRightCorner) : nullptr) {
+            const int overlap = style()->pixelMetric(QStyle::PM_TabBarBaseOverlap, nullptr, tabs);
+            s.setHeight(std::max(s.height(), corner->sizeHint().height() + overlap));
+        }
+        return s;
+    }
+};
+class EditTabs : public QTabWidget {
+public:
+    explicit EditTabs(QWidget* parent) : QTabWidget(parent) { setTabBar(new EditTabBar(this)); }
+};
 }  // namespace
 
 StudioShell::StudioShell(MainWindow* window) : QObject(window), w_(window) {
@@ -407,7 +430,7 @@ QWidget* StudioShell::buildEditPage(QWidget* legacyEditors) {
     page->setObjectName(QStringLiteral("editPage"));
     auto* lay = new QVBoxLayout(page);
     lay->setContentsMargins(0, 0, 0, 0);
-    editViews_ = new QTabWidget(page);
+    editViews_ = new EditTabs(page);
     editViews_->setObjectName(QStringLiteral("editViews"));
     editViews_->setAccessibleName(tr("Editors"));
     // Layered roll (MG-407..MG-425) with its piano keyboard; one view over the document, edits as one undo step each.
@@ -476,25 +499,23 @@ QWidget* StudioShell::buildEditPage(QWidget* legacyEditors) {
         if (rollEditor_) (void)rollEditor_->setActiveTrack(id);
         (void)selection_.selectTrack(id);  // MG-1076 FR-006: the activated track is the one the inspector edits
     });
+    // MG-2495: resize with clicks only. In the tab row, so the roll keeps its height; only for the layered roll. Set before
+    // the tabs are added, so the tab bar sizes its tabs to it (EditTabBar).
+    auto* resizeBar = new RollResizeBar(roll_, editViews_);
+    editViews_->setCornerWidget(resizeBar, Qt::TopRightCorner);
+    resizeBar->setVisible(false);
+    connect(editViews_, &QTabWidget::currentChanged, resizeBar, [this, resizeBar, layered] {
+        resizeBar->setVisible(editViews_->currentWidget() == layered);
+    });
     editViews_->addTab(layered, tr("Layered roll"));
     if (legacyEditors) {
         legacyEditors->setParent(editViews_);
         editViews_->addTab(legacyEditors, tr("Single-track roll"));
     }
+    resizeBar->setVisible(editViews_->currentWidget() == layered);
     // MG-2161 FR-008: a refusal of the roll (a lock, a changed active track) is also readable without a screen reader.
     connect(roll_, &LayeredRollWidget::editRefused, this, [this](const QString&, const QString& message) {
         if (w_->statusBar()) w_->statusBar()->showMessage(message);
-    });
-    // MG-2495: resize with clicks only. In the tab row, so the roll keeps its height; only for the layered roll.
-    auto* resizeBar = new RollResizeBar(roll_, editViews_);
-    editViews_->setCornerWidget(resizeBar, Qt::TopRightCorner);
-    // The style places the corner widget just above the pane, whose frame overlaps the tab row; a taller bar would start
-    // above the tab widget (FR-004: in the tab row). The tools added later (isolate, snap, more) made it one pixel too tall.
-    const int overlap = editViews_->style()->pixelMetric(QStyle::PM_TabBarBaseOverlap, nullptr, editViews_);
-    resizeBar->setMaximumHeight(std::max(1, editViews_->tabBar()->sizeHint().height() - overlap));
-    resizeBar->setVisible(editViews_->currentWidget() == layered);
-    connect(editViews_, &QTabWidget::currentChanged, resizeBar, [this, resizeBar, layered] {
-        resizeBar->setVisible(editViews_->currentWidget() == layered);
     });
     lay->addWidget(editViews_);
     return page;

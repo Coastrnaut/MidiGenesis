@@ -112,6 +112,7 @@ mcp	theory	7
 mcp	workspace	6	
 mgl	arrange	1	
 mgl	core	51	
+mgl	export	1	cycle of three: mgl -> export -> analysis -> mgl. MG-3593: chart.check reads DAW lane ranges through exporter::buildLaneSong (MG-3591 lane layout); for the lead's review at merge
 mgl	generators	13	
 mgl	midi	5	
 mgl	theory	14	

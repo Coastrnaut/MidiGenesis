@@ -10,7 +10,7 @@ Coverage: `studio` (a studio command does it headless), `planned` (the feature t
 |---|---|---|
 | ia | 140 | none 96, planned 15, studio 29 |
 | legacy | 70 | legacy 45, planned 13, studio 12 |
-| mcp | 84 | mcp 67, planned 7, studio 10 |
+| mcp | 85 | mcp 67, planned 7, studio 11 |
 | experiments | 18 | planned 1, studio 17 |
 
 Violations: 0. Unmapped: 0.
@@ -253,6 +253,7 @@ None.
 | candidate.create | studio | proposals list |
 | candidate.discard | studio | proposals list |
 | candidate.list | studio | proposals list |
+| chart.check | studio | chart check |
 | edit.apply | studio | edit apply |
 | edit.compare | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | edit.preview | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |

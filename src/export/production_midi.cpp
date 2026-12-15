@@ -681,7 +681,7 @@ std::string fmtBpm(double bpm) {
 }
 }  // namespace
 
-// The facts of the REAPER row in docs/lab/reference/guides/daw-compatibility.md.
+// The facts of the REAPER row in docs/guides/professional.md.
 DawImportRecord recordedDawImport() {
     return {"REAPER", "7.86", "2026-12-01", "automated script import, no person", 41, 2,
             {"track names", "notes", "programs", "controller lanes", "tempo and time signatures", "markers"}};
