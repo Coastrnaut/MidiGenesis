@@ -19,7 +19,7 @@
 ## Phase 4: Tests (US3)
 
 - [x] T006 [US3] tests/mgl/chart_check_check.cpp: fixture codes, 20 planted pairs by fixed seed (10 per dialect), controls, three funk variants, lane hook with a synthetic manifest, MCP equals core JSON; register core.chart_check and mcp.chart_check (SC-001, SC-002)
-- [ ] T007 Build and run core.chart_check, mcp.chart_check, the chart parity tests and the touched MCP/studio suites through the token wrapper (SC-004)
+- [x] T007 Build and run core.chart_check, mcp.chart_check, the chart parity tests and the touched MCP/studio suites through the token wrapper (SC-004)
 
 ## Phase 5: Free run
 
