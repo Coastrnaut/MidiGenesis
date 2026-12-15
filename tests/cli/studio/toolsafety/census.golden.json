@@ -1,10 +1,10 @@
 {
  "counts": {
   "findings": 0,
-  "registry_tools": 94,
+  "registry_tools": 95,
   "roles": 20,
   "song_tools": 9,
-  "tools": 103
+  "tools": 104
  },
  "findings": [],
  "format": "mg.toolsafety.census",
