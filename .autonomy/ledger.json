@@ -101979,12 +101979,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": null,
+      "updated_utc": "2026-12-15T08:01:04+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
-      "notes": [],
+      "notes": [
+        "Reader migration landed at 9deed70b4 (a4e67d329; regression.x1_census and regression.x1_census_negative passed at gate 6, run 20261215T072418Z). Left pending: predecessors MG-1099 and MG-1113 still pending, and tasks T004, T006, T008 (run steps) are unticked"
+      ],
       "real_validation": {
         "state": "not_applicable"
       },
@@ -102090,12 +102092,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": null,
+      "updated_utc": "2026-12-15T08:01:04+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
-      "notes": [],
+      "notes": [
+        "Reader migration (song-fit inputs decoupled from lab paths, a4e67d329) landed at 9deed70b4. Left pending: acceptance waits on research's second map (T001-T009 all unticked) and predecessor MG-1099 is pending"
+      ],
       "real_validation": {
         "state": "not_applicable"
       },
@@ -174692,22 +174696,56 @@
       "spec_path": "specs/3595-mg-3595-chart-from-score",
       "scope": "Design v2 F8 minimum (owner decision 99): canonical chart export and refresh from a score; spec on branch feat/mg-3595-f8-min (specs/3595-mg-3595-chart-from-score)",
       "acceptance": "The acceptance scenarios and success criteria of specs/3595-mg-3595-chart-from-score/spec.md once merged",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "9deed70b474b26ad9640a68743271250af852b98",
       "started_utc": null,
-      "updated_utc": "2026-12-15T03:31:12+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-15T08:00:18+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T072418Z/configure.log",
+          "log_sha256": "e3e0bc088e5c4b43bf63e0aa7efcc1d5ff5de87358ecc03a6a89bb889a61bdc3",
+          "kind": "native-windows",
+          "run_id": "20261215T072418Z",
+          "tests": "^(core\\.chart_trace|core\\.chart_refresh|mcp\\.chart_from_score|cli\\.studio\\.chart_from_score)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T072418Z/build-release.log",
+          "log_sha256": "4c5806749314592ae4f4dff398c7820e175c43e7691ec786ba0c9ed617258315",
+          "kind": "native-windows",
+          "run_id": "20261215T072418Z",
+          "tests": "^(core\\.chart_trace|core\\.chart_refresh|mcp\\.chart_from_score|cli\\.studio\\.chart_from_score)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T072418Z/test-product.log",
+          "log_sha256": "c5074077ca33985c79d9b0be055610751aba72463226b5fb1a346415de8cf7e4",
+          "kind": "native-windows",
+          "run_id": "20261215T072418Z",
+          "tests": "^(core\\.chart_trace|core\\.chart_refresh|mcp\\.chart_from_score|cli\\.studio\\.chart_from_score)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1000/20261215T072418Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Reserved by the lead on 2026-12-12..14 (ledger-owed.md, ROSTER); not yet specified. Allocated in id order by the ledger helper on 2026-12-14"
+        "Reserved by the lead on 2026-12-12..14 (ledger-owed.md, ROSTER); not yet specified. Allocated in id order by the ledger helper on 2026-12-14",
+        "Gate 6 (MG-1000 run 20261215T072418Z, 9deed70b4, product guards 2186/2186): core.chart_trace, core.chart_refresh, mcp.chart_from_score, cli.studio.chart_from_score passed in test-product.log"
       ],
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "none (pass)"
     },
     {
       "id": "MG-3596",
@@ -174718,22 +174756,57 @@
       "spec_path": "specs/3596-mg-3596-chart-patch",
       "scope": "Design v2 F3 staged chart_patch (owner decision 99); the spec on branch feat/mg-3596-f3-patch also covers the F2 loop",
       "acceptance": "The acceptance scenarios and success criteria of specs/3596-mg-3596-chart-patch/spec.md once merged",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "9deed70b474b26ad9640a68743271250af852b98",
       "started_utc": null,
-      "updated_utc": "2026-12-15T03:31:12+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-15T08:01:04+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T072418Z/configure.log",
+          "log_sha256": "e3e0bc088e5c4b43bf63e0aa7efcc1d5ff5de87358ecc03a6a89bb889a61bdc3",
+          "kind": "native-windows",
+          "run_id": "20261215T072418Z",
+          "tests": "^(core\\.chart_patch|core\\.chart_repair|mcp\\.chart_patch|cli\\.studio\\.chart_patch)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T072418Z/build-release.log",
+          "log_sha256": "4c5806749314592ae4f4dff398c7820e175c43e7691ec786ba0c9ed617258315",
+          "kind": "native-windows",
+          "run_id": "20261215T072418Z",
+          "tests": "^(core\\.chart_patch|core\\.chart_repair|mcp\\.chart_patch|cli\\.studio\\.chart_patch)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T072418Z/test-product.log",
+          "log_sha256": "c5074077ca33985c79d9b0be055610751aba72463226b5fb1a346415de8cf7e4",
+          "kind": "native-windows",
+          "run_id": "20261215T072418Z",
+          "tests": "^(core\\.chart_patch|core\\.chart_repair|mcp\\.chart_patch|cli\\.studio\\.chart_patch)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1000/20261215T072418Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Reserved by the lead on 2026-12-12..14 (ledger-owed.md, ROSTER); not yet specified. Allocated in id order by the ledger helper on 2026-12-14"
+        "Reserved by the lead on 2026-12-12..14 (ledger-owed.md, ROSTER); not yet specified. Allocated in id order by the ledger helper on 2026-12-14",
+        "Gate 6 (MG-1000 run 20261215T072418Z, 9deed70b4, product guards 2186/2186): core.chart_patch, core.chart_repair, mcp.chart_patch, cli.studio.chart_patch passed in test-product.log",
+        "Follow-up L (open, after gate 6 pass at 9deed70b4): pass-scoped notes are not yet tied to pass bars; to be taken as a new id or folded per the lead, never a reopen of MG-3596"
       ],
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "none (pass)"
     },
     {
       "id": "MG-3597",
@@ -174748,13 +174821,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-15T03:31:12+00:00",
+      "updated_utc": "2026-12-15T08:01:04+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Reserved by the lead on 2026-12-12..14 (ledger-owed.md, ROSTER); not yet specified. Allocated in id order by the ledger helper on 2026-12-14"
+        "Reserved by the lead on 2026-12-12..14 (ledger-owed.md, ROSTER); not yet specified. Allocated in id order by the ledger helper on 2026-12-14",
+        "Possible overlap with MG-3596 (passed at gate 6, 9deed70b4): the MG-3596 spec also covers the F2 repair loop (core.chart_repair passed). Decision pending from slot-6: keep MG-3597 as its own item or close it as folded into MG-3596"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -174771,16 +174845,50 @@
       "scope": "Design v2 F6 analysis (owner decision 99); spec on branch codex/mg-3598 (specs/3598-mg-3598-chart-analysis)",
       "acceptance": "The acceptance scenarios and success criteria of specs/3598-mg-3598-chart-analysis/spec.md once merged",
       "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "attempts": 1,
+      "source_revision": "9deed70b474b26ad9640a68743271250af852b98",
       "started_utc": null,
-      "updated_utc": "2026-12-15T03:31:12+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-15T08:01:04+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T072418Z/configure.log",
+          "log_sha256": "e3e0bc088e5c4b43bf63e0aa7efcc1d5ff5de87358ecc03a6a89bb889a61bdc3",
+          "kind": "native-windows",
+          "run_id": "20261215T072418Z",
+          "tests": "^mgl\\.chart_analysis$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T072418Z/build-release.log",
+          "log_sha256": "4c5806749314592ae4f4dff398c7820e175c43e7691ec786ba0c9ed617258315",
+          "kind": "native-windows",
+          "run_id": "20261215T072418Z",
+          "tests": "^mgl\\.chart_analysis$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T072418Z/test-product.log",
+          "log_sha256": "c5074077ca33985c79d9b0be055610751aba72463226b5fb1a346415de8cf7e4",
+          "kind": "native-windows",
+          "run_id": "20261215T072418Z",
+          "tests": "^mgl\\.chart_analysis$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1000/20261215T072418Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Reserved by the lead on 2026-12-12..14 (ledger-owed.md, ROSTER); not yet specified. Allocated in id order by the ledger helper on 2026-12-14"
+        "Reserved by the lead on 2026-12-12..14 (ledger-owed.md, ROSTER); not yet specified. Allocated in id order by the ledger helper on 2026-12-14",
+        "Gate 6 (MG-1000 run 20261215T072418Z, 9deed70b4, 2186/2186): checks recorded, mgl.chart_analysis passed in test-product.log. Pass refused by mg_ledger: the spec directory has only spec.md (lacks plan.md, tasks.md, checklists/requirements.md); needs those (all ticked) on a later gate revision, or a validator rule for short specs under owner decision 97"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -174840,7 +174948,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-15T03:35:05+00:00",
+  "updated_utc": "2026-12-15T08:01:07+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
