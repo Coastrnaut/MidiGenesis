@@ -1,0 +1,36 @@
+BEGIN CHART
+SONG "Pocket Proof"
+TEMPO 104
+METRE 4/4
+SWING 56
+KEY A B C D E F# G
+PAT kitA KIT
+kick  X... ..X. X... ..X.
+snare .... X... .... X...
+hat   (x.x.)x4
+PAT slap BASS len=0.9
+G x... x.x. x... x.x. : A1
+PAT chops GTR len=0.4
+G .x.x .x.x .x.x .x.x : [A3 C4 E4]
+PAT clav CLAV len=0.45
+G .x.x .x.x .x.x .x.x : [A3 C4]
+PAT tpt TPT
+M A4 4 B4 4 r 8
+PAT sax SAX
+M E4 4 F#4 4 r 8
+PAT bone BONE
+M A3 4 B3 4 r 8
+SECTION "Intro" bars=4
+1-4 kitA, slap
+SECTION "Verse" bars=8
+1-8 kitA, slap, chops, clav
+SECTION "Chorus" bars=8
+1-8 kitA, slap, chops, tpt, sax, bone
+SECTION "Break" bars=8
+1-8 kitA, tpt, sax, bone
+SECTION "Chorus" bars=8
+1-8 kitA, slap, chops, tpt, sax, bone
+SECTION "Outro" bars=4
+1-4 kitA, slap
+END OF SONG
+END CHART
