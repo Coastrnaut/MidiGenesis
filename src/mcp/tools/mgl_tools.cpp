@@ -4,10 +4,13 @@
 // hash the SMF per track); MG-751 adds mgl.grammar (the committed grammar bundle and diagnostic registry entries). They take
 // MGL source text (or a diagnostic code) as an argument and never read or write files.
 #include <algorithm>
+#include <optional>
 #include <string>
 #include <vector>
 
 #include "midigenesis/mcp/tool_registry.h"
+#include "tool_support.h"
+#include "midigenesis/mgl/chart_check.h"
 #include "midigenesis/mgl/diagnostic.h"
 #include "midigenesis/mgl/diagnostic_registry.h"
 #include "midigenesis/mgl/editor.h"
@@ -346,6 +349,68 @@ ToolOutcome runGrammar(const Json& args, ToolContext&) {
                         "/code");
 }
 
+// MG-3593 (design v2 F1): chart.check returns chart::checkJson, the same object as `studio chart check`.
+Json chartCheckOutputSchema() {
+    return Json::parse(R"js({"type":"object","additionalProperties":false,
+        "required":["schema","rules","timing","dialect","accepted","counts","range","findings","findings_total","summary"],"properties":{
+        "schema":{"type":"string","enum":["mg.chart.check/1"]},
+        "rules":{"type":"string","description":"check rules version (codes and severities)"},
+        "timing":{"type":"string","description":"expansion timing rules version"},
+        "dialect":{"type":"string","enum":["industrial","funk"]},
+        "accepted":{"type":"boolean","description":"true when there is no error finding"},
+        "counts":{"type":"object","additionalProperties":false,"required":["error","warning","note"],"properties":{
+            "error":{"type":"integer","minimum":0},"warning":{"type":"integer","minimum":0},"note":{"type":"integer","minimum":0}}},
+        "range":{"type":"string","enum":["assessed","partial","unassessed"],"description":"lane range check; unassessed without a lane manifest"},
+        "lane_manifest":{"type":"object","additionalProperties":false,"properties":{"version":{"type":"string"},"kit_revision":{"type":"string"}}},
+        "findings":{"type":"array","maxItems":500,"items":{"type":"object","additionalProperties":false,
+            "required":["code","severity","phase","line","col","end_col","message","excerpt"],"properties":{
+            "code":{"type":"string"},"severity":{"type":"string","enum":["error","warning","note"]},
+            "phase":{"type":"string","enum":["read","expand","check"]},
+            "line":{"type":"integer","minimum":0,"description":"from 1; 0 at song level"},
+            "col":{"type":"integer","minimum":0},"end_col":{"type":"integer","minimum":0},
+            "message":{"type":"string"},"excerpt":{"type":"string"}}}},
+        "findings_total":{"type":"integer","minimum":0},
+        "summary":{"type":"object","additionalProperties":false,"required":["patterns","sections","bars","lanes_used","finished"],"properties":{
+            "patterns":{"type":"integer","minimum":0},"sections":{"type":"integer","minimum":0},"bars":{"type":"integer","minimum":0},
+            "lanes_used":{"type":"array","items":{"type":"string"}},"finished":{"type":"boolean"}}}}})js").value();
+}
+
+ToolOutcome runChartCheck(const Json& args, ToolContext&) {
+    const auto dialect = chart::dialectFromName(args["dialect"].asString());
+    if (!dialect) return errorOutcome("chart.check.dialect: the dialect is industrial or funk", "/dialect");
+    chart::CheckOptions opt;
+    std::optional<chart::LaneManifest> manifest;
+    if (args.contains("lanes")) {  // the lane hook: references follow MG-3591's id:<n> rule (support::laneRefSchema)
+        Json m = Json::object();
+        m["lanes"] = args["lanes"];
+        m["kit_revision"] = args["kit_revision"].asString();
+        if (args.contains("version")) m["version"] = args["version"];  // the same manifest gives the same result as studio
+        auto parsed = chart::laneManifestFromJson(m);
+        if (!parsed.ok()) return errorOutcome(parsed.error().code + ": " + parsed.error().message, "/lanes");
+        manifest = std::move(parsed).take();
+        opt.lanes = &*manifest;
+    }
+    ToolOutcome o;
+    o.structured = chart::checkJson(chart::checkChart(args["source"].asString(), *dialect, opt));
+    return o;
+}
+
+Json chartCheckInputSchema() {
+    Json s = Json::parse(R"js({"type":"object","additionalProperties":false,"required":["source","dialect"],"properties":{
+        "source":{"type":"string","minLength":1,"maxLength":262144,"description":"MG Chart text"},
+        "dialect":{"type":"string","enum":["industrial","funk"],"maxLength":10,"description":"the chart dialect"},
+        "kit_revision":{"type":"string","minLength":1,"maxLength":128,"description":"the kit the lane capabilities come from"},
+        "version":{"type":"string","minLength":1,"maxLength":64,"description":"the lane manifest version, as in a studio manifest file"},
+        "lanes":{"type":"array","maxItems":32,"description":"optional lane capabilities; without them the range is unassessed",
+            "items":{"type":"object","additionalProperties":false,"required":["lane"],"properties":{
+            "low":{"type":"integer","minimum":0,"maximum":127,"description":"lowest playable MIDI pitch"},
+            "high":{"type":"integer","minimum":0,"maximum":127,"description":"highest playable MIDI pitch"},
+            "articulations":{"type":"array","maxItems":6,"items":{"type":"string","enum":["main","mute","open","large","small","far"],"maxLength":5},
+                "description":"the chart voices the kit plays on this lane"}}}}}})js").value();
+    s["properties"]["lanes"]["items"]["properties"]["lane"] = support::laneRefSchema("the chart lane code or track name");
+    return s;
+}
+
 }  // namespace
 
 void registerMglTools(ToolRegistry& r) {
@@ -436,6 +501,21 @@ void registerMglTools(ToolRegistry& r) {
     gr.sideEffect = SideEffect::ReadOnly;
     gr.handler = runGrammar;
     addBuiltin(r, std::move(gr));
+
+    ToolSpec ch;  // MG-3593 (design v2 F1)
+    ch.name = "chart.check";
+    ch.title = "Check MG Chart text";
+    ch.description = "Reads MG Chart text of one dialect (industrial or funk) and expands it with the builders' timing rules, then "
+                     "returns every located problem with a stable code, severity (error, warning, note), phase (read, expand, "
+                     "check), line and column span, plus counts, a short summary and accepted (no error). Lane range is "
+                     "unassessed unless lane capabilities are given (lane code, track name or id:<n>). The same result as `studio chart check`; reads no files and "
+                     "changes nothing.";
+    ch.inputSchema = chartCheckInputSchema();
+    ch.outputSchema = chartCheckOutputSchema();
+    ch.capabilities = {"mgl.read"};
+    ch.sideEffect = SideEffect::ReadOnly;
+    ch.handler = runChartCheck;
+    addBuiltin(r, std::move(ch));
 }
 
 }  // namespace mg::mcp

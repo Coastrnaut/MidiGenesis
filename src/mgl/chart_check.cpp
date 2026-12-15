@@ -1,0 +1,397 @@
+// MG-3593 (design v2 F1): chart_check over MG Chart text, the lane manifest hook and the corpus check table.
+#include "midigenesis/mgl/chart_check.h"
+
+#include <algorithm>
+#include <set>
+#include <utility>
+
+#include "midigenesis/core/lanes.h"
+#include "midigenesis/core/project.h"
+#include "midigenesis/export/lane_export.h"
+#include "midigenesis/mgl/chart_text.h"
+
+namespace mg::chart {
+
+const LaneCapability* LaneManifest::find(std::string_view lane) const {
+    for (const auto& l : lanes)
+        if (l.lane == lane) return &l;
+    return nullptr;
+}
+
+namespace {
+
+Diagnostic finding(const ChartDocument& doc, int line, Phase phase, std::string code, Severity severity, std::string message) {
+    Diagnostic d;
+    d.phase = phase;
+    d.code = std::move(code);
+    d.severity = severity;
+    d.message = std::move(message);
+    if (line > 0 && static_cast<std::size_t>(line) <= doc.lines.size()) {
+        d.span = statementSpan(doc, line);
+        d.excerpt = py::firstChars(py::strip(doc.lines[static_cast<std::size_t>(line - 1)]), 90);
+    } else {
+        d.songLevel = true;
+    }
+    return d;
+}
+
+// "line N: Kind: message" -> N; 0 when the fatal text carries no line.
+int fatalLine(const std::string& fatal) {
+    if (fatal.rfind("line ", 0) != 0) return 0;
+    int n = 0;
+    for (std::size_t i = 5; i < fatal.size() && fatal[i] >= '0' && fatal[i] <= '9'; ++i) n = n * 10 + (fatal[i] - '0');
+    return n;
+}
+
+// The written event of a built note's event id "<pattern>#<n>".
+const WrittenEvent* writtenEvent(const ChartDocument& doc, const std::string& eventId) {
+    const auto hash = eventId.rfind('#');
+    if (hash == std::string::npos) return nullptr;
+    const Pattern* p = doc.pattern(std::string_view(eventId).substr(0, hash));
+    if (!p) return nullptr;
+    for (const auto& e : p->events)
+        if (e.id == eventId) return &e;
+    return nullptr;
+}
+
+std::string pitchName(int p) {
+    static const char* n[12] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
+    return std::string(n[((p % 12) + 12) % 12]) + std::to_string(p / 12 - 1);
+}
+
+struct Cap {
+    std::optional<int> low, high;
+    std::optional<std::vector<std::string>> articulations;
+};
+
+void rangeAndArticulation(const ChartDocument& doc, const BuiltSong& song, const std::map<std::size_t, Cap>& caps, ChartCheck& out) {
+    int lanesUsed = 0, lanesKnown = 0, lanesHalf = 0;  // known: both bounds; half: one bound (only that side is checked)
+    for (std::size_t li = 0; li < song.lanes.size(); ++li) {
+        const auto& lane = song.lanes[li];
+        if (lane.notes.empty()) continue;
+        ++lanesUsed;
+        const auto it = caps.find(li);
+        if (it == caps.end() || (!it->second.low && !it->second.high)) continue;
+        ++(it->second.low && it->second.high ? lanesKnown : lanesHalf);
+        const Cap& cap = it->second;
+        std::set<std::pair<int, int>> seen;  // (line, pitch): one finding per written line and pitch
+        for (const auto& n : lane.notes) {
+            const bool low = cap.low && n.pitch < *cap.low, high = cap.high && n.pitch > *cap.high;
+            if (!low && !high) continue;
+            const WrittenEvent* w = n.eventId.empty() ? nullptr : writtenEvent(doc, n.eventId);
+            const int line = w ? w->line : 0;
+            if (!seen.insert({line, n.pitch}).second) continue;
+            std::string why = "lane " + lane.info.code + " plays " + pitchName(n.pitch) + ", " +
+                              (low ? "below its lowest playable " + pitchName(*cap.low) : "above its highest playable " + pitchName(*cap.high));
+            if (!w) why += " (derived or layered note)";
+            out.findings.push_back(finding(doc, line, Phase::Check, "chart.lane.out_of_range", Severity::Error, why));
+        }
+    }
+    const DialectInfo& info = dialectInfo(doc.dialect);
+    for (const auto& p : doc.patterns) {
+        if (p.kind == "drums" || p.kind == "anvil") continue;
+        const int li = info.laneIndex(p.part);
+        const auto it = li < 0 ? caps.end() : caps.find(static_cast<std::size_t>(li));
+        if (it == caps.end() || !it->second.articulations) continue;
+        const auto& arts = *it->second.articulations;
+        std::set<std::pair<int, std::string>> seen;
+        for (const auto& e : p.events) {
+            if (std::find(arts.begin(), arts.end(), e.voice) != arts.end()) continue;
+            if (!seen.insert({e.line, e.voice}).second) continue;
+            out.findings.push_back(finding(doc, e.line, Phase::Check, "chart.lane.articulation", Severity::Error,
+                                           "lane " + p.part + " has no '" + e.voice + "' articulation in kit " + out.kitRevision));
+        }
+    }
+    out.range = lanesUsed == 0 || lanesKnown + lanesHalf == 0 ? "unassessed" : lanesKnown == lanesUsed ? "assessed" : "partial";
+}
+
+// FR-004: the lane hook. Capabilities from the manifest (by lane reference) and from the layout (through the lane
+// export's part-to-lane rule); for a lane both name, the manifest wins for each field it names. Only proven violations are errors.
+void laneChecks(const ChartDocument& doc, const BuiltSong& song, const CheckOptions& o, ChartCheck& out) {
+    const Composition score = toComposition(song, doc);
+    const DialectInfo& info = dialectInfo(doc.dialect);
+    std::map<std::size_t, Cap> caps;
+    if (o.layout) {
+        auto ls = exporter::buildLaneSong(score, *o.layout);
+        if (!ls.ok()) {
+            out.findings.push_back(finding(doc, 0, Phase::Check, "chart.lane.layout", Severity::Warning,
+                                           "the lane layout cannot place this chart: " + ls.error().code + ": " + ls.error().message));
+        } else {
+            for (const auto& part : ls.value().parts) {
+                if (part.number == 0 || part.number > song.lanes.size() || part.lanes.size() != 1) continue;  // one lane, or unknown
+                for (const auto& t : ls.value().lanes)
+                    if (t.number == part.lanes[0].first && t.range && !t.extra)
+                        caps[part.number - 1] = Cap{t.range->first, t.range->second, std::nullopt};
+            }
+        }
+        out.laneManifestVersion = std::string(exporter::kLayoutSchema) + "/" + std::to_string(exporter::kLayoutVersion);
+        out.kitRevision = o.layout->name;
+    }
+    if (o.lanes) {
+        for (const auto& c : o.lanes->lanes) {
+            int li = info.laneIndex(c.lane);
+            if (li < 0) {
+                auto r = findLane(score, c.lane);
+                if (!r.ok()) {
+                    out.findings.push_back(finding(doc, 0, Phase::Check, "chart.lane.unresolved", Severity::Warning,
+                                                   "lane manifest: " + r.error().code + ": " + r.error().message));
+                    continue;
+                }
+                li = static_cast<int>(r.value());
+            }
+            Cap& cap = caps[static_cast<std::size_t>(li)];  // the manifest wins only for the fields it names (a layout range stays)
+            if (c.low) cap.low = c.low;
+            if (c.high) cap.high = c.high;
+            if (c.articulations) cap.articulations = c.articulations;
+        }
+        out.laneManifestVersion = o.lanes->version;
+        out.kitRevision = o.lanes->kitRevision;
+    }
+    rangeAndArticulation(doc, song, caps, out);
+}
+
+}  // namespace
+
+ChartCheck checkChart(std::string_view text, Dialect dialect, const CheckOptions& options) {
+    ChartCheck out;
+    out.dialect = dialect;
+    ChartDocument doc = readChart(text, dialect);
+    std::optional<BuiltSong> song;
+    if (!doc.fatal.empty()) {
+        out.findings = doc.problems;
+        out.findings.push_back(finding(doc, fatalLine(doc.fatal), Phase::Read, "chart.fatal", Severity::Error,
+                                       "the builder stops while reading: " + doc.fatal));
+    } else {
+        auto built = expandChart(doc, {});
+        out.findings = doc.problems;  // reading, then the expansion's remarks
+        if (built.ok()) song = std::move(built).take();
+        else out.findings.push_back(finding(doc, 0, Phase::Expand, built.error().code, Severity::Error, built.error().message));
+    }
+    if (song && (options.lanes || options.layout)) laneChecks(doc, *song, options, out);
+    for (const auto& f : out.findings) {
+        if (f.severity == Severity::Error) ++out.errors;
+        else if (f.severity == Severity::Warning) ++out.warnings;
+        else ++out.notes;
+    }
+    out.accepted = out.errors == 0;
+    out.summary.patterns = static_cast<int>(doc.patterns.size());
+    out.summary.sections = static_cast<int>(doc.sections.size());
+    for (const auto& s : doc.sections) out.summary.bars += s.bars;
+    out.summary.finished = doc.finished;
+    if (song)
+        for (const auto& l : song->lanes)
+            if (!l.notes.empty()) out.summary.lanesUsed.push_back(l.info.code);
+    return out;
+}
+
+std::string firstErrorText(const ChartCheck& check) {
+    for (const auto& f : check.findings)
+        if (f.severity == Severity::Error) return f.code + "@" + std::to_string(f.songLevel ? 0 : f.span.line);
+    return {};
+}
+
+Json checkJson(const ChartCheck& c) {
+    Json j = Json::object();
+    j["schema"] = kCheckSchema;
+    j["rules"] = kCheckRules;
+    j["timing"] = kTimingRules;
+    j["dialect"] = dialectName(c.dialect);
+    j["accepted"] = c.accepted;
+    Json counts = Json::object();
+    counts["error"] = c.errors;
+    counts["warning"] = c.warnings;
+    counts["note"] = c.notes;
+    j["counts"] = std::move(counts);
+    j["range"] = c.range;
+    if (!c.laneManifestVersion.empty() || !c.kitRevision.empty()) {
+        Json m = Json::object();
+        m["version"] = c.laneManifestVersion;
+        m["kit_revision"] = c.kitRevision;
+        j["lane_manifest"] = std::move(m);
+    }
+    Json list = Json::array();
+    for (std::size_t i = 0; i < c.findings.size() && i < kMaxListedFindings; ++i) {
+        const auto& f = c.findings[i];
+        Json o = Json::object();
+        o["code"] = f.code;
+        o["severity"] = severityName(f.severity);
+        o["phase"] = phaseName(f.phase);
+        o["line"] = f.songLevel ? 0 : f.span.line;
+        o["col"] = f.songLevel ? 0 : f.span.col;
+        o["end_col"] = f.songLevel ? 0 : f.span.endCol;
+        o["message"] = f.message;
+        o["excerpt"] = f.excerpt;
+        list.push(std::move(o));
+    }
+    j["findings"] = std::move(list);
+    j["findings_total"] = static_cast<std::int64_t>(c.findings.size());
+    Json s = Json::object();
+    s["patterns"] = c.summary.patterns;
+    s["sections"] = c.summary.sections;
+    s["bars"] = c.summary.bars;
+    Json lanes = Json::array();
+    for (const auto& l : c.summary.lanesUsed) lanes.push(Json(l));
+    s["lanes_used"] = std::move(lanes);
+    s["finished"] = c.summary.finished;
+    j["summary"] = std::move(s);
+    return j;
+}
+
+Result<LaneManifest> laneManifestFromJson(const Json& j) {
+    using R = Result<LaneManifest>;
+    if (!j.isObject() || !j["lanes"].isArray()) return R::fail("chart.check.lanes", "a lane manifest is an object with a lanes array");
+    LaneManifest m;
+    m.version = j["version"].isString() ? j["version"].asString() : std::string("mg.lane-manifest/1");
+    m.kitRevision = j["kit_revision"].asString();
+    if (j["lanes"].size() > 64) return R::fail("chart.check.lanes", "at most 64 lanes");
+    for (const auto& l : j["lanes"].asArray()) {
+        if (!l.isObject() || !l["lane"].isString() || l["lane"].asString().empty())
+            return R::fail("chart.check.lanes", "each lane names its lane (a lane code, a track name or id:<n>)");
+        LaneCapability c;
+        c.lane = l["lane"].asString();
+        for (const char* k : {"low", "high"}) {
+            if (!l.contains(k)) continue;
+            if (!l[k].isInt() || l[k].asInt() < 0 || l[k].asInt() > 127) return R::fail("chart.check.lanes", std::string(k) + " is a MIDI pitch 0..127");
+            (std::string(k) == "low" ? c.low : c.high) = static_cast<int>(l[k].asInt());
+        }
+        if (c.low && c.high && *c.low > *c.high) return R::fail("chart.check.lanes", "low is above high for lane " + c.lane);
+        if (l.contains("articulations")) {
+            if (!l["articulations"].isArray()) return R::fail("chart.check.lanes", "articulations is a list of voices");
+            std::vector<std::string> a;
+            for (const auto& x : l["articulations"].asArray()) a.push_back(x.asString());
+            c.articulations = std::move(a);
+        }
+        m.lanes.push_back(std::move(c));
+    }
+    return m;
+}
+
+// ---------------- corpus ----------------
+
+namespace {
+
+CheckSide side(const std::string& path, Dialect d, std::string* bytes) {
+    CheckSide s;
+    auto text = readText(path, 64u * 1024u * 1024u);
+    if (!text.ok()) {
+        s.state = "missing";
+        return s;
+    }
+    if (bytes) *bytes = text.value();
+    const ChartCheck c = checkChart(text.value(), d);
+    s.state = "checked";
+    s.errors = c.errors;
+    s.warnings = c.warnings;
+    s.notes = c.notes;
+    s.accepted = c.accepted;
+    s.firstError = firstErrorText(c);
+    std::set<std::string> codes;
+    for (const auto& f : c.findings)
+        if (f.severity == Severity::Error) codes.insert(f.code);
+    s.codes.assign(codes.begin(), codes.end());
+    return s;
+}
+
+std::string accepted(const CheckSide& s) { return s.state == "missing" ? "missing" : s.accepted ? "yes" : "no"; }
+
+std::string joined(const std::vector<std::string>& v) {
+    std::string out;
+    for (const auto& x : v) out += (out.empty() ? "" : ",") + x;
+    return out;
+}
+
+void add(CheckTotals& t, const CheckCorpusRow& r) {
+    ++t.songs;
+    if (r.raw.state == "checked") {
+        ++t.rawChecked;
+        if (r.raw.accepted) ++t.rawAccepted;
+        for (const auto& c : r.raw.codes) ++t.rawCodes[c];
+    }
+    if (r.source.state == "checked") {
+        ++t.sourceChecked;
+        if (r.source.accepted) ++t.sourceAccepted;
+        for (const auto& c : r.source.codes) ++t.sourceCodes[c];
+    }
+    if (r.rawEqualsSource) ++t.rawEqualsSource;
+}
+
+}  // namespace
+
+CheckCorpusRow checkCorpusSong(const CorpusManifestRow& m) {
+    CheckCorpusRow r;
+    r.id = m.row.id;
+    r.dialect = m.row.dialect;
+    r.rawFrom = m.rawFrom;
+    const auto d = dialectFromName(m.row.dialect);
+    if (!d) {
+        r.raw.state = r.source.state = "missing";
+        r.group = m.row.dialect;
+        return r;
+    }
+    if (*d == Dialect::Funk) {
+        r.group = "funk";
+    } else {
+        int nnn = -1;
+        if (r.id.size() >= 3) {
+            const std::string t = r.id.substr(r.id.size() - 3);
+            if (std::all_of(t.begin(), t.end(), [](char c) { return c >= '0' && c <= '9'; })) nnn = std::stoi(t);
+        }
+        r.group = nnn >= 1 && nnn <= 14 ? "industrial-001-014" : "industrial-015-200";
+    }
+    std::string rawBytes, srcBytes;
+    r.raw = side(m.row.rawReply, *d, &rawBytes);
+    r.source = side(m.row.effectiveSource, *d, &srcBytes);
+    r.rawEqualsSource = r.raw.state == "checked" && r.source.state == "checked" && rawBytes == srcBytes;
+    return r;
+}
+
+CheckCorpusRun runCheckCorpus(const std::vector<CorpusManifestRow>& rows) {
+    CheckCorpusRun run;
+    for (const char* k : {"industrial", "industrial-001-014", "industrial-015-200", "funk", "raw_from=source", "all"}) run.totals[k];
+    for (const auto& m : rows) {
+        run.rows.push_back(checkCorpusSong(m));
+        const auto& r = run.rows.back();
+        add(run.totals["all"], r);
+        add(run.totals[r.group], r);
+        if (r.dialect == "industrial") add(run.totals["industrial"], r);
+        if (r.rawFrom == "source") add(run.totals["raw_from=source"], r);
+    }
+    return run;
+}
+
+std::string checkCorpusTableText(const CheckCorpusRun& run) {
+    std::string s =
+        "id\tdialect\tgroup\traw_from\trules\traw_equals_source\t"
+        "raw_accepted\traw_errors\traw_warnings\traw_notes\traw_first_error\traw_error_codes\t"
+        "source_accepted\tsource_errors\tsource_warnings\tsource_notes\tsource_first_error\tsource_error_codes\n";
+    for (const auto& r : run.rows) {
+        s += r.id + "\t" + r.dialect + "\t" + r.group + "\t" + r.rawFrom + "\t" + kCheckRules + "\t" + (r.rawEqualsSource ? "yes" : "no");
+        for (const CheckSide* x : {&r.raw, &r.source})
+            s += "\t" + accepted(*x) + "\t" + std::to_string(x->errors) + "\t" + std::to_string(x->warnings) + "\t" +
+                 std::to_string(x->notes) + "\t" + x->firstError + "\t" + joined(x->codes);
+        s += "\n";
+    }
+    return s;
+}
+
+Json checkCorpusTotalsJson(const CheckCorpusRun& run) {
+    Json j = Json::object();
+    for (const auto& [k, t] : run.totals) {
+        Json o = Json::object();
+        o["songs"] = t.songs;
+        o["raw_checked"] = t.rawChecked;
+        o["raw_accepted"] = t.rawAccepted;
+        o["source_checked"] = t.sourceChecked;
+        o["source_accepted"] = t.sourceAccepted;
+        o["raw_equals_source"] = t.rawEqualsSource;
+        Json rc = Json::object(), sc = Json::object();
+        for (const auto& [c, n] : t.rawCodes) rc[c] = n;
+        for (const auto& [c, n] : t.sourceCodes) sc[c] = n;
+        o["raw_error_codes"] = std::move(rc);
+        o["source_error_codes"] = std::move(sc);
+        j[k] = std::move(o);
+    }
+    return j;
+}
+
+}  // namespace mg::chart
