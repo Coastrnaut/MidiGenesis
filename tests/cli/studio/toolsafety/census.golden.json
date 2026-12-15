@@ -809,10 +809,10 @@
    "name": "chart.patch",
    "required_ok": true,
    "roles": [],
-   "schema_sha256": "f9ca31159b3c0504e716911c293b22785c3681734e067ca199e92dc2210a3268",
+   "schema_sha256": "0c2649938728acc5c35b4577d1e697b9965c3bbaafe7abc35cc3bf9dee183b69",
    "source": "registry",
    "strict": false,
-   "unbounded_numbers": 4,
+   "unbounded_numbers": 0,
    "unbounded_strings": 0
   },
   {
