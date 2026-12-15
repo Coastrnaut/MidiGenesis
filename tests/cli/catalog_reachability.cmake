@@ -1,6 +1,6 @@
 # MG-252: every registered strategy is reachable by id from the CLI. Lists ids with `midigenesis catalog`, runs
 # `midigenesis catalog <id>` for each and compares the printed fixture fingerprint with the committed golden master
-# (docs/catalog/fixtures.json, read here with CMake's own JSON parser, independent of the C++ code).
+# (tests/catalog/fixtures.json, read here with CMake's own JSON parser, independent of the C++ code).
 # Usage: cmake -DEXE=<midigenesis> -DFIXTURES=<fixtures.json> -P catalog_reachability.cmake
 cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 if(NOT EXE OR NOT FIXTURES)

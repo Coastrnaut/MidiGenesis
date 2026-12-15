@@ -1,5 +1,5 @@
 #pragma once
-// Studio command family `mg.studio.cli/1` (MG-662, R6-061). Contract: docs/cli/README.md (full original docs/lab/reference/cli/studio-cli.md) and
+// Studio command family `mg.studio.cli/1` (MG-662, R6-061). Contract: docs/cli/README.md (with its studio command line reference part) and
 // specs/662-mg-662-studio-cli-core-command-family-json-envelope-exi/contracts/studio-cli.md.
 //
 // One Qt-free command core shared by two hosts: midigenesis_ws (persistent SQLite store, injected by

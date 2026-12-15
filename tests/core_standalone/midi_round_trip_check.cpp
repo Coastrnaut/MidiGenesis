@@ -1,6 +1,6 @@
 // MG-1526, MG-1527, MG-1532: what a song keeps when its MIDI file is exported and imported again. Modes:
 //   reexport  the second export equals the first one, byte for byte; a song with an empty track is stable from then on
-//   examples  the example songs of the repository: <folder> ...; first and second export are equal byte for byte
+//   examples  the MIDI files of the given folders (the committed SMF test fixtures): <folder> ...; first and second export are equal byte for byte
 //   chords    the chord marks come back as the same chords; damaged marks are left out and named; a foreign file has none
 //   roles     chords and part roles come back together
 //   ai_mark   the text of the AI mark is in the song's information

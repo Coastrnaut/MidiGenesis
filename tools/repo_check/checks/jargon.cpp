@@ -4,7 +4,8 @@
 //
 //   mg_repo_check jargon [--root DIR] [--list FILE] [--glossary FILE] [--allowed FILE]
 //
-// Defaults (relative to the root): tests/docs/jargon/maintained-docs.txt, docs/glossary.md and
+// Defaults (relative to the root): tests/docs/jargon/maintained-docs.txt, the "## Glossary" part of docs/README.md
+// (owner decision 97, phase 2 wave 1: the glossary page is folded there; a file without that heading is read whole) and
 // tests/docs/jargon/allowed-words.txt. The rules are plain string steps (no regular expressions):
 //   - An abbreviation is a word of two or more characters that starts with a capital letter and has no lower-case
 //     letter once a trailing plural "s" or possessive "'s" is removed (EBR, MGL, X06, T6, EBRs, EBR's). One with two
@@ -30,13 +31,15 @@
 #include <string>
 #include <vector>
 
+#include "checks/folded_doc.h"
 #include "repo_check.h"
 
 namespace mg::repo_check {
 namespace {
 
 const char* const kDefaultList = "tests/docs/jargon/maintained-docs.txt";
-const char* const kDefaultGlossary = "docs/glossary.md";
+const char* const kDefaultGlossary = "docs/README.md";
+const char* const kGlossaryPart = "## Glossary";
 const char* const kDefaultAllowed = "tests/docs/jargon/allowed-words.txt";
 constexpr int kMaxDefinitionWords = 40;
 
@@ -386,11 +389,22 @@ int run(const Context& ctx) {
         std::cout << "jargon: error: cannot read the doc list " << listRel << "\n";
         return kExitError;
     }
-    const auto glossaryLines = plainLines(ctx.root / pathFromUtf8(glossaryRel), &ok);
-    if (!ok) {
+    // The default glossary is the "## Glossary" part of docs/README.md and that heading must be there; only an
+    // explicit --glossary FILE (planted test roots) may be a whole page in the glossary's own form.
+    const bool explicitGlossary = glossaryRel != kDefaultGlossary;
+    std::vector<std::string> glossaryLines;
+    const auto glossaryText = readText(ctx.root / pathFromUtf8(glossaryRel));
+    if (!glossaryText) {
         std::cout << "jargon: error: cannot read the glossary " << glossaryRel << "\n";
         return kExitError;
     }
+    const auto glossaryPart = folded::foldedPart(*glossaryText, kGlossaryPart,
+                                                 explicitGlossary ? folded::Form::PageForm : folded::Form::Kept);
+    if (!glossaryPart) {
+        std::cout << "jargon: error: " << folded::missingPart(glossaryRel, kGlossaryPart) << "\n";
+        return kExitError;
+    }
+    for (auto& l : splitLines(*glossaryPart)) glossaryLines.push_back(l);
     const auto allowedLines = plainLines(ctx.root / pathFromUtf8(allowedRel), &ok);
     if (!ok) {
         std::cout << "jargon: error: cannot read the allowed words " << allowedRel << "\n";
@@ -478,8 +492,13 @@ void selfTest(Cases& c, const Context&) {
         sub.root = t.root();
         return runCaptured(&run, sub);
     };
-    t.write(kDefaultGlossary, "# Glossary\n\n## EBR\n\nEvidence build record: the record of one build.\n\n"
-                              "## build token\n\nA permit to run one build at a time.\nSee: docs/x.md\n");
+    // The default glossary is the "## Glossary" part of docs/README.md, its entries one level lower.
+    const auto kept = [](const std::string& entries) {
+        return "# Docs\n\nWhat this is: the docs.\n\n" + std::string(kGlossaryPart) + "\n\n" +
+               folded::shiftHeadings(entries, +1) + "\n## Reference: Other\n\nText.\n";
+    };
+    t.write(kDefaultGlossary, kept("## EBR\n\nEvidence build record: the record of one build.\n\n"
+                                   "## build token\n\nA permit to run one build at a time.\nSee: docs/x.md\n"));
     t.write(kDefaultAllowed, "# ordinary words\nREADME\nOK\n");
     t.write("a.md", "# Title\n\nThe EBRs and the build token are OK.\n`QZX` in code and [link](QZX.md).\n"
                     "Use the Musical Grammar Language (MGL) here; MGL again.\nMG-1169 and CR-08 are ids.\n"
@@ -503,8 +522,8 @@ void selfTest(Cases& c, const Context&) {
     c.expect("digits count; one-letter labels are ids", x06.contains("b.md:2: undefined-abbreviation: AB2") &&
                                                             !x06.contains("X06") && !x06.contains("E32") &&
                                                             !x06.contains("QZX"));
-    t.write(kDefaultGlossary, "## EBR\n\nEvidence build record.\n\n## X06\n\nThe closeout step.\n\n"
-                              "## build token\n\nA permit.\n");
+    t.write(kDefaultGlossary, kept("## EBR\n\nEvidence build record.\n\n## X06\n\nThe closeout step.\n\n"
+                                   "## build token\n\nA permit.\n"));
     c.expect("a glossed one-letter label counts as used", !runOn().contains("unused glossary entry: X06"));
 
     t.write("b.md", "plain\n");
@@ -525,11 +544,17 @@ void selfTest(Cases& c, const Context&) {
     const auto unused = runOn();
     c.expect("unused entry is a note only", unused.exit == kExitOk && unused.contains("note: unused glossary entry: EBR"));
 
-    t.write(kDefaultGlossary, "## EBR\n\nAn XYZ thing matching ^a.*b$.\n");
+    t.write(kDefaultGlossary, kept("## EBR\n\nAn XYZ thing matching ^a.*b$.\n"));
     const auto def = runOn();
     c.expect("glossary definition checked", def.exit == kExitDefects &&
                                                 def.contains("glossary-definition: abbreviation XYZ") &&
                                                 def.contains("glossary-definition: pattern"));
+
+    // owner decision 97 (wave 1 review M1): a renamed glossary heading is a named error, never the whole page
+    t.write(kDefaultGlossary, "# Docs\n\n## Words\n\n### EBR\n\nEvidence build record.\n");
+    const auto renamed = runOn();
+    c.expect("renamed glossary heading is an input error",
+             renamed.exit == kExitError && renamed.contains("FOLDED-PART-MISSING docs/README.md: no '## Glossary' heading"));
 
     t.write(kDefaultList, "docs/*.md\n");
     c.expect("wildcard in the list is an input error", runOn().exit == kExitError);
