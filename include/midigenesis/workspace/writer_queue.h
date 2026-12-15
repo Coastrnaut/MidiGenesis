@@ -54,18 +54,22 @@ public:
     std::future<Result<T>> submit(std::function<Result<T>(WorkspaceService&)> job) {
         auto promise = std::make_shared<std::promise<Result<T>>>();
         std::future<Result<T>> future = promise->get_future();
-        auto task = [promise, job = std::move(job)](WorkspaceService* service, const Error* refused) {
+        auto task = [this, promise, job = std::move(job)](WorkspaceService* service, const Error* refused) {
             if (refused) {
                 promise->set_value(Result<T>(*refused));
                 return;
             }
+            std::optional<Result<T>> result;
             try {
-                promise->set_value(job(*service));
+                result.emplace(job(*service));
             } catch (const std::exception& e) {
-                promise->set_value(Result<T>::fail("ws.queue.exception", std::string("job failed: ") + e.what()));
+                result.emplace(Result<T>::fail("ws.queue.exception", std::string("job failed: ") + e.what()));
             } catch (...) {
-                promise->set_value(Result<T>::fail("ws.queue.exception", "job failed with an unknown exception"));
+                result.emplace(Result<T>::fail("ws.queue.exception", "job failed with an unknown exception"));
             }
+            // Counted before the future becomes ready: a submitter that has its result always sees the job in completed().
+            noteCompleted();
+            promise->set_value(std::move(*result));
         };
         if (auto refused = enqueue(std::move(task))) task_refused(*refused, promise);
         return future;
@@ -93,6 +97,7 @@ public:
     void stop();
     std::thread::id writerThread() const { return writerId_; }
     std::size_t pending() const;
+    // Jobs that ran (a job is counted before its future becomes ready).
     std::uint64_t completed() const;
 
 private:
@@ -105,6 +110,7 @@ private:
         p->set_value(Result<T>(e));
     }
     void run(StoreFactory factory, std::promise<Status> opened);
+    void noteCompleted();
 
     mutable std::mutex mutex_;
     std::condition_variable wake_;
