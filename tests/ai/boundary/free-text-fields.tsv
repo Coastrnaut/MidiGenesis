@@ -96,6 +96,8 @@ schema	mcp:chart.check:in/kit_revision	data-only	mcp-args	-
 schema	mcp:chart.check:in/lanes/*/lane	data-only	mcp-args	-
 schema	mcp:chart.check:in/source	data-only	mcp-args	-
 schema	mcp:chart.check:in/version	data-only	mcp-args	-
+schema	mcp:chart.format_preview:in/project_id	data-only	mcp-args	-
+schema	mcp:chart.format_preview:in/text	data-only	mcp-args	-
 schema	mcp:edit.apply:in/candidate_id	data-only	mcp-args	-
 schema	mcp:edit.apply:in/patch	data-only	mcp-args	-
 schema	mcp:edit.apply:in/project_id	data-only	mcp-args	-
@@ -446,6 +448,15 @@ tool-result	mcp:chart.check:out/lane_manifest/version	data-only	mcp-results	-
 tool-result	mcp:chart.check:out/rules	data-only	mcp-results	-
 tool-result	mcp:chart.check:out/summary/lanes_used/*	data-only	mcp-results	-
 tool-result	mcp:chart.check:out/timing	data-only	mcp-results	-
+tool-result	mcp:chart.format_preview:out/changes/*/effect	data-only	mcp-results	-
+tool-result	mcp:chart.format_preview:out/changes/*/new	data-only	mcp-results	-
+tool-result	mcp:chart.format_preview:out/changes/*/old	data-only	mcp-results	-
+tool-result	mcp:chart.format_preview:out/changes/*/rule	data-only	mcp-results	-
+tool-result	mcp:chart.format_preview:out/diff	data-only	mcp-results	-
+tool-result	mcp:chart.format_preview:out/formatted_sha256	data-only	mcp-results	-
+tool-result	mcp:chart.format_preview:out/refusals/*	data-only	mcp-results	-
+tool-result	mcp:chart.format_preview:out/rules	data-only	mcp-results	-
+tool-result	mcp:chart.format_preview:out/source_sha256	data-only	mcp-results	-
 tool-result	mcp:edit.apply:out/approval	data-only	mcp-results	-
 tool-result	mcp:edit.apply:out/base_revision	data-only	mcp-results	-
 tool-result	mcp:edit.apply:out/candidate_id	data-only	mcp-results	-

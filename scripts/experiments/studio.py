@@ -911,6 +911,10 @@ class api:
         return client.call("chart corpus", *words, **given(locals()))
 
     @staticmethod
+    def chart_format(client, *words, **host) -> Result:
+        return client.call("chart format", *words, **given(locals()))
+
+    @staticmethod
     def chart_manifest(client, *words, out: str = None, overwrite: bool = None, status: str = None, **host) -> Result:
         return client.call("chart manifest", *words, **given(locals()))
 
@@ -1217,6 +1221,11 @@ class api:
     @staticmethod
     def plan_show(client, *words, branch: str = None, revision: str = None, **host) -> Result:
         return client.call("plan show", *words, **given(locals()))
+
+    @staticmethod
+    def proof_d_record(client, *words, budget: str = None, out: str = None, outcomes: str = None,
+                       overwrite: bool = None, run: str = None, **host) -> Result:
+        return client.call("proof-d record", *words, **given(locals()))
 
     @staticmethod
     def proposals_accept(client, *words, base: str = None, merge_stale: bool = None, **host) -> Result:

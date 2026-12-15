@@ -26,7 +26,7 @@ Autonomous run (lead brief): each answer is a documented reversible default; no 
   committed plain table `manual/architecture/interfaces.tsv` (`name<TAB>kind<TAB>tool<TAB>commit`). It is refreshed by
   hand, as a reviewed commit, from the `--list-commands` output of the built command-line tools (MG-1168) and the MCP
   tool list of a built server, with the commit they were built at; the docs job only reads the table. A stale table
-  (its commit is not an ancestor of the built commit) is reported as a notice, never as a pass for a new interface.
+  (its commit is not an ancestor of the commit being checked) is reported as a notice, never as a pass for a new interface.
 - Q: Where do the architecture pages live within the nine-file manual target? → A: One page,
   `manual/architecture/architecture.md`, holding the arc42 headings, the component, detailed-design and decision records
   for every wave. The interface table is a structured file, counted apart from the 39 documents and the nine files.

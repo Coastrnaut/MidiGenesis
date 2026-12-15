@@ -71,7 +71,16 @@ public:
     // A candidate brought in from outside, stored as given (not re-hashed). The scope and lock check of
     // makeScopedProposal against the record's scope (regen.outside_scope, regen.lock_violation), candidate.duplicate.
     Status adopt(CandidateRecord record, Composition base, Composition result);
+    // MG-3590: a record read back from the project's saved candidates, approval included. Refused unless the record still
+    // hashes to its id and the base and result still match their hashes (candidate.altered); candidate.duplicate. No
+    // scope check is run again: it ran when the candidate was kept, and the record hash covers the scope.
+    Status restore(CandidateRecord record, Composition base, Composition result, std::vector<StableId> extraProtected = {});
     const CandidateRecord* find(const std::string& id) const;
+    const Composition* baseOf(const std::string& id) const;    // nullptr when unknown (MG-3590 previews)
+    const Composition* resultOf(const std::string& id) const;  // nullptr when unknown
+    const std::vector<StableId>* extraProtectedOf(const std::string& id) const;
+    bool isReserved(const std::string& id) const;
+    std::vector<std::string> ids() const;  // ascending
     std::size_t size() const { return entries_.size(); }
 
 private:

@@ -1,0 +1,39 @@
+BEGIN EDIT s2.l1.p3
+PAT beatHalf KIT
+kick  X... .... .... ....
+snare .... .... X... ....
+hat   (x.x.)x4
+END EDIT
+BEGIN CONTEXT BEFORE
+KICK bar=4 tick=5760 len=60 pitch=36 vel=119
+KICK bar=4 tick=6480 len=60 pitch=36 vel=120
+KICK bar=4 tick=6720 len=60 pitch=36 vel=119
+KICK bar=4 tick=7440 len=60 pitch=36 vel=117
+SNARE bar=4 tick=6241 len=60 pitch=38 vel=121
+SNARE bar=4 tick=7201 len=60 pitch=38 vel=123
+HATS bar=4 tick=5762 len=60 pitch=42 vel=93
+HATS bar=4 tick=6001 len=60 pitch=42 vel=95
+HATS bar=4 tick=6238 len=60 pitch=42 vel=97
+HATS bar=4 tick=6479 len=60 pitch=42 vel=96
+HATS bar=4 tick=6719 len=60 pitch=42 vel=95
+HATS bar=4 tick=6962 len=60 pitch=42 vel=92
+HATS bar=4 tick=7198 len=60 pitch=42 vel=97
+HATS bar=4 tick=7442 len=60 pitch=42 vel=97
+END CONTEXT
+BEGIN CONTEXT AFTER
+KICK bar=7 tick=11520 len=60 pitch=36 vel=118
+KICK bar=7 tick=12240 len=60 pitch=36 vel=123
+KICK bar=7 tick=12480 len=60 pitch=36 vel=119
+KICK bar=7 tick=13200 len=60 pitch=36 vel=123
+SNARE bar=7 tick=12001 len=60 pitch=38 vel=123
+SNARE bar=7 tick=12959 len=60 pitch=38 vel=119
+HATS bar=7 tick=11521 len=60 pitch=42 vel=92
+HATS bar=7 tick=11760 len=60 pitch=42 vel=96
+HATS bar=7 tick=11998 len=60 pitch=42 vel=97
+HATS bar=7 tick=12241 len=60 pitch=42 vel=95
+HATS bar=7 tick=12480 len=60 pitch=42 vel=97
+HATS bar=7 tick=12722 len=60 pitch=42 vel=94
+HATS bar=7 tick=12962 len=60 pitch=42 vel=92
+HATS bar=7 tick=13198 len=60 pitch=42 vel=96
+END CONTEXT
+REMOVED none

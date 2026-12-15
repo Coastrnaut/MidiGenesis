@@ -56,6 +56,7 @@ enum class ProviderEntryPoint {
     Test,
     ExperimentCli,         // MG-1208: experiment lanes started with --backend cli; the only non-test entry for the CLI (Q2)
     StudioCliCritic,       // MG-1196 T011: `studio critique s5a` in midigenesis_ws; local:qwen on loopback only
+    StudioClaudeCli,       // MG-3588: the studio's opt-in, announced Claude Code CLI route (owner amendment 2026-12-13)
 };
 std::string entryPointName(ProviderEntryPoint e);  // snake_case, stable
 
@@ -82,7 +83,7 @@ struct ProviderChainOptions {
     RetryOwner retryOwner = RetryOwner::Pipeline;  // MG-494
     std::optional<ClaudeConfig> claude;      // exactly one of claude / local / claudeCli
     std::optional<LlmEndpointConfig> local;
-    // MG-1208: the Claude Code CLI backend (experiment lanes only, owner Q2): allowed only for the experiment_cli and test
+    // MG-1208: the Claude Code CLI backend: allowed only for the experiment_cli, studio_claude_cli (MG-3588) and test
     // entry points (factory.cli_entry), never with keyRing, accounts or payloadApproval (factory.cli_options); provider
     // kind Claude; not billable per token (owner Q3). Consent comes from its embedded check or the consent gate.
     std::optional<ClaudeCodeCliConfig> claudeCli;

@@ -1,0 +1,20 @@
+Kick on one and three only in this pass.
+BEGIN EDIT s3.l1.p1
+PAT kitRtight KIT
+kick  X... .... X... .... | X... .... X... ....
+snare .... x..g ..g. x..g | .h.. x... .g.g x..h
+hat   x.og x.og x.og x.og | x.og x.og x.og x...
+open  .... .... .... .... | .... .... .... ..x.
+tamb  .... x... .... x... | .... x... .... x.g.
+END EDIT
+BEGIN CONTEXT BEFORE
+KICK bar=12 tick=21360 len=60 pitch=36 vel=93
+KICK bar=12 tick=22080 len=60 pitch=36 vel=122
+KICK bar=12 tick=22320 len=60 pitch=36 vel=70
+KICK bar=12 tick=22560 len=60 pitch=36 vel=93
+END CONTEXT
+BEGIN CONTEXT AFTER
+KICK bar=21 tick=38400 len=60 pitch=36 vel=123
+KICK bar=21 tick=39600 len=60 pitch=36 vel=93
+END CONTEXT
+REMOVED kitR#2 kitR#3 kitR#5

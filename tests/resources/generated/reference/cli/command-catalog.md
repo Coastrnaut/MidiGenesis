@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../../../docs/cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 153
+Catalog version: mg.studio.catalog/1 minor 155
 
-Commands: 153. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 155. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -19203,6 +19203,114 @@ Output schema (`result`):
 }
 ```
 
+## studio chart format
+
+preview the canonical form of one MG Chart text as a diff only: named variants and whitespace normalisations proved to expand to the same score, changes to the music as proposals; the same result as the MCP tool chart.format_preview
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio chart format {outdir}/none.txt --json` -> exit 2: without the dialect is studio.usage.chart
+- `studio chart format {outdir}/none.txt funk --json` -> exit 3: a missing chart is studio.io.chart
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "two words: the MG Chart text file, then its dialect (industrial or funk); the one-word form without the dialect is accepted by the schema and refused as studio.usage.chart (exit 2)",
+      "items": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 2,
+      "minItems": 1,
+      "type": "array"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "changes": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "diagnostics": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "dialect": {
+      "enum": [
+        "industrial",
+        "funk"
+      ],
+      "type": "string"
+    },
+    "diff": {
+      "type": "string"
+    },
+    "formatted_sha256": {
+      "type": "string"
+    },
+    "refusals": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "rules": {
+      "type": "string"
+    },
+    "schema": {
+      "enum": [
+        "mg.chart.format/1"
+      ],
+      "type": "string"
+    },
+    "source_sha256": {
+      "type": "string"
+    },
+    "verdict": {
+      "enum": [
+        "identical",
+        "refused"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "rules",
+    "dialect",
+    "verdict",
+    "source_sha256",
+    "formatted_sha256",
+    "changes",
+    "diff",
+    "diagnostics",
+    "refusals"
+  ],
+  "type": "object"
+}
+```
+
 ## studio chart check-corpus
 
 run chart check over one or more corpus manifests, raw reply and effective source apart, with totals per dialect, industrial 001-014 and raw_from=source apart
@@ -19283,6 +19391,128 @@ Output schema (`result`):
     "timing",
     "totals",
     "table"
+  ],
+  "type": "object"
+}
+```
+
+## studio proof-d record
+
+build the proof D live record from a project's Claude Code call records and the proof budget (hashes only); outcome ok | mismatch | over_cap
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 7 (refused)
+- Outcomes (`result.outcome`): `ok`, `mismatch`, `over_cap`
+
+Examples:
+
+- `studio proof-d record {outdir} --json` -> exit 2: without --run is studio.usage.proofd
+- `studio proof-d record {outdir} --run r1 --budget {outdir}/b.jsonl --json` -> exit 7: a project without call records is studio.refused.proofd.no_audit
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "the project folder whose provider/claude-cli call records are read",
+      "items": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 1,
+      "minItems": 1,
+      "type": "array"
+    },
+    "budget": {
+      "description": "required: the studio's proof-budget.jsonl",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "out": {
+      "description": "the folder that receives <run>/record.json (default out/proof-d)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "outcomes": {
+      "description": "optional verb outcomes, one JSON object per line",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "overwrite": {
+      "description": "replace an existing record.json",
+      "type": "boolean"
+    },
+    "run": {
+      "description": "required: the run id (one folder name)",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "attempts": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "budget_total": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "d_sends": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "outcome": {
+      "enum": [
+        "ok",
+        "mismatch",
+        "over_cap"
+      ],
+      "type": "string"
+    },
+    "over_cap": {
+      "type": "boolean"
+    },
+    "schema": {
+      "enum": [
+        "mg.proofd.record/1"
+      ],
+      "type": "string"
+    },
+    "stop_rule": {
+      "description": "the first refusal that stops the protocol, or none",
+      "type": "string"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "written": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema",
+    "outcome",
+    "attempts",
+    "d_sends",
+    "budget_total",
+    "over_cap",
+    "summary"
   ],
   "type": "object"
 }

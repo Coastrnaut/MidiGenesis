@@ -1,0 +1,22 @@
+A straighter kick for this pass.
+BEGIN EDIT s2.l1.p3
+PAT gRtight KIT
+kick  X.X. .... X.X. .... X.X. .... X.X. ....
+snare .... X... .... X... .... X... .... X..g
+hat   (x.x.)x8
+crash X... .... .... .... .... .... .... ....
+END EDIT
+BEGIN CONTEXT BEFORE
+KICK bar=1 tick=1200 len=60 pitch=36 vel=120
+KICK bar=1 tick=1680 len=60 pitch=36 vel=94
+KICK bar=1 tick=960 len=60 pitch=36 vel=123
+END CONTEXT
+BEGIN CONTEXT AFTER
+KICK bar=6 tick=10320 len=60 pitch=36 vel=93
+KICK bar=6 tick=10680 len=60 pitch=36 vel=117
+KICK bar=6 tick=10920 len=60 pitch=36 vel=93
+KICK bar=6 tick=11280 len=60 pitch=36 vel=92
+KICK bar=6 tick=9600 len=60 pitch=36 vel=119
+KICK bar=6 tick=9840 len=60 pitch=36 vel=119
+END CONTEXT
+REMOVED gR#10 gR#3 gR#4 gR#5 gR#8 gR#9

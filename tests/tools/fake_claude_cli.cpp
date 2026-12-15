@@ -6,8 +6,14 @@
 //   FAKE_CLAUDE_RECORD   file that receives the record (written before any output)
 //   FAKE_CLAUDE_FIXTURE  stream-json lines replayed to stdout unchanged (missing file: exit 3)
 //   FAKE_CLAUDE_MODE     replay (default) | hang | silent_hang | exit:N (0..255) | slow:D (0..60000 ms)
+//   MG_FAKE_CLAUDE_CASE  MG-3592 case mode: a captured-case folder (case.json, reply.txt, expected_request.txt). The
+//                        fake refuses (exit 4, "fake.case_mismatch" on stderr) when MG_FAKE_CLAUDE_CASE_ID differs from
+//                        case.json's id or the transmitted text (system prompt, blank line, standard input; just the
+//                        standard input when there is no system prompt) differs from expected_request.txt byte for
+//                        byte; otherwise it answers with reply.txt as one text reply (stream-json, model from --model).
 #include <chrono>
 #include <cstdio>
+#include <algorithm>
 #include <cstdlib>
 #include <fstream>
 #include <iostream>
@@ -20,6 +26,7 @@
 #include "mg_test_main.h"
 #include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/project.h"
 
 #if defined(_WIN32)
 #include <direct.h>
@@ -93,6 +100,66 @@ void binaryStdio() {
 #endif
 }
 
+std::string readFile(const std::string& path, bool& ok) {
+    std::ifstream in(path, std::ios::binary);
+    ok = static_cast<bool>(in);
+    return ok ? std::string((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>()) : std::string{};
+}
+
+std::string argAfter(const std::vector<std::string>& args, const std::string& flag) {
+    for (std::size_t i = 0; i + 1 < args.size(); ++i)
+        if (args[i] == flag) return args[i + 1];
+    return {};
+}
+
+// MG-3592 case mode (see the header comment). Returns the exit code.
+int caseMode(const std::string& dir, const std::vector<std::string>& args, const std::string& stdinText) {
+    bool ok = false;
+    const std::string caseText = readFile(dir + "/case.json", ok);
+    auto cj = mg::Json::parse(caseText);
+    if (!ok || !cj) {
+        std::cerr << "fake.case_mismatch: case.json not found or unreadable in " << dir << "\n";
+        return 4;
+    }
+    const std::string id = cj.value()["id"].asString();
+    if (id.empty() || id != envOr("MG_FAKE_CLAUDE_CASE_ID")) {
+        std::cerr << "fake.case_mismatch: case id " << envOr("MG_FAKE_CLAUDE_CASE_ID") << " does not match " << id << "\n";
+        return 4;
+    }
+    const std::string system = argAfter(args, "--system-prompt");
+    const std::string sent = system.empty() ? stdinText : system + "\n\n" + stdinText;
+    const std::string expected = readFile(dir + "/expected_request.txt", ok);
+    if (!ok || expected != sent) {
+        std::size_t line = 1;
+        for (std::size_t i = 0; i < std::min(expected.size(), sent.size()) && expected[i] == sent[i]; ++i)
+            if (sent[i] == '\n') ++line;
+        std::cerr << "fake.case_mismatch: the transmitted text differs from expected_request.txt at line " << line << "\n";
+        return 4;
+    }
+    const std::string reply = readFile(dir + "/reply.txt", ok);
+    if (!ok) {
+        std::cerr << "fake.case_mismatch: reply.txt not found in " << dir << "\n";
+        return 4;
+    }
+    const std::string model = argAfter(args, "--model");
+    const mg::Json usage(mg::JsonObject{{"input_tokens", 100}, {"output_tokens", 10}, {"cache_creation_input_tokens", 0},
+                                        {"cache_read_input_tokens", 0}});
+    const mg::Json init(mg::JsonObject{{"type", "system"}, {"subtype", "init"}, {"session_id", "fake-case-" + id},
+                                       {"model", model}, {"tools", mg::Json::array()}, {"mcp_servers", mg::Json::array()},
+                                       {"plugins", mg::Json::array()}, {"apiKeySource", "none"},
+                                       {"claude_code_version", "0.0.0-fake"}, {"permissionMode", "dontAsk"}, {"cwd", "fake"}});
+    const mg::Json content(mg::JsonArray{mg::Json(mg::JsonObject{{"type", "text"}, {"text", reply}})});
+    const mg::Json assistant(mg::JsonObject{
+        {"type", "assistant"}, {"session_id", "fake-case-" + id}, {"parent_tool_use_id", nullptr},
+        {"message", mg::Json(mg::JsonObject{{"id", "msg_fake_case"}, {"type", "message"}, {"role", "assistant"}, {"model", model},
+                                            {"content", content}, {"stop_reason", "end_turn"}, {"usage", usage}})}});
+    const mg::Json result(mg::JsonObject{{"type", "result"}, {"subtype", "success"}, {"is_error", false}, {"duration_ms", 10},
+                                         {"num_turns", 1}, {"result", reply}, {"session_id", "fake-case-" + id},
+                                         {"usage", usage}, {"permission_denials", mg::Json::array()}, {"stop_reason", "end_turn"}});
+    std::cout << init.dump() << "\n" << assistant.dump() << "\n" << result.dump() << "\n" << std::flush;
+    return 0;
+}
+
 void sleepForever() {
     for (;;) std::this_thread::sleep_for(std::chrono::seconds(1));
 }
@@ -133,6 +200,8 @@ MG_TEST_MAIN_ARGS(fake_claude_cli, int argc, char** argv) {
                                           {"cwd", currentDir()},
                                           {"env", mg::Json(std::move(env))},
                                           {"stdin_bytes", static_cast<std::int64_t>(stdinText.size())},
+                                          {"stdin_sha256", mg::sha256Hex(stdinText)},
+                                          {"case", envOr("MG_FAKE_CLAUDE_CASE_ID")},
                                           {"mode", mode},
                                           {"fixture", fixture}});
         std::ofstream out(recordPath, std::ios::binary | std::ios::trunc);
@@ -140,6 +209,7 @@ MG_TEST_MAIN_ARGS(fake_claude_cli, int argc, char** argv) {
     }
 
     if (mode == "silent_hang") sleepForever();
+    if (const std::string caseDir = envOr("MG_FAKE_CLAUDE_CASE"); !caseDir.empty() && mode != "hang") return caseMode(caseDir, args, stdinText);
 
     int delayMs = 0;
     int exitCode = 0;

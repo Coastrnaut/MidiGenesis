@@ -314,6 +314,18 @@ target_link_libraries(chart_reader_check PRIVATE mg_core)
 mg_apply_flags(chart_reader_check)
 add_test(NAME core.chart_reader COMMAND mg_core_tests chart_reader_check "${MG_FIXTURE_DIR}/chart")
 set_tests_properties(core.chart_reader PROPERTIES PASS_REGULAR_EXPRESSION "chart_reader_check: OK" TIMEOUT 300)
+# MG-3594 (design v2 F5): chart format preview, diff only. core: the five rules at their spans, proposals, idempotence,
+# refusals and untouched input bytes; mcp: chart.format_preview equals the core object; cli: `studio chart format` (in
+# process) equals the core and MCP objects byte for byte (SC-005). Reads only; no provider, no network.
+mg_test_program(mg_core_tests chart_format_check mgl/chart_format_check.cpp)
+target_link_libraries(chart_format_check PRIVATE mg_studio_cli mg_mcp mg_core)
+mg_apply_flags(chart_format_check)
+add_test(NAME core.chart_format COMMAND mg_core_tests chart_format_check core "${MG_FIXTURE_DIR}/chart")
+set_tests_properties(core.chart_format PROPERTIES PASS_REGULAR_EXPRESSION "chart_format_check core: OK" TIMEOUT 300)
+add_test(NAME mcp.chart_format_preview COMMAND mg_core_tests chart_format_check mcp "${MG_FIXTURE_DIR}/chart")
+set_tests_properties(mcp.chart_format_preview PROPERTIES PASS_REGULAR_EXPRESSION "chart_format_check mcp: OK" TIMEOUT 300)
+add_test(NAME cli.studio.chart_format COMMAND mg_core_tests chart_format_check cli "${MG_FIXTURE_DIR}/chart")
+set_tests_properties(cli.studio.chart_format PROPERTIES PASS_REGULAR_EXPRESSION "chart_format_check cli: OK" TIMEOUT 300)
 mg_test_program(mg_core_tests chart_expand_check mgl/chart_expand_check.cpp)
 target_link_libraries(chart_expand_check PRIVATE mg_core)
 mg_apply_flags(chart_expand_check)

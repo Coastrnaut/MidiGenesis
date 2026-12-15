@@ -1,0 +1,6 @@
+BEGIN EDIT s9.l1.p1
+PAT beatHalf KIT
+kick  X... .... .... ....
+END EDIT
+{{CONTEXT}}
+REMOVED none

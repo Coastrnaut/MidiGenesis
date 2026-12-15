@@ -34,6 +34,8 @@ public slots:
     void onFailure(const mg::ai::ProviderFailure& failure);
     void onBudgetStopped();
     void onWentOffline();
+    // MG-3588: the Claude Code route is the connected AI: "Claude Code (subscription) <version>" and the model.
+    void announceCliRoute(const QString& cliVersion, const QString& model);
     // The Retry button (also callable from a command): emits retryRequested when a retry is available.
     bool retry();
 

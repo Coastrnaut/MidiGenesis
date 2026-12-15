@@ -180,6 +180,18 @@
         }
       ]
     },
+    "chart format": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_chart.cpp",
+          "calls": [
+            "chart::previewFormat(",
+            "chart::toJson("
+          ]
+        }
+      ]
+    },
     "chart corpus": {
       "kind": "cli_only",
       "cli": [
@@ -1954,6 +1966,18 @@
           ]
         }
       ]
+    },
+    "proof-d record": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_proof_d.cpp",
+          "calls": [
+            "readJsonLines(",
+            "readProofBudget("
+          ]
+        }
+      ]
     }
   },
   "ia": {
@@ -2352,6 +2376,10 @@
       "kind": "exempt",
       "class": "presentation"
     },
+    "dialog:CliSendPreviewDialog": {
+      "kind": "exempt",
+      "class": "privacy"
+    },
     "dialog:CompositionWizard": {
       "kind": "divergent",
       "command": "song create",
@@ -2439,6 +2467,10 @@
       ],
       "reason": "the handoff dialog moves a task to another provider through orch::applyHandoff; the CLI never switches providers and sends one request"
     },
+    "dialog:QDialog": {
+      "kind": "seam",
+      "command": "export"
+    },
     "dialog:QFileDialog:Choose a backup folder": {
       "kind": "exempt",
       "class": "storage"
@@ -2459,6 +2491,10 @@
         }
       ],
       "reason": "the evaluation panel writes its own JSON/CSV table; the CLI analyze command reports the registry metrics"
+    },
+    "dialog:QFileDialog:Export MIDI file": {
+      "kind": "seam",
+      "command": "export"
     },
     "dialog:QFileDialog:Export into": {
       "kind": "divergent",

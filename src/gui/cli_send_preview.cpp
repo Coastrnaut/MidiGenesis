@@ -1,0 +1,257 @@
+// MG-3588 US2: the Claude Code send preview (see the header).
+#include "cli_send_preview.h"
+
+#include <QDateTime>
+#include <QDialogButtonBox>
+#include <QDoubleSpinBox>
+#include <QFormLayout>
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QMessageBox>
+#include <QPlainTextEdit>
+#include <QPushButton>
+#include <QTimer>
+#include <QVBoxLayout>
+#include <algorithm>
+#include <atomic>
+#include <thread>
+
+namespace mg::gui {
+
+struct CliSendJob {
+    std::thread worker;
+    std::atomic<bool> done{false};
+    qt::CliSendOutcome out;
+    ~CliSendJob() {
+        if (worker.joinable()) worker.join();
+    }
+};
+
+namespace {
+QString pct(double v) { return QString::number(v, 'f', v == static_cast<int>(v) ? 0 : 1) + QLatin1Char('%'); }
+}  // namespace
+
+CliSendPreviewDialog::CliSendPreviewDialog(qt::CliStudioRoute& route, qt::CliSendPreview preview, QWidget* parent, ConsentAsk ask)
+    : QDialog(parent), route_(route), preview_(std::move(preview)), ask_(std::move(ask)) {
+    setObjectName(QStringLiteral("cliSendPreview"));
+    setWindowTitle(tr("Send to Claude Code (subscription)"));
+    setAccessibleName(tr("Claude Code send preview"));
+    auto* column = new QVBoxLayout(this);
+
+    auto* who = new QLabel(tr("AI: %1, version %2, model %3. Nothing is sent until you press Send.")
+                               .arg(QString::fromUtf8(qt::kCliRouteLabel), QString::fromStdString(preview_.cliVersion),
+                                    QString::fromStdString(preview_.model)),
+                           this);
+    who->setObjectName(QStringLiteral("cliPreviewRoute"));
+    who->setWordWrap(true);
+    column->addWidget(who);
+
+    auto* textLabel = new QLabel(tr("Text that will be sent (%1 bytes, SHA-256 %2), exactly:")
+                                     .arg(preview_.bytes)
+                                     .arg(QString::fromStdString(preview_.outboundSha256)),
+                                 this);
+    textLabel->setObjectName(QStringLiteral("cliPreviewTextHeader"));
+    textLabel->setWordWrap(true);
+    column->addWidget(textLabel);
+    text_ = new QPlainTextEdit(this);
+    text_->setObjectName(QStringLiteral("cliPreviewText"));
+    text_->setReadOnly(true);
+    text_->setAccessibleName(tr("Text that will be sent to Claude Code"));
+    text_->setPlainText(QString::fromStdString(preview_.transmittedText()));
+    textLabel->setBuddy(text_);
+    column->addWidget(text_, 1);
+
+    auto* usage = new QFormLayout();
+    five_ = new QDoubleSpinBox(this);
+    five_->setObjectName(QStringLiteral("cliPreviewFiveHour"));
+    five_->setRange(0, 100);
+    five_->setDecimals(1);
+    five_->setSuffix(QStringLiteral("%"));
+    five_->setAccessibleName(tr("Five-hour usage, as Claude Code shows it"));
+    week_ = new QDoubleSpinBox(this);
+    week_->setObjectName(QStringLiteral("cliPreviewWeekly"));
+    week_->setRange(0, 100);
+    week_->setDecimals(1);
+    week_->setSuffix(QStringLiteral("%"));
+    week_->setAccessibleName(tr("Weekly usage, as Claude Code shows it"));
+    usage->addRow(tr("Five-hour usage:"), five_);
+    usage->addRow(tr("Weekly usage:"), week_);
+    auto* use = new QPushButton(tr("Use these readings"), this);
+    use->setObjectName(QStringLiteral("cliPreviewUseReadings"));
+    use->setToolTip(tr("Enter both percentages as Claude Code shows them now (/usage). A reading is valid for 10 minutes "
+                       "and not after a send."));
+    connect(use, &QPushButton::clicked, this, [this] { enterReading(five_->value(), week_->value()); });
+    usage->addRow(QString(), use);
+    column->addLayout(usage);
+
+    reading_label_ = new QLabel(this);
+    reading_label_->setObjectName(QStringLiteral("cliPreviewReading"));
+    reading_label_->setWordWrap(true);
+    reading_label_->setFocusPolicy(Qt::TabFocus);
+    column->addWidget(reading_label_);
+    calls_ = new QLabel(this);
+    calls_->setObjectName(QStringLiteral("cliPreviewCallsLeft"));
+    calls_->setWordWrap(true);
+    QString left;
+    left += preview_.callsLeft.personal ? tr("Calls left under your cap: %1.").arg(*preview_.callsLeft.personal)
+                                        : tr("No personal call cap.");
+    if (preview_.callsLeft.proof)
+        left += QLatin1Char(' ') + tr("Proof %1 sends left: %2.")
+                                       .arg(QString::fromStdString(mg::ai::proofRunName(preview_.proofRun)))
+                                       .arg(*preview_.callsLeft.proof);
+    calls_->setText(left);
+    column->addWidget(calls_);
+    status_ = new QLabel(this);
+    status_->setObjectName(QStringLiteral("cliPreviewStatus"));
+    status_->setWordWrap(true);
+    status_->setFocusPolicy(Qt::TabFocus);
+    column->addWidget(status_);
+
+    auto* buttons = new QHBoxLayout();
+    send_ = new QPushButton(tr("Send"), this);
+    send_->setObjectName(QStringLiteral("cliPreviewSend"));
+    send_->setAutoDefault(false);
+    stop_ = new QPushButton(tr("Stop"), this);
+    stop_->setObjectName(QStringLiteral("cliPreviewStop"));
+    stop_->setEnabled(false);
+    stop_->setToolTip(tr("Stop the running send. It still counts as a call; it is not resent."));
+    cancel_ = new QPushButton(tr("Cancel"), this);
+    cancel_->setObjectName(QStringLiteral("cliPreviewCancel"));
+    cancel_->setDefault(true);  // the safe default: nothing is sent
+    connect(send_, &QPushButton::clicked, this, [this] { (void)pressSend(); });
+    connect(stop_, &QPushButton::clicked, this, &CliSendPreviewDialog::pressStop);
+    connect(cancel_, &QPushButton::clicked, this, &QDialog::reject);
+    buttons->addStretch(1);
+    buttons->addWidget(send_);
+    buttons->addWidget(stop_);
+    buttons->addWidget(cancel_);
+    column->addLayout(buttons);
+
+    ageTimer_ = new QTimer(this);
+    ageTimer_->setInterval(15000);
+    connect(ageTimer_, &QTimer::timeout, this, &CliSendPreviewDialog::refreshReading);
+    ageTimer_->start();
+    refreshReading();
+    resize(720, 560);
+}
+
+CliSendPreviewDialog::~CliSendPreviewDialog() {
+    if (job_ && !job_->done) route_.cancel();
+}
+
+void CliSendPreviewDialog::enterReading(double fiveHourPercent, double weeklyPercent) {
+    five_->setValue(fiveHourPercent);
+    week_->setValue(weeklyPercent);
+    reading_ = mg::ai::UsageReading{fiveHourPercent, weeklyPercent, QDateTime::currentSecsSinceEpoch(), "entered"};
+    refreshReading();
+}
+
+void CliSendPreviewDialog::refreshReading() {
+    if (!reading_) {
+        reading_label_->setText(tr("No usage reading yet. Enter the five-hour and weekly usage that Claude Code shows, then "
+                                   "press \"Use these readings\". Without a reading nothing is sent."));
+        return;
+    }
+    const qint64 age = std::max<qint64>(0, QDateTime::currentSecsSinceEpoch() - reading_->readAt);
+    reading_label_->setText(tr("Five-hour usage %1, weekly usage %2 (source: %3, %4 s old; valid for 10 minutes, not after "
+                               "a send). Pause at %5 five-hour, stop at 79% weekly.")
+                                .arg(pct(reading_->fiveHourPercent), pct(reading_->weeklyPercent),
+                                     QString::fromStdString(reading_->source))
+                                .arg(age)
+                                .arg(pct(route_.state().settings.pauseLimitPercent)));
+}
+
+QString CliSendPreviewDialog::pressSend() {
+    if (job_) return QStringLiteral("cli.busy");
+    // Consent: once per project, for this CLI version and model.
+    if (!route_.hasConsent(preview_.projectId)) {
+        const QString wording =
+            qt::CliStudioRoute::consentWording(QString::fromStdString(preview_.cliVersion), QString::fromStdString(preview_.model));
+        bool accepted = false;
+        if (ask_) {
+            accepted = ask_(wording);
+        } else {
+            QMessageBox box(QMessageBox::Question, tr("Allow Claude Code (subscription)?"), wording, QMessageBox::NoButton, this);
+            auto* allow = box.addButton(tr("Allow"), QMessageBox::AcceptRole);
+            auto* deny = box.addButton(tr("Do not allow"), QMessageBox::RejectRole);
+            box.setDefaultButton(deny);
+            box.exec();
+            accepted = box.clickedButton() == allow;
+        }
+        if (!accepted) {
+            refusedCode_ = QStringLiteral("consent.required");
+            status_->setText(tr("consent.required: Claude Code was not allowed for this project; nothing was sent."));
+            return QStringLiteral("consent.required");
+        }
+        if (auto c = route_.recordConsent(preview_.projectId); !c) {
+            status_->setText(QString::fromStdString(c.error().code + ": " + c.error().message));
+            return QString::fromStdString(c.error().code);
+        }
+    }
+    const mg::ai::GuardDecision d = route_.check(preview_, reading_);
+    if (!d.allow) {
+        route_.recordRefusal(preview_, d);  // refusals.jsonl in the project's provider folder; nothing started
+        refusedCode_ = QString::fromStdString(d.code);
+        status_->setText(QString::fromStdString(d.code + ": " + d.message));
+        refreshReading();
+        return QString::fromStdString(d.code);
+    }
+    send_->setEnabled(false);
+    cancel_->setEnabled(false);
+    stop_->setEnabled(true);
+    status_->setText(tr("Sending to Claude Code. Press Stop to stop it; a started send counts and is not resent."));
+    job_ = std::make_shared<CliSendJob>();
+    const auto reading = reading_;
+    if (synchronous_) {
+        finish(route_.send(preview_, reading));
+        return QString::fromStdString(outcome_->decision.code);
+    }
+    auto job = job_;
+    job->worker = std::thread([this, job, reading] {
+        job->out = route_.send(preview_, reading);
+        job->done = true;
+    });
+    auto* poll = new QTimer(this);
+    poll->setInterval(50);
+    connect(poll, &QTimer::timeout, this, [this, poll, job] {
+        if (!job->done) return;
+        poll->stop();
+        poll->deleteLater();
+        job->worker.join();
+        finish(std::move(job->out));
+    });
+    poll->start();
+    return QStringLiteral("allow");
+}
+
+void CliSendPreviewDialog::pressStop() {
+    if (job_) route_.cancel();
+}
+
+void CliSendPreviewDialog::finish(qt::CliSendOutcome out) {
+    outcome_ = std::move(out);
+    stop_->setEnabled(false);
+    cancel_->setEnabled(true);
+    cancel_->setText(tr("Close"));
+    reading_.reset();  // a reading is never valid after a send
+    refreshReading();
+    if (!outcome_->started) {
+        status_->setText(QString::fromStdString(outcome_->decision.code + ": " + outcome_->decision.message));
+        send_->setEnabled(true);
+        job_.reset();
+    } else if (outcome_->response.ok) {
+        status_->setText(tr("Call %1 finished. The reply is shown in the studio; nothing was applied yet.").arg(outcome_->callNumber));
+    } else {
+        status_->setText(tr("Call %1 failed (%2). It counted as a call; it is not resent and no other AI is used.")
+                             .arg(outcome_->callNumber)
+                             .arg(QString::fromStdString(outcome_->response.failure.code)));
+    }
+    emit sendFinished();
+}
+
+QString CliSendPreviewDialog::outboundText() const { return text_->toPlainText(); }
+QString CliSendPreviewDialog::readingText() const { return reading_label_->text(); }
+QString CliSendPreviewDialog::callsLeftText() const { return calls_->text(); }
+QString CliSendPreviewDialog::statusText() const { return status_->text(); }
+
+}  // namespace mg::gui
