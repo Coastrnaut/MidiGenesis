@@ -3277,7 +3277,10 @@
    "keys": "Alt+F, F",
    "help": "Write the song as a MIDI file; lanes that cannot share a channel get their own, or another file when you allow it.",
    "moved_by": "MG-598",
-   "covers": [],
+   "covers": [
+    "dialog:QDialog",
+    "dialog:QFileDialog:Export MIDI file"
+   ],
    "reachable_today": true
   },
   {
@@ -5238,6 +5241,35 @@
    "keys": "Ctrl+G",
    "help": "Set every composition option before generating.",
    "moved_by": "MG-592",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:CliSendPreviewDialog",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Send to Claude Code (subscription)",
+   "purpose": "Show the exact text, model, version, calls left and usage readings before one Claude Code send; Send, Stop or Cancel.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "sometimes",
+   "task": "ai_setup",
+   "primary": false,
+   "current": "AI verbs tab > Send, with Claude Code chosen in Settings > AI",
+   "home": {
+    "type": "contextual",
+    "target": "header/connection"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Opens from Send in the AI verbs tab; Enter decides the focused button",
+   "help": "Nothing goes to Claude Code until you enter fresh usage readings and press Send here; a refused send shows its code and starts nothing.",
+   "moved_by": "MG-587",
    "covers": [],
    "reachable_today": true
   },

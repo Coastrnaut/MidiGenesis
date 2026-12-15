@@ -17,6 +17,9 @@
 #   1d6783265d65dadd7b7fce42d52947c9a751cbc57b0006ba2ff4f451dc40497d (MG-3591)
 # Earlier value, with the three dialogs of fix round 2:
 #   7c5f3aba729f234f2d410922622dbf28aee59d31deca46466a7cd00045d6a166
+# Re-pinned again (2026-12-14) for MG-3588 and the gate 2 orphans: the item of the Claude Code send preview
+# (dialog:CliSendPreviewDialog) and the two dialogs of File > Export MIDI file covered by its action. Earlier value, kept:
+#   d9223497704a414c9ebe0379534369f9eb5957618d8fe1d02573cd2725ef9c9e
 # Then the sources the product configure generated (GEN) must embed exactly the working-copy bytes of each file, with the icons in file-name
 # order. Reads files only.
 cmake_minimum_required(VERSION 3.25)
@@ -43,7 +46,7 @@ set(want
     "resources/design/icons/stop.svg=b301da4651f8b0ed0d089343e2fc74ef9ff9d5ee17d3ad9cbbce224a3598f0eb"
     "resources/design/icons/task.svg=13e81e20dc747eb31378a55d35ee3432b9fe4eb0f4ac5730293b2e7dcb9a8b53"
     "resources/design/icons/uncertain.svg=2a8415d7621f8716ef0437d65b7100acdc2987e43f3b2b6fe0a2ff0690b5a98e"
-    "resources/ux/ia-catalogue.json=d9223497704a414c9ebe0379534369f9eb5957618d8fe1d02573cd2725ef9c9e")
+    "resources/ux/ia-catalogue.json=41159da55aa75047a28a08c9e62b9f74491eb56d3c1af1c793d91f290f7f577d")
 set(bad "")
 set(equal 0)
 foreach(pair IN LISTS want)
