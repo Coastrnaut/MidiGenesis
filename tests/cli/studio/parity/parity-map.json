@@ -2439,6 +2439,10 @@
       ],
       "reason": "the handoff dialog moves a task to another provider through orch::applyHandoff; the CLI never switches providers and sends one request"
     },
+    "dialog:QDialog": {
+      "kind": "seam",
+      "command": "export"
+    },
     "dialog:QFileDialog:Choose a backup folder": {
       "kind": "exempt",
       "class": "storage"
@@ -2459,6 +2463,10 @@
         }
       ],
       "reason": "the evaluation panel writes its own JSON/CSV table; the CLI analyze command reports the registry metrics"
+    },
+    "dialog:QFileDialog:Export MIDI file": {
+      "kind": "seam",
+      "command": "export"
     },
     "dialog:QFileDialog:Export into": {
       "kind": "divergent",
