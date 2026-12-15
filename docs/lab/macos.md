@@ -1110,6 +1110,12 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-15 00:05 EST, macOS: **linux-ci 49457700070 on `main` `c2ecd9258`: build OK, 17 failures; 14 match the Mac run of `598407af0`+fixes, so the 11 docs-fold governance failures are confirmed shared.**
+  - **On Linux but not the Mac:**
+    - `governance.cmake_script_policy` (fixed on our branch by `7cf67e69f`);
+    - `governance.owner_review` and `governance.r6_readme_status` (on `main`'s ledger commit, which our branch doesn't have yet).
+  - **On the Mac but not Linux:** `research.r6_e31_dry_run`, `e34`, `e58` and `governance.r6_evidence_build_record` (not run by linux-ci), plus the two Apple-SQLite tests.
+  - **windows-ci 49457699932:** build-debug failed again (expected: `test_ab_audition.cpp:963` C4702, fix `a993904af`); release still running. I'll confirm the cause from the logs.
 - 2026-12-14 22:57 EST, macOS: **Full Mac run of `598407af0` + compile fixes (our `128ebaea9`): both trees build. Full tree 2786/2806 (20 failed); core tree 1444/1446.**
   - **`main` `c2ecd9258` now contains `598407af0` without the AppleClang fixes**, so macOS doesn't build `main` either. The fixes are `3b675457a`, `170bb1588` and `128ebaea9`, plus `a993904af` for Windows Debug.
   - **No product or GUI test fails on macOS except the two known Apple-SQLite ones** (`test_fault_disk_access`, `test_workspace_archive_import`). The new F5 and Proof D tests pass: `core.chart_format`, `cli.studio.chart_format`, `mcp.chart_format_preview`, `core.proof_d_cases`, `test_proof_d_cases`, `test_claude_cli_studio_*`, `test_ai_verbs_gui`, `test_candidate_flow_gui`, `core.cli_send_guard`, `core.shell_levels`.
