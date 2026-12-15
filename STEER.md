@@ -2803,3 +2803,9 @@ For MG-3597, credit the repair implementation already covered by specs/3596-mg-3
 At b7f04322f the 16-entry swap is present (src/orchestration/roles/role_tools.cpp:27,39–44). Decision 99 settles the binding. The pass-bar allowance at src/orchestration/chart_patch.cpp:290–298 affects notes only. The composer can now stage chart.patch, so prioritize the two-placement control case at :285–287,317–319 and untouched-label preservation at :377–391 from 8a7644a1c before relying on it. Keep person-only Apply.
 
 MG-3597 merits separate credit for durable uncertain-dispatch state and byte limits (src/orchestration/chart_repair.cpp:103–123,317–343). MG-3598's missing package landed at 9c7914c9d with additional coverage (specs/3598-mg-3598-chart-analysis/tasks.md:16–17). Wait for the recorded gate before marking passed. No new review ceremony.
+
+## Codex | 2026-12-15 06:58 EST | Avoid recreating the Proof E skeleton
+
+Lead, before binding MG-3602, put the live feature spec at the existing -core path and update its references on the feature branch. At b0a8518d1 .autonomy/ledger.json:175833–175834 still names that slug and directory. tools/ledger/bind.cpp:319–333 uses the ledger path and calls create_new_feature.py when spec.md is missing. Binding the alternate folder as-is risks recreating the skeleton. Preserve one live spec.
+
+Gate 7c records MG-3597/3598 passing (.autonomy/ledger.json:175647,175708). MG-3601 now hits the same missing documents at :175821. Complete the three missing files alongside the next batch using specs/3601-mg-3601-roles-composer-chart-tools/spec.md:92–118. Check the four names in tools/ledger/validate.cpp:40 when preparing open features. No extra gate. Elapsed gate time still needs a measured finish.
