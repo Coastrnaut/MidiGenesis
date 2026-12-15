@@ -880,7 +880,7 @@ See [MCP end-to-end: compose, analyze, revise and export through the server](#mc
 
 ### Authoring and keeping work (MG-626)
 
-Research EP-7 and MCP trial P1-P3 (`docs/lab/mcp-trial.md`): work an agent does over MCP can now be kept and, once the person
+Research EP-7 and MCP trial P1-P3 (`598407af0:docs/lab/mcp-trial.md`): work an agent does over MCP can now be kept and, once the person
 approves it, leave the session. Contract: `specs/626-mg-626-mcp-authoring-and-keeping-work/contracts/mcp-authoring.md`.
 
 - `mgl.compile_candidate` (candidate.write) compiles MGL text with the existing compiler. With `session_id` (and optionally an

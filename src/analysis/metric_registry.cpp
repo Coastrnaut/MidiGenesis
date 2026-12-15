@@ -213,7 +213,7 @@ std::string familySource(const std::string& family) {
         {"form", "Herremans and Chew 2019 S011, Caplin 1998 S017, Foote 2000 S028, Muller 2021 S029 (MG-266); original symbolic adaptation"},
         {"development", "Herremans and Chew 2019 S011, Caplin 1998 S017 (MG-267); original implementation"},
         {"expressive", "Friberg et al. 2006 S026, Todd 1992 S027 (MG-268); original implementation"},
-        {"song", "Hooked S1114, Van Balen et al. S1115, Margulis S1116, Temperley S1120, Temperley and de Clercq S1121, lab prototype docs/lab/songs/fit.py (MG-623); original implementation; descriptors and guards, not quality scores"},
+        {"song", "Hooked S1114, Van Balen et al. S1115, Margulis S1116, Temperley S1120, Temperley and de Clercq S1121, lab prototype 598407af0:docs/lab/songs/fit.py (MG-623); original implementation; descriptors and guards, not quality scores"},
         {"seam", "boundary conventions cited for paper reason C02-R3 (docs/lab/paper/assertionoutline.md: Dai, Zhang and Dannenberg 2020; Dai, Yu and Dannenberg 2022; van Kranenburg and Karsdorp 2020; not in the engineering register); cadence from the MG-753 realised-notes checker (frozen theory definitions section 11); original implementation (MG-756); descriptors, not quality scores"},
         {"literature", "published symbolic-music measures, one source per metric (MG-1248..MG-1252); original implementations"},
         {"audio", "Foote 2000 S028 and Muller 2021 S029 (register map for MG-269); Timbre Toolbox (Peeters et al. 2011) and onset-detection tutorial (Bello et al. 2005) cited in the MG-269 research, not in the shared register; original implementation"},

@@ -13,7 +13,7 @@ Generated (MG-733) by `midigenesis_ws studio metrics card --all --markdown <fold
 | scope | section |
 | direction | the measured energy curve follows the shape of the planned ENERGY values more closely (low values warn) |
 | unknown when | fewer than three sections, planned energy flat, or no note inside the sections |
-| source | plan ENERGY values of MGL sections (research EP-4, docs/lab/engineering-plan.md); section roles differ systematically, Temperley and de Clercq 2013 S1121 (MG-623); original implementation; a guard, not a quality score |
+| source | plan ENERGY values of MGL sections (research EP-4, 598407af0:docs/lab/engineering-plan.md); section roles differ systematically, Temperley and de Clercq 2013 S1121 (MG-623); original implementation; a guard, not a quality score |
 
 ## Validity record
 
@@ -21,7 +21,7 @@ Generated (MG-733) by `midigenesis_ws studio metrics card --all --markdown <fold
 |---|---|
 | construct | estimates: the measured energy curve follows the shape of the planned ENERGY values more closely (low values warn) |
 | evidence status | unchecked |
-| reference | no validity check recorded; registry source: plan ENERGY values of MGL sections (research EP-4, docs/lab/engineering-plan.md); section roles differ systematically, Temperley and de Clercq 2013 S1121 (MG-623); original implementation; a guard, not a quality score |
+| reference | no validity check recorded; registry source: plan ENERGY values of MGL sections (research EP-4, 598407af0:docs/lab/engineering-plan.md); section roles differ systematically, Temperley and de Clercq 2013 S1121 (MG-623); original implementation; a guard, not a quality score |
 | known failure modes | none recorded (no validity check) |
 | interpretation | diagnostic, not quality |
 

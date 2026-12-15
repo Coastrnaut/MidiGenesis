@@ -12,9 +12,9 @@ namespace mg::evo {
 
 namespace {
 
-const char* kEp5 = "docs/lab/engineering-plan.md EP-5";
-const char* kCookbook = "docs/lab/engine-cookbook.md finding 1 (lsys_dragon_turns: interval entropy 0.31, stepwise 0.95)";
-const char* kTrial = "docs/lab/mcp-trial.md (lofi i22: B2 became an A4/G4 oscillation with 25 of 55 notes; pop BRIDGE swept 60 semitones)";
+const char* kEp5 = "598407af0:docs/lab/engineering-plan.md EP-5";
+const char* kCookbook = "598407af0:docs/lab/engine-cookbook.md finding 1 (lsys_dragon_turns: interval entropy 0.31, stepwise 0.95)";
+const char* kTrial = "598407af0:docs/lab/mcp-trial.md (lofi i22: B2 became an A4/G4 oscillation with 25 of 55 notes; pop BRIDGE swept 60 semitones)";
 
 std::string fmt(double v) {
     char b[32];
@@ -71,9 +71,9 @@ const std::vector<GuardBand>& defaultGuardBands() {
         {"stepwise_ceiling", GuardMeasure::StepwiseRatio, true, 0.75, GuardLevel::Alarm, true, true,
          std::string(kEp5) + " (stepwise about 0.6-0.75; the 0.75 ceiling is a soft alarm per the MG-622 acceptance); " + kCookbook},
         {"range_alarm", GuardMeasure::RangeSemitones, true, 24.0, GuardLevel::Alarm, true, true,
-         "docs/lab/engineering-plan.md EP-6 (leads stay within two octaves); song scope reads melody.range_usage (range / 24)"},
+         "598407af0:docs/lab/engineering-plan.md EP-6 (leads stay within two octaves); song scope reads melody.range_usage (range / 24)"},
         {"note_count_floor", GuardMeasure::NoteCountRatio, false, 0.5, GuardLevel::Alarm, true, false,
-         std::string("docs/lab/mcp-trial.md proposal P9 (note-count floor per regenerated section); ") + kTrial},
+         std::string("598407af0:docs/lab/mcp-trial.md proposal P9 (note-count floor per regenerated section); ") + kTrial},
     };
     return bands;
 }
