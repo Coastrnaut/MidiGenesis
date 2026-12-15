@@ -985,6 +985,27 @@ int reconcileSpend(const QString& spendFile, const std::string& request) {
     return 0;
 }
 
+// SC-007 (MG-1079 amendment 004): the reservation check, the in-memory decision over the cached spend total of the share.
+// It writes nothing; the durable journal reservation and the record lines that follow it are not part of it.
+struct ReservationCheck {
+    std::int64_t committedMicros = 0;
+    std::string code, why;  // empty code: the request fits
+};
+ReservationCheck reservationCheck(const QString& spendFile, double cap, std::int64_t inflightMicros, std::int64_t worstMicros) {
+    ReservationCheck c;
+    c.committedMicros = spendTotalMicros(spendFile);
+    const std::int64_t capMicros = usdMicros(cap);
+    const double committed = static_cast<double>(c.committedMicros) / 1e6;
+    if (c.committedMicros > capMicros) {
+        c.code = "budget.cap_below_spent";
+        c.why = "cumulative cap " + usd6(cap) + " USD is below the share's spend " + usd6(committed) + " USD; nothing was sent";
+    } else if (c.committedMicros + inflightMicros + worstMicros > capMicros) {
+        c.code = "budget.over_share";
+        c.why = "the worst case would exceed the cumulative cap " + usd6(cap) + " USD; nothing was sent";
+    }
+    return c;
+}
+
 class WireGuard : public ai::ModelProvider {
 public:
     WireGuard(ai::ModelProvider& inner, std::shared_ptr<WireState> s) : inner_(inner), s_(std::move(s)) {}
@@ -1048,16 +1069,10 @@ public:
                         return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::LimitExceeded, dl.error().code, dl.error().message));
                     }
                 }
-                const std::int64_t committedMicros = spendTotalMicros(s_->spendFile), capMicros = usdMicros(s_->cap);
-                const double committed = static_cast<double>(committedMicros) / 1e6;
-                std::string capCode, capWhy;
-                if (committedMicros > capMicros) {
-                    capCode = "budget.cap_below_spent";
-                    capWhy = "cumulative cap " + usd6(s_->cap) + " USD is below the share's spend " + usd6(committed) + " USD; nothing was sent";
-                } else if (committedMicros + s_->inflightMicros + worstMicros > capMicros) {
-                    capCode = "budget.over_share";
-                    capWhy = "the worst case would exceed the cumulative cap " + usd6(s_->cap) + " USD; nothing was sent";
-                }
+                const ReservationCheck check = reservationCheck(s_->spendFile, s_->cap, s_->inflightMicros, worstMicros);
+                const double committed = static_cast<double>(check.committedMicros) / 1e6;
+                const std::string& capCode = check.code;
+                const std::string& capWhy = check.why;
                 if (!capCode.empty()) {
                     s_->halted = true;
                     s_->haltReason = "cap";
@@ -9476,6 +9491,10 @@ std::vector<WireProbeResult> wireProbe(const QStringList& options, int sends, Wi
     return out;
 }
 std::int64_t spendTotalMicrosOf(const QString& spendFile) { return spendTotalMicros(spendFile); }
+std::string reservationCheckOf(const QString& spendFile, double cap, double worstUsd) {
+    const ReservationCheck c = reservationCheck(spendFile, cap, 0, worstMicrosOf(worstUsd));
+    return c.code.empty() ? "ok" : c.code;
+}
 void recordRequests(bool on) {
     std::lock_guard<std::mutex> lk(g_recorder.m);
     g_recorder.on = on;
