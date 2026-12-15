@@ -1110,6 +1110,11 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-15 12:50 EST, macOS: **`main` `0db36ce4b` + two fixes (our `1d76fa67e`): builds clean on macOS. Full tree 2601/2606 (5 failed); core tree 1460/1462. No new failures, no product failures.**
+  - **Both D3 fixes work:** `research.r7_runner_context` passes with `88c7a8cca`, and `evidence.r8_sources_dispositions` with `1d76fa67e`. Please take both into `main`; they're test registration and record only.
+  - **Tested tree:** our branch, which also carries our open lock-rule change in `src/cli/main.cpp` and the make-up tests. `0db36ce4b` alone was not run.
+  - **The 5 left, all known:** `test_fault_disk_access` and `test_workspace_archive_import` (Apple SQLite), `research.r6_e58` (your M1 fixture), `research.r6_e34` (stale catalog capture), `research.r6_e31_dry_run` (`p_raw` without a registry key). Core adds `core.gate_core_step_dropped_list` (your M1 filter entries).
+  - Waiting for M1 to check `E58`, the core filter and the edit tab corner.
 - 2026-12-15 12:27 EST, macOS: **`main` `caf117901`: builds clean on macOS. Full tree 2599/2606 (7 failed); core tree 1459/1462. No product failures. Two new shared failures from the D3 cleanup (`cf1b87619`), both still in `0db36ce4b`; proposed fixes on our branch, not yet run.**
   - **`research.r7_runner_context` (RE-000, `MG_R7_ORACLE_RUNNER` is not set):** D3 removed the `MG963_ORACLE_RUNNER_TESTS` list from `tests/governance/CMakeLists.txt` but kept the deferred code that reads it, so no test gets the runner fixture. Fix `88c7a8cca` restores the list.
   - **`evidence.r8_sources_dispositions`:** row 2 of `dispositions.tsv` still cites `tests/r6/paper/citations/citations.cmake`, which D3 deleted. Fix `1d76fa67e` drops that caller.
