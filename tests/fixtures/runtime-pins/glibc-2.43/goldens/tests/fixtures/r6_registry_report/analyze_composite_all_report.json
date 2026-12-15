@@ -735,7 +735,7 @@
       "family" : "tension",
       "id" : "tension.curve_correlation",
       "kind" : "descriptor",
-      "raw" : 0.47808846026788676,
+      "raw" : 0.47808846026788682,
       "units" : "correlation -1..1",
       "unknown" : false,
       "value" : 0.73904423013394338
@@ -1208,7 +1208,7 @@
       "family" : "audio",
       "id" : "audio.spectral_centroid_hz",
       "kind" : "descriptor",
-      "raw" : 2767.0997654317566,
+      "raw" : 2767.0997654317562,
       "units" : "Hz",
       "unknown" : false,
       "value" : 0.25098410570809582
