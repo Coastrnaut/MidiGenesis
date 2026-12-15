@@ -14,7 +14,9 @@
 #include <QTimeZone>
 
 #include "midigenesis/ai/proof_budget.h"
+#include "midigenesis/ai/privacy.h"
 #include "midigenesis/qt/claude_cli.h"
+#include "midigenesis/qt/payload.h"
 #include "midigenesis/qt/provider_factory.h"
 
 namespace mg::qt {
@@ -22,6 +24,15 @@ namespace mg::qt {
 using namespace mg::ai;
 
 namespace {
+// MG-3592 SC-003: the privacy policy of the route's sends. The usual redaction applies, but no turn is cut below the
+// route's own size limit (an over-limit request is refused in prepare, never cut), so the preview, made with the same
+// policy, is byte for byte what the program receives.
+mg::ai::PrivacyPolicy routePolicy(std::int64_t sizeLimitBytes) {
+    mg::ai::PrivacyPolicy p = defaultPrivacyPolicy();
+    p.maxTurnChars = std::max<std::size_t>(p.maxTurnChars, static_cast<std::size_t>(std::max<std::int64_t>(sizeLimitBytes, 0)));
+    return p;
+}
+
 
 std::string sha256(const std::string& s) {
     return QCryptographicHash::hash(QByteArray(s.data(), static_cast<qsizetype>(s.size())), QCryptographicHash::Sha256)
@@ -249,9 +260,19 @@ Result<CliSendPreview> CliStudioRoute::prepare(const std::string& projectId, con
     p.projectId = projectId;
     p.projectDir = projectDir;
     p.verb = verb;
-    p.system = system;
-    p.user = user;
-    p.bytes = static_cast<std::int64_t>(system.size() + user.size());
+    const auto rawBytes = static_cast<std::int64_t>(system.size() + user.size());
+    if (rawBytes > state_.settings.sizeLimitBytes)
+        return Error{"cli.request_too_large", "the request has " + std::to_string(rawBytes) + " bytes, over the limit of " +
+                                                  std::to_string(state_.settings.sizeLimitBytes) + "; nothing was prepared"};
+    {  // the preview shows the text after the send's own privacy filter: exactly what is transmitted
+        StructuredRequest r;
+        r.system = system;
+        r.turns = {ChatTurn{"user", user, {}, {}}};
+        const auto clean = sanitizeRequest(std::move(r), routePolicy(state_.settings.sizeLimitBytes), nullptr);
+        p.system = clean.system;
+        p.user = clean.turns.empty() ? std::string() : clean.turns.front().text;
+    }
+    p.bytes = static_cast<std::int64_t>(p.system.size() + p.user.size());
     if (p.bytes > state_.settings.sizeLimitBytes)
         return Error{"cli.request_too_large", "the request has " + std::to_string(p.bytes) + " bytes, over the limit of " +
                                                   std::to_string(state_.settings.sizeLimitBytes) + "; nothing was prepared"};
@@ -425,6 +446,7 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
     ProviderChainOptions o;
     o.entry = ProviderEntryPoint::StudioClaudeCli;
     o.claudeCli = cfg;
+    o.privacy = routePolicy(state_.settings.sizeLimitBytes);
     ProviderFactory factory;
     auto chain = factory.build(std::move(o));
     if (!chain) {

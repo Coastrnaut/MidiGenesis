@@ -94,9 +94,9 @@ private:
         bool textOk = true;
         auto transport = std::make_shared<CliRouteVerbTransport>(route, tmp.filePath("data"), [&](CliSendPreviewDialog& dlg) -> std::optional<CliSendOutcome> {
             // The preview shows exactly what the fake compares: the expected request bytes.
-            if (!c.hasExpectedRequest || dlg.outboundText().toStdString() != c.expectedRequest) {
+            if (!c.hasExpectedRequest || dlg.preview().transmittedText() != c.expectedRequest || dlg.outboundText().toStdString() != c.expectedRequest) {
                 textOk = false;
-                std::printf("%s preview: %s\n", c.id.c_str(), pd::firstDifference(c.expectedRequest, dlg.outboundText().toStdString()).c_str());
+                std::printf("%s preview: %s\n", c.id.c_str(), pd::firstDifference(c.expectedRequest, dlg.preview().transmittedText()).c_str());
             }
             if (steps["cancel_at"].asString() == "sending") return std::nullopt;  // the person closes the send window
             dlg.setSynchronous(true);
@@ -131,6 +131,8 @@ private:
         std::string resultHash;
         auto finish = [&](std::string outcome) {
             run.outcome = std::move(outcome);
+            if (run.outcome.rfind("cli.", 0) == 0)  // the fake's record says what it received
+                std::printf("%s fake record: %s\n", c.id.c_str(), readJson(tmp.filePath("rec.json"))["stdin_bytes"].dump().c_str());
             run.textOk = textOk;
             run.starts = route->programStarts();
             run.realStarts = route->program() && !route->program()->fake ? route->programStarts() : 0;
@@ -153,7 +155,8 @@ private:
             return finish(target ? "question.ambiguous_target" : "question.conflicting_control");
         }
         if (!panel.confirmSend()) return finish("not_sent");
-        if (!QTest::qWaitFor([&] { return !panel.busy(); }, 30000)) return finish("timeout");
+        if (!QTest::qWaitFor([&] { return !panel.busy() && (!panel.outcomes().empty() || panel.preview()->applyEnabled()); }, 30000))
+            return finish("timeout");
         if (panel.outcomes().empty() && !panel.preview()->applyEnabled()) return finish("no_result");
         if (!panel.outcomes().empty()) {
             const auto& o = panel.outcomes().back();

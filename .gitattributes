@@ -211,3 +211,7 @@ tests/fixtures/style-bands/literature/** -text
 tests/midi/song_text/*.mid binary
 # MG-3570..3574: MG Chart fixtures are the delivered sources byte for byte; their hashes are pinned
 tests/fixtures/chart/* -text
+# MG-3592 captured proof D cases: request and reply bytes are compared exactly (LF), on every platform
+tests/fixtures/proof_d/** -text
+# MG-3589 verb fixtures: the expected request texts are compared byte for byte with requests built from the charts (LF)
+tests/fixtures/ai_verbs/** -text

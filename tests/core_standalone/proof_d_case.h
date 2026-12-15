@@ -165,8 +165,10 @@ inline bool commitScore(mg::ws::WorkspaceService& svc, const mg::Composition& sc
 // edit made before the request ("" = ready; otherwise what failed).
 inline std::string setupSong(mg::ws::WorkspaceService& svc, const CapturedCase& c, const std::filesystem::path& repoRoot) {
     if (c.fixture.empty()) return {};
-    const auto text = readText(repoRoot / c.fixture);
+    auto text = readText(repoRoot / c.fixture);
     if (!text) return "fixture missing: " + c.fixture;
+    // LF only, whatever the checkout did to the fixture's line ends, so the request bytes are the same everywhere.
+    text->erase(std::remove(text->begin(), text->end(), '\r'), text->end());
     mg::ws::Actor person = mg::ws::Actor::user();
     person.fileImport = true;
     const auto d = c.fixture.find("funk") != std::string::npos ? mg::chart::Dialect::Funk : mg::chart::Dialect::Industrial;
