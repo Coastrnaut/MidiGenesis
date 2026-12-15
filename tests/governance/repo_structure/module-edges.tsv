@@ -6,7 +6,10 @@ ai	core	41
 ai	generators	3	
 ai	mgl	1	MG-1254: the local model gets the MGL grammar; reviewed by the lead
 ai	theory	3	
-ai	workspace	1	MG-3589: the verb reply check builds a scoped proposal with the workspace types; recorded by the slot agent for the lead's review
+# ai<->workspace cycle (MG-3589, reader L2): the verb reply check (src/ai/verb_reply.cpp, verbs.cpp) builds a scoped
+# proposal with workspace types while workspace already holds the provider audit and tool loop over ai. Kept as a recorded
+# cycle; moving the verb layer to orchestration is a follow-up (it would touch every reader of midigenesis/ai/verbs.h).
+ai	workspace	1	cycle
 analysis	ai	3	
 analysis	composer	2	cycle
 analysis	core	106	
@@ -165,7 +168,7 @@ visualhost	core	1
 visualhost	export	1	
 visualhost	midi	1	
 visualhost	qt	1	
-workspace	ai	10	
+workspace	ai	10	cycle
 workspace	analysis	1	
 workspace	composer	2	cycle
 workspace	core	88	
