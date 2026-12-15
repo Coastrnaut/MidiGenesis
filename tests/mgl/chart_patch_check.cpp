@@ -959,6 +959,41 @@ int caseCli() {
     CK(r.code == 0 && r.env["result"]["outcome"].asString() == "uncertain" && r.env["result"]["attempts"].size() == 1);
     CK(runStudio({"studio", "chart", "repair"}, broken2).code == 2);
     CK(runStudio({"studio", "chart", "repair", "--replies", repliesFile("maybe.json", "maybe", "")}, broken2).code == 4);
+    // MG-3597: revision, budget and close options over captured replies
+    auto clean = chartSong(song(kKeys, kLead, kKick));
+    CK(clean);
+    const std::string revisedLead = "PAT lead TPT\nM A4 4 C5 4 r 8";
+    r = runStudio({"studio", "chart", "repair", "--replies", repliesFile("rev.json", "ok", revisedLead), "--revise", "make the second note higher",
+                   "--block", "PAT lead"}, clean);
+    if (r.code != 0) std::printf("chart_patch_check: cli %s\n", r.out.substr(0, 600).c_str());
+    CK(r.code == 0 && r.env["result"]["outcome"].asString() == "revised" && r.env["result"]["kind"].asString() == "revision");
+    CK(runStudio({"studio", "chart", "repair", "--replies", repliesFile("rev2.json", "ok", revisedLead), "--revise", "x"}, clean).code == 2);
+    CK(runStudio({"studio", "chart", "repair", "--replies", repliesFile("rev3.json", "ok", revisedLead), "--revise", "x", "--block", "lead"}, clean).code == 2);
+    auto broken3 = chartSong(song(kKeys, kBadLead, kKick));
+    CK(broken3);
+    r = runStudio({"studio", "chart", "repair", "--replies", repliesFile("b.json", "ok", "PAT lead TPT\n" + kLead), "--max-request-bytes", "10"}, broken3);
+    CK(r.code == 0 && r.env["result"]["outcome"].asString() == "budget" && r.env["result"]["budget"]["max_request_bytes"].asInt() == 10);
+    r = runStudio({"studio", "chart", "repair", "--close-uncertain", "rpr_0000000000000000"}, broken3);
+    CK(r.code == 7);
+    CK(runStudio({"studio", "chart", "repair", "--close-uncertain", "rpr_0", "--max-reply-bytes", "5"}, broken3).code == 2);
+    {  // an open send left by a crash: refused until --close-uncertain, which sends nothing
+        auto opened3 = ws::WorkspaceService::open(*broken3);
+        CK(opened3.ok());
+        auto svc3 = std::move(opened3).take();
+        auto f3 = orch::CandidateFlow::open(svc3, "main").take();
+        try {
+            (void)repairChart(svc3, f3, [](const std::string&) -> Dispatch { throw std::runtime_error("crash"); });
+        } catch (const std::runtime_error&) {
+        }
+        const auto openNow = openRepairSends(svc3, "main").value();
+        CK(openNow.size() == 1);
+        r = runStudio({"studio", "chart", "repair", "--replies", repliesFile("c.json", "ok", "PAT lead TPT\n" + kLead)}, broken3);
+        CK(r.code == 0 && r.env["result"]["refusals"].asArray()[0]["code"].asString() == "chart.repair.open_send");
+        r = runStudio({"studio", "chart", "repair", "--close-uncertain", openNow[0].substr(0, openNow[0].find('/'))}, broken3);
+        CK(r.code == 0 && r.env["result"]["outcome"].asString() == "uncertain_closed");
+        r = runStudio({"studio", "chart", "repair", "--replies", repliesFile("d.json", "ok", "PAT lead TPT\n" + kLead)}, broken3);
+        CK(r.code == 0 && r.env["result"]["outcome"].asString() == "repaired");
+    }
     std::error_code ec;
     fs::remove_all(dir, ec);
     std::printf("chart_patch_check cli: OK\n");

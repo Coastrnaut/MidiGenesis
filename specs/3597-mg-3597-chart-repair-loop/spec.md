@@ -171,8 +171,9 @@ F1 error and whose second reply fixes it (outcome `revised` after 2 attempts); o
   is refused `chart.repair.rewrite` and ends the run.
 - **FR-008**: A revision reply MUST be staged through chart_patch against the head with all fields permitted and the
   scope of the lanes and ticks its blocks build; a staged revision ends the run `revised` with one kept candidate.
-- **FR-009**: When the revision stage is refused only for new F1 errors, attempt 2 MUST be a located repair of those
-  errors on the revised text under the F3 rules; any other refusal ends the run `refused`. 2 attempts in total.
+- **FR-009**: When the revision stage is refused only for new F1 errors, attempt 2 MUST be a located repair of the
+  revised text's errors under the F3 rules (on a base without errors these are exactly the new ones; the instruction is
+  not sent again); any other refusal ends the run `refused`. 2 attempts in total.
 - **FR-010**: A trace-matched note MUST belong to a pass only when its start lies in the pass's bar ticks widened by its
   own lane's looseness plus 60 ticks, on the base and the result side (F3 note L).
 - **FR-011**: `studio chart repair` MUST offer `--revise TEXT` with `--block REF` (repeatable), `--max-request-bytes N`,
