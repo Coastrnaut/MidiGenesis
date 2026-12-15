@@ -3,7 +3,10 @@
 **Input**: spec.md, plan.md, research.md, data-model.md, contracts/proof-e.md, quickstart.md in this folder.
 **Tests**: requested (spec FR-016): `core.proof_e_flow` (Qt-free, captured replies) and `test_proof_e_gui` (offscreen,
 captured transport). Captured or mock replies only; no paid or CLI calls; a mock is never reported as a real model.
-**Start condition**: implement only after batch b7 is on main (lead's word).
+**Start condition**: implement only after batch b7 is on main (lead's word: b7f04322f, gate 7c green, 2026-12-15).
+**Split (lead, 2026-12-15)**: slice 1 = MG-3602, the core proof path over captured replies: T001-T004 and T006-T008
+(T005, the brief editor, is window work). Slice 2 = its own id (allocated by the lead): T005 and T009-T012, the window,
+`test_proof_e_gui`, Apply and the offline route in the window. Live sends stay parked (captured replies only).
 
 ## Phase 1: Setup
 
