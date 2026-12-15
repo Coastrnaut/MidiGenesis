@@ -279,6 +279,57 @@ private slots:
         QVERIFY(!QFileInfo::exists(folder + "/calls.jsonl"));  // no call record: nothing was sent
         std::printf("weekly stop path: %s\n", qPrintable(folder));
     }
+    // Reader L3: one outcome per call. A shown section-edit result that a new Prepare drops is recorded "declined" and
+    // its kept candidate is discarded; the song is unchanged.
+    void supersededResultDeclined() {
+        QTemporaryDir tmp;
+        std::string error;
+        auto c = pd::loadCase(kCases / "s-01", error);
+        QVERIFY2(c.has_value(), error.c_str());
+        ws::MemoryWorkspaceStore store;
+        auto ids = pd::repeatableIds();
+        auto svc = ws::WorkspaceService::create(store, "proof-d", *ids).value();
+        QVERIFY(pd::setupSong(svc, *c, kRoot).empty());
+        auto route = std::make_shared<CliStudioRoute>(tmp.filePath("cli-route.json"), tmp.filePath("data"));
+        QVERIFY(route->choose(true).ok());
+        auto m = route->state().settings;
+        m.model = "claude-opus-5-5";
+        QVERIFY(route->setSettings(m).ok());
+        route->setProgram(caseProgram(*c, tmp.filePath("rec.json")));
+        QVERIFY(route->recordConsent(svc.info().id.str()).ok());
+        auto transport = std::make_shared<CliRouteVerbTransport>(route, tmp.filePath("data"), [](CliSendPreviewDialog& dlg) -> std::optional<CliSendOutcome> {
+            dlg.setSynchronous(true);
+            dlg.enterReading(10, 10);
+            (void)dlg.pressSend();
+            return dlg.outcome();
+        });
+        AiVerbPanel panel(svc, "main");
+        panel.setTransport(transport);
+        panel.setVerb(v::Verb::SectionEdit);
+        panel.setSentence(QString::fromStdString(c->sentence));
+        const auto base = svc.snapshot("main").value().envelope.score;
+        v::VerbScope sc;
+        sc.occurrenceId = "s2";
+        sc.lanes = {"KICK", "SNARE", "HATS"};
+        sc.begin = base.timeMap.barToTick(4);
+        sc.end = base.timeMap.barToTick(8);
+        panel.setSelection(sc);
+        const std::string before = scoreHash(svc);
+        QVERIFY(panel.prepare());
+        QVERIFY(panel.confirmSend());
+        QVERIFY(QTest::qWaitFor([&] { return !panel.busy() && panel.preview()->applyEnabled(); }, 30000));
+        const auto kept = panel.keptCandidate();
+        QVERIFY(kept.has_value());
+        QVERIFY(panel.outcomes().empty());  // shown, not decided yet
+        QVERIFY(panel.prepare());           // the person prepares something else
+        QCOMPARE(panel.outcomes().size(), std::size_t(1));
+        QCOMPARE(panel.outcomes().back().kind, std::string("declined"));
+        QVERIFY(!panel.keptCandidate().has_value());
+        auto flow = orch::CandidateFlow::open(svc, "main");
+        QVERIFY(flow.ok());
+        QVERIFY(!flow.value().apply(*kept, ws::Actor::user(), "late apply").ok());  // discarded: cannot be applied
+        QCOMPARE(scoreHash(svc), before);
+    }
     void capturedCases() {
         int cases = 0, passed = 0, trips = 0, tripsPassed = 0, realCalls = 0;
         for (const auto& dir : pd::caseFolders(kCases)) {
