@@ -414,7 +414,10 @@ ToolOutcome apply(const Json& a, ToolContext& ctx) {
     auto target = resolveTarget(a, ctx);
     if (!target.ok()) return fail(target.error());
     const mgl::Project base = *target.value().project;
-    const std::string track = a["track"].asString();
+    // MG-3591 (FR-006): a name or "id:<n>"; a shared name is refused, never the first match.
+    const auto trackRef = resolvePlanTrackRef(base.score, base.plan, a["track"].asString());
+    if (!trackRef.ok()) return fail(trackRef.error().code, trackRef.error().message, "/track");
+    const std::string track = trackRef.value();
     int fillBar = 0;  // 1-based MGL bar of the fill (MG-1492)
     if (hasFill) {
         int start = 1;
@@ -643,7 +646,7 @@ void registerRhythmTools(ToolRegistry& r) {
 
     Json in = objectSchema({{"session_id", parse(kSessionIdSchema)}, {"project_id", parse(kProjectIdSchema)},
                             {"candidate_id", parse(kCandidateIdSchema)}, {"base_revision", parse(kRevisionSchema)},
-                            {"track", stringSchema(1, 64, "drum or percussion track name in the plan")},
+                            {"track", laneRefSchema("drum or percussion track name in the plan")},
                             {"strategy", enumSchema(rhythmStrategies(), "registered strategy serving drums or percussion")},
                             {"seed", seedSchema()}, {"section", stringSchema(1, 64, "section to regenerate (or give from_bar/to_bar)")},
                             {"from_bar", intSchema(1, 100000, "first bar to regenerate (1-based, inclusive)")},

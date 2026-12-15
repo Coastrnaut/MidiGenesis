@@ -1266,3 +1266,8 @@ if(TARGET midigenesis)
     set_tests_properties(cli.mgl_drum_feel_flag PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "mgl_drum_feel_flag: OK"
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-3591: `midigenesis export FILE --out OUT.mid --ports N`: the channel plan on the 32-lane song, one port refused with no file,
+# three ports written as OUT-port1..3.mid with the report, usage errors.
+add_test(NAME cli.export_ports COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis> -DDUMP=$<TARGET_FILE:mg_core_tests>
+    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/export_ports" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/export_ports.cmake")
+set_tests_properties(cli.export_ports PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "export_ports: OK")

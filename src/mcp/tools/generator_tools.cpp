@@ -311,7 +311,10 @@ ToolOutcome apply(const Json& a, ToolContext& ctx) {
     auto target = resolveTarget(a, ctx);
     if (!target.ok()) return fail(target.error());
     const mgl::Document& plan = target.value().project->plan;
-    const std::string track = a["track"].asString();
+    // MG-3591 (FR-006): a name or "id:<n>"; a shared name is refused, never the first match.
+    const auto trackRef = resolvePlanTrackRef(target.value().project->score, plan, a["track"].asString());
+    if (!trackRef.ok()) return fail(trackRef.error().code, trackRef.error().message, "/track");
+    const std::string track = trackRef.value();
     // Provenance must name the strategy actually used: refuse regions where a section override selects another engine.
     for (const auto& t : plan.tracks) {
         if (t.name != track) continue;
@@ -469,7 +472,7 @@ void registerGeneratorTools(ToolRegistry& r) {
 
     Json in = objectSchema({{"session_id", parse(kSessionIdSchema)}, {"project_id", parse(kProjectIdSchema)},
                             {"candidate_id", parse(kCandidateIdSchema)}, {"base_revision", parse(kRevisionSchema)},
-                            {"track", stringSchema(1, 64, "track name in the plan")}, {"strategy", strategyIdSchema()},
+                            {"track", laneRefSchema("track name in the plan")}, {"strategy", strategyIdSchema()},
                             {"seed", seedSchema()}, {"section", stringSchema(1, 64, "section to regenerate (or give from_bar/to_bar)")},
                             {"from_bar", intSchema(1, 100000, "first bar to regenerate (1-based, inclusive)")},
                             {"to_bar", intSchema(1, 100000, "last bar to regenerate (1-based, inclusive)")}},

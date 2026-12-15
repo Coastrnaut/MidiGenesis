@@ -3194,6 +3194,36 @@
    "reachable_today": true
   },
   {
+   "id": "action:actionExportPlannedMidi",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Export MIDI file",
+   "purpose": "Write the song as one MIDI file, or one per port, with every lane on a channel that keeps its sound.",
+   "users": [
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "song",
+   "primary": false,
+   "current": "File > Export MIDI file...",
+   "home": {
+    "type": "palette",
+    "target": "-"
+   },
+   "panels_group": null,
+   "routes": [
+    "File > Export MIDI file..."
+   ],
+   "keys": "Alt+F, F",
+   "help": "Write the song as a MIDI file; lanes that cannot share a channel get their own, or another file when you allow it.",
+   "moved_by": "MG-598",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
    "id": "action:actionExportBundle",
    "kind": "action",
    "shells": [

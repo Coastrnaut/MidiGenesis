@@ -1,6 +1,7 @@
 // Chore C39 (lead, 2026-12-07): `mg_ledger repath` and the repin matching shared by the frozen-spec checks (repath.h).
 #include "repath.h"
 
+#include "archive.h"
 #include "clock.h"
 #include "output.h"
 #include "process.h"
@@ -276,17 +277,18 @@ std::string boundedPattern(const std::string& needle) {
 // `to` under the boundary rule; "" when none; nullopt when git could not answer (the caller refuses).
 std::optional<std::string> toInGatedSpecs(const fs::path& root, const Value& led, const std::string& to) {
     std::map<std::string, std::vector<std::string>> specsByRev;
-    const Value* feats = led.isObject() ? led.find("features") : nullptr;
-    if (feats && feats->isArray())
-        for (const Value& f : feats->arr) {
-            const std::string *st = strField(f, "state"), *rev = strField(f, "source_revision"),
-                              *sp = strField(f, "spec_path");
-            if (!st || *st != "pass" || !rev || rev->empty() || !sp || sp->empty() || pathFromUtf8(*sp).is_absolute())
-                continue;
-            if (!std::all_of(rev->begin(), rev->end(), [](char c) { return std::isxdigit(static_cast<unsigned char>(c)); }))
-                continue;  // only commit ids reach the git command line
-            specsByRev[*rev].push_back(*sp + "/");
-        }
+    // owner decision 97: an archived row still guards its gated spec folder, read through its full row at
+    // archived_from (its spec_path); the registration path list is untouched
+    const std::vector<Value> feats = resolvedFeatures(led, root);
+    for (const Value& f : feats) {
+        const std::string *st = strField(f, "state"), *rev = strField(f, "source_revision"),
+                          *sp = strField(f, "spec_path");
+        if (!st || *st != "pass" || !rev || rev->empty() || !sp || sp->empty() || pathFromUtf8(*sp).is_absolute())
+            continue;
+        if (!std::all_of(rev->begin(), rev->end(), [](char c) { return std::isxdigit(static_cast<unsigned char>(c)); }))
+            continue;  // only commit ids reach the git command line
+        specsByRev[*rev].push_back(*sp + "/");
+    }
     {  // revisions not in this clone have no gated blobs here (the frozen checks report them as NO-REVISION)
         std::vector<std::string> revs;
         std::string in;
