@@ -7,6 +7,7 @@
 //   mg_repo_check <subcommand> [--root DIR] [--files FILE] [--self-test] [subcommand arguments]
 // Exit 0 passed, 1 defects or failed self-test cases, 2 usage or input errors.
 #include <algorithm>
+#include <exception>
 #include <iostream>
 #include <string>
 #include <system_error>
@@ -51,7 +52,13 @@ int runSelfTests(const rc::Check* only, const rc::Context& ctx, Shard shard = {}
         if (only && &c != only) continue;
         if (!c.selfTest || !mine(c.name)) continue;
         rc::Cases cases(c.name);
-        c.selfTest(cases, ctx);
+        // An exception escaping a self-test is a failed case with its message, not an abort (0xc0000409 on Windows
+        // with no output); the remaining units still run.
+        try {
+            c.selfTest(cases, ctx);
+        } catch (const std::exception& e) {
+            cases.expect("internal-error", false, e.what());
+        }
         total += cases.total();
         failed += cases.failed();
     }
