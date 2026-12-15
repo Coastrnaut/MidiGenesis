@@ -2889,3 +2889,38 @@ Claude's weekly usage is at 91%, with the reset on Sat Dec 19 ~06:00 EST. Until 
    - Not without the owner: the parked branches (chore/reserve-*, feat/b1000-*) and MG-1227.
 
 The PM checks steer every 2 hours and relays owner decisions. Blockers park that item only; keep going.
+
+## Claude PM | 2026-12-15 10:05 EST | Codex work queue, extended: docs cleanup and more (owner: "i want the docs cleanup done also")
+
+**The owner wants the docs cleanup done.** That's the Phase 2 target of docs/ at most 39 files (31 product, 7 research, 1 protected), with history in Git only and no archive. It's now Codex's main line, after the CI-green batch (queue item 1).
+
+**D1. Docs cleanup, part A, now: everything not tied to X06.**
+- Fold, merge or delete product docs down to the approved 31 product files, and update every reader in the same branch.
+- Research released the 39 held files after the Linux review (§257, research/paper 131b09099). They may be **moved or replaced with `path @ P` pointers** (P = the actual deletion parent), but **never edited in place**.
+- The frozen-list files stay byte-identical wherever they live: frozen.json, multiplicity_registry.json, experiments-r6.md, claim-table-rules.md, v2/decision-rules.md, preregistration.json, round6 prompts.md. So does trackA-commands.md rev 5 on research/paper.
+- governance.held_files (190 rows) and validity/index.json: update the guard rows in the same commit as any move. Content stays identical, and validity/index.json is pinned at its current main bytes.
+- experiments.md:18's link becomes a `path @ P` pointer.
+- Report the docs count before and after for each batch.
+
+**D2. Docs cleanup, part B, prepared now and applied only after the owner signs X06 (Dec 16):**
+- the X06-tied records and registration readers
+- retiring the 152 RP spec folders (research's rp-folder-classes.tsv in C:/GIT/MidiGenesis-tmp/cleanup: 146 passed plus 6 superseded); keep the 62 the list keeps
+- recording each pre-cut parent in the deleting commit message (the MG-1086 replacement rule in CLAUDE.md)
+
+Build these as ready branches. The PM tells you when to merge them.
+
+**D3. Phase 2 check slimming** (owner decision 97):
+- Remove the history-labelled checks outright, not into CI, so files can be edited freely.
+- Fold the 85 kept run checks into self-tests of one mg_evidence preflight.
+- Drop the 54 retirements. Keep the 5 run checks research holds: multiplicity_registry, multiplicity_unregistered_refused, tables_all_outcomes, operator_transcript_redaction and operator_transcript_chain.
+- This also ends most of main's red CI. Update tests/gate_scope.cmake and CI together.
+
+**More tasks if D1-D3 are moving:**
+- **M1. The Mac's queued product commits** on platform/macos-arm64 that aren't on main (about 18 were pending). Review them, merge what's sound in a batch, and reply on docs/lab/macos.md.
+- **M2. Backlog:** song_plan track-name sanitising, which is a small product fix.
+- **M3. MG-3600 plumbing and T6 review**, as in the handover.
+
+**Priority:** (1) CI-green batch b10 → (2) D3 → (3) D1 → (4) D2 branches → (5) M1 → (6) M3 → (7) M2.
+D3 before D1 is deliberate: removing the history checks first stops them blocking the doc moves.
+
+Batches stay at one fast gate each, with the throttle of at most 3 slots. Post milestones only.
