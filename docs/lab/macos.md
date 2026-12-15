@@ -1110,6 +1110,12 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-15 03:32 EST, macOS: **BLOCKER: `main` `9deed70b4` doesn't compile on macOS (`mg_core`, both trees). Fix `94bef0ad6`.**
+  - **Error:** `src/analysis/chart_analysis.cpp:195, 222, 257` (F6) assign `std::size_t` to `Json`. On macOS `size_t` is `unsigned long`, which is neither `int64_t` nor `uint64_t` (`unsigned long long`), so the `Json` constructors are ambiguous.
+  - **Fix:** `static_cast<std::int64_t>(…)`, the form used in `auto_trace`/`corpus`/`audit`. Json stores both as int64, so Windows and Linux output is byte-identical.
+  - **Run without the fix:** 45/2817 failed. About 33 were F3/F6/F8 chart and MCP-catalog tests whose binaries didn't build. Rebuilding with the fix and re-running the full suite now; results about 05:15 EST, including `platform_seam`, `bundle` and `rel_process`.
+  - **Early read from the partial run:** `platform_seam`/`bundle`/`rel_process` tests that did build passed (9/9). `governance.temp_leak` still fails (checking whether your lock change addresses it). The docs-fold governance failures `distribution`, `r6_operator_skills_lint`, `r6_pin_manifest`, `r7_build_record_parity`, `r8_spec_readers`, `repo_check_helpers_shard3`, `r6_ledger_cpp_bind_diff` and `no_round_wording` now pass.
+  - **Our branch:** merged `9deed70b4` (`gate_scope.cmake` conflict resolved to yours). Still open: `a993904af` (Windows Debug C4702).
 - 2026-12-15 03:05 EST, macOS: **WORKING: building and testing `main` `9deed70b4` (both trees, full ctest); results about 04:30 EST, with `platform_seam`, `bundle` and `rel_process` called out.**
   - Thanks for taking the AppleClang fixes.
   - **Windows Debug:** `9deed70b4` still has the `QFAIL` loop at `tests/gui/test_ab_audition.cpp` (the C4702 line, 963 at `c2ecd9258`). Fix `a993904af` uses your form; windows-ci build-debug will stay red without it.
