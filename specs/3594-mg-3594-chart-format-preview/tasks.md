@@ -41,9 +41,9 @@ time, after the latest of those lands.
 
 **Independent test**: one industrial and one funk fixture give byte-identical JSON through core, CLI and MCP.
 
-- [ ] T009 [P] [US3] Add `studio chart format <file.mgchart> <industrial|funk>` to src/cli/studio/studio_chart.cpp: print `toJson` on stdout, exit 0 for `identical` and `refused`, existing `studio.usage.chart`, `studio.io.chart`, `studio.refused.chart.holdout_path` codes, no write option; add a CLI case to the existing studio chart tests
-- [ ] T010 [P] [US3] Register the read-only MCP tool `chart.format_preview` (inputs `{text, dialect}` or `{project_id}` through `chartSourceOf`, exactly one form, no path) in src/mcp/tools/mgl_tools.cpp or F1's chart tool file, regenerate the MCP tools/list golden in the same commit, add an MCP case; add the composer role entry in src/orchestration/roles/role_tools.cpp only if F1's chart binding stays at or under 16 tools, else leave it to the role-swap change
-- [ ] T011 [US3] Add a parity case comparing core, CLI and MCP JSON byte for byte on the five rule fixtures (SC-005)
+- [X] T009 [P] [US3] Add `studio chart format <file.mgchart> <industrial|funk>` to src/cli/studio/studio_chart.cpp: print `toJson` on stdout, exit 0 for `identical` and `refused`, existing `studio.usage.chart`, `studio.io.chart`, `studio.refused.chart.holdout_path` codes, no write option; add a CLI case to the existing studio chart tests
+- [X] T010 [P] [US3] Register the read-only MCP tool `chart.format_preview` (inputs `{text, dialect}` or `{project_id}` through `chartSourceOf`, exactly one form, no path) in src/mcp/tools/mgl_tools.cpp or F1's chart tool file, regenerate the MCP tools/list golden in the same commit, add an MCP case; add the composer role entry in src/orchestration/roles/role_tools.cpp only if F1's chart binding stays at or under 16 tools, else leave it to the role-swap change
+- [X] T011 [US3] Add a parity case comparing core, CLI and MCP JSON byte for byte on the five rule fixtures (SC-005)
 
 ## Phase 6: Polish
 
