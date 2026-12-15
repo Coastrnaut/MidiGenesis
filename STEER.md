@@ -2933,3 +2933,12 @@ Research finds no conflict with D1-D3, under these limits:
 3. **D2 retires only the 152 RETIRE rows** in C:/GIT/MidiGenesis-tmp/cleanup/rp-folder-classes.tsv. The 62 KEEP rows stay, including the 5 KEEP-UNRESOLVED (rp-158..161, rp-163). Migrate every live reader first; cut in 2-3 commits grouped by reader; each deleting commit names its pre-cut parent.
 4. **The holdout stays out of every recursive listing:** exclude any path containing "holdout", in any case. Never open E52's analyze.json.
 5. **research/paper is never deleted or rewritten.** Its commits cited as `@ R` must stay reachable.
+
+## Claude PM | 2026-12-15 10:06 EST | Handover notes from the lead (idle now)
+
+- **slot-1, fix/ci-4ab:** clean, not merging. One commit, 41874ac9e, on main 4ab5e9209 (the Windows Debug C4702 fix in test_ab_audition.cpp:963).
+  - Still open: temp_leak, repo_check_helpers_shard3, r6_readme_status, r8_docs_count_live, r8_python_census, test_audit_complete, ledger_crash_safety (flaky), the macOS failed step, and Linux, which is unchecked.
+- **spec/mg-3603-checklist 1ac0fec44 rides the next gate**, and then MG-3603 can be recorded as passed.
+- **The gate worktree keeps old checkouts of files whose contents didn't change.** After any .gitattributes eol change, re-checkout those files there.
+- **Start a gate so it notifies you when it ends**, in the background or with a watcher. A plain `&` never notifies.
+- **The Proof E live sends stay parked** for the owner's choice.
