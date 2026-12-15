@@ -107,6 +107,7 @@ tests/fixtures/workspace/*.md	data	read by tests/repo_check/batches/r6-293.cmake
 tests/fixtures/x1_census/hashes_v1.tsv	data	read by tests/cmake/x1_census.cmake
 tests/fixtures/x1_census/hashes_v2.tsv	data	read by tests/regression/CMakeLists.txt
 tests/fixtures/x8_census/contour_wave_v1.tsv	data	read by tests/regression/CMakeLists.txt
+tests/governance/frozen/frozen-paths.tsv	data	read by cmake/frozen_paths.cmake
 tests/governance/gate_core_step/**/*.txt	data	read by tests/governance/gate_core_step/dropped_list.cmake
 tests/governance/portability/**/*.txt	data	read by tests/governance/portability/experiment_scripts_test.cmake
 tests/governance/portability/equivalence_report/planted/*.md	data	read by tests/governance/portability/equivalence_report_test.cmake
