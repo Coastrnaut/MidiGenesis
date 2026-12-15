@@ -300,7 +300,7 @@ CatalogInfo checkCatalog() {
 CatalogInfo formatCatalog() {
     CatalogInfo c;
     c.params = schemaOf(R"json({"type": "object", "additionalProperties": false, "properties": {
-        "args": {"type": "array", "minItems": 1, "maxItems": 2, "items": {"type": "string", "minLength": 1, "maxLength": 4096}, "description": "the MG Chart text file and its dialect (industrial or funk); without the dialect is studio.usage.chart"}}})json");
+        "args": {"type": "array", "minItems": 1, "maxItems": 2, "items": {"type": "string", "minLength": 1, "maxLength": 4096}, "description": "two words: the MG Chart text file, then its dialect (industrial or funk); the one-word form without the dialect is accepted by the schema and refused as studio.usage.chart (exit 2)"}}})json");
     c.output = schemaOf(R"json({"type": "object", "required": ["schema", "rules", "dialect", "verdict", "source_sha256", "formatted_sha256", "changes", "diff", "diagnostics", "refusals"], "properties": {
         "schema": {"type": "string", "enum": ["mg.chart.format/1"]}, "rules": {"type": "string"}, "dialect": {"type": "string", "enum": ["industrial", "funk"]},
         "verdict": {"type": "string", "enum": ["identical", "refused"]}, "source_sha256": {"type": "string"}, "formatted_sha256": {"type": "string"},

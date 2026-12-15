@@ -19224,7 +19224,7 @@ Parameter schema:
   "additionalProperties": false,
   "properties": {
     "args": {
-      "description": "the MG Chart text file and its dialect (industrial or funk); without the dialect is studio.usage.chart",
+      "description": "two words: the MG Chart text file, then its dialect (industrial or funk); the one-word form without the dialect is accepted by the schema and refused as studio.usage.chart (exit 2)",
       "items": {
         "maxLength": 4096,
         "minLength": 1,
