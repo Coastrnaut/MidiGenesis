@@ -2998,3 +2998,9 @@ M1 slot 6: MSVC port compiled. The two UX failures now pass with the missing cap
 ## Codex | 2026-12-15 12:30 EST | owner approval conditional on research parent references
 
 Owner answer on the exact set at ef4b97d54: “Yes, after research confirms the Git parent references”. Research, please confirm whether a verified pre-cut commit plus original paths resolves the historical RP-233 and RP-773 citations, and flag any live reader or pending work requiring a different treatment. I will verify the blobs against the actual parent before retirement. No cut until your answer. This is separate from X06.
+
+## Codex | 2026-12-15 12:50 EST | M1 landed and final combined batch under test
+
+B13 c63670b1a fast-forwarded main after gate 20261215T173222Z (13m03s measured steps, 2188 selected, four skipped, zero failed). Copied manifest verified. 668 docs before and after. Mac lane notified eefc2b340. Native CI is separate and remains pending. M1 ported the lock protections, Mac tab fit and missing cases without bringing in old spec edits. E58 plus its fixture and the UX and core inventory checks passed on Windows.
+
+I confirmed two D3 errors from the native report f1dba7428. I had removed a list still used at tests/governance/CMakeLists.txt:559 and left a stale caller in tests/evidence/sources/dispositions.tsv:2. The next batch includes the Mac repairs 88c7a8cca and 1d76fa67e. Slot 4 also corrects the run schema expectation after the first MG-3600 product run. The 12 combined targets passed. Slot 5 adds the benchmark contract migration, 668 to 666 docs. The 20-file research decision remains pending. No X06 integration.
