@@ -17,10 +17,10 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 
 | Group | Purpose | Panels |
 |---|---|---|
-| Create and AI composer | Brief, plan, run and advanced creation tools. | MGL plan, Generators, AI composer, Composer session, Compose with AI steps, Brief, Templates, Prompt history, Plan card, Plan editor, Region instructions, Inline correction, Run policy, Run controls, Next step, Offline fallback, AI verbs |
+| Create and AI composer | Brief, plan, run and advanced creation tools. | MGL plan, Generators, AI composer, Composer session, Compose with AI steps, Brief, Templates, Prompt history, Plan card, Plan editor, Region instructions, Inline correction, Run policy, Run controls, Next step, Offline fallback, AI verbs, Kept candidates |
 | Edit | Note, chord and track editing panels. | Tracks, Chords, Context inspector, Region locks |
 | Arrange and sound | Sections, tracks, lanes, instruments and mixing. | Sound (instrument preview), Instrument browser, Track mixer, Energy curve, Harmony lane, Motif lane, Section inspector, Track manager, Arrangement templates |
-| Review and compare | Proposals, candidates, quality and alternatives. | Quality, Alternatives (Variations), Evaluation, Compare candidates, Composer workbench, Approvals, Proposal details, Variant generation, Kept candidates, Candidates, Differences, Side by side, A/B listening, Metric comparison, Candidate notes, Preferences, Revision requests, Ranking, Timeline comparison |
+| Review and compare | Proposals, candidates, quality and alternatives. | Quality, Alternatives (Variations), Evaluation, Compare candidates, Composer workbench, Approvals, Proposal details, Variant generation, Candidates, Differences, Side by side, A/B listening, Metric comparison, Candidate notes, Preferences, Revision requests, Ranking, Timeline comparison |
 | AI roles | What each AI role is doing and did. | Roles, Role catalogue, Task cards, Progress map, Filters, Role settings, Review coverage, Queue, Findings, Hand-offs, Conflicts, Results, Stage history, AI work overlay |
 | AI setup and cost | Providers, consent, budgets and cost. | AI providers, AI setup (Models), Provider studio, Cost and tokens |
 | Song, files and history | Library, backups and versions. | Library |
@@ -32,10 +32,10 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 |---|---|
 | Command palette only | 14 |
 | In Arrange:  | 14 |
-| In Create:  | 21 |
+| In Create:  | 22 |
 | In Edit:  | 12 |
 | In Header:  | 61 |
-| In Review:  | 42 |
+| In Review:  | 41 |
 | In Start:  | 20 |
 | Panels > AI roles | 6 |
 | Panels > Create and AI composer | 3 |
@@ -128,7 +128,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Offline fallback (`tab:dockComposer/offline_fallback`) | Continue failed provider work offline, chosen by the person. | new_user, composer | sometimes | create | yes | AI composer > Offline fallback | In Create: fallback notice | Create and AI composer | Shown on the Create page when needed | MG-590 | When the AI cannot continue, you can carry on offline. The studio says so; it never switches by itself. |
 | Cost and tokens (`tab:dockComposer/cost_tokens`) | Read-only cost and token totals of the song's provider ledger. | composer, reviewer | sometimes | ai_setup | no | AI composer > Cost and tokens | In Header: activity | AI setup and cost | Click the task status in the header | MG-595 | What AI requests for this song have used: tokens and cost against your limits. |
 | AI verbs (`tab:dockComposer/ai_verbs`) | Ask about, edit part of, change or create a song with the chosen AI; the person sees what is sent and applies every result. | new_user, composer | every session | create | yes | AI composer > AI verbs | In Create: ai verbs | Create and AI composer | Prepare send, then Send; Apply or Cancel the result | MG-596 | Write one sentence, choose what the AI should do and which bars, check the text that will be sent, then send it once. Nothing changes until you apply the result. |
-| Kept candidates (`tab:dockComposer/kept_candidates`) | Every kept candidate of the song with its source and state; apply after seeing the changes, discard, or undo an applied one. | new_user, composer, reviewer | sometimes | review | yes | AI composer > Kept candidates | In Review: candidates | Review and compare | Select a row, then Apply, Discard or Undo apply | MG-596 | Results from the AI and tools wait here. Apply shows what changes first; Undo apply returns the song to the version before. |
+| Kept candidates (`tab:dockComposer/kept_candidates`) | Every kept candidate of the song with its source and state; apply after seeing the changes, discard, or undo an applied one. | new_user, composer, reviewer | sometimes | create | yes | AI composer > Kept candidates | In Create: ai verbs | Create and AI composer | Select a row, then Apply, Discard or Undo apply | MG-596 | Results from the AI and tools wait here. Apply shows what changes first; Undo apply returns the song to the version before. |
 | Candidates (`tab:dockCompare/browser`) | List stored candidates with their base version. | composer, reviewer | sometimes | review | yes | Compare candidates > Candidates | In Review: compare | Review and compare | Ctrl+4, then Compare | MG-600 | Stored candidates of this song. Pick one to compare it with the version it started from. |
 | Differences (`tab:dockCompare/diff`) | Notes added, removed and changed by a candidate. | composer, reviewer | sometimes | review | no | Compare candidates > Differences | In Review: compare | Review and compare | Ctrl+4, then Compare | MG-600 | Exactly which notes a candidate adds, removes or changes. |
 | Side by side (`tab:dockCompare/side_by_side`) | Base and candidate piano rolls side by side. | composer, reviewer | sometimes | review | no | Compare candidates > Side by side | In Review: compare | Review and compare | Ctrl+4, then Compare | MG-600 | The song and the candidate in two rolls, scrolled together. |

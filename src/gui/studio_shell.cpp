@@ -1033,18 +1033,28 @@ void StudioShell::consolidateDocks() {
         // write is the person's Apply. The backend is the one chosen in the AI settings (none: nothing can be sent).
         addTab(host(tr("the AI verbs"),
                     [this](ComposerServices& s, QWidget* p) -> QWidget* {
-                        auto* verbs = new AiVerbPanel(s.song, "main", p);
+                        // A scroll area keeps the dock's minimum width small at large text sizes (the edit views keep
+                        // their room, test_access_task_paths layoutCells).
+                        auto* scroll = new QScrollArea(p);
+                        scroll->setWidgetResizable(true);
+                        scroll->setFrameShape(QFrame::NoFrame);
+                        auto* verbs = new AiVerbPanel(s.song, "main", scroll);
                         connect(verbs, &AiVerbPanel::songChanged, this, [this] { followStoredSong(); });
                         connect(verbs, &AiVerbPanel::createApplied, this, [this] { followStoredSong(); });
                         connect(verbs, &AiVerbPanel::barRequested, this, [this](int bar) { (void)w_->goToBar(bar); });
-                        return verbs;
+                        scroll->setWidget(verbs);
+                        return scroll;
                     }),
                "ai_verbs", tr("AI verbs"));
         addTab(host(tr("the kept candidates"),
                     [this](ComposerServices& s, QWidget* p) -> QWidget* {
-                        auto* kept = new CandidateFlowPanel(s.song, "main", p);
+                        auto* scroll = new QScrollArea(p);
+                        scroll->setWidgetResizable(true);
+                        scroll->setFrameShape(QFrame::NoFrame);
+                        auto* kept = new CandidateFlowPanel(s.song, "main", scroll);
                         connect(kept, &CandidateFlowPanel::songChanged, this, [this] { followStoredSong(); });
-                        return kept;
+                        scroll->setWidget(kept);
+                        return scroll;
                     }),
                "kept_candidates", tr("Kept candidates"));
         addTab(host(tr("inline corrections"), [](ComposerServices& s, QWidget* p) -> QWidget* { return new InlineCorrectionPanel(s.song, p); }),

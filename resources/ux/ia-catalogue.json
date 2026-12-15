@@ -1906,14 +1906,14 @@
     "reviewer"
    ],
    "frequency": "sometimes",
-   "task": "review",
+   "task": "create",
    "primary": true,
    "current": "AI composer > Kept candidates",
    "home": {
     "type": "contextual",
-    "target": "review/candidates"
+    "target": "create/ai verbs"
    },
-   "panels_group": "review_compare",
+   "panels_group": "create_ai",
    "routes": [],
    "keys": "Select a row, then Apply, Discard or Undo apply",
    "help": "Results from the AI and tools wait here. Apply shows what changes first; Undo apply returns the song to the version before.",
