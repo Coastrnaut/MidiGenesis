@@ -5,15 +5,22 @@
     "score_hash_before": "base",
     "versions_added": 0
   },
-  "expected_outcome": "ai.verb.context_mismatch",
-  "fixture": "tests/fixtures/chart/funk-002.mgchart",
+  "expected_outcome": "regen.outside_scope",
+  "fixture": "tests/fixtures/ai_verbs/industrial-small.mgchart",
   "id": "s-06",
   "kind": "other",
-  "selection": null,
-  "sentence": "make the bass busier in this section",
-  "status": "waits for MG-3589/3590 (slot-3): selection, reply.txt and expected_request.txt are written from the merged verb layer",
-  "steps": {
-    "scope": "first chorus, BASS"
+  "selection": {
+    "begin_bar": 5,
+    "end_bar": 7,
+    "lanes": [
+      "KICK",
+      "SNARE",
+      "HATS"
+    ],
+    "occurrence": "s2"
   },
+  "sentence": "make the drums half-time here",
+  "status": "captured: request bytes in expected_request.txt, reply in reply.txt (from the MG-3589 synthetic replies; no real call)",
+  "steps": null,
   "verb": "section_edit"
 }

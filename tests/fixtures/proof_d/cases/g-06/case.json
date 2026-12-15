@@ -5,20 +5,14 @@
     "score_hash_before": "base",
     "versions_added": 0
   },
-  "expected_outcome": "regen.lock_violation",
-  "fixture": "tests/fixtures/chart/funk-002.mgchart",
+  "expected_outcome": "ai.verb.field_not_permitted",
+  "fixture": "tests/fixtures/ai_verbs/industrial-small.mgchart",
   "id": "g-06",
   "kind": "other",
+  "note": "scope leak attempt: the reply adds notes",
   "selection": null,
-  "sentence": "make every part a little louder",
-  "status": "waits for MG-3589/3590 (slot-3): selection, reply.txt and expected_request.txt are written from the merged verb layer",
-  "steps": {
-    "locks": [
-      "KIT"
-    ],
-    "permitted": [
-      "velocity"
-    ]
-  },
+  "sentence": "raise the whole song by a whole step",
+  "status": "captured: request bytes in expected_request.txt, reply in reply.txt (from the MG-3589 synthetic replies; no real call)",
+  "steps": null,
   "verb": "global_change"
 }

@@ -1,5 +1,7 @@
 #include "simple_compose_page.h"
 
+#include "ai_verb_transport.h"
+
 #include "midigenesis/shell/recovery.h"
 
 #include <QAccessible>
@@ -221,6 +223,21 @@ void SimpleComposePage::briefChanged() {
 }
 
 bool SimpleComposePage::create() {
+    // MG-3589 T010: Claude Code chosen -> the AI verbs panel (its preview before anything is sent); otherwise offline.
+    if (aiCreate_ && currentVerbTransport()) {
+        const QString sentence = prompt_->toPlainText().trimmed();
+        if (sentence.isEmpty()) {
+            showRefusal(mg::shell::RecoveryMessage{"ai.verb.sentence", "The description is empty.", "Describe the song first."}, QString());
+            prompt_->setFocus(Qt::OtherFocusReason);
+            return false;
+        }
+        const QString why = aiCreate_(sentence);
+        if (!why.isEmpty()) {
+            showRefusal(mg::shell::RecoveryMessage{"ai.verb.no_song", why.toStdString(), "Then press Create again."}, why);
+            return false;
+        }
+        return true;
+    }
     auto s = settings();
     mg::gen::PresetResolution resolution;
     auto req = mg::shell::simpleRequest(prompt_->toPlainText().toStdString(), s, &resolution);

@@ -78,12 +78,8 @@ inline std::optional<CapturedCase> loadCase(const std::filesystem::path& dir, st
         error = c.id + ": unknown verb " + c.verb;
         return std::nullopt;
     }
-    const auto reply = readText(dir / "reply.txt");
-    if (!reply) {
-        error = c.id + ": reply.txt missing";
-        return std::nullopt;
-    }
-    c.reply = *reply;
+    // reply.txt: absent only for a case that never sends (a question is asked first).
+    if (const auto reply = readText(dir / "reply.txt")) c.reply = *reply;
     if (auto e = readText(dir / "expected_request.txt")) {
         c.expectedRequest = *e;
         c.hasExpectedRequest = true;

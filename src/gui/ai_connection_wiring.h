@@ -63,7 +63,8 @@ public:
     // provider settings file (claude-cli/cli-route.json; the per-user app data folder when that is empty) and the proof
     // budget in the same folder. Opt-in; announced in the status when chosen and found. Tests may set their own.
     std::shared_ptr<qt::CliStudioRoute> cliRoute();
-    void setCliRoute(std::shared_ptr<qt::CliStudioRoute> r) { cliRoute_ = std::move(r); }
+    // Also installs the verb panel's backend over this route (MG-3589 T016 join).
+    void setCliRoute(std::shared_ptr<qt::CliStudioRoute> r);
     // Announces the route in the status when it is chosen and its program is known; returns the announcement.
     QString announceCliRoute();
 

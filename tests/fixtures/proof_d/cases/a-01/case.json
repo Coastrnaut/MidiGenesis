@@ -6,12 +6,14 @@
     "versions_added": 0
   },
   "expected_outcome": "answered",
-  "fixture": "tests/fixtures/chart/funk-002.mgchart",
+  "fixture": "tests/fixtures/ai_verbs/industrial-small.mgchart",
   "id": "a-01",
   "kind": "success",
-  "selection": null,
-  "sentence": "why does the second chorus feel stronger than the first?",
-  "status": "waits for MG-3589/3590 (slot-3): selection, reply.txt and expected_request.txt are written from the merged verb layer",
+  "selection": {
+    "occurrence": "s4"
+  },
+  "sentence": "why does the second chorus feel weaker than the verse?",
+  "status": "captured: request bytes in expected_request.txt, reply in reply.txt (from the MG-3589 synthetic replies; no real call)",
   "steps": null,
   "verb": "ask"
 }

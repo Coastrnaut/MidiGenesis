@@ -37,6 +37,12 @@ public:
     virtual void cancel() = 0;  // from the GUI thread while send() runs
     // FR-014: the outcome of the verb with the call record id (the route writes it beside its call record).
     virtual void recordOutcome(const ai::verbs::VerbOutcome& outcome) { (void)outcome; }
+    // The song the next send is for (the panel names it before each send; the MG-3588 route keeps consent and records
+    // per project). projectDir empty: the transport's own default folder for that project.
+    virtual void setProject(const std::string& projectId, const QString& projectDir) {
+        (void)projectId;
+        (void)projectDir;
+    }
 };
 
 // Any ai::ModelProvider as a transport: the request text is the one user turn; the response's request id is the call

@@ -6,19 +6,16 @@
     "versions_added": 0
   },
   "expected_outcome": "question.conflicting_control",
-  "fixture": "tests/fixtures/chart/funk-002.mgchart",
+  "fixture": "tests/fixtures/ai_verbs/industrial-small.mgchart",
   "id": "g-03",
   "kind": "ambiguity",
   "selection": null,
-  "sentence": "take the whole song up to 120 BPM",
-  "status": "waits for MG-3589/3590 (slot-3): selection, reply.txt and expected_request.txt are written from the merged verb layer",
+  "sentence": "take the whole song up to 140 BPM",
+  "status": "captured: request bytes in expected_request.txt, reply in reply.txt (from the MG-3589 synthetic replies; no real call)",
   "steps": {
     "controls": {
-      "tempo": 110
-    },
-    "permitted": [
-      "timing"
-    ]
+      "tempo": 120
+    }
   },
   "verb": "global_change"
 }

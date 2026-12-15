@@ -6,17 +6,25 @@
     "versions_added": 0
   },
   "expected_outcome": "regen.lock_violation",
-  "fixture": "tests/fixtures/chart/funk-002.mgchart",
+  "fixture": "tests/fixtures/ai_verbs/industrial-small.mgchart",
   "id": "s-02",
   "kind": "refusal",
-  "selection": null,
-  "sentence": "make the drums and bass hit together here",
-  "status": "waits for MG-3589/3590 (slot-3): selection, reply.txt and expected_request.txt are written from the merged verb layer",
+  "selection": {
+    "begin_bar": 5,
+    "end_bar": 9,
+    "lanes": [
+      "KICK",
+      "SNARE",
+      "HATS"
+    ],
+    "occurrence": "s2"
+  },
+  "sentence": "make the drums half-time here",
+  "status": "captured: request bytes in expected_request.txt, reply in reply.txt (from the MG-3589 synthetic replies; no real call)",
   "steps": {
     "locks": [
-      "BASS notes in bar 1 of the scope"
-    ],
-    "scope": "first chorus, BASS"
+      "02 Snare"
+    ]
   },
   "verb": "section_edit"
 }

@@ -1031,7 +1031,7 @@ void StudioShell::consolidateDocks() {
                "proposal", tr("Proposal"));
         // MG-3589/MG-3590: the AI verbs over the song's chart and the kept candidates they and other tools leave; every
         // write is the person's Apply. The backend is the one chosen in the AI settings (none: nothing can be sent).
-        addTab(host(tr("the AI verbs"),
+        auto* verbsHost = host(tr("the AI verbs"),
                     [this](ComposerServices& s, QWidget* p) -> QWidget* {
                         // A scroll area keeps the dock's minimum width small at large text sizes (the edit views keep
                         // their room, test_access_task_paths layoutCells).
@@ -1044,8 +1044,23 @@ void StudioShell::consolidateDocks() {
                         connect(verbs, &AiVerbPanel::barRequested, this, [this](int bar) { (void)w_->goToBar(bar); });
                         scroll->setWidget(verbs);
                         return scroll;
-                    }),
-               "ai_verbs", tr("AI verbs"));
+                    });
+        addTab(verbsHost, "ai_verbs", tr("AI verbs"));
+        // MG-3589 T010: with Claude Code as the chosen AI, Create on the simple page goes to the AI verbs panel (Create
+        // verb, the typed description as the sentence, prepared for its preview); the local path is unchanged.
+        if (composePage_) {
+            composePage_->setAiCreateHandler([this, composer, verbsHost](const QString& sentence) -> QString {
+                QWidget* host = verbsHost->ensurePanel();
+                auto* verbs = host ? host->findChild<AiVerbPanel*>() : nullptr;
+                if (!verbs) return tr("Open or start a song first: the AI verbs need a song workspace.");
+                if (auto* dock = qobject_cast<QDockWidget*>(composer->parentWidget() ? composer->parentWidget()->parentWidget() : nullptr)) dock->show();
+                composer->setCurrentWidget(verbsHost);
+                verbs->setVerb(ai::verbs::Verb::Create);
+                verbs->setSentence(sentence);
+                (void)verbs->prepare();
+                return QString();
+            });
+        }
         addTab(host(tr("the kept candidates"),
                     [this](ComposerServices& s, QWidget* p) -> QWidget* {
                         auto* scroll = new QScrollArea(p);

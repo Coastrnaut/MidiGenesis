@@ -1582,3 +1582,11 @@ target_link_libraries(ai_verbs_check PRIVATE mg_core)
 mg_apply_flags(ai_verbs_check)
 add_test(NAME core.ai_verbs COMMAND mg_core_tests ai_verbs_check "${MG_FIXTURE_DIR}/ai_verbs")
 set_tests_properties(core.ai_verbs PROPERTIES PASS_REGULAR_EXPRESSION "ai_verbs_check: OK" TIMEOUT 300)
+
+# MG-3592 T009: the 24 captured proof D cases and the round trips on the Qt-free verb layer and candidate flow (no program
+# start, no network; the GUI half is test_proof_d_cases).
+mg_test_program(mg_core_tests proof_d_cases_check core_standalone/proof_d_cases_check.cpp)
+target_link_libraries(proof_d_cases_check PRIVATE mg_core)
+mg_apply_flags(proof_d_cases_check)
+add_test(NAME core.proof_d_cases COMMAND mg_core_tests proof_d_cases_check "${MG_FIXTURE_DIR}/proof_d/cases" "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.proof_d_cases PROPERTIES PASS_REGULAR_EXPRESSION "proof_d_cases_check: OK" TIMEOUT 300)

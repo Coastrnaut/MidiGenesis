@@ -6,12 +6,14 @@
     "versions_added": 0
   },
   "expected_outcome": "cancelled",
-  "fixture": "tests/fixtures/chart/funk-002.mgchart",
+  "fixture": "tests/fixtures/ai_verbs/industrial-small.mgchart",
   "id": "a-04",
   "kind": "cancel",
-  "selection": null,
+  "selection": {
+    "occurrence": "s2"
+  },
   "sentence": "which bars carry the main hook?",
-  "status": "waits for MG-3589/3590 (slot-3): selection, reply.txt and expected_request.txt are written from the merged verb layer",
+  "status": "captured: request bytes in expected_request.txt, reply in reply.txt (from the MG-3589 synthetic replies; no real call)",
   "steps": {
     "cancel_at": "sending"
   },

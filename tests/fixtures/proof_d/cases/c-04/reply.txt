@@ -1,0 +1,17 @@
+Here is the song.
+BEGIN CHART
+SONG "Iron Sentence"
+TEMPO 140
+METRE 4/4
+KEY E F# G A B C D
+PAT chug GTL
+G X.X. X.X. X.X. X.X. : E2
+PAT drv KIT
+kick  X... X... X... X...
+snare .... X... .... X...
+SECTION "Intro" bars=2
+1-2 chug, drv
+SECTION "Bridge" bars=2
+1-2 drv
+END OF SONG
+END CHART

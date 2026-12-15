@@ -6,15 +6,17 @@
     "versions_added": 0
   },
   "expected_outcome": "answered",
-  "fixture": "tests/fixtures/chart/funk-002.mgchart",
+  "fixture": "tests/fixtures/ai_verbs/industrial-small.mgchart",
   "id": "a-06",
   "kind": "other",
-  "selection": null,
-  "sentence": "what does the locked drum lane play in the bridge?",
-  "status": "waits for MG-3589/3590 (slot-3): selection, reply.txt and expected_request.txt are written from the merged verb layer",
+  "selection": {
+    "occurrence": "s4"
+  },
+  "sentence": "what does the locked snare lane play in the second chorus?",
+  "status": "captured: request bytes in expected_request.txt, reply in reply.txt (from the MG-3589 synthetic replies; no real call)",
   "steps": {
     "locks": [
-      "KIT"
+      "02 Snare"
     ]
   },
   "verb": "ask"

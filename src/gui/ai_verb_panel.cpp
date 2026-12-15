@@ -392,6 +392,7 @@ bool AiVerbPanel::confirmSend() {
     if (!request_ || !transport_ || busy() || check_) return false;
     auto t = transport_;
     const v::VerbRequest req = *request_;
+    if (song_) t->setProject(song_->info().id.str(), QString());  // MG-3588: consent and records are per project
     setStatus(tr("Sending once to %1...").arg(transport_->label()));
     watcher_->setFuture(QtConcurrent::run([t, req] { return t->send(req); }));
     updateHeader();

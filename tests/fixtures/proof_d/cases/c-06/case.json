@@ -1,8 +1,8 @@
 {
   "expected_delta": {
     "candidates_added": 0,
-    "score_hash_after": "",
-    "score_hash_before": "",
+    "score_hash_after": "base",
+    "score_hash_before": "base",
     "versions_added": 0
   },
   "expected_outcome": "diagnostics",
@@ -11,7 +11,7 @@
   "kind": "other",
   "selection": null,
   "sentence": "an industrial song with a half-time bridge",
-  "status": "waits for MG-3589/3590 (slot-3): selection, reply.txt and expected_request.txt are written from the merged verb layer",
+  "status": "captured: request bytes in expected_request.txt, reply in reply.txt (from the MG-3589 synthetic replies; no real call)",
   "steps": null,
   "verb": "create"
 }
