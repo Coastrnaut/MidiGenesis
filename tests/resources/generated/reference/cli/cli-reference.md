@@ -1355,11 +1355,11 @@ stage one pattern or section block patch of the song's kept MG Chart source as a
 
 ### studio chart repair
 
-repair the chart check errors of the song's kept MG Chart source over captured replies only (no provider): at most 2 attempts, one block per reply, the last valid candidate kept; never applies
+repair the chart check errors of the song's kept MG Chart source, or revise named blocks (--revise, --block), over captured replies only (no provider): at most 2 attempts, one byte budget per run, every send recorded before it goes and an open send closed only by --close-uncertain; the last valid candidate kept; never applies
 
 - Side effect: propose
 - Needs: song folder, base revision optional
-- Answer fields: `attempts`, `candidate`, `errors`, `outcome`, `refusals`, `schema`
+- Answer fields: `attempts`, `budget`, `candidate`, `closed`, `errors`, `kind`, `outcome`, `refusals`, `run`, `schema`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 7 refused
 
 ### studio chart check-corpus
