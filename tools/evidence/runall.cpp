@@ -304,8 +304,11 @@ mg::Json runAll(const RunAllOptions& a, const mg::Json& reg, std::vector<std::st
         o.profile = a.profile;
         o.spendJournal = a.spendJournal;
         o.legacy = !a.revision && !a.profile;
-        if (const auto r = sharedRunChecks(a.root, o))
-            throw EvidenceError(kExitRefused, "evidence.refused." + r->code, "refused: " + r->reason);
+        std::vector<std::string> notes;
+        const auto r = sharedRunChecks(a.root, o, &notes);
+        for (const auto& n : notes) std::fprintf(stderr, "mg_evidence run-all: note: %s\n", n.c_str());
+        std::fflush(stderr);
+        if (r) throw EvidenceError(kExitRefused, "evidence.refused." + r->code, "refused: " + r->reason);
     }
     fs::path out;
     if (a.resume) {

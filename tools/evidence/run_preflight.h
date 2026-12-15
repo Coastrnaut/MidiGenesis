@@ -18,7 +18,9 @@
 // Refusal codes: not_registered, waiver_not_accepted, revision_missing, revision_unknown, revision_conflict,
 // stale_build, changed_input, profile_invalid, profile_entry, credential_in_profile, sealed_boundary, input_changed,
 // cap_missing, over_cap, wrong_key, arm_mixed, method_not_validated, allowance_inherited, lineage_broken,
-// journal_missing, journal_damaged, run_dir_not_empty, spend_journal_unreadable, uncertain_dispatch.
+// journal_missing, journal_damaged, run_dir_not_empty, spend_journal_unreadable, uncertain_dispatch, profile_required
+// (a record declaring run_profile_kind rerun400 or jan1 without --profile, or a spend journal in the form without
+// --revision and --profile).
 // The preflight reads only; it starts git (never a provider), writes nothing in the repository or the run folder, and
 // authorizes no spend.
 #pragma once
@@ -29,6 +31,7 @@
 
 #include <optional>
 #include <string>
+#include <vector>
 
 namespace mgevidence {
 
@@ -44,7 +47,10 @@ struct RunPreflightOptions {
     std::optional<fs::path> spendJournal; // the lane's budget journal (mg.budget_journal/1); paid profiles need it
     std::optional<fs::path> cell, previousCell;  // retry: the new and the previous attempt (mg.evidence.lane_cell/1)
     // The MG-769 form of `run` and `run-all` without --revision or --profile: the record is bound to HEAD only when
-    // its source_commit is an ancestor of HEAD, and a passing check adds no step (their records stay byte-identical).
+    // its source_commit is HEAD or an ancestor of HEAD, and a passing check adds no step (their records stay
+    // byte-identical). Otherwise (a sibling branch, an unknown commit) it stays unbound and the report's "notes" carry
+    // the stable line "revision_unbound: ...", which run and run-all print on stderr, so it is never silent (lead
+    // decision 2026-12-14, option 1, reversible).
     bool legacy = false;
 };
 
@@ -53,10 +59,11 @@ struct RunPreflightOptions {
 Preflight runSharedPreflight(const fs::path& root, const RunPreflightOptions& o);
 
 // The entry-independent part (waiver .. dispatch) for `run-all`, whose entries each run `run` with the whole check:
-// nullopt or {code, reason} ("code: detail"). Steps are not reported.
+// nullopt or {code, reason} ("code: detail"). Steps are not reported; notes (revision_unbound) go to *notes.
 struct RunRefusal {
     std::string code, reason;
 };
-std::optional<RunRefusal> sharedRunChecks(const fs::path& root, const RunPreflightOptions& o);
+std::optional<RunRefusal> sharedRunChecks(const fs::path& root, const RunPreflightOptions& o,
+                                          std::vector<std::string>* notes = nullptr);
 
 }  // namespace mgevidence

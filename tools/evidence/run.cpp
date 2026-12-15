@@ -434,6 +434,11 @@ Outcome runEntryCommand(const Args& a) {
     if (auto v = a.value("spend-journal"); v && !v->empty()) rpo.spendJournal = resolvePath(pathFromUtf8(*v));
     rpo.legacy = !rpo.revision && !rpo.profile;
     const Preflight pf = runSharedPreflight(root, rpo);
+    for (const auto& n : pf.report["notes"].asArray()) {
+        const std::string line = "mg_evidence run: note: " + n.asString() + "\n";
+        std::fwrite(line.data(), 1, line.size(), stderr);
+        std::fflush(stderr);
+    }
     mg::Json checks = mg::Json::array();
     for (const auto& st : pf.report["steps"].asArray()) {
         checks.push(st);

@@ -55,6 +55,7 @@ bool inList(const std::string& s, const char* const (&list)[N]) {
 struct Ctx {
     mg::Json steps = mg::Json::array();
     bool legacy = false;
+    std::vector<std::string> notes;  // stable lines the caller prints (never silent): revision_unbound
     void add(const std::string& name, const std::string& status, const std::string& detail) {
         mg::Json s = mg::Json::object();
         s["step"] = mg::Json(name);
@@ -132,7 +133,14 @@ std::optional<RunRefusal> bindRevision(Ctx& c, const fs::path& root, const mg::J
     } else {
         // the MG-769 form: bound only when the record's commit is in HEAD's history (planted roots hold none; an object
         // merely present, e.g. through an alternate object store, is not history). The explicit form above binds always.
-        if (src.empty() || runGit(root, {"merge-base", "--is-ancestor", src, "HEAD"}).rc != 0) return std::nullopt;
+        // A record whose commit is not in HEAD's history (a sibling branch, an unknown commit) stays unbound, and the
+        // run says so with the stable line "revision_unbound: ..." (lead decision 2026-12-14, option 1, reversible).
+        if (src.empty() || runGit(root, {"merge-base", "--is-ancestor", src, "HEAD"}).rc != 0) {
+            c.notes.push_back("revision_unbound: the evidence-build record's commit " + (src.empty() ? std::string("(none)") : src) +
+                              " is not HEAD or in HEAD's history; the form without --revision or --profile leaves it unbound "
+                              "(name --revision or --profile to bind it)");
+            return std::nullopt;
+        }
         target = src;
     }
     const auto head = gitOut(root, {"rev-parse", "HEAD"});
@@ -352,6 +360,18 @@ std::optional<RunRefusal> sharedChecks(Ctx& c, const fs::path& root, const RunPr
         profile = readJson(*o.profile);
         if (!profile || !profile->isObject()) return c.fail("profile", "profile_invalid", "the profile is not a JSON object");
     }
+    // a paid kind ($400 rerun, Jan 1) never runs without its profile, so the strict check always applies to new paid
+    // lanes: the record declares the kind ("run_profile_kind"), and a spend journal without a revision or profile marks
+    // a paid lane in the form without them (lead decision 2026-12-14, reversible)
+    if (!o.profile) {
+        const mg::Json& kind = (*record)["run_profile_kind"];
+        if (kind.isString() && oneOf(kind.asString(), {"rerun400", "jan1"}))
+            return c.fail("profile", "profile_required",
+                          "the evidence-build record declares a " + kind.asString() + " run; it runs only with --profile");
+        if (c.legacy && o.spendJournal)
+            return c.fail("profile", "profile_required",
+                          "a spend journal marks a paid lane; a paid run names --profile");
+    }
     // waiver
     if (record->contains("waiver") || (profile && profile->contains("waiver")))
         return c.fail("waiver", "waiver_not_accepted", "a gate waiver never carries over to a run");
@@ -402,6 +422,10 @@ Preflight runSharedPreflight(const fs::path& root, const RunPreflightOptions& o)
     c.legacy = o.legacy;
     const auto refused = sharedChecks(c, root, o, pf.report["entry"].asString());
     for (const auto& s : c.steps.asArray()) pf.report["steps"].push(s);
+    if (!c.notes.empty()) {
+        pf.report["notes"] = mg::Json::array();
+        for (const auto& n : c.notes) pf.report["notes"].push(mg::Json(n));
+    }
     if (refused) {
         pf.exit = kExitRefused;
         pf.report["outcome"] = mg::Json("refused");
@@ -412,10 +436,12 @@ Preflight runSharedPreflight(const fs::path& root, const RunPreflightOptions& o)
     return pf;
 }
 
-std::optional<RunRefusal> sharedRunChecks(const fs::path& root, const RunPreflightOptions& o) {
+std::optional<RunRefusal> sharedRunChecks(const fs::path& root, const RunPreflightOptions& o, std::vector<std::string>* notes) {
     Ctx c;
     c.legacy = o.legacy;
-    return sharedChecks(c, root, o, std::string());
+    auto r = sharedChecks(c, root, o, std::string());
+    if (notes) *notes = c.notes;
+    return r;
 }
 
 }  // namespace mgevidence
