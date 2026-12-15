@@ -8,7 +8,7 @@
 //   r6_studio_catalog_check cli_reference <tests/resources/generated/reference/cli/cli-reference.md> [--write]
 //                                       (MG-916: the current studio CLI reference; governance.r6_studio_cli_reference).
 //                                       A file named cli.md gets the evidence pack's text (evidence.py bytes); --write
-//                                       refuses a held path (tests/governance/held/held-paths.tsv): held.write_refused
+//                                       refuses a frozen path (tests/governance/frozen/frozen-paths.tsv): frozen.write_refused
 // Prints "r6_studio_catalog_check: OK <mode>" on success. Offline: the only processes started are the two studio hosts
 // (help_json, sufficiency); no network, no provider, 0 USD. Paths are never written into reports.
 #include "mg_test_main.h"
@@ -461,13 +461,13 @@ int modeDocs(const fs::path& page, bool write) {
 }
 
 // ---------------- mode: cli_reference (MG-916) ----------------
-// Research's held files (tests/governance/held/held-paths.tsv, found by walking up from the target): the repository
+// Frozen files (tests/governance/frozen/frozen-paths.tsv, found by walking up from the target): the repository
 // path of `file` when it is listed, else empty.
-std::string heldPath(const fs::path& file) {
+std::string frozenPath(const fs::path& file) {
     std::error_code ec;
     const fs::path abs = fs::weakly_canonical(fs::absolute(file, ec), ec);
     for (fs::path dir = abs.parent_path(); !dir.empty(); dir = dir.parent_path()) {
-        const fs::path list = dir / "tests" / "governance" / "held" / "held-paths.tsv";
+        const fs::path list = dir / "tests" / "governance" / "frozen" / "frozen-paths.tsv";
         if (fs::is_regular_file(list, ec)) {
             const std::string rel = fs::relative(abs, dir, ec).generic_string();
             std::istringstream in(readFile(list));
@@ -493,9 +493,9 @@ int modeCliReference(const fs::path& file, bool write) {
     const bool live = file.filename() != "cli.md";
     const std::string text = st::cliReferenceMarkdown(st::catalogJson(st::builtinRegistry(), st::HostInfo{"midigenesis_ws", true}), fields, live);
     if (write) {
-        if (const std::string held = heldPath(file); !held.empty()) {
-            std::printf("r6_studio_catalog_check: FAIL held.write_refused: %s is a held file (tests/governance/held/held-paths.tsv)\n",
-                        held.c_str());
+        if (const std::string frozen = frozenPath(file); !frozen.empty()) {
+            std::printf("r6_studio_catalog_check: FAIL frozen.write_refused: %s is a frozen file (tests/governance/frozen/frozen-paths.tsv)\n",
+                        frozen.c_str());
             return 1;
         }
         if (!writeFile(file, text)) {

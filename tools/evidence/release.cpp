@@ -18,7 +18,7 @@
 #include "files.h"
 #include "licences.h"
 #include "freeze.h"
-#include "held.h"
+#include "frozen_paths.h"
 #include "proc.h"
 #include "pyfmt.h"
 #include "refusals.h"
@@ -299,7 +299,7 @@ Captured cliReferenceStep(const fs::path& root, const std::optional<fs::path>& p
         std::error_code ec;
         if (!program || !fs::is_regular_file(*program, ec))
             throw EvidenceError(kExitIo, "evidence.io.studio", "write needs the studio program (--program <midigenesis_ws>)");
-        refuseHeld(root, kCliReference);
+        refuseFrozen(root, kCliReference);
         const std::string text = renderCliReference(studioCatalog(*program));
         if (!atomicWrite(root / pathFromUtf8(kCliReference), text))
             throw EvidenceError(kExitIo, "evidence.io.write", std::string("cannot write ") + kCliReference);
@@ -581,7 +581,7 @@ Json releaseAssemble(const Options& a) {
             const std::string d = "E-" + num;
             for (const char* name : run::kRunFiles)
                 if (fs::is_regular_file(run / d / name, ec)) {
-                    refuseHeld(root, std::string(kResultsDir) + "/" + d + "/" + name);
+                    refuseFrozen(root, std::string(kResultsDir) + "/" + d + "/" + name);
                     fs::create_directories(root / pathFromUtf8(kResultsDir) / d, ec);
                     fs::copy_file(run / d / name, root / pathFromUtf8(kResultsDir) / d / name, fs::copy_options::overwrite_existing, ec);
                 }

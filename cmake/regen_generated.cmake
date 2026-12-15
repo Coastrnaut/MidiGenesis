@@ -119,9 +119,9 @@ set(_steps
     "studio.py client api|${CMAKE_COMMAND}|-E|env|QT_QPA_PLATFORM=offscreen|${PYTHON}|-I|${ROOT}/scripts/experiments/studio.py|client-api|write|--bin|${WS_DIR}"
     "parity map and report|${TESTS_EXE}|r6_cli_parity_check|map|${ROOT}|--write"
     "CLI reference|${TESTS_EXE}|r6_studio_catalog_check|cli_reference|${ROOT}/tests/resources/generated/reference/cli/cli-reference.md|--write")
-# Research's held files are never written (stable refusal held.write_refused, tests/governance/held/held-paths.tsv).
-include("${CMAKE_CURRENT_LIST_DIR}/held_paths.cmake")
-mg_held_refuse("${ROOT}" tests/resources/generated/reference/cli/command-catalog.md
+# Frozen files are never written (stable refusal frozen.write_refused, tests/governance/frozen/frozen-paths.tsv).
+include("${CMAKE_CURRENT_LIST_DIR}/frozen_paths.cmake")
+mg_frozen_refuse("${ROOT}" tests/resources/generated/reference/cli/command-catalog.md
                tests/resources/generated/reference/cli/studio-action-audit.json
                tests/resources/generated/reference/cli/studio-action-audit.md scripts/experiments/studio.py
                tests/cli/studio/parity/parity-map.json tests/resources/generated/reference/cli/parity-report.md

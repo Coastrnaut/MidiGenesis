@@ -34,8 +34,8 @@ std::vector<std::string> entryProblems(const CommandRow& row);
 std::string catalogMarkdown(const Registry& registry);
 // The studio CLI reference (MG-916) over a host's catalog and the sorted field names of its --help --json envelope.
 // live: the current list, tests/resources/generated/reference/cli/cli-reference.md (cmake/regen_generated.cmake).
-// Otherwise evidence.py render_cli_reference byte for byte, the text of the held evidence-release/cli.md, which no
-// generator writes (tests/governance/held/held-paths.tsv).
+// Otherwise evidence.py render_cli_reference byte for byte, the text of evidence-release/cli.md (restored at
+// 6486ee3b9), which regen_generated and goldens_update no longer write.
 std::string cliReferenceMarkdown(const Json& catalog, const std::vector<std::string>& envelopeFields, bool live = false);
 // Validates params against the row's parameter schema (no schema: ok). Failure: studio.usage.params naming the pointer.
 Status validateParams(const CommandRow& row, const Json& params);

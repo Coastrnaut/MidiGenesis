@@ -7,7 +7,7 @@
 #include "cli.h"
 #include "entries.h"
 #include "experiments.h"
-#include "held.h"
+#include "frozen_paths.h"
 #include "proc.h"
 #include "pyfmt.h"
 #include "results.h"
@@ -512,7 +512,7 @@ Json foldSide(const std::string& eid, const Json& res, const Json& side) {
 
 Json validityFold(const fs::path& root, const fs::path& studio) {
     // The index is held at its current main bytes until the owner authorizes MG-3587: refuse before writing anything.
-    refuseHeld(root, kValidityDir + "/index.json");
+    refuseFrozen(root, kValidityDir + "/index.json");
     const Json reg = resultsBuild(root);
     std::map<std::string, Json> rows;
     for (const auto& r : reg["entries"].asArray()) rows[r["id"].asString()] = r;

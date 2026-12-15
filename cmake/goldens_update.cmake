@@ -250,9 +250,9 @@ foreach(_cls IN LISTS _gu_classes)
             "cli reference|${_gu_p_tests_exe}|r6_studio_catalog_check|cli_reference|${ROOT}/tests/resources/generated/reference/cli/cli-reference.md|--write"
             "studio action audit|${CMAKE_COMMAND}|-DMG_EXE=${_gu_p_mg_exe}|-DMG_WS_EXE=${_gu_p_ws_exe}|-DRC_EXE=${REPO_CHECK}|-DROOT=${ROOT}|-DWORK=${_gu_work}/audit|-DMODE=write|-P|${ROOT}/tests/cli/studio/audit/studio_action_audit.cmake"
             "client api|${CMAKE_COMMAND}|-E|env|QT_QPA_PLATFORM=offscreen|${PYTHON}|-I|${ROOT}/scripts/experiments/studio.py|client-api|write|--bin|${_ws_dir}")
-        # Research's held files are never written (held.write_refused, tests/governance/held/held-paths.tsv).
-        include("${CMAKE_CURRENT_LIST_DIR}/held_paths.cmake")
-        mg_held_refuse("${ROOT}" tests/resources/generated/reference/cli/command-catalog.md
+        # Frozen files are never written (frozen.write_refused, tests/governance/frozen/frozen-paths.tsv).
+        include("${CMAKE_CURRENT_LIST_DIR}/frozen_paths.cmake")
+        mg_frozen_refuse("${ROOT}" tests/resources/generated/reference/cli/command-catalog.md
                        tests/resources/generated/reference/cli/cli-reference.md
                        tests/resources/generated/reference/cli/studio-action-audit.json
                        tests/resources/generated/reference/cli/studio-action-audit.md scripts/experiments/studio.py)

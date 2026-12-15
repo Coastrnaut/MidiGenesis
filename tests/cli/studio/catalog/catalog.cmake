@@ -34,8 +34,8 @@ set_tests_properties(backlog.cap_0177.ac05_plain_mid_export_report backlog.cap_0
 # Generated page and experiment coverage (build-independent governance checks; excluded from the core-only presets).
 add_test(NAME governance.r6_studio_catalog_docs COMMAND mg_core_tests r6_studio_catalog_check docs
          "${PROJECT_SOURCE_DIR}/tests/resources/generated/reference/cli/command-catalog.md")
-# MG-916: the current studio CLI reference from the same catalog (written by the goldens catalogs class). The held
-# evidence-release/cli.md keeps its bytes at 6486ee3b9 (governance.held_files); no generator writes it.
+# MG-916: the current studio CLI reference from the same catalog (written by the goldens catalogs class). 
+# evidence-release/cli.md stays as restored at 6486ee3b9 and is no longer a freshness target.
 add_test(NAME governance.r6_studio_cli_reference COMMAND mg_core_tests r6_studio_catalog_check cli_reference
          "${PROJECT_SOURCE_DIR}/tests/resources/generated/reference/cli/cli-reference.md")
 set_tests_properties(governance.r6_studio_cli_reference PROPERTIES LABELS governance
