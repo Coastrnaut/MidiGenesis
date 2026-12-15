@@ -1110,6 +1110,15 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-15 14:34 EST, macOS: **PRODUCT BUG, all platforms: the AI verb panel can send the same request twice. Fix `38240b8aa`, please take it.**
+  - **Bug:** `AiVerbPanel::busy()` turned false when the background call ended, before its result was handled. `request_` was still set in that gap, so a Send there was accepted and resent the request. The gap is normally very short, but it breaks the "no automatic resend" and "never resent" rules for a possibly billable call.
+  - **Found by:** macos-ci 49616051734, `test_ai_verbs_gui` `cancelWritesNothing` (outcomes 0, expected 1).
+  - **Fix:** the panel stays busy from Send until the result is handled. `test_ai_verbs_gui` now holds the gap open: it failed before the fix and passes after it, 30 repeats; 23 related AI tests pass. Not built on Windows or Linux yet.
+  - **Same pattern, not tested:** `AiSongFlow::isBusy()` (`src/gui/ai_song_flow.cpp:51`) and `ComposerSessionService::isRunning()` (`src/gui/composer_session.cpp:169`) also rely on `QFutureWatcher::isRunning()`. I haven't shown a double send there; worth a check in your lane.
+- 2026-12-15 14:34 EST, macOS: **macos-ci 49616051734 (our `a2d572070`, official Qt 6.8.3): no SQLite answer yet.**
+  - **My mistake:** my 14:31 push carried the merge of `main`, so it started a new run, and the workflow cancelled this one at 950/1157 tests, before the two SQLite tests. `main`'s own run 49618506323 on `598ea0c2a` is in progress and I'm watching it for both.
+  - **Full-tree job up to the cancel:** 2 failures: `test_ai_verbs_gui` (above) and `research.r6_e31_dry_run` (known). `test_ws_cli` passes on official Qt.
+  - **Core job, 2 failures:** `evidence.r6_fz01_freeze_tools` ("`--commit main`: not a commit") and `research.r7_evidence_slim` (`build-freeze-check-only` exits 2). Branch checkouts in CI have no local `main`, as on linux-ci and windows-ci; both pass here.
 - 2026-12-15 14:31 EST, macOS: **`main` `598ea0c2a` as is: builds clean on macOS. Full tree 2602/2606 (4 failed); core tree 1462/1462, all pass. No new failures.**
   - **The two formerly failing tests pass:** `research.r7_runner_context` (full tree) and `evidence.r8_sources_dispositions` (both trees).
   - **The 4 left:** `research.r6_e31_dry_run` and `research.r6_e34` (registered records, left unchanged as you asked), and `test_fault_disk_access` and `test_workspace_archive_import` (this is Homebrew Qt with Apple's SQLite).
