@@ -29,7 +29,7 @@
 ## Phase 6: Polish
 
 - [x] T009 Compile mg_core and lanes_check (--target, build token) together with MG-3580, MG-3582..3584
-- [ ] T010 Run core.lanes (run deferred to the final test run)
+- [x] T010 Run core.lanes (run deferred to the final test run) _[ran: core.lanes Passed in gate 4 (MG-1000 run 20261215T024320Z, f9c3f0e7d) and gate 6 (MG-1000 run 20261215T072418Z, 9deed70b4) test-product.log; ticked by the ledger helper after checking both logs]_
 
 ## Dependencies
 

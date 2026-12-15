@@ -52,11 +52,7 @@ void WriterQueue::run(StoreFactory factory, std::promise<Status> opened) {
             job = std::move(jobs_.front());
             jobs_.pop_front();
         }
-        job(&*service, nullptr);  // the job catches its own exceptions (see submit)
-        {
-            std::lock_guard lock(mutex_);
-            ++completed_;
-        }
+        job(&*service, nullptr);  // the job catches its own exceptions and counts itself before its result (see submit)
     }
     service.reset();
     store.reset();
@@ -87,6 +83,11 @@ WriterQueue::~WriterQueue() { stop(); }
 std::size_t WriterQueue::pending() const {
     std::lock_guard lock(mutex_);
     return jobs_.size();
+}
+
+void WriterQueue::noteCompleted() {
+    std::lock_guard lock(mutex_);
+    ++completed_;
 }
 
 std::uint64_t WriterQueue::completed() const {

@@ -15,7 +15,7 @@ Bindings: the **session** binding is a composer session (the app's role tasks, i
 
 | Role | Kind | Session binding (provider names) | Workspace binding only | Count (session / workspace) |
 |---|---|---|---|---|
-| lead_composer | planning | song_summary, song_sections, song_plan, song_metrics, arrangement_templates, arrangement_sections, harmony_progression, mgl_validate, guide_read, song_check_draft, song_propose_change | song_read, song_propose | 11 / 12 |
+| lead_composer | planning | song_summary, song_sections, song_plan, song_metrics, arrangement_sections, guide_read, chart_check, chart_read, lane_info, song_check_draft, song_propose_change | chart_format_preview, chart_from_score, chart_patch, song_read, song_propose | 11 / 15 |
 | music_theorist | generation | song_summary, song_harmony, song_plan, song_metrics, harmony_substitute, harmony_voicing, harmony_cadence, harmony_modulation, guide_read, song_check_draft, song_propose_change | song_read, song_propose | 11 / 12 |
 | melody_specialist | generation | song_summary, song_notes, song_harmony, song_motifs, song_plan, melody_motif, melody_phrase, melody_vary, melody_constrained, generator_melody, song_metrics, song_check_draft, song_propose_change | song_read, song_propose | 13 / 14 |
 | harmony_specialist | generation | song_summary, song_harmony, song_plan, harmony_progression, harmony_substitute, harmony_voicing, harmony_cadence, harmony_modulation, generator_chords, song_metrics, song_check_draft, song_propose_change | song_read, song_propose | 12 / 13 |
@@ -38,7 +38,7 @@ Bindings: the **session** binding is a composer session (the app's role tasks, i
 
 ## Why each role has its tools
 
-- **lead_composer**: Plans the whole song: needs the section list, the plan text and measurements, arrangement templates and section expansion, a progression generator for the harmony plan and MGL validation before proposing.
+- **lead_composer**: Plans the whole song: needs the section list, the plan text and measurements and section expansion; for MG Chart songs it reads a section as chart text with a per-lane readback, the lanes, checks and previews chart text and stages a block patch (MG-3601, decision 99: the chart tools replaced arrangement templates, the progression generator and MGL validation; no benefit is claimed until measured).
 - **music_theorist**: Revises chords: reads the chord timeline and plan, uses substitution, voicing, cadence and modulation tools and the reference guide, proposes revise_chord patches.
 - **melody_specialist**: Writes themes: reads notes, chords and motifs, drafts with motif, phrase, variation, constrained-melody and melody generators, measures the pitch/interval families and proposes replace_motif patches.
 - **harmony_specialist**: Writes harmony: reads chords and plan, drafts with progression, substitution, voicing, cadence, modulation and chord-part tools, proposes revise_chord patches or plan revisions.
@@ -63,6 +63,11 @@ Bindings: the **session** binding is a composer session (the app's role tasks, i
 | arrangement_sections | analyze | registry |
 | arrangement_templates | analyze | registry |
 | arrangement_transition | analyze | registry |
+| chart_check | analyze | registry |
+| chart_format_preview | analyze | registry |
+| chart_from_score | analyze | registry |
+| chart_patch | propose | registry |
+| chart_read | read | song |
 | engines_search | analyze | registry |
 | generator_arpeggio | analyze | registry |
 | generator_bass | analyze | registry |
@@ -76,6 +81,7 @@ Bindings: the **session** binding is a composer session (the app's role tasks, i
 | harmony_progression | analyze | registry |
 | harmony_substitute | analyze | registry |
 | harmony_voicing | analyze | registry |
+| lane_info | read | song |
 | melody_constrained | analyze | registry |
 | melody_counterpoint | analyze | registry |
 | melody_motif | analyze | registry |

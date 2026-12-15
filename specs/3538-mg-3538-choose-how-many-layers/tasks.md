@@ -22,7 +22,7 @@
 ## Phase 3: Finish
 
 - [x] T009 Register the test and its audit row; compile by targets
-- [ ] T010 Run the tests of quickstart.md. Run deferred to the final test run.
+- [x] T010 Run the tests of quickstart.md. Run deferred to the final test run. _[ran: ai.song_layers, core.prompt_kit, test_ai_song_flow, test_brief_panel, test_mcp_resources Passed in gate 4 (MG-1000 run 20261215T024320Z, f9c3f0e7d) and gate 6 (MG-1000 run 20261215T072418Z, 9deed70b4) test-product.log; ticked by the ledger helper after checking both logs]_
 
 T002 and T003 before T004; Phase 1 before Phase 2. MVP: Phase 1 with T006.
 

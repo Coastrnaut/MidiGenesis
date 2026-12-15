@@ -21,7 +21,7 @@
 
 - [X] T005 Remove the two rows of src/core/time.cpp from tests/core_standalone/order_sites.tsv
 - [X] T006 Compile the touched libraries and tests, warnings as errors
-- [ ] T007 Run the tests (run deferred to the final test run)
+- [x] T007 Run the tests (run deferred to the final test run) _[ran: backlog.mg_3550.ac01_near_event_limit, backlog.mg_3550.ac02_same_as_one_by_one Passed in gate 4 (MG-1000 run 20261215T024320Z, f9c3f0e7d) and gate 6 (MG-1000 run 20261215T072418Z, 9deed70b4) test-product.log; ticked by the ledger helper after checking both logs]_
 
 ## Dependencies
 

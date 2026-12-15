@@ -4,7 +4,7 @@
 - [x] T002 [US2] One factor for a mix that is too loud (FR-004)
 - [x] T003 [US1] Cases in `tests/unit/test_fluidsynth_backend.cpp`: 26 tracks, songs of today, the shared pedal, a second drum kit, the highest sample (SC-001 to SC-004)
 - [x] T004 Compile by targets
-- [ ] T005 Run the test of quickstart.md. Run deferred to the final test run.
+- [x] T005 Run the test of quickstart.md. Run deferred to the final test run. _[ran: test_fluidsynth_backend Passed in gate 4 (MG-1000 run 20261215T024320Z, f9c3f0e7d) and gate 6 (MG-1000 run 20261215T072418Z, 9deed70b4) test-product.log; ticked by the ledger helper after checking both logs]_
 
 ## Second read, 2026-12-12
 

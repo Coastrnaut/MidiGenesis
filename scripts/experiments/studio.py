@@ -936,7 +936,9 @@ class api:
         return client.call("chart patch", *words, **given(locals()))
 
     @staticmethod
-    def chart_repair(client, *words, branch: str = None, replies: str = None, **host) -> Result:
+    def chart_repair(client, *words, block: list = None, branch: str = None, close_uncertain: str = None,
+                     max_reply_bytes: int = None, max_request_bytes: int = None, replies: str = None,
+                     revise: str = None, **host) -> Result:
         return client.call("chart repair", *words, **given(locals()))
 
     @staticmethod

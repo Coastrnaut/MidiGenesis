@@ -19735,12 +19735,12 @@ Output schema (`result`):
 
 ## studio chart repair
 
-repair the chart check errors of the song's kept MG Chart source over captured replies only (no provider): at most 2 attempts, one block per reply, the last valid candidate kept; never applies
+repair the chart check errors of the song's kept MG Chart source, or revise named blocks (--revise, --block), over captured replies only (no provider): at most 2 attempts, one byte budget per run, every send recorded before it goes and an open send closed only by --close-uncertain; the last valid candidate kept; never applies
 
 - Side effect: propose
 - Needs: consent no, budget no, base revision optional, persistent project yes
 - Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 7 (refused)
-- Outcomes (`result.outcome`): `repaired`, `attempts_used`, `no_progress`, `cancelled`, `uncertain`, `failed`, `nothing_to_repair`, `refused`
+- Outcomes (`result.outcome`): `repaired`, `revised`, `attempts_used`, `no_progress`, `cancelled`, `uncertain`, `failed`, `budget`, `nothing_to_repair`, `refused`, `uncertain_closed`
 
 Examples:
 
@@ -19753,15 +19753,50 @@ Parameter schema:
 {
   "additionalProperties": false,
   "properties": {
+    "block": {
+      "description": "with --revise: one named block per option, PAT name or SECTION name",
+      "items": {
+        "maxLength": 200,
+        "minLength": 5,
+        "type": "string"
+      },
+      "maxItems": 4,
+      "minItems": 1,
+      "type": "array"
+    },
     "branch": {
       "description": "the branch (default main)",
       "maxLength": 200,
       "minLength": 1,
       "type": "string"
     },
+    "close_uncertain": {
+      "description": "the person closes run RUN's open send (no outcome, or an uncertain or cancelled one); nothing is sent",
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "max_reply_bytes": {
+      "description": "the run's reply byte budget (default 2 x 64 KiB)",
+      "maximum": 4000000,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "max_request_bytes": {
+      "description": "the run's request byte budget (default 400000)",
+      "maximum": 4000000,
+      "minimum": 1,
+      "type": "integer"
+    },
     "replies": {
       "description": "required: captured replies {\"replies\": [{\"status\": ok|uncertain|failed|cancelled, \"text\"}]}, used in order; no provider is called",
       "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "revise": {
+      "description": "a revision: the person's instruction (1 to 4000 characters) for the blocks named by --block",
+      "maxLength": 16000,
       "minLength": 1,
       "type": "string"
     }
@@ -19781,23 +19816,44 @@ Output schema (`result`):
       },
       "type": "array"
     },
+    "budget": {
+      "description": "max, reserved and actual request and reply bytes of the run",
+      "type": "object"
+    },
     "candidate": {
       "description": "the kept candidate id; empty when none is kept",
       "type": "string"
     },
+    "closed": {
+      "description": "with --close-uncertain: the run/attempt sends closed",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
     "errors": {
       "type": "object"
+    },
+    "kind": {
+      "enum": [
+        "repair",
+        "revision"
+      ],
+      "type": "string"
     },
     "outcome": {
       "enum": [
         "repaired",
+        "revised",
         "attempts_used",
         "no_progress",
         "cancelled",
         "uncertain",
         "failed",
+        "budget",
         "nothing_to_repair",
-        "refused"
+        "refused",
+        "uncertain_closed"
       ],
       "type": "string"
     },
@@ -19806,6 +19862,9 @@ Output schema (`result`):
         "type": "object"
       },
       "type": "array"
+    },
+    "run": {
+      "type": "string"
     },
     "schema": {
       "enum": [
@@ -19816,11 +19875,7 @@ Output schema (`result`):
   },
   "required": [
     "schema",
-    "outcome",
-    "attempts",
-    "candidate",
-    "refusals",
-    "errors"
+    "outcome"
   ],
   "type": "object"
 }

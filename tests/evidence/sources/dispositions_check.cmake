@@ -141,10 +141,10 @@ foreach(p IN LISTS problems)
     math(EXPR failures "${failures} + 1")
 endforeach()
 
-# Planted: the release.cpp caller of citations.py moved to line 1 (wrong line) must be named.
+# Planted: the release.cpp caller of citations.py (anchored by text) given as line 1 (wrong line) must be named.
 file(REMOVE_RECURSE "${WORK}")
 file(READ "${tsv}" text)
-string(REGEX REPLACE "tools/evidence/release\\.cpp:[0-9]+" "tools/evidence/release.cpp:1" planted "${text}")  # whatever line the record names
+string(REPLACE "tools/evidence/release.cpp@the retained citation tool (FR-003)" "tools/evidence/release.cpp:1" planted "${text}")
 file(WRITE "${WORK}/planted.tsv" "${planted}")
 check_tsv("${WORK}/planted.tsv" pproblems pcallers)
 if(NOT pproblems MATCHES "row 2 scripts/experiments/citations.py: caller tools/evidence/release.cpp:1 does not name citations.py")

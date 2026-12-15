@@ -7,12 +7,19 @@
 #include <map>
 #include <set>
 
+#include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/sent_names.h"
 #include "midigenesis/ai/structured.h"
 #include "midigenesis/analysis/calibration.h"
 #include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/analysis/playing_report.h"
+#include "midigenesis/core/lanes.h"
+#include "midigenesis/core/project.h"
 #include "midigenesis/core/text.h"
+#include "midigenesis/mgl/chart.h"
+#include "midigenesis/mgl/chart_text.h"
+#include "midigenesis/orchestration/chart_patch.h"
+#include "midigenesis/workspace/chart_project.h"
 #include "midigenesis/mgl/format.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/mgl/preview.h"
@@ -93,6 +100,17 @@ std::vector<SongToolSpec> buildSpecs() {
          strictObject({{"kind", enumOf({"answer", "transaction", "plan"}, "what the draft is")},
                        {"draft", typed("string", "the draft as text (JSON for answer and transaction, MGL text for plan)")},
                        {"family", typed("string", "metric family to compare, or an empty string for none")}})},
+        // MG-3601 (design v2: chart excerpt and readback merged into one chart_read, and lane_info).
+        {"chart.read", C::Read, A::Both,
+         "Read the MG Chart of the current song version: one section (its SECTION block and the PAT blocks it uses) or the whole "
+         "chart as text, the SHA-256 of the source and of each block (for chart_patch), and a readback per lane over the section's "
+         "bars: lane id, notes, bars with notes, velocity low/mean/high, mean length in ticks, pitch range, locked notes. Read only.",
+         strictObject({{"section", typed("string", "a section name of the chart, or an empty string for the whole song")}})},
+        {"lane.info", C::Read, A::Both,
+         "Describe the lanes (tracks) of the current song version: stable id, name, chart lane code and kind, channel, program, "
+         "lock, notes, the pitch range the song uses and the voices the chart dialect writes on the lane (drum names on drum "
+         "lanes). The loaded instrument's playable range is not known here and is reported as unknown. Read only.",
+         strictObject({{"lane", typed("string", "a lane code (e.g. BASS), a track name or id:<n>, or an empty string for every lane")}})},
         {kSessionProposeTool, C::Propose, A::SessionOnly,
          "Stage a checked change as your proposal: kind 'transaction' (an MGL patch object) or 'plan' (a complete revised MGL plan "
          "text). It is dry-run and lock-checked like song_check_draft and then waits for the person's approval in the session; it "
@@ -566,7 +584,232 @@ ai::ToolOutcome propose(const Json& in, const SongToolTarget& t) {
     return ok(receipt.value());
 }
 
+// ---- MG-3601: chart.read and lane.info ----
+// The chart lane code of a track: the dialect lane whose track name it has ("" when none or not a chart song).
+std::string laneCodeOf(const chart::DialectInfo* info, const Track& t) {
+    if (!info) return "";
+    for (const auto& l : info->lanes)
+        if (l.trackName == t.name) return l.code;
+    return "";
+}
+const chart::DialectInfo* dialectOf(const Composition& song) {
+    const auto d = song.metadata.find(ws::chartproj::kDialectKey);
+    if (d == song.metadata.end()) return nullptr;
+    const auto dialect = chart::dialectFromName(d->second);
+    return dialect ? &chart::dialectInfo(*dialect) : nullptr;
+}
+// The voices the chart reader writes on a lane: drum names on drum lanes, mute/open on guitars, the anvil sizes on the
+// lanes the industrial ANVIL part covers, main elsewhere.
+Json voicesOf(const chart::DialectInfo& info, const std::string& code) {
+    Json v = Json::array();
+    const std::string kind = info.kindOf(code);
+    if (kind == "drums") {
+        for (const auto& [name, pitch] : info.drums)
+            if (info.drumLaneOfName(name) == code) v.push(Json(name));
+        return v;
+    }
+    if (kind == "guitar") {
+        v.push(Json("mute"));
+        v.push(Json("open"));
+        return v;
+    }
+    v.push(Json("main"));
+    if (!info.funk())
+        for (const auto& c : info.covers("ANVIL"))
+            if (c == code)
+                for (const char* s : {"large", "small", "far"}) v.push(Json(s));
+    return v;
+}
+
+ai::ToolOutcome chartRead(const Json& in, const Composition& song, const Composition& c) {
+    const auto src = ws::chartproj::chartSourceOf(song);
+    const chart::DialectInfo* info = dialectOf(song);
+    if (!src.ok() || !info) return err("orch.songtool.chart", "this song version is not an MG Chart song (no kept chart source and dialect)");
+    const std::string& text = src.value();
+    chart::ChartDocument doc = chart::readChart(text, info->dialect);
+    const std::string want = in["section"].asString();
+    // Bar ranges (0-based, half-open) of the asked section's occurrences, in the chart's section order.
+    std::vector<std::pair<int, int>> ranges;
+    std::vector<const chart::Section*> chosen;
+    int bar = 0;
+    std::string names;
+    for (const auto& s : doc.sections) {
+        if (want.empty() || s.name == want) {
+            ranges.push_back({bar, bar + s.bars});
+            chosen.push_back(&s);
+        }
+        names += (names.empty() ? "" : ", ") + plainChartName(s.name);
+        bar += s.bars;
+    }
+    if (!want.empty() && chosen.empty())
+        return err("orch.songtool.chart", "no section '" + plainChartName(want) + "'; sections: " + plainChartName(names));
+    // The excerpt: the whole source, or the section's SECTION blocks and the PAT blocks they use (source order).
+    const auto spans = chartpatch::blocksOf(text, info->dialect);
+    std::set<std::string> used;
+    for (const auto* s : chosen)
+        for (const auto& u : s->uses) used.insert(u.pattern);
+    Json blocks = Json::array();
+    std::string excerpt;
+    for (const auto& b : spans) {
+        const bool take = want.empty() || (b.ref.kind == "SECTION" && b.ref.name == want) || (b.ref.kind == "PAT" && used.count(b.ref.name));
+        if (!take) continue;
+        const std::string bt = chartpatch::blockText(text, b);
+        Json x = Json::object();
+        x["kind"] = Json(b.ref.kind);
+        x["name"] = Json(plainChartName(b.ref.name));
+        x["line"] = Json(b.firstLine);
+        x["sha256"] = Json(sha256Hex(bt));
+        blocks.push(x);
+        if (!want.empty()) excerpt += (excerpt.empty() ? "" : "\n\n") + bt;
+    }
+    if (want.empty()) excerpt = text;
+    excerpt = plainChartText(excerpt);  // MG-3551: comments dropped, plain redacted lines; the notes stay
+    const bool cut = excerpt.size() > kSongToolMaxChartBytes;
+    if (cut) excerpt.resize(kSongToolMaxChartBytes);
+    // Readback per lane over the chosen bars.
+    std::vector<std::pair<Tick, Tick>> ticks;
+    int barsIn = 0;
+    for (const auto& [a, b] : ranges) {
+        ticks.push_back({song.timeMap.barToTick(a), song.timeMap.barToTick(b)});
+        barsIn += b - a;
+    }
+    auto inRange = [&](Tick t) {
+        for (const auto& [a, b] : ticks)
+            if (t >= a && t < b) return true;
+        return false;
+    };
+    Json lanes = Json::array();
+    int lockedLanes = 0, lockedNotes = 0;
+    for (std::size_t i = 0; i < song.tracks.size(); ++i) {
+        const Track& t = song.tracks[i];
+        int n = 0, lockedHere = 0, vlo = 128, vhi = 0, plo = 128, phi = -1;
+        double vsum = 0, lsum = 0;
+        std::set<int> bars;
+        for (const auto& note : t.notes) {
+            if (!inRange(note.start)) continue;
+            ++n;
+            vsum += note.velocity;
+            lsum += static_cast<double>(note.duration);
+            vlo = std::min(vlo, note.velocity);
+            vhi = std::max(vhi, note.velocity);
+            plo = std::min(plo, note.pitch);
+            phi = std::max(phi, note.pitch);
+            lockedHere += note.locked ? 1 : 0;
+            bars.insert(song.timeMap.tickToBar(note.start).bar);
+        }
+        lockedLanes += t.locked ? 1 : 0;
+        lockedNotes += lockedHere;
+        Json x = Json::object();
+        x["id"] = Json(static_cast<std::int64_t>(t.id));
+        x["name"] = Json(i < c.tracks.size() ? c.tracks[i].name : t.name);
+        x["code"] = Json(laneCodeOf(info, t));
+        x["notes"] = Json(n);
+        x["bars_with_notes"] = Json(static_cast<std::int64_t>(bars.size()));
+        x["velocity_low"] = Json(n ? vlo : -1);
+        x["velocity_mean"] = Json(n ? std::round(vsum / n * 10.0) / 10.0 : -1.0);
+        x["velocity_high"] = Json(n ? vhi : -1);
+        x["length_mean_ticks"] = Json(n ? std::round(lsum / n * 10.0) / 10.0 : -1.0);
+        x["pitch_low"] = Json(n ? plo : -1);
+        x["pitch_high"] = Json(n ? phi : -1);
+        x["locked_notes"] = Json(lockedHere);
+        x["locked"] = Json(t.locked);
+        lanes.push(x);
+    }
+    Json j = Json::object();
+    j["dialect"] = Json(std::string(chart::dialectName(info->dialect)));
+    j["section"] = Json(plainChartName(want));
+    j["source_sha256"] = Json(sha256Hex(text));
+    j["excerpt"] = Json(excerpt);
+    j["truncated"] = Json(cut);
+    j["blocks"] = blocks;
+    j["tempo"] = Json(doc.tempo);
+    j["metre"] = Json(std::to_string(doc.metre.num) + "/" + std::to_string(doc.metre.den));
+    if (info->funk()) {
+        double swing = doc.swing;
+        if (!want.empty() && !chosen.empty() && chosen.front()->swing) swing = *chosen.front()->swing;
+        j["swing"] = Json(swing);
+    }
+    j["bars"] = Json(barsIn);
+    j["occurrences"] = Json(static_cast<std::int64_t>(ranges.size()));
+    j["locked_lanes"] = Json(lockedLanes);
+    j["locked_notes"] = Json(lockedNotes);
+    j["lanes"] = lanes;
+    return ok(j);
+}
+
+ai::ToolOutcome laneInfo(const Json& in, const Composition& song, const Composition& c) {
+    const chart::DialectInfo* info = dialectOf(song);
+    const std::string ref = in["lane"].asString();
+    std::vector<std::size_t> pick;
+    if (ref.empty()) {
+        for (std::size_t i = 0; i < song.tracks.size(); ++i) pick.push_back(i);
+    } else {
+        for (std::size_t i = 0; i < song.tracks.size() && info; ++i)
+            if (laneCodeOf(info, song.tracks[i]) == ref) pick.push_back(i);
+        if (pick.empty()) {
+            auto found = findLane(c, ref);  // the names the model was shown, or id:<n>
+            if (!found.ok()) return err(found.error().code, found.error().message);
+            pick.push_back(found.value());
+        }
+    }
+    Json lanes = Json::array();
+    for (std::size_t i : pick) {
+        const Track& t = song.tracks[i];
+        const std::string code = laneCodeOf(info, t);
+        int lo = 128, hi = -1;
+        for (const auto& n : t.notes) {
+            lo = std::min(lo, n.pitch);
+            hi = std::max(hi, n.pitch);
+        }
+        Json x = Json::object();
+        x["id"] = Json(static_cast<std::int64_t>(t.id));
+        x["name"] = Json(i < c.tracks.size() ? c.tracks[i].name : t.name);
+        x["code"] = Json(code);
+        x["kind"] = Json(info && !code.empty() ? info->kindOf(code) : std::string());
+        x["role"] = Json(roleName(t.role));
+        x["channel"] = Json(t.channel);
+        x["program"] = Json(t.program);
+        x["locked"] = Json(t.locked);
+        x["notes"] = Json(static_cast<std::int64_t>(t.notes.size()));
+        x["used_low"] = Json(hi < 0 ? -1 : lo);
+        x["used_high"] = Json(hi);
+        x["voices"] = info && !code.empty() ? voicesOf(*info, code) : Json::array();
+        x["kit_range"] = Json("unknown");
+        lanes.push(x);
+    }
+    Json j = Json::object();
+    j["dialect"] = Json(info ? std::string(chart::dialectName(info->dialect)) : std::string());
+    j["lanes"] = lanes;
+    j["note"] = Json("kit_range is unknown: no lane manifest of the loaded instrument is bound; unknown is never a pass");
+    return ok(j);
+}
+
 }  // namespace
+
+std::string plainChartName(std::string_view name) { return ai::nameForProvider(name, ai::PrivacyPolicy{}); }
+
+std::string plainChartText(std::string_view source) {
+    std::vector<std::string> out;
+    const auto lines = text::split(source, '\n');
+    for (std::size_t i = 0; i < lines.size(); ++i) {
+        std::string line = lines[i];
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        if (i + 1 == lines.size() && line.empty()) break;  // the text's own final line end
+        const std::string code = text::trim(chart::py::cutComment(line));
+        if (code.empty() || code[0] == '#' || code.rfind("```", 0) == 0) {
+            if (text::trim(line).empty()) out.emplace_back();  // a blank line stays, a comment line goes
+            continue;
+        }
+        std::string plain = ai::redactText(text::oneLine(code), ai::PrivacyPolicy{});
+        std::string head = plain.substr(0, 4);
+        for (auto& ch : head) ch = static_cast<char>(ch >= 'a' && ch <= 'z' ? ch - 'a' + 'A' : ch);
+        if (head == "SONG") plain = text::cutBetweenLetters(std::move(plain), ai::kMaxNameBytes + 8);
+        out.push_back(std::move(plain));
+    }
+    std::string joined = text::join(out, "\n");
+    if (!source.empty() && source.back() == '\n') joined += '\n';
+    return joined;
+}
 
 mgl::Project songWithoutNotes(const mgl::Project& song) {
     mgl::Project p = song;
@@ -663,6 +906,8 @@ ai::ToolOutcome runSongTool(std::string_view name, const Json& input, const Song
     if (name == "song.motifs") return ok(motifs(c));
     if (name == "song.plan") return plan(t.snapshot->project);
     if (name == "song.metrics") return metrics(input, c);
+    if (name == "chart.read") return chartRead(input, song, c);
+    if (name == "lane.info") return laneInfo(input, song, c);
     if (name == kDraftCheckTool) return checkDraft(input, t);
     if (name == kSessionProposeTool) return propose(input, t);
     return err("orch.songtool.unknown", "no song tool '" + std::string(name) + "'");

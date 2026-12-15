@@ -23,7 +23,7 @@ Setup and shared ground: nothing to do, the feature uses what exists.
 
 - [x] T005 Register the test in `tests/mgl/CMakeLists.txt` and its audit row in `tests/test-audit.tsv`; compile
 - [x] T009 Row for `studio edit tuning` in `docs/cli/README.md`
-- [ ] T006 Run the tests. Run deferred to the final test run.
+- [x] T006 Run the tests. Run deferred to the final test run. _[ran: core.opened_song, test_develop_idea_task_path Passed in gate 4 (MG-1000 run 20261215T024320Z, f9c3f0e7d) and gate 6 (MG-1000 run 20261215T072418Z, 9deed70b4) test-product.log; ticked by the ledger helper after checking both logs]_
 
 ## Order
 
