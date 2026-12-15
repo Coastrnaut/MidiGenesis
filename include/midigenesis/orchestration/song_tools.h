@@ -4,7 +4,7 @@
 // or the head of an MCP song workspace): read views (summary, sections, notes, harmony, motifs, plan), symbolic
 // measurement (metrics of one family), the draft check (the same MGL dry run and lock check the session review applies,
 // or the role's answer schema) and, in a composer session only, the propose tool that hands a checked change to the
-// session as a proposal for the person's approval. MG-TBD-roles (design v2): chart.read (a chart song's section as chart
+// session as a proposal for the person's approval. MG-3601 (design v2): chart.read (a chart song's section as chart
 // text with a per-lane readback) and lane.info (each lane's code, kind, voices and used range). Every schema is strict (all properties required, no additional
 // properties). Nothing here changes a song, opens a file or contacts a network. Errors are tool error results with
 // orch.songtool.* codes, never exceptions. Part of mg_core.
@@ -26,7 +26,7 @@ namespace mg::orch {
 inline constexpr std::size_t kSongToolMaxNotes = 200;
 inline constexpr std::size_t kSongToolMaxIssues = 20;
 inline constexpr std::size_t kSongToolMaxPlanBytes = 12000;
-inline constexpr std::size_t kSongToolMaxChartBytes = 24000;  // MG-TBD-roles: chart.read excerpt limit
+inline constexpr std::size_t kSongToolMaxChartBytes = 24000;  // MG-3601: chart.read excerpt limit
 
 struct SongToolSpec {
     std::string name;  // MCP-style name, e.g. "song.notes"; provider name replaces '.' by '_'
@@ -64,7 +64,7 @@ struct SongToolTarget {
 // transforms, motif contents and PATCH statements are gone. Sections, chords, tempo, meter and their locks stay.
 mgl::Project songWithoutNotes(const mgl::Project& song);
 
-// MG-TBD-roles: MG-3551's rule for MG Chart text shown to a model. A chart may come from someone else's file, so its
+// MG-3601: MG-3551's rule for MG Chart text shown to a model. A chart may come from someone else's file, so its
 // free text is treated like the names of a song: comments and comment-only lines (the builder's cut: //, ; and "# ")
 // and code fences are dropped, each remaining line is one plain line with secrets and personal terms redacted, and the
 // SONG title line is cut like a name. The music (every PAT, SECTION, note and control statement) stays.

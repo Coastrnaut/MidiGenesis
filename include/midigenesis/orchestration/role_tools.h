@@ -79,7 +79,7 @@ bool isNoteEventTool(std::string_view tool);
 // song.propose takes the complete changed score, which a model without the notes cannot write; its answer would also
 // confirm a guessed score by its content hash.
 inline constexpr const char* kFullScoreTools[] = {"song.propose"};
-// MG-TBD-roles: the chart tools that return or need the MG Chart text, which holds every note of a chart song.
+// MG-3601: the chart tools that return or need the MG Chart text, which holds every note of a chart song.
 inline constexpr const char* kChartTextTools[] = {"chart.read", "chart.format_preview", "chart.from_score", "chart.patch"};
 // True when statistics_only leaves the tool out (kNoteEventTools, kFullScoreTools and kChartTextTools).
 bool isWithheldTool(std::string_view tool);

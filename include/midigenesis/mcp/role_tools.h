@@ -4,7 +4,7 @@
 // MG-174 tool loop, on the in-app registry (built-in tools plus the MG-331 song-workspace tools). Admission is decided
 // from the registry's own metadata (side-effect class and capabilities, never free-text annotations: S585): read =
 // read-only with score.read; analyze = read-only with catalog.read or mgl.read; propose = candidate-write with only
-// candidate.write and on the propose allow-list (song.propose, which stores a candidate on a new draft branch; MG-TBD-roles:
+// candidate.write and on the propose allow-list (song.propose, which stores a candidate on a new draft branch; MG-3601:
 // chart.patch, candidate.write plus score.read, which keeps one candidate of the bound song for the person to apply).
 // Project mutation, export, audit, workspace-session tools and every tool that needs a file-workspace session or
 // project id are inadmissible; the registry itself has no shell, process, file or network tools. Offered schemas are a
@@ -41,7 +41,7 @@ std::string providerToolName(std::string_view mcpName);
 // mcp.roletools.optional when a listed optional parameter is not an optional property of the schema.
 Result<Json> strictProjection(const Json& inputSchema, const std::vector<std::string>& optional);
 
-// MG-TBD-roles: song-bound registry tools. Their `project_id` names the song workspace the role bridge binds (the MCP
+// MG-3601: song-bound registry tools. Their `project_id` names the song workspace the role bridge binds (the MCP
 // song workspace of buildRoleClientTools), so they are admitted although they name a project: the offered schema leaves
 // project_id out and the handler sets it to the bound workspace's id. They are never offered in the session binding.
 inline constexpr const char* kSongBoundTools[] = {"chart.format_preview", "chart.from_score", "chart.patch"};
