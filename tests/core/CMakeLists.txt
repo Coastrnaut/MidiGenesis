@@ -1583,6 +1583,15 @@ mg_apply_flags(ai_verbs_check)
 add_test(NAME core.ai_verbs COMMAND mg_core_tests ai_verbs_check "${MG_FIXTURE_DIR}/ai_verbs")
 set_tests_properties(core.ai_verbs PROPERTIES PASS_REGULAR_EXPRESSION "ai_verbs_check: OK" TIMEOUT 300)
 
+# MG-3602 (proof E, slice 1): the sentence-to-song core path over captured replies: the brief (profiles as data, local
+# reading, strict interpreter reply, BRIEF section, comparison) and the run on a draft branch (sends with F2 run events,
+# chart check, a confirmed F2 repair, open sends never resent, one backend). Synthetic fixtures only; no provider.
+mg_test_program(mg_core_tests proof_e_flow_check core/test_proof_e_flow.cpp)
+target_link_libraries(proof_e_flow_check PRIVATE mg_core)
+mg_apply_flags(proof_e_flow_check)
+add_test(NAME core.proof_e_flow COMMAND mg_core_tests proof_e_flow_check "${MG_FIXTURE_DIR}/proof_e")
+set_tests_properties(core.proof_e_flow PROPERTIES PASS_REGULAR_EXPRESSION "proof_e_flow_check: OK" TIMEOUT 300)
+
 # MG-3592 T009: the 24 captured proof D cases and the round trips on the Qt-free verb layer and candidate flow (no program
 # start, no network; the GUI half is test_proof_d_cases).
 mg_test_program(mg_core_tests proof_d_cases_check core_standalone/proof_d_cases_check.cpp)

@@ -140,6 +140,12 @@ int requests(const Composition& song, const std::string& chartText) {
         const auto cr = requestOf(c);
         CHECK(cr.text.find("VERB create\nSENTENCE\n" + c.sentence) == 0 && cr.text.find("\nSONG chart") == std::string::npos && cr.text.find("\nSONG mgl") == std::string::npos);
         CHECK(expectedText("create.txt", cr.text));
+        // MG-3602: an empty brief keeps the request bytes; a brief adds one BRIEF section before FORMAT
+        v::VerbInput cb = c;
+        cb.brief = "Band: KICK drums\nJSON {}";
+        const auto crb = requestOf(cb);
+        CHECK(crb.text == cr.text.substr(0, cr.text.find("FORMAT\n")) + "BRIEF\n" + cb.brief + "\nEND BRIEF\n" +
+                              cr.text.substr(cr.text.find("FORMAT\n")));
         // overflow: never cut
         ask.limitBytes = 200;
         CHECK(CODE(v::buildVerbRequest(ask), "ai.verb.context_overflow"));

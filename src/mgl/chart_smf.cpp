@@ -154,6 +154,22 @@ Composition toComposition(const BuiltSong& song, const ChartDocument& doc, std::
     if (meters.empty()) meters.push_back({0, doc.metre.num, doc.metre.den});
     c.timeMap.setTempos(tempos);
     c.timeMap.setMeters(meters);
+    // MG-3599: a version-2 chart's declared chords become the song's chord list. Version 1 adds nothing (no key, no chord).
+    if (doc.version == 2) {
+        c.metadata["mgchart.version"] = "2";
+        for (std::size_t si = 0; si < doc.sections.size(); ++si)
+            for (const auto& d : doc.sections[si].chords) {
+                ChordEvent ch;
+                ch.start = c.timeMap.barToTick(c.sections[si].startBar + d.a);
+                ch.duration = c.timeMap.barToTick(c.sections[si].startBar + d.b + 1) - ch.start;
+                ch.symbol = d.symbol;
+                ch.root = d.root;
+                ch.pitchClasses = d.pitchClasses;
+                ch.bass = d.bass;
+                c.chords.push_back(std::move(ch));
+            }
+        std::stable_sort(c.chords.begin(), c.chords.end(), [](const ChordEvent& x, const ChordEvent& y) { return x.start < y.start; });
+    }
     // Lane seam (MG-3580..3584): every chart lane is declared through core/lanes.h, so each gets a stable lane ID and
     // empty lanes are kept. More lanes than one layout allows (never in the two dialects) fall back to plain tracks.
     std::vector<LaneSpec> specs;

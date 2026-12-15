@@ -1,0 +1,500 @@
+// MG-3602 (proof E, slice 1): the core sentence-to-song path over captured replies (core.proof_e_flow). The brief: the
+// two profiles as data, the local reading of the two proof sentences, a sentence with no genre or two, the canonical JSON
+// and its hash, the strict interpreter reply (prose, fences, oversize, another sentence, values the profile cannot play),
+// the writer's BRIEF section. The run on a draft branch: brief and write sends with sent/outcome events, the clean funk
+// chart kept with 2 sends, the industrial chart with one error repaired with 1 confirmed repair send, a declined repair,
+// an uncertain write that blocks every next send until the person closes it (never resent), another backend, a brief
+// edited after its preview, the comparison (and its mismatches), the main line untouched, the mock never a real model,
+// and the timing bound on a 300-bar chart. Synthetic captured replies only (tests/fixtures/proof_e); no provider, no
+// network, no program start. Argument: the fixture folder.
+// MG-3603: Apply (person only; stale after a brief edit or a main move; the kept chart byte for byte with one
+// proof_e.apply event), Cancel (nothing on main) and the offline request (preset, stand-in note, no profile refused).
+#include "mg_test_main.h"
+
+#include <chrono>
+#include <cstdio>
+#include <fstream>
+#include <optional>
+#include <sstream>
+#include <string>
+#include <vector>
+
+#include "midigenesis/ai/brief.h"
+#include "midigenesis/ai/verbs.h"
+#include "midigenesis/core/project.h"
+#include "midigenesis/mgl/chart_check.h"
+#include "midigenesis/orchestration/candidate_flow.h"
+#include "midigenesis/orchestration/chart_patch.h"
+#include "midigenesis/orchestration/sentence_song.h"
+#include "midigenesis/workspace/chart_project.h"
+#include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace/store.h"
+
+#define CHECK(x) do { if (!(x)) { std::printf("proof_e_flow_check: FAIL %s (line %d)\n", #x, __LINE__); return 1; } } while (0)
+#define CODE(r, c) ([&](const auto& res_) { if (res_.ok()) std::printf("unexpected success\n"); else if (res_.error().code != (c)) std::printf("code %s: %s\n", res_.error().code.c_str(), res_.error().message.c_str()); return !res_.ok() && res_.error().code == (c); }(r))
+
+namespace {
+using namespace mg;
+namespace br = mg::ai::brief;
+namespace se = mg::orch::sentence;
+namespace cp = mg::orch::chartpatch;
+
+std::string dir;
+const std::string kFunk = "a funk song at 104 BPM with a slap bass and a long horn break";
+const std::string kMetal = "an industrial metal song at 140 BPM in drop D with a half-time bridge";
+const std::string kBackend = "captured replies (mock)";
+
+std::string slurp(const std::string& path) {
+    std::ifstream f(path, std::ios::binary);
+    std::ostringstream s;
+    s << f.rdbuf();
+    return s.str();
+}
+std::string fixture(const std::string& name) { return slurp(dir + "/" + name); }
+std::string chartOf(const std::string& reply) {  // the text between BEGIN CHART and END CHART
+    const auto a = reply.find("BEGIN CHART\n") + 12, e = reply.find("END CHART");
+    return reply.substr(a, e - a);
+}
+bool hasField(const std::vector<std::string>& v, const std::string& f) { return std::find(v.begin(), v.end(), f) != v.end(); }
+const br::LaneRow* laneOf(const br::Brief& b, const std::string& id) {
+    for (const auto& l : b.lanes)
+        if (l.id == id) return &l;
+    return nullptr;
+}
+
+struct Captured {  // the scripted transport: one reply per call, every request kept
+    std::vector<cp::Dispatch> replies;
+    std::vector<std::string> requests;
+    se::Transport transport() {
+        return [this](const std::string& request) {
+            requests.push_back(request);
+            if (requests.size() > replies.size()) return cp::Dispatch{cp::DispatchStatus::Failed, {}};
+            return replies[requests.size() - 1];
+        };
+    }
+};
+cp::Dispatch ok(const std::string& reply) { return {cp::DispatchStatus::Ok, reply}; }
+
+struct Project {
+    ws::MemoryWorkspaceStore store;
+    std::optional<ws::WorkspaceService> svc;
+    std::string mainRevision() { return svc->snapshot("main").value().revision.id.str(); }
+};
+bool open(Project& p) {
+    auto created = ws::WorkspaceService::create(p.store, "Proof E");
+    if (!created.ok()) return false;
+    p.svc.emplace(std::move(created).take());
+    return true;
+}
+
+int caseBrief() {
+    // profiles: data, hashed, lanes from the dialects
+    CHECK(br::profiles().size() == 2);
+    for (const auto& p : br::profiles()) {
+        CHECK(p.sha256.size() == 64 && !p.band.empty() && p.lanes.size() == chart::dialectInfo(p.dialect).lanes.size());
+        CHECK(br::findProfile(p.idAtVersion()).ok());
+    }
+    CHECK(CODE(br::findProfile("polka@1"), "brief.unknown_profile"));
+    CHECK(br::findProfile("industrial_metal@1").value().offlineStandIn && br::findProfile("industrial_metal@1").value().offlinePreset == "rock");
+    // local brief, funk: said values explicit, the rest from the profile, nothing unresolved
+    auto f = br::localBrief(kFunk);
+    CHECK(f.ok());
+    const br::Brief& fb = f.value();
+    CHECK(fb.profile == "funk@1" && fb.tempo == 104 && fb.unresolved.empty());
+    CHECK(hasField(fb.explicitFields, "profile") && hasField(fb.explicitFields, "tempo") && hasField(fb.explicitFields, "lanes"));
+    CHECK(hasField(fb.inferredFields, "key") && fb.keyTonic == "A" && fb.keyMode == "dorian" && hasField(fb.inferredFields, "sections"));
+    CHECK(fb.explicitFields.size() + fb.inferredFields.size() == br::briefFields().size());
+    CHECK(laneOf(fb, "TPT") && laneOf(fb, "SAX") && laneOf(fb, "BONE") && laneOf(fb, "BASS"));
+    CHECK(laneOf(fb, "BASS")->articulations == std::vector<std::string>{"slap"});
+    CHECK(fb.kitRef == "funk-gm@1" && fb.swing == 56);
+    // local brief, industrial metal: drop D is said (tuning), the key follows it (inferred)
+    auto m = br::localBrief(kMetal);
+    CHECK(m.ok() && m.value().profile == "industrial_metal@1" && m.value().tuning == "drop D" && m.value().tempo == 140);
+    CHECK(hasField(m.value().explicitFields, "tuning") && hasField(m.value().inferredFields, "key") && m.value().keyTonic == "D");
+    CHECK(m.value().unresolved.empty());
+    // no genre: profile unresolved until the person picks one; two genres: the same
+    auto none = br::localBrief("a slow song in 3/4 at 90 bpm");
+    CHECK(none.ok() && none.value().profile.empty() && none.value().unresolved.size() == 1 && none.value().unresolved[0].field == "profile");
+    br::Brief picked = none.value();
+    CHECK(br::chooseProfile(picked, "funk@1").ok());
+    CHECK((picked.unresolved.empty() && picked.tempo == 90 && picked.metreMap == std::vector<br::MetreRow>{{1, 3, 4}}));
+    CHECK(hasField(picked.explicitFields, "metre_map") && hasField(picked.explicitFields, "profile"));
+    auto two = br::localBrief("a funk metal crossover");
+    CHECK(two.ok() && two.value().profile.empty() && two.value().unresolved[0].field == "profile");
+    CHECK(CODE(br::localBrief(""), "brief.sentence"));
+    CHECK(CODE(br::localBrief(std::string(4001, 'x')), "brief.sentence"));
+    // canonical JSON and hash: a round trip keeps both; an edit changes the hash
+    auto back = br::briefFromJson(br::briefToJson(fb));
+    CHECK(back.ok() && br::briefJson(back.value()) == br::briefJson(fb) && br::briefHash(back.value()) == br::briefHash(fb));
+    br::Brief edited = fb;
+    edited.tempo = 108;
+    CHECK(br::briefHash(edited) != br::briefHash(fb));
+    // the interpreter request names the sentence and both profiles
+    const std::string it = br::interpreterText(kFunk);
+    CHECK(it.find("SENTENCE\n" + kFunk + "\nEND SENTENCE\n") != std::string::npos && it.find("profile funk@1") != std::string::npos &&
+          it.find("profile industrial_metal@1") != std::string::npos && it.find("mg.brief/1") != std::string::npos);
+    // the interpreter reply: exactly one mg.brief/1 object
+    auto rf = br::readBriefReply(fixture("brief_funk.json"), kFunk);
+    CHECK(rf.ok() && rf.value().profile == "funk@1" && rf.value().unresolved.empty() && rf.value().sections.size() == 6);
+    auto rm = br::readBriefReply(fixture("brief_industrial.json"), kMetal);
+    CHECK(rm.ok() && rm.value().unresolved.empty() && rm.value().locks == std::vector<std::string>{"CHOIR"});
+    CHECK(CODE(br::readBriefReply(fixture("brief_prose.txt"), kFunk), "brief.reply_invalid"));
+    CHECK(CODE(br::readBriefReply("```json\n" + fixture("brief_funk.json") + "```\n", kFunk), "brief.reply_invalid"));
+    CHECK(CODE(br::readBriefReply(fixture("brief_funk.json") + "\nThat is the brief.", kFunk), "brief.reply_invalid"));
+    CHECK(CODE(br::readBriefReply(fixture("brief_funk.json"), kMetal), "brief.reply_invalid"));
+    CHECK(CODE(br::readBriefReply(std::string(br::kMaxReplyBytes + 1, ' '), kFunk), "brief.reply_invalid"));
+    {
+        std::string bad = fixture("brief_funk.json");
+        bad.replace(bad.find("\"explicit\": [\"profile\", "), 24, "\"explicit\": [");  // profile marked nowhere
+        CHECK(CODE(br::readBriefReply(bad, kFunk), "brief.reply_invalid"));
+        std::string wrongType = fixture("brief_funk.json");
+        wrongType.replace(wrongType.find("\"value\": 104"), 12, "\"value\": \"104\"");
+        CHECK(CODE(br::readBriefReply(wrongType, kFunk), "brief.reply_invalid"));
+    }
+    {  // values the profile cannot play: unresolved, with the reason
+        std::string text = fixture("brief_funk.json");
+        text.replace(text.find("\"low\": 28, \"high\": 67"), 21, "\"low\": 10, \"high\": 67");
+        text.replace(text.find("\"kit_ref\": \"funk-gm@1\""), 22, "\"kit_ref\": \"orchestra@1\"");
+        text.replace(text.find("{\"id\": \"BONE\""), 13, "{\"id\": \"GTW\"");
+        auto r = br::readBriefReply(text, kFunk);
+        CHECK(r.ok() && r.value().unresolved.size() == 3);
+        std::string fields;
+        for (const auto& u : r.value().unresolved) fields += u.field + " ";
+        CHECK(fields == "lanes lanes kit_ref ");
+    }
+    // the writer's BRIEF section: Band, Feel, Form, Sound and the canonical JSON
+    const std::string blk = br::writerBriefBlock(rm.value());
+    CHECK(blk.find("Band: KICK drums") == 0 && blk.find("Locked lanes (leave empty): CHOIR") != std::string::npos);
+    CHECK(blk.find("key D minor (D E F G A Bb C)") != std::string::npos && blk.find("Form: Intro 4, Verse 8") != std::string::npos);
+    CHECK(blk.find("Sound: kit industrial-gm@1; tuning drop D") != std::string::npos && blk.find("JSON " + br::briefJson(rm.value())) != std::string::npos);
+    // the route limit: never cut
+    ai::verbs::VerbInput in;
+    in.verb = ai::verbs::Verb::Create;
+    in.sentence = kMetal;
+    in.brief = blk;
+    in.limitBytes = 500;
+    CHECK(CODE(ai::verbs::buildVerbRequest(in), "ai.verb.context_overflow"));
+    // the comparison: every value kept by the matching chart; mismatches named
+    const std::string funkChart = chartOf(fixture("write_funk_clean.txt"));
+    const auto cmp = br::compareBrief(rf.value(), funkChart, chart::Dialect::Funk);
+    CHECK(cmp.mismatches() == 0 && cmp.rows.back().field == "tuning" && cmp.rows.back().status == "not_checked");
+    br::Brief off = rf.value();
+    off.tempo = 120;
+    off.locks = {"CLAV"};
+    off.sections.pop_back();
+    off.keyMode = "minor";
+    const auto cmp2 = br::compareBrief(off, funkChart, chart::Dialect::Funk);
+    std::string mis;
+    for (const auto& r : cmp2.rows)
+        if (r.status == "mismatch") mis += r.field + " ";
+    CHECK(mis == "tempo key sections lock ");
+    CHECK(br::compareBrief(rf.value(), funkChart, chart::Dialect::Industrial).mismatches() >= 1);  // another kit
+    return 0;
+}
+
+// One run through the captured transport; returns the record (or prints the error).
+int caseFlow() {
+    // funk: AI brief, then a clean chart: kept with 2 sends, no repair, the main line untouched
+    {
+        Project p;
+        CHECK(open(p));
+        const std::string main0 = p.mainRevision();
+        auto run = se::startRun(*p.svc, kBackend, true, ws::Actor::user());
+        CHECK(run.ok());
+        se::Run r = run.value();
+        auto pb = se::prepareBrief(*p.svc, r, kFunk);
+        CHECK(pb.ok() && pb.value().text == br::interpreterText(kFunk) && pb.value().cost.find("1 call") != std::string::npos);
+        CHECK(pb.value().cost.find("mock, not a real model") != std::string::npos);
+        Captured cap;
+        cap.replies = {ok(fixture("brief_funk.json")), ok(fixture("write_funk_clean.txt"))};
+        auto b = se::sendBrief(*p.svc, r, pb.value(), kBackend, cap.transport());
+        CHECK(b.ok() && cap.requests.size() == 1 && cap.requests[0] == pb.value().text);
+        CHECK(CODE(se::prepareBrief(*p.svc, r, kFunk), "proof_e.step_done"));
+        auto pw = se::prepareWrite(*p.svc, r, b.value());
+        CHECK(pw.ok());
+        CHECK(pw.value().text.find("VERB create\nSENTENCE\n" + kFunk) == 0 && pw.value().text.find("\nBRIEF\nBand: ") != std::string::npos);
+        CHECK(pw.value().text.find("END BRIEF\nFORMAT\n") != std::string::npos);
+        auto flow = orch::CandidateFlow::open(*p.svc, r.branch);
+        CHECK(flow.ok());
+        auto rec = se::sendWrite(*p.svc, flow.value(), r, pw.value(), b.value(), kBackend, cap.transport(), cap.transport(),
+                                 [](const std::string&) { return true; });
+        if (!rec.ok()) std::printf("write: %s %s\n", rec.error().code.c_str(), rec.error().message.c_str());
+        CHECK(rec.ok());
+        const Json& j = rec.value();
+        CHECK(j["schema"].asString() == "mg.proof_e.run/1" && j["outcome"].asString() == "kept" && j["sends"].asInt() == 2);
+        CHECK(j["mock"].asBool() && !j["real_model"].asBool() && j["repair"].isNull() && j["candidate"].asString().empty());
+        CHECK(cap.requests.size() == 2 && cap.requests[1] == pw.value().text);
+        CHECK(r.chart == chartOf(fixture("write_funk_clean.txt")) && j["chart_sha256"].asString() == sha256Hex(r.chart));
+        int mismatches = 0;
+        for (const auto& row : j["comparison"].asArray()) mismatches += row["status"].asString() == "mismatch";
+        CHECK(mismatches == 0);
+        CHECK(p.mainRevision() == main0);  // only the person's Apply writes the main line
+        // the AI's notes on the draft branch, as written (writer = the backend)
+        auto head = p.svc->snapshot(r.branch);
+        CHECK(head.ok() && ws::chartproj::chartSourceOf(head.value().envelope.score).value() == r.chart);
+        CHECK(head.value().envelope.score.metadata.at(ws::chartproj::kWriterKey) == kBackend);
+        CHECK(se::openRunSends(*p.svc, r).value().empty());
+        CHECK(CODE(se::prepareWrite(*p.svc, r, b.value()), "proof_e.step_done"));
+    }
+    // industrial metal: one error, one confirmed repair send, the repaired chart kept
+    {
+        Project p;
+        CHECK(open(p));
+        const std::string main0 = p.mainRevision();
+        se::Run r = se::startRun(*p.svc, kBackend, true, ws::Actor::user()).value();
+        Captured cap;
+        cap.replies = {ok(fixture("brief_industrial.json")), ok(fixture("write_industrial_error.txt")), ok(fixture("repair_industrial.txt"))};
+        auto pb = se::prepareBrief(*p.svc, r, kMetal);
+        auto b = se::sendBrief(*p.svc, r, pb.value(), kBackend, cap.transport());
+        CHECK(b.ok());
+        auto pw = se::prepareWrite(*p.svc, r, b.value());
+        CHECK(pw.ok());
+        auto flow = orch::CandidateFlow::open(*p.svc, r.branch).take();
+        std::vector<std::string> confirmed;
+        auto rec = se::sendWrite(*p.svc, flow, r, pw.value(), b.value(), kBackend, cap.transport(), cap.transport(), [&](const std::string& req) {
+            confirmed.push_back(req);
+            return true;
+        });
+        if (!rec.ok()) std::printf("write: %s %s\n", rec.error().code.c_str(), rec.error().message.c_str());
+        CHECK(rec.ok());
+        const Json& j = rec.value();
+        if (j["outcome"].asString() != "kept") std::printf("record: %s\n", j.dump(2).c_str());
+        CHECK(j["outcome"].asString() == "kept" && j["sends"].asInt() == 3 && cap.requests.size() == 3);
+        CHECK(j["check"]["counts"]["error"].asInt() >= 1 && j["repair"]["outcome"].asString() == "repaired" && !r.candidate.empty());
+        CHECK(confirmed.size() == 1 && confirmed[0] == cap.requests[2] && confirmed[0].find("--- PAT hook") != std::string::npos);
+        CHECK(r.chart.find("M A4 4 C5 4 r 8") != std::string::npos && r.chart.find("Q4") == std::string::npos);
+        CHECK(chart::checkChart(r.chart, chart::Dialect::Industrial).errors == 0);
+        int mismatches = 0;
+        std::string tuning;
+        for (const auto& row : j["comparison"].asArray()) {
+            mismatches += row["status"].asString() == "mismatch";
+            if (row["field"].asString() == "tuning") tuning = row["status"].asString();
+        }
+        CHECK(mismatches == 0 && tuning == "not_checked");
+        int repairSteps = 0;
+        for (const auto& s : j["steps"].asArray()) repairSteps += s["step"].asString() == "repair";
+        CHECK(repairSteps == 1 && j["steps"].size() == 3);
+        CHECK(p.mainRevision() == main0 && se::openRunSends(*p.svc, r).value().empty());
+    }
+    // a declined repair: nothing sent, nothing kept, no open send
+    {
+        Project p;
+        CHECK(open(p));
+        se::Run r = se::startRun(*p.svc, kBackend, true, ws::Actor::user()).value();
+        Captured cap;
+        cap.replies = {ok(fixture("write_industrial_error.txt")), ok(fixture("repair_industrial.txt"))};
+        const br::Brief b = br::readBriefReply(fixture("brief_industrial.json"), kMetal).value();  // edited locally, no interpreter call
+        auto pw = se::prepareWrite(*p.svc, r, b);
+        auto flow = orch::CandidateFlow::open(*p.svc, r.branch).take();
+        auto rec = se::sendWrite(*p.svc, flow, r, pw.value(), b, kBackend, cap.transport(), cap.transport(), [](const std::string&) { return false; });
+        CHECK(rec.ok() && rec.value()["outcome"].asString() == "declined" && rec.value()["sends"].asInt() == 1 && cap.requests.size() == 1);
+        CHECK(r.chart.empty() && r.candidate.empty() && se::openRunSends(*p.svc, r).value().empty());
+    }
+    // an uncertain write: never resent; every next send refused until the person closes it; then a new run
+    {
+        Project p;
+        CHECK(open(p));
+        se::Run r = se::startRun(*p.svc, kBackend, true, ws::Actor::user()).value();
+        const br::Brief b = br::readBriefReply(fixture("brief_funk.json"), kFunk).value();
+        Captured cap;
+        cap.replies = {cp::Dispatch{cp::DispatchStatus::Uncertain, {}}};
+        auto pw = se::prepareWrite(*p.svc, r, b);
+        auto flow = orch::CandidateFlow::open(*p.svc, r.branch).take();
+        auto never = [](const std::string&) { return true; };
+        CHECK(CODE(se::sendWrite(*p.svc, flow, r, pw.value(), b, kBackend, cap.transport(), cap.transport(), never), "proof_e.send_uncertain"));
+        CHECK(cap.requests.size() == 1 && se::openRunSends(*p.svc, r).value().size() == 1);
+        CHECK(CODE(se::prepareWrite(*p.svc, r, b), "proof_e.open_send"));
+        CHECK(CODE(se::prepareBrief(*p.svc, r, kFunk), "proof_e.open_send"));
+        CHECK(CODE(se::sendWrite(*p.svc, flow, r, pw.value(), b, kBackend, cap.transport(), cap.transport(), never), "proof_e.open_send"));
+        CHECK(cap.requests.size() == 1);  // nothing resent
+        // MG-3603 M1: the open send blocks a new run as well (another brief/* branch), until the person closes it
+        CHECK(CODE(se::startRun(*p.svc, kBackend, true, ws::Actor::user()), "proof_e.open_send"));
+        auto open = se::openSongSends(*p.svc);
+        CHECK(open.ok() && open.value().size() == 1 && open.value()[0].branch == r.branch && open.value()[0].run == r.id);
+        CHECK(CODE(se::closeSend(*p.svc, open.value()[0], ws::Actor::agent("writer")), "candidate.person_only"));
+        auto closed = se::closeSend(*p.svc, open.value()[0], ws::Actor::user());
+        CHECK(closed.ok() && closed.value()["outcome"].asString() == "uncertain_closed");
+        CHECK(se::openSongSends(*p.svc).value().empty());
+        CHECK(se::openRunSends(*p.svc, r).value().empty());
+        CHECK(CODE(se::prepareWrite(*p.svc, r, b), "proof_e.step_done"));  // the person starts a new run
+        se::Run r2 = se::startRun(*p.svc, kBackend, true, ws::Actor::user()).value();
+        CHECK(r2.id != r.id && se::prepareWrite(*p.svc, r2, b).ok());
+    }
+    // refusals before any send: another backend, a brief edited after the preview, unresolved values
+    {
+        Project p;
+        CHECK(open(p));
+        se::Run r = se::startRun(*p.svc, kBackend, true, ws::Actor::user()).value();
+        const br::Brief b = br::readBriefReply(fixture("brief_funk.json"), kFunk).value();
+        Captured cap;
+        cap.replies = {ok(fixture("write_funk_clean.txt"))};
+        auto pw = se::prepareWrite(*p.svc, r, b);
+        auto flow = orch::CandidateFlow::open(*p.svc, r.branch).take();
+        auto yes = [](const std::string&) { return true; };
+        CHECK(CODE(se::sendWrite(*p.svc, flow, r, pw.value(), b, "another backend", cap.transport(), cap.transport(), yes), "proof_e.backend"));
+        br::Brief edited = b;
+        edited.tempo = 110;
+        CHECK(CODE(se::sendWrite(*p.svc, flow, r, pw.value(), edited, kBackend, cap.transport(), cap.transport(), yes), "proof_e.stale_brief"));
+        CHECK(cap.requests.empty() && se::openRunSends(*p.svc, r).value().empty());
+        br::Brief unresolved = b;
+        unresolved.kitRef = "orchestra@1";
+        CHECK(CODE(se::prepareWrite(*p.svc, r, unresolved), "brief.unresolved"));
+        br::Brief aiUnresolved = b;
+        aiUnresolved.unresolved.push_back(br::Unresolved{"sections", "the sentence asks for a long break; how many bars?"});
+        CHECK(CODE(se::prepareWrite(*p.svc, r, aiUnresolved), "brief.unresolved"));
+        // an interpreter reply that is no brief: refused, recorded, never resent
+        Captured prose;
+        prose.replies = {ok(fixture("brief_prose.txt"))};
+        auto pb = se::prepareBrief(*p.svc, r, kFunk);
+        CHECK(CODE(se::sendBrief(*p.svc, r, pb.value(), kBackend, prose.transport()), "brief.reply_invalid"));
+        CHECK(prose.requests.size() == 1 && r.outcome == "refused" && se::openRunSends(*p.svc, r).value().empty());
+        // a reply without a whole chart (a fragment): nothing kept
+        se::Run r3 = se::startRun(*p.svc, kBackend, true, ws::Actor::user()).value();
+        Captured frag;
+        frag.replies = {ok("PAT hook LEAD\nM A4 4 r 12\n")};
+        auto pw3 = se::prepareWrite(*p.svc, r3, b);
+        auto flow3 = orch::CandidateFlow::open(*p.svc, r3.branch).take();
+        CHECK(CODE(se::sendWrite(*p.svc, flow3, r3, pw3.value(), b, kBackend, frag.transport(), frag.transport(), yes), "proof_e.no_chart"));
+        CHECK(r3.chart.empty() && frag.requests.size() == 1);
+        CHECK(se::runRecord(r3)["outcome"].asString() == "declined" && se::runRecord(r3)["code"].asString() == "proof_e.no_chart");
+    }
+    return 0;
+}
+
+// MG-3603: a kept funk run over captured replies (brief + clean chart), for the Apply and Cancel cases.
+bool keptFunk(Project& p, se::Run& r, br::Brief& brief) {
+    if (!open(p)) return false;
+    r = se::startRun(*p.svc, kBackend, true, ws::Actor::user()).value();
+    Captured cap;
+    cap.replies = {ok(fixture("brief_funk.json")), ok(fixture("write_funk_clean.txt"))};
+    auto b = se::sendBrief(*p.svc, r, se::prepareBrief(*p.svc, r, kFunk).value(), kBackend, cap.transport());
+    if (!b.ok()) return false;
+    brief = b.value();
+    auto pw = se::prepareWrite(*p.svc, r, brief);
+    auto flow = orch::CandidateFlow::open(*p.svc, r.branch).take();
+    auto rec = se::sendWrite(*p.svc, flow, r, pw.value(), brief, kBackend, cap.transport(), cap.transport(), [](const std::string&) { return true; });
+    return rec.ok() && r.outcome == "kept";
+}
+
+int caseApply() {
+    // Apply: person only; a brief edited after the result is stale; the main line gets the kept chart byte for byte as
+    // AI-written notes with one proof_e.apply event; a second Apply is stale (main moved).
+    {
+        Project p;
+        se::Run r;
+        br::Brief b;
+        CHECK(keptFunk(p, r, b));
+        const std::string main0 = p.mainRevision();
+        CHECK(CODE(se::applyKept(*p.svc, r, b, ws::Actor::agent("writer")), "candidate.person_only"));
+        br::Brief edited = b;
+        edited.tempo = 110;
+        CHECK(CODE(se::applyKept(*p.svc, r, edited, ws::Actor::user()), "candidate.stale"));
+        CHECK(p.mainRevision() == main0);
+        auto a = se::applyKept(*p.svc, r, b, ws::Actor::user());
+        if (!a.ok()) std::printf("apply: %s %s\n", a.error().code.c_str(), a.error().message.c_str());
+        CHECK(a.ok() && p.mainRevision() != main0);
+        auto head = p.svc->snapshot("main");
+        CHECK(head.ok() && ws::chartproj::chartSourceOf(head.value().envelope.score).value() == r.chart);
+        CHECK(head.value().envelope.score.metadata.at(ws::chartproj::kWriterKey) == kBackend);
+        auto rd = p.svc->store().read();
+        CHECK(rd.ok());
+        auto ev = rd.value()->events(50);
+        CHECK(ev.ok());
+        int applies = 0;
+        for (const auto& e : ev.value()) {
+            if (e.kind != se::kApplyEvent) continue;
+            ++applies;
+            auto j = Json::parseStrict(e.payload);
+            CHECK(j.ok() && j.value()["brief_sha256"].asString() == br::briefHash(b) && j.value()["chart_sha256"].asString() == sha256Hex(r.chart));
+            CHECK(j.value()["version"].asString() == a.value().revision.str() && j.value()["mismatches"].asInt() == 0);
+            CHECK(j.value()["check_counts"]["error"].asInt() == 0 && j.value()["mock"].asBool());
+        }
+        CHECK(applies == 1);
+        CHECK(CODE(se::applyKept(*p.svc, r, b, ws::Actor::user()), "candidate.stale"));
+    }
+    // Apply after the main line moved: stale, nothing written
+    {
+        Project p;
+        se::Run r;
+        br::Brief b;
+        CHECK(keptFunk(p, r, b));
+        CHECK(ws::chartproj::importChart(*p.svc, "main", r.chart, r.dialect, "person", ws::Actor::user()).ok());
+        const std::string main1 = p.mainRevision();
+        CHECK(CODE(se::applyKept(*p.svc, r, b, ws::Actor::user()), "candidate.stale"));
+        CHECK(p.mainRevision() == main1);
+    }
+    // Cancel: the main line gets nothing; the draft branch keeps the send records; Apply afterwards has nothing to apply
+    {
+        Project p;
+        se::Run r;
+        br::Brief b;
+        CHECK(keptFunk(p, r, b));
+        const std::string main0 = p.mainRevision();
+        se::cancelRun(r);
+        CHECK(r.outcome == "cancelled" && r.chart.empty());
+        CHECK(CODE(se::applyKept(*p.svc, r, b, ws::Actor::user()), "proof_e.not_kept"));
+        CHECK(p.mainRevision() == main0);
+        CHECK(p.svc->snapshot(r.branch).ok() && r.steps.asArray().size() == 2);
+    }
+    return 0;
+}
+
+int caseOffline() {
+    // The announced offline Write's request: the profile's preset, the brief's tempo, key, metre and sections; the
+    // industrial profile's "rock" stand-in named in the notes; a brief without a profile refused.
+    auto fb = br::readBriefReply(fixture("brief_funk.json"), kFunk);
+    CHECK(fb.ok());
+    auto fo = br::offlineRequest(fb.value());
+    CHECK(fo.ok());
+    const auto& fr = fo.value().request;
+    CHECK(fr.preset == "funk" && fr.tempo && *fr.tempo == fb.value().tempo && fo.value().notes.empty());
+    CHECK(fr.sections.size() == fb.value().sections.size() && fr.sections.front().label == fb.value().sections.front().name);
+    CHECK(fr.sections.front().bars == fb.value().sections.front().bars);
+    CHECK(fr.key && fr.key->scale == fb.value().keyMode);
+    auto ib = br::readBriefReply(fixture("brief_industrial.json"), kMetal);
+    CHECK(ib.ok());
+    auto io = br::offlineRequest(ib.value());
+    CHECK(io.ok() && io.value().request.preset == "rock" && *io.value().request.tempo == 140);
+    bool standIn = false;
+    for (const auto& n : io.value().notes) standIn = standIn || n.find("stands in") != std::string::npos;
+    CHECK(standIn);
+    auto none = br::localBrief("a song about rain");
+    CHECK(none.ok() && none.value().profile.empty());
+    CHECK(CODE(br::offlineRequest(none.value()), "brief.unresolved"));
+    return 0;
+}
+
+// The timing bound (plan): brief, chart check and comparison on a 300-bar chart in under 1 s.
+int caseTiming() {
+    std::string chart = chartOf(fixture("write_funk_clean.txt"));
+    chart = chart.substr(0, chart.find("SECTION \"Intro\""));
+    for (const char* name : {"A", "B", "C"}) chart += std::string("SECTION \"") + name + "\" bars=100\n1-100 kitA, slap, chops, clav, tpt\n";
+    chart += "END OF SONG\n";
+    br::Brief b = br::readBriefReply(fixture("brief_funk.json"), kFunk).value();
+    const auto t0 = std::chrono::steady_clock::now();
+    auto local = br::localBrief(kFunk);
+    const auto check = chart::checkChart(chart, chart::Dialect::Funk);
+    const auto cmp = br::compareBrief(b, chart, chart::Dialect::Funk);
+    const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count();
+    CHECK(local.ok() && check.summary.bars == 300 && check.errors == 0 && cmp.rows.size() > 5);
+    std::printf("proof_e_flow_check: 300-bar brief, check and comparison in %lld ms\n", static_cast<long long>(ms));
+    CHECK(ms < 1000);
+    return 0;
+}
+
+}  // namespace
+
+MG_TEST_MAIN_ARGS(proof_e_flow_check, int argc, char** argv) {
+    if (argc < 2) {
+        std::printf("proof_e_flow_check: FAIL no fixture folder\n");
+        return 1;
+    }
+    dir = argv[1];
+    if (int rc = caseBrief()) return rc;
+    if (int rc = caseFlow()) return rc;
+    if (int rc = caseApply()) return rc;
+    if (int rc = caseOffline()) return rc;
+    if (int rc = caseTiming()) return rc;
+    std::printf("proof_e_flow_check: OK\n");
+    return 0;
+}

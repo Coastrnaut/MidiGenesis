@@ -357,6 +357,16 @@ add_test(NAME mcp.chart_check COMMAND mg_core_tests chart_check_check mcp "${MG_
 set_tests_properties(mcp.chart_check PROPERTIES PASS_REGULAR_EXPRESSION "chart_check_check mcp: OK" TIMEOUT 300)
 
 # MG-3596 (design v2 F3 with F2): chart_patch and the two-attempt repair loop over captured replies (no provider).
+# MG-3599 (design v2 F4): declared chords in dialect version 2. reader: version-2 fixture copies keep notes and the
+# recorded MIDI hash, five planted errors per dialect; fit: the chord-fit observation on a planted chart; tools: F6, F5,
+# F8, F3 and F2 on a version-2 chart. Reads only; no provider, no network.
+mg_test_program(mg_core_tests chart_chords_check mgl/chart_chords_check.cpp)
+target_link_libraries(chart_chords_check PRIVATE mg_studio_cli mg_mcp mg_core)
+mg_apply_flags(chart_chords_check)
+foreach(case reader fit tools)
+    add_test(NAME core.chart_chords_${case} COMMAND mg_core_tests chart_chords_check ${case} "${MG_FIXTURE_DIR}/chart")
+    set_tests_properties(core.chart_chords_${case} PROPERTIES PASS_REGULAR_EXPRESSION "chart_chords_check ${case}: OK" TIMEOUT 300)
+endforeach()
 mg_test_program(mg_core_tests chart_patch_check mgl/chart_patch_check.cpp)
 target_link_libraries(chart_patch_check PRIVATE mg_studio_cli mg_mcp mg_core)
 mg_apply_flags(chart_patch_check)

@@ -634,6 +634,11 @@ Result<VerbPrepared> buildVerbRequest(const VerbInput& in) {
         t += "MAPS\n" + mapsText(c, r.songForm == "chart" ? std::optional<chart::Dialect>(r.dialect) : std::nullopt);
         t += song;
     }
+    if (in.verb == Verb::Create && !in.brief.empty()) {  // MG-3602: the approved brief
+        t += "BRIEF\n" + in.brief;
+        if (t.back() != '\n') t += "\n";
+        t += "END BRIEF\n";
+    }
     t += "FORMAT\n" + formatGuide(in.verb);
     if (t.size() > in.limitBytes)
         return verbError("ai.verb.context_overflow", "the request is " + std::to_string(t.size()) + " bytes, above the route's limit of " +

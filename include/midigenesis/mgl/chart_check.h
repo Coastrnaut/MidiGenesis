@@ -19,6 +19,9 @@ namespace mg::chart {
 
 // The check's codes and severities (chart_codes.cpp) and the finding list; a change gets a new version.
 inline constexpr const char* kCheckRules = "mgchart-check/1";
+inline constexpr const char* kCheckRulesV2 = "mgchart-check/2";  // MG-3599: version-2 charts (CHORDS codes, chord fit)
+// MG-3599: the lanes the chord-fit observation reads (industrial BASS SUB SEQ, funk BASS SYNB).
+std::vector<std::string> bassLanes(Dialect d);
 inline constexpr const char* kCheckSchema = "mg.chart.check/1";
 inline constexpr std::size_t kMaxListedFindings = 500;
 
@@ -53,10 +56,13 @@ struct CheckSummary {
     int patterns = 0, sections = 0, bars = 0;
     std::vector<std::string> lanesUsed;  // lanes with at least one note, in track order
     bool finished = false;               // END OF SONG seen
+    int sectionsWithChords = 0;          // MG-3599, version 2 only: sections with a CHORDS line
+    int chordFitObserved = 0;            // MG-3599, version 2 only: section and bass-lane pairs with a chord-fit note
 };
 
 struct ChartCheck {
     Dialect dialect = Dialect::Industrial;
+    int version = 1;  // MG-3599: the chart's dialect version; version-2 output adds dialect_version and the chord summary
     std::vector<Diagnostic> findings;  // in order: reading, expansion, then the check's own (lane hook)
     int errors = 0, warnings = 0, notes = 0;
     bool accepted = false;               // no error

@@ -55,8 +55,14 @@ public:
     // handler (the AI verbs panel) instead of the offline engine; it returns "" when the panel took it, else the reason.
     // Unset or no backend: the offline path, unchanged.
     void setAiCreateHandler(std::function<QString(const QString& sentence)> h) { aiCreate_ = std::move(h); }
+    // MG-3603 (proof E, FR-001): Brief and Write hand the description to this handler (the AI verbs panel's brief
+    // editor); write = Write. It returns "" when the panel took it, else the reason (shown). Unset: refused, shown.
+    void setProofEHandler(std::function<QString(const QString& sentence, bool write)> h) { proofE_ = std::move(h); }
+    QPushButton* briefButton() const { return briefBtn_; }
+    QPushButton* writeButton() const { return writeBtn_; }
 
 public slots:
+    bool proofE(bool write);  // MG-3603: Brief (false) or Write (true) on the description
     bool create();     // compiles the brief and starts one compose job; false (with the reason shown) when refused
     void runNext();    // performs the named next action
     void cancelJob();
@@ -71,6 +77,9 @@ protected:
 private:
     MainWindow* w_;
     std::function<QString(const QString&)> aiCreate_;
+    std::function<QString(const QString&, bool)> proofE_;
+    QPushButton* briefBtn_ = nullptr;
+    QPushButton* writeBtn_ = nullptr;
     mg::shell::FirstSongFlow flow_;
     QLabel* state_;
     QPlainTextEdit* prompt_;

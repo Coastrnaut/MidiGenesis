@@ -6,6 +6,7 @@
 
 #include "midigenesis/mgl/chart.h"
 #include "midigenesis/mgl/chart_text.h"
+#include "midigenesis/theory/theory.h"
 
 namespace mg::chart {
 
@@ -194,6 +195,11 @@ int stepsIn(const Metre& m) { return static_cast<int>(py::floorDivInt(static_cas
 std::string Diagnostic::text() const {
     if (songLevel) return message;
     return "line " + std::to_string(span.line) + ": " + message + "   [" + excerpt + "]";
+}
+
+bool DeclaredChord::tone(int pitch) const {
+    const int pc = ((pitch % 12) + 12) % 12;
+    return pc == bass || std::find(pitchClasses.begin(), pitchClasses.end(), pc) != pitchClasses.end();
 }
 
 const Pattern* ChartDocument::pattern(std::string_view name) const {
@@ -474,6 +480,8 @@ private:
     void stream(int n, Pattern& p, const std::string& rest);
     void anvils(int n, Pattern& p, const std::string& rest);
     void sectionLine(int n, const std::string& word, const std::string& rest, int statement, int position);
+    void doChart(const std::string& r);
+    void chordsLine(int n, const std::string& r);
 };
 
 void Reader::read() {
@@ -515,6 +523,11 @@ void Reader::line(int n, const std::string& ln) {
     const std::string& word = p.head;
     const std::string rest = py::strip(p.tail);
     const bool funk = info_.funk();
+    // MG-3599: the version line counts only before the first PAT or SECTION; anywhere else it is read as before.
+    if (word == "CHART" && d_.patterns.empty() && d_.sections.empty()) {
+        doChart(rest);
+        return;
+    }
     static const std::vector<std::string> headInd = {"SONG", "TEMPO", "METRE", "SEED", "KEY", "PART", "SOUND", "LAYER", "PAT", "SECTION"};
     static const std::vector<std::string> headFunk = {"SONG", "TEMPO", "METRE", "SWING", "SEED", "KEY", "PART", "SOUND", "LAYER", "PAT", "SECTION"};
     const auto& head = funk ? headFunk : headInd;
@@ -537,6 +550,10 @@ void Reader::line(int n, const std::string& ln) {
         return;
     }
     if (sec_ >= 0) {
+        if (d_.version == 2 && word == "CHORDS") {  // MG-3599: takes no statement number, so occurrence IDs stay
+            chordsLine(n, rest);
+            return;
+        }
         sectionLine(n, word, rest, ++sec().statements, 1);
         return;
     }
@@ -545,6 +562,40 @@ void Reader::line(int n, const std::string& ln) {
         return;
     }
     bad("line outside a PAT or SECTION");
+}
+
+void Reader::doChart(const std::string& r) {
+    if (r != "2") bad("CHART: unknown version '" + r + "'; this build reads CHART 2 (no CHART line is version 1)");
+    d_.version = 2;
+}
+
+// CHORDS 1-4 Em: whole bars of the section, one chord name the product's chord reader accepts.
+void Reader::chordsLine(int n, const std::string& r) {
+    Section& s = sec();
+    const auto p = py::partition(r, " ");
+    if (p.head.empty() || p.head.find(':') != std::string::npos) bad("CHORDS: give whole bars and one chord, like CHORDS 1-4 Em");
+    Place pl{};
+    try {
+        pl = place(p.head, s.bars, 16);
+    } catch (const PyError& e) {
+        if (e.kind != "Bad") throw;
+        bad("CHORDS: " + e.message);
+    }
+    const std::string symbol = py::strip(p.tail);
+    auto chord = py::split(symbol).size() == 1 ? theory::parseChordSymbol(symbol)
+                                               : Result<theory::Chord>::fail("theory.bad_chord", "one chord name");
+    if (!chord.ok()) bad("CHORDS: cannot read the chord '" + symbol + "'");
+    for (const auto& c : s.chords)
+        if (pl.a <= c.b && c.a <= pl.b) bad("CHORDS: two chords on bar " + std::to_string(std::max(pl.a, c.a) + 1));
+    DeclaredChord dc;
+    dc.a = pl.a;
+    dc.b = pl.b;
+    dc.symbol = symbol;
+    dc.root = chord.value().root;
+    dc.bass = chord.value().bass;
+    dc.pitchClasses = chord.value().pitchClasses();
+    dc.line = n;
+    s.chords.push_back(std::move(dc));
 }
 
 void Reader::doKey(int n, const std::string& r) {

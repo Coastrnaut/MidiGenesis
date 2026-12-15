@@ -147,6 +147,17 @@ SimpleComposePage::SimpleComposePage(MainWindow* window, QWidget* parent) : QWid
     row->addWidget(saveBtn_);
     row->addStretch(1);
     row->addWidget(more_);
+    // MG-3603 (proof E, FR-001): Brief and Write on the same description; created last so the existing Tab order stays.
+    briefBtn_ = new QPushButton(tr("Brief"), this);
+    briefBtn_->setObjectName(QStringLiteral("simpleBrief"));
+    briefBtn_->setAccessibleName(tr("Read the description into an editable brief"));
+    briefBtn_->setToolTip(tr("Shows Band, Feel, Form and Sound from your description in the AI verbs panel; nothing is sent"));
+    writeBtn_ = new QPushButton(tr("Write from brief"), this);
+    writeBtn_->setObjectName(QStringLiteral("simpleWrite"));
+    writeBtn_->setAccessibleName(tr("Write the song from the brief"));
+    writeBtn_->setToolTip(tr("Prepares the song from the brief; with no AI connected the local engines write it, announced"));
+    row->addWidget(briefBtn_);
+    row->addWidget(writeBtn_);
     lay->addLayout(row);
     progress_ = new QLabel(this);
     progress_->setObjectName(QStringLiteral("simpleProgress"));
@@ -171,6 +182,8 @@ SimpleComposePage::SimpleComposePage(MainWindow* window, QWidget* parent) : QWid
     connect(tempo_, &QSpinBox::valueChanged, this, [this] { briefChanged(); });
     connect(length_, &QSpinBox::valueChanged, this, [this] { briefChanged(); });
     connect(create_, &QPushButton::clicked, this, [this] { create(); });
+    connect(briefBtn_, &QPushButton::clicked, this, [this] { (void)proofE(false); });
+    connect(writeBtn_, &QPushButton::clicked, this, [this] { (void)proofE(true); });
     connect(cancel_, &QPushButton::clicked, this, [this] { cancelJob(); });
     connect(next_, &QPushButton::clicked, this, [this] { runNext(); });
     connect(alt_, &QPushButton::clicked, this, [this] { runAlternative(); });
@@ -220,6 +233,22 @@ void SimpleComposePage::briefChanged() {
     refusal_.clear();
     refusalDetail_.clear();
     refresh();
+}
+
+bool SimpleComposePage::proofE(bool write) {
+    // MG-3603: the brief editor and its Write live in the AI verbs panel (proof E); the handler shows it there.
+    const QString sentence = prompt_->toPlainText().trimmed();
+    if (sentence.isEmpty()) {
+        showRefusal(mg::shell::RecoveryMessage{"brief.sentence", "The description is empty.", "Describe the song first."}, QString());
+        prompt_->setFocus(Qt::OtherFocusReason);
+        return false;
+    }
+    const QString why = proofE_ ? proofE_(sentence, write) : tr("Open or start a song first: the brief needs a song workspace.");
+    if (!why.isEmpty()) {
+        showRefusal(mg::shell::RecoveryMessage{"brief.no_song", why.toStdString(), "Then press Brief again."}, why);
+        return false;
+    }
+    return true;
 }
 
 bool SimpleComposePage::create() {

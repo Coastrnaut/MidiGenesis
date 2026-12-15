@@ -1,0 +1,42 @@
+BEGIN CHART
+SONG "Iron Proof"
+TEMPO 140
+METRE 4/4
+KEY D E F G A Bb C
+PAT beat KIT
+kick  X.X. X.X. X.X. X.X.
+snare .... X... .... X...
+hat   (x.x.)x4
+crash X... .... .... ....
+PAT halfbeat KIT
+kick  X... .... X... ....
+snare .... .... X... ....
+hat   (x...)x4
+PAT low BASS
+G X.X. X.X. X.X. X.X. : D1
+PAT chugL GTL
+G X.X. X.X. X.X. X.X. : D2
+PAT chugR GTR
+G X.X. X.X. X.X. X.X. : D2
+PAT hook LEAD
+M A4 4 Q4 4 r 8
+PAT dark PAD
+M @70 D3 16
+SECTION "Intro" bars=4
+1-4 beat, dark
+SECTION "Verse" bars=8
+1-8 beat, low, chugL, chugR
+SECTION "Chorus" bars=8
+1-8 beat, low, chugL, chugR, hook
+SECTION "Verse" bars=8
+1-8 beat, low, chugL, chugR
+SECTION "Chorus" bars=8
+1-8 beat, low, chugL, chugR, hook
+SECTION "Bridge" bars=8
+1-8 halfbeat, low, dark
+SECTION "Chorus" bars=8
+1-8 beat, low, chugL, chugR, hook
+SECTION "Outro" bars=4
+1-4 dark
+END OF SONG
+END CHART

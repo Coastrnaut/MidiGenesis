@@ -253,7 +253,7 @@ Json songLevel(const Composition& c) {
     s.metadata.clear();
     s.nextId = 0;
     for (auto& sec : s.sections) sec.locked = false;
-    for (auto& ch : s.chords) ch.locked = false;
+    s.chords.clear();  // MG-3599: compared on their own in compareScores (version 1 never has chords)
     for (auto& t : s.tracks) {
         t.notes.clear();
         t.controls.clear();
@@ -281,6 +281,19 @@ Status compareScores(const Composition& base, const Composition& result, const S
             if (v.dump() != b[k].dump())
                 return Status::fail("chart.patch.out_of_scope", "the change alters the song's " + k + " (only notes and controls of the scope may change)");
         return Status::fail("chart.patch.out_of_scope", "the change alters the song outside notes and controls");
+    }
+    {  // MG-3599: declared chords may change only when they lie inside the scope's time range
+        const auto inside = [&](const ChordEvent& c) { return c.start >= scope.begin && c.start + c.duration <= scope.end; };
+        std::vector<ChordEvent> ob, orr, ib, ir;
+        for (auto c : base.chords) (c.locked = false, inside(c) ? ib : ob).push_back(c);
+        for (auto c : result.chords) (c.locked = false, inside(c) ? ir : orr).push_back(c);
+        if (ob != orr) return Status::fail("chart.patch.out_of_scope", "the change alters a declared chord outside the scope's time range");
+        if (counts && ib != ir) {
+            int changed = 0;
+            for (std::size_t i = 0; i < std::max(ib.size(), ir.size()); ++i)
+                if (i >= ib.size() || i >= ir.size() || !(ib[i] == ir[i])) ++changed;
+            counts->chords += changed;
+        }
     }
     const auto inScope = [&](StableId lane, Tick t) {  // controls, and notes without a pass
         return std::binary_search(scope.lanes.begin(), scope.lanes.end(), lane) && t >= scope.begin && t < scope.end &&
@@ -570,6 +583,7 @@ StageOutcome stageText(ws::WorkspaceService& service, CandidateFlow& flow, const
     changes["notes_removed"] = Json(counts.notesRemoved);
     changes["notes_changed"] = Json(counts.notesChanged);
     changes["control_lanes_changed"] = Json(counts.controlLanes);
+    if (counts.chords) changes["chords_changed"] = Json(counts.chords);  // MG-3599: version 2 only
     o.result.changes = changes;
     if (sameMusic(base, result)) return refuse("chart.patch.no_op", "the patched text builds the same score");
     if (auto st = checkLocksBeforeSaving(base, result); !st.ok()) return refuse("chart.patch.locked", st.error().message);

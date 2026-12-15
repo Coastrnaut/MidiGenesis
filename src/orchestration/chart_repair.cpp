@@ -349,6 +349,12 @@ Json repairChart(ws::WorkspaceService& service, CandidateFlow& flow, const Repai
         reserved["request_bytes"] = Json(static_cast<std::int64_t>(request.size()));
         reserved["reply_bytes"] = Json(static_cast<std::int64_t>(options.replyLimit));
         att["reserved"] = reserved;
+        if (options.confirm && !options.confirm(request)) {  // MG-3602: the person declined this send's preview
+            att["status"] = Json("declined");
+            rec["attempts"].push(att);
+            outcome = "declined";
+            break;
+        }
         {
             Json e = Json::object();
             e["run"] = Json(run);

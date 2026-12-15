@@ -63,6 +63,9 @@ struct VerbInput {
     VerbControls controls;
     std::set<std::string> resolved;  // answered questions: "target", "tempo", "key", "metre"
     std::size_t limitBytes = kRouteLimitBytes;
+    // MG-3602 (proof E): create only. The approved brief's BRIEF section (ai::brief::writerBriefBlock), sent between the
+    // sentence and FORMAT; empty = no BRIEF section (the MG-3589 request bytes unchanged).
+    std::string brief;
 };
 
 struct VerbQuestion {
