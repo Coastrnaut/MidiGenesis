@@ -227,8 +227,15 @@ private:
         mw_.reset();
         settle();
     }
+    // Each round first applies every pending layout request, so a snapshot never sees a shown widget whose layout has
+    // not run yet (empty visible region). On a loaded CI runner, five plain processEvents rounds were not always enough.
     static void settle() {
-        for (int i = 0; i < 5; ++i) QCoreApplication::processEvents();
+        for (int i = 0; i < 5; ++i) {
+            QCoreApplication::sendPostedEvents(nullptr, QEvent::LayoutRequest);
+            QCoreApplication::processEvents();
+        }
+        QCoreApplication::sendPostedEvents(nullptr, QEvent::LayoutRequest);
+        QCoreApplication::processEvents();
     }
     bool waitUntil(const std::function<bool()>& f, int ms = 30000) {
         QDeadlineTimer dl(ms);
