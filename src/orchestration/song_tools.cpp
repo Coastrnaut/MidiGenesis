@@ -7,6 +7,7 @@
 #include <map>
 #include <set>
 
+#include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/sent_names.h"
 #include "midigenesis/ai/structured.h"
 #include "midigenesis/analysis/calibration.h"
@@ -16,6 +17,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/text.h"
 #include "midigenesis/mgl/chart.h"
+#include "midigenesis/mgl/chart_text.h"
 #include "midigenesis/orchestration/chart_patch.h"
 #include "midigenesis/workspace/chart_project.h"
 #include "midigenesis/mgl/format.h"
@@ -636,10 +638,11 @@ ai::ToolOutcome chartRead(const Json& in, const Composition& song, const Composi
             ranges.push_back({bar, bar + s.bars});
             chosen.push_back(&s);
         }
-        names += (names.empty() ? "" : ", ") + s.name;
+        names += (names.empty() ? "" : ", ") + plainChartName(s.name);
         bar += s.bars;
     }
-    if (!want.empty() && chosen.empty()) return err("orch.songtool.chart", "no section '" + want + "'; sections: " + names);
+    if (!want.empty() && chosen.empty())
+        return err("orch.songtool.chart", "no section '" + plainChartName(want) + "'; sections: " + plainChartName(names));
     // The excerpt: the whole source, or the section's SECTION blocks and the PAT blocks they use (source order).
     const auto spans = chartpatch::blocksOf(text, info->dialect);
     std::set<std::string> used;
@@ -653,13 +656,14 @@ ai::ToolOutcome chartRead(const Json& in, const Composition& song, const Composi
         const std::string bt = chartpatch::blockText(text, b);
         Json x = Json::object();
         x["kind"] = Json(b.ref.kind);
-        x["name"] = Json(b.ref.name);
+        x["name"] = Json(plainChartName(b.ref.name));
         x["line"] = Json(b.firstLine);
         x["sha256"] = Json(sha256Hex(bt));
         blocks.push(x);
         if (!want.empty()) excerpt += (excerpt.empty() ? "" : "\n\n") + bt;
     }
     if (want.empty()) excerpt = text;
+    excerpt = plainChartText(excerpt);  // MG-3551: comments dropped, plain redacted lines; the notes stay
     const bool cut = excerpt.size() > kSongToolMaxChartBytes;
     if (cut) excerpt.resize(kSongToolMaxChartBytes);
     // Readback per lane over the chosen bars.
@@ -713,7 +717,7 @@ ai::ToolOutcome chartRead(const Json& in, const Composition& song, const Composi
     }
     Json j = Json::object();
     j["dialect"] = Json(std::string(chart::dialectName(info->dialect)));
-    j["section"] = Json(want);
+    j["section"] = Json(plainChartName(want));
     j["source_sha256"] = Json(sha256Hex(text));
     j["excerpt"] = Json(excerpt);
     j["truncated"] = Json(cut);
@@ -781,6 +785,31 @@ ai::ToolOutcome laneInfo(const Json& in, const Composition& song, const Composit
 }
 
 }  // namespace
+
+std::string plainChartName(std::string_view name) { return ai::nameForProvider(name, ai::PrivacyPolicy{}); }
+
+std::string plainChartText(std::string_view source) {
+    std::vector<std::string> out;
+    const auto lines = text::split(source, '\n');
+    for (std::size_t i = 0; i < lines.size(); ++i) {
+        std::string line = lines[i];
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        if (i + 1 == lines.size() && line.empty()) break;  // the text's own final line end
+        const std::string code = text::trim(chart::py::cutComment(line));
+        if (code.empty() || code[0] == '#' || code.rfind("```", 0) == 0) {
+            if (text::trim(line).empty()) out.emplace_back();  // a blank line stays, a comment line goes
+            continue;
+        }
+        std::string plain = ai::redactText(text::oneLine(code), ai::PrivacyPolicy{});
+        std::string head = plain.substr(0, 4);
+        for (auto& ch : head) ch = static_cast<char>(ch >= 'a' && ch <= 'z' ? ch - 'a' + 'A' : ch);
+        if (head == "SONG") plain = text::cutBetweenLetters(std::move(plain), ai::kMaxNameBytes + 8);
+        out.push_back(std::move(plain));
+    }
+    std::string joined = text::join(out, "\n");
+    if (!source.empty() && source.back() == '\n') joined += '\n';
+    return joined;
+}
 
 mgl::Project songWithoutNotes(const mgl::Project& song) {
     mgl::Project p = song;

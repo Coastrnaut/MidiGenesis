@@ -64,6 +64,14 @@ struct SongToolTarget {
 // transforms, motif contents and PATCH statements are gone. Sections, chords, tempo, meter and their locks stay.
 mgl::Project songWithoutNotes(const mgl::Project& song);
 
+// MG-TBD-roles: MG-3551's rule for MG Chart text shown to a model. A chart may come from someone else's file, so its
+// free text is treated like the names of a song: comments and comment-only lines (the builder's cut: //, ; and "# ")
+// and code fences are dropped, each remaining line is one plain line with secrets and personal terms redacted, and the
+// SONG title line is cut like a name. The music (every PAT, SECTION, note and control statement) stays.
+std::string plainChartText(std::string_view text);
+// A chart name (section, pattern, lane name) as a request carries it: one plain line, redacted, at most 200 bytes.
+std::string plainChartName(std::string_view name);
+
 // Runs one song tool on validated input (strict schema already enforced by the tool loop; handlers re-check ranges).
 ai::ToolOutcome runSongTool(std::string_view name, const Json& input, const SongToolTarget& target);
 // The strict client tool of a spec bound to `target` (captured by value).
