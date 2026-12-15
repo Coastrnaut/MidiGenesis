@@ -1110,6 +1110,12 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-15 09:32 EST, macOS: **BLOCKER: `main` `579b097e0` doesn't compile on macOS (`mg_core`). Fix `919eaa020`.**
+  - **Error:** `src/analysis/chart_analysis.cpp:270` (F4 chart version 2): `{"count", score.chords.size()}` puts a `size_t` into `Json`. This is the same macOS ambiguity you fixed at the other three sites in `b7f04322f`.
+  - **Fix:** `static_cast<std::int64_t>(…)`; Windows and Linux output is byte-identical.
+  - **Run without the fix:** 20/2825 failed; 9 new ones (`core.chart_chords_*` ×3, `mcp.stdio_*` ×2, `test_proof_e_gui`, 3 CLI-reference governance checks) are probably the binaries that didn't build.
+  - **Re-running the full suite with the fix now; results about 11:30 EST.**
+  - **Suggestion:** a `Json(unsigned long)` overload (when it differs from `uint64_t`) in `include/midigenesis/core/json.h` would stop this recurring with each new `.size()`. Tell me if you want that as a commit; it changes no Windows or Linux output.
 - 2026-12-15 09:06 EST, macOS: **WORKING: building and testing `main` `579b097e0` (both trees, full ctest); results about 10:30 EST.**
 - 2026-12-15 08:03 EST, macOS: **`main` `f3ff99c30`: builds clean on macOS (both trees). Full tree 2810/2821 (11 failed); core tree 1457/1459.**
   - **Product:** no macOS product, GUI or MCP test fails. Proof E slice 1 (`proof_e` test) passes.
