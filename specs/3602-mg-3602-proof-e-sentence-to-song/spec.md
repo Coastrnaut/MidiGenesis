@@ -47,8 +47,9 @@ proof B's exact historical requests.
   is sent. The person never gets an offline song while believing an AI wrote it.
 - Q: When does the repair loop run? → A: When F1 finds errors in the written chart. It uses the same backend, at most 2
   attempts, F2's open-send rule and byte budget; every repair send is previewed and confirmed like the first.
-- Q: What is kept, and when is the project saved? → A: As in MG-3589's Create: the result is a kept root candidate in a
-  new unsaved project, with the brief and its hashes. Only the person's Apply saves the project; Cancel discards it.
+- Q: What is kept, and when is the project saved? → A: The run works on a draft branch of the new project (send records,
+  the AI's chart, repair candidates). Only the person's Apply commits the kept chart, with the brief and its hashes, to
+  the main line; Cancel adds nothing to it. The draft branch keeps the record of what was sent.
 - Q: How is "the brief survives" checked? → A: After the chart is built, the studio compares the built song with the
   brief: tempo, metre map, key, section names and bar counts, and lanes (each brief lane present with its role and kit
   or instrument). Every mismatch is shown beside Apply; it does not block Apply (the person decides) but it is recorded.
@@ -109,8 +110,8 @@ gives one repair send and a repaired preview; an uncertain writer send ends with
 **Acceptance Scenarios**:
 
 1. **Given** an approved funk brief and a consented backend, **When** Write is confirmed, **Then** exactly one writer
-   request holding the brief and the funk format guide is sent, and a clean reply becomes a kept root candidate in a
-   new unsaved project, with chart check results and the brief comparison shown.
+   request holding the brief and the funk format guide is sent, and a clean reply becomes the kept chart on the run's
+   draft branch, with chart check results and the brief comparison shown.
 2. **Given** a reply with chart check errors, **When** it arrives, **Then** the repair loop runs on it (each repair send
    previewed and confirmed), and the last valid candidate is kept; the record lists every send.
 3. **Given** an uncertain or cancelled writer send, **Then** nothing is kept, nothing is resent, and Write stays refused
@@ -121,19 +122,20 @@ gives one repair send and a repaired preview; an uncertain writer send ends with
 
 ### User Story 3 - The person approves, or the studio falls back offline, announced (Priority: P1)
 
-The person reviews the preview and presses Apply, which saves the project; or Cancel, which writes nothing. Without a
+The person reviews the preview and presses Apply, which commits the song to the main line; or Cancel, which adds nothing there. Without a
 consented backend, Write uses the local engines and says so.
 
 **Why this priority**: Person-only approval and an announced fallback are owner rules for every AI path.
 
 **Independent Test**: Apply on the preview saves one project whose head is the kept chart with the brief recorded;
-Cancel writes nothing; with no provider, Write produces an offline song labelled offline, from the same brief.
+Cancel adds no main-line version; with no provider, Write produces an offline song labelled offline, from the same brief.
 
 **Acceptance Scenarios**:
 
-1. **Given** a preview, **When** the person presses Apply, **Then** one project is saved whose head holds the chart text
-   byte for byte with AI-written provenance, the brief and its hashes.
-2. **Given** a preview, **When** Cancel is pressed, **Then** nothing is written.
+1. **Given** a preview, **When** the person presses Apply, **Then** the project's main line gets one version holding the
+   kept chart text byte for byte with AI-written notes, the person's approval, the brief and its hashes.
+2. **Given** a preview, **When** Cancel is pressed, **Then** the main line gets no version; the draft branch keeps
+   the send records.
 3. **Given** no consented provider, **When** Write is pressed, **Then** the studio announces the offline fallback,
    sends nothing, and previews a local-engine song whose tempo, metre, key, sections and lanes follow the brief.
 4. **Given** a send fails for a consented backend, **Then** the studio never switches to another backend or to offline
@@ -178,8 +180,10 @@ Cancel writes nothing; with no provider, Write produces an offline song labelled
   holds, until the person closes it.
 - **FR-011**: The studio MUST never switch backend, provider or to offline by itself; any failure is shown and the
   person chooses.
-- **FR-012**: The kept result MUST be a root candidate in a new unsaved project (as MG-3589 FR-017), with the brief, its
-  hashes, the chart check results and every send's record; only the person's Apply saves the project.
+- **FR-012**: The run MUST work on a draft branch of the new project: its send records are written there before and
+  after each send (Round 3: saved before the request), the AI's chart and repairs stay there as candidates, and the
+  project's main line gets no version until the person's Apply, which commits the kept chart with the brief, its hashes,
+  the chart check results and the run record (as MG-3589 FR-017). Cancel adds nothing to the main line.
 - **FR-013**: The kept song's notes MUST be the AI's chart as built; engines MUST never write over them (MG-3573).
 - **FR-014**: Before Apply, the studio MUST compare the built song with the brief (tempo, metre map, key, section names
   and bars, lanes with role and kit or instrument) and show and record every mismatch.
@@ -196,7 +200,7 @@ Cancel writes nothing; with no provider, Write produces an offline song labelled
 - **Profile**: genre data (dialect, lanes, ranges, kits, defaults, format guide, version); data, not code.
 - **Run record**: the sends (interpreter, writer, repairs) with hashes, sizes, statuses, the backend and its version,
   the cost shown and actual usage; the chart check results; the brief comparison.
-- **Kept song**: the root candidate of a new unsaved project, with its run record.
+- **Kept song**: the last valid chart candidate on the run's draft branch, with its run record.
 
 ## Success Criteria *(mandatory)*
 
@@ -208,7 +212,8 @@ Cancel writes nothing; with no provider, Write produces an offline song labelled
   backend switches.
 - **SC-003**: In every test run the preview's song matches the brief on tempo, metre, key, sections and lanes, or every
   mismatch is shown and recorded (0 unshown mismatches).
-- **SC-004**: 0 projects are saved without the person's Apply; Cancel writes 0 bytes.
+- **SC-004**: 0 main-line versions without the person's Apply; Cancel adds 0 main-line versions (send records stay
+  on the draft branch).
 - **SC-005**: With no provider, the offline song follows the brief on tempo, metre, key, sections and lanes and is
   labelled offline in 100% of runs.
 
