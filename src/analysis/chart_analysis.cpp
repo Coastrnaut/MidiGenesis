@@ -131,7 +131,7 @@ std::set<std::string> unsupportedMetrics(const Composition& score) {
     if (active < 2) missing.insert("arrangement.role_separation");
 
     // Until a distinct pair overlaps, every still-sounding note shares one pitch.
-    std::sort(notes.begin(), notes.end(), [](auto a, auto b) { return a->start < b->start; });
+    std::stable_sort(notes.begin(), notes.end(), [](auto a, auto b) { return a->start < b->start; });
     const Note* longest = nullptr;
     for (auto n : notes) {
         if (longest && longest->end() > n->start && longest->pitch != n->pitch) return missing;
