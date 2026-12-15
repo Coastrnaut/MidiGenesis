@@ -28,8 +28,8 @@ The command expands the text in memory. Check `diagnostics` first and use
 coverage and excluded metrics. An unknown observation has insufficient evidence.
 A score with no sounding notes is refused.
 
-Each lead has its own row. Industrial uses GTS, LEAD and LEAD2. Funk uses
-GTS, SOLO and LEAD. A single triad and no steps across four or more onsets
+Each lead has its own row. Industrial uses the lanes `GTS`, `LEAD` and `LEAD2`. Funk uses
+`GTS`, `SOLO` and `LEAD`. A single triad and no steps across four or more onsets
 suggest a possible broken chord. Repetition alone gives no step estimate.
 Add `--loop-bars 4` to compare used pattern lengths with a declared four-bar
 harmony loop. Different lengths can still align when one divides the other.
