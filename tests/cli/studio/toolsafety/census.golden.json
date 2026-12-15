@@ -726,6 +726,30 @@
    ],
    "class": "read_only",
    "closed": true,
+   "description_sha256": "52c38dc773a29280839214caf62c8c56d37edd68e539d52d7fc671d3a88c6d7a",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "chart.analyze",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "18a0483b8d38649b15c53a2937b4f9ee6f1a18423623751483e849751a60af09",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "mgl.read"
+   ],
+   "class": "read_only",
+   "closed": true,
    "description_sha256": "0209d48b0ebe8141cbb587921c1256ffb8b20932346f29e8ff5798fd669769ea",
    "grant": "",
    "hosts": [

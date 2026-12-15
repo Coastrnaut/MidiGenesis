@@ -16,6 +16,31 @@ a model.
 
 The MCP servers `midigenesis_mcp` and `midigenesis_ws_mcp` are described in the [MCP page](../mcp/README.md).
 
+## Inspect a chart
+
+Run `midigenesis_ws studio chart analyze my.mgchart --dialect funk --weights rock --json`.
+Choose `industrial` or `funk` to match the source. The weights name a separate
+analysis profile. The example explicitly selects rock weights for comparison.
+Use the same profile across the charts you compare.
+
+The command expands the text in memory. Check `diagnostics` first and use
+`studio chart check` to locate problems. The C_W composite reports its profile,
+coverage and excluded metrics. An unknown observation has insufficient evidence.
+A score with no sounding notes is refused.
+
+Each lead has its own row. Industrial uses GTS, LEAD and LEAD2. Funk uses
+GTS, SOLO and LEAD. A single triad and no steps across four or more onsets
+suggest a possible broken chord. Repetition alone gives no step estimate.
+Add `--loop-bars 4` to compare used pattern lengths with a declared four-bar
+harmony loop. Different lengths can still align when one divides the other.
+
+For likeness, `--references chosen.json` takes an array of up to eight
+objects with `id`, `dialect`, `source` (inline chart text) and `provenance`
+(`original` or `approved:` followed by the reason). Overlap describes only the
+chosen references. The read-only MCP tool `chart.analyze` takes the same array
+inline and uses `loop_bars`. These observations cannot establish quality or
+originality and never change the project.
+
 ## `midigenesis` commands
 
 Run `midigenesis` with no arguments (or `midigenesis --help`) for the full usage text. Commands that read a `.mid` file also read a

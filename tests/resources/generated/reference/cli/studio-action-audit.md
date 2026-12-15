@@ -256,6 +256,7 @@ None.
 | candidate.create | studio | proposals list |
 | candidate.discard | studio | proposals list |
 | candidate.list | studio | proposals list |
+| chart.analyze | studio | chart analyze |
 | chart.check | studio | chart check |
 | chart.format_preview | studio | chart format |
 | edit.apply | studio | edit apply |
