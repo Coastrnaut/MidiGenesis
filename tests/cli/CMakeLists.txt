@@ -742,7 +742,7 @@ if(TARGET midigenesis_ws)
     target_link_libraries(r6_bench_smoke_check PRIVATE mg_core mg_mcp)
     mg_apply_flags(r6_bench_smoke_check)
     add_test(NAME cli.r6_bench_smoke COMMAND mg_core_tests r6_bench_smoke_check $<TARGET_FILE:midigenesis_ws>
-             ${PROJECT_SOURCE_DIR}/docs/lab/engineering/rounds/round6/bench/bench-report.schema.json
+             ${PROJECT_SOURCE_DIR}/resources/bench/bench-report.schema.json
              ${CMAKE_CURRENT_BINARY_DIR}/r6_bench_smoke)
     set_tests_properties(cli.r6_bench_smoke PROPERTIES PASS_REGULAR_EXPRESSION "r6_bench_smoke_check: OK" TIMEOUT 900 RUN_SERIAL TRUE
         LABELS "bench" ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")

@@ -156,6 +156,8 @@ struct Fixture {
 struct RunOutcome {
     int staged = 0;  // theorist tool proposals awaiting approval
     int providerCalls = 0;
+    int replayed = 0;
+    std::size_t toolProposals = 0;
 };
 RunOutcome runSession(ai::ModelProvider& provider, std::shared_ptr<RoleToolPolicy> policy, int sessionCalls = 8) {
     auto st = CompositionState::create(project());
@@ -173,6 +175,8 @@ RunOutcome runSession(ai::ModelProvider& provider, std::shared_ptr<RoleToolPolic
                         ? 1
                         : 0;
     o.providerCalls = coord.usage().providerCalls;
+    o.replayed = coord.usage().replayedTurns;
+    o.toolProposals = coord.usage().toolProposals;
     return o;
 }
 }  // namespace
@@ -207,6 +211,8 @@ MG_TEST_MAIN(role_loop_resume_check) {
               "turns 1..2 replayed, 2 sent");
         check(f.runs.back().recomputedToolResults == 1 && f.runs.back().recomputeMismatches == 0, "propose recomputed once, same result");
         check(out.staged == 1, "the resumed run stages the tool proposal exactly once");
+        check(out.replayed == 2 && out.providerCalls == 4 && out.toolProposals == 1,
+              "resumed activity includes replayed turns and one staged proposal");
         check(out.providerCalls == 4, "replayed turns count against the session budget");
         const auto done = f.loop("ca");
         check(done.status == ws::LoopStatus::FinishedOk && done.deliveredSends == 4 && done.turnsAnswered == 4, "loop finished with 4 sends");
@@ -216,6 +222,8 @@ MG_TEST_MAIN(role_loop_resume_check) {
         ai::ScriptedModelProvider third("qwen-mock", ai::localCompatibleCapabilities(false), {});
         const auto again = runSession(third, f.policy("ca"));
         check(third.calls() == 0 && again.staged == 1, "a finished loop replays without any send");
+        check(again.replayed == 4 && again.providerCalls == 4 && again.toolProposals == 1,
+              "replaying all turns counts one proposal without a new send");
 
         // A new run id is a new run: it sends again (no accidental replay across runs).
         ai::ScriptedModelProvider fresh("qwen-mock", ai::localCompatibleCapabilities(false), turns(1, 4));

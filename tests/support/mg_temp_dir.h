@@ -2,7 +2,7 @@
 // (tens of GB): folders removed only at the end of a passing check (an early CHECK return or a std::exit skipped the
 // removal) or not removed because a file in them was read-only (git objects). A ScopedTempDir removes its folder when
 // it goes out of scope, pass or fail, read-only files included. MG_KEEP_TEMP=1 keeps it (and prints where) for
-// debugging a failure. docs/lab/engineering/process/regression-and-ci.md (section 7) lists the temporary-folder
+// debugging a failure. docs/guides/build.md#tests-under-load lists the temporary-folder
 // rules; the mg_repo_check rule temp-cleanup flags new temporary folders without a removal path.
 #pragma once
 

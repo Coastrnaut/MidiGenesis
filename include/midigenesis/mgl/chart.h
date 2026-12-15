@@ -270,6 +270,10 @@ struct BuiltNote {  // one sounding note after looseness: what the builder's Par
 struct BuiltEvent {  // a controller or bend message of a lane, in the builder's order
     int tick = 0;
     std::vector<std::uint8_t> bytes;
+    // Edit provenance only. A combined bend or ornament has no unique placement.
+    std::string placement{};
+    int repeat = -1;
+    bool operator==(const BuiltEvent&) const = default;
 };
 struct BuiltLane {
     LaneInfo info;

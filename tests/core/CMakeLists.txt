@@ -546,7 +546,7 @@ mg_test_program(mg_core_tests r6_bench_report_schema_check ${PROJECT_SOURCE_DIR}
 target_link_libraries(r6_bench_report_schema_check PRIVATE mg_core mg_mcp)
 mg_apply_flags(r6_bench_report_schema_check)
 add_test(NAME governance.r6_bench_report_schema COMMAND mg_core_tests r6_bench_report_schema_check
-         ${PROJECT_SOURCE_DIR}/docs/lab/engineering/rounds/round6/bench/bench-report.schema.json
+         ${PROJECT_SOURCE_DIR}/resources/bench/bench-report.schema.json
          ${PROJECT_SOURCE_DIR}/tests/r6/bench/smoke-report.json)
 set_tests_properties(governance.r6_bench_report_schema PROPERTIES PASS_REGULAR_EXPRESSION "r6_bench_report_schema_check: OK" TIMEOUT 300)
 
