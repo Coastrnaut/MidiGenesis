@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../../../docs/cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 154
+Catalog version: mg.studio.catalog/1 minor 155
 
-Commands: 154. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 155. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -19306,6 +19306,137 @@ Output schema (`result`):
     "diff",
     "diagnostics",
     "refusals"
+  ],
+  "type": "object"
+}
+```
+
+## studio chart from-score
+
+the addressed version's kept MG Chart text, unchanged or with an exact note and control delta proved against the score, or a refusal naming the first mismatch; read only; the same result as the MCP tool chart.from_score
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio chart from-score --input {song} --json` -> exit 0: a song without an MG Chart source is refused (chart.project.no_source) with exit 0
+- `studio chart from-score --input {song} --branch main --revision r_x --json` -> exit 2: --branch with --revision is studio.usage.snapshot
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch whose head is refreshed, default main",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "revision": {
+      "description": "revision id instead of a branch head",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "counts": {
+      "type": "object"
+    },
+    "delta": {
+      "description": "present only when verdict is delta; mg.chart.delta/1: source_sha256, timing, notes (insert | delete | replace with old, new, trace, fan_out) and controls (with at, old, new)",
+      "type": "object"
+    },
+    "diagnostics": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "dialect": {
+      "type": "string"
+    },
+    "locks": {
+      "type": "object"
+    },
+    "mismatch": {
+      "description": "refused only: the first difference a delta cannot carry",
+      "type": "string"
+    },
+    "other_changes": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "refusals": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "reproduces": {
+      "type": "boolean"
+    },
+    "revision": {
+      "description": "the version read",
+      "type": "string"
+    },
+    "schema": {
+      "enum": [
+        "mg.chart.refresh/1"
+      ],
+      "type": "string"
+    },
+    "source_sha256": {
+      "type": "string"
+    },
+    "text": {
+      "description": "the kept MG Chart source, byte for byte",
+      "type": "string"
+    },
+    "timing": {
+      "type": "string"
+    },
+    "verdict": {
+      "enum": [
+        "unchanged",
+        "delta",
+        "refused"
+      ],
+      "type": "string"
+    },
+    "writer": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "verdict",
+    "dialect",
+    "timing",
+    "writer",
+    "source_sha256",
+    "text",
+    "reproduces",
+    "refusals",
+    "diagnostics",
+    "locks",
+    "other_changes",
+    "counts"
   ],
   "type": "object"
 }

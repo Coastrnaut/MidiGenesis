@@ -1781,6 +1781,12 @@
     },
     {
       "coverage": "studio",
+      "matched": "chart.from_score",
+      "tool": "chart.from_score",
+      "value": "chart from-score"
+    },
+    {
+      "coverage": "studio",
       "matched": "edit.apply",
       "tool": "edit.apply",
       "value": "edit apply"
@@ -2244,13 +2250,13 @@
       "mcp": {
         "mcp": 67,
         "planned": 7,
-        "studio": 12
+        "studio": 13
       }
     },
     "experiments": 18,
     "ia": 142,
     "legacy": 70,
-    "mcp": 86,
+    "mcp": 87,
     "unmapped": 0,
     "violations": 0
   }
