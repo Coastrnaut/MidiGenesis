@@ -2270,13 +2270,13 @@
       "mcp": {
         "mcp": 67,
         "planned": 7,
-        "studio": 14
+        "studio": 15
       }
     },
     "experiments": 18,
     "ia": 143,
     "legacy": 70,
-    "mcp": 88,
+    "mcp": 89,
     "unmapped": 0,
     "violations": 0
   }
