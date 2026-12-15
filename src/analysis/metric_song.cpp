@@ -1,5 +1,5 @@
-// MG-623 song family (research EP-4, docs/lab/engineering-plan.md): chorus hook recurrence and distinctiveness,
-// melody-chord fit with the rules of the research lab prototype docs/lab/songs/fit.py (re-implemented from its
+// MG-623 song family (research EP-4, 598407af0:docs/lab/engineering-plan.md): chorus hook recurrence and distinctiveness,
+// melody-chord fit with the rules of the research lab prototype 598407af0:docs/lab/songs/fit.py (re-implemented from its
 // documented rules; style-aware through planned tensions, section-aware minimum), section contrast over declared
 // sections or 8-bar blocks with bar-based confidence, and the energy curve against the plan's section ENERGY values.
 // Descriptors and guards (MetricKind::Guard), never quality scores. Read-only over a composition; Qt-free.
@@ -31,18 +31,18 @@ constexpr int kMinSectionStrong = 4;
 
 const std::string kFixture =
     "tests/core_standalone/song_metrics_check.cpp known-answer fixtures (core.song_metrics); tests/oracles/song_fit_oracle.py "
-    "(eight lab songs against docs/lab/songs/fit.py, 160-bar probe; oracle.song_fit)";
+    "(eight lab songs against 598407af0:docs/lab/songs/fit.py, 160-bar probe; oracle.song_fit)";
 const std::string kHookSource =
     "Hooked, Burgoyne et al. 2013 S1114; Van Balen et al. 2015 S1115; Margulis 2013 S1116 (MG-623, research EP-4); original symbolic "
     "implementation; a descriptor, not a quality score";
 const std::string kFitSource =
-    "rules of the research lab prototype docs/lab/songs/fit.py (research EP-4); Temperley 2007 S1120 and Temperley and de Clercq 2013 S1121 "
+    "rules of the research lab prototype 598407af0:docs/lab/songs/fit.py (research EP-4); Temperley 2007 S1120 and Temperley and de Clercq 2013 S1121 "
     "for style and section dependence of melody-harmony fit (MG-623); original implementation; a guard, not a quality score";
 const std::string kContrastSource =
-    "research finding F6 (docs/lab/ai-songwriting-agenda.md: confidence 0 on a 160-bar piece) and EP-4; section-level differences in rock "
+    "research finding F6 (598407af0:docs/lab/ai-songwriting-agenda.md: confidence 0 on a 160-bar piece) and EP-4; section-level differences in rock "
     "songs, Temperley and de Clercq 2013 S1121 (MG-623); original implementation; a descriptor, not a quality score";
 const std::string kEnergySource =
-    "plan ENERGY values of MGL sections (research EP-4, docs/lab/engineering-plan.md); section roles differ systematically, Temperley and "
+    "plan ENERGY values of MGL sections (research EP-4, 598407af0:docs/lab/engineering-plan.md); section roles differ systematically, Temperley and "
     "de Clercq 2013 S1121 (MG-623); original implementation; a guard, not a quality score";
 const std::string kFitRules =
     "melody tracks = MG-617 melody source (all Lead-role tracks, else theme tracks, else the highest pitched track); chord at an onset = the "

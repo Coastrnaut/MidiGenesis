@@ -340,26 +340,33 @@ std::string planSystemV3() {
 
 constexpr const char* kLabGuide = "docs/lab/songwriter-guide.md";
 
-constexpr const char* kLabPlan = "docs/lab/prompt-kit/04-s1-mgl-plan.md";
+// The drafts left the tree in 5e6bbe296. These are Git object names for
+// provenance only. The catalogue never opens a file or invokes Git.
+constexpr const char* kLabBible = "90c2e89a08d7945bcba692b70bf5f1eff6b5137e:docs/lab/prompt-kit/01-album-bible.md";
+constexpr const char* kLabTrackList = "90c2e89a08d7945bcba692b70bf5f1eff6b5137e:docs/lab/prompt-kit/02-tracklist-arc.md";
+constexpr const char* kLabPlan = "90c2e89a08d7945bcba692b70bf5f1eff6b5137e:docs/lab/prompt-kit/04-s1-mgl-plan.md";
+constexpr const char* kLabHooks = "90c2e89a08d7945bcba692b70bf5f1eff6b5137e:docs/lab/prompt-kit/05-s2-hook-themes.md";
+constexpr const char* kLabCritic = "90c2e89a08d7945bcba692b70bf5f1eff6b5137e:docs/lab/prompt-kit/06-s5-critique-diff.md";
+constexpr const char* kLabJudge = "90c2e89a08d7945bcba692b70bf5f1eff6b5137e:docs/lab/prompt-kit/07-pairwise-judge.md";
 
 std::vector<PromptEntry> buildCatalogue() {
     std::vector<PromptEntry> v = {
-        {"album.bible.repair", 1, "repair turn of the album bible (one line per failed check)", "docs/lab/prompt-kit/01-album-bible.md", kAlbumBibleRepair},
-        {"album.bible.system", 1, "album bible: concept, tempo band, key set, signature, palette, motifs (JSON)", "docs/lab/prompt-kit/01-album-bible.md",
+        {"album.bible.repair", 1, "repair turn of the album bible (one line per failed check)", kLabBible, kAlbumBibleRepair},
+        {"album.bible.system", 1, "album bible: concept, tempo band, key set, signature, palette, motifs (JSON)", kLabBible,
          kAlbumBibleSystem},
-        {"album.bible.user", 1, "album bible user turn", "docs/lab/prompt-kit/01-album-bible.md", kAlbumBibleUser},
-        {"album.tracklist.repair", 1, "repair turn of the track list (arc rules)", "docs/lab/prompt-kit/02-tracklist-arc.md", kTrackListRepair},
-        {"album.tracklist.system", 1, "track list with arc slots (JSON)", "docs/lab/prompt-kit/02-tracklist-arc.md", kTrackListSystem},
-        {"album.tracklist.user", 1, "track list user turn", "docs/lab/prompt-kit/02-tracklist-arc.md", kTrackListUser},
-        {"critic.mgl_diff.repair", 1, "repair turn of a critic diff that was not applied", "docs/lab/prompt-kit/06-s5-critique-diff.md", kCriticRepair},
-        {"critic.mgl_diff.system", 1, "critic answers with an MGL statement diff citing facts", "docs/lab/prompt-kit/06-s5-critique-diff.md", kCriticSystem},
-        {"critic.mgl_diff.user", 1, "critic user turn: plan and numbered facts", "docs/lab/prompt-kit/06-s5-critique-diff.md", kCriticUser},
-        {"judge.pairwise.format_repair", 1, "format repair of a judge reply", "docs/lab/prompt-kit/07-pairwise-judge.md", kJudgeFormatRepair},
-        {"judge.pairwise.system", 1, "pairwise judge from facts, both orders", "docs/lab/prompt-kit/07-pairwise-judge.md", kJudgeSystem},
-        {"judge.pairwise.user", 1, "pairwise judge user turn", "docs/lab/prompt-kit/07-pairwise-judge.md", kJudgeUser},
+        {"album.bible.user", 1, "album bible user turn", kLabBible, kAlbumBibleUser},
+        {"album.tracklist.repair", 1, "repair turn of the track list (arc rules)", kLabTrackList, kTrackListRepair},
+        {"album.tracklist.system", 1, "track list with arc slots (JSON)", kLabTrackList, kTrackListSystem},
+        {"album.tracklist.user", 1, "track list user turn", kLabTrackList, kTrackListUser},
+        {"critic.mgl_diff.repair", 1, "repair turn of a critic diff that was not applied", kLabCritic, kCriticRepair},
+        {"critic.mgl_diff.system", 1, "critic answers with an MGL statement diff citing facts", kLabCritic, kCriticSystem},
+        {"critic.mgl_diff.user", 1, "critic user turn: plan and numbered facts", kLabCritic, kCriticUser},
+        {"judge.pairwise.format_repair", 1, "format repair of a judge reply", kLabJudge, kJudgeFormatRepair},
+        {"judge.pairwise.system", 1, "pairwise judge from facts, both orders", kLabJudge, kJudgeSystem},
+        {"judge.pairwise.user", 1, "pairwise judge user turn", kLabJudge, kJudgeUser},
         {"melody.hooks.system", 1, "melody hooks as scale degrees (historical)", "MG-202", kMelodySystemV1},
-        {"melody.hooks.system", 2, "melody hooks with chords per beat and the K5 melody rules", "docs/lab/prompt-kit/05-s2-hook-themes.md", kMelodySystemV2},
-        {"melody.hooks.user", 2, "melody hooks user turn with chords per beat", "docs/lab/prompt-kit/05-s2-hook-themes.md", kMelodyUserV2},
+        {"melody.hooks.system", 2, "melody hooks with chords per beat and the K5 melody rules", kLabHooks, kMelodySystemV2},
+        {"melody.hooks.user", 2, "melody hooks user turn with chords per beat", kLabHooks, kMelodyUserV2},
         {"plan.channels", 1, "added to the plan prompt when the person chose more than 15 layers", "MG-3546", kPlanChannelsV1},
         {"plan.layers", 1, "added to the plan prompt when the person chose a number of layers", "MG-3538", kPlanLayersV1},
         {"plan.names.user", 1, "added to the plan request: a harmony name is declared before it is used", "MG-3553", kPlanNamesV1},

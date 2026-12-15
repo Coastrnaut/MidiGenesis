@@ -27,7 +27,7 @@ struct PromptEntry {
     std::string id;         // e.g. plan.system
     int version = 1;
     std::string purpose;    // one line
-    std::string labSource;  // docs/lab/prompt-kit/<file> or the feature that wrote it (MG-593, ...)
+    std::string labSource;  // current guide, historical commit:path, or originating feature ID
     std::string text;
     std::string hash() const;  // SHA-256 hex of the UTF-8 text
 };

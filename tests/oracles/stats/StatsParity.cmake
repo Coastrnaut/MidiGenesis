@@ -1,5 +1,5 @@
 # governance.r6_oracle_stats_parity (MG-863, R6-287), CMake script mode:
-#   cmake -DORACLE=<mg_oracle_stats> -DCORE=<mg_core_tests> -DCLI=<midigenesis> -DLAB=<docs/lab/songs>
+#   cmake -DORACLE=<mg_oracle_stats> -DCORE=<mg_core_tests> -DCLI=<midigenesis> -DLAB=<tests/fixtures/x1_census/songs>
 #         -DBUNDLE=<CLI reference bundle> -DWORK=<dir> -DBASELINE=<parity-baseline.json> -DROOT=<source dir>
 #         -P StatsParity.cmake
 # Proves on the current tree that the C++ oracles keep the case counts recorded in the parity baseline with

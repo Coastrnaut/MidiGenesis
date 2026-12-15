@@ -1,6 +1,6 @@
 # MidiGenesis lab
 
-This folder is the project's research and engineering notebook: the research paper and its evidence, the preregistered experiments, engineering plans and records, and smaller studies. Product documentation for users is outside this folder, starting at [../README.md](../README.md). Everything here stays at its current path, because tools, tests and frozen records read these files by name.
+This folder is the project's research and engineering notebook: the research paper and its evidence, the preregistered experiments, engineering plans and records, and smaller studies. Product documentation for users is outside this folder, starting at [../README.md](../README.md).
 
 | You want to | Go to |
 |---|---|
@@ -9,7 +9,7 @@ This folder is the project's research and engineering notebook: the research pap
 | See the preregistered Round 6 experiments | [round6/experiments-r6.md](round6/experiments-r6.md) (frozen; never edited after its freeze) and `docs/lab/paper/v2/README.md` (research/paper, 1a0b945d1) (grading rules, pre-run notes) |
 | See the next round's plans | `docs/lab/round7/study-draft.md` (research/paper, 4dfaf356b) (proposals, not results) |
 | See how engineering is organised | [engineering/README.md](engineering/README.md) and the active plan [engineering/autocreator.md](engineering/autocreator.md) |
-| Find developer references | [reference/README.md](reference/README.md) |
+| Find developer references | [Documentation index](../README.md#reference-midigenesis-documentation) |
 | Find example songs and guides | [songwriter-guide.md](songwriter-guide.md), [engine-cookbook.md](engine-cookbook.md), `songs/`, `songs2/`, `ep-pilot/` |
 | Run the generator discovery lab | the guide below (MG-255), with its cycles in `cycles/` |
 | See how the agents and the cleanup are organised | [agents/README.md](agents/README.md), [process/](process/scripts-consolidation-plan.md), [clean.md](clean.md) |

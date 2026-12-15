@@ -1276,9 +1276,8 @@ The status is not saved: a reopened studio starts offline and contacts nobody un
 ## Reference: Making a full song and an album (MG-640)
 
 This chapter walks through making one full-length song, and then an album, as MIDI with Claude, a local Qwen model
-in LM Studio and the offline engines. It follows the research lead's production strategy
-(`docs/lab/production-strategy.md`, stages S0 to S8) and names, for every step, the command, studio action or MCP tool
-that does it today. CTest `docs.song_album_guide_mg640` checks every command, option, MCP tool, metric id and preset
+in LM Studio and the offline engines. Each stage from S0 to S8 names the command, studio action or MCP tool to use.
+CTest `docs.song_album_guide_mg640` checks every command, option, MCP tool, metric id and preset
 named here against the live command line, both MCP servers' tool lists, the metric catalogue and the preset list of
 the build, and checks the reference table at the end against them.
 
@@ -1445,7 +1444,11 @@ Narrow the choice to two versions, then listen blind:
    `midigenesis listen package --variants VARIANTS.json --out out/listen/song1 --key out/listen-keys/song1.json`
    and keep the key away from the listening folder.
 3. Fill the sheet and rank with `midigenesis listen rank --key out/listen-keys/song1.json --sheet out/listen/song1/sheet.csv --text`
-   ([listening loop](../lab/owner/listening-loop.md)). This is the only quality judgement in the chapter.
+   after listening. Only your choices determine the listening result.
+
+Use 2 to 32 versions. For large sets, choose specific pairs to stay within 200 trials including repeats.
+In `sheet.csv`, mark each trial `A`, `B` or `same`. Leave it blank to skip. Mark your own sheet `owner-run`.
+Keep the key outside the listening folder. Ranking reads the sheet locally and leaves the project unchanged.
 
 #### S8 Export
 
@@ -1591,7 +1594,7 @@ the driver `tests/repo_check/r6-273/song_album_driver.cmake`
 
 - [Quickstart](quickstart.md), [AI composer guide](#ai-composer-guide), [MGL guide](../mgl/README.md),
   [MCP protocol](../mcp/README.md#reference-midigenesis-mcp-protocol-pin-and-compatibility-matrix), [workspace command line](../cli/README.md#reference-song-workspace-command-line),
-  [pairwise judge](engines.md#two-order-pairwise-judge-mg-631), [listening loop](../lab/owner/listening-loop.md), [prompt aliases](engines.md#reference-prompt-aliases-which-words-choose-a-preset),
+  [pairwise judge](engines.md#two-order-pairwise-judge-mg-631), [blind listening](#s7-select), [prompt aliases](engines.md#reference-prompt-aliases-which-words-choose-a-preset),
   [genre profiles](engines.md#genre-profiles-mg-250).
-- Research: `docs/lab/production-strategy.md` and `docs/lab/engineering-plan.md`.
+- Research: `598407af0:docs/lab/production-strategy.md` and `598407af0:docs/lab/engineering-plan.md`.
 - Specification: `specs/640-mg-640-song-and-album-guide/`.
