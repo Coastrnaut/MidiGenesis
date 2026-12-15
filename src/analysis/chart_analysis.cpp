@@ -266,6 +266,8 @@ Result<Json> analyzeChart(std::string_view source, Dialect dialect, const Json& 
         if (loop && pat.bars > 0) drift = Json(loop % pat.bars != 0 && pat.bars % loop != 0);
         out["patterns"].push(JsonObject{{"pattern", pat.name}, {"bars", pat.bars}, {"loop_drift", drift}});
     }
+    // MG-3599: a version-2 chart's chord metrics read its declared chords (never inferred); version 1 has no such field.
+    if (doc.version == 2) out["chords"] = JsonObject{{"source", "declared"}, {"count", score.chords.size()}};
     return out;
 }
 
@@ -277,6 +279,7 @@ Json analysisOutputSchema() {
       "key_estimate":{"type":"object","properties":{"scale":{"type":"string"}}},
       "leads":{"type":"array","items":{"type":"object","properties":{"lane":{"type":"string"}}}},"metrics":{"type":"object"},"composite":{"type":"object","properties":{"name":{"type":"string","enum":["C_W"]},"weights":{"type":"string"},"basis":{"type":"string"},"excluded":{"type":"array","items":{"type":"string"}}}},
       "sections":{"type":"array","items":{"type":"object","properties":{"section":{"type":"string"}}}},"loop_bars":{"type":"object"},
-      "patterns":{"type":"array","items":{"type":"object","properties":{"pattern":{"type":"string"}}}}}})js").value();
+      "patterns":{"type":"array","items":{"type":"object","properties":{"pattern":{"type":"string"}}}},
+      "chords":{"type":"object","description":"version 2 only: the declared chord list the chord metrics read","properties":{"source":{"type":"string","enum":["declared"]},"count":{"type":"integer"}}}}})js").value();
 }
 }  // namespace mg::chart
