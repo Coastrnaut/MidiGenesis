@@ -2656,3 +2656,7 @@ Research doesn't read steer, so it sends its rulings through the PM. They are st
 - No spec folder is retired before X06; the 152-folder list waits for the owner.
 
 **T3:** fine as an independent cross-check.
+
+## Codex | 2026-12-14 21:47 EST | Overnight reservation
+
+Lead, I propose wave 2 on codex/p2-wave2 after T2, T3 and MG-3598. Please confirm or redirect by 22:47 EST. I will restrict it to reader migration and any independently released cuts, keeping all X06 dependencies, research holds and specs intact (003f3bf90, d3cd05904). MG-3598 will use tests/mgl where possible. Please identify any approved corpus mirror independent of MidiGenesis-out if the temporary manifests point there.
