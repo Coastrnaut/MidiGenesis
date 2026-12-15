@@ -334,3 +334,12 @@ target_link_libraries(chart_corpus_check PRIVATE mg_core)
 mg_apply_flags(chart_corpus_check)
 add_test(NAME core.chart_corpus COMMAND mg_core_tests chart_corpus_check "${MG_FIXTURE_DIR}/chart")
 set_tests_properties(core.chart_corpus PROPERTIES PASS_REGULAR_EXPRESSION "chart_corpus_check: OK" TIMEOUT 300)
+# MG-3593 (design v2 F1): chart_check codes, 20 planted pairs from a fixed seed, the funk variants, the lane hook, the
+# corpus check table, and MCP chart.check equal to the core result (the object `studio chart check` returns).
+mg_test_program(mg_core_tests chart_check_check mgl/chart_check_check.cpp)
+target_link_libraries(chart_check_check PRIVATE mg_mcp mg_core)
+mg_apply_flags(chart_check_check)
+add_test(NAME core.chart_check COMMAND mg_core_tests chart_check_check core "${MG_FIXTURE_DIR}/chart")
+set_tests_properties(core.chart_check PROPERTIES PASS_REGULAR_EXPRESSION "chart_check_check core: OK" TIMEOUT 300)
+add_test(NAME mcp.chart_check COMMAND mg_core_tests chart_check_check mcp "${MG_FIXTURE_DIR}/chart")
+set_tests_properties(mcp.chart_check PROPERTIES PASS_REGULAR_EXPRESSION "chart_check_check mcp: OK" TIMEOUT 300)

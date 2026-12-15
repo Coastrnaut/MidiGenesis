@@ -48,17 +48,6 @@ std::string sourceNameFor(const std::string& midiName) {
     return "source.txt";
 }
 
-// The YYYY-MM-DD the funk builder wrote right after its credit text.
-std::string creditDate(const std::string& bytes, const std::string& credit) {
-    if (credit.empty()) return {};
-    const auto at = bytes.find(credit);
-    if (at == std::string::npos || at + credit.size() + 10 > bytes.size()) return {};
-    const std::string d = bytes.substr(at + credit.size(), 10);
-    for (std::size_t i = 0; i < 10; ++i)
-        if ((i == 4 || i == 7) ? d[i] != '-' : !isDigit(d[i])) return {};
-    return d;
-}
-
 std::vector<std::string> splitTabs(const std::string& s) {
     std::vector<std::string> out(1);
     for (char c : s) {
@@ -183,7 +172,7 @@ Status fillBuildDates(CorpusScan& scan, const std::string& statusFile) {
             continue;
         }
         auto bytes = readText(r.row.deliveredMidi);
-        if (bytes.ok()) r.row.buildDate = creditDate(bytes.value(), dialectInfo(*d).credit);
+        if (bytes.ok()) r.row.buildDate = creditDateOf(bytes.value());
         if (!r.row.buildDate.empty()) r.buildDateFrom = "delivered";
     }
     return okStatus();
@@ -257,6 +246,7 @@ CorpusRow corpusSong(const CorpusManifestRow& m) {
     }
     ExpandOptions opt;
     if (!m.row.buildDate.empty()) opt.buildDate = m.row.buildDate;
+    if (auto delivered = readText(m.row.deliveredMidi); delivered.ok()) opt.model = creditModel(delivered.value());  // its writer
     auto built = compileChart(raw.value(), *dialectFromName(m.row.dialect), opt);
     if (!built.ok()) {
         r.rawFirstPass = "stopped";

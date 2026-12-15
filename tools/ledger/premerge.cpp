@@ -20,6 +20,7 @@
 // [--feature MG-NNN]`.
 #include "part4_cli.h"
 
+#include "archive.h"
 #include "commands.h"
 #include "ledger.h"
 #include "output.h"
@@ -188,7 +189,8 @@ std::vector<const Value*> passFeatures(const Value& led) {
     std::vector<const Value*> out;
     for (const Value& f : pyItem(led, "features").arr) {
         const Value* st = pyGet(f, "state");
-        if (st && st->isString() && st->text == "pass") out.push_back(&f);
+        // owner decision 97: an archived row has no spec folder to keep fresh (its spec is read at its revision)
+        if (st && st->isString() && st->text == "pass" && !isArchivedRow(f)) out.push_back(&f);
     }
     return out;
 }

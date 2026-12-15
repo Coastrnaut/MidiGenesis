@@ -179,3 +179,11 @@ if(TARGET midigenesis_ws_mcp AND MG_QT_BIN_DIR)
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins"
         ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:${MG_QT_BIN_DIR}")
 endif()
+
+# MG-3591 (FR-006, SC-004): every MCP tool with a track (lane) field takes "id:<n>"; plan tools refuse a shared name or
+# the id of a shared-name track (lane.ambiguous) and an unknown id (lane.unknown); export.midi returns the channel plan.
+mg_test_program(mg_core_tests lane_id_fields_check mcp/lane_id_fields_check.cpp)
+target_link_libraries(lane_id_fields_check PRIVATE mg_mcp)
+mg_apply_flags(lane_id_fields_check)
+add_test(NAME mcp.lane_id_fields COMMAND mg_core_tests lane_id_fields_check)
+set_tests_properties(mcp.lane_id_fields PROPERTIES PASS_REGULAR_EXPRESSION "lane_id_fields_check: OK" TIMEOUT 300)

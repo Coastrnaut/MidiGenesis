@@ -196,7 +196,7 @@ std::vector<MetricValue> structureness(const Composition& c, const std::vector<c
                 if (fit > best + 1e-12) { best = fit; bestS = s0; bestL = l; bestK = static_cast<int>(taken.size()); }
             }
         }
-        std::string why = best > 0.0 ? "best segment bars " + std::to_string(bestS) + ".." + std::to_string(bestS + bestL - 1) + " repeated " +
+        std::string why = best > 0.0 ? "fittest segment bars " + std::to_string(bestS) + ".." + std::to_string(bestS + bestL - 1) + " repeated " +
                                            std::to_string(bestK) + " time(s) over " + std::to_string(N) + " bars"
                                      : "no repeated segment of " + std::to_string(sc.lo) + ".." + std::to_string(sc.hi) + " bars over " + std::to_string(N) + " bars";
         if (capped) why += " (first " + std::to_string(kMaxBars) + " bars only)";

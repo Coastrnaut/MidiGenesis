@@ -32,6 +32,9 @@ using namespace mg;
 using mgtest::MockHttpServer;
 
 namespace {
+// MG-1079: the mock clock of a key-ring run, pinned before the ring's hard stop (ai::kKeyRingHardStopUtc,
+// 2026-12-13T04:59:00Z); on the system clock every such run is refused with budget.campaign_ended after that time.
+const QString kMockNowUtc = QStringLiteral("2026-12-12T12:00:00.000Z");
 // Fake key (never a real credential) and an account label on the reserved .invalid domain, assembled at run time.
 QString fakeKey() { return QStringLiteral("sk-ant-fake-mg607-") + QString(32, QChar('0')); }
 QString account() { return QStringLiteral("acct-mg607") + QChar('@') + QStringLiteral("fixture.invalid"); }
@@ -123,7 +126,8 @@ private:
         return repo;
     }
     QStringList shareRun(const QString& ledger, const QString& out) {
-        return {"aisong", "--out", out, "--work", out + "-work", "--provider", "claude", "--share", "research", "--key-ring-ledger", ledger, "--mock", "yes"};
+        return {"aisong", "--out", out, "--work", out + "-work", "--provider", "claude", "--share", "research", "--key-ring-ledger", ledger, "--mock", "yes",
+                "--now-utc", kMockNowUtc};
     }
 };
 
@@ -728,7 +732,8 @@ void TestRealValidationConnect::c33DryRunPricesWithoutSending() {
     const QString balance = QDir(QFileInfo(ledger).absolutePath()).filePath("r6-opening-balance.jsonl");
     const QString out = path("c33-bench-dry");
     const QStringList bench{"bench", "--provider", "claude", "--arms", "claude-direct-mgl,claude-tools", "--seeds", "7,8", "--repo", repo,
-                            "--share", "research", "--key-ring-ledger", ledger, "--mock", "yes", "--songs-root", path("c33-dry-songs"), "--dry-run", "yes"};
+                            "--share", "research", "--key-ring-ledger", ledger, "--mock", "yes", "--songs-root", path("c33-dry-songs"), "--dry-run", "yes",
+                            "--now-utc", kMockNowUtc};
     QCOMPARE(run(bench + QStringList{"--out", out}), 0);
     const Json d = readJson(QDir(out).filePath("dry-run.json"));
     QCOMPARE(QString::fromStdString(d["schema"].asString()), QString("mg.real.dry_run/1"));
@@ -783,7 +788,7 @@ void TestRealValidationConnect::c33DryRunPricesWithoutSending() {
     // coordinator calls; no --work needed.
     const QString aout = path("c33-aisong-dry");
     QCOMPARE(run({"aisong", "--out", aout, "--provider", "claude", "--share", "research", "--key-ring-ledger", ledger, "--mock", "yes", "--repo", repo,
-                  "--seed", "5", "--brief-id", "P002", "--hints", "yes", "--dry-run", "yes"}),
+                  "--seed", "5", "--brief-id", "P002", "--hints", "yes", "--dry-run", "yes", "--now-utc", kMockNowUtc}),
              0);
     const Json ad = readJson(QDir(aout).filePath("dry-run.json"));
     QCOMPARE(QString::fromStdString(ad["verdict"].asString()), QString("accepted"));
@@ -869,7 +874,8 @@ void TestRealValidationConnect::c33KeepCopyCopiesAndVerifies() {
     const QString out = path("c33-bench-copy");
     // bench, mock adapter, 2 prompts x 2 seeds (k = 2 D candidates per prompt), effort medium
     QCOMPARE(run({"bench", "--out", out, "--provider", "claude", "--arms", "claude-direct-mgl", "--seeds", "7,8", "--repo", repo, "--share", "research",
-                  "--key-ring-ledger", ledger, "--mock", "yes", "--effort", "medium", "--a4", "no", "--songs-root", path("c33-copy-songs"), "--keep-copy", copy}),
+                  "--key-ring-ledger", ledger, "--mock", "yes", "--effort", "medium", "--a4", "no", "--songs-root", path("c33-copy-songs"), "--keep-copy", copy,
+                  "--now-utc", kMockNowUtc}),
              0);
     const Json r = readJson(QDir(out).filePath("result.json"));
     QCOMPARE(r["mock"].asBool(), true);

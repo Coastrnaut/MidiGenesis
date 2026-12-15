@@ -61,7 +61,7 @@ public:
     Builder(ChartDocument& doc, const ExpandOptions& opt)
         : d_(doc), info_(dialectInfo(doc.dialect)), rng_(static_cast<std::uint64_t>(doc.seed < 0 ? -doc.seed : doc.seed)) {
         song_.title = doc.title;
-        song_.credit = !opt.credit.empty() ? opt.credit : info_.funk() ? info_.credit + opt.buildDate : info_.credit;
+        song_.credit = !opt.credit.empty() ? opt.credit : creditText(info_, opt.model, opt.buildDate);
         for (const auto& l : info_.lanes) {
             BuiltLane bl;
             bl.info = l;
@@ -93,12 +93,16 @@ private:
         g.span = statementSpan(d_, n);
         g.message = what;
         g.excerpt = n ? py::firstChars(py::strip(d_.lines[static_cast<std::size_t>(n - 1)]), 90) : "";
+        g.phase = Phase::Expand;
+        classifyDiagnostic(g);
         d_.problems.push_back(std::move(g));
     }
     void remark(const std::string& what) {
         Diagnostic g;
         g.songLevel = true;
         g.message = what;
+        g.phase = Phase::Expand;
+        classifyDiagnostic(g);
         d_.problems.push_back(std::move(g));
     }
 

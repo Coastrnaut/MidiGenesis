@@ -259,6 +259,16 @@ public:
     Status saveProjectAs(const QString& path);  // saves and adds/updates the library entry
     Status exportBundleTo(const QString& parentDir, const QString& name, const exporter::BundleOptions& bo = {});
     Status exportProductionMidiTo(const QString& parentDir, const QString& name);  // MG-295
+    // MG-3591: File > Export MIDI file... writes the song through the channel plan (export/export_planned.h): every lane gets
+    // a port and channel, compatible lanes share. `split` allows more than one port: then one file per used port is written
+    // as "<name>-port<N>.mid" beside `path`; without it a song that needs more ports is refused (export.channels.needs_ports)
+    // and nothing is written. `keepSourceRoutes` unset: on when a lane has a source route (an imported file). The report
+    // lines (ports, every lane's route, shares, files) are kept in lastExportPlanReport() and shown in the status bar.
+    Status exportPlannedMidiTo(const QString& path, bool split, std::optional<bool> keepSourceRoutes = std::nullopt);
+    const QStringList& lastExportPlanReport() const { return lastExportPlanReport_; }
+    // Test seam: replaces the save dialog of File > Export MIDI file... and skips its choices (defaults: no split, source
+    // routes on when the song has them); an empty answer is a cancelled choice.
+    void setMidiFilePathProvider(std::function<QString()> f) { midiFilePathProvider_ = std::move(f); }
     // MG-1077: export attempts made by this window (bundle, production MIDI incl. the Compose page, guided export);
     // each command counts once and a failure is never retried. The test hook makes the next export fail after writing
     // the named relative file (empty = off).
@@ -369,6 +379,8 @@ private:
     qt::MidiOutputService* midiOutput_ = nullptr;      // MG-523
     ExportAssistantDialog* exportAssistant_ = nullptr;  // MG-524
     int exportAttempts_ = 0;                              // MG-1077
+    QStringList lastExportPlanReport_;                    // MG-3591
+    std::function<QString()> midiFilePathProvider_;       // MG-3591
     std::string nextExportFail_;                          // MG-1077 test hook
     void showExportFailure(const Error& e, const QString& parentDir, const QString& name, bool putBack = false);  // MG-1077; putBack: MG-1041
     TransportStatusLabel* transportStatus_ = nullptr;   // MG-525

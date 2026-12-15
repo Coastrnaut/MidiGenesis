@@ -4,6 +4,7 @@
 #include "mg_test_main.h"
 
 #include <cstdio>
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <memory>
@@ -59,6 +60,9 @@ struct Harness {
         sessions = mcp::WorkspaceSessions::create(cfg).take();
         mcp::ServerOptions o;
         o.workspace = sessions.get();
+        // The tools that compile or regenerate keep candidates: candidate.write, as the person grants it when starting the
+        // server (MG-196; without it they are denied before they run).
+        if (!o.permissions.grantFromLaunch("candidate.write").ok()) std::abort();
         server.emplace(mcp::builtinRegistry(), std::move(o));
     }
     ~Harness() {

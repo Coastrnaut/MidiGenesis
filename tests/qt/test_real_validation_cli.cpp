@@ -17,6 +17,9 @@
 using namespace mg;
 
 namespace {
+// MG-1079: the mock clock of a key-ring run, pinned before the ring's hard stop (ai::kKeyRingHardStopUtc,
+// 2026-12-13T04:59:00Z); on the system clock every such run is refused with budget.campaign_ended after that time.
+const QString kMockNowUtc = QStringLiteral("2026-12-12T12:00:00.000Z");
 Json readJson(const QString& path) {
     QFile f(path);
     if (!f.open(QIODevice::ReadOnly)) return Json();
@@ -580,7 +583,7 @@ void TestRealValidationCli::midiParityAcrossBackends() {
         ringLedger = QDir(path("par-ring")).filePath("keyring-ledger.json");
         QVERIFY(ai::saveKeyRingLedger(ringLedger.toStdString(), l).ok());
     }
-    const QStringList apiRing = {"--share", "research", "--key-ring-ledger", ringLedger, "--song-cap-usd", "5"};
+    const QStringList apiRing = {"--share", "research", "--key-ring-ledger", ringLedger, "--song-cap-usd", "5", "--now-utc", kMockNowUtc};
     code = run("fullsong", fs + apiRing + QStringList{"--out", path("pfs-api"), "--work", path("pfs-api-work")});
     QVERIFY2(code == 0 || code == 3, std::to_string(code).c_str());
     code = run("fullsong", fs + fakeSingle() + fakeLoop() + QStringList{"--backend", "cli", "--out", path("pfs-cli"), "--work", path("pfs-cli-work")});

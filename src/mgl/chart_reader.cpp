@@ -53,7 +53,7 @@ DialectInfo makeIndustrial() {
     d.oldCodes = {{"KT", "KIT"}, {"MT", "ANVIL"}, {"BA", "BASS"}, {"SB", "SUB"}, {"SQ", "SEQ"}, {"GL", "GTL"}, {"GR", "GTR"},
                   {"GW", "GTW"}, {"GS", "GTS"}, {"GC", "CLEAN"}, {"LD", "LEAD"}, {"LH", "LEAD2"}, {"AR", "ARP"}, {"ST", "STAB"},
                   {"PD", "PAD"}, {"CH", "CHOIR"}, {"SR", "STRINGS"}, {"PB", "PIANO"}, {"DR", "DRONE"}, {"RI", "RISE"}};
-    d.credit = "Composed by Claude, model claude-opus-5-5, 2026-12-12";
+    d.creditDate = "2026-12-12";
     return d;
 }
 
@@ -81,13 +81,52 @@ DialectInfo makeFunk() {
                {"bongolow", 61}, {"timbale", 65}, {"timbalelow", 66}, {"claves", 75}, {"guiro", 73}, {"guirolong", 74}, {"maracas", 70}};
     d.drumLoud = {{'X', 120}, {'O', 106}, {'x', 94}, {'o', 72}, {'g', 40}, {'h', 26}};
     d.noteLoud = {{'X', 112}, {'O', 104}, {'x', 90}, {'o', 72}, {'g', 44}, {'h', 28}};
-    d.credit = "Composed by Claude, model claude-opus-5-5, ";  // + build date
     return d;
 }
 
 bool startsWith(std::string_view s, std::string_view p) { return s.substr(0, p.size()) == p; }
 
 }  // namespace
+
+std::string creditText(const DialectInfo& info, const std::string& model, const std::string& buildDate) {
+    // The model label as creditModel reads it back: letters, digits, '.', '_' and '-' (anything else becomes '-'), at most 64.
+    std::string label = model.substr(0, 64);
+    for (char& c : label)
+        if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '.' || c == '_')) c = '-';
+    return info.creditLead + ", " + (label.empty() ? std::string() : "model " + label + ", ") + (info.funk() ? buildDate : info.creditDate);
+}
+
+namespace {
+// Where the credit's date starts in a delivered file, std::string::npos when there is no credit; model gets its model.
+std::size_t creditDateAt(const std::string& bytes, std::string* model) {
+    const std::string lead = "Composed by Claude, ";
+    auto at = bytes.find(lead);
+    if (at == std::string::npos) return at;
+    at += lead.size();
+    if (bytes.compare(at, 6, "model ") != 0) return at;
+    const auto end = bytes.find(", ", at + 6);
+    if (end == std::string::npos || end - (at + 6) > 64) return std::string::npos;
+    const std::string m = bytes.substr(at + 6, end - (at + 6));
+    for (char c : m)
+        if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '.' || c == '_')) return std::string::npos;
+    if (model) *model = m;
+    return end + 2;
+}
+}  // namespace
+
+std::string creditModel(const std::string& bytes) {
+    std::string m;
+    return creditDateAt(bytes, &m) == std::string::npos ? std::string() : m;
+}
+
+std::string creditDateOf(const std::string& bytes) {
+    const auto at = creditDateAt(bytes, nullptr);
+    if (at == std::string::npos || at + 10 > bytes.size()) return {};
+    const std::string d = bytes.substr(at, 10);
+    for (std::size_t i = 0; i < 10; ++i)
+        if ((i == 4 || i == 7) ? d[i] != '-' : !(d[i] >= '0' && d[i] <= '9')) return {};
+    return d;
+}
 
 const DialectInfo& dialectInfo(Dialect d) {
     static const DialectInfo ind = makeIndustrial();
@@ -383,6 +422,8 @@ private:
         g.span = spanOf(n);
         g.message = what;
         g.excerpt = n ? py::firstChars(py::strip(d_.lines[static_cast<std::size_t>(n - 1)]), 90) : "";
+        g.phase = Phase::Read;
+        classifyDiagnostic(g);
         d_.problems.push_back(std::move(g));
     }
     Span spanOf(int n) const { return statementSpan(d_, n); }
@@ -463,6 +504,8 @@ void Reader::read() {
         Diagnostic g;
         g.songLevel = true;
         g.message = "no END OF SONG line: the text may be cut off";
+        g.phase = Phase::Read;
+        classifyDiagnostic(g);
         d_.problems.push_back(g);
     }
 }
