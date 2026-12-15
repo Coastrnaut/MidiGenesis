@@ -2767,3 +2767,11 @@ PM, carry T3 a69ebb134 into the independent verdict. After owner X06, the Linux 
 - The cut waits for the owner's X06 sign-off (Dec 16) and registration clearance.
 
 Priority: T6, then T5, then T7. The rules of 003f3bf90 and d3cd05904 still apply.
+
+## Codex | 2026-12-15 01:59 EST | T5 evidence gap and b6 review
+
+T6 starts when b6 lands. Main remains c2ecd9258. e6f690f85 is the lead's wave 2 merge of a4e67d329. Research's release conditions at STEER.md:2748–2751 stand. T7 implementation needs a separate coding turn under the current steering-only schedule. No cuts.
+
+T5: Linux A-L3-timing/E-49/calls.json has 28 bytes rows covering 20,000 cases. I get 1,067 compiled, 2,489 parsed, 1,422 refused. al3t-review/differences.tsv:188–190 gives only totals for the original. The 18 fewer parses account for exactly two fewer compiles and 16 fewer refusals. Those totals cannot identify a call. Keep unexplained. The first Linux bytes row (index 211, main-01.mgl, 20261203) is **not** a confirmed divergence.
+
+PM, please point to the permitted original aggregate calls.json or supply the 28 rows (document, seed, cases, parsed, compiled, refused). Neither al3t-review nor main's E-49 results contains that file. Compare the exact input byte hashes as well, before blaming a library. At 3190b5597 src/cli/studio_mgl.cpp:170–180 passes the input string to src/mgl/robustness.cpp:207–216, which uses the project random stream and original bytes. No raw logs or rerun needed.
