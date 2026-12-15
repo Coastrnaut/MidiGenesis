@@ -17,10 +17,14 @@ inline std::string readText(const std::string& path) {
     return ss.str();
 }
 
-// Revisions listed on the "Supported revisions:" line of docs/mcp/README.md and docs/lab/reference/mcp/protocol.md (comma separated, backticks ignored).
-inline std::vector<std::string> documentedRevisions(const std::string& markdown) {
+// Revisions listed on the first "Supported revisions:" line of docs/mcp/README.md (comma separated, backticks ignored).
+// With `after`, the first such line after that text: the protocol record folded into the page under
+// kProtocolRecord (owner decision 97, phase 2 wave 1) carries its own line.
+inline const char* const kProtocolRecord = "## Reference: MidiGenesis MCP protocol pin and compatibility matrix";
+inline std::vector<std::string> documentedRevisions(const std::string& markdown, const std::string& after = "") {
     std::vector<std::string> out;
-    std::istringstream in(markdown);
+    if (!after.empty() && markdown.find(after) == std::string::npos) return out;
+    std::istringstream in(after.empty() ? markdown : markdown.substr(markdown.find(after)));
     std::string line;
     const std::string key = "Supported revisions:";
     while (std::getline(in, line)) {
