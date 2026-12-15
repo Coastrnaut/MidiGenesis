@@ -127,7 +127,7 @@ mg_test_program(mg_core_tests mgl_pressure_check core_standalone/mgl_pressure_ch
 target_link_libraries(mgl_pressure_check PRIVATE mg_core mg_test_harness)
 target_include_directories(mgl_pressure_check PRIVATE "${MG_TEST_HARNESS_DIR}")
 mg_apply_flags(mgl_pressure_check)
-add_test(NAME backlog.cap_0103.ac01_express_pressure_mpe_mgl COMMAND mg_core_tests mgl_pressure_check "${CMAKE_SOURCE_DIR}/docs/lab/reference/mgl/README.md")
+add_test(NAME backlog.cap_0103.ac01_express_pressure_mpe_mgl COMMAND mg_core_tests mgl_pressure_check "${CMAKE_SOURCE_DIR}/docs/mgl/README.md")
 set_tests_properties(backlog.cap_0103.ac01_express_pressure_mpe_mgl PROPERTIES PASS_REGULAR_EXPRESSION "mgl_pressure_check: OK")
 # MG-1518, MG-1409, MG-1478: words of a plan that are heard. Written and compiled, not run.
 mg_test_program(mg_core_tests mgl_heard_words_check core_standalone/mgl_heard_words_check.cpp)

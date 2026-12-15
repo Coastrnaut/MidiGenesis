@@ -174,7 +174,7 @@ MG_TEST_MAIN_ARGS(daw_checklist_record_check, int argc, char** argv) {
 
     // The summary says what the committed guide says: the REAPER row holds version, date and number of files.
     const std::string guide = readAll(pathFromUtf8(argv[2]));
-    CHECK(rec["source"].asString() == "docs/lab/reference/guides/daw-compatibility.md");
+    CHECK(rec["source"].asString() == "docs/guides/professional.md");
     const auto guideDifferences = guideDisagreements(rec, guide);
     for (const auto& f : guideDifferences) std::fprintf(stderr, "the compatibility guide and the record summary disagree on '%s'\n", f.c_str());
     CHECK(guideDifferences.empty());

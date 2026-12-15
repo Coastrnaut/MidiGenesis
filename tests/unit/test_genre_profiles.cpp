@@ -271,14 +271,14 @@ private slots:
     }
 
     void documentedInGuide() {
-        std::ifstream in(std::string(MG_FIXTURE_DIR) + "/../../docs/lab/reference/guides/engines.md");
-        QVERIFY2(in.good(), "docs/lab/reference/guides/engines.md missing");
+        std::ifstream in(std::string(MG_FIXTURE_DIR) + "/../../docs/guides/engines.md");
+        QVERIFY2(in.good(), "docs/guides/engines.md missing");
         std::stringstream ss;
         ss << in.rdbuf();
         std::string doc = ss.str();
-        const auto from = doc.find("\n## Genre profiles (MG-250)");  // the part about them, up to the next part of the page
+        const auto from = doc.find("\n### Genre profiles (MG-250)");  // the part about them (engines reference), up to the next part
         QVERIFY(from != std::string::npos);
-        doc = doc.substr(from + 1, doc.find("\n## ", from + 1) - from - 1);
+        doc = doc.substr(from + 1, std::min(doc.find("\n### ", from + 1), doc.find("\n## ", from + 1)) - from - 1);
         for (const auto& g : genreProfiles()) QVERIFY2(doc.find("`" + g.preset.id + "`") != std::string::npos, g.preset.id.c_str());
     }
 };
