@@ -65,14 +65,14 @@ struct Cap {
 };
 
 void rangeAndArticulation(const ChartDocument& doc, const BuiltSong& song, const std::map<std::size_t, Cap>& caps, ChartCheck& out) {
-    int lanesUsed = 0, lanesKnown = 0;
+    int lanesUsed = 0, lanesKnown = 0, lanesHalf = 0;  // known: both bounds; half: one bound (only that side is checked)
     for (std::size_t li = 0; li < song.lanes.size(); ++li) {
         const auto& lane = song.lanes[li];
         if (lane.notes.empty()) continue;
         ++lanesUsed;
         const auto it = caps.find(li);
         if (it == caps.end() || (!it->second.low && !it->second.high)) continue;
-        ++lanesKnown;
+        ++(it->second.low && it->second.high ? lanesKnown : lanesHalf);
         const Cap& cap = it->second;
         std::set<std::pair<int, int>> seen;  // (line, pitch): one finding per written line and pitch
         for (const auto& n : lane.notes) {
@@ -102,11 +102,11 @@ void rangeAndArticulation(const ChartDocument& doc, const BuiltSong& song, const
                                            "lane " + p.part + " has no '" + e.voice + "' articulation in kit " + out.kitRevision));
         }
     }
-    out.range = lanesUsed == 0 || lanesKnown == 0 ? "unassessed" : lanesKnown == lanesUsed ? "assessed" : "partial";
+    out.range = lanesUsed == 0 || lanesKnown + lanesHalf == 0 ? "unassessed" : lanesKnown == lanesUsed ? "assessed" : "partial";
 }
 
 // FR-004: the lane hook. Capabilities from the manifest (by lane reference) and from the layout (through the lane
-// export's part-to-lane rule); the manifest wins for a lane both name. Only proven violations are errors.
+// export's part-to-lane rule); for a lane both name, the manifest wins for each field it names. Only proven violations are errors.
 void laneChecks(const ChartDocument& doc, const BuiltSong& song, const CheckOptions& o, ChartCheck& out) {
     const Composition score = toComposition(song, doc);
     const DialectInfo& info = dialectInfo(doc.dialect);
@@ -139,7 +139,10 @@ void laneChecks(const ChartDocument& doc, const BuiltSong& song, const CheckOpti
                 }
                 li = static_cast<int>(r.value());
             }
-            caps[static_cast<std::size_t>(li)] = Cap{c.low, c.high, c.articulations};
+            Cap& cap = caps[static_cast<std::size_t>(li)];  // the manifest wins only for the fields it names (a layout range stays)
+            if (c.low) cap.low = c.low;
+            if (c.high) cap.high = c.high;
+            if (c.articulations) cap.articulations = c.articulations;
         }
         out.laneManifestVersion = o.lanes->version;
         out.kitRevision = o.lanes->kitRevision;

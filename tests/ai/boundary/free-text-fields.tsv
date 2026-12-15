@@ -95,6 +95,7 @@ schema	mcp:candidate.list:in/session_id	data-only	mcp-args	-
 schema	mcp:chart.check:in/kit_revision	data-only	mcp-args	-
 schema	mcp:chart.check:in/lanes/*/lane	data-only	mcp-args	-
 schema	mcp:chart.check:in/source	data-only	mcp-args	-
+schema	mcp:chart.check:in/version	data-only	mcp-args	-
 schema	mcp:edit.apply:in/candidate_id	data-only	mcp-args	-
 schema	mcp:edit.apply:in/patch	data-only	mcp-args	-
 schema	mcp:edit.apply:in/project_id	data-only	mcp-args	-

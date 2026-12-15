@@ -384,6 +384,7 @@ ToolOutcome runChartCheck(const Json& args, ToolContext&) {
         Json m = Json::object();
         m["lanes"] = args["lanes"];
         m["kit_revision"] = args["kit_revision"].asString();
+        if (args.contains("version")) m["version"] = args["version"];  // the same manifest gives the same result as studio
         auto parsed = chart::laneManifestFromJson(m);
         if (!parsed.ok()) return errorOutcome(parsed.error().code + ": " + parsed.error().message, "/lanes");
         manifest = std::move(parsed).take();
@@ -399,6 +400,7 @@ Json chartCheckInputSchema() {
         "source":{"type":"string","minLength":1,"maxLength":262144,"description":"MG Chart text"},
         "dialect":{"type":"string","enum":["industrial","funk"],"maxLength":10,"description":"the chart dialect"},
         "kit_revision":{"type":"string","minLength":1,"maxLength":128,"description":"the kit the lane capabilities come from"},
+        "version":{"type":"string","minLength":1,"maxLength":64,"description":"the lane manifest version, as in a studio manifest file"},
         "lanes":{"type":"array","maxItems":32,"description":"optional lane capabilities; without them the range is unassessed",
             "items":{"type":"object","additionalProperties":false,"required":["lane"],"properties":{
             "low":{"type":"integer","minimum":0,"maximum":127,"description":"lowest playable MIDI pitch"},

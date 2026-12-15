@@ -88,8 +88,9 @@ as the control, and plants the three documented funk variants, which must not be
   manifest itself comes from MG-3591's lane wiring: a manifest lane is the dialect's lane code or a score lane named by
   MG-3591's rule (a unique track name or `id:<n>`, MCP schema `laneRefSchema`); an unresolved reference is the warning
   `chart.lane.unresolved`. A DAW lane layout (`mg.daw_layout/1`) may supply ranges through the lane export
-  (`studio chart check --layout`); a manifest entry wins over the layout for the same lane. MCP takes the manifest as
-  the optional inputs `lanes` and `kit_revision`.
+  (`studio chart check --layout`); for a lane both name, the manifest wins for each field it names (an entry with only
+  articulations keeps the layout's range). A lane with one bound is checked on that side only and keeps the range
+  `partial`. MCP takes the manifest as the optional inputs `lanes`, `kit_revision` and `version`.
 - **FR-005**: MCP MUST offer `chart.check` as a read-only tool (source text and dialect in, the check result out), with no
   file, network or provider access; role tool lists are not changed by this feature.
 - **FR-006**: `studio chart check <file> --dialect <industrial|funk>` MUST return the same result object as the MCP tool.

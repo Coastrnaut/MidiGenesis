@@ -533,6 +533,83 @@ int caseCore(const fs::path& fix) {
         for (const auto& f : viaLayout.findings) layoutRange += f.code == "chart.lane.out_of_range";
         std::printf("chart_check_check: layout range findings %d, range %s, kit %s\n", layoutRange, viaLayout.range.c_str(), viaLayout.kitRevision.c_str());
         CK(layoutRange > 0 && viaLayout.kitRevision == "synthetic-layout");
+
+        // M1: a lane with one bound is checked on that side only and keeps the range partial, even when every other used
+        // lane has both bounds
+        Json halfLanes = Json::array();
+        for (const auto& bl : built.value().song.lanes) {
+            if (bl.notes.empty()) continue;
+            Json e = Json::object();
+            e["lane"] = bl.info.code;
+            if (bl.info.code == "BASS") {
+                e["low"] = 60;
+            } else {
+                e["low"] = 0;
+                e["high"] = 127;
+            }
+            halfLanes.push(e);
+        }
+        Json hm = Json::object();
+        hm["kit_revision"] = "synthetic-half";
+        hm["version"] = "synthetic-manifest/2";
+        hm["lanes"] = halfLanes;
+        auto half = laneManifestFromJson(hm);
+        CK(half.ok());
+        CheckOptions ho;
+        ho.lanes = &half.value();
+        const ChartCheck hc = checkChart(funk, Dialect::Funk, ho);
+        int below = 0, above = 0;
+        for (const auto& f : hc.findings)
+            if (f.code == "chart.lane.out_of_range") {
+                below += f.message.find("below its lowest") != std::string::npos;
+                above += f.message.find("above its highest") != std::string::npos;
+            }
+        CK(below > 0 && above == 0 && hc.range == "partial");
+        Json both = halfLanes;  // with the second bound the same lanes are fully assessed
+        Json full = Json::array();
+        for (const auto& e : both.asArray()) {
+            Json f = e;
+            if (!f.contains("high")) f["high"] = 127;
+            full.push(f);
+        }
+        hm["lanes"] = full;
+        auto fullM = laneManifestFromJson(hm);
+        CK(fullM.ok());
+        CheckOptions fo;
+        fo.lanes = &fullM.value();
+        CK(checkChart(funk, Dialect::Funk, fo).range == "assessed");
+        // L2: MCP takes the manifest version too, so the same manifest gives the same output as studio
+        Json ha = Json::object();
+        ha["source"] = Json(funk);
+        ha["dialect"] = Json("funk");
+        ha["kit_revision"] = Json("synthetic-half");
+        ha["version"] = Json("synthetic-manifest/2");
+        ha["lanes"] = halfLanes;
+        const auto halfMcp = registry.call("chart.check", ha, ctx);
+        CK(halfMcp && !halfMcp->isError && halfMcp->structured.dump() == checkJson(hc).dump());
+        CK(checkJson(hc)["lane_manifest"]["version"].asString() == "synthetic-manifest/2");
+
+        // L3: a manifest entry naming only articulations keeps the layout's range for that lane
+        Json artsOnly = Json::object();
+        artsOnly["kit_revision"] = "synthetic-arts";
+        Json al = Json::array();
+        Json ae = Json::object();
+        ae["lane"] = "BASS";
+        Json arts = Json::array();
+        for (const char* v : {"main", "mute", "open", "large", "small", "far"}) arts.push(Json(v));
+        ae["articulations"] = arts;
+        al.push(ae);
+        artsOnly["lanes"] = al;
+        auto am = laneManifestFromJson(artsOnly);
+        CK(am.ok());
+        CheckOptions bothO;
+        bothO.layout = &layout;
+        bothO.lanes = &am.value();
+        int keptRange = 0;
+        for (const auto& f : checkChart(funk, Dialect::Funk, bothO).findings) keptRange += f.code == "chart.lane.out_of_range";
+        CK(keptRange == layoutRange);
+        std::printf("chart_check_check: one-bound lane below %d above %d range %s; layout range kept %d\n", below, above,
+                    hc.range.c_str(), keptRange);
     }
 
     // Corpus check table on a temporary manifest of the two fixtures
@@ -601,7 +678,7 @@ int caseMcp(const fs::path& fix) {
         const mcp::ToolSpec* spec = reg.find("chart.check");
         CK(spec && spec->sideEffect == mcp::SideEffect::ReadOnly);
         // as a role would bind it: the strict projection with both optional lane inputs (mcp/role_tools.h)
-        const auto projected = mcp::strictProjection(spec->inputSchema, {"kit_revision", "lanes"});
+        const auto projected = mcp::strictProjection(spec->inputSchema, {"kit_revision", "lanes", "version"});
         CK(projected.ok());
         const auto rep = ai::checkProviderSchema(projected.value());
         for (const auto& pr : rep.problems) std::printf("chart_check_check: provider schema %s\n", pr.c_str());
