@@ -278,6 +278,12 @@ int caseCore(const fs::path& dir) {
         auto r = refreshed(c);
         CK(verdictOf(r) == "unchanged" && r.value().otherChanges.size() == 2);
     }
+    {  // L1: a motif-label-only edit is reported in other_changes, not in the delta
+        Composition c = base;
+        c.tracks[0].notes[0].motifId = "relabelled";
+        auto r = refreshed(c);
+        CK(verdictOf(r) == "unchanged" && r.value().otherChanges.size() == 1 && r.value().otherChanges[0].find("motif label") != std::string::npos);
+    }
     // US3: refusals, each naming the first mismatch, no delta
     const auto refused = [&](const char* name, const std::function<void(Composition&)>& edit, const std::string& code) -> int {
         Composition c = base;

@@ -310,7 +310,11 @@ Result<RefreshResult> refreshFromScore(const Composition& score, const std::stri
         for (const auto& n : a.notes) {
             was.insert(n.id);
             auto it = now.find(n.id);
-            if (it != now.end() && sameEvent(n, *it->second)) continue;
+            if (it != now.end() && sameEvent(n, *it->second)) {
+                if (n.motifId != it->second->motifId)  // a label-only edit is not musical: reported, never in the delta
+                    r.otherChanges.push_back("note " + std::to_string(n.id) + " motif label");
+                continue;
+            }
             NoteDelta d;
             d.kind = it == now.end() ? "delete" : "replace";
             d.lane = static_cast<int>(li);
