@@ -1,6 +1,8 @@
-# Track A: frozen command list and tolerance tables (research revision 4, 2026-12-12)
+# Track A: frozen command list and tolerance tables (research revision 5, 2026-12-15)
 
-Status: **revision 4.** Revision 4 only corrects section 0.2, where revision 3 had the hashes of `ta_json.py` and `ta_files.py` swapped
+Status: **revision 5, frozen 2026-12-15 after the Linux step was accepted (ruling §257).** Revision 5 is for the Windows and Mac steps. It adds what the Linux step taught us (rulings §207, §215 to §223,
+§229, §235, §237 and §257) and changes no tolerance and no pinned script. The Linux step ran under revision 4, which stays in git
+(this file at 4f56a80b1, sha256 aa01686b2ce6801917f5219251b663fac02d135784623880c1d84c34040fff02 of its committed bytes). Revision 4 only corrects section 0.2, where revision 3 had the hashes of `ta_json.py` and `ta_files.py` swapped
 (found by the lead). No command, script or tolerance changed. Research freezes it by naming its commit and the hashes of section 0.2. What is
 still open, and which leg it blocks, is in the first table of section 10. Rev 2 answered every finding of
 `trackA-commands-redteam.md` (2 blockers, 13 majors, 15 minors, gap rulings G1-G4; section 11). Rev 3 applies rulings
@@ -78,6 +80,7 @@ Entry lists used below:
 | `{RECSONGS}/E-NN` | the record's songs folder of Exx inside `{DATA}`: the folder that manifest.json `songs.folder` names (it holds index.csv). Located by section 0.9 |
 | `{RESROOT}` | a second fresh clone of 3190b5597 (I-S2 to I-S4) in which `docs/lab/engineering/rounds/round6/results/` and `evidence-release/` are replaced by those of commit 6486ee3b9 (section 1.2) |
 | `{E39ROOT}` | a third fresh clone of 3190b5597 plus the 38 staged files of E39 (section 1.1a) |
+| `{E41ROOT}` | a separate clone of 3190b5597, made like `{SRC}`, in which only three files have CRLF line ends: `verdicts.json` in `tests/r6/metamorphic/analyzers`, `.../engines` and `.../export`. Before use, the sha256 of each equals `$.secondary.components.<name>.sha256` in E41's recorded result.json, and `git diff --name-only` lists exactly these three. Needed on every host, because `{SRC}` has LF line ends (rulings §215, §217, §220) |
 | `{X38}` | not used. Deviation item 42 (74acb434b): the frozen build reads no route to the regenerated X38 corpus, so the 11 corpus entries ran without it. It is not a record input and is not in `{LIST}` (section 10.1, O7) |
 | `{RP1}`, `{RP2}`, `{RPA}` | RP-031 stage 1 outputs (`O`), stage 2 outputs (`O2`), and the stored offline analysis folder of rp031-report-v2.md section 5: the XC-13 output folder, named by the lead when it is hashed |
 | `{R1}`..`{R6}` | the stored output folders of supplement blocks R-1..R-6 (ranks 1-6 of rc1-supplement-spend-plan.md at 943095e2f) |
@@ -137,12 +140,17 @@ I-S2  all:      git -c core.autocrlf=false clone --no-checkout {REPRO}/src.bundl
                 git -C {SRC} fetch {REPRO}/src.bundle refs/repro/3190b5597:refs/repro/3190b5597
                 git -C {SRC} bundle verify {REPRO}/src.bundle
                 git -C {SRC} checkout --detach 3190b5597e03c27e7654af6060f7b9c455e4675c
+                git -C {SRC} update-ref refs/heads/main 3190b5597e03c27e7654af6060f7b9c455e4675c
       (the bundle holds only refs/repro/3190b5597, which a clone does not fetch; `bundle verify` needs a repository.
-      The same lines make {RESROOT} and {E39ROOT})
+      The same lines make {RESROOT}, {E39ROOT} and {E41ROOT}.
+      The name `main` is needed because `build-freeze --check-only` uses it when no commit is given; without it
+      `research.r7_evidence_slim` and `evidence.r6_fz01_freeze_tools` fail in A-L1 and M-L1, rulings §207)
 I-S3  git -C {SRC} rev-parse HEAD HEAD^{tree} > {REPRO}/src-identity.txt
       (must print 3190b5597e03c27e7654af6060f7b9c455e4675c and tree f6648b7dab9120eec5b78bcb8f6471346745ac63)
 I-S4  git -C {SRC} status --porcelain --ignored -- . ":(exclude,icase)*holdout*"   (empty)
       git -C {SRC} diff --quiet -- . ":(exclude,icase)*holdout*"                     (exit 0)
+      After a leg, {SRC} may also hold ignored `__pycache__` folders and, after A-L3 or M-L3, `out/`, where the runs
+      write their songs. Nothing else is allowed, and no tracked file may change.
 I-S5  git -C {SRC} ls-files --eol -- . ":(exclude,icase)*holdout*" > {REPRO}/eol.txt
       grep -v 'attr/text eol=crlf' {REPRO}/eol.txt > {REPRO}/eol-checked.txt
         (Windows: findstr /v /c:"attr/text eol=crlf" {REPRO}/eol.txt > {REPRO}/eol-checked.txt)
@@ -243,10 +251,14 @@ value pass: the value still needs its table row, else it is `unexplained`.
 
 ### 0.7 Spend proof
 
-Each host proves zero spend in its own way.
+Each host proves zero spend in its own way. Every leg saves, in its own folder and with a hash list: the key count, the number of
+entries in HOME, the exact command line, the interface lists and the `nowire` result. A check that was only printed counts as missing
+(rulings §213).
 
-- **Windows, each leg of every part** (also run by the lead right before and after each Linux or Mac leg, as a custody
-  check of the Windows key ring; it cannot see a call made on Linux or the Mac):
+Every leg on every host also has a custody check on the evidence PC: copy and hash, right before and right after it, each ledger file
+that `spend-total` reads (the key ledgers and both share files). While no paid stream runs, the hashes must be equal (rulings §207).
+
+- **Windows, each leg of every part** (for a Mac leg the hash check above replaces S-1 to S-5):
 
   ```
   S-1  {RV} spend-total --out {REPRO}/<leg>/spend-before.json        (exit 0 required; exit 3 = ledger unreadable: the leg does not start)
@@ -277,9 +289,13 @@ Four inputs are made on the evidence PC, each when its leg needs it:
 | Input | Made from | Needed by |
 |---|---|---|
 | `inputs-entries.tar` | `list-entries.txt` at 2dcf0545b | A-L2 per entry, A-L3, M-L2, M-L3 |
-| `inputs-paid.tar` | `list-paid.txt` at 2dcf0545b, and `{RPA}` once it is named | paid part |
+| `inputs-paid.tar` | `list-paid.txt` at 2dcf0545b; `{RPA}` = `rc1/round-level/xc13` and `rc1/round-level/xc13-tables-20261212T151907` at 7f0a854c2 | paid part |
 | `inputs-songs.tar` | `list-songs.txt`, written when the lead has committed the songs (section 10.1) | A-L3, M-L3 |
 | `records.tar` | results/ and evidence-release/ of commit 6486ee3b9 | round-level part |
+
+Beside the paid tar, with its own hash in the part log: `rc1-supp/operator-binary.log` (sha256
+f20dde40d25936fc9b22b9044c6b099e4b81b9a8cf7be16e17a24e45f3d76957), which P-2 reads and which lies in no listed folder. `rp031/stage2` stays at
+2dcf0545b. Its `drivers/` folder was added by d038be836 and is the one allowed extra in H-3; no step reads it (rulings §207).
 
 `{LIST}` below is the list of the tar being made: one folder per line, relative to `{OUTREPO}`. W reads the same folders in
 `{OUTREPO}` directly. In both committed lists no folder name, and no file name below those folders, holds the word
@@ -370,7 +386,8 @@ reference = the record result.json less the same 13 keys. Both are written in on
 
 ```
 W-1  cmake -E copy_directory {REC}/E-NN {REPRO}/W/E-NN/scratch
-W-1a set the scratch's root (section 1.1a)
+W-1a set the scratch's root (section 1.1a): {E41ROOT} for E41, {E39ROOT} for E39, {SRC} for the others. Then do the root
+     check of section 1.1b
 W-2  take, in {REC}/E-NN/attempts.jsonl, the LAST line with kind "analysis" whose args start "entry", "analyze" and
      whose exit is 0. Run the same args with the run folder replaced by the scratch and the root by {SRC}:
      {PY} {TS}/ta_files.py call --out {REPRO}/W/E-NN/analyze.json -- {EV} entry analyze --entry Exx --run {REPRO}/W/E-NN/scratch
@@ -394,6 +411,21 @@ W-7  dropped (rev 3): E26 was never run, so no bundle is named
 - `entry analyze` writes raw.json into its run folder, so it only ever gets the scratch copy.
 - Which entries follow W-2 to W-5 unchanged, and what is done for the others, is fixed in the next section.
 
+### 1.1b Root check (every part; rulings §217, §220, §221, §229)
+
+E05, E06, E10, E15, E17, E34, E41, E42, E47, E48, E51 and E60 read `root` from their own steps.json, not from `--root`. (E43 does too; it is
+sealed and has no command.) In every leg the root is checked before the analysis, or as soon as the run has written the file, and the
+output of the check is saved.
+
+- The right root is `{E41ROOT}` for E41 and `{SRC}` for the others. For E41, `--root` is `{E41ROOT}` as well, and the three files are hashed
+  under exactly the path read back, before and after the run.
+- **A relative root is resolved before it is compared**, from the folder the run started in, links included. E05 and E10 write
+  `../../src`. The first check on Linux compared the text and stopped both entries although the folder was right.
+- A wrong root stops the entry before its analysis. The check is first shown to accept a right root, absolute and relative, and to stop a
+  wrong one, on made-up folders.
+- An entry that our own check stops by mistake has no result. Research must allow a second attempt in writing. It gets its own folder and the label "stopped by
+  our own check; second attempt".
+
 ### 1.1a Extraction rule per entry (closes O1; the same in W, A-L2 and M-L2)
 
 Read on 2026-12-12 in every `scripts/experiments/eNN/analysis.py` and in the runner (`tools/evidence/run.cpp:655-760`,
@@ -406,8 +438,9 @@ result the analysis output is not in the record, so W-4's comparison does not ap
 
 | Rule | Entries | What is compared |
 |---|---|---|
-| **Default** | E01 E02 E03 E04 E05 E06 E07 E08 E09 E10 E11 E13 E14 E17 E29 E31 E34 E35 E36 E41 E42 E46 E47 E48 E49 E50 E51 E57 E59 E60 E64 E65 (32) | analysis.py returns the full `entry analyze` result unchanged. W-1 to W-5 as written. E04 and E50 also have earlier lines with `--stage` or `entry step`; only the last line counts. E13, E14, E29, E31, E35, E46, E51 and E57 are not_estimable in the record; they are compared in full like the others |
+| **Default** | E01 E02 E03 E04 E05 E06 E07 E08 E09 E10 E11 E13 E14 E17 E29 E31 E34 E35 E36 E42 E46 E47 E48 E49 E50 E51 E57 E59 E60 E64 E65 (31) | analysis.py returns the full `entry analyze` result unchanged. W-1 to W-5 as written. E04 and E50 also have earlier lines with `--stage` or `entry step`; only the last line counts. E13, E14, E29, E31, E35, E46, E51 and E57 are not_estimable in the record; they are compared in full like the others |
 | **Staged root** | E39 | as default, but with `--root {E39ROOT}` instead of `{SRC}` (below). The scratch's `frozen-beside.json` is also compared with the record's |
+| **Root with the recorded line ends** | E41 | as default, but with `{E41ROOT}` both in the scratch's steps.json and in `--root`. With `{SRC}`, three recorded input hashes differ (`input_drift`; rulings §217, §220) |
 | **Stop object** | E56 E58 | analysis.py returned the `stop` object of `--stage plan`. Run that recorded line, then `ta_json.py analyze <analyze.json> <out> --stop`, and compare as in W-4. The reason text names 14 recorded sources absent from the checkout: `{SRC}` must not hold them either |
 | **Withheld result** | E52 | record: not_run, `method_not_validated: cluster_bootstrap_ci below 12 clusters`. Run the line and print only the cluster counts (command below): every count must be 10, as in the record's `cluster_count` check. 10 is below the validated minimum of 12, so the recomputed outcome is the same refusal. The withheld estimate in that file is never opened, printed, compared or reported |
 | **No result in the record** | E15 E26 E32 E44 | no command (rulings §188). E15: its attempts ended without a result.json. E26: never run. E32: the analysis stopped with an error (last line exit 1); the last line with exit 0 is `--stage route`, not the analysis. E44: the analysis ended at the runner's 900 s limit; a recompute that finished would be a new output. The later folders `E32-r3-analysis` and `E44-r2-analysis` are separate analyses and not inputs |
@@ -421,6 +454,7 @@ Windows they would read the old worktree, not `{SRC}`, and fail once it is remov
 
 ```
 W-1a  {PY} {TS}/ta_json.py root {REPRO}/W/E-NN/scratch/steps.json {SRC}     (prints the old and new value, or "unchanged")
+      (E41: {E41ROOT} in place of {SRC})
 ```
 
 The record's steps.json is never changed. No result.json holds an absolute path, so the change cannot appear in a compared value.
@@ -498,10 +532,10 @@ times (section 10): per entry A2-1 to A2-5, round level A2-7 to A2-12, and the p
 
 ```
 A2-1  cp -a {REC}/E-NN {REPRO}/A-L2/E-NN/scratch
-A2-1a {PY} {TS}/ta_json.py root {REPRO}/A-L2/E-NN/scratch/steps.json {SRC}      (section 1.1a)
+A2-1a {PY} {TS}/ta_json.py root {REPRO}/A-L2/E-NN/scratch/steps.json {SRC}      (section 1.1a; {E41ROOT} for E41; then 1.1b)
 A2-2  {PY} {TS}/ta_files.py call --out {REPRO}/A-L2/E-NN/analyze.json -- {LBIN}/mg_evidence entry analyze --entry Exx
         --run {REPRO}/A-L2/E-NN/scratch --mode registered --root {SRC} [recorded --stage/--code] --json
-      (the args are chosen as in W-2; E39 uses --root {E39ROOT}; E52, E56 and E58 follow
+      (the args are chosen as in W-2; E39 uses --root {E39ROOT}, E41 --root {E41ROOT}; E52, E56 and E58 follow
       section 1.1a; the list is REC36)
 A2-3  {PY} {TS}/ta_json.py analyze {REPRO}/A-L2/E-NN/analyze.json {REPRO}/A-L2/E-NN/cand/result.json
       {PY} {TS}/ta_json.py record  {REC}/E-NN/result.json         {REPRO}/A-L2/E-NN/ref/result.json
@@ -530,7 +564,7 @@ A2-5 under section 7.1.
 
 ```
 A3-1  {LBIN}/mg_evidence run --entry Exx --dev-bin {LBIN} --root {SRC} --out {REPRO}/A-L3/E-NN
-      (E39: --root {E39ROOT})
+      (E39: --root {E39ROOT}; E41: --root {E41ROOT}. Started through the root watcher of section 1.1b)
       (no --seeds: the default seeds are the fixture manifest's run_seeds, as in the record; no --dry-run, no --mock)
 A3-2  build two compare folders:
       {PY} {TS}/ta_json.py strip {REC}/E-NN/result.json      {REPRO}/A-L3/E-NN/cmp/ref/result.json --mode registered --of-record true
@@ -563,17 +597,23 @@ A3-5  {PY} {TS}/ta_files.py songs .../cmp/ref/songs .../cmp/new/songs --smf {SRC
   `notes()` pairs note-on and note-off first-in first-out per channel and pitch, and drops a note with no off.
   Control changes, program changes, pitch bend, sysex and other meta events are outside notes, tempo and metre; a
   difference in them alone is reported by `first_difference`, as a finding.
+- **Copied plans (.mgl) in the songs folders.** They are input copies, not program output. The record ran in a checkout with CRLF line
+  ends. Each .mgl must be equal as bytes or after CRLF is replaced by LF; the three counts are reported, and one different file goes to
+  research before any label (rulings §223). A differing value in result.json or raw.json is judged on its own.
 - **Song source.** The record's songs folders must be complete and committed in MidiGenesis-out first (section 10.1, O9).
   The copies now in `rc1/offline/exec2-experiments` cover E02, E03, E17, E31 and E32 only. The E02 copy is incomplete (345
   of 600) and is never used.
 - **E01.** `--dev-bin` uses one folder for all three build configurations, so on Linux "core-release" and "fp-fast-probe"
   would be the normal build again. Only the release, release-repeat and perturbation arms are compared, with the songs.
-  The other two arms are labelled "not reproduced (no such build)". E01's primary compares two builds, so the primary is
+  The other two arms are labelled "not reproduced (no such build)", and a printed outcome or count that needs one of them is never quoted. E01's primary compares two builds, so the primary is
   "not reproduced" too. `equiv compare` can therefore report E01 as different; research judges its leaves one by one from
   the A3-4 diff.
 - **E15, E26, E32, E44, E52** are not run in A-L3 (rulings §188): the record holds no result to compare with, or a
   withheld one.
-- **Order.** RUN35 in matrix order. E06, E29, E41, E46 and E49 run last, in one quiet stretch with no other load.
+- **Order.** RUN35 in matrix order. E06, E29, E41, E46 and E49 run last, in one quiet stretch with no other load. The processor load is
+  recorded every 10 seconds, and a build or test program seen during an entry is named beside that entry (rulings §237).
+- **E08.** Its secondary counts of finished work depend on the speed of the computer. The primary is compared under section 7; the
+  time-dependent counts are listed with both values (rulings §235).
   E46 timing values are not compared.
 - **E41 and E49 timeouts.** There is no `--max-seconds` at 3190b5597. Each analysis bounds a call with its own
   `TIMEOUT` and turns a slow call into an exclusion and `not_estimable` (`e41/analysis.py:20`, `:51`). An exclusion
@@ -612,8 +652,8 @@ sections 0.6 and 0.7. Inputs: section 0.8 (tar, no clone, no key).
 | Mac leg | Same as | Commands |
 |---|---|---|
 | M-L1 | A-L1 | A1-0a to A1-0c, the same E43 and E63 filter, with `ctest --preset macos-appleclang-release`, its own expected-tests.txt; compared with the gate log and with A-L1 as in section 2 |
-| M-L2 | A-L2 | A2-1..A2-12 for REC36, E39 with its own `{E39ROOT}`, and P-1..P-12, with `{MBIN}` |
-| M-L3 | A-L3 | A3-1..A3-5 for RUN35 with `{MBIN}` (`python3 -I`), the same E01, E15, E26, E39, timeout and quiet-stretch rules |
+| M-L2 | A-L2 | A2-1..A2-12 for REC36, E39 with its own `{E39ROOT}`, E41 with its own `{E41ROOT}`, and P-1..P-12, with `{MBIN}` |
+| M-L3 | A-L3 | A3-1..A3-5 for RUN35 with `{MBIN}` (`python3 -I`), the same E01, E08, E15, E26, E39, E41, .mgl, root-check, timeout and quiet-stretch rules |
 
 Comparisons on the Mac use the **cross-architecture table** (section 7.2), not 7.1. The record (Windows) stays the
 reference. Mac results are never pooled with Linux or with the record. The tool's `within_tolerance` is a first pass
@@ -630,7 +670,11 @@ P-1   cost totals, per wire.jsonl:  {PY} {TS}/ta_paid.py totals <wire.jsonl> --a
       (the wireLogTotals() rule of real_validation.cpp:566-622: result lines only, charged_usd summed as a double in
       file order; integers exact, charged_usd the same double, printed with repr; wall_ms_sum not compared)
 P-2   provenance (C2):  {PY} {TS}/ta_paid.py provenance <wire.jsonl> <that run's result.json>
-      (dispatch models = {claude-opus-5-5}; summary model claude-opus-5-5; effort "medium". Timeout 600 is not stored
+      (dispatch models = {claude-opus-5-5}; summary model claude-opus-5-5; effort = the effort registered for the line:
+      `low` for R2-A-low and R4-Clow-P001 to P030, `high` for R2-A-high, R2-A-high-n6 and R4-Chigh-P001 to P030, and
+      `medium` for every other folder. The script expects `medium` everywhere: for the 63 low and high folders it prints
+      one FAIL line about the effort and exits 1, and that line is read against this list. Any other FAIL line is a
+      mismatch. Timeout 600 is not stored
       in the wire log or the summary: it is checked from the recorded command line in the run notes, section 10.1 O5)
 P-3   {WS} studio mgl validate --mgl <plan.mgl> --json                         -> {OUT}/<cell>/validate.json
 P-4   {MG} mgl compile <plan.mgl> --out {OUT}/<cell>/s<seed>.mid --seed <seed>   (seeds 1-5)
@@ -639,6 +683,8 @@ P-5   {PY} {TS}/ta_files.py songs <stored songs folder> <a folder holding the P-
       (or, per file, cmake -E sha256sum compared with the stored realised song in {RPA}; a byte difference gets the
       A3-5 note-level check)
 P-6   {WS} studio lab rank --pool <pool dir> --ranker composite --json             -> {OUT}/<brief>/rank.json   (arm D and rank 5 / D2)
+      (the exit codes of R5-D2 are in rc1-supp/R5-D2-rank/rank-run.log, the last line per brief, not in rank.json. Ten
+      briefs have an empty pool and exit 5 in the record)
 P-7   ta_files.py call --out {OUT}/R/P0nn.json --prompt {SRC}/docs/lab/engineering/protocol/prompts/tuning.json P0nn --
         {WS} studio lab arm --arm A0 --prompt @PROMPT --seed 1 --out {OUT}/R/P0nn.mid --json
       (tuning.json is in {SRC} at 3190b5597; the prompt text is never on a command line or in a log)
@@ -660,6 +706,9 @@ P-12  item 34 admission decisions:
       the part log before the leg
 ```
 
+- P-8: the attribute files are equal except `revision`, a new id on every call that carries no result (rulings §221).
+- P-9 to P-11: the record has no per-protocol test of C against B, because B has no value. The stored `optional-bootstrap-*.params.json` files have
+  no stored output, so P-11 has nothing to compare them with.
 - Every P output is compared with the stored file of the same step: JSON by `ta_json.py diff` (exact on W; section 7
   on Linux and the Mac), .mid by sha256 then the note-level check. The supplement blocks R-1..R-6 use the same steps
   for their arms.
@@ -669,7 +718,7 @@ P-12  item 34 admission decisions:
 
 Rule, from rp031-report-v2.md section 5 (steps 5, 8, 9 and 12) and rulings §182:
 
-1. `cells.csv` has the columns `brief,arm,status`, one row per brief P001 to P030 for each of the arms A, B, C and D. The status is
+1. `cells.csv` has the columns `brief,arm,status`, one row per brief P001 to P030 and arm. The stored file lists the arms A, B, C, D, C2, A2, A3 and A4 (240 rows). The status is
    the cell map's: `ok` (a plan exists; for arm D, the plan ranked first), `failed`, `uncertain` or `not_started`. It is written from the
    stored results, never from the attribute outputs.
 2. The value of an `ok` cell is the mean of `.result.share` over engine seeds 1 to 5. `share` is already met / scored attributes.
@@ -889,7 +938,9 @@ Sources, read only: `docs/lab/paper/v2/rp031-stage1-commands.md` (lines cited be
   line's `--out` value names the folder of the result.json that P-2 reads, so lines and results match one to one.
   The count of lines equals the count of paid result.json files (filled from the run notes).
 - A missing line, a missing flag or another value is a P-2 mismatch, cause `unexplained` (the closed list has no other
-  fit), reported with "timeout not recorded" and never rerun. A
+  fit), reported with "timeout not recorded" and never rerun. Known from the Linux step: the run notes of stage 1 and stage 2 hold no
+  command line per call (8 and 63 folders), so those runs are reported as "timeout not recorded". For arm C of stage 1 only the released
+  template with `P00n` is recorded. R1-B2B4 has two command lines for one result, because it ran in two segments. A
   missing flag matters: at 3190b5597 `bench` and `aisong` default to 300 s for Claude
   (real_validation.cpp:2319, :2887), and neither result.json nor the wire log stores the value.
 - The check is done by hand and its outcome is written into the part log. `ta_paid.py` is not changed.
@@ -1042,6 +1093,13 @@ with the recomputed value. Nothing is rerun.
 
 ## 12. Change log
 
+- 2026-12-15, revision 5 (from the Linux legs of 2026-12-12 and the timing group of 2026-12-14/15; rulings §207, §213, §215 to §223, §229, §235, §237, §257):
+  in `{E41ROOT}` the manifest field `driving_clean` is false by construction (three files changed on purpose) and is not a
+  difference; for an integer count that differs in an arm that calls the program once per document (E49 bytes arm), the leg
+  lists the per-call replies of both sides to name the first differing call before any label other than `unexplained`; the name `main` in I-S2;
+  `{E41ROOT}`; the root check of section 1.1b for every part; saved checks and ledger hashes in 0.7; the paid inputs named in 0.8; allowed
+  leftovers in I-S4; the effort per line in P-2; the exit codes of R5-D2; 240 cells in P-9a; `revision` in P-8; the rules for .mgl copies,
+  E08 and the load record in section 4. Sections 0.2 and 7 are unchanged.
 - 2026-12-12, revision 3, item 4 (rulings §185 and §188, `trackA-layout-and-mismatches.md`): status changed to "ready to
   freeze". Linux runs first (item 70). REC36 and RUN35 replace ALL40 and RUN38 outside A-L1, with labels for the rest; E32
   moved to "no result in the record". Corrected I-S2, I-S4, I-S5, I-L3, I-L4, H-1 to H-3b and T-1 to T-5, on every host.
