@@ -192,7 +192,7 @@ Json leadObservation(const std::vector<Note>& line) {
         if (distance == 1 || distance == 2) ++steps;
     }
     Json row = Json::object();
-    row["onsets"] = line.size();
+    row["onsets"] = static_cast<std::int64_t>(line.size());
     row["moves"] = moves;
     row["stepwise_share"] = moves ? Json(double(steps) / moves) : Json("unknown");
     row["possible_arpeggio_only"] = line.size() < 4 || !moves ? Json("unknown") : Json(!steps && triad(pcs));
@@ -219,7 +219,7 @@ Result<Json> analyzeChart(std::string_view source, Dialect dialect, const Json& 
     out["schema"] = "mg.chart.analysis/1";
     out["dialect"] = dialectName(dialect);
     out["interpretation"] = "Observations only. Melody and loop flags are hypotheses. Likeness is limited to the selected references.";
-    out["diagnostics"] = doc.problems.size();
+    out["diagnostics"] = static_cast<std::int64_t>(doc.problems.size());
     out["likeness"] = std::move(comparison).take();
     out["key_estimate"] = JsonObject{{"status", "unknown"}};
     std::set<int> pcs;
@@ -254,7 +254,7 @@ Result<Json> analyzeChart(std::string_view source, Dialect dialect, const Json& 
         std::size_t count = 0;
         for (const auto& t : cut.tracks) count += t.notes.size();
         out["sections"].push(JsonObject{{"section", s.label}, {"first_bar", s.startBar + 1}, {"bars", s.bars},
-            {"onsets", count}, {"notes_per_bar", count && s.bars > 0 ? Json(double(count) / s.bars) : Json("unknown")}});
+            {"onsets", static_cast<std::int64_t>(count)}, {"notes_per_bar", count && s.bars > 0 ? Json(double(count) / s.bars) : Json("unknown")}});
     }
     out["loop_bars"] = loop ? Json(JsonObject{{"status", "declared"}, {"value", loop}}) : Json(JsonObject{{"status", "unknown"}});
     out["patterns"] = Json::array();
