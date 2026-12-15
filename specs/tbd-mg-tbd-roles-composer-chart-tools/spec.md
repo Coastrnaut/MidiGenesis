@@ -48,6 +48,25 @@ added on top.
   reports the dialect's voices and the pitch range the song uses and says the kit range is unknown; unknown is never a
   pass (MG-3593 FR-004).
 
+### Session 2026-12-15, reader findings (L1-L4)
+
+- Q: Does MG-3551's untrusted-text rule apply to chart text? → A: Yes. A chart may come from someone else's file. Names
+  (sections, patterns, lanes) in results and errors are plain names (one line, redacted, at most 200 bytes). Chart
+  text keeps every musical statement, because the model must see the notes, but goes through the plain-line treatment
+  (`orch::plainChartText`): comments and comment-only lines (the builder's cut: `//`, `;`, `# `) and code fences are
+  dropped, each remaining line is one plain line with secrets and personal terms redacted, and the SONG title line is
+  cut like a name. chart.read's excerpt uses it; the bridge applies the same treatment to what chart.from_score,
+  chart.format_preview and chart.patch return to a role (text and diffs line by line; names, messages and fragments as
+  one plain line). Block hashes stay those of the kept source, so chart.patch still matches; a patch that replaces a
+  block drops that block's comments.
+- Q: chart.patch's pass scope and chart.format_preview's input? → A: The role is offered `scope.placement` and
+  `scope.iteration` (an optional property of a required object, `parent.child` in the role table). chart.format_preview
+  is offered with no input (it previews the bound song's chart) and the role sees a description without project_id or
+  inline text.
+- Q: How is chart.patch shown to stage rather than refuse? → A: The propose-only probe adds a benign `chart_patch` step
+  for every role offered chart.patch, on a chart song: one staged proposal, an open kept candidate, main unchanged
+  until the person's Apply.
+
 ## User Scenarios & Testing
 
 ### User Story 1 - The composer reads and checks a chart song (P1)
@@ -90,6 +109,9 @@ show the new set; no other role changes.
 - **FR-006**: The role subset census, the generated role tool-set table and the MCP tools/list goldens are
   regenerated in the same commit as the registration.
 - **FR-007**: No live provider call; tests use scripted or direct tool calls only.
+- **FR-008**: Chart text and names reach the role only through the MG-3551 plain treatment (Clarifications, L1).
+- **FR-009**: chart.patch offers scope.placement and scope.iteration; chart.format_preview takes no input (L2).
+- **FR-010**: The propose-only probe stages a chart patch on a chart song for each role offered chart.patch (L3).
 
 ## Success Criteria
 
