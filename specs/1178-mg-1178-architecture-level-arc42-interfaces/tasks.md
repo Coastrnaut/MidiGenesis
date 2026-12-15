@@ -14,7 +14,7 @@ Nothing here is a CMake target, build, test-preset or gate step; nothing under `
 ## Phase 2: Foundational
 
 - [ ] T003 Raise `manual/metamodel/metamodel.toml` to version 4 with a change note naming MG-1178: component `design` fields `responsibility`, `location`, `interfaces`, `risk` (one of "low, medium, high"), `risk_reason`; `decision` fields `context`, `consequences`, `status` (one of "proposed, accepted, superseded"); optional `req` field `component_gap`; the six rules of contracts/architecture-rules.md (FR-011)
-- [ ] T004 Add `--interfaces FILE` (default `manual/architecture/interfaces.tsv`) to `manual/_env/rules.py` and pass it from the `rules` step of `manual/_env/docs.py`; add the notice `interfaces-stale` when the table's built commit is not an ancestor of the checked commit (never a pass for a missing interface) (FR-011)
+- [ ] T004 Add `--interfaces FILE` (default `manual/architecture/interfaces.tsv`) to `manual/_env/rules.py` and pass it from the `rules` step of `manual/_env/docs.py`; add the notice `interfaces-stale` when the table's built commit is not an ancestor of the commit being checked (never a pass for a missing interface) (FR-011)
 
 ## Phase 3: User Story 1 - Every pilot system requirement maps (P1)
 
