@@ -27,15 +27,15 @@ time, after the latest of those lands.
 
 **Independent test**: T004's US1 cases pass: two variant changes on the expected lines and spans, `verdict` identical, idempotent second pass.
 
-- [ ] T005 [US1] In src/mgl/chart_format.cpp, read with `readChart`, call F1 chart_check and return its diagnostics with `verdict: refused` when it reports a blocking problem (FR-009); refuse `chart.format.nothing` and `chart.format.encoding` (Edge Cases)
-- [ ] T006 [US1] In src/mgl/chart_format.cpp, find the five rules of FR-004's table inside `statementSpan` only (funk rules only for the funk dialect; header title excluded from `text.inner_space`; comment lines, fences, blank lines and line endings never touched) and build the formatted text by replacing those byte spans
-- [ ] T007 [US1] In src/mgl/chart_format.cpp, prove equality: canonical MG-3572 listing of `writeSmf` plus `toComposition` event IDs in order for source and formatted text (FR-005); compute both SHA-256 values and the unified diff; sort changes by line then column
+- [X] T005 [US1] In src/mgl/chart_format.cpp, read with `readChart`, call F1 chart_check and return its diagnostics with `verdict: refused` when it reports a blocking problem (FR-009); refuse `chart.format.nothing` and `chart.format.encoding` (Edge Cases)
+- [X] T006 [US1] In src/mgl/chart_format.cpp, find the five rules of FR-004's table inside `statementSpan` only (funk rules only for the funk dialect; header title excluded from `text.inner_space`; comment lines, fences, blank lines and line endings never touched) and build the formatted text by replacing those byte spans
+- [X] T007 [US1] In src/mgl/chart_format.cpp, prove equality: canonical MG-3572 listing of `writeSmf` plus `toComposition` event IDs in order for source and formatted text (FR-005); compute both SHA-256 values and the unified diff; sort changes by line then column
 
 ## Phase 4: User Story 2 - A change that would alter the music is a proposal (P1)
 
 **Independent test**: the `[A4 C5] 4\` case yields one proposal (`mark_ignored_by_builder`) and an unchanged line; a planted failing rewrite is demoted with `expansion_changed`.
 
-- [ ] T008 [US2] In src/mgl/chart_format.cpp, classify the bracketed-chord mark-after-length case as a proposal with an `effect` sentence, and when the joint proof fails, prove each change alone, demote failing ones to `expansion_changed` and re-prove the rest (plan decision 2)
+- [X] T008 [US2] In src/mgl/chart_format.cpp, classify the bracketed-chord mark-after-length case as a proposal with an `effect` sentence, and when the joint proof fails, prove each change alone, demote failing ones to `expansion_changed` and re-prove the rest (plan decision 2)
 
 ## Phase 5: User Story 3 - Both dialects and every surface agree (P2)
 

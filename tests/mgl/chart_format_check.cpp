@@ -205,7 +205,7 @@ int caseCore(const fs::path& fixtures) {
         planted.rule = "test.planted/1";
         planted.oldText = "B4";
         planted.newText = "C5";
-        auto r = detail::previewFormatPlanted(text, Dialect::Funk, {planted});
+        auto r = mg::chart::detail::previewFormatPlanted(text, Dialect::Funk, {planted});
         CK(r.ok());
         const FormatPreview& p = r.value();
         CK(p.verdict == "identical" && p.changes.size() == 3);
@@ -252,6 +252,11 @@ int caseCore(const fs::path& fixtures) {
     // empty text, blank text and a chart that writes no notes: chart.format.nothing
     for (const std::string text : {std::string(), std::string(" \n\t\n"), std::string("SONG \"T\"\nTEMPO 100\nEND OF SONG\n")}) {
         const FormatPreview p = preview(text, Dialect::Funk, &ok);
+        if (!(ok && p.verdict == "refused")) {
+            auto r = previewFormat(text, Dialect::Funk);
+            std::printf("chart_format_check: note-free case gave %s %s\n", r.ok() ? r.value().verdict.c_str() : r.error().code.c_str(),
+                        r.ok() ? "" : r.error().message.c_str());
+        }
         CK(ok && p.verdict == "refused" && p.changes.empty());
         const bool nothing = std::find(p.refusals.begin(), p.refusals.end(), "chart.format.nothing") != p.refusals.end();
         if (!nothing) std::printf("chart_format_check: note-free chart refused by F1 with %s\n", p.refusals.empty() ? "" : p.refusals[0].c_str());
@@ -425,6 +430,7 @@ int caseCli(const fs::path& fixtures) {
         CK(r.code == 0 && r.env["result"]["verdict"].asString() == "refused");
     }
     const RunOut noDialect = runStudio({"studio", "chart", "format", (dir / "control.mgchart").generic_string(), "--json"});
+    if (noDialect.env["error"]["code"].asString() != "studio.usage.chart") std::printf("chart_format_check: no dialect gave %d %s\n", noDialect.code, noDialect.env.dump().c_str());
     CK(noDialect.code == 2 && noDialect.env["error"]["code"].asString() == "studio.usage.chart");
     const RunOut badDialect = runStudio({"studio", "chart", "format", (dir / "control.mgchart").generic_string(), "jazz", "--json"});
     CK(badDialect.code == 2 && badDialect.env["error"]["code"].asString() == "studio.usage.chart");

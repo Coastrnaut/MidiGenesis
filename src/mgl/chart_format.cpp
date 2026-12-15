@@ -315,6 +315,10 @@ Expansion expansionOf(std::string_view text, Dialect dialect) {
         return e;
     }
     const BuiltSong& song = built.value();
+    if (!song.written) {  // nothing to write: the builder's NOTHING WRITTEN (refused as chart.format.nothing)
+        e.ok = true;
+        return e;
+    }
     const auto canon = midi::canon::decodeCanonical(writeSmf(song));
     if (!canon.ok) {
         e.why = "canonical listing: " + canon.reason;
@@ -427,12 +431,12 @@ Result<FormatPreview> detail::previewFormatPlanted(std::string_view text, Dialec
         const Expansion fmt = expansionOf(applyChanges(raw, all), dialect);
         if (same(src, fmt)) break;
         bool demoted = false;
-        for (const auto* c : all) {
-            const Expansion one = expansionOf(applyChanges(raw, {c}), dialect);
+        for (FormatChange* c : all) {
+            const Expansion one = expansionOf(applyChanges(raw, std::vector<FormatChange*>{c}), dialect);
             if (!same(src, one)) demote(c, firstDifference(src, one)), demoted = true;
         }
         if (!demoted)  // each change is fine alone but not together: none is applied
-            for (const auto* c : all) demote(c, firstDifference(src, fmt) + " (together with the other changes)");
+            for (FormatChange* c : all) demote(c, firstDifference(src, fmt) + " (together with the other changes)");
     }
     p.formatted = applyChanges(raw, candidates());
     if (!linesAgree) p.formatted = std::string(text);
