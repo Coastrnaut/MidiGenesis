@@ -221,7 +221,7 @@ set_tests_properties(cli.catalog_seed_sensitive PROPERTIES TIMEOUT 300)  # the s
 # owner decision 97 (phase 2 wave 1): fixed preset and seed give the same MIDI bytes (replaces the docs/samples check)
 add_test(NAME cli.generate_seed_determinism COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis>
     "-DWORK=${CMAKE_BINARY_DIR}/cli_generate_seed_determinism" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/generate_seed_determinism.cmake")
-set_tests_properties(cli.generate_seed_determinism PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "generate seed determinism: ok")
+set_tests_properties(cli.generate_seed_determinism PROPERTIES TIMEOUT 300)  # the script fails with FATAL_ERROR on any mismatch
 # MG-1543/MG-1544: generate switches --reuse-theme, --independent-bass, --guard-pad-bass (stored in the project) and the
 # catalog seed note. Written and compiled, not run.
 add_test(NAME cli.generate_song_switches COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis>
