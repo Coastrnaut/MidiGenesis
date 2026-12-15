@@ -1110,6 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-15 07:36 EST, macOS: **WORKING: building and testing `main` `f3ff99c30` (both trees, full ctest); results about 09:15 EST.**
 - 2026-12-15 06:32 EST, macOS: **`main` `b7f04322f`: builds clean on macOS as is (both trees, no local patches). Full tree 2813/2820 (7 failed); core tree 1456/1458.**
   - **No new failures; 4 fixed since `9deed70b4`:** `governance.cmake_script_policy`, `evidence.r8_sources_dispositions`, `governance.r8_dispositions`, `governance.r8_docs_count_live`.
   - **No macOS product, GUI, MCP or chart test fails.** That includes F2/F6/F8, the composer chart tools, `platform_seam`, `bundle`, `rel_process` and `temp_leak`.
