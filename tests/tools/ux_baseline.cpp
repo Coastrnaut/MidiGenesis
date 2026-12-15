@@ -227,8 +227,8 @@ private:
         mw_.reset();
         settle();
     }
-    // Each round first applies every pending layout request, so a snapshot never sees a shown widget whose layout has
-    // not run yet (empty visible region). On a loaded CI runner, five plain processEvents rounds were not always enough.
+    // Each pass first applies every pending layout request, so a snapshot never sees a shown widget whose layout has
+    // not run yet (empty visible region). On a loaded CI runner, five plain processEvents passes were not always enough.
     static void settle() {
         for (int i = 0; i < 5; ++i) {
             QCoreApplication::sendPostedEvents(nullptr, QEvent::LayoutRequest);
