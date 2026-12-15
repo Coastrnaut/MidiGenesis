@@ -31,6 +31,7 @@ add_library(mg_evidence_lib STATIC
     runner_checks.cpp
     deviations.cpp
     runner_commands.cpp
+    run_preflight.cpp  # owner decision 97: the one registered-run preflight (start, retry, resume)
     build_record.cpp
     build_commands.cpp
     pyfmt.cpp
