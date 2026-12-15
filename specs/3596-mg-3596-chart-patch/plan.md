@@ -109,9 +109,11 @@ Post-design re-check: no change.
 6. **Pass ticks.** The placement's ticks come from the build: the section's start tick plus the placement's bar range,
    split into passes of the pattern's length in bars. Iteration k is `[start + k*len, start + (k+1)*len)` clipped to the
    placement's end. Placement and iteration are read from the base document (`Use` and `Pattern`).
-   The pass is then widened on both sides by the most the build moves a note (the dialect's largest lane timing
-   looseness plus half a step for `late=`), so a note humanised across a bar line still belongs to its pass; the
-   result object reports the widened ticks. Found in implementation: the funk build moved a bar-2 note to tick 1919.
+   A note belongs to the pass by its MG-3595 trace (placement and repeat, from the same build), never by its tick: the
+   build can move a downbeat across the bar line (the funk build put a bar-2 note at tick 1919). Controls, which have
+   no trace, belong by the pass's bar ticks. The result object reports placement, iteration and the bar ticks
+   (`pass_begin`, `pass_end`). (Second-reader M2: an earlier tick widening let a pass-0 patch change pass 1's
+   downbeat; core.chart_patch now refuses exactly that.)
    A change of the note count in one lane also shifts the seeded humanising of later lanes, so such a patch is
    refused as `out_of_scope` unless its scope covers those lanes (core.chart_patch checks both).
 7. **New errors.** Each F1 error gets a key: code plus mapped line, code plus `block`, or code plus `song` (spec

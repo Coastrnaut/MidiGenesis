@@ -5,7 +5,10 @@
 - `stagePatch(service, flow, patch, source) -> PatchResult`. It never commits a version. On `staged` exactly one
   candidate is kept. On `refused` nothing is kept.
 - `applyPatch(service, flow, candidateId, person) -> Result<CommitResult>`. Only a person may apply. The checks of
-  FR-009 run first.
+  FR-009 (`recheckApply`) run inside `CandidateFlow::apply` for every chart.patch and chart.repair candidate, so the
+  kept candidates panel and every other surface apply through them.
+- With a placement, the result's `scope` also has `placement`, `iteration`, `pass_begin` and `pass_end`; notes belong
+  to the pass by their MG-3595 trace.
 - `repairChart(service, flow, transport, options) -> Json` (the RepairRecord). It sends at most 2 requests and never sends the same
   request twice.
 

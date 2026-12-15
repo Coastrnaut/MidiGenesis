@@ -8,6 +8,7 @@
 #include <set>
 
 #include "midigenesis/orchestration/candidate_store.h"
+#include "midigenesis/orchestration/chart_patch.h"
 #include "midigenesis/workspace/content_hash.h"
 #include "midigenesis/workspace/envelope.h"
 
@@ -394,6 +395,10 @@ Result<ws::CommitResult> CandidateFlow::apply(const std::string& id, const ws::A
     if (!c) return refusal("candidate.unknown", "there is no candidate " + id);
     if (c->legacy) return refusal("candidate.legacy", "this is an older candidate record; it is listed only");
     if (c->state == CandidateState::Orphan) return refusal("candidate.orphan", "the version this candidate was made on is gone");
+    // MG-3596 FR-009: a chart patch or repair candidate is applied only after its rechecks against the head, on every
+    // surface (the kept candidates panel, the studio, chartpatch::applyPatch).
+    if (chartpatch::isChartPatchCandidate(*c))
+        if (auto st = chartpatch::recheckApply(*service_, *this, id); !st.ok()) return st.error();
     auto head = service_->snapshot(branchId_);
     if (!head.ok()) return head.error();
     const std::string token = head.value().token.str();

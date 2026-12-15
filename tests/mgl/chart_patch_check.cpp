@@ -14,6 +14,7 @@
 #include <vector>
 #include "midigenesis/core/project.h"
 #include "midigenesis/mcp/tool_registry.h"
+#include "midigenesis/generators/edit.h"
 #include "midigenesis/mgl/chart.h"
 #include "midigenesis/mgl/chart_check.h"
 #include "midigenesis/orchestration/candidate_flow.h"
@@ -272,8 +273,8 @@ int caseCore() {
         PatchResult r = stagePatch(*s2.svc, f2, p, orch::CandidateSource::Tool);
         if (r.verdict != "staged") std::printf("chart_patch_check: pass %s %s\n", firstCode(r).c_str(), r.refusals.empty() ? "" : r.refusals[0].message.c_str());
         CK(r.verdict == "staged");
-        const auto pb = toJson(r)["scope"]["begin"].asInt(), pe = toJson(r)["scope"]["end"].asInt();
-        CK(pb < 1920 && pb > 1920 - 120 && pe > 3840 && pe < 3840 + 120);  // bar 2, widened by the humanising reach
+        CK(toJson(r)["scope"]["pass_begin"].asInt() == 1920 && toJson(r)["scope"]["pass_end"].asInt() == 3840);
+        CK(toJson(r)["scope"]["placement"].asString() == placement && toJson(r)["scope"]["iteration"].asInt() == 1);
         CK(f2.discard(r.candidate).ok());
         p.scope.iteration = 0;  // bar 1 does not change: the pass-0 scope cannot hold bar 2's removal
         r = stagePatch(*s2.svc, f2, p, orch::CandidateSource::Tool);
@@ -285,6 +286,62 @@ int caseCore() {
         p.scope.placement = "s9.l9.p9";
         r = stagePatch(*s2.svc, f2, p, orch::CandidateSource::Tool);
         CK(r.verdict == "refused" && firstCode(r) == "chart.patch.scope");
+    }
+    // M2: pass membership is by the note's trace, not its humanised tick. The only note of each pass is its downbeat; the
+    // build may move pass 1's downbeat before the bar line, but a patch of pass 0 still may not remove it.
+    {
+        Song s3;
+        CK(open(s3, song(kKeys, "M A4 4 r 12", kKick, "1-2 keys, kit\n1-2 lead")));
+        auto f3 = orch::CandidateFlow::open(*s3.svc, "main").take();
+        const StableId l3 = laneOf(head(s3).envelope.score, "lead");
+        std::string placement;
+        for (const auto& sec : chart::readChart(ws::chartproj::chartSourceOf(head(s3).envelope.score).value(), Dialect::Funk).sections)
+            for (const auto& u : sec.uses)
+                if (u.pattern == "lead") placement = u.id;
+        ChartPatch p = patchOf(s3, {"SECTION", "A"}, "SECTION \"A\" bars=2\n1-2 keys, kit\n1-2 lead skip=2", {l3}, {"notes"});
+        p.scope.placement = placement;
+        p.scope.iteration = 0;
+        PatchResult r = stagePatch(*s3.svc, f3, p, orch::CandidateSource::Tool);
+        CK(r.verdict == "refused" && firstCode(r) == "chart.patch.out_of_scope" && openCandidates(f3) == 0);
+        p.scope.iteration = 1;
+        r = stagePatch(*s3.svc, f3, p, orch::CandidateSource::Tool);
+        CK(r.verdict == "staged" && openCandidates(f3) == 1);
+    }
+    // M1: the kept candidates panel applies through CandidateFlow::apply, which runs the same rechecks: a staged patch
+    // applies; a forged chart candidate (its stored score is not the build of its recorded blocks) is refused.
+    {
+        Song s4;
+        CK(open(s4, song(kKeys, kLead, kKick)));
+        auto f4 = orch::CandidateFlow::open(*s4.svc, "main").take();
+        const StableId l4 = laneOf(head(s4).envelope.score, "lead");
+        const auto h4 = head(s4);
+        const std::string text4 = ws::chartproj::chartSourceOf(h4.envelope.score).value();
+        edit::ScopedProposal forged;
+        forged.baseToken = h4.token.str();
+        forged.base = h4.envelope.score;
+        forged.result = h4.envelope.score;
+        for (auto& t : forged.result.tracks)
+            if (t.id == l4) t.notes[0].velocity = t.notes[0].velocity == 90 ? 91 : 90;
+        forged.scope.tracks = {l4};
+        forged.scope.begin = 0;
+        forged.scope.end = 1'000'000;
+        edit::CandidateDetails d;
+        d.tool = "chart.patch";
+        d.parameters["base_revision"] = h4.revision.id.str();
+        d.parameters["source_sha256"] = sha256Hex(text4);
+        d.parameters["block.1"] = "PAT lead";
+        d.parameters["block.1.old_sha256"] = sha256Hex(kLeadBlock);
+        d.parameters["block.1.new_sha256"] = sha256Hex(pitchBlock);
+        auto fake = f4.keep(forged, d, orch::CandidateSource::AiVerb, "forged");
+        CK(fake.ok());
+        auto refusedApply = f4.apply(fake.value(), ws::Actor::user(), "panel");
+        CK(!refusedApply.ok() && refusedApply.error().code == "chart.patch.not_reproduced");
+        CK(head(s4).revision.id.str() == h4.revision.id.str());
+        CK(f4.discard(fake.value()).ok());
+        const PatchResult r = stagePatch(*s4.svc, f4, patchOf(s4, {"PAT", "lead"}, pitchBlock, {l4}, {"pitch"}), orch::CandidateSource::Tool);
+        CK(r.verdict == "staged");
+        auto applied = f4.apply(r.candidate, ws::Actor::user(), "panel");
+        CK(applied.ok() && ws::chartproj::chartSourceOf(head(s4).envelope.score).value().find("C5 4") != std::string::npos);
     }
     // US3: Apply. An agent is refused; the person applies; unchanged notes keep their ids and locks
     {

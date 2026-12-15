@@ -106,7 +106,8 @@ refused.
 **Acceptance Scenarios**:
 
 1. **Given** placement P of a looped pattern and iteration 2, **When** the patch changes notes only inside pass 2,
-   **Then** it is staged and the scope reported is pass 2's half-open tick range, widened on both sides by the most the build moves a note (plan decision 6).
+   **Then** it is staged and the scope reported is pass 2's half-open tick range; a note belongs to pass 2 by its MG-3595 trace (placement and repeat), not by its
+   humanised tick (plan decision 6).
 2. **Given** the same occurrence and iteration, **When** the patch also changes pass 3, **Then** `chart.patch.out_of_scope`.
 3. **Given** an occurrence that does not exist or an iteration past the last pass, **When** staged, **Then**
    `chart.patch.scope`.

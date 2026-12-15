@@ -92,6 +92,13 @@ PatchResult stagePatch(ws::WorkspaceService& service, CandidateFlow& flow, const
 // unchanged on any refusal.
 Result<ws::CommitResult> applyPatch(ws::WorkspaceService& service, CandidateFlow& flow, const std::string& candidateId,
                                     const ws::Actor& person);
+// A candidate this feature kept (tool chart.patch or chart.repair).
+bool isChartPatchCandidate(const FlowCandidate& c);
+// The FR-009 rechecks of one chart candidate against its branch head, without applying: ok, or chart.patch.locked,
+// chart.patch.stale_base, chart.patch.source_mismatch, chart.patch.block_changed or chart.patch.not_reproduced.
+// CandidateFlow::apply runs it for every chart candidate, so every surface (the panel, the studio, applyPatch) applies
+// through the same checks.
+Status recheckApply(ws::WorkspaceService& service, const CandidateFlow& flow, const std::string& candidateId);
 
 // ---------------- the repair loop (F2) ----------------
 enum class DispatchStatus { Ok, Uncertain, Failed, Cancelled };

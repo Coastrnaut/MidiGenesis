@@ -549,10 +549,10 @@ Json chartPatchInputSchema() {
         "old_block_sha256":{"type":"string","minLength":64,"maxLength":64,"description":"SHA-256 of the block as it is"},
         "new_block":{"type":"string","minLength":1,"maxLength":65536,"description":"the whole new block, its PAT or SECTION line included"},
         "scope":{"type":"object","additionalProperties":false,"required":["lanes","begin","end"],"properties":{
-            "lanes":{"type":"array","minItems":1,"maxItems":64,"items":{"type":"integer","minimum":1},"description":"stable lane (track) ids"},
-            "begin":{"type":"integer","minimum":0},"end":{"type":"integer","minimum":1,"description":"half-open tick range [begin, end)"},
+            "lanes":{"type":"array","minItems":1,"maxItems":64,"items":{"type":"integer","minimum":1,"maximum":2147483647},"description":"stable lane (track) ids"},
+            "begin":{"type":"integer","minimum":0,"maximum":2147483646},"end":{"type":"integer","minimum":1,"maximum":2147483647,"description":"half-open tick range [begin, end)"},
             "placement":{"type":"string","minLength":1,"maxLength":64,"description":"a pattern use s<i>.l<j>.p<k>, with iteration"},
-            "iteration":{"type":"integer","minimum":0,"description":"the pass of the placement, from 0"}}},
+            "iteration":{"type":"integer","minimum":0,"maximum":100000,"description":"the pass of the placement, from 0"}}},
         "fields":{"type":"array","minItems":1,"maxItems":7,"items":{"type":"string","enum":["pitch","start","length","velocity","articulation","notes","controls"],"maxLength":12}}}})js").value();
 }
 

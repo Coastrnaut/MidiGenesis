@@ -274,7 +274,7 @@ std::string noteText(const Track& t, const Note& n) {
 std::string headerOf(const Composition& c) { return metaOf(c, cp::kDialectKey); }
 
 Status compareScores(const Composition& base, const Composition& result, const Scope& scope, const std::set<std::string>& fields,
-                     Counts* counts) {
+                     Counts* counts, const Traces* baseTraces, const Traces* resultTraces) {
     const Json a = songLevel(base), b = songLevel(result);
     if (a.dump() != b.dump()) {
         for (const auto& [k, v] : a.asObject())
@@ -282,8 +282,17 @@ Status compareScores(const Composition& base, const Composition& result, const S
                 return Status::fail("chart.patch.out_of_scope", "the change alters the song's " + k + " (only notes and controls of the scope may change)");
         return Status::fail("chart.patch.out_of_scope", "the change alters the song outside notes and controls");
     }
-    const auto inScope = [&](StableId lane, Tick t) {
-        return std::binary_search(scope.lanes.begin(), scope.lanes.end(), lane) && t >= scope.begin && t < scope.end;
+    const auto inScope = [&](StableId lane, Tick t) {  // controls, and notes without a pass
+        return std::binary_search(scope.lanes.begin(), scope.lanes.end(), lane) && t >= scope.begin && t < scope.end &&
+               (!scope.pass() || (t >= scope.passBegin && t < scope.passEnd));
+    };
+    // With a pass, a note belongs to it by its MG-3595 trace (placement and repeat), never by its humanised tick.
+    const auto noteIn = [&](StableId lane, const Note& n, const Traces* traces) {
+        if (!scope.pass()) return inScope(lane, n.start);
+        if (!std::binary_search(scope.lanes.begin(), scope.lanes.end(), lane) || n.start < scope.begin || n.start >= scope.end) return false;
+        if (!traces) return false;
+        auto it = traces->find(n.id);
+        return it != traces->end() && it->second.placement == scope.placement && it->second.repeat == scope.iteration;
     };
     const bool notesFree = fields.count("notes") != 0;
     for (std::size_t ti = 0; ti < base.tracks.size(); ++ti) {
@@ -291,14 +300,14 @@ Status compareScores(const Composition& base, const Composition& result, const S
         const Track& tr = result.tracks[ti];
         // outside the scope: equal multisets of notes, equal control lists in order
         std::multiset<NoteKey> ob, orr, ib, ir;
-        for (const auto& n : tb.notes) (inScope(tb.id, n.start) ? ib : ob).insert(keyOf(n));
-        for (const auto& n : tr.notes) (inScope(tr.id, n.start) ? ir : orr).insert(keyOf(n));
+        for (const auto& n : tb.notes) (noteIn(tb.id, n, baseTraces) ? ib : ob).insert(keyOf(n));
+        for (const auto& n : tr.notes) (noteIn(tr.id, n, resultTraces) ? ir : orr).insert(keyOf(n));
         if (ob != orr) {
             for (const auto& n : tb.notes)
-                if (!inScope(tb.id, n.start) && orr.count(keyOf(n)) < ob.count(keyOf(n)))
+                if (!noteIn(tb.id, n, baseTraces) && orr.count(keyOf(n)) < ob.count(keyOf(n)))
                     return Status::fail("chart.patch.out_of_scope", "the change removes or alters the " + noteText(tb, n) + ", outside the scope");
             for (const auto& n : tr.notes)
-                if (!inScope(tr.id, n.start) && ob.count(keyOf(n)) < orr.count(keyOf(n)))
+                if (!noteIn(tr.id, n, resultTraces) && ob.count(keyOf(n)) < orr.count(keyOf(n)))
                     return Status::fail("chart.patch.out_of_scope", "the change adds the " + noteText(tr, n) + ", outside the scope");
         }
         std::vector<CtlKey> cob, cor, cib, cir;
@@ -339,8 +348,13 @@ bool sameMusic(const Composition& a, const Composition& b) {
     return compareScores(a, b, none, {}, nullptr).ok();
 }
 
-Composition carryOver(const Composition& head, Composition built) {
+Composition carryOver(const Composition& head, Composition built, std::map<StableId, StableId>* idMap) {
     Composition out = std::move(built);
+    std::vector<std::vector<StableId>> builtIds;
+    for (const auto& t : out.tracks) {
+        builtIds.emplace_back();
+        for (const auto& n : t.notes) builtIds.back().push_back(n.id);
+    }
     std::map<std::string, std::string> meta = head.metadata;
     for (const char* k : {cp::kSourceKey, cp::kSourceShaKey, cp::kDialectKey, cp::kTimingKey, cp::kWriterKey, cp::kBuildDateKey})
         meta.erase(k);
@@ -376,14 +390,17 @@ Composition carryOver(const Composition& head, Composition built) {
             }
         }
     }
-    for (auto& t : out.tracks)
-        for (auto& n : t.notes)
+    for (std::size_t ti = 0; ti < out.tracks.size(); ++ti)
+        for (std::size_t ni = 0; ni < out.tracks[ti].notes.size(); ++ni) {
+            Note& n = out.tracks[ti].notes[ni];
             if (n.id == 0) n.id = next++;
+            if (idMap) (*idMap)[builtIds[ti][ni]] = n.id;
+        }
     out.nextId = next;
     return out;
 }
 
-Result<Built> buildText(const Composition& head, std::string_view text) {
+Result<Built> buildText(const Composition& head, std::string_view text, bool withTraces) {
     using R = Result<Built>;
     const auto dialect = chart::dialectFromName(metaOf(head, cp::kDialectKey));
     if (!dialect) return R::fail("chart.project.no_source", "the version names no MG Chart dialect");
@@ -392,7 +409,20 @@ Result<Built> buildText(const Composition& head, std::string_view text) {
     auto env = cp::chartEnvelope(text, *dialect, metaOf(head, cp::kWriterKey), opt);
     if (!env.ok()) return env.error();
     Built b;
-    b.score = carryOver(head, std::move(env).take().score);
+    std::map<StableId, StableId> ids;
+    b.score = carryOver(head, std::move(env).take().score, &ids);
+    if (withTraces) {  // MG-3595 note traces of the same build (the ids are allocated the same way), keyed by final id
+        chart::ExpandOptions o2 = opt;
+        o2.model = metaOf(head, cp::kWriterKey);
+        auto c = chart::compileChart(text, *dialect, o2);
+        if (!c.ok()) return c.error();
+        std::map<StableId, chart::NoteTrace> tr;
+        (void)chart::toComposition(c.value().song, c.value().doc, &tr);
+        for (auto& [id, t] : tr) {
+            auto it = ids.find(id);
+            if (it != ids.end()) b.traces[it->second] = std::move(t);
+        }
+    }
     return b;
 }
 
@@ -493,6 +523,12 @@ StageOutcome stageText(ws::WorkspaceService& service, CandidateFlow& flow, const
     sc["lanes"] = lanes;
     sc["begin"] = Json(static_cast<std::int64_t>(scope.begin));
     sc["end"] = Json(scope.end == std::numeric_limits<Tick>::max() ? Json() : Json(static_cast<std::int64_t>(scope.end)));
+    if (scope.pass()) {
+        sc["placement"] = Json(scope.placement);
+        sc["iteration"] = Json(scope.iteration);
+        sc["pass_begin"] = Json(static_cast<std::int64_t>(scope.passBegin));
+        sc["pass_end"] = Json(static_cast<std::int64_t>(scope.passEnd));
+    }
     o.result.scope = sc;
     Json preview = Json::object();
     if (replaced.size() == 1) {
@@ -512,11 +548,20 @@ StageOutcome stageText(ws::WorkspaceService& service, CandidateFlow& flow, const
         return refuse("chart.patch.new_errors", std::to_string(added.size()) + " error(s) the song did not have, first " + added.front() +
                                                      (first.empty() ? std::string() : " (" + first + ")"));
     }
-    auto built = buildText(base, newText);
+    auto built = buildText(base, newText, scope.pass());
     if (!built.ok()) return refuse("chart.patch.new_errors", "the patched text does not build: " + built.error().code + ": " + built.error().message);
     const Composition& result = built.value().score;
+    Traces baseTraces;
+    if (scope.pass()) {
+        auto b = buildText(base, headText, true);
+        if (!b.ok()) return refuse(b.error().code, b.error().message);
+        baseTraces = std::move(b.value().traces);
+    }
     Counts counts;
-    if (auto st = compareScores(base, result, scope, fields, &counts); !st.ok()) return refuse(st.error().code, st.error().message);
+    if (auto st = compareScores(base, result, scope, fields, &counts, scope.pass() ? &baseTraces : nullptr,
+                                scope.pass() ? &built.value().traces : nullptr);
+        !st.ok())
+        return refuse(st.error().code, st.error().message);
     Json changes = Json::object();
     changes["notes_added"] = Json(counts.notesAdded);
     changes["notes_removed"] = Json(counts.notesRemoved);
@@ -531,8 +576,9 @@ StageOutcome stageText(ws::WorkspaceService& service, CandidateFlow& flow, const
     proposal.base = base;
     proposal.result = result;
     proposal.scope.tracks = scope.lanes;
-    proposal.scope.begin = scope.begin;
+    proposal.scope.begin = scope.pass() ? std::max(scope.begin, scope.passBegin) : scope.begin;
     proposal.scope.end = scope.end == std::numeric_limits<Tick>::max() ? std::max(base.endTick(), result.endTick()) + 1 : scope.end;
+    if (scope.pass()) proposal.scope.end = std::min(proposal.scope.end, scope.passEnd);
     edit::CandidateDetails details;
     details.tool = tool;
     details.toolVersion = 1;
@@ -548,6 +594,7 @@ StageOutcome stageText(ws::WorkspaceService& service, CandidateFlow& flow, const
     for (auto l : scope.lanes) laneText += (laneText.empty() ? "" : ",") + std::to_string(l);
     details.parameters["scope.lanes"] = laneText;
     details.parameters["scope.ticks"] = std::to_string(proposal.scope.begin) + "-" + std::to_string(proposal.scope.end);
+    if (scope.pass()) details.parameters["scope.pass"] = scope.placement + "/r" + std::to_string(scope.iteration);
     std::string fieldText;
     for (const auto& f : fields) fieldText += (fieldText.empty() ? "" : ",") + f;
     details.parameters["fields"] = fieldText;
@@ -596,12 +643,7 @@ Result<std::pair<Tick, Tick>> passTicks(std::string_view text, Dialect dialect, 
                 lo = S(first);
                 hi = S(last + 1);
             }
-            // A pass reaches its bars widened by the most the build moves a note (the lanes' timing looseness and late= up
-            // to half a step), so a note humanised across a bar line still belongs to its pass.
-            int tol = 0;
-            for (const auto& l : chart::dialectInfo(dialect).lanes) tol = std::max(tol, l.loose);
-            tol += 60;
-            return std::pair<Tick, Tick>{std::max<Tick>(0, lo - tol), hi + tol};
+            return std::pair<Tick, Tick>{lo, hi};
         }
         startBar += sec.bars;
     }
@@ -672,9 +714,12 @@ PatchResult stagePatch(ws::WorkspaceService& service, CandidateFlow& flow, const
     if (!patch.scope.placement.empty()) {
         auto pass = passTicks(text, *dialect, base, patch.scope.placement, *patch.scope.iteration);
         if (!pass.ok()) return refuse(pass.error().code, pass.error().message);
-        scope.begin = std::max(scope.begin, pass.value().first);
-        scope.end = std::min(scope.end, pass.value().second);
-        if (scope.begin >= scope.end) return refuse("chart.patch.scope", "the pass and the scope ticks do not overlap");
+        scope.placement = patch.scope.placement;
+        scope.iteration = *patch.scope.iteration;
+        scope.passBegin = pass.value().first;
+        scope.passEnd = pass.value().second;
+        if (std::max(scope.begin, scope.passBegin) >= std::min(scope.end, scope.passEnd))
+            return refuse("chart.patch.scope", "the pass and the scope ticks do not overlap");
     }
     const std::string newText = spliceBlock(text, block.value(), patch.newBlock);
     auto newSpan = findBlock(newText, *dialect, patch.block);
@@ -685,10 +730,12 @@ PatchResult stagePatch(ws::WorkspaceService& service, CandidateFlow& flow, const
     return o.result;
 }
 
-Result<ws::CommitResult> applyPatch(ws::WorkspaceService& service, CandidateFlow& flow, const std::string& candidateId, const ws::Actor& person) {
-    using R = Result<ws::CommitResult>;
-    if (person.kind != ws::ActorKind::User) return R::fail("candidate.person_only", "only the person applies a candidate to the song");
-    if (auto st = flow.reload(); !st.ok()) return st.error();
+bool isChartPatchCandidate(const FlowCandidate& c) {
+    return c.record.details.tool == "chart.patch" || c.record.details.tool == "chart.repair";
+}
+
+Status recheckApply(ws::WorkspaceService& service, const CandidateFlow& flow, const std::string& candidateId) {
+    using R = Status;
     const FlowCandidate* c = flow.find(candidateId);
     const Composition* stored = flow.resultOf(candidateId);
     if (!c || !stored) return R::fail("candidate.unknown", "there is no candidate " + candidateId);
@@ -697,7 +744,7 @@ Result<ws::CommitResult> applyPatch(ws::WorkspaceService& service, CandidateFlow
         auto it = p.find(k);
         return it == p.end() ? std::string() : it->second;
     };
-    if (c->record.details.tool != "chart.patch" && c->record.details.tool != "chart.repair")
+    if (!isChartPatchCandidate(*c))
         return R::fail("chart.patch.request", "candidate " + candidateId + " is not a chart patch");
     auto head = service.snapshot(c->branch);
     if (!head.ok()) return head.error();
@@ -737,6 +784,14 @@ Result<ws::CommitResult> applyPatch(ws::WorkspaceService& service, CandidateFlow
     if (toJson(rebuilt.value().score).dump() != toJson(*stored).dump())
         return R::fail("chart.patch.not_reproduced", "rebuilding the patch on the song does not give the stored result; stage it again");
     if (auto st = checkLocksBeforeSaving(base, *stored); !st.ok()) return R::fail("chart.patch.locked", st.error().message);
+    return okStatus();
+}
+
+Result<ws::CommitResult> applyPatch(ws::WorkspaceService& service, CandidateFlow& flow, const std::string& candidateId, const ws::Actor& person) {
+    (void)service;  // CandidateFlow::apply runs recheckApply for every chart patch candidate (FR-009), on every surface
+    const FlowCandidate* c = flow.find(candidateId);
+    if (c && !isChartPatchCandidate(*c))
+        return Result<ws::CommitResult>::fail("chart.patch.request", "candidate " + candidateId + " is not a chart patch");
     return flow.apply(candidateId, person, "chart patch");
 }
 

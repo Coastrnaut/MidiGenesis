@@ -34,7 +34,11 @@
      `candidate.unknown`). Fixed in `CandidateFlow::reload`: a `kept` event after a discard lists the candidate again
      (core.candidate_flow and core.chart_patch pass).
    - A note count change in one lane moves the seeded humanising of later lanes, and the build can move a note across
-     a bar line (tick 1919 for bar 2). The pass reach and the out-of-scope outcome are recorded in plan decision 6.
+     a bar line (tick 1919 for bar 2). Pass membership by MG-3595 traces and the out-of-scope outcome are recorded in
+     plan decision 6.
+   - Second reader M1: Apply from the kept candidates panel called CandidateFlow::apply directly. The FR-009 rechecks
+     now run inside CandidateFlow::apply for every chart.patch and chart.repair candidate (chartpatch::recheckApply);
+     applyPatch is a thin wrapper. A forged chart candidate is refused on that path (core.chart_patch).
    - The MCP schema has one type per value, so `candidate` is "" when nothing is kept, on every surface.
    - Progress in the repair loop is judged in the working text's own frame (the trial against the text the attempt
      was sent), so a second attempt's fixes count after the first attempt's block changed the line numbers.
