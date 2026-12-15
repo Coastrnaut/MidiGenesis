@@ -2,7 +2,7 @@
 // tool-surface policy. Port of scripts/threat_check.py (MG-848) with the same rules, messages and rendering;
 // the negative cases are those of the former tests/scripts/test_threat_check.py.
 //   mg_repo_check threat-model [--root DIR] [--write] [--self-test] [--plant DIR]
-// 1. Validates docs/lab/engineering/security/threat-register.json: required fields, STRIDE category, low/medium/high
+// 1. Validates docs/architecture/threat-register.json: required fields, STRIDE category, low/medium/high
 //    scale, >= 20 threats covering all six categories and every required area; each implemented mitigation cites
 //    registered CTest names (explicit `add_test(NAME x`/`mg_add_repo_check(NAME x`, `mg_add_qtest`, or a QtTest stem
 //    tests/{unit,qt,gui,workspace_qt}/test_*.cpp, optionally `stem::function` which must exist as `void function(`);
@@ -25,7 +25,7 @@ namespace {
 
 using py::Value;
 
-constexpr const char* kRegister = "docs/lab/engineering/security/threat-register.json";
+constexpr const char* kRegister = "docs/architecture/threat-register.json";
 constexpr const char* kModel = "tests/resources/generated/engineering/security/threat-model.md";
 const std::vector<std::pair<std::string, std::string>> kCategories = {
     {"S", "Spoofing"}, {"T", "Tampering"}, {"R", "Repudiation"}, {"I", "Information disclosure"},
@@ -292,7 +292,7 @@ std::string renderModel(const Value& reg) {
         if (effectiveStatus(t) == "planned") open.push_back(&t);
     std::vector<std::string> L = {
         "# MidiGenesis threat model", "",
-        "Generated from `docs/lab/engineering/security/threat-register.json` by `mg_repo_check threat-model --write`.",
+        "Generated from `docs/architecture/threat-register.json` by `mg_repo_check threat-model --write`.",
         "Do not edit by hand; CTest `governance.threat_model` fails when this file is stale.", "",
         "Likelihood and impact use a three-level scale (low, medium, high) for prioritising only; they are",
         "not a quantitative risk score. An entry's status is its weakest mitigation: it is `implemented` only",

@@ -29,7 +29,7 @@ who use or build MidiGenesis stays in [docs/](../../README.md).
 | Path | What it holds |
 |---|---|
 | [autocreator.md](autocreator.md) | Active AutoCreator plan: Round 6 plus its amendments; the Round 7 entries are the "Round 7" phases of section 7. Older plans are in `rounds/archive/`. |
-| [benchmarks/](benchmarks/) | Round 1 baseline and audit, Round 2 comparative tuning, performance baseline data. |
+| [benchmarks/](../../../tests/regression/benchmarks/) | Round 1 baseline and audit, Round 2 comparative tuning, performance baseline data. |
 | [licenses-review/](licenses-review/) | Packaging review, license review register, `distribution-claims.json` (read by the distribution check). 2026-12-12: the packaging evidence files are lost; eleven claims must be proven again before any release. |
 | [metrics-studies/](metrics-studies/) | Metric validity study (data and write-up), baseline audit, Round 2 metric families. |
 | [owner-tools/](owner-tools/) | Owner-only helpers: a Hyper-V clean-VM script and DAW import checks (REAPER script, Ableton check). |
@@ -39,7 +39,7 @@ who use or build MidiGenesis stays in [docs/](../../README.md).
 | [reports/](reports/) | Generated feature evidence index. The Round 1 final report is in [closed-notes](rounds/closed-notes.md), the measured performance in [studies](metrics-studies/studies.md). |
 | [research/](research/) | Source register: [source-register.md](../../../tools/repo_check/data/research/source-register.md) (readable) and `register/` (one line per source in `register/sources.jsonl`, one per feature in `register/feature-map.jsonl`; keep the feature lines, tools read them), Round 2 research and backlog, research-session runbook, and [the notes behind the studio and the song tools](research/studio-research-notes.md) (28 former pages of rounds 3 to 5; checks read their part). Older notes that name `research/sources.json`, `register/sources/` or `register/feature-map/` mean these two files; `register/header.json` names the last commit with one file per record. |
 | [rounds/](rounds/) | One folder per round (below). |
-| [security/](security/) | Security trust summary, threat model (generated from `threat-register.json`), threat register. |
+| [Security](../../guides/privacy-security.md) | Security trust summary, threat model (generated from `threat-register.json`), threat register. |
 
 ## Round folders
 
@@ -107,12 +107,12 @@ artifacts under `specs/` were left as written; they name the old paths as they w
 | `docs/round4/` (23) | `docs/lab/engineering/rounds/round4/` | Round 4 plan, ledger-append manifest, handoff, UX catalogue |
 | `docs/round5/` (10) | `docs/lab/engineering/rounds/round5/` | Round 5 plan, ledger-append manifest, research notes |
 | `docs/release/` (10) | `docs/lab/engineering/release/` | Release readiness, quality gate, final reconciliation, packaging records |
-| `docs/security.md` | `docs/lab/engineering/security/security.md` | Security trust summary (users: `docs/guides/privacy-security.md`) |
-| `docs/security/` (2) | `docs/lab/engineering/security/` | Threat model and threat register |
+| `docs/security.md` | `docs/guides/privacy-security.md` | Security trust summary (users: `docs/guides/privacy-security.md`) |
+| `docs/security/` (2) | `docs/architecture/threat-register.json` | Threat model and threat register |
 | `docs/research.md` | `docs/lab/engineering/research/research.md` | Research-session runbook |
 | `docs/research/` (6) | `docs/lab/engineering/research/` | Source register, sources.json, Round 2 research and backlog |
 | `docs/protocol/` (11) | `docs/lab/engineering/protocol/` | Preregistration, prompts, human-study protocol |
-| `docs/benchmarks/` (5) | `docs/lab/engineering/benchmarks/` | Baseline and comparative benchmark data |
+| `docs/benchmarks/` (5) | `tests/regression/benchmarks/` | Baseline and comparative benchmark data |
 | `docs/final-report.md` | `docs/lab/engineering/rounds/closed-notes.md` | Round 1 final reconciliation report |
 | `docs/performance.md` | `docs/lab/engineering/metrics-studies/studies.md` | Measured performance record |
 | `docs/guides/feature-evidence.md` | `docs/lab/engineering/reports/feature-evidence.md` | Generated per-feature evidence index (`feature_evidence.py`) |

@@ -586,7 +586,7 @@
    "kind": "owner",
    "status": "blocked",
    "waits_for": "owner consent, credentials, endpoint and budget; recorded runs with cost",
-   "evidence_file": "docs/lab/engineering/benchmarks/round2-comparative-tuning.json",
+   "evidence_file": "tests/regression/benchmarks/round2-comparative-tuning.json",
    "note": "blocked arms: local-llm, claude-direct-mgl, claude-tools, A4",
    "unblock": "owner enables a provider and runs the blocked arms on the tuning set, then the holdout"
   },

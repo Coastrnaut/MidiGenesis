@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-# MG-1201: keeps docs/lab/engineering/gates/core-step-dropped-tests.tsv and the gate's core filter
+# MG-1201: keeps tests/governance/gate_core_step/core-step-dropped-tests.tsv and the gate's core filter
 # (_GATE_CORE_TEST_FILTER in cmake/gate.cmake) in agreement.
 #   cmake -DMODE=release -DLIST=<tsv> -DGATE=<gate.cmake> (-DINVENTORY_FILE=<names> | -DCTEST=<ctest> -DBUILD_DIR=<dir>
 #         [-DCONFIG=<cfg>]) -P dropped_list.cmake

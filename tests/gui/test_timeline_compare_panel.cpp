@@ -228,9 +228,9 @@ private slots:
         QCOMPARE(av->currentDrawList().digest(), beats1);
         QCOMPARE(bv->currentDrawList().digest(), beats0);
         QCOMPARE(dump(doc.comp()), doc0);
-        {  // QVERIFY2, not QFAIL in a loop: MSVC Debug reports the loop increment as unreachable (C4702)
-            const auto ds = namingDefects(&panel);
-            QVERIFY2(ds.isEmpty(), qPrintable(ds.isEmpty() ? QString() : ds.front().rule + " " + ds.front().path + " " + ds.front().detail));
+        if (const auto defects = namingDefects(&panel); !defects.empty()) {
+            const auto& d = defects.front();
+            QFAIL(qPrintable(d.rule + " " + d.path + " " + d.detail));
         }
     }
 

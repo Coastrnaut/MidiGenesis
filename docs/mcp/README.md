@@ -269,7 +269,7 @@ both are off until you turn them on, and neither is needed for anything in the [
 
 | Integration | Direction | Where it is configured | Reference |
 |---|---|---|---|
-| Model providers (Claude over the official API, a local OpenAI-compatible server such as LM Studio, approved compatible HTTPS hosts) | MidiGenesis studio calls a model | Studio, **File > Connect AI...**; advanced settings in *AI providers > Setup* (the Models panel, *View > Panels > Models*) | [provider operations](../guides/ai-composer.md#reference-provider-operations-budgets-resilience-local-servers-privacy-and-audit), [security](../lab/engineering/security/security.md) |
+| Model providers (Claude over the official API, a local OpenAI-compatible server such as LM Studio, approved compatible HTTPS hosts) | MidiGenesis studio calls a model | Studio, **File > Connect AI...**; advanced settings in *AI providers > Setup* (the Models panel, *View > Panels > Models*) | [provider operations](../guides/ai-composer.md#reference-provider-operations-budgets-resilience-local-servers-privacy-and-audit), [security](../guides/privacy-security.md) |
 | MCP server `midigenesis_mcp` | An MCP host (for example Claude Desktop or Claude Code) calls MidiGenesis tools | The host's MCP configuration | [MCP protocol pin and tools](#reference-midigenesis-mcp-protocol-pin-and-compatibility-matrix) |
 | MCP server `midigenesis_ws_mcp` | An MCP host reads one song workspace and, with `--grant-propose`, proposes changes to it | The host's MCP configuration | [workspace command line](../cli/README.md#reference-song-workspace-command-line) |
 
@@ -284,7 +284,7 @@ provider is owner-run validation (MG-181: one owner-approved run with Claude and
    advanced path.
 2. **Network mode.** Networking is off by default. In *AI providers > Setup* (the Models panel) choose *Local only
    (this machine)* (a server on this computer, for example LM Studio) or *Approved remote providers (HTTPS
-   allowlist)* (HTTPS hosts on the allowlist, for example the Claude API). Nothing is contacted when you only enter a URL. See [security](../lab/engineering/security/security.md#defaults).
+   allowlist)* (HTTPS hosts on the allowlist, for example the Claude API). Nothing is contacted when you only enter a URL. See [security](../guides/privacy-security.md#defaults).
 3. **Claude.** Store an API key in Windows Credential Manager from the same panel, or load a key file you keep
    outside version control ([key files](../guides/ai-composer.md#claude-api-keys-from-a-key-file-mg-169mg-172-amendment)).
    Keys are shown masked and redacted from every log. Each destination and model asks for consent before the first

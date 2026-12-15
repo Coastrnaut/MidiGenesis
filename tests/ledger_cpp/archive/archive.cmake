@@ -80,7 +80,7 @@ _sh_commit("${R}" "plan and spec folders"
     docs/lab/engineering/rounds/archive/autocreator-round1.md "# round 1 (fixture)\n"
     docs/lab/engineering/rounds/archive/autocreator-round2.md "# round 2 (fixture)\n"
     docs/lab/engineering/autocreator.md "${PLAN}"
-    docs/lab/engineering/backlog/start-labels.tsv "id\tlabel\treason\n"
+    .autonomy/backlog/start-labels.tsv "id\tlabel\treason\n"
     tests/CMakeLists.txt "# fixture (read by the evidence view)\n")
 set(_folders)
 foreach(e "137;alpha" "138;beta" "139;gamma" "140;delta" "141;epsilon" "142;zeta")
