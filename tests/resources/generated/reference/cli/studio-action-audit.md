@@ -10,7 +10,7 @@ Coverage: `studio` (a studio command does it headless), `planned` (the feature t
 |---|---|---|
 | ia | 143 | none 97, planned 15, studio 31 |
 | legacy | 70 | legacy 45, planned 13, studio 12 |
-| mcp | 86 | mcp 67, planned 7, studio 12 |
+| mcp | 87 | mcp 67, planned 7, studio 13 |
 | experiments | 18 | planned 1, studio 17 |
 
 Violations: 0. Unmapped: 0.
