@@ -879,6 +879,11 @@ SessionStatus Coordinator::run() {
         StepOutput out = runRole(role, snap, ctx);
         if (ctx.tools) {  // MG-611: proposals staged through the propose tool join the role's proposals
             auto staged = ctx.tools->takeProposals();
+            // Count successful staging before review drops or combines any proposals.
+            usage_.peakToolsOffered = std::max(usage_.peakToolsOffered, ctx.tools->peakToolsOffered());
+            usage_.toolInvocations += ctx.tools->toolCalls();
+            usage_.replayedTurns += ctx.tools->replayedTurns();
+            usage_.toolProposals += staged.size();
             log_.add(role, sessionStageName(stage), "tools",
                      std::to_string(ctx.tools->toolCalls()) + " tool call(s), " + std::to_string(staged.size()) + " tool proposal(s)");
             // MG-834: the model staged these itself through the propose tool: the provider is their author.
@@ -995,6 +1000,18 @@ std::map<std::string, int> Coordinator::stagedByRole() const {
     return m;
 }
 
+Json SessionUsage::roleActivity() const {
+    Json j = Json::object();
+    j["peak_tools_offered"] = static_cast<std::int64_t>(peakToolsOffered);
+    j["tool_invocations"] = toolInvocations;
+    j["provider_turns"] = providerCalls;
+    j["replayed_turns"] = replayedTurns;
+    j["tool_proposals"] = static_cast<std::int64_t>(toolProposals);
+    j["proposals"] = static_cast<std::int64_t>(proposals);
+    j["proposals_dropped"] = static_cast<std::int64_t>(proposalsDropped);
+    return j;
+}
+
 Json Coordinator::toJson() const {
     Json j = Json::object();
     Json cfg = Json::object();
@@ -1021,6 +1038,7 @@ Json Coordinator::toJson() const {
     Json u = Json::object();
     u["steps"] = usage_.steps;
     u["provider_calls"] = usage_.providerCalls;
+    u["role_activity"] = usage_.roleActivity();
     u["tokens_reported"] = usage_.tokensReported;
     u["input_tokens"] = usage_.inputTokens;
     u["output_tokens"] = usage_.outputTokens;

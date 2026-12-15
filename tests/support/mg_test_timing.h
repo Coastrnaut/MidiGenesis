@@ -2,7 +2,7 @@
 // when the machine is busy (parallel ctest, other build slots, a gate): the thread waits for a core and the wall clock
 // keeps running. The CPU time the calling thread itself used does not grow with that wait, so a bound on it keeps the
 // check's intent (the work is cheap) without depending on machine load. Resolution: about 15.6 ms on Windows.
-// docs/lab/engineering/process/regression-and-ci.md (section 7, load-robust tests) lists when to use these.
+// docs/guides/build.md#tests-under-load lists when to use these.
 #pragma once
 
 #ifdef _WIN32

@@ -332,7 +332,7 @@ The command groups are `info`, `snapshot`, `do` (one workspace command), `analyz
 `branch list|create|switch|diff|merge|promote`, `revision restore|show`, `history list|search`,
 `plan show|lint|diff|apply`, `edit apply`, `lock add|remove|list`, `reproduce`, `run`, `replay`, `song create|status` and
 `bench run` (headless timings of engines, analysis, exports and the song pipeline; report format in
-[docs/lab/engineering/rounds/round6/bench/schema.md](../lab/engineering/rounds/round6/bench/schema.md)), plus `export`
+[Benchmark reports](#benchmark-reports)), plus `export`
 (the studio's export of one revision with a manifest), `analyze [--all]` and `metrics` (every registered metric,
 unknown values null, `diagnostic, not quality`) and `album create|add-track|order|check|export` (persistent project
 only). Promotion is the
@@ -408,6 +408,18 @@ group. The full generated list is the [command catalog](../../tests/resources/ge
 midigenesis_studio_core studio info --input song.mgl --json --clock 2026-01-01T00:00:00Z --seed 7
 midigenesis_studio_core studio snapshot --input song.mgl --out song.mid --json
 ```
+
+### Benchmark reports
+
+`midigenesis_ws studio bench run` needs no project. Its
+[`mg.bench.v1` schema](../../resources/bench/bench-report.schema.json) describes the report.
+Each combination of bars and tracks measures MGL compilation, analysis, critique, MIDI and MusicXML export,
+and the complete offline pipeline. The engines table measures each engine separately on its catalogue input.
+
+Compare Release builds on similar machines. Warmup runs are excluded. Each successful timing covers at least
+two measured iterations. To check run-to-run variation, pass earlier reports in `merge`. The summary gives
+the median of the run medians, their range and the number of runs. The report includes build and hardware
+details and omits local paths and account names. It does not measure competing system load.
 
 ### S5a critic on a local model
 

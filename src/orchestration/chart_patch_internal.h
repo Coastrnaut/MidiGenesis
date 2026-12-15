@@ -15,7 +15,7 @@ struct Scope {
     std::vector<StableId> lanes;  // ascending
     Tick begin = 0, end = 0;      // [begin, end); end = max(): to the end of the song
     // A pass (plan decision 6): notes belong to it by their MG-3595 trace (placement and repeat); controls by the
-    // pass's bar ticks [passBegin, passEnd).
+    // pass's bar ticks [passBegin, passEnd) and the originating placement in both expansions.
     std::string placement;
     int iteration = -1;
     Tick passBegin = 0, passEnd = 0;
@@ -31,6 +31,7 @@ struct Counts {
 };
 struct Built {
     Composition score;  // the build of a text with the head's state carried over (plan decision 3)
+    std::vector<std::vector<chart::BuiltEvent>> outsidePass;  // per lane, including events without a unique origin
     Traces traces;      // with withTraces: the MG-3595 trace of each note, by its carried-over id
 };
 struct Replaced {
@@ -53,7 +54,7 @@ bool sameMusic(const Composition& a, const Composition& b);
 // idMap, when given, maps each built note id to its carried-over id.
 Composition carryOver(const Composition& head, Composition built, std::map<StableId, StableId>* idMap = nullptr);
 // The build of `text` as MG-3573 does it for `head` (its dialect, writer and build date), with carry-over.
-Result<Built> buildText(const Composition& head, std::string_view text, bool withTraces = false);
+Result<Built> buildText(const Composition& head, std::string_view text, const Scope* pass = nullptr);
 // FR-003 keys of the text's F1 errors; blockLines are the replaced blocks' lines in this text, shiftAfter the line-count
 // change of each block (0 for the head's own text).
 std::vector<std::string> errorKeys(std::string_view text, chart::Dialect dialect, const std::vector<std::pair<int, int>>& blockLines,

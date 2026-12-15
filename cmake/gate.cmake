@@ -70,8 +70,7 @@ endif()
 # (host-default manifests keep the run-gates.ps1 keys); a resume with another family is refused; a run whose steps all
 # passed writes pins-digest.txt (see _gate_pins_digest), which cmake/gate_family_parity.cmake compares between the VS
 # and the Ninja gate of one revision. The step definitions come from the checkout that runs this script, not from the
-# pinned GATE_COMMIT: run a Ninja gate from a checkout at the candidate commit (docs/lab/engineering/process/
-# regression-and-ci.md, "Ninja gate").
+# pinned GATE_COMMIT: run a Ninja gate from a checkout at the candidate commit (docs/guides/build.md#regression-and-ci).
 set(_GATE_INSTALL_FAMILY "${_GATE_FAMILY}")
 set(_GATE_ENV_WRAP OFF)
 if(_GATE_FAMILY STREQUAL "windows-msvc-ninja")

@@ -42,8 +42,11 @@ std::vector<ai::ClientTool> RoleToolSession::clientTools(const std::optional<Jso
 
 ai::ToolLoopResult RoleToolSession::run(ai::ModelProvider& provider, const ai::StructuredRequest& req, const std::vector<ai::ClientTool>& tools,
                                         const ai::ToolLoopOptions& opts) {
-    if (policy_->runner) return policy_->runner(role_, provider, req, tools, opts);
-    return ai::runToolLoop(provider, req, tools, opts);
+    peakToolsOffered_ = std::max(peakToolsOffered_, tools.size());
+    auto result = policy_->runner ? policy_->runner(role_, provider, req, tools, opts)
+                                  : ai::runToolLoop(provider, req, tools, opts);
+    replayedTurns_ += result.replayedTurns;
+    return result;
 }
 
 bool RoleToolSession::cancelled() const {

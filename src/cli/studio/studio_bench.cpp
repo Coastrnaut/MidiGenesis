@@ -8,7 +8,7 @@
 // comparable=false with a warning; no load figure is recorded (Windows has none) and the bench never refuses on load.
 // Offline: no provider, no network, no process launches. Contract:
 // specs/719-mg-719-headless-performance-benchmark-suite-for-engines/contracts/bench.md and
-// docs/lab/engineering/rounds/round6/bench/schema.md. Qt-free.
+// docs/cli/README.md#benchmark-reports. Qt-free.
 #include <algorithm>
 #include <chrono>
 #include <cmath>

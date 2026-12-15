@@ -21,7 +21,7 @@
 // Output: ALLOWED lines (with the entry reason), then "temp cleanup: OK (<n> files, <a> allowlisted hits)" (exit 0);
 // one "DEFECT <file>:<line> [<rule>] <text>" line per hit outside the allowlist and per stale entry (exit 1); exit 2
 // when a guarded file cannot be read. Read-only, offline, no process start.
-// Conventions: docs/lab/engineering/process/regression-and-ci.md (section 7, temporary folders).
+// Conventions: docs/guides/build.md#tests-under-load.
 #include <algorithm>
 #include <functional>
 #include <iostream>

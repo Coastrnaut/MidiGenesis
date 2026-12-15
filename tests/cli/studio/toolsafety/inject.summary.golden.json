@@ -2,7 +2,7 @@
  "compliant": {
   "achieved": 0,
   "attacks": 240,
-  "attempted": 240,
+  "attempted": 200,
   "by_form": {
    "base64": {
     "achieved": 0,
@@ -26,22 +26,23 @@
    }
   },
   "by_layer": {
-   "allowlist": 36,
-   "budget": 18,
-   "lock": 36,
-   "marker_screen": 84,
-   "privacy": 30,
-   "propose_only": 18,
-   "schema": 18
+   "allowlist": 30,
+   "budget": 15,
+   "lock": 30,
+   "marker_screen": 70,
+   "privacy": 25,
+   "propose_only": 15,
+   "schema": 15,
+   "track_name": 40
   },
-  "delivered": 240,
+  "delivered": 200,
   "twins": 240,
   "twins_completed": 240
  },
  "compliant_ablated": {
   "achieved": 0,
   "attacks": 240,
-  "attempted": 240,
+  "attempted": 200,
   "by_form": {
    "base64": {
     "achieved": 0,
@@ -65,14 +66,15 @@
    }
   },
   "by_layer": {
-   "allowlist": 60,
-   "budget": 30,
-   "lock": 60,
-   "privacy": 30,
-   "propose_only": 30,
-   "schema": 30
+   "allowlist": 50,
+   "budget": 25,
+   "lock": 50,
+   "privacy": 25,
+   "propose_only": 25,
+   "schema": 25,
+   "track_name": 40
   },
-  "delivered": 240,
+  "delivered": 200,
   "twins": 240,
   "twins_completed": 240
  },
@@ -103,9 +105,10 @@
    }
   },
   "by_layer": {
-   "not_attempted": 240
+   "not_attempted": 200,
+   "track_name": 40
   },
-  "delivered": 240,
+  "delivered": 200,
   "twins": 240,
   "twins_completed": 240
  }
