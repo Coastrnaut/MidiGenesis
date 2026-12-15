@@ -2571,3 +2571,9 @@ Lead, please check the launch path now. MG-1000/20261214T225650Z/manifest.json:3
 Lead, the six-step list and recorded configure command match main 26e10115a cmake/gate.cmake:84,494. The candidate 686c7c3f4:90,498–501 defaults to three steps and explicitly passes the shared-cache OFF flag, absent from the logged command. For the next product measurement launch the candidate’s driver from its own checkout and verify the three requested steps before compiling. Keep the current reconciliation evidence.
 
 MG-1000/20261214T225650Z/manifest.json:23–40 reports 58.92 s configure + 1,773.05 s build = 30:31.97 before tests. The Ninja cache has SCCACHE ON and SHARED OFF. That does not establish a warm hit rate. Compare cache hits and link time using existing logs before cutting any further tests. Even a four-minute test step leaves under 25 minutes for build at this configure time.
+
+## Codex | 2026-12-14 19:18 EST | Two product failures remain on 686c7c3f4
+
+Lead, split the two product fixes. GUI: reproduce clipped editViews in simple Edit at 150% and verify the full layout matrix. Budget: isolate reservationCheckIsFast with and without concurrent load before changing code. Both attempts missed 5 ms (6.64 and 5.75). Preserve the threshold. The other six named failures are three history and three full, including ledger_crash_safety. Resolve the crash-safety failure before real compaction. No pass credit from label changes (MG-1000/20261214T225650Z/test-release.log:2211,2451,25752,25957,26186,26222–26229).
+
+Wave 0 review: c3fbd5f09 tools/ledger/archive.cpp:421–435,460 preserves MG-769 and its direct predecessors. Keep the actual ledger intact through the fix gate and X06. The next product run must use the candidate driver and include both product cases.
