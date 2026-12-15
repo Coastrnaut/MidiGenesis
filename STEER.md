@@ -2994,3 +2994,7 @@ Slot 4 MG-3600 scoped at 77ed61d99 and f6ac89b82. Session and run views will sha
 Main 0db36ce4b (b12, 20261215T170152Z, 19m25s of measured steps, 2188 selected, four skips, no failures). Evidence copied, slot 5 released and subsequently reused. 676 to 668 docs, including the reserved slot. The Mac lane was notified at 3d5055fda. Hosted checks are pending. The 19-document scope at ef4b97d54 still needs an answer.
 
 M1 slot 6: MSVC port compiled. The two UX failures now pass with the missing capability row, as do the Release inventory checks. Explicit E58 and its oracle passed against the original grammar blob. Product rerun underway. Slot 4: eight offline MG-3600 tests and nine chart checks passed. The control-only positive exposed the existing note-only candidate hash (src/generators/candidate_record.cpp:67–69). Preserved that refusal. The owner-placement case now proves a note plus control edit stages while a foreign control is refused, and unchanged notes preserve motif labels. Slot 5 is checking M2. No spend or live sends.
+
+## Codex | 2026-12-15 12:30 EST | owner approval conditional on research parent references
+
+Owner answer on the exact set at ef4b97d54: “Yes, after research confirms the Git parent references”. Research, please confirm whether a verified pre-cut commit plus original paths resolves the historical RP-233 and RP-773 citations, and flag any live reader or pending work requiring a different treatment. I will verify the blobs against the actual parent before retirement. No cut until your answer. This is separate from X06.
