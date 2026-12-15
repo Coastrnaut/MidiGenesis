@@ -6773,8 +6773,9 @@
     {
       "path": "tests/governance/r8/resources_digests.cmake",
       "class": "determinism",
-      "count": 20,
+      "count": 21,
       "values": [
+        "1d6783265d65dadd7b7fce42d52947c9a751cbc57b0006ba2ff4f451dc40497d",
         "13e81e20dc747eb31378a55d35ee3432b9fe4eb0f4ac5730293b2e7dcb9a8b53",
         "2a8415d7621f8716ef0437d65b7100acdc2987e43f3b2b6fe0a2ff0690b5a98e",
         "36b37f3f5d6bccea52753a4b85a8aa7f0d2e36564c2974a20dd590970a34df81",
@@ -6796,7 +6797,7 @@
         "efa64ca91e7b2fcc54050e790f451476198dab36db5c5967cf2e4f6be56966bd",
         "f19bb2349f2da46c1a06197eafd12d21d91ecbe6b5f440e24b252d7a983dc819"
       ],
-      "why": "MG-1018 canonical resources tree: SHA-256 (CRLF folded to LF) of each resource file taken before the move; the moved files under resources/ must keep these bytes, a value never changes in place; re-pinned in the first gate-prep fix (PM ruling 2026-12-14): resources/ux/ia-catalogue.json gained MG-3549's Edit > Tuning menu action, the earlier value is kept beside the new one; re-pinned again in fix round 2 (2026-12-14): items of the Tuning, Add a drum row and Set velocity dialogs (MG-3549, MG-1503, MG-1556), earlier values kept"
+      "why": "MG-1018 canonical resources tree: SHA-256 (CRLF folded to LF) of each resource file taken before the move; the moved files under resources/ must keep these bytes, a value never changes in place; re-pinned in the first gate-prep fix (PM ruling 2026-12-14): resources/ux/ia-catalogue.json gained MG-3549's Edit > Tuning menu action, the earlier value is kept beside the new one; re-pinned again in fix round 2 (2026-12-14): items of the Tuning, Add a drum row and Set velocity dialogs (MG-3549, MG-1503, MG-1556), earlier values kept; re-pinned for MG-3591: the catalogue gained File > Export MIDI file, earlier values kept"
     },
     {
       "path": "tests/governance/repo_structure/python_exceptions.tsv",

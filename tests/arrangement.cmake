@@ -74,6 +74,12 @@ target_link_libraries(lanes_check PRIVATE mg_core)
 mg_apply_flags(lanes_check)
 add_test(NAME core.lanes COMMAND mg_core_tests lanes_check)
 set_tests_properties(core.lanes PROPERTIES PASS_REGULAR_EXPRESSION "lanes_check: OK" TIMEOUT 300)
+# MG-3591: the planned MIDI export (channel plan on every export, one file per port, source routes replayed); Qt-free.
+mg_test_program(mg_core_tests export_planned_check core_standalone/export_planned_check.cpp)
+target_link_libraries(export_planned_check PRIVATE mg_core)
+mg_apply_flags(export_planned_check)
+add_test(NAME core.export_planned COMMAND mg_core_tests export_planned_check "${MG_FIXTURE_DIR}")
+set_tests_properties(core.export_planned PROPERTIES PASS_REGULAR_EXPRESSION "export_planned_check: OK" TIMEOUT 300)
 
 # MG-444: agent overlay - per-cell counts and items from real stored candidates and a session record, ids resolve,
 # task coverage by role, stale/missing/unreadable states, no percentages, reading writes nothing.

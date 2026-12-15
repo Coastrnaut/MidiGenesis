@@ -338,7 +338,10 @@ ToolOutcome apply(const Json& a, ToolContext& ctx) {
         const std::string path = "/changes/" + std::to_string(i);
         mgl::TxOp op;
         op.kind = mgl::TxOpKind::AdjustTrack;
-        op.track = c["track"].asString();
+        // MG-3591 (FR-006): a name or "id:<n>"; a shared name is refused, never the first match.
+        const auto trackRef = resolvePlanTrackRef(base.score, base.plan, c["track"].asString());
+        if (!trackRef.ok()) return fail(trackRef.error().code, trackRef.error().message, path + "/track");
+        op.track = trackRef.value();
         if (!declared.insert(op.track).second) return fail("mcp.arrangement.duplicate_track", "track '" + op.track + "' appears twice", path + "/track");
         if (c.contains("mute")) op.mute = c["mute"].asBool();
         if (c.contains("program")) op.program = static_cast<int>(c["program"].asInt());
@@ -488,7 +491,7 @@ void registerArrangementTools(ToolRegistry& r) {
             }(),
             {"catalog.read"}, SideEffect::ReadOnly, transition);
 
-    Json change = objectSchema({{"track", stringSchema(1, 64, "part (track) name in the plan")}, {"mute", parse(R"({"type":"boolean"})")},
+    Json change = objectSchema({{"track", laneRefSchema("part (track) name in the plan")}, {"mute", parse(R"({"type":"boolean"})")},
                                 {"program", intSchema(0, 127, "General MIDI program")}, {"channel", intSchema(1, 16, "MIDI channel (1-based)")},
                                 {"transpose", intSchema(-48, 48, "semitones applied to the part's unlocked notes")},
                                 {"velocity_offset", intSchema(-126, 126, "added to unlocked note velocities (result clamped 1..127)")}},

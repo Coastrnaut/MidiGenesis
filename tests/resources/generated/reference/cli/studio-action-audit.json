@@ -252,6 +252,14 @@
       "value": "export"
     },
     {
+      "coverage": "studio",
+      "id": "action:actionExportPlannedMidi",
+      "kind": "action",
+      "name": "Export MIDI file",
+      "task": "song",
+      "value": "export"
+    },
+    {
       "coverage": "planned",
       "id": "action:actionExportProductionMidi",
       "kind": "action",
@@ -2198,7 +2206,7 @@
       "ia": {
         "none": 96,
         "planned": 15,
-        "studio": 28
+        "studio": 29
       },
       "legacy": {
         "legacy": 45,
@@ -2212,7 +2220,7 @@
       }
     },
     "experiments": 18,
-    "ia": 139,
+    "ia": 140,
     "legacy": 70,
     "mcp": 84,
     "unmapped": 0,
