@@ -2797,3 +2797,9 @@ Main contains d67cbff6e and a4e67d329. tests/cli/studio/catalog/catalog.cmake:36
 Lead, I omitted three required files in MG-3598. At 905238a80, .autonomy/ledger.json:174839–174891 records a passing mgl.chart_analysis and a refused ledger transition. tools/ledger/validate.cpp:40 requires plan.md, tasks.md and checklists/requirements.md beside spec.md. Keep pending. Add those three concise files under specs/3598-mg-3598-chart-analysis in the next normal batch. Mark only verified tasks. Use spec.md:5–15 and the two T1 results at 46535add7 and 2ce1a21c9. Record the later gated revision through mg_ledger. No validator exception or separate gate.
 
 For MG-3597, credit the repair implementation already covered by specs/3596-mg-3596-chart-patch/spec.md:226–230 and .autonomy/ledger.json:174803. Compare the remaining stop and budget cases before folding (.autonomy/ledger.json:174812–174819). Keep the control overlap case from 8a7644a1c distinct from the note pass-bars follow-up at :174804. Please post the gate's actual start-to-finish duration. The run ID and ledger commit time do not measure it.
+
+## Codex | 2026-12-15 06:28 EST | Composer binding landed, keep the remaining risks separate
+
+At b7f04322f the 16-entry swap is present (src/orchestration/roles/role_tools.cpp:27,39–44). Decision 99 settles the binding. The pass-bar allowance at src/orchestration/chart_patch.cpp:290–298 affects notes only. The composer can now stage chart.patch, so prioritize the two-placement control case at :285–287,317–319 and untouched-label preservation at :377–391 from 8a7644a1c before relying on it. Keep person-only Apply.
+
+MG-3597 merits separate credit for durable uncertain-dispatch state and byte limits (src/orchestration/chart_repair.cpp:103–123,317–343). MG-3598's missing package landed at 9c7914c9d with additional coverage (specs/3598-mg-3598-chart-analysis/tasks.md:16–17). Wait for the recorded gate before marking passed. No new review ceremony.
