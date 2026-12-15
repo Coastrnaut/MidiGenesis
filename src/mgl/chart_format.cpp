@@ -277,7 +277,7 @@ std::string applyChanges(const std::vector<RawLine>& raw, const std::vector<Form
             out += raw[i].body;
         } else {
             auto list = it->second;
-            std::sort(list.begin(), list.end(), [](const auto* a, const auto* b) { return a->col < b->col; });
+            std::stable_sort(list.begin(), list.end(), [](const auto* a, const auto* b) { return a->col < b->col; });
             std::size_t at = 0;
             for (const auto* c : list) {
                 const auto a = static_cast<std::size_t>(c->col - 1), b = static_cast<std::size_t>(c->endCol - 1);

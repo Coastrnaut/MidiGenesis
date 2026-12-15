@@ -452,7 +452,6 @@ tool-result	mcp:chart.format_preview:out/changes/*/effect	data-only	mcp-results	
 tool-result	mcp:chart.format_preview:out/changes/*/new	data-only	mcp-results	-
 tool-result	mcp:chart.format_preview:out/changes/*/old	data-only	mcp-results	-
 tool-result	mcp:chart.format_preview:out/changes/*/rule	data-only	mcp-results	-
-tool-result	mcp:chart.format_preview:out/diagnostics/*	data-only	mcp-results	-
 tool-result	mcp:chart.format_preview:out/diff	data-only	mcp-results	-
 tool-result	mcp:chart.format_preview:out/formatted_sha256	data-only	mcp-results	-
 tool-result	mcp:chart.format_preview:out/refusals/*	data-only	mcp-results	-
