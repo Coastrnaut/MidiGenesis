@@ -5,8 +5,12 @@
 // manual edits and repeatable ids), so the request bytes are the same in both halves. Prints one result line per case,
 // then "proof_d: 24/24 cases, round_trip: 2/2, real_calls: 0". The fake only; never the real program.
 #include "mg_test_main.h"
+#include <QApplication>
+#include <QDoubleSpinBox>
 #include <QFileInfo>
+#include <QPushButton>
 #include <QTemporaryDir>
+#include <QTimer>
 #include <QtTest>
 
 #include <algorithm>
@@ -101,6 +105,8 @@ private:
                 std::printf("%s preview: %s\n", c.id.c_str(), pd::firstDifference(c.expectedRequest, dlg.preview().transmittedText()).c_str());
             }
             if (steps["cancel_at"].asString() == "sending") return std::nullopt;  // the person closes the send window
+            if (steps["manual_edit"].asString() == "during_answer")  // the person edits the song while the AI answers
+                (void)pd::commitScore(svc, pd::manualEdit(svc.snapshot("main").value().envelope.score), "manual edit");
             dlg.setSynchronous(true);
             dlg.enterReading(10, 10);
             (void)dlg.pressSend();
@@ -168,8 +174,7 @@ private:
         if (!panel.outcomes().empty()) {
             const auto& o = panel.outcomes().back();
             if (o.kind == "answered") {
-                const bool stale = panel.outboundText().contains("out of date") || panel.statusText().contains("out of date") ||
-                                   QString::fromStdString(c.expectedRequest).contains("out of date");
+                const bool stale = o.code == "ai.verb.older_version" || QString::fromStdString(c.expectedRequest).contains("out of date");
                 return finish(stale ? "answered.stale" : "answered");
             }
             if (o.kind == "refused" && o.code == "ai.verb.unreadable") return finish("diagnostics");
@@ -210,6 +215,65 @@ private slots:
     void initTestCase() {
         // T004: no `claude` on this process's PATH (the fake is passed by absolute path).
         qputenv("PATH", QByteArray::fromStdString(pd::pathWithoutClaude(qEnvironmentVariable("PATH").toStdString())));
+    }
+    // The owner's refusal path at 23:00, clicked as the owner will (weekly usage about 81%): AI verbs tab, Prepare send,
+    // Send; in the "Send to Claude Code (subscription)" window type the readings, "Use these readings", "Send". The guard
+    // refuses cli.usage.weekly_stop, the window shows the code and message, nothing starts, the refusal is written to
+    // refusals.jsonl; "Cancel" closes the window and the AI verbs tab shows the code; the outcome goes to outcomes.jsonl.
+    void weeklyStopRefusalAsTheOwnerClicks() {
+        QTemporaryDir tmp;
+        std::string error;
+        auto c = pd::loadCase(kCases / "a-01", error);
+        QVERIFY2(c.has_value(), error.c_str());
+        ws::MemoryWorkspaceStore store;
+        auto ids = pd::repeatableIds();
+        auto svc = ws::WorkspaceService::create(store, "proof-d", *ids).value();
+        QVERIFY(pd::setupSong(svc, *c, kRoot).empty());
+        auto route = std::make_shared<CliStudioRoute>(tmp.filePath("cli-route.json"), tmp.filePath("data"));
+        QVERIFY(route->choose(true).ok());
+        auto m = route->state().settings;
+        m.model = "claude-opus-5-5";
+        m.proofRun = ai::ProofRun::D;
+        QVERIFY(route->setSettings(m).ok());
+        route->setProgram(caseProgram(*c, tmp.filePath("rec.json")));
+        QVERIFY(route->recordConsent(svc.info().id.str()).ok());
+        auto transport = std::make_shared<CliRouteVerbTransport>(route, tmp.filePath("data"));  // the studio's own modal window
+        AiVerbPanel panel(svc, "main");
+        panel.setTransport(transport);
+        panel.setVerb(v::Verb::Ask);
+        panel.setSentence(QString::fromStdString(c->sentence));
+        QVERIFY(panel.prepare());  // "Prepare send..."
+        QString shown;
+        int starts = -1;
+        QTimer clicker;  // acts once the modal send window is open (it runs its own event loop)
+        clicker.setInterval(20);
+        QObject::connect(&clicker, &QTimer::timeout, [&] {
+            auto* dlg = qobject_cast<CliSendPreviewDialog*>(QApplication::activeModalWidget());
+            if (!dlg) return;
+            clicker.stop();
+            dlg->findChild<QDoubleSpinBox*>("cliPreviewFiveHour")->setValue(40);
+            dlg->findChild<QDoubleSpinBox*>("cliPreviewWeekly")->setValue(81);
+            QTest::mouseClick(dlg->findChild<QPushButton*>("cliPreviewUseReadings"), Qt::LeftButton);
+            QTest::mouseClick(dlg->findChild<QPushButton*>("cliPreviewSend"), Qt::LeftButton);
+            shown = dlg->statusText();
+            starts = route->programStarts();
+            QTest::mouseClick(dlg->findChild<QPushButton*>("cliPreviewCancel"), Qt::LeftButton);
+        });
+        clicker.start();
+        QVERIFY(panel.confirmSend());  // "Send" in the AI verbs tab
+        QVERIFY(QTest::qWaitFor([&] { return !panel.busy() && !panel.outcomes().empty(); }, 30000));
+        QCOMPARE(shown, QString("cli.usage.weekly_stop: weekly usage is 81% (entered), at or above the 79% stop; Claude Code sends stop for this session"));
+        QCOMPARE(starts, 0);
+        QCOMPARE(route->programStarts(), 0);
+        QVERIFY(!QFileInfo::exists(tmp.filePath("rec.json")));  // the fake never ran
+        QCOMPARE(panel.outcomes().back().kind, std::string("refused"));
+        QCOMPARE(panel.outcomes().back().code, std::string("cli.usage.weekly_stop"));
+        QVERIFY(panel.statusText().contains("cli.usage.weekly_stop"));
+        const QString folder = CliStudioRoute::providerFolder(transport->projectDir());
+        QVERIFY(readAll(folder + "/refusals.jsonl").contains("\"code\":\"cli.usage.weekly_stop\""));
+        QVERIFY(readAll(folder + "/outcomes.jsonl").contains("\"code\":\"cli.usage.weekly_stop\""));
+        QVERIFY(!QFileInfo::exists(folder + "/calls.jsonl"));  // no call record: nothing was sent
+        std::printf("weekly stop path: %s\n", qPrintable(folder));
     }
     void capturedCases() {
         int cases = 0, passed = 0, trips = 0, tripsPassed = 0, realCalls = 0;

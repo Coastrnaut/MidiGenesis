@@ -298,6 +298,7 @@ void AiVerbPanel::resetRun() {
     check_.reset();
     candidate_.reset();
     callRecordId_.clear();
+    preparedToken_.clear();
     links_.clear();
     if (outbound_) outbound_->clear();
     if (answerLabel_) answerLabel_->clear();
@@ -365,6 +366,7 @@ bool AiVerbPanel::prepare() {
         return true;
     }
     request_ = prepared.value().request;
+    preparedToken_ = headToken();
     outbound_->setPlainText(q(request_->text));
     setStatus(transport_ ? tr("Check the text above, then press Send. Nothing has been sent (%1 bytes).").arg(request_->text.size())
                          : tr("No AI connected; nothing can be sent."));
@@ -462,9 +464,12 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
             at = ref.pos + ref.len;
         }
         html += q(c.text.substr(std::min(at, c.text.size()))).toHtmlEscaped();
+        // FR-011 (MG-3592): the song changed while the AI answered: the answer is about the older version.
+        const bool older = headToken() != preparedToken_;
+        if (older) html = tr("Based on an older version of the song (it changed after the preview).") + QStringLiteral("<br>") + html;
         answerLabel_->setText(html.replace('\n', "<br>"));
-        record("answered", {});
-        setStatus(tr("Answered. Ask never changes the song."));
+        record("answered", older ? std::string("ai.verb.older_version") : std::string());
+        setStatus(older ? tr("Answered, based on an older version of the song. Nothing was changed.") : tr("Answered. Ask never changes the song."));
         updateHeader();
         return;
     }
@@ -511,11 +516,21 @@ void AiVerbPanel::openBarLink(const QString& link) {
     if (ok) emit barRequested(bar);
 }
 
+std::string AiVerbPanel::headToken() const {
+    auto h = song_->snapshot(branch_);
+    return h.ok() ? h.value().token.str() : std::string();
+}
+
 bool AiVerbPanel::applyResult() {
     if (!check_ || !check_->canApply() || !preview_->applyEnabled()) return false;
     const auto& req = *request_;
     std::string version;
     if (req.verb == v::Verb::Create) {
+        if (headToken() != preparedToken_) {  // FR-011 (MG-3592): the open song changed after the preview
+            record("refused", "candidate.stale");
+            setStatus(tr("Apply refused (candidate.stale): the song changed after the preview. Nothing was written; prepare again."));
+            return false;
+        }
         auto r = ws::chartproj::importChart(*song_, branch_, check_->resultChart, check_->dialect, "claude-code", ws::Actor::user());
         if (!r.ok()) {
             setStatus(tr("Apply refused (%1): %2").arg(q(r.error().code), q(r.error().message)));

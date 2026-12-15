@@ -47,6 +47,7 @@ VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& r
         return out;
     }
     std::optional<qt::CliSendOutcome> o;
+    std::string refused, refusedText;
     {
         CliSendPreviewDialog dialog(*route_, p.value(), QApplication::activeWindow());
         dialog_ = &dialog;
@@ -57,7 +58,14 @@ VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& r
             dialog.exec();
             o = dialog.outcome();
         }
+        refused = dialog.refusedCode().toStdString();
+        refusedText = dialog.statusText().toStdString();
         dialog_ = nullptr;
+    }
+    if (!o && !refused.empty()) {  // closed after the guard refused Send: the refusal is the outcome; nothing started
+        out.failureCode = refused;
+        out.failureText = refusedText.substr(std::min(refusedText.size(), refused.size() + 2));
+        return out;
     }
     if (!o) {  // closed without sending: nothing started
         out.cancelled = true;

@@ -41,6 +41,7 @@ public:
     QString readingText() const;
     QString callsLeftText() const;
     QString statusText() const;
+    QString refusedCode() const { return refusedCode_; }  // the last refusal shown at Send ("" = none)
     QPushButton* sendButton() const { return send_; }
     const std::optional<qt::CliSendOutcome>& outcome() const { return outcome_; }
     const qt::CliSendPreview& preview() const { return preview_; }
@@ -58,6 +59,7 @@ private:
     std::optional<mg::ai::UsageReading> reading_;
     std::optional<qt::CliSendOutcome> outcome_;
     bool synchronous_ = false;
+    QString refusedCode_;
     QPlainTextEdit* text_ = nullptr;
     QDoubleSpinBox* five_ = nullptr;
     QDoubleSpinBox* week_ = nullptr;

@@ -329,6 +329,17 @@ void CliStudioRoute::logRefusal(const CliSendPreview& p, const GuardDecision& d,
                    .dump());
 }
 
+void CliStudioRoute::recordRefusal(const CliSendPreview& p, const GuardDecision& d) {
+    if (d.allow) return;
+    applyDecision(d);  // GUI thread, as send()'s own refusals
+    std::vector<std::string> names;
+    if (program_) {
+        const EnvMap parent = program_->environmentSource ? program_->environmentSource() : processEnvironmentMap();
+        names = apiKeyVariables(parent, program_->extraEnv);
+    }
+    logRefusal(p, d, {}, names);
+}
+
 GuardDecision CliStudioRoute::check(const CliSendPreview& p, const std::optional<UsageReading>& reading) const {
     if (!program_) {
         GuardDecision d;

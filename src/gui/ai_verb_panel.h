@@ -95,6 +95,8 @@ private:
     std::optional<std::string> candidate_;
     std::optional<orch::CandidateFlow> flow_;
     std::string callRecordId_, cliVersion_;
+    std::string preparedToken_;  // MG-3592 FR-011: the song version the preview was made on ("" = no song yet)
+    std::string headToken() const;
     std::vector<ai::verbs::VerbOutcome> outcomes_;
     QStringList links_;
 

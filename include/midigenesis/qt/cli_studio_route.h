@@ -144,6 +144,10 @@ public:
     // Lines of the project's refusal log (refusals: code, auth mode, variable names only).
     static QString providerFolder(const QString& projectDir);  // <projectDir>/provider/claude-cli
 
+    // A send the person pressed that the guard refused (the send preview's Send): the refusal is written to
+    // <project>/provider/claude-cli/refusals.jsonl and a weekly stop holds for the session, as in send(). Nothing starts.
+    void recordRefusal(const CliSendPreview& p, const mg::ai::GuardDecision& d);
+
 private:
     std::int64_t now() const;
     mg::ai::SendFacts facts(const CliSendPreview& p, const std::optional<mg::ai::UsageReading>& reading,

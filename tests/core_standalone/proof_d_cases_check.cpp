@@ -124,7 +124,12 @@ Run runCase(pd::CapturedCase& c) {
         run.textOk = false;
         std::printf("%s request: %s\n", c.id.c_str(), c.hasExpectedRequest ? pd::firstDifference(c.expectedRequest, req.text).c_str() : "expected_request.txt missing");
     }
-    if (steps["cancel_at"].asString() == "sending") return finish("cancelled");  // stopped before a reply: nothing read
+    if (steps["cancel_at"].asString() == "sending") return finish("cancelled");
+    const std::string tokenAtPreview = svc.snapshot("main").value().token.str();
+    if (steps["manual_edit"].asString() == "during_answer" &&
+        !pd::commitScore(svc, pd::manualEdit(svc.snapshot("main").value().envelope.score), "manual edit"))
+        return finish("fixture:manual_edit");
+    const bool songChanged = [&] { return svc.snapshot("main").value().token.str() != tokenAtPreview; }();
 
     const Composition* basePtr = c.fixture.empty() ? nullptr : &asked;
     std::string reply = c.reply;
@@ -142,7 +147,7 @@ Run runCase(pd::CapturedCase& c) {
     const v::VerbCheck& chk = checked.value();
     if (chk.kind == v::ReplyKind::Decline) return finish("declined");
     if (!chk.diagnostics.empty()) return finish("diagnostics");
-    if (in.verb == v::Verb::Ask) return finish(req.chartStale ? "answered.stale" : "answered");
+    if (in.verb == v::Verb::Ask) return finish(req.chartStale || songChanged ? "answered.stale" : "answered");
     if (!chk.canApply()) return finish("not_applicable");
     run.resultHash = edit::canonicalEventHash(*chk.result);
     if (in.verb == v::Verb::Create) {
@@ -151,6 +156,7 @@ Run runCase(pd::CapturedCase& c) {
             if (!cp::importChart(svc, "main", "SONG \"Open\"\nTEMPO 100\nMETRE 4/4\nKEY C D E F G A B\nPAT p BASS\nG X... : C2\nSECTION \"A\" bars=1\n1 p\nEND OF SONG\n",
                                  chart::Dialect::Industrial, "claude-test", ws::Actor::user()).ok())
                 return finish("fixture:open_song");
+            return finish("candidate.stale");  // FR-011: the studio refuses Apply (AiVerbPanel::applyResult)
         }
         auto r = cp::importChart(svc, "main", chk.resultChart, chk.dialect, "claude-code", ws::Actor::user());
         return finish(r.ok() ? "applied" : r.error().code);

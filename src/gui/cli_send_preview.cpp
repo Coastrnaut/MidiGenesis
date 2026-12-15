@@ -179,6 +179,7 @@ QString CliSendPreviewDialog::pressSend() {
             accepted = box.clickedButton() == allow;
         }
         if (!accepted) {
+            refusedCode_ = QStringLiteral("consent.required");
             status_->setText(tr("consent.required: Claude Code was not allowed for this project; nothing was sent."));
             return QStringLiteral("consent.required");
         }
@@ -189,6 +190,8 @@ QString CliSendPreviewDialog::pressSend() {
     }
     const mg::ai::GuardDecision d = route_.check(preview_, reading_);
     if (!d.allow) {
+        route_.recordRefusal(preview_, d);  // refusals.jsonl in the project's provider folder; nothing started
+        refusedCode_ = QString::fromStdString(d.code);
         status_->setText(QString::fromStdString(d.code + ": " + d.message));
         refreshReading();
         return QString::fromStdString(d.code);
