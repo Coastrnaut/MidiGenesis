@@ -2364,6 +2364,10 @@
       "kind": "exempt",
       "class": "presentation"
     },
+    "dialog:CliSendPreviewDialog": {
+      "kind": "exempt",
+      "class": "privacy"
+    },
     "dialog:CompositionWizard": {
       "kind": "divergent",
       "command": "song create",

@@ -1460,6 +1460,19 @@ Every panel has one anchor group in the Panels tab.
 - **Today:** AI composer > Cost and tokens
 - **Moved by:** MG-595
 
+<a id="ref-dialog-clisendpreviewdialog"></a>
+### Send to Claude Code (subscription)
+
+- **Id:** `dialog:CliSendPreviewDialog` (window or dialog)
+- **What it does:** Show the exact text, model, version, calls left and usage readings before one Claude Code send; Send, Stop or Cancel.
+- **When you need it:** Sometimes; task: ai_setup; for new user, composer, producer
+- **On the Studio tab:** The studio header, on every page; region: connection
+- **In the Panels tab:** Not anchored in the Panels tab
+- **Keys:** Opens from Send in the AI verbs tab; Enter decides the focused button
+- **Help line:** Nothing goes to Claude Code until you enter fresh usage readings and press Send here; a refused send shows its code and starts nothing.
+- **Today:** AI verbs tab > Send, with Claude Code chosen in Settings > AI
+- **Moved by:** MG-587
+
 <a id="ref-dialog-consentdialog"></a>
 ### Consent
 

@@ -5254,6 +5254,7 @@
    "name": "Send to Claude Code (subscription)",
    "purpose": "Show the exact text, model, version, calls left and usage readings before one Claude Code send; Send, Stop or Cancel.",
    "users": [
+    "new_user",
     "composer",
     "producer"
    ],

@@ -733,6 +733,14 @@
     },
     {
       "coverage": "none",
+      "id": "dialog:CliSendPreviewDialog",
+      "kind": "dialog",
+      "name": "Send to Claude Code (subscription)",
+      "task": "ai_setup",
+      "value": "the send preview of the studio's opt-in Claude Code (subscription) route; headless runs have no Claude Code route, and proof-d record reads the route's records"
+    },
+    {
+      "coverage": "none",
       "id": "dialog:CommandPalette",
       "kind": "dialog",
       "name": "Command palette",
@@ -2210,7 +2218,7 @@
         "studio": 17
       },
       "ia": {
-        "none": 96,
+        "none": 97,
         "planned": 15,
         "studio": 29
       },
@@ -2226,7 +2234,7 @@
       }
     },
     "experiments": 18,
-    "ia": 140,
+    "ia": 141,
     "legacy": 70,
     "mcp": 85,
     "unmapped": 0,

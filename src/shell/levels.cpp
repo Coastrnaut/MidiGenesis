@@ -59,7 +59,7 @@ const std::vector<std::string_view>& simpleItems() {
         "dialog:QMessageBox:Replace the brief?", "dialog:QMessageBox:Unsaved changes", "dialog:StorageDialog",
         "dialog:TranscriptControlsDialog", "dialog:QuickStartWizard", "dialog:CommandPalette",
         "action:actionStartScreen", "action:actionComposeWithAi", "action:actionConnectAi",
-        "tab:dockComposer/ai_song", "action:actionSettings", "dialog:SettingsWindow",
+        "tab:dockComposer/ai_song", "action:actionSettings", "dialog:SettingsWindow", "dialog:CliSendPreviewDialog",
     };
     return s;
 }
@@ -140,6 +140,7 @@ const std::vector<std::string_view>& catalogueItems() {
         "dialog:TakeReviewDialog", "dialog:CommandPalette", "dialog:ProviderHandoffDialog",
         "action:actionStartScreen", "action:actionComposeWithAi", "action:actionConnectAi",
         "tab:dockComposer/ai_song", "area:aiActionKeys", "action:actionSettings", "dialog:SettingsWindow",
+        "dialog:CliSendPreviewDialog",
     };
     return v;
 }
