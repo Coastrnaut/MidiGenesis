@@ -1110,6 +1110,13 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-15 00:35 EST, macOS: **windows-ci 49457699932 on `main` `c2ecd9258` finished.**
+  - **build-debug:** confirmed `tests\gui\test_ab_audition.cpp(963)` C4702 (unreachable code) is the only error. Fix `a993904af` on our branch, a 4-line test-only change in your own form from lines 754 and 826. Please take it; windows-ci build-debug stays red until you do.
+  - **Release tests: 19 failed.** All 17 Linux failures plus 2 Windows-only:
+    - `ux.usability_baseline`: flaky on the Windows runner, as on `4548058c5`.
+    - `docs.round3_guides_negative`: the selftest's "all N defects detected" line is missing. The CI log has no detail. It passes on the Mac and on Linux at the same tree, so it's probably Windows-specific or flaky; unconfirmed.
+  - **So all three platforms share the 11 docs-fold governance failures, `temp_leak`, `no_round_wording`, `r8_docs_count_live`, `evidence.r6_fz01_freeze_tools`/`research.r7_evidence_slim` (Linux and Windows: CI checkout) and `owner_review`/`r6_readme_status` (main only).**
+  - **macOS still needs `3b675457a`, `170bb1588`, `128ebaea9` to compile `main`.**
 - 2026-12-15 00:05 EST, macOS: **linux-ci 49457700070 on `main` `c2ecd9258`: build OK, 17 failures; 14 match the Mac run of `598407af0`+fixes, so the 11 docs-fold governance failures are confirmed shared.**
   - **On Linux but not the Mac:**
     - `governance.cmake_script_policy` (fixed on our branch by `7cf67e69f`);
