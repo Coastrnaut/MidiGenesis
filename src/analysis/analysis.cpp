@@ -686,7 +686,7 @@ const std::vector<WeightProfile>& genreWeightProfiles() {
 // MG-634: one weight profile per catalogued preset. Authored profiles are used as they are; every other preset copies
 // the weights and targets of a related authored profile (explicit override first, then by family), or uses the common
 // weights only (neutral) when no authored profile fits. Derived and neutral weights are uncalibrated guards, not
-// quality judgements; the table and its rationale are in docs/lab/reference/guides/prompt-aliases.md.
+// quality judgements; the table and its rationale are in docs/guides/engines.md.
 const std::vector<WeightProfile>& presetWeightProfiles() {
     static const std::vector<WeightProfile> profiles = [] {
         static const std::map<std::string, std::string> overrides = {{"chiptune", "synthwave"}, {"funk", "rnb"}, {"boom_bap", "lofi_hiphop"}};

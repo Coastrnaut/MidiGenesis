@@ -19,7 +19,7 @@ std::vector<std::string> splitWords(const std::string& normalised) {
     return out;
 }
 
-// Curated synonyms (phrase, preset). Rationale per entry: docs/lab/reference/guides/prompt-aliases.md. Every preset id and
+// Curated synonyms (phrase, preset). Rationale per entry: docs/guides/engines.md. Every preset id and
 // display name is added automatically; these are the extra everyday words people use for the same genre.
 const std::vector<std::pair<const char*, const char*>>& curatedSynonyms() {
     static const std::vector<std::pair<const char*, const char*>> v = {

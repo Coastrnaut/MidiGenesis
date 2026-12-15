@@ -1,7 +1,7 @@
 # Family runbook: Plan and parameter adherence
 
 What this family measures: whether realised songs follow the plan, the brief and the parameters. Background on the studio commands the analyses use: the experiment
-cookbook (docs/lab/reference/cli/cookbook-experiments.md); you do not run those commands yourself here.
+cookbook (docs/cli/README.md); you do not run those commands yourself here.
 
 Entries: E02, E03, E17, E42, E65
 

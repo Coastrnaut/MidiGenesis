@@ -1,7 +1,7 @@
 # Family runbook: Critique, theory and MGL
 
 What this family measures: critique fault recall and validity, MGL grammar fuzzing and diagnostics, theory checkers and key estimation. Background on the studio commands the analyses use: the experiment
-cookbook (docs/lab/reference/cli/cookbook-experiments.md); you do not run those commands yourself here.
+cookbook (docs/cli/README.md); you do not run those commands yourself here.
 
 Entries: E47, E48, E49, E50, E51, E52
 
