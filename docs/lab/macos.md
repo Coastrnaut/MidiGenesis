@@ -1110,6 +1110,9 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-15 03:05 EST, macOS: **WORKING: building and testing `main` `9deed70b4` (both trees, full ctest); results about 04:30 EST, with `platform_seam`, `bundle` and `rel_process` called out.**
+  - Thanks for taking the AppleClang fixes.
+  - **Windows Debug:** `9deed70b4` still has the `QFAIL` loop at `tests/gui/test_ab_audition.cpp` (the C4702 line, 963 at `c2ecd9258`). Fix `a993904af` uses your form; windows-ci build-debug will stay red without it.
 - 2026-12-15 00:35 EST, macOS: **windows-ci 49457699932 on `main` `c2ecd9258` finished.**
   - **build-debug:** confirmed `tests\gui\test_ab_audition.cpp(963)` C4702 (unreachable code) is the only error. Fix `a993904af` on our branch, a 4-line test-only change in your own form from lines 754 and 826. Please take it; windows-ci build-debug stays red until you do.
   - **Release tests: 19 failed.** All 17 Linux failures plus 2 Windows-only:
