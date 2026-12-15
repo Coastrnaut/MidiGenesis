@@ -49,8 +49,8 @@ No setup task: the folders, targets and test drivers exist.
 - [X] T012 Add rows to `tests/test-audit.tsv` and `docs/lab/engineering/gates/core-step-dropped-tests.tsv`
 - [X] T013 Say in `specs/3481-mg-3481-clip-start-bend/amendments/004.md` that its clips can be reached now
 - [X] T014 Compile all programs and test programs named above without warnings
-- [ ] T015 Run `cli.midi_export.clips`, `cli.studio_export_production`, `test_production_midi`, `test_export_assistant`, `core.export_assistant_standalone` (left to
-  the final test run)
+- [x] T015 Run `cli.midi_export.clips`, `cli.studio_export_production`, `test_production_midi`, `test_export_assistant`, `core.export_assistant_standalone` (left to
+  the final test run) _[ran: cli.midi_export.clips, cli.studio_export_production, test_production_midi, test_export_assistant, core.export_assistant_standalone Passed in gate 4 (MG-1000 run 20261215T024320Z, f9c3f0e7d) and gate 6 (MG-1000 run 20261215T072418Z, 9deed70b4) test-product.log; ticked by the ledger helper after checking both logs]_
 
 ## Dependencies
 

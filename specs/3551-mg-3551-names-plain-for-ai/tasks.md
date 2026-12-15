@@ -21,7 +21,7 @@
 ## Phase 4: Checks
 
 - [X] T006 Compile the touched libraries and tests, warnings as errors
-- [ ] T007 Run the tests (run deferred to the final test run)
+- [x] T007 Run the tests (run deferred to the final test run) _[ran: backlog.mg_3551.ac01_names_are_plain_for_ai, backlog.mg_3551.ac02_sent_requests_are_plain Passed in gate 4 (MG-1000 run 20261215T024320Z, f9c3f0e7d) and gate 6 (MG-1000 run 20261215T072418Z, 9deed70b4) test-product.log; ticked by the ledger helper after checking both logs]_
 
 ## Dependencies
 
@@ -57,7 +57,7 @@ T001 before all others.
 ## Phase 7: Checks of part 2
 
 - [X] T020 Compile the touched libraries, programs and tests, warnings as errors
-- [ ] T021 Run the tests (run deferred to the final test run)
+- [x] T021 Run the tests (run deferred to the final test run) _[ran: backlog.mg_3551.ac01_names_are_plain_for_ai, backlog.mg_3551.ac02_sent_requests_are_plain, backlog.mg_3551.ac03_mcp_names_are_plain Passed in gate 4 (MG-1000 run 20261215T024320Z, f9c3f0e7d) and gate 6 (MG-1000 run 20261215T072418Z, 9deed70b4) test-product.log; ticked by the ledger helper after checking both logs]_
 
 T011 before T012 and T014 to T018; T010 is written first. T013 and T019 stand alone.
 

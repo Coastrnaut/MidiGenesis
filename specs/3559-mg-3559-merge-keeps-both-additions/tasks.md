@@ -43,7 +43,7 @@ Test file, where no other is named: `tests/core_standalone/workspace_selective_m
 - [x] T017 Compile the programs and the test objects; no warning
 - [x] T018 Hand trial with note counts, and old against new program for merges without double additions, in quickstart.md (SC-001, SC-003)
 - [x] T019 One sentence in `docs/guides/professional.md`
-- [ ] T020 Run the tests. Deferred to the final test run.
+- [x] T020 Run the tests. Deferred to the final test run. _[ran: core.workspace_selective_merge_standalone Passed in gate 4 (MG-1000 run 20261215T024320Z, f9c3f0e7d) and gate 6 (MG-1000 run 20261215T072418Z, 9deed70b4) test-product.log; ticked by the ledger helper after checking both logs]_
 
 ## Order
 

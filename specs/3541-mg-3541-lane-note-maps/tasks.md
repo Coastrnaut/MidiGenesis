@@ -29,7 +29,7 @@ None: it builds on the lane export.
 - [X] T005 Describe it in `docs/cli/README.md` and `docs/lab/reference/production/lane-layouts.md`
 - [X] T006 Add rows to `tests/test-audit.tsv` and `docs/lab/engineering/gates/core-step-dropped-tests.tsv`
 - [X] T007 Compile `midigenesis`, `mg_core_tests` without warnings
-- [ ] T008 Run the new tests (left to the final test run)
+- [x] T008 Run the new tests (left to the final test run) _[ran: core.lane_note_maps Passed in gate 4 (MG-1000 run 20261215T024320Z, f9c3f0e7d) and gate 6 (MG-1000 run 20261215T072418Z, 9deed70b4) test-product.log; ticked by the ledger helper after checking both logs]_
 
 ## Dependencies
 

@@ -15,7 +15,7 @@
 - [x] T008 [US1] `src/cli/main.cpp` reads song texts (FR-005)
 - [x] T009 [US1] `.txt` in File > Open and File > Import MIDI, report box in `src/gui/mainwindow.cpp`, capability map, test (FR-004, FR-005)
 - [x] T010 Register the test and its audit row; compile
-- [ ] T011 Run the tests of quickstart.md. Run deferred to the final test run.
+- [x] T011 Run the tests of quickstart.md. Run deferred to the final test run. _[ran: midi.song_text Passed in gate 4 (MG-1000 run 20261215T024320Z, f9c3f0e7d) and gate 6 (MG-1000 run 20261215T072418Z, 9deed70b4) test-product.log; ticked by the ledger helper after checking both logs]_
 
 T001 to T003 before T004; T004 before T005, T005 before T006, T006 before T007 to T009.
 

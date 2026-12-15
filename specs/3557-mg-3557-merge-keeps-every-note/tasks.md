@@ -30,7 +30,7 @@ Tests go into `tests/core_standalone/workspace_selective_merge_check.cpp` (CTest
 - [x] T009 Compile with warnings as errors; refresh the file counts in `tests/governance/repo_structure/module-edges.tsv`
 - [x] T010 Hand trial with two versions of a small song, both directions, notes counted; the same merge without a removed track with the
   old and the new program (SC-001, SC-003); write it into `quickstart.md`
-- [ ] T011 Run the tests (quickstart.md). Deferred to the final test run.
+- [x] T011 Run the tests (quickstart.md). Deferred to the final test run. _[ran: core.workspace_selective_merge_standalone, core.workspace_merge_conflicts_standalone Passed in gate 4 (MG-1000 run 20261215T024320Z, f9c3f0e7d) and gate 6 (MG-1000 run 20261215T072418Z, 9deed70b4) test-product.log; ticked by the ledger helper after checking both logs]_
 
 T002 before T005 and T007. Nothing runs in parallel: the tasks share three files. First useful step: Phases 1 and 2.
 
