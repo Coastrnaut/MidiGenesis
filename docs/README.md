@@ -428,6 +428,10 @@ The prefix of engineering feature ids such as MG-1169; each id has one entry in 
 The independent endpoint check of the experiment results (written NE5'), a separate program built only from the
 independent oracle sources.
 
+### ABC
+
+A plain-text music notation for folk tunes; `midigenesis mgl import` reads it.
+
 ### ABI
 
 Application binary interface: how compiled code passes data and calls functions, which must match between libraries.
@@ -513,6 +517,10 @@ Free Documentation License: the GNU licence for documentation text.
 
 Part of the product name FL Studio, a music production program.
 
+### FLAC
+
+Free Lossless Audio Codec: a compressed audio file format that keeps every sample.
+
 ### GCC
 
 The GNU compiler collection: the standard C and C++ compiler on Linux.
@@ -565,6 +573,10 @@ Encrypted HTTP: the only form MidiGenesis uses to reach a remote model provider.
 
 Internet protocol; an IP address names a computer on a network.
 
+### ISO
+
+International Organization for Standardization; ISO 14977 is its standard for EBNF grammars.
+
 ### ITU
 
 International Telecommunication Union: the standards body whose recommendation BS.1770 says how loudness is measured.
@@ -601,9 +613,21 @@ Musical Instrument Digital Interface: the standard for notes and controls sent b
 
 The permissive open-source licence of MidiGenesis, named after the Massachusetts Institute of Technology.
 
+### MP3
+
+A common compressed audio file format.
+
+### MPE
+
+MIDI Polyphonic Expression: a MIDI convention that gives each note its own channel, so each note can bend and change on its own.
+
 ### MSVC
 
 Microsoft Visual C++: the compiler used for the Windows builds.
+
+### OS
+
+Operating system, such as Windows, Linux or macOS.
 
 ### PCG32
 
@@ -624,6 +648,14 @@ Pulses per quarter note: the time resolution of a MIDI file.
 ### REAPER
 
 A music production program (a DAW) whose import script the owner checks by hand.
+
+### RFC
+
+Request for Comments: a numbered Internet standard document, such as RFC 4180 for CSV files.
+
+### RMS
+
+Root mean square: an average size of a signal or of a set of differences, used for loudness and distances.
 
 ### RPC
 
@@ -669,6 +701,10 @@ Transport layer security: the encryption used by HTTPS.
 
 User datagram protocol: a connectionless network message type.
 
+### UI
+
+User interface: the windows, menus and controls a person uses.
+
 ### URI
 
 Uniform resource identifier: a name for a resource, such as a web address.
@@ -712,6 +748,10 @@ Windows Subsystem for Linux: a way to run Linux programs on Windows.
 ### XKB
 
 The X keyboard extension: Linux keyboard layout support that Qt needs at build time.
+
+### XSD
+
+A schema file format; here, the official file that defines which MusicXML documents are valid.
 
 ### ZIP
 

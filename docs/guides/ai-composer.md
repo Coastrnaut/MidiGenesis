@@ -475,7 +475,7 @@ Mock providers in tests are labelled "protocol test, not a real model" and are n
   in reference depth, including [resume after an interruption](#resume-after-an-interruption-mg-494).
 - [Provider privacy notice](privacy-security.md#reference-provider-privacy-notice): recipients and what each provider says it keeps.
 - [Composer session panel](quickstart.md#composer-session-panel-mg-221): the older in-memory session dock.
-- [Workspace command line](../cli/README.md#reference-song-workspace-command-line-midigenesis_ws): workspace projects from the command line.
+- [Workspace command line](../cli/README.md#reference-song-workspace-command-line): workspace projects from the command line.
 - [API and MCP setup](../mcp/README.md#api-and-mcp-setup): enabling providers and the MCP tool server.
 
 ### Source facts
@@ -576,7 +576,7 @@ hybrid-run tools use it too. Each request passes these layers, in this order:
 6. **Account failover** (Claude with key-file accounts, on Compose and Check status). It switches accounts only
    when a key is rejected (HTTP 401/403), never on rate limits (429), spend limits or overload (529).
 7. **Adapter and guarded transport.** The network policy (offline mode until a provider is enabled, loopback,
-   allowlist, DNS and TLS checks, no redirects) is applied before any connection exists.
+   allowlist, DNS (domain name system) and TLS checks, no redirects) is applied before any connection exists.
 
 #### Online-offer default (MG-585)
 
@@ -1295,7 +1295,7 @@ Three rules run through the whole chapter:
 
 ### Before you start
 
-- **Offline by default.** Nothing connects to any provider until you choose AI and accept. The studio starts with
+- **No connection before you accept.** Nothing connects to any provider until you choose AI and accept. The studio starts with
   the offer to compose with AI, and composing offline is always one choice away; the
   [quickstart](quickstart.md) shows the start screen, the connection dialog and every menu key.
 - **Consent first.** Before the first request to Claude (or any server on another computer) the studio says what will
@@ -1524,7 +1524,7 @@ One full song has been made with real providers (the real song production check,
 - one song (measured): 6 Claude requests, 21,690 input and 42,276 output tokens, 0.93228 USD (about 0.93 USD) at the
   prices entered for that run; 4 local Qwen requests (4,492 input and 14,089 output tokens, no charge); one run,
   so treat it as one data point, not a range;
-- a 4-track EP: about 3.7 USD of Claude use if each song costs what the measured song did (scaled, not measured);
+- a 4-track EP (extended play record): about 3.7 USD of Claude use if each song costs what the measured song did (scaled, not measured);
 - a 10-track album: about 9.3 USD on the same scaling (not measured).
 
 Your cost depends on your prices, the model, how many revision rounds you run and how long the plans are. The
@@ -1590,7 +1590,7 @@ the driver `tests/repo_check/r6-273/song_album_driver.cmake`
 ### Related
 
 - [Quickstart](quickstart.md), [AI composer guide](#ai-composer-guide), [MGL guide](../mgl/README.md),
-  [MCP protocol](../mcp/README.md#reference-midigenesis-mcp-protocol-pin-and-compatibility-matrix), [workspace command line](../cli/README.md#reference-song-workspace-command-line-midigenesis_ws),
+  [MCP protocol](../mcp/README.md#reference-midigenesis-mcp-protocol-pin-and-compatibility-matrix), [workspace command line](../cli/README.md#reference-song-workspace-command-line),
   [pairwise judge](engines.md#two-order-pairwise-judge-mg-631), [listening loop](../lab/owner/listening-loop.md), [prompt aliases](engines.md#reference-prompt-aliases-which-words-choose-a-preset),
   [genre profiles](engines.md#genre-profiles-mg-250).
 - Research: `docs/lab/production-strategy.md` and `docs/lab/engineering-plan.md`.

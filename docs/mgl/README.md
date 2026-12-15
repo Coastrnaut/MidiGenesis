@@ -152,7 +152,7 @@ Lint errors exit 5, warnings alone exit 0, and lint never changes the plan. Rule
 `song.pitched_drum_on_bass` is a hint: a tuned drum sounds on the bass note or one of its harmonics. No flag is no proof of a
 good song. `validate --value-ranges` lists numbers of the plan whose neighbours give the same notes, so a change has no effect.
 
-`import` (MG-1600) turns an ABC tune or a JSON note list (`mg.theory.notes/1`) into a plan of exact notes, checks and
+`import` (MG-1600) turns an ABC notation tune or a JSON note list (`mg.theory.notes/1`) into a plan of exact notes, checks and
 compiles it like any other plan and writes the plan (`--out`, else standard output) and the song (`--project`). A value
 MGL refuses is refused with the MGL code and the place in the input, and nothing is written. The ABC notation it reads,
 leaves out (counted in a note) and refuses: `specs/1600-mg-1600-song-import-musician-create-cap-0220/contracts/import.md`.

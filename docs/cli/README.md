@@ -253,7 +253,7 @@ same music as the current version (`ws.reimport.unchanged`).
   recover in the studio with File > Restore Backup as New Workspace or File > Import Portable Archive as New Workspace.
 
 All options, imports, the library, health checks and albums:
-[workspace command line](#reference-song-workspace-command-line-midigenesis_ws).
+[workspace command line](#reference-song-workspace-command-line).
 
 ## Studio command family
 
@@ -956,7 +956,7 @@ fails the registration check.
 ### Error codes
 
 Studio error codes and their exit codes (`.*` is a family). Workspace codes (`ws.*`) keep the exit codes
-`midigenesis_ws` always gave them (see [the workspace command line guide](#reference-song-workspace-command-line-midigenesis_ws)).
+`midigenesis_ws` always gave them (see [the workspace command line guide](#reference-song-workspace-command-line)).
 
 | Error code | Exit |
 |---|---|
@@ -988,7 +988,7 @@ midigenesis_ws studio do branch.create --project MySong --params "{\"name\":\"tr
 The Qt runtime is deployed next to `midigenesis_ws` and `midigenesis_ws_mcp` by the build, so they start without the
 Qt bin folder on PATH.
 
-## Reference: Song workspace command line (`midigenesis_ws`)
+## Reference: Song workspace command line
 
 MG-332. A separate program from the legacy `midigenesis` command line, which stays unchanged and Qt-free (it keeps
 reading and writing `.mgproj`, MIDI and JSON files). `midigenesis_ws` opens song workspace directories through the
@@ -1022,7 +1022,7 @@ machine-readable document.
 
 - Reading never takes the project lock: `info`, `history`, `validate`, `export` and read requests open the database
   read-only, so they work while the studio has the song open. SQLite may create the `-wal`/`-shm` companion files
-  next to the database when they are missing (SQLite WAL documentation, section 5); the database file and the lock
+  next to the database when they are missing (SQLite write-ahead log (WAL) documentation, section 5); the database file and the lock
   file are not changed.
 - Writing needs the project lock. When the studio or another session holds it, write commands stop with exit code 7,
   name the holder (application, version, start time) and write nothing. Close the song there and run again.

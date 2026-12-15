@@ -55,7 +55,7 @@ normally, the studio checks it before anything is written and asks **Recover son
 - **Export...** saves a copy of the song as a `.mgproj` file that you choose.
 
 In the studio, see [Recovery](professional.md#recovery) in the professional guide. The storage details are in
-[workspace-format.md#after-a-crash](../architecture/README.md#after-a-crash).
+[After a crash](../architecture/README.md#after-a-crash) of the workspace format reference.
 
 **Classic projects** (`.mgproj` without a song folder) use the recovery journal:
 

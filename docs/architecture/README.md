@@ -219,8 +219,8 @@ Audit date: 2026-11-29, by grep over `src/`, `include/`, `plugins/`, `tests/`, `
 | `src/qt/sandbox.cpp` (MG-096) | Entire isolation backend: `windows.h`, `sddl.h`, `userenv.h`, `#pragma comment(lib, "userenv.lib"/"advapi32.lib")`, AppContainer profile (`CreateAppContainerProfile`, `GetAppContainerFolderPath`), Job Object limits (`CreateJobObjectW`, `SetInformationJobObject`, `TerminateJobObject`), `CreateProcessW` with `PROC_THREAD_ATTRIBUTE_SECURITY_CAPABILITIES`, staged `run/w<pid>_<n>.exe` name | Yes: `#ifdef _WIN32`; the `#else` branch returns `sandbox.unavailable` ("isolation unavailable on this platform; refusing to run") — fail-closed, never runs unsandboxed |
 | `include/midigenesis/qt/sandbox.h` | Comments describe the AppContainer design; API itself is Qt types only | n/a (portable API) |
 | `src/export/package.cpp:541` | `_MSC_FULL_VER` recorded in the reproducibility manifest | Yes: `#ifdef _MSC_VER`; other compilers simply omit the field |
-| `src/export/package.cpp:123` | File-name sanitiser strips Windows-reserved characters (`<>:"/\|?*`) | Portable (conservative on every OS) |
-| `include/midigenesis/core/fs.h` | UTF-8 ↔ `std::filesystem::path` via `char8_t` (`u8string`) — avoids the Windows ANSI code page | Portable C++20; on POSIX it is a plain byte copy |
+| `src/export/package.cpp:123` | File-name sanitiser strips Windows-reserved characters (`<>:"/\|?*`) | Portable (conservative on every operating system) |
+| `include/midigenesis/core/fs.h` | UTF-8 ↔ `std::filesystem::path` via `char8_t` (`u8string`) — avoids the Windows legacy code page | Portable C++20; on Linux and macOS it is a plain byte copy |
 | `src/evolution/campaign.cpp` (added after the audit) | `windows.h`, `GetProcessTimes` for campaign CPU time, `gmtime_s` | Yes: `#ifdef _WIN32`, with `gmtime_r` in the `#else` branch |
 | `src/cli/studio_core_host_main.cpp` (MG-662, after the audit) | `wmain`, `_setmode` binary stdio (`io.h`, `fcntl.h`) | Yes: `#ifdef _WIN32` |
 | `src/gui/CMakeLists.txt` | `qt_add_executable(midigenesis_studio WIN32 ...)` (GUI subsystem) | Ignored by CMake on non-Windows; needs `MACOSX_BUNDLE` + Info.plist for macOS |
@@ -229,7 +229,7 @@ Audit date: 2026-11-29, by grep over `src/`, `include/`, `plugins/`, `tests/`, `
 | `src/gui/mainwindow.cpp` | `QStandardPaths::AppLocalDataLocation`, `QSettings` | Portable Qt APIs (map to `~/Library/...`, `~/.local/share/...`, app sandbox container) |
 | `tests/tools/adversarial_worker.cpp` | `winsock2.h`, `windows.h`, `CreateProcessA`, `#pragma comment(lib, "ws2_32.lib")` — attack payload for the sandbox tests | **No guard**: built unconditionally when `MIDIGENESIS_BUILD_QT=ON`; a non-Windows test build would fail here |
 | `tests/qt/test_sandbox.cpp`, `test_worker_host.cpp`, `test_extensions.cpp` | `.exe` names, `Z:/` drive paths | Test data; expectations are Windows-only |
-| `tests/CMakeLists.txt` | Test `ENVIRONMENT` prepends Qt to `PATH` with an escaped `;` separator | Windows DLL search; POSIX would use rpath / `LD_LIBRARY_PATH` / `DYLD_*` |
+| `tests/CMakeLists.txt` | Test `ENVIRONMENT` prepends Qt to `PATH` with an escaped `;` separator | Windows DLL search; Linux and macOS would use rpath / `LD_LIBRARY_PATH` / `DYLD_*` |
 | `cmake/MidiGenesisCompilerFlags.cmake` | MSVC branch: `/W4 /permissive- /utf-8 /Zc:__cplusplus /Zc:preprocessor /EHsc /bigobj /Brepro /wd4251`, `/WX`, defines `NOMINMAX WIN32_LEAN_AND_MEAN UNICODE _UNICODE _CRT_SECURE_NO_WARNINGS`, `/Brepro` link and librarian options | Yes: `if(MSVC)`; an `else()` branch already sets `-Wall -Wextra -Wpedantic [-Werror]` (untested). No equivalent of `/Brepro` is set for other toolchains (reproducibility would need `-ffile-prefix-map`, `SOURCE_DATE_EPOCH`, linker build-id policy) |
 | `cmake/MidiGenesisAbiCheck.cmake` | Refuses MinGW and 32-bit kits, warns on non-`msvc20xx_64` prefixes | Applied to whatever Qt prefix is found; a macOS/Linux Qt kit would produce a "not a standard msvc20xx_64 kit" **warning**, not a failure |
 | `cmake/MidiGenesisQt.cmake` | Default kit discovery globs `%SystemDrive%/Qt/6.*/msvc20*_64` | Inside `if(WIN32)`; other platforms rely on `CMAKE_PREFIX_PATH`/`QTDIR` |
@@ -247,15 +247,15 @@ CLI. Since then `src/evolution/campaign.cpp` uses `windows.h` behind `#ifdef _WI
 
 | Component | Portable? | Windows-specific parts | What a macOS / Linux / iOS-iPadOS port would need |
 |---|---|---|---|
-| `mg_core` (core, midi, theory, generators, analysis, evolution, export, ai) | Yes by inspection (ISO C++20 + STL, `std::filesystem`, UTF-8 paths via `fs.h`) | Only the guarded `_MSC_FULL_VER` field | Compile with Clang/GCC (libc++ / libstdc++ with full C++20 `<filesystem>`, `char8_t`); fix any new warnings under `-Wall -Wextra -Wpedantic -Werror`; confirm byte-identical outputs (deterministic RNG and SMF writer do not depend on `long` size or locale — must be re-proven by the golden tests on each platform) |
+| `mg_core` (core, midi, theory, generators, analysis, evolution, export, ai) | Yes by inspection (standard C++20 and its standard library, `std::filesystem`, UTF-8 paths via `fs.h`) | Only the guarded `_MSC_FULL_VER` field | Compile with Clang/GCC (libc++ / libstdc++ with full C++20 `<filesystem>`, `char8_t`); fix any new warnings under `-Wall -Wextra -Wpedantic -Werror`; confirm byte-identical outputs (deterministic RNG (random number generator) and SMF writer do not depend on `long` size or locale — must be re-proven by the golden tests on each platform) |
 | `midigenesis` CLI | Yes by inspection | none | Same as core. Usable on iOS only as an embedded library, not a CLI |
 | `mg_qtsupport` LLM client, SQLite library, playback, worker host, extensions | Desktop: yes (Qt Network/Sql/Multimedia/Concurrent); iOS: partial | none, except it hosts the sandbox | macOS/Linux: works with the platform Qt kit. iOS/iPadOS: no `QProcess`, so workers and extensions must become in-process (or be dropped); loopback LLM endpoint subject to App Transport Security exceptions for `http://127.0.0.1`; audio via Qt Multimedia's AVFoundation backend |
 | `mg_qtsupport` sandbox (MG-096) | **No** (Windows-only backend; fail-closed elsewhere) | AppContainer, Job Objects, `CreateProcessW`, userenv/advapi32 | macOS: `sandbox-exec`/App Sandbox entitlements or a separate signed helper with `com.apple.security.app-sandbox` and no network entitlement, plus `setrlimit`. Linux: user namespaces + seccomp-bpf + cgroups v2 (e.g. bubblewrap-style) with no network namespace. iOS/iPadOS: no subprocesses — untrusted generators cannot be supported; keep the feature disabled |
 | `mg_gui` / `midigenesis_studio` (Qt Widgets) | Desktop: yes by inspection; iOS: not suitable | `WIN32` executable flag | macOS: `MACOSX_BUNDLE`, Info.plist, icon, codesigning/notarisation, macdeployqt. Linux: desktop file, icon, AppImage/Flatpak or distro packaging. iOS/iPadOS: Qt Widgets is not a touch-first UI; a Qt Quick front end over `mg_core` would be needed |
 | Sample extension | Code yes (stdio JSON lines) | manifest names `sample_extension.exe` | Per-platform manifest (`executable` without `.exe`), executable bit, and codesigning on macOS; not possible on iOS |
-| Build system (CMake, presets, flags, ABI check) | CMake logic mostly guarded | VS generators, x64 architecture, MSVC flags, `msvc20xx_64` ABI policy, Windows Qt discovery | New presets (Ninja + Clang on macOS/Linux; Xcode generator + Qt for iOS toolchain), a reproducibility flag set for Clang/GCC, an ABI policy for `macos`/`gcc_64`/`ios` Qt kits instead of the current warning |
+| Build system (CMake, presets, flags, ABI check) | CMake logic mostly guarded | Visual Studio generators, x64 architecture, MSVC flags, `msvc20xx_64` ABI policy, Windows Qt discovery | New presets (Ninja + Clang on macOS/Linux; Xcode generator + Qt for iOS toolchain), a reproducibility flag set for Clang/GCC, an ABI policy for `macos`/`gcc_64`/`ios` Qt kits instead of the current warning |
 | Tests | Core and most QtTest suites yes by inspection | `adversarial_worker.cpp` (unguarded Win32), sandbox/worker/extension tests using `.exe` and `Z:/` paths, PATH-based Qt lookup | Guard or port the adversarial worker, make executable names/paths platform-neutral, mark sandbox tests Windows-only or add per-OS backends, set rpath for Qt |
-| Packaging (install, CPack, `cmake/check_package.cmake`) | No | VC++ runtime install, windeployqt layout, `-win64` ZIP, DLL checks | macOS: `.app` + DMG via macdeployqt and notarisation; Linux: AppImage/Flatpak/deb; iOS: Xcode archive and App Store/TestFlight. Each needs its own SBOM run and license review (MG-133) — e.g. Qt for iOS is statically linked, which changes the LGPL relinking obligation substantially |
+| Packaging (install, CPack, `cmake/check_package.cmake`) | No | VC++ runtime install, windeployqt layout, `-win64` ZIP, DLL checks | macOS: `.app` + disk image via macdeployqt and notarisation; Linux: AppImage/Flatpak/deb; iOS: Xcode archive and App Store/TestFlight. Each needs its own SBOM run and license review (MG-133) — e.g. Qt for iOS is statically linked, which changes the LGPL relinking obligation substantially |
 | Governance tooling (`mg_repo_check`, `mg_ledger`, `cmake -P` scripts) | Yes (standard C++20 and CMake; `governance.r6_tooling_portable`, `governance.r6_no_python_tooling`) | `mg_repo_check`'s offline probe observer (allowlisted Win32 file) | Build with the platform's C++20 compiler; the offline observer needs a per-OS backend |
 
 #### Constraints kept by the current code (do not regress)
@@ -407,7 +407,7 @@ Accepted (2026-11-30, MG-482)
 Before MG-482, each studio feature assembled its own provider chain (compose with Claude, compose with a local
 server, the composer session, the provider studio check, the Models connection test, and the developer smoke and
 hybrid-run tools). Some chains lacked the privacy filter, the budget or the audit. A new feature could construct an
-adapter directly and skip any of them (SSRF guidance: one choke point, S401; failover policy: S400).
+adapter directly and skip any of them (server-side request forgery guidance: one choke point, S401; failover policy: S400).
 
 #### Decision
 `mg::qt::ProviderFactory` (src/qt/provider_factory.cpp) is the only production code that constructs
@@ -478,7 +478,7 @@ run in every gate are a form of fitness function: an automated, objective test o
   scripts/edit_paths_check.py by MG-836).
 
 ##### Amendment 2026-12-12 (MG-1196 T011, owner decision option A)
-Owner, PM session 2026-12-12 10:16 EST, on the MG-1196 question (A: link the studio command line to the network, B: a
+Owner, project manager session 2026-12-12 10:16 (US Eastern time), on the MG-1196 question (A: link the studio command line to the network, B: a
 separate local host, C: a narrower scope): "Link studio to network".
 
 `mg_ws_cli` and `midigenesis_ws` may link the service layer (`mg_qtsupport`), and one file, `src/cli_ws/studio_host.cpp`,
@@ -577,7 +577,7 @@ There are two command layers, one for songs and one for the studio's actions.
 | Graph | What it is | Persisted or derived |
 |---|---|---|
 | Revision graph | Immutable versions with ordered parent links (first parent = prepared on, further parents = merged) and one head per branch. `verifyRevisionGraph` reports structural and content-hash findings and never repairs. | Persisted (revisions, parents, branch heads); the graph view is derived per snapshot |
-| Task DAG | A song session's plan: tasks with a kind, a region and a role; edges that would close a cycle are refused; a task is ready when its prerequisites succeeded. | Persisted by the session service (sessions, tasks, dependencies, events) |
+| Task DAG (directed acyclic graph) | A song session's plan: tasks with a kind, a region and a role; edges that would close a cycle are refused; a task is ready when its prerequisites succeeded. | Persisted by the session service (sessions, tasks, dependencies, events) |
 | Session lifecycle | Task states move only by appending a transition event with the status projection; stale moves are refused; reopening applies the restart rule (running tasks become interrupted or uncertain) and sends nothing. | Persisted; loading replays events to the stored status |
 | Coordinator staging state | `CompositionState`: the Qt-free staging and validation engine (stage, preview, lock invariant) used by the older composer session. | In memory; its approved result is committed by the service, not published by itself |
 
@@ -674,7 +674,7 @@ Every rule of `docs/architecture/dependency-rules.json`, with the ADR that decid
 
 - [Architecture boundaries](#architecture-boundaries-mg-009) and [edit-path inventory](../../tools/repo_check/data/edit-paths.md).
 - [AI composer guide](../guides/ai-composer.md) and [privacy and security guide](../guides/privacy-security.md).
-- [Build guide](../guides/build.md) and [workspace command line](../cli/README.md#reference-song-workspace-command-line-midigenesis_ws).
+- [Build guide](../guides/build.md) and [workspace command line](../cli/README.md#reference-song-workspace-command-line).
 
 ### Source facts
 
@@ -724,7 +724,7 @@ Checked by `mg_repo_check guide-facts --guide developer-architecture` (CTest
 
 MG-572. How MidiGenesis stores a song: the folder, the database tables and the migration that created each one, how a
 change becomes a version, what happens after a crash, backups, the portable archive, schema upgrades, and the procedure
-for getting a song back from a backup. The commands are in the [workspace command line guide](../cli/README.md#reference-song-workspace-command-line-midigenesis_ws); this
+for getting a song back from a backup. The commands are in the [workspace command line guide](../cli/README.md#reference-song-workspace-command-line); this
 guide explains the format they work on.
 
 Every `mg-verify` example below is run by CTest `docs.check` against the built `midigenesis_ws` in an empty scratch
@@ -759,9 +759,9 @@ musical data (prompt history, migration 0008); erasing one keeps a dated empty m
 
 ### Schema by migration
 
-The database is SQLite with STRICT tables, `journal_mode=WAL`, `synchronous=FULL` and foreign keys on; every
+The database is SQLite with `STRICT` tables, `journal_mode=WAL`, `synchronous=FULL` and foreign keys on; every
 connection sets and reads these back before use. Identifiers are typed ids (`wsp_`, `brn_`, `rev_`, `ses_`, `tsk_`,
-`att_`, `cnd_`, `prp_`, `dec_`, `evt_`, `chk_` followed by a UUID version 7, 40 characters); content is stored once in
+`att_`, `cnd_`, `prp_`, `dec_`, `evt_`, `chk_` followed by a UUID (universally unique identifier) version 7, 40 characters); content is stored once in
 `blobs` under its SHA-256 hash. History is never deleted by cascade (`ON DELETE RESTRICT` everywhere). The migration
 files in `src/workspace/schema/` are applied in order inside one transaction and each one's SHA-256 is pinned in the
 program; a file is never edited, a change is always a new file. The current schema version is **10**.
@@ -940,7 +940,7 @@ process by CTest `workspace.ws_cli_process`; damaged-copy validation (exit 5) by
 
 ### Related
 
-- [Workspace command line](../cli/README.md#reference-song-workspace-command-line-midigenesis_ws): every `midigenesis_ws` command and exit code.
+- [Workspace command line](../cli/README.md#reference-song-workspace-command-line): every `midigenesis_ws` command and exit code.
 - [Troubleshooting](../guides/troubleshooting.md).
 - [ADR R3-0001](../lab/engineering/rounds/round3/adr/0001-workspace.md): why one SQLite workspace, durability and identity rules.
 - AI composer sessions, privacy and the developer architecture have their own guides (MG-575..MG-577).

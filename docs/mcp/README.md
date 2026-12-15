@@ -271,7 +271,7 @@ both are off until you turn them on, and neither is needed for anything in the [
 |---|---|---|---|
 | Model providers (Claude over the official API, a local OpenAI-compatible server such as LM Studio, approved compatible HTTPS hosts) | MidiGenesis studio calls a model | Studio, **File > Connect AI...**; advanced settings in *AI providers > Setup* (the Models panel, *View > Panels > Models*) | [provider operations](../guides/ai-composer.md#reference-provider-operations-budgets-resilience-local-servers-privacy-and-audit), [security](../lab/engineering/security/security.md) |
 | MCP server `midigenesis_mcp` | An MCP host (for example Claude Desktop or Claude Code) calls MidiGenesis tools | The host's MCP configuration | [MCP protocol pin and tools](#reference-midigenesis-mcp-protocol-pin-and-compatibility-matrix) |
-| MCP server `midigenesis_ws_mcp` | An MCP host reads one song workspace and, with `--grant-propose`, proposes changes to it | The host's MCP configuration | [workspace command line](../cli/README.md#reference-song-workspace-command-line-midigenesis_ws) |
+| MCP server `midigenesis_ws_mcp` | An MCP host reads one song workspace and, with `--grant-propose`, proposes changes to it | The host's MCP configuration | [workspace command line](../cli/README.md#reference-song-workspace-command-line) |
 
 Mocks are used in automated tests only and are never reported as real model results. A recorded real run with a
 provider is owner-run validation (MG-181: one owner-approved run with Claude and with a local Qwen model recorded).
@@ -316,7 +316,7 @@ usage: midigenesis_mcp [--verbose|--quiet] [--root DIR]... [--grant candidate.wr
 ...
 ```
 
-The server currently registers <!--count:mcp-tools-->77 tools (counted from its own `tools/list` answer by the
+The server currently registers <!--count:mcp-tools-->84 tools (counted from its own `tools/list` answer by the
 documentation checker). Tools that change a project or write candidates need `--grant candidate.write`; rendering
 and export need `--grant export.render`. Every tool, its capabilities and its side-effect class are listed in
 [the protocol page](#tools-mg-183).
@@ -428,7 +428,7 @@ WebSocket transport and no listening socket (ADR 0005; `mg_repo_check threat-mod
 | P2 | https://modelcontextprotocol.io/specification/2026-07-28/basic/lifecycle (Versioning and Compatibility) | Modern/legacy/dual-era terminology; per-request version; unsupported version → `-32022` "Unsupported protocol version" with `data.supported` and `data.requested`; `server/discover` mandatory; dual-era server serves legacy after `initialize` (scoped to the stdio process) and modern `_meta` requests statelessly; official 9-row era matrix. |
 | P3 | https://modelcontextprotocol.io/specification/2026-07-28/basic/index | ids string or integer, never null; notifications get no response; results carry `resultType` (`complete`); error codes `-32700`, `-32600..-32603`, MCP `-32020` HeaderMismatch, `-32021` MissingRequiredClientCapability, `-32022` UnsupportedProtocolVersion; `-32000..-32019` legacy (SHOULD NOT use); `-32002`, `-32042` MUST NOT be emitted; required `_meta` keys `io.modelcontextprotocol/protocolVersion` and `io.modelcontextprotocol/clientCapabilities` (missing → `-32602`); result `_meta["io.modelcontextprotocol/serverInfo"]` SHOULD be sent; JSON Schema default dialect 2020-12, no network `$ref` dereferencing, bounded composition keywords. |
 | P4 | https://modelcontextprotocol.io/specification/2026-07-28/server/discover | `server/discover` takes only `_meta`; result `supportedVersions`, `capabilities`, `_meta` serverInfo, optional `instructions`. |
-| P5 | https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio | newline-delimited messages without embedded newlines; nothing but MCP messages on stdout; stderr logging allowed; server never writes requests; exit promptly on stdin EOF; dual-era clients probe with `server/discover`, fall back to `initialize` on any non-modern error. |
+| P5 | https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio | newline-delimited messages without embedded newlines; nothing but MCP messages on stdout; stderr logging allowed; server never writes requests; exit promptly at the end of stdin; dual-era clients probe with `server/discover`, fall back to `initialize` on any non-modern error. |
 | P6 | https://modelcontextprotocol.io/specification/2026-07-28/server/tools | `tools` capability; `tools/list` deterministic order, not varying per connection; Tool `name`, `title`, `description`, `inputSchema` (object schema, never null), `outputSchema`, `annotations`; names 1..128 chars of `[A-Za-z0-9_.-]`, unique; `tools/call` result `content`, `structuredContent` (conforms to `outputSchema`, also serialized as text), `isError`; unknown tool → JSON-RPC error `-32602`; input validation failures → `isError: true`; stateful tools use opaque high-entropy handles with bounded lifetime; servers validate inputs, rate limit, sanitize outputs. |
 | P7 | https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle | `initialize` (`protocolVersion`, `capabilities`, `clientInfo`) → (`protocolVersion`, `capabilities`, `serverInfo`, `instructions`); `notifications/initialized`; only pings before initialization; negotiation: same version if supported, else another supported (SHOULD be latest). |
 | P8 | https://modelcontextprotocol.io/specification/2025-11-25/server/tools | legacy tool shapes (no `resultType`); `structuredContent` is an object. |
@@ -483,7 +483,7 @@ captured separately (`tests/cmake/mcp_stdio_test.cmake`, fixtures `tests/fixture
 
 | # | Session (client shape) | Expected outcome | Evidence |
 |---|---|---|---|
-| 13 | Legacy 2025-11-25 client: `initialize`, `notifications/initialized`, `ping`, `tools/list`, `tools/call` (ok, invalid arguments, unknown tool), `notifications/cancelled`, `resources/list` (an unknown method before MG-197, served since), second `initialize` | 8 responses in order, golden-equal; logs only on stderr; exit 0 at EOF | tested: `mcp.stdio_legacy`, `test_mcp_server` |
+| 13 | Legacy 2025-11-25 client: `initialize`, `notifications/initialized`, `ping`, `tools/list`, `tools/call` (ok, invalid arguments, unknown tool), `notifications/cancelled`, `resources/list` (an unknown method before MG-197, served since), second `initialize` | 8 responses in order, golden-equal; logs only on stderr; exit 0 at the end of input | tested: `mcp.stdio_legacy`, `test_mcp_server` |
 | 14 | Modern 2026-07-28 client: `server/discover`, `tools/list`, `tools/call` with trace context, unsupported revision, missing capabilities, missing metadata, `ping` | 7 responses, `resultType` + serverInfo `_meta`, `-32022`/`-32602` as above | tested: `mcp.stdio_modern`, `test_mcp_server` |
 | 15 | Hostile input: garbage, truncated JSON, batch, null id, wrong `jsonrpc`, client response, invalid notification, escape sequences in arguments, non-object params, a 1.1 MiB line | 11 responses, server keeps serving after each, stdout stays pure | tested: `mcp.stdio_noise`; the checker itself rejects a stdout banner (`mcp.stdio_purity_negative`) |
 | 16 | Legacy client then modern request on the same process | modern request served statelessly | tested: `test_mcp_server::modernVersionErrors` |
@@ -582,7 +582,7 @@ Contract: `specs/187-mg-187-generator-tools/contracts/generator-tools.md`. Disco
   (defaults by role), `role`, required `seed`, and `params` (`[{name, value}]`, validated against the strategy). Returns `notes`
   (at most 3 000) and `provenance`: tool, strategy, version, category, seed, substream (= strategy id), all parameters used
   (defaults filled), method origin, context and the catalog fingerprint (SHA-256 of the canonical note list). Same inputs and
-  seed → identical result; with the catalog fixture context the fingerprint equals `docs/catalog/strategies.md`.
+  seed → identical result; with the catalog fixture context the fingerprint equals `tests/resources/generated/reference/catalog/strategies.md`.
 - Convenience tools with a closed strategy list and a default: `generator.melody` (lead; `contour_arch`), `generator.bass`
   (`bass_octave`), `generator.drums` (drums, percussion; `drums_four_on_floor`), `generator.chords` (chords, piano, pad,
   strings; first `hp_*`), `generator.arpeggio` (`arp_up`). They behave exactly like `generator.run`.
@@ -932,7 +932,7 @@ meaning.
   degenerate (the ids are listed by `metrics.styles`). The calibration data is unchanged; a richer calibration set is a
   follow-up for its owner.
 
-Journey (CTest `core.mcp_usability_standalone`, a SCRIPTED primed agent: a fixed call sequence, not a model):
+Journey (CTest `core.mcp_usability_standalone`, a scripted primed agent: a fixed call sequence, not a model):
 `workspace.open_session`, `workspace.list_projects`, `workspace.open_project` (corpus `rock_iron_road`), `score.summary`
 (LEAD plays in SOLO and CHORUS_C), `evaluate.metrics` (LEAD scope, `pop_rock`, compact: `melody.stepwise_ratio` 0.406 below
 the band 0.458..0.783), `evolve.search` (LEAD in those sections, target objective on the band, require_gate, compact),

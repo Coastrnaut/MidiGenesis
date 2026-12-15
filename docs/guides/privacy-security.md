@@ -434,7 +434,7 @@ information, not legal advice. Research and audit trail: [provider privacy revie
 
 ### Before you enable a provider
 
-- MidiGenesis works offline by default. No provider is contacted until you configure one, assign it to a role and
+- MidiGenesis makes no outbound connection before you accept. No provider is contacted until you configure one, assign it to a role and
   approve the request (consent gate and payload preview, see [provider operations](ai-composer.md#reference-provider-operations-budgets-resilience-local-servers-privacy-and-audit)).
 - Each provider is a separate recipient with its own terms. MidiGenesis makes no privacy promise on behalf of any
   provider and does not know how long a provider keeps a given request.

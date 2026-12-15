@@ -265,7 +265,7 @@ without REAPER, and requires the newest run to be version 2 with no findings.
   stay version 2 evidence):
   - A modal key is written with its parent scale's key signature (D dorian: no sharps or flats, minor flag) instead of
     the tonic's major signature, plus a text event `mg:key D dorian` that `midigenesis_ws import` reads back.
-  - Bank select (CC0/CC32) is written before the program change at the same tick, and import keeps the first tick-0
+  - Bank select (controllers 0 and 32) is written before the program change at the same tick, and import keeps the first tick-0
     program as the track program, so no extra `program 0` is written.
   - A song that declares no key or tempo (an imported file without those events) is written without a key signature
     and without a tempo event; readers then apply the SMF defaults (C major, 120 qpm).
@@ -278,7 +278,7 @@ without REAPER, and requires the newest run to be version 2 with no findings.
   at 0, so files stay aligned.
 
 #### Re-running the REAPER check
-1. Make the exports, write a jobs file (`<input .mid>` TAB `<output .json>` per line), then run
+1. Make the exports, write a jobs file (`<input .mid>`, a tab, `<output .json>` per line), then run
    `cmake -DREAPER=<reaper.exe> -DJOBS=<jobs.tsv> -DOUT_DIR=<dir> -P cmake/owner/reaper_import.cmake`
    (add `-DDRY_RUN=ON` to see the plan without starting REAPER). This starts REAPER once with a 300 s cap
    (`-DTIMEOUT`, at most 300). The import script writes the reports and a done marker, then quits REAPER itself
@@ -304,14 +304,14 @@ Not tested in a DAW: steps 2 and 3 with a folder written by the current `midi-ex
 
 #### Re-running the Ableton Live check
 1. Stage the Remote Script and a scratch project with the inputs (`<run>/inputs/manifest.json` lists the MIDI files
-   and their sha256): `cmake -DACTION=stage -DOUT_DIR=<run dir> -DINPUTS=<run>/inputs -DPROJECT_DIR=<new scratch dir>
-   -P cmake/owner/ableton_import.cmake`. Every sha256 is checked before anything is created; without Live's default
+   and their sha256):
+   `cmake -DACTION=stage -DOUT_DIR=<run dir> -DINPUTS=<run>/inputs -DPROJECT_DIR=<new scratch dir> -P cmake/owner/ableton_import.cmake`. Every sha256 is checked before anything is created; without Live's default
    Set the runner prints `SKIPPED` (exit 4).
 2. Start Live, open `<scratch dir>/MidiGenesisCheck.als`, select `MidiGenesisCheck` as a Control Surface (Settings >
    Link, Tempo & MIDI), and wait: `cmake -DACTION=wait -DOUT_DIR=<run dir> -P cmake/owner/ableton_import.cmake`
    (at most 1800 s).
-3. Close Live with "Don't Save", then `cmake -DACTION=cleanup -DOUT_DIR=<run dir> -DPROJECT_DIR=<scratch dir>
-   -P cmake/owner/ableton_import.cmake` removes the staged script and the scratch project.
+3. Close Live with "Don't Save", then
+   `cmake -DACTION=cleanup -DOUT_DIR=<run dir> -DPROJECT_DIR=<scratch dir> -P cmake/owner/ableton_import.cmake` removes the staged script and the scratch project.
 4. Compare with `mg_repo_check daw-ableton-reports <run dir> --write` (CTest `governance.daw_ableton_reports`).
 
 ### Manual check procedure (per DAW)
@@ -466,7 +466,7 @@ User map (`mg.articulation_map` v1):
 
 - `track`: 1-based position or an exact, unique track name. `target`: `cc:N`, `pitch_bend` (-8192..8191) or
   `channel_pressure` (0..127). Controllers 0, 32, 6, 38, 96..101 and 120..127 are refused (bank select, data entry,
-  RPN/NRPN, channel mode).
+  registered and non-registered parameter numbers, channel mode).
 - `interpolation`: `step` (one event per point) or `linear` (one value per `resolution_ticks`, default ppq/8, rounded
   half away from zero, ending exactly on the last point); repeated values are dropped.
 - Points are strictly increasing and inside the song. A lane overlapping existing events of the same target on that
@@ -545,7 +545,7 @@ single-threaded so renders are reproducible for a given library build and SoundF
 
 The original oscillator is used, with a reason, when: FluidSynth is not configured; the library path is missing,
 relative or not a `.dll`; the file is not a valid x64 library or cannot be loaded; required entry points are
-missing; the version is older than 2.0; the SoundFont is missing, invalid (no RIFF `sfbk` header, over 1 GiB) or
+missing; the version is older than 2.0; the SoundFont is missing, invalid (no `RIFF` `sfbk` header, over 1 GiB) or
 not approved; or FluidSynth cannot load the SoundFont.
 
 The library is loaded only from the configured absolute path; its own folder and the Windows system folders are
@@ -1097,12 +1097,12 @@ the audio exactly and that section cues equal the `av_manifest.json` alignment p
   wins, presets locked so projectM never switches on its own), renders and calls a per-frame callback. The
   instance is always destroyed.
 - **Runtime loader (service layer):** `mg::qt::ProjectMLibrary::load(absolutePath)` accepts only an absolute path
-  to a `.dll` PE image (validated before loading, so Windows never shows a "Bad Image" dialog; system error
+  to a `.dll` PE (Portable Executable) image (validated before loading, so Windows never shows a "Bad Image" dialog; system error
   dialogs are also suppressed while loading), loads it with `LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR |
   LOAD_LIBRARY_SEARCH_SYSTEM32` (never the current directory or PATH), resolves all entry points or names the
   missing ones, and records the file SHA-256 and reported version. There is no link-time dependency.
-- **Host tool:** `midigenesis_visualhost probe --projectm ABS` and `midigenesis_visualhost render --projectm ABS
-  --package AV_DIR --report FILE.json [--preset-dir DIR] [--frames N] [--width W] [--height H] [--sample-every K]`.
+- **Host tool:** `midigenesis_visualhost probe --projectm ABS` and
+  `midigenesis_visualhost render --projectm ABS --package AV_DIR --report FILE.json [--preset-dir DIR] [--frames N] [--width W] [--height H] [--sample-every K]`.
   It creates an OpenGL 3.3 core context on a never-shown window (libprojectM 4.1.8 renders into the default
   framebuffer), initializes the GLEW runtime that libprojectM uses on Windows, renders, reads back every Kth
   frame and the last, and writes a `midigenesis.projectm-run` v1 report (library path/SHA-256/version, GL strings,
@@ -1167,7 +1167,7 @@ assign them to one.
 
 1. `--assign "VOICE LINE=18,3=9"`: the part with this name, or with this number in the song, goes to this lane.
    A name may hold a comma: an entry ends at the comma after its number.
-2. **Words.** A phrase of a lane occurs in the part's name ("gtr l" in "GTR L MUTE"). The phrase with the most words wins;
+2. **Words.** A phrase of a lane occurs in the part's name ("gtr l" in `GTR L MUTE`). The phrase with the most words wins;
    of two equal ones, the lane that fits the part's sound. "bell" and "bells" are the same word.
    Parts recognised by the same phrase share the lane; a part that another phrase brings to a taken lane goes on to the next rules.
 3. **Drums.** The notes of a drum part are divided: kick, snare, hats, cymbals, toms, percussion.

@@ -284,7 +284,7 @@ All three are on by default, change no compiled output and can be turned off at 
   configured inside a `vcvars64` developer environment) with a pinned, checksum-verified sccache and the GitHub
   Actions cache; see [Regression and CI](../lab/engineering/process/regression-and-ci.md). The same presets work locally from a Developer
   PowerShell if you install sccache yourself.
-- **Qt code generation only where needed**. `qt_standard_project_setup()` turns AUTOMOC and AUTOUIC on everywhere.
+- **Qt code generation only where needed**. `qt_standard_project_setup()` turns `AUTOMOC` and `AUTOUIC` on everywhere.
   With the Visual Studio generators, every target that has them also gets two helper projects
   (`<target>_autogen`, `<target>_autogen_timestamp_deps`). The following never get code generation:
 
@@ -293,11 +293,11 @@ All three are on by default, change no compiled output and can be turned off at 
     `mg_test_program` (`mg_add_qtest` already does);
   - the three test runners.
 
-  Configure stops, naming the program and the fix, if a Qt test program without AUTOMOC has a meta-object macro or
+  Configure stops, naming the program and the fix, if a Qt test program without `AUTOMOC` has a meta-object macro or
   includes a generated `.moc` or `ui_` file (`build.autogen_guard`).
 
-To compare build times, use `cmake -DPRESET=<windows-msvc|windows-msvc-core> -DBINARY_DIR=<new dir> -DLABEL=<name>
--DOUT_DIR=<dir> -P cmake/build_timing.cmake`. It times configure, a clean build, a no-op build, three incremental
+To compare build times, use
+`cmake -DPRESET=<windows-msvc|windows-msvc-core> -DBINARY_DIR=<new dir> -DLABEL=<name> -DOUT_DIR=<dir> -P cmake/build_timing.cmake`. It times configure, a clean build, a no-op build, three incremental
 builds (after touching a test source, a core source and `include/midigenesis/mgl/ast.h`), the test listing and the
 test run in a fresh directory, with `-j 8` by default, and writes `<dir>/<name>.json` plus one log per step. Other
 options (`STEPS`, `JOBS`, `SOURCE_ROOT`, `CONFIG`, `TARGET`, `CONFIGURE_ARGS`, the touch files, `STEP_TIMEOUT`) are
@@ -395,12 +395,12 @@ repository check is a `mg_repo_check` subcommand (one file in `tools/repo_check/
 experiment pipeline `scripts/experiments/` stays Python. `governance.r6_no_python_tooling` (MG-869) fails on any Python or
 PowerShell file outside the allowed places listed in [scripts/README.md](../../scripts/README.md).
 
-The engineering runners are CMake scripts: the batch gate `cmake --workflow --preset gate` (or `cmake
--DGATE_ACTION=run -DGATE_FEATURE=MG-NNN -P cmake/gate.cmake`), the warm build slots `cmake -DSLOT=N -DBRANCH=<branch>
--P cmake/agent_slot.cmake` (default pre-merge check `mg_ledger premerge`), and the machine-wide build token
+The engineering runners are CMake scripts: the batch gate `cmake --workflow --preset gate` (or
+`cmake -DGATE_ACTION=run -DGATE_FEATURE=MG-NNN -P cmake/gate.cmake`), the warm build slots
+`cmake -DSLOT=N -DBRANCH=<branch> -P cmake/agent_slot.cmake` (default pre-merge check `mg_ledger premerge`), and the machine-wide build token
 `cmake -DMODE=try -P cmake/build_token.cmake -- <full build or full ctest command>` (at most 5 at once; exit 2 when all
-tokens are taken). From PowerShell: `cmake -DMODE=try -P cmake/build_token.cmake -- cmd /c "start /belownormal /wait /b
-cmake --build --preset windows-msvc-release -j 8"`; from Git Bash write `cmd //c` (MSYS rewrites `cmd /c` into a path,
+tokens are taken). From PowerShell:
+`cmake -DMODE=try -P cmake/build_token.cmake -- cmd /c "start /belownormal /wait /b cmake --build --preset windows-msvc-release -j 8"`; from Git Bash write `cmd //c` (Git Bash rewrites `cmd /c` into a path,
 so nothing runs and the token step exits 0). On Windows the wrapper runs the command through `mg_job_run`
 (tools/job_run) in a kill-on-close job, so killing the wrapper (for example with `timeout`) also ends the ctest or cmake
 it started, and when the command ends any process it left behind (such as a `start /b` child) is ended too, except
@@ -423,7 +423,7 @@ It copies (never moves) `midigenesis`, `midigenesis_ws`, `midigenesis_mcp` and `
 `build\windows-msvc\Release` to `out\lab-bin\<short-sha>\` (out\ is gitignored), with the Qt runtime from
 `windeployqt --no-translations --no-compiler-runtime` (or `env.cmd`/`env.ps1` that put the Qt bin directory on
 PATH when windeployqt is unavailable), the non-Qt DLLs the executables import from the build directory, and
-`manifest.json` (commit, dirty flag ignoring `docs/lab/`, preset, UTC time, sha256 of every exe and DLL, and the
+`manifest.json` (commit, dirty flag ignoring `docs/lab/`, preset, UTC (coordinated universal time) time, sha256 of every exe and DLL, and the
 output of `midigenesis catalog`, `midigenesis strategies` and `midigenesis_mcp --print-catalog`, or
 `"unavailable"` with the error). `out\lab-bin\LATEST.txt` holds the newest short sha. The drop is refused (exit 2)
 when an executable is missing or older than HEAD's commit time (`-DALLOW_STALE=ON` overrides) and keeps the newest
@@ -545,7 +545,7 @@ set and GPU readings; those columns are historical.
 ### Recorded short campaign (2026-11-30, Release build)
 
 Evidence: `.autonomy/evidence/MG-129/real-campaign/`. This was 8 full-length jobs (8 presets, population 32,
-up to 12 generations) on a 32-logical-processor machine with an NVIDIA RTX A6000.
+up to 12 generations) on a 32-logical-processor machine with an Nvidia RTX A6000 graphics card.
 
 | Run | Jobs | Wall s (script) | Process CPU s | CPU % of machine (sampled mean / max) | GPU util % (mean / max, device-wide) |
 |---|---|---|---|---|---|
