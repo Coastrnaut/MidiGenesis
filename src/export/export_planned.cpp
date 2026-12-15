@@ -24,7 +24,9 @@ bool endsWithNoCase(const std::string& s, const std::string& tail) {
 }  // namespace
 
 bool hasSourceRoutes(const Composition& song) {
-    return std::any_of(song.tracks.begin(), song.tracks.end(), [](const Track& t) { return t.sourcePort >= 0 && t.sourceChannel >= 0; });
+    return std::any_of(song.tracks.begin(), song.tracks.end(), [](const Track& t) {
+        return t.sourcePort >= 0 && t.sourceChannel >= 0 && t.channel == t.sourceChannel;  // a changed channel is not replayed
+    });
 }
 
 std::string portFileName(const std::string& name, int port) {

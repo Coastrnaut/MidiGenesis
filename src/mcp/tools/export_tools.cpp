@@ -133,15 +133,16 @@ ToolOutcome exportLanes(const Json& args, ToolContext& ctx) {
     if (args["assign"].isArray()) {
         const Composition& song = t.value().project->score;
         for (const auto& a : args["assign"].asArray()) {
-            // MG-3591 (FR-006): "id:<n>" names one part by its stable id (passed on as its number; lane.unknown when no
-            // part holds it). A name keeps its meaning here: every part with that name goes to the lane (MG-3540).
-            std::string part = a["part"].asString();
-            if (part.rfind("id:", 0) == 0) {
-                const auto lane = resolveLaneRef(song, part);
+            // MG-3591 (FR-006): "id:<n>" names one part by its stable id, passed on as its index so that no part's name
+            // (a part named "3", say) can take it; lane.unknown when no part holds it. A name keeps its meaning here:
+            // every part with that name goes to the lane (MG-3540).
+            exporter::LaneAssignment item{a["part"].asString(), static_cast<int>(a["lane"].asInt()), std::nullopt};
+            if (item.part.rfind("id:", 0) == 0) {
+                const auto lane = resolveLaneRef(song, item.part);
                 if (!lane.ok()) return fail(lane.error());
-                part = std::to_string(lane.value() + 1);
+                item.index = lane.value();
             }
-            options.assign.push_back({part, static_cast<int>(a["lane"].asInt())});
+            options.assign.push_back(std::move(item));
         }
     }
     const auto lanes = exporter::buildLaneSong(t.value().project->score, layout.value(), options);

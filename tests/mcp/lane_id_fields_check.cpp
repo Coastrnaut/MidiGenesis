@@ -139,12 +139,52 @@ int exportMidiPlan() {
     return 0;
 }
 
+// Lead review M1: an id on the export.lanes part reaches the part it names even when another part's name is that part's
+// number. DRUMS is renamed "3" and LEAD is the song's third part: "id:<LEAD>" must put LEAD on the lane, not the part "3".
+int exportLanesIdIsNotAName() {
+    mgtest::McpWorkspaceFixture f({{"trio.mgl", kTrio}});
+    f.setExportAllowed(true);
+    const auto o = f.open("trio.mgl");
+    auto& proj = f.ws()->session(o.session)->open.at(o.project);
+    mg::StableId leadId = 0;
+    std::size_t leadIndex = 0;
+    for (std::size_t i = 0; i < proj.project.score.tracks.size(); ++i) {
+        auto& t = proj.project.score.tracks[i];
+        if (t.name == "DRUMS") t.name = "3";
+        if (t.name == "LEAD") { leadId = t.id; leadIndex = i; }
+    }
+    CHECK(leadId != 0 && leadIndex == 2);
+    proj.revision = mg::mgl::revisionOf(proj.project);
+    const int lane = 12;
+    Json on = args({{"session_id", Json(o.session)}, {"project_id", Json(o.project)}, {"layout", Json("general-14")}});
+    on["assign"] = Json(mg::JsonArray{args({{"part", Json("id:" + std::to_string(leadId))}, {"lane", Json(lane)}})});
+    auto r = f.call("export.lanes", on);
+    CHECK(!r.isError);
+    bool leadAssigned = false, numberNameAssigned = false;
+    for (const auto& part : r.structured["lane_report"]["parts"].asArray()) {
+        const bool assigned = part["reason"].asString() == "assigned";
+        if (part["name"].asString() == "LEAD") leadAssigned = assigned && part["lanes"].asArray().at(0)["lane"].asInt() == lane;
+        if (part["name"].asString() == "3") numberNameAssigned = assigned;
+    }
+    CHECK(leadAssigned);
+    CHECK(!numberNameAssigned);
+    // the bare text "3" keeps its MG-3540 meaning: the part named "3" (by name first)
+    on["assign"] = Json(mg::JsonArray{args({{"part", Json("3")}, {"lane", Json(lane)}})});
+    auto byName = f.call("export.lanes", on);
+    CHECK(!byName.isError);
+    for (const auto& part : byName.structured["lane_report"]["parts"].asArray())
+        if (part["name"].asString() == "3") CHECK(part["reason"].asString() == "assigned");
+    std::printf("lane_id_fields_check: export.lanes id:<n> is never read as a part's name\n");
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN(lane_id_fields_check) {
     if (registryScan() != 0) return 1;
     if (planToolCalls() != 0) return 1;
     if (exportMidiPlan() != 0) return 1;
+    if (exportLanesIdIsNotAName() != 0) return 1;
     std::printf("lane_id_fields_check: OK\n");
     return 0;
 }

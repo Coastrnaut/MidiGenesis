@@ -79,8 +79,11 @@ studio.
    the port meta when present) and the channel of its first channel event; a track with no channel event records none.
 2. **Given** routes kept, **When** the song is exported, **Then** each lane with a route uses it exactly, and the
    canonical hash equals the imported file's.
-3. **Given** a route that clashes with an incompatible lane, **When** exported with routes kept, **Then**
-   `export.channels.needs_ports` names the clash and no file is written.
+3. **Given** a source that put two incompatible lanes on one port and channel, **When** exported with routes kept,
+   **Then** both are replayed exactly and the report lists the share; **When** exported with routes off, **Then** the plan
+   separates them.
+4. **Given** an imported track whose channel the person then changes, **When** the song is exported with routes kept,
+   **Then** that lane is planned on its new channel and its old route is not replayed.
 
 ---
 
@@ -96,7 +99,8 @@ confused.
 **Acceptance Scenarios**:
 
 1. **Given** two lanes named "Guitar", **When** any MCP tool with a track field is called with `id:<n>` of the second,
-   **Then** it acts on that lane only.
+   **Then** it acts on that lane only, except the plan tools, which refuse it as `lane.ambiguous` (FR-006); the first lane
+   is never changed.
 2. **Given** a name shared by two lanes, **When** a tool is called with the bare name, **Then** it is refused as
    ambiguous (`lane.ambiguous`), naming both ids; a unique name still works as before.
 3. **Given** `id:<n>` for an id not in the song, **Then** `lane.unknown`.
@@ -129,9 +133,11 @@ survive edit, lock, save, reopen and export.
 
 ### Functional Requirements
 
-- **FR-001**: CLI, studio and MCP MIDI export MUST place channels with the channel plan; a song that already fits its
-  document channels without a clash MUST export byte-identically to before (all existing export goldens and the proof A
-  corpus unchanged).
+- **FR-001**: The MIDI-file export of each front end (CLI `export FILE --out OUT.mid`, studio File > Export MIDI file...,
+  MCP `export.midi`) MUST place channels with the channel plan; a song that already fits its document channels without a
+  clash MUST export byte-identically to before (all existing export goldens and the proof A corpus unchanged). The bundle
+  export (`export --dir`, studio Export bundle) and production MIDI (`midi-export`) are out of scope and keep their
+  document channels; `--ports` and `--no-source-routes` with `--dir` are usage errors (rationale: amendment 001 A6).
 - **FR-002**: When the lanes need more ports than allowed, export MUST be refused with `export.channels.needs_ports`
   naming the lanes, and MUST write no file.
 - **FR-003**: The number of ports MUST be choosable (CLI `--ports N`, studio "Split across files", MCP `ports`), default 1;
@@ -139,9 +145,15 @@ survive edit, lock, save, reopen and export.
 - **FR-004**: Every export MUST produce a report listing each lane's port, channel, shared and replayed flags and the
   shares; the CLI prints it, the studio shows it, MCP returns it.
 - **FR-005**: MIDI import MUST record each track's source port and channel; an export with "keep source routes" MUST
-  replay them exactly.
+  replay them exactly, also where the source put two lanes on one port and channel (the share is listed in the report;
+  amendment 001 A8). A lane whose channel was changed after import no longer matches its source channel and MUST be
+  planned like a lane without a route.
 - **FR-006**: Every MCP tool with a track field MUST accept `id:<n>`; a bare name shared by two or more lanes MUST be
-  refused (`lane.ambiguous`); an unknown id MUST be refused (`lane.unknown`).
+  refused (`lane.ambiguous`); an unknown id MUST be refused (`lane.unknown`). Two exceptions (amendment 001 A2, A4): in
+  `export.lanes` a bare `part` name keeps its MG-3540 meaning (every part with that name goes to the lane) and is not
+  refused when shared, while `id:<n>` there names exactly one part and is never read as a part's name or number; the plan
+  tools (`arrangement.apply`, `generator.apply`, `rhythm.apply`) refuse `id:<n>` of a track whose name another track
+  shares with `lane.ambiguous`, because the plan knows tracks by name only. The other lane is never changed.
 - **FR-007**: Songs created from a layout or an AI chart MUST declare their lanes so empty lanes keep their ids, names,
   order and locks through edit, save, reopen and export.
 - **FR-009**: "Keep source routes" MUST default on when at least one lane has a source route and off otherwise, and
@@ -161,7 +173,8 @@ survive edit, lock, save, reopen and export.
 ### Measurable Outcomes
 
 - **SC-001**: 0 changed bytes in existing export goldens and the 400 proof A rebuilds.
-- **SC-002**: 0 exported files with two incompatible lanes on one port and channel.
+- **SC-002**: 0 files exported without source routes that have two incompatible lanes on one port and channel (with
+  routes kept a file reproduces its source, FR-005).
 - **SC-003**: The 32-lane fixture keeps 32 of 32 ids, names, empty lanes and locks after edit, lock, save, reopen and
   export from each of CLI, studio and MCP.
 - **SC-004**: 100% of MCP tools with a track field accept `id:<n>` (checked by a registry test).

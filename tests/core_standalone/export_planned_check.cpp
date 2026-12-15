@@ -271,6 +271,20 @@ int sourceRoutes(const std::filesystem::path& fixtures) {
     CHECK(sharedReplay.ok() && sharedReplay.value().files.size() == 1 && sharedReplay.value().plan.shares.size() == 1);
     CHECK(sharedReplay.value().plan.routes[1].replayed && sharedReplay.value().plan.routes[1].shared);
     CHECK(sharedReplay.value().files[0].bytes == canonical(shared));
+    // lead review M2: imported, then the person moves the bass to channel 6: the old route is not replayed, the lane
+    // is planned like any other and keeps its new channel, so one port is enough
+    Composition moved = two;
+    moved.tracks[1].channel = 5;
+    auto edited = exportMidiPlanned(moved, "two.mid");
+    CHECK(edited.ok() && edited.value().files.size() == 1);
+    CHECK(!edited.value().plan.routes[1].replayed && edited.value().plan.routes[1].port == 0 && edited.value().plan.routes[1].channel == 5);
+    CHECK(edited.value().plan.routes[0].replayed && edited.value().plan.routes[0].channel == 0);
+    CHECK(edited.value().files[0].song.tracks[1].channel == 5);
+    Composition allMoved = moved;
+    allMoved.tracks[0].channel = 2;
+    CHECK(!hasSourceRoutes(allMoved));
+    auto none = exportMidiPlanned(allMoved, "two.mid");
+    CHECK(none.ok() && !none.value().sourceRoutesKept && none.value().plan.routes[0].channel == 2);
     // the two delivered charts: imported, then replayed, give the imported song's canonical hash
     int charts = 0;
     for (const auto& [file, dialect] : {std::pair{"funk-002.mgchart", chart::Dialect::Funk}, std::pair{"industrial-035.mgchart", chart::Dialect::Industrial}}) {
