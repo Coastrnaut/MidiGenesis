@@ -11,15 +11,15 @@
 # (dialog:QInputDialog:Tuning) and the roll's Add a drum row and Set velocity (MG-1503, MG-1556). Earlier value, with the
 # Tuning action item only:
 #   728471a2c9880b17ece9010edc1ff23fa054a22bea556d231c8958a4f88fd69f
-# Re-pinned again (2026-12-14) for MG-3589/MG-3590 (the AI verbs and Kept candidates tabs of the composer dock) and
-# MG-3591 (File > Export MIDI file, action:actionExportPlannedMidi); the value below holds both. The two branch values, kept:
-#   df17807df9f5905c552b74b5019734d89b0dd3f0d86813caae2e0639d48d6462 (MG-3589/3590)
-#   1d6783265d65dadd7b7fce42d52947c9a751cbc57b0006ba2ff4f451dc40497d (MG-3591)
-# Earlier value, with the three dialogs of fix round 2:
+# Re-pinned again for MG-3591: the catalogue gained File > Export MIDI file (action:actionExportPlannedMidi). Earlier
+# value, with the three dialogs of fix round 2:
 #   7c5f3aba729f234f2d410922622dbf28aee59d31deca46466a7cd00045d6a166
-# Re-pinned again (2026-12-14) for MG-3588 and the gate 2 orphans: the item of the Claude Code send preview
-# (dialog:CliSendPreviewDialog) and the two dialogs of File > Export MIDI file covered by its action. Earlier value, kept:
-#   d9223497704a414c9ebe0379534369f9eb5957618d8fe1d02573cd2725ef9c9e
+# Re-pinned again for MG-3591 (gate 2 fix): the items of the Export MIDI file save and choices dialogs
+# (dialog:QFileDialog:Export MIDI file, dialog:QDialog). Earlier value, with File > Export MIDI file only:
+#   1d6783265d65dadd7b7fce42d52947c9a751cbc57b0006ba2ff4f451dc40497d
+# Re-pinned for MG-3588/3589/3590 with MG-3591 (proof D merge): the AI verbs and Kept candidates tabs and the Claude
+# Code send preview item (dialog:CliSendPreviewDialog). Earlier value, with the Export MIDI file dialogs of gate 2:
+#   215fee4fba0bcdd75dd0ad781e99cca15a6e4e082a12ad7f656171fa12b3b685
 # Then the sources the product configure generated (GEN) must embed exactly the working-copy bytes of each file, with the icons in file-name
 # order. Reads files only.
 cmake_minimum_required(VERSION 3.25)
@@ -46,7 +46,7 @@ set(want
     "resources/design/icons/stop.svg=b301da4651f8b0ed0d089343e2fc74ef9ff9d5ee17d3ad9cbbce224a3598f0eb"
     "resources/design/icons/task.svg=13e81e20dc747eb31378a55d35ee3432b9fe4eb0f4ac5730293b2e7dcb9a8b53"
     "resources/design/icons/uncertain.svg=2a8415d7621f8716ef0437d65b7100acdc2987e43f3b2b6fe0a2ff0690b5a98e"
-    "resources/ux/ia-catalogue.json=2da68909c617bce80de156cecb8c4603f55b424de534f7dd7562db7cbb205bfc")
+    "resources/ux/ia-catalogue.json=19b9573aa45d4406d53b60c239ba03eafad10203caea38e11be37fefae67a648")
 set(bad "")
 set(equal 0)
 foreach(pair IN LISTS want)

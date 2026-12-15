@@ -106,8 +106,8 @@ add_test(NAME evidence.run_preflight_selftest
                  "-DSRC=${CMAKE_CURRENT_LIST_DIR}/run_preflight" "-DPLANT=${CMAKE_CURRENT_LIST_DIR}/runner/plant"
                  "-DGIT=${GIT_EXECUTABLE}" "-DWORK=${CMAKE_BINARY_DIR}/evidence/run_preflight_selftest"
                  -P "${CMAKE_CURRENT_LIST_DIR}/run_preflight/run_preflight.cmake")
-set_tests_properties(evidence.run_preflight_selftest PROPERTIES LABELS evidence TIMEOUT 900
-                     PASS_REGULAR_EXPRESSION "run_preflight_selftest: OK")
+# passes on its exit code: the script ends with FATAL_ERROR (exit 1) when any case fails
+set_tests_properties(evidence.run_preflight_selftest PROPERTIES LABELS evidence TIMEOUT 900)
 # MG-963 T015: the old Python runner for the parity tests is run_experiment.py of the oracle export (scripts/experiments at the revision in
 # tests/r6/runner/slim/old_rev.txt, main before MG-963); the repository's run_experiment.py forwards to
 # mg_evidence and is only the new side's analysis-step host.

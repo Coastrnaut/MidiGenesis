@@ -1538,6 +1538,32 @@ Every panel has one anchor group in the Panels tab.
 - **Today:** Guided export > Folder
 - **Moved by:** MG-596
 
+<a id="ref-dialog-qfiledialog-export-midi-file"></a>
+### Export MIDI file (file)
+
+- **Id:** `dialog:QFileDialog:Export MIDI file` (window or dialog)
+- **What it does:** Where to save the MIDI file.
+- **When you need it:** Rarely; task: song; for producer
+- **On the Studio tab:** The studio header, on every page; region: song menu
+- **In the Panels tab:** Not anchored in the Panels tab
+- **Keys:** Alt+F, F
+- **Help line:** Choose the file name for the MIDI export.
+- **Today:** File > Export MIDI file... > Save as
+- **Moved by:** MG-598
+
+<a id="ref-dialog-qdialog"></a>
+### Export MIDI file (choices)
+
+- **Id:** `dialog:QDialog` (window or dialog)
+- **What it does:** Choose whether to split across files per port and whether to keep source routes.
+- **When you need it:** Rarely; task: song; for producer
+- **On the Studio tab:** The studio header, on every page; region: song menu
+- **In the Panels tab:** Not anchored in the Panels tab
+- **Keys:** Alt+F, F, then the choices
+- **Help line:** Split across files when the lanes need more than 16 channels, or keep the port and channel each imported track came from.
+- **Today:** File > Export MIDI file... > Choices
+- **Moved by:** MG-598
+
 <a id="ref-dialog-qfiledialog-export-portable-archive"></a>
 ### Export portable archive (file)
 

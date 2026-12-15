@@ -911,6 +911,10 @@ class api:
         return client.call("chart corpus", *words, **given(locals()))
 
     @staticmethod
+    def chart_format(client, *words, **host) -> Result:
+        return client.call("chart format", *words, **given(locals()))
+
+    @staticmethod
     def chart_manifest(client, *words, out: str = None, overwrite: bool = None, status: str = None, **host) -> Result:
         return client.call("chart manifest", *words, **given(locals()))
 

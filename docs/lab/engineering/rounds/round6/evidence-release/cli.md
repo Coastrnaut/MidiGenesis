@@ -1317,6 +1317,15 @@ check one MG Chart text: every located problem with a stable code, severity and 
 - Answer fields: `accepted`, `counts`, `dialect`, `findings`, `findings_total`, `lane_manifest`, `range`, `rules`, `schema`, `summary`, `timing`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 7 refused
 
+### studio chart format
+
+preview the canonical form of one MG Chart text as a diff only: named variants and whitespace normalisations proved to expand to the same score, changes to the music as proposals; the same result as the MCP tool chart.format_preview
+
+- Side effect: read
+- Needs: base revision none
+- Answer fields: `changes`, `diagnostics`, `dialect`, `diff`, `formatted_sha256`, `refusals`, `rules`, `schema`, `source_sha256`, `verdict`
+- Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 7 refused
+
 ### studio chart check-corpus
 
 run chart check over one or more corpus manifests, raw reply and effective source apart, with totals per dialect, industrial 001-014 and raw_from=source apart

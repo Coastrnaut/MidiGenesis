@@ -19203,6 +19203,114 @@ Output schema (`result`):
 }
 ```
 
+## studio chart format
+
+preview the canonical form of one MG Chart text as a diff only: named variants and whitespace normalisations proved to expand to the same score, changes to the music as proposals; the same result as the MCP tool chart.format_preview
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio chart format {outdir}/none.txt --json` -> exit 2: without the dialect is studio.usage.chart
+- `studio chart format {outdir}/none.txt funk --json` -> exit 3: a missing chart is studio.io.chart
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "two words: the MG Chart text file, then its dialect (industrial or funk); the one-word form without the dialect is accepted by the schema and refused as studio.usage.chart (exit 2)",
+      "items": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 2,
+      "minItems": 1,
+      "type": "array"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "changes": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "diagnostics": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "dialect": {
+      "enum": [
+        "industrial",
+        "funk"
+      ],
+      "type": "string"
+    },
+    "diff": {
+      "type": "string"
+    },
+    "formatted_sha256": {
+      "type": "string"
+    },
+    "refusals": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "rules": {
+      "type": "string"
+    },
+    "schema": {
+      "enum": [
+        "mg.chart.format/1"
+      ],
+      "type": "string"
+    },
+    "source_sha256": {
+      "type": "string"
+    },
+    "verdict": {
+      "enum": [
+        "identical",
+        "refused"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "rules",
+    "dialect",
+    "verdict",
+    "source_sha256",
+    "formatted_sha256",
+    "changes",
+    "diff",
+    "diagnostics",
+    "refusals"
+  ],
+  "type": "object"
+}
+```
+
 ## studio chart check-corpus
 
 run chart check over one or more corpus manifests, raw reply and effective source apart, with totals per dialect, industrial 001-014 and raw_from=source apart

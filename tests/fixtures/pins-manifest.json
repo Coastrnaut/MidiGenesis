@@ -3969,7 +3969,7 @@
     {
       "path": "tests/fixtures/mcp/interop/tools.catalog.txt",
       "class": "behaviour",
-      "count": 84,
+      "count": 86,
       "property_check": {
         "test": "mcp.stdio_modern",
         "what": "protocol shape (ids, jsonrpc, one of result/error, line count, stderr) and the shared tool catalogue"
@@ -6949,12 +6949,13 @@
     {
       "path": "tests/governance/r8/resources_digests.cmake",
       "class": "determinism",
-      "count": 24,
+      "count": 23,
       "values": [
         "13e81e20dc747eb31378a55d35ee3432b9fe4eb0f4ac5730293b2e7dcb9a8b53",
+        "19b9573aa45d4406d53b60c239ba03eafad10203caea38e11be37fefae67a648",
         "1d6783265d65dadd7b7fce42d52947c9a751cbc57b0006ba2ff4f451dc40497d",
+        "215fee4fba0bcdd75dd0ad781e99cca15a6e4e082a12ad7f656171fa12b3b685",
         "2a8415d7621f8716ef0437d65b7100acdc2987e43f3b2b6fe0a2ff0690b5a98e",
-        "2da68909c617bce80de156cecb8c4603f55b424de534f7dd7562db7cbb205bfc",
         "36b37f3f5d6bccea52753a4b85a8aa7f0d2e36564c2974a20dd590970a34df81",
         "53d48330593c5ee704b4c3b5ca951e022280949a2d23ec28f1dc95bdb0ae1f70",
         "5d7066f11a5ad2ebb1824ff03282547503c0272c47f63e46f67207a8f9d47aa7",
@@ -6970,13 +6971,11 @@
         "c55cdbe84e5e6c1773a82d7c2600e06557e1a73865a676a2a0a550d83e3b1f5e",
         "ca974f346cf70c6369c1e6f093fa3061a31d68e76cb787a38429bdec140b4bb5",
         "d6e896b49be766c912fab1e9734ca1b1f374e4ee9156ea706e9c502f7ac01e30",
-        "d9223497704a414c9ebe0379534369f9eb5957618d8fe1d02573cd2725ef9c9e",
-        "df17807df9f5905c552b74b5019734d89b0dd3f0d86813caae2e0639d48d6462",
         "ede90d197759c9c6995e32bdfa5eef80809591b771a2cb9426a905d736f4edc2",
         "efa64ca91e7b2fcc54050e790f451476198dab36db5c5967cf2e4f6be56966bd",
         "f19bb2349f2da46c1a06197eafd12d21d91ecbe6b5f440e24b252d7a983dc819"
       ],
-      "why": "MG-1018 canonical resources tree: SHA-256 (CRLF folded to LF) of each resource file taken before the move; the moved files under resources/ must keep these bytes, a value never changes in place; re-pinned in the first gate-prep fix (PM ruling 2026-12-14): resources/ux/ia-catalogue.json gained MG-3549's Edit > Tuning menu action, the earlier value is kept beside the new one; re-pinned again in fix round 2 (2026-12-14): items of the Tuning, Add a drum row and Set velocity dialogs (MG-3549, MG-1503, MG-1556), earlier values kept; re-pinned again for MG-3589/MG-3590 (2026-12-14): the AI verbs and Kept candidates tabs of the composer dock, earlier values kept; re-pinned for MG-3591: the catalogue gained File > Export MIDI file, earlier values kept; re-pinned for the merge of MG-3589/3590 with MG-3591 (2026-12-14): both changes in one catalogue, earlier values kept; re-pinned for MG-3588 and the gate 2 orphans: the Claude Code send preview item (a new-user item, shown at Simple like Consent) and the Export MIDI file dialogs covered, earlier values kept"
+      "why": "MG-1018 canonical resources tree: SHA-256 (CRLF folded to LF) of each resource file taken before the move; the moved files under resources/ must keep these bytes, a value never changes in place; re-pinned in the first gate-prep fix (PM ruling 2026-12-14): resources/ux/ia-catalogue.json gained MG-3549's Edit > Tuning menu action, the earlier value is kept beside the new one; re-pinned again in fix round 2 (2026-12-14): items of the Tuning, Add a drum row and Set velocity dialogs (MG-3549, MG-1503, MG-1556), earlier values kept; re-pinned for MG-3591: the catalogue gained File > Export MIDI file, earlier values kept; re-pinned again for MG-3591 (gate 2 fix): items of the Export MIDI file save and choices dialogs, earlier values kept; re-pinned for the proof D merge (MG-3588, MG-3589/3590 with MG-3591): the AI verbs and Kept candidates tabs and the Claude Code send preview item (a new-user item, shown at Simple like Consent), earlier values kept"
     },
     {
       "path": "tests/governance/repo_structure/python_exceptions.tsv",
