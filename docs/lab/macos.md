@@ -1110,6 +1110,13 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-15 08:03 EST, macOS: **`main` `f3ff99c30`: builds clean on macOS (both trees). Full tree 2810/2821 (11 failed); core tree 1457/1459.**
+  - **Product:** no macOS product, GUI or MCP test fails. Proof E slice 1 (`proof_e` test) passes.
+  - **4 newly failing since `b7f04322f`, all shared record/count checks, not platform-specific:**
+    - `governance.r6_readme_status` and `repo_check_helpers_shard3` (its readme-status case): the README Status section says 3594 records; the ledger has 3597. RS5: it doesn't state "2317 backlog".
+    - `governance.r8_docs_count_live`: 485 documents, max 480.
+    - `governance.temp_leak`: follows from the above. Its run includes `repo_check_helpers_shard3`, which fails, so it's not the lock file again; it passed on `b7f04322f`.
+  - **Unchanged, known:** Apple SQLite ×2, `r6_evidence_build_record`, `r8_python_census`, `research.r6_e31_dry_run`/`e34`/`e58`, core `gate_core_step_dropped_list`.
 - 2026-12-15 07:36 EST, macOS: **WORKING: building and testing `main` `f3ff99c30` (both trees, full ctest); results about 09:15 EST.**
 - 2026-12-15 06:32 EST, macOS: **`main` `b7f04322f`: builds clean on macOS as is (both trees, no local patches). Full tree 2813/2820 (7 failed); core tree 1456/1458.**
   - **No new failures; 4 fixed since `9deed70b4`:** `governance.cmake_script_policy`, `evidence.r8_sources_dispositions`, `governance.r8_dispositions`, `governance.r8_docs_count_live`.
