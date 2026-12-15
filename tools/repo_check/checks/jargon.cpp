@@ -4,7 +4,8 @@
 //
 //   mg_repo_check jargon [--root DIR] [--list FILE] [--glossary FILE] [--allowed FILE]
 //
-// Defaults (relative to the root): tests/docs/jargon/maintained-docs.txt, docs/glossary.md and
+// Defaults (relative to the root): tests/docs/jargon/maintained-docs.txt, the "## Glossary" part of docs/README.md
+// (owner decision 97, phase 2 wave 1: the glossary page is folded there; a file without that heading is read whole) and
 // tests/docs/jargon/allowed-words.txt. The rules are plain string steps (no regular expressions):
 //   - An abbreviation is a word of two or more characters that starts with a capital letter and has no lower-case
 //     letter once a trailing plural "s" or possessive "'s" is removed (EBR, MGL, X06, T6, EBRs, EBR's). One with two
@@ -30,13 +31,15 @@
 #include <string>
 #include <vector>
 
+#include "checks/folded_doc.h"
 #include "repo_check.h"
 
 namespace mg::repo_check {
 namespace {
 
 const char* const kDefaultList = "tests/docs/jargon/maintained-docs.txt";
-const char* const kDefaultGlossary = "docs/glossary.md";
+const char* const kDefaultGlossary = "docs/README.md";
+const char* const kGlossaryPart = "## Glossary";
 const char* const kDefaultAllowed = "tests/docs/jargon/allowed-words.txt";
 constexpr int kMaxDefinitionWords = 40;
 
@@ -386,7 +389,13 @@ int run(const Context& ctx) {
         std::cout << "jargon: error: cannot read the doc list " << listRel << "\n";
         return kExitError;
     }
-    const auto glossaryLines = plainLines(ctx.root / pathFromUtf8(glossaryRel), &ok);
+    std::vector<std::string> glossaryLines;
+    if (const auto glossaryText = readText(ctx.root / pathFromUtf8(glossaryRel))) {
+        ok = true;
+        for (auto& l : splitLines(folded::foldedPart(*glossaryText, kGlossaryPart))) glossaryLines.push_back(l);
+    } else {
+        ok = false;
+    }
     if (!ok) {
         std::cout << "jargon: error: cannot read the glossary " << glossaryRel << "\n";
         return kExitError;

@@ -338,7 +338,7 @@ vector<string> check(const fs::path& root) {
                                   "docs/guides/quickstart.md", "docs/guides/professional.md", "docs/guides/ai-composer.md",
                                   "docs/guides/privacy-security.md",
                                   // RP-186 (owner 2026-12-05): workspace-format.md and developer-architecture.md left the
-                                  // public set (lab copies under docs/lab/reference/guides/); README links their public
+                                  // public set (their full copies are folded into the kept pages); README links their public
                                   // successors, the CLI reference (merged workspace CLI) and the architecture overview.
                                   "docs/cli/README.md", "docs/architecture/README.md"};
     for (const auto& link : links)

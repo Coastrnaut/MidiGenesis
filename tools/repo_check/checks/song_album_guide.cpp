@@ -1,5 +1,6 @@
 // song-album-guide (CTest docs.song_album_guide_mg640, docs.song_album_guide_negative; MG-849): MG-640
-// check of the song and album guide (docs/lab/reference/guides/song-and-album.md since RP-186) against the live
+// check of the song and album guide (folded into docs/guides/ai-composer.md under kGuidePart, owner decision 97; the
+// part is read as the page was before the fold, folded_doc.h) against the live
 // product catalogues. Port of the former scripts/song_album_guide_check.py with the same rules, defect lines and exit
 // codes. The product tools are started by tests/repo_check/r6-273/song_album_driver.cmake (cmake -P), which writes
 // their output into a catalogue folder; this subcommand reads only those files and the guide (it starts no process).
@@ -26,6 +27,7 @@
 #include <set>
 
 #include "a11y_text.h"
+#include "checks/folded_doc.h"
 #include "helpers/py_json.h"
 #include "repo_check.h"
 #include "ux_json.h"
@@ -33,7 +35,8 @@
 namespace mg::repo_check {
 namespace {
 
-const char* kGuideRel = "docs/lab/reference/guides/song-and-album.md";  // RP-186: moved from docs/guides/
+const char* kGuideRel = "docs/guides/ai-composer.md";
+const char* kGuidePart = "## Reference: Making a full song and an album (MG-640)";
 const std::vector<std::string> kTools = {"midigenesis", "midigenesis_ws", "midigenesis_mcp", "midigenesis_ws_mcp"};
 const std::string kGenStart = "<!-- mg640:generated:start -->";
 const std::string kGenEnd = "<!-- mg640:generated:end -->";
@@ -799,7 +802,8 @@ int run(const Context& ctx) {
     std::error_code ec;
     const fs::path guide = guideArg ? fs::absolute(*guideArg, ec).lexically_normal() : ctx.root / pathFromUtf8(kGuideRel);
     if (plant) {
-        const auto text = ux::readUniversal(guide);
+        auto text = ux::readUniversal(guide);
+        if (text) text = folded::foldedPart(*text, kGuidePart);
         if (!text) {
             std::cout << "song album guide: guide not found: " << ux::nativePath(guide) << "\n";
             return kExitError;
@@ -844,7 +848,8 @@ int run(const Context& ctx) {
         std::cout << "song album guide: catalogue unavailable: " << e.what() << "\n";
         return kExitError;
     }
-    const std::string text = ux::readUniversal(guide).value_or("");
+    const std::string full = ux::readUniversal(guide).value_or("");
+    const std::string text = folded::foldedPart(full, kGuidePart);
     if (selfTestMode) return liveSelfTest(cat, text, nullptr, false);
     Checker c(cat);
     c.check(text);
@@ -862,7 +867,8 @@ int run(const Context& ctx) {
             std::cout << "song album guide: no generated block markers to write into\n";
             return kExitDefects;
         }
-        ux::writeLf(guide, *updated);
+        const folded::Region part = folded::region(full, kGuidePart);
+        ux::writeLf(guide, part.found ? folded::splice(part, *updated) : *updated);
         c = Checker(cat);
         c.check(*updated);
     }

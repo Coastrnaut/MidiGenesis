@@ -10,11 +10,14 @@
 // Output: `<CLASS> <file>:<line> <detail>` per defect, then `round3 guide MG-XXX: OK (...)` or
 // `round3 guide MG-XXX: N defects (...)`. Exit 0 clean, 1 defects, 2 usage error (unknown feature, missing guide,
 // unreadable test list).
-// RP-186 (owner 2026-12-05): the workspace format guide moved to docs/lab/reference/guides/; the public quickstart and
-// professional guide no longer cite tests per workflow, so the per-workflow test citations (TRACE) and the offline
-// section's test citation (FLOW) are read from their full lab copies (Guide::citeRel), while every other rule (menus,
-// keys, cited tests, screenshots, links, the 11 flow steps, the offline section itself, consent, obsolete paths) still
-// reads the public page.
+// RP-186 (owner 2026-12-05) and owner decision 97 (phase 2 wave 1): the full copies of the workspace format guide, the
+// quickstart and the professional guide are folded into kept pages, each under one "## Reference: ..." heading
+// (folded_doc.h). The workspace format rules read that part of docs/architecture/README.md (Guide::part). The public
+// quickstart and professional guide no longer cite tests per workflow, so the per-workflow test citations (TRACE) and
+// the offline section's test citation (FLOW) are read from their folded full copies (Guide::citePart), while every
+// other rule (menus, keys, cited tests, screenshots, links, the 11 flow steps, the offline section itself, consent,
+// obsolete paths) still reads the public page's own text (before its first "## Reference: " part). Planted copies
+// are written back into their place in the kept page (folded::splice).
 #include <algorithm>
 #include <fstream>
 #include <iostream>
@@ -22,6 +25,7 @@
 #include <regex>
 #include <set>
 
+#include "checks/folded_doc.h"
 #include "checks/note_text.h"
 
 namespace mg::repo_check {
@@ -34,19 +38,27 @@ using notetext::startsWith;
 struct Guide {
     std::string feature, rel;
     std::vector<std::string> sections;
-    std::string citeRel;  // full lab copy carrying the per-workflow test citations (empty: rel itself)
+    std::string citeRel;   // page carrying the per-workflow test citations (empty: rel itself)
+    std::string part;      // the folded part of rel that is checked (empty: the page's own text)
+    std::string citePart;  // the folded part of citeRel that carries the citations
 };
 
 const std::vector<Guide>& guides() {
     static const std::vector<Guide> g = {
-        {"MG-572", "docs/lab/reference/guides/workspace-format.md", {"schema", "menus", "keys", "tests", "links"}, ""},
-        {"MG-573", "docs/guides/quickstart.md", {"menus", "keys", "tests", "shots", "links"}, ""},
+        {"MG-572", "docs/architecture/README.md", {"schema", "menus", "keys", "tests", "links"}, "",
+         "## Reference: Song workspace format", ""},
+        {"MG-573", "docs/guides/quickstart.md", {"menus", "keys", "tests", "shots", "links"}, "", "", ""},
         {"MG-574", "docs/guides/professional.md", {"menus", "keys", "tests", "trace", "links"},
-         "docs/lab/reference/guides/professional.md"},
+         "docs/guides/professional.md", "", "## Reference: Professional guide"},
         {"MG-604", "docs/guides/quickstart.md", {"menus", "keys", "tests", "trace", "shots", "links", "flow", "obsolete"},
-         "docs/lab/reference/guides/quickstart.md"},
+         "docs/guides/quickstart.md", "", "## Reference: Quickstart: your first song with AI"},
     };
     return g;
+}
+
+// The checked page of a guide file: its own text, or the folded part named by `part`.
+std::string pageOf(const std::string& full, const std::string& part) {
+    return folded::pageText(folded::region(full, part));
 }
 const Guide* findGuide(const std::string& f) {
     for (const auto& g : guides())
@@ -63,7 +75,7 @@ const std::vector<std::pair<std::string, std::string>> kObsoletePaths = {
 const char* kSchemaDir = "src/workspace/schema";
 const char* kKeyboard = "tools/repo_check/data/ux/keyboard.md";
 const char* kInventory = "tools/repo_check/data/ux/inventory.json";
-// Owner 2026-12-05: .autonomy/evidence/ is local only (not in git); guide images are tracked under docs/guides/images/.
+// Owner 2026-12-05: .autonomy/evidence/ is local only (not in git); guide images, when a guide has any, are tracked under docs/guides/images/.
 const std::vector<std::string> kShotDirs = {"docs/guides/images/", ".autonomy/evidence/MG-302/",
                                            "tools/repo_check/data/ux/screenshots/"};
 const std::vector<std::string> kFileSuffixes = {".sqlite", ".lock", ".json", ".md",   ".sql", ".mid",  ".midi",
@@ -233,12 +245,13 @@ class GuideChecker {
 public:
     GuideChecker(fs::path root, const Guide& g, std::set<std::string> registered, std::string source)
         : root_(std::move(root)), g_(g), registered_(std::move(registered)), source_(std::move(source)) {
-        text_ = py::readText(notetext::joinPath(root_, g_.rel)).value_or(std::string());
+        text_ = pageOf(py::readText(notetext::joinPath(root_, g_.rel)).value_or(std::string()), g_.part);
         prose_ = proseLines(notetext::splitNl(text_));
         citeRel_ = g_.citeRel.empty() ? g_.rel : g_.citeRel;
         citeProse_ = g_.citeRel.empty()
                          ? prose_
-                         : proseLines(notetext::splitNl(py::readText(notetext::joinPath(root_, g_.citeRel)).value_or(std::string())));
+                         : proseLines(notetext::splitNl(
+                               pageOf(py::readText(notetext::joinPath(root_, g_.citeRel)).value_or(std::string()), g_.citePart)));
         for (const auto& t : registered_) {
             const auto dot = t.find('.');
             if (dot != std::string::npos) prefixes_.insert(t.substr(0, dot));
@@ -957,7 +970,10 @@ fs::path applyMutation(const fs::path& root, const Guide& g, const Mutation& m) 
         extra = notetext::joinPath(root, g.rel).parent_path() / "drawn.png";  // beside the guide, which names drawn.png
         py::writeText(extra, std::string("\x89PNG\r\n\x1a\n", 8) + std::string(16, '\0'));
     }
-    py::writeText(notetext::joinPath(root, m.cite ? g.citeRel : g.rel), m.text);
+    // m.text is a page of the checked form; it goes back into its place in the kept page.
+    const fs::path page = notetext::joinPath(root, m.cite ? g.citeRel : g.rel);
+    const std::string full = py::readText(page).value_or(std::string());
+    py::writeText(page, folded::splice(folded::region(full, m.cite ? g.citePart : g.part), m.text));
     return extra;
 }
 
@@ -976,7 +992,8 @@ int plant(const Context& ctx, const fs::path& out) {
         };
         const fs::path cleanDir = prepare("clean copy");
         py::writeText(notetext::joinPath(cleanDir, g.rel), *clean);
-        for (const auto& m : mutations(g.feature, *clean, citeClean)) applyMutation(prepare(m.label), g, m);
+        for (const auto& m : mutations(g.feature, pageOf(*clean, g.part), pageOf(citeClean, g.citePart)))
+            applyMutation(prepare(m.label), g, m);
     }
     std::cout << "round3 guides plant: " << n << " cases written\n";
     return kExitOk;
@@ -1041,7 +1058,7 @@ void selfTest(Cases& cs, const Context& ctx) {
             failures.push_back(g.feature + ": clean copy does not pass");
             continue;
         }
-        for (const auto& m : mutations(g.feature, *clean, citeClean)) {
+        for (const auto& m : mutations(g.feature, pageOf(*clean, g.part), pageOf(citeClean, g.citePart))) {
             ++total;
             if (m.anchorMissing) {
                 failures.push_back(g.feature + ": " + m.label + ": mutation anchor not found");
