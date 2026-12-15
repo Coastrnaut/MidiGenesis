@@ -39,7 +39,8 @@ blocks Brief and Write until closed; declined repair ends `declined` with nothin
 
 - [ ] T006 [US2] The run (draft branch `brief/<run>`, `mg.proof_e.event/1` sent/outcome/ended events, prepare/send per
   step, import as agent "writer", chart check, F2 repair through a confirming transport, keep, open sends and close,
-  one backend per run) in include/midigenesis/orchestration/sentence_song.h and src/orchestration/sentence_song.cpp
+  one backend per run; the run record keeps by SHA-256 the profile text, interpreter text, writer text, format guide
+  and each effective request (FR-006)) in include/midigenesis/orchestration/sentence_song.h and src/orchestration/sentence_song.cpp
 - [ ] T007 [US2] `compareBrief` (tempo +/-0.5 BPM, metre map, key as scale pitch classes, sections and bars, lanes with
   notes, locked lanes empty, kit drum names; tuning "not checked") in src/ai/brief.cpp
 - [ ] T008 [US2] core.proof_e_flow in tests/core/test_proof_e_flow.cpp (US1 and US2 cases plus the open-send, oversize,
@@ -50,9 +51,10 @@ blocks Brief and Write until closed; declined repair ends `declined` with nothin
 Independent test: Apply commits main as the person with the brief hashes; Cancel adds no main version; no provider:
 offline song labelled offline with mismatches shown, 0 sends.
 
-- [ ] T009 [US3] `applyKept` (person only, `candidate.stale` when main moved) in src/orchestration/sentence_song.cpp and
+- [ ] T009 [US3] `applyKept` (person only, `candidate.stale` when main moved or the brief was edited after the preview) in src/orchestration/sentence_song.cpp and
   `offlineRequest` in src/ai/brief.cpp; Write, preview of each send, Apply and Cancel in src/gui/simple_compose_page.cpp
-  and src/gui/ai_verb_panel.cpp (the offline route announced, never silent)
+  and src/gui/ai_verb_panel.cpp (the brief comparison and chart check shown beside Apply; the offline route announced,
+  never silent)
 - [ ] T010 [US3] test_proof_e_gui in tests/gui/test_proof_e_gui.cpp (offscreen: Brief, Write with a captured transport,
   repair confirm, Apply; Cancel; offline Write), picked up by the gui/test_*.cpp glob of tests/qt/CMakeLists.txt (as test_ai_verbs_gui is); core.proof_e_flow gains the
   Apply/Cancel/offline cases
@@ -61,7 +63,8 @@ offline song labelled offline with mismatches shown, 0 sends.
 
 - [ ] T011 Test-audit rows for core.proof_e_flow and test_proof_e_gui appended to tests/test-audit.tsv (append only);
   sources added to the mg_core and gui source lists; targeted tests (`core.proof_e_flow`, `test_proof_e_gui`,
-  `core.ai_verbs`, `core.chart_repair_loop`, the gui suite) and, since CMake and tests change, `agent-ninja-product`
+  `core.ai_verbs`, `core.chart_repair_loop`, the gui suite; core.proof_e_flow times brief, check and comparison on a
+  300-bar chart under 1 s) and, since CMake and tests change, `agent-ninja-product`
 - [ ] T012 Tick tasks, update specs/3602-mg-3602-proof-e-sentence-to-song/quickstart.md with what ran, and report per
   requirement
 

@@ -16,7 +16,7 @@
 | groove | {swing 50..75, feel string} | |
 | checks | [string] | profile check ids |
 | kitRef | string | the profile's kit |
-| locks | [lane id] | lanes the writer must leave empty or as given |
+| locks | [lane id] | lanes the writer must leave empty |
 | explicit, inferred | [field path] | every set field is in exactly one |
 | unresolved | [{field, reason}] | Write refused while non-empty |
 Derived: `hash` = SHA-256 of the canonical JSON (sorted keys, no spaces); `parent` = hash of the brief it was edited from.

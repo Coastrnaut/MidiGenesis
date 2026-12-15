@@ -20,6 +20,6 @@ Errors: `brief.sentence`, `brief.reply_invalid`, `brief.unresolved`, `brief.unkn
 - `Result<Json> finish(Run&, CandidateFlow&, const RepairTransport& confirmedRepair)`: import as agent "writer", chart
   check, F2 repair on errors, keep; returns the run record.
 - `Result<CommitResult> applyKept(Run&, const ws::Actor& person)`: main gets the kept chart (person only; refuses
-  `candidate.stale` when main moved).
+  `candidate.stale` when main moved or the brief changed after the preview).
 - `Result<std::vector<std::string>> openRunSends(...)`, `closeOpenSend(...)` (person only).
 Never sends without the caller's transport call; never switches the transport; never writes main except in applyKept.
