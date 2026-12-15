@@ -684,6 +684,26 @@ int caseLoop() {
         r = runLoop(s, cap, {}, &kept);
         CK(r["outcome"].asString() == "repaired" && cap.requests.size() == 1);
     }
+    // M1 (research F2: uncertain requests are never resent): an uncertain outcome, or a cancel after the send, keeps the
+    // send open; the next run sends nothing until the person closes it
+    for (const DispatchStatus st : {DispatchStatus::Uncertain, DispatchStatus::Cancelled}) {
+        Song s;
+        CK(open(s, song(kKeys, kBadLead, kKick)));
+        Captured first;
+        first.replies = {{st, {}}};
+        Json r = runLoop(s, first, {}, &kept);
+        CK(r["outcome"].asString() == (st == DispatchStatus::Uncertain ? "uncertain" : "cancelled") && first.requests.size() == 1);
+        const auto openNow = openRepairSends(*s.svc, "main").value();
+        CK(openNow.size() == 1 && openNow[0] == r["run"].asString() + "/1");
+        Captured next;
+        next.replies = {ok("PAT lead TPT\n" + kLead)};
+        r = runLoop(s, next, {}, &kept);
+        CK(firstRefusal(r) == "chart.repair.open_send" && next.requests.empty());
+        auto closed = closeOpenSend(*s.svc, "main", openNow[0].substr(0, openNow[0].find('/')), ws::Actor::user());
+        CK(closed.ok() && closed.value()["outcome"].asString() == "uncertain_closed" && next.requests.empty());
+        r = runLoop(s, next, {}, &kept);
+        CK(r["outcome"].asString() == "repaired" && next.requests.size() == 1);
+    }
     // US2: one budget per run
     {
         Song s;
@@ -712,6 +732,17 @@ int caseLoop() {
         CK(b["request_bytes"].asInt() <= b["max_request_bytes"].asInt() && b["reply_bytes"].asInt() <= b["max_reply_bytes"].asInt());
         CK(r["attempts"].asArray()[0]["reserved"]["reply_bytes"].asInt() == static_cast<std::int64_t>(one.replyLimit));
         CK(r["attempts"].asArray()[0]["actual"]["reply_bytes"].asInt() == b["reply_bytes"].asInt());
+        // L2: a reply over the per-attempt limit counts at most the limit, so the run's actual bytes stay within the maximum
+        Song s3;
+        CK(open(s3, song(kKeys, kBadLead, kKick)));
+        Captured big;
+        big.replies = {ok("PAT lead TPT\n" + kLead + "\n# " + std::string(200, 'x'))};
+        RepairOptions small;
+        small.replyLimit = 40;
+        r = runLoop(s3, big, small, &kept);
+        CK(r["outcome"].asString() == "no_progress" && r["attempts"].asArray()[0]["refusals"].asArray()[0]["code"].asString() == "chart.repair.reply");
+        CK(r["budget"]["reply_bytes"].asInt() == 40 && r["budget"]["reply_bytes"].asInt() <= r["budget"]["max_reply_bytes"].asInt());
+        CK(r["attempts"].asArray()[0]["actual"]["reply_over_limit"].asBool());
     }
     // US3: revisions on the same path
     const std::string revised = "PAT lead TPT\nM A4 4 C5 4 r 8";
@@ -746,7 +777,7 @@ int caseLoop() {
         Song s;
         CK(open(s, song(kKeys, kLead, kKick)));
         for (const std::string& reply : {song(kKeys, "M A4 4 C5 4 r 8", kKick), revised + "\n\nPAT kit KIT\n" + kKick, "SONG \"x\"\n" + revised,
-                                         revised + "\n\n" + revised}) {
+                                         revised + "\n\n" + revised, "TEMPO 120\n" + revised, revised + "\n\nSEED 3", revised + "\n\nTEMPO 90\n"}) {
             Captured cap;
             cap.replies = {ok(reply)};
             RepairOptions o;

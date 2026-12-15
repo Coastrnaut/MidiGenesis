@@ -99,7 +99,8 @@ Status appendRunEvent(ws::WorkspaceService& service, const std::string& branchId
     return tx.value()->commit();
 }
 
-// "run/attempt" of every sent event of the branch without its outcome, oldest first.
+// "run/attempt" of every open send of the branch, oldest first: a sent event without an outcome, or whose outcome is
+// uncertain or cancelled, and that the person has not closed.
 Result<std::vector<std::string>> openSends(ws::WorkspaceService& service, const std::string& branchId) {
     auto rd = service.store().read();
     if (!rd.ok()) return rd.error();
@@ -112,8 +113,14 @@ Result<std::vector<std::string>> openSends(ws::WorkspaceService& service, const 
         auto p = Json::parse(e.payload);
         if (!p.ok()) continue;
         const std::string key = p.value()["run"].asString() + "/" + std::to_string(p.value()["attempt"].asInt());
-        if (e.kind == kRepairSentEvent) sent.push_back(key);
-        else done.insert(key);
+        if (e.kind == kRepairSentEvent) {
+            sent.push_back(key);
+            continue;
+        }
+        // M1 (research F2: uncertain requests are never resent): an uncertain outcome, or a cancel after the send, leaves the
+        // send open until the person closes it (uncertain_closed); every other outcome ends it.
+        const std::string status = p.value()["status"].asString();
+        if (status != "uncertain" && status != "cancelled") done.insert(key);
     }
     std::vector<std::string> open;
     for (const auto& k : sent)
@@ -157,6 +164,7 @@ Result<Json> closeOpenSend(ws::WorkspaceService& service, const std::string& bra
         o["run"] = Json(run);
         o["attempt"] = Json(std::stoi(k.substr(slash + 1)));
         o["status"] = Json("uncertain_closed");
+        o["closed_by"] = Json(person.label());
         if (auto st = appendRunEvent(service, branchId, kRepairOutcomeEvent, o); !st.ok()) return st.error();
         closed.push(Json(k));
     }
@@ -299,6 +307,7 @@ Json repairChart(ws::WorkspaceService& service, CandidateFlow& flow, const Repai
     std::string last;
     const char* outcome = "attempts_used";
     bool revisionPending = revising;  // attempt 1 of a revision; a refusal for new errors only turns the next into a repair
+    bool outcomeWriteFailed = false;  // L3: an outcome that could not be recorded stops the run as failed
     for (int attempt = 1; attempt <= kMaxRepairAttempts; ++attempt) {
         const bool revisionTurn = revisionPending && attempt == 1;
         Json att = Json::object();
@@ -365,9 +374,12 @@ Json repairChart(ws::WorkspaceService& service, CandidateFlow& flow, const Repai
         att["status"] = Json(dispatchStatusName(dispatch.status));
         Json actual = Json::object();
         actual["request_bytes"] = Json(static_cast<std::int64_t>(request.size()));
-        actual["reply_bytes"] = Json(static_cast<std::int64_t>(dispatch.status == DispatchStatus::Ok ? dispatch.reply.size() : 0));
+        // L2: a reply over the per-attempt limit is refused and counts at most the limit, so the totals never pass the maximum.
+        const std::size_t counted = dispatch.status == DispatchStatus::Ok ? std::min(dispatch.reply.size(), options.replyLimit) : 0;
+        actual["reply_bytes"] = Json(static_cast<std::int64_t>(counted));
+        if (dispatch.status == DispatchStatus::Ok && dispatch.reply.size() > options.replyLimit) actual["reply_over_limit"] = Json(true);
         att["actual"] = actual;
-        if (dispatch.status == DispatchStatus::Ok) actRep += dispatch.reply.size();
+        actRep += counted;
         const auto recordOutcome = [&]() {
             Json e = Json::object();
             e["run"] = Json(run);
@@ -385,11 +397,12 @@ Json repairChart(ws::WorkspaceService& service, CandidateFlow& flow, const Repai
             e["refusal_codes"] = codes;
             e["codes"] = att.contains("codes") ? att["codes"] : Json::array();
             e["candidate"] = att.contains("candidate") ? att["candidate"] : Json("");
-            if (auto st = appendRunEvent(service, branchId, kRepairOutcomeEvent, e); !st.ok()) {
+            if (auto st = appendRunEvent(service, branchId, kRepairOutcomeEvent, e); !st.ok()) {  // L3: the run stops as failed
                 Json x = Json::object();
                 x["code"] = Json(st.error().code);
-                x["message"] = Json("the attempt's outcome could not be recorded: " + st.error().message);
+                x["message"] = Json("the attempt's outcome could not be recorded, so the run stops: " + st.error().message);
                 rec["refusals"].push(x);
+                outcomeWriteFailed = true;
             }
             rec["attempts"].push(att);
         };
@@ -427,12 +440,16 @@ Json repairChart(ws::WorkspaceService& service, CandidateFlow& flow, const Repai
                 if (t == "END OF SONG" || t == "SONG" || t.rfind("SONG ", 0) == 0) why = "the reply holds " + std::string(t == "END OF SONG" ? "END OF SONG" : "a SONG line");
             }
             if (spans.empty()) why = "the reply holds no block";
-            if (why.empty() && !spans.empty()) {  // nothing but blank and comment lines before the first block
-                std::size_t lineNo = 0;
+            if (why.empty() && !spans.empty()) {  // L1: nothing but blank and comment lines outside the blocks (no header line)
+                int lineNo = 0;
                 for (const auto& line : chart::py::splitlines(fragment)) {
-                    if (static_cast<int>(++lineNo) >= spans.front().firstLine) break;
+                    ++lineNo;
+                    const bool inside = std::any_of(spans.begin(), spans.end(), [&](const BlockSpan& b) { return lineNo >= b.firstLine && lineNo <= b.lastLine; });
                     const std::string t = chart::py::strip(line);
-                    if (!t.empty() && t[0] != '#') why = "the reply holds text before its first block";
+                    if (!inside && !t.empty() && t[0] != '#') {
+                        why = "the reply holds line " + std::to_string(lineNo) + " (" + t.substr(0, 40) + ") outside its blocks";
+                        break;
+                    }
                 }
             }
             for (const auto& sp : spans) {
@@ -526,6 +543,7 @@ Json repairChart(ws::WorkspaceService& service, CandidateFlow& flow, const Repai
                 outcome = "refused";
                 break;
             }
+            if (outcomeWriteFailed) break;
             working = trial;
             replaced = trialReplaced;
             prevCount = trialErrors.size();
@@ -553,6 +571,11 @@ Json repairChart(ws::WorkspaceService& service, CandidateFlow& flow, const Repai
         }
         att["candidate"] = Json(staged.result.candidate);
         recordOutcome();
+        if (outcomeWriteFailed) {
+            if (!last.empty()) (void)flow.discard(last);
+            last = staged.result.candidate;
+            break;
+        }
         if (!last.empty()) (void)flow.discard(last);
         last = staged.result.candidate;
         working = trial;
@@ -568,6 +591,7 @@ Json repairChart(ws::WorkspaceService& service, CandidateFlow& flow, const Repai
             break;
         }
     }
+    if (outcomeWriteFailed) outcome = "failed";
     rec["candidate"] = Json(last);  // "" when none is kept
     return finish(outcome);
 }

@@ -36,6 +36,7 @@
 #include "midigenesis/orchestration/candidate_flow.h"
 #include "midigenesis/orchestration/chart_patch.h"
 #include "midigenesis/workspace/chart_refresh.h"
+#include "midigenesis/workspace/cli_driver.h"
 
 namespace mg::studio {
 
@@ -334,11 +335,12 @@ Result<Json> cmdRepair(Invocation& inv) {
     if (inv.params["args"].isArray() && inv.params["args"].size() != 0) return R::fail("studio.usage.chart", std::string("studio chart repair takes no words: ") + usage);
     cpch::RepairOptions o;
     if (auto e = branchOption(inv, o.branch)) return R(*e);
-    // MG-3597 FR-003: the person closes an open send; nothing is sent.
+    // MG-3597 FR-003: the person closes an open send; nothing is sent. The command line acts as the person (Actor::cli, the
+    // studio convention of RP-179 C07-R3 and MG-1226), so the close is recorded with its driver.
     if (inv.params.contains("close_uncertain")) {
         for (const char* k : {"replies", "revise", "block", "max_request_bytes", "max_reply_bytes"})
             if (inv.params.contains(k)) return R::fail("studio.usage.chart", "--close-uncertain goes alone: it records the close and sends nothing");
-        auto closed = cpch::closeOpenSend(inv.service, o.branch, inv.params["close_uncertain"].asString(), ws::Actor::user());
+        auto closed = cpch::closeOpenSend(inv.service, o.branch, inv.params["close_uncertain"].asString(), ws::Actor::cli(inv.allowLockOverride, ws::detectedCliDriver()));
         if (!closed.ok()) return R::fail("studio.refused.chart", closed.error().code + ": " + closed.error().message);
         return closed.value();
     }
