@@ -9,6 +9,9 @@
 // MG-3593 (design v2 F1): `studio chart check <chart.txt> --dialect <industrial|funk>` returns chart::checkJson, the same
 // object as the MCP tool chart.check; `studio chart check-corpus <manifest.tsv>... --out <table.tsv>` checks the raw reply
 // and the effective source of every manifest row apart (specs/3593-mg-3593-chart-check/).
+// MG-3594 (design v2 F5): `studio chart format <file.mgchart> <industrial|funk>` returns chart::toJson of
+// chart::previewFormat, the same object as the MCP tool chart.format_preview: a diff only, exit 0 for identical and
+// refused; it has no option to write (specs/3594-mg-3594-chart-format-preview/).
 // Registered by addChartCommands (studio_core.h, studio_commands.cpp).
 #include <optional>
 #include <string>
@@ -22,6 +25,7 @@
 #include "midigenesis/midi/smf_canon.h"
 #include "midigenesis/mgl/chart_check.h"
 #include "midigenesis/mgl/chart_corpus.h"
+#include "midigenesis/mgl/chart_format.h"
 #include "midigenesis/mgl/chart_parity.h"
 
 namespace mg::studio {
@@ -219,6 +223,24 @@ Result<Json> cmdCheck(Invocation& inv) {
     return chart::checkJson(chart::checkChart(text.value(), *dialect, opt));
 }
 
+Result<Json> cmdFormat(Invocation& inv) {
+    using R = Result<Json>;
+    const Json& args = inv.params["args"];
+    const char* usage = "studio chart format <file.mgchart> <industrial|funk>";
+    if (!args.isArray() || args.size() != 2 || !args.asArray()[0].isString() || args.asArray()[0].asString().empty() ||
+        !args.asArray()[1].isString())
+        return R::fail("studio.usage.chart", std::string("give one chart file and its dialect: ") + usage);
+    const auto dialect = chart::dialectFromName(args.asArray()[1].asString());
+    if (!dialect) return R::fail("studio.usage.chart", std::string("the dialect is industrial or funk: ") + usage);
+    const std::string path = args.asArray()[0].asString();
+    if (auto e = holdout(path)) return R(*e);
+    auto text = readText(path, 64u * 1024u * 1024u);
+    if (!text.ok()) return R::fail("studio.io.chart", "cannot read the chart: " + text.error().message);
+    auto preview = chart::previewFormat(text.value(), *dialect);
+    if (!preview.ok()) return R(preview.error());
+    return chart::toJson(preview.value());
+}
+
 Result<Json> cmdCheckCorpus(Invocation& inv) {
     using R = Result<Json>;
     const Json& args = inv.params["args"];
@@ -272,6 +294,22 @@ CatalogInfo checkCatalog() {
     c.baseRevision = "none";
     c.examples = {{{"studio", "chart", "check", "{outdir}/none.txt", "--json"}, 2, "without --dialect is studio.usage.chart"},
                   {{"studio", "chart", "check", "{outdir}/none.txt", "--dialect", "funk", "--json"}, 3, "a missing chart is studio.io.chart"}};
+    return c;
+}
+
+CatalogInfo formatCatalog() {
+    CatalogInfo c;
+    c.params = schemaOf(R"json({"type": "object", "additionalProperties": false, "properties": {
+        "args": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "string", "minLength": 1, "maxLength": 4096}, "description": "the MG Chart text file and its dialect (industrial or funk)"}}})json");
+    c.output = schemaOf(R"json({"type": "object", "required": ["schema", "rules", "dialect", "verdict", "source_sha256", "formatted_sha256", "changes", "diff", "diagnostics", "refusals"], "properties": {
+        "schema": {"type": "string", "enum": ["mg.chart.format/1"]}, "rules": {"type": "string"}, "dialect": {"type": "string", "enum": ["industrial", "funk"]},
+        "verdict": {"type": "string", "enum": ["identical", "refused"]}, "source_sha256": {"type": "string"}, "formatted_sha256": {"type": "string"},
+        "changes": {"type": "array", "items": {"type": "object"}}, "diff": {"type": "string"},
+        "diagnostics": {"type": "array", "items": {"type": "object"}}, "refusals": {"type": "array", "items": {"type": "string"}}}})json");
+    c.sideEffect = "read";
+    c.baseRevision = "none";
+    c.examples = {{{"studio", "chart", "format", "{outdir}/none.txt", "--json"}, 2, "without the dialect is studio.usage.chart"},
+                  {{"studio", "chart", "format", "{outdir}/none.txt", "funk", "--json"}, 3, "a missing chart is studio.io.chart"}};
     return c;
 }
 
@@ -376,6 +414,12 @@ void addChartCommands(Registry& r) {
     check.catalog = checkCatalog();
     check.songOptional = true;
     r.add(std::move(check));
+    CommandRow format{"chart format",
+                      "preview the canonical form of one MG Chart text as a diff only: named variants and whitespace normalisations proved to expand to the same score, changes to the music as proposals; the same result as the MCP tool chart.format_preview",
+                      nullptr, false, {0, 1, 2, 3, 7}, cmdFormat};
+    format.catalog = formatCatalog();
+    format.songOptional = true;
+    r.add(std::move(format));
     CommandRow checkCorpus{"chart check-corpus",
                            "run chart check over one or more corpus manifests, raw reply and effective source apart, with totals per dialect, industrial 001-014 and raw_from=source apart",
                            nullptr, false, {0, 1, 2, 3, 4, 7}, cmdCheckCorpus};

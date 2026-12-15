@@ -11,6 +11,7 @@
 #include "midigenesis/mcp/tool_registry.h"
 #include "tool_support.h"
 #include "midigenesis/mgl/chart_check.h"
+#include "midigenesis/mgl/chart_format.h"
 #include "midigenesis/mgl/diagnostic.h"
 #include "midigenesis/mgl/diagnostic_registry.h"
 #include "midigenesis/mgl/editor.h"
@@ -23,6 +24,8 @@
 #include "midigenesis/mgl/register_plan.h"
 #include "midigenesis/mgl/replay.h"
 #include "midigenesis/mgl/semantic.h"
+#include "midigenesis/workspace/chart_project.h"
+#include "midigenesis/workspace/service.h"
 
 namespace mg::mcp {
 
@@ -411,6 +414,67 @@ Json chartCheckInputSchema() {
     return s;
 }
 
+// MG-3594 (design v2 F5): chart.format_preview returns chart::toJson of chart::previewFormat, the same object as
+// `studio chart format`. Inline text with its dialect, or the opaque id of the bound song workspace, whose main head
+// keeps a chart source and dialect (MG-3573); never a path. Read only: nothing is written.
+ToolOutcome runChartFormatPreview(const Json& args, ToolContext& ctx) {
+    const bool inline_ = args.contains("text"), project = args.contains("project_id");
+    if (inline_ == project) return errorOutcome("chart.format.input: give exactly one of text (with dialect) or project_id", "");
+    std::string text;
+    std::optional<chart::Dialect> dialect;
+    if (inline_) {
+        if (!args.contains("dialect")) return errorOutcome("chart.format.input: text needs its dialect", "/dialect");
+        dialect = chart::dialectFromName(args["dialect"].asString());
+        if (!dialect) return errorOutcome("chart.format.input: the dialect is industrial or funk", "/dialect");
+        text = args["text"].asString();
+    } else {
+        if (args.contains("dialect")) return errorOutcome("chart.format.input: a project gives its own dialect", "/dialect");
+        if (!ctx.songWorkspace) return errorOutcome("mcp.song.unavailable: no song workspace is bound to this server", "/project_id");
+        auto snap = ctx.songWorkspace->snapshot("main");
+        if (!snap.ok()) return errorOutcome(snap.error().code + ": " + snap.error().message, "/project_id");
+        if (snap.value().workspace.str() != args["project_id"].asString())
+            return errorOutcome("chart.format.unknown_project: unknown project id; read it with song.info", "/project_id");
+        const auto& score = snap.value().envelope.score;
+        auto src = ws::chartproj::chartSourceOf(score);
+        if (!src.ok()) return errorOutcome(src.error().code + ": " + src.error().message, "/project_id");
+        const auto d = score.metadata.find(ws::chartproj::kDialectKey);
+        if (d != score.metadata.end()) dialect = chart::dialectFromName(d->second);
+        if (!dialect) return errorOutcome("chart.project.no_source: the version names no chart dialect", "/project_id");
+        text = std::move(src).take();
+    }
+    auto preview = chart::previewFormat(text, *dialect);
+    if (!preview.ok()) return errorOutcome(preview.error().code + ": " + preview.error().message, "");
+    ToolOutcome o;
+    o.structured = chart::toJson(preview.value());
+    return o;
+}
+
+Json chartFormatInputSchema() {
+    return Json::parse(R"js({"type":"object","additionalProperties":false,"properties":{
+        "text":{"type":"string","minLength":0,"maxLength":262144,"description":"MG Chart text (give dialect with it)"},
+        "dialect":{"type":"string","enum":["industrial","funk"],"maxLength":10,"description":"the chart dialect of text"},
+        "project_id":{"type":"string","minLength":1,"maxLength":128,"description":"the bound song workspace id (song.info); its main head keeps the chart source and dialect"}}})js").value();
+}
+
+Json chartFormatOutputSchema() {
+    return Json::parse(R"js({"type":"object","additionalProperties":false,
+        "required":["schema","rules","dialect","verdict","source_sha256","formatted_sha256","changes","diff","diagnostics","refusals"],"properties":{
+        "schema":{"type":"string","enum":["mg.chart.format/1"]},
+        "rules":{"type":"string","description":"format rules version"},
+        "dialect":{"type":"string","enum":["industrial","funk"]},
+        "verdict":{"type":"string","enum":["identical","refused"],"description":"identical: the formatted text expands to the same score"},
+        "source_sha256":{"type":"string"},"formatted_sha256":{"type":"string"},
+        "changes":{"type":"array","items":{"type":"object","additionalProperties":false,
+            "required":["line","col","end_col","kind","rule","old","new"],"properties":{
+            "line":{"type":"integer","minimum":1},"col":{"type":"integer","minimum":1},"end_col":{"type":"integer","minimum":1},
+            "kind":{"type":"string","enum":["normalisation","variant","kept","proposal"]},
+            "rule":{"type":"string"},"old":{"type":"string"},"new":{"type":"string"},
+            "reason":{"type":"string","enum":["mark_ignored_by_builder","expansion_changed"]},"effect":{"type":"string"}}}},
+        "diff":{"type":"string","description":"unified diff source -> formatted; empty when equal"},
+        "diagnostics":{"type":"array","items":{"type":"object","description":"chart.check findings of the source"}},
+        "refusals":{"type":"array","items":{"type":"string"}}}})js").value();
+}
+
 }  // namespace
 
 void registerMglTools(ToolRegistry& r) {
@@ -516,6 +580,22 @@ void registerMglTools(ToolRegistry& r) {
     ch.sideEffect = SideEffect::ReadOnly;
     ch.handler = runChartCheck;
     addBuiltin(r, std::move(ch));
+
+    ToolSpec fp;  // MG-3594 (design v2 F5)
+    fp.name = "chart.format_preview";
+    fp.title = "Preview the canonical form of MG Chart text";
+    fp.description = "Lists, as a diff only, how MG Chart text of one dialect would look in its canonical form: the funk "
+                     "builder's lenient readings as named variants (bracketed N chords, a mark after an M length, O in a drum "
+                     "row kept) and whitespace normalisations, each with its line and byte span. The formatted text is proved to "
+                     "expand to the same score; a change that would alter the music is a proposal and is never applied. Takes "
+                     "text with its dialect, or project_id (the bound song workspace, song.info). The same result as `studio "
+                     "chart format`; reads no files and changes nothing.";
+    fp.inputSchema = chartFormatInputSchema();
+    fp.outputSchema = chartFormatOutputSchema();
+    fp.capabilities = {"mgl.read"};
+    fp.sideEffect = SideEffect::ReadOnly;
+    fp.handler = runChartFormatPreview;
+    addBuiltin(r, std::move(fp));
 }
 
 }  // namespace mg::mcp
