@@ -133,6 +133,10 @@ void endRun(ws::WorkspaceService& service, const Run& run) {
 }  // namespace
 
 Result<Run> startRun(ws::WorkspaceService& service, std::string backend, bool mock, const ws::Actor& person) {
+    if (auto open = openSongSends(service); !open.ok()) return open.error();
+    else if (!open.value().empty())
+        return Result<Run>::fail("proof_e.open_send", "send " + open.value().front().key + " on " + open.value().front().branch +
+                                                          " has no known outcome; close it before a new run (nothing is resent)");
     Run run;
     run.id = newRunId();
     run.branch = "brief/" + run.id;
@@ -310,6 +314,7 @@ Result<Json> sendWrite(ws::WorkspaceService& service, CandidateFlow& flow, Run& 
     }
     run.chart = kept;
     run.comparison = br::compareBrief(approved, kept, run.dialect).toJson();
+    if (auto m = service.snapshot("main"); m.ok()) run.mainToken = m.value().token.str();
     run.outcome = "kept";
     endRun(service, run);
     return runRecord(run);
@@ -340,6 +345,86 @@ Json runRecord(const Run& run) {
     r["outcome"] = Json(run.outcome);
     r["code"] = Json(run.code);
     return r;
+}
+
+}  // namespace mg::orch::sentence
+
+namespace mg::orch::sentence {
+
+Result<ws::CommitResult> applyKept(ws::WorkspaceService& service, const Run& run, const br::Brief& current, const ws::Actor& caller) {
+    using R = Result<ws::CommitResult>;
+    if (caller.kind != ws::ActorKind::User) return R::fail("candidate.person_only", "only the person applies a kept song");
+    if (run.outcome != "kept" || run.chart.empty() || !run.brief) return R::fail("proof_e.not_kept", "this run kept no chart; nothing to apply");
+    if (br::briefHash(current) != br::briefHash(*run.brief))
+        return R::fail("candidate.stale", "the brief was edited after this song was written; write again");
+    auto head = service.snapshot("main");
+    if (!head.ok()) return head.error();
+    if (head.value().token.str() != run.mainToken)
+        return R::fail("candidate.stale", "the main line changed after this song was shown; write again");
+    Json e = Json::object();
+    e["schema"] = Json(kRunSchema);
+    e["run"] = Json(run.id);
+    e["brief_sha256"] = Json(br::briefHash(*run.brief));
+    // An event holds at most 16 KiB: the brief text when small (it is on the draft branch's proof_e.brief event in any
+    // case), the check counts, the comparison and the run record by hash, the mismatch count, the backend and mock flag.
+    const std::string text = br::briefJson(*run.brief);
+    if (text.size() < 6 * 1024) e["brief"] = Json(text);
+    e["branch"] = Json(run.branch);
+    e["backend"] = Json(run.backend);
+    e["mock"] = Json(run.mock);
+    e["chart_sha256"] = Json(sha256Hex(run.chart));
+    e["check_counts"] = run.check["counts"];
+    e["check_sha256"] = Json(sha256Hex(run.check.dump()));
+    int mismatches = 0;
+    for (const auto& row : run.comparison.asArray()) mismatches += row["status"].asString() == "mismatch";
+    e["mismatches"] = Json(mismatches);
+    e["comparison_sha256"] = Json(sha256Hex(run.comparison.dump()));
+    e["record_sha256"] = Json(sha256Hex(runRecord(run).dump()));
+    // L1: the version and its proof_e.apply event are one transaction (the store's same-transaction hook): both or
+    // neither. The base is the main head the result was shown on, so a move in between is refused by the service too.
+    auto env = ws::chartproj::chartEnvelope(run.chart, run.dialect, run.backend);
+    if (!env.ok()) return env.error();
+    ws::ChangeRequest req;
+    req.branch = "main";
+    req.baseToken = run.mainToken;
+    req.proposed = std::move(env).take();
+    req.kind = ws::ChangeKind::ManualEdit;
+    req.reason = "MG Chart import";
+    req.scope = "song";
+    const std::string mainId = head.value().branch.id.str();
+    req.alsoInTransaction = [e, mainId](ws::StoreTransaction& tx, const ws::RevisionId& revision) mutable -> Status {
+        e["version"] = Json(revision.str());
+        auto eid = ws::processIdGenerator().next<ws::IdKind::Event>();
+        if (!eid.ok()) return eid.error();
+        return tx.appendEvent(ws::EventRecord{eid.value(), kApplyEvent, mainId, e.dump(), ws::utcNow()});
+    };
+    return service.commit(req, caller);
+}
+
+void cancelRun(Run& run) {
+    if (run.outcome == "kept" || run.outcome == "open") run.outcome = "cancelled";
+    run.chart.clear();
+}
+
+}  // namespace mg::orch::sentence
+
+namespace mg::orch::sentence {
+
+Result<std::vector<OpenSend>> openSongSends(ws::WorkspaceService& service) {
+    auto branches = service.branches();
+    if (!branches.ok()) return branches.error();
+    std::vector<OpenSend> out;
+    for (const auto& b : branches.value()) {
+        if (b.name.rfind("brief/", 0) != 0) continue;
+        auto open = cp::openRepairSends(service, b.name);
+        if (!open.ok()) return open.error();
+        for (const auto& k : open.value()) out.push_back(OpenSend{b.name, k.substr(0, k.rfind('/')), k});
+    }
+    return out;
+}
+
+Result<Json> closeSend(ws::WorkspaceService& service, const OpenSend& send, const ws::Actor& person) {
+    return cp::closeOpenSend(service, send.branch, send.run, person);
 }
 
 }  // namespace mg::orch::sentence

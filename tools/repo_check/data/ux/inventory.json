@@ -2316,9 +2316,11 @@
         "function:MainWindow::exportBundleTo",
         "function:MainWindow::importMidiFile",
         "function:MainWindow::newSongCommand",
+        "function:ProofEPanel::confirmSend",
         "function:TrackManagerPanel::confirmRemoval"
       ],
       "files": [
+        "src/gui/brief_editor.cpp",
         "src/gui/cli_send_preview.cpp",
         "src/gui/composer_session.cpp",
         "src/gui/export_assistant_dialog.cpp",

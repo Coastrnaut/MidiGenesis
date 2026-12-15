@@ -14,6 +14,7 @@
 #include <QtConcurrent/QtConcurrentRun>
 
 #include "ai_verb_preview.h"
+#include "brief_editor.h"
 #include "midigenesis/workspace/chart_project.h"
 
 namespace mg::gui {
@@ -159,6 +160,9 @@ AiVerbPanel::AiVerbPanel(ws::WorkspaceService& song, std::string branch, QWidget
     status_->setObjectName("aiVerbStatus");
     status_->setWordWrap(true);
     root->addWidget(status_);
+    proofE_ = new ProofEPanel(song, this);
+    root->addWidget(proofE_);
+    connect(proofE_, &ProofEPanel::songChanged, this, &AiVerbPanel::songChanged);
 
     watcher_ = new QFutureWatcher<VerbSendResult>(this);
     connect(watcher_, &QFutureWatcher<VerbSendResult>::finished, this, [this] { reply(watcher_->result()); });
@@ -219,6 +223,7 @@ AiVerbPanel::~AiVerbPanel() {
 void AiVerbPanel::setTransport(std::shared_ptr<VerbTransport> transport) {
     transport_ = std::move(transport);
     pinnedTransport_ = transport_ != nullptr;
+    proofE_->setTransport(transport_);
     updateHeader();
 }
 

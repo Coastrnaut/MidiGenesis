@@ -17,6 +17,7 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/mgl/chart.h"
+#include "midigenesis/generators/song.h"
 
 namespace mg::ai::brief {
 
@@ -155,5 +156,14 @@ struct Comparison {
 // brief's), sections (names and bars in order), each brief lane plays notes, each locked lane is empty, the kit (the
 // chart's dialect is the profile's), tuning ("not_checked": a chart has no tuning).
 Comparison compareBrief(const Brief& b, std::string_view chartText, chart::Dialect dialect);
+
+// MG-3603 (FR-015): the announced offline Write. The local engines' request from the brief: the profile's offline
+// preset, tempo, key, the first metre row and the sections. `notes` names every value the engines stand in for (the
+// industrial profile's "rock" preset). Errors: brief.unresolved (no profile or unresolved values), the profile's code.
+struct OfflinePlan {
+    gen::ComposeRequest request;
+    std::vector<std::string> notes;
+};
+Result<OfflinePlan> offlineRequest(const Brief& b);
 
 }  // namespace mg::ai::brief
