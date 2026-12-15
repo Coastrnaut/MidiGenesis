@@ -83,8 +83,9 @@ std::vector<std::string> scaleNames(std::string_view tonic, std::string_view mod
     const int relMajor = ((*pc - r->fromMajor) % 12 + 12) % 12;
     const bool flats = tonic.find('b') != std::string_view::npos || relMajor == 5 || relMajor == 10 || relMajor == 3 ||
                        relMajor == 8 || relMajor == 1 || relMajor == 6;
+    const char* const* names = flats ? flat : sharp;  // a named pointer: GCC 15 reads "(a ? b : c)[i]" as a comma expression
     std::vector<std::string> out;
-    for (int s : r->steps) out.push_back((flats ? flat : sharp)[(*pc + s) % 12]);
+    for (int s : r->steps) out.push_back(names[(*pc + s) % 12]);
     return out;
 }
 
