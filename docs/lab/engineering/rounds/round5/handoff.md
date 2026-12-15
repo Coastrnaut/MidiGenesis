@@ -38,7 +38,7 @@ ledger and the generated reports ([final reconciliation](../../release/final-rec
   usability fixes (MG-627).
 - Albums and range: an album layer with a bible, arc sequencing and folder export (MG-629); prompt aliases with an
   announced fallback and analysis weights for every preset (MG-634,
-  `docs/guides/engines.md#reference-prompt-aliases-which-words-choose-a-preset`, moved by RP-186); five genre presets with cited conventions (MG-635).
+  `docs/guides/engines.md`, moved by RP-186); five genre presets with cited conventions (MG-635).
 - Governance: Round 5 tooling bootstrap (MG-612, `docs/lab/engineering/rounds/migrations.md`), research register and design note
   (MG-613, `docs/lab/engineering/research/studio-research-notes.md`), and the Round 5 summary in the final reconciliation plus
   this checked handoff (MG-643).
