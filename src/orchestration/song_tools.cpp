@@ -265,6 +265,40 @@ Json motifs(const Composition& c) {
     return j;
 }
 
+// TRACK, FOLLOW TRACK and PATCH TRACK are bare identifiers. The display name
+// sent by song.summary can contain spaces and cannot safely occupy these slots.
+template <typename Doc, typename F>
+void visitPlanTracks(Doc& doc, F visit) {
+    for (auto& t : doc.tracks) {
+        visit(t.name);
+        if (t.follow && t.follow->kind == mgl::FollowKind::Track) visit(t.follow->target);
+    }
+    for (auto& patch : doc.patches) visit(patch.track);
+}
+
+struct PlanNames {
+    std::map<std::string, std::string> sent, original;
+
+    explicit PlanNames(const mgl::Project& p) {
+        std::set<std::string> taken;
+        for (const auto& t : p.score.tracks) taken.insert(t.name);
+        const auto& plan = p.plan;
+        visitPlanTracks(plan, [&](const std::string& name) { taken.insert(name); });
+        int next = 1;
+        visitPlanTracks(plan, [&](const std::string& name) {
+            if (sent.count(name) || (mgl::isIdentifier(name) && ai::nameForProvider(name, ai::PrivacyPolicy{}) == name)) return;
+            std::string alias;
+            do { alias = "mg_track_" + std::to_string(next++); } while (!taken.insert(alias).second);
+            sent.emplace(name, alias);
+            original.emplace(alias, name);
+        });
+    }
+
+    void restore(std::string& name) const {
+        if (auto i = original.find(name); i != original.end()) name = i->second;
+    }
+};
+
 ai::ToolOutcome plan(const mgl::Project& p) {
     Json j = Json::object();
     if (p.plan.sections.empty() && p.plan.tracks.empty()) {
@@ -272,7 +306,12 @@ ai::ToolOutcome plan(const mgl::Project& p) {
         j["note"] = Json("this song version has no MGL plan; MGL patches and plan revisions cannot be applied to it");
         return ok(j);
     }
-    auto f = mgl::formatText(p.plan);
+    const PlanNames names(p);
+    auto doc = p.plan;
+    visitPlanTracks(doc, [&](std::string& name) {
+        if (auto i = names.sent.find(name); i != names.sent.end()) name = i->second;
+    });
+    auto f = mgl::formatText(doc);
     if (!f.ok()) return err("orch.songtool.plan", "the plan cannot be shown as MGL text");
     std::string text = *f.text;
     const bool cut = text.size() > kSongToolMaxPlanBytes;
@@ -341,11 +380,12 @@ ai::ToolOutcome metrics(const Json& in, const Composition& c) {
 }
 
 // Every "bar" number and "track"/"tracks" name in an answer must exist in the song.
-void referenceIssues(const Json& node, const Composition& c, std::vector<std::string>& issues, const std::string& path) {
+void referenceIssues(const Json& node, const Composition& c, const PlanNames& planNames, const ai::SentTrackNames& trackNames,
+                     std::vector<std::string>& issues, const std::string& path) {
     if (issues.size() >= kSongToolMaxIssues) return;
     if (node.isArray()) {
         std::size_t i = 0;
-        for (const auto& x : node.asArray()) referenceIssues(x, c, issues, path + "/" + std::to_string(i++));
+        for (const auto& x : node.asArray()) referenceIssues(x, c, planNames, trackNames, issues, path + "/" + std::to_string(i++));
         return;
     }
     if (!node.isObject()) return;
@@ -354,15 +394,17 @@ void referenceIssues(const Json& node, const Composition& c, std::vector<std::st
         const std::string p = path + "/" + k;
         if ((k == "bar" || k == "from_bar" || k == "to_bar" || k == "start_bar") && v.isInt() && (v.asInt() < 1 || v.asInt() > std::max(1, total)))
             issues.push_back("orch.songtool.answer " + p + ": bar " + std::to_string(v.asInt()) + " is outside 1.." + std::to_string(std::max(1, total)));
-        auto trackKnown = [&](const std::string& name) {
-            return name.empty() || !ai::SentTrackNames(c).tracksNamed(name).empty();  // as in the song or as it was sent (MG-3551)
+        auto trackKnown = [&](std::string name) {
+            if (name.empty()) return true;
+            planNames.restore(name);
+            return !trackNames.tracksNamed(name).empty();
         };
         if (k == "track" && v.isString() && !trackKnown(v.asString()))
             issues.push_back("orch.songtool.answer " + p + ": no track named '" + v.asString() + "'");
         if (k == "tracks" && v.isArray())
             for (const auto& t : v.asArray())
                 if (t.isString() && !trackKnown(t.asString())) issues.push_back("orch.songtool.answer " + p + ": no track named '" + t.asString() + "'");
-        referenceIssues(v, c, issues, p);
+        referenceIssues(v, c, planNames, trackNames, issues, p);
     }
 }
 
@@ -513,7 +555,7 @@ ai::ToolOutcome checkDraft(const Json& in, const SongToolTarget& t) {
             if (t.answerSchema)
                 if (auto v = ai::validateJsonSchema(parsed.value(), *t.answerSchema))
                     found.push_back("orch.songtool.answer " + (v->path.empty() ? std::string("/") : v->path) + ": " + v->message);
-            referenceIssues(parsed.value(), base.project.score, found, "");
+            referenceIssues(parsed.value(), base.project.score, PlanNames(base.project), ai::SentTrackNames(base.project.score), found, "");
         }
         for (std::size_t i = 0; i < found.size() && i < kSongToolMaxIssues; ++i) issues.push(Json(found[i]));
         j["accepted"] = Json(found.empty());
@@ -870,6 +912,8 @@ Result<ChangeRequest> parseDraftChange(const Snapshot& base, const std::string& 
         ChangeRequest r = requestOn(base, role, ChangeKind::Transaction);
         r.transaction = std::move(*tx.transaction);
         r.transaction.baseRevision = base.contentRevision;
+        const PlanNames names(base.project);
+        for (auto& op : r.transaction.ops) names.restore(op.track);
         return r;
     }
     if (kind == "plan") {
@@ -881,6 +925,8 @@ Result<ChangeRequest> parseDraftChange(const Snapshot& base, const std::string& 
         }
         ChangeRequest r = requestOn(base, role, ChangeKind::PlanRevision);
         r.plan = std::move(*p.document);
+        const PlanNames names(base.project);
+        visitPlanTracks(*r.plan, [&](std::string& name) { names.restore(name); });
         r.seed = base.project.score.seed ? base.project.score.seed : 1;
         return r;
     }
@@ -899,7 +945,9 @@ ai::ToolOutcome runSongTool(std::string_view name, const Json& input, const Song
     if (name == "song.sections") return ok(sections(c));
     if (name == "song.notes") {
         const ai::SentTrackNames names(song);
-        const auto asked = names.tracksNamed(input["track"].asString());
+        std::string track = input["track"].asString();
+        PlanNames(t.snapshot->project).restore(track);
+        const auto asked = names.tracksNamed(track);
         return notes(input, c, asked.empty() ? input["track"].asString() : names.at(asked.front()));
     }
     if (name == "song.harmony") return harmony(input, c);

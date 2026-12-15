@@ -209,6 +209,35 @@ MG_TEST_MAIN_ARGS(role_tool_use_check, int argc, char** argv) {
         check(!runSongTool("song.harmony", parse(R"({"from_bar":3,"to_bar":1})"), t).ok, "bad range is an error");
         check(runSongTool("song.metrics", parse(R"({"family":"playing"})"), t).content.find("\"shortened\"") != std::string::npos, "how the parts are played");
         check(runSongTool("song.plan", parse("{}"), t).content.find("TRACK") != std::string::npos, "plan text");
+        {
+            auto copy = std::make_shared<Snapshot>(*snap);
+            const std::string raw = "imported\nname";
+            for (auto& lane : copy->project.score.tracks)
+                if (lane.name == "MEL") lane.name = raw;
+            for (auto& lane : copy->project.plan.tracks)
+                if (lane.name == "MEL") lane.name = raw;
+            SongToolTarget renamed{copy, "harmony_specialist", std::nullopt, nullptr};
+            auto wire = runSongTool("song.plan", Json::object(), renamed);
+            const auto text = parse(wire.content)["plan"].asString();
+            check(wire.ok && text.find("TRACK mg_track_1 ") != std::string::npos && text.find("imported") == std::string::npos,
+                  "plan track name is an identifier, never an injected line");
+            const auto draft = parseDraftChange(*copy, "harmony_specialist", "plan", text);
+            check(draft.ok() && draft.value().plan &&
+                      std::any_of(draft.value().plan->tracks.begin(), draft.value().plan->tracks.end(),
+                                  [&](const auto& lane) { return lane.name == raw; }), "returned plan names resolve back to their source");
+            const auto byAlias = runSongTool("song.notes", parse(R"({"track":"mg_track_1","from_bar":1,"to_bar":2})"), renamed);
+            check(byAlias.ok && byAlias.content.find("\"pitch\"") != std::string::npos, "notes resolve the plan alias");
+            auto& other = copy->project.plan.tracks.emplace_back();
+            other.name = "mg_track_1";
+            other.follow.emplace();
+            other.follow->kind = mgl::FollowKind::Track;
+            other.follow->target = raw;
+            auto collision = runSongTool("song.plan", Json::object(), renamed);
+            const auto mapped = parse(collision.content)["plan"].asString();
+            check(collision.ok && mapped.find("TRACK mg_track_2 ") != std::string::npos &&
+                      mapped.find("FOLLOW TRACK mg_track_2") != std::string::npos &&
+                      mapped.find("imported") == std::string::npos, "follow references use the same collision-free alias");
+        }
         check(!runSongTool("song.metrics", parse(R"({"family":"no_such_family"})"), t).ok, "unknown family lists the families");
         auto c = runSongTool(kDraftCheckTool, checkInput(), t);
         check(c.ok && c.content.find("\"accepted\":true") != std::string::npos, "valid draft accepted");
