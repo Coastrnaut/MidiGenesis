@@ -9587,3 +9587,255 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3537 — Citation matcher faults are fixed
 
 **Dependency:** none. **Spec slug:** mg-3537-citation-matcher-faults. **Scope:** After the 1000 features in order. MG-741 is about critique facts, not citations. **Acceptance:** AC-1: Each fault on research's list has one small case that fails before and passes after the fix. | AC-2: The counted links of the current paper are the same before and after, or each change is listed.
+
+#### MG-3538 — The person chooses how many layers an AI song has
+
+**Dependency:** none. **Spec slug:** mg-3538-choose-how-many-layers. **Scope:** As specified in specs/3538-mg-3538-choose-how-many-layers/spec.md. **Acceptance:** The acceptance scenarios and success criteria of specs/3538-mg-3538-choose-how-many-layers/spec.md.
+
+#### MG-3539 — DAW lane layout
+
+**Dependency:** none. **Spec slug:** mg-3539-daw-lane-layout. **Scope:** As specified in specs/3539-mg-3539-daw-lane-layout/spec.md. **Acceptance:** The acceptance scenarios and success criteria of specs/3539-mg-3539-daw-lane-layout/spec.md.
+
+#### MG-3540 — Lane export
+
+**Dependency:** none. **Spec slug:** mg-3540-lane-export. **Scope:** As specified in specs/3540-mg-3540-lane-export/spec.md. **Acceptance:** The acceptance scenarios and success criteria of specs/3540-mg-3540-lane-export/spec.md.
+
+#### MG-3541 — Lane note maps
+
+**Dependency:** none. **Spec slug:** mg-3541-lane-note-maps. **Scope:** As specified in specs/3541-mg-3541-lane-note-maps/spec.md. **Acceptance:** The acceptance scenarios and success criteria of specs/3541-mg-3541-lane-note-maps/spec.md.
+
+#### MG-3542 — Album layout
+
+**Dependency:** none. **Spec slug:** mg-3542-album-layout. **Scope:** As specified in specs/3542-mg-3542-album-layout/spec.md. **Acceptance:** The acceptance scenarios and success criteria of specs/3542-mg-3542-album-layout/spec.md.
+
+#### MG-3543 — Song clips into a saved Ableton Live set (study)
+
+**Dependency:** none. **Spec slug:** mg-3543-song-clips-into-live-set. **Scope:** A study only (industrial/ableton-study/REPORT.md says feasible). Build only after the owner's 5-minute trial in Live; it changes MG-295's earlier decision (no Live sets). **Acceptance:** The owner's trial in Live decides; until then nothing is built and the item stays a study.
+
+#### MG-3544 — Preview with more than 16 tracks
+
+**Dependency:** none. **Spec slug:** mg-3544-preview-with-many-tracks. **Scope:** As specified in specs/3544-mg-3544-preview-with-many-tracks/spec.md. **Acceptance:** The acceptance scenarios and success criteria of specs/3544-mg-3544-preview-with-many-tracks/spec.md.
+
+#### MG-3545 — Open and edit song texts
+
+**Dependency:** none. **Spec slug:** mg-3545-open-song-texts. **Scope:** As specified in specs/3545-mg-3545-open-song-texts/spec.md. **Acceptance:** The acceptance scenarios and success criteria of specs/3545-mg-3545-open-song-texts/spec.md.
+
+#### MG-3546 — Repeated channels in song plans
+
+**Dependency:** none. **Spec slug:** mg-3546-repeated-channels-in-plans. **Scope:** As specified in specs/3546-mg-3546-repeated-channels-in-plans/spec.md. **Acceptance:** The acceptance scenarios and success criteria of specs/3546-mg-3546-repeated-channels-in-plans/spec.md.
+
+#### MG-3547 — Low tunings everywhere
+
+**Dependency:** none. **Spec slug:** mg-3547-low-tuning-everywhere. **Scope:** As specified in specs/3547-mg-3547-low-tuning-everywhere/spec.md. **Acceptance:** The acceptance scenarios and success criteria of specs/3547-mg-3547-low-tuning-everywhere/spec.md.
+
+#### MG-3548 — No studio option is dropped
+
+**Dependency:** none. **Spec slug:** mg-3548-studio-options. **Scope:** As specified in specs/3548-mg-3548-studio-options/spec.md. **Acceptance:** The acceptance scenarios and success criteria of specs/3548-mg-3548-studio-options/spec.md.
+
+#### MG-3549 — Opened songs know their low tuning
+
+**Dependency:** none. **Spec slug:** mg-3549-opened-songs-know-their-tuning. **Scope:** As specified in specs/3549-mg-3549-opened-songs-know-their-tuning/spec.md. **Acceptance:** The acceptance scenarios and success criteria of specs/3549-mg-3549-opened-songs-know-their-tuning/spec.md.
+
+#### MG-3550 — Turning a MIDI file into a song never hangs
+
+**Dependency:** none. **Spec slug:** mg-3550-import-never-hangs. **Scope:** As specified in specs/3550-mg-3550-import-never-hangs/spec.md. **Acceptance:** The acceptance scenarios and success criteria of specs/3550-mg-3550-import-never-hangs/spec.md.
+
+#### MG-3551 — Names from files are plain names for the AI
+
+**Dependency:** none. **Spec slug:** mg-3551-names-plain-for-ai. **Scope:** As specified in specs/3551-mg-3551-names-plain-for-ai/spec.md. **Acceptance:** The acceptance scenarios and success criteria of specs/3551-mg-3551-names-plain-for-ai/spec.md.
+
+#### MG-3552 — Sounds from track names
+
+**Dependency:** none. **Spec slug:** mg-3552-sounds-from-track-names. **Scope:** As specified in specs/3552-mg-3552-sounds-from-track-names/spec.md. **Acceptance:** The acceptance scenarios and success criteria of specs/3552-mg-3552-sounds-from-track-names/spec.md.
+
+#### MG-3553 — A plan declares a harmony before it uses it
+
+**Dependency:** none. **Spec slug:** mg-3553-plan-names-its-harmonies. **Scope:** As specified in specs/3553-mg-3553-plan-names-its-harmonies/spec.md. **Acceptance:** The acceptance scenarios and success criteria of specs/3553-mg-3553-plan-names-its-harmonies/spec.md.
+
+#### MG-3554 — Unused id (absorbed by MG-1663 amendment 001)
+
+**Dependency:** none. **Spec slug:** mg-3554-unused-id. **Scope:** Reserved twice and never used: the control-character finding went into MG-3551 and the local-key fix for regenerated bars into MG-1663 amendment 001 (69845890f). **Acceptance:** Nothing to build; the lead retires this id or leaves it unused.
+
+#### MG-3555 — Section clips by command and in the window
+
+**Dependency:** none. **Spec slug:** mg-3555-section-clips. **Scope:** As specified in specs/3555-mg-3555-section-clips/spec.md. **Acceptance:** The acceptance scenarios and success criteria of specs/3555-mg-3555-section-clips/spec.md.
+
+#### MG-3556 — Note release velocity is kept
+
+**Dependency:** none. **Spec slug:** mg-3556-release-velocity-kept. **Scope:** A new note field keeps the release velocity of imported notes through edit and export; today the loss is only named. **Acceptance:** A note with a release velocity keeps it through import, edit and export, with one round-trip case.
+
+#### MG-3557 — Merging versions never loses notes of a removed or renamed track
+
+**Dependency:** none. **Spec slug:** mg-3557-merge-keeps-every-note. **Scope:** As specified in specs/3557-mg-3557-merge-keeps-every-note/spec.md. **Acceptance:** The acceptance scenarios and success criteria of specs/3557-mg-3557-merge-keeps-every-note/spec.md.
+
+#### MG-3558 — Every command that writes a song checks all locks before saving
+
+**Dependency:** none. **Spec slug:** mg-3558-locks-checked-before-saving. **Scope:** As specified in specs/3558-mg-3558-locks-checked-before-saving/spec.md. **Acceptance:** The acceptance scenarios and success criteria of specs/3558-mg-3558-locks-checked-before-saving/spec.md.
+
+#### MG-3559 — What two versions each added stays separate when they are merged
+
+**Dependency:** none. **Spec slug:** mg-3559-merge-keeps-both-additions. **Scope:** As specified in specs/3559-mg-3559-merge-keeps-both-additions/spec.md. **Acceptance:** The acceptance scenarios and success criteria of specs/3559-mg-3559-merge-keeps-both-additions/spec.md.
+
+#### MG-3560 — A fair-pair setting that really listens to the other tracks
+
+**Dependency:** none. **Spec slug:** mg-3560-setting-listens-to-other-tracks. **Scope:** Follow-up of MG-1384: the labels fits the other tracks and repeats the motif must be true across the whole song (not started). **Acceptance:** The setting reads the other tracks over the whole song, with one case per label that fails before and passes after.
+
+#### MG-3561 — Locked bars in the song workspace
+
+**Dependency:** none. **Spec slug:** mg-3561-locked-bars-in-the-workspace. **Scope:** As specified in specs/3561-mg-3561-locked-bars-in-the-workspace/spec.md. **Acceptance:** The acceptance scenarios and success criteria of specs/3561-mg-3561-locked-bars-in-the-workspace/spec.md.
+
+#### MG-3562 — mgl compile --base keeps controllers of unlocked tracks
+
+**Dependency:** none. **Spec slug:** mg-3562-compile-base-keeps-controllers. **Scope:** Finding from the MG-3558 read: mgl compile --base silently drops controllers of unlocked tracks. **Acceptance:** compile --base keeps every controller of unlocked tracks, or names each one it drops, with one planted case.
+
+#### MG-3563 — Merges keep the other version's locks, motifs, engine records and tempo, metre and key changes
+
+**Dependency:** none. **Spec slug:** mg-3563-merge-brings-other-version-parts. **Scope:** A merge leaves out region locks, motifs, engine records and tempo, metre and key changes of the other version without saying so. **Acceptance:** A merge keeps or offers each of these from the other version and names every one it leaves out.
+
+#### MG-3564 — Merge questions answered by command
+
+**Dependency:** none. **Spec slug:** mg-3564-merge-questions-by-command. **Scope:** Each question the window asks during a merge can also be answered by a command option. **Acceptance:** Every merge question of the window has a command option, with one case each.
+
+#### MG-3565 — Unused id (no item reserved under this number)
+
+**Dependency:** none. **Spec slug:** mg-3565-unused-id. **Scope:** No reservation under this number was found in the lead's lists, the roster or the commit history (ledger helper search, 2026-12-14). **Acceptance:** Nothing to build; the lead assigns a reserved item to this id or leaves it unused.
+
+#### MG-3566 — Unused id (no item reserved under this number)
+
+**Dependency:** none. **Spec slug:** mg-3566-unused-id. **Scope:** No reservation under this number was found in the lead's lists, the roster or the commit history (ledger helper search, 2026-12-14). **Acceptance:** Nothing to build; the lead assigns a reserved item to this id or leaves it unused.
+
+#### MG-3567 — Unused id (no item reserved under this number)
+
+**Dependency:** none. **Spec slug:** mg-3567-unused-id. **Scope:** No reservation under this number was found in the lead's lists, the roster or the commit history (ledger helper search, 2026-12-14). **Acceptance:** Nothing to build; the lead assigns a reserved item to this id or leaves it unused.
+
+#### MG-3568 — Unused id (no item reserved under this number)
+
+**Dependency:** none. **Spec slug:** mg-3568-unused-id. **Scope:** No reservation under this number was found in the lead's lists, the roster or the commit history (ledger helper search, 2026-12-14). **Acceptance:** Nothing to build; the lead assigns a reserved item to this id or leaves it unused.
+
+#### MG-3569 — Unused id (no item reserved under this number)
+
+**Dependency:** none. **Spec slug:** mg-3569-unused-id. **Scope:** No reservation under this number was found in the lead's lists, the roster or the commit history (ledger helper search, 2026-12-14). **Acceptance:** Nothing to build; the lead assigns a reserved item to this id or leaves it unused.
+
+#### MG-3570 — MG Chart reader (.mgchart)
+
+**Dependency:** none. **Spec slug:** mg-3570-mg-chart-reader. **Scope:** As specified in specs/3570-mg-3570-mg-chart-reader/spec.md. **Acceptance:** The acceptance scenarios and success criteria of specs/3570-mg-3570-mg-chart-reader/spec.md.
+
+#### MG-3571 — MG Chart expansion to one editable score
+
+**Dependency:** none. **Spec slug:** mg-3571-chart-expansion. **Scope:** As specified in specs/3571-mg-3571-chart-expansion/spec.md. **Acceptance:** The acceptance scenarios and success criteria of specs/3571-mg-3571-chart-expansion/spec.md.
+
+#### MG-3572 — Canonical MIDI and the MG Chart parity tool
+
+**Dependency:** none. **Spec slug:** mg-3572-chart-parity. **Scope:** As specified in specs/3572-mg-3572-chart-parity/spec.md. **Acceptance:** The acceptance scenarios and success criteria of specs/3572-mg-3572-chart-parity/spec.md.
+
+#### MG-3573 — Studio project from an MG Chart
+
+**Dependency:** none. **Spec slug:** mg-3573-chart-project. **Scope:** As specified in specs/3573-mg-3573-chart-project/spec.md. **Acceptance:** The acceptance scenarios and success criteria of specs/3573-mg-3573-chart-project/spec.md.
+
+#### MG-3574 — MG Chart corpus manifest and the 400-song run
+
+**Dependency:** none. **Spec slug:** mg-3574-chart-corpus. **Scope:** As specified in specs/3574-mg-3574-chart-corpus/spec.md. **Acceptance:** The acceptance scenarios and success criteria of specs/3574-mg-3574-chart-corpus/spec.md.
+
+#### MG-3575 — Extension and Regenerate selection write only their selection
+
+**Dependency:** none. **Spec slug:** mg-3575-selection-writes-stay-in-scope. **Scope:** As specified in specs/3575-mg-3575-selection-writes-stay-in-scope/spec.md. **Acceptance:** The acceptance scenarios and success criteria of specs/3575-mg-3575-selection-writes-stay-in-scope/spec.md.
+
+#### MG-3576 — Use variant refuses a stale variant and adopts only what the variant changed
+
+**Dependency:** none. **Spec slug:** mg-3576-use-variant-refuses-stale. **Scope:** As specified in specs/3576-mg-3576-use-variant-refuses-stale/spec.md. **Acceptance:** The acceptance scenarios and success criteria of specs/3576-mg-3576-use-variant-refuses-stale/spec.md.
+
+#### MG-3577 — Generate-class tools stage proposals; a shared theme is isolated before a local edit
+
+**Dependency:** none. **Spec slug:** mg-3577-generate-tools-stage-proposals. **Scope:** As specified in specs/3577-mg-3577-generate-tools-stage-proposals/spec.md. **Acceptance:** The acceptance scenarios and success criteria of specs/3577-mg-3577-generate-tools-stage-proposals/spec.md.
+
+#### MG-3578 — Candidate records
+
+**Dependency:** none. **Spec slug:** mg-3578-candidate-records. **Scope:** As specified in specs/3578-mg-3578-candidate-records/spec.md. **Acceptance:** The acceptance scenarios and success criteria of specs/3578-mg-3578-candidate-records/spec.md.
+
+#### MG-3579 — Refusal tests for protected writes
+
+**Dependency:** none. **Spec slug:** mg-3579-protect-writes-refusals. **Scope:** As specified in specs/3579-mg-3579-protect-writes-refusals/spec.md. **Acceptance:** The acceptance scenarios and success criteria of specs/3579-mg-3579-protect-writes-refusals/spec.md.
+
+#### MG-3580 — Stable lane IDs
+
+**Dependency:** none. **Spec slug:** mg-3580-stable-lane-ids. **Scope:** As specified in specs/3580-mg-3580-stable-lane-ids/spec.md. **Acceptance:** The acceptance scenarios and success criteria of specs/3580-mg-3580-stable-lane-ids/spec.md.
+
+#### MG-3581 — Empty lanes and 32-lane layouts
+
+**Dependency:** none. **Spec slug:** mg-3581-empty-lanes-32-layouts. **Scope:** As specified in specs/3581-mg-3581-empty-lanes-32-layouts/spec.md. **Acceptance:** The acceptance scenarios and success criteria of specs/3581-mg-3581-empty-lanes-32-layouts/spec.md.
+
+#### MG-3582 — Channel allocation at export
+
+**Dependency:** none. **Spec slug:** mg-3582-channel-allocation-at-export. **Scope:** As specified in specs/3582-mg-3582-channel-allocation-at-export/spec.md. **Acceptance:** The acceptance scenarios and success criteria of specs/3582-mg-3582-channel-allocation-at-export/spec.md.
+
+#### MG-3583 — Independent per-lane locks
+
+**Dependency:** none. **Spec slug:** mg-3583-independent-lane-locks. **Scope:** As specified in specs/3583-mg-3583-independent-lane-locks/spec.md. **Acceptance:** The acceptance scenarios and success criteria of specs/3583-mg-3583-independent-lane-locks/spec.md.
+
+#### MG-3584 — The 32-lane round trip
+
+**Dependency:** none. **Spec slug:** mg-3584-32-lane-round-trip. **Scope:** As specified in specs/3584-mg-3584-32-lane-round-trip/spec.md. **Acceptance:** The acceptance scenarios and success criteria of specs/3584-mg-3584-32-lane-round-trip/spec.md.
+
+#### MG-3585 — Evidence-build record for build inputs changed after EBR-007
+
+**Dependency:** none. **Spec slug:** mg-3585-evidence-build-record-after-ebr-007. **Scope:** New evidence-build record for build inputs changed after EBR-007 (research ruling 252); EBR-007 unchanged. Made at 2966226db in f52ec5600 (docs/lab/engineering/rounds/round6/evidence-build-MG-3585.json). **Acceptance:** The record matches the build inputs of its build and EBR-007 is byte-unchanged.
+
+#### MG-3586 — E43 validity_levels.json new fixture version after MG-1253
+
+**Dependency:** none. **Spec slug:** mg-3586-e43-validity-levels-fixture-v2. **Scope:** New fixture version of E43 validity_levels.json after MG-1253 (research ruling 253); the old hash stays in the manifest. Landed in fix round 1 (8aa484d88). **Acceptance:** The new fixture version is registered beside the old hash, which stays in the manifest.
+
+#### MG-3587 — New validity cards and summary version
+
+**Dependency:** none. **Spec slug:** mg-3587-validity-cards-summary-version. **Scope:** New validity cards and summary version (research ruling 255), live after owner yes; landed in fix round 1 (2f8f8241e). **Acceptance:** The committed index equals the rendering with the card-results files that the validity fold index lists.
+
+#### MG-3588 — Claude Code CLI as an opt-in, announced studio backend
+
+**Dependency:** none. **Spec slug:** mg-3588-studio-cli-backend. **Scope:** As specified in specs/3588-mg-3588-studio-cli-backend/spec.md. **Acceptance:** The acceptance scenarios and success criteria of specs/3588-mg-3588-studio-cli-backend/spec.md.
+
+#### MG-3589 — Studio AI verbs (Create, Ask, Section edit, Global change)
+
+**Dependency:** none. **Spec slug:** mg-3589-studio-ai-verbs. **Scope:** As specified in specs/3589-mg-3589-studio-ai-verbs/spec.md. **Acceptance:** The acceptance scenarios and success criteria of specs/3589-mg-3589-studio-ai-verbs/spec.md.
+
+#### MG-3590 — Candidate store, theme clone and person-only promotion wired into the studio and MCP
+
+**Dependency:** none. **Spec slug:** mg-3590-candidate-store-wiring. **Scope:** As specified in specs/3590-mg-3590-candidate-store-wiring/spec.md. **Acceptance:** The acceptance scenarios and success criteria of specs/3590-mg-3590-candidate-store-wiring/spec.md.
+
+#### MG-3591 — 32-lane identity and channel plan wired into export, import and MCP
+
+**Dependency:** none. **Spec slug:** mg-3591-lane-channel-wiring. **Scope:** As specified in specs/3591-mg-3591-lane-channel-wiring/spec.md. **Acceptance:** The acceptance scenarios and success criteria of specs/3591-mg-3591-lane-channel-wiring/spec.md.
+
+#### MG-3592 — Proof D acceptance (24 captured cases, 4 live sends)
+
+**Dependency:** none. **Spec slug:** mg-3592-proof-d-cases. **Scope:** As specified in specs/3592-mg-3592-proof-d-cases/spec.md. **Acceptance:** The acceptance scenarios and success criteria of specs/3592-mg-3592-proof-d-cases/spec.md.
+
+#### MG-3593 — Chart_check, the read-only MG Chart check (design v2 F1)
+
+**Dependency:** none. **Spec slug:** mg-3593-chart-check. **Scope:** As specified in specs/3593-mg-3593-chart-check/spec.md. **Acceptance:** The acceptance scenarios and success criteria of specs/3593-mg-3593-chart-check/spec.md.
+
+#### MG-3594 — MG Chart format preview (diff only)
+
+**Dependency:** none. **Spec slug:** mg-3594-chart-format-preview. **Scope:** As specified in specs/3594-mg-3594-chart-format-preview/spec.md. **Acceptance:** The acceptance scenarios and success criteria of specs/3594-mg-3594-chart-format-preview/spec.md.
+
+#### MG-3595 — MG Chart from score, minimum (trace, refresh and exact event delta)
+
+**Dependency:** none. **Spec slug:** mg-3595-chart-from-score. **Scope:** Design v2 F8 minimum (owner decision 99): canonical chart export and refresh from a score; spec on branch feat/mg-3595-f8-min (specs/3595-mg-3595-chart-from-score). **Acceptance:** The acceptance scenarios and success criteria of specs/3595-mg-3595-chart-from-score/spec.md once merged.
+
+#### MG-3596 — chart_patch and the two-round repair loop
+
+**Dependency:** none. **Spec slug:** mg-3596-chart-patch. **Scope:** Design v2 F3 staged chart_patch (owner decision 99); the spec on branch feat/mg-3596-f3-patch also covers the F2 loop. **Acceptance:** The acceptance scenarios and success criteria of specs/3596-mg-3596-chart-patch/spec.md once merged.
+
+#### MG-3597 — Design v2 F2 chart repair loop
+
+**Dependency:** none. **Spec slug:** mg-3597-chart-repair-loop. **Scope:** Design v2 F2 loop (owner decision 99). The MG-3596 spec on feat/mg-3596-f3-patch names F2 with F3: the lead decides whether F2 stays its own item or is folded into MG-3596. **Acceptance:** Specified by its own spec, or closed as folded into MG-3596 by the lead.
+
+#### MG-3598 — Read-only chart analysis
+
+**Dependency:** none. **Spec slug:** mg-3598-chart-analysis. **Scope:** Design v2 F6 analysis (owner decision 99); spec on branch codex/mg-3598 (specs/3598-mg-3598-chart-analysis). **Acceptance:** The acceptance scenarios and success criteria of specs/3598-mg-3598-chart-analysis/spec.md once merged.
+
+#### MG-3599 — Design v2 F4 new chart dialect
+
+**Dependency:** none. **Spec slug:** mg-3599-chart-new-dialect. **Scope:** Design v2 F4 new dialect (owner decision 99); not yet specified. **Acceptance:** Specified by a Spec Kit spec before any build.
+
+#### MG-3600 — Design v2 F7 (reserved, to be scoped)
+
+**Dependency:** none. **Spec slug:** mg-3600-design-v2-f7. **Scope:** Design v2 F7 if and when it is scoped (owner decision 99); nothing is built until then. **Acceptance:** Scoped and specified by the lead before any build, or left unused.
