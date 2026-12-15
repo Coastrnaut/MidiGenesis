@@ -2,7 +2,7 @@
 
 > **Status: internal RC1 exploratory research. Not for submission.**
 > This folder records exploratory work on one release-candidate build (RC1) of MidiGenesis. The owner set this label
-> on 2026-12-09: RC1 is exploratory. The RC1 results were filled in on 2026-12-12; no reproduction step is complete yet. This work is not peer reviewed and will
+> on 2026-12-09: RC1 is exploratory. The RC1 results were filled in on 2026-12-12; the Linux reproduction step is complete, Windows and macOS are still owed. This work is not peer reviewed and will
 > not be submitted. A later study, designed in [candidate-studies.md](candidate-studies.md), is the only route to a
 > peer-reviewed paper. That paper may cite this work as design rationale, never as evidence.
 > All reviews recorded here are simulated, AI-assisted review passes. None is an independent human review.
@@ -127,7 +127,7 @@ from the feature backlog renders it.
 | Custody | Run folders and their hash lists are in the private results repository (2dcf0545b for the runs, 211edc707 for the scores). | xc08-10-checks.md; rulings §194 |
 | Deviations | 75 items on the main branch; the copy on this branch is equal. Items 74 (Linux step, E05 and E10) and 75 (corrected spend total; wording for E15) came after the sign-off. | `deviations.md` |
 | Dispositions | Owner, 2026-12-12 17:07 EST, through the PM: "1 A, 2 A, 3 A". E15, E26, E32, E44 and E52 are accepted as not run, with no rerun. The held-out set stays sealed and MG-776 stays pending. The engineering ledger gets a dated note that names run 20261209T200610Z. | the packet; rulings §222 |
-| Reproduction | Owed after sign-off: Linux, then Windows, then macOS. The Linux step began on 2026-12-12 and is not complete. No outcome is part of this sign-off. | rulings §179, §185 |
+| Reproduction | Owed after sign-off: Linux, then Windows, then macOS. The Linux step was reviewed on 2026-12-15 (rulings §257). No outcome is part of this sign-off. | rulings §179, §185 |
 | Research verdict | 17:08 EST: the record is fit for the owner's sign-off. REV-06, REV-11 and REV-14 are closed. Every item due before the sign-off is done or listed as a gap below. The results are exploratory. | rulings §222; the checklist's "State at sign-off" |
 | PM verdict | 17:07 EST, on commit 8d2b7631f: the record is fit for the owner's sign-off, with its known gaps as listed. The PM checked the inventory counts, both custody commits, the 73 deviation items, the frozen commit and the three pending ledger items. The PM did not recheck the program hashes, p values, grades or request logs. | PM message; rulings §222 |
 | Owner's sign-off | 2026-12-12, about 17:22 EST, in the PM session. Asked "Do you sign off the experiment closeout record (version f724a0afc), with the gaps I listed?", the owner chose: "I sign off the closeout". The owner did not yet know of ruling §225 and its correction, written at about the same time, which add the three gaps marked "added after the sign-off" below. **Confirmed at about 17:30 EST.** Asked "Do you confirm your sign-off of the experiment closeout record, version e8b8bbf49, with these three added gaps?", the owner answered: "yes, I confirm the sign off". | PM messages; rulings §225 to §228 |

@@ -1480,8 +1480,7 @@ without a result; not billed spend); the P1a Claude arm added 1.21 USD.
 The RC1 runs ended on 2026-12-12 at about 13:20 EST, by the owner's declaration, with nothing in flight (deviation
 item 66). This section holds the detail behind manuscript Section 6.2. All results are exploratory. The numbers in
 Section 7.1 come from the entry's `result.json` in the private results repository, at commit 2dcf0545b, under `rc1/offline/<folder>/`. Some intervals and exact tests were recomputed by research from the same stored outputs, for example those of E04's false positives and E50 (`research-review-audit/stats-check.md`; rulings §189, §190).
-The Holm-adjusted values come from the frozen claim table (Section 7.2). No reproduction step has been completed and
-reviewed. The Linux leg began on 2026-12-12; step W on Windows and the macOS leg have not started.
+The Holm-adjusted values come from the frozen claim table (Section 7.2). The Linux step was reviewed on 2026-12-15 (rulings §257); its outcome is in the manuscript's reproducibility statement. The Windows and macOS steps have not started.
 
 ### 7.1 Per-entry detail
 
@@ -2274,7 +2273,7 @@ macOS step is "A-ind (macOS arm64): independent host, cross-platform, same proje
 `cb74b0013`). It is the first independent-host leg, not an independent group. It uses an unpatched
 `macos-appleclang-release` build and cross-architecture tolerances. If a platform patch is needed, its legs are
 reported as "not reproduced (platform patch needed)". Track B is retired, and the earlier Windows A2 and A3 legs are
-dropped. The Linux step began on 2026-12-12 and is not complete, so this report states no reproduction outcome. No leg recomputes or re-executes E26, which was not
+dropped. The Linux step was reviewed on 2026-12-15 (rulings §257); its outcome is in the manuscript's reproducibility statement. The Windows and macOS steps have not started. No leg recomputes or re-executes E26, which was not
 run (rulings §98; manuscript Section 10.2, item 6). A call that hits an analysis timeout the record did not hit counts
 as a mismatch and is not rerun. The frozen build stores no field for the 600 s request timeout. Plan:
 `docs/lab/research-review-audit/rev13-reproduction-plan.md` (REV-13). Commands:

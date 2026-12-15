@@ -144,7 +144,7 @@ in ACM's terms, not reproduction by others). All 183 plans that an earlier build
 229 recorded cells, after up to two validator-guided repair turns) remained valid and realised byte-identically on rerun
 and identically to the output recorded on the earlier build. They also survived decompilation (serialisation of the
 notes into an engine-free plan, not recovery of the model's plan) and recompilation except for 8 same-pitch overlapping
-notes. The planned Linux, Windows and macOS steps, none completed and reviewed, are listed in the reproducibility statement.
+notes. The Linux step is complete and reviewed; the Windows and macOS steps are planned. All are in the reproducibility statement.
 Separately, as a description of what the models wrote rather than of the substrate, the
 176 plans scored declared the stated key and the hinted tempo in their metadata, and the 10 whose prompt stated a
 metre declared it; the compiler does not check these against the brief. Musical quality, and any advantage of plans
@@ -600,7 +600,7 @@ that the margin rule can only lower, arm C admitted on measured cost, and the mo
 (the RC1 exploratory supplement, reported apart and never pooled) and 37 (the MIDI-lane reallocation, not evidence) were
 appended on main on 2026-12-09. Items 38-40 fix the planned reproduction route and its first order (item 70 later put the Linux step first): step W, a same-host
 recomputation on Windows, then Linux Track A on the same host, then the macOS A-ind leg on a second host of the same
-team (reproducibility statement). The Linux step began on 2026-12-12 and is not complete, and none of these items reports an RC1 result. Item 41 allowed engineering merges into the main branch, from 2026-12-10 beside the paid runs (Table 11). Build and gate load beside offline
+team (reproducibility statement). The Linux step was reviewed on 2026-12-15, and none of these items changes an RC1 result. Item 41 allowed engineering merges into the main branch, from 2026-12-10 beside the paid runs (Table 11). Build and gate load beside offline
 entries is a limitation (Section 8.3, item 4). Evidence and reproduction use only the frozen commit, its binaries and
 the stored outputs. Item 42 runs the recorded-corpus entries as frozen, with no route to the regenerated corpus; their
 recorded-corpus parts are reported with a coverage table. Items 43-45, 47, 48, 50, 51 and 53
@@ -1640,7 +1640,7 @@ item 10); the LLM step is recorded, not shown to be repeatable.
 - *Revision.* RP-031 gives no test of model revision: every note edit after the plan came from offline rules.
 - *Metrics.* Adherence uses the product's own key estimate from the notes, so an error there enters every arm.
   The offline engine with no model (arm R, context only) also had a median of 1.000, so a median of 1.000 on this score says little.
-- *Re-execution.* Planned reproduction steps completed and reviewed: none. The Linux step began on 2026-12-12. E26 was not run (Slot H), and nothing is concluded from it.
+- *Re-execution.* Planned reproduction steps completed and reviewed: one of three, the Linux step (2026-12-15). E26 was not run (Slot H), and nothing is concluded from it.
 
 ### 7.3 Alternative explanations and falsifying conditions
 
@@ -1684,8 +1684,8 @@ system by an equal-budget search that raises our metrics without lowering endpoi
 **Re-execution (C20).** Cross-build identity is consistent with the small code distance between the builds, and so
 says nothing about robustness of the design (Section 5.8). The claim would be falsified if the X1 and X8 censuses, run from the pinned
 build on a second machine with the same binary and runtime library, gave a hash mismatch, or if an outside party
-following the pinned build instructions could not build or run it. None of the planned steps in the reproducibility
-statement has been completed and reviewed, and none is this same-binary test: step W and Linux Track A use the same host, and the macOS
+following the pinned build instructions could not build or run it. Of the planned steps in the reproducibility
+statement only the Linux step has been completed and reviewed, and none is this same-binary test: step W and Linux Track A use the same host, and the macOS
 A-ind leg uses its own unpatched build with cross-architecture tolerances.
 
 ---
@@ -2033,8 +2033,8 @@ symbolic metric used in RC1. Limits already listed in Section 8.2 (items 16, 17,
 28. **One host; same-host recomputation is not reproduction.** Every RC1 run used one Windows PC. Step W recomputes
     the reported numbers on that PC with the same frozen binaries; it checks repeatability, not independence. The
     build is not byte-reproducible, so the frozen binary bytes are the only exact identity of what ran.
-    **No reproduction step has been completed and reviewed. The
-    Linux leg began on 2026-12-12; step W on Windows and the macOS leg have not started.**
+    **Only the Linux step has been completed and reviewed (2026-12-15), on the same PC;
+    step W on Windows and the macOS leg have not started.**
 29. **Narrow material.** Thirty tuning prompts, twenty MIDI-lane briefs and the P-lane brief pools, written by agent sessions, in Western popular,
     jazz and art idioms. Nothing is known about other briefs, styles or traditions.
 30. **No people and no production use.** No
@@ -2250,10 +2250,23 @@ check out the frozen commit `3190b5597`, put the records of 6486ee3b9 in that fo
 Include the folder's `.gitattributes`, and work in a clone with `core.autocrlf=false`, so that the files keep their
 recorded bytes.
 
+**Linux step, outcome (reviewed 2026-12-15, rulings §220, §221, §235, §237 and §257).** Same computer, same project team, zero paid calls, so it is not an
+independent reproduction. The programs were built for Linux from the frozen commit without a patch.
+- *Own tests on Linux:* 200 of 202 passed at the first attempt and the other 2 in a labelled rerun; 5 were not run (E15, Windows only) (rulings §212, §213).
+- *Paid runs, recomputed from saved plans and outputs:* the 1,670 songs, the difference files, the paired tests and the Holm adjustment are
+  byte-identical. The model's answers were not asked for again, so the model step is not reproduced.
+- *Offline entries, main group (30):* all ended with the recorded outcome. In 27 every result value is equal, two of them
+  (E05, E10) in a labelled second attempt after our own check had stopped the first. E02 is equal within tolerance (five values differ by at most 1.1e-17).
+  E01's main comparison is **not reproduced**: it compares two Windows builds, and Linux has only one of them. Its release,
+  repeat and perturbation arms are equal. E08's main result is equal, but ten values that depend on timing differ.
+  Eight of the 30 have no estimate in the record and have none on Linux.
+- *Offline entries, timing group (5):* all five ended with the recorded outcome. E06, E29 and E41 are equal in every value (E29's 3,864 songs too), and E46 in every compared value (its timing values are not compared). E49's outcome and main result are equal, but three counts of one secondary arm differ (1,067, 2,489 and 1,422 against 1,069, 2,507 and 1,438); no cause has been shown, so these three values are **not reproduced**.
+- *Not run on Linux:* E15, E26, E32, E44 and E52, which have no RC1 result, and the two entries on the sealed set.
+
 **Planned reproduction order.** The RC1 build is not byte-reproducible: a rebuild of the same commit gave different bytes for 7 of 8 tool binaries (the T017 rebuild,
 `paper/v2/reproduction-rules.md:76`).
 The frozen bin-root bytes (manifest cddd8b152, 46 files) are the only exact identity of what ran. The owner first fixed the order Windows, then Linux, then macOS. On 2026-12-12 at about 14:25 EST the owner put the Linux step first (deviation item 70; rulings §185). The Linux step
-began on 2026-12-12; none of the three steps has been completed and reviewed, and this report states or predicts no outcome for any of them. On 2026-12-12 the owner chose to
+has been completed and reviewed; its outcome is below. Windows and macOS have not started, and this report predicts no outcome for them. On 2026-12-12 the owner chose to
 sign off the evidence before reproduction, so no step is needed for that sign-off; the Linux step now comes first (rulings §179, §185). A mismatch
 found later will be reported beside the result it concerns. Step W is a same-host recomputation (Windows, same
 frozen binaries; deviation item 40). It would recompute every reported RC1 number from the stored outputs with the
