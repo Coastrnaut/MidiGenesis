@@ -19,6 +19,10 @@ chart.from_score; read only. Reuse F1 and F5; never redefine them."
 
 ## Context
 
+In plain words: after a person edits a song that the AI wrote in MG Chart, this feature tells the AI exactly which
+notes and controller moves changed since its chart, without rewriting the chart and without guessing. Anything it
+cannot describe that way is refused with the first difference named.
+
 Sources:
 - The PM's design v2 entry and the owner's decisions on it (STEER.md on `steer/codex`, 2026-12-14 16:50-17:21 EST).
 - Codex's review 2e904db23, section "F8, two separate promises".
@@ -185,7 +189,8 @@ MCP `chart.from_score`. Compare the JSON.
   - for derived or layered notes: the parent trace, the derivation (section index and job index, or LAYER) and the
     child ordinal.
 
-  The trace text key MUST be stable for the same source, dialect and timing version.
+  The trace text key MUST be stable for the same source, dialect and timing version. A derived note's source event
+  and placement are those of the root written event its parent chain starts from.
 - **FR-002**: Traces MUST NOT change the expanded score, the note motif labels, the SMF bytes or any version's content
   hash. Every existing chart fixture and golden MUST stay byte-identical.
 - **FR-003**: The refresh MUST rebuild the base from the kept source exactly as the MG-3573 import does (text, dialect,
@@ -205,7 +210,8 @@ MCP `chart.from_score`. Compare the JSON.
   - Each note entry MUST carry its kind (`insert`, `delete`, `replace`), the lane (index and name), the note id, and
     the old and/or new event (start, length, pitch, velocity, articulation).
   - Delete and replace entries MUST also carry the base note's trace and the number of base notes made from the same
-    source event (`fan_out`).
+    source event (`fan_out`). For a derived or layered note, the source event is the root written event its parent
+    chain starts from, so `fan_out` counts the derived copies too.
   - Control entries MUST carry their kind, the lane, the position in the base list and the old and/or new event.
 - **FR-007**: The result MUST state that applying the delta to the base reproduces the current score under FR-004
   (`reproduces: true`). If it does not, the refresh MUST refuse with `chart.refresh.not_reproduced`.
@@ -226,7 +232,9 @@ MCP `chart.from_score`. Compare the JSON.
 - **FR-011**: The core function, `studio chart from-score` (project head, `--branch` or `--revision`) and the MCP read
   tool `chart.from_score` (input `project_id`, the bound song workspace id, main head) MUST return the same
   `mg.chart.refresh/1` object. The MCP tool takes no path and has no write effect. The CLI exits 0 for `unchanged`,
-  `delta` and `refused`.
+  `delta` and `refused`; 2 for usage errors (`--branch` with `--revision`, a malformed revision id); 3 when the
+  project cannot be opened or the revision is not found. Byte identity across the surfaces holds for every result
+  that fits the MCP result cap; a larger result is the MCP layer's own refusal, never a cut object.
 - **FR-012**: F1's diagnostic type, codes, severity, phase and blocking answer, and MG-3573's metadata keys and
   `chart.project.no_source`, MUST be reused, never redefined.
 

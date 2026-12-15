@@ -111,7 +111,7 @@ Post-design re-check: no change.
      keys outside `mgchart.*`.
 8. **Surfaces (FR-011)**.
    - `studio chart from-score [--branch B | --revision R]` on `--project`. It follows `studio album export`'s
-     revision addressing and exits 0 for every verdict.
+     revision addressing and exits 0 for every verdict, 2 for usage and 3 for I/O (exits {0,1,2,3}).
    - The MCP tool `chart.from_score {project_id}` reuses F5's song-workspace binding (`mcp.song.unavailable`,
      `chart.from_score.unknown_project`). It is read only, with permission `mgl.read`.
    - Both pass the snapshot's revision id to the core, so all three objects are equal.

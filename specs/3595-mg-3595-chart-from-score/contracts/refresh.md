@@ -14,8 +14,7 @@ internal fault. `Json toJson(const RefreshResult&)` serialises it with sorted ke
 |---|---|
 | 0 | unchanged, delta or refused (`result` holds the object) |
 | 2 | usage: `studio.usage.snapshot` (both given), `studio.usage.revision` |
-| 3 | `studio.io.*` (no project) |
-| 7 | as the other chart commands |
+| 3 | `studio.io.*` or a workspace error (no project, revision not found) |
 
 It is read only (`sideEffect` read) and the base revision is the one addressed.
 

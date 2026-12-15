@@ -8,7 +8,7 @@
 
 - [x] No implementation details (languages, frameworks, APIs)
 - [x] Focused on user value and business needs
-- [x] Written for non-technical stakeholders
+- [x] Written for non-technical stakeholders (plain-words opening paragraph added in review)
 - [x] All mandatory sections completed
 
 ## Requirement Completeness

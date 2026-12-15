@@ -65,7 +65,7 @@
   - `--revision` of an older revision (racing revision);
   - `--branch` with `--revision` is `studio.usage.snapshot`;
   - an MCP unknown project id.
-- [ ] T012 [US4] Add `studio chart from-score` (revision addressing, catalog, CommandRow exits {0,1,2,3,7}) in
+- [ ] T012 [US4] Add `studio chart from-score` (revision addressing, catalog, CommandRow exits {0,1,2,3}) in
   `src/cli/studio/studio_chart.cpp`.
 - [ ] T013 [US4] Add the MCP tool `chart.from_score` (read only, `mgl.read`, `{project_id}`) in
   `src/mcp/tools/mgl_tools.cpp`.
