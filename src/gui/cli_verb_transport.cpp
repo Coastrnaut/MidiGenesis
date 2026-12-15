@@ -135,10 +135,12 @@ void installCliVerbTransport(std::shared_ptr<qt::CliStudioRoute> route, QString 
     std::weak_ptr<qt::CliStudioRoute> weak = route;
     setVerbTransportSource([weak, dataDir, runner]() -> std::shared_ptr<VerbTransport> {
         auto r = weak.lock();
-        if (!r || !r->state().chosen) return nullptr;
-        if (!r->program()) (void)r->ensureProgram();
-        if (!r->connected()) return nullptr;
+        if (!r || !r->state().chosen || !r->program() || !r->connected()) return nullptr;  // cached state only, no probe
         return std::make_shared<CliRouteVerbTransport>(r, dataDir, runner);
+    });
+    // The probe runs only from the person's click (Prepare send, Create), never from a refresh (reader L6).
+    setVerbTransportProbe([weak] {
+        if (auto r = weak.lock(); r && r->state().chosen && !r->program()) (void)r->ensureProgram();
     });
 }
 

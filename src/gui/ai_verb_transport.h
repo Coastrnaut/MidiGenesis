@@ -102,5 +102,15 @@ inline std::shared_ptr<VerbTransport> currentVerbTransport() {
     const auto& s = verbTransportSourceSlot();
     return s ? s() : nullptr;
 }
+// MG-3588 (reader L6): looking for the backend's program (a CLI probe) happens only on an explicit action of the person
+// (Prepare send, Create); currentVerbTransport() and the panel's header use the cached state only. Empty: no probe.
+inline std::function<void()>& verbTransportProbeSlot() {
+    static std::function<void()> probe;
+    return probe;
+}
+inline void setVerbTransportProbe(std::function<void()> probe) { verbTransportProbeSlot() = std::move(probe); }
+inline void probeVerbTransport() {
+    if (const auto& p = verbTransportProbeSlot()) p();
+}
 
 }  // namespace mg::gui

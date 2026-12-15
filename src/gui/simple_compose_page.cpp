@@ -224,6 +224,7 @@ void SimpleComposePage::briefChanged() {
 
 bool SimpleComposePage::create() {
     // MG-3589 T010: Claude Code chosen -> the AI verbs panel (its preview before anything is sent); otherwise offline.
+    if (aiCreate_) probeVerbTransport();  // Create is the person's click
     if (aiCreate_ && currentVerbTransport()) {
         const QString sentence = prompt_->toPlainText().trimmed();
         if (sentence.isEmpty()) {

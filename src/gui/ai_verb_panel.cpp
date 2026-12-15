@@ -322,7 +322,16 @@ QStringList AiVerbPanel::questionChoices() const {
 
 bool AiVerbPanel::prepare() {
     if (busy()) return false;
-    if (!pinnedTransport_) transport_ = currentVerbTransport();  // the backend chosen in the AI settings now
+    // One outcome per call: a shown result that was neither applied nor cancelled is dropped by the new Prepare; it is
+    // recorded as declined and its kept candidate discarded.
+    if (check_ && check_->canApply() && request_) {
+        if (flow_ && candidate_) (void)flow_->discard(*candidate_);
+        record("declined", "ai.verb.superseded");
+    }
+    if (!pinnedTransport_) {
+        probeVerbTransport();  // the person's click: the only time the program is looked for
+        transport_ = currentVerbTransport();  // the backend chosen in the AI settings now
+    }
     const std::set<std::string> resolved = input_.resolved;
     resetRun();
     input_.resolved = resolved;
@@ -529,11 +538,20 @@ bool AiVerbPanel::applyResult() {
         if (headToken() != preparedToken_) {  // FR-011 (MG-3592): the open song changed after the preview
             record("refused", "candidate.stale");
             setStatus(tr("Apply refused (candidate.stale): the song changed after the preview. Nothing was written; prepare again."));
+            check_.reset();  // one outcome per call: the result cannot be applied any more
+            request_.reset();
+            preview_->clear();
+            updateHeader();
             return false;
         }
         auto r = ws::chartproj::importChart(*song_, branch_, check_->resultChart, check_->dialect, "claude-code", ws::Actor::user());
         if (!r.ok()) {
-            setStatus(tr("Apply refused (%1): %2").arg(q(r.error().code), q(r.error().message)));
+            record("refused", r.error().code);
+            setStatus(tr("Apply refused (%1): %2. The song is unchanged.").arg(q(r.error().code), q(r.error().message)));
+            check_.reset();
+            request_.reset();
+            preview_->clear();
+            updateHeader();
             return false;
         }
         version = r.value().revision.str();
