@@ -175774,56 +175774,57 @@
       "spec_path": "specs/3601-mg-3601-roles-composer-chart-tools",
       "scope": "Owner decision 99 (design v2; PM 2026-12-14 17:21 EST): the lead_composer role is offered six chart tools (chart.check, chart.read, lane.info, chart.format_preview, chart.from_score, chart.patch) in place of mgl.validate, harmony.progression and arrangement.templates, within the cap of 16; no benefit is claimed until measured. Spec specs/3601-mg-3601-roles-composer-chart-tools (merged as MG-TBD-roles, ea218913b)",
       "acceptance": "The acceptance scenarios and success criteria of specs/3601-mg-3601-roles-composer-chart-tools/spec.md",
-      "state": "in_progress",
-      "attempts": 1,
-      "source_revision": "b7f04322fabded328f43e70c6700cbc72d36f938",
+      "state": "pass",
+      "attempts": 2,
+      "source_revision": "f3ff99c309ab88c031cf5a41f55826574f8f5dbd",
       "started_utc": "2026-12-15T11:10:29+00:00",
-      "updated_utc": "2026-12-15T11:11:18+00:00",
+      "updated_utc": "2026-12-15T12:30:43+00:00",
       "checks": [
         {
           "name": "configure",
           "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
           "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/configure.log",
-          "log_sha256": "681933a2499e44c2b7b952db053d69403f3b31a3437bd5f3ffb8bd8d1033e509",
+          "log": ".autonomy/evidence/MG-1000/20261215T121058Z/configure.log",
+          "log_sha256": "461c508644a99a55f76a57fbf15e9969978c1fce20281bc83ba04cb5aa523907",
           "kind": "native-windows",
-          "run_id": "20261215T104527Z",
+          "run_id": "20261215T121058Z",
           "tests": "^(test_mcp_role_tools|test_composer_role_tools|core\\.role_tools|core\\.role_toolsets_doc|governance\\.r6_role_subset_census|ai\\.content_scope|cli\\.r6_toolsafety_propose_only)$"
         },
         {
           "name": "build-release",
           "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
           "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/build-release.log",
-          "log_sha256": "731ba8147c76c8fc4146bc6d8e5c77127def1cb3774c7969edb26edeb25de7b2",
+          "log": ".autonomy/evidence/MG-1000/20261215T121058Z/build-release.log",
+          "log_sha256": "0ec748ff8436340d1c35df4df07675f3e42fada8673bd0489981651a74da82c4",
           "kind": "native-windows",
-          "run_id": "20261215T104527Z",
+          "run_id": "20261215T121058Z",
           "tests": "^(test_mcp_role_tools|test_composer_role_tools|core\\.role_tools|core\\.role_toolsets_doc|governance\\.r6_role_subset_census|ai\\.content_scope|cli\\.r6_toolsafety_propose_only)$"
         },
         {
           "name": "test-product",
           "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
           "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261215T104527Z/test-product.log",
-          "log_sha256": "4536c1aaa298a06de8ea4412f55f0bc48648d274ffdcbb93c80dc3b847f78422",
+          "log": ".autonomy/evidence/MG-1000/20261215T121058Z/test-product.log",
+          "log_sha256": "d5f3cfeaea032692b9ca3522c4b36f3cfe1deb5767dd0b65e39b8a4468d4e689",
           "kind": "native-windows",
-          "run_id": "20261215T104527Z",
+          "run_id": "20261215T121058Z",
           "tests": "^(test_mcp_role_tools|test_composer_role_tools|core\\.role_tools|core\\.role_toolsets_doc|governance\\.r6_role_subset_census|ai\\.content_scope|cli\\.r6_toolsafety_propose_only)$"
         }
       ],
       "evidence": [
-        ".autonomy/evidence/MG-1000/20261215T104527Z/manifest.json"
+        ".autonomy/evidence/MG-1000/20261215T121058Z/manifest.json"
       ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Allocated by the ledger helper on 2026-12-15 at the lead's request (gate 7c); the id was already used in the spec folder and code comments by ea218913b",
-        "Gate 7c (MG-1000 run 20261215T104527Z, b7f04322f): checks recorded; test_mcp_role_tools, test_composer_role_tools, core.role_tools, core.role_toolsets_doc, governance.r6_role_subset_census, ai.content_scope, cli.r6_toolsafety_propose_only Passed. Pass refused by mg_ledger: the spec directory has only spec.md (lacks plan.md, tasks.md, checklists/requirements.md). Bound 2026-12-15 (started.json); the template plan.md the bind copied was not kept"
+        "Gate 7c (MG-1000 run 20261215T104527Z, b7f04322f): checks recorded; test_mcp_role_tools, test_composer_role_tools, core.role_tools, core.role_toolsets_doc, governance.r6_role_subset_census, ai.content_scope, cli.r6_toolsafety_propose_only Passed. Pass refused by mg_ledger: the spec directory has only spec.md (lacks plan.md, tasks.md, checklists/requirements.md). Bound 2026-12-15 (started.json); the template plan.md the bind copied was not kept",
+        "Gate 8b (MG-1000 run 20261215T121058Z, f3ff99c30, 2190/2190): the role tests Passed; gate-7c checks replaced (plan, tasks, checklist landed since)"
       ],
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "write plan.md, tasks.md and checklists/requirements.md (all ticked against the landed code), then record from the next gate"
+      "next_action": "none (pass)"
     },
     {
       "id": "MG-3602",
@@ -175835,23 +175836,57 @@
       "scope": "Proof E slice 1 (lead brief 2026-12-15): the Qt-free core path from one sentence to a song",
       "acceptance": "Specified by its own spec (scenarios, success criteria and named tests)",
       "state": "in_progress",
-      "attempts": 0,
-      "source_revision": null,
+      "attempts": 1,
+      "source_revision": "f3ff99c309ab88c031cf5a41f55826574f8f5dbd",
       "started_utc": "2026-12-15T11:11:07+00:00",
-      "updated_utc": "2026-12-15T11:24:02+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-15T12:31:05+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T121058Z/configure.log",
+          "log_sha256": "461c508644a99a55f76a57fbf15e9969978c1fce20281bc83ba04cb5aa523907",
+          "kind": "native-windows",
+          "run_id": "20261215T121058Z",
+          "tests": "^(core\\.proof_e_flow|core\\.ai_verbs|core\\.chart_repair_loop)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T121058Z/build-release.log",
+          "log_sha256": "0ec748ff8436340d1c35df4df07675f3e42fada8673bd0489981651a74da82c4",
+          "kind": "native-windows",
+          "run_id": "20261215T121058Z",
+          "tests": "^(core\\.proof_e_flow|core\\.ai_verbs|core\\.chart_repair_loop)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T121058Z/test-product.log",
+          "log_sha256": "d5f3cfeaea032692b9ca3522c4b36f3cfe1deb5767dd0b65e39b8a4468d4e689",
+          "kind": "native-windows",
+          "run_id": "20261215T121058Z",
+          "tests": "^(core\\.proof_e_flow|core\\.ai_verbs|core\\.chart_repair_loop)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1000/20261215T121058Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Allocated by the ledger helper on 2026-12-15 at the lead's request; open, not yet specified",
         "Bound 2026-12-15 by the ledger helper (spec skeleton and started.json); open: specify, plan, tasks and implement",
-        "2026-12-15 (lead): the -core skeleton folder from the earlier bind is deleted; the real spec is specs/3602-mg-3602-proof-e-sentence-to-song on feat/mg-3602-proof-e (spec commit 890ef4545). Bind on merge. Open: the ledger's spec_path and slug still name the -core folder because mg_ledger has no command that changes them"
+        "2026-12-15 (lead): the -core skeleton folder from the earlier bind is deleted; the real spec is specs/3602-mg-3602-proof-e-sentence-to-song on feat/mg-3602-proof-e (spec commit 890ef4545). Bind on merge. Open: the ledger's spec_path and slug still name the -core folder because mg_ledger has no command that changes them",
+        "Gate 8b (run 20261215T121058Z, f3ff99c30): checks recorded (core.proof_e_flow, core.ai_verbs, core.chart_repair_loop Passed); pass refused: tasks.md has 5 unticked MG-3603 tasks (T005, T009-T012), which belong to slice 2"
       ],
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "fix spec_path/slug to specs/3602-mg-3602-proof-e-sentence-to-song (needs an mg_ledger command or the lead's decision), merge feat/mg-3602-proof-e, then bind"
+      "next_action": "move or mark the MG-3603 tasks out of this tasks.md (amendment), then record"
     },
     {
       "id": "MG-3603",
@@ -175883,7 +175918,7 @@
       "next_action": "run /speckit-specify for slice 2 (window and GUI) after MG-3602's contracts are fixed"
     }
   ],
-  "updated_utc": "2026-12-15T11:24:14+00:00",
+  "updated_utc": "2026-12-15T12:31:08+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
