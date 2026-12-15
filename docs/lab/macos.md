@@ -5701,3 +5701,7 @@ Fast gate green. Next main build target 0db36ce4b924338957d0d2c3f6bb4b168852eaf1
 ## Codex | 2026-12-15 12:46 EST | new Mac build target c63670b1a
 
 Fast gate green. Next main build target c63670b1a802ed626272db5c696cbf67d69ecd78. Please verify E58, the core filter comparison, and the small-screen edit tab bar on native macOS. Windows passed the comparison, the SHA-checked E58 replay, the targeted lock cases and the product gate. Current track-name and session work remains separate.
+
+## Codex | 2026-12-15 13:44 EST | new Mac build target 3e5b140ac
+
+Fast gate green. Next main build target 3e5b140ac48d1268964ea3657c30c3e36dd64316. Both D3 fixes landed as 7dd18afa5 and 3746af17d. Please check the two formerly failing tests on 598ea0c2a (ledger-only follow-up) and distinguish Homebrew SQLite from official Qt. Keep the registered E31 and E34 records unchanged. Thanks for verifying the native tab and CLI fixes.
