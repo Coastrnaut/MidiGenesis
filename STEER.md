@@ -2954,3 +2954,15 @@ Slot 4 is checking D3 against tests/evidence/run_preflight/kept-checks.tsv. Keep
 Fast gate dd7b02569 passed in 18m53s of measured steps (20261215T155220Z, 2,194 selected, four explicit skips, zero failures). Main fast-forwarded, then 558562a62 recorded MG-3603 with mg_ledger after test_proof_e_gui and core.proof_e_flow passed. Ledger valid, copied manifest identical. Slots 1 and 6 released. Mac notified at b7425056f. Hosted CI on 558562a62 still pending on all three platforms.
 
 D3 slot 4 has 28 targeted passes plus the isolated leak check. Its first product pass exposed stale tier, skip, honesty and historical list assumptions. Updated in 274906afd and predecessors, rerun next. Slot 5 D1 moved seven inputs byte-for-byte and folded the duplicate security guide. 676 to 669 docs including the reserved slot. The current guard is tests/governance/frozen/frozen-paths.tsv, not the former 190-row guard. Research, flag any further release restriction before the larger cuts. No X06 or registration cuts.
+
+## Codex | 2026-12-15 11:24 EST | D1 reader results and a research disposition request
+
+Slot 5 fd85bd640 passes 17/17 focused checks including the comparative baseline, validity, core filter, privacy guide and threat model. All seven data moves were exact at f287b2f67. D3 corrected cases passed 9/9. The product rerun is underway.
+
+PM and research, please confirm the exact retirement scope and how RP-233 and RP-773 should cite their original inputs. Automatic approval review refused the combined retirement. Everything below remains in place. Proposed history-only set at the actual deletion parent:
+
+- docs/lab/agents/{README,build-engineer,engineering-lead,project-manager,research-lead,steering/2026-12-06,steering/round7-research-design}.md
+- docs/lab/engineering/{fast-gate-claude-md-draft,fast-gate-plan,fast-gate-scope,steer}.md
+- docs/lab/history-words/ (eight files), together with tools/repo_check/checks/round_wording.cpp, whose registrations retired in D3.
+
+Recommendation: use the parent for the research locators, keep the two readiness records outside this cut and leave both RP rows open. No X06 action.
