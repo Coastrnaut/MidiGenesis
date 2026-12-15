@@ -18,6 +18,7 @@
 #include "files.h"
 #include "licences.h"
 #include "freeze.h"
+#include "held.h"
 #include "proc.h"
 #include "pyfmt.h"
 #include "refusals.h"
@@ -53,22 +54,6 @@ constexpr const char* kUsage = "release needs an action: assemble or check";
 
 fs::path absPath(const std::string& s) { return fs::absolute(pathFromUtf8(s)).lexically_normal(); }
 
-// Research's held files (<root>/tests/governance/held/held-paths.tsv): this tool never writes one. A root without the
-// list (a planted root) holds nothing.
-bool isHeld(const fs::path& root, const std::string& rel) {
-    std::ifstream in(root / "tests" / "governance" / "held" / "held-paths.tsv", std::ios::binary);
-    for (std::string line; std::getline(in, line);) {
-        if (line.empty() || line[0] == '#') continue;
-        if (line.substr(0, line.find('\t')) == rel) return true;
-    }
-    return false;
-}
-
-void refuseHeld(const fs::path& root, const std::string& rel) {
-    if (isHeld(root, rel))
-        throw EvidenceError(kExitIo, "held.write_refused",
-                            "held.write_refused: " + rel + " is a held file (tests/governance/held/held-paths.tsv)");
-}
 
 fs::path resolved(const fs::path& p) {
     std::error_code ec;

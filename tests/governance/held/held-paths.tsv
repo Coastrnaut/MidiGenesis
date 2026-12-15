@@ -1,9 +1,13 @@
-# Research's held files (39 rows of the hold list; the E-nn row expanded to its 152 files). Each path keeps its bytes at
-# 6486ee3b9 until research releases it: sha256 of the bytes with CRLF read as LF. Not under the pin: docs/lab/paper/deviations.md
-# and docs/lab/paper/experiments.md (append-only) and docs/lab/engineering/rounds/round6/results/validity/index.json (changed
-# on purpose by 3c4d71c9f). Generators refuse to write any path here (cmake/held_paths.cmake, held.write_refused).
-# Source: specs/3459-mg-3459-docs-wave-2-pages/amendments/005-research-list.tsv and 005-round6.tsv, class held, held by the hold list.
-# path	sha256 at 6486ee3b9
+# Research's held files (39 rows of the hold list; the E-nn row expanded to its 152 files), plus one row held at its
+# current main bytes. Each pinned path keeps its bytes at 6486ee3b9 until research releases it: sha256 of the bytes with
+# CRLF read as LF. Not held: docs/lab/paper/deviations.md and docs/lab/paper/experiments.md (append-only).
+# docs/lab/engineering/rounds/round6/results/validity/index.json is held at its current main bytes (blob ba3e77d727c7,
+# after 3c4d71c9f), not at 6486ee3b9: its third column says "current-main, not pin", so never restore it from the pin.
+# A later intended change (MG-3587, once the owner authorizes it) updates that row in the same commit and cites the
+# authorization. Generators refuse to write any path here (cmake/held_paths.cmake, tools/evidence/held.h): held.write_refused.
+# Source: specs/3459-mg-3459-docs-wave-2-pages/amendments/005-research-list.tsv and 005-round6.tsv, class held, held by the
+# hold list; research verified the 190 pinned rows.
+# path	sha256 (pinned bytes)	note (empty: the bytes at 6486ee3b9)
 docs/lab/engineering/rounds/round6/bin-root-release-manifest.txt	f3557d99db5e5a4b3b5b197cb6ff47f13cdf856490c18ad7105757538bc2c763
 docs/lab/engineering/rounds/round6/claim-table-rules.md	4c3d727d159da169814542f27c688f50c74581651ecd159371e1daf7d5c347ad
 docs/lab/engineering/rounds/round6/evidence-build.json	43dd397e4e4069cd4b5878128c0f9cee116407d3b1832aba50e1d581d041b869
@@ -176,6 +180,7 @@ docs/lab/engineering/rounds/round6/results/corpus-census.json	0622fc82629279b4c3
 docs/lab/engineering/rounds/round6/results/mgl-error-taxonomy.json	03b20091703b5ebb5053b09f91931d1949e5f78f51495a461054ee85f7d1270b
 docs/lab/engineering/rounds/round6/results/registry.json	a8f18e1d46d6e1b7b8a086dcb206aec52d2510ab57ebb8016723166cac898f22
 docs/lab/engineering/rounds/round6/results/registry.md	2741264d0972e1cc824c17ea7b6851a1b75421f6f4bdab01a08427a85baf873f
+docs/lab/engineering/rounds/round6/results/validity/index.json	0df9d61d94050114e5dce271e587a86da146e3a57b6c2e6ebcffb66533f94595	current-main, not pin
 docs/lab/paper/v2/paid-supplement-draft.md	cbab5b650109fbd698444259269b3ab53cec83192a3435de0a36e3321a57138b
 docs/lab/paper/v2/reproduction-C.md	a7f5bc37dd02542b4f1bda95c63c8a0f2c330cd1715a2e82f9f27d9cb905033e
 docs/lab/paper/v2/reproduction-plan.md	aaae838e49ec35d867841753fbfbd9ed2bf2d6226281343b9b2588a773f70ef2

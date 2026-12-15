@@ -1,5 +1,6 @@
 # Research's held files (tests/governance/held/held-paths.tsv): generators never write them, and a check keeps their
-# bytes equal to 6486ee3b9 until research releases them.
+# bytes equal to 6486ee3b9 until research releases them. A row whose third column is "current-main, not pin" is held at
+# the bytes it has on main instead (results/validity/index.json); its pinned sha256 is those bytes.
 #
 #   include(cmake/held_paths.cmake)                       then mg_held_refuse(<root> <file>...) before writing outputs
 #   cmake -DROOT=<repo> -DMODE=check -P cmake/held_paths.cmake      every listed path equals its pinned sha256
@@ -12,7 +13,8 @@ include_guard(GLOBAL)
 
 set(MG_HELD_LIST_REL "tests/governance/held/held-paths.tsv")
 
-# <out_paths> and <out_sums>: the listed paths and their sha256 values, in file order.
+# <out_paths> and <out_sums>: the listed paths and their sha256 values, in file order; MG_HELD_CURRENT_MAIN (parent
+# scope): the paths held at their current main bytes rather than at 6486ee3b9.
 function(mg_held_read root out_paths out_sums)
     set(list_file "${root}/${MG_HELD_LIST_REL}")
     if(NOT EXISTS "${list_file}")
@@ -23,6 +25,7 @@ function(mg_held_read root out_paths out_sums)
     file(STRINGS "${list_file}" lines)
     set(paths "")
     set(sums "")
+    set(current "")
     foreach(line IN LISTS lines)
         if(line STREQUAL "" OR line MATCHES "^#")
             continue()
@@ -32,7 +35,15 @@ function(mg_held_read root out_paths out_sums)
         list(GET cols 1 s)
         list(APPEND paths "${p}")
         list(APPEND sums "${s}")
+        list(LENGTH cols ncols)
+        if(ncols GREATER 2)
+            list(GET cols 2 note)
+            if(note STREQUAL "current-main, not pin")
+                list(APPEND current "${p}")
+            endif()
+        endif()
     endforeach()
+    set(MG_HELD_CURRENT_MAIN "${current}" PARENT_SCOPE)
     set(${out_paths} "${paths}" PARENT_SCOPE)
     set(${out_sums} "${sums}" PARENT_SCOPE)
 endfunction()
@@ -86,8 +97,12 @@ function(mg_held_check root out_count)
             continue()
         endif()
         _mg_held_sha(got "${root}/${p}")
+        set(at "at 6486ee3b9")
+        if(p IN_LIST MG_HELD_CURRENT_MAIN)
+            set(at "on main (current-main, not pin; MG-3587 changes it only with the owner's authorization)")
+        endif()
         if(NOT got STREQUAL want)
-            message("${_say} ${p} differs from its bytes at 6486ee3b9 (sha256 ${got}, pinned ${want})")
+            message("${_say} ${p} differs from its bytes ${at} (sha256 ${got}, pinned ${want})")
             math(EXPR bad "${bad} + 1")
         endif()
     endforeach()
