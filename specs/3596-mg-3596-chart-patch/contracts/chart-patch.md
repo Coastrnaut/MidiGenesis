@@ -1,0 +1,39 @@
+# Contract: chart_patch and the repair loop (MG-3596)
+
+## Core (mg_core, `mg::orch::chartpatch`)
+
+- `stagePatch(flow, service, patch, caller, source) -> PatchResult`. It never commits a version. On `staged` exactly one
+  candidate is kept. On `refused` nothing is kept.
+- `applyPatch(flow, service, candidateId, person) -> Result<CommitResult>`. Only a person may apply. The checks of
+  FR-009 run first.
+- `repairChart(flow, service, transport, options) -> RepairRecord`. It sends at most 2 requests and never sends the same
+  request twice.
+
+## Refusal codes
+
+| Code | When |
+|---|---|
+| `chart.patch.request` | malformed request (missing field, bad kind, empty fields list, unknown field) |
+| `chart.patch.stale_base` | head is not `base_revision` |
+| `chart.patch.source_mismatch` | kept source SHA-256 differs |
+| `chart.patch.source_stale` | head score is not the rebuild of its kept source |
+| `chart.patch.block_missing` / `chart.patch.block_ambiguous` | block not found / found twice |
+| `chart.patch.block_changed` | old block SHA-256 differs |
+| `chart.patch.block_shape` | new text is not one block of the same kind and name |
+| `chart.patch.scope` | bad lanes, ticks, placement or iteration |
+| `chart.patch.new_errors` | F1 error keys not in the base (includes a result that does not build) |
+| `chart.patch.out_of_scope` | a difference outside the scope or a song-level difference |
+| `chart.patch.field_not_permitted` | an in-scope change of a field not listed |
+| `chart.patch.no_op` | same block or same score |
+| `chart.patch.locked` | `orch::checkLocksBeforeSaving` refuses |
+| `chart.project.no_source` | not a chart version (MG-3573) |
+| `chart.repair.nothing_to_repair` | F1 finds no error |
+| `chart.repair.reply` | empty, oversized or not one sent block |
+
+## Surfaces
+
+- `studio chart patch --project DIR --patch FILE [--branch B]`: prints the PatchResult. Exits 0 when staged or refused,
+  2 on a usage error, 3 when the project cannot be opened.
+- `studio chart repair --project DIR --replies FILE [--branch B]`: FILE is `{"replies": [{"status": "ok", "text": ...},
+  ...]}`. Prints the RepairRecord. Exits as above. It never contacts a provider.
+- MCP `chart.patch` (propose): input `project_id` plus the request fields. Output: the PatchResult. No path, no apply.
