@@ -53,6 +53,21 @@ proof B's exact historical requests.
   brief: tempo, metre map, key, section names and bar counts, and lanes (each brief lane present with its role and kit
   or instrument). Every mismatch is shown beside Apply; it does not block Apply (the person decides) but it is recorded.
 
+- Q: In what form does the AI return a brief? → A: One JSON object with schema `mg.brief/1` holding the Brief v1
+  fields (FR-002), and nothing else in the reply. Prose, a chart, extra text or a field of the wrong type is refused
+  (`brief.reply_invalid`), shown, nothing kept, no resend.
+- Q: Which lanes and kits can a brief name? → A: The profile's dialect fixes them: brief lanes are chosen from the
+  dialect's lane table (codes such as KICK or GTL), and the kit reference names the dialect's kit (its drum names and
+  lane routing). A lane or kit outside the profile is unresolved. Key is compared as the chart's scale (pitch classes);
+  tuning has no place in a chart, so it is recorded and shown as "not checked".
+- Q: Can the interpreter, writer and repair sends use different backends? → A: No. One run uses one backend from the
+  first send to the last; choosing another backend is the person's choice and starts a new run record.
+- Q: What if the local engines cannot honour a brief value offline? → A: The offline song is still previewed, labelled
+  offline, with every value it did not honour shown as a brief mismatch (FR-014); it is not refused.
+- Q: How is the flow tested without a window? → A: The brief, write and repair steps are a Qt-free flow driven by a
+  transport interface; core tests feed captured replies and check records, refusals and the brief comparison; one
+  offscreen window test drives the main text box through Brief, Write and Apply with a captured transport.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Sentence to editable brief (Priority: P1)
@@ -128,7 +143,8 @@ Cancel writes nothing; with no provider, Write produces an offline song labelled
 
 - A sentence over the MG-3589 sentence limit (4000 characters) or empty: refused before any brief.
 - A sentence naming two genres: the profile is unresolved; the person picks one.
-- An interpreter reply that is not a brief (prose, a chart): refused, shown, nothing kept, no resend.
+- An interpreter reply that is not a `mg.brief/1` object (prose, a chart, extra text): refused `brief.reply_invalid`,
+  shown, nothing kept, no resend.
 - A writer request over the route limit: refused before sending (MG-3589 FR-004).
 - A chart whose build differs from the brief (tempo, a missing lane): shown beside Apply and recorded.
 - A writer reply that is a fragment, not a whole song: shown with the reader's diagnostics, the repair loop does not
@@ -143,7 +159,8 @@ Cancel writes nothing; with no provider, Write produces an offline song labelled
   replaces the brief.
 - **FR-002**: A brief MUST hold Brief v1 (steer d40c4f92a section 2): sentence, intent, profile id and version,
   explicit, inferred and unresolved values, tempo, metre map, key, tuning, sections, lanes (id, role, range,
-  articulations), groove, checks, kit reference and locks; grouped for the person as Band, Feel, Form and Sound.
+  articulations), groove, checks, kit reference and locks; grouped for the person as Band, Feel, Form and Sound. Lanes
+  and the kit come from the profile's dialect; others are unresolved.
 - **FR-003**: The local brief MUST be built without any send from the words the studio can read and the profile's
   defaults, marking each value explicit or inferred.
 - **FR-004**: The AI brief MUST cost exactly one interpreter send, after consent and a preview of the outbound text and
@@ -168,9 +185,10 @@ Cancel writes nothing; with no provider, Write produces an offline song labelled
   and bars, lanes with role and kit or instrument) and show and record every mismatch.
 - **FR-015**: With no consented provider, Write MUST use the local engines from the brief, announce it, send nothing,
   and label the result offline.
-- **FR-016**: The brief, Write and repair logic MUST be Qt-free and reachable from the studio command line over captured
-  replies, returning the same records as the window; tests use captured or mock replies only, and a mock is never
-  reported as a real model.
+- **FR-016**: The brief, Write and repair steps MUST be Qt-free and driven through a transport the window supplies, so
+  tests feed captured or mock replies only; a mock is never reported as a real model.
+- **FR-017**: One run MUST use one backend for every send (interpreter, writer, repairs); another backend starts a new
+  run only on the person's choice.
 
 ### Key Entities
 
