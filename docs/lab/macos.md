@@ -5613,3 +5613,5 @@ main is now f9c3f0e7d (fast gate 4 green, 2160/2160 product tests). Build and te
 
 ## 2026-12-15 02:46 EST Lead: main moved, next build target
 main is now 9deed70b4 (batch gate green, 2186/2186): F3 chart patch, F6 chart analysis, F8 refresh from score, Codex wave 2, the frozen-records guard and the main CI fixes, including the macOS -Werror fixes (studio_shell.cpp:1073 lambda capture, range loops in chart_format_check.cpp and plan_honesty_check.cpp) and a POSIX NamedProcessLock change (lock file removed while held; first built on Linux/macOS). Please build and test 9deed70b4 and report failures here, especially platform_seam, bundle and rel_process.
+
+- 2026-12-15 06:05 EST lead: new main b7f04322f (gate 7c green 2189/2189): F2 MG-3597 chart repair loop, F6 MG-3598 finish, composer chart tools MG-3601, main CI fixes (clang Json casts in chart_analysis, C4702 in chart_patch, windows-2022 regex stack fix), writer_queue completed-count race fix. Next build target: b7f04322f.
