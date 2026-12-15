@@ -84,6 +84,8 @@
 
 #include <QDockWidget>
 #include <QEvent>
+#include <QResizeEvent>
+#include <QShowEvent>
 #include <QScrollArea>
 #include <QTimer>
 #include <QToolButton>
@@ -181,11 +183,9 @@ CommandSource triggerSource() {
 // The style puts a corner widget just above the pane, whose frame overlaps the tab row, so the row grows by that overlap too.
 // The row grows with the text size instead of the tools being cut to the row (MG-534 clip scan: at 150 % the tools need
 // 25 px and a row-high cap left them 22 px).
-class EditTabBar : public QTabBar {
+class CornerFitTabBar final : public QTabBar {
 public:
     using QTabBar::QTabBar;
-
-protected:
     QSize tabSizeHint(int index) const override {
         QSize s = QTabBar::tabSizeHint(index);
         auto* tabs = qobject_cast<QTabWidget*>(parentWidget());
@@ -195,10 +195,60 @@ protected:
         }
         return s;
     }
+    void setAtLeast(int h) {
+        if (h <= atLeast_) return;
+        atLeast_ = h;
+        updateGeometry();
+    }
+    QSize sizeHint() const override {
+        QSize s = QTabBar::sizeHint();
+        s.setHeight(std::max(s.height(), atLeast_));
+        return s;
+    }
+    QSize minimumSizeHint() const override {
+        QSize s = QTabBar::minimumSizeHint();
+        s.setHeight(std::max(s.height(), atLeast_));
+        return s;
+    }
+
+private:
+    int atLeast_ = 0;
 };
-class EditTabs : public QTabWidget {
+
+class EditTabs final : public QTabWidget {
 public:
-    explicit EditTabs(QWidget* parent) : QTabWidget(parent) { setTabBar(new EditTabBar(this)); }
+    explicit EditTabs(QWidget* parent) : QTabWidget(parent), bar_(new CornerFitTabBar(this)) {
+        bar_->setObjectName(QStringLiteral("editViewsTabBar"));
+        bar_->setDrawBase(false);  // as QTabWidget sets up its own tab bar
+        setTabBar(bar_);
+    }
+
+protected:
+    bool event(QEvent* e) override {
+        const bool done = QTabWidget::event(e);
+        if (e->type() == QEvent::LayoutRequest) fitCorner();
+        return done;
+    }
+    void resizeEvent(QResizeEvent* e) override {
+        QTabWidget::resizeEvent(e);
+        fitCorner();
+    }
+    void showEvent(QShowEvent* e) override {
+        QTabWidget::showEvent(e);
+        fitCorner();
+    }
+
+private:
+    // The macOS style can position the corner above the tab row after a layout.
+    void fitCorner() {
+        QWidget* corner = cornerWidget(Qt::TopRightCorner);
+        if (!corner || !corner->isVisible()) return;
+        const int missing = corner->minimumSizeHint().height() - corner->height();
+        if (missing > 0) bar_->setAtLeast(bar_->height() + missing);
+        if (corner->y() < 0) corner->move(corner->x(), 0);
+    }
+
+    CornerFitTabBar* bar_;
 };
 }  // namespace
 
