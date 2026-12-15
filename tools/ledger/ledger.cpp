@@ -200,12 +200,15 @@ bool isSha256Hex(const std::string& s) {
 // this process loaded. MG_LEDGER_TEST_RACE_FROM (tests only, testSwitch) copies a file over the ledger first, standing in
 // for another writer that does not take the lock: before the first check, or, with MG_LEDGER_TEST_FAULT=late-race,
 // before the last one. Nothing is written on a refusal.
-void refuseStale(const fs::path& ledger, bool last) {
+void plantRace(const fs::path& ledger, bool last) {
     const std::string race = testSwitch("MG_LEDGER_TEST_RACE_FROM", ledger);
     if (!race.empty() && (testSwitch("MG_LEDGER_TEST_FAULT", ledger) == "late-race") == last) {
         auto b = readFileBytes(pathFromUtf8(race));
         if (!b || !writeFileBytes(ledger, *b)) throw PythonError("OSError: MG_LEDGER_TEST_RACE_FROM copy failed");
     }
+}
+
+void refuseStale(const fs::path& ledger) {
     const auto onDisk = readIfPresent(ledger);
     const std::string found = onDisk ? sha256Hex(*onDisk) : std::string("absent");
     if (const char* want = std::getenv("MG_LEDGER_EXPECT_SHA256"); want && *want) {
@@ -222,11 +225,13 @@ void refuseStale(const fs::path& ledger, bool last) {
 
 void saveLedger(const fs::path& ledger, Value& doc, bool crlf, const std::string& now) {
     holdLedgerLock(ledger);
-    refuseStale(ledger, false);
+    plantRace(ledger, false);
+    refuseStale(ledger);
     doc.set("updated_utc", Value::str(now));
     const std::string bytes = serializeLedger(doc, crlf);
+    plantRace(ledger, true);
     writeFileAtomic(ledger, bytes, [&ledger] {
-        refuseStale(ledger, true);
+        refuseStale(ledger);
         if (testSwitch("MG_LEDGER_TEST_FAULT", ledger) == "ledger-save")
             throw PythonError("OSError: cannot write " + pathToUtf8(ledger) + ": planted failure");
     });

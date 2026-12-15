@@ -31,25 +31,6 @@
 
 namespace mg::platform {
 
-Status checkedReplace(const std::filesystem::path& tmp, const std::filesystem::path& target,
-                      const std::function<void()>& check) {
-    // A writer may append and close while we hash the old bytes or flush tmp.
-    // Permit readers and our rename, but never race an in-place writer.
-    struct Target {
-        HANDLE handle;
-        ~Target() { if (handle != INVALID_HANDLE_VALUE) CloseHandle(handle); }
-    };
-    const Target held{CreateFileW(target.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_DELETE,
-                                  nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr)};
-    if (held.handle == INVALID_HANDLE_VALUE) {
-        const DWORD error = GetLastError();
-        if (error != ERROR_FILE_NOT_FOUND)
-            return Status::fail("io.rename", std::system_category().message(static_cast<int>(error)));
-    }
-    if (check) check();
-    return replaceFile(tmp, target);
-}
-
 namespace {
 
 constexpr UINT kErrorModeFlags = SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX | SEM_NOOPENFILEERRORBOX;
@@ -495,6 +476,30 @@ int renameExclusive(const std::filesystem::path& tmp, const std::filesystem::pat
 }
 
 }  // namespace detail
+
+Status checkedReplace(const std::filesystem::path& tmp, const std::filesystem::path& target,
+                      const std::function<void()>& check) {
+    std::string sys;
+    if (detail::flushFileDurably(tmp, sys) != 0) return Status::fail("io.flush", sys);
+    // Keep an in-place writer out while we read and hash the old bytes. Windows
+    // needs the destination closed for replacement, even with delete sharing.
+    {
+        struct Target {
+            HANDLE handle;
+            ~Target() { if (handle != INVALID_HANDLE_VALUE) CloseHandle(handle); }
+        };
+        const Target held{CreateFileW(target.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_DELETE,
+                                      nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr)};
+        if (held.handle == INVALID_HANDLE_VALUE) {
+            const DWORD error = GetLastError();
+            if (error != ERROR_FILE_NOT_FOUND)
+                return Status::fail("io.rename", std::system_category().message(static_cast<int>(error)));
+        }
+        if (check) check();
+    }
+    if (detail::replaceDurably(tmp, target, sys) != 0) return Status::fail("io.rename", sys);
+    return okStatus();
+}
 
 // ---- bounded child run (MG-1027) -----------------------------------------------------------------------------------
 namespace {

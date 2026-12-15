@@ -6,7 +6,7 @@
 
 namespace mg::platform {
 // Recheck the input before replacing it. On Windows, exclude open writers from
-// the check through the rename. Concurrent renames still need the caller's lock.
+// the check. The caller's lock still serializes cooperating writers through rename.
 Status checkedReplace(const std::filesystem::path& tmp, const std::filesystem::path& target,
                       const std::function<void()>& check);
 }  // namespace mg::platform
