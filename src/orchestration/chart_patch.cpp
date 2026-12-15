@@ -596,7 +596,12 @@ Result<std::pair<Tick, Tick>> passTicks(std::string_view text, Dialect dialect, 
                 lo = S(first);
                 hi = S(last + 1);
             }
-            return std::pair<Tick, Tick>{lo, hi};
+            // A pass reaches its bars widened by the most the build moves a note (the lanes' timing looseness and late= up
+            // to half a step), so a note humanised across a bar line still belongs to its pass.
+            int tol = 0;
+            for (const auto& l : chart::dialectInfo(dialect).lanes) tol = std::max(tol, l.loose);
+            tol += 60;
+            return std::pair<Tick, Tick>{std::max<Tick>(0, lo - tol), hi + tol};
         }
         startBar += sec.bars;
     }

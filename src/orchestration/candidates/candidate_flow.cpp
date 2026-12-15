@@ -221,7 +221,8 @@ Status CandidateFlow::reload() {
             const Json& p = payload.value();
             const std::string id = p["id"].asString();
             if (e.kind == kCandidateKeptEvent) {
-                if (byId.count(id)) continue;
+                // A candidate kept again after it was discarded (the same proposal staged again) is listed again.
+                if (byId.count(id) && !byId[id].discarded) continue;
                 const std::string blob = p["record"].asString();
                 auto bytes = rd.value()->blobs().get(blob, ws::BlobKind::Candidate);
                 if (!bytes.ok()) return bytes.error();
@@ -230,7 +231,7 @@ Status CandidateFlow::reload() {
                 auto parsed = flowCandidateFromJson(j.value());
                 if (!parsed.ok()) return parsed.error();
                 if (parsed.value().candidate.record.id != id) return Status::fail("candidate.altered", "a saved candidate names another id");
-                order.push_back(id);
+                if (!byId.count(id)) order.push_back(id);
                 byId[id] = Folded{std::move(parsed).take(), blob, {}, false};
             } else if (auto it = byId.find(id); it != byId.end()) {
                 if (e.kind == kCandidateApprovedEvent) it->second.approval = {true, p["approver"].asString(), p["label"].asString()};

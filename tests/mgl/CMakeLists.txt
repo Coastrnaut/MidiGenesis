@@ -355,3 +355,12 @@ add_test(NAME core.chart_check COMMAND mg_core_tests chart_check_check core "${M
 set_tests_properties(core.chart_check PROPERTIES PASS_REGULAR_EXPRESSION "chart_check_check core: OK" TIMEOUT 300)
 add_test(NAME mcp.chart_check COMMAND mg_core_tests chart_check_check mcp "${MG_FIXTURE_DIR}/chart")
 set_tests_properties(mcp.chart_check PROPERTIES PASS_REGULAR_EXPRESSION "chart_check_check mcp: OK" TIMEOUT 300)
+
+# MG-3596 (design v2 F3 with F2): chart_patch and the two-attempt repair loop over captured replies (no provider).
+mg_test_program(mg_core_tests chart_patch_check mgl/chart_patch_check.cpp)
+target_link_libraries(chart_patch_check PRIVATE mg_studio_cli mg_mcp mg_core)
+mg_apply_flags(chart_patch_check)
+add_test(NAME core.chart_patch COMMAND mg_core_tests chart_patch_check core)
+set_tests_properties(core.chart_patch PROPERTIES PASS_REGULAR_EXPRESSION "chart_patch_check core: OK" TIMEOUT 300)
+add_test(NAME core.chart_repair COMMAND mg_core_tests chart_patch_check repair)
+set_tests_properties(core.chart_repair PROPERTIES PASS_REGULAR_EXPRESSION "chart_patch_check repair: OK" TIMEOUT 300)
