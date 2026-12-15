@@ -144,7 +144,7 @@ endforeach()
 # Planted: the release.cpp caller of citations.py moved to line 1 (wrong line) must be named.
 file(REMOVE_RECURSE "${WORK}")
 file(READ "${tsv}" text)
-string(REPLACE "tools/evidence/release.cpp:625" "tools/evidence/release.cpp:1" planted "${text}")
+string(REGEX REPLACE "tools/evidence/release\\.cpp:[0-9]+" "tools/evidence/release.cpp:1" planted "${text}")  # whatever line the record names
 file(WRITE "${WORK}/planted.tsv" "${planted}")
 check_tsv("${WORK}/planted.tsv" pproblems pcallers)
 if(NOT pproblems MATCHES "row 2 scripts/experiments/citations.py: caller tools/evidence/release.cpp:1 does not name citations.py")
