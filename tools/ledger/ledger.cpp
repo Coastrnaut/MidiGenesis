@@ -7,6 +7,7 @@
 #include "text.h"
 
 #include "midigenesis/core/platform.h"
+#include "midigenesis/core/checked_replace.h"
 
 #include <algorithm>
 #include <chrono>
@@ -275,15 +276,16 @@ void writeFileAtomic(const fs::path& p, std::string_view bytes, const std::funct
         throw PythonError("OSError: cannot write " + pathToUtf8(tmp));
     }
     // Windows refuses the replace while another program has the file open, for example one that is reading it: try again
-    // for about two seconds. That program may have changed the file, so `beforeReplace` runs before every attempt.
+    // for about two seconds. That program may have changed the file, so recheck once open writers have closed.
     for (int tries = 0;; ++tries) {
-        try {
-            if (beforeReplace) beforeReplace();
-        } catch (...) {
-            fs::remove(tmp, ec);
-            throw;
-        }
-        const mg::Status s = mg::platform::replaceFile(tmp, p);
+        const mg::Status s = [&] {
+            try {
+                return mg::platform::checkedReplace(tmp, p, beforeReplace);
+            } catch (...) {
+                fs::remove(tmp, ec);
+                throw;
+            }
+        }();
         if (s.ok()) return;
         if (s.error().code == "io.folder_flush") {  // replaced: the new file is in place, only its durability is not sure
             std::fprintf(stderr, "mg_ledger: %s: %s\n", pathToUtf8(p).c_str(), s.error().message.c_str());

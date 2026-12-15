@@ -960,7 +960,11 @@ private slots:
         QVERIFY(track && whole && from && to && seed && make);
         QCOMPARE(track->count(), 2);
         QCOMPARE(seed->value(), 1);
-        for (const auto& d : namingDefects(dock.abPanel())) QFAIL(qPrintable(d.rule + " " + d.path + " " + d.detail));
+        // one QFAIL for the first defect: a QFAIL inside the loop made its increment unreachable (C4702 in Debug)
+        if (const auto defects = namingDefects(dock.abPanel()); !defects.empty()) {
+            const auto& d = defects.front();
+            QFAIL(qPrintable(d.rule + " " + d.path + " " + d.detail));
+        }
 
         const std::string head = s.snapshot("main").value().revision.id.str();
         track->setCurrentIndex(track->findText("Lead"));

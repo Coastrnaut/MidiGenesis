@@ -1,6 +1,7 @@
 // Platform seam, POSIX implementation (MG-986). Compiled when not WIN32 (src/CMakeLists.txt). Linux x64 is the
 // second platform (owner amendment 2026-12-06); it runs on dev fixtures only, the run of record stays on Windows.
 #include "midigenesis/core/platform.h"
+#include "midigenesis/core/checked_replace.h"
 
 #include <algorithm>
 #include <chrono>
@@ -41,6 +42,12 @@
 extern char** environ;
 
 namespace mg::platform {
+
+Status checkedReplace(const std::filesystem::path& tmp, const std::filesystem::path& target,
+                      const std::function<void()>& check) {
+    if (check) check();
+    return replaceFile(tmp, target);
+}
 
 std::optional<std::string> getEnv(std::string_view name) {
     const std::string n(name);
