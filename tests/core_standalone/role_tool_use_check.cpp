@@ -369,6 +369,15 @@ MG_TEST_MAIN_ARGS(role_tool_use_check, int argc, char** argv) {
             staged = staged || (p.role == "music_theorist" && p.summary.find("theorist bass colour") != std::string::npos &&
                                 p.status == ProposalStatus::Staged);
         check(staged, "tool proposal staged by the review for approval");
+        const auto activity = coord.toJson()["usage"]["role_activity"];
+        check(activity["provider_turns"].asInt() == 3 && activity["replayed_turns"].asInt() == 0,
+              "scripted session counts three provider turns without replay");
+        check(activity["tool_invocations"].asInt() == 2 && activity["tool_proposals"].asInt() == 1,
+              "inspection and proposal are distinct from provider turns");
+        check(activity["peak_tools_offered"].asInt() > 0 && activity["peak_tools_offered"].asInt() <= 20,
+              "peak menu is bounded");
+        check(activity.dump() == coord.usage().roleActivity().dump() &&
+                  activity.dump() == coord.toJson()["usage"]["role_activity"].dump(), "reading usage never adds activity");
         check(cs.current()->sequence == 1, "the score is unchanged until approval");
         bool offered = false;
         for (const auto& e : coord.log().entries()) offered = offered || (e.event == "tools" && e.message.find("tool loop offered") != std::string::npos);
@@ -385,6 +394,14 @@ MG_TEST_MAIN_ARGS(role_tool_use_check, int argc, char** argv) {
         Coordinator c2(*st2.state, cfg2);
         c2.run();
         check(p2.lastRequest().tools.empty(), "tools off: single request without tools");
+        check(c2.usage().providerCalls == 1 && c2.usage().toolInvocations == 0 && c2.usage().peakToolsOffered == 0 &&
+                  c2.usage().toolProposals == 0, "plain provider has no tool activity");
+        auto offlineState = CompositionState::create(project());
+        cfg2.provider = nullptr;
+        Coordinator offlineSession(*offlineState.state, cfg2);
+        offlineSession.run();
+        check(offlineSession.usage().providerCalls == 0 && offlineSession.usage().toolInvocations == 0 &&
+                  offlineSession.usage().toolProposals == 0, "offline activity stays zero");
         auto off2 = std::make_shared<RoleToolPolicy>(*policy);
         off2->disabledRoles = {"music_theorist"};
         check(!off2->allows("music_theorist") && off2->allows("harmony_specialist") && !policy->allows("reviewer"), "per-role switch");
