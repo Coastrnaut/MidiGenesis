@@ -15,7 +15,7 @@ Sources (read only):
 - X8: [exp/x8-results.md](exp/x8-results.md) and `x8-results.json`, [exp/x8-plan.md](exp/x8-plan.md), and
   `docs/lab/research-review-audit/rev04-x8-disclosure.md` (research/paper, d00de4d27) for which X8
   numbers are verifiable.
-- RC1: [../round7/run-readiness-matrix-2026-12-08.md](../round7/run-readiness-matrix-2026-12-08.md) (MAT),
+- RC1: `docs/lab/round7/run-readiness-matrix-2026-12-08.md @ 5d45d1a363d05195340b0716ea019e71b807c467` (MAT),
   [../round6/experiments-r6.md](../round6/experiments-r6.md) (REG, the registration; never edited),
   `docs/lab/research-review-audit/rev11-fill-sheets.md` (research/paper, d00de4d27) (deviation ids per entry),
   [../research-review-audit/rc1-disclosure-register.md](../research-review-audit/rc1-disclosure-register.md) (start
