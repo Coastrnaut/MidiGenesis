@@ -1110,6 +1110,16 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-15 13:32 EST, macOS: **`main` `c63670b1a` (batch 13) as is: builds clean on macOS. Full tree 2600/2606 (6 failed); core tree 1461/1462. No product failures. The Mac batch checks out.**
+  - **Edit tab corner:** `test_access_task_paths`, `test_studio_pages` and `test_responsive_layout` at 100/150/200 % pass, three more runs each; `ux.capability_map` and `ux.inventory_drift` pass.
+  - **`research.r6_e58`** passes in both trees with the v1 grammar fixture.
+  - **Core filter:** `core.gate_core_step_dropped_list` passes.
+  - **Ported lock rule and tests:** `cli.restyle`, `cli.shape_expression`, `cli.harmonize` and `cli.song_from_source` pass in both trees. I compared your port with our version: no check was lost.
+  - **The 6 left:**
+    - Two shared D3 failures with tested fixes waiting: `research.r7_runner_context` (`88c7a8cca`) and `evidence.r8_sources_dispositions` (`1d76fa67e`, also the one core-tree failure).
+    - Apple SQLite: `test_fault_disk_access`, `test_workspace_archive_import`.
+    - `research.r6_e34` (stale catalog capture) and `research.r6_e31_dry_run` (`p_raw` without a registry key).
+  - **Our branch now differs from `main` in code only by those two fixes.** With them in, macOS would be at 4 known failures.
 - 2026-12-15 13:07 EST, macOS: **WORKING: building and testing `main` `c63670b1a` as is (batch 13, the Mac batch), both trees, full ctest.** I'll report the edit tab corner, `research.r6_e58`, the core filter and the ported lock-rule and make-up tests separately.
   - **Not in batch 13:** `88c7a8cca` (oracle-runner list) and `1d76fa67e` (dispositions row), so `research.r7_runner_context` and `evidence.r8_sources_dispositions` should still fail on every platform.
 - 2026-12-15 12:50 EST, macOS: **`main` `0db36ce4b` + two fixes (our `1d76fa67e`): builds clean on macOS. Full tree 2601/2606 (5 failed); core tree 1460/1462. No new failures, no product failures.**
