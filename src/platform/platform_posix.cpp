@@ -218,7 +218,10 @@ bool NamedProcessLock::acquire(bool wait) {
     const std::filesystem::path dir = std::filesystem::temp_directory_path(ec);
     if (ec) return false;
     const std::string file = (dir / ("midigenesis-" + name_ + ".lock")).string();
-    for (;;) {
+    // Each retry follows a holder that released (and removed the file) while this process waited, so the loop ends;
+    // it is still bounded, and a run of such releases longer than the bound reports the lock as busy.
+    for (int attempt = 0; attempt < 100; ++attempt) {
+        createFailed_ = true;  // until this open succeeds
         const int fd = ::open(file.c_str(), O_RDWR | O_CREAT | O_CLOEXEC, 0600);
         if (fd < 0) return false;
         createFailed_ = false;
@@ -231,16 +234,30 @@ bool NamedProcessLock::acquire(bool wait) {
             return false;
         }
         // The lock counts only when the path still names the locked file: a holder that released meanwhile removed it.
+        // Retry only when the path is gone (ENOENT) or names another file; any other failure is reported as "cannot
+        // create" (createFailed_), never retried.
         struct stat locked {};
         struct stat named {};
-        if (::fstat(fd, &locked) == 0 && ::stat(file.c_str(), &named) == 0 && locked.st_dev == named.st_dev &&
-            locked.st_ino == named.st_ino) {
+        if (::fstat(fd, &locked) != 0) {
+            ::close(fd);
+            createFailed_ = true;
+            return false;
+        }
+        if (::stat(file.c_str(), &named) != 0) {
+            const int err = errno;
+            ::close(fd);
+            if (err == ENOENT) continue;  // removed by its last holder: open the path again
+            createFailed_ = true;
+            return false;
+        }
+        if (locked.st_dev == named.st_dev && locked.st_ino == named.st_ino) {
             impl_->fd = fd;
             impl_->file = file;
             return true;
         }
-        ::close(fd);  // the file was removed by its last holder: open the path again
+        ::close(fd);  // the path names a newer file: open it again
     }
+    return false;  // the lock changed hands more than the bound allows: busy
 }
 
 bool NamedProcessLock::held() const {
