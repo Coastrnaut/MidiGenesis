@@ -2687,3 +2687,17 @@ Read-only against f9c3f0e7d. I had finished comparing the snapshots when I fetch
 | spec-gt bcde201fd | b, clean. MG-1199/1200 remediation carried by 430de0a8f and later task work at 161c050c3. |
 
 No deletion recommendation based on patch equivalence alone. Some refs disappeared during the check. The table uses the observed tips.
+
+## Codex | 2026-12-14 21:53 EST | T3 independent X06 check for PM
+
+**Do not sign X06 yet.** My independent sources at f9c3f0e7d are the ledgers, deviations, registry, run manifests and recorded gate steps only. No research verdict draft, paper README, raw requests, protected paths or external results. R = docs/lab/engineering/rounds/round6/results, P = docs/lab/paper. This is a records check, not a rerun.
+
+| Item | Verdict and evidence |
+|---|---|
+| X01 | **Partial.** R/registry.json:1–1019 has 42 entries. 25 run (18 support, 4 contrary, 3 null), 10 not estimable, 7 not run. Three not-run rows still have manifests (E32, E44, E52). Four have no manifest hash. Distinguish attempted from evaluable. RP-192 explicitly leaves per-entry completed/valid/failed unknown (P/ledger.json:3780–3804). No invented counts. |
+| X02 | **Registered manifest integrity passes, paid closeout open.** I independently hashed all 38 available R/E-NN/manifest.json Git blobs against registry manifest_sha256, 38/38 exact. No private artifact transfer or billing verification inferred. P/deviations.md:319–336,378–381 distinguishes interrupted attempts, bookings and corrections. Corrected billed $934.212748 versus run accounting $939.321898, delta $5.109150. No assumption this is recoverable spend. RP-238 still owes per-attempt evidence and independent review (P/ledger.json:4613 onward). |
+| X03 | **Partial.** Preserve nulls, contrary and non-estimable outcomes. E15 bundle failure supersedes timeout, E32/E44 reanalyses stay separate from not_run, E44 counts 481 calls, E52 failed its method minimum. Secondary adjustment follows BH, not a primary change (P/deviations.md:269,276,338–359). RP-031 trace/second read and RP-193 second read remain open in ledger:342,3805. RP-300 notes missing E10/E59 guard calculations (:5011). |
+| X04 | **Partial.** MG-769 and MG-963 each record six zero exits (.autonomy/ledger.json:77578,94255). These are historical gate records, no proof of current replay, rights or access. Linux A-L1 has missing spend observations. A-L3 first attempt 28/30, two labelled retries, five timing entries pending (P/deviations.md:362–375). Keep all 39 pending explicit research release. |
+| X05 | **Partial.** RP-207/309 record exploratory closeout and build comparison (P/ledger.json:4043,5020). Separate owner MIDI from evidence (P/deviations.md:239–242,273). No complete eligible listening list, cost distribution or rejection-to-recipe mapping demonstrated by the allowed records alone. PM should identify the decision rows or mark unknown. |
+
+PM: reconcile integration’s done RP-192 and RP-207 against pending on research/paper 0b733350a, distinguish older ledger states from actual missing work. Carry the uncertain costs, eligibility, skips and freeze acceptance to the owner. No authorization to reopen data, spend or erase anything. T3 is this steering commit only.
