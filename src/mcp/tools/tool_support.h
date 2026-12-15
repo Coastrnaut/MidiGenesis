@@ -13,6 +13,7 @@
 
 #include "midigenesis/ai/sent_names.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/lanes.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/mcp/music_tools.h"
 #include "midigenesis/mcp/tool_registry.h"
@@ -150,6 +151,41 @@ inline ToolOutcome fail(const std::string& code, const std::string& message, con
     return errorOutcome(code + ": " + message, path);
 }
 inline ToolOutcome fail(const Error& e) { return errorOutcome(e.code + ": " + e.message); }
+
+// ---- MG-3591 (FR-006): one rule for every track (lane) field of an MCP tool, for today's tools and later ones (chart
+// tools included). A reference is a track name or "id:<n>" (core/lanes.h findLane): a name only one track has resolves,
+// a name two or more tracks share is refused with lane.ambiguous listing their ids, and an id no track holds is
+// lane.unknown. Never the first match. A schema for such a field is laneRefSchema(what).
+inline constexpr const char* kLaneRefHint = "or id:<n> when names repeat";
+inline Json laneRefSchema(const std::string& what) { return stringSchema(1, 64, what + ", " + kLaneRefHint); }
+// Tools that address the score's tracks: the track's index in stored order.
+inline Result<std::size_t> resolveLaneRef(const Composition& score, const std::string& ref) { return findLane(score, ref); }
+// Tools whose change goes through the plan, which knows tracks by name only: the plan track name `ref` names. A bare
+// name is judged by the plan the tool changes: one plan track with it resolves (as before), two or more are lane.ambiguous,
+// none is returned unchanged for the tool's own check. "id:<n>" (findLane on the score) gives that track's name, refused
+// with lane.ambiguous when another score track shares the name (the plan could not keep the two apart) and lane.unknown
+// when no track holds the id.
+template <class Plan>
+inline Result<std::string> resolvePlanTrackRef(const Composition& score, const Plan& plan, const std::string& ref) {
+    const auto inPlan = [&](const std::string& name) {
+        std::size_t n = 0;
+        for (const auto& t : plan.tracks) n += t.name == name ? 1 : 0;
+        return n;
+    };
+    if (ref.rfind("id:", 0) != 0 || inPlan(ref) > 0) {
+        if (inPlan(ref) > 1) return Error{"lane.ambiguous", "the plan has " + std::to_string(inPlan(ref)) + " tracks named '" + ref + "'; rename one first"};
+        return ref;
+    }
+    const auto lane = findLane(score, ref);
+    if (!lane.ok()) return lane.error();
+    const std::string& name = score.tracks[lane.value()].name;
+    std::size_t sharing = 0;
+    for (const auto& t : score.tracks) sharing += t.name == name ? 1 : 0;
+    if (sharing > 1 || inPlan(name) > 1)
+        return Error{"lane.ambiguous", "track " + laneLabel(score, lane.value()) +
+                                           " shares its name with another track, and this tool changes tracks by name; rename one first"};
+    return name;
+}
 
 // Final bounded-context guard (D3): a result above kMaxToolResultBytes is refused rather than silently truncated.
 inline ToolOutcome ok(Json structured) {

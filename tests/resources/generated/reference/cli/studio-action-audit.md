@@ -8,9 +8,9 @@ Coverage: `studio` (a studio command does it headless), `planned` (the feature t
 
 | Section | Rows | Coverage |
 |---|---|---|
-| ia | 139 | none 96, planned 15, studio 28 |
+| ia | 140 | none 96, planned 15, studio 29 |
 | legacy | 70 | legacy 45, planned 13, studio 12 |
-| mcp | 84 | mcp 67, planned 7, studio 10 |
+| mcp | 85 | mcp 67, planned 7, studio 11 |
 | experiments | 18 | planned 1, studio 17 |
 
 Violations: 0. Unmapped: 0.
@@ -36,6 +36,7 @@ None.
 | action:actionExportArchive | action | Export portable archive | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
 | action:actionExportAssistant | action | Guided export | planned | MG-691 |
 | action:actionExportBundle | action | Export bundle | studio | export |
+| action:actionExportPlannedMidi | action | Export MIDI file | studio | export |
 | action:actionExportProductionMidi | action | Export production MIDI | planned | MG-691 |
 | action:actionExtensions | action | Extensions | none | extensions run inside the studio host only |
 | action:actionFocusEditor | action | Focus on editor | none | visual, layout, theme or navigation action of the window; no musical state to script |
@@ -252,6 +253,7 @@ None.
 | candidate.create | studio | proposals list |
 | candidate.discard | studio | proposals list |
 | candidate.list | studio | proposals list |
+| chart.check | studio | chart check |
 | edit.apply | studio | edit apply |
 | edit.compare | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | edit.preview | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |

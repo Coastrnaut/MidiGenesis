@@ -92,6 +92,11 @@ struct ContextActionRequest {
     std::string model;                        // provider: display label (<= 128 bytes)
     bool mock = false;                        // provider: the host's adapter is a scripted mock
 };
+// MG-3551 FR-006 (amendment 001): the words a right-click action starts with when the person has written none: the
+// action, the bars and the roles of the tracks, never a name from the file. The dialog puts them in the words box; the
+// person reads, edits and sends them. Nothing is sent by this, and the provider route still refuses empty words (ctx.text).
+// Errors: those of resolveContextTarget.
+Result<std::string> suggestedContextWords(const Composition& song, const ContextActionRequest& request);
 // Errors: ctx.count, ctx.seed, ctx.text, ctx.edit, ctx.profile.
 Status validateContextRequest(const ContextActionRequest& request);
 Json contextRequestToJson(const ContextActionRequest& request);  // canonical

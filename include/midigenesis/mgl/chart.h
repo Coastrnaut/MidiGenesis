@@ -41,7 +41,10 @@ struct DialectInfo {
     std::map<char, int> drumLoud;                         // grid letters of drum rows
     std::map<char, int> noteLoud;                         // grid letters of notes lanes
     std::vector<std::pair<std::string, std::string>> oldCodes;  // PART codes of the older industrial form
-    std::string credit;                                   // text meta written by the builder (funk: date appended)
+    // The builder's credit text meta: creditLead, the model that wrote the chart, ", " and the date (industrial: creditDate;
+    // funk: the build date). The model is never built in (MG-172): it comes from the caller (ExpandOptions::model).
+    std::string creditLead = "Composed by Claude";
+    std::string creditDate;                               // industrial: the fixed date; funk: empty (the build date)
     bool funk() const { return dialect == Dialect::Funk; }
     const LaneInfo* lane(std::string_view code) const;
     int laneIndex(std::string_view code) const;           // -1 when unknown
@@ -52,6 +55,12 @@ struct DialectInfo {
     std::string drumLaneOfName(std::string_view name) const;
 };
 const DialectInfo& dialectInfo(Dialect d);
+// The credit as the builder wrote it: "<lead>, model <model>, <date>" ("<lead>, <date>" when no model is named).
+std::string creditText(const DialectInfo& info, const std::string& model, const std::string& buildDate);
+// The model named in a delivered file's credit line ("" when there is none); the run's own record of its writer.
+std::string creditModel(const std::string& bytes);
+// The YYYY-MM-DD written right after the credit's model ("" when there is none).
+std::string creditDateOf(const std::string& bytes);
 
 // ---------------- the reader's document (MG-3570) ----------------
 struct Span {
@@ -60,13 +69,27 @@ struct Span {
     int endCol = 0;  // exclusive
 };
 
+// MG-3593 (chart_check, design v2 F1): every diagnostic carries a stable code, a severity and the phase that found it.
+enum class Severity { Error, Warning, Note };
+enum class Phase { Read, Expand, Check };
+const char* severityName(Severity s);  // "error" | "warning" | "note"
+const char* phaseName(Phase p);        // "read" | "expand" | "check"
+
 struct Diagnostic {
     Span span;
     std::string message;  // the builder's wording
     std::string excerpt;  // the stripped line, first 90 characters ("" at song level)
     bool songLevel = false;  // appended without a line ("no END OF SONG line ...", build remarks)
+    std::string code;        // MG-3593: chart.<area>.<name>, from classifyDiagnostic
+    Severity severity = Severity::Error;
+    Phase phase = Phase::Read;
     std::string text() const;  // the builder's problem line: "line N: message   [excerpt]" or the message itself
 };
+
+// MG-3593: the one table from the builder's fixed wordings to a stable code and severity (src/mgl/chart_codes.cpp).
+// Sets d.code and d.severity from d.message and d.phase; an unknown wording gets chart.read.other (error) or
+// chart.expand.other (warning), never nothing.
+void classifyDiagnostic(Diagnostic& d);
 
 struct WrittenEvent {
     std::string id;  // "<pattern>#<n>", n from 1 in the pattern's final event order
@@ -245,7 +268,8 @@ struct BuiltSong {
 };
 
 struct ExpandOptions {
-    std::string credit;  // empty: the dialect's credit (funk: "... " + buildDate)
+    std::string credit;  // empty: the dialect's credit (creditText with model and buildDate)
+    std::string model;   // the model that wrote the chart, from the run's records (MG-3571 FR-013; no built-in id, MG-172)
     std::string buildDate = "2026-12-13";  // funk credit date (the builder wrote the day of the build)
 };
 

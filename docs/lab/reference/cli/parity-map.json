@@ -156,6 +156,30 @@
       ],
       "golden": true
     },
+    "chart check": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_chart.cpp",
+          "calls": [
+            "chart::checkChart(",
+            "chart::checkJson("
+          ]
+        }
+      ]
+    },
+    "chart check-corpus": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_chart.cpp",
+          "calls": [
+            "chart::readCorpusManifest(",
+            "chart::runCheckCorpus("
+          ]
+        }
+      ]
+    },
     "chart corpus": {
       "kind": "cli_only",
       "cli": [
@@ -2032,6 +2056,10 @@
       "reason": "the export assistant (exporter::planAssistantExport/runAssistantExport) has no CLI counterpart"
     },
     "action:actionExportBundle": {
+      "kind": "seam",
+      "command": "export"
+    },
+    "action:actionExportPlannedMidi": {
       "kind": "seam",
       "command": "export"
     },

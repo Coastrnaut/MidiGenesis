@@ -158,7 +158,7 @@ RecordsInput plantedRun() {
 }
 
 int checkToolLog(const fs::path& dir) {
-    static_assert(kToolResultKeepBytes == 4096);  // a constant: MSVC C4127 refuses CHECK on it
+    static_assert(kToolResultKeepBytes == 4096);  // compile-time constant: a runtime CHECK trips C4127 under /WX
     CHECK(keepPrefix("abc", 2) == "ab");
     CHECK(keepPrefix("a\xC3\xA9", 2) == "a");  // never half a character
     const std::string longText(5000, 'x');

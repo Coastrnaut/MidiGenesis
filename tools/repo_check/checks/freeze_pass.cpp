@@ -83,6 +83,9 @@ Result evaluate(const Context& ctx) {
     if (!rec) return error("MG-769 is absent from the ledger");
     if (records != 1) fail("MG-769: " + std::to_string(records) + " ledger records carry the id (exactly one allowed)");
 
+    // owner decision 97: compaction keeps MG-769 a full row (mg_ledger compact protects it); a stub here is a defect
+    if ((*rec)["kind"].isString() && (*rec)["kind"].asString() == "archived")
+        return error("MG-769 is an archived row; the freeze record and its tasks must stay a full ledger row");
     const std::string state = (*rec)["state"].asString();
     const std::string specPath = (*rec)["spec_path"].asString();
     const auto tasks = readText(ctx.root / pathFromUtf8(specPath + "/tasks.md"));

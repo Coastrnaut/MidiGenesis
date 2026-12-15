@@ -150,7 +150,10 @@ void TestMcpExport::toolsRegistered() {
         for (unsigned char c : t->title + t->description) QVERIFY2(c < 0x80, name);
         for (const auto& [k, v] : t->inputSchema["properties"].asObject()) {
             (void)v;
-            QVERIFY2(k == "session_id" || k == "project_id" || k == "candidate_id" || k == "seconds" || k == "include_wav", k.c_str());
+            // MG-3591: export.midi's ports and keep_source_routes choose the channel plan; still no destination or path
+            QVERIFY2(k == "session_id" || k == "project_id" || k == "candidate_id" || k == "seconds" || k == "include_wav" ||
+                         (std::string(name) == "export.midi" && (k == "ports" || k == "keep_source_routes")),
+                     k.c_str());
         }
         QVERIFY(!t->inputSchema["additionalProperties"].asBool(true));
         const Json entry = mcp::ToolRegistry::toolListEntry(*t);

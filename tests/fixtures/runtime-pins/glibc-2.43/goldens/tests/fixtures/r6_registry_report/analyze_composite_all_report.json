@@ -735,7 +735,7 @@
       "family" : "tension",
       "id" : "tension.curve_correlation",
       "kind" : "descriptor",
-      "raw" : 0.47808846026788676,
+      "raw" : 0.47808846026788682,
       "units" : "correlation -1..1",
       "unknown" : false,
       "value" : 0.73904423013394338
@@ -1208,7 +1208,7 @@
       "family" : "audio",
       "id" : "audio.spectral_centroid_hz",
       "kind" : "descriptor",
-      "raw" : 2767.0997654317566,
+      "raw" : 2767.0997654317562,
       "units" : "Hz",
       "unknown" : false,
       "value" : 0.25098410570809582
@@ -1391,7 +1391,7 @@
     },
     {
       "confidence" : 1.0,
-      "explanation" : "best segment bars 8..9 repeated 31 time(s) over 70 bars",
+      "explanation" : "fittest segment bars 8..9 repeated 31 time(s) over 70 bars",
       "family" : "literature",
       "id" : "form.structureness_short",
       "kind" : "descriptor",
@@ -1402,7 +1402,7 @@
     },
     {
       "confidence" : 1.0,
-      "explanation" : "best segment bars 0..7 repeated 7 time(s) over 70 bars",
+      "explanation" : "fittest segment bars 0..7 repeated 7 time(s) over 70 bars",
       "family" : "literature",
       "id" : "form.structureness_mid",
       "kind" : "descriptor",
@@ -1413,7 +1413,7 @@
     },
     {
       "confidence" : 1.0,
-      "explanation" : "best segment bars 22..31 repeated 5 time(s) over 70 bars",
+      "explanation" : "fittest segment bars 22..31 repeated 5 time(s) over 70 bars",
       "family" : "literature",
       "id" : "form.structureness_long",
       "kind" : "descriptor",

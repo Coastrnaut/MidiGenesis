@@ -65,22 +65,12 @@ Result<SyncReport> synchronize(ws::WorkspaceService& service, ws::IdGenerator& i
     return rep;
 }
 
-// GCC 15 reports -Wmaybe-uninitialized for the empty lastHome_ (std::optional<ws::Snapshot>) when the new document is
-// moved into the Result: a false positive through the inlined Snapshot move, seen since Snapshot, TimeMap and the MGL
-// document grew (linux-ci run 49373159559 at f52ec5600). GCC only; MSVC and Clang compile the same code as before.
-#if defined(__GNUC__) && !defined(__clang__)
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
-#endif
 Result<SyncedDocument> SyncedDocument::attach(ws::WorkspaceService& service, std::string branch, std::vector<SyncTask> tasks,
                                               ws::IdGenerator& ids, Clock clock) {
     auto bridge = ws::DocumentBridge::attach(service, std::move(branch));
     if (!bridge.ok()) return bridge.error();
     return SyncedDocument(service, std::move(bridge).take(), std::move(tasks), ids, std::move(clock));
 }
-#if defined(__GNUC__) && !defined(__clang__)
-#pragma GCC diagnostic pop
-#endif
 
 Result<SyncReport> SyncedDocument::after(const ws::Snapshot& previous) {
     if (!(bridge_->head().branch.id == home_)) {  // MG-382: the session's work stays on its own branch

@@ -44,6 +44,9 @@
 using namespace mg;
 
 namespace {
+// MG-1079: the mock clock of a key-ring run, pinned before the ring's hard stop (ai::kKeyRingHardStopUtc,
+// 2026-12-13T04:59:00Z); on the system clock every such run is refused with budget.campaign_ended after that time.
+const QString kMockNowUtc = QStringLiteral("2026-12-12T12:00:00.000Z");
 
 QByteArray readBytes(const QString& path) {
     QFile f(path);
@@ -86,7 +89,14 @@ std::vector<std::string> windowKeys() {
     auto ref = orch::offlineReference();
     std::vector<std::string> keys;
     if (!ref.ok()) return keys;
-    for (const auto& w : orch::studyWindows(ref.value())) keys.push_back(w.key);
+    // The windows whose reference part has notes, none of them cut at the section end. The mock answers a window with the
+    // reference's notes, and the reference song has no piano in its intro (bars 1-16; piano@9-16 holds only three notes of
+    // bar 17 played early, cut to 1-2 ticks): an empty answer changes nothing, is not merged (MG-373) and leaves the run
+    // partial, so such a window cannot stand for an answered window.
+    for (const auto& w : orch::studyWindows(ref.value())) {
+        int clipped = 0;
+        if (!orch::windowPatch(ref.value(), w, &clipped).add.empty() && clipped == 0) keys.push_back(w.key);
+    }
     return keys;
 }
 std::string typeName(const Json& j) {
@@ -170,7 +180,14 @@ class TestFscRecords : public QObject {
     static QStringList ringMock(const QString& ledger, const QString& out, const QString& script, const QString& windows, const QString& cap) {
         return {"--provider", "claude", "--model", "claude-opus-5-5", "--share", "research", "--key-ring-ledger", ledger, "--mock", "yes",
                 "--mock-script", script, "--windows", windows, "--repairs", "1", "--critique", "0", "--song-cap-usd", cap, "--out", out,
-                "--work", out + "-work"};
+                "--work", out + "-work", "--now-utc", kMockNowUtc};
+    }
+    // The same options with one value changed: real_validation refuses an option given twice (real.duplicate_option).
+    static QStringList setOption(QStringList args, const QString& name, const QString& value) {
+        const auto at = args.indexOf(name);
+        if (at >= 0 && at + 1 < args.size()) args[at + 1] = value;
+        else args << name << value;
+        return args;
     }
     static QString spendOf(const QString& ledger) { return QFileInfo(ledger).absolutePath() + "/r6-share-research.jsonl"; }
     static QString songsRoot(const QString& out) { return out + "/experiments"; }  // the default of a mock run
@@ -182,6 +199,10 @@ private slots:
     void initTestCase() {
         QVERIFY(dir_.isValid());
         QVERIFY(windowKeys().size() > 2);
+        // The Claude Code CLI checks refuse API-key variables first (MG-1209, cli.api_key_env); a developer machine or an agent
+        // session may have one set. This test process never sends (as in test_real_validation_cli).
+        for (const char* k : {"ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL", "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX"})
+            qunsetenv(k);
     }
     void resume();
     void resultFields();
@@ -344,7 +365,9 @@ void TestFscRecords::resume() {
         QCOMPARE(readBytes(file), bytes);
     }
     // The planted stop needs a mock run and a checkpoint.
-    QCOMPARE(run({"--provider", "local", "--checkpoint", fresh("k.jsonl"), "--kill-send", "1", "--out", fresh("k")}), 2);
+    // Without --mock the run is a real one: its authorization record is asked for first (MG-1078 FR-005, auth.missing, exit 3),
+    // and nothing is sent.
+    QCOMPARE(run({"--provider", "local", "--checkpoint", fresh("k.jsonl"), "--kill-send", "1", "--out", fresh("k")}), 3);
     QCOMPARE(run(localMock(fresh("k"), "plan_only", "window_ok", oneKey()) + QStringList{"--kill-send", "1"}), 2);
     QCOMPARE(run(localMock(fresh("k"), "plan_only", "window_ok", oneKey()) + QStringList{"--kill-ms", "1", "--checkpoint", fresh("k.jsonl")}), 2);
     QVERIFY(spyZero());
@@ -419,7 +442,7 @@ void TestFscRecords::keptSong() {
     // No accepted window: nothing is written to the songs folder; the rejected answer is still in the records.
     const QString none = fresh("none");
     const QString noneRoot = fresh("none-songs");
-    run(localMock(none, "plan_only", "window_repair", oneKey()) + QStringList{"--repairs", "0", "--songs-root", noneRoot});
+    run(setOption(localMock(none, "plan_only", "window_repair", oneKey()), "--repairs", "0") + QStringList{"--songs-root", noneRoot});
     const Json r = readJson(none + "/result.json");
     QCOMPARE(strOf(r["generation"]["status"]), QString("failed"));
     QVERIFY(!r["final"]["song_kept"].asBool());
@@ -601,7 +624,7 @@ void TestFscRecords::usageRows() {
     QCOMPARE(readBytes(file), written);
     // A request that timed out reports nothing: its cells are "-", never 0.
     const QString timedOut = fresh("usage-timeout");
-    run(ringMock(ring(), timedOut, "window_uncertain", twoKeys(), "5") + QStringList{"--repairs", "0"});
+    run(setOption(ringMock(ring(), timedOut, "window_uncertain", twoKeys(), "5"), "--repairs", "0"));
     rows = readBytes(timedOut + "/usage.tsv").trimmed().split('\n');
     QCOMPARE(rows.size(), 3);
     const auto cells = rows[2].split('\t');

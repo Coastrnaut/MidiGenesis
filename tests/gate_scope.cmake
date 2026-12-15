@@ -81,7 +81,7 @@ set(MG_GATE_FULL_DOCS "")
 set(MG_GATE_FULL_GOVERNANCE
     build_token cmake_script_policy cmake_script_policy_selftest distribution gate_core_step_dropped_list
     gate_core_step_dropped_list_selftest gate_family_parity gate_preset_family_manifest gate_unknown_option
-    gate_waiver job_run lab_bin_drop ledger_batch ledger_crash_safety ledger_validator qt_attribution
+    gate_waiver job_run lab_bin_drop ledger_archived_rows ledger_batch ledger_crash_safety ledger_validator qt_attribution
     r6_agent_slot_cmake r6_agent_slot_refusals r6_bundle_canonical r6_bundle_verify r6_bundle_volatile_split
     r6_cleanroom_compare r6_cleanroom_planted_diff r6_construct_stats r6_corpus_loader r6_critique_stored_corpus
     r6_critique_validation_set r6_drift_clean r6_drift_planted r6_drift_unmarked r6_experiment_scaffold

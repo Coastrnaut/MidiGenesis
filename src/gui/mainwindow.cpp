@@ -19,6 +19,7 @@
 #include "context_ai_actions.h"
 #include "ai_activity_view.h"
 
+#include "midigenesis/export/export_planned.h"
 #include "midigenesis/export/fluidsynth.h"
 #include "midigenesis/export/production_midi.h"
 #include "midigenesis/qt/studioprefs.h"            // MG-833
@@ -27,6 +28,9 @@
 #include "theme_palette.h"
 
 #include <QAction>
+#include <QCheckBox>
+#include <QDialog>
+#include <QDialogButtonBox>
 #include <algorithm>
 #include <QApplication>
 #include <QCloseEvent>
@@ -742,6 +746,40 @@ void MainWindow::buildMenus() {
         exportProductionMidiTo(dir, QString::fromStdString(doc_->comp().title));
     });
     prod->setStatusTip(tr("Write the song, one MIDI file per track, stem metadata and a DAW import checklist"));
+    // MG-3591: the song as one Standard MIDI File (or one per port) with every lane placed by the channel plan.
+    act(file, tr("Export MIDI &file..."), "actionExportPlannedMidi", QKeySequence(), [this] {
+        const bool routes = exporter::hasSourceRoutes(doc_->comp());
+        if (midiFilePathProvider_) {
+            const QString p = midiFilePathProvider_();
+            if (!p.isEmpty()) (void)exportPlannedMidiTo(p, false);
+            return;
+        }
+        const QString p = QFileDialog::getSaveFileName(this, tr("Export MIDI file"), QString(), tr("MIDI files (*.mid)"));
+        if (p.isEmpty()) return;
+        QDialog d(this);
+        d.setObjectName(QStringLiteral("plannedMidiExportDialog"));
+        d.setWindowTitle(tr("Export MIDI file"));
+        auto* lay = new QVBoxLayout(&d);
+        auto* split = new QCheckBox(tr("&Split across files when needed (one file per port)"), &d);
+        split->setObjectName(QStringLiteral("exportSplitPorts"));
+        split->setAccessibleName(tr("Split across files when the lanes need more than 16 channels"));
+        auto* keep = new QCheckBox(tr("&Keep source routes (the port and channel each imported track came from)"), &d);
+        keep->setObjectName(QStringLiteral("exportKeepSourceRoutes"));
+        keep->setAccessibleName(tr("Keep source routes"));
+        keep->setChecked(routes);
+        keep->setEnabled(routes);
+        auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &d);
+        connect(buttons, &QDialogButtonBox::accepted, &d, &QDialog::accept);
+        connect(buttons, &QDialogButtonBox::rejected, &d, &QDialog::reject);
+        lay->addWidget(split);
+        lay->addWidget(keep);
+        lay->addWidget(buttons);
+        if (d.exec() != QDialog::Accepted) {
+            statusBar()->showMessage(tr("Export cancelled; nothing was written."));
+            return;
+        }
+        (void)exportPlannedMidiTo(p, split->isChecked(), keep->isChecked());
+    })->setStatusTip(tr("Write the song as a MIDI file; lanes that cannot share a channel get their own, or another file when allowed"));
     // MG-524: guided export (choose items, see every file before writing, explicit replace confirmation).
     act(file, tr("&Guided export..."), "actionExportAssistant", QKeySequence(), [this] {
         auto* d = exportAssistant();
@@ -1859,6 +1897,34 @@ Status MainWindow::exportProductionMidiTo(const QString& parentDir, const QStrin
     if (!r) { showExportFailure(r.error(), parentDir, name); return r.error(); }
     statusBar()->setToolTip(QString());
     statusBar()->showMessage(tr("Exported production MIDI to %1 (%2 stems)").arg(QDir::cleanPath(QDir::fromNativeSeparators(QString::fromStdString(r.value().directory)))).arg(r.value().stems));
+    return okStatus();
+}
+
+Status MainWindow::exportPlannedMidiTo(const QString& path, bool split, std::optional<bool> keepSourceRoutes) {
+    ++exportAttempts_;  // MG-1077: one attempt per command
+    lastExportPlanReport_.clear();
+    exporter::PlannedExportOptions po;
+    po.ports = split ? 32 : 1;
+    po.keepSourceRoutes = keepSourceRoutes;
+    const auto planned = exporter::exportMidiPlanned(doc_->comp(), path.toStdString(), po);
+    if (!planned) {
+        showExportFailure(planned.error(), QFileInfo(path).absolutePath(), QFileInfo(path).fileName());
+        return planned.error();
+    }
+    for (const auto& f : planned.value().files) {
+        const Status st = midi::writeFileAtomic(f.name, f.bytes);
+        if (!st) { showExportFailure(st.error(), QFileInfo(path).absolutePath(), QFileInfo(path).fileName()); return st; }
+    }
+    for (const auto& line : exporter::plannedExportReportLines(planned.value())) lastExportPlanReport_ << QString::fromStdString(line);
+    const auto& plan = planned.value().plan;
+    const QString text = tr("Exported %n MIDI file(s)", nullptr, static_cast<int>(planned.value().files.size())) +
+                         tr("; %1 lane(s) on %2 port(s), %3 shared channel(s); source routes %4")
+                             .arg(plan.routes.size())
+                             .arg(plan.ports)
+                             .arg(plan.shares.size())
+                             .arg(planned.value().sourceRoutesKept ? tr("kept") : tr("not used"));
+    statusBar()->showMessage(text);
+    statusBar()->setToolTip(lastExportPlanReport_.join(QLatin1Char('\n')));
     return okStatus();
 }
 

@@ -10,8 +10,8 @@ Counts are reported per kind and never summed.
 
 | Kind | Count | Discovered with |
 |---|---|---|
-| Tool contracts | 84 | `tools/list` |
-| Distinct operations (tool contracts minus variants) | 79 | `tools/list` |
+| Tool contracts | 85 | `tools/list` |
+| Distinct operations (tool contracts minus variants) | 80 | `tools/list` |
 | Generator strategies (each with its own id, version and parameters; run by `generator.run`) | 292 | `engines.search`, `generator.describe` |
 | Mutation operators | 66 | `evolve.operators` |
 | Crossover kinds | 5 | `evolve.operators` |
@@ -48,6 +48,7 @@ Counts are reported per kind and never summed.
 | `candidate.create` | Create a candidate from a transaction | candidate_write | candidate.write, score.read | project_id, session_id, transaction | from_candidate_id |
 | `candidate.discard` | Discard a candidate | candidate_write | candidate.write | candidate_id, session_id | - |
 | `candidate.list` | List session candidates | read_only | workspace.session | session_id | - |
+| `chart.check` | Check MG Chart text | read_only | mgl.read | dialect, source | kit_revision, lanes, version |
 | `edit.apply` | Apply a patch as a new candidate | candidate_write | candidate.write, score.read | patch, project_id, session_id | candidate_id |
 | `edit.compare` | Compare two revisions | read_only | score.read | project_id, session_id | from_candidate_id, to_candidate_id |
 | `edit.preview` | Preview a patch | read_only | score.read | patch, project_id, session_id | candidate_id |
@@ -69,7 +70,7 @@ Counts are reported per kind and never summed.
 | `evolve.search` | Run a bounded evolutionary search | candidate_write | candidate.write, score.read | base_revision, genes, objectives, project_id, seed, session_id | candidate_id, compact, generations, guards, keep, max_evaluations, population, require_gate |
 | `export.audio_preview` | Render a local audio preview | export | export.render, score.read | project_id, session_id | candidate_id, include_wav, seconds |
 | `export.lanes` | Export a Standard MIDI File for a DAW lane layout | export | export.render, score.read | layout, project_id, session_id | assign, candidate_id, exclude_muted, keep_empty, keep_sounds |
-| `export.midi` | Export a Standard MIDI File | export | export.render, score.read | project_id, session_id | candidate_id |
+| `export.midi` | Export a Standard MIDI File | export | export.render, score.read | project_id, session_id | candidate_id, keep_source_routes, ports |
 | `export.musicxml` | Export MusicXML | export | export.render, score.read | project_id, session_id | candidate_id |
 | `generator.apply` | Regenerate a track region as a candidate | candidate_write | candidate.write, score.read | base_revision, project_id, seed, session_id, strategy, track | candidate_id, from_bar, section, to_bar |
 | `generator.arpeggio` | Generate an arpeggio | read_only | catalog.read | seed | bars, bpm, chords, guard_pad_bass, high, key, low, meter, one_note_riff, params, start_bar, strategy |

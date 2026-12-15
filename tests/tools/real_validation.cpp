@@ -985,6 +985,27 @@ int reconcileSpend(const QString& spendFile, const std::string& request) {
     return 0;
 }
 
+// SC-007 (MG-1079 amendment 004): the reservation check, the in-memory decision over the cached spend total of the share.
+// It writes nothing; the durable journal reservation and the record lines that follow it are not part of it.
+struct ReservationCheck {
+    std::int64_t committedMicros = 0;
+    std::string code, why;  // empty code: the request fits
+};
+ReservationCheck reservationCheck(const QString& spendFile, double cap, std::int64_t inflightMicros, std::int64_t worstMicros) {
+    ReservationCheck c;
+    c.committedMicros = spendTotalMicros(spendFile);
+    const std::int64_t capMicros = usdMicros(cap);
+    const double committed = static_cast<double>(c.committedMicros) / 1e6;
+    if (c.committedMicros > capMicros) {
+        c.code = "budget.cap_below_spent";
+        c.why = "cumulative cap " + usd6(cap) + " USD is below the share's spend " + usd6(committed) + " USD; nothing was sent";
+    } else if (c.committedMicros + inflightMicros + worstMicros > capMicros) {
+        c.code = "budget.over_share";
+        c.why = "the worst case would exceed the cumulative cap " + usd6(cap) + " USD; nothing was sent";
+    }
+    return c;
+}
+
 class WireGuard : public ai::ModelProvider {
 public:
     WireGuard(ai::ModelProvider& inner, std::shared_ptr<WireState> s) : inner_(inner), s_(std::move(s)) {}
@@ -1048,16 +1069,10 @@ public:
                         return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::LimitExceeded, dl.error().code, dl.error().message));
                     }
                 }
-                const std::int64_t committedMicros = spendTotalMicros(s_->spendFile), capMicros = usdMicros(s_->cap);
-                const double committed = static_cast<double>(committedMicros) / 1e6;
-                std::string capCode, capWhy;
-                if (committedMicros > capMicros) {
-                    capCode = "budget.cap_below_spent";
-                    capWhy = "cumulative cap " + usd6(s_->cap) + " USD is below the share's spend " + usd6(committed) + " USD; nothing was sent";
-                } else if (committedMicros + s_->inflightMicros + worstMicros > capMicros) {
-                    capCode = "budget.over_share";
-                    capWhy = "the worst case would exceed the cumulative cap " + usd6(s_->cap) + " USD; nothing was sent";
-                }
+                const ReservationCheck check = reservationCheck(s_->spendFile, s_->cap, s_->inflightMicros, worstMicros);
+                const double committed = static_cast<double>(check.committedMicros) / 1e6;
+                const std::string& capCode = check.code;
+                const std::string& capWhy = check.why;
                 if (!capCode.empty()) {
                     s_->halted = true;
                     s_->haltReason = "cap";
@@ -2076,6 +2091,8 @@ std::optional<std::int64_t> deadlineNowMillis() {
     if (!g_share.nowUtcArg.empty()) return ai::parseUtcTimestamp(g_share.nowUtcArg);
     return QDateTime::currentMSecsSinceEpoch();
 }
+// The same clock as text, for the dry run's hard-stop check: a mock run's --now-utc, else the system clock.
+std::string deadlineNowUtc() { return g_share.nowUtcArg.empty() ? nowUtc() : g_share.nowUtcArg; }
 // MG-1079 FR-005 limit report (six-decimal USD strings), written only when --allowance-usd is given.
 Json limitReport() {
     Json l = Json::object();
@@ -2140,13 +2157,13 @@ Json dryCaps(const std::string& provider, double runWorst, bool mock, Json& reas
                 reasons.push(Json("budget.over_combined: the budget profile's " + usd6(static_cast<double>(profileMicros) / 1e6) +
                                   " USD plus the run's worst case " + usd6(runWorst) + " USD exceeds its combined cap " +
                                   usd6(static_cast<double>(g_profile->combinedCapMicros) / 1e6) + " USD"));
-            const bool ended = ai::keyRingHardStopReached(nowUtc(), g_profile->endUtc);
+            const bool ended = ai::keyRingHardStopReached(deadlineNowUtc(), g_profile->endUtc);
             c["hard_stop"] = g_profile->endUtc;
             c["hard_stop_reached"] = ended;
             if (ended) reasons.push(Json("budget.campaign_ended: the budget profile's end " + g_profile->endUtc + " has passed"));
             return c;
         }
-        const bool stopped = ai::keyRingHardStopReached(nowUtc());
+        const bool stopped = ai::keyRingHardStopReached(deadlineNowUtc());
         c["hard_stop"] = std::string(ai::kKeyRingHardStopText);
         c["hard_stop_reached"] = stopped;
         if (stopped) reasons.push(Json(std::string("keyring.hard_stop: the hard stop of ") + ai::kKeyRingHardStopText + " has passed"));
@@ -5826,6 +5843,7 @@ int cmdFullSong(const Args& a) {
     // MG-1134: the aisong-shaped blocks, the kept song and the records folder.
     const FullsongRun finished{fo, outDir, model, cb.effort.toStdString(), variantName + (g_cli ? "-cli" : ""), recordArm, identity, recorder, checkpoint, cb.wire, reference};
     const int recordsCode = addFullsongRecords(finished, r, svc, out);
+    if (recordFailed()) out["stop_reason"] = "real.record_write";  // FR-020: also the kept song and records written just above
     const std::string text = out.dump();
     writeFile(QDir(outDir).filePath("result.json"), text);
     std::printf("%s\n", text.c_str());
@@ -9437,7 +9455,11 @@ std::vector<WireProbeResult> wireProbe(const QStringList& options, int sends, Wi
     ai::StructuredRequest req;
     req.model = model;
     req.system = "fake probe system text";
-    req.turns = {{"user", mode == WireProbeMode::LongPrompt ? std::string(220000, 'x') : std::string("fake probe request"), {}, {}}};
+    // LongPrompt: 220,000 characters of words (an upper estimate of 110,000 tokens). Words, not one unbroken run: a run longer
+    // than secretscan::kMaxRun is replaced by the minimisation before the size is checked (MG-1031).
+    std::string longText;
+    while (mode == WireProbeMode::LongPrompt && longText.size() < 220000) longText += "probe ";
+    req.turns = {{"user", mode == WireProbeMode::LongPrompt ? longText : std::string("fake probe request"), {}, {}}};
     req.maxTokens = a.num("max-tokens", 1024);
     const auto price = claudePrice(model);
     const double worst = price ? wireWorstUsd(*price, req) : 0.0;
@@ -9469,6 +9491,10 @@ std::vector<WireProbeResult> wireProbe(const QStringList& options, int sends, Wi
     return out;
 }
 std::int64_t spendTotalMicrosOf(const QString& spendFile) { return spendTotalMicros(spendFile); }
+std::string reservationCheckOf(const QString& spendFile, double cap, double worstUsd) {
+    const ReservationCheck c = reservationCheck(spendFile, cap, 0, worstMicrosOf(worstUsd));
+    return c.code.empty() ? "ok" : c.code;
+}
 void recordRequests(bool on) {
     std::lock_guard<std::mutex> lk(g_recorder.m);
     g_recorder.on = on;

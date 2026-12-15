@@ -30,6 +30,7 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 | `actionSave` | File > Save | window | Ctrl+S | Ctrl+S or Alt+F, S |
 | `actionExportBundle` | File > Export bundle... | window | none | Alt+F, B |
 | `actionExportProductionMidi` | File > Export production MIDI... | window | none | Alt+F, M |
+| `actionExportPlannedMidi` | File > Export MIDI file... | window | none | Alt+F, F |
 | `actionExportAssistant` | File > Guided export... | window | none | Alt+F, G |
 | `actionBackupNow` | File > Back Up Now | window | none | Alt+F, U |
 | `actionBackupNamed` | File > Create Named Backup... | window | none | Alt+F, C |

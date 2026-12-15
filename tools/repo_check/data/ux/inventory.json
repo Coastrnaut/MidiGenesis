@@ -25,6 +25,7 @@
         "action:actionImportMidi",
         "action:actionExportBundle",
         "action:actionExportProductionMidi",
+        "action:actionExportPlannedMidi",
         "action:actionExportAssistant",
         "action:actionBackupNow",
         "action:actionBackupNamed",
@@ -230,6 +231,18 @@
       "shortcut_native": "",
       "checkable": false,
       "status_tip": "Write the song, one MIDI file per track, stem metadata and a DAW import checklist",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionExportPlannedMidi",
+      "menu": "menu:File",
+      "text": "Export MIDI file...",
+      "objectName": "actionExportPlannedMidi",
+      "mnemonic": "F",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "Write the song as a MIDI file; lanes that cannot share a channel get their own, or another file when allowed",
       "shows_dock": ""
     },
     {
@@ -1864,6 +1877,20 @@
       "controls": []
     },
     {
+      "id": "dialog:QDialog",
+      "kind": "source-scan",
+      "class": "QDialog",
+      "title": "",
+      "modal": true,
+      "entries": [
+        "action:actionExportPlannedMidi"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
+    },
+    {
       "id": "dialog:QFileDialog:Choose a backup folder",
       "kind": "live",
       "class": "QFileDialog",
@@ -1885,6 +1912,20 @@
       "modal": true,
       "entries": [
         "action:actionImportArchive"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
+    },
+    {
+      "id": "dialog:QFileDialog:Export MIDI file",
+      "kind": "live",
+      "class": "QFileDialog",
+      "title": "Export MIDI file",
+      "modal": true,
+      "entries": [
+        "action:actionExportPlannedMidi"
       ],
       "files": [
         "src/gui/mainwindow.cpp"
@@ -6358,6 +6399,7 @@
       "action:actionImportMidi",
       "action:actionExportBundle",
       "action:actionExportProductionMidi",
+      "action:actionExportPlannedMidi",
       "action:actionExportAssistant",
       "action:actionBackupNow",
       "action:actionBackupNamed",
@@ -6465,6 +6507,7 @@
       "dialog:HistorySearchDialog",
       "dialog:MergeDialog",
       "dialog:PayloadInspectorDialog",
+      "dialog:QDialog",
       "dialog:QFileDialog:Export evaluation",
       "dialog:QFileDialog:Export into",
       "dialog:QFileDialog:Export portable archive",
@@ -6506,9 +6549,9 @@
   },
   "counts": {
     "menus": 9,
-    "actions": 81,
+    "actions": 82,
     "docks": 16,
     "controls": 231,
-    "dialogs": 61
+    "dialogs": 63
   }
 }
