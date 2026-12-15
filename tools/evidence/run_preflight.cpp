@@ -86,6 +86,22 @@ std::optional<std::string> pathProblem(const std::string& rel) {
     return std::nullopt;
 }
 
+// A path the run reads (--profile, --cell, --previous-cell, --run-dir, --spend-journal) that lies in a sealed folder,
+// as given or after junctions and symbolic links are resolved: the sealed folder name, else nullopt.
+std::optional<std::string> sealedPath(const fs::path& given) {
+    std::error_code ec;
+    std::vector<fs::path> forms = {fs::absolute(given, ec).lexically_normal()};
+    const fs::path real = fs::weakly_canonical(given, ec);
+    if (!ec) forms.push_back(real);
+    for (const auto& f : forms)
+        for (const auto& part : f) {
+            const std::string n = lowerAscii(pathToUtf8(part));
+            for (const char* sname : kSealedFolders)
+                if (n == lowerAscii(sname)) return pathToUtf8(f);
+        }
+    return std::nullopt;
+}
+
 // Every string value in a JSON document (for the credential scan).
 void stringsOf(const mg::Json& v, std::vector<std::string>& out) {
     if (v.isString()) out.push_back(v.asString());
@@ -144,24 +160,44 @@ std::optional<RunRefusal> bindRevision(Ctx& c, const fs::path& root, const mg::J
         target = src;
     }
     const auto head = gitOut(root, {"rev-parse", "HEAD"});
-    if (!head || head->empty()) return c.fail("intended_revision", "changed_input", "HEAD of the driving tree is unreadable");
+    // the form without --revision or --profile never refuses on revision grounds (lead decision 2026-12-14, reversible:
+    // MG-769's own record is an ancestor of main with many build inputs changed since); a stale ancestor is named by the
+    // stable line "revision_stale: ...". All revision strictness lives in the --revision/--profile form.
+    auto stale = [&](const std::string& why) -> std::optional<RunRefusal> {
+        c.notes.push_back("revision_stale: the evidence-build record's commit " + target + " is in HEAD's history, but " + why +
+                          "; the form without --revision or --profile does not refuse (name --revision or --profile to bind it)");
+        return std::nullopt;
+    };
+    if (!head || head->empty()) {
+        if (c.legacy) return stale("HEAD of the driving tree is unreadable");
+        return c.fail("intended_revision", "changed_input", "HEAD of the driving tree is unreadable");
+    }
     if (*head != target) {
         if (runGit(root, {"merge-base", "--is-ancestor", target, *head}).rc != 0)
             return c.fail("intended_revision", "changed_input",
                           "HEAD " + *head + " is not the intended revision " + target + " or a descendant of it");
         const ProcResult d = runGit(root, {"diff", "--name-only", "--no-renames", target, *head});
-        if (d.rc != 0) return c.fail("intended_revision", "changed_input", "git diff " + target + " HEAD failed");
+        if (d.rc != 0) {
+            if (c.legacy) return stale("git diff " + target + " HEAD failed");
+            return c.fail("intended_revision", "changed_input", "git diff " + target + " HEAD failed");
+        }
+        std::vector<std::string> changed;
         std::string cur;
         for (char ch : d.out + "\n") {
             if (ch == '\n') {
                 const std::string line = strip(cur);
                 cur.clear();
-                if (!line.empty() && buildInput(line))
-                    return c.fail("intended_revision", "changed_input",
-                                  "build input " + line + " changed between the intended revision " + target + " and HEAD");
+                if (!line.empty() && buildInput(line)) changed.push_back(line);
             } else {
                 cur.push_back(ch);
             }
+        }
+        if (!changed.empty()) {
+            if (c.legacy)
+                return stale(std::to_string(changed.size()) + " build input(s) changed since " + target + " (first: " +
+                             changed.front() + ", HEAD " + *head + ")");
+            return c.fail("intended_revision", "changed_input",
+                          "build input " + changed.front() + " changed between the intended revision " + target + " and HEAD");
         }
     }
     c.pass("intended_revision", target + (*head == target ? " (HEAD)" : " (HEAD " + *head + ", no build input changed)"));
@@ -227,7 +263,10 @@ std::optional<RunRefusal> checkProfile(Ctx& c, const fs::path& root, const RunPr
         return c.fail("profile", "profile_invalid",
                       std::string("schema ") + kRunProfileSchema + ", kind rerun400|jan1|reproduction and a run_id are required");
     paid = inList(kind, kPaidKinds);
-    if (!entry.empty() && p["entries"].isArray()) {
+    bool entriesOk = p["entries"].isArray() && !p["entries"].asArray().empty();
+    for (const auto& e : p["entries"].asArray()) entriesOk = entriesOk && e.isString() && !e.asString().empty();
+    if (!entriesOk) return c.fail("profile", "profile_invalid", "a registered profile lists its entries (a non-empty array of ids)");
+    if (!entry.empty()) {
         bool listed = false;
         for (const auto& e : p["entries"].asArray()) listed = listed || lowerAscii(e.asString()) == lowerAscii(entry);
         if (!listed) return c.fail("profile", "profile_entry", entry + " is not an entry of run " + p["run_id"].asString());
@@ -353,6 +392,14 @@ std::optional<RunRefusal> checkJournal(Ctx& c, const fs::path& runDir) {
 std::optional<RunRefusal> sharedChecks(Ctx& c, const fs::path& root, const RunPreflightOptions& o, const std::string& entry) {
     if (!oneOf(o.phase, {"start", "retry", "resume"}))
         return c.fail("phase", "profile_invalid", "phase " + o.phase + " is not start, retry or resume");
+    const std::pair<const char*, const std::optional<fs::path>*> read[] = {
+        {"--profile", &o.profile}, {"--cell", &o.cell}, {"--previous-cell", &o.previousCell},
+        {"--run-dir", &o.runDir},  {"--spend-journal", &o.spendJournal}};
+    for (const auto& [flag, path] : read)
+        if (*path)
+            if (const auto where = sealedPath(**path))
+                return c.fail("paths", "sealed_boundary",
+                              std::string(flag) + " " + *where + " lies in a sealed folder; a run never reads it");
     const auto record = evidenceRecord(root, o.base);
     if (!record || !record->isObject()) return c.fail("intended_revision", "stale_build", "the evidence-build record is unreadable");
     std::optional<mg::Json> profile;

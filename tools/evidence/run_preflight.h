@@ -21,6 +21,11 @@
 // journal_missing, journal_damaged, run_dir_not_empty, spend_journal_unreadable, uncertain_dispatch, profile_required
 // (a record declaring run_profile_kind rerun400 or jan1 without --profile, or a spend journal in the form without
 // --revision and --profile).
+// Paths the run reads (--profile, --cell, --previous-cell, --run-dir, --spend-journal) are refused sealed_boundary when
+// they lie in a sealed folder as given or after junctions and symbolic links are resolved; a profile lists a non-empty
+// "entries" array.
+// L3 (known limit): the retry lineage check runs only when the lane driver calls the preflight with --phase retry and
+// both cells; a driver that restarts a cell as a new start is caught only by run_dir_not_empty and the spend journal.
 // The preflight reads only; it starts git (never a provider), writes nothing in the repository or the run folder, and
 // authorizes no spend.
 #pragma once
@@ -48,9 +53,11 @@ struct RunPreflightOptions {
     std::optional<fs::path> cell, previousCell;  // retry: the new and the previous attempt (mg.evidence.lane_cell/1)
     // The MG-769 form of `run` and `run-all` without --revision or --profile: the record is bound to HEAD only when
     // its source_commit is HEAD or an ancestor of HEAD, and a passing check adds no step (their records stay
-    // byte-identical). Otherwise (a sibling branch, an unknown commit) it stays unbound and the report's "notes" carry
-    // the stable line "revision_unbound: ...", which run and run-all print on stderr, so it is never silent (lead
-    // decision 2026-12-14, option 1, reversible).
+    // byte-identical). This form never refuses on revision grounds: a record not in HEAD's history (a sibling branch,
+    // an unknown commit) stays unbound with the stable note "revision_unbound: ...", and an ancestor with build inputs
+    // changed since gets "revision_stale: ... N build input(s) changed since <sha> ..."; run and run-all print the
+    // report's "notes" on stderr, so neither is silent (lead decisions 2026-12-14, option 1, reversible). All revision
+    // strictness lives in the --revision/--profile form, which the paid kinds require (profile_required).
     bool legacy = false;
 };
 
