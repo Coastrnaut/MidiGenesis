@@ -68,6 +68,11 @@ Cancel adds no main-line version; with no provider, Write produces an offline so
 - The person edits the brief after a preview: the preview stays but Apply is refused `candidate.stale`; Write again.
 - The main line moved after the preview: Apply is refused `candidate.stale`.
 - Apply by anyone but the person: refused `candidate.person_only`.
+- A send ended uncertain or cancelled (on any earlier run of the song): every new run is refused `proof_e.open_send` until
+  the person closes it (`uncertain_closed`); it is never resent.
+- The panel is closed while a send runs: the call is cancelled, the send stays open for the person to close, nothing
+  reaches the main line and nothing is resent. Brief, Write, Apply and Discard are refused while a send runs.
+- The text box changes after a preview: the send carries the sentence it was prepared with.
 
 ## Requirements *(mandatory)*
 
@@ -82,7 +87,7 @@ Cancel adds no main-line version; with no provider, Write produces an offline so
   Every field is editable from the keyboard, and the explicit/inferred/unresolved mark is shown as text, not only colour.
 - **FR-011**: The studio MUST never switch backend, provider or to offline by itself; any failure is shown and the
   person chooses.
-- **FR-012**: The run MUST work on a draft branch of the new project: its send records are written there before and
+- **FR-012**: The run MUST work on a draft branch (`brief/<run>`) of the open song's project: its send records are written there before and
   after each send (Round 3: saved before the request), the AI's chart and repairs stay there as candidates, and the
   project's main line gets no version until the person's Apply, which commits the kept chart with the brief, its hashes,
   the chart check results and the run record (as MG-3589 FR-017). Cancel adds nothing to the main line.
@@ -94,6 +99,12 @@ Cancel adds no main-line version; with no provider, Write produces an offline so
   person confirms it; nothing is sent without that confirm (MG-3602 FR-004, FR-007, FR-009).
 - **FR-W02**: The offline Write MUST use the brief's profile preset (funk -> `funk`; industrial -> the `rock` stand-in,
   shown as a mismatch), tempo, key, metre and sections.
+- **FR-W03**: A send without a known outcome on any `brief/*` branch of the song MUST block every new run
+  (`proof_e.open_send`) until the person closes it; only the person closes it, recorded as `uncertain_closed`.
+- **FR-W04**: Closing the window part that runs a send MUST cancel the call, never resend it and never write to the
+  main line; while a send runs, Brief, Write, Apply and Discard MUST be refused.
+- **FR-W05**: Apply's main-line version and its record (brief hash, chart hash, check counts, mismatches, run record
+  hash) MUST be stored together or not at all, on the main version the result was shown on.
 
 ## Success Criteria *(mandatory)*
 
@@ -101,8 +112,12 @@ Cancel adds no main-line version; with no provider, Write produces an offline so
   offline Write.
 - **SC-W02**: core.proof_e_flow passes with the Apply, stale-Apply, Cancel and offline cases.
 - **SC-W03**: Apply leaves main's head chart byte-identical to the kept chart, committed by the person.
+- **SC-W04**: core.proof_e_flow refuses a new run while an earlier run's send is open and accepts it after the person
+  closes it; test_proof_e_gui closes it with the button and closes the panel mid-send without a crash or a resend.
 
 ## Assumptions
+
+- User Story 2 (brief to a checked, repaired chart) and its requirements are MG-3602's (specs/3602-mg-3602-proof-e-sentence-to-song-core); this slice keeps the story numbers. "Cancel" in the stories is the window's "Discard the result".
 
 - Slice 1 (MG-3602) is on main (f3ff99c30, gate 8b).
 - Captured replies only; no paid or CLI calls; a mock is never reported as a real model.
