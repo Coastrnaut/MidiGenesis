@@ -281,7 +281,7 @@ const std::vector<Owner>& owners() {
          "tests/regression/benchmarks/round2-comparative-tuning.json",
          "owner enables a provider and runs the blocked arms on the tuning set, then the holdout"},
         {"O2", "Sealed holdout final evaluation", "the one-time owner-run final evaluation report",
-         "tests/regression/benchmarks/final-evaluation.json", "owner runs compare_tool final-evaluation once, after tuning is finished"},
+         "docs/lab/engineering/benchmarks/final-evaluation.json", "owner runs compare_tool final-evaluation once, after tuning is finished"},
         {"O3", "Clean-machine install", "owner-recorded install and first-run on a clean Windows machine",
          "docs/lab/engineering/release/owner-evidence/clean-install.json",
          "owner installs the package on a clean machine and records the result"},
