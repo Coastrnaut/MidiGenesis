@@ -165,7 +165,11 @@ AiVerbPanel::AiVerbPanel(ws::WorkspaceService& song, std::string branch, QWidget
     connect(proofE_, &ProofEPanel::songChanged, this, &AiVerbPanel::songChanged);
 
     watcher_ = new QFutureWatcher<VerbSendResult>(this);
-    connect(watcher_, &QFutureWatcher<VerbSendResult>::finished, this, [this] { reply(watcher_->result()); });
+    connect(watcher_, &QFutureWatcher<VerbSendResult>::finished, this, [this] {
+        reply(watcher_->result());
+        awaitingReply_ = false;
+        updateHeader();
+    });
     connect(prepare_, &QPushButton::clicked, this, [this] { (void)prepare(); });
     connect(answer_, &QPushButton::clicked, this, [this] { (void)answerQuestion(choices_->currentIndex()); });
     connect(send_, &QPushButton::clicked, this, [this] { (void)confirmSend(); });
@@ -315,7 +319,9 @@ QString AiVerbPanel::statusText() const { return status_->text(); }
 QString AiVerbPanel::answerText() const { return answerLabel_->text(); }
 QStringList AiVerbPanel::barLinks() const { return links_; }
 QString AiVerbPanel::outboundText() const { return outbound_->toPlainText(); }
-bool AiVerbPanel::busy() const { return watcher_ && watcher_->isRunning(); }
+// Busy until the result is handled, not only until the call ends: between the two the request is still set, and a Send
+// would send it a second time.
+bool AiVerbPanel::busy() const { return awaitingReply_; }
 
 QString AiVerbPanel::questionText() const { return question_ ? q(question_->text) : QString(); }
 QStringList AiVerbPanel::questionChoices() const {
@@ -407,6 +413,7 @@ bool AiVerbPanel::answerQuestion(int choice) {
 bool AiVerbPanel::confirmSend() {
     if (!request_ || !transport_ || busy() || check_) return false;
     auto t = transport_;
+    awaitingReply_ = true;
     const v::VerbRequest req = *request_;
     if (song_) t->setProject(song_->info().id.str(), QString());  // MG-3588: consent and records are per project
     setStatus(tr("Sending once to %1...").arg(transport_->label()));
@@ -416,7 +423,7 @@ bool AiVerbPanel::confirmSend() {
 }
 
 void AiVerbPanel::cancel() {
-    if (!busy() || !transport_) return;
+    if (!watcher_->isRunning() || !transport_) return;  // an ended call has nothing left to stop
     transport_->cancel();
     setStatus(tr("Cancelling; nothing will be written or resent."));
 }
@@ -434,14 +441,12 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
         record("cancelled", {});
         request_.reset();
         setStatus(tr("Cancelled. Nothing was written and nothing will be resent."));
-        updateHeader();
         return;
     }
     if (!r.ok) {
         record("refused", r.failureCode);
         request_.reset();
         setStatus(tr("The AI call did not complete (%1): %2. Nothing was written; it is not resent.").arg(q(r.failureCode), q(r.failureText)));
-        updateHeader();
         return;
     }
     const auto& req = *request_;
@@ -450,7 +455,6 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
         record("refused", checked.error().code);
         request_.reset();
         setStatus(tr("The reply was refused (%1): %2. The song is unchanged.").arg(q(checked.error().code), q(checked.error().message)));
-        updateHeader();
         return;
     }
     check_ = std::move(checked).take();
@@ -459,7 +463,6 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
         answerLabel_->setText(tr("The AI declined: %1").arg(q(c.text).toHtmlEscaped()));
         record("declined", {});
         setStatus(tr("The AI declined. Nothing was changed."));
-        updateHeader();
         return;
     }
     if (c.kind == v::ReplyKind::Text) {
@@ -484,7 +487,6 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
         answerLabel_->setText(html.replace('\n', "<br>"));
         record("answered", older ? std::string("ai.verb.older_version") : std::string());
         setStatus(older ? tr("Answered, based on an older version of the song. Nothing was changed.") : tr("Answered. Ask never changes the song."));
-        updateHeader();
         return;
     }
     // an edit result: kept as a candidate before it is shown (MG-3590); create has no base song
@@ -511,7 +513,6 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
                 setStatus(tr("The result could not be kept (%1): %2. The song is unchanged.").arg(q(kept.error().code), q(kept.error().message)));
                 check_.reset();
                 request_.reset();
-                updateHeader();
                 return;
             }
         }
@@ -520,7 +521,6 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
     setStatus(c.canApply() ? tr("Review the result, then Apply or Cancel. The song has not changed.")
                            : tr("The reply could not be read; it cannot be applied."));
     if (!c.canApply()) record("refused", "ai.verb.unreadable");
-    updateHeader();
 }
 
 void AiVerbPanel::openBarLink(const QString& link) {

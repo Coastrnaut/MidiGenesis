@@ -127,6 +127,7 @@ private:
     AiVerbPreview* preview_ = nullptr;
     ProofEPanel* proofE_ = nullptr;
     QFutureWatcher<VerbSendResult>* watcher_ = nullptr;
+    bool awaitingReply_ = false;  // from Send until reply() has handled the result
 };
 
 }  // namespace mg::gui
