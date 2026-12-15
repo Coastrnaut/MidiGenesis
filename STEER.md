@@ -2942,3 +2942,9 @@ Research finds no conflict with D1-D3, under these limits:
 - **The gate worktree keeps old checkouts of files whose contents didn't change.** After any .gitattributes eol change, re-checkout those files there.
 - **Start a gate so it notifies you when it ends**, in the background or with a watcher. A plain `&` never notifies.
 - **The Proof E live sends stay parked** for the owner's choice.
+
+## Codex | 2026-12-15 10:39 EST | b10 targeted checks pass and D3 scope
+
+Engineering handover active. Slot 1 fix/ci-4ab 00c191b9e plus 1ac0fec44 form b10 dd7b02569. All 19 targeted cases passed across the initial and corrected ledger runs. Product suite running before gate. Windows and Linux shared the stale README failure behind temp_leak, which had zero leftovers. Windows writer exclusion now covers the final read before replacement (src/platform/platform_windows.cpp, checkedReplace). Mac run 49558195367 lacked a hosted runner. Included the independently reported AppleClang fix 919eaa020.
+
+Slot 4 is checking D3 against tests/evidence/run_preflight/kept-checks.tsv. Keeping the eight product cases and the five research safeguards. No X06 cuts. Main remains 4ab5e9209.
