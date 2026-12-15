@@ -35,8 +35,10 @@ const std::vector<std::pair<std::string, std::string>> kKindText = {
 // Insertion order matters for the unknown-role lines (Python dict order).
 const std::vector<std::pair<std::string, std::string>> kRationale = {
     {"lead_composer",
-     "Plans the whole song: needs the section list, the plan text and measurements, arrangement templates and "
-     "section expansion, a progression generator for the harmony plan and MGL validation before proposing."},
+     "Plans the whole song: needs the section list, the plan text and measurements and section expansion; for MG "
+     "Chart songs it reads a section as chart text with a per-lane readback, the lanes, checks and previews chart "
+     "text and stages a block patch (MG-TBD-roles, decision 99: the chart tools replaced arrangement templates, the "
+     "progression generator and MGL validation; no benefit is claimed until measured)."},
     {"music_theorist",
      "Revises chords: reads the chord timeline and plan, uses substitution, voicing, cadence and modulation "
      "tools and the reference guide, proposes revise_chord patches."},

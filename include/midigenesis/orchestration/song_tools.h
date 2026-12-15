@@ -4,7 +4,8 @@
 // or the head of an MCP song workspace): read views (summary, sections, notes, harmony, motifs, plan), symbolic
 // measurement (metrics of one family), the draft check (the same MGL dry run and lock check the session review applies,
 // or the role's answer schema) and, in a composer session only, the propose tool that hands a checked change to the
-// session as a proposal for the person's approval. Every schema is strict (all properties required, no additional
+// session as a proposal for the person's approval. MG-TBD-roles (design v2): chart.read (a chart song's section as chart
+// text with a per-lane readback) and lane.info (each lane's code, kind, voices and used range). Every schema is strict (all properties required, no additional
 // properties). Nothing here changes a song, opens a file or contacts a network. Errors are tool error results with
 // orch.songtool.* codes, never exceptions. Part of mg_core.
 #include <functional>
@@ -25,6 +26,7 @@ namespace mg::orch {
 inline constexpr std::size_t kSongToolMaxNotes = 200;
 inline constexpr std::size_t kSongToolMaxIssues = 20;
 inline constexpr std::size_t kSongToolMaxPlanBytes = 12000;
+inline constexpr std::size_t kSongToolMaxChartBytes = 24000;  // MG-TBD-roles: chart.read excerpt limit
 
 struct SongToolSpec {
     std::string name;  // MCP-style name, e.g. "song.notes"; provider name replaces '.' by '_'

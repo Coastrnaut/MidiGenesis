@@ -14,8 +14,9 @@ namespace mg::mcp {
 
 namespace {
 // Candidate-write tools whose result is a candidate on a new draft branch of the bound song workspace (MG-331).
+// MG-TBD-roles: chart.patch stages one kept candidate (MG-3590) of the bound song for the person to apply.
 const std::set<std::string, std::less<>>& proposeAllowList() {
-    static const std::set<std::string, std::less<>> s = {"song.propose"};
+    static const std::set<std::string, std::less<>> s = {"song.propose", "chart.patch"};
     return s;
 }
 // Fields a model must never choose: the bridge binds identity, workspace and target.
@@ -146,7 +147,7 @@ void validateOne(const ToolRegistry& registry, const orch::RoleToolSet& set, std
         const std::string pname = providerToolName(e.tool);
         if (!validProviderName(pname)) add(e.tool, "name", "provider name '" + pname + "' is invalid");
         if (!names.insert(pname).second) add(e.tool, "name", "provider name '" + pname + "' is used twice");
-        auto projected = strictProjection(spec->inputSchema, e.optional);
+        auto projected = roleProjection(*spec, e.optional);
         if (!projected.ok()) {
             add(e.tool, "optional", projected.error().message);
             continue;
@@ -186,7 +187,7 @@ ai::ClientTool registryClientTool(const ToolSpec& spec, const orch::RoleToolEntr
     ai::ClientTool t;
     t.definition.name = providerToolName(e.tool);
     t.definition.description = spec.description;
-    t.definition.inputSchema = strictProjection(spec.inputSchema, e.optional).value();
+    t.definition.inputSchema = roleProjection(spec, e.optional).value();
     t.definition.strict = true;
     return t;
 }
@@ -211,8 +212,10 @@ std::string_view toolAdmissionName(ToolAdmission a) {
 ToolAdmission classifyTool(const ToolSpec& spec) {
     if (containsForbiddenToken(spec.name)) return ToolAdmission::Inadmissible;
     // Tools of the stdio file workspace (projects opened from disk roots) are not for in-app tasks.
-    for (const char* f : {"session_id", "project_id"})
+    for (const char* f : {"session_id", "project_id"}) {
+        if (std::string_view(f) == "project_id" && isSongBoundTool(spec.name)) continue;  // MG-TBD-roles: the bridge binds it
         if (requiresField(spec.inputSchema, f) || spec.inputSchema["properties"].contains(f)) return ToolAdmission::Inadmissible;
+    }
     std::set<std::string> caps(spec.capabilities.begin(), spec.capabilities.end());
     switch (spec.sideEffect) {
         case SideEffect::ReadOnly: {
@@ -222,7 +225,10 @@ ToolAdmission classifyTool(const ToolSpec& spec) {
             return caps.count("score.read") ? ToolAdmission::Read : ToolAdmission::Analyze;
         }
         case SideEffect::CandidateWrite:
-            if (caps == std::set<std::string>{"candidate.write"} && proposeAllowList().count(spec.name)) return ToolAdmission::Propose;
+            // chart.patch also reads the score it patches (MG-TBD-roles); no other capability is admitted.
+            if (proposeAllowList().count(spec.name) && caps.count("candidate.write") &&
+                std::all_of(caps.begin(), caps.end(), [](const std::string& c) { return c == "candidate.write" || c == "score.read"; }))
+                return ToolAdmission::Propose;
             return ToolAdmission::Inadmissible;
         case SideEffect::ProjectMutation:
         case SideEffect::Export:
@@ -248,6 +254,25 @@ Result<Json> strictProjection(const Json& inputSchema, const std::vector<std::st
     Json top = projectNode(inputSchema);
     for (const auto& o : optional) top["properties"][o] = projectNode(inputSchema["properties"][o]);
     return top;
+}
+
+bool isSongBoundTool(std::string_view name) {
+    for (const char* t : kSongBoundTools)
+        if (name == t) return true;
+    return false;
+}
+
+Result<Json> roleProjection(const ToolSpec& spec, const std::vector<std::string>& optional) {
+    if (!isSongBoundTool(spec.name)) return strictProjection(spec.inputSchema, optional);
+    for (const auto& o : optional)
+        if (o == "project_id") return Result<Json>::fail("mcp.roletools.optional", "'project_id' is bound by the bridge");
+    Json schema = spec.inputSchema;  // the same schema without project_id, which the bridge fills in
+    if (schema["properties"].contains("project_id")) schema["properties"].mutObject().erase("project_id");
+    Json req = Json::array();
+    for (const auto& r : spec.inputSchema["required"].asArray())
+        if (r.asString() != "project_id") req.push(r);
+    schema["required"] = req;
+    return strictProjection(schema, optional);
 }
 
 std::vector<RoleToolIssue> validateRoleToolSets(const ToolRegistry& registry, const std::vector<orch::RoleToolSet>& sets) {
@@ -327,6 +352,13 @@ Result<std::vector<ai::ClientTool>> buildRoleClientTools(const ToolRegistry& reg
             // MG-1227: only the offered optional parameters reach the registry (a withheld parameter is dropped even if a
             // loop without schema checks passed it through).
             Json input = offeredInput;
+            if (isSongBoundTool(name)) {  // MG-TBD-roles: the bound song workspace, never the model's choice
+                auto bound = song.snapshot("main");
+                if (!bound.ok()) return {false, bound.error().code + ": " + bound.error().message};
+                JsonObject copy = offeredInput.isObject() ? offeredInput.asObject() : JsonObject{};
+                copy["project_id"] = Json(bound.value().workspace.str());
+                input = Json(std::move(copy));
+            }
             if (offeredInput.isObject())
                 for (const auto& [tool, param] : orch::kNoteEventParams)
                     if (name == tool && offeredInput.contains(param) &&
@@ -343,7 +375,12 @@ Result<std::vector<ai::ClientTool>> buildRoleClientTools(const ToolRegistry& reg
                 run.mainChanged = true;
                 return {false, "mcp.roletools.main_changed: the main branch changed during this run"};
             }
-            if (propose && !out->isError) {
+            if (propose && !out->isError && name == "chart.patch") {
+                // A staged chart patch is one kept candidate on main (MG-3590); a refused patch is a result, not a proposal.
+                const Json& s = out->structured;
+                if (s["verdict"].asString() == "staged")
+                    run.proposals.push_back({name, std::string(), "main", s["candidate"].asString(), input["base_revision"].asString()});
+            } else if (propose && !out->isError) {
                 const Json& s = out->structured;
                 run.proposals.push_back({name, s["candidate_revision"].asString(), s["candidate_branch"].asString(), s["candidate_hash"].asString(),
                                          s["base_revision"].asString()});
@@ -370,7 +407,7 @@ orch::RegistryToolResolver registryToolResolver(const ToolRegistry& registry) {
         const ToolAdmission a = classifyTool(*spec);
         // Session binding: material and catalog tools only (no song workspace, no propose through the registry).
         if (a != ToolAdmission::Analyze || e.cls != orch::ToolClass::Analyze) return std::nullopt;
-        if (!strictProjection(spec->inputSchema, e.optional).ok()) return std::nullopt;
+        if (isSongBoundTool(e.tool) || !roleProjection(*spec, e.optional).ok()) return std::nullopt;  // bound tools need the workspace
         ai::ClientTool t = registryClientTool(*spec, e);
         const std::string name = e.tool;
         t.handler = [&registry, name](const Json& input) -> ai::ToolOutcome {
