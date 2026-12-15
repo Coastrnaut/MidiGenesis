@@ -25,6 +25,7 @@ Open View > Panels > Composer session (the "AI composer" panel) and choose its "
    appears first when the sentence is unclear: pick a choice and press "Answer".
 2. Press "Send". The "Send to Claude Code (subscription)" window shows the exact text (size, SHA-256), model, version
    and "Proof D sends left: N". Nothing is sent yet.
+   Track names are sent as they are on this route (not aliased); the window shows them, so check them before Send.
 3. Usage readings: in a terminal run `claude` and type `/usage`; it shows the current session (five-hour) and the
    weekly percentage. Type both into "Five-hour usage:" and "Weekly usage:", press "Use these readings", then "Send".
    A reading is valid for 10 minutes and never after a send: enter fresh readings before every send.
