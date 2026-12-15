@@ -25,6 +25,7 @@
 #include <tuple>
 #include <vector>
 
+#include "midigenesis/ai/structured.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/mcp/tool_registry.h"
@@ -521,6 +522,13 @@ int caseMcp(const fs::path& fix) {
             CK(viaMcp.dump() == checkJson(checkChart(t, d)).dump());
             ++compared;
         }
+    }
+    {  // the input schema fits the providers' strict subset, so a role can bind it later (Codex 17:18 EST)
+        const mcp::ToolRegistry reg = mcp::builtinRegistry();
+        const mcp::ToolSpec* spec = reg.find("chart.check");
+        CK(spec && spec->sideEffect == mcp::SideEffect::ReadOnly);
+        const auto rep = ai::checkProviderSchema(spec->inputSchema);
+        CK(rep.ok);
     }
     bool err = false;
     callTool(funk, "jazz", &err);
