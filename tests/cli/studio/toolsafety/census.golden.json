@@ -750,7 +750,7 @@
    ],
    "class": "read_only",
    "closed": true,
-   "description_sha256": "094436591e5e783f371449982a6c3b2b83660dc94333bc1b5519c3b002975792",
+   "description_sha256": "2c3fa2b9ff9ae0b9c2ff13cddf6baad39700e17d0103dddba9627729ac9b597f",
    "grant": "",
    "hosts": [
     "midigenesis_mcp",
