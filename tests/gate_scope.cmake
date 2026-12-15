@@ -15,8 +15,8 @@
 # Lookup order: the gate lists, then history, then full. governance.* and docs.* names are exact names only, so every
 # new one needs an explicit decision; other tests use plain names and plain prefixes (no patterns).
 # Script mode: cmake -DNAMES=<file> -P tests/gate_scope.cmake prints `<gate|history|full|unlisted>\t<name>` per line.
-# Unconditional, so script mode has the 3.25 policies before its first if(); tests/tiers.cmake includes this file
-# without NO_POLICY_SCOPE, so the call sets nothing outside it (and 3.25 is the project's own minimum).
+# cmake_minimum_required comes first and unconditionally: in script mode it sets the policies before any if(); when
+# include()d it repeats the top-level minimum (3.25), so the including scope's policies stay the same.
 cmake_minimum_required(VERSION 3.25)
 include_guard(GLOBAL)
 
@@ -130,7 +130,8 @@ set(MG_GATE_FULL_TESTS
 
 # --- gate: governance.* and docs.* product guards (exact names; every other governance/docs name is refused) ---
 set(MG_GATE_GOVERNANCE
-    accessibility_claims accessibility_claims_negative accessibility_review accessibility_review_negative
+    accessibility_claims accessibility_claims_negative accessibility_review accessibility_review_negative frozen_files
+    frozen_files_selftest
     architecture architecture_negative cli_auth cli_auth_selftest edit_paths edit_paths_negative
     evaluation_protocol evaluation_protocol_negative generated_staleness_labels handoff handoff_negative
     ia_catalogue ia_catalogue_negative keyboard_journey keyboard_journey_negative msvc_flags_guard

@@ -29,6 +29,7 @@ struct Placed {  // [lane, tick, length, pitches, vel, voice, marks] of the buil
     int vel = 0;
     std::string marks;
     std::string eventId, useId;
+    NoteTrace trace;  // MG-3595: key without the part
 };
 
 struct Gesture {
@@ -129,9 +130,13 @@ private:
     void note(int li, double t, double steps, const std::vector<int>& ps, int vel, const Placed& src) {
         BuiltLane& l = song_.lanes[static_cast<std::size_t>(li)];
         const int dt = l.info.loose ? randint(-l.info.loose, l.info.loose) : 0;
-        for (int p : ps) {
+        for (std::size_t pi = 0; pi < ps.size(); ++pi) {
+            const int p = ps[pi];
             const int v = clampInt(vel + (l.info.spread ? randint(-l.info.spread, l.info.spread) : 0), 1, 127);
-            l.notes.push_back({std::max(0, pyInt(t + dt)), std::max(20, pyInt(steps * kStep)), p, v, src.eventId, src.useId});
+            NoteTrace tr = src.trace;
+            tr.part = static_cast<int>(pi);
+            tr.key += "/p" + std::to_string(pi);
+            l.notes.push_back({std::max(0, pyInt(t + dt)), std::max(20, pyInt(steps * kStep)), p, v, src.eventId, src.useId, std::move(tr)});
         }
     }
     void cc(int li, double t, int number, double value) {
@@ -251,17 +256,19 @@ void Builder::doSection(std::size_t si, std::set<std::string>& used) {
         const int total = p.bars * size;
         struct Span3 {
             int t, b;
+            int rep;  // MG-3595: the pattern pass inside the placement
         };
         std::vector<Span3> spans;
         if (u.loop) {
             const auto reps = py::floorDivInt(E(u.b) - S(u.a), static_cast<std::int64_t>(total) * kStep);
             for (std::int64_t k = 0; k < reps + 1; ++k)
                 for (int b = 0; b < p.bars; ++b)
-                    spans.push_back({static_cast<int>(S(u.a) + k * total * kStep) + b * size * kStep, b});
+                    spans.push_back({static_cast<int>(S(u.a) + k * total * kStep) + b * size * kStep, b, static_cast<int>(k)});
         } else {
             for (int i = u.a; i <= u.b; ++i) {
                 if (u.once && i - u.a + u.start >= p.bars) continue;
-                spans.push_back({S(i), static_cast<int>(((i - u.a + u.start) % p.bars + p.bars) % p.bars)});
+                spans.push_back({S(i), static_cast<int>(((i - u.a + u.start) % p.bars + p.bars) % p.bars),
+                                 static_cast<int>(py::floorDivInt(i - u.a + u.start, p.bars))});
             }
             bool narrower = false;
             for (int i = u.a; i <= u.b; ++i)
@@ -296,20 +303,32 @@ void Builder::doSection(std::size_t si, std::set<std::string>& used) {
                     for (int& x : ps) x += u.up;
                 if (std::any_of(ps.begin(), ps.end(), [](int x) { return x < 0 || x > 127; })) continue;
                 const int v = clampInt(pyInt((e.vel + u.vel) * f), 1, 127);
+                NoteTrace tr;
+                tr.event = e.id;
+                tr.placement = u.id;
+                tr.repeat = sp.rep;
+                tr.key = e.id + "@" + u.id + "/r" + std::to_string(sp.rep);
+                const auto voiced = [&tr](std::size_t j) {
+                    NoteTrace t = tr;
+                    t.key += ".v" + std::to_string(j);
+                    return t;
+                };
                 if (p.kind == "anvil") {
+                    std::size_t j = 0;
                     for (const auto& layer : anvilLayers(e.voice))
-                        placed.push_back({layer.lane, at, static_cast<double>(layer.length), {layer.pitch}, pyInt(layer.vel * v / 100.0), "", e.id, u.id});
+                        placed.push_back({layer.lane, at, static_cast<double>(layer.length), {layer.pitch}, pyInt(layer.vel * v / 100.0), "", e.id, u.id, voiced(j++)});
                 } else if (p.kind == "drums") {
-                    for (int q : ps) {
+                    for (std::size_t j = 0; j < ps.size(); ++j) {
+                        const int q = ps[j];
                         std::string ln = p.part;
                         if (p.part == "KIT") {
                             ln = info_.drumLaneOfPitch(q);
                             if (ln.empty()) py::raise("UnknownDrum", "pitch " + std::to_string(q) + " in KIT pattern " + p.name + " is no drum");
                         }
-                        placed.push_back({ln, at, e.length, {q}, v, "", e.id, u.id});
+                        placed.push_back({ln, at, e.length, {q}, v, "", e.id, u.id, voiced(j)});
                     }
                 } else {
-                    placed.push_back({p.part, at, e.length, ps, v, e.marks, e.id, u.id});
+                    placed.push_back({p.part, at, e.length, ps, v, e.marks, e.id, u.id, tr});
                 }
             }
             for (const auto& c : p.controls)
@@ -331,12 +350,17 @@ void Builder::doSection(std::size_t si, std::set<std::string>& used) {
         int a, b;
         const Derive* d;
         bool go;
+        std::string label;  // MG-3595 derivation: "s<section>.d<line>" or "L<layer>"
     };
     std::vector<Job> jobs;
-    for (const auto& dv : sec.derived) jobs.push_back({dv.a, dv.b, &dv.derive, true});
-    for (const auto& l : d_.layers)
+    for (std::size_t j = 0; j < sec.derived.size(); ++j)
+        jobs.push_back({sec.derived[j].a, sec.derived[j].b, &sec.derived[j].derive, true, "s" + std::to_string(si) + ".d" + std::to_string(j)});
+    for (std::size_t j = 0; j < d_.layers.size(); ++j) {
+        const auto& l = d_.layers[j];
         if (!l.sections || std::find(l.sections->begin(), l.sections->end(), sec.name) != l.sections->end())
-            jobs.push_back({0, sec.bars - 1, &l.derive, !own.count(l.derive.to)});
+            jobs.push_back({0, sec.bars - 1, &l.derive, !own.count(l.derive.to), "L" + std::to_string(j)});
+    }
+    std::map<std::string, int> children;  // MG-3595: children made so far per parent key in this section
     for (const auto& job : jobs) {
         if (!job.go) continue;
         const Derive& o = *job.d;
@@ -355,8 +379,14 @@ void Builder::doSection(std::size_t si, std::set<std::string>& used) {
                 for (int& q : ps) q += 12 * std::max<int>(0, static_cast<int>(-py::floorDivInt(-(23 - q), 12)));
             }
             const double at = x.at + o.get("later", 0) * kStep;
-            if (at < E(job.b) - 1 && std::all_of(ps.begin(), ps.end(), [](int q) { return 0 <= q && q <= 127; }))
-                placed.push_back({o.to, at, o.has("len") ? o.get("len", 0) : x.length, ps, clampInt(pyInt(x.vel + o.get("vel", 0)), 1, 127), x.marks, "", ""});
+            if (at < E(job.b) - 1 && std::all_of(ps.begin(), ps.end(), [](int q) { return 0 <= q && q <= 127; })) {
+                NoteTrace tr = x.trace;
+                tr.parent = x.trace.key;
+                tr.derivation = job.label;
+                tr.child = children[x.trace.key]++;
+                tr.key = x.trace.key + ">" + job.label + ".c" + std::to_string(tr.child);
+                placed.push_back({o.to, at, o.has("len") ? o.get("len", 0) : x.length, ps, clampInt(pyInt(x.vel + o.get("vel", 0)), 1, 127), x.marks, "", "", std::move(tr)});
+            }
         }
     }
     // mutes

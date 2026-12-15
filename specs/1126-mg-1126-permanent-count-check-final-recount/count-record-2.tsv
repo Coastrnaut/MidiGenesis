@@ -9,8 +9,6 @@ README.md	engineering	instructions
 docs/README.md	engineering	public page
 docs/architecture/README.md	engineering	public page
 docs/cli/README.md	engineering	public page
-docs/cli/provider-state.md	engineering	public page
-docs/glossary.md	engineering	public page
 docs/guides/ai-composer.md	engineering	public page
 docs/guides/build.md	engineering	public page
 docs/guides/engines.md	engineering	public page
@@ -38,10 +36,14 @@ docs/lab/engineering/backlog.md	engineering	engineering page
 docs/lab/engineering/backlog/README.md	engineering	engineering page
 docs/lab/engineering/backlog/plan.md	engineering	engineering page
 docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md	engineering	engineering page
+docs/lab/engineering/fast-gate-claude-md-draft.md
+docs/lab/engineering/fast-gate-plan.md
+docs/lab/engineering/fast-gate-scope.md
 docs/lab/engineering/licenses-review/packaging-review.md	engineering	engineering page
 docs/lab/engineering/licenses-review/review-register.md	engineering	engineering page
 docs/lab/engineering/metrics-studies/studies.md	engineering	engineering page
 docs/lab/engineering/process/regression-and-ci.md	engineering	engineering page
+docs/lab/engineering/proof-d-how-to-test.md
 docs/lab/engineering/protocol/protocol.md	engineering	engineering page
 docs/lab/engineering/release/final-reconciliation.md	engineering	engineering page
 docs/lab/engineering/release/offline-regression.md	engineering	engineering page
@@ -340,36 +342,6 @@ docs/lab/process/scripts-consolidation-plan.md	research	lab page
 docs/lab/process/speckit.md	research	lab page
 docs/lab/process/stale-script-refs-rp181.md	research	lab page
 docs/lab/production-strategy.md	research	lab page
-docs/lab/reference/README.md	research	lab page
-docs/lab/reference/architecture/decisions.md	research	lab page
-docs/lab/reference/cli/cookbook-experiments.md	research	lab page
-docs/lab/reference/cli/studio-cli.md	research	lab page
-docs/lab/reference/evolution/mutation-catalog.md	research	lab page
-docs/lab/reference/guides/ai-composer.md	research	lab page
-docs/lab/reference/guides/build.md	research	lab page
-docs/lab/reference/guides/campaigns.md	research	lab page
-docs/lab/reference/guides/daw-compatibility.md	research	lab page
-docs/lab/reference/guides/developer-architecture.md	research	lab page
-docs/lab/reference/guides/engines.md	research	lab page
-docs/lab/reference/guides/privacy-security.md	research	lab page
-docs/lab/reference/guides/professional.md	research	lab page
-docs/lab/reference/guides/prompt-aliases.md	research	lab page
-docs/lab/reference/guides/provider-operations.md	research	lab page
-docs/lab/reference/guides/provider-privacy-notice.md	research	lab page
-docs/lab/reference/guides/quickstart.md	research	lab page
-docs/lab/reference/guides/song-and-album.md	research	lab page
-docs/lab/reference/guides/troubleshooting.md	research	lab page
-docs/lab/reference/guides/tutorial.md	research	lab page
-docs/lab/reference/guides/visual-bridge.md	research	lab page
-docs/lab/reference/guides/workspace-cli.md	research	lab page
-docs/lab/reference/guides/workspace-format.md	research	lab page
-docs/lab/reference/mcp/host-configuration.md	research	lab page
-docs/lab/reference/mcp/protocol.md	research	lab page
-docs/lab/reference/metrics/README.md	research	lab page
-docs/lab/reference/mgl/README.md	research	lab page
-docs/lab/reference/mgl/grammar.md	research	lab page
-docs/lab/reference/production/lane-layouts.md	research	lab page
-docs/lab/reference/samples/README.md	research	lab page
 docs/lab/research-review-audit/agents-1210/a5-r8-stats-rulings-draft.md	research	lab page
 docs/lab/research-review-audit/agents-1210b/b14-study400-brief-set-protocol.md	research	lab page
 docs/lab/research-review-audit/agents-1210b/b63-e31-round8-proposals.md	research	lab page
@@ -433,7 +405,6 @@ docs/mcp/README.md	engineering	public page
 docs/mgl/README.md	engineering	public page
 docs/mgl/grammar.md	engineering	public page
 docs/mgl/grammar/versioning.md	engineering	public page
-docs/samples/README.md	engineering	public page
 examples/README.md	engineering	tool note
 scripts/README.md	engineering	tool note
 scripts/experiments/README.md	engineering	tool note

@@ -1040,3 +1040,12 @@ add_test(NAME governance.r8_oracle_contamination COMMAND ${CMAKE_COMMAND} "-DROO
     -P "${PROJECT_SOURCE_DIR}/tests/governance/repo_structure/oracle_contamination.cmake")
 set_tests_properties(governance.r8_oracle_contamination PROPERTIES LABELS governance TIMEOUT 300
     PASS_REGULAR_EXPRESSION "r8_oracle_contamination: OK files=[1-9][0-9]* exceptions=[0-9]+")
+# Frozen files (tests/governance/frozen/frozen-paths.tsv: research's T4 frozen records and results/validity/index.json at
+# its current main bytes) keep their pinned bytes (CRLF read as LF); the selftest plants a changed copy, a refused write and
+# checks that no generator names a frozen path (cmake/frozen_paths.cmake).
+add_test(NAME governance.frozen_files COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}" -DMODE=check
+    -P "${PROJECT_SOURCE_DIR}/cmake/frozen_paths.cmake")
+add_test(NAME governance.frozen_files_selftest COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}" -DMODE=selftest
+    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/frozen_files_selftest" -P "${PROJECT_SOURCE_DIR}/cmake/frozen_paths.cmake")
+# Both pass on the script's exit code (a FATAL_ERROR on any defect).
+set_tests_properties(governance.frozen_files governance.frozen_files_selftest PROPERTIES LABELS governance TIMEOUT 120)

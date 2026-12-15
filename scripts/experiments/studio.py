@@ -899,6 +899,11 @@ class api:
         return client.call("budget show", *words, **given(locals()))
 
     @staticmethod
+    def chart_analyze(client, *words, dialect: str = None, loop_bars: int = None, references: str = None,
+                      weights: str = None, **host) -> Result:
+        return client.call("chart analyze", *words, **given(locals()))
+
+    @staticmethod
     def chart_check(client, *words, dialect: str = None, lanes: str = None, layout: str = None, **host) -> Result:
         return client.call("chart check", *words, **given(locals()))
 
@@ -915,12 +920,24 @@ class api:
         return client.call("chart format", *words, **given(locals()))
 
     @staticmethod
+    def chart_from_score(client, *words, branch: str = None, revision: str = None, **host) -> Result:
+        return client.call("chart from-score", *words, **given(locals()))
+
+    @staticmethod
     def chart_manifest(client, *words, out: str = None, overwrite: bool = None, status: str = None, **host) -> Result:
         return client.call("chart manifest", *words, **given(locals()))
 
     @staticmethod
     def chart_parity(client, *words, out: str = None, overwrite: bool = None, **host) -> Result:
         return client.call("chart parity", *words, **given(locals()))
+
+    @staticmethod
+    def chart_patch(client, *words, branch: str = None, patch: str = None, **host) -> Result:
+        return client.call("chart patch", *words, **given(locals()))
+
+    @staticmethod
+    def chart_repair(client, *words, branch: str = None, replies: str = None, **host) -> Result:
+        return client.call("chart repair", *words, **given(locals()))
 
     @staticmethod
     def consent_record(client, *words, i_agree: bool = None, scope: str = None, **host) -> Result:

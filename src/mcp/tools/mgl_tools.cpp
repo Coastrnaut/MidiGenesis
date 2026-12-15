@@ -12,6 +12,7 @@
 #include "tool_support.h"
 #include "midigenesis/mgl/chart_check.h"
 #include "midigenesis/mgl/chart_format.h"
+#include "midigenesis/analysis/chart_analysis.h"
 #include "midigenesis/mgl/diagnostic.h"
 #include "midigenesis/mgl/diagnostic_registry.h"
 #include "midigenesis/mgl/editor.h"
@@ -24,7 +25,10 @@
 #include "midigenesis/mgl/register_plan.h"
 #include "midigenesis/mgl/replay.h"
 #include "midigenesis/mgl/semantic.h"
+#include "midigenesis/orchestration/candidate_flow.h"
+#include "midigenesis/orchestration/chart_patch.h"
 #include "midigenesis/workspace/chart_project.h"
+#include "midigenesis/workspace/chart_refresh.h"
 #include "midigenesis/workspace/service.h"
 
 namespace mg::mcp {
@@ -475,6 +479,96 @@ Json chartFormatOutputSchema() {
         "refusals":{"type":"array","items":{"type":"string"}}}})js").value();
 }
 
+// MG-3595 (design v2 F8 minimum): chart.from_score returns ws::chartproj::refreshJson of the bound song workspace's
+// main head, the same object as `studio chart from-score`. Read only; the project is the bound workspace id only.
+ToolOutcome runChartFromScore(const Json& args, ToolContext& ctx) {
+    if (!args.contains("project_id") || !args["project_id"].isString()) return errorOutcome("chart.from_score.input: give project_id", "/project_id");
+    if (!ctx.songWorkspace) return errorOutcome("mcp.song.unavailable: no song workspace is bound to this server", "/project_id");
+    auto snap = ctx.songWorkspace->snapshot("main");
+    if (!snap.ok()) return errorOutcome(snap.error().code + ": " + snap.error().message, "/project_id");
+    if (snap.value().workspace.str() != args["project_id"].asString())
+        return errorOutcome("chart.from_score.unknown_project: unknown project id; read it with song.info", "/project_id");
+    auto r = ws::chartproj::refreshFromScore(snap.value().envelope.score, snap.value().revision.id.str());
+    if (!r.ok()) return errorOutcome(r.error().code + ": " + r.error().message, "");
+    ToolOutcome o;
+    o.structured = ws::chartproj::refreshJson(r.value());
+    return o;
+}
+
+Json chartFromScoreInputSchema() {
+    return Json::parse(R"js({"type":"object","additionalProperties":false,"required":["project_id"],"properties":{
+        "project_id":{"type":"string","minLength":1,"maxLength":128,"description":"the bound song workspace id (song.info); its main head is refreshed"}}})js").value();
+}
+
+Json chartFromScoreOutputSchema() {
+    return Json::parse(R"js({"type":"object","additionalProperties":false,
+        "required":["schema","verdict","dialect","timing","writer","source_sha256","text","reproduces","refusals","diagnostics","locks","other_changes","counts"],"properties":{
+        "schema":{"type":"string","enum":["mg.chart.refresh/1"]},
+        "verdict":{"type":"string","enum":["unchanged","delta","refused"],"description":"unchanged: the score is the chart's expansion; delta: the chart plus an exact event delta; refused: see refusals and mismatch"},
+        "revision":{"type":"string","description":"the version read (omitted when none)"},"dialect":{"type":"string"},"timing":{"type":"string"},"writer":{"type":"string"},
+        "source_sha256":{"type":"string"},
+        "text":{"type":"string","description":"the kept MG Chart source, byte for byte"},
+        "delta":{"type":"object","description":"present only when verdict is delta; mg.chart.delta/1: source_sha256, timing, notes (kind insert, delete or replace; lane, lane_name, id, old, new; trace and fan_out for delete and replace) and controls (kind, lane, lane_name, at, old, new)"},
+        "reproduces":{"type":"boolean","description":"the delta applied to the chart's expansion gives the current score"},
+        "refusals":{"type":"array","items":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"}}}},
+        "mismatch":{"type":"string","description":"the first difference a delta cannot carry (refused only)"},
+        "diagnostics":{"type":"array","items":{"type":"object","description":"chart.check findings of the source"}},
+        "locks":{"type":"object","description":"locked_lanes, locked_notes and changed lock flags (reported, never refused)"},
+        "other_changes":{"type":"array","items":{"type":"string"}},
+        "counts":{"type":"object","description":"base_notes, current_notes, traced, trace_collisions"}}})js").value();
+}
+
+// MG-3596 (design v2 F3): chart.patch stages one PAT or SECTION block patch of the bound song's kept MG Chart source
+// (main branch) as a kept candidate with source ai_verb; never applies, never a path. The same object as `studio chart
+// patch` (mg.chart.patch/1).
+ToolOutcome runChartPatch(const Json& args, ToolContext& ctx) {
+    if (!ctx.songWorkspace) return errorOutcome("mcp.song.unavailable: no song workspace is bound to this server", "/project_id");
+    auto snap = ctx.songWorkspace->snapshot("main");
+    if (!snap.ok()) return errorOutcome(snap.error().code + ": " + snap.error().message, "/project_id");
+    if (snap.value().workspace.str() != args["project_id"].asString())
+        return errorOutcome("chart.patch.unknown_project: unknown project id; read it with song.info", "/project_id");
+    Json req = args;
+    req.mutObject().erase("project_id");
+    auto patch = orch::chartpatch::patchFromJson(req);
+    if (!patch.ok()) return errorOutcome(patch.error().code + ": " + patch.error().message, "");
+    auto flow = orch::CandidateFlow::open(*ctx.songWorkspace, "main");
+    if (!flow.ok()) return errorOutcome(flow.error().code + ": " + flow.error().message, "");
+    auto f = std::move(flow).take();
+    ToolOutcome o;
+    o.structured = orch::chartpatch::toJson(orch::chartpatch::stagePatch(*ctx.songWorkspace, f, patch.value(), orch::CandidateSource::AiVerb));
+    return o;
+}
+
+Json chartPatchInputSchema() {
+    return Json::parse(R"js({"type":"object","additionalProperties":false,
+        "required":["project_id","base_revision","source_sha256","block","old_block_sha256","new_block","scope","fields"],"properties":{
+        "project_id":{"type":"string","minLength":1,"maxLength":128,"description":"the bound song workspace id (song.info); the patch is staged on its main branch"},
+        "base_revision":{"type":"string","minLength":1,"maxLength":128,"description":"the head revision the patch was made on"},
+        "source_sha256":{"type":"string","minLength":64,"maxLength":64,"description":"SHA-256 of the kept chart source"},
+        "block":{"type":"object","additionalProperties":false,"required":["kind","name"],"properties":{
+            "kind":{"type":"string","enum":["PAT","SECTION"],"maxLength":7},"name":{"type":"string","minLength":1,"maxLength":200}}},
+        "old_block_sha256":{"type":"string","minLength":64,"maxLength":64,"description":"SHA-256 of the block as it is"},
+        "new_block":{"type":"string","minLength":1,"maxLength":65536,"description":"the whole new block, its PAT or SECTION line included"},
+        "scope":{"type":"object","additionalProperties":false,"required":["lanes","begin","end"],"properties":{
+            "lanes":{"type":"array","minItems":1,"maxItems":64,"items":{"type":"integer","minimum":1,"maximum":2147483647},"description":"stable lane (track) ids"},
+            "begin":{"type":"integer","minimum":0,"maximum":2147483646},"end":{"type":"integer","minimum":1,"maximum":2147483647,"description":"half-open tick range [begin, end)"},
+            "placement":{"type":"string","minLength":1,"maxLength":64,"description":"a pattern use s<i>.l<j>.p<k>, with iteration"},
+            "iteration":{"type":"integer","minimum":0,"maximum":100000,"description":"the pass of the placement, from 0"}}},
+        "fields":{"type":"array","minItems":1,"maxItems":7,"items":{"type":"string","enum":["pitch","start","length","velocity","articulation","notes","controls"],"maxLength":12}}}})js").value();
+}
+
+Json chartPatchOutputSchema() {
+    return Json::parse(R"js({"type":"object","additionalProperties":false,
+        "required":["schema","verdict","refusals","candidate","block","scope","check","changes","preview"],"properties":{
+        "schema":{"type":"string","enum":["mg.chart.patch/1"]},
+        "verdict":{"type":"string","enum":["staged","refused"],"description":"staged: one kept candidate for the person to apply"},
+        "refusals":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["code","message"],"properties":{
+            "code":{"type":"string"},"message":{"type":"string"}}}},
+        "candidate":{"type":"string","description":"the kept candidate id; empty when refused"},
+        "block":{"type":"array","items":{"type":"object"}},
+        "scope":{"type":"object"},"check":{"type":"object"},"changes":{"type":"object"},"preview":{"type":"object"}}})js").value();
+}
+
 }  // namespace
 
 void registerMglTools(ToolRegistry& r) {
@@ -597,6 +691,67 @@ void registerMglTools(ToolRegistry& r) {
     fp.sideEffect = SideEffect::ReadOnly;
     fp.handler = runChartFormatPreview;
     addBuiltin(r, std::move(fp));
+    ToolSpec inspect;
+    inspect.name = "chart.analyze";
+    inspect.title = "Analyze MG Chart text";
+    inspect.description = "Reports score observations, lead lanes, sections and a named weighted composite. "
+                          "Optional references are supplied inline. No file access or edits. Unknown values are explicit.";
+    inspect.inputSchema = Json::parse(R"js({"type":"object","additionalProperties":false,"required":["source","dialect","weights"],
+      "properties":{"source":{"type":"string","minLength":1,"maxLength":262144,"description":"MG Chart text"},
+      "dialect":{"type":"string","enum":["industrial","funk"],"maxLength":10,"description":"chart dialect"},
+      "weights":{"type":"string","minLength":1,"maxLength":128,"description":"explicit composite profile"},
+      "loop_bars":{"type":"integer","minimum":1,"maximum":4096,"description":"declared harmony loop in bars"},
+      "references":{"type":"array","maxItems":8,"description":"chosen comparison charts",
+      "items":{"type":"object","additionalProperties":false,"required":["id","source","dialect","provenance"],"properties":{
+      "id":{"type":"string","minLength":1,"maxLength":80},"source":{"type":"string","minLength":1,"maxLength":262144},
+      "dialect":{"type":"string","enum":["industrial","funk"],"maxLength":10},
+      "provenance":{"type":"string","minLength":1,"maxLength":128,"description":"original or approved: with a reason"}}}}}})js").value();
+    inspect.outputSchema = chart::analysisOutputSchema();
+    inspect.capabilities = {"mgl.read"};
+    inspect.sideEffect = SideEffect::ReadOnly;
+    inspect.handler = [](const Json& args, ToolContext&) {
+        const auto dialect = chart::dialectFromName(args["dialect"].asString());
+        if (!dialect) return errorOutcome("chart.analysis.dialect: unknown dialect", "/dialect");
+        auto result = chart::analyzeChart(args["source"].asString(), *dialect, args);
+        if (!result.ok()) return errorOutcome(result.error().code + ": " + result.error().message, "/");
+        ToolOutcome out;
+        out.structured = std::move(result).take();
+        return out;
+    };
+    addBuiltin(r, std::move(inspect));
+
+    ToolSpec fs;  // MG-3595 (design v2 F8 minimum)
+    fs.name = "chart.from_score";
+    fs.title = "MG Chart of the current score";
+    fs.description = "Gives the MG Chart view of the bound song's current score (project_id from song.info). An unedited "
+                     "chart song returns its saved chart text byte for byte. After edits to notes or controllers it returns the "
+                     "same text plus an exact event delta (insert, delete, replace), bound to the source SHA-256 and the "
+                     "expansion's note ids, with each touched note's trace (source event, placement, repeat, derived parent) "
+                     "and fan-out; the delta is proved to reproduce the score. Other edits (tempo, metre, sections, lanes, key, "
+                     "chords) are refused with the first mismatch named; nothing is flattened. The same result as `studio chart "
+                     "from-score`; reads no files and changes nothing.";
+    fs.inputSchema = chartFromScoreInputSchema();
+    fs.outputSchema = chartFromScoreOutputSchema();
+    fs.capabilities = {"mgl.read"};
+    fs.sideEffect = SideEffect::ReadOnly;
+    fs.handler = runChartFromScore;
+    addBuiltin(r, std::move(fs));
+
+    ToolSpec cp;  // MG-3596 (design v2 F3)
+    cp.name = "chart.patch";
+    cp.title = "Stage a patch of one MG Chart block";
+    cp.description = "Stages a patch of one PAT or SECTION block of the bound song's kept MG Chart source as a kept candidate on "
+                     "main for the person to apply. The patch names its base revision, the source and old block SHA-256, the "
+                     "lanes and tick range it may change (optionally one pass of a pattern use) and the note fields it may "
+                     "change. Refused, with nothing kept, for a moved base, a changed block, new chart.check errors, any effect "
+                     "outside the scope or of a field not listed, a no-op or a lock. Never applies. The same result as `studio "
+                     "chart patch`.";
+    cp.inputSchema = chartPatchInputSchema();
+    cp.outputSchema = chartPatchOutputSchema();
+    cp.capabilities = {"candidate.write", "score.read"};
+    cp.sideEffect = SideEffect::CandidateWrite;
+    cp.handler = runChartPatch;
+    addBuiltin(r, std::move(cp));
 }
 
 }  // namespace mg::mcp

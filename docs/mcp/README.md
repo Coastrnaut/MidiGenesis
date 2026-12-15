@@ -23,7 +23,7 @@ usage: midigenesis_mcp [--verbose|--quiet] [--root DIR]... [--grant candidate.wr
 ...
 ```
 
-The server currently registers <!--count:mcp-tools-->86 tools (counted from its own `tools/list` answer by the
+The server currently registers <!--count:mcp-tools-->89 tools (counted from its own `tools/list` answer by the
 documentation checker). Every tool, with its capabilities and side-effect class, is in the [tool catalog](../../tests/resources/generated/mcp/tool-catalog.md).
 
 ## Set up
@@ -316,7 +316,7 @@ usage: midigenesis_mcp [--verbose|--quiet] [--root DIR]... [--grant candidate.wr
 ...
 ```
 
-The server currently registers <!--count:mcp-tools-->86 tools (counted from its own `tools/list` answer by the
+The server currently registers <!--count:mcp-tools-->89 tools (counted from its own `tools/list` answer by the
 documentation checker). Tools that change a project or write candidates need `--grant candidate.write`; rendering
 and export need `--grant export.render`. Every tool, its capabilities and its side-effect class are listed in
 [the protocol page](#tools-mg-183).
@@ -880,7 +880,7 @@ See [MCP end-to-end: compose, analyze, revise and export through the server](#mc
 
 ### Authoring and keeping work (MG-626)
 
-Research EP-7 and MCP trial P1-P3 (`docs/lab/mcp-trial.md`): work an agent does over MCP can now be kept and, once the person
+Research EP-7 and MCP trial P1-P3 (`598407af0:docs/lab/mcp-trial.md`): work an agent does over MCP can now be kept and, once the person
 approves it, leave the session. Contract: `specs/626-mg-626-mcp-authoring-and-keeping-work/contracts/mcp-authoring.md`.
 
 - `mgl.compile_candidate` (candidate.write) compiles MGL text with the existing compiler. With `session_id` (and optionally an

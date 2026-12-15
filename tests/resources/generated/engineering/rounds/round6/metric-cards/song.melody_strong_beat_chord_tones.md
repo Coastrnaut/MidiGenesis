@@ -13,7 +13,7 @@ Generated (MG-733) by `midigenesis_ws studio metrics card --all --markdown <fold
 | scope | melody tracks |
 | direction | more strong-beat melody notes are chord tones (low values warn) |
 | unknown when | no chord map, or no melody note on a strong beat |
-| source | rules of the research lab prototype docs/lab/songs/fit.py (research EP-4); Temperley 2007 S1120 and Temperley and de Clercq 2013 S1121 for style and section dependence of melody-harmony fit (MG-623); original implementation; a guard, not a quality score |
+| source | rules of the research lab prototype 598407af0:docs/lab/songs/fit.py (research EP-4); Temperley 2007 S1120 and Temperley and de Clercq 2013 S1121 for style and section dependence of melody-harmony fit (MG-623); original implementation; a guard, not a quality score |
 
 ## Validity record
 
@@ -21,7 +21,7 @@ Generated (MG-733) by `midigenesis_ws studio metrics card --all --markdown <fold
 |---|---|
 | construct | estimates: more strong-beat melody notes are chord tones (low values warn) |
 | evidence status | unchecked |
-| reference | no validity check recorded; registry source: rules of the research lab prototype docs/lab/songs/fit.py (research EP-4); Temperley 2007 S1120 and Temperley and de Clercq 2013 S1121 for style and section dependence of melody-harmony fit (MG-623); original implementation; a guard, not a quality score |
+| reference | no validity check recorded; registry source: rules of the research lab prototype 598407af0:docs/lab/songs/fit.py (research EP-4); Temperley 2007 S1120 and Temperley and de Clercq 2013 S1121 for style and section dependence of melody-harmony fit (MG-623); original implementation; a guard, not a quality score |
 | known failure modes | none recorded (no validity check) |
 | interpretation | diagnostic, not quality |
 

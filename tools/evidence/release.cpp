@@ -18,6 +18,7 @@
 #include "files.h"
 #include "licences.h"
 #include "freeze.h"
+#include "frozen_paths.h"
 #include "proc.h"
 #include "pyfmt.h"
 #include "refusals.h"
@@ -31,6 +32,7 @@
 #include <algorithm>
 #include <chrono>
 #include <ctime>
+#include <fstream>
 #include <regex>
 #include <set>
 
@@ -45,12 +47,14 @@ constexpr const char* kCheckSchema = "midigenesis.r6.release_check.v1";
 constexpr const char* kReleaseOut = "out/r6-release";
 constexpr const char* kRelease = "docs/lab/engineering/rounds/round6/evidence-release";
 constexpr const char* kCliReference = "docs/lab/engineering/rounds/round6/evidence-release/cli.md";
+constexpr const char* kLiveCliReference = "tests/resources/generated/reference/cli/cli-reference.md";
 constexpr const char* kCliReferenceSchema = "midigenesis.r6.cli_reference.v1";
 constexpr const char* kTableListSchema = "midigenesis.r6.table_list.v1";
 constexpr const char* kReproduceCommand = "python -I scripts/experiments/evidence.py reproduce --build-dir <evidence build>";
 constexpr const char* kUsage = "release needs an action: assemble or check";
 
 fs::path absPath(const std::string& s) { return fs::absolute(pathFromUtf8(s)).lexically_normal(); }
+
 
 fs::path resolved(const fs::path& p) {
     std::error_code ec;
@@ -289,20 +293,30 @@ std::string renderCliReference(const Json& cat) {
     return text;
 }
 
-// evidence.py cli_reference_main write, as a captured step
-Captured cliReferenceStep(const fs::path& root, const std::optional<fs::path>& program) {
+// evidence.py cli_reference_main write, as a captured step. The page goes into the assembly's own folder only: the
+// repository's evidence-release/cli.md is research's record and is never rewritten here (research releases and moves it),
+// and the current list is tests/resources/generated/reference/cli/cli-reference.md (cmake/regen_generated.cmake). An
+// assembly into the repository's evidence-release folder therefore writes no page and says so.
+Captured cliReferenceStep(const fs::path& root, const fs::path& out, const std::optional<fs::path>& program) {
     Captured r;
     try {
         std::error_code ec;
         if (!program || !fs::is_regular_file(*program, ec))
             throw EvidenceError(kExitIo, "evidence.io.studio", "write needs the studio program (--program <midigenesis_ws>)");
         const std::string text = renderCliReference(studioCatalog(*program));
-        if (!atomicWrite(root / pathFromUtf8(kCliReference), text))
-            throw EvidenceError(kExitIo, "evidence.io.write", std::string("cannot write ") + kCliReference);
         Json doc = Json::object();
         doc["schema"] = Json(kCliReferenceSchema);
-        doc["outcome"] = Json("complete");
-        doc["written"] = Json(kCliReference);
+        if (samePath(out, root / pathFromUtf8(kRelease))) {
+            doc["outcome"] = Json("not_written");
+            doc["written"] = Json();
+            doc["reason"] = Json(std::string(kCliReference) + " is research's record; the current list is " + kLiveCliReference);
+        } else {
+            refuseFrozen(root, pathToUtf8(fs::relative(out / "cli.md", root, ec)));
+            if (!atomicWrite(out / "cli.md", text))
+                throw EvidenceError(kExitIo, "evidence.io.write", "cannot write cli.md");
+            doc["outcome"] = Json("complete");
+            doc["written"] = Json("cli.md");
+        }
         r.exit = Json(static_cast<std::int64_t>(0));
         r.doc = doc;
     } catch (const EvidenceError& e) {
@@ -577,6 +591,7 @@ Json releaseAssemble(const Options& a) {
             const std::string d = "E-" + num;
             for (const char* name : run::kRunFiles)
                 if (fs::is_regular_file(run / d / name, ec)) {
+                    refuseFrozen(root, std::string(kResultsDir) + "/" + d + "/" + name);
                     fs::create_directories(root / pathFromUtf8(kResultsDir) / d, ec);
                     fs::copy_file(run / d / name, root / pathFromUtf8(kResultsDir) / d / name, fs::copy_options::overwrite_existing, ec);
                 }
@@ -609,9 +624,7 @@ Json releaseAssemble(const Options& a) {
         reproduce["outcome"] = Json("not_run");
         reproduce["reason"] = Json("no build given (--reproduce-build or --bin-root)");
     }
-    record("cli-reference", cliReferenceStep(root, studioProgram(a)));
-    if (fs::is_regular_file(root / pathFromUtf8(kCliReference), ec) && !samePath(out, root / pathFromUtf8(kRelease)))
-        fs::copy_file(root / pathFromUtf8(kCliReference), out / "cli.md", fs::copy_options::overwrite_existing, ec);
+    record("cli-reference", cliReferenceStep(root, out, studioProgram(a)));
     const fs::path ms = a.manuscript ? resolved(pathFromUtf8(*a.manuscript)) : root / pathFromUtf8(kManuscriptFile);
     const Captured dr = step("drift-check", {"tables", "drift", "--manuscript", pathToUtf8(ms), "--tables", pathToUtf8(out / "tables")});
     Json drift = Json::object();

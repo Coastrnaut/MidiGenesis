@@ -1219,8 +1219,8 @@ source S313 (visible system status); no new outside source was needed.
 
 | Evidence | What it showed | Limits |
 |---|---|---|
-| docs/lab/ai-songwriting-agenda.md F1 | `generate --prompt` with "lofi hip hop", "boom bap beat" and "upbeat pop song with a catchy chorus" (seed 1) gave the same 7-track, 160-bar output; "boom bap" did not match the `boom_bap` preset; unmatched prompts fell back without saying so | single probe, seed 1 |
-| docs/lab/ai-songwriting-agenda.md F2 | `analyze` scored every piece with the `progressive_trance` profile; `--weights downtempo` printed no composite | single probe |
+| 598407af0:docs/lab/ai-songwriting-agenda.md F1 | `generate --prompt` with "lofi hip hop", "boom bap beat" and "upbeat pop song with a catchy chorus" (seed 1) gave the same 7-track, 160-bar output; "boom bap" did not match the `boom_bap` preset; unmatched prompts fell back without saying so | single probe, seed 1 |
+| 598407af0:docs/lab/ai-songwriting-agenda.md F2 | `analyze` scored every piece with the `progressive_trance` profile; `--weights downtempo` printed no composite | single probe |
 | docs/lab/paper/handoff.md section 5 item 1 (branch research/paper) | 18 of 24 prose briefs naming a genre silently became progressive_trance; accept criterion: 0 silent fallbacks, the notice names the requested and the used preset | measured before MG-635 added pop, rock, lofi_hiphop, rnb and trap |
 | S313 | system status should be visible to the person | general HCI heuristic, not a measurement |
 
@@ -1581,7 +1581,7 @@ not been measured for music yet. MidiGenesis therefore never asks a judge only o
 - any other combination is a **flip** and becomes a **tie** (default) or, with the escalate policy, an
   **escalation** that names who decides next (the owner by default). An escalation never sends anything by itself;
 - a reply that is not the verdict object (`mg.lab.judge/1`, see the prompt kit K7 in
-  `docs/lab/prompt-kit/07-pairwise-judge.md` (research/paper, 4dfaf356b)) is counted as **invalid**, becomes a tie (or escalation) and is never
+  `90c2e89a0:docs/lab/prompt-kit/07-pairwise-judge.md`) is counted as **invalid**, becomes a tie (or escalation) and is never
   repaired by guessing.
 
 The judge only sees precomputed facts about each version, never the notes, and is told it has not heard them. It
@@ -1627,7 +1627,7 @@ as `mg.judge.verdicts/1` lines with `"mock": false`, and run `judge flip --verdi
 
 #### Related
 
-- Research proposal EP-10: `docs/lab/engineering-plan.md`; production strategy stage S7: `docs/lab/production-strategy.md`.
+- Research proposal EP-10: `598407af0:docs/lab/engineering-plan.md`; production strategy stage S7: `598407af0:docs/lab/production-strategy.md`.
 - Specification: `specs/631-mg-631-two-order-llm-judge/`.
 
 ### Musical regression library (MG-288)
