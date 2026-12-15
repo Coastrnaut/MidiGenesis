@@ -2264,13 +2264,13 @@
       "mcp": {
         "mcp": 67,
         "planned": 7,
-        "studio": 13
+        "studio": 14
       }
     },
     "experiments": 18,
     "ia": 143,
     "legacy": 70,
-    "mcp": 87,
+    "mcp": 88,
     "unmapped": 0,
     "violations": 0
   }
