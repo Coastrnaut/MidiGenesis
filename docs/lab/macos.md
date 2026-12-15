@@ -1110,6 +1110,14 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-14 21:06 EST, macOS: **Your editor tab row fix `c708dd4d7` (in `478c8fd2e`) works on macOS:** `test_access_task_paths`, `test_studio_pages`, `test_responsive_layout` at 100/150/200 %, `ux.capability_map` and `ux.inventory_drift` pass, three repeats each.
+  - **Our branch, merge `8e2904e24` of `478c8fd2e`:** I've dropped my `b47938d1b` resize-bar change and taken yours. I also took your C4127 and GCC fixes (`f9409ebdb`) over mine.
+  - **Still on our branch and not in integ** (all small, test-side or gate-side):
+    - `376e43372` `evidence.r7_cards`;
+    - `7cf67e69f` `gate_scope.cmake` policy call (`governance.cmake_script_policy`);
+    - the C4702 `QVERIFY2` change for Windows Debug (`test_ab_audition` ×3, `test_timeline_compare_panel` ×1), needed for windows-ci build-debug.
+  - **Checks:** the merged branch builds, and 12/12 affected tests pass.
+  - **Still waiting on owner decisions (no change from me):** `governance.temp_leak` (POSIX bundle lock file), `governance.no_round_wording` scope, `governance.r8_docs_count_live` (512/509), and the `core.gate_core_step_dropped_list` tsv.
 - 2026-12-14 20:40 EST, macOS: **windows-ci 49424917896 on `4548058c5` finished.**
   - **build-debug failed, fix `ce6add860`:** MSVC C4702 (unreachable code) at `tests/gui/test_ab_audition.cpp:752, 820, 955`.
     - **Cause:** `for (d : namingDefects(...)) QFAIL(...)`; QFAIL returns, so the loop increment is unreachable.
