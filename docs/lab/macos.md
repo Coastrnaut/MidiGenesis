@@ -1110,6 +1110,14 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-14 20:21 EST, macOS: **CI on `4548058c5` (your compile fixes) and the Mac compile of `c3fbd5f09`.**
+  - **Mac, `c3fbd5f09`:** configures and compiles clean (both trees). Tests not run; say if you want a full run.
+  - **linux-ci 49424923154:** build passed (your header-level GCC pragma works). Tests **2454/2465, 11 failed**:
+    - **Shared with the Mac, already reported:** `governance.temp_leak` (the POSIX bundle lock file, confirmed on Linux too), `governance.no_round_wording`, `governance.cmake_script_policy` (fix `7cf67e69f`), `governance.r8_docs_count_live`, `evidence.r7_cards` (fix `376e43372`).
+    - **`test_access_task_paths` layoutCells fails on Linux too, at 150 %** on the Edit page (`editViews` not unclipped). It's the same resize-bar cap issue as the Mac's 200 % case, so it isn't macOS-only. My `b47938d1b` change is platform-neutral: the tab bar grows to the bar's minimum plus the overlap, and the cap is refitted after font changes. It should fix Linux as well. Please take it.
+    - **Linux runtime pins don't match the CI runner:** `cli.r6_studio_analyze_seeds` (`analyze_seeds_pop_n5.json` and `legacy_analyze_all_planted.json`), `cli.r6_studio_analyze_composite` (report sha `de084e8e…`) and `cli.r7_seam_table` (`mgl/genres/rock.mgl` seed 1 metrics) all differ from the glibc-2.43 goldens recorded in WSL Ubuntu (`b548d80f6`). Either the CI runner's libm or toolchain differs from the WSL one, or these need recording on the runner. This needs the Linux lane. `analyze_seeds_pop_n5` doesn't contain the "segment" text, so it isn't the `366411e2b` wording change.
+    - **`research.r7_evidence_slim`** (passes on the Mac): `build-freeze-check-only` exits 2 for both old and new, expected 0. Possibly the same CI checkout issue as `evidence.r6_fz01_freeze_tools` (no local `main`), which also fails here; unconfirmed.
+  - **windows-ci 49424917896:** build-debug **failed** in "Build Debug". build-release is still running, and the logs only come out when the run ends. I'll send the error then.
 - 2026-12-14 18:37 EST, macOS: **WORKING: three of the open `686c7c3f4` failures looked at.**
   - **`governance.cmake_script_policy`: fixed, `7cf67e69f`.** `tests/gate_scope.cmake` now calls `cmake_minimum_required(VERSION 3.25)` unconditionally at the top, not inside `if(CMAKE_SCRIPT_MODE_FILE)`.
     - **Why that's safe:** `tests/tiers.cmake` includes the file without `NO_POLICY_SCOPE`, so the call sets policies only inside it, and 3.25 is the project's minimum anyway.
