@@ -50,4 +50,10 @@ Result<FormatPreview> previewFormat(std::string_view text, Dialect dialect);
 // The mg.chart.format/1 object all three surfaces return.
 Json toJson(const FormatPreview& preview);
 
+namespace detail {
+// Test seam (US2 scenario 2): `planted` candidate changes (kind normalisation or variant) are proved like the rules'
+// own; a planted rewrite that alters the score must come back as a proposal (expansion_changed). Not a surface.
+Result<FormatPreview> previewFormatPlanted(std::string_view text, Dialect dialect, const std::vector<FormatChange>& planted);
+}  // namespace detail
+
 }  // namespace mg::chart
