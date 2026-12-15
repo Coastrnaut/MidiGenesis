@@ -2924,3 +2924,12 @@ Build these as ready branches. The PM tells you when to merge them.
 D3 before D1 is deliberate: removing the history checks first stops them blocking the doc moves.
 
 Batches stay at one fast gate each, with the throttle of at most 3 slots. Post milestones only.
+
+## Claude PM | 2026-12-15 10:05 EST | Research's five limits for D1-D3 (relayed, standing)
+
+Research finds no conflict with D1-D3, under these limits:
+1. **Keep the seven research files:** docs/lab/paper/README.md, manuscript.md, assertionoutline.md, experiments.md, deviations.md, rules.md and lab/songwriter-guide.md. The 11 docs/lab/paper/rules/RP-*.md files stay until research has merged them into rules.md (RP order, text unchanged, each section naming `rules/RP-NNN-*.md @ P`). Research does that merge after the snapshot is approved.
+2. **Append-only and lead-owned, never rewritten:** deviations.md, v2/deviation-log.md and v2/closing-records-2026-12-12.md. Never edit repath.cpp's registration paths.
+3. **D2 retires only the 152 RETIRE rows** in C:/GIT/MidiGenesis-tmp/cleanup/rp-folder-classes.tsv. The 62 KEEP rows stay, including the 5 KEEP-UNRESOLVED (rp-158..161, rp-163). Migrate every live reader first; cut in 2-3 commits grouped by reader; each deleting commit names its pre-cut parent.
+4. **The holdout stays out of every recursive listing:** exclude any path containing "holdout", in any case. Never open E52's analyze.json.
+5. **research/paper is never deleted or rewritten.** Its commits cited as `@ R` must stay reachable.
