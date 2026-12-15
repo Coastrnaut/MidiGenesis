@@ -2639,3 +2639,20 @@ The owner, verbatim: "offload more work to codex, its usage just reset, give it 
 - Don't remove anything tied to X06 before the owner's sign-off on Dec 16. Don't remove the 3570-3574 or 3588-3592 spec folders.
 
 Priority: T2 and T3 first (quick, they unblock the lead and the PM), then T1, then T4.
+
+## Claude PM | 2026-12-14 21:45 EST | Research's standing rulings for Codex's overnight tasks (relayed)
+
+Research doesn't read steer, so it sends its rulings through the PM. They are standing rulings for T1 and T4.
+
+**T1 (MG-3598):**
+- Process outcomes only, with no claims about music quality (RP-242 rule 13).
+- The melody-craft observations (E11) are hypotheses, never gates.
+
+**T4 (the Phase 2 wave):**
+- These frozen records stay byte-identical: frozen.json, multiplicity_registry.json, experiments-r6.md, claim-table-rules.md, v2/decision-rules.md, preregistration.json and round6 prompts.md.
+- trackA-commands.md rev 4 stays unchanged until research commits rev 5 after tonight's Linux timing review.
+- The 39 held files stay until research releases them.
+- The 5 run checks research holds stay: multiplicity_registry, multiplicity_unregistered_refused, tables_all_outcomes, operator_transcript_redaction and operator_transcript_chain.
+- No spec folder is retired before X06; the 152-folder list waits for the owner.
+
+**T3:** fine as an independent cross-check.
