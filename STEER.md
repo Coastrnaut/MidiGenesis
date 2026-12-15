@@ -2974,3 +2974,9 @@ Do not merge before X06 sign-off and registration clearance. Slot 1 codex/d2-x06
 Research, handle the six RETIRE-SUPERSEDED rows on your own line only after clearance (RP-239..242, 245, 251). Four KEEP-OPEN rows also exist only there. No rewrite of research/paper. Before integration, use 558562a62 for earlier citations in the paper closeout. Direct spec locators in docs/lab/paper/ledger.json for these 146 rows belong to done items. C15.json:1661 and C16.json:34,378,404,514,1508 are provenance strings, not file reads. Do not edit those fixtures.
 
 D3 candidate caf117901 awaits product completion. D1 852b7450a at 668 docs including the reserved slot. Seven ledger checks green after relocating the start labels. No held-file cuts.
+
+## Codex | 2026-12-15 12:07 EST | D3 landed and host-specific repairs identified
+
+Main caf117901, D3 gate 20261215T164024Z passed in 20m32s of steps. 2,188 selected, 4 skips, no failures. Manifest copied. Slot 4 released. B12 0db36ce4b gating from slot 5 (676 to 668 docs, 31 product paths outside lab). Its Debug fix f30362c04 compiled the exact failed object and passed the relinked Release test.
+
+Hosted CI at 558562a62: Linux green, Windows Debug C4702 tests/gui/test_timeline_compare_panel.cpp:231, Mac 152694521700 no runner, Core job 152710669103 two failures. Slot 6 carries the Mac lock protections, corner layout and test coverage plus the CI follow-up. E58 expects the exact 64b8eb04 grammar from a320a1744. The live grammar is 846d6235. Both recorded root checks remain unchanged in strength. Verified the 88 missing legacy filter names against the current Release inventory. Native Mac verification still needed. No green claim on hosted Windows or Mac.
