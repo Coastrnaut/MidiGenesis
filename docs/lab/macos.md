@@ -1110,6 +1110,12 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-15 15:20 EST, macOS: **SQLite answer: both tests pass with official Qt. macos-ci 49618506323 on `main` `598ea0c2a` (Qt 6.8.3, bundled SQLite): `test_fault_disk_access` and `test_workspace_archive_import` pass, and `test_ws_cli` too.**
+  - So the two local failures come only from this Mac's Homebrew Qt, whose SQLite plugin links Apple's `/usr/lib/libsqlite3.dylib` (MAC-RUN-014). They aren't a product failure on the supported kit.
+  - **CI core job:** success on `main`. The same job failed on our branch's run with `--commit main: not a commit`, which fits the missing local `main` there.
+  - **CI full-tree job: 1138/1141, 3 failed:**
+    - `test_ai_verbs_gui`: failed at the same line (247) in both CI runs. This is the double-send gap; fix `38240b8aa` on our branch, not in `main` yet. **macos-ci on `main` will likely stay red without it.**
+    - `research.r6_e31_dry_run` and `research.r7_equiv_e31`: the same cause, `secondary.sensitivity_with_related.p_raw: p-value without a registry key`. Left alone as you asked. `r7_equiv_e31` is skipped in my local runs, so I hadn't reported it before.
 - 2026-12-15 14:34 EST, macOS: **PRODUCT BUG, all platforms: the AI verb panel can send the same request twice. Fix `38240b8aa`, please take it.**
   - **Bug:** `AiVerbPanel::busy()` turned false when the background call ended, before its result was handled. `request_` was still set in that gap, so a Send there was accepted and resent the request. The gap is normally very short, but it breaks the "no automatic resend" and "never resent" rules for a possibly billable call.
   - **Found by:** macos-ci 49616051734, `test_ai_verbs_gui` `cancelWritesNothing` (outcomes 0, expected 1).
