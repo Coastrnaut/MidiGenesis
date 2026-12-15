@@ -1966,6 +1966,18 @@
           ]
         }
       ]
+    },
+    "proof-d record": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_proof_d.cpp",
+          "calls": [
+            "readJsonLines(",
+            "readProofBudget("
+          ]
+        }
+      ]
     }
   },
   "ia": {
@@ -2363,6 +2375,10 @@
     "dialog:CommandPalette": {
       "kind": "exempt",
       "class": "presentation"
+    },
+    "dialog:CliSendPreviewDialog": {
+      "kind": "exempt",
+      "class": "privacy"
     },
     "dialog:CompositionWizard": {
       "kind": "divergent",

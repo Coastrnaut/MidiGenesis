@@ -1,0 +1,19 @@
+{
+  "expected_delta": {
+    "candidates_added": 0,
+    "score_hash_after": "base",
+    "score_hash_before": "base",
+    "versions_added": 0
+  },
+  "expected_outcome": "answered",
+  "fixture": "tests/fixtures/ai_verbs/industrial-small.mgchart",
+  "id": "a-01",
+  "kind": "success",
+  "selection": {
+    "occurrence": "s4"
+  },
+  "sentence": "why does the second chorus feel weaker than the verse?",
+  "status": "captured: request bytes in expected_request.txt, reply in reply.txt (from the MG-3589 synthetic replies; no real call)",
+  "steps": null,
+  "verb": "ask"
+}

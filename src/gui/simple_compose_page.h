@@ -51,6 +51,10 @@ public:
     QLabel* saveLabel() const { return save_; }
     const mg::shell::FirstSongFlow& flow() const { return flow_; }
     mg::shell::SimpleSettings settings() const;  // explicit settings only (unset = from the description)
+    // MG-3589 T010: when Claude Code is the chosen AI (a verb backend is installed), Create hands the description to this
+    // handler (the AI verbs panel) instead of the offline engine; it returns "" when the panel took it, else the reason.
+    // Unset or no backend: the offline path, unchanged.
+    void setAiCreateHandler(std::function<QString(const QString& sentence)> h) { aiCreate_ = std::move(h); }
 
 public slots:
     bool create();     // compiles the brief and starts one compose job; false (with the reason shown) when refused
@@ -66,6 +70,7 @@ protected:
 
 private:
     MainWindow* w_;
+    std::function<QString(const QString&)> aiCreate_;
     mg::shell::FirstSongFlow flow_;
     QLabel* state_;
     QPlainTextEdit* prompt_;

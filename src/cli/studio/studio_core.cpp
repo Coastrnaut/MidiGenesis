@@ -898,6 +898,9 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                         params[name] = p.get(k);
                     }
             if (row->name == "listen unblind" && p.has("of-record")) params["of_record"] = true;  // MG-1140
+            if (row->name == "proof-d record")  // MG-3592
+                for (const char* k : {"budget", "run", "outcomes"})
+                    if (p.has(k)) params[k] = p.get(k);
             for (const auto& f : row->flags)
                 if (p.has(f)) params[f] = true;
         }

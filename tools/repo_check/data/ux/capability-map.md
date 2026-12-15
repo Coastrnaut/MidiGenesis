@@ -1373,6 +1373,34 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `aiLocalContext` | control | AI settings window, local model group | Global | Both | Status bar > AI settings, Alt+C | 1 | MG-591: context length in tokens (unknown = 0) |
 | `aiLocalStatus` | control | AI settings window, local model group | Global | Both | Status bar > AI settings; Tab reads the last outcome | 1 | MG-591: detection result and local connection outcomes |
 | `aiSettingsPrivacy` | control | AI settings window, what is sent and to whom group | Global | Both | Status bar > AI settings | 1 | MG-591: generated from the payload policy |
+| `cliRouteSettings` | control | AI settings window, Claude Code (subscription) section | Global | Both | Status bar > AI settings | 1 | MG-3588: the Claude Code section; shown only when the studio offers the route |
+| `cliRouteGroup` | control | AI settings window, Claude Code (subscription) section | Global | Both | Status bar > AI settings | 1 | MG-3588: groups the route settings |
+| `cliRouteChosen` | control | AI settings window, Claude Code (subscription) section | Global | Both | Status bar > AI settings | 1 | MG-3588: opt-in check box; never on by default, never set by detecting a program |
+| `cliRouteProgram` | control | AI settings window, Claude Code (subscription) section | Global | Both | Status bar > AI settings | 1 | MG-3588: path of the claude program the person chose |
+| `cliRouteFind` | control | AI settings window, Claude Code (subscription) section | Global | Both | Status bar > AI settings | 1 | MG-3588: Find Claude Code; asks only `--version`, sends nothing |
+| `cliRouteModel` | control | AI settings window, Claude Code (subscription) section | Global | Both | Status bar > AI settings | 1 | MG-3588: model passed to the CLI (default: its newest Opus alias) |
+| `cliRouteEffort` | control | AI settings window, Claude Code (subscription) section | Global | Both | Status bar > AI settings | 1 | MG-3588: effort passed to the CLI |
+| `cliRoutePauseLimit` | control | AI settings window, Claude Code (subscription) section | Global | Both | Status bar > AI settings | 1 | MG-3588: 5-hour pause limit, 1..95 percent (default 95) |
+| `cliRouteCallCap` | control | AI settings window, Claude Code (subscription) section | Global | Both | Status bar > AI settings | 1 | MG-3588: optional personal call cap (0 = none); changes are logged |
+| `cliRouteSizeLimit` | control | AI settings window, Claude Code (subscription) section | Global | Both | Status bar > AI settings | 1 | MG-3588: request size limit, at most 400,000 bytes |
+| `cliRouteProofRun` | control | AI settings window, Claude Code (subscription) section | Global | Both | Status bar > AI settings | 1 | MG-3588: proof run (none, D, B, E, C) drawing on the 24-send budget |
+| `cliRouteApply` | control | AI settings window, Claude Code (subscription) section | Global | Both | Status bar > AI settings | 1 | MG-3588: saves the route settings |
+| `cliRouteWithdraw` | control | AI settings window, Claude Code (subscription) section | Global | Both | Status bar > AI settings | 1 | MG-3588: withdraws every project consent for the route |
+| `cliRouteAnnouncement` | control | AI settings window, Claude Code (subscription) section | Global | Both | Status bar > AI settings | 1 | MG-3588: announces the route, CLI version and model |
+| `cliRouteStatus` | control | AI settings window, Claude Code (subscription) section | Global | Both | Status bar > AI settings | 1 | MG-3588: result of the last settings action |
+| `cliSendPreview` | control | Send preview window, opened by each Claude Code send | Global | Both | AI menu verb > Send | 2 | MG-3588: the send preview; nothing starts until Send |
+| `cliPreviewRoute` | control | Send preview window, opened by each Claude Code send | Global | Both | AI menu verb > Send | 2 | MG-3588: route, CLI version and model of this send |
+| `cliPreviewTextHeader` | control | Send preview window, opened by each Claude Code send | Global | Both | AI menu verb > Send | 2 | MG-3588: byte count and SHA-256 of the outbound text |
+| `cliPreviewText` | control | Send preview window, opened by each Claude Code send | Global | Both | AI menu verb > Send | 2 | MG-3588: the exact outbound text, read-only |
+| `cliPreviewFiveHour` | control | Send preview window, opened by each Claude Code send | Global | Both | AI menu verb > Send | 2 | MG-3588: 5-hour usage reading entered by the person |
+| `cliPreviewWeekly` | control | Send preview window, opened by each Claude Code send | Global | Both | AI menu verb > Send | 2 | MG-3588: weekly usage reading entered by the person |
+| `cliPreviewUseReadings` | control | Send preview window, opened by each Claude Code send | Global | Both | AI menu verb > Send | 2 | MG-3588: records both readings with their time and source |
+| `cliPreviewReading` | control | Send preview window, opened by each Claude Code send | Global | Both | AI menu verb > Send | 2 | MG-3588: shows the readings, their source and age |
+| `cliPreviewCallsLeft` | control | Send preview window, opened by each Claude Code send | Global | Both | AI menu verb > Send | 2 | MG-3588: personal and proof calls left |
+| `cliPreviewStatus` | control | Send preview window, opened by each Claude Code send | Global | Both | AI menu verb > Send | 2 | MG-3588: guard result or send outcome with its code |
+| `cliPreviewSend` | control | Send preview window, opened by each Claude Code send | Global | Both | AI menu verb > Send | 2 | MG-3588: sends after consent and the guard check |
+| `cliPreviewStop` | control | Send preview window, opened by each Claude Code send | Global | Both | AI menu verb > Send | 2 | MG-3588: stops a running send (the attempt still counts) |
+| `cliPreviewCancel` | control | Send preview window, opened by each Claude Code send | Global | Both | AI menu verb > Send | 2 | MG-3588: closes without sending (default button) |
 | `aiPrivacySummary` | control | AI settings window, what is sent and to whom group | Global | Both | Status bar > AI settings, then Tab | 1 | MG-591: read-only summary text (recipient, sent, not sent, limits, retention) |
 | `aiKeyReplace` | control | AI settings window, Claude API key group | Global | Both | Status bar > AI settings, then Tab | 1 | MG-591: stores the pasted key after the shape check |
 | `aiKeyTest` | control | AI settings window, Claude API key group | Global | Both | Status bar > AI settings, then Tab | 1 | MG-591: checks the stored key through the MG-587 key check; says "untested" without one |
@@ -1457,5 +1485,33 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `paramsReset` | control | Advanced parameters | Global | Both | Connect Claude > Advanced parameters, then Tab | 2 | MG-588: back to the automatic values |
 | `paramsMessage` | control | Advanced parameters | Global | Both | Connect Claude > Advanced parameters | 2 | MG-588: outcome of apply or reset, in words |
 | `aiSongFlow` | control | AI composer, Compose with AI tab | Compose | AI-first | File > Compose with AI, or Compose with AI on the start screen | 1 | MG-592: the guided brief, plan, review, generate and approve steps; plans through the studio's AI connection |
+| `aiVerbPanel` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3589 the AI verbs panel (Ask, Section edit, Global change, Create) |
+| `aiVerbBackend` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3589 which AI the request goes to |
+| `aiVerbKind` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3589 choice of verb |
+| `aiVerbScope` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3589 the scope the request covers, beside the sentence |
+| `aiVerbOccurrence` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3589 section occurrence of the scope |
+| `aiVerbLanes` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3589 lane codes of a section edit |
+| `aiVerbBarFrom` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3589 first bar of the scope |
+| `aiVerbBarTo` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3589 last bar of the scope |
+| `aiVerbSentence` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3589 the person's sentence, sent verbatim |
+| `aiVerbFields` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3589 permitted fields of a global change |
+| `aiVerbPrepare` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3589 builds the request and shows it before any send |
+| `aiVerbQuestion` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3589 the one question asked before sending |
+| `aiVerbChoices` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3589 answers to the question |
+| `aiVerbAnswer` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3589 answers the question; nothing is sent |
+| `aiVerbOutbound` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3589 the exact text that will be sent |
+| `aiVerbSend` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3589 sends the shown text once |
+| `aiVerbCancelSend` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3589 cancels a running send; nothing is written |
+| `aiVerbAnswerText` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3589 the Ask answer with links to bars |
+| `aiVerbStatus` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3589 what happened, with the outcome code |
+| `aiVerbPreview` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3589 preview of a kept result before Apply |
+| `aiVerbPreviewText` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3589 changes per lane, boundary state, conflicts and unmet clauses |
+| `aiVerbAcceptConflicts` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3589 accept boundary conflicts before Apply |
+| `aiVerbApply` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3589 applies the kept result to the song |
+| `aiVerbCancelResult` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3589 discards the kept result |
+| `candidateFlowPanel` | control | Studio 2.0 AI composer dock, tab Kept candidates | Compose | Both | View menu > Panels > Composer session, then the Kept candidates tab | 2 | MG-3590 kept candidates of the song |
+| `candidateFlowTable` | control | Studio 2.0 AI composer dock, tab Kept candidates | Compose | Both | View menu > Panels > Composer session, then the Kept candidates tab | 2 | MG-3590 candidates with source, tool, scope and state |
+| `candidateFlowPreview` | control | Studio 2.0 AI composer dock, tab Kept candidates | Compose | Both | View menu > Panels > Composer session, then the Kept candidates tab | 2 | MG-3590 what Apply would change |
+| `candidateFlowStatus` | control | Studio 2.0 AI composer dock, tab Kept candidates | Compose | Both | View menu > Panels > Composer session, then the Kept candidates tab | 2 | MG-3590 outcome of Apply, Discard or Undo apply |
 | `statusBarFit` | control | Status bar (both shells) | Global | Both | Not a visible control: switches status-bar controls to short texts when the bar is crowded | 0 | MG-536 follow-up: full texts stay in the tooltip and the accessible description or name |
 | `levelPresenter` | control | Main window (Studio 2.0 shell) | Global | Both | Not a visible control: applies the Simple or Professional level (header switch, Ctrl+Shift+L) | 0 | MG-602: view only; Professional items hidden at Simple keep their state |

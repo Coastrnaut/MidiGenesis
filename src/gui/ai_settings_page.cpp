@@ -1,5 +1,6 @@
 // MG-591 AI settings page (see the header).
 #include "ai_settings_page.h"
+#include "cli_route_settings_panel.h"
 
 #include <QFormLayout>
 #include <QFutureWatcher>
@@ -131,6 +132,13 @@ AiSettingsPage::AiSettingsPage(AiSettingsDeps deps, QWidget* parent) : QWidget(p
     localStatus_->setFocusPolicy(Qt::TabFocus);
     lcol->addWidget(localStatus_);
     column->addWidget(local);
+
+    // MG-3588: Claude Code (subscription), only when the window gives the page its route.
+    if (deps_.cliRoute) {
+        cli_ = new CliRouteSettingsPanel(deps_.cliRoute, {}, this);
+        connect(cli_, &CliRouteSettingsPanel::routeChanged, this, &AiSettingsPage::settingsChanged);
+        column->addWidget(cli_);
+    }
 
     // What is sent and to whom.
     auto* priv = new QGroupBox(tr("What is sent and to whom"), this);

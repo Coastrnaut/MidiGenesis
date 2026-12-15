@@ -1223,6 +1223,11 @@ class api:
         return client.call("plan show", *words, **given(locals()))
 
     @staticmethod
+    def proof_d_record(client, *words, budget: str = None, out: str = None, outcomes: str = None,
+                       overwrite: bool = None, run: str = None, **host) -> Result:
+        return client.call("proof-d record", *words, **given(locals()))
+
+    @staticmethod
     def proposals_accept(client, *words, base: str = None, merge_stale: bool = None, **host) -> Result:
         return client.call("proposals accept", *words, **given(locals()))
 

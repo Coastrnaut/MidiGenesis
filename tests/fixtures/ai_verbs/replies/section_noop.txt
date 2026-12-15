@@ -1,0 +1,9 @@
+Nothing to change.
+BEGIN EDIT {{PLACEMENT}}
+PAT beat KIT
+kick  X... ..X. X... ..X.
+snare .... X... .... X...
+hat   (x.x.)x4
+END EDIT
+{{CONTEXT}}
+REMOVED none

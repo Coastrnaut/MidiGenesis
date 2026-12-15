@@ -13,6 +13,8 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include "ai_verb_panel.h"
+#include "ai_verb_transport.h"
 #include "mainwindow.h"
 #include "midigenesis/core/project.h"
 #include "simple_compose_page.h"
@@ -59,6 +61,7 @@ private slots:
     void firstSongJourneyAttached();
     void cancelLeavesSongUnchanged();
     void legacySaveText();
+    void aiCreateGoesToVerbPanel();
 };
 
 void TestSimpleMode::pageIsTheComposeWorkspace() {
@@ -162,6 +165,46 @@ void TestSimpleMode::legacySaveText() {
     QVERIFY(waitFor([&] { return p->flow().state() == FlowState::Created; }));
     QVERIFY(p->saveLabel()->text().contains("Not saved to a file yet"));
     QCOMPARE(QString::fromStdString(w.document()->comp().title), QString("Untitled"));
+}
+
+
+// MG-3589 T010: with an AI verb backend chosen (Claude Code), Create on the simple page opens the AI verbs panel with the
+// sentence prepared for its preview; nothing is sent and no offline job starts. With none chosen the offline path stays.
+void TestSimpleMode::aiCreateGoesToVerbPanel() {
+    class Stub : public VerbTransport {
+    public:
+        QString label() const override { return QStringLiteral("stub (test)"); }
+        bool isMock() const override { return true; }
+        VerbSendResult send(const ai::verbs::VerbRequest&) override {
+            ++sends;
+            VerbSendResult r;
+            r.cancelled = true;
+            return r;
+        }
+        void cancel() override {}
+        void recordOutcome(const ai::verbs::VerbOutcome&) override {}
+        int sends = 0;
+    };
+    QTemporaryDir d, ws;
+    MainWindow w(opts(d, ws.path()));
+    QVERIFY(w.document()->attached());
+    auto stub = std::make_shared<Stub>();
+    setVerbTransportSource([stub]() -> std::shared_ptr<VerbTransport> { return stub; });
+    SimpleComposePage* p = w.studioShell()->composePage();
+    const std::string before = toJson(w.document()->comp()).dump();
+    p->promptEdit()->setPlainText(QStringLiteral("an industrial metal song at 140 BPM"));
+    QVERIFY(p->create());
+    QCOMPARE(p->flow().jobId(), -1);  // no offline job
+    AiVerbPanel* panel = w.findChild<AiVerbPanel*>();
+    QVERIFY(panel);
+    QCOMPARE(panel->verb(), ai::verbs::Verb::Create);
+    QVERIFY(panel->outboundText().contains("an industrial metal song at 140 BPM"));
+    QCOMPARE(stub->sends, 0);  // prepared for the preview only
+    QCOMPARE(toJson(w.document()->comp()).dump(), before);
+    // an empty description is refused before anything opens
+    p->promptEdit()->setPlainText(QString());
+    QVERIFY(!p->create());
+    setVerbTransportSource({});
 }
 
 MG_QTEST_MAIN(test_simple_mode, TestSimpleMode)

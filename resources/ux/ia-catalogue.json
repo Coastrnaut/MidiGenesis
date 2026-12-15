@@ -1865,6 +1865,63 @@
    "reachable_today": true
   },
   {
+   "id": "tab:dockComposer/ai_verbs",
+   "kind": "tab",
+   "shells": [
+    "studio2"
+   ],
+   "name": "AI verbs",
+   "purpose": "Ask about, edit part of, change or create a song with the chosen AI; the person sees what is sent and applies every result.",
+   "users": [
+    "new_user",
+    "composer"
+   ],
+   "frequency": "every_session",
+   "task": "create",
+   "primary": true,
+   "current": "AI composer > AI verbs",
+   "home": {
+    "type": "contextual",
+    "target": "create/ai verbs"
+   },
+   "panels_group": "create_ai",
+   "routes": [],
+   "keys": "Prepare send, then Send; Apply or Cancel the result",
+   "help": "Write one sentence, choose what the AI should do and which bars, check the text that will be sent, then send it once. Nothing changes until you apply the result.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "tab:dockComposer/kept_candidates",
+   "kind": "tab",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Kept candidates",
+   "purpose": "Every kept candidate of the song with its source and state; apply after seeing the changes, discard, or undo an applied one.",
+   "users": [
+    "new_user",
+    "composer",
+    "reviewer"
+   ],
+   "frequency": "sometimes",
+   "task": "create",
+   "primary": true,
+   "current": "AI composer > Kept candidates",
+   "home": {
+    "type": "contextual",
+    "target": "create/ai verbs"
+   },
+   "panels_group": "create_ai",
+   "routes": [],
+   "keys": "Select a row, then Apply, Discard or Undo apply",
+   "help": "Results from the AI and tools wait here. Apply shows what changes first; Undo apply returns the song to the version before.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
    "id": "tab:dockCompare/browser",
    "kind": "tab",
    "shells": [
@@ -5181,6 +5238,36 @@
    "keys": "Ctrl+G",
    "help": "Set every composition option before generating.",
    "moved_by": "MG-592",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:CliSendPreviewDialog",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Send to Claude Code (subscription)",
+   "purpose": "Show the exact text, model, version, calls left and usage readings before one Claude Code send; Send, Stop or Cancel.",
+   "users": [
+    "new_user",
+    "composer",
+    "producer"
+   ],
+   "frequency": "sometimes",
+   "task": "ai_setup",
+   "primary": false,
+   "current": "AI verbs tab > Send, with Claude Code chosen in Settings > AI",
+   "home": {
+    "type": "contextual",
+    "target": "header/connection"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Opens from Send in the AI verbs tab; Enter decides the focused button",
+   "help": "Nothing goes to Claude Code until you enter fresh usage readings and press Send here; a refused send shows its code and starts nothing.",
+   "moved_by": "MG-587",
    "covers": [],
    "reachable_today": true
   },

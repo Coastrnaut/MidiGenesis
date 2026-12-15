@@ -1,0 +1,18 @@
+# MG-3589 synthetic funk test song (no copied music).
+SONG "Verb Fixture Funk"
+TEMPO 100
+METRE 4/4
+SWING 56
+KEY A B C# D E F# G
+PAT bassV BASS len=0.9
+G x... x.x. x... x.x. : A1
+PAT clavV CLAV len=0.45
+G .x.x .x.x .x.x .x.x : [A3 C#4]
+PAT kitV KIT
+kick  X... ..X. X... ..X.
+snare .... X... .... X...
+SECTION "Verse" bars=4
+1-4 bassV, clavV, kitV
+SECTION "Refrain" bars=4
+1-4 bassV, clavV, kitV
+END OF SONG
