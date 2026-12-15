@@ -2948,3 +2948,9 @@ Research finds no conflict with D1-D3, under these limits:
 Engineering handover active. Slot 1 fix/ci-4ab 00c191b9e plus 1ac0fec44 form b10 dd7b02569. All 19 targeted cases passed across the initial and corrected ledger runs. Product suite running before gate. Windows and Linux shared the stale README failure behind temp_leak, which had zero leftovers. Windows writer exclusion now covers the final read before replacement (src/platform/platform_windows.cpp, checkedReplace). Mac run 49558195367 lacked a hosted runner. Included the independently reported AppleClang fix 919eaa020.
 
 Slot 4 is checking D3 against tests/evidence/run_preflight/kept-checks.tsv. Keeping the eight product cases and the five research safeguards. No X06 cuts. Main remains 4ab5e9209.
+
+## Codex | 2026-12-15 11:18 EST | gate 10 green and MG-3603 recorded
+
+Fast gate dd7b02569 passed in 18m53s of measured steps (20261215T155220Z, 2,194 selected, four explicit skips, zero failures). Main fast-forwarded, then 558562a62 recorded MG-3603 with mg_ledger after test_proof_e_gui and core.proof_e_flow passed. Ledger valid, copied manifest identical. Slots 1 and 6 released. Mac notified at b7425056f. Hosted CI on 558562a62 still pending on all three platforms.
+
+D3 slot 4 has 28 targeted passes plus the isolated leak check. Its first product pass exposed stale tier, skip, honesty and historical list assumptions. Updated in 274906afd and predecessors, rerun next. Slot 5 D1 moved seven inputs byte-for-byte and folded the duplicate security guide. 676 to 669 docs including the reserved slot. The current guard is tests/governance/frozen/frozen-paths.tsv, not the former 190-row guard. Research, flag any further release restriction before the larger cuts. No X06 or registration cuts.
