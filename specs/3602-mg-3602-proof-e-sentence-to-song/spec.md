@@ -151,6 +151,9 @@ Cancel adds no main-line version; with no provider, Write produces an offline so
 - A chart whose build differs from the brief (tempo, a missing lane): shown beside Apply and recorded.
 - A writer reply that is a fragment, not a whole song: shown with the reader's diagnostics, the repair loop does not
   run (it repairs located errors in blocks of a whole chart), nothing kept.
+- The person declines a repair send's preview: the loop stops, the run ends `declined` with the last chart and its
+  chart check errors shown; Apply stays disabled while chart check has errors.
+- An interpreter reply over 64 KiB: refused `brief.reply_invalid` as too large, nothing kept, no resend.
 - The person edits the brief after a preview: the preview stays but Apply is refused as stale for that brief; Write again.
 
 ## Requirements *(mandatory)*
@@ -162,11 +165,13 @@ Cancel adds no main-line version; with no provider, Write produces an offline so
 - **FR-002**: A brief MUST hold Brief v1 (steer d40c4f92a section 2): sentence, intent, profile id and version,
   explicit, inferred and unresolved values, tempo, metre map, key, tuning, sections, lanes (id, role, range,
   articulations), groove, checks, kit reference and locks; grouped for the person as Band, Feel, Form and Sound. Lanes
-  and the kit come from the profile's dialect; others are unresolved.
+  and the kit come from the profile's dialect; others are unresolved. Locks name lanes the writer must leave empty.
+  Every field is editable from the keyboard, and the explicit/inferred/unresolved mark is shown as text, not only colour.
 - **FR-003**: The local brief MUST be built without any send from the words the studio can read and the profile's
   defaults, marking each value explicit or inferred.
 - **FR-004**: The AI brief MUST cost exactly one interpreter send, after consent and a preview of the outbound text and
-  cost; its reply MUST be checked against the profile, and values the profile cannot play MUST be unresolved.
+  cost; its reply (at most 64 KiB) MUST be checked against the profile, and values the profile cannot play MUST be
+  unresolved.
 - **FR-005**: Write MUST be refused while the brief has unresolved values or no profile.
 - **FR-006**: A kept brief MUST be immutable and hashed; saving it MUST also save the profile data, the system text,
   template, format guide and effective request it produced, by hash. Editing makes a new brief.
@@ -176,6 +181,7 @@ Cancel adds no main-line version; with no provider, Write produces an offline so
   as F1 defines; the result is shown.
 - **FR-009**: When chart check finds errors, the studio MUST run the F2 repair loop on the reply with the same backend:
   at most 2 attempts, F2's open-send rule, F2's byte budget; each repair send previewed and confirmed.
+  When errors remain after the loop (or the person declines a repair send), nothing is kept and Apply stays disabled.
 - **FR-010**: An uncertain or cancelled send MUST never be resent; Write and Brief MUST refuse while F2's open-send rule
   holds, until the person closes it.
 - **FR-011**: The studio MUST never switch backend, provider or to offline by itself; any failure is shown and the
@@ -186,7 +192,7 @@ Cancel adds no main-line version; with no provider, Write produces an offline so
   the chart check results and the run record (as MG-3589 FR-017). Cancel adds nothing to the main line.
 - **FR-013**: The kept song's notes MUST be the AI's chart as built; engines MUST never write over them (MG-3573).
 - **FR-014**: Before Apply, the studio MUST compare the built song with the brief (tempo, metre map, key, section names
-  and bars, lanes with role and kit or instrument) and show and record every mismatch.
+  and bars, lanes with role and kit or instrument, locked lanes empty) and show and record every mismatch.
 - **FR-015**: With no consented provider, Write MUST use the local engines from the brief, announce it, send nothing,
   and label the result offline.
 - **FR-016**: The brief, Write and repair steps MUST be Qt-free and driven through a transport the window supplies, so
@@ -218,6 +224,9 @@ Cancel adds no main-line version; with no provider, Write produces an offline so
   labelled offline in 100% of runs.
 
 ## Assumptions
+
+- The two proof sentences are "a funk song at 104 BPM with a slap bass and a long horn break" and "an industrial metal
+  song at 140 BPM in drop D with a half-time bridge"; the captured replies in tests use these two.
 
 - The MG-3588 route (consent, preview, guard, call record) and MG-3589's Create preview and Apply are reused; the API
   and LM Studio paths stay as they are and are not part of this proof.
