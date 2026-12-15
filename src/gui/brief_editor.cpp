@@ -1,0 +1,716 @@
+// MG-3603 (proof E, the window): see brief_editor.h.
+#include "brief_editor.h"
+
+#include <QComboBox>
+#include <QDoubleSpinBox>
+#include <QEventLoop>
+#include <QFormLayout>
+#include <QFutureWatcher>
+#include <QGroupBox>
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QLineEdit>
+#include <QMessageBox>
+#include <QPlainTextEdit>
+#include <QPushButton>
+#include <QVBoxLayout>
+#include <QtConcurrent/QtConcurrentRun>
+
+#include <algorithm>
+#include <cmath>
+#include <set>
+
+#include "midigenesis/generators/song.h"
+#include "midigenesis/workspace/envelope.h"
+
+namespace mg::gui {
+
+namespace br = ai::brief;
+namespace se = orch::sentence;
+namespace cp = orch::chartpatch;
+
+namespace {
+QString q(const std::string& s) { return QString::fromStdString(s); }
+
+QString num(double v) { return QString::number(v, 'g', 6); }
+
+QString metreText(const br::Brief& b) {
+    QStringList parts;
+    for (const auto& m : b.metreMap) {
+        const QString t = QStringLiteral("%1/%2").arg(m.num).arg(m.den);
+        parts << (b.metreMap.size() == 1 && m.bar == 1 ? t : QStringLiteral("%1:%2").arg(m.bar).arg(t));
+    }
+    return parts.join(", ");
+}
+QString keyText(const br::Brief& b) { return b.keyTonic.empty() ? QString() : q(b.keyTonic + " " + b.keyMode); }
+QString sectionsText(const br::Brief& b) {
+    QStringList parts;
+    for (const auto& s : b.sections) parts << QStringLiteral("%1:%2").arg(q(s.name)).arg(s.bars);
+    return parts.join(", ");
+}
+QString locksText(const br::Brief& b) {
+    QStringList parts;
+    for (const auto& l : b.locks) parts << q(l);
+    return parts.join(", ");
+}
+QString lanesText(const br::Brief& b) {
+    QStringList parts;
+    for (const auto& l : b.lanes) parts << QStringLiteral("%1 (%2, %3-%4)").arg(q(l.id), q(l.role)).arg(l.low).arg(l.high);
+    return parts.isEmpty() ? QObject::tr("none") : parts.join(", ");
+}
+
+// "4/4" or "1:4/4, 9:3/4"; false when a part cannot be read.
+bool readMetre(const QString& text, std::vector<br::MetreRow>& out) {
+    out.clear();
+    for (const auto& raw : text.split(',', Qt::SkipEmptyParts)) {
+        QString part = raw.trimmed();
+        br::MetreRow row;
+        const int colon = part.indexOf(':');
+        bool ok = true;
+        if (colon >= 0) {
+            row.bar = part.left(colon).trimmed().toInt(&ok);
+            if (!ok) return false;
+            part = part.mid(colon + 1).trimmed();
+        }
+        const int slash = part.indexOf('/');
+        if (slash <= 0) return false;
+        bool a = false, d = false;
+        row.num = part.left(slash).trimmed().toInt(&a);
+        row.den = part.mid(slash + 1).trimmed().toInt(&d);
+        if (!a || !d || row.bar < 1) return false;
+        out.push_back(row);
+    }
+    return !out.empty();
+}
+bool readSections(const QString& text, std::vector<br::SectionRow>& out) {
+    out.clear();
+    for (const auto& raw : text.split(',', Qt::SkipEmptyParts)) {
+        const QString part = raw.trimmed();
+        const int colon = part.lastIndexOf(':');
+        if (colon <= 0) return false;
+        bool ok = false;
+        const int bars = part.mid(colon + 1).trimmed().toInt(&ok);
+        if (!ok) return false;
+        out.push_back(br::SectionRow{part.left(colon).trimmed().toStdString(), bars});
+    }
+    return !out.empty();
+}
+
+// The unresolved rows' field names for an editor field.
+std::set<std::string> unresolvedNames(const std::string& field) {
+    if (field == "lanes") return {"lane", "lanes"};
+    if (field == "locks") return {"lock", "locks"};
+    if (field == "kit_ref") return {"kit", "kit_ref"};
+    return {field};
+}
+
+void markSaid(br::Brief& b, const std::string& field) {
+    b.inferredFields.erase(std::remove(b.inferredFields.begin(), b.inferredFields.end(), field), b.inferredFields.end());
+    if (std::find(b.explicitFields.begin(), b.explicitFields.end(), field) == b.explicitFields.end()) b.explicitFields.push_back(field);
+    const auto names = unresolvedNames(field);
+    std::vector<br::Unresolved> keep;
+    for (const auto& u : b.unresolved)
+        if (!names.count(u.field)) keep.push_back(u);
+    b.unresolved = keep;
+}
+
+QLabel* markLabel(QWidget* parent, const QString& name) {
+    auto* l = new QLabel(parent);
+    l->setObjectName(name);
+    l->setWordWrap(true);
+    return l;
+}
+}  // namespace
+
+// ---------------- BriefEditor ----------------
+
+BriefEditor::BriefEditor(QWidget* parent) : QWidget(parent) {
+    setObjectName("briefEditor");
+    setAccessibleName(tr("Brief"));
+    auto* root = new QVBoxLayout(this);
+    root->setContentsMargins(0, 0, 0, 0);
+
+    auto* band = new QGroupBox(tr("Band"), this);
+    auto* bandForm = new QFormLayout(band);
+    profile_ = new QComboBox(band);
+    profile_->setObjectName("briefProfile");
+    profile_->setAccessibleName(tr("Genre profile"));
+    profile_->addItem(tr("none chosen"), QString());
+    for (const auto& p : br::profiles()) profile_->addItem(q(p.name + " (" + p.idAtVersion() + ")"), q(p.idAtVersion()));
+    profileMark_ = markLabel(band, "briefProfileMark");
+    bandForm->addRow(tr("&Profile:"), profile_);
+    bandForm->addRow(QString(), profileMark_);
+    lanes_ = new QLabel(band);
+    lanes_->setObjectName("briefLanes");
+    lanes_->setWordWrap(true);
+    lanes_->setTextInteractionFlags(Qt::TextSelectableByKeyboard | Qt::TextSelectableByMouse);
+    lanes_->setFocusPolicy(Qt::StrongFocus);
+    lanes_->setAccessibleName(tr("Lanes"));
+    bandMark_ = markLabel(band, "briefLanesMark");
+    bandForm->addRow(tr("Lanes:"), lanes_);
+    bandForm->addRow(QString(), bandMark_);
+    locks_ = new QLineEdit(band);
+    locks_->setObjectName("briefLocks");
+    locks_->setAccessibleName(tr("Locked lanes, comma separated (the writer leaves them empty)"));
+    locksMark_ = markLabel(band, "briefLocksMark");
+    bandForm->addRow(tr("Loc&ked lanes:"), locks_);
+    bandForm->addRow(QString(), locksMark_);
+    root->addWidget(band);
+
+    auto* feel = new QGroupBox(tr("Feel"), this);
+    auto* feelForm = new QFormLayout(feel);
+    tempo_ = new QDoubleSpinBox(feel);
+    tempo_->setObjectName("briefTempo");
+    tempo_->setAccessibleName(tr("Tempo in beats per minute"));
+    tempo_->setRange(20, 300);
+    tempo_->setDecimals(1);
+    tempoMark_ = markLabel(feel, "briefTempoMark");
+    feelForm->addRow(tr("&Tempo (BPM):"), tempo_);
+    feelForm->addRow(QString(), tempoMark_);
+    metre_ = new QLineEdit(feel);
+    metre_->setObjectName("briefMetre");
+    metre_->setAccessibleName(tr("Metre map, for example 4/4 or 1:4/4, 9:3/4"));
+    metreMark_ = markLabel(feel, "briefMetreMark");
+    feelForm->addRow(tr("&Metre:"), metre_);
+    feelForm->addRow(QString(), metreMark_);
+    key_ = new QLineEdit(feel);
+    key_->setObjectName("briefKey");
+    key_->setAccessibleName(tr("Key: tonic and mode, for example A dorian"));
+    keyMark_ = markLabel(feel, "briefKeyMark");
+    feelForm->addRow(tr("&Key:"), key_);
+    feelForm->addRow(QString(), keyMark_);
+    root->addWidget(feel);
+
+    auto* form = new QGroupBox(tr("Form"), this);
+    auto* formForm = new QFormLayout(form);
+    sections_ = new QLineEdit(form);
+    sections_->setObjectName("briefSections");
+    sections_->setAccessibleName(tr("Sections and bars, for example Intro:8, Verse:16"));
+    sectionsMark_ = markLabel(form, "briefSectionsMark");
+    formForm->addRow(tr("Sec&tions:"), sections_);
+    formForm->addRow(QString(), sectionsMark_);
+    root->addWidget(form);
+
+    auto* sound = new QGroupBox(tr("Sound"), this);
+    auto* soundForm = new QFormLayout(sound);
+    kit_ = new QLabel(sound);
+    kit_->setObjectName("briefKit");
+    kit_->setTextInteractionFlags(Qt::TextSelectableByKeyboard | Qt::TextSelectableByMouse);
+    kit_->setFocusPolicy(Qt::StrongFocus);
+    kit_->setAccessibleName(tr("Kit"));
+    kitMark_ = markLabel(sound, "briefKitMark");
+    soundForm->addRow(tr("Kit:"), kit_);
+    soundForm->addRow(QString(), kitMark_);
+    root->addWidget(sound);
+
+    unresolved_ = markLabel(this, "briefUnresolved");
+    root->addWidget(unresolved_);
+    cost_ = markLabel(this, "briefCost");
+    cost_->setAccessibleName(tr("Cost of the next step"));
+    root->addWidget(cost_);
+
+    auto changed = [this] {
+        if (filling_) return;
+        refreshMarks();
+        emit edited();
+    };
+    connect(profile_, &QComboBox::currentIndexChanged, this, changed);
+    connect(tempo_, &QDoubleSpinBox::valueChanged, this, changed);
+    for (auto* e : {metre_, key_, sections_, locks_}) connect(e, &QLineEdit::textEdited, this, changed);
+    setEnabled(false);
+}
+
+void BriefEditor::setBrief(const br::Brief& b) {
+    filling_ = true;
+    base_ = b;
+    profile_->setCurrentIndex(std::max(0, profile_->findData(q(b.profile))));
+    tempo_->setValue(b.tempo);
+    metre_->setText(metreText(b));
+    key_->setText(keyText(b));
+    sections_->setText(sectionsText(b));
+    locks_->setText(locksText(b));
+    filling_ = false;
+    setEnabled(true);
+    refreshMarks();
+}
+
+br::Brief BriefEditor::brief() const {
+    if (!base_) return {};
+    br::Brief b = *base_;
+    bool changed = false;
+    std::vector<br::Unresolved> unreadable;
+    const std::string prof = profile_->currentData().toString().toStdString();
+    if (prof != b.profile) {
+        changed = true;
+        if (prof.empty()) {
+            b.profile.clear();
+            b.unresolved.push_back(br::Unresolved{"profile", "no profile chosen; pick one"});
+        } else {
+            (void)br::chooseProfile(b, prof);
+        }
+    }
+    if (std::abs(tempo_->value() - base_->tempo) > 1e-9) {
+        b.tempo = tempo_->value();
+        markSaid(b, "tempo");
+        changed = true;
+    }
+    if (metre_->text().trimmed() != metreText(*base_)) {
+        std::vector<br::MetreRow> rows;
+        if (readMetre(metre_->text(), rows)) b.metreMap = rows;
+        else unreadable.push_back(br::Unresolved{"metre_map", "cannot read the metre; write 4/4 or 1:4/4, 9:3/4"});
+        markSaid(b, "metre_map");
+        changed = true;
+    }
+    if (key_->text().simplified() != keyText(*base_)) {
+        const QStringList parts = key_->text().simplified().split(' ');
+        if (parts.size() == 2) {
+            b.keyTonic = parts[0].toStdString();
+            b.keyMode = parts[1].toLower().toStdString();
+        } else {
+            unreadable.push_back(br::Unresolved{"key", "cannot read the key; write a tonic and a mode, for example A dorian"});
+        }
+        markSaid(b, "key");
+        changed = true;
+    }
+    if (sections_->text().trimmed() != sectionsText(*base_)) {
+        std::vector<br::SectionRow> rows;
+        if (readSections(sections_->text(), rows)) b.sections = rows;
+        else unreadable.push_back(br::Unresolved{"sections", "cannot read the sections; write Name:bars, Name:bars"});
+        markSaid(b, "sections");
+        changed = true;
+    }
+    if (locks_->text().trimmed() != locksText(*base_)) {
+        b.locks.clear();
+        for (const auto& l : locks_->text().split(',', Qt::SkipEmptyParts)) b.locks.push_back(l.trimmed().toUpper().toStdString());
+        markSaid(b, "locks");
+        changed = true;
+    }
+    if (!changed) return *base_;
+    b.parent = br::briefHash(*base_);
+    br::recheck(b);
+    for (auto& u : unreadable) b.unresolved.push_back(std::move(u));  // after recheck, which drops rows of said fields
+    return b;
+}
+
+QString BriefEditor::markText(const std::string& field) const {
+    const br::Brief b = brief();
+    const auto names = unresolvedNames(field);
+    for (const auto& u : b.unresolved)
+        if (names.count(u.field)) return tr("unresolved: %1").arg(q(u.reason));
+    if (std::find(b.explicitFields.begin(), b.explicitFields.end(), field) != b.explicitFields.end()) return tr("said");
+    return tr("inferred");
+}
+
+void BriefEditor::refreshMarks() {
+    if (!base_) return;
+    const br::Brief b = brief();
+    auto mark = [this](QLabel* l, const std::string& field) { l->setText(tr("Mark: %1").arg(markText(field))); };
+    mark(profileMark_, "profile");
+    mark(bandMark_, "lanes");
+    mark(locksMark_, "locks");
+    mark(tempoMark_, "tempo");
+    mark(metreMark_, "metre_map");
+    mark(keyMark_, "key");
+    mark(sectionsMark_, "sections");
+    mark(kitMark_, "kit_ref");
+    lanes_->setText(lanesText(b));
+    kit_->setText(b.kitRef.empty() ? tr("none") : q(b.kitRef));
+    QStringList open;
+    for (const auto& u : b.unresolved) open << q(u.field + ": " + u.reason);
+    unresolved_->setText(open.isEmpty() ? tr("Nothing unresolved.")
+                                        : tr("Unresolved (Write stays refused until each is settled): %1").arg(open.join("; ")));
+}
+
+void BriefEditor::setCostLine(const QString& text) { cost_->setText(text); }
+QString BriefEditor::costLine() const { return cost_->text(); }
+
+// ---------------- ProofEPanel ----------------
+
+ProofEPanel::ProofEPanel(ws::WorkspaceService& song, QWidget* parent) : QWidget(parent), song_(&song) {
+    setObjectName("proofEPanel");
+    setAccessibleName(tr("Sentence to song through a brief"));
+    auto* root = new QVBoxLayout(this);
+    route_ = new QLabel(this);
+    route_->setObjectName("proofERoute");
+    route_->setWordWrap(true);
+    root->addWidget(route_);
+    sentence_ = new QPlainTextEdit(this);
+    sentence_->setObjectName("proofESentence");
+    sentence_->setAccessibleName(tr("The sentence the brief is read from"));
+    sentence_->setTabChangesFocus(true);
+    sentence_->setMaximumHeight(70);
+    root->addWidget(sentence_);
+    auto* row = new QHBoxLayout();
+    brief_ = new QPushButton(tr("&Brief"), this);
+    brief_->setObjectName("proofEBrief");
+    brief_->setAccessibleName(tr("Read the sentence into a brief here, nothing is sent"));
+    aiBrief_ = new QPushButton(tr("Ask the AI for the brief"), this);
+    aiBrief_->setObjectName("proofEAiBrief");
+    aiBrief_->setAccessibleName(tr("Prepare the AI brief request; it is shown before anything is sent"));
+    write_ = new QPushButton(tr("&Write"), this);
+    write_->setObjectName("proofEWrite");
+    write_->setAccessibleName(tr("Write the song from the brief"));
+    row->addWidget(brief_);
+    row->addWidget(aiBrief_);
+    row->addWidget(write_);
+    root->addLayout(row);
+    editor_ = new BriefEditor(this);
+    root->addWidget(editor_);
+    outbound_ = new QPlainTextEdit(this);
+    outbound_->setObjectName("proofEOutbound");
+    outbound_->setAccessibleName(tr("The exact text that will be sent"));
+    outbound_->setReadOnly(true);
+    outbound_->setTabChangesFocus(true);
+    root->addWidget(outbound_);
+    cost_ = markLabel(this, "proofECost");
+    root->addWidget(cost_);
+    auto* srow = new QHBoxLayout();
+    send_ = new QPushButton(tr("Send &once"), this);
+    send_->setObjectName("proofESend");
+    send_->setAccessibleName(tr("Send the text shown above, once"));
+    stop_ = new QPushButton(tr("Stop the send"), this);
+    stop_->setObjectName("proofEStop");
+    stop_->setAccessibleName(tr("Stop the running send; nothing is resent"));
+    srow->addWidget(send_);
+    srow->addWidget(stop_);
+    root->addLayout(srow);
+    result_ = new QPlainTextEdit(this);
+    result_->setObjectName("proofEResult");
+    result_->setAccessibleName(tr("Chart check and the comparison with the brief"));
+    result_->setReadOnly(true);
+    result_->setTabChangesFocus(true);
+    root->addWidget(result_);
+    auto* arow = new QHBoxLayout();
+    apply_ = new QPushButton(tr("&Apply"), this);
+    apply_->setObjectName("proofEApply");
+    apply_->setAccessibleName(tr("Apply the song to the main line"));
+    cancel_ = new QPushButton(tr("Discard the result"), this);
+    cancel_->setObjectName("proofECancel");
+    cancel_->setAccessibleName(tr("Discard the result; the main line is unchanged"));
+    arow->addWidget(apply_);
+    arow->addWidget(cancel_);
+    root->addLayout(arow);
+    status_ = markLabel(this, "proofEStatus");
+    root->addWidget(status_);
+
+    connect(brief_, &QPushButton::clicked, this, [this] { (void)localBrief(); });
+    connect(aiBrief_, &QPushButton::clicked, this, [this] { (void)prepareAiBrief(); });
+    connect(write_, &QPushButton::clicked, this, [this] { (void)write(); });
+    connect(send_, &QPushButton::clicked, this, [this] { (void)confirmSend(); });
+    connect(stop_, &QPushButton::clicked, this, [this] { cancelSend(); });
+    connect(apply_, &QPushButton::clicked, this, [this] { (void)apply(); });
+    connect(cancel_, &QPushButton::clicked, this, [this] { cancelResult(); });
+    connect(editor_, &BriefEditor::edited, this, [this] { updateButtons(); });
+    updateButtons();
+}
+
+ProofEPanel::~ProofEPanel() {
+    if (sending_ && runTransport_) runTransport_->cancel();
+}
+
+void ProofEPanel::setTransport(std::shared_ptr<VerbTransport> transport) {
+    transport_ = std::move(transport);
+    pinned_ = transport_ != nullptr;
+    updateButtons();
+}
+
+std::shared_ptr<VerbTransport> ProofEPanel::backend() const { return pinned_ ? transport_ : currentVerbTransport(); }
+
+void ProofEPanel::setSentence(const QString& sentence) { sentence_->setPlainText(sentence); }
+QString ProofEPanel::outboundText() const { return outbound_->toPlainText(); }
+QString ProofEPanel::resultText() const { return result_->toPlainText(); }
+QString ProofEPanel::statusText() const { return status_->text(); }
+QString ProofEPanel::routeText() const { return route_->text(); }
+void ProofEPanel::setStatus(const QString& s) { status_->setText(s); }
+
+void ProofEPanel::updateButtons() {
+    const auto t = backend();
+    route_->setText(t ? tr("AI: %1%2. Each send is shown first and goes only on your confirm.")
+                            .arg(t->label(), t->isMock() ? tr(" (mock, not a real model)") : QString())
+                      : tr("No AI connected: Write uses the local engines (offline) and sends nothing."));
+    brief_->setEnabled(!sending_);
+    aiBrief_->setEnabled(!sending_ && t != nullptr);
+    write_->setEnabled(!sending_ && editor_->hasBrief());
+    send_->setEnabled(!sending_ && pending_.has_value());
+    stop_->setEnabled(sending_);
+    const bool kept = run_ && run_->outcome == "kept";
+    apply_->setEnabled(!sending_ && (kept || offline_.has_value()));
+    cancel_->setEnabled(!sending_ && (kept || offline_.has_value()));
+    if (editor_->hasBrief()) {
+        editor_->setCostLine(t ? tr("Next: Write costs 1 call to %1 (plus at most 2 repair calls, each confirmed); the brief cost 0 or 1 call.")
+                                     .arg(t->label())
+                               : tr("Next: Write uses the local engines offline: 0 calls, nothing is sent."));
+    }
+}
+
+void ProofEPanel::clearPreview() {
+    pending_.reset();
+    pendingBrief_.reset();
+    outbound_->clear();
+    cost_->clear();
+}
+
+bool ProofEPanel::localBrief() {
+    auto b = br::localBrief(sentence_->toPlainText().toStdString());
+    if (!b.ok()) {
+        setStatus(tr("Brief refused (%1): %2").arg(q(b.error().code), q(b.error().message)));
+        return false;
+    }
+    clearPreview();
+    editor_->setBrief(b.value());
+    setStatus(tr("Local brief: read here from your sentence, 0 calls, nothing sent. Edit any field, then Write."));
+    updateButtons();
+    return true;
+}
+
+bool ProofEPanel::ensureRun() {
+    const auto t = backend();
+    if (!t) return false;
+    const std::string label = t->label().toStdString();
+    if (run_ && run_->outcome == "open" && run_->backend == label && runTransport_ == t) return true;
+    auto r = se::startRun(*song_, label, t->isMock(), ws::Actor::user());
+    if (!r.ok()) {
+        setStatus(tr("Could not start the run (%1): %2").arg(q(r.error().code), q(r.error().message)));
+        return false;
+    }
+    run_ = r.value();
+    runTransport_ = t;
+    offline_.reset();
+    return true;
+}
+
+bool ProofEPanel::prepareAiBrief() {
+    if (!backend()) {
+        setStatus(tr("No AI connected: the AI brief needs one. Brief reads the sentence here with no send."));
+        return false;
+    }
+    if (!ensureRun()) return false;
+    auto p = se::prepareBrief(*song_, *run_, sentence_->toPlainText().toStdString());
+    if (!p.ok()) {
+        setStatus(tr("AI brief refused (%1): %2").arg(q(p.error().code), q(p.error().message)));
+        return false;
+    }
+    pending_ = p.value();
+    pendingBrief_.reset();
+    outbound_->setPlainText(q(p.value().text));
+    cost_->setText(q(p.value().cost));
+    setStatus(tr("Nothing is sent yet. Read the text above, then Send once."));
+    updateButtons();
+    return true;
+}
+
+bool ProofEPanel::write() {
+    if (!editor_->hasBrief()) {
+        setStatus(tr("Press Brief first: Write works from a brief."));
+        return false;
+    }
+    const br::Brief b = editor_->brief();
+    if (!backend()) {  // FR-015: announced, never silent; nothing is sent
+        auto plan = br::offlineRequest(b);
+        if (!plan.ok()) {
+            setStatus(tr("Write refused (%1): %2").arg(q(plan.error().code), q(plan.error().message)));
+            return false;
+        }
+        gen::ComposeReport report;
+        auto song = gen::composeSong(plan.value().request, &report);
+        if (!song.ok()) {
+            setStatus(tr("Offline Write failed (%1): %2").arg(q(song.error().code), q(song.error().message)));
+            return false;
+        }
+        Composition c = std::move(song).take();
+        c.metadata["proof_e.route"] = "offline";
+        c.metadata["proof_e.brief_sha256"] = br::briefHash(b);
+        auto head = song_->snapshot("main");
+        offline_ = Offline{std::move(c), b, head.ok() ? head.value().token.str() : std::string()};
+        run_.reset();
+        clearPreview();
+        QStringList lines;
+        lines << tr("OFFLINE: written by the local engines (preset %1), not by an AI. Nothing was sent.").arg(q(plan.value().request.preset));
+        lines << tr("Tempo %1 BPM, %2 sections, %3 tracks.").arg(num(b.tempo)).arg(offline_->song.sections.size()).arg(offline_->song.tracks.size());
+        if (plan.value().notes.empty()) lines << tr("Brief mismatches: none known.");
+        for (const auto& n : plan.value().notes) lines << tr("Brief mismatch: %1").arg(q(n));
+        result_->setPlainText(lines.join('\n'));
+        setStatus(tr("No AI connected, so Write used the local engines offline (announced; 0 calls). Apply keeps it, Discard drops it."));
+        updateButtons();
+        return true;
+    }
+    if (!ensureRun()) return false;
+    auto p = se::prepareWrite(*song_, *run_, b);
+    if (!p.ok()) {
+        setStatus(tr("Write refused (%1): %2").arg(q(p.error().code), q(p.error().message)));
+        return false;
+    }
+    pending_ = p.value();
+    pendingBrief_ = b;
+    outbound_->setPlainText(q(p.value().text));
+    cost_->setText(q(p.value().cost));
+    setStatus(tr("Nothing is sent yet. Read the writer request above, then Send once."));
+    updateButtons();
+    return true;
+}
+
+se::Transport ProofEPanel::dispatcher() {
+    return [this](const std::string& request) -> cp::Dispatch {
+        auto t = runTransport_;
+        if (!t) return {cp::DispatchStatus::Failed, {}};
+        ai::verbs::VerbRequest req;
+        req.verb = ai::verbs::Verb::Create;
+        req.sentence = sentence_->toPlainText().toStdString();
+        req.text = request;
+        t->setProject(song_->info().id.str(), QString());
+        // The send runs off the GUI thread; the window stays live (Stop the send) while this waits for its one reply.
+        QFutureWatcher<VerbSendResult> watcher;
+        QEventLoop loop;
+        connect(&watcher, &QFutureWatcher<VerbSendResult>::finished, &loop, &QEventLoop::quit);
+        watcher.setFuture(QtConcurrent::run([t, req] { return t->send(req); }));
+        if (!watcher.isFinished()) loop.exec();
+        const VerbSendResult r = watcher.result();
+        if (r.cancelled) return {cp::DispatchStatus::Cancelled, {}};
+        if (!r.ok) return {cp::DispatchStatus::Failed, r.failureText};
+        return {cp::DispatchStatus::Ok, r.reply};
+    };
+}
+
+bool ProofEPanel::confirmSend() {
+    if (!pending_ || !run_ || sending_) return false;
+    const se::PreparedSend send = *pending_;
+    const std::optional<br::Brief> approved = pendingBrief_;
+    clearPreview();
+    sending_ = true;
+    updateButtons();
+    setStatus(tr("Sending once to %1...").arg(q(run_->backend)));
+    bool ok = false;
+    if (send.step == "brief") {
+        auto b = se::sendBrief(*song_, *run_, send, run_->backend, dispatcher());
+        sending_ = false;
+        if (b.ok()) {
+            editor_->setBrief(b.value());
+            setStatus(tr("AI brief received and checked against the profile. Edit any field, then Write."));
+            ok = true;
+        } else {
+            setStatus(tr("The AI brief did not arrive (%1): %2. It is not resent.").arg(q(b.error().code), q(b.error().message)));
+        }
+    } else if (approved) {
+        auto flow = orch::CandidateFlow::open(*song_, run_->branch);
+        if (!flow.ok()) {
+            sending_ = false;
+            setStatus(tr("Write refused (%1): %2").arg(q(flow.error().code), q(flow.error().message)));
+            updateButtons();
+            return false;
+        }
+        auto confirm = [this](const std::string& request) {
+            const QString text = q(request);
+            if (repairConfirm_) return repairConfirm_(text);
+            QMessageBox box(QMessageBox::Question, tr("Send a repair request?"),
+                            tr("Chart check found errors. Send this repair request once to %1 (%2 bytes)? Nothing is sent if you decline.")
+                                .arg(q(run_->backend))
+                                .arg(request.size()),
+                            QMessageBox::Yes | QMessageBox::No, this);
+            box.setDetailedText(text);
+            return box.exec() == QMessageBox::Yes;
+        };
+        auto rec = se::sendWrite(*song_, flow.value(), *run_, send, *approved, run_->backend, dispatcher(), dispatcher(), confirm);
+        sending_ = false;
+        if (rec.ok()) {
+            showResult();
+            ok = run_->outcome == "kept";
+        } else {
+            setStatus(tr("Write did not complete (%1): %2. Nothing is kept or resent.").arg(q(rec.error().code), q(rec.error().message)));
+        }
+    }
+    sending_ = false;
+    updateButtons();
+    return ok;
+}
+
+void ProofEPanel::cancelSend() {
+    if (!sending_ || !runTransport_) return;
+    runTransport_->cancel();
+    setStatus(tr("Stopping the send; nothing will be written or resent."));
+}
+
+void ProofEPanel::showResult() {
+    if (!run_) return;
+    const auto& r = *run_;
+    QStringList lines;
+    lines << tr("Written by %1%2; run %3, %4 calls, outcome %5.")
+                 .arg(q(r.backend), r.mock ? tr(" (mock, not a real model)") : QString(), q(r.id))
+                 .arg(r.sends)
+                 .arg(q(r.outcome));
+    const Json& counts = r.check["counts"];
+    if (counts.isObject())
+        lines << tr("Chart check of the written chart: %1 errors, %2 warnings.").arg(counts["error"].asInt()).arg(counts["warning"].asInt());
+    if (!r.repair.isNull()) lines << tr("Repair: %1.").arg(q(r.repair["outcome"].asString()));
+    if (r.outcome == "kept") {
+        int mismatches = 0;
+        for (const auto& row : r.comparison.asArray()) {
+            const std::string st = row["status"].asString();
+            mismatches += st == "mismatch";
+            lines << tr("%1: brief %2, song %3 - %4").arg(q(row["field"].asString()), q(row["brief"].asString()), q(row["song"].asString()), q(st));
+        }
+        lines << tr("Brief comparison: %1 mismatches. Apply commits this chart to the main line as you.").arg(mismatches);
+        setStatus(tr("The song is ready. Apply keeps it on the main line; Discard leaves the main line unchanged."));
+    } else {
+        lines << tr("Nothing was kept (%1); Apply stays off while chart check has errors.").arg(q(r.code));
+        setStatus(tr("Nothing was kept (%1). It is not resent; Write again for a new run.").arg(q(r.code)));
+    }
+    result_->setPlainText(lines.join('\n'));
+}
+
+bool ProofEPanel::apply() {
+    if (offline_) {
+        const br::Brief now = editor_->brief();
+        auto head = song_->snapshot("main");
+        if (!head.ok() || head.value().token.str() != offline_->mainToken || br::briefHash(now) != br::briefHash(offline_->brief)) {
+            setStatus(tr("Apply refused (candidate.stale): the main line or the brief changed after this song was made. Write again."));
+            offline_.reset();
+            updateButtons();
+            return false;
+        }
+        auto env = ws::envelopeFromScore(offline_->song);
+        if (!env.ok()) {
+            setStatus(tr("Apply refused (%1): %2").arg(q(env.error().code), q(env.error().message)));
+            return false;
+        }
+        ws::ChangeRequest req;
+        req.branch = "main";
+        req.baseToken = offline_->mainToken;
+        req.proposed = std::move(env).take();
+        req.kind = ws::ChangeKind::ManualEdit;
+        req.reason = "Offline Write (proof E, local engines; brief " + br::briefHash(offline_->brief).substr(0, 16) + ")";
+        req.scope = "song";
+        auto c = song_->commit(req, ws::Actor::user());
+        if (!c.ok()) {
+            setStatus(tr("Apply refused (%1): %2").arg(q(c.error().code), q(c.error().message)));
+            return false;
+        }
+        offline_.reset();
+        setStatus(tr("Applied the offline song as version %1.").arg(q(c.value().revision.str())));
+        updateButtons();
+        emit songChanged();
+        return true;
+    }
+    if (!run_) return false;
+    auto a = se::applyKept(*song_, *run_, editor_->brief(), ws::Actor::user());
+    if (!a.ok()) {
+        setStatus(tr("Apply refused (%1): %2. The main line is unchanged.").arg(q(a.error().code), q(a.error().message)));
+        if (a.error().code == "candidate.stale") se::cancelRun(*run_);
+        updateButtons();
+        return false;
+    }
+    run_->outcome = "applied";
+    setStatus(tr("Applied as version %1 on the main line, with the brief and the run recorded.").arg(q(a.value().revision.str())));
+    updateButtons();
+    emit songChanged();
+    return true;
+}
+
+void ProofEPanel::cancelResult() {
+    if (offline_) offline_.reset();
+    else if (run_) se::cancelRun(*run_);
+    result_->clear();
+    setStatus(tr("Discarded. The main line is unchanged; the draft branch keeps the send records."));
+    updateButtons();
+}
+
+}  // namespace mg::gui

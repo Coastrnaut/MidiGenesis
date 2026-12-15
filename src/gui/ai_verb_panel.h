@@ -30,6 +30,7 @@ class QFutureWatcher;
 namespace mg::gui {
 
 class AiVerbPreview;
+class ProofEPanel;
 
 class AiVerbPanel : public QWidget {
     Q_OBJECT
@@ -69,6 +70,8 @@ public:
     QString scopeText() const;
     void refreshSong();  // re-reads the song's sections into the occurrence list
     QString backendText() const;
+    // MG-3603 (proof E): sentence to song through an editable brief (Brief, Write, each send previewed, the person's Apply).
+    ProofEPanel* proofE() const { return proofE_; }
 
 signals:
     void barRequested(int bar);
@@ -122,6 +125,7 @@ private:
     QLabel* answerLabel_ = nullptr;
     QLabel* status_ = nullptr;
     AiVerbPreview* preview_ = nullptr;
+    ProofEPanel* proofE_ = nullptr;
     QFutureWatcher<VerbSendResult>* watcher_ = nullptr;
 };
 
