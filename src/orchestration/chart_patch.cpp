@@ -622,7 +622,7 @@ Json toJson(const PatchResult& r) {
         refusals.push(x);
     }
     j["refusals"] = refusals;
-    j["candidate"] = r.candidate.empty() ? Json() : Json(r.candidate);
+    j["candidate"] = Json(r.candidate);  // "" when refused (one schema type on every surface)
     j["block"] = r.block.isNull() ? Json::array() : r.block;
     j["scope"] = r.scope.isNull() ? Json::object() : r.scope;
     j["check"] = r.check.isNull() ? Json::object() : r.check;

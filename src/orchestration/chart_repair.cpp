@@ -84,7 +84,7 @@ Json repairChart(ws::WorkspaceService& service, CandidateFlow& flow, const Repai
     Json rec = Json::object();
     rec["schema"] = Json(kRepairSchema);
     rec["attempts"] = Json::array();
-    rec["candidate"] = Json();
+    rec["candidate"] = Json("");
     rec["refusals"] = Json::array();
     Json errorsJ = Json::object();
     const auto finish = [&](const char* outcome) {
@@ -252,7 +252,7 @@ Json repairChart(ws::WorkspaceService& service, CandidateFlow& flow, const Repai
             break;
         }
     }
-    rec["candidate"] = last.empty() ? Json() : Json(last);
+    rec["candidate"] = Json(last);  // "" when none is kept
     return finish(outcome);
 }
 

@@ -12,6 +12,11 @@
 // MG-3594 (design v2 F5): `studio chart format <file.mgchart> <industrial|funk>` returns chart::toJson of
 // chart::previewFormat, the same object as the MCP tool chart.format_preview: a diff only, exit 0 for identical and
 // refused; it has no option to write (specs/3594-mg-3594-chart-format-preview/).
+// MG-3596 (design v2 F3 with F2): `studio chart patch --patch FILE --project DIR` stages one PAT or SECTION block patch
+// of the song's kept MG Chart source as a kept candidate (mg.chart.patch/1, the same object as the MCP tool chart.patch);
+// `studio chart repair --replies FILE --project DIR` runs the two-attempt repair loop over captured replies only (no
+// provider, no network) and returns mg.chart.repair/1. Neither applies: only the person applies a kept candidate
+// (specs/3596-mg-3596-chart-patch/).
 // Registered by addChartCommands (studio_core.h, studio_commands.cpp).
 #include <optional>
 #include <string>
@@ -27,6 +32,8 @@
 #include "midigenesis/mgl/chart_corpus.h"
 #include "midigenesis/mgl/chart_format.h"
 #include "midigenesis/mgl/chart_parity.h"
+#include "midigenesis/orchestration/candidate_flow.h"
+#include "midigenesis/orchestration/chart_patch.h"
 
 namespace mg::studio {
 
@@ -241,6 +248,77 @@ Result<Json> cmdFormat(Invocation& inv) {
     return chart::toJson(preview.value());
 }
 
+std::optional<Error> branchOption(Invocation& inv, std::string& branch) {
+    if (!inv.params.contains("branch")) return std::nullopt;
+    if (!inv.params["branch"].isString() || inv.params["branch"].asString().empty()) return Error{"studio.usage.chart", "--branch needs a branch name"};
+    branch = inv.params["branch"].asString();
+    return std::nullopt;
+}
+
+Result<Json> readJsonFile(Invocation& inv, const char* key, const char* what) {
+    using R = Result<Json>;
+    if (!inv.params[key].isString() || inv.params[key].asString().empty())
+        return R::fail("studio.usage.chart", std::string("--") + key + " <file> is required: " + what);
+    const std::string path = inv.params[key].asString();
+    if (auto e = holdout(path)) return R(*e);
+    auto bytes = readText(path, 1u << 20);
+    if (!bytes.ok()) return R::fail("studio.io.chart", std::string("cannot read --") + key + ": " + bytes.error().message);
+    auto j = Json::parse(bytes.value());
+    if (!j.ok()) return R::fail("studio.parse.chart", std::string("--") + key + " is not JSON");
+    return j.value();
+}
+
+Result<Json> cmdPatch(Invocation& inv) {
+    using R = Result<Json>;
+    if (inv.params["args"].isArray() && inv.params["args"].size() != 0)
+        return R::fail("studio.usage.chart", "studio chart patch takes no words: studio chart patch --patch FILE --project DIR [--branch B]");
+    auto j = readJsonFile(inv, "patch", "the patch request");
+    if (!j.ok()) return R(j.error());
+    auto patch = orch::chartpatch::patchFromJson(j.value());
+    if (!patch.ok()) return R::fail("studio.parse.chart", patch.error().code + ": " + patch.error().message);
+    auto p = std::move(patch).take();
+    if (auto e = branchOption(inv, p.branch)) return R(*e);
+    auto flow = orch::CandidateFlow::open(inv.service, p.branch);
+    if (!flow.ok()) return R::fail("studio.io.chart", "cannot open the kept candidates: " + flow.error().code + ": " + flow.error().message);
+    auto f = std::move(flow).take();
+    return orch::chartpatch::toJson(orch::chartpatch::stagePatch(inv.service, f, p, orch::CandidateSource::Tool));
+}
+
+Result<Json> cmdRepair(Invocation& inv) {
+    using R = Result<Json>;
+    namespace cpch = orch::chartpatch;
+    if (inv.params["args"].isArray() && inv.params["args"].size() != 0)
+        return R::fail("studio.usage.chart", "studio chart repair takes no words: studio chart repair --replies FILE --project DIR [--branch B]");
+    auto j = readJsonFile(inv, "replies", "the captured replies");
+    if (!j.ok()) return R(j.error());
+    const Json& list = j.value()["replies"];
+    if (!list.isArray()) return R::fail("studio.parse.chart", "--replies holds {\"replies\": [{\"status\": ok|uncertain|failed|cancelled, \"text\": ...}]}");
+    std::vector<cpch::Dispatch> replies;
+    for (const auto& x : list.asArray()) {
+        const std::string st = x["status"].asString();
+        cpch::Dispatch d;
+        if (st == "ok") d.status = cpch::DispatchStatus::Ok;
+        else if (st == "uncertain") d.status = cpch::DispatchStatus::Uncertain;
+        else if (st == "failed") d.status = cpch::DispatchStatus::Failed;
+        else if (st == "cancelled") d.status = cpch::DispatchStatus::Cancelled;
+        else return R::fail("studio.parse.chart", "a captured reply's status is ok, uncertain, failed or cancelled");
+        if (d.status == cpch::DispatchStatus::Ok && !x["text"].isString()) return R::fail("studio.parse.chart", "an ok reply needs its text");
+        d.reply = x["text"].asString();
+        replies.push_back(std::move(d));
+    }
+    cpch::RepairOptions o;
+    if (auto e = branchOption(inv, o.branch)) return R(*e);
+    auto flow = orch::CandidateFlow::open(inv.service, o.branch);
+    if (!flow.ok()) return R::fail("studio.io.chart", "cannot open the kept candidates: " + flow.error().code + ": " + flow.error().message);
+    auto f = std::move(flow).take();
+    std::size_t next = 0;  // captured replies in order; with none left the attempt is a failed dispatch: nothing is ever sent
+    const cpch::RepairTransport transport = [&](const std::string&) {
+        if (next >= replies.size()) return cpch::Dispatch{cpch::DispatchStatus::Failed, {}};
+        return replies[next++];
+    };
+    return cpch::repairChart(inv.service, f, transport, o);
+}
+
 Result<Json> cmdCheckCorpus(Invocation& inv) {
     using R = Result<Json>;
     const Json& args = inv.params["args"];
@@ -310,6 +388,40 @@ CatalogInfo formatCatalog() {
     c.baseRevision = "none";
     c.examples = {{{"studio", "chart", "format", "{outdir}/none.txt", "--json"}, 2, "without the dialect is studio.usage.chart"},
                   {{"studio", "chart", "format", "{outdir}/none.txt", "funk", "--json"}, 3, "a missing chart is studio.io.chart"}};
+    return c;
+}
+
+CatalogInfo patchCatalog() {
+    CatalogInfo c;
+    c.params = schemaOf(R"json({"type": "object", "additionalProperties": false, "properties": {
+        "patch": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "required: the patch JSON file: branch?, base_revision, source_sha256, block {kind PAT|SECTION, name}, old_block_sha256, new_block, scope {lanes, begin, end, placement?, iteration?}, fields"},
+        "branch": {"type": "string", "minLength": 1, "maxLength": 200, "description": "the branch (default: the patch's branch, else main)"}}})json");
+    c.output = schemaOf(R"json({"type": "object", "required": ["schema", "verdict", "refusals", "candidate", "block", "scope", "check", "changes", "preview"], "properties": {
+        "schema": {"type": "string", "enum": ["mg.chart.patch/1"]}, "verdict": {"type": "string", "enum": ["staged", "refused"]},
+        "refusals": {"type": "array", "items": {"type": "object"}}, "candidate": {"type": "string", "description": "the kept candidate id; empty when none is kept"}, "block": {"type": "array", "items": {"type": "object"}},
+        "scope": {"type": "object"}, "check": {"type": "object"}, "changes": {"type": "object"}, "preview": {"type": "object"}}})json");
+    c.sideEffect = "propose";
+    c.baseRevision = "required";
+    c.examples = {{{"studio", "chart", "patch", "--project", "{project}", "--json"}, 2, "without --patch is studio.usage.chart"},
+                  {{"studio", "chart", "patch", "--patch", "{outdir}/none.json", "--project", "{project}", "--json"}, 3, "a missing patch file is studio.io.chart"}};
+    return c;
+}
+
+CatalogInfo repairCatalog() {
+    CatalogInfo c;
+    c.params = schemaOf(R"json({"type": "object", "additionalProperties": false, "properties": {
+        "replies": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "required: captured replies {\"replies\": [{\"status\": ok|uncertain|failed|cancelled, \"text\"}]}, used in order; no provider is called"},
+        "branch": {"type": "string", "minLength": 1, "maxLength": 200, "description": "the branch (default main)"}}})json");
+    c.output = schemaOf(R"json({"type": "object", "required": ["schema", "outcome", "attempts", "candidate", "refusals", "errors"], "properties": {
+        "schema": {"type": "string", "enum": ["mg.chart.repair/1"]},
+        "outcome": {"type": "string", "enum": ["repaired", "attempts_used", "no_progress", "cancelled", "uncertain", "failed", "nothing_to_repair", "refused"]},
+        "attempts": {"type": "array", "items": {"type": "object"}}, "candidate": {"type": "string", "description": "the kept candidate id; empty when none is kept"},
+        "refusals": {"type": "array", "items": {"type": "object"}}, "errors": {"type": "object"}}})json");
+    c.outcomes = {"repaired", "attempts_used", "no_progress", "cancelled", "uncertain", "failed", "nothing_to_repair", "refused"};
+    c.sideEffect = "propose";
+    c.baseRevision = "optional";
+    c.examples = {{{"studio", "chart", "repair", "--project", "{project}", "--json"}, 2, "without --replies is studio.usage.chart"},
+                  {{"studio", "chart", "repair", "--replies", "{outdir}/none.json", "--project", "{project}", "--json"}, 3, "a missing replies file is studio.io.chart"}};
     return c;
 }
 
@@ -420,6 +532,16 @@ void addChartCommands(Registry& r) {
     format.catalog = formatCatalog();
     format.songOptional = true;
     r.add(std::move(format));
+    CommandRow patch{"chart patch",
+                     "stage one PAT or SECTION block patch of the song's kept MG Chart source as a kept candidate, checked against its base, block, scope and fields; never applies; the same result as the MCP tool chart.patch",
+                     [](const Json&) { return true; }, true, {0, 1, 2, 3, 4, 7}, cmdPatch};
+    patch.catalog = patchCatalog();
+    r.add(std::move(patch));
+    CommandRow repair{"chart repair",
+                      "repair the chart check errors of the song's kept MG Chart source over captured replies only (no provider): at most 2 attempts, one block per reply, the last valid candidate kept; never applies",
+                      [](const Json&) { return true; }, true, {0, 1, 2, 3, 4, 7}, cmdRepair};
+    repair.catalog = repairCatalog();
+    r.add(std::move(repair));
     CommandRow checkCorpus{"chart check-corpus",
                            "run chart check over one or more corpus manifests, raw reply and effective source apart, with totals per dialect, industrial 001-014 and raw_from=source apart",
                            nullptr, false, {0, 1, 2, 3, 4, 7}, cmdCheckCorpus};

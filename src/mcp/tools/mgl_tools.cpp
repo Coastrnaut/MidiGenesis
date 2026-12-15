@@ -24,6 +24,8 @@
 #include "midigenesis/mgl/register_plan.h"
 #include "midigenesis/mgl/replay.h"
 #include "midigenesis/mgl/semantic.h"
+#include "midigenesis/orchestration/candidate_flow.h"
+#include "midigenesis/orchestration/chart_patch.h"
 #include "midigenesis/workspace/chart_project.h"
 #include "midigenesis/workspace/service.h"
 
@@ -475,6 +477,57 @@ Json chartFormatOutputSchema() {
         "refusals":{"type":"array","items":{"type":"string"}}}})js").value();
 }
 
+// MG-3596 (design v2 F3): chart.patch stages one PAT or SECTION block patch of the bound song's kept MG Chart source
+// (main branch) as a kept candidate with source ai_verb; never applies, never a path. The same object as `studio chart
+// patch` (mg.chart.patch/1).
+ToolOutcome runChartPatch(const Json& args, ToolContext& ctx) {
+    if (!ctx.songWorkspace) return errorOutcome("mcp.song.unavailable: no song workspace is bound to this server", "/project_id");
+    auto snap = ctx.songWorkspace->snapshot("main");
+    if (!snap.ok()) return errorOutcome(snap.error().code + ": " + snap.error().message, "/project_id");
+    if (snap.value().workspace.str() != args["project_id"].asString())
+        return errorOutcome("chart.patch.unknown_project: unknown project id; read it with song.info", "/project_id");
+    Json req = args;
+    req.mutObject().erase("project_id");
+    auto patch = orch::chartpatch::patchFromJson(req);
+    if (!patch.ok()) return errorOutcome(patch.error().code + ": " + patch.error().message, "");
+    auto flow = orch::CandidateFlow::open(*ctx.songWorkspace, "main");
+    if (!flow.ok()) return errorOutcome(flow.error().code + ": " + flow.error().message, "");
+    auto f = std::move(flow).take();
+    ToolOutcome o;
+    o.structured = orch::chartpatch::toJson(orch::chartpatch::stagePatch(*ctx.songWorkspace, f, patch.value(), orch::CandidateSource::AiVerb));
+    return o;
+}
+
+Json chartPatchInputSchema() {
+    return Json::parse(R"js({"type":"object","additionalProperties":false,
+        "required":["project_id","base_revision","source_sha256","block","old_block_sha256","new_block","scope","fields"],"properties":{
+        "project_id":{"type":"string","minLength":1,"maxLength":128,"description":"the bound song workspace id (song.info); the patch is staged on its main branch"},
+        "base_revision":{"type":"string","minLength":1,"maxLength":128,"description":"the head revision the patch was made on"},
+        "source_sha256":{"type":"string","minLength":64,"maxLength":64,"description":"SHA-256 of the kept chart source"},
+        "block":{"type":"object","additionalProperties":false,"required":["kind","name"],"properties":{
+            "kind":{"type":"string","enum":["PAT","SECTION"],"maxLength":7},"name":{"type":"string","minLength":1,"maxLength":200}}},
+        "old_block_sha256":{"type":"string","minLength":64,"maxLength":64,"description":"SHA-256 of the block as it is"},
+        "new_block":{"type":"string","minLength":1,"maxLength":65536,"description":"the whole new block, its PAT or SECTION line included"},
+        "scope":{"type":"object","additionalProperties":false,"required":["lanes","begin","end"],"properties":{
+            "lanes":{"type":"array","minItems":1,"maxItems":64,"items":{"type":"integer","minimum":1},"description":"stable lane (track) ids"},
+            "begin":{"type":"integer","minimum":0},"end":{"type":"integer","minimum":1,"description":"half-open tick range [begin, end)"},
+            "placement":{"type":"string","minLength":1,"maxLength":64,"description":"a pattern use s<i>.l<j>.p<k>, with iteration"},
+            "iteration":{"type":"integer","minimum":0,"description":"the pass of the placement, from 0"}}},
+        "fields":{"type":"array","minItems":1,"maxItems":7,"items":{"type":"string","enum":["pitch","start","length","velocity","articulation","notes","controls"],"maxLength":12}}}})js").value();
+}
+
+Json chartPatchOutputSchema() {
+    return Json::parse(R"js({"type":"object","additionalProperties":false,
+        "required":["schema","verdict","refusals","candidate","block","scope","check","changes","preview"],"properties":{
+        "schema":{"type":"string","enum":["mg.chart.patch/1"]},
+        "verdict":{"type":"string","enum":["staged","refused"],"description":"staged: one kept candidate for the person to apply"},
+        "refusals":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["code","message"],"properties":{
+            "code":{"type":"string"},"message":{"type":"string"}}}},
+        "candidate":{"type":"string","description":"the kept candidate id; empty when refused"},
+        "block":{"type":"array","items":{"type":"object"}},
+        "scope":{"type":"object"},"check":{"type":"object"},"changes":{"type":"object"},"preview":{"type":"object"}}})js").value();
+}
+
 }  // namespace
 
 void registerMglTools(ToolRegistry& r) {
@@ -597,6 +650,22 @@ void registerMglTools(ToolRegistry& r) {
     fp.sideEffect = SideEffect::ReadOnly;
     fp.handler = runChartFormatPreview;
     addBuiltin(r, std::move(fp));
+
+    ToolSpec cp;  // MG-3596 (design v2 F3)
+    cp.name = "chart.patch";
+    cp.title = "Stage a patch of one MG Chart block";
+    cp.description = "Stages a patch of one PAT or SECTION block of the bound song's kept MG Chart source as a kept candidate on "
+                     "main for the person to apply. The patch names its base revision, the source and old block SHA-256, the "
+                     "lanes and tick range it may change (optionally one pass of a pattern use) and the note fields it may "
+                     "change. Refused, with nothing kept, for a moved base, a changed block, new chart.check errors, any effect "
+                     "outside the scope or of a field not listed, a no-op or a lock. Never applies. The same result as `studio "
+                     "chart patch`.";
+    cp.inputSchema = chartPatchInputSchema();
+    cp.outputSchema = chartPatchOutputSchema();
+    cp.capabilities = {"candidate.write", "score.read"};
+    cp.sideEffect = SideEffect::CandidateWrite;
+    cp.handler = runChartPatch;
+    addBuiltin(r, std::move(cp));
 }
 
 }  // namespace mg::mcp

@@ -7,6 +7,8 @@
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <functional>
+#include <memory>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -362,7 +364,7 @@ int caseRepair() {
         CK(cap.requests.size() == 1 && cap.requests[0].find("chart.syntax.note") != std::string::npos);
         CK(cap.requests[0].find("--- PAT lead") != std::string::npos && cap.requests[0].find("--- PAT kit") == std::string::npos);
         CK(r["attempts"].size() == 1 && r["attempts"].asArray()[0]["request_sha256"].asString() == sha256Hex(cap.requests[0]));
-        CK(r["candidate"].isString() && open == 1 && r["errors"]["end"].asInt() == 0);
+        CK(!r["candidate"].asString().empty() && open == 1 && r["errors"]["end"].asInt() == 0);
     }
     // 2. two errors in two blocks, fixed one per attempt: repaired after 2, only the last candidate kept
     {
@@ -385,7 +387,7 @@ int caseRepair() {
         Captured cap;
         cap.replies = {ok("PAT lead TPT\n" + kBadLead), ok("PAT lead TPT\n" + kLead)};
         const Json r = repair(song(kKeys, kBadLead, kKick), cap, &open);
-        CK(r["outcome"].asString() == "no_progress" && cap.requests.size() == 1 && open == 0 && r["candidate"].isNull());
+        CK(r["outcome"].asString() == "no_progress" && cap.requests.size() == 1 && open == 0 && r["candidate"].asString().empty());
     }
     // 5. a reply that is not one sent block
     {
@@ -417,7 +419,7 @@ int caseRepair() {
         Captured late;
         late.replies = {ok("PAT lead TPT\n" + kLead), {DispatchStatus::Uncertain, {}}};
         r = repair(song(kKeys, kBadLead, kBadKick), late, &open);
-        CK(r["outcome"].asString() == "uncertain" && late.requests.size() == 2 && open == 1 && r["candidate"].isString());
+        CK(r["outcome"].asString() == "uncertain" && late.requests.size() == 2 && open == 1 && !r["candidate"].asString().empty());
     }
     // 7. cancelled before the first send: nothing is sent
     {
@@ -436,6 +438,195 @@ int caseRepair() {
     return 0;
 }
 
+// ---------------- the surfaces ----------------
+
+Json patchJson(const ChartPatch& p) {
+    Json j = Json::object();
+    j["base_revision"] = Json(p.baseRevision);
+    j["source_sha256"] = Json(p.sourceSha256);
+    Json b = Json::object();
+    b["kind"] = Json(p.block.kind);
+    b["name"] = Json(p.block.name);
+    j["block"] = b;
+    j["old_block_sha256"] = Json(p.oldBlockSha256);
+    j["new_block"] = Json(p.newBlock);
+    Json sc = Json::object();
+    Json lanes = Json::array();
+    for (auto l : p.scope.lanes) lanes.push(Json(static_cast<std::int64_t>(l)));
+    sc["lanes"] = lanes;
+    sc["begin"] = Json(static_cast<std::int64_t>(p.scope.begin));
+    sc["end"] = Json(static_cast<std::int64_t>(p.scope.end));
+    j["scope"] = sc;
+    Json f = Json::array();
+    for (const auto& x : p.fields) f.push(Json(x));
+    j["fields"] = f;
+    return j;
+}
+
+Json callPatch(const Json& args, bool* isError, ws::WorkspaceService* svc) {
+    static const mcp::ToolRegistry r = mcp::builtinRegistry();
+    mcp::ToolContext ctx;
+    ctx.songWorkspace = svc;
+    const auto out = r.call("chart.patch", args, ctx);
+    *isError = !out || out->isError;
+    return out ? out->structured : Json();
+}
+
+// The same patch through the core on a twin song: the objects match byte for byte apart from the candidate id, which
+// names the twin's own base (FR-012).
+std::string coreObject(const std::string& text, const Json& request, orch::CandidateSource source) {
+    Song t;
+    if (!open(t, text)) return "open failed";
+    auto f = orch::CandidateFlow::open(*t.svc, "main").take();
+    auto p = patchFromJson(request);
+    if (!p.ok()) return "bad request";
+    ChartPatch q = p.value();
+    q.baseRevision = head(t).revision.id.str();
+    Json j = toJson(stagePatch(*t.svc, f, q, source));
+    j["candidate"] = Json(std::string());
+    return j.dump();
+}
+
+int caseMcp() {
+    Song s;
+    const std::string text = song(kKeys, kLead, kKick);
+    CK(open(s, text));
+    const StableId lead = laneOf(head(s).envelope.score, "lead");
+    Json args = patchJson(patchOf(s, {"PAT", "lead"}, "PAT lead TPT\nM A4 4 C5 4 r 8", {lead}, {"pitch"}));
+    args["project_id"] = Json(head(s).workspace.str());
+    bool err = true;
+    Json out = callPatch(args, &err, &*s.svc);
+    CK(!err && out["verdict"].asString() == "staged" && !out["candidate"].asString().empty());
+    auto flow = orch::CandidateFlow::open(*s.svc, "main").take();
+    const auto* c = flow.find(out["candidate"].asString());
+    CK(c && c->source == orch::CandidateSource::AiVerb && openCandidates(flow) == 1);
+    CK(head(s).revision.id.str() == args["base_revision"].asString());  // never applies
+    Json same = out;
+    same["candidate"] = Json(std::string());
+    Json req = args;
+    req.mutObject().erase("project_id");
+    CK(same.dump() == coreObject(text, req, orch::CandidateSource::AiVerb));
+    // a refusal is a result, not a tool error
+    Json stale = args;
+    stale["base_revision"] = Json("rev_00000000000000000000000000");
+    out = callPatch(stale, &err, &*s.svc);
+    CK(!err && out["verdict"].asString() == "refused" && out["refusals"].asArray()[0]["code"].asString() == "chart.patch.stale_base");
+    Json other = args;
+    other["project_id"] = Json("w_not_this_one");
+    callPatch(other, &err, &*s.svc);
+    CK(err);
+    callPatch(args, &err, nullptr);
+    CK(err);
+    Json bad = args;
+    bad["fields"] = Json::array();
+    callPatch(bad, &err, &*s.svc);
+    CK(err);
+    std::printf("chart_patch_check mcp: OK\n");
+    return 0;
+}
+
+struct RunOut {
+    int code = -1;
+    Json env;
+    std::string out;
+};
+RunOut runStudio(std::vector<std::string> args, std::shared_ptr<ws::WorkspaceStore> store) {
+    std::ostringstream out, err;
+    std::istringstream in;
+    studio::Host host;
+    host.program = "chart_patch_check";
+    host.openProject = [store](const std::string&, bool, bool) -> Result<studio::ProjectAccess> {
+        studio::ProjectAccess a;
+        a.store = store;
+        return a;
+    };
+    args.push_back("--project");
+    args.push_back("song");
+    args.push_back("--json");
+    RunOut r;
+    r.code = studio::run(args, host, out, err, in);
+    r.out = out.str() + err.str();
+    auto j = Json::parse(out.str());
+    if (j.ok()) r.env = j.value();
+    return r;
+}
+
+int caseCli() {
+    const fs::path dir = fs::temp_directory_path() / ("mg_chart_patch_check_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+    fs::create_directories(dir);
+    const auto write = [&](const std::string& name, const std::string& body) {
+        std::ofstream o(dir / name, std::ios::binary);
+        o << body;
+        return (dir / name).generic_string();
+    };
+    const auto chartSong = [](const std::string& text) -> std::shared_ptr<ws::MemoryWorkspaceStore> {
+        auto store = std::make_shared<ws::MemoryWorkspaceStore>();
+        auto created = ws::WorkspaceService::create(*store, "Patch Check");
+        if (!created.ok()) return nullptr;
+        auto svc = std::move(created).take();
+        if (!ws::chartproj::importChart(svc, "main", text, Dialect::Funk, "test-writer", ws::Actor::user()).ok()) return nullptr;
+        return store;
+    };
+    const std::string text = song(kKeys, kLead, kKick);
+    auto store = chartSong(text);
+    CK(store);
+    auto opened = ws::WorkspaceService::open(*store);
+    CK(opened.ok());
+    auto svc = std::move(opened).take();
+    const auto h = svc.snapshot("main").value();
+    const StableId lead = laneOf(h.envelope.score, "lead");
+    ChartPatch p;
+    p.baseRevision = h.revision.id.str();
+    p.sourceSha256 = sha256Hex(text);
+    p.block = {"PAT", "lead"};
+    p.oldBlockSha256 = sha256Hex(kLeadBlock);
+    p.newBlock = "PAT lead TPT\nM A4 4 C5 4 r 8";
+    p.scope.lanes = {lead};
+    p.scope.end = 1'000'000;
+    p.fields = {"pitch"};
+    const Json request = patchJson(p);
+    RunOut r = runStudio({"studio", "chart", "patch", "--patch", write("patch.json", request.dump())}, store);
+    if (r.code != 0) std::printf("chart_patch_check: cli %s\n", r.out.substr(0, 600).c_str());
+    CK(r.code == 0 && r.env["ok"].asBool() && r.env["result"]["verdict"].asString() == "staged");
+    Json same = r.env["result"];
+    same["candidate"] = Json(std::string());
+    CK(same.dump() == coreObject(text, request, orch::CandidateSource::Tool));
+    CK(svc.snapshot("main").value().revision.id.str() == h.revision.id.str());  // never applies
+    auto flow = orch::CandidateFlow::open(svc, "main").take();
+    const auto* kept = flow.find(r.env["result"]["candidate"].asString());
+    CK(openCandidates(flow) == 1 && kept && kept->source == orch::CandidateSource::Tool);
+    // usage, io and parse
+    CK(runStudio({"studio", "chart", "patch"}, store).code == 2);
+    CK(runStudio({"studio", "chart", "patch", "--patch", (dir / "none.json").generic_string()}, store).code == 3);
+    CK(runStudio({"studio", "chart", "patch", "--patch", write("bad.json", "{")}, store).code == 4);
+    CK(runStudio({"studio", "chart", "patch", "--patch", write("bad2.json", "{}")}, store).code == 4);
+    // repair over captured replies only
+    const auto repliesFile = [&](const std::string& name, const std::string& status, const std::string& reply) {
+        Json all = Json::object();
+        Json list = Json::array();
+        Json one = Json::object();
+        one["status"] = Json(status);
+        if (status == "ok") one["text"] = Json(reply);
+        list.push(one);
+        all["replies"] = list;
+        return write(name, all.dump());
+    };
+    auto broken = chartSong(song(kKeys, kBadLead, kKick));
+    CK(broken);
+    r = runStudio({"studio", "chart", "repair", "--replies", repliesFile("ok.json", "ok", "PAT lead TPT\n" + kLead)}, broken);
+    CK(r.code == 0 && r.env["result"]["schema"].asString() == "mg.chart.repair/1" && r.env["result"]["outcome"].asString() == "repaired");
+    auto broken2 = chartSong(song(kKeys, kBadLead, kKick));
+    CK(broken2);
+    r = runStudio({"studio", "chart", "repair", "--replies", repliesFile("uncertain.json", "uncertain", "")}, broken2);
+    CK(r.code == 0 && r.env["result"]["outcome"].asString() == "uncertain" && r.env["result"]["attempts"].size() == 1);
+    CK(runStudio({"studio", "chart", "repair"}, broken2).code == 2);
+    CK(runStudio({"studio", "chart", "repair", "--replies", repliesFile("maybe.json", "maybe", "")}, broken2).code == 4);
+    std::error_code ec;
+    fs::remove_all(dir, ec);
+    std::printf("chart_patch_check cli: OK\n");
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(chart_patch_check, int argc, char** argv) {
@@ -446,6 +637,8 @@ MG_TEST_MAIN_ARGS(chart_patch_check, int argc, char** argv) {
     const std::string c = argv[1];
     if (c == "core") return caseCore();
     if (c == "repair") return caseRepair();
+    if (c == "mcp") return caseMcp();
+    if (c == "cli") return caseCli();
     std::printf("chart_patch_check: FAIL unknown case %s\n", c.c_str());
     return 1;
 }

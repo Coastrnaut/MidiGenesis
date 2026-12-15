@@ -2,11 +2,11 @@
 
 ## Core (mg_core, `mg::orch::chartpatch`)
 
-- `stagePatch(flow, service, patch, caller, source) -> PatchResult`. It never commits a version. On `staged` exactly one
+- `stagePatch(service, flow, patch, source) -> PatchResult`. It never commits a version. On `staged` exactly one
   candidate is kept. On `refused` nothing is kept.
-- `applyPatch(flow, service, candidateId, person) -> Result<CommitResult>`. Only a person may apply. The checks of
+- `applyPatch(service, flow, candidateId, person) -> Result<CommitResult>`. Only a person may apply. The checks of
   FR-009 run first.
-- `repairChart(flow, service, transport, options) -> RepairRecord`. It sends at most 2 requests and never sends the same
+- `repairChart(service, flow, transport, options) -> Json` (the RepairRecord). It sends at most 2 requests and never sends the same
   request twice.
 
 ## Refusal codes
@@ -26,16 +26,19 @@
 | `chart.patch.field_not_permitted` | an in-scope change of a field not listed |
 | `chart.patch.no_op` | same block or same score |
 | `chart.patch.locked` | `orch::checkLocksBeforeSaving` refuses |
+| `chart.patch.not_reproduced` | Apply: re-splicing the recorded blocks on the head does not give the stored result |
 | `chart.project.no_source` | not a chart version (MG-3573) |
 | `chart.repair.nothing_to_repair` | F1 finds no error |
 | `chart.repair.reply` | empty, oversized or not one sent block |
+| `chart.repair.no_block` | every error lies outside a PAT or SECTION block; nothing is sent |
 
 ## Surfaces
 
 - `studio chart patch --project DIR --patch FILE [--branch B]`: prints the PatchResult. Exits 0 when staged or refused,
   2 on a usage error, 3 when the project cannot be opened.
 - `studio chart repair --project DIR --replies FILE [--branch B]`: FILE is `{"replies": [{"status": "ok", "text": ...},
-  ...]}`. Prints the RepairRecord. Exits as above. It never contacts a provider.
+  ...]}` (status ok, uncertain, failed or cancelled), used in order; with none left an attempt counts as `failed`.
+  Prints the RepairRecord. Exits as above, and 4 for a malformed patch or replies file. It never contacts a provider.
 - MCP `chart.patch` (propose): input `project_id` plus the request fields. Output: the PatchResult. No path, no apply.
 
 ## Candidate source and stored parameters
@@ -43,12 +46,17 @@
 The candidate source is `ai_verb` for MCP `chart.patch` and the repair loop, and `tool` for `studio chart patch`. The
 stored parameters hold only:
 - `base_revision`, `source_sha256`;
-- `blocks` `[{kind, name, old_sha256, new_sha256}]` (one entry, or up to two for a repair);
-- the scope and the fields.
+- per replaced block N (from 1; one for a patch, up to two for a repair): `block.N` ("KIND name"), `block.N.old_sha256`,
+  `block.N.new_sha256`;
+- `scope.lanes` (comma-separated ids), `scope.ticks` ("begin-end") and `fields` (comma-separated).
+
+The tool is `chart.patch` or `chart.repair`. In every result object `candidate` is the kept id, or "" when none is kept
+(one JSON type on every surface).
 
 They hold no prompt, no reply text and no credential.
 
 ## Repair outcomes
 
 `repaired`, `attempts_used`, `no_progress`, `cancelled`, `uncertain` (not known whether received), `failed` (known not
-delivered) and `nothing_to_repair`. Every stop sends nothing more: no resend and no other transport.
+delivered), `nothing_to_repair` and `refused` (the head cannot be repaired by a block patch: no source, a stale source,
+or no error inside a block). Every stop sends nothing more: no resend and no other transport.

@@ -109,6 +109,11 @@ Post-design re-check: no change.
 6. **Pass ticks.** The placement's ticks come from the build: the section's start tick plus the placement's bar range,
    split into passes of the pattern's length in bars. Iteration k is `[start + k*len, start + (k+1)*len)` clipped to the
    placement's end. Placement and iteration are read from the base document (`Use` and `Pattern`).
+   The pass is then widened on both sides by the most the build moves a note (the dialect's largest lane timing
+   looseness plus half a step for `late=`), so a note humanised across a bar line still belongs to its pass; the
+   result object reports the widened ticks. Found in implementation: the funk build moved a bar-2 note to tick 1919.
+   A change of the note count in one lane also shifts the seeded humanising of later lanes, so such a patch is
+   refused as `out_of_scope` unless its scope covers those lanes (core.chart_patch checks both).
 7. **New errors.** Each F1 error gets a key: code plus mapped line, code plus `block`, or code plus `song` (spec
    Clarifications). Base and result keys are compared as multisets.
 8. **Staging.** The result is made into an `edit::ScopedProposal`:
