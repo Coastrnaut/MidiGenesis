@@ -21,7 +21,7 @@ Setup and shared ground: nothing to do, the feature uses what exists.
 
 - [x] T004 Compile
 - [x] T006 A case with a long list (it was there already) of names ("and N more") in `tests/core_standalone/prompt_kit_plan_check.cpp`
-- [ ] T005 Run the tests. Run deferred to the final test run.
+- [x] T005 Run the tests. Run deferred to the final test run. _[ran: core.prompt_kit_plan, core.prompt_kit Passed in gate 4 (MG-1000 run 20261215T024320Z, f9c3f0e7d) and gate 6 (MG-1000 run 20261215T072418Z, 9deed70b4) test-product.log; ticked by the ledger helper after checking both logs]_
 
 ## Order
 

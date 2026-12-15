@@ -29,7 +29,7 @@ None.
 - [x] T006 Describe it in `docs/cli/README.md`
 - [x] T007 Add rows to `tests/test-audit.tsv`
 - [x] T008 Compile `midigenesis_studio_core`, `midigenesis_ws`, `mg_core_tests` without warnings
-- [ ] T009 Run the new test (left to the final test run)
+- [x] T009 Run the new test (left to the final test run) _[ran: core.r6_studio_options Passed in gate 4 (MG-1000 run 20261215T024320Z, f9c3f0e7d) and gate 6 (MG-1000 run 20261215T072418Z, 9deed70b4) test-product.log; ticked by the ledger helper after checking both logs]_
 
 ## Dependencies
 
@@ -49,7 +49,7 @@ User Story 1 and 2 belong in one change: an option is either passed on or refuse
 - [x] T011 Refuse an option and --params with different values in src/cli/studio/studio_catalog.cpp (FR-006)
 - [x] T012 Cases in tests/cli/studio/catalog/options_check.cpp and tests/scripts/cli_option_check.cpp (written, not run)
 - [x] T013 Compile
-- [ ] T014 Run core.r6_studio_options and the option tests of the two other programs
+- [x] T014 Run core.r6_studio_options and the option tests of the two other programs _[ran: core.r6_studio_options, cli.option_needs_value, cli.unknown_option, workspace.cli_option_needs_value, workspace.cli_option_unknown Passed in gate 4 (MG-1000 run 20261215T024320Z, f9c3f0e7d) and gate 6 (MG-1000 run 20261215T072418Z, 9deed70b4) test-product.log; ticked by the ledger helper after checking both logs]_
 
 ## Phase 7: Second pass of checklist, analysis and convergence (2026-12-13)
 

@@ -27,7 +27,7 @@
 - [x] T008 Describe the line in `docs/mgl/grammar.md` and `docs/lab/reference/mgl/README.md` (the lane layout page is on the branch of MG-3539)
 - [x] T009 Add the row to `tests/test-audit.tsv` (a `core.` test stays in the core step, so it needs no row in the list of dropped tests)
 - [x] T010 Compile `midigenesis`, `mg_mcp` and the objects of the changed tests without warnings
-- [ ] T011 Run the new test and the recorded plans (left to the final test run)
+- [x] T011 Run the new test and the recorded plans (left to the final test run) _[ran: core.mgl_repeat_channels, core.r6_mgl_version_corpus Passed in gate 4 (MG-1000 run 20261215T024320Z, f9c3f0e7d) and gate 6 (MG-1000 run 20261215T072418Z, 9deed70b4) test-product.log; ticked by the ledger helper after checking both logs]_
 
 ## Dependencies
 
