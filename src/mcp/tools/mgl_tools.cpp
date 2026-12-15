@@ -588,8 +588,9 @@ void registerMglTools(ToolRegistry& r) {
                      "builder's lenient readings as named variants (bracketed N chords, a mark after an M length, O in a drum "
                      "row kept) and whitespace normalisations, each with its line and byte span. The formatted text is proved to "
                      "expand to the same score; a change that would alter the music is a proposal and is never applied. Takes "
-                     "text with its dialect, or project_id (the bound song workspace, song.info). The same result as `studio "
-                     "chart format`; reads no files and changes nothing.";
+                     "text with its dialect, or project_id (the bound song workspace, song.info). The same result, byte for byte, as "
+                     "`studio chart format` and the core for text up to the 262,144-byte input cap (longer text is refused here); "
+                     "reads no files and changes nothing.";
     fp.inputSchema = chartFormatInputSchema();
     fp.outputSchema = chartFormatOutputSchema();
     fp.capabilities = {"mgl.read"};
