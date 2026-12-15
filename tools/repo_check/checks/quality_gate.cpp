@@ -278,7 +278,7 @@ const std::vector<Owner>& owners() {
          "owner runs the sessions on a clean install and records task outcomes without personal data"},
         {"O1", "Real-model runs (local LLM, Claude direct MGL, Claude tools, A4)",
          "owner consent, credentials, endpoint and budget; recorded runs with cost",
-         "docs/lab/engineering/benchmarks/round2-comparative-tuning.json",
+         "tests/regression/benchmarks/round2-comparative-tuning.json",
          "owner enables a provider and runs the blocked arms on the tuning set, then the holdout"},
         {"O2", "Sealed holdout final evaluation", "the one-time owner-run final evaluation report",
          "docs/lab/engineering/benchmarks/final-evaluation.json", "owner runs compare_tool final-evaluation once, after tuning is finished"},
@@ -1045,7 +1045,7 @@ void selfTest(Cases& c, const Context&) {
     TempTree t("quality_gate_mini");
     t.write("tools/repo_check/data/research/round2-backlog.json",
             R"({"items": [{"id": "B1", "status": "fixed"}, {"id": "B2", "status": "open"}]})");
-    t.write("docs/lab/engineering/benchmarks/round2-comparative-tuning.json",
+    t.write("tests/regression/benchmarks/round2-comparative-tuning.json",
             R"({"blocked_arms": [{"id": "A2", "status": "blocked"}, {"id": "A9", "status": "done"}]})");
     t.write("docs/lab/engineering/release/owner-evidence/daw-imports.json", "{}\n");
     t.write("src/clean.txt", "nothing to see\n");

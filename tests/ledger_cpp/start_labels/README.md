@@ -5,7 +5,7 @@ How to run it: nothing to run here; the test `governance.mg_order_start_labels` 
 --preset windows-msvc-release`).
 
 Each folder is a `--root` for `mg_ledger backlog --recordable` with its own `.autonomy/ledger.json` and
-`docs/lab/engineering/backlog/start-labels.tsv`. `args.txt` holds extra arguments (one line, split on spaces).
+`.autonomy/backlog/start-labels.tsv`. `args.txt` holds extra arguments (one line, split on spaces).
 On exit 0 stdout must equal `expected.txt` byte for byte (and be equal on a second run); on exit 1 stdout must be empty
 and stderr must contain the line in `expected-stderr.txt`. The driver `../start_labels.cmake` reads the table below.
 

@@ -408,7 +408,7 @@ int evalReferences(const fs::path& repo, bool print, int& total) {
         std::printf("REFERENCE FAIL %s\n", m.c_str());
     };
     std::string text;
-    if (!readText(repo / "docs/lab/engineering/benchmarks/round1-baseline.json", text)) { fail("docs/lab/engineering/benchmarks/round1-baseline.json unreadable"); return failed; }
+    if (!readText(repo / "tests/regression/benchmarks/round1-baseline.json", text)) { fail("tests/regression/benchmarks/round1-baseline.json unreadable"); return failed; }
     auto j = Json::parse(text);
     if (!j) { fail("round1-baseline.json does not parse"); return failed; }
     const std::pair<const char*, std::uint64_t> songs[] = {{"progressive_trance", 2026}, {"ambient", 7}, {"jazz", 99}};

@@ -67,7 +67,7 @@ const std::vector<Required>& requiredSteps() {
 }
 // Owner decision 96 (2026-12-14): the fast gate's default steps. A manifest with a test-product step is a fast-gate run
 // and needs these three; the Qt-free proof is its configure step's link-closure guard plus the Qt-free tests that
-// test-product runs (docs/lab/engineering/fast-gate-plan.md), so it has no core steps.
+// test-product runs (cmake/gate.cmake), so it has no core steps.
 const std::vector<Required>& fastRequiredSteps() {
     static const std::vector<Required> r = {
         {"configure", {"configure"}, "cmake --preset windows-msvc"},

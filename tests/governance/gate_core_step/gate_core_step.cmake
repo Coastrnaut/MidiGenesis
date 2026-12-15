@@ -1,8 +1,8 @@
 # MG-1201: the gate's narrowed core test step and its committed dropped list
-# (docs/lab/engineering/gates/core-step-dropped-tests.tsv) stay in agreement. Included by tests/CMakeLists.txt.
+# (tests/governance/gate_core_step/core-step-dropped-tests.tsv) stay in agreement. Included by tests/CMakeLists.txt.
 # The script's exit code decides (FATAL_ERROR on any problem); no output pattern.
 set(_mg1201_args "-DGATE=${PROJECT_SOURCE_DIR}/cmake/gate.cmake"
-    "-DLIST=${PROJECT_SOURCE_DIR}/docs/lab/engineering/gates/core-step-dropped-tests.tsv"
+    "-DLIST=${PROJECT_SOURCE_DIR}/tests/governance/gate_core_step/core-step-dropped-tests.tsv"
     "-DCTEST=${CMAKE_CTEST_COMMAND}" "-DBUILD_DIR=${CMAKE_BINARY_DIR}" "-DCONFIG=$<CONFIG>")
 set(_mg1201_script "${CMAKE_CURRENT_LIST_DIR}/dropped_list.cmake")
 if(MIDIGENESIS_BUILD_QT)

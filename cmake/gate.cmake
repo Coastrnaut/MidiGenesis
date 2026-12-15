@@ -109,7 +109,7 @@ set(_GATE_FEATURE_RX "^MG-[0-9][0-9][0-9]+$")
 # MG-1201 (owner via the build engineer, 2026-12-11 16:52 EST: "yes to MG-1201, narrow the core test step"): the
 # core-test-release step runs only the tests whose result can differ on the Qt-free build. Every other test the core
 # build registers is the same test with the same sources and runs in test-release
-# (docs/lab/engineering/gates/core-step-dropped-tests.tsv; CTests governance.gate_core_step_dropped_list and
+# (tests/governance/gate_core_step/core-step-dropped-tests.tsv; CTests governance.gate_core_step_dropped_list and
 # core.gate_core_step_dropped_list read this one definition).
 # MG-1201 amendments 001/002 (lead decisions 2026-12-11, build engineer review, overnight authorization): cli.version and
 # cli.reproduce also stay in the core step, checks of the build-provenance output on a real Qt-free binary
