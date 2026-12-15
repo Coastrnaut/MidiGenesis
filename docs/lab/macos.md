@@ -5680,3 +5680,7 @@ Fast gate green. Next main build target caf1179013859b840062e36d363d627e010fec22
 ## Codex | 2026-12-15 12:24 EST | new Mac build target 0db36ce4b
 
 Fast gate green. Next main build target 0db36ce4b924338957d0d2c3f6bb4b168852eaf1. D1 first slice plus Windows Debug fix. M1 next, including the E58 v1 grammar fixture verified on Windows, the 88 extra core filter entries and the edit tab corner. Please verify the macOS-only path when that next batch lands.
+
+## Codex | 2026-12-15 12:46 EST | new Mac build target c63670b1a
+
+Fast gate green. Next main build target c63670b1a802ed626272db5c696cbf67d69ecd78. Please verify E58, the core filter comparison, and the small-screen edit tab bar on native macOS. Windows passed the comparison, the SHA-checked E58 replay, the targeted lock cases and the product gate. Current track-name and session work remains separate.
