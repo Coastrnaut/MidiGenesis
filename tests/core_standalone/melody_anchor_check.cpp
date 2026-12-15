@@ -9,7 +9,7 @@
 //   5. no anchors: a full line, not an error;
 //   6. refusals: out of register, overlapping anchors, a zero-length anchor, back-to-back anchors an octave apart.
 //   7. (make-up coverage, amendment 001) every free note has velocity 96 or 82, and 96 on a bar line.
-// Written and compiled; run in the owner's final test run (2026-12-12 direction). Usage: melody_anchor_check.
+// Usage: melody_anchor_check.
 #include "mg_test_main.h"
 
 #include <algorithm>
@@ -103,9 +103,9 @@ MG_TEST_MAIN(melody_anchor_check) {
     RandomStream q(1);
     CHECK(codeOf(search::anchoredMelody(in, {{t0, beat, 90, 96}}, 7, q)) == "melody.anchor_out_of_range");
     CHECK(codeOf(search::anchoredMelody(in, {{t1, beat, 62, 96}}, 7, q)) == "melody.anchor_out_of_range");
-    // make-up T011: starts inside the last bar, ends past it.
+    // T011: starts inside the last bar, ends past it.
     CHECK(codeOf(search::anchoredMelody(in, {{t1 - beat, 2 * beat, 62, 96}}, 7, q)) == "melody.anchor_out_of_range");
-    // make-up T012: anchors on every beat leave no free note; the result is the anchors themselves.
+    // T012: anchors on every beat leave no free note; the result is the anchors themselves.
     {
         std::vector<search::MelodyAnchor> all;
         for (Tick t = t0; t < t1; t += beat) all.push_back({t, beat, 62 + static_cast<int>(((t - t0) / beat) % 3), 90});

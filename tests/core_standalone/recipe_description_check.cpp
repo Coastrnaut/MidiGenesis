@@ -14,7 +14,7 @@
 //   9. FR-004 order: two planted copies are reported in catalogue order;
 //  10. FR-005 other fields: the built-in ids are the five first sketches, each at version 1;
 //  11. FR-007: the checks give the same result twice.
-// Written and compiled; run in the owner's final test run (2026-12-12 direction). Usage: recipe_description_check.
+// Usage: recipe_description_check.
 #include "mg_test_main.h"
 
 #include <algorithm>
@@ -73,7 +73,7 @@ MG_TEST_MAIN(recipe_description_check) {
     const auto sf = checkRecipeDescription(silent);
     CHECK(hasCode(sf, "recipe.description_no_difference") && !hasCode(sf, "recipe.description_copies_preset"));
 
-    // 3b. (make-up T009) an empty description names nothing and copies nothing.
+    // 3b. (T009) an empty description names nothing and copies nothing.
     Recipe empty = base;
     empty.description.clear();
     const auto ef = checkRecipeDescription(empty);

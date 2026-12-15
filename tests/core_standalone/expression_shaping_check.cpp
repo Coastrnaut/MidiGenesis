@@ -22,7 +22,7 @@
 //    articulation legato with the duration kept or staccato with it halved, by bar from the end; ritardando leaves
 //    bars 1-3 untouched; rubato keeps notes on a bar line in place; ensemble timing keeps every end and the bar-line
 //    notes, moving others by at most a sixteenth of a beat. FR-005: zero bars give expr.infeasible.
-// Written and compiled; run in the owner's final test run (2026-12-12 direction). Usage: expression_shaping_check.
+// Usage: expression_shaping_check.
 #include "mg_test_main.h"
 
 #include <algorithm>

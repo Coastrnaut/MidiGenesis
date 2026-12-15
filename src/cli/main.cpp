@@ -1110,6 +1110,15 @@ int cmdStrategies(const Args& a) {
 // MG-1536: shapes the notes of one track with an ex_* expression strategy (velocity, timing, duration and articulation;
 // pitches, order and count never change) and, opt-in, writes its tempo map (--tempo-map), sustain pedal (--pedal, CC64)
 // and expression controller (--expression, CC11). Writes a project (.mgproj) or a MIDI file; the input is not changed.
+// Compare the final score before saving so indirect changes also respect region locks.
+int refuseLockViolations(const std::string& code, const Composition& before, const Composition& after) {
+    const auto v = orch::lockViolations(before, after);
+    if (v.empty()) return 0;
+    std::string list;
+    for (const auto& k : v) list += (list.empty() ? "" : ", ") + k;
+    return fail(5, "[" + code + "] the change would alter locked material (" + list + "); nothing was written");
+}
+
 int cmdShape(const Args& a) {
     if (a.positional.size() != 1 || !a.has("track") || !a.has("strategy") || !a.has("out")) return usage();
     if (sameFile(a.get("out"), a.positional[0])) return fail(2, "--out names the input file: " + a.get("out"));
@@ -1126,9 +1135,6 @@ int cmdShape(const Args& a) {
     const Composition before = comp;
     auto track = std::find_if(comp.tracks.begin(), comp.tracks.end(), [&](const Track& t) { return t.name == a.get("track"); });
     if (track == comp.tracks.end()) return fail(5, "no track named '" + a.get("track") + "'");
-    // MG-1536 make-up (amendment 001 FR-008, lead 2026-12-13 02:20): locks before the change. A locked track is refused;
-    // controls are refused while any section is locked; locked notes and notes sounding in a locked section come back
-    // as given; and the song before and after must keep every lock (refuseLocked, MG-3558, also region locks).
     if (track->locked) return fail(5, "[shape.locked] track '" + track->name + "' is locked");
     gen::ex::ExpressionControlOptions o;
     o.tempo = a.has("tempo-map");
@@ -1137,7 +1143,7 @@ int cmdShape(const Args& a) {
     const bool controlsAsked = o.tempo || o.pedal || o.expression;
     const auto lockedSections = lockedSectionRegions(comp);
     // A tempo change, a pedal or a CC11 value set before the locked bars still sounds in them, so any control is refused
-    // while a section is locked (restoring the values at the locked bars can come later; lead 2026-12-13 02:20).
+    // while a section is locked.
     if (controlsAsked && !lockedSections.empty())
         return fail(5, "[shape.locked_section] --tempo-map, --pedal and --expression reach into the locked section of the song; shape without them");
     // Lead 2026-12-12: a second run would scale an already scaled tempo map and pile pedal and CC11 on the first run's.
@@ -1158,6 +1164,7 @@ int cmdShape(const Args& a) {
     const std::string id = a.get("strategy");
     auto shaped = gen::ex::shapeExpression(id, track->notes, in, rng);
     if (!shaped) return fail(5, "[" + shaped.error().code + "] " + shaped.error().message);
+    if (shaped.value().size() != track->notes.size()) return fail(6, "internal: note count changed while shaping");
     for (std::size_t i = 0; i < shaped.value().size(); ++i)
         if (shaped.value()[i].pitch != track->notes[i].pitch) return fail(6, "internal: a pitch changed while shaping");  // never expected
     // With a tempo map the strategy's timing is carried by the tempo, so the notes keep their own timing (no double
@@ -1184,15 +1191,13 @@ int cmdShape(const Args& a) {
         controls = ec.value().controls.size();
     }
     comp.metadata[markerKey] = id + (o.tempo ? ";tempo-map" : "") + (o.pedal ? ";pedal" : "") + (o.expression ? ";expression" : "");
-    if (int rc = refuseLocked(before, comp); rc != 0) return rc;  // MG-3558
+    if (int rc = refuseLockViolations("shape.lock_violation", before, comp); rc != 0) return rc;
     const std::string out = a.get("out");
-    const std::string inPath = a.positional[0];
-    if (controlsAsked && !(inPath.size() > 7 && inPath.substr(inPath.size() - 7) == ".mgproj"))
-        std::cerr << "note: a MIDI file keeps no record of this run; shape the project to guard against a second run\n";
     if (out.size() > 7 && out.substr(out.size() - 7) == ".mgproj") {
         auto ps = saveProject(out, comp);
         if (!ps) return fail(3, ps.error().message);
     } else {
+        if (controlsAsked) std::cerr << "note: MIDI cannot retain the second-run guard. Save a project to preserve it.\n";
         midi::SmfExportReport midiReport;
         auto st = midi::writeFileAtomic(out, midi::writeSmf(midi::compositionToSmf(comp, midi::SmfExportVersion::V3, &midiReport)));
         if (!st) return fail(3, st.error().message);
@@ -1422,7 +1427,7 @@ int cmdHarmonize(const Args& a) {
             std::any_of(x.notes.begin(), x.notes.end(), [&](const Note& n) { return n.start >= a0 && n.start < b0; }))
             oldPlayers.push_back(x.name);
     comp.tracks.push_back(std::move(t));
-    if (int rc = refuseLocked(before, comp); rc != 0) return rc;  // MG-3558
+    if (int rc = refuseLockViolations("harmonize.lock_violation", before, comp); rc != 0) return rc;
     if (int rc = saveAny(a.get("out"), comp); rc != 0) return rc;
     std::cout << "harmonize melody=" << melName << " grammar=" << o.grammar << " bars=" << (firstBar + 1) << "-" << (lastBar + 1)
               << " spans=" << rep.spans << " strong_notes=" << rep.strongNotes << " chord_tones=" << rep.strongChordTones << " share=";
@@ -1498,7 +1503,7 @@ int cmdRestyle(const Args& a) {
     track->notes = out.value();
     for (auto& n : track->notes)
         if (n.id == 0) n.id = comp.allocateId();
-    if (int rc = refuseLocked(before, comp); rc != 0) return rc;  // MG-3558
+    if (int rc = refuseLockViolations("restyle.lock_violation", before, comp); rc != 0) return rc;
     if (int rc = saveAny(a.get("out"), comp); rc != 0) return rc;
     std::cout << "restyle track=" << track->name << " bars=" << first << "-" << last << " seed=" << seed << " notes_in=" << rep.notesIn
               << " notes_out=" << rep.notesOut << " outside_kept=" << rep.outsideKept << " kept_original=" << rep.keptOriginal << "\n";

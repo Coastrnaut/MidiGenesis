@@ -647,7 +647,7 @@ mg_r7_converted_test(
     SUBJECT_LIBS
     ALLOW_INCLUDES tests/r6/r7/entry_cases.h
     ALLOW_LINKS r7_entry_cases
-    FIXTURES tests/r6/e58/recorded
+    FIXTURES tests/r6/e58/recorded tests/r6/e58/grammar-v1.json
     OLD_HARNESS tests/r6/e58/test_e58.py)
 add_test(NAME research.r6_e58 COMMAND mg_core_tests r6_e58 ${_mg_r7e_args} --work "${CMAKE_CURRENT_BINARY_DIR}/r6_e58")
 set_tests_properties(research.r6_e58 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e58: OK" TIMEOUT 600
