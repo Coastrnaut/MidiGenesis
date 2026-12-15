@@ -10,18 +10,18 @@ captured transport). Captured or mock replies only; no paid or CLI calls; a mock
 
 ## Phase 1: Setup
 
-- [ ] T001 Add captured replies for the two proof sentences (spec Assumptions) in tests/fixtures/proof-e/: a valid
+- [x] T001 Add captured replies for the two proof sentences (spec Assumptions) in tests/fixtures/proof-e/: a valid
   `mg.brief/1` reply per genre, an invalid one (prose), an oversize one (> 64 KiB), a clean funk chart, an industrial
   chart with one range error and its located repair block
 
 ## Phase 2: Foundational (blocks every story)
 
-- [ ] T002 Brief v1 type, canonical JSON (sorted keys, no spaces) and SHA-256 hash, `mg.brief/1` reader and writer, and
+- [x] T002 Brief v1 type, canonical JSON (sorted keys, no spaces) and SHA-256 hash, `mg.brief/1` reader and writer, and
   the two profiles as data (funk, industrial; lanes from `dialectInfo`, kit drum names, defaults, offlinePreset funk ->
   `funk`, industrial -> `rock` stand-in) in include/midigenesis/ai/brief.h, src/ai/brief.cpp, src/ai/brief_profiles.cpp;
   field rules from data-model.md (sentence 1..4000 chars, tempo 20..300 bpm, sections 1..64 rows of 1..256 bars, lane id
   in the profile's dialect lanes, range inside the lane's)
-- [ ] T003 Add `VerbInput::brief` (Create only; empty keeps MG-3589 requests byte-identical) and its BRIEF section before
+- [x] T003 Add `VerbInput::brief` (Create only; empty keeps MG-3589 requests byte-identical) and its BRIEF section before
   FORMAT in include/midigenesis/ai/verbs.h and src/ai/verbs.cpp; extend tests/core/test_ai_verbs.cpp with the
   byte-identity check for an empty brief
 
@@ -30,7 +30,7 @@ captured transport). Captured or mock replies only; no paid or CLI calls; a mock
 Independent test: local brief of each proof sentence with explicit/inferred marks and 0 sends; captured interpreter
 reply read after a confirm; invalid and oversize replies refused `brief.reply_invalid`.
 
-- [ ] T004 [US1] `localBrief` (token scanning, no regex; genre via `verbs::dialectNamedIn`), `checkBrief`,
+- [x] T004 [US1] `localBrief` (token scanning, no regex; genre via `verbs::dialectNamedIn`), `checkBrief`,
   `interpreterText`, `readBriefReply` (one object only, at most 64 KiB) in src/ai/brief.cpp
 - [ ] T005 [US1] Brief editor (Band, Feel, Form, Sound; marks as text; keyboard reachable; cost line) in
   src/gui/brief_editor.h and src/gui/brief_editor.cpp, and Brief in the main text box in src/gui/simple_compose_page.cpp
@@ -40,13 +40,13 @@ reply read after a confirm; invalid and oversize replies refused `brief.reply_in
 Independent test: clean chart kept with 2 sends; chart with one error repaired with 1 repair send; uncertain write
 blocks Brief and Write until closed; declined repair ends `declined` with nothing kept.
 
-- [ ] T006 [US2] The run (draft branch `brief/<run>`, `mg.proof_e.event/1` sent/outcome/ended events, prepare/send per
+- [x] T006 [US2] The run (draft branch `brief/<run>`, `mg.proof_e.event/1` sent/outcome/ended events, prepare/send per
   step, import as agent "writer", chart check, F2 repair through a confirming transport, keep, open sends and close,
   one backend per run; the run record keeps by SHA-256 the profile text, interpreter text, writer text, format guide
   and each effective request (FR-006)) in include/midigenesis/orchestration/sentence_song.h and src/orchestration/sentence_song.cpp
-- [ ] T007 [US2] `compareBrief` (tempo +/-0.5 BPM, metre map, key as scale pitch classes, sections and bars, lanes with
+- [x] T007 [US2] `compareBrief` (tempo +/-0.5 BPM, metre map, key as scale pitch classes, sections and bars, lanes with
   notes, locked lanes empty, kit drum names; tuning "not checked") in src/ai/brief.cpp
-- [ ] T008 [US2] core.proof_e_flow in tests/core/test_proof_e_flow.cpp (US1 and US2 cases plus the open-send, oversize,
+- [x] T008 [US2] core.proof_e_flow in tests/core/test_proof_e_flow.cpp (US1 and US2 cases plus the open-send, oversize,
   route-limit and one-backend refusals), registered in tests/core/CMakeLists.txt (mg_test_program in mg_core_tests, as core.ai_verbs)
 
 ## Phase 5: User Story 3 - Approve, or the announced offline fallback (P1)

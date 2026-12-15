@@ -8,8 +8,9 @@
   but one `mg.brief/1` object; values the profile cannot play become unresolved.
 - `std::string interpreterText(std::string_view sentence)`; `std::string writerBriefBlock(const Brief&)`.
 - `std::string briefJson(const Brief&)` (canonical) and `briefHash`.
-- `std::vector<Mismatch> compareBrief(const Brief&, const Composition&)`.
-- `gen::ComposeRequest offlineRequest(const Brief&)` with the stand-in note.
+- `Comparison compareBrief(const Brief&, std::string_view chartText, chart::Dialect)` (slice 1: the chart; slice 2 adds
+  the offline score).
+- `gen::ComposeRequest offlineRequest(const Brief&)` with the stand-in note (slice 2).
 Errors: `brief.sentence`, `brief.reply_invalid`, `brief.unresolved`, `brief.unknown_profile`.
 
 ## orch::sentence (include/midigenesis/orchestration/sentence_song.h)
@@ -17,8 +18,9 @@ Errors: `brief.sentence`, `brief.reply_invalid`, `brief.unresolved`, `brief.unkn
 - `Result<PreparedSend> prepareBrief(Run&, sentence)` / `prepareWrite(Run&)`: text, bytes, cost; refuses
   `proof_e.open_send`, `brief.unresolved`, `ai.verb.context_overflow`.
 - `Result<Json> send(Run&, const PreparedSend&, const Transport&)`: sent event, one dispatch, outcome event; no resend.
-- `Result<Json> finish(Run&, CandidateFlow&, const RepairTransport& confirmedRepair)`: import as agent "writer", chart
-  check, F2 repair on errors, keep; returns the run record.
+- `Result<Json> sendWrite(service, flow, Run&, PreparedSend, approved brief, backend, transport, repairTransport,
+  confirmRepair)` (as built; replaces `send` + `finish`): one writer send, an agent_patch of the chart on the draft
+  branch, chart check, F2 repair on errors with each send confirmed, keep; returns the run record.
 - `Result<CommitResult> applyKept(Run&, const ws::Actor& person)`: main gets the kept chart (person only; refuses
   `candidate.stale` when main moved or the brief changed after the preview).
 - `Result<std::vector<std::string>> openRunSends(...)`, `closeOpenSend(...)` (person only).

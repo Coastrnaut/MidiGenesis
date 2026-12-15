@@ -32,6 +32,8 @@ run id `pe_<16 hex>`, branch `brief/<run>`, backend label and version, mock flag
 sha256 and bytes, call record id}], chart check (errors, warnings), repair record (F2 `mg.chart.repair/1`), comparison
 [{field, brief, song, ok}], outcome kept | refused(code) | cancelled | applied(version) | offline.
 
-## Events on the draft branch (`mg.proof_e.event/1`)
-`proof_e.sent` {run, step, attempt, request sha256, bytes} before the send; `proof_e.outcome` {run, step, attempt,
-status} after it; `proof_e.ended` {run, outcome}. A sent event without an outcome (or with uncertain/cancelled) is open.
+## Events on the draft branch
+F2's run events (`mg.chart.repair.event/1`): `chart.repair.sent` {run, attempt, kind brief|write|repair, backend, request
+sha256 and bytes} before the send; `chart.repair.outcome` {run, attempt, status, reply sha256} after it;
+`chart.repair.ended` {run, outcome}. A sent event without an outcome (or with uncertain/cancelled) is open until the
+person closes it. `proof_e.brief` {run, brief_sha256, profile_sha256, brief} records the brief a run writes from.

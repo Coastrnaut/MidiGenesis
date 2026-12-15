@@ -46,10 +46,20 @@
 - Rationale: these are the fields the chart can carry (clarification 2).
 
 ## R7. Open sends for brief and write
-- Decision: the run writes `proof_e.sent` / `proof_e.outcome` / `proof_e.ended` events (schema `mg.proof_e.event/1`) on
-  the draft branch with the same rules as F2; `openRunSends` lists open brief/write sends plus F2's open repair sends;
-  `closeOpenSend` closes either kind as the person.
+- Decision (as built, slice 1): the run writes F2's own run events (`chart.repair.sent` / `.outcome` / `.ended`, schema
+  `mg.chart.repair.event/1`, with `kind` brief or write and the run id `pe_...`) on the draft branch, so F2's
+  `openRepairSends` and `closeOpenSend` cover brief, write and repair sends with no second rule. The brief a run writes
+  from is a `proof_e.brief` event (schema `mg.proof_e.run/1`, the brief JSON when under 12 KiB, its hash always).
 - Rationale: one rule for all sends of the run.
+
+## R9. How the AI's chart reaches the draft branch
+- Decision (as built): an `agent_patch` commit by `Actor::agent("writer")` on the draft branch (the workspace lets an
+  agent commit only agent patches, and never on main); the chart's writer metadata is the backend label.
+- Rationale: the notes stay AI-written; only the person's Apply (slice 2) writes main.
+
+## R10. Confirming each repair send
+- Decision (as built): `RepairOptions::confirm(request)` (MG-3597 addition): asked after the budget is reserved and
+  before the sent event; false = declined, nothing sent or recorded as sent, the run ends `declined`.
 
 ## R8. Consent and preview
 - Decision: the run never sends by itself: each step returns a prepared send (text, bytes, cost) and the window calls
