@@ -553,6 +553,11 @@ add_test(NAME governance.temp_leak_selftest COMMAND ${CMAKE_COMMAND} "-DCTEST=${
          -P "${CMAKE_CURRENT_SOURCE_DIR}/governance/temp_leak_selftest.cmake")
 set_tests_properties(governance.temp_leak_selftest PROPERTIES LABELS governance TIMEOUT 300
                      PASS_REGULAR_EXPRESSION "temp_leak_selftest: OK")
+# MG-963 T015: tests whose old side loads the pre-MG-963 run_experiment.py from the evidence.r7_oracle_runner export. The
+# deferred call below gives each registered one the fixture and MG_R7_ORACLE_RUNNER; a name that is not registered is skipped.
+set_property(GLOBAL PROPERTY MG963_ORACLE_RUNNER_TESTS research.r6_e02 research.r6_e03 research.r6_e17 research.r6_e32
+             research.r6_e34 research.r6_e36 research.r6_e39 research.r6_e41 research.r6_e44 research.r6_e50
+             research.r6_e52 research.r6_e63 research.r7_runner_context governance.r6_null_wording)
 if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.28)
     set_property(GLOBAL PROPERTY MG963_ORACLE_RUNNER_DIR "${CMAKE_BINARY_DIR}/evidence/r7-oracle/runner")
     function(_mg963_oracle_runner_dir dir)
