@@ -18,6 +18,16 @@
       "why": "MG-1221/MG-1222 CLI backend evidence fixtures: hand-written evidence rows and run plans whose sha256 values are inputs to mg_evidence backend-fields and backend-check (evidence.cli_backend_fields, evidence.cli_backend_check), not an output pin of this repository"
     },
     {
+      "glob": "tests/catalog/fixtures.json",
+      "class": "determinism",
+      "why": "Catalog oracle (moved from docs/catalog/fixtures.json in phase 2 wave 1, dc125833f): one sha256 per catalog engine, the fingerprint of its output for the fixed catalog input and seed; test_catalog reruns every engine twice and compares the fingerprint byte for byte, so an output change needs a regenerated fixture (catalog_tool) with a new version and a reason, never an edit in place"
+    },
+    {
+      "glob": "tests/evidence/run_preflight/run_preflight.cmake",
+      "class": "input",
+      "why": "run-preflight self-test: the all-zero sha256 values are planted profile inputs (a changed, sealed or outside input and a tuning input) that mg_evidence run-preflight must refuse; test input, not an output pin"
+    },
+    {
       "glob": "tests/ai/capability/fixtures/*",
       "class": "input",
       "why": "MG-1155 capability facts fixtures: each file is a hand-written facts record whose tool schema sha256 values are inputs to the fingerprint check (ai.capability_fingerprint), not an output pin of this repository"
