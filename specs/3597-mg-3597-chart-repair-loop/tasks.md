@@ -1,12 +1,12 @@
 # Tasks: the chart repair loop, completed (MG-3597)
 
-- [ ] T001 [US1] Test first: `loop` case in tests/mgl/chart_patch_check.cpp (events in order, no text, open send refused, close) and CTest `core.chart_repair_loop` in tests/mgl/CMakeLists.txt
-- [ ] T002 [US1] Run events and the open-send scan in src/orchestration/chart_repair.cpp; `closeOpenSend` in include/midigenesis/orchestration/chart_patch.h
-- [ ] T003 [US2] Test first: budget cases (nothing sent; attempt 2 not sent; reserved and actual apart)
-- [ ] T004 [US2] Budget in RepairOptions and the loop
-- [ ] T005 [US3] Test first: revision cases (staged; repaired on attempt 2; rewrite refused; request refusals)
-- [ ] T006 [US3] Revision mode in the loop
-- [ ] T007 [L] Test first in the `core` case: loose-lane downbeat moved early classed by its trace; a pass-0 note moved into pass 1's bars refused
-- [ ] T008 [L] Per-lane pass allowance in src/orchestration/chart_patch.cpp and chart_patch_internal.h
+- [x] T001 [US1] Test first: `loop` case in tests/mgl/chart_patch_check.cpp (events in order, no text, open send refused, close) and CTest `core.chart_repair_loop` in tests/mgl/CMakeLists.txt
+- [x] T002 [US1] Run events and the open-send scan in src/orchestration/chart_repair.cpp; `closeOpenSend` in include/midigenesis/orchestration/chart_patch.h
+- [x] T003 [US2] Test first: budget cases (nothing sent; attempt 2 not sent; reserved and actual apart)
+- [x] T004 [US2] Budget in RepairOptions and the loop
+- [x] T005 [US3] Test first: revision cases (staged; repaired on attempt 2; rewrite refused; request refusals)
+- [x] T006 [US3] Revision mode in the loop
+- [x] T007 [L] Test first in the `core` case: loose-lane downbeat moved early classed by its trace; a pass-0 note moved into pass 1's bars refused
+- [x] T008 [L] Per-lane pass allowance in src/orchestration/chart_patch.cpp and chart_patch_internal.h
 - [ ] T009 [US1-3] studio chart repair options in src/cli/studio/studio_chart.cpp, cli case tests
 - [ ] T010 Regenerate the CLI catalog outputs, CLI README row, test-audit row; targeted tests and agent-ninja-product

@@ -9,6 +9,8 @@
 #include <fstream>
 #include <functional>
 #include <memory>
+#include <set>
+#include <stdexcept>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -24,6 +26,7 @@
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
 #include "studio_core.h"
+#include "../../src/orchestration/chart_patch_internal.h"
 
 using namespace mg;
 using namespace mg::orch::chartpatch;
@@ -306,6 +309,76 @@ int caseCore() {
         p.scope.iteration = 1;
         r = stagePatch(*s3.svc, f3, p, orch::CandidateSource::Tool);
         CK(r.verdict == "staged" && openCandidates(f3) == 1);
+        // MG-3597 L: a seed whose build humanises pass 1's downbeat before the pass's first tick (1920); that note is still
+        // pass 1's by its trace, so the same pass-1 patch stages, and a pass-0 patch still may not touch it.
+        int seed = 0;
+        std::string early;
+        for (int k = 1; k <= 400 && seed == 0; ++k) {
+            std::string t = song(kKeys, "M A4 4 r 12", kKick, "1-2 keys, kit\n1-2 lead");
+            t.replace(t.find("SEED 7"), 6, "SEED " + std::to_string(k));
+            Song probe;
+            if (!open(probe, t)) continue;
+            const ws::Snapshot hp = head(probe);
+            const Track* lt = track(hp.envelope.score, laneOf(hp.envelope.score, "lead"));
+            if (lt && lt->notes.size() == 2 && std::max(lt->notes[0].start, lt->notes[1].start) < 1920) {
+                seed = k;
+                early = t;
+            }
+        }
+        CK(seed != 0);
+        Song s4;
+        CK(open(s4, early));
+        auto f4 = orch::CandidateFlow::open(*s4.svc, "main").take();
+        ChartPatch p4 = patchOf(s4, {"SECTION", "A"}, "SECTION \"A\" bars=2\n1-2 keys, kit\n1-2 lead skip=2", {laneOf(head(s4).envelope.score, "lead")}, {"notes"});
+        p4.scope.placement = placement;
+        p4.scope.iteration = 1;
+        r = stagePatch(*s4.svc, f4, p4, orch::CandidateSource::Tool);
+        CK(r.verdict == "staged" && openCandidates(f4) == 1);
+        p4.scope.iteration = 0;
+        r = stagePatch(*s4.svc, f4, p4, orch::CandidateSource::Tool);
+        CK(r.verdict == "refused" && firstCode(r) == "chart.patch.out_of_scope");
+        p4.scope.iteration = 1;
+        r = stagePatch(*s4.svc, f4, p4, orch::CandidateSource::Tool);
+        CK(toJson(r)["scope"]["pass_begin"].asInt() == 1920);
+    }
+    // MG-3597 L: a trace-matched note belongs to the pass only inside the pass ticks widened by its lane's allowance.
+    {
+        Composition a;
+        Track t;
+        t.id = 5;
+        t.name = "lead";
+        Note n;
+        n.id = 9;
+        n.start = 1900;
+        n.duration = 120;
+        n.pitch = 69;
+        n.velocity = 90;
+        t.notes.push_back(n);
+        a.tracks.push_back(t);
+        Composition b = a;
+        mg::orch::chartpatch::detail::Scope sc;
+        sc.lanes = {5};
+        sc.begin = 0;
+        sc.end = mg::orch::chartpatch::detail::kSongEnd;
+        sc.placement = "s1.l1.p1";
+        sc.iteration = 1;
+        sc.passBegin = 1920;
+        sc.passEnd = 3840;
+        sc.allowance[5] = 60;
+        mg::orch::chartpatch::detail::Traces tr;
+        tr[9].placement = "s1.l1.p1";
+        tr[9].repeat = 1;
+        const std::set<std::string> fields = {"start", "velocity"};
+        b.tracks[0].notes[0].velocity = 80;  // early by 20 ticks, inside the allowance: in the pass, the change is allowed
+        CK(mg::orch::chartpatch::detail::compareScores(a, b, sc, fields, nullptr, &tr, &tr).ok());
+        b.tracks[0].notes[0].start = 4000;  // the pass-1 note moved into pass 2's bars: out of scope
+        const auto st = mg::orch::chartpatch::detail::compareScores(a, b, sc, fields, nullptr, &tr, &tr);
+        CK(!st.ok() && st.error().code == "chart.patch.out_of_scope");
+        a.tracks[0].notes[0].start = 1800;  // a base note outside the allowance is not the pass's note
+        b.tracks[0].notes[0] = a.tracks[0].notes[0];
+        b.tracks[0].notes[0].velocity = 80;
+        const auto st2 = mg::orch::chartpatch::detail::compareScores(a, b, sc, fields, nullptr, &tr, &tr);
+        CK(!st2.ok() && st2.error().code == "chart.patch.out_of_scope");
     }
     // M1: the kept candidates panel applies through CandidateFlow::apply, which runs the same rechecks: a staged patch
     // applies; a forged chart candidate (its stored score is not the build of its recorded blocks) is refused.
@@ -522,6 +595,187 @@ int caseRepair() {
     return 0;
 }
 
+// ---------------- MG-3597: run events, budget, revisions ----------------
+
+std::vector<ws::EventRecord> repairEvents(Song& s) {
+    auto rd = s.svc->store().read();
+    if (!rd.ok()) return {};
+    auto evs = rd.value()->eventsFor(head(s).branch.id.str());
+    std::vector<ws::EventRecord> out;
+    if (!evs.ok()) return out;
+    for (const auto& e : evs.value())
+        if (e.kind.rfind("chart.repair.", 0) == 0) out.push_back(e);
+    return out;
+}
+Json runLoop(Song& s, Captured& cap, const RepairOptions& o, int* open) {
+    auto flow = orch::CandidateFlow::open(*s.svc, "main").take();
+    const std::string before = head(s).revision.id.str();
+    Json rec = repairChart(*s.svc, flow, cap.transport(), o);
+    if (head(s).revision.id.str() != before) return Json();
+    if (open) *open = openCandidates(flow);
+    return rec;
+}
+std::string firstRefusal(const Json& r) { return r["refusals"].size() ? r["refusals"].asArray()[0]["code"].asString() : std::string(); }
+
+int caseLoop() {
+    int kept = -1;
+    // US1: events in order, hashes only
+    {
+        Song s;
+        CK(open(s, song(kKeys, kBadLead, kBadKick)));
+        Captured cap;
+        cap.replies = {ok("PAT lead TPT\n" + kLead), ok("PAT kit KIT\n" + kKick)};
+        const Json r = runLoop(s, cap, {}, &kept);
+        CK(r["outcome"].asString() == "repaired" && r["kind"].asString() == "repair" && !r["run"].asString().empty());
+        const auto evs = repairEvents(s);
+        CK(evs.size() == 5);
+        const char* kinds[] = {"chart.repair.sent", "chart.repair.outcome", "chart.repair.sent", "chart.repair.outcome", "chart.repair.ended"};
+        for (std::size_t i = 0; i < evs.size(); ++i) {
+            CK(evs[i].kind == kinds[i]);
+            const Json p = Json::parse(evs[i].payload).value();
+            CK(p["schema"].asString() == "mg.chart.repair.event/1" && p["run"].asString() == r["run"].asString());
+            CK(evs[i].payload.find("PAT lead") == std::string::npos && evs[i].payload.find("repair request") == std::string::npos);
+            CK(evs[i].payload.find(kLead) == std::string::npos);
+        }
+        const Json s1 = Json::parse(evs[0].payload).value();
+        CK(s1["attempt"].asInt() == 1 && s1["request_sha256"].asString() == sha256Hex(cap.requests[0]));
+        CK(s1["request_bytes"].asInt() == static_cast<std::int64_t>(cap.requests[0].size()));
+        const Json o2 = Json::parse(evs[3].payload).value();
+        CK(o2["attempt"].asInt() == 2 && o2["candidate"].asString() == r["candidate"].asString() && o2["progress"].asBool());
+        CK(Json::parse(evs[4].payload).value()["outcome"].asString() == "repaired");
+        CK(openRepairSends(*s.svc, "main").value().empty());
+    }
+    // US1: a crash between the send and its reply leaves an open send; nothing is sent until the person closes it
+    {
+        Song s;
+        CK(open(s, song(kKeys, kBadLead, kKick)));
+        auto flow = orch::CandidateFlow::open(*s.svc, "main").take();
+        int sends = 0;
+        bool crashed = false;
+        try {
+            (void)repairChart(*s.svc, flow, [&](const std::string&) -> Dispatch {
+                ++sends;
+                throw std::runtime_error("process ends here");
+            });
+        } catch (const std::runtime_error&) {
+            crashed = true;
+        }
+        CK(crashed && sends == 1);
+        const auto openNow = openRepairSends(*s.svc, "main").value();
+        CK(openNow.size() == 1);
+        const std::string run = openNow[0].substr(0, openNow[0].find('/'));
+        Captured cap;
+        cap.replies = {ok("PAT lead TPT\n" + kLead)};
+        Json r = runLoop(s, cap, {}, &kept);
+        CK(r["outcome"].asString() == "refused" && firstRefusal(r) == "chart.repair.open_send" && cap.requests.empty());
+        RepairOptions rv;
+        rv.revision = Revision{"make it calmer", {{"PAT", "lead"}}};
+        r = runLoop(s, cap, rv, &kept);
+        CK(firstRefusal(r) == "chart.repair.open_send" && cap.requests.empty());
+        auto agent = closeOpenSend(*s.svc, "main", run, ws::Actor::agent("a1"));
+        CK(!agent.ok() && agent.error().code == "candidate.person_only");
+        auto closed = closeOpenSend(*s.svc, "main", run, ws::Actor::user());
+        CK(closed.ok() && closed.value()["outcome"].asString() == "uncertain_closed" && cap.requests.empty());
+        CK(openRepairSends(*s.svc, "main").value().empty());
+        auto again = closeOpenSend(*s.svc, "main", run, ws::Actor::user());
+        CK(!again.ok() && again.error().code == "chart.repair.not_open");
+        const auto evs = repairEvents(s);
+        CK(evs.size() == 3 && evs[1].kind == "chart.repair.outcome" && evs[2].kind == "chart.repair.ended");
+        r = runLoop(s, cap, {}, &kept);
+        CK(r["outcome"].asString() == "repaired" && cap.requests.size() == 1);
+    }
+    // US2: one budget per run
+    {
+        Song s;
+        CK(open(s, song(kKeys, kBadLead, kKick)));
+        Captured cap;
+        cap.replies = {ok("PAT lead TPT\n" + kLead)};
+        RepairOptions o;
+        o.maxRequestBytes = 10;
+        Json r = runLoop(s, cap, o, &kept);
+        CK(r["outcome"].asString() == "budget" && cap.requests.empty() && kept == 0);
+        CK(r["attempts"].asArray()[0]["status"].asString() == "not_sent" && r["budget"]["request_bytes"].asInt() == 0);
+        auto evs = repairEvents(s);
+        CK(evs.size() == 1 && evs[0].kind == "chart.repair.ended" && Json::parse(evs[0].payload).value()["outcome"].asString() == "budget");
+        Song s2;
+        CK(open(s2, song(kKeys, kBadLead, kBadKick)));
+        Captured two;
+        two.replies = {ok("PAT lead TPT\n" + kLead), ok("PAT kit KIT\n" + kKick)};
+        RepairOptions one;
+        one.maxReplyBytes = one.replyLimit;  // room for one reply only
+        r = runLoop(s2, two, one, &kept);
+        CK(r["outcome"].asString() == "budget" && two.requests.size() == 1 && kept == 1 && !r["candidate"].asString().empty());
+        const Json& b = r["budget"];
+        CK(b["reserved_request_bytes"].asInt() == static_cast<std::int64_t>(two.requests[0].size()));
+        CK(b["reserved_reply_bytes"].asInt() == static_cast<std::int64_t>(one.replyLimit) && b["max_reply_bytes"].asInt() == b["reserved_reply_bytes"].asInt());
+        CK(b["reply_bytes"].asInt() == static_cast<std::int64_t>(("PAT lead TPT\n" + kLead).size()));
+        CK(b["request_bytes"].asInt() <= b["max_request_bytes"].asInt() && b["reply_bytes"].asInt() <= b["max_reply_bytes"].asInt());
+        CK(r["attempts"].asArray()[0]["reserved"]["reply_bytes"].asInt() == static_cast<std::int64_t>(one.replyLimit));
+        CK(r["attempts"].asArray()[0]["actual"]["reply_bytes"].asInt() == b["reply_bytes"].asInt());
+    }
+    // US3: revisions on the same path
+    const std::string revised = "PAT lead TPT\nM A4 4 C5 4 r 8";
+    {
+        Song s;
+        CK(open(s, song(kKeys, kLead, kKick)));
+        Captured cap;
+        cap.replies = {ok("```\n" + revised + "\n```")};
+        RepairOptions o;
+        o.revision = Revision{"make the second lead note higher", {{"PAT", "lead"}}};
+        const Json r = runLoop(s, cap, o, &kept);
+        CK(r["outcome"].asString() == "revised" && r["kind"].asString() == "revision" && kept == 1 && cap.requests.size() == 1);
+        CK(cap.requests[0].find("make the second lead note higher") != std::string::npos && cap.requests[0].find("--- PAT lead") != std::string::npos);
+        CK(cap.requests[0].find("Errors found") == std::string::npos && cap.requests[0].find("--- PAT kit") == std::string::npos);
+        CK(repairEvents(s).size() == 3);
+    }
+    {
+        Song s;
+        CK(open(s, song(kKeys, kLead, kKick)));
+        Captured cap;
+        cap.replies = {ok("PAT lead TPT\n" + kBadLead), ok(revised)};
+        RepairOptions o;
+        o.revision = Revision{"change the second lead note", {{"PAT", "lead"}}};
+        const Json r = runLoop(s, cap, o, &kept);
+        CK(r["outcome"].asString() == "revised" && cap.requests.size() == 2 && kept == 1);
+        CK(r["attempts"].asArray()[0]["refusals"].asArray()[0]["code"].asString() == "chart.patch.new_errors");
+        CK(cap.requests[1].find("chart.syntax.note") != std::string::npos && cap.requests[1].find("--- PAT lead") != std::string::npos);
+        CK(cap.requests[1].find("change the second lead note") == std::string::npos);
+        CK(r["attempts"].asArray()[1]["kind"].asString() == "repair");
+    }
+    {
+        Song s;
+        CK(open(s, song(kKeys, kLead, kKick)));
+        for (const std::string& reply : {song(kKeys, "M A4 4 C5 4 r 8", kKick), revised + "\n\nPAT kit KIT\n" + kKick, "SONG \"x\"\n" + revised,
+                                         revised + "\n\n" + revised}) {
+            Captured cap;
+            cap.replies = {ok(reply)};
+            RepairOptions o;
+            o.revision = Revision{"higher", {{"PAT", "lead"}}};
+            const Json r = runLoop(s, cap, o, &kept);
+            CK(r["outcome"].asString() == "refused" && kept == 0 && cap.requests.size() == 1);
+            CK(r["attempts"].asArray()[0]["refusals"].asArray()[0]["code"].asString() == "chart.repair.rewrite");
+        }
+        // request refusals: nothing is sent
+        Captured cap;
+        RepairOptions o;
+        o.revision = Revision{"", {{"PAT", "lead"}}};
+        CK(firstRefusal(runLoop(s, cap, o, &kept)) == "chart.repair.request");
+        o.revision = Revision{std::string(4001, 'x'), {{"PAT", "lead"}}};
+        CK(firstRefusal(runLoop(s, cap, o, &kept)) == "chart.repair.request");
+        o.revision = Revision{"x", {}};
+        CK(firstRefusal(runLoop(s, cap, o, &kept)) == "chart.repair.request");
+        o.revision = Revision{"x", {{"PAT", "lead"}, {"PAT", "lead"}}};
+        CK(firstRefusal(runLoop(s, cap, o, &kept)) == "chart.repair.request");
+        o.revision = Revision{"x", {{"PAT", "nope"}}};
+        CK(firstRefusal(runLoop(s, cap, o, &kept)) == "chart.repair.request");
+        o.revision = Revision{"x", {{"PAT", "lead"}, {"PAT", "kit"}, {"PAT", "keys"}, {"SECTION", "A"}, {"PAT", "lead2"}}};
+        CK(firstRefusal(runLoop(s, cap, o, &kept)) == "chart.repair.request");
+        CK(cap.requests.empty());
+    }
+    std::printf("chart_patch_check loop: OK\n");
+    return 0;
+}
+
 // ---------------- the surfaces ----------------
 
 Json patchJson(const ChartPatch& p) {
@@ -715,12 +969,13 @@ int caseCli() {
 
 MG_TEST_MAIN_ARGS(chart_patch_check, int argc, char** argv) {
     if (argc < 2) {
-        std::printf("chart_patch_check: FAIL usage: chart_patch_check core|repair|mcp|cli\n");
+        std::printf("chart_patch_check: FAIL usage: chart_patch_check core|repair|loop|mcp|cli\n");
         return 1;
     }
     const std::string c = argv[1];
     if (c == "core") return caseCore();
     if (c == "repair") return caseRepair();
+    if (c == "loop") return caseLoop();
     if (c == "mcp") return caseMcp();
     if (c == "cli") return caseCli();
     std::printf("chart_patch_check: FAIL unknown case %s\n", c.c_str());
