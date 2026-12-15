@@ -6,9 +6,8 @@ tests/fixtures/musicxml/xsd-4.0/*.xsd -text
 tests/fixtures/musicxml/*.mgproj -text
 # MG-648 planted export fixture: its header pins the SHA-256 of the exact LF body; the golden report is compared exactly
 tests/fixtures/r6_export/* -text
-# MG-300 sample compositions: SHA-256 recorded in docs/samples/samples.json; the MGL plan is compiled as-is
-docs/samples/*.mid binary
-docs/samples/*.mgl -text
+# MG-300 sample MGL plan: compiled as-is by the documented examples and the MGL tests
+examples/*.mgl -text
 # MG-319 workspace schema migrations: pinned SHA-256 over the exact LF bytes
 src/workspace/schema/*.sql -text
 # MG-605 generated panel reference: the checker compares exact LF bytes with a fresh render

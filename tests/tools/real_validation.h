@@ -54,6 +54,9 @@ struct WireProbeResult {
 std::vector<WireProbeResult> wireProbe(const QStringList& options, int sends, WireProbeMode mode, int threads = 1);
 // The share spend file's durable total (dispatched requests at their worst case until a result line), in micro-USD.
 std::int64_t spendTotalMicrosOf(const QString& spendFile);
+// SC-007 (MG-1079 amendment 004): the reservation check alone, the in-memory decision over the cached spend total with
+// nothing in flight. Writes nothing. Returns "ok" or the refusal code (budget.cap_below_spent, budget.over_share).
+std::string reservationCheckOf(const QString& spendFile, double cap, double worstUsd);
 // MG-1080 T006: the mock adapters record every request they receive (system, turns, tool calls and results, flattened
 // to one string per request) while recording is on; recordRequests(true) also clears the list. Tests only.
 void recordRequests(bool on);

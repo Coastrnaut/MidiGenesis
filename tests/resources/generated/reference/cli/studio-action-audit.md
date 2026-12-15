@@ -8,7 +8,7 @@ Coverage: `studio` (a studio command does it headless), `planned` (the feature t
 
 | Section | Rows | Coverage |
 |---|---|---|
-| ia | 140 | none 96, planned 15, studio 29 |
+| ia | 142 | none 96, planned 15, studio 31 |
 | legacy | 70 | legacy 45, planned 13, studio 12 |
 | mcp | 86 | mcp 67, planned 7, studio 12 |
 | experiments | 18 | planned 1, studio 17 |
@@ -109,8 +109,10 @@ None.
 | dialog:MidiDevicesDialog | dialog | MIDI devices | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
 | dialog:PayloadInspectorDialog | dialog | Payload inspector | planned | MG-685 |
 | dialog:ProviderHandoffDialog | dialog | Provider hand-off | planned | MG-685 |
+| dialog:QDialog | dialog | Export MIDI file (choices) | studio | export |
 | dialog:QFileDialog:Choose a backup folder | dialog | Choose a backup folder | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
 | dialog:QFileDialog:Choose a portable archive | dialog | Choose a portable archive | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
+| dialog:QFileDialog:Export MIDI file | dialog | Export MIDI file (file) | studio | export |
 | dialog:QFileDialog:Export evaluation | dialog | Export evaluation | planned | MG-691 |
 | dialog:QFileDialog:Export into | dialog | Export into | planned | MG-691 |
 | dialog:QFileDialog:Export portable archive | dialog | Export portable archive (file) | none | workspace backup, archive and storage upkeep of the studio; not a musical command |

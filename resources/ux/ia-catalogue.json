@@ -5621,6 +5621,62 @@
    "reachable_today": true
   },
   {
+   "id": "dialog:QFileDialog:Export MIDI file",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Export MIDI file (file)",
+   "purpose": "Where to save the MIDI file.",
+   "users": [
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "song",
+   "primary": false,
+   "current": "File > Export MIDI file... > Save as",
+   "home": {
+    "type": "contextual",
+    "target": "header/song menu"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+F, F",
+   "help": "Choose the file name for the MIDI export.",
+   "moved_by": "MG-598",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:QDialog",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Export MIDI file (choices)",
+   "purpose": "Choose whether to split across files per port and whether to keep source routes.",
+   "users": [
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "song",
+   "primary": false,
+   "current": "File > Export MIDI file... > Choices",
+   "home": {
+    "type": "contextual",
+    "target": "header/song menu"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+F, F, then the choices",
+   "help": "Split across files when the lanes need more than 16 channels, or keep the port and channel each imported track came from.",
+   "moved_by": "MG-598",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
    "id": "dialog:QFileDialog:Export portable archive",
    "kind": "dialog",
    "shells": [

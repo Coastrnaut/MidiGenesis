@@ -21,6 +21,7 @@
 
 #include "a11y_text.h"
 #include "checks/decisions_page.h"
+#include "checks/folded_doc.h"
 #include "helpers/py_json.h"
 #include "repo_check.h"
 #include "ux_json.h"
@@ -282,7 +283,11 @@ std::set<std::string> headings(const std::string& text) {
                     if (e == std::string::npos) e = n;
                     std::size_t te = e;
                     while (te > q && isPySpace(text[te - 1])) --te;
-                    out.insert(slug(std::string_view(text).substr(q, te - q)));
+                    // GitHub numbers a repeated heading: the second "x" is "x-1" (folded pages repeat headings).
+                    const std::string s = slug(std::string_view(text).substr(q, te - q));
+                    std::string unique = s;
+                    for (int k = 1; out.count(unique); ++k) unique = s + "-" + std::to_string(k);
+                    out.insert(unique);
                     p = e;
                     continue;
                 }
@@ -316,6 +321,7 @@ using Mutation = std::function<std::string(const std::string&)>;
 struct Guide {
     std::string name;
     std::string path;
+    std::string part;  // the `## ` heading the former page is folded under in `path` (folded_doc.h)
     std::vector<std::string> sections;
     int minFacts = 0;
     std::vector<std::string> requiredCodes;
@@ -448,9 +454,9 @@ const std::vector<std::pair<std::string, std::string>> kRuleKinds = {
     {"include_rules", "include"}, {"link_rules", "link"}, {"construct_rules", "construct"}};
 const std::vector<std::string> kDepHeader = {"Rule", "Kind", "ADR", "What it forbids"};
 const std::vector<std::string> kAdrHeader = {"ADR", "Decision"};
-// RP-186 (owner 2026-12-05): the ADRs moved to docs/lab/reference/architecture/ (one page, decisions_page.h), and the
-// three guides checked here are read from their full lab copies under docs/lab/reference/guides/ (the public pages were trimmed; their Source
-// facts, threat-model, dependency-rule and ADR-index tables are lab-only).
+// Owner decision 97 (phase 2 wave 1): the ADR page (decisions_page.h) and the full copies of the three guides checked
+// here are folded into the kept pages (ai-composer and privacy-security into docs/guides/, developer-architecture into
+// docs/architecture/README.md), each under one "## Reference: ..." heading; the checks read that part (folded_doc.h).
 const std::string kRound3AdrDir = "docs/lab/engineering/rounds/round3/adr";
 const std::vector<std::string> kArchRequiredNames = {"core-no-qt", "core-links-no-qt", "workspace-writes-service-only",
                                                      "workspace-open-hosts-only", "governance.architecture",
@@ -506,19 +512,25 @@ Findings adrIndexRule(const std::string& text, Repo& repo) {
     const auto table = sectionTable(splitLines(text), "## ADR index");
     if (!table.hasHeader || table.header != kAdrHeader)
         return {{0, "adr-index", "ADR index header " + reprHeader(table) + " != " + ux::pyReprList(kAdrHeader)}};
-    const fs::path base = resolved(repo.root() / "docs" / "lab" / "reference" / "guides");
+    const fs::path base = resolved(repo.root() / "docs" / "architecture");
     std::set<std::string> linked;
     std::set<std::string> anchors;  // the link ends of the decision page that the rows use
     const std::string page = pathKey(resolved(repo.root() / pathFromUtf8(decisions::kPage)));
     for (const auto& [_, cells] : table.rows)
         for (const auto& target : links(ux::join(cells, " | "))) {
             const auto hash = target.find('#');
-            const std::string key = pathKey(resolved(base / pathFromUtf8(target.substr(0, hash))));
+            // A bare #anchor points into the guide's own page: the developer architecture guide is folded into the
+            // decisions page (owner decision 97, phase 2 wave 1).
+            const std::string key =
+                hash == 0 ? page : pathKey(resolved(base / pathFromUtf8(target.substr(0, hash))));
             linked.insert(key);
             if (key == page && hash != std::string::npos) anchors.insert(target.substr(hash + 1));
         }
     const auto& text0 = repo.text(decisions::kPage);
-    const auto records = decisions::read(text0 ? *text0 : std::string()).records;
+    const auto decided = decisions::read(text0 ? *text0 : std::string());
+    const auto& records = decided.records;
+    if (!decided.partFound && text0 && !text0->empty())
+        f.push_back({0, "adr-index", folded::missingPart(decisions::kPage, decisions::kPart)});
     if (records.empty()) f.push_back({0, "adr-index", std::string(decisions::kPage) + " has no decisions"});
     for (const auto& [name, record] : records)
         if (const std::string anchor = decisions::headingAnchor(record); !anchors.count(anchor))
@@ -558,7 +570,7 @@ std::string firstDepRowCell(const std::string& text, std::size_t col, const std:
 const std::vector<Guide>& guides() {
     static const std::vector<Guide> g = [] {
         std::vector<Guide> v;
-        v.push_back(Guide{"ai-composer", "docs/lab/reference/guides/ai-composer.md",
+        v.push_back(Guide{"ai-composer", "docs/guides/ai-composer.md", "## Reference: AI composer guide (MG-575)",
                           {"## Local or cloud", "## Two composer surfaces", "## Modes", "## Routing roles to providers",
                            "## Task map", "## Consent", "## Cost", "## What is saved and when", "## Interrupted work",
                            "## What real runs have shown", "## Limitations", "## Related guides", "## Source facts"},
@@ -567,7 +579,7 @@ const std::vector<Guide>& guides() {
                            "ws.toolloop.not_permitted", "payload.mismatch", "factory.consent_missing"},
                           {},
                           {}});
-        v.push_back(Guide{"privacy-security", "docs/lab/reference/guides/privacy-security.md",
+        v.push_back(Guide{"privacy-security", "docs/guides/privacy-security.md", "## Reference: Privacy and security guide (MG-576)",
                           {"## Provider data flow", "## What is sent and what is not", "## Transcripts and retention",
                            "## Archives, backups and exports", "## Credentials", "## Audit records",
                            "## Threat model alignment", "## Limitations", "## Related documents", "## Source facts"},
@@ -579,7 +591,7 @@ const std::vector<Guide>& guides() {
                            {"threat", [](const std::string& t) { return replaceThreatCell(t, "T27", 2, "`core.not_a_register_test_mg576`"); }},
                            {"threat", [](const std::string& t) { return dropThreatRow(t, "T28"); }},
                            {"retention", [](const std::string& t) { return t + "\nDeleted transcripts are permanently deleted.\n"; }}}});
-        v.push_back(Guide{"developer-architecture", "docs/lab/reference/guides/developer-architecture.md",
+        v.push_back(Guide{"developer-architecture", "docs/architecture/README.md", "## Reference: Developer architecture guide (MG-577)",
                           {"## Layers", "## The one authority: the workspace service", "## Command bus", "## State graphs",
                            "## Render backends", "## Extension contracts", "## Dependency rules", "## ADR index",
                            "## Limitations", "## Related documents", "## Source facts"},
@@ -730,9 +742,9 @@ Findings checkGuide(const Guide& cfg, const std::string& text, Repo& repo, Stats
                     continue;
                 }
                 if (!anchor.empty() && ux::endsWith(relStr, ".md")) {
-                    std::optional<std::string> ttext;
-                    if (relStr == cfg.path) ttext = text;
-                    else ttext = repo.text(relStr);
+                    // The guide's own page: the whole kept page around the checked text, and the text itself.
+                    std::optional<std::string> ttext = repo.text(relStr);
+                    if (relStr == cfg.path) ttext = ttext.value_or(std::string()) + "\n" + text;
                     if (!ttext || !headings(*ttext).count(anchor))
                         err(i, "link", "anchor '#" + anchor + "' not found in " + relStr);
                 }
@@ -812,6 +824,19 @@ std::vector<std::pair<std::string, std::string>> mutations(const Guide& cfg, con
     return out;
 }
 
+// The checked text: the part of the kept page that holds the former guide page. Unreadable file or missing part:
+// nullopt, with the reason in *why.
+std::optional<std::string> guideText(Repo& repo, const Guide& cfg, std::string* why = nullptr) {
+    const auto& text = repo.text(cfg.path);
+    if (!text) {
+        if (why) *why = cfg.path + ": guide unreadable";
+        return std::nullopt;
+    }
+    auto part = folded::foldedPart(*text, cfg.part, folded::Form::Kept);
+    if (!part && why) *why = folded::missingPart(cfg.path, cfg.part);
+    return part;
+}
+
 // ---------------------------------------------------------------------------------------------- entry points
 int runGuide(const Context& ctx, const std::string& name, const std::optional<fs::path>& textFile) {
     const Guide* cfg = findGuide(name);
@@ -820,9 +845,11 @@ int runGuide(const Context& ctx, const std::string& name, const std::optional<fs
         return kExitError;
     }
     Repo repo(ctx.root, ctx.files);
-    const auto text = textFile ? ux::readUniversal(*textFile) : repo.text(cfg->path);
+    std::string why = cfg->path + ": guide unreadable";
+    // An explicit --text file is a planted page in the page's own form: read whole.
+    const auto text = textFile ? ux::readUniversal(*textFile) : guideText(repo, *cfg, &why);
     if (!text) {
-        std::cout << "ERROR " << cfg->path << ": guide unreadable\n";
+        std::cout << "ERROR " << why << "\n";
         return kExitError;
     }
     Stats st;
@@ -841,9 +868,10 @@ int writePlants(const Context& ctx, const fs::path& dir) {
     Repo repo(ctx.root, ctx.files);
     int n = 0;
     for (const auto& cfg : guides()) {
-        const auto& text = repo.text(cfg.path);
+        std::string why;
+        const auto text = guideText(repo, cfg, &why);
         if (!text) {
-            std::cout << "ERROR " << cfg.path << ": guide unreadable\n";
+            std::cout << "ERROR " << why << "\n";
             return kExitError;
         }
         int k = 0;
@@ -880,10 +908,11 @@ void selfTest(Cases& c, const Context& ctx) {
     int total = 0;
     std::vector<std::string> missed;
     for (const auto& cfg : guides()) {
-        const auto& text = repo.text(cfg.path);
+        std::string why;
+        const auto text = guideText(repo, cfg, &why);
         if (!text) {
-            std::cout << "MISSED " << cfg.name << ": guide unreadable\n";
-            c.expect(cfg.name + " readable", false, "guide unreadable");
+            std::cout << "MISSED " << cfg.name << ": " << why << "\n";
+            c.expect(cfg.name + " readable", false, why);
             return;
         }
         const auto base = checkGuide(cfg, *text, repo, nullptr);
@@ -905,7 +934,7 @@ void selfTest(Cases& c, const Context& ctx) {
         ++total;
         Repo emptied(ctx.root, ctx.files);
         const Guide& guide = *findGuide("developer-architecture");
-        const std::string text = *repo.text(guide.path);
+        const std::string text = *guideText(repo, guide);
         emptied.setText(decisions::kPage, "");
         const auto found = checkGuide(guide, text, emptied, nullptr);
         const bool hit = std::any_of(found.begin(), found.end(), [](const Finding& f) {
@@ -913,6 +942,19 @@ void selfTest(Cases& c, const Context& ctx) {
         });
         if (!hit) missed.push_back("developer-architecture:empty decisions page");
         c.expect("empty decisions page", hit, "planted defect not detected");
+    }
+    {  // the folded guide's heading is renamed: a named defect, never the whole kept page (owner decision 97, M1)
+        ++total;
+        Repo renamed(ctx.root, ctx.files);
+        const Guide& guide = *findGuide("ai-composer");
+        std::string page = repo.text(guide.path).value_or(std::string());
+        const auto at = page.find(guide.part);
+        if (at != std::string::npos) page.replace(at, guide.part.size(), "## Reference: AI composer guide (renamed)");
+        renamed.setText(guide.path, page);
+        std::string why;
+        const bool hit = !guideText(renamed, guide, &why) && why.find("FOLDED-PART-MISSING") != std::string::npos;
+        if (!hit) missed.push_back("ai-composer:renamed folded heading");
+        c.expect("renamed folded heading", hit, "planted defect not detected");
     }
     for (const auto& m : missed) std::cout << "MISSED " << m << "\n";
     if (missed.empty()) std::cout << "guide facts selftest: all " << total << " defects detected\n";

@@ -1,4 +1,4 @@
-// MG-198 host configuration generator (see header and docs/mcp/README.md; full original docs/lab/reference/mcp/host-configuration.md). Facts used (official pages accessed
+// MG-198 host configuration generator (see header and the host configuration reference part of docs/mcp/README.md). Facts used (official pages accessed
 // 2026-11-30): Claude Code `claude mcp add [options] <name> -- <command> [args...]`, scopes local/project/user, `.mcp.json`
 // `mcpServers` entries with `type` stdio; Claude Desktop `%APPDATA%\Claude\claude_desktop_config.json` with `mcpServers` entries,
 // absolute paths, full restart, logs in `%APPDATA%\Claude\logs`. Observed with Claude Code 2.1.312: tool names reach the model as

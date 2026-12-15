@@ -22,7 +22,7 @@ class RollResizeBar : public QWidget {
     Q_OBJECT
 public:
     explicit RollResizeBar(LayeredRollWidget* roll, QWidget* parent = nullptr);
-    // The tab widget sizes its corner from the hint: kept within the maximum the shell sets (MG-2495 FR-004, in the tab row).
+    // The tab widget sizes its corner from the hint, kept within any maximum; the shell grows the tab row to it (MG-2495 FR-004).
     QSize sizeHint() const override { return QWidget::sizeHint().boundedTo(maximumSize()); }
 
 private:

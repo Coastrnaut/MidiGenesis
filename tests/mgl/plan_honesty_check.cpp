@@ -467,11 +467,15 @@ int songSpecialistsSaid() {
         PH_CHECK(session.usage().startedRoles == session.roleOrder());
     }
 
-    // Both guides for the AI composer name the four.
-    for (const char* guide : {"docs/guides/ai-composer.md", "docs/lab/reference/guides/ai-composer.md"}) {
-        std::ifstream file(fs::path(gSourceFolder) / guide);
+    // Both guides for the AI composer name the four: the page's own text and the full guide folded into it under
+    // "## Reference: AI composer guide (MG-575)" (owner decision 97, phase 2 wave 1).
+    {
+        std::ifstream file(fs::path(gSourceFolder) / "docs/guides/ai-composer.md");
         const std::string words((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
-        PH_CHECK(words.find("harmony, percussion, counterpoint and expression specialists") != std::string::npos);
+        const std::size_t split = words.find("\n## Reference: AI composer guide (MG-575)");
+        PH_CHECK(split != std::string::npos);
+        for (const std::string part : {words.substr(0, split), words.substr(split == std::string::npos ? 0 : split)})
+            PH_CHECK(part.find("harmony, percussion, counterpoint and expression specialists") != std::string::npos);
     }
 
     const Json list = orch::songSpecialistsJson(orch::songSpecialistsWithoutRoles());

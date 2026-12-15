@@ -27,7 +27,7 @@ std::string padPlan(const std::string& ops) {
            "PATCH TRACK PAD BARS 1..2 { NOTE C4 AT BAR 1 LENGTH 2/1; NOTE E4 AT BAR 1 LENGTH 2/1; " + ops + " }\n";
 }
 
-// The MPE example of docs/lab/reference/mgl/README.md.
+// The MPE example of docs/mgl/README.md.
 const char* const kMpePlan =
     "MGL 1\nSECTION A 2 BARS\nTRACK ZONE { CHANNEL 1 }\nTRACK VOICE_1 { CHANNEL 2; PROGRAM 89 }\nTRACK VOICE_2 { CHANNEL 3; PROGRAM 89 }\n"
     "PATCH TRACK ZONE BAR 1 { CC 101 = 0 AT BAR 1; CC 100 = 6 AT BAR 1; CC 6 = 2 AT BAR 1 }\n"

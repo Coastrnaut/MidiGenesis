@@ -836,6 +836,14 @@
       "value": "MG-685"
     },
     {
+      "coverage": "studio",
+      "id": "dialog:QDialog",
+      "kind": "dialog",
+      "name": "Export MIDI file (choices)",
+      "task": "song",
+      "value": "export"
+    },
+    {
       "coverage": "none",
       "id": "dialog:QFileDialog:Choose a backup folder",
       "kind": "dialog",
@@ -850,6 +858,14 @@
       "name": "Choose a portable archive",
       "task": "song",
       "value": "workspace backup, archive and storage upkeep of the studio; not a musical command"
+    },
+    {
+      "coverage": "studio",
+      "id": "dialog:QFileDialog:Export MIDI file",
+      "kind": "dialog",
+      "name": "Export MIDI file (file)",
+      "task": "song",
+      "value": "export"
     },
     {
       "coverage": "planned",
@@ -2218,7 +2234,7 @@
       "ia": {
         "none": 96,
         "planned": 15,
-        "studio": 29
+        "studio": 31
       },
       "legacy": {
         "legacy": 45,
@@ -2232,7 +2248,7 @@
       }
     },
     "experiments": 18,
-    "ia": 140,
+    "ia": 142,
     "legacy": 70,
     "mcp": 86,
     "unmapped": 0,

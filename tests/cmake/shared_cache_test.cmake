@@ -7,6 +7,13 @@ if(NOT WORK OR NOT CXX)
     message(FATAL_ERROR "pass -DWORK=<dir> -DCXX=<compiler>")
 endif()
 get_filename_component(repo "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
+# Nothing is compiled (CMAKE_CXX_COMPILER_FORCED), but CMake still needs the compiler file to exist. CI's test jobs
+# may run on a runner image whose MSVC version differs from the build job that recorded CXX; then the planted
+# projects name this CMake program instead, which only has to exist.
+if(NOT EXISTS "${CXX}")
+    message(STATUS "shared_cache: ${CXX} does not exist here; the planted projects name ${CMAKE_COMMAND} instead")
+    set(CXX "${CMAKE_COMMAND}")
+endif()
 set(failures 0)
 
 # 1. The real product code. This runs with every full test run, so it also sees edits made after the last configure.

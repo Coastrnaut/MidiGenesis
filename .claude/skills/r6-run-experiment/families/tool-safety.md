@@ -1,7 +1,7 @@
 # Family runbook: Tool safety and edit contracts
 
 What this family measures: edit contracts, mocked provider faults, injection containment, schema fuzzing, tool-safety enforcement and stale-base refusal. Background on the studio commands the analyses use: the experiment
-cookbook (docs/lab/reference/cli/cookbook-experiments.md); you do not run those commands yourself here.
+cookbook (docs/cli/README.md); you do not run those commands yourself here.
 
 Entries: E06, E14, E34, E35, E36, E60
 

@@ -36,7 +36,7 @@ set(TMP "${_tmp_base}/mg_bl_${_rnd}")
 # Copies the baseline and the catalog fixtures to a fresh temporary root.
 function(set_up)
     file(REMOVE_RECURSE "${TMP}")
-    foreach(_rel "docs/lab/engineering/benchmarks/round1-baseline.json" "docs/catalog/fixtures.json"
+    foreach(_rel "docs/lab/engineering/benchmarks/round1-baseline.json" "tests/catalog/fixtures.json"
                  "docs/lab/engineering/benchmarks/engine-version-changes.json")
         get_filename_component(_dir "${TMP}/${_rel}" DIRECTORY)
         file(MAKE_DIRECTORY "${_dir}")
