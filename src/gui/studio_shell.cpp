@@ -1070,7 +1070,7 @@ void StudioShell::consolidateDocks() {
         // MG-3589 T010: with Claude Code as the chosen AI, Create on the simple page goes to the AI verbs panel (Create
         // verb, the typed description as the sentence, prepared for its preview); the local path is unchanged.
         if (composePage_) {
-            composePage_->setAiCreateHandler([this, composer, verbsHost](const QString& sentence) -> QString {
+            composePage_->setAiCreateHandler([composer, verbsHost](const QString& sentence) -> QString {
                 QWidget* host = verbsHost->ensurePanel();
                 auto* verbs = host ? host->findChild<AiVerbPanel*>() : nullptr;
                 if (!verbs) return tr("Open or start a song first: the AI verbs need a song workspace.");
