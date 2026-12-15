@@ -229,6 +229,21 @@ Span statementSpan(const ChartDocument& doc, int line);
 // loudness spread, bend gestures resolved after all notes). A later change of the rules gets a new version string.
 inline constexpr const char* kTimingRules = "mgchart-timing/1";
 
+// MG-3595 (design v2 F8): where one built note came from. Kept beside the score, never in it: the score, its motif
+// labels and the SMF bytes are the same with or without traces. Key forms:
+//   written note  "<event>@<placement>/r<repeat>[.v<voice>]/p<part>"
+//   derived note  "<parent key without /p>><derivation>.c<child>/p<part>", derivation "s<section>.d<line>" or "L<layer>"
+struct NoteTrace {
+    std::string key;         // unique within one song (collisions are counted by the reader, never hidden)
+    std::string event;       // "<pattern>#<n>" of the written event (the root of a derived chain)
+    std::string placement;   // "s<section>.l<statement>.p<position>" of that root event
+    int repeat = 0;          // pattern pass inside the placement, from 0
+    int part = 0;            // index among the notes one placed event makes, from 0
+    std::string derivation;  // "" for written notes
+    std::string parent;      // the parent's placed key ("" for written notes)
+    int child = -1;          // ordinal among the parent's children in the section (-1 for written notes)
+};
+
 struct BuiltNote {  // one sounding note after looseness: what the builder's Part.note stored
     int start = 0;
     int length = 0;   // ticks (before the same-pitch overlap trim of the writer)
@@ -236,6 +251,7 @@ struct BuiltNote {  // one sounding note after looseness: what the builder's Par
     int vel = 0;
     std::string eventId;  // the written event it came from ("" for derived and layered notes)
     std::string useId;    // the occurrence ("" for derived)
+    NoteTrace trace;      // MG-3595
 };
 struct BuiltEvent {  // a controller or bend message of a lane, in the builder's order
     int tick = 0;
@@ -284,7 +300,8 @@ std::vector<std::uint8_t> writeSmf(const BuiltSong& song);
 // MG-3571: the same song as the one editable score (mg::Composition): one track per lane (empty lanes kept), notes
 // after the writer's same-pitch trim, controllers and bends, sections from the markers, tempo and metre map. Notes
 // carry the chart event ID in motifId ("chart:<event id>@<use id>").
-Composition toComposition(const BuiltSong& song, const ChartDocument& doc);
+// MG-3595: with `traces`, also fills one NoteTrace per emitted note, keyed by the note's id; the score is unchanged.
+Composition toComposition(const BuiltSong& song, const ChartDocument& doc, std::map<StableId, NoteTrace>* traces = nullptr);
 
 // Reads, expands and writes in one call (no reference MIDI is read).
 struct CompileOutput {

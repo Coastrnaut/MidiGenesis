@@ -34,6 +34,7 @@
 #include "midigenesis/mgl/chart_parity.h"
 #include "midigenesis/orchestration/candidate_flow.h"
 #include "midigenesis/orchestration/chart_patch.h"
+#include "midigenesis/workspace/chart_refresh.h"
 
 namespace mg::studio {
 
@@ -248,6 +249,21 @@ Result<Json> cmdFormat(Invocation& inv) {
     return chart::toJson(preview.value());
 }
 
+// MG-3595 (design v2 F8 minimum): the addressed version's kept chart text, unchanged or with an exact event delta, or a
+// refusal naming the first mismatch. Every verdict exits 0; nothing is written.
+Result<Json> cmdFromScore(Invocation& inv) {
+    using R = Result<Json>;
+    const Json& rev = inv.params["revision"];
+    if (rev.isString() && inv.params["branch"].isString()) return R::fail("studio.usage.snapshot", "give either --branch or --revision, not both");
+    auto snap = rev.isString() ? inv.service.snapshotAt(rev.asString()) : inv.service.snapshot(inv.branch());
+    if (!snap.ok() && snap.error().code.rfind("ws.id.", 0) == 0)  // a malformed id is a usage error, not I/O
+        return R::fail("studio.usage.revision", "--revision is not a revision id: " + snap.error().message);
+    if (!snap.ok()) return R(snap.error());
+    auto r = ws::chartproj::refreshFromScore(snap->envelope.score, snap->revision.id.str());
+    if (!r.ok()) return R(r.error());
+    return ws::chartproj::refreshJson(r.value());
+}
+
 std::optional<Error> branchOption(Invocation& inv, std::string& branch) {
     if (!inv.params.contains("branch")) return std::nullopt;
     if (!inv.params["branch"].isString() || inv.params["branch"].asString().empty()) return Error{"studio.usage.chart", "--branch needs a branch name"};
@@ -388,6 +404,27 @@ CatalogInfo formatCatalog() {
     c.baseRevision = "none";
     c.examples = {{{"studio", "chart", "format", "{outdir}/none.txt", "--json"}, 2, "without the dialect is studio.usage.chart"},
                   {{"studio", "chart", "format", "{outdir}/none.txt", "funk", "--json"}, 3, "a missing chart is studio.io.chart"}};
+    return c;
+}
+
+CatalogInfo fromScoreCatalog() {
+    CatalogInfo c;
+    c.params = schemaOf(R"json({"type": "object", "additionalProperties": false, "properties": {
+        "branch": {"type": "string", "minLength": 1, "maxLength": 256, "description": "branch whose head is refreshed, default main"},
+        "revision": {"type": "string", "minLength": 1, "maxLength": 256, "description": "revision id instead of a branch head"}}})json");
+    c.output = schemaOf(R"json({"type": "object", "required": ["schema", "verdict", "dialect", "timing", "writer", "source_sha256", "text", "reproduces", "refusals", "diagnostics", "locks", "other_changes", "counts"], "properties": {
+        "schema": {"type": "string", "enum": ["mg.chart.refresh/1"]}, "verdict": {"type": "string", "enum": ["unchanged", "delta", "refused"]},
+        "revision": {"type": "string", "description": "the version read"}, "dialect": {"type": "string"}, "timing": {"type": "string"}, "writer": {"type": "string"},
+        "source_sha256": {"type": "string"}, "text": {"type": "string", "description": "the kept MG Chart source, byte for byte"},
+        "delta": {"type": "object", "description": "present only when verdict is delta; mg.chart.delta/1: source_sha256, timing, notes (insert | delete | replace with old, new, trace, fan_out) and controls (with at, old, new)"},
+        "reproduces": {"type": "boolean"}, "refusals": {"type": "array", "items": {"type": "object"}}, "mismatch": {"type": "string", "description": "refused only: the first difference a delta cannot carry"},
+        "diagnostics": {"type": "array", "items": {"type": "object"}}, "locks": {"type": "object"},
+        "other_changes": {"type": "array", "items": {"type": "string"}}, "counts": {"type": "object"}}})json");
+    c.sideEffect = "read";
+    c.baseRevision = "optional";
+    c.examples = {{{"studio", "chart", "from-score", "--input", "{song}", "--json"}, 0, "a song without an MG Chart source is refused (chart.project.no_source) with exit 0"},
+                  {{"studio", "chart", "from-score", "--input", "{song}", "--branch", "main", "--revision", "r_x", "--json"}, 2,
+                   "--branch with --revision is studio.usage.snapshot"}};
     return c;
 }
 
@@ -532,6 +569,11 @@ void addChartCommands(Registry& r) {
     format.catalog = formatCatalog();
     format.songOptional = true;
     r.add(std::move(format));
+    CommandRow fromScore{"chart from-score",
+                         "the addressed version's kept MG Chart text, unchanged or with an exact note and control delta proved against the score, or a refusal naming the first mismatch; read only; the same result as the MCP tool chart.from_score",
+                         nullptr, false, {0, 1, 2, 3, 4, 5, 7}, cmdFromScore};
+    fromScore.catalog = fromScoreCatalog();
+    r.add(std::move(fromScore));
     CommandRow patch{"chart patch",
                      "stage one pattern or section block patch of the song's kept MG Chart source as a kept candidate, checked against its base, block, scope and fields; never applies; the same result as the MCP tool chart.patch",
                      [](const Json&) { return true; }, true, {0, 1, 2, 3, 4, 7}, cmdPatch};

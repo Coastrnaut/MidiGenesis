@@ -1789,9 +1789,9 @@
     },
     {
       "coverage": "studio",
-      "matched": "chart.patch",
-      "tool": "chart.patch",
-      "value": "chart patch"
+      "matched": "chart.from_score",
+      "tool": "chart.from_score",
+      "value": "chart from-score"
     },
     {
       "coverage": "studio",

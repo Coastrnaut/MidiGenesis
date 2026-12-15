@@ -203,6 +203,18 @@
         }
       ]
     },
+    "chart from-score": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_chart.cpp",
+          "calls": [
+            "ws::chartproj::refreshFromScore(",
+            "ws::chartproj::refreshJson("
+          ]
+        }
+      ]
+    },
     "chart format": {
       "kind": "cli_only",
       "cli": [

@@ -770,6 +770,30 @@
    "bounded": true,
    "bounds": "schema",
    "capabilities": [
+    "mgl.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "17161b3c958f6eb137169d46f2d22ad5d28a2cfa24ad2bf1bc26fa1029218f07",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "chart.from_score",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "51af3b2bcb4d5f967e96e50ea11cd9c740fbc199113375090aa546f7516da5a5",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
     "candidate.write",
     "score.read"
    ],

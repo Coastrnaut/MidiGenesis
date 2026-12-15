@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../../../docs/cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 157
+Catalog version: mg.studio.catalog/1 minor 156
 
-Commands: 157. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 156. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -19311,19 +19311,19 @@ Output schema (`result`):
 }
 ```
 
-## studio chart patch
+## studio chart from-score
 
-stage one pattern or section block patch of the song's kept MG Chart source as a kept candidate, checked against its base, block, scope and fields; never applies; the same result as the MCP tool chart.patch
+the addressed version's kept MG Chart text, unchanged or with an exact note and control delta proved against the score, or a refusal naming the first mismatch; read only; the same result as the MCP tool chart.from_score
 
-- Side effect: propose
-- Needs: consent no, budget no, base revision required, persistent project yes
-- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 7 (refused)
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
 - Outcomes (`result.outcome`): none (no verdict field)
 
 Examples:
 
-- `studio chart patch --project {project} --json` -> exit 2: without --patch is studio.usage.chart
-- `studio chart patch --patch {outdir}/none.json --project {project} --json` -> exit 3: a missing patch file is studio.io.chart
+- `studio chart from-score --input {song} --json` -> exit 0: a song without an MG Chart source is refused (chart.project.no_source) with exit 0
+- `studio chart from-score --input {song} --branch main --revision r_x --json` -> exit 2: --branch with --revision is studio.usage.snapshot
 
 Parameter schema:
 
@@ -19332,14 +19332,14 @@ Parameter schema:
   "additionalProperties": false,
   "properties": {
     "branch": {
-      "description": "the branch (default: the patch's branch, else main)",
-      "maxLength": 200,
+      "description": "branch whose head is refreshed, default main",
+      "maxLength": 256,
       "minLength": 1,
       "type": "string"
     },
-    "patch": {
-      "description": "required: the patch JSON file: branch?, base_revision, source_sha256, block {kind PAT|SECTION, name}, old_block_sha256, new_block, scope {lanes, begin, end, placement?, iteration?}, fields",
-      "maxLength": 4096,
+    "revision": {
+      "description": "revision id instead of a branch head",
+      "maxLength": 256,
       "minLength": 1,
       "type": "string"
     }
@@ -19353,24 +19353,34 @@ Output schema (`result`):
 ```json
 {
   "properties": {
-    "block": {
+    "counts": {
+      "type": "object"
+    },
+    "delta": {
+      "description": "present only when verdict is delta; mg.chart.delta/1: source_sha256, timing, notes (insert | delete | replace with old, new, trace, fan_out) and controls (with at, old, new)",
+      "type": "object"
+    },
+    "diagnostics": {
       "items": {
         "type": "object"
       },
       "type": "array"
     },
-    "candidate": {
-      "description": "the kept candidate id; empty when none is kept",
+    "dialect": {
       "type": "string"
     },
-    "changes": {
+    "locks": {
       "type": "object"
     },
-    "check": {
-      "type": "object"
+    "mismatch": {
+      "description": "refused only: the first difference a delta cannot carry",
+      "type": "string"
     },
-    "preview": {
-      "type": "object"
+    "other_changes": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
     },
     "refusals": {
       "items": {
@@ -19378,126 +19388,55 @@ Output schema (`result`):
       },
       "type": "array"
     },
+    "reproduces": {
+      "type": "boolean"
+    },
+    "revision": {
+      "description": "the version read",
+      "type": "string"
+    },
     "schema": {
       "enum": [
-        "mg.chart.patch/1"
+        "mg.chart.refresh/1"
       ],
       "type": "string"
     },
-    "scope": {
-      "type": "object"
+    "source_sha256": {
+      "type": "string"
+    },
+    "text": {
+      "description": "the kept MG Chart source, byte for byte",
+      "type": "string"
+    },
+    "timing": {
+      "type": "string"
     },
     "verdict": {
       "enum": [
-        "staged",
+        "unchanged",
+        "delta",
         "refused"
       ],
+      "type": "string"
+    },
+    "writer": {
       "type": "string"
     }
   },
   "required": [
     "schema",
     "verdict",
+    "dialect",
+    "timing",
+    "writer",
+    "source_sha256",
+    "text",
+    "reproduces",
     "refusals",
-    "candidate",
-    "block",
-    "scope",
-    "check",
-    "changes",
-    "preview"
-  ],
-  "type": "object"
-}
-```
-
-## studio chart repair
-
-repair the chart check errors of the song's kept MG Chart source over captured replies only (no provider): at most 2 attempts, one block per reply, the last valid candidate kept; never applies
-
-- Side effect: propose
-- Needs: consent no, budget no, base revision optional, persistent project yes
-- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 7 (refused)
-- Outcomes (`result.outcome`): `repaired`, `attempts_used`, `no_progress`, `cancelled`, `uncertain`, `failed`, `nothing_to_repair`, `refused`
-
-Examples:
-
-- `studio chart repair --project {project} --json` -> exit 2: without --replies is studio.usage.chart
-- `studio chart repair --replies {outdir}/none.json --project {project} --json` -> exit 3: a missing replies file is studio.io.chart
-
-Parameter schema:
-
-```json
-{
-  "additionalProperties": false,
-  "properties": {
-    "branch": {
-      "description": "the branch (default main)",
-      "maxLength": 200,
-      "minLength": 1,
-      "type": "string"
-    },
-    "replies": {
-      "description": "required: captured replies {\"replies\": [{\"status\": ok|uncertain|failed|cancelled, \"text\"}]}, used in order; no provider is called",
-      "maxLength": 4096,
-      "minLength": 1,
-      "type": "string"
-    }
-  },
-  "type": "object"
-}
-```
-
-Output schema (`result`):
-
-```json
-{
-  "properties": {
-    "attempts": {
-      "items": {
-        "type": "object"
-      },
-      "type": "array"
-    },
-    "candidate": {
-      "description": "the kept candidate id; empty when none is kept",
-      "type": "string"
-    },
-    "errors": {
-      "type": "object"
-    },
-    "outcome": {
-      "enum": [
-        "repaired",
-        "attempts_used",
-        "no_progress",
-        "cancelled",
-        "uncertain",
-        "failed",
-        "nothing_to_repair",
-        "refused"
-      ],
-      "type": "string"
-    },
-    "refusals": {
-      "items": {
-        "type": "object"
-      },
-      "type": "array"
-    },
-    "schema": {
-      "enum": [
-        "mg.chart.repair/1"
-      ],
-      "type": "string"
-    }
-  },
-  "required": [
-    "schema",
-    "outcome",
-    "attempts",
-    "candidate",
-    "refusals",
-    "errors"
+    "diagnostics",
+    "locks",
+    "other_changes",
+    "counts"
   ],
   "type": "object"
 }
