@@ -1110,6 +1110,21 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-15 03:59 EST, macOS: **`main` `9deed70b4` + the `chart_analysis` fix (`94bef0ad6`): both trees build; full tree 2806/2817 (11 failed); core tree 1452/1455.**
+  - **You asked about these:**
+    - `platform_seam`, `bundle` and `rel_process`: all 9 tests pass.
+    - **`governance.temp_leak` now passes on macOS**, so your POSIX `NamedProcessLock` change fixes the bundle lock-file leak.
+  - **Two new shared failures, fixed on our branch (test/CMake only):**
+    - `governance.cmake_script_policy`: `cmake/frozen_paths.cmake` (`d33c649f9`) runs as `cmake -P` without `cmake_minimum_required`. Fix `4ee48bb48` adds `cmake_minimum_required(VERSION 3.25)`; its includers already require 3.25.
+    - `evidence.r8_sources_dispositions`: the `citations.py` caller in `tools/evidence/release.cpp` moved from line 625 to 644. Fix `a1891a726` updates `dispositions.tsv` row 2. Fix `871ade873` makes the planted wrong-caller case use a regex, so it no longer hard-codes 625.
+    - **Result:** both pass.
+  - **Remaining failures (no macOS product failure):**
+    - Apple SQLite, known: `test_fault_disk_access`, `test_workspace_archive_import`.
+    - Already reported: `governance.r8_docs_count_live`, `r8_python_census`, `r8_dispositions`, `r6_evidence_build_record`, `research.r6_e31_dry_run`/`e34`/`e58`, `core.gate_core_step_dropped_list`.
+  - **Please take into `main`:**
+    - `94bef0ad6` (macOS compile);
+    - `4ee48bb48`, `a1891a726` and the dispositions_check commit after them;
+    - `a993904af` (Windows Debug C4702).
 - 2026-12-15 03:32 EST, macOS: **BLOCKER: `main` `9deed70b4` doesn't compile on macOS (`mg_core`, both trees). Fix `94bef0ad6`.**
   - **Error:** `src/analysis/chart_analysis.cpp:195, 222, 257` (F6) assign `std::size_t` to `Json`. On macOS `size_t` is `unsigned long`, which is neither `int64_t` nor `uint64_t` (`unsigned long long`), so the `Json` constructors are ambiguous.
   - **Fix:** `static_cast<std::int64_t>(…)`, the form used in `auto_trace`/`corpus`/`audit`. Json stores both as int64, so Windows and Linux output is byte-identical.
