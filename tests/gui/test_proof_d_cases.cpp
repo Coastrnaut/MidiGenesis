@@ -5,9 +5,11 @@
 // manual edits and repeatable ids), so the request bytes are the same in both halves. Prints one result line per case,
 // then "proof_d: 24/24 cases, round_trip: 2/2, real_calls: 0". The fake only; never the real program.
 #include "mg_test_main.h"
+#include <QFileInfo>
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include <algorithm>
 #include <filesystem>
 #include <memory>
 
@@ -134,8 +136,13 @@ private:
             if (run.outcome.rfind("cli.", 0) == 0)  // the fake's record says what it received
                 std::printf("%s fake record: %s\n", c.id.c_str(), readJson(tmp.filePath("rec.json"))["stdin_bytes"].dump().c_str());
             run.textOk = textOk;
+            // T004: every start the route allowed must be the fake's (its own record proves it ran); anything else is a
+            // real call.
             run.starts = route->programStarts();
-            run.realStarts = route->program() && !route->program()->fake ? route->programStarts() : 0;
+            const bool fakeRan = QFileInfo::exists(tmp.filePath("rec.json"));
+            const bool fakeProgramOnly = route->program() && route->program()->fake && route->program()->program == fakeProgram() &&
+                                         QFileInfo(fakeProgram()).isAbsolute();
+            run.realStarts = fakeProgramOnly ? std::max(0, run.starts - (fakeRan ? 1 : 0)) : run.starts;
             const std::int64_t added = versions(svc) - versionsBefore;
             const std::string after = scoreHash(svc);
             bool ok = added == c.delta.versionsAdded && candidates == c.delta.candidatesAdded;
@@ -200,6 +207,10 @@ private:
     }
 
 private slots:
+    void initTestCase() {
+        // T004: no `claude` on this process's PATH (the fake is passed by absolute path).
+        qputenv("PATH", QByteArray::fromStdString(pd::pathWithoutClaude(qEnvironmentVariable("PATH").toStdString())));
+    }
     void capturedCases() {
         int cases = 0, passed = 0, trips = 0, tripsPassed = 0, realCalls = 0;
         for (const auto& dir : pd::caseFolders(kCases)) {

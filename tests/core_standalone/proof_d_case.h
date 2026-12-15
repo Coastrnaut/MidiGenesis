@@ -186,4 +186,28 @@ inline std::string setupSong(mg::ws::WorkspaceService& svc, const CapturedCase& 
     return {};
 }
 
+// T004 zero-call guard: the PATH with every folder that holds a `claude` program removed, so nothing in the run can
+// find the real CLI; the fake is always passed by absolute path. Entries are split on ';' (Windows) or ':' (elsewhere).
+inline std::string pathWithoutClaude(const std::string& path) {
+#ifdef _WIN32
+    const char sep = ';';
+    const char* names[] = {"claude.exe", "claude.cmd", "claude.bat", "claude.ps1", "claude"};
+#else
+    const char sep = ':';
+    const char* names[] = {"claude"};
+#endif
+    std::string out;
+    std::size_t at = 0;
+    while (at <= path.size()) {
+        const auto end = std::min(path.find(sep, at), path.size());
+        const std::string dir = path.substr(at, end - at);
+        bool holds = false;
+        std::error_code ec;
+        for (const char* n : names) holds = holds || (!dir.empty() && std::filesystem::exists(std::filesystem::path(dir) / n, ec));
+        if (!dir.empty() && !holds) out += (out.empty() ? "" : std::string(1, sep)) + dir;
+        at = end + 1;
+    }
+    return out;
+}
+
 }  // namespace mg::test::proofd
