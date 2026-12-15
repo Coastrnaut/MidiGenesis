@@ -59,3 +59,23 @@ copies with 0 false alarms) are not cited as the free test. Its 20 songs are lef
    miss: a miss is reported as found.
 
 The engineering change needed: the corpus case takes this list (song and kind per row) instead of drawing by seed 3593.
+
+## Ruling on the counted run (research, 2026-12-14 EST)
+
+Run: C:/GIT/MidiGenesis-tmp/f1-corpus/counted (list.tsv sha256 c78d4dbd…46fa1, the 20 rows above in order; binary from
+feat/mg-3593-chart-check 997b3248f, sha256 18ca03fa…a043; rules mgchart-check/1, timing mgchart-timing/1, line seed
+20261214). Research checked list.tsv row by row against this plan, and out/planted.tsv, variants.tsv and summary.txt.
+
+1. Located: industrial 10/10, funk 10/10, 20/20, each at its planted line (truncated at line 0, the whole-file code).
+2. New errors on the 19 copies with clean controls: 0. Consequence errors are reported apart and do not count against
+   located (item 1) or as new errors (item 2): 15 on those copies (industrial-111 5, funk-175 3, funk-195 7), all on
+   unknown-lane plants, as the plan names. industrial-036 (unknown_lane) also has 7 consequence errors, set apart with
+   its control.
+3. Controls with errors of their own: 1, industrial-036 (1 error); listed, not dropped; its plant was located.
+4. Funk variants: 26 copies, 0 false alarms.
+5. The 400 table: byte-identical to the 17:44 development run (deterministic; it does not depend on the draw): accepted
+   raw / effective source: industrial 001-014 14/14 and 14/14, industrial 015-200 172/186 and 174/186, funk 196/200 and
+   196/200, all 382/400 and 384/400; raw_from = reply folders for all 400. Range per lane unassessed (no lane manifest).
+   The 20:36/21:07 before/after split stays open (needs build times).
+
+Ruling: the free slice passes on items 1-4. Process outcomes only; no claim about music quality.
