@@ -364,6 +364,7 @@ Json chartCheckOutputSchema() {
         "rules":{"type":"string","description":"check rules version (codes and severities)"},
         "timing":{"type":"string","description":"expansion timing rules version"},
         "dialect":{"type":"string","enum":["industrial","funk"]},
+        "dialect_version":{"type":"integer","enum":[2],"description":"present for a version-2 chart (CHART 2 line)"},
         "accepted":{"type":"boolean","description":"true when there is no error finding"},
         "counts":{"type":"object","additionalProperties":false,"required":["error","warning","note"],"properties":{
             "error":{"type":"integer","minimum":0},"warning":{"type":"integer","minimum":0},"note":{"type":"integer","minimum":0}}},
@@ -379,7 +380,9 @@ Json chartCheckOutputSchema() {
         "findings_total":{"type":"integer","minimum":0},
         "summary":{"type":"object","additionalProperties":false,"required":["patterns","sections","bars","lanes_used","finished"],"properties":{
             "patterns":{"type":"integer","minimum":0},"sections":{"type":"integer","minimum":0},"bars":{"type":"integer","minimum":0},
-            "lanes_used":{"type":"array","items":{"type":"string"}},"finished":{"type":"boolean"}}}}})js").value();
+            "lanes_used":{"type":"array","items":{"type":"string"}},"finished":{"type":"boolean"},
+            "sections_with_chords":{"type":"integer","minimum":0,"description":"version 2: sections with a CHORDS line"},
+            "chord_fit_observed":{"type":"integer","minimum":0,"description":"version 2: section and bass-lane chord-fit notes"}}}}})js").value();
 }
 
 ToolOutcome runChartCheck(const Json& args, ToolContext&) {

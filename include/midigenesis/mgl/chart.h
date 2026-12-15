@@ -176,6 +176,18 @@ struct DerivedUse {
     Derive derive;
 };
 
+// MG-3599 (design v2 F4): a chord a version-2 chart declares on a CHORDS line of a section, for whole bars. It makes no
+// note and changes no timing; it becomes the song's chord list (Composition::chords, not estimated).
+struct DeclaredChord {
+    int a = 0, b = 0;                // first and last bar inside the section, from 0
+    std::string symbol;              // as written
+    int root = 0;                    // pitch class
+    int bass = -1;                   // slash bass pitch class, -1 = none
+    std::vector<int> pitchClasses;   // the chord's notes, root first
+    int line = 0;
+    bool tone(int pitch) const;      // pitch class in the chord or the slash bass
+};
+
 struct Section {
     std::string name;
     int bars = 1;
@@ -187,6 +199,7 @@ struct Section {
     std::vector<DerivedUse> derived;
     int line = 0;
     int statements = 0;  // statement counter (occurrence IDs)
+    std::vector<DeclaredChord> chords;  // MG-3599: version 2 only; CHORDS lines take no statement number
 };
 
 struct Layer {
@@ -197,6 +210,7 @@ struct Layer {
 
 struct ChartDocument {
     Dialect dialect = Dialect::Industrial;
+    int version = 1;  // MG-3599: 2 when a `CHART 2` line comes before the first PAT or SECTION
     std::vector<std::string> lines;  // decoded lines (str.splitlines)
     std::string title = "Untitled";
     double tempo = 120.0;

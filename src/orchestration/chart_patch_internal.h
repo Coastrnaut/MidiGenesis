@@ -27,6 +27,7 @@ struct Scope {
 using Traces = std::map<StableId, chart::NoteTrace>;
 struct Counts {
     int notesAdded = 0, notesRemoved = 0, notesChanged = 0, controlLanes = 0;
+    int chords = 0;  // MG-3599: declared chords changed inside the scope's time range (version 2)
 };
 struct Built {
     Composition score;  // the build of a text with the head's state carried over (plan decision 3)

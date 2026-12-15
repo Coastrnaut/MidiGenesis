@@ -284,6 +284,19 @@ Result<RefreshResult> refreshImpl(const Composition& score, const std::string& r
                                                 " notes of the rebuilt chart have no trace");
         return r;
     }
+    // MG-3599: a version-2 song's chord list is its CHORDS lines; a changed chord cannot be carried back into them.
+    if (metaOf(base, kVersionKey) == "2" && base.chords != current.chords) {
+        std::string m = "chords: the chord list changed";
+        for (std::size_t i = 0; i < std::max(base.chords.size(), current.chords.size()); ++i) {
+            const auto label = [](const ChordEvent& c) { return c.symbol + " at tick " + std::to_string(c.start) + " for " + std::to_string(c.duration); };
+            if (i >= base.chords.size()) { m = "chords: " + label(current.chords[i]) + " was added"; break; }
+            if (i >= current.chords.size()) { m = "chords: " + label(base.chords[i]) + " was removed"; break; }
+            if (!(base.chords[i] == current.chords[i])) { m = "chords: " + label(base.chords[i]) + " became " + label(current.chords[i]); break; }
+        }
+        r.mismatch = m;
+        refuse(r, "chart.refresh.chords", "the declared chords cannot be refreshed from the score: " + m);
+        return r;
+    }
     if (auto m = firstMismatch(base, current); !m.empty()) {
         r.mismatch = m;
         refuse(r, "chart.refresh.unrepresentable", "this edit cannot be carried as a note and control delta: " + m);

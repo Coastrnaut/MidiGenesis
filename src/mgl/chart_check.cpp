@@ -2,6 +2,8 @@
 #include "midigenesis/mgl/chart_check.h"
 
 #include <algorithm>
+#include <cstdlib>
+#include <map>
 #include <set>
 #include <utility>
 
@@ -152,6 +154,84 @@ void laneChecks(const ChartDocument& doc, const BuiltSong& song, const CheckOpti
 
 }  // namespace
 
+std::vector<std::string> bassLanes(Dialect d) {
+    if (d == Dialect::Funk) return {"BASS", "SYNB"};
+    return {"BASS", "SUB", "SEQ"};
+}
+
+namespace {
+
+// MG-3599 (design v2 F4): per section and bass lane, the notes on a strong beat (bar start, and the middle of a
+// four-beat bar: the harmony metrics' rule) under a declared chord, and how many are chord tones. Observations only
+// (severity note): never an error, never a gate. A note within half a sixteenth plus the lane's looseness of the beat
+// counts as on it, so the seed does not change the result.
+void chordFit(const ChartDocument& doc, const BuiltSong& song, ChartCheck& out) {
+    constexpr int kStep = 120, kPpq = 480;  // the builder's ticks per sixteenth and per quarter
+    struct Bar {
+        int start = 0, length = 0, num = 4, section = 0, inSection = 0;
+    };
+    std::vector<Bar> bars;
+    int t = 0;
+    for (std::size_t si = 0; si < doc.sections.size(); ++si) {
+        const auto& s = doc.sections[si];
+        if (!s.chords.empty()) ++out.summary.sectionsWithChords;
+        for (int i = 0; i < s.bars; ++i) {
+            const Metre& m = s.metres[static_cast<std::size_t>(i)];
+            const int len = stepsIn(m) * kStep;
+            bars.push_back({t, len, m.num, static_cast<int>(si), i});
+            t += len;
+        }
+    }
+    if (bars.empty()) return;
+    for (const auto& code : bassLanes(doc.dialect)) {
+        const BuiltLane* lane = nullptr;
+        for (const auto& l : song.lanes)
+            if (l.info.code == code) lane = &l;
+        if (!lane) continue;
+        const int tolerance = kStep / 2 + lane->info.loose;
+        struct Acc {
+            int strong = 0, tones = 0;
+            std::vector<std::string> misses;
+        };
+        std::map<int, Acc> bySection;
+        for (const auto& n : lane->notes) {
+            // the bar whose start is at or before the note (allowing a note slightly early for the next bar)
+            auto it = std::upper_bound(bars.begin(), bars.end(), n.start + tolerance, [](int x, const Bar& b) { return x < b.start; });
+            if (it == bars.begin()) continue;
+            const Bar& b = *(it - 1);
+            const int off = n.start - b.start;
+            const bool first = std::abs(off) <= tolerance;
+            const bool middle = b.num == 4 && 2 * kPpq < b.length && std::abs(off - 2 * kPpq) <= tolerance;
+            if (!first && !middle) continue;
+            const auto& sec = doc.sections[static_cast<std::size_t>(b.section)];
+            const DeclaredChord* chord = nullptr;
+            for (const auto& c : sec.chords)
+                if (c.a <= b.inSection && b.inSection <= c.b) chord = &c;
+            if (!chord) continue;
+            Acc& a = bySection[b.section];
+            ++a.strong;
+            if (chord->tone(n.pitch)) ++a.tones;
+            else
+                a.misses.push_back("bar " + std::to_string(b.inSection + 1) + (first ? " beat 1 " : " beat 3 ") + pitchName(n.pitch) + " under " +
+                                   chord->symbol);
+        }
+        for (const auto& [si, a] : bySection) {
+            const auto& sec = doc.sections[static_cast<std::size_t>(si)];
+            std::string msg = "chord fit (observation): section \"" + sec.name + "\" lane " + code + ": " + std::to_string(a.strong) +
+                              " strong-beat notes, " + std::to_string(a.tones) + " on chord tones";
+            if (!a.misses.empty()) {
+                msg += "; not on a chord tone: ";
+                for (std::size_t i = 0; i < a.misses.size() && i < 8; ++i) msg += (i ? ", " : "") + a.misses[i];
+                if (a.misses.size() > 8) msg += " and " + std::to_string(a.misses.size() - 8) + " more";
+            }
+            out.findings.push_back(finding(doc, sec.line, Phase::Check, "chart.check.chord_fit", Severity::Note, msg));
+            ++out.summary.chordFitObserved;
+        }
+    }
+}
+
+}  // namespace
+
 ChartCheck checkChart(std::string_view text, Dialect dialect, const CheckOptions& options) {
     ChartCheck out;
     out.dialect = dialect;
@@ -168,6 +248,8 @@ ChartCheck checkChart(std::string_view text, Dialect dialect, const CheckOptions
         else out.findings.push_back(finding(doc, 0, Phase::Expand, built.error().code, Severity::Error, built.error().message));
     }
     if (song && (options.lanes || options.layout)) laneChecks(doc, *song, options, out);
+    out.version = doc.version;
+    if (song && doc.version == 2) chordFit(doc, *song, out);
     for (const auto& f : out.findings) {
         if (f.severity == Severity::Error) ++out.errors;
         else if (f.severity == Severity::Warning) ++out.warnings;
@@ -233,6 +315,12 @@ Json checkJson(const ChartCheck& c) {
     for (const auto& l : c.summary.lanesUsed) lanes.push(Json(l));
     s["lanes_used"] = std::move(lanes);
     s["finished"] = c.summary.finished;
+    if (c.version == 2) {
+        s["sections_with_chords"] = c.summary.sectionsWithChords;
+        s["chord_fit_observed"] = c.summary.chordFitObserved;
+        j["rules"] = kCheckRulesV2;
+        j["dialect_version"] = 2;
+    }
     j["summary"] = std::move(s);
     return j;
 }

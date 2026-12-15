@@ -42,6 +42,11 @@ constexpr Severity N = Severity::Note;
 
 // Reader wordings (src/mgl/chart_reader.cpp), first match wins: longer and more specific wordings come first.
 constexpr Rule kRead[] = {
+    // MG-3599 (version 2 only; version-1 text never produces these wordings)
+    {Match::Prefix, "CHART: ", "chart.version.unknown", E},
+    {Match::Prefix, "CHORDS: cannot read the chord", "chart.chords.symbol", E},
+    {Match::Prefix, "CHORDS: two chords", "chart.chords.overlap", E},
+    {Match::Prefix, "CHORDS: ", "chart.chords.bars", E},
     {Match::Prefix, "note: KEY needs the notes of the scale", "chart.note.key_scale", N},
     {Match::Prefix, "note: own part ", "chart.note.own_part_lane", N},
     {Match::Prefix, "note: sound changes are not used", "chart.note.program", N},
