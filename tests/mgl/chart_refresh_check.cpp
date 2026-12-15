@@ -159,7 +159,7 @@ int caseCore(const fs::path& dir) {
         CK(r.value().text == f.text && r.value().sourceSha256 == sha256Hex(f.text));
         CK(r.value().notes.empty() && r.value().controls.empty() && r.value().reproduces);
         CK(r.value().traceCollisions == 0 && r.value().traced == r.value().baseNotes);
-        CK(cp::refreshJson(r.value())["delta"].isNull());
+        CK(!cp::refreshJson(r.value()).contains("delta"));
     }
     auto baseRes = imported(kChart, Dialect::Funk);
     CK(baseRes.ok());
@@ -284,7 +284,7 @@ int caseCore(const fs::path& dir) {
         edit(c);
         auto r = refreshed(c);
         const bool ok = verdictOf(r) == "refused" && !r.value().refusals.empty() && r.value().refusals[0].code == code && r.value().notes.empty() &&
-                        cp::refreshJson(r.value())["delta"].isNull() && (code != "chart.refresh.unrepresentable" || !r.value().mismatch.empty());
+                        !cp::refreshJson(r.value()).contains("delta") && (code != "chart.refresh.unrepresentable" || !r.value().mismatch.empty());
         if (!ok) std::printf("chart_refresh_check: refusal %s gave %s %s\n", name, verdictOf(r).c_str(), r.ok() ? cp::refreshJson(r.value()).dump().substr(0, 600).c_str() : "");
         return ok ? 0 : 1;
     };
@@ -447,7 +447,8 @@ int caseCli(const fs::path&) {
     Json a = Json::object();
     a["project_id"] = Json(svc.snapshot("main").value().workspace.str());
     RunOut r = runStudio(proj, base);
-    if (r.code != 0) std::printf("chart_refresh_check: cli gave %d %s\n", r.code, r.env.dump().c_str());
+    if (r.code != 0 || r.env["result"].dump() != coreJson(svc)) std::printf("chart_refresh_check: cli gave %d %s\n  core %s\n", r.code, r.env.dump().substr(0, 700).c_str(), coreJson(svc).substr(0, 300).c_str());
+    if (r.env["result"]["verdict"].asString() != "unchanged") std::printf("chart_refresh_check: cli verdict %s\n", r.env["result"].dump().substr(0, 1500).c_str());
     CK(r.code == 0 && r.env["result"].dump() == coreJson(svc) && r.env["result"]["verdict"].asString() == "unchanged");
     CK(callTool(a, &err, &svc).dump() == r.env["result"].dump() && !err);
     // a person's edit, then the racing revision: the older revision still answers for itself

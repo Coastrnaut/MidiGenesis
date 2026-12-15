@@ -233,7 +233,15 @@ Result<RefreshResult> refreshFromScore(const Composition& score, const std::stri
         refuse(r, env.error().code, env.error().message);
         return r;
     }
-    const Composition& base = env.value().score;
+    // Both scores are compared in their stored form (the workspace's serialization): an in-memory chart score carries a
+    // source channel without a source port, which the serialization does not keep (MG-3582: both or neither).
+    auto stored = [](const Composition& c) { return compositionFromJson(toJson(c)); };
+    auto baseStored = stored(env.value().score);
+    auto curStored = stored(score);
+    if (!baseStored.ok()) return baseStored.error();
+    if (!curStored.ok()) return curStored.error();
+    const Composition& base = baseStored.value();
+    const Composition& current = curStored.value();
     // traces: the same build once more, with the same options as chartEnvelope (the writer names the model)
     std::map<StableId, chart::NoteTrace> traces;
     {
@@ -257,7 +265,7 @@ Result<RefreshResult> refreshFromScore(const Composition& score, const std::stri
     }
     for (const auto& [k, c] : keyCount)
         if (c > 1) r.traceCollisions += c;
-    if (auto m = firstMismatch(base, score); !m.empty()) {
+    if (auto m = firstMismatch(base, current); !m.empty()) {
         r.mismatch = m;
         refuse(r, "chart.refresh.unrepresentable", "this edit cannot be carried as a note and control delta: " + m);
         return r;
@@ -265,7 +273,7 @@ Result<RefreshResult> refreshFromScore(const Composition& score, const std::stri
     // non-deciding differences, reported only (FR-010)
     for (std::size_t li = 0; li < base.tracks.size(); ++li) {
         const Track& a = base.tracks[li];
-        const Track& b = score.tracks[li];
+        const Track& b = current.tracks[li];
         const std::string at = laneLabel(li, a);
         if (a.locked != b.locked) r.lockChanges.push_back(at + " locked: " + (a.locked ? "true" : "false") + " -> " + (b.locked ? "true" : "false"));
         if (a.muted != b.muted) r.otherChanges.push_back(at + ": muted");
@@ -275,9 +283,9 @@ Result<RefreshResult> refreshFromScore(const Composition& score, const std::stri
     }
     std::set<std::string> metaKeys;
     for (const auto& [k, v] : base.metadata) metaKeys.insert(k);
-    for (const auto& [k, v] : score.metadata) metaKeys.insert(k);
+    for (const auto& [k, v] : current.metadata) metaKeys.insert(k);
     for (const auto& k : metaKeys)
-        if (k.rfind("mgchart.", 0) != 0 && metaOf(base, k.c_str()) != metaOf(score, k.c_str())) r.otherChanges.push_back("metadata " + k);
+        if (k.rfind("mgchart.", 0) != 0 && metaOf(base, k.c_str()) != metaOf(current, k.c_str())) r.otherChanges.push_back("metadata " + k);
     // note ids must bind: each id at most once per score
     const auto uniqueIds = [](const Composition& c) {
         std::set<StableId> seen;
@@ -286,7 +294,7 @@ Result<RefreshResult> refreshFromScore(const Composition& score, const std::stri
                 if (!seen.insert(n.id).second) return false;
         return true;
     };
-    if (!uniqueIds(base) || !uniqueIds(score)) {
+    if (!uniqueIds(base) || !uniqueIds(current)) {
         refuse(r, "chart.refresh.not_reproduced", "a note id appears twice in one score, so the delta cannot bind to it");
         return r;
     }
@@ -295,7 +303,7 @@ Result<RefreshResult> refreshFromScore(const Composition& score, const std::stri
         for (const auto& n : t.notes) baseLocks[n.id] = &n;
     for (std::size_t li = 0; li < base.tracks.size(); ++li) {
         const Track& a = base.tracks[li];
-        const Track& b = score.tracks[li];
+        const Track& b = current.tracks[li];
         std::map<StableId, const Note*> now;
         for (const auto& n : b.notes) now[n.id] = &n;
         std::set<StableId> was;
@@ -343,8 +351,8 @@ Result<RefreshResult> refreshFromScore(const Composition& score, const std::stri
     }
     // proof (FR-007): the delta applied to the base gives the current score
     const Composition applied = detail::applyDelta(base, r);
-    bool same = applied.tracks.size() == score.tracks.size();
-    for (std::size_t li = 0; same && li < score.tracks.size(); ++li) same = lanesEqual(applied.tracks[li], score.tracks[li]);
+    bool same = applied.tracks.size() == current.tracks.size();
+    for (std::size_t li = 0; same && li < current.tracks.size(); ++li) same = lanesEqual(applied.tracks[li], current.tracks[li]);
     if (!same) {
         refuse(r, "chart.refresh.not_reproduced", "the delta applied to the rebuilt chart does not give the current score");
         return r;
@@ -358,7 +366,7 @@ Json refreshJson(const RefreshResult& r) {
     Json j = Json::object();
     j["schema"] = kRefreshSchema;
     j["verdict"] = r.verdict;
-    j["revision"] = r.revision.empty() ? Json() : Json(r.revision);
+    if (!r.revision.empty()) j["revision"] = r.revision;  // omitted when none (the MCP schema has no null type)
     j["dialect"] = r.dialect;
     j["timing"] = r.timing;
     j["writer"] = r.writer;
@@ -397,9 +405,7 @@ Json refreshJson(const RefreshResult& r) {
             controls.push(std::move(o));
         }
         d["controls"] = std::move(controls);
-        j["delta"] = std::move(d);
-    } else {
-        j["delta"] = Json();
+        j["delta"] = std::move(d);  // present only on a delta
     }
     j["reproduces"] = r.reproduces;
     Json refusals = Json::array();
@@ -410,7 +416,7 @@ Json refreshJson(const RefreshResult& r) {
         refusals.push(std::move(o));
     }
     j["refusals"] = std::move(refusals);
-    j["mismatch"] = r.mismatch.empty() ? Json() : Json(r.mismatch);
+    if (!r.mismatch.empty()) j["mismatch"] = r.mismatch;
     j["diagnostics"] = r.diagnostics;
     Json locks = Json::object();
     Json lanes = Json::array();
