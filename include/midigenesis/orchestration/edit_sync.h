@@ -51,6 +51,14 @@ Result<SyncReport> synchronize(ws::WorkspaceService& service, ws::IdGenerator& i
 // run only while the home branch is active; on any other branch gestures and switches report ran = false and store
 // nothing, so pending work never moves to another branch. Returning home runs one pass from the last head observed on
 // the home branch (nothing when it did not move).
+// GCC 15 (linux-ci, -O3 -Werror) reports -Wmaybe-uninitialized for the fields of an empty lastHome_ when the implicit
+// move constructor below is inlined into Result<SyncedDocument> (SyncedDocument::attach). std::optional's move reads the
+// payload only when it is engaged, and every field has a default (store.h), so this is a false positive. The warning is
+// silenced for this class only, and only for GCC; every other warning stays on.
+#if defined(__GNUC__) && !defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
+#endif
 class SyncedDocument {
 public:
     using Clock = std::function<ws::UtcTime()>;
@@ -84,5 +92,8 @@ private:
     ws::BranchId home_;
     std::optional<ws::Snapshot> lastHome_;  // the home head observed when the document last left the home branch
 };
+#if defined(__GNUC__) && !defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 
 }  // namespace mg::orch

@@ -35,13 +35,12 @@ including malformed, truncated and adversarial inputs with bounded allocation. T
 immutable regions apply across all engines and fail closed when constraints are impossible. Original
 imports are never overwritten; saves and exports are atomic.
 
-### V. Test-First, Evidence-Backed Delivery (NON-NEGOTIABLE)
+### V. Proportionate, Honest Verification
 
-Every change maps to a requirement, a test and recorded evidence. Tests are written before or with
-the implementation and MUST fail without it. A feature passes only when its acceptance gate, prior
-regressions, native Debug/Release build and CTest succeed, with raw command, exit code, log hash,
-environment and source revision recorded in `.autonomy/`. Skipped tests, placeholders and mocks
-MUST NOT count as passes for real capabilities; mocked adapters are never reported as real models.
+Verify changed behavior with focused tests and applicable regressions. State what actually ran. Skips and simulations
+cannot prove real capabilities. Ordinary changes use review and proportionate verification. Gate a related batch once in
+Release. CI covers platform, Debug, full and Qt-disabled checks. Historical evidence identifies the revision tested and
+imposes no byte lock on current source.
 
 ### VI. Honest, Measurable Quality and No Unsupported Claims
 
@@ -58,8 +57,8 @@ items are held from release. Personal preference data stays local. Logs MUST NOT
 
 ## Scope and Engineering Constraints
 
-- The 610-feature cumulative AutoCreator ledger (29 Round 4 features MG-582..MG-610 in the active `docs/lab/engineering/autocreator.md`; the first 581 records preserved, earlier plans archived in `docs/lab/engineering/rounds/archive/`) is the authoritative scope. No silent scope
-  reduction: features are implemented, or explicitly blocked with a recorded reason and owner action.
+- The current ledger (`.autonomy/ledger.json`) defines scope. Preserve unresolved commitments: every open, blocked
+  and parked item stays until it is done or explicitly dropped by the owner.
 - Proposed layout: `src/{core,midi,theory,generators,analysis,evolution,ai,audio,storage,cli,gui,
   extensions}`, `include/midigenesis/`, `tests/`, `docs/`, `specs/`, `.autonomy/`.
 - Resource bounds (event counts, recursion depth, file sizes, worker time and memory) are explicit
@@ -76,23 +75,19 @@ items are held from release. Personal preference data stays local. Logs MUST NOT
 
 ## Development Workflow and Quality Gates
 
-- One feature at a time in dependency order, each with a canonical `specs/NNN-mg-XXX-slug/`
-  directory holding spec, plan, tasks and checklists produced through the installed Spec Kit
-  workflow (specify, clarify, plan, checklist, tasks, analyze, implement; converge when installed).
+- Specify substantial or risky work (Spec Kit, one `specs/NNN-mg-XXX-slug/` folder) and check such plans against this
+  constitution. Routine fixes, refactors and documentation need a focused diff and relevant checks.
 - Reversible ambiguities are resolved with documented defaults and recorded assumptions; rights,
   permission and destructive-operation questions block the affected action only.
-- Each gate: acceptance criteria, negative cases, regression of prior gates, Debug and Release
-  build, CTest, documentation and license/security check. Three failed repair attempts make a
-  blocker with truthful resume instructions.
-- Commits are scoped per feature and include artifacts and evidence. No force pushes, destructive
-  history operations, publication, tagging or unapproved downloads.
+- Preserve privacy, rights, provenance and honest claims.
+- No force pushes, destructive history operations, publication, tagging or unapproved downloads.
 
 ## Governance
 
-This constitution supersedes conflicting practices. Amendments require a documented rationale, a
+This constitution supersedes conflicting practices. Amendments require owner approval, a documented rationale, a
 semantic version bump (MAJOR for principle removal or redefinition, MINOR for added or expanded
 principles, PATCH for clarifications) and a review that dependent Spec Kit artifacts remain
-consistent. Every plan MUST include a Constitution Check; violations need written justification in
+consistent. Every plan for specified work MUST include a Constitution Check; violations need written justification in
 the plan's complexity tracking. Runtime guidance for agents lives in `CLAUDE.md`; the execution
 ledger lives in `.autonomy/ledger.json`.
 
@@ -108,4 +103,10 @@ development platforms with their own CI (linux-ci, macos-ci), built through plat
 byte-identical; native Windows x64 stays the only platform for runs of record. Rationale: the owner asked for all three
 platforms building and green on CI before the MG-769 freeze (Linux reproduction Track B and the macOS evaluation).
 
-**Version**: 2.3.0 | **Ratified**: 2026-11-29 | **Last Amended**: 2026-12-07
+Amendment 3.0.0 (2026-12-14): owner decision 97 ("yes approve all as recommended", via the PM) and the owner's
+confirmation in the lead session ("Yes, apply both"). Principle V, the first scope bullet and the workflow section are
+replaced, and the Constitution Check applies only to specified work. Rationale: remove universal process obligations
+(eight Spec Kit skills, a gate and evidence record per change, byte locks from historical evidence) while keeping the
+product guarantees; the owner asked to be able to edit and clean up any file, with history living in Git.
+
+**Version**: 3.0.0 | **Ratified**: 2026-11-29 | **Last Amended**: 2026-12-14

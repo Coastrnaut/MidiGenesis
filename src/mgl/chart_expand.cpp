@@ -61,7 +61,7 @@ public:
     Builder(ChartDocument& doc, const ExpandOptions& opt)
         : d_(doc), info_(dialectInfo(doc.dialect)), rng_(static_cast<std::uint64_t>(doc.seed < 0 ? -doc.seed : doc.seed)) {
         song_.title = doc.title;
-        song_.credit = !opt.credit.empty() ? opt.credit : info_.funk() ? info_.credit + opt.buildDate : info_.credit;
+        song_.credit = !opt.credit.empty() ? opt.credit : creditText(info_, opt.model, opt.buildDate);
         for (const auto& l : info_.lanes) {
             BuiltLane bl;
             bl.info = l;

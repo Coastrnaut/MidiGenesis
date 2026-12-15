@@ -865,10 +865,12 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep, cons
         std::set<int> hasProgram;  // channels that have had a program change
         std::map<std::pair<int, int>, std::deque<std::pair<Tick, int>>> open;  // (ch,pitch) -> (start,vel)
         Tick lastTick = 0;
+        int port = -1;  // MG-3591: the first MIDI port meta (FF 21) of this file track; none means port 0
         for (const auto& e : smf.tracks[ti].events) {
             lastTick = std::max(lastTick, e.tick);
             if (e.isMeta()) {
                 if (e.metaType == 0x03) name = std::string(e.data.begin(), e.data.end());
+                else if (e.metaType == 0x21 && e.data.size() == 1) { if (port < 0) port = e.data[0]; }
                 else if (isKeyText(e)) continue;  // F3-03: key information (pass 1), not an unsupported meta event
                 else if (isSongMark(e)) continue;  // MG-1527, MG-1532: chords (readChordMarks) and roles (markedRole)
                 else if (const auto mark = aiMarkText(e)) c.metadata["ai_provenance"] = *mark;
@@ -946,6 +948,8 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep, cons
             tr.role = markedRole(smf.tracks[ti], ch).value_or(inferRole(ch, tr.program));
             tr.name = name.empty() ? roleName(tr.role) : (byChannel.size() > 1 ? name + " ch" + std::to_string(ch + 1) : name);
             tr.engine = "import";
+            tr.sourcePort = std::max(port, 0);  // MG-3591: the route the track came from, replayed at export (MG-3582)
+            tr.sourceChannel = ch;
             tr.sortEvents();
             c.tracks.push_back(std::move(tr));
         }
@@ -965,6 +969,10 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep, cons
             else if (const auto named = roleFromName(name); named.ok()) lane.role = named.value();
             else lane.role = lane.channel == kPercussionChannel ? TrackRole::Drums : TrackRole::Other;
             if ((lane.role == TrackRole::Drums || lane.role == TrackRole::Percussion) && byChannel.empty() && !marked) lane.channel = kPercussionChannel;
+            if (!byChannel.empty()) {  // MG-3591: its program change is its only channel event
+                lane.sourcePort = std::max(port, 0);
+                lane.sourceChannel = lane.channel;
+            }
             lane.id = c.allocateId();
             lane.name = name;
             lane.engine = "import";

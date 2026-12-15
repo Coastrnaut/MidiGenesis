@@ -70,7 +70,7 @@ Counts are reported per kind and never summed.
 | `evolve.search` | Run a bounded evolutionary search | candidate_write | candidate.write, score.read | base_revision, genes, objectives, project_id, seed, session_id | candidate_id, compact, generations, guards, keep, max_evaluations, population, require_gate |
 | `export.audio_preview` | Render a local audio preview | export | export.render, score.read | project_id, session_id | candidate_id, include_wav, seconds |
 | `export.lanes` | Export a Standard MIDI File for a DAW lane layout | export | export.render, score.read | layout, project_id, session_id | assign, candidate_id, exclude_muted, keep_empty, keep_sounds |
-| `export.midi` | Export a Standard MIDI File | export | export.render, score.read | project_id, session_id | candidate_id |
+| `export.midi` | Export a Standard MIDI File | export | export.render, score.read | project_id, session_id | candidate_id, keep_source_routes, ports |
 | `export.musicxml` | Export MusicXML | export | export.render, score.read | project_id, session_id | candidate_id |
 | `generator.apply` | Regenerate a track region as a candidate | candidate_write | candidate.write, score.read | base_revision, project_id, seed, session_id, strategy, track | candidate_id, from_bar, section, to_bar |
 | `generator.arpeggio` | Generate an arpeggio | read_only | catalog.read | seed | bars, bpm, chords, guard_pad_bass, high, key, low, meter, one_note_riff, params, start_bar, strategy |

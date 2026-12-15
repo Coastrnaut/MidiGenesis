@@ -21,6 +21,9 @@ namespace mg::exporter {
 struct LaneAssignment {
     std::string part;  // the part's name (any letter case), or its number in the song counted from 1
     int lane = 0;
+    // MG-3591: one part chosen by index (0-based) when set, for a caller that resolved a stable id; `part` is then only
+    // shown in messages and is never read as a name or a number.
+    std::optional<std::size_t> index;
 };
 struct LaneOptions {
     bool keepEmpty = false;     // also a track for every lane without music

@@ -28,6 +28,9 @@
 using namespace mg;
 
 namespace {
+// MG-1079: the mock clock of a key-ring run, pinned before the ring's hard stop (ai::kKeyRingHardStopUtc,
+// 2026-12-13T04:59:00Z); on the system clock every such run is refused with budget.campaign_ended after that time.
+const QString kMockNowUtc = QStringLiteral("2026-12-12T12:00:00.000Z");
 
 QByteArray readBytes(const QString& path) {
     QFile f(path);
@@ -95,7 +98,7 @@ class TestFsaRoute : public QObject {
     }
     QStringList ringMock(const QString& ledger, const QString& out, const QString& script, const QString& windows) {
         return {"--provider", "claude", "--model", "claude-opus-5-5", "--share", "research", "--key-ring-ledger", ledger, "--mock", "yes",
-                "--mock-script", script, "--windows", windows, "--critique", "0", "--out", out, "--work", out + "-work"};
+                "--mock-script", script, "--windows", windows, "--critique", "0", "--out", out, "--work", out + "-work", "--now-utc", kMockNowUtc};
     }
     static std::int64_t stageSum(const Json& report, const char* field) {
         std::int64_t s = 0;

@@ -185,6 +185,12 @@ ContextSurface surfaceFromName(const std::string& n) {
 
 }  // namespace
 
+Result<std::string> suggestedContextWords(const Composition& song, const ContextActionRequest& request) {
+    auto target = resolveContextTarget(song, request.context, request.target);
+    if (!target.ok()) return target.error();
+    return defaultInstruction(song, request, target.value());
+}
+
 std::string_view contextSurfaceName(ContextSurface s) {
     switch (s) {
         case ContextSurface::LayeredRoll: return "layered_roll";

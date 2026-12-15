@@ -499,7 +499,8 @@ Result<LaneSong> buildLaneSong(const Composition& c, const LaneLayout& layout, c
 
     std::vector<int> assigned(c.tracks.size(), 0);
     for (const auto& a : opt.assign) {
-        const auto parts = assignedParts(c, a.part);
+        const auto parts = a.index ? (*a.index < c.tracks.size() ? std::vector<std::size_t>{*a.index} : std::vector<std::size_t>{})
+                                   : assignedParts(c, a.part);
         if (parts.empty()) return R::fail("lanes.assign", "the song has no part " + quoted(a.part));
         if (!layout.find(a.lane)) return R::fail("lanes.assign", "the layout " + layout.name + " has no lane " + std::to_string(a.lane));
         for (const std::size_t p : parts) assigned[p] = a.lane;

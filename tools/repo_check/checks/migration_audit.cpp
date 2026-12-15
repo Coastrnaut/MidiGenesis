@@ -36,6 +36,7 @@
 #include <tuple>
 #include <vector>
 
+#include "ledger/archive.h"
 #include "ledger/canon.h"
 #include "ledger/commands.h"
 #include "ledger/json.h"
@@ -1238,7 +1239,16 @@ string auditLedger(const Inputs& x, const vector<Value>& mf, const PlanMap& plan
                          " planned, appended by the lead with `mg_ledger amend-round6`)");
     }
     std::map<string, Value> cur;
-    for (const auto& f : feats) cur.emplace(str(get(f, "id")), f);
+    // owner decision 97: an archived row is audited as its full row at the ledger's archived_from (mg_ledger validate
+    // verifies the stub against it); an unresolvable stub stays as it is and its differences are reported
+    const auto archived = mgledger::archiveSource(ledger);
+    mgledger::ArchiveResolver resolver(root);
+    for (const auto& f : feats) {
+        std::optional<Value> full;
+        std::string why;
+        if (archived && mgledger::isArchivedRow(f)) full = resolver.fullRow(*archived, str(get(f, "id")), why);
+        cur.emplace(str(get(f, "id")), full ? *full : f);
+    }
     if (!x.baseline) {
         r.problems.push_back("round6 baseline: the ledger at round6.baseline_revision is unavailable; prior records "
                              "cannot be compared");

@@ -3,6 +3,7 @@
 // wording_drift_problem(), id_set_change(). Where Python raises, PythonError is thrown (empty stdout, exit 1).
 #include "validate.h"
 
+#include "archive.h"
 #include "commands.h"
 #include "mgid.h"
 #include "process.h"
@@ -433,6 +434,8 @@ std::vector<std::string> Validator::run() {
                     planned[static_cast<size_t>(first)]);
         }
     }
+    if (d_.isObject())  // owner decision 97: archived rows and the archived_from pointer
+        for (const auto& e : archivedRowProblems(d_, root_, rc_ == 0)) err(e);
     if (d_.isObject() && d_.find("path_repins")) {  // chore C39: recorded repaths are well formed, never registration
         const std::vector<std::string> reg = rc_ == 0 ? registrationPaths(root_, "HEAD") : kRegistrationFixed;
         for (const auto& e : repinProblems(d_, reg)) err(e);
@@ -550,6 +553,16 @@ void Validator::body() {
         const Value& fidV = pyItem(f, "id");
         const std::string fid = pyStr(fidV);
         const Value& st = pyItem(f, "state");
+        if (isArchivedRow(f)) {  // owner decision 97: a compact stub; archivedRowProblems() checks it against its parent
+            const Value* rev = pyGet(f, "source_revision");
+            if (rc_ == 0 && rev && rev->isString() && idNumber(fidV) >= ROUND2_FIRST && eqStr(&st, "pass")) {
+                if (git({"cat-file", "-e", rev->text + "^{commit}"}).first != 0)
+                    err(fid + ": source_revision " + rev->text + " does not exist");
+                else if (git({"merge-base", "--is-ancestor", rev->text, head_}).first != 0)
+                    err(fid + ": source_revision " + rev->text + " is not an ancestor of HEAD (stale source)");
+            }
+            continue;
+        }
         if (!inStrSet(&st, STATES)) {
             err(fid + ": invalid state " + pyStr(st));
             continue;
@@ -634,6 +647,7 @@ void Validator::body() {
     round8Rules();
     for (const Value* fp : feats_) {
         const Value& f = *fp;
+        if (isArchivedRow(f)) continue;
         const Value* rvp = pyGet(f, "real_validation");
         const Value& rv = rvp ? *rvp : emptyObj;
         if (eqStr(pyGet(rv, "state"), "blocked")) {
@@ -662,7 +676,7 @@ void Validator::dependencyRules() {
             if (it == order.end()) err(fid + ": predecessor " + pyStr(p) + " unknown");
             else if (it->second >= mine) err(fid + ": predecessor " + pyStr(p) + " is not earlier in the plan");
         }
-        if (!fidV.isString()) continue;
+        if (!fidV.isString() || isArchivedRow(*fp)) continue;  // a stub's original predecessors stay at its parent
         auto pl = plan_.find("S" + fidV.text);
         if (pl == plan_.end()) continue;
         Value planPreds;
