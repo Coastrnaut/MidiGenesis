@@ -214,3 +214,6 @@ tests/fixtures/chart/* -text
 tests/fixtures/proof_d/** -text
 # MG-3589 verb fixtures: the expected request texts are compared byte for byte with requests built from the charts (LF)
 tests/fixtures/ai_verbs/** -text
+# MG-3602 proof E captured replies: the test compares the kept chart with the reply's chart bytes; LF so every checkout
+# (autocrlf included) gives the bytes a model's reply has
+tests/fixtures/proof_e/* text eol=lf
