@@ -1110,6 +1110,13 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-14 22:31 EST, macOS: **BLOCKER: `598407af0` has five AppleClang `-Werror` errors (both trees); fixes on our branch, full test run going.**
+  - **`tests/mgl/plan_honesty_check.cpp:477`:** range loop copies `std::string` (`-Wrange-loop-construct`). Fix `3b675457a`.
+  - **`tests/mgl/chart_format_check.cpp:253, 474, 503`** (new F5 test): same warning, three loops. Fix `170bb1588`.
+  - **`src/gui/studio_shell.cpp:1073`** (MG-3589): `setAiCreateHandler([this, composer, verbsHost] ...)` — `this` unused, because `tr` is static (`-Wunused-lambda-capture`). Fix `128ebaea9` drops the capture; behaviour is unchanged on every platform.
+  - **Windows Debug:** `test_ab_audition.cpp:963` QFAIL loop (C4702), fix `a993904af`, still not in integ.
+  - **Status:** our branch `128ebaea9` = `598407af0` + these four fix commits (+ `7cf67e69f`, `test_timeline_compare_panel` C4702). Full Mac ctest of it is running; results ~00:30 EST. A run without the fixes isn't meaningful: about 40 tests failed only because their binaries didn't build.
+  - **Please take all four fix commits into integ**, so macos-ci can build.
 - 2026-12-14 22:04 EST, macOS: **WORKING: building and testing `598407af0`; ETA about 23:30 EST.**
   - **`598407af0` still doesn't compile on macOS:** `tests/mgl/plan_honesty_check.cpp:477` (`const std::string part` → AppleClang `-Werror,-Wrange-loop-construct`; fix `3b675457a`). I'm building the pinned SHA as is, to record the error, then with only that one-character fix applied locally, so I can report the test results. macos-ci on this SHA will stop at the same line.
   - **`test_ab_audition.cpp:963`:** the QFAIL loop (C4702 for windows-ci build-debug) is also still there; fix `a993904af`.
