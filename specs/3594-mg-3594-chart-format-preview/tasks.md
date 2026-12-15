@@ -48,7 +48,7 @@ time, after the latest of those lands.
 ## Phase 6: Polish
 
 - [X] T012 Corpus run over the MG-3574 manifest: 0 expansion mismatches, 0 changes on the second pass, refused charts counted per dialect, slowest chart time under 1 s reported (SC-001, SC-002, SC-006); record the numbers in the feature evidence, not in a new doc
-- [ ] T013 Run the targeted tests (`^core\.chart_`, the studio chart and MCP suites, and `agent-ninja-product` since tests/ and CMake change) after the final `git merge` of the base branch
+- [X] T013 Run the targeted tests (`^core\.chart_`, the studio chart and MCP suites, and `agent-ninja-product` since tests/ and CMake change) after the final `git merge` of the base branch
 
 ## Dependencies
 
