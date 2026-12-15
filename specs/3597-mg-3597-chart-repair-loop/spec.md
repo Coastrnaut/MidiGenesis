@@ -49,9 +49,12 @@ and the composer role swap.
 - Q: Where do the durable records live? → A: As workspace events on the song (append-only, the same store as the kept
   candidates), one per send, one per outcome and one per run end. They carry hashes, sizes, codes and ids only; prompt
   and reply text are never stored (transcripts stay opt-in, Round 3 rules).
-- Q: When is a run "open"? → A: When a send event of the branch has no outcome event of the same run and attempt. A
-  new run on that branch refuses (`chart.repair.open_send`) and names the run and attempt. The person closes it with
-  an explicit close, which records the outcome `uncertain_closed` for that attempt and the run end; nothing is sent.
+- Q: When is a send "open"? → A: When a send event of the branch has no outcome event of the same run and attempt, or
+  its outcome is `uncertain` or `cancelled` (a cancel after the send): in both it is not known whether the request was
+  received, and research's F2 says uncertain requests are never resent (`mgchart-ai-tools-proposal.md`, F2 row). A new
+  run on that branch refuses (`chart.repair.open_send`) and names the run and attempt. Only the person closes it, with
+  an explicit close that records the outcome `uncertain_closed` for that attempt and the run end; nothing is sent. The
+  command line acts as the person (the studio's `Actor::cli` convention), and the close records who closed it.
 - Q: What does the budget count? → A: Bytes of request text sent and bytes of reply text received, summed over the
   run's attempts. Before each send the loop reserves the request's bytes and the per-attempt reply limit; if either
   sum would pass its maximum, nothing is sent and the run ends with the outcome `budget`. The record keeps reserved and
@@ -157,8 +160,8 @@ F1 error and whose second reply fixes it (outcome `revised` after 2 attempts); o
   revision, request SHA-256 and bytes, reserved bytes); after it, an outcome event (status, reply SHA-256 and bytes
   when a reply arrived, progress, codes sent, candidate id or none); at the end, an end event (outcome, totals). The
   send event MUST be durable before the transport is called. No event may hold request or reply text.
-- **FR-003**: A run MUST refuse to start (`chart.repair.open_send`, nothing sent) while the branch has a send event
-  without its outcome. Only an explicit close by the person MAY end it, recording `uncertain_closed` and an end; a
+- **FR-003**: A run MUST refuse to start (`chart.repair.open_send`, nothing sent) while the branch has an open send (a
+  send event without its outcome, or with an `uncertain` or `cancelled` outcome; Clarifications). Only an explicit close by the person MAY end it, recording `uncertain_closed` and an end; a
   close never sends. A close of a run with no open send is refused `chart.repair.not_open`.
 - **FR-004**: A run MUST take a request byte maximum (default 400000) and a reply byte maximum (default 2 x the
   per-attempt reply limit). Before each send it MUST reserve the request's bytes and the per-attempt reply limit; when
@@ -170,7 +173,10 @@ F1 error and whose second reply fixes it (outcome `revised` after 2 attempts); o
   Its reply MUST hold only named blocks, each at most once; a reply with `END OF SONG`, a `SONG` line or another block
   is refused `chart.repair.rewrite` and ends the run.
 - **FR-008**: A revision reply MUST be staged through chart_patch against the head with all fields permitted and the
-  scope of the lanes and ticks its blocks build; a staged revision ends the run `revised` with one kept candidate.
+  whole song as its scope (all lanes, all ticks; plan decision 4): the text change is limited by the splice itself to the
+  named blocks, while their build may move the seeded humanising of later lanes (MG-3596 research item 7). New errors and
+  no-ops are refused by the chart_patch checks. A staged revision ends the run `revised` with one kept candidate. A
+  narrower scope is not built in this slice.
 - **FR-009**: When the revision stage is refused only for new F1 errors, attempt 2 MUST be a located repair of the
   revised text's errors under the F3 rules (on a base without errors these are exactly the new ones; the instruction is
   not sent again); any other refusal ends the run `refused`. 2 attempts in total.
@@ -178,7 +184,7 @@ F1 error and whose second reply fixes it (outcome `revised` after 2 attempts); o
   own lane's looseness plus 60 ticks, on the base and the result side (F3 note L).
 - **FR-011**: `studio chart repair` MUST offer `--revise TEXT` with `--block REF` (repeatable), `--max-request-bytes N`,
   `--max-reply-bytes N` and `--close-uncertain RUN`, over captured replies only, returning the same `mg.chart.repair/1`
-  object as the core. MCP MUST get no repair tool.
+  object as the core. `--close-uncertain` acts as the person (`Actor::cli`). MCP MUST get no repair tool.
 - **FR-012**: The core MUST stay Qt-free with no file, network or provider access; F1's codes and MG-3596's refusal
   codes MUST be reused, never redefined.
 
@@ -202,6 +208,11 @@ F1 error and whose second reply fixes it (outcome `revised` after 2 attempts); o
 - **SC-004**: The three revision cases of User Story 3 give `revised`, `revised` after 2 attempts, and
   `chart.repair.rewrite` with 0 kept candidates.
 - **SC-005**: The two pass cases of the edge list give staged and `chart.patch.out_of_scope`.
+
+## Reader notes left as they are
+
+- Second reader, 2026-12-15: items L4 and L6 are left as they are by the lead's decision; they are not changed in this
+  slice.
 
 ## Assumptions
 

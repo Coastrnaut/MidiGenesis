@@ -1,10 +1,11 @@
 # Review checklist: the chart repair loop, completed (MG-3597)
 
-**Purpose**: requirement quality before implement (CLAUDE.md lesson 2026-12-03)
+**Purpose**: requirement quality (CLAUDE.md lesson 2026-12-03). Written and checked after implement on 2026-12-15, not
+before it as the lesson asks; every item is checked against the final spec, plan and contract.
 **Created**: 2026-12-15
 **Feature**: [spec.md](../spec.md)
 
-- [x] CHK001 Every FR has a Given/When/Then or an edge case that tests it (FR-001: the F3 repair cases stay; FR-002/003: US1; FR-004/005: US2; FR-006..009: US3 and edges; FR-010: edges; FR-011: cli cases; FR-012: plan Constitution Check)
+- [x] CHK001 Every FR has a Given/When/Then or an edge case that tests it, and says what the code does (FR-001: the F3 repair cases stay; FR-002/003: US1, open sends including uncertain and cancelled outcomes; FR-004/005: US2; FR-006, FR-007, FR-009: US3 and edges; FR-008: US3, whole-song scope per plan decision 4; FR-010: edges; FR-011: cli cases; FR-012: plan Constitution Check)
 - [x] CHK002 The delivered F3 scope is named, so the remainder is bounded (Context)
 - [x] CHK003 "Open send" is defined (Clarifications) and its only exit is the person's close (FR-003)
 - [x] CHK004 No resend: a close never sends, and a run refuses while a send is open (FR-003, SC-002)
