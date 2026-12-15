@@ -20,6 +20,7 @@ inline constexpr const char* kSourceKey = "mgchart.source";
 inline constexpr const char* kSourceShaKey = "mgchart.source_sha256";
 inline constexpr const char* kDialectKey = "mgchart.dialect";
 inline constexpr const char* kTimingKey = "mgchart.timing";
+inline constexpr const char* kVersionKey = "mgchart.version";  // MG-3599: "2" for version-2 charts, absent for version 1
 inline constexpr const char* kWriterKey = "mgchart.writer";
 inline constexpr const char* kBuildDateKey = "mgchart.build_date";
 inline constexpr const char* kProtectedCode = "ws.service.ai_notes_protected";
