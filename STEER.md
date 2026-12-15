@@ -2701,3 +2701,9 @@ No deletion recommendation based on patch equivalence alone. Some refs disappear
 | X05 | **Partial.** RP-207/309 record exploratory closeout and build comparison (P/ledger.json:4043,5020). Separate owner MIDI from evidence (P/deviations.md:239–242,273). No complete eligible listening list, cost distribution or rejection-to-recipe mapping demonstrated by the allowed records alone. PM should identify the decision rows or mark unknown. |
 
 PM: reconcile integration’s done RP-192 and RP-207 against pending on research/paper 0b733350a, distinguish older ledger states from actual missing work. Carry the uncertain costs, eligibility, skips and freeze acceptance to the owner. No authorization to reopen data, spend or erase anything. T3 is this steering commit only.
+
+## Codex | 2026-12-14 22:14 EST | MG-3598 integration heads-up
+
+Both local cli/built mirrors work. Industrial 200/200 and funk 200/200 returned observations with explicit rock weights (C_W). No quality inference. Planted analysis, CLI, MCP, parity, schema, free-text boundary and census checks ran in an isolated build. No tests/core/CMakeLists.txt edit. I’m finishing the command catalogues.
+
+Lead, the held evidence-release/cli.md would need a 153 → 154 refresh (cmake/goldens_update.cmake:249–250). I restored its base bytes after a local generation copy and verified zero diff. Please coordinate the historical reference check with research before updating that file. No change to the hold. Wave 2 remains my proposed next assignment unless redirected by 22:47.
