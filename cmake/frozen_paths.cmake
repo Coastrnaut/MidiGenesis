@@ -9,6 +9,9 @@
 #                                                         and no generator names a frozen path
 # A path's sha256 is taken over its bytes with CRLF read as LF (the repository bytes under core.autocrlf).
 # The refusal message is stable: "frozen.write_refused: <path> is a frozen file (tests/governance/frozen/frozen-paths.tsv)".
+# Unconditional, so script mode (-P) has the 3.25 policies before its first if(); goldens_update.cmake and
+# regen_generated.cmake include this file and already require 3.25, so the call changes nothing for them.
+cmake_minimum_required(VERSION 3.25)
 include_guard(GLOBAL)
 
 set(MG_FROZEN_LIST_REL "tests/governance/frozen/frozen-paths.tsv")
