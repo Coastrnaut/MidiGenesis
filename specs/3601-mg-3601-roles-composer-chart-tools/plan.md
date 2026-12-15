@@ -24,7 +24,7 @@ toolsafety goldens follow. No other role changes and the MCP tools/list is uncha
 chart.check, format_preview, from_score, patch; lanes.h), the role tool tables (`orchestration/roles/role_tools`),
 the in-app role bridge (`mcp/tools/role_tools`), MG-3590 kept candidates, MG-3551 plain-text helpers.
 **Storage**: none new; chart.patch stages a kept candidate through the existing MG-3596 path.
-**Testing**: `test_mcp_role_tools` (`composerChartTools`), `core.role_tools`, `test_composer_role_tools`,
+**Testing**: `test_mcp_role_tools` (`composerChartTools`), `core.role_tools`,
 `governance.r6_role_subset_census`, `cli.r6_toolsafety_audit`, `cli.r6_toolsafety_fuzz`, `core.r6_schema_fuzz`,
 `ai.content_scope`, `core.r6_propose_only_probe`, `cli.r6_toolsafety_propose_only`, `core.role_toolsets_doc`,
 `test_mcp_fuzz`.
