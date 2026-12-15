@@ -68,6 +68,9 @@ Json leadRows(const Composition& score, Dialect dialect, std::vector<analysis::M
         row["lane"] = lanes[i].code;
         rows.push(std::move(row));
         if (line.size() < 5) continue;
+        const bool hasLeap = std::adjacent_find(line.begin(), line.end(), [](const Note& a, const Note& b) {
+            return std::abs(a.pitch - b.pitch) > 4;
+        }) != line.end();
         Composition solo = score;
         solo.tracks = {t};
         solo.tracks.front().role = TrackRole::Lead;
@@ -75,6 +78,7 @@ Json leadRows(const Composition& score, Dialect dialect, std::vector<analysis::M
         for (const auto& m : analysis::computeMetrics(solo)) {
             if (m.category != analysis::MetricCategory::Melody || m.unknown || !std::isfinite(m.value)) continue;
             if (!moves && m.id == "melody.stepwise_ratio") continue;
+            if (!hasLeap && m.id == "melody.leap_recovery") continue;
             auto& sum = sums[m.id];
             sum.first += m.value;
             ++sum.second;
@@ -90,6 +94,52 @@ Json leadRows(const Composition& score, Dialect dialect, std::vector<analysis::M
 }
 
 bool pitched(const Track& t) { return t.role != TrackRole::Drums && t.role != TrackRole::Percussion; }
+
+// Some legacy scalar descriptors use a neutral fallback when the population
+// is empty. Exclude those values before weighting, without changing the engine.
+std::set<std::string> unsupportedMetrics(const Composition& score) {
+    // chart_smf.cpp imports section spans and labels, with no target energy curve.
+    std::set<std::string> missing{"longform.energy_arc_fit", "expression.dynamic_arc_fit"};
+    std::vector<const Note*> notes;
+    int active = 0;
+    bool intervals = false, gates = false, on = false, off = false;
+    std::set<int> velocities;
+    std::set<Tick> phases;
+    const Tick beat = score.timeMap.ticksPerBeat(0);
+    const Tick phrase = 4 * score.timeMap.ticksPerBar(0);
+    for (const auto& t : score.tracks) {
+        if (t.notes.empty()) continue;
+        if (pitched(t)) ++active;
+        for (const auto& n : t.notes) {
+            if (score.timeMap.tickToBar(n.start).tickInBar % beat == 0) on = true;
+            else off = true;
+            if (n.start != t.notes.front().start) {
+                intervals = true;
+                if (pitched(t)) gates = true;
+            }
+            if (!pitched(t)) continue;
+            notes.push_back(&n);
+            velocities.insert(n.velocity);
+            const auto phase = n.start % phrase;
+            phases.insert(std::min(phase, phrase - phase));
+        }
+    }
+    if (!on || !off) missing.insert("rhythm.accent_alignment");
+    if (!intervals) missing.insert("rhythm.diversity");
+    if (!gates) missing.insert("expression.articulation_variety");
+    if (phases.size() < 2 || velocities.size() < 2) missing.insert("expression.velocity_arc");
+    if (active < 2) missing.insert("arrangement.role_separation");
+
+    // Until a distinct pair overlaps, every still-sounding note shares one pitch.
+    std::sort(notes.begin(), notes.end(), [](auto a, auto b) { return a->start < b->start; });
+    const Note* longest = nullptr;
+    for (auto n : notes) {
+        if (longest && longest->end() > n->start && longest->pitch != n->pitch) return missing;
+        if (!longest || longest->end() < n->end()) longest = n;
+    }
+    missing.insert("harmony.dissonance_rate");
+    return missing;
+}
 
 Report likeness(const Composition& score, const Json& refs) {
     Json result = Json::object();
@@ -185,8 +235,9 @@ Result<Json> analyzeChart(std::string_view source, Dialect dialect, const Json& 
     auto metrics = analysis::computeMetrics(score);
     out["leads"] = leadRows(score, dialect, metrics);
     out["metrics"] = Json::object();
+    const auto missing = unsupportedMetrics(score);
     for (auto& m : metrics) {
-        if (!std::isfinite(m.value) || (out["key_estimate"]["status"].asString() == "unknown" &&
+        if (missing.count(m.id) || !std::isfinite(m.value) || (out["key_estimate"]["status"].asString() == "unknown" &&
             (m.id == "harmony.scale_alignment" || m.id == "harmony.chromaticism"))) m.unknown = true;
         out["metrics"][m.id] = m.unknown ? Json("unknown") : Json(m.value);
     }

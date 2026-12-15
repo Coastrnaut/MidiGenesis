@@ -49,11 +49,22 @@ MG_TEST_MAIN_ARGS(chart_analysis_check, int argc, char** argv) {
             EXPECT_ANALYSIS(sparse.ok() && sparse.value()["key_estimate"]["status"].asString() == "unknown");
             EXPECT_ANALYSIS(sparse.value()["metrics"]["melody.stepwise_ratio"].asString() == "unknown");
             EXPECT_ANALYSIS(sparse.value()["metrics"]["harmony.scale_alignment"].asString() == "unknown");
+            const auto bass = text.find("4 bassPick", section);
+            EXPECT_ANALYSIS(bass != std::string::npos);
+            auto isolated = text.substr(0, text.find('\n', section) + 1) +
+                            text.substr(bass, text.find('\n', bass) - bass) + "\nEND OF SONG\n";
+            auto single = analyzeChart(isolated, d, options);
+            EXPECT_ANALYSIS(single.ok());
+            EXPECT_ANALYSIS(single.value()["metrics"]["arrangement.role_separation"].asString() == "unknown");
+            EXPECT_ANALYSIS(single.value()["metrics"]["harmony.dissonance_rate"].asString() == "unknown");
         }
         EXPECT_ANALYSIS(!analyzeChart(text, d, JsonObject{{"weights", "unknown-profile"}}).ok());
         auto result = analyzeChart(text, d, options);
         EXPECT_ANALYSIS(result.ok());
         const Json& j = result.value();
+        EXPECT_ANALYSIS(j["metrics"]["longform.energy_arc_fit"].asString() == "unknown");
+        EXPECT_ANALYSIS(j["metrics"]["expression.dynamic_arc_fit"].asString() == "unknown");
+        EXPECT_ANALYSIS(j["metrics"]["harmony.dissonance_rate"].isNumber());
         EXPECT_ANALYSIS(j["leads"].size() == 3);
         EXPECT_ANALYSIS(j["composite"]["name"].asString() == "C_W");
         EXPECT_ANALYSIS(j["loop_bars"]["value"].asInt() == 3);
