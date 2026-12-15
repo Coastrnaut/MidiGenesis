@@ -8,7 +8,7 @@
 //       (CTest governance.backlog_view runs --check).
 //   mg_ledger [--root DIR] backlog --recordable [--open-labels LIST] [--json]
 //       MG-1143 (CR-08): the ids that may be recorded now. Graph closure as premerge (every predecessor passed, every
-//       enforced later-id edge passed), then the start label of docs/lab/engineering/backlog/start-labels.tsv
+//       enforced later-id edge passed), then the start label of .autonomy/backlog/start-labels.tsv
 //       (start_labels.h) must be among the labels opened for this run (LIST: comma-separated PRE, WIN, X06, T6,
 //       AFTER-PAID-WINDOW; default PRE). Prints four sections: "open labels:", "recordable:", "held:" (id, label,
 //       reason; "unlabelled" when the id has no row) and "graph open:" (id, first open predecessor), ids in number

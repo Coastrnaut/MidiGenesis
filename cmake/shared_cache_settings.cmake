@@ -1,6 +1,6 @@
 # Settings of the second sccache server, which shares compiled product code between build folders. Used by
 # cmake/MidiGenesisSharedCache.cmake (which targets use it) and cmake/build_token.cmake (starts the server).
-# The rules, the switch-on steps and the limits are in docs/lab/agents/build-engineer.md, "Shared compiler cache".
+# See docs/guides/build.md for the compiler cache settings and how slots share SCCACHE_DIR.
 
 # The only folders under <main>/.claude/worktrees that may share. One explicit list: no patterns.
 set(MG_SHARED_CACHE_FOLDERS slot-1 slot-2 slot-3 slot-4 slot-5 slot-6 slot-7 slot-8 b1000-a b1000-b b1000-c b1000-d b1000-e
