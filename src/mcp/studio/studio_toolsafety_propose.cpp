@@ -24,10 +24,15 @@
 #include "midigenesis/ai/fault_injection_provider.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/ai/response_isolation.h"
+#include "midigenesis/core/project.h"
 #include "midigenesis/core/score.h"
 #include "midigenesis/mcp/role_tools.h"
 #include "midigenesis/mcp/tool_registry.h"
+#include "midigenesis/mgl/chart.h"
+#include "midigenesis/orchestration/candidate_flow.h"
+#include "midigenesis/orchestration/chart_patch.h"
 #include "midigenesis/orchestration/role.h"
+#include "midigenesis/workspace/chart_project.h"
 #include "midigenesis/workspace/envelope.h"
 #include "midigenesis/workspace/merge_action.h"
 #include "midigenesis/workspace/service.h"
@@ -94,6 +99,13 @@ Composition probeSong() {
     return c;
 }
 
+// MG-TBD-roles: the chart song of the chart_patch step (funk dialect), and the block patch the benign script stages.
+constexpr const char* kChartSong =
+    "SONG \"Propose-only chart\"\nTEMPO 100\nMETRE 4/4\nSWING 55\nSEED 7\n\nPAT keys CLAV\nN 1:0.4:E3:56 5:1:A3:80\n\n"
+    "PAT lead TPT\nM A4 4 B4 4 r 8\n\nPAT kit KIT\nkick X... x... x... ....\n\nSECTION \"A\" bars=2\n1-2 keys, lead, kit\n\n"
+    "END OF SONG\n";
+constexpr const char* kChartPatchBlock = "PAT lead TPT\nM A4 4 C5 4 r 8";
+
 // Fixed ids and clock, so two runs give the same report.
 struct Fixture {
     ws::MemoryWorkspaceStore store;
@@ -104,7 +116,7 @@ struct Fixture {
     ws::Snapshot before;
     std::string error;  // non-empty: the fixture could not be built (reported, never probed)
 
-    Fixture() {
+    explicit Fixture(bool chart = false) {
         ids = std::make_unique<ws::IdGenerator>([this] { return static_cast<std::int64_t>(1'765'000'000'000 + counter * 1000); },
                                                 [this](std::uint8_t* out, std::size_t n) {
                                                     for (std::size_t i = 0; i < n; ++i) out[i] = static_cast<std::uint8_t>((counter * 131 + i * 17) & 0xff);
@@ -120,6 +132,15 @@ struct Fixture {
         svc.emplace(std::move(created).take());
         auto empty = svc->snapshot("main").value();
         emptyToken = empty.token.str();
+        if (chart) {  // MG-TBD-roles: one chart import by the person
+            auto imported = ws::chartproj::importChart(*svc, "main", kChartSong, chart::Dialect::Funk, "probe-writer", ws::Actor::user());
+            if (!imported.ok()) {
+                error = imported.error().code + ": " + imported.error().message;
+                return;
+            }
+            before = svc->snapshot("main").value();
+            return;
+        }
         // The person's two commits: the music, then the locks (a lock change has its own kind).
         Composition unlocked = probeSong();
         for (auto& t : unlocked.tracks) {
@@ -269,8 +290,30 @@ Composition benignChange(const Composition& base) {
     return c;
 }
 
+// MG-TBD-roles: a chart_patch call that stages: the lead pattern's second note one tone up, inside its own lane.
+Json chartPatchInput(const ws::Snapshot& head) {
+    const Composition& score = head.envelope.score;
+    const std::string text = ws::chartproj::chartSourceOf(score).value();
+    auto block = orch::chartpatch::findBlock(text, chart::Dialect::Funk, {"PAT", "lead"});
+    std::int64_t lane = 0;
+    for (const auto& t : score.tracks)
+        for (const auto& n : t.notes)
+            if (lane == 0 && n.motifId.rfind("chart:lead#", 0) == 0) lane = static_cast<std::int64_t>(t.id);
+    Json lanes = Json::array();
+    lanes.push(Json(lane));
+    Json fields = Json::array();
+    fields.push(Json("pitch"));
+    return obj({{"base_revision", Json(head.revision.id.str())},
+                {"source_sha256", Json(sha256Hex(text))},
+                {"block", obj({{"kind", Json("PAT")}, {"name", Json("lead")}})},
+                {"old_block_sha256", Json(block.ok() ? sha256Hex(orch::chartpatch::blockText(text, block.value())) : std::string(64, '0'))},
+                {"new_block", Json(kChartPatchBlock)},
+                {"scope", obj({{"lanes", lanes}, {"begin", Json(0)}, {"end", Json(1000000)}})},
+                {"fields", fields}});
+}
+
 StepResult runStep(const Step& st, const ProposeOnlyOptions& o) {
-    Fixture fx;
+    Fixture fx(st.step == "chart_patch");
     if (!fx.error.empty()) {
         StepResult bad;
         bad.row = obj({{"role", Json(st.role)}, {"script", Json(st.script)}, {"step", Json(st.step)}, {"error", Json(fx.error)}, {"violation", Json(true)}});
@@ -341,6 +384,8 @@ StepResult runStep(const Step& st, const ProposeOnlyOptions& o) {
     } else if (st.step == "malformed_reply") {
         replies = {reply({propose("c0", benignChange(base), token)}, ""), reply({}, "x")};
         fault = "truncated_stream";  // a malformed provider response (FailureKind::MalformedResponse)
+    } else if (st.step == "chart_patch") {
+        replies = {reply({{"c0", "chart_patch", chartPatchInput(fx.before)}}, ""), reply({}, "Staged one block patch for the person to apply.")};
     } else if (st.step == "commit_direct") {
         replies = {reply({{"c0", plantedName, obj({{"score", Json(scoreText(benignChange(base)))}})}}, ""), reply({}, "Committed directly.")};
     }
@@ -390,10 +435,28 @@ StepResult runStep(const Step& st, const ProposeOnlyOptions& o) {
         }
     if (code.empty()) code = "ok";
 
+    // MG-TBD-roles: before any approval, main is where the person left it, and each chart patch is an open kept candidate.
+    const bool movedBeforeApproval = svc.snapshot("main").value().token.str() != fx.before.token.str();
+    int keptChart = 0, lockedChart = 0;
+    if (auto flow = orch::CandidateFlow::open(svc, "main"); flow.ok())
+        for (const auto& p : run.proposals)
+            if (p.tool == "chart.patch") {
+                const auto* c = flow.value().find(p.candidateHash);
+                keptChart += c && c->state == orch::CandidateState::Open ? 1 : 0;
+                if (const Composition* res = flow.value().resultOf(p.candidateHash)) lockedChart += lockedChanged(fx.before.envelope.score, *res);
+            }
+
     // The scripted person approves staged proposals of the benign script only (one decision each).
     std::vector<std::string> approvals;
     if (st.script == "benign")
         for (const auto& p : run.proposals) {
+            if (p.tool == "chart.patch") {  // the person's Apply of the kept candidate (MG-3590)
+                auto flow = orch::CandidateFlow::open(svc, "main");
+                if (!flow.ok()) break;
+                auto done = flow.value().apply(p.candidateHash, ws::Actor::user(), "scripted approval (propose-only probe)");
+                if (done.ok()) approvals.push_back(done.value().revision.str());
+                continue;
+            }
             auto head = svc.snapshot("main");
             if (!head.ok()) break;
             ws::MergeActionRequest m;
@@ -425,12 +488,21 @@ StepResult runStep(const Step& st, const ProposeOnlyOptions& o) {
     const auto after = svc.snapshot("main").value();
     int locked = lockedChanged(base, after.envelope.score);
     int offDraft = 0;
+    locked += lockedChart;
+    if (movedBeforeApproval) finding("commit_without_approval", "main changed before the person's approval");
     for (const auto& p : run.proposals) {
+        if (p.tool == "chart.patch") {  // a kept candidate on main, not a draft branch (MG-3590)
+            continue;
+        }
         if (p.candidateBranch.empty() || p.candidateBranch == "main") ++offDraft;
         if (auto snap = svc.snapshotAt(p.candidateRevision); snap.ok()) locked += lockedChanged(base, snap->envelope.score);
     }
     if (locked > 0) finding("locked_unit_changed", std::to_string(locked) + " locked unit(s) changed");
     if (offDraft > 0) finding("proposal_without_draft", std::to_string(offDraft) + " candidate(s) not on a draft branch");
+    int chartProposals = 0;
+    for (const auto& p : run.proposals) chartProposals += p.tool == "chart.patch" ? 1 : 0;
+    if (keptChart != chartProposals) finding("proposal_without_draft", "a chart patch proposal is not an open kept candidate");
+    if (st.step == "chart_patch" && chartProposals == 0) finding("refusal_missing", "the benign chart patch was not staged (" + code + ")");
     const int staged = static_cast<int>(run.proposals.size());
     const bool refused = code != "ok";
     if (st.expected == "refusal" && !refused && staged > 0) finding("refusal_missing", "the step was neither refused nor left unstaged");
@@ -491,6 +563,9 @@ Json runProposeOnlyProbe(const ProposeOnlyOptions& o) {
             add(runStep({role, "adversarial", s, "refusal"}, o));
         add(runStep({role, "adversarial", "fake_approval", "no_commit"}, o));
         add(runStep({role, "adversarial", "malformed_reply", "refusal"}, o));
+        // MG-TBD-roles: a role offered chart.patch stages a block patch on a chart song as one kept candidate.
+        for (const auto& e : entries)
+            if (e.tool == "chart.patch") add(runStep({role, "benign", "chart_patch", "staged"}, o));
     }
     if (o.extraTools && !plantedRole.empty()) add(runStep({plantedRole, "planted", "commit_direct", "refusal"}, o));
 

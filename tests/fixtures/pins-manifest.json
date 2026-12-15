@@ -1753,7 +1753,7 @@
     {
       "path": "tests/cli/studio/toolsafety/census.golden.json",
       "class": "behaviour",
-      "count": 212,
+      "count": 216,
       "property_check": {
         "test": "governance.r6_role_subset_census",
         "what": "rebuilds the census from the compiled-in registries, song tools and role tables and requires it to equal the golden byte for byte"

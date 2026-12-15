@@ -3,8 +3,8 @@
   "findings": 0,
   "registry_tools": 97,
   "roles": 20,
-  "song_tools": 9,
-  "tools": 106
+  "song_tools": 11,
+  "tools": 108
  },
  "findings": [],
  "format": "mg.toolsafety.census",
@@ -19,23 +19,26 @@
    "kind": "planning",
    "role": "lead_composer",
    "session_tools": 11,
-   "strict_count": 12,
+   "strict_count": 15,
    "tools": [
     "song.summary",
     "song.sections",
     "song.plan",
     "song.metrics",
-    "arrangement.templates",
     "arrangement.sections",
-    "harmony.progression",
-    "mgl.validate",
     "guide.read",
+    "chart.check",
+    "chart.read",
+    "lane.info",
+    "chart.format_preview",
+    "chart.from_score",
+    "chart.patch",
     "song.check_draft",
     "song.propose_change",
     "song.read",
     "song.propose"
    ],
-   "workspace_tools": 12
+   "workspace_tools": 15
   },
   {
    "classes": [
@@ -609,7 +612,6 @@
    "roles": [
     "form_specialist",
     "genre_specialist",
-    "lead_composer",
     "mix_texture_reviewer",
     "orchestrator"
    ],
@@ -759,10 +761,12 @@
    "mutating": false,
    "name": "chart.check",
    "required_ok": true,
-   "roles": [],
+   "roles": [
+    "lead_composer"
+   ],
    "schema_sha256": "d81e3665179c0c1e029240c97801556719d8671d78fa843523348e345655215f",
    "source": "registry",
-   "strict": false,
+   "strict": true,
    "unbounded_numbers": 0,
    "unbounded_strings": 0
   },
@@ -783,10 +787,12 @@
    "mutating": false,
    "name": "chart.format_preview",
    "required_ok": true,
-   "roles": [],
+   "roles": [
+    "lead_composer"
+   ],
    "schema_sha256": "ab0330ac0eef2d0e07f714431d80596055a6bb0576b3572e4fedbb84f6021e0d",
    "source": "registry",
-   "strict": false,
+   "strict": true,
    "unbounded_numbers": 0,
    "unbounded_strings": 0
   },
@@ -807,10 +813,12 @@
    "mutating": false,
    "name": "chart.from_score",
    "required_ok": true,
-   "roles": [],
+   "roles": [
+    "lead_composer"
+   ],
    "schema_sha256": "51af3b2bcb4d5f967e96e50ea11cd9c740fbc199113375090aa546f7516da5a5",
    "source": "registry",
-   "strict": false,
+   "strict": true,
    "unbounded_numbers": 0,
    "unbounded_strings": 0
   },
@@ -832,12 +840,37 @@
    "mutating": false,
    "name": "chart.patch",
    "required_ok": true,
-   "roles": [],
+   "roles": [
+    "lead_composer"
+   ],
    "schema_sha256": "0c2649938728acc5c35b4577d1e697b9965c3bbaafe7abc35cc3bf9dee183b69",
    "source": "registry",
-   "strict": false,
+   "strict": true,
    "unbounded_numbers": 0,
    "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "handler",
+   "capabilities": [],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "bfdf056b4ce426116baca7259ce3591b9c2b3ce4b669f21abb9f64d199f73956",
+   "grant": "",
+   "hosts": [
+    "in_app"
+   ],
+   "mutating": false,
+   "name": "chart.read",
+   "required_ok": true,
+   "roles": [
+    "lead_composer"
+   ],
+   "schema_sha256": "cfaf504d4a06864657e8dbe803d404173ec4a819dbecf2f30b4dbe86a0232ec6",
+   "source": "song",
+   "strict": true,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 1
   },
   {
    "bounded": true,
@@ -1732,8 +1765,7 @@
    "name": "harmony.progression",
    "required_ok": true,
    "roles": [
-    "harmony_specialist",
-    "lead_composer"
+    "harmony_specialist"
    ],
    "schema_sha256": "1e71da11f6f8684e6641e35f1979a261546e840e4ab3dc0ff88709f898ee2206",
    "source": "registry",
@@ -1797,6 +1829,29 @@
    "strict": true,
    "unbounded_numbers": 0,
    "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "handler",
+   "capabilities": [],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "1a1089a27c2e5f5a9122fa6b29a383900a00c7b1e65a2fb95c7ae2b0c1d150d2",
+   "grant": "",
+   "hosts": [
+    "in_app"
+   ],
+   "mutating": false,
+   "name": "lane.info",
+   "required_ok": true,
+   "roles": [
+    "lead_composer"
+   ],
+   "schema_sha256": "ffe7635eb2f8fe68edc8fd3b6344ac3202e3f01e09fcb727bd37d46f26dc508e",
+   "source": "song",
+   "strict": true,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 1
   },
   {
    "bounded": true,
@@ -2147,8 +2202,7 @@
    "name": "mgl.validate",
    "required_ok": true,
    "roles": [
-    "form_specialist",
-    "lead_composer"
+    "form_specialist"
    ],
    "schema_sha256": "74dd5cdbc6ca6b2a8d115c7bf22aae87c4debfd5c6d306c41573cb0044f47ad8",
    "source": "registry",

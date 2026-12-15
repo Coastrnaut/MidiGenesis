@@ -522,7 +522,15 @@ std::vector<InAppTool> inAppTools(Song& song, const mcp::ToolRegistry& registry,
             if (std::find(dumps.begin(), dumps.end(), d) != dumps.end()) continue;
             dumps.push_back(d);
             const auto* spec = registry.find(base);
-            out.push_back({dumps.size() == 1 ? base : base + "#" + std::to_string(dumps.size()), t, spec ? spec->inputSchema : Json(), spec != nullptr});
+            Json full = spec ? spec->inputSchema : Json();
+            if (spec && mcp::isSongBoundTool(base)) {  // MG-TBD-roles: the bridge supplies project_id, the model never does
+                full["properties"].mutObject().erase("project_id");
+                Json req = Json::array();
+                for (const auto& r : spec->inputSchema["required"].asArray())
+                    if (r.asString() != "project_id") req.push(r);
+                full["required"] = req;
+            }
+            out.push_back({dumps.size() == 1 ? base : base + "#" + std::to_string(dumps.size()), t, full, spec != nullptr});
         }
     }
     std::sort(out.begin(), out.end(), [](const InAppTool& a, const InAppTool& b) { return a.name < b.name; });
