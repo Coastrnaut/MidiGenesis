@@ -119,7 +119,7 @@ std::vector<std::string> names(const std::vector<ai::ClientTool>& tools) {
     return n;
 }
 // Provider names withheld under statistics_only.
-// MG-TBD-roles: the chart tools that return or need the chart text (every note of a chart song) are withheld too.
+// MG-3601: the chart tools that return or need the chart text (every note of a chart song) are withheld too.
 bool withheld(const std::string& n) {
     return n == "song_notes" || n == "song_plan" || n == "song_motifs" || n == "song_propose" || n == "chart_read" || n == "chart_format_preview" ||
            n == "chart_from_score" || n == "chart_patch";

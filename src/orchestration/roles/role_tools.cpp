@@ -21,7 +21,7 @@ RoleToolEntry A(std::string t, std::vector<std::string> opt = {}) { return {std:
 RoleToolEntry wsRead() { return {"song.read", C::Read, {"include_score"}, ToolSource::Registry, Av::WorkspaceOnly}; }
 RoleToolEntry wsHistory() { return {"song.history", C::Read, {}, ToolSource::Registry, Av::WorkspaceOnly}; }
 RoleToolEntry wsPropose() { return {"song.propose", C::Propose, {"reason"}, ToolSource::Registry, Av::WorkspaceOnly}; }
-// MG-TBD-roles: song-bound registry chart tools. Their project_id names the song workspace the bridge binds and fills
+// MG-3601: song-bound registry chart tools. Their project_id names the song workspace the bridge binds and fills
 // in (mcp/role_tools.h), so they exist only in the workspace binding and the model never chooses a project.
 RoleToolEntry wsBound(std::string t) { return {std::move(t), C::Analyze, {}, ToolSource::Registry, Av::WorkspaceOnly}; }
 RoleToolEntry wsChartPatch() { return {"chart.patch", C::Propose, {"scope.placement", "scope.iteration"}, ToolSource::Registry, Av::WorkspaceOnly}; }
@@ -36,7 +36,7 @@ RoleToolEntry proposeChange() { return S(kSessionProposeTool); }
 std::vector<RoleToolSet> buildSets() {
     return {
         // ---- planning: song shape and plan, arrangement/MGL tools, plan or patch proposals ----
-        // MG-TBD-roles (owner decision 99, design v2): the six chart tools replace arrangement.templates,
+        // MG-3601 (owner decision 99, design v2): the six chart tools replace arrangement.templates,
         // harmony.progression and mgl.validate (chart.check takes its place); no benefit is claimed until measured (E5).
         {"lead_composer",
          {S("song.summary"), S("song.sections"), S("song.plan"), S("song.metrics"), A("arrangement.sections", {"template", "spec"}),

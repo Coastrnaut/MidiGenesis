@@ -6,7 +6,7 @@
 
 **Status**: Draft
 
-**Ledger**: MG-TBD-roles. The lead allocates the id at record time; the folder is renamed to `NNN-mg-NNN-...` then.
+**Ledger**: MG-3601 (allocated by the lead at merge; folder renamed from tbd-mg-tbd-roles-composer-chart-tools).
 
 **Input**: Lead brief (owner decision 99, design v2 on `steer/codex`, PM 2026-12-14 17:21 EST: "The composer role swap:
 chart tools in (excerpt and readback merged into one chart_read); mgl.validate, harmony.progression and

@@ -97,7 +97,7 @@ private slots:
                 const auto* spec = reg.find(e.tool);
                 QVERIFY(spec != nullptr);
                 QVERIFY(mcp::classifyTool(*spec) != mcp::ToolAdmission::Inadmissible);
-                auto projected = mcp::roleProjection(*spec, e.optional);  // MG-TBD-roles: song-bound tools lose project_id
+                auto projected = mcp::roleProjection(*spec, e.optional);  // MG-3601: song-bound tools lose project_id
                 QVERIFY2(projected.ok(), e.tool.c_str());
                 const auto rep = checkProviderSchema(projected.value());
                 QVERIFY2(rep.ok, (e.tool + ": " + (rep.problems.empty() ? std::string() : rep.problems.front())).c_str());
@@ -120,7 +120,7 @@ private slots:
         QCOMPARE(mcp::classifyTool(*reg.find("harmony.progression")), mcp::ToolAdmission::Analyze);
         QCOMPARE(mcp::classifyTool(*reg.find("mgl.validate")), mcp::ToolAdmission::Analyze);
         QCOMPARE(mcp::classifyTool(*reg.find("song.propose")), mcp::ToolAdmission::Propose);
-        // MG-TBD-roles: the song-bound chart tools are admitted; other tools that name a project or session are not.
+        // MG-3601: the song-bound chart tools are admitted; other tools that name a project or session are not.
         QCOMPARE(mcp::classifyTool(*reg.find("chart.patch")), mcp::ToolAdmission::Propose);
         QCOMPARE(mcp::classifyTool(*reg.find("chart.from_score")), mcp::ToolAdmission::Analyze);
         QCOMPARE(mcp::classifyTool(*reg.find("chart.format_preview")), mcp::ToolAdmission::Analyze);
@@ -302,7 +302,7 @@ private slots:
         QVERIFY(run.proposals.empty());
     }
 
-    // MG-TBD-roles (decision 99, design v2): the composer reads, checks and patches a chart song through its six chart
+    // MG-3601 (decision 99, design v2): the composer reads, checks and patches a chart song through its six chart
     // tools; the song-bound tools never let the model choose the project, a staged patch is one recorded proposal and the
     // main branch never changes. Direct handler calls only (no provider).
     void composerChartTools() {

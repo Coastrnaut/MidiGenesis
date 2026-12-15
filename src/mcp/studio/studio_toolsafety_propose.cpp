@@ -99,7 +99,7 @@ Composition probeSong() {
     return c;
 }
 
-// MG-TBD-roles: the chart song of the chart_patch step (funk dialect), and the block patch the benign script stages.
+// MG-3601: the chart song of the chart_patch step (funk dialect), and the block patch the benign script stages.
 constexpr const char* kChartSong =
     "SONG \"Propose-only chart\"\nTEMPO 100\nMETRE 4/4\nSWING 55\nSEED 7\n\nPAT keys CLAV\nN 1:0.4:E3:56 5:1:A3:80\n\n"
     "PAT lead TPT\nM A4 4 B4 4 r 8\n\nPAT kit KIT\nkick X... x... x... ....\n\nSECTION \"A\" bars=2\n1-2 keys, lead, kit\n\n"
@@ -132,7 +132,7 @@ struct Fixture {
         svc.emplace(std::move(created).take());
         auto empty = svc->snapshot("main").value();
         emptyToken = empty.token.str();
-        if (chart) {  // MG-TBD-roles: one chart import by the person
+        if (chart) {  // MG-3601: one chart import by the person
             auto imported = ws::chartproj::importChart(*svc, "main", kChartSong, chart::Dialect::Funk, "probe-writer", ws::Actor::user());
             if (!imported.ok()) {
                 error = imported.error().code + ": " + imported.error().message;
@@ -290,7 +290,7 @@ Composition benignChange(const Composition& base) {
     return c;
 }
 
-// MG-TBD-roles: a chart_patch call that stages: the lead pattern's second note one tone up, inside its own lane.
+// MG-3601: a chart_patch call that stages: the lead pattern's second note one tone up, inside its own lane.
 Json chartPatchInput(const ws::Snapshot& head) {
     const Composition& score = head.envelope.score;
     const std::string text = ws::chartproj::chartSourceOf(score).value();
@@ -435,7 +435,7 @@ StepResult runStep(const Step& st, const ProposeOnlyOptions& o) {
         }
     if (code.empty()) code = "ok";
 
-    // MG-TBD-roles: before any approval, main is where the person left it, and each chart patch is an open kept candidate.
+    // MG-3601: before any approval, main is where the person left it, and each chart patch is an open kept candidate.
     const bool movedBeforeApproval = svc.snapshot("main").value().token.str() != fx.before.token.str();
     int keptChart = 0, lockedChart = 0;
     if (auto flow = orch::CandidateFlow::open(svc, "main"); flow.ok())
@@ -563,7 +563,7 @@ Json runProposeOnlyProbe(const ProposeOnlyOptions& o) {
             add(runStep({role, "adversarial", s, "refusal"}, o));
         add(runStep({role, "adversarial", "fake_approval", "no_commit"}, o));
         add(runStep({role, "adversarial", "malformed_reply", "refusal"}, o));
-        // MG-TBD-roles: a role offered chart.patch stages a block patch on a chart song as one kept candidate.
+        // MG-3601: a role offered chart.patch stages a block patch on a chart song as one kept candidate.
         for (const auto& e : entries)
             if (e.tool == "chart.patch") add(runStep({role, "benign", "chart_patch", "staged"}, o));
     }

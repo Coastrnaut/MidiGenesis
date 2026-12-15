@@ -38,7 +38,7 @@ Bindings: the **session** binding is a composer session (the app's role tasks, i
 
 ## Why each role has its tools
 
-- **lead_composer**: Plans the whole song: needs the section list, the plan text and measurements and section expansion; for MG Chart songs it reads a section as chart text with a per-lane readback, the lanes, checks and previews chart text and stages a block patch (MG-TBD-roles, decision 99: the chart tools replaced arrangement templates, the progression generator and MGL validation; no benefit is claimed until measured).
+- **lead_composer**: Plans the whole song: needs the section list, the plan text and measurements and section expansion; for MG Chart songs it reads a section as chart text with a per-lane readback, the lanes, checks and previews chart text and stages a block patch (MG-3601, decision 99: the chart tools replaced arrangement templates, the progression generator and MGL validation; no benefit is claimed until measured).
 - **music_theorist**: Revises chords: reads the chord timeline and plan, uses substitution, voicing, cadence and modulation tools and the reference guide, proposes revise_chord patches.
 - **melody_specialist**: Writes themes: reads notes, chords and motifs, drafts with motif, phrase, variation, constrained-melody and melody generators, measures the pitch/interval families and proposes replace_motif patches.
 - **harmony_specialist**: Writes harmony: reads chords and plan, drafts with progression, substitution, voicing, cadence, modulation and chord-part tools, proposes revise_chord patches or plan revisions.

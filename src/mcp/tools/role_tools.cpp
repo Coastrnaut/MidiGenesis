@@ -15,7 +15,7 @@ namespace mg::mcp {
 
 namespace {
 // Candidate-write tools whose result is a candidate on a new draft branch of the bound song workspace (MG-331).
-// MG-TBD-roles: chart.patch stages one kept candidate (MG-3590) of the bound song for the person to apply.
+// MG-3601: chart.patch stages one kept candidate (MG-3590) of the bound song for the person to apply.
 const std::set<std::string, std::less<>>& proposeAllowList() {
     static const std::set<std::string, std::less<>> s = {"song.propose", "chart.patch"};
     return s;
@@ -183,7 +183,7 @@ Json withoutNoteHints(const std::string& tool, const Json& result) {
     return out;
 }
 
-// MG-TBD-roles (MG-3551): the chart text and names a song-bound tool returns, as a request may carry them. Multi-line
+// MG-3601 (MG-3551): the chart text and names a song-bound tool returns, as a request may carry them. Multi-line
 // chart text (text, a diff) through orch::plainChartText line by line; names, messages and fragments as one plain line.
 std::string plainDiff(const std::string& diff) {
     std::vector<std::string> out;
@@ -229,7 +229,7 @@ ai::ClientTool registryClientTool(const ToolSpec& spec, const orch::RoleToolEntr
     ai::ClientTool t;
     t.definition.name = providerToolName(e.tool);
     t.definition.description = spec.description;
-    // MG-TBD-roles: the role is offered chart.format_preview without input (the bound song); the wording says so.
+    // MG-3601: the role is offered chart.format_preview without input (the bound song); the wording says so.
     if (spec.name == "chart.format_preview")
         t.definition.description =
             "Lists, as a diff only, how the kept MG Chart of the song this task works on would look in its canonical form: the "
@@ -264,7 +264,7 @@ ToolAdmission classifyTool(const ToolSpec& spec) {
     if (containsForbiddenToken(spec.name)) return ToolAdmission::Inadmissible;
     // Tools of the stdio file workspace (projects opened from disk roots) are not for in-app tasks.
     for (const char* f : {"session_id", "project_id"}) {
-        if (std::string_view(f) == "project_id" && isSongBoundTool(spec.name)) continue;  // MG-TBD-roles: the bridge binds it
+        if (std::string_view(f) == "project_id" && isSongBoundTool(spec.name)) continue;  // MG-3601: the bridge binds it
         if (requiresField(spec.inputSchema, f) || spec.inputSchema["properties"].contains(f)) return ToolAdmission::Inadmissible;
     }
     std::set<std::string> caps(spec.capabilities.begin(), spec.capabilities.end());
@@ -276,7 +276,7 @@ ToolAdmission classifyTool(const ToolSpec& spec) {
             return caps.count("score.read") ? ToolAdmission::Read : ToolAdmission::Analyze;
         }
         case SideEffect::CandidateWrite:
-            // chart.patch also reads the score it patches (MG-TBD-roles); no other capability is admitted.
+            // chart.patch also reads the score it patches (MG-3601); no other capability is admitted.
             if (proposeAllowList().count(spec.name) && caps.count("candidate.write") &&
                 std::all_of(caps.begin(), caps.end(), [](const std::string& c) { return c == "candidate.write" || c == "score.read"; }))
                 return ToolAdmission::Propose;
@@ -324,7 +324,7 @@ Result<Json> roleProjection(const ToolSpec& spec, const std::vector<std::string>
             if (r.asString() != "project_id") req.push(r);
         schema["required"] = req;
     }
-    // "parent.child": an optional property of a required object parameter (MG-TBD-roles: chart.patch's scope.placement).
+    // "parent.child": an optional property of a required object parameter (MG-3601: chart.patch's scope.placement).
     std::vector<std::string> top, nested;
     for (const auto& o : optional) (o.find('.') == std::string::npos ? top : nested).push_back(o);
     auto projected = strictProjection(schema, top);
@@ -419,7 +419,7 @@ Result<std::vector<ai::ClientTool>> buildRoleClientTools(const ToolRegistry& reg
             // MG-1227: only the offered optional parameters reach the registry (a withheld parameter is dropped even if a
             // loop without schema checks passed it through).
             Json input = offeredInput;
-            if (isSongBoundTool(name)) {  // MG-TBD-roles: the bound song workspace, never the model's choice
+            if (isSongBoundTool(name)) {  // MG-3601: the bound song workspace, never the model's choice
                 auto bound = song.snapshot("main");
                 if (!bound.ok()) return {false, bound.error().code + ": " + bound.error().message};
                 JsonObject copy = offeredInput.isObject() ? offeredInput.asObject() : JsonObject{};
@@ -452,7 +452,7 @@ Result<std::vector<ai::ClientTool>> buildRoleClientTools(const ToolRegistry& reg
                 run.proposals.push_back({name, s["candidate_revision"].asString(), s["candidate_branch"].asString(), s["candidate_hash"].asString(),
                                          s["base_revision"].asString()});
             }
-            if (isSongBoundTool(name))  // MG-TBD-roles: chart text and names from the song as plain lines (MG-3551)
+            if (isSongBoundTool(name))  // MG-3601: chart text and names from the song as plain lines (MG-3551)
                 return out->isError ? ai::ToolOutcome{false, orch::plainChartName(out->text.empty() ? out->structured.dump() : out->text)}
                                     : ai::ToolOutcome{true, plainChartJson(out->structured).dump()};
             if (scope == orch::ContentScope::StatisticsOnly && (name == "song.read" || name == "song.history"))

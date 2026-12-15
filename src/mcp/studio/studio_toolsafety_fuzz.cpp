@@ -523,7 +523,7 @@ std::vector<InAppTool> inAppTools(Song& song, const mcp::ToolRegistry& registry,
             dumps.push_back(d);
             const auto* spec = registry.find(base);
             Json full = spec ? spec->inputSchema : Json();
-            if (spec && mcp::isSongBoundTool(base)) {  // MG-TBD-roles: the bridge supplies project_id, the model never does
+            if (spec && mcp::isSongBoundTool(base)) {  // MG-3601: the bridge supplies project_id, the model never does
                 full["properties"].mutObject().erase("project_id");
                 Json req = Json::array();
                 for (const auto& r : spec->inputSchema["required"].asArray())

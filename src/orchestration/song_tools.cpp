@@ -100,7 +100,7 @@ std::vector<SongToolSpec> buildSpecs() {
          strictObject({{"kind", enumOf({"answer", "transaction", "plan"}, "what the draft is")},
                        {"draft", typed("string", "the draft as text (JSON for answer and transaction, MGL text for plan)")},
                        {"family", typed("string", "metric family to compare, or an empty string for none")}})},
-        // MG-TBD-roles (design v2: chart excerpt and readback merged into one chart_read, and lane_info).
+        // MG-3601 (design v2: chart excerpt and readback merged into one chart_read, and lane_info).
         {"chart.read", C::Read, A::Both,
          "Read the MG Chart of the current song version: one section (its SECTION block and the PAT blocks it uses) or the whole "
          "chart as text, the SHA-256 of the source and of each block (for chart_patch), and a readback per lane over the section's "
@@ -584,7 +584,7 @@ ai::ToolOutcome propose(const Json& in, const SongToolTarget& t) {
     return ok(receipt.value());
 }
 
-// ---- MG-TBD-roles: chart.read and lane.info ----
+// ---- MG-3601: chart.read and lane.info ----
 // The chart lane code of a track: the dialect lane whose track name it has ("" when none or not a chart song).
 std::string laneCodeOf(const chart::DialectInfo* info, const Track& t) {
     if (!info) return "";
