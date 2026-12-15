@@ -24,7 +24,7 @@ RoleToolEntry wsPropose() { return {"song.propose", C::Propose, {"reason"}, Tool
 // MG-TBD-roles: song-bound registry chart tools. Their project_id names the song workspace the bridge binds and fills
 // in (mcp/role_tools.h), so they exist only in the workspace binding and the model never chooses a project.
 RoleToolEntry wsBound(std::string t) { return {std::move(t), C::Analyze, {}, ToolSource::Registry, Av::WorkspaceOnly}; }
-RoleToolEntry wsChartPatch() { return {"chart.patch", C::Propose, {}, ToolSource::Registry, Av::WorkspaceOnly}; }
+RoleToolEntry wsChartPatch() { return {"chart.patch", C::Propose, {"scope.placement", "scope.iteration"}, ToolSource::Registry, Av::WorkspaceOnly}; }
 // Core song tools: class and availability from the spec.
 RoleToolEntry S(const char* name) {
     const SongToolSpec* s = findSongTool(name);

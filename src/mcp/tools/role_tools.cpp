@@ -6,6 +6,7 @@
 #include <set>
 
 #include "midigenesis/ai/structured.h"
+#include "midigenesis/core/text.h"
 #include "midigenesis/mcp/song_workspace.h"
 #include "midigenesis/orchestration/song_tools.h"
 #include "midigenesis/orchestration/state.h"
@@ -182,11 +183,61 @@ Json withoutNoteHints(const std::string& tool, const Json& result) {
     return out;
 }
 
+// MG-TBD-roles (MG-3551): the chart text and names a song-bound tool returns, as a request may carry them. Multi-line
+// chart text (text, a diff) through orch::plainChartText line by line; names, messages and fragments as one plain line.
+std::string plainDiff(const std::string& diff) {
+    std::vector<std::string> out;
+    for (const auto& line : text::split(diff, '\n')) {
+        if (line.rfind("@@", 0) == 0 || line.empty()) {
+            out.push_back(line);
+            continue;
+        }
+        if (line.rfind("---", 0) == 0 || line.rfind("+++", 0) == 0) {
+            out.push_back(orch::plainChartName(line));
+            continue;
+        }
+        const std::string body = orch::plainChartText(line.substr(1));
+        if (body.empty() && !text::trim(line.substr(1)).empty()) continue;  // a comment line goes
+        out.push_back(line.substr(0, 1) + body);
+    }
+    return text::join(out, "\n");
+}
+Json plainChartJson(const Json& v, const std::string& key = std::string()) {
+    if (v.isString()) {
+        const std::string& s = v.asString();
+        if (key == "text") return Json(orch::plainChartText(s));
+        if (key == "diff") return Json(plainDiff(s));
+        for (const char* k : {"excerpt", "message", "mismatch", "lane_name", "name", "effect", "old", "new", "section", "title"})
+            if (key == k) return Json(orch::plainChartName(s));
+        return v;
+    }
+    if (v.isArray()) {
+        Json a = Json::array();
+        for (const auto& x : v.asArray()) a.push(plainChartJson(x, key));
+        return a;
+    }
+    if (v.isObject()) {
+        Json o = Json::object();
+        for (const auto& [k, x] : v.asObject()) o[k] = plainChartJson(x, k);
+        return o;
+    }
+    return v;
+}
+
 // The strict definition of a registry entry (the caller sets the handler).
 ai::ClientTool registryClientTool(const ToolSpec& spec, const orch::RoleToolEntry& e) {
     ai::ClientTool t;
     t.definition.name = providerToolName(e.tool);
     t.definition.description = spec.description;
+    // MG-TBD-roles: the role is offered chart.format_preview without input (the bound song); the wording says so.
+    if (spec.name == "chart.format_preview")
+        t.definition.description =
+            "Lists, as a diff only, how the kept MG Chart of the song this task works on would look in its canonical form: the "
+            "funk builder's lenient readings as named variants and whitespace normalisations, each with its line and byte span. "
+            "The formatted text is proved to expand to the same score; a change that would alter the music is a proposal and "
+            "is never applied. Takes no input. Read only.";
+    else if (isSongBoundTool(spec.name))
+        t.definition.description = text::replaceAll(spec.description, " (project_id from song.info)", "");
     t.definition.inputSchema = roleProjection(spec, e.optional).value();
     t.definition.strict = true;
     return t;
@@ -263,16 +314,32 @@ bool isSongBoundTool(std::string_view name) {
 }
 
 Result<Json> roleProjection(const ToolSpec& spec, const std::vector<std::string>& optional) {
-    if (!isSongBoundTool(spec.name)) return strictProjection(spec.inputSchema, optional);
-    for (const auto& o : optional)
-        if (o == "project_id") return Result<Json>::fail("mcp.roletools.optional", "'project_id' is bound by the bridge");
-    Json schema = spec.inputSchema;  // the same schema without project_id, which the bridge fills in
-    if (schema["properties"].contains("project_id")) schema["properties"].mutObject().erase("project_id");
-    Json req = Json::array();
-    for (const auto& r : spec.inputSchema["required"].asArray())
-        if (r.asString() != "project_id") req.push(r);
-    schema["required"] = req;
-    return strictProjection(schema, optional);
+    Json schema = spec.inputSchema;
+    if (isSongBoundTool(spec.name)) {  // the same schema without project_id, which the bridge fills in
+        for (const auto& o : optional)
+            if (o == "project_id") return Result<Json>::fail("mcp.roletools.optional", "'project_id' is bound by the bridge");
+        if (schema["properties"].contains("project_id")) schema["properties"].mutObject().erase("project_id");
+        Json req = Json::array();
+        for (const auto& r : spec.inputSchema["required"].asArray())
+            if (r.asString() != "project_id") req.push(r);
+        schema["required"] = req;
+    }
+    // "parent.child": an optional property of a required object parameter (MG-TBD-roles: chart.patch's scope.placement).
+    std::vector<std::string> top, nested;
+    for (const auto& o : optional) (o.find('.') == std::string::npos ? top : nested).push_back(o);
+    auto projected = strictProjection(schema, top);
+    if (!projected.ok()) return projected;
+    Json out = projected.value();
+    for (const auto& n : nested) {
+        const std::string parent = n.substr(0, n.find('.')), child = n.substr(n.find('.') + 1);
+        const Json& p = schema["properties"][parent];
+        bool childRequired = false;
+        for (const auto& r : p["required"].asArray()) childRequired = childRequired || r.asString() == child;
+        if (!requiresField(schema, parent) || !p["properties"].contains(child) || childRequired || child.find('.') != std::string::npos)
+            return Result<Json>::fail("mcp.roletools.optional", "'" + n + "' is not an optional property of a required object parameter");
+        out["properties"][parent]["properties"][child] = projectNode(p["properties"][child]);
+    }
+    return out;
 }
 
 std::vector<RoleToolIssue> validateRoleToolSets(const ToolRegistry& registry, const std::vector<orch::RoleToolSet>& sets) {
@@ -385,6 +452,9 @@ Result<std::vector<ai::ClientTool>> buildRoleClientTools(const ToolRegistry& reg
                 run.proposals.push_back({name, s["candidate_revision"].asString(), s["candidate_branch"].asString(), s["candidate_hash"].asString(),
                                          s["base_revision"].asString()});
             }
+            if (isSongBoundTool(name))  // MG-TBD-roles: chart text and names from the song as plain lines (MG-3551)
+                return out->isError ? ai::ToolOutcome{false, orch::plainChartName(out->text.empty() ? out->structured.dump() : out->text)}
+                                    : ai::ToolOutcome{true, plainChartJson(out->structured).dump()};
             if (scope == orch::ContentScope::StatisticsOnly && (name == "song.read" || name == "song.history"))
                 return out->isError ? ai::ToolOutcome{false, "the song version could not be read"}
                                     : ai::ToolOutcome{true, withoutNoteHints(name, out->structured).dump()};
