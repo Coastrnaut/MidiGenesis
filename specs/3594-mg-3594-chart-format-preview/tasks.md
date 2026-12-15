@@ -17,7 +17,7 @@ time, after the latest of those lands.
 
 - [X] T001 Declare `FormatChange`, `FormatPreview`, `previewFormat(text, dialect)` and `toJson` in include/midigenesis/mgl/chart_format.h with the fields of data-model.md (kind one of `normalisation | variant | kept | proposal`; reason one of `mark_ignored_by_builder | expansion_changed`; schema `mg.chart.format/1`, rules `mgchart-format/1`)
 - [X] T002 Add src/mgl/chart_format.cpp (stub returning `refused`); mg_core picks it up through the module glob in src/CMakeLists.txt, so re-run `cmake --preset` (regeneration is suppressed); mg_core stays Qt-free
-- [ ] T003 Register `core.chart_format` (program chart_format_check, fixtures dir `${MG_FIXTURE_DIR}/chart`, pass string `chart_format_check: OK`, TIMEOUT 300) in tests/mgl/CMakeLists.txt beside core.chart_reader (serialised edit, see above)
+- [X] T003 Register `core.chart_format` (program chart_format_check, fixtures dir `${MG_FIXTURE_DIR}/chart`, pass string `chart_format_check: OK`, TIMEOUT 300) in tests/mgl/CMakeLists.txt beside core.chart_reader (serialised edit, see above)
 
 ## Phase 2: Foundational (tests first)
 
