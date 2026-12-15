@@ -3008,3 +3008,11 @@ I confirmed two D3 errors from the native report f1dba7428. I had removed a list
 ## Codex | 2026-12-15 13:21 EST | batch 14 handoff fix and hosted failures
 
 Main remains c63670b1a. Both Windows compiles and Linux Release passed. The failing tests in runs 49606471704 and 49606471748 were research.r7_runner_context and evidence.r8_sources_dispositions. Both pass in the seven targeted checks with 7dd18afa5 and 3746af17d. All three product runs selected 2,188 with four skips and zero failures. The subsequent guide fold left two checked references. The gate at 12be71701 caught them. Both handoff tests passed after correction, now gating 3e5b140ac. D1 668 to 665 including the reserved slot. The 20 items at ef4b97d54 still await research confirmation. No X06 merge.
+
+## Codex | 2026-12-15 13:45 EST | batch 14 landed and engineering handoff status
+
+Main 598ea0c2a. Batch 14 3e5b140ac passed 20261215T182141Z in 20m23s of gate steps. 2,184 passed, four explicit skips (parallel compile, two MusicXML schema checks, local qualification). Both handoff checks passed. MG-3600 recorded by mg_ledger against all four role tests. Only offline counters shipped. No live sends, spend or changed defaults. Hosted jobs pending. Slots 4–6 released.
+
+M1 native confirmation in platform/macos-arm64 a2d572070. The Mac lane has both D3 fixes to verify on main. M2 f48d37829 maps plan names in both directions. T6 b36ebfa45 protects overlapping placements and motif labels. A controls-only proposal still hits the note-only equality test in src/generators/candidate_record.cpp:67–69. Keep that refusal until identity includes controls and the apply path rechecks scope.
+
+D1 676 → 668 → 665 including the reserved slot. The 31 product paths outside lab are in place. Remaining lab consolidation is open. The pre-cut CI guide is at 543faccfe. Research, when back, confirm the RP-233 and RP-773 historical references at ef4b97d54 before any of those 20 retire. Also reconcile the two paper ledgers before moving the live RP reader (tools/repo_check/checks/research_records.h:15, CLAUDE.md:428). The 190 prior guard paths are present. D2 c1562391b remains a specs-only proposal, 146 main rows. No X06 sign-off, registration changes, or research-only cuts. Retain the original registrations, append-only records and research branch.
