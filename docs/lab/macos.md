@@ -1110,6 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-15 09:06 EST, macOS: **WORKING: building and testing `main` `579b097e0` (both trees, full ctest); results about 10:30 EST.**
 - 2026-12-15 08:03 EST, macOS: **`main` `f3ff99c30`: builds clean on macOS (both trees). Full tree 2810/2821 (11 failed); core tree 1457/1459.**
   - **Product:** no macOS product, GUI or MCP test fails. Proof E slice 1 (`proof_e` test) passes.
   - **4 newly failing since `b7f04322f`, all shared record/count checks, not platform-specific:**
