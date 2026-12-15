@@ -7,6 +7,8 @@
 // edited after its preview, the comparison (and its mismatches), the main line untouched, the mock never a real model,
 // and the timing bound on a 300-bar chart. Synthetic captured replies only (tests/fixtures/proof_e); no provider, no
 // network, no program start. Argument: the fixture folder.
+// MG-3603: Apply (person only; stale after a brief edit or a main move; the kept chart byte for byte with one
+// proof_e.apply event), Cancel (nothing on main) and the offline request (preset, stand-in note, no profile refused).
 #include "mg_test_main.h"
 
 #include <chrono>
@@ -353,6 +355,109 @@ int caseFlow() {
     return 0;
 }
 
+// MG-3603: a kept funk run over captured replies (brief + clean chart), for the Apply and Cancel cases.
+bool keptFunk(Project& p, se::Run& r, br::Brief& brief) {
+    if (!open(p)) return false;
+    r = se::startRun(*p.svc, kBackend, true, ws::Actor::user()).value();
+    Captured cap;
+    cap.replies = {ok(fixture("brief_funk.json")), ok(fixture("write_funk_clean.txt"))};
+    auto b = se::sendBrief(*p.svc, r, se::prepareBrief(*p.svc, r, kFunk).value(), kBackend, cap.transport());
+    if (!b.ok()) return false;
+    brief = b.value();
+    auto pw = se::prepareWrite(*p.svc, r, brief);
+    auto flow = orch::CandidateFlow::open(*p.svc, r.branch).take();
+    auto rec = se::sendWrite(*p.svc, flow, r, pw.value(), brief, kBackend, cap.transport(), cap.transport(), [](const std::string&) { return true; });
+    return rec.ok() && r.outcome == "kept";
+}
+
+int caseApply() {
+    // Apply: person only; a brief edited after the result is stale; the main line gets the kept chart byte for byte as
+    // AI-written notes with one proof_e.apply event; a second Apply is stale (main moved).
+    {
+        Project p;
+        se::Run r;
+        br::Brief b;
+        CHECK(keptFunk(p, r, b));
+        const std::string main0 = p.mainRevision();
+        CHECK(CODE(se::applyKept(*p.svc, r, b, ws::Actor::agent("writer")), "candidate.person_only"));
+        br::Brief edited = b;
+        edited.tempo = 110;
+        CHECK(CODE(se::applyKept(*p.svc, r, edited, ws::Actor::user()), "candidate.stale"));
+        CHECK(p.mainRevision() == main0);
+        auto a = se::applyKept(*p.svc, r, b, ws::Actor::user());
+        if (!a.ok()) std::printf("apply: %s %s\n", a.error().code.c_str(), a.error().message.c_str());
+        CHECK(a.ok() && p.mainRevision() != main0);
+        auto head = p.svc->snapshot("main");
+        CHECK(head.ok() && ws::chartproj::chartSourceOf(head.value().envelope.score).value() == r.chart);
+        CHECK(head.value().envelope.score.metadata.at(ws::chartproj::kWriterKey) == kBackend);
+        auto rd = p.svc->store().read();
+        CHECK(rd.ok());
+        auto ev = rd.value()->events(50);
+        CHECK(ev.ok());
+        int applies = 0;
+        for (const auto& e : ev.value()) {
+            if (e.kind != se::kApplyEvent) continue;
+            ++applies;
+            auto j = Json::parseStrict(e.payload);
+            CHECK(j.ok() && j.value()["brief_sha256"].asString() == br::briefHash(b) && j.value()["chart_sha256"].asString() == sha256Hex(r.chart));
+            CHECK(j.value()["version"].asString() == a.value().revision.str() && j.value()["mismatches"].asInt() == 0);
+            CHECK(j.value()["check_counts"]["error"].asInt() == 0 && j.value()["mock"].asBool());
+        }
+        CHECK(applies == 1);
+        CHECK(CODE(se::applyKept(*p.svc, r, b, ws::Actor::user()), "candidate.stale"));
+    }
+    // Apply after the main line moved: stale, nothing written
+    {
+        Project p;
+        se::Run r;
+        br::Brief b;
+        CHECK(keptFunk(p, r, b));
+        CHECK(ws::chartproj::importChart(*p.svc, "main", r.chart, r.dialect, "person", ws::Actor::user()).ok());
+        const std::string main1 = p.mainRevision();
+        CHECK(CODE(se::applyKept(*p.svc, r, b, ws::Actor::user()), "candidate.stale"));
+        CHECK(p.mainRevision() == main1);
+    }
+    // Cancel: the main line gets nothing; the draft branch keeps the send records; Apply afterwards has nothing to apply
+    {
+        Project p;
+        se::Run r;
+        br::Brief b;
+        CHECK(keptFunk(p, r, b));
+        const std::string main0 = p.mainRevision();
+        se::cancelRun(r);
+        CHECK(r.outcome == "cancelled" && r.chart.empty());
+        CHECK(CODE(se::applyKept(*p.svc, r, b, ws::Actor::user()), "proof_e.not_kept"));
+        CHECK(p.mainRevision() == main0);
+        CHECK(p.svc->snapshot(r.branch).ok() && r.steps.asArray().size() == 2);
+    }
+    return 0;
+}
+
+int caseOffline() {
+    // The announced offline Write's request: the profile's preset, the brief's tempo, key, metre and sections; the
+    // industrial profile's "rock" stand-in named in the notes; a brief without a profile refused.
+    auto fb = br::readBriefReply(fixture("brief_funk.json"), kFunk);
+    CHECK(fb.ok());
+    auto fo = br::offlineRequest(fb.value());
+    CHECK(fo.ok());
+    const auto& fr = fo.value().request;
+    CHECK(fr.preset == "funk" && fr.tempo && *fr.tempo == fb.value().tempo && fo.value().notes.empty());
+    CHECK(fr.sections.size() == fb.value().sections.size() && fr.sections.front().label == fb.value().sections.front().name);
+    CHECK(fr.sections.front().bars == fb.value().sections.front().bars);
+    CHECK(fr.key && fr.key->scale == fb.value().keyMode);
+    auto ib = br::readBriefReply(fixture("brief_industrial.json"), kMetal);
+    CHECK(ib.ok());
+    auto io = br::offlineRequest(ib.value());
+    CHECK(io.ok() && io.value().request.preset == "rock" && *io.value().request.tempo == 140);
+    bool standIn = false;
+    for (const auto& n : io.value().notes) standIn = standIn || n.find("stands in") != std::string::npos;
+    CHECK(standIn);
+    auto none = br::localBrief("a song about rain");
+    CHECK(none.ok() && none.value().profile.empty());
+    CHECK(CODE(br::offlineRequest(none.value()), "brief.unresolved"));
+    return 0;
+}
+
 // The timing bound (plan): brief, chart check and comparison on a 300-bar chart in under 1 s.
 int caseTiming() {
     std::string chart = chartOf(fixture("write_funk_clean.txt"));
@@ -381,6 +486,8 @@ MG_TEST_MAIN_ARGS(proof_e_flow_check, int argc, char** argv) {
     dir = argv[1];
     if (int rc = caseBrief()) return rc;
     if (int rc = caseFlow()) return rc;
+    if (int rc = caseApply()) return rc;
+    if (int rc = caseOffline()) return rc;
     if (int rc = caseTiming()) return rc;
     std::printf("proof_e_flow_check: OK\n");
     return 0;

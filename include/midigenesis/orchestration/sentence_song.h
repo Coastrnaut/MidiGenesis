@@ -47,6 +47,7 @@ struct Run {
     Json comparison;  // ai::brief::Comparison::toJson of the kept chart
     std::string outcome = "open";  // open | kept | refused | declined | failed | uncertain | cancelled
     std::string code;              // the refusal or failure code
+    std::string mainToken;         // MG-3603: main's head when the result was kept (Apply is stale after it moves)
 };
 
 struct PreparedSend {
@@ -88,5 +89,16 @@ Json runRecord(const Run& run);
 
 // The open sends of the run's draft branch ("run/attempt"), brief, write and repair alike (F2's rule).
 Result<std::vector<std::string>> openRunSends(ws::WorkspaceService& service, const Run& run);
+
+// MG-3603: the person's Apply of a kept run. Imports the kept chart onto `main` byte for byte as the person (writer =
+// the run's backend, so the notes stay AI-written) and records a proof_e.apply event on main with the brief, its hash,
+// the chart check, the comparison and the run record. `current` is the brief the window shows now.
+// Errors: candidate.person_only (caller is not the person), proof_e.not_kept (no kept chart), candidate.stale (main
+// moved after the result was shown, or `current` differs from the brief the run wrote from); nothing is written then.
+inline constexpr const char* kApplyEvent = "proof_e.apply";
+Result<ws::CommitResult> applyKept(ws::WorkspaceService& service, const Run& run, const ai::brief::Brief& current, const ws::Actor& caller);
+
+// MG-3603: Cancel of a run: main gets nothing; the draft branch keeps the send records. Marks the run cancelled.
+void cancelRun(Run& run);
 
 }  // namespace mg::orch::sentence

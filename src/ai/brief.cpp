@@ -8,6 +8,7 @@
 #include <sstream>
 
 #include "midigenesis/core/project.h"
+#include "midigenesis/generators/generators.h"
 #include "midigenesis/mgl/chart_check.h"
 
 namespace mg::ai::brief {
@@ -673,6 +674,41 @@ Comparison compareBrief(const Brief& b, std::string_view chartText, chart::Diale
     row("kit", b.kitRef, std::string(chart::dialectName(dialect)) + " kit", kitOk);
     c.rows.push_back(Comparison::Row{"tuning", b.tuning, "", "not_checked"});
     return c;
+}
+
+Result<OfflinePlan> offlineRequest(const Brief& b) {
+    using R = Result<OfflinePlan>;
+    if (b.profile.empty()) return R::fail("brief.unresolved", "the brief names no profile; pick one first");
+    if (!checkBrief(b).empty()) return R::fail("brief.unresolved", "the brief has unresolved values; resolve them first");
+    auto prof = findProfile(b.profile);
+    if (!prof.ok()) return prof.error();
+    const Profile& p = prof.value();
+    OfflinePlan out;
+    auto& r = out.request;
+    r.title = "Offline: " + b.sentence.substr(0, 60);
+    r.preset = p.offlinePreset;
+    r.tempo = b.tempo;
+    if (auto pc = tonicPc(b.keyTonic); pc && !b.keyMode.empty()) r.key = KeySignature{*pc, b.keyMode};
+    if (!b.metreMap.empty()) {
+        r.meterNumerator = b.metreMap.front().num;
+        r.meterDenominator = b.metreMap.front().den;
+        if (b.metreMap.size() > 1) out.notes.push_back("metre map: the local engines play " + std::to_string(r.meterNumerator) + "/" +
+                                                       std::to_string(r.meterDenominator) + " throughout (the brief changes metre)");
+    }
+    std::string form;
+    for (const auto& s : b.sections) {
+        if (!form.empty()) form += ",";
+        form += s.name + ":" + std::to_string(s.bars);
+    }
+    if (!form.empty()) {
+        auto parsed = gen::parseForm(form);
+        if (!parsed.ok()) return parsed.error();
+        r.sections = std::move(parsed).take();
+    }
+    if (p.offlineStandIn)
+        out.notes.push_back("preset: the local engines have no " + p.name + " preset; \"" + p.offlinePreset + "\" stands in for it");
+    if (!b.locks.empty()) out.notes.push_back("locks: the local engines' preset tracks do not follow the brief's locked lanes");
+    return out;
 }
 
 }  // namespace mg::ai::brief

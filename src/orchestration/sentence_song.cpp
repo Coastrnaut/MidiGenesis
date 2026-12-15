@@ -310,6 +310,7 @@ Result<Json> sendWrite(ws::WorkspaceService& service, CandidateFlow& flow, Run& 
     }
     run.chart = kept;
     run.comparison = br::compareBrief(approved, kept, run.dialect).toJson();
+    if (auto m = service.snapshot("main"); m.ok()) run.mainToken = m.value().token.str();
     run.outcome = "kept";
     endRun(service, run);
     return runRecord(run);
@@ -340,6 +341,51 @@ Json runRecord(const Run& run) {
     r["outcome"] = Json(run.outcome);
     r["code"] = Json(run.code);
     return r;
+}
+
+}  // namespace mg::orch::sentence
+
+namespace mg::orch::sentence {
+
+Result<ws::CommitResult> applyKept(ws::WorkspaceService& service, const Run& run, const br::Brief& current, const ws::Actor& caller) {
+    using R = Result<ws::CommitResult>;
+    if (caller.kind != ws::ActorKind::User) return R::fail("candidate.person_only", "only the person applies a kept song");
+    if (run.outcome != "kept" || run.chart.empty() || !run.brief) return R::fail("proof_e.not_kept", "this run kept no chart; nothing to apply");
+    if (br::briefHash(current) != br::briefHash(*run.brief))
+        return R::fail("candidate.stale", "the brief was edited after this song was written; write again");
+    auto head = service.snapshot("main");
+    if (!head.ok()) return head.error();
+    if (head.value().token.str() != run.mainToken)
+        return R::fail("candidate.stale", "the main line changed after this song was shown; write again");
+    auto r = ws::chartproj::importChart(service, "main", run.chart, run.dialect, run.backend, caller);
+    if (!r.ok()) return r;
+    Json e = Json::object();
+    e["schema"] = Json(kRunSchema);
+    e["run"] = Json(run.id);
+    e["version"] = Json(r.value().revision.str());
+    e["brief_sha256"] = Json(br::briefHash(*run.brief));
+    // An event holds at most 16 KiB: the brief text when small (it is on the draft branch's proof_e.brief event in any
+    // case), the check counts, the comparison and the run record by hash, the mismatch count, the backend and mock flag.
+    const std::string text = br::briefJson(*run.brief);
+    if (text.size() < 6 * 1024) e["brief"] = Json(text);
+    e["branch"] = Json(run.branch);
+    e["backend"] = Json(run.backend);
+    e["mock"] = Json(run.mock);
+    e["chart_sha256"] = Json(sha256Hex(run.chart));
+    e["check_counts"] = run.check["counts"];
+    e["check_sha256"] = Json(sha256Hex(run.check.dump()));
+    int mismatches = 0;
+    for (const auto& row : run.comparison.asArray()) mismatches += row["status"].asString() == "mismatch";
+    e["mismatches"] = Json(mismatches);
+    e["comparison_sha256"] = Json(sha256Hex(run.comparison.dump()));
+    e["record_sha256"] = Json(sha256Hex(runRecord(run).dump()));
+    if (auto st = appendEvent(service, head.value().branch.id.str(), kApplyEvent, e, false); !st.ok()) return st.error();
+    return r;
+}
+
+void cancelRun(Run& run) {
+    if (run.outcome == "kept" || run.outcome == "open") run.outcome = "cancelled";
+    run.chart.clear();
 }
 
 }  // namespace mg::orch::sentence
