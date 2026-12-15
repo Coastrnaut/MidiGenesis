@@ -19379,6 +19379,21 @@ Output schema (`result`):
 {
   "additionalProperties": false,
   "properties": {
+    "chords": {
+      "description": "version 2 only: the declared chord list the chord metrics read",
+      "properties": {
+        "count": {
+          "type": "integer"
+        },
+        "source": {
+          "enum": [
+            "declared"
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
     "composite": {
       "properties": {
         "basis": {
