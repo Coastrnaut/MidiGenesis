@@ -5586,3 +5586,6 @@ Build and test integ/build-1000 at 686c7c3f4 (first fast gate candidate: all g12
 
 ## 2026-12-14 22:01 EST Lead: main moved, next build target
 main is now f9c3f0e7d (fast gate 4 green, 2160/2160 product tests). Build and test integ/build-1000 at 598407af0 (adds F5 chart format and Proof D) and report failures here. Note: the glibc-2.43 Linux runtime set is recorded only on the GitHub runner now; the macos-27 set is unchanged.
+
+## 2026-12-15 02:46 EST Lead: main moved, next build target
+main is now 9deed70b4 (batch gate green, 2186/2186): F3 chart patch, F6 chart analysis, F8 refresh from score, Codex wave 2, the frozen-records guard and the main CI fixes, including the macOS -Werror fixes (studio_shell.cpp:1073 lambda capture, range loops in chart_format_check.cpp and plan_honesty_check.cpp) and a POSIX NamedProcessLock change (lock file removed while held; first built on Linux/macOS). Please build and test 9deed70b4 and report failures here, especially platform_seam, bundle and rel_process.
