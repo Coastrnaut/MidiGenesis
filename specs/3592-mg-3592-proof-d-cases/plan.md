@@ -18,7 +18,7 @@ builds the suite, the record command and the protocol document.
 (planned export for the round trip), tests/tools/fake_claude_cli.cpp (extended with case files), studio CLI
 **Storage**: tests/fixtures/proof_d/cases/<case-id>/ (case.json, reply.txt, expected_request.txt); live run folder
 out/proof-d/<run-id>/ (gitignored); record docs/lab/engineering/reports/proof-d-record.md
-**Testing**: `gui.proof_d_cases` (offscreen; drives the verb panel and preview with the fake claude, 26 lines),
+**Testing**: `test_proof_d_cases` (offscreen; drives the verb panel and preview with the fake claude, 26 lines),
 `core.proof_d_cases` (Qt-free half: request bytes from the verb layer and reply.txt fed directly, no program start; runs in the core suite; the zero-call proof is the GUI half's), `cli.proof_d_record`
 (record command on a synthetic audit)
 **Target Platform**: Windows x64 of record
@@ -45,10 +45,10 @@ specs/3592-mg-3592-proof-d-cases/ plan.md research.md data-model.md quickstart.m
 
 ```text
 tests/fixtures/proof_d/cases/<case-id>/     NEW  26 case folders (c-01..c-06 create, a-01..a-06 ask, s-01..s-06 section, g-01..g-06 global, ra-035, ra-002)
-tests/fixtures/proof_d/projects/            NEW  small synthetic chart projects (no holdout); 035/002 read from the proof A fixtures
+tests/fixtures/ai_verbs/industrial-small.mgchart  the 24 cases' synthetic song (MG-3589, no holdout); 035/002 read from tests/fixtures/chart
 tests/tools/fake_claude_cli.cpp             EDIT case mode: MG_FAKE_CLAUDE_CASE=<dir>; refuses a request whose case id differs
-tests/core/test_proof_d_cases.cpp           NEW  core.proof_d_cases
-tests/gui/test_proof_d_cases.cpp            NEW  gui.proof_d_cases
+tests/core_standalone/proof_d_cases_check.cpp           NEW  core.proof_d_cases
+tests/gui/test_proof_d_cases.cpp            NEW  test_proof_d_cases
 src/cli/studio/studio_proof_d.cpp           NEW  `studio proof-d record --project <dir> --run <id>`
 tests/cli/test_proof_d_record.cpp           NEW  cli.proof_d_record
 specs/3592-mg-3592-proof-d-cases/protocol.md NEW live protocol (steps, stop rules, cap accounting)

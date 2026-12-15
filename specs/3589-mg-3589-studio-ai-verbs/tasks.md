@@ -24,7 +24,7 @@
 ## Phase 4: User Story 1 - Create (P1)
 
 - [X] T009 [US1] Create request and reply in src/ai/verbs.cpp and src/ai/verb_reply.cpp: sentence + verb + format guide; reply read as a full chart in the dialect named by the sentence's genre, else the dialect picked in the preview (default industrial); diagnostics with line numbers disable Apply
-- [ ] T010 [US1] Route Create in src/gui/simple_compose_page.cpp to the verb panel when Claude Code is the chosen AI (local path unchanged); preview holds a root candidate in an unsaved project; Apply saves it with AI-written provenance (MG-3573 importChart); Cancel discards
+- [X] T010 [US1] Route Create in src/gui/simple_compose_page.cpp to the verb panel when Claude Code is the chosen AI (local path unchanged); preview holds a root candidate in an unsaved project; Apply saves it with AI-written provenance (MG-3573 importChart); Cancel discards
 
 ## Phase 5: User Story 2 - Ask (P1)
 

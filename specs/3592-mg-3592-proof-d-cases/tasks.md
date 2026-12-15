@@ -6,22 +6,22 @@ the live part is a protocol the person runs after the PM GO.
 
 ## Phase 1: Setup
 
-- [ ] T001 Register `core.proof_d_cases` (tests/core), `gui.proof_d_cases` (tests/gui, offscreen, TIMEOUT 300) and `cli.proof_d_record` (tests/cli); add src/cli/studio/studio_proof_d.cpp to the studio CLI sources; re-run `cmake --preset`
+- [x] T001 Register `core.proof_d_cases` (tests/core), `test_proof_d_cases` (tests/gui, offscreen, TIMEOUT 300) and `cli.proof_d_record` (tests/cli); add src/cli/studio/studio_proof_d.cpp to the studio CLI sources; re-run `cmake --preset`
 
 ## Phase 2: Foundational
 
 - [x] T002 Extend tests/tools/fake_claude_cli.cpp with case mode: `MG_FAKE_CLAUDE_CASE=<case dir>` serves reply.txt and refuses (non-zero exit, `fake.case_mismatch`) a request whose embedded case id differs from the folder name
-- [x] T003 Case loader shared by both halves in tests/common/proof_d_case.h: reads case.json fields `id`, `verb` (create|ask|section_edit|global_change), `kind` (success|refusal|ambiguity|cancel|stale|other), `fixture`, `selection`, `sentence`, `steps`, `expected_outcome`, `expected_delta` (`versions_added`, `score_hash_before`, `score_hash_after`, `candidates_added`), plus reply.txt and expected_request.txt (LF, byte compare, first differing line printed)
-- [ ] T004 Zero-call guard in tests/common/proof_d_case.h: pass the fake by absolute path, remove any `claude` from the test PATH, count program starts through the provider start hook; any start other than the fake fails the run (FR-003)
+- [x] T003 Case loader shared by both halves in tests/core_standalone/proof_d_case.h: reads case.json fields `id`, `verb` (create|ask|section_edit|global_change), `kind` (success|refusal|ambiguity|cancel|stale|other), `fixture`, `selection`, `sentence`, `steps`, `expected_outcome`, `expected_delta` (`versions_added`, `score_hash_before`, `score_hash_after`, `candidates_added`), plus reply.txt and expected_request.txt (LF, byte compare, first differing line printed)
+- [x] T004 Zero-call guard in tests/core_standalone/proof_d_case.h: pass the fake by absolute path, remove any `claude` from the test PATH, count program starts through the provider start hook; any start other than the fake fails the run (FR-003)
 
 ## Phase 3: User Story 1 - 24 captured cases pass offline (P1)
 
-- [ ] T005 [P] [US1] Write the six Create cases tests/fixtures/proof_d/cases/c-01..c-06 (success, refusal no-op decline, ambiguity, cancel, stale per FR-011, other) on synthetic projects in tests/fixtures/proof_d/projects/
-- [ ] T006 [P] [US1] Write the six Ask cases a-01..a-06 (success, refusal, ambiguity, cancel, stale marks "based on an older version", question about a locked lane); every delta empty
-- [ ] T007 [P] [US1] Write the six Section edit cases s-01..s-06 (success, lock violation refusal, ambiguity, cancel, stale, scope leak refused)
-- [ ] T008 [P] [US1] Write the six Global change cases g-01..g-06 (success, refusal, ambiguity, cancel, stale, scope leak attempt refused)
-- [ ] T009 [US1] tests/core/test_proof_d_cases.cpp (Qt-free, no program start): build each case's request with the verb layer (MG-3589) and compare it byte for byte with expected_request.txt, then feed reply.txt directly to the verb reply reader and CandidateFlow (MG-3590) and compare outcome and delta; print the result lines and `proof_d: 24/24 cases, round_trip: 2/2` (the zero-call proof belongs to T010)
-- [ ] T010 [US1] tests/gui/test_proof_d_cases.cpp: the same cases end to end through the verb panel, preview and the studio CLI route started on the fake claude in case mode (cancel, edit-before-apply and answer-question steps from `steps`), with the T004 guard; summary line `proof_d: 24/24 cases, round_trip: 2/2, real_calls: 0`
+- [x] T005 [P] [US1] Write the six Create cases tests/fixtures/proof_d/cases/c-01..c-06 (success, refusal no-op decline, ambiguity, cancel, stale per FR-011, other) on the MG-3589 synthetic song tests/fixtures/ai_verbs/industrial-small.mgchart
+- [x] T006 [P] [US1] Write the six Ask cases a-01..a-06 (success, refusal, ambiguity, cancel, stale marks "based on an older version", question about a locked lane); every delta empty
+- [x] T007 [P] [US1] Write the six Section edit cases s-01..s-06 (success, lock violation refusal, ambiguity, cancel, stale, scope leak refused)
+- [x] T008 [P] [US1] Write the six Global change cases g-01..g-06 (success, refusal, ambiguity, cancel, stale, scope leak attempt refused)
+- [x] T009 [US1] tests/core_standalone/proof_d_cases_check.cpp (Qt-free, no program start): build each case's request with the verb layer (MG-3589) and compare it byte for byte with expected_request.txt, then feed reply.txt directly to the verb reply reader and CandidateFlow (MG-3590) and compare outcome and delta; print the result lines and `proof_d: 24/24 cases, round_trip: 2/2` (the zero-call proof belongs to T010)
+- [x] T010 [US1] tests/gui/test_proof_d_cases.cpp: the same cases end to end through the verb panel, preview and the studio CLI route started on the fake claude in case mode (cancel, edit-before-apply and answer-question steps from `steps`), with the T004 guard; summary line `proof_d: 24/24 cases, round_trip: 2/2, real_calls: 0`
 
 ## Phase 4: User Story 2 - Four live sends (P1, protocol and record only)
 
@@ -31,11 +31,11 @@ the live part is a protocol the person runs after the PM GO.
 
 ## Phase 5: User Story 3 - Proof A round trip (P2)
 
-- [ ] T014 [P] [US3] Cases ra-035 and ra-002 (industrial 035, funk 002 from the proof A fixtures, read-only): open, reopen, re-export (canonical hash equals the delivered MIDI), one occurrence-local Section edit with a captured reply, siblings and boundary unchanged, save, reopen, undo, base hash restored; run in T009 and T010 after the 24
+- [x] T014 [P] [US3] Cases ra-035 and ra-002 (industrial 035, funk 002 from the proof A fixtures, read-only): open, reopen, re-export (canonical hash equals the delivered MIDI), one occurrence-local Section edit with a captured reply, siblings and boundary unchanged, save, reopen, undo, base hash restored; run in T009 and T010 after the 24
 
 ## Phase 6: Polish
 
-- [ ] T015 Audit rows in tests/test-audit.tsv; targeted tests of quickstart plus `^(governance|docs)\.` and the touched core, gui, cli areas
+- [x] T015 Audit rows in tests/test-audit.tsv; targeted tests of quickstart plus `^(governance|docs)\.` and the touched core, gui, cli areas
 
 ## Dependencies
 
