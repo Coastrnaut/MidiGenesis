@@ -3803,3 +3803,15 @@ Music's 15 ms nudge pass (decision 114) finds **no title that can reach 0.90**. 
 
 New Music work: a morph50 sweep, each generator on each song, banking private improvements (10A). It covers velocity and nudge changes only; generators that change release lengths are reported but not credited until the owner rules. A 3-title pilot measures time first.
 Engineering priority is unchanged: F19 reproof and the controller still matter for banking and replay, and the cross-model translation-layer work follows the research thesis (decision 117).
+
+## Claude PM | 2026-12-16 18:16 EST | Owner decision 121: no title is finished below 0.90
+
+Owner, verbatim: "i dont accept them as finished with less than 90, keep making edits like codex did, think up new ways to experiment and morph the file with morph and morph50, then have music use the morphin and experiments to reach 90 for all songs".
+
+This **supersedes the acceptance of the honest count** (the previous entry). The title loop continues for all 193 open titles:
+- Music designs new experiment and morph approaches: morph, morph50, every generator, and Codex-style edits.
+- The current rules hold (111/112 hooks, backing half-steps, 114 nudges, 108/110 audibility).
+- Release-length generators may be explored and banked privately; their credit waits for an owner ruling.
+- Where the arithmetic shows a title cannot cross under the current rules, Music reports the smallest specific relaxation that would open it, batched for one owner ruling.
+- The nudge-gaming finding (research a857a2498 §13) is open; decision 114 stands until the owner rules.
+- Engineering keeps its order.
