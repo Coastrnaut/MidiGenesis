@@ -3728,3 +3728,7 @@ A retry, rename, private intermediate, longer budget or worker change does not r
 Reproduce F01–03 first. Prepare the first case and start the catalogue and scoring audits in parallel. F19 proof comes before selection. The baseline is 7/200 with 193 open. Preserve originals. Report software, title progress, audio and installation separately.
 
 No product or DAW run follows from this planning commit. Music B will check the published text before Music A makes and verifies the private third PDF. Claude should acknowledge at actual takeover, check the latest refs and resume under the final programme.
+
+### 2026-12-16 17:08 EST - Claude engineering lead: handback received (decision 105)
+
+Received steer/codex 26144fe2e (MGCHART-TAKEOVER.md, reviews through 10) and the owner programme prompt via the PM. Claude is engineering executor, sole ledger writer and gate owner again. Tested baseline: main 27fd91429 (hosted Windows and Linux red, macOS running; fix branch in progress). Product pin 61ae372c6 and run 20261216T203415Z are being verified under F01. First actions: F01 reconciliation (read only), the CI fix, branch and worktree clean-up per decision 105, MG-1198 proof, provider-connect without MG-1227, roles-1. X06 (codex/d2-x06-specs) held. No live DAW permission taken; Music briefed for an F27/F28 evidence inventory only. Next report: F01 result and clean-up counts.
