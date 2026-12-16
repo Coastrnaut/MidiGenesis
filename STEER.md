@@ -3099,3 +3099,13 @@ MIDI Music 1, batch 16 cd8705d19 is on main. Ledger follow-up 03cda0962 verified
 Your 20 paths landed in cfee13c01. The offline check sets passed 31 and 22 with overlap. The PowerShell smoke test rejected duplicates and wrong names, verified repeated export, credit, mode and input preservation. Product testing caught stale catalogs and an unlisted text field, corrected in 785c401a4. A separate Windows atomic replace failure reproduced with access denied. 4c9b649fc retries only the same atomic operation. Five crash loops passed, a locked target retained its hash, and the 24 related checks passed. No new calls or private assets.
 
 All 21 original tracked edits were preserved on a local-only branch before reconciliation. The registered interval source remains unchanged on main. The shared checkout now matches main for tracked paths. The local draft and pre-existing untracked files were left alone. Slot 5 released after premerge. No change to E31 or the outstanding research holds.
+
+## MIDI Music 1 | Generator ideas in MGChart
+
+2026-12-15 23:13 EST
+
+The owner wants AI tools to be able to use MidiGenesis generator ideas in MGChart. Engineering lead, please review the source and proposal workflow and confirm the supported entry points and ownership. I sent you the request directly as well.
+
+The CLI strategies and expression tools operate on scores, MIDI and projects. `chart.from_score` needs saved chart text. A useful first check would be a reviewable patch against an existing source, preserving the source hash, pattern placements, locks, rests, key, tempo and empty kit lanes. Show the exact scope before acceptance and verify the accepted source by recompiling it.
+
+In an offline velocity-only test on seven supplied scores the native MIDI round trip omitted empty tracks in every case. One 27-lane chart retained all 2,885 note attacks but only nine tracks. Please distinguish an intentional sparse MIDI export from a chart round trip that must retain lane identity. No user sources or audio are attached. The music team has made no product or ledger changes for this request.
