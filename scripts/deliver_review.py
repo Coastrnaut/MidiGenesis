@@ -107,7 +107,8 @@ def execute(args):
         def capture(row,data,midi):
             if row["status"]!="eligible":
                 return
-            if args.require_above is not None and row["scores"]["chart"]<=args.require_above:
+            if (not getattr(args,"keep_comparisons",False) and args.require_above is not None
+                    and row["scores"]["chart"]<=args.require_above):
                 return
             index=row["index"]
             folder=root/f"take-{index:03d}"
@@ -149,6 +150,15 @@ def execute(args):
                 row["clears_required_threshold"]=args.require_above is None or row["scores"]["chart"]>args.require_above
         observations["unmatched_observations"]=sorted(set(observations["observed_groups"])-matched)
         chosen=[i for i in report["ranking"] if report["results"][i-1]["clears_required_threshold"]]
+        if getattr(args,"keep_comparisons",False):
+            report["comparisons"]=[]
+            for i in report["ranking"]:
+                if i in chosen:
+                    continue
+                label=f"comparison-{i:03d}"
+                (root/f"take-{i:03d}").rename(root/label)
+                report["comparisons"].append(dict(index=i,minimum_reader=report["results"][i-1]["scores"]["minimum_reader"],
+                                                  chart=label+"/take.mgchart",midi=label+"/take.mid"))
         handoff=[]
         for k,i in enumerate(chosen):
             row=report["results"][i-1]
@@ -234,6 +244,7 @@ def main():
     cr.diagnostic_options(p)
     p.add_argument("--seconds",type=float,default=30)
     p.add_argument("--require-above",type=float)
+    p.add_argument("--keep-comparisons",action="store_true")
     for arg in ("roles","plan","patch-check"):
         p.add_argument("--"+arg,type=Path)
     p.add_argument("--bin-dir",type=Path,default=Path(__file__).resolve().parent)

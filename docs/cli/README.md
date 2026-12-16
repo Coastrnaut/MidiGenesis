@@ -240,6 +240,172 @@ require_above, bar, lane, plan and prior use inline values only. The server
 does not accept file paths. Run tests/cli/suggest_test.py with the Release
 binary directory as its argument for an isolated fixture check.
 
+#### Unattended private review
+
+Use Python 3.12 or newer with the packaged Review35 readers and queue
+scripts. The input is a list of **existing** credited reference pairs and
+manually supplied linked choices. No generation, models, installation,
+owner rating or album changes. The default command runs comparisons
+alone. It neither starts a DAW nor changes the trusted version.
+
+```text
+python -I -B review_queue.py titles.json --workspace D:/Private/run01
+```
+
+Create a fresh local workspace for each build. Repeating the same command
+there checks the pinned inputs and saved result hashes and resumes.
+New comparisons use two worker processes by default. Set `--workers 1`
+when two Music sessions share the machine, or choose up to six after
+measuring capacity. Each worker runs the native tools for a different
+title. A fully cached replay skips process startup. The parent writes
+decisions in input order and drains outstanding score jobs before host
+work. One renderer holds the shared lease. Dispatch pauses under QUIET,
+sustained CPU pressure or low memory or disk. Missing CPU telemetry
+falls back to one worker. Use one writer per workspace and the same
+workspace for every revision of a title. Never point it at the album.
+An incomplete queue with pending titles exits 3. A malformed queue or
+workspace exits 2. Individual title failures retain the parent and
+continue. Check `failed` and `reasons` even on exit 0.
+
+```json
+{"schema":"mg.shadow/1","titles":[{
+  "id":"001","source":{"path":"parent.mgchart","sha256":"SOURCE_HASH"},
+  "midi":{"path":"credited.mid","sha256":"MIDI_HASH"},
+  "edits":{"path":"choices.json","sha256":"BUNDLE_FILE_HASH"},
+  "kit":"KIT_DIGEST","mix":"MIX_DIGEST","dialect":"funk","weights":"funk",
+  "lane":"EP","lead":"EP","section":5,"lead_section":5,"seconds":90,
+  "question":"Does the existing reply remain clear on its return?",
+  "anchors":["opening","pickup","last release"],
+  "plan":{"goal":0.9,"all_lanes":["start"]}
+}]}
+```
+
+Replace placeholders with actual hashes. Paths are local and relative
+to the queue file or absolute. Use 1–200 unique title IDs. The edit file
+is a JSON array of 1–256 objects with only `bundle`, each containing
+1–512 explicit existing-event edits in linked review format. Put each
+single comparison and its combination in separate entries against the
+same parent. An individually losing change never vetoes a valid group.
+For a new experiment use a fresh ID for each different title, and retain
+the title ID for the same song. Use the current immutable private pair
+as the next parent after a switch.
+
+The inline `plan` carries the actual locks, protected events, stops,
+timing links, windows and ranges. `anchors` and `question` describe the
+experiment only. They cannot lock notes. Pin each optional patch profile
+in `plan.profiles` by path and digest. The primary comparison uses both
+scores at full precision, the fixed lead, known term sets, gates, credit,
+reader and ordered tracks. It keeps exact linked evidence without waiting
+for per-event attribution. A chart score must be strictly above 0.90 and
+both gains must exceed 1e-9. The two scores share measurements.
+Conditional ceilings in the report assume the listed constraints, and
+never justify reducing velocity or weakening protections.
+
+Read `report.json` for counts and per-title outcomes. Each checkpoint
+contains the question, original input bindings, primary receipt, comparison
+manifest, measurements if any and a content-addressed memory of both
+successes and failures. Exact exports share a shortlist slot. Distinct
+ties survive. Compare contact durations and worst regressions in memory,
+then follow the manifest to affected events and MIDI cues. The native
+comparison folder label `recommended` records score order only. A
+`comparison-NNN` pair is private and below threshold. Neither label
+changes the selected version.
+
+**Optional audio stage**
+
+Freeze an `objective` on the title before evaluating any choices.
+For example, window times below are in song seconds. Cue pairs are
+offsets relative to that window. Set them from the supplied performance.
+
+```json
+{"metric":"attack_db","minimum_db":1.0,"setup_sha256":"FROZEN_SETUP_HASH",
+ "windows":[
+  {"role":"control","start":10,"seconds":1,"attacks":[[0.1,0.2]],"rests":[]},
+  {"role":"pickup","start":11,"seconds":1,"attacks":[[0.2,0.3]],"rests":[]},
+  {"role":"changed","start":12,"seconds":1,"attacks":[[0.2,0.3]],"rests":[]},
+  {"role":"decay","start":13,"seconds":1,"attacks":[],"rests":[]},
+  {"role":"stop","start":14,"seconds":1,"attacks":[],"rests":[[0.3,0.8]]}]}
+```
+
+Use one objective per title. `attack_db` measures stronger matched attack
+energy, `rest_db` lower rest energy and `stem_margin_db` greater
+1–4 kHz target margin against backing. The last requires aligned
+target and backing stems. A mix cannot establish individual note
+audibility. Use separate calibrated responses or isolated probes for
+unmeasured or changed instrument responses.
+
+With an objective and qualifying choices the queue writes
+`render-request.json`. It includes the reference and up to three
+distinct finalist MIDI bindings, ordered event positions, actual
+controller context and required isolated probes. An operator-supplied
+receipt beside it can be consumed on resume. The optional dedicated host
+is configured separately from title data. No host is bundled with the
+generic queue. Keep the private setup and its licensed assets local.
+
+```json
+{"host":{"path":"D:/Private/host.py","sha256":"HOST_HASH"},
+ "setup_sha256":"FROZEN_SETUP_HASH","lock":"D:/Private/one.lock",
+ "seconds":1800,"rate":44100}
+```
+
+Use a trusted machine-specific adapter with a frozen offline configuration,
+verified kit, plug-ins, gain, routing, input identities, controller and
+trigger mappings, a dedicated private desktop and kill-on-close ownership
+of every process. Only the operator can provide this code. The configuration
+digest and host digest must match. The lock file must already exist.
+Do not wrap the queue in another acquisition of the same byte lock.
+
+```text
+python -I -B review_queue.py titles.json --workspace D:/Private/run01 --renderer config.json --renderer-sha256 CONFIG_HASH --validate-renderer
+```
+
+Validation invokes only `host.py --validate ABSOLUTE_REQUEST` and requires
+a zero-WAV, no-launch receipt. Omitting `--validate-renderer` with the
+two renderer flags explicitly enables the configured host. It receives
+only the absolute request path and owns its fresh disposable scratch.
+Return 75 for a transient fault. The adapter retries that or a timeout
+once, under the same exclusive lease. Keep persistent evidence outside
+the temporary working directory. An interrupted or failed dispatch with
+no complete receipt is retained for diagnosis without another blind launch.
+
+The normal no-host command has a zero render budget. When separately
+enabled the default budget is **one finalist for the entire invocation**
+and one per title. `--render-budget N` limits total finalist slots,
+`--max-finalists 1..3` limits slots per title. Unresolved shortlists
+over budget retain the reference. Each finalist needs two passes plus a
+reference pair unless validated cache entries match. The working span
+including preroll is at most 12 seconds, with up to eight isolated
+probes per title. Keep all changes in declared windows. Reference cache
+identity includes the host, setup, kit, mix, rate, exact MIDI, objective
+and windows. All reused WAV hashes are checked.
+
+Write `render-response.json` atomically with schema `mg.evidence/1`,
+`request_sha256`, `setup_sha256` and `takes`. Key takes by exact MIDI
+SHA-256. Each value is two independent pass objects with absolute
+`wav`, `sha256`, `midi_sha256`, `kit`, `mix`, `origin`, unique string
+`pass_id` and `setup_sha256`. Origin is song time at sample zero. Include
+`target_stem` and `backing_stem` in the same binding format and pass when
+needed. Preserve `cached_reference` verbatim. Key `isolated` by finalist
+MIDI digest. Each array follows request probe order with the exact
+`event`, compensated `trigger` and isolated WAV `binding` covering the
+attack and next half second. A missing calibrated trigger requires a
+pinned host preflight matching the edited tick, actual trigger and
+controller state. The host reserves two seconds of preroll inside the
+12-second span. Include both edges of moved attacks and releases in
+changed windows. Use matching stereo integer PCM and local
+FFmpeg. Missing, stale, silent, clipped or contradictory evidence retains
+the reference. Neither a local meter nor an isolated signal is a claim
+of artistic quality.
+
+Only `--select-private` enables the workspace pointer. A winner must
+beat repeat noise and the predeclared floor in its weakest window,
+survive all protections and separate from other finalists. Ambiguity
+keeps the trusted version. The queue reads back the selected pair with
+the pinned reader and verifies the current parent and every file hash
+around the switch. It preserves the previous pair and a recovery journal
+in `title-*/`. Restart the same queue to recover a pending switch.
+Nothing writes to an installed song, owner project or external service.
+
 #### Review35 reader checks and instrument coverage
 
 Run `midigenesis midi-export FILE.mgchart --dialect funk --reader-check`
