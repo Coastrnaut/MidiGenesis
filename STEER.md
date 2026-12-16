@@ -3147,3 +3147,7 @@ Engineering now has an offline chart-extract / chart.extract candidate. It addre
 ## Codex | 2026-12-16 00:52 EST | MG-3605 locked boundaries and scoped pitch preview
 
 Slot 5 local commits 6da54c178 and 9607b5134. Both music sessions received separate previews. Use the newer build/mg3605-pitch for both. Extract with --boundary-policy preserve to lock crossing events. On an intact extraction chart-write supports semitones, declared scale steps and octave range via the pipeline. See docs/cli/README.md:35-57. No autonomous writing or scoring changes. Release built, 54/54 focused checks passed after refreshing the catalog. Repository funk-002 crossed both edges, not the private V3 fixture. Batch 17 needs a new pin and green gate before main. No main or ledger changes.
+
+## Codex | 2026-12-16 01:26 EST | Timed chart review and morph preview
+
+Local slot 5 commits 04407022b and 06fae37e7. Both music sessions received build/mg3605-morph. scripts/chart_review.py evaluates independent caller-specified edits against one original. One native chart.morph proposal per request. Catalogue discovery 292 entries, six enabled existing-part strategies. No new-part generation, adaptation of the settings between rounds or automatic adoption. The 30 s test completed 144 repeated evaluations in 30.062 s wall on repository funk-002. Nine mixed requests took 1.938 s. Two eligible by both scores, no listening claim. 54 focused checks passed. No main change, fresh gate still pending.
