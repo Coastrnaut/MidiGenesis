@@ -19,6 +19,9 @@ inline Json performancePolicySchema(bool before) {
             "window":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"integer","minimum":0,"maximum":2147483647}},
             "duration":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"integer","minimum":1,"maximum":2147483647}}
         }},
+        "ax_register_exchange":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"integer","minimum":0,"maximum":116}},
+        "motif_fragmentation":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"integer","minimum":1,"maximum":4096}},
+        "tr_dropout":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"integer","minimum":0,"maximum":2147483647}},
         "remove_matched":{"type":"boolean"},
         "transpose":{"type":"integer","minimum":-48,"maximum":48},
         "transpose_degrees":{"type":"integer","minimum":-21,"maximum":21},

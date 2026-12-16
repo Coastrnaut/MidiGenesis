@@ -49,6 +49,9 @@ with tempfile.TemporaryDirectory() as tmp:
     for x in (response, result):
         x.pop("elapsed_seconds")
     assert result == response
+    unsupported=mid.parent/"unsupported-plan.json"
+    unsupported.write_text(json.dumps(dict(all_lanes=["start"],lane_ranges={})))
+    refuse(base+["--plan",unsupported],b'Unsupported Suggest plan field "lane_ranges"')
     trace=result["stepwise"]
     assert trace["moves"]>0 and abs(trace["steps"]/trace["moves"]-trace["chart"]["melody.stepwise_ratio"])<1e-8
     assert trace["in_focus"]==trace["moves"]-trace["steps"]

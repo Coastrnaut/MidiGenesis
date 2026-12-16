@@ -43,7 +43,9 @@ def discover():
     supported=get_editors()
     sys.path.insert(0,str(script.parent))
     import catalog_review as registry
-    catalog=json.loads(subprocess.check_output([folder/"midigenesis.exe","chart-morph","--catalog"]))["catalog"]
+    capabilities=json.loads(subprocess.check_output([folder/"midigenesis.exe","chart-morph","--catalog"]))
+    catalog=capabilities["catalog"]
+    manual=capabilities["policy_editors"]
     by_id={e["id"]:e for e in catalog}
     assert set(ids)==set(by_id) and len(catalog)==len(ids)
     assert {e["id"] for e in supported}=={e["id"] for e in catalog if e["edit_fields"]}
@@ -60,17 +62,17 @@ def discover():
         evidence="ID" if any(w in name for k,_,_ in registry.RULES for w in k.split("|")) else "category" if effect else "none"
         audit.append([name,entry["category"],",".join(entry["roles"]),entry["enabled"],direct,
                       ",".join(entry["edit_fields"].split()),effect,"native editor" if direct else evidence,
-                      entry["edit_constraint"] if direct else
+                      entry["edit_constraint"] if direct else manual[name] if name in manual else
                       "can add attacks" if name=="gv_ghost_variation" else "no protected existing-note adapter",
-                      entry["description"]])
+                      entry["description"],name in manual])
         assert result["id"]==name and "params" in result and "method_origin" in result
         assert all(set(p)>={"name","min","max","default"} for p in result["params"])
-    if len(sys.argv)==3:
+    if len(sys.argv)>=3:
         import csv
         with Path(sys.argv[2]).open("x",encoding="utf8",newline="") as fh:
             writer=csv.writer(fh,delimiter="\t",lineterminator="\n")
             writer.writerow(["id","category","roles","enabled","direct_editor","editable_fields",
-                             "observation","observation_basis","contract","description"])
+                             "observation","observation_basis","contract","description","manual_policy_editor"])
             writer.writerows(sorted(audit,key=lambda r:(not r[4],r[0])))
     print("paged and described",len(ids),"metadata records without probes",flush=True)
 
@@ -246,6 +248,14 @@ def fixture(d):
     assert "interaction" in combined and len(combined["remove_one"])==2
     assert {x["lane"] for x in combined["evidence"]}=={"BASS","CLAV"}
     brief=call("morph.opportunities",**baseline,scopes=scopes,compact=True)
+    assert {"motif_fragmentation","tr_dropout","ax_register_exchange"}<=set(brief["manual_catalogue_editors"])
+    cut=dict(section=3,lane="BASS",policy=dict(motif_fragmentation=[1,2],transpose=12))
+    edited=call("morph",**dict(args,edits=[dict(bundle=[cut])],diagnostics="primary"))["comparison"]["results"][0]
+    assert edited["evidence"][0]["omissions"] and edited["evidence"][0]["events"]
+    target=edited["evidence"][0]["omissions"][0]["index"]
+    protected=call("chart.review",**dict(args,edits=[dict(bundle=[cut])],diagnostics="primary",
+                   plan={"locks":[dict(lane="BASS",section=3,index=target)]}))
+    assert protected["comparison"]["results"][0]["status"]=="refused"
     assert sum(len(g["ids"]) for g in brief["groups"])==brief["registered"] and len(brief["direct_ids"])>=60
     controls=[{"morph":{"strategy":entry["id"],"seed":7,"indices":[2 if entry["id"]=="motif_metric_displacement" else 1]}} for entry in
               get_editors()]
@@ -274,6 +284,7 @@ with tempfile.TemporaryDirectory() as tmp:
                           stdin=subprocess.PIPE,stdout=subprocess.PIPE) as child:
         try:
             discover()
-            fixture(d)
+            if "--discovery-only" not in sys.argv[3:]:
+                fixture(d)
         finally:
             child.stdin.close()

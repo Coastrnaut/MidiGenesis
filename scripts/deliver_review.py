@@ -131,7 +131,7 @@ def execute(args):
             op=edits[row["index"]-1].get("morph",{})
             if "strategy" in op and "scores" in row:
                 allowed=set(controls[op["strategy"]])
-                if set(op.get("input_policy",op.get("policy",{}))).intersection({"transpose","transpose_degrees","clamp_range","invert","map_keys","raise_below","lower_above"}):
+                if set(op.get("input_policy",op.get("policy",{}))).intersection({"ax_register_exchange","transpose","transpose_degrees","clamp_range","invert","map_keys","raise_below","lower_above"}):
                     allowed.add("pitch")
                 for scope in row["evidence"]:
                     for event in scope["events"]:

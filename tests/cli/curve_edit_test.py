@@ -251,6 +251,26 @@ def catalogue_checks():
             assert cli("chart-morph",f)==result
         assert result["midi_tracks"]==28
         return result
+    starts=sorted({n["start"] for n in before})
+    assert len(starts)>4
+    crop=check_chart(dict(motif_fragmentation=[2,len(starts)-2],transpose=12))
+    retained={i for i,n in enumerate(before,1) if n["start"] in starts[1:-1]}
+    assert {e["index"] for e in crop["event_changes"]}==retained
+    assert all(e["pitch"]==before[e["index"]-1]["pitch"]+12 for e in crop["event_changes"])
+    assert {e["index"] for e in crop["omissions"]}==set(range(1,len(before)+1))-retained
+    drop=check_chart(dict(tr_dropout=[starts[-2],0]))
+    assert not drop["event_changes"] and {e["index"] for e in drop["omissions"]}=={
+        i for i,n in enumerate(before,1) if n["start"]>=starts[-2]}
+    bottom=min(n["pitch"] for n in before)
+    swap=check_chart(dict(ax_register_exchange=[bottom,bottom+12]))
+    expected={i:n["pitch"]+(12 if n["pitch"]<bottom+12 else -12)
+              for i,n in enumerate(before,1) if n["pitch"]<bottom+24}
+    assert {e["index"]:e["pitch"] for e in swap["event_changes"]}==expected
+    for bad in (dict(tr_dropout=[0,0]),dict(ax_register_exchange=[36,41]),
+                dict(motif_fragmentation=[len(starts),2]),dict(tr_dropout=[0,64],transpose=12)):
+        assert mcp.native("tools/call",name="chart.morph",arguments=dict(req,source=raw.decode(),
+                          morph=dict(policy=bad)))["isError"]
+    print("Register exchange, cropped pitch shift, dropout and negative controls passed",flush=True)
     repeat=dict(catalogue="expect_repetition_avoidance")
     keys=[n["pitch"] for n in before]
     repeated={i+1 for i,k in enumerate(keys) if k in keys[max(0,i-3):i]}

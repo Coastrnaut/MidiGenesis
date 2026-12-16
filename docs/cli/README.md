@@ -240,6 +240,34 @@ require_above, bar, lane, plan and prior use inline values only. The server
 does not accept file paths. Run tests/cli/suggest_test.py with the Release
 binary directory as its argument for an isolated fixture check.
 
+#### Review30 batch editors for supplied performances
+
+Choose one action under `policy` on `chart.morph` or use the same
+object with `chart-morph --policy`. A supplied linked bundle can use one
+policy per lane and section. Omit indices to edit the entire editable
+selection. The action runs directly on existing notes and needs no seed,
+strategy call or separate match filter. Inspect `event_changes` and
+`omissions` before accepting. Each uses the original one-based indices.
+
+| Policy | Action on the selection |
+| --- | --- |
+| `ax_register_exchange: [low, high]` | Exchange two 12-key bands starting at low and high in one pass. The starts must be 12 or more semitones apart, share a pitch class and be in 0–116. Other keys stay fixed. |
+| `motif_fragmentation: [first, count]` | Keep this one-based range of selected attack times. Remove other selected notes. All selected notes starting together count once. Optionally add `transpose` in the same policy to shift the retained group by −48 to +48 semitones. Original start ticks and rests remain fixed. |
+| `tr_dropout: [tick, minimum_key]` | Remove selected attacks at or after the section-local cutoff whose original key is at least the supplied minimum. Notes already sounding across the cutoff keep their releases. |
+
+These manual variants do not run the catalogue's composition routines.
+They have no randomized settings. Use them separately from other policy
+actions. Pitch edits and register dropout require pitched tracks. A trim
+without transposition also accepts percussion. Emptying the entire
+editable section is refused. All existing locks, motion and MIDI checks
+still apply. In particular, motion limits cannot verify a removed note.
+
+See `policy_editors` on `chart-morph --catalog` and
+`manual_catalogue_editors` on `morph.opportunities`. The latter reports
+enabled actions among the chosen catalogue IDs. It does not certify
+that a particular scope is editable. The 175 performance profiles and
+the manual catalogue actions have separate interfaces.
+
 #### Review29 manual edits on the pinned lead
 
 In a supplied linked bundle, set `select` to `lead_moves_over_two` on a

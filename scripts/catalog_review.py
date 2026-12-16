@@ -247,7 +247,8 @@ def inspect(source, sha256, dialect, lead, scopes, plan, folder, deadline=None, 
         path=Path(tmp)/"source.mgchart"
         path.write_bytes(source.encode())
         runner=cr.Review(folder,deadline or time.monotonic()+30,Path(tmp),dialect,None,None)
-        registry=runner.call(runner.cli,"chart-morph","--catalog")["catalog"]
+        native=runner.call(runner.cli,"chart-morph","--catalog")
+        registry=native["catalog"]
         roles={role for row in registry for role in row["roles"]}
         lines=[]
         scope_info=[]
@@ -287,6 +288,8 @@ def inspect(source, sha256, dialect, lead, scopes, plan, folder, deadline=None, 
         runner.remaining()
         out=classify(selected,lines)
         runner.remaining()
+        out["manual_catalogue_editors"]={s["id"]:native["policy_editors"][s["id"]] for s in selected
+                                          if s["enabled"] and s["id"] in native["policy_editors"]}
         out["registered"]=len(registry)
         out["selected"]=len(selected)
         out["passage_ids"]=[dict(lane=n["lane"],section=n["section"],bar=n["bar"],index=n["index"],id=n["id"])

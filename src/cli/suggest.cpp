@@ -272,7 +272,9 @@ Json protections(const Options& o, const std::string& source, const std::string&
     for (const auto& [key,v]:plan.asObject()) {
         if (key=="all_lanes") validate(v);
         else if (key=="kit" || key=="patches") check(v.isObject(),"Expected inline lane map");
-        else check(key=="locks" && v.isArray() && v.size()<=128,"Expected locks or all_lanes");
+        else if (key=="locks") check(v.isArray() && v.size()<=128,"Expected at most 128 locks");
+        else throw std::runtime_error("Unsupported Suggest plan field "+Json(key).dump()+
+            ". Accepted fields are locks, all_lanes, kit and patches. Keep the complete plan for Review.");
     }
     for (const auto& lock:plan["locks"].asArray()) {
         check(lock.isObject() && lock["section"].isInt() && lock["lane"].isString(),"Invalid lock scope");

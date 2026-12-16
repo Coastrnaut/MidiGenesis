@@ -29,6 +29,9 @@ namespace mg::gen {
 Json policyEditors() {
     return JsonObject{
         {"match","intersect pitch, pitch_class, velocity, duration, window, voice, catalogue (vl_common_tone, vl_register_aware, vl_spacing_targets, vl_assignment_motion, vl_contrary_outer, expect_repetition_avoidance, ii_guitar_voicing, search_interval_budget, expect_leap_compensation, expect_implication_realization, expect_controlled_surprise), fragment or outside_fragment [first,count], xenakis_sieve membership"},
+        {"ax_register_exchange","[lower,upper] swap two disjoint octave bands starting at these MIDI keys"},
+        {"motif_fragmentation","[first,count] retain selected onset groups, optionally transpose survivors"},
+        {"tr_dropout","[from_tick,min_key] remove selected upper attacks from local tick onward"},
         {"join_touching","true with match.catalogue=vl_common_tone as a standalone policy, same pitch, rank, velocity and touching endpoints"},
         {"remove_matched","true with match only, never remove the entire section lane"},
         {"transpose","semitones -48..48"}, {"transpose_degrees","diatonic steps -21..21, declared key"},
@@ -56,6 +59,67 @@ Result<PolicyResult> applyPolicy(const Json& policy, const Json& context, int le
     if (policy.contains("scope") && (policy.size()==1 ||
         (policy["scope"].asString()!="changed" && policy["scope"].asString()!="selection")))
         return invalid("Use scope selection or changed with at least one rule");
+    // Manual catalogue actions use immutable attack groups, never generated notes.
+    const bool swapBands=policy.contains("ax_register_exchange");
+    const bool trim=policy.contains("motif_fragmentation");
+    const bool dropout=policy.contains("tr_dropout");
+    if (swapBands || trim || dropout) {
+        const auto name=swapBands?"ax_register_exchange":trim?"motif_fragmentation":"tr_dropout";
+        const auto& args=policy[name];
+        const bool shift=trim && policy.contains("transpose");
+        if (policy.size()!=1u+static_cast<unsigned>(shift)+static_cast<unsigned>(policy.contains("scope")) ||
+            !args.isArray() || args.size()!=2)
+            return invalid("Use one catalogue action with two integer arguments");
+        if (!gen::GeneratorRegistry::builtin().enabled(name)) return invalid("Disabled catalogue action");
+        if ((!trim || shift) && context["channel"].asInt()==9) return invalid("Keep percussion register fixed");
+        const auto& a=args.asArray()[0];
+        const auto& b=args.asArray()[1];
+        if (swapBands && (!bounded(a,0,116) || !bounded(b,0,116) || b.asInt()-a.asInt()<12 ||
+                          (b.asInt()-a.asInt())%12!=0))
+            return invalid("Choose two ascending MIDI octave starts of the same pitch class in 0..116");
+        if (dropout && (!bounded(a,0,length-1) || !bounded(b,0,127)))
+            return invalid("Use a local tick within the section and a MIDI key");
+        if (trim && (!bounded(a,1,4096) || !bounded(b,1,4096) ||
+                     (shift && !bounded(policy["transpose"],-48,48))))
+            return invalid("Choose positive first and count and an optional -48..48 semitone shift");
+        std::map<int,std::vector<int>> attacks;
+        for (int i:selected) {
+            if (i<1 || i>static_cast<int>(notes.size())) return invalid("Invalid selected index");
+            const auto& n=notes[i-1];
+            if (!bounded(n["start"],0,length-1) || !bounded(n["pitch"],0,127))
+                return invalid("Invalid source pitch or onset");
+            attacks[static_cast<int>(n["start"].asInt())].push_back(i);
+        }
+        const int first=static_cast<int>(a.asInt()), second=static_cast<int>(b.asInt());
+        if (trim && first-1+second>static_cast<int>(attacks.size()))
+            return invalid("Fragment exceeds selected attack groups");
+        PolicyResult output;
+        int ordinal=0;
+        for (const auto& [tick,indices]:attacks) {
+            ++ordinal;
+            for (int index:indices) {
+                auto& note=notes[index-1];
+                const int key=static_cast<int>(note["pitch"].asInt());
+                if ((trim && (ordinal<first || ordinal>=first+second)) ||
+                    (dropout && tick>=first && key>=second)) {
+                    output.removed.emplace(index,name);
+                    ++output.targetCount;
+                    continue;
+                }
+                int delta=shift?static_cast<int>(policy["transpose"].asInt()):0;
+                if (swapBands) {
+                    if (key>=first && key<first+12) delta=second-first;
+                    if (key>=second && key<second+12) delta=first-second;
+                }
+                if (!delta) continue;
+                if (key+delta<0 || key+delta>127) return invalid("Shift outside MIDI range");
+                note["pitch"]=key+delta;
+                ++output.targetCount;
+            }
+        }
+        if (output.removed.size()==notes.size()) return invalid("Keep at least one editable event in the section");
+        return output;
+    }
     const auto pair=[&](const Json& a,int hi) {
         return a.isArray() && a.size()==2 && bounded(a.asArray()[0],0,hi) && bounded(a.asArray()[1],0,hi);
     };
