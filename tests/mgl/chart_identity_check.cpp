@@ -130,13 +130,13 @@ Json anchorsJson() {
     return JsonObject{{"schema", kIdentityAnchorsSchema}, {"phrases", phrases}};
 }
 
-Json run(const SongT& parent, const SongT& candidate, const Json& anchors, std::uint32_t tempo = 500000) {
+Json run(const SongT& parent, const SongT& candidate, const Json& anchors, std::uint32_t tempo = 500000, std::uint32_t parentTempo = 500000) {
     auto a = identityAnchorsFromJson(anchors);
     if (!a.ok()) {
         std::printf("chart_identity_check: anchors refused: %s\n", a.error().message.c_str());
         return Json();
     }
-    IdentityInput p{"midi", "p", smf(parent)}, c{"midi", "c", smf(candidate, tempo)};
+    IdentityInput p{"midi", "p", smf(parent, parentTempo)}, c{"midi", "c", smf(candidate, tempo)};
     return checkIdentity(p, c, a.value());
 }
 
@@ -410,6 +410,62 @@ int caseCore() {
         Json noLead = harmonyAnchors(7680);
         noLead.mutObject().erase("lead");
         CK(!identityAnchorsFromJson(noLead).ok());
+    }
+    // Owner decision 114: onset nudges of at most 15.0 ms outside hook and answer phrases.
+    {
+        Json nudge = anchorsJson();
+        nudge["onset_nudge"] = true;
+        auto shifted = [](int lane, int on, int by, bool moveRelease) {
+            SongT s = parentSong();
+            N* n = find(s, lane, on);
+            n->on += by;
+            if (moveRelease) n->off += by;
+            return s;
+        };
+        // At 480000 us per quarter one tick is exactly 1 ms; at 483200 the same 15 ticks are 15.1 ms.
+        Json r = run(parentSong(), shifted(3, 960, 15, true), nudge, 480000, 480000);
+        std::printf("chart_identity_check: nudge 15.0 ms -> %s\n", r["status"].asString().c_str());
+        CK(r["status"].asString() == "pass" && (*lane(r, "Bass"))["onset_nudges"].asInt() == 1);
+        CK(run(parentSong(), shifted(3, 960, 15, false), nudge, 480000, 480000)["status"].asString() == "pass");  // release kept
+        r = run(parentSong(), shifted(3, 960, 15, true), nudge, 483200, 483200);
+        const Json& f = r["first_failure"];
+        std::printf("chart_identity_check: nudge 15.1 ms -> %s %s %s ms\n", r["status"].asString().c_str(), f["kind"].asString().c_str(),
+                    f["shift_ms"].dump().c_str());
+        CK(r["status"].asString() == "fail" && f["check"].asString() == "timing" && f["kind"].asString() == "onset_shift_too_far" &&
+           f["lane"].asString() == "Bass" && f["tick"].asInt() == 960 && f["shift_ms"].asDouble() == 15.1);
+        CK(run(parentSong(), shifted(3, 960, 15, true), anchorsJson(), 480000, 480000)["first_failure"]["kind"].asString() == "onset_shift");
+        // a nudge in a hook phrase fails (zero shift there)
+        Json hooks = nudge;
+        for (auto& ph : hooks["phrases"].mutArray()) {
+            ph["role"] = "hook";
+            ph["anchors"] = Json::array();
+        }
+        r = run(parentSong(), shifted(0, 1920, 5, true), hooks, 480000, 480000);
+        CK(r["status"].asString() == "fail" && r["first_failure"]["kind"].asString() == "onset_shift_in_hook" && r["first_failure"]["tick"].asInt() == 1920);
+        CK(run(parentSong(), shifted(0, 1920, 5, true), nudge, 480000, 480000)["status"].asString() == "pass");  // not a hook phrase
+        // crossing a beat slot, and a new overlap with a locked (anchor) note
+        auto withPad = [] {
+            SongT s = parentSong();
+            s.push_back({"Pad", 5, {{1000, 1195, 60, 70}, {1190, 1195, 62, 70}, {1200, 1400, 64, 70}}, {}});
+            return s;
+        };
+        Json pad = nudge;
+        pad["phrases"].push(JsonObject{{"id", "pad"}, {"lane", "Pad"}, {"start", 1200}, {"end", 1500},
+                                       {"anchors", Json(JsonArray{Json(JsonObject{{"kind", "motif_head"}, {"tick", 1200}})})}});
+        CK(run(withPad(), withPad(), pad, 480000, 480000)["status"].asString() == "pass");
+        SongT x = withPad();
+        find(x, 5, 1190)->on = 1205;  // slot 2 -> slot 3
+        find(x, 5, 1205)->off = 1210;
+        r = run(withPad(), x, pad, 480000, 480000);
+        CK(r["status"].asString() == "fail" && r["first_failure"]["kind"].asString() == "beat_slot_crossed" && r["first_failure"]["lane"].asString() == "Pad");
+        SongT o = withPad();
+        N* n = find(o, 5, 1000);
+        n->on = 1010;
+        n->off = 1205;  // now overlaps the locked 1200 attack
+        r = run(withPad(), o, pad, 480000, 480000);
+        std::printf("chart_identity_check: nudge into a locked note -> %s %s\n", r["status"].asString().c_str(),
+                    r["first_failure"]["kind"].asString().c_str());
+        CK(r["status"].asString() == "fail" && r["first_failure"]["kind"].asString() == "overlap_with_locked" && r["first_failure"]["tick"].asInt() == 1000);
     }
     // Malformed anchors are refused.
     {
