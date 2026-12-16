@@ -1,6 +1,8 @@
 #pragma once
 
 #include "midigenesis/generators/voice_leading.h"
+#include "midigenesis/generators/instrument_idioms.h"
+#include "midigenesis/generators/melodic_expectation.h"
 #include "midigenesis/core/json.h"
 #include <algorithm>
 #include <cmath>
@@ -26,13 +28,17 @@ inline Result<Matches> catalogue(const Json& match, const JsonArray& notes, int 
     const bool low=id=="vl_register_aware", span=id=="vl_spacing_targets";
     const bool motion=id=="vl_assignment_motion", parallel=id=="vl_contrary_outer";
     const bool common=id=="vl_common_tone", repeat=id=="expect_repetition_avoidance";
-    if (!(low || span || motion || parallel || common || repeat)) return invalid("Unknown catalogue selector");
-    if (motion!=match.contains("motion_limit") || span!=match.contains("span_target") ||
-        (low || span || parallel)!=match.contains("side"))
+    const bool guitar=id=="ii_guitar_voicing", budget=id=="search_interval_budget";
+    const bool recovery=id=="expect_leap_compensation", realization=id=="expect_implication_realization";
+    const bool surprise=id=="expect_controlled_surprise";
+    if (!(low || span || motion || parallel || common || repeat || guitar || budget || recovery || realization || surprise))
+        return invalid("Unknown catalogue selector");
+    if ((motion || budget)!=match.contains("motion_limit") || span!=match.contains("span_target") ||
+        (low || span || parallel || guitar)!=match.contains("side"))
         return invalid("Use only the required selector parameters for "+id);
     const auto side=match["side"].asString();
     if (match.contains("side") && side!="upper" && side!="lower") return invalid("Select upper or lower");
-    if (motion && (!match["motion_limit"].isInt() || match["motion_limit"].asInt()<0 ||
+    if ((motion || budget) && (!match["motion_limit"].isInt() || match["motion_limit"].asInt()<0 ||
                    match["motion_limit"].asInt()>127)) return invalid("Use motion_limit 0..127 semitones");
     if (span && (!match["span_target"].isInt() || match["span_target"].asInt()<12 ||
                  match["span_target"].asInt()>21)) return invalid("Use span_target 12..21 semitones");
@@ -47,6 +53,51 @@ inline Result<Matches> catalogue(const Json& match, const JsonArray& notes, int 
             return invalid("Ambiguous simultaneous duplicate key");
     }
     Matches result;
+    // Measure consecutive single attacks only. Chords break a run. A trailing
+    // leap with insufficient context is unknown unless a recovery already failed.
+    if (budget || recovery || realization || surprise) {
+        std::vector<std::pair<int,int>> run;
+        auto inspect=[&] {
+            int total=0;
+            for (std::size_t i=1;i<run.size();++i) {
+                const auto [key,index]=run[i];
+                const int prior=run[i-1].first;
+                const int delta=key-prior;
+                if (budget) {
+                    const int limit=static_cast<int>(match["motion_limit"].asInt());
+                    if (total<=limit && total+std::abs(delta)>limit) result.indices.insert(index);
+                    total+=std::abs(delta);
+                } else if (recovery && std::abs(delta)>=5) {
+                    int recovered=0;
+                    for (std::size_t j=i+1;j<run.size() && j<=i+3;++j) {
+                        const int step=run[j].first-run[j-1].first;
+                        if (step*delta>=0) {
+                            result.indices.insert(index);
+                            break;
+                        }
+                        recovered+=std::abs(step);
+                        if (2*recovered>=std::abs(delta)) break;
+                        if (j==i+3) result.indices.insert(index);
+                    }
+                } else if ((realization || surprise) && i>=2) {
+                    const int earlier=run[i-2].first;
+                    const double score=expect::expectancy(earlier,prior,key);
+                    if (realization && (score<expect::kRealizationThreshold || (earlier==prior && prior==key)))
+                        result.indices.insert(index);
+                    if (surprise && score<expect::kSurpriseThreshold && i+1<run.size() &&
+                        expect::expectancy(prior,key,run[i+1].first)<expect::kRealizationThreshold)
+                        result.indices.insert(index);
+                }
+            }
+            run.clear();
+        };
+        for (const auto& attack:attacks) {
+            if (attack.second.size()==1) run.push_back(*attack.second.begin());
+            else inspect();
+        }
+        inspect();
+        return result;
+    }
     voicelead::Voicing prev;
     std::vector<int> priorIds, history;
     for (const auto& [tick,chord]:attacks) {
@@ -58,7 +109,9 @@ inline Result<Matches> catalogue(const Json& match, const JsonArray& notes, int 
         }
         const bool upper=side=="upper";
         const int outer=upper ? ids.back() : ids.front();
-        if (low) {
+        if (guitar) {
+            if (keys.size()>=3 && !ii::fingerable(keys)) result.indices.insert(outer);
+        } else if (low) {
             for (std::size_t i=1;i<keys.size();++i)
                 if (keys[i-1]<voicelead::kLowIntervalPitch && keys[i]-keys[i-1]<voicelead::kLowIntervalMin)
                     result.indices.insert(upper ? ids[i] : ids[i-1]);

@@ -28,7 +28,7 @@
 namespace mg::gen {
 Json policyEditors() {
     return JsonObject{
-        {"match","intersect pitch, pitch_class, velocity, duration, window, voice, catalogue (vl_common_tone, vl_register_aware, vl_spacing_targets, vl_assignment_motion, vl_contrary_outer, expect_repetition_avoidance), fragment or outside_fragment [first,count], xenakis_sieve membership"},
+        {"match","intersect pitch, pitch_class, velocity, duration, window, voice, catalogue (vl_common_tone, vl_register_aware, vl_spacing_targets, vl_assignment_motion, vl_contrary_outer, expect_repetition_avoidance, ii_guitar_voicing, search_interval_budget, expect_leap_compensation, expect_implication_realization, expect_controlled_surprise), fragment or outside_fragment [first,count], xenakis_sieve membership"},
         {"join_touching","true with match.catalogue=vl_common_tone as a standalone policy, same pitch, rank, velocity and touching endpoints"},
         {"remove_matched","true with match only, never remove the entire section lane"},
         {"transpose","semitones -48..48"}, {"transpose_degrees","diatonic steps -21..21, declared key"},

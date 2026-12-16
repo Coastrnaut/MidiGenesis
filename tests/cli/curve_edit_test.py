@@ -293,7 +293,30 @@ def catalogue_checks():
                    [[40,60],[43,64],[44,67]])==[4]
     assert matches(dict(catalogue="vl_contrary_outer",side="lower"),
                    [[40,60],[43,64],[44,63],[44,64]])==[3]
-    for bad in (dict(catalogue="vl_assignment_motion"),dict(catalogue="vl_register_aware"),
+    budget=dict(catalogue="search_interval_budget",motion_limit=0)
+    first_move=next(i for i in range(1,len(keys)) if keys[i]!=keys[i-1])+1
+    for action,field in ((dict(transpose=-12),"event_changes"),(dict(remove_matched=True),"omissions")):
+        result=check_chart(dict(match=budget,**action))
+        assert [e["index"] for e in result[field]]==[first_move]
+    assert matches(dict(catalogue="search_interval_budget",motion_limit=2),
+                   [[50],[52],[50],[52],[50,52],[50],[53]])==[3,8]
+    assert matches(dict(catalogue="ii_guitar_voicing",side="lower"),
+                   [[40,45,50],[39,45,50]])==[4]
+    assert matches(dict(catalogue="ii_guitar_voicing",side="upper"),
+                   [[40,45,50],[39,45,50]])==[6]
+    leap=dict(catalogue="expect_leap_compensation")
+    assert matches(leap,[[50],[56],[53]])==[]
+    assert matches(leap,[[50],[56],[54]])==[]
+    assert matches(leap,[[50],[56],[54],[54]])==[2]
+    assert matches(leap,[[50],[58],[57],[56],[55]])==[2]
+    assert matches(dict(catalogue="expect_implication_realization"),[[50],[50],[50]])==[3]
+    surprise=dict(catalogue="expect_controlled_surprise")
+    assert matches(surprise,[[50],[51],[75]])==[]
+    assert matches(surprise,[[50],[51],[75],[99]])==[3]
+    assert matches(surprise,[[50],[51],[75],[74]])==[]
+    for bad in (dict(catalogue="search_interval_budget"),dict(catalogue="ii_guitar_voicing"),
+                dict(catalogue="expect_leap_compensation",side="upper"),
+                dict(catalogue="vl_assignment_motion"),dict(catalogue="vl_register_aware"),
                 dict(catalogue="vl_spacing_targets",span_target=22,side="upper"),
                 dict(catalogue="missing"),dict(catalogue="vl_common_tone",side="upper")):
         r=mcp.native("tools/call",name="chart.morph",arguments=dict(req,source=raw.decode(),

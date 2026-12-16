@@ -312,22 +312,33 @@ keeps the written range and compensated trigger separate. Its zero-based
 excluding the end time. Neither a probe nor a meter proves an individual
 note was audible. Range warnings remain in force.
 
-#### Review24 catalogue filters and linked rules
+#### Review27 catalogue filters and linked rules
 
 One action can target multiple supplied events. Choose a filter with
 `match.catalogue` and specify the correction once. Morph resolves every
 target before applying that policy. It does not call the generator's
-composition routine or insert notes. These are six filters in addition
+composition routine or insert notes. These are eleven filters in addition
 to the 175 direct performance editors.
 
 | Catalogue filter | Target |
 | --- | --- |
+| `ii_guitar_voicing` | Select the `lower` or `upper` outer key with `side` when an attack of three or more distinct keys fails the standard guitar fingering check. This checks one attack, without sustain or alternate tuning. |
+| `search_interval_budget` | First attack that takes cumulative absolute movement above `motion_limit` (0–127 semitones) in each single-key run. A return counts as movement. |
+| `expect_leap_compensation` | Landing of a jump of at least five semitones when the next three moves fail to recover half the distance in the opposite direction. A repeat or reversal of recovery ends the check early. Incomplete evidence at the end is skipped. |
+| `expect_implication_realization` | Third attack of a sliding triple with expectancy below 0.6 or all three keys identical. |
+| `expect_controlled_surprise` | Third attack of a sliding triple below 0.35 expectancy when the following attack also scores below 0.6. Requires four attacks. |
 | `vl_register_aware` | Lower or upper key of each adjacent pair less than seven semitones apart where the lower key is below MIDI 52. Set `side` to `lower` or `upper`. |
 | `vl_spacing_targets` | The requested `side` of a four-key attack whose outer span differs from `span_target` by more than two semitones. Supply a target of 12 to 21. |
 | `vl_assignment_motion` | Keys tied for the largest move from the preceding attack when that move exceeds `motion_limit` semitones. |
 | `vl_contrary_outer` | The requested `side` of the later attack if both outer keys moved in the same direction. |
 | `vl_common_tone` | A key repeated at the same rank exactly when the previous note ends. |
 | `expect_repetition_avoidance` | A single key heard among the last three single-key attacks. Simultaneous keys reset the history. |
+
+The four new single-key filters reset on simultaneous keys. They inspect
+the supplied section in its original order by start tick. A rest alone
+does not reset the calculation. The expectancy thresholds describe the
+existing model, not a listening verdict. A match selects an existing
+event for your specified action. No replacement pitches are inferred.
 
 The comparisons use exact onset ticks, with keys ranked from lowest
 to highest. Comparisons between two attacks require equal voice counts.
