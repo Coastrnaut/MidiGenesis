@@ -246,3 +246,8 @@ cheap, exact, repeatable judgement on thousands of variants at no model cost. Th
 Limits that stay in force: Claude calls only through owner-approved lanes; an OpenAI-compatible model only as an
 approved HTTPS endpoint with an owner spend cap; Qwen on localhost. No model comparison runs before decision 113's
 F15-F19 condition and an owner cap. Until then, R4-R6 and the loop's CPU side use existing data.
+
+**Music's records, update (2026-12-16 evening):** from now on each step.json names its `writer` (claude, codex,
+tool or hand), and the verbatim MGChart checker and compile errors hit before validation are kept in errors.txt
+beside it. Earlier steps have neither field; most were tool-written with agent-chosen edits. R2 and R3 count only
+steps with a recorded writer. R4 starts from the errors.txt files.
