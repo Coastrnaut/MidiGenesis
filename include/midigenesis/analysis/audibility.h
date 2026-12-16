@@ -1,0 +1,119 @@
+#pragma once
+// MG-3608: per-cell audibility proof for velocity widening (owner decisions 108 and 110). A cell is one exact sound to
+// prove: a template (REAPER project sha256), a title mix, a lane (track), a trigger key, a velocity, the controller
+// context (CC7, CC11 and bend at the attack, the CC11 curve inside the note) and the gate. The REAPER host script
+// tools/daw/audibility_probe.lua renders each planned cell to a WAV and writes a raw measurement; this module measures
+// the WAV (sample peak, EBU R128 momentary loudness, pre-roll floor) and gives one receipt per cell with a verdict
+// pass | fail | unavailable. A candidate MIDI may lower a key's velocity below the parent's minimum only when every new
+// low velocity has a passing receipt on the same template. Qt-free, network-free, deterministic.
+// Contract: specs/3608-mg-3608-audibility-receipts/contracts/audibility.md.
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/result.h"
+
+namespace mg::analysis::audibility {
+
+inline constexpr const char* kCellSchema = "mg.audibility.cell/1";
+inline constexpr const char* kCellsSchema = "mg.audibility.cells/1";
+inline constexpr const char* kSetupSchema = "mg.audibility.setup/1";
+inline constexpr const char* kMeasurementSchema = "mg.audibility.measurement/1";
+inline constexpr const char* kReceiptSchema = "mg.audibility.receipt/1";
+inline constexpr const char* kRuleSchema = "mg.audibility.rule/1";
+
+// The pass rule. Defaults are owner decision 110 (2026-12-16); every value is recorded in each receipt and may be
+// changed only by a rule file (--rule), never by code.
+struct Rule {
+    double peakAboveDbfs = -60.0;        // pass needs sample peak over the window strictly above this
+    double momentaryMaxMinLufs = -55.0;  // pass needs max momentary loudness >= this
+    double frameAboveLufs = -60.0;       // a momentary frame counts when strictly above this
+    int framesMin = 3;                   // pass needs at least this many counted frames
+    double windowCapS = 3.0;             // window = attack .. attack + min(gate, cap)
+    double blockS = 0.4;                 // momentary block (EBU R128)
+    double hopS = 0.1;                   // one momentary frame every hop, block ending inside the window
+    double prerollMaxDbfs = -60.0;       // pre-roll (render start .. attack) peak must be at or below this
+};
+Json ruleJson(const Rule& r);
+Result<Rule> ruleFromJson(const Json& j);
+
+// A validated cell. `json` is the canonical cell object; `id` is sha256 of json.dump().
+struct Cell {
+    Json json;
+    std::string id;
+    std::string templateSha;
+    std::string track;
+    int key = 0;
+    int trigger = 0;
+    int velocity = 0;
+    double gateS = 0;
+    std::optional<double> plateauS;  // CC11 plateau time after the attack; nullopt = unknown
+    std::optional<int> keyswitch;
+};
+// Checks the closed cell schema (see the contract) and computes the id.
+Result<Cell> cellFromJson(const Json& j);
+Result<std::vector<Cell>> cellsFromJson(const Json& list);  // {"schema": kCellsSchema, "cells": [...]}
+
+// What the analysis needs from a rendered WAV.
+struct Pcm {
+    int sampleRate = 0;
+    int channels = 0;
+    int bits = 0;
+    bool isFloat = false;
+    std::vector<std::vector<double>> samples;  // [channel][frame], full scale = 1.0
+};
+Result<Pcm> readWav(const std::vector<std::uint8_t>& bytes);
+// 16-bit, 24-bit or float WAV writer (tests and synthetic fixtures).
+std::vector<std::uint8_t> writeWav(const Pcm& pcm);
+
+// Levels measured over the window (or recorded ones from older evidence).
+struct Levels {
+    double peakDbfs = -180.0;               // -180 = digital silence (the floor)
+    bool silent = true;
+    std::optional<double> prerollPeakDbfs;  // nullopt when not measured
+    std::vector<double> momentaryLufs;      // one per frame; -inf frames reported as null in JSON
+    std::int64_t railSamples = 0;
+    double renderedAfterAttackS = 0;        // how much audio exists after the attack
+    bool loudnessKnown = true;              // false for recorded evidence without momentary frames
+};
+// Measures `pcm` with the attack at `attackOffsetS` seconds into the file; the window is attack .. attack + windowS.
+Levels measure(const Pcm& pcm, double attackOffsetS, double windowS, const Rule& rule);
+
+struct Verdict {
+    std::string verdict;               // pass | fail | unavailable
+    std::vector<std::string> reasons;  // why (empty only for pass)
+    double windowS = 0;
+    double maxMomentaryLufs = 0;       // -inf when none
+    int framesAbove = 0;
+};
+// `problems`: readback or format problems found before measuring (each makes the cell unavailable).
+Verdict judge(const Cell& cell, const Levels& levels, const Rule& rule, const std::vector<std::string>& problems);
+
+// The receipt body (no timestamp) and its content address sha256(body.dump()).
+struct Receipt {
+    Json body;
+    std::string contentSha;
+};
+Receipt makeReceipt(const Cell& cell, const Levels& levels, const Verdict& v, const Rule& rule, const Json& render,
+                    const std::string& measuredFrom, const std::string& wavSha);
+
+// Candidate check: every note whose velocity is below the parent's minimum on the same track and written key (or on a
+// key the parent never plays) is a new low velocity and becomes a cell under `setup`.
+struct NewLow {
+    std::string track;
+    std::int64_t tick = 0;
+    int key = 0;
+    int velocity = 0;
+    std::optional<int> parentMin;  // nullopt: the parent never plays this key on this track
+    Cell cell;
+};
+// setup: {"schema": kSetupSchema, "template": {"rpp_sha256", ...}, "title", "mix_sha256", "lanes": {track: {"shift",
+// "keyswitches": [..]}}}. Errors: audibility.midi, audibility.setup, audibility.track.
+Result<std::vector<NewLow>> newLows(const std::vector<std::uint8_t>& candidate, const std::vector<std::uint8_t>& parent,
+                                    const Json& setup);
+
+bool isSha256(const std::string& s);
+
+}  // namespace mg::analysis::audibility

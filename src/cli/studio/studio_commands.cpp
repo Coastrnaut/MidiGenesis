@@ -260,6 +260,7 @@ void addBuiltinCommands(Registry& r) {
     addCorpusCommands(r);    // MG-913
     addChartCommands(r);     // MG-3572..3574
     addProofDCommands(r);    // MG-3592
+    addAudibilityCommands(r);  // MG-3608
     addStatsCommands(r);     // MG-898..MG-902
 }
 
