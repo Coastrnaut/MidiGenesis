@@ -19350,6 +19350,12 @@ Parameter schema:
       ],
       "type": "string"
     },
+    "lead_lane": {
+      "description": "use this sounding pitched lane alone for melody metrics, e.g. EP",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
     "loop_bars": {
       "description": "declared harmony loop in bars",
       "maximum": 4096,
