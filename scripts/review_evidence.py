@@ -138,7 +138,7 @@ class Journal:
             report["history_record"] = str(path)
 
 
-def midi_events(raw):
+def midi_events(raw, *, capture_order=False):
     """Read only the explicit-status, 480 PPQ SMF subset emitted by chart_smf.cpp."""
     tracks = {}
     offset = 14
@@ -151,6 +151,7 @@ def midi_events(raw):
         j = tick = 0
         name = None
         notes, controls, other = [], [], []
+        ordered = {} if capture_order else None
         active = {}
 
         def integer():
@@ -186,6 +187,8 @@ def midi_events(raw):
             if kind not in (12, 13):
                 b = data[j]
                 j += 1
+            if capture_order and kind in (8,9):
+                ordered.setdefault(tick,[]).append((channel+1,"note-on" if kind==9 and b else "note-off",a,b))
             if kind == 9 and b:
                 require((channel, a) not in active, "ambiguous MIDI attack")
                 active[channel, a] = (tick, b)
@@ -201,6 +204,8 @@ def midi_events(raw):
         require(key and key not in tracks, "missing or duplicate track name")
         tracks[key] = dict(notes=sorted(notes), controls=controls, other=other,
                            digest=hashlib.sha256(data).hexdigest())
+        if capture_order:
+            tracks[key]["note_order"]=ordered
     require(offset == len(raw), "extra MIDI data")
     return tracks
 

@@ -122,7 +122,7 @@ class Review:
         tracks = int.from_bytes(raw[10:12], "big")
         require(tracks > 1 and int.from_bytes(raw[12:14], "big") == 480, "invalid MIDI layout")
         self.last_export = raw
-        self.tracks = ev.midi_events(raw)
+        self.tracks = ev.midi_events(raw,capture_order=not hasattr(self,"original_tracks"))
         c, m = chart["composite"], midi["composite"]
         require(c["weights"] == m["profile"] == self.weights, "weight profile changed")
         metrics = {"chart": {k: number(v) for k, v in chart["metrics"].items() if v not in (None, 'unknown')},
@@ -879,7 +879,7 @@ def review(args):
         report["decision"] = "review best completed candidate"
     report["completed"] = len(report["results"])
     ev.finish_report(report)
-    summary.finish(report,plan.get("goal",.9))
+    summary.finish(report,plan.get("goal",.9),getattr(runner,"original_tracks",None))
     require(args.edits.read_bytes()==edit_bytes,"edit input changed during review")
     report["elapsed_seconds"] = round(time.monotonic() - start, 4)
     report["pending"] = len(edits) - report["completed"]

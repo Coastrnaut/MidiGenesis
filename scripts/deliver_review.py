@@ -203,6 +203,9 @@ def execute(args):
 
 def decision(row):
     result={k:row[k] for k in ("index","status","reason","interaction","delta","motion","clears_required_threshold","threshold") if k in row}
+    failure=row.get("inspection",{}).get("failure",{})
+    if failure.get("kind") in ("overlap","protected MIDI"):
+        result["first_conflict"]=failure
     for side,change in row.get("coverage_changes",{}).items():
         if change["lost"] or change["gained"]:
             result.setdefault("metric_changes",{})[side]=change

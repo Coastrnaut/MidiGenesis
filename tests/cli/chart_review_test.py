@@ -47,6 +47,25 @@ def diagnostic_checks():
         conflict=summary.conflict(reason)
         check(conflict["track"]==track and conflict["before"]["tick"]==tick and
               conflict["after"]["channel"]==channel and conflict["after"]["key"]==int(b.split()[0]),"MIDI conflict")
+    # Protocol-only fixture. Preserve wire order even though decoded notes sort by key.
+    import deliver_review as delivery
+    import review_evidence as ev
+    track_data=bytes.fromhex("00 ff 03 05 4f5247414e 00 9d 39 5a 00 9d 37 58 01 8d 37 00 00 8d 39 00 00 ff 2f 00")
+    def track_chunk(data):
+        return b"MTrk"+len(data).to_bytes(4,"big")+data
+    raw=bytes.fromhex("4d546864000000060001000201e0")+track_chunk(bytes.fromhex("00ff2f00"))+track_chunk(track_data)
+    tracks=ev.midi_events(raw,capture_order=True)
+    wire=("Protected MIDI mismatch on ORGAN (track 1, conductor 0), before: tick 0 channel 14 note-on 57 90, "
+          "after: tick 0 channel 14 note-on 55 88 (same-tick event order changed)")
+    failure=summary.conflict(wire,tracks)
+    original=failure["original"]
+    check(original["before_positions"]==[1] and original["after_positions"]==[2] and
+          original["status"]=="present" and failure["same_tick_reorder"],"original wire order")
+    check(summary.conflict(wire.replace("57 90","57 89"),tracks)["original"]["status"]=="absent",
+          "intermediate event mislabeled original")
+    check(summary.conflict(wire.replace("track 1","track 15"),tracks)["original"]["status"]=="unavailable",
+          "missing original track")
+    check(delivery.decision(dict(inspection={"failure":failure}))["first_conflict"]==failure,"compact conflict")
     case=dict(edit={"bundle":[dict(group="G",section=6,lane="CLAV",index=i) for i in (11,12)]+[dict(section=7,index=5)]},
               evidence=[dict(lane="CLAV",section=6,events=[dict(index=11,id="original",original=dict(tick=83764))])],
               scores={}, remove_one=[dict(status="unavailable",reason=reason,indices=[1])],

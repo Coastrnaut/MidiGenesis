@@ -240,6 +240,23 @@ require_above, bar, lane, plan and prior use inline values only. The server
 does not accept file paths. Run tests/cli/suggest_test.py with the Release
 binary directory as its argument for an isolated fixture check.
 
+#### Review31b protected differences
+
+A refused protected MIDI comparison now includes `first_conflict` in
+the delivery decision and `inspection.failure` in the review row.
+For unavailable partial reversions, look under `inspection.unavailable`.
+The native before/after events describe the failing step. A linked
+step can start from an intermediate revision.
+
+`original` checks the before-event against the original track chunk,
+including its tick, channel, message type, key and velocity. Positions
+are one-based among note messages at that tick in physical MIDI order.
+The after-event positions refer to that same original tick. A null
+position list means the comparison could not be made. An empty list
+means no exact match. Presence does not prove the entire earlier track
+was identical. Unsupported events and missing reference tracks remain
+unavailable. The refusal and scoring rules are unchanged.
+
 #### Review30 batch editors for supplied performances
 
 Choose one action under `policy` on `chart.morph` or use the same

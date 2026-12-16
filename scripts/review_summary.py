@@ -60,7 +60,28 @@ def progress(report, clock, count_trials):
                 checkpoint=report.get("checkpoint"),**clock.snapshot())
 
 
-def conflict(reason):
+def original_context(tracks,track,before,after):
+    # The native before-event can belong to an intermediate linked rewrite.
+    # Compare it to the original SMF, never the most recently scored candidate.
+    if not tracks or not 0<=track<len(tracks) or "tick" not in before:
+        return {"status":"unavailable"}
+    name=list(tracks)[track]
+    data=tracks[name]
+    if "note_order" not in data:
+        return {"status":"unavailable"}
+    tick=before["tick"]
+    notes=data["note_order"].get(tick,[])
+    def positions(e):
+        if e.get("tick")!=tick:
+            return None
+        event=(e["channel"],e["kind"],e["key"],e["velocity"])
+        return [i for i,n in enumerate(notes,1) if n==event]
+    original=positions(before)
+    return dict(status="present" if original else "absent",track_name=name,track_sha256=data["digest"],
+                tick=tick,note_messages=len(notes),before_positions=original,after_positions=positions(after))
+
+
+def conflict(reason,tracks=None):
     overlap=re.search(r"(\S+) pitch (\d+) at absolute tick (\d+) precedes its previous release at (\d+) by (\d+) ticks",reason)
     if overlap:
         lane,pitch,tick,end,amount=overlap.groups()
@@ -75,11 +96,14 @@ def conflict(reason):
                 return dict(text=text)
             tick,channel,kind,key,velocity=match.groups()
             return dict(tick=int(tick),channel=int(channel),kind=kind,key=int(key),velocity=int(velocity))
-        return dict(kind="protected MIDI",lane=lane,track=int(track),before=event(before),after=event(after))
+        left,right=event(before),event(after)
+        return dict(kind="protected MIDI",lane=lane,track=int(track),before=left,after=right,
+                    same_tick_reorder="(same-tick event order changed)" in reason,
+                    original=original_context(tracks,int(track),left,right))
     return dict(kind="other")
 
 
-def inspect_row(row,lane,section):
+def inspect_row(row,lane,section,tracks=None):
     edit=row["edit"] if isinstance(row["edit"],dict) else {}
     items=edit.get("bundle",[])
     if isinstance(edit.get("alternative"),dict):
@@ -97,7 +121,7 @@ def inspect_row(row,lane,section):
             lookup[key].append(dict(index=entry.get("index"),event_id=entry.get("id"),tick=location.get("tick")))
     report=dict(requested=sorted(requested),changed=sorted(changed),unavailable=[])
     if row.get("reason"):
-        report["failure"]=conflict(row["reason"])
+        report["failure"]=conflict(row["reason"],tracks)
     checks=row.get("remove_group",[])
     for check in checks+row.get("remove_one",[]):
         if check.get("status")!="unavailable":
@@ -118,7 +142,7 @@ def inspect_row(row,lane,section):
             group={k:best[k] for k in ("by","label","indices","scores","gain_with_change")}
             group["smaller_groups_tested"]=sum(failed<set(g["indices"])<set(best["indices"]) for g in larger)
         reason=check.get("reason","")
-        report["unavailable"].append(dict(entries=entries,reason=reason,conflict=conflict(reason),
+        report["unavailable"].append(dict(entries=entries,reason=reason,conflict=conflict(reason,tracks),
                                           smallest_tested_comparable_group=group))
     return report
 
@@ -165,7 +189,7 @@ def lead_diff(original,edited,changes,lead):
                                                        for t in affected[:16]])
 
 
-def finish(report,goal):
+def finish(report,goal,tracks=None):
     plan=report.get("plan",{})
     report["lead_before"]=report.get("baseline",{}).get("stepwise")
     report["protected_scopes"]=sorted({(item["lane"],item["section"]) for field in ("locks","stops")
@@ -173,7 +197,7 @@ def finish(report,goal):
     report["global_locks"]=plan.get("all_lanes",[])
     pairs=defaultdict(list)
     for row in report["results"]:
-        row["inspection"]=inspect_row(row,report["lane"],report["section"])
+        row["inspection"]=inspect_row(row,report["lane"],report["section"],tracks)
         if "scores" not in row:
             continue
         scores=row["scores"]
