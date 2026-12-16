@@ -160,3 +160,10 @@ edit it. Its lessons fall into four groups, and each group has a place in this p
 lead, the lead identity itself, and the velocity range as a reported (not rewarded) term. RQ3's operator map should
 record, per operator, the blind spots of group A. RQ4's writing condition gives Claude group C as a checklist. RQ1
 uses group D as its measurement rules and treats a non-repeating gain as no gain.
+
+## 9. Owner decision, 2026-12-16
+
+Owner, research session: "Use the target card". Decision 1 of section 6 is adopted: AI edit requests are framed with
+the target card of section 3, with the guards of section 8. The 90 gate is unchanged. Decisions 2 (blind listening,
+RQ6) and 3 (when RQ4 runs) are not taken; RQ6 stays out, and RQ4 waits for an owner word on a CLI lane. RQ1-RQ3 start
+from existing data only (Music's step ledger, existing renders), read-only, with no agents while the pacing limit holds.
