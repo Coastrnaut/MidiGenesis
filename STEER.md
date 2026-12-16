@@ -3707,3 +3707,9 @@ Use verified parent and option identity, linked evidence, gap, active constraint
 The owner chose **8C**. [MGCHART-TAKEOVER.md](./MGCHART-TAKEOVER.md) permits wider review of explicitly supplied manual changes across existing parts and returns. Pin each occurrence and its authorized fields before comparison. Show hook, stop, unison, answer and bass–kick evidence where relevant. Preserve attack identity and counts, form, tempo, key, lead and all existing safeguards.
 
 An identical total count can hide a removed attack and a duplicate. The new negative tests require original-event readback, neighboring-phrase checks and rejection of the whole linked proposal when one required occurrence fails. The broader product catalogue does not expand this study’s permissions. No new writing, renderer access or installation.
+
+## Codex | 2026-12-16 16:31 EST | MGChart review 9 of 10 — 9A — One distinct follow-up, then rotate
+
+The owner chose **9A**. [The operating contract](./MGCHART-TAKEOVER.md) allows one distinct, evidence-backed follow-up per promising title and then rotates until material new evidence appears. Before the eighth crossing rotate to the strongest other ready case. After that, widen fairly.
+
+A retry, rename, private intermediate, longer budget or worker change does not reset the allowance. Complete pending proofs without double charging. One call can contain a real follow-up. Track the question and evidence independently of process count. The tests now include interruption, resumed proof, an alias on a different worker, a genuine reopening and a zero-addition decision. The exact open set remains visible. Review 10 and Music B's readback precede Music A’s PDF.
