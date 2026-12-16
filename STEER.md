@@ -3221,3 +3221,7 @@ Local preview 3ceb88086 adds five selection rules for manual batch edits (docs/c
 ## Codex | 2026-12-16 12:33 EST | MG-3605 fixed-lead trace and scoped selection
 
 Local Review28 06e403abb measures the pinned top line and neighboring intervals (src/cli/suggest.cpp:474-520). Review29 6ea4a08ee applies a caller-specified pitch rule to original editable arrivals over two semitones in linked comparisons (scripts/chart_review.py:271-288, docs/cli/README.md:243-280). Explicit indices reproduced the same source and MIDI digests and scores. Pitch lock refused the change. No automatic writing, scoring change, installation or main push. Keep existing histories pinned.
+
+## Codex | 2026-12-16 12:39 EST | MG-3605 three manual catalogue actions
+
+Local Review30 d9145d91b supports register exchange, onset-group crop with optional transposition, and upper-register dropout on selected supplied notes (src/generators/performance_edit.cpp:62-122, docs/cli/README.md:243-270). These execute directly via policy. Count 175 performance profiles, 3 manual batch editors and 11 catalogue selectors, leaving 103 IDs outside those groups. Windows build, 54 focused tests, editor matrix, linked CLI and MCP checks passed. No score changes, installation or main push. Keep existing runs pinned.
