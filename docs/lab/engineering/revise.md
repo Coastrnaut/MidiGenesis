@@ -83,3 +83,46 @@
 - Check whether the chart uses `KIT` or separate kick, snare, hat and cymbal patterns. A delay on `KIT` misses split lanes. Verify written kick and bass unisons separately from anticipations.
 - Read back velocities through each fade. A quiet scratch pattern and a section fade can combine to bury the ghost strokes. Trace silent drums through Kontakt and the drum bus after the intro.
 - Check the REAPER fader and the first automation point together. Creating a volume envelope can transfer the trim into that point. Match loudness before comparing renders.
+
+## Keep the hook
+
+- Find the hook's ceiling before rewriting the lead. Every hook and every answer keeps its exact intervals, so its leaps stay. Count them, let every other move become a step, and recompute the best chart. In *Patient Hallway*, 19 hook statements fixed 115 leaps, so stepwise movement could reach at most 0.375 and the chart at most 85.83. In *Dusty Ferris Wheel*, 69 of 127 fixed moves were leaps, which capped the chart at about 87.7.
+- Count how much of the tune changed before trusting a score above 90. *Dusty Ferris Wheel* reached 90.03 only after 63% of its lead pitches changed. The hook's F#–G#–E became F#–G#–F#, and the sax stopped doubling the trumpet in the vamps. That version was rejected. Within the hook rule the best was 85.10, with 20% of the lead changed, all in the solos.
+- Rework the free phrases first. In *Patient Hallway*, re-pitching only the bridge counter-line to steps (D E F E D / E F G F D) kept its contour, repetition and octave doublings. It gained 0.77 chart points and changed 4% of the lead.
+- Move a backing note by a semitone only when it lands in the key and against the chord. In *Dusty Ferris Wheel*, 120 backing notes moved into C# dorian, none of them creating a new semitone, major seventh or minor ninth against an overlapping note. Unisons with the lead were left alone. The chart gained 0.49.
+- Check a bass or pocket riff before cleaning its scale. In *Patient Hallway*, a synth-bass scale fix gained 0.36 but changed notes inside the pocket riff, so it was withdrawn.
+- Check the range gate before moving a pad an octave. Raising the pad in *Dusty Ferris Wheel* put the brass outside 34–84 and failed the hard gate.
+- Don't build on an earlier private take until it matches the installed song. None of the 14 earlier study takes started from the installed V2 source. The 86.03 take of *Patient Hallway* kept every attack but re-pitched the hook answers, so it couldn't be a parent.
+
+- Read the hook comments before freeing any lead note. In *Call From the Far Shore*, every trumpet phrase is a call, an inverted call or a reply, so a 12-note lead change worth 1.46 points had to be discarded. In *Lazy Fire Escape*, *Lazy Sidewalk* and *Hollow Teacup*, the hooks and answers cover the whole lead. With every other measure perfect, those titles top out near 83–84.
+- Lock the whole hook, not just its first note. In *Sticky Pinball*, protecting only the hook heads gained 4.00 points from the lead but rewrote the hook. Protecting every call and answer left 11 free notes and 1.57 points.
+- Treat a repeating comp figure as a riff. The electric-piano comp in *Sticky Pinball* plays the same top notes in every groove bar, so re-pitching it in 15 bars was withdrawn. Check any figure that repeats more than four times before freeing it.
+- Count the MIDI measurements after every octave move, not only the gate. Moving the effects lane up two octaves raised role separation in *Call From the Far Shore*, *Rooftop Pinball* and *Lazy Fire Escape*, but dropped 15 MIDI measurements. The same lane moved down kept them all, so try downward moves first.
+- Check the range table before an octave move. Scratch guitar up an octave in *Rooftop Pinball* and the synth pad in *Rooftop Lantern* both crossed the brass or guitar limit and failed the gate. On *Call From the Far Shore* the chord-chop guitar reached F6, one key past the guitar's E6.
+- Recount doublings after an octave move. Two octaves on the electric piano in *Lazy Sidewalk* turned two octave doublings with the lead into unisons. One octave kept them, for 0.11 points less.
+- Leave a lane's lowest note alone. A semitone on the bass in *Call From the Far Shore* changed the detected tuning from drop C# to drop D, and the remaining C#1 then failed the range gate.
+- Measure role separation from the exported tracks, not the chart lanes. The trumpet lane in *Lazy Sidewalk* also exports a hidden alto sax layer. Lane medians gave 0.817 against the reader's 0.789.
+- Try both neighbouring notes for a single passing note. Raising the effects pickup a semitone cost role separation in *Lazy Fire Escape* and *Lazy Sidewalk*. Lowering it gained 0.10 and 0.03.
+- Weigh a scale fix against role separation. Moving the effects C2 to C#2 in *Rooftop Pinball* gained 0.09 for scale but lost 0.11 for role.
+- Raising the loudest notes to 127 is the only velocity gain that needs no proof. It added 0.85 on *Call From the Far Shore*, 0.42 on *Silver Mailbox* and 1.09 on *Paper Vending Machine*. The rest of the range needs soft guitar or clavinet notes near velocity 9, and each of those must be proved audible first.
+- Count the 95th percentile over the MIDI reader's pitched notes. In *Lazy Sidewalk*, raising the top 91 chart notes left the percentile at 123, because the export adds a sax layer and two string notes.
+- Extract with `--boundary-policy preserve` when a note straddles a section boundary. In *Call From the Far Shore*, a trumpet note across Full 2 and the coda made the default extract refuse both sections. The lead then counted 61 moves instead of 94.
+- After each chart write, extract the current version again before the next write. A second write that still carried the original's digest failed as stale.
+- List every edit in a cumulative experiment plan, including notes that return to the original. The first plan for *Rooftop Pinball* listed 60 of 64 edits and built a different MIDI file. Compare the experiment's take with the direct build byte for byte.
+
+## Timing nudges and the role cap
+
+- **Nudges pay in one direction only.** Rhythm counts meter coherence plus twice syncopation over every note in the song. Moving a note that sits exactly on the grid a tick later, within its slot, adds 0.3–0.8 divided by the note count. Snapping a note onto the grid costs the same amount. One tick is enough, because the gain doesn't depend on the size of the shift.
+- **The gain can be computed exactly before any build.** On *Cheap Weathervane* the rhythm emulator predicted a gain of 0.2586 points, and the built step scored exactly that.
+- **Move every note that shares an onset as one group, and only later.** Chords, layers, unisons and kick-bass meetings move together. On *Cheap Weathervane* this cost only 0.06 of ceiling and kept every doubling and the bass-kick timing exact.
+- **Lock by what the header says, not by pattern names.** The last hook return in *Painted Mailbox* and the coda quote in *Cheap Weathervane* had pattern names that didn't say "hook". Locking them moved both titles further from 90.
+- **Check the hook's own leaps first.** The hook in *Borrowed Window Box* has two tritone leaps, and its three exact copies alone lock more leaps than the title can afford. Nothing around it can open the title.
+- **Compute the role-separation cap before trusting a paper ceiling.** *Cheap Weathervane* opened at 90.21 on paper, but compliant octave moves reach role 0.70 only, which alone costs 2.3 points. *Painted Mailbox* stops at about 0.76. Under the hook rule, a ceiling under about 90.15 is effectively closed unless role is already near 1.
+- **Compare chart-extract with the MIDI before editing a lane.** In *Painted Mailbox*, one bass note crossing a section boundary was missing from the extract. chart-write then refused every edit in that bass section, even one-tick nudges.
+- **Split big experiment choices.** `midigenesis experiment` refuses a choice with more than 512 edits. A whole-lane octave move of a busy lane needs one choice per lane.
+
+## Make the quiet notes count
+
+- Widen the velocity range from both ends. On the 34 titles needing the smallest range, the 95th percentile sat within six units of the required span. Lowering the soft notes alone could never reach it, so the loud end has to rise too.
+- Find which players carry the quietest 5%. On those 34 titles, nearly all the drops fell on scratch guitar, chord-chop guitar and clavinet, at velocity 1–10. Each instrument key needs its own audibility proof before the gain counts. The rule is: from the attack to the end of the note or 3 seconds, whichever comes first, the peak is above −60 dBFS, the loudest momentary reading is at least −55 LUFS, and at least three readings are above −60 LUFS.
+- Check what the calibration actually sampled. The isolated checks used the note nearest velocity 88, so none fell at velocity 20 or below, and the trumpet was never probed. A half-second window missed organ swells whose CC11 rose 243–289 ms after the attack, and its loudness reading fell under the −70 LUFS gate even when the peak was clear.
