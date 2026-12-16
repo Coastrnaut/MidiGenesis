@@ -20,15 +20,17 @@ The MCP servers `midigenesis_mcp` and `midigenesis_ws_mcp` are described in the 
 
 To review an existing performance, extract the complete section first.
 Use a 1-based section ordinal. Select by lane code or by the exact track
-name. The example assumes a funk chart with a self-contained EP part in
+name or the stable `id:<n>` from that chart. The example assumes a funk chart with a self-contained electric piano part in
 section 1. Use fresh output paths.
 
-    midigenesis chart-extract original.mgchart --dialect funk --lane EP --section 1 --out edit.json
-    midigenesis chart-write edit.json --base original.mgchart --out candidate.mgchart
-    midigenesis_ws studio chart check candidate.mgchart --dialect funk --json
-    midigenesis_ws studio chart analyze candidate.mgchart --dialect funk --weights funk --lead-lane EP --json
-    midigenesis midi-export candidate.mgchart --dialect funk --out candidate.mid
-    midigenesis analyze candidate.mid --weights funk --melody-track "14 Electric piano"
+```text
+midigenesis chart-extract original.mgchart --dialect funk --lane EP --section 1 --out edit.json
+midigenesis chart-write edit.json --base original.mgchart --out candidate.mgchart
+midigenesis_ws studio chart check candidate.mgchart --dialect funk --json
+midigenesis_ws studio chart analyze candidate.mgchart --dialect funk --weights funk --lead-lane EP --json
+midigenesis midi-export candidate.mgchart --dialect funk --out candidate.mid
+midigenesis analyze candidate.mid --weights funk --melody-track "14 Electric piano"
+```
 
 Between extraction and writing, review the saved note records. Keep
 `source_sha256` and `scope_sha256` unchanged. If duration or start changes,

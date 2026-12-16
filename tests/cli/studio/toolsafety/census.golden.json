@@ -788,7 +788,7 @@
    "name": "chart.extract",
    "required_ok": true,
    "roles": [],
-   "schema_sha256": "cebc183cfc10068a51fec830ddf0151e7dc01667523f567dd4866b668d424f73",
+   "schema_sha256": "d663a808e7fa253390b2823292c24c557d2450700873c287b7e4885a78e8cbcd",
    "source": "registry",
    "strict": false,
    "unbounded_numbers": 0,

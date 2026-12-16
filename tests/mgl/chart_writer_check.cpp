@@ -74,6 +74,12 @@ MG_TEST_MAIN_ARGS(chart_writer_check, int argc, char** argv) {
         CHECK_WRITE(read && read.value()["track"].asString() == score.tracks.front().name);
         auto extracted = tools.call("chart.extract", extraction, ctx);
         CHECK_WRITE(extracted && !extracted->isError && extracted->structured.dump() == read.value().dump());
+        auto byId = extraction;
+        byId["track"] = "id:" + std::to_string(score.tracks.front().id);
+        auto resolved = tools.call("chart.extract", byId, ctx);
+        CHECK_WRITE(resolved && !resolved->isError && resolved->structured.dump() == read.value().dump());
+        byId["track"] = "id:0";
+        CHECK_WRITE(!extractChart(byId));
         auto round = read.value()["request"];
         round["source"] = source.value();
         const auto same = writeChart(round);

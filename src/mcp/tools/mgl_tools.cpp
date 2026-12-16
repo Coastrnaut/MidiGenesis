@@ -769,11 +769,12 @@ void registerMglTools(ToolRegistry& r) {
     extract.inputSchema = Json::parse(R"js({"type":"object","additionalProperties":false,
       "required":["dialect","source","section"],"properties":{
       "dialect":{"type":"string","enum":["industrial","funk"],"maxLength":10},
-      "lane":{"type":"string","minLength":1,"maxLength":32},"track":{"type":"string","minLength":1,"maxLength":128},
+      "lane":{"type":"string","minLength":1,"maxLength":32},"track":{"type":"string","minLength":1,"maxLength":128,"description":"Exact track name or id:<n> from this chart"},
       "source":{"type":"string","minLength":1,"maxLength":262144},"source_sha256":{"type":"string","minLength":64,"maxLength":64},
       "section":{"type":"integer","minimum":1,"maximum":262144}}})js").value();
     extract.outputSchema = Json::parse(R"js({"type":"object","required":["request","track","begin_tick","end_tick"],
       "properties":{"section_name":{"type":"string"},"track":{"type":"string"},"ppq":{"type":"integer"},
+      "track_id":{"type":"integer"},
       "begin_tick":{"type":"integer"},"end_tick":{"type":"integer"},"has_take":{"type":"boolean"}}})js").value();
     extract.outputSchema["properties"]["request"] = writer.inputSchema;
     extract.outputSchema["properties"]["context"] = Json::parse(R"js({"type":"object","properties":{

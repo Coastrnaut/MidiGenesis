@@ -87,15 +87,17 @@ Desktop steps follow the official MCP documentation; they have not been observed
 
 Use the read-only `mgl.read` tools with the same original source throughout.
 In this example `original` holds the exact UTF-8 chart text. Each call returns
-the structured tool result.
+the structured tool result. The lane code `EP` selects electric piano.
 
-    input = {source: original, dialect: "funk", lane: "EP", section: 1}
-    part = call("chart.extract", input)
-    request = part.request
-    request.source = original
-    candidate = call("chart.write", request)
-    check = call("chart.check", {source: candidate.source, dialect: "funk"})
-    analysis = call("chart.analyze", {source: candidate.source, dialect: "funk", lead_lane: "EP", weights: "funk"})
+```text
+input = {source: original, dialect: "funk", lane: "EP", section: 1}
+part = call("chart.extract", input)
+request = part.request
+request.source = original
+candidate = call("chart.write", request)
+check = call("chart.check", {source: candidate.source, dialect: "funk"})
+analysis = call("chart.analyze", {source: candidate.source, dialect: "funk", lead_lane: "EP", weights: "funk"})
+```
 
 The `accepts_shape_notes` field of `generator.describe` identifies existing-part
 strategies. Check `enabled` independently. The four fields in `part.request.notes`

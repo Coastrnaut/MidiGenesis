@@ -7,6 +7,7 @@
 #include <map>
 #include <set>
 #include "midigenesis/core/project.h"
+#include "midigenesis/core/lanes.h"
 #include "midigenesis/mgl/chart_check.h"
 #include "midigenesis/mgl/chart_text.h"
 #include "midigenesis/midi/smf.h"
@@ -146,14 +147,6 @@ Result<Json> extractChart(const Json& input) {
     const auto& info = dialectInfo(*dialect);
     if (input.contains("lane") == input.contains("track"))
         return R::fail("chart.extract.lane", "Choose one lane code or one exact track name");
-    std::size_t target = info.lanes.size();
-    for (std::size_t i = 0; i < info.lanes.size(); ++i) {
-        if (input.contains("lane") ? info.lanes[i].code != input["lane"].asString()
-                                   : info.lanes[i].trackName != input["track"].asString()) continue;
-        if (target != info.lanes.size()) return R::fail("chart.extract.ambiguous", "Ambiguous lane");
-        target = i;
-    }
-    if (target == info.lanes.size()) return R::fail("chart.extract.lane", "No such lane in the dialect");
     const auto built = compileChart(source, *dialect);
     if (!built) return built.error();
     const auto& doc = built->doc;
@@ -161,6 +154,16 @@ Result<Json> extractChart(const Json& input) {
     if (si >= doc.sections.size() || !doc.finished || !checkChart(source, *dialect).accepted)
         return R::fail("chart.extract.base", "Check the section, source dialect and END OF SONG");
     const auto score = toComposition(built->song, doc);
+    std::size_t target = 0;
+    if (input.contains("track")) {
+        const auto resolved = findLane(score, input["track"].asString());
+        if (!resolved) return resolved.error();
+        target = resolved.value();
+    } else {
+        const int index = info.laneIndex(input["lane"].asString());
+        if (index < 0) return R::fail("chart.extract.lane", "No such lane in the dialect");
+        target = static_cast<std::size_t>(index);
+    }
     const auto& sec = doc.sections[si];
     int begin = 0;
     for (std::size_t i = 0; i < si; ++i) begin += span(doc.sections[i]);
@@ -179,6 +182,7 @@ Result<Json> extractChart(const Json& input) {
                           {"lane",lane.code},{"notes",std::move(notes)}};
     req["scope_sha256"] = scopeHash(req);
     return Json(JsonObject{{"request",std::move(req)},{"context",std::move(context)},{"section_name",sec.name},{"track",lane.trackName},
+                           {"track_id",static_cast<std::int64_t>(score.tracks[target].id)},
                            {"ppq",480},{"begin_tick",begin},{"end_tick",end},{"has_take",sec.takes.count(lane.code) != 0}});
 }
 
