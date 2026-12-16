@@ -90,6 +90,22 @@ def fixture(d):
               reference_base64=base64.b64encode(mid.read_bytes()).decode(),
               midi_sha256=hashlib.sha256(mid.read_bytes()).hexdigest(),
               edits=[{"bundle":[dict(index=1,section=3,velocity=110,start=1,duration=106)]}])
+    # Check the full bundle limit across independent original scopes. Only
+    # velocities change. A partial attribution run must still retain the scores.
+    large=[]
+    for section in (3,5,8,9):
+        scope=call("chart.extract",source=baseline["source"],dialect="funk",section=section,
+                   lane="GTL",boundary_policy="preserve")
+        for index,note in enumerate(scope["request"]["notes"],1):
+            if len(large)==512: break
+            large.append(dict(lane="GTL",section=section,index=index,
+                              velocity=note["velocity"]+(1 if note["velocity"]<127 else -1)))
+    assert len(large)==512
+    readback=call("chart.review",**dict(args,seconds=7,edits=[{"bundle":large}]))["comparison"]
+    row=readback["results"][0]
+    assert readback["primary_complete"] and row.get("scores",{}).get("midi_tracks")==28,row.get("reason")
+    assert readback["attribution"]["requested"]>=512
+    print("512 distinct original notes across four sections, protected readback OK",flush=True)
     got=call("chart.review",**args)
     assert got["summary"]["selected"]==1 and "path" not in got["summary"]
     part=call("chart.extract",source=baseline["source"],dialect="funk",section=3,lane="BASS",boundary_policy="preserve")

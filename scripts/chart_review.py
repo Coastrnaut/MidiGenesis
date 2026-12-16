@@ -237,8 +237,8 @@ def groups(edit, section, lane):
     if not isinstance(edit, dict) or "bundle" not in edit:
         return [(lane, section, edit)]
     items = edit["bundle"]
-    require(set(edit) == {"bundle"} and isinstance(items, list) and 1 <= len(items) <= 64,
-            "bundle needs 1..64 explicit changes")
+    require(set(edit) == {"bundle"} and isinstance(items, list) and 1 <= len(items) <= 512,
+            "bundle needs 1..512 explicit changes")
     by_section = {}
     for item in items:
         require(isinstance(item, dict) and type(item.get("section")) is int and item["section"] > 0,

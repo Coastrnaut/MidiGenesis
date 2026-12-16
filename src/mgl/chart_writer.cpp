@@ -328,6 +328,11 @@ Result<Json> morphChart(const Json& request) {
         return Json(JsonObject{{"catalog",std::move(rows)},{"policy_editors",policyEditors()}});
     }
     const auto& morph = request["morph"];
+    const bool native = morph.isObject() && morph.contains("input_policy");
+    if (native && (!morph.contains("strategy") || morph.contains("changes") || morph.contains("policy")))
+        return R::fail("chart.morph.input_policy",
+                       "--input-policy (input_policy) requires a strategy without manual changes or an output policy. "
+                       "Use --policy (policy) for standalone rules or manual changes.");
     if (!morph.isObject() || (!morph.contains("strategy") && !morph.contains("changes") && !morph.contains("policy")))
         return R::fail("chart.morph.request", "Specify an existing-part strategy or explicit note changes");
     for (const auto& entry : morph.asObject())
@@ -339,9 +344,6 @@ Result<Json> morphChart(const Json& request) {
     if (request.contains("boundary_policy")) query["boundary_policy"] = request["boundary_policy"];
     auto extracted = extractChart(query);
     if (!extracted) return extracted.error();
-    const bool native = morph.contains("input_policy");
-    if (native && (!morph.contains("strategy") || morph.contains("changes") || morph.contains("policy")))
-        return R::fail("chart.morph.input_policy","Choose a strategy and one input policy without output overrides");
     double strength=1.0;
     if (morph.contains("strength")) {
         strength=morph["strength"].asDouble();

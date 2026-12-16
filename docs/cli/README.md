@@ -162,7 +162,7 @@ retain full precision.
 
 #### Compare linked changes
 
-One array entry can contain a `bundle` of up to 64 manual changes across
+One array entry can contain a `bundle` of up to 512 manual changes across
 sections and lanes. The default `--section` must also have
 editable notes. Indices start at 1 within each section's original
 extraction. Combine fields for the same note in one object.

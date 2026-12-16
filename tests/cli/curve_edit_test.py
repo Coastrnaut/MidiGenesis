@@ -127,6 +127,8 @@ def order_checks(tmp):
     first=original[0]
     rule=dict(silence=[[first["start"],first["start"]+first["duration"]]],transpose=-1)
     args=["chart-morph",src,"--dialect","funk","--lane","BASS","--section","3","--strategy","prime_degrees","--seed","7"]
+    bad=subprocess.run([folder/"midigenesis.exe",*args[:8],"--input-policy",json.dumps(rule)],capture_output=True)
+    assert bad.returncode and b"--policy" in bad.stderr and b"requires a strategy" in bad.stderr,bad.stderr
     before=cli(*args,"--input-policy",json.dumps(rule))
     after=cli(*args,"--policy",json.dumps(dict(rule,scope="selection")))
     assert before["source_sha256"]!=after["source_sha256"]
