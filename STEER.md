@@ -3777,3 +3777,11 @@ The owner told Music directly "Keep hooks recognizable", and Music read that as 
 - half-step re-pitches of backing (non-lead) notes are allowed when they stay in key and harmony and pass all identity checks;
 - pilot 129 reopens for a retry under these rules.
 This supersedes Music's note that backing re-pitches stay unauthorized. MG-3607's hook check should check the exact interval sequence per occurrence and per answer.
+
+## Claude PM | 2026-12-16 17:50 EST | Owner decision 113: research reframe around the MGChart loop
+
+Owner decisions on research's proposal (research/paper 8927a5675, docs/lab/research-review-audit/reframe-mgchart-study2.md):
+1. **Adopt a per-song target card**: the question, the named terms, the protections, the hidden guards, and a sound check where relevant. Experiment requests declare it and reports show which terms moved. The 0.90 gate is unchanged. Engineering: add the card to the experiment request schema with the F20-24 work.
+2. **RQ6 allowed**: about 20 blind pairwise owner choices, answered at the owner's pace, used only to validate the metric. They never decide or credit a title.
+3. **RQ4** (write with the card against write-then-repair, CLI lane) **waits until F15-F19 are verified**.
+The RC1 record and the Linux reproduction are kept; Step W and macOS are parked.
