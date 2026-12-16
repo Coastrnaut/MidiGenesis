@@ -99,6 +99,29 @@ accepts 1–4096 notes inside the section. Overlapping notes of the same pitch,
 stale bases and changes outside the target fail validation. To return to
 the original pattern, remove the override line and check the chart again.
 
+### Compare supplied edits offline
+
+The Windows preview needs Python 3.10 or later. Run the script beside the
+matching Release binaries, or add `--bin-dir DIR`. The input is a JSON array
+of explicit, independent edits to one extracted lane. Each uses one of the
+pitch fields of `chart.write` and optional one-based `note_indices`.
+
+```powershell
+$sha = (Get-FileHash original.mgchart -Algorithm SHA256).Hash
+python -I chart_review.py original.mgchart --sha256 $sha --edits edits.json --lane BASS --section 3 --lead GTL --weights funk --dialect funk --seconds 30
+```
+
+Use `--lead-section N` if the selected lead sounds only in another section.
+The script evaluates at most 256 requests in order, always against the original.
+It checks both scores on the same lead, compares coverage and rejects new
+warnings or a failed MIDI check. Both scores must rise. The larger minimum
+gain wins, then the larger total gain, then the earlier request. These are
+measurement gains, not listening judgments. Read `results` for measured changes.
+The JSON recommendation includes source for review or is null. No input
+is overwritten. An expired budget returns only completed results. Allow
+extra time for process shutdown and printing. Exit 3 means no baseline
+within budget. Exit 2 means invalid input or a failed baseline.
+
 ## Inspect a chart
 
 Run `midigenesis_ws studio chart analyze my.mgchart --dialect funk --weights funk --json`.

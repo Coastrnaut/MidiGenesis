@@ -1,0 +1,81 @@
+"""Run with Python 3.10+ and a directory of MG-3605 Release binaries."""
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import time
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+import chart_review as review
+
+
+def check(value, message):
+    if not value:
+        raise RuntimeError(message)
+
+
+def test_decisions():
+    # Synthetic measurements isolate the decision rule from music quality.
+    base = dict(chart=.5, midi=.6, chart_coverage=.5, midi_coverage=.6, basis=["x", "x"],
+                excluded=[], warnings=0, hard_gate=True, midi_sha256="a")
+    values = {"chart": {"x": .1}, "midi": {"x": .2}}
+
+    def result(**changes):
+        scores = dict(base, chart=.6, midi=.7, midi_sha256="b")
+        scores.update(changes)
+        return review.compare(base, values, scores, values)
+
+    check(result()["status"] == "eligible", "strict dual gain")
+    for change in (dict(midi=.6), dict(chart=.49), dict(chart_coverage=.8), dict(hard_gate=False),
+                   dict(warnings=1), dict(midi_sha256="a"), dict(excluded=["x"])):
+        check(result(**change)["status"] != "eligible", "false positive")
+    a = dict(result(), index=1)
+    b = dict(result(chart=.9, midi=.61), index=2)
+    check(review.rank(a) > review.rank(b), "weaker dimension must matter")
+    check(review.rank(a) > review.rank(dict(a, index=3)), "stable tie")
+
+
+def smoke(folder, seconds):
+    src = ROOT / "tests/fixtures/chart/funk-002.mgchart"
+    data = src.read_bytes()
+    sha = hashlib.sha256(data).hexdigest()
+    with tempfile.TemporaryDirectory() as temp:
+        path = Path(temp) / "edits.json"
+        cmd = [sys.executable, "-I", str(folder / "chart_review.py" if (folder / "chart_review.py").is_file()
+                                      else ROOT / "scripts/chart_review.py"),
+               str(src), "--dialect", "funk", "--weights", "funk", "--section", "3", "--lane", "BASS",
+               "--lead", "GTL", "--bin-dir", str(folder), "--edits", str(path), "--sha256"]
+
+        def run(edits, limit=30, source_hash=sha, code=0):
+            path.write_text(json.dumps(edits), encoding="utf-8")
+            start = time.monotonic()
+            child = subprocess.run(cmd + [source_hash, "--seconds", str(limit)], capture_output=True, timeout=limit+5)
+            elapsed = time.monotonic() - start
+            check(child.returncode == code, child.stderr[:350])
+            check(src.read_bytes() == data, "source changed")
+            check(elapsed < limit + 2, "budget overrun")
+            return json.loads(child.stdout if code != 2 else child.stderr), elapsed
+
+        same = {"transpose": 0}
+        stale, _ = run([same], source_hash="0"*64, code=2)
+        check("stale" in stale["error"], "stale source")
+        result, elapsed = run([same, {"transpose": -48}, {"transpose": 12, "note_indices": [1, 1]},
+                               {"transpose_degrees": 1, "note_indices": [1]}, {"pitch_range": [60, 71], "note_indices": [1]}])
+        check(result["locked_count"] == 2 and result["baseline"]["midi_tracks"] == 28, "routing")
+        check(result["lead_track"] == "10 Scratch guitar" and result["completed"] == 5, "scope")
+        rows = result["results"]
+        check(rows[0]["status"] == "identical MIDI", "identity")
+        check(all(r["status"] == "refused" for r in rows[1:3]), "invalid requests")
+        check(all("scores" in r for r in rows[3:]), "both scores missing")
+        print("5 decisions, both locks, 28 tracks, stale rejection", round(elapsed, 3))
+        partial, elapsed = run([same]*256, limit=seconds)
+        check(partial["timed_out"] and partial["pending"] > 0 and not partial["recommendation"], "timeout")
+        print("budget", seconds, "seconds, wall", round(elapsed, 3), "completed", partial["completed"])
+
+
+if __name__ == "__main__":
+    test_decisions()
+    smoke(Path(sys.argv[1]).resolve(), float(sys.argv[2]) if len(sys.argv) > 2 else 1.5)
