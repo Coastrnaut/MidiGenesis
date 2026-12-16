@@ -99,8 +99,8 @@ receipts.
   with no full-scale samples; `unavailable` for every case under Edge Cases; `fail` otherwise. Each reason is listed.
 - **FR-006**: The rule values are the decision 110 defaults and change only through a rule file; every receipt records
   the rule used.
-- **FR-007**: `studio audibility receipt` writes one receipt per distinct result at `receipts/<cell id>/<sha256 of the
-  receipt body without created_utc>.json`, never overwriting a file. A receipt holds schema and schema_version 1, the
+- **FR-007**: `studio audibility receipt` writes one receipt per distinct result at `receipts/<first 16 hex digits of the cell id>/<sha256
+  of the receipt body without created_utc>.json`, never overwriting a file. A receipt holds schema and schema_version 1, the
   cell, the setup identity, the source (`wav` or `recorded`), the WAV sha256, render facts, window, levels, the optional
   repeat noise floor (renders, peak spread, loudness spread), the rule, the verdict, reasons and scope. Readers ignore
   unknown fields, so later checks can add fields under a new schema version.

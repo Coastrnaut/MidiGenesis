@@ -28,7 +28,7 @@ rendered_after_attack_s, preroll_peak_dbfs?, momentary_lufs (array or null), rai
 reaper_version}, measured_from (wav|recorded), wav_sha256, render, window {from: attack, length_s, gate_s, cap_s},
 levels {peak_dbfs, silent, preroll_peak_dbfs, rail_samples, rendered_after_attack_s, momentary_lufs, max_momentary_lufs,
 frames_above}, repeat {n, peak_spread_db, momentary_max_spread_db} | null, rule, verdict, reasons, scope, created_utc`.
-Stored at `receipts/<cell_id>/<sha256 of the body without created_utc>.json`; never overwritten. Readers ignore unknown
+Stored at `receipts/<first 16 hex digits of cell_id>/<sha256 of the body without created_utc>.json`; never overwritten. Readers ignore unknown
 fields (later stages add fields under a new schema_version).
 
 ## Commands

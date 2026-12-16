@@ -228,11 +228,13 @@ struct Written {
     bool created = false;
 };
 
-// One receipt file per distinct body: <receipts>/<cell id>/<content sha>.json; an existing file is never replaced.
+// One receipt file per distinct body: <receipts>/<first 16 hex digits of the cell id>/<content sha>.json (the short
+// folder keeps paths under the Windows limit); an existing file is never replaced.
 Result<Written> storeReceipt(const fs::path& receipts, const au::Receipt& r, const std::string& createdUtc, bool dryRun) {
-    const fs::path file = receipts / r.body["cell_id"].asString() / (r.contentSha + ".json");
+    const std::string folder = r.body["cell_id"].asString().substr(0, 16);
+    const fs::path file = receipts / folder / (r.contentSha + ".json");
     std::error_code ec;
-    Written w{pathToGenericUtf8(fs::path(r.body["cell_id"].asString()) / (r.contentSha + ".json")), false};
+    Written w{folder + "/" + r.contentSha + ".json", false};
     if (fs::exists(file, ec) || dryRun) return w;
     Json body = r.body;
     body["created_utc"] = createdUtc;
@@ -404,7 +406,7 @@ void indexReceipts(const fs::path& dir, std::map<std::string, std::vector<Indexe
             Json body = j.value();
             body.mutObject().erase("created_utc");
             if (sha256Hex(body.dump()) != pathToUtf8(f.path().stem()) || body["schema"].asString() != au::kReceiptSchema ||
-                body["cell_id"].asString() != pathToUtf8(cdir.path().filename()) || sha256Hex(body["cell"].dump()) != body["cell_id"].asString()) {
+                body["cell_id"].asString().substr(0, 16) != pathToUtf8(cdir.path().filename()) || sha256Hex(body["cell"].dump()) != body["cell_id"].asString()) {
                 ++invalid;
                 continue;
             }
