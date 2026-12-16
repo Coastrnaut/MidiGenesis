@@ -33,6 +33,12 @@ def test_decisions():
         {"melody.stepwise_ratio": {"weight": 1}, "rhythm.syncopation": {"weight": 1, "target": .3},
          "missing": {"weight": 2}})
     check(ceiling["chart"]["upper_bound"] == .75 and ceiling["midi"]["excluded"] == ["missing"], "weight math")
+    test_metrics = {"rhythm.meter_coherence": .5, "rhythm.syncopation": .5, "expression.velocity_range": .5}
+    rhythm = review.bounds({"chart": .5, "midi": .5, "chart_coverage": 1, "midi_coverage": 1},
+                           {"chart": test_metrics, "midi": test_metrics},
+                           {k: {"weight": 2 if k == "rhythm.syncopation" else 1} for k in test_metrics})["chart"]
+    check(abs(rhythm["upper_bound"] - (1.8 + 126/127)/4) < 1e-10, "shared onsets")
+    check(rhythm["independent_upper_bound"] == 1, "independent bound")
     check(result()["status"] == "eligible", "strict dual gain")
     for change in (dict(midi=.6), dict(chart=.49), dict(chart_coverage=.8), dict(hard_gate=False),
                    dict(warnings=1), dict(midi_sha256="a"), dict(excluded=["x"])):
@@ -160,6 +166,12 @@ def smoke(folder, seconds):
             upper = ab["scores"]["bounds"][key]
             check(ab["scores"][key] <= upper["upper_bound"] <= 1, "optimistic ceiling")
         check(all(v > 0 for v in bundled["seconds"].values()), "time split")
+        group = {"bundle": [dict(a, group="linked"), dict(b, group="linked"), dict(a, index=2)]}
+        grouped, _ = run([group])
+        removed = grouped["results"][0]["remove_group"]
+        check([o["by"] for o in removed] == ["section", "group"], "grouping modes")
+        check(removed[0]["scores"]["chart"] == single_b["scores"]["chart"], "section omission")
+        check("gain_with_change" in removed[1] and grouped["attribution"]["completed"] == 5, "group omission")
         print("bundle A/B/AB, omission and patch checks passed", bundled["outcomes"])
         partial, elapsed = run((strategies + [same])*min(32, 256//(len(strategies)+1)), limit=seconds)
         check(partial["timed_out"] and partial["pending"] > 0, "timeout")

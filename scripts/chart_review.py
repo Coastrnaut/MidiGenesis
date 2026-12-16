@@ -176,7 +176,18 @@ def bounds(scores, metrics, terms):
                              contribution=fit * weight / denominator, gap=(1 - fit) * weight / denominator))
         require(math.isclose(sum(r["contribution"] for r in rows), scores[side], abs_tol=1e-9),
                 "cannot reproduce " + side + " composite")
-        result[side] = dict(upper_bound=1 - sum(r["gap"] for r in rows if r["fixed"]),
+        independent = 1 - sum(r["gap"] for r in rows if r["fixed"])
+        # analysis.cpp:379-391 uses the same onsets for both means. Each onset
+        # is either on a beat (weakness <= .25) or off one (weakness <= .9).
+        free = {r["metric"]: r["weight"] for r in rows if not r["fixed"] and r["target"] is None}
+        beat = free.get("rhythm.meter_coherence", 0)
+        sync = free.get("rhythm.syncopation", 0)
+        rhythm_gap = beat + sync - max(beat + .25 * sync, .9 * sync)
+        velocity_gap = free.get("expression.velocity_range", 0) / 127
+        joint = independent - rhythm_gap - velocity_gap
+        require(joint >= scores[side] - 1e-9, "joint bound below measured score")
+        result[side] = dict(upper_bound=joint, independent_upper_bound=independent, joint_upper_bound=joint,
+                            constraint_gaps=dict(shared_onsets=rhythm_gap, velocity_span=velocity_gap),
                             excluded=sorted(set(terms) - set(weights)),
                             bottlenecks=sorted(rows, key=lambda r: -r["gap"]))
     return result
@@ -192,8 +203,10 @@ def groups(edit, section):
     for item in items:
         require(isinstance(item, dict) and type(item.get("section")) is int and item["section"] > 0,
                 "each change needs a positive section number")
+        if "group" in item:
+            require(isinstance(item["group"], str) and 0 < len(item["group"]) <= 64, "invalid group ID")
         changes = by_section.setdefault(item["section"], [])
-        changes.append({k: v for k, v in item.items() if k != "section"})
+        changes.append({k: v for k, v in item.items() if k not in ("section", "group")})
     return [(s, {"morph": {"changes": changes}}) for s, changes in sorted(by_section.items())]
 
 
@@ -220,6 +233,19 @@ def evaluate(runner, base, part, edit, lead, track, baseline, reference, profile
     row.update(source_sha256=digest(data), changes=len(added), sections=[c["section"] for c in changes])
     runner.remaining()
     return row, data, changes
+
+
+def omissions(items):
+    trials = [dict(omitted=i+1, indices=[i+1]) for i in range(len(items))]
+    for field in ("section", "group"):
+        subsets = {}
+        for i, item in enumerate(items, 1):
+            if field in item:
+                subsets.setdefault(item[field], []).append(i)
+        for name, indices in subsets.items():
+            if 1 < len(indices) < len(items):
+                trials.append(dict(by=field, label=name, indices=indices))
+    return trials
 
 
 def run_rows(runner, report, edits, args, base, part, track, baseline, reference, profile):
@@ -254,10 +280,10 @@ def run_rows(runner, report, edits, args, base, part, track, baseline, reference
             continue
         items = row["edit"]["bundle"]
         row["remove_one"] = []
-        for index in range(len(items)):
+        row["remove_group"] = []
+        for omitted in omissions(items):
             runner.remaining()
-            remaining = items[:index] + items[index+1:]
-            omitted = dict(omitted=index+1)
+            remaining = [x for i, x in enumerate(items, 1) if i not in omitted["indices"]]
             try:
                 trial = measure({"bundle": remaining})[0] if remaining else {"scores": baseline, "status": "baseline"}
                 other = trial["scores"]
@@ -267,7 +293,7 @@ def run_rows(runner, report, edits, args, base, part, track, baseline, reference
                     omitted["gain_with_change"] = {k: row["scores"][k] - other[k] for k in ("chart", "midi")}
             except (OSError, KeyError, IndexError, TypeError, ValueError, RuntimeError) as error:
                 omitted.update(status="unavailable", reason=str(error))
-            row["remove_one"].append(omitted)
+            row["remove_group" if "by" in omitted else "remove_one"].append(omitted)
         # Two-edit interaction: score(AB) - score(A) - score(B) + score(original).
         if len(items) == 2 and all("gain_with_change" in o for o in row["remove_one"]):
             row["interaction"] = {key: row["scores"][key] + baseline[key] -
@@ -396,7 +422,7 @@ def review(args):
                   budget_seconds=args.seconds, requested=len(edits), results=[], ranking=[],
                   timed_out=False, recommendation=None, decision="retain original")
     report["bound_assumptions"] = ("Hold measured melody terms, arrangement.role_separation and coverage fixed. "
-                                   "Allow all other known weighted terms their individual optimum. "
+                                   "Independent maximizes remaining terms separately. Joint also limits shared onset metrics and velocity span. "
                                    "This upper bound need not be attainable.")
     report.update(patch_profile=profile, tie_tolerance=args.tie_tolerance,
                   warning="Patch audibility unverified. Key filters cannot verify the loaded instrument or mix.")
@@ -441,8 +467,8 @@ def review(args):
     report["outcomes"] = {key: sum(r["outcome"] == key for r in rows)
                           for key in ("scored", "refused", "duplicate", "failed")}
     report["outcomes"]["pending"] = report["pending"]
-    planned = sum(len(r["edit"].get("bundle", [])) for r in rows if "scores" in r)
-    done = sum(len(r.get("remove_one", [])) for r in rows)
+    planned = sum(len(omissions(r["edit"].get("bundle", []))) for r in rows if "scores" in r)
+    done = sum(len(r.get("remove_one", [])) + len(r.get("remove_group", [])) for r in rows)
     report["attribution"] = dict(requested=planned, completed=done, pending=planned-done)
     report["seconds"] = {key: round(v, 6) for key, v in runner.times.items()}
     report["seconds"]["other"] = max(0, report["elapsed_seconds"] - sum(runner.times.values()))

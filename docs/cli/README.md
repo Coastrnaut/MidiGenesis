@@ -176,13 +176,17 @@ lose. After the primary comparisons, it spends remaining time on
 `remove_one` trials. These cannot win. Positive `gain_with_change` means
 the complete bundle scored higher than the version missing that change.
 For pairs, `interaction` is the joint gain minus both individual gains.
-Missing comparisons stay pending if time runs out.
+Missing comparisons stay pending if time runs out. For a proper subset of
+two or more edits, `remove_group` also removes a whole section or edits
+sharing a supplied `group` string. Each result names its original indices.
 
 The MIDI analyser's optional `--weight-details` supplies the actual weights
 and targets. Read `bounds.chart` and `bounds.midi` under each score summary.
 Both keep the observed melody terms, role separation and coverage fixed.
 They let every other measured term reach its individual optimum. The
-result is an optimistic ceiling. The `bottlenecks` list ranks weighted
+result is `independent_upper_bound`. The tighter `joint_upper_bound`
+(also `upper_bound`) respects the shared beat and syncopation observations
+and the largest possible velocity spread of 126/127. Both remain optimistic. The `bottlenecks` list ranks weighted
 gaps and marks fixed terms. Unknown metrics carry no weight. A mismatch
 between the reconstructed score and the analyser stops that comparison.
 
