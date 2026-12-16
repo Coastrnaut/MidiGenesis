@@ -97,6 +97,17 @@
 //            verify pass recomputes every sha256 and checks every column against out/ (<out>/keep-copy.json; exit 4 when
 //            it fails). No key material, no transcripts.
 //   bench --mock yes              scripted adapter (tests only): every cell is marked mock and is never a result.
+// MG-1134 (fullsong records and resume; contract specs/1134-mg-1134-fullsong-records-resume/contracts/): a fullsong
+// --checkpoint file starts with one settings line (every option that changes a request or a limit); a rerun with other
+// settings is refused (exit 2: real.checkpoint_settings_mismatch, _missing, _invalid). result.json gains cell_id,
+// generation, final, window_outcomes and records; the song goes to the songs index; <out>/records/ holds the raw window
+// records and one lineage record per note, <out>/tool-results.jsonl one row per tool call, <out>/usage.tsv one row per
+// Claude request. --pause-file PATH (needs --checkpoint, API backend): when the file exists no further window starts
+// (real.paused, exit 3). A paid run needs --checkpoint; a request whose dispatch lines are not on disk is never sent and
+// a record that cannot be written ends the run (real.record_write, exit 3). --kill-send N --kill-ms M: test-only planted
+// stop (needs --mock yes and --checkpoint).
+//   fullsong-summary --cells FILE --out FILE [--songs-root DIR]: one row per planned cell (unrun ones too), file checks
+//            and rates per route; sends nothing (exit 0, 2 bad list, 4 output not written, 5 a file check failed).
 // Exit codes: 0 done, 2 usage, 3 refused/blocked (see output), 4 tool error, 99 deliberate kill.
 #include <QCoreApplication>
 #include <QCryptographicHash>
@@ -168,6 +179,7 @@
 #include "midigenesis/qt/local_detect.h"
 #include "midigenesis/analysis/calibration.h"
 #include "midigenesis/analysis/metric_registry.h"
+#include "midigenesis/mgl/song_flags.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/ai/toolloop.h"
@@ -183,6 +195,7 @@
 #include "midigenesis/evolution/comparative_benchmark.h"
 #include "midigenesis/mcp/role_tools.h"
 #include "midigenesis/orchestration/full_song_workflow.h"
+#include "midigenesis/orchestration/fullsong_records.h"
 #include "midigenesis/orchestration/result_ingestion.h"
 #include "midigenesis/qt/consent.h"
 #include "midigenesis/qt/credentials.h"
@@ -242,7 +255,17 @@ Json runCapabilityFingerprints() {
     for (const auto& a : g_runAudits.audits) audits.push_back(a.get());
     return ai::capabilityFingerprintsJson(audits);
 }
+// MG-1134 FR-019/FR-020: the files of this run that could not be written (names only). Once one is listed no further
+// request is sent, and the command exits 3 (real.record_write).
+struct RecordFailures {
+    std::mutex m;
+    std::vector<std::string> files;
+} g_recordFailures;
 void resetSpy() {
+    {
+        std::lock_guard<std::mutex> lk(g_recordFailures.m);
+        g_recordFailures.files.clear();
+    }
     {
         std::lock_guard<std::mutex> lk(g_runAudits.m);
         g_runAudits.audits.clear();
@@ -306,32 +329,110 @@ using mgrv::kOpeningSeedSource;
 
 struct Price {
     double in = 0, out = 0, cacheWrite = 0, cacheRead = 0;  // USD per million tokens
+    std::int64_t maxPromptTokens = 0;                       // the price holds up to this prompt size; 0 = any size
 };
 // Official Anthropic model prices (kPriceSource). Only models whose price was confirmed there.
 std::optional<Price> claudePrice(const std::string& model) {
     if (model == "claude-opus-5-5") return Price{4.0, 20.0, 5.0, 0.20};
     if (model == "claude-sonnet-5-5") return Price{2.0, 10.0, 2.50, 0.10};
-    if (model == "claude-haiku-5-5") return Price{0.10, 0.50, 0.125, 0.01};  // prompts up to 100,000 tokens
+    if (model == "claude-haiku-5-5") return Price{0.10, 0.50, 0.125, 0.01, 100000};
     return std::nullopt;
 }
 
 std::string nowUtc() { return QDateTime::currentDateTimeUtc().toString(Qt::ISODateWithMs).toStdString(); }
 
-void appendLine(const QString& path, const Json& j) {
-    if (path.isEmpty()) return;
-    QFile f(path);
-    if (!f.open(QIODevice::Append | QIODevice::Text)) return;
-    const std::string s = j.dump() + "\n";
-    f.write(s.data(), static_cast<qint64>(s.size()));
-    f.flush();
-    f.close();
+// ---------------- records on disk (MG-1134 FR-019, FR-020) ----------------
+// A failed write is never silent: the file is named at once, no further request is sent and the command exits 3.
+void noteRecordFailure(const QString& path, const std::string& what) {
+    const std::string name = QFileInfo(path).fileName().toStdString();
+    std::fprintf(stderr, "real.record_write: %s: %s\n", name.c_str(), what.c_str());
+    std::lock_guard<std::mutex> lk(g_recordFailures.m);
+    if (std::find(g_recordFailures.files.begin(), g_recordFailures.files.end(), name) == g_recordFailures.files.end()) g_recordFailures.files.push_back(name);
+}
+bool recordFailed() {
+    std::lock_guard<std::mutex> lk(g_recordFailures.m);
+    return !g_recordFailures.files.empty();
+}
+// The names of the files that could not be written, "" when every write succeeded.
+std::string failedRecordFiles() {
+    std::lock_guard<std::mutex> lk(g_recordFailures.m);
+    std::string names;
+    for (const auto& n : g_recordFailures.files) names += (names.empty() ? "" : ", ") + n;
+    return names;
+}
+// MG-1134 FR-032: what the person can do next.
+constexpr const char* kRecordNextStep = "free disk space or make the file writable, then repeat the same command with the same checkpoint";
+// The refusal of a request when a record is missing on disk.
+ai::ProviderFailure recordRefusal() {
+    return ai::makeFailure(ai::FailureKind::LimitExceeded, "real.record_write",
+                           "these records could not be written: " + failedRecordFiles() + "; this request was not sent; " + kRecordNextStep);
+}
+// A refusal whose message also goes to the screen (the run's records keep only the code).
+ai::ProviderFailure shownRefusal(const char* code, const std::string& message) {
+    std::fprintf(stderr, "%s: %s\n", code, message.c_str());
+    return ai::makeFailure(ai::FailureKind::LimitExceeded, code, message);
+}
+constexpr const char* kUncertainNextStep = "it stays without an answer; asking again needs a new checkpoint and costs again";
+
+// Tests only (testing::plantRecordFault): the next write to a file whose name contains `file`, of a line with this
+// event ("" = any write), fails through the switch of the durable append. It fires once.
+struct PlantedRecordFault {
+    std::mutex m;
+    QString file;
+    std::string event;
+    platform::AppendFault fault = platform::AppendFault::None;
+} g_plantedRecordFault;
+platform::AppendFault takePlantedFault(const QString& path, const std::string& event) {
+    auto& p = g_plantedRecordFault;
+    std::lock_guard<std::mutex> lk(p.m);
+    if (p.fault == platform::AppendFault::None || !QFileInfo(path).fileName().contains(p.file) || (!p.event.empty() && p.event != event))
+        return platform::AppendFault::None;
+    return std::exchange(p.fault, platform::AppendFault::None);
 }
 
+// Appends whole lines, written through to the disk. They start on a new line also when the last line of the file was
+// cut off, so that a cut-off line never swallows the next one.
+[[nodiscard]] Status appendRecord(const QString& path, const std::string& lines, const std::string& event) {
+    std::string bytes;
+    if (QFile last(path); last.open(QIODevice::ReadOnly) && last.size() > 0 && last.seek(last.size() - 1) && last.read(1) != "\n") bytes = "\n";
+    platform::AppendOptions options;
+    options.failAt = takePlantedFault(path, event);
+    return platform::appendDurable(std::filesystem::path(path.toStdWString()), bytes + lines, options);
+}
+
+// One JSON line of a record file. The caller handles a failure; recordLine() does so for every line that is not a
+// condition of a send. An empty path means the run keeps no such file.
+[[nodiscard]] Status appendLine(const QString& path, const Json& j) {
+    if (path.isEmpty()) return okStatus();
+#ifdef Q_OS_WIN
+    const char* end = "\r\n";  // as before: these files are text files of the platform
+#else
+    const char* end = "\n";
+#endif
+    return appendRecord(path, j.dump() + end, j["event"].asString());
+}
+bool recordLine(const QString& path, const Json& j) {
+    const Status s = appendLine(path, j);
+    if (!s.ok()) noteRecordFailure(path, "a line could not be written (" + s.error().code + ")");
+    return s.ok();
+}
+
+// Writes a whole file and checks the write, the flush and the close. A failure is noted (exit 3) and leaves no new
+// half-written file.
 bool writeFile(const QString& path, const std::string& text) {
+    const platform::AppendFault planted = takePlantedFault(path, std::string());
+    const bool existed = QFileInfo::exists(path);
     QFile f(path);
-    if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate)) return false;
-    f.write(text.data(), static_cast<qint64>(text.size()));
-    return true;
+    if (planted != platform::AppendFault::Open && f.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+        const qint64 size = static_cast<qint64>(planted == platform::AppendFault::None ? text.size() : text.size() / 2);
+        bool ok = f.write(text.data(), size) == size && f.flush() && planted == platform::AppendFault::None;
+        f.close();
+        ok = ok && f.error() == QFileDevice::NoError;
+        if (ok) return true;
+        if (!existed) f.remove();
+    }
+    noteRecordFailure(path, "the file could not be written");
+    return false;
 }
 
 // Durable spend total: dispatched requests are charged their worst case until a result line with the actual cost exists.
@@ -473,6 +574,9 @@ struct WireState {
     std::optional<std::int64_t> songCapMicros;
     std::int64_t chargedMicrosThisRun = 0;
     bool creditGate = false;
+    // MG-1134 FR-014 (fullsong on the Claude API only): one usage.tsv row per dispatched request.
+    std::filesystem::path usageFile;
+    std::string usageLane;
 };
 // MG-1127: the ring credit gate of the fullsong lanes (owner lane rule, deviations items 43/48: "inside the 800 USD on
 // keys 2-5 under the credit gate"); fixed, never an option (raising it needs an owner amendment).
@@ -563,8 +667,7 @@ bool seedOpeningBalance(const QString& path) {
     e["date"] = nowUtc().substr(0, 10);
     e["note"] = std::string("the full Round 5 cap counted as spent until the owner records a measured figure (append a new entry, never edit this one)");
     QDir().mkpath(QFileInfo(path).absolutePath());
-    appendLine(path, e);
-    return QFileInfo::exists(path);
+    return recordLine(path, e);
 }
 
 // The key ring of this run: the ledger, the opening balance (seeded when missing) and a session whose notices go to
@@ -596,7 +699,13 @@ bool ensureRing(std::string& error) {
     }
     const std::string path = g_share.ledgerPath.toStdString();
     g_ring = std::make_shared<ai::KeyRingSession>(
-        l.value(), [path](const ai::KeyRingLedger& x) { return ai::saveKeyRingLedger(path, x); }, ai::KeyRingSession::JournalSink{},
+        l.value(),
+        [path](const ai::KeyRingLedger& x) {
+            auto s = ai::saveKeyRingLedger(path, x);
+            if (!s.ok()) noteRecordFailure(QString::fromStdString(path), "the key ring could not be written (" + s.error().code + ")");
+            return s;
+        },
+        ai::KeyRingSession::JournalSink{},
         [](const ai::KeyRingNotice& n) {
             std::printf("real_validation: key ring %s: %s\n", n.kind.c_str(), n.text.c_str());
             std::fflush(stdout);
@@ -606,7 +715,7 @@ bool ensureRing(std::string& error) {
                 j["kind"] = n.kind;
                 j["text"] = n.text;
                 j["utc"] = nowUtc();
-                appendLine(w->wireLog, j);
+                recordLine(w->wireLog, j);
             }
         });
     if (g_profile) g_ring->setHardStop(g_profile->endUtc, g_profile->endUtc + " (budget profile " + g_profile->profileId + ")");
@@ -639,7 +748,8 @@ ai::BudgetJournal* cachedJournal(const std::filesystem::path& path) {
     auto it = g_journals.find(path.wstring());
     return it == g_journals.end() ? nullptr : &it->second;
 }
-JournalTicket journalReserve(const QString& spendFile, std::int64_t worstMicros, std::int64_t capMicros, const std::string& model) {
+// `request` is the id of the spend file's dispatch line.
+JournalTicket journalReserve(const QString& spendFile, std::int64_t worstMicros, std::int64_t capMicros, const std::string& model, const std::string& request) {
     JournalTicket t;
     if (spendFile.isEmpty()) return t;  // no spend file, nothing to journal (behaviour unchanged)
     std::filesystem::path path(spendFile.toStdWString());
@@ -664,7 +774,7 @@ JournalTicket journalReserve(const QString& spendFile, std::int64_t worstMicros,
     ai::PriceStamp stamp;
     stamp.tableDate = "2026-12-01";
     stamp.tableSha256 = sha256Hex(std::string(kPriceSource) + " " + model);
-    auto r = journal->reserveAndDispatch("share", worstMicros, stamp, capMicros);
+    auto r = journal->reserveAndDispatch("share", worstMicros, stamp, capMicros, request);
     if (!r) {
         t.code = r.error().code == "journal.over_pot" ? "budget.over_share" : r.error().code == "journal.over_global" ? "budget.over_combined" : r.error().code;
         t.why = r.error().message + "; nothing was sent";
@@ -682,16 +792,218 @@ void journalSettle(const QString& spendFile, const std::string& id, const ai::St
     std::optional<ai::BudgetJournal> opened;
     if (!journal) {
         auto j = ai::BudgetJournal::open(path);
-        if (!j) return;  // the run's records stay; the open request stays held at its worst case (the safe direction)
+        if (!j) {  // the run's records stay; the open request stays held at its worst case (the safe direction)
+            noteRecordFailure(QString::fromStdWString(path.wstring()), "the settlement could not be written (" + j.error().code + ")");
+            return;
+        }
         opened.emplace(std::move(j).take());
         journal = &*opened;
     }
-    ai::SettleOutcome o = ai::SettleOutcome::Charged;
-    if (!r.ok && ai::failedBeforeSending(r.failure)) o = ai::SettleOutcome::NotSent;
-    else if (!r.ok && r.failure.kind == ai::FailureKind::RateLimited) o = ai::SettleOutcome::RateLimited;  // never a spend refusal
-    else if (!r.ok && r.failure.kind == ai::FailureKind::SpendLimit) o = ai::SettleOutcome::SpendRefused;
-    else if (!r.usage.reported) o = ai::SettleOutcome::Uncertain;  // sent without a known cost: held at its worst case
-    (void)journal->settle(id, o, o == ai::SettleOutcome::Charged ? chargedMicros : 0);
+    ai::SettleOutcome o;
+    const bool httpError = !r.ok && r.failure.httpStatus >= 400;  // refused before any answer (FR-026)
+    if (r.usage.reported) o = ai::SettleOutcome::Charged;         // a reported use is charged, whatever the failure
+    else if (!r.ok && ai::failedBeforeSending(r.failure)) o = ai::SettleOutcome::NotSent;
+    else if (httpError && r.failure.kind == ai::FailureKind::RateLimited) o = ai::SettleOutcome::RateLimited;  // never a spend refusal
+    else if (httpError && r.failure.kind == ai::FailureKind::SpendLimit) o = ai::SettleOutcome::SpendRefused;
+    else o = ai::SettleOutcome::Uncertain;  // sent without a known cost: held at its worst case
+    if (const auto s = journal->settle(id, o, o == ai::SettleOutcome::Charged ? chargedMicros : 0); !s.ok())  // MG-1134 FR-020
+        noteRecordFailure(QString::fromStdWString(path.wstring()), "the settlement could not be written (" + s.error().code + ")");
+}
+
+// MG-1134 FR-014: rows of usage.tsv, with the header in a new file. A failed write is noted.
+bool appendUsageRows(const std::filesystem::path& file, const std::string& rows) {
+    const QString path = QString::fromStdWString(file.wstring());
+    const QFileInfo info(path);
+    const bool fresh = !info.exists() || info.size() == 0;
+    const Status s = appendRecord(path, (fresh ? std::string(orch::kUsageHeader) + "\n" : std::string()) + rows, std::string());
+    if (s.ok()) return true;
+    noteRecordFailure(path, "a row could not be written (" + s.error().code + ")");
+    if (fresh) QFile::remove(path);  // never a cut-off header: the next run writes the rows from the request log
+    return false;
+}
+
+// MG-1134 FR-021: the spend file and its budget journal hold the same requests; at the start of a paid run they are
+// compared request by request (micro-USD). The journal names a request as the spend file does; lines from before that are
+// compared as one sum, "unlinked". A missing spend file counts as 0, so the caps never start again from 0. The journal is
+// read from a copy: reading one with a cut-off line writes a note beside it, and this check changes nothing.
+constexpr const char* kUnlinked = "unlinked";
+struct SpendDifference {
+    std::string request;
+    std::int64_t spendFile = 0, journal = 0;
+    bool dispatched = false;  // the spend file has a dispatch line for it
+};
+struct SpendComparison {
+    std::int64_t spendFile = 0, journal = 0;
+    std::string error;
+    std::vector<SpendDifference> differences;
+    bool agree() const { return error.empty() && differences.empty(); }
+};
+// The caller holds the spend lock.
+SpendComparison compareSpendRecords(const QString& spendFile) {
+    struct Booked {
+        std::int64_t micros = 0;  // the worst case until a result line
+        bool answered = false, refused = false;
+    };
+    SpendComparison c;
+    std::map<std::string, Booked> booked;
+    QFile f(spendFile);
+    if (f.open(QIODevice::ReadOnly)) {
+        while (!f.atEnd()) {
+            const auto j = Json::parse(f.readLine().trimmed().toStdString());
+            if (!j.ok() || !j.value().isObject()) continue;
+            const Json& line = j.value();
+            const std::string id = line["id"].asString();
+            if (line["event"].asString() == "dispatch") {
+                booked[id] = Booked{worstMicrosOf(line["worst_usd"].asDouble()), false, false};
+            } else if (const auto it = booked.find(id); line["event"].asString() == "result" && it != booked.end()) {
+                const std::string kind = line["failure_kind"].asString();
+                it->second = Booked{usdMicros(line["charged_usd"].asDouble()), true,
+                                    kind == ai::failureKindName(ai::FailureKind::RateLimited) || kind == ai::failureKindName(ai::FailureKind::SpendLimit)};
+            }
+        }
+    } else if (f.exists()) {
+        c.error = "the spend file could not be read";
+        return c;
+    }
+    QTemporaryDir copy;
+    const QString file = copy.filePath("copy.journal");
+    if (!copy.isValid() || !QFile::copy(spendFile + ".journal", file)) {
+        c.error = "the budget journal could not be read";
+        return c;
+    }
+    auto journal = ai::BudgetJournal::open(std::filesystem::path(file.toStdWString()));
+    const auto totals = journal.ok() ? journal.value().readOut() : Result<ai::JournalReadOut>(journal.error());
+    if (!totals.ok()) {
+        c.error = "the budget journal could not be read (" + totals.error().code + ")";
+        return c;
+    }
+    c.journal = totals.value().global.settled + totals.value().global.held + totals.value().global.reserved;
+    SpendDifference rest{kUnlinked, 0, c.journal, true};
+    for (const auto& [request, entry] : totals.value().requests) {
+        rest.journal -= entry.micros;
+        SpendDifference d{request, 0, entry.micros, false};
+        if (const auto it = booked.find(request); it != booked.end()) {
+            d.spendFile = it->second.micros;
+            d.dispatched = true;
+            booked.erase(it);
+        }
+        c.spendFile += d.spendFile;
+        // The spend file books a request refused for its rate or its credit at its worst case, the journal at 0.
+        const bool refusal = entry.refused && d.journal == 0;
+        if (!refusal && std::abs(d.spendFile - d.journal) > 1) c.differences.push_back(d);
+    }
+    std::int64_t answered = 0, refused = 0;
+    for (const auto& [id, b] : booked) {
+        rest.spendFile += b.micros;
+        answered += b.answered ? 1 : 0;  // one micro-USD of rounding each
+        refused += b.refused ? b.micros : 0;
+    }
+    c.spendFile += rest.spendFile;
+    if (rest.journal > rest.spendFile + answered || rest.journal < rest.spendFile - refused - answered) c.differences.push_back(rest);
+    return c;
+}
+std::string microsText(std::int64_t micros) { return usd6(static_cast<double>(micros) / 1e6) + " USD"; }
+// 0 = they agree, or there is no journal yet (a new one starts from the spend file's sum); 3 = refused.
+int spendRecordsGate() {
+    const QString& spend = g_share.spendFile;
+    if (spend.isEmpty() || !QFileInfo::exists(spend + ".journal")) return 0;
+    // Names the global directly: AppleClang refuses capturing `spend` (a reference bound to a global needs no capture,
+    // -Wunused-lambda-capture), while other compilers may need it captured (MAC-R8-015).
+    const auto look = [] {
+        const SpendLock lock;
+        return compareSpendRecords(g_share.spendFile);
+    };
+    SpendComparison c = look();
+    if (!c.agree()) {  // another process may be between its two lines of one answer: look once more
+        std::this_thread::sleep_for(std::chrono::seconds(1));
+        c = look();
+    }
+    if (c.agree()) return 0;
+    if (!c.error.empty()) {
+        std::fprintf(stderr, "budget.records_disagree: %s; nothing was changed or sent\n", c.error.c_str());
+        return 3;
+    }
+    std::fprintf(stderr, "budget.records_disagree: the spend file %s %s, its budget journal %s; nothing was changed or sent\n",
+                 QFileInfo::exists(spend) ? "says" : "is missing and counts as", microsText(c.spendFile).c_str(), microsText(c.journal).c_str());
+    constexpr std::size_t kNamed = 5;
+    for (std::size_t i = 0; i < std::min(kNamed, c.differences.size()); ++i)
+        std::fprintf(stderr, "  request \"%s\": spend file %s, journal %s\n", c.differences[i].request.c_str(),
+                     microsText(c.differences[i].spendFile).c_str(), microsText(c.differences[i].journal).c_str());
+    if (c.differences.size() > kNamed) std::fprintf(stderr, "  and %zu more\n", c.differences.size() - kNamed);
+    std::fprintf(stderr, "To book the higher amount of one request in both files, by added lines only:\n"
+                         "  real_validation spend-total --spend-file \"%s\" --reconcile-spend \"%s\"\n",
+                 spend.toUtf8().constData(), c.differences.front().request.c_str());
+    return 3;
+}
+// MG-1134 FR-024: books the higher amount of one named difference in both files. Lines are only added; the journal comes
+// first, so that after a failed write the same command finds the same difference again.
+int reconcileSpend(const QString& spendFile, const std::string& request) {
+    const SpendLock lock;
+    if (!QFileInfo::exists(spendFile + ".journal")) {
+        std::fprintf(stderr, "budget.reconcile_no_match: %s; nothing was changed\n",
+                     QFileInfo::exists(spendFile) ? "there is no budget journal beside the spend file; the next paid run starts a new one from the spend file's sum"
+                                                  : "neither the spend file nor its budget journal exists; check the path");
+        return 3;
+    }
+    const SpendComparison c = compareSpendRecords(spendFile);
+    const auto d = std::find_if(c.differences.begin(), c.differences.end(), [&](const SpendDifference& x) { return x.request == request; });
+    if (d == c.differences.end()) {
+        std::fprintf(stderr, "budget.reconcile_no_match: %s; nothing was changed\n",
+                     c.error.empty() ? ("the two files do not differ for \"" + request + "\"").c_str() : c.error.c_str());
+        return 3;
+    }
+    const bool unlinked = request == kUnlinked;
+    const std::int64_t higher = std::max(d->spendFile, d->journal);
+    if (d->journal < higher) {
+        const QString path = spendFile + ".journal";
+        auto journal = ai::BudgetJournal::open(std::filesystem::path(path.toStdWString()));
+        const Status s = journal.ok() ? journal.value().bookMore("share", higher - d->journal, unlinked ? std::string() : request) : Status(journal.error());
+        if (!s.ok()) {
+            noteRecordFailure(path, "the correction could not be written (" + s.error().code + ")");
+            return 3;
+        }
+    }
+    if (d->spendFile < higher) {  // an unnamed difference gets a line of its own with the missing part
+        const std::string now = nowUtc(), id = unlinked ? "correction@" + now : request;
+        const double usd = static_cast<double>(unlinked ? higher - d->spendFile : higher) / 1e6;
+        Json line = Json::object();
+        line["id"] = id;
+        line["reconciled"] = true;
+        line["utc"] = now;
+        if (unlinked || !d->dispatched) {
+            Json dispatch = line;
+            dispatch["event"] = "dispatch";
+            dispatch["worst_usd"] = usd;
+            if (!recordLine(spendFile, dispatch)) return 3;
+        }
+        line["event"] = "result";
+        line["charged_usd"] = usd;
+        if (!recordLine(spendFile, line)) return 3;
+    }
+    std::printf("request \"%s\": %s in both files (before: spend file %s, journal %s); nothing was sent\n", request.c_str(), microsText(higher).c_str(),
+                microsText(d->spendFile).c_str(), microsText(d->journal).c_str());
+    return 0;
+}
+
+// SC-007 (MG-1079 amendment 004): the reservation check, the in-memory decision over the cached spend total of the share.
+// It writes nothing; the durable journal reservation and the record lines that follow it are not part of it.
+struct ReservationCheck {
+    std::int64_t committedMicros = 0;
+    std::string code, why;  // empty code: the request fits
+};
+ReservationCheck reservationCheck(const QString& spendFile, double cap, std::int64_t inflightMicros, std::int64_t worstMicros) {
+    ReservationCheck c;
+    c.committedMicros = spendTotalMicros(spendFile);
+    const std::int64_t capMicros = usdMicros(cap);
+    const double committed = static_cast<double>(c.committedMicros) / 1e6;
+    if (c.committedMicros > capMicros) {
+        c.code = "budget.cap_below_spent";
+        c.why = "cumulative cap " + usd6(cap) + " USD is below the share's spend " + usd6(committed) + " USD; nothing was sent";
+    } else if (c.committedMicros + inflightMicros + worstMicros > capMicros) {
+        c.code = "budget.over_share";
+        c.why = "the worst case would exceed the cumulative cap " + usd6(cap) + " USD; nothing was sent";
+    }
+    return c;
 }
 
 class WireGuard : public ai::ModelProvider {
@@ -709,6 +1021,7 @@ public:
         int index = 0;
         std::string id;
         std::string journalId;  // MG-1079 amendment 003
+        bool recorded = true;   // MG-1134 FR-019: the dispatch lines are on disk
         {
             std::lock_guard<std::mutex> lk(s_->m);
             std::optional<SpendLock> spendLock;
@@ -716,6 +1029,11 @@ public:
             if (s_->halted)
                 return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::LimitExceeded, "real.halted",
                                                                  "an earlier failure stopped this run; nothing was sent"));
+            if (recordFailed()) {  // MG-1134 FR-020
+                s_->halted = true;
+                s_->haltReason = "real.record_write";
+                return ai::failedResponse(*this, recordRefusal());
+            }
             // MG-1078 provider pin: a request for another model, or reaching another provider kind, than the run's
             // command line (and authorization record) is refused before the transport; never a silent switch.
             if (pinRefuses(s_->provider, s_->model, inner_.capabilities().kind, req.model)) {
@@ -723,10 +1041,20 @@ public:
                 return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::InvalidRequest, "auth.provider_swap",
                                                                  "the request names another provider or model than the run; nothing was sent"));
             }
+            index = s_->sends + 1;
+            id = s_->target + "#" + std::to_string(index) + "@" + nowUtc();
             if (s_->provider == "claude") {
                 if (!s_->price)
                     return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::LimitExceeded, "real.price_unknown",
                                                                      "no confirmed official price for this model; nothing was sent"));
+                if (const std::int64_t limit = s_->price->maxPromptTokens, prompt = ai::estimateInputTokensUpperBound(req); limit > 0 && prompt > limit) {
+                    s_->halted = true;  // MG-1134 FR-028: the price above this size is not known
+                    s_->haltReason = "real.prompt_over_price_limit";
+                    return ai::failedResponse(*this, shownRefusal("real.prompt_over_price_limit",
+                                                                  "the prompt may hold up to " + std::to_string(prompt) + " tokens (upper estimate); the price of " +
+                                                                      s_->model + " holds up to " + std::to_string(limit) +
+                                                                      "; nothing was sent; shorten the prompt or choose another model"));
+                }
                 worst = wireWorstUsd(*s_->price, req);
                 worstMicros = worstMicrosOf(worst);
                 // MG-1079 deadlines: the request's own deadline must end before the campaign end (fail closed when
@@ -741,16 +1069,10 @@ public:
                         return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::LimitExceeded, dl.error().code, dl.error().message));
                     }
                 }
-                const std::int64_t committedMicros = spendTotalMicros(s_->spendFile), capMicros = usdMicros(s_->cap);
-                const double committed = static_cast<double>(committedMicros) / 1e6;
-                std::string capCode, capWhy;
-                if (committedMicros > capMicros) {
-                    capCode = "budget.cap_below_spent";
-                    capWhy = "cumulative cap " + usd6(s_->cap) + " USD is below the share's spend " + usd6(committed) + " USD; nothing was sent";
-                } else if (committedMicros + s_->inflightMicros + worstMicros > capMicros) {
-                    capCode = "budget.over_share";
-                    capWhy = "the worst case would exceed the cumulative cap " + usd6(s_->cap) + " USD; nothing was sent";
-                }
+                const ReservationCheck check = reservationCheck(s_->spendFile, s_->cap, s_->inflightMicros, worstMicros);
+                const double committed = static_cast<double>(check.committedMicros) / 1e6;
+                const std::string& capCode = check.code;
+                const std::string& capWhy = check.why;
                 if (!capCode.empty()) {
                     s_->halted = true;
                     s_->haltReason = "cap";
@@ -762,7 +1084,7 @@ public:
                     r["inflight_usd"] = s_->inflight;
                     r["cap_usd"] = s_->cap;
                     r["utc"] = nowUtc();
-                    appendLine(s_->wireLog, r);
+                    recordLine(s_->wireLog, r);
                     return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::LimitExceeded, capCode, capWhy));
                 }
                 // MG-1127 FR-004: the per-song cap on this process's charged + in-flight + this request's worst case.
@@ -778,7 +1100,7 @@ public:
                     r["inflight_usd"] = s_->inflight;
                     r["cap_usd"] = static_cast<double>(*s_->songCapMicros) / 1e6;
                     r["utc"] = nowUtc();
-                    appendLine(s_->wireLog, r);
+                    recordLine(s_->wireLog, r);
                     return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::LimitExceeded, "real.song_cap",
                                                                      "the worst case would exceed this song's cap of " +
                                                                          usd6(static_cast<double>(*s_->songCapMicros) / 1e6) + " USD; nothing was sent"));
@@ -800,7 +1122,7 @@ public:
                         r["inflight_usd"] = s_->inflight;
                         r["cap_usd"] = static_cast<double>(g_profile->combinedCapMicros) / 1e6;
                         r["utc"] = nowUtc();
-                        appendLine(s_->wireLog, r);
+                        recordLine(s_->wireLog, r);
                         return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::LimitExceeded, "budget.over_combined",
                                                                          "the worst case would exceed the budget profile's combined cap; nothing was sent"));
                     }
@@ -824,7 +1146,7 @@ public:
                         r["inflight_usd"] = s_->inflight;
                         r["cap_usd"] = combinedCap;
                         r["utc"] = nowUtc();
-                        appendLine(s_->wireLog, r);
+                        recordLine(s_->wireLog, r);
                         return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::LimitExceeded, "budget.over_combined",
                                                                          "the worst case would exceed the combined key-ring cap; nothing was sent"));
                     }
@@ -841,7 +1163,7 @@ public:
                         r["inflight_usd"] = s_->inflight;
                         r["cap_usd"] = static_cast<double>(kFullsongCreditGateMicros) / 1e6;
                         r["utc"] = nowUtc();
-                        appendLine(s_->wireLog, r);
+                        recordLine(s_->wireLog, r);
                         return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::LimitExceeded, "budget.credit_gate",
                                                                          "the worst case would bring the key ring above the 800 USD credit gate; nothing was sent"));
                     }
@@ -862,7 +1184,7 @@ public:
                 s_->inflight += worst;
                 // MG-1079 amendment 003: the durable journal reservation, flushed before the send; a refusal or a
                 // journal failure halts the run and nothing is sent.
-                const JournalTicket jt = journalReserve(s_->spendFile, worstMicros, usdMicros(s_->cap), s_->model);
+                const JournalTicket jt = journalReserve(s_->spendFile, worstMicros, usdMicros(s_->cap), s_->model, id);
                 if (!jt.code.empty()) {
                     {
                         std::lock_guard<std::mutex> rl(g_runSpend.m);
@@ -876,8 +1198,7 @@ public:
                 }
                 journalId = jt.id;
             }
-            index = ++s_->sends;
-            id = s_->target + "#" + std::to_string(index) + "@" + nowUtc();
+            s_->sends = index;
             Json d = Json::object();
             d["event"] = "dispatch";
             d["id"] = id;
@@ -893,12 +1214,12 @@ public:
             d["worst_usd"] = worst;
             d["utc"] = nowUtc();
             if (g_profile) d["budget_profile_sha256"] = g_profile->sha256;  // MG-1079b FR-007 (optional dispatch field)
-            appendLine(s_->wireLog, d);
-            if (s_->provider == "claude") appendLine(s_->spendFile, d);
+            recorded = recordLine(s_->wireLog, d) && (s_->provider != "claude" || recordLine(s_->spendFile, d));
         }
-        if (s_->beforeSend) s_->beforeSend(index);
+        if (recorded && s_->beforeSend) s_->beforeSend(index);
         const auto t0 = std::chrono::steady_clock::now();
-        ai::StructuredResponse r = inner_.send(req);
+        // Not recorded: nothing is sent. The refusal is settled below like any other one, so the reservations are released.
+        ai::StructuredResponse r = recorded ? inner_.send(req) : ai::failedResponse(*this, recordRefusal());
         const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count();
         std::lock_guard<std::mutex> lk(s_->m);
         double charged = 0;
@@ -962,8 +1283,10 @@ public:
             o["failed_before_sending"] = ai::failedBeforeSending(r.failure);
         }
         o["utc"] = nowUtc();
-        appendLine(s_->wireLog, o);
-        if (s_->provider == "claude") appendLine(s_->spendFile, o);
+        recordLine(s_->wireLog, o);
+        if (s_->provider == "claude") recordLine(s_->spendFile, o);
+        // MG-1134: the bound reserved before the send beside the reported usage
+        if (recorded && !s_->usageFile.empty()) appendUsageRows(s_->usageFile, orch::usageRow(id, s_->usageLane, worstMicros, r.usage));
         s_->results.push_back(o);
         // A truncated answer (the output limit was reached: a model outcome on an HTTP 200, already charged above) is not
         // a provider error; every other failure, a refusal or an unknown stop reason stops the run.
@@ -971,6 +1294,10 @@ public:
         if ((!r.ok && !truncated) || r.stopReason == ai::StopReason::Refusal || r.stopReason == ai::StopReason::Unknown) {
             s_->halted = true;
             s_->haltReason = r.ok ? "stop_reason " + r.stopReasonRaw : r.failure.code;
+        }
+        if (recordFailed()) {  // MG-1134 FR-020: this answer is kept, no further request is sent
+            s_->halted = true;
+            s_->haltReason = "real.record_write";
         }
         return r;
     }
@@ -1146,6 +1473,7 @@ struct Checkpoint {
     std::map<std::string, Json> saved;  // key#ordinal -> answer
     std::map<std::string, std::string> savedHash;  // key#ordinal -> request hash the answer belongs to ("" = not recorded)
     std::set<std::string> dispatched;   // key#ordinal dispatched in an earlier process
+    std::vector<std::string> cutKeys, cutLoopKeys;  // MG-1134 FR-019: the readable start of a key in a cut-off line
     std::map<std::string, int> ordinals;
     int replayed = 0, uncertain = 0, refused = 0;
     // MG-1218: the checkpoint's backend (first line of a new file; absent = api) and the CLI tool-loop units.
@@ -1155,33 +1483,96 @@ struct Checkpoint {
     std::set<std::string> loopDispatched;
     std::map<std::string, int> loopOrdinals;
     int loopsReplayed = 0, loopsUncertain = 0, loopsRefused = 0;
+    // MG-1134 (fullsong only; unset elsewhere): the test-only planted stop and the pause file.
+    int killSend = 0, killMs = 0, sent = 0;
+    QString pauseFile;
+    bool paused = false;
+    std::string restartWindow;          // the first window the pause held back
+    std::set<std::string> sentWindows;  // windows this process already sent a request for
     void load() {
         QFile f(path);
-        if (!f.open(QIODevice::ReadOnly | QIODevice::Text)) return;
+        if (!f.open(QIODevice::ReadOnly | QIODevice::Text)) {
+            if (QFileInfo::exists(path)) noteRecordFailure(path, "the checkpoint cannot be read");  // nothing is sent
+            return;
+        }
         while (!f.atEnd()) {
-            const QByteArray line = f.readLine().trimmed();
-            if (line.isEmpty()) continue;
-            auto p = Json::parse(line.toStdString());
-            if (!p.ok() || !p.value().isObject()) continue;  // a torn last line (crash while writing) is ignored
-            const auto& o = p.value();
-            const std::string ev = o["event"].asString();
-            fresh = false;
-            if (ev == "checkpoint_backend") backend = o["backend"].asString();
-            else if (ev == "loop_dispatch") loopDispatched.insert(o["key"].asString());
-            else if (ev == "loop_answer") loopAnswers[o["key"].asString()] = o;
-            else if (ev == "loop_failed" && o["before_start"].asBool()) loopDispatched.erase(o["key"].asString());
-            else if (ev == "dispatch") dispatched.insert(o["key"].asString());
-            else if (ev == "answer") {
-                saved[o["key"].asString()] = o["response"];
-                savedHash[o["key"].asString()] = o["request_hash"].asString();
+            const std::string line = f.readLine().trimmed().toStdString();
+            if (line.empty()) continue;
+            if (const auto p = Json::parse(line); p.ok() && p.value().isObject()) {
+                apply(p.value());
+                continue;
             }
-            // never sent (refused before sending), or a local request whose failure was received (HTTP status): the
-            // outcome is known and nothing was answered, so it is not an uncertain request
-            else if (ev == "failed" && (o["before_sending"].asBool() || (o["provider"].asString() == "local" && o["http_status"].asInt() > 0)))
-                dispatched.erase(o["key"].asString());
+            // MG-1134 FR-019: a cut-off line; an earlier version could write the next line right behind it.
+            for (std::size_t at = 0; at < line.size();) {
+                const std::size_t next = std::min(line.find("{\"event\":\"", at + 1), line.find("{\"attempt\":", at + 1));
+                const std::string part = line.substr(at, next == std::string::npos ? next : next - at);
+                if (const auto p = Json::parse(part); p.ok() && p.value().isObject()) apply(p.value());
+                else applyCutOff(part);
+                at = std::min(next, line.size());
+            }
+        }
+    }
+    // Whether an earlier process may have sent this request (or started this loop) without a saved answer.
+    bool maySent(const std::string& key) const { return dispatched.count(key) > 0 || startsWithAny(key, cutKeys); }
+    bool mayStarted(const std::string& key) const { return loopDispatched.count(key) > 0 || startsWithAny(key, cutLoopKeys); }
+
+private:
+    static bool startsWithAny(const std::string& key, const std::vector<std::string>& starts) {
+        return std::any_of(starts.begin(), starts.end(), [&](const std::string& s) { return key.rfind(s, 0) == 0; });
+    }
+    void apply(const Json& o) {
+        const std::string ev = o["event"].asString();
+        if (ev == "settings" || ev == "paused") return;  // MG-1134: no answers and no dispatches
+        fresh = false;
+        if (ev == "checkpoint_backend") backend = o["backend"].asString();
+        else if (ev == "loop_dispatch") loopDispatched.insert(o["key"].asString());
+        else if (ev == "loop_answer") loopAnswers[o["key"].asString()] = o;
+        else if (ev == "loop_failed" && o["before_start"].asBool()) loopDispatched.erase(o["key"].asString());
+        else if (ev == "dispatch") dispatched.insert(o["key"].asString());
+        else if (ev == "answer") {
+            saved[o["key"].asString()] = o["response"];
+            savedHash[o["key"].asString()] = o["request_hash"].asString();
+        }
+        // never sent (refused before sending), or a local request whose failure was received (HTTP status): the
+        // outcome is known and nothing was answered, so it is not an uncertain request
+        else if (ev == "failed" && (o["before_sending"].asBool() || (o["provider"].asString() == "local" && o["http_status"].asInt() > 0)))
+            dispatched.erase(o["key"].asString());
+    }
+    // A cut-off line may be the dispatch line of a request that was sent. Its fields are written in the order event,
+    // key, so a readable key has a readable event before it. The request it names is uncertain; when the key is cut
+    // too, every request whose key starts with the readable part is.
+    void applyCutOff(const std::string& line) {
+        fresh = false;
+        struct Field {
+            std::string text;
+            bool whole = false;
+        };
+        const auto field = [&line](const std::string& name) {
+            Field f;
+            const std::string mark = "\"" + name + "\":\"";
+            const std::size_t start = line.find(mark);
+            if (start == std::string::npos) return f;
+            std::size_t i = start + mark.size();
+            for (; i < line.size() && line[i] != '"' && line[i] != '\\'; ++i) f.text += line[i];
+            f.whole = i < line.size() && line[i] == '"';
+            return f;
+        };
+        const Field event = field("event"), key = field("key");
+        const auto mayBe = [&event](const std::string& kind) { return event.whole ? event.text == kind : kind.rfind(event.text, 0) == 0; };
+        if (mayBe("dispatch")) {
+            if (key.whole) dispatched.insert(key.text);
+            else cutKeys.push_back(key.text);
+        }
+        if (mayBe("loop_dispatch")) {
+            if (key.whole) loopDispatched.insert(key.text);
+            else cutLoopKeys.push_back(key.text);
         }
     }
 };
+
+[[noreturn]] void killSelf(const char* why);
+// MG-1134: whether the last ReplayProvider::send on this thread served a saved answer (read by RequestLogProvider).
+thread_local bool t_fromCheckpoint = false;
 
 // Outermost decorator (outside the chain): replays saved answers, records every new one, refuses to resend an
 // uncertain request. keyOf names the logical request (window key or benchmark cell); the n-th send per key is keyed n.
@@ -1199,8 +1590,10 @@ public:
     void cancel() override { inner_.cancel(); }
     ai::StructuredResponse send(const ai::StructuredRequest& req) override {
         std::string key;
+        bool killHere = false;
+        t_fromCheckpoint = false;
         {
-            std::lock_guard<std::mutex> lk(cp_->m);
+            std::unique_lock<std::mutex> lk(cp_->m);
             const std::string base = keyOf_(req);
             key = base + "#" + std::to_string(++cp_->ordinals[base]);
             if (auto it = cp_->saved.find(key); it != cp_->saved.end()) {
@@ -1213,7 +1606,7 @@ public:
                     n["key"] = key;
                     n["reason"] = want.empty() ? "no_request_hash" : "request_hash_mismatch";
                     n["utc"] = nowUtc();
-                    appendLine(wire_->wireLog, n);
+                    recordLine(wire_->wireLog, n);
                     return ai::failedResponse(
                         *this, ai::makeFailure(ai::FailureKind::InvalidRequest, "real.replay_diverged",
                                                want.empty() ? "the saved answer for " + key + " records no request hash; not served and not resent"
@@ -1221,9 +1614,10 @@ public:
                                                                   " belongs to (request hash mismatch); not served and not resent"));
                 }
                 ++cp_->replayed;
+                t_fromCheckpoint = true;
                 return responseFromJson(it->second);
             }
-            if (cp_->dispatched.count(key)) {
+            if (cp_->maySent(key)) {
                 // Outcome unknown (the earlier process ended while it was in flight): never resent. This request fails
                 // (its window or cell is recorded as failed with real.uncertain); the rest of the run continues.
                 ++cp_->uncertain;
@@ -1231,26 +1625,53 @@ public:
                 n["event"] = "uncertain_not_resent";
                 n["key"] = key;
                 n["utc"] = nowUtc();
-                appendLine(wire_->wireLog, n);
-                return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::LimitExceeded, "real.uncertain",
-                                                                 "an earlier process dispatched this request without a saved answer; not resent"));
+                recordLine(wire_->wireLog, n);
+                return ai::failedResponse(*this, shownRefusal("real.uncertain", "an earlier process dispatched " + base +
+                                                                                    " without a saved answer; not resent; " + kUncertainNextStep));
+            }
+            // MG-1134 FR-015: a window that already sent in this process may finish; no other window starts after the
+            // pause. Nothing is recorded as dispatched, so the next run starts this window.
+            if (!cp_->pauseFile.isEmpty() && !cp_->sentWindows.count(base)) {
+                if (!cp_->paused && QFileInfo::exists(cp_->pauseFile)) {
+                    cp_->paused = true;
+                    cp_->restartWindow = base;
+                    Json p = Json::object();
+                    p["event"] = "paused";
+                    p["key"] = base;
+                    p["utc"] = nowUtc();
+                    recordLine(cp_->path, p);
+                }
+                if (cp_->paused)
+                    return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::LimitExceeded, "real.paused",
+                                                                     "the pause file exists; this window was not started"));
             }
             Json d = Json::object();
             d["event"] = "dispatch";
             d["key"] = key;
             d["request_hash"] = ai::requestHash(req);
             d["utc"] = nowUtc();
-            appendLine(cp_->path, d);
+            if (recordFailed() || !recordLine(cp_->path, d)) {  // MG-1134 FR-019: no send without its line on disk
+                lk.unlock();
+                haltForRecord();
+                return ai::failedResponse(*this, recordRefusal());
+            }
+            cp_->sentWindows.insert(base);
+            killHere = cp_->killSend > 0 && ++cp_->sent == cp_->killSend;
+        }
+        if (killHere && cp_->killMs > 0) {  // MG-1134 FR-008a: stopped with the request outstanding
+            std::this_thread::sleep_for(std::chrono::milliseconds(cp_->killMs));
+            killSelf("after a recorded dispatch, before any answer");
         }
         ai::StructuredResponse r = inner_.send(req);
-        std::lock_guard<std::mutex> lk(cp_->m);
+        std::unique_lock<std::mutex> lk(cp_->m);
         if (r.ok || r.failure.code == "response.truncated") {
             Json a = Json::object();
             a["event"] = "answer";
             a["key"] = key;
             a["request_hash"] = ai::requestHash(req);
             a["response"] = responseToJson(r);
-            appendLine(cp_->path, a);
+            recordLine(cp_->path, a);
+            if (killHere) killSelf("after a saved answer");  // MG-1134 FR-008a (--kill-ms 0)
         } else {
             Json f = Json::object();
             f["event"] = "failed";
@@ -1260,12 +1681,19 @@ public:
             f["http_status"] = r.failure.httpStatus;
             f["before_sending"] = ai::failedBeforeSending(r.failure);
             f["utc"] = nowUtc();
-            appendLine(cp_->path, f);
+            recordLine(cp_->path, f);
         }
+        lk.unlock();
+        if (recordFailed()) haltForRecord();  // MG-1134 FR-020: this answer is used, no further request is sent
         return r;
     }
 
 private:
+    void haltForRecord() {
+        std::lock_guard<std::mutex> lk(wire_->m);
+        wire_->halted = true;
+        wire_->haltReason = "real.record_write";
+    }
     ai::ModelProvider& inner_;
     std::shared_ptr<Checkpoint> cp_;
     std::shared_ptr<WireState> wire_;
@@ -1312,7 +1740,7 @@ std::shared_ptr<Checkpoint> makeCheckpoint(const Args& a) {
         b["event"] = "checkpoint_backend";
         b["backend"] = want;
         b["utc"] = nowUtc();
-        appendLine(cp->path, b);
+        recordLine(cp->path, b);
         cp->backend = want;
     } else if (cp->backend.empty()) {
         cp->backend = cp->fresh ? want : std::string("api");
@@ -1375,15 +1803,27 @@ struct SongKeeper {
         const QString index = QDir(d).filePath("index.csv");
         const bool fresh = !QFileInfo::exists(index);
         QFile f(index);
-        if (!f.open(QIODevice::WriteOnly | QIODevice::Append)) return false;
-        if (fresh) f.write("file,kind,experiment,arm,unit,seed,model,sha256,command\n");
-        bool ok = true;
+        if (!f.open(QIODevice::WriteOnly | QIODevice::Append)) {
+            noteRecordFailure(index, "the songs index could not be opened");
+            return false;
+        }
+        const QByteArray header = fresh ? QByteArray("file,kind,experiment,arm,unit,seed,model,sha256,command\n") : QByteArray();
+        bool indexOk = f.write(header) == header.size(), ok = true;
         for (const auto& [ext, bytes] : files) {
-            ok = writeFile(QDir(armDir).filePath(stem + ext), bytes) && ok;
+            if (!writeFile(QDir(armDir).filePath(stem + ext), bytes)) {
+                ok = false;
+                continue;  // no index row for a file that is not there
+            }
             const QString row = clean(arm) + "/" + stem + ext + "," + (ext == ".mid" ? "midi" : "source") + "," + experiment + "," + clean(arm) + "," +
                                 clean(unit) + "," + QString::number(seed) + "," + clean(model) + "," + QString::fromStdString(sha256Hex(bytes)) + "," +
                                 command + "\n";
-            f.write(row.toUtf8());
+            const QByteArray text = row.toUtf8();
+            indexOk = f.write(text) == text.size() && indexOk;
+        }
+        f.close();  // writes the rest; f.error() also holds a failure of the close
+        if (f.error() != QFileDevice::NoError || !indexOk) {
+            noteRecordFailure(index, "the songs index could not be written");
+            ok = false;
         }
         if (kept) {
             *kept = Kept{};
@@ -1400,6 +1840,27 @@ struct SongKeeper {
             }
         }
         return ok;
+    }
+    // MG-1134: one more file beside a kept song (the records manifest), with its own index row of kind `source`.
+    bool addSource(const Kept& kept, const QString& ext, const std::string& bytes) {
+        const QFileInfo mid(kept.midAbs);
+        const QString name = mid.completeBaseName() + ext;
+        QFile f(QDir(songsDir()).filePath("index.csv"));
+        if (!writeFile(mid.dir().filePath(name), bytes)) return false;
+        if (!f.open(QIODevice::WriteOnly | QIODevice::Append)) {
+            noteRecordFailure(f.fileName(), "the songs index could not be opened");
+            return false;
+        }
+        const QString arm = QString::fromStdString(kept.arm);
+        const QString row = arm + "/" + name + ",source," + experiment + "," + arm + "," + QString::fromStdString(kept.unit) + "," +
+                            QString::number(kept.seed) + "," + QString::fromStdString(kept.model) + "," + QString::fromStdString(sha256Hex(bytes)) + "," +
+                            command + "\n";
+        const QByteArray text = row.toUtf8();
+        const bool written = f.write(text) == text.size();
+        f.close();
+        if (written && f.error() == QFileDevice::NoError) return true;
+        noteRecordFailure(f.fileName(), "the songs index could not be written");
+        return false;
     }
 };
 SongKeeper g_songs;
@@ -1461,7 +1922,9 @@ Result<int> writeKeepCopy(const QString& dir, const std::vector<CopyRow>& rows) 
     const bool fresh = !QFileInfo::exists(index);
     QFile f(index);
     if (!f.open(QIODevice::WriteOnly | QIODevice::Append)) return Result<int>::fail("real.keep_copy", "index.csv cannot be written");
-    if (fresh) f.write((std::string(kKeepCopyHeader) + "\n").c_str());
+    bool written = true;
+    const auto add = [&](const std::string& line) { written = f.write(line.data(), static_cast<qint64>(line.size())) == static_cast<qint64>(line.size()) && written; };
+    if (fresh) add(std::string(kKeepCopyHeader) + "\n");
     int n = 0;
     for (const auto& r : rows) {
         const QString mid = QDir(dir).filePath(r.kept.rel);
@@ -1477,9 +1940,11 @@ Result<int> writeKeepCopy(const QString& dir, const std::vector<CopyRow>& rows) 
         }
         const std::string row = r.kept.rel.toStdString() + "," + r.kept.midSha + "," + r.kept.unit + "," + r.kept.arm + "," + std::to_string(r.kept.seed) +
                                 "," + r.dCandidate + "," + r.kept.model + "," + r.costUsd + "," + planRel.toStdString() + "," + r.kept.mglSha + "\n";
-        f.write(row.c_str());
+        add(row);
         ++n;
     }
+    f.close();
+    if (!written || f.error() != QFileDevice::NoError) return Result<int>::fail("real.keep_copy", "index.csv could not be written");
     return n;
 }
 
@@ -1626,6 +2091,8 @@ std::optional<std::int64_t> deadlineNowMillis() {
     if (!g_share.nowUtcArg.empty()) return ai::parseUtcTimestamp(g_share.nowUtcArg);
     return QDateTime::currentMSecsSinceEpoch();
 }
+// The same clock as text, for the dry run's hard-stop check: a mock run's --now-utc, else the system clock.
+std::string deadlineNowUtc() { return g_share.nowUtcArg.empty() ? nowUtc() : g_share.nowUtcArg; }
 // MG-1079 FR-005 limit report (six-decimal USD strings), written only when --allowance-usd is given.
 Json limitReport() {
     Json l = Json::object();
@@ -1690,13 +2157,13 @@ Json dryCaps(const std::string& provider, double runWorst, bool mock, Json& reas
                 reasons.push(Json("budget.over_combined: the budget profile's " + usd6(static_cast<double>(profileMicros) / 1e6) +
                                   " USD plus the run's worst case " + usd6(runWorst) + " USD exceeds its combined cap " +
                                   usd6(static_cast<double>(g_profile->combinedCapMicros) / 1e6) + " USD"));
-            const bool ended = ai::keyRingHardStopReached(nowUtc(), g_profile->endUtc);
+            const bool ended = ai::keyRingHardStopReached(deadlineNowUtc(), g_profile->endUtc);
             c["hard_stop"] = g_profile->endUtc;
             c["hard_stop_reached"] = ended;
             if (ended) reasons.push(Json("budget.campaign_ended: the budget profile's end " + g_profile->endUtc + " has passed"));
             return c;
         }
-        const bool stopped = ai::keyRingHardStopReached(nowUtc());
+        const bool stopped = ai::keyRingHardStopReached(deadlineNowUtc());
         c["hard_stop"] = std::string(ai::kKeyRingHardStopText);
         c["hard_stop_reached"] = stopped;
         if (stopped) reasons.push(Json(std::string("keyring.hard_stop: the hard stop of ") + ai::kKeyRingHardStopText + " has passed"));
@@ -1891,7 +2358,7 @@ std::optional<ai::ProviderFailure> cliUsageGate(const std::shared_ptr<WireState>
         e["reading"] = reading ? Json(*reading) : Json();
         e["start"] = *g_cli->usageStart;
         e["utc"] = nowUtc();
-        appendLine(wire->wireLog, e);
+        recordLine(wire->wireLog, e);
     }
     std::fprintf(stderr, "blocked: %s (%s): weekly usage %s, lane start %.2f; no CLI cell starts\n", code.c_str(), reason.c_str(),
                  reading ? usd6(*reading).c_str() : "unreadable", *g_cli->usageStart);
@@ -1928,7 +2395,7 @@ void appendCliUsage(const std::string& key, const std::string& kind, bool ok, co
         static std::mutex m;
         std::lock_guard<std::mutex> lk(m);
         g_cli->estimateUsd += est;
-        appendLine(QDir(g_cli->outDir).filePath("cli-usage.jsonl"), r);
+        recordLine(QDir(g_cli->outDir).filePath("cli-usage.jsonl"), r);
     }
 }
 Json cliCaps(int turnCap, int timeoutSeconds, int outputCap) {
@@ -1950,7 +2417,7 @@ void appendCliCell(Json rec) {
     rec["attempt"] = g_cli->attempt;
     rec["utc"] = nowUtc();
     ++g_cli->cells;
-    appendLine(QDir(g_cli->outDir).filePath("cli-cells.jsonl"), rec);
+    recordLine(QDir(g_cli->outDir).filePath("cli-cells.jsonl"), rec);
 }
 // The result record's `cli` block (FR-010): file name only, never a folder.
 Json cliRunJson() {
@@ -2163,7 +2630,7 @@ void announceBackend(const QString& wireLog) {
     e["backend"] = g_backend;
     if (g_cli) e["preflight"] = g_cli->preflightLine;
     e["utc"] = nowUtc();
-    appendLine(wireLog, e);
+    recordLine(wireLog, e);
 }
 
 // The single-turn CLI cell guard (directly around the MG-1208 adapter): the run's wire guard (provider claude-cli, so no
@@ -2400,7 +2867,7 @@ ai::ToolLoopResult runCliLoopCell(const std::string& key, const ai::StructuredRe
             n["event"] = ev;
             n["key"] = cpKey;
             n["utc"] = nowUtc();
-            appendLine(wire->wireLog, n);
+            recordLine(wire->wireLog, n);
         };
         if (auto it = cp->loopAnswers.find(cpKey); it != cp->loopAnswers.end()) {
             const Json& sv = it->second;
@@ -2430,12 +2897,12 @@ ai::ToolLoopResult runCliLoopCell(const std::string& key, const ai::StructuredRe
             if (!rr.ok) rr.failure = ai::makeFailure(ai::FailureKind::LimitExceeded, sv["failure_code"].asString(), "replayed loop outcome");
             return rr;
         }
-        if (cp->loopDispatched.count(cpKey)) {
+        if (cp->mayStarted(cpKey)) {
             ++cp->loopsUncertain;
             note("uncertain_not_resent");
             halted.ok = false;
-            halted.failure = ai::makeFailure(ai::FailureKind::LimitExceeded, "real.uncertain",
-                                             "an earlier process started this CLI loop without a saved answer; not restarted");
+            halted.failure = shownRefusal("real.uncertain", std::string("an earlier process started this CLI loop without a saved answer; not restarted; ") +
+                                                                kUncertainNextStep);
             return halted;
         }
     }
@@ -2446,11 +2913,34 @@ ai::ToolLoopResult runCliLoopCell(const std::string& key, const ai::StructuredRe
         return halted;
     }
     {
-        std::lock_guard<std::mutex> lk(wire->m);
+        std::unique_lock<std::mutex> lk(wire->m, std::defer_lock), cpLock;
+        if (cp) {
+            cpLock = std::unique_lock<std::mutex>(cp->m, std::defer_lock);
+            std::lock(lk, cpLock);
+        } else {
+            lk.lock();
+        }
         if (wire->halted) {
             halted.ok = false;
             halted.failure = ai::makeFailure(ai::FailureKind::LimitExceeded, "real.halted", "an earlier failure stopped this run; nothing was started");
             return halted;
+        }
+        const auto notRecorded = [&]() {  // MG-1134 FR-019: no start without its lines on disk
+            wire->halted = true;
+            wire->haltReason = "real.record_write";
+            halted.ok = false;
+            halted.failure = recordRefusal();
+            return halted;
+        };
+        if (recordFailed()) return notRecorded();
+        if (cp) {  // MG-1218: the checkpoint's dispatch line before the start
+            Json s = Json::object();
+            s["event"] = "loop_dispatch";
+            s["key"] = cpKey;
+            s["request_hash"] = reqHash;
+            s["attempt"] = c.attempt;
+            s["utc"] = nowUtc();
+            if (!recordLine(cp->path, s)) return notRecorded();
         }
         const int index = ++wire->sends;
         id = wire->target + "#" + std::to_string(index) + "@" + nowUtc();
@@ -2467,7 +2957,18 @@ ai::ToolLoopResult runCliLoopCell(const std::string& key, const ai::StructuredRe
         d["system_chars"] = static_cast<std::int64_t>(req.system.size());
         d["worst_usd"] = 0.0;
         d["utc"] = nowUtc();
-        appendLine(wire->wireLog, d);
+        if (!recordLine(wire->wireLog, d)) {
+            if (cp) {  // known not to have started
+                Json s = Json::object();
+                s["event"] = "loop_failed";
+                s["key"] = cpKey;
+                s["code"] = "real.record_write";
+                s["before_start"] = true;
+                s["utc"] = nowUtc();
+                recordLine(cp->path, s);
+            }
+            return notRecorded();
+        }
     }
     const int n = ++c.loops;
     clibridge::CliRunnerOptions ro;
@@ -2491,7 +2992,7 @@ ai::ToolLoopResult runCliLoopCell(const std::string& key, const ai::StructuredRe
         writeFile(script, c.mockLoop(req, tools, clibridge::loopTurnBudget(opts)).dump());
         ro.extraEnv["MG_FAKE_CLAUDE_SCRIPT"] = script.toStdString();
     }
-    // MG-1218: the loop's tool calls (name and input) for the checkpoint answer, and the dispatch line before the start.
+    // MG-1218: the loop's tool calls (name and input) for the checkpoint answer.
     auto calls = std::make_shared<std::vector<Json>>();
     auto callsM = std::make_shared<std::mutex>();
     std::vector<ai::ClientTool> runTools = tools;
@@ -2510,14 +3011,6 @@ ai::ToolLoopResult runCliLoopCell(const std::string& key, const ai::StructuredRe
                 return inner(in);
             };
         }
-        std::lock_guard<std::mutex> lk(cp->m);
-        Json d = Json::object();
-        d["event"] = "loop_dispatch";
-        d["key"] = cpKey;
-        d["request_hash"] = reqHash;
-        d["attempt"] = c.attempt;
-        d["utc"] = nowUtc();
-        appendLine(cp->path, d);
     }
     clibridge::ProcessCliInvoker invoker;
     const auto t0 = std::chrono::steady_clock::now();
@@ -2556,7 +3049,7 @@ ai::ToolLoopResult runCliLoopCell(const std::string& key, const ai::StructuredRe
             o["failed_before_sending"] = !out.record.contains("argv");
         }
         o["utc"] = nowUtc();
-        appendLine(wire->wireLog, o);
+        recordLine(wire->wireLog, o);
         wire->results.push_back(o);
         // a CLI-level failure (start, timeout, model swap, uncertain, error result, a host stop) stops the run; the
         // loop limit is a loop outcome, as on the API backend
@@ -2609,7 +3102,12 @@ ai::ToolLoopResult runCliLoopCell(const std::string& key, const ai::StructuredRe
             e["before_start"] = !out.record.contains("argv");
         }
         e["utc"] = nowUtc();
-        appendLine(cp->path, e);
+        recordLine(cp->path, e);
+    }
+    if (recordFailed()) {  // MG-1134 FR-020: this answer is used, no further loop starts
+        std::lock_guard<std::mutex> lk(wire->m);
+        wire->halted = true;
+        wire->haltReason = "real.record_write";
     }
     return out.result;
 }
@@ -2990,6 +3488,7 @@ int cmdResume(const Args& a) {
         out["persistent_audit_failures"] = pa->auditFailures();
         if (auto e = pa->lastAuditError()) out["persistent_audit_error"] = e->code + ": " + e->message;
     }
+    if (const auto u = chain.value()->unsettledAttempt()) out["unsettled_attempt"] = u->id.str() + ": " + u->code;  // FR-030
     out["wire"] = wireSummary(*cb.wire);
     const std::string text = out.dump();
     writeFile(QDir(outDir).filePath("result.json"), text);
@@ -3479,6 +3978,104 @@ std::string windowKeyOf(const ai::StructuredRequest& req) {
     auto j = Json::parse(req.turns.front().text);
     return j.ok() ? j.value()["task"].asString() : std::string("unknown");
 }
+
+// MG-1134: what the fullsong workflow's windows sent and received (requests and tool calls), for the record blocks.
+struct FullsongRecorder {
+    std::mutex m;
+    std::filesystem::path toolLog;
+    std::string cell;
+    orch::TrackRoles roles;
+    int toolOrder = 0, localIds = 0, truncated = 0;
+    bool toolLogFailed = false, allReported = true;
+    std::map<std::string, int> loops;  // tool loops started per window (= its attempts)
+    std::vector<orch::RequestRecord> requests;
+    std::vector<std::string> texts;  // the answer text of each request, for the records folder only
+    ai::TokenUsage usage;
+    std::int64_t totalMs = 0, maxMs = 0;
+
+    // One answered or failed request; a refusal before the send is no request.
+    void request(const std::string& window, const std::string& id, const std::string& text, bool ok, ai::StopReason stop, const std::string& stopRaw,
+                 const ai::ProviderFailure& failure, const ai::TokenUsage& u, std::int64_t ms, bool fromCheckpoint) {
+        if (!ok && ai::failedBeforeSending(failure)) return;
+        std::lock_guard<std::mutex> lk(m);
+        orch::RequestRecord q;
+        q.window = window;
+        q.requestId = id.empty() ? "local-" + std::to_string(++localIds) : ai::boundedRedacted(id, ai::kRecordIdBytes);
+        q.textSha256 = sha256Hex(text);
+        q.stopReason = ai::boundedRedacted(stopRaw, ai::kRecordIdBytes);
+        q.failureCode = ok ? std::string() : failure.code;
+        q.success = ok;
+        q.fromCheckpoint = fromCheckpoint;
+        q.inputTokens = u.inputTokens;
+        q.outputTokens = u.outputTokens;
+        q.wallMs = ms;
+        requests.push_back(std::move(q));
+        texts.push_back(text);
+        if (stop == ai::StopReason::MaxTokens || failure.code == "response.truncated") ++truncated;
+        allReported = allReported && u.reported;
+        usage.inputTokens += u.inputTokens;
+        usage.outputTokens += u.outputTokens;
+        usage.cacheCreationInputTokens += u.cacheCreationInputTokens;
+        usage.cacheReadInputTokens += u.cacheReadInputTokens;
+        usage.reasoningTokens += u.reasoningTokens;
+        totalMs += ms;
+        maxMs = std::max(maxMs, ms);
+    }
+    // The tools of one loop, each call writing one tool_result row before its result goes back to the model.
+    static std::vector<ai::ClientTool> logged(const std::shared_ptr<FullsongRecorder>& self, const std::string& window, const std::string& track,
+                                              std::vector<ai::ClientTool> tools) {
+        int attempt = 0;
+        {
+            std::lock_guard<std::mutex> lk(self->m);
+            attempt = self->loops[window]++;
+        }
+        for (auto& t : tools) {
+            orch::ToolCallSite site;
+            site.cell = self->cell;
+            site.window = window;
+            site.windowTrack = track;
+            site.attempt = attempt;
+            site.tool = t.definition.name;
+            if (!t.identity.handlerEntry.empty())
+                site.handlerDigest = ai::handlerDigest(t.identity.source, t.identity.handlerEntry, t.identity.behaviourVersion);
+            t.handler = [self, site, inner = t.handler](const Json& in) {
+                const ai::ToolOutcome out = inner(in);
+                std::lock_guard<std::mutex> lk(self->m);
+                orch::ToolCallSite here = site;
+                here.order = ++self->toolOrder;
+                if (!orch::appendToolResultRow(self->toolLog, orch::toolResultRow(here, in, out.ok, out.content, self->roles)).ok()) {
+                    self->toolLogFailed = true;  // FR-020: named at once, and no further request is sent
+                    noteRecordFailure(QString::fromStdWString(self->toolLog.wstring()), "a row could not be written");
+                }
+                return out;
+            };
+        }
+        return tools;
+    }
+};
+
+// MG-1134: outermost layer of a fullsong window's provider; notes every request for the records.
+class RequestLogProvider : public ai::ModelProvider {
+public:
+    RequestLogProvider(std::unique_ptr<ai::ModelProvider> inner, std::shared_ptr<FullsongRecorder> rec) : inner_(std::move(inner)), rec_(std::move(rec)) {}
+    std::string name() const override { return inner_->name(); }
+    bool isMock() const override { return inner_->isMock(); }
+    ai::ProviderCapabilities capabilities() const override { return inner_->capabilities(); }
+    void cancel() override { inner_->cancel(); }
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        t_fromCheckpoint = false;
+        const auto t0 = std::chrono::steady_clock::now();
+        ai::StructuredResponse r = inner_->send(req);
+        const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count();
+        rec_->request(windowKeyOf(req), r.requestId, r.text, r.ok, r.stopReason, r.stopReasonRaw, r.failure, r.usage, static_cast<std::int64_t>(ms),
+                      t_fromCheckpoint);
+        return r;
+    }
+
+private:
+    std::unique_ptr<ai::ModelProvider> inner_;
+    std::shared_ptr<FullsongRecorder> rec_;
+};
 
 Json checkpointSummary(const std::shared_ptr<Checkpoint>& cp) {
     Json j = Json::object();
@@ -4045,6 +4642,8 @@ struct FullsongOptions {
     std::string briefId;
     std::uint64_t seed = 0;
     bool study = false;  // MG-1133: all four brief options given
+    int killSend = 0, killMs = 0;  // MG-1134 FR-008a
+    QString pauseFile;             // MG-1134 FR-015
 };
 const std::set<std::string>& fullsongMockScripts() {
     static const std::set<std::string> k = {"ok", "local_fail", "gen_f16", "gen_f16_fail_window", "window_ok", "window_repair", "window_tools", "window_loop",
@@ -4120,6 +4719,20 @@ std::optional<FullsongOptions> fullsongOptions(const Args& a, const std::string&
         const qulonglong n = sok ? sv.toULongLong(&sok) : 0;
         if (!sok || n > (1ull << 53) - 1) return usage("--seed N (decimal, 0..9007199254740991)");
         o.seed = n;
+    }
+    // MG-1134: the planted stop (tests only) and the pause file.
+    auto conflict = [](const char* m) -> std::optional<FullsongOptions> {
+        std::fprintf(stderr, "real.option_conflict: %s; nothing was done\n", m);
+        return std::nullopt;
+    };
+    const bool checkpointed = !a.get("checkpoint").isEmpty();
+    if (a.v.count("kill-send") || a.v.count("kill-ms")) {
+        if (!a.v.count("kill-send") || !o.mock || !checkpointed) return conflict("--kill-send N [--kill-ms M] needs --mock yes and --checkpoint");
+        if (!range("kill-send", 0, 1, 100000, o.killSend) || !range("kill-ms", 0, 0, 60000, o.killMs)) return std::nullopt;
+    }
+    if (a.v.count("pause-file")) {
+        o.pauseFile = a.get("pause-file");
+        if (o.pauseFile.isEmpty() || !checkpointed || g_cli) return conflict("--pause-file PATH needs --checkpoint and the API backend");
     }
     return o;
 }
@@ -4297,6 +4910,352 @@ std::string fullsongSystemSuffix(const FullsongOptions& o) {
     return systemSuffix;
 }
 
+// MG-1134 FR-001: the settings of one fullsong checkpoint, in the order they are compared. Canonical text only: no path,
+// no key, no prompt text. The mock script is left out: it describes the simulated provider, not the requests.
+std::vector<std::pair<std::string, Json>> fullsongSettings(const Args& a, const FullsongOptions& fo, const std::optional<GenSettings>& gen) {
+    const auto num = [](std::int64_t v) { return Json(std::to_string(v)); };
+    const auto flag = [](bool v) { return Json(v ? "yes" : "no"); };
+    const auto text = [](const QString& v) { return v.isEmpty() ? Json() : Json(v.toStdString()); };
+    const auto given = [&a](const char* key) { return a.get(key).isEmpty() ? Json() : Json(a.get(key).toStdString()); };
+    const std::string provider = a.get("provider", "local").toStdString();
+    return {{"provider", Json(provider)},
+            {"model", Json(a.get("model", provider == "local" ? kQwenModel : "claude-opus-5-5").toStdString())},
+            {"variant", Json(fo.variantName)},
+            {"windows", Json(fo.windows.toStdString())},
+            {"repairs", num(fo.repairs)},
+            {"critique", num(fo.critique)},
+            {"workers", num(fo.workers)},
+            {"max_tokens", num(fo.maxTokens)},
+            {"effort", text(a.get("effort", provider == "claude" ? "low" : ""))},
+            {"timeout", num(fo.timeout)},
+            {"check_draft", flag(fo.checkDraft)},
+            {"rich_tools", flag(fo.richTools)},
+            {"no_think", flag(fo.noThink)},
+            {"mock", flag(fo.mock)},
+            {"target", given("target")},
+            {"tool_subset", given("tool-subset")},
+            {"tool_turns", num(fo.toolTurns)},
+            {"loop_turn_budget", given("loop-turn-budget")},
+            {"cell_time_cap", given("cell-time-cap")},
+            {"request_bytes", gen ? num(gen->caps.requestBytes) : Json()},
+            {"tool_result_bytes", gen ? num(gen->caps.resultBytes) : Json()},
+            {"guard_families_sha256", gen ? Json(gen->guardSha256) : Json()},
+            {"song_cap_usd", fo.songCapMicros ? Json(usd6(static_cast<double>(*fo.songCapMicros) / 1e6)) : Json()},
+            {"share", given("share")},
+            {"budget_profile_sha256", a.get("budget-profile").isEmpty() ? Json() : Json(fileSha(a.get("budget-profile")))},
+            {"brief_id", fo.study ? Json(fo.briefId) : Json()},
+            {"brief_sha256", fo.study ? Json(fo.briefSha256.toStdString()) : Json()},
+            {"seed", fo.study ? Json(std::to_string(fo.seed)) : Json()},
+            {"system_suffix_sha256", Json(sha256Hex(fullsongSystemSuffix(fo)))}};
+}
+constexpr const char* kCheckpointSchema = "mg.fullsong_checkpoint/1";
+
+// MG-1134 FR-022: a run that can pay for answers keeps them in a checkpoint; without one a restart would pay again.
+// 0 = go on, 2 = refused.
+int paidCheckpointGate(const Args& a, const QString& cmd) {
+    if (cmd != "fullsong" && cmd != "bench" && cmd != "aisong") return 0;
+    const bool unpaid = a.get("mock") == "yes" || a.get("dry-run") == "yes" || a.get("preflight") == "yes" || g_cli ||
+                      (cmd == "fullsong" && a.get("variant") == "offline");
+    if (unpaid || a.get("provider") != "claude" || !a.get("checkpoint").isEmpty()) return 0;
+    std::fprintf(stderr, "usage: a paid %s run needs --checkpoint FILE, which keeps a request from being sent twice; nothing was done\n",
+                 cmd.toUtf8().constData());
+    return 2;
+}
+
+// MG-1134 FR-002: an existing checkpoint belongs to one set of settings. Runs before the authorization, the share, the
+// ledger, any chain and any file of the run; the checkpoint is only read. 0 = go on, 2 = refused.
+int fullsongCheckpointGate(const Args& a) {
+    const QString path = a.get("checkpoint");
+    if (path.isEmpty() || a.get("dry-run") == "yes" || a.get("preflight") == "yes") return 0;
+    const QFileInfo info(path);
+    if (!info.exists() || info.size() == 0) return 0;  // new or empty: the settings line is written at the start
+    auto refuse = [](const std::string& code, const std::string& why) {
+        std::fprintf(stderr, "%s: %s; nothing was done and the checkpoint is unchanged\n", code.c_str(), why.c_str());
+        return 2;
+    };
+    const auto fo = fullsongOptions(a, a.get("provider", "local").toStdString());
+    if (!fo) return 2;
+    const auto gen = genSettingsFrom(a, false);
+    if (!gen) return 2;
+    QFile f(path);
+    if (!f.open(QIODevice::ReadOnly)) return refuse("real.checkpoint_settings_invalid", "the checkpoint cannot be read");
+    const QByteArray first = f.readLine();
+    const auto parsed = Json::parse(first.trimmed().toStdString());
+    if (!first.endsWith('\n') || !parsed.ok() || !parsed.value().isObject())
+        return refuse("real.checkpoint_settings_invalid", "the first line of the checkpoint is torn or not readable");
+    const Json& have = parsed.value();
+    if (have["event"].asString() != "settings")
+        return refuse("real.checkpoint_settings_missing",
+                      "the checkpoint has no settings line; start again with a new checkpoint file, the old one stays as it is");
+    if (have["schema"].asString() != kCheckpointSchema) return refuse("real.checkpoint_settings_invalid", "the settings line has another schema");
+    while (!f.atEnd()) {
+        const auto line = Json::parse(f.readLine().trimmed().toStdString());
+        if (line.ok() && line.value()["event"].asString() == "settings")
+            return refuse("real.checkpoint_settings_invalid", "the checkpoint has more than one settings line");
+    }
+    for (const auto& [name, value] : fullsongSettings(a, *fo, *gen))
+        if (!have.contains(name) || !(have[name] == value))
+            return refuse("real.checkpoint_settings_mismatch", "this run's " + name + " differs from the checkpoint's");
+    return 0;
+}
+
+// The settings line of a new checkpoint, on disk before the first request. false = the file cannot be written.
+bool writeFullsongSettings(const Args& a, const FullsongOptions& fo, const std::optional<GenSettings>& gen) {
+    const QString path = a.get("checkpoint");
+    if (path.isEmpty() || QFileInfo(path).size() > 0) return true;
+    QDir().mkpath(QFileInfo(path).absolutePath());
+    Json line = Json::object();
+    for (const auto& [name, value] : fullsongSettings(a, fo, gen)) line[name] = value;
+    line["event"] = "settings";
+    line["schema"] = kCheckpointSchema;
+    return recordLine(path, line);
+}
+
+// MG-1134 FR-014, FR-023: a request whose usage row is missing (the process stopped with the request outstanding, or the
+// row could not be written or was cut off). The next run in that folder adds the row: the reserved bound, and the usage
+// of the request log's result line when the answer arrived. false = the file cannot be written.
+bool addOutstandingUsageRows(const WireState& w) {
+    auto linesOf = [](const QString& path) {
+        QFile f(path);
+        return f.open(QIODevice::ReadOnly) ? f.readAll().split('\n') : QList<QByteArray>();
+    };
+    const QString usagePath = QString::fromStdWString(w.usageFile.wstring());
+    const qsizetype columns = QByteArray(orch::kUsageHeader).count('\t');
+    std::set<std::string> written;
+    QList<QByteArray> usageLines = linesOf(usagePath);
+    if (!usageLines.isEmpty()) usageLines.removeLast();  // what follows the last line end is empty or a cut-off row
+    for (const QByteArray& line : usageLines)
+        if (line.count('\t') == columns) written.insert(line.left(line.indexOf('\t')).toStdString());
+    std::vector<Json> dispatched;
+    std::map<std::string, Json> results;
+    for (const QByteArray& line : linesOf(w.wireLog)) {
+        const auto j = Json::parse(line.trimmed().toStdString());
+        if (!j.ok()) continue;
+        const std::string event = j.value()["event"].asString();
+        if (event == "dispatch") dispatched.push_back(j.value());
+        else if (event == "result") results[j.value()["id"].asString()] = j.value();
+    }
+    std::string rows;
+    for (const Json& d : dispatched) {
+        const std::string id = d["id"].asString();
+        const Json result = results.count(id) ? results[id] : Json();
+        if (result["failure_code"].asString() == "real.record_write") continue;  // never sent: its lines were not on disk
+        if (!written.insert(id).second) continue;
+        ai::TokenUsage usage;  // not reported unless the result line says so
+        if (result["usage_reported"].asBool()) {
+            usage.reported = true;
+            usage.inputTokens = result["input_tokens"].asInt();
+            usage.outputTokens = result["output_tokens"].asInt();
+            usage.cacheCreationInputTokens = result["cache_creation_tokens"].asInt();
+            usage.cacheReadInputTokens = result["cache_read_tokens"].asInt();
+        }
+        rows += orch::usageRow(id, w.usageLane, worstMicrosOf(d["worst_usd"].asDouble()), usage);
+    }
+    return rows.empty() || appendUsageRows(w.usageFile, rows);
+}
+
+Json metricsSummary(const Composition& c);
+
+// MG-1982: writes `flags`, and `flagged` true when one of them keeps the song out of the success count. Nothing is written
+// for a song without flags, so its record keeps its bytes.
+void addSongFlags(Json& record, const std::vector<mgl::SongFlag>& flags) {
+    if (flags.empty()) return;
+    record["flags"] = mgl::songFlagsJson(flags);
+    if (mgl::countsApart(flags)) record["flagged"] = true;
+}
+
+// MG-1134: one finished fullsong run, as its record blocks need it.
+struct FullsongRun {
+    const FullsongOptions& fo;
+    QString outDir;
+    std::string model, effort, songArm, recordArm;
+    orch::RunIdentity identity;
+    std::shared_ptr<FullsongRecorder> rec;
+    std::shared_ptr<Checkpoint> checkpoint;
+    std::shared_ptr<WireState> wire;
+    const Composition& reference;  // the song form the run started from
+};
+// After a workflow error there is no report: the windows that sent a request, with the answers they received, so that
+// the records folder still holds them (MG-1134 FR-011). None of them was merged.
+std::vector<orch::WindowReport> windowsOfRequests(const FullsongRun& x, const std::string& errorCode) {
+    std::vector<orch::WindowReport> out;
+    for (const auto& w : orch::studyWindows(x.reference)) {
+        orch::WindowReport report;
+        report.window = w;
+        report.provider = true;
+        report.errorCode = errorCode;
+        for (std::size_t i = 0; i < x.rec->requests.size(); ++i) {
+            if (x.rec->requests[i].window != w.key) continue;
+            orch::WindowAttempt a;
+            a.text = x.rec->texts[i];
+            a.failureCode = x.rec->requests[i].failureCode;
+            report.attempts.push_back(a);
+        }
+        if (!report.attempts.empty()) out.push_back(report);
+    }
+    return out;
+}
+// The stop code of a halted run, in the words of its refusal.
+std::string haltCode(const WireState& w) {
+    if (w.haltReason == "song_cap") return "real.song_cap";
+    if (w.haltReason == "credit_gate") return "budget.credit_gate";
+    return w.haltReason.empty() ? std::string("real.halted") : w.haltReason;
+}
+
+// Adds cell_id, generation, final, window_outcomes, pause and records to `out`, keeps the song and writes the records
+// folder (FR-004..FR-007, FR-011..FR-016). Returns 0, or 3 when the run paused or a song or its records are missing.
+int addFullsongRecords(const FullsongRun& x, const Result<orch::FullSongReport>& r, ws::WorkspaceService& svc, Json& out) {
+    const bool offline = x.fo.variant == orch::WorkflowVariant::Offline;
+    const FullsongRecorder& rec = *x.rec;
+    out["cell_id"] = rec.cell;
+    const std::vector<orch::WindowReport> windows = r.ok() ? r.value().windows : std::vector<orch::WindowReport>();
+    int selected = 0, accepted = 0, ended = 0;
+    std::string firstFailure, plan;
+    for (const auto& w : windows) {
+        if (!offline && !w.provider) continue;  // engine windows beside a provider selection do not count
+        ++selected;
+        if (orch::windowClass(w) != "paused") ++ended;
+        if (!orch::windowAccepted(w)) {
+            if (firstFailure.empty()) firstFailure = w.errorCode.empty() ? orch::windowClass(w) : w.errorCode;
+            continue;
+        }
+        ++accepted;
+        for (const auto& att : w.attempts)
+            if (att.passed)
+                if (const auto doc = Json::parse(att.text); doc.ok()) plan += doc.value().dump() + "\n";
+    }
+    std::optional<ws::Snapshot> head;
+    if (r.ok())
+        if (auto s = svc.snapshot(r.value().finalBranch); s.ok()) head = s.value();
+    const bool committed = accepted > 0 && head;
+    const bool paused = x.checkpoint && x.checkpoint->paused;
+    const bool halted = x.wire->halted || recordFailed();
+
+    std::string error;
+    if (recordFailed()) error = "real.record_write";
+    else if (!r.ok()) error = r.error().code;
+    else if (halted) error = haltCode(*x.wire);
+    else if (paused) error = "real.paused";
+    else if (accepted < selected || !committed) error = firstFailure.empty() ? std::string("real.no_song") : firstFailure;
+
+    Json fin = Json::object();
+    fin["revision"] = committed ? Json(head->revision.id.str()) : Json();
+    fin["score_hash"] = committed ? Json(head->revision.scoreHash) : Json();
+    fin["metrics"] = committed ? metricsSummary(head->envelope.score) : Json::object();
+    if (committed) addSongFlags(fin, mgl::songFlags(head->envelope.score));  // MG-1982
+    SongKeeper::Kept kept;
+    bool songKept = false;
+    if (committed) {
+        songKept = g_songs.keep(x.songArm, x.fo.study ? x.fo.briefId : std::string("fullsong"), x.fo.study ? x.fo.seed : 0, x.model, head->envelope.score, plan, &kept);
+        if (!songKept && error.empty()) error = "real.record_write";
+    }
+    fin["song_kept"] = songKept;
+    fin["songs_folder"] = committed ? QDir(g_songs.root).relativeFilePath(g_songs.songsDir()).toStdString() : std::string();
+    if (songKept) {
+        fin["song_file"] = kept.rel.toStdString();
+        fin["song_sha256"] = kept.midSha;
+    }
+
+    Json g = Json::object();
+    g["status"] = !committed ? "failed" : accepted == selected && !halted ? "completed" : "partial";
+    g["provider_calls"] = static_cast<std::int64_t>(rec.requests.size());
+    g["tool_calls"] = r.ok() ? r.value().toolCalls : std::int64_t(0);
+    Json u = Json::object();
+    u["reported"] = !rec.requests.empty() && rec.allReported;
+    u["input_tokens"] = rec.usage.inputTokens;
+    u["output_tokens"] = rec.usage.outputTokens;
+    u["cache_creation_tokens"] = rec.usage.cacheCreationInputTokens;
+    u["cache_read_tokens"] = rec.usage.cacheReadInputTokens;
+    u["reasoning_tokens"] = rec.usage.reasoningTokens;
+    g["usage"] = u;
+    g["effort"] = x.effort.empty() ? std::string("provider_default") : x.effort;
+    Json ms = Json::object();
+    ms["total"] = rec.totalMs;
+    ms["max"] = rec.maxMs;
+    g["latency_ms"] = ms;
+    g["truncated"] = rec.truncated;
+    g["replayed"] = x.checkpoint ? x.checkpoint->replayed + x.checkpoint->loopsReplayed : 0;
+    g["uncertain"] = x.checkpoint ? x.checkpoint->uncertain + x.checkpoint->loopsUncertain : 0;
+    if (!error.empty()) g["error"] = error;
+    out["generation"] = g;
+    out["final"] = fin;
+    out["window_outcomes"] = orch::windowOutcomesJson(windows);
+    if (!x.fo.pauseFile.isEmpty()) {
+        Json p = Json::object();
+        p["paused"] = paused;
+        p["restart_window"] = paused ? Json(x.checkpoint->restartWindow) : Json();
+        p["windows_done"] = ended;
+        out["pause"] = p;
+    }
+
+    Json records = Json::object();
+    std::string recordsError = r.ok() && !head ? std::string("real.record_write") : std::string();
+    if (recordsError.empty()) {
+        orch::RecordsInput in;
+        in.cellId = rec.cell;
+        in.arm = x.recordArm;
+        in.model = x.model;
+        in.identity = x.identity;
+        in.identity.actualRunLabel = x.identity.runLabel;
+        in.identity.actualBinaryIdentity = fileSha(QCoreApplication::applicationFilePath());
+        in.windows = r.ok() ? windows : windowsOfRequests(x, r.error().code);
+        in.song = head ? head->envelope.score : orch::studySkeleton(x.reference);
+        in.songCommitted = committed;
+        in.requests = rec.requests;
+        std::error_code ec;
+        if (std::filesystem::exists(rec.toolLog, ec)) {
+            auto rows = orch::readToolResultRows(rec.toolLog);
+            if (rows.ok()) in.toolRows = rows.value();
+            else recordsError = rows.error().code;
+        }
+        if (rec.toolLogFailed) recordsError = "real.record_write";
+        const auto written = orch::writeFullsongRecords(std::filesystem::path(x.outDir.toStdWString()) / orch::kRecordsFolder, in, kept.rel.toStdString(), kept.midSha);
+        if (!written.ok()) {
+            recordsError = written.error().code;
+        } else {
+            records["folder"] = orch::kRecordsFolder;
+            records["manifest_sha256"] = written.value().manifestSha256;
+            records["unattributed_notes"] = written.value().unattributedNotes;
+            if (songKept && !g_songs.addSource(kept, ".records.json", written.value().manifest)) recordsError = "real.record_write";
+        }
+    }
+    if (!recordsError.empty()) records["error"] = recordsError;
+    out["records"] = records;
+    return paused || (committed && !songKept) || !recordsError.empty() ? 3 : 0;
+}
+
+// MG-1134 FR-017: the summary of a batch of fullsong runs. Reads the listed run folders, writes --out, sends nothing.
+int cmdFullsongSummary(const Args& a) {
+    const QString cellsFile = a.get("cells"), outFile = a.get("out"), songs = a.get("songs-root");
+    if (cellsFile.isEmpty() || outFile.isEmpty()) {
+        std::fprintf(stderr, "usage: real_validation fullsong-summary --cells FILE --out FILE [--songs-root DIR]\n");
+        return 2;
+    }
+    QFile f(cellsFile);
+    if (!f.open(QIODevice::ReadOnly)) {
+        std::fprintf(stderr, "real.cell_list_invalid: the cell list cannot be read; nothing was written\n");
+        return 2;
+    }
+    const auto cells = orch::parseCellList(f.readAll().toStdString(), std::filesystem::path(QFileInfo(cellsFile).absolutePath().toStdWString()));
+    if (!cells.ok()) {
+        std::fprintf(stderr, "%s: %s; nothing was written\n", cells.error().code.c_str(), cells.error().message.c_str());
+        return 2;
+    }
+    std::optional<std::filesystem::path> songsRoot;
+    if (!songs.isEmpty()) songsRoot = std::filesystem::path(songs.toStdWString());
+    const Json out = orch::fullsongSummary(cells.value(), songsRoot);
+    const std::string text = out.dump(1) + "\n";
+    if (!writeFile(outFile, text)) {
+        std::fprintf(stderr, "the summary cannot be written\n");
+        return 4;
+    }
+    std::printf("%s", text.c_str());
+    for (const auto& c : out["cells"].asArray())
+        if (c.contains("check") && c["check"].asString() != "ok")
+            std::fprintf(stderr, "%s: cell %s %s\n", c["check"].asString().c_str(), c["cell"].asString().c_str(), c["check_detail"].asString().c_str());
+    return out["check_failures"].asInt() > 0 ? 5 : 0;
+}
+
 // MG-1127 FR-005: the credit-gate row of a ring run (spent + reserved of the key ring against 800 USD).
 Json creditGateRow(double runWorst, Json& reasons) {
     Json g = Json::object();
@@ -4340,6 +5299,8 @@ int cmdFullSong(const Args& a) {
     if (study) {  // MG-1133 FR-007: the brief bytes as read, before the store, the chain or any request
         QFile bf(QDir(outDir).filePath("brief.json"));
         if (!bf.open(QIODevice::WriteOnly) || bf.write(study->bytes) != study->bytes.size()) return 4;
+        bf.close();
+        if (bf.error() != QFileDevice::NoError) return 4;
     }
     // MG-1078 T030: --mock yes runs over the scripted adapters (never a transport); --mock-script ok | local_fail.
     const bool mock = fo.mock;
@@ -4506,6 +5467,10 @@ int cmdFullSong(const Args& a) {
             out["error"] = f["code"];
             genRecord["failed_conditions"] = census["failed_conditions"];
             out["gen"] = genRecord;
+            if (!orch::rotateExisting(std::filesystem::path(outDir.toStdWString()) / "result.json").ok()) {
+                std::fprintf(stderr, "real.record_write: the earlier result.json cannot be renamed; nothing was sent; %s\n", kRecordNextStep);
+                return 4;
+            }
             writeFile(QDir(outDir).filePath("result.json"), out.dump());
             return 7;
         }
@@ -4519,7 +5484,23 @@ int cmdFullSong(const Args& a) {
         if (QFileInfo::exists(f)) QFile::remove(f);
     auto opened = ws::SqliteWorkspaceStore::open(dbPath.toStdString());
     if (!opened.ok()) return 4;
+    // MG-1134: the settings line comes first in a new checkpoint; the tool log of an earlier run is kept under another name.
+    if (!writeFullsongSettings(a, fo, gen)) {
+        std::fprintf(stderr, "checkpoint: the settings line cannot be written; nothing was sent\n");
+        return 4;
+    }
+    const std::filesystem::path runFolder(outDir.toStdWString());
+    for (const char* earlier : {orch::kToolResultLog, "result.json"})
+        if (!orch::rotateExisting(runFolder / earlier).ok()) {
+            std::fprintf(stderr, "real.record_write: the earlier %s cannot be renamed; nothing was sent; %s\n", earlier, kRecordNextStep);
+            return 4;
+        }
     const auto checkpoint = makeCheckpoint(a);
+    if (checkpoint) {
+        checkpoint->killSend = fo.killSend;
+        checkpoint->killMs = fo.killMs;
+        checkpoint->pauseFile = fo.pauseFile;
+    }
     if (checkpoint && checkpoint->backend != g_backend) {  // MG-1218 (owner Q4)
         std::fprintf(stderr, "real.checkpoint_backend: the checkpoint belongs to the %s backend, this run is %s; a backend switch is a new "
                              "attempt in a new folder; nothing was started\n", checkpoint->backend.c_str(), g_backend.c_str());
@@ -4547,6 +5528,24 @@ int cmdFullSong(const Args& a) {
     cb.wire->songCapMicros = fo.songCapMicros;               // MG-1127 FR-004
     cb.wire->creditGate = claudeRun && g_share.ring;         // MG-1127 FR-005
     cb.consentDenied = a.get("consent") == "denied";
+    if (claudeRun && !g_cli) {  // MG-1134 FR-014
+        cb.wire->usageFile = runFolder / orch::kUsageFile;
+        cb.wire->usageLane = g_songs.experiment.toStdString();
+        if (!addOutstandingUsageRows(*cb.wire)) {
+            std::fprintf(stderr, "real.record_write: the usage rows cannot be written; nothing was sent; %s\n", kRecordNextStep);
+            return 4;
+        }
+    }
+    // MG-1134: the run's recorder. CLI songs and cells have their own arm (owner Q5: never pooled with API ones).
+    const std::string recordArm = gen ? "GEN" : variant == orch::WorkflowVariant::PlanOnly ? "P+" : variantName;
+    auto recorder = std::make_shared<FullsongRecorder>();
+    recorder->toolLog = runFolder / orch::kToolResultLog;
+    recorder->cell = orch::fullsongCellId(g_songs.experiment.toStdString(), fo.study ? fo.briefId : std::string("fullsong"), fo.study ? fo.seed : 0,
+                                          recordArm + (g_cli ? "-cli" : ""));
+    recorder->roles = orch::trackRoles(reference, windows);
+    orch::RunIdentity identity;
+    identity.runLabel = variant == orch::WorkflowVariant::Offline ? "offline" : mock ? "mock" : "real";
+    identity.binaryIdentity = fileSha(QCoreApplication::applicationFilePath());
     announceBackend(cb.wire->wireLog);
     // MG-1215: a CLI mock runs the fake claude instead of the scripted adapters
     if (mock && !g_cli) installMockAdapters(cb.factory, mockScript, study ? std::make_shared<const Composition>(reference) : nullptr);
@@ -4672,6 +5671,33 @@ int cmdFullSong(const Args& a) {
             return runCliLoopCell(key, req, tools, opts, cliWire, model, cliTimeout);
         };
     }
+    // MG-1134 FR-010: every tool call writes one row (the GEN route writes its gen_receipt rows above). A CLI loop is one
+    // process, so it gives one request record per loop.
+    if (variant == orch::WorkflowVariant::ToolUse) {
+        const bool logTools = !gen;
+        const bool cliLoop = static_cast<bool>(o.toolLoopRunner);
+        auto run = o.toolLoopRunner;
+        if (!run)
+            run = [](ai::ModelProvider& p, const ai::StructuredRequest& req, const std::vector<ai::ClientTool>& tools, const ai::ToolLoopOptions& opts) {
+                return ai::runToolLoop(p, req, tools, opts);
+            };
+        o.toolLoopRunner = [run, recorder, logTools, cliLoop, &windows, cp = checkpoint](ai::ModelProvider& p, const ai::StructuredRequest& req,
+                                                                                       const std::vector<ai::ClientTool>& tools, const ai::ToolLoopOptions& opts) {
+            const std::string key = windowKeyOf(req);
+            std::string track;
+            for (const auto& w : windows)
+                if (w.key == key) track = w.track;
+            const int replayedBefore = cp ? cp->loopsReplayed : 0;
+            const auto start = std::chrono::steady_clock::now();
+            ai::ToolLoopResult lr = run(p, req, logTools ? FullsongRecorder::logged(recorder, key, track, tools) : tools, opts);
+            if (cliLoop)
+                recorder->request(key, std::string(), lr.text, lr.ok, lr.stopReason, lr.stopReasonRaw,
+                                  lr.failure, lr.usage,
+                                  std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start).count(),
+                                  cp && cp->loopsReplayed > replayedBefore);
+            return lr;
+        };
+    }
     const std::string genEffort = cb.effort.toStdString();
     auto gated = [&](std::unique_ptr<ai::ModelProvider> owned, ai::ModelProvider* shared) -> std::unique_ptr<ai::ModelProvider> {
         if (!gen) return owned;
@@ -4694,7 +5720,7 @@ int cmdFullSong(const Args& a) {
                            : std::make_unique<WindowContextProvider>(nullptr, p, reference, windows, model);
                 w->systemSuffix_ = systemSuffix;
                 w->study_ = studyPtr;
-                return w;
+                return std::make_unique<RequestLogProvider>(std::move(w), recorder);
             };
         } else {
             o.providers = [&]() -> std::unique_ptr<ai::ModelProvider> {
@@ -4708,7 +5734,7 @@ int cmdFullSong(const Args& a) {
                 auto w = std::make_unique<WindowContextProvider>(gated(std::move(owned), nullptr), nullptr, reference, windows, model);
                 w->systemSuffix_ = systemSuffix;
                 w->study_ = studyPtr;
-                return w;
+                return std::make_unique<RequestLogProvider>(std::move(w), recorder);
             };
         }
     }
@@ -4813,17 +5839,23 @@ int cmdFullSong(const Args& a) {
     out["charged_usd"] = cb.wire->chargedThisRun;
     out["credit_gate_usd"] = cb.wire->creditGate ? Json(static_cast<double>(kFullsongCreditGateMicros) / 1e6) : Json();
     out["stop_reason"] = cb.wire->halted ? (cb.wire->haltReason.empty() ? std::string("halted") : cb.wire->haltReason) : std::string("none");
+    if (recordFailed()) out["stop_reason"] = "real.record_write";  // MG-1134 FR-020
+    // MG-1134: the aisong-shaped blocks, the kept song and the records folder.
+    const FullsongRun finished{fo, outDir, model, cb.effort.toStdString(), variantName + (g_cli ? "-cli" : ""), recordArm, identity, recorder, checkpoint, cb.wire, reference};
+    const int recordsCode = addFullsongRecords(finished, r, svc, out);
+    if (recordFailed()) out["stop_reason"] = "real.record_write";  // FR-020: also the kept song and records written just above
     const std::string text = out.dump();
     writeFile(QDir(outDir).filePath("result.json"), text);
     std::printf("%s\n", text.c_str());
     if (genCapBeforeFirstSend) return 7;
     if (genReceiptMismatch) return 5;
+    if (recordsCode != 0) return recordsCode;
     return r.ok() && !cb.wire->halted ? 0 : 3;
 }
 
 // Mocks for `--mock yes` (tests only; every result of such a run is labelled mock and never counts as real evidence).
 struct MockAdapterState {
-    std::string script = "ok";  // ok | plan_fail | plan_always (bench: every request without tools gets the plan) | local_fail
+    std::string script = "ok";  // ok | plan_fail | plan_no_notes | plan_always (bench: every request without tools gets the plan) | local_fail
                                 // | MG-1128 plan_cut, plan_cut_twice, plan_cut_uncertain
                                 // | MG-1141 role_cut, role_cut_empty, role_context (the first role request is cut)
                                 // | MG-1127 fullsong window scripts (window_ok, window_repair, window_tools, window_loop,
@@ -4835,6 +5867,8 @@ struct MockAdapterState {
     std::string cutRole;
     std::shared_ptr<const Composition> reference;  // MG-1127: the offline reference (window answers), built once
 };
+
+std::function<void(int)> g_mockSendHook;  // mgrv::testing::setMockSendHook (tests only)
 
 std::string mockPlanMgl() {
     for (const auto& e : mgl::modelExamples())
@@ -4861,6 +5895,7 @@ public:
         recordRequest(r);
         if (kind_ == ai::ProviderKind::Claude) ++g_spy.cloudAdapterSends;
         ++s_->calls;
+        if (g_mockSendHook) g_mockSendHook(s_->calls.load());  // MG-1134 (tests only)
         std::lock_guard<std::mutex> lk(s_->m);
         ai::StructuredResponse out;
         out.providerName = name();
@@ -4932,7 +5967,9 @@ public:
             out.text = "No plan from this scripted mock.";
         } else if (r.tools.empty() && (!s_->planSent || s_->script == "plan_always")) {
             s_->planSent = true;
-            out.text = mockPlanMgl();
+            // MG-1982: plan_no_notes answers with a valid plan that has no track.
+            out.text = s_->script == "plan_no_notes" ? "MGL 1\nCOMPOSITION \"Made up\"\nKEY A_MINOR\nTEMPO 96\nMETER 4/4\nSECTION A 4 BARS\nHARMONY main { Am | F | C | G }\n"
+                                                     : mockPlanMgl();
         } else if (offersSummary && !followUp) {
             out.toolCalls = {ai::ToolCall{"call-" + std::to_string(s_->calls.load()), "song_summary", Json::object()}};
             out.stopReason = ai::StopReason::ToolUse;
@@ -4958,6 +5995,7 @@ private:
         out.usage.inputTokens = 100;
         out.usage.outputTokens = 20;
         out.usage.reported = true;
+        out.usage.serviceTier = "standard";  // MG-1134: as the API reports it
         out.stopReason = ai::StopReason::EndTurn;
         out.stopReasonRaw = "end_turn";
         Json task;
@@ -5279,13 +6317,13 @@ int cmdBench(const Args& a) {
                         copyRows.push_back(CopyRow{kept, std::to_string(pos + 1), usd6(cell.usd)});
                     }
                 }
-                appendLine(cellsPath, cellJson(cell));
+                recordLine(cellsPath, cellJson(cell));
                 done.insert(key);
                 ++ran;
                 if (a4 && arm == "claude-direct-mgl" && comp.ok()) {
                     bench::Cell c4;
                     bench::refineToA4(comp.value(), prompt, seed, cfg, cell, &c4);
-                    appendLine(cellsPath, cellJson(c4));
+                    recordLine(cellsPath, cellJson(c4));
                 }
                 std::printf("%s %s %s requests %d tokens %lld/%lld %s\n", key.c_str(), cell.status.c_str(), cell.error.c_str(), cell.requests,
                             static_cast<long long>(cell.inputTokens), static_cast<long long>(cell.outputTokens), cell.model.c_str());
@@ -5747,6 +6785,12 @@ int cmdAiSong(const Args& a) {
                      modelOutputLimit, provider.c_str());
         return 2;
     }
+    const std::string unstated = a.get("unstated-values", "program").toStdString();
+    if (unstated != "program" && unstated != "plan") {
+        std::fprintf(stderr, "real.unstated_values: --unstated-values must be program or plan; nothing was sent\n");
+        return 2;
+    }
+    const bool planDecides = unstated == "plan";  // MG-1280 amendment 001
     const bool planContinuation = !g_cli;  // MG-1128: the CLI backend sends single-turn plan requests (no continuation)
     if (opt.dryRun) {
         // chore C33: the plan requests (MG-593 planner: the first request and at most one repair) and every coordinator
@@ -5944,7 +6988,11 @@ int cmdAiSong(const Args& a) {
 
     // 2. LLM plan through the MG-593 planner (at most one repair turn; never the offline planner here).
     orch::SongSessionPlanner planner(song, ids);
-    const orch::PlanDraft base = composer::planDraftFromBrief(brief);
+    // MG-1280 amendment 001: the registered runs keep the program's tempo and metre when nobody chose one; with
+    // --unstated-values plan the plan decides, as in the studio.
+    orch::PlanDraft base = composer::planDraftFromBrief(brief);
+    base.defaults.planDecides = planDecides;
+    if (planDecides) out["unstated_values"] = "plan";
     if (planContinuation) {
         // MG-1128: one continuation of a cut plan; its worst case (input with margin and the plan limit at the output
         // price) must fit the share cap and the run allowance before it is recorded and sent (the wire guard then
@@ -5998,6 +7046,7 @@ int cmdAiSong(const Args& a) {
     }
     const bool planOk = plan.status == orch::LlmPlanStatus::Proposed && plan.provenance.source == orch::kPlanSourceModel;
     pj["real_path"] = planOk ? "ok" : "failed";
+    addSongFlags(pj, plan.flags);  // MG-1982: real_path stays "ok" (the plan is a real model's and is used)
     out["plan"] = pj;
     if (!planOk) return done(3);
 
@@ -6152,6 +7201,7 @@ int cmdAiSong(const Args& a) {
     g["max_calls"] = cfg.budget.providerCallsPerSession;
     g["steps"] = coord.usage().steps;
     g["provider_calls"] = coord.usage().providerCalls;
+    g["role_activity"] = coord.usage().roleActivity();
     Json usage = Json::object();
     usage["reported"] = coord.usage().tokensReported;
     usage["input_tokens"] = coord.usage().inputTokens;
@@ -6279,6 +7329,7 @@ int cmdAiSong(const Args& a) {
         fj["score_hash"] = head.value().revision.scoreHash;
     }
     fj["metrics"] = metricsSummary(finalScore);
+    addSongFlags(fj, mgl::songFlags(finalScore));  // MG-1982
     SongKeeper::Kept kept;
     // MG-1219: CLI songs in their own arm (owner Q5, never pooled with the API arm)
     const std::string songArm = g_cli && !(provider.size() >= 4 && provider.compare(provider.size() - 4, 4, "-cli") == 0) ? provider + "-cli" : provider;
@@ -6412,7 +7463,9 @@ orch::PlanDraft planBase(const Settings& st, const std::string& spec) {
     composer::SongBrief b;
     b.prompt = st.brief + "\n\nApproved song spec (JSON): " + bounded(spec, kSpecBound);
     b.durationSeconds = st.durationSeconds;
-    return composer::planDraftFromBrief(b);
+    orch::PlanDraft base = composer::planDraftFromBrief(b);
+    base.defaults.planDecides = false;  // MG-1280 amendment 001: the registered campaign keeps its rule
+    return base;
 }
 
 // Repair reasons travel through the campaign as bounded strings "code | where | message".
@@ -7468,6 +8521,7 @@ int cmdProduction(const Args& a) {
         b.provider = &top;
         b.reservationFor = [&ch](const ai::StructuredRequest& r) { return ch.reservationFor(r); };
         b.adoptReservation = [&ch](const ws::ProviderAttemptId& id) { return ch.adoptReservation(id); };
+        b.settlePending = [&ch] { return ch.settlePending(); };
         return b;
     };
     orch::CampaignLanes lanes;
@@ -7977,7 +9031,21 @@ private:
 
 // Read-only totals: the opening balance (own line), each share, the reserve, the key ring and the combined cap. Labels
 // and amounts only; never key material, never a path. --key-ring-ledger FILE reads another ledger (tests).
+// With --spend-file FILE --reconcile-spend REQUEST it only settles one difference between that file and its journal.
 int cmdSpendTotal(const Args& a) {
+    if (a.v.count("reconcile-spend")) {
+        const QString file = a.get("spend-file"), request = a.get("reconcile-spend");
+        if (file.isEmpty() || request.isEmpty()) {
+            std::fprintf(stderr, "usage: spend-total --spend-file FILE --reconcile-spend REQUEST (both from the budget.records_disagree message)\n");
+            return 2;
+        }
+        RingRunLock run;
+        if (a.get("mock") != "yes" && !run.acquire()) {
+            std::fprintf(stderr, "blocked: a key-ring run of real_validation is active; nothing was changed\n");
+            return 3;
+        }
+        return reconcileSpend(file, request.toStdString());
+    }
     QString ledger = a.get("key-ring-ledger");
     if (ledger.isEmpty()) ledger = studioLedgerPath();
     if (ledger.isEmpty()) {
@@ -8183,21 +9251,23 @@ const std::set<std::string>* commandRow(const std::string& cmd) {
         // MG-1127: no key-file on fullsong (FR-002); song-cap-usd (FR-004). MG-1215..1217: the CLI backend options.
         {"fullsong", {"attempt", "brief-file", "brief-id", "brief-sha256", "cell-time-cap", "check-draft", "checkpoint", "cli-bridge-args", "cli-bridge-program",
                       "cli-help", "cli-loop-program", "cli-loop-program-args", "cli-program", "cli-program-args", "cli-version", "critique", "effort",
-                      "guard-families", "guard-families-sha256", "loop-turn-budget", "max-tokens", "mock-fail-window", "mock-script", "no-think", "repairs",
+                      "guard-families", "guard-families-sha256", "kill-ms", "kill-send", "loop-turn-budget", "max-tokens", "mock-fail-window", "mock-script", "no-think",
+                      "pause-file", "repairs",
                       "request-bytes", "rich-tools", "seed", "song-cap-usd", "target", "timeout", "tool-result-bytes", "tool-subset", "tool-turns",
                       "usage-file", "usage-start", "windows", "work", "workers"}},
         {"bench", {"a4", "arms", "checkpoint", "critique-budget", "effort", "keep-copy", "key-file", "max-tokens", "prompts", "repairs", "repo", "seeds",
                    "target", "timeout", "tool-iterations"}},
         {"connect", {"claude", "key-file", "local", "local-url", "pin-model"}},
         {"aisong", {"brief", "brief-id", "checkpoint", "cli-bridge-args", "cli-bridge-program", "cli-help", "cli-loop-program", "cli-loop-program-args", "cli-program", "cli-program-args", "cli-version", "cell-time-cap", "usage-file", "usage-start", "loop-turn-budget", "attempt",  "duration", "effort", "hints", "keep-copy", "key-file", "local-url", "max-calls", "max-tokens",
-                    "mock-script", "plan-max-tokens", "repo", "seed", "target", "timeout", "work"}},
+                    "mock-script", "plan-max-tokens", "repo", "seed", "target", "timeout", "unstated-values", "work"}},
         {"production", {"acknowledge-duplicate-charge", "album", "brief", "budget", "choice", "claude-model", "duration", "effort", "key-file", "label",
                         "local-timeout", "local-url", "mock-claude-limit-usd", "mock-script", "qwen-model", "resolve", "seeds", "stop-at", "target",
                         "timeout", "work"}},
-        {"spend-total", {}},
+        {"spend-total", {"reconcile-spend"}},
         // MG-1145: the census's whole row (it takes none of the common names: no key, share, provider, mock or dry run).
         {"gen-census", {"guard-families", "guard-families-sha256", "model", "out", "request-bytes", "tool-result-bytes", "tool-subset", "tool-turns"}},
         {"gen-replay", {"out", "run"}},  // MG-1147: strict row like gen-census
+        {"fullsong-summary", {"cells", "out", "songs-root"}},  // MG-1134: strict row, no common names
     };
     const auto it = rows.find(cmd);
     return it == rows.end() ? nullptr : &it->second;
@@ -8205,7 +9275,7 @@ const std::set<std::string>* commandRow(const std::string& cmd) {
 const std::set<std::string>& optionNames() {
     static const std::set<std::string> k = [] {
         std::set<std::string> all = commonOptionNames();
-        for (const char* c : {"resume", "resolve", "fullsong", "bench", "connect", "aisong", "production", "spend-total", "gen-census", "gen-replay"})
+        for (const char* c : {"resume", "resolve", "fullsong", "bench", "connect", "aisong", "production", "spend-total", "gen-census", "gen-replay", "fullsong-summary"})
             all.insert(commandRow(c)->begin(), commandRow(c)->end());
         return all;
     }();
@@ -8214,7 +9284,7 @@ const std::set<std::string>& optionNames() {
 std::set<std::string> optionNamesFor(const std::string& command) {
     const std::set<std::string>* row = commandRow(command);
     if (!row) return {};
-    if (command == "gen-census" || command == "gen-replay") return *row;  // MG-1145/1147: strict rows, no common names
+    if (command == "gen-census" || command == "gen-replay" || command == "fullsong-summary") return *row;  // strict rows, no common names
     std::set<std::string> k = commonOptionNames();
     k.insert(row->begin(), row->end());
     return k;
@@ -8222,7 +9292,7 @@ std::set<std::string> optionNamesFor(const std::string& command) {
 
 int run(const QStringList& args) {
     if (args.size() < 2) {
-        std::fprintf(stderr, "usage: real_validation resume|resolve|fullsong|bench|connect|aisong|production|spend-total --key value ...\n");
+        std::fprintf(stderr, "usage: real_validation resume|resolve|fullsong|fullsong-summary|bench|connect|aisong|production|spend-total --key value ...\n");
         return 2;
     }
     // MG-1078: the command's row of the option table (common names + the names that command reads); an unknown name, a
@@ -8269,7 +9339,11 @@ int run(const QStringList& args) {
     if (cmd == "spend-total") return cmdSpendTotal(a);
     if (cmd == "gen-census") return cmdGenCensus(a);
     if (cmd == "gen-replay") return cmdGenReplay(a);  // MG-1147: no authorization, share, key or chain  // MG-1145: no authorization, share, key or chain; writes one file
+    if (cmd == "fullsong-summary") return cmdFullsongSummary(a);  // MG-1134: reads run folders, writes one file
     if (const int code = parseBackend(a, command); code != 0) return code;  // MG-1215: --backend and the CLI options
+    if (const int code = paidCheckpointGate(a, cmd); code != 0) return code;
+    if (cmd == "fullsong")  // MG-1134: a checkpoint of other settings is refused before the authorization and the share
+        if (const int code = fullsongCheckpointGate(a); code != 0) return code;
     if (const int code = authorizationGate(a, cmd); code != 0) return code;
     if (const int code = resolveShare(a); code != 0) return code;
     RingRunLock ringLock;
@@ -8278,6 +9352,9 @@ int run(const QStringList& args) {
         return 3;
     }
     if (a.get("preflight") == "yes") return cmdPreflightProbe(a);  // chore C27: stops before any dispatch
+    const bool paidRoute = (a.get("provider") == "claude" || cmd == "production") && !g_cli;
+    if (paidRoute && a.get("dry-run") != "yes")  // MG-1134 FR-021
+        if (const int code = spendRecordsGate(); code != 0) return code;
     g_songs.begin(a, cmd);
     const QDateTime started = QDateTime::currentDateTimeUtc().addSecs(-1);
     int code = 2;
@@ -8290,6 +9367,11 @@ int run(const QStringList& args) {
     else if (cmd == "production") code = cmdProduction(a);
     else return 2;
     stampRecords(a.get("out"), started);
+    if (recordFailed()) {  // MG-1134 FR-020, whatever else the command reports
+        std::fprintf(stderr, "real.record_write: not written: %s; no further request was sent after that; %s\n", failedRecordFiles().c_str(),
+                     kRecordNextStep);
+        return 3;
+    }
     return code;
 }
 TransportSpyCounts transportSpy() {
@@ -8332,6 +9414,17 @@ public:
             r.failure = ai::makeFailure(ai::FailureKind::Timeout, "transport.timeout", "probe: no answer before the request deadline");
             return r;
         }
+        if (mode_ == WireProbeMode::ErrorInsideAnswer) {
+            r.failure = ai::makeFailure(ai::FailureKind::InvalidRequest, "claude.invalid_request_error", "probe: an error event after the answer had started", 200);
+            return r;
+        }
+        if (mode_ == WireProbeMode::CutOffWithUsage) {
+            r.usage.inputTokens = 100;
+            r.usage.outputTokens = req.maxTokens;
+            r.usage.reported = true;
+            r.failure = ai::makeFailure(ai::FailureKind::LimitExceeded, "response.truncated", "probe: the output limit was reached");
+            return r;
+        }
         r.ok = true;
         r.text = "fake probe answer";
         r.usage.inputTokens = 100;
@@ -8363,7 +9456,11 @@ std::vector<WireProbeResult> wireProbe(const QStringList& options, int sends, Wi
     ai::StructuredRequest req;
     req.model = model;
     req.system = "fake probe system text";
-    req.turns = {{"user", "fake probe request", {}, {}}};
+    // LongPrompt: 220,000 characters of words (an upper estimate of 110,000 tokens). Words, not one unbroken run: a run longer
+    // than secretscan::kMaxRun is replaced by the minimisation before the size is checked (MG-1031).
+    std::string longText;
+    while (mode == WireProbeMode::LongPrompt && longText.size() < 220000) longText += "probe ";
+    req.turns = {{"user", mode == WireProbeMode::LongPrompt ? longText : std::string("fake probe request"), {}, {}}};
     req.maxTokens = a.num("max-tokens", 1024);
     const auto price = claudePrice(model);
     const double worst = price ? wireWorstUsd(*price, req) : 0.0;
@@ -8395,6 +9492,10 @@ std::vector<WireProbeResult> wireProbe(const QStringList& options, int sends, Wi
     return out;
 }
 std::int64_t spendTotalMicrosOf(const QString& spendFile) { return spendTotalMicros(spendFile); }
+std::string reservationCheckOf(const QString& spendFile, double cap, double worstUsd) {
+    const ReservationCheck c = reservationCheck(spendFile, cap, 0, worstMicrosOf(worstUsd));
+    return c.code.empty() ? "ok" : c.code;
+}
 void recordRequests(bool on) {
     std::lock_guard<std::mutex> lk(g_recorder.m);
     g_recorder.on = on;
@@ -8463,6 +9564,13 @@ std::string wireSendEcho(const QStringList& options, const std::string& system, 
 void setAuthorizationClock(std::optional<std::optional<std::int64_t>> utcMillis) { g_testClock = utcMillis; }
 void plantGenTools(std::function<std::vector<mg::ai::ClientTool>(const std::string& role)> tools) { g_genHooks.tools = std::move(tools); }
 void setCensusBinaryPath(const QString& path) { g_genHooks.binaryPath = path; }
+void setMockSendHook(std::function<void(int)> hook) { g_mockSendHook = std::move(hook); }
+void plantRecordFault(const QString& file, const std::string& event, mg::platform::AppendFault fault) {
+    std::lock_guard<std::mutex> lk(g_plantedRecordFault.m);
+    g_plantedRecordFault.file = file;
+    g_plantedRecordFault.event = event;
+    g_plantedRecordFault.fault = fault;
+}
 void setBuildTokenDir(std::optional<QString> dir) { g_genHooks.tokenDir = std::move(dir); }
 void setGenSharedFacts(std::optional<std::string> facts) { g_genSharedFactsOverride = std::move(facts); }
 GenGateProbe genGateProbe(const mg::ai::GenCaps& caps, int loopIterations, std::size_t resultBoundBytes, std::size_t resultBytes, std::size_t systemBytes) {

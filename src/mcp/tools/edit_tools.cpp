@@ -10,6 +10,7 @@
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mcp/workspace.h"
 #include "midigenesis/mgl/transaction.h"
+#include "midigenesis/orchestration/lock_check.h"
 #include "tool_support.h"
 
 namespace mg::mcp {
@@ -122,12 +123,19 @@ ToolOutcome preview(const Json& args, ToolContext& ctx) {
     if (!tx.ok()) return fail(tx.error());
     mgl::Project copy = *t.value().project;  // dry run on a copy: the session is never changed
     auto receipt = mgl::applyTransaction(copy, tx.value());
+    // MG-3558: the preview refuses what edit.apply refuses.
+    Refusal locked;
+    if (receipt.ok)
+        if (const auto st = orch::checkLocksBeforeSaving(t.value().project->score, copy.score); !st.ok()) {
+            receipt.ok = false;
+            locked = Refusal{"mcp.edit.refused", clip(st.error().code + ": " + st.error().message), ""};
+        }
     Json r = Json::object();
     r["ok"] = Json(receipt.ok);
     r["base_revision"] = Json(t.value().revision);
     r["revision"] = Json(receipt.ok ? receipt.afterRevision : std::string());
     if (!receipt.ok) {
-        const Refusal rf = refusalOf(receipt.diagnostics);
+        const Refusal rf = locked.code.empty() ? refusalOf(receipt.diagnostics) : locked;
         Json j = Json::object();
         j["code"] = Json(rf.code);
         j["message"] = Json(rf.message);
@@ -135,6 +143,7 @@ ToolOutcome preview(const Json& args, ToolContext& ctx) {
         r["refusal"] = std::move(j);
     }
     r["summary"] = summaryJson(receipt.ok ? receipt.diff : mgl::ScoreDiff{});
+    if (receipt.ok) addHeard(r, receipt.diagnostics);
     return ok(std::move(r));
 }
 
@@ -161,6 +170,7 @@ ToolOutcome apply(const Json& args, ToolContext& ctx) {
     r["base_revision"] = Json(cand.baseRevision);
     r["revision"] = Json(cand.revision);
     r["summary"] = summaryJson(cand.diff);
+    addHeard(r, cand.notes);
     r["project_changed"] = Json(false);
     r["approval"] = Json(kApproval);
     return ok(std::move(r));
@@ -223,6 +233,7 @@ void registerEditTools(ToolRegistry& r) {
     previewOut["properties"]["base_revision"] = revOut;
     previewOut["properties"]["revision"] = revOut;
     previewOut["properties"]["summary"] = summarySchema();
+    previewOut["properties"]["heard"] = heardSchema();
     addTool(r, "edit.preview", "Preview a patch",
             "Dry run of an MGL patch against an opened project or one of its candidates: returns whether it would be accepted, "
             "the revision it would produce and the change summary, or the refusal (stale base revision, locked material, invalid "
@@ -237,6 +248,7 @@ void registerEditTools(ToolRegistry& r) {
     applyOut["properties"]["base_revision"] = revOut;
     applyOut["properties"]["revision"] = revOut;
     applyOut["properties"]["summary"] = summarySchema();
+    applyOut["properties"]["heard"] = heardSchema();
     addTool(r, "edit.apply", "Apply a patch as a new candidate",
             "Applies an MGL patch all-or-nothing to a copy of an opened project or of one of its candidates and stores the result "
             "as exactly one new temporary candidate. If any operation fails, material is locked, the base revision is stale or "

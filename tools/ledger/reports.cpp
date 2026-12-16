@@ -1,6 +1,7 @@
-// Generated ledger pages (MG-839, R6-263). See reports.h. Every helper mirrors the Python expression named beside it.
+// Generated ledger pages (MG-839). See reports.h. Every helper mirrors the Python expression named beside it.
 #include "reports.h"
 
+#include "archive.h"
 #include "ledger.h"
 #include "mgid.h"
 #include "pyfmt.h"
@@ -161,7 +162,7 @@ std::optional<std::string> testSource(const EvidenceCtx& c, const std::string& t
     for (const char* p : {"cli.", "studio.", "governance.", "policy."})
         if (startsWith(token, p)) return std::string("tests/CMakeLists.txt");
     if (token == "package") {
-        // MG-856 (R6-281): the package check is cmake/check_package.cmake.
+        // MG-856: the package check is cmake/check_package.cmake.
         if (exists(c.root, "cmake/check_package.cmake")) return std::string("cmake/check_package.cmake");
         return std::nullopt;
     }
@@ -509,6 +510,13 @@ std::string platformNewlines(const std::string& text) {
     else return text;
 }
 
+// owner decision 97: where an archived row's evidence is: its full row in the ledger at archived_from
+static std::string archivedEvidenceCell(const Value& ledger) {
+    auto src = archiveSource(ledger);
+    if (!src) return "archived (no archived_from)";
+    return "archived: full row in `" + src->commit.substr(0, 10) + ":" + cell(src->path) + "`";
+}
+
 std::string renderFeatureEvidence(const Value& ledger, const fs::path& root) {
     EvidenceCtx c{root, scriptTests(root)};
     const Value& features = pyItem(ledger, "features");
@@ -573,8 +581,10 @@ std::string renderFeatureEvidence(const Value& ledger, const fs::path& root) {
                 name = link(sp, &label);
             }
         }
+        // owner decision 97: an archived row's checks and evidence are in its full row at the ledger's archived_from
+        const std::string ev = isArchivedRow(f) ? archivedEvidenceCell(ledger) : evidenceCell(c, f);
         lines.push_back("| " + pyStr(pyItem(f, "id")) + " | " + name + " | " + stateCell(f) + " | " + testsCell(c, f) +
-                        " | " + evidenceCell(c, f) + " | " + realCell(f) + " | " + notesCell(f) + " |");
+                        " | " + ev + " | " + realCell(f) + " | " + notesCell(f) + " |");
     }
     return join(lines, "\n") + "\n";
 }

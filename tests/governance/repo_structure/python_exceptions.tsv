@@ -1,0 +1,55 @@
+# MG-1084 (Round 8 F35-C, R8F35-AC05): the one list of places where Python may stay. Checked by
+# mg_repo_check python-policy (governance.r8_no_python_selftest; governance.r8_no_python once it passes on the tree).
+# Columns (tab-separated): pattern, class, approval, active (yes/no), sha256 (historical rows only, of the bytes with
+# CRLF -> LF). A pattern ending in / admits every file under that folder; any other pattern admits that one path.
+# Rows follow python_census.tsv: its exception rows by class and its historical rows with their hashes.
+pattern	class	approval	active	sha256
+.specify/	spec-kit	CLAUDE.md Spec Kit (Spec Kit 1.2.4 Python scripts)	yes	-
+scripts/experiments/citations.py	citations	CLAUDE.md: citations.py	yes	-
+scripts/experiments/stats.py	stats-oracle	CLAUDE.md: the stats parity oracle until governance.r6_stats_parity covers every method	yes	-
+scripts/experiments/theory_reference/test_theory_reference.py	theory-reference	CLAUDE.md: the independent theory reference	yes	-
+scripts/experiments/theory_reference/theory_reference.py	theory-reference	CLAUDE.md: the independent theory reference	yes	-
+tests/r6/runner/test_stats_parity.py	stats-oracle	CLAUDE.md: the stats parity oracle until governance.r6_stats_parity covers every method	yes	-
+tests/r6/stats/r7/make_pins.py	stats-oracle	CLAUDE.md: the stats parity oracle until governance.r6_stats_parity covers every method	yes	-
+tools/daw/ableton/MidiGenesisCheck/__init__.py	daw-host	MG-1020 (Ableton host script runs inside Ableton)	yes	-
+docs/lab/cookbook/listening_pairs.py	historical	MG-1082 census (kept for the record, never run)	yes	c26c839c06342977170dee1449133e7de8ca677a0733abbde48e60fa60048f84
+docs/lab/cookbook/score.py	historical	MG-1082 census (kept for the record, never run)	yes	1921f2b57b559d63854d7f68e617bd268b9ce06db04a6cbb1b4b1e45363ddc5a
+docs/lab/cookbook/sweep.py	historical	MG-1082 census (kept for the record, never run)	yes	21ddfc1b7dd5b500d15764da6ded8a119e61bb098ebf907854c8f5d08b0cf718
+docs/lab/ep-pilot/build.py	historical	MG-1082 census (kept for the record, never run)	yes	150a23e852a61686c69bcb3b423fa93b74ee8fb5674f987307a685aa3f7ff2c2
+docs/lab/keep_songs.py	historical	MG-1082 census (kept for the record, never run)	yes	ca231d04aac6c5e4bae89b0ef216e0c1bf1361aec24f7553ce8e611d8df5f55f
+docs/lab/mg621-sentence/reference_recurrence.py	historical	MG-1082 census (kept for the record, never run)	yes	960a8c7b32529329aa955cb0eac0271b16f11003625e7ffef8045263e52acc02
+docs/lab/mg621-sentence/sentence_lab.py	historical	MG-1082 census (kept for the record, never run)	yes	567461eeb2bea27508655972f17281b35c6532e11c971686afc0e4b8dc9eca00
+docs/lab/p1/extract.py	historical	MG-1082 census (kept for the record, never run)	yes	b873ff66d19aa6cec46194fc44cfe0f2ab668a94a1e8ddfcf95ead9e8d80018a
+docs/lab/paper/exp/briefs.py	historical	MG-1082 census (kept for the record, never run)	yes	96b6fa836c74057a1d8ebb14f45c20e69a7473469a8b1e0c324b700cdff21906
+docs/lab/paper/exp/common.py	historical	MG-1082 census (kept for the record, never run)	yes	bf1b876d9c198cbde19ed9dec408f48e11a54a5085df9e7ab570a703196f8719
+docs/lab/paper/exp/posthoc_genre.py	historical	MG-1082 census (kept for the record, never run)	yes	9775001367e374f8ae4e763ee3eee2b78bd3f916f4ce74bfb92c3d2d8c2d8d43
+docs/lab/paper/exp/posthoc_x5_losses.py	historical	MG-1082 census (kept for the record, never run)	yes	e49b9eb1269f97212b838ff5e05b4c8cd02b44edf2fd2c2f579dc31813b407e6
+docs/lab/paper/exp/posthoc_x7_null.py	historical	MG-1082 census (kept for the record, never run)	yes	a82705d56961bf4935db28bfeb4286256c123ee6703a4b56a869410279a9d39f
+docs/lab/paper/exp/stats.py	historical	MG-1082 census (kept for the record, never run)	yes	1b924fc97b0ed661fa45735186d7a7e13becb7b5b8717274e85e4e3ddf71d095
+docs/lab/paper/exp/x12_analyze.py	historical	MG-1082 census (kept for the record, never run)	yes	909c6c018ea436f074d6c8533731b2952e59044058f12ee61574f922bd2d87d8
+docs/lab/paper/exp/x12_run.py	historical	MG-1082 census (kept for the record, never run)	yes	09a8c178e0b0c7702888f0576cc67bf7a100c1160afe9a4c6667f3a2bf495a00
+docs/lab/paper/exp/x4_run.py	historical	MG-1082 census (kept for the record, never run)	yes	232453de0f0bf7599a993cb171b0dc9a94e15033b0811c85fda07c384f5b2ef0
+docs/lab/paper/exp/x8_analyze.py	historical	MG-1082 census (kept for the record, never run)	yes	6bf4849f9b6554a1dc0a84dfe0d88aa6cf4c56afbe2ceb2f65788767d4e99f03
+docs/lab/paper/exp/x8_run.py	historical	MG-1082 census (kept for the record, never run)	yes	bbea64240d5977fa9c7875383dc799e09faece5a079a967f4e96073c512f9f6d
+docs/lab/paper/tools/build_sources.py	historical	MG-1082 census (kept for the record, never run)	yes	e34543a27b8981038bdfd20e2aaa505512da7cd558403ec1a2050efdb2061b7d
+docs/lab/paper/tools/citation_health.py	historical	MG-1082 census (kept for the record, never run)	yes	21b484bda8619e93cc118d5d43d9e97318b4d56244f935ca08bf83b2705df9d8
+docs/lab/paper/tools/downloads.py	historical	MG-1082 census (kept for the record, never run)	yes	0ab8a268e330393ad56cdca5e1ddaaf85a1cb7c0903a6c4daa636c846778bb4c
+docs/lab/paper/tools/integrate.py	historical	MG-1082 census (kept for the record, never run)	yes	55365dd8a7b1392d167f5c78ec2f735af95db91b66040be34bcb1dc4d0343386
+docs/lab/paper/tools/oa.py	historical	MG-1082 census (kept for the record, never run)	yes	9bc2875415517622181554befefe66ed3d8ade0c7a02764bcba61606cf38c77c
+docs/lab/paper/tools/reread_audit.py	historical	MG-1082 census (kept for the record, never run)	yes	86a38638f8e48cc1439c9d997a7cc4c84a8833a908a4d8bea309bc34c65e35eb
+docs/lab/params/refine.py	historical	MG-1082 census (kept for the record, never run)	yes	ac2cefb192460718c12ab2fdb8b74df65b853181865075f365c851fd3299176b
+docs/lab/params/sweep.py	historical	MG-1082 census (kept for the record, never run)	yes	ab3fa57011224d8a84051c781e60af1c5e0b5a5ff5e525155cd2f1a735d16e10
+docs/lab/params/tables.py	historical	MG-1082 census (kept for the record, never run)	yes	ba1f87411a5c622bcb6307a98034d159d5d28486b42e72cb661befb10f2c4f1c
+docs/lab/research-review-audit/agents-1210b/b104-make-tsv.py	historical	MG-1082 census (kept for the record, never run)	yes	b9661eb6f3bcf6d6e39855f2298c98b92f9f7b96793df924777f189ad487a549
+docs/lab/research-review-audit/agents-1210b/b64/draw_codes.py	historical	MG-1082 census (kept for the record, never run)	yes	a58c07ce00520aa81f98dd31a31ee076efd48988aa97c642ba9a6bdcb98e3837
+docs/lab/research-review-audit/trackA-scripts/ta_files.py	historical	MG-1082 census (kept for the record, never run)	yes	bcf522bcb307e79685e9d0aa886a452a532c26542044f55f2a642db197d1217e
+docs/lab/research-review-audit/trackA-scripts/ta_json.py	historical	MG-1082 census (kept for the record, never run)	yes	745b7006f833817dc7ee4ff4b602a81b134fb3a21d17978d4b9b2e2693ad0eab
+docs/lab/research-review-audit/trackA-scripts/ta_paid.py	historical	MG-1082 census (kept for the record, never run)	yes	93c662bb6bf2a38ee68a849d3d2e2036e1bf1f81cd97aaeba619f9cb08351b21
+docs/lab/songs/fit.py	historical	MG-1082 census (kept for the record, never run)	yes	07d34f9a83fc5666bb66bd88ef069c8c3298bf6333f9c9047053393b44766ef4
+scripts/experiments/study400/extract_profile.py	historical	MG-1082 census (kept for the record, never run)	yes	dc675edeeb14f91a0e1dd04a9228018bafd1efaf240261038912c5f1128eca19
+scripts/experiments/study400/fixture_test.py	historical	MG-1082 census (kept for the record, never run)	yes	a273ea6ba59f3975266ac070bf50a219fa73075e3e2fbc6f020d51f5d5d86482
+scripts/experiments/study400/manifest.py	historical	MG-1082 census (kept for the record, never run)	yes	e0cae80e4877c80485ef85d75c079415f70dae33e3062ca93d8ef82ae293ebc3
+scripts/experiments/study400/models_page.py	historical	MG-1082 census (kept for the record, never run)	yes	a1e5fcec3228113758be7ba99c5590dc282066533ccc76d598b2fe9cad25f471
+scripts/experiments/study400/roots_record.py	historical	MG-1082 census (kept for the record, never run)	yes	1e85a939fd07f9e1cb37c512595c680b088f28ba31cd0ee117d13703a6ff4287
+specs/rp-158-round6-inventory/contracts/check_inventory.py	historical	MG-1082 census (kept for the record, never run)	yes	5e674ad34a13c13ef9fec6050cd4445283e07ae53a533a84b8a5513f33d411f4
+manual/	parked	owner 2026-12-10 (documentation system parked until after the next release candidate)	no	-

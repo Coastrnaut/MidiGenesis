@@ -20,6 +20,15 @@ std::string recipientFor(const PrivacySummaryInput& in) {
 }
 }  // namespace
 
+std::string localCriticContentText() {
+    return "the whole MGL plan as written, with its title, comments and track names (up to " + std::to_string(kLocalCriticPlanChars) +
+           " characters), and up to " + std::to_string(kLocalCriticMaxFacts) +
+           " measured facts about the song, each time you run \"studio critique s5a\" on the command line; your user and computer name, "
+           "file paths, e-mail addresses and key-like secrets are replaced first (names under 3 characters and general account names such as "
+           "root or user are kept); the command asks for up to " + std::to_string(kLocalCriticMaxOutputTokens) +
+           " output tokens each time, and the limits set in the studio window do not apply to it";
+}
+
 PrivacySummary describeWhatIsSent(const PrivacySummaryInput& in) {
     PrivacySummary s;
     const bool sends = in.provider == ProviderKind::Claude || in.provider == ProviderKind::LocalCompatible;
@@ -37,17 +46,23 @@ PrivacySummary describeWhatIsSent(const PrivacySummaryInput& in) {
             "note count and pitch range) plus the instructions of the task.",
             true);
         if (in.statisticsOnlyRoleTools) add("content_scope", kStatisticsOnlyStatement, false);  // MG-1227
-        add("title", p.shareTitle ? "Sent: the song title (after redaction)." : "Not sent: the song title (\"title withheld\").", p.shareTitle);
-        add("track_names", p.shareTrackNames ? "Sent: track names (after redaction)." : "Not sent: track names; tracks are named by role and number.",
+        // MG-1196: the command-line critic sends the plan itself, so the three "not sent" lines name that exception.
+        const bool localServer = in.provider == ProviderKind::LocalCompatible && !in.remote;
+        const std::string except = localServer ? " Exception: the plan sent by studio critique s5a (below)." : "";
+        add("title", (p.shareTitle ? "Sent: the song title (after redaction)." : "Not sent: the song title (\"title withheld\").") + except, p.shareTitle);
+        add("track_names",
+            (p.shareTrackNames ? "Sent: track names (after redaction)." : "Not sent: track names; tracks are named by role and number.") + except,
             p.shareTrackNames);
-        add("metadata", "Not sent: file names and locations, author and comment metadata.", false);
+        add("metadata", "Not sent: file names and locations, author and comment metadata." + except, false);
+        if (localServer) add("local_critic", "Sent: " + localCriticContentText() + ".", true);
         add("redaction",
             "Removed before sending: file paths, e-mail addresses, key-like secrets" +
                 std::string(p.secrets.empty() ? "" : ", " + std::to_string(p.secrets.size()) + " listed secret(s)") +
                 (p.personalTerms.empty() ? "" : ", " + std::to_string(p.personalTerms.size()) + " listed personal term(s)") + ".",
             false);
         add("caps", "Limits: the song summary is cut at " + std::to_string(std::clamp<std::size_t>(p.maxContextChars, 500, 100000)) +
-                        " characters and each message at " + std::to_string(p.maxTurnChars) + " characters.",
+                        " characters and each message at " + std::to_string(p.maxTurnChars) + " characters" +
+                        (localServer ? " (the studio critique s5a message at " + std::to_string(kLocalCriticMessageChars) + " characters)." : "."),
             false);
         add("raw_media", p.allowRawMedia ? "Allowed by your setting: raw audio or file content in requests."
                                          : "Refused: raw audio, MIDI or file content is never sent.",

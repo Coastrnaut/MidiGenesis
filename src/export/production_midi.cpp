@@ -6,18 +6,20 @@
 #include <chrono>
 #include <cstdio>
 #include <filesystem>
+#include <optional>
 #include <set>
 #include <sstream>
 
+#include "midigenesis/core/file_names.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/package.h"
+#include "midigenesis/midi/song_marks.h"
 
 namespace mg::exporter {
 namespace fs = std::filesystem;
 
 namespace {
-const char* const kArtNames[kArticulationCount] = {"normal", "staccato", "legato", "accent", "tenuto", "marcato"};
 
 Tick defaultLead(int ppq) { return std::max<Tick>(1, ppq / 16); }
 
@@ -71,7 +73,6 @@ bool ArticulationMap::isNone() const {
     return true;
 }
 
-std::string articulationName(Articulation a) { return kArtNames[static_cast<int>(a)]; }
 std::vector<std::string> builtinArticulationProfiles() { return {"none", "keyswitch-basic", "cc-basic"}; }
 
 bool isReservedController(int c) { return c == 0 || c == 32 || c == 6 || c == 38 || (c >= 96 && c <= 101) || c >= 120; }
@@ -124,7 +125,7 @@ Result<ArticulationMap> parseArticulationMap(const std::string& text, int ppq) {
     for (const auto& [key, v] : d["articulations"].asObject()) {
         int idx = -1;
         for (int i = 0; i < kArticulationCount; ++i)
-            if (key == kArtNames[i]) idx = i;
+            if (key == kArticulationNames[i]) idx = i;
         if (idx < 0) return R::fail("artmap.unknown_articulation", "unknown articulation '" + key + "'");
         if (!v.isObject()) return R::fail("artmap.format", "mapping for '" + key + "' must be an object");
         std::string mode = v["mode"].asString();
@@ -352,14 +353,28 @@ Result<ProductionSmf> buildProductionSmf(const Composition& src, const Productio
                 }
                 lastEnd[m.pitch] = k.off;
                 keyswitches[ti].push_back(k);
+                s.added.push_back({art, m.mode, m.pitch, std::clamp(map.velocity, 1, 127), k.on, k.off});
                 ++s.keyswitchCount;
             } else if (m.mode == ArticulationMode::Controller) {
                 artControls.push_back({start, ControlType::ControlChange, m.controller, m.value});
+                s.added.push_back({art, m.mode, m.controller, m.value, start, start});
                 ++s.articulationEvents;
             }
         }
         t.controls.insert(t.controls.end(), artControls.begin(), artControls.end());
         out.keyswitches += s.keyswitchCount;
+    }
+    // MG-1532: a score stores program changes before controllers of the same time, but a bank select only counts for the
+    // program change that follows it.
+    if (!map.isNone()) {
+        const auto rank = [](const ControlEvent& e) {
+            if (e.type == ControlType::ControlChange && (e.a == 0 || e.a == 32)) return 0;
+            return e.type == ControlType::ProgramChange ? 1 : 2;
+        };
+        for (auto& t : c.tracks)
+            std::stable_sort(t.controls.begin(), t.controls.end(), [&](const ControlEvent& a, const ControlEvent& b) {
+                return a.tick != b.tick ? a.tick < b.tick : rank(a) < rank(b);
+            });
     }
     out.song = midi::compositionToSmf(c, midi::SmfExportVersion::V3, &out.midiReport);
     // Keyswitch notes go before the first note event of each track so that, at equal ticks, the keyswitch note-on
@@ -376,6 +391,13 @@ Result<ProductionSmf> buildProductionSmf(const Composition& src, const Productio
         }
         ev.insert(firstNote, ins.begin(), ins.end());
     }
+    if (!opt.programChanges)
+        for (auto& t : out.song.tracks)
+            std::erase_if(t.events, [](const midi::RawEvent& e) {
+                if (e.isMeta() || e.isSysEx()) return false;
+                return e.kind() == 0xC0 || (e.kind() == 0xB0 && !e.data.empty() && (e.data[0] == 0 || e.data[0] == 32));
+            });
+    if (opt.songMarks) midi::addSongMarks(src, out.song);
     out.endTick = 0;
     for (const auto& e : out.song.tracks[0].events) out.endTick = std::max(out.endTick, e.tick);
     for (std::size_t ti = 0; ti < c.tracks.size(); ++ti) {
@@ -391,10 +413,37 @@ Result<ProductionSmf> buildProductionSmf(const Composition& src, const Productio
             s.firstTick = s.firstTick < 0 ? e.tick : std::min(s.firstTick, e.tick);
             s.lastTick = std::max(s.lastTick, e.tick);
         }
-        if (t.notes.empty() && t.controls.empty()) s.excluded = "empty";
-        else if (opt.excludeMuted && t.muted) s.excluded = "muted";
+        // MG-1390: the option decides first, so every track it leaves out of the song file carries the reason "muted".
+        if (opt.excludeMuted && t.muted) s.excluded = "muted";
+        else if (t.notes.empty() && t.controls.empty()) s.excluded = "empty";
     }
     return out;
+}
+
+midi::SmfFile songFileSmf(const ProductionSmf& p, const ProductionOptions& opt) {
+    if (!opt.excludeMuted) return p.song;
+    midi::SmfFile f = p.song;
+    f.tracks.resize(1);  // the conductor track keeps the project's end
+    for (std::size_t ti = 0; ti < p.stems.size(); ++ti)
+        if (p.stems[ti].excluded != "muted") f.tracks.push_back(p.song.tracks[ti + 1]);
+    return f;
+}
+
+midi::SmfExportReport songFileReport(const ProductionSmf& p, const ProductionOptions& opt) {
+    if (!opt.excludeMuted) return p.midiReport;
+    std::vector<int> place(p.stems.size(), -1);  // project track -> track of the written file, both counted from 0
+    int next = 0;
+    for (std::size_t ti = 0; ti < p.stems.size(); ++ti)
+        if (p.stems[ti].excluded != "muted") place[ti] = next++;
+    midi::SmfExportReport r;
+    r.keyApprox = p.midiReport.keyApprox;
+    for (auto w : p.midiReport.rewrites) {
+        const auto ti = static_cast<std::size_t>(w.track);
+        if (w.track < 0 || ti >= place.size() || place[ti] < 0) continue;
+        w.track = place[ti];
+        r.rewrites.push_back(std::move(w));
+    }
+    return r;
 }
 
 midi::SmfFile stemSmf(const ProductionSmf& p, std::size_t trackIndex) {
@@ -405,6 +454,33 @@ midi::SmfFile stemSmf(const ProductionSmf& p, std::size_t trackIndex) {
     midi::namePartFile(f);  // SMF export version 2: the stem's part name is the first track name a DAW sees
     return f;
 }
+
+namespace {
+// MG-3540: one lane alone. It starts at bar 1, ends with the song and holds no tempo, metre, key or marker.
+midi::SmfFile laneSmf(const ProductionSmf& p, std::size_t trackIndex) {
+    midi::SmfFile f = p.song;
+    f.tracks = {p.song.tracks[trackIndex + 1]};
+    return f;
+}
+
+// MG-3540: the song's tempo, metre, key and markers, and one very quiet note over the whole song, because a DAW may read
+// the tempo map only as far as a track has notes.
+midi::SmfFile tempoSmf(const ProductionSmf& p) {
+    const auto meta = [](Tick tick, std::uint8_t type, const std::string& text) {
+        midi::RawEvent e;
+        e.tick = tick;
+        e.status = 0xFF;
+        e.metaType = type;
+        e.data.assign(text.begin(), text.end());
+        return e;
+    };
+    midi::SmfFile f = p.song;
+    midi::RawTrack carrier;
+    carrier.events = {meta(0, 0x03, "Tempo carrier (mute this track)"), chanEvent(0, 0x90, 0, {0, 1}), chanEvent(p.endTick, 0x80, 0, {0, 64}), meta(p.endTick, 0x2F, "")};
+    f.tracks = {p.song.tracks[0], carrier};
+    return f;
+}
+}  // namespace
 
 // MG-1040 (R8F12-AC02): clip file of one track over the half-open region [rec.startTick, rec.endTick).
 bool clipSmf(const ProductionSmf& p, std::size_t trackIndex, ClipRecord& rec, midi::SmfFile& out) {
@@ -464,6 +540,8 @@ bool clipSmf(const ProductionSmf& p, std::size_t trackIndex, ClipRecord& rec, mi
     bool content = false, named = false;
     const midi::RawEvent* program = nullptr;
     std::map<int, int> ccState;  // controller -> value in force before the start
+    int bend = 0, pressure = 0;  // in force before the start, -8192..8191 and 0..127
+    bool ownBend = false, ownPressure = false;  // the song sets a new value on the clip's first tick
     int sustainAtEnd = 0;
     for (std::size_t i = 0; i < ev.size(); ++i) {
         const auto& x = ev[i];
@@ -495,9 +573,13 @@ bool clipSmf(const ProductionSmf& p, std::size_t trackIndex, ClipRecord& rec, mi
         if (x.tick < s) {
             if (x.kind() == 0xC0) program = &x;
             if (x.kind() == 0xB0 && x.data.size() > 1) ccState[x.data[0]] = x.data[1];
+            if (x.kind() == 0xE0 && x.data.size() > 1) bend = (x.data[0] | (x.data[1] << 7)) - 8192;
+            if (x.kind() == 0xD0 && !x.data.empty()) pressure = x.data[0];
             continue;
         }
         if (x.tick >= e) continue;
+        ownBend = ownBend || (x.kind() == 0xE0 && x.tick == s);
+        ownPressure = ownPressure || (x.kind() == 0xD0 && x.tick == s);
         content = true;
         body.push_back(at(x, x.tick - s));
     }
@@ -514,6 +596,15 @@ bool clipSmf(const ProductionSmf& p, std::size_t trackIndex, ClipRecord& rec, mi
     }
     for (const auto& [ctl, v] : ccState)
         if (ctl != 64) rec.controllerState.push_back({tr, ctl, v});
+    if (bend != 0 && !ownBend) {  // MG-3481
+        const int raw = bend + 8192;
+        track.events.push_back(chanEvent(0, 0xE0, ch, {static_cast<std::uint8_t>(raw & 0x7F), static_cast<std::uint8_t>(raw >> 7)}));
+        rec.startState.push_back({tr, LaneTarget::PitchBend, bend});
+    }
+    if (pressure != 0 && !ownPressure) {
+        track.events.push_back(chanEvent(0, 0xD0, ch, {static_cast<std::uint8_t>(pressure)}));
+        rec.startState.push_back({tr, LaneTarget::ChannelPressure, pressure});
+    }
     sustainAtEnd = ccState.count(64) ? ccState[64] : 0;
     for (const auto& x : body) {
         if (!x.isMeta() && !x.isSysEx() && x.kind() == 0xB0 && x.data.size() > 1 && x.data[0] == 64) sustainAtEnd = x.data[1];
@@ -555,12 +646,6 @@ std::string gmProgramName(int program) {
     return program >= 0 && program < 128 ? kNames[program] : "unknown";
 }
 
-std::string keyName(int pitch, int middleCOctave) {
-    static const char* const kPc[12] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
-    const int p = std::clamp(pitch, 0, 127);
-    return std::string(kPc[p % 12]) + std::to_string(p / 12 - 5 + middleCOctave);
-}
-
 // ---------------- metadata, checklist, export ----------------
 namespace {
 Json mapJson(const ArticulationMap& m) {
@@ -576,7 +661,7 @@ Json mapJson(const ArticulationMap& m) {
         if (e.mode == ArticulationMode::None) x["mode"] = "none";
         else if (e.mode == ArticulationMode::Keyswitch) { x["mode"] = "keyswitch"; x["pitch"] = e.pitch; }
         else { x["mode"] = "cc"; x["controller"] = e.controller; x["value"] = e.value; }
-        entries[kArtNames[i]] = x;
+        entries[kArticulationNames[i]] = x;
     }
     j["entries"] = entries;
     return j;
@@ -596,13 +681,29 @@ std::string fmtBpm(double bpm) {
 }
 }  // namespace
 
+// The facts of the REAPER row in docs/guides/professional.md.
+DawImportRecord recordedDawImport() {
+    return {"REAPER", "7.86", "2026-12-01", "automated script import, no person", 41, 2,
+            {"track names", "notes", "programs", "controller lanes", "tempo and time signatures", "markers"}};
+}
+
 std::string dawImportChecklist(const Json& m) {
     std::ostringstream o;
     o << "# DAW import checklist: " << m["title"].asString() << "\n\n"
       << "Generated by MidiGenesis (MG-295) from stems.json. Status of the real DAW import: **pending human validation**\n"
       << "(fill in the result in your own notes or the evidence record; this file never records a pass).\n\n"
       << "Procedure: see docs/guides/professional.md#export (Ableton Live 12: drag `" << m["song"]["file"].asString()
-      << "` or the files in `stems/` from the browser into the Arrangement View, or use Create > Import MIDI File).\n\n"
+      << "` or the files in `stems/` from the browser into the Arrangement View, or use Create > Import MIDI File).\n\n";
+    const DawImportRecord rec = recordedDawImport();
+    o << "Recorded import of other MidiGenesis files (not of this export):\n\n"
+      << "- DAW: " << rec.daw << " " << rec.version << "\n"
+      << "- Date: " << rec.date << "\n"
+      << "- How: " << rec.method << "\n"
+      << "- Files: " << rec.files << ", SMF export version " << rec.smfExportVersion << " (this export has version "
+      << m["smf_export_version"].asInt() << ")\n"
+      << "- Checks that agreed: ";
+    for (std::size_t i = 0; i < rec.checks.size(); ++i) o << (i ? "; " : "") << rec.checks[i];
+    o << "\n\nNothing is recorded for any other DAW. Every box below is still pending for this export.\n\n"
       << "## Song\n\n"
       << "- [ ] Resolution " << m["ppq"].asInt() << " ticks per quarter note; " << m["bars"].asInt() << " bars; end at tick " << m["end_tick"].asInt()
       << " (" << fmtSeconds(m["duration_seconds"].asDouble()) << " s)\n";
@@ -612,14 +713,25 @@ std::string dawImportChecklist(const Json& m) {
         o << "- [ ] Time signature " << t["numerator"].asInt() << "/" << t["denominator"].asInt() << " at tick " << t["tick"].asInt()
           << (t["bar"].isInt() ? " (bar " + std::to_string(t["bar"].asInt()) + ")" : std::string()) << "\n";
     o << "- [ ] Song file `" << m["song"]["file"].asString() << "` imports as " << (m["song"]["tracks"].asInt() - 1)
-      << " MIDI tracks (plus the tempo/marker track) in the order below\n"
-      << "- [ ] Every stem file starts at bar 1 and ends at the same time as the song\n"
-      // MG-1039 (R8F12-AC03): host behavior with stems that carry tempo changes is documented, never claimed.
-      << "- Tempo and time-signature changes are written to the song file and to the conductor track of every stem. Whether a DAW "
-         "applies them when only a stem is imported depends on the DAW; import the song file first to set the project tempo map "
-         "(pending human validation).\n\n"
-      << "## Tracks\n\n| # | File | Name | Channel | Program | Notes | Pitch range | Keyswitches | Lanes |\n|---|---|---|---|---|---|---|---|---|\n";
-    for (const auto& s : m["stems"].asArray()) {
+      << " MIDI tracks (plus the tempo/marker track) in the order below\n";
+    auto leftOut = [](const Json& stem) { return stem["excluded"].isString() && stem["excluded"].asString() == "muted"; };
+    const auto& stems = m["stems"].asArray();
+    if (std::any_of(stems.begin(), stems.end(), leftOut))
+        o << "- Tracks marked `excluded: muted` in the table below are in neither the song file nor the stems (`--exclude-muted`).\n";
+    if (m["options"].contains("program_changes") && m["lane_layout"].isNull())  // MG-2246
+        o << "- The MIDI files hold no program changes and no bank selects (`options.program_changes` is `false`): choose the sound of each track in the DAW.\n";
+    o << "- [ ] Every stem file starts at bar 1 and ends at the same time as the song\n";
+    const bool lanePack = !m["lane_layout"].isNull();
+    if (lanePack)
+        o << "- The files in `stems/` hold no tempo and no time signature. Take both from one source only: the song file, or `" << m["tempo_file"].asString()
+          << "`, whose only track is a tempo carrier to mute. Whether every tempo change survives the import is untested in Ableton Live; compare "
+             "the last tempo below with the set (pending human validation).\n\n";
+    else  // MG-1039 (R8F12-AC03): host behavior with stems that carry tempo changes is documented, never claimed.
+        o << "- Tempo and time-signature changes are written to the song file and to the conductor track of every stem. Whether a DAW "
+             "applies them when only a stem is imported depends on the DAW; import the song file first to set the project tempo map "
+             "(pending human validation).\n\n";
+    o << "## Tracks\n\n| # | File | Name | Channel | Program | Notes | Pitch range | Keyswitches | Lanes |\n|---|---|---|---|---|---|---|---|---|\n";
+    for (const auto& s : stems) {
         std::string range = s["pitch_min"].isNull() ? std::string("-") : keyName(static_cast<int>(s["pitch_min"].asInt()), 4) + ".." + keyName(static_cast<int>(s["pitch_max"].asInt()), 4);
         std::string lanes;
         for (const auto& l : s["lanes"].asArray()) lanes += (lanes.empty() ? "" : ", ") + l["target"].asString() + " (" + std::to_string(l["events"].asInt()) + ")";
@@ -659,10 +771,259 @@ std::string dawImportChecklist(const Json& m) {
     if (!any) o << "- No articulation events are written (profile `none`).\n";
     o << "- Percussion-channel tracks never receive articulation events.\n\n## Controller lanes\n\n";
     if (m["options"]["lanes"].asArray().empty()) o << "- No controller lanes.\n";
-    for (const auto& l : m["options"]["lanes"].asArray())
+    for (const auto& l : m["options"]["lanes"].asArray()) {
+        const auto ti = static_cast<std::size_t>(l["track"].asInt() - 1);
+        if (ti < stems.size() && leftOut(stems[ti])) {
+            o << "- Track " << l["track"].asInt() << ": " << l["target"].asString() << " was not exported (the track is muted and left out)\n";
+            continue;
+        }
         o << "- [ ] Track " << l["track"].asInt() << ": " << l["target"].asString() << " (" << l["interpolation"].asString() << ", " << l["events"].asInt()
           << " events) visible as an envelope / automation lane on the clip\n";
+    }
     o << "\n## Result\n\n- DAW and version:\n- Date and person:\n- Observed differences:\n- Result (passed / failed): pending\n";
+    return o.str();
+}
+
+namespace {
+// MG-1520: the folders this export had to make. They are removed again, deepest first and only while empty, unless `keep`.
+struct MadeFolders {
+    std::vector<fs::path> made;  // outermost first
+    bool keep = false;
+    MadeFolders() = default;
+    MadeFolders(const MadeFolders&) = delete;
+    MadeFolders& operator=(const MadeFolders&) = delete;
+    ~MadeFolders() {
+        std::error_code ec;
+        if (!keep)
+            for (auto it = made.rbegin(); it != made.rend(); ++it) fs::remove(*it, ec);
+    }
+};
+
+// The folders of `dir` that do not exist, outermost first. False when the nearest existing part is not a folder, or when
+// nothing of the path exists (a missing drive).
+bool missingFolders(const fs::path& dir, std::vector<fs::path>& missing) {
+    std::error_code ec;
+    fs::path at = fs::absolute(dir, ec).lexically_normal();
+    if (ec) return false;
+    if (!at.has_filename()) at = at.parent_path();  // a trailing separator
+    while (!fs::exists(at, ec)) {
+        missing.insert(missing.begin(), at);
+        const fs::path up = at.parent_path();
+        if (up == at || up.empty()) return false;
+        at = up;
+    }
+    return fs::is_directory(at, ec);
+}
+
+Status hasMusic(const Composition& c, const ProductionOptions& opt) {
+    bool anyEvents = false;
+    bool anyMuted = false;  // a muted track with music that the option leaves out
+    for (const auto& t : c.tracks) {
+        const bool events = !t.notes.empty() || !t.controls.empty();
+        if (opt.excludeMuted && t.muted) anyMuted = anyMuted || events;
+        else anyEvents = anyEvents || events;
+    }
+    if (anyEvents) return okStatus();
+    return Status::fail("production.empty", anyMuted ? "every track with notes or controller events is muted, and muted tracks are left out"
+                                                     : "the composition has no notes or controller events");
+}
+}  // namespace
+
+Result<std::string> articulationPreview(const Composition& c, const ProductionOptions& opt) {
+    if (auto st = hasMusic(c, opt); !st) return st.error();
+    const auto built = buildProductionSmf(c, opt);
+    if (!built) return built.error();
+    std::ostringstream o;
+    o << "preview map=" << opt.articulation.id << " written=no\n";
+    int switches = 0, controllers = 0;
+    for (const auto& s : built.value().stems) {
+        const std::string track = "track " + std::to_string(s.trackIndex + 1);
+        o << track << " " << Json(displayName(c.tracks[s.trackIndex])).dump();
+        if (!s.excluded.empty()) {
+            o << " not exported (" << s.excluded << ")\n";
+            continue;
+        }
+        o << " articulation=" << s.articulation << "\n";
+        for (const auto& a : s.added) {
+            const bool key = a.mode == ArticulationMode::Keyswitch;
+            if (key) o << track << " keyswitch key=" << a.number << " name=" << keyName(a.number, 4);
+            else o << track << " controller cc=" << a.number << " value=" << a.value;
+            o << " articulation=" << articulationName(a.articulation) << " bar=" << c.timeMap.tickToBar(a.start).bar + 1 << " start=" << a.start;
+            if (key) o << " end=" << a.end << " velocity=" << a.value;
+            o << "\n";
+            ++(key ? switches : controllers);
+        }
+        std::map<int, int> cc;
+        int bends = 0, pressures = 0;
+        for (const auto& e : built.value().song.tracks[s.trackIndex + 1].events) {
+            if (e.isMeta() || e.isSysEx() || e.data.empty()) continue;
+            if (e.kind() == 0xB0) ++cc[e.data[0]];
+            bends += e.kind() == 0xE0 ? 1 : 0;
+            pressures += e.kind() == 0xD0 ? 1 : 0;
+        }
+        if (cc.empty() && bends == 0 && pressures == 0) continue;
+        o << track << " count";
+        for (const auto& [number, n] : cc) o << " cc:" << number << "=" << n;
+        if (bends > 0) o << " pitch_bend=" << bends;
+        if (pressures > 0) o << " channel_pressure=" << pressures;
+        o << "\n";
+    }
+    o << "total keyswitches=" << switches << " articulation_controllers=" << controllers << "\n";
+    return o.str();
+}
+
+// ---------------- clips ----------------
+namespace {
+// Two clips whose folders have the same key would share a folder, also where a file system ignores capital letters.
+std::string clipFolderKey(const std::string& name) {
+    std::string key = safeFileName(name);
+    std::transform(key.begin(), key.end(), key.begin(), [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
+    return key;
+}
+std::string trimmed(const std::string& s) {
+    const auto a = s.find_first_not_of(" \t"), b = s.find_last_not_of(" \t");
+    return a == std::string::npos ? std::string() : s.substr(a, b - a + 1);
+}
+// A bar number of at most six digits, or 0.
+int barNumber(const std::string& s) {
+    if (s.empty() || s.size() > 6 || s.find_first_not_of("0123456789") != std::string::npos) return 0;
+    return std::stoi(s);
+}
+// Every requested clip with its bars, ticks and folder, or the first one that cannot be made.
+Result<std::vector<ClipRecord>> resolveClips(const Composition& c, const ProductionOptions& opt) {
+    using R = Result<std::vector<ClipRecord>>;
+    std::vector<ClipRecord> clips;
+    std::set<std::string> folders;
+    const int lastBar = c.totalBars();
+    for (const auto& q : opt.clips) {
+        auto refuse = [&](const std::string& why) { return R::fail("production.clip_range", "clip '" + q.name + "': " + why); };
+        if (q.name.empty()) return refuse("empty name");
+        ClipRecord r;
+        r.name = q.name;
+        r.startBar = q.startBar;
+        r.bars = q.bars;
+        if (!q.section.empty()) {
+            auto sec = std::find_if(c.sections.begin(), c.sections.end(), [&](const Section& x) { return x.label == q.section; });
+            if (sec == c.sections.end()) return refuse("unknown section '" + q.section + "'");
+            r.startBar = sec->startBar + 1;
+            r.bars = sec->bars;
+        }
+        if (r.startBar < 1) return refuse("start bar " + std::to_string(r.startBar) + " is below 1");
+        if (r.bars < 1) return refuse("bar count " + std::to_string(r.bars) + " is below 1");
+        const int last = r.startBar + r.bars - 1;
+        if (last > lastBar)
+            return refuse("bars " + std::to_string(r.startBar) + "-" + std::to_string(last) + " end after the song's last bar " + std::to_string(lastBar));
+        r.folder = safeFileName(q.name);
+        if (!folders.insert(clipFolderKey(q.name)).second) return refuse("duplicate name");
+        r.startTick = c.timeMap.barToTick(r.startBar - 1);
+        r.endTick = c.timeMap.barToTick(r.startBar - 1 + r.bars);
+        r.lengthTicks = r.endTick - r.startTick;
+        clips.push_back(std::move(r));
+    }
+    return clips;
+}
+std::string clipFile(const ClipRecord& r, const Composition& c, std::size_t trackIndex) {
+    char idx[24];
+    std::snprintf(idx, sizeof idx, "%02zu", trackIndex + 1);
+    return "clips/" + r.folder + "/" + std::string(idx) + "-" + safeFileName(displayName(c.tracks[trackIndex])) + ".mid";
+}
+// MG-3555: whether clipSmf makes a file for this track. A note counts when it starts inside the clip, any other event of
+// the channel when it stands inside; names, tempo and the ends of notes do not count.
+bool clipHasFile(const midi::RawTrack& track, const ClipRecord& r) {
+    return std::any_of(track.events.begin(), track.events.end(), [&](const midi::RawEvent& x) {
+        if (x.isMeta() || x.tick < r.startTick || x.tick >= r.endTick) return false;
+        const bool noteEnd = !x.isSysEx() && (x.kind() == 0x80 || (x.kind() == 0x90 && x.data.size() > 1 && x.data[1] == 0));
+        return !noteEnd;
+    });
+}
+}  // namespace
+
+std::vector<ClipRequest> sectionClips(const Composition& c) {
+    const auto nameOf = [](const Section& s) { return s.label.empty() ? std::string("section") : s.label; };
+    std::set<std::string> own, used;  // folder keys: of the sections' own names, and of the clips so far
+    for (const auto& s : c.sections)
+        if (s.bars > 0) own.insert(clipFolderKey(nameOf(s)));
+    std::vector<ClipRequest> out;
+    for (const auto& s : c.sections) {
+        if (s.bars <= 0) continue;
+        ClipRequest q;
+        q.name = nameOf(s);
+        q.startBar = s.startBar + 1;
+        q.bars = s.bars;
+        if (!used.insert(clipFolderKey(q.name)).second) {
+            const std::string base = cutUtf8(q.name, 90);  // a folder name is cut at 100 bytes, and the number must stay
+            for (int n = 2;; ++n) {
+                q.name = base + " " + std::to_string(n);
+                const std::string key = clipFolderKey(q.name);
+                if (!own.count(key) && used.insert(key).second) break;
+            }
+        }
+        out.push_back(std::move(q));
+    }
+    return out;
+}
+
+Result<std::vector<ClipRequest>> parseClips(const std::string& text, const Composition& c) {
+    using R = Result<std::vector<ClipRequest>>;
+    const auto sections = sectionClips(c);
+    if (trimmed(text) == "all") {
+        if (sections.empty()) return R::fail("production.clip_range", "the song has no sections; name the bars instead, for example verse=1-8");
+        return sections;
+    }
+    std::vector<ClipRequest> out;
+    for (std::size_t from = 0; from <= text.size();) {
+        const std::size_t comma = std::min(text.find(',', from), text.size());
+        const std::string item = trimmed(text.substr(from, comma - from));
+        from = comma + 1;
+        if (item.empty()) return R::fail("production.clip_text", "the list of clips is empty or has an empty item");
+        const auto sec = std::find_if(sections.begin(), sections.end(), [&](const ClipRequest& q) { return trimmed(q.name) == item; });
+        if (sec != sections.end()) {
+            out.push_back(*sec);
+            continue;
+        }
+        const auto equals = item.rfind('='), dash = item.rfind('-');
+        ClipRequest q;
+        int last = 0;
+        if (equals != std::string::npos && dash != std::string::npos && dash > equals) {
+            q.name = trimmed(item.substr(0, equals));
+            q.startBar = barNumber(trimmed(item.substr(equals + 1, dash - equals - 1)));
+            last = barNumber(trimmed(item.substr(dash + 1)));
+        }
+        if (q.name.empty() || q.startBar < 1 || last < 1) {
+            std::string names;
+            for (const auto& s : sections) names += (names.empty() ? "" : ", ") + s.name;
+            return R::fail("production.clip_range", "clip '" + item + "' is neither a section nor a range of bars like verse=1-8; " +
+                                                        (names.empty() ? std::string("the song has no sections") : "the sections are: " + names));
+        }
+        if (last < q.startBar)
+            return R::fail("production.clip_range", "clip '" + q.name + "': bar " + std::to_string(last) + " comes before bar " + std::to_string(q.startBar));
+        q.bars = last - q.startBar + 1;
+        out.push_back(std::move(q));
+    }
+    return out;
+}
+
+Result<std::vector<ClipRecord>> productionClips(const Composition& c, const ProductionSmf& built, const ProductionOptions& opt) {
+    auto clips = resolveClips(c, opt);
+    if (!clips) return clips.error();
+    auto out = std::move(clips).take();
+    for (auto& r : out)
+        for (std::size_t ti = 0; ti < c.tracks.size(); ++ti) {
+            if (!built.stems[ti].excluded.empty()) continue;
+            if (clipHasFile(built.song.tracks[ti + 1], r)) r.files.emplace_back(ti + 1, clipFile(r, c, ti));
+            else r.empty.push_back(ti + 1);
+        }
+    return out;
+}
+
+Result<std::string> clipPreview(const Composition& c, const ProductionOptions& opt) {
+    const auto built = buildProductionSmf(c, opt);
+    if (!built) return built.error();
+    const auto clips = productionClips(c, built.value(), opt);
+    if (!clips) return clips.error();
+    std::ostringstream o;
+    for (const auto& r : clips.value())
+        o << "clip " << Json(r.name).dump() << " bars=" << r.startBar << "-" << r.startBar + r.bars - 1 << " files=" << r.files.size() << " folder=clips/" << r.folder << "\n";
     return o.str();
 }
 
@@ -670,44 +1031,17 @@ Result<ProductionResult> exportProductionMidi(const Composition& c, const std::s
     using R = Result<ProductionResult>;
     std::error_code ec;
     fs::path parent = pathFromUtf8(parentDir);
-    if (!fs::is_directory(parent, ec)) return R::fail("production.no_parent", "destination directory does not exist: " + parentDir);
-    bool anyEvents = false;
-    for (const auto& t : c.tracks) anyEvents = anyEvents || !t.notes.empty() || !t.controls.empty();
-    if (!anyEvents) return R::fail("production.empty", "the composition has no notes or controller events");
-    const std::string name = safeFileName(opt.name.empty() ? c.title : opt.name);
-    // MG-1040 (FR-007): every clip is resolved and checked before anything is written.
-    std::vector<ClipRecord> clips;
-    {
-        std::set<std::string> folders;
-        const int lastBar = c.totalBars();
-        for (const auto& q : opt.clips) {
-            auto refuse = [&](const std::string& why) { return R::fail("production.clip_range", "clip '" + q.name + "': " + why); };
-            if (q.name.empty()) return refuse("empty name");
-            ClipRecord r;
-            r.name = q.name;
-            r.startBar = q.startBar;
-            r.bars = q.bars;
-            if (!q.section.empty()) {
-                auto sec = std::find_if(c.sections.begin(), c.sections.end(), [&](const Section& x) { return x.label == q.section; });
-                if (sec == c.sections.end()) return refuse("unknown section '" + q.section + "'");
-                r.startBar = sec->startBar + 1;
-                r.bars = sec->bars;
-            }
-            if (r.startBar < 1) return refuse("start bar " + std::to_string(r.startBar) + " is below 1");
-            if (r.bars < 1) return refuse("bar count " + std::to_string(r.bars) + " is below 1");
-            const int last = r.startBar + r.bars - 1;
-            if (last > lastBar)
-                return refuse("bars " + std::to_string(r.startBar) + "-" + std::to_string(last) + " end after the song's last bar " + std::to_string(lastBar));
-            r.folder = safeFileName(q.name);
-            std::string key = r.folder;
-            std::transform(key.begin(), key.end(), key.begin(), [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
-            if (!folders.insert(key).second) return refuse("duplicate name");
-            r.startTick = c.timeMap.barToTick(r.startBar - 1);
-            r.endTick = c.timeMap.barToTick(r.startBar - 1 + r.bars);
-            r.lengthTicks = r.endTick - r.startTick;
-            clips.push_back(std::move(r));
-        }
+    std::vector<fs::path> missing;
+    if (!fs::is_directory(parent, ec)) {
+        if (!opt.createFolders) return R::fail("production.no_parent", "destination directory does not exist: " + parentDir);
+        if (!missingFolders(parent, missing) || missing.empty())
+            return R::fail("production.no_parent", "the destination folder cannot be made, a part of the path is a file or the drive does not exist: " + parentDir);
     }
+    if (auto st = hasMusic(c, opt); !st) return st.error();
+    const std::string name = safeFileName(opt.name.empty() ? c.title : opt.name);
+    auto resolved = resolveClips(c, opt);  // MG-1040 (FR-007): every clip is checked before anything is written
+    if (!resolved) return resolved.error();
+    std::vector<ClipRecord> clips = std::move(resolved).take();
     fs::path finalDir = parent / pathFromUtf8(name);
     if (fs::exists(finalDir, ec)) return R::fail("production.exists", "destination already exists (never overwritten): " + pathToUtf8(finalDir));
     auto built = buildProductionSmf(c, opt);
@@ -717,22 +1051,31 @@ Result<ProductionResult> exportProductionMidi(const Composition& c, const std::s
     char token[32];
     std::snprintf(token, sizeof token, "%llx", static_cast<unsigned long long>(std::chrono::steady_clock::now().time_since_epoch().count()));
     fs::path staging = parent / pathFromUtf8(name + ".partial-" + token);
+    MadeFolders folders;  // MG-1520: every check has passed by now
+    for (const auto& dir : missing) {
+        if (fs::create_directory(dir, ec)) folders.made.push_back(dir);  // false without an error: somebody else just made it
+        if (ec) return R::fail("production.io", "cannot make the destination folder: " + ec.message());
+    }
     fs::create_directories(staging / "stems", ec);
-    if (ec) return R::fail("production.io", "cannot create staging folder: " + ec.message());
     auto cleanup = [&] { std::error_code e2; fs::remove_all(staging, e2); };
+    if (ec) { cleanup(); return R::fail("production.io", "cannot create staging folder: " + ec.message()); }
 
     ProductionResult res;
     auto write = [&](const std::string& rel, const std::vector<std::uint8_t>& bytes) -> Status {
         auto st = midi::writeFileAtomic(pathToUtf8(staging / pathFromUtf8(rel)), bytes);
         if (st) res.files.push_back(rel);
-        if (st && !opt.failAfterFile.empty() && rel == opt.failAfterFile) return Status::fail("production.io", "simulated write failure after " + rel);
+        if (st && !opt.failAfterFile.empty() && rel == opt.failAfterFile) {
+            if (opt.beforeFailure) opt.beforeFailure();
+            return Status::fail("production.io", "simulated write failure after " + rel);
+        }
         return st;
     };
-    const auto songBytes = midi::writeSmf(p.song);
+    const midi::SmfFile songOut = songFileSmf(p, opt);  // MG-1390: without muted tracks when the option is on
+    const auto songBytes = midi::writeSmf(songOut);
     const std::string songFile = name + ".mid";
     if (auto st = write(songFile, songBytes); !st) { cleanup(); return st.error(); }
     res.songSha256 = sha256Hex(songBytes);
-    res.midiReport = p.midiReport;
+    res.midiReport = songFileReport(p, opt);
 
     Json meta = Json::object();
     meta["format"] = "mg.stems";
@@ -778,13 +1121,23 @@ Result<ProductionResult> exportProductionMidi(const Composition& c, const std::s
     }
     options["lanes"] = lanes;
     options["exclude_muted"] = opt.excludeMuted;
+    if (!opt.programChanges) options["program_changes"] = false;  // written only when they are left out: other files keep their bytes
     meta["options"] = options;
     Json song = Json::object();
     song["file"] = songFile;
     song["sha256"] = res.songSha256;
     song["bytes"] = static_cast<std::int64_t>(songBytes.size());
-    song["tracks"] = static_cast<std::int64_t>(p.song.tracks.size());
+    song["tracks"] = static_cast<std::int64_t>(songOut.tracks.size());
     meta["song"] = song;
+    const bool lanePack = !opt.laneReport.isNull();
+    if (lanePack) {
+        std::string tempoFile = "tempo.mid", lower = songFile;
+        std::transform(lower.begin(), lower.end(), lower.begin(), [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
+        if (lower == tempoFile) tempoFile = "tempo carrier.mid";  // the song itself is named "tempo"
+        if (auto st = write(tempoFile, midi::writeSmf(tempoSmf(p))); !st) { cleanup(); return st.error(); }
+        meta["tempo_file"] = tempoFile;
+        meta["lane_layout"] = opt.laneReport;
+    }
 
     Json stems = Json::array();
     for (std::size_t ti = 0; ti < c.tracks.size(); ++ti) {
@@ -819,10 +1172,11 @@ Result<ProductionResult> exportProductionMidi(const Composition& c, const std::s
             e["bytes"] = Json();
             ++res.excluded;
         } else {
-            char idx[16];
+            char idx[24];
             std::snprintf(idx, sizeof idx, "%02zu", ti + 1);
-            const std::string rel = "stems/" + std::string(idx) + "-" + safeFileName(displayName(t)) + ".mid";
-            const auto bytes = midi::writeSmf(stemSmf(p, ti));
+            // A lane's name already starts with its number.
+            const std::string rel = "stems/" + (lanePack ? std::string() : std::string(idx) + "-") + safeFileName(displayName(t)) + ".mid";
+            const auto bytes = midi::writeSmf(lanePack ? laneSmf(p, ti) : stemSmf(p, ti));
             if (auto st = write(rel, bytes); !st) { cleanup(); return st.error(); }
             e["file"] = rel;
             e["excluded"] = Json();
@@ -842,9 +1196,7 @@ Result<ProductionResult> exportProductionMidi(const Composition& c, const std::s
             if (!p.stems[ti].excluded.empty()) continue;
             midi::SmfFile f;
             if (!clipSmf(p, ti, r, f)) { r.empty.push_back(ti + 1); continue; }
-            char idx[16];
-            std::snprintf(idx, sizeof idx, "%02zu", ti + 1);
-            const std::string rel = "clips/" + r.folder + "/" + std::string(idx) + "-" + safeFileName(displayName(c.tracks[ti])) + ".mid";
+            const std::string rel = clipFile(r, c, ti);
             if (auto st = write(rel, midi::writeSmf(f)); !st) { cleanup(); return st.error(); }
             r.files.emplace_back(ti + 1, rel);
         }
@@ -883,6 +1235,17 @@ Result<ProductionResult> exportProductionMidi(const Composition& c, const std::s
         Json cs = Json::array();
         for (const auto& x : r.controllerState) { Json o = Json::object(); o["track"] = static_cast<std::int64_t>(x.track); o["controller"] = x.controller; o["value"] = x.value; cs.push(o); }
         j["controller_state"] = cs;
+        if (!r.startState.empty()) {  // only then, so that other packs keep their bytes
+            Json st = Json::array();
+            for (const auto& x : r.startState) {
+                Json o = Json::object();
+                o["track"] = static_cast<std::int64_t>(x.track);
+                o["target"] = x.target == LaneTarget::PitchBend ? "pitch_bend" : "channel_pressure";
+                o["value"] = x.value;
+                st.push(o);
+            }
+            j["start_state"] = st;
+        }
         clipsJson.push(j);
     }
     meta["clips"] = clipsJson;
@@ -893,12 +1256,44 @@ Result<ProductionResult> exportProductionMidi(const Composition& c, const std::s
     if (fs::exists(finalDir, ec)) { cleanup(); return R::fail("production.exists", "destination appeared during export: " + pathToUtf8(finalDir)); }
     fs::rename(staging, finalDir, ec);
     if (ec) { cleanup(); return R::fail("production.io", "cannot move the export into place: " + ec.message()); }
+    folders.keep = true;
     res.directory = pathToUtf8(finalDir);
     res.keyswitches = p.keyswitches;
     res.laneEvents = p.laneEvents;
     res.metadata = meta;
     res.clips = clips;
     return res;
+}
+
+Status writeReportThenMusic(const std::string& report, const std::string& text, const std::function<Status()>& music, const FileWriter& write) {
+    const FileWriter put = write ? write : FileWriter(midi::writeFileAtomic);
+    const fs::path file = pathFromUtf8(report);
+    std::error_code ec;
+    std::optional<std::vector<std::uint8_t>> before;
+    if (fs::exists(file, ec)) {
+        auto old = midi::readFileBytes(report);
+        if (!old) return old.error();
+        before = std::move(old).take();
+    }
+    const auto failed = [&](const Error& why) {
+        std::error_code e;
+        std::string left;
+        if (before) {
+            const auto now = midi::readFileBytes(report);
+            if (!now || now.value() != *before)
+                if (const auto st = put(report, *before); !st)
+                    left = report + " no longer holds what it held, but the report of this failed export, and could not be put back: " + st.error().message;
+        } else if (!fs::remove(file, e) && fs::exists(file, e)) {
+            left = report + " holds the report of this failed export and could not be removed";
+        }
+        return Status::fail(why.code, why.message + "; " + (left.empty() ? "no file was changed" : left + "; no other file was changed"));
+    };
+    if (const auto st = put(report, {text.begin(), text.end()}); !st) return failed(st.error());
+    if (const auto st = music(); !st) {
+        if (st.error().code == "io.folder_flush") return st;  // the music is in place, so its report stays
+        return failed(st.error());
+    }
+    return okStatus();
 }
 
 }  // namespace mg::exporter

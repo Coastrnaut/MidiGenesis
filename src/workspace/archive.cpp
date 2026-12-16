@@ -330,6 +330,14 @@ Result<ArchiveReport> exportArchive(WorkspaceStore& live, const ArchiveRequest& 
     const std::size_t depth = stagingDepth(request);
     const ExportPlan plan = planExport(folder, target, partial, stagingName, depth, request.siblings);
     if (!plan.fits) return R::fail(kArchivePathTooLong, pathTooLongMessage(plan.deepest, plan.deepestInTemp));
+    const auto noSafeName = [](const Status& s) {
+        return R::fail(kArchiveNoSafeName, "the archive was not saved: " + s.error().message + "; choose a folder on another disk");
+    };
+    if (!request.replace) {  // MG-1282 (FR-019); the probe names are no longer than the shortest partial name
+        const auto safe = platform::checkPlaceNewFile(folder / (std::string(".mgp-") + hex), folder / (std::string(".mgq-") + hex),
+                                                      request.replaceOptions);
+        if (!safe.ok()) return noSafeName(safe);
+    }
     const fs::path staging = plan.stagingParent / stagingName;  // MG-1139
     struct Cleanup {
         fs::path staging, partial;
@@ -407,22 +415,23 @@ Result<ArchiveReport> exportArchive(WorkspaceStore& live, const ArchiveRequest& 
     if (!(check->manifest == m)) return R::fail("ws.archive.manifest", "the written archive does not read back as written");
     auto whole = sha256File(pathToUtf8(partial));
     if (!whole.ok()) return R::fail("ws.archive.io", "the written archive cannot be read back");
+    std::string folderNotFlushed;  // MG-1282 (FR-017): the archive is in place, so this is no failure
     if (request.replace) {
         // MG-1282: one replace step, the first that touches an existing archive.
         if (auto s = platform::replaceFile(partial, target, request.replaceOptions); !s.ok()) {
             // The message of replaceFile names no path and ends with the system's reason.
-            if (s.error().code == "io.folder_flush") return R::fail(kArchiveFolderFlush, "the archive is in place (" + s.error().message + ")");
-            return R::fail("ws.archive.io", "the archive could not be given its name; an existing archive was not changed (" + s.error().message + ")");
+            if (s.error().code != "io.folder_flush")
+                return R::fail("ws.archive.io", "the archive could not be given its name; an existing archive was not changed (" + s.error().message + ")");
+            folderNotFlushed = s.error().message;
         }
     } else {
-        // Publish without replacing: a hard link fails when the name exists; where links are unsupported, rename after a
-        // fresh existence check.
-        fs::create_hard_link(partial, target, ec);
-        if (ec) {
-            if (fs::exists(target)) return R::fail("ws.archive.exists", "a file with that name appeared; nothing is overwritten");
-            ec.clear();
-            fs::rename(partial, target, ec);
-            if (ec) return R::fail("ws.archive.io", "the archive could not be given its name");
+        // MG-1282 (FR-015): one step that never replaces a file, also one that appeared since the check above.
+        if (auto s = platform::placeNewFile(partial, target, request.replaceOptions); !s.ok()) {
+            if (s.error().code == "io.exists") return R::fail("ws.archive.exists", "a file with that name appeared; nothing is overwritten");
+            if (s.error().code == "io.no_exclusive_rename") return noSafeName(s);
+            if (s.error().code != "io.folder_flush")
+                return R::fail("ws.archive.io", "the archive could not be given its name (" + s.error().message + ")");
+            folderNotFlushed = s.error().message;
         }
     }
     ArchiveReport report;
@@ -433,6 +442,7 @@ Result<ArchiveReport> exportArchive(WorkspaceStore& live, const ArchiveRequest& 
     report.sha256 = whole.value().first;
     report.renderBytes = renderBytes;
     report.renderedHeads = renderedHeads;
+    report.folderNotFlushed = std::move(folderNotFlushed);
     return report;
 }
 

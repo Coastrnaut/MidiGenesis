@@ -27,7 +27,7 @@ struct PromptEntry {
     std::string id;         // e.g. plan.system
     int version = 1;
     std::string purpose;    // one line
-    std::string labSource;  // docs/lab/prompt-kit/<file> or the feature that wrote it (MG-593, ...)
+    std::string labSource;  // current guide, historical commit:path, or originating feature ID
     std::string text;
     std::string hash() const;  // SHA-256 hex of the UTF-8 text
 };
@@ -123,6 +123,10 @@ inline constexpr const char* kS5aSystem =
 inline constexpr std::size_t kS5aPlanBound = 48000;  // canonical plan text inside a prompt
 inline constexpr std::size_t kS5aFactBound = 300;    // one guard fact
 inline constexpr std::size_t kS5aMaxFacts = 12;
+// The longest S5a user turn (s5aUserText): the plan limit plus the facts limit (12 lines of id, mark, text and newline)
+// and the two headings "Plan:" and "Facts:".
+inline constexpr std::size_t kS5aFactsBound = kS5aMaxFacts * (kS5aFactBound + 7);
+inline constexpr std::size_t kS5aUserTextBound = kS5aPlanBound + kS5aFactsBound + 14;
 inline constexpr int kS5aMaxOutputTokens = 4096;     // the S5a row of the runner's default song stages
 inline constexpr double kS5aDefaultTargetSeconds = 200.0;  // the runner's default song length
 

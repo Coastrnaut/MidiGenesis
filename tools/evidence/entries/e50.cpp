@@ -1,5 +1,5 @@
-// E50 diagnostic information and fix effectiveness (MG-806, R6-175; migrated by MG-943, Round 7 M5): the analysis of
-// scripts/experiments/e50/analysis.py up to the R7 rewrite, ported literally over recorded studio results.
+// E50 diagnostic information and fix effectiveness (MG-806; migrated by MG-943, M5): the analysis of
+// scripts/experiments/e50/analysis.py before its rewrite, ported literally over recorded studio results.
 //
 // The step list makes the studio calls in the old order and asks the stages what to call next:
 //   --stage catalog          the old catalog check (missing commands -> the not_estimable result and check line)

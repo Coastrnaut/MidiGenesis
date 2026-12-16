@@ -8,6 +8,7 @@
 #include <map>
 #include <set>
 
+#include "midigenesis/core/engine_record.h"
 #include "midigenesis/generators/edit.h"
 #include "midigenesis/orchestration/candidate_rejection.h"
 #include "midigenesis/orchestration/candidate_store.h"
@@ -97,6 +98,7 @@ Json resultToJson(const ws::EventId& job, const VariantResult& r) {
     j["created"] = r.created;
     if (r.sameAs) j["sameAs"] = *r.sameAs;
     if (!r.code.empty()) j["code"] = r.code;
+    if (!r.message.empty()) j["message"] = r.message;  // MG-3472
     j["requests"] = r.requests;
     j["tokens"] = r.tokens ? Json(*r.tokens) : Json(nullptr);
     j["countedTokens"] = r.countedTokens;
@@ -126,6 +128,7 @@ Result<VariantResult> resultFromJson(const Json& j) {
     r.created = j["created"].asBool();
     if (j.contains("sameAs")) r.sameAs = static_cast<int>(j["sameAs"].asInt());
     r.code = j["code"].asString();
+    r.message = j["message"].asString();
     r.requests = j["requests"].asInt();
     if (j["tokens"].isInt()) r.tokens = j["tokens"].asInt();
     r.countedTokens = j["countedTokens"].asInt();
@@ -285,11 +288,22 @@ std::string_view variantJobStateName(VariantJobState s) {
     return "requested";
 }
 
+std::size_t variantChoices(const Composition& song, const std::vector<std::string>& tracks) {
+    std::set<std::string> groups;
+    std::size_t single = 0;
+    for (const auto& name : tracks) {
+        const Track* t = trackByName(song, name);
+        if (t && !t->group.empty()) groups.insert(t->group);
+        else ++single;
+    }
+    return single + groups.size();
+}
+
 Status validateVariantSpec(const VariantJobSpec& s) {
     if (s.count < 1 || s.count > kMaxVariants) return fail("orch.variant.count", "the number of variants must be 1 to 8");
     if (s.baseSeed > kMaxVariantSeed - static_cast<std::uint64_t>(s.count - 1))
         return fail("orch.variant.seed", "the seed must be 0 to 2^53-1 for every variant (base + index)");
-    if (s.tracks.empty() || s.tracks.size() > kMaxVariantTracks) return fail("orch.variant.tracks", "choose 1 to 8 tracks");
+    if (s.tracks.empty() || s.tracks.size() > kMaxGroupedVariantTracks) return fail("orch.variant.tracks", "choose 1 to 8 tracks or groups of tracks");
     std::set<std::string> seen;
     for (const auto& t : s.tracks) {
         if (t.empty() || t.size() > kMaxTrackNameBytes) return fail("orch.variant.tracks", "track names are 1 to 64 bytes");
@@ -405,6 +419,8 @@ VariantGenerator nativeVariantGenerator(const NativeVariantOptions& options) {
         if (!rep.ok()) return rep.error();
         const NotePatch patch = patchBetween(w.base.envelope.score, copy);
         VariantProduct p;
+        for (StableId id : spec.tracks)
+            if (const auto record = copy.metadata.find(engineRecordKey(id)); record != copy.metadata.end()) p.engineRecords.insert(*record);
         const std::string arm = options.contextAware ? " (native selective regeneration, context arm)." : " (native selective regeneration).";
         p.roleResult = roleResultDocument("Offline variant with seed " + std::to_string(w.seed) + arm, {}, patch);
         p.requests = 0;
@@ -453,6 +469,8 @@ Result<VariantJobView> VariantJobService::request(const VariantJobSpec& spec, co
     const auto* t = view.value().task(spec.task);
     auto base = song_->snapshotAt(t->assignment.baseRevision.str());
     if (!base.ok()) return base.error();
+    if (variantChoices(base.value().envelope.score, spec.tracks) > kMaxVariantTracks)
+        return fail("orch.variant.tracks", "choose 1 to 8 tracks or groups of tracks; put tracks that belong together into one group");
     const auto& scopeTracks = t->assignment.scope.tracks;
     for (const auto& name : spec.tracks) {
         const Track* tr = trackByName(base.value().envelope.score, name);
@@ -613,6 +631,7 @@ Result<VariantResult> VariantJobService::finish(const VariantWork& work, const R
     if (!product.ok()) {
         r.outcome = VariantOutcome::Failed;
         r.code = product.error().code;
+        if (!spec.providerBacked()) r.message = product.error().message;  // MG-3472: it names the locked track
         // A failed provider variant may still have sent its request: counted conservatively.
         r.requests = spec.providerBacked() ? 1 : 0;
         if (!spec.providerBacked()) r.tokens = 0;
@@ -621,6 +640,8 @@ Result<VariantResult> VariantJobService::finish(const VariantWork& work, const R
         r.requests = p.requests;
         r.tokens = p.tokens;
         auto ir = ingestRoleResultJson(work.base.envelope.score, work.scope, p.roleResult);
+        if (ir.candidate)
+            for (const auto& [key, value] : p.engineRecords) ir.candidate->metadata[key] = value;  // MG-2232
         if (ir.outcome == IngestOutcome::Quarantined) {
             r.outcome = VariantOutcome::Refused;
             r.code = ir.issues.empty() ? "ingest.refused" : ir.issues.front().code;

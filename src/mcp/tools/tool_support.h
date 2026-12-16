@@ -6,15 +6,19 @@
 #include <cstddef>
 #include <cstdint>
 #include <initializer_list>
+#include <memory>
 #include <string>
 #include <utility>
 #include <vector>
 
+#include "midigenesis/ai/sent_names.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/lanes.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/mcp/music_tools.h"
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mcp/workspace.h"
+#include "midigenesis/mgl/directives.h"
 
 namespace mg::mcp::support {
 
@@ -148,6 +152,41 @@ inline ToolOutcome fail(const std::string& code, const std::string& message, con
 }
 inline ToolOutcome fail(const Error& e) { return errorOutcome(e.code + ": " + e.message); }
 
+// ---- MG-3591 (FR-006): one rule for every track (lane) field of an MCP tool, for today's tools and later ones (chart
+// tools included). A reference is a track name or "id:<n>" (core/lanes.h findLane): a name only one track has resolves,
+// a name two or more tracks share is refused with lane.ambiguous listing their ids, and an id no track holds is
+// lane.unknown. Never the first match. A schema for such a field is laneRefSchema(what).
+inline constexpr const char* kLaneRefHint = "or id:<n> when names repeat";
+inline Json laneRefSchema(const std::string& what) { return stringSchema(1, 64, what + ", " + kLaneRefHint); }
+// Tools that address the score's tracks: the track's index in stored order.
+inline Result<std::size_t> resolveLaneRef(const Composition& score, const std::string& ref) { return findLane(score, ref); }
+// Tools whose change goes through the plan, which knows tracks by name only: the plan track name `ref` names. A bare
+// name is judged by the plan the tool changes: one plan track with it resolves (as before), two or more are lane.ambiguous,
+// none is returned unchanged for the tool's own check. "id:<n>" (findLane on the score) gives that track's name, refused
+// with lane.ambiguous when another score track shares the name (the plan could not keep the two apart) and lane.unknown
+// when no track holds the id.
+template <class Plan>
+inline Result<std::string> resolvePlanTrackRef(const Composition& score, const Plan& plan, const std::string& ref) {
+    const auto inPlan = [&](const std::string& name) {
+        std::size_t n = 0;
+        for (const auto& t : plan.tracks) n += t.name == name ? 1 : 0;
+        return n;
+    };
+    if (ref.rfind("id:", 0) != 0 || inPlan(ref) > 0) {
+        if (inPlan(ref) > 1) return Error{"lane.ambiguous", "the plan has " + std::to_string(inPlan(ref)) + " tracks named '" + ref + "'; rename one first"};
+        return ref;
+    }
+    const auto lane = findLane(score, ref);
+    if (!lane.ok()) return lane.error();
+    const std::string& name = score.tracks[lane.value()].name;
+    std::size_t sharing = 0;
+    for (const auto& t : score.tracks) sharing += t.name == name ? 1 : 0;
+    if (sharing > 1 || inPlan(name) > 1)
+        return Error{"lane.ambiguous", "track " + laneLabel(score, lane.value()) +
+                                           " shares its name with another track, and this tool changes tracks by name; rename one first"};
+    return name;
+}
+
 // Final bounded-context guard (D3): a result above kMaxToolResultBytes is refused rather than silently truncated.
 inline ToolOutcome ok(Json structured) {
     ToolOutcome o;
@@ -161,6 +200,22 @@ struct Target {
     const mgl::Project* project = nullptr;
     std::string revision;
     bool candidate = false;
+    // MG-3551: the score for an answer: names, keys and chord names that came from a file are plain lines (a song with plain
+    // names is the score itself). Changes are always made to `project`. Valid as long as this target.
+    const Composition& shown() const {
+        if (!shown_ && ai::hasPlainNames(project->score)) return project->score;
+        if (!shown_) shown_ = std::make_shared<const Composition>(ai::songForProvider(project->score));
+        return *shown_;
+    }
+    // The name in shown() of the track that `name` means (as in the song or as it was sent); `name` when there is none.
+    std::string shownTrack(const std::string& name) const {
+        const ai::SentTrackNames names(project->score);
+        const auto found = names.tracksNamed(name);
+        return found.empty() ? name : names.at(found.front());
+    }
+
+private:
+    mutable std::shared_ptr<const Composition> shown_;
 };
 
 // Resolves session/project[/candidate] without changing the session: the project must be open; a candidate must belong to it.
@@ -186,6 +241,22 @@ inline Result<Target> resolveTarget(const Json& args, ToolContext& ctx) {
     t.revision = c->second.revision;
     t.candidate = true;
     return t;
+}
+
+// MG-3551 (MG-1518): what the person should hear about the sound, such as that VOICING now shapes the chords. `heard` is in the
+// answer only when there is something to say.
+inline void addHeard(Json& answer, const std::vector<mgl::Diagnostic>& found) {
+    JsonArray heard;
+    for (const auto& d : found)
+        if (heard.size() < 20 && (d.code == mgl::kVoicingHeardCode || d.code == "mgl.tx.voicing_region")) heard.emplace_back(d.message);
+    if (!heard.empty()) answer["heard"] = Json(std::move(heard));
+}
+inline Json heardSchema() {
+    return parse(R"({"type":"array","maxItems":20,"description":"what now sounds different and why; tell the person","items":{"type":"string"}})");
+}
+inline Json withHeard(Json answerSchema) {
+    answerSchema["properties"]["heard"] = heardSchema();
+    return answerSchema;
 }
 
 // Registers a built-in tool from its parts.

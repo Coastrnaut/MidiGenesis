@@ -1,5 +1,5 @@
 // Catalog developer tool (links mg_core only, no Qt).
-//   catalog_tool fixtures <repo root>           MG-059: write docs/catalog/fixtures.json and
+//   catalog_tool fixtures <repo root>           MG-059: write tests/catalog/fixtures.json and
 //                                               tests/resources/generated/reference/catalog/strategies.md from the builtin catalog.
 //                                               Fixtures are golden-master hashes; regenerate only on an intended,
 //                                               reviewed algorithm change.
@@ -13,6 +13,7 @@
 //                                               tests/resources/generated/catalog/semantic-diversity.md
 //   catalog_tool diversity-report <repo root>   MG-253: same, writes the report
 //   catalog_tool diversity-selftest             MG-253: descriptor oracle and planted defects
+//   catalog_tool review-selftest                MG-2142: which strategy pairs are listed for review, with planted distances
 //   catalog_tool limits-check <repo root>       MG-636: re-measures every engine's minimum section bars and register
 //                                               span; compares tests/resources/generated/reference/catalog/engine-limits.md
 //   catalog_tool limits-report <repo root>      MG-636: same, writes the page
@@ -59,7 +60,7 @@ std::string lf(const std::string& s) {
     for (char c : s) if (c != '\r') o += c;
     return o;
 }
-std::filesystem::path catalogDir(const std::string& root) { return std::filesystem::path(root) / "docs" / "catalog"; }
+std::filesystem::path catalogDir(const std::string& root) { return std::filesystem::path(root) / "tests" / "catalog"; }
 // Generated reference pages (strategies.md, engine-limits.md) live under tests/resources/generated (MG-1112); fixtures.json stays.
 std::filesystem::path catalogPageDir(const std::string& root) {
     return std::filesystem::path(root) / "tests" / "resources" / "generated" / "reference" / "catalog";
@@ -210,9 +211,9 @@ int integration(const std::string& root, bool write) {
     std::vector<CatalogGap> gaps = validateCatalogMetadata(reg);
 
     std::string fixturesText;
-    if (!readFile(catalogDir(root) / "fixtures.json", fixturesText)) { std::fprintf(stderr, "docs/catalog/fixtures.json missing\n"); return 1; }
+    if (!readFile(catalogDir(root) / "fixtures.json", fixturesText)) { std::fprintf(stderr, "tests/catalog/fixtures.json missing\n"); return 1; }
     auto fj = Json::parse(fixturesText);
-    if (!fj) { std::fprintf(stderr, "docs/catalog/fixtures.json does not parse\n"); return 1; }
+    if (!fj) { std::fprintf(stderr, "tests/catalog/fixtures.json does not parse\n"); return 1; }
     const auto& fx = fj.value()["fixtures"];
     if (fx.size() != all.size()) gaps.push_back({"*", "fixture", "committed fixtures cover " + std::to_string(fx.size()) + " ids, registry has " + std::to_string(all.size())});
 
@@ -248,7 +249,7 @@ int integration(const std::string& root, bool write) {
     md += "- Registered strategies: " + std::to_string(all.size()) + " (target >= " + std::to_string(kCatalogStrategyTarget) + ")\n";
     md += "- Strategies without any gap: " + std::to_string(clean) + "\n";
     md += "- Distinct fixture outputs (seed " + std::to_string(kCatalogFixtureSeed) + ", default parameters): " + std::to_string(byFingerprint.size()) + "\n";
-    md += "- Committed fixture matches (`docs/catalog/fixtures.json`): " + std::to_string(fixtureMatches) + "\n";
+    md += "- Committed fixture matches (`tests/catalog/fixtures.json`): " + std::to_string(fixtureMatches) + "\n";
     md += "- Category vocabulary: " + std::to_string(catalogCategoryVocabulary().size()) + " names (closed list in `src/generators/catalog_integration.cpp`)\n\n";
     md += "## Rules checked per strategy\n\n"
           "- id matches `^[a-z][a-z0-9_]{0,63}$` (MCP strategy id schema) and is unique; name non-empty and unique; version >= 1\n"
@@ -468,11 +469,23 @@ struct SeedProfile {
     double minDistance = 0.0, meanDistance = 0.0;
 };
 struct CoverageRow { std::string id; std::array<int, kContexts> valid{}, refused{}, empty{}; std::string firstRefusal; };
-struct PairRow { double distance; std::string a, b; };
+struct PairRow { double distance; std::string a, b; std::string whatA, whatB; };  // what: the catalog descriptions
+
+void sortClosestFirst(std::vector<PairRow>& pairs) {
+    std::sort(pairs.begin(), pairs.end(), [](const PairRow& x, const PairRow& y) { return x.distance != y.distance ? x.distance < y.distance : std::tie(x.a, x.b) < std::tie(y.a, y.b); });
+}
+
+// MG-2142: every pair below the review distance, closest first.
+std::vector<PairRow> pairsToReview(std::vector<PairRow> pairs) {
+    std::erase_if(pairs, [](const PairRow& p) { return !(p.distance < kReviewDistance); });
+    sortClosestFirst(pairs);
+    return pairs;
+}
 
 struct DiversityResult {
     std::vector<SeedProfile> profiles;
     std::vector<PairRow> closest;       // ascending, at most 25
+    std::vector<PairRow> review;        // MG-2142: all pairs below kReviewDistance, ascending
     std::vector<CoverageRow> coverage;
     std::size_t aliasChecks = 0, runs = 0;
     std::vector<Violation> violations;
@@ -567,20 +580,33 @@ DiversityResult analyzeDiversity(const GeneratorRegistry& reg) {
         for (std::size_t b = a + 1; b < all.size(); ++b) {
             if (descs[a].empty() || descs[b].empty()) continue;
             double d = seedSetDistance(descs[a], descs[b]);
-            pairs.push_back({d, all[a].id, all[b].id});
+            pairs.push_back({d, all[a].id, all[b].id, all[a].description, all[b].description});
             if (d < kNearDuplicateDistance) {
                 char buf[96];
                 std::snprintf(buf, sizeof buf, "near-duplicate of %s (seed-set distance %.3f < %.2f)", all[a].id.c_str(), d, kNearDuplicateDistance);
                 res.violations.push_back({all[b].id, "near_duplicate", buf});
             }
         }
-    std::sort(pairs.begin(), pairs.end(), [](const PairRow& x, const PairRow& y) { return x.distance != y.distance ? x.distance < y.distance : std::tie(x.a, x.b) < std::tie(y.a, y.b); });
+    res.review = pairsToReview(pairs);
+    sortClosestFirst(pairs);
     if (pairs.size() > 25) pairs.resize(25);
     res.closest = pairs;
     return res;
 }
 
 std::string fmt3(double v) { char b[32]; std::snprintf(b, sizeof b, "%.3f", v); return b; }
+
+// MG-2142: the report section for the pairs to review.
+std::string reviewSection(const std::vector<PairRow>& review) {
+    std::string md = "\n## Pairs to review\n\nStrategies whose seed sets are closer than " + fmt3(kReviewDistance) +
+                     ". A pair below " + fmt3(kNearDuplicateDistance) + " fails the check; the others only ask for a look at whether both are\n"
+                     "needed as they are. Nothing is removed or hidden because of this list.\n\n";
+    if (review.empty()) return md + "None.\n";
+    md += "| strategy A | strategy B | seed-set distance | what A does | what B does |\n|---|---|---|---|---|\n";
+    for (const auto& p : review)
+        md += "| `" + p.a + "` | `" + p.b + "` | " + fmt3(p.distance) + " | " + mdEscape(p.whatA) + " | " + mdEscape(p.whatB) + " |\n";
+    return md;
+}
 
 std::string diversityReport(const DiversityResult& r) {
     std::string md = "# Multi-seed semantic diversity (MG-253)\n\n"
@@ -626,6 +652,7 @@ std::string diversityReport(const DiversityResult& r) {
     md += "\n## Closest strategy pairs (inter-set)\n\n| # | strategy A | strategy B | seed-set distance |\n|---|---|---|---|\n";
     for (std::size_t i = 0; i < r.closest.size(); ++i)
         md += "| " + std::to_string(i + 1) + " | `" + r.closest[i].a + "` | `" + r.closest[i].b + "` | " + fmt3(r.closest[i].distance) + " |\n";
+    md += reviewSection(r.review);
     md += "\n## Coverage matrix (5 contexts x 8 seeds)\n\nContexts: ";
     for (int c = 0; c < kContexts; ++c) md += std::string(c ? "; " : "") + std::to_string(c + 1) + " = " + kContextNames[c];
     md += ". Narrow register = the role's fixture low note + 12 semitones (drums keep their key range). Each seed runs twice.\n\n";
@@ -713,6 +740,32 @@ bool hasViolation(const DiversityResult& r, const std::string& id, const std::st
     return false;
 }
 
+// MG-2142: the review list and its text with planted distances; no strategy is run.
+int reviewSelftest() {
+    int held = 0, total = 0;
+    auto expect = [&](const char* name, bool ok) {
+        ++total;
+        if (ok) ++held; else std::fprintf(stderr, "review selftest: wrong: %s\n", name);
+    };
+    const std::vector<PairRow> planted = {{0.70, "far_a", "far_b", "", ""},       {0.40, "at_limit_a", "at_limit_b", "", ""},
+                                          {0.399, "just_a", "just_b", "", ""},    {0.30, "same_b", "same_c", "", ""},
+                                          {0.30, "same_a", "same_d", "Plays a walking line.", "Holds | one note."},
+                                          {0.20, "near_limit_a", "near_limit_b", "", ""}, {0.10, "dup_a", "dup_b", "", ""}};
+    const auto review = pairsToReview(planted);
+    std::string order;
+    for (const auto& p : review) order += p.a + " ";
+    expect("pairs below 0.40, closest first, equal distances by id", order == "dup_a near_limit_a same_a same_b just_a ");
+    const std::string text = reviewSection(review);
+    expect("a row has both ids, the distance and both descriptions",
+           text.find("| `same_a` | `same_d` | 0.300 | " + mdEscape("Plays a walking line.") + " | " + mdEscape("Holds | one note.") + " |") != std::string::npos);
+    expect("pairs at or above 0.40 are not in the text", text.find("at_limit_a") == std::string::npos && text.find("far_a") == std::string::npos);
+    expect("a non-empty list does not say None", text.find("None.") == std::string::npos);
+    const std::string none = reviewSection(pairsToReview({planted[0], planted[1]}));
+    expect("an empty list says None", none.find("None.") != std::string::npos && none.find("| strategy A |") == std::string::npos);
+    std::printf("review selftest: %s, %d of %d hold\n", held == total ? "OK" : "FAILED", held, total);
+    return held == total ? 0 : 1;
+}
+
 int diversitySelftest() {
     int detected = 0, total = 0;
     auto expect = [&](const char* name, bool ok) {
@@ -772,6 +825,10 @@ int diversitySelftest() {
     expect("false independence declaration", hasViolation(res, "st_false_independent", "seed"));
     expect("open strategy with two classes", hasViolation(res, "st_two_classes", "seed"));
     expect("near-duplicate pair", hasViolation(res, "st_dup_b", "near_duplicate") && !hasViolation(res, "st_dup_b", "alias"));
+    // MG-2142: a failing pair is listed for review too, with both descriptions.
+    expect("near-duplicate pair is listed for review", std::any_of(res.review.begin(), res.review.end(), [](const PairRow& p) {
+               return p.a == "st_dup_a" && p.b == "st_dup_b" && p.distance < kNearDuplicateDistance && !p.whatA.empty() && !p.whatB.empty();
+           }));
     expect("exact alias", hasViolation(res, "st_alias_b", "alias"));
     expect("unstable strategy", hasViolation(res, "st_unstable", "unstable"));
     // registry contract
@@ -856,7 +913,7 @@ int limits(const std::string& root, bool write) {
 }
 
 int usage() {
-    std::fprintf(stderr, "usage: catalog_tool fixtures|integration-check|integration-report|diversity-check|diversity-report|limits-check|limits-report <repo root> | integration-selftest | diversity-selftest\n");
+    std::fprintf(stderr, "usage: catalog_tool fixtures|integration-check|integration-report|diversity-check|diversity-report|limits-check|limits-report <repo root> | integration-selftest | diversity-selftest | review-selftest\n");
     return 2;
 }
 
@@ -871,6 +928,7 @@ MG_TEST_MAIN_ARGS(catalog_tool, int argc, char** argv) {
     if (cmd == "diversity-check" && argc == 3) return diversity(argv[2], false);
     if (cmd == "diversity-report" && argc == 3) return diversity(argv[2], true);
     if (cmd == "diversity-selftest" && argc == 2) return diversitySelftest();
+    if (cmd == "review-selftest" && argc == 2) return reviewSelftest();
     if (cmd == "limits-check" && argc == 3) return limits(argv[2], false);
     if (cmd == "limits-report" && argc == 3) return limits(argv[2], true);
     if (cmd == "fixtures" && argc == 3) return writeFixtures(argv[2]);

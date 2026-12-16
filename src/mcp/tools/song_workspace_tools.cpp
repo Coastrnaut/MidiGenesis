@@ -8,6 +8,7 @@
 #include <atomic>
 #include <string>
 
+#include "midigenesis/ai/sent_names.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/score.h"
 #include "midigenesis/export/package.h"
@@ -49,7 +50,8 @@ Result<Json> command(ToolContext& ctx, std::string_view name, Json params) {
     return resp["result"];
 }
 
-Json summaryOf(const Composition& c) {
+Json summaryOf(const Composition& song) {
+    const Composition c = ai::songForProvider(song);  // MG-3551: names that came from a file are plain lines
     Json s = Json::object();
     s["title"] = Json(c.title);
     std::int64_t notes = 0;
@@ -204,7 +206,9 @@ ToolOutcome composeDraft(const Json& a, ToolContext& ctx) {
     const bool custom = a.contains("preset") || a.contains("seed") || a.contains("tempo") || a.contains("key") || a.contains("form") || a.contains("title");
     if (a.contains("preset")) {
         req.preset = a["preset"].asString();
-        if (!gen::findPreset(req.preset)) return fail("mcp.song.preset", "unknown preset '" + req.preset + "' (see the presets catalogue)");
+        const auto preset = gen::findPreset(req.preset);
+        if (!preset) return fail("mcp.song.preset", "unknown preset '" + req.preset + "' (see the presets catalogue)");
+        req.title = preset.value().name + " song";  // MG-1399: not the title of the reference study
         req.roles.clear();
         req.tempo.reset();
         req.key.reset();
@@ -216,6 +220,10 @@ ToolOutcome composeDraft(const Json& a, ToolContext& ctx) {
             req.meterDenominator = pr.meterDenominator;
         }
     }
+    // MG-1399, as the CLI compose: only the reference study composed with no options keeps the reference title; any
+    // option names the song after its preset.
+    if (custom && !a.contains("preset"))
+        if (auto p = gen::findPreset(req.preset); p.ok()) req.title = p.value().name + " song";
     if (a.contains("seed")) req.seed = static_cast<std::uint64_t>(a["seed"].asInt());
     if (a.contains("tempo")) req.tempo = a["tempo"].asDouble();
     if (a.contains("key")) {

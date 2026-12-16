@@ -1,5 +1,5 @@
 // MG-734 (R6-168) core.r6_mgl_roundtrip_shrink: a planted formatter bug (test hook only: REGISTER dropped on reformat)
-// is found over the 24 R6-004 songs as a P2 failure and shrunk to a 1-minimal document with exactly one track, which
+// is found over the 24 plan item 004 songs as a P2 failure and shrunk to a 1-minimal document with exactly one track, which
 // keeps its REGISTER; re-checking the shrunk document still fails P2; every single removal from it makes P2 hold or the
 // document not load; the product formatter gives no counterexample on the same songs; the committed sample equals the
 // generated one.

@@ -7,6 +7,7 @@
 #include <set>
 #include <sstream>
 #include <tuple>
+#include <utility>
 
 #include "midigenesis/core/random.h"
 #include "midigenesis/generators/math.h"
@@ -17,6 +18,7 @@
 #include "midigenesis/mgl/semantic.h"
 #include "midigenesis/mgl/theme_follow.h"
 #include "midigenesis/mgl/timeline.h"
+#include "midigenesis/theory/low_tuning.h"
 #include "midigenesis/theory/theory.h"
 
 namespace mg::mgl {
@@ -57,11 +59,12 @@ TrackRole resolveRole(const TrackStmt& t) {
 // the track's role and compiled GM program, else the role default. The program is resolved as the arrangement does
 // (src/mgl/arrangement.cpp resolveProgram): PROGRAM, else the INSTRUMENT's program, else the role default's.
 // This is the single place the lint reads the gate range from.
-const theory::InstrumentProfile& gateRange(const TrackStmt& t, TrackRole role) {
+const theory::InstrumentProfile& gateRange(const TrackStmt& t, TrackRole role, const theory::LowTuning* tuning) {
     int program = theory::defaultInstrumentFor(role).program;
     if (t.program) program = *t.program;
     else if (t.instrument)
         if (auto p = theory::findInstrument(*t.instrument); p.ok()) program = p.value().program;
+    if (const auto* tuned = theory::tunedRange(tuning, role, program)) return *tuned;  // MG-3538: as instrumentInSong
     return *theory::instrumentForTrack(role, program).profile;
 }
 
@@ -200,18 +203,20 @@ void checkChannels(Collector& c, const Document& doc) {
           std::to_string(needing.size()) + " melodic tracks have no CHANNEL but only " + std::to_string(free) +
               " melodic MIDI channels are free (channel 10 is percussion); track '" + t.name + "' and later ones get none",
           "merge parts that never play together into one track (SECTIONS / IN <section> { ENGINE ... }), drop " +
-              std::to_string(needing.size() - free) + " track(s), or let tracks with the same PROGRAM share a channel with CHANNEL n",
+              std::to_string(needing.size() - free) + " track(s), let tracks with the same PROGRAM share a channel with CHANNEL n, or, for a file that a DAW plays, "
+              "write CHANNELS REPEAT above the tracks",
           t.name);
 }
 
 // ---------------- ranges and registers ----------------
 
 void checkRanges(Collector& c, const Document& doc, const MotifResolution& motifs) {
+    const theory::LowTuning* tuning = planTuning(doc);
     for (std::size_t i = 0; i < doc.tracks.size(); ++i) {
         const auto& t = doc.tracks[i];
         const TrackRole role = resolveRole(t);
         if (isDrumRole(role)) continue;
-        const auto& gate = gateRange(t, role);
+        const auto& gate = gateRange(t, role, tuning);
         const std::string roleText = "the " + roleName(role) + " role";
         if (auto reg = trackRegister(t); reg && !trackEngines(t).empty()) {
             if (reg->first < gate.low || reg->second > gate.high) {
@@ -220,6 +225,7 @@ void checkRanges(Collector& c, const Document& doc, const MotifResolution& motif
                       "track '" + t.name + "' REGISTER " + rangeText(reg->first, reg->second) + " leaves the range the hard gate checks for " + roleText + " (" +
                           gate.name + " " + rangeText(gate.low, gate.high) + ")",
                       "use REGISTER " + pitchName(lo) + ".." + pitchName(std::max(hi, lo)) + " or a ROLE whose range covers the part", t.name);
+                c.out.back().tooLow = reg->first < gate.low;
             }
         }
         if (!t.engine && t.theme) {
@@ -241,6 +247,7 @@ void checkRanges(Collector& c, const Document& doc, const MotifResolution& motif
                                                                      : std::string("narrow the theme's range")) +
                       " or use a ROLE whose range covers it",
                   t.name, {}, *t.theme);
+            c.out.back().tooLow = lo < gate.low;
         }
     }
 }
@@ -371,7 +378,8 @@ int firstPlayedBar(const Document& doc, const std::string& theme) {
 
 void checkThemeBars(Collector& c, const Document& doc, const MotifResolution& m) {
     for (const auto& name : playedThemes(doc)) {
-        const Rational bar = barLength(doc, firstPlayedBar(doc, name));
+        const MeterStmt* own = themeMeter(doc, name);  // MG-1400: a theme with its own METER is counted in those bars
+        const Rational bar = own ? Rational(own->numerator, own->denominator) : barLength(doc, firstPlayedBar(doc, name));
         SourceLocation loc;
         std::string path;
         const auto* notes = motifNotes(m, name, loc, path, doc);
@@ -387,7 +395,16 @@ void checkThemeBars(Collector& c, const Document& doc, const MotifResolution& m)
                       (bars.num / bars.den > 0 ? ", or shorten it to " + std::to_string(bars.num / bars.den) + " bar(s)" : std::string()),
                   {}, {}, name);
         }
+        // MG-1478: an upbeat ends at a bar line, so the theme is counted from the start of the bar (or bars) that hold it.
         Rational pos(0, 1);
+        std::int64_t barsBefore = 0;
+        if (const auto r = m.motifs.find(name); r != m.motifs.end() && r->second.upbeatItems > 0) {
+            Rational upbeat(0, 1);
+            for (std::size_t k = 0; k < r->second.upbeatItems; ++k) upbeat = upbeat + (*notes)[k].length;
+            const Rational q = upbeat / bar;
+            barsBefore = (q.num + q.den - 1) / q.den;
+            pos = Rational(barsBefore, 1) * bar - upbeat;
+        }
         for (std::size_t k = 0; k < notes->size(); ++k) {
             const auto& n = (*notes)[k];
             const Rational q = pos / bar;
@@ -397,7 +414,7 @@ void checkThemeBars(Collector& c, const Document& doc, const MotifResolution& m)
                 const Rational first = bar - inBar;
                 c.add(kBarline, Severity::Warning, loc, path,
                       "THEME " + name + " note " + std::to_string(k + 1) + " (" + pitchName(*n.pitch) + ", " + ratText(n.length) + ") starts in bar " +
-                          std::to_string(barIndex + 1) + " and sounds past the bar line",
+                          std::to_string(barIndex + 1 - barsBefore) + " and sounds past the bar line",
                       "split it at the bar line (" + ratText(first) + " then " + ratText(n.length - first) + ") or shorten it to " + ratText(first), {}, {}, name,
                       name + "|" + std::to_string(k));
             }
@@ -423,7 +440,7 @@ void checkThemeHarmony(Collector& c, const Document& doc, const MotifResolution&
         const auto* notes = motifNotes(m, *theme, loc, path, doc);
         if (!notes || notes->empty()) continue;
         const Rational bar = barLength(doc, sec.startBar);
-        const Rational lenBars = totalLength(*notes) / bar;
+        const Rational lenBars = placedThemeLength(doc, *theme, totalLength(*notes), bar) / bar;
         const std::string hname = sec.harmony.value_or("main");
         const bool wholeBars = lenBars.den == 1 && lenBars.num > 0;
         // MG-620: one fit predicate with the validator (mgl.compile.theme_loop), also for themes that are not whole bars.
@@ -454,23 +471,34 @@ void checkThemeHarmony(Collector& c, const Document& doc, const MotifResolution&
         {
             Tick pos = sec.startTick;
             const Tick wholeTicks = static_cast<Tick>(tl.ppq()) * 4;
-            bool progressed = true;
-            while (pos < sec.endTick && progressed) {
-                progressed = false;
-                for (std::size_t k = 0; k < notes->size() && pos < sec.endTick; ++k) {
-                    const auto& n = (*notes)[k];
-                    const Rational ticks = n.length * Rational(wholeTicks, 1);
-                    if (ticks.den != 1 || ticks.num <= 0) return;  // inexact rhythm: the compiler reports it
-                    if (n.pitch) {
+            std::vector<ThemeItem> items;
+            for (const auto& n : *notes) {
+                const Rational ticks = n.length * Rational(wholeTicks, 1);
+                if (ticks.den != 1 || ticks.num <= 0) return;  // inexact rhythm: the compiler reports it
+                items.emplace_back(n.pitch, ticks.num);
+            }
+            const auto meterBars = themeBars(doc, *theme, tl, sec.startBar, sec.bars);  // MG-1400
+            // MG-1478: an upbeat sounds before bar 1 or is left out the first time, as in the compiler.
+            std::size_t from = 0;
+            if (const auto r = m.motifs.find(*theme); r != m.motifs.end() && r->second.upbeatItems > 0) {
+                Tick upbeat = 0;
+                for (std::size_t k = 0; k < r->second.upbeatItems; ++k) upbeat += items[k].second;
+                if (sec.startBar == 1 && tl.pickupTicks() >= upbeat) pos -= upbeat;
+                else from = r->second.upbeatItems;
+            }
+            while (pos < sec.endTick) {
+                const std::vector<ThemeItem> placed = meterBars ? regroupBars(items, *meterBars, pos) : items;
+                for (std::size_t k = std::exchange(from, std::size_t{0}); k < placed.size() && pos < sec.endTick; ++k) {
+                    const auto& [pitch, length] = placed[k];
+                    if (pitch) {
                         tiled.push_back({pos, k});
                         Note rn;
                         rn.start = pos;
-                        rn.duration = ticks.num;
-                        rn.pitch = *n.pitch;
+                        rn.duration = length;
+                        rn.pitch = *pitch;
                         realized.push_back(rn);
                     }
-                    pos += ticks.num;
-                    progressed = true;
+                    pos += length;
                 }
             }
         }

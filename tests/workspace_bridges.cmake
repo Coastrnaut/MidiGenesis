@@ -1,4 +1,4 @@
-# Round 3 workspace bridges (MG-327..MG-331). Included from tests/CMakeLists.txt. Qt-free checks link only mg_core and
+# Studio 2.0 workspace bridges (MG-327..MG-331). Included from tests/CMakeLists.txt. Qt-free checks link only mg_core and
 # run in every preset including core-only; studio tests that need Qt live in tests/gui (globbed there).
 
 # MG-327: document bridge - one version per gesture, shared stale and lock checks for manual edits and approvals,
@@ -66,3 +66,10 @@ mg_apply_flags(mcp_usability_core_check)
 mg_test_stamp_command(core.mcp_usability_standalone _mg_stamped_cmd mg_core_tests mcp_usability_core_check)
 add_test(NAME core.mcp_usability_standalone COMMAND ${_mg_stamped_cmd})
 set_tests_properties(core.mcp_usability_standalone PROPERTIES PASS_REGULAR_EXPRESSION "mcp_usability_check: OK")
+# MG-3551: what the tools for outside assistants show of names that came from a file. Written and compiled, not run.
+mg_test_program(mg_core_tests mcp_sent_names_check core_standalone/mcp_sent_names_check.cpp)
+target_link_libraries(mcp_sent_names_check PRIVATE mg_mcp)
+mg_apply_flags(mcp_sent_names_check)
+mg_test_stamp_command(backlog.mg_3551.ac03_mcp_names_are_plain _mg_stamped_cmd mg_core_tests mcp_sent_names_check)
+add_test(NAME backlog.mg_3551.ac03_mcp_names_are_plain COMMAND ${_mg_stamped_cmd})
+set_tests_properties(backlog.mg_3551.ac03_mcp_names_are_plain PROPERTIES PASS_REGULAR_EXPRESSION "mcp_sent_names_check: OK")

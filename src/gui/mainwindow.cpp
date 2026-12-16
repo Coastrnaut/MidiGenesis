@@ -13,11 +13,14 @@
 #include "motion_prefs.h"
 #include "accessible_alerts.h"
 #include "pianoroll_raster.h"
+#include "promotion_notice.h"
 #include "button_space_guard.h"
 #include "shortcut_help.h"
 #include "context_ai_actions.h"
 #include "ai_activity_view.h"
 
+#include "midigenesis/export/export_planned.h"
+#include "midigenesis/export/fluidsynth.h"
 #include "midigenesis/export/production_midi.h"
 #include "midigenesis/qt/studioprefs.h"            // MG-833
 #include "midigenesis/workspace/provider_budget.h"  // MG-833
@@ -25,6 +28,9 @@
 #include "theme_palette.h"
 
 #include <QAction>
+#include <QCheckBox>
+#include <QDialog>
+#include <QDialogButtonBox>
 #include <algorithm>
 #include <QApplication>
 #include <QCloseEvent>
@@ -63,6 +69,7 @@
 #include "midigenesis/ai/structured.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/package.h"
+#include "midigenesis/midi/song_open.h"
 #include "midigenesis/qt/claude.h"
 #include "midigenesis/qt/llm.h"
 #include "midigenesis/qt/provider_factory.h"
@@ -79,6 +86,8 @@
 #include "semantic_icons.h"
 #include "midigenesis/shell/integration.h"
 #include "midigenesis/shell/theme.h"
+#include "midigenesis/theory/low_tuning.h"
+#include "midigenesis/theory/opened_song.h"
 #include <QActionGroup>
 #include <QGuiApplication>
 #include <QStyleHints>
@@ -282,6 +291,21 @@ Status MainWindow::loadSongPaused() {  // MG-525: same material and key as Play,
     return transport_->claimAndLoad(transport::TransportOwner::Song, "song", key, c, {}, instrumentPreview_->backend().get());
 }
 
+Status MainWindow::goToBar(int bar) {  // MG-3589
+    auto st = loadSongPaused();
+    if (!st) {
+        statusBar()->showMessage(tr("Nothing to play: no unmuted track has notes"));
+        transportStatus_->refresh();
+        return st;
+    }
+    const Composition& c = doc_->comp();
+    const int b = std::clamp(bar - 1, 0, std::max(1, c.totalBars()) - 1);
+    transport_->seek(c.timeMap.tickToSeconds(c.timeMap.barToTick(b)));
+    transportStatus_->refresh();
+    statusBar()->showMessage(tr("Bar %1").arg(b + 1));
+    return okStatus();
+}
+
 Status MainWindow::stepBar(int delta) {  // MG-525
     auto st = loadSongPaused();
     if (!st) {
@@ -318,7 +342,10 @@ Status MainWindow::playExternal() {  // MG-523
     // One sound source (FR-007): the in-app transport stops before the external device plays.
     if (transport_->isPlaying()) transport_->stop();
     auto st = midiOutput_->play(doc_->comp());
-    statusBar()->showMessage(st ? tr("Playing on external MIDI device %1").arg(midiOutput_->deviceName())
+    // MG-3546 amendment 001: the device has 16 channels, so tracks that share one have one sound.
+    const std::string shared = exporter::channelConflictText(doc_->comp());
+    const QString mixed = shared.empty() ? QString() : QStringLiteral(". ") + QString::fromStdString(shared);
+    statusBar()->showMessage(st ? tr("Playing on external MIDI device %1").arg(midiOutput_->deviceName()) + mixed
                                 : (st.error().code == "midi.no_output" ? tr("Choose a MIDI output first (Transport > MIDI devices).")
                                                                         : tr("Nothing to play: no unmuted track has notes")));
     return st;
@@ -714,8 +741,9 @@ void MainWindow::buildMenus() {
     auto* file = menuBar()->addMenu(tr("&File"));
     act(file, tr("&New"), "actionNew", QKeySequence::New, [this] { newSongCommand(); });
     act(file, tr("&Open..."), "actionOpen", QKeySequence::Open, [this] {
-        QString p = QFileDialog::getOpenFileName(this, tr("Open project"), QString(), tr("MidiGenesis projects (*.mgproj)"));
-        if (!p.isEmpty()) openProject(p);
+        QString p = QFileDialog::getOpenFileName(this, tr("Open project"), QString(), tr("MidiGenesis projects and song texts (*.mgproj *.txt)"));
+        if (songtext::isSongTextPath(p.toStdString())) (void)importSongText(p);  // MG-3545
+        else if (!p.isEmpty()) openProject(p);
     });
     act(file, tr("&Save"), "actionSave", QKeySequence::Save, [this] { (void)saveCommand(); });
     // MG-1075: bring a MIDI idea in (the current song stays in Undo).
@@ -733,6 +761,40 @@ void MainWindow::buildMenus() {
         exportProductionMidiTo(dir, QString::fromStdString(doc_->comp().title));
     });
     prod->setStatusTip(tr("Write the song, one MIDI file per track, stem metadata and a DAW import checklist"));
+    // MG-3591: the song as one Standard MIDI File (or one per port) with every lane placed by the channel plan.
+    act(file, tr("Export MIDI &file..."), "actionExportPlannedMidi", QKeySequence(), [this] {
+        const bool routes = exporter::hasSourceRoutes(doc_->comp());
+        if (midiFilePathProvider_) {
+            const QString p = midiFilePathProvider_();
+            if (!p.isEmpty()) (void)exportPlannedMidiTo(p, false);
+            return;
+        }
+        const QString p = QFileDialog::getSaveFileName(this, tr("Export MIDI file"), QString(), tr("MIDI files (*.mid)"));
+        if (p.isEmpty()) return;
+        QDialog d(this);
+        d.setObjectName(QStringLiteral("plannedMidiExportDialog"));
+        d.setWindowTitle(tr("Export MIDI file"));
+        auto* lay = new QVBoxLayout(&d);
+        auto* split = new QCheckBox(tr("&Split across files when needed (one file per port)"), &d);
+        split->setObjectName(QStringLiteral("exportSplitPorts"));
+        split->setAccessibleName(tr("Split across files when the lanes need more than 16 channels"));
+        auto* keep = new QCheckBox(tr("&Keep source routes (the port and channel each imported track came from)"), &d);
+        keep->setObjectName(QStringLiteral("exportKeepSourceRoutes"));
+        keep->setAccessibleName(tr("Keep source routes"));
+        keep->setChecked(routes);
+        keep->setEnabled(routes);
+        auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &d);
+        connect(buttons, &QDialogButtonBox::accepted, &d, &QDialog::accept);
+        connect(buttons, &QDialogButtonBox::rejected, &d, &QDialog::reject);
+        lay->addWidget(split);
+        lay->addWidget(keep);
+        lay->addWidget(buttons);
+        if (d.exec() != QDialog::Accepted) {
+            statusBar()->showMessage(tr("Export cancelled; nothing was written."));
+            return;
+        }
+        (void)exportPlannedMidiTo(p, split->isChecked(), keep->isChecked());
+    })->setStatusTip(tr("Write the song as a MIDI file; lanes that cannot share a channel get their own, or another file when allowed"));
     // MG-524: guided export (choose items, see every file before writing, explicit replace confirmation).
     act(file, tr("&Guided export..."), "actionExportAssistant", QKeySequence(), [this] {
         auto* d = exportAssistant();
@@ -836,6 +898,20 @@ void MainWindow::buildMenus() {
         HistorySearchDialog dlg(doc_, this);
         dlg.exec();
     });
+    // MG-3549: an opened song gets its tuning from its lowest notes; the person decides.
+    act(edit, tr("Tunin&g..."), "actionSongTuning", QKeySequence(), [this] {
+        QStringList titles{tr("Standard (bass from E1)")};
+        std::vector<std::string> ids{theory::kStandardTuning};
+        int now = 0;
+        for (const auto& t : theory::lowTunings()) {
+            if (&t == theory::tuningOfSong(doc_->comp())) now = static_cast<int>(ids.size());
+            titles += QString::fromStdString(t.title);
+            ids.push_back(t.id);
+        }
+        bool ok = false;
+        const QString picked = QInputDialog::getItem(this, tr("Tuning"), tr("Tuning of bass and guitars in this song:"), titles, now, false, &ok);
+        if (ok) (void)setSongTuning(ids[static_cast<std::size_t>(titles.indexOf(picked))]);
+    })->setStatusTip(tr("Choose how low the bass and the guitars of this song may play; no note changes"));
     auto* gen = menuBar()->addMenu(tr("&Generate"));
     act(gen, tr("&Compose..."), "actionCompose", QKeySequence(Qt::CTRL | Qt::Key_G), [this] {
         CompositionWizard w(this);
@@ -853,7 +929,7 @@ void MainWindow::buildMenus() {
     });
     act(gen, tr("&Regenerate selection"), "actionRegenerate", QKeySequence(Qt::CTRL | Qt::Key_R), [this] {
         auto st = regenerateSelection(static_cast<std::uint64_t>(QDateTime::currentMSecsSinceEpoch()));
-        statusBar()->showMessage(st ? tr("Selection regenerated") : QString::fromStdString(st.error().message));
+        if (!st) statusBar()->showMessage(QString::fromStdString(st.error().message));  // success: the proposal text is shown
     });
     act(gen, tr("Make &variations"), "actionMakeVariations", QKeySequence(), [this] {
         auto st = makeVariations(static_cast<std::uint64_t>(QDateTime::currentMSecsSinceEpoch()));
@@ -883,7 +959,7 @@ void MainWindow::buildMenus() {
             if (!ok) return;
         }
         auto st = generateFromExtension(id);
-        statusBar()->showMessage(st ? tr("Generated into the selection with extension %1").arg(id) : QString::fromStdString(st.error().message));
+        if (!st) statusBar()->showMessage(QString::fromStdString(st.error().message));  // success: the proposal text is shown
     });
     // MG-401: command palette (both shells): every window command by name or music term; unavailable ones never run.
     // MG-389: what the history stores, the storage budget and explicit removal of unwanted assistant candidates.
@@ -1267,7 +1343,7 @@ int MainWindow::startComposeJob(const QString& name, std::function<Result<Compos
     });
     connect(jobs_, &JobManager::jobFinished, this, [this, id, result](int jid, const QString& state) {
         if (jid != id) return;
-        if (state == "done") doc_->setComposition(*result, tr("Compose"));  // only a completed job touches the document
+        if (state == "done") doc_->loadSong(*result, tr("Compose"));  // only a completed job touches the document
         QString msg = tr("Compose %1").arg(state);
         auto prov = result->metadata.find("planProvenance");
         if (state == "done" && prov != result->metadata.end()) msg += tr(" (plan: %1)").arg(QString::fromStdString(prov->second));
@@ -1580,11 +1656,16 @@ Status MainWindow::saveProjectAs(const QString& path) {
     return st;
 }
 
-void MainWindow::showExportFailure(const Error& e, const QString& parentDir, const QString& name) {
+void MainWindow::showExportFailure(const Error& e, const QString& parentDir, const QString& name, bool putBack) {
     mg::shell::RecoveryFacts facts;
     if (e.code == "production.no_parent" || e.code == "bundle.no_parent") facts.name = parentDir.toStdString();
     if (e.code == "production.exists" || e.code == "bundle.exists" || e.code == "bundle.cancelled") facts.name = exporter::safeFileName(name.toStdString());
-    const QString text = QString::fromStdString(mg::shell::recoveryText(mg::shell::recoveryMessage(e.code, facts)));
+    // MG-1041: the folders the person has to choose between are in the message itself.
+    if (e.code == "bundle.interrupted") facts.name = exporter::keptBundleCopies(parentDir.toStdString(), name.toStdString());
+    facts.putBack = putBack;
+    facts.notABundle = e.code == "bundle.exists" && exporter::existingBundle(parentDir.toStdString(), name.toStdString()) == exporter::ExistingBundle::Other;
+    QString text = QString::fromStdString(mg::shell::recoveryText(mg::shell::recoveryMessage(e.code, facts)));
+    if (putBack && e.code != "bundle.cancelled") text += QLatin1Char(' ') + tr("A copy left by an earlier export was put back.");
     const QString detail = QStringLiteral("%1 (%2: %3)").arg(text, QString::fromStdString(e.code), QString::fromStdString(e.message));
     statusBar()->showMessage(text);
     statusBar()->setToolTip(detail);
@@ -1597,13 +1678,28 @@ Status MainWindow::exportBundleTo(const QString& parentDir, const QString& name,
     auto req = doc_->composeRequest();  // recorded so `midigenesis reproduce` can verify studio exports
     exporter::BundleOptions opt = bo;
     if (opt.failAfterFile.empty()) opt.failAfterFile = std::exchange(nextExportFail_, std::string());
+    // MG-1041 amendment 001 (FR-013): an old bundle left aside by an interrupted replace goes back before the question.
+    // The window waits for another export, so it waits 2 s at most; then bundle.busy asks the person to try again.
+    constexpr int kWindowWaitMs = 2000;
+    opt.swapWaitMs = std::min(opt.swapWaitMs, kWindowWaitMs);
+    bool putBack = false;
+    {
+        const auto earlier = exporter::recoverInterruptedBundle(parentDir.toStdString(), name.toStdString(), opt.swapWaitMs);
+        if (!earlier) { showExportFailure(earlier.error(), parentDir, name); return earlier.error(); }
+        putBack = earlier.value().restored;
+    }
     // MG-1041 (FR-004): an existing bundle is replaced only after the person agrees (default Cancel); Cancel writes
-    // nothing. A caller that already passes replace (bo.replace) has made that choice.
+    // nothing. A caller that already passes replace (bo.replace) has made that choice. Amendment 002: there is no question
+    // about a folder that is not a bundle; exportBundle refuses it.
     if (!opt.replace) {
         const QString safe = QString::fromStdString(exporter::safeFileName(name.toStdString()));
-        if (QFileInfo::exists(QDir(parentDir).filePath(safe))) {
+        const auto there = exporter::existingBundle(parentDir.toStdString(), name.toStdString());
+        if (there == exporter::ExistingBundle::Bundle || there == exporter::ExistingBundle::EmptyFolder) {
             QMessageBox box(QMessageBox::Question, tr("Replace bundle"),
-                            tr("A bundle named %1 already exists in %2. Replace it? The old bundle is removed only after the new one is complete.")
+                            (putBack ? tr("A copy left by an earlier export was put back.") + QLatin1Char(' ') : QString()) +
+                            (there == exporter::ExistingBundle::Bundle
+                                 ? tr("A bundle named %1 already exists in %2. Replace it? Everything in that folder is removed, including files you put there yourself, but only after the new bundle is complete.")
+                                 : tr("An empty folder named %1 already exists in %2. Replace it with the new bundle?"))
                                 .arg(safe, QDir::toNativeSeparators(parentDir)),
                             QMessageBox::NoButton, this);
             auto* replaceButton = box.addButton(tr("Replace"), QMessageBox::AcceptRole);
@@ -1612,7 +1708,7 @@ Status MainWindow::exportBundleTo(const QString& parentDir, const QString& name,
             box.exec();
             if (box.clickedButton() != replaceButton) {
                 const Error cancelled{"bundle.cancelled", "export cancelled; the existing bundle was not changed"};
-                showExportFailure(cancelled, parentDir, name);
+                showExportFailure(cancelled, parentDir, name, putBack);
                 return cancelled;
             }
             opt.replace = true;
@@ -1622,7 +1718,7 @@ Status MainWindow::exportBundleTo(const QString& parentDir, const QString& name,
     auto backend = instrumentPreview_->backend();  // MG-294: keeps the loaded library alive during the export
     if (!opt.audioBackend && instrumentPreview_->resolution().usingFluidSynth) opt.audioBackend = backend.get();
     auto r = exporter::exportBundle(doc_->comp(), req ? &*req : nullptr, parentDir.toStdString(), name.toStdString(), opt);
-    if (!r) { showExportFailure(r.error(), parentDir, name); return r.error(); }
+    if (!r) { showExportFailure(r.error(), parentDir, name, putBack); return r.error(); }
     statusBar()->setToolTip(QString());
     QString dir = QDir::cleanPath(QDir::fromNativeSeparators(QString::fromStdString(r.value().directory)));
     indexInLibrary(doc_->path().isEmpty() ? dir + "/composition.json" : QDir::cleanPath(doc_->path()), "exported");
@@ -1636,38 +1732,39 @@ Status MainWindow::exportBundleTo(const QString& parentDir, const QString& name,
     const QString drops = r.value().dropReport.items.empty()
                               ? QString()
                               : tr("; %n export difference(s) listed in export_report.json", nullptr, static_cast<int>(r.value().dropReport.items.size()));
-    statusBar()->showMessage(tr("Exported to %1%2%3%4").arg(dir, req ? tr(" (compose request recorded for reproduction)") : tr(" (no compose request: not reproducible)"), fidelity, drops));
+    // MG-1041 amendment 001: an earlier interrupted export, or an older copy that was kept (empty for a normal export).
+    QString leftovers = putBack ? QStringLiteral("; ") + tr("a copy left by an earlier export was put back and then replaced") : QString();
+    for (const auto& n : r.value().notes) leftovers += QStringLiteral("; ") + QString::fromStdString(n);
+    if (const int mistakes = static_cast<int>(r.value().notation.size()))  // MG-1529
+        leftovers += tr("; %n mistake(s) in the notation of the score, first: ", nullptr, mistakes) + QString::fromStdString(r.value().notation.front().text());
+    statusBar()->showMessage(tr("Exported to %1%2%3%4").arg(dir, req ? tr(" (compose request recorded for reproduction)") : tr(" (no compose request: not reproducible)"), fidelity, drops) +
+                             leftovers);
     return okStatus();
 }
 
-Status MainWindow::importMidiFileCommand() {
-    const QString path = importPathProvider_ ? importPathProvider_()
-                                             : QFileDialog::getOpenFileName(this, tr("Import MIDI"), QString(), tr("MIDI files (*.mid *.midi)"));
+Status MainWindow::importMidiFileCommand(midi::OpenOptions options) {
+    QString path;
+    if (importPathProvider_) {
+        path = importPathProvider_();
+    } else {
+        // MG-1602 amendment 002: the file type in the dialog asks for the estimate; the first type (no estimate) is chosen unless the
+        // Compose page already asked for it.
+        const QStringList types{tr("MIDI files and song texts (*.mid *.midi *.txt)"),
+                                tr("MIDI files, with sections and chords estimated from the notes (*.mid *.midi)")};
+        QString chosen = types[options.estimate ? 1 : 0];
+        path = QFileDialog::getOpenFileName(this, tr("Import MIDI"), QString(), types.join(QStringLiteral(";;")), &chosen);
+        options.estimate = chosen == types[1];
+    }
     if (path.isEmpty()) {
         statusBar()->showMessage(tr("Import cancelled; the song is unchanged."));
         return Status::fail("import.cancelled", "no file chosen");
     }
-    return importMidiFile(path);
+    return importMidiFile(path, options);
 }
 
-Status MainWindow::importMidiFile(const QString& path) {
-    const QString name = QFileInfo(path).fileName();
-    auto refuse = [&](const char* code, const QString& why) {
-        statusBar()->showMessage(tr("Not imported: %1 %2. The song is unchanged.").arg(name, why));
-        return Status::fail(code, why.toStdString());
-    };
-    auto bytes = midi::readFileBytes(path.toStdString());
-    if (!bytes.ok()) return refuse("import.not_midi", tr("could not be read"));
-    auto smf = midi::readSmf(bytes.value());
-    if (!smf.ok()) return refuse("import.not_midi", tr("is not a standard MIDI file"));
-    midi::ImportReport report;
-    auto c = midi::smfToComposition(smf.value(), report);
-    if (!c.ok()) return refuse("import.not_midi", tr("is not a standard MIDI file"));
-    int notes = 0;
-    for (const auto& t : c.value().tracks) notes += static_cast<int>(t.notes.size());
-    if (notes == 0) return refuse("import.empty", tr("has no notes"));
+Status MainWindow::askAboutUnsavedSong(const QString& title) {
     if (doc_->dirty() && !doc_->attached()) {
-        QMessageBox box(QMessageBox::Question, tr("Import MIDI"), tr("The song has unsaved changes."),
+        QMessageBox box(QMessageBox::Question, title, tr("The song has unsaved changes."),
                         QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel, this);
         box.setObjectName(QStringLiteral("importUnsavedBox"));
         box.setInformativeText(tr("Save them first, or discard them (Undo still brings the current song back)."));
@@ -1680,11 +1777,125 @@ Status MainWindow::importMidiFile(const QString& path) {
         }
         if (answer == QMessageBox::Save && !saveCommand()) return Status::fail("import.cancelled", "the song was not saved");
     }
-    Composition song = std::move(c.value());
-    song.title = QFileInfo(path).completeBaseName().toStdString();
+    return okStatus();
+}
+
+Status MainWindow::importSongText(const QString& path) {
+    const QString name = QFileInfo(path).fileName();
+    auto read = songtext::readFile(path.toStdString());
+    if (!read.ok()) {
+        const QString why = QString::fromStdString(read.error().message);
+        statusBar()->showMessage(tr("Not imported: %1: %2. The song is unchanged.").arg(name, why));
+        return Status::fail(read.error().code == "songtext.no_notes" ? "import.empty" : "import.not_midi", read.error().message);
+    }
+    if (const Status kept = askAboutUnsavedSong(tr("Open song text")); !kept.ok()) return kept;
+    const songtext::SongText text = std::move(read).take();
+    int notes = 0, leftOut = 0;
+    for (const auto& t : text.song.tracks) notes += static_cast<int>(t.notes.size());
+    for (const auto& n : text.notes) leftOut += n.leftOut ? 1 : 0;
+    doc_->loadSong(text.song, tr("Open song text"));
+    doc_->detachPath();  // Save asks for a place: the project file that was open belongs to another song
+    const auto remarks = static_cast<int>(text.notes.size()) - leftOut;
+    statusBar()->showMessage(tr("Opened %1: %2 tracks, %3 notes, %4 remarks, %5 lines not read completely.")
+                                 .arg(name).arg(text.song.tracks.size()).arg(notes).arg(remarks).arg(leftOut));
+    // The lines come from a file: a tool tip would read marks in them as layout, so they are escaped.
+    statusBar()->setToolTip(QStringLiteral("<p style='white-space:pre'>%1</p>").arg(songTextLines(text.notes, 10).toHtmlEscaped()));
+    if (leftOut > 0) showSongTextReport(name, songTextLines(text.notes, 500), leftOut);
+    return okStatus();
+}
+
+QString MainWindow::songTextLines(const std::vector<songtext::LineNote>& notes, int most) {
+    QStringList lines;
+    for (const bool missing : {true, false}) {  // what is missing comes first
+        for (const auto& n : notes)
+            if (n.leftOut == missing && lines.size() < most) lines += (missing ? tr("Not read: ") : tr("Remark: ")) + QString::fromStdString(songtext::describe(n));
+    }
+    const auto more = static_cast<int>(notes.size()) - static_cast<int>(lines.size());
+    if (more > 0) lines += tr("and %1 more").arg(more);
+    return lines.join(QLatin1Char('\n'));
+}
+
+void MainWindow::showSongTextReport(const QString& name, const QString& lines, int leftOut) {
+    auto* box = new QMessageBox(QMessageBox::Warning, tr("Song text"), QString(), QMessageBox::Ok, this);
+    box->setObjectName(QStringLiteral("songTextReport"));
+    box->setAttribute(Qt::WA_DeleteOnClose);
+    box->setTextFormat(Qt::PlainText);
+    box->setText(tr("%1 is open, but %2 lines could not be read completely.").arg(name).arg(leftOut));
+    box->setInformativeText(tr("The details name each line. The text file itself is not changed."));
+    box->setDetailedText(lines);
+    box->open();
+}
+
+bool MainWindow::setSongTuning(const std::string& id) {
+    QString why;
+    const bool done = doc_->apply(tr("Set tuning"), [&id](Composition& song) { return theory::setSongTuning(song, id); }, &why);
+    const auto* tuning = theory::tuningOfSong(doc_->comp());
+    statusBar()->showMessage(done ? tr("The song now has the tuning: %1.").arg(tuning ? QString::fromStdString(tuning->title) : tr("Standard"))
+                                  : tr("The tuning is unchanged: %1").arg(why));
+    return done;
+}
+
+Status MainWindow::importMidiFile(const QString& path, midi::OpenOptions options) {
+    if (songtext::isSongTextPath(path.toStdString())) return importSongText(path);
+    const QString name = QFileInfo(path).fileName();
+    auto refuse = [&](const char* code, const QString& why) {
+        statusBar()->showMessage(tr("Not imported: %1 %2. The song is unchanged.").arg(name, why));
+        return Status::fail(code, why.toStdString());
+    };
+    const auto refuseOverLimit = [&](const Error& e) {  // MG-1601
+        return refuse("import.over_limit", tr("is over a limit for MIDI files: %1").arg(QString::fromStdString(e.message)));
+    };
+    auto bytes = midi::readMidiFile(path.toStdString());
+    if (!bytes.ok() && midi::isOverLimit(bytes.error().code)) return refuseOverLimit(bytes.error());
+    if (!bytes.ok()) return refuse("import.not_midi", tr("could not be read"));
+    auto opened = midi::openSong(bytes.value(), path.toStdString(), options);
+    if (!opened.ok()) {  // MG-1604: the person decides whether to open what can be read of a damaged file
+        options.lenient = true;
+        opened = midi::openSong(bytes.value(), path.toStdString(), options);
+        if (!opened.ok() && midi::isOverLimit(opened.error().code)) return refuseOverLimit(opened.error());
+        if (!opened.ok()) return refuse("import.not_midi", tr("is not a standard MIDI file"));
+        const auto hasNotes = [](const Track& t) { return !t.notes.empty(); };
+        if (std::none_of(opened->song.tracks.begin(), opened->song.tracks.end(), hasNotes))
+            return refuse("import.not_midi", tr("is damaged, and no note of it can be read"));
+        QStringList losses;
+        for (const auto& loss : opened->losses) losses << QString::fromStdString(loss.message);
+        constexpr int shownLosses = 10;
+        if (const int more = static_cast<int>(losses.size()) - shownLosses; more > 0) {
+            losses.resize(shownLosses);
+            losses << tr("and %1 more").arg(more);
+        }
+        QMessageBox box(QMessageBox::Warning, tr("Import MIDI"), tr("%1 is damaged. Some of it cannot be read.").arg(name), QMessageBox::Cancel, this);
+        box.setObjectName(QStringLiteral("importDamagedBox"));
+        box.setTextFormat(Qt::PlainText);
+        box.setInformativeText(tr("What was lost or repaired:\n%1\n\nThe file itself is not changed.").arg(losses.join(QLatin1Char('\n'))));
+        QPushButton* openAnyway = box.addButton(tr("&Open what can be read"), QMessageBox::AcceptRole);
+        openAnyway->setObjectName(QStringLiteral("importDamagedOpenButton"));
+        box.setDefaultButton(QMessageBox::Cancel);
+        box.setEscapeButton(QMessageBox::Cancel);
+        box.exec();
+        if (box.clickedButton() != openAnyway) {
+            statusBar()->showMessage(tr("Import cancelled; the song is unchanged."));
+            return Status::fail("import.cancelled", "the damaged file was not opened");
+        }
+    }
+    const midi::ImportReport& report = opened->report;
+    int notes = 0;
+    for (const auto& t : opened->song.tracks) notes += static_cast<int>(t.notes.size());
+    if (notes == 0) return refuse("import.empty", tr("has no notes"));
+    if (const Status kept = askAboutUnsavedSong(tr("Import MIDI")); !kept.ok()) return kept;
+    Composition song = std::move(opened->song);
     const int tracks = static_cast<int>(song.tracks.size());
-    doc_->setComposition(song, tr("Import MIDI"));
-    statusBar()->showMessage(tr("Imported %1: %2 tracks, %3 notes, %4 import warnings.").arg(name).arg(tracks).arg(notes).arg(report.warnings.size()));
+    QStringList remarks;  // MG-3549, MG-3552
+    for (const std::string& remark : theory::completeOpenedSong(song, report.tracksWithoutProgram)) remarks += QString::fromStdString(remark);
+    doc_->loadSong(song, tr("Import MIDI"));
+    doc_->detachPath();  // as for a song text
+    QString message = tr("Imported %1: %2 tracks, %3 notes, %4 import warnings.").arg(name).arg(tracks).arg(notes).arg(report.warnings.size());
+    for (const auto& w : report.warnings)  // MG-2234, MG-1602
+        if (midi::isOpenNote(w.code)) message += QStringLiteral(" ") + tr("Note: %1.").arg(QString::fromStdString(w.message));
+    if (!opened->losses.empty()) message += QStringLiteral(" ") + tr("The file was damaged; losses and repairs: %1.").arg(opened->losses.size());
+    if (!remarks.isEmpty()) message += tr(" Remark: %1.").arg(remarks.join(QStringLiteral("; ")));
+    statusBar()->showMessage(message);
+    statusBar()->setToolTip(remarks.join(QLatin1Char('\n')));
     return okStatus();
 }
 
@@ -1704,6 +1915,34 @@ Status MainWindow::exportProductionMidiTo(const QString& parentDir, const QStrin
     return okStatus();
 }
 
+Status MainWindow::exportPlannedMidiTo(const QString& path, bool split, std::optional<bool> keepSourceRoutes) {
+    ++exportAttempts_;  // MG-1077: one attempt per command
+    lastExportPlanReport_.clear();
+    exporter::PlannedExportOptions po;
+    po.ports = split ? 32 : 1;
+    po.keepSourceRoutes = keepSourceRoutes;
+    const auto planned = exporter::exportMidiPlanned(doc_->comp(), path.toStdString(), po);
+    if (!planned) {
+        showExportFailure(planned.error(), QFileInfo(path).absolutePath(), QFileInfo(path).fileName());
+        return planned.error();
+    }
+    for (const auto& f : planned.value().files) {
+        const Status st = midi::writeFileAtomic(f.name, f.bytes);
+        if (!st) { showExportFailure(st.error(), QFileInfo(path).absolutePath(), QFileInfo(path).fileName()); return st; }
+    }
+    for (const auto& line : exporter::plannedExportReportLines(planned.value())) lastExportPlanReport_ << QString::fromStdString(line);
+    const auto& plan = planned.value().plan;
+    const QString text = tr("Exported %n MIDI file(s)", nullptr, static_cast<int>(planned.value().files.size())) +
+                         tr("; %1 lane(s) on %2 port(s), %3 shared channel(s); source routes %4")
+                             .arg(plan.routes.size())
+                             .arg(plan.ports)
+                             .arg(plan.shares.size())
+                             .arg(planned.value().sourceRoutesKept ? tr("kept") : tr("not used"));
+    statusBar()->showMessage(text);
+    statusBar()->setToolTip(lastExportPlanReport_.join(QLatin1Char('\n')));
+    return okStatus();
+}
+
 Status MainWindow::openLibraryEntry(const QString& path) {
     if (path.endsWith(".mgproj", Qt::CaseInsensitive)) return openProject(path);
     auto text = readText(path.toStdString(), 256u * 1024u * 1024u);
@@ -1716,7 +1955,7 @@ Status MainWindow::openLibraryEntry(const QString& path) {
             auto c = compositionFromJson(j.value());
             if (!c) st = c.error();
             else {
-                doc_->setComposition(c.value(), tr("Open from library"));
+                doc_->loadSong(c.value(), tr("Open from library"));
                 doc_->detachPath();  // bundle material: Save asks for a project location
             }
         }
@@ -1756,38 +1995,90 @@ Status MainWindow::generateFromExtension(const QString& id) {
     auto notes = extHost_.generate(id, a, b, low, std::min(high, 127));
     if (!notes) return notes.error();
     if (notes.value().empty()) return Status::fail("extension.empty", "the extension returned no valid notes for this range");
-    QString err;
-    bool ok = doc_->apply(tr("Extension %1 into selection").arg(id), [&](Composition& c) {
-        Track* t = nullptr;
-        for (auto& x : c.tracks) if (x.id == trackId) t = &x;
-        if (!t) return Status::fail("ui.no_track", "track not found");
-        if (t->locked) return Status::fail("ui.locked", "the selected track is locked");
-        // unlocked notes starting in the range are replaced; locked notes are kept
-        std::erase_if(t->notes, [&](const Note& n) { return !n.locked && n.start >= a && n.start < b; });
-        for (Note n : notes.value()) { n.id = c.allocateId(); t->notes.push_back(n); }
-        std::stable_sort(t->notes.begin(), t->notes.end(), [](const Note& x, const Note& y) { return x.start < y.start; });
-        return okStatus();
-    }, &err);
-    return ok ? okStatus() : Status::fail("ui.extension", err.toStdString());
+    // MG-3575: the extension's notes go beside the track's notes on a copy; nothing is erased and nothing is written
+    // until the person accepts the proposal.
+    return keepSelectionProposal(edit::proposeExtensionInsert(doc_->comp(), doc_->revisionToken().toStdString(), trackId, a, b, notes.value()),
+                                 tr("Extension %1 into selection").arg(id));
 }
 
 Status MainWindow::regenerateSelection(std::uint64_t seed) {
     Tick a = timeline_->selectionStart(), b = timeline_->selectionEnd();
     if (b <= a) return Status::fail("ui.no_selection", "select a bar range in the timeline first");
     if (!roll_->track()) return Status::fail("ui.no_track", "select a track first");
-    const auto& tm = doc_->comp().timeMap;
-    edit::RegenSpec spec;
-    spec.tracks = {roll_->track()};
-    spec.startBar = tm.tickToBar(a).bar;
-    auto eb = tm.tickToBar(b);
-    spec.endBar = eb.bar + (eb.tickInBar > 0 ? 1 : 0);
-    spec.seed = seed;
+    // MG-3575: the engine works on a copy; only notes that start inside the exact selection may change.
+    const QString token = doc_->revisionToken();  // first: a waiting edit becomes part of the base
+    auto p = edit::proposeSelectionRegeneration(doc_->comp(), token.toStdString(), roll_->track(), a, b, seed);
+    QString label;
+    if (p) label = tr("Regenerate selection (bars %1-%2 read)").arg(p.value().readStartBar + 1).arg(p.value().readEndBar);
+    return keepSelectionProposal(std::move(p), label);
+}
+
+Status MainWindow::keepSelectionProposal(Result<edit::SelectionProposal> p, const QString& label) {
+    if (!p) return p.error();
+    selectionProposal_ = std::move(p.value());  // replaces a pending one
+    selectionProposalLabel_ = label;
+    showSelectionProposalBar();
+    statusBar()->showMessage(selectionProposalText());
+    return okStatus();
+}
+
+// MG-3575: Accept and Discard sit in the status bar while a proposal waits (buttons, not menu actions, so the action
+// catalogues of other lanes stay as they are; the lead may promote them to menu actions).
+void MainWindow::showSelectionProposalBar() {
+    if (!proposalBar_) {
+        proposalBar_ = new QWidget(this);
+        proposalBar_->setObjectName("selectionProposalBar");
+        auto* lay = new QHBoxLayout(proposalBar_);
+        lay->setContentsMargins(0, 0, 0, 0);
+        auto* accept = new QPushButton(tr("Accept proposal"), proposalBar_);
+        accept->setObjectName("acceptSelectionProposal");
+        accept->setAccessibleName(tr("Accept the selection proposal"));
+        auto* discard = new QPushButton(tr("Discard proposal"), proposalBar_);
+        discard->setObjectName("discardSelectionProposal");
+        discard->setAccessibleName(tr("Discard the selection proposal"));
+        lay->addWidget(accept);
+        lay->addWidget(discard);
+        connect(accept, &QPushButton::clicked, this, [this] {
+            auto st = acceptSelectionProposal();
+            statusBar()->showMessage(st ? tr("Proposal accepted") : QString::fromStdString(st.error().message));
+        });
+        connect(discard, &QPushButton::clicked, this, [this] {
+            discardSelectionProposal();
+            statusBar()->showMessage(tr("Proposal discarded; the song is unchanged"));
+        });
+        statusBar()->addPermanentWidget(proposalBar_);
+    }
+    proposalBar_->setVisible(selectionProposal_.has_value());
+}
+
+QString MainWindow::selectionProposalText() const {
+    if (!selectionProposal_) return QString();
+    return QString::fromStdString(edit::selectionProposalText(selectionProposal_->proposal.base, *selectionProposal_));
+}
+
+Status MainWindow::acceptSelectionProposal() {
+    if (!selectionProposal_) return Status::fail("selection.no_proposal", "there is no proposal to accept; select a range and make one first");
+    const edit::SelectionProposal sp = std::move(*selectionProposal_);
+    selectionProposal_.reset();  // accepted or refused, a proposal is used once
+    showSelectionProposalBar();
+    const QString base = QString::fromStdString(sp.proposal.baseToken);
+    const auto stale = [] {
+        return Status::fail("selection.stale", "the song changed after this proposal was made; nothing was changed. Make a new proposal.");
+    };
+    if (doc_->revisionToken() != base) return stale();
     QString err;
-    bool ok = doc_->apply(tr("Regenerate bars %1-%2").arg(spec.startBar + 1).arg(spec.endBar), [&](Composition& c) {
-        auto r = edit::regenerateRegion(c, spec);
-        return r ? okStatus() : Status(r.error());
-    }, &err);
-    return ok ? okStatus() : Status::fail("ui.regen", err.toStdString());
+    if (!doc_->approve(sp.proposal.result, base, selectionProposalLabel_, &err)) {
+        if (doc_->lastErrorCode() == QStringLiteral("ws.service.stale")) return stale();
+        return Status::fail(doc_->lastErrorCode().isEmpty() ? "selection.refused" : doc_->lastErrorCode().toStdString(),
+                            err.toStdString() + "; nothing was changed");
+    }
+    return okStatus();
+}
+
+void MainWindow::discardSelectionProposal() {
+    selectionProposal_.reset();
+    selectionProposalLabel_.clear();
+    showSelectionProposalBar();
 }
 
 QString MainWindow::exportArchive(const QString& target) {
@@ -1795,10 +2086,14 @@ QString MainWindow::exportArchive(const QString& target) {
     if (!r.ok())
         return tr("The archive was not written (%1): %2 The open song is unchanged.")
             .arg(QString::fromStdString(r.error().code), QString::fromStdString(r.error().message));
-    return tr("Exported the song with %1 versions into one verified portable archive (%2 bytes; transcripts excluded). "
-              "The open song is unchanged.")
-        .arg(static_cast<qulonglong>(r.value().snapshot.snapshot.revisions.size()))
-        .arg(static_cast<qulonglong>(r.value().bytes));
+    QString text = tr("Exported the song with %1 versions into one verified portable archive (%2 bytes; transcripts excluded). "
+                      "The open song is unchanged.")
+                       .arg(static_cast<qulonglong>(r.value().snapshot.snapshot.revisions.size()))
+                       .arg(static_cast<qulonglong>(r.value().bytes));
+    if (!r.value().folderNotFlushed.empty())  // MG-1282
+        text += tr(" Its folder could not be flushed to the disk, so the archive may be missing after a power loss (%1).")
+                    .arg(QString::fromStdString(r.value().folderNotFlushed));
+    return text;
 }
 
 QString MainWindow::importArchive(const QString& archive, const QString& target) {
@@ -1974,11 +2269,14 @@ bool MainWindow::promoteCandidateInteractive(const QString& candidate, const QSt
                                      .arg(staged->merge.conflicts.size()));
         return false;
     }
-    if (mode.isEmpty() &&
-        QMessageBox::question(this, tr("Promote candidate"),
-                              tr("Changes taken from the candidate: %1.\n\nAccept them into branch %2?")
-                                  .arg(staged->merge.applied.size()).arg(doc_->activeBranch())) != QMessageBox::Yes)
-        return false;
+    if (mode.isEmpty()) {
+        QString text = tr("Changes taken from the candidate: %1.").arg(staged->merge.applied.size());
+        if (!staged->interference.empty())  // MG-1240
+            text += "\n" + tr("The song's chords have changed since this draft was written; its notes may not fit in: %1.")
+                               .arg(interferencePlacesText(staged->interference));
+        text += "\n\n" + tr("Accept them into branch %1?").arg(doc_->activeBranch());
+        if (QMessageBox::question(this, tr("Promote candidate"), text) != QMessageBox::Yes) return false;
+    }
     if (!doc_->acceptPromotion(*staged, tr("promote candidate"), &why)) {
         statusBar()->showMessage(tr("Not accepted (%1): %2").arg(doc_->lastErrorCode(), why));
         return false;
@@ -2118,7 +2416,7 @@ void MainWindow::newSongCommand() {
             return;
         }
     }
-    doc_->setComposition(Composition{}, tr("New"));
+    doc_->loadSong(Composition{}, tr("New"));
     doc_->detachPath();
 }
 

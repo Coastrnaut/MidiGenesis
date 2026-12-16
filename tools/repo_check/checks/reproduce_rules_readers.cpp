@@ -1,4 +1,4 @@
-// reproduce-rules-readers (CTest governance.r8_reproduce_rules_readers and its _selftest, MG-1115, Round 8 F43-D1): no
+// reproduce-rules-readers (CTest governance.r8_reproduce_rules_readers and its _selftest, MG-1115, F43-D1): no
 // engineering code opens the working-tree reproduction rules, so research may merge the file into its topic 3. Every line
 // under src, include, tools, tests, cmake, scripts and .github that names the file is classified:
 //   pin   one of the two constants that name the pinned git object (kPins below)

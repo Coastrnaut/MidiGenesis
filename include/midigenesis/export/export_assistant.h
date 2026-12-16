@@ -7,7 +7,8 @@
 // MG-295 production export.
 //
 // Running works in this order:
-//   1. Asks `confirm` with the existing files. Declining writes nothing (cancelled).
+//   1. Asks `confirm` with the existing files. Declining writes nothing (cancelled). The files are then looked at again:
+//      a change since they were listed writes nothing either.
 //   2. Calls exportProductionMidi unchanged into a staging parent, so the MIDI files and metadata are byte-identical
 //      to the production export.
 //   3. Checks that the produced files equal the plan.
@@ -27,13 +28,16 @@ namespace mg::exporter {
 
 class SynthBackend;
 
-enum class AssistantKind : std::uint8_t { SongMidi, TrackMidi, StemMetadata, AudioPreview };
+enum class AssistantKind : std::uint8_t { SongMidi, TrackMidi, StemMetadata, AudioPreview, SectionClip };
 
 struct AssistantChoice {
     bool songMidi = true;
     bool trackMidi = true;
     bool stemMetadata = true;
     bool audioPreviews = false;
+    bool programChanges = true;  // MG-2246: false leaves out program changes and bank selects (ProductionOptions::programChanges)
+    bool excludeMuted = false;  // MG-1532: leave muted tracks out (ProductionOptions::excludeMuted), also out of the previews
+    bool sectionClips = false;  // MG-3555: one folder of clips for each section, see sectionClips()
     std::string name;  // empty = the song title ("Untitled" when empty); always made file-safe
     std::string failAfterFile;  // MG-1077 test hook, passed to ProductionOptions::failAfterFile; empty = off
 };
@@ -42,13 +46,16 @@ struct AssistantFile {
     std::string relative;  // '/'-separated, relative to the destination
     AssistantKind kind = AssistantKind::SongMidi;
     bool exists = false;
+    std::string state;  // MG-1529: size and time of the existing file; "" when there is none
 };
 
 struct AssistantPlan {
     std::string directory;  // <parentDir>/<name>
     std::string name;
-    std::vector<AssistantFile> files;  // song, stems, metadata, audio
+    std::vector<AssistantFile> files;  // song, stems, clips, metadata, audio
     std::vector<std::string> existing() const;
+    // True when `other` names the same files in the same place and none of them appeared, went away or was written since.
+    bool sameTarget(const AssistantPlan& other) const;
 };
 
 struct AssistantResult {
@@ -57,14 +64,18 @@ struct AssistantResult {
     std::vector<std::string> replaced;  // the written files that existed before
     bool cancelled = false;             // the overwrite confirmation was declined: nothing written
     std::string audioError;             // MIDI files are still written when audio rendering fails
+    std::string sharedChannels;         // channelConflictText when MIDI files were written; "" = nothing to say
 };
 
 using ConfirmReplace = std::function<bool(const std::vector<std::string>& existingRelative)>;
 
-// Errors: export.nothing, production.no_parent, production.empty and production.* from building the stems.
+// Errors: export.nothing, production.no_parent, production.empty, production.clip_range (clips of a song without
+// sections) and production.* from building the stems.
 Result<AssistantPlan> planAssistantExport(const Composition& c, const std::string& parentDir, const AssistantChoice& choice);
-// Errors: as planAssistantExport, plus export.plan_mismatch, export.io and production.*.
+// MG-1529: `shown` is the plan the person looked at. When the planned files are no longer as that list says, or change while
+// `confirm` is open, nothing is written (export.target_changed) and the caller shows the list again.
+// Errors: as planAssistantExport, plus export.target_changed, export.plan_mismatch, export.io and production.*.
 Result<AssistantResult> runAssistantExport(const Composition& c, const std::string& parentDir, const AssistantChoice& choice,
-                                           const ConfirmReplace& confirm, const SynthBackend* backend = nullptr);
+                                           const ConfirmReplace& confirm, const SynthBackend* backend = nullptr, const AssistantPlan* shown = nullptr);
 
 }  // namespace mg::exporter

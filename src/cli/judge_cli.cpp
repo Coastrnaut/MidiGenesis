@@ -12,6 +12,7 @@
 
 #include "midigenesis/orchestration/pairwise_judge.h"
 #include "midigenesis/workspace/store.h"
+#include "option_table.h"
 
 using namespace mg;
 
@@ -68,7 +69,7 @@ int runJudgeCommand(int argc, char** argv) {
     }
     for (const auto& [k, v] : opts)
         if (k != "set" && k != "mock" && k != "verdicts" && k != "policy" && k != "escalate-to" && k != "threshold" && k != "seed" && k != "text")
-            return judgeFail(2, "unknown option --" + k);
+            return judgeFail(2, "unknown option --" + cli::optionNameOnly(k) + cli::spaceHint(k));
     if (!opts.count("set") || (opts.count("mock") == opts.count("verdicts"))) return judgeUsage();
 
     orch::JudgePolicy policy;

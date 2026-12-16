@@ -33,9 +33,12 @@ public:
         if (d.version != kMglVersion) refuse("/mgl_version", "only MGL " + std::to_string(kMglVersion) + " can be printed");
         line("MGL " + std::to_string(kMglVersion));
         if (d.title) line("COMPOSITION " + quoted(*d.title));
+        if (d.genre) line("GENRE " + upper(*d.genre));
+        if (d.repeatChannels) line("CHANNELS REPEAT");
         if (d.ppq) line("PPQ " + std::to_string(*d.ppq));
         if (d.pickup) line("PICKUP " + d.pickup->toString());
         if (d.key) line("KEY " + d.key->tonic + "_" + upper(d.key->mode));
+        if (d.scale) line("SCALE " + upper(*d.scale));
         for (std::size_t i = 0; i < d.tempos.size(); ++i) {
             const TempoStmt& t = d.tempos[i];
             std::string s = "TEMPO " + number(t.bpm, "/tempos/" + std::to_string(i) + "/bpm");
@@ -132,7 +135,17 @@ private:
             refuse(p + "/energy_to", "an energy ramp end without a start energy");
         }
         if (s.tension) items.push_back("TENSION " + number(*s.tension, p + "/tension"));
+        if (s.velocity) items.push_back("VELOCITY " + std::to_string(*s.velocity) + (s.velocityTo ? " TO " + std::to_string(*s.velocityTo) : ""));
+        else if (s.velocityTo) refuse(p + "/velocity_to", "an end velocity without a start velocity");
         if (s.harmony) items.push_back("HARMONY " + *s.harmony);
+        for (std::size_t k = 0; k < s.levels.size(); ++k) {  // MG-1404
+            const BarLevel& b = s.levels[k];
+            const std::string bp = p + "/levels/" + std::to_string(k);
+            if (!b.intensity && !b.polyphony) refuse(bp, "a bar level without an intensity or a polyphony");
+            items.push_back((b.from == b.to ? "BAR " + std::to_string(b.from) : "BARS " + std::to_string(b.from) + ".." + std::to_string(b.to)) +
+                            (b.intensity ? " INTENSITY " + number(*b.intensity, bp + "/intensity") : "") +
+                            (b.polyphony ? " POLYPHONY " + std::to_string(*b.polyphony) : ""));
+        }
         std::string l = "SECTION " + s.name + " " + std::to_string(s.bars) + " BARS";
         if (!items.empty()) l += " " + block(items);
         line(l);
@@ -169,13 +182,14 @@ private:
 
     std::string transform(const MotifTransform& t, const std::string& p) {
         const bool semis = t.semitones.has_value(), axis = t.axis.has_value(), factor = t.factor.has_value(), range = t.from || t.to;
-        auto shapeOk = [&](bool s, bool a, bool f, bool r) { return semis == s && axis == a && factor == f && range == r; };
+        auto shapeOk = [&](bool s, bool a, bool f, bool r) { return !t.steps && semis == s && axis == a && factor == f && range == r; };
+        if (t.op == "diatonic" && t.steps && !semis && !axis && !factor && !range) return "DIATONIC " + std::to_string(*t.steps);
         if (t.op == "transpose" && shapeOk(true, false, false, false)) return "TRANSPOSE " + std::to_string(*t.semitones);
         if (t.op == "invert" && shapeOk(false, true, false, false)) return "INVERT " + *t.axis;
         if (t.op == "retrograde" && shapeOk(false, false, false, false)) return "RETROGRADE";
         if ((t.op == "augment" || t.op == "diminish") && shapeOk(false, false, true, false) && t.factor->num > 0)
             return upper(t.op) + " " + beatToString(*t.factor);
-        if (t.op == "fragment" && t.from && t.to && !semis && !axis && !factor)
+        if (t.op == "fragment" && t.from && t.to && shapeOk(false, false, false, true))
             return "FRAGMENT " + std::to_string(*t.from) + ".." + std::to_string(*t.to);
         refuse(p, "transform '" + t.op + "' with arguments that do not match the operation");
         return "RETROGRADE";
@@ -183,6 +197,8 @@ private:
 
     void theme(const ThemeStmt& t, const std::string& p) {
         std::vector<std::string> items;
+        if (t.meter) items.push_back("METER " + std::to_string(t.meter->numerator) + "/" + std::to_string(t.meter->denominator));  // MG-1400
+        if (t.pickup) items.push_back("PICKUP " + t.pickup->toString());  // MG-1478
         if (!t.motif.empty()) {
             std::string s = "MOTIF";
             for (const auto& m : t.motif) s += " " + (m == kRest ? std::string("R") : m);
@@ -244,6 +260,12 @@ private:
         }
         if (t.channel) items.push_back("CHANNEL " + std::to_string(*t.channel));
         if (t.program) items.push_back("PROGRAM " + std::to_string(*t.program));
+        if (!t.drumMap.empty()) {
+            std::string notes = "DRUM_MAP";
+            for (const int n : t.drumMap) notes += " " + std::to_string(n);
+            items.push_back(notes);
+        }
+        if (t.maxLeap) items.push_back("MAX_LEAP " + std::to_string(*t.maxLeap));
         if (t.instrument) items.push_back("INSTRUMENT " + *t.instrument);
         if (t.density) items.push_back("DENSITY " + number(*t.density, p + "/density"));
         for (std::size_t k = 0; k < t.overrides.size(); ++k) {
@@ -255,6 +277,8 @@ private:
             if (o.density) ov.push_back("DENSITY " + number(*o.density, op + "/density"));
             for (const auto& [pk, pv] : o.params) ov.push_back("PARAM " + nameOnly(pk, op + "/params/" + pk) + " = " + number(pv, op + "/params/" + pk));
             if (o.variation) ov.push_back("VARIATION " + number(*o.variation, op + "/variation"));
+            for (const auto& curve : o.controllers)
+                ov.push_back("CC " + std::to_string(curve.controller) + " = " + std::to_string(curve.from) + (curve.to ? " TO " + std::to_string(*curve.to) : ""));
             if (o.mute) ov.push_back("MUTE");
             items.push_back("IN " + o.section + " " + block(ov));
         }
@@ -284,6 +308,8 @@ private:
                 s = "CC " + std::to_string(*o.controller) + " = " + std::to_string(*o.value) + " AT " + position(*o.at);
             } else if (o.op == "bend" && hasVal && hasAt && argCount == 2) {
                 s = "BEND " + std::to_string(*o.value) + " AT " + position(*o.at);
+            } else if (o.op == "pressure" && hasVal && hasAt && argCount == 2 + int(hasPitch)) {
+                s = "PRESSURE " + (hasPitch ? *o.pitch + " " : std::string()) + std::to_string(*o.value) + " AT " + position(*o.at);
             } else {
                 refuse(op, "patch operation '" + o.op + "' with arguments that do not match the operation");
                 continue;

@@ -19,7 +19,10 @@
 #include "midigenesis/analysis/evaluation_view.h"
 #include "midigenesis/analysis/localization.h"
 #include "midigenesis/analysis/metric_registry.h"
+#include "midigenesis/analysis/playing_report.h"
 #include "midigenesis/analysis/ranking.h"
+#include "midigenesis/core/lanes.h"
+#include "midigenesis/core/text.h"
 #include "midigenesis/core/validate.h"
 #include "midigenesis/mcp/music_tools.h"
 #include "midigenesis/mcp/tool_registry.h"
@@ -139,15 +142,20 @@ struct MetricScope {
     std::int64_t trackIndex = -1, fromBar = -1, toBar = -1, notes = 0;
 };
 
-Result<MetricScope> scopeOf(const Json& a, const Composition& c, Composition& scoped) {
+// `c` is t.shown(); the track may be named as in the song or as it was shown.
+Result<MetricScope> scopeOf(const Json& a, const Target& t, const Composition& c, Composition& scoped) {
     MetricScope sc;
     const bool hasTrack = a.contains("track"), hasSection = a.contains("section"), hasBars = a.contains("from_bar") || a.contains("to_bar");
     if (hasSection && hasBars) return Error{"mcp.evaluate.scope", "give either section or from_bar/to_bar, not both"};
     if (hasTrack) {
-        sc.track = a["track"].asString();
-        for (std::size_t i = 0; i < c.tracks.size(); ++i)
-            if (c.tracks[i].name == sc.track) { sc.trackIndex = static_cast<std::int64_t>(i); break; }
-        if (sc.trackIndex < 0) return Error{"mcp.evaluate.unknown_track", "the score has no track '" + sc.track + "'; see score.summary"};
+        // MG-3580 with MG-3551: a name is first mapped to the shown song's name; "id:<n>" is used as it is. A name only
+        // one track has resolves; a shared name is refused, never the first match.
+        const std::string asked = a["track"].asString();
+        const auto lane = findLane(c, asked.rfind("id:", 0) == 0 ? asked : t.shownTrack(asked));
+        if (!lane.ok() && lane.error().code == "lane.ambiguous") return Error{"mcp.evaluate.ambiguous_track", lane.error().message};
+        if (!lane.ok()) return Error{"mcp.evaluate.unknown_track", "the score has no track '" + asked + "'; see score.summary"};
+        sc.trackIndex = static_cast<std::int64_t>(lane.value());
+        sc.track = c.tracks[lane.value()].name;
     }
     Tick t0 = std::numeric_limits<Tick>::min(), t1 = std::numeric_limits<Tick>::max();
     if (hasSection) {
@@ -208,6 +216,7 @@ ToolOutcome gate(const Json& a, ToolContext& ctx) {
         cfg.lockReference = reference;
     }
     const Composition& score = t.value().project->score;
+    const ai::SentTrackNames names(score);
     const auto g = analysis::hardGate(score, cfg);
     std::int64_t errors = 0, warnings = 0;
     JsonArray d;
@@ -218,7 +227,7 @@ ToolOutcome gate(const Json& a, ToolContext& ctx) {
         Json e = Json::object();
         e["severity"] = Json(severityName(x.severity));
         e["code"] = Json(x.code);
-        e["message"] = Json(clip(x.message));
+        e["message"] = Json(clip(text::oneLine(x.message)));
         e["track_id"] = Json(static_cast<std::int64_t>(x.trackId));
         // MG-618: the track's name and 0-based position in the score's track list (the order of score.summary).
         std::string trackName;
@@ -226,7 +235,7 @@ ToolOutcome gate(const Json& a, ToolContext& ctx) {
         if (x.trackId != 0)
             for (std::size_t i = 0; i < score.tracks.size(); ++i)
                 if (score.tracks[i].id == x.trackId) {
-                    trackName = score.tracks[i].name;
+                    trackName = names.at(i);
                     trackIndex = static_cast<std::int64_t>(i);
                     break;
                 }
@@ -249,6 +258,23 @@ ToolOutcome gate(const Json& a, ToolContext& ctx) {
 
 // ---------------- evaluate.metrics ----------------
 
+// MG-3056: the fields of analysis::playingReportToJson.
+Json playingSchema() {
+    return parse(R"({"type":"object","required":["about","tracks","left_out","bounds"],"properties":{
+      "about":{"type":"string"},
+      "tracks":{"type":"array","items":{"type":"object","required":["track","role","notes","sounding","pedal_held","shortened","rest"],"properties":{
+        "track":{"type":"string"},"role":{"type":"string"},"notes":{"type":"integer","minimum":0},
+        "sounding":{"type":"number"},"pedal_held":{"type":"number"},"shortened":{"type":"number"},"rest":{"type":"number"},
+        "rests":{"type":"integer","minimum":0},"shortened_notes":{"type":"integer","minimum":0},"longest_rest_beats":{"type":"number"},
+        "pedal_presses":{"type":"integer","minimum":0},"pedal_share":{"type":"number"},
+        "gate":{"type":"object","required":["lowest","middle","highest"],"properties":{"lowest":{"type":"number"},"middle":{"type":"number"},"highest":{"type":"number"}}},
+        "short_gates":{"type":"integer","minimum":0},"overlaps":{"type":"integer","minimum":0},"same_pitch_overlaps":{"type":"integer","minimum":0}}}},
+      "left_out":{"type":"array","items":{"type":"string"}},
+      "bounds":{"type":"object","required":["kind"],"properties":{"rest_from_beats":{"type":"number"},"short_rest_from_beats":{"type":"number"},
+        "pedal_down_from":{"type":"integer"},"short_gate_below":{"type":"number"},"tied_gate":{"type":"number"},
+        "together_within_quarters":{"type":"number"},"kind":{"type":"string"}}}}})");
+}
+
 ToolOutcome metrics(const Json& a, ToolContext& ctx) {
     auto t = targetOf(a, ctx);
     if (!t.ok()) return fail(t.error());
@@ -256,10 +282,10 @@ ToolOutcome metrics(const Json& a, ToolContext& ctx) {
     const std::string style = a["style"].asString("");
     if (!style.empty() && !knownStyle(style))
         return fail("mcp.evaluate.unknown_style", "unknown style '" + style + "'; see metrics.styles for valid names", "/style");
-    const Composition& c = t.value().project->score;
+    const Composition& c = t.value().shown();
     if (auto e = invalidScore(c)) return *e;
     Composition scoped;
-    auto scope = scopeOf(a, c, scoped);  // MG-627
+    auto scope = scopeOf(a, t.value(), c, scoped);  // MG-627
     if (!scope.ok()) {
         const std::string& code = scope.error().code;
         return fail(code, scope.error().message, code == "mcp.evaluate.unknown_track" ? "/track" : code == "mcp.evaluate.unknown_section" ? "/section" : "");
@@ -331,6 +357,18 @@ ToolOutcome metrics(const Json& a, ToolContext& ctx) {
     r["summary"] = std::move(s);
     r["scope"] = scopeJson(scope.value());
     r["compact"] = Json(compact);
+    if (family.empty() && !a.contains("ids") && first == 0) {  // MG-3056: once, with the first page of the whole evaluation
+        analysis::PlayingScope part;
+        part.track = static_cast<int>(scope.value().trackIndex);
+        if (scope.value().fromBar > 0) {
+            part.from = c.timeMap.barToTick(static_cast<int>(scope.value().fromBar - 1));
+            part.to = c.timeMap.barToTick(static_cast<int>(scope.value().toBar));
+        }
+        analysis::PlayingReport played = analysis::playingReport(c, part);
+        for (auto& row : played.tracks) row.track = clip(row.track, 64);
+        for (auto& name : played.leftOut) name = clip(name, 64);
+        r["playing"] = analysis::playingReportToJson(played);
+    }
     r["assessment"] = assessment();
     return ok(std::move(r));
 }
@@ -380,7 +418,7 @@ ToolOutcome styles(const Json&, ToolContext&) {
 ToolOutcome diagnose(const Json& a, ToolContext& ctx) {
     auto t = targetOf(a, ctx);
     if (!t.ok()) return fail(t.error());
-    const Composition& c = t.value().project->score;
+    const Composition& c = t.value().shown();
     if (auto e = invalidScore(c)) return *e;
     analysis::LocalizationOptions opt;
     if (a.contains("kinds")) {
@@ -531,7 +569,7 @@ ToolOutcome uncertainty(const Json& a, ToolContext& ctx) {
     auto t = targetOf(a, ctx);
     if (!t.ok()) return fail(t.error());
     if (auto e = checkIds(a)) return *e;
-    const Composition& c = t.value().project->score;
+    const Composition& c = t.value().shown();
     if (auto e = invalidScore(c)) return *e;
     const std::string p = a["perturbation"].asString();
     const auto kind = p == "transpose" ? analysis::Perturbation::Transpose
@@ -594,7 +632,7 @@ ToolOutcome adherence(const Json& a, ToolContext& ctx) {
         return fail("mcp.evaluate.brief", "give exactly one brief: `brief` (fields) or `mgl` (an MGL plan text), or a `plan`");
     auto t = targetOf(a, ctx);
     if (!t.ok()) return fail(t.error());
-    const Composition& c = t.value().project->score;
+    const Composition& c = t.value().shown();
     if (auto bad = invalidScore(c)) return *bad;
     Json r = Json::object();
     r["revision"] = Json(t.value().revision);
@@ -653,7 +691,7 @@ void registerEvaluationTools(ToolRegistry& r) {
     mschema["properties"]["offset"] = offsetSchema();
     mschema["properties"]["limit"] = limitSchema(200, 50);
     // MG-627: scope and compact output
-    mschema["properties"]["track"] = stringSchema(1, 64, "measure only this track (name as in score.summary)");
+    mschema["properties"]["track"] = stringSchema(1, 64, "measure only this track (name as in score.summary, or id:<n> when names repeat)");
     mschema["properties"]["section"] = stringSchema(1, 64, "measure only notes starting in this section (label as in score.sections)");
     mschema["properties"]["from_bar"] = intSchema(1, 100000, "first bar of the measured region (1-based score bars as in score.notes)");
     mschema["properties"]["to_bar"] = intSchema(1, 100000, "last bar of the measured region (1-based, inclusive)");
@@ -663,7 +701,7 @@ void registerEvaluationTools(ToolRegistry& r) {
                         "family or ids): value (omitted when unknown, never zero), raw value, units, confidence, explanation, what a higher "
                         "value means and the advisory range; with a style, whether the value lies below, within or above the calibrated "
                         "or advisory band (a degenerate calibrated band, band_degenerate, is read against the advisory range; see metrics.styles). "
-                        "Optional scope: track (name) and section or from_bar/to_bar measure only those notes (scope in the result). "
+                        "Optional scope: track (name, or id:<n> for a repeated name) and section or from_bar/to_bar measure only those notes (scope in the result). "
                         "compact keeps id, value, confidence, unknown and the fit (descriptors, prose and, with a style, the advisory range "
                         "are omitted).") + measuring,
             std::move(mschema),
@@ -679,6 +717,7 @@ void registerEvaluationTools(ToolRegistry& r) {
                                 "whole_song":{"type":"boolean"},"track":{"type":"string"},"track_index":{"type":"integer","minimum":-1},"section":{"type":"string"},
                                 "from_bar":{"type":"integer","minimum":-1},"to_bar":{"type":"integer","minimum":-1},"notes":{"type":"integer","minimum":0}}})")},
                               {"compact", parse(R"({"type":"boolean"})")},
+                              {"playing", playingSchema()},
                               {"assessment", assessmentSchema()}}),
             {"score.read"}, SideEffect::ReadOnly, metrics);
 

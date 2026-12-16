@@ -19,7 +19,7 @@ std::vector<std::string> splitWords(const std::string& normalised) {
     return out;
 }
 
-// Curated synonyms (phrase, preset). Rationale per entry: docs/lab/reference/guides/prompt-aliases.md. Every preset id and
+// Curated synonyms (phrase, preset). Rationale per entry: docs/guides/engines.md. Every preset id and
 // display name is added automatically; these are the extra everyday words people use for the same genre.
 const std::vector<std::pair<const char*, const char*>>& curatedSynonyms() {
     static const std::vector<std::pair<const char*, const char*>> v = {
@@ -114,6 +114,24 @@ const std::vector<PresetAlias>& presetAliases() {
         return v;
     }();
     return table;
+}
+
+std::vector<std::string> findPresetIds(std::string_view text, std::optional<std::pair<int, int>> meter) {
+    const auto joined = [](std::string_view words) {  // without the spaces: "lo fi" and "lofi" are one text
+        std::string s = normalizePromptWords(words);
+        s.erase(std::remove(s.begin(), s.end(), ' '), s.end());
+        return s;
+    };
+    const std::string wanted = joined(text);
+    std::vector<std::string> out;
+    for (const auto& g : genreProfiles()) {
+        if (meter && (g.meterNumerator != meter->first || g.meterDenominator != meter->second)) continue;
+        const bool found = std::any_of(presetAliases().begin(), presetAliases().end(), [&](const PresetAlias& a) {
+            return a.preset == g.preset.id && joined(a.phrase).find(wanted) != std::string::npos;
+        });
+        if (found) out.push_back(g.preset.id);
+    }
+    return out;
 }
 
 PresetResolution resolvePromptPreset(std::string_view prompt) {

@@ -1,7 +1,9 @@
 #include "midigenesis/midi/smf.h"
+#include "midigenesis/midi/song_marks.h"
 #include "midigenesis/core/call_guard.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
+#include "midigenesis/core/preview_sound.h"
 #include "midigenesis/theory/theory.h"
 
 #include <algorithm>
@@ -13,6 +15,7 @@
 #include <map>
 #include <optional>
 #include <set>
+#include <tuple>
 
 namespace mg::midi {
 
@@ -29,6 +32,11 @@ namespace {
 // MG-1038 (R8F11-AC05 product side): every reader refusal ends with " at offset N", the 0-based file offset by the
 // rule of the independent SMF oracle (MG-1037); error codes are unchanged.
 std::string atOffset(const std::string& msg, std::size_t off) { return msg + " at offset " + std::to_string(off); }
+// MG-1601: the actual value and the limit. specs/1601-mg-1601-song-import-musician-create-cap-0220-part-2/contracts/limits.md
+template <class A, class L>
+std::string overLimit(const char* what, A actual, L limit, const char* unit) {
+    return std::string(what) + ": " + std::to_string(actual) + " " + unit + ", limit " + std::to_string(limit) + " " + unit;
+}
 }  // namespace
 
 Result<std::uint32_t> readVlq(const std::vector<std::uint8_t>& b, std::size_t& pos, std::size_t end) {
@@ -40,6 +48,13 @@ Result<std::uint32_t> readVlq(const std::vector<std::uint8_t>& b, std::size_t& p
         if (!(c & 0x80)) return v;
     }
     return Result<std::uint32_t>::fail("midi.bad_vlq", atOffset("variable-length quantity longer than 4 bytes", pos));
+}
+
+bool isOverLimit(const std::string& code) {
+    for (const char* limit : {"io.too_large", "midi.too_large", "midi.too_many_tracks", "midi.too_many_events", "midi.tick_overflow",
+                              "midi.meta_too_large", "midi.sysex_too_large"})
+        if (code == limit) return true;
+    return false;
 }
 
 bool ImportReport::hasWarning(const std::string& code) const {
@@ -60,11 +75,87 @@ int dataBytesFor(std::uint8_t status) {
     int k = status & 0xF0;
     return (k == 0xC0 || k == 0xD0) ? 1 : 2;
 }
+// One track: what was read, where reading stopped (after the last whole event) and whether the end mark was there.
+struct TrackRead {
+    RawTrack track;
+    std::size_t next = 0;
+    bool sawEnd = false;
+};
+// Reads the events from `pos` up to the end mark or `end`. `totalEvents` counts over all tracks. After a failure `t` holds the events
+// before it. Both readers use this function, so their limits are the same. With `rescue` a text or system message that is longer than
+// the rest of the track is damage before it is over a limit.
+Status readTrack(const std::vector<std::uint8_t>& b, const ReadLimits& lim, std::size_t pos, std::size_t end, std::size_t& totalEvents, TrackRead& t,
+                 bool rescue = false) {
+    Tick tick = 0;
+    std::uint8_t running = 0;
+    while (pos < end) {
+        const std::size_t eventStart = pos;
+        t.next = eventStart;
+        auto d = readVlq(b, pos, end);
+        if (!d) return d.error();
+        tick += d.value();
+        if (tick > lim.maxTick) return Status::fail("midi.tick_overflow", atOffset(overLimit("absolute tick exceeds limit", tick, lim.maxTick, "ticks"), eventStart));
+        if (pos >= end) return Status::fail("midi.truncated", atOffset("event missing after delta time", end));
+        if (++totalEvents > lim.maxEventsTotal) return Status::fail("midi.too_many_events", atOffset("event count exceeds limit: more than " + std::to_string(lim.maxEventsTotal) + " events", eventStart));
+        RawEvent e;
+        e.tick = tick;
+        std::uint8_t s = b[pos];
+        if (s == 0xFF) {
+            ++pos;
+            if (pos >= end) return Status::fail("midi.truncated", atOffset("truncated meta event", end));
+            e.status = 0xFF;
+            e.metaType = b[pos++];
+            const std::size_t lenAt = pos;
+            auto len = readVlq(b, pos, end);
+            if (!len) return len.error();
+            const bool fits = len.value() <= end - pos;
+            if (len.value() > lim.maxMetaBytes && (fits || !rescue)) return Status::fail("midi.meta_too_large", atOffset(overLimit("meta event exceeds size limit", len.value(), lim.maxMetaBytes, "bytes"), lenAt));
+            if (!fits) return Status::fail("midi.truncated", atOffset("meta length exceeds track", end));
+            e.data.assign(b.begin() + static_cast<std::ptrdiff_t>(pos), b.begin() + static_cast<std::ptrdiff_t>(pos + len.value()));
+            pos += len.value();
+            running = 0;  // meta/sysex cancel running status
+            t.track.events.push_back(std::move(e));
+            if (t.track.events.back().metaType == 0x2F) { t.sawEnd = true; break; }
+            continue;
+        }
+        if (s == 0xF0 || s == 0xF7) {
+            ++pos;
+            e.status = s;
+            const std::size_t lenAt = pos;
+            auto len = readVlq(b, pos, end);
+            if (!len) return len.error();
+            const bool fits = len.value() <= end - pos;
+            if (len.value() > lim.maxMetaBytes && (fits || !rescue)) return Status::fail("midi.sysex_too_large", atOffset(overLimit("SysEx exceeds size limit", len.value(), lim.maxMetaBytes, "bytes"), lenAt));
+            if (!fits) return Status::fail("midi.truncated", atOffset("SysEx length exceeds track", end));
+            e.data.assign(b.begin() + static_cast<std::ptrdiff_t>(pos), b.begin() + static_cast<std::ptrdiff_t>(pos + len.value()));
+            pos += len.value();
+            running = 0;
+            t.track.events.push_back(std::move(e));
+            continue;
+        }
+        if (s >= 0xF1) return Status::fail("midi.bad_status", atOffset("system common/real-time byte not allowed in SMF track", pos));
+        if (s & 0x80) { running = s; ++pos; }
+        else if (running == 0) return Status::fail("midi.running_status", atOffset("data byte without running status", pos));
+        e.status = running;
+        int n = dataBytesFor(running);
+        if (pos + static_cast<std::size_t>(n) > end) return Status::fail("midi.truncated", atOffset("truncated channel event", end));
+        for (int i = 0; i < n; ++i) {
+            const std::size_t dataAt = pos;
+            std::uint8_t db = b[pos++];
+            if (db & 0x80) return Status::fail("midi.bad_data", atOffset("data byte has high bit set", dataAt));
+            e.data.push_back(db);
+        }
+        t.track.events.push_back(std::move(e));
+    }
+    t.next = pos;
+    return okStatus();
+}
+std::string bytesText(std::size_t n) { return std::to_string(n) + (n == 1 ? " byte" : " bytes"); }
 }  // namespace
 
 Result<SmfFile> readSmf(const std::vector<std::uint8_t>& b, const ReadLimits& lim) {
     using R = Result<SmfFile>;
-    if (b.size() > lim.maxFileBytes) return R::fail("midi.too_large", atOffset("file exceeds size limit", 0));
+    if (b.size() > lim.maxFileBytes) return R::fail("midi.too_large", atOffset(overLimit("file exceeds size limit", b.size(), lim.maxFileBytes, "bytes"), 0));
     if (b.size() < 14) return R::fail("midi.truncated", atOffset("file shorter than MThd header", 0));
     if (!(b[0] == 'M' && b[1] == 'T' && b[2] == 'h' && b[3] == 'd')) return R::fail("midi.bad_header", atOffset("missing MThd chunk", 0));
     std::uint32_t hlen = be32(b, 4);
@@ -77,7 +168,7 @@ Result<SmfFile> readSmf(const std::vector<std::uint8_t>& b, const ReadLimits& li
     if (f.format == 2) return R::fail("midi.unsupported_format", atOffset("SMF format 2 (sequential patterns) is not supported", 8));
     if (div & 0x8000) return R::fail("midi.smpte_division", atOffset("SMPTE time division is not supported", 12));
     if (div == 0) return R::fail("midi.bad_division", atOffset("zero ticks-per-quarter division", 12));
-    if (ntrks > lim.maxTracks) return R::fail("midi.too_many_tracks", atOffset("track count exceeds limit", 10));
+    if (ntrks > lim.maxTracks) return R::fail("midi.too_many_tracks", atOffset(overLimit("track count exceeds limit", ntrks, lim.maxTracks, "tracks"), 10));
     if (f.format == 0 && ntrks != 1) return R::fail("midi.bad_format", atOffset("format 0 must contain exactly one track", 10));
     f.division = div;
     std::size_t pos = 8 + hlen;
@@ -90,73 +181,115 @@ Result<SmfFile> readSmf(const std::vector<std::uint8_t>& b, const ReadLimits& li
         if (clen > b.size() - pos) return R::fail("midi.truncated", atOffset("chunk length exceeds file size", pos - 8));
         std::size_t end = pos + clen;
         if (!isTrack) { pos = end; continue; }  // unknown chunk: skip per SMF spec
-        RawTrack tr;
-        Tick tick = 0;
-        std::uint8_t running = 0;
-        bool sawEot = false;
-        while (pos < end) {
-            const std::size_t eventStart = pos;
-            auto d = readVlq(b, pos, end);
-            if (!d) return d.error();
-            tick += d.value();
-            if (tick > lim.maxTick) return R::fail("midi.tick_overflow", atOffset("absolute tick exceeds limit", eventStart));
-            if (pos >= end) return R::fail("midi.truncated", atOffset("event missing after delta time", end));
-            if (++totalEvents > lim.maxEventsTotal) return R::fail("midi.too_many_events", atOffset("event count exceeds limit", eventStart));
-            RawEvent e;
-            e.tick = tick;
-            std::uint8_t s = b[pos];
-            if (s == 0xFF) {
-                ++pos;
-                if (pos >= end) return R::fail("midi.truncated", atOffset("truncated meta event", end));
-                e.status = 0xFF;
-                e.metaType = b[pos++];
-                const std::size_t lenAt = pos;
-                auto len = readVlq(b, pos, end);
-                if (!len) return len.error();
-                if (len.value() > lim.maxMetaBytes) return R::fail("midi.meta_too_large", atOffset("meta event exceeds size limit", lenAt));
-                if (len.value() > end - pos) return R::fail("midi.truncated", atOffset("meta length exceeds track", end));
-                e.data.assign(b.begin() + static_cast<std::ptrdiff_t>(pos), b.begin() + static_cast<std::ptrdiff_t>(pos + len.value()));
-                pos += len.value();
-                running = 0;  // meta/sysex cancel running status
-                tr.events.push_back(std::move(e));
-                if (tr.events.back().metaType == 0x2F) { sawEot = true; break; }
-                continue;
-            }
-            if (s == 0xF0 || s == 0xF7) {
-                ++pos;
-                e.status = s;
-                const std::size_t lenAt = pos;
-                auto len = readVlq(b, pos, end);
-                if (!len) return len.error();
-                if (len.value() > lim.maxMetaBytes) return R::fail("midi.sysex_too_large", atOffset("SysEx exceeds size limit", lenAt));
-                if (len.value() > end - pos) return R::fail("midi.truncated", atOffset("SysEx length exceeds track", end));
-                e.data.assign(b.begin() + static_cast<std::ptrdiff_t>(pos), b.begin() + static_cast<std::ptrdiff_t>(pos + len.value()));
-                pos += len.value();
-                running = 0;
-                tr.events.push_back(std::move(e));
-                continue;
-            }
-            if (s >= 0xF1) return R::fail("midi.bad_status", atOffset("system common/real-time byte not allowed in SMF track", pos));
-            if (s & 0x80) { running = s; ++pos; }
-            else if (running == 0) return R::fail("midi.running_status", atOffset("data byte without running status", pos));
-            e.status = running;
-            int n = dataBytesFor(running);
-            if (pos + static_cast<std::size_t>(n) > end) return R::fail("midi.truncated", atOffset("truncated channel event", end));
-            for (int i = 0; i < n; ++i) {
-                const std::size_t dataAt = pos;
-                std::uint8_t db = b[pos++];
-                if (db & 0x80) return R::fail("midi.bad_data", atOffset("data byte has high bit set", dataAt));
-                e.data.push_back(db);
-            }
-            tr.events.push_back(std::move(e));
-        }
-        if (!sawEot) return R::fail("midi.missing_eot", atOffset("track " + std::to_string(f.tracks.size()) + " lacks End Of Track", end));
-        if (lim.refuseDataAfterEot && pos != end)
-            return R::fail("midi.data_after_eot", atOffset("data after End Of Track in track " + std::to_string(f.tracks.size()), pos));
+        TrackRead t;
+        if (Status st = readTrack(b, lim, pos, end, totalEvents, t); !st) return st.error();
+        if (!t.sawEnd) return R::fail("midi.missing_eot", atOffset("track " + std::to_string(f.tracks.size()) + " lacks End Of Track", end));
+        if (lim.refuseDataAfterEot && t.next != end)
+            return R::fail("midi.data_after_eot", atOffset("data after End Of Track in track " + std::to_string(f.tracks.size()), t.next));
+        f.bytesLeftOut += end - t.next;
         pos = end;
-        f.tracks.push_back(std::move(tr));
+        f.tracks.push_back(std::move(t.track));
+    }
+    while (pos + 8 <= b.size()) {
+        if (b[pos] == 'M' && b[pos + 1] == 'T' && b[pos + 2] == 'r' && b[pos + 3] == 'k') ++f.tracksLeftOut;
+        const std::uint32_t clen = be32(b, pos + 4);
+        pos += 8;
+        if (clen > b.size() - pos) break;
+        pos += clen;
     }
     return f;
+}
+
+// specs/1604-mg-1604-song-import-musician-create-cap-0220-part-5/data-model.md
+Result<LenientSmf> readSmfLenient(const std::vector<std::uint8_t>& b, const ReadLimits& lim) {
+    auto strict = readSmf(b, lim);
+    const bool midiHeader = b.size() >= 14 && b[0] == 'M' && b[1] == 'T' && b[2] == 'h' && b[3] == 'd';
+    // A message length over the limit can be damage: the track is read again below, and a message that is really so long is refused there.
+    const bool messageLength = !strict && (strict.error().code == "midi.meta_too_large" || strict.error().code == "midi.sysex_too_large");
+    if (!strict && ((isOverLimit(strict.error().code) && !messageLength) || !midiHeader)) return strict.error();
+    const std::size_t named = be16(b, 10);
+    const int division = be16(b, 12);
+    if (be16(b, 8) > 1 || division == 0 || (division & 0x8000)) return strict.error();  // also refused by the strict reader
+
+    LenientSmf r;
+    r.file.format = be16(b, 8);
+    r.file.division = division;
+    const auto lost = [&r](const char* code, const std::string& message, int track, std::size_t at, std::size_t count) {
+        r.losses.push_back({code, message, track, at, count});
+    };
+    const auto fits = [&b](std::size_t p) { return p + 8 <= b.size() && be32(b, p + 4) <= b.size() - p - 8; };
+    const auto isTrack = [&b](std::size_t p) {
+        return p + 8 <= b.size() && b[p] == 'M' && b[p + 1] == 'T' && b[p + 2] == 'r' && b[p + 3] == 'k';
+    };
+    // Another chunk begins at `p` (a track, or four letters and a length that fits), or the file ends there.
+    const auto startsChunk = [&](std::size_t p) {
+        if (p == b.size() || isTrack(p)) return true;
+        return fits(p) && std::all_of(b.begin() + static_cast<std::ptrdiff_t>(p), b.begin() + static_cast<std::ptrdiff_t>(p + 4),
+                                      [](std::uint8_t c) { return c >= 0x20 && c < 0x7F; });
+    };
+    const auto nextTrack = [&](std::size_t p) {
+        while (p + 8 <= b.size() && !isTrack(p)) ++p;
+        return p + 8 <= b.size() ? p : b.size();
+    };
+
+    std::size_t pos = 14;
+    const std::size_t length = be32(b, 4);
+    if (length >= 6 && length <= b.size() - 8 && startsChunk(8 + length)) pos = 8 + length;
+    else if (length != 6) lost("midi.header_length_wrong", "the length of the file header is wrong", -1, 4, 1);
+    std::size_t totalEvents = 0;
+    while (pos < b.size()) {
+        if (!isTrack(pos)) {
+            if (startsChunk(pos) && startsChunk(pos + 8 + be32(b, pos + 4))) {  // a chunk of another kind: skipped, as in readSmf
+                pos += 8 + be32(b, pos + 4);
+                continue;
+            }
+            const std::size_t next = nextTrack(pos);
+            lost("midi.bytes_skipped", bytesText(next - pos) + " outside of the tracks", -1, pos, next - pos);
+            pos = next;
+            continue;
+        }
+        const int track = static_cast<int>(r.file.tracks.size());
+        const std::string name = "track " + std::to_string(track + 1) + ": ";
+        if (r.file.tracks.size() >= lim.maxTracks)
+            return Result<LenientSmf>::fail("midi.too_many_tracks", atOffset(overLimit("track count exceeds limit", track + 1, lim.maxTracks, "tracks"), pos));
+        const std::size_t header = pos, start = pos + 8, following = nextTrack(start);
+        const std::size_t declared = fits(pos) ? start + be32(b, pos + 4) : b.size() + 1;
+        const bool leadsOn = declared <= b.size() && startsChunk(declared);
+        std::size_t end = leadsOn ? declared : following;
+        const std::size_t eventsBefore = totalEvents;
+        TrackRead t;
+        Status read = readTrack(b, lim, start, end, totalEvents, t, true);
+        const bool lengthRight = (t.sawEnd && t.next == declared) || (leadsOn && following >= declared);
+        if (!lengthRight && end != following) {  // the length spans another track: read again, only up to that one
+            end = following;
+            totalEvents = eventsBefore;
+            t = {};
+            read = readTrack(b, lim, start, end, totalEvents, t, true);
+        }
+        if (!read && isOverLimit(read.error().code)) return read.error();
+        if (!lengthRight) lost("midi.chunk_length_wrong", name + "its length is wrong", track, header + 4, 1);
+        pos = end;
+        if (!read) {
+            lost("midi.track_cut", name + bytesText(end - t.next) + " could not be read (" + read.error().message + ")", track, t.next, end - t.next);
+        } else if (!t.sawEnd) {
+            lost("midi.track_end_missing", name + "it has no end mark", track, end, 1);
+        } else if (t.next < end) {
+            if (!leadsOn || !lengthRight) pos = t.next;  // the true end of the track; what follows is looked at above
+            else lost("midi.bytes_skipped", name + bytesText(end - t.next) + " after its end mark", track, t.next, end - t.next);
+        }
+        r.file.tracks.push_back(std::move(t.track));
+    }
+    const std::size_t found = r.file.tracks.size();
+    if (found != named)
+        lost("midi.track_count_wrong", "the header names " + std::to_string(named) + " tracks, the file has " + std::to_string(found), -1, 10,
+             found > named ? found - named : named - found);
+    if (found > 1 && r.file.format == 0) {
+        lost("midi.format_wrong", "the header says format 0 (one track), the file has " + std::to_string(found) + " tracks", -1, 8, 1);
+        r.file.format = 1;
+    }
+    const auto plays = [](const RawTrack& t) { return std::any_of(t.events.begin(), t.events.end(), [](const RawEvent& e) { return e.status < 0xF0; }); };
+    if (!strict && std::none_of(r.file.tracks.begin(), r.file.tracks.end(), plays)) return strict.error();
+    return r;
 }
 
 int eventOrderRank(const RawEvent& e, bool bankSelectFirst) {
@@ -357,6 +490,79 @@ void namePartFile(SmfFile& f) {
     f.tracks[0].events.insert(f.tracks[0].events.begin(), meta(0, 0x03, part->data));
 }
 
+namespace {
+struct TrackNote { Tick start = 0, end = 0; int velocity = 0; std::size_t track = 0; };
+
+// The notes of one track by channel and key; the first note that starts is the first that ends.
+void collectNotes(const RawTrack& t, std::size_t track, std::map<std::pair<int, int>, std::vector<TrackNote>>& all) {
+    std::vector<const RawEvent*> events;
+    for (const auto& e : t.events)
+        if (!e.isMeta() && !e.isSysEx() && e.data.size() > 1 && (e.kind() == 0x90 || e.kind() == 0x80)) events.push_back(&e);
+    std::stable_sort(events.begin(), events.end(), [](const RawEvent* a, const RawEvent* b) {
+        return a->tick != b->tick ? a->tick < b->tick : eventOrderRank(*a) < eventOrderRank(*b);
+    });
+    std::map<std::pair<int, int>, std::vector<TrackNote>> open;
+    for (const RawEvent* e : events) {
+        const std::pair key{e->channel(), static_cast<int>(e->data[0])};
+        if (e->kind() == 0x90 && e->data[1] > 0) {
+            open[key].push_back({e->tick, e->tick, e->data[1], track});
+        } else if (auto& waiting = open[key]; !waiting.empty()) {
+            waiting.front().end = e->tick;
+            all[key].push_back(waiting.front());
+            waiting.erase(waiting.begin());
+        }
+    }
+}
+
+std::string trackName(const RawTrack& t, std::size_t index) {
+    for (const auto& e : t.events)
+        if (e.isMeta() && e.metaType == 0x03 && !e.data.empty()) return "'" + std::string(e.data.begin(), e.data.end()) + "'";
+    return std::to_string(index);
+}
+}  // namespace
+
+Result<SmfFile> joinTracks(const SmfFile& f, const TimeMap& map) {
+    using R = Result<SmfFile>;
+    std::map<std::pair<int, int>, std::vector<TrackNote>> notes;
+    for (std::size_t i = 0; i < f.tracks.size(); ++i) collectNotes(f.tracks[i], i, notes);
+    for (auto& [key, list] : notes) {
+        std::stable_sort(list.begin(), list.end(), [](const TrackNote& a, const TrackNote& b) { return a.start < b.start; });
+        for (std::size_t i = 0; i < list.size(); ++i)
+            for (std::size_t j = i + 1; j < list.size() && list[j].start < list[i].end; ++j) {
+                const TrackNote &a = list[i], &b = list[j];
+                const bool swapped = b.start == a.start ? a.end != b.end && a.velocity != b.velocity : b.end < a.end;
+                if (a.track == b.track || !swapped) continue;
+                return R::fail("midi.format0_overlap", "one track cannot carry the notes of tracks " + trackName(f.tracks[a.track], a.track) + " and " +
+                                                           trackName(f.tracks[b.track], b.track) + ": both play key " + std::to_string(key.second) + " on channel " +
+                                                           std::to_string(key.first + 1) + " in bar " + std::to_string(map.tickToBar(b.start).bar + 1) +
+                                                           "; give one of them another channel");
+            }
+    }
+    SmfFile out = f;
+    out.format = 0;
+    out.tracks.resize(std::min<std::size_t>(out.tracks.size(), 1));
+    if (out.tracks.empty()) out.tracks.emplace_back();
+    auto& events = out.tracks.front().events;
+    Tick end = 0;
+    for (const auto& t : f.tracks)
+        for (const auto& e : t.events) end = std::max(end, e.tick);
+    std::erase_if(events, [](const RawEvent& e) { return e.isMeta() && e.metaType == 0x2F; });
+    for (std::size_t i = 1; i < f.tracks.size(); ++i)
+        for (const auto& e : f.tracks[i].events)
+            if (!e.isMeta() || (e.metaType != 0x2F && e.metaType != 0x03)) events.push_back(e);
+    events.push_back(meta(end, 0x2F, {}));
+    return out;
+}
+
+void appendKeySignature(RawTrack& track, Tick tick, const KeySignature& key, SmfExportVersion version, SmfExportReport* report, int bar) {
+    const bool v3 = static_cast<int>(version) >= static_cast<int>(SmfExportVersion::V3);
+    const WrittenKey w = v3 ? v3KeySignature(key) : legacyKeySignature(key);
+    const bool exact = isExactScale(key.scale);
+    if (report && !exact) report->keyApprox.push_back({tick, bar, key, w.minor, w.sf, v3});
+    track.events.push_back(meta(tick, 0x59, {static_cast<std::uint8_t>(static_cast<std::int8_t>(w.sf)), static_cast<std::uint8_t>(w.minor ? 1 : 0)}));
+    if (v3 && !exact) track.events.push_back(meta(tick, 0x01, textBytes(keyText(key))));
+}
+
 SmfFile compositionToSmf(const Composition& c, SmfExportVersion version, SmfExportReport* report) {
     SmfFile f;
     f.format = 1;
@@ -378,17 +584,9 @@ SmfFile compositionToSmf(const Composition& c, SmfExportVersion version, SmfExpo
         std::uint32_t us = t.microsPerQuarter;
         conductor.events.push_back(meta(t.tick, 0x51, {static_cast<std::uint8_t>(us >> 16), static_cast<std::uint8_t>(us >> 8), static_cast<std::uint8_t>(us)}));
     }
-    auto addKey = [&](Tick t, const KeySignature& k, int bar) {
-        const WrittenKey w = v3 ? v3KeySignature(k) : legacyKeySignature(k);
-        // MG-648: a mode the signature cannot hold is listed. V3 also keeps the exact key in an "mg:key" text event.
-        const bool exact = isExactScale(k.scale);
-        if (report && !exact) report->keyApprox.push_back({t, bar, k, w.minor, w.sf, v3});
-        conductor.events.push_back(meta(t, 0x59, {static_cast<std::uint8_t>(static_cast<std::int8_t>(w.sf)), static_cast<std::uint8_t>(w.minor ? 1 : 0)}));
-        if (v3 && !exact) conductor.events.push_back(meta(t, 0x01, textBytes(keyText(k))));
-    };
     // OPP-14 (V3): an undeclared default key (C major) is not written; readers assume C major without a key event.
-    if (!(v3 && !c.keyDeclared && c.key == KeySignature{})) addKey(0, c.key, 0);
-    for (const auto& kc : c.keyChanges) addKey(c.timeMap.barToTick(kc.bar), kc.key, kc.bar);
+    if (!(v3 && !c.keyDeclared && c.key == KeySignature{})) appendKeySignature(conductor, 0, c.key, version, report);
+    for (const auto& kc : c.keyChanges) appendKeySignature(conductor, c.timeMap.barToTick(kc.bar), kc.key, version, report, kc.bar);
     for (const auto& s : c.sections) conductor.events.push_back(meta(c.timeMap.barToTick(s.startBar), 0x06, textBytes(s.label)));
     conductor.events.push_back(meta(end, 0x2F, {}));
     f.tracks.push_back(std::move(conductor));
@@ -398,7 +596,7 @@ SmfFile compositionToSmf(const Composition& c, SmfExportVersion version, SmfExpo
         RawTrack tr;
         int ch = t.channel & 0x0F;
         tr.events.push_back(meta(0, 0x03, textBytes(t.name.empty() ? roleName(t.role) : t.name)));
-        bool initialProgram = ch != kPercussionChannel || t.program != 0;
+        bool initialProgram = (ch != kPercussionChannel || t.program != 0) && !hasOnlyPreviewSound(c, t);  // MG-3552
         std::vector<ControlEvent> controls = t.controls;
         std::size_t programAfter = 0;  // number of leading controls written before the initial program
         if (v3) {
@@ -449,6 +647,14 @@ SmfFile compositionToSmf(const Composition& c, SmfExportVersion version, SmfExpo
 }
 
 namespace {
+// MG-1532: the text of an AI mark (exporter::AiProvenanceMark::text()), or nothing.
+std::optional<std::string> aiMarkText(const RawEvent& e) {
+    if (!e.isMeta() || e.metaType != 0x01) return std::nullopt;
+    std::string text(e.data.begin(), e.data.end());
+    if (text.rfind("MidiGenesis AI provenance:", 0) != 0) return std::nullopt;
+    return text;
+}
+
 TrackRole inferRole(int channel, int program) {
     if (channel == kPercussionChannel) return TrackRole::Drums;
     if (program < 8) return TrackRole::Piano;
@@ -465,7 +671,9 @@ TrackRole inferRole(int channel, int program) {
 }
 }  // namespace
 
-Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep) {
+Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep) { return smfToComposition(smf, rep, ImportOptions{}); }
+
+Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep, const ImportOptions& options) {
     Composition c;
     try {
         c.timeMap = TimeMap(smf.division);
@@ -475,6 +683,7 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep) {
     // Pass 1: global meta from all tracks (format 0 puts everything in one track).
     struct PendingMeter { Tick tick; int num; int den; };
     std::vector<PendingMeter> meters;
+    std::vector<TempoChange> tempos;
     // OPP-14: the key and tempo count as declared only when the file has the event at tick 0.
     c.keyDeclared = false;
     c.tempoDeclared = false;
@@ -502,7 +711,7 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep) {
                                                 " BPM kept as written",
                                             track, e.tick, std::to_string(us) + " us/quarter (" + bpm + " BPM)"});
                 }
-                c.timeMap.setTempoMicros(e.tick, us);
+                tempos.push_back({e.tick, us});
                 if (e.tick == 0) c.tempoDeclared = true;
             } else if (e.metaType == 0x58 && e.data.size() >= 2) {
                 // MG-879: the values the reader replaces are reported with what was used instead.
@@ -532,12 +741,13 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep) {
             }
         }
     }
+    c.timeMap.setTempos(tempos);
     std::stable_sort(meters.begin(), meters.end(), [](const PendingMeter& a, const PendingMeter& b) { return a.tick < b.tick; });
     for (const auto& m : meters) {
         auto pos = c.timeMap.tickToBar(m.tick);
         if (pos.tickInBar != 0) {
             rep.warnings.push_back({"import.meter_misaligned", "time signature not on bar boundary; moved to next bar", -1, m.tick});
-            pos.bar += 1;
+            pos.bar = std::min(pos.bar + 1, kLastBar);
         }
         try {
             c.timeMap.setMeter(pos.bar, m.num, m.den);
@@ -549,18 +759,29 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep) {
     auto barAtOrAfter = [&](Tick tick, bool& misaligned) {
         const auto pos = c.timeMap.tickToBar(tick);
         misaligned = pos.tickInBar != 0;
-        return pos.bar + (misaligned ? 1 : 0);
+        return std::min(pos.bar + (misaligned ? 1 : 0), kLastBar);
     };
     // F3-03 / MG-830: the exact key of a V3 "mg:key" text replaces the signature it agrees with on its track and tick.
-    for (auto& k : keys)
-        for (auto& kt : keyTexts)
-            if (!kt.used && kt.tick == k.tick && kt.track == k.track && kt.key) {
-                const WrittenKey w = v3KeySignature(*kt.key);
-                if (signatureKey(w.sf, w.minor) == k.key) {
-                    k.key = *kt.key;
-                    kt.used = true;
-                }
-            }
+    // MG-3550: the texts wait in one queue per tick, track and written signature. A signature takes texts until one names another
+    // scale than the signature itself; no further text can agree with it then.
+    using Place = std::tuple<Tick, int, int, std::string>;  // tick, track, tonic and scale of the written signature
+    std::map<Place, std::deque<PendingKeyText*>> textsAt;
+    for (auto& kt : keyTexts)
+        if (kt.key) {
+            const WrittenKey w = v3KeySignature(*kt.key);
+            const KeySignature written = signatureKey(w.sf, w.minor);
+            textsAt[{kt.tick, kt.track, written.tonic, written.scale}].push_back(&kt);
+        }
+    for (auto& k : keys) {
+        const KeySignature written = k.key;
+        const auto waiting = textsAt.find({k.tick, k.track, written.tonic, written.scale});
+        if (waiting == textsAt.end()) continue;
+        while (!waiting->second.empty() && k.key == written) {
+            k.key = *waiting->second.front()->key;
+            waiting->second.front()->used = true;
+            waiting->second.pop_front();
+        }
+    }
     for (const auto& kt : keyTexts)
         if (!kt.used)
             rep.warnings.push_back({"import.key_text_ignored",
@@ -569,18 +790,18 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep) {
     // (latest tick); every key that is not kept is reported.
     std::stable_sort(keys.begin(), keys.end(), [](const PendingKey& a, const PendingKey& b) { return a.tick != b.tick ? a.tick < b.tick : a.track < b.track; });
     std::map<int, PendingKey> changes;  // bar -> kept key
+    std::size_t first = 0;              // the first key at the tick of keys[i]
     for (std::size_t i = 0; i < keys.size(); ++i) {
         const PendingKey& k = keys[i];
         if (i > 0 && keys[i - 1].tick == k.tick) {
-            // the first key of this tick (lowest track) is kept; find it
-            std::size_t first = i;
-            while (first > 0 && keys[first - 1].tick == k.tick) --first;
+            // the first key of this tick (lowest track) is kept
             if (!(keys[first].key == k.key))
                 rep.warnings.push_back({"import.key_conflict", "key " + keyLabel(k.key) + " on track " + std::to_string(k.track + 1) + " ignored; " +
                                                                     keyLabel(keys[first].key) + " on track " + std::to_string(keys[first].track + 1) +
                                                                     " at the same tick is kept", k.track, k.tick});
             continue;
         }
+        first = i;
         if (k.tick == 0) {
             c.key = k.key;
             c.keyDeclared = true;
@@ -639,16 +860,21 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep) {
     }
     // Pass 2: channel events per (source track, channel) -> canonical tracks.
     for (std::size_t ti = 0; ti < smf.tracks.size(); ++ti) {
+        const std::size_t tracksBefore = c.tracks.size();  // MG-3581: whether this file track gave a score track
         std::string name;
         std::map<int, Track> byChannel;
-        std::set<int> programAtZero;  // F3-05: channels whose tick-0 program became the track program
+        std::set<int> hasProgram;  // channels that have had a program change
         std::map<std::pair<int, int>, std::deque<std::pair<Tick, int>>> open;  // (ch,pitch) -> (start,vel)
         Tick lastTick = 0;
+        int port = -1;  // MG-3591: the first MIDI port meta (FF 21) of this file track; none means port 0
         for (const auto& e : smf.tracks[ti].events) {
             lastTick = std::max(lastTick, e.tick);
             if (e.isMeta()) {
                 if (e.metaType == 0x03) name = std::string(e.data.begin(), e.data.end());
+                else if (e.metaType == 0x21 && e.data.size() == 1) { if (port < 0) port = e.data[0]; }
                 else if (isKeyText(e)) continue;  // F3-03: key information (pass 1), not an unsupported meta event
+                else if (isSongMark(e)) continue;  // MG-1527, MG-1532: chords (readChordMarks) and roles (markedRole)
+                else if (const auto mark = aiMarkText(e)) c.metadata["ai_provenance"] = *mark;
                 else if (e.metaType != 0x51 && e.metaType != 0x58 && e.metaType != 0x59 && e.metaType != 0x2F && e.metaType != 0x06) {
                     ++rep.droppedMeta;
                     rep.warnings.push_back({"import.meta_unsupported", "unsupported meta type " + std::to_string(e.metaType) + " not preserved", static_cast<int>(ti), e.tick});
@@ -684,10 +910,11 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep) {
                 n.pitch = e.data[0];
                 n.velocity = vel;
                 tr.notes.push_back(n);
+                if (kind == 0x80 && e.data[1] != 0 && e.data[1] != 64) ++rep.releaseVelocities;
             } else if (kind == 0xC0) {
                 // F3-05: the first tick-0 program is the track program even after tick-0 controls (bank select).
-                const bool earlierProgram = std::any_of(tr.controls.begin(), tr.controls.end(), [](const ControlEvent& ce) { return ce.type == ControlType::ProgramChange; });
-                if (e.tick == 0 && !earlierProgram && programAtZero.insert(ch).second) tr.program = e.data[0];
+                const bool firstProgram = hasProgram.insert(ch).second;
+                if (e.tick == 0 && firstProgram) tr.program = e.data[0];
                 else tr.controls.push_back({e.tick, ControlType::ProgramChange, e.data[0], 0});
             } else if (kind == 0xB0) {
                 tr.controls.push_back({e.tick, ControlType::ControlChange, e.data[0], e.data[1]});
@@ -717,13 +944,44 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep) {
             if (tr.notes.empty() && tr.controls.empty()) continue;
             tr.id = c.allocateId();
             for (auto& n : tr.notes) n.id = c.allocateId();
-            tr.role = inferRole(ch, tr.program);
+            const bool changesProgram = std::any_of(tr.controls.begin(), tr.controls.end(), [](const ControlEvent& ce) { return ce.type == ControlType::ProgramChange; });
+            if (!changesProgram && hasProgram.count(ch) == 0) rep.tracksWithoutProgram.push_back(tr.id);
+            tr.role = markedRole(smf.tracks[ti], ch).value_or(inferRole(ch, tr.program));
             tr.name = name.empty() ? roleName(tr.role) : (byChannel.size() > 1 ? name + " ch" + std::to_string(ch + 1) : name);
             tr.engine = "import";
+            tr.sourcePort = std::max(port, 0);  // MG-3591: the route the track came from, replayed at export (MG-3582)
+            tr.sourceChannel = ch;
             tr.sortEvents();
             c.tracks.push_back(std::move(tr));
         }
+        // MG-3581: a named empty part track stays a lane when the caller asks for it (FR-003).
+        if (options.keepEmptyLanes && smf.format == 1 && ti > 0 && !name.empty() && c.tracks.size() == tracksBefore) {
+            Track lane;
+            std::optional<TrackRole> marked;
+            if (!byChannel.empty()) {  // a program change without notes or controllers
+                lane.channel = byChannel.begin()->first;
+                lane.program = byChannel.begin()->second.program;
+                marked = markedRole(smf.tracks[ti], lane.channel);
+            } else {
+                for (int ch = 0; ch < 16 && !marked; ++ch)
+                    if ((marked = markedRole(smf.tracks[ti], ch))) lane.channel = ch;
+            }
+            if (marked) lane.role = *marked;
+            else if (const auto named = roleFromName(name); named.ok()) lane.role = named.value();
+            else lane.role = lane.channel == kPercussionChannel ? TrackRole::Drums : TrackRole::Other;
+            if ((lane.role == TrackRole::Drums || lane.role == TrackRole::Percussion) && byChannel.empty() && !marked) lane.channel = kPercussionChannel;
+            if (!byChannel.empty()) {  // MG-3591: its program change is its only channel event
+                lane.sourcePort = std::max(port, 0);
+                lane.sourceChannel = lane.channel;
+            }
+            lane.id = c.allocateId();
+            lane.name = name;
+            lane.engine = "import";
+            if (byChannel.empty()) rep.tracksWithoutProgram.push_back(lane.id);  // MG-3552: the file names no program for it
+            c.tracks.push_back(std::move(lane));
+        }
     }
+    readChordMarks(smf, c, rep);
     c.metadata["source"] = "smf-import";
     // MG-879: bars from the start to the last event tick (a tick on a bar line ends the bar before it).
     if (fileEnd > 0) {
@@ -784,6 +1042,7 @@ Status writeFileAtomic(const std::string& path, const std::vector<std::uint8_t>&
     const std::string& code = st.error().code;
     if (code == "io.open") return Status::fail("io.open", "cannot write temporary file for '" + path + "'");
     if (code == "io.write") return Status::fail("io.write", "write failed for '" + path + "'");
+    if (code == "io.folder_flush") return st;  // MG-1282: the new file is in place, so this is no failed replace
     return Status::fail("io.rename", "atomic rename failed for '" + path + "'");
 }
 

@@ -18,6 +18,21 @@
       "why": "MG-1221/MG-1222 CLI backend evidence fixtures: hand-written evidence rows and run plans whose sha256 values are inputs to mg_evidence backend-fields and backend-check (evidence.cli_backend_fields, evidence.cli_backend_check), not an output pin of this repository"
     },
     {
+      "glob": "tests/catalog/fixtures.json",
+      "class": "determinism",
+      "why": "Catalog oracle (moved from docs/catalog/fixtures.json in phase 2 wave 1, dc125833f): one sha256 per catalog engine, the fingerprint of its output for the fixed catalog input and seed; test_catalog reruns every engine twice and compares the fingerprint byte for byte, so an output change needs a regenerated fixture (catalog_tool) with a new version and a reason, never an edit in place"
+    },
+    {
+      "glob": "tests/governance/frozen/frozen-paths.tsv",
+      "class": "input",
+      "why": "Frozen-files guard (governance.frozen_files, research ruling 2026-12-15): the sha256 values record the content of research's frozen T4 records and the validity index at their ruled bytes; they are provenance the guard compares the listed files against, not an output pin of a build, and change only with a research ruling"
+    },
+    {
+      "glob": "tests/evidence/run_preflight/run_preflight.cmake",
+      "class": "input",
+      "why": "run-preflight self-test: the all-zero sha256 values are planted profile inputs (a changed, sealed or outside input and a tuning input) that mg_evidence run-preflight must refuse; test input, not an output pin"
+    },
+    {
       "glob": "tests/ai/capability/fixtures/*",
       "class": "input",
       "why": "MG-1155 capability facts fixtures: each file is a hand-written facts record whose tool schema sha256 values are inputs to the fingerprint check (ai.capability_fingerprint), not an output pin of this repository"
@@ -1054,13 +1069,88 @@
       "glob": "tests/r6/e*/test_e*.cpp",
       "class": "determinism",
       "why": "MG-976..978 (Round 7 HD/HE) block 8 of the converted entry programs: the sha256 of the LF form of scripts/experiments/frozen.json (check ENN-B8), so a registration change fails before any run of record; frozen.json may never change in place, a new registration needs a new pin with a reason"
+    },
+    {
+      "glob": "tests/fixtures/lab/cycles/*/report.json",
+      "class": "input",
+      "why": "Lab cycle reports (research lab records copied as test fixtures): the sha256 values are provenance of the cycle inputs and outputs they report, inputs of the lab checks, not an output pin of this repository (lead ruling 252: lab pins are input)"
+    },
+    {
+      "glob": "tests/fixtures/lab/promoted.json",
+      "class": "input",
+      "why": "Lab promotion record (research lab record copied as a fixture): sha256 values are provenance of the promoted entries, inputs of the lab checks, not an output pin (lead ruling 252: lab pins are input)"
+    },
+    {
+      "glob": "tests/cli/studio/critique/critique_s5a_check.cpp",
+      "class": "input",
+      "why": "kRequestSha: a planted stand-in (5f repeated) for a sent request body's hash, input of the critique S5a refusal cases, not a pin"
+    },
+    {
+      "glob": "tests/cli/studio_album_links.cmake",
+      "class": "input",
+      "why": "an a9-<64 zeros> album revision token that no album has, input of the album links refusal case, not a pin (as in the album duplicates check)"
+    },
+    {
+      "glob": "tests/cmake/song_index_test.cmake",
+      "class": "determinism",
+      "why": "SHA-256 known-answer vectors (sha256 of 'abc' and of the empty string, FIPS 180-2): the song index hashing must reproduce them byte for byte; they never change"
+    },
+    {
+      "glob": "tests/cmake/x1_census.cmake",
+      "class": "determinism",
+      "why": "MG-1118 BRIEFS_SHA256: pin of tests/fixtures/x1_census/briefs.json, recomputed by the script before any command runs; a changed brief file needs a new pin with a reason"
+    },
+    {
+      "glob": "tests/export/smf_contract/cases.txt",
+      "class": "determinism",
+      "why": "SMF contract clip cases: SHA-256 of the exported clip bytes, recomputed by the SMF contract test; the MIDI writer must keep these bytes (a change adds a new case version)"
+    },
+    {
+      "glob": "tests/fixtures/chart/expected.tsv",
+      "class": "determinism",
+      "why": "MG-3570..3574 delivered MIDI SHA-256 of each chart fixture, recomputed by tests/mgl/chart_expand_check.cpp from the expansion; the fixtures must rebuild to the delivered bytes"
+    },
+    {
+      "glob": "tests/fixtures/r6_corpus_census/x8-results.md",
+      "class": "input",
+      "why": "copy of the research X8 results record: the binary SHA-256 values are provenance of the recorded run, inputs of the corpus census check, not an output pin"
+    },
+    {
+      "glob": "tests/r6/corpus/corpus_census_check.cpp",
+      "class": "determinism",
+      "why": "kX8Sha256: pin of the x8-results.md fixture copy (f84b7340b), recomputed by the corpus census check before it reads the copy"
+    },
+    {
+      "glob": "tests/fixtures/style-bands/literature/C1?.json",
+      "class": "input",
+      "why": "copies of research's literature records C13, C15 and C16 (docs/lab/paper/evidence/literature at a1369a447): their cache_sha256 values are provenance of the cited sources, inputs of governance.r6_style_band_sources, not an output pin"
+    },
+    {
+      "glob": "tests/fixtures/style-bands/literature/pins.json",
+      "class": "determinism",
+      "why": "pins of the three literature record copies (name, commit, sha256), recomputed from the copies by governance.r6_style_band_sources; a new copy adds a new pin"
+    },
+    {
+      "glob": "tests/governance/repo_structure/python_exceptions.tsv",
+      "class": "determinism",
+      "why": "MG-1084 sha256 of the bytes of each historical Python file kept for the record, recomputed by mg_repo_check python-policy; historical files never change in place"
+    },
+    {
+      "glob": "tests/r6/r7/repro_harness.cpp",
+      "class": "determinism",
+      "why": "kRulesSha: the pinned MG-1115 rules hash; the harness recomputes sha256 of the rules command output (RT-070) and of the written document"
+    },
+    {
+      "glob": "tests/resources/generated/*",
+      "class": "input",
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
     }
   ],
   "files": [
     {
       "path": "include/midigenesis/mgl/examples.h",
       "class": "behaviour",
-      "count": 4,
+      "count": 5,
       "property_check": {
         "test": "core.mgl_standalone",
         "what": "the hash is recomputed from the model reference text (sha256(modelReference()) == kModelReferenceSha256)"
@@ -1324,18 +1414,329 @@
       "why": "MG-1140 draw-oracle fixture: research's b130 synthetic pairs/pool inputs (h(x) sha256 values), its draw_codes.py key output and the manifest pins, copied byte for byte from research/paper 46f11d129; compared by listen.draw_oracle, not an output pin of this repository"
     },
     {
+      "path": "tests/catalog/fixtures.json",
+      "class": "determinism",
+      "count": 292,
+      "values": [
+        "01790867de2f96ba5ef0d1de413e5f62eafdf077d26284e8a4b4d84e0b6685b0",
+        "021a6489e5086fe0d2b239dbf24a4ca55f35640174d170413e9d9c4102c09539",
+        "0226aae18d891530a84492a43b8b439f007f3c4a2c67216749466775fef4ff30",
+        "02ff394b058f5d7f92baf1a601b1ac0b7c857858c73863620d907af56a0c5ef8",
+        "03d5c0b0c3f8cd9925839e89668915affa01a72a8814b3ee2243c9ba6ab34e81",
+        "06a8c458fe32a55b80fa9943746fd069515c5dd06304e10683c5acb326386842",
+        "07954042aef308a5fbf078218c5c8dbdeabe83599c69c18975a42b2c80f98963",
+        "08f419ec3d89ccf8dfbfcbd13defa073aa50807f829a335f40db1116d75214fd",
+        "08fafdda87f11b94214ada1d4b81bfa26238b5234ad6ab55cac9691eee3fad34",
+        "09790f9b4d6fb6dc24635707414d362f1509efb1c90b871a1ad86a3a8992be7b",
+        "0a7d4923640aacab14fa0d6c9e847afc0c4d1221fc3589d40c0a98448e9cafd3",
+        "0bae928b3af9e98524b7a85920dd950e7cac093b03ec136a9876f63ff3f08793",
+        "0bd9297e316e273653fddaf8e557e9d07d1317867c455581f71a8b1e8660895d",
+        "0c7fb12b7aae1705be0a2ecaa6c21dcdd562a4ff41bdd81f179923a26c1d7769",
+        "0cd8c41c8a43f21ab88eac94c0d386ec7dd136e9dbd524b8e6818668b176e69c",
+        "0f3b4b3a47f169afb6d58e6a613940b3bad415b5ce71e8369ff78a925f4b6186",
+        "0feec9d57360e0053a807bcd5445c750df76b77376bcf623deb21fb94253a15f",
+        "116f20b7e2380621aa639bb9701ae1729d715d6e27f84dde3ce8288c13a6bafd",
+        "13b975449bdb52543dd7092f8b8425ceea7509367fe2eed2b0596339119de98f",
+        "143539f7335441ce0b0ef8ba89dc641f2d67b5d915fa4fe35c303a2990b7b4b5",
+        "144ee341e3ac635d916d95748d820bb3eb3620b7da59b92f4735c47d3ba684de",
+        "1478d1b386238eb5867356630f3c57bc7e4a9b9d304cc0fbdfb4c7bfa5ba9d67",
+        "166e075ed57af28be72fa15f32507c61bc124fecf23a119c41bf975051bfc351",
+        "16a37d2fed22e69f3cbad6a8d321828f02714c191d193015f62cb36e7a305626",
+        "175cb51dc44da9eb62f3c1619ba1961daa102ca9f9cd24ff6995778f1c17ce6b",
+        "17a86c5608e9a0f680125af1d6f344d52ddc7b03e893e6764fbd99e4f616659b",
+        "189cc1ff79b72154529aedbc0f90286e7a64af3657bb41e88e39cb98c082a467",
+        "1975fd5823a7cbf6920e006183ae958ad4740bbb75bb1ae26c4284ecc942342e",
+        "1ac1ce5ffb67e99ac5968f5b8afb48281ceb0328306a9824d53aab457e8b56df",
+        "1d0794a7d57c8b6ca140606810f44aa70d4a464000f039ff09fe05df7b16115a",
+        "1e693f997afacef1c3395a0c0482c1b4d03e2bb6ad32cc062a373e15e334bf71",
+        "1f9616dc4b32dd396108981979e9513aee1ed19292b28aec35ef90ef92b029cf",
+        "20a5d9c053f3f8598dd5d3ad2f88ff0b8e7818bd621ff4e19d4ff2f3dce4c060",
+        "20e29f21dcd15ac8363648a795d9b53baf46cae690acab5e7163906b7c6cf8fd",
+        "20f1969dd141ee2d45c75de36fe939c26417c1311531fe72392e830305a79511",
+        "217729d333e9728bbc587fb260b4ba87c70676e53f8b9a9ce4ddbf147bd2e50d",
+        "220f73811ce01ee598703383c80df15fa6c69a6fa6b9e09eab80734b78c73529",
+        "236987b25bac7529266c7af32ea019a9b9c097f7a1d95047cec518cf710c759e",
+        "24101c1eac8e4d83fc579e01c8ef0dbfce9d6e35daeb3ef445b94950fbb29e0c",
+        "25d6a7946be64160bd3fa1028b16443506f1a1bc8ce6aad6f09fa00e69d7e25b",
+        "260e9268a64c25dec716af623628a6e57b4c14ea4135534ff309419a2b370b99",
+        "26739c842ff46921bd08bc431293e724a32c32459b5bfe1e99cbf6ccd9184f27",
+        "26c63c05806d937cbf44f4417650d84366bea4f2c6dc238caeb6c79dfa9f618b",
+        "277ade5e2e07438d34541435a558dbbf06a965ed76b130ccc39735eaea7580be",
+        "279bcf6a4f17bfd74e1f968e03b1971d5a1fbc7cf7d6e6b4ec25ef103670b17f",
+        "27e904d5a7247b5118693d2ec7e1b436c7a6af4bb4b69e370029ba76ac685ff0",
+        "2a852bcffb7deb7afbcefd511c6fa2a5539f6d3351d2079e18f086df3a8dded5",
+        "2b96a521c899167085fdaf78f8e4bcb3fbbcc73866182dca8f549caff3ff3c2d",
+        "2e09cf46cde05b1ec107fbc4a6f2450455c1fa5fb16ecee954c53f99463e8ac8",
+        "2e79c0ec33b201a0f988c3269a2f41bbe5411b5133005d2b9b3e55b8743e25e7",
+        "2f7e0f5c0c0a6296d6afc13eea61fd3113b60700b82b8e3186114c1170d5251a",
+        "2f895bdf0ca13fa23c2e7e56d0f16792d189ea4c9b2b01ea3ea7ae4e003a75e1",
+        "30740aaaefd0f238d67dd6a397e6951c9e13b812e079da01eda4113cf1a5ace8",
+        "3160adf4b7b848ebefcfd65cafaf76ca65290623fa1e9b7874a5c46f11e59f71",
+        "3192ff64b4270a2c707b563311d967d39546feefa5e763e113b1f2c387e981d4",
+        "34091e20044e1f4e7755d742ea25eb2c1e81a9ff579c0b5b2048c3af5966da25",
+        "34b1a822b2416d4e244598bd3b7af1eaf1e1f8bc43fcea758121ec3dcea85c51",
+        "35f04ad3077fe04f84aca2e688d6992d8a70f9f20329b012c834ec96caea0208",
+        "360b1f639976ca2e81f50c2245e3e00c69b114aeb831caaca4561ce077251460",
+        "3663b58ff490d274c59ffafe32c508031f09cf635210a7c92d3eeec4bb3de0aa",
+        "36eecf7b8b072667f6803e1803869aa3d0f71658f36630f9aed739c349b32aab",
+        "375035960a0b2295f07bc38a872f1b4c4d96ed59c57e8146a80e36e7d3c1a5f3",
+        "37c7e2b7a067c17e57577939b1c9cd63740fce512f3b3243ebf8d590234ddb2e",
+        "38e8b3d312248ffa6d08e98b921abca102c743db5b265c5d33630c11048fbad1",
+        "397e1281f679c4d9c23a9f0ece0af504059379c12c7d1fad2e9dc03ca70b15d0",
+        "3a81771b43f297244f2fed19c7ecf7c9e28d3691a335f912d739ba03f2301ca9",
+        "3c4c45b99adb3fdaa12515d3ce32f40beb968a9aa002974802bd96bad25d18d4",
+        "3d4572db4a59e9bf72db308a01d200e2f6d7b544a97056ccb12a3f873c1d8871",
+        "3fb6693aefc821d4e7244d7a51af170481e44d9ef5b9d4cca3f96981c9ae8cd7",
+        "40a2c93f8f1f41dc826faba2da67e2b12d1f7952d36eb258612700e8cc0636ca",
+        "41d56f679182c48d43b8d1d540838ed480a42cabbf8b9debb56426b72e6b0bdf",
+        "42009a48e0d3a101ef6a30bd0e94177b277141648b762b1a547643d49e242acd",
+        "42b563f742f0f8d54b408a381047d6fb9584e8647c0b1431eddd82ec22f9eb87",
+        "42ff0766330803607bdb5d8e2f33fcc75cca847c5e6e4f11e3b2fe1fa86c8330",
+        "43c032d50b96b45d710a72963dd0749c661a057606f1cb5038e3e62bf4d0019c",
+        "452367fdc66b7b9927bbe6e39dfe74e7527a3ab293598c9f95a410999a62401f",
+        "45de4a9c4e7ac9bc2eb2270443d7d70f33a8afff1538400020d8a0ce2f7fcf88",
+        "45ee713fadbf860439d6789eb54a26e9ce31645f1e12a34056fb30c9fb13f8b2",
+        "4634a2b8734ede7764348449afa287e06d59dff699bb3c6f12c22029be282f0d",
+        "464dcb33de307a4c21e5345556ce21782f2a8ec4e10f32f1d76fe40f5723882f",
+        "48cd737d16731c2eeac11f3850af4913db8a90a6bceebb016da8ff625ccfe54e",
+        "4a6c6cf3a9774e1161bc4de37d5ee85c8df80e7777942ae940fe488c204784bd",
+        "4a8e90e3e86115b658d6a209ee31a4a5542c661a67de628682bfadd5edcaf945",
+        "4b083c649fa532ffeb75b19b9d3796c8a8578c390e092a87d5bbb2450c6ea8fa",
+        "4b78b74436de643e0e3eccac0f462db379ddd0981a86a5d0f1e17501cb49778e",
+        "4ba5f10ee6f8d082914cbd1302cabe98bc7c46e575d1dd4bb59c4765f94f7b24",
+        "4bb68b13a224ab17a232997ba69308fca755d3b4d95e8f49325bdccaff14208c",
+        "4dcb4f874e85ef65edbd093d867416de48456b402aacaef02b0a2745526c3ba0",
+        "4efde7073076495b4dce9846c76de7269c90dfa28c4a79ca1ff05077c01f90a6",
+        "4f75700d683a8de23ab7e54f33fc557ee22f56203b1413e36d902ce8e0e46978",
+        "4f8a75e82d91de33edd9e8e97ee436e7772ffa814a214f1d8e374b9ca359d527",
+        "4fcaeab6d3a8fa72bd18c8e86cf187bb02d3c21b2515450f18affb4ae491c476",
+        "502b41baf649da057f393c80112a955a906f7236e28bd3653548e0d0b39572bb",
+        "511ca4eca439a8907b1f541dabb9effc4f7c3543495f36e26b9b24870b0261dc",
+        "5291b7c246e0ac4aff9e2b7a2338aa268f62dd106b451d7064815f656e13feae",
+        "534f678025fe4640a4153676467027b94197d0337f917440c35ab407f9aad7fd",
+        "53b0e578510d09b47b5c677bb8b371c58ffdfadfd7d4e88716d05daacf5b1693",
+        "54d07562487e109106c276eab138c78b2a2e4edb0ed89d614aa73b17138bd7ff",
+        "55a9fb97507027c06e6cecd750cdb81ba4982001e445a45af994d4edc40f0e05",
+        "56b06354a5787817b3e5692f2eb19da013e20c9b9966d7acad43446cc2e4999e",
+        "59c14b2e02046154dc55c2da24bd9c6a5b207e38bf39fd174b486b39011c08b7",
+        "5a50da75ffd2707fd8ee0334b9c8a8acde855f3172993b88136cd5894aaa9491",
+        "5a620320f14206aa285a241657c599261cd8d5f917dec15a61ff3881921bbe98",
+        "5aabe5eb7b24ed3b3b79bc823dc2cd1295bae6cd0b9f2c662f41f71482439caf",
+        "5b6f861b9cdb3b0577a3af0ff9672a43a21d61039ecb7c362357e5b75347b79e",
+        "5cb8ea218af4758ab99cf877ee48ee1c200331121fda85f5f2eb2f98fc643796",
+        "5e4e6b9234f7b6f75479b512570fcbb838902f3cb4dca8ff86bada503ac8dbf0",
+        "5e4f06396bec35a96861251f238c603c2e5696654ddc9c67a845abcf2cfcb368",
+        "5fb66d9d593b71200da63febdfd1750b30642f804a5f8c9b7b2dc3f82eb7dbaa",
+        "636e2ea51b75d8f1f9976225f306e1a9f25a474786628438c76e8eeab431c214",
+        "64da5e3bbea694bc246a40178edaa8c2eaabb973453c254133f620f8a9be45c8",
+        "66e08cf24d636345b70ed11580eaaa432161e623cfeb95417c4d5e456437b005",
+        "67280dad5eec7da02c9d3f7297cf6ebc263024edb1d79aeafef04993efd1e6f4",
+        "6751c08fe8583ae246d54dcac6251d714030c8f957521f737d9f60273a082fab",
+        "67a80e11c210f37dc6d5e92f5fe2f40657b3592a879377ca1577d7230111aa9d",
+        "688d6d125903bdefb62a9d6af2f787a9133f29c8d02984bc91c001e57a370b3c",
+        "689ed7734a7e782a82ffc7cf0c47dca671bf51b1a443d19f490c956992b839f8",
+        "6b9ac62b5ffdf168ceccc192f1900e0b9dd16c056e956ac69a4d84bae5a4e437",
+        "6c3f8beb93d1dddfd11030e67452fc0357e29c1a66807f5a9dbf83200a43d8f3",
+        "6c48e0d973c11f199331db09863b07dd86b1a57d33d181f473e321f558f8829e",
+        "6c89fc8dcd5bddcf135708a018488fe876874d1866315911a9339bb77bb7e70e",
+        "6ced25a4a5410d9d3014e6030e756d8fe5e87c798f72fa02be9b8fa63db941aa",
+        "6d8e98c83b1252876c6c1a033ddd07f4af46429d391d643b384421be3a045e4f",
+        "6e165f0bde4457452dbc28e26c20493e020726800f1fe72a4e0477ee35cf0a56",
+        "6e7ad945cacad8c87224da051f0db04ce4b5532c5246f63c36937d358d71dbb3",
+        "6eae6d1598c89a0850e814d63b3c861757963291ebebe5cb5f80926c4ca123a5",
+        "7002950cb0a19cf43d475becde82389156d554fc9bbcfc3c48e5fce2431c32cf",
+        "72360b57439ff9b96733d8c24eca604e54298f8f99b5c94c7034ddac96c01705",
+        "7377dfd6472de116bcf7ec91f3ec5570970a15d02860e7521770ce79cdaf7320",
+        "745eaf13023d9ee8e329beda63af8e7ea0e1274b34137bcc4eac806f8b90dfa2",
+        "7595d2076ba0f04ccd8af6a8a88077bf73fbd181c731ca350c180232b83c94d9",
+        "75fd552235933095a11853c8317ea167ad79c49b5b5dcc02e086cab83ffb9536",
+        "764423f48426d88768d500f00975568fa38dd505cf1eea6ffc4b4ca3a7b0e8c0",
+        "768a7853f70265e951424961bebca3e10fd7f173f1b67cb2036909b7d568a4ab",
+        "774e5bb1d2a946883ce5fc82fd2d7b23fb54fcf104f5530e27948688306c32d3",
+        "78aa33a8a103a18ab3df20d39bca0319c1d9647dffec93fd8b9a139a62732d6a",
+        "797055e964f836c09b48980000699e125f80d33a2b3c8dd6f1d5a97aacae695e",
+        "7989dfc26eb0b3a52aef456ed69bf145666e4046dee39b39a089ccb1984b284d",
+        "7a3fa35d4c709b167606301947ebecdfef4f276632073d237dd99891847b08c9",
+        "7aa0d64d49ae2e7b3c0ce6e804966f5f060a7a069899e7cb7ae6912ec3f165ee",
+        "7ae541210b9d077f2f4a3b47dd676b204901ad9d7e4844ad777d7f0cced75f8d",
+        "7aeb325fac3f64e5d426d8f82ade399accad96685ea3aff4ce4742caed1bcbc5",
+        "7b11d52c65e9b2f9eb979bdff02b3d21047bef4c4bf1f1e9f03499fe6d4af3ba",
+        "7b45a556295d69a82d5e41d1d8d8d3d95d190c4138b3bd8d4f08f59a03b887b8",
+        "7b7a2bcd13c61dbc2fa8fb76c6948b64bb05db9512414f63c749c3a6b59b993f",
+        "7c4c34d01af9cab7eb5bafad6a023a173fe8d78ab71a9e8e99a5c7b1b9c5ca9c",
+        "7c5fdc1bf6a4220fc28896de9288089373f244da1104013508d85302bc0c8a13",
+        "7d50b9a5a6ae4c3dec4eca5b002a42dbf7fce237a8320be0a2692543b2bf83b3",
+        "7d78d80c7198c9d777346304f43d5a6b36e2e00267d8a3dba0d0cf0605f6b892",
+        "7dbde5515661528dd0913be98fc316fa09ad1111f951b36fb8d207bb6803af50",
+        "7e0a3d8fce97f5c14bd0a288d23a86afcab77958dd473d396d68e41563cab0de",
+        "81053f18092299abbbba440112b7b5ee9bf5a3e635b7fbe6a821e8be6d25c879",
+        "8507ed25da0ae73b4baa87bc4e487e2fbf0523f777c6c114bb92c16a7a165539",
+        "86ca6fa032a1d77eb3c9ed6903cd22cec46c39801cce5284b164f51750a3e8b4",
+        "87b71b6ee5ce4097cff4747746ff1d89ca33771c05d5c2d7295594de84360ec4",
+        "89b3c931263722592113d2151946a84a74db61677fc22a8d9a4fec46edfc5e01",
+        "8a8b06c8a7cb54169843ed735f37603fc62fe5fced9c4d98b9fa2f802e1f504e",
+        "8afad1eafdaf2b916acc5b32f40d076cd93d5b6bb56f12c43d70d1301d16f1be",
+        "8c29296b75d89a81aeb3094e410d629bee6d84a1571be06d3dee3c81b618f63e",
+        "8c40ef4bb8cce2fd4c0376529b95c09ffe76f05b7654ae1a04c9c915266d5aa9",
+        "8d49b37258e8924cfc7e5ccf0ba8c2b2a524092d4beabfab50413a0fa91193e7",
+        "8d64026f16b411fd85c889cc26e77b191e79f7a6eaf2c945ac0262b9e88ce8f4",
+        "8e256327cb1fb5296b920b30c47eade54cbd114456eef66b1cd680410f71bbbc",
+        "900d63551de08b135024a92bfa3189a98a093e742b6fa039b5dab1906721e8bd",
+        "9229d44d68070e4ee8db03e1e6f089062b867e04d7852c803ae1e4a7afcc4695",
+        "92867df8b6b689868839bda69f6cc49323a7a02379877aeab0cea7d7838cd5a7",
+        "941ef54ab0422fee2e56f25d2eb2e6bc944f234e68fc16651f91a51dfc1dc34b",
+        "94f48f88f725a1d083bf7bfa28f04070f969146a65507ed9ec3d408580064476",
+        "97a99cc651ea13191fefde659de88263ada1dd58cf5749244edfff22812efecb",
+        "99b901ff5f6bd76172e53050da252fd6e2747f8722d0c282f874dca0177193ae",
+        "9a18a1b83f5a8ae7cf9bf1c9933dae98d3d3ec83f017607699a52096fa5701cd",
+        "9b70cacdad308cd1bf9911f6e7d5a6936ab99fc45f18dd0b3730ba523916f563",
+        "9b744c7a2fba7aff97793449d5dcf59ecbaa73f9b785a94a9cebde01537d2de0",
+        "9bfc8390a9a3740bcca508deb915ceaa25c8083b43ed1bc3fd6b25f4029c01a0",
+        "9d1ad381e5241798d8f7dadcb0a19db6a75f2c0cc3072bd651e0fe537e4b6c59",
+        "9dcf8a49e397802c580d4c84018ca51fd2a5338d9cb6ae4a0c6f0b2a8fe06a1f",
+        "9e0f52575a0fa108925d78af9c2ae652825ffc52d2957765ea83dcc091b95219",
+        "9e3e740b02d8490e5b43f90c628eca2e19d811dcf37a3f607a030fb09ef929c8",
+        "9f4b6d151576ae5601f8e05a409dab24225a3bf08e4e6c2120c8b94ddb5672fe",
+        "9f5071c207b381b203c8e522d8d3bbfeadd3e2e9e232301fe38fdf2a883d807b",
+        "a13f48a388ac7f26024d3622c51c4026521b27bf1cfaf079b0fd385551397801",
+        "a2896fb32f6e3e840135beff5ca0aeb22d41dd7379050f1616cfdeaa2505436a",
+        "a2e08d56ce9fa4f6ae9a5dd58641601c911bff23993cb48751ea21fa256caf57",
+        "a2f94092db43165e2bebf0c2d83616be7f8c5d14b6fce6e35d50c1262ddcbf40",
+        "a57cdac49ddd4f61e0c73964cc9ed06865671a56f5f206b07a96cdbb5356f308",
+        "a60f28a62e91950bc5a34e1b868cf32a82ea900a34351978d31c0b135e394c19",
+        "a6941637c349c8c0e8a89c9acf50ebba5d8a86350c1b6dce960e8b4665992fa2",
+        "aa805089de18db53d9bd0188098b0a05eeaba5dc1c04e8ac4b0e484f97760ce0",
+        "abbd7d618cb5a52b453eda556ff214945dff20ff2536d762e588c78dbbed75ba",
+        "abc5095af0d819b092ba9d788fa52d8a58da78d91181d0df162a4ab442381be4",
+        "ac58aa123586a8644a159b7610757a98829cd8fd43dc2a07de2d1f11cf485f87",
+        "acff03f83870c8316e5fbf729892128bb4999806457d3d63bad177a2b2d904b6",
+        "ad5f0d72b232f50d282bd6e70481d3714b7ac53a032e6ee3e64c047215a436be",
+        "ad61d4f432b8a2abdf5249603efe8ed91df147f454db0d8900a31181d68f4763",
+        "adf539560e2191722285615b7f00aabbed56189ba0ce746fa19cf13f8933a88d",
+        "ae08a879942f029ac73e7d0e66c98857eaced2eb3641afcd3cb6ba56824a36c1",
+        "aeb0e91b53cb3f5c2ec5daad2de4d07c825ef3f6a646f545944038a254c87070",
+        "aed8744d32c608b69dce181a675838a960fe5e49502d6a825fb76098386269f1",
+        "aef716b53845b12fce17d7c123da3a188e483010ada3635a9c740c9415393047",
+        "afbd2665d96510e4df4f05fdbc1792d98e56509cbe2784278329299d1bfb96f3",
+        "b12bda9116eb9553773dfdf7c23571c13da8a402c85f681bd033956b37ca5dd1",
+        "b24f60cca29d42cce850e3efaa09d6184342216ced5ac34228ecfe9fe7c8a2f7",
+        "b347901958e6854dc39368663612c201c225a559e53cbc490771cbb09d2b9c97",
+        "b4df98c4ef6192cbe8979c2dad101039af72ba4bc75a5546f0b665de7489c420",
+        "b53cf8ff794e97f20bd188ab4f3064278f8d7472e15a43c810112e7e56101524",
+        "b5472e9303ab6865fad706958819be7f404afec6125b8cb80670837ee6843112",
+        "b61cea3a4859098f4a0a240511d64dec5c5dcaaa8bdc21d19961e89962017638",
+        "b6aa49cf8c399111a89fba7df86a5d825410484c1949024732ed9a22db1094eb",
+        "b7ac2f62df00ee0cc073567779fba5555d1a0236373edf65210e77ce15feef53",
+        "b8ca416dc5c22f67081762f72955554727b5a99b6c2703f0f75b105010b09903",
+        "b9971e64a89ce3b07b7a8fb7b958a94adb624b13d701803bc6bedd3afe6d8aed",
+        "b9d1312cc62c3f8f8325b0a9f5b51589803d06eeab02f3bf3a1b31683de021f4",
+        "ba9fd0dd3303dc4ec15881c8ad606168b179615da29a8adcb82f6dadf2b8a6cc",
+        "bd7f870a1d09352751f43500cb0602108f29536728b02cd83e2a5838ee9a4eab",
+        "bfdeeacb00660923b3bfbb5e63c06922936762d3b7fe5d492f242b5917281e65",
+        "c0604a0dd25a4020ddae639ef15702cedac0388e43b48d7045bc75cb2bc4d399",
+        "c08653a3276686a4893a804cef38b57a1e3be058eecb7502fc3176ea7c855ea0",
+        "c102df81de5b25b3d1cba727a95b5c66e546293501a1d73bd53307b86cf5cf3d",
+        "c153b1497c093b60a9979e2812f56085c58457a03904fa05dbffccec2c133510",
+        "c16131e1deb20b83cb99127eb9bba407819566db60ad414b4c2c68c9ef51c700",
+        "c18f36e42ad3194d28a458d11f16c190f60a15587be42f402a4075db3a571a6e",
+        "c32660da571be0800b3bd876ed19e7f771eee831a86175bcafbe9ca1aa9effbc",
+        "c34be0811bfc6202d3d9a0b80c9028f22ca8920ff3cf7ffd747693d4fef88aff",
+        "c36521cb5d71158ca14760a619912e97342a2899392c14d08e0624d5e1d2b22f",
+        "c437deedbe630b8cc9e85f6b34536a72b3e489e20dc158907d059aa5beb319ae",
+        "c471c773c8f0c90dc629fd78f1aaa1d5fb601f4eef7c38161e0191c084192f0b",
+        "c5236af370edd000c3d7e0ab429cee6ad82668658355998321fe0dc9f7536456",
+        "c5b26de60992e7f214ad53591cc0fea339affbfc4f1c7571ca0abd22529cb561",
+        "c6543a685ef2ac8923660fd2febeb4d765456614cba675fe57dbd35fc58b9fa9",
+        "c69ace9ca20329d13641e65f56370d1fe375d0041b47661f889ab73ffa9b71e7",
+        "c79a98971472341a58ad6984fafc5d2938c6d1d18b21833a9a1079be90bf1429",
+        "c7cc788b98050845bc227e5b88af0e3ffc07004ca28cfe833885d0fb4e10c4a8",
+        "caea6c75dbccff37902898a066e18c0947df34c3a45559915fef4f1d9d1a791f",
+        "cbb8a05f36e33dfead5e626fe582591e4c404c2f249711c2627bdc944a4d5a7b",
+        "cc717aef3c0f822771dbf368802895c952de7930687e749c34e845f735f7a040",
+        "cd9163204a8602c134be125a2907e7b29ef1dd2ceec8a279b89bb07bd4ee4b3b",
+        "ce824e8ba7c5162e73a586bdb032669572ba55b5b67a0ba21ef58a1212f19cd9",
+        "cf63a306270154e2253b09ca6d6320965fa934ab421c9de32ddc77749749fd7d",
+        "cf7a8907992012e1bd8862867f0404edfb627d78af87fc0320077dc6b74b32d6",
+        "d26c1d516be25fa9582efe1215a8a3de5eacff284a257f0442becfaffbcfbad4",
+        "d2b7b15c38396b0234848143f305cb3d0bbee7a643e2f45eeeef99a2ecd4efb9",
+        "d5a7ba0f8259636f23fd1434ba4036dd8756f52ed2f563042ac24c134b0630e9",
+        "d622c4055d3f801f04d78eb15031474ee4ed7bcacd19b2dc7e3432cc2ec30cab",
+        "d72d2bb6af6311ffe4c4710fcbd092ac1387fc6417006bdac236a5bff153aa8f",
+        "d7591270a33a3a7f7c03ee5b0ebe5801fbf86ad119b7950c26f0ba2e694fb264",
+        "d7c80dec7d5edd1bdeabeb19b5353f1ec055721e0922195386ea7febed701680",
+        "d8201db7b299b94e1b338c2ade6a1313c1b021675920830a658072e21f792ad8",
+        "d95953707cb2dfbfbb5f7b29c277b35b13268e2bfca346f3d5e9303ff32c5d4d",
+        "d9d4ff1e7ce97589ac028062245aec7617e5113b03353663bc5f1659c9e545f6",
+        "d9da02b144b3611308785ee727cf676a90d73922f3d4eb7319d2536050c23f6e",
+        "da4ea80363a589692bdd5655fd383b8f702347677add45e5511b2b58f29f6d13",
+        "dd298f50de6c327d1ff95e8a6faea14182e3b70f6a4affb187307cd0165208b9",
+        "de5259a525e34c4b24d9c5c5b56bd955fa97c788b61ab21bff640bcd84a7f61d",
+        "df0c2e00ee87e69ecbdb6f24f27ad3b41ff3bf1e56e7697435e9efa31abd15a1",
+        "dfac62ccdc6bb30a96af1e076983aba663a7d054b59e79e49987d9fe1bfd5a40",
+        "dfd9aa61e35c74f8678b270bccdb39e8b21ed6c8f0deb5c6ae271eced8f05594",
+        "e09c21393ad9aac3e7503676650c8eb00e4a84576716b9610902fcc556963c4f",
+        "e212f694fab93390a3285a8cf79da06208d45c25e97de339f764372079aa40a9",
+        "e30251655753cbd605091430899e21b40e05c6d0ae421e7650ae9786d41905b2",
+        "e416ca52cb65d1d249fa7a54f5e44f0dd5b2f8a14a2049ceec7c6fda18b71823",
+        "e4ed29da4c7ad6f1975f429a737777a01953c2734ce8f636feaff057ef32a2b0",
+        "e56fc6ee548e8b031fee81cef7d81ff9eafd944da6f98193791b10e67b57b423",
+        "e5db0d36545974dd680c68493479e548ff496e5de85f988ec37e9956361174da",
+        "e61414ac5a1d0ea45a2a130389cc492aa4946d591e85a878739f230e210165f6",
+        "eb24748b85c9ee1fad119d71a20db712e554a600492725f1e4d13629ec439b6e",
+        "eba3159b3870d713eb4fb31f0e26103d2cb6b41e8de84f84f4731fdb1fd05d5c",
+        "ebd2d4952881a28d7bc0d460e4bf4d40c0d030c0d2a723e0df7d90736873f37e",
+        "eca5e2230a887ccb8416736899223e4502392376b35d1c4ada0bad8d04ad6d8c",
+        "ed48c6a81fcbeec38829a443a112a5cbce7f02ef50c6daf87d4d66406b8f44a3",
+        "eda065e59e56064944841c91f1e34797cd4dcd76055e1cfd91b6cb63af5ac213",
+        "edaf90cca634a7dd74b093ec35b8168691b77b7ef739d527b39430ca40724d54",
+        "ee155a4f0b4f8609a64104bbd2ec5a9d3ad884a6de7e08a073ed20d5912d8d64",
+        "f0d6fa8abcf9250225836ece3ae3e423c8a6691431d7acb0b6747018acb04676",
+        "f124358e7097a0041299039f69433ac3f6fc7b4bc58ca54bd304167f03f8ee92",
+        "f1e108525aae7fe47aeb609401fd44e057cb6fce5977322bfd4b285ea17948a0",
+        "f29116bd349e9c6871e49a1b9349b11a5ca4dc29004b11393ecf011dc6f2a601",
+        "f4cca6c2214d549875e02511046ce88226b247deddf90983050a613f5edc49ef",
+        "f6446aa5cecf345412f6e1f552fc20feea42a8dfb47e4134e54700646d105658",
+        "f6527e9908df3879f15d7cda39721950528b1e4a56a1240a6648132c5ba7bc39",
+        "f6ac66ac7f71234f0232edadbaab94046424452efe3759f817beb28816da6459",
+        "f8035793f706837fa2ebac3a1321b6a9fe3ceca68122c3d1f49f531d011bf9ff",
+        "f8a4aec238673ce30fb9765c369a7c4badd471dd14a1d294dd8e5f833699da6a",
+        "fa32ec42c22ee3ace0d9dd8abc4a08e44f995ba7f43f2887f73963af40f0d953",
+        "fa56a245e21aa835b499e89f9fa88aa0c029f61b2ab09eba1882ffb7522fc385",
+        "fa7ad3f5cc6b152f17c3e8ffa67a05bcf4b734fbb375b77c596be44db93b7552",
+        "fb2e62b0291db2cb5876979b1ebb0aeccca98c381168ee7701e9170d4edf6d86",
+        "fc602d3b9c5e0a13d27978146e989f1477d0f5864a0efd13d20400287dfa62b0",
+        "fd2d9f206608501f148bc69e9c03c54bd485fc0b176ac64390ecd2275541f887",
+        "fd853d11f16c33d6f5e1eb493f7a21bf195a16244524956d848ea2f3287d384e",
+        "fdf3c2652daf9649bbb8a6b41ea0527b3cac788223ceb6778fef7e1f338c00ba",
+        "fed7fe0c312184adc10563f1fa5b756bfaa296b32428d76c0cb801e0485abc00",
+        "ff48477712bc1208e3292543e0cab060e884b6ce21dce4d50f37c4d374368903"
+      ],
+      "why": "Catalog oracle (moved from docs/catalog/fixtures.json in phase 2 wave 1, dc125833f): one sha256 per catalog engine, the fingerprint of its output for the fixed catalog input and seed; test_catalog reruns every engine twice and compares the fingerprint byte for byte, so an output change needs a regenerated fixture (catalog_tool) with a new version and a reason, never an edit in place"
+    },
+    {
       "path": "tests/cli/studio/album_export/r6_studio_analyze_composite.cmake",
       "class": "determinism",
-      "count": 6,
+      "count": 11,
       "values": [
+        "0875593e7561f22de9a37036d4aa2baa547f754d5217e0e70e09ba6df6c9a4f3",
         "0aaaffca5c203270f2ab7a577e0639955f0f95874a4892fa3865c7fdef649622",
+        "0ad0c59ec3cf1be09b242f793b1cc29fe5a0e62189e88315aa7a769987df579e",
         "1081e0af65ab37fe3a2941d5c567dbb59ac3afa815170808654b5bde49e2ea9a",
         "28b3db77356863dbf550da33b6331462106aacde39cd7704974e95a898fe2f53",
         "376f3659aeda87fa02772766a17c8ba190a806aa66f0ce73f7907d2a3f4ff591",
+        "555570e8933e01fb6575f737eefea31850b69b723bb46f6a78013abb88669ca0",
+        "ab6860d31a23047e056441f4534cf3f4a0de26250598e5892de7a7d83bbbc06d",
         "ac3b8ae3c96e9c396b7ba9108fe9d0d4afe69ad584204fbc72c22f78e520c9d6",
-        "c3c6fe46b7158aacfb77c5410ea7081be1194f8e76efaadffdf8492bc28028c8"
+        "c3c6fe46b7158aacfb77c5410ea7081be1194f8e76efaadffdf8492bc28028c8",
+        "e98fffbb29e9584d569bab03fab89d53a46d4d0c86a0071b9ed9286e5f33a053"
       ],
       "why": "MG-895: studio analyze report bytes (baseline and --all) and legacy midigenesis analyze output, taken from the build before MG-895; must stay byte-exact without --composite"
+    },
+    {
+      "path": "tests/cli/studio/critique/critique_s5a_check.cpp",
+      "class": "input",
+      "count": 1,
+      "why": "kRequestSha: a planted stand-in (5f repeated) for a sent request body's hash, input of the critique S5a refusal cases, not a pin"
     },
     {
       "path": "tests/cli/studio/lab/fixtures/mg286-report-template.json",
@@ -1352,12 +1753,18 @@
     {
       "path": "tests/cli/studio/toolsafety/census.golden.json",
       "class": "behaviour",
-      "count": 200,
+      "count": 216,
       "property_check": {
         "test": "governance.r6_role_subset_census",
         "what": "rebuilds the census from the compiled-in registries, song tools and role tables and requires it to equal the golden byte for byte"
       },
-      "why": "MG-692 tool contract census: schema_sha256 and description_sha256 fingerprint the input schema and description of every tool an agent can reach, so a change to the tool surface is reviewed; rewritten only by r6_toolsafety_audit_check census --write"
+      "why": "MG-692 tool contract census: schema_sha256 and description_sha256 fingerprint the input schema and description of every tool an agent can reach, so a change to the tool surface is reviewed; rewritten only by r6_toolsafety_audit_check census --write; count 200 to 202 in fix round 1 (PM ruling 2026-12-14): export.lanes is new (MG-3540) and generator.describe changed (MG-1545)"
+    },
+    {
+      "path": "tests/cli/studio_album_links.cmake",
+      "class": "input",
+      "count": 1,
+      "why": "an a9-<64 zeros> album revision token that no album has, input of the album links refusal case, not a pin (as in the album duplicates check)"
     },
     {
       "path": "tests/cmake/r6_export_report_every_path.cmake",
@@ -1367,6 +1774,25 @@
         "e74a98253232debadec62c43a7bf52877571ebbbeac450d791937db04d6e498f"
       ],
       "why": "MG-830: SMF export version 3 bytes of clean_major.mgl seed 1 (pinned from main fed79d96): the export report never changes the MIDI writer"
+    },
+    {
+      "path": "tests/cmake/song_index_test.cmake",
+      "class": "determinism",
+      "count": 2,
+      "values": [
+        "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ],
+      "why": "SHA-256 known-answer vectors (sha256 of 'abc' and of the empty string, FIPS 180-2): the song index hashing must reproduce them byte for byte; they never change"
+    },
+    {
+      "path": "tests/cmake/x1_census.cmake",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "3b1a61af473c1be0c3090b3daa37a0fc33b7ee4049acc3cdb88ad2ff5a124c72"
+      ],
+      "why": "MG-1118 BRIEFS_SHA256: pin of tests/fixtures/x1_census/briefs.json, recomputed by the script before any command runs; a changed brief file needs a new pin with a reason"
     },
     {
       "path": "tests/core/util/file_io_check.cpp",
@@ -1449,7 +1875,7 @@
     {
       "path": "tests/core_standalone/prompt_kit_check.cpp",
       "class": "behaviour",
-      "count": 29,
+      "count": 33,
       "property_check": {
         "test": "core.prompt_kit",
         "what": "every prompt version is reproduced byte for byte and older versions stay available"
@@ -1970,7 +2396,7 @@
     {
       "path": "tests/evidence/entries/e43/real/manifest.json",
       "class": "input",
-      "count": 1,
+      "count": 2,
       "why": "MG-930..934 (research condition 9): real studio output on development songs and plans (E59: `studio snapshot`, `lab control`, `analyze --all --composite --input`, `metrics card --all`; E02 and E29: the commands each step list calls), pinned by each folder's manifest.json; file, note and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence, MG-895 parity), not output pins"
     },
     {
@@ -3253,6 +3679,12 @@
       "why": "MG-1162 planted track document: its rules.sha256 repeats the pinned rules hash of MG-1115 that mg_evidence writes; an input of evidence.reproduce_labels, not an output pin"
     },
     {
+      "path": "tests/evidence/run_preflight/run_preflight.cmake",
+      "class": "input",
+      "count": 5,
+      "why": "run-preflight self-test: the all-zero sha256 values are planted profile inputs (a changed, sealed or outside input and a tuning input) that mg_evidence run-preflight must refuse; test input, not an output pin"
+    },
+    {
       "path": "tests/evidence/runner/expected/dev_d_clean.txt",
       "class": "behaviour",
       "count": 2,
@@ -3627,6 +4059,44 @@
       "why": "MG-1153 (Round 8) token-bound fixtures: the ended-lane table and expected report carry the hashes of synthetic lane logs; test input checked by evidence.r8_token_bound, not an output pin"
     },
     {
+      "path": "tests/export/smf_contract/cases.txt",
+      "class": "determinism",
+      "count": 3,
+      "values": [
+        "3846619841503d9288467b14c5689bdd7b6e47476d72447a4bd0634e7df3e7a1",
+        "f6a96816a62d2a85a57acc920b0445066c6a796192c49b39a6b95f301d21d3ee",
+        "f93f0347eef60860ab6303c5dddf9f0347698b2a70b9e16dda6634680011b7a3"
+      ],
+      "why": "SMF contract clip cases: SHA-256 of the exported clip bytes, recomputed by the SMF contract test; the MIDI writer must keep these bytes (a change adds a new case version)"
+    },
+    {
+      "path": "tests/fixtures/ai_verbs/expected/ask.txt",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "ea57ce5fa6aef094e9d13a0fa6d67dfefc15ebc4f5ab800c33d0917665c5c1d4"
+      ],
+      "why": "MG-3589 expected request text: the BASE line carries the score hash of the synthetic industrial fixture song, recomputed by tests/core/test_ai_verbs.cpp; equal inputs must give equal request bytes"
+    },
+    {
+      "path": "tests/fixtures/ai_verbs/expected/global_change.txt",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "ea57ce5fa6aef094e9d13a0fa6d67dfefc15ebc4f5ab800c33d0917665c5c1d4"
+      ],
+      "why": "MG-3589 expected request text: the BASE line carries the score hash of the synthetic industrial fixture song, recomputed by tests/core/test_ai_verbs.cpp; equal inputs must give equal request bytes"
+    },
+    {
+      "path": "tests/fixtures/ai_verbs/expected/section_edit.txt",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "ea57ce5fa6aef094e9d13a0fa6d67dfefc15ebc4f5ab800c33d0917665c5c1d4"
+      ],
+      "why": "MG-3589 expected request text: the BASE line carries the score hash of the synthetic industrial fixture song, recomputed by tests/core/test_ai_verbs.cpp; equal inputs must give equal request bytes"
+    },
+    {
       "path": "tests/fixtures/catalog_baseline_118.json",
       "class": "determinism",
       "count": 119,
@@ -3754,9 +4224,73 @@
       "why": "the 118 baseline strategies frozen before round 2: fixture output hashes keep their ids and bytes"
     },
     {
+      "path": "tests/fixtures/chart/expected.tsv",
+      "class": "determinism",
+      "count": 2,
+      "values": [
+        "1645fcc9589b661f89e3a34f003edb441382a2a5413dbb6db8c202ff945d01e5",
+        "49add9fdb5703eabe3a19db56b68e61b7c90b8f6144d1bb374cb9e28aa71785e"
+      ],
+      "why": "MG-3570..3574 delivered MIDI SHA-256 of each chart fixture, recomputed by tests/mgl/chart_expand_check.cpp from the expansion; the fixtures must rebuild to the delivered bytes"
+    },
+    {
+      "path": "tests/fixtures/lab/cycles/c01_lead_pop_bands/report.json",
+      "class": "input",
+      "count": 63,
+      "why": "Lab cycle reports (research lab records copied as test fixtures): the sha256 values are provenance of the cycle inputs and outputs they report, inputs of the lab checks, not an output pin of this repository (lead ruling 252: lab pins are input)"
+    },
+    {
+      "path": "tests/fixtures/lab/cycles/c02_bass_common_practice/report.json",
+      "class": "input",
+      "count": 26,
+      "why": "Lab cycle reports (research lab records copied as test fixtures): the sha256 values are provenance of the cycle inputs and outputs they report, inputs of the lab checks, not an output pin of this repository (lead ruling 252: lab pins are input)"
+    },
+    {
+      "path": "tests/fixtures/lab/cycles/c03_drums_electronic/report.json",
+      "class": "input",
+      "count": 40,
+      "why": "Lab cycle reports (research lab records copied as test fixtures): the sha256 values are provenance of the cycle inputs and outputs they report, inputs of the lab checks, not an output pin of this repository (lead ruling 252: lab pins are input)"
+    },
+    {
+      "path": "tests/fixtures/lab/cycles/c04_sequence_stepwise/report.json",
+      "class": "input",
+      "count": 48,
+      "why": "Lab cycle reports (research lab records copied as test fixtures): the sha256 values are provenance of the cycle inputs and outputs they report, inputs of the lab checks, not an output pin of this repository (lead ruling 252: lab pins are input)"
+    },
+    {
+      "path": "tests/fixtures/lab/cycles/c05_arpeggio_register/report.json",
+      "class": "input",
+      "count": 60,
+      "why": "Lab cycle reports (research lab records copied as test fixtures): the sha256 values are provenance of the cycle inputs and outputs they report, inputs of the lab checks, not an output pin of this repository (lead ruling 252: lab pins are input)"
+    },
+    {
+      "path": "tests/fixtures/lab/cycles/c06_lead_leap_band/report.json",
+      "class": "input",
+      "count": 63,
+      "why": "Lab cycle reports (research lab records copied as test fixtures): the sha256 values are provenance of the cycle inputs and outputs they report, inputs of the lab checks, not an output pin of this repository (lead ruling 252: lab pins are input)"
+    },
+    {
+      "path": "tests/fixtures/lab/cycles/c07_bass_interval_band/report.json",
+      "class": "input",
+      "count": 26,
+      "why": "Lab cycle reports (research lab records copied as test fixtures): the sha256 values are provenance of the cycle inputs and outputs they report, inputs of the lab checks, not an output pin of this repository (lead ruling 252: lab pins are input)"
+    },
+    {
+      "path": "tests/fixtures/lab/cycles/c08_drums_syncopation_band/report.json",
+      "class": "input",
+      "count": 40,
+      "why": "Lab cycle reports (research lab records copied as test fixtures): the sha256 values are provenance of the cycle inputs and outputs they report, inputs of the lab checks, not an output pin of this repository (lead ruling 252: lab pins are input)"
+    },
+    {
+      "path": "tests/fixtures/lab/promoted.json",
+      "class": "input",
+      "count": 5,
+      "why": "Lab promotion record (research lab record copied as a fixture): sha256 values are provenance of the promoted entries, inputs of the lab checks, not an output pin (lead ruling 252: lab pins are input)"
+    },
+    {
       "path": "tests/fixtures/mcp/interop/tools.catalog.txt",
       "class": "behaviour",
-      "count": 83,
+      "count": 89,
       "property_check": {
         "test": "mcp.stdio_modern",
         "what": "protocol shape (ids, jsonrpc, one of result/error, line count, stderr) and the shared tool catalogue"
@@ -3869,12 +4403,12 @@
       "class": "determinism",
       "count": 6,
       "values": [
+        "158eae704754ffddc741217da4a34c54927a80bffa76a0f475a4077e761c1a47",
         "6126033b3cb00a5933c58e52257fed2f9938fd0799830ad9c3d61d762dcc720a",
         "620d94efd2673ae94cdd780f1a74982a92d3032b49a55931e02e526a4b2c5b1b",
-        "158eae704754ffddc741217da4a34c54927a80bffa76a0f475a4077e761c1a47",
         "8fffeda3dc3738f796659192193f019d4dca2599aad477d14b808e8ef85054cb",
-        "c3a01a86e85b0df32a78b51ebe859a969f5b37b71c3c42078a41a8b0e1c5cf56",
-        "960066c94f02b67ce481faf6940e573bd7851dbf9aa99518391b55df91e9894b"
+        "960066c94f02b67ce481faf6940e573bd7851dbf9aa99518391b55df91e9894b",
+        "c3a01a86e85b0df32a78b51ebe859a969f5b37b71c3c42078a41a8b0e1c5cf56"
       ],
       "why": "MG-1196 research ruling 165 part 2a: sha256 of the S5a system text and of the S5a facts on the dev fixture songs at commit 3190b5597 (core.s5a_reference, core.studio_critique_facts, cli.studio_critique_facts); never change"
     },
@@ -3907,6 +4441,165 @@
       "class": "input",
       "count": 6,
       "why": "planted placeholder output hashes in performance baseline fixtures"
+    },
+    {
+      "path": "tests/fixtures/proof_d/cases/a-01/expected_request.txt",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "ea57ce5fa6aef094e9d13a0fa6d67dfefc15ebc4f5ab800c33d0917665c5c1d4"
+      ],
+      "why": "MG-3592 proof D captured case: the BASE line carries the score hash of the case's synthetic fixture song, recomputed by tests/gui/test_proof_d_cases.cpp; equal inputs must give equal request bytes"
+    },
+    {
+      "path": "tests/fixtures/proof_d/cases/a-02/expected_request.txt",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "ea57ce5fa6aef094e9d13a0fa6d67dfefc15ebc4f5ab800c33d0917665c5c1d4"
+      ],
+      "why": "MG-3592 proof D captured case: the BASE line carries the score hash of the case's synthetic fixture song, recomputed by tests/gui/test_proof_d_cases.cpp; equal inputs must give equal request bytes"
+    },
+    {
+      "path": "tests/fixtures/proof_d/cases/a-04/expected_request.txt",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "ea57ce5fa6aef094e9d13a0fa6d67dfefc15ebc4f5ab800c33d0917665c5c1d4"
+      ],
+      "why": "MG-3592 proof D captured case: the BASE line carries the score hash of the case's synthetic fixture song, recomputed by tests/gui/test_proof_d_cases.cpp; equal inputs must give equal request bytes"
+    },
+    {
+      "path": "tests/fixtures/proof_d/cases/a-05/expected_request.txt",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "ea57ce5fa6aef094e9d13a0fa6d67dfefc15ebc4f5ab800c33d0917665c5c1d4"
+      ],
+      "why": "MG-3592 proof D captured case: the BASE line carries the score hash of the case's synthetic fixture song, recomputed by tests/gui/test_proof_d_cases.cpp; equal inputs must give equal request bytes"
+    },
+    {
+      "path": "tests/fixtures/proof_d/cases/a-06/expected_request.txt",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "ea57ce5fa6aef094e9d13a0fa6d67dfefc15ebc4f5ab800c33d0917665c5c1d4"
+      ],
+      "why": "MG-3592 proof D captured case: the BASE line carries the score hash of the case's synthetic fixture song, recomputed by tests/gui/test_proof_d_cases.cpp; equal inputs must give equal request bytes"
+    },
+    {
+      "path": "tests/fixtures/proof_d/cases/g-01/expected_request.txt",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "ea57ce5fa6aef094e9d13a0fa6d67dfefc15ebc4f5ab800c33d0917665c5c1d4"
+      ],
+      "why": "MG-3592 proof D captured case: the BASE line carries the score hash of the case's synthetic fixture song, recomputed by tests/gui/test_proof_d_cases.cpp; equal inputs must give equal request bytes"
+    },
+    {
+      "path": "tests/fixtures/proof_d/cases/g-02/expected_request.txt",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "ea57ce5fa6aef094e9d13a0fa6d67dfefc15ebc4f5ab800c33d0917665c5c1d4"
+      ],
+      "why": "MG-3592 proof D captured case: the BASE line carries the score hash of the case's synthetic fixture song, recomputed by tests/gui/test_proof_d_cases.cpp; equal inputs must give equal request bytes"
+    },
+    {
+      "path": "tests/fixtures/proof_d/cases/g-04/expected_request.txt",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "ea57ce5fa6aef094e9d13a0fa6d67dfefc15ebc4f5ab800c33d0917665c5c1d4"
+      ],
+      "why": "MG-3592 proof D captured case: the BASE line carries the score hash of the case's synthetic fixture song, recomputed by tests/gui/test_proof_d_cases.cpp; equal inputs must give equal request bytes"
+    },
+    {
+      "path": "tests/fixtures/proof_d/cases/g-05/expected_request.txt",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "ea57ce5fa6aef094e9d13a0fa6d67dfefc15ebc4f5ab800c33d0917665c5c1d4"
+      ],
+      "why": "MG-3592 proof D captured case: the BASE line carries the score hash of the case's synthetic fixture song, recomputed by tests/gui/test_proof_d_cases.cpp; equal inputs must give equal request bytes"
+    },
+    {
+      "path": "tests/fixtures/proof_d/cases/g-06/expected_request.txt",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "ea57ce5fa6aef094e9d13a0fa6d67dfefc15ebc4f5ab800c33d0917665c5c1d4"
+      ],
+      "why": "MG-3592 proof D captured case: the BASE line carries the score hash of the case's synthetic fixture song, recomputed by tests/gui/test_proof_d_cases.cpp; equal inputs must give equal request bytes"
+    },
+    {
+      "path": "tests/fixtures/proof_d/cases/ra-002/expected_request.txt",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "067173ddea995210154e158e3f425c634ced4ec2bbedb0fda485ca172a5b30b2"
+      ],
+      "why": "MG-3592 proof D captured case: the BASE line carries the score hash of the case's synthetic fixture song, recomputed by tests/gui/test_proof_d_cases.cpp; equal inputs must give equal request bytes"
+    },
+    {
+      "path": "tests/fixtures/proof_d/cases/ra-035/expected_request.txt",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "29f395f6fb223b47371366ff0f6c4569bfc32ed9f3a3336d750e98489a8a12bc"
+      ],
+      "why": "MG-3592 proof D captured case: the BASE line carries the score hash of the case's synthetic fixture song, recomputed by tests/gui/test_proof_d_cases.cpp; equal inputs must give equal request bytes"
+    },
+    {
+      "path": "tests/fixtures/proof_d/cases/s-01/expected_request.txt",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "ea57ce5fa6aef094e9d13a0fa6d67dfefc15ebc4f5ab800c33d0917665c5c1d4"
+      ],
+      "why": "MG-3592 proof D captured case: the BASE line carries the score hash of the case's synthetic fixture song, recomputed by tests/gui/test_proof_d_cases.cpp; equal inputs must give equal request bytes"
+    },
+    {
+      "path": "tests/fixtures/proof_d/cases/s-02/expected_request.txt",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "ea57ce5fa6aef094e9d13a0fa6d67dfefc15ebc4f5ab800c33d0917665c5c1d4"
+      ],
+      "why": "MG-3592 proof D captured case: the BASE line carries the score hash of the case's synthetic fixture song, recomputed by tests/gui/test_proof_d_cases.cpp; equal inputs must give equal request bytes"
+    },
+    {
+      "path": "tests/fixtures/proof_d/cases/s-04/expected_request.txt",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "ea57ce5fa6aef094e9d13a0fa6d67dfefc15ebc4f5ab800c33d0917665c5c1d4"
+      ],
+      "why": "MG-3592 proof D captured case: the BASE line carries the score hash of the case's synthetic fixture song, recomputed by tests/gui/test_proof_d_cases.cpp; equal inputs must give equal request bytes"
+    },
+    {
+      "path": "tests/fixtures/proof_d/cases/s-05/expected_request.txt",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "ea57ce5fa6aef094e9d13a0fa6d67dfefc15ebc4f5ab800c33d0917665c5c1d4"
+      ],
+      "why": "MG-3592 proof D captured case: the BASE line carries the score hash of the case's synthetic fixture song, recomputed by tests/gui/test_proof_d_cases.cpp; equal inputs must give equal request bytes"
+    },
+    {
+      "path": "tests/fixtures/proof_d/cases/s-06/expected_request.txt",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "ea57ce5fa6aef094e9d13a0fa6d67dfefc15ebc4f5ab800c33d0917665c5c1d4"
+      ],
+      "why": "MG-3592 proof D captured case: the BASE line carries the score hash of the case's synthetic fixture song, recomputed by tests/gui/test_proof_d_cases.cpp; equal inputs must give equal request bytes"
+    },
+    {
+      "path": "tests/fixtures/proof_d/record/project/provider/claude-cli/calls.jsonl",
+      "class": "input",
+      "count": 23,
+      "why": "MG-3592 proof-d record fixture: planted placeholder request, reply and sent hashes of one Claude Code call record, read by cli.proof_d_record; test input, not an output pin"
     },
     {
       "path": "tests/fixtures/r6/album-reuse/MANIFEST.json",
@@ -4040,6 +4733,12 @@
       "class": "input",
       "count": 1,
       "why": "RP-179 C12-R1: byte-exact copies of the recorded MG-286 real Claude run (plan, MIDI and system prompt hashes are recorded provenance) read by core.budget_estimate_vs_recorded; input data, not output pins"
+    },
+    {
+      "path": "tests/fixtures/r6_corpus_census/x8-results.md",
+      "class": "input",
+      "count": 2,
+      "why": "copy of the research X8 results record: the binary SHA-256 values are provenance of the recorded run, inputs of the corpus census check, not an output pin"
     },
     {
       "path": "tests/fixtures/r6_decompile_overlap/x8/SOURCES.md",
@@ -6071,6 +6770,24 @@
       "why": "MG-1109 scoped request goldens: T_S and T_W are the blanked first-request and repair template bytes of the builder (src/evolution/scoped_request.cpp) and their sha256; evolution.scoped_request rebuilds them from the dev briefs and compares byte for byte, so a change needs regenerated goldens with a reason (scoped_request_test --write), never an edit in place"
     },
     {
+      "path": "tests/fixtures/scoped/T_S.v2.golden",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "a5caea402830f7fb29e041467612bb32ab7a9844cfef075a0648d807a0532527"
+      ],
+      "why": "MG-1109 scoped request goldens, version 2 (evolution.scoped_request reads the .v2 files; v1 files and pins kept): only the system_sha256 of the template changes, because the system turn embeds the MGL model reference, which changed with the MGL language revisions MG-1393..1409, MG-1465, MG-1478 and MG-1519 and the shorter model reference rules of the gate f52ec5600 fix; written by scoped_request_test --write, never an edit in place"
+    },
+    {
+      "path": "tests/fixtures/scoped/T_S.v2.sha256",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "2b964aa403dd7b4a3c67b16325048c0b13493a89bc20b4b5657992a6d4341a41"
+      ],
+      "why": "MG-1109 scoped request goldens, version 2 (evolution.scoped_request reads the .v2 files; v1 files and pins kept): only the system_sha256 of the template changes, because the system turn embeds the MGL model reference, which changed with the MGL language revisions MG-1393..1409, MG-1465, MG-1478 and MG-1519 and the shorter model reference rules of the gate f52ec5600 fix; written by scoped_request_test --write, never an edit in place"
+    },
+    {
       "path": "tests/fixtures/scoped/T_W.golden",
       "class": "determinism",
       "count": 1,
@@ -6087,6 +6804,53 @@
         "309f9ae854b01cf5609b401160c9e6b012df7a2c40fc105ab81c1a0ac969c8e9"
       ],
       "why": "MG-1109 scoped request goldens: T_S and T_W are the blanked first-request and repair template bytes of the builder (src/evolution/scoped_request.cpp) and their sha256; evolution.scoped_request rebuilds them from the dev briefs and compares byte for byte, so a change needs regenerated goldens with a reason (scoped_request_test --write), never an edit in place"
+    },
+    {
+      "path": "tests/fixtures/scoped/T_W.v2.golden",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "a5caea402830f7fb29e041467612bb32ab7a9844cfef075a0648d807a0532527"
+      ],
+      "why": "MG-1109 scoped request goldens, version 2 (evolution.scoped_request reads the .v2 files; v1 files and pins kept): only the system_sha256 of the template changes, because the system turn embeds the MGL model reference, which changed with the MGL language revisions MG-1393..1409, MG-1465, MG-1478 and MG-1519 and the shorter model reference rules of the gate f52ec5600 fix; written by scoped_request_test --write, never an edit in place"
+    },
+    {
+      "path": "tests/fixtures/scoped/T_W.v2.sha256",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "9c884bad127338db045067884cfb48d849297c44b9b854d88486d950f099a83e"
+      ],
+      "why": "MG-1109 scoped request goldens, version 2 (evolution.scoped_request reads the .v2 files; v1 files and pins kept): only the system_sha256 of the template changes, because the system turn embeds the MGL model reference, which changed with the MGL language revisions MG-1393..1409, MG-1465, MG-1478 and MG-1519 and the shorter model reference rules of the gate f52ec5600 fix; written by scoped_request_test --write, never an edit in place"
+    },
+    {
+      "path": "tests/fixtures/style-bands/literature/C13.json",
+      "class": "input",
+      "count": 45,
+      "why": "copies of research's literature records C13, C15 and C16 (docs/lab/paper/evidence/literature at a1369a447): their cache_sha256 values are provenance of the cited sources, inputs of governance.r6_style_band_sources, not an output pin"
+    },
+    {
+      "path": "tests/fixtures/style-bands/literature/C15.json",
+      "class": "input",
+      "count": 56,
+      "why": "copies of research's literature records C13, C15 and C16 (docs/lab/paper/evidence/literature at a1369a447): their cache_sha256 values are provenance of the cited sources, inputs of governance.r6_style_band_sources, not an output pin"
+    },
+    {
+      "path": "tests/fixtures/style-bands/literature/C16.json",
+      "class": "input",
+      "count": 57,
+      "why": "copies of research's literature records C13, C15 and C16 (docs/lab/paper/evidence/literature at a1369a447): their cache_sha256 values are provenance of the cited sources, inputs of governance.r6_style_band_sources, not an output pin"
+    },
+    {
+      "path": "tests/fixtures/style-bands/literature/pins.json",
+      "class": "determinism",
+      "count": 3,
+      "values": [
+        "5b73505aa1dba644ec2a9ba1fdc4ef3765f9966f7a73afdea3c6404f9ba10043",
+        "75c33fc5d2ca88506326c27b7d68d9b3af69c68d899e11dfc89ccd1fa3e1476f",
+        "cf8eb6fae44b197af76605bed904ee449f50416d7212130073a8d818a39b5e98"
+      ],
+      "why": "pins of the three literature record copies (name, commit, sha256), recomputed from the copies by governance.r6_style_band_sources; a new copy adds a new pin"
     },
     {
       "path": "tests/fixtures/workspace/schema/v1_negative.sql",
@@ -6486,6 +7250,12 @@
       "why": "MG-1246 X8 census: SMF bytes of the contour_wave lead (regression.x8_contour_wave_census); a change is a new contour_wave_v(N+1).tsv with a reason"
     },
     {
+      "path": "tests/governance/frozen/frozen-paths.tsv",
+      "class": "input",
+      "count": 8,
+      "why": "Frozen-files guard (governance.frozen_files, research ruling 2026-12-15): the sha256 values record the content of research's frozen T4 records and the validity index at their ruled bytes; they are provenance the guard compares the listed files against, not an output pin of a build, and change only with a research ruling"
+    },
+    {
       "path": "tests/governance/gate_waiver_test.cmake",
       "class": "input",
       "count": 1,
@@ -6506,15 +7276,19 @@
     {
       "path": "tests/governance/r8/resources_digests.cmake",
       "class": "determinism",
-      "count": 18,
+      "count": 23,
       "values": [
         "13e81e20dc747eb31378a55d35ee3432b9fe4eb0f4ac5730293b2e7dcb9a8b53",
+        "1d6783265d65dadd7b7fce42d52947c9a751cbc57b0006ba2ff4f451dc40497d",
+        "215fee4fba0bcdd75dd0ad781e99cca15a6e4e082a12ad7f656171fa12b3b685",
         "2a8415d7621f8716ef0437d65b7100acdc2987e43f3b2b6fe0a2ff0690b5a98e",
         "36b37f3f5d6bccea52753a4b85a8aa7f0d2e36564c2974a20dd590970a34df81",
         "53d48330593c5ee704b4c3b5ca951e022280949a2d23ec28f1dc95bdb0ae1f70",
         "5d7066f11a5ad2ebb1824ff03282547503c0272c47f63e46f67207a8f9d47aa7",
         "6c0a4248de316025df8084aff3812aff299e2b73b7c12d5c89f537818eb1a093",
+        "728471a2c9880b17ece9010edc1ff23fa054a22bea556d231c8958a4f88fd69f",
         "7b5af6da60dcaff995c3f50dfc0f6017ede29f1d03be1f34c7e42d1ba6e77d30",
+        "7c5f3aba729f234f2d410922622dbf28aee59d31deca46466a7cd00045d6a166",
         "9d926eb0fbcc7fffcefd3fb61e0cb27635375df20736a052763b47dd1a8425c7",
         "a555b0ff447e6e167c4b65ef477ca982dd931e3acfc6042a07f3b5ee16e9d9b6",
         "b301da4651f8b0ed0d089343e2fc74ef9ff9d5ee17d3ad9cbbce224a3598f0eb",
@@ -6523,11 +7297,60 @@
         "c55cdbe84e5e6c1773a82d7c2600e06557e1a73865a676a2a0a550d83e3b1f5e",
         "ca974f346cf70c6369c1e6f093fa3061a31d68e76cb787a38429bdec140b4bb5",
         "d6e896b49be766c912fab1e9734ca1b1f374e4ee9156ea706e9c502f7ac01e30",
+        "e593906019dc06e64778d9ee90dd1edf3c6381fbbeaac8cd259fe6344bcfda4f",
         "ede90d197759c9c6995e32bdfa5eef80809591b771a2cb9426a905d736f4edc2",
         "efa64ca91e7b2fcc54050e790f451476198dab36db5c5967cf2e4f6be56966bd",
         "f19bb2349f2da46c1a06197eafd12d21d91ecbe6b5f440e24b252d7a983dc819"
       ],
-      "why": "MG-1018 canonical resources tree: SHA-256 (CRLF folded to LF) of each resource file taken before the move; the moved files under resources/ must keep these bytes, a value never changes in place"
+      "why": "MG-1018 canonical resources tree: SHA-256 (CRLF folded to LF) of each resource file taken before the move; the moved files under resources/ must keep these bytes, a value never changes in place; re-pinned in the first gate-prep fix (PM ruling 2026-12-14): resources/ux/ia-catalogue.json gained MG-3549's Edit > Tuning menu action, the earlier value is kept beside the new one; re-pinned again in fix round 2 (2026-12-14): items of the Tuning, Add a drum row and Set velocity dialogs (MG-3549, MG-1503, MG-1556), earlier values kept; re-pinned for MG-3591: the catalogue gained File > Export MIDI file, earlier values kept; re-pinned again for MG-3591 (gate 2 fix): items of the Export MIDI file save and choices dialogs, earlier values kept; re-pinned for the proof D merge (MG-3588, MG-3589/3590 with MG-3591): the AI verbs and Kept candidates tabs and the Claude Code send preview item (a new-user item, shown at Simple like Consent), earlier values kept"
+    },
+    {
+      "path": "tests/governance/repo_structure/python_exceptions.tsv",
+      "class": "determinism",
+      "count": 40,
+      "values": [
+        "07d34f9a83fc5666bb66bd88ef069c8c3298bf6333f9c9047053393b44766ef4",
+        "09a8c178e0b0c7702888f0576cc67bf7a100c1160afe9a4c6667f3a2bf495a00",
+        "0ab8a268e330393ad56cdca5e1ddaaf85a1cb7c0903a6c4daa636c846778bb4c",
+        "150a23e852a61686c69bcb3b423fa93b74ee8fb5674f987307a685aa3f7ff2c2",
+        "1921f2b57b559d63854d7f68e617bd268b9ce06db04a6cbb1b4b1e45363ddc5a",
+        "1b924fc97b0ed661fa45735186d7a7e13becb7b5b8717274e85e4e3ddf71d095",
+        "1e85a939fd07f9e1cb37c512595c680b088f28ba31cd0ee117d13703a6ff4287",
+        "21b484bda8619e93cc118d5d43d9e97318b4d56244f935ca08bf83b2705df9d8",
+        "21ddfc1b7dd5b500d15764da6ded8a119e61bb098ebf907854c8f5d08b0cf718",
+        "232453de0f0bf7599a993cb171b0dc9a94e15033b0811c85fda07c384f5b2ef0",
+        "55365dd8a7b1392d167f5c78ec2f735af95db91b66040be34bcb1dc4d0343386",
+        "567461eeb2bea27508655972f17281b35c6532e11c971686afc0e4b8dc9eca00",
+        "5e674ad34a13c13ef9fec6050cd4445283e07ae53a533a84b8a5513f33d411f4",
+        "6bf4849f9b6554a1dc0a84dfe0d88aa6cf4c56afbe2ceb2f65788767d4e99f03",
+        "745b7006f833817dc7ee4ff4b602a81b134fb3a21d17978d4b9b2e2693ad0eab",
+        "86a38638f8e48cc1439c9d997a7cc4c84a8833a908a4d8bea309bc34c65e35eb",
+        "909c6c018ea436f074d6c8533731b2952e59044058f12ee61574f922bd2d87d8",
+        "93c662bb6bf2a38ee68a849d3d2e2036e1bf1f81cd97aaeba619f9cb08351b21",
+        "960a8c7b32529329aa955cb0eac0271b16f11003625e7ffef8045263e52acc02",
+        "96b6fa836c74057a1d8ebb14f45c20e69a7473469a8b1e0c324b700cdff21906",
+        "9775001367e374f8ae4e763ee3eee2b78bd3f916f4ce74bfb92c3d2d8c2d8d43",
+        "9bc2875415517622181554befefe66ed3d8ade0c7a02764bcba61606cf38c77c",
+        "a1e5fcec3228113758be7ba99c5590dc282066533ccc76d598b2fe9cad25f471",
+        "a273ea6ba59f3975266ac070bf50a219fa73075e3e2fbc6f020d51f5d5d86482",
+        "a58c07ce00520aa81f98dd31a31ee076efd48988aa97c642ba9a6bdcb98e3837",
+        "a82705d56961bf4935db28bfeb4286256c123ee6703a4b56a869410279a9d39f",
+        "ab3fa57011224d8a84051c781e60af1c5e0b5a5ff5e525155cd2f1a735d16e10",
+        "ac2cefb192460718c12ab2fdb8b74df65b853181865075f365c851fd3299176b",
+        "b873ff66d19aa6cec46194fc44cfe0f2ab668a94a1e8ddfcf95ead9e8d80018a",
+        "b9661eb6f3bcf6d6e39855f2298c98b92f9f7b96793df924777f189ad487a549",
+        "ba1f87411a5c622bcb6307a98034d159d5d28486b42e72cb661befb10f2c4f1c",
+        "bbea64240d5977fa9c7875383dc799e09faece5a079a967f4e96073c512f9f6d",
+        "bcf522bcb307e79685e9d0aa886a452a532c26542044f55f2a642db197d1217e",
+        "bf1b876d9c198cbde19ed9dec408f48e11a54a5085df9e7ab570a703196f8719",
+        "c26c839c06342977170dee1449133e7de8ca677a0733abbde48e60fa60048f84",
+        "ca231d04aac6c5e4bae89b0ef216e0c1bf1361aec24f7553ce8e611d8df5f55f",
+        "dc675edeeb14f91a0e1dd04a9228018bafd1efaf240261038912c5f1128eca19",
+        "e0cae80e4877c80485ef85d75c079415f70dae33e3062ca93d8ef82ae293ebc3",
+        "e34543a27b8981038bdfd20e2aaa505512da7cd558403ec1a2050efdb2061b7d",
+        "e49b9eb1269f97212b838ff5e05b4c8cd02b44edf2fd2c2f579dc31813b407e6"
+      ],
+      "why": "MG-1084 sha256 of the bytes of each historical Python file kept for the record, recomputed by mg_repo_check python-policy; historical files never change in place"
     },
     {
       "path": "tests/harness/selftest/harness_selftest.cpp",
@@ -7997,7 +8820,7 @@
     {
       "path": "tests/r6/autonomy/album_duplicates/r6_album_duplicates.cmake",
       "class": "input",
-      "count": 1,
+      "count": 2,
       "why": "MG-746 unknown album token case: an a9-<64 zeros> revision token that no album has, input of the ws.album.token refusal, not a pin"
     },
     {
@@ -8021,6 +8844,15 @@
         "what": "compares the library table with the contract document table, recomputes the hash and requires a planted renamed or redefined copy to change it"
       },
       "why": "MG-763 kPinnedHash: sha256 of the frozen failure taxonomy table (mg-763/1); a rename or meaning change must fail core.r6_auto_failure_taxonomy, an added code is a version bump with a new pin"
+    },
+    {
+      "path": "tests/r6/corpus/corpus_census_check.cpp",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "d98ac5e87318cb57dbdc282a801761ab4831a0822af3c92c61dda60881d5a355"
+      ],
+      "why": "kX8Sha256: pin of the x8-results.md fixture copy (f84b7340b), recomputed by the corpus census check before it reads the copy"
     },
     {
       "path": "tests/r6/critique/matcher/validation-report.json",
@@ -10497,7 +11329,7 @@
       "path": "tests/r6/metamorphic/relation_declarations_check.cpp",
       "class": "input",
       "count": 1,
-      "why": "MG-1058 (Round 8 F13-d): kE41FrozenTableSha256 is the relation table sha256 the E41 entry froze (the Round 6 metric-relations.md before MG-1058), printed beside the new hash for the E41 deviation note; a recorded provenance value, not an output pin"
+      "why": "MG-1058 (refactor group F13-d): kE41FrozenTableSha256 is the relation table sha256 the E41 entry froze (the metric-relations.md table before MG-1058), printed beside the new hash for the E41 deviation note; a recorded provenance value, not an output pin"
     },
     {
       "path": "tests/r6/metric_cards/results/bad_verdict.json",
@@ -10556,40 +11388,51 @@
     {
       "path": "tests/r6/mgl/versions-v2/manifest.json",
       "class": "determinism",
-      "count": 35,
+      "count": 46,
       "values": [
         "00522b2e2815c56aa535da6aced6aef7201f08b0dfd70e3cc03257f4e64ea054",
         "049ce3f83de8fc3436054c1e6b4b2077bfde8c51e27116a0b509c6edd02bdb10",
         "09d23fab039fb15f1aab6c4ceda8ed0f4e7b7597170c20c00d747a87056bd873",
+        "1c488581444a67d65f2d5ba8543d95732bcd5c9a642bf25a787d6b03fad6eaf9",
         "252c5e46e511b6d883ef66e1d8dde03fb5f8caf57dc55771ddbc7873e16f0a48",
         "278e9f44e7f9f898a6fc702ca04c957842ad23d5e68e1ec1549e98d3e2a47159",
         "295bb1d30f56ae6c4037a3aa2dd3e092d89641b0d8037688ab745c72fe55accd",
         "3164561c189c9e223e874be38ceaf49cbc49ddbad6cc168853ff06bff5fdc313",
         "31a074eafc6a83d78b2493c3feb43ae8c9b281264e214fdf77439fe8d7141d9b",
+        "379b2ed1aa56145a15d1bfb0454dfc47af2463e02d2feb002c547989bb66411b",
         "3cc1fda217c7b4caa060306c94cbc67a04c12409232b6749064aa31bb3edf3a2",
         "3e657d8fd7431d28c1c08a665ce0155fd65cd60346c5bdcfdf18fe9173ae3ee6",
+        "3fb87e37ba0bc89a4889c7687c15163e03a907220a3be81e2129de778e3e67d8",
         "44ad7fb447b99dac4681d292c2258e77690bf6a1f21f73ba9effb9dfb2c0bcd0",
         "496c4898a7977df0fae7fd7770811ebc995d24091ae5f7f533bc7a97110a6f7e",
         "4b6e594503579a39010d7e9b566acfdb9f0c66f7cb8390e29951ef1a0d0f2aed",
         "4d1d8e5ff0d58d772f29839474649ab2ba116be612fc2acad7cb53c96e97189a",
         "4dbd3a18112b4438f3c0d315de193752286c9563af4f1b4ee4e42ceffc6f0891",
+        "51d21f162d0ca83d1e2da7d37c6cc06a700144af88b56a8df404f8bd2f6601f8",
         "548642f2cd600fdd5f21fc03fa4533a24b1633f8e4294621753badff39b45006",
         "5d6dcfb7ea700fb60d6af3f7424bc150e4146a53a5b9454b4d08d44f27739341",
         "64b8eb0405adb9b74d56c6e86992667d6c30a548dc3012564cde7d87555fa91e",
         "71d9a9b919c34bec68ae5a378b224b47c6f9aa42a1c4910a647a4758e073d492",
+        "7936e887d10a260f6a9c9b72f670fa0d2e14588cefe8fd66733f70e0c9dad08b",
         "7d2b64ea795fb87cc578030ca65411a77a01deb4e4c462a735e308eb362d0759",
+        "846d62353bc6ac9260a13072e43d0c00fa9059592d7065d774611d0d77f28b7c",
         "84bda9f423d57abe944cd58cdb4f1a5e768630a2f09f68d17d025002a989d63c",
         "8e1304ff774e8f89b3f223893639e527197270e20520b11cf00f0cb91b38d17a",
+        "9690f1fcc67e491f67f2d6f9dc8340b13936ce6d8c5ed0b2ea2a4e5859d22654",
         "9c301c76335291b4ac708ee0cbe0b5280cedafedc1cad454810c6024e1926d97",
         "a9882a05ec99c4b0daf3ae0838fcf87b65fcda7b6ac788fc195885134735d18d",
+        "a9d74f3378e46a4bcda41afb661d33f9fe15ce667c9471993cd635ad68febc55",
         "aef03c2fe13582b027bda7aa1ddd507fccdd54835c8dcc8a17d9a0ef503c1424",
         "c10f3611e2142c27e361f3c7ccf9d0610d196743c92af2e1f1d2c6d57a845698",
         "c15a79618cb2fedb88d0d67bc09a008204a83963e5b47aaff81aafaea27b0f51",
+        "c566a09577d71a14d8f1e3ae7a99009d01da056ce2e6d788656a08ddd3fdb7d0",
         "cdf7527eb815951dbd3816c8e7ca96b5321e56810a4da71fb7266720768651fe",
         "ce4ba72f8d36e221e3b4a3769f688f1de978b4ec1965eeacec6b2ca64485beb6",
         "d75de02b27555227b79f8603cb2a0ba3d6b982aac94daf02d6b31cdbeb486928",
+        "da9db6b86021387558461953329b352001544b9c21492d118633321c09283c24",
         "df3aae67b6b7b3cc1261b3e37df6c085a0b8b050dad9616ef3692a214f8961ea",
         "e3a35045d87c76d53631f0ad9f27273bdd78a64b84291024213d41cd1f2fceb0",
+        "e4a8303f1d115abc06cfa2c10503b812211231a6989d5d00d0c9b92410b22f27",
         "f3c3f31fbfc723ed72b628e97f50af48f057432f305a09322c9c79b4687e5bd4",
         "f7bf432454791671c78f1a8a291ae8de6ff610db31d71f46fd3124bb42113a42",
         "fe170a3c7319c6bca84c164433fb2fdaf5ecbc0042e03620e2710e0fc4b10053"
@@ -10606,9 +11449,36 @@
       "why": "MG-727: frozen copy of each MGL grammar revision (its table_sha256 as exported at that revision); never edited, a new revision adds a new copy"
     },
     {
+      "path": "tests/r6/mgl/versions/grammar/mgl-1.r2.grammar.json",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "b83d7a80e51572f8785d40a060f257628bfff9afe57e4a34577991a0800bb655"
+      ],
+      "why": "MG-727: frozen copy of each MGL grammar revision (its table_sha256 as exported at that revision); never edited, a new revision adds a new copy"
+    },
+    {
+      "path": "tests/r6/mgl/versions/grammar/mgl-1.r3.grammar.json",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "c7e2954e9db18637ef7c4d93d1d195ddf5b56b6af48774712073d5134be9d31f"
+      ],
+      "why": "MG-727: frozen copy of each MGL grammar revision (its table_sha256 as exported at that revision); never edited, a new revision adds a new copy"
+    },
+    {
+      "path": "tests/r6/mgl/versions/grammar/mgl-1.r4.grammar.json",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "6c27e063697614c1ba6254bdc5dace04f549282d9ea3a850749f6c5e0e3a4571"
+      ],
+      "why": "MG-727: frozen copy of each MGL grammar revision (its table_sha256 as exported at that revision); never edited, a new revision adds a new copy"
+    },
+    {
       "path": "tests/r6/mgl/versions/manifest.json",
       "class": "determinism",
-      "count": 35,
+      "count": 38,
       "values": [
         "00522b2e2815c56aa535da6aced6aef7201f08b0dfd70e3cc03257f4e64ea054",
         "049ce3f83de8fc3436054c1e6b4b2077bfde8c51e27116a0b509c6edd02bdb10",
@@ -10620,10 +11490,12 @@
         "31a074eafc6a83d78b2493c3feb43ae8c9b281264e214fdf77439fe8d7141d9b",
         "3cc1fda217c7b4caa060306c94cbc67a04c12409232b6749064aa31bb3edf3a2",
         "3f25f949a6883c7cdf56741a9eec287867c77c84bb2363db0ed905c995774e4e",
+        "3fb87e37ba0bc89a4889c7687c15163e03a907220a3be81e2129de778e3e67d8",
         "42a60b5714b4f8e9d30e3430bc523c7583cdbc8548d4b8261658bf0f201fc933",
         "44ad7fb447b99dac4681d292c2258e77690bf6a1f21f73ba9effb9dfb2c0bcd0",
         "496c4898a7977df0fae7fd7770811ebc995d24091ae5f7f533bc7a97110a6f7e",
         "4d1d8e5ff0d58d772f29839474649ab2ba116be612fc2acad7cb53c96e97189a",
+        "51d21f162d0ca83d1e2da7d37c6cc06a700144af88b56a8df404f8bd2f6601f8",
         "53572fdcf6f80a19f10b2f714ef113f1f5ad19e5741fc54f5fa6c6a48a79f758",
         "548642f2cd600fdd5f21fc03fa4533a24b1633f8e4294621753badff39b45006",
         "64b8eb0405adb9b74d56c6e86992667d6c30a548dc3012564cde7d87555fa91e",
@@ -10631,6 +11503,7 @@
         "75812207f7363d9172faa1ceeced1d20872f42c246b2a0e64dcd3a1b3a7dbac8",
         "7c76b119016d963278857e8e44d2a9589d38185e85ec2792da0090b60643eb9d",
         "7d2b64ea795fb87cc578030ca65411a77a01deb4e4c462a735e308eb362d0759",
+        "846d62353bc6ac9260a13072e43d0c00fa9059592d7065d774611d0d77f28b7c",
         "8e1304ff774e8f89b3f223893639e527197270e20520b11cf00f0cb91b38d17a",
         "9c301c76335291b4ac708ee0cbe0b5280cedafedc1cad454810c6024e1926d97",
         "a238a6492e5d6ff2571787a7b58593f90eead2e1a790328f7b1fe742e51a72fa",
@@ -10779,6 +11652,15 @@
         "what": "the committed synthetic run folder tests/r6/pipeline/bundle/fixture-run/ is bundled and its content rows and content root equal the golden; two bundles are byte-identical"
       },
       "why": "MG-791: content part (per-file sha256 and content root) of the bundle of a committed synthetic run folder; re-recorded with the test's --write-golden in a commit that states the reason (canonical form or fixture change)"
+    },
+    {
+      "path": "tests/r6/r7/repro_harness.cpp",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "5291a33caf105082dac02b1cc24dc08fd134a3f3464ad32731d7a0bddb6e9a6a"
+      ],
+      "why": "kRulesSha: the pinned MG-1115 rules hash; the harness recomputes sha256 of the rules command output (RT-070) and of the written document"
     },
     {
       "path": "tests/r6/recorded-archives.json",
@@ -16049,10 +16931,12 @@
     {
       "path": "tests/r7/linux_qt/host-pins.txt",
       "class": "determinism",
-      "count": 3,
+      "count": 5,
       "values": [
         "038ba65c8606637c975c1ffa12d6bd3c2e6095a6c0af4444d2f4ed3a31c773a5",
+        "20a402266f5250165ed71f3259588fe6a1e9db120c94d7901c7bc8500241bd9e",
         "64b8eb0405adb9b74d56c6e86992667d6c30a548dc3012564cde7d87555fa91e",
+        "846d62353bc6ac9260a13072e43d0c00fa9059592d7065d774611d0d77f28b7c",
         "a895c674325d8dfb40393e97a24a719b18ec629a1c565b8717caef7d66110c27"
       ],
       "why": "MG-991: Windows standard-output bytes of `midigenesis mgl grammar --json`, `mgl grammar` (EBNF) and `mgl validate` of r6/main/songs/main-01.mgl, recorded from the Windows build before the Linux host branches; must stay byte-exact on Windows (cli.r7_linux_hosts)"
@@ -16447,6 +17331,708 @@
       "why": "MG-856: frozen copy of docs/licenses/dependencies.json used as the SBOM source of the install-without-python fixture (input)"
     },
     {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/arrangement.density_balance.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/arrangement.instrumentation_coverage.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/arrangement.polyphony.md",
+      "class": "input",
+      "count": 12,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/arrangement.register_collisions.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/arrangement.role_separation.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/arrangement.section_contrast.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/development.motif_edit_distance.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/development.novelty_ratio.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/development.repetition_balance.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/development.transformation_diversity.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/expression.articulation_variety.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/expression.dynamic_arc_fit.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/expression.microtiming.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/expression.velocity_arc.md",
+      "class": "input",
+      "count": 12,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/expression.velocity_range.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/expressive.accent_consistency.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/expressive.articulation_ratio.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/expressive.dynamic_range.md",
+      "class": "input",
+      "count": 12,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/expressive.phrase_end_lengthening.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/expressive.tempo_deviation.md",
+      "class": "input",
+      "count": 12,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/expressive.velocity_contour_correlation.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/form.boundary_novelty.md",
+      "class": "input",
+      "count": 12,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/form.motif_recurrence.md",
+      "class": "input",
+      "count": 12,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/form.phrase_length_entropy.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/form.repeated_block_coverage.md",
+      "class": "input",
+      "count": 12,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/form.section_contrast.md",
+      "class": "input",
+      "count": 12,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/form.self_similarity_mean.md",
+      "class": "input",
+      "count": 12,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/groove.accent_agreement.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/groove.complementary_coverage.md",
+      "class": "input",
+      "count": 12,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/groove.kick_bass_alignment.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/groove.onset_collision_density.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/groove.timing_deviation.md",
+      "class": "input",
+      "count": 12,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/harmony.accented_nct_resolution.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/harmony.cadence_coverage.md",
+      "class": "input",
+      "count": 12,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/harmony.cadence_strength.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/harmony.change_rate.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/harmony.chord_tone_duration.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/harmony.chord_tone_ratio.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/harmony.chromaticism.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/harmony.common_tone_retention.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/harmony.dissonance_rate.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/harmony.harmonic_rhythm_regularity.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/harmony.progression_entropy.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/harmony.scale_alignment.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/harmony.voice_leading_smoothness.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/interval.contour_reversal_rate.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/interval.gap_fill.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/interval.leap_ratio.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/interval.longest_repeat.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/interval.mean_abs.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/interval.transition_entropy.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/longform.energy_arc_fit.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/longform.final_resolution.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/longform.form_balance.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/longform.repetition_balance.md",
+      "class": "input",
+      "count": 12,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/longform.tension_resolution.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/longform.transition_smoothness.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/melody.contour_variety.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/melody.interval_entropy.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/melody.leap_recovery.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/melody.motif_recurrence.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/melody.phrase_development.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/melody.pitch_entropy.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/melody.range_usage.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/melody.stepwise_ratio.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/pitch.class_entropy_weighted.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/pitch.class_transition_entropy.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/pitch.range_semitones.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/pitch.register_shift_jsd.md",
+      "class": "input",
+      "count": 12,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/pitch.repeated_ratio.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/pitch.unique_count.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/rhythm.accent_alignment.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/rhythm.density_consistency.md",
+      "class": "input",
+      "count": 12,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/rhythm.diversity.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/rhythm.duration_entropy.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/rhythm.groove_consistency.md",
+      "class": "input",
+      "count": 12,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/rhythm.ioi_median.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/rhythm.lhl_syncopation.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/rhythm.meter_coherence.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/rhythm.metric_accent_alignment.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/rhythm.onset_entropy.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/rhythm.pattern_similarity.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/rhythm.syncopation.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/seam.cadence_at_boundary.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/seam.closing_long_note.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/seam.closing_tonic.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/seam.density_step.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/seam.harmonic_continuity.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/seam.pitch_jump.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/song.energy_curve_fit.md",
+      "class": "input",
+      "count": 12,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/song.hook_distinctiveness.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/song.melody_chord_tone_time.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/song.melody_fit_section_min.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/song.melody_in_scale_time.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/song.melody_strong_beat_chord_tones.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/song.section_contrast.md",
+      "class": "input",
+      "count": 12,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/tension.centroid_motion.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/tension.key_distance.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/tension.pc_dispersion.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/tension.resolution_lag.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/texture.active_track_variance.md",
+      "class": "input",
+      "count": 12,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/texture.density_arc.md",
+      "class": "input",
+      "count": 12,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/texture.empty_beat_rate.md",
+      "class": "input",
+      "count": 12,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/texture.polyphony_mean.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/texture.polyphony_variance.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/texture.register_occupancy.md",
+      "class": "input",
+      "count": 14,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/texture.sustained_overlap.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/voice.assignment_cost.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/voice.crossing_rate.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/voice.outer_contrary_motion.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/voice.parallel_perfect_rate.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/voice.spacing_wide_rate.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-cards/voice.unresolved_tendency.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/metric-relations.md",
+      "class": "input",
+      "count": 5,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/engineering/rounds/round6/mgl-error-taxonomy.md",
+      "class": "input",
+      "count": 16,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/reference/cli/command-catalog.md",
+      "class": "input",
+      "count": 1,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
+      "path": "tests/resources/generated/reference/mgl/model-reference.md",
+      "class": "input",
+      "count": 1,
+      "why": "generated pages: each hash shown is a copy of a value pinned at its source (schema, relation table, diagnostics registry, recorded results) or a placeholder in an example command; the page is regenerated and checked by its staleness check, not an output pin of its own"
+    },
+    {
       "path": "tests/scripts/test_workspace_schema.cpp",
       "class": "determinism",
       "count": 3,
@@ -16481,6 +18067,24 @@
       "class": "input",
       "count": 1,
       "why": "a zero revision id used as a stale-revision input"
+    },
+    {
+      "path": "tests/unit/test_mutation_recorded_songs.cpp",
+      "class": "determinism",
+      "count": 10,
+      "values": [
+        "0fd91ced620629de148e8f59c4d6236524a76c96eb66808deb3afe93f4ee1177",
+        "127931ce9258c1404f4a396db6cddae3c4bcf7fec35770decebaf6ce313a89f0",
+        "170b7f31740e94fcff1b8ca5170e42822743bad1ac2f922d40b316d002f6138c",
+        "3d692819cf5dc73fcc52aedd9aac35e06bf4f212582cf400612bdfc24030bab2",
+        "47c4a92970582d34f40e47f6d58f286f736c2ebc737fb9de9ea0a776f52e4fc0",
+        "92e138c7dadd20f5d6ebe377ccca16f3244700abdddf66bd720e2df5bb899e5c",
+        "bac6400a586472e15c98fa411d91506ca0c566ae804fe0413fbe21ad830de8fe",
+        "bb6f20b9ef783f7392a18376db0f74ce409442cf1b3936a82f90fd20b9fb64fc",
+        "e256488660cad1f8e20abdcf89bbc708125cea9412e872869c57f25528038366",
+        "e7b44ebf6ae68e00e62446d51fc32ab043880cffb0c4a596c45c0920546ceffa"
+      ],
+      "why": "MG-1507 T015: note hashes of ten mutation operators recorded at c1d3f0447, the code before the operators changed (command in the file header); a change needs a new recording with a reason, never an edit in place"
     },
     {
       "path": "tests/unit/test_project.cpp",

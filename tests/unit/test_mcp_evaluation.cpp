@@ -18,6 +18,7 @@
 #include "midigenesis/analysis/evaluation_view.h"
 #include "midigenesis/analysis/localization.h"
 #include "midigenesis/analysis/ranking.h"
+#include "midigenesis/analysis/playing_report.h"
 #include "midigenesis/mcp/music_tools.h"
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mgl/transaction.h"
@@ -98,6 +99,7 @@ private slots:
     void uncertaintyMatchesSweep();
     void invalidScoreRejected();
     void noAestheticClaim();
+    void laneReferenceByStableId();  // MG-3580
 };
 
 void TestMcpEvaluation::toolsRegistered() {
@@ -198,6 +200,13 @@ void TestMcpEvaluation::metricVectorMatchesLibrary() {
     }
     QCOMPARE(seen, static_cast<std::int64_t>(lib.size()));
     QVERIFY(seen >= 100);
+    // MG-3056: how the parts are played, with the whole evaluation and in its scope, not with a choice of metrics
+    const auto whole = f.call("evaluate.metrics", target(o));
+    QCOMPARE(whole.structured["playing"].dump(), analysis::playingReportToJson(analysis::playingReport(score)).dump());
+    const std::string part = whole.structured["playing"]["tracks"].asArray().at(0)["track"].asString();
+    const auto scoped = f.call("evaluate.metrics", with(target(o), {{"track", Json(part)}, {"from_bar", Json(1)}, {"to_bar", Json(2)}}));
+    QCOMPARE(scoped.structured["playing"]["tracks"].size(), std::size_t{1});
+    QVERIFY(!f.call("evaluate.metrics", with(target(o), {{"family", Json("pitch")}})).structured.contains("playing"));
     // filters and style interpretation
     const std::string id = lib.front().id;
     auto one = f.call("evaluate.metrics", with(target(o), {{"ids", Json(JsonArray{Json(id)})}, {"style", Json(analysis::styleNames().front())}}));
@@ -423,6 +432,45 @@ void TestMcpEvaluation::noAestheticClaim() {
     // the gate on a candidate uses its project's locks as reference
     auto gc = f.call("evaluate.gate", with(target(o), {{"candidate_id", Json(cid)}}));
     QCOMPARE(gc.structured["lock_reference"].asString(), std::string("project"));
+}
+
+// MG-3580: evaluate.metrics and score.notes take a track by name only when one track has it; a shared name is refused with
+// both IDs listed, and "id:<n>" picks one. Written, not run (BUILD-1000).
+void TestMcpEvaluation::laneReferenceByStableId() {
+    mgtest::McpWorkspaceFixture f({{"trio.mgl", kTrio}});
+    const auto o = f.open("trio.mgl");
+    auto& proj = f.ws()->session(o.session)->open.at(o.project);
+    StableId bassId = 0, leadId = 0;
+    for (auto& t : proj.project.score.tracks) {
+        if (t.name == "BASS") bassId = t.id;
+        if (t.name == "LEAD") { t.name = "BASS"; leadId = t.id; }
+    }
+    QVERIFY(bassId != 0 && leadId != 0);
+    proj.revision = mgl::revisionOf(proj.project);
+    const std::string listed = "'BASS' (id " + std::to_string(bassId) + "), 'BASS' (id " + std::to_string(leadId) + ")";
+
+    auto m = f.call("evaluate.metrics", with(target(o), {{"track", Json("BASS")}}));
+    QVERIFY(m.isError);
+    QVERIFY2(m.text.find("mcp.evaluate.ambiguous_track") != std::string::npos, m.text.c_str());
+    QVERIFY2(m.text.find(listed) != std::string::npos, m.text.c_str());
+    auto mId = f.call("evaluate.metrics", with(target(o), {{"track", Json("id:" + std::to_string(leadId))}, {"limit", Json(3)}}));
+    QVERIFY2(!mId.isError, mId.text.c_str());
+    QCOMPARE(mId.structured["scope"]["track"].asString(), std::string("BASS"));
+    QCOMPARE(mId.structured["scope"]["track_index"].asInt(), std::int64_t{2});
+
+    auto n = f.call("score.notes", with(target(o), {{"track", Json("BASS")}}));
+    QVERIFY(n.isError);
+    QVERIFY2(n.text.find("mcp.inspect.ambiguous_track") != std::string::npos, n.text.c_str());
+    auto nId = f.call("score.notes", with(target(o), {{"track", Json("id:" + std::to_string(bassId))}}));
+    QVERIFY2(!nId.isError, nId.text.c_str());
+    std::size_t bassNotes = 0;
+    for (const auto& t : proj.project.score.tracks)
+        if (t.id == bassId) bassNotes = t.notes.size();
+    QCOMPARE(static_cast<std::size_t>(nId.structured["total"].asInt()), bassNotes);
+
+    // unknown references keep the old codes
+    QVERIFY(f.call("evaluate.metrics", with(target(o), {{"track", Json("id:99999")}})).text.find("mcp.evaluate.unknown_track") != std::string::npos);
+    QVERIFY(f.call("score.notes", with(target(o), {{"track", Json("NOBODY")}})).text.find("mcp.inspect.unknown_track") != std::string::npos);
 }
 
 MG_QTEST_MAIN(test_mcp_evaluation, TestMcpEvaluation)

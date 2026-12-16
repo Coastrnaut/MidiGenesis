@@ -1,5 +1,5 @@
 // MG-141: frozen round-1 musical benchmark baseline (Qt-free; links mg_core only).
-//   baseline_tool generate <repo>   write docs/lab/engineering/benchmarks/round1-baseline.json (first time, from the baseline build)
+//   baseline_tool generate <repo>   write tests/regression/benchmarks/round1-baseline.json (first time, from the baseline build)
 //   baseline_tool check <repo>      regenerate restricted to the frozen identifier lists and compare exactly
 // Values are formatted as fixed 6-decimal strings so Debug and Release output is byte-identical.
 #include "mg_test_main.h"
@@ -23,7 +23,7 @@ using namespace mg;
 
 namespace {
 constexpr std::uint64_t kSeeds[] = {2026, 7, 99};
-const char* kRel = "/docs/lab/engineering/benchmarks/round1-baseline.json";
+const char* kRel = "/tests/regression/benchmarks/round1-baseline.json";
 
 std::string fx(double v) {
     char b[64];
@@ -161,13 +161,13 @@ std::vector<std::string> strings(const Json& a) {
     return v;
 }
 
-// MG-1108: a recorded engine version change (docs/lab/engineering/benchmarks/engine-version-changes.json) names each
+// MG-1108: a recorded engine version change (tests/regression/benchmarks/engine-version-changes.json) names each
 // baseline value it moves with its committed (old) and regenerated (new) value; such a value is reported as CHANGED
 // with its change id, not as a difference. Anything else that moves is still a DIFF. The frozen file is never edited.
 struct Recorded { std::string id, oldDump, newDump; };
 std::map<std::string, Recorded> recordedChanges(const std::string& repo) {
     std::map<std::string, Recorded> out;
-    auto t = readText(repo + "/docs/lab/engineering/benchmarks/engine-version-changes.json");
+    auto t = readText(repo + "/tests/regression/benchmarks/engine-version-changes.json");
     if (!t) return out;
     auto j = Json::parse(t.value());
     if (!j) return out;
@@ -203,7 +203,7 @@ MG_TEST_MAIN_ARGS(baseline_tool, int argc, char** argv) {
     if (argc != 3) { std::fprintf(stderr, "usage: baseline_tool generate|check <repo>\n"); return 2; }
     const std::string mode = argv[1], repo = argv[2];
     if (mode == "generate") {
-        auto fixtures = readText(repo + "/docs/catalog/fixtures.json");
+        auto fixtures = readText(repo + "/tests/catalog/fixtures.json");
         if (!fixtures) { std::fprintf(stderr, "cannot read fixtures.json\n"); return 2; }
         auto fj = Json::parse(fixtures.value());
         if (!fj) { std::fprintf(stderr, "bad fixtures.json\n"); return 2; }

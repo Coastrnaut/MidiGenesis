@@ -11,6 +11,8 @@
 #include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/structured.h"
 #include "midigenesis/qt/claude.h"
+#include "midigenesis/workspace/provider_budget.h"
+#include "midigenesis/workspace/store.h"
 
 using namespace mg;
 using namespace mg::ai;
@@ -70,6 +72,8 @@ private slots:
     void bytesAfterMessageStopAreIgnored();
     void budgetChargesFinalCumulativeUsage();
     void budgetChargesWorstCaseForUnfinishedStream();
+    void cutOffStreamKeepsWorstCaseInTheWorkspaceBudget();
+    void errorAfterMessageStartIsChargedAndNotResent();
     void streamedStopReasonsAreNormalized();
 };
 
@@ -246,6 +250,54 @@ void TestStreamingClaude::budgetChargesWorstCaseForUnfinishedStream() {
     QVERIFY(a.sent);
     QVERIFY(!a.usageReported);
     QCOMPARE(a.chargedOutput, std::int64_t(64));  // the request's output limit
+}
+
+// MG-1134 FR-026: from the cut-off stream to the workspace budget: sent, usage not reported, worst case booked.
+void TestStreamingClaude::cutOffStreamKeepsWorstCaseInTheWorkspaceBudget() {
+    MockHttpServer srv;
+    srv.chunks = {start(), blockStart() + delta("cut off")};  // then the server closes
+    srv.chunkIntervalMs = 5;
+    ClaudeMessagesProvider p(cfgFor(srv));
+    ws::MemoryWorkspaceStore store;
+    ws::ProviderBudgetLedger ledger(store);
+    QVERIFY(ledger.openSession("cut-off", {}).ok());
+    ws::DirectBudgetPort port(store);
+    PriceTable prices;
+    QVERIFY(prices.set(ModelPrice{"test-model", 3.0, 15.0, std::nullopt, std::nullopt, "USD"}).ok());
+    ws::PersistentBudgetProvider b(p, port, ws::BudgetBinding{"cut-off", "melody", "prof_test", "test-model"}, prices);
+    const auto r = b.send(req());
+    QVERIFY(!r.ok && !r.usage.reported);
+    QCOMPARE(r.failure.kind, FailureKind::MalformedResponse);
+    QCOMPARE(r.failure.code, std::string("stream.incomplete"));
+    QCOMPARE(srv.requests.size(), qsizetype(1));
+    const auto rows = ledger.attempts("cut-off");
+    QVERIFY(rows.ok() && rows->size() == 1);
+    QVERIFY(rows->front().state == ws::AttemptState::FailedSent && !rows->front().usageKnown);
+    const auto used = ledger.usage("cut-off");
+    QVERIFY(used.ok() && rows->front().reservedCostMicros);
+    QCOMPARE(used->outputTokens, std::int64_t(64));
+    QCOMPARE(used->knownCostMicros, *rows->front().reservedCostMicros);
+    QVERIFY(!b.unsettledAttempt());
+}
+
+// MG-1134 FR-026: an error event after message_start, also one that names an invalid request, is charged at the worst
+// case and the request is not sent again.
+void TestStreamingClaude::errorAfterMessageStartIsChargedAndNotResent() {
+    for (const QByteArray type : {"invalid_request_error", "rate_limit_error", "billing_error", "overloaded_error"}) {
+        MockHttpServer srv;
+        srv.chunks = {start() + blockStart() + delta("Hel"),
+                      ev("error", R"({"type":"error","error":{"type":")" + type + R"(","message":"planted"}})")};
+        srv.chunkIntervalMs = 5;
+        ClaudeMessagesProvider p(cfgFor(srv));
+        BudgetedProvider b(p, {}, {});
+        const auto r = b.send(req());
+        QVERIFY(!r.ok && !r.usage.reported);
+        QCOMPARE(srv.requests.size(), qsizetype(1));
+        QCOMPARE(b.ledger().totals().attempts, 1);
+        const auto& a = b.ledger().attempts().front();
+        QVERIFY2(a.sent, type.constData());
+        QCOMPARE(a.chargedOutput, std::int64_t(64));  // the request's output limit
+    }
 }
 
 // MG-177/178 normalization applies to streamed results: a context-window stop and an empty max_tokens answer

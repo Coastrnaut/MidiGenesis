@@ -1,12 +1,12 @@
 // performance-gate (CTest perf.performance_gate_checker, perf.performance_gate_record, perf.performance_gate_rerun_record;
 // the MG-551 benchmark runner calls `run` and `check`): the MG-551 performance gate, ported from
-// scripts/performance_gate.py with the same rules, order, messages and output bytes (MG-852, R6-276).
+// scripts/performance_gate.py with the same rules, order, messages and output bytes (MG-852).
 //   mg_repo_check performance-gate run RUN_DIR [--manifest M] [--contaminated REPORT=REASON ...]
 //       extract every manifest metric from the reports in RUN_DIR, write RUN_DIR/gate.json and RUN_DIR/gate.md
 //   mg_repo_check performance-gate check GATE_JSON [--manifest M]
 //       validate a gate summary (host metadata, every manifest metric present, target claims carry values)
 //   mg_repo_check performance-gate --selftest FIXTURE_DIR [--manifest M]
-// The default manifest is <root>/docs/lab/engineering/rounds/round3/performance/gate-manifest.json.
+// The default manifest is <root>/tools/repo_check/data/performance/gate-manifest.json.
 // Exit codes: 0 ok, 1 violations/regressions (check: violations only), 2 unreadable input.
 // Regression rule: time p95 regresses when value > baseline x 1.5 + 5 ms; memory when value > baseline x 1.25 + 16 MiB.
 // A comparison on a different CPU or memory size is labelled "different host" and never counted as a regression; a run
@@ -28,7 +28,7 @@ constexpr const char* kSchema = "mg.performance.gate.v1";
 constexpr double kMiB = 1024.0 * 1024.0;
 
 fs::path defaultManifest(const Context& ctx) {
-    return ctx.root / "docs" / "lab" / "engineering" / "rounds" / "round3" / "performance" / "gate-manifest.json";
+    return ctx.root / "tools" / "repo_check" / "data" / "performance" / "gate-manifest.json";
 }
 
 // f"{t:g}"

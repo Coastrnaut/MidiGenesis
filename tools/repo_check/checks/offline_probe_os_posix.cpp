@@ -1,4 +1,4 @@
-// POSIX (Linux) platform layer of `mg_repo_check offline-probe` (MG-988, R7 L2); see offline_probe_os.h. CMake builds
+// POSIX (Linux) platform layer of `mg_repo_check offline-probe` (MG-988); see offline_probe_os.h. CMake builds
 // this file instead of offline_probe_os_windows.cpp off Windows. The connection rows come from /proc/net/tcp, tcp6, udp
 // and udp6 (address and port fields in the kernel's hex layout, the socket inode mapped to its owning process through
 // the socket:[inode] links under /proc/<pid>/fd); the process tree comes from the parent field of /proc/<pid>/stat

@@ -29,6 +29,8 @@ constexpr const char* kBase = "needs a base composition (locks or another time m
 constexpr const char* kTx = "needs a workspace project to apply the transaction against; the census only loads transaction JSON";
 constexpr const char* kMidi = "needs a crafted MIDI file with that content; the census decompiles only malformed bytes";
 constexpr const char* kValue = "internal value-parse result; every caller wraps it in a stage code (bad_beat, bad_duration, bad_pitch, schema.*)";
+constexpr const char* kImport = "raised while reading ABC text or a JSON note list (MG-1600), which the census does not seed; note_import_check covers it";
+constexpr const char* kClone = "raised by the clone-a-theme-for-one-cell call (MG-3577), not by plan input; protect_writes_check covers it";
 constexpr const char* kSchemaAuthor = "raised only for a malformed schema; the published MGL JSON Schema has none";
 
 // clang-format off
@@ -54,11 +56,17 @@ const Row kRows[] = {
     {"mgl.arr.too_many_tracks", 'w', 'a', "", ""},
     {"mgl.arr.unknown_instrument", 'e', 'a', "", ""},
     {"mgl.beat", 'e', 'n', "invalid beat '{x}' (expected a positive N or N/D, beat 1 = downbeat)", kValue},
+    {"mgl.clone.not_used", 'e', 'n', "track '{x}' does not play theme '{x}' in section '{x}'; nothing was changed", kClone},
+    {"mgl.clone.unknown_section", 'e', 'n', "the plan has no section '{x}'", kClone},
+    {"mgl.clone.unknown_theme", 'e', 'n', "the plan has no theme '{x}'", kClone},
+    {"mgl.clone.unknown_track", 'e', 'n', "the plan has no track '{x}'", kClone},
+    {"mgl.clone.via_phrase", 'e', 'n', "track '{x}' plays theme '{x}' in section '{x}' through phrase '{x}'; give that cell its own phrase first. Nothing was changed", kClone},
     {"mgl.compile.clipped", 'w', 's', "{n} engine notes outside their section were dropped or shortened to the section end",
      "defensive: the engine registry already confines engine output to the requested bars (MG-051), so no shipped engine reaches it"},
     {"mgl.compile.density_strong_beats", 'n', 'a', "", ""},
     {"mgl.compile.development_fold", 'w', 'n', "theme {x} statement {n}: DEVELOPMENT {x} folded {n} pitch(es) by octaves into 0..127",
      "only with CompileOptions::developmentFoldDiagnostics (MG-1071); the census compiles with the default options"},
+    {"mgl.compile.drum_map", 'w', 'a', "", ""},
     {"mgl.compile.empty_track", 'n', 'a', "", ""},
     {"mgl.compile.engine_failed", 'e', 's', "engine {x} failed for track {x} in section {x}: [{code}] {message}",
      "needs an engine that fails at run time; no shipped engine fails on a validated plan"},
@@ -68,6 +76,7 @@ const Row kRows[] = {
     {"mgl.compile.locked_chord", 'e', 's', "{lock message}", kBase},
     {"mgl.compile.locked_section", 'e', 's', "locked section '{x}' (score bar {x}, {x} bars) ...", kBase},
     {"mgl.compile.locked_track", 'e', 's', "track '{x}' of the base composition is locked or holds locked notes but the plan has no such track", kBase},
+    {"mgl.compile.max_leap", 'w', 'a', "", ""},
     {"mgl.compile.no_effect", 'w', 's', "a statement has no effect", "dead: named in the MG-724 grammar table only; no code in src/mgl emits it"},
     {"mgl.compile.no_sections", 'n', 'a', "", ""},
     {"mgl.compile.pickup_empty", 'w', 'a', "", ""},
@@ -76,6 +85,8 @@ const Row kRows[] = {
     {"mgl.compile.timeline_mismatch", 'e', 's', "the plan's PPQ, tempo or meter map differs from the base composition's time map", kBase},
     {"mgl.compile.too_large", 'e', 's', "the plan would produce more than {n} notes", kLimit},
     {"mgl.compile.unrealized", 'n', 'n', "", ""},
+    {"mgl.compile.upbeat_silent", 'w', 'a', "", ""},
+    {"mgl.compile.voicing_heard", 'n', 'n', "", ""},
     {"mgl.decompile.chord", 'w', 's', "{n} chord(s) could not be placed as per-bar harmony; the harmony was dropped", kMidi},
     {"mgl.decompile.chord_split", 'n', 's', "{n} chord(s) spanning bar lines were split per bar", kMidi},
     {"mgl.decompile.duplicate_control", 'w', 's', "{n} duplicate controller or pitch-bend event(s) at the same tick were dropped", kMidi},
@@ -88,7 +99,9 @@ const Row kRows[] = {
     {"mgl.decompile.motif", 'n', 's', "{n} motif definition(s) or motif tag(s) are not carried by the plan", kMidi},
     {"mgl.decompile.mute_solo", 'n', 's', "{n} mute/solo flag(s) are not carried by the plan", kMidi},
     {"mgl.decompile.overlap", 'n', 's', "{n} same-pitch overlapping note(s) were moved to overflow lane track(s)", kMidi},
-    {"mgl.decompile.pressure", 'w', 's', "{n} channel or polyphonic pressure event(s) are not expressible in MGL and were dropped", kMidi},
+    {"mgl.decompile.plan_not_used", 'n', 's', "the project's own plan no longer gives this song; the plan below holds the exact notes instead",
+     "mgl.decompile.plan_level_roundtrip covers it: it needs a project with an edited song, not a plan text"},
+    {"mgl.decompile.pressure", 'w', 's', "{n} channel or polyphonic pressure event(s) are not carried by the plan and were dropped", kMidi},
     {"mgl.decompile.program_change", 'w', 's', "{n} program change(s) other than the track program at tick 0 were dropped", kMidi},
     {"mgl.decompile.rename", 'n', 's', "{n} name(s) were changed into valid, unique MGL identifiers", kMidi},
     {"mgl.decompile.section_fill", 'n', 's', "{n} filler section(s) were added for gaps, the tail or the whole piece", kMidi},
@@ -109,6 +122,9 @@ const Row kRows[] = {
     {"mgl.harm.too_long", 'e', 'a', "", ""},
     {"mgl.harm.transpose_range", 'e', 'n', "transposition {n} is outside -24..24 semitones", "raised by the harmony transpose API, not by plan input"},
     {"mgl.harm.unknown_roman", 'e', 'a', "", ""},
+    {"mgl.import.abc", 'e', 'a', "line {n}, column {n}: {why}", kImport},
+    {"mgl.import.left_out", 'n', 'n', "{n} {what} left out, first in line {n}", kImport},
+    {"mgl.import.notes", 'e', 'a', "{path}: {why}", kImport},
     {"mgl.jsonschema.additional", 'e', 'n', "", ""},
     {"mgl.jsonschema.const", 'e', 'n', "", ""},
     {"mgl.jsonschema.enum", 'e', 'n', "", ""},
@@ -151,9 +167,11 @@ const Row kRows[] = {
     {"mgl.motif.duplicate_name", 'e', 'a', "", ""},
     {"mgl.motif.factor", 'e', 'a', "", ""},
     {"mgl.motif.fragment_range", 'e', 'a', "", ""},
+    {"mgl.motif.out_of_key", 'w', 'a', "", ""},
     {"mgl.motif.range", 'e', 'a', "", ""},
     {"mgl.motif.too_deep", 'e', 'a', "", ""},
     {"mgl.motif.too_long", 'e', 's', "the plan's themes and phrases resolve to more than {n} items in total", kLimit},
+    {"mgl.motif.upbeat", 'e', 'a', "", ""},
     {"mgl.parse.bad_beat", 'e', 'a', "", ""},
     {"mgl.parse.bad_chord", 'e', 'a', "", ""},
     {"mgl.parse.bad_duration", 'e', 'a', "", ""},
@@ -220,6 +238,7 @@ const Row kRows[] = {
     {"mgl.sem.role_mismatch", 'w', 'a', "", ""},
     {"mgl.sem.unknown_chord", 'e', 'a', "", ""},
     {"mgl.sem.unknown_engine", 'e', 'a', "", ""},
+    {"mgl.sem.unknown_genre", 'e', 'a', "unknown genre '{v}'", "mgl.genre.kept_and_checked covers it; the recorded quality census keeps its sample"},
     {"mgl.sem.unknown_param", 'e', 'a', "", ""},
     {"mgl.sem.unknown_pitch_class", 'e', 's', "unknown key tonic {x}",
      "shadowed: the text parser (mgl.parse.bad_key) and the JSON loader (mgl.schema.pitch) refuse an unknown tonic first"},
@@ -268,6 +287,7 @@ const Row kRows[] = {
     {"mgl.tx.unknown_section", 'e', 's', "the plan has no section '{x}'", kTx},
     {"mgl.tx.unknown_theme", 'e', 's', "the plan has no theme '{x}'", kTx},
     {"mgl.tx.unknown_track", 'e', 's', "the composition has no track '{x}'", kTx},
+    {"mgl.tx.voicing_region", 'n', 'a', "VOICING now shapes the chords of the bars made again in track '{x}'; the rest of the song keeps its old chords", kTx},
 };
 // clang-format on
 
@@ -278,8 +298,8 @@ std::string stageOf(const std::string& code) {
         {"lint.too_many_findings", "limit"}, {"mgl.too_many_diagnostics", "limit"}, {"mgl.preview.", "limit"},
         {"lint.", "lint"}, {"mgl.lex.", "lex"}, {"mgl.parse.", "parse"}, {"mgl.schema.", "schema"},
         {"mgl.jsonschema.", "jsonschema"}, {"mgl.sem.", "semantic"}, {"mgl.time.", "time"}, {"mgl.motif.", "motif"},
-        {"mgl.harm.", "harmony"}, {"mgl.arr.", "arrangement"}, {"mgl.compile.", "compile"}, {"mgl.patch.", "patch"},
-        {"mgl.fmt.", "format"}, {"mgl.migrate.", "migrate"}, {"mgl.decompile.", "decompile"}, {"mgl.tx.", "transaction"},
+        {"mgl.harm.", "harmony"}, {"mgl.clone.", "clone"}, {"mgl.arr.", "arrangement"}, {"mgl.compile.", "compile"}, {"mgl.patch.", "patch"},
+        {"mgl.fmt.", "format"}, {"mgl.migrate.", "migrate"}, {"mgl.decompile.", "decompile"}, {"mgl.import.", "import"}, {"mgl.tx.", "transaction"},
     };
     for (const auto& [p, s] : prefixes)
         if (startsWith(code, p)) return s;
@@ -287,6 +307,8 @@ std::string stageOf(const std::string& code) {
 }
 
 std::string ruleOf(const std::string& code, const std::string& stage) {
+    // Many productions share this code; its recorded example is a HARMONY item (GENRE, MG-1396, only comes first in the table).
+    if (code == "mgl.parse.bad_enum") return "harmony_item";
     for (const auto& p : grammarProductions()) {
         if (std::find(p.codes.begin(), p.codes.end(), code) != p.codes.end()) return p.name;
         if (std::find(p.follow.begin(), p.follow.end(), code) != p.follow.end()) return p.name;
@@ -302,7 +324,7 @@ std::string hintWord(char c) { return c == 'a' ? "always" : c == 'n' ? "never" :
 
 const std::vector<std::string>& diagnosticStages() {
     static const std::vector<std::string> s = {"lex", "parse", "schema", "jsonschema", "semantic", "time", "motif", "harmony", "arrangement",
-                                               "lint", "compile", "patch", "format", "migrate", "decompile", "transaction", "value", "limit"};
+                                               "lint", "compile", "patch", "format", "migrate", "decompile", "import", "transaction", "clone", "value", "limit"};
     return s;
 }
 
@@ -335,7 +357,13 @@ const DiagnosticCodeInfo* findDiagnosticCode(std::string_view code) {
 const std::vector<NonDiagnosticKey>& nonDiagnosticKeys() {
     static const std::vector<NonDiagnosticKey> k = {
         {"mgl.compiler", "composition metadata key written by compile (compiler id)"},
+        {"mgl.genre", "composition metadata key written by compile (stated genre, MG-1396)"},
         {"mgl.seed", "composition metadata key written by compile (seed)"},
+        {"mgl.follow_chords", "composition metadata key written by compile (chord-following switch, MG-1539; only when on)"},
+        {"mgl.drum_feel", "composition metadata key written by compile (drum feel in percent, MG-2072; only when not 0)"},
+        {"mgl.voicing", "composition metadata key written by compile (\"heard\" when a chord follows VOICING, MG-1518; only then)"},
+        {"mgl.low_tuned", "composition metadata key written by compile (id of the low tuning that a track names, MG-3538; only then)"},
+        {"mgl.engine_mode", "composition metadata key written by compile (engine mode, MG-760; only when not default)"},
         {"mgl.source_sha256", "composition metadata key written by compile (canonical source hash)"},
         {"mgl.ablate.bars", "studio mgl ablate plan-rewrite error (MG-918), not a compiler diagnostic"},
         {"mgl.ablate.energy", "studio mgl ablate plan-rewrite error (MG-918), not a compiler diagnostic"},

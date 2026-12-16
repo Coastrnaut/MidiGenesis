@@ -119,7 +119,11 @@ std::vector<std::string> names(const std::vector<ai::ClientTool>& tools) {
     return n;
 }
 // Provider names withheld under statistics_only.
-bool withheld(const std::string& n) { return n == "song_notes" || n == "song_plan" || n == "song_motifs" || n == "song_propose"; }
+// MG-3601: the chart tools that return or need the chart text (every note of a chart song) are withheld too.
+bool withheld(const std::string& n) {
+    return n == "song_notes" || n == "song_plan" || n == "song_motifs" || n == "song_propose" || n == "chart_read" || n == "chart_format_preview" ||
+           n == "chart_from_score" || n == "chart_patch";
+}
 bool has(const std::vector<std::string>& v, const std::string& s) { return std::find(v.begin(), v.end(), s) != v.end(); }
 // The provider name of an MCP-style tool name (dots become underscores).
 std::string providerName(std::string s) {

@@ -1,7 +1,7 @@
 // MG-974 (Round 7 HC): test-only C++ port of tests/r6/holdout/standin.py (MG-776 synthetic stand-in holdout) for the
 // converted holdout tests. Never touches the real sealed set: everything lives in a scratch folder given on the
 // command line (under the build tree). Builds
-//   sealed/  30 briefs, 30 target sidecars and 12 MGL songs, all synthetic, in the R6-245 layout (same bytes as
+//   sealed/  30 briefs, 30 target sidecars and 12 MGL songs, all synthetic, in the plan item 245 layout (same bytes as
 //            standin.py standin_files)
 //   repo/    a planted git root with tests/fixtures/r6/holdout/sealed.sha256 listing the sealed folder in the R6-245
 //            format and, on request, an evidence-build record naming a source commit

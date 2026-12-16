@@ -6,6 +6,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QNetworkProxy>
 #include <QTcpServer>
 #include <QTcpSocket>
 #include <QtTest>
@@ -108,6 +109,8 @@ private slots:
     void structuredOutputAndToolsAreSent();
     void timeoutAboveMaximumRefusedAtSend();
     void remotePolicyRefusalsMakeNoConnection();
+    void loopbackPostNeverUsesAProxy();
+    void transportReportsWhatWasSent();
     void nonChatModelsAreLabeled();
     void reasoningContentIsNeverParsed();
     void truncatedBeforeAnswerIsTyped();
@@ -480,6 +483,71 @@ void TestLocalCompatible::timeoutAboveMaximumRefusedAtSend() {
     QCOMPARE(OpenAiCompatibleProvider(c).send(req()).failure.code, std::string("compatible.timeout_range"));
     QTest::qWait(50);
     QCOMPARE(srv.connections, 0);
+}
+
+// MG-1196: with an application proxy set, a POST to this computer still goes to the server itself. The second half is the
+// control: an approved remote host keeps using the proxy (the stand-in proxy answers 502, so nothing leaves the machine).
+void TestLocalCompatible::loopbackPostNeverUsesAProxy() {
+    MockHttpServer srv;
+    srv.body = kLocalOk;
+    MockHttpServer proxy;
+    proxy.status = 502;
+    proxy.reason = "Bad Gateway";
+    struct ProxyGuard {
+        QNetworkProxy before = QNetworkProxy::applicationProxy();
+        ~ProxyGuard() { QNetworkProxy::setApplicationProxy(before); }
+    } guard;
+    QNetworkProxy::setApplicationProxy(QNetworkProxy(QNetworkProxy::HttpProxy, QStringLiteral("127.0.0.1"), proxy.port()));
+    const auto r = OpenAiCompatibleProvider(localFor(srv)).send(req());
+    QVERIFY2(r.ok, r.failure.message.c_str());
+    QCOMPARE(srv.requests.size(), 1);
+    QCOMPARE(proxy.connections, 0);
+
+    std::atomic<bool> cancel{false};
+    GuardedHttpRequest remote;
+    remote.url = QStringLiteral("https://llm.example.org/v1/chat/completions");
+    remote.network.mode = NetworkMode::ApprovedRemote;
+    remote.network.allowlist = {{QStringLiteral("llm.example.org"), 443, QStringLiteral("test"), false}};
+    remote.resolver = [](const QString&) { return QList<QHostAddress>{QHostAddress(QStringLiteral("93.184.216.34"))}; };
+    remote.timeoutMs = 5000;
+    remote.body = "{}";
+    const auto viaProxy = guardedPostJson(remote, cancel);
+    QVERIFY(viaProxy.decision.allowed);
+    QVERIFY(viaProxy.networkError);
+    QVERIFY(proxy.connections >= 1);
+    QVERIFY(proxy.lastRequest.startsWith("CONNECT llm.example.org:443"));
+}
+
+// MG-1196: the transport says whether the request left the program: yes for an answer of any kind, a redirect included;
+// no for a server that is not running; and a request refused before the transport is not reported at all.
+void TestLocalCompatible::transportReportsWhatWasSent() {
+    MockHttpServer srv;
+    srv.body = kLocalOk;
+    auto c = localFor(srv);
+    QList<QByteArray> bodies;
+    QList<bool> sent;
+    c.onTransport = [&](const QByteArray& body, bool left) {
+        bodies.append(body);
+        sent.append(left);
+    };
+    QVERIFY(OpenAiCompatibleProvider(c).send(req()).ok);
+    QCOMPARE(sent, QList<bool>{true});
+    QCOMPARE(bodies.first(), srv.lastBody());
+    srv.status = 302;
+    srv.reason = "Found";
+    srv.extraHeaders = "Location: http://192.0.2.1/v1/chat/completions\r\n";
+    QCOMPARE(OpenAiCompatibleProvider(c).send(req()).failure.code, std::string("net.redirect"));
+    QCOMPARE(sent, (QList<bool>{true, true}));
+    const RefusingPort closed;
+    QVERIFY(closed.bound());
+    auto down = c;
+    down.baseUrl = QString("http://127.0.0.1:%1/v1").arg(closed.port());
+    QVERIFY(!OpenAiCompatibleProvider(down).send(req()).ok);
+    QCOMPARE(sent, (QList<bool>{true, true, false}));
+    auto elsewhere = c;
+    elsewhere.baseUrl = QStringLiteral("http://192.0.2.1:1234/v1");
+    QCOMPARE(OpenAiCompatibleProvider(elsewhere).send(req()).failure.code, std::string("net.local_only"));
+    QCOMPARE(sent.size(), 3);
 }
 
 void TestLocalCompatible::remotePolicyRefusalsMakeNoConnection() {

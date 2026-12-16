@@ -2,6 +2,9 @@
 #include "midigenesis/workspace/candidate_promotion.h"
 
 #include <algorithm>
+#include <map>
+#include <set>
+#include <string>
 
 namespace mg::ws {
 
@@ -37,13 +40,30 @@ Result<Snapshot> verifyCandidate(WorkspaceService& service, std::string_view can
     return snap;
 }
 
+namespace {
+
+// MG-1240: the candidate with only the notes this merge takes from it, so that tracks and regions left out of the
+// merge are not reported. It has the numbers of the merged song (MG-3559).
+Composition mergedPartOf(const StagedMerge& merge) {
+    const std::set<std::string> applied(merge.applied.begin(), merge.applied.end());
+    Composition out = merge.incoming.score;
+    for (auto& t : out.tracks)
+        std::erase_if(t.notes, [&](const Note& n) { return !applied.count("note:" + std::to_string(n.id)); });
+    return out;
+}
+
+}  // namespace
+
 Result<StagedPromotion> stagePromotion(WorkspaceService& service, std::string_view target, std::string_view candidate,
-                                       std::string_view candidateHash, const MergeScope& scope) {
+                                       std::string_view candidateHash, const MergeScope& scope,
+                                       const PromotionStageOptions& options) {
     auto snap = verifyCandidate(service, candidate, candidateHash);
     if (!snap.ok()) return snap.error();
     auto merge = stageMerge(service, target, snap->revision.id.str(), scope);
     if (!merge.ok()) return merge.error();
     StagedPromotion out{snap->revision.id, snap->revision.envelopeHash, snap->revision.author, std::nullopt, std::move(merge).take()};
+    if (options.checkHarmony)  // MG-1240
+        out.interference = harmonicInterference(out.merge.base.score, out.merge.current.score, mergedPartOf(out.merge));
     if (auto meta = service.revisionMetadata(snap->revision.id.str()); meta.ok()) out.provider = meta->provider;
     return out;
 }

@@ -1,5 +1,5 @@
 #pragma once
-// Byte helpers of the screenshot-inventory check (batch R6-271, MG-847): a std-only SHA-256 (FIPS 180-4) and the tiny
+// Byte helpers of the screenshot-inventory check (MG-847): a std-only SHA-256 (FIPS 180-4) and the tiny
 // RGB PNG writer of its synthetic self-test captures (zlib stream with stored blocks, CRC-32, Adler-32). Standard
 // C++20 only; no subcommand is registered here.
 #include <cstdint>

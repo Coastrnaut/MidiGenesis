@@ -1,4 +1,4 @@
-// The validity card fold (MG-912, Round 7 G2): evidence.py validity write / check / summary-check (MG-807) in C++.
+// The validity card fold (MG-912): evidence.py validity write / check / summary-check (MG-807) in C++.
 // The E41, E43 and E44 results are folded into card-results files under results/validity/, the metric cards are
 // rendered by the shipped studio (`studio metrics card`) and the validity summary is written; check follows the
 // citation chain link by link and compares a fresh rendering byte for byte.

@@ -52,7 +52,7 @@
    "lead"
   ]
  },
- "metricCount": 124,
+ "metricCount": 133,
  "metrics": {
   "arrangement.density_balance": {
    "confidence": 0.5,
@@ -258,11 +258,35 @@
    "unknown": false,
    "value": 0.8385942722543722
   },
+  "form.section_exact_repeat_share": {
+   "confidence": 0.16666666666666666,
+   "explanation": "0 of 1 section transitions play the previous section again",
+   "unknown": false,
+   "value": 0.0
+  },
   "form.self_similarity_mean": {
    "confidence": 0.25,
    "explanation": "mean bar similarity 0.1393 over 28 bar pairs",
    "unknown": false,
    "value": 0.13933082230670216
+  },
+  "form.structureness_long": {
+   "confidence": 0.0,
+   "explanation": "unknown: 8 bars, fewer than 18 needed for the long scale",
+   "unknown": true,
+   "value": 0.0
+  },
+  "form.structureness_mid": {
+   "confidence": 0.0,
+   "explanation": "unknown: 8 bars, fewer than 10 needed for the mid scale",
+   "unknown": true,
+   "value": 0.0
+  },
+  "form.structureness_short": {
+   "confidence": 0.25,
+   "explanation": "fittest segment bars 0..3 repeated 1 time(s) over 8 bars",
+   "unknown": false,
+   "value": 0.6500971672010658
   },
   "groove.accent_agreement": {
    "confidence": 1.0,
@@ -353,6 +377,18 @@
    "explanation": "chord duration coefficient of variation 0.00",
    "unknown": false,
    "value": 1.0
+  },
+  "harmony.melodic_anchoring_index": {
+   "confidence": 0.25,
+   "explanation": "4 of 8 structural melody notes on chord tones; 4 inflection notes skipped",
+   "unknown": false,
+   "value": 0.5
+  },
+  "harmony.melody_onset_chord_tone_ratio": {
+   "confidence": 0.375,
+   "explanation": "7 of 12 melody onsets on chord tones",
+   "unknown": false,
+   "value": 0.5833333333333334
   },
   "harmony.progression_entropy": {
    "confidence": 0.1875,
@@ -540,6 +576,18 @@
    "unknown": false,
    "value": 0.44551268424036294
   },
+  "rhythm.cross_track_beat_dispersion": {
+   "confidence": 0.5,
+   "explanation": "mean onset spread 0.007 beats over 32 shared beat(s)",
+   "unknown": false,
+   "value": 0.055999711535762664
+  },
+  "rhythm.cross_track_beat_sync": {
+   "confidence": 0.5,
+   "explanation": "4 tracks, mean beat-set Jaccard over 6 pair(s)",
+   "unknown": false,
+   "value": 0.40178571428571425
+  },
   "rhythm.density_consistency": {
    "confidence": 0.5,
    "explanation": "onsets-per-bar coefficient of variation 0.08",
@@ -575,6 +623,12 @@
    "explanation": "syncopation 81.000 level units over 120 onset pairs",
    "unknown": false,
    "value": 0.16875
+  },
+  "rhythm.measured_swing_ratio": {
+   "confidence": 0.0,
+   "explanation": "unknown: 0 eighth pair(s), at least 4 needed",
+   "unknown": true,
+   "value": 0.0
   },
   "rhythm.meter_coherence": {
    "confidence": 1.0,

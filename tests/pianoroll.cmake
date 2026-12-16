@@ -1,4 +1,4 @@
-# Round 3 layered piano roll (MG-407..MG-410). Included from tests/CMakeLists.txt. Qt-free checks link only mg_core
+# Studio 2.0 layered piano roll (MG-407..MG-410). Included from tests/CMakeLists.txt. Qt-free checks link only mg_core
 # and run in every preset including core-only; the Qt raster backend test lives in tests/gui.
 
 # MG-407: scene, interval index (brute-force oracle), hit testing, draw list and recording backend.
@@ -246,6 +246,26 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
     set_tests_properties(perf.roll_render_bench_smoke PROPERTIES PASS_REGULAR_EXPRESSION "roll_render_bench: done" TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+
+# MG-1503, MG-1560, MG-1566, MG-1575: folded drum rows, time range, swing, ramps, last length, zoom steps, reasons, earlier
+# selections (written, not run).
+mg_test_program(mg_core_tests pianoroll_tools_check core_standalone/pianoroll_tools_check.cpp)
+target_link_libraries(pianoroll_tools_check PRIVATE mg_core)
+mg_apply_flags(pianoroll_tools_check)
+add_test(NAME core.pianoroll_tools.fold COMMAND mg_core_tests pianoroll_tools_check fold)
+add_test(NAME core.pianoroll_tools.time_range COMMAND mg_core_tests pianoroll_tools_check time_range)
+add_test(NAME core.pianoroll_tools.swing COMMAND mg_core_tests pianoroll_tools_check swing)
+add_test(NAME backlog.cap_0193.ac04_velocity_ramp_time_vs_note_order COMMAND mg_core_tests pianoroll_tools_check ramp)
+add_test(NAME backlog.cap_0193.ac06_new_note_reuses_last_length COMMAND mg_core_tests pianoroll_tools_check length)
+add_test(NAME backlog.cap_0199.ac04_zoom_history_back_to_fit COMMAND mg_core_tests pianoroll_tools_check zoom_history)
+add_test(NAME backlog.cap_0199.ac06_trackpad_zoom_anchor COMMAND mg_core_tests pianoroll_tools_check trackpad)
+add_test(NAME backlog.cap_0199.ac07_transform_preview_reasons COMMAND mg_core_tests pianoroll_tools_check reasons)
+add_test(NAME core.pianoroll_tools.selection_history COMMAND mg_core_tests pianoroll_tools_check selection_history)
+set_tests_properties(core.pianoroll_tools.fold core.pianoroll_tools.time_range core.pianoroll_tools.swing
+    core.pianoroll_tools.selection_history backlog.cap_0193.ac04_velocity_ramp_time_vs_note_order
+    backlog.cap_0193.ac06_new_note_reuses_last_length backlog.cap_0199.ac04_zoom_history_back_to_fit
+    backlog.cap_0199.ac06_trackpad_zoom_anchor backlog.cap_0199.ac07_transform_preview_reasons
+    PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_tools_check [a-z_]+: OK" TIMEOUT 300)
 
 # MG-530: accessible notes of the layered roll (wording with a literal oracle, view list vs brute-force scan, order,
 # cap, cursor outside the view, track switching).

@@ -4,7 +4,9 @@
 #         -P tiers_test.cmake
 # Planted projects (LANGUAGES NONE, so no compiler is needed) include ${SOURCE}/tests/tiers.cmake:
 #   clean  unlisted test -> tier_gate; governance./docs./build. names -> tier_gate + tier_fast; an existing label is
-#          kept; a CONDITIONAL entry for an absent test is skipped; the reconciliation passes (gate == all).
+#          kept; a CONDITIONAL entry for an absent test is skipped; the reconciliation passes (gate == all). The
+#          scope labels (tests/gate_scope.cmake): a run check gets registered_run, a
+#          listed full name and an evidence. name get full, a listed gate name gets neither.
 #   T1..T6 configure refusals: extended entry without DISPOSITION, unregistered entry, duplicate entry, test in two
 #          primary tiers, label `paid`, mg_tier_unavailable without FOLLOWUP. Each must stop configure with `tiers:`
 #          and the test name.
@@ -12,6 +14,8 @@
 #   T8, T9 a test whose executable is mg_real_run(.exe) fails cmake/tier_manifest.cmake (MG-1081, paid program).
 #   family a prefix family moves its tests to tier_extended, an entry wins, a CONDITIONAL family may match nothing;
 #          T10 a family without DISPOSITION and T11 a non-CONDITIONAL family that names no test are refused.
+#   T12, T13 a governance.* or docs.* name on no list of tests/gate_scope.cmake is refused at configure, also one that
+#          starts like a listed family (governance.r6_bundle_new_check).
 # With BUILD_DIR: the reconciliation on the real build must print `tiers: OK` with release=0 and gate + extended == all
 # (the extended tier holds the historical comparisons since MG-1014 amendments/001.md, owner 2026-12-10 18:22 EST).
 # Everything is written under WORK. Prints `tiers_test: OK` last.
@@ -109,8 +113,10 @@ endfunction()
 
 # clean planted project
 _tt_project(clean "add_test(NAME core.plain COMMAND \${CMAKE_COMMAND} -E true)
-add_test(NAME governance.smoke COMMAND \${CMAKE_COMMAND} -E true)
-add_test(NAME docs.links COMMAND \${CMAKE_COMMAND} -E true)
+add_test(NAME governance.qt_free_core COMMAND \${CMAKE_COMMAND} -E true)
+add_test(NAME docs.check COMMAND \${CMAKE_COMMAND} -E true)
+add_test(NAME governance.ledger_batch COMMAND \${CMAKE_COMMAND} -E true)
+add_test(NAME governance.r6_bundle_verify COMMAND \${CMAKE_COMMAND} -E true)
 add_test(NAME build.check COMMAND \${CMAKE_COMMAND} -E true)
 add_test(NAME evidence.labelled COMMAND \${CMAKE_COMMAND} -E true)
 set_tests_properties(evidence.labelled PROPERTIES LABELS evidence)
@@ -124,18 +130,21 @@ if(NOT tt_rc EQUAL 0)
     _tt_fail("clean planted project did not configure (${tt_rc}): ${_o}${_e}")
 else()
     _tt_labels("${WORK}/clean/build" got)
-    set(want "build.check=tier_fast,tier_gate" "core.plain=tier_gate" "docs.links=tier_fast,tier_gate"
-             "evidence.labelled=evidence,tier_gate" "governance.smoke=tier_fast,tier_gate" "sub.late=tier_gate")
+    # Owner decision 96: governance and docs names come from the lists of tests/gate_scope.cmake (gate, registered_run, full).
+    set(want "build.check=tier_fast,tier_gate" "core.plain=tier_gate" "docs.check=tier_fast,tier_gate"
+             "evidence.labelled=evidence,full,tier_gate" "governance.ledger_batch=full,tier_fast,tier_gate"
+             "governance.qt_free_core=tier_fast,tier_gate" "governance.r6_bundle_verify=registered_run,tier_fast,tier_gate"
+             "sub.late=tier_gate")
     list(SORT got)
     if(NOT "${got}" STREQUAL "${want}")
         _tt_fail("clean labels [${got}], expected [${want}]")
     else()
-        message("tiers_test: clean labels ok (6 tests, unlisted and late tests in tier_gate, fast subset, existing label kept)")
+        message("tiers_test: clean labels ok (8 tests, unlisted and late tests in tier_gate, fast subset, existing label kept, gate scope labels registered_run and full)")
     endif()
     execute_process(COMMAND "${CMAKE_COMMAND}" "-DBUILD_DIR=${WORK}/clean/build" -DCONFIG=Debug "-DOUT=${WORK}/clean/manifests"
                             -P "${SOURCE}/cmake/tier_manifest.cmake"
                     RESULT_VARIABLE rc OUTPUT_VARIABLE o ERROR_VARIABLE e)
-    if(NOT rc EQUAL 0 OR NOT "${o}${e}" MATCHES "tiers: OK gate=6 fast=3 extended=0 release=0 all=6")
+    if(NOT rc EQUAL 0 OR NOT "${o}${e}" MATCHES "tiers: OK gate=8 fast=5 extended=0 release=0 all=8")
         _tt_fail("clean reconciliation (${rc}): ${o}${e}")
     else()
         message("tiers_test: clean reconciliation ok")
@@ -172,7 +181,9 @@ set(cases
     "T5@@add_test(NAME spend.run COMMAND \${CMAKE_COMMAND} -E true)\nset_tests_properties(spend.run PROPERTIES LABELS paid)@@tiers:.*spend[.]run.*paid"
     "T6@@mg_tier_unavailable(sanitizer.asan REASON \"no runtime\")@@tiers:.*sanitizer[.]asan.*FOLLOWUP"
     "T10@@add_test(NAME hist.c1 COMMAND \${CMAKE_COMMAND} -E true)\nmg_tier_family(hist.c TIER extended)@@tiers: family hist[.]c.*DISPOSITION"
-    "T11@@mg_tier_family(gone.family TIER extended DISPOSITION R8-AUDIT-3)@@tiers: family gone[.]family.*no registered test")
+    "T11@@mg_tier_family(gone.family TIER extended DISPOSITION R8-AUDIT-3)@@tiers: family gone[.]family.*no registered test"
+    "T12@@add_test(NAME governance.r6_bundle_new_check COMMAND \${CMAKE_COMMAND} -E true)@@tiers: governance[.]r6_bundle_new_check: a governance or docs test on no list"
+    "T13@@add_test(NAME docs.new_page COMMAND \${CMAKE_COMMAND} -E true)@@tiers: docs[.]new_page: a governance or docs test on no list")
 foreach(c IN LISTS cases)
     string(FIND "${c}" "@@" p1)
     string(SUBSTRING "${c}" 0 ${p1} label)

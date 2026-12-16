@@ -11,7 +11,10 @@
 #include <QSpinBox>
 #include <QVBoxLayout>
 
+#include "midigenesis/core/preview_sound.h"
 #include "midigenesis/export/production_midi.h"
+
+#include "mac_enter_activates.h"  // MAC-RUN-011
 
 namespace mg::gui {
 
@@ -72,6 +75,9 @@ InstrumentBrowserPanel::InstrumentBrowserPanel(StudioDocument* doc, qt::Transpor
     connect(pitch_, &QSpinBox::valueChanged, this, syncPitchName);
     connect(search_, &QLineEdit::textChanged, this, [this] { refreshResults(); });
     connect(family_, &QComboBox::currentIndexChanged, this, [this] { refreshResults(); });
+#ifdef Q_OS_MACOS
+    enterActivates(results_);  // MAC-RUN-011
+#endif
     connect(results_, &QListWidget::itemActivated, this, [this] { previewPitch(); });  // Enter or double click
     connect(preview_, &QPushButton::clicked, this, [this] { previewPitch(); });
     connect(stop_, &QPushButton::clicked, this, [this] { stopPreview(); });
@@ -176,7 +182,7 @@ bool InstrumentBrowserPanel::applyToTrack(QString* error) {
     auto fail = [&](const QString& m) { if (error) *error = m; return false; };
     if (!t) return fail(tr("No track selected."));
     if (program < 0) return fail(tr("Select an instrument first."));
-    if (program == t->program) return true;
+    if (program == t->program && !hasOnlyPreviewSound(doc_->comp(), *t)) return true;
     const StableId id = t->id;
     // Workspace seam (MG-327): today the edit is one StudioDocument undo step; the workspace bridge will commit it
     // as one revision through the same mutation.

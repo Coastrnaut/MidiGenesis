@@ -1,4 +1,4 @@
-# MG-810 (R6-187): helpers shared by the operator skill checks (`cmake -P`). Inputs: PYTHON, REPO, WORK; WS
+# MG-810: helpers shared by the operator skill checks (`cmake -P`). Inputs: PYTHON, REPO, WORK; WS
 # (midigenesis_ws, empty when the target is not built). One embedded Python script (run with `python -I`, it imports
 # scripts/experiments/studio.py for the wrapper verbs, their options and the studio request checks) reads the skill
 # files .claude/skills/r6-*/**.md and prints one `error: <rule>: <where>: <text>` line per finding, then a JSON summary

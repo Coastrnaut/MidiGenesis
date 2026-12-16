@@ -8,8 +8,11 @@
 #include <set>
 #include <variant>
 
+#include "midigenesis/core/preview_sound.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/compiler.h"
+#include "midigenesis/mgl/directives.h"
+#include "midigenesis/mgl/engine_coverage.h"
 #include "midigenesis/mgl/harmony.h"
 #include "midigenesis/mgl/motif.h"
 #include "midigenesis/mgl/preview.h"
@@ -244,7 +247,25 @@ OpResult reviseChord(Project& p, const TxOp& op) {
     return std::nullopt;
 }
 
-OpResult regeneratePhrase(Project& p, const TxOp& op, const DryRun* dry) {
+// MG-1518: a song from before VOICING was heard has chords without it. The bars that are made again follow it, the others do not.
+Diagnostic voicingRegionNote(const std::string& track) {
+    Diagnostic d;
+    d.severity = Severity::Note;
+    d.code = "mgl.tx.voicing_region";
+    d.message = "VOICING now shapes the chords of the bars made again in track '" + track + "'; the rest of the song keeps its old chords";
+    d.hint = "compile the whole plan again to give every bar the new chords";
+    return d;
+}
+
+bool namesVoicing(const Document& plan, const std::string& section) {
+    for (const auto& s : plan.sections)
+        if (s.name == section)
+            for (const auto& h : plan.harmonies)
+                if (h.voicing && h.name == s.harmony.value_or("main")) return true;
+    return false;
+}
+
+OpResult regeneratePhrase(Project& p, const TxOp& op, const DryRun* dry, std::vector<Diagnostic>& notes) {
     auto ti = planTrack(p.plan, op.track);
     if (!ti || !scoreTrack(p.score, op.track)) return err("mgl.tx.unknown_track", "the project has no track '" + op.track + "'");
     if (!op.seed) return err("mgl.tx.argument", "regenerate_phrase needs an explicit seed");
@@ -265,6 +286,7 @@ OpResult regeneratePhrase(Project& p, const TxOp& op, const DryRun* dry) {
         toBar = *op.to;
     }
     std::string firstEngine, firstSection;
+    bool voicing = false;
     for (int bar = fromBar; bar <= toBar; ++bar) {
         auto s = std::find_if(spans.begin(), spans.end(), [&](const SectionSpan& x) { return bar >= x.startBar && bar < x.startBar + x.bars; });
         if (s == spans.end()) return err("mgl.tx.inactive_section", "bar " + std::to_string(bar) + " lies outside the plan's sections");
@@ -272,12 +294,26 @@ OpResult regeneratePhrase(Project& p, const TxOp& op, const DryRun* dry) {
         if (!engine) return err("mgl.tx.inactive_section", "track '" + t.name + "' does not play in section '" + s->name + "'", "regenerate a section the track plays in");
         if (engine->empty()) return err("mgl.tx.no_engine", "track '" + t.name + "' has no engine in section '" + s->name + "'", "set an ENGINE first (adjust_track)");
         if (firstEngine.empty()) { firstEngine = *engine; firstSection = s->name; }
+        voicing = voicing || namesVoicing(p.plan, s->name);
     }
     const Tick s0 = timeline.barStart(fromBar).value(), s1 = timeline.barStart(toBar + 1).value();
-    if (dry) return replaceRegion(p.score, t.name, s0, s1, {}, dry, "regenerate", op.section ? *op.section : firstSection, firstEngine);
+    voicing = voicing && followsVoicing(scoreTrack(p.score, op.track)->role) && !p.score.metadata.count(kVoicingMetadataKey);
+    if (dry) {
+        if (voicing) notes.push_back(voicingRegionNote(t.name));
+        return replaceRegion(p.score, t.name, s0, s1, {}, dry, "regenerate", op.section ? *op.section : firstSection, firstEngine);
+    }
     auto fresh = freshCompile(p.plan, *op.seed);
     if (auto* e = std::get_if<TxError>(&fresh)) return *e;
-    return replaceRegion(p.score, t.name, s0, s1, notesOf(std::get<Composition>(fresh), t.name));
+    const Composition& made = std::get<Composition>(fresh);
+    if (voicing && made.metadata.count(kVoicingMetadataKey)) notes.push_back(voicingRegionNote(t.name));
+    if (auto e = replaceRegion(p.score, t.name, s0, s1, notesOf(made, t.name))) return e;
+    // MG-2232: these bars now come from the engines of the plan.
+    const Track& written = *scoreTrack(p.score, op.track);
+    std::vector<EngineBars> now;
+    for (const EngineBars& b : plannedEngineBars(p.plan, t.name))
+        if (b.from <= toBar && b.to >= fromBar) now.push_back({b.engine, std::max(b.from, fromBar), std::min(b.to, toBar)});
+    if (const auto bars = engineBars(p.plan, p.score, written)) setEngineBars(p.plan, p.score, written, overlayEngineBars(*bars, fromBar, toBar, now));
+    return std::nullopt;
 }
 
 OpResult adjustTrack(Project& p, const TxOp& op) {
@@ -291,7 +327,7 @@ OpResult adjustTrack(Project& p, const TxOp& op) {
     if (op.program) {
         if (*op.program < 0 || *op.program > 127) return err("mgl.tx.range", "program " + std::to_string(*op.program) + " is outside 0..127");
         t.program = *op.program;
-        st->program = *op.program;
+        chooseSound(p.score, *st, *op.program);  // MG-3552
     }
     if (op.channel) {
         if (*op.channel < 1 || *op.channel > 16) return err("mgl.tx.range", "channel " + std::to_string(*op.channel) + " is outside 1..16");
@@ -299,9 +335,11 @@ OpResult adjustTrack(Project& p, const TxOp& op) {
         st->channel = *op.channel - 1;
     }
     if (op.engine) {
+        const auto bars = engineBars(p.plan, p.score, *st);  // MG-2232: the notes stay, so the bars keep the engine that wrote them
         if (op.engine->empty()) t.engine.reset();
         else t.engine = *op.engine;
         st->engine = *op.engine;
+        if (bars) setEngineBars(p.plan, p.score, *st, *bars);
     }
     if (op.mute) st->muted = *op.mute;
     if (op.transpose) {
@@ -427,8 +465,9 @@ ScoreDiff diffProjects(const Project& before, const Project& after) {
 namespace {
 
 // Revision and size checks, then every operation in order on `work` (a copy). Returns the first error, if any.
-// With `changes` set, runs as a dry run (MG-160): no generation, regions recorded instead.
-std::optional<Diagnostic> runOps(const std::string& currentRevision, Project& work, const Transaction& tx, std::vector<PlannedChange>* changes) {
+// With `changes` set, runs as a dry run (MG-160): no generation, regions recorded instead. What the person should know besides goes to `notes`.
+std::optional<Diagnostic> runOps(const std::string& currentRevision, Project& work, const Transaction& tx, std::vector<PlannedChange>* changes,
+                                 std::vector<Diagnostic>& notes) {
     if (tx.baseRevision != currentRevision)
         return diagOf(err("mgl.tx.stale_revision", "the patch was prepared against " + tx.baseRevision + " but the project is at " + currentRevision,
                           "reload the project and prepare the patch again"),
@@ -442,7 +481,7 @@ std::optional<Diagnostic> runOps(const std::string& currentRevision, Project& wo
         switch (op.kind) {
         case TxOpKind::ReplaceMotif: res = replaceMotif(work, op, d); break;
         case TxOpKind::ReviseChord: res = reviseChord(work, op); break;
-        case TxOpKind::RegeneratePhrase: res = regeneratePhrase(work, op, d); break;
+        case TxOpKind::RegeneratePhrase: res = regeneratePhrase(work, op, d, notes); break;
         case TxOpKind::AdjustTrack: res = adjustTrack(work, op); break;
         }
         if (res) {
@@ -460,8 +499,8 @@ static TxReceipt applyTransactionImpl(Project& p, const Transaction& tx) {
     TxReceipt r;
     r.beforeRevision = revisionOf(p);
     Project work = p;
-    if (auto e = runOps(r.beforeRevision, work, tx, nullptr)) {
-        r.diagnostics.push_back(*e);
+    if (auto e = runOps(r.beforeRevision, work, tx, nullptr, r.diagnostics)) {
+        r.diagnostics = {*e};
         return r;
     }
     r.diff = diffProjects(p, work);
@@ -713,8 +752,8 @@ static PreviewReport previewTransactionImpl(const Project& project, const Transa
     PreviewReport rep;
     rep.revision = revisionOf(project);
     Project work = project;
-    if (auto e = runOps(rep.revision, work, tx, &rep.changes)) {
-        rep.diagnostics.push_back(*e);
+    if (auto e = runOps(rep.revision, work, tx, &rep.changes, rep.diagnostics)) {
+        rep.diagnostics = {*e};
         rep.changes.clear();
         return rep;
     }

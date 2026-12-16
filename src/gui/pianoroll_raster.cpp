@@ -163,6 +163,14 @@ LayeredRollWidget::LayeredRollWidget(QWidget* parent) : QWidget(parent) {
     pickList_->setSelectionMode(QAbstractItemView::SingleSelection);
     pickList_->installEventFilter(this);
     pickList_->hide();
+    // MG-1566: why the notes of a shown quantize preview move (hidden without one).
+    reasons_ = new QListWidget(this);
+    reasons_->setObjectName(QStringLiteral("quantizeReasons"));
+    reasons_->setAccessibleName(tr("Why notes move"));
+    reasons_->setAccessibleDescription(tr("One line for each note that moves. Enter applies the change, Escape drops it."));
+    reasons_->setSelectionMode(QAbstractItemView::NoSelection);
+    reasons_->installEventFilter(this);
+    reasons_->hide();
     connect(pickList_, &QListWidget::itemClicked, this, [this](QListWidgetItem* item) {
         if (!scene_) return;
         handle(gesture_.pickNote(*scene_, StableId(item->data(Qt::UserRole).toULongLong())));
@@ -242,14 +250,17 @@ void LayeredRollWidget::simulateContextLossForTest() {
     applyRenderDecision();
 }
 
-void LayeredRollWidget::setScene(std::shared_ptr<const Scene> scene, const mg::TimeMap* tm) {
+void LayeredRollWidget::setScene(std::shared_ptr<const Scene> scene, const mg::TimeMap* tm, std::shared_ptr<const Scene> whole) {
     scene_ = std::move(scene);
+    wholeScene_ = std::move(whole);
     timeMap_ = tm;
     order_ = scene_ ? LayerOrder::fromScene(*scene_) : LayerOrder{};
     cancelGesture();  // MG-421: a song change ends a drag (pre-press selection restored)
     gesture_.setSnap(snap_, timeMap_);
-    if (scene_) gesture_.syncSelection(*scene_);
+    // MG-1503: without the folded rows, which may gain one from this song; refreshDrumRows hands over the new ones.
+    (void)gesture_.setShownRows(scene_.get(), {});
     quantizePreview_.clear();  // MG-417: a preview never survives a song change
+    reasons_->hide();
     quantizeText_.clear();
     syncPickList();
     // MG-427: a proposal preview never outlives the content it was computed from.
@@ -294,12 +305,15 @@ void LayeredRollWidget::submitEdit(const NoteEdit& edit) {
 void LayeredRollWidget::setLayerOrder(const LayerOrder& order) {
     order_ = order;
     refreshLanes();
+    refreshDrumRows();
     refreshRollAccessibility(*this, a11y_, true);  // MG-530: visibility changes the items
     update();
 }
 
 void LayeredRollWidget::setViewport(const Viewport& vp) {
-    vp_ = vp;
+    Viewport next = vp;
+    next.rows = vp_.rows;  // MG-1503: only refreshDrumRows decides which rows are shown
+    vp_ = std::move(next);
     vp_.width = width();
     vp_.height = height();
     vp_.clampScroll();
@@ -315,6 +329,7 @@ void LayeredRollWidget::setTheme(const RenderTheme& theme) {
 void LayeredRollWidget::setLayerModel(const TrackLayerModel& model) {
     order_ = model.renderOrder();
     refreshLanes();
+    refreshDrumRows();  // here and not in setScene, whose order shows every track until this call
     refreshRollAccessibility(*this, a11y_, true);  // MG-530
     update();
 }
@@ -369,7 +384,8 @@ void LayeredRollWidget::mouseDoubleClickEvent(QMouseEvent* e) {
 // MG-427 proposal preview --------------------------------------------------------------------------------------------
 
 std::uint64_t LayeredRollWidget::sceneFingerprint() const {
-    if (!sceneFingerprint_) sceneFingerprint_ = scene_ ? mg::roll::sceneFingerprint(*scene_, timeMap_) : 0;
+    const auto& song = wholeScene_ ? wholeScene_ : scene_;  // MG-1562: isolated bars are still the same song
+    if (!sceneFingerprint_) sceneFingerprint_ = song ? mg::roll::sceneFingerprint(*song, timeMap_) : 0;
     return *sceneFingerprint_;
 }
 
@@ -419,6 +435,7 @@ void LayeredRollWidget::setPitchView(bool on) {
     if (pitchView_ == on) return;
     pitchView_ = on;
     refreshLanes();
+    refreshDrumRows();
     update();
 }
 
@@ -427,7 +444,86 @@ QString LayeredRollWidget::modeText() const {
     const LanePresentation p = lanePresentation();
     if (!p.modeText.empty()) t += QLatin1Char(' ') + QString::fromStdString(p.modeText) + QLatin1Char('.');
     if (!p.noticeText.empty()) t += QLatin1Char(' ') + QString::fromStdString(p.noticeText) + QLatin1Char('.');
+    if (!vp_.rows.empty()) t += QLatin1Char(' ') + tr("Only used drum rows are shown.");
     return t;
+}
+
+// MG-1503 folded drum view -------------------------------------------------------------------------------------------
+
+void LayeredRollWidget::refreshDrumRows() {
+    std::vector<int> rows;
+    if (drumFold_ && scene_ && lanePresentation().kind == LaneMode::DrumLanes)
+        rows = usedDrumRows(wholeScene_ ? *wholeScene_ : *scene_, order_, addedDrumRows_);
+    if (rows == vp_.rows) {
+        if (gesture_.setShownRows(scene_.get(), rows)) emit selectionChanged();
+        return;
+    }
+    if (vp_.rows.empty()) unfolded_ = vp_;
+    Viewport v = vp_;
+    if (rows.empty() && unfolded_) {
+        v.rowHeight = unfolded_->rowHeight;
+        v.scrollY = unfolded_->scrollY;
+    } else if (vp_.rows.empty()) {
+        v.scrollY = 0;
+    }
+    vp_.rows = std::move(rows);
+    const bool dropped = gesture_.setShownRows(scene_.get(), vp_.rows);  // hidden notes do not stay selected
+    setViewport(v);
+    if (dropped) emit selectionChanged();
+}
+
+Viewport LayeredRollWidget::unfoldedViewport() const {
+    Viewport v = vp_;
+    if (v.rows.empty() || !unfolded_) return v;
+    v.rows.clear();
+    v.rowHeight = unfolded_->rowHeight;
+    v.scrollY = unfolded_->scrollY;
+    return v;
+}
+
+void LayeredRollWidget::restoreUnfoldedViewport(const Viewport& vp) {
+    if (vp_.rows.empty()) {
+        setViewport(vp);
+        return;
+    }
+    unfolded_ = vp;
+    Viewport v = vp_;
+    v.zoom = vp.zoom;
+    v.scrollX = vp.scrollX;
+    setViewport(v);
+}
+
+void LayeredRollWidget::setDrumFold(bool on) {
+    if (on == drumFold_) return;
+    drumFold_ = on;
+    if (!on) addedDrumRows_.clear();
+    refreshDrumRows();
+    if (!on)
+        statusText_ = tr("All rows are shown.");
+    else if (!vp_.rows.empty())
+        statusText_ = tr("Only used drum rows are shown.");
+    else if (lanePresentation().kind == LaneMode::DrumLanes)
+        statusText_ = tr("There are no drum notes yet; all rows stay.");
+    else
+        statusText_ = tr("Only used drum rows will be shown when a drum track is active.");
+    updateAccessibleText();
+    emit drumFoldChanged();
+}
+
+void LayeredRollWidget::showDrumRow(int pitch) {
+    if (pitch < kMinPitch || pitch > kMaxPitch) return;
+    setDrumFold(true);
+    if (std::find(addedDrumRows_.begin(), addedDrumRows_.end(), pitch) == addedDrumRows_.end()) addedDrumRows_.push_back(pitch);
+    refreshDrumRows();
+    if (!vp_.rows.empty()) {
+        Viewport v = vp_;
+        const std::int64_t y = v.yOfPitch(pitch);
+        if (y < 0) v.scrollY += y;
+        else if (y + v.rowHeight > v.height) v.scrollY += y + v.rowHeight - v.height;
+        setViewport(v);
+        statusText_ = tr("Row %1 is shown.").arg(QString::fromStdString(std::to_string(pitch) + " " + laneLabel(pitch)));
+    }
+    updateAccessibleText();
 }
 
 void LayeredRollWidget::setTrackPalette(const TrackPalette& palette, Theme theme, const TrackLayerModel* layers) {
@@ -554,6 +650,21 @@ DrawList LayeredRollWidget::currentDrawList() const {
             dl.batches.insert(it, std::move(b));
         }
     }
+    // MG-1560: the time range (dashed, over the full height).
+    if (const TickRange range = gesture_.timeRange(); !range.empty() && !gesture_.marqueeActive()) {
+        const std::int64_t x0 = std::max<std::int64_t>(vp_.xOfTick(range.begin), -kClipGuardPx);
+        const std::int64_t x1 = std::min<std::int64_t>(vp_.xOfTick(range.end), dl.width + kClipGuardPx);
+        if (x1 > x0 && x0 < dl.width && x1 > 0) {
+            DrawBatch b;
+            b.layer = DrawLayer::Overlay;
+            b.kind = CmdKind::Rects;
+            dl.styles.push_back({{0, 0, 0, 0}, theme_.selection, FillPattern::Solid, Outline::Dashed});
+            b.style = std::uint32_t(dl.styles.size() - 1);
+            b.rects.push_back({std::int32_t(x0), 0, std::int32_t(x1 - x0), std::int32_t(dl.height), 0});
+            auto it = std::find_if(dl.batches.begin(), dl.batches.end(), [](const DrawBatch& x) { return x.layer == DrawLayer::Label; });
+            dl.batches.insert(it, std::move(b));
+        }
+    }
     // MG-419: lasso rectangle (dashed; a time range spans the full height) and the always-visible selection count.
     if (gesture_.marqueeActive()) {
         PixelRect rc = gesture_.marqueeRect();
@@ -598,6 +709,16 @@ DrawList LayeredRollWidget::currentDrawList() const {
         dl.styles.push_back({theme_.text, theme_.text, FillPattern::Solid, Outline::None});
         t.style = std::uint32_t(dl.styles.size() - 1);
         t.texts.push_back({4, 2, scopeText_.toStdString()});
+        dl.batches.push_back(std::move(t));
+    }
+    // MG-1562: what is isolated, in words, under the MG-414 banner's line.
+    if (isolated()) {
+        DrawBatch t;
+        t.layer = DrawLayer::Label;
+        t.kind = CmdKind::Texts;
+        dl.styles.push_back({theme_.text, theme_.text, FillPattern::Solid, Outline::None});
+        t.style = std::uint32_t(dl.styles.size() - 1);
+        t.texts.push_back({4, 16, isolationText_.toStdString()});
         dl.batches.push_back(std::move(t));
     }
     // MG-425: scale and chord guides under the notes (read-only; nothing when both are off).
@@ -647,12 +768,52 @@ void LayeredRollWidget::setScopeDescription(const QString& text) {
     updateAccessibleText();
 }
 
+void LayeredRollWidget::setIsolation(const QString& text) {
+    if (text == isolationText_) return;
+    isolationText_ = text;
+    statusText_ = text.isEmpty() ? tr("Isolation ended; everything is shown as before.") : text;
+    updateAccessibleText();
+    emit isolationChanged();
+}
+
+void LayeredRollWidget::showRefusal(const mg::Error& e) {
+    statusText_ = QString::fromStdString(e.message);
+    emit editRefused(QString::fromStdString(e.code), statusText_);
+    updateAccessibleText();
+}
+
+void LayeredRollWidget::showStatus(const QString& text) {
+    statusText_ = text;
+    updateAccessibleText();
+}
+
+void LayeredRollWidget::setWideScope(bool on) {
+    if (on == wideScope_) return;
+    wideScope_ = on;
+    showStatus(on ? tr("All visible tracks can be edited for a moment.") : tr("The edit scope is as before."));
+    emit wideScopeChanged();
+}
+
+void LayeredRollWidget::forgetSong() {
+    stopHearing();
+    const bool dropped = gesture_.forgetSong();
+    zoomHistory_.clear();
+    selectionHistory_.clear();
+    addedDrumRows_.clear();
+    refreshDrumRows();
+    updateAccessibleText();
+    if (dropped) emit selectionChanged();
+    update();
+}
+
 void LayeredRollWidget::updateAccessibleText() {
     QString d = tr("Shows the notes of all visible tracks; the active track is drawn in front. ") + modeText();
     if (!scopeText_.isEmpty()) d += QLatin1Char(' ') + scopeText_;
+    if (isolated()) d += QLatin1Char(' ') + isolationText_;  // MG-1562
     d += QLatin1Char(' ') + gridText() + QLatin1Char('.');
     d += QLatin1Char(' ') + zoomText() + QLatin1Char('.');
     d += QLatin1Char(' ') + selectionText() + QLatin1Char('.');
+    if (!gesture_.timeRange().empty()) d += QLatin1Char(' ') + timeRangeText() + QLatin1Char('.');  // MG-1560
     if (!quantizeText_.isEmpty()) d += QLatin1Char(' ') + quantizeText_;
     d += QLatin1Char(' ') + guideText();  // MG-425
     d += QLatin1Char(' ') + tr("Rendering: %1.").arg(renderPathText());  // MG-429
@@ -686,6 +847,24 @@ RollAccessState& LayeredRollWidget::accessState() const {
     return a11y_;
 }
 
+bool LayeredRollWidget::refuseGestureForTrackChange(const mg::Composition* song, StableId next) {
+    if (!gesture_.pressed() || next == order_.active) return false;
+    auto words = [&](StableId id) {
+        if (song)
+            for (std::size_t i = 0; i < song->tracks.size(); ++i)
+                if (song->tracks[i].id == id)
+                    return tr("track %1 %2").arg(i + 1).arg(QString::fromStdString(song->tracks[i].name)).trimmed();
+        return tr("a track that was removed");
+    };
+    const QString message = tr("The active track changed from %1 to %2 while the mouse button was held. The drag was given up and "
+                               "nothing was changed.").arg(words(order_.active), words(next));
+    cancelGesture();
+    statusText_ = message;
+    updateAccessibleText();
+    emit editRefused(QStringLiteral("pianoroll.active_track_changed"), message);
+    return true;
+}
+
 void LayeredRollWidget::switchActiveTrack(int step) {
     if (!scene_) return;
     const StableId next = nextEditableLayer(*scene_, order_, order_.active, step);
@@ -694,6 +873,7 @@ void LayeredRollWidget::switchActiveTrack(int step) {
         updateAccessibleText();
         return;
     }
+    const QString refused = refuseGestureForTrackChange(song_, next) ? statusText_ + QLatin1Char(' ') : QString();  // MG-2161
     order_.active = next;
     setDrawTrack(next);
     if (gesture_.scope().mode == EditMode::Focus) {
@@ -707,10 +887,11 @@ void LayeredRollWidget::switchActiveTrack(int step) {
         }
     }
     refreshLanes();
+    refreshDrumRows();
     const NoteWording w = noteWording(*scene_, song_, next, timeMap_, pitchView_);
     QString words = tr("track %1").arg(w.trackNumber);
     if (!w.trackName.empty()) words += QLatin1Char(' ') + QString::fromStdString(w.trackName);
-    statusText_ = tr("Active track: %1.").arg(words);
+    statusText_ = refused + tr("Active track: %1.").arg(words);
     if (gesture_.scope().empty()) statusText_ += QLatin1Char(' ') + modeText();
     updateAccessibleText();
     emit activeTrackChanged(next);
@@ -752,6 +933,15 @@ void LayeredRollWidget::syncPickList() {
 }
 
 bool LayeredRollWidget::eventFilter(QObject* watched, QEvent* event) {
+    if (watched == reasons_ && event->type() == QEvent::KeyPress) {  // MG-1566: the same two keys as in the roll
+        const int key = static_cast<QKeyEvent*>(event)->key();
+        if (key == Qt::Key_Return || key == Qt::Key_Enter || key == Qt::Key_Escape) {
+            setFocus(Qt::OtherFocusReason);
+            if (key == Qt::Key_Escape) emit quantizeCancelRequested();
+            else emit quantizeApplyRequested();
+            return true;
+        }
+    }
     if (watched == pickList_ && event->type() == QEvent::KeyPress && scene_) {
         auto* k = static_cast<QKeyEvent*>(event);
         switch (k->key()) {
@@ -806,6 +996,7 @@ void LayeredRollWidget::handle(const GestureResult& r) {
             break;
         }
     }
+    if (!gesture_.pressed()) selectionHistory_.record(gesture_.selection());  // MG-1575
     syncPickList();
     updateAccessibleText();
 }
@@ -824,7 +1015,7 @@ void LayeredRollWidget::mouseMoveEvent(QMouseEvent* e) {
     if (!scene_) return;
     const QPoint p = floorPoint(e->position());
     if (!gesture_.pressed()) {
-        updateHover(p);
+        if (!e->buttons().testFlag(Qt::LeftButton)) updateHover(p);  // MG-2161: a refusal stays readable until the release
         return;
     }
     gesture_.setSnapOverride(e->modifiers().testFlag(Qt::AltModifier));
@@ -832,9 +1023,90 @@ void LayeredRollWidget::mouseMoveEvent(QMouseEvent* e) {
     gesture_.move(*scene_, vp_, p.x(), p.y());  // preview only
     if (gesture_.dragging()) {
         statusText_ = QString::fromStdString(describePreview(gesture_.preview()));
+        hearDrag();
         updateAccessibleText();
     }
     update();
+}
+
+// MG-1560, MG-1566, MG-1575 ------------------------------------------------------------------------------------------
+
+void LayeredRollWidget::hearDrag() {
+    const NoteItem* n = hearMoves_ && gesture_.preview().kind == EditKind::Move ? scene_->findNote(gesture_.pressedNote()) : nullptr;
+    if (!n) return;
+    const int pitch = n->pitch + gesture_.preview().deltaPitch;
+    if (pitch == (heardPitch_ < 0 ? n->pitch : heardPitch_)) return;  // only when it reaches another key
+    heardPitch_ = pitch;
+    audition_.play(pitch, n->velocity);
+}
+
+void LayeredRollWidget::stopHearing() {
+    audition_.stop();
+    heardPitch_ = -1;
+}
+
+void LayeredRollWidget::setHearMoves(bool on) {
+    hearMoves_ = on;
+    stopHearing();
+    showStatus(on ? tr("Notes sound while they are dragged to another key.") : tr("Dragged notes are silent."));
+}
+
+QString LayeredRollWidget::timeRangeText() const {
+    const TickRange r = gesture_.timeRange();
+    if (r.empty()) return {};
+    static const mg::TimeMap defaultMap(480);
+    const mg::TimeMap& tm = timeMap_ ? *timeMap_ : defaultMap;
+    const auto place = [&](Tick t) {
+        const mg::MusicalPosition at = tm.positionAt(std::max<Tick>(0, t));
+        QString s = tr("bar %1 beat %2").arg(at.bar + 1).arg(at.beat + 1);
+        if (at.tick) s += tr(" plus %1 ticks").arg(at.tick);
+        return s;
+    };
+    return tr("Time range: %1 to %2").arg(place(r.begin), place(r.end));
+}
+
+void LayeredRollWidget::extendTimeRange(int steps) {
+    if (!scene_) return;
+    const GestureResult r = gesture_.extendTimeRange(*scene_, steps);
+    handle(r);
+    if (r.kind == GestureResult::Kind::Refused) return;
+    const std::int64_t x = vp_.xOfTick(gesture_.timeRange().end);
+    if (x >= vp_.width || x < 0) panView(x - vp_.width * 3 / 4, 0);  // its end stays in sight
+    showStatus(timeRangeText() + QStringLiteral("; ") + selectionText());
+}
+
+void LayeredRollWidget::setSelectionVelocity(int velocity) {
+    if (velocity < 1 || velocity > 127)
+        return showRefusal({"pianoroll.velocity_out_of_range", "A velocity is a whole number from 1 to 127."});
+    if (!scene_ || gesture_.selection().empty()) return showRefusal({"pianoroll.empty_selection", "Nothing is selected."});
+    std::vector<NoteVelocity> values;
+    for (const NoteTarget& t : gesture_.selection()) values.push_back({t.noteId, velocity});
+    const NoteEdit edit = velocityEdit(*scene_, gesture_.selection(), values, gesture_.scope().token());
+    if (edit.targets.empty()) return showStatus(tr("The selected notes already have velocity %1.").arg(velocity));
+    submitEdit(edit);
+}
+
+void LayeredRollWidget::zoomTo(const Viewport& next) {
+    zoomHistory_.record(vp_, next);
+    setViewport(next);
+}
+
+void LayeredRollWidget::backOneZoomStep() {
+    const std::optional<Viewport> v = zoomHistory_.back(vp_);
+    if (!v) return showStatus(tr("There is no earlier zoom step."));
+    if (v->scrollX != vp_.scrollX || !(v->zoom == vp_.zoom)) manualHorizontalNavigation();
+    setViewport(*v);
+    showStatus(zoomText());
+}
+
+void LayeredRollWidget::selectEarlier() {
+    if (!scene_) return;
+    selectionHistory_.record(gesture_.selection());  // another active track may have cleared it without a gesture
+    const auto was = selectionHistory_.back(*scene_, gesture_.scope(), vp_.rows);
+    if (!was) return showStatus(tr("There is no earlier selection."));
+    std::vector<StableId> ids;
+    for (const NoteTarget& t : *was) ids.push_back(t.noteId);
+    adoptSelection(ids);
 }
 
 void LayeredRollWidget::setPasteMapping(const TrackMapping& mapping) {
@@ -842,20 +1114,14 @@ void LayeredRollWidget::setPasteMapping(const TrackMapping& mapping) {
     updateAccessibleText();
 }
 
-void LayeredRollWidget::refuseClipboard(const mg::Error& e) {
-    statusText_ = QString::fromStdString(e.message);
-    emit editRefused(QString::fromStdString(e.code), statusText_);
-    updateAccessibleText();
-}
-
 bool LayeredRollWidget::copySelection() {
     if (!song_) {
-        refuseClipboard({"pianoroll.no_song", "No song is connected."});
+        showRefusal({"pianoroll.no_song", "No song is connected."});
         return false;
     }
     auto clip = copyNotes(*song_, gesture_.selection());
     if (!clip.ok()) {
-        refuseClipboard(clip.error());
+        showRefusal(clip.error());
         return false;
     }
     clipboard_ = std::move(clip).take();
@@ -871,12 +1137,12 @@ bool LayeredRollWidget::pasteAtBar(int bar) { return pasteAtBar(bar, mapping_); 
 
 bool LayeredRollWidget::pasteAtBar(int bar, const TrackMapping& mapping) {
     if (!song_) {
-        refuseClipboard({"pianoroll.no_song", "No song is connected."});
+        showRefusal({"pianoroll.no_song", "No song is connected."});
         return false;
     }
     auto edit = pasteEdit(*song_, clipboard_, bar, mapping, gesture_.scope());
     if (!edit.ok()) {
-        refuseClipboard(edit.error());
+        showRefusal(edit.error());
         return false;
     }
     return submitPaste(edit.value(), bar, std::size_t(clipboard_.lastBar - clipboard_.firstBar + 1));
@@ -884,18 +1150,18 @@ bool LayeredRollWidget::pasteAtBar(int bar, const TrackMapping& mapping) {
 
 bool LayeredRollWidget::duplicateSelection() {
     if (!song_) {
-        refuseClipboard({"pianoroll.no_song", "No song is connected."});
+        showRefusal({"pianoroll.no_song", "No song is connected."});
         return false;
     }
     auto clip = copyNotes(*song_, gesture_.selection());
     if (!clip.ok()) {
-        refuseClipboard(clip.error());
+        showRefusal(clip.error());
         return false;
     }
     const int bar = clip.value().lastBar + 1;
     auto edit = pasteEdit(*song_, clip.value(), bar, TrackMapping{}, gesture_.scope());
     if (!edit.ok()) {
-        refuseClipboard(edit.error());
+        showRefusal(edit.error());
         return false;
     }
     return submitPaste(edit.value(), bar, std::size_t(clip.value().lastBar - clip.value().firstBar + 1));
@@ -960,6 +1226,7 @@ void LayeredRollWidget::updateHover(const QPoint& p) {
 
 void LayeredRollWidget::cancelGesture() {
     // MG-421: a cancelled drag writes nothing and restores the selection from before the press.
+    stopHearing();
     if (gesture_.cancel()) {
         statusText_ = selectionText();
         emit selectionChanged();
@@ -972,6 +1239,7 @@ void LayeredRollWidget::mouseReleaseEvent(QMouseEvent* e) {
     const QPoint p = floorPoint(e->position());
     gesture_.setSnapOverride(e->modifiers().testFlag(Qt::AltModifier));
     gesture_.setConstrain(e->modifiers().testFlag(Qt::ShiftModifier));
+    stopHearing();
     handle(gesture_.release(*scene_, vp_, p.x(), p.y()));
     gesture_.setSnapOverride(false);
 }
@@ -1003,9 +1271,9 @@ QString LayeredRollWidget::zoomText() const { return QString::fromStdString(zoom
 
 void LayeredRollWidget::zoomTime(int steps, std::int64_t anchorX) {
     manualHorizontalNavigation();  // MG-428
-    setViewport(zoomHorizontal(vp_, steps, anchorX));
+    zoomTo(zoomHorizontal(vp_, steps, anchorX));
 }
-void LayeredRollWidget::zoomRows(int steps, std::int64_t anchorY) { setViewport(zoomVertical(vp_, steps, anchorY)); }
+void LayeredRollWidget::zoomRows(int steps, std::int64_t anchorY) { zoomTo(zoomVertical(vp_, steps, anchorY)); }
 void LayeredRollWidget::panView(std::int64_t dx, std::int64_t dy) {
     if (dx != 0) manualHorizontalNavigation();  // MG-428: vertical-only panning keeps follow
     setViewport(panBy(vp_, dx, dy));
@@ -1023,12 +1291,16 @@ bool LayeredRollWidget::keyboardAnchor(std::int64_t& x, std::int64_t& y) const {
     return false;
 }
 
+void LayeredRollWidget::resizeSelection(bool endEdge, int steps) {
+    if (scene_) handle(gesture_.resizeEdge(*scene_, endEdge ? RollGesture::Edge::End : RollGesture::Edge::Start, steps));
+}
+
 void LayeredRollWidget::fitSelection() {
     manualHorizontalNavigation();  // MG-428
     if (!scene_) return;
     const NoteBounds b = noteBounds(*scene_, gesture_.selectedIds());
     if (b.empty) return fitSong();
-    setViewport(fitBounds(vp_, b));
+    zoomTo(fitBounds(vp_, b));
 }
 
 void LayeredRollWidget::fitSong() {
@@ -1039,17 +1311,24 @@ void LayeredRollWidget::fitSong() {
         statusText_ = tr("Nothing to fit.");
         return;
     }
-    setViewport(fitBounds(vp_, b));
+    zoomTo(fitBounds(vp_, b));
 }
 
 void LayeredRollWidget::wheelEvent(QWheelEvent* e) {
     const QPoint a = floorPoint(e->position());
     const Qt::KeyboardModifiers m = e->modifiers();
+    // MG-1562: does this movement belong to the one before? The device says it with the gesture phase; without phases
+    // (wheels, and touchpads on Windows) two events at most kWheelRestMs apart are one movement.
+    bool continues = e->phase() != Qt::NoScrollPhase && e->phase() != Qt::ScrollBegin;
+    if (e->phase() == Qt::NoScrollPhase)
+        continues = e->timestamp() != 0 && lastWheelMs_ != 0 && e->timestamp() >= lastWheelMs_ && e->timestamp() - lastWheelMs_ <= kWheelRestMs;
+    lastWheelMs_ = e->timestamp();
     const Viewport next = wheel_.apply(vp_, e->angleDelta().x(), e->angleDelta().y(), m.testFlag(Qt::ControlModifier),
-                                       m.testFlag(Qt::ShiftModifier), m.testFlag(Qt::AltModifier), a.x(), a.y());
+                                       m.testFlag(Qt::ShiftModifier), m.testFlag(Qt::AltModifier), a.x(), a.y(), continues);
     if (!(next == vp_)) {
         if (next.scrollX != vp_.scrollX || !(next.zoom == vp_.zoom)) manualHorizontalNavigation();  // MG-428
-        setViewport(next);
+        if (next.zoom == vp_.zoom && next.rowHeight == vp_.rowHeight) setViewport(next);
+        else zoomTo(next);
     }
     e->accept();
 }
@@ -1074,9 +1353,15 @@ void LayeredRollWidget::keyPressEvent(QKeyEvent* e) {
             else panView(0, dir * 12 * vp_.rowHeight);
             return;
         }
+        if (!ctrl && !e->modifiers().testFlag(Qt::AltModifier) && k == Qt::Key_U) {  // MG-1566, MG-1575
+            if (shift) selectEarlier();
+            else backOneZoomStep();
+            return;
+        }
         if (!ctrl && k == Qt::Key_Z) { fitSelection(); return; }
         if (!ctrl && k == Qt::Key_X) { fitSong(); return; }
-        // MG-428: F follow (resume / off / on), G seek to the note cursor, Ctrl+L loop the selection, Ctrl+Shift+L clear.
+        // MG-428: F follow (resume / off / on), G seek to the note cursor, L loop the time range or the selection,
+        // Shift+L clear (not with Ctrl: the window uses those keys for Loop and Professional level).
         if (!ctrl && !shift && k == Qt::Key_F) {
             follow_.pressF();
             Viewport v = vp_;
@@ -1092,9 +1377,13 @@ void LayeredRollWidget::keyPressEvent(QKeyEvent* e) {
             requestSeek(t);
             return;
         }
-        if (ctrl && k == Qt::Key_L) {
+        if (!ctrl && k == Qt::Key_L) {
             if (shift) {
                 emit loopClearRequested();
+                return;
+            }
+            if (!gesture_.timeRange().empty()) {  // MG-1560: the shown range, also its empty bars
+                emit loopRequested(gesture_.timeRange());
                 return;
             }
             TickRange span{kMaxTick, 0};
@@ -1138,12 +1427,24 @@ void LayeredRollWidget::keyPressEvent(QKeyEvent* e) {
         return;
     }
     if (e->key() == Qt::Key_Escape) {
-        // MG-419: Escape first cancels a gesture in progress; otherwise it clears the selection.
+        // MG-419: Escape first cancels a gesture in progress; then (MG-1562) it ends an isolation; otherwise it clears the selection.
         if (gesture_.pressed()) {
             cancelGesture();
+        } else if (reasons_->isVisibleTo(this)) {
+            emit quantizeCancelRequested();
+        } else if (wideScope_) {
+            emit wideScopeEndRequested();
+        } else if (isolated()) {
+            emit isolationEndRequested();
         } else {
             handle(gesture_.clearSelection());
         }
+        return;
+    }
+    // MG-1562: I isolates tracks, Shift+I bars (view only; the editor decides which).
+    if (e->key() == Qt::Key_I && (e->modifiers() == Qt::NoModifier || e->modifiers() == Qt::ShiftModifier)) {
+        if (e->modifiers() == Qt::ShiftModifier) emit isolateBarsRequested();
+        else emit isolateTracksRequested();
         return;
     }
     // MG-414 keyboard paths: each press is at most one edit through the same sink checks.
@@ -1182,16 +1483,22 @@ void LayeredRollWidget::keyPressEvent(QKeyEvent* e) {
         switchActiveTrack(e->key() == Qt::Key_Down ? 1 : -1);
         return;
     }
+    // MG-1560: the time range grows or shrinks by one grid step (checked before the keys with fewer modifiers).
+    if (e->modifiers() == (Qt::ControlModifier | Qt::AltModifier | Qt::ShiftModifier) &&
+        (e->key() == Qt::Key_Left || e->key() == Qt::Key_Right)) {
+        extendTimeRange(e->key() == Qt::Key_Right ? 1 : -1);
+        return;
+    }
     // MG-421 keyboard edge resizing (checked before the Ctrl selection keys): Alt+Shift+Left/Right move the end edge,
     // Alt+Ctrl+Left/Right the start edge, by one grid position (one beat without snapping); one edit per press.
     if (e->modifiers().testFlag(Qt::AltModifier) && (e->key() == Qt::Key_Left || e->key() == Qt::Key_Right)) {
         const int steps = e->key() == Qt::Key_Right ? 1 : -1;
         if (e->modifiers().testFlag(Qt::ShiftModifier) && !e->modifiers().testFlag(Qt::ControlModifier)) {
-            handle(gesture_.resizeEdge(*scene_, RollGesture::Edge::End, steps));
+            resizeSelection(true, steps);
             return;
         }
         if (e->modifiers().testFlag(Qt::ControlModifier) && !e->modifiers().testFlag(Qt::ShiftModifier)) {
-            handle(gesture_.resizeEdge(*scene_, RollGesture::Edge::Start, steps));
+            resizeSelection(false, steps);
             return;
         }
     }
@@ -1225,7 +1532,10 @@ void LayeredRollWidget::keyPressEvent(QKeyEvent* e) {
         case Qt::Key_Equal: handle(gesture_.changeVelocity(*scene_, 8)); return;
         case Qt::Key_Minus: handle(gesture_.changeVelocity(*scene_, -8)); return;
         case Qt::Key_Return:
-        case Qt::Key_Enter: emit scopeConfirmationRequested(); return;
+        case Qt::Key_Enter:
+            if (reasons_->isVisibleTo(this)) emit quantizeApplyRequested();
+            else emit scopeConfirmationRequested();
+            return;
         case Qt::Key_A:
             if (e->modifiers().testFlag(Qt::ControlModifier)) {
                 handle(gesture_.selectAll(*scene_));
@@ -1243,24 +1553,42 @@ void LayeredRollWidget::focusOutEvent(QFocusEvent* e) {
 }
 
 void LayeredRollWidget::setSnapSettings(const SnapSettings& s) {
+    const bool changed = !(s == snap_);
     snap_ = s;
     gesture_.setSnap(snap_, timeMap_);
     updateAccessibleText();
+    if (changed) emit snapSettingsChanged();
 }
 
 QString LayeredRollWidget::gridText() const {
     return tr("Grid %1, snap %2").arg(QString::fromStdString(snap_.division.label()), snap_.enabled ? tr("on") : tr("off"));
 }
 
-void LayeredRollWidget::setQuantizePreview(const std::vector<QuantizeChange>& changes, const QString& summary) {
+// MG-1566: at the right edge, at most a third of a wide roll, so most notes stay in sight.
+void LayeredRollWidget::placeReasons() {
+    const int w = std::min(width(), std::max(width() / 3, 220));
+    const int h = std::min(height(), reasons_->sizeHintForRow(0) * reasons_->count() + 6);
+    reasons_->setGeometry(width() - w, 0, w, h);
+}
+
+void LayeredRollWidget::setQuantizePreview(const std::vector<QuantizeChange>& changes, const QString& summary, const QStringList& reasons) {
     quantizePreview_ = changes;
     quantizeText_ = summary.isEmpty() ? QString() : tr("Quantize preview: %1.").arg(summary);
+    reasons_->clear();
+    reasons_->addItems(reasons);
+    reasons_->setVisible(!reasons.isEmpty());
+    if (!reasons.isEmpty()) {
+        placeReasons();
+        reasons_->raise();
+        quantizeText_ += QLatin1Char(' ') + tr("Enter applies it, Escape drops it.");
+    }
     updateAccessibleText();
 }
 
 void LayeredRollWidget::clearQuantizePreview() {
     quantizePreview_.clear();
     quantizeText_.clear();
+    reasons_->hide();
     updateAccessibleText();
 }
 
@@ -1277,6 +1605,7 @@ void LayeredRollWidget::resizeEvent(QResizeEvent*) {
     if (glSurface_) glSurface_->setGeometry(rect());  // MG-429
     vp_.width = width();
     vp_.height = height();
+    if (reasons_->isVisibleTo(this)) placeReasons();
     refreshRollAccessibility(*this, a11y_, true);  // MG-530: the view size decides which notes are items
     emit viewportChanged();
 }

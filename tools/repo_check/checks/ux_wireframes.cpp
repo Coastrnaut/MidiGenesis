@@ -1,9 +1,9 @@
 // ux-wireframes (CTest ux.wireframes, ux.wireframes_negative): MG-311 render and check of the Studio 2.0 conceptual
 // wireframes, ported from scripts/ux_wireframes.py with the same layout rules, byte-exact SVG output, checks and
-// messages (MG-845, R6-269); the negative harness tests/scripts/test_ux_wireframes.py is folded into --self-test.
+// messages (MG-845); the negative harness tests/scripts/test_ux_wireframes.py is folded into --self-test.
 //   mg_repo_check ux-wireframes render [--root DIR]   screens.json -> 14 SVGs + generated section of wireframes.md
 //   mg_repo_check ux-wireframes check  [--root DIR]   exit 0 ok, 1 defects, 2 unreadable input
-// The layout specifications in docs/lab/engineering/rounds/round3/ux/wireframes/screens.json are written by hand; this
+// The layout specifications in tools/repo_check/data/ux/wireframes/screens.json are written by hand; this
 // check only draws them with the documented responsive rules. Output is deterministic; check re-renders in memory and
 // fails on any drift. Neutral greys only, text >= 12 px.
 #include <algorithm>
@@ -42,7 +42,7 @@ const std::string kBg = "#FFFFFF", kRegion = "#EFEFEF", kElem = "#FFFFFF", kStro
 constexpr ll kHeaderH = 56, kTabsH = 36, kStatusH = 28;
 const std::string kDot = "\xC2\xB7";     // middle dot
 const std::string kArrow = "\xE2\x86\x92";  // rightwards arrow
-constexpr const char* kUxRel = "docs/lab/engineering/rounds/round3/ux";
+constexpr const char* kUxRel = "tools/repo_check/data/ux";
 
 ll floorDiv(ll a, ll b) {
     ll q = a / b;

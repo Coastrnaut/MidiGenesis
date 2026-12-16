@@ -1,0 +1,147 @@
+// MG-3589 T016 / MG-3588 join: see cli_verb_transport.h.
+#include "cli_verb_transport.h"
+
+#include <QApplication>
+#include <QDir>
+#include <QFile>
+#include <QMetaObject>
+#include <QThread>
+
+#include "cli_send_preview.h"
+#include "midigenesis/core/json.h"
+
+namespace mg::gui {
+
+CliRouteVerbTransport::CliRouteVerbTransport(std::shared_ptr<qt::CliStudioRoute> route, QString dataDir, PreviewRunner runner)
+    : route_(std::move(route)), dataDir_(std::move(dataDir)), runner_(std::move(runner)) {}
+
+QString CliRouteVerbTransport::label() const { return QString::fromUtf8(qt::kCliRouteLabel) + (route_->program() ? QStringLiteral(" ") + QString::fromStdString(route_->program()->cliVersion) : QString()); }
+
+bool CliRouteVerbTransport::isMock() const { return route_->program() && route_->program()->fake; }
+
+void CliRouteVerbTransport::setProject(const std::string& projectId, const QString& projectDir) {
+    std::lock_guard lock(m_);
+    projectId_ = projectId;
+    projectDir_ = projectDir;
+}
+
+std::string CliRouteVerbTransport::projectId() const {
+    std::lock_guard lock(m_);
+    return projectId_.empty() ? std::string("studio-song") : projectId_;
+}
+
+QString CliRouteVerbTransport::projectDir() const {
+    std::lock_guard lock(m_);
+    if (!projectDir_.isEmpty()) return projectDir_;
+    const std::string id = projectId_.empty() ? std::string("studio-song") : projectId_;
+    return QDir(dataDir_).filePath(QStringLiteral("projects/") + QString::fromStdString(id));
+}
+
+VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& request) {
+    VerbSendResult out;
+    // The verb's one user turn, with no system prompt (the transmitted text is the request text byte for byte).
+    auto p = route_->prepare(projectId(), projectDir(), ai::verbs::verbName(request.verb), std::string(), request.text);
+    if (!p) {
+        out.failureCode = p.error().code;
+        out.failureText = p.error().message;
+        return out;
+    }
+    std::optional<qt::CliSendOutcome> o;
+    std::string refused, refusedText;
+    {
+        CliSendPreviewDialog dialog(*route_, p.value(), QApplication::activeWindow());
+        dialog_ = &dialog;
+        if (runner_) {
+            o = runner_(dialog);
+        } else {
+            QObject::connect(&dialog, &CliSendPreviewDialog::sendFinished, &dialog, &QDialog::accept);
+            dialog.exec();
+            o = dialog.outcome();
+        }
+        refused = dialog.refusedCode().toStdString();
+        refusedText = dialog.statusText().toStdString();
+        dialog_ = nullptr;
+    }
+    if (!o && !refused.empty()) {  // closed after the guard refused Send: the refusal is the outcome; nothing started
+        out.failureCode = refused;
+        out.failureText = refusedText.substr(std::min(refusedText.size(), refused.size() + 2));
+        return out;
+    }
+    if (!o) {  // closed without sending: nothing started
+        out.cancelled = true;
+        return out;
+    }
+    const auto& r = *o;
+    if (r.started) out.callRecordId = "call-" + std::to_string(r.callNumber);
+    if (route_->program()) out.cliVersion = route_->program()->cliVersion;
+    if (!r.started) {
+        out.failureCode = r.decision.code.empty() ? std::string("cli.refused") : r.decision.code;
+        out.failureText = r.decision.message;
+        return out;
+    }
+    if (r.response.failure.kind == ai::FailureKind::Cancelled || r.response.failure.code == "cancelled" ||
+        r.response.failure.code == "cli.cancelled") {
+        out.cancelled = true;
+        return out;
+    }
+    out.ok = r.response.ok;
+    out.reply = r.response.text;
+    if (!r.response.ok) {
+        out.failureCode = r.response.failure.code.empty() ? std::string("cli.failed") : r.response.failure.code;
+        out.failureText = r.response.failure.message;
+    }
+    return out;
+}
+
+VerbSendResult CliRouteVerbTransport::send(const ai::verbs::VerbRequest& request) {
+    // The preview is a window: it runs on the GUI thread; the panel calls send() from a worker thread and waits.
+    if (QThread::currentThread() == qApp->thread()) return runPreview(request);
+    VerbSendResult out;
+    QMetaObject::invokeMethod(qApp, [this, &request, &out] { out = runPreview(request); }, Qt::BlockingQueuedConnection);
+    return out;
+}
+
+void CliRouteVerbTransport::cancel() {
+    if (dialog_ && QThread::currentThread() == qApp->thread()) {
+        if (route_->sending()) dialog_->pressStop();
+        else dialog_->reject();
+        return;
+    }
+    route_->cancel();
+}
+
+void CliRouteVerbTransport::recordOutcome(const ai::verbs::VerbOutcome& o) {
+    // Beside the call record (FR-014): one line per verb outcome, names and codes only.
+    std::int64_t number = 0;
+    if (o.callRecordId.rfind("call-", 0) == 0) number = std::atoll(o.callRecordId.c_str() + 5);
+    Json j = Json::object();
+    j["schema"] = "mg.studio_cli_outcome/1";
+    j["call_number"] = Json(number);
+    j["call_record_id"] = o.callRecordId;
+    j["outcome"] = o.kind;
+    j["code"] = o.code;
+    j["version_id"] = o.versionId;
+    j["scope_leak"] = o.code == "regen.outside_scope";
+    const QString folder = qt::CliStudioRoute::providerFolder(projectDir());
+    QDir().mkpath(folder);
+    QFile f(QDir(folder).filePath(QStringLiteral("outcomes.jsonl")));
+    if (f.open(QIODevice::Append)) {
+        const std::string line = j.dump() + "\n";
+        f.write(line.data(), static_cast<qint64>(line.size()));
+    }
+}
+
+void installCliVerbTransport(std::shared_ptr<qt::CliStudioRoute> route, QString dataDir, CliRouteVerbTransport::PreviewRunner runner) {
+    std::weak_ptr<qt::CliStudioRoute> weak = route;
+    setVerbTransportSource([weak, dataDir, runner]() -> std::shared_ptr<VerbTransport> {
+        auto r = weak.lock();
+        if (!r || !r->state().chosen || !r->program() || !r->connected()) return nullptr;  // cached state only, no probe
+        return std::make_shared<CliRouteVerbTransport>(r, dataDir, runner);
+    });
+    // The probe runs only from the person's click (Prepare send, Create), never from a refresh (reader L6).
+    setVerbTransportProbe([weak] {
+        if (auto r = weak.lock(); r && r->state().chosen && !r->program()) (void)r->ensureProgram();
+    });
+}
+
+}  // namespace mg::gui

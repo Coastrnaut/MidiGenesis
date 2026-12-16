@@ -1,5 +1,5 @@
-// no-python-tooling (CTest governance.r6_no_python_tooling / governance.r6_no_python_tooling_selftest; MG-869, R6-293).
-// Closes the Round 6 tooling consolidation (owner, docs/lab/process/scripts-consolidation-plan.md): the repository's
+// no-python-tooling (CTest governance.r6_no_python_tooling / governance.r6_no_python_tooling_selftest; MG-869).
+// Closes the tooling consolidation (owner, docs/lab/process/scripts-consolidation-plan.md): the repository's
 // tooling is C++ and CMake. Every tracked Python or PowerShell file (.py .pyw .ps1 .psm1 .psd1, any letter case) must
 // sit in an allowed place listed below with its reason; a temporary entry names the feature that removes its files.
 //
@@ -68,7 +68,7 @@ const std::vector<Entry>& realAllowlist() {
             // Owner request 2026-12-05 (MG-869): the DAW and Hyper-V owner tools moved from scripts/daw and
             // scripts/owner to the engineering-owned docs/lab/engineering/owner-tools/; named before docs/lab/ (first
             // match wins) so each keeps its own reason and a missing Hyper-V script is still a stale entry.
-            // MG-1020 (Round 8 F07-5): the Ableton control surface moved to tools/daw/ableton/ (host-required Python).
+            // MG-1020 (F07-5): the Ableton control surface moved to tools/daw/ableton/ (host-required Python).
             {"tools/daw/ableton/", Kind::Permanent, "", "Ableton Live Remote Script (Live runs Python)"},
             {"docs/lab/engineering/owner-tools/hyperv-clean-vm.ps1", Kind::Permanent, "",
              "owner-only Hyper-V clean-VM check (Hyper-V has no portable interface)"},
@@ -400,7 +400,7 @@ void selfTest(Cases& c, const Context&) {
         {"tests/scripts/test_ledger.py", "planted-deleted-harness"},
         {"scripts/premerge_check.py", "planted-deleted-premerge"}, {"scripts/round6_bootstrap.py", "planted-deleted-round"},
         {"scripts/speckit_feature.py", "planted-deleted-bind"},    {"scripts/baseline_check.py", "planted-deleted-baseline"},
-        // MG-866 ported the Round 6 Python test folders; a Python file there is no longer allowed.
+        // MG-866 ported the old Python test folders; a Python file there is no longer allowed.
         {"tests/r6/hardening/x.py", "planted-ported-866-folder"}, {"tests/cli/studio/core/studio_cli_check.py", "planted-ported-866-file"},
         // MG-974 converted the taxonomy tests (and deleted fixture.py); no Python is left there.
         {"tests/r6/mgl/taxonomy/x.py", "planted-ported-974-folder"},
@@ -522,6 +522,33 @@ void selfTest(Cases& c, const Context&) {
         const auto o = runTree({{"docs/lab/x/my_ledger.py", ""}, {"docs/lab/x/ledger.pyx", ""}, {"docs/lab/x/ledger.py.md", ""}});
         c.expect("deleted-returned-look-alike", o.exit == kExitOk && !o.contains("[deleted-returned]"),
                  "names that only contain a deleted name are not hits");
+        // All fifteen names, written out here a second time, with the whole line a person reads.
+        const std::pair<const char*, const char*> names[] = {
+            {"run-gates.ps1", "MG-869 (successor: cmake --workflow --preset gate / cmake/gate.cmake)"},
+            {"preflight.ps1", "MG-869 (successor: cmake/gate.cmake)"},
+            {"check-repro.ps1", "MG-869 (successor: cmake/gate.cmake)"},
+            {"agent_slot.ps1", "MG-869 (successor: cmake/agent_slot.cmake)"},
+            {"workspace_adr_check.py", "MG-869 (successor: mg_repo_check workspace-adr)"},
+            {"source_register.py", "MG-869 (successor: tools/repo_check helpers/source_register.h)"},
+            {"register_layout_measure.py", "MG-869 (successor: none (one-off measurement, no caller))"},
+            {"repo_files.py", "MG-869 (successor: tools/repo_check helpers/files.cpp)"},
+            {"ledger.py", "MG-870 (successor: mg_ledger)"},
+            {"feature_evidence.py", "MG-870 (successor: mg_ledger evidence)"},
+            {"round6_bootstrap.py", "MG-873 (successor: mg_ledger round)"},
+            {"speckit_feature.py", "MG-873 (successor: mg_ledger bind)"},
+            {"premerge_check.py", "MG-873 (successor: mg_ledger premerge)"},
+            {"baseline_check.py", "MG-873 (successor: mg_ledger baseline)"},
+            {"source_register_replay.py", "MG-854 (successor: none (one-off measurement, no caller))"},
+        };
+        std::string missing;
+        for (const auto& [name, rest] : names) {
+            const std::string rel = std::string("docs/lab/x/") + name;
+            const auto all = runTree({{rel, "x = 1\n"}});
+            if (all.exit != kExitDefects || !all.contains("DEFECT " + rel + ":1 [deleted-returned] " + name + " was deleted by " + rest))
+                missing += std::string(" ") + name;
+        }
+        c.expect("deleted-returned-every-name", missing.empty() && returnedNames().size() == std::size(names),
+                 "each of the 15 deleted names is reported with its feature and successor; wrong:" + missing);
     }
     // Input error: unreadable file list.
     {

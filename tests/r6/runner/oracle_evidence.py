@@ -5,8 +5,8 @@ Python side of an old-against-new comparison (or imported its functions as an or
 C++. These tests use the old evidence.py instead: scripts/experiments of the `evidence.r7_oracle_runner` export
 (MG_R7_ORACLE_RUNNER) when set, else a git archive of scripts/experiments at tests/r6/evidence_slim/old_rev.txt cached
 in the temporary folder. evidence.py, run_experiment.py, freeze.py and stats.py of that revision are used together.
-Only path lines are re-pointed (the import path to the old folder, the old default root to this repository, and the
-files evidence.py found beside itself); every other line is the old code.
+Only path lines are re-pointed (the import path to the old folder, the old default root to this repository, the
+files evidence.py found beside itself, and a folder the repository has since moved); every other line is the old code.
 
   launcher()  the old evidence.py as a script (python -I <launcher> <form> ...)
   load()      the old evidence.py as a module (sys.path and sys.modules are restored after the load)
@@ -29,11 +29,23 @@ LINES = (  # (old text, new text with {lib} / {repo}, expected count or None for
     ("sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))", "sys.path.insert(0, {lib!r})", 1),
     ("Path(__file__).resolve().parents[2]", "Path({repo!r})", None),
     ("Path(__file__).resolve().parent / ", "Path({lib!r}) / ", None),
+    # MG-1112 moved the generated metric cards out of docs/ (tests/resources/generated/...); the old constant points there.
+    ('METRIC_CARDS = "docs/lab/engineering/rounds/round6/metric-cards"',
+     'METRIC_CARDS = "tests/resources/generated/engineering/rounds/round6/metric-cards"', 1),
 )
 
 
 def old_rev() -> str:
     return REV_FILE.read_text(encoding="utf-8").split()[0]
+
+
+def _remove_tree(path: Path) -> None:
+    """tests/r6/runner/tmpclean.py remove_tree (read-only files too), loaded from beside this file."""
+    spec = importlib.util.spec_from_file_location("mg_tmpclean", Path(__file__).resolve().parent / "tmpclean.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    if not mod.remove_tree(path):
+        print(f"warning: could not remove the temporary folder {path}", file=sys.stderr)
 
 
 def library() -> Path:
@@ -54,8 +66,18 @@ def library() -> Path:
         tar.extractall(part, filter="data")
     try:
         os.replace(part, cache)
-    except OSError:  # another test process placed it first
-        pass
+    except OSError:  # another test process placed it first, or a stale cache is in the way
+        if not (lib / "evidence.py").is_file():
+            # macOS deletes files in the per-user temp folder after about 3 days unused but keeps the folders, so an
+            # old cache can be a tree with no files: move it aside and put the fresh export in its place.
+            stale = Path(tempfile.mkdtemp(prefix=rev[:12] + "-stale-", dir=cache.parent))
+            try:
+                os.replace(cache, stale / "old")
+                os.replace(part, cache)
+            except OSError:  # another test process replaced it first
+                pass
+            _remove_tree(stale)
+    _remove_tree(part)  # an export that was not moved into place (gone when it was)
     if not (lib / "evidence.py").is_file():
         raise RuntimeError(f"oracle evidence.py: no scripts/experiments/evidence.py at {rev}")
     return lib

@@ -17,11 +17,12 @@ namespace mg::gui {
 QList<KeyReferenceRow> fixedKeyRows() {
     const QString roll = QObject::tr("Piano roll");
     const QString focus = QObject::tr("Focus");
-    // Same operations and keys as the "Layered piano roll (MG-530)" table in docs/lab/engineering/rounds/round3/ux/keyboard.md.
+    // Same operations and keys as the "Layered piano roll (MG-530)" table in tools/repo_check/data/ux/keyboard.md.
     static const char* const kRoll[][2] = {
         {"Move the note cursor (selects it)", "Ctrl+Right, Ctrl+Left; Ctrl+Up, Ctrl+Down within a chord"},
         {"Extend or toggle the selection", "Ctrl+Shift+arrows, Ctrl+Shift+Home, Ctrl+Shift+End, Ctrl+Space; Ctrl+A selects all"},
         {"Clear the selection, cancel a gesture", "Esc"},
+        {"Isolate the tracks or the bars of the selection, end it", "I, Shift+I, Esc"},  // MG-1562
         {"Create a note after the cursor", "Ctrl+Enter (B toggles the draw tool for the pointer)"},
         {"Move pitch", "Up, Down (Shift: one octave)"},
         {"Move in time", "Right, Left (one grid step with snap, else one beat)"},
@@ -31,6 +32,17 @@ QList<KeyReferenceRow> fixedKeyRows() {
         {"Copy, paste, duplicate", "Ctrl+C, Ctrl+V, Ctrl+Shift+V (into the active track), Ctrl+D"},
         {"Switch the active track", "Alt+Down next, Alt+Up previous visible, editable track (wraps)"},
         {"Zoom, scroll, fit", "Ctrl+= / Ctrl+-, Ctrl+Shift+= / Ctrl+Shift+-, Page Up/Down, Ctrl+Page Up/Down, Z, X"},
+        {"Follow the playback: resume, off, on", "F"},  // MG-1819 amendment 001
+        {"Move the playback position to the note cursor", "G"},
+        {"Scale guide on or off", "K"},  // MG-1819
+        {"Chord guide on or off", "J"},
+        {"Pitch view or drum lanes for percussion tracks", "Ctrl+Shift+D"},
+        {"Make the time range longer or shorter by one grid step", "Ctrl+Alt+Shift+Right, Ctrl+Alt+Shift+Left"},  // MG-1560
+        {"Loop the time range or the selection, clear the loop", "L, Shift+L"},
+        {"Back one zoom step", "U"},  // MG-1566
+        {"Earlier selection", "Shift+U"},  // MG-1575
+        {"Velocity lane: straight ramp by time, by the order of the notes", "R, Shift+R"},
+        {"Velocity lane: show that ramp first, apply it, drop it", "E, Shift+E, Enter, Esc"},  // MG-1556
     };
     QList<KeyReferenceRow> rows;
     for (const auto& r : kRoll) rows.push_back({roll, QObject::tr(r[0]), QString::fromLatin1(r[1]), {}, {}});

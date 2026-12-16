@@ -150,7 +150,10 @@ void TestMcpExport::toolsRegistered() {
         for (unsigned char c : t->title + t->description) QVERIFY2(c < 0x80, name);
         for (const auto& [k, v] : t->inputSchema["properties"].asObject()) {
             (void)v;
-            QVERIFY2(k == "session_id" || k == "project_id" || k == "candidate_id" || k == "seconds" || k == "include_wav", k.c_str());
+            // MG-3591: export.midi's ports and keep_source_routes choose the channel plan; still no destination or path
+            QVERIFY2(k == "session_id" || k == "project_id" || k == "candidate_id" || k == "seconds" || k == "include_wav" ||
+                         (std::string(name) == "export.midi" && (k == "ports" || k == "keep_source_routes")),
+                     k.c_str());
         }
         QVERIFY(!t->inputSchema["additionalProperties"].asBool(true));
         const Json entry = mcp::ToolRegistry::toolListEntry(*t);
@@ -193,6 +196,7 @@ void TestMcpExport::confirmationRequired() {
         auto u = f.call(name, args({{"session_id", Json("s_" + std::string(32, '0'))}, {"project_id", Json(o.project)}}));
         QVERIFY2(hasCode(u, "mcp.export.not_confirmed"), name);
     }
+    QVERIFY(hasCode(f.call("export.lanes", with(target(o), {{"layout", Json("general-14")}})), "mcp.export.not_confirmed"));
     f.setExportAllowed(true);
     for (const char* name : kTools) {
         auto r = f.call(name, target(o));
@@ -258,6 +262,15 @@ void TestMcpExport::noFileWritten() {
         QVERIFY(f.call(name, with(target(o), {{"file", Json("../escape.mid")}})).isError);
     }
     QVERIFY(!f.call("export.audio_preview", with(target(o), {{"seconds", Json(2)}, {"include_wav", Json(true)}})).isError);
+    // MG-3540: the lane export gives content too, and takes no destination.
+    const Json onLanes = with(target(o), {{"layout", Json("industrial-26")}});
+    const auto lanes = f.call("export.lanes", onLanes);
+    QVERIFY2(!lanes.isError, lanes.text.c_str());
+    const auto file = midi::readSmf(b64decode(lanes.structured["base64"].asString()));
+    QVERIFY(file.ok());
+    QCOMPARE(static_cast<int>(file.value().tracks.size()), static_cast<int>(lanes.structured["tracks"].asInt()) + 1);
+    QVERIFY(f.call("export.lanes", with(onLanes, {{"path", Json("C:/Windows/x.mid")}})).isError);
+    QVERIFY(hasCode(f.call("export.lanes", with(onLanes, {{"layout", Json("no-such-layout")}})), "layout.unknown"));
     QCOMPARE(snapshot(f.base()), before);
     // names and capabilities carry no file or path wording
     for (const auto* t : f.registry().tools()) {

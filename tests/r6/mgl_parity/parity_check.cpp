@@ -1,7 +1,7 @@
-// MG-831 (R6-255, RP-178 F4-01): `midigenesis mgl validate` and the MCP tool mgl.validate (midigenesis_mcp and, in Qt
+// MG-831 (plan item 255, RP-178 F4-01): `midigenesis mgl validate` and the MCP tool mgl.validate (midigenesis_mcp and, in Qt
 // builds, midigenesis_ws_mcp) give one validation answer. Runs the shipped executables over the RP-178 area-4 corpus
 // (tests/r6/mgl_parity/corpus), every `mgl` block of docs/mgl/grammar.md and tests/resources/generated/reference/mgl/model-reference.md that starts with
-// `MGL 1`, docs/samples/morning_canon.mgl and one generated oversize source. For every source the transport can carry,
+// `MGL 1`, examples/morning_canon.mgl and one generated oversize source. For every source the transport can carry,
 // MCP ok equals (CLI exit == 0) and the sorted formatDiagnostic strings built from the MCP diagnostics (severity, code,
 // message, path, line, column, hint) equal the sorted CLI diagnostic lines. Empty and oversize sources are refused by
 // MCP, invalid-UTF-8 sources are refused or answered ok:false (never ok:true); the CLI exits non-zero on empty and invalid-UTF-8 files. Offline: no network, no provider.
@@ -227,8 +227,8 @@ MG_TEST_MAIN_ARGS(r6_mcp_validate_parity, int argc, char** argv) {
         }
     }
     {
-        const fs::path canon = root / "docs/samples/morning_canon.mgl";
-        sources.push_back({"docs/samples/morning_canon.mgl", canon, readBytes(canon)});
+        const fs::path canon = root / "examples/morning_canon.mgl";
+        sources.push_back({"examples/morning_canon.mgl", canon, readBytes(canon)});
         ++guideCount;
     }
     {

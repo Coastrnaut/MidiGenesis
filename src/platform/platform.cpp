@@ -3,6 +3,7 @@
 #include "midigenesis/core/platform.h"
 
 #include <atomic>
+#include <cerrno>
 #include <chrono>
 #include <fstream>
 #include <iterator>
@@ -180,6 +181,12 @@ int writeNewFileDurably(const std::filesystem::path& tmp, std::string_view bytes
 int flushFileDurably(const std::filesystem::path& path, std::string& sys);
 // Replaces `target` with `tmp`. 0 ok, 1 replace failed (tmp still there), 2 replaced but the folder flush failed.
 int replaceDurably(const std::filesystem::path& tmp, const std::filesystem::path& target, std::string& sys);
+// Flushes a file's naming to the device after it was renamed or linked (MG-1282). 0 ok or not supported by this disk,
+// 2 failed. Windows: flushes the file itself, which is needed only after a hard link (its renames are write-through).
+int flushNaming(const std::filesystem::path& target, std::string& sys);
+// Renames `tmp` to `target` unless that name is taken, in one system step. 0 ok, 1 the name is taken, 2 not supported
+// here, 3 failed (MG-1282).
+int renameExclusive(const std::filesystem::path& tmp, const std::filesystem::path& target, std::string& sys);
 // Appends bytes at the end of `path` (created when missing) and flushes to the device. 0 ok, 1 open failed, 2 write
 // failed or short, 3 flush or close failed, 4 disk full (MG-1079 amendment 003).
 int appendFileDurably(const std::filesystem::path& path, std::string_view bytes, AppendFault failAt, bool flush, std::string& sys);
@@ -247,11 +254,11 @@ mg::Status saveAtomic(const std::filesystem::path& target, std::string_view byte
         return mg::Status::fail("io.rename", "cannot replace '" + where + "'");
     }
     switch (detail::replaceDurably(tmp, target, sys)) {
-        case 0: return mg::okStatus();
+        case 0:
+            if (options.failAt != SaveStep::FolderFlush) return mg::okStatus();
+            return mg::Status::fail("io.folder_flush", "replaced, but the folder could not be flushed");
         case 1: discard(); return mg::Status::fail("io.rename", withSystem("cannot replace '" + where + "'", sys));
-        default:
-            return mg::Status::fail("io.rename", withSystem("replaced, but the folder could not be flushed: " +
-                                                                nativeUtf8(target.parent_path()), sys));
+        default: return mg::Status::fail("io.folder_flush", withSystem("replaced, but the folder could not be flushed", sys));
     }
 }
 
@@ -269,6 +276,63 @@ mg::Status replaceFile(const std::filesystem::path& tmp, const std::filesystem::
         case 1: return mg::Status::fail("io.rename", withSystem("the file could not be replaced", sys));
         default: return mg::Status::fail("io.folder_flush", withSystem("replaced, but the folder could not be flushed", sys));
     }
+}
+
+namespace {
+
+// The naming step of placeNewFile. `linked`: it was a hard link, not a rename.
+mg::Status nameExclusively(const std::filesystem::path& tmp, const std::filesystem::path& target, const SaveOptions& options, bool& linked) {
+    namespace fs = std::filesystem;
+    const auto taken = [] { return mg::Status::fail("io.exists", "a file with that name exists; it was not changed"); };
+    std::string sys;
+    switch (options.noExclusiveRename ? 2 : detail::renameExclusive(tmp, target, sys)) {
+        case 0: return mg::okStatus();
+        case 1: return taken();
+        case 2: break;  // not supported here: try a hard link
+        default: return mg::Status::fail("io.rename", withSystem("the file could not be given its name", sys));
+    }
+    if (!options.noHardLink) {
+        std::error_code ec;
+        fs::create_hard_link(tmp, target, ec);
+        if (!ec) {
+            linked = true;
+            fs::remove(tmp, ec);  // the file has both names until here; a leftover is the caller's to clean up
+            return mg::okStatus();
+        }
+        if (ec == std::errc::file_exists) return taken();
+    }
+    return mg::Status::fail("io.no_exclusive_rename", "this disk cannot name a file without the risk of replacing another one");
+}
+
+}  // namespace
+
+mg::Status placeNewFile(const std::filesystem::path& tmp, const std::filesystem::path& target, const SaveOptions& options) {
+    std::string sys;
+    if (options.failAt == SaveStep::Flush || detail::flushFileDurably(tmp, sys) != 0)
+        return mg::Status::fail("io.flush", withSystem("the new file could not be flushed to the device", sys));
+    if (options.beforePublish) options.beforePublish();
+    bool linked = false;
+    if (auto s = nameExclusively(tmp, target, options, linked); !s.ok()) return s;
+    if (options.failAt == SaveStep::FolderFlush || ((linked || !kWindows) && detail::flushNaming(target, sys) != 0))
+        return mg::Status::fail("io.folder_flush", withSystem("in place, but the folder could not be flushed", sys));
+    return mg::okStatus();
+}
+
+mg::Status checkPlaceNewFile(const std::filesystem::path& probe, const std::filesystem::path& probe2, const SaveOptions& options) {
+    std::string sys;
+    if (detail::writeNewFileDurably(probe, {}, SaveStep::None, sys) != 0) return mg::okStatus();
+    bool linked = false;
+    auto s = nameExclusively(probe, probe2, options, linked);
+    std::error_code ec;
+    if (s.ok()) std::filesystem::remove(probe2, ec);  // only what this call made: probe2 may be another program's file
+    std::filesystem::remove(probe, ec);
+    return s.ok() || s.error().code != "io.no_exclusive_rename" ? mg::okStatus() : s;
+}
+
+bool folderFlushUnsupported(int error) {
+    for (const int known : {EINVAL, ENOTSUP, EOPNOTSUPP, ENOSYS})
+        if (error == known) return true;
+    return false;
 }
 
 mg::Status appendDurable(const std::filesystem::path& path, std::string_view bytes, const AppendOptions& options) {

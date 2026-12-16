@@ -1,4 +1,4 @@
-// release-docs (CTest governance.release_docs, governance.release_docs_negative; MG-579, batch R6-277 / MG-853, was
+// release-docs (CTest governance.release_docs, governance.release_docs_negative; MG-579, MG-853, was
 // scripts/release_docs_check.py in its MG-865 version with the cmake/owner/ scripts).
 //
 // Checks docs/lab/engineering/release/packaging.md and README.md against the build files, the ledger and the owner
@@ -12,7 +12,7 @@
 //   CLM  no publication claim at all (release hold OD-4); no clean-VM/clean-machine or MIDI device success claim
 //        unless the matching ledger real-validation sub-gate is pass; negated or pending sentences are not claims
 //   RDM  README: research preview, release hold, links to the packaging document, the release readiness report and
-//        the Round 3 guides; none of the stale statements
+//        the studio guides; none of the stale statements
 //   PRV  no e-mail address and no user-profile path in either document
 //   mg_repo_check release-docs [--root DIR] [--self-test]
 // Exit 0 OK, 1 violations (one 'ERROR <rule> ...' line each), 2 missing input. Portable standard C++20; read-only, no
@@ -338,7 +338,7 @@ vector<string> check(const fs::path& root) {
                                   "docs/guides/quickstart.md", "docs/guides/professional.md", "docs/guides/ai-composer.md",
                                   "docs/guides/privacy-security.md",
                                   // RP-186 (owner 2026-12-05): workspace-format.md and developer-architecture.md left the
-                                  // public set (lab copies under docs/lab/reference/guides/); README links their public
+                                  // public set (their full copies are folded into the kept pages); README links their public
                                   // successors, the CLI reference (merged workspace CLI) and the architecture overview.
                                   "docs/cli/README.md", "docs/architecture/README.md"};
     for (const auto& link : links)

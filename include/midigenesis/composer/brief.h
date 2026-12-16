@@ -30,6 +30,7 @@ inline constexpr std::size_t kMaxPromptBytes = 16384;  // same as the durable se
 inline constexpr std::size_t kMaxGenreBytes = 64;
 inline constexpr std::size_t kMaxMoodBytes = 128;
 inline constexpr std::size_t kMaxInstruments = 16;
+inline constexpr std::size_t kMaxInstrumentsWithLayers = 32;  // MG-3538: one name for each layer, when a number is chosen
 inline constexpr std::size_t kMaxInstrumentBytes = 64;
 inline constexpr std::size_t kMaxConstraints = 32;
 inline constexpr std::size_t kMaxConstraintBytes = 300;
@@ -49,8 +50,10 @@ struct SongBrief {
     std::optional<double> tempo;            // BPM 20..300
     std::optional<Meter> meter;             // 1..32 / 1,2,4,8,16,32
     std::optional<double> durationSeconds;  // 2..1200
-    std::vector<std::string> instruments;   // <= 16, each 1..64 bytes
+    std::vector<std::string> instruments;   // <= 16 (32 with layers), each 1..64 bytes
     std::vector<std::string> constraints;   // <= 32, each 1..300 bytes
+    std::optional<int> layers;              // MG-3538: 2..32 TRACKs, drums included; written only when chosen
+    std::optional<std::string> tuning;      // MG-3538: theory::lowTunings() id; written only when chosen
     bool operator==(const SongBrief&) const = default;
 };
 
@@ -82,16 +85,31 @@ std::optional<std::string> briefArtistReference(const SongBrief& b);
 // Field-by-field conversion for the offline lead composer (MG-203): prompt -> text, genre, mood, tempo, meter,
 // duration. Instruments and constraints have no lead-composer field; they stay in the brief and the ticket.
 orch::CompositionBrief toCompositionBrief(const SongBrief& b);
+// MG-1399: the title of a song composed from a brief. A title the text states wins (called, named,
+// titled or title followed by "X" in quotes, or "title: X" up to the line end). Otherwise the first words of the text, up to 60 bytes;
+// a longer text gets a short mark made from the whole text, so two different briefs never share a title. A blank text
+// gives an empty title.
+std::string briefTitle(std::string_view text);
+// MG-1399: the offline song request of a brief: the planner's reading of the text (ai::planFromConstraints), with the
+// structured genre, tempo, meter, mood and duration of the brief in front of it, and briefTitle as the title. No model is
+// contacted. A brief that names no metre gets the one of its genre (a jig runs in 6/8). A non-empty `preset` replaces the
+// genre of the brief and leaves everything else it states; what the brief does not state is left to the preset, its form
+// included. A stated tempo outside the composer's 40..200 BPM is moved to the nearer limit and `tempoNote` says so (empty
+// otherwise). Errors: the first briefIssues() entry, composer.brief.empty,
+// composer.brief.artist_reference, song.unknown_preset.
+Result<gen::ComposeRequest> requestFromBrief(const SongBrief& b, std::uint64_t seed, const std::string& preset = {},
+                                             std::string* tempoNote = nullptr);
 // EP-25 (2026-12-03): a tempo or metre written only in the prose. tempoFromText finds the first "<n> BPM", "<n>bpm" or
 // "BPM: <n>" (case-insensitive, whole word, 20..300); MG-886 adds "<n> beats per minute", "<n> beats a minute" and
-// "tempo <n>" ("tempo: <n>", "tempo of <n>"); meterFromText finds the first "<n>/<d>" with n 1..32 and d 1, 2,
+// "tempo <n>" ("tempo: <n>", "tempo of <n>"); MG-1408 adds a note value ("dotted quarter = 60" is 90; the forms are in
+// ai/beat_unit.h); meterFromText finds the first "<n>/<d>" with n 1..32 and d 1, 2,
 // 4, 8, 16 or 32 that is not part of a longer number. toCompositionBrief and toPlanBrief use them only when the
 // structured tempo or metre is unset; a structured field always wins.
 std::optional<double> tempoFromText(std::string_view text);
 // MG-886: a tempo-like phrase of the prose as written and the number it states.
 struct TempoPhrase {
     std::string text;
-    double value = 0.0;
+    double value = 0.0;  // quarter notes per minute
 };
 // MG-886: the tempo-like phrases (same forms as tempoFromText) whose value is outside 20..300, in order, when the text
 // states no usable tempo; empty when tempoFromText finds one. Callers announce them instead of defaulting silently.

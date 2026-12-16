@@ -17,6 +17,9 @@
 using namespace mg;
 
 namespace {
+// MG-1079: the mock clock of a key-ring run, pinned before the ring's hard stop (ai::kKeyRingHardStopUtc,
+// 2026-12-13T04:59:00Z); on the system clock every such run is refused with budget.campaign_ended after that time.
+const QString kMockNowUtc = QStringLiteral("2026-12-12T12:00:00.000Z");
 Json readJson(const QString& path) {
     QFile f(path);
     if (!f.open(QIODevice::ReadOnly)) return Json();
@@ -71,6 +74,7 @@ private slots:
     void dryRunListsTheCliPlan();
     void usageStopAndLedger();
     void resumeWithoutResending();
+    void loopsNeedTheirLinesOnDisk();
     void midiParityAcrossBackends();
 
 private:
@@ -474,6 +478,29 @@ void TestRealValidationCli::resumeWithoutResending() {
         QCOMPARE(run("fullsong", QStringList{"--provider", "claude", "--mock", "yes", "--dry-run", "yes", "--attempt", n, "--out", path("resume-r")}), 2);
 }
 
+// MG-1134 FR-019, FR-020: no loop starts without its dispatch lines on disk; after a lost answer line no further loop
+// starts.
+void TestRealValidationCli::loopsNeedTheirLinesOnDisk() {
+    using Fault = mg::platform::AppendFault;
+    int n = 0;
+    auto loopsAfter = [&](const QString& file, const char* event, Fault fault) {
+        const QString out = path(QString("loop-disk-%1").arg(++n));
+        mgrv::testing::plantRecordFault(file, event, fault);
+        const int code = run("fullsong", QStringList{"--provider", "claude", "--mock", "yes", "--backend", "cli", "--variant", "tool_use", "--windows",
+                                                     "first-window-per-track", "--repairs", "0", "--critique", "0", "--loop-turn-budget", "3", "--checkpoint",
+                                                     out + "-loops.jsonl", "--out", out, "--work", out + "-work"} +
+                                             fakeSingle() + fakeLoop());
+        mgrv::testing::plantRecordFault({}, {}, Fault::None);
+        if (code != 3) return std::int64_t(-1);
+        const Json r = readJson(QDir(out).filePath("result.json"));
+        return r["stop_reason"].asString() == "real.record_write" ? r["cli"]["loops"].asInt() : std::int64_t(-2);
+    };
+    QCOMPARE(loopsAfter("loops.jsonl", "loop_dispatch", Fault::DiskFull), std::int64_t(0));
+    QCOMPARE(loopsAfter("wire.jsonl", "dispatch", Fault::Flush), std::int64_t(0));
+    QCOMPARE(loopsAfter("wire.jsonl", "result", Fault::DiskFull), std::int64_t(1));
+    QCOMPARE(loopsAfter("loops.jsonl", "loop_answer", Fault::DiskFull), std::int64_t(1));
+}
+
 // MG-1219: the songs index of one run (<out>/experiments/<experiment>/<utc>/songs/index.csv under a mock run).
 static QString findSongsIndex(const QString& out) {
     QDirIterator it(QDir(out).filePath("experiments"), QStringList{"index.csv"}, QDir::Files, QDirIterator::Subdirectories);
@@ -556,7 +583,7 @@ void TestRealValidationCli::midiParityAcrossBackends() {
         ringLedger = QDir(path("par-ring")).filePath("keyring-ledger.json");
         QVERIFY(ai::saveKeyRingLedger(ringLedger.toStdString(), l).ok());
     }
-    const QStringList apiRing = {"--share", "research", "--key-ring-ledger", ringLedger, "--song-cap-usd", "5"};
+    const QStringList apiRing = {"--share", "research", "--key-ring-ledger", ringLedger, "--song-cap-usd", "5", "--now-utc", kMockNowUtc};
     code = run("fullsong", fs + apiRing + QStringList{"--out", path("pfs-api"), "--work", path("pfs-api-work")});
     QVERIFY2(code == 0 || code == 3, std::to_string(code).c_str());
     code = run("fullsong", fs + fakeSingle() + fakeLoop() + QStringList{"--backend", "cli", "--out", path("pfs-cli"), "--work", path("pfs-cli-work")});

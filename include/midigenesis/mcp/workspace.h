@@ -18,6 +18,7 @@
 #include <vector>
 
 #include "midigenesis/core/result.h"
+#include "midigenesis/generators/candidate_record.h"
 #include "midigenesis/mgl/transaction.h"
 
 namespace mg::mcp {
@@ -65,7 +66,14 @@ struct Candidate {
     // transaction JSON, or the compile seed, or the compact refinement request).
     std::string origin = "transaction";
     std::string replay;
+    std::vector<mgl::Diagnostic> notes;  // MG-3551: what the transaction's receipt said although it went well
+    // MG-3590: the MG-3578 record of this candidate (whole-song scope; base token = the base revision; tool = the origin;
+    // no prompts, transcripts or credentials). Candidate tools return it; nothing here applies a candidate to a song.
+    edit::CandidateRecord record;
 };
+// MG-3590: the MG-3578 record of a candidate made from `before` (revision `baseRevision`) with result `after`.
+edit::CandidateRecord sessionCandidateRecord(const Composition& before, const Composition& after, const std::string& baseRevision,
+                                             const std::string& tool, const std::string& parentRecordId);
 
 // MG-194 undo receipt: the state a removed candidate was derived from.
 struct UndoReceipt {

@@ -1,4 +1,4 @@
-// check-package (MG-856, R6-281; was scripts/check_package.py, MG-123 package verifier): checks an installed
+// check-package (MG-856; was scripts/check_package.py, MG-123 package verifier): checks an installed
 // MidiGenesis tree and writes the package report (manifest).
 //   mg_repo_check check-package <install-prefix> [--manifest OUT.json] [--source TEXT] [--launch [--no-gui]]
 //                               [--launch-results FILE] [--launch-plan]

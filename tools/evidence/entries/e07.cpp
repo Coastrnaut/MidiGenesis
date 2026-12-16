@@ -1,5 +1,5 @@
-// E07 X5b MIDI export roundtrip (MG-774, R6-028; migrated by MG-939, Round 7 M3): the analysis of
-// scripts/experiments/e07/analysis.py up to the R7 rewrite, ported literally over recorded studio results.
+// E07 X5b MIDI export roundtrip (MG-774; migrated by MG-939, M3): the analysis of
+// scripts/experiments/e07/analysis.py before its rewrite, ported literally over recorded studio results.
 //
 // The step list reads the catalog, exports every census unit as a package, re-imports its SMF with `studio snapshot`
 // (the old calls) and compares the two SMF files with one declared `studio smf diff --what notes [--drop-report]` call

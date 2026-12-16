@@ -1,0 +1,1397 @@
+{
+ "entry": "E-41",
+ "entry_hash": "76e17d3c3a62fb27c4e65bab44d6b86d5207406a3237e63e5a274dbf7288eec8",
+ "metrics": [
+  {
+   "metric": "arrangement.density_balance",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "arrangement.instrumentation_coverage",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "arrangement.polyphony",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "arrangement.register_collisions",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "arrangement.role_separation",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "arrangement.section_contrast",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "development.motif_edit_distance",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "development.novelty_ratio",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "development.repetition_balance",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "development.transformation_diversity",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "expression.articulation_variety",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "expression.dynamic_arc_fit",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "fails"
+   }
+  },
+  {
+   "metric": "expression.microtiming",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "expression.velocity_arc",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "expression.velocity_range",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds"
+   }
+  },
+  {
+   "metric": "expressive.accent_consistency",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "fails"
+   }
+  },
+  {
+   "metric": "expressive.articulation_ratio",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "expressive.dynamic_range",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds"
+   }
+  },
+  {
+   "metric": "expressive.phrase_end_lengthening",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "expressive.tempo_deviation",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "expressive.velocity_contour_correlation",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "fails"
+   }
+  },
+  {
+   "metric": "form.boundary_novelty",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "form.motif_recurrence",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "form.phrase_length_entropy",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "form.repeated_block_coverage",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "form.section_contrast",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "form.self_similarity_mean",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "groove.accent_agreement",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "fails"
+   }
+  },
+  {
+   "metric": "groove.complementary_coverage",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "groove.kick_bass_alignment",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "groove.onset_collision_density",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "groove.timing_deviation",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "harmony.accented_nct_resolution",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "harmony.cadence_coverage",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "harmony.cadence_strength",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "harmony.change_rate",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "harmony.chord_tone_duration",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "harmony.chord_tone_ratio",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "harmony.chromaticism",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "harmony.common_tone_retention",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "harmony.dissonance_rate",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "harmony.harmonic_rhythm_regularity",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "harmony.progression_entropy",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "harmony.scale_alignment",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "harmony.voice_leading_smoothness",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "interval.contour_reversal_rate",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "interval.gap_fill",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "interval.leap_ratio",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "interval.longest_repeat",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "interval.mean_abs",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "interval.transition_entropy",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "longform.energy_arc_fit",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "longform.final_resolution",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "longform.form_balance",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "longform.repetition_balance",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "longform.tension_resolution",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "longform.transition_smoothness",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "melody.contour_variety",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "melody.interval_entropy",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "melody.leap_recovery",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "melody.motif_recurrence",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "melody.phrase_development",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "fails",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "melody.pitch_entropy",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "melody.range_usage",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "melody.stepwise_ratio",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "pitch.class_entropy_weighted",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "pitch.class_transition_entropy",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "pitch.range_semitones",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "pitch.register_shift_jsd",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "track_reorder": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "pitch.repeated_ratio",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "pitch.unique_count",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "rhythm.accent_alignment",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "fails"
+   }
+  },
+  {
+   "metric": "rhythm.density_consistency",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "rhythm.diversity",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "rhythm.duration_entropy",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "rhythm.groove_consistency",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "rhythm.ioi_median",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "rhythm.lhl_syncopation",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "rhythm.meter_coherence",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "rhythm.metric_accent_alignment",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "fails"
+   }
+  },
+  {
+   "metric": "rhythm.onset_entropy",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "rhythm.pattern_similarity",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "rhythm.syncopation",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "seam.cadence_at_boundary",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "seam.closing_long_note",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "seam.closing_tonic",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "seam.density_step",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "fails",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "seam.harmonic_continuity",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "seam.pitch_jump",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "song.energy_curve_fit",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds"
+   }
+  },
+  {
+   "metric": "song.hook_distinctiveness",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "song.melody_chord_tone_time",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "song.melody_fit_section_min",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "song.melody_in_scale_time",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "song.melody_strong_beat_chord_tones",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "song.section_contrast",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "tension.centroid_motion",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "tension.key_distance",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "tension.pc_dispersion",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "tension.resolution_lag",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "texture.active_track_variance",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "texture.density_arc",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "texture.empty_beat_rate",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "texture.polyphony_mean",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "texture.polyphony_variance",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "texture.register_occupancy",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "texture.sustained_overlap",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "voice.assignment_cost",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "voice.crossing_rate",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "voice.outer_contrary_motion",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "voice.parallel_perfect_rate",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "voice.spacing_wide_rate",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  },
+  {
+   "metric": "voice.unresolved_tendency",
+   "relations": {
+    "channel_remap": "holds",
+    "enharmonic_respell": "holds",
+    "tempo_scale": "holds",
+    "time_shift:bars": "holds",
+    "time_shift:ticks": "holds",
+    "track_reorder": "holds",
+    "transpose": "holds",
+    "velocity_scale": "holds"
+   }
+  }
+ ],
+ "schema": "midigenesis.r6.metric_card_results.v1"
+}

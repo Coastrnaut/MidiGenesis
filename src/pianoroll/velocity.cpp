@@ -5,6 +5,9 @@
 #include <cstdlib>
 #include <tuple>
 
+#include "midigenesis/pianoroll/gesture.h"  // pitchName
+#include "midigenesis/pianoroll/select.h"   // pitchShown
+
 namespace mg::roll {
 
 int laneY(int velocity, int height) {
@@ -29,7 +32,7 @@ std::vector<VelocityBar> velocityBars(const Scene& scene, const LayerOrder& orde
         const bool context = !scope.contains(lv.trackId);
         for (const NoteItem& n : t->items) {
             const std::int64_t x = vp.xOfTick(n.start);
-            if (x < 0 || x >= vp.width) continue;
+            if (x < 0 || x >= vp.width || !pitchShown(vp.rows, n.pitch)) continue;  // MG-1503: no bar for a note that the folded view hides
             VelocityBar b;
             b.noteId = n.noteId;
             b.trackId = n.trackId;
@@ -111,6 +114,30 @@ std::vector<NoteVelocity> rampSelection(const Scene& scene, const std::vector<No
         }
     if (!first) return {};
     return rampVelocities(scene, targets, first->start, first->velocity, last->start, last->velocity);
+}
+
+std::vector<NoteVelocity> rampByNoteOrder(const Scene& scene, const std::vector<NoteTarget>& targets) {
+    std::vector<const NoteItem*> notes;
+    for (const auto& t : targets)
+        if (const NoteItem* n = scene.findNote(t.noteId)) notes.push_back(n);
+    std::stable_sort(notes.begin(), notes.end(), [](const NoteItem* a, const NoteItem* b) {
+        return std::tie(a->start, a->pitch, a->noteId) < std::tie(b->start, b->pitch, b->noteId);
+    });
+    std::vector<NoteVelocity> out;
+    const std::int64_t last = std::int64_t(notes.size()) - 1;
+    for (std::int64_t i = 0; i <= last; ++i) {
+        const std::int64_t v0 = notes.front()->velocity, v1 = notes.back()->velocity;
+        out.push_back({notes[std::size_t(i)]->noteId, int(last == 0 ? v0 : roundDiv(v0 * last + (v1 - v0) * i, last))});
+    }
+    return out;
+}
+
+std::vector<std::string> velocityChangeLines(const Scene& scene, const NoteEdit& edit) {
+    std::vector<std::string> out;
+    for (const NoteVelocity& v : edit.velocities)
+        if (const NoteItem* n = scene.findNote(v.noteId); n && n->velocity != v.velocity)
+            out.push_back(pitchName(n->pitch) + ": " + std::to_string(n->velocity) + " to " + std::to_string(v.velocity));
+    return out;
 }
 
 NoteEdit velocityEdit(const Scene& scene, const std::vector<NoteTarget>& targets, const std::vector<NoteVelocity>& values,

@@ -1,4 +1,4 @@
-// MG-1143 (CR-08): the start-label file docs/lab/engineering/backlog/start-labels.tsv, read by
+// MG-1143 (CR-08): the start-label file .autonomy/backlog/start-labels.tsv, read by
 // `mg_ledger backlog --recordable` (backlog.h). One row per open id: `id<TAB>label<TAB>reason`, label one of PRE, WIN,
 // X06, T6, AFTER-PAID-WINDOW. Standard C++20 only; no Qt, no mg_core.
 #pragma once
@@ -12,7 +12,7 @@
 
 namespace mgledger {
 
-inline const char* const kStartLabelsRel = "docs/lab/engineering/backlog/start-labels.tsv";
+inline const char* const kStartLabelsRel = ".autonomy/backlog/start-labels.tsv";
 
 // The label vocabulary in its fixed order (the order of the output header).
 const std::vector<std::string>& startLabelVocabulary();

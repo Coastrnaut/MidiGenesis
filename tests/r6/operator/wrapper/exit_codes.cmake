@@ -1,5 +1,5 @@
 # MG-729 (R6-182) governance.r6_operator_exit_codes: the wrapper's one exit table (EXIT in scripts/experiments/studio.py)
-# uses only R6-061 codes with the same key as the studio catalog's exit_codes, and no literal exit code appears outside
+# uses only plan item 061 codes with the same key as the studio catalog's exit_codes, and no literal exit code appears outside
 # it. Two planted copies (an extra code 11, a literal `return 4`) must be rejected. `cmake -P` with -DREPO and -DCORE
 # (midigenesis_studio_core, for the catalog); read-only.
 cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI

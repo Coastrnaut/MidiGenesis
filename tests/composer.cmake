@@ -1,4 +1,4 @@
-# Round 3 AI composer workspace (MG-447..). Included from tests/CMakeLists.txt. Qt-free checks link only mg_core and run in
+# Studio 2.0 AI composer workspace (MG-447..). Included from tests/CMakeLists.txt. Qt-free checks link only mg_core and run in
 # every preset including core-only; the Qt panel tests live in tests/gui (globbed) and take RESOURCE_LOCK qt-offscreen here (MG-1197).
 
 # MG-447: natural-language brief (round trip, strict parse, validation table, conversion oracle, no dispatch while typing,
@@ -52,3 +52,21 @@ if(MIDIGENESIS_BUILD_QT)
         endif()
     endforeach()
 endif()
+
+# MG-1417: undeclared cross-track links in the album check (shared six-note figures not declared in the bible, declared
+# figures counted apart, repeated notes skipped, not-applicable album, planted declared-only failure, exact counts past
+# the 8 listed figures, refusals, deterministic bytes, MG-695 results unchanged). Written and compiled; run in the
+# owner's final test run (2026-12-12 direction).
+mg_test_program(mg_core_tests album_undeclared_links_check "${PROJECT_SOURCE_DIR}/tests/album/checks/album_undeclared_links_check.cpp")
+target_link_libraries(album_undeclared_links_check PRIVATE mg_core)
+mg_apply_flags(album_undeclared_links_check)
+add_test(NAME core.album_links_undeclared COMMAND mg_core_tests album_undeclared_links_check)
+set_tests_properties(core.album_links_undeclared PROPERTIES PASS_REGULAR_EXPRESSION "album_undeclared_links_check: OK" TIMEOUT 300)
+
+# MG-1418: the optional `intended` mark of a relation-plan pair: round trip, unmarked plans keep their keys and bytes,
+# non-boolean marks refused, no validation change. Written and compiled; run in the owner's final test run.
+mg_test_program(mg_core_tests relation_plan_intended_check "${PROJECT_SOURCE_DIR}/tests/album/checks/relation_plan_intended_check.cpp")
+target_link_libraries(relation_plan_intended_check PRIVATE mg_core)
+mg_apply_flags(relation_plan_intended_check)
+add_test(NAME core.album_relation_plan_intended COMMAND mg_core_tests relation_plan_intended_check)
+set_tests_properties(core.album_relation_plan_intended PROPERTIES PASS_REGULAR_EXPRESSION "relation_plan_intended_check: OK" TIMEOUT 300)

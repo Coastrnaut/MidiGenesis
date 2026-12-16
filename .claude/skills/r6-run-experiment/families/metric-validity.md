@@ -1,7 +1,7 @@
 # Family runbook: Metric validity
 
 What this family measures: detector calibration, validator error rates, seed variance, composite exploitation, metamorphic relations, known groups, effective number and null controls. Background on the studio commands the analyses use: the experiment
-cookbook (docs/lab/reference/cli/cookbook-experiments.md); you do not run those commands yourself here.
+cookbook (docs/cli/README.md); you do not run those commands yourself here.
 
 Entries: E04, E05, E09, E10, E41, E43, E44, E64
 

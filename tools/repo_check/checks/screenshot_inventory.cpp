@@ -1,19 +1,19 @@
 // screenshot-inventory (CTest governance.screenshot_inventory, governance.screenshot_inventory_selftest and, through
-// tests/repo_check/r6-271/screenshot_driver.cmake, ux.screenshot_inventory_plan; batch R6-271, MG-847): MG-302 /
+// tests/repo_check/r6-271/screenshot_driver.cmake, ux.screenshot_inventory_plan; MG-847): MG-302 /
 // MG-431 / MG-609 native on-screen screenshot inventory, the display-free part. Port of the former
 // scripts/screenshot_inventory.py (build, check, plan-check, self-test) with the same rules, lines and exit codes; the
 // process-starting modes (capture, plan-run) live in the CMake driver because this program starts no process.
 //   mg_repo_check screenshot-inventory build --raw DIR --evidence DIR [--feature MG-302|MG-609] [--budget-bytes N]
 //       Writes DIR/manifest.json (every capture with name, size, SHA-256, window/state, theme, DPI; the cross-check
-//       against docs/lab/engineering/rounds/round3/ux/inventory.json with a recorded reason for each uncaptured item;
+//       against tools/repo_check/data/ux/inventory.json with a recorded reason for each uncaptured item;
 //       for MG-609 also the cross-check against resources/ux/ia-catalogue.json and the 18
-//       Round 4 surfaces) and copies the PNGs that fit the budget. MG-609 also writes a README.md template.
+//       AI-first surfaces) and copies the PNGs that fit the budget. MG-609 also writes a README.md template.
 //   mg_repo_check screenshot-inventory check [--manifest PATH] [--feature MG-302|MG-609]
 //       The latest MG-302 manifest and, when present, the latest MG-609 manifest under .autonomy/evidence/<F>/native-*/
 //       (completeness, hashes and sizes of committed PNGs, budget, labels, no absolute or user-profile paths, README
 //       statements, owner review pending). No MG-609 manifest yet: reported as pending. Needs no display.
 //   mg_repo_check screenshot-inventory plan-check --plan PATH
-//       The dry-run plan covers the 18 Round 4 surfaces, every Panels group, Settings section, guided tour step and
+//       The dry-run plan covers the 18 AI-first surfaces, every Panels group, Settings section, guided tour step and
 //       Review section, and every Studio 2.0 catalogue page/tab/panel/dock; no image was written; no path leaks.
 //   mg_repo_check screenshot-inventory self-test [--plant DIR]
 //       Synthetic raw captures -> MG-609 manifest -> check passes; each injected defect fails. --plant writes the
@@ -35,7 +35,7 @@
 namespace mg::repo_check::ux {
 namespace {
 
-const char* kInventory = "docs/lab/engineering/rounds/round3/ux/inventory.json";
+const char* kInventory = "tools/repo_check/data/ux/inventory.json";
 const char* kCatalogue = "resources/ux/ia-catalogue.json";
 constexpr std::int64_t kBudget = 5'000'000;
 const std::set<std::string> kThemes = {"dark", "high-contrast", "light"};  // sorted like Python sorted()
@@ -88,7 +88,7 @@ const std::vector<std::pair<std::string, std::string>> kReasons = {
     {"dialog:RegisterPlannerDialog", "added by MG-638 after the latest native capture run; recorded at the next native re-capture"},
     {"dialog:TranscriptControlsDialog", "Tools > Transcripts was triggered in both shells; the transcript store was not connected in this run (status message: no workspace project is open), so the dialog did not open"},
 };
-// MG-609: recorded reasons for Round 4 catalogue items one capture run cannot reach (keyed by catalogue id).
+// MG-609: recorded reasons for catalogue items one capture run cannot reach (keyed by catalogue id).
 const std::vector<std::pair<std::string, std::string>> kR4Reasons = {
     {"dialog:QuickStartWizard", "File > New song opens only in a window without an attached song workspace; every capture window opens a temporary song workspace"},
     {"dialog:TakeReviewDialog", "shown by Stop after a MIDI recording; the run opens mock MIDI ports and records nothing"},
@@ -124,7 +124,7 @@ fields of `manifest.json` say what the capture saw.
   memory); nothing was contacted.
 - The MG-302 passes (classic and Studio 2.0 windows, docks and reachable dialogs) ran in the same capture.
 - Every shot: name, size, SHA-256, window/state, theme and DPI in `manifest.json`; PNGs within the 5 MB budget are
-  committed here, the rest are identified by hash only. Coverage against docs/lab/engineering/rounds/round3/ux/inventory.json and
+  committed here, the rest are identified by hash only. Coverage against tools/repo_check/data/ux/inventory.json and
   resources/ux/ia-catalogue.json gives a reason for everything not captured.
 - Owner visual review: owner-pending (MG-609). No human or owner result is recorded here.
 )";
@@ -686,7 +686,7 @@ std::pair<std::vector<std::string>, std::string> checkManifest(const fs::path& r
     }
     if (unlisted) errs.push_back("PNG files not listed as committed in the manifest");
     if (pngBytes > budget) errs.push_back("committed PNGs exceed the " + std::to_string(budget) + " byte budget");
-    // Completeness against the Round 3 inventory.
+    // Completeness against the UX inventory.
     std::vector<std::string> covOrder;
     std::map<std::string, const PJ*> cov;
     for (const auto& r : val(m, "inventory_coverage").list()) {

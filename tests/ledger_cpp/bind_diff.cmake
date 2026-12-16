@@ -255,6 +255,8 @@ function(_mg_run_cpp root id rc_var out_var err_var)
         WORKING_DIRECTORY "${root}" RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err TIMEOUT 300)
     _mg_norm("${root}" "${out}" out)
     _mg_norm("${root}" "${err}" err)
+    # the fixed time is always announced when it is used; the fixtures hold the other stderr lines
+    string(REGEX REPLACE "mg_ledger: warning: MG_LEDGER_NOW is set[^\n]*\n" "" err "${err}")
     set(${rc_var} "${rc}" PARENT_SCOPE)
     set(${out_var} "${out}" PARENT_SCOPE)
     set(${err_var} "${err}" PARENT_SCOPE)
@@ -388,7 +390,8 @@ _mg_case(started_empty_value MG-908 0 OFF OFF LINES "started_utc 2026-05-05T05:0
 _mg_case(started_bad_json MG-909 0 ON OFF LINES "started_utc ${FIXED_NOW}")
 
 # ------------------------------------------------------------------------------------------------------ cutover_docs
-# Cutover check (plan US5 1, 3): CLAUDE.md's ledger, evidence, owner-review, wording and Spec Kit binding lines name
+# Cutover check (plan US5 1, 3): CLAUDE.md's ledger, ledger-views (evidence, owner-review), wording, Spec Kit binding
+# and checklist lines name
 # no file under scripts/ (they name mg_ledger), and CLAUDE.md, CONTRIBUTING.md and docs/guides/build.md name no file
 # this feature deleted.
 function(cutover_docs)
@@ -396,7 +399,9 @@ function(cutover_docs)
     file(STRINGS "${REPO}/CLAUDE.md" claude)
     set(seen 0)
     foreach(line IN LISTS claude)
-        if(line MATCHES "^Execution ledger:|^After every ledger update|wording note [(]|bind it [(]|refuses unchecked items")
+        # The patterns follow CLAUDE.md as rewritten by owner decision 97 (26e10115a): the views line and the binding line
+        # were reworded there ("The generated ledger views (", "bind the MG id with"); still five lines.
+        if(line MATCHES "^Execution ledger:|The generated ledger views [(]|wording note [(]|bind the MG id with|refuses unchecked items")
             math(EXPR seen "${seen} + 1")
             if(line MATCHES "scripts/")
                 message(STATUS "FAIL cutover_docs: CLAUDE.md ledger line names a scripts/ file: ${line}")

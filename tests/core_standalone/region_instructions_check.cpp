@@ -132,6 +132,11 @@ MG_TEST_MAIN(region_instructions_check) {
         for (const auto& n : t.notes)
             if (!expected.count(static_cast<std::int64_t>(n.id))) CHECK(!ids.count(static_cast<std::int64_t>(n.id)));
     CHECK(pj["context"]["chords"].asArray().size() == 1 && pj["context"]["chords"].asArray()[0]["symbol"].asString() == "G");
+    CHECK(!pj["context"]["chords"].asArray()[0].contains("estimated"));
+    Composition guessed = song;  // MG-1602
+    guessed.chords[1].estimated = true;
+    const auto marked = instructionPayload(guessed, in, "rev_test");
+    CHECK(marked.ok() && marked.value().payload["context"]["chords"].asArray()[0]["estimated"].asBool());
     CHECK(pj["context"]["meter"].asString() == "3/4");
     CHECK(pj["omitted"]["notes"].asInt() == 60);
     const std::string& text = p.value().scopeText;

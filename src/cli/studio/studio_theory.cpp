@@ -27,6 +27,7 @@
 #include "midigenesis/theory/theory.h"
 #include "midigenesis/theory/checkers.h"
 #include "midigenesis/theory/checkers_harmony.h"
+#include "midigenesis/theory/low_tuning.h"
 
 namespace mg::studio {
 
@@ -489,7 +490,7 @@ Json noteList(const Composition& c, const std::string& passageId, const Json& re
         int rank = 0;
         for (const auto& v : p.voices) {
             const auto& t = c.tracks[static_cast<std::size_t>(v.track)];
-            const auto res = theory::instrumentForTrack(t.role, t.program);
+            const auto res = theory::instrumentInSong(c, t.role, t.program);  // MG-3547
             Json notes = Json::array();
             bool mono = true;
             for (std::size_t k = 0; k < v.notes.size(); ++k) {

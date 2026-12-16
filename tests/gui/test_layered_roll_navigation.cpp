@@ -48,6 +48,21 @@ struct Rig {
     }
 };
 
+// Wheel events with a time and a gesture phase, as a device sends them.
+struct WheelView : gui::LayeredRollWidget {
+    WheelView() {
+        resize(320, 200);
+        setViewport(mtf::multiTrackView());
+    }
+    void wheel(quint64 ms, QPoint angle, Qt::KeyboardModifiers mods, Qt::ScrollPhase phase = Qt::NoScrollPhase) {
+        QWheelEvent e(QPointF(100, 100), QPointF(100, 100), QPoint(), angle, Qt::NoButton, mods, phase, false);
+        e.setTimestamp(ms);
+        wheelEvent(&e);
+    }
+};
+
+bool sameZoom(const Viewport& a, const Viewport& b) { return a.zoom == b.zoom && a.rowHeight == b.rowHeight; }
+
 bool anchoredH(const Viewport& before, const Viewport& after, std::int64_t ax) {
     const Tick t = before.firstTickAtX(ax);
     const TickRange span = after.pixelSpan(ax);
@@ -73,6 +88,7 @@ private slots:
     void emptySongNothingToFit();
     void wheelZoomDuringDragCommitsOnce();
     void keyboardZoomAnchorsAtPointerOverRoll();
+    void scrollResidueDoesNotZoom();
 };
 
 void TestLayeredRollNavigation::ctrlWheelZoomsTimeAtPointer() {
@@ -80,13 +96,19 @@ void TestLayeredRollNavigation::ctrlWheelZoomsTimeAtPointer() {
     const std::string before = r.json();
     QVERIFY(r.view.accessibleDescription().contains(QStringLiteral("Zoom: 1 px per 8 ticks, rows 8 px")));
     for (double x : {3.4, 117.6, 250.0, 318.9}) {
+        // MG-1566 FR-006: steps at one pointer keep the time that was under it before the first step (no drift from the
+        // rounding of each step), so every step is checked against that first view.
+        const Viewport first = r.view.viewport();
         for (int dir : {1, 1, -1, -1, -1}) {
             const Viewport vp = r.view.viewport();
             r.wheel(QPointF(x, 50.5), QPoint(0, 120 * dir), Qt::ControlModifier);
             const Viewport now = r.view.viewport();
             QVERIFY(!(now.zoom == vp.zoom));
             QCOMPARE(now.scrollY, vp.scrollY);
-            QVERIFY(anchoredH(vp, now, std::int64_t(std::floor(x))));  // floored logical pixel is the anchor
+            QVERIFY(anchoredH(first, now, std::int64_t(std::floor(x))));  // floored logical pixel is the anchor
+            // Each step on its own also keeps the time that was under the pointer within 2 px of it (a loose step bound).
+            const std::int64_t ax = std::int64_t(std::floor(x));
+            QVERIFY(std::llabs(std::int64_t(now.xOfTick(vp.firstTickAtX(ax))) - ax) <= 2);
         }
     }
     QCOMPARE(r.json(), before);
@@ -220,6 +242,61 @@ void TestLayeredRollNavigation::keyboardZoomAnchorsAtPointerOverRoll() {
     const Viewport v0 = r.view.viewport();
     QTest::keyClick(&r.view, Qt::Key_Equal, Qt::ControlModifier);
     QVERIFY(anchoredH(v0, r.view.viewport(), local.x()));
+}
+
+// MG-1562 FR-001: Ctrl or Alt pressed while a scroll is still running does not zoom.
+void TestLayeredRollNavigation::scrollResidueDoesNotZoom() {
+    const QPoint down(0, -120);
+    {
+        WheelView v;
+        Viewport at = v.viewport();
+        v.wheel(1000, down, {});
+        for (quint64 ms : {1050, 1180, 1330}) {  // never more than 150 ms of rest
+            const Viewport was = v.viewport();
+            v.wheel(ms, down, Qt::ControlModifier);
+            QVERIFY(sameZoom(v.viewport(), was));
+            QCOMPARE(v.viewport().scrollY, was.scrollY + 3 * was.rowHeight);  // the scroll goes on
+        }
+        at = v.viewport();
+        v.wheel(1481, down, Qt::ControlModifier);  // 151 ms: a new movement
+        QVERIFY(!(v.viewport().zoom == at.zoom));
+        at = v.viewport();
+        v.wheel(1500, down, Qt::ControlModifier);  // a running zoom stays a zoom
+        QVERIFY(!(v.viewport().zoom == at.zoom));
+    }
+    {   // Alt turns the wheel axis on Windows; a horizontal scroll stays horizontal.
+        WheelView v;
+        const Viewport at = v.viewport();
+        v.wheel(1000, down, {});
+        v.wheel(1040, QPoint(-120, 0), Qt::AltModifier);
+        QVERIFY(sameZoom(v.viewport(), at));
+        QCOMPARE(v.viewport().scrollY, at.scrollY + 6 * at.rowHeight);
+        QCOMPARE(v.viewport().scrollX, at.scrollX);
+        v.wheel(1080, down, Qt::ShiftModifier);
+        v.wheel(1120, down, Qt::ControlModifier | Qt::ShiftModifier);
+        QVERIFY(sameZoom(v.viewport(), at));
+        QCOMPARE(v.viewport().scrollX, at.scrollX + 2 * 48);
+        v.wheel(2000, QPoint(120, 0), Qt::AltModifier);
+        QVERIFY(v.viewport().rowHeight != at.rowHeight);
+    }
+    {   // A device that reports its gesture: the phase decides, not the time.
+        WheelView v;
+        const Viewport at = v.viewport();
+        v.wheel(1000, down, {}, Qt::ScrollBegin);
+        v.wheel(1400, down, Qt::ControlModifier, Qt::ScrollUpdate);
+        v.wheel(1800, down, Qt::ControlModifier, Qt::ScrollMomentum);
+        v.wheel(1810, QPoint(), Qt::ControlModifier, Qt::ScrollEnd);
+        QVERIFY(sameZoom(v.viewport(), at));
+        v.wheel(1820, down, Qt::ControlModifier, Qt::ScrollBegin);
+        QVERIFY(!(v.viewport().zoom == at.zoom));
+    }
+    {   // No time given: every event counts as new.
+        WheelView v;
+        const Viewport at = v.viewport();
+        v.wheel(0, down, {});
+        v.wheel(0, down, Qt::ControlModifier);
+        QVERIFY(!(v.viewport().zoom == at.zoom));
+    }
 }
 
 MG_QTEST_MAIN(test_layered_roll_navigation, TestLayeredRollNavigation)

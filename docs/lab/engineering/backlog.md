@@ -24,7 +24,8 @@ shift thinking from rounds to backlog."
   scopes and acceptance ids from `docs/lab/engineering/rounds/round8/round8-plan.md` (after
   `docs/lab/engineering/autocreator.md`), and `extend --check-manifest` compares it with
   `docs/lab/engineering/rounds/round8/ledger-append.json`. Both files keep their paths and bytes; this backlog
-  cites them and never copies their entries as a second editable list.
+  cites them and never copies their entries as a second editable list. The codes in the plan's entries (PRE, WIN, X06,
+  S1 to S21) are explained in `docs/lab/engineering/rounds/round8/design-questions.md`, section "Allocation of the ids".
 - **Old section citations still resolve.** Ledger acceptance fields, feature specs and code comments cite
   "round8-master-plan.md section 6", "§4.2" or "12.1 item 1". Part B keeps that text verbatim with its section
   numbers, so such a citation means the same-numbered section of Part B. Folded text in Parts B and C keeps its
@@ -84,7 +85,7 @@ shift thinking from rounds to backlog."
 | Live slot and branch state | `.claude/worktrees/ROSTER.md` (lead, gitignored); copied into the tables below when this file is edited |
 | Contracts and acceptance criteria | Part B section 6 (R8Fnn-ACnn) and 6.2 (compact acceptance case index) |
 | Folds into existing items, pins | Part C |
-| Four-digit id review notes | `docs/lab/engineering/rounds/round8/planning/four-digit-chore-notes.md` (unchanged; two unallocated items below) |
+| Questions, risks and measurements of the planning notes of 9 December 2026 | `docs/lab/engineering/rounds/round8/design-questions.md` |
 
 ## Unallocated and held items
 
@@ -92,12 +93,11 @@ Not yet items with ids. Each needs an owner decision quote and an `mg_ledger ext
 
 | Item | Source | State |
 |---|---|---|
-| `tools/ledger/round.cpp` `isMgId` accepts three-digit ids only | four-digit-chore-notes.md (a) | backlog, non-blocking for MG-1000..MG-1110 |
-| `fnum` and `mgIdAtLeast3` in `tools/ledger/commands.cpp` accept leading zeros and five or more digits; repoint at `mgid.h` | four-digit-chore-notes.md (b) | backlog |
 | Arm-D planner path and the independent continuity oracle | Part C, "400 USD study staging" | held with no id until the A5 pilot |
 | FB-030 | Part C, "Not placed" | a later wave |
 | FB-032 | Part C, "Not placed" | held until E65's result |
 | R8F38 optional research network utility | Part B §6 (R8F38, deferred) | deferred, not allocated |
+| Review of 54 rows in tests/governance/dispositions.json: they got the default "keep" when they were added; the owning features still owe a review of each invariant text and mutation group | commit 34085a108 (MG-1004) | open, no id |
 | CLAUDE.md "Authoritative scope" still names the master plan path; repoint it to this file | this chore | lead edit (engineering section of CLAUDE.md) |
 | Rerun the 11 corpus entries (E02, E04, E07, E13, E29, E44, E48, E56, E57, E58, E59) on the X38 regenerated corpus on a later build (Round 8 or the 400 USD study), labelled as such; needs a corpus route the frozen runner lacks, and E48's rebuilt stored manifest | deviation item 42 (74acb434b); owner 'Run as frozen (Recommended)', PM session 2026-12-09 21:44 EST | backlog; Round 8 or the 400 USD study |
 | Binary fix for the unhonoured `real_validation fullsong --dry-run` (NEW-1: refuse before any dispatch on fullsong, resume, resolve and connect) and silently ignored unknown options (NEW-2: strict per-command argument allowlist in the CLIs); until then the MIDI-lane wrapper mw.sh refuses them (exit 97) and the frozen and reserve binaries stay untouched | owner 'Wrapper guard now (Recommended)', PM session 2026-12-09; lead steer 12.2 input NEW-1/NEW-2 | Round 8 binary fix; allocation at the amendment window |
@@ -385,7 +385,7 @@ Branch `round8/mg-1011-1014-buildci`, slot-3: in progress.
 | Id | Title | Status | Predecessors | Spec Kit folder | Acceptance |
 |---|---|---|---|---|---|
 | MG-1011 | F27-A CI signal: concurrency and cancel policy | pending | none | `specs/1011-mg-1011-ci-signal-concurrency-cancel-policy/` (on `round8/mg-1011-1014-buildci`) | R8F27-AC04, AC05 (Part B §6) |
-| MG-1012 | F27-B Byte-equal release-folder manifest | pending | MG-1011 | `specs/1012-mg-1012-byte-equal-release-folder-manifest/` (on `round8/mg-1011-1014-buildci`) | R8F27 repro item (F27 note §5; master plan AC to be added in the amendment window) (Part B §6) |
+| MG-1012 | F27-B Byte-equal release-folder manifest | pending | MG-1011 | `specs/1012-mg-1012-byte-equal-release-folder-manifest/` (on `round8/mg-1011-1014-buildci`) | R8F27 repro item (`specs/1012-mg-1012-byte-equal-release-folder-manifest/spec.md`; master plan AC to be added in the amendment window) (Part B §6) |
 | MG-1013 | F27-C Tools, tests and research-tools build option split | pending | MG-1006 | `specs/1013-mg-1013-tools-tests-research-tools-build/` (on `round8/mg-1011-1014-buildci`) | R8F27-AC01, AC02, AC03, AC06 (Part B §6) |
 | MG-1014 | F27-D (F26) Tiers T0 fast, T1 gate, T2 extended, T3 release | pending | MG-1007 | `specs/1014-mg-1014-test-tiers/` (on `round8/mg-1011-1014-buildci`) | R8F26-AC05, AC06 (Part B §6) |
 
@@ -498,7 +498,7 @@ Branch `round8/mg-1023-1027-errors-helpers`, slot-8: in progress (MG-1027 Window
 | MG-1055 | F13-b Inspector findings and opt-in findings JSON | pending | MG-1038, MG-1054 | `specs/1055-mg-1055-inspector-findings/` (not created yet) | R8F21-AC01, AC02, AC03 (Part B §6) |
 | MG-1056 | G3 hooks Hook checks on actual notes (POP-01) | pending | MG-1054 | `specs/1056-mg-1056-hook-checks-actual-notes/` (not created yet) | POP-01, R8F13-AC03 advisory (Part B §6) |
 | MG-1057 | F13-c Repair inside protected scope refused | pending | MG-1054 | `specs/1057-mg-1057-repair-inside-protected-scope-refused/` (not created yet) | R8F21-AC04 (Part B §6) |
-| MG-1058 | F13-d Metric relations: accent_alignment fix and declaration check | pending | MG-1054 | `specs/1058-mg-1058-metric-relations-accent-alignment-fix/` (not created yet) | metric relations (§6 of the F13 note) (Part B §6) |
+| MG-1058 | F13-d Metric relations: accent_alignment fix and declaration check | pending | MG-1054 | `specs/1058-mg-1058-metric-relations-accent-alignment-fix/` (not created yet) | metric relations (`specs/1058-mg-1058-metric-relations-accent-alignment-fix/spec.md`) (Part B §6) |
 | MG-1104 | REV12 C_F/C_W Distinct composite names and a planted gaming case | pending | MG-1058 | `specs/1104-mg-1104-distinct-composite-names-gaming-case/` (not created yet) | `docs/lab/research-review-audit/rev12-construct-checks.md` (research/paper at 51932a979) sections 3.3 and 5 (risk 1): distinct names in CLI output and reports, refusal of the old name with a pointer, and the F-rep/F-CT1 planted case |
 | MG-1105 | REV12 C_W Weight-profile composite on SMF input without silent renormalisation | pending | MG-1104 | `specs/1105-mg-1105-weight-composite-smf-no-renormalisation/` (not created yet) | `docs/lab/research-review-audit/rev12-construct-checks.md` (research/paper at 51932a979) sections 3.4, 3.11, 3.12 and 5 (risk 3): unknown weight units reported, energy_arc_fit and role_separation undefined with a reason on those inputs |
 | MG-1107 | FB-024 One melody-line rule across metric families | pending | MG-1058 | `specs/1107-mg-1107-one-melody-line-rule/` (not created yet) | `docs/lab/paper/findings-backlog.md` (research/paper at c26ed7ecb) FB-024: on the dev set, report the share of songs where the lines differ and the metric deltas; after the change all families read the same line |
@@ -2701,3 +2701,171 @@ They are listed for a decision at the next amendment window.
 8. **The Spec Kit rule and the constitution's canonical folders vs a retarget. Moot until the pilot.**
    - Q5 keeps the eight skills and the current folders.
    - A CLAUDE.md or constitution change comes up only with the owner's amendment at the DV-09 pilot (11.10 item 2).
+
+## Part E: open proposals from other pages
+
+Open ideas that had pages of their own until 12 December 2026. None has been dropped; none has started.
+
+### Round 7 backlog (engineering, proposals only)
+
+Status 2026-12-07: the owner started the Round 7 engineering items on 2026-12-06 (Linux support and moving experiment
+logic into C++; [round7-plan.md](rounds/round7/round7-plan.md), MG-898..MG-993, before the MG-769 freeze). The proposals below are
+not in that scope and stay backlog until the owner schedules them.
+
+Proposals stay backlog until the owner starts Round 7; none of them is in Round 6 scope. Source of the research
+handoff: docs/lab/eng-support/opportunities.md (research/paper, 4dfaf356b; "Engineering handoff" holds the task briefs with finding, evidence,
+proposed change, acceptance test and size).
+
+#### RP-177 top 8 (research handoff 2026-12-04)
+
+| Rank | Id | Score | Direction | Code gap named by research |
+|------|----|-------|-----------|----------------------------|
+| 1 | OPP-01 | 3.00 | Minimal conflict sets for infeasible constraint requests (QuickXplain over engine constraints) | src/generators/melody_search.cpp:19, melody_tools.cpp:203 |
+| 2 | OPP-02 | 2.85 | Harmony-relative abstract theme melody (DEGREES item realised by the MG-222 solver) | see opportunities.md |
+| 3 | OPP-03 | 2.85 | Similarity-banded motif development plans across sections and album tracks | see opportunities.md |
+| 4 | OPP-04 | 2.85 | Measure-then-claim contract for role results and critic diffs | result_ingestion.cpp:259 |
+| 5 | OPP-05 | 2.85 | Held-out audit metrics withheld from optimising loops, with a gap report | see opportunities.md |
+| 6 | OPP-06 | 2.65 | Phrase/section structure by minimum description length, scored against the plan | see opportunities.md |
+| 7 | OPP-07 | 2.65 | Set-versus-set comparison that states its n and what it can detect | see opportunities.md |
+| 8 | OPP-08 | 2.65 | Note-level authorship ledger, per track and section and in the export | see opportunities.md |
+
+#### Owner decisions needed
+
+- OPP-24 verifier-gated local-first Qwen to Claude cascade: changes provider scope (no silent switch between providers
+  is a standing rule), so it waits for an owner decision.
+
+#### Taken as Round 6 chores instead (not Round 7)
+
+- Wizard Complexity/Creativity sliders have no effect (RP-177 D).
+- Synthetic calibration held-out leak, set v2 (RP-177 C-06).
+- Prompt-kit "recorded but not generated" keyword list out of date (RP-177 A).
+- OPP-14 SMF export invents a key signature and 120 qpm tempo for songs that declare neither.
+
+Broader Round 7 themes from research (docs/lab/eng-support/opportunities.md, research/paper, 4dfaf356b): OPP-15 (D-03) declared and measured
+effect for every steering control, OPP-03 (A-06) planned motif development per occurrence.
+
+### Post-experiments sweep (queued 2026-12-08)
+
+Owner 2026-12-08 (engineering session): "queue it up for after the runs" / "after the experiments". Nothing here
+starts before the paid experiment window closes (Sat Dec 12 23:59 EST) and the runs of record are recorded. No
+preparation branches before then; the build-input merge ban of the evidence window (owner steering 2026-12-06) holds.
+Items get MG ids when the sweep starts, are grouped about 5 per slot agent with the full Spec Kit workflow, and land
+through one batch gate.
+
+#### Build and test items
+
+| # | Item | Source | Done when |
+|---|---|---|---|
+| 1 | `real_validation fullsong` honours `--dry-run yes` (today it ignores the flag and sends real requests) | X38 accidental partial MG-375 run, deviations.md item 25 | a dry run sends nothing and prints a worst-case preflight like bench and production; a test proves zero transport attempts |
+| 2 | research.r7_runner_slim flake | gate GD (passed only on the rerun) | isolation, RUN_SERIAL or timeout fix; out of the known-flaky list |
+| 3 | `mg_oracle_*` targets get the shared warning flags (`mg_add_oracle_target` never calls `mg_apply_flags`) | C4505 chore hand-back | oracle targets build clean with /W4 /w14505 /w15245 and GCC/Clang -Wall |
+| 4 | MG-962 open items D16 and D18 | MG-962 merge 548367eec | both closed or given a reasoned disposition |
+| 5 | research.r6_pin_manifest runtime on 3-core macOS runners (600 s timeout hit) | macos-ci 48132869664 | only if the freeze fix round did not already settle it |
+| 10 | linux-ci information-only "runner vs pin set" record step (as macos-ci has), so a new ubuntu-latest glibc shows up before tests fail | Linux-failures hand-back 2026-12-08 (glibc-2.43 set) | linux-ci prints the runner glibc and whether a matching pin set exists, without failing |
+
+#### Spec-first items (rulings needed before implement)
+
+| # | Item | Needs |
+|---|---|---|
+| 6 | MG-965 follow-up: T007-T009 and T013 and T018 (remove freeze.py, validity.py, run_experiment.py, studio.py residuals) | amendments 001-003; T009 not applicable before MG-769 (owner option A, amendment 002), T018 narrowing of the studio.py and run_experiment.py residuals (amendment 003) |
+| 7 | MG-642 album-bible (AB) stage output limit 4096 is too small for the current model (X38 regen: response.truncated, stop_reason max_tokens, AB held) | research and owner ruling: it changes the stage table of a recorded experiment |
+| 8 | MG-896 | the run results |
+| 9 | Round 8, all remaining Python to C++ (about 45-55 features) | design after the runs of record; research's oracle-independence note |
+| 11 | macOS branch retirement (owner-confirmed 2026-12-08 17:20 EST, "confirmed", relayed by the PM; the plan only, not the deletion): the Mac session (6ad5f17e6, 2026-12-08 17:19) says platform/macos-arm64 is never merged into main (its history holds the old C55 merge cc1501292 with the licence texts the owner's term scan forbids; about 300 commits already cherry-picked). After the runs: the Mac confirms nothing unpicked is left; the lead takes docs/lab/macos.md as a docs-only commit; a new branch is cut from main (suggested platform/macos-arm64-r8) with a macos-ci on.push.branches edit for the lead to pick; deleting the old branch needs the owner's confirmation | runs only after the runs of record; platform/macos-arm64 is never merged; deleting the old remote branch needs a separate owner confirmation at that time; until then cherry-picks only |
+| 12 | mg_evidence entry analyze: refuse a recorded call whose config or program differs from the plan (MG-976 amendment 002: no mutation case for the E43/E17 calls groups because the check does not exist) | new MG id under tools/; mutation case for the calls groups |
+| 13 | E31 B = C: decide with research whether B = C should give a not_estimable B-C secondary (the merged MG-937 contract gives an ordinary row, b_c_by_construction true; MG-977 evidence/equivalence-notes.md) | research ruling, then a new MG id if the contract changes |
+| 14 | E42 registered-mode pair-fields refusal (parked in MG-978 amendment 002) | new MG id under tools/ |
+| 15 | Windows redaction of very long text: the MSVC regex has no size bound, so redacting text over about 1 MB takes minutes (redaction_long_input_check case 4 passed 600 s on windows-ci); bound or withhold, with a measured limit | product change in src/ai/privacy.cpp with its own MG id |
+| 16 | Shrink the MG-976..982 recorded test fixtures (owner 2026-12-09 "approve all recommended"): replace the tests/r6/eNN/recorded.tar.gz recordings of full old-harness runs (about 77 MB before the pre-gate tar.gz repack) with small cases generated in C++ at test time, then retire the archives | research conditions (2026-12-09, via the PM): (1) before removing anything, archive the tar.gz files with their manifests and sha256s at a fixed place (the private MidiGenesis-out repo, or a named commit) and cite it in the round-7 equivalence report; (2) the small cases keep every assertion, so each mutation-map group still has a case. With both, no old-versus-new re-proof is needed |
+| 17 | `mg_evidence run` (registered mode) loads freeze-env.json and refuses `environment_mismatch` on any pinned-field difference (operator-contract section 8 item 9 is a mechanical runbook refusal until then; research ruling 2026-12-09) | new MG id under tools/evidence; may land before the runs only if gated with the candidate, never as a separate change in the evidence window |
+
+### v0.1.0-rc.2 platform packages: input notes
+
+These are input notes for the two packaging features planned after the Round 6 runs of record (after 2026-12-12 23:59 EST): Linux x64 and macOS arm64. They are not a spec. The features get new MG ids and run the full Spec Kit workflow. Nothing here changes a build input before the MG-769 candidate SHA, and v0.1.0-rc.1 is the Windows package only (MG-135).
+
+Owner decisions on 2026-12-08, made in the PM session ("all recommended"):
+
+- Both packages ship as v0.1.0-rc.2, around 2026-12-13 to 14.
+- The Linux TGZ is a linux-ci workflow artifact only.
+- macOS uses ad-hoc signing, with no Developer ID.
+- No GitHub Release page and no binary upload (OD-4 still holds them).
+
+#### Shared
+
+- Windows build inputs stay byte-identical. Everything new sits under `if(APPLE)` / `elseif(UNIX)` in `cmake/MidiGenesisInstall.cmake`. The Windows zip is proved unchanged by its package hash.
+- Package names:
+  - Linux: `MidiGenesis-<version>-linux-x64`
+  - macOS: `MidiGenesis-<version>-macos-arm64`
+- Every package carries:
+  - LICENSE;
+  - THIRD_PARTY_NOTICES;
+  - the LGPL written offer (OD-1);
+  - the Qt licence texts, taken from the per-platform Qt root. The current copy is `if(WIN32)` only.
+- If the Linux or macOS build ships FFmpeg, the FFmpeg notice and the same written offer go with it. OD-2 (the VC++ runtime) applies to Windows only.
+
+#### macOS (notes from the Mac session, 2026-12-08)
+
+1. On macOS, `qt_generate_deploy_app_script` deploys only `MACOSX_BUNDLE` targets. With `NO_UNSUPPORTED_PLATFORM_ERROR`, the other tools are skipped silently and would ship without Qt: `midigenesis_ws`, `midigenesis_ws_mcp` and `midigenesis_visualhost`. Plan:
+   - put those tools inside `MidiGenesis.app/Contents/MacOS`;
+   - run `macdeployqt` once, with one `-executable=` per tool.
+2. Build the package on macos-ci from the official Qt kit: Qt 6.8.3 on the macos-26 runner. Do not use a local Homebrew Qt, whose dylibs can target a newer macOS than the runner.
+3. Ad-hoc signing comes after deploy, because `macdeployqt` breaks the linker signatures. Either:
+   - use `-codesign=-`, or
+   - run a final `codesign --force --deep -s -`.
+
+   CI then checks the result with `codesign --verify --deep --strict`.
+4. Set `INSTALL_RPATH @executable_path/../Frameworks` with `MACOSX_RPATH ON`. CI runs `otool -L` on every binary and fails on any `/opt/homebrew` or runner path.
+5. Release notes, first-open text: on macOS 15 and later, Control-click → Open no longer bypasses Gatekeeper. Give two ways in:
+   - System Settings → Privacy & Security → "Open Anyway";
+   - `xattr -dr com.apple.quarantine MidiGenesis.app`.
+6. THIRD_PARTY_NOTICES also covers the plugins that `macdeployqt` adds: platforms/cocoa, imageformats and multimedia.
+7. No Python goes in the bundle.
+8. Smoke test, all run from inside the `.app`:
+   - run `--version --json`;
+   - `codesign --verify`;
+   - the `otool` path scan.
+
+#### Linux
+
+- Use CPACK_GENERATOR `TGZ` with `INSTALL_RPATH $ORIGIN/../lib`, and deploy Qt through the same deploy script (C45 made it run off Windows).
+- The smoke test runs on WSL Ubuntu-24.04 from a clone outside `/mnt/c`, and on linux-ci. It extracts the TGZ, then runs `--version --json` with no Qt on `PATH` or `LD_LIBRARY_PATH`.
+
+### Proposed CLAUDE.md "Authoritative scope" paragraph (CR-19 (c))
+
+**Status:** proposal only. CLAUDE.md is not changed by this branch. The new wording needs the owner's own words in
+the lead session (steer.md section 4, item 3; closure item CR-19). Once approved, the same change re-pins
+`tests/governance/r8/authority.json` (entry `CLAUDE-round8-scope`, which cites the current line) and the anchor of any
+evidence disposition that quotes it.
+
+#### Current paragraph (first line of CLAUDE.md, unchanged)
+
+Starts: "Authoritative scope: Owner 2026-12-09: Round 8 (`docs/lab/engineering/rounds/round8/round8-master-plan.md` on
+`round8/refactor`, OD-R8-16) is the active plan ..."; it names the round plans, their id ranges and the archive.
+
+#### Proposed replacement
+
+> Authoritative scope: Owner 2026-12-10 (steer.md section 4, "we need to move away from using the term rounds and move
+> into using a traditional ever changin backlog of features"): work is one living backlog of features. Its status
+> record is `.autonomy/ledger.json` (the only status record); `mg_ledger backlog` lists the open features with their
+> predecessors and group and start labels, and `docs/lab/engineering/backlog.md` is the readable view, with an
+> "unallocated" section for proposals that have no id yet. New work gets the next MG id only through
+> `mg_ledger allocate` (dry run by default; `--apply` in the owner's allocation window) and is bound and specified
+> through the Spec Kit workflow below; branches are named `feat/mg-NNNN-<slug>`. A converged feature is never
+> reopened: later work gets a new id or `amendments/NNN.md`. The coverage index is
+> `docs/lab/engineering/backlog/coverage-index.tsv` (lead-written). Steering: `docs/lab/engineering/steer.md`.
+> History keeps its names: the ledger's round2..round8 blocks, the plans under `docs/lab/engineering/rounds/` (the
+> four-digit entries in `rounds/round8/round8-plan.md`, the earlier plans in `docs/lab/engineering/autocreator.md` and
+> `rounds/archive/`), frozen and dated records and the registration paths of `tools/ledger/repath.cpp`.
+> Constitution: `.specify/memory/constitution.md`.
+
+The two lines that follow the paragraph today (execution ledger, and regenerating `mg_ledger evidence` and
+`mg_ledger owner-review --write` after every ledger update) stay as they are.
+
+#### Points for the owner
+
+1. The "Round 8 ... stays on branches until the X06 closeout" clause is dropped: the 2026-12-10 13:20 amendment
+   already merges round8/* into main through batch gates.
+2. Other CLAUDE.md sections still use round wording in dated amendments (Round 3 Studio 2.0 rules, Round 5 freeze and
+   so on). They are dated history and are left as they are; only the scope paragraph changes.
+3. The governance re-pin (`tests/governance/r8/authority.json`) lands in the same commit as the CLAUDE.md change, so
+   the authority check never sees one without the other.

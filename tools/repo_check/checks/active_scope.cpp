@@ -1,5 +1,5 @@
 // active-scope (CTest governance.active_scope, governance.active_scope_negative): MG-138 removed specialized
-// neural-model scope must not reappear in active paths. Port of scripts/scope_check.py (MG-836, R6-260) with the same
+// neural-model scope must not reappear in active paths. Port of scripts/scope_check.py (MG-836) with the same
 // folders, file names, suffixes, exclusions, allowlist and output; the term list is read from
 // tools/repo_check/data/removed-model-terms.txt (also read by the docs-check subcommand), so no source file names the terms.
 // Output: one `SCOPE <path>:<line> <term>` line per hit, then a summary. Exit 0 clean, 1 violations, 2 IO error.
@@ -23,6 +23,11 @@ const std::set<std::string> kTextSuffixes = {".cpp", ".h", ".hpp", ".c", ".py", 
 // Generated historical views and the term list itself are excluded; everything else needs a justified allowlist entry.
 const std::set<std::string> kExcluded = {
     "docs/lab/engineering/reports/feature-evidence.md",  // generated index of all features incl. round-1 history
+    // Generated from the ledger by mg_ledger (backlog --write, baseline report); they list the titles of the round-1
+    // features MG-070..075 and of the backlog items that extend them. They moved under tests/resources/generated with
+    // the generated-pages move (MG-1112), which brought them into the scanned folders.
+    "tests/resources/generated/engineering/backlog/backlog.md",
+    "tests/resources/generated/engineering/rounds/round2/baseline.md",
     kTermsFile,                                          // must name the banned terms
     // The Python check and its harness named the terms; excluded as before so the parity run beside them (before their
     // deletion in the same commit, MG-836) compares like with like.
@@ -32,6 +37,8 @@ const std::set<std::string> kExcluded = {
 const std::vector<std::pair<std::string, std::string>> kAllowlist = {
     {"CLAUDE.md", "states the removal rule for agents"},
     {"docs/lab/engineering/research/round2-musical-intelligence.md", "round-2 policy statement naming the removed scope"},
+    {"tests/fixtures/style-bands/literature/C13.json",
+     "pinned literature record (sha256 in pins.json) quoting a paper that compares outputs of a removed model family"},
 };
 
 std::optional<std::vector<std::string>> loadTerms(const fs::path& root) {

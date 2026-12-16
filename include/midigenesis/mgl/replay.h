@@ -34,14 +34,17 @@ struct Replay {
     std::string smfSha256;
     std::vector<ReplayTrack> tracks;
     FamilyCounts familyCounts;  // MG-897
+    bool voicingHeard = false;  // MG-1518: a chord follows VOICING (the mark mgl.voicing of the song)
     bool ok() const { return !smf.empty(); }
 };
 
 // Load (MGL text or JSON), compile with `seed`, export SMF version 3; the bytes `midigenesis mgl compile --seed S --out`
 // writes for the same plan on the same build. MG-760: `engineMode` is the `--engine-mode` of both commands.
 // MG-897: `engineFamily` is the `--engine-family` of studio reproduce (Declared: unchanged output).
+// followChords (MG-1539) and drumFeelPercent (MG-2072): the compile options of the same names (off by default).
 Replay replayPlan(std::string_view source, std::uint64_t seed, gen::EngineMode engineMode = gen::EngineMode::Default,
-                  gen::EngineFamily engineFamily = gen::EngineFamily::Declared);
+                  gen::EngineFamily engineFamily = gen::EngineFamily::Declared, bool followChords = false,
+                  int drumFeelPercent = 0);
 
 // Per-track hashes of SMF bytes (one entry per MTrk chunk, in file order). Empty when `smf` is not a well-formed SMF
 // (header MThd of length >= 6 followed by complete chunks).
@@ -59,8 +62,9 @@ struct TrackMismatch {
 std::vector<TrackMismatch> compareTracks(const std::vector<ReplayTrack>& recorded, const std::vector<ReplayTrack>& replayed);
 
 // "same" when compiler, /fp mode, build type and engine version of the recording equal `now`'s; "unknown" when any
-// recorded value is empty or "unknown"; "different" otherwise.
+// recorded value is empty or "unknown"; "different" otherwise. MG-1518: `otherSound` (the recording was made before VOICING was heard)
+// turns "same" into "different": the version text of both builds may be equal.
 std::string buildMatch(std::string_view compiler, std::string_view fpMode, std::string_view buildType, std::string_view engineVersion,
-                       const BuildProvenance& now);
+                       const BuildProvenance& now, bool otherSound = false);
 
 }  // namespace mg::mgl

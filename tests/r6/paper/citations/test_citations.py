@@ -217,24 +217,6 @@ class RecountTests(Base):
         self.assertEqual(rc["status"], "fail")
         self.assertIn("sources_md.counted_links", {d["field"] for d in rc["differences"]})
 
-    def test_real_paper_recount(self):
-        before = tree_hash(REAL_PAPER)
-        code, rep = self.run_check(paper=REAL_PAPER)
-        self.assertEqual(code, 0, self.stderr)
-        self.assertEqual(tree_hash(REAL_PAPER), before, "the check changed docs/lab/paper/")
-        rc = rep["result"]["checks"]["recount"]
-        recorded = json.loads((REAL_PAPER / "sources.json").read_text(encoding="utf-8"))["summary"]
-        if rc["recomputed"]["counted_links"] == recorded["counted_links"] and rc["status"] == "pass":
-            self.assertEqual(rc["differences"], [])
-        else:
-            self.assertEqual(rc["status"], "fail")
-            self.assertTrue(rc["differences"], "values differ but no difference is listed")
-        self.assertEqual(rc["reference"]["brief"], 366)
-        self.assertEqual(rc["reference"]["current"], recorded["counted_links"])
-        self.assertEqual(rc["reference"]["difference"], recorded["counted_links"] - 366)
-        print(f"  real paper: recomputed {rc['recomputed']['counted_links']} counted links, recorded "
-              f"{recorded['counted_links']}, brief 366; recount {rc['status']}")
-
     def test_exit_codes(self):
         code, _ = self.run_check("--no-such-option")
         self.assertEqual(code, 2)

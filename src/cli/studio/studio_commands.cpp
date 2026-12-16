@@ -235,6 +235,7 @@ void addBuiltinCommands(Registry& r) {
     addBranchCommands(r);    // MG-690
     addPlanCommands(r);      // MG-686
     addEditCommands(r);      // MG-689
+    addPartCommands(r);      // MG-3521, MG-1663
     addReproduceCommand(r);  // MG-670
     addLabCommand(r);  // MG-720
     addTheoryCommands(r);    // MG-757
@@ -246,6 +247,7 @@ void addBuiltinCommands(Registry& r) {
     addMglCommands(r);       // MG-751
     addAlbumArcCommand(r);   // MG-702
     addAlbumMotifMapCommand(r);  // MG-703
+    addAlbumLinksCommand(r);  // MG-1234
     addAlbumDuplicatesCommand(r);  // MG-746
     addAlbumSequenceCommand(r);  // MG-765
     addAutoCommands(r);      // MG-767
@@ -256,6 +258,8 @@ void addBuiltinCommands(Registry& r) {
     addListenCommands(r);  // MG-1140
     addMusicInputCommands(r);  // MG-917..919
     addCorpusCommands(r);    // MG-913
+    addChartCommands(r);     // MG-3572..3574
+    addProofDCommands(r);    // MG-3592
     addStatsCommands(r);     // MG-898..MG-902
 }
 

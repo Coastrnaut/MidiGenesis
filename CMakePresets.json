@@ -108,7 +108,7 @@
     {
       "name": "gate",
       "displayName": "Gate driver (MG-841)",
-      "description": "Driver for `cmake --workflow --preset gate`: runs the gate steps (default configure, build-release, test-release, core-configure, core-build-release, core-test-release) as CTest tests through cmake/gate.cmake and writes .autonomy/evidence/<feature>/<run id>/. Inputs: MG_GATE_FEATURE (required), MG_GATE_STEPS, MG_GATE_RESUME, MG_GATE_COMMIT, MG_GATE_WORKTREE (ON or a path), MG_GATE_TEST_REGEX, MG_GATE_EXTENDED (ON: also the step test-extended, the extended test tier of MG-1014), MG_GATE_PRESET_FAMILY (empty: the host family; windows-msvc-ninja: the Ninja presets inside msvc_env, chore C38); build jobs from CMAKE_BUILD_PARALLEL_LEVEL (default 24).",
+      "description": "Driver for `cmake --workflow --preset gate`: runs the gate steps (default configure, build-release, test-product: owner decision 96, the fast gate; the earlier six steps by name through MG_GATE_STEPS) as CTest tests through cmake/gate.cmake and writes .autonomy/evidence/<feature>/<run id>/. Inputs: MG_GATE_FEATURE (required), MG_GATE_STEPS, MG_GATE_RESUME, MG_GATE_COMMIT, MG_GATE_WORKTREE (ON or a path), MG_GATE_TEST_REGEX, MG_GATE_EXTENDED (ON: also the step test-extended, the extended test tier of MG-1014, after test-product), MG_GATE_PRESET_FAMILY (empty: the host family; windows-msvc-ninja: the Ninja presets inside msvc_env, chore C38); build jobs from CMAKE_BUILD_PARALLEL_LEVEL (default 24).",
       "binaryDir": "${sourceDir}/build/gate",
       "cacheVariables": {
         "MIDIGENESIS_GATE_DRIVER": "ON",
@@ -123,10 +123,30 @@
       }
     },
     {
+      "name": "gate-full",
+      "inherits": "gate",
+      "displayName": "Gate driver, the six-step gate",
+      "description": "Owner decision 96 (2026-12-14): `cmake --workflow --preset gate-full` runs the earlier six steps (configure, build-release, test-release, core-configure, core-build-release, core-test-release) instead of the fast gate's three. Same inputs as the gate preset except MG_GATE_STEPS.",
+      "binaryDir": "${sourceDir}/build/gate-full",
+      "cacheVariables": {
+        "MG_GATE_STEPS": "configure,build-release,test-release,core-configure,core-build-release,core-test-release"
+      }
+    },
+    {
+      "name": "gate-full-extended",
+      "inherits": "gate",
+      "displayName": "Gate driver, the six-step gate plus the extended tier",
+      "description": "Owner decision 96 (2026-12-14): gate-full with the step test-extended (the extended test tier of MG-1014) right after test-release.",
+      "binaryDir": "${sourceDir}/build/gate-full-extended",
+      "cacheVariables": {
+        "MG_GATE_STEPS": "configure,build-release,test-release,test-extended,core-configure,core-build-release,core-test-release"
+      }
+    },
+    {
       "name": "linux-base",
       "hidden": true,
       "displayName": "Linux x64 base (MG-983)",
-      "description": "Common settings of the Linux presets (second platform, owner amendment 2026-12-06): Ninja Multi-Config with Debug and Release, shown only on Linux hosts. Qt 6 for Linux comes from the existing discovery order (CMAKE_PREFIX_PATH or Qt6_DIR, QTDIR or MIDIGENESIS_QT_DIR, system Qt); nothing is downloaded. Warnings are not fatal until the Linux CI job (MG-993) records a clean build (reversible lead decision). Dev fixtures only; the run of record stays on Windows.",
+      "description": "Common settings of the Linux presets (second platform, owner amendment 2026-12-06): Ninja Multi-Config with Debug and Release, shown only on Linux hosts. Qt 6 for Linux comes from the existing discovery order (CMAKE_PREFIX_PATH or Qt6_DIR, QTDIR or MIDIGENESIS_QT_DIR, system Qt); nothing is downloaded. Warnings are fatal in the core library only (MG-2769); tests and tools still warn. Dev fixtures only; the run of record stays on Windows.",
       "generator": "Ninja Multi-Config",
       "binaryDir": "${sourceDir}/build/${presetName}",
       "installDir": "${sourceDir}/out/install/${presetName}",
@@ -135,6 +155,7 @@
         "MIDIGENESIS_BUILD_QT": "ON",
         "MIDIGENESIS_BUILD_TESTS": "ON",
         "MIDIGENESIS_WARNINGS_AS_ERRORS": "OFF",
+        "MIDIGENESIS_CORE_WARNINGS_AS_ERRORS": "ON",
         "CMAKE_SUPPRESS_REGENERATION": "ON"
       },
       "condition": {
@@ -619,6 +640,39 @@
       }
     },
     {
+      "name": "windows-msvc-product",
+      "inherits": "windows-msvc-release",
+      "displayName": "Product guards (the fast gate's test step)",
+      "description": "Product suite. Excludes tier_extended, full and registered_run. Ordinary CI excludes only registered_run by label.",
+      "filter": {
+        "exclude": {
+          "label": "^(tier_extended|registered_run|full)$"
+        }
+      }
+    },
+    {
+      "name": "windows-msvc-ninja-product",
+      "inherits": "windows-msvc-ninja-release",
+      "displayName": "Product guards, Ninja (the fast gate's test step)",
+      "description": "Owner decision 96 (2026-12-14): windows-msvc-product on the Ninja + sccache build.",
+      "filter": {
+        "exclude": {
+          "label": "^(tier_extended|registered_run|full)$"
+        }
+      }
+    },
+    {
+      "name": "agent-ninja-product",
+      "inherits": "agent-ninja-release",
+      "displayName": "Product guards, Ninja (agents, 8 jobs)",
+      "description": "Owner decision 96 (2026-12-14): the agents' product-guard run (windows-msvc-ninja-product with 8 jobs).",
+      "filter": {
+        "exclude": {
+          "label": "^(tier_extended|registered_run|full)$"
+        }
+      }
+    },
+    {
       "name": "agent-ninja-tier-fast",
       "inherits": "agent-ninja-release",
       "displayName": "Ninja Release (agents, 8 jobs): tier fast",
@@ -834,6 +888,18 @@
       }
     },
     {
+      "name": "gate-full",
+      "inherits": "gate",
+      "configurePreset": "gate-full",
+      "displayName": "Gate steps, the six-step gate"
+    },
+    {
+      "name": "gate-full-extended",
+      "inherits": "gate",
+      "configurePreset": "gate-full-extended",
+      "displayName": "Gate steps, the six-step gate plus the extended tier"
+    },
+    {
       "name": "linux-gcc-debug",
       "configurePreset": "linux-gcc",
       "configuration": "Debug",
@@ -867,6 +933,17 @@
         "noTestsAction": "error",
         "jobs": 16,
         "timeout": 600
+      }
+    },
+    {
+      "name": "linux-gcc-product",
+      "inherits": "linux-gcc-release",
+      "displayName": "Product guards (the fast gate's test step)",
+      "description": "Product suite. Excludes tier_extended, full and registered_run. Ordinary CI excludes only registered_run by label.",
+      "filter": {
+        "exclude": {
+          "label": "^(tier_extended|registered_run|full)$"
+        }
       }
     },
     {
@@ -944,6 +1021,17 @@
       }
     },
     {
+      "name": "linux-clang-product",
+      "inherits": "linux-clang-release",
+      "displayName": "Product guards (the fast gate's test step)",
+      "description": "Product suite. Excludes tier_extended, full and registered_run. Ordinary CI excludes only registered_run by label.",
+      "filter": {
+        "exclude": {
+          "label": "^(tier_extended|registered_run|full)$"
+        }
+      }
+    },
+    {
       "name": "linux-clang-core-debug",
       "configurePreset": "linux-clang-core",
       "configuration": "Debug",
@@ -1000,6 +1088,17 @@
       }
     },
     {
+      "name": "macos-appleclang-product",
+      "inherits": "macos-appleclang-release",
+      "displayName": "Product guards (the fast gate's test step)",
+      "description": "Product suite. Excludes tier_extended, full and registered_run. Ordinary CI excludes only registered_run by label.",
+      "filter": {
+        "exclude": {
+          "label": "^(tier_extended|registered_run|full)$"
+        }
+      }
+    },
+    {
       "name": "macos-appleclang-core-release",
       "configurePreset": "macos-appleclang-core",
       "configuration": "Release",
@@ -1021,8 +1120,36 @@
   ],
   "workflowPresets": [
     {
+      "name": "gate-full-extended",
+      "displayName": "Gate, six steps plus test-extended after test-release",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "gate-full-extended"
+        },
+        {
+          "type": "test",
+          "name": "gate-full-extended"
+        }
+      ]
+    },
+    {
+      "name": "gate-full",
+      "displayName": "Gate, six steps: configure, Release build and tests, core configure, core Release build and tests",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "gate-full"
+        },
+        {
+          "type": "test",
+          "name": "gate-full"
+        }
+      ]
+    },
+    {
       "name": "gate",
-      "displayName": "Gate (MG-841): configure, Release build and tests, core configure, core Release build and tests",
+      "displayName": "Gate (MG-841): configure, Release build, product-guard tests (owner decision 96)",
       "steps": [
         {
           "type": "configure",

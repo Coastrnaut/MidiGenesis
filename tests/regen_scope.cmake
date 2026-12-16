@@ -1,4 +1,4 @@
-# Round 8 F14-F16 (MG-1059, MG-1060, MG-1061, MG-1070, MG-1071): scoped regeneration with locks, crossing notes, stale
+# the refactor plan F14-F16 (MG-1059, MG-1060, MG-1061, MG-1070, MG-1071): scoped regeneration with locks, crossing notes, stale
 # revision refusal and determinism; proposals, reject and undo; region context; motif development. Included from
 # tests/CMakeLists.txt. Product checks link only mg_core (mg_core_tests); the independent comparison uses the separate
 # oracle program mg_oracle_smf (MG-1037) and hand-written expectations only.

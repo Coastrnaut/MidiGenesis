@@ -1,6 +1,6 @@
 // MG-707 (R6-136) core.r6_metamorphic_inverse: every relation round-trips through its inverse to a byte-identical SMF.
-// Written before the implementation. Arguments: <R6-004 songs dir> <constructed fixtures dir>.
-// For the 24 R6-004 songs, the constructed fixtures and an in-test score, every relation and every value of its grid:
+// Written before the implementation. Arguments: <plan item 004 songs dir> <constructed fixtures dir>.
+// For the 24 plan item 004 songs, the constructed fixtures and an in-test score, every relation and every value of its grid:
 //   transpose +/-1..11; tempo_scale 1/2, 3/4, 3/2, 2; time_shift bars +/-1, +/-2, +/-4 and ticks +/-ppq/4, +/-ppq/2,
 //   +/-ppq/3 (when integral); track_reorder rotations and reversal; channel_remap rotations 1..14 and a swap;
 //   enharmonic_respell black_keys and full (twice = the same document); section_reorder rotations and reversal
@@ -180,7 +180,7 @@ MG_TEST_MAIN_ARGS(r6_metamorphic_inverse_check, int argc, char** argv) {
     for (const auto& s : fixtures) { compositionSweep(s.name, s.comp); documentSweep(s); }
     for (const auto& s : songs) { compositionSweep(s.name, s.comp); documentSweep(s); }
 
-    // R6-004 songs alone: every applicable case round-trips (counted above); report their applied total.
+    // plan item 004 songs alone: every applicable case round-trips (counted above); report their applied total.
     std::printf("relation | grid value: applied / identity / inapplicable (reasons)\n");
     for (const auto& [key, t] : tallies) {
         std::string reasons;

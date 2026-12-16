@@ -170,6 +170,8 @@ std::vector<DiagnosticSeed> buildSeeds() {
     S("mgl.motif.duplicate_name", "plan", "THEME {v} { MOTIF C4 }\nPHRASE <<{v}>> { REST 1/4 }", {"M", "HOOK", "T"});
     S("mgl.motif.factor", "plan", "THEME T { MOTIF C4; TRANSFORM AUGMENT <<{v}>> }", {"65", "100", "1/65", "1/100"});
     S("mgl.motif.fragment_range", "plan", "THEME T { MOTIF C4 D4; TRANSFORM FRAGMENT <<{v}>> }", {"2..3", "3..4", "1..9", "5..6"});
+    S("mgl.motif.out_of_key", "plan", "KEY C_MAJOR\nTHEME {v} { MOTIF C5 E5 G5; TRANSFORM <<TRANSPOSE>> 2 }", {"T", "HOOK", "M"}, {}, "-");
+    S("mgl.motif.upbeat", "plan", "THEME T { MOTIF G4 C5 E5 G5; PICKUP <<{v}>> }", {"1/8", "3/8", "1/1", "2/1"});
     S("mgl.motif.range", "plan", "THEME T { MOTIF G9; TRANSFORM TRANSPOSE <<{v}>> }", {"1", "2", "5", "12"});
     {
         std::string chain = "THEME M { MOTIF C4 }\n";
@@ -215,7 +217,7 @@ std::vector<DiagnosticSeed> buildSeeds() {
           {"LEADX", "SOLO", "TOP"}, {}, "-");
     }
     S("lint.directive.no_effect", "plan",
-      lintSong(kLintSections, "HARMONY loop { C | Am | F | G; <<VOICING>> {v} }\n", kLintTheme, kLintPad), {"OPEN", "CLOSE"}, {}, "-");
+      lintSong(kLintSections, "HARMONY loop { C | Am | F | G; <<VOICING>> {v} }\n", kLintTheme, "TRACK LEAD { ROLE LEAD; THEME HOOK; PROGRAM 81 }\n"), {"OPEN", "CLOSE"}, {}, "-");
     S("lint.names.duplicate", "plan", lintSong(std::string(kLintSections) + "SECTION <<{v}>> 8 BARS { TYPE VERSE; HARMONY loop }\n", kLintHarmony, kLintTheme, kLintPad),
       {"VERSE", "CHORUS"});
     S("lint.range.role_gate", "plan", lintSong(kLintSections, kLintHarmony, kLintTheme, std::string(kLintPad) + "TRACK <<{v}>> { ENGINE bass_octave; ROLE BASS; REGISTER C1..E2; PROGRAM 33 }"),
@@ -255,8 +257,17 @@ std::vector<DiagnosticSeed> buildSeeds() {
     // ---- compile ----
     S("mgl.compile.empty_track", "plan", song + "TRACK <<{v}>> { ROLE pad }", {"EMPTY", "PAD", "SPARE"});
     S("mgl.compile.no_sections", "plan", "TRACK <<{v}>> { ROLE pad }", {"T", "LEAD", "PAD"}, "-", "-");
+    S("mgl.compile.drum_map", "plan", "SECTION A 1 BARS\nTRACK D { ROLE drums; DRUM_MAP <<36>> 38 }\nPATCH TRACK D BAR 1 { NOTE {v} AT BAR 1 LENGTH 1/4 }",
+      {"C#3", "D3", "F3"}, {}, "-");
+    S("mgl.compile.max_leap", "plan", "SECTION A 1 BARS\nTHEME T { MOTIF C4 {v}; RHYTHM 1/2 1/2 }\nTRACK L { ROLE lead; THEME T; MAX_LEAP <<5>> }",
+      {"C5", "G4", "A4"}, {}, "-");
+    S("mgl.compile.upbeat_silent", "plan",
+      "SECTION A 4 BARS\nTHEME T { MOTIF G4 C5 E5 G5; PICKUP <<1/4>> }\nTRACK L { ROLE lead; THEME T; CHANNEL {v} }", {"1", "2", "3"}, {}, "-");
     S("mgl.compile.pickup_empty", "plan", "PICKUP <<1/4>>\n" + song + "TRACK L { ROLE lead; THEME T; CHANNEL {v} }", {"1", "2", "3"}, {}, "-");
     S("mgl.compile.unrealized", "plan", song + "TRACK <<{v}>> { ENGINE bass_octave; THEME T }", {"BASS", "LINE", "B2"}, {}, "-");
+    S("mgl.compile.voicing_heard", "plan",
+      "KEY C_MAJOR\nSECTION A 4 BARS\n<<HARMONY>> { C | Am | F | G; VOICING {v} }\nTRACK PAD { ENGINE pad_voice_led; ROLE PAD; REGISTER C2..C7 }",
+      {"CLOSE", "OPEN", "DROP2"}, {}, "-");
     S("mgl.compile.theme_loop", "plan",
       "KEY C_MAJOR\nTEMPO 100\nMETER 4/4\nSECTION A 4 BARS { HARMONY h }\nHARMONY h { C | Am | F | G }\n"
       "THEME T { MOTIF C5 E5 G5; RHYTHM 1/1 1/1 1/1 }\nTRACK <<{v}>> { ROLE lead; THEME T; FOLLOW HARMONY h }",

@@ -64,7 +64,7 @@ std::string writeTemp(const std::string& name, const std::string& text) {
 // ---------------- fixtures ----------------
 // Two tracks (Lead: 8 notes, one per bar, odd bars 37 ticks late; Bass: 8 notes), sections verse (bars 0-3) and
 // chorus (bars 4-7), two chords. Variants lock one unit through a person's lock_change.
-enum class Fixture { Plain, TrackLocked, NoteLocked, SectionLocked, RegionLocked };
+enum class Fixture { Plain, TrackLocked, NoteLocked, SectionLocked, RegionLocked, TwoChoruses };
 
 mg::Composition song() {
     mg::Composition c;
@@ -151,6 +151,7 @@ std::shared_ptr<MemoryWorkspaceStore> build(Fixture f) {
             break;
         case Fixture::NoteLocked: c.tracks[0].notes[0].locked = true; break;
         case Fixture::SectionLocked: c.sections[1].locked = true; break;
+        case Fixture::TwoChoruses: c.sections[0].label = "chorus"; break;
         case Fixture::RegionLocked: {
             mg::arrange::RegionLockRequest r;
             r.scope = mg::arrange::RegionScope::Range;
@@ -567,6 +568,38 @@ void locks() {
     EXPECT(badRev.code == 2, "malformed revision on list" + why(badRev));
     auto dry = studio({"lock", "add"}, "lock-bad", {"--kind", "section", "--section", "verse", "--dry-run"});
     EXPECT(dry.code == 0 && stateOf("lock-bad") == s0, "lock add dry run writes nothing" + why(dry));
+    // MG-3561: two sections "chorus", at bars 1 and 5. The name alone changes nothing and lists both; a place locks one, and
+    // each can be unlocked alone.
+    {
+        project("lock-two", Fixture::TwoChoruses);
+        const auto section = [&](const char* verb, const std::string& name, bool allow = false) {
+            std::vector<std::string> o = {"--kind", "section", "--section", name, "--base-revision", headOf("lock-two").revision.id.str()};
+            if (allow) o.push_back("--allow-lock-override");
+            return studio({"lock", verb}, "lock-two", o);
+        };
+        const auto marks = [&] {
+            const auto& s2 = headOf("lock-two").envelope.score.sections;
+            return std::string(s2[0].locked ? "1" : "-") + (s2[1].locked ? "5" : "-");
+        };
+        const std::string before = stateOf("lock-two");
+        auto several = section("add", "chorus");
+        EXPECT(several.code == 5 && message(several).find("chorus, bar 1; chorus, bar 5") != std::string::npos, "both are listed" + why(several));
+        EXPECT(section("add", "chorus, bar 3").code == 5, "no chorus at bar 3");
+        EXPECT(stateOf("lock-two") == before, "a name of two sections writes nothing");
+        EXPECT(section("add", "chorus, bar 5").code == 0 && marks() == "-5", "the second is locked");
+        EXPECT(section("add", "chorus, bar 1").code == 0 && marks() == "15", "both are locked");
+        auto asked = section("remove", "chorus, bar 5");
+        EXPECT(asked.code == 7 && message(asked).find("section:chorus, bar 5") != std::string::npos, "the override is asked for that one" + why(asked));
+        EXPECT(section("remove", "chorus, bar 5", true).code == 0 && marks() == "1-", "the second alone is unlocked");
+    }
+    // MG-3549: the tuning of the song is one version of its own; a wrong name or the tuning it has already writes nothing.
+    const auto tuning = [&](const std::string& name) { return studio({"edit", "tuning"}, "lock-tuning", {"--tuning", name, "--base-revision", headOf("lock-tuning").revision.id.str()}); };
+    project("lock-tuning", Fixture::Plain);
+    auto same = tuning("standard");
+    EXPECT(same.code == 5 && code(same) == "studio.validation.tuning", "the song has no tuning yet" + why(same));
+    EXPECT(tuning("drop_b").code == 2, "unknown tuning");
+    EXPECT(tuning("drop_c").code == 0 && headOf("lock-tuning").envelope.score.metadata.at("mgl.low_tuned") == "drop_c", "the tuning is stored");
+    EXPECT(tuning("standard").code == 0 && headOf("lock-tuning").envelope.score.metadata.count("mgl.low_tuned") == 0, "standard removes it");
     // An edit refused by a lock made with the command.
     auto lk = studio({"lock", "add"}, "lock-bad", {"--kind", "note", "--notes", n(noteId(s, "Bass", 0)), "--base-revision", base});
     EXPECT(lk.code == 0, "lock a note" + why(lk));
@@ -577,7 +610,7 @@ void locks() {
 }
 
 void catalog() {
-    for (const char* name : {"edit apply", "lock add", "lock remove", "lock list"})
+    for (const char* name : {"edit apply", "edit tuning", "lock add", "lock remove", "lock list"})
         EXPECT(st::builtinRegistry().find(name) != nullptr, std::string("registered: ") + name);
     EXPECT(st::builtinRegistry().validate().ok(), "registry valid");
 }

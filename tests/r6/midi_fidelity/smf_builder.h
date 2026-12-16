@@ -1,5 +1,5 @@
 #pragma once
-// MG-830 (R6-254) test helper: hand-built Standard MIDI Files (RP-178 edge fixtures) without committed binaries.
+// MG-830 test helper: hand-built Standard MIDI Files (RP-178 edge fixtures) without committed binaries.
 #include <cstdint>
 #include <string>
 #include <vector>

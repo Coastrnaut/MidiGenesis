@@ -39,6 +39,15 @@ struct AbSwitch {
 // end of `to` (seconds of its last note end).
 AbSwitch planAbSwitch(const Composition& from, const Composition& to, double positionSeconds, bool playing, AbSide target);
 
+// MG-1381: what a switch keeps. BarBeat is planAbSwitch above; ElapsedTime continues at the same second of the song.
+enum class AbAlignment { BarBeat, ElapsedTime };
+const char* abAlignmentName(AbAlignment a);  // "same bar and beat" | "same elapsed time"
+// The elapsed-time switch into `to`: positionSeconds, moved to the end of the last note when `to` is shorter, to
+// originSeconds (the start bar) when it is earlier, and to loopStart when a loop is on (loopEnd > loopStart) and the
+// landing is outside it. The text names the seconds, the bar, the beat and the limit that moved the landing.
+AbSwitch planElapsedSwitch(const Composition& to, double positionSeconds, bool playing, AbSide target, double originSeconds = 0.0,
+                           double loopStart = 0.0, double loopEnd = 0.0);
+
 // MG-1072 aligned audition of 2..8 variants (contract: specs/1072-mg-1072-variant-distinctness-reject-all-aligned/
 // contracts/aligned-audition.md). Every variant starts at the selected bar's first beat through its own tempo map; a
 // switch keeps the musical position (planAbSwitch rule, never before the target's origin) and releases every note of

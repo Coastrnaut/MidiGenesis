@@ -1,0 +1,199 @@
+# All product tests run by default. Expensive tooling checks use full.
+# Registered-run self-tests are selected together by -L registered_run.
+# Unknown governance and documentation names remain configure errors.
+cmake_minimum_required(VERSION 3.25)
+include_guard(GLOBAL)
+
+# The lists are set inside mg_gate_scope (through this macro), because tests/tiers.cmake calls it from a deferred pass
+# in the top-level directory, which does not see variables set in tests/.
+macro(_mg_gate_scope_lists)
+set(MG_GATE_RUN_CHECKS
+    evidence.run_preflight_selftest
+    governance.r6_bundle_canonical
+    governance.r6_bundle_verify
+    governance.r6_bundle_volatile_split
+    governance.r6_deviation_planted
+    governance.r6_deviation_report
+    governance.r6_experiment_script_lint
+    governance.r6_family_holm_once
+    governance.r6_multiplicity_registry
+    governance.r6_multiplicity_unregistered_refused
+    governance.r6_operator_transcript_chain
+    governance.r6_operator_transcript_redaction
+    governance.r6_pipeline_not_run
+    governance.r6_pipeline_order
+    governance.r6_pipeline_plan
+    governance.r6_pipeline_reuse
+    governance.r6_runner_null_report
+    governance.r6_runner_raw_p_only
+    governance.r6_stats_cluster_bootstrap_sim
+    governance.r6_stats_effects
+    governance.r6_stats_parity
+    governance.r6_stats_parity_native
+    governance.r6_stats_power
+    governance.r6_stats_reference_values
+    governance.r6_stats_tost
+    governance.r6_tables_all_outcomes
+    governance.r7_corpus_single_reader
+    governance.r7_evidence_no_qt
+    governance.r7_stats_binding
+    governance.r7_stats_no_std_distributions
+    governance.r8_stats_oracle_coverage
+    governance.r8_stats_oracle_coverage_selftest)
+# Reserved safeguards remain outside the product gate.
+set(MG_GATE_RESERVED_GOVERNANCE
+    r6_holdout_after_freeze r6_holdout_sealed r6_holdout_unsealed)
+
+# Reserved safeguards remain outside the product gate.
+set(MG_GATE_RESERVED_DOCS "")
+
+# --- full: governance.* that test the process and experiment tools (exact names after "governance.") --------
+set(MG_GATE_FULL_DOCS "")
+set(MG_GATE_FULL_GOVERNANCE
+    build_token cmake_script_policy cmake_script_policy_selftest distribution gate_core_step_dropped_list
+    gate_core_step_dropped_list_selftest gate_family_parity gate_preset_family_manifest
+    gate_unknown_option gate_waiver job_run lab_bin_drop ledger_archived_rows ledger_batch
+    ledger_crash_safety ledger_validator qt_attribution r6_agent_slot_cmake r6_agent_slot_refusals
+    r6_experiment_scaffold r6_fuzz_oracle_selftest r6_gate_known_flaky r6_gate_redact_home
+    r6_gate_workflow_manifest_equal r6_gate_workflow_resume r6_ledger_cpp_bind_diff
+    r6_ledger_cpp_bind_start_failure r6_ledger_cpp_evidence_diff r6_ledger_cpp_lint_diff
+    r6_ledger_cpp_negative r6_ledger_cpp_record_diff r6_ledger_cpp_roundtrip r6_ledger_cpp_set_diff
+    r6_ledger_cpp_validate_diff r6_mg_ledger_commands r6_no_python_tooling r6_no_python_tooling_selftest
+    r6_oracle_metric_family_parity r6_oracle_stats_parity r6_owner_tools_cmake r6_perf_runner_cmake
+    r6_repo_check_helpers r6_tooling_portable r6_tooling_portable_selftest
+    r7_cmake_scripts_portable r7_equivalence_report r7_harness_mutation_driver r7_repo_check_portable
+    r7_residual_python r7_thin_wrappers r8_candidate_checks_data r8_candidate_checks_selftest
+    r8_disposable_candidate r8_native_fixture_faults r8_no_python_selftest r8_serial_locks_b
+    r8_test_select_fixture r8_test_select_selftest r8_test_temp_reset repo_check_helpers_shard2
+    repo_check_helpers_shard3 sbom temp_cleanup temp_cleanup_selftest temp_leak temp_leak_extended
+    temp_leak_selftest r8_later_id_ordering r8_ledger_backlog r8_ledger_four_digit r8_ledger_roundtrip
+    r8_ledger_stale r8_mgid_unit r8_status_accounting)
+
+# --- full: other tests (plain prefixes of the whole name, and single names) ------------------------------------
+# research and experiment tooling (mg_evidence), the operator and studio-client families, and the stats and research
+# oracles. The kill census (cli.r6_studio_script_kill_census and its shards _2.._4, MG-697/MG-1200) stays in the gate:
+# it is the live-process workspace save and recovery guard, and each shard runs other authored scripts. Each slow single test took a minute or more in the 12-12 gate (MG-1000 run
+# 20261212T172615Z).
+set(MG_GATE_FULL_PREFIXES
+    evidence. research. cli.operator_ cli.r6_operator_ cli.studio_client_cli_parity cli.r6_studio_client_)
+set(MG_GATE_FULL_TESTS
+    oracle.theory_parity oracle.stats_bootstrap_mc oracle.stats_methods_contract oracle.study_statistics
+    oracle.validity_statistics oracle.rng_reference
+    cli.r8_explicit_inputs cli.r6_studio_catalog_sufficiency cli.r6_compose_rounds_run cli.r7_plan_set
+    cli.r6_studio_analyze_seams_block cli.r7_theory_fixtures_generate ne6.reserve_last_2u)
+
+# --- gate: governance.* and docs.* product guards (exact names; every other governance/docs name is refused) ---
+set(MG_GATE_GOVERNANCE
+    accessibility_claims accessibility_claims_negative accessibility_review accessibility_review_negative
+    frozen_files frozen_files_selftest architecture architecture_negative cli_auth cli_auth_selftest
+    edit_paths edit_paths_negative generated_staleness_labels handoff handoff_negative ia_catalogue
+    ia_catalogue_negative keyboard_journey keyboard_journey_negative msvc_flags_guard
+    offline_probe_negative offline_probe_selftest oracle_independence owner_scripts
+    owner_scripts_selftest owner_walkthrough owner_walkthrough_negative portable_math_calls
+    portable_math_calls_selftest provider_privacy provider_privacy_negative qt_forward_decl
+    qt_forward_decl_negative qt_free_core qt_free_core_selftest qt_tests_headless quality_gate
+    quality_gate_negative r6_auto_dependency_direction r6_bench_report_schema r6_boundary_engine_heldout
+    r6_boundary_transition_heldout r6_brief_robustness_selftest r6_cli_docs r6_cli_parity
+    r6_cli_parity_planted r6_cli_reference_complete r6_cli_reference_deterministic
+    r6_install_without_python r6_mcp_interop_structural r6_mgl_diag_registry_fresh r6_mgl_grammar_diff
+    r6_mgl_grammar_fresh r6_mgl_mine_diagnostics r6_mgl_mine_diagnostics_redaction
+    r6_model_ref_single_source r6_multikey_redaction r6_musicxml_xsd_skip_reason r6_oracle_smf_parity
+    r6_studio_action_audit r6_studio_catalog_covers_entries r6_studio_catalog_docs
+    r6_studio_cli_reference r6_studio_client_catalog r6_studio_client_schema r6_test_honesty
+    r6_test_lists_per_area r7_fp_flags r7_generator_independence r7_linux_dev_only r7_linux_presets
+    r7_no_duplicate_checks r7_skills_executables r7_source_bytes r7_source_bytes_selftest
+    r7_test_oracle_allowlist r7_tests_no_holdout_names r7_windows_only_labels r8_baseline_fixture
+    r8_baseline_repeatable r8_build_timing_fixture r8_capability_catalog r8_capability_catalog_selftest
+    r8_coverage_denominator_selftest r8_dep_graph_fixture r8_dep_graph_selftest r8_e07_mutation_groups
+    r8_extended_tier r8_fault_map r8_fault_map_planted r8_module_edges r8_module_edges_selftest
+    r8_musical_baseline r8_musical_baseline_selftest r8_oracle_contamination r8_oracle_isolation
+    r8_read_trace_fixture r8_read_trace_selftest r8_repo_check_subcommands
+    r8_repo_check_subcommands_selftest r8_resources_digests r8_resources_manifest r8_source_paths
+    r8_source_paths_selftest r8_test_paths r8_test_paths_selftest r8_timing_summary_selftest
+    reconcile_no_side_effects release_docs release_docs_negative release_readiness
+    release_readiness_negative repo_check_skip repo_search_selftest screenshot_inventory
+    screenshot_inventory_selftest threat_model threat_model_negative workspace_access
+    workspace_access_negative workspace_access_negative_sql workspace_adr workspace_adr_negative
+    workspace_envelope_oracle workspace_fault_oracle workspace_schema_oracle workspace_sqlite_oracle
+    workspace_sqlite_oracle_native workspace_sqlite_oracle_native_planted_corrupt
+    workspace_sqlite_oracle_native_planted_schema r6_injection_corpus_manifest r6_role_subset_census
+    r6_theory_definitions_frozen r6_theory_definitions_v2 r6_theory_fixtures_manifest r6_theory_reference
+    r6_theory_reference_frozen r6_theory_reference_selftest r8_release_candidate
+    r8_release_checklist_data r8_release_checklist_selftest)
+set(MG_GATE_DOCS
+    artwork audit_fields audit_fields_selftest bench_field_name check check_negative cli_runbook
+    cli_runbook_selftest guide_ai_composer guide_audit_facts guide_audit_facts_negative
+    guide_developer_architecture guide_facts_negative guide_privacy_security ia_catalogue_view
+    jargon_check jargon_check_negative jargon_check_selftest mgl_grammar_complete
+    mgl_grammar_complete_negative online_offer_policy panel_reference panel_reference_negative
+    r6_cli_cookbook_runs r6_engines_determinism_scope r6_model_reference_pickup
+    r6_operator_desktop_walkthrough r6_operator_guide_commands r6_operator_walkthrough_no_settings
+    r6_readme_loopback_wording r6_spec215_soft_tempo r6_studio_action_audit song_album_guide_mg640
+    song_album_guide_negative)
+endmacro()
+
+function(_mg_gate_scope_starts out name)
+    set(hit OFF)
+    foreach(p IN LISTS ARGN)
+        string(FIND "${name}" "${p}" at)
+        if(at EQUAL 0)
+            set(hit ON)
+            break()
+        endif()
+    endforeach()
+    set(${out} ${hit} PARENT_SCOPE)
+endfunction()
+
+function(mg_gate_scope name out)
+    _mg_gate_scope_lists()
+    set(scope "")
+    if(name IN_LIST MG_GATE_RUN_CHECKS)
+        set(scope registered_run)
+    elseif(name MATCHES "^(governance|docs)[.](.*)$")
+        set(family "${CMAKE_MATCH_1}")
+        set(rest "${CMAKE_MATCH_2}")
+        if(family STREQUAL "governance")
+            set(gate_list MG_GATE_GOVERNANCE)
+            set(reserved_list MG_GATE_RESERVED_GOVERNANCE)
+            set(full_list MG_GATE_FULL_GOVERNANCE)
+        else()
+            set(gate_list MG_GATE_DOCS)
+            set(reserved_list MG_GATE_RESERVED_DOCS)
+            set(full_list MG_GATE_FULL_DOCS)
+        endif()
+        if(rest IN_LIST ${gate_list})
+            set(scope "")
+        elseif(rest IN_LIST ${reserved_list})
+            set(scope full)
+        else()
+            if(rest IN_LIST ${full_list})
+                set(scope full)
+            else()
+                set(scope unlisted)
+            endif()
+        endif()
+    elseif(name IN_LIST MG_GATE_FULL_TESTS)
+        set(scope full)
+    else()
+        _mg_gate_scope_starts(slow "${name}" ${MG_GATE_FULL_PREFIXES})
+        if(slow)
+            set(scope full)
+        endif()
+    endif()
+    set(${out} "${scope}" PARENT_SCOPE)
+endfunction()
+
+if(CMAKE_SCRIPT_MODE_FILE STREQUAL CMAKE_CURRENT_LIST_FILE AND DEFINED NAMES)
+    file(STRINGS "${NAMES}" _names)
+    foreach(_n IN LISTS _names)
+        string(STRIP "${_n}" _n)
+        if(_n STREQUAL "")
+            continue()
+        endif()
+        mg_gate_scope("${_n}" _s)
+        if(_s STREQUAL "")
+            set(_s gate)
+        endif()
+        message("${_s}\t${_n}")
+    endforeach()
+endif()

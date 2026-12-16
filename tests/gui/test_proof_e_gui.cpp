@@ -1,0 +1,284 @@
+// MG-3603 (proof E, the window): test_proof_e_gui. Offscreen, over captured replies through a scripted mock transport
+// (never a real model; nothing leaves the process). The brief editor: Band, Feel, Form and Sound fields reachable from
+// the keyboard with their mark as text and a cost line. Brief (local, 0 calls), the AI brief and Write each shown before
+// the one send; a repair send confirmed by the person; Apply commits the kept chart to main byte for byte as the person;
+// Discard leaves main unchanged; a brief edited after the result makes Apply stale; with no AI connected, Write uses the
+// local engines, says so, sends nothing and labels the song offline.
+#include "mg_test_main.h"
+#include <QComboBox>
+#include <QDoubleSpinBox>
+#include <QLabel>
+#include <QLineEdit>
+#include <QPushButton>
+#include <QPointer>
+#include <QTimer>
+#include <QtTest>
+
+#include <atomic>
+#include <chrono>
+#include <fstream>
+#include <thread>
+#include <sstream>
+
+#include "brief_editor.h"
+#include "midigenesis/ai/provider.h"
+#include "midigenesis/workspace/chart_project.h"
+#include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace/store.h"
+
+using namespace mg;
+using namespace mg::gui;
+namespace br = mg::ai::brief;
+
+namespace {
+const QString kFunk = QStringLiteral("a funk song at 104 BPM with a slap bass and a long horn break");
+const QString kMetal = QStringLiteral("an industrial metal song at 140 BPM in drop D with a half-time bridge");
+
+std::string fixture(const std::string& name) {
+    std::ifstream f(std::string(MG_FIXTURE_DIR) + "/proof_e/" + name, std::ios::binary);
+    std::ostringstream s;
+    s << f.rdbuf();
+    return s.str();
+}
+
+std::shared_ptr<ModelProviderVerbTransport> scripted(const std::vector<std::string>& replies) {
+    std::vector<ai::StructuredResponse> script;
+    for (std::size_t i = 0; i < replies.size(); ++i) {
+        ai::StructuredResponse r;
+        r.ok = true;
+        r.text = replies[i];
+        r.stopReason = ai::StopReason::EndTurn;
+        r.requestId = "call-mock-" + std::to_string(i + 1);
+        script.push_back(r);
+    }
+    auto p = std::make_shared<ai::ScriptedModelProvider>("proof-e-mock", ai::localCompatibleCapabilities(false), script);
+    return std::make_shared<ModelProviderVerbTransport>(p, QStringLiteral("Captured replies"), 1024);
+}
+
+// A send that ends cancelled after it started: its outcome is unknown, so it stays open until the person closes it.
+class CancelledTransport : public VerbTransport {
+public:
+    QString label() const override { return QStringLiteral("Cancelled mock"); }
+    bool isMock() const override { return true; }
+    VerbSendResult send(const ai::verbs::VerbRequest&) override {
+        ++calls;
+        VerbSendResult r;
+        r.cancelled = true;
+        return r;
+    }
+    void cancel() override {}
+    int calls = 0;
+};
+
+// A slow send that ends only when cancelled (or after 5 s): the panel is closed while it runs.
+class SlowTransport : public VerbTransport {
+public:
+    QString label() const override { return QStringLiteral("Slow mock"); }
+    bool isMock() const override { return true; }
+    VerbSendResult send(const ai::verbs::VerbRequest&) override {
+        started = true;
+        for (int i = 0; i < 500 && !stop; ++i) std::this_thread::sleep_for(std::chrono::milliseconds(10));
+        VerbSendResult r;
+        r.cancelled = stop.load();
+        r.failureCode = r.cancelled ? "" : "test.timeout";
+        return r;
+    }
+    void cancel() override { stop = true; }
+    std::atomic<bool> started{false}, stop{false};
+};
+
+struct Song {
+    ws::MemoryWorkspaceStore store;
+    std::optional<ws::WorkspaceService> svc;
+    Song() { svc.emplace(ws::WorkspaceService::create(store, "Proof E window").take()); }
+    std::string mainRevision() { return svc->snapshot("main").value().revision.id.str(); }
+};
+}  // namespace
+
+class TestProofEGui : public QObject {
+    Q_OBJECT
+private slots:
+    void initTestCase() { verbTransportSourceSlot() = nullptr; }
+
+    void editorKeyboardAndMarks() {
+        Song s;
+        ProofEPanel panel(*s.svc);
+        panel.setSentence(kFunk);
+        QVERIFY(panel.localBrief());
+        BriefEditor* e = panel.editor();
+        for (QWidget* w : std::initializer_list<QWidget*>{e->profileBox(), e->tempoBox(), e->metreEdit(), e->keyEdit(), e->sectionsEdit(),
+                                                          e->locksEdit(), e->lanesLabel(), e->kitLabel()}) {
+            QVERIFY2(w->focusPolicy() != Qt::NoFocus, qPrintable(w->objectName()));
+            QVERIFY2(!w->accessibleName().isEmpty(), qPrintable(w->objectName()));
+        }
+        QCOMPARE(e->markText("tempo"), QStringLiteral("said"));
+        QCOMPARE(e->markText("sections"), QStringLiteral("inferred"));
+        int saidLines = 0;  // the mark is shown as text beside the field
+        for (auto* l : e->findChildren<QLabel*>()) saidLines += l->text() == QStringLiteral("Mark: said");
+        QVERIFY(saidLines >= 2);  // profile and tempo
+        QVERIFY(e->costLine().contains("0 calls"));  // no AI connected: Write is offline
+        QVERIFY(panel.routeText().contains("No AI connected"));
+        QCOMPARE(e->tempoBox()->value(), 104.0);
+        // an edit: a new brief marked said, its parent the kept brief
+        const br::Brief kept = e->brief();
+        e->keyEdit()->setText("E dorian");
+        emit e->keyEdit()->textEdited("E dorian");
+        const br::Brief edited = e->brief();
+        QCOMPARE(edited.keyTonic, std::string("E"));
+        QCOMPARE(edited.parent, br::briefHash(kept));
+        QCOMPARE(e->markText("key"), QStringLiteral("said"));
+        e->sectionsEdit()->setText("Intro 8");
+        QVERIFY(e->markText("sections").startsWith("unresolved"));
+    }
+
+    void briefWriteApply() {
+        Song s;
+        const std::string main0 = s.mainRevision();
+        ProofEPanel panel(*s.svc);
+        auto t = scripted({fixture("brief_funk.json"), fixture("write_funk_clean.txt")});
+        panel.setTransport(t);
+        panel.setSentence(kFunk);
+        QVERIFY(panel.routeText().contains("mock, not a real model"));
+        QVERIFY(panel.prepareAiBrief());
+        QCOMPARE(panel.outboundText().toStdString(), br::interpreterText(kFunk.toStdString()));
+        QVERIFY(panel.sendButton()->isEnabled());
+        QVERIFY(panel.confirmSend());
+        QVERIFY(panel.editor()->hasBrief());
+        QVERIFY(panel.write());
+        QVERIFY(panel.outboundText().startsWith("VERB create"));
+        QVERIFY(!panel.applyButton()->isEnabled());  // nothing sent yet
+        QVERIFY(panel.confirmSend());
+        QCOMPARE(QString::fromStdString(panel.run()->outcome), QStringLiteral("kept"));
+        QVERIFY(panel.resultText().contains("Brief comparison: 0 mismatches"));
+        QVERIFY(panel.resultText().contains("0 errors"));
+        QVERIFY(panel.applyButton()->isEnabled());
+        QCOMPARE(s.mainRevision(), main0);
+        const std::string chart = panel.run()->chart;
+        QVERIFY(panel.apply());
+        QVERIFY(s.mainRevision() != main0);
+        auto head = s.svc->snapshot("main");
+        QCOMPARE(ws::chartproj::chartSourceOf(head.value().envelope.score).value(), chart);
+        QVERIFY(!panel.applyButton()->isEnabled());
+    }
+
+    void repairConfirmAndDiscard() {
+        Song s;
+        const std::string main0 = s.mainRevision();
+        ProofEPanel panel(*s.svc);
+        panel.setTransport(scripted({fixture("brief_industrial.json"), fixture("write_industrial_error.txt"), fixture("repair_industrial.txt")}));
+        QStringList shown;
+        panel.setRepairConfirm([&](const QString& request) {
+            shown << request;
+            return true;
+        });
+        panel.setSentence(kMetal);
+        QVERIFY(panel.prepareAiBrief());
+        QVERIFY(panel.confirmSend());
+        QVERIFY(panel.write());
+        QVERIFY(panel.confirmSend());
+        QCOMPARE(shown.size(), 1);  // the one repair send, previewed and confirmed
+        QCOMPARE(QString::fromStdString(panel.run()->outcome), QStringLiteral("kept"));
+        QVERIFY(panel.resultText().contains("Repair: repaired"));
+        panel.cancelResult();
+        QCOMPARE(s.mainRevision(), main0);
+        QVERIFY(!panel.applyButton()->isEnabled());
+        QVERIFY(!panel.apply());
+        QCOMPARE(s.mainRevision(), main0);
+    }
+
+    void declinedRepairKeepsApplyOff() {
+        Song s;
+        ProofEPanel panel(*s.svc);
+        panel.setTransport(scripted({fixture("brief_industrial.json"), fixture("write_industrial_error.txt")}));
+        panel.setRepairConfirm([](const QString&) { return false; });
+        panel.setSentence(kMetal);
+        QVERIFY(panel.prepareAiBrief());
+        QVERIFY(panel.confirmSend());
+        QVERIFY(panel.write());
+        QVERIFY(!panel.confirmSend());
+        QCOMPARE(QString::fromStdString(panel.run()->outcome), QStringLiteral("declined"));
+        QVERIFY(!panel.applyButton()->isEnabled());
+    }
+
+    void editAfterResultIsStale() {
+        Song s;
+        const std::string main0 = s.mainRevision();
+        ProofEPanel panel(*s.svc);
+        panel.setTransport(scripted({fixture("write_funk_clean.txt")}));
+        panel.setSentence(kFunk);
+        QVERIFY(panel.localBrief());  // local brief: 0 calls
+        QVERIFY(panel.write());
+        QVERIFY(panel.confirmSend());
+        QCOMPARE(QString::fromStdString(panel.run()->outcome), QStringLiteral("kept"));
+        panel.editor()->tempoBox()->setValue(110);
+        QVERIFY(!panel.apply());
+        QVERIFY(panel.statusText().contains("candidate.stale"));
+        QCOMPARE(s.mainRevision(), main0);
+    }
+
+    void openSendBlocksUntilClosed() {  // M1: an unknown outcome blocks every new run until the person closes it
+        Song s;
+        ProofEPanel panel(*s.svc);
+        auto t = std::make_shared<CancelledTransport>();
+        panel.setTransport(t);
+        panel.setSentence(kFunk);
+        QVERIFY(panel.localBrief());
+        QVERIFY(panel.write());
+        QVERIFY(!panel.confirmSend());
+        QCOMPARE(t->calls, 1);
+        QVERIFY(panel.closeSendButton()->isEnabled());
+        QVERIFY(!panel.write());  // a new run is refused
+        QVERIFY(panel.statusText().contains("proof_e.open_send"));
+        QCOMPARE(t->calls, 1);  // nothing resent
+        QTest::mouseClick(panel.closeSendButton(), Qt::LeftButton);
+        QVERIFY(panel.statusText().contains("uncertain_closed"));
+        QVERIFY(!panel.closeSendButton()->isEnabled());
+        QVERIFY(panel.write());  // the person starts a new run
+        QCOMPARE(t->calls, 1);
+    }
+
+    void closedMidSend() {  // M2: the panel goes away while its send runs; nothing touches it afterwards
+        Song s;
+        auto* panel = new ProofEPanel(*s.svc);
+        auto t = std::make_shared<SlowTransport>();
+        panel->setTransport(t);
+        panel->setSentence(kFunk);
+        QVERIFY(panel->localBrief());
+        QVERIFY(panel->write());
+        QPointer<ProofEPanel> guard(panel);
+        QTimer::singleShot(100, [&] {
+            QVERIFY(t->started.load());
+            QVERIFY(!panel->write());  // refused while the send runs
+            QVERIFY(!panel->localBrief());
+            delete panel;
+        });
+        QVERIFY(!panel->confirmSend());
+        QVERIFY(guard.isNull());
+        QVERIFY(t->stop.load());  // the transport was cancelled
+        auto open = orch::sentence::openSongSends(*s.svc);  // the cancelled send stays open for the person to close
+        QVERIFY(open.ok() && open.value().size() == 1);
+    }
+
+    void offlineWriteAnnounced() {
+        Song s;
+        const std::string main0 = s.mainRevision();
+        ProofEPanel panel(*s.svc);
+        panel.setSentence(kMetal);
+        QVERIFY(panel.localBrief());
+        QVERIFY(panel.write());
+        QVERIFY(panel.offlineResult());
+        QVERIFY(panel.run() == nullptr);  // no run, no send
+        QVERIFY(panel.outboundText().isEmpty());
+        QVERIFY(panel.resultText().startsWith("OFFLINE"));
+        QVERIFY(panel.resultText().contains("stands in"));
+        QVERIFY(panel.statusText().contains("offline"));
+        QCOMPARE(s.mainRevision(), main0);
+        QVERIFY(panel.apply());
+        auto head = s.svc->snapshot("main");
+        QCOMPARE(head.value().envelope.score.metadata.at("proof_e.route"), std::string("offline"));
+        QVERIFY(!head.value().envelope.score.tracks.empty());
+    }
+};
+
+MG_QTEST_MAIN(test_proof_e_gui, TestProofEGui)
+#include "test_proof_e_gui.moc"

@@ -12,6 +12,13 @@ namespace mg::gui {
 
 using namespace mg::roll;
 
+namespace {
+bool overlapsAny(const std::vector<TickRange>& ranges, Tick start, Tick end) {
+    return std::any_of(ranges.begin(), ranges.end(), [&](const TickRange& r) { return start < r.end && end > r.begin; });
+}
+bool holds(const std::vector<StableId>& sorted, StableId id) { return std::binary_search(sorted.begin(), sorted.end(), id); }
+}  // namespace
+
 LayeredRollEditor::LayeredRollEditor(StudioDocument* doc, LayeredRollWidget* view, QObject* parent)
     : QObject(parent), doc_(doc), view_(view) {
     if (auto m = TrackLayerModel::fromSong(doc_->comp()); m.ok()) layers_ = std::move(m).take();
@@ -24,6 +31,39 @@ LayeredRollEditor::LayeredRollEditor(StudioDocument* doc, LayeredRollWidget* vie
     });
     // MG-530: Alt+Up/Down in the roll make another track active; the layer model follows (scope and layers refresh).
     connect(view_, &LayeredRollWidget::activeTrackChanged, this, [this](StableId id) { (void)setActiveTrack(id); });
+    // MG-1562
+    connect(view_, &LayeredRollWidget::isolateTracksRequested, this, &LayeredRollEditor::toggleTrackIsolation);
+    connect(view_, &LayeredRollWidget::isolateBarsRequested, this, &LayeredRollEditor::toggleBarIsolation);
+    connect(view_, &LayeredRollWidget::isolationEndRequested, this, &LayeredRollEditor::endIsolation);
+    connect(doc_, &StudioDocument::projectOpened, this, &LayeredRollEditor::endIsolation);  // never carried to another song
+    connect(view_, &LayeredRollWidget::quantizeRequested, this, &LayeredRollEditor::quantizeFromView);
+    connect(view_, &LayeredRollWidget::quantizeApplyRequested, this, [this] {
+        const QString what = preview_ ? QString::fromStdString(preview_->summary()) : QString();
+        if (Status st = applyQuantize(); st.ok()) view_->showStatus(tr("Quantized: %1.").arg(what));
+        else view_->showRefusal(st.error());
+    });
+    connect(view_, &LayeredRollWidget::quantizeCancelRequested, this, [this] {
+        cancelQuantize();
+        view_->showStatus(tr("Nothing was changed."));
+    });
+    connect(view_, &LayeredRollWidget::wideScopeRequested, this, &LayeredRollEditor::wideButton);
+    connect(view_, &LayeredRollWidget::wideScopeEndRequested, this, &LayeredRollEditor::endWideScope);
+    const auto otherSong = [this] {  // MG-1503, MG-1574: a project, or a new, composed or imported song
+        // Tracks are numbered anew in every song: what was hidden, not editable or coloured there says nothing here. A
+        // project's own saved view is applied after this.
+        auto fresh = TrackLayerModel::fromSong(doc_->comp());
+        layers_ = fresh.ok() ? std::move(fresh).take() : TrackLayerModel{};
+        endWideScope();
+        view_->forgetSong();
+        if (shared_) {
+            shared_->clearNotes();  // also those of a track that this roll does not edit
+            shared_->clearRange();  // a range of bars chosen in the last song would select notes of this one
+        }
+        refresh();
+    };
+    connect(doc_, &StudioDocument::projectOpened, this, otherSong);
+    connect(doc_, &StudioDocument::songLoaded, this, otherSong);
+    connect(doc_, &StudioDocument::songLoaded, this, &LayeredRollEditor::endIsolation);
     refresh();
 }
 
@@ -78,20 +118,24 @@ Status LayeredRollEditor::setActiveTrack(StableId trackId) {
 }
 
 EditScope LayeredRollEditor::currentScope() const {
-    return mode_ == EditMode::Focus ? focusScope(doc_->comp(), layers_.renderOrder())
-                                    : multiTrackScope(doc_->comp(), layers_.renderOrder(), chosen_);
+    const LayerOrder shown = effectiveLayers().renderOrder();  // MG-1562: what isolation hides is not edited
+    return mode_ == EditMode::Focus ? focusScope(doc_->comp(), shown) : multiTrackScope(doc_->comp(), shown, chosen_);
 }
 
 void LayeredRollEditor::setFocusMode() {
+    keepScope();
     mode_ = EditMode::Focus;
+    isolatedTracks_.clear();  // MG-1562
     refresh();
 }
 
 void LayeredRollEditor::setMultiTrack(std::vector<StableId> chosen) {
+    keepScope();
     std::sort(chosen.begin(), chosen.end());
     chosen.erase(std::unique(chosen.begin(), chosen.end()), chosen.end());
     mode_ = EditMode::MultiTrack;
     chosen_ = std::move(chosen);
+    isolatedTracks_.clear();  // MG-1562
     refresh();
 }
 
@@ -110,6 +154,168 @@ QString LayeredRollEditor::scopeDescription() const {
     return s;
 }
 
+// MG-1574 a wider scope for a moment -----------------------------------------------------------------------------------
+
+void LayeredRollEditor::beginWideScope() {
+    if (narrow_) return;
+    narrow_ = Narrow{mode_, chosen_, confirmed_};
+    mode_ = EditMode::MultiTrack;
+    chosen_.clear();
+    for (const Track& t : doc_->comp().tracks) chosen_.push_back(t.id);  // the scope leaves hidden and locked ones out
+    std::sort(chosen_.begin(), chosen_.end());
+    wideEdited_ = false;
+    refresh();
+    view_->setWideScope(true);
+}
+
+void LayeredRollEditor::endWideScope() {
+    if (!narrow_) return;
+    mode_ = narrow_->mode;
+    chosen_ = std::move(narrow_->chosen);
+    confirmed_ = std::move(narrow_->confirmed);
+    keepScope();
+    refresh();
+}
+
+void LayeredRollEditor::keepScope() {
+    if (!narrow_) return;
+    narrow_.reset();
+    wideHeld_ = false;
+    view_->setWideScope(false);
+}
+
+void LayeredRollEditor::wideButton(bool down) {
+    constexpr qint64 kHoldMs = 400;  // a shorter press is a click
+    if (down) {
+        if (narrow_) return endWideScope();  // clicked before: the second click ends it
+        beginWideScope();
+        wideHeld_ = true;
+        wideSince_.start();
+    } else if (wideHeld_) {
+        wideHeld_ = false;
+        if (wideEdited_ || wideSince_.elapsed() >= kHoldMs) endWideScope();
+    }
+}
+
+// MG-1562 isolation --------------------------------------------------------------------------------------------------
+
+void LayeredRollEditor::toggleTrackIsolation() {
+    if (!isolatedTracks_.empty()) {
+        isolatedTracks_.clear();
+        refresh();
+        return;
+    }
+    std::vector<StableId> keep;
+    if (layers_.active() != 0) keep.push_back(layers_.active());
+    for (const NoteTarget& n : view_->gesture().selection()) keep.push_back(n.trackId);
+    if (keep.empty()) {
+        view_->showRefusal({"pianoroll.isolate_no_track", "There is no track to isolate. Add a track first."});
+        return;
+    }
+    std::sort(keep.begin(), keep.end());
+    keep.erase(std::unique(keep.begin(), keep.end()), keep.end());
+    isolatedTracks_ = std::move(keep);
+    refresh();
+}
+
+void LayeredRollEditor::toggleBarIsolation() {
+    if (!isolatedBars_.empty()) {
+        isolatedBars_.clear();
+        refresh();
+        return;
+    }
+    const TimeMap& tm = doc_->comp().timeMap;
+    std::vector<BarRange> bars;
+    for (StableId id : view_->gesture().selectedIds())
+        if (const NoteItem* n = scene_ ? scene_->findNote(id) : nullptr)
+            bars.push_back({tm.tickToBar(n->start).bar, tm.tickToBar(n->end() - 1).bar + 1});
+    if (bars.empty()) {
+        view_->showRefusal({"pianoroll.isolate_no_selection", "Select notes first; their bars are then the ones shown."});
+        return;
+    }
+    std::sort(bars.begin(), bars.end(), [](const BarRange& a, const BarRange& b) { return a.begin < b.begin; });
+    for (const BarRange& b : bars) {
+        if (!isolatedBars_.empty() && b.begin <= isolatedBars_.back().end)
+            isolatedBars_.back().end = std::max(isolatedBars_.back().end, b.end);
+        else
+            isolatedBars_.push_back(b);
+    }
+    refresh();
+}
+
+void LayeredRollEditor::endIsolation() {
+    if (isolatedTracks_.empty() && isolatedBars_.empty()) return;
+    isolatedTracks_.clear();
+    isolatedBars_.clear();
+    refresh();
+}
+
+// Deleted tracks leave the isolation. It ends when another track became active. When the active track itself was deleted,
+// the next isolated one becomes active.
+void LayeredRollEditor::keepIsolationValid(const Composition& song) {
+    if (isolatedTracks_.empty()) return;
+    const std::size_t removed = std::erase_if(isolatedTracks_, [&](StableId id) {
+        return std::none_of(song.tracks.begin(), song.tracks.end(), [&](const Track& t) { return t.id == id; });
+    });
+    if (removed > 0)
+        for (StableId id : isolatedTracks_)
+            if (holds(isolatedTracks_, layers_.active()) || layers_.setActive(id).ok()) break;
+    if (!holds(isolatedTracks_, layers_.active())) isolatedTracks_.clear();
+}
+
+TrackLayerModel LayeredRollEditor::effectiveLayers() const {
+    TrackLayerModel m = layers_;
+    if (!isolatedTracks_.empty())
+        for (const TrackLayer& l : layers_.layers())
+            if (l.visible && !holds(isolatedTracks_, l.trackId)) (void)m.setVisible(l.trackId, false);
+    return m;
+}
+
+std::vector<TickRange> LayeredRollEditor::isolatedTicks(const Composition& song) const {
+    std::vector<TickRange> r;
+    for (const BarRange& b : isolatedBars_) r.push_back({song.timeMap.barToTick(b.begin), song.timeMap.barToTick(b.end)});
+    return r;
+}
+
+// "Isolated: track 2 B; bars 1, 3 to 4. Press Escape to show everything."; empty when nothing is isolated.
+QString LayeredRollEditor::isolationText(const Composition& song) const {
+    QStringList parts;
+    if (!isolatedTracks_.empty()) {
+        QStringList names;
+        for (std::size_t i = 0; i < song.tracks.size(); ++i)
+            if (holds(isolatedTracks_, song.tracks[i].id))
+                names << QStringLiteral("%1 %2").arg(i + 1).arg(QString::fromStdString(song.tracks[i].name)).trimmed();
+        parts << (names.size() == 1 ? tr("track %1") : tr("tracks %1")).arg(names.join(QStringLiteral(", ")));
+    }
+    if (!isolatedBars_.empty()) {
+        QStringList bars;
+        for (const BarRange& b : isolatedBars_)
+            bars << (b.end - b.begin == 1 ? QString::number(b.begin + 1) : tr("%1 to %2").arg(b.begin + 1).arg(b.end));
+        const bool one = isolatedBars_.size() == 1 && isolatedBars_.front().end - isolatedBars_.front().begin == 1;
+        parts << (one ? tr("bar %1") : tr("bars %1")).arg(bars.join(QStringLiteral(", ")));
+    }
+    return parts.isEmpty() ? QString() : tr("Isolated: %1. Press Escape to show everything.").arg(parts.join(QStringLiteral("; ")));
+}
+
+// Refuses an edit after which a new or changed note sounds in none of the isolated bars: it would vanish from sight.
+Status LayeredRollEditor::checkStaysVisible(const NoteEdit& edit, const EditScope& scope) const {
+    if (isolatedBars_.empty()) return okStatus();
+    Composition after = doc_->comp();
+    if (Status st = applyEdit(after, edit, scope); !st.ok()) return st;
+    const std::vector<TickRange> ranges = isolatedTicks(after);
+    std::vector<StableId> touched;
+    for (const NoteTarget& t : edit.targets) touched.push_back(t.noteId);
+    if (edit.kind == EditKind::Create) touched = newNotesAfter(doc_->comp(), after);
+    std::sort(touched.begin(), touched.end());
+    for (const Track& t : after.tracks)
+        for (const Note& n : t.notes)
+            if (holds(touched, n.id) && !overlapsAny(ranges, n.start, n.start + n.duration))
+                return Status::fail("pianoroll.outside_isolation",
+                                    "Nothing was changed: a note would end up outside the isolated bars, where it is not shown. "
+                                    "Press Escape to show all bars, then repeat the edit.");
+    return okStatus();
+}
+
 void LayeredRollEditor::refresh() {
     const Composition& song = doc_->comp();
     shown_ = &song;
@@ -118,12 +324,23 @@ void LayeredRollEditor::refresh() {
     auto built = scene_ ? Scene::rebuild(song, *scene_) : Scene::build(song);
     if (built.ok()) scene_ = std::make_shared<const Scene>(std::move(built).take());
     preview_.reset();  // MG-417: a quantize preview never survives a song change (the view clears its overlay too)
+    view_->refuseGestureForTrackChange(&song, layers_.active());  // MG-2161: a held drag never lands on another track
     view_->setSong(&song);  // MG-422: read-only access for copy and paste placement
-    view_->setScene(scene_, &song.timeMap);
-    view_->setLayerModel(layers_);
+    keepIsolationValid(song);  // MG-1562
+    std::shared_ptr<const Scene> shown = scene_;
+    if (!isolatedBars_.empty()) {
+        const std::vector<TickRange> ranges = isolatedTicks(song);
+        Composition part = song;
+        for (Track& t : part.tracks)
+            std::erase_if(t.notes, [&](const Note& n) { return !overlapsAny(ranges, n.start, n.start + n.duration); });
+        if (auto b = Scene::build(part); b.ok()) shown = std::make_shared<const Scene>(std::move(b).take());
+    }
+    view_->setScene(shown, &song.timeMap, shown == scene_ ? nullptr : scene_);
+    view_->setLayerModel(effectiveLayers());
     view_->setDrawTrack(layers_.active());  // MG-420: notes are drawn into the active track
     view_->setEditScope(currentScope());
     view_->setScopeDescription(scopeDescription());
+    view_->setIsolation(isolationText(song));
 }
 
 Status LayeredRollEditor::submitExpression(const ExpressionEdit& edit, const EditScope&) {
@@ -133,6 +350,7 @@ Status LayeredRollEditor::submitExpression(const ExpressionEdit& edit, const Edi
     const bool ok = doc_->apply(QString::fromStdString(edit.label()),
                                 [&](Composition& c) { return applyExpressionEdit(c, edit, scope); }, &error);
     if (!ok) return Status::fail("pianoroll.apply_failed", error.toStdString());
+    wideEditDone();
     return okStatus();
 }
 
@@ -142,11 +360,31 @@ Status LayeredRollEditor::submit(const NoteEdit& edit, const EditScope&) {
     const EditScope scope = currentScope();
     if (Status c = checkBulkConfirmation(edit, scope, confirmed_); !c.ok()) return c;  // MG-414: shown scope first
     if (Status v = validateEdit(doc_->comp(), edit, scope); !v.ok()) return v;
+    if (Status v = checkStaysVisible(edit, scope); !v.ok()) return v;  // MG-1562
     QString error;
     const bool ok = doc_->apply(QString::fromStdString(describeEdit(doc_->comp(), edit)),
                                 [&](Composition& c) { return applyEdit(c, edit, scope); }, &error);
     if (!ok) return Status::fail("pianoroll.apply_failed", error.toStdString());
+    wideEditDone();
     return okStatus();
+}
+
+void LayeredRollEditor::wideEditDone() {
+    wideEdited_ = true;  // a clicked moment ends with its edit, a held one with the release
+    if (!wideHeld_) endWideScope();
+}
+
+void LayeredRollEditor::quantizeFromView(int swingPercent) {
+    QuantizeOptions o;
+    o.division = view_->snapSettings().division;
+    o.swingPercent = swingPercent;
+    o.window = view_->gesture().timeRange();
+    const auto p = previewQuantize(o);
+    if (!p.ok()) return view_->showRefusal(p.error());
+    const QString summary = QString::fromStdString(p.value().summary());
+    if (!p.value().changes.empty()) return view_->showStatus(tr("%1. Enter applies it, Escape drops it.").arg(summary));
+    cancelQuantize();
+    view_->showStatus(tr("Nothing to move: %1.").arg(summary));
 }
 
 Result<QuantizePreview> LayeredRollEditor::previewQuantize(const QuantizeOptions& options) {
@@ -157,9 +395,12 @@ Result<QuantizePreview> LayeredRollEditor::previewQuantize(const QuantizeOptions
     auto p = quantizePreview(doc_->comp(), sel, options);
     if (!p.ok()) return p;
     preview_ = p.value();
+    QStringList reasons;
+    for (const std::string& r : quantizeReasons(*preview_, doc_->comp(), options)) reasons << QString::fromStdString(r);
     view_->setQuantizePreview(preview_->changes,
                               tr("quantize to %1: %2")
-                                  .arg(QString::fromStdString(options.division.label()), QString::fromStdString(preview_->summary())));
+                                  .arg(QString::fromStdString(options.division.label()), QString::fromStdString(preview_->summary())),
+                              reasons);
     return p;
 }
 

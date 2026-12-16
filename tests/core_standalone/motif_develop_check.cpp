@@ -1,4 +1,4 @@
-// Qt-free motif development check (MG-1070, Round 8 F16-a): links only mg_core. Argument: the folder of the
+// Qt-free motif development check (MG-1070, the refactor plan F16-a): links only mg_core. Argument: the folder of the
 // hand-written tables (tests/core_standalone/motif_develop).
 // US1: real (+5) and diatonic (+3) answers of a locked 4-bar hook equal pairs_real.txt / pairs_diatonic.txt; the
 // proposal keeps the hook exact; +24 outside the range -> motif.range, with the octave alternative the report states the

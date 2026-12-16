@@ -25,7 +25,9 @@ constexpr std::array kEntries{
     Entry{"bundle.no_parent", RecoveryFocus::Command}, Entry{"bundle.unsafe_name", RecoveryFocus::Command},
     Entry{"bundle.exists", RecoveryFocus::Command},    Entry{"bundle.io", RecoveryFocus::Command},
     Entry{"bundle.swap", RecoveryFocus::Command},      Entry{"bundle.cancelled", RecoveryFocus::Command},
-    Entry{"bundle.injected", RecoveryFocus::Command},
+    Entry{"bundle.injected", RecoveryFocus::Command},  Entry{"bundle.interrupted", RecoveryFocus::Command},
+    Entry{"bundle.busy", RecoveryFocus::Command},      Entry{"bundle.all_muted", RecoveryFocus::Command},
+    Entry{"export.target_changed", RecoveryFocus::Command},
     // quick-start wizard refusals
     Entry{"composer.brief.empty", RecoveryFocus::BriefField}, Entry{"composer.brief.limit", RecoveryFocus::BriefField},
     Entry{"composer.brief.artist_reference", RecoveryFocus::BriefField}, Entry{"composer.quickstart.title", RecoveryFocus::BriefField},
@@ -93,6 +95,9 @@ RecoveryMessage recoveryMessage(std::string_view code, const RecoveryFacts& f) {
         set(name.empty() ? "A folder with the song's name is already there, so nothing was replaced."
                          : "A folder named " + name + " is already there, so nothing was replaced.",
             "Choose another folder or name.");
+    else if (code == "bundle.exists" && f.notABundle)
+        set((name.empty() ? "A file or folder with the song's name" : "A file or folder named " + name) + " is already there and is not a song bundle, so it was not changed.",
+            "Choose another folder, or change the song's title.");
     else if (code == "bundle.exists")
         set(name.empty() ? "A folder with the song's name is already there, so nothing was replaced."
                          : "A folder named " + name + " is already there, so nothing was replaced.",
@@ -101,14 +106,25 @@ RecoveryMessage recoveryMessage(std::string_view code, const RecoveryFacts& f) {
     // in a read-only folder on a POSIX host; it is the same write failure, so it shows the same io sentences.
     else if (code == "production.io" || code == "bundle.io" || code == "bundle.injected" || code == "export.io")
         set(io, ioAction);
+    else if (code == "export.target_changed")
+        set("The files in the chosen folder changed after they were listed, so nothing was written.", "Look at the new list, then export again.");
+    else if (code == "bundle.all_muted")
+        set("Every track with music is muted, so nothing would be left to export.", "Unmute a track, or export the muted tracks too.");
     else if (code == "production.clip_range")
         set("A clip of the song lies outside the song's bars.", "Fix that clip and export again.");
     else if (code == "bundle.unsafe_name")
         set("The song title does not give a safe folder name.", "Change the title and export again.");
     else if (code == "bundle.swap")
         set("The new export could not be moved into place; any previous export was kept.", "Close programs using that folder, then export again.");
+    else if (code == "bundle.interrupted")
+        set("An earlier export left " + (name.empty() ? "copies" : name) + " and only you can choose what to keep, so nothing was changed.",
+            "In the chosen folder, rename the copy you want to keep to the song's name or move these folders away, then export again.");
+    else if (code == "bundle.busy")
+        set("Another export is still replacing a bundle in that folder, so this export wrote nothing.", "Wait for it to finish, then export again.");
     else if (code == "bundle.cancelled")
-        set("The export was cancelled, so nothing was written and the existing folder was not changed.", "Choose another folder, or export again and confirm replacing it.");
+        set(f.putBack ? "The export was cancelled; the copy left by an earlier export was renamed back to " + (name.empty() ? "the song's name" : name) + "."
+                      : std::string("The export was cancelled, so nothing was written and the existing folder was not changed."),
+            "Choose another folder, or export again and confirm replacing it.");
     else {
         m.generic = true;
         if (exportCode(code)) set("The export did not finish.", "Nothing was changed. Try again, or choose another folder.");

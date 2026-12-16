@@ -1,4 +1,4 @@
-// `mg_ledger bind MG-NNN` (MG-840, R6-264): port of scripts/speckit_feature.py. Binds a ledger feature (or a planned
+// `mg_ledger bind MG-NNN` (MG-840): port of scripts/speckit_feature.py. Binds a ledger feature (or a planned
 // feature from its plan entry) to its Spec Kit directory: starts Spec Kit's own Python template scripts
 // (create_new_feature.py, setup_plan.py, setup_tasks.py; `.specify/` stays Python, plan A6), writes
 // .specify/feature.json and the first-bind {spec_dir}/started.json, with the same stdout lines, stderr message and exit
@@ -15,6 +15,7 @@
 // ordinary exit code (0..255) ends bind with exit 3 and a message naming the step, the interpreter and the status.
 #include "part4_cli.h"
 
+#include "archive.h"
 #include "clock.h"
 #include "ledger.h"
 #include "mgid.h"
@@ -301,6 +302,11 @@ int runBind(const std::vector<std::string>& args, const std::optional<std::files
         auto msg = encodeStdout(wtf8ToU32("unknown feature " + fid + ": not in the ledger or any plan"));
         if (msg) std::fwrite(msg->data(), 1, msg->size(), stderr);
         std::fputs("\n", stderr);
+        return 2;
+    }
+    if (!fromPlan && isArchivedRow(*f)) {  // owner decision 97: a passed, archived feature is never bound again
+        std::fputs(("mg_ledger bind: " + fid + " is an archived pass row; a passed feature is never bound again (use a "
+                    "new MG id)\n").c_str(), stderr);
         return 2;
     }
     if (fromPlan)

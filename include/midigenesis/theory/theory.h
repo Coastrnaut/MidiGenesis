@@ -5,6 +5,7 @@
 #include <map>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/core/random.h"
@@ -139,7 +140,36 @@ struct CounterpointOptions { bool strict = true; int above = 1; int lowLimit = 4
 struct CounterpointViolation { std::size_t index; std::string rule; };
 std::vector<CounterpointViolation> checkFirstSpecies(const std::vector<int>& cantus, const std::vector<int>& counter, const CounterpointOptions& opt);
 Result<std::vector<int>> generateFirstSpecies(const std::vector<int>& cantus, const KeySignature& key, const CounterpointOptions& opt, RandomStream& rng);
+// MG-1545 (AC-4): a first-species result's rules. Hard rules (enforced by the MG-029 search) each with its violation
+// count: out-of-scale, dissonance, voice-crossing, range, leap, parallel-perfect, perfect-start, perfect-end, length.
+// Soft rules (style, not enforced), counted apart: big-leap (more than a fourth, up to an octave), repeated-note (three
+// equal pitches in a row), parallel-imperfect-run (more than three consecutive parallel thirds or sixths). Soft
+// violations never count as hard failures.
+struct CounterpointRuleReport {
+    std::vector<std::pair<std::string, int>> hard;  // every hard rule, in the order above
+    std::vector<std::pair<std::string, int>> soft;  // every soft rule, in the order above
+    int softViolations = 0;
+    bool hardOk = true;
+};
+CounterpointRuleReport counterpointRules(const std::vector<int>& cantus, const std::vector<int>& counter, const KeySignature& key,
+                                         const CounterpointOptions& opt);
 bool isConsonant(int interval);
+// MG-1541: the same search with the candidates it rejected and the rule each broke
+// (contract: specs/1541-mg-1541-generation-engines-musician-create-part-1-of-2-part-7/contracts/traced-first-species.md).
+// Rules: out-of-scale, dissonance, perfect-start, perfect-end, leap, the MG-029 pair rules (voice-crossing, range,
+// parallel-perfect, ...), dead-end (drawn, then backtracked). Distinct rejections are listed once in search order, at
+// most kCounterpointTraceLimit, and all are counted. `chosen` equals generateFirstSpecies' line for the same inputs.
+inline constexpr std::size_t kCounterpointTraceLimit = 256;
+struct CounterpointReject { std::size_t index; int pitch; int previous; std::string rule; };  // previous -1 at position 0
+struct CounterpointTrace {
+    std::vector<int> chosen;
+    std::vector<CounterpointReject> rejected;
+    std::size_t totalRejected = 0;
+};
+Result<CounterpointTrace> generateFirstSpeciesTraced(const std::vector<int>& cantus, const KeySignature& key, const CounterpointOptions& opt,
+                                                     RandomStream& rng);
+// "chosen: ...", "rejected: N (showing M)", then "position i: pitch p after q: rule".
+std::vector<std::string> counterpointTraceLines(const CounterpointTrace& t);
 
 // ---------------- MG-030 instruments ----------------
 struct InstrumentProfile {
@@ -155,7 +185,7 @@ const std::vector<InstrumentProfile>& instruments();
 Result<InstrumentProfile> findInstrument(const std::string& name);
 const InstrumentProfile& defaultInstrumentFor(TrackRole r);
 // MG-618: the catalogued instrument with this role AND GM program, else the role default; `source` says which.
-enum class RangeSource { Program, RoleDefault };
+enum class RangeSource { Program, RoleDefault, Tuning };  // Tuning: MG-3538, see low_tuning.h
 struct ResolvedInstrument {
     const InstrumentProfile* profile = nullptr;
     RangeSource source = RangeSource::RoleDefault;

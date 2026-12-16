@@ -1,4 +1,4 @@
-// known-answers (MG-866, port of the former tests/r6/hardening/derive_known_answers.py, MG-658 R6-251): independent
+// known-answers (MG-866, port of the former tests/r6/hardening/derive_known_answers.py, MG-658): independent
 // derivation of the known answers of the expressive (MG-268) and groove (MG-264) descriptor families for the fixtures
 // under tests/fixtures/r6/hardening/.
 //

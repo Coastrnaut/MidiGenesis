@@ -7,11 +7,13 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
+#include <iterator>
 #include <map>
 #include <numeric>
 #include <set>
 #include <utility>
 
+#include "midigenesis/analysis/album_links.h"
 #include "midigenesis/analysis/similarity_representations.h"
 #include "midigenesis/core/random.h"
 #include "midigenesis/mgl/motif.h"
@@ -707,6 +709,142 @@ Json duplicationScreenToJson(const DuplicationScreen& d) {
     Json nm = Json::array();
     for (const auto& s : d.notMeasured) nm.push(Json(s));
     j["not_measured"] = nm;
+    return j;
+}
+
+// ---------------- MG-1417 album links ----------------
+
+namespace {
+
+// A bible motif as notes at `ppq`: onsets from the resolved motif, each note lasting until the next onset, the last one
+// a quarter (the conversion the album analysis commands use).
+analysis::AlbumMotifInput motifInput(const MotifShape& shape, int ppq) {
+    analysis::AlbumMotifInput in;
+    in.name = shape.name;
+    const auto toTick = [ppq](const Rational& whole) { return static_cast<Tick>(whole.num * 4 * ppq / whole.den); };
+    for (std::size_t i = 0; i < shape.pitches.size(); ++i) {
+        Note n;
+        n.start = toTick(shape.onsets[i]);
+        n.duration = i + 1 < shape.pitches.size() ? toTick(shape.onsets[i + 1]) - n.start : static_cast<Tick>(ppq);
+        if (n.duration <= 0) n.duration = 1;
+        n.pitch = shape.pitches[i];
+        in.notes.push_back(n);
+    }
+    return in;
+}
+
+}  // namespace
+
+Result<AlbumLinks> albumLinks(const Album& a, const std::vector<const Composition*>& scores) {
+    if (scores.size() != a.tracks.size())
+        return err("ws.album.metrics", "song versions must be given for every album track (" + std::to_string(a.tracks.size()) +
+                                           "); got " + std::to_string(scores.size()));
+    // Resolve every declared motif first, so a bad bible refuses before anything is counted (FR-010).
+    std::vector<MotifShape> shapes;
+    for (const auto& motif : a.bible.motifs) {
+        auto shape = motifShape(motif);
+        if (!shape.ok()) return Result<AlbumLinks>(shape.error());
+        shapes.push_back(std::move(shape).take());
+    }
+    AlbumLinks out;
+    int ppq = 480;
+    bool ppqSet = false;
+    std::vector<analysis::AlbumSongInput> songs;
+    for (std::size_t i = 0; i < a.tracks.size(); ++i) {
+        songs.push_back({a.tracks[i].id, scores[i]});
+        if (!scores[i]) {
+            out.notMeasured.push_back(a.tracks[i].id);
+        } else if (!ppqSet) {
+            ppq = scores[i]->timeMap.ppq();
+            ppqSet = true;
+        }
+    }
+    std::vector<analysis::AlbumMotifInput> motifs;
+    for (const auto& s : shapes) motifs.push_back(motifInput(s, ppq));
+
+    // MG-1234 is the one link measure; one chance draw, since only its figures, count and places are read here.
+    analysis::AlbumLinkOptions options;
+    options.draws = 1;
+    const analysis::AlbumLinkReport report = analysis::albumLinks(songs, motifs, options);
+
+    // Declared links: searchable motifs found in two or more songs (the MG-630 recurrence rule). Counted also when MG-1234
+    // measures nothing because every shared figure belongs to a declared motif (held out, counted as declared).
+    for (const auto& s : shapes) {
+        if (!s.searchable()) continue;
+        std::size_t songsWith = 0;
+        for (std::size_t i = 0; i < a.tracks.size(); ++i)
+            if (scores[i] && !findMotif(s, *scores[i], i).empty()) ++songsWith;
+        if (songsWith >= 2) ++out.declared;
+    }
+
+    if (!report.measured) {
+        out.status = "not_applicable";
+        out.reason = report.reason;
+        return out;
+    }
+    out.status = "measured";
+
+    out.undeclared = report.linkCount;
+    out.pairsComplete = report.links.size() == report.linkCount;
+    std::map<std::string, std::size_t> position;
+    for (std::size_t i = 0; i < a.tracks.size(); ++i) position.emplace(a.tracks[i].id, i);
+    std::set<std::pair<std::size_t, std::size_t>> pairSet;
+    for (std::size_t n = 0; n < report.links.size(); ++n) {
+        const auto& link = report.links[n];
+        std::set<std::size_t> at;  // album positions holding this figure
+        for (const auto& p : link.places)
+            if (const auto it = position.find(p.song); it != position.end()) at.insert(it->second);
+        for (auto x = at.begin(); x != at.end(); ++x)
+            for (auto y = std::next(x); y != at.end(); ++y) pairSet.emplace(*x, *y);
+        if (n < kMaxLinkFigures) {
+            LinkFigure f;
+            for (const auto& st : link.steps) f.steps.push_back({st.interval, st.rhythm});
+            for (std::size_t i : at) f.tracks.push_back(a.tracks[i].id);
+            out.figures.push_back(std::move(f));
+        }
+    }
+    for (const auto& [x, y] : pairSet) out.pairs.emplace_back(a.tracks[x].id, a.tracks[y].id);
+    return out;
+}
+
+Json albumLinksToJson(const AlbumLinks& l) {
+    Json j = Json::object();
+    j["status"] = l.status;
+    j["reason"] = l.reason;
+    j["source"] = analysis::kAlbumLinksSchema;
+    j["figure_notes"] = u64(l.figureNotes);
+    j["declared"] = u64(l.declared);
+    j["undeclared"] = u64(l.undeclared);
+    Json pairs = Json::array();
+    for (const auto& [x, y] : l.pairs) {
+        Json p = Json::array();
+        p.push(Json(x));
+        p.push(Json(y));
+        pairs.push(p);
+    }
+    j["pairs"] = pairs;
+    j["pairs_complete"] = l.pairsComplete;
+    Json figures = Json::array();
+    for (const auto& f : l.figures) {
+        Json fj = Json::object();
+        Json steps = Json::array();
+        for (const auto& st : f.steps) {
+            Json sj = Json::object();
+            sj["interval"] = Json(static_cast<std::int64_t>(st.interval));
+            sj["rhythm"] = Json(static_cast<std::int64_t>(st.rhythm));
+            steps.push(sj);
+        }
+        fj["steps"] = steps;
+        Json tr = Json::array();
+        for (const auto& t : f.tracks) tr.push(Json(t));
+        fj["tracks"] = tr;
+        figures.push(fj);
+    }
+    j["figures"] = figures;
+    Json nm = Json::array();
+    for (const auto& s : l.notMeasured) nm.push(Json(s));
+    j["not_measured"] = nm;
+    j["note"] = "shared figures are measured, not judged; a link may be intended";
     return j;
 }
 

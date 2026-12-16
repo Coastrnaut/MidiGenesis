@@ -1,5 +1,5 @@
 # MG-703 (R6-099) cli.r6_album_motif_map: `studio album motif-map` through the real executables (cmake -P, offline,
-# 0 USD). Project from frozen R6-004 main-01; album fixtures/album-tune.json (bible motifs TUNE, from main-02, and a
+# 0 USD). Project from frozen plan item 004 main-01; album fixtures/album-tune.json (bible motifs TUNE, from main-02, and a
 # two-note TWO) with tracks main-02 and main-03 added from their MGL plans:
 #  - outcome mapped; TUNE searched with a coverage verdict (above_chance or within_chance) and a band; the main-02
 #    cell lists occurrences with track, voice, bar, form and type; TWO is not_searchable with a reason;

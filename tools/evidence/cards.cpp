@@ -7,6 +7,7 @@
 #include "cli.h"
 #include "entries.h"
 #include "experiments.h"
+#include "frozen_paths.h"
 #include "proc.h"
 #include "pyfmt.h"
 #include "results.h"
@@ -41,6 +42,16 @@ const Json kNull;
 const std::vector<std::pair<std::string, std::string>> kSources = {
     {"E41", "pairs.json"}, {"E43", "metrics.json"}, {"E44", "matrix.json"}};
 const std::string kValidityDir = std::string(kResultsDir) + "/validity";
+// MG-3587 (research ruling 255; owner approved 2026-12-14 10:13 EST, decision 89): results run on the RC1 frozen build, which the owner made
+// exploratory on 2026-12-09, carry this standing in the index and the summary, never "confirmatory". RC1 means the
+// result's manifest.json evidence_source_commit is the RC1 source commit: the fixed kRc1SourceCommit, or the source_commit
+// of the MG-769 evidence-build record, whether that record is live in kRc1BuildRecord or named in the `supersedes` of a
+// newer record there (so a later record, such as MG-3585, cannot drop the label). Any other folded entry gets no
+// standing. The frozen result.json files are not changed.
+const std::string kRc1BuildRecord =  // evidence-build.json beside the results folder
+    pathToUtf8(fs::path(pathFromUtf8(kResultsDir)).parent_path() / "evidence-build.json");
+const std::string kRc1SourceCommit = "3190b5597e03c27e7654af6060f7b9c455e4675c";  // MG-769 freeze build
+const std::string kRc1Standing = "exploratory RC1 result (owner 2026-12-09; not confirmatory evidence)";
 constexpr double kNaN = std::numeric_limits<double>::quiet_NaN();
 
 // A dict key the fold stores: strings (the metric registry's ids). Python accepts other hashables here but then fails
@@ -332,7 +343,8 @@ std::string summaryMd(const std::vector<Json>& cards, const Json& index) {
         "|---|---|---|---|---|"};
     for (const auto& e : index["entries"].asArray()) {
         const Json& reason = e["reason"];
-        lines.push_back("| " + pyStr(e["entry"]) + " | " + pyStr(e["state"]) + " | " + orDash(e["outcome"]) + " | " +
+        const std::string outcome = orDash(e["outcome"]) + (pyTruthy(e["standing"]) ? ", " + pyStr(e["standing"]) : "");
+        lines.push_back("| " + pyStr(e["entry"]) + " | " + pyStr(e["state"]) + " | " + outcome + " | " +
                         (pyTruthy(e["file"]) ? "`" + pyStr(e["file"]) + "`" : std::string("-")) + " | " +
                         cell(pyTruthy(reason) ? reason : Json("-")) + " |");
     }
@@ -499,6 +511,8 @@ Json foldSide(const std::string& eid, const Json& res, const Json& side) {
 }
 
 Json validityFold(const fs::path& root, const fs::path& studio) {
+    // The index is held at its current main bytes until the owner authorizes MG-3587: refuse before writing anything.
+    refuseFrozen(root, kValidityDir + "/index.json");
     const Json reg = resultsBuild(root);
     std::map<std::string, Json> rows;
     for (const auto& r : reg["entries"].asArray()) rows[r["id"].asString()] = r;
@@ -544,9 +558,42 @@ Json validityFold(const fs::path& root, const fs::path& studio) {
         } else if (!why && !pyEqual(row["result_sha256"], optStr(disk))) {
             why = "result.json sha256 " + disk.value_or("None") + " differs from the registry's " + pyStr(row["result_sha256"]);
         }
+        // Gate-prep fix 2026-12-14 (second reader L1): an outcome that is not a string (JSON null, a missing key, or a result.json that
+        // is not an object) is refused; it would otherwise fold as "folded" with no metric cells.
+        if (!why && !(resOpt && resOpt->isObject() && (*resOpt)["outcome"].isString()))
+            why = "result.json outcome " +
+                  (resOpt && resOpt->isObject() ? pyReprAll((*resOpt)["outcome"]) : std::string("missing (not an object)")) +
+                  " is not a string";
+        // Gate-prep fix 2026-12-14 (research ruling 255, second reader M1): only an explicit "outcome": "not_run" string in result.json
+        // (such as the RC1 E44 record of the owner's 12-12 decision) folds as not run, and only once the registry has no
+        // problem for the entry and the committed results/registry.json holds this very result.json (same sha256). A null
+        // or unknown outcome, or a not_run file that differs from the committed registry, is refused below.
+        if (!why && res.isObject() && res["outcome"].isString() && res["outcome"].asString() == "not_run") {
+            const std::optional<Json> committed = readJson(root / kResultsDir / "registry.json");
+            Json have;
+            if (committed && committed->isObject() && (*committed)["entries"].isArray())
+                for (const auto& r : (*committed)["entries"].asArray())
+                    if (pyEqual(r["id"], Json(eid))) have = r["result_sha256"];
+            if (!pyEqual(have, optStr(disk))) {
+                why = "not_run result.json sha256 " + disk.value_or("None") + " differs from the committed registry's " +
+                      pyStr(have);
+            } else {
+                notRun.push(Json(eid));
+                Json x = Json::object();
+                x["entry"] = Json(eid);
+                x["state"] = Json("not run");
+                ientries.push(x);
+                continue;
+            }
+        }
         const fs::path sidePath = e ? folder / pathFromUtf8(sideName) : fs::path();
         std::optional<Json> side;
         if (!why && fs::is_regular_file(sidePath, ec)) side = readJson(sidePath);
+        // Gate-prep fix 2026-12-14 (research ruling 255): an estimated result (support, contrary or null) names its metric cells only
+        // in its side file; without that file a fold would claim the entry with no cells and leave every cell untested.
+        const Json& outc = res["outcome"];
+        if (!why && !side && (pyEqual(outc, Json("support")) || pyEqual(outc, Json("contrary")) || pyEqual(outc, Json("null"))))
+            why = sideName + " missing beside the " + pyStr(outc) + " result: its metric cells cannot be folded";
         Json folded = Json::object();
         if (!why) {
             try {
@@ -607,6 +654,24 @@ Json validityFold(const fs::path& root, const fs::path& studio) {
         x["entry"] = Json(eid);
         x["state"] = Json("folded");
         x["outcome"] = res["outcome"];
+        {
+            std::set<std::string> rc1Commits = {kRc1SourceCommit};
+            const auto addMg769 = [&rc1Commits](const Json& rec) {
+                if (rec.isObject() && pyEqual(rec["feature"], Json("MG-769")) && rec["source_commit"].isString())
+                    rc1Commits.insert(rec["source_commit"].asString());
+            };
+            if (const std::optional<Json> build = readJson(root / pathFromUtf8(kRc1BuildRecord)); build && build->isObject()) {
+                addMg769(*build);
+                const Json& sup = (*build)["supersedes"];
+                if (sup.isArray())
+                    for (const auto& s : sup.asArray()) addMg769(s);
+                else
+                    addMg769(sup);
+            }
+            const std::optional<Json> man = readJson(folder / "manifest.json");
+            const Json& esc = man && man->isObject() ? (*man)["evidence_source_commit"] : Json();
+            if (esc.isString() && rc1Commits.count(esc.asString())) x["standing"] = Json(kRc1Standing);
+        }
         x["file"] = Json(rel);
         x["reason"] = res["reason"];
         x["metrics"] = Json(static_cast<std::int64_t>(folded.size()));

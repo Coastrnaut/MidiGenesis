@@ -47,7 +47,7 @@ add_test(NAME cli.mgl_compile_deterministic_project COMMAND ${CMAKE_COMMAND} -E 
 set_tests_properties(cli.mgl_compile_deterministic_midi cli.mgl_compile_deterministic_project PROPERTIES FIXTURES_REQUIRED mgl_compiled)
 mg_mgl_cli(compile_validates_midi 0 "validate|${MG_MGL_OUT}/a.mid")
 mg_mgl_cli(decompile_midi 0 "mgl|decompile|${MG_MGL_OUT}/a.mid|--out|${MG_MGL_OUT}/a.decompiled.mgl")
-mg_mgl_cli(decompile_project 0 "mgl|decompile|${MG_MGL_OUT}/a.mgproj|--json" "-DREGEX=patches")
+mg_mgl_cli(decompile_project 0 "mgl|decompile|${MG_MGL_OUT}/a.mgproj|--notes|--json" "-DREGEX=patches")
 set_tests_properties(cli.mgl_compile_validates_midi cli.mgl_decompile_midi cli.mgl_decompile_project PROPERTIES FIXTURES_REQUIRED mgl_compiled)
 set_tests_properties(cli.mgl_decompile_midi PROPERTIES FIXTURES_SETUP mgl_decompiled)
 mg_mgl_cli(validate_decompiled 0 "mgl|validate|${MG_MGL_OUT}/a.decompiled.mgl")
@@ -108,13 +108,68 @@ mg_mgl_cli(fuzz_bad_iterations 2 "mgl|fuzz|--iterations|lots|${MG_MGL_FX}/corpus
 mg_mgl_cli(fuzz_missing_input 3 "mgl|fuzz|${MG_MGL_OUT}/no-such-plan.mgl")
 add_test(NAME cli.mgl_patch_flow COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DPLAN=${MG_MGL_FX}/compile/reference.mgl"
          "-DDIR=${MG_MGL_OUT}/patch_flow" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_patch_flow.cmake")
-# C++ bundle oracle since MG-861 (R6-286).
+# MG-1600: ABC tunes and JSON note lists import through the MGL loader and compiler; refused values keep the MGL code.
+add_test(NAME cli.mgl_import COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DDIR=${MG_MGL_OUT}/import"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_import.cmake")
+mg_test_program(mg_core_tests note_import_check core_standalone/note_import_check.cpp)
+target_link_libraries(note_import_check PRIVATE mg_core)
+mg_apply_flags(note_import_check)
+add_test(NAME backlog.cap_0220.ac01_abc_json_import_via_mgl COMMAND mg_core_tests note_import_check)
+set_tests_properties(backlog.cap_0220.ac01_abc_json_import_via_mgl PROPERTIES PASS_REGULAR_EXPRESSION "note_import_check: OK")
+# MG-1398: a project compiled from a plan decompiles to that plan; --notes and edited songs give the exact-note plan.
+add_test(NAME mgl.decompile.plan_level_roundtrip COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+         "-DPLAN=${MG_MGL_FX}/compile/reference.mgl" "-DDIR=${MG_MGL_OUT}/plan_level" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_plan_level_roundtrip.cmake")
+# MG-1396: the genre of a plan is checked, recorded in the project and compared with a brief; it changes no MIDI byte.
+add_test(NAME mgl.genre.kept_and_checked COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DDIR=${MG_MGL_OUT}/genre"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_genre.cmake")
+# MG-1393: channel pressure, poly pressure and an MPE part of a plan in the written MIDI file, and their report.
+mg_test_program(mg_core_tests mgl_pressure_check core_standalone/mgl_pressure_check.cpp)
+target_link_libraries(mgl_pressure_check PRIVATE mg_core mg_test_harness)
+target_include_directories(mgl_pressure_check PRIVATE "${MG_TEST_HARNESS_DIR}")
+mg_apply_flags(mgl_pressure_check)
+add_test(NAME backlog.cap_0103.ac01_express_pressure_mpe_mgl COMMAND mg_core_tests mgl_pressure_check "${CMAKE_SOURCE_DIR}/docs/mgl/README.md")
+set_tests_properties(backlog.cap_0103.ac01_express_pressure_mpe_mgl PROPERTIES PASS_REGULAR_EXPRESSION "mgl_pressure_check: OK")
+# MG-1518, MG-1409, MG-1478: words of a plan that are heard. Written and compiled, not run.
+mg_test_program(mg_core_tests mgl_heard_words_check core_standalone/mgl_heard_words_check.cpp)
+target_link_libraries(mgl_heard_words_check PRIVATE mg_core)
+mg_apply_flags(mgl_heard_words_check)
+add_test(NAME backlog.cap_0172.ac02_mgl_voicing_drop2_realised COMMAND mg_core_tests mgl_heard_words_check voicing)
+set_tests_properties(backlog.cap_0172.ac02_mgl_voicing_drop2_realised PROPERTIES PASS_REGULAR_EXPRESSION "mgl_heard_words_check voicing: OK")
+add_test(NAME backlog.cap_0172.ac02_voicing_change_announced COMMAND mg_core_tests mgl_heard_words_check announce)
+set_tests_properties(backlog.cap_0172.ac02_voicing_change_announced PROPERTIES PASS_REGULAR_EXPRESSION "mgl_heard_words_check announce: OK")
+add_test(NAME mgl.motif.diatonic_transpose COMMAND mg_core_tests mgl_heard_words_check diatonic)
+set_tests_properties(mgl.motif.diatonic_transpose PROPERTIES PASS_REGULAR_EXPRESSION "mgl_heard_words_check diatonic: OK")
+add_test(NAME mgl.motif.out_of_key_named COMMAND mg_core_tests mgl_heard_words_check out_of_key)
+set_tests_properties(mgl.motif.out_of_key_named PROPERTIES PASS_REGULAR_EXPRESSION "mgl_heard_words_check out_of_key: OK")
+add_test(NAME mgl.theme.anacrusis_without_patch COMMAND mg_core_tests mgl_heard_words_check upbeat)
+set_tests_properties(mgl.theme.anacrusis_without_patch PROPERTIES PASS_REGULAR_EXPRESSION "mgl_heard_words_check upbeat: OK")
+add_test(NAME mgl.theme.upbeat_sections COMMAND mg_core_tests mgl_heard_words_check upbeat_sections)
+set_tests_properties(mgl.theme.upbeat_sections PROPERTIES PASS_REGULAR_EXPRESSION "mgl_heard_words_check upbeat_sections: OK")
+add_test(NAME mgl.theme.upbeat_without_room COMMAND mg_core_tests mgl_heard_words_check upbeat_without_room)
+set_tests_properties(mgl.theme.upbeat_without_room PROPERTIES PASS_REGULAR_EXPRESSION "mgl_heard_words_check upbeat_without_room: OK")
+add_test(NAME backlog.cap_0172.ac03_mgl_velocity_curve_realised COMMAND mg_core_tests mgl_heard_words_check velocity_curve)
+set_tests_properties(backlog.cap_0172.ac03_mgl_velocity_curve_realised PROPERTIES PASS_REGULAR_EXPRESSION "mgl_heard_words_check velocity_curve: OK")
+add_test(NAME mgl.automation.cc_exported COMMAND mg_core_tests mgl_heard_words_check controller_curve)
+set_tests_properties(mgl.automation.cc_exported PROPERTIES PASS_REGULAR_EXPRESSION "mgl_heard_words_check controller_curve: OK")
+add_test(NAME backlog.cap_0108.ac01_control_attribute_bar_level COMMAND mg_core_tests mgl_heard_words_check bar_level)
+set_tests_properties(backlog.cap_0108.ac01_control_attribute_bar_level PROPERTIES PASS_REGULAR_EXPRESSION "mgl_heard_words_check bar_level: OK")
+add_test(NAME backlog.cap_0108.ac02_declare_intended_range_drum_map_lock COMMAND mg_core_tests mgl_heard_words_check promises)
+set_tests_properties(backlog.cap_0108.ac02_declare_intended_range_drum_map_lock PROPERTIES PASS_REGULAR_EXPRESSION "mgl_heard_words_check promises: OK")
+add_test(NAME backlog.cap_0108.ac03_separate_scale_vocabulary_key_mode COMMAND mg_core_tests mgl_heard_words_check scale)
+set_tests_properties(backlog.cap_0108.ac03_separate_scale_vocabulary_key_mode PROPERTIES PASS_REGULAR_EXPRESSION "mgl_heard_words_check scale: OK")
+# MG-1400: a theme written in 4/4 (THEME item METER) fits the bars of a 3/4 section.
+mg_test_program(mg_core_tests mgl_theme_meter_check core_standalone/mgl_theme_meter_check.cpp)
+target_link_libraries(mgl_theme_meter_check PRIVATE mg_core)
+mg_apply_flags(mgl_theme_meter_check)
+add_test(NAME mgl.theme.remeter_3_4 COMMAND mg_core_tests mgl_theme_meter_check)
+set_tests_properties(mgl.theme.remeter_3_4 PROPERTIES PASS_REGULAR_EXPRESSION "mgl_theme_meter_check: OK")
+# C++ bundle oracle since MG-861.
 add_test(NAME oracle.cli_bundle COMMAND mg_oracle_bundle "${MG_CLI_OUT}/Composition_cli")
 set_tests_properties(oracle.cli_bundle PROPERTIES FIXTURES_REQUIRED cli_bundle)
 # MG-127: e2e.reference_song moved to tests/oracles/stats/Register.cmake (C++ oracle, MG-863).
 
 # MG-130/MG-131: visual interchange sample adapter over the checked-in v1 fixture and over the reference audiovisual
-# export written by test_visual (C++ mg_oracle_visual since MG-861, R6-286).
+# export written by test_visual (C++ mg_oracle_visual since MG-861, plan item 286).
 add_test(NAME oracle.visual_fixture COMMAND mg_oracle_visual fixture "${MG_FIXTURE_DIR}/visual_events_v1.json")
 set_tests_properties(oracle.visual_fixture PROPERTIES PASS_REGULAR_EXPRESSION "fixture ok: v1 ")
 if(MIDIGENESIS_BUILD_QT)
@@ -125,7 +180,7 @@ if(MIDIGENESIS_BUILD_QT)
     set_tests_properties(oracle.visual_av_delayed PROPERTIES FIXTURES_REQUIRED visual_av PASS_REGULAR_EXPRESSION "av ok: ")
 endif()
 
-# MG-665 (R6-224): lossless decompile of same-pitch overlapping notes (overflow lanes). Qt-free (every preset).
+# MG-665: lossless decompile of same-pitch overlapping notes (overflow lanes). Qt-free (every preset).
 mg_test_program(mg_core_tests mgl_r6_decompile_overlap_check core_standalone/mgl_r6_decompile_overlap_check.cpp)
 target_link_libraries(mgl_r6_decompile_overlap_check PRIVATE mg_core)
 mg_apply_flags(mgl_r6_decompile_overlap_check)
@@ -138,7 +193,7 @@ if(MIDIGENESIS_BUILD_QT)
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 
-# MG-831 (R6-255, RP-178 F4-04): a PICKUP sounds where the guide says (reference example, mgl.compile.pickup_empty) and the
+# MG-831 (plan item 255, RP-178 F4-04): a PICKUP sounds where the guide says (reference example, mgl.compile.pickup_empty) and the
 # published model reference shows PATCH on bar 0. Qt-free (mg_core only).
 foreach(_mg831 r6_mgl_pickup_sounds:pickup_check r6_model_reference_pickup:reference_check)
     string(REPLACE ":" ";" _mg831 "${_mg831}")
@@ -153,7 +208,7 @@ add_test(NAME docs.r6_model_reference_pickup COMMAND mg_core_tests r6_model_refe
 set_tests_properties(core.r6_mgl_pickup_sounds PROPERTIES PASS_REGULAR_EXPRESSION "r6_mgl_pickup_sounds: OK" TIMEOUT 300)
 set_tests_properties(docs.r6_model_reference_pickup PROPERTIES PASS_REGULAR_EXPRESSION "r6_model_reference_pickup: OK" TIMEOUT 300)
 
-# MG-724 (R6-166): machine-readable MGL grammar generated from one Qt-free table (mg_core only; every preset).
+# MG-724: machine-readable MGL grammar generated from one Qt-free table (mg_core only; every preset).
 #   core.r6_mgl_grammar_export      in-process export check + `midigenesis mgl grammar` CLI cases (script driver)
 #   core.r6_mgl_grammar_conformance grammar table vs lexer keywords, parser sentences, AST, codes, R6-004 songs
 #   governance.r6_mgl_grammar_fresh committed docs/mgl/grammar/* equal the export; superseded docs point to it
@@ -182,3 +237,174 @@ target_link_libraries(mgl_validate_engine_preconditions_check PRIVATE mg_mcp mg_
 mg_apply_flags(mgl_validate_engine_preconditions_check)
 add_test(NAME core.mgl_validate_engine_preconditions COMMAND mg_core_tests mgl_validate_engine_preconditions_check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(core.mgl_validate_engine_preconditions PROPERTIES PASS_REGULAR_EXPRESSION "mgl_validate_engine_preconditions_check: OK" TIMEOUT 300)
+
+# MG-1982: a valid plan whose song is empty or nearly so is accepted, flagged and counted apart from successes; a tuned drum
+# on the bass note, the parts of a brief, the material a repair dropped, the operation of each theme statement and numbers
+# without effect are reported. Made-up plans and scripted answers only; Qt-free, offline, every preset.
+mg_test_program(mg_core_tests plan_honesty_check "${CMAKE_CURRENT_SOURCE_DIR}/mgl/plan_honesty_check.cpp")
+target_link_libraries(plan_honesty_check PRIVATE mg_mcp mg_core)
+mg_apply_flags(plan_honesty_check)
+foreach(_test IN ITEMS mgl.flagged_without_notes mgl.flagged_plan_is_stored mgl.pitched_drum_bass_clash ai.subtranslation_fidelity
+                       ai.repair_dropped_material analysis.motif_operations mgl.identical_output_ranges analysis.theme_recurrence_mgl)
+    string(FIND "${_test}" "." _dot)
+    math(EXPR _dot "${_dot} + 1")
+    string(SUBSTRING "${_test}" ${_dot} -1 _case)
+    add_test(NAME ${_test} COMMAND mg_core_tests plan_honesty_check ${_case})
+    set_tests_properties(${_test} PROPERTIES PASS_REGULAR_EXPRESSION "plan_honesty_check ${_case}: OK" TIMEOUT 300)
+endforeach()
+# MG-1280 amendment 001: a tempo or metre that nobody chose is the plan's. Written and compiled, not run.
+add_test(NAME ai.plan_value_nobody_chose COMMAND mg_core_tests plan_honesty_check plan_value_nobody_chose)
+set_tests_properties(ai.plan_value_nobody_chose PROPERTIES PASS_REGULAR_EXPRESSION "plan_honesty_check plan_value_nobody_chose: OK" TIMEOUT 300)
+# MG-3517: the specialists that an AI song does not use. Written and compiled, not run.
+add_test(NAME ai.song_specialists_said COMMAND mg_core_tests plan_honesty_check song_specialists_said "${PROJECT_SOURCE_DIR}")
+set_tests_properties(ai.song_specialists_said PROPERTIES PASS_REGULAR_EXPRESSION "plan_honesty_check song_specialists_said: OK" TIMEOUT 300)
+# MG-3538: the person chooses how many layers an AI song has. Qt-free. Written and compiled, not run.
+mg_test_program(mg_core_tests song_layers_check "${CMAKE_CURRENT_LIST_DIR}/song_layers_check.cpp")
+target_link_libraries(song_layers_check PRIVATE mg_core)
+mg_apply_flags(song_layers_check)
+add_test(NAME ai.song_layers COMMAND mg_core_tests song_layers_check)
+set_tests_properties(ai.song_layers PROPERTIES PASS_REGULAR_EXPRESSION "song_layers_check: OK" TIMEOUT 300)
+
+# MG-3546: CHANNELS REPEAT, more than 15 melodic tracks in a plan and in a song made from eight bars. Written and compiled, not run.
+mg_test_program(mg_core_tests mgl_repeat_channels_check core_standalone/mgl_repeat_channels_check.cpp)
+target_link_libraries(mgl_repeat_channels_check PRIVATE mg_core)
+mg_apply_flags(mgl_repeat_channels_check)
+add_test(NAME core.mgl_repeat_channels COMMAND mg_core_tests mgl_repeat_channels_check)
+set_tests_properties(core.mgl_repeat_channels PROPERTIES PASS_REGULAR_EXPRESSION "mgl_repeat_channels_check: OK" TIMEOUT 300)
+
+# MG-3547: the functions that change, plan and check notes know the low tuning of the song. Written and compiled, not run.
+mg_test_program(mg_core_tests low_tuning_everywhere_check core_standalone/low_tuning_everywhere_check.cpp)
+target_link_libraries(low_tuning_everywhere_check PRIVATE mg_core)
+mg_apply_flags(low_tuning_everywhere_check)
+add_test(NAME core.low_tuning_everywhere COMMAND mg_core_tests low_tuning_everywhere_check)
+set_tests_properties(core.low_tuning_everywhere PROPERTIES PASS_REGULAR_EXPRESSION "low_tuning_everywhere_check: OK" TIMEOUT 300)
+
+# MG-3549: the tuning of a song that was read from a file. Written and compiled, not run.
+mg_test_program(mg_core_tests opened_song_check core_standalone/opened_song_check.cpp)
+target_link_libraries(opened_song_check PRIVATE mg_core)
+mg_apply_flags(opened_song_check)
+add_test(NAME core.opened_song COMMAND mg_core_tests opened_song_check)
+set_tests_properties(core.opened_song PROPERTIES PASS_REGULAR_EXPRESSION "opened_song_check: OK" TIMEOUT 300)
+
+# MG-3472: new notes for fully locked bars are refused, and the report of a regeneration is true. Written and compiled, not run.
+mg_test_program(mg_core_tests regen_impossible_scope_check core_standalone/regen_impossible_scope_check.cpp)
+target_link_libraries(regen_impossible_scope_check PRIVATE mg_core)
+mg_apply_flags(regen_impossible_scope_check)
+add_test(NAME core.regen_impossible_scope COMMAND mg_core_tests regen_impossible_scope_check)
+set_tests_properties(core.regen_impossible_scope PROPERTIES PASS_REGULAR_EXPRESSION "regen_impossible_scope_check: OK" TIMEOUT 300)
+
+# MG-3521, MG-1663: one new part for a song, and several versions of bars of a part. Written and compiled, not run.
+mg_test_program(mg_core_tests part_proposals_check core_standalone/part_proposals_check.cpp)
+target_link_libraries(part_proposals_check PRIVATE mg_core)
+mg_apply_flags(part_proposals_check)
+add_test(NAME core.part_proposals COMMAND mg_core_tests part_proposals_check)
+set_tests_properties(core.part_proposals PROPERTIES PASS_REGULAR_EXPRESSION "part_proposals_check: OK" TIMEOUT 300)
+
+# MG-2232: every engine of a track with its bars. Written and compiled, not run.
+mg_test_program(mg_core_tests engine_coverage_check mgl/engine_coverage_check.cpp)
+target_link_libraries(engine_coverage_check PRIVATE mg_core)
+mg_apply_flags(engine_coverage_check)
+add_test(NAME core.engine_coverage COMMAND mg_core_tests engine_coverage_check)
+set_tests_properties(core.engine_coverage PROPERTIES PASS_REGULAR_EXPRESSION "engine_coverage_check: OK" TIMEOUT 300)
+
+# MG-3570..3574: MG Chart (.mgchart) reader, expansion, canonical MIDI and Studio project. Written and compiled; run
+# deferred to the one full test run (BUILD-1000). Fixtures: tests/fixtures/chart (our own pipeline outputs).
+mg_test_program(mg_core_tests chart_reader_check mgl/chart_reader_check.cpp)
+target_link_libraries(chart_reader_check PRIVATE mg_core)
+mg_apply_flags(chart_reader_check)
+add_test(NAME core.chart_reader COMMAND mg_core_tests chart_reader_check "${MG_FIXTURE_DIR}/chart")
+set_tests_properties(core.chart_reader PROPERTIES PASS_REGULAR_EXPRESSION "chart_reader_check: OK" TIMEOUT 300)
+# MG-3594 (design v2 F5): chart format preview, diff only. core: the five rules at their spans, proposals, idempotence,
+# refusals and untouched input bytes; mcp: chart.format_preview equals the core object; cli: `studio chart format` (in
+# process) equals the core and MCP objects byte for byte (SC-005). Reads only; no provider, no network.
+mg_test_program(mg_core_tests chart_format_check mgl/chart_format_check.cpp)
+target_link_libraries(chart_format_check PRIVATE mg_studio_cli mg_mcp mg_core)
+mg_apply_flags(chart_format_check)
+add_test(NAME core.chart_format COMMAND mg_core_tests chart_format_check core "${MG_FIXTURE_DIR}/chart")
+set_tests_properties(core.chart_format PROPERTIES PASS_REGULAR_EXPRESSION "chart_format_check core: OK" TIMEOUT 300)
+add_test(NAME mcp.chart_format_preview COMMAND mg_core_tests chart_format_check mcp "${MG_FIXTURE_DIR}/chart")
+set_tests_properties(mcp.chart_format_preview PROPERTIES PASS_REGULAR_EXPRESSION "chart_format_check mcp: OK" TIMEOUT 300)
+add_test(NAME cli.studio.chart_format COMMAND mg_core_tests chart_format_check cli "${MG_FIXTURE_DIR}/chart")
+set_tests_properties(cli.studio.chart_format PROPERTIES PASS_REGULAR_EXPRESSION "chart_format_check cli: OK" TIMEOUT 300)
+mg_test_program(mg_core_tests chart_expand_check mgl/chart_expand_check.cpp)
+target_link_libraries(chart_expand_check PRIVATE mg_core)
+mg_apply_flags(chart_expand_check)
+add_test(NAME core.chart_expand COMMAND mg_core_tests chart_expand_check "${MG_FIXTURE_DIR}/chart")
+set_tests_properties(core.chart_expand PROPERTIES PASS_REGULAR_EXPRESSION "chart_expand_check: OK" TIMEOUT 300)
+mg_test_program(mg_core_tests chart_parity_check mgl/chart_parity_check.cpp)
+target_link_libraries(chart_parity_check PRIVATE mg_core)
+mg_apply_flags(chart_parity_check)
+add_test(NAME core.chart_parity COMMAND mg_core_tests chart_parity_check "${MG_FIXTURE_DIR}/chart")
+set_tests_properties(core.chart_parity PROPERTIES PASS_REGULAR_EXPRESSION "chart_parity_check: OK" TIMEOUT 300)
+mg_test_program(mg_core_tests chart_project_check mgl/chart_project_check.cpp)
+target_link_libraries(chart_project_check PRIVATE mg_core)
+mg_apply_flags(chart_project_check)
+add_test(NAME core.chart_project COMMAND mg_core_tests chart_project_check "${MG_FIXTURE_DIR}/chart")
+set_tests_properties(core.chart_project PROPERTIES PASS_REGULAR_EXPRESSION "chart_project_check: OK" TIMEOUT 300)
+mg_test_program(mg_core_tests chart_corpus_check mgl/chart_corpus_check.cpp)
+target_link_libraries(chart_corpus_check PRIVATE mg_core)
+mg_apply_flags(chart_corpus_check)
+add_test(NAME core.chart_corpus COMMAND mg_core_tests chart_corpus_check "${MG_FIXTURE_DIR}/chart")
+set_tests_properties(core.chart_corpus PROPERTIES PASS_REGULAR_EXPRESSION "chart_corpus_check: OK" TIMEOUT 300)
+# MG-3593 (design v2 F1): chart_check codes, 20 planted pairs from a fixed seed, the funk variants, the lane hook, the
+# corpus check table, and MCP chart.check equal to the core result (the object `studio chart check` returns).
+mg_test_program(mg_core_tests chart_check_check mgl/chart_check_check.cpp)
+target_link_libraries(chart_check_check PRIVATE mg_mcp mg_core)
+mg_apply_flags(chart_check_check)
+add_test(NAME core.chart_check COMMAND mg_core_tests chart_check_check core "${MG_FIXTURE_DIR}/chart")
+set_tests_properties(core.chart_check PROPERTIES PASS_REGULAR_EXPRESSION "chart_check_check core: OK" TIMEOUT 300)
+add_test(NAME mcp.chart_check COMMAND mg_core_tests chart_check_check mcp "${MG_FIXTURE_DIR}/chart")
+set_tests_properties(mcp.chart_check PROPERTIES PASS_REGULAR_EXPRESSION "chart_check_check mcp: OK" TIMEOUT 300)
+
+# MG-3596 (design v2 F3 with F2): chart_patch and the two-attempt repair loop over captured replies (no provider).
+# MG-3599 (design v2 F4): declared chords in dialect version 2. reader: version-2 fixture copies keep notes and the
+# recorded MIDI hash, five planted errors per dialect; fit: the chord-fit observation on a planted chart; tools: F6, F5,
+# F8, F3 and F2 on a version-2 chart. Reads only; no provider, no network.
+mg_test_program(mg_core_tests chart_chords_check mgl/chart_chords_check.cpp)
+target_link_libraries(chart_chords_check PRIVATE mg_studio_cli mg_mcp mg_core)
+mg_apply_flags(chart_chords_check)
+foreach(case reader fit tools)
+    add_test(NAME core.chart_chords_${case} COMMAND mg_core_tests chart_chords_check ${case} "${MG_FIXTURE_DIR}/chart")
+    set_tests_properties(core.chart_chords_${case} PROPERTIES PASS_REGULAR_EXPRESSION "chart_chords_check ${case}: OK" TIMEOUT 300)
+endforeach()
+mg_test_program(mg_core_tests chart_patch_check mgl/chart_patch_check.cpp)
+target_link_libraries(chart_patch_check PRIVATE mg_studio_cli mg_mcp mg_core)
+mg_apply_flags(chart_patch_check)
+add_test(NAME core.chart_patch COMMAND mg_core_tests chart_patch_check core)
+set_tests_properties(core.chart_patch PROPERTIES PASS_REGULAR_EXPRESSION "chart_patch_check core: OK" TIMEOUT 300)
+add_test(NAME core.chart_repair COMMAND mg_core_tests chart_patch_check repair)
+set_tests_properties(core.chart_repair PROPERTIES PASS_REGULAR_EXPRESSION "chart_patch_check repair: OK" TIMEOUT 300)
+add_test(NAME core.chart_repair_loop COMMAND mg_core_tests chart_patch_check loop)
+set_tests_properties(core.chart_repair_loop PROPERTIES PASS_REGULAR_EXPRESSION "chart_patch_check loop: OK" TIMEOUT 300)
+add_test(NAME mcp.chart_patch COMMAND mg_core_tests chart_patch_check mcp)
+set_tests_properties(mcp.chart_patch PROPERTIES PASS_REGULAR_EXPRESSION "chart_patch_check mcp: OK" TIMEOUT 300)
+add_test(NAME cli.studio.chart_patch COMMAND mg_core_tests chart_patch_check cli)
+set_tests_properties(cli.studio.chart_patch PROPERTIES PASS_REGULAR_EXPRESSION "chart_patch_check cli: OK" TIMEOUT 300)
+mg_test_program(mg_core_tests chart_writer_check mgl/chart_writer_check.cpp)
+target_link_libraries(chart_writer_check PRIVATE mg_mcp mg_core)
+mg_apply_flags(chart_writer_check)
+add_test(NAME mcp.chart_write COMMAND mg_core_tests chart_writer_check "${MG_FIXTURE_DIR}/chart")
+mg_test_program(mg_core_tests chart_analysis_check mgl/chart_analysis_check.cpp)
+target_link_libraries(chart_analysis_check PRIVATE mg_studio_cli mg_mcp mg_core)
+mg_apply_flags(chart_analysis_check)
+add_test(NAME mgl.chart_analysis COMMAND mg_core_tests chart_analysis_check core "${MG_FIXTURE_DIR}/chart")
+set_tests_properties(mgl.chart_analysis PROPERTIES PASS_REGULAR_EXPRESSION "chart_analysis_check core: OK" TIMEOUT 180)
+add_test(NAME cli.studio.chart_analyze COMMAND mg_core_tests chart_analysis_check cli "${MG_FIXTURE_DIR}/chart")
+set_tests_properties(cli.studio.chart_analyze PROPERTIES PASS_REGULAR_EXPRESSION "chart_analysis_check cli: OK" TIMEOUT 180)
+add_test(NAME mgl.chart_analysis_planted_corpus COMMAND mg_core_tests chart_analysis_check planted "${MG_FIXTURE_DIR}/chart")
+set_tests_properties(mgl.chart_analysis_planted_corpus PROPERTIES PASS_REGULAR_EXPRESSION "chart_analysis_check planted: OK" TIMEOUT 180)
+# MG-3595 (design v2 F8 minimum): trace - every chart note has a unique trace and the score is unchanged; core - the
+# source-preserving refresh (unchanged, exact delta proved by re-application, refusals naming the first mismatch);
+# mcp: chart.from_score equals the core object; cli: `studio chart from-score` (in process) equals the core and MCP
+# objects, including an older --revision. Reads only; no provider, no network.
+mg_test_program(mg_core_tests chart_refresh_check mgl/chart_refresh_check.cpp)
+target_link_libraries(chart_refresh_check PRIVATE mg_studio_cli mg_mcp mg_core)
+mg_apply_flags(chart_refresh_check)
+add_test(NAME core.chart_trace COMMAND mg_core_tests chart_refresh_check trace "${MG_FIXTURE_DIR}/chart")
+set_tests_properties(core.chart_trace PROPERTIES PASS_REGULAR_EXPRESSION "chart_refresh_check trace: OK" TIMEOUT 300)
+add_test(NAME core.chart_refresh COMMAND mg_core_tests chart_refresh_check core "${MG_FIXTURE_DIR}/chart")
+set_tests_properties(core.chart_refresh PROPERTIES PASS_REGULAR_EXPRESSION "chart_refresh_check core: OK" TIMEOUT 300)
+add_test(NAME mcp.chart_from_score COMMAND mg_core_tests chart_refresh_check mcp "${MG_FIXTURE_DIR}/chart")
+set_tests_properties(mcp.chart_from_score PROPERTIES PASS_REGULAR_EXPRESSION "chart_refresh_check mcp: OK" TIMEOUT 300)
+add_test(NAME cli.studio.chart_from_score COMMAND mg_core_tests chart_refresh_check cli "${MG_FIXTURE_DIR}/chart")
+set_tests_properties(cli.studio.chart_from_score PROPERTIES PASS_REGULAR_EXPRESSION "chart_refresh_check cli: OK" TIMEOUT 300)

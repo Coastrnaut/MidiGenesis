@@ -1,0 +1,60 @@
+#pragma once
+// Opening a MIDI file the way a person opens it: the plain reader (readSmf, smfToComposition) plus what helps with files of other
+// programs. The scoring tools keep the plain reader, so their results stay repeatable. Contract:
+// specs/2234-mg-2234-song-import-musician-create-cap-0593/contracts/song-open.md.
+#include <cstdint>
+#include <string>
+#include <vector>
+
+#include "midigenesis/core/result.h"
+#include "midigenesis/core/score.h"
+#include "midigenesis/midi/smf.h"
+
+namespace mg::midi {
+
+// MG-2234: code of the report line (ImportReport::warnings) that names the track imported as the bass.
+inline constexpr const char* kBassFromRegister = "import.bass_from_register";
+// MG-1602: how many sections and chords were estimated.
+inline constexpr const char* kSectionsEstimated = "import.sections_estimated";
+inline constexpr const char* kChordsEstimated = "import.chords_estimated";
+// MG-1602: an estimate was asked for, and no sections or no chords were made (one line each, with the reason).
+inline constexpr const char* kNotEstimated = "import.not_estimated";
+// MG-1604: what a normal import read past (SmfFile::tracksLeftOut, bytesLeftOut).
+inline constexpr const char* kTracksLeftOut = "import.tracks_left_out";
+inline constexpr const char* kBytesLeftOut = "import.bytes_left_out";
+// MG-1604: for how many notes the release velocity was not kept (ImportReport::releaseVelocities).
+inline constexpr const char* kReleaseVelocity = "import.release_velocity";
+// Whether a report line comes from opening the file (the codes above), in contrast to a warning about its events.
+bool isOpenNote(const std::string& code);
+inline constexpr int kBassBelowPitch = 48;  // the middle pitch of the line is below C3
+
+struct OpenedSong {
+    Composition song;
+    ImportReport report;
+    int format = 1;
+    std::vector<SmfLoss> losses;  // MG-1604: only with OpenOptions::lenient
+};
+
+struct OpenOptions {
+    bool lenient = false;  // MG-1604: read a damaged file as far as possible (readSmfLenient) and count what was lost
+    bool estimate = false;  // MG-1602: fill missing sections and chords with a guess (analysis::estimateImportedForm)
+};
+
+// readFileBytes, but a file that is too large is refused with its size and the limit.
+Result<std::vector<std::uint8_t>> readMidiFile(const std::string& path, std::size_t maxBytes = ReadLimits().maxFileBytes);
+
+// Errors of readSmf and smfToComposition. `path` (UTF-8) only gives the title when the file has none.
+Result<OpenedSong> openSong(const std::vector<std::uint8_t>& bytes, const std::string& path = {}, const OpenOptions& options = {});
+// Also errors of readMidiFile (io.*).
+Result<OpenedSong> openSongFile(const std::string& path, const OpenOptions& options = {});
+
+// MG-1657: the name of the first track; when there is none (or it is "Untitled"), the file name without its extension, and
+// "Untitled" without a path. Valid UTF-8 without control characters, at most kMaxTitleBytes long.
+inline constexpr std::size_t kMaxTitleBytes = 200;
+std::string titleFromFile(const SmfFile& file, const std::string& path);
+
+// MG-2234: when no track with notes is a bass, the lowest low track that plays one note at a time becomes it. Only the role
+// changes, and the name when `file` names no track so. Returns whether a track was changed, and reports it.
+bool assignBassByRegister(Composition& song, const SmfFile& file, ImportReport& report);
+
+}  // namespace mg::midi

@@ -21,33 +21,33 @@ same request and seed give byte-identical MIDI with the same build. Nothing is d
 outbound connection is made: a plain launch contacts nothing, opening AI settings checks only this computer (a
 loopback probe for a local model server such as LM Studio), and remote providers are contacted only after you accept
 AI generation and choose an explicitly allowlisted HTTPS provider such as the Claude API. See
-[security](docs/lab/engineering/security/security.md).
+[security](docs/guides/privacy-security.md).
 
 ## What it does
 
 - **Engines.** <!--count:strategies-->292 catalog strategies and <!--count:presets-->57 genre profiles
   ([engines guide](docs/guides/engines.md)).
 - **MGL.** A plan language with validator, formatter, compiler and decompiler ([MGL reference](docs/mgl/README.md));
-  MGL 1 has <!--count:mgl-constructs-->129 constructs.
-- **Evaluation.** <!--count:metrics-->132 explained metrics, ranking and evolutionary refinement.
+  MGL 1 has <!--count:mgl-constructs-->148 constructs.
+- **Evaluation.** <!--count:metrics-->133 explained metrics, ranking and evolutionary refinement.
 - **Studio.** Song workspaces with versions, branches and crash recovery, a multi-track piano roll, and an AI composer
   with guided, collaborative and autonomous modes that asks before any change to the accepted song
   ([professional guide](docs/guides/professional.md), [AI composer](docs/guides/ai-composer.md)).
 - **Language models (optional).** Claude over the official API or a local server such as LM Studio plan pieces that
   the built-in engines then compose, with consent, budgets and audit.
-- **MCP.** A stdio MCP server with <!--count:mcp-tools-->83 tools behind explicit grants ([MCP setup](docs/mcp/README.md)).
+- **MCP.** A stdio MCP server with <!--count:mcp-tools-->92 tools behind explicit grants ([MCP setup](docs/mcp/README.md)).
 - **Export.** MIDI, per-track MIDI, MusicXML, WAV preview and reproducible bundles.
 
 ## Status
 
 **Research preview**, version 0.1.0, native Windows x64. **No release has been published: distribution is on hold**;
 nothing is tagged or uploaded. Development is tracked in [`.autonomy/ledger.json`](.autonomy/ledger.json): the latest
-round is <!--status:round-->Round 8 and the ledger holds <!--status:records-->3452 records (136 Round 1, 165 Round 2,
-280 Round 3, 30 Round 4, 32 Round 5, 350 Round 6 with the Round 7 amendment and 2459 Round 8). Package and readiness records:
+round is <!--status:round-->Round 8 and the ledger holds <!--status:records-->3597 records (136 Round 1, 165 Round 2,
+280 Round 3, 30 Round 4, 32 Round 5, 350 Round 6 with the Round 7 amendment, 287 Round 8 and 2317 backlog). Package and readiness records:
 [release and packaging](docs/lab/engineering/release/packaging.md),
 [release readiness](tests/resources/generated/engineering/release/release-readiness.md). Metrics are explained estimates, not
 judgements of quality; no listening study was run. What is not done or not verified is listed in the
-[full project overview](docs/lab/reference/root/README.md#status).
+[full project overview](docs/README.md#status).
 
 ## Quick start
 
@@ -88,7 +88,7 @@ $ midigenesis reproduce out/MySong/generation_settings.json
 identical: identical canonical MIDI
 ```
 
-Short pieces made this way, with their exact commands and hashes, are in [sample compositions](docs/samples/README.md).
+A short sample plan in MGL is [examples/morning_canon.mgl](examples/morning_canon.mgl).
 Batch examples: [examples/](examples/README.md).
 
 ## Documentation

@@ -1,4 +1,4 @@
-// MG-984/MG-985 (Round 7 L1): portable-source scan of mg_core for the Linux build (GCC with libstdc++, Clang with
+// MG-984/MG-985 (the platform plan L1): portable-source scan of mg_core for the Linux build (GCC with libstdc++, Clang with
 // libstdc++ or libc++). A review aid, not a compiler: it finds constructs that would stop a Linux build, and passing it
 // does not prove that a Linux build succeeds (the Linux build is first run by the Linux CI job MG-993).
 //
@@ -12,6 +12,8 @@
 //                   closure (the file plus the repository headers it includes, transitively; angle-bracket includes are
 //                   standard headers and are not expanded; a quoted include that does not resolve is ignored).
 //                   MSVC's library includes many headers from others; libstdc++ and libc++ do not guarantee that.
+//   unspecified-order  (MG-2769, its own mode) an ordering function or container whose result order the standard leaves
+//                   open for equal elements or keys, not listed with a reason in tests/core_standalone/order_sites.tsv
 //                   std::size_t, std::initializer_list and std::begin/end/size/data are not checked (the standard
 //                   makes them available through the container and C-library headers).
 // Header-only, Qt-free, standard C++20; used by r7_linux_build_check.cpp.
@@ -568,6 +570,18 @@ struct ScanResult {
     std::string error;  // a missing directory or an unreadable file
 };
 
+// C++ sources and headers below a folder, sorted.
+inline std::vector<fs::path> sourceFiles(const fs::path& dir) {
+    std::vector<fs::path> files;
+    for (const auto& e : fs::recursive_directory_iterator(dir)) {
+        if (!e.is_regular_file()) continue;
+        const auto ext = e.path().extension().string();
+        if (ext == ".h" || ext == ".cpp" || ext == ".hpp" || ext == ".inl") files.push_back(e.path());
+    }
+    std::sort(files.begin(), files.end());
+    return files;
+}
+
 inline ScanResult scanPart(const fs::path& root, const Part& part) {
     ScanResult r;
     Closure closure(root);
@@ -578,14 +592,7 @@ inline ScanResult scanPart(const fs::path& root, const Part& part) {
             r.error = "missing directory " + d;
             return r;
         }
-        std::vector<fs::path> files;
-        for (const auto& e : fs::recursive_directory_iterator(dir)) {
-            if (!e.is_regular_file()) continue;
-            const auto ext = e.path().extension().string();
-            if (ext == ".h" || ext == ".cpp" || ext == ".hpp" || ext == ".inl") files.push_back(e.path());
-        }
-        std::sort(files.begin(), files.end());
-        for (const auto& p : files) {
+        for (const auto& p : sourceFiles(dir)) {
             const std::string rel = relOf(root, p);
             if (part.excluded.count(rel)) continue;
             std::string text;
@@ -606,6 +613,153 @@ inline ScanResult scanPart(const fs::path& root, const Part& part) {
         if (!allowUsed.count(file))
             r.findings.push_back({file, 0, "platform-macro", "stale allowlist entry (" + reason + ")"});
     std::sort(r.findings.begin(), r.findings.end());
+    return r;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// unspecified-order rule (MG-2769). std::sort and its relatives leave the order of elements that compare equal open, and
+// an unordered container leaves its walking order open, so two standard libraries may give two results. Every use in the
+// core folders is listed with a reviewed reason. The list is a review record, not a proof.
+
+struct OrderUse {
+    int line = 0;
+    std::string name;  // the function or container name
+};
+
+inline std::vector<OrderUse> orderUses(const Source& src) {
+    static const std::set<std::string> names = {"sort", "partial_sort", "partial_sort_copy", "nth_element", "priority_queue",
+                                                "make_heap", "push_heap", "pop_heap", "sort_heap"};
+    std::vector<OrderUse> uses;
+    const std::string& s = src.stripped;
+    const auto isId = [](char c) { return std::isalnum(static_cast<unsigned char>(c)) || c == '_'; };
+    std::string before;        // the text between the previous identifier and this one, without white space
+    std::string previous;      // the previous identifier
+    std::string beforePrevious;  // the one before it, when joined to it by "::"
+    int line = 1;
+    for (std::size_t i = 0; i < s.size();) {
+        if (s[i] == '\n') ++line;
+        if (!isId(s[i])) {
+            if (!std::isspace(static_cast<unsigned char>(s[i]))) before += s[i];
+            ++i;
+            continue;
+        }
+        std::size_t end = i;
+        while (end < s.size() && isId(s[end])) ++end;
+        const std::string id = s.substr(i, end - i);
+        const bool joined = before == "::";
+        const bool ofStd = joined && (previous == "std" || (previous == "ranges" && beforePrevious == "std"));
+        // An unqualified call reaches the same functions through its std iterator arguments.
+        const bool member = before.ends_with(".") || before.ends_with("->") || before.ends_with("::");
+        std::size_t next = end;
+        while (next < s.size() && std::isspace(static_cast<unsigned char>(s[next]))) ++next;
+        const bool freeCall = !member && next < s.size() && s[next] == '(';
+        if ((ofStd && (names.count(id) || id.starts_with("unordered_"))) || (freeCall && names.count(id)))
+            uses.push_back({line, id});
+        beforePrevious = joined ? previous : std::string();
+        previous = id;
+        before.clear();
+        i = end;
+    }
+    return uses;
+}
+
+struct OrderSite {
+    std::string file;
+    int count = 0;       // number of identical trimmed source lines in the file
+    std::string reason;  // values | total | not-output | open-tie
+    std::string note;    // why; for open-tie it starts with the follow-up's MG id
+    std::string line;    // the trimmed source line
+};
+
+struct OrderResult {
+    std::vector<std::string> problems;  // the lines to print: BAD ROW, FINDING and STALE
+    int sites = 0;                      // source lines with a use
+    int openTies = 0;
+};
+
+inline std::string trimmed(const std::string& s) {
+    const std::size_t b = s.find_first_not_of(" \t");
+    return b == std::string::npos ? std::string() : s.substr(b, s.find_last_not_of(" \t") - b + 1);
+}
+
+// Reads order_sites.tsv: file, count, reason, note, line, separated by tabs; # starts a comment row.
+inline std::vector<OrderSite> readOrderSites(const std::string& text, std::vector<std::string>& problems) {
+    static const std::set<std::string> reasons = {"values", "total", "not-output", "open-tie"};
+    std::vector<OrderSite> rows;
+    const auto lines = splitLines(text);
+    for (std::size_t k = 0; k < lines.size(); ++k) {
+        if (lines[k].empty() || lines[k][0] == '#') continue;
+        std::vector<std::string> cells(1);
+        for (const char c : lines[k]) {
+            if (c == '\t') cells.emplace_back();
+            else cells.back() += c;
+        }
+        const auto bad = [&](const std::string& why) { problems.push_back("BAD ROW " + std::to_string(k + 1) + " " + why); };
+        if (cells.size() != 5 || cells[0].empty() || cells[4].empty()) {
+            bad("needs five columns: file, count, reason, note, line");
+            continue;
+        }
+        const std::string& count = cells[1];
+        if (count.empty() || count.size() > 4 || count.find_first_not_of("0123456789") != std::string::npos || count[0] == '0') {
+            bad("count '" + count + "' is not a number from 1");
+            continue;
+        }
+        if (!reasons.count(cells[2])) {
+            bad("unknown reason '" + cells[2] + "'");
+            continue;
+        }
+        if (cells[3].empty()) {
+            bad("empty note");
+            continue;
+        }
+        if (cells[2] == "open-tie" &&
+            (!cells[3].starts_with("MG-") || cells[3].size() < 4 || !std::isdigit(static_cast<unsigned char>(cells[3][3])))) {
+            bad("an open-tie note starts with the MG id of its follow-up");
+            continue;
+        }
+        if (!rows.empty() && std::tie(cells[0], cells[4]) <= std::tie(rows.back().file, rows.back().line)) {
+            bad("rows are sorted by file and line text, each once");
+            continue;
+        }
+        rows.push_back({cells[0], std::stoi(count), cells[2], cells[3], cells[4]});
+    }
+    return rows;
+}
+
+inline OrderResult checkOrder(const std::vector<Source>& sources, const std::string& listText) {
+    OrderResult r;
+    const std::vector<OrderSite> rows = readOrderSites(listText, r.problems);
+    std::map<std::pair<std::string, std::string>, std::vector<OrderUse>> found;  // (file, trimmed line) -> its uses
+    for (const auto& src : sources) {
+        const auto lines = splitLines(src.original);
+        int lastLine = 0;
+        for (const auto& use : orderUses(src)) {
+            if (use.line == lastLine) continue;  // several uses on one source line are one site
+            lastLine = use.line;
+            found[{src.rel, trimmed(lines[static_cast<std::size_t>(use.line - 1)])}].push_back(use);
+            ++r.sites;
+        }
+    }
+    std::map<std::pair<std::string, std::string>, int> listed;
+    for (const auto& row : rows) {
+        listed[{row.file, row.line}] = row.count;
+        if (row.reason == "open-tie") ++r.openTies;
+    }
+    // Findings are printed by file and line number (the contract's one line per site), not by the line text the map is keyed by.
+    std::vector<std::tuple<std::string, int, std::string>> findings;
+    for (const auto& [key, uses] : found) {
+        const auto it = listed.find(key);
+        const std::size_t allowed = it == listed.end() ? 0 : static_cast<std::size_t>(it->second);
+        for (std::size_t k = allowed; k < uses.size(); ++k) findings.emplace_back(key.first, uses[k].line, uses[k].name);
+    }
+    std::sort(findings.begin(), findings.end());
+    for (const auto& [file, line, name] : findings)
+        r.problems.push_back("FINDING " + file + ":" + std::to_string(line) + " unspecified-order " + name);
+    for (const auto& [key, count] : listed) {
+        const auto it = found.find(key);
+        if (it == found.end() || it->second.size() < static_cast<std::size_t>(count))
+            r.problems.push_back("STALE " + key.first + " " + key.second);
+    }
     return r;
 }
 

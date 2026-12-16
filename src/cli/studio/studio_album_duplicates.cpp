@@ -1,7 +1,8 @@
 // MG-746 (R6-102): `studio album duplicates` - the album near-duplicate guard over the workspace album's measured songs
 // (mg::analysis::albumDuplicates): every pair compared whole and per track span in the three MG-743 representations,
 // declared bible-motif uses masked first, the MG-669 top-line screen shown as a reference. Read-only, offline,
-// deterministic. Contract: specs/746-mg-746-album-near-duplicate-guard-with-intended-reuse-e/contracts/album-duplicates.md.
+// deterministic. `tracks` names the branch and the song version whose notes were compared (MG-3008).
+// Contract: specs/746-mg-746-album-near-duplicate-guard-with-intended-reuse-e/contracts/album-duplicates.md.
 #include <string>
 #include <vector>
 
@@ -29,6 +30,7 @@ Result<Json> cmdAlbumDuplicates(Invocation& inv) {
     auto sources = albums.trackSources(al);
     if (!sources.ok()) return Result<Json>(sources.error());
     std::vector<analysis::AlbumSongInput> songs;
+    Json tracks = Json::array();  // MG-3008: from the snapshots that supply the notes, never from a second read
     int ppq = 480;
     bool ppqSet = false;
     for (std::size_t i = 0; i < al.tracks.size(); ++i) {
@@ -39,6 +41,11 @@ Result<Json> cmdAlbumDuplicates(Invocation& inv) {
             ppqSet = true;
         }
         songs.push_back({al.tracks[i].id, c});
+        Json t = Json::object();
+        t["id"] = al.tracks[i].id;
+        t["branch"] = src.snapshot ? Json(src.snapshot->branch.id.str()) : Json();
+        t["song_revision"] = src.snapshot ? Json(src.snapshot->revision.id.str()) : Json();
+        tracks.push(std::move(t));
     }
     std::vector<analysis::AlbumMotifInput> motifs;
     for (const auto& m : al.bible.motifs) {
@@ -52,6 +59,7 @@ Result<Json> cmdAlbumDuplicates(Invocation& inv) {
     j["outcome"] = report->verdict;
     j["album"] = albumcmd::revisionJson(rev.value());
     j["order"] = albumcmd::orderJson(al);
+    j["tracks"] = std::move(tracks);
     j["report"] = analysis::albumDuplicatesJson(report.value());
     j["note"] = "a similarity measurement with declared motif uses masked, not a judgement of originality or merit";
     return j;
@@ -61,10 +69,13 @@ CatalogInfo duplicatesCatalog() {
     CatalogInfo c;
     c.params = schemaOf(R"js({"type": "object", "additionalProperties": false, "properties": {
         "album": {"type": "string", "minLength": 1, "maxLength": 128, "description": "album revision token, default the head"}}})js");
-    c.output = schemaOf(R"js({"type": "object", "required": ["outcome", "album", "order", "report", "note"], "properties": {
+    c.output = schemaOf(R"js({"type": "object", "required": ["outcome", "album", "order", "tracks", "report", "note"], "properties": {
         "outcome": {"type": "string", "enum": ["flagged", "clear", "too_few_songs"]},
         "album": {"type": "object"}, "order": {"type": "array", "items": {"type": "string"}},
-        "report": {"type": "object", "description": "mg.album.duplicates/1"}, "note": {"type": "string"}}})js");
+        "report": {"type": "object", "description": "mg.album.duplicates/1"}, "note": {"type": "string"},
+        "tracks": {"type": "array", "description": "one row per album track: its branch and the song version compared (both null without a song)",
+            "items": {"type": "object", "required": ["id"], "description": "also branch and song_revision, always present: strings, or null without a song",
+                "properties": {"id": {"type": "string"}}}}}})js");
     c.outcomes = {"flagged", "clear", "too_few_songs"};
     c.sideEffect = "read";
     c.examples = {{{"studio", "album", "duplicates", "--project", "{project}", "--json"}, 7, "without an album there is nothing to compare"}};

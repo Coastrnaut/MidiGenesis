@@ -1,6 +1,7 @@
 // MG-488 context minimization: scoped, private-aware, metadata-free provider context and the raw-media detector.
 // Core module: no Qt, no network, no I/O. See include/midigenesis/ai/context_scope.h.
 #include "midigenesis/ai/context_scope.h"
+#include "midigenesis/ai/sent_names.h"
 
 #include <algorithm>
 #include <cmath>
@@ -35,7 +36,8 @@ std::map<StableId, std::string> trackRefs(const Composition& c, const PrivacyPol
     std::map<TrackRole, int> perRole;
     for (const auto& t : c.tracks) {
         const std::string byRole = roleName(t.role) + " " + std::to_string(++perRole[t.role]);
-        refs[t.id] = p.shareTrackNames && !t.name.empty() ? redactText(t.name, p, r) : byRole;
+        const std::string name = p.shareTrackNames ? nameForProvider(t.name, p, r) : std::string();
+        refs[t.id] = name.empty() ? byRole : name;
     }
     return refs;
 }
@@ -84,10 +86,10 @@ Result<ScopedContext> buildScopedContext(const Composition& c, const ContextScop
     Json music = Json::object();
     music["tempo"] = std::round(c.timeMap.bpmAt(a) * 100.0) / 100.0;
     music["meter"] = std::to_string(meter.numerator) + "/" + std::to_string(meter.denominator);
-    music["key"] = theory::spellPitchClass(c.key.tonic, false) + " " + c.key.scale;
+    music["key"] = theory::spellPitchClass(c.key.tonic, false) + " " + plainValue(c.key.scale);
     music["ppq"] = c.timeMap.ppq();
     ctx["music"] = music;
-    if (policy.shareTitle) ctx["title"] = redactText(c.title, policy, &rep);  // metadata is never read
+    if (policy.shareTitle) ctx["title"] = nameForProvider(c.title, policy, &rep);  // metadata is never read
 
     // Selected, non-private tracks: notes starting inside [start, end), minus private regions, deterministic order.
     struct Item {
@@ -166,9 +168,10 @@ Result<ScopedContext> buildScopedContext(const Composition& c, const ContextScop
         if (ch.start >= b || ch.start + std::max<Tick>(ch.duration, 1) <= a) continue;
         Json cj = Json::object();
         cj["bar"] = c.timeMap.tickToBar(ch.start).bar;
-        cj["symbol"] = redactText(ch.symbol, policy, &rep);
-        cj["roman"] = redactText(ch.roman, policy, &rep);
+        cj["symbol"] = redactText(plainValue(ch.symbol), policy, &rep);
+        cj["roman"] = redactText(plainValue(ch.roman), policy, &rep);
         cj["locked"] = ch.locked;
+        if (ch.estimated) cj["estimated"] = true;  // MG-1602
         if (ch.locked) ++lockedChords;
         chords.push(std::move(cj));
     }
@@ -176,8 +179,8 @@ Result<ScopedContext> buildScopedContext(const Composition& c, const ContextScop
 
     auto sectionJson = [&](const Section& s) {
         Json sj = Json::object();
-        sj["label"] = redactText(s.label, policy, &rep);
-        sj["type"] = redactText(s.type, policy, &rep);
+        sj["label"] = nameForProvider(s.label, policy, &rep);
+        sj["type"] = nameForProvider(s.type, policy, &rep);
         sj["startBar"] = s.startBar;
         sj["bars"] = s.bars;
         sj["energy"] = std::round(s.energy * 100.0) / 100.0;
@@ -189,7 +192,7 @@ Result<ScopedContext> buildScopedContext(const Composition& c, const ContextScop
     for (const auto& s : c.sections) {
         if (s.startBar >= end || s.startBar + std::max(s.bars, 1) <= start) continue;
         sections.push(sectionJson(s));
-        if (s.locked) lockedSections.push(redactText(s.label, policy, &rep));
+        if (s.locked) lockedSections.push(nameForProvider(s.label, policy, &rep));
     }
     ctx["sections"] = std::move(sections);
 

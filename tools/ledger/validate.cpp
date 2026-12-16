@@ -1,8 +1,9 @@
-// Port of `ledger.py validate` (MG-837, R6-261). Function and variable names follow scripts/ledger.py so the two can
+// Port of `ledger.py validate` (MG-837). Function and variable names follow scripts/ledger.py so the two can
 // be read side by side: validate(), _prefetch_git(), _validate_body(), dependency_rules(), round2_rules(),
 // wording_drift_problem(), id_set_change(). Where Python raises, PythonError is thrown (empty stdout, exit 1).
 #include "validate.h"
 
+#include "archive.h"
 #include "commands.h"
 #include "mgid.h"
 #include "process.h"
@@ -399,6 +400,7 @@ std::vector<std::string> Validator::run() {
     std::optional<long long> n = declaredTotal(d_, amendments);
     const long long np = static_cast<long long>(planned.size());
     if (n && *n > np) err("plan defines " + std::to_string(np) + " IDs but the ledger declares " + std::to_string(*n));
+    if (std::string e = planIdsWithoutRecord(d_, planFeats_, P_); !e.empty()) err(e);  // MG-3434
     std::vector<std::string> expected = planned;
     if (n && *n <= np) {
         long long k = *n >= 0 ? *n : std::max(0LL, np + *n);
@@ -417,6 +419,23 @@ std::vector<std::string> Validator::run() {
     head_ = head;
     if (rc_ == 0) prefetch();
     body();
+    if (const Value* bl = d_.find("backlog")) {  // MG-3434: the consolidated backlog block
+        const Value* fi = bl->isObject() ? bl->find("first_id") : nullptr;
+        const Value* c = bl->isObject() ? bl->find("count") : nullptr;
+        const Value* pl = bl->isObject() ? bl->find("plan") : nullptr;
+        if (!bl->isObject()) err("backlog block is not an object");
+        else if (!fi || !fi->isString() || !mgid::isCanonical(fi->text)) err("backlog first_id is not an MG id");
+        else if (!c || c->kind != Value::Kind::Int || c->text.rfind("-", 0) == 0) err("backlog count is not an integer >= 0");
+        else if (!pl || !pl->isString()) err("backlog plan is not a string");
+        else if (n) {  // the block starts at the first plan id after the records the append blocks declare
+            const long long first = *n - std::stoll(c->text);
+            if (first >= 0 && first < np && fi->text != planned[static_cast<size_t>(first)])
+                err("backlog first_id is " + fi->text + " but the first record after the declared blocks is " +
+                    planned[static_cast<size_t>(first)]);
+        }
+    }
+    if (d_.isObject())  // owner decision 97: archived rows and the archived_from pointer
+        for (const auto& e : archivedRowProblems(d_, root_, rc_ == 0)) err(e);
     if (d_.isObject() && d_.find("path_repins")) {  // chore C39: recorded repaths are well formed, never registration
         const std::vector<std::string> reg = rc_ == 0 ? registrationPaths(root_, "HEAD") : kRegistrationFixed;
         for (const auto& e : repinProblems(d_, reg)) err(e);
@@ -534,6 +553,16 @@ void Validator::body() {
         const Value& fidV = pyItem(f, "id");
         const std::string fid = pyStr(fidV);
         const Value& st = pyItem(f, "state");
+        if (isArchivedRow(f)) {  // owner decision 97: a compact stub; archivedRowProblems() checks it against its parent
+            const Value* rev = pyGet(f, "source_revision");
+            if (rc_ == 0 && rev && rev->isString() && idNumber(fidV) >= ROUND2_FIRST && eqStr(&st, "pass")) {
+                if (git({"cat-file", "-e", rev->text + "^{commit}"}).first != 0)
+                    err(fid + ": source_revision " + rev->text + " does not exist");
+                else if (git({"merge-base", "--is-ancestor", rev->text, head_}).first != 0)
+                    err(fid + ": source_revision " + rev->text + " is not an ancestor of HEAD (stale source)");
+            }
+            continue;
+        }
         if (!inStrSet(&st, STATES)) {
             err(fid + ": invalid state " + pyStr(st));
             continue;
@@ -618,6 +647,7 @@ void Validator::body() {
     round8Rules();
     for (const Value* fp : feats_) {
         const Value& f = *fp;
+        if (isArchivedRow(f)) continue;
         const Value* rvp = pyGet(f, "real_validation");
         const Value& rv = rvp ? *rvp : emptyObj;
         if (eqStr(pyGet(rv, "state"), "blocked")) {
@@ -646,7 +676,7 @@ void Validator::dependencyRules() {
             if (it == order.end()) err(fid + ": predecessor " + pyStr(p) + " unknown");
             else if (it->second >= mine) err(fid + ": predecessor " + pyStr(p) + " is not earlier in the plan");
         }
-        if (!fidV.isString()) continue;
+        if (!fidV.isString() || isArchivedRow(*fp)) continue;  // a stub's original predecessors stay at its parent
         auto pl = plan_.find("S" + fidV.text);
         if (pl == plan_.end()) continue;
         Value planPreds;

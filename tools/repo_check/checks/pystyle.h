@@ -1,5 +1,5 @@
 #pragma once
-// Batch R6-270 (MG-846): small inline helpers (namespace pyt, distinct from the py namespace of helpers/py_json.h) that reproduce the Python text and JSON semantics the five ported checks
+// MG-846: small inline helpers (namespace pyt, distinct from the py namespace of helpers/py_json.h) that reproduce the Python text and JSON semantics the five ported checks
 // relied on (str.strip, str.split, repr, truthiness, numeric ==, universal-newline reads). Standard C++20 only.
 // Python's Unicode rules for \s, \w and case folding are approximated with ASCII rules (the checked documents are
 // ASCII; see the MG-846 plan, Known issues).

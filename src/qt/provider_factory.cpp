@@ -82,6 +82,8 @@ std::string entryPointName(ProviderEntryPoint e) {
         case ProviderEntryPoint::PairwiseJudge: return "pairwise_judge";
         case ProviderEntryPoint::Test: return "test";
         case ProviderEntryPoint::ExperimentCli: return "experiment_cli";
+        case ProviderEntryPoint::StudioCliCritic: return "studio_cli_critic";
+        case ProviderEntryPoint::StudioClaudeCli: return "studio_claude_cli";
     }
     return "unknown";
 }
@@ -100,6 +102,12 @@ Result<mg::ws::ReservationRequest> ProviderChain::reservationFor(const mg::ai::S
         return Result<mg::ws::ReservationRequest>::fail("factory.no_persistent_budget", "this chain has no workspace provider budget");
     return persistentBudget_->reservationFor(req);
 }
+
+std::optional<mg::ws::UnsettledAttempt> ProviderChain::unsettledAttempt() const {
+    return persistentBudget_ ? persistentBudget_->unsettledAttempt() : std::nullopt;
+}
+
+Status ProviderChain::settlePending() { return persistentBudget_ ? persistentBudget_->settlePending() : okStatus(); }
 
 ProviderChain::~ProviderChain() {
     // Destroy outermost first: every decorator holds a reference to the layer inside it.
@@ -134,6 +142,7 @@ mg::ai::StructuredResponse ProviderChain::send(const mg::ai::StructuredRequest& 
         outcome.ok = r.ok;
         if (r.ok && !r.model.empty()) outcome.model = r.model;
         if (!r.ok) outcome.failure = r.failure;
+        outcome.unsettled = unsettledAttempt();
         outcome_(outcome);
     }
     return r;
@@ -219,9 +228,13 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
     using namespace mg::ai;
     if (int(o.claude.has_value()) + int(o.local.has_value()) + int(o.claudeCli.has_value()) != 1)
         return fail("factory.adapter_config", "exactly one adapter configuration (Claude, local or Claude Code CLI) is required");
-    // MG-1208 (owner Q2): the CLI backend serves experiment lanes started with --backend cli only; never the in-app path.
-    if (o.claudeCli && o.entry != ProviderEntryPoint::ExperimentCli && o.entry != ProviderEntryPoint::Test)
-        return fail("factory.cli_entry", "the Claude Code CLI backend is only for experiment lanes (entry point experiment_cli); nothing was built");
+    // MG-1208 (owner Q2): the CLI backend serves experiment lanes started with --backend cli; MG-3588 (owner amendment
+    // 2026-12-13): also the studio's opt-in, announced route (studio_claude_cli). Every other entry point is refused.
+    if (o.claudeCli && o.entry != ProviderEntryPoint::ExperimentCli && o.entry != ProviderEntryPoint::Test &&
+        o.entry != ProviderEntryPoint::StudioClaudeCli)
+        return fail("factory.cli_entry",
+                    "the Claude Code CLI backend is only for experiment lanes (experiment_cli) and the studio's Claude Code route "
+                    "(studio_claude_cli); nothing was built");
     if (o.claudeCli && (o.keyRing || o.accounts || o.payloadApproval))
         return fail("factory.cli_options", "key ring, key-file accounts and payload approval belong to the API path and cannot be used with the CLI backend");
     if ((o.consentStore == nullptr) != !o.consentRequest.has_value())

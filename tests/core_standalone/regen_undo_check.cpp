@@ -1,4 +1,4 @@
-// Qt-free reject, accept and undo check (MG-1060, Round 8 F14-b): links only mg_core.
+// Qt-free reject, accept and undo check (MG-1060, the refactor plan F14-b): links only mg_core.
 // US1: two proposals (seeds 1, 2) on revision A are auditioned and all rejected: head id, token, content hash, canonical
 // event hash, history length and undo state are unchanged; a cancelled preview writes nothing; dropping the service with
 // proposals pending and reopening the same store shows A exactly; accepting a rejected proposal is refused.

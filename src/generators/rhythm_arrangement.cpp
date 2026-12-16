@@ -8,6 +8,7 @@
 #include <sstream>
 
 #include "midigenesis/generators/generators.h"
+#include "midigenesis/generators/performance_edit.h"
 #include "midigenesis/core/portable_math.h"  // MG-1246
 
 namespace mg::gen {
@@ -98,32 +99,56 @@ Result<std::vector<Tick>> additiveMeter(const std::vector<int>& groups, Tick uni
 // ---------------- MG-041 ----------------
 std::vector<std::string> drumStyles() { return {"four_on_floor", "breakbeat", "half_time", "rock", "broken_beat", "ambient_pulse"}; }
 
-Result<std::vector<Note>> generateDrums(const DrumSpec& s, const Context& ctx, RandomStream& rng) {
+template<class Sink>
+static Status drumAccents(const DrumSpec& s, const Context& ctx, RandomStream& rng, Sink emitHit) {
     auto styles = drumStyles();
-    if (std::find(styles.begin(), styles.end(), s.style) == styles.end()) return Result<std::vector<Note>>::fail("gen.unknown_style", "unknown drum style '" + s.style + "'");
-    if (s.bars <= 0) return Result<std::vector<Note>>::fail("gen.bad_spec", "bars must be positive");
-    std::vector<Note> out;
+    if (std::find(styles.begin(), styles.end(), s.style) == styles.end()) return Status::fail("gen.unknown_style", "unknown drum style '" + s.style + "'");
+    if (s.bars <= 0) return Status::fail("gen.bad_spec", "bars must be positive");
     // MG-653 (R6-015): no energy dead zone. Besides the pattern thresholds below, energy scales every hit velocity
     // continuously around the default 0.7 (factor exactly 1 there, so default outputs are unchanged); velocityScale
     // is the explicit loudness parameter. The random draws are unchanged, so onsets and keys depend only on the thresholds.
     const double gain = (s.energyVelocity ? 1.0 + 0.5 * (s.energy - 0.7) : 1.0) * s.velocityScale;
     auto hit = [&](Tick t, int pitch, int vel) {
         const int v = gain == 1.0 ? vel : static_cast<int>(std::lround(vel * gain));
-        out.push_back({0, t, 60, pitch, std::clamp(v, 1, 127)});
+        emitHit(t, pitch, std::clamp(v, 1, 127));
     };
     for (int b = s.startBar; b < s.startBar + s.bars; ++b) {
         Tick t0 = ctx.barTick(b);
-        Tick step = ctx.timeMap.ticksPerBeat(b) / 4;
+        // MG-1645: steps are sixteenths in a compound bar too: B = 6 of them make a dotted beat, otherwise B = 4.
+        const bool compound = ctx.compound(b);
+        const int B = compound ? 6 : 4;
+        Tick step = ctx.timeMap.ticksPerBeat(b) / (compound ? 2 : 4);
         int steps = static_cast<int>(ctx.timeMap.ticksPerBar(b) / step);
         bool fillBar = s.fillAtEnd && b == s.startBar + s.bars - 1;
-        int lastNormal = fillBar ? steps / 2 : steps;
+        const int beats = steps / B;
+        int lastNormal = !fillBar ? steps : compound ? (beats - beats / 2) * B : steps / 2;  // the fill takes whole dotted beats
         auto st = [&](int i) { return t0 + i * step; };
         if (b == s.startBar && s.energy > 0.5) hit(st(0), gm::Crash, 100);
         std::vector<bool> kick(static_cast<std::size_t>(steps)), snare(static_cast<std::size_t>(steps)), hat(static_cast<std::size_t>(steps));
         std::vector<bool> open(static_cast<std::size_t>(steps)), ride(static_cast<std::size_t>(steps));
         for (int i = 0; i < steps; ++i) {
             std::size_t u = static_cast<std::size_t>(i);
-            if (s.style == "four_on_floor") {
+            if (compound && s.style != "ambient_pulse") {
+                // The same patterns on dotted beats: backbeat on every second beat, hats on the eighths.
+                const bool backbeat = i % (2 * B) == B;
+                snare[u] = backbeat;
+                hat[u] = i % 2 == 0;
+                if (s.style == "four_on_floor") {
+                    kick[u] = i % B == 0;
+                    hat[u] = (i % 2 == 0 && i % B != 0) || (s.energy > 0.8 && i % 2 == 1);
+                    open[u] = s.energy > 0.6 && i % (2 * B) == B + 4;
+                } else if (s.style == "breakbeat") {
+                    kick[u] = i == 0 || i == 2 * B + 4 || (i == B + 4 && s.energy > 0.6);
+                } else if (s.style == "half_time") {
+                    kick[u] = i == 0 || (i == 4 && s.energy > 0.5);
+                    snare[u] = i == (beats + 1) / 2 * B;
+                } else if (s.style == "rock") {
+                    kick[u] = i % (2 * B) == 0 || (i == 2 * B + 4 && s.energy > 0.6);
+                } else {  // broken_beat
+                    kick[u] = euclidean(5, steps)[u];
+                    hat[u] = euclidean(7, steps, 2)[u];
+                }
+            } else if (s.style == "four_on_floor") {
                 kick[u] = i % 4 == 0;
                 snare[u] = i % 8 == 4;
                 hat[u] = i % 4 == 2 || (s.energy > 0.8 && i % 2 == 1);
@@ -146,18 +171,51 @@ Result<std::vector<Note>> generateDrums(const DrumSpec& s, const Context& ctx, R
                 hat[u] = euclidean(7, steps, 2)[u];
             } else {  // ambient_pulse
                 kick[u] = i == 0;
-                ride[u] = i % 4 == 0;
+                ride[u] = i % B == 0;
+            }
+        }
+        // Rules 2 (MG-1550): the open hat replaces the closed hat on its step (one hi-hat, one sound at a time).
+        // Rules 2 (MG-1493): below energy 0.5 the pattern thins, stepwise and the same way in every style:
+        //   under 0.5:  no closed hat between the eighth notes (the 2nd and 4th sixteenth of each beat);
+        //   under 0.35: closed hats and kicks only on the beats (so four_on_floor, whose hats are off the beats, has
+        //               none), no open hats, ride on beats 1 and 3;
+        //   under 0.2:  closed hats on beats 1 and 3, one kick per bar (the downbeat), only the bar's last snare
+        //               (beat 4 in 4/4), the ride only on beat 1.
+        // In whole 4/4 bars energy 0, 0.25 and 0.5 differ in hit count, fewer at lower energy, in every style. They
+        // can be equal in short metres or parts: ambient_pulse at 0 and 0.25 in 2/4 or in a one-bar part with a
+        // closing fill, and every style in a one-bar 2/4 part with a fill.
+        if (s.rules >= 2) {
+            int lastSnare = -1;
+            for (int i = 0; i < steps; ++i)
+                if (snare[static_cast<std::size_t>(i)]) lastSnare = i;
+            for (int i = 0; i < steps; ++i) {
+                std::size_t u = static_cast<std::size_t>(i);
+                if (open[u]) hat[u] = false;
+                if (s.energy < 0.5 && i % 2 == 1) hat[u] = false;
+                if (s.energy < 0.35) {
+                    if (i % B != 0) hat[u] = kick[u] = false;
+                    open[u] = false;
+                    if (i % (2 * B) != 0) ride[u] = false;
+                }
+                if (s.energy < 0.2) {
+                    if (i % (2 * B) != 0) hat[u] = false;
+                    if (i != 0) kick[u] = ride[u] = false;
+                    if (i != lastSnare) snare[u] = false;
+                }
             }
         }
         for (int i = 0; i < lastNormal; ++i) {
             std::size_t u = static_cast<std::size_t>(i);
-            bool beat = i % 4 == 0;
+            bool beat = i % B == 0;
             if (kick[u]) hit(st(i), gm::Kick, (beat ? 110 : 95) + rng.range(-5, 5));
             if (snare[u]) hit(st(i), s.style == "four_on_floor" ? gm::Clap : gm::Snare, 105 + rng.range(-6, 6));
             if (hat[u]) hit(st(i), gm::ClosedHat, (i % 2 == 0 ? 80 : 65) + rng.range(-8, 8));
             if (open[u]) hit(st(i), gm::OpenHat, 75 + rng.range(-5, 5));
             if (ride[u]) hit(st(i), gm::Ride, 60 + rng.range(-5, 5));
-            if (!snare[u] && !kick[u] && i % 2 == 1 && rng.chance(s.ghostNotes) && s.style != "ambient_pulse") hit(st(i), gm::Snare, 30 + rng.range(0, 12));
+            // Rules 2: the ghost-note chance scales with energy below 0.5 and is 0 under 0.2. Rules 1 keeps the exact
+            // expression and evaluation order of before (the same random draws), so stored songs are unchanged.
+            const double ghost = s.rules >= 2 && s.energy < 0.5 ? (s.energy < 0.2 ? 0.0 : s.ghostNotes * s.energy / 0.5) : s.ghostNotes;
+            if (!snare[u] && !kick[u] && i % 2 == 1 && rng.chance(ghost) && s.style != "ambient_pulse") hit(st(i), gm::Snare, 30 + rng.range(0, 12));
         }
         if (fillBar) {
             if (kick[0] || true) {}
@@ -168,7 +226,43 @@ Result<std::vector<Note>> generateDrums(const DrumSpec& s, const Context& ctx, R
             }
         }
     }
+    return okStatus();
+}
+
+// Both modes visit the identical style rules and consume the same RNG stream.
+// The edit sink cannot emit notes. It only records the style's accent at a grid position.
+Result<std::vector<Note>> generateDrums(const DrumSpec& s, const Context& ctx, RandomStream& rng) {
+    std::vector<Note> out;
+    const auto st = drumAccents(s, ctx, rng, [&](Tick t, int pitch, int velocity) {
+        out.push_back({0, t, 60, pitch, velocity});
+    });
+    if (!st) return st.error();
     std::stable_sort(out.begin(), out.end(), [](const Note& a, const Note& b) { return a.start < b.start; });
+    return out;
+}
+
+Result<std::vector<Note>> editDrumPerformance(const DrumSpec& s, const Context& ctx,
+                                              const std::vector<Note>& supplied, RandomStream& rng) {
+    using Key = std::pair<int, Tick>;
+    std::map<Key, std::size_t> target;
+    std::set<Key> ambiguous;
+    for (std::size_t i = 0; i < supplied.size(); ++i) {
+        const auto& n = supplied[i];
+        const auto pos = ctx.timeMap.tickToBar(n.start);
+        const auto step = ctx.timeMap.ticksPerBeat(pos.bar) / (ctx.compound(pos.bar) ? 2 : 4);
+        if (step < 1) return Result<std::vector<Note>>::fail("edit.grid","Invalid drum grid");
+        const Tick grid = ((pos.tickInBar + step / 2) / step) * step;
+        if (grid >= ctx.timeMap.ticksPerBar(pos.bar) || std::abs(pos.tickInBar - grid) > step / 8) continue;
+        const Key key{n.pitch, ctx.barTick(pos.bar) + grid};
+        if (!target.emplace(key, i).second) ambiguous.insert(key);
+    }
+    auto out = supplied;
+    const auto st = drumAccents(s, ctx, rng, [&](Tick t, int pitch, int velocity) {
+        const Key key{pitch, t};
+        auto match = target.find(key);
+        if (match != target.end() && !ambiguous.count(key)) out[match->second].velocity = velocity;
+    });
+    if (!st) return st.error();
     return out;
 }
 
@@ -203,6 +297,57 @@ std::vector<const ChordEvent*> chordsInBars(const Context& ctx, int startBar, in
 }
 }  // namespace
 
+// The same beat position chooses the gate and accent in both modes.
+// An unmatched input onset in Edit mode has no corresponding style rule.
+struct BassArticulation { Tick duration; int velocity; };
+static std::optional<BassArticulation> bassArticulation(const std::string& style, Tick t, Tick bar, Tick beat,
+                                                       bool compound, RandomStream& rng) {
+    const Tick eighth = compound ? beat : beat / 2;
+    if (compound) beat *= 3;
+    if (beat < 4 || eighth < 1) return std::nullopt;
+    if (style == "root_fifth") {
+        const Tick first = compound ? (bar / beat + 1) / 2 * beat : bar / 2;
+        if (t == 0) return BassArticulation{first - 20, 100};
+        if (t == first) return BassArticulation{(compound ? bar - first : bar / 2) - 20, 90};
+    } else if (style == "walking") {
+        if (t % beat == 0) return BassArticulation{beat - 10, t == 0 ? 100 : 85 + rng.range(-5, 5)};
+    } else if (style == "syncopated") {
+        if (compound) {
+            if (t % beat == 0) return BassArticulation{2 * eighth - 10, t == 0 ? 105 : 90};
+            if (t % beat == 2 * eighth) return BassArticulation{eighth - 10, 80};
+        } else {
+            const Tick step = beat / 4;
+            for (int k : {0, 3, 6, 10, 12, 14})
+                if (t == k * step) return BassArticulation{2 * step - 10, t == 0 ? 105 : 85};
+        }
+    } else if (t % eighth == 0) {
+        if (style == "pedal") return BassArticulation{eighth - 15, 85 + rng.range(-6, 6)};
+        if (style == "arpeggiated") return BassArticulation{eighth - 15, t == 0 ? 100 : 80};
+        if (style == "octave") return BassArticulation{eighth - 15, (t / eighth) % (compound ? 3 : 2) ? 80 : 100};
+    }
+    return std::nullopt;
+}
+
+Result<std::vector<Note>> editBassPerformance(const std::string& style, const Context& ctx,
+                                              const std::vector<Note>& supplied, RandomStream& rng) {
+    auto out = supplied;
+    for (auto& n : out) {
+        const auto p = ctx.timeMap.tickToBar(n.start);
+        const Tick beat = ctx.timeMap.ticksPerBeat(p.bar);
+        const Tick step = beat / (ctx.compound(p.bar) ? 2 : 4);
+        if (step < 1) return Result<std::vector<Note>>::fail("edit.grid", "Invalid bass grid");
+        const Tick snapped = (p.tickInBar + step / 2) / step * step;
+        const Tick length = ctx.timeMap.ticksPerBar(p.bar);
+        if (std::abs(snapped - p.tickInBar) > step / 8 || snapped >= length) continue;
+        auto slot = bassArticulation(style, snapped, length, beat, ctx.compound(p.bar), rng);
+        if (slot && slot->duration > 0) {
+            n.duration = std::min(n.duration, slot->duration);
+            n.velocity = slot->velocity;
+        }
+    }
+    return out;
+}
+
 Result<std::vector<Note>> generateBass(const BassSpec& s, const Context& ctx, RandomStream& rng) {
     auto styles = bassStyles();
     if (std::find(styles.begin(), styles.end(), s.style) == styles.end()) return Result<std::vector<Note>>::fail("gen.unknown_style", "unknown bass style '" + s.style + "'");
@@ -213,25 +358,35 @@ Result<std::vector<Note>> generateBass(const BassSpec& s, const Context& ctx, Ra
     synthetic.reserve(static_cast<std::size_t>(s.bars));
     auto chords = chordsInBars(ctx, s.startBar, s.bars, synthetic);
     std::size_t synthIdx = 0;
-    auto add = [&](Tick t, Tick d, int p, int v) {
+    auto add = [&](Tick t, int p, int barNumber) {
+        auto slot = bassArticulation(s.style, t - ctx.barTick(barNumber), ctx.timeMap.ticksPerBar(barNumber),
+                                     ctx.timeMap.ticksPerBeat(barNumber), ctx.compound(barNumber), rng);
+        if (!slot) return;
         if (!out.empty() && std::abs(p - out.back().pitch) > s.maxLeap) p = nearestPitchWithPc(out.back().pitch, p, s.low, s.high);
-        out.push_back({0, t, d, std::clamp(p, s.low, s.high), std::clamp(v, 1, 127)});
+        out.push_back({0, t, slot->duration, std::clamp(p, s.low, s.high), std::clamp(slot->velocity, 1, 127)});
     };
     for (int i = 0; i < s.bars; ++i) {
         int b = s.startBar + i;
         const ChordEvent* ch = chords[static_cast<std::size_t>(i)] ? chords[static_cast<std::size_t>(i)] : &synthetic[synthIdx++];
         Tick t0 = ctx.barTick(b), bar = ctx.timeMap.ticksPerBar(b), beat = ctx.timeMap.ticksPerBeat(b);
+        Tick eighth = beat / 2;
+        const bool compound = ctx.compound(b);
+        if (compound) {  // MG-1645: a beat is three eighths
+            eighth = beat;
+            beat *= 3;
+        }
         int beats = static_cast<int>(bar / beat);
         int root = nearestPitchWithPc(out.empty() ? prev : out.back().pitch, ch->root, s.low, s.high - (s.style == "octave" ? 12 : 0));
         if (root < 0) root = nearestPitchWithPc(prev, ch->root, s.low, s.high);
         int fifth = root + 7 <= s.high ? root + 7 : root - 5;
         const ChordEvent* next = (i + 1 < s.bars) ? (chords[static_cast<std::size_t>(i + 1)] ? chords[static_cast<std::size_t>(i + 1)] : nullptr) : nullptr;
         if (s.style == "root_fifth") {
-            add(t0, bar / 2 - 20, root, 100);
-            add(t0 + bar / 2, bar / 2 - 20, fifth, 90);
+            const Tick first = compound ? (beats + 1) / 2 * beat : bar / 2;
+            add(t0, root, b);
+            add(t0 + first, fifth, b);
         } else if (s.style == "walking") {
             int target = next ? nearestPitchWithPc(root, next->root, s.low, s.high) : root;
-            add(t0, beat - 10, root, 100);
+            add(t0, root, b);
             for (int k = 1; k < beats; ++k) {
                 int p;
                 if (k == beats - 1) p = target + (target > root ? -1 : 1);  // chromatic approach
@@ -239,29 +394,36 @@ Result<std::vector<Note>> generateBass(const BassSpec& s, const Context& ctx, Ra
                     int tone = ch->pitchClasses[static_cast<std::size_t>(k % ch->pitchClasses.size())];
                     p = nearestPitchWithPc(root + (target >= root ? 3 * k : -3 * k), tone, s.low, s.high);
                 }
-                add(t0 + k * beat, beat - 10, std::clamp(p, s.low, s.high), 85 + rng.range(-5, 5));
+                add(t0 + k * beat, std::clamp(p, s.low, s.high), b);
             }
         } else if (s.style == "pedal") {
             int tonic = nearestPitchWithPc(s.low + 6, ctx.key.tonic, s.low, s.high);
-            for (Tick t = t0; t < t0 + bar; t += beat / 2) add(t, beat / 2 - 15, tonic, 85 + rng.range(-6, 6));
+            for (Tick t = t0; t < t0 + bar; t += eighth) add(t, tonic, b);
+        } else if (s.style == "syncopated" && compound) {
+            for (int k = 0; k < beats; ++k) {  // on the beat and on its third eighth
+                const int high = root + 12 <= s.high ? root + 12 : fifth;
+                add(t0 + k * beat, k % 2 ? fifth : root, b);
+                add(t0 + k * beat + 2 * eighth, k % 2 ? high : root, b);
+            }
         } else if (s.style == "syncopated") {
             const int stepsOn[] = {0, 3, 6, 10, 12, 14};
             Tick st = beat / 4;
             for (int k : stepsOn) {
                 if (k * st >= bar) break;
                 int p = (k == 6 || k == 14) ? root + 12 <= s.high ? root + 12 : fifth : (k == 10 ? fifth : root);
-                add(t0 + k * st, st * 2 - 10, p, k == 0 ? 105 : 85);
+                add(t0 + k * st, p, b);
             }
         } else if (s.style == "arpeggiated") {
             int idx = 0;
-            for (Tick t = t0; t < t0 + bar; t += beat / 2, ++idx) {
+            for (Tick t = t0; t < t0 + bar; t += eighth, ++idx) {
                 int tone = ch->pitchClasses[static_cast<std::size_t>(idx % ch->pitchClasses.size())];
                 int p = idx == 0 ? root : nearestPitchWithPc(root + 4 * (idx % 3), tone, s.low, s.high);
-                add(t, beat / 2 - 15, p, idx == 0 ? 100 : 80);
+                add(t, p, b);
             }
         } else {  // octave
             int idx = 0;
-            for (Tick t = t0; t < t0 + bar; t += beat / 2, ++idx) add(t, beat / 2 - 15, idx % 2 ? root + 12 : root, idx % 2 ? 80 : 100);
+            const int group = compound ? 3 : 2;  // the low root on the first eighth of every beat
+            for (Tick t = t0; t < t0 + bar; t += eighth, ++idx) add(t, idx % group ? root + 12 : root, b);
         }
         prev = root;
     }
@@ -271,13 +433,53 @@ Result<std::vector<Note>> generateBass(const BassSpec& s, const Context& ctx, Ra
 // ---------------- MG-043 ----------------
 std::vector<std::string> arpPatterns() { return {"up", "down", "updown", "downup", "converge", "diverge", "random", "evolving"}; }
 
+static int arpSteps(const ArpSpec& s, const Context& ctx, int bar) {
+    const int n = s.notesPerBeat;
+    return ctx.compound(bar) && n > 1 && n % 3 != 0 ? (n + 1) / 2 * 3 : n;
+}
+
+static Tick arpStep(const ArpSpec& s, const Context& ctx, int bar) {
+    return ctx.beatTicks(bar) * (ctx.compound(bar) ? 3 : 1) / arpSteps(s, ctx, bar);
+}
+
+static Tick arpGate(Tick step, double gate) {
+    return std::max<Tick>(1, static_cast<Tick>(std::lround(double(step) * gate)));
+}
+
+static int arpPosition(const ArpSpec& s, std::string& pattern, int& lastBar, int bar,
+                       int idx, int n, RandomStream& rng) {
+    if (s.pattern == "evolving" && bar != lastBar) {
+        const char* choices[] = {"up", "down", "updown", "converge"};
+        pattern = choices[rng.below(4)];
+    }
+    lastBar = bar;
+    int pos = 0;
+    if (pattern == "up") pos = idx % n;
+    else if (pattern == "down") pos = n - 1 - idx % n;
+    else if (pattern == "updown" || pattern == "downup") {
+        int cyc = std::max(1, 2 * n - 2);
+        int k = idx % cyc;
+        pos = k < n ? k : cyc - k;
+        if (pattern == "downup") pos = n - 1 - pos;
+    } else if (pattern == "converge" || pattern == "diverge") {
+        std::vector<int> order;
+        for (int lo = 0, hi = n - 1; lo <= hi; ++lo, --hi) { order.push_back(lo); if (lo != hi) order.push_back(hi); }
+        if (pattern == "diverge") std::reverse(order.begin(), order.end());
+        pos = order[static_cast<std::size_t>(idx % n)];
+    } else {
+        pos = static_cast<int>(rng.below(static_cast<std::uint64_t>(n)));
+    }
+    return pos;
+}
+
 Result<std::vector<Note>> generateArpeggio(const ArpSpec& s, const Context& ctx, RandomStream& rng) {
     auto pats = arpPatterns();
     if (std::find(pats.begin(), pats.end(), s.pattern) == pats.end()) return Result<std::vector<Note>>::fail("gen.unknown_pattern", "unknown arpeggio pattern '" + s.pattern + "'");
     if (!(s.gate > 0.0 && s.gate <= 1.0) || s.notesPerBeat < 1 || s.octaves < 1) return Result<std::vector<Note>>::fail("gen.bad_spec", "gate must be in (0,1], notesPerBeat and octaves >= 1");
     std::vector<Note> out;
     Tick t0 = ctx.barTick(s.startBar), t1 = ctx.barTick(s.startBar + s.bars);
-    Tick step = ctx.beatTicks(s.startBar) / s.notesPerBeat;
+    const int notesPerBeat = arpSteps(s, ctx, s.startBar);
+    const Tick step = arpStep(s, ctx, s.startBar);
     std::string pattern = s.pattern;
     int idx = 0, lastBar = -1;
     for (Tick t = t0; t < t1; t += step, ++idx) {
@@ -291,29 +493,37 @@ Result<std::vector<Note>> generateArpeggio(const ArpSpec& s, const Context& ctx,
         std::sort(tones.begin(), tones.end());
         int n = static_cast<int>(tones.size());
         int bar = ctx.timeMap.tickToBar(t).bar;
-        if (s.pattern == "evolving" && bar != lastBar) {
-            const char* choices[] = {"up", "down", "updown", "converge"};
-            pattern = choices[rng.below(4)];
+        const int pos = arpPosition(s, pattern, lastBar, bar, idx, n, rng);
+        Tick dur = arpGate(step, s.gate);
+        out.push_back({0, t, std::min(dur, t1 - t), tones[static_cast<std::size_t>(pos)], idx % notesPerBeat == 0 ? 95 : 78});
+    }
+    return out;
+}
+
+// Follow the existing pattern through the sounding voices. At each attack the
+// pattern picks a voice to emphasize. No new voice, pitch or onset is produced.
+Result<std::vector<Note>> editArpPerformance(const ArpSpec& s, const Context& ctx,
+                                             const std::vector<Note>& supplied, RandomStream& rng) {
+    auto out = supplied;
+    std::map<Tick, std::vector<std::size_t>> groups;
+    for (std::size_t i = 0; i < supplied.size(); ++i) groups[supplied[i].start].push_back(i);
+    int idx = 0, lastBar = -1;
+    std::string pattern = s.pattern;
+    for (auto& [tick, voices] : groups) {
+        std::stable_sort(voices.begin(), voices.end(), [&](auto a, auto b) { return out[a].pitch < out[b].pitch; });
+        const int bar = ctx.timeMap.tickToBar(tick).bar;
+        const auto slot = arpStep(s, ctx, bar);
+        const int pos = arpPosition(s, pattern, lastBar, bar, idx++, static_cast<int>(voices.size()), rng);
+        if (voices.size() < 2) continue;
+        const int accentPitch = out[voices[static_cast<std::size_t>(pos)]].pitch;
+        for (auto i : voices) {
+            auto& note = out[i];
+            if (note.pitch == accentPitch) note.velocity = std::max(note.velocity, 95);
+            else {
+                note.velocity = std::min(note.velocity, 78);
+                note.duration = std::min(note.duration, arpGate(slot, s.gate));
+            }
         }
-        lastBar = bar;
-        int pos = 0;
-        if (pattern == "up") pos = idx % n;
-        else if (pattern == "down") pos = n - 1 - idx % n;
-        else if (pattern == "updown" || pattern == "downup") {
-            int cyc = std::max(1, 2 * n - 2);
-            int k = idx % cyc;
-            pos = k < n ? k : cyc - k;
-            if (pattern == "downup") pos = n - 1 - pos;
-        } else if (pattern == "converge" || pattern == "diverge") {
-            std::vector<int> order;
-            for (int lo = 0, hi = n - 1; lo <= hi; ++lo, --hi) { order.push_back(lo); if (lo != hi) order.push_back(hi); }
-            if (pattern == "diverge") std::reverse(order.begin(), order.end());
-            pos = order[static_cast<std::size_t>(idx % n)];
-        } else {
-            pos = static_cast<int>(rng.below(static_cast<std::uint64_t>(n)));
-        }
-        Tick dur = std::max<Tick>(1, static_cast<Tick>(std::lround(double(step) * s.gate)));
-        out.push_back({0, t, std::min(dur, t1 - t), tones[static_cast<std::size_t>(pos)], idx % s.notesPerBeat == 0 ? 95 : 78});
     }
     return out;
 }
@@ -338,6 +548,48 @@ std::vector<int> voicingInRange(const ChordEvent& ch, int low, int high) {
 }
 }  // namespace
 
+template<class Sink>
+static void chordArticulation(const CompSpec& s, Tick cs, Tick ce, Tick beat, bool compound,
+                              const std::vector<int>& v, RandomStream& rng, Sink emitEvent) {
+    const Tick eighth = compound ? beat : beat / 2, chordLength = compound ? 3 * beat : 2 * beat;
+    if (s.style == "block") {
+        for (Tick t = cs; t < ce; t += chordLength)
+            for (int p : v) emitEvent(t, chordLength - 30, p, 80 + rng.range(-5, 5));
+    } else if (s.style == "broken") {
+        int k = 0;
+        for (Tick t = cs; t < ce; t += eighth, ++k)
+            emitEvent(t, eighth - 10, v[static_cast<std::size_t>(compound ? k % 6 : k) % v.size()], 75);
+    } else if (s.style == "ostinato") {
+        const bool fig[8] = {true, false, true, true, false, true, false, true};
+        int top = v.back(), second = v.size() > 1 ? v[v.size() - 2] : v.back();
+        int k = 0;
+        for (Tick t = cs; t < ce; t += eighth, ++k) {
+            if (compound && k % 3 != 1) emitEvent(t, eighth - 20, k % 3 ? second : top, 78);
+            if (!compound && fig[k % 8]) emitEvent(t, eighth - 20, k % 2 ? second : top, 78);
+        }
+    } else if (s.style == "comping" && compound) {
+        // Three of the six eighths of two beats; every choice marks at least one of the two dotted beats.
+        static const int choices[4][3] = {{0, 2, 3}, {0, 3, 5}, {0, 2, 5}, {2, 3, 5}};
+        const auto& on = choices[rng.range(0, 3)];
+        int k = 0;
+        for (Tick t = cs; t < ce; t += eighth, ++k)
+            if (std::find(std::begin(on), std::end(on), k % 6) != std::end(on))
+                for (int p : v) emitEvent(t, eighth - 20, p, 72 + rng.range(-8, 8));
+    } else if (s.style == "comping") {
+        auto rhythm = euclidean(5, 16, rng.range(0, 3));
+        Tick st = beat / 4;
+        for (Tick t = cs; t < ce; t += st) {
+            std::size_t k = static_cast<std::size_t>(((t - cs) / st) % 16);
+            if (rhythm[k]) for (int p : v) emitEvent(t, st + st / 2, p, 72 + rng.range(-8, 8));
+        }
+    } else {  // alberti: low, high, mid, high (compound: low, high, mid)
+        std::vector<int> fig = {v.front(), v.back(), v[v.size() / 2], v.back()};
+        const int size = compound ? 3 : 4;
+        int k = 0;
+        for (Tick t = cs; t < ce; t += eighth, ++k) emitEvent(t, eighth - 10, fig[static_cast<std::size_t>(k % size)], k % size == 0 ? 82 : 70);
+    }
+}
+
 Result<std::vector<Note>> generateAccompaniment(const CompSpec& s, const Context& ctx, RandomStream& rng) {
     auto styles = compStyles();
     if (std::find(styles.begin(), styles.end(), s.style) == styles.end()) return Result<std::vector<Note>>::fail("gen.unknown_style", "unknown accompaniment style '" + s.style + "'");
@@ -354,36 +606,50 @@ Result<std::vector<Note>> generateAccompaniment(const CompSpec& s, const Context
         last = ch;
         Tick cs = std::max(ch->start, ctx.barTick(s.startBar)), ce = std::min(ch->start + ch->duration, ctx.barTick(s.startBar + s.bars));
         Tick beat = ctx.beatTicks(0);
+        const bool compound = ctx.compound(s.startBar + i);  // MG-1645: figures of three eighths
         auto v = voicingInRange(*ch, s.low, s.high);
         if (v.empty()) continue;
-        auto emit = [&](Tick t, Tick d, int p, int vel) {
+        auto emitNote = [&](Tick t, Tick d, int p, int vel) {
             if (t >= ce) return;
             out.push_back({0, t, std::max<Tick>(1, std::min(d, ce - t)), p, std::clamp(vel, 1, 127)});
         };
-        if (s.style == "block") {
-            for (Tick t = cs; t < ce; t += 2 * beat)
-                for (int p : v) emit(t, 2 * beat - 30, p, 80 + rng.range(-5, 5));
-        } else if (s.style == "broken") {
-            int k = 0;
-            for (Tick t = cs; t < ce; t += beat / 2, ++k) emit(t, beat / 2 - 10, v[static_cast<std::size_t>(k % v.size())], 75);
-        } else if (s.style == "ostinato") {
-            const bool fig[8] = {true, false, true, true, false, true, false, true};
-            int top = v.back(), second = v.size() > 1 ? v[v.size() - 2] : v.back();
-            int k = 0;
-            for (Tick t = cs; t < ce; t += beat / 2, ++k)
-                if (fig[k % 8]) emit(t, beat / 2 - 20, k % 2 ? second : top, 78);
-        } else if (s.style == "comping") {
-            auto rhythm = euclidean(5, 16, rng.range(0, 3));
-            Tick st = beat / 4;
-            for (Tick t = cs; t < ce; t += st) {
-                std::size_t k = static_cast<std::size_t>(((t - cs) / st) % 16);
-                if (rhythm[k]) for (int p : v) emit(t, st + st / 2, p, 72 + rng.range(-8, 8));
-            }
-        } else {  // alberti: low, high, mid, high
-            std::vector<int> fig = {v.front(), v.back(), v[v.size() / 2], v.back()};
-            int k = 0;
-            for (Tick t = cs; t < ce; t += beat / 2, ++k) emit(t, beat / 2 - 10, fig[static_cast<std::size_t>(k % 4)], k % 4 == 0 ? 82 : 70);
+        chordArticulation(s, cs, ce, beat, compound, v, rng, emitNote);
+    }
+    return out;
+}
+
+Result<std::vector<Note>> editChordPerformance(const CompSpec& s, const Context& ctx,
+                                               const std::vector<Note>& supplied, RandomStream& rng) {
+    // Never infer a replacement chord. Match the pattern's own accents against
+    // voices actually present in each bar, leaving unmatched events untouched.
+    std::map<int, std::vector<std::size_t>> bars;
+    for (std::size_t i = 0; i < supplied.size(); ++i) bars[ctx.timeMap.tickToBar(supplied[i].start).bar].push_back(i);
+    auto out = supplied;
+    for (const auto& [bar, indices] : bars) {
+        const auto begin = ctx.barTick(bar), end = ctx.barTick(bar + 1);
+        const Tick beat = ctx.beatTicks(bar);
+        if (beat < 4) return Result<std::vector<Note>>::fail("edit.grid", "Invalid chord grid");
+        std::vector<int> voices;
+        std::map<std::pair<Tick,int>,std::size_t> targets;
+        const Tick step = ctx.compound(bar) ? beat : beat / 4;
+        for (const auto i : indices) {
+            const auto& n = supplied[i];
+            voices.push_back(n.pitch);
+            const Tick nearest = begin + (n.start - begin + step / 2) / step * step;
+            if (nearest >= end || std::abs(n.start - nearest) > step / 8) continue;
+            auto [it, inserted] = targets.emplace(std::make_pair(nearest, n.pitch), i);
+            if (!inserted) it->second = supplied.size();
         }
+        std::stable_sort(voices.begin(), voices.end());
+        voices.erase(std::unique(voices.begin(), voices.end()), voices.end());
+        chordArticulation(s, begin, end, beat, ctx.compound(bar), voices, rng,
+            [&](Tick t, Tick gate, int pitch, int level) {
+                const auto it = targets.find({t,pitch});
+                if (it == targets.end() || it->second == supplied.size()) return;
+                auto& note = out[it->second];
+                note.duration = std::min(note.duration, std::max<Tick>(1,gate));
+                note.velocity = level;
+            });
     }
     return out;
 }

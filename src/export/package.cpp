@@ -19,7 +19,14 @@
 #include "midigenesis/core/file_names.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/export/fluidsynth.h"
+#include "midigenesis/generators/edit.h"
+#include "midigenesis/generators/pipeline.h"
 #include "midigenesis/midi/smf.h"
+#include "midigenesis/midi/song_marks.h"
+#include "midigenesis/theory/low_tuning.h"
+
+#include "bundle_recovery.h"
 
 namespace mg::platform::detail {
 unsigned long currentProcessId();  // the platform seam of MG-1025 (platform_windows.cpp / platform_posix.cpp)
@@ -85,7 +92,7 @@ Result<WavReport> renderWav(const Composition& c, const std::string& path, const
     auto bytes = audio::encodeWav16(buf.value());
     if (auto st = midi::writeFileAtomic(path, bytes); !st) return st.error();
     auto d = audio::describe(buf.value());
-    return WavReport{path, buf.value().sampleRate, buf.value().seconds(), d.peakDbfs, d.clippedSamples, b.name()};
+    return WavReport{path, buf.value().sampleRate, buf.value().seconds(), d.peakDbfs, d.clippedSamples, b.nameFor(c, opt)};
 }
 
 // ---------------- MG-101 ----------------
@@ -100,11 +107,10 @@ Result<Composition> makeVariation(const Composition& base, const Variation& v, s
     for (auto& x : c.tracks) if (x.role == v.role) { t = &x; break; }
     if (!t) return Result<Composition>::fail("variation.no_role", "composition has no " + roleName(v.role) + " track");
     if (t->locked) return Result<Composition>::fail("variation.locked", "track is locked");
-    gen::Context ctx;
-    ctx.timeMap = c.timeMap; ctx.key = c.key; ctx.chords = c.chords;
+    const gen::Context ctx = gen::contextFromComposition(c);
     int lo = 127, hi = 0;
     for (auto& n : t->notes) { lo = std::min(lo, n.pitch); hi = std::max(hi, n.pitch); }
-    const auto& inst = theory::defaultInstrumentFor(t->role);
+    const auto& inst = theory::roleRangeInSong(c, t->role, t->program);  // MG-3547
     if (lo > hi) { lo = inst.low; hi = inst.high; }
     std::vector<Note> fresh;
     for (auto& n : t->notes) if (n.locked) fresh.push_back(n);
@@ -114,7 +120,8 @@ Result<Composition> makeVariation(const Composition& base, const Variation& v, s
     if (secs.empty()) secs.push_back({"all", "all", 0, std::max(1, c.totalBars()), 0.5, 0.5, false});
     for (const auto& s : secs) {
         gen::StrategyInput in;
-        in.ctx = ctx; in.role = t->role; in.startBar = s.startBar; in.bars = s.bars;
+        in.ctx = ctx; in.ctx.key = edit::keyInBar(c, s.startBar);  // MG-1663
+        in.role = t->role; in.startBar = s.startBar; in.bars = s.bars;
         in.low = std::max(inst.low, lo - 3); in.high = std::min(inst.high, std::max(hi + 3, in.low + 12));
         auto notes = gen::GeneratorRegistry::builtin().run(v.strategy, in, root.substream("var" + std::to_string(idx++)));
         if (!notes) return notes.error();
@@ -227,6 +234,70 @@ std::string tempoDirection(double bpm, Tick offset) {
     if (offset != 0) d += "<offset sound=\"yes\">" + std::to_string(offset) + "</offset>";
     return d + "<sound tempo=\"" + std::to_string(t) + "\"/></direction>\n";
 }
+
+// ---------------- MG-2246 chord symbols ----------------
+struct ChordDegree { int value, alter; const char* type; };
+struct ChordKind { const char* quality; const char* kind; std::vector<ChordDegree> degrees; };
+
+// The chord qualities of the theory library as MusicXML 4.0 kinds. Degrees say what the kind leaves open: an added seventh
+// is the minor one, and the 11th and 13th chords of MusicXML hold notes that ours leave out.
+const std::vector<ChordKind>& chordKinds() {
+    static const std::vector<ChordKind> k = {
+        {"", "major", {}}, {"m", "minor", {}}, {"dim", "diminished", {}}, {"aug", "augmented", {}},
+        {"sus2", "suspended-second", {}}, {"sus4", "suspended-fourth", {}}, {"5", "power", {}},
+        {"6", "major-sixth", {}}, {"m6", "minor-sixth", {}}, {"6/9", "major-sixth", {{9, 0, "add"}}},
+        {"7", "dominant", {}}, {"maj7", "major-seventh", {}}, {"m7", "minor-seventh", {}},
+        {"m7b5", "half-diminished", {}}, {"dim7", "diminished-seventh", {}}, {"m(maj7)", "major-minor", {}},
+        {"aug7", "augmented-seventh", {}}, {"7sus4", "suspended-fourth", {{7, 0, "add"}}}, {"7b5", "dominant", {{5, -1, "alter"}}},
+        {"add9", "major", {{9, 0, "add"}}}, {"madd9", "minor", {{9, 0, "add"}}},
+        {"9", "dominant-ninth", {}}, {"maj9", "major-ninth", {}}, {"m9", "minor-ninth", {}},
+        {"11", "dominant-11th", {{3, 0, "subtract"}}}, {"m11", "minor-11th", {}},
+        {"13", "dominant-13th", {{11, 0, "subtract"}}}, {"maj13", "major-13th", {{11, 0, "subtract"}}}, {"m13", "minor-13th", {{11, 0, "subtract"}}},
+        {"7b9", "dominant", {{9, -1, "add"}}}, {"7#9", "dominant", {{9, 1, "add"}}}, {"7#11", "dominant", {{11, 1, "add"}}}};
+    return k;
+}
+
+// The note name at the start of `text` when it names `pitchClass`, else the key's usual spelling. `length` gets the number
+// of characters used, 0 when the text does not name it.
+Pitch chordNoteName(const std::string& text, int pitchClass, bool flats, std::size_t& length) {
+    length = 0;
+    std::size_t n = text.empty() ? 0 : 1;
+    if (n < text.size() && (text[n] == '#' || text[n] == 'b')) ++n;
+    const auto named = theory::pitchClassFromName(text.substr(0, n));
+    if (n == 0 || !named.ok() || named.value() != pc(pitchClass)) return spell(60 + pc(pitchClass), flats);
+    length = n;
+    const char letter = text[0] >= 'a' ? static_cast<char>(text[0] - 'a' + 'A') : text[0];
+    return {letter, n == 1 ? 0 : text[1] == '#' ? 1 : -1, 4};
+}
+
+std::string chordSymbolXml(const ChordEvent& chord, bool flats, Tick offset) {
+    const std::string& text = chord.symbol;
+    const auto parsed = theory::parseChordSymbol(text);
+    std::size_t used = 0;
+    const Pitch root = chordNoteName(text, chord.root, flats, used);
+    // The song's own text behind the root, without the bass note; a text that names another root is shown whole.
+    std::string suffix = text.substr(used);
+    const std::size_t slash = suffix.rfind('/');
+    const std::string bassText = parsed.ok() && parsed->bass >= 0 && slash != std::string::npos ? suffix.substr(slash + 1) : std::string();
+    if (!bassText.empty()) suffix.resize(slash);
+    const ChordKind* kind = nullptr;
+    if (parsed.ok())
+        for (const auto& k : chordKinds())
+            if (parsed->quality.symbol == k.quality) kind = &k;
+    const auto note = [](const char* what, const Pitch& p) {
+        std::string s = std::string("<") + what + "-step>" + p.step + "</" + what + "-step>";
+        if (p.alter) s += std::string("<") + what + "-alter>" + std::to_string(p.alter) + "</" + what + "-alter>";
+        return s;
+    };
+    std::string x = "<harmony><root>" + note("root", root) + "</root><kind text=\"" + xmlEscape(suffix) + "\">" + (kind ? kind->kind : "other") + "</kind>";
+    if (chord.bass >= 0 && pc(chord.bass) != pc(chord.root)) x += "<bass>" + note("bass", chordNoteName(bassText, chord.bass, flats, used)) + "</bass>";
+    if (kind)  // not printed a second time: the text holds them
+        for (const auto& d : kind->degrees)
+            x += "<degree print-object=\"no\"><degree-value>" + std::to_string(d.value) + "</degree-value><degree-alter>" + std::to_string(d.alter) +
+                 "</degree-alter><degree-type>" + d.type + "</degree-type></degree>";
+    if (offset != 0) x += "<offset>" + std::to_string(offset) + "</offset>";
+    return x + "</harmony>\n";
+}
 }  // namespace
 
 namespace {
@@ -282,7 +353,7 @@ const char* dynamicsLevel(int v) {
 }
 }  // namespace
 
-Result<MusicXmlReport> toMusicXml(const Composition& c, const AiProvenanceMark* aiProvenance) {
+Result<MusicXmlReport> toMusicXml(const Composition& c, const AiProvenanceMark* aiProvenance, const ScoreOptions& options) {
     MusicXmlReport rep;
     // MG-648: every category insert below also records its items (rep.drops) for the export report.
     auto drop = [&rep](std::string kind, std::string disposition, int track, std::string trackName, Tick tick, int pitch, std::string detail) {
@@ -349,6 +420,21 @@ Result<MusicXmlReport> toMusicXml(const Composition& c, const AiProvenanceMark* 
           << parts[i]->program + 1 << "</midi-program></midi-instrument></score-part>\n";
     }
     x << "</part-list>\n";
+    std::vector<const ChordEvent*> chords;  // MG-2246: written into one part, in song order at the same beat
+    if (options.chordSymbols) {
+        for (const auto& ch : c.chords) {
+            const bool late = ch.start >= endOfScore;
+            if (!late && ch.duration > 0 && !parts.empty()) { chords.push_back(&ch); continue; }
+            unsupported.insert("chord symbols after the last measure or without length not exported");
+            drop("chord_symbol", "dropped", -1, "", ch.start, -1, "chord symbol " + ch.symbol + " at tick " + std::to_string(ch.start) +
+                 (late ? " is after the last measure" : parts.empty() ? " has no part to stand above" : " has no length"));
+        }
+        std::stable_sort(chords.begin(), chords.end(), [](const ChordEvent* a, const ChordEvent* b) { return a->start < b->start; });
+    }
+    std::size_t ci = 0;  // next chord symbol to write
+    std::size_t chordPart = 0;  // the first part that is not drums; the first part of a song with drums only
+    while (chordPart < parts.size() && isDrumRole(parts[chordPart]->role)) ++chordPart;
+    if (chordPart == parts.size()) chordPart = 0;
     for (std::size_t pi = 0; pi < parts.size(); ++pi) {
         const Track& t = *parts[pi];
         const int tIdx = static_cast<int>(parts[pi] - c.tracks.data());
@@ -444,13 +530,14 @@ Result<MusicXmlReport> toMusicXml(const Composition& c, const AiProvenanceMark* 
             }
             if (b == 0 && pi == 0) x << "<direction placement=\"above\"><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>" << static_cast<int>(std::lround(c.timeMap.bpmAt(0)))
                                      << "</per-minute></metronome></direction-type><sound tempo=\"" << static_cast<int>(std::lround(c.timeMap.bpmAt(0))) << "\"/></direction>\n";
-            // Tempo changes falling before `until` are written at position `pos` (sounding offset when inside a note).
+            // Tempo changes and chord symbols falling before `until` are written at position `pos` (sounding offset when inside a note).
             auto flushTempi = [&](Tick pos, Tick until) {
-                if (pi != 0) return;
-                while (ti < laterTempi.size() && laterTempi[ti].tick < until) {
+                while (pi == 0 && ti < laterTempi.size() && laterTempi[ti].tick < until) {
                     x << tempoDirection(laterTempi[ti].bpm(), laterTempi[ti].tick - pos);
                     ++ti;
                 }
+                if (pi != chordPart) return;
+                for (; ci < chords.size() && chords[ci]->start < until; ++ci) x << chordSymbolXml(*chords[ci], flats, chords[ci]->start - pos);
             };
             Tick cursor = m0;
             auto emitRest = [&](Tick dur) {
@@ -639,11 +726,29 @@ Json requestJsonImpl(const gen::ComposeRequest& r) {
     if (r.key) { Json k = Json::object(); k["tonic"] = r.key->tonic; k["scale"] = r.key->scale; j["key"] = k; }
     j["meter"] = Json(JsonArray{Json(r.meterNumerator), Json(r.meterDenominator)});
     j["form"] = r.form;
+    if (r.totalBars) j["totalBars"] = *r.totalBars;  // MG-1395
     Json secs = Json::array();
     for (const auto& s : r.sections) { Json e = Json::object(); e["label"] = s.label; e["type"] = s.type; e["bars"] = s.bars; e["energy"] = s.energy; secs.push(e); }
     j["sections"] = secs;
     Json roles = Json::array(); for (auto ro : r.roles) roles.push(roleName(ro)); j["roles"] = roles;
     Json ov = Json::object(); for (auto& [ro, s] : r.strategyOverride) ov[roleName(ro)] = s; j["strategyOverride"] = ov;
+    // MG-1543/MG-1544 opt-in song switches: written only when on, so existing packages stay byte-identical; a package
+    // made with a switch rebuilds the same song.
+    if (r.reuseTheme) j["reuseTheme"] = true;
+    if (r.independentBass) j["independentBass"] = true;
+    if (r.guardPadBass) j["guardPadBass"] = true;
+    if (r.drumsFollowBass) j["drumsFollowBass"] = true;  // MG-2073: written only when on
+    if (r.compoundBeats) j["compoundBeats"] = true;      // MG-1645: written only when on
+    if (r.coordinatedKickBass) j["kickBass"] = true;      // MG-3496: written only when on
+    if (r.kickBassBudget > 0) j["kickBassBudget"] = static_cast<std::int64_t>(r.kickBassBudget);
+    // MG-1550/MG-1493: drum rules 2 (generate --drum-rules 2), written only when asked for.
+    if (auto d = r.roleParams.find(TrackRole::Drums); d != r.roleParams.end())
+        if (auto x = d->second.find("rules"); x != d->second.end() && x->second == 2.0) j["drumRules"] = 2;
+    if (!r.oneNoteRiff.empty()) {  // MG-1544: intended one-note parts, written only when named
+        Json riff = Json::array();
+        for (auto ro : r.oneNoteRiff) riff.push(roleName(ro));
+        j["oneNoteRiff"] = riff;
+    }
     return j;
 }
 gen::ComposeRequest requestFromImpl(const Json& j) {
@@ -653,9 +758,19 @@ gen::ComposeRequest requestFromImpl(const Json& j) {
     if (j.contains("key")) r.key = KeySignature{static_cast<int>(j["key"]["tonic"].asInt()), j["key"]["scale"].asString()};
     if (j["meter"].size() == 2) { r.meterNumerator = static_cast<int>(j["meter"].asArray()[0].asInt()); r.meterDenominator = static_cast<int>(j["meter"].asArray()[1].asInt()); }
     r.form = j["form"].asString();
+    if (j.contains("totalBars")) r.totalBars = static_cast<int>(j["totalBars"].asInt());
     for (const auto& s : j["sections"].asArray()) r.sections.push_back({s["label"].asString(), s["type"].asString(), static_cast<int>(s["bars"].asInt()), s["energy"].asDouble()});
     for (const auto& ro : j["roles"].asArray()) { auto x = roleFromName(ro.asString()); if (x) r.roles.push_back(x.value()); }
     for (const auto& [k, v] : j["strategyOverride"].asObject()) { auto x = roleFromName(k); if (x) r.strategyOverride[x.value()] = v.asString(); }
+    r.reuseTheme = j["reuseTheme"].asBool(false);            // MG-1543
+    r.independentBass = j["independentBass"].asBool(false);  // MG-1543
+    r.guardPadBass = j["guardPadBass"].asBool(false);        // MG-1544
+    r.drumsFollowBass = j["drumsFollowBass"].asBool(false);  // MG-2073
+    r.compoundBeats = j["compoundBeats"].asBool(false);      // MG-1645
+    r.coordinatedKickBass = j["kickBass"].asBool(false);      // MG-3496
+    r.kickBassBudget = static_cast<int>(std::clamp<std::int64_t>(j["kickBassBudget"].asInt(0), 0, 4096));
+    if (j["drumRules"].asInt(1) == 2) r.roleParams[TrackRole::Drums]["rules"] = 2.0;  // MG-1550/MG-1493
+    for (const auto& ro : j["oneNoteRiff"].asArray()) { auto x = roleFromName(ro.asString()); if (x) r.oneNoteRiff.push_back(x.value()); }
     return r;
 }
 }  // namespace
@@ -798,6 +913,12 @@ void printMidiExportReport(std::ostream& out, const std::string& target, const m
     for (const auto& l : lines) out << l << '\n';
 }
 
+namespace {
+bool byPlace(const ExportDrop& a, const ExportDrop& b) {
+    return std::tie(a.target, a.track, a.tick, a.pitch, a.kind, a.detail) < std::tie(b.target, b.track, b.tick, b.pitch, b.kind, b.detail);
+}
+}  // namespace
+
 ExportDropReport makeExportDropReport(const MusicXmlReport* score, const std::vector<std::pair<std::string, midi::SmfExportReport>>& midiFiles) {
     ExportDropReport r;
     for (const auto& [target, m] : midiFiles) {
@@ -814,10 +935,44 @@ ExportDropReport makeExportDropReport(const MusicXmlReport* score, const std::ve
         r.musicxmlStructureChecked = true;
         r.musicxmlStructureIssues = checkMusicXmlStructure(score->xml);
     }
-    std::sort(r.items.begin(), r.items.end(), [](const ExportDrop& a, const ExportDrop& b) {
-        return std::tie(a.target, a.track, a.tick, a.pitch, a.kind, a.detail) < std::tie(b.target, b.track, b.tick, b.pitch, b.kind, b.detail);
-    });
+    std::sort(r.items.begin(), r.items.end(), byPlace);
     return r;
+}
+
+std::vector<ScoreFinding> scoreNotation(const std::string& xml) {
+    auto read = readMusicXml(xml);
+    if (read) return std::move(read.value().notation);
+    if (read.error().code == "musicxml.no_notes") return {};  // a song without notes has no notation to check
+    return {{"not_checked", 0, "", 0, "the score could not be read back, so its notation was not checked: " + read.error().message}};
+}
+
+// ---------------- MG-1529 muted tracks ----------------
+namespace {
+bool hasMusic(const Track& t) { return !t.notes.empty() || !t.controls.empty(); }
+}  // namespace
+
+void reportMutedTracks(ExportDropReport& report, const Composition& song, const std::string& target) {
+    std::vector<int> numbers;  // of the tracks that were kept
+    std::vector<ExportDrop> muted;
+    for (std::size_t i = 0; i < song.tracks.size(); ++i) {
+        const Track& t = song.tracks[i];
+        if (!t.muted) numbers.push_back(static_cast<int>(i));
+        else if (hasMusic(t))
+            muted.push_back({target, "muted_track", "dropped", static_cast<int>(i), t.name.empty() ? roleName(t.role) : t.name, -1, -1,
+                             "muted track left out with its " + std::to_string(t.notes.size()) + " notes"});
+    }
+    for (auto& d : report.items)
+        if (d.track >= 0 && static_cast<std::size_t>(d.track) < numbers.size()) d.track = numbers[static_cast<std::size_t>(d.track)];
+    report.items.insert(report.items.end(), muted.begin(), muted.end());
+    std::stable_sort(report.items.begin(), report.items.end(), byPlace);
+}
+
+Result<Composition> withoutMutedTracks(const Composition& song) {
+    Composition heard = song;
+    heard.tracks.erase(std::remove_if(heard.tracks.begin(), heard.tracks.end(), [](const Track& t) { return t.muted; }), heard.tracks.end());
+    if (std::any_of(song.tracks.begin(), song.tracks.end(), hasMusic) && std::none_of(heard.tracks.begin(), heard.tracks.end(), hasMusic))
+        return Result<Composition>::fail("bundle.all_muted", "every track with music is muted, so nothing would be left to export");
+    return heard;
 }
 
 // ---------------- MG-103 ----------------
@@ -840,42 +995,50 @@ std::string helperToken() {
                   static_cast<unsigned long long>(std::chrono::steady_clock::now().time_since_epoch().count()), counter.fetch_add(1) + 1);
     return token;
 }
-
-// MG-1041 (FR-005): a ".." segment between separators or at either end of the requested name.
-bool hasDotDotSegment(const std::string& name) {
-    std::size_t start = 0;
-    while (true) {
-        const std::size_t sep = name.find_first_of("/\\", start);
-        if (name.substr(start, sep == std::string::npos ? std::string::npos : sep - start) == "..") return true;
-        if (sep == std::string::npos) return false;
-        start = sep + 1;
-    }
-}
 }  // namespace
 
 Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeRequest* request, const std::string& parentDir, const std::string& name, const BundleOptions& opt) {
-    using R = Result<BundleResult>;
-    if (hasDotDotSegment(name)) return R::fail("bundle.unsafe_name", "the bundle name '" + name + "' has a '..' segment (refused, nothing written)");
-    std::string safe = safeFileName(name);
-    fs::path parent = pathFromUtf8(parentDir);
+    const auto target = detail::bundleTarget(parentDir, name);
+    if (!target) return target.error();
+    // MG-1529: `heard` is what is listened to or read as notes; `c` stays the whole song.
+    std::optional<Composition> audible;
+    if (opt.excludeMuted) {
+        auto rest = withoutMutedTracks(c);
+        if (!rest) return rest.error();
+        audible = std::move(rest.value());
+    }
+    const Composition& heard = audible ? *audible : c;
+    const std::string& safe = target.value().safe;
+    const fs::path& parent = target.value().parent;
+    const fs::path& finalDir = target.value().folder;
     std::error_code ec;
-    if (!fs::is_directory(parent, ec)) return R::fail("bundle.no_parent", "parent directory does not exist");
-    fs::path finalDir = parent / pathFromUtf8(safe);
-    if (finalDir.parent_path() != parent || finalDir.filename() != pathFromUtf8(safe))
-        return R::fail("bundle.unsafe_name", "the bundle name '" + name + "' does not give a folder directly inside the parent");
-    const bool hadOld = fs::exists(finalDir, ec);
-    if (hadOld && !opt.replace) return R::fail("bundle.exists", "a bundle named '" + safe + "' already exists (pass replace to replace it)");
-    if (hadOld && !fs::is_directory(finalDir, ec)) return R::fail("bundle.exists", "'" + safe + "' exists and is not a bundle folder (never replaced)");
+    // MG-1041 amendment 001 (FR-009): an old bundle left aside by an interrupted replace goes back first.
+    BundleRecovery putBack;
+    {
+        auto earlier = recoverInterruptedBundle(parentDir, name, opt.swapWaitMs);
+        if (!earlier) return earlier.error();
+        putBack = std::move(earlier.value());
+    }
+    // Every error from here on also says that the old bundle was put back.
+    auto failed = [&putBack](Error e) {
+        if (putBack.restored) e.message += "; " + putBack.note;
+        return e;
+    };
+    // Amendment 002 (FR-015): only a bundle or an empty folder may be replaced; a folder with other content is never touched.
+    const ExistingBundle before = detail::existingBundle(finalDir);
+    if (before == ExistingBundle::Other) return failed(detail::notABundleError(target.value()));
+    if (before != ExistingBundle::None && !opt.replace)
+        return failed(Error{"bundle.exists", (before == ExistingBundle::Bundle ? "a bundle named '" : "an empty folder named '") + safe + "' already exists (pass replace to replace it)"});
     const std::string token = helperToken();
     fs::path staging = parent / pathFromUtf8(safe + ".partial-" + token);
-    if (fs::exists(staging, ec)) return R::fail("bundle.io", "the staging folder name is already taken");
+    if (fs::exists(staging, ec)) return failed(Error{"bundle.io", "the staging folder name is already taken"});
     bool stagingOk = fs::create_directory(staging, ec) && !ec;
     stagingOk = stagingOk && fs::create_directory(staging / "tracks", ec) && !ec;
     stagingOk = stagingOk && fs::create_directory(staging / "variations", ec) && !ec;
     if (!stagingOk) {
         std::error_code e2;
         if (fs::exists(staging, e2)) fs::remove_all(staging, e2);
-        return R::fail("bundle.io", "cannot create staging directory");
+        return failed(Error{"bundle.io", "cannot create staging directory"});
     }
     Json files = Json::object();
     std::vector<std::string> written;
@@ -892,27 +1055,37 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     };
     auto writeText = [&](const std::string& rel, const std::string& text) { return writeBytes(rel, std::vector<std::uint8_t>(text.begin(), text.end())); };
 // MG-1041 (FR-008): a failed file write is bundle.io (the cause stays in the message); this call's staging is removed.
-#define MG_TRY(expr) do { auto _st = (expr); if (!_st) { cleanup(); return R::fail("bundle.io", "[" + _st.error().code + "] " + _st.error().message); } } while (0)
+#define MG_TRY(expr) do { auto _st = (expr); if (!_st) { cleanup(); return failed(Error{"bundle.io", "[" + _st.error().code + "] " + _st.error().message}); } } while (0)
     midi::SmfExportReport midiReport;
     const AiProvenanceMark* mark = opt.aiProvenance ? &*opt.aiProvenance : nullptr;  // MG-1225 (opt-in)
     auto marked = [mark](midi::SmfFile f) {
         if (mark) addToSmf(*mark, f);
         return midi::writeSmf(f);
     };
-    MG_TRY(writeBytes("full_composition.mid", marked(midi::compositionToSmf(c, midi::SmfExportVersion::V3, &midiReport))));
+    midi::SmfFile full = midi::compositionToSmf(heard, midi::SmfExportVersion::V3, &midiReport);
+    if (opt.songMarks) midi::addSongMarks(heard, full);
+    MG_TRY(writeBytes("full_composition.mid", marked(full)));
+    std::vector<std::string> formatNotes;
+    if (opt.format0Midi) {
+        auto one = midi::joinTracks(full, c.timeMap);
+        if (!one) { cleanup(); return failed(one.error()); }
+        MG_TRY(writeBytes("full_composition_format0.mid", marked(std::move(one.value()))));
+        if (std::string mixed = channelConflictText(heard); !mixed.empty()) formatNotes.push_back("full_composition_format0.mid: " + mixed);  // MG-3546 amendment 001
+    }
     Json chords = Json::array();
     for (const auto& ch : c.chords) { Json e = Json::object(); e["start"] = static_cast<std::int64_t>(ch.start); e["duration"] = static_cast<std::int64_t>(ch.duration); e["symbol"] = ch.symbol; e["roman"] = ch.roman; chords.push(e); }
     Json chordDoc = Json::object(); chordDoc["key"] = theory::spellPitchClass(c.key.tonic, false) + " " + c.key.scale; chordDoc["ppq"] = c.timeMap.ppq(); chordDoc["chords"] = chords;
     MG_TRY(writeText("chord_progression.json", chordDoc.dump(1) + "\n"));
     MG_TRY(writeText("composition.json", toJson(c).dump(1) + "\n"));
     for (std::size_t i = 0; i < c.tracks.size(); ++i) {
-        char idx[8]; std::snprintf(idx, sizeof idx, "%02zu", i + 1);
+        if (opt.excludeMuted && c.tracks[i].muted) continue;  // the other files keep their numbers
+        char idx[24]; std::snprintf(idx, sizeof idx, "%02zu", i + 1);
         MG_TRY(writeBytes("tracks/" + std::string(idx) + "_" + safeFileName(c.tracks[i].name.empty() ? roleName(c.tracks[i].role) : c.tracks[i].name) + ".mid", trackFile(c, i, mark)));
     }
     std::vector<std::pair<std::string, midi::SmfExportReport>> midiReports{{"full_composition.mid", midiReport}};  // MG-648
     if (opt.includeVariations)
         for (const auto& v : defaultVariations()) {
-            auto var = makeVariation(c, v, opt.variationSeed);
+            auto var = makeVariation(heard, v, opt.variationSeed);
             if (!var) continue;  // role absent or locked: skipped (recorded below)
         {
             midi::SmfExportReport vr;
@@ -947,8 +1120,8 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     // structure check are written here and returned to the caller, never dropped silently.
     std::optional<MusicXmlReport> musicXml;
     if (opt.includeMusicXml) {
-        auto mx = toMusicXml(c, mark);
-        if (!mx) { cleanup(); return mx.error(); }
+        auto mx = toMusicXml(heard, mark, {opt.chordSymbols});
+        if (!mx) { cleanup(); return failed(mx.error()); }
         musicXml = std::move(mx).take();
         Json uns = Json::array(); for (auto& u : musicXml->unsupported) uns.push(u);
         q["musicxmlUnsupported"] = uns;
@@ -958,8 +1131,8 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     MG_TRY(writeText("quality_report.json", q.dump(1) + "\n"));
     Json audioInfo = Json::object();
     if (opt.renderAudio) {
-        auto buf = opt.audioBackend ? opt.audioBackend->render(c, opt.audio) : audio::render(c, opt.audio);
-        if (!buf) { cleanup(); return buf.error(); }
+        auto buf = opt.audioBackend ? opt.audioBackend->render(heard, opt.audio) : audio::render(heard, opt.audio);
+        if (!buf) { cleanup(); return failed(buf.error()); }
         MG_TRY(writeBytes("preview.wav", audio::encodeWav16(buf.value())));
         audioInfo["sampleRate"] = buf.value().sampleRate;
         audioInfo["seconds"] = buf.value().seconds();
@@ -968,19 +1141,21 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     if (musicXml) MG_TRY(writeText("score.musicxml", musicXml->xml));
     // MG-648 (R6-027): one export report sidecar listing every dropped, changed or fixed detail (never silent).
     ExportDropReport dropReport = makeExportDropReport(musicXml ? &*musicXml : nullptr, midiReports);
+    if (opt.excludeMuted) reportMutedTracks(dropReport, c, "full_composition.mid");
     {
         Json rj = dropReport.toJson();
         if (mark) rj["aiProvenance"] = mark->text();  // MG-1225: listed only when a mark was written
+        if (!opt.revision.isNull()) rj["revision"] = opt.revision;  // MG-1532
         MG_TRY(writeText("export_report.json", rj.dump(1) + "\n"));
     }
     // MG-669 (R6-008): opt-in near-literal screen report (the GUI export sets it).
     if (opt.originalityScreen) {
         auto screen = analysis::originalityScreenJson(c, opt.screenSources);
-        if (!screen) { cleanup(); return screen.error(); }
+        if (!screen) { cleanup(); return failed(screen.error()); }
         MG_TRY(writeText("originality_screen.json", screen.value().dump(1) + "\n"));
     }
     std::size_t notes = 0;
-    for (auto& t : c.tracks) notes += t.notes.size();
+    for (auto& t : heard.tracks) notes += t.notes.size();
     Json manifest = Json::object();
     manifest["schema"] = "midigenesis.bundle";
     manifest["midiExportVersion"] = midi::kSmfExportVersion;
@@ -989,6 +1164,7 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     manifest["tempoBpm"] = c.timeMap.bpmAt(0);
     manifest["noteCount"] = static_cast<std::int64_t>(notes);
     manifest["audio"] = audioInfo;
+    if (opt.excludeMuted) manifest["excludeMuted"] = true;
     manifest["files"] = files;
     // MG-1041 (FR-006, Clarifications answer 5): the repeat-export identity contract of this bundle.
     {
@@ -1006,31 +1182,65 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     std::string manText = manifest.dump(1) + "\n";
     {
         auto st = midi::writeFileAtomic(pathToUtf8(staging / "manifest.json"), std::vector<std::uint8_t>(manText.begin(), manText.end()));
-        if (!st) { cleanup(); return R::fail("bundle.io", "[" + st.error().code + "] " + st.error().message); }
+        if (!st) { cleanup(); return failed(Error{"bundle.io", "[" + st.error().code + "] " + st.error().message}); }
     }
 #undef MG_TRY
     // MG-1041 (FR-002, FR-003): the target is checked again (it may have appeared meanwhile); the previous bundle moves
     // to a folder of this call only after the new one is complete and is removed only after the new one is in place.
-    const bool oldNow = fs::exists(finalDir, ec);
-    if (oldNow && (!opt.replace || !fs::is_directory(finalDir, ec))) {
+    // Amendment 001 (FR-011): all of it under one lock, so no other export takes the gap between the moves for a stop.
+    platform::NamedProcessLock swapLock(detail::swapLockName(parent));
+    if (!detail::acquireWithin(swapLock, opt.swapWaitMs)) { cleanup(); return failed(detail::busyError(target.value())); }
+    {
+        auto earlier = detail::putBackPreviousBundle(target.value());  // another export may have stopped meanwhile
+        if (!earlier) { cleanup(); return failed(earlier.error()); }
+        if (earlier.value().restored) putBack = std::move(earlier.value());
+    }
+    auto swapStep = [&opt](const char* step) { if (opt.onSwapStep) opt.onSwapStep(step); };
+    const ExistingBundle now = detail::existingBundle(finalDir);
+    const bool oldNow = now != ExistingBundle::None;
+    if (now == ExistingBundle::Other) { cleanup(); return failed(detail::notABundleError(target.value())); }
+    if (oldNow && !opt.replace) {
         cleanup();
-        return R::fail("bundle.exists", "'" + safe + "' appeared during export (never replaced)");
+        return failed(Error{"bundle.exists", "'" + safe + "' appeared during export (never replaced)"});
     }
     fs::path old = parent / pathFromUtf8(safe + ".previous-" + token);
-    if (oldNow) { fs::rename(finalDir, old, ec); if (ec) { cleanup(); return R::fail("bundle.swap", "cannot move existing bundle aside; it was not changed"); } }
+    swapStep("before_moves");
+    if (oldNow) { fs::rename(finalDir, old, ec); if (ec) { cleanup(); return failed(Error{"bundle.swap", "cannot move existing bundle aside; it was not changed"}); } }
+    swapStep("between_moves");
     if (opt.failAfterSwap) ec = std::make_error_code(std::errc::io_error);
     else fs::rename(staging, finalDir, ec);
     if (ec) {
         bool restored = true;
-        if (oldNow) { std::error_code e3; fs::rename(old, finalDir, e3); restored = !e3; }
+        if (oldNow) { std::error_code e3; fs::rename(old, finalDir, e3); restored = !e3 || (fs::exists(finalDir, e3) && !fs::exists(old, e3)); }  // or an exporter outside the lock did it
         cleanup();
-        return R::fail("bundle.swap", oldNow ? (restored ? "cannot move new bundle into place; previous bundle restored"
+        return failed(Error{"bundle.swap", oldNow ? (restored ? "cannot move new bundle into place; previous bundle restored"
                                                          : "cannot move new bundle into place; previous bundle NOT restored, it is in " + pathToUtf8(old))
-                                             : "cannot move new bundle into place");
+                                             : "cannot move new bundle into place"});
     }
-    if (oldNow) fs::remove_all(old, ec);
+    swapStep("after_moves");
+    std::vector<std::string> aboutEarlier;
+    if (putBack.restored) aboutEarlier.push_back(detail::putBackNote(target.value(), putBack.unfinishedCopy, oldNow));
+    std::string notRemoved;  // FR-014: what is left of the replaced bundle, when another program holds a file of it
+    if (oldNow) {
+        std::error_code removeError, e4;
+        // FR-016: the folder may have been exchanged after the check above, so the moved one is checked before it is deleted.
+        const ExistingBundle moved = detail::existingBundle(old);
+        const bool asChecked = moved == ExistingBundle::EmptyFolder || (moved == ExistingBundle::Bundle && now == ExistingBundle::Bundle);
+        if (moved == ExistingBundle::EmptyFolder) fs::remove(old, removeError);  // fails when a file was put into it meanwhile
+        else if (asChecked) fs::remove_all(old, removeError);
+        if (!asChecked && moved != ExistingBundle::None) {
+            notRemoved = pathToUtf8(old.filename());
+            aboutEarlier.push_back("the folder that was replaced changed during the export and was kept; it is in '" + notRemoved + "'");
+        } else if (removeError || fs::exists(old, e4)) {
+            notRemoved = pathToUtf8(old.filename());
+            aboutEarlier.push_back("the replaced folder could not be fully removed; what is left is in '" + notRemoved + "'");
+        }
+    }
+    aboutEarlier.insert(aboutEarlier.end(), formatNotes.begin(), formatNotes.end());
+    if (std::string kept = detail::keptCopiesNote(target.value(), notRemoved); !kept.empty()) aboutEarlier.push_back(std::move(kept));
     written.push_back("manifest.json");
-    return BundleResult{pathToUtf8(finalDir), written, sha256Hex(manText), musicXml ? musicXml->unsupported : std::vector<std::string>{}, midiReport.describe(), std::move(dropReport)};
+    return BundleResult{pathToUtf8(finalDir), written, sha256Hex(manText), musicXml ? musicXml->unsupported : std::vector<std::string>{}, midiReport.describe(), std::move(dropReport), std::move(aboutEarlier),
+                        musicXml ? scoreNotation(musicXml->xml) : std::vector<ScoreFinding>{}};
 }
 
 }  // namespace mg::exporter

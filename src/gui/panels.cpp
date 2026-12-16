@@ -1,7 +1,9 @@
 #include "panels.h"
 #include "text_scale.h"
 
+#include "midigenesis/analysis/playing_report.h"
 #include "midigenesis/generators/genre_profiles.h"
+#include "midigenesis/generators/scoped_write.h"
 #include "midigenesis/qt/provider_profiles.h"
 #include "editors.h"
 #include "accessible_naming.h"
@@ -198,13 +200,21 @@ VariationBrowser::VariationBrowser(StudioDocument* doc, QWidget* parent) : QWidg
     table_->setHorizontalHeaderLabels({tr("Candidate"), tr("Score"), tr("Seed"), tr("Lineage")});
     auto* use = new QPushButton(tr("Use selected"), this);
     use->setAccessibleName(tr("Use selected candidate"));
-    connect(use, &QPushButton::clicked, this, [this] { if (table_->currentRow() >= 0) useCandidate(static_cast<std::size_t>(table_->currentRow())); });
+    connect(use, &QPushButton::clicked, this, [this] { if (table_->currentRow() >= 0) (void)useCandidate(static_cast<std::size_t>(table_->currentRow())); });
+    status_ = new QLabel(this);  // MG-3576: why a variant was not used
+    status_->setObjectName("variationStatus");
+    status_->setAccessibleName(tr("Variation status"));
+    status_->setTextFormat(Qt::PlainText);
+    status_->setWordWrap(true);
     auto* lay = new QVBoxLayout(this);
     lay->addWidget(table_);
     lay->addWidget(use);
+    lay->addWidget(status_);
 }
 void VariationBrowser::setCandidates(std::vector<evo::Candidate> c) {
     cands_ = std::move(c);
+    baseToken_ = doc_->revisionToken();  // MG-3576: the song version these variations belong to
+    status_->clear();
     table_->setRowCount(static_cast<int>(cands_.size()));
     for (int i = 0; i < table_->rowCount(); ++i) {
         const auto& k = cands_[static_cast<std::size_t>(i)];
@@ -223,9 +233,30 @@ std::vector<std::pair<std::string, double>> VariationBrowser::compare(std::size_
         if (!ma[i].unknown && !mb[i].unknown) out.push_back({ma[i].id, mb[i].value - ma[i].value});
     return out;
 }
-void VariationBrowser::useCandidate(std::size_t i) {
-    if (i >= cands_.size()) return;
-    doc_->setComposition(cands_[i].comp, tr("Use variant %1").arg(QString::fromStdString(cands_[i].id)));
+QString VariationBrowser::statusText() const { return status_->text(); }
+
+// MG-3576: only the notes of the parts the variant changed, as one approved change on the version the variations were
+// made from; a song edited since is never overwritten.
+Status VariationBrowser::useCandidate(std::size_t i) {
+    const auto refuse = [this](Status st) {
+        status_->setText(QString::fromStdString(st.error().message));
+        return st;
+    };
+    if (i >= cands_.size()) return refuse(Status::fail("variant.unknown", "there is no such variant; nothing was changed"));
+    const auto stale = [] {
+        return Status::fail("variant.stale", "the song changed after these variations were made; nothing was changed. Make variations again.");
+    };
+    if (doc_->revisionToken() != baseToken_) return refuse(stale());
+    auto p = edit::adoptVariant(doc_->comp(), baseToken_.toStdString(), cands_[i].comp);
+    if (!p) return refuse(p.error());
+    QString err;
+    if (!doc_->approve(p.value().result, baseToken_, tr("Use variant %1").arg(QString::fromStdString(cands_[i].id)), &err)) {
+        if (doc_->lastErrorCode() == QStringLiteral("ws.service.stale")) return refuse(stale());
+        return refuse(Status::fail(doc_->lastErrorCode().isEmpty() ? "variant.refused" : doc_->lastErrorCode().toStdString(),
+                                   err.toStdString() + "; nothing was changed"));
+    }
+    status_->setText(tr("Used variant %1: only the notes of the parts it changed were taken.").arg(QString::fromStdString(cands_[i].id)));
+    return okStatus();
 }
 
 // ---------------- MG-115 ----------------
@@ -242,6 +273,13 @@ QualityDashboard::QualityDashboard(StudioDocument* doc, QWidget* parent) : QWidg
     note->setWordWrap(true);
     lay->addWidget(note);
     lay->addWidget(table_);
+    playing_ = new QLabel(this);
+    playing_->setObjectName("qualityPlaying");
+    playing_->setAccessibleName(tr("How the parts are played"));
+    playing_->setTextFormat(Qt::PlainText);
+    playing_->setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
+    playing_->setWordWrap(true);
+    lay->addWidget(playing_);
     profile_ = analysis::weightProfileFor("progressive_trance").value();
     connect(doc_, &StudioDocument::changed, this, &QualityDashboard::refresh, Qt::QueuedConnection);
     refresh();
@@ -249,6 +287,7 @@ QualityDashboard::QualityDashboard(StudioDocument* doc, QWidget* parent) : QWidg
 void QualityDashboard::refresh() {
     auto p = doc_->comp().metadata.find("preset");
     if (p != doc_->comp().metadata.end()) { auto w = analysis::weightProfileFor(p->second); if (w) profile_ = w.value(); }
+    playing_->setText(QString::fromStdString(analysis::playingReportText(analysis::playingReport(doc_->comp()))));
     auto m = analysis::computeMetrics(doc_->comp());
     table_->setRowCount(static_cast<int>(m.size()));
     for (int i = 0; i < table_->rowCount(); ++i) {
@@ -263,6 +302,7 @@ void QualityDashboard::refresh() {
     }
     rank();
 }
+QString QualityDashboard::playingText() const { return playing_->text(); }
 int QualityDashboard::metricRows() const { return table_->rowCount(); }
 int QualityDashboard::unknownWarnings() const {
     int n = 0;

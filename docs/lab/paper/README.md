@@ -16,8 +16,8 @@ design of the later study. The set has 11 files, listed below. Registered and fr
 are read-only.
 
 The folder is in transition. The consolidation plan (section 6 of
-[../research-review-audit/rev06-16-internal-paper-plan.md](../research-review-audit/rev06-16-internal-paper-plan.md),
-with [../research-review-audit/consolidation-map-addendum.md](../research-review-audit/consolidation-map-addendum.md))
+`docs/lab/research-review-audit/rev06-16-internal-paper-plan.md` (research/paper, d00de4d27),
+with `docs/lab/research-review-audit/consolidation-map-addendum.md` (research/paper, d00de4d27))
 merges the older files into the 11 and then deletes them. Until that cut, the older files stay at their paths,
 because tests, scripts and frozen records read them by name. Do not move or rename any of them by hand.
 
@@ -97,6 +97,9 @@ hand. A C++ port in the feature backlog replaces both scripts; update this secti
 | `python -I tools/integrate.py` | the per-claim literature records `evidence/literature/C##.json` and their independent reviews `evidence/literature/review-*.json` | `evidence-register.json`, `claim-evidence-matrix.csv`, `bibliography.bib`, `search-log.jsonl`, `screening.csv`, `counterarguments.md`, `validation-report.md`, `assertionoutline.md`, `redteam-register.md`, `redteam-register.json` |
 | `python -I tools/build_sources.py --offline` | the same records, `novelty-matrix.md`, `bibliography.bib`, `evidence-register.json` | `sources.json`, `sources.csv`, `SOURCES.md` |
 
+These two commands work only on branch `research/paper`. The literature records aren't on main, so running them here
+would overwrite the generated files with nearly empty ones.
+
 Run `integrate.py` first. A link counts only if its independent reviewer verified it; unreviewed links never count.
 
 `--offline` forbids every network request. The script uses the resolution cache already stored in `sources.json`. It
@@ -115,7 +118,7 @@ Two working files will merge into this section later:
 
 - [../research-review-audit/x06-research-closeout-checklist.md](../research-review-audit/x06-research-closeout-checklist.md):
   the sign-off, counts and locators.
-- [../research-review-audit/doc-cut-decision-packet.md](../research-review-audit/doc-cut-decision-packet.md): the
+- `docs/lab/research-review-audit/doc-cut-decision-packet.md` (research/paper, d00de4d27): the
   owner's documentation-cut decisions and the history locator table (deleted path, last commit, where its content
   now lives).
 

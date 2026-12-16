@@ -5,6 +5,7 @@
 #include <set>
 
 #include "midigenesis/core/project.h"
+#include "midigenesis/core/text.h"
 #include "midigenesis/orchestration/approval_inbox.h"
 #include "midigenesis/orchestration/candidate_store.h"
 #include "midigenesis/orchestration/guided_mode.h"
@@ -93,9 +94,20 @@ IngestScope scopeFor(const ContextTarget& t, const std::string& role) {
     return IngestScope::bars(role, t.fromBar, t.toBar);
 }
 
-RegionInstruction instructionFor(const ContextActionRequest& r, const ContextTarget& t, const std::string& role) {
+// The instruction when the person wrote none (MG-3551): the action, the bars and the roles. Names come from the file and
+// are not part of it; the request carries them as data.
+std::string defaultInstruction(const Composition& song, const ContextActionRequest& r, const ContextTarget& t) {
+    std::vector<std::string> roles;
+    for (const auto& tr : song.tracks) {
+        const bool chosen = !tr.locked && std::find(t.tracks.begin(), t.tracks.end(), tr.name) != t.tracks.end();
+        if (chosen && std::find(roles.begin(), roles.end(), roleName(tr.role)) == roles.end()) roles.push_back(roleName(tr.role));
+    }
+    return contextActionLabel(r.action, r.target) + ": " + barsText(t.fromBar, t.toBar) + " (" + text::join(roles, ", ") + ")";
+}
+
+RegionInstruction instructionFor(const Composition& song, const ContextActionRequest& r, const ContextTarget& t, const std::string& role) {
     RegionInstruction in;
-    in.text = r.text.empty() ? contextActionLabel(r.action, r.target) + ": " + t.label : r.text;
+    in.text = r.text.empty() ? defaultInstruction(song, r, t) : r.text;
     if (in.text.size() > kMaxInstructionTextBytes) in.text.resize(kMaxInstructionTextBytes);
     in.fromBar = t.fromBar;
     in.toBar = t.toBar;
@@ -172,6 +184,12 @@ ContextSurface surfaceFromName(const std::string& n) {
 }
 
 }  // namespace
+
+Result<std::string> suggestedContextWords(const Composition& song, const ContextActionRequest& request) {
+    auto target = resolveContextTarget(song, request.context, request.target);
+    if (!target.ok()) return target.error();
+    return defaultInstruction(song, request, target.value());
+}
 
 std::string_view contextSurfaceName(ContextSurface s) {
     switch (s) {
@@ -287,7 +305,9 @@ Result<ContextTarget> resolveContextTarget(const Composition& song, const Editor
     if (t.tracks.empty())
         return fail("ctx.locked", "every track in the target is locked (" + joinNames(t.lockedTracks) + "); unlock one to use AI actions");
     if (t.toBar > kMaxInstructionBar) return fail("ctx.bars", "the target ends after bar " + std::to_string(kMaxInstructionBar));
-    t.label = joinNames(t.tracks) + ", " + (kind == ContextTargetKind::Track ? "whole song (" + barsText(t.fromBar, t.toBar) + ")" : barsText(t.fromBar, t.toBar));
+    std::vector<std::string> shown;  // one short line each, also when a file holds a tricky name (MG-3551)
+    for (const auto& name : t.tracks) shown.push_back(text::cutBetweenLetters(text::oneLine(name), 64));
+    t.label = joinNames(shown) + ", " + (kind == ContextTargetKind::Track ? "whole song (" + barsText(t.fromBar, t.toBar) + ")" : barsText(t.fromBar, t.toBar));
     if (kind == ContextTargetKind::Selection) t.label += " (" + std::to_string(t.notes.size()) + " selected notes)";
     return t;
 }
@@ -429,8 +449,8 @@ Result<ContextActionPreview> ContextActionService::preview(std::string_view bran
     const Composition& base = snap.value().envelope.score;
     auto target = resolveContextTarget(base, req.context, req.target);
     if (!target.ok()) return target.error();
-    if (req.action != ContextActionKind::Revise && target.value().tracks.size() > kMaxVariantTracks)
-        return fail("ctx.tracks", "regeneration works on at most 8 tracks at once; select fewer tracks");
+    if (req.action != ContextActionKind::Revise && variantChoices(base, target.value().tracks) > kMaxVariantTracks)
+        return fail("ctx.tracks", "regeneration works on at most 8 tracks or groups of tracks at once; select fewer, or group them");
     if (req.route == ContextRoute::Provider && !providerAvailable)
         return fail("ctx.provider_unavailable", "no provider is available; the offline engine can do this without a model");
 
@@ -442,7 +462,7 @@ Result<ContextActionPreview> ContextActionService::preview(std::string_view bran
     p.role = roleFor(base, req, p.target);
     p.engine = engineFor(req);
     p.routeText = routeTextFor(req);
-    const RegionInstruction instruction = instructionFor(req, p.target, p.role);
+    const RegionInstruction instruction = instructionFor(base, req, p.target, p.role);
     if (req.route == ContextRoute::Offline) {
         if (req.action == ContextActionKind::Revise) {
             ContextAlternative a;
@@ -515,7 +535,7 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
     auto snap = song_->snapshotAt(p.base.str());
     if (!snap.ok()) return snap.error();
     const Composition& base = snap.value().envelope.score;
-    const RegionInstruction instruction = instructionFor(req, p.target, p.role);
+    const RegionInstruction instruction = instructionFor(base, req, p.target, p.role);
 
     // 1. The person's request first (MG-453 record).
     auto saved = saveRegionInstruction(*song_, *ids_, branch, instruction, actor, now());
@@ -580,7 +600,8 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
     std::string code;
     std::string outcome = "stored";
     std::int64_t requests = 0;
-    std::optional<std::int64_t> tokens = 0;
+    std::int64_t tokens = 0;
+    bool tokensKnown = true;
     const IngestScope scope = scopeFor(p.target, p.role);
     auto keep = [&](const std::string& hash) {
         if (std::find(stored.begin(), stored.end(), hash) == stored.end()) stored.push_back(hash);
@@ -636,10 +657,11 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
         if (!reply.ok()) {
             outcome = "failed";
             code = reply.error().code;
-            tokens.reset();
+            tokensKnown = false;
         } else {
             requests = reply.value().requests;
-            tokens = reply.value().tokens;
+            tokensKnown = reply.value().tokens.has_value();
+            tokens = reply.value().tokens.value_or(0);
             for (const auto& rr : reply.value().roleResults) {
                 IngestResult r = ingestRoleResultJson(base, scope, rr);
                 if (r.outcome == IngestOutcome::Accepted && !instruction.notes.empty())
@@ -680,7 +702,7 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
     res["candidates"] = cands;
     res["code"] = Json(code);
     res["requests"] = Json(requests);
-    res["tokens"] = tokens ? Json(*tokens) : Json(nullptr);
+    res["tokens"] = tokensKnown ? Json(tokens) : Json(nullptr);
     if (auto s = append(kContextResultEvent, res); !s.ok()) return s.error();
     return load(actionId);
 }

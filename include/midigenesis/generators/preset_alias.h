@@ -6,8 +6,10 @@
 // earliest word wins; at the same start the phrase with more words wins. Every other matched preset is reported as
 // "also matched". When nothing matches, the fallback preset is used and the announcement says so (never silent).
 #include <cstddef>
+#include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace mg::gen {
@@ -35,5 +37,8 @@ std::string normalizePromptWords(std::string_view text);
 const std::vector<PresetAlias>& presetAliases();
 // Resolve the genre of a prompt.
 PresetResolution resolvePromptPreset(std::string_view prompt);
+// MG-1442: the genre profiles whose id, name or prompt word contains `text` ("Lo-Fi", "lofi" and "lo fi" are the same
+// text; empty = every profile) and whose metre is `meter` (as written: 6/8 is not 3/4), in the order of the full list.
+std::vector<std::string> findPresetIds(std::string_view text, std::optional<std::pair<int, int>> meter);
 
 }  // namespace mg::gen

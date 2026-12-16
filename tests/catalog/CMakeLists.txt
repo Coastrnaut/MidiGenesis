@@ -39,6 +39,9 @@ add_test(NAME catalog.semantic_diversity COMMAND mg_core_tests catalog_tool dive
 set_tests_properties(catalog.semantic_diversity PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "strategies, 0 violations, report fresh")
 add_test(NAME catalog.semantic_diversity_negative COMMAND mg_core_tests catalog_tool diversity-selftest)
 set_tests_properties(catalog.semantic_diversity_negative PROPERTIES PASS_REGULAR_EXPRESSION "diversity selftest: all [0-9]+ defects detected")
+# MG-2142: pairs of strategies closer than 0.40 are listed for review (planted distances, no strategy is run).
+add_test(NAME backlog.cap_0514.ac03_close_pairs_listed_for_review COMMAND mg_core_tests catalog_tool review-selftest)
+set_tests_properties(backlog.cap_0514.ac03_close_pairs_listed_for_review PROPERTIES TIMEOUT 60 PASS_REGULAR_EXPRESSION "review selftest: OK")
 # MG-255: generator discovery lab. Every committed research cycle in tests/fixtures/lab/cycles is rerun from its brief and must
 # reproduce report.json/report.md exactly, promotions must match tests/fixtures/lab/promoted.json and reproduce, >= 5 cycles
 # successful; negative self-test with an independent objective/Pareto oracle. Qt-free, every preset.
@@ -55,7 +58,7 @@ set_tests_properties(catalog.discovery_lab_negative PROPERTIES TIMEOUT 600 PASS_
 add_test(NAME catalog.engine_limits COMMAND mg_core_tests catalog_tool limits-check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(catalog.engine_limits PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "engine_limits: [0-9]+ engines, report fresh")
 add_test(NAME catalog.cli_reachability COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
-    "-DFIXTURES=${PROJECT_SOURCE_DIR}/docs/catalog/fixtures.json" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/catalog_reachability.cmake")
+    "-DFIXTURES=${PROJECT_SOURCE_DIR}/tests/catalog/fixtures.json" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/catalog_reachability.cmake")
 set_tests_properties(catalog.cli_reachability PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "catalog_reachability: [0-9]+ ids ok")
 
 # MG-257 metric registry tool + Qt-free frozen-baseline regression (runs in every preset, incl. core-only).

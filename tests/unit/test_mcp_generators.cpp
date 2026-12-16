@@ -16,6 +16,7 @@
 #include "../support/mcp_test_support.h"
 #include "../support/mcp_workspace_fixture.h"
 #include "midigenesis/generators/math.h"
+#include "midigenesis/generators/song.h"
 #include "midigenesis/mcp/music_tools.h"
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mgl/transaction.h"
@@ -101,7 +102,172 @@ private slots:
     void applyRefusals();
     void boundedResults();
     void failuresAreTyped();
+    void followChordsSwitch();
+    void describeSeedNote();
+    void shapeNotesWithControls();
+    void padBassGuardOptIn();
+    void describeControlAndChordResponse();
 };
+
+// MG-1539: generator.run follow_chords runs a lead engine in chord-following mode: same timing and note count as the
+// plain run, provenance says so; a non-lead engine is refused; without the switch the result is unchanged.
+// Written and compiled, not run (owner direction 2026-12-12).
+void TestMcpGenerators::followChordsSwitch() {
+    mgtest::McpWorkspaceFixture f({{"a.mgl", mgtest::kSmallPlan}});
+    auto call = [&](const char* strategy, bool follow) {
+        Json a = args({{"strategy", Json(strategy)}, {"seed", Json(3)}, {"bars", Json(4)},
+                       {"chords", Json(JsonArray{Json("Dm"), Json("Bb"), Json("F"), Json("C")})}});
+        if (follow) a["follow_chords"] = Json(true);
+        return f.call("generator.run", a);
+    };
+    auto plain = call("contour_arch", false);
+    auto follow = call("contour_arch", true);
+    QVERIFY2(!plain.isError && !follow.isError, follow.text.c_str());
+    QVERIFY(!plain.structured["provenance"].contains("follow_chords"));
+    QVERIFY(follow.structured["provenance"]["follow_chords"].asBool());
+    const auto& a = plain.structured["notes"].asArray();
+    const auto& b = follow.structured["notes"].asArray();
+    QCOMPARE(a.size(), b.size());
+    for (std::size_t i = 0; i < a.size(); ++i) {
+        QCOMPARE(a[i]["start"].asInt(), b[i]["start"].asInt());
+        QCOMPARE(a[i]["duration"].asInt(), b[i]["duration"].asInt());
+    }
+    auto bass = call("bass_octave", true);
+    QVERIFY(bass.isError);
+    QVERIFY2(bass.text.find("mcp.generator.not_lead_engine") != std::string::npos, bass.text.c_str());
+}
+
+// MG-1543: generator.describe gives a seed note when the seed does not matter (catalan_contour is declared
+// seed-independent) and none when it does (contour_arch). Written and compiled, not run.
+void TestMcpGenerators::describeSeedNote() {
+    mgtest::McpWorkspaceFixture f({});
+    auto independent = f.call("generator.describe", args({{"strategy", Json("catalan_contour")}}));
+    QVERIFY2(!independent.isError, independent.text.c_str());
+    QVERIFY(independent.structured["seed_note"].asString().rfind("seed-independent", 0) == 0);
+    auto open = f.call("generator.describe", args({{"strategy", Json("contour_arch")}}));
+    QVERIFY2(!open.isError, open.text.c_str());
+    QVERIFY(!open.structured.contains("seed_note"));
+}
+
+// MG-1536: generator.run with shape_notes shapes given notes with an ex_* strategy (pitches and count kept); with
+// controls it also returns a tempo map and controller changes; other strategies and controls without notes are
+// refused. Written and compiled, not run.
+void TestMcpGenerators::shapeNotesWithControls() {
+    mgtest::McpWorkspaceFixture f({});
+    JsonArray given;
+    const int pitches[8] = {60, 62, 64, 65, 67, 65, 64, 62};
+    for (int i = 0; i < 8; ++i) {
+        Json n = Json::object();
+        n["start"] = Json(static_cast<std::int64_t>(i * 480));
+        n["duration"] = Json(static_cast<std::int64_t>(480));
+        n["pitch"] = Json(static_cast<std::int64_t>(pitches[i]));
+        n["velocity"] = Json(static_cast<std::int64_t>(80));
+        given.push_back(std::move(n));
+    }
+    Json controls = Json::object();
+    controls["tempo_map"] = Json(true);
+    controls["pedal"] = Json(true);
+    controls["expression"] = Json(true);
+    auto r = f.call("generator.run", args({{"strategy", Json("ex_cadence_ritardando")}, {"seed", Json(static_cast<std::int64_t>(4))},
+                                           {"bars", Json(static_cast<std::int64_t>(2))}, {"shape_notes", Json(given)}, {"controls", controls}}));
+    QVERIFY2(!r.isError, r.text.c_str());
+    const auto& notes = r.structured["notes"].asArray();
+    QCOMPARE(notes.size(), std::size_t(8));
+    for (std::size_t i = 0; i < 8; ++i) QCOMPARE(notes[i]["pitch"].asInt(), static_cast<std::int64_t>(pitches[i]));
+    QVERIFY(!r.structured["tempo_map"].asArray().empty());
+    QVERIFY(!r.structured["control_changes"].asArray().empty());
+    QCOMPARE(r.structured["provenance"]["shaped_notes"].asInt(), static_cast<std::int64_t>(8));
+
+    auto plain = f.call("generator.run", args({{"strategy", Json("ex_cadence_ritardando")}, {"seed", Json(static_cast<std::int64_t>(4))},
+                                               {"bars", Json(static_cast<std::int64_t>(2))}, {"shape_notes", Json(given)}}));
+    QVERIFY2(!plain.isError, plain.text.c_str());
+    QVERIFY(!plain.structured.contains("tempo_map") && !plain.structured.contains("control_changes"));
+
+    auto other = f.call("generator.run", args({{"strategy", Json("cnf_fugal_exposition")}, {"seed", Json(static_cast<std::int64_t>(4))},
+                                               {"shape_notes", Json(given)}}));
+    QVERIFY(other.isError && other.text.find("mcp.generator.not_expression_strategy") != std::string::npos);
+    auto noNotes = f.call("generator.run", args({{"strategy", Json("ex_cadence_ritardando")}, {"seed", Json(static_cast<std::int64_t>(4))},
+                                                 {"controls", controls}}));
+    QVERIFY(noNotes.isError && noNotes.text.find("mcp.generator.controls_need_notes") != std::string::npos);
+}
+
+// MG-1545: generator.describe with control gives the control-response report (the default setting first, one entry
+// per probed value, measured and undeclared effects); with chord_response it gives the chord-tone shares. Nothing is
+// added without them; an unknown parameter is refused. Written and compiled, not run.
+void TestMcpGenerators::describeControlAndChordResponse() {
+    mgtest::McpWorkspaceFixture f({});
+    auto plain = f.call("generator.describe", args({{"strategy", Json("contour_arch")}}));
+    QVERIFY2(!plain.isError, plain.text.c_str());
+    QVERIFY(!plain.structured.contains("control_response") && !plain.structured.contains("chord_response"));
+    QVERIFY(!plain.structured["params"].asArray().empty());
+    const std::string param = plain.structured["params"].asArray()[0]["name"].asString();
+    auto ctl = f.call("generator.describe", args({{"strategy", Json("contour_arch")}, {"control", Json(param)}}));
+    QVERIFY2(!ctl.isError, ctl.text.c_str());
+    const Json& cr = ctl.structured["control_response"];
+    QCOMPARE(cr["engine"].asString(), std::string("contour_arch"));
+    QCOMPARE(cr["param"].asString(), param);
+    QVERIFY(cr["settings"].size() >= 1);
+    QCOMPARE(cr["settings"].asArray()[0]["value"].asDouble(), cr["default"].asDouble());
+    QCOMPARE(cr["undeclared_effects"].dump(), cr["measured_effects"].dump());  // nothing declared: every effect is undeclared
+    auto chord = f.call("generator.describe", args({{"strategy", Json("contour_arch")}, {"chord_response", Json(true)}}));
+    QVERIFY2(!chord.isError, chord.text.c_str());
+    const Json& ch = chord.structured["chord_response"];
+    QCOMPARE(ch["shift"].asInt(), static_cast<std::int64_t>(2));
+    QVERIFY(ch["share_a"].asDouble() >= 0.0 && ch["share_a"].asDouble() <= 1.0);
+    auto bad = f.call("generator.describe", args({{"strategy", Json("contour_arch")}, {"control", Json("no_such_param")}}));
+    QVERIFY(bad.isError && bad.text.find("control.unknown_param") != std::string::npos);
+}
+
+// MG-1544 AC-2 (lead 2026-12-12 21:23: off by default): without guard_pad_bass a run is the same as with false and
+// lists no repair; with it, every non-sustained bass engine (role Bass) and pad engine (role Pad, judged by its whole
+// chord) returns a line with no finding, and pad_bass_repairs is present exactly when the notes changed; a sustained
+// engine (ambient_texture, drone_fifths) and one_note_riff give the unguarded notes. Written and compiled, not run.
+void TestMcpGenerators::padBassGuardOptIn() {
+    mgtest::McpWorkspaceFixture f({});
+    int checked = 0;
+    for (const auto& s : gen::GeneratorRegistry::builtin().list())
+        for (TrackRole role : {TrackRole::Bass, TrackRole::Pad}) {
+            if (std::find(s.roles.begin(), s.roles.end(), role) == s.roles.end()) continue;
+            const std::string roleName = role == TrackRole::Bass ? "bass" : "pad";
+            Json a = args({{"strategy", Json(s.id)}, {"seed", Json(3)}, {"role", Json(roleName)}, {"bars", Json(8)}});
+            auto plain = f.call("generator.run", a);
+            if (plain.isError) continue;  // engines that refuse this context are covered elsewhere
+            Json offArgs = a;
+            offArgs["guard_pad_bass"] = Json(false);
+            auto off = f.call("generator.run", offArgs);
+            QVERIFY2(!off.isError, off.text.c_str());
+            QCOMPARE(plain.structured["notes"].dump(), off.structured["notes"].dump());  // off by default
+            QVERIFY(!plain.structured.contains("pad_bass_repairs"));
+            Json onArgs = a;
+            onArgs["guard_pad_bass"] = Json(true);
+            auto on = f.call("generator.run", onArgs);
+            QVERIFY2(!on.isError, on.text.c_str());
+            const bool changed = on.structured["notes"].dump() != off.structured["notes"].dump();
+            QCOMPARE(on.structured.contains("pad_bass_repairs"), changed);
+            if (s.sustained) {
+                QVERIFY2(!changed, s.id.c_str());
+            } else {
+                std::vector<Note> notes;
+                for (const auto& n : on.structured["notes"].asArray()) {
+                    Note x;
+                    x.start = n["start"].asInt();
+                    x.duration = n["duration"].asInt();
+                    x.pitch = static_cast<int>(n["pitch"].asInt());
+                    notes.push_back(x);
+                }
+                const TimeMap tm(480);  // generator.run's default context: 4/4, PPQ 480, bar 1
+                QVERIFY2(gen::padBassFindings(notes, tm, 0, 8, role == TrackRole::Pad).empty(), s.id.c_str());
+            }
+            Json riffArgs = onArgs;
+            riffArgs["one_note_riff"] = Json(true);
+            auto riff = f.call("generator.run", riffArgs);
+            QVERIFY2(!riff.isError, riff.text.c_str());
+            QCOMPARE(riff.structured["notes"].dump(), off.structured["notes"].dump());
+            ++checked;
+        }
+    QVERIFY(checked > 0);
+    QVERIFY(gen::GeneratorRegistry::builtin().info("ambient_texture").value().sustained);
+}
 
 void TestMcpGenerators::failuresAreTyped() {
     mgtest::McpWorkspaceFixture f({{"a.mgl", mgtest::kSmallPlan}});

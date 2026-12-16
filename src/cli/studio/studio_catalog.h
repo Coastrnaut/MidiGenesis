@@ -3,6 +3,7 @@
 // (Registry rows and their CatalogInfo), so a command a later feature registers appears without a catalog edit.
 // `studio --help --json` prints it inside the mg.studio.cli/1 envelope (command "help"); tests/resources/generated/reference/cli/command-catalog.md is
 // generated from catalogMarkdown(). Qt-free, network-free.
+#include <map>
 #include <string>
 #include <vector>
 
@@ -31,10 +32,19 @@ std::vector<std::string> catalogDefects(const Registry& registry);
 std::vector<std::string> entryProblems(const CommandRow& row);
 // Host-independent page text of tests/resources/generated/reference/cli/command-catalog.md.
 std::string catalogMarkdown(const Registry& registry);
-// The evidence pack's studio CLI reference (docs/lab/engineering/rounds/round6/evidence-release/cli.md, MG-916):
-// evidence.py render_cli_reference over a host's catalog and the sorted field names of its --help --json envelope.
-std::string cliReferenceMarkdown(const Json& catalog, const std::vector<std::string>& envelopeFields);
+// The studio CLI reference (MG-916) over a host's catalog and the sorted field names of its --help --json envelope.
+// live: the current list, tests/resources/generated/reference/cli/cli-reference.md (cmake/regen_generated.cmake).
+// Otherwise evidence.py render_cli_reference byte for byte, the text of evidence-release/cli.md (restored at
+// 6486ee3b9), which regen_generated and goldens_update no longer write.
+std::string cliReferenceMarkdown(const Json& catalog, const std::vector<std::string>& envelopeFields, bool live = false);
 // Validates params against the row's parameter schema (no schema: ok). Failure: studio.usage.params naming the pointer.
 Status validateParams(const CommandRow& row, const Json& params);
+// MG-3548: no option is dropped. `options` holds every option of the command line with all of its values. A parameter of the
+// row's schema that is not in `params` yet is added with the schema's type. Any option that neither the program nor the row
+// knows is refused, so is an option whose parameter --params gives another value, and so is a command option beside a request file (`request`). Failure: studio.usage.params naming the
+// option and the nearest known one. A row without a usable schema is not checked.
+Status takeOptions(const CommandRow& row, const std::map<std::string, std::vector<std::string>>& options, bool request, Json& params);
+// The yes/no parameters of the row as option names.
+std::vector<std::string> yesNoOptions(const CommandRow& row);
 
 }  // namespace mg::studio

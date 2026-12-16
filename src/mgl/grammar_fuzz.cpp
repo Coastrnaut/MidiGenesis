@@ -337,12 +337,13 @@ private:
             if (kw == "CC" || kw == "=") return intText(rng_.range(0, 127));
             if (kw == "BEND") return intText(rng_.range(-512, 512));
             if (kw == "TRANSPOSE") return intText(pick<long long>({-7, -5, -2, 2, 5, 7}));
+            if (kw == "DRUM_MAP") return intText(pick<long long>({36, 38, 42, 46}));
             if (kw == "FRAGMENT") return intText(rng_.range(1, 2));
             return intText(rng_.range(1, 4));
         }
         if (cls == "Decimal") return kw == "TEMPO" ? pick<std::string>({"88.5", "101.5"}) : kw == "=" ? pick<std::string>({"0.5", "0.25"}) : pick<std::string>({"0.2", "0.4", "0.6", "0.8"});
         if (cls == "Fraction") {
-            if (prod == "meter") return pick<std::string>({"4/4", "3/4", "6/8", "7/8"});
+            if (prod == "meter" || kw == "METER") return pick<std::string>({"4/4", "3/4", "6/8", "7/8"});
             if (prod == "beat") return pick<std::string>({"3/2", "5/2"});
             if (prod == "ratio") return pick<std::string>({"3/2", "1/2"});
             return pick<std::string>({"1/4", "1/8", "1/2", "1/16", "1/8."});
@@ -359,6 +360,8 @@ private:
         if (prod == "repeat_count") return pick<std::string>({"x2", "x3", "x4"});
         if (prod == "tonic_mode") return pick<std::string>({"C_MAJOR", "A_MINOR", "D_DORIAN", "G_MAJOR"});
         if (prod == "pitch") return pick<std::string>({"C4", "D4", "E4", "G4", "A4", "C5", "E5", "G3", "A3", "C3"});
+        if (prod == "word" && kw == "GENRE") return pick<std::string>({"pop", "jazz", "house"});
+        if (prod == "word" && kw == "SCALE") return pick<std::string>({"BLUES", "DORIAN", "MAJOR_PENTATONIC"});
         if (prod == "word") return pick<std::string>({"VERSE", "CHORUS", "INTRO", "OUTRO", "BASS", "PIANO", "LEAD", "PAD"});
         if (prod == "param") return pick<std::string>({"density", "length", "rate", "octave_jump"});
         if (prod == "follow") return "main";
@@ -402,7 +405,7 @@ private:
             case Node::Kind::Term: {
                 if (n.quote) {
                     const bool word = isWord(n.text);
-                    if (n.quote == '"' && word) {
+                    if (word) {  // a contextual word such as GENRE may have a limit too
                         auto lim = p.limits.find(n.text);
                         if (lim != p.limits.end() && (lim->second == "once" || lim->second == "once_per_document")) {
                             auto& scope = scopes_[ownerScope];
@@ -455,7 +458,10 @@ private:
                     if (b >= n.kids.size()) continue;
                     const Mark m = mark();
                     alts_.push_back(n.altIds[b]);
-                    if (expandNode(n.kids[b], p, depth, required, ownerScope, false)) return true;
+                    // An alternative that is one production (theme_item -> theme_meter) counts its limits in the same block.
+                    const Node& kid = n.kids[b];
+                    const bool production = kid.kind == Node::Kind::Term && !kid.quote && !tokenClasses().count(kid.text);
+                    if (production ? expandProd(kid.text, depth + 1, required, ownerScope) : expandNode(kid, p, depth, required, ownerScope, false)) return true;
                     rollback(m);
                 }
                 return false;
@@ -464,7 +470,8 @@ private:
         return false;
     }
 
-    bool expandProd(const std::string& name, int depth, bool required) {
+    bool expandProd(const std::string& name, int depth, bool required) { return expandProd(name, depth, required, scopes_.size() - 1); }
+    bool expandProd(const std::string& name, int depth, bool required, std::size_t owner) {
         auto pit = g_.byName.find(name);
         if (pit == g_.byName.end() || g_.badRhs.count(name)) return false;
         const GrammarProduction& p = *pit->second;
@@ -475,7 +482,6 @@ private:
             prods_.push_back(name);
             return true;
         }
-        const std::size_t owner = scopes_.size() - 1;
         const bool opens = g_.opensScope.at(name);
         if (opens) scopes_.emplace_back();
         const Mark m = mark();

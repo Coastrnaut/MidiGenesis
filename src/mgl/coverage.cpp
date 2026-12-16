@@ -44,9 +44,12 @@ std::vector<ConstructInfo> build() {
     // ---- document ----
     v.push_back(c("document.version", K::Statement, "/mgl_version", "MGL 1", "Declares language version 1; required and first; other versions are refused (mgl.parse.unsupported_version, mgl.schema.unsupported_version) or migrated explicitly.", R::Validated, "MG-147"));
     v.push_back(c("document.title", K::Statement, "/title", "COMPOSITION \"Title\"", "Free-text title (1..256 UTF-8 bytes), copied to the composition title; inert data.", R::Compiled, "MG-147"));
+    v.push_back(c("document.genre", K::Statement, "/genre", "GENRE POP", "Stated genre: an id of `midigenesis presets`. It changes no note; the compiled song records it and `midigenesis analyze` compares it with the brief.", R::Recorded, "MG-1396"));
+    v.push_back(c("document.channels", K::Statement, "/channels", "CHANNELS REPEAT", "For a file that a DAW plays: after the 15th melodic channel the other melodic tracks use the channels again, with one warning. Without it more than 15 melodic tracks without CHANNEL are refused (mgl.arr.too_many_tracks).", R::Compiled, "MG-3546"));
     v.push_back(c("document.ppq", K::Statement, "/ppq", "PPQ 960", "Ticks per quarter note of the compiled score (default 480).", R::Compiled, "MG-147"));
-    v.push_back(c("document.pickup", K::Statement, "/pickup", "PICKUP 1/4", "Anacrusis: a bar 0 of the given length before bar 1; sections still start at bar 1, so pickup notes are written with PATCH TRACK t BAR 0 (warning mgl.compile.pickup_empty otherwise).", R::Compiled, "MG-151"));
+    v.push_back(c("document.pickup", K::Statement, "/pickup", "PICKUP 1/4", "Anacrusis: a bar 0 of the given length before bar 1; sections still start at bar 1, so pickup notes are the upbeat of a theme (PICKUP in THEME) or written with PATCH TRACK t BAR 0 (warning mgl.compile.pickup_empty otherwise).", R::Compiled, "MG-151"));
     v.push_back(c("document.key", K::Statement, "/key", "KEY D_MINOR", "Tonic and mode of the composition; roman numerals resolve in it.", R::Compiled, "MG-147"));
+    v.push_back(c("document.scale", K::Statement, "/scale", "SCALE BLUES", "The scale that the engines, DIATONIC and DEVELOPMENT use on the tonic of KEY. Chord numerals and key changes keep to KEY.", R::Compiled, "MG-1404"));
     v.push_back(c("tempo.bpm", K::Statement, "/tempos/*/bpm", "TEMPO 128", "Tempo in quarter notes per minute from the start of the piece (or from its position).", R::Compiled, "MG-147", {"TEMPO 128 BPM"}));
     v.push_back(c("tempo.at", K::Field, "/tempos/*/at", "TEMPO 140 AT BAR 17", "Places a tempo change at a bar position (MIDI microsecond resolution).", R::Compiled, "MG-151"));
     v.push_back(c("position.beat", K::Field, "/tempos/*/at/beat", "AT BAR 5 BEAT 5/2", "1-based rational beat inside the bar (beat 1 = downbeat, the default).", R::Compiled, "MG-151", {"AT BAR 5"}));
@@ -59,6 +62,12 @@ std::vector<ConstructInfo> build() {
     v.push_back(c("section.energy", K::Field, "/sections/*/energy", "{ ENERGY 0.8 }", "Target energy 0..1 stored on the section; scales every note velocity of the section by (0.6 + 0.4 e) / 0.8 (0.5 neutral, MG-894) and is passed to engines that have an energy parameter.", R::Compiled, "MG-147"));
     v.push_back(c("section.energy_to", K::Field, "/sections/*/energy_to", "{ ENERGY 0.2 TO 0.6 }", "End of a linear energy ramp (MG-637, MG-894): the velocity factor (0.6 + 0.4 e) / 0.8 follows e from the start energy to this value by note onset across the section; engines still receive the start energy. ENERGY a TO a warns mgl.compile.no_effect.", R::Compiled, "MG-154"));
     v.push_back(c("section.tension", K::Field, "/sections/*/tension", "{ TENSION 0.4 }", "Target tension 0..1 stored on the composition section and realized on its ENGINE notes (0.5 neutral; higher: denser, higher, louder, more tension tones; lower: sparser, lower, softer, more tonic-triad chord tones); a section no pitched ENGINE track plays is warned (mgl.compile.no_effect).", R::Compiled, "MG-147"));
+    v.push_back(c("section.velocity", K::Field, "/sections/*/velocity", "{ VELOCITY 80 }", "Mean velocity of the generated notes of every track in the first bar of the section (in every bar without TO), applied after ENERGY and TENSION. Accents stay.", R::Compiled, "MG-1519"));
+    v.push_back(c("section.velocity_to", K::Field, "/sections/*/velocity_to", "{ VELOCITY 50 TO 100 }", "Mean velocity of the last bar; the bars between follow a straight line.", R::Compiled, "MG-1519"));
+    v.push_back(c("section.level_from", K::Field, "/sections/*/levels/*/from", "{ BAR 3 INTENSITY 0.2 }", "First bar of a level, counted from 1 inside the section.", R::Compiled, "MG-1404"));
+    v.push_back(c("section.level_to", K::Field, "/sections/*/levels/*/to", "{ BARS 2..4 INTENSITY 0.2 }", "Last bar of a level; each bar of a section has at most one.", R::Compiled, "MG-1404"));
+    v.push_back(c("section.level_intensity", K::Field, "/sections/*/levels/*/intensity", "{ BAR 3 INTENSITY 0.2 }", "Velocity factor of ENERGY for the notes that start in these bars (0.5 changes nothing), after ENERGY and VELOCITY.", R::Compiled, "MG-1404"));
+    v.push_back(c("section.level_polyphony", K::Field, "/sections/*/levels/*/polyphony", "{ BAR 3 POLYPHONY 1 }", "At most this many notes that start in the bar sound together in a track (1..16, not for drums).", R::Compiled, "MG-1404"));
     v.push_back(c("section.harmony", K::Field, "/sections/*/harmony", "{ HARMONY verse_prog }", "Harmony progression realized over this section (tiled to its length).", R::Compiled, "MG-147"));
     // ---- harmony ----
     v.push_back(c("harmony.declaration", K::Statement, "/harmonies/*/name", "HARMONY main { ... }", "Declares a named chord progression (default name main); its chords become composition chord events.", R::Compiled, "MG-147", {"HARMONY { ... }"}));
@@ -80,7 +89,10 @@ std::vector<ConstructInfo> build() {
     v.push_back(c("theme.intervals", K::Field, "/themes/*/intervals/start", "INTERVALS D5 2 -1", "Interval motif: start pitch, then signed semitone steps from the previous sounding pitch.", R::Compiled, "MG-153"));
     v.push_back(c("theme.interval_step", K::Field, "/themes/*/intervals/steps/*", "INTERVALS D5 2 -1", "Signed step -127..127 relative to the previous sounding pitch.", R::Compiled, "MG-153"));
     v.push_back(c("theme.interval_rest", K::Value, "/themes/*/intervals/steps/*=r", "INTERVALS D5 2 R -1", "A rest inside an interval motif (the next step is relative to the last sounding pitch).", R::Compiled, "MG-153"));
+    v.push_back(c("theme.meter", K::Field, "/themes/*/meter", "METER 4/4", "The meter the theme is written in; where the section has other bars, each written bar is regrouped into one bar.", R::Compiled, "MG-1400"));
     v.push_back(c("transform.semitones", K::Field, "/themes/*/transforms/*/semitones", "TRANSFORM TRANSPOSE 5", "Transposition amount in semitones.", R::Compiled, "MG-153"));
+    v.push_back(c("theme.pickup", K::Field, "/themes/*/pickup", "PICKUP 1/4", "The theme's first notes up to this length are its upbeat: the note after it is on beat 1 of the section. With a plan PICKUP at least as long, the first upbeat sounds before bar 1.", R::Compiled, "MG-1478"));
+    v.push_back(c("transform.steps", K::Field, "/themes/*/transforms/*/steps", "TRANSFORM DIATONIC 2", "Move by scale steps of the plan's key (C major without KEY).", R::Compiled, "MG-1409"));
     v.push_back(c("transform.axis", K::Field, "/themes/*/transforms/*/axis", "TRANSFORM INVERT F#4", "Mirror pitch of an inversion.", R::Compiled, "MG-153"));
     v.push_back(c("transform.factor", K::Field, "/themes/*/transforms/*/factor", "TRANSFORM AUGMENT 3/2", "Positive rational duration factor of augmentation or diminution.", R::Compiled, "MG-153"));
     v.push_back(c("transform.range", K::Field, "/themes/*/transforms/*/from", "TRANSFORM FRAGMENT 1..2", "1-based inclusive item range kept by a fragment.", R::Compiled, "MG-153"));
@@ -102,6 +114,8 @@ std::vector<ConstructInfo> build() {
     v.push_back(c("track.channel", K::Field, "/tracks/*/channel", "CHANNEL 2", "MIDI channel 1..16 (human numbering).", R::Compiled, "MG-147"));
     v.push_back(c("track.program", K::Field, "/tracks/*/program", "PROGRAM 33", "General MIDI program 0..127.", R::Compiled, "MG-147"));
     v.push_back(c("track.instrument", K::Field, "/tracks/*/instrument", "INSTRUMENT cello", "Instrument catalog entry: default program and playable range for engines.", R::Compiled, "MG-154"));
+    v.push_back(c("track.drum_map", K::Field, "/tracks/*/drum_map/*", "DRUM_MAP 36 38 42", "The notes the kit has; every other note of the finished track is named with its bar (mgl.compile.drum_map). Changes no note.", R::Validated, "MG-1404"));
+    v.push_back(c("track.max_leap", K::Field, "/tracks/*/max_leap", "MAX_LEAP 12", "Largest step of the top line in semitones; larger ones in the finished track are named with their bar (mgl.compile.max_leap). Changes no note.", R::Validated, "MG-1404"));
     v.push_back(c("track.density", K::Field, "/tracks/*/density", "DENSITY 0.6", "Arrangement density 0..1: keeps an evenly spread share of each engine cell's notes (MG-164).", R::Compiled, "MG-154"));
     v.push_back(c("override.section", K::Field, "/tracks/*/overrides/*/section", "IN CHORUS { ... }", "Section to which a track override applies.", R::Compiled, "MG-154"));
     v.push_back(c("override.engine", K::Field, "/tracks/*/overrides/*/engine", "IN CHORUS { ENGINE bass_walking }", "Engine used in that section only.", R::Compiled, "MG-154"));
@@ -109,15 +123,18 @@ std::vector<ConstructInfo> build() {
     v.push_back(c("override.density", K::Field, "/tracks/*/overrides/*/density", "IN CHORUS { DENSITY 0.9 }", "Density in that section only (MG-164).", R::Compiled, "MG-154"));
     v.push_back(c("override.param", K::Field, "/tracks/*/overrides/*/params/*", "IN CHORUS { PARAM rest = 0.5 }", "Engine parameter merged over the track's parameters in that section.", R::Compiled, "MG-154"));
     v.push_back(c("override.variation", K::Field, "/tracks/*/overrides/*/variation", "IN CHORUS { VARIATION 0.4 }", "Variation in that section only (MG-637, as track VARIATION); a muted, theme or unplayed section warns mgl.compile.no_effect.", R::Compiled, "MG-154"));
+    v.push_back(c("override.controller", K::Field, "/tracks/*/overrides/*/controllers/*/controller", "IN CHORUS { CC 74 = 20 }", "Controller 0..119 that the track sends at the start of that section; PATCH events at the same beat replace it.", R::Compiled, "MG-1465"));
+    v.push_back(c("override.controller_from", K::Field, "/tracks/*/overrides/*/controllers/*/from", "IN CHORUS { CC 74 = 20 }", "Controller value 0..127 at the start of the section.", R::Compiled, "MG-1465"));
+    v.push_back(c("override.controller_to", K::Field, "/tracks/*/overrides/*/controllers/*/to", "IN CHORUS { CC 74 = 20 TO 110 }", "Controller value at the end of the section, on a straight line of at most eight events per quarter note. It stays until the plan sets it again.", R::Compiled, "MG-1465"));
     v.push_back(c("override.mute", K::Field, "/tracks/*/overrides/*/mute", "IN INTRO { MUTE }", "Silences the track in that section.", R::Compiled, "MG-154"));
     // ---- patches ----
     v.push_back(c("patch.region", K::Statement, "/patches/*/track", "PATCH TRACK LEAD BARS 2..3 { ... }", "Exact edits of a composition track inside bars a..b; all-or-nothing; locked material refused.", R::Compiled, "MG-155"));
-    v.push_back(c("patch.pitch", K::Field, "/patches/*/ops/*/pitch", "NOTE C#5 ...", "Pitch of an exact note.", R::Compiled, "MG-155"));
-    v.push_back(c("patch.at", K::Field, "/patches/*/ops/*/at", "NOTE C5 AT BAR 2 BEAT 3/2", "Position of a note, controller or bend event.", R::Compiled, "MG-155"));
+    v.push_back(c("patch.pitch", K::Field, "/patches/*/ops/*/pitch", "NOTE C#5 ...", "Pitch of an exact note, or the key of a PRESSURE event.", R::Compiled, "MG-155"));
+    v.push_back(c("patch.at", K::Field, "/patches/*/ops/*/at", "NOTE C5 AT BAR 2 BEAT 3/2", "Position of a note, controller, bend or pressure event.", R::Compiled, "MG-155"));
     v.push_back(c("patch.length", K::Field, "/patches/*/ops/*/length", "NOTE C5 AT BAR 2 LENGTH 1/8", "Exact duration of a note.", R::Compiled, "MG-155"));
     v.push_back(c("patch.velocity_arg", K::Field, "/patches/*/ops/*/velocity", "NOTE C5 AT BAR 2 LENGTH 1/8 VELOCITY 96", "Velocity 1..127 of a note, or the new velocity of a VELOCITY operation.", R::Compiled, "MG-155"));
     v.push_back(c("patch.controller", K::Field, "/patches/*/ops/*/controller", "CC 64 = 127 AT BAR 3", "Controller number 0..127 of a CC event.", R::Compiled, "MG-155"));
-    v.push_back(c("patch.value", K::Field, "/patches/*/ops/*/value", "BEND -200 AT BAR 3", "Controller value 0..127, or pitch bend -8192..8191.", R::Compiled, "MG-155"));
+    v.push_back(c("patch.value", K::Field, "/patches/*/ops/*/value", "BEND -200 AT BAR 3", "Controller or pressure value 0..127, or pitch bend -8192..8191.", R::Compiled, "MG-155"));
     // ---- notations ----
     v.push_back(c("notation.duration", K::Notation, "duration", "1/4", "Fraction of a whole note; terms 1..65536, reduced denominator a power of two.", R::Compiled, "MG-147"));
     v.push_back(c("notation.dots", K::Notation, "duration=dots", "1/4.", "Each dot adds half of the previous value (at most two).", R::Compiled, "MG-147"));
@@ -142,12 +159,13 @@ std::vector<ConstructInfo> build() {
             {"augmentation", "Every second statement doubles its durations."},
             {"diminution", "Every second statement halves its durations."},
             {"fragmentation", "Every second statement keeps its first half."}});
-    values("voicing", "/harmonies/*/voicing", "VOICING ", R::Recorded, "MG-152",
-           {{"close", "Intent: chord tones within one octave."},
-            {"open", "Intent: chord tones spread beyond an octave."},
-            {"drop2", "Intent: second-highest voice dropped an octave."},
-            {"drop3", "Intent: third-highest voice dropped an octave."},
-            {"spread", "Intent: wide spacing across registers."}});
+    // MG-1518: the chords of ENGINE tracks that play chords; without such a track it warns mgl.compile.no_effect.
+    values("voicing", "/harmonies/*/voicing", "VOICING ", R::Compiled, "MG-152",
+           {{"close", "Chord tones within one octave below the highest."},
+            {"open", "Close, with the second voice from the bottom an octave higher."},
+            {"drop2", "Close, with the second voice from the top an octave lower."},
+            {"drop3", "Close, with the third voice from the top an octave lower (three voices: the second)."},
+            {"spread", "Close, with the lowest voice an octave lower."}});
     values("cadence", "/harmonies/*/cadences/*/type", "CADENCE ", R::Validated, "MG-152",
            {{"authentic", "The cadence bar must move dominant to tonic (mgl.harm.cadence_mismatch otherwise); the melody lands on the tonic by step."},
             {"half", "The cadence bar must end on the dominant; the melody lands on its root or fifth."},
@@ -159,16 +177,18 @@ std::vector<ConstructInfo> build() {
             {"retrograde", "Reverses the order of items."},
             {"augment", "Multiplies durations by FACTOR."},
             {"diminish", "Divides durations by FACTOR."},
-            {"fragment", "Keeps items FROM..TO."}});
+            {"fragment", "Keeps items FROM..TO."},
+            {"diatonic", "Shifts every pitch by STEPS of the plan's key."}});
     values("patch_op", "/patches/*/ops/*/op", "", R::Compiled, "MG-155",
            {{"clear", "Removes notes, controllers or both inside the region."},
             {"note", "Adds one exact note."},
             {"velocity", "Sets the velocity of every unlocked note in the region."},
             {"articulation", "Sets the articulation of every unlocked note in the region."},
             {"cc", "Adds one controller event."},
-            {"bend", "Adds one pitch-bend event."}});
+            {"bend", "Adds one pitch-bend event."},
+            {"pressure", "Adds one channel pressure event, or with a pitch one poly pressure event for that key (MG-1393)."}});
     values("clear_target", "/patches/*/ops/*/target", "CLEAR ", R::Compiled, "MG-155",
-           {{"notes", "CLEAR removes notes only."}, {"controls", "CLEAR removes controller and bend events only."}, {"all", "CLEAR removes notes and controls (text CLEAR without a target)."}});
+           {{"notes", "CLEAR removes notes only."}, {"controls", "CLEAR removes controller, bend and pressure events only."}, {"all", "CLEAR removes notes and controls (text CLEAR without a target)."}});
     values("articulation", "/patches/*/ops/*/articulation", "ARTICULATION ", R::Compiled, "MG-155",
            {{"normal", "Default articulation."},
             {"staccato", "Detached, shortened note."},

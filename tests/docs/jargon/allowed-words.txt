@@ -14,12 +14,14 @@ US
 ALBUM
 DIR
 FILE
+FOLDER
 ID
 IDS
 INDEX
 LABEL
 LIST
 NAME
+NEWDIR
 NN
 PATH
 PIPELINE
@@ -33,6 +35,7 @@ TOKEN
 # Roman numerals of chord degrees
 II
 III
+IV
 VI
 VII
 
@@ -40,11 +43,14 @@ VII
 AUTHENTIC
 BEND
 CADENCE
+CHANNELS
 COMPOSITION
 DENSITY
 ENERGY
 ENGINE
 FOLLOW
+GENRE
+DECEPTIVE
 HALF
 HARMONY
 IN
@@ -53,14 +59,18 @@ LOCK
 METER
 MODULATE
 NOTE
+MUTE
+PARAM
 PATCH
 PERCUSSION
 PHRASE
 PICKUP
 PLAGAL
+PROGRAM
 REGISTER
 ROLE
 ROLES
+SCALE
 SECTION
 SNAP
 TEMPO
@@ -68,3 +78,30 @@ TENSION
 THEME
 TRACK
 TRANSPOSE
+VARIATION
+VELOCITY
+
+# Track, role and section names written in capitals in plans and examples
+BASS
+BRASS
+LEAD
+SOLO
+WINDS
+
+# Form letters: sections named by letters (AABA is in the glossary)
+AB
+ABA
+AABB
+ABCDCBA
+
+# Requirement words of the specifications the MCP page cites, and ordinary words written in capitals
+MUST
+NOT
+SHOULD
+UPPERCASE
+
+# Placeholder digits in ids (MG-NNN)
+NNN
+
+# Product names written in capitals
+RTX

@@ -8,12 +8,15 @@
 #include <set>
 #include <tuple>
 
+#include "midigenesis/core/preview_sound.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/validate.h"
 #include "midigenesis/generators/generators.h"
+#include "midigenesis/generators/pipeline.h"
 #include "midigenesis/generators/rhythm_guide.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/midi/smf.h"
+#include "midigenesis/theory/low_tuning.h"
 
 namespace mg::arrange {
 
@@ -151,7 +154,9 @@ Composition skeleton(const Composition& source, const std::vector<SourceSection>
     c.key = source.key;
     c.keyDeclared = source.keyDeclared;
     c.tempoDeclared = source.tempoDeclared;
+    if (const auto beats = source.metadata.find(gen::kBeatsMetadata); beats != source.metadata.end()) c.metadata.insert(*beats);  // MG-1645
     c.sections = toSections(sections);
+    if (const auto* tuning = theory::tuningOfSong(source)) c.metadata[theory::kLowTunedMetadata] = tuning->id;  // MG-3549
     for (const auto& s : c.sections) {
         auto ch = tile(source.chords, c.timeMap, s.startBar, s.bars, [](ChordEvent& e) -> Tick& { return e.start; },
                        [](ChordEvent& e) -> Tick& { return e.duration; });
@@ -167,9 +172,11 @@ Track emptyLike(const Track& t) {
     return o;
 }
 
-std::optional<Error> finish(Composition& c, const std::vector<int>& fixedChannels) {
+// The first tracks are those of the source, in its order.
+std::optional<Error> finish(Composition& c, const Composition& source, const std::vector<int>& fixedChannels, bool repeatChannels = false) {
     // Source tracks keep their channels; new tracks take free melodic channels (drums on the percussion channel).
     std::set<int> used(fixedChannels.begin(), fixedChannels.end());
+    int repeated = 0;
     for (std::size_t i = 0; i < c.tracks.size(); ++i) {
         auto& t = c.tracks[i];
         if (i < fixedChannels.size()) continue;
@@ -179,6 +186,11 @@ std::optional<Error> finish(Composition& c, const std::vector<int>& fixedChannel
         }
         int ch = 0;
         while (ch < 16 && (ch == kPercussionChannel || used.count(ch))) ++ch;
+        if (ch >= 16 && repeatChannels) {  // MG-3546: the same rule as CHANNELS REPEAT of a song plan
+            ch = repeated % 15;                    // 0 to 14 in turn ...
+            if (ch >= kPercussionChannel) ++ch;    // ... without the drum channel
+            ++repeated;
+        }
         if (ch >= 16)
             return Error{"score.channels_exhausted", "more than 15 melodic tracks: MIDI channels exhausted; merge tracks or export per-track files"};
         t.channel = ch;
@@ -189,6 +201,8 @@ std::optional<Error> finish(Composition& c, const std::vector<int>& fixedChannel
         for (auto& n : t.notes) n.id = c.allocateId();
         t.sortEvents();
     }
+    for (std::size_t i = 0; i < source.tracks.size() && i < c.tracks.size(); ++i)
+        if (hasOnlyPreviewSound(source, source.tracks[i])) markPreviewSound(c, c.tracks[i]);  // MG-3552
     return std::nullopt;
 }
 
@@ -230,7 +244,7 @@ Composition repeatOnly(const Composition& source, const std::vector<SourceSectio
         c.tracks.push_back(std::move(o));
     }
     c.metadata["arrangement"] = std::string("repeat_only");
-    (void)finish(c, channels);  // every track keeps its source channel: nothing to exhaust
+    (void)finish(c, source, channels);  // every track keeps its source channel: nothing to exhaust
     return c;
 }
 
@@ -281,6 +295,8 @@ Result<Composition> songFromSource(const SongFromSourceRequest& req, SongFromSou
     } else if (meter.denominator == 8) {
         groups = defaultGroups(meter.numerator);
     }
+    if (req.additiveHatsPerUnit != 1 && groups.empty())  // MG-3497: never silently ignored
+        return R::fail("song_from_source.bad_groups", "hats_per_unit applies to the additive drums of an x/8 source only");
     if (req.pickupTicks < 0 || req.pickupTicks > src.timeMap.ticksPerBar(kSourceBars - 1))
         return R::fail("song_from_source.bad_pickup", "the pickup must be 0..one bar of ticks");
     if (req.pickupPolicy != "repeat" && req.pickupPolicy != "into_next")
@@ -316,10 +332,7 @@ Result<Composition> songFromSource(const SongFromSourceRequest& req, SongFromSou
         c.tracks.push_back(std::move(o));
     }
     // Generated roles: the preset roles the source lacks, per listed section, with the song engine's runner steps.
-    gen::Context ctx;
-    ctx.timeMap = c.timeMap;
-    ctx.key = c.key;
-    ctx.chords = c.chords;
+    const gen::Context ctx = gen::contextFromComposition(c);
     const auto& reg = gen::GeneratorRegistry::builtin();
     RandomStream root(req.seed);
     for (const auto& rs : preset.value().roles) {
@@ -338,7 +351,7 @@ Result<Composition> songFromSource(const SongFromSourceRequest& req, SongFromSou
             if (auto e = stop()) return *e;
             if (rs.role == TrackRole::Drums && !groups.empty()) {
                 // MG-1067: x/8 drums on the MG-1065 additive unit (eighth = unit), scaled like every generated part.
-                gen::AdditiveDrumSpec spec{groups, c.timeMap.ppq() / 2, s.startBar, s.bars};
+                gen::AdditiveDrumSpec spec{groups, c.timeMap.ppq() / 2, s.startBar, s.bars, req.additiveHatsPerUnit};
                 auto pat = gen::additiveDrumPattern(spec, c.timeMap);
                 if (!pat) return pat.error();
                 for (const auto& n : gen::scaleSectionVelocity(pat.value(), s.energy)) t.notes.push_back(n);
@@ -365,6 +378,10 @@ Result<Composition> songFromSource(const SongFromSourceRequest& req, SongFromSou
     pickups.role = TrackRole::Other;
     pickups.program = 0;
     for (const auto& [si, w] : transitionWindows(c.timeMap, req.sections)) {
+        if (!req.transitions) {  // MG-1418: transitions off, nothing generated or replaced
+            rep.notes.push_back("section " + req.sections[si].label + ": " + w.kind + " left out (transitions off)");
+            continue;
+        }
         const auto& prev = req.sections[si - 1];
         if (auto e = stop()) return *e;
         gen::TransitionSpec ts{w.kind, c.sections[si].startBar, 4};
@@ -394,7 +411,10 @@ Result<Composition> songFromSource(const SongFromSourceRequest& req, SongFromSou
         return R::fail("song_from_source.too_large", "the song needs " + std::to_string(noteCount) + " notes, above the limit of " + std::to_string(req.maxNotes));
     c.metadata["arrangement"] = std::string("song_from_source");
     c.metadata["preset"] = req.preset;
-    if (auto e = finish(c, channels)) return *e;
+    if (auto e = finish(c, src, channels, req.repeatChannels)) return *e;
+    const auto melodic = std::count_if(c.tracks.begin(), c.tracks.end(), [](const Track& t) { return t.channel != kPercussionChannel; });
+    if (req.repeatChannels && melodic > 15)
+        rep.notes.push_back(std::to_string(melodic) + " melodic tracks share 15 MIDI channels: the file is for a DAW, where each track has its own instrument");
     auto diags = validateComposition(c);
     if (hasErrors(diags)) return R::fail("song_from_source.invalid", "the song failed validation:\n" + formatDiagnostics(diags));
     const auto roles = sectionRoles(c);
@@ -441,7 +461,8 @@ std::vector<analysis::Finding> diagnoseArrangement(const Composition& song, cons
         if (same) out.push_back(finding("arrangement.repeat_only", "an arrangement", "the source repeated", "every track equals the plain repetition of the source",
                                         analysis::songLocation(song)));
     }
-    const auto windows = transitionWindows(tm, req.sections);
+    // MG-1418: with transitions off no join is a transition window.
+    const auto windows = req.transitions ? transitionWindows(tm, req.sections) : decltype(transitionWindows(tm, req.sections)){};
     auto inWindow = [&](Tick t) {
         for (const auto& [i, w] : windows)
             if (t >= w.start && t < w.end) return true;

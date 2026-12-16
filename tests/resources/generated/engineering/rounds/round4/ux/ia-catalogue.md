@@ -1,6 +1,6 @@
 # Round 4 IA catalogue (MG-584)
 
-Generated from [ia-catalogue.json](ia-catalogue.json) by `mg_repo_check ia-catalogue --write-md`;
+Generated from [ia-catalogue.json](../../../../../../../resources/ux/ia-catalogue.json) by `mg_repo_check ia-catalogue --write-md`;
 do not edit by hand. Design data, not built UI: homes are where Round 4 features MG-585..MG-602 move each item.
 Design document: [information-architecture.md](../../../../../../../docs/lab/engineering/rounds/round4/ux/information-architecture.md). Checked by CTest `governance.ia_catalogue`.
 
@@ -17,7 +17,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 
 | Group | Purpose | Panels |
 |---|---|---|
-| Create and AI composer | Brief, plan, run and advanced creation tools. | MGL plan, Generators, AI composer, Composer session, Compose with AI steps, Brief, Templates, Prompt history, Plan card, Plan editor, Region instructions, Inline correction, Run policy, Run controls, Next step, Offline fallback |
+| Create and AI composer | Brief, plan, run and advanced creation tools. | MGL plan, Generators, AI composer, Composer session, Compose with AI steps, Brief, Templates, Prompt history, Plan card, Plan editor, Region instructions, Inline correction, Run policy, Run controls, Next step, Offline fallback, AI verbs, Kept candidates |
 | Edit | Note, chord and track editing panels. | Tracks, Chords, Context inspector, Region locks |
 | Arrange and sound | Sections, tracks, lanes, instruments and mixing. | Sound (instrument preview), Instrument browser, Track mixer, Energy curve, Harmony lane, Motif lane, Section inspector, Track manager, Arrangement templates |
 | Review and compare | Proposals, candidates, quality and alternatives. | Quality, Alternatives (Variations), Evaluation, Compare candidates, Composer workbench, Approvals, Proposal details, Variant generation, Candidates, Differences, Side by side, A/B listening, Metric comparison, Candidate notes, Preferences, Revision requests, Ranking, Timeline comparison |
@@ -30,11 +30,11 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 
 | Home | Items |
 |---|---|
-| Command palette only | 14 |
+| Command palette only | 15 |
 | In Arrange:  | 14 |
-| In Create:  | 20 |
-| In Edit:  | 10 |
-| In Header:  | 59 |
+| In Create:  | 22 |
+| In Edit:  | 12 |
+| In Header:  | 64 |
 | In Review:  | 41 |
 | In Start:  | 20 |
 | Panels > AI roles | 6 |
@@ -103,7 +103,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Section inspector (`dock:dockSectionEdit`) | Rename, move, resize and split song sections. | composer, producer | sometimes | arrange | no | Shown on the Edit page (professional level); Arrange page (professional level) (MG-596) | In Arrange: right | Arrange and sound | Ctrl+3, then F6 | MG-596 | Change the sections of the song: name, length, order. Each change is one undo step. |
 | Track manager (`dock:dockTrackManager`) | Add, remove, rename and reorder tracks. | composer, producer | sometimes | arrange | no | Shown on the Edit page (professional level); Arrange page (professional level) (MG-596) | In Arrange: left | Arrange and sound | Ctrl+3, then F6 | MG-596 | Add, remove, rename and reorder tracks. Removing a track asks first. |
 
-## Dock tabs (41)
+## Dock tabs (43)
 
 | Name | Purpose | Users | Frequency | Task | Primary | Today | Round 4 home | Panels group | Keys | Moved by | Help |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -127,6 +127,8 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Next step (`tab:dockComposer/next_step`) | The one next action of the session. | new_user, composer | every session | create | yes | AI composer > Next step | In Create: progress | Create and AI composer | Ctrl+1 | MG-595 | Tells you what to do next in the AI work, for example review two proposals. |
 | Offline fallback (`tab:dockComposer/offline_fallback`) | Continue failed provider work offline, chosen by the person. | new_user, composer | sometimes | create | yes | AI composer > Offline fallback | In Create: fallback notice | Create and AI composer | Shown on the Create page when needed | MG-590 | When the AI cannot continue, you can carry on offline. The studio says so; it never switches by itself. |
 | Cost and tokens (`tab:dockComposer/cost_tokens`) | Read-only cost and token totals of the song's provider ledger. | composer, reviewer | sometimes | ai_setup | no | AI composer > Cost and tokens | In Header: activity | AI setup and cost | Click the task status in the header | MG-595 | What AI requests for this song have used: tokens and cost against your limits. |
+| AI verbs (`tab:dockComposer/ai_verbs`) | Ask about, edit part of, change or create a song with the chosen AI; the person sees what is sent and applies every result. | new_user, composer | every session | create | yes | AI composer > AI verbs | In Create: ai verbs | Create and AI composer | Prepare send, then Send; Apply or Cancel the result | MG-596 | Write one sentence, choose what the AI should do and which bars, check the text that will be sent, then send it once. Nothing changes until you apply the result. |
+| Kept candidates (`tab:dockComposer/kept_candidates`) | Every kept candidate of the song with its source and state; apply after seeing the changes, discard, or undo an applied one. | new_user, composer, reviewer | sometimes | create | yes | AI composer > Kept candidates | In Create: ai verbs | Create and AI composer | Select a row, then Apply, Discard or Undo apply | MG-596 | Results from the AI and tools wait here. Apply shows what changes first; Undo apply returns the song to the version before. |
 | Candidates (`tab:dockCompare/browser`) | List stored candidates with their base version. | composer, reviewer | sometimes | review | yes | Compare candidates > Candidates | In Review: compare | Review and compare | Ctrl+4, then Compare | MG-600 | Stored candidates of this song. Pick one to compare it with the version it started from. |
 | Differences (`tab:dockCompare/diff`) | Notes added, removed and changed by a candidate. | composer, reviewer | sometimes | review | no | Compare candidates > Differences | In Review: compare | Review and compare | Ctrl+4, then Compare | MG-600 | Exactly which notes a candidate adds, removes or changes. |
 | Side by side (`tab:dockCompare/side_by_side`) | Base and candidate piano rolls side by side. | composer, reviewer | sometimes | review | no | Compare candidates > Side by side | In Review: compare | Review and compare | Ctrl+4, then Compare | MG-600 | The song and the candidate in two rolls, scrolled together. |
@@ -174,7 +176,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | View > Undocked views submenu (`menu:View/Undocked views`) | Open the editor or analysis in its own window. | new_user, composer, producer, reviewer | sometimes | navigate | no | Menu bar | In Header: menu bar | - | Alt+V, U | MG-596 | Open a second window on the same song, for a second monitor. |
 | View > Panel areas submenu (`menu:View/Panel areas`) | Fold left, right or bottom panels; focus on editor. | new_user, composer, producer, reviewer | sometimes | navigate | no | Menu bar | In Header: menu bar | - | Alt+V, N | MG-596 | Fold panel areas away to give the editor more room, and bring them back. |
 
-## Menu commands (71)
+## Menu commands (73)
 
 | Name | Purpose | Users | Frequency | Task | Primary | Today | Round 4 home | Panels group | Keys | Moved by | Help |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -185,6 +187,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Save (`action:actionSave`) | Save the song. | new_user, composer | every session | song | yes | File > Save | In Header: save state | - | Ctrl+S | MG-596 | Save the song. In a song workspace every change is already saved as a version. |
 | Guided export (`action:actionExportAssistant`) | Choose song MIDI, track MIDI, stem metadata and audio previews; see every file first. | new_user, composer, producer | sometimes | song | yes | File > Guided export... | In Header: song menu | - | Alt+F, G | MG-596 | Export MIDI files and audio previews. You see every file before anything is written. |
 | Export production MIDI (`action:actionExportProductionMidi`) | Write song and per-track MIDI with stem metadata directly. | producer | rare | song | no | File > Export production MIDI... | Command palette only | - | Alt+F, P | MG-598 | Write the song and one MIDI file per track with stem notes, without the guided steps. |
+| Export MIDI file (`action:actionExportPlannedMidi`) | Write the song as one MIDI file, or one per port, with every lane on a channel that keeps its sound. | producer | rare | song | no | File > Export MIDI file... | Command palette only | - | Alt+F, F | MG-598 | Write the song as a MIDI file; lanes that cannot share a channel get their own, or another file when you allow it. |
 | Export bundle (`action:actionExportBundle`) | Write the full production bundle. | producer, developer | rare | song | no | File > Export bundle... | Command palette only | - | Alt+F, B | MG-598 | Write the full production bundle for a DAW and for reproducing the song. |
 | Back up now (`action:actionBackupNow`) | Write a verified copy of the song history. | composer | rare | song | no | File > Back Up Now | In Review: history | - | Alt+F, K | MG-600 | Write a checked copy of the whole song history to its backup folder. |
 | Create named backup (`action:actionBackupNamed`) | Keep a named backup that is never removed automatically. | composer | rare | song | no | File > Create Named Backup... | In Review: history | - | Alt+F, M | MG-600 | Keep a named backup that is never removed automatically. |
@@ -204,6 +207,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Promote candidate (`action:actionPromoteCandidate`) | Make a stored candidate a version of the song. | composer, reviewer | sometimes | review | no | Edit > Promote candidate... | In Review: compare | - | Alt+E, P | MG-600 | Make a candidate you compared part of the song, as one new version. |
 | Candidate decisions (`action:actionCandidateDecisions`) | List decisions taken on candidates. | composer, reviewer | rare | review | no | Edit > Candidate decisions... | In Review: compare | - | Alt+E, D | MG-600 | Decisions you took on candidates, with reasons. |
 | Search history (`action:actionSearchHistory`) | Search versions and decisions. | composer, reviewer | rare | review | no | Edit > Search history... | In Review: history | - | Ctrl+Alt+H | MG-600 | Search the song history by words, role or date. |
+| Tuning (`action:actionSongTuning`) | Choose how low the bass and the guitars of the song may play. | composer, producer | rare | song | no | Edit > Tuning... | In Header: song menu | - | Alt+E, G | MG-596 | Standard or a low tuning for bass and guitars; set from the lowest notes when a song is opened. One undo step, no note changes. |
 | Compose (all options) (`action:actionCompose`) | Composition wizard with every setting, including planning with a configured model. | composer, producer | sometimes | create | no | Generate > Compose... | In Create: more options | - | Ctrl+G | MG-592 | Compose with every setting: genre, key, tempo, instruments, seed, and planning with a model you set up. |
 | Regenerate selection (`action:actionRegenerate`) | Regenerate the selected bars or track. | composer, producer | sometimes | edit | no | Generate > Regenerate selection | In Edit: selection actions | - | Ctrl+R | MG-594 | Make new music for the selected bars. Locked notes stay. |
 | Make variations (`action:actionMakeVariations`) | Generate variations of the song. | composer, reviewer | sometimes | review | no | Generate > Make variations | In Review: alternatives | - | Alt+G, V | MG-600 | Make alternative versions of the song to compare. |
@@ -250,11 +254,12 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Connect AI (`action:actionConnectAi`) | Connect Claude with an API key or use a model running on this computer. | new_user, composer | rare | ai_setup | no | File > Connect AI... | In Header: connection | - | Alt+F, E | MG-586 | Connect Claude with your API key, or use a model on this computer. Nothing is sent until you agree. |
 | Settings (`action:actionSettings`) | Opens the one Settings window: AI, audio and MIDI, appearance, keyboard and advanced. | new_user, composer, producer, reviewer, developer | sometimes | settings | no | Tools > Settings... (MG-601) | In Header: menu bar | - | Ctrl+, | MG-601 | Opens all settings in one window. Search with Ctrl+F to find any setting by name. |
 
-## Dialogs (64)
+## Dialogs (70)
 
 | Name | Purpose | Users | Frequency | Task | Primary | Today | Round 4 home | Panels group | Keys | Moved by | Help |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | New composition (`dialog:CompositionWizard`) | Every composition setting, optional planning with a configured local model. | composer, producer | sometimes | create | no | Generate > Compose | In Create: more options | - | Ctrl+G | MG-592 | Set every composition option before generating. |
+| Send to Claude Code (subscription) (`dialog:CliSendPreviewDialog`) | Show the exact text, model, version, calls left and usage readings before one Claude Code send; Send, Stop or Cancel. | new_user, composer, producer | sometimes | ai_setup | no | AI verbs tab > Send, with Claude Code chosen in Settings > AI | In Header: connection | - | Opens from Send in the AI verbs tab; Enter decides the focused button | MG-587 | Nothing goes to Claude Code until you enter fresh usage readings and press Send here; a refused send shows its code and starts nothing. |
 | Consent (`dialog:ConsentDialog`) | Ask before sending anything to a cloud provider: what is sent, to whom, limits. | new_user, composer | sometimes | ai_setup | no | Before the first provider request | In Header: connection | - | Shown before any cloud request; Enter decides the focused button | MG-587 | Before anything is sent to a cloud AI, you see what is sent and to whom, and decide. Declining changes nothing. |
 | Guided export (`dialog:ExportAssistantDialog`) | Choose export parts, folder and name; list files first. | new_user, composer, producer | sometimes | song | no | File > Guided export | In Header: song menu | - | Alt+F, G | MG-596 | Choose what to export and where. Every file is listed before anything is written. |
 | Extensions (`dialog:ExtensionsDialog`) | Installed extensions. | producer, developer | rare | settings | no | Tools > Extensions | Settings > Advanced | - | Alt+T, E | MG-601 | See and switch installed extensions. |
@@ -270,6 +275,8 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Choose a portable archive (`dialog:QFileDialog:Choose a portable archive`) | Pick an archive to import. | composer | rare | song | no | File > Import Portable Archive | In Start: open | - | Alt+F, I | MG-586 | Pick the archive file to import. |
 | Export evaluation (`dialog:QFileDialog:Export evaluation`) | Where to save evaluation tables. | reviewer, developer | rare | review | no | Evaluation > Export | In Review: evaluation | - | Ctrl+4, then Export | MG-600 | Choose where to save the evaluation figures. |
 | Export into (`dialog:QFileDialog:Export into`) | Folder for the guided export. | new_user, composer, producer | sometimes | song | no | Guided export > Folder | In Header: song menu | - | Alt+F, G, then Folder | MG-596 | Choose the folder for the exported files. |
+| Export MIDI file (file) (`dialog:QFileDialog:Export MIDI file`) | Where to save the MIDI file. | producer | rare | song | no | File > Export MIDI file... > Save as | In Header: song menu | - | Alt+F, F | MG-598 | Choose the file name for the MIDI export. |
+| Export MIDI file (choices) (`dialog:QDialog`) | Choose whether to split across files per port and whether to keep source routes. | producer | rare | song | no | File > Export MIDI file... > Choices | In Header: song menu | - | Alt+F, F, then the choices | MG-598 | Split across files when the lanes need more than 16 channels, or keep the port and channel each imported track came from. |
 | Export portable archive (file) (`dialog:QFileDialog:Export portable archive`) | Where to save the archive. | composer, producer | rare | song | no | File > Export Portable Archive | In Header: song menu | - | Alt+F, A | MG-596 | Choose where to save the archive. |
 | Export preview as MIDI (`dialog:QFileDialog:Export preview as MIDI`) | Save a generator preview as a MIDI file. | composer, producer | rare | create | no | Generators > Export preview | Panels > Create and AI composer | - | Ctrl+Tab, Generators, Export | MG-597 | Save the generator preview as a MIDI file. |
 | Export production MIDI into (`dialog:QFileDialog:Export production MIDI into`) | Folder for production MIDI. | producer | rare | song | no | File > Export production MIDI | Command palette only | - | Alt+F, P | MG-598 | Choose the folder for the production MIDI files. |
@@ -286,6 +293,9 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | SoundFont (`dialog:QFileDialog:SoundFont`) | Pick a SoundFont file. | producer | rare | settings | no | Instrument preview > SoundFont | Settings > Audio and MIDI | - | Settings > Audio and MIDI | MG-601 | Pick a SoundFont file for richer instrument sound. |
 | Generate with extension (`dialog:QInputDialog:Generate with extension`) | Pick the extension to generate with. | producer, developer | rare | create | no | Tools > Generate (extension) | Command palette only | - | Alt+T, G | MG-598 | Pick which extension fills the selected track. |
 | Named backup (`dialog:QInputDialog:Named backup`) | Name a backup. | composer | rare | song | no | File > Create Named Backup | In Review: history | - | Alt+F, M | MG-600 | Give the backup a name you will recognise. |
+| Tuning (`dialog:QInputDialog:Tuning`) | Choose the tuning of bass and guitars of the song. | composer, producer | rare | song | no | Edit > Tuning... | In Header: song menu | - | Alt+E, G | MG-596 | Standard or a low tuning; no note changes. |
+| Add a drum row (`dialog:QInputDialog:Add a drum row`) | Show one more drum row while only the used rows are shown. | composer, producer | rare | song | no | Layered roll > More > Add a drum row... | In Edit: selection actions | - | Tab to More in the roll's tab row, then Enter | MG-596 | Pick a General MIDI drum to add as a row of the drum lanes. |
+| Set velocity (`dialog:QInputDialog:Set velocity`) | Give the selected notes one velocity. | composer, producer | sometimes | song | no | Layered roll > More > Set velocity... | In Edit: selection actions | - | Tab to More in the roll's tab row, then Enter | MG-596 | Type the velocity (1 to 127) for every selected note. |
 | Promote candidate (choose) (`dialog:QInputDialog:Promote candidate`) | Pick the candidate to promote. | composer, reviewer | sometimes | review | no | Edit > Promote candidate | In Review: compare | - | Alt+E, P | MG-600 | Pick the candidate to make part of the song. |
 | Restore version (choose) (`dialog:QInputDialog:Restore version`) | Pick the version to restore. | composer, producer | sometimes | review | no | Edit > Restore version | In Review: history | - | Alt+E, V | MG-600 | Pick the version to bring back. |
 | Switch branch (choose) (`dialog:QInputDialog:Switch branch`) | Pick the branch to show. | composer, producer | rare | review | no | Edit > Switch branch | In Review: history | - | Ctrl+Alt+B | MG-600 | Pick the branch to show. |

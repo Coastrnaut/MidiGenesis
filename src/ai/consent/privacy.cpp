@@ -1,6 +1,7 @@
 // MG-179 privacy: redaction, minimal score context, request sanitising, redaction wrapper and retention
 // disclosures. Core module: no Qt, no network, no I/O.
 #include "midigenesis/ai/privacy.h"
+#include "midigenesis/ai/sent_names.h"
 
 #include <algorithm>
 #include <cctype>
@@ -11,6 +12,7 @@
 
 #include "midigenesis/ai/context_scope.h"
 #include "midigenesis/ai/secret_scan.h"
+#include "midigenesis/core/text.h"
 #include "midigenesis/theory/theory.h"
 
 namespace mg::ai {
@@ -122,21 +124,26 @@ std::string redactText(std::string_view text, const PrivacyPolicy& p, RedactionR
     return s;
 }
 
+std::string nameForProvider(std::string_view name, const PrivacyPolicy& p, RedactionReport* report) {
+    // Redacted before it is cut, so that no half of a secret is left that the scanner would not know.
+    return text::cutBetweenLetters(redactText(text::oneLine(name), p, report), kMaxNameBytes);
+}
+
 std::string minimalScoreContext(const Composition& c, const PrivacyPolicy& p, RedactionReport* report) {
     RedactionReport r;
     std::ostringstream os;
     const auto meter = c.timeMap.meterAtBar(0);
     os << "tempo: " << fmt(c.timeMap.bpmAt(0), "%g") << " BPM\nmeter: " << meter.numerator << "/" << meter.denominator
-       << "\nkey: " << theory::spellPitchClass(c.key.tonic, false) << " " << c.key.scale << "\n";
-    os << "title: " << (p.shareTitle ? redactText(c.title, p, &r) : std::string("(title withheld)")) << "\n";
+       << "\nkey: " << theory::spellPitchClass(c.key.tonic, false) << " " << plainValue(c.key.scale) << "\n";
+    os << "title: " << (p.shareTitle ? nameForProvider(c.title, p, &r) : std::string("(title withheld)")) << "\n";
     os << "sections:\n";
     for (const auto& s : c.sections) {
-        os << "- " << redactText(s.label, p, &r) << " (" << redactText(s.type, p, &r) << ") bars " << s.startBar << "-" << s.startBar + s.bars
+        os << "- " << nameForProvider(s.label, p, &r) << " (" << nameForProvider(s.type, p, &r) << ") bars " << s.startBar << "-" << s.startBar + s.bars
            << " energy " << fmt(s.energy, "%.2f") << " chords:";
         const Tick a = c.timeMap.barToTick(s.startBar), b = c.timeMap.barToTick(s.startBar + s.bars);
         int n = 0;
         for (const auto& ch : c.chords)
-            if (ch.start >= a && ch.start < b && n++ < 16) os << " " << redactText(ch.roman, p, &r);
+            if (ch.start >= a && ch.start < b && n++ < 16) os << " " << redactText(plainValue(ch.roman), p, &r);
         os << "\n";
     }
     os << "tracks:\n";
@@ -147,8 +154,9 @@ std::string minimalScoreContext(const Composition& c, const PrivacyPolicy& p, Re
             lo = std::min(lo, n.pitch);
             hi = std::max(hi, n.pitch);
         }
-        const std::string name = p.shareTrackNames ? redactText(t.name, p, &r) : roleName(t.role) + " " + std::to_string(++perRole[t.role]);
-        os << "- " << name << " [" << roleName(t.role) << "] notes " << t.notes.size();
+        const std::string byRole = roleName(t.role) + " " + std::to_string(++perRole[t.role]);
+        const std::string name = p.shareTrackNames ? nameForProvider(t.name, p, &r) : byRole;
+        os << "- " << (name.empty() ? byRole : name) << " [" << roleName(t.role) << "] notes " << t.notes.size();
         if (!t.notes.empty()) os << " range " << lo << "-" << hi;
         os << "\n";
     }
@@ -282,7 +290,14 @@ std::string replaceInContent(const std::string& content, const std::vector<Track
 std::vector<TrackAlias> songTrackAliases(const Composition& c) {
     std::vector<TrackAlias> out;
     std::map<TrackRole, int> perRole;
-    for (const auto& t : c.tracks) out.push_back({t.name, roleName(t.role) + " " + std::to_string(++perRole[t.role])});
+    const SentTrackNames names(c);
+    for (std::size_t i = 0; i < c.tracks.size(); ++i) {
+        const Track& t = c.tracks[i];
+        const std::string alias = roleName(t.role) + " " + std::to_string(++perRole[t.role]);
+        // MG-3551: the cleaned name is withheld too. It comes first, so that an answer leads back to exactly this track.
+        if (names.at(i) != t.name) out.push_back({names.at(i), alias});
+        out.push_back({t.name, alias});
+    }
     return out;
 }
 

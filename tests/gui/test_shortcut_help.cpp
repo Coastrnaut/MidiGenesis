@@ -80,7 +80,7 @@ void TestShortcutHelp::rowsMatchLiveMap() {
 }
 
 void TestShortcutHelp::rollRowsMatchKeyboardDoc() {
-    QFile f(QString(MG_FIXTURE_DIR) + "/../../docs/lab/engineering/rounds/round3/ux/keyboard.md");
+    QFile f(QString(MG_FIXTURE_DIR) + "/../../tools/repo_check/data/ux/keyboard.md");
     QVERIFY(f.open(QIODevice::ReadOnly | QIODevice::Text));
     QList<QPair<QString, QString>> doc;
     bool inRoll = false;
@@ -94,7 +94,7 @@ void TestShortcutHelp::rollRowsMatchKeyboardDoc() {
     for (const auto& r : fixedKeyRows())
         if (r.section == QStringLiteral("Piano roll")) rows.append({r.command, r.keys});
     QCOMPARE(rows, doc);
-    QCOMPARE(rows.size(), 12);
+    QCOMPARE(rows.size(), 24);
 }
 
 void TestShortcutHelp::searchFilters() {
@@ -112,8 +112,13 @@ void TestShortcutHelp::searchFilters() {
         for (int c = 0; c < 4; ++c) all += ref->table()->item(r, c)->text() + QLatin1Char(' ');
         QVERIFY2(all.contains(QStringLiteral("save"), Qt::CaseInsensitive), qPrintable(all));
     }
-    ref->setQuery(QStringLiteral("piano velocity"));  // all words must match
+    // All words must match. "piano velocity" alone also finds the two velocity-lane rows of MG-1556 and MG-1560.
+    ref->setQuery(QStringLiteral("piano velocity"));
+    QCOMPARE(ref->visibleRows(), 3);
+    ref->setQuery(QStringLiteral("piano velocity steps"));
     QCOMPARE(ref->visibleRows(), 1);
+    ref->setQuery(QStringLiteral("piano velocity ramp"));
+    QCOMPARE(ref->visibleRows(), 2);
     ref->setQuery(QStringLiteral("zzzz"));
     QCOMPARE(ref->visibleRows(), 0);
     QCOMPARE(ref->countText(), QStringLiteral("0 of %1 commands shown").arg(total));

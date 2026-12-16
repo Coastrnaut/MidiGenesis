@@ -7,7 +7,7 @@
 //   (d) no chord map -> chord-map rule-level no_chord_map, realised report unchanged;
 //   (e) penultimate roman V/V -> chord-map unknown_chord;
 //   (f) empty notes -> realised no_key; keyDeclared false -> chord-map no_key;
-//   (g) the 24 R6-004 songs: one finding or location-level entry per section end per mode, deterministic, timed;
+//   (g) the 24 plan item 004 songs: one finding or location-level entry per section end per mode, deterministic, timed;
 //   (h) definitions_sha256 equals the fixture manifest;
 //   (j) scope: declared_voices on dev passages, diagnostic_polyphonic on a copy with an overlapping note, counts per
 //       texture; realised limitations appoggiatura_at_tc;
@@ -491,7 +491,7 @@ MG_TEST_MAIN_ARGS(r6_theory_cadence_checker_check, int argc, char** argv) {
     std::size_t guardCases = 0;
     quantisationGuards(cadDir, guardCases);
 
-    // (g) the 24 R6-004 songs.
+    // (g) the 24 plan item 004 songs.
     std::vector<std::string> songErrors;
     const auto songs = loadSongs(songsDir, songErrors);
     for (const auto& e : songErrors) fail(e);

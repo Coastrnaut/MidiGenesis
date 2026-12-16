@@ -1,4 +1,4 @@
-# MG-1140 (Round 8): `studio listen packet|unblind` through the real executables (label `listen`; judged by exit code).
+# MG-1140 (the refactor plan): `studio listen packet|unblind` through the real executables (label `listen`; judged by exit code).
 # Included from tests/CMakeLists.txt after the fluidsynth area, so the substitute FluidSynth target is known.
 set(MG_LISTEN_CLI "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/listen")
 mg_test_program(mg_core_tests listening_songs_make "${CMAKE_CURRENT_SOURCE_DIR}/analysis/listening/make_listen_songs.cpp")

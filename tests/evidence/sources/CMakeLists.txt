@@ -1,4 +1,4 @@
-# MG-1017 (Round 8 F36): tests of `mg_evidence sources check` (tools/evidence/sources.cpp). Included from
+# MG-1017 (the refactor plan F36): tests of `mg_evidence sources check` (tools/evidence/sources.cpp). Included from
 # tests/evidence/CMakeLists.txt; mg_evidence exists only with MIDIGENESIS_BUILD_RESEARCH_TOOLS (MG-1013), so the tests
 # are registered only with it. Hand fixtures under fixtures/ and the MG-663 fixture root only; nothing under
 # docs/lab/paper but integrate.py (read-only, the oracle's rule) and nothing under out/ is read. Every test ends with

@@ -1,4 +1,21 @@
 {
- "first_difference": null,
- "identical": true
+ "first_difference": {
+  "a": [
+   0,
+   "meta",
+   3,
+   "556e7469746c6564"
+  ],
+  "b": [
+   0,
+   "meta",
+   3,
+   "73686f72745f696e74726f"
+  ],
+  "event_index": 0,
+  "tick": 0,
+  "track": 0,
+  "track_name": "Untitled"
+ },
+ "identical": false
 }

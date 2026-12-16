@@ -66,20 +66,20 @@ foreach(want "MISMATCH output ${planted_out}:" "MISMATCH input ${planted_in}:" "
     endif()
 endforeach()
 
-# MG-1118: a copy root holding only the census inputs (the three lab fixture folders and the briefs fixture, no
-# docs/lab/paper) must pass, so the census reads no working-tree paper file; a briefs copy with one changed byte must be
-# refused by the sha256 guard before any command runs.
+# Stage only test data. No lab tree is present, even for the song inputs.
+include("${CMAKE_CURRENT_LIST_DIR}/x1_inputs.cmake")
 set(copy "${WORK}/copy-root")
-file(MAKE_DIRECTORY "${copy}/docs/lab" "${copy}/tests/fixtures/x1_census")
-foreach(dir ep-pilot songs songs2)
-    file(COPY "${ROOT}/docs/lab/${dir}" DESTINATION "${copy}/docs/lab")
+foreach(group IN LISTS x1_groups)
+    set(dir "${x1_dir_${group}}")
+    file(GLOB inputs LIST_DIRECTORIES false "${ROOT}/${dir}/*.mgl")
+    file(COPY ${inputs} DESTINATION "${copy}/${dir}")
 endforeach()
 file(COPY "${ROOT}/tests/fixtures/x1_census/briefs.json" DESTINATION "${copy}/tests/fixtures/x1_census")
 execute_process(COMMAND "${CMAKE_COMMAND}" "-DMG=${MG}" "-DROOT=${copy}" "-DTABLE=${TABLE}" "-DWORK=${WORK}/copy-run"
         -P "${CENSUS}"
     RESULT_VARIABLE crc OUTPUT_VARIABLE cout ERROR_VARIABLE cerr TIMEOUT 900)
 if(NOT crc EQUAL 0 OR NOT "${cout}${cerr}" MATCHES "x1_census: OK 132 outputs")
-    message("FAIL the census on a copy root without docs/lab/paper did not pass: ${cout}${cerr}")
+    message("FAIL the census on a copy root without docs did not pass: ${cout}${cerr}")
     math(EXPR FAILS "${FAILS} + 1")
 endif()
 file(READ "${copy}/tests/fixtures/x1_census/briefs.json" _b)
@@ -88,7 +88,8 @@ file(WRITE "${copy}/tests/fixtures/x1_census/briefs.json" "${_b}")
 execute_process(COMMAND "${CMAKE_COMMAND}" "-DMG=${MG}" "-DROOT=${copy}" "-DTABLE=${TABLE}" "-DWORK=${WORK}/byte-run"
         -P "${CENSUS}"
     RESULT_VARIABLE brc OUTPUT_VARIABLE bout ERROR_VARIABLE berr TIMEOUT 900)
-if(brc EQUAL 0 OR NOT "${bout}${berr}" MATCHES "x1_census: briefs sha256 [0-9a-f]+ != pinned 3b1a61af")
+# message(FATAL_ERROR) wraps its text at the spaces, so a space of the message may come out as a line break and indent.
+if(brc EQUAL 0 OR NOT "${bout}${berr}" MATCHES "x1_census: briefs sha256[ \n]+[0-9a-f]+ != pinned[ \n]+3b1a61af")
     message("FAIL a planted briefs byte was not refused by the sha256 guard: ${bout}${berr}")
     math(EXPR FAILS "${FAILS} + 1")
 endif()

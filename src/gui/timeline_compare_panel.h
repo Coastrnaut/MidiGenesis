@@ -6,6 +6,8 @@
 // the workspace with read snapshots, so comparing never creates, moves or changes a branch, version or checkpoint.
 // Every view is labelled "Before:" / "After:" with the version it shows; differences are listed as text. Not docked
 // yet (the studio shell hosts it later, MG-392..406).
+// MG-1386: the "Axis" list draws both versions and the strip by beats (as before, chosen at first) or by the time in
+// seconds from the start; the status text names the axis.
 #include <QString>
 #include <QStringList>
 #include <QWidget>
@@ -52,6 +54,8 @@ public:
     void compareSongs(const Composition& before, const Composition& after, const QString& beforeLabel, const QString& afterLabel);
     void setOverlay(bool overlay);
     bool overlay() const { return overlay_; }
+    void setTimeAxis(bool time);  // MG-1386; time shows the whole longer version, back to beats shows the bars seen before
+    bool timeAxis() const;
     QString differenceText() const;
     QString statusText() const;
     ArrangementTimelineView* beforeView() const { return beforeView_; }
@@ -61,6 +65,9 @@ public:
 private:
     void refillRefs();
     void syncFrom(ArrangementTimelineView* source);
+    void fitLonger();
+    void setStatus(const QString& text);  // adds the axis
+    struct BeatPlace;  // the scroll position and zoom of the beat view while the time view is shown
 
     StudioDocument* doc_;
     std::unique_ptr<StudioDocument> beforeDoc_, afterDoc_;  // private read-only copies
@@ -70,6 +77,9 @@ private:
     QComboBox* before_ = nullptr;
     QComboBox* after_ = nullptr;
     QComboBox* mode_ = nullptr;
+    QComboBox* axis_ = nullptr;
+    QString message_;  // the status without the axis
+    std::unique_ptr<BeatPlace> beatPlace_;
     QPushButton* compareBtn_ = nullptr;
     QLabel* beforeLabel_ = nullptr;
     QLabel* afterLabel_ = nullptr;

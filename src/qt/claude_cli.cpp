@@ -102,6 +102,11 @@ CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, 
     r.args = built.args->args;
     r.maxTurnsControl = built.args->maxTurnsControl;
     r.effortControl = built.args->effortControl;
+    // MG-3588 FR-008: a built command line never carries --bare (it forces API-key authentication).
+    for (const auto& a : r.args)
+        if (a == "--bare" || a.rfind("--bare=", 0) == 0)
+            return refused(std::move(r), FailureKind::PolicyRefused, "cli.flag_forbidden",
+                           "the command line contains --bare, which is never used; nothing was started");
 
     // MG-1209: auth preflight after the argument checks, before the cell folder and the start (contracts/preflight.md).
     const EnvMap parent = cfg.environmentSource ? cfg.environmentSource() : processEnvironmentMap();
@@ -140,6 +145,27 @@ CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, 
 
     QStringList args = cfg.programPrefixArgs;
     for (const auto& a : r.args) args << QString::fromStdString(a);
+
+    if (cfg.checkTransmitted) {  // MG-3592 SC-003: the bytes the program receives, as written below
+        std::string system;
+        for (std::size_t i = 0; i + 1 < r.args.size(); ++i)
+            if (r.args[i] == "--system-prompt") system = r.args[i + 1];
+        ProviderFailure f = cfg.checkTransmitted(system.empty() ? stdinText : system + "\n\n" + stdinText);
+        if (f.kind != FailureKind::None) {
+            r.end = CliRunEnd::Refused;
+            r.failure = std::move(f);
+            return r;
+        }
+    }
+    // MG-3588: the studio route's last check (send guard again, proof budget row) immediately before the start.
+    if (cfg.beforeStart) {
+        ProviderFailure f = cfg.beforeStart(r.args, r.authMode);
+        if (f.kind != FailureKind::None) {
+            r.end = CliRunEnd::Refused;
+            r.failure = std::move(f);
+            return r;
+        }
+    }
 
     QProcess p;
     p.setProgram(cfg.program);

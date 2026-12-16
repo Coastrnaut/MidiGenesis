@@ -350,6 +350,7 @@ Result<RelationsReport> relationsReport(const album::RelationPlan& plan, const s
                 s.metrics[id] = m;
             }
         }
+        s.intended = d.intended;  // MG-1418
         p.position = s.position = static_cast<int>(k + 1);
         p.trackBefore = s.trackBefore = a.trackId;
         p.trackAfter = s.trackAfter = b.trackId;
@@ -431,6 +432,10 @@ Json relationsReportToJson(const RelationsReport& r) {
         w["window_short"] = s.windowShort;
         e["windows"] = w;
         e["cadence_subtype"] = s.cadenceSubtype;
+        if (s.intended) {  // MG-1418: only when the plan says so, so unmarked plans keep their report bytes
+            e["intended"] = true;
+            e["intended_note"] = "describes the plan, not the connection quality";
+        }
         Json metrics = Json::object();
         for (const auto& [id, m] : s.metrics) {
             Json x = Json::object();

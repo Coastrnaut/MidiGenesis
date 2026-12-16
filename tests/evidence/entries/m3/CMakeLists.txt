@@ -1,4 +1,4 @@
-# Round 7 M3 entry migrations (MG-938 E03/E64, MG-939 E01/E07/E44; shared design specs/930-mg-930-migrate-e02-to-cli/
+# the platform plan M3 entry migrations (MG-938 E03/E64, MG-939 E01/E07/E44; shared design specs/930-mg-930-migrate-e02-to-cli/
 # research.md). Included from tests/evidence/entries/CMakeLists.txt (same directory scope as tests/r6/experiments.cmake).
 #
 # B2 (D6): each migrated entry's old test loads the pre-migration analysis from an oracle export of its folder at the

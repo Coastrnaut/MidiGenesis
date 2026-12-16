@@ -16,6 +16,7 @@
 #include "midigenesis/timeline/navigation.h"
 #include "midigenesis/timeline/render.h"
 #include "midigenesis/timeline/selection.h"
+#include "midigenesis/timeline/time_axis.h"
 
 class QScrollBar;
 
@@ -35,6 +36,13 @@ public:
     const mg::roll::Viewport& viewport() const { return vp_; }
     void setViewport(const mg::roll::Viewport& vp);  // explicit viewport: stops auto-fit (MG-445)
     std::optional<std::size_t> focusedMarker() const { return focused_; }
+    // MG-1386: the horizontal axis. On the time axis everything is drawn by its place in time (time_axis.h); sections,
+    // tracks and bars chosen by the person, signals and the status text stay in the song's own bars and ticks.
+    enum class Axis { Beats, Time };
+    void setAxis(Axis axis);
+    Axis axis() const { return axis_; }
+    Tick axisPlace(Tick tick) const;  // where `tick` is drawn on the viewport: the tick itself, or its place in time
+    Tick axisEnd() const;             // the drawn end of the song; 0 without a song
     mg::roll::DrawList currentDrawList() const;  // what the next paint executes
     QString statusText() const;                   // description of the focused marker, or a model status
     QSize sizeHint() const override { return {900, 220}; }
@@ -77,6 +85,15 @@ private:
     StudioDocument* doc_;
     std::unique_ptr<mg::tl::Timeline> timeline_;
     std::vector<mg::tl::SectionMarker> markers_;
+    // MG-1386: the copies that are drawn on the time axis (empty on the beat axis) and the choice between them.
+    const mg::tl::Timeline& drawn() const { return timeTimeline_ ? *timeTimeline_ : *timeline_; }  // needs timeline_
+    const std::vector<mg::tl::SectionMarker>& drawnMarkers() const { return timeTimeline_ ? timeMarkers_ : markers_; }
+    void buildTimeCopies();
+    int barAt(std::int64_t canvasX) const;
+    Axis axis_ = Axis::Beats;
+    std::unique_ptr<mg::tl::Timeline> timeTimeline_;
+    std::vector<mg::tl::SectionMarker> timeMarkers_;
+    std::unique_ptr<mg::roll::Scene> timeScene_;
     QString modelError_;
     mg::tl::TimelineLayout layout_;
     mg::roll::Viewport vp_;

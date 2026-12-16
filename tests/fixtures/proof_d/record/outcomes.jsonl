@@ -1,0 +1,2 @@
+{"call_number": 1, "delta": {"candidates_added": 1, "versions_added": 1}, "outcome": "applied", "scope_leak": false}
+{"call_number": 2, "delta": {"candidates_added": 0, "versions_added": 0}, "outcome": "answered", "scope_leak": false}

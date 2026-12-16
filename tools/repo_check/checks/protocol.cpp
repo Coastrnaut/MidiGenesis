@@ -1,4 +1,4 @@
-// protocol (CTest governance.protocol, governance.protocol_negative; MG-145; batch R6-278, MG-854): the experimental
+// protocol (CTest governance.protocol, governance.protocol_negative; MG-145; MG-854): the experimental
 // protocol checker, ported from scripts/protocol_check.py with the same rules, PROTOCOL/MANIFEST/REFUSED lines, summary
 // and exit codes; its negative suite (tests/scripts/test_protocol_check.py) is the self-test.
 //   mg_repo_check protocol check [--root DIR]

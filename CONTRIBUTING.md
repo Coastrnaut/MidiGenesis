@@ -41,7 +41,7 @@ or number.
 
 How a feature is planned, recorded and checked before it merges is described in the
 [feature process](docs/lab/process/speckit.md). The full earlier version of this page, with the ledger and check
-commands, is kept in [docs/lab/reference/root/CONTRIBUTING.md](docs/lab/reference/root/CONTRIBUTING.md).
+commands, is kept in [docs/README.md](docs/README.md#contributing-to-midigenesis).
 
 ## Where the documentation lives
 

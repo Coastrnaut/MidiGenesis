@@ -1,4 +1,4 @@
-// `mg_evidence run-all` (MG-950, Round 7 OA): scripts/experiments/evidence.py's run-all (plan, run_all, run_entry,
+// `mg_evidence run-all` (MG-950): scripts/experiments/evidence.py's run-all (plan, run_all, run_entry,
 // summarize_status and the CLI rules of main) in C++, over the MG-908 registry and selfcheck libraries, the MG-910
 // bundle writer and the journal (journal.cpp). Each entry runs through `mg_evidence run --entry Exx` (MG-951) instead of
 // `python -I run_experiment.py`. The entry child starts through `mg_evidence_poll exec` with evidence.py's 7200 s
@@ -12,6 +12,7 @@
 #include "journal.h"
 #include "proc.h"
 #include "registry.h"
+#include "run_preflight.h"
 #include "midigenesis/core/platform.h"
 #include "runner_checks.h"
 #include "selfcheck.h"
@@ -181,6 +182,10 @@ struct RunAllOptions {
     fs::path root, registryPath;
     std::optional<fs::path> out, resume, binRoot, devBin;
     std::optional<fs::path> cleanroomRecord;  // E26 arm B (MG-769 amendment 001 ruling (b)), passed to every entry run
+    // owner decision 97: the registered-run preflight's intended revision, profile and spend journal (run_preflight.h),
+    // checked here before anything is written and passed to every entry run
+    std::optional<std::string> revision;
+    std::optional<fs::path> profile, spendJournal;
     std::optional<std::string> only, clock, probeCmd, python, runner;
     double entryTimeout = 7200;  // evidence.py run_entry's subprocess timeout; --test-entry-timeout (test only)
     std::vector<std::string> testRunner;  // test only: a JSON list started instead of mg_evidence (condition 10 case)
@@ -286,8 +291,25 @@ mg::Json summarizeStatus(const std::string& id, const EntryRun& r, std::vector<s
 
 // evidence.py run_all(); `missing` collects the condition 10 keys (exit 5 after the summary).
 mg::Json runAll(const RunAllOptions& a, const mg::Json& reg, std::vector<std::string>& missing) {
-    const mg::Json p = plan(a.root, reg, a.only, a.rerunAll);
     std::error_code ec;
+    if (a.binRoot) {
+        // owner decision 97: a registered start or resume passes the shared preflight before anything is written
+        RunPreflightOptions o;
+        o.base.binRoot = fs::absolute(*a.binRoot).lexically_normal();
+        if (a.cleanroomRecord) o.base.cleanroomRecord = fs::absolute(*a.cleanroomRecord).lexically_normal();
+        o.phase = a.resume ? "resume" : "start";
+        if (a.resume) o.runDir = fs::absolute(*a.resume).lexically_normal();
+        o.revision = a.revision;
+        o.profile = a.profile;
+        o.spendJournal = a.spendJournal;
+        o.legacy = !a.revision && !a.profile;
+        std::vector<std::string> notes;
+        const auto r = sharedRunChecks(a.root, o, &notes);
+        for (const auto& n : notes) std::fprintf(stderr, "mg_evidence run-all: note: %s\n", n.c_str());
+        std::fflush(stderr);
+        if (r) throw EvidenceError(kExitRefused, "evidence.refused." + r->code, "refused: " + r->reason);
+    }
+    const mg::Json p = plan(a.root, reg, a.only, a.rerunAll);
     fs::path out;
     if (a.resume) {
         out = fs::absolute(*a.resume).lexically_normal();
@@ -368,6 +390,10 @@ mg::Json runAll(const RunAllOptions& a, const mg::Json& reg, std::vector<std::st
         bins = {"--bin-root", pathToUtf8(fs::absolute(*a.binRoot).lexically_normal())};
         if (a.cleanroomRecord)
             bins.insert(bins.end(), {"--cleanroom-record", pathToUtf8(fs::absolute(*a.cleanroomRecord).lexically_normal())});
+        if (a.revision) bins.insert(bins.end(), {"--revision", *a.revision});
+        if (a.profile) bins.insert(bins.end(), {"--profile", pathToUtf8(fs::absolute(*a.profile).lexically_normal())});
+        if (a.spendJournal)
+            bins.insert(bins.end(), {"--spend-journal", pathToUtf8(fs::absolute(*a.spendJournal).lexically_normal())});
     } else {
         bins = {"--dev-bin", pathToUtf8(fs::absolute(*a.devBin).lexically_normal())};
     }
@@ -590,10 +616,11 @@ Command runAllCommand() {
     c.summary = "run every registered entry in dependency order with the journal (evidence.py run-all)";
     c.schema = kSummarySchema;
     c.usage = "[--root DIR] [--registry FILE] [--out DIR | --resume DIR] [--only Exx] [--bin-root DIR [--cleanroom-record FILE] | --dev-bin DIR] "
-              "[--clock T] [--jobs N] [--dry-run] [--rerun-all] [--python EXE] [--runner FILE]";
+              "[--clock T] [--jobs N] [--dry-run] [--rerun-all] [--python EXE] [--runner FILE] [--revision REV] [--profile FILE] "
+              "[--spend-journal FILE]";
     c.valueOptions = {"root", "registry", "out", "only", "bin-root", "dev-bin", "clock", "resume", "jobs", "python",
                       "runner", "test-pause-file", "test-pause-at", "test-probe-cmd", "test-runner",
-                      "test-entry-timeout", "cleanroom-record"};
+                      "test-entry-timeout", "cleanroom-record", "revision", "profile", "spend-journal"};
     c.flagOptions = {"dry-run", "rerun-all", "test-no-verify"};
     c.run = [](const Args& args) {
         RunAllOptions a;
@@ -605,6 +632,9 @@ Command runAllCommand() {
         if (auto v = args.value("bin-root")) a.binRoot = pathFromUtf8(*v);
         if (auto v = args.value("dev-bin")) a.devBin = pathFromUtf8(*v);
         if (auto v = args.value("cleanroom-record")) a.cleanroomRecord = pathFromUtf8(*v);
+        a.revision = args.value("revision");
+        if (auto v = args.value("profile")) a.profile = pathFromUtf8(*v);
+        if (auto v = args.value("spend-journal")) a.spendJournal = pathFromUtf8(*v);
         a.clock = args.value("clock");
         a.probeCmd = args.value("test-probe-cmd");
         a.python = args.value("python");

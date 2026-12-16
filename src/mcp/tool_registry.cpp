@@ -15,6 +15,7 @@
 #include "midigenesis/mcp/resources.h"
 #include "midigenesis/mcp/schema_validator.h"
 #include "midigenesis/mcp/workspace.h"
+#include "midigenesis/mcp/write_class.h"
 
 namespace mg::mcp {
 
@@ -233,6 +234,18 @@ std::optional<ToolOutcome> ToolRegistry::call(std::string_view name, const Json&
     // MG-1146: inside a GEN tool call only read-only tools run (refused before anything else); the guard records the inner handler.
     if (spec->sideEffect != SideEffect::ReadOnly && core::guardWrite("registry:" + spec->name))
         return errorOutcome("gen.not_read_only: " + spec->name + " is not read-only and may not run inside a GEN tool call");
+    // MG-3579: engines work on copies. A generate-class tool never writes the active song or a file at run time, whatever
+    // it declares, and an AI client never runs a host control (merge, promote, project mutations) unless the person started
+    // the server with --grant-merge (ctx.songMergeTarget); the tools themselves still check the named branch.
+    {
+        const WriteClass w = writeClassOf(*spec);
+        if (w.generateClass && w.keeps != Keeps::Nothing && w.keeps != Keeps::CandidateOnly)
+            return errorOutcome("mcp.tool.generate_writes_song: " + spec->name +
+                                " is a generate tool and may only stage a candidate; nothing was changed");
+        if (ctx.aiRole && w.hostControl && !ctx.songMergeTarget)  // a person's --grant-merge keeps merge and promote open
+            return errorOutcome("mcp.tool.host_control_closed: " + spec->name +
+                                " is a host control for the person and is closed to AI roles; nothing was changed");
+    }
     if (auto issues = validate(spec->inputSchema, args); !issues.empty()) return issuesOutcome("mcp.tool.invalid_arguments: invalid arguments for " + spec->name, issues);
     ToolOutcome out;
     try {

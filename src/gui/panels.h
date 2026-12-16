@@ -83,12 +83,18 @@ public:
     const std::vector<evo::Candidate>& candidates() const { return cands_; }
     // metric-by-metric difference table (b - a)
     std::vector<std::pair<std::string, double>> compare(std::size_t a, std::size_t b) const;
-    void useCandidate(std::size_t i);  // copies into the document as an undoable step; the candidate is untouched
+    // MG-3576: adopts only the notes of the parts the variant changed, as one approved step; the candidate is untouched.
+    // variant.unknown, variant.stale (the song changed after the variations were made), variant.other_song,
+    // variant.unchanged, and the scope check's lock refusals. The reason is shown under the table.
+    Status useCandidate(std::size_t i);
+    QString statusText() const;
 
 private:
     StudioDocument* doc_;
     std::vector<evo::Candidate> cands_;
     QTableWidget* table_;
+    QLabel* status_ = nullptr;
+    QString baseToken_;
 };
 
 // ---------------- MG-115 ----------------
@@ -99,6 +105,7 @@ public:
     void refresh();
     int metricRows() const;
     int unknownWarnings() const;
+    QString playingText() const;  // MG-3056: how long each part sounds, rests or plays shortened notes
     void setWeight(const std::string& metric, double w);   // recomputes the candidate ranking only
     void setCandidates(std::vector<evo::Candidate>* c) { cands_ = c; rank(); }
     std::vector<std::size_t> ranking() const { return ranking_; }
@@ -107,6 +114,7 @@ public:
 private:
     StudioDocument* doc_;
     QTableWidget* table_;
+    QLabel* playing_;
     analysis::WeightProfile profile_;
     std::vector<evo::Candidate>* cands_ = nullptr;
     std::vector<std::size_t> ranking_;

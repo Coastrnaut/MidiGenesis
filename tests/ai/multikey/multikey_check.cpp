@@ -4,6 +4,7 @@
 //   r6_multikey_check caps      <scratch dir>   core.r6_multikey_caps
 //   r6_multikey_check no_resend <scratch dir>   core.r6_multikey_no_resend
 //   r6_multikey_check hard_stop <scratch dir>   core.r6_multikey_hard_stop (chore C32: 2026-12-12 23:59 EST, injected clock)
+//   r6_multikey_check failure_costs <scratch dir>   core.r6_multikey_failure_costs (amendment 001: what a failed request costs)
 // Prints "r6_multikey_check: OK <mode>" on success.
 #include "mg_test_main.h"
 
@@ -458,9 +459,137 @@ int hardStop(const fs::path& dir) {
     return 0;
 }
 
+// ---------------- core.r6_multikey_failure_costs (specs/871-*/amendments/001.md) ----------------
+int failureCosts(const fs::path& dir) {
+    using K = ai::FailureKind;
+    const auto cutOff = [] {  // an answer that reached its output limit, received on HTTP 200
+        ai::StructuredResponse r;
+        r.failure = ai::makeFailure(K::LimitExceeded, "response.truncated", "planted cut-off answer", 200);
+        return r;
+    };
+    const auto withUsage = [](ai::StructuredResponse r, std::int64_t tokens) {
+        r.usage.outputTokens = tokens;
+        r.usage.reported = true;
+        return r;
+    };
+    // 1. Reported usage is charged exactly, whatever the failure; nothing stays reserved.
+    for (const auto& reply : {withUsage(cutOff(), 700), withUsage(failReply(K::Timeout), 700), withUsage(failReply(K::Cancelled), 700),
+                              withUsage(failReply(K::RateLimited, 429), 700), withUsage(failReply(K::SpendLimit, 402), 700)}) {
+        Rig rig(dir, "usage", ring({{"a", 50}, {"b", 0}}));
+        Double d(*rig.session, {reply});
+        ai::KeyRolloverProvider p(d, *rig.session, prices());
+        const auto r = p.send(request(1000));
+        CHECK(!r.ok && r.failure.kind == reply.failure.kind && d.calls == 1);
+        const auto l = ai::loadKeyRingLedger(rig.ledgerPath).value();
+        CHECK(l.find("a")->spentMicros == 750 && l.find("a")->reservedMicros == 0);
+        CHECK(l.find("a")->exhausted == (reply.failure.kind == K::SpendLimit));
+        CHECK(l.active == (reply.failure.kind == K::SpendLimit ? "b" : "a"));
+    }
+    // 2. The same cut-off answer without usage keeps the worst case reserved.
+    {
+        Rig rig(dir, "no-usage", ring({{"a", 50}}));
+        Double d(*rig.session, {cutOff()});
+        ai::KeyRolloverProvider p(d, *rig.session, prices());
+        CHECK(!p.send(request(1000)).ok);
+        const auto l = ai::loadKeyRingLedger(rig.ledgerPath).value();
+        CHECK(l.find("a")->spentMicros == 50 && l.find("a")->reservedMicros == 1000);
+    }
+    // 3. A settlement or a credit mark that cannot be written: the answer is returned, the next request is refused.
+    for (const bool credit : {false, true}) {
+        const fs::path file = dir / (credit ? "unsaved-credit.json" : "unsaved.json");
+        auto start = ring({{"a", 0}, {"b", 0}});
+        CHECK(ai::saveKeyRingLedger(mg::pathToUtf8(file), start).ok());
+        int writes = 0;
+        std::vector<ai::KeyRingNotice> notices;
+        ai::KeyRingSession s(
+            start,
+            [&](const ai::KeyRingLedger& x) -> mg::Status {
+                // Write 1 is the reservation, 2 the settlement, 3 the credit mark.
+                if (++writes == (credit ? 3 : 2)) return mg::Status::fail("keyring.ledger_write", "planted: " + mg::pathToUtf8(file.filename()));
+                return ai::saveKeyRingLedger(mg::pathToUtf8(file), x);
+            },
+            {}, [&](const ai::KeyRingNotice& n) { notices.push_back(n); });
+        Double d(s, {credit ? failReply(K::SpendLimit, 402) : okReply(700)});
+        ai::KeyRolloverProvider p(d, s, prices());
+        const auto r = p.send(request(1000));
+        CHECK(credit ? r.failure.kind == K::SpendLimit : r.ok && r.text == "{}");
+        CHECK(countKind(notices, "ledger_unsaved") == 1);
+        for (int i = 0; i < 2; ++i) {
+            const auto next = p.send(request(1000));
+            CHECK(!next.ok && next.failure.code == "keyring.ledger_unsaved" && next.failure.kind == K::SpendLimit);
+            CHECK(next.failure.message.find(mg::pathToUtf8(file.filename())) != std::string::npos);
+        }
+        CHECK(d.calls == 1 && countKind(notices, "ledger_unsaved") == 1);
+        const auto l = ai::loadKeyRingLedger(mg::pathToUtf8(file)).value();
+        CHECK(l.find("a")->reservedMicros == (credit ? 0 : 1000) && l.find("a")->spentMicros == 0);
+        // A restart reads the ledger again and sends.
+        ai::KeyRingSession again(l, [&](const ai::KeyRingLedger& x) { return ai::saveKeyRingLedger(mg::pathToUtf8(file), x); });
+        Double d2(again, {okReply(10)});
+        ai::KeyRolloverProvider p2(d2, again, prices());
+        CHECK(p2.send(request(1000)).ok && d2.calls == 1);
+        CHECK(again.snapshot().find("a")->spentMicros == 10);
+    }
+    // 4. As before: a completed answer or a refusal without usage costs the worst case, a rate limit or a bad key nothing.
+    {
+        ai::StructuredResponse unreported = okReply(0);
+        unreported.usage.reported = false;
+        const std::vector<std::pair<ai::StructuredResponse, std::int64_t>> before = {
+            {unreported, 1000}, {failReply(K::Refusal, 200), 1000}, {withUsage(failReply(K::Refusal, 200), 30), 30}, {failReply(K::RateLimited, 429), 0},
+            {failReply(K::Authentication, 401), 0}};
+        for (const auto& [reply, spent] : before) {
+            Rig rig(dir, "as-before", ring({{"a", 0}}));
+            Double d(*rig.session, {reply});
+            ai::KeyRolloverProvider p(d, *rig.session, prices());
+            (void)p.send(request(1000));
+            const auto l = rig.session->snapshot();
+            CHECK(l.find("a")->spentMicros == spent && l.find("a")->reservedMicros == 0);
+        }
+    }
+    // 5. Every kind of the table, with the HTTP status it is refused with and without one.
+    using C = ai::KeyRingCost;
+    struct Row {
+        K kind;
+        int http;
+        C refused, noStatus;
+    };
+    const std::vector<Row> table = {
+        {K::None, 200, C::ChargeWorst, C::ChargeWorst},       {K::Refusal, 200, C::ChargeWorst, C::ChargeWorst},
+        {K::SpendLimit, 402, C::Release, C::KeepReserved},    {K::InvalidRequest, 400, C::Release, C::Release},
+        {K::Authentication, 401, C::Release, C::KeepReserved}, {K::Permission, 403, C::Release, C::KeepReserved},
+        {K::NotFound, 404, C::Release, C::KeepReserved},      {K::RateLimited, 429, C::Release, C::KeepReserved},
+        {K::ContextExhausted, 400, C::Release, C::KeepReserved}, {K::Offline, 200, C::KeepReserved, C::Release},
+        {K::PolicyRefused, 200, C::KeepReserved, C::Release}, {K::ConsentRequired, 200, C::KeepReserved, C::Release},
+        {K::CredentialMissing, 200, C::KeepReserved, C::Release}, {K::Unsupported, 200, C::KeepReserved, C::Release},
+        {K::RemoteFallbackRefused, 200, C::KeepReserved, C::Release}, {K::LimitExceeded, 200, C::KeepReserved, C::Release},
+        {K::Overloaded, 529, C::KeepReserved, C::KeepReserved}, {K::ServerError, 500, C::KeepReserved, C::KeepReserved},
+        {K::Timeout, 408, C::KeepReserved, C::KeepReserved},  {K::Cancelled, 200, C::KeepReserved, C::KeepReserved},
+        {K::Network, 200, C::KeepReserved, C::KeepReserved},  {K::MalformedResponse, 200, C::KeepReserved, C::KeepReserved}};
+    std::set<K> kinds;
+    for (const auto& row : table) {
+        kinds.insert(row.kind);
+        CHECK(ai::keyRingCostWithoutUsage(ai::makeFailure(row.kind, "test.code", "", row.http)) == row.refused);
+        CHECK(ai::keyRingCostWithoutUsage(ai::makeFailure(row.kind, "test.code", "")) == row.noStatus);
+    }
+    CHECK(kinds.size() == static_cast<std::size_t>(K::ContextExhausted) + 1);  // the last kind of the list
+    // An error inside a started answer, and an answer refused by the checks after it arrived.
+    CHECK(ai::keyRingCostWithoutUsage(ai::makeFailure(K::InvalidRequest, "claude.invalid_request_error", "")) == C::KeepReserved);
+    CHECK(ai::keyRingCostWithoutUsage(ai::makeFailure(K::LimitExceeded, "response.oversized", "")) == C::KeepReserved);
+    // A billing error inside a started answer keeps the worst case of its key, and the next request uses the next key.
+    {
+        Rig rig(dir, "billing-inside", ring({{"a", 0}, {"b", 0}}));
+        Double d(*rig.session, {failReply(K::SpendLimit), okReply(10)});
+        ai::KeyRolloverProvider p(d, *rig.session, prices());
+        CHECK(!p.send(request(1000)).ok);
+        const auto l = rig.session->snapshot();
+        CHECK(l.find("a")->reservedMicros == 1000 && l.find("a")->spentMicros == 0 && l.find("a")->exhausted && l.active == "b");
+    }
+    std::printf("r6_multikey_check: OK failure_costs\n");
+    return 0;
+}
+
 MG_TEST_MAIN_ARGS(r6_multikey_check, int argc, char** argv) {
     if (argc < 3) {
-        std::fprintf(stderr, "usage: r6_multikey_check rollover|caps|no_resend|hard_stop <scratch dir>\n");
+        std::fprintf(stderr, "usage: r6_multikey_check rollover|caps|no_resend|hard_stop|failure_costs <scratch dir>\n");
         return 2;
     }
     const std::string mode = argv[1];
@@ -471,6 +600,7 @@ MG_TEST_MAIN_ARGS(r6_multikey_check, int argc, char** argv) {
     if (mode == "caps") return caps(dir);
     if (mode == "no_resend") return noResend(dir);
     if (mode == "hard_stop") return hardStop(dir);
+    if (mode == "failure_costs") return failureCosts(dir);
     std::fprintf(stderr, "unknown mode %s\n", mode.c_str());
     return 2;
 }

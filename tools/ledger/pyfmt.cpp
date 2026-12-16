@@ -1,4 +1,4 @@
-// Python value semantics (MG-837, R6-261). See pyfmt.h.
+// Python value semantics (MG-837). See pyfmt.h.
 #include "pyfmt.h"
 
 #include "text.h"

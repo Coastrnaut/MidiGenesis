@@ -7,7 +7,7 @@
 #    root and pitch classes at the same tick;
 #  - --out FILE writes the same note list (final LF, the file's sha256 equals output.sha256); no output carries the
 #    scratch folder path;
-#  - red-team B1/B2 on the 24 R6-004 songs: the exported voices (names, order, ranges) equal the product adapter's
+#  - red-team B1/B2 on the 24 plan item 004 songs: the exported voices (names, order, ranges) equal the product adapter's
 #    (oracle `voices`, voicedPassageFromComposition: median-pitch order, instrument ranges), in at least one song the
 #    order differs from track order; voice_order is median_pitch; reference.outcome is runs or refused and every
 #    refused_because reason is listed in not_carried; every phrase end is a chord onset; songs whose chord map is
@@ -156,7 +156,7 @@ check_error("--out exists" 7 studio.output.exists theory export-notes --input "$
 
 check_error("--humanize off on a recorded SMF" 7 studio.theory.realisation_unknown theory export-notes --input "${FIXTURES}/${_id}.mid" --humanize off --json)
 
-# ---- red-team B1/B2: the 24 R6-004 songs against the product adapter ----
+# ---- red-team B1/B2: the 24 plan item 004 songs against the product adapter ----
 # Sets <out> to "" when the exported voices (name, order, range) equal the adapter's voices JSON, else the reason.
 function(voices_verdict out notes adapter)
     string(JSON _nv ERROR_VARIABLE _e1 LENGTH "${notes}" voices)

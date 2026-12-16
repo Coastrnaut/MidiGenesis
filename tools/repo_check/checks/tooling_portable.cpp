@@ -1,4 +1,4 @@
-// tooling-portable (CTest governance.r6_tooling_portable / governance.r6_tooling_portable_selftest; MG-868, R6-292).
+// tooling-portable (CTest governance.r6_tooling_portable / governance.r6_tooling_portable_selftest; MG-868).
 // Holds the owner's portable-tooling rule (docs/lab/process/scripts-consolidation-plan.md): the tooling is standard
 // C++20 plus CMake and CTest, without Windows-only headers, COM, .NET, Win32 calls, cmd or PowerShell.
 //
@@ -53,6 +53,14 @@ const std::vector<AllowEntry>& realAllowlist() {
         {"cmake/msvc_env.cmake", {"shell-command"}, Kind::Permanent, "",
          "local Ninja builds: loads the MSVC x64 developer environment from vcvars64.bat, which only cmd can run; "
          "Windows-only by nature (the product is native Windows MSVC)"},
+        {"tests/evidence/kit/records.cmake", {"shell-command"}, Kind::Permanent, "",
+         "MG-1506 link cases: a Windows folder junction (cmd /c mklink /J) is the only folder link that needs no special "
+         "right; CMake's file(CREATE_LINK SYMBOLIC) needs Developer Mode or elevation there. Inside if(WIN32); other "
+         "platforms use file(CREATE_LINK)"},
+        {"tests/evidence/run_preflight/run_preflight.cmake", {"shell-command"}, Kind::Permanent, "",
+         "run-preflight L2 sealed-path case: the same Windows folder junction (cmd /c mklink /J) as the MG-1506 link "
+         "cases, so the sealed check is tested through a link without Developer Mode or elevation. Inside if(WIN32); "
+         "other platforms use file(CREATE_LINK)"},
     };
     return list;
 }

@@ -1,8 +1,18 @@
 # MidiGenesis — agent runbook
 
-Authoritative scope: Owner 2026-12-09: Round 8 (`docs/lab/engineering/rounds/round8/round8-master-plan.md` on `round8/refactor`, OD-R8-16) is the active plan from the MG-769 pass record onwards; it stays on branches until the X06 closeout. Earlier: `docs/lab/engineering/autocreator.md` (869 cumulative; Round 6 MG-644..MG-869 (MG-828..835 the RP-178 end-user fixes, MG-836..869 the C++/CMake tooling consolidation, amendments 2026-12-04), the Paper v2 evidence pack from the research Round 6 plan, started by the owner 2026-12-04 right after Round 5, is the active plan, with entries in `docs/lab/engineering/rounds/round6/round6-plan.md`, research prompts in `docs/lab/round6/prompts.md` and outputs under docs/lab/engineering/rounds/round6/; Round 5 MG-612..MG-643 is complete (32/32) and its plan is archived in docs/lab/engineering/rounds/archive/autocreator-round5.md; Round 4 MG-582..MG-611 and the Round 3 plan MG-302..MG-581 are archived beside it; prior records preserved). Constitution: `.specify/memory/constitution.md`.
-Execution ledger: `.autonomy/ledger.json` (validate with `build/windows-msvc/Release/mg_ledger.exe validate`; mg_ledger is built by the Release build or `cmake --build --preset windows-msvc-release --target mg_ledger`).
-After every ledger update regenerate `mg_ledger evidence` (writes docs/lab/engineering/reports/feature-evidence.md) and `mg_ledger owner-review --write` (writes docs/lab/engineering/rounds/round2/owner-review.md; CTest `governance.owner_review` fails when stale).
+Working rule (owner decision 97, 2026-12-14: "yes approve all as recommended", via the PM; confirmed in the lead
+session, "Yes, apply both"): The working tree describes the current product. The ledger owns open work, dependencies and
+acceptance. Preserve every open, blocked and parked item. Use an existing MG id where it fits. New capabilities and changed
+public contracts need an MG id. Use a short Spec Kit spec for substantial or risky behavior changes. Routine fixes,
+refactors and documentation need a focused diff and relevant checks, without eight mandatory skills, a new id or a separate
+gate. Group related changes behind one product gate. Update readers with every move. Keep at most 40 tracked docs files
+including paper and contracts. History lives in Git. Historical freezes govern reproduction at the cited revision only. No
+tags, bundles, history rewrites or force pushes.
+Constitution: `.specify/memory/constitution.md` (3.0.0). Phase 2 of the slim-down (the approved STEER.md proposal on
+steer/codex, waves 0-4) carries this out; until a wave removes a check, CI may still run it.
+Execution ledger: `.autonomy/ledger.json` (validate with `mg_ledger validate`; mg_ledger is built by the Release build or
+`cmake --build --preset windows-msvc-release --target mg_ledger`). The generated ledger views (`mg_ledger evidence`,
+`mg_ledger owner-review --write`) are optional build outputs; regenerate them only while a CI check still requires them.
 Engineering plans, round folders, release, security, research register and reports live under docs/lab/engineering/ and are engineering-owned; the rest of docs/lab is research-owned.
 
 ## Hard rules
@@ -61,6 +71,14 @@ Engineering plans, round folders, release, security, research register and repor
   credentials or other secrets. Only lanes started with an explicit CLI backend use it, never the in-app path. CLI cells
   are a separate arm, never pooled with API cells, with the CLI version and flags recorded per cell; transcripts stay in
   out/ run folders and only their hashes are committed (owner ~17:40 EST via PM, "yea approved as recommended").
+  Owner amendment 2026-12-13 (~23:00 EST, PM session: "yes allow claude code in the studio"; confirmed in the lead
+  session, "yes add it"): this replaces "never the in-app path" above. The studio may use Claude Code CLI headless mode
+  as an opt-in backend that is always announced. The conditions above still hold: research's isolation flags, never
+  `--bare`; refuse to start when any API-key variable is set, and log the auth mode; never read, copy or log Claude Code's
+  stored credentials or other secrets. A usage guard pauses at the configured 5-hour limit and stops at 79% of the week.
+  Each call records the CLI version and flags. The person consents before the first call and sees the outbound content
+  and usage before each send. There is no silent fallback or switch to the API or another provider, and the API and
+  offline paths are unchanged. In experiments, CLI cells stay a separate arm.
 - No specialized neural music models, training, tokenizer expansion or distillation in active scope. Preserve historical specs/evidence; remove obsolete runtime candidates and paths with migration tests (MG-138). Claude via official API or local stdio MCP, local Qwen optional. Core remains Qt/network-free.
 - Research primary literature and official APIs; record source, claims, limitations, provenance and independent fixtures in docs/lab/engineering/research/round2-musical-intelligence.md and the source register. No copied music/corpora or fabricated listening.
 - Implement MGL, musical tool registry/MCP, 20 role profiles, localized critique, >=250 strategies and >=100 metrics. Enforce track/chord/note locks, transactional changes and user approvals. Preserve historical fixture hashes or version changes explicitly.
@@ -97,22 +115,28 @@ Engineering plans, round folders, release, security, research register and repor
   BEFORE merging or gating its work; keep a ready queue of next features with briefs; an unrecorded predecessor
   is not a blocker (disjoint files plus a divergence note); gates and CI never hold a slot empty. Check the
   running agent count at every notification.
-- **Gates skip Debug**: always use `cmake -DGATE_ACTION=run -DGATE_FEATURE=MG-NNN -P cmake/gate.cmake` (or
-  `cmake --workflow --preset gate`), whose default steps are configure, build-release, test-release, core-configure,
-  core-build-release, core-test-release (owner 2026-12-04: the local gate no longer builds Debug; CI keeps the Debug compile check for the full and the core
-  build. Owner 2026-12-03: core tests run on the Release core build; owner amendment 2026-12-11, build-engineer session
-  16:52 EST "yes to MG-1201, narrow the core test step", confirmed in the lead session "Yes, add both": once MG-1201 is
-  merged, core-test-release runs only core., unit., regression., policy. and perf. tests; the other duplicates run in
-  test-release, and governance.qt_free_core and the configure-time mg_core link check stay). CI skips docs-only pushes (docs/lab/**,
+- **Fast gate (owner decision 96, 2026-12-14: "do the slim down now and get me a gate that passes in 30 minutes,
+  im not waiting hours for the next gate"; confirmed in the lead session, "yes, put the fast gate wording in
+  CLAUDE.md")**: always use `cmake -DGATE_ACTION=run -DGATE_FEATURE=MG-NNN -DGATE_PRESET_FAMILY=windows-msvc-ninja -P
+  cmake/gate.cmake` (or `cmake --workflow --preset gate`). Its default steps are configure, build-release and
+  test-product. test-product runs only the product guards: the Release suite without the labels `history` and `full`
+  (tests/gate_scope.cmake). The Qt-free proof in the gate is the configure-time mg_core link-closure guard plus
+  governance.qt_free_core, build.qt_free_core_guard and build.core_only; CI keeps the Qt-free core builds and the Debug
+  compile check for the full and the core build. The separate core steps and the full Release suite still run by name
+  when needed (before a release candidate, for example):
+  `-DGATE_STEPS=configure,build-release,test-release,core-configure,core-build-release,core-test-release`. Phase-1
+  stopgap: CI still runs the `history` and `full` labels. In phase 2, with the owner's approval, the history checks are
+  removed outright, not kept in CI, so that any file can be edited, moved or deleted without them blocking it while CI
+  stays green. CI skips docs-only pushes (docs/lab/**,
   specs/rp-*/**, top-level *.md) and caches compiles with sccache (owner 2026-12-05: local Ninja agent builds use
   sccache too, see the slot rules; this reverses the Dec 4 CI-only decision). Round 5 scope is frozen (owner
-  2026-12-04): new fixes get Round 6 IDs. After each merge run `ctest --preset windows-msvc-release -R
-  "^(governance|docs)\." -j 8` on main. Test presets run ctest in parallel (`jobs` 16; owner 2026-12-07 "Yes, use 24": the gate's release test steps pass `-j 24`, `GATE_TEST_JOBS` overrides); mark any test that shares
+  2026-12-04): new fixes get Round 6 IDs. After each merge, product guards are checked by the next gate; governance
+  and docs checks run in CI (phase 1 only, see above). Test presets run ctest in parallel (`jobs` 16; owner 2026-12-07 "Yes, use 24": the gate's release test steps pass `-j 24`, `GATE_TEST_JOBS` overrides); mark any test that shares
   files with others `RUN_SERIAL`.
 - **Speed rules (owner, 2026-11-30)**: worktree agents build Release only (no Debug build; the
-  lead gate and CI still compile Debug). Research/design-only features (no C++/CMake changes) skip native builds and
-  run only their Python checkers plus `ctest --preset windows-msvc-release -R "^(governance|docs)\."`. The core-only
-  test presets exclude the build-independent `governance.*`/`docs.*` Python checks (they run in the Release suite).
+  CI still compiles Debug). Research/design-only features (no C++/CMake changes) skip native builds and tests; CI
+  runs the governance and docs checks (phase 1 only). The core-only test presets exclude the build-independent
+  `governance.*`/`docs.*` Python checks (they run in the Release suite in CI).
   Agent cap: 6 build-heavy agents plus up to 2 doc/research-only agents. Owner 2026-12-03: agents build and test with at most 8
   jobs (`-j 8`, ctest `-j 8`) at below-normal priority (`cmd //c "start /belownormal /wait /b cmake --build ... -j 8"`,
   children inherit it) so a running gate keeps the CPU; scripts start at most 4 helper processes at once (process-start failures 0xc0000142 seen under load).
@@ -121,8 +145,8 @@ Engineering plans, round folders, release, security, research register and repor
   and CTest `governance.qt_free_core`.
 - **Feature groups per agent (owner 2026-12-05, lesson)**: each build-slot agent works a group of about 5 related
   features at once, as in Round 5, not one feature per agent. A group shares one subsystem and has files disjoint from
-  the other slots' groups, and no feature in it waits on another slot. The agent runs all eight Spec Kit skills for
-  every feature: one specs/ directory each, the checklist review and dispositions each, and a commit after every step.
+  the other slots' groups, and no feature in it waits on another slot. Features that need a spec (see the working rule
+  above) get the Spec Kit skills, one specs/ directory each and the checklist review; commit after every logical step.
   It works on one group branch (`feat/mg-AAA-BBB-<area>`) and builds and tests incrementally. It runs the targeted
   tests of cycle-time rule 2 after its final `git merge main` and reports per feature. The lead merges the group once and records every id
   in it from one batch gate. Size each group to finish in about 4-6 h. Cycle-time rule 7 still splits a single
@@ -131,11 +155,13 @@ Engineering plans, round folders, release, security, research register and repor
 - **Cycle-time rules (owner, 2026-12-04; items 1-5 and 7-9 approved, item 6 rejected)**:
   1. The batch gate runs in its own worktree on a pinned commit (`cmake -P cmake/gate.cmake` with `-DGATE_WORKTREE=ON -DGATE_COMMIT=<rev>`); merges to main
      continue while it runs.
-  2. Owner 2026-12-07 ("Yes, targeted tests", build engineer's proposal): after their final `git merge main` agents run
-     targeted tests through the test pool instead of the full Release ctest: (a) each feature's own tests (the
-     feature regexes), (b) `^(governance|docs)\.`, (c) the tests of every area they changed (tests registered from the
-     touched tests/ subfolders, plus the CLI, MCP and studio suites when src/cli*, src/mcp or src/studio changed). The
-     batch gate is the only full run. If gate failures rise clearly above about 20% over the next two days, go back
+  2. Owner 2026-12-07 ("Yes, targeted tests"), amended by owner decision 96 (2026-12-14): after their final
+     `git merge main` agents run targeted tests through the test pool: (a) each feature's own tests (the feature
+     regexes), (b) the tests of every area they changed (tests registered from the touched tests/ subfolders, plus
+     the CLI, MCP and studio suites when src/cli*, src/mcp or src/studio changed). When the change touches tests/,
+     cmake/ or CMake files, they also run (c) `ctest --preset agent-ninja-product`, the gate's product guards. They
+     no longer run `^(governance|docs)\.`. The gate runs the product guards; CI runs the whole suite, `history` and
+     `full` included, until phase 2. If gate failures rise clearly above about 20% over the next two days, go back
      to the full agent run.
   3. The lead skips local re-verification when a branch already contains current main and has a green full-suite
      log; the gate is the backstop.
@@ -358,22 +384,19 @@ Qt-free core proof: `cmake --preset windows-msvc-core` + `windows-msvc-core-debu
 Spec Kit 1.2.4, Claude integration, Python scripts (`.specify/scripts/python`). Skills:
 `/speckit-specify`, `-clarify`, `-plan`, `-checklist`, `-tasks`, `-analyze`, `-implement`,
 `-converge`. One `specs/NNN-mg-XXX-slug/` directory per feature.
-**Run the full Spec Kit skill workflow for every feature**: bind it (`mg_ledger bind MG-XXX`),
-then invoke all eight skills in order — specify, clarify, plan, checklist, tasks, analyze, implement,
-converge — before gating. Never substitute scripts that write spec artifacts directly.
-Owner amendment 2026-12-09 (steer.md 11.10 Q5/Q6, owner: "Align to 11.10 (Recommended)"): the eight skills and the
-canonical `specs/NNN-…` folders stay unchanged. The manual holds a read-only shadow projection of them. Any change to Spec
+**When to use Spec Kit (owner decision 97)**: substantial or risky behavior changes get a short spec through the Spec
+Kit skills (bind the MG id with `mg_ledger bind`, then the skills that the change needs, through the Skill tool; never
+scripts that write spec artifacts directly). Routine fixes, refactors and documentation need a focused diff and relevant
+checks only.
+Owner amendment 2026-12-09 (steer.md 11.10 Q5/Q6, owner: "Align to 11.10 (Recommended)"): the canonical `specs/NNN-…`
+folders stay the home of specs. The manual holds a read-only shadow projection of them. Any change to Spec
 Kit output (for example writing needs pages or temporary spec folders) needs a pilot and a separate owner amendment, and
-the constitution's canonical-folder rule is reviewed then. Spec files have one home: `specs/NNN-…` (until an owner-approved pilot moves them into the manual). The manual reads them in place at build time; rendered output stays in the build folder and is never committed, and no spec file is copied or mirrored elsewhere (owner 2026-12-10, PM session 15:14 EST "Yes, make it explicit": "i dont want to copy spec kit files into two places, that seems redundant"; confirmed in the lead session, "Yes, add it"). Historical spec folders are retired only after X06 and an
-explicit amendment: readers are migrated first, each record's exact commit, path and bytes stay preserved and verifiable,
-an archive tag is authorized separately, and eligible folders retire in signed waves. Unresolved or live-pinned folders stay.
-Owner amendment 2026-12-12 (PM session ~13:03 EST, "Approve (Recommended)" on the lead's MG-1086 draft; confirmed in
-the lead session, "Yes, apply both"): MG-1086 may retire historical spec folders after the X06 closeout, in signed waves
-of at most 100 folders, one gated commit per wave, never with a force push. Every reader of a folder (tests, tools, docs,
-ledger spec_path, the manual) is migrated first and a test fails if one still points at a retired path; each retired
-folder's commit, path and file hashes stay printable from git history; folders of pending, blocked or live-pinned
-features and folders cited by a registration or freeze record stay. The archive tag still needs separate authorization.
-**Review checklists before implement, not after the gate (lesson 2026-12-03)**: Round 5 agents generated checklists
+the constitution's canonical-folder rule is reviewed then. Spec files have one home: `specs/NNN-…` (until an owner-approved pilot moves them into the manual). The manual reads them in place at build time; rendered output stays in the build folder and is never committed, and no spec file is copied or mirrored elsewhere (owner 2026-12-10, PM session 15:14 EST "Yes, make it explicit": "i dont want to copy spec kit files into two places, that seems redundant"; confirmed in the lead session, "Yes, add it"). Retiring spec folders (MG-1086 replacement, owner decision 97): After X06 migrate every live reader. Retire passed and
+explicitly superseded spec folders in two or three ordinary commits grouped by reader, using the same product batch gate.
+Record each pre-cut parent in the deleting commit message and recover paths and hashes from its diff and parent. No
+100-folder limit, separate signatures, extra gates or tags. Preserve open, blocked, parked, registered, unresolved and
+protected folders.
+**Review checklists before implement, not after the gate (lesson 2026-12-03; applies to specified work)**: Round 5 agents generated checklists
 but left every item `[ ]`. `mg_ledger set ... pass` refuses unchecked items, and editing spec.md/plan.md after the gated
 revision makes the evidence stale, so 23 of 27 gated features needed spec fixes and a second gate. Every feature agent
 therefore evaluates each checklist item against spec/plan/contracts right after `/speckit-checklist` and before

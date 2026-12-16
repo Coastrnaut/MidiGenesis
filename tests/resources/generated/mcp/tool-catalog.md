@@ -10,13 +10,13 @@ Counts are reported per kind and never summed.
 
 | Kind | Count | Discovered with |
 |---|---|---|
-| Tool contracts | 83 | `tools/list` |
-| Distinct operations (tool contracts minus variants) | 78 | `tools/list` |
+| Tool contracts | 92 | `tools/list` |
+| Distinct operations (tool contracts minus variants) | 87 | `tools/list` |
 | Generator strategies (each with its own id, version and parameters; run by `generator.run`) | 292 | `engines.search`, `generator.describe` |
 | Mutation operators | 66 | `evolve.operators` |
 | Crossover kinds | 5 | `evolve.operators` |
 | Arrangement templates (aliases not counted) | 108 | `arrangement.templates` |
-| Metrics (measurements, not operations; not counted toward the target) | 132 | `metrics.catalog` |
+| Metrics (measurements, not operations; not counted toward the target) | 133 | `metrics.catalog` |
 
 - Aliases: 0 (two tools with equal input schema, output schema, capabilities and class; must be 0).
 - Variants: 5 (same output schema, capabilities and class as another tool, with a strict subset of its inputs; counted as tool
@@ -48,11 +48,19 @@ Counts are reported per kind and never summed.
 | `candidate.create` | Create a candidate from a transaction | candidate_write | candidate.write, score.read | project_id, session_id, transaction | from_candidate_id |
 | `candidate.discard` | Discard a candidate | candidate_write | candidate.write | candidate_id, session_id | - |
 | `candidate.list` | List session candidates | read_only | workspace.session | session_id | - |
+| `chart.analyze` | Analyze MG Chart text | read_only | mgl.read | dialect, source, weights | lead_lane, loop_bars, references |
+| `chart.check` | Check MG Chart text | read_only | mgl.read | dialect, source | kit_revision, lanes, version |
+| `chart.extract` | Extract one performance from a chart | read_only | mgl.read | dialect, section, source | boundary_policy, lane, source_sha256, track |
+| `chart.format_preview` | Preview the canonical form of MG Chart text | read_only | mgl.read | - | dialect, project_id, text |
+| `chart.from_score` | MG Chart of the current score | read_only | mgl.read | project_id | - |
+| `chart.morph` | Review changes to a supplied performance | read_only | mgl.read | - | boundary_policy, catalog, dialect, lane, locked_notes, morph, notes, scope_sha256, section, source, source_sha256 |
+| `chart.patch` | Stage a patch of one MG Chart block | candidate_write | candidate.write, score.read | base_revision, block, fields, new_block, old_block_sha256, project_id, scope, source_sha256 | - |
+| `chart.write` | Serialize notes as MG Chart source | read_only | mgl.read | dialect, lane, notes | bars, boundary_policy, locked_notes, note_indices, pitch_range, scope_sha256, section, source, source_sha256, tempo, transpose, transpose_degrees |
 | `edit.apply` | Apply a patch as a new candidate | candidate_write | candidate.write, score.read | patch, project_id, session_id | candidate_id |
 | `edit.compare` | Compare two revisions | read_only | score.read | project_id, session_id | from_candidate_id, to_candidate_id |
 | `edit.preview` | Preview a patch | read_only | score.read | patch, project_id, session_id | candidate_id |
 | `edit.undo` | Undo the newest candidate step | candidate_write | candidate.write | candidate_id, expected_revision, session_id | - |
-| `engines.search` | Search generator engines | read_only | catalog.read | - | category, limit, offset, query, role |
+| `engines.search` | Search generator engines | read_only | catalog.read | - | accepts_shape_notes, category, limit, offset, query, role |
 | `evaluate.adherence` | Check adherence to a brief | read_only | score.read | project_id, session_id | brief, candidate_id, mgl, plan |
 | `evaluate.compare` | Compare two versions | read_only | score.read | candidate_b, project_id, session_id | candidate_a, ids, objectives |
 | `evaluate.critique_support` | Check a critique against measured facts | read_only | score.read | critique | candidate_id, facts, project_id, session_id |
@@ -65,19 +73,20 @@ Counts are reported per kind and never summed.
 | `evolve.rank` | Rank versions on objectives | read_only | score.read | objectives, project_id, session_id | candidates, guards, include_project, require_gate, unknown_policy |
 | `evolve.recombine` | Preview a recombination | read_only | score.read | kind, project_id, seed, session_id | candidate_a, candidate_b, track |
 | `evolve.refine` | Preview a local refinement | read_only | score.read | method, objectives, project_id, seed, session_id | bars, candidate_id, guards, iterations, ops, require_gate, start_bar, track |
-| `evolve.refine_keep` | Refine and keep the best as a candidate | candidate_write | candidate.write, score.read | method, objectives, project_id, seed, session_id | bars, candidate_id, guards, iterations, ops, require_gate, start_bar, track |
+| `evolve.refine_keep` | Refine and keep the best as a candidate | candidate_write | candidate.write, score.read | method, objectives, project_id, seed, session_id | bars, candidate_id, guards, iterations, operators_version, ops, require_gate, start_bar, track |
 | `evolve.search` | Run a bounded evolutionary search | candidate_write | candidate.write, score.read | base_revision, genes, objectives, project_id, seed, session_id | candidate_id, compact, generations, guards, keep, max_evaluations, population, require_gate |
 | `export.audio_preview` | Render a local audio preview | export | export.render, score.read | project_id, session_id | candidate_id, include_wav, seconds |
-| `export.midi` | Export a Standard MIDI File | export | export.render, score.read | project_id, session_id | candidate_id |
+| `export.lanes` | Export a Standard MIDI File for a DAW lane layout | export | export.render, score.read | layout, project_id, session_id | assign, candidate_id, exclude_muted, keep_empty, keep_sounds |
+| `export.midi` | Export a Standard MIDI File | export | export.render, score.read | project_id, session_id | candidate_id, keep_source_routes, ports |
 | `export.musicxml` | Export MusicXML | export | export.render, score.read | project_id, session_id | candidate_id |
 | `generator.apply` | Regenerate a track region as a candidate | candidate_write | candidate.write, score.read | base_revision, project_id, seed, session_id, strategy, track | candidate_id, from_bar, section, to_bar |
-| `generator.arpeggio` | Generate an arpeggio | read_only | catalog.read | seed | bars, bpm, chords, high, key, low, meter, params, start_bar, strategy |
-| `generator.bass` | Generate a bass line | read_only | catalog.read | seed | bars, bpm, chords, high, key, low, meter, params, start_bar, strategy |
-| `generator.chords` | Generate a chord part | read_only | catalog.read | seed | bars, bpm, chords, high, key, low, meter, params, start_bar, strategy |
-| `generator.describe` | Describe a generator strategy | read_only | catalog.read | strategy | - |
-| `generator.drums` | Generate a drum part | read_only | catalog.read | seed | bars, bpm, chords, high, key, low, meter, params, start_bar, strategy |
-| `generator.melody` | Generate a melody | read_only | catalog.read | seed | bars, bpm, chords, high, key, low, meter, params, start_bar, strategy |
-| `generator.run` | Run a generator strategy | read_only | catalog.read | seed, strategy | bars, bpm, chords, high, key, low, meter, params, role, start_bar |
+| `generator.arpeggio` | Generate an arpeggio | read_only | catalog.read | seed | bars, bpm, chords, guard_pad_bass, high, key, low, meter, one_note_riff, params, start_bar, strategy |
+| `generator.bass` | Generate a bass line | read_only | catalog.read | seed | bars, bpm, chords, guard_pad_bass, high, key, low, meter, one_note_riff, params, start_bar, strategy |
+| `generator.chords` | Generate a chord part | read_only | catalog.read | seed | bars, bpm, chords, guard_pad_bass, high, key, low, meter, one_note_riff, params, start_bar, strategy |
+| `generator.describe` | Describe a generator strategy | read_only | catalog.read | strategy | chord_response, chord_shift, control, declares, metadata_only, values |
+| `generator.drums` | Generate a drum part | read_only | catalog.read | seed | bars, bpm, chords, guard_pad_bass, high, key, low, meter, one_note_riff, params, start_bar, strategy |
+| `generator.melody` | Generate a melody | read_only | catalog.read | seed | bars, bpm, chords, guard_pad_bass, high, key, low, meter, one_note_riff, params, start_bar, strategy |
+| `generator.run` | Run a generator strategy | read_only | catalog.read | seed, strategy | bars, bpm, chords, controls, follow_chords, guard_pad_bass, high, input_policy, key, low, meter, one_note_riff, params, role, shape_notes, start_bar |
 | `guide.read` | Read MidiGenesis reference material | read_only | catalog.read | uri | - |
 | `harmony.apply` | Revise harmony bars as a candidate | candidate_write | candidate.write, score.read | base_revision, harmony, project_id, revisions, session_id | candidate_id |
 | `harmony.cadence` | Plan a cadence | read_only | catalog.read | seed, type | bars, key, style |
@@ -86,10 +95,10 @@ Counts are reported per kind and never summed.
 | `harmony.substitute` | Propose chord substitutions | read_only | catalog.read | romans, seed | borrowed, diatonic, key, locked, probability, tritone |
 | `harmony.voicing` | Voice a chord sequence | read_only | catalog.read | chords | forbid_crossing, key, max_spacing, require_root, voices |
 | `melody.apply_motif` | Replace a theme motif as a candidate | candidate_write | candidate.write, score.read | base_revision, motif, project_id, rhythm, session_id, theme | candidate_id |
-| `melody.constrained` | Generate a constrained melody | read_only | catalog.read | seed | bars, beam_width, bpm, chord_tones_on_strong_beats, chords, end_pitch_class, high, key, low, max_leap, meter, notes_per_beat, start_bar |
-| `melody.counterpoint` | Write first-species counterpoint | read_only | catalog.read | cantus, seed | bpm, high, key, low, meter, start_bar, strict |
+| `melody.constrained` | Generate a constrained melody | read_only | catalog.read | seed | anchors, bars, beam_width, bpm, chord_tones_on_strong_beats, chords, end_pitch_class, high, key, low, max_leap, meter, notes_per_beat, start_bar |
+| `melody.counterpoint` | Write first-species counterpoint | read_only | catalog.read | cantus, seed | bpm, high, key, low, meter, show_rejects, show_rules, start_bar, strict |
 | `melody.motif` | Generate a motif | read_only | catalog.read | seed | bars, bpm, chords, high, key, length, low, meter, start_bar |
-| `melody.phrase` | Develop a phrase pair | read_only | catalog.read | seed | bars_each, bpm, chords, high, key, length, low, meter, start_bar, type |
+| `melody.phrase` | Develop a phrase pair | read_only | catalog.read | seed | bars_each, bpm, cadence_on_chord, chords, high, key, length, low, meter, start_bar, type |
 | `melody.vary` | Vary a melodic line | read_only | catalog.read | notes, seed | bars, bpm, chords, high, key, low, meter, neighbor, octave, ornament, passing, start_bar, syncopation |
 | `metrics.catalog` | Browse the metric catalog | read_only | catalog.read | - | family, kind, limit, offset |
 | `metrics.styles` | List interpretation styles | read_only | catalog.read | - | - |
@@ -105,8 +114,8 @@ Counts are reported per kind and never summed.
 | `recipe.list` | List the curated recipes | read_only | catalog.read | - | - |
 | `recipe.validate` | Validate a recipe | read_only | catalog.read | recipe | - |
 | `rhythm.accent` | Accent a line | read_only | catalog.read | notes, pattern | amount, bars, bpm, medium, meter, pulses, rotation, start_bar, steps, strong, weak |
-| `rhythm.apply` | Regenerate a drum region as a candidate | candidate_write | candidate.write, score.read | base_revision, project_id, seed, session_id, strategy, track | candidate_id, from_bar, section, to_bar |
-| `rhythm.drums` | Generate a drum part | read_only | catalog.read | seed | bars, bpm, energy, fill_at_end, ghost_notes, meter, start_bar, style |
+| `rhythm.apply` | Regenerate a drum region as a candidate | candidate_write | candidate.write, score.read | base_revision, project_id, seed, session_id, strategy, track | candidate_id, fill_before, from_bar, section, to_bar |
+| `rhythm.drums` | Generate a drum part | read_only | catalog.read | seed | additive_groups, bars, bpm, energy, feel_percent, fill_at_end, ghost_notes, hats_per_unit, meter, rules, start_bar, style |
 | `rhythm.fill` | Generate a drum fill | read_only | catalog.read | - | bars, bpm, meter, start_bar, window_beats |
 | `rhythm.groove` | Apply a groove to a line | read_only | catalog.read | notes, seed | amount, bars, bpm, chords, feel, high, key, low, meter, start_bar, template |
 | `rhythm.polyrhythm` | Generate a polyrhythm | read_only | catalog.read | ratios | bars, bpm, cycle_bars, gate, meter, pitches, start_bar |

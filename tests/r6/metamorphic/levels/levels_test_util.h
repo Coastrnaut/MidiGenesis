@@ -1,5 +1,5 @@
 #pragma once
-// MG-717 (R6-145) shared helpers of the construct level-set checks: the frozen seeds, the manifest builder and the
+// MG-717 shared helpers of the construct level-set checks: the frozen seeds, the manifest builder and the
 // file helpers. Qt-free, offline.
 #include <cstdint>
 #include <functional>

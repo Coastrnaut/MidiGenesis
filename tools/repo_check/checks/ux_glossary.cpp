@@ -1,5 +1,5 @@
 // ux-glossary (CTest ux.glossary, ux.glossary_negative): MG-310 glossary and label-consistency check for
-// docs/lab/engineering/rounds/round3/ux. Port of scripts/ux_glossary_check.py (MG-846, R6-270) with the same parsing,
+// tools/repo_check/data/ux. Port of scripts/ux_glossary_check.py (MG-846) with the same parsing,
 // order, messages and exit codes: terms with Label/Definition/Not/Avoid/Related, "Today's labels", "Relationships",
 // "Sample workflows", and the label contexts of every ux/*.md scanned for the glossary's avoided words.
 //   mg_repo_check ux-glossary [--root DIR] [--self-test]
@@ -28,7 +28,7 @@ constexpr int kMaxDefWords = 40;
 constexpr std::size_t kMinWorkflows = 6;
 constexpr std::size_t kMinWorkflowTerms = 3;
 const std::set<std::string> kLabelHeaders = {"Labels", "Label", "States shown", "Studio 2.0 label"};
-constexpr const char* kUxDir = "docs/lab/engineering/rounds/round3/ux";
+constexpr const char* kUxDir = "tools/repo_check/data/ux";
 
 struct Sec {
     std::string head;
@@ -643,6 +643,6 @@ void selfTest(Cases& c, const Context& ctx) {
 
 }  // namespace
 
-MG_REPO_CHECK(ux_glossary, "ux-glossary", "MG-310 glossary terms and label consistency in round3/ux", run, selfTest);
+MG_REPO_CHECK(ux_glossary, "ux-glossary", "MG-310 glossary terms and label consistency in tools/repo_check/data/ux", run, selfTest);
 
 }  // namespace mg::repo_check::glossary

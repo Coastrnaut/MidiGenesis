@@ -37,7 +37,10 @@ std::string_view flushOutcomeName(FlushOutcome o) {
 bool isRefusal(const Error& e) {
     const std::string& c = e.code;
     auto starts = [&](std::string_view p) { return c.rfind(p, 0) == 0; };
-    return c == "ws.service.stale" || c == "ws.service.locked" || c == "ws.service.read_only" || c == "ws.service.not_permitted" ||
+    // RP-179 C07: a lock change that also changes the content, or clears a lock without the override, is refused for the
+    // edit itself too (MG-1562 W-006: the song refused because of a lock is taken back).
+    return c == "ws.service.stale" || c == "ws.service.locked" || c == "ws.service.lock_change_content" ||
+           c == "ws.service.lock_override_required" || c == "ws.service.read_only" || c == "ws.service.not_permitted" ||
            c == "ws.service.text" || c == "ws.service.noop" || c == "ws.service.branch" || starts("ws.envelope.") ||
            starts("ws.bridge.");
 }

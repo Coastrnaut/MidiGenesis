@@ -1,5 +1,5 @@
 // MG-670 (R6-009) mcp.r6_plan_replay: the read-only MCP tool plan.replay through the real McpServer (tools/call) equals
-// the core replay (mgl::replayPlan: SMF sha256 and per-track hashes) for the R6-004 songs main-01..03 at seed 20261203;
+// the core replay (mgl::replayPlan: SMF sha256 and per-track hashes) for the plan item 004 songs main-01..03 at seed 20261203;
 // an expected sha256 that differs gives not_reproduced, the right one reproduced; invalid source gives ok false with
 // diagnostics; the tool is registered read-only with capability mgl.read. Units of the core comparison: compareTracks
 // (differs, missing, extra) and buildMatch (same, different with a planted compiler, unknown). Qt-free (mg_mcp, mg_core);
@@ -76,6 +76,8 @@ void units() {
     CHECK(mgl::buildMatch("PlantedCC 1.0", "precise", "Release", now.engineVersion, now) == "different");
     CHECK(mgl::buildMatch("unknown", "precise", "Release", now.engineVersion, now) == "unknown");
     CHECK(mgl::buildMatch("", "precise", "Release", now.engineVersion, now) == "unknown");
+    // A record made before VOICING was heard is never called the same build (MG-1518).
+    CHECK(mgl::buildMatch(now.compiler, now.fpMode, now.buildType, now.engineVersion, now, true) != "same");
     // smfTrackHashes refuses what is not an SMF
     CHECK(mgl::smfTrackHashes({'n', 'o', 't', ' ', 'a', 'n', ' ', 'S', 'M', 'F', '!', '!', '!', '!'}).empty());
 }

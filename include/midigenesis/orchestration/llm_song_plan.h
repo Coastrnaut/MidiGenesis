@@ -39,10 +39,12 @@
 #include <vector>
 
 #include "midigenesis/ai/provider.h"
+#include "midigenesis/mgl/song_flags.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/mgl/lint.h"
 #include "midigenesis/orchestration/plan_editing.h"
+#include "midigenesis/orchestration/plan_report.h"
 #include "midigenesis/orchestration/session_service.h"
 #include "midigenesis/workspace/ids.h"
 #include "midigenesis/workspace/service.h"
@@ -133,7 +135,9 @@ struct PlanDivergence {
     bool operator==(const PlanDivergence&) const = default;
 };
 // "The plan proposes tempo 140 BPM; your brief's 120 BPM is kept (choose the plan's value to use it)."
-std::string divergenceText(const PlanDivergence& d);
+// With the translation of the same plan, a value that nobody chose is not called the brief's (MG-1982):
+// "The plan proposes tempo 140 BPM; you chose none, so 120 BPM is kept (choose the plan's value to use it)."
+std::string divergenceText(const PlanDivergence& d, const std::vector<PlanPart>& translation = {});
 // The person's explicit choice of the plan's value: the draft with that field set to `d.plan`. A malformed value or an
 // unknown field leaves the draft unchanged.
 PlanDraft adoptPlanValue(const PlanDraft& draft, const PlanDivergence& d);
@@ -186,7 +190,8 @@ std::optional<std::string> extractMgl(std::string_view reply);
 struct LlmPlanCheck {
     bool ok = false;
     PlanDraft draft;  // valid when ok
-    std::string mgl;  // extracted MGL text
+    std::string mgl;  // extracted MGL text, with the lines that the program added (MG-3546)
+    std::string sentMgl;  // the text as the AI or the person wrote it; a repair is compared with this one (MG-1982)
     std::vector<PlanReason> reasons;  // empty when ok; bounded
     // MG-625: the MG-619 lint report of the loaded plan (absent when it did not load) and the kit rule findings.
     bool linted = false;
@@ -194,6 +199,9 @@ struct LlmPlanCheck {
     std::size_t lintErrors = 0, lintWarnings = 0;
     std::vector<PlanReason> advisories;   // plan.kit.* and lint warnings, not refusal reasons unless enforced
     std::vector<PlanDivergence> divergences;  // item 11b: plan tempo / metre that differ from the brief (brief kept)
+    // MG-1982: the plan is accepted, and the song it gives is flagged (no notes, silent section, ...); one row per brief part.
+    std::vector<mgl::SongFlag> flags;
+    std::vector<PlanPart> translation;
 };
 LlmPlanCheck checkLlmPlanReply(std::string_view reply, const PlanDraft& base);
 LlmPlanCheck checkLlmPlanReply(std::string_view reply, const PlanDraft& base, const PlanCheckOptions& options);
@@ -239,6 +247,9 @@ struct PlanAsk {
     std::int64_t inputTokens = 0, outputTokens = 0;
     bool usageReported = true;
     bool finished = false;
+    // MG-1982: the refused first answer and why, for the repair report.
+    std::string rejectedMgl;
+    std::vector<PlanReason> rejectedReasons;
 };
 
 struct LlmPlanOutcome {
@@ -251,6 +262,11 @@ struct LlmPlanOutcome {
     std::string failureKind, failureCode;  // provider_failed
     std::string refusedMgl;  // MG-624, refused: the kept MGL text the reasons point into ("" when the reply had none)
     std::vector<PlanDivergence> divergences;  // item 11b, proposed: stored with the result before it is shown
+    // MG-1982, plans only: stored with the result. A flagged plan stays proposed; mgl::countsApart tells whether it
+    // counts with the successes.
+    std::vector<mgl::SongFlag> flags;
+    std::vector<PlanPart> translation;
+    PlanRepairReport repair;
 };
 
 struct PlanStep {
@@ -276,6 +292,9 @@ struct PlanAttemptView {
     bool refusedMglMissing = false;  // recorded but not in this copy (e.g. a portable archive left it out)
     int repairs = 0;                 // person repairs stored for this attempt
     std::vector<PlanDivergence> divergences;  // item 11b: of the stored proposal
+    std::vector<mgl::SongFlag> flags;      // MG-1982: of the stored proposal, like the two below
+    std::vector<PlanPart> translation;
+    PlanRepairReport repair;
     std::vector<std::string> adoptedDivergences;  // item 11b: fields whose plan value the person adopted
     std::vector<PlanValueDecision> planValueDecisions;  // MG-674: decisions recorded at adoption (empty when none)
 };

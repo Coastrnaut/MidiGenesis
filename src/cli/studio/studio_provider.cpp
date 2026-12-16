@@ -1,4 +1,4 @@
-// Provider, consent and budget commands (MG-685, R6-063); see studio_provider.h and docs/cli/provider-state.md.
+// Provider, consent and budget commands (MG-685, R6-063); see studio_provider.h and docs/cli/README.md.
 // Qt-free and network-free: the only providers are the in-process mock (fault-injection decorator over the scripted
 // mock) and replay of a session audit. Consent lives in the one per-user consent store shared with the studio window
 // (MG-896, midigenesis/workspace/consent_store.h: song grants bound to the song's project id and consent anchor);
@@ -19,6 +19,7 @@
 #include "midigenesis/ai/fault_injection_provider.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/orchestration/song_layers.h"
 #include "midigenesis/workspace/consent_store.h"
 #include "midigenesis/workspace/provider_budget.h"
 #include "midigenesis/workspace/utc_time.h"
@@ -134,7 +135,7 @@ Result<ResolvedProvider> resolveMock(const std::string& path) {
     caps.kind = ai::ProviderKind::Mock;
     caps.toolUse = true;  // MG-688: authored replies may call tools (role run); a plain send offers none
     caps.systemPrompt = true;
-    caps.maxOutputTokens = kMaxMaxTokens;
+    caps.maxOutputTokens = orch::planTokensForLayers(orch::kMaxSongLayers);  // the largest request a command makes: a plan of 32 layers
     ResolvedProvider r;
     r.providerClass = "mock";
     r.name = name;
@@ -429,7 +430,7 @@ Result<DispatchResult> dispatchProvider(Invocation& inv, ResolvedProvider& p, co
     if (auto d = ledger.markDispatched(attemptId); !d.ok()) {
         ws::Settlement s;
         s.outcome = ws::SettleOutcome::FailedUnsent;
-        (void)ledger.settle(attemptId, s);
+        (void)ledger.settle(attemptId, s);  // not sent: a failed release only keeps too much reserved
         m["attempt"]["state"] = "failed_unsent";
         return fail("budget_refused", d.error().code, d.error().message + "; nothing was sent");
     }

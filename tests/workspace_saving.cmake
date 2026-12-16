@@ -1,4 +1,4 @@
-# Round 3 transactional saving (MG-342..MG-346). Included from tests/CMakeLists.txt. Qt-free checks link only mg_core and
+# Studio 2.0 transactional saving (MG-342..MG-346). Included from tests/CMakeLists.txt. Qt-free checks link only mg_core and
 # run in every preset including core-only; studio tests that need Qt live in tests/gui (globbed there).
 
 # MG-342: manual edit autosave - debounce, bursts, maximum delay, transient previews (zero writes), truthful save badge,

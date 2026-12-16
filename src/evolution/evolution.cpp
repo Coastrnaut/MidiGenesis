@@ -1,5 +1,8 @@
 // MG-087..MG-091 batch candidates, selection, mutation, crossover and refinement.
 #include "midigenesis/evolution/evolution.h"
+#include "midigenesis/core/preview_sound.h"
+#include "midigenesis/generators/pipeline.h"
+#include "midigenesis/theory/low_tuning.h"
 
 #include <algorithm>
 #include <chrono>
@@ -136,13 +139,13 @@ MutationResult mutate(Composition& c, Mutation m, RandomStream& rng) {
     int sec = c.sections.empty() ? -1 : static_cast<int>(rng.below(c.sections.size()));
     Tick a = sec < 0 ? 0 : c.timeMap.barToTick(c.sections[static_cast<std::size_t>(sec)].startBar);
     Tick b = sec < 0 ? c.endTick() : c.timeMap.barToTick(c.sections[static_cast<std::size_t>(sec)].startBar + c.sections[static_cast<std::size_t>(sec)].bars);
-    const auto& inst = theory::defaultInstrumentFor(t.role);
+    const auto& inst = theory::roleRangeInSong(c, t.role, t.program);  // MG-3547
     switch (m) {
         case Mutation::Phrase: {
             gen::StrategyInput in;
-            in.ctx.timeMap = c.timeMap; in.ctx.key = c.key; in.ctx.chords = c.chords;
-            in.role = t.role;
             in.startBar = sec < 0 ? 0 : c.sections[static_cast<std::size_t>(sec)].startBar;
+            in.ctx = gen::contextFromComposition(c, in.startBar);  // MG-1645, MG-1663
+            in.role = t.role;
             in.bars = sec < 0 ? std::max(1, c.totalBars()) : c.sections[static_cast<std::size_t>(sec)].bars;
             int lo = 127, hi = 0; for (auto& n : t.notes) { lo = std::min(lo, n.pitch); hi = std::max(hi, n.pitch); }
             in.low = std::max(inst.low, lo - 2); in.high = std::min(inst.high, std::max(hi + 2, in.low + 12));
@@ -189,7 +192,7 @@ MutationResult mutate(Composition& c, Mutation m, RandomStream& rng) {
             for (const auto& p : theory::instruments()) if (p.role == t.role && p.program != t.program) programs.push_back(p.program);
             if (programs.empty()) programs.push_back((t.program + 1) % 128);
             int prev = t.program;
-            t.program = programs[static_cast<std::size_t>(rng.below(programs.size()))];
+            chooseSound(c, t, programs[static_cast<std::size_t>(rng.below(programs.size()))]);
             return {true, "program " + std::to_string(prev) + " -> " + std::to_string(t.program) + " on " + t.name};
         }
         default: return {false, "unsupported"};
@@ -232,7 +235,7 @@ Result<CrossoverResult> crossover(const Composition& a, const Composition& b, Ra
         for (auto& n : t.notes) n.id = out.child.allocateId();
         t.sortEvents();
     }
-    std::sort(out.child.chords.begin(), out.child.chords.end(), [](const ChordEvent& x, const ChordEvent& y) { return x.start < y.start; });
+    std::stable_sort(out.child.chords.begin(), out.child.chords.end(), [](const ChordEvent& x, const ChordEvent& y) { return x.start < y.start; });
     out.child.metadata["lineage"] = "crossover";
     return out;
 }

@@ -1,9 +1,11 @@
-// Ports of the writing and change-judging commands of scripts/ledger.py (MG-838, R6-262). Function and variable names
+// Ports of the writing and change-judging commands of scripts/ledger.py (MG-838). Function and variable names
 // follow ledger.py (cmd_record, cmd_set, cmd_wording, cmd_lint, lint_transitions, cmd_extend, plan_extend,
 // round_records, id_map_notes, proposal_notes, build_record, build_manifest, _id_problems) and premerge_check.py
 // (frozen_findings, resolve, blob_ids, wording_ok, note_names) so the two can be read side by side.
 #include "commands.h"
 #include "mgid.h"
+
+#include "archive.h"
 
 #include "canon.h"
 #include "clock.h"
@@ -284,6 +286,11 @@ std::string waiverProblem(const Paths& P, const Value& m, const fs::path& manife
 int cmdRecord(const Paths& P, const RecordArgs& a) {
     LoadedLedger L = loadLedger(P.ledger);
     Value& f = findFeature(L.doc, a.id);
+    if (isArchivedRow(f)) {  // owner decision 97
+        printLine("REFUSED " + a.id + ": archived pass row; a passed feature is not recorded again (restore the full "
+                  "row with `mg_ledger restore " + a.id + "` and reopen it, or use a new MG id)");
+        return 1;
+    }
     std::string err;
     std::optional<Value> mo = readJson(pathFromUtf8(a.manifest), a.manifest, err, true);
     if (!mo) throw PythonError("cannot read the manifest: " + err);
@@ -371,6 +378,20 @@ int cmdSet(const Paths& P, const SetArgs& a) {
     LoadedLedger L = loadLedger(P.ledger);
     Value& f = findFeature(L.doc, a.id);
     if (!STATES.count(a.state)) throw PythonError("invalid state " + a.state);
+    if (isArchivedRow(f)) {
+        // owner decision 97: reopening an archived row restores its full row from archived_from first; any other change
+        // to it is refused (the stub stays as verified)
+        if (a.state == "pass" || strip(a.reopenOwner.value_or("")).empty()) {
+            printLine("REFUSED " + a.id + ": archived pass row; only a reopen (--reopen-owner \"<reason>\") restores and "
+                      "changes it");
+            return 1;
+        }
+        if (std::string why = restoreArchivedRow(P.root, L.doc, a.id); !why.empty()) {
+            printLine("REFUSED " + a.id + ": cannot restore the full row: " + why);
+            return 1;
+        }
+        printLine(a.id + ": full row restored from archived_from");
+    }
     Value old = pyItem(f, "state");
     if (pyEq(old, Value::str("pass")) && a.state != "pass") {
         std::string reason = strip(a.reopenOwner.value_or(""));
@@ -411,6 +432,65 @@ int cmdSet(const Paths& P, const SetArgs& a) {
     return 0;
 }
 
+// chore ledger-batch-amend: `note --from-tsv FILE [--apply]` (rows parsed in backlog.cpp). Each row does what `set ID
+// <its current state> --note NOTE` does (note appended, started_utc filled from the bind when empty, updated_utc set),
+// with one ledger load and one write. Unknown ids, empty notes and validator problems of the noted ids refuse the
+// whole batch with nothing written. The state and every other field are left alone.
+int cmdNoteBatch(const Paths& P, const std::vector<std::pair<std::string, std::string>>& rows, bool apply) {
+    LoadedLedger L = loadLedger(P.ledger);
+    Value& feats = itemMut(L.doc, "features");
+    if (!feats.isArray()) throw PythonError("TypeError: features is not a list");
+    std::map<std::string, size_t> at;
+    for (size_t i = 0; i < feats.arr.size(); ++i) {
+        const Value* id = feats.arr[i].find("id");
+        if (id && id->isString()) at.emplace(id->text, i);
+    }
+    std::vector<std::string> errs;
+    for (size_t r = 0; r < rows.size(); ++r) {
+        const auto& [id, note] = rows[r];
+        const std::string where = "row " + std::to_string(r + 1) + " (" + id + ")";
+        if (!at.count(id)) errs.push_back(where + ": " + id + " is not in the ledger");
+        if (note.empty()) errs.push_back(where + ": the note is empty");
+        // owner decision 97: an archived row stays as verified; notes go on its full row after `mg_ledger restore`
+        if (at.count(id) && isArchivedRow(feats.arr[at.at(id)]))
+            errs.push_back(where + ": " + id + " is an archived pass row (restore it first: mg_ledger restore " + id + ")");
+    }
+    std::vector<std::string> shown;
+    if (errs.empty()) {
+        for (const auto& [id, note] : rows) {
+            Value& f = feats.arr[at.at(id)];
+            const std::string state = pyStr(pyItem(f, "state"));
+            notesSetdefault(f).arr.push_back(Value::str(note));
+            fillStarted(f, P.root);
+            if (state == "in_progress" && !truthyOpt(pyGet(f, "started_utc"))) f.set("started_utc", Value::str(nowIso()));
+            f.set("updated_utc", Value::str(nowIso()));
+            shown.push_back(id + "\t" + state);
+        }
+        // the same validator for the dry run and --apply (MG-3434), so a dry run reports what --apply would refuse
+        std::set<std::string> ids;
+        for (const auto& row : rows) ids.insert(row.first + ":");
+        for (auto& e : validateLedger(L.doc, P))
+            for (const auto& pre : ids)
+                if (e.compare(0, pre.size(), pre) == 0) {
+                    errs.push_back("validator: " + e);
+                    break;
+                }
+    }
+    if (!errs.empty()) {
+        for (const auto& e : errs) printLine("REFUSED " + e);
+        printLine("note refused (" + std::to_string(errs.size()) + " problem(s)); nothing written");
+        return 1;
+    }
+    for (const auto& s : shown) printLine(s);
+    if (!apply) {
+        printLine("dry run: " + std::to_string(rows.size()) + " note(s); nothing written; add --apply to write them");
+        return 0;
+    }
+    saveLedger(P.ledger, L.doc, L.crlf, nowIso());
+    printLine("noted " + std::to_string(rows.size()) + " row(s); states unchanged");
+    return 0;
+}
+
 // --------------------------------------------------------------------------------------------------------- wording
 
 int cmdWording(const Paths& P, const WordingArgs& a) {
@@ -418,6 +498,10 @@ int cmdWording(const Paths& P, const WordingArgs& a) {
     Value& f = findFeature(L.doc, a.id);
     const std::string note = strip(a.note);
     if (note.empty()) throw PythonError("wording: --note must not be empty");
+    if (isArchivedRow(f)) {  // owner decision 97: an archived row has no spec folder to compare
+        printLine("REFUSED " + a.id + ": archived pass row; its spec is read at its source_revision, not edited");
+        return 1;
+    }
     const Value* rev = pyGet(f, "source_revision");
     const Value* spv = pyGet(f, "spec_path");
     if (!truthyOpt(rev)) {
@@ -458,7 +542,7 @@ int cmdWording(const Paths& P, const WordingArgs& a) {
 
 namespace {
 
-// MG-840 (R6-264): the frozen-spec helpers below are shared with `mg_ledger premerge` (premerge.h); unchanged behaviour.
+// MG-840: the frozen-spec helpers below are shared with `mg_ledger premerge` (premerge.h); unchanged behaviour.
 using Finding = PremergeFinding;
 using UsageError = PremergeUsageError;
 
@@ -546,6 +630,7 @@ std::vector<PremergeFinding> premergeFrozenFindings(const fs::path& root, const 
     std::vector<RepathItem> repathItems;
     for (const Value& f : pyIter(pyItem(led, "features"))) {
         if (!isStr(pyGet(f, "state"), "pass")) continue;
+        if (isArchivedRow(f)) continue;  // owner decision 97: no spec folder to freeze; read at its revision
         if (!all && fnum(&pyItem(f, "id")) < frm) continue;
         const Value& id = pyItem(f, "id");
         const Value* spv = pyGet(f, "spec_path");
@@ -829,7 +914,7 @@ std::optional<RoundCfg> roundCfg(long long r, const Paths& P) {
             const auto n = mgid::number(f.id);
             if (!n) continue;
             if (*n < mgid::kFourDigitFirst) ++baseline;
-            else last = std::max(last, *n);
+            else if (*n <= mgid::kFourDigitPlanLast) last = std::max(last, *n);  // MG-3434: later ids are backlog
         }
         const long long count = last - mgid::kFourDigitFirst + 1;
         return RoundCfg{8, mgid::kFourDigitFirst, last, baseline,
@@ -1207,7 +1292,7 @@ std::pair<std::optional<Value>, std::vector<std::string>> planExtend(const Value
 
 }  // namespace
 
-// MG-840 (R6-264): the extend machinery for `mg_ledger round bootstrap dry-run` and `amend-round6` (thin wrappers,
+// MG-840: the extend machinery for `mg_ledger round bootstrap dry-run` and `amend-round6` (thin wrappers,
 // behaviour unchanged)
 std::pair<std::vector<Value>, std::vector<std::string>> extendRoundRecords(const std::vector<PlanFeature>& plan,
                                                                            const std::vector<Value>& priorIds,
@@ -1249,6 +1334,19 @@ int cmdExtend(const Paths& P, const ExtendArgs& a) {
         return 2;
     }
     const RoundCfg& cfg = *cfgOpt;
+    // owner decision 97: extend compares full historical records; an archived ledger is refused before any work
+    if (const auto bytes = readIfPresent(P.ledger)) {
+        bool archived = false;
+        try {
+            archived = hasArchivedRows(parse(*bytes));
+        } catch (const std::exception&) {
+            // an unreadable ledger is reported by extend itself, as before
+        }
+        if (archived) {
+            printLine("REFUSED extend: the ledger holds archived rows; extend reads full records (restore them first)");
+            return 1;
+        }
+    }
     const std::string manShown = (a.manifest && !a.manifest->empty())
                                      ? pyPathStr(*a.manifest)
                                      : pyPathStr(pathToUtf8(P.root) + "/" + cfg.manifest);
@@ -1349,6 +1447,10 @@ int cmdCurrent(const Paths& P, const std::string& id) {
 int cmdReal(const Paths& P, const RealArgs& a) {
     LoadedLedger L = loadLedger(P.ledger);
     Value& f = findFeature(L.doc, a.id);
+    if (isArchivedRow(f)) {  // owner decision 97
+        printLine("REFUSED " + a.id + ": archived pass row; restore the full row first (mg_ledger restore " + a.id + ")");
+        return 1;
+    }
     Value* rv = f.find("real_validation");
     if (!rv) throw PythonError("KeyError: 'real_validation'");
     if (!rv->isObject()) throw PythonError("TypeError: real_validation is not a dict");

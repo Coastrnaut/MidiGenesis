@@ -1,6 +1,7 @@
 # MG-1112 (F43-A): generated pages moved out of docs/ (moved, untracked) and the named residuals that stay. Read by
 # mg_repo_check generated-out-of-docs (CTest governance.r8_generated_out_of_docs). Columns: old_path new_path status.
-# A `recorded` row names one file that must keep the old name, because a committed result holds it.
+# A `recorded:<n>:<reason>` row names one file that must keep the old name, because a committed result holds it, and how
+# many times the file names it.
 # The byte-identity evidence (sha256 before and after, readers) is specs/1112-mg-1112-generated-outputs-out-of-docs/move-table.tsv.
 docs/lab/catalog/integration.md	tests/resources/generated/catalog/integration.md	moved
 docs/lab/catalog/semantic-diversity.md	tests/resources/generated/catalog/semantic-diversity.md	moved
@@ -37,12 +38,11 @@ docs/lab/engineering/reports/feature-evidence.md	-	residual:amendment-b-pending 
 docs/lab/engineering/rounds/round2/owner-review.md	-	residual:amendment-b-pending (CLAUDE.md names the path; count-record section 11 b)
 docs/lab/engineering/rounds/round6/round6-plan.md	-	residual:CLAUDE.md names the path; its generator was retired (record)
 docs/lab/engineering/release/final-reconciliation.md	-	residual:orphan, no generator left; retirement proposed under MG-1125
-docs/lab/engineering/benchmarks/round1-audit.md	-	residual:orphan, no generator left; retirement proposed under MG-1125
 docs/lab/process/cpp-tooling-renames.md	-	residual:orphan, no generator left; retirement proposed under MG-1125
 docs/lab/paper/SOURCES.md	-	residual:paper file, merged by research's map (MG-1121 D0, after X06)
 docs/lab/paper/assertionoutline.md	-	residual:paper file, merged by research's map (MG-1121 D0, after X06)
 docs/lab/paper/exp/x8-results.md	-	residual:paper file, merged by research's map (MG-1121 D0, after X06)
 docs/lab/paper/archive/review-wave2/citation-health.md	-	residual:paper file, merged by research's map (MG-1121 D0, after X06)
-docs/lab/reference/catalog/strategies.md	tools/evidence/entries/e17.cpp	recorded:the committed E-17 result and its constants hold this name
-docs/lab/reference/catalog/strategies.md	tests/r6/e17/test_e17.py	recorded:the old E17 analysis reads this name in a planted folder
-docs/lab/reference/catalog/strategies.md	tests/r6/e17/test_e17_entry.py	recorded:the old E17 analysis reads this name in a planted folder
+docs/lab/reference/catalog/strategies.md	tools/evidence/entries/e17.cpp	recorded:1:the committed E-17 result and its constants hold this name
+docs/lab/reference/catalog/strategies.md	tests/r6/e17/test_e17.py	recorded:1:the old E17 analysis reads this name in a planted folder
+docs/lab/reference/catalog/strategies.md	tests/r6/e17/test_e17_entry.py	recorded:1:the old E17 analysis reads this name in a planted folder

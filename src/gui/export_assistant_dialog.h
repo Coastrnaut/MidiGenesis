@@ -3,13 +3,15 @@
 //   - full song MIDI;
 //   - one MIDI file per track;
 //   - stem metadata with the DAW import checklist;
-//   - audio previews.
+//   - audio previews;
+//   - one folder of clips for each section.
 // They choose a folder and a name, see every file that will be written (existing files are marked "will be
 // replaced"), and press Export. Replacing files needs an explicit confirmation that names them and defaults to
 // Cancel (S606). The MIDI files and metadata come from the unchanged MG-295 production export
 // (exporter::runAssistantExport). The song is never changed.
 #include <QDialog>
 #include <functional>
+#include <optional>
 
 #include "document.h"
 #include "midigenesis/export/export_assistant.h"
@@ -59,12 +61,13 @@ private:
     exporter::ConfirmReplace confirm_;
     std::function<void()> counted_;
     std::function<std::string()> failAfterFile_;
-    QCheckBox *songMidi_, *trackMidi_, *stemMetadata_, *audioPreviews_;
+    QCheckBox *songMidi_, *trackMidi_, *stemMetadata_, *audioPreviews_, *noProgramChanges_, *excludeMuted_, *sectionClips_;
     QLineEdit *folder_, *name_;
     QPushButton *browse_, *run_;
     QListWidget* plan_;
     QLabel* status_;
     bool nameEdited_ = false;
+    std::optional<exporter::AssistantPlan> shown_;  // MG-1529: the list on screen
 };
 
 }  // namespace mg::gui

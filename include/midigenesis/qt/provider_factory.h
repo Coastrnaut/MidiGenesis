@@ -55,6 +55,8 @@ enum class ProviderEntryPoint {
     PairwiseJudge,         // MG-631 two-order pairwise judge (orch::PairwiseJudge receives this chain)
     Test,
     ExperimentCli,         // MG-1208: experiment lanes started with --backend cli; the only non-test entry for the CLI (Q2)
+    StudioCliCritic,       // MG-1196 T011: `studio critique s5a` in midigenesis_ws; local:qwen on loopback only
+    StudioClaudeCli,       // MG-3588: the studio's opt-in, announced Claude Code CLI route (owner amendment 2026-12-13)
 };
 std::string entryPointName(ProviderEntryPoint e);  // snake_case, stable
 
@@ -81,7 +83,7 @@ struct ProviderChainOptions {
     RetryOwner retryOwner = RetryOwner::Pipeline;  // MG-494
     std::optional<ClaudeConfig> claude;      // exactly one of claude / local / claudeCli
     std::optional<LlmEndpointConfig> local;
-    // MG-1208: the Claude Code CLI backend (experiment lanes only, owner Q2): allowed only for the experiment_cli and test
+    // MG-1208: the Claude Code CLI backend: allowed only for the experiment_cli, studio_claude_cli (MG-3588) and test
     // entry points (factory.cli_entry), never with keyRing, accounts or payloadApproval (factory.cli_options); provider
     // kind Claude; not billable per token (owner Q3). Consent comes from its embedded check or the consent gate.
     std::optional<ClaudeCodeCliConfig> claudeCli;
@@ -171,6 +173,8 @@ struct ChainOutcome {
     bool mockAdapter = false;
     std::string model;
     mg::ai::ProviderFailure failure;
+    // MG-1134: set when a sent request's cost could not be recorded in the workspace budget (its worst case stays booked).
+    std::optional<mg::ws::UnsettledAttempt> unsettled;
 };
 using ChainOutcomeObserver = std::function<void(const ChainOutcome&)>;
 
@@ -206,6 +210,10 @@ public:
     // when the chain has no workspace budget binding. reservationFor is the reservation that layer would make.
     Status adoptReservation(const mg::ws::ProviderAttemptId& id);
     Result<mg::ws::ReservationRequest> reservationFor(const mg::ai::StructuredRequest& req) const;
+    // MG-1134: the workspace budget attempt whose cost is not recorded yet (empty without a workspace budget), and the
+    // repeated try to record it. See PersistentBudgetProvider.
+    std::optional<mg::ws::UnsettledAttempt> unsettledAttempt() const;
+    Status settlePending();
     RetryOwner retryOwner() const { return retryOwner_; }
 
 private:

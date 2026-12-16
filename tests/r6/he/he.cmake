@@ -1,4 +1,4 @@
-# MG-980..MG-982 (Round 7 HE): product-free shared test code of the converted in-process entry tests (he_entry.h):
+# MG-980..MG-982 (the platform plan HE): product-free shared test code of the converted in-process entry tests (he_entry.h):
 # recorded run folders as the runner writes them (MG-909), the mg_evidence entry subprocess calls, the row O10
 # plantings, the planted entry root for the runner dry runs and the residual step. Links only hb_test_support (and so
 # mg_test_harness); converted programs link it through `ALLOW_LINKS he_test_support hb_test_support` so

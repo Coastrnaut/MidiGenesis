@@ -2,7 +2,7 @@
 # that needs no real benchmark, build tree or GPU.
 #   gate:     cmake/perf_gate.cmake against a scratch build folder whose benchmark programs (or consolidated test
 #             runners) are copies of mg_perf_standin writing the manifest's recorded baseline reports; the run folder
-#             is checked with mg_repo_check performance-gate check (the R6-276 checks).
+#             is checked with mg_repo_check performance-gate check (the plan item 276 checks).
 #   timing:   cmake/build_timing.cmake on a copy of the fixture project tests/repo_check/r6-288/timing-project.
 #   campaign: cmake/campaign.cmake with the real midigenesis CLI on tests/fixtures/campaign_small.json.
 #   guides and portability: the guides name the new commands and the dropped sampling, and no deleted script; the new
@@ -146,7 +146,7 @@ function(expected_keys out name)
 endfunction()
 
 # ---- performance gate (User Story 1) ------------------------------------------------------------------------------
-set(MANIFEST_FILE "${MG_ROOT}/docs/lab/engineering/rounds/round3/performance/gate-manifest.json")
+set(MANIFEST_FILE "${MG_ROOT}/tools/repo_check/data/performance/gate-manifest.json")
 file(READ "${MANIFEST_FILE}" manifest)
 string(JSON nrep LENGTH "${manifest}" reports)
 math(EXPR rlast "${nrep} - 1")
@@ -406,15 +406,15 @@ endif()
 # Each guide names its command (`cmake [-D<option>=<value> ...] -P cmake/<runner>.cmake`) and the dropped sampling.
 file_has(guides.build "${MG_ROOT}/docs/guides/build.md" "cmake -D[^`]* -P cmake/build_timing[.]cmake" "CPU load"
     "concurrent compiler processes")
-file_has(guides.campaigns "${MG_ROOT}/docs/lab/reference/guides/campaigns.md" "cmake -D[^\n]* -P cmake/campaign[.]cmake" "nvidia-smi"
+file_has(guides.campaigns "${MG_ROOT}/docs/guides/build.md" "cmake -D[^\n]* -P cmake/campaign[.]cmake" "nvidia-smi"
     "working set")
-file_has(guides.performance_gate "${MG_ROOT}/docs/lab/engineering/rounds/round3/research/performance-gate.md"
+file_has(guides.performance_gate "${MG_ROOT}/docs/lab/engineering/research/studio-research-notes.md"
     "cmake -P cmake/perf_gate[.]cmake")
 set(gone_rx "run-performance-gate\\.ps1|build_timing\\.ps1|run-campaign\\.ps1")
 set(stale "")
 file(GLOB cmake_files "${MG_ROOT}/cmake/*.cmake")
-foreach(f "${MG_ROOT}/docs/guides/build.md" "${MG_ROOT}/docs/lab/reference/guides/campaigns.md"
-        "${MG_ROOT}/docs/lab/engineering/rounds/round3/research/performance-gate.md"
+foreach(f "${MG_ROOT}/docs/guides/build.md"
+        "${MG_ROOT}/docs/lab/engineering/research/studio-research-notes.md"
         "${MG_ROOT}/tests/performance.cmake" ${cmake_files})
     file(READ "${f}" text)
     if(text MATCHES "${gone_rx}")

@@ -1,4 +1,4 @@
-// MG-1066 (Round 8 F17-a) song from an 8-bar source: a hand source (locked Lead hook, Chords track, 4 two-bar chords,
+// MG-1066 (the refactor plan F17-a) song from an 8-bar source: a hand source (locked Lead hook, Chords track, 4 two-bar chords,
 // 4/4 at 480 PPQ: bar = 1920 ticks) extended to 64 bars; checks use an independent tick table (bar x 1920), planted
 // faults for every diagnosis code, transitions and the three-arm comparison. Qt-free, offline.
 // Usage: song_from_source_check [arrangement|dropout|transitions|baseline]

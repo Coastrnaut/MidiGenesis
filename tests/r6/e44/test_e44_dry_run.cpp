@@ -1,8 +1,8 @@
 // research.r6_e44_dry_run (MG-978 Round 7 HD): the bounded dry run of the registered E44 entry, moved out of the old
 // tests/r6/e44/test_e44.py (its bounded_dry_run block) because it needs the Qt studio binaries (registered only
 // if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)). The repository's runner runs the entry on a planted root
-// with the slot binaries: MG-897 no-peek, three development songs (tests/fixtures/album 01..03) planted under the R6-004
-// file names main-01..03, so no metric matrix is computed on an R6-004 realisation; two seeds, 20 resamples, 5 shuffles,
+// with the slot binaries: MG-897 no-peek, three development songs (tests/fixtures/album 01..03) planted under the plan item 004
+// file names main-01..03, so no metric matrix is computed on an plan item 004 realisation; two seeds, 20 resamples, 5 shuffles,
 // through test-overrides.json only (`entry describe` lists each bound as overridable). Never of record.
 #include "entry_cases.h"
 #include "files.h"

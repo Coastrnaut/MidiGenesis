@@ -55,6 +55,44 @@ const char* kPlanSystemV2 =
     "9. No URLs, paths, code or copied music.\n"
     "Use only the constructs of the reference below.";
 
+// MG-3538: added after the plan prompt only when the person chose a number of layers.
+const char* kPlanLayersV1 =
+    "The person wants a large song with many layers. Write original music with exactly {{LAYERS}} TRACK statements, drums "
+    "and percussion included. Where a rule above speaks of the number of parts or of shared bands, these rules win:\n"
+    "- Compose a few interacting voices first: a main riff, its answer, a bass that moves against them, a lead. Then spread "
+    "and extend these voices over the layers, section by section.\n"
+    "- Never reach the number by copying: no two tracks play the same notes at the same time, also not in another octave.\n"
+    "- Give each track one job that no other track has: for example main riff, second guitar in answer to it, sub bass, "
+    "upper bass line, chords, high pad, pulse, lead, second voice, drum kit, hand percussion, noise hits.\n"
+    "- Name each track after its instrument and its job (GUITAR_RHYTHM_LEFT, GUITAR_LEAD, BASS_SUB, SYNTH_PULSE, PERC_METAL). "
+    "Never tell two tracks apart by a number only.\n"
+    "- If track names for the listed instruments are given, write one track for each of them and use exactly the given name.\n"
+    "- Not every layer plays all the time. Decide for each section which layers enter and which rest, and write IN <SECTION> "
+    "{ MUTE } for those that rest. Bring in a few new layers with each new part of the song.\n"
+    "- Every verse has clearly fewer playing layers than every chorus; the last chorus has the most.\n"
+    "- Only one low part holds long notes at a time. Other parts below C3 play short notes, rest or move up.\n"
+    "- Spread the tracks over low, middle and high ranges. Two tracks in the same range play different rhythms or take turns.";
+
+// MG-3546: added after plan.layers only when more than 15 layers are chosen.
+const char* kPlanChannelsV1 =
+    "The song is original music, played in a DAW, where tracks may share a MIDI channel. If more than 15 of the tracks have a ROLE other than "
+    "DRUMS and PERCUSSION, write the line CHANNELS REPEAT directly under the COMPOSITION line. With 15 or fewer such tracks "
+    "leave that line out. Do not write CHANNEL in any track.";
+
+// MG-3538: added after the plan prompt only when the person chose a low tuning.
+const char* kPlanTuningV1 =
+    "The band is tuned low: {{TUNING}}. Write original music for this tuning. It replaces the rule that the bass stays at or "
+    "above E1: the bass may go down to {{BASS_LOW}} and guitars down to {{GUITAR_LOW}}, never below. Write INSTRUMENT {{BASS}} on each "
+    "such bass track and INSTRUMENT {{GUITAR}} on each such guitar track (both are known, although the list of "
+    "instruments does not name them), without PROGRAM, and let their REGISTER start at that note, for example REGISTER "
+    "{{BASS_LOW}}..C3.";
+
+// MG-3553: added to the first turn of the app's plan request.
+const char* kPlanNamesV1 =
+    "Harmony names: a name is declared before it is used. Give every loop its own name in a statement HARMONY <name> { ... }, and only "
+    "then write HARMONY <name> in a SECTION, spelled the same. No name exists by itself: not main, and not the name of a section. "
+    "Before you reply, check that every harmony name used in a SECTION or after FOLLOW HARMONY has its own HARMONY statement.";
+
 const char* kPlanRepairV1 = "Your previous reply was rejected:\n{{FAILED_CODES}}\nReply with a corrected, complete MGL plan only.";
 
 const char* kPlanRepairV2 =
@@ -302,30 +340,41 @@ std::string planSystemV3() {
 
 constexpr const char* kLabGuide = "docs/lab/songwriter-guide.md";
 
-constexpr const char* kLabPlan = "docs/lab/prompt-kit/04-s1-mgl-plan.md";
+// The drafts left the tree in 5e6bbe296. These are Git object names for
+// provenance only. The catalogue never opens a file or invokes Git.
+constexpr const char* kLabBible = "90c2e89a08d7945bcba692b70bf5f1eff6b5137e:docs/lab/prompt-kit/01-album-bible.md";
+constexpr const char* kLabTrackList = "90c2e89a08d7945bcba692b70bf5f1eff6b5137e:docs/lab/prompt-kit/02-tracklist-arc.md";
+constexpr const char* kLabPlan = "90c2e89a08d7945bcba692b70bf5f1eff6b5137e:docs/lab/prompt-kit/04-s1-mgl-plan.md";
+constexpr const char* kLabHooks = "90c2e89a08d7945bcba692b70bf5f1eff6b5137e:docs/lab/prompt-kit/05-s2-hook-themes.md";
+constexpr const char* kLabCritic = "90c2e89a08d7945bcba692b70bf5f1eff6b5137e:docs/lab/prompt-kit/06-s5-critique-diff.md";
+constexpr const char* kLabJudge = "90c2e89a08d7945bcba692b70bf5f1eff6b5137e:docs/lab/prompt-kit/07-pairwise-judge.md";
 
 std::vector<PromptEntry> buildCatalogue() {
     std::vector<PromptEntry> v = {
-        {"album.bible.repair", 1, "repair turn of the album bible (one line per failed check)", "docs/lab/prompt-kit/01-album-bible.md", kAlbumBibleRepair},
-        {"album.bible.system", 1, "album bible: concept, tempo band, key set, signature, palette, motifs (JSON)", "docs/lab/prompt-kit/01-album-bible.md",
+        {"album.bible.repair", 1, "repair turn of the album bible (one line per failed check)", kLabBible, kAlbumBibleRepair},
+        {"album.bible.system", 1, "album bible: concept, tempo band, key set, signature, palette, motifs (JSON)", kLabBible,
          kAlbumBibleSystem},
-        {"album.bible.user", 1, "album bible user turn", "docs/lab/prompt-kit/01-album-bible.md", kAlbumBibleUser},
-        {"album.tracklist.repair", 1, "repair turn of the track list (arc rules)", "docs/lab/prompt-kit/02-tracklist-arc.md", kTrackListRepair},
-        {"album.tracklist.system", 1, "track list with arc slots (JSON)", "docs/lab/prompt-kit/02-tracklist-arc.md", kTrackListSystem},
-        {"album.tracklist.user", 1, "track list user turn", "docs/lab/prompt-kit/02-tracklist-arc.md", kTrackListUser},
-        {"critic.mgl_diff.repair", 1, "repair turn of a critic diff that was not applied", "docs/lab/prompt-kit/06-s5-critique-diff.md", kCriticRepair},
-        {"critic.mgl_diff.system", 1, "critic answers with an MGL statement diff citing facts", "docs/lab/prompt-kit/06-s5-critique-diff.md", kCriticSystem},
-        {"critic.mgl_diff.user", 1, "critic user turn: plan and numbered facts", "docs/lab/prompt-kit/06-s5-critique-diff.md", kCriticUser},
-        {"judge.pairwise.format_repair", 1, "format repair of a judge reply", "docs/lab/prompt-kit/07-pairwise-judge.md", kJudgeFormatRepair},
-        {"judge.pairwise.system", 1, "pairwise judge from facts, both orders", "docs/lab/prompt-kit/07-pairwise-judge.md", kJudgeSystem},
-        {"judge.pairwise.user", 1, "pairwise judge user turn", "docs/lab/prompt-kit/07-pairwise-judge.md", kJudgeUser},
+        {"album.bible.user", 1, "album bible user turn", kLabBible, kAlbumBibleUser},
+        {"album.tracklist.repair", 1, "repair turn of the track list (arc rules)", kLabTrackList, kTrackListRepair},
+        {"album.tracklist.system", 1, "track list with arc slots (JSON)", kLabTrackList, kTrackListSystem},
+        {"album.tracklist.user", 1, "track list user turn", kLabTrackList, kTrackListUser},
+        {"critic.mgl_diff.repair", 1, "repair turn of a critic diff that was not applied", kLabCritic, kCriticRepair},
+        {"critic.mgl_diff.system", 1, "critic answers with an MGL statement diff citing facts", kLabCritic, kCriticSystem},
+        {"critic.mgl_diff.user", 1, "critic user turn: plan and numbered facts", kLabCritic, kCriticUser},
+        {"judge.pairwise.format_repair", 1, "format repair of a judge reply", kLabJudge, kJudgeFormatRepair},
+        {"judge.pairwise.system", 1, "pairwise judge from facts, both orders", kLabJudge, kJudgeSystem},
+        {"judge.pairwise.user", 1, "pairwise judge user turn", kLabJudge, kJudgeUser},
         {"melody.hooks.system", 1, "melody hooks as scale degrees (historical)", "MG-202", kMelodySystemV1},
-        {"melody.hooks.system", 2, "melody hooks with chords per beat and the K5 melody rules", "docs/lab/prompt-kit/05-s2-hook-themes.md", kMelodySystemV2},
-        {"melody.hooks.user", 2, "melody hooks user turn with chords per beat", "docs/lab/prompt-kit/05-s2-hook-themes.md", kMelodyUserV2},
+        {"melody.hooks.system", 2, "melody hooks with chords per beat and the K5 melody rules", kLabHooks, kMelodySystemV2},
+        {"melody.hooks.user", 2, "melody hooks user turn with chords per beat", kLabHooks, kMelodyUserV2},
+        {"plan.channels", 1, "added to the plan prompt when the person chose more than 15 layers", "MG-3546", kPlanChannelsV1},
+        {"plan.layers", 1, "added to the plan prompt when the person chose a number of layers", "MG-3538", kPlanLayersV1},
+        {"plan.names.user", 1, "added to the plan request: a harmony name is declared before it is used", "MG-3553", kPlanNamesV1},
         {"plan.repair", 1, "plan repair turn naming reason codes (historical)", "MG-593", kPlanRepairV1},
         {"plan.repair", 2, "plan repair turn: check, where, found, required, plus the lint report", kLabPlan, kPlanRepairV2},
         {"plan.system", 1, "song session plan (historical)", "MG-593", kPlanSystemV1},
         {"plan.system", 2, "song session plan with the kit plan rules", kLabPlan, kPlanSystemV2},
+        {"plan.tuning", 1, "added to the plan prompt when the person chose a low tuning", "MG-3538", kPlanTuningV1},
         // MG-628 (research EP-18): songwriter guide, model-reference rules, part excerpts, role prompts, plan v3.
         {"mgl.reference.songwriting", 1, "model-reference additions: theme length, register layout, avoid list", kLabGuide, kMglReferenceSongwriting},
         {"plan.system", 3, "song session plan: kit rules plus the songwriter guide (A/B arm B, opt-in)", kLabGuide, planSystemV3()},

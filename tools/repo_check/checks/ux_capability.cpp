@@ -1,12 +1,12 @@
-// ux-capability (CTest ux.capability_map, ux.capability_map_negative; batch R6-268, MG-844): MG-309 capability map
+// ux-capability (CTest ux.capability_map, ux.capability_map_negative; MG-844): MG-309 capability map
 // checker (no orphaned studio feature). Port of scripts/ux_capability_check.py with the same rules and output; the
 // planted cases are those of the former tests/scripts/test_ux_capability_check.py.
 //   mg_repo_check ux-capability [--root DIR] [--map FILE] [--ia FILE] [--self-test] [--plant DIR]
 // Extracts every named action, dock and control from src/gui (ux-gui-inventory), parses
-// docs/lab/engineering/rounds/round3/ux/capability-map.md and fails on orphans (extracted but unmapped), stale rows
+// tools/repo_check/data/ux/capability-map.md and fails on orphans (extracted but unmapped), stale rows
 // (mapped but not in source), duplicates, invalid fields and Professional-only rows without an AI-first route. Also
 // requires the information architecture document to define the five workspaces, both levels and every global header
-// element, and cross-checks an MG-302 inventory JSON (docs/lab/engineering/rounds/round3/ux/*inventory*.json) when one
+// element, and cross-checks an MG-302 inventory JSON (tools/repo_check/data/ux/*inventory*.json) when one
 // exists. Exit 0 ok, 1 defects (one 'ERROR <class> <object>: <reason>' line each), 2 unreadable input. No network.
 #include <algorithm>
 #include <functional>
@@ -37,7 +37,7 @@ const std::vector<std::string> kLevelNames = {"AI-first level", "Professional le
 // FR-012: provider, credential and budget surfaces are reachable but never shown in the default AI-first view.
 const std::vector<std::string> kSensitive = {"Models dock", "Provider studio", "Right dock 'Models'",
                                              "Right dock 'Provider studio'"};
-const char* kUxRel = "docs/lab/engineering/rounds/round3/ux";
+const char* kUxRel = "tools/repo_check/data/ux";
 
 std::vector<std::string> sortedList(const std::set<std::string>& s) { return {s.begin(), s.end()}; }
 
@@ -255,7 +255,7 @@ Result check(const fs::path& root, const std::string& mapText, const std::string
     for (const auto& [name, item] : extracted)
         if (!seen.count(name))
             errs.push_back("ERROR orphan " + name + ": " + item->kind + " in " + join(item->files, ",") + " has no capability row");
-    res.invNote = "MG-302 cross-check: skipped (no inventory JSON under docs/lab/engineering/rounds/round3/ux/)";
+    res.invNote = "MG-302 cross-check: skipped (no inventory JSON under tools/repo_check/data/ux/)";
     std::error_code ec;
     const fs::path uxDir = root / pathFromUtf8(kUxRel);
     const auto inv = fs::is_directory(uxDir, ec) ? listDir(uxDir, &inventoryName) : std::vector<fs::path>{};

@@ -27,6 +27,10 @@ std::optional<Refusal> refusedPath(const fs::path& p, const fs::path& root, cons
 // True when a directory entry name must never be descended into by a walk (the same component rules).
 bool refusedComponent(const std::string& name);
 
+// True when "holdout" stands anywhere in the path, in any letter case (MG-1506). Wider than the rules above: commands that
+// walk folders given by a person leave every such file and folder alone.
+bool hasSealedName(const std::string& path);
+
 // The fixture manifest's registered run seeds (tests/fixtures/r6/manifest.json `run_seeds`). `source` receives
 // "manifest" or "missing" (no file: empty list) or "unreadable".
 std::vector<std::int64_t> registeredSeeds(const fs::path& root, std::string* source);

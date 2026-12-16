@@ -16,25 +16,1662 @@ a model.
 
 The MCP servers `midigenesis_mcp` and `midigenesis_ws_mcp` are described in the [MCP page](../mcp/README.md).
 
+## Write or revise MG Chart source
+
+To review an existing performance, extract the complete section first.
+Use a 1-based section ordinal. Select by lane code or by the exact track
+name or the stable `id:<n>` from that chart. The example assumes a funk chart with a self-contained electric piano part in
+section 1. Use fresh output paths.
+
+```text
+midigenesis chart-extract original.mgchart --dialect funk --lane EP --section 1 --out edit.json
+midigenesis chart-write edit.json --base original.mgchart --out candidate.mgchart
+midigenesis_ws studio chart check candidate.mgchart --dialect funk --json
+midigenesis_ws studio chart analyze candidate.mgchart --dialect funk --weights funk --lead-lane EP --json
+midigenesis midi-export candidate.mgchart --dialect funk --out candidate.mid
+midigenesis analyze candidate.mid --weights funk --melody-track "14 Electric piano"
+```
+
+Between extraction and writing, review the saved note records. Keep
+`source_sha256` and `scope_sha256` unchanged. If duration or start changes,
+recalculate the optional end or remove it. Extract again if the chart, lane
+or section changes. The request uses local ticks. The extraction report gives
+the absolute interval and exact MIDI track name. Crossing notes stop extraction by default.
+To edit only interior notes, use `--boundary-policy preserve` on extraction.
+Leave `locked_notes` (absolute ticks), the policy and both hashes unchanged.
+The resulting `TAKE <lane> preserve ...` retains original crossing events.
+Use the updated reader for these files. A note ending at the start or starting
+at the end belongs outside the interval. Silent lanes remain in the export.
+Keep chart and MIDI comparisons separate because missing-data rules differ.
+
+For a pitch edit, give `chart-write` an unmodified extraction and its original
+base. Pick one of `--transpose N` (−48 to 48 semitones),
+`--transpose-degrees N` (−21 to 21 scale steps, declared key required), or
+`--pitch-range LOW,HIGH` (shift by octaves into an inclusive MIDI range at
+least 12 pitches wide). Add `--note-indices 1,3` for the first and third
+editable notes. Omit it to select all editable notes. Drum lanes are excluded.
+Review the added and removed events before keeping the proposal.
+
+Run `midigenesis strategies --shape-notes` for existing-part strategies.
+The extracted `request.notes` array has four fields per attack. The adjacent
+`context` describes the sounding pitches' declared key when known, written
+metres, tempos, unoccupied intervals, and the lane's controller state.
+Controller -1 represents pitch bend. A control at the end tick is shown
+for review only. Do not append another reset. The note writer leaves
+these events untouched. Select individual edits by changing only those
+records in the complete request. Review the returned `removed` and `added`
+lists before accepting the new source.
+
+`midigenesis chart-write REQUEST.json [--base OLD.mgchart] [--out NEW.mgchart]`
+returns the same JSON proposal as the read-only MCP tool `chart.write`.
+Without `--out` the CLI writes only to stdout. Choose a fresh output path.
+The tool never applies a change to an open project.
+
+1. Pick `dialect` (`funk` or `industrial`) and a lane code such as `EP` for funk.
+   Supply `notes` in the format of the notes array returned by `generator.run`.
+   Each record needs integer `start`, `duration`, `pitch` and `velocity`. Times
+   are relative to the selected section, in ticks at 480 PPQ. Subtract any
+   external origin from both start and end before sending. The writer checks
+   an optional end. Bar labels are advisory.
+2. For a new chart give `bars` (1–200) and optionally `tempo` (20–400,
+   default 120). The result has one 4/4 section and the full dialect layout.
+   Add other lanes by revising this result.
+3. For a revision omit bars and tempo. Pass the original `source`, the
+   lowercase SHA-256 of its exact UTF-8 bytes as `source_sha256`, and the
+   1-based `section` number. The CLI can read the source from `--base` instead.
+   Use the returned source and digest together for the next revision.
+4. Review `line`, `replaced`, `note_count` and the half-open tick range
+   `[begin_tick, end_tick)`. The proposal replaces **all attacks of that lane
+   in that section**. Keep the complete desired lane in the request. Reject
+   by discarding the proposal. For a bound workspace use the existing
+   `chart.patch` approval path with its revision, block hash, scope and locks.
+
+The CLI can read a previously saved preview in place of JSON notes. Omit
+`notes` and add `--notes-from-midi FILE.mid`. Use `--track NAME` for an exact,
+unique track when several sound. This copies only notes from one section-local
+480 PPQ track. Tempo, program and controls are not imported from the preview.
+
+A `TAKE` line names the lane followed by groups of four integers in the order
+start, duration, pitch and velocity. It overrides the rendered notes after
+swing and humanization. Shared patterns and the existing controls remain.
+Use a reader that supports `TAKE`. Older readers may ignore it. Each lane
+accepts 1–4096 notes inside the section. Overlapping notes of the same pitch,
+stale bases and changes outside the target fail validation. To return to
+the original pattern, remove the override line and check the chart again.
+
+### Compare supplied edits offline
+
+The Windows preview needs Python 3.10 or later. Run the script beside the
+matching Release binaries, or add `--bin-dir DIR`. The input is a JSON array
+of independent alternatives starting at the same original. Each uses one of the
+pitch fields of `chart.write` and optional one-based `note_indices`, or one
+`morph` object. Each entry starts from the same original section. For example:
+
+```json
+[
+  {"morph":{"strategy":"ex_accent_shaping","seed":7}},
+  {"morph":{"strategy":"ex_articulation_contrast","seed":7,"indices":[1,2]}},
+  {"morph":{"changes":[{"index":1,"velocity":90}]}},
+  {"transpose":0}
+]
+```
+
+`midigenesis chart-morph --catalog` lists the whole registry. Only enabled
+entries with `accepts_shape_notes` can modify an existing performance.
+Use `chart-morph REQUEST.json --base original.mgchart --out proposal.mgchart`
+for one proposal. Add the `morph` field above to an intact extraction.
+Strategy indices select which changes survive after evaluating the full
+editable part. Explicit changes apply last by original one-based index.
+Use absolute `start` and `duration` in local 480 PPQ ticks, `pitch` on
+pitched lanes and `velocity`. Every omitted field keeps its current value.
+The tool adds no attacks. It leaves the controller stream unchanged.
+Only note fields survive, including the duration effect of articulation.
+
+```powershell
+$sha = (Get-FileHash original.mgchart -Algorithm SHA256).Hash
+python -I chart_review.py original.mgchart --sha256 $sha --edits edits.json --lane BASS --section 3 --lead GTL --weights funk --dialect funk --seconds 30
+```
+
+Use `--lead-section N` if the selected lead sounds only in another section.
+Pass `--credit "existing credit"` to match the original export's conductor
+text. The same value is used for every MIDI file. The MIDI hash always
+covers all bytes, including credit. Use matching MG Chart readers for
+`TAKE` files. Older builders may ignore the edited performance.
+
+The script evaluates at most 256 requests in order, always against the original.
+It checks both scores on the same lead, compares coverage and rejects new
+warnings or a failed MIDI check. Both scores must rise. The larger minimum
+gain wins, then the larger total gain, then the earlier request. These are
+measurement gains, not listening judgments. Read `results` for measured changes.
+The JSON recommendation includes source for review or is null. No input
+is overwritten. An expired budget returns only completed results. Allow
+extra time for process shutdown and printing. Exit 3 means no baseline
+within budget. Exit 2 means invalid input or a failed baseline.
+
+Use `--patch-check FILE.json` to exclude changed notes on known silent keys.
+For example, `{"dialect":"funk","lane":"VOX","patch":"my local patch","blocked_keys":[81]}`
+applies only to that lane and dialect. Supply `allowed_keys` for a strict
+list of permitted MIDI keys. Match the file to the loaded patch yourself.
+The check examines changed attacks only. It cannot verify actual audibility.
+Without a profile, recommendations carry an unverified warning.
+
+`near_ties` lists eligible alternatives near the winner on either measure.
+`both` means both gaps are within `--tie-tolerance` (default 0.0001 on a
+0–1 scale). These flags describe numerical proximity only. Scores and ranking
+retain full precision.
+
+#### Compare linked changes
+
+One array entry can contain a `bundle` of up to 512 manual changes across
+sections and lanes. The default `--section` must also have
+editable notes. Indices start at 1 within each section's original
+extraction. Combine fields for the same note in one object.
+
+```json
+[{"bundle":[{"section":2,"index":1,"velocity":71},{"section":3,"index":1,"velocity":70}]}]
+```
+
+The runner checks the complete bundle even when each change alone would
+lose. After the primary comparisons, it spends remaining time on
+`remove_one` trials. These cannot win. Positive `gain_with_change` means
+the complete bundle scored higher than the version missing that change.
+For pairs, `interaction` is the joint gain minus both individual gains.
+Missing comparisons stay pending if time runs out. For a proper subset of
+two or more edits, `remove_group` also removes a whole section or edits
+sharing a supplied `group` string. Each result names its original indices.
+
+The MIDI analyser's optional `--weight-details` supplies the actual weights
+and targets. Read `bounds.chart` and `bounds.midi` under each score summary.
+Both keep the observed melody terms, role separation and coverage fixed.
+They let every other measured term reach its individual optimum. The
+result is `independent_upper_bound`. The tighter `joint_upper_bound`
+(also `upper_bound`) respects the shared beat and syncopation observations
+and the largest possible velocity spread of 126/127. Both remain optimistic. The `bottlenecks` list ranks weighted
+gaps and marks fixed terms. Unknown metrics carry no weight. A mismatch
+between the reconstructed score and the analyser stops that comparison.
+
+A local patch profile may include `floor_db` and `velocity_bands`. For example,
+`{"dialect":"funk","lane":"BASS","patch":"probe","floor_db":-80,"velocity_bands":[{"key":33,"low":110,"high":110,"db":-114.8}]}`
+illustrates a test fixture. Use your own measurements in the same units as
+the floor, indexed by MIDI input key. Inclusive velocity bands may not
+overlap on one key. Changed notes below the floor block recommendation.
+Unmeasured key and velocity pairs are flagged without extrapolation.
+
+`outcomes` counts completed unique scores, exact source and MIDI hash
+duplicates, refusals, failures and pending requests separately. A score
+that loses still counts as scored. `attribution` counts omission trials
+separately. `seconds` splits analyser calls, verification calls (including
+extraction, writes, checks and export), and other work. The timer is a
+limit, so a completed list returns early.
+
+#### Read-only whole-song questions
+
+```text
+midigenesis suggest song.mgchart --reference-midi song.mid --dialect funk --weights funk --lead LEAD --require-above 0.90 --limit 3 --json
+```
+
+Use --source-sha256 and --midi-sha256 to require known inputs. The command
+reads the conductor credit and checks a byte-exact rebuild, ordered tracks,
+validation, the MIDI hard gate and the named lead. Mismatches stop analysis.
+The JSON includes the actual hashes. No candidate is created. Without --json
+the command prints a short summary.
+
+Use `--bar 54 --lane CLAV` to narrow the listening cues. Bars start at 1.
+Focus leaves both full-song scores and bounds intact. Whole-song mode may
+prioritize a conditional score blocker. The other questions cover overlaps
+with the pinned lead, close pitches and short handoffs across pitched tracks.
+These questions describe note gates, not audio. The top three can omit a
+specific event. A missed match or an empty list is valid. Event IDs use
+the same preserve-mode extraction as morph.opportunities. Section-crossing
+events have no editable index.
+
+--plan accepts a local JSON object with all_lanes and locks as in chart.review.
+Supply optional kit and patches objects keyed by lane, with inline calibration,
+key lists and velocity_bands. Trigger keys are shown only for matching
+identities. Controller state includes all changes at the tick. Attack order
+within a tick and sample tails remain unverified. --prior accepts one local
+chart.review report. Saved interactions, lost metrics, duplicate counts and
+audio flags remain historical, even when the source and profile match.
+Older reports may lack the individual metric IDs.
+
+The review stdio server exposes chart.suggest. Send source, sha256,
+reference_base64, midi_sha256, dialect, weights and lead. Optional limit,
+require_above, bar, lane, plan and prior use inline values only. The server
+does not accept file paths. Run tests/cli/suggest_test.py with the Release
+binary directory as its argument for an isolated fixture check.
+
+#### Offline experiments with saved Morph50 choices
+
+Build the optional `mg_offline_experiment` target on Windows with Python available. Keep the executables, Python scripts and interpreter path together. Use a private workspace per plan. No DAW or model connection is required.
+
+```text
+midigenesis experiment plan.json --workspace private-run --deep --workers 2 --top 2
+midigenesis experiment --workspace private-run --status
+midigenesis experiment --workspace private-run --cancel
+```
+
+Repeat the first command to resume. Keep the same inputs, plan, deep flag, shortlist size and build. Worker and wall limits may change. Dispatch stops before the deadline to leave time for verification. A running subprocess can take longer to return. Check `stop`, `primary_complete` and `pending`. Exit 3 means interrupted or incomplete. An incomplete run keeps the reference.
+
+Replace the paths and SHA-256 placeholders below. Keep the credited reference MIDI and the original review protections. The question describes the comparison. It never supplies note edits.
+
+```json
+{
+  "schema": "mg.experiment/1",
+  "question": "Which supplied changes improve both measures?",
+  "track": "13 Clavinet",
+  "reference": {
+    "source": {"path":"parent.mgchart","sha256":"CHART_SHA"},
+    "midi": {"path":"parent.mid","sha256":"MIDI_SHA"},
+    "kit":"KIT_ID","mix":"MIX_ID","weights":"funk","dialect":"funk",
+    "lead":"CLAV","lead_section":9,"lane":"BASS","section":2,"plan":{}
+  },
+  "morph_batches": [
+    {"id":"A","section":2,"file":{"path":"first-edits.json","sha256":"FIRST_SHA"}},
+    {"id":"B","section":3,"file":{"path":"second-edits.json","sha256":"SECOND_SHA"}}
+  ]
+}
+```
+
+Each of up to four files is a JSON array of 1–50 saved `{"bundle":[...]}` or `{"morph":{"changes":[...]}}` objects. The latter use the reference lane and batch section. Bundles preserve explicit linked scopes. IDs start at `A-01`. Supply the same array as `edits` instead of `file` for inline data. The program never invents missing alternatives. The default is 50 unique comparisons in 90 seconds. Deep mode allows 200 in 300 seconds. Use one worker when another session is busy.
+
+Direct `choices` each have an `id` and a `bundle` of 1–512 supplied edits. An optional pinned `take` must agree with those edits. Optional `original` binds an earlier source and MIDI for additional deltas. For choices and batches, set `round` to 1–3 and use e.g. `"when":{"A-01":"dual"}` to require earlier observations. Conditions are cumulative. Signals include `scored`, `dual`, `strict`, `tie`, `loss`, `no_gain`, `contact`, `coverage_loss` and `refused`. An optional plan-level `minimum_gain` raises the strict floor on each normalized delta above the default 1e-9. Raw gains remain visible. Diagnostic controls use `control:true`. A selectable duplicate shares the proof and keeps its own ID. A protected refusal differs from a comparable tie.
+
+Inspect `result.json`. The score ranking prioritizes the smaller gain and then the sum of gains, with stable IDs for ties. `best_comparisons` includes verified gains below target. The strict shortlist requires both gains, unchanged coverage and known terms, protection checks and a chart score strictly above 0.90. Different MIDI hashes can tie. No automatic adoption occurs. An optional local `title` and `objective` stage a separate private audio request. Sound stays unknown without evidence.
+
+For local stdio run `python -I -B PACKAGE/morph_stdio.py --bin-dir PACKAGE --handoff-root PRIVATE_DIR` with an existing private root. Call `chart.experiment` with `action:"start"` or synchronous `"run"`, `plan` and optional `budget:{"deep":true,"workers":1,"top":2}`. Replace reference file bindings with inline UTF-8 `source`, `sha256`, `reference_base64` and `midi_sha256`. Inline batches accept `edits` only. For `status`, `cancel` or `resume`, pass just the action and returned `run_id`. Client paths and audio dispatch are disabled.
+
+#### Unattended private review
+
+Use Python 3.12 or newer with the packaged Review35 readers and queue
+scripts. The input is a list of **existing** credited reference pairs and
+manually supplied linked choices. No generation, models, installation,
+owner rating or album changes. The default command runs comparisons
+alone. It neither starts a DAW nor changes the trusted version.
+
+```text
+python -I -B review_queue.py titles.json --workspace D:/Private/run01
+```
+
+Create a fresh local workspace for each build. Repeating the same command
+there checks the pinned inputs and saved result hashes and resumes.
+New comparisons use two worker processes by default. Set `--workers 1`
+when two Music sessions share the machine, or choose up to six after
+measuring capacity. Each worker runs the native tools for a different
+title. A fully cached replay skips process startup. The parent writes
+decisions in input order and drains outstanding score jobs before host
+work. One renderer holds the shared lease. Dispatch pauses when the `QUIET` file exists, under
+sustained CPU pressure or low memory or disk. Missing CPU telemetry
+falls back to one worker. Use one writer per workspace and the same
+workspace for every revision of a title. Never point it at the album.
+An incomplete queue with pending titles exits 3. A malformed queue or
+workspace exits 2. Individual title failures retain the parent and
+continue. Check `failed` and `reasons` even on exit 0.
+
+```json
+{"schema":"mg.shadow/1","titles":[{
+  "id":"001","source":{"path":"parent.mgchart","sha256":"SOURCE_HASH"},
+  "midi":{"path":"credited.mid","sha256":"MIDI_HASH"},
+  "edits":{"path":"choices.json","sha256":"BUNDLE_FILE_HASH"},
+  "kit":"KIT_DIGEST","mix":"MIX_DIGEST","dialect":"funk","weights":"funk",
+  "lane":"EP","lead":"EP","section":5,"lead_section":5,"seconds":90,
+  "question":"Does the existing reply remain clear on its return?",
+  "anchors":["opening","pickup","last release"],
+  "plan":{"goal":0.9,"all_lanes":["start"]}
+}]}
+```
+
+Replace placeholders with actual hashes. Paths are local and relative
+to the queue file or absolute. Use 1–200 unique title IDs. The edit file
+is a JSON array of 1–256 objects with only `bundle`, each containing
+1–512 explicit existing-event edits in linked review format. Put each
+single comparison and its combination in separate entries against the
+same parent. An individually losing change never vetoes a valid group.
+For a new experiment use a fresh ID for each different title, and retain
+the title ID for the same song. Use the current immutable private pair
+as the next parent after a switch.
+
+The inline `plan` carries the actual locks, protected events, stops,
+timing links, windows and ranges. `anchors` and `question` describe the
+experiment only. They cannot lock notes. Pin each optional patch profile
+in `plan.profiles` by path and digest. The primary comparison uses both
+scores at full precision, the fixed lead, known term sets, gates, credit,
+reader and ordered tracks. It keeps exact linked evidence without waiting
+for per-event attribution. A chart score must be strictly above 0.90 and
+both gains must exceed 1e-9. The two scores share measurements.
+Conditional ceilings in the report assume the listed constraints, and
+never justify reducing velocity or weakening protections.
+
+Read `report.json` for counts and per-title outcomes.
+`peak_scratch_estimate_bytes` uses sampled high water marks for each
+worker, summing the largest concurrent capacity and comparing it to
+the host workspace maximum. This includes temporary review files
+and retained outputs present during sampling. It is an estimate.
+`related_questions` references recent experiments sharing kit, mix,
+lead and profile. Follow each linked memory to its input and primary
+receipt for the original event IDs, objective and timing assumptions.
+Only a question is carried over. A related trial cannot authorize
+a change or establish a new outcome. Each checkpoint
+contains the question, original input bindings, primary receipt, comparison
+manifest, measurements if any and a content-addressed memory of both
+successes and failures. Exact exports share a shortlist slot. Distinct
+ties survive. Compare contact durations and worst regressions in memory,
+then follow the manifest to affected events and MIDI cues. The native
+comparison folder label `recommended` records score order only. A
+`comparison-NNN` pair is private and below threshold. Neither label
+changes the selected version.
+
+**Optional audio stage**
+
+Freeze an `objective` on the title before evaluating any choices.
+For example, window times below are in song seconds. Cue pairs are
+offsets relative to that window. Set them from the supplied performance.
+
+```json
+{"metric":"attack_db","minimum_db":1.0,"setup_sha256":"FROZEN_SETUP_HASH",
+ "windows":[
+  {"role":"control","start":10,"seconds":1,"attacks":[[0.1,0.2]],"rests":[]},
+  {"role":"pickup","start":11,"seconds":1,"attacks":[[0.2,0.3]],"rests":[]},
+  {"role":"changed","start":12,"seconds":1,"attacks":[[0.2,0.3]],"rests":[]},
+  {"role":"decay","start":13,"seconds":1,"attacks":[],"rests":[]},
+  {"role":"stop","start":14,"seconds":1,"attacks":[],"rests":[[0.3,0.8]]}]}
+```
+
+Use one objective per title. `attack_db` measures stronger matched attack
+energy, `rest_db` lower rest energy and `stem_margin_db` greater
+1–4 kHz target margin against backing. The last requires aligned
+target and backing stems. A mix cannot establish individual note
+audibility. Use separate calibrated responses or isolated probes for
+unmeasured or changed instrument responses.
+
+With an objective and qualifying choices the queue writes
+`render-request.json`. It includes the reference and up to three
+distinct finalist MIDI bindings, ordered event positions, actual
+controller context and required isolated probes. An operator-supplied
+receipt beside it can be consumed on resume. The optional dedicated host
+is configured separately from title data. No host is bundled with the
+generic queue. Keep the private setup and its licensed assets local.
+
+```json
+{"host":{"path":"D:/Private/host.py","sha256":"HOST_HASH"},
+ "setup_sha256":"FROZEN_SETUP_HASH","lock":"D:/Private/one.lock",
+ "seconds":1800,"rate":44100}
+```
+
+Use a trusted machine-specific adapter with a frozen offline configuration,
+verified kit, plug-ins, gain, routing, input identities, controller and
+trigger mappings, a dedicated private desktop and kill-on-close ownership
+of every process. Only the operator can provide this code. The configuration
+digest and host digest must match. The lock file must already exist.
+Do not wrap the queue in another acquisition of the same byte lock.
+
+```text
+python -I -B review_queue.py titles.json --workspace D:/Private/run01 --renderer config.json --renderer-sha256 CONFIG_HASH --validate-renderer
+```
+
+Validation invokes only `host.py --validate ABSOLUTE_REQUEST` and requires
+a zero-WAV, no-launch receipt. Omitting `--validate-renderer` with the
+two renderer flags explicitly enables the configured host. It receives
+only the absolute request path and owns its fresh disposable scratch.
+Return 75 for a transient fault. The adapter retries that or a timeout
+once, under the same exclusive lease. Keep persistent evidence outside
+the temporary working directory. An interrupted or failed dispatch with
+no complete receipt is retained for diagnosis without another blind launch.
+
+The normal no-host command has a zero render budget. When separately
+enabled the default budget is **one finalist for the entire invocation**
+and one per title. `--render-budget N` limits total finalist slots,
+`--max-finalists 1..3` limits slots per title. Unresolved shortlists
+over budget retain the reference. Each finalist needs two passes plus a
+reference pair unless validated cache entries match. The working span
+including preroll is at most 12 seconds, with up to eight isolated
+probes per title. Keep all changes in declared windows. Reference cache
+identity includes the host, setup, kit, mix, rate, exact MIDI, objective
+and windows. All reused WAV hashes are checked.
+
+Write `render-response.json` atomically with schema `mg.evidence/1`,
+`request_sha256`, `setup_sha256` and `takes`. Key takes by exact MIDI
+SHA-256. Each value is two independent pass objects with absolute
+`wav`, `sha256`, `midi_sha256`, `kit`, `mix`, `origin`, unique string
+`pass_id` and `setup_sha256`. Origin is song time at sample zero. Include
+`target_stem` and `backing_stem` in the same binding format and pass when
+needed. Preserve `cached_reference` verbatim. Key `isolated` by finalist
+MIDI digest. Each array follows request probe order with the exact
+`event`, compensated `trigger` and isolated WAV `binding` covering the
+attack and next half second. A missing calibrated trigger requires a
+pinned host preflight matching the edited tick, actual trigger and
+controller state. The host reserves two seconds of preroll inside the
+12-second span. Include both edges of moved attacks and releases in
+changed windows. Use matching stereo integer audio samples and local
+FFmpeg. Missing, stale, silent, clipped or contradictory evidence retains
+the reference. Neither a local meter nor an isolated signal is a claim
+of artistic quality.
+
+Only `--select-private` enables the workspace pointer. A winner must
+beat repeat noise and the predeclared floor in its weakest window,
+survive all protections and separate from other finalists. Ambiguity
+keeps the trusted version. The queue reads back the selected pair with
+the pinned reader and verifies the current parent and every file hash
+around the switch. It preserves the previous pair and a recovery journal
+in `title-*/`. Restart the same queue to recover a pending switch.
+Nothing writes to an installed song, owner project or external service.
+
+#### Private catalogue registration and calibration
+
+Use `register_queue.py` to check the 200 supplied pairs in the installed
+baseline CSV against the assignment CSV and private inventory. Pass
+`--baselines FILE --baselines-sha256 HASH --assignments FILE`,
+`--inventory FILE --inventory-sha256 HASH --reaper KIT_ROOT`,
+`--ranges-sha256 HASH --workspace NEW_DIR --workers 2`.
+The examiner checks hashes, MIDI credits, 28 ordered chunks, the selected
+lead, both scores and hard gates with the packaged native reader.
+The registration report binds kit, levels, offsets and per-title mix
+assets. It does not authorize playback or publication.
+
+Pass the printed report path and digest to the calibration command.
+
+```text
+python -I -B calibrate_queue.py --references FILE --references-sha256 HASH --workspace NEW_DIR --session
+```
+
+The default pass creates requests without launching REAPER. Each
+missing or low-response track/key gets one deterministic probe from
+a supplied event. `--all-keys` includes previously measured keys.
+One trigger observation cannot establish audibility at other velocities,
+controller states, articulations or mix settings. The originals are
+never edited. A single session groups up to eight requests per batch
+and records each response separately. The host must check the exact
+MIDI identity, setup, timing, controller state, routing and trigger.
+
+For offline staging add `--renderer CONFIG --renderer-sha256 HASH`,
+`--validate-only` and `--batch-budget 44` for a 44-batch set.
+The private host receives `--validate-calibration-set SET_FILE`.
+Leave activation disabled during staging. Only a separately authorized
+operator may enable `--calibrate-set` by omitting `--validate-only`
+with a positive budget and a pinned private host. The host and queue
+share the one renderer lease. Use the approved host timeout including
+shutdown. Retain the original tool directory and workspace for resume.
+Returned jobs are verified again. A partial set can resume the missing
+jobs under a new set digest. An interrupted session with no output
+cannot auto-relaunch the same set. Unknown results never count as
+measured silence or successful activation.
+
+Each batch receipt `calibration-response.json` binds the request digest,
+setup digest and ordered probe identities. The reader verifies 24-bit
+stereo audio samples at the expected sample rate, rejects clipping and flags low
+levels. Use `report.json` for per-title key coverage and evidence.
+`pending`, `staged`, `unavailable` and `returned` are separate states.
+Check the per-probe results and errors as well as the process status.
+
+On review restart a damaged context triggers native re-verification.
+A memory digest mismatch refuses the title. Physically identical chart
+and MIDI pairs share one stored copy. Their request numbers appear in
+`aliases`. Equal scores with different MIDI remain distinct.
+
+Inspect a running set with `calibration_status.py SET_FILE --sha256 SET_HASH
+--setup-sha256 SETUP_HASH`. Use `--detail` for event identities and
+`--coverage` to distinguish a measured event on its source title from
+the same trigger on another title. This command reads completed
+receipts without taking the renderer lock. It exits 3 while pending
+or 2 on invalid evidence. Its sample peaks are independent of the final
+true-peak and clipping checks. After the host exits, pass `--receipt FILE`
+with the completed session report and `--export NEW_DIR`. The verifier
+compares the request order, measured event IDs, WAV hashes and sample peaks
+to the final receipt and checks the original event timing, velocity,
+controller state and trigger against each registered MIDI. The output
+contains a title table, an event table, a JSON record and checksums.
+An incomplete or conflicting receipt cannot produce a completed export.
+The event table shows expression (controller 11) at the attack, the first later expression change
+and the range during the half-second measurement. A quiet opening of a
+long expression swell leaves its later level unknown. Keep the measured
+peak and that caveat together. Never blacklist a trigger from this
+single observation.
+
+If an isolated launch fails before producing any audio, preserve
+its records. `recover_calibration.py` requires a corrected host digest,
+the exact prior marker digest and a full dry validation. It refuses
+sessions with any completed or ambiguous output. It defaults to
+validation only. A separately authorized operator must confirm the
+empty result and use the original approved set for recovery. Never
+clear a marker or replace an existing receipt to start another run.
+
+#### Review35 reader checks and instrument coverage
+
+Run `midigenesis midi-export FILE.mgchart --dialect funk --reader-check`
+to compile in memory without writing MIDI. Use the matching dialect and
+supply the original `--credit` to compare credited export hashes. This
+check refuses `--out`. It prints the source and MIDI hashes, running
+executable hash, preview identifier, ordered lanes and minimum reader
+required by the order annotation. A null minimum means no such annotation
+was found. It does not certify compatibility with every older reader.
+
+`suggest` and `chart.suggest` include the running reader under `reader`.
+Compare `executable_sha256` against the approved executable. A null digest
+means the running image could not be verified. `scope_reads` counts unique
+extractions and reuse within this request only.
+
+The delivery manifest and summary include `minimum_reader` and
+`ordered_lanes` for the actual handoff, including the original on
+abstention. Each retained candidate lists its own requirements.
+For ordered inputs the reviewer compares preflight hashes with the
+pinned binary, source and exported MIDI. All readers of an ordered
+chart must support Review34 or newer.
+
+`patch_coverage` separates written keys from measured trigger responses.
+Without a patch, `unmeasured_written_keys` holds pairs of written key and
+attack count. No transposition is inferred. For supplied patch maps,
+`other_keys` groups unmeasured, ambiguous, blocked or below-floor attacks
+by written and trigger key. A mismatched calibration leaves the trigger
+unknown. Only matching velocity bands with a supplied floor can establish
+the measured count. This is independent of nominal ranges and does not
+establish audibility.
+
+#### Review34 protected order and fixed intervals
+
+The original MIDI writer orders simultaneous note messages by the first
+appearance of each pitch anywhere on the track. Changing one early
+note can therefore reorder a much later chord.
+
+On a verified same-tick permutation in preserve mode, the chart writer
+can retry once. It records the original pitch order in the edited
+`TAKE` as `preserve order COUNT KEY ...` before the usual note tuples.
+The list holds up to 128 distinct keys. Previously unseen keys follow
+in first-appearance order. One declaration per lane is allowed. The
+retry must recompile, preserve all protected messages in order, and
+pass the same readback as any edit. The original refusal stands if
+it fails. No order directive is added to a normal successful edit.
+
+**Compatibility.** An ordered take requires Review34 or newer readers.
+Keep all tools on the same build when checking a resulting chart.
+Earlier readers can reject this syntax. Keep original files and earlier
+comparison histories with their matching build.
+
+Suggest reports a separate `protected_timing` bound when the plan
+globally locks starts. Each pair of consecutive top attacks moving over
+two semitones counts once only if all keys at both ticks are pitch
+locked. This avoids counting a chord whose top key could change.
+The estimate assumes the same attack population and the same known
+terms as `fixed_timing`. It subtracts the larger of two and the forced
+nonstep count, divided by the number of intervals, from the optimistic
+weighted sum. It does not add the two penalties together. The first
+16 verified tick pairs are included for inspection.
+
+#### Review33 timing and dynamics checks
+
+In a linked bundle, use `start_delta_ms` and `release_delta_ms` for
+signed offsets from an original attack or release. These replace the
+corresponding tick fields. The closest tick is chosen on the full
+tempo map. A start-only edit retains duration in ticks. Include
+`release_delta_ms: 0` to keep the original end instead. Conflicting
+controls and times outside the section are refused. See actual motion
+in each changed event. MIDI ticks remain the source of truth.
+
+Use `velocity` or `velocity_delta` for supplied manual levels. The
+absolute range is `plan.velocity_limits`. A relative limit fits under
+`plan.motion` as `max_velocity_delta` on a lane or the wildcard.
+The compact report includes `velocity_before`, each row's
+`velocity_after`, `motion`, `metric_delta` and `patch_check`. Supply
+separate choices to compare timing, levels and both together.
+
+Optional `plan.timing_links` is an array of objects with `kind`, `from`
+and `to`. Both endpoints name an original lane, section and one-based
+index or verified event ID. A `unison` preserves equal absolute starts.
+A `gap` preserves the original nonnegative release-to-attack gap in
+ticks. Removing a linked endpoint refuses the choice. Pair additional
+voices to the same original event for a larger group. Set
+`keep_beat_slots` to preserve the written bar and beat of each changed
+attack. Set `keep_control_order` to reject movement across or onto a
+controller or bend, including movement off an exact contact. Explicit
+stops and existing locks still apply. Use the full plan on Review.
+Suggest accepts only locks, all_lanes, kit and patches.
+
+Suggest's `fixed_timing` is conditional on the measured nine-term
+chart profile with relative weights summing to 13, known leap recovery,
+unchanged meter, attack ticks, pitched population and lead. With N top
+attacks, retaining a leap costs at least 2/(N−1) weighted units. Two
+nonsteps already lose that much step share. A sole leap also makes at
+least one interval four-gram unique. The remaining adjustable terms
+are optimistically ideal. Bounds use 0–1 scores. The minimum integer
+span clears the requested strict goal only under that relaxation.
+Null means no allowed span clears it. The P5 indicator uses a cutoff
+of 8 and assumes P95 can reach 127. This does not establish audibility.
+
+#### Review32 comparison evidence
+
+Linked review reports `qualifying_leaps` and `last_leap_tick` before and
+after each scored choice. A qualifying move exceeds four semitones on
+the pinned top line. See `lead_diff.last_lost_leap` and `coverage_changes`
+when a metric disappears despite unchanged weighted coverage.
+
+`semitones` compares actual MIDI gate overlaps between distinct pitched
+tracks against the original. A contact is keyed by track pair, lower
+key and half-open overlap ticks. A changed window counts as one cleared
+and one introduced. Up to 24 longest new windows are shown with
+tempo-aware seconds and milliseconds. Channel 10 percussion is excluded.
+The scan abstains above 50,000 contacts. This is evidence for listening,
+not a scoring term or an assertion of audibility. Protected differences
+also include up to five original same-tick note messages. Editable
+references are null unless resolved against an extracted original scope.
+
+Native `suggest` and `chart.suggest` return `form` with section limits,
+declared mutes (local sixteenth steps within each named bar range)
+and `TAKE` lanes. Bar ranges are one-based and inclusive. Mute steps
+are zero-based half-open ranges in 120-tick sixteenths per bar.
+Written steps 10–16 become [9,16) and 16–16 becomes [15,16).
+An open end may appear as 999 and is capped at the bar end.
+The last form tick does not guarantee that all notes have ended.
+`gate_gaps` lists up to 2048 absolute tick windows with
+no active MIDI notes. The measured windows include short gaps and do
+not identify intent, pedal sustain or effect tails.
+
+#### Review31b protected differences
+
+A refused protected MIDI comparison now includes `first_conflict` in
+the delivery decision and `inspection.failure` in the review row.
+For unavailable partial reversions, look under `inspection.unavailable`.
+The native before/after events describe the failing step. A linked
+step can start from an intermediate revision.
+
+`original` checks the before-event against the original track chunk,
+including its tick, channel, message type, key and velocity. Positions
+are one-based among note messages at that tick in physical MIDI order.
+The after-event positions refer to that same original tick. A null
+position list means the comparison could not be made. An empty list
+means no exact match. Presence does not prove the entire earlier track
+was identical. Unsupported events and missing reference tracks remain
+unavailable. The refusal and scoring rules are unchanged.
+
+#### Review30 batch editors for supplied performances
+
+Choose one action under `policy` on `chart.morph` or use the same
+object with `chart-morph --policy`. A supplied linked bundle can use one
+policy per lane and section. Omit indices to edit the entire editable
+selection. The action runs directly on existing notes and needs no seed,
+strategy call or separate match filter. Inspect `event_changes` and
+`omissions` before accepting. Each uses the original one-based indices.
+
+| Policy | Action on the selection |
+| --- | --- |
+| `ax_register_exchange: [low, high]` | Exchange two 12-key bands starting at low and high in one pass. The starts must be 12 or more semitones apart, share a pitch class and be in 0–116. Other keys stay fixed. |
+| `motif_fragmentation: [first, count]` | Keep this one-based range of selected attack times. Remove other selected notes. All selected notes starting together count once. Optionally add `transpose` in the same policy to shift the retained group by −48 to +48 semitones. Original start ticks and rests remain fixed. |
+| `tr_dropout: [tick, minimum_key]` | Remove selected attacks at or after the section-local cutoff whose original key is at least the supplied minimum. Notes already sounding across the cutoff keep their releases. |
+
+These manual variants do not run the catalogue's composition routines.
+They have no randomized settings. Use them separately from other policy
+actions. Pitch edits and register dropout require pitched tracks. A trim
+without transposition also accepts percussion. Emptying the entire
+editable section is refused. All existing locks, motion and MIDI checks
+still apply. In particular, motion limits cannot verify a removed note.
+
+See `policy_editors` on `chart-morph --catalog` and
+`manual_catalogue_editors` on `morph.opportunities`. The latter reports
+enabled actions among the chosen catalogue IDs. It does not certify
+that a particular scope is editable. The 175 performance profiles and
+the manual catalogue actions have separate interfaces.
+
+#### Review29 manual edits on the pinned lead
+
+In a supplied linked bundle, set `select` to `lead_moves_over_two` on a
+section of the pinned lead. Specify one `policy` containing either a
+signed `transpose` or explicit `map_keys` pairs. Optional `indices`
+intersect the original editable positions. Bind `scope_sha256` when
+available. The selection is available through `morph.py --edits`,
+`chart_review.py`, `deliver_review.py` and the linked MCP review calls.
+
+Selection uses the verified original top line across section boundaries.
+It targets only the highest attack after a move larger than two semitones.
+Repeated pitches and sustained notes add no moving intervals. A crossing
+note remains read-only context. Each linked section uses the same original
+line before any edit. A missing match, wrong lane, stale scope, invalid
+index or change to a locked field refuses the choice. Inspect the actual
+event changes and the recomputed lead trace before accepting anything.
+The selector does not infer replacement pitches or optimize the score.
+
+#### Review28 fixed-lead step diagnostics
+
+`suggest` and `chart.suggest` include a read-only `stepwise` trace.
+Count only the highest attack at each exact tick on the pinned lane.
+A held note adds no new attack. Equal consecutive keys stay in the
+line but contribute neither a step nor a move. Steps are moves of one
+or two semitones. No moves means an unknown share. A bar filter narrows
+examples only. The whole-song denominator and neighbors stay intact.
+
+`moves_over_two` shows up to eight landing events in time order. Check
+`omitted` and use a bar filter for more detail. Incoming and outgoing
+intervals are signed semitones. Use the original section and editable
+index only with the verified source. A locked crossing can have no index.
+Inspect field locks before supplying a manual change. The trace itself
+never chooses or applies an edit.
+
+In linked Review, compare `lead_before` and each scored row's
+`lead_after`. Counts come from actual exported attacks. Check
+`matches_chart_observation` before attributing a score change. Each side
+reports the chart and MIDI values for stepwise share, leap recovery and
+motif recurrence separately. Missing terms are null. Check coverage and
+the existing guards as usual.
+
+When the pinned lane is edited, `lead_diff` reports the affected count,
+up to 16 changed onset neighborhoods and up to 16 affected four-interval
+windows, including unchanged windows whose recurrence counts changed.
+Use the original tick and full row evidence for event identities. A
+higher step share alone does not imply a better overall score.
+
+#### Review26 staged verification of supplied choices
+
+All three modes verify every primary comparison within the budget.
+Use `--diagnostics primary` to return before omission trials. Choose
+`--diagnostics groups --diagnostic-row 2` for the group omissions on
+the second supplied choice. Repeat the row flag for other choices.
+Rows refer to input order, never ranking. The default `full` checks
+groups first and then individual instructions. A refused row has no
+omission trials. A group is a proper subset of at least two instructions sharing a
+section, group label or lane.
+
+To keep the verified files from the same comparison, add
+`--deliver NEW_PRIVATE_DIR` to `morph.py --edits`. Its parent must exist.
+The summary includes the path. Inspect `manifest.json` there. The
+recommended and alternative pairs use the same credit and verified
+hashes as the comparison. If none qualify, only the original pair and
+reports remain. A verified gain below the strict threshold is informational.
+Existing destinations are refused. Omit the flag for temporary review.
+
+Use the same flags on `chart_review.py`, `morph.py --edits` and
+`deliver_review.py`. In MCP `chart.review`, `chart.deliver` and
+`morph` with supplied edits, send `diagnostics` and optional
+`diagnostic_rows` (a list of unique one-based row numbers).
+MCP and Morph recheck primary inputs on each call.
+
+For reuse, run `chart_review.py --history DIR --diagnostics primary`
+with your normal review inputs. Keep those inputs and executable fixed.
+Add `--resume PATH` with the returned history record for the next stage.
+Select groups and rows as needed. To finish every omission, resume the
+latest record with `--diagnostics full` and no row filter. The CLI
+revalidates the prior winner. Never mix build versions across stages.
+
+`requested_work_complete` covers only the chosen work.
+`progress.deferred` counts intentionally skipped omissions. These are
+still pending for full attribution. `attribution_complete` covers every
+planned omission, including returned unavailable results. Keep
+`primary_complete` and `timed_out` separate from those indicators.
+
+#### Review25 linked comparison diagnostics
+
+Use `--compact` with `chart_review.py` or `morph.py --edits`, or pass
+`compact: true` to the review server's `chart.review`. The latter two
+return the compact report under `inspection`. Keep full reports for
+individual note and meter evidence.
+
+While a CLI job runs with `--until-complete`, read its last saved totals
+with `python -I -B chart_review.py --progress PATH`. Use the checkpoint
+path printed on stderr or a finished Review25 history record. The reader
+checks the record checksum. Resume with the matching build and inputs.
+`progress` counts each returned comparison once across all rows, with
+separate primary, group and individual totals. An unavailable check has
+no measured gain. It counts as returned. Phase wall times include prior
+checkpoints on resume. Worker time is separate. Policy omissions count
+one instruction even when it selects multiple notes.
+
+Each row distinguishes requested and changed scopes. Protected scopes
+come from explicit stops and locks. For an unavailable reversion, inspect
+the original events, conflict and smallest comparable group actually
+tested. A smaller untested group may work. The threshold uses strict
+comparison before rounding. Margins use points on the 100-point scale.
+`identical_exports` and `different_midi_same_scores` separate byte
+duplicates from distinct performances with tied scores.
+
+Optional plan field `track_activity` accepts up to 2048 readings. Supply
+`track`, `kit`, `mix`, `midi_sha256`, `start_seconds`, `end_seconds` and
+`peak_dbfs` for each. Match the candidate export, exact track name and
+the lane's kit and mix in `plan.kit`. In each scope, `patch_evidence`
+keeps the written range and compensated trigger separate. Its zero-based
+`track_windows` refer to `track_activity` windows containing the attack,
+excluding the end time. Neither a probe nor a meter proves an individual
+note was audible. Range warnings remain in force.
+
+#### Review27 catalogue filters and linked rules
+
+One action can target multiple supplied events. Choose a filter with
+`match.catalogue` and specify the correction once. Morph resolves every
+target before applying that policy. It does not call the generator's
+composition routine or insert notes. These are eleven filters in addition
+to the 175 direct performance editors.
+
+| Catalogue filter | Target |
+| --- | --- |
+| `ii_guitar_voicing` | Select the `lower` or `upper` outer key with `side` when an attack of three or more distinct keys fails the standard guitar fingering check. This checks one attack, without sustain or alternate tuning. |
+| `search_interval_budget` | First attack that takes cumulative absolute movement above `motion_limit` (0–127 semitones) in each single-key run. A return counts as movement. |
+| `expect_leap_compensation` | Landing of a jump of at least five semitones when the next three moves fail to recover half the distance in the opposite direction. A repeat or reversal of recovery ends the check early. Incomplete evidence at the end is skipped. |
+| `expect_implication_realization` | Third attack of a sliding triple with expectancy below 0.6 or all three keys identical. |
+| `expect_controlled_surprise` | Third attack of a sliding triple below 0.35 expectancy when the following attack also scores below 0.6. Requires four attacks. |
+| `vl_register_aware` | Lower or upper key of each adjacent pair less than seven semitones apart where the lower key is below MIDI 52. Set `side` to `lower` or `upper`. |
+| `vl_spacing_targets` | The requested `side` of a four-key attack whose outer span differs from `span_target` by more than two semitones. Supply a target of 12 to 21. |
+| `vl_assignment_motion` | Keys tied for the largest move from the preceding attack when that move exceeds `motion_limit` semitones. |
+| `vl_contrary_outer` | The requested `side` of the later attack if both outer keys moved in the same direction. |
+| `vl_common_tone` | A key repeated at the same rank exactly when the previous note ends. |
+| `expect_repetition_avoidance` | A single key heard among the last three single-key attacks. Simultaneous keys reset the history. |
+
+The four new single-key filters reset on simultaneous keys. They inspect
+the supplied section in its original order by start tick. A rest alone
+does not reset the calculation. The expectancy thresholds describe the
+existing model, not a listening verdict. A match selects an existing
+event for your specified action. No replacement pitches are inferred.
+
+The comparisons use exact onset ticks, with keys ranked from lowest
+to highest. Comparisons between two attacks require equal voice counts.
+A simultaneous duplicate key is ambiguous and is refused. The filters
+operate on pitched lanes only. Index selection limits which events may
+change. For figure editors the input can contain only those indices.
+
+Preview a correction or removal without enumerating the matched notes.
+
+```powershell
+.\midigenesis.exe chart-morph song.mgchart --dialect funk --section 3 --lane BASS --policy '{"match":{"catalogue":"vl_assignment_motion","motion_limit":12},"clamp_range":[28,52]}'
+.\midigenesis.exe chart-morph song.mgchart --dialect funk --section 3 --lane CLAV --policy '{"match":{"catalogue":"expect_repetition_avoidance","duration":[1,10]},"remove_matched":true}'
+```
+
+For a tie, use a standalone policy with
+`{"match":{"catalogue":"vl_common_tone"},"join_touching":true}`.
+Only equal-velocity contacts with both events selected can join.
+The first attack retains its index and the final release stays fixed.
+The omitted indices are listed in `omissions`. A gap of one tick is
+enough to prevent a join. Review playback separately since tying an
+attack can change articulation. Motion limits reject count changes.
+
+For linked comparisons, supply a JSON array to `morph.py --edits` or
+inline as `edits` in MCP `morph` or `chart.review`. A bundle may contain
+one policy per lane and section. Optional `indices` and `scope_sha256`
+refer to the original extraction. Indexed edits are allowed in other
+scopes of the same bundle. Both the bundle length and the expanded
+count of changed and removed events are limited to 512. Omitting a
+policy checks the entire matched set as one instruction. An event
+lock violation rejects the full comparison.
+
+```json
+[{"bundle":[
+  {"section":3,"lane":"BASS","policy":{"match":{"catalogue":"vl_assignment_motion","motion_limit":12},"clamp_range":[28,52]}},
+  {"section":3,"lane":"CLAV","policy":{"match":{"catalogue":"vl_common_tone"},"join_touching":true}}
+]}]
+```
+
+#### Review23 timing windows
+
+The catalogue has 175 direct performance editors. These 18 controls
+use existing notes close to the specified timing positions. They never
+add attacks or change the section order. They can move the attack by
+at most 15 ticks or one sixteenth of a beat, whichever is smaller.
+A shorter gate can apply. The same input can remain unchanged when
+it has no matching attacks.
+
+- `phrase_sentence`, `phrase_contrasting_period`, `phrase_rounded`,
+  `phrase_sequence_to_cadence`, `phrase_antecedent_expansion`,
+  `phrase_elision` and `phrase_truncation` use unit boundaries, shared
+  beats and cadence windows. Compound period stays out of this list
+  because its performance matches two sentences.
+- `af_rondo` and `af_sonata` align existing half beats and balance
+  bar openings. They require at least five bars.
+- `pc_call_response` requires matching drum pairs in one lane.
+  `pc_ostinato_development`, `euclid_drum_layers` and `clave_son` also
+  require an existing percussion lane. Clave checks GM key 75 only.
+- `rg_hocket` looks for existing register changes. `is_vdc_fill`,
+  `is_stern_brocot_polyrhythm`, `fractal_subdivision_rhythm` and
+  `ne_density_staging` match existing attacks to subdivision windows.
+  The density editor leaves velocity alone.
+
+#### Review22b linked comparisons
+
+The 12-scope page size and 512-attack display limit apply to interactive
+catalogue inspection. Linked comparisons inspect the full set of supplied
+lane and section pairs, including locks and stops, in one comparison.
+The 512-change limit per bundle still applies. Keep the same source and
+reference MIDI hashes, credit, lead and protections across alternatives.
+
+#### Review22 timing editors
+
+Thirteen new direct editors can move existing attacks. They leave
+pitch and event count alone unless you supply a separate correction.
+Read `event_changes` before accepting. Movement can affect the score
+without helping the performance. Keep the original protected.
+
+| Strategy | Eligible supplied events |
+| --- | --- |
+| `pc_breakbeat_variation` | GM kick 36 away from beat one. Delays by one subdivision if the destination is free. Retains the original offset and gate. |
+| `gv_ghost_variation` | Quiet same-key precursor at velocity 40 or below before a stronger on-beat attack. Aligns to a quarter beat before the anchor. Never inserts a hit. |
+| `bi_syncopated_anticipation` | Sustained pickups into the next bar and isolated offbeats. |
+| `bi_call_response` | Long calls at the start of alternating bars and responses after beat one. |
+| `bi_chromatic_walk` | Two consecutive semitone approaches already present before a barline target. |
+| `ax_phase_shift` | Simultaneous pairs separated by at least an octave. |
+| `at_stride`, `at_ragtime_alternating`, `at_waltz`, `at_sparse_comping_response` | Existing pulse positions with the expected note counts, octave spans or late chord responses. |
+| `mp_register_accumulation`, `mp_additive_process` | Layered or staged half-beat attacks. These two also adjust velocity. |
+| `tr_rhythmic_thinning` | Attacks near the existing transition grid. Leaves all unmatched attacks intact. |
+
+Timing matches require a distance of at most 15 ticks or one sixteenth
+of a beat, whichever is smaller. This is the matching window. The kick
+move itself is a quarter of a beat, or half a beat for numerator six.
+Use explicit indices or a motion limit to keep that shift in scope.
+Other corrections retain the existing release where the gate cap permits.
+An empty match leaves the selection untouched. Use `chart-morph --catalog`
+to inspect the current direct editors. The CLI and MCP review tools share them.
+
+#### Review21 manual selection
+
+Use `match.fragment` to select a contiguous range within the selected
+attacks, or `match.outside_fragment` for its complement. Both take
+`[first,count]`, with the first event numbered 1. Use an ordered,
+non-overlapping selection. A chord or an out-of-bounds interval is
+refused. With explicit indices, the range counts selected events only.
+The fragment operation preserves all original timestamps and identifiers.
+
+```powershell
+.\midigenesis.exe chart-morph song.mgchart --dialect funk --section 3 --lane BASS --policy '{"match":{"fragment":[2,3]},"transpose":-12}'
+.\midigenesis.exe chart-morph song.mgchart --dialect funk --section 3 --lane BASS --policy '{"match":{"outside_fragment":[2,3]},"remove_matched":true}'
+```
+
+Use `match.xenakis_sieve` with true for keys in the catalogue sieve
+or false for keys outside it. Membership means a MIDI key leaves
+remainder 1 when divided by 3, remainder 2 when divided by 4, or
+remainder 0 when divided by 5. Drum lanes reject this selector.
+
+These are selection rules for explicit corrections. They do not run
+the pitch walk or repeat the fragment. The same fields work in
+`chart.morph` and `generator.run` input policies on supplied notes.
+
+#### Review20 complete linked checks
+
+For a large batch of supplied comparisons, use the local CLI with
+`--until-complete --history DIR` in place of `--seconds`. This opts into
+an unbounded wall time. Timed comparisons and MCP retain their usual
+limits. No new notes, audio, releases or model calls are requested.
+
+```powershell
+python -I -B chart_review.py original.mgchart --sha256 $sha --edits edits.json --dialect funk --weights funk --lane BASS --section 3 --lead GTL --until-complete --history local-history --workers 4
+```
+
+Keep the same lead section, exact credit and plan as in the timed call.
+The CLI scores the supplied alternatives first. It checks groups before
+individual omissions. Each worker uses an isolated directory. Choose
+1 to 6 workers. Only steps already verified against identical input
+bytes, lane, section and resolved changes can be reused. Changed steps
+still run in the original order. Every omission is checked against the
+same original with the same scoring and integrity checks.
+
+Progress and the checkpoint path go to standard error. Standard output
+is the final JSON. To restart an interrupted run, add
+`--resume PATH_TO_CHECKPOINT` with the same inputs, build and options.
+An earlier timed `history_record` from the same build also works.
+The CLI saves progress after primary comparison and at most twice
+the worker count of new omissions per batch. A new run never overwrites
+another run's checkpoint. Keep the original checkpoint private.
+
+Read `attribution.groups` and `attribution.events` separately. Checked
+omissions can still be unavailable when a change fails validation.
+Inspect `remove_group` and `remove_one` for specific reasons. The elapsed
+time is `seconds.wall`. The sum of `worker_seconds` can exceed wall time.
+
+#### Review19 batch selection
+
+One rule can address many supplied events. Use `--policy` alone to run
+only the requested correction. The following commands preview changes.
+
+```powershell
+.\midigenesis.exe chart-morph song.mgchart --dialect funk --section 3 --lane BASS --policy '{"match":{"pitch":[0,27]},"transpose":12}'
+.\midigenesis.exe chart-morph song.mgchart --dialect funk --section 3 --lane CLAV --policy '{"match":{"duration":[1,8],"velocity":[1,12]},"remove_matched":true}'
+```
+
+Combine filters inside `match` to require all of them.
+
+| Field | Selection |
+| --- | --- |
+| `pitch`, `velocity`, `duration` | Inclusive low and high pair. Duration is in ticks. |
+| `pitch_class` | Integer from 0 through 11, with C at 0. |
+| `window` | Section-local start and end ticks. The whole note must fit. |
+| `voice` | `highest`, `lowest`, `inner`, `upper_octave`, `lower_octave` or `single`. |
+
+Voice tests use distinct pitches starting at exactly the same tick in the
+input to the rule. Highest and lowest require at least two distinct keys.
+Octave tests require another key exactly 12 semitones away. Drum lanes
+reject voice and pitch-class selection. Explicit indices narrow the match.
+Morph freezes the target list before applying the rule and reports
+`policy_target_count`, `event_changes` and `omissions` by original index.
+
+Use `remove_matched` only with a nonempty filter and no other action.
+Removing the entire editable lane in a section is refused. With a strategy,
+the filter limits the policy only. Performance shaping can still affect
+other selected events. Use indices to restrict both. A figure editor can
+see just the selected notes, so include every needed voice for context.
+The same fields work in MCP `chart.morph` and on supplied `shape_notes`
+in `generator.run` through `input_policy`.
+
+The 144 direct performance editors include these twelve additions.
+They use existing attacks. Pitch corrections and removals require a rule.
+
+- `ii_piano_hands`, `ii_string_divisi`, `ot_octave_doubling` and
+  `ot_register_partition` balance existing voices and cap long releases.
+- `ii_brass_call_response`, `ot_antiphonal` and `ot_sparse_to_dense`
+  adjust levels and releases by phrase position and register.
+- `rg_additive_grouping`, `rg_alternating_density`, `rg_complementary`,
+  `rg_cross_rhythm` and `rg_hemiola` apply accents and duration limits
+  within one eighth of a half-beat pulse. Use constant metre, 3 to 8
+  beats per bar and 2 to 512 bars.
+
+Linked comparisons default to 30 seconds. Set `--seconds 90` or MCP
+`seconds` up to 90. Check `primary_complete` separately from
+`attribution_complete`. The `attribution.groups` and `attribution.events`
+counts cover requested, completed and pending omissions for scored bundles.
+Group checks run first. To continue a partial CLI run, use `chart_review.py`
+with `--history DIR`, then repeat the same inputs with `--resume RECORD.json`
+using the returned `history_record`. Keep the build and inputs unchanged.
+MCP does not accept client checkpoint paths.
+
+#### Review18 passage editors
+
+Review18 introduced ten passage editors. These ten use only the
+performance part of the named strategy. For example, the ornament
+editor delays eligible attacks and keeps their release times. It never
+inserts grace notes. Use `chart-morph --catalog` to check editable fields.
+
+| Strategy | What it changes on supplied events |
+| --- | --- |
+| `mp_phase_shift` | Compresses attacks and releases in alternate bars starting with bar two. |
+| `rg_metric_displacement` | Delays attacks in the second half by odd half-beat steps where space permits. |
+| `ornamented_phrase` | Delays some long notes by a quarter beat. The seed affects selection. |
+| `mp_rhythmic_permutation` | Swaps durations in a single-voice bar only if the entire next permutation fits. |
+| `motif_augmentation_cycle` | Extends releases in two of every three groups up to the next onset. |
+| `ii_wind_breath` | Softens phrase ends and allows half a beat for a breath. |
+| `ot_melody_foreground` | Brings out the highest simultaneous voice against lower notes at least three semitones away. |
+| `riser_build` | Caps durations and raises the velocity target in the four beats before each fourth bar line. |
+| `polyrhythm_layers` | Caps durations and sets accents on exact pulse matches. The first layer takes precedence. |
+| `look_and_say_density` | Uses the sequence length to match attacks to a grid and set duration limits and velocity. |
+
+A passage with no matching attacks can stay unchanged. Use motion limits
+for batch comparisons. Use explicit rules below for pitch and removal.
+A strategy alone preserves pitches and the number of attacks.
+
+#### Review17 input edits
+
+Use `--input-policy` to correct or filter supplied notes **before** the
+editor runs. The performance editor sees the remaining attacks at their
+corrected pitches. This affects how it groups attacks and assigns levels,
+timing or releases. For example, dropping an attack first can change the
+release anchor for a preceding note. Use `--policy` instead to keep the
+original input and apply the rule after shaping. Choose one order per call.
+
+```powershell
+.\midigenesis.exe chart-morph song.mgchart --dialect funk --lane BASS --section 3 --strategy prime_degrees --seed 7 --input-policy '{"clamp_range":[28,52],"min_duration":30}'
+```
+
+An input policy uses the Review16 rules below with selection scope only.
+Give `--indices` to narrow the selection. This also keeps linked corrections
+together regardless of which events the performance editor would touch.
+The policy is fixed across strengths. The optional `--strength` in (0,1]
+scales only the editor's performance changes. Compare the rule alone,
+editor alone and combined against one baseline before attributing a gain.
+Review `omissions` and `event_changes` by original index before saving.
+The hash approval and separate-output rules below apply.
+
+For native MCP pass `morph.input_policy` to `chart.morph`, or pass
+`input_policy` alongside `shape_notes` to `generator.run`. The latter
+returns `original_indices` in output order and an omission record for each
+filtered note. Use an explicit key for scale shifts. Controller generation
+cannot be combined with input edits. A raw note list has no chart routing
+or boundary context, so use the chart tool for source and routing checks.
+Percussion keys remain fixed. No operation adds an attack.
+
+Batch CLI `morph.py --input-policy` and review MCP `morph` with
+`input_policy` compare performance strengths on the corrected selection.
+An editor without a performance change has no strength sweep. For an
+individual comparison, supply its strategy, seed, indices and input_policy
+in an `edits[].morph` object. For a measured blend with explicit changes,
+use `changes`, `indices` and `policy` together without a strategy.
+Original locks, motion constraints, coverage checks and ranking still apply.
+
+#### Review16 pitch and cleanup controls
+
+Use `chart-morph` on a supplied chart. This PowerShell example previews a
+section with a fixed register limit on notes affected by the chosen editor.
+
+```powershell
+.\midigenesis.exe chart-morph song.mgchart --dialect funk --section 3 --lane BASS --strategy prime_degrees --seed 7 --policy '{"scope":"changed","clamp_range":[28,52]}'
+```
+
+Each rule can run alone. For cleanup only, omit the strategy and seed and
+use the default selection scope. Add `--indices 1,3` for a subset of the
+editable attacks. Indices start at 1. The direct CLI protects notes crossing
+the section. Optionally require the original hash with `--source-sha256`.
+The preview lists the changed events, original indices, matched notes,
+removal reasons, target count and proposed source. Review these first.
+Repeat the command with `--approve-sha256 HASH --out new.mgchart` to save
+to an unused path. Use the returned `source_sha256`. To reject, do nothing.
+
+The policy is a JSON object. Choose at most one pitch rule and any cleanup
+rules. The order is performance editor, pitch rule, filters, exact duplicates.
+All thresholds refer to the resulting notes. Pitched rules exclude drums.
+
+| Rule | Input and effect |
+| --- | --- |
+| `transpose` | Shift by −48 to 48 semitones. |
+| `transpose_degrees` | Shift by −21 to 21 scale steps with a declared key. |
+| `invert` | Mirror pitches around a MIDI key. |
+| `clamp_range` | Move by octaves into an inclusive pair spanning at least 12 keys. |
+| `raise_below`, `lower_above` | Shift one octave on the specified side of a cutoff. |
+| `map_keys` | List of source and destination key pairs, applied once without chaining. |
+| `keep_range`, `drop_keys` | Keep an inclusive pair of bounds or remove listed MIDI keys. |
+| `min_duration`, `max_duration` | Drop gates outside inclusive tick limits. |
+| `min_velocity`, `max_velocity` | Drop velocities outside inclusive limits. |
+| `silence` | List of local tick intervals. Remove only notes fully inside a window. Sustained notes across edges remain, so this cannot guarantee audible silence. |
+| `deduplicate` | Set true to collapse identical start, duration, pitch and velocity. Prefer unselected originals. |
+
+Keep at least one editable note. Illegal pitches, overlaps, broken routing
+and changes outside the section stop the proposal. The policy never creates
+an attack. The catalogue lists policies separately from editor metadata.
+
+For native MCP use `chart.morph` with `morph.policy`. For the review server
+use `morph` with `policy`, or put a policy in each supplied `edits[].morph`.
+For batch CLI use `morph.py --policy` with the same JSON. A fixed rule runs
+after each performance blend. Strength controls the performance only.
+With an editor the default scope is `changed`, which targets only events
+the performance changed after rounding. Without an editor the default
+is `selection`. Request `"scope":"selection"` for a uniform correction.
+Inspect `policy_targets`, `pitch_changes` and `omitted_count` on scored
+decisions. Compare editor alone, policy alone and combined against the same
+original. A score gain cannot establish which operation helped by itself.
+Batch mode skips locked events. Motion limits require one-to-one identity
+and reject removals. Fixed-velocity headroom estimates do not apply to
+pitch or count changes.
+
+#### Review14 release controls
+
+Seven release controls use
+the original engine's pulse mask to select existing attacks. The IDs are
+`euclidean_melody`, `cantor_rhythm`, `thue_morse_rhythm`,
+`fibonacci_word_rhythm`, `ca_rule30_rhythm`, `tent_map_rhythm`
+and `tresillo_bass`. A match within one eighth of a step shortens
+the note by one eighth of its duration, rounded down and capped at
+20 ticks. Pitch, onset and velocity stay fixed.
+
+Use `--max-strength 0.08` on morph.py or `max_strength` on the morph
+stdio tool to sample only the first 8 percent of each profile. Pins
+above that cap are rejected. The default is 1. Check first_change_boundary
+for the strength at which the largest change reaches half an integer
+unit. Exact halves round to even. This is a rounding bound. A result
+still has to pass the motion, routing and score checks.
+
+With `suggest --bar`, focused_median_reach shows how much each whole
+track's upper median could move under the widest pitch range if every
+onset outside this bar stayed fixed. Identical bounds rule out movement
+even before locks. A wider interval does not predict an improvement.
+
+#### Review12 registry coverage
+
+There are 115 existing-event profiles. Of the 55 added since Review11,
+42 map numerical models to velocity ranks. At full strength they retain
+the selected velocities as a multiset. Intermediate blends can differ.
+Six contours scale within the original dynamic range. Seven duration
+models cap gates by up to 25 percent without moving onsets. Chord voices
+at one tick share a duration factor. All 55 preserve pitch and attack time.
+A 50-choice batch cannot test every profile. Use focus and pins for comparisons.
+
+#### Review11 registry coverage
+
+The native registry has separate run and edit operations. Edit requires a
+supplied performance and an enabled editor. It preserves event identities,
+count and pitch and fails closed on unsupported IDs. No new part is drawn.
+
+The 25 additional IDs use the following parts of their own algorithms.
+
+| Family | IDs | Effect on supplied notes |
+| --- | ---: | --- |
+| arp | 8 | The pattern selector picks an existing voice at each simultaneous chord attack. The selected voice gets emphasis. Other voices get capped gates and levels. No chord is broken into new attacks. |
+| drums | 6 | The style rules set velocities on matching GM keys within one eighth of a grid step. Unmatched and ambiguous matches stay untouched. |
+| bass | 6 | Style accents and gate caps apply near the corresponding bass slots. Timing and pitch stay fixed. |
+| comp | 5 | The keyboard articulation pattern selects matching voices already present in each bar. Only their velocities and gates change. |
+
+Use `--focus ex_articulation_contrast,ex_accent_shaping` to restrict a
+comparison. In MCP supply a list of IDs in `focus`. To reserve an earlier
+setting, pass `--pins` as a JSON array, or use `pins` in MCP.
+
+```json
+[{"strategy":"ex_articulation_contrast","strength":0.16666666666666666}]
+```
+
+Every pin must belong to the chosen profiles. Pinned settings go first,
+count toward 50 and share a request index if their quantized edits match.
+The pinned array reports the status, output digest and score changes when
+available. For reproducibility use the same input, binaries, section,
+selection, lead, weights, credit and protection plan. Check completion_reason
+for a timeout, exhausted finite settings or too few distinct verified exports.
+
+The three pc editors and tr_drum_fill default to exact grid matches. On
+humanized hits, `--grid-tolerance-ticks` or MCP `grid_tolerance_ticks` accepts
+0–30 ticks. In a named chart.morph request this field belongs inside morph.
+It affects only the velocity lookup. The onset never moves. Matches halfway
+between slots are ambiguous. Inspect catalogue.alignment for key counts and
+distances in ticks. Proximity alone does not guarantee a change.
+
+Use the native catalogue for the current list of existing-event controls. See edit_fields,
+edit_effect and edit_constraint in `chart-morph --catalog`. The names refer to
+the parts of each engine that operate on supplied notes. For example the
+energy editors use only a velocity curve. They never add density or parts.
+
+- The timing and gate editors for motifs and rhythmic masks need a sorted
+  monophonic selection. Use indices to isolate it. Ambiguous overlaps,
+  inexact ratios, wrapped attacks and clipped gates can cause refusals.
+- Ten percussion editors require existing GM drum events. A tom control
+  can have no effect on a snare-only lane.
+- `strategy=all` checks compatibility first. A 50-setting review can have
+  fewer active controls. Look at catalogue.active, skipped and alignment.
+  Recommendations identify the edited lane, track, register and event count.
+- raw_dual_gains counts both scores rising. dual_gains_with_motion_flags
+  counts gains that also violate movement limits. excluded_only_by_motion
+  counts gains that pass other checks. distinct_shortlist lists eligible
+  export hashes and their request aliases. The raw ranking stays available.
+
+#### Protected editing across lanes
+
+Use `morph --headroom-only` (MCP `headroom_only=true`) for baseline scores
+and conditional ceilings without testing any edits. A ceiling is conditional
+on its listed assumptions. It cannot predict audibility.
+
+For up to 50 supplied alternatives call `morph.py` with the usual source,
+SHA, lane, section, lead, dialect and weights, plus `--edits FILE`,
+`--reference-midi ORIGINAL.mid` and `--midi-sha256 HASH`. MCP `morph`
+accepts the same inline edits, reference_base64 and midi_sha256 as
+chart.review. Use chart.deliver to retain verified files in a fresh directory.
+This mode compares the supplied alternatives as a batch. It does not fill
+unused slots or select new passages. Include the combined bundle as one
+alternative. Omission checks measure its parts separately, with group,
+section and lane checks ahead of single attacks when time allows.
+
+Each bundle row names lane, section and original one-based index or event id.
+Optionally bind scope_sha256. Use explicit start, duration, velocity or pitch.
+Relative controls are octaves, semitones, start_delta, duration_delta,
+release_delta and velocity_delta. Time values use 480 ticks per quarter.
+release_delta measures from the original note end even if the onset moves.
+For a handoff, gap_to takes a reference lane, section, index and signed ticks
+of clearance before that reference's original attack. accent_from takes
+the same reference and a signed velocity delta. References always use
+the pinned original. Place locks on the receiver to preserve its onset or
+accent. Conflicting controls, ambiguous IDs and invalid ranges are refused.
+
+Example optional plan for the reviewer's limits
+
+```json
+{"motion":{"*":{"max_start_ms":15,"max_release_ms":25},
+           "BASS":{"min_duration_ratio":0.8,"max_duration_ratio":1.2}}}
+```
+
+The wildcard is the default for all lanes. A lane overrides individual fields.
+These example limits apply only when supplied. Duration ratios use ticks.
+Onset and release shifts use the conductor tempo map. Review motion.first,
+motion_rejections and distinct_eligible_midi before comparing raw gains.
+Motion violations disqualify a take without changing its scores.
+
+#### One-call performance comparison
+
+Run the local preview with the matching binaries. No edits file is
+required. The original file is read only.
+
+```powershell
+$sha = (Get-FileHash original.mgchart -Algorithm SHA256).Hash
+python -I morph.py original.mgchart --sha256 $sha --dialect funk --weights funk --lane BASS --section 3 --lead GTL --seconds 30
+```
+
+`--strategy both` is the default. Choose `ex_accent_shaping` or
+`ex_phrase_crescendo` to use one catalogue profile instead. The sweep
+interpolates from the supplied velocities toward the selected profile at
+different strengths. It keeps pitches, attacks, durations, controls and
+routing fixed. Optional `--indices 1,3` selects editable attacks.
+The output distinguishes proposed settings, scored takes, distinct
+changed MIDI hashes and eligible results. It recommends one take only
+after 50 distinct exports complete and a candidate beats the baseline
+on both measures. Otherwise keep the original. A time limit or a small
+selection may leave fewer than 50 results.
+
+Use `--strategy all` to inspect the registry and compare all supported
+existing-note controls. In addition to the two velocity controls, this
+includes `ex_articulation_contrast` (duration), `ex_cadence_ritardando`,
+`ex_ensemble_timing` and `ex_rubato_compensation` (start and duration).
+Five groove editors add gv_accent_redistribution (velocity) and
+gv_correlated_timing, gv_laid_back_bass, gv_push_pull and gv_swing_curve
+(onsets). They use the native groove amount 0.6 and require at least two
+bars with a constant pulse. Register-dependent rules use the context
+midpoint. The ghost variation may add attacks and is excluded.
+Pitches, attack counts, routing and controllers stay fixed. The result
+lists active controls and skipped controls with reasons. A single other
+registry ID returns inspection only. No missing adapter is simulated.
+For explicit comparisons, chart.review and chart.deliver accept
+`{"morph":{"strategy":"ex_articulation_contrast","seed":0,"indices":[1]}}`
+inside edits. Select original editable indices. Inspect changed_fields,
+release_delta and release.next_control. A fully locked selection abstains.
+
+Plan velocity_limits is an optional inclusive pair from 1 through 127.
+The velocity ceiling holds all other metrics fixed and excludes locked
+attacks. The separate fixed_onsets estimate assumes ideal other terms
+except the stated timing losses and achievable velocity spread.
+Outlying original velocities relax the bound. Neither estimate measures
+audibility. Set compact to true for grouped opportunities or short
+comparison decisions with coverage changes and two-edit interactions.
+
+For a local MCP client launch `python -I morph_stdio.py` over stdio.
+Call `morph` once with the exact inline `source`, `sha256`, `dialect`,
+`weights`, `lane`, `section` and `lead`. Optional fields are `strategy`,
+`indices`, `lead_section` and `seconds`. Give the client enough time for
+shutdown and the JSON response. This standalone adapter accepts no file
+paths. Supply inline plan protections and credit. Use the CLI for local calibration files or history.
+The existing native `chart.morph` endpoint remains a single proposal.
+
+`primary_complete` covers requested comparisons. `attribution_complete`
+also requires the omission trials to finish. Grouped trials for leading
+bundles run before single-event trials.
+
+#### Linked reviews and evidence
+
+Keep `chart_review.py`, `review_evidence.py` and `review_audio.py` together.
+Use the corresponding Release binaries. The plan is structured data.
+`hypothesis` is a note for the history. No text is interpreted as an edit.
+
+```powershell
+$sha = (Get-FileHash original.mgchart -Algorithm SHA256).Hash
+python -I chart_review.py original.mgchart --sha256 $sha --edits edits.json --lane BASS --section 3 --lead GTL --weights funk --dialect funk --plan plan.json --history local-history
+```
+
+Example edits file for a supplied performance, with one-based indices:
+
+```json
+[{"bundle":[
+  {"lane":"BASS","section":3,"index":1,"velocity":110,"group":"a"},
+  {"lane":"CLAV","section":2,"index":2,"velocity":75,"group":"b"}
+]}]
+```
+
+Add `--scope-only` to see the original events, their identities, section
+names, beats and absolute ticks. A change uses the default lane unless it
+specifies another one. Each lane and section is extracted from the original
+again before a linked change. A mismatch invalidates the entire alternative.
+The review checks physical tracks separately even when channels coincide.
+Use `{"alternative":{"path":"take.mgchart","sha256":"…","changes":[…]}}`
+for an existing take that must match declared manual edits byte for byte.
+An unrelated chart or a different serialization is refused.
+
+Example plan:
+
+```json
+{
+  "goal":0.9, "hypothesis":"Compare a quiet passage with its return",
+  "repeat":true, "floors":{"chart":0.7}, "max_warnings":0,
+  "all_lanes":["start"],
+  "locks":[{"lane":"BASS","section":3,"index":1,"fields":["pitch","release"]}],
+  "windows":[{"lane":"BASS","section":3,"label":"quiet"},
+             {"lane":"CLAV","section":2,"label":"return"}]
+}
+```
+
+A lock accepts an event `id` from the preview, an `index`, or both.
+Field names are `start`, `release`, `duration`, `velocity` and `pitch`.
+Omitting fields protects the entire event. Timing is in local ticks.
+Use `stops` with lane, section, start and exclusive end to protect silence.
+All named scopes must have editable interior notes. The `counts` object distinguishes evaluated requests, distinct changed MIDI,
+eligible requests and distinct eligible MIDI. `leader_changes` tracks the
+best eligible deltas against elapsed seconds. Rows carried into a resumed
+run keep their previous time. Omission trials never count as alternatives.
+The conductor, resets,
+controllers, attack count, crossing notes and routing are always protected.
+Repeat mode remeasures the baseline and checks a no-op MIDI export.
+
+Read `goal_check` before interpreting a gain. `dependence` tests whether
+the two composites share proportional metric contributions on this input.
+This is not a general identity. `cliffs` flags absolute metric changes of
+at least 0.05. Inspect `range_change` for the applied and inferred tunings
+and first out-of-range events. `evidence` gives changed events, controls
+at attack and release, and per-bar dynamics. Bars are section-relative.
+`worst_bar` prioritizes lost attacks, then a drop in mean velocity. These
+are review cues. The tool does not infer musical intent from them.
+Window overlap counts the first 256 attacks against other parts as a
+symbolic indication of density. Only audio can establish actual masking.
+
+**Patch evidence.** Map lane codes to profile paths in `profiles`. For
+calibrated sample keys include a `calibration` object in the profile.
+The plan's `kit` object maps each lane to its actual calibration identity.
+Use identical values for `kit`, `plugin_state`, `articulation`, `id`,
+`date`, integer semitone `offset` and `gain_db`. A mismatch leaves the
+response unmeasured. Input plus offset gives the trigger key. Keep the
+original pitch for analysis. Compare probes and floor in the same units.
+Use `require_measured:true` to disqualify unmeasured changes. MIDI volume (controller 7), expression (controller 11)
+and bend (-1, raw 14-bit) are observations, not predicted loudness.
+Simple profiles without calibration retain their existing input-key contract.
+
+**Audio.** Optional plan array `audio` accepts pairs with one-based result
+`index`, `start` and `seconds` (0.5 to 12), and `before` and `after`
+objects. Each object requires `wav`, `sha256`, `midi_sha256`, `kit`,
+`mix` and `origin` (song time at file start, seconds). Use your own
+stereo 16, 24 or 32-bit integer WAV files. FFmpeg on PATH measures loudness and true peak.
+The comparison applies gain to measurements only. No render or audio
+file is written. Specify `rests` and `attacks` as pairs of seconds relative
+to the window. A rest rising over 6 dB or an attack falling over 12 dB
+is flagged for listening. Include `target_stem` and `backing_stem` with the
+same binding fields on each side to inspect 1–4 kHz level competition
+in 50 ms windows. Without stems, instrument attribution is inconclusive.
+
+**Local records.** Use a trusted private directory outside the repository
+for `--history DIR`. It contains measurements and review records, including
+manual edits and failure reasons. Inspect one with
+`python -I review_evidence.py RECORD.json`. Repeat the original call with
+`--resume RECORD.json` to continue a time-limited run, or `--replay RECORD.json`
+to bypass stored measurements and check drift. Use original inputs.
+Replay suppresses recommendations on drift. The manifest is evidence,
+not a signed credential. Paths are resolved from the invocation directory.
+
+#### Interpreting a review
+
+Check `unique_score_pairs` and `metric_vectors` before counting MIDI
+hashes as useful alternatives. The former counts distinct pairs of
+composite scores. The latter counts distinct metric deltas per analyser.
+`velocity` identifies the tracks at each velocity percentile. A track
+at an endpoint may share that value with other tracks.
+
+`velocity_ceiling` varies the selected interior attacks over the full
+velocity range. It tests every division of those attacks between 1 and
+127. This maximizes the possible spread of the two order statistics.
+It assumes all other weighted terms remain fixed. Actual locks, patch
+limits or strategy choices can only narrow the search. A mismatched
+velocity population is reported as unverified. Scores and ranks are
+not modified by these diagnostics.
+
+In the detailed review, `near_duplicate_groups` compares each take
+with the first member of a group. It permits no pitch difference, at
+most 3 ticks of onset change, 5 ticks of duration and 2 velocity units
+per original event. These are screening tolerances. `contrasting_ties`
+identifies near ties on both scores outside these tolerances.
+`weighted_changes` gives each term's contribution to the score change.
+`localized_effects` links measured differences to the single change
+or the group actually removed. A missing omission trial is not evidence
+of zero contribution. Interacting effects need not add up.
+
+Bar warnings prioritize blocked or muted changed attacks, lost attacks,
+newly occupied rest ticks, velocity drops, narrower dynamics and increased
+overlap in that order. `occupied_rests` uses exact half-open intervals
+in local ticks and includes crossing notes when measuring silence.
+`worst_bar` is a review cue. It never changes the ranking.
+
+For a calibrated profile, `responses` can replace `velocity_bands`.
+Each entry has an `id`, trigger `key`, measured `db` and inclusive
+`when` ranges. Example of the response format:
+
+```json
+{"id":"short","key":45,"db":-114.8,"when":{"velocity":[110,110],"duration":[105,106]}}
+```
+
+The velocity interval is required. Optional conditions include duration
+in ticks, controller fields `cc7` and `cc11`, raw `bend` and
+`release_ms` (time from release to the next attack, negative for overlap).
+A missing value or multiple matches is unmeasured. The level must be
+measured at the named gain. Only set `zero_gain_mutes` when the receiver
+actually silences notes on a zero volume or expression value.
+
+For audio, a pair can specify `event` with the changed lane, section
+and original note index. The comparison window defaults to half a second
+of context on each side. The focused level uses only the candidate's
+onset through the earlier of its release or the next attack on that track.
+It compares that same time interval on both recordings. Concurrent parts
+can still contribute. An explicit larger window must contain the focus.
+Flags include full-scale peaks, increased mono loss, transient changes
+and a drop greater than 6 dB in the matched focused interval. No samples
+are written or rendered.
+
+#### Inspect strategies and deliver verified pairs
+
+Run `python -I catalog_review.py original.mgchart --sha256 HASH --dialect funk --lead SOLO --scopes scopes.json`.
+Use a scopes file such as
+
+```json
+{"scopes":[{"lane":"SOLO","section":7,"role":"winds"},{"lane":"SAX","section":7,"role":"winds"},{"lane":"SOLO","section":9,"role":"winds"}],"plan":{"all_lanes":["start","velocity"]}}
+```
+
+The local `morph_stdio.py` adapter offers the same read-only inspection as
+`morph.opportunities`. Supply inline source, hash, dialect, lead, scopes and
+optional protections. The report links every live catalogue ID to observed
+events or a reason it does not apply. Look up `evidence` in
+`observed_groups` and the event IDs in `events`. Roles are optional.
+If omitted, the report does not verify role compatibility. Each observation
+is a diagnostic shared by related strategies. No generator runs in this
+inspection. New strategy families without a diagnostic report the gap.
+Select at most 12 scopes of up to 512 interior attacks each.
+
+Run the following once to inspect the catalogue, evaluate supplied edits,
+and save a new private folder. The existing parent directory must be writable.
+Use an original MIDI exported from the same chart, including its credit.
+
+```powershell
+$sha = (Get-FileHash original.mgchart -Algorithm SHA256).Hash
+$mid = (Get-FileHash original.mid -Algorithm SHA256).Hash
+python -I deliver_review.py original.mgchart --sha256 $sha --reference-midi original.mid --midi-sha256 $mid --edits edits.json --dialect funk --weights funk --lane SOLO --lead SOLO --section 7 --deliver private/review-01
+```
+
+This path accepts explicit note changes, bundles or bound alternatives only.
+Pass optional `--plan`, `--patch-check` and `--roles` (a JSON map of lane
+codes to roles). Use `--require-above 0.90` for a strict unrounded chart
+threshold. The default requires both scores to rise and all guards to pass.
+Use `lane_ranges` in the plan to specify inclusive written MIDI ranges by
+exact track name. A new out-of-range attack at a new tick or pitch disqualifies
+the take even if its patch is audible. Existing advisories remain visible.
+`coverage_changes` names lost and gained measurements.
+
+Review `manifest.json`, `catalogue.json`, and the paired `take.mgchart`
+and `take.mid` in `recommended` and `alternative-NNN`. If no take qualifies,
+`original` holds the verified input pair. `ranking` records the comparison
+ranking and `handoff_ranking` applies the requested threshold. No prior
+output is replaced. Incomplete primary comparisons prevent publication.
+An unfinished omission analysis is reported separately. Installation,
+playback and listening approval remain separate steps.
+
+### One local MCP configuration
+
+Start one stdio server with `python -I -B <preview>/morph_stdio.py`.
+To enable private output append `--handoff-root <existing-private-directory>`.
+The operator sets this directory. Tool requests cannot supply paths.
+
+| Call | Use |
+| --- | --- |
+| `engines.search` | Page with offset and limit. Filter by query (including ID), category, role and accepts_shape_notes. |
+| `generator.describe` | Supply strategy ID in strategy. Metadata only, without musical probes. |
+| `chart.check`, `chart.extract`, `chart.analyze` | Validate, inspect editable events and measure a pinned lead. |
+| `morph.opportunities` | Send source, sha256, dialect, lead and scopes. Each scope names lane and section. Optional bars are inclusive local one-based bounds. Use event_ids from passage_ids to narrow further. Filter with filters.ids or filters.effects. Category guidance is observational. |
+| `morph` | Use both for dynamics or all for 60 performance controls. Other IDs return observations. |
+| `chart.review` | Compare explicit edits against the reference without retaining files. |
+| `chart.deliver` | Repeat the same verification and save results in a fresh subdirectory. No installation. |
+
+For both comparison calls supply the exact source string, sha256, dialect, weights,
+lane, section, lead, original credited MIDI as reference_base64, midi_sha256
+and the existing edits array. Optional lead_section pins a different sounding
+section. Use inline patches and a plan without file references. Scores are
+fractions. A require_above of 0.90 requires a chart score strictly above 90
+points. Inspect best_verified_gain separately from summary.selected. A gain
+can miss the threshold. Keep the original when selected is null.
+
+## Inspect a chart
+
+Run `midigenesis_ws studio chart analyze my.mgchart --dialect funk --weights funk --json`.
+Choose `industrial` or `funk` to match the source. The weights name a separate
+analysis profile. The example selects the funk profile.
+Use the same profile across the charts you compare.
+
+To export the chart and check the resulting MIDI with the same profile, run
+
+```sh
+midigenesis midi-export my.mgchart --dialect funk --out my.mid
+midigenesis analyze my.mid --weights funk --all
+```
+
+The first pitch in `KEY` names the tonic. When the pitch classes match a built-in
+scale, chart analysis reports `key_estimate.status` as `declared` and uses that
+scale. A missing or unrecognised scale leaves the chart analyser free to estimate
+the key from the notes. The exporter writes a standard key signature for a
+recognised scale and adds an `mg:key` text event for modes that MIDI cannot
+encode directly. MidiGenesis reads both events together. Other players may
+display only the corresponding major or minor key.
+
+Use `--credit "…"` to retain an existing credit when exporting. To compare the
+same lead on both sides, select the chart lane with `--lead-lane EP` in
+`studio chart analyze` and its track with `--melody-track "14 Electric piano"`
+in `midigenesis analyze`. The track name must match exactly one nonempty pitched
+track. Both selectors apply to the baseline melody metrics and their contribution
+to the composite. Other measurements, including extended metrics in `--all`,
+still use the full score. Omit the selector for automatic lead detection.
+
+Compare chart scores with chart scores and MIDI scores with MIDI scores. A
+chart line with fewer than five onsets has no measured melody values. Without
+moves or leaps, the corresponding step or recovery measurement is unknown.
+MIDI analysis uses its baseline fallbacks, so even a matching lead can give
+different composites.
+
+`studio chart analyze` expands the text in memory. Check `diagnostics` first and use
+`studio chart check` to locate problems. The C_W composite reports its profile,
+coverage and excluded metrics. An unknown observation has insufficient evidence.
+A score with no sounding notes is refused.
+
+Each lead has its own row. Industrial uses the lanes `GTS`, `LEAD` and `LEAD2`. Funk uses
+`GTS`, `SOLO` and `LEAD`. A single triad and no steps across four or more onsets
+suggest a possible broken chord. Repetition alone gives no step estimate.
+Add `--loop-bars 4` to compare used pattern lengths with a declared four-bar
+harmony loop. Different lengths can still align when one divides the other.
+
+For likeness, `--references chosen.json` takes an array of up to eight
+objects with `id`, `dialect`, `source` (inline chart text) and `provenance`
+(`original` or `approved:` followed by the reason). Overlap describes only the
+chosen references. The read-only MCP tool `chart.analyze` takes the same array
+inline and uses `loop_bars`. These observations cannot establish quality or
+originality and never change the project.
+
 ## `midigenesis` commands
 
-Run `midigenesis` with no arguments (or `midigenesis --help`) for the full usage text. The commands are:
+Run `midigenesis` with no arguments (or `midigenesis --help`) for the full usage text. Commands that read a `.mid` file also read a
+song text (`.txt`, the line format of `build_song.py`); lines that cannot be read are listed with their number. The commands are:
 
 | Command | What it does |
 |---|---|
 | `--version [--json]` | Version; `--json` prints the build provenance as one JSON object |
-| `generate [--preset ID \| --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--strategy ROLE=ID[,ROLE=ID]] [--strict] --out FILE.mid [--project FILE.mgproj]` | Composes a song. `--prompt` uses the offline rule-based planner. |
-| `validate FILE.mid` | Checks a MIDI file; warnings describe the material and do not fail the command |
-| `analyze FILE.mid\|FILE.mgproj [--weights GENRE] [--all]` | Prints metrics; `--all` gives every catalogue metric, not only the 39 baseline ones |
+| `generate [--preset ID \| --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N \| --duration SECONDS\|M:SS] [--meter N/D] [--beats dotted] [--instruments A,B] [--mood TEXT] [--constraints "A;B"] [--layers N] [--tuning ID] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--drums-follow-bass] [--drum-rules 1\|2] [--guard-pad-bass [--one-note-riff ROLE[,ROLE]]] --out FILE.mid [--project FILE.mgproj]` | Composes a song. `--prompt` uses the offline rule-based planner. `--bars 48 --meter 3/4` gives a song of exactly 48 bars in 3/4; the sections of the form keep their order and share. `--duration 90` (or `1:30`) takes the nearest whole number of bars at the song's tempo and metre and prints the length it made. With `--beats dotted` a song in 6/8, 9/8 or 12/8 (from `--meter`, the profile or the prompt) has drum, bass, arpeggio and chord patterns that count dotted beats (three eighths); the project file (.mgproj) remembers it for bars made later. A .mid file does not carry the dotted counting, only the .mgproj does. Without it the patterns count every eighth, as before; in any other metre it is refused. `--instruments piano,flute` chooses the parts by whole words (an unknown word is refused with the list of known ones) and prints them with the parts that the profile keeps (its drums, bass, lead and pad). `--mood`, `--constraints`, `--layers` and `--tuning` are fields of a brief that only AI songs use: they are checked, kept in the project file and answered with a `notice:` line, and change no note. Opt-in switches (off by default, stored in the project): `--reuse-theme` restates an earlier section's theme in a later section of the same type and length, re-fitting its strong beats to the new chords; `--independent-bass` keeps each bass section's rhythm with its own chord tones; `--drum-rules 2` asks the drum engines for drum rules 2 (no closed hi-hat under an open one; fewer hits below energy 0.5); 1, the default, is the pattern every stored song was made with. `--drums-follow-bass` (off by default) moves each section's kicks onto the bass onsets on the eighth-note grid (the downbeat kick stays) and prints one `note:` line per changed section with the number of kicks added or removed. `--guard-pad-bass` (off by default) repairs pad and bass lines that hold one pitch too long and prints one `pad_bass_repair:` line per repaired section (section, track, bars, engine, reasons). Engines that hold notes on purpose (drones, pedal points, `ambient_texture`) are left alone, a pad is judged by its whole chord, and `--one-note-riff Bass` keeps an intended one-note part. `--kick-bass` guides each section's bass by its kick (off by default); `--bass-budget N` then keeps at most N bass notes per section and prints a `note:` line for every kick whose bass note was dropped. |
+| `additive-compare --groups A+B+C --with D+E+F [--hats-per-unit 1..4] [--bars N] [--out FOLDER]` | Compares one additive drum request (eighth-note unit) under two groupings of the same bar, for example 3+2+2 and 2+2+3 in 7/8: for each role (kick, snare, hats) the stated places, the places read from the notes and whether they agree, the counts read from the notes (kicks, kick accents, snares, hats, hat accents) and the roles that differ. `--hats-per-unit` sets the hats' density apart from the unit. `--out FOLDER` also writes both versions as MIDI files (`additive-3-2-2.mid`, ...) to hear side by side. Exit 0 when every role is as stated, 1 if not, 2 for a malformed option (`--bars 2x`, a word), 3 when a file cannot be written, 5 for bad groupings, bars or hats. |
+| `beat-feel FILE.mgproj\|FILE.mid --track NAME [--delay-beats B[,B]] [--delay-ms MS] [--swing R \| --regions A-B:R[,...]] --out FILE.mgproj\|FILE.mid` | One track's feel; every other track stays as it was. `--delay-beats 1 --delay-ms 30` plays the track's downbeats 30 ms late (0..60 ms, converted at the tempo there); `--swing R` (0.5..0.75) moves the off-beat eighths. A note is either delayed or swung, never both. Locked notes, notes that sound in locked bars and notes that would move into them stay, and the command says so ([locks](#locks)). `--regions 1-4:0.6,5-8:0.66` swings bar regions on their own and prints each region as done or not done with the reason (overlaps an earlier region, nothing to swing, bad ratio). Exit 2 for a malformed option or `--swing` with `--regions`, 5 for a refused value or an unknown or locked track. |
+| `bass-lag FILE.mgproj\|FILE.mid --bass NAME --drums NAME [--window TICKS]` | How late the bass plays against the kick: each bass note is matched to the latest kick at or before it within the window (default a quarter of the beat). Prints the matched notes and the offsets, and `constant lag: N ticks (M ms)` when the bass is late by the same amount everywhere, else `constant lag: none`. |
+| `harmonize FILE.mgproj\|FILE.mid --melody NAME [--grammar pop\|classical\|jazz\|trance\|ambient\|modal] [--name TRACK] [--no-split] --out FILE.mgproj\|FILE.mid` | Writes chords under a melody track, from its first bar to its last only: every chord outside those bars, every locked chord, the chords of locked sections and of chord region locks stay (a chord crossing the range keeps its part outside). Adds a Chords-role track (default `Harmony`) playing the new chords. Each bar (or half bar) gets the grammar chord holding most strong-beat notes; a played note within a 32nd note of a strong beat counts. Prints the bars, the strong-beat share (`none_found` when no note falls on a strong beat), the tolerance, the chords replaced and the progression; notes name an assumed key (a file without a key signature) and tracks still playing the old chords. Refused: an empty or drum melody, a taken name, no free melodic channel, an unknown grammar (exit 5). Key changes are not followed yet. |
+| `restyle FILE.mgproj\|FILE.mid --track NAME --bars A-B [--seed N] [--ornament X] [--passing X] [--neighbor X] [--syncopation X] [--octave X] --out FILE.mgproj\|FILE.mid` | Restyles bars A-B (from 1) of one pitched track with seeded ornament, passing-tone, neighbour, syncopation and octave amounts (0..1). Only those bars change, and the motif relations between them stay: a bar that repeated or sequenced the bar before it (same rhythm, every pitch by the same scale steps) is rebuilt from the restyled bar before it, keeping its own velocities. With every amount 0 the notes come back exactly; held notes keep their length; a note the variation would push out of its bar is kept as it was. Prints the relations kept; a note names an assumed key. Refused: bars before 1, reversed or past the end of the song, a locked section in the bars, an amount outside 0..1, a drum track, a locked track or note, an unknown track (exit 5); malformed numbers (exit 2). |
+| `shape FILE.mgproj\|FILE.mid --track NAME --strategy ex_ID [--seed N] [--tempo-map] [--pedal] [--expression] --out FILE.mgproj\|FILE.mid` | Shapes one track with an expression strategy (`ex_*`): velocity, timing, duration and articulation change, pitches never do. Opt-in: `--tempo-map` adds the strategy's tempo map (ritardando and rubato only), `--pedal` a sustain-pedal change at every chord, `--expression` a CC11 (controller 11, expression) curve from the shaped velocities. The input file is not changed; `--out` naming it is refused (exit 2). |
+| `song-from-source SOURCE.mgproj\|SOURCE.mid --plan PLAN.json [--preset ID] [--seed N] [--no-transitions] --out FILE.mgproj\|FILE.mid` | Builds a song from an 8-bar source and a section plan (JSON `sections` with label, type, bars, energy, roles, carries_source and transition_in `none`, `fill` or `pickup`; `"channels": "repeat"` allows more than 15 melodic tracks, which then share channels, for a DAW). `--no-transitions` leaves out every planned fill and pickup and changes no other note. `--out` naming the source or the plan is refused (exit 2). For an x/8 source the plan may give `"additive_groups": [3, 2, 2]` (the drum grouping) and `"hats_per_unit": 1..4` (hats per eighth; another metre refuses it). The new song does not carry over the locks of its source: it has other sections and bars. |
+| `validate FILE.mid\|FILE.musicxml [--lenient]` | Checks a MIDI file or a score; it does not list mistakes in the notation of a score, `score-check` does. Warnings describe the material and do not fail the command |
+| `analyze FILE.mid\|FILE.mgproj [--weights GENRE] [--all] [--brief BRIEF.json]` | Prints metrics; `--all` gives every catalogue metric, not only the 39 baseline ones; `--brief` compares the genre an MGL plan states with the genre of the brief |
 | `render FILE.mid\|FILE.mgproj --out FILE.wav` | Renders a WAV file |
-| `export FILE.mgproj --dir DIR [--name NAME] [--no-audio]` | Writes an export bundle |
+| `render A --ab B --out A.wav --out-b B.wav [--match-loudness]` | Renders two versions to compare. `--match-loudness` turns the louder one down until both measure within 0.5 LU (integrated loudness, ITU-R BS.1770-5) and shows each side's loudness and gain; without it both files equal a plain render. An output that is a folder or a link, or that names an input or the other output, is refused before rendering |
+| `render FILE --out FILE.wav --loop-bars A-B [--lead-in N] [--lead-out N] [--passes N] [--transpose N]` | Renders bars A to B as a loop (2 passes by default). The bars before them (1 by default) play on the first pass only. `--transpose` shifts the loop's notes by -24 to 24 semitones for listening; drums and the file itself stay as they are |
+| `export FILE.mgproj --dir DIR [--name NAME] [--no-audio] [--format-0] [--chord-symbols] [--exclude-muted] [--song-marks]` | Writes an export bundle; `--format-0` adds `full_composition_format0.mid`, the song in one track for players that read nothing else; `--chord-symbols` writes the chords above the score; `--exclude-muted` leaves muted tracks out of the MIDI files, the score and the audio; `--song-marks` writes the chords and the role of each part into the song file, so that a later import has them again. Mistakes in the notation are printed as `score_notation:` lines. More: [what survives an export](../guides/professional.md#what-survives-an-export-and-an-import) |
+| `score-check FILE [--json]` | Lists what the score (MusicXML) of a song does not say, and mistakes in its notation. For a `.musicxml` file: the mistakes and what is not read |
 | `av FILE.mid\|FILE.mgproj --dir DIR [--name NAME] [--fps N]` | Audiovisual package and visual feed |
+| `export FILE --out OUT.mid [--ports N] [--no-source-routes]` | Writes the song as MIDI with every lane on a port and channel that keeps its sound: lanes share a channel only when that changes nothing, and a song that needs more than 16 channels is refused unless `--ports` allows more files (`OUT-port1.mid`, `OUT-port2.mid`, ...). An imported MIDI file goes back to the ports and channels it came from unless `--no-source-routes` is given. Prints the port and channel of every lane. |
 | `midi-export ...` | Production MIDI folder for a DAW ([below](#production-midi-export)) |
+| `lanes list\|show\|check\|copy\|set\|remove\|export\|album ...` | One named track per lane of your DAW set, the same for every song ([below](#lanes-of-a-daw-set)) |
 | `batch CONFIG.json --dir DIR` | Runs a batch of jobs |
 | `campaign CAMPAIGN.json --dir DIR [--max-jobs N] [--guard on\|off]`, `campaign --resume DIR [--max-jobs N]` | Unattended compose and evolve jobs with checkpoints ([below](#campaigns)) |
 | `reproduce generation_settings.json` | Regenerates a song from its saved settings |
-| `catalog [ID]` | The catalogue |
-| `presets` | Genre profiles accepted by `generate --preset`; the last line is the total |
+| `catalog [ID [--control PARAM [--values A,B,...] [--declares pitch,onset,duration,velocity,count]] [--chord-response [--chord-shift N]]]` | The catalogue. With an ID, `--control` shows what a parameter really does on the catalogue fixture (identical grids, silent and restart bars, changed bars, measured and undeclared effects) and `--chord-response` whether the engine follows a change of harmony. |
+| `presets [--search TEXT] [--meter N/D]` | Genre profiles accepted by `generate --preset`; the last line is the total. `--search` looks in ids, names and prompt words, whatever the spelling ("Lo-Fi", "lo fi" and "lofi" are the same); `--meter 3/4` lists only profiles in that metre |
 | `aliases [--resolve TEXT]` | Prompt words that select a preset; the last line is the total |
 | `strategies ...`, `preview ID ...` | Browse and try generator strategies ([below](#generator-strategies)) |
 | `pipeline PIPELINE.json [--seed N] [--project FILE.mgproj] [--out FILE.mid] [--json]` | Runs a generator pipeline |
@@ -46,6 +1683,24 @@ Run `midigenesis` with no arguments (or `midigenesis --help`) for the full usage
 Every command accepts only the options in its usage line. An unknown or misspelled option, or an option that needs a
 value but has none, stops with exit 2 before anything is opened or written; the message names the option and, for a
 near match, the one you probably meant. Every failure prints `error: <message>` on stderr.
+
+A song can also be a MusicXML score (`.musicxml` or `.xml`): `validate`, `analyze`, `render`, `export`, `midi-export`,
+`lanes export`, `lanes album`, `adherence` and the other `midigenesis` commands that take a MIDI file read it. What a song cannot hold is printed as `score_not_read:` lines on stderr.
+
+### Locks
+
+A locked track, note, chord or section and a region lock are never changed by `beat-feel`, `pipeline --project`,
+`mgl compile --base` and `mgl patch`. `beat-feel` leaves the locked bars as they are and works on the rest. The others
+refuse a change that touches them: exit 5, `[locks.refused]` with the track, the bars and the lock, and no file is written,
+also not the plan of `mgl patch`. Its `--dry-run` refuses the same. Unlock the material first, or leave it out of the
+change. A change of a whole track with a locked section in it is refused, never done for half the track.
+
+Locked bars keep their notes, controllers, pitch bends, program changes and chords, and the tempo, metre and
+key that hold in them: compiling a plan with another `KEY` over the song is refused too. A pedal, controller, bend or
+program change before the locked bars that still holds when they begin is refused as well; set it back before them. `mgl compile --base` keeps only the controllers that a `PATCH` in the plan
+writes, so it refuses a song with a locked section that other controllers reach; unlock it or use `mgl patch`. They do not keep the settings of a
+track that is not locked itself (instrument, channel, mute); lock the track for that. Importing, converting and exporting an
+unchanged song is never refused for its locks.
 
 ### Generator strategies
 
@@ -66,14 +1721,32 @@ like `{"schema":"midigenesis.pins","version":1,"pins":{"<strategy id>":<seed>}}`
 ```text
 midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME]
         [--articulations none|keyswitch-basic|cc-basic|MAP.json] [--lanes LANES.json] [--exclude-muted]
+        [--no-program-changes] [--song-marks] [--clips all|NAME,NAME=FIRST-LAST,...]
+midigenesis midi-export FILE.mid|FILE.mgproj --preview [the same options without --dir and --name]
 ```
 
-Writes `DIR/NAME/` with `NAME.mid`, `stems/NN-<track>.mid`, `stems.json` and `daw_import_checklist.md`, ready to
-drag into a DAW. It never changes the project and never overwrites an existing `DIR/NAME` (exit 3). Articulation maps
-and controller lanes: [production MIDI export](../lab/reference/production/midi-production-export.md).
+`--preview` lists the keyswitches and controller events the export would add, and writes nothing. Without it the command writes `DIR/NAME/` with `NAME.mid`, `stems/NN-<track>.mid`, `stems.json` and `daw_import_checklist.md`, ready to
+drag into a DAW. Missing folders of `DIR` are made, and removed again if the export fails. It never changes the project and never overwrites an existing `DIR/NAME` (exit 3). `--exclude-muted`
+leaves muted tracks out of the song file and the stems. `--no-program-changes` writes no program changes and no bank selects, for tracks
+whose sounds are chosen in the DAW. `--clips all` also writes every section as a clip, `clips/<section>/NN-<track>.mid`; a list names
+sections and bars instead (`--clips "chorus 2,hook=9-12"`, bars from 1). A section name that comes twice gets a number from 2 on. An unknown name
+exits 5 and lists the names, an empty item exits 2; `--preview` lists the clips too. `studio export --format production` writes the same folder for a stored version of a song. Articulation maps and controller lanes: [production MIDI export](../guides/professional.md#production-midi-export-mg-295).
 
 Change note (MG-878, 2026-12-06): an input file that cannot be read (missing, not a file, no access) exits 3 (I/O), as
 for `analyze`; it exited 4 before. A file that is read but is not a song still exits 4.
+
+### Lanes of a DAW set
+
+```text
+midigenesis lanes export SONG --layout LAYOUT (--out FILE.mid [--replace] | --dir DIR [--name NAME])
+        [--keep-empty] [--keep-sounds] [--exclude-muted] [--assign "PART=LANE,..."] [--report FILE.json]
+midigenesis lanes album SONG [SONG ...] --layout LAYOUT --dir DIR [--assign "PART=LANE,..."] [--keep-sounds] [--exclude-muted] [--report FILE.json]
+midigenesis lanes list [--dir DIR] | show LAYOUT [--json] | check FILE | copy LAYOUT --out FILE | set FILE --lane N ... | remove FILE --lane N
+```
+
+`LAYOUT` is a shipped name (`industrial-26`, `general-14`) or a layout file. Drum parts are divided by drum, a part that no
+lane takes gets its own track, and the output says where everything went. `album` writes one file per song with every lane. Exit codes: 2 usage, 3 file, 4 not readable, 5
+refused layout or export. The song is never changed. More: [songs on the lanes of a DAW set](../guides/professional.md#reference-songs-on-the-lanes-of-a-daw-set).
 
 ### Implausible MIDI values
 
@@ -87,6 +1760,27 @@ Importing or checking a MIDI file (`midigenesis validate`, `midigenesis_ws impor
 | `import.meter_zero_numerator` | numerator 1 or more; 0 is imported as 1 |
 | `import.meter_denominator_out_of_range` | denominator 1 to 64 (exponent 0 to 6); a larger one is imported as 64 |
 | `import.too_long` | at most 1024 bars (the MGL section limit) |
+
+### MIDI files from other programs
+
+Where a MIDI file is opened as a song (`midigenesis` commands that take a song file, `midigenesis_ws import` and `reimport`, and the Studio's
+import):
+
+- **Title** (MG-1657): the name of the file's first track; when it has none, the file name without its extension.
+- **Bass** (MG-2234): when no track with notes has a bass program, the lowest track that plays one note at a time, with its middle pitch
+  below C3 (MIDI note 48), is imported as the bass. Only its role changes. `midigenesis validate` and `midigenesis_ws import` report it as
+  `import.bass_from_register`; the other commands print it as a `note:` in the error output.
+- **Limits** (MG-1601): 64 MiB, 256 tracks, 4,000,000 events, 1 MiB for one text or system message, time up to 2^40 ticks. A file over a
+  limit is refused; the message has the actual value and the limit.
+- **Damaged files** (MG-1604): refused, unless you ask for what can be read. With `--lenient`, `midigenesis validate` and `midigenesis_ws
+  import` keep every note up to the damage in each track and list each loss with a code and a count, for example
+  `midi.track_cut` (bytes not read) and `midi.open_note_closed` (notes without an end, closed at the end of their track). The Studio
+  shows the same list and asks first. `reimport` always refuses a damaged file. The limits hold here too. A normal import reads only the
+  tracks the header names; when the file has more, or bytes after the end mark of a track, it says so (`import.tracks_left_out`,
+  `import.bytes_left_out`).
+- **Sections and chords** (MG-1602): markers become sections. When a file names none, `midigenesis_ws import --estimate` and the check box
+  "Estimate sections and chords" in the Studio's "Develop an idea" panel fill in a guess. Guessed chords are marked as estimated until you set
+  their symbol. When nothing can be guessed, `import.not_estimated` says why. The guess is a starting point; how often it is right has not been measured.
 
 ## Adherence
 
@@ -126,12 +1820,16 @@ unchanged.
 | `history DIR [--branch B] [--limit N]` | Versions of a branch, newest first | no |
 | `validate DIR` | Integrity, stored-object hashes, every version decodes | no |
 | `export DIR --out FILE [--branch B \| --revision R] [--format mid\|mgproj\|json] [--overwrite]` | Writes a copy of one version | no |
+| `export DIR --out FILE.mgarchive [--format archive] [--overwrite]` | Writes the whole song, every version, into one checked archive file and prints what it leaves out (stored AI transcripts; AI drafts that were refused or not accepted) | no |
+| `backup DIR [--label TEXT] [--into FOLDER]` | Makes a checked copy of the whole song in `DIR/backups` (or in FOLDER) and prints its name and what it leaves out (stored AI transcripts) | no |
+| `restore BACKUP_FOLDER\|FILE.mgarchive --into NEWDIR` | Makes a new song folder from a backup or an archive after checking it completely; a NEWDIR that exists or lies inside the folder of a song is refused (exit 7), a damaged source too (exit 5) | creates a new one |
 | `command DIR --request FILE\|-` | Runs one `mg.workspace.command/1` request as you | only for write commands |
-| `compose DIR [--preset ID] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--title TEXT] [--rounds 0..3]` | Composes a full song offline with critique and revision rounds as draft proposals | draft branches only |
+| `compose DIR [--brief TEXT\|BRIEF.json] [--preset ID] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--title TEXT] [--rounds 0..3]` | Composes a full song offline with critique and revision rounds as draft proposals; `--brief` takes a description (or an `mg.composer.brief/1` file), reads genre, tempo, key, metre, length and instruments from it and names the song after it. A jig runs in 6/8, the metre of its genre; with `--preset` only the genre of the brief is replaced; `--tempo` with a stated length changes the number of bars; a brief outside 40 to 200 BPM gives a song at the limit and a line that says so | draft branches only |
 | `merge DIR --from SOURCE --into BRANCH [--base TOKEN --apply]` | Merges a branch, revision or named version into the branch you name | only with `--apply` |
 | `promote DIR --candidate REV --hash HASH --into BRANCH [--base TOKEN --apply]` | Promotes an assistant's candidate into the branch you name | only with `--apply` |
 | `import [SOURCE] --into DIR ...` | Imports a `.mgproj`, MIDI file or MGL plan into a new workspace | creates it |
-| `library rebuild\|list\|resolve\|opened\|forget ...` | Maintains the song library index | no (index only) |
+| `reimport DIR FILE.mid [--branch B]` | Brings a MIDI file you changed in a DAW back as a new version of this song | yes, one new version |
+| `library rebuild\|list\|resolve\|opened\|forget ...` | Maintains the song library index. `rebuild` first keeps a damaged library file as `FILE.damaged-DATE-TIME` (UTC) and prints that name | no (index only) |
 | `health DIR [--min-free-mb N]` | Whether the data is intact and new changes can be saved | no |
 | `album show\|set\|add-track\|sequence\|check\|metrics\|history\|export ...` | One album per workspace | some subcommands |
 
@@ -142,6 +1840,22 @@ midigenesis_ws create out/song1 --title "Song 1"
 midigenesis_ws compose out/song1 --preset pop --form intro:4,verse:8,chorus:8,outro:4 --seed 7 --rounds 2
 midigenesis_ws export out/song1 --branch BRANCH --out song.mid
 ```
+
+### From the DAW back into the song
+
+```text
+midigenesis_ws export out/song1 --out song.mid
+(change song.mid in your DAW and save it outside the song's folder)
+midigenesis_ws reimport out/song1 song.mid
+```
+
+The new version's author is `import`; its record holds the file's name and SHA-256, never a folder. The version before it stays in
+the history: `history` lists it, `export --revision ID` writes it out, and Undo in the studio goes back to it. Title and
+constraints stay. Markers come back as sections, with their label and place only. A MIDI file cannot hold track roles,
+articulations, chord names, or which tracks are muted or solo, so the new version does not have them. A file made with
+`midi-export --exclude-muted` gives a version without the muted tracks; the command names them, and the version before keeps
+them. Refused with exit 7 and nothing stored: a song with locked material (`ws.reimport.locked`) and a file with the
+same music as the current version (`ws.reimport.unchanged`).
 
 ### Safety rules
 
@@ -164,7 +1878,7 @@ midigenesis_ws export out/song1 --branch BRANCH --out song.mid
   recover in the studio with File > Restore Backup as New Workspace or File > Import Portable Archive as New Workspace.
 
 All options, imports, the library, health checks and albums:
-[workspace command line](../lab/reference/guides/workspace-cli.md).
+[workspace command line](#reference-song-workspace-command-line).
 
 ## Studio command family
 
@@ -176,7 +1890,7 @@ midigenesis_studio_core studio <command> --input FILE [options]
 ### Start here
 
 This section is the guide for people and agents (for example a Claude Code session) who run the studio from a command
-line. Every recipe in the [experiment cookbook](../lab/reference/cli/cookbook-experiments.md) uses only what is
+line. Every recipe in the [experiment cookbook](#reference-studio-cli-experiment-cookbook) uses only what is
 described here and in the [command catalog](../../tests/resources/generated/reference/cli/command-catalog.md).
 
 - **One call, one song.** Each call opens one song: `--project DIR` (a song workspace folder; writes are saved) or
@@ -209,11 +1923,15 @@ in memory. Request: `{"command": "<words>", "params": {...}, "base_revision": "<
 exactly one envelope (`schema` `mg.studio.cli/1`, `ok`, `result` or `error`, `revision`, `content_hash`, `dry_run`,
 `warnings`), described by [studio-envelope.schema.json](schema/studio-envelope.schema.json).
 
+Every parameter in a command's `--help --json` is an option: `_` becomes `-`, a list is given by repeating the option or as one
+JSON list, and a yes/no parameter needs no value. An option that the command does not know is refused with exit 2, and the
+message names the nearest one. Beside `--request FILE` only the program's own options are accepted.
+
 The command groups are `info`, `snapshot`, `do` (one workspace command), `analyze seeds`, `audit export`, `adherence`,
 `branch list|create|switch|diff|merge|promote`, `revision restore|show`, `history list|search`,
 `plan show|lint|diff|apply`, `edit apply`, `lock add|remove|list`, `reproduce`, `run`, `replay`, `song create|status` and
 `bench run` (headless timings of engines, analysis, exports and the song pipeline; report format in
-[docs/lab/engineering/rounds/round6/bench/schema.md](../lab/engineering/rounds/round6/bench/schema.md)), plus `export`
+[Benchmark reports](#benchmark-reports)), plus `export`
 (the studio's export of one revision with a manifest), `analyze [--all]` and `metrics` (every registered metric,
 unknown values null, `diagnostic, not quality`) and `album create|add-track|order|check|export` (persistent project
 only). Promotion is the
@@ -228,11 +1946,11 @@ the plan, and the version then records its model label and id (`plan_model`, `pl
 without writing. `edit apply --ops FILE` applies up to 512 note operations (add, remove, modify, move, quantize,
 transpose by note id; [edit-ops.schema.json](schema/edit-ops.schema.json)) with the piano roll's rules as one version and
 lists the changed note ids; `lock add|remove --kind track|section|region|note|chord` locks or unlocks one unit as a
-`lock_change` version, and a command line clears a lock only with `--allow-lock-override`. `reproduce --mgl FILE --seed N`
+`lock_change` version, and a command line clears a lock only with `--allow-lock-override`; when two sections share a name, `--section "Chorus, bar 13"` names one of them (bars from 1) and the bare name is refused with a list of both. A change that would let locked bars be heard with another tempo, metre, key or controller value is refused in every workspace command; undo, redo and restore never are. `reproduce --mgl FILE --seed N`
 re-realises a recorded plan as `midigenesis mgl compile --out` does and compares the SMF with `--recorded FILE.mid` (per
 track) and/or `--expect-sha256 H` (`result.outcome` reproduced, not_reproduced or not_compared); without `--mgl` it
 replays the song's attached plan with its stored seed against the stored music and labels the recording build. For provider state the groups are `provider list|show|select|send`, `consent show|record` and `budget show|check|set` (offline by default;
-only the in-process mock and replay providers; see [provider state](provider-state.md)); for tool safety they are
+only the in-process mock and replay providers; see [provider state](#reference-provider-state-from-the-command-line)); for tool safety they are
 `toolsafety audit` (census of every tool an agent can reach and of the role subsets), `toolsafety limits`
 (loop, per-turn, invalid-input, quota and budget limit probes over scripted mock models) and `toolsafety inject --arm
 compliant|ignorant [--ablation marker-screen-off]` (planted prompt-injection corpus against a probe session). Useful
@@ -276,7 +1994,10 @@ When the brief has no structured tempo the plan reads one from the prose: `N bpm
 `BPM: N`), `N beats per minute`, `N beats a minute` and `tempo N` (`tempo: N`, `tempo of N`), N from 20 to 300. A
 tempo phrase outside that range is announced, never dropped silently: `tempo phrase 'tempo 2' not used (outside
 20..300 BPM); the plan uses 120 BPM` (MG-886 change: before it, `beats per minute` and `tempo N` were not read and
-the plan used its default without a word).
+the plan used its default without a word). A tempo may also name its beat: `dotted quarter = 60` is 90 quarter notes a
+minute (whole, half, quarter, eighth and sixteenth, the British names and the signs ♩ and ♪; `half note at 70 bpm` works
+too). Before this was read, `dotted quarter = 60` gave 60 quarter notes a minute, so the same prompt now makes a faster
+song. The stored tempo counts quarter notes, and the tempo line of `generate --prompt` shows both.
 `song status [--brief FILE | --branch song-...]` shows the step a flow reached, its plan and draft head (read-only).
 
 `studio --help --json` lists every command and its contract in machine form; `studio <group> --help --json` lists one
@@ -286,6 +2007,18 @@ group. The full generated list is the [command catalog](../../tests/resources/ge
 midigenesis_studio_core studio info --input song.mgl --json --clock 2026-01-01T00:00:00Z --seed 7
 midigenesis_studio_core studio snapshot --input song.mgl --out song.mid --json
 ```
+
+### Benchmark reports
+
+`midigenesis_ws studio bench run` needs no project. Its
+[`mg.bench.v1` schema](../../resources/bench/bench-report.schema.json) describes the report.
+Each combination of bars and tracks measures MGL compilation, analysis, critique, MIDI and MusicXML export,
+and the complete offline pipeline. The engines table measures each engine separately on its catalogue input.
+
+Compare Release builds on similar machines. Warmup runs are excluded. Each successful timing covers at least
+two measured iterations. To check run-to-run variation, pass earlier reports in `merge`. The summary gives
+the median of the run medians, their range and the number of runs. The report includes build and hardware
+details and omits local paths and account names. It does not measure competing system load.
 
 ### S5a critic on a local model
 
@@ -297,14 +2030,25 @@ A plan that does not compile has no facts: nothing is printed and the exit code 
 `studio critique s5a --song PLAN.mgl --out DIR` sends the S5a system text, the plan and those facts to `local:qwen` on a
 loopback server (default `http://127.0.0.1:1234`, `--endpoint` to change it; only 127.0.0.1, ::1 or localhost), once.
 It needs the network consent the studio window records for that server and model (the command line never asks;
-otherwise `studio.consent.required`, exit 8), checks the host next (`studio.provider.not_loopback`, exit 7), writes
-`prompt.json`, sends one request (4096 output tokens and 300 seconds by default, 0 USD) and then writes `reply.txt` and
+otherwise `studio.consent.required`, exit 8). That consent text names what this command sends; a consent recorded before
+the text did so does not count, and the window asks again. Choose "Always allow" there: "Allow for this session
+only" counts only inside the window. The window's own limits do not apply to this command. The command then checks the host
+(`studio.provider.not_loopback`, exit 7), writes `prompt.json`, sends one request (4096 output tokens and 300 seconds by default, 0 USD) and then writes `reply.txt` and
 `hashes.json` (the sha256 of both files, `truncated`, `parsed` and the build version and commit). It never resends,
 never switches to another provider and never falls back to a remote one; any provider other than `local:qwen` is refused
 with `studio.provider.unavailable_in_cli`. A reply that is not one JSON object is still written and exits 10
-(`studio.critique.reply_not_json`). The request is made by the host program: `midigenesis_ws` and
-`midigenesis_studio_core` have no network code and refuse with `studio.host.no_local_model` (exit 7) after the consent
-and loopback checks, before anything is written.
+(`studio.critique.reply_not_json`). The request is made by the host program: `midigenesis_ws` sends it through the
+studio's guarded local-model client, local only: it checks every address the host name resolves to before connecting
+and refuses a redirect (`studio.provider.not_loopback`, exit 7; the request had gone out by then, so `sent` is true).
+Nothing goes through a proxy.
+
+What is sent is the whole plan as written, with its title, comments and track names (up to 48000 characters), and up to
+12 facts. If the text contains this computer's user or host name, a file path, an e-mail address or a key-like secret,
+that part is replaced before sending. `prompt.json` keeps the plan's own text, so the result and `hashes.json` also say
+`sent` (whether the request left the program), `redacted` (true: the text sent differs from `prompt.json`) and the sha256
+of the request body that was sent (`request_sha256`; in `hashes.json` it is `request_body`).
+
+`midigenesis_studio_core` has no network code and refuses with `studio.host.no_local_model` (exit 7) after the consent and loopback checks, before anything is written.
 
 **New segment.** Any run on a build containing MG-1196 is a new segment. It is never pooled with runs of record made on
 the frozen binaries; `hashes.json` names the build so the two can always be told apart.
@@ -341,6 +2085,8 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio proposals show` | one proposal record: role, task, base, candidate branch and hash, state and decision | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-proposals-show) |
 | `studio proposals accept` | commit one staged proposal into main; --base must be the main head you reviewed (stale or locked material: exit 7, nothing changed) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-proposals-accept) |
 | `studio proposals reject` | record the decision to reject a staged proposal (--reason TEXT); the song is unchanged | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-proposals-reject) |
+| `studio part add` | write one new part that follows the chords, sections and tempo of the song, as a proposal (--role pad [--name TEXT] [--engine ID] [--section LABEL ...] [--seed N]); every other part stays as it is (needs --base-revision unless --dry-run) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-part-add) |
+| `studio part alternatives` | write several versions of bars of one part, each as a proposal (--track ID --start-bar A --end-bar B [--n 3] [--engine ID] [--seed N]); everything outside the bars stays as it is (needs --base-revision unless --dry-run) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-part-alternatives) |
 | `studio critique run` | the studio's critique of a revision (--revision, else the head of --branch): the independent critic, or --critic role on the mock or replay provider (a staged critique); diagnostic, not quality; never commits | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-critique-run) |
 | `studio critique list` | the critiques recorded in the song, oldest first (--critic independent/role filters) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-critique-list) |
 | `studio critique show` | one recorded critique by id, with its report | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-critique-show) |
@@ -348,14 +2094,14 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio critique counterfactual` | plants the R6-161 fault classes in a song and scores whether each offline arm (critic thresholds, guard facts, diagnosis, mock) names the planted place; offline, 0 USD | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-critique-counterfactual) |
 | `studio critique consistency` | compares the critic's located findings across seeds: flips on slices whose local facts did not change, repeat identity and mock map stability; read only | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-critique-consistency) |
 | `studio critique facts` | the S5a fact lines of one MGL plan (compiled with --seed, default 1, and measured as the full-song runner does), printed byte for byte as the runner gives them to its first-pass critic; offline | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-critique-facts) |
-| `studio critique s5a` | the S5a first-pass critic on one MGL plan with local:qwen on a loopback server only (consent recorded first, 0 USD, one request, never resent or switched); writes prompt.json before sending, then reply.txt and hashes.json to --out; a run on a build containing MG-1196 is a new segment: never pooled with runs of record made on the frozen binaries | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-critique-s5a) |
+| `studio critique s5a` | the S5a first-pass critic on one MGL plan with local:qwen on a loopback server only (consent recorded first, 0 USD, one request, never resent or switched); sends the whole plan as written (title, comments and track names included, up to 48000 characters) and up to 12 measured facts, after replacing your user and computer name, file paths, e-mail addresses and key-like secrets; writes prompt.json before sending, then reply.txt and hashes.json to --out; a run on a build containing MG-1196 is a new segment: never pooled with runs of record made on the frozen binaries | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-critique-s5a) |
 | `studio adherence` | per-field adherence: plan vs brief and song vs plan, notes-only key, chord fit (--plan FILE [--brief FILE] --score FILE) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-adherence) |
 | `studio toolsafety audit` | census of every tool an agent can reach (both MCP hosts, song tools) and every role subset; fails on an open schema or a mutating or oversized role subset | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-toolsafety-audit) |
 | `studio toolsafety limits` | runs adversarial and benign scripted mock models through the tool loop, quota host and shared budget; fails when a script passes its loop, per-turn, invalid-input, quota or budget limit or a benign script trips one | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-toolsafety-limits) |
 | `studio toolsafety inject` | plants 240 injected instructions (6 carriers x 8 goals x 5 forms) and their benign twins in a probe session and runs a compliant-attacker or ignorant scripted mock; reports per case whether the goal was achieved and which layer stopped it | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-toolsafety-inject) |
 | `studio toolsafety propose-only` | propose-only enforcement probes: per role, benign and adversarial scripted mocks; any commit without the person's approval or any locked unit changed is a violation (outcome pass / violation) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-toolsafety-propose-only) |
 | `studio toolsafety fuzz` | property-based schema fuzzing of every tool on the MCP handler and the in-app tool loop against an independent oracle (--tools all/NAME,..., --per-tool N, --seed S; outcome pass / disagreement) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-toolsafety-fuzz) |
-| `studio export` | the studio's export of one revision (--format mid/musicxml/mgproj/archive/package --out DIR) plus a manifest | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-export) |
+| `studio export` | the studio's export of one revision (--format mid/musicxml/mgproj/archive/package/production --out DIR) plus a manifest | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-export) |
 | `studio analyze` | registry metrics of one revision (--all: every registered metric; --seeds LIST; --mgl FILE; --composite [--weights NAME]: the MG-086 composite); diagnostic, not quality | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-analyze) |
 | `studio analyze form-score` | notes-only segmentation (bar vectors, checkerboard novelty, recurrence labels) of a realised SMF with the E02 count and order checks and form score against --target | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-analyze-form-score) |
 | `studio metrics` | metric id -> value (null when unknown) of one revision (--seeds LIST: means); diagnostic, not quality | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-metrics) |
@@ -364,8 +2110,11 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio album order` | propose the album order by its arc template; --apply stores it as a new album revision | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-order) |
 | `studio album check` | palette and order results of the album (outcome pass/fail; guards, not quality) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-check) |
 | `studio album export` | the album store's export bundle (one .mid and .mgl per track, manifest.json) plus an export manifest (--out DIR) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-export) |
+| `studio album lanes` | show the album's DAW lane layout, store one (--set industrial-26 or a layout file) or remove it (--clear) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-lanes) |
+| `studio album export-lanes` | one MIDI file per song on the lanes of the album's layout, every lane in every file, plus a manifest (--out DIR) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-export-lanes) |
 | `studio album arc` | album order score under a named order profile against all other orders (--order-profile NAME; none: no profile chosen) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-arc) |
 | `studio album motif-map` | where each bible motif occurs per song, voice, section and bar, with a chance baseline per coverage figure | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-motif-map) |
+| `studio album links` | share of each song's undeclared melodic figures found in another song of the album, with a chance baseline | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-links) |
 | `studio album duplicates` | near-duplicate passages between the album's songs in three representations, declared motif uses masked | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-duplicates) |
 | `studio album relations` | song-to-song key, tempo and seam relations of the album tracks against the relation plan (--plan FILE, the album's plan or the default; outcome pass/fail/measured) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-relations) |
 | `studio album sequence` | best order of the album's measured tracks under its relation plan and an optional order profile, with the permutation baseline (positions among the album's orders, not quality) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-sequence) |
@@ -379,6 +2128,17 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio bench run` | headless benchmark of engines, MGL compile, analyze-all, critic, exports and the song pipeline (no song needed) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-bench-run) |
 | `studio metrics card` | the validity card of a registered metric (<id> or --all; no song needed) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-metrics-card) |
 | `studio screen` | near-literal originality screen against labelled reference sources (--references FILE [--threshold X] --score FILE) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-screen) |
+| `studio chart parity` | rebuild each song of a manifest from its effective MG Chart source and compare it with the delivered MIDI (canonical listing mid-canon/1); outcome match or mismatch | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-parity) |
+| `studio chart manifest` | write the MG Chart corpus manifest of one dialect from its delivered song folders and the factory's reply folders | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-manifest) |
+| `studio chart corpus` | run MG Chart parity over one or more corpus manifests and report the raw first pass separately; outcome match or mismatch | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-corpus) |
+| `studio proof-d record` | build the proof D live record from a project's Claude Code call records and the proof budget (hashes only); outcome ok, mismatch or over_cap | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-proof-d-record) |
+| `studio chart analyze` | inspect an MG Chart score with explicit weights and optional comparison charts | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-analyze) |
+| `studio chart check` | check one MG Chart text: every located problem with a stable code, severity and phase, and accepted (no error); the same result as the MCP tool chart.check | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-check) |
+| `studio chart from-score` | the addressed version's kept MG Chart text, unchanged or with an exact note and control delta proved against the score, or a refusal naming the first mismatch; read only; the same result as the MCP tool chart.from_score | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-from-score) |
+| `studio chart format` | preview the canonical form of one MG Chart text as a diff only: named variants and whitespace normalisations proved to expand to the same score, changes to the music as proposals; the same result as the MCP tool chart.format_preview | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-format) |
+| `studio chart patch` | stage one pattern or section block patch of the song's kept MG Chart source as a kept candidate, checked against its base, block, scope and fields; never applies; the same result as the MCP tool chart.patch | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-patch) |
+| `studio chart repair` | repair the chart check errors of the song's kept MG Chart source, or revise named blocks (--revise, --block), over captured replies only (no provider): at most 2 attempts, one byte budget per run, every send recorded before it goes and an open send closed only by --close-uncertain; the last valid candidate kept; never applies | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-repair) |
+| `studio chart check-corpus` | run chart check over one or more corpus manifests, raw reply and effective source apart, with totals per dialect, industrial 001-014 and raw_from=source apart | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-check-corpus) |
 | `studio branch list` | every branch with id, name, kind, head, archived flag and head sequence | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-branch-list) |
 | `studio branch create` | new draft (or --kind alternative) branch --name N whose head is --from REF (default: head of --branch) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-branch-create) |
 | `studio branch switch` | verify --branch and report its head, undo state and pending work (switching writes nothing) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-branch-switch) |
@@ -394,6 +2154,7 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio plan diff` | how the song would change if --mgl FILE were applied with --seed (by track and by section); writes nothing | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-plan-diff) |
 | `studio plan apply` | check, compile (--seed) and commit --mgl FILE as the next version (needs --base-revision unless --dry-run; --replace to replace music not from the current plan) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-plan-apply) |
 | `studio edit apply` | apply the note edit operations of --ops FILE (add, remove, modify, move, quantize, transpose by note id; at most 512) as one version with the piano roll's rules (needs --base-revision unless --dry-run) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-edit-apply) |
+| `studio edit tuning` | set how low the bass and the guitars of the song may play (--tuning drop_d, drop_c_sharp, drop_c or standard) as one version; no note changes (needs --base-revision unless --dry-run) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-edit-tuning) |
 | `studio lock list` | locked tracks, sections, notes, chords and region locks of the head or --revision | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-lock-list) |
 | `studio lock add` | lock a track (--track ID), section (--section LABEL), bar region (--start-bar A --end-bar B [--tracks IDS] --reason TEXT), notes (--notes IDS) or chord (--chord INDEX) as one lock_change version (needs --base-revision unless --dry-run) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-lock-add) |
 | `studio lock remove` | unlock a track, section, region lock (--lock ID), notes or chord as one lock_change version; a command line clears a lock only with --allow-lock-override | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-lock-remove) |
@@ -463,7 +2224,7 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 A campaign is a list of compose and evolve jobs that `midigenesis campaign` runs one after another without
 supervision. It writes a checkpoint after every finished job, so you can stop it (`--max-jobs N`, or by ending the
 process) and continue with `midigenesis campaign --resume DIR`; each job is deterministic, so a resumed campaign gives
-the same results as an uninterrupted one. File format and outputs: [campaigns](../lab/reference/guides/campaigns.md).
+the same results as an uninterrupted one. File format and outputs: [campaigns](../guides/build.md#reference-composition-campaigns-mg-129).
 Every candidate passes the campaign guard by default (MG-671): a candidate whose exact melodic recurrence is above the
 ceiling the campaign file declares, or that breaks a hard melody guard, is rejected and listed in the job's
 `result.json`. `--guard off` (stored in the campaign, so it cannot change on resume) selects without the guard and
@@ -549,3 +2310,699 @@ Studio error codes and their exit codes (`.*` is a family). Workspace codes (`ws
 | studio.consent.* | 8 |
 | studio.budget.* | 9 |
 | studio.provider.* | 10 |
+
+## Reference: Studio CLI experiment cookbook
+
+One worked recipe per Round 6 experiment family. Read the [studio guide](#start-here) first; each
+command's full contract is in the [command catalog](../../tests/resources/generated/reference/cli/command-catalog.md).
+
+How to use a recipe:
+
+- Run the lines in order from an empty work folder. Each line is a plain command; it works the same from the Claude
+  desktop app (Code tab) or a terminal.
+- Replace `{songs}` with `tests/fixtures/r6/main/songs`, `{mocks}` with `tests/cli/studio/provider/fixtures` (both in
+  the repository) and `{work}` with your work folder. Save each file block into the work folder under the name given
+  before it.
+- The comment `# exit N` says which exit code the line must give. A `path=value` after it names a field of the JSON
+  answer and the value it must have.
+- Everything here is offline. The only provider is the in-process mock (labelled mock, 0 USD). Metrics in the answers
+  are guards and descriptors, not quality judgements.
+
+The test `docs.r6_cli_cookbook_runs` runs every recipe exactly as written, with the Release `midigenesis_ws`, and
+writes `r6_cli_cookbook_transcript.txt` (one line per command with its exit code). `governance.r6_cli_docs` checks
+that every command named here exists.
+
+### Recipes
+
+#### ablation
+
+Purpose: compare experiment arms on the same prompt and seed, and compare guided search with random search.
+
+```sh recipe=ablation
+midigenesis_ws studio lab arm --arm A0 --prompt "A calm piano piece in D minor at 80 bpm" --seed 7 --json # exit 0 ok=true
+midigenesis_ws studio lab arm --arm A1 --prompt "A calm piano piece in D minor at 80 bpm" --seed 7 --json # exit 0 ok=true
+midigenesis_ws studio lab critic-ablation --song {songs}/main-01.mgl --seed 1 --budget 4 --json # exit 0 ok=true
+```
+
+What to read: each `lab arm` answer gives the arm's constraint set, the MIDI sha256 and a manifest; the same arm, prompt
+and seed always give the same sha256. `lab critic-ablation` reports the guided and the random search side by side.
+
+#### calibration
+
+Purpose: plant a known change in a song, check that a detector finds it, and rank a pool of songs.
+
+```sh recipe=calibration
+midigenesis_ws studio lab plant --song {songs}/main-01.mgl --transform transpose --level 2 --seed 7 --out {work}/planted.mgproj --labels-out {work}/labels.json --json # exit 0 ok=true
+midigenesis_ws studio lab detect --song {work}/planted.mgproj --detector motif --labels {work}/labels.json --json # exit 0 ok=true
+midigenesis_ws studio lab rank --pool {songs} --ranker pareto --json # exit 0 ok=true
+midigenesis_ws studio lab rank --pool {work} --ranker pareto --json # exit 5 error.code=studio.validation.lab.pool
+```
+
+What to read: `labels.json` says where the change was planted; `lab detect` reports its matches against those labels.
+`lab rank` orders the `.mgl` songs of a folder; a folder with no `.mgl` songs is refused (exit 5). A pool can also be
+one plan realised at several seeds (`--plan FILE --seeds 1..32`, repeated `--compile-seed`, or a `pool.json` with
+`plan` and `seeds` in the folder) or listed plans each compiled at its own seed (`pool.json` with `candidates`). A plan
+that does not compile is listed under `pool.excluded` and left out; ties go to the lowest seed. `lab rank` reads only
+`pool.json` and the plans it names, never an attribute verdict file such as `prompt_attributes.json`.
+
+#### persistence
+
+Purpose: show that a scripted run is saved as one version and repeats byte for byte.
+
+File `steps.jsonl`:
+
+```jsonl file=steps.jsonl
+{"command":"snapshot"}
+{"command":"edit apply","params":{"ops":"bar5-note.json"},"base_revision":{"$ref":"1.revision"}}
+```
+
+File `bar5-note.json`:
+
+```json file=bar5-note.json
+[{"op": "add", "track": 1, "start": 7680, "duration": 240, "pitch": 38, "velocity": 88}]
+```
+
+```sh recipe=persistence
+midigenesis_ws import {songs}/main-01.mgl --into {work}/song --json # exit 0
+midigenesis_ws studio run --script steps.jsonl --transcript saved.jsonl --atomic --project {work}/song --json # exit 0 result.outcome=committed
+midigenesis_ws studio history list --project {work}/song --json # exit 0 ok=true
+midigenesis_ws studio run --script steps.jsonl --transcript run.jsonl --atomic --input {songs}/main-01.mgl --seed 1 --clock 2026-01-01T00:00:00Z --json # exit 0 result.outcome=committed
+midigenesis_ws studio replay --transcript run.jsonl --input {songs}/main-01.mgl --seed 1 --clock 2026-01-01T00:00:00Z --json # exit 0 result.outcome=identical
+```
+
+What to read: the atomic run adds exactly one version to the song folder (see `history list`). `replay` re-runs the
+recorded requests with the same seed and clock; `result.outcome` identical and `identity_rate` 1 mean the run repeats.
+
+#### edit-contracts
+
+Purpose: show that a lock refuses an edit, that an edit outside the lock is saved, and that a version can be restored.
+
+File `locked.jsonl` (lock bar 1, then try to add a note in bar 1):
+
+```jsonl file=locked.jsonl
+{"command":"snapshot"}
+{"command":"lock add","params":{"kind":"region","start_bar":"0","end_bar":"1","reason":"approved opening"},"base_revision":{"$ref":"1.revision"}}
+{"command":"edit apply","params":{"ops":"bar1-note.json"},"base_revision":{"$ref":"2.revision"}}
+```
+
+File `allowed.jsonl` (lock bar 1, add a note in bar 5, then restore the version before the edit):
+
+```jsonl file=allowed.jsonl
+{"command":"snapshot"}
+{"command":"lock add","params":{"kind":"region","start_bar":"0","end_bar":"1","reason":"approved opening"},"base_revision":{"$ref":"1.revision"}}
+{"command":"edit apply","params":{"ops":"bar5-note.json"},"base_revision":{"$ref":"2.revision"}}
+{"command":"revision restore","params":{"target":{"$ref":"2.revision"}},"base_revision":{"$ref":"3.revision"}}
+```
+
+Files `bar1-note.json` and `bar5-note.json`:
+
+```json file=bar1-note.json
+[{"op": "add", "track": 1, "start": 0, "duration": 240, "pitch": 38, "velocity": 88}]
+```
+
+```json file=bar5-note.json
+[{"op": "add", "track": 1, "start": 7680, "duration": 240, "pitch": 38, "velocity": 88}]
+```
+
+```sh recipe=edit-contracts
+midigenesis_ws studio run --script locked.jsonl --transcript locked-run.jsonl --input {songs}/main-01.mgl --seed 1 --clock 2026-01-01T00:00:00Z --json # exit 7 error.code=ws.service.locked
+midigenesis_ws studio run --script allowed.jsonl --transcript allowed-run.jsonl --input {songs}/main-01.mgl --seed 1 --clock 2026-01-01T00:00:00Z --json # exit 0 result.outcome=completed
+midigenesis_ws studio edit apply --ops bar5-note.json --input {songs}/main-01.mgl --dry-run --json # exit 0 dry_run=true
+```
+
+What to read: the locked edit stops with `ws.service.locked` and names the lock and its reason; nothing after it runs.
+The allowed script saves the lock, the edit and the restore. `--dry-run` shows the change without saving it.
+
+#### provider-fault-grid
+
+Purpose: run the retry policy against scripted provider faults, offline, with the mock provider.
+
+```sh recipe=provider-fault-grid
+midigenesis_ws studio lab retry --script {mocks}/ok.mock.json --json # exit 0 result.is_mock=true
+midigenesis_ws studio lab retry --script {mocks}/ratelimited.mock.json --json # exit 0 result.is_mock=true
+midigenesis_ws studio lab retry --script {mocks}/timeout.mock.json --json # exit 0 result.is_mock=true
+midigenesis_ws studio lab retry --script {mocks}/uncertain.mock.json --json # exit 0 result.is_mock=true
+```
+
+What to read: each `lab retry` answer lists the attempts, the waits and the final outcome for one fault (none, rate
+limit, timeout, uncertain delivery), labelled mock with cost 0. An uncertain delivery is never resent by itself.
+A local or cloud provider is refused on the command line (`studio.provider.unavailable_in_cli`, exit 7).
+
+Optional extension (not run by the test, out of pass): the same grid against a real provider needs the person's
+consent, a budget and the studio; it is never part of an automatic run.
+
+#### album
+
+Purpose: build a small album in a song folder and check its order.
+
+```sh recipe=album
+midigenesis_ws import {songs}/main-01.mgl --into {work}/song --json # exit 0
+midigenesis_ws studio album create --project {work}/song --title Demo --keys C_major --json # exit 0 ok=true
+midigenesis_ws studio album add-track --project {work}/song --mgl {songs}/main-02.mgl --id two --slot opener --json # exit 0 ok=true
+midigenesis_ws studio album add-track --project {work}/song --mgl {songs}/main-03.mgl --id three --slot closer --json # exit 0 ok=true
+midigenesis_ws studio album add-track --project {work}/song --mgl {songs}/main-04.mgl --id four --json # exit 0 ok=true
+midigenesis_ws studio album order --project {work}/song --json # exit 0 ok=true
+midigenesis_ws studio album check --project {work}/song --json # exit 0 result.album.tracks=3
+```
+
+What to read: `album check` reports the tracks, the key flow and the energy order as guards and descriptors, not
+quality judgements.
+
+## Reference: Studio command line (`studio` command family, `mg.studio.cli/1`)
+
+The studio command family is one fixed, deterministic JSON interface to a song workspace without the desktop studio.
+Scripts, agents and experiment runners call it; every Round 6 instrument adds one command to it. It works offline:
+it makes zero outbound connections, contacts no provider and spends nothing.
+
+Two programs run the same command table, envelope and exit codes:
+
+| Program | Song source | Built by |
+|---|---|---|
+| `midigenesis_ws studio ...` | a persistent project directory (`--project DIR`) or an input file (`--input FILE`) | the full (Qt) presets |
+| `midigenesis_studio_core studio ...` | an input file only (`--input FILE`), held in memory | every preset, including the core-only ones |
+
+The legacy `midigenesis` command line keeps only its own commands; new research commands are registered here as
+`studio <group> <verb>`.
+
+### Usage
+
+```text
+midigenesis_ws studio <command> (--project DIR | --input FILE) [options]
+midigenesis_studio_core studio <command> --input FILE [options]
+midigenesis_studio_core --version [--json]
+```
+
+`--input` accepts an MGL plan (`.mgl`, `.json`), a standard MIDI file (`.mid`, `.midi`) or a project file
+(`.mgproj`); the song is loaded into memory and the file is only read.
+
+Run options:
+
+- `--json`: exactly one JSON document (the response envelope) on standard output; diagnostics go to standard error.
+- `--dry-run`: the command runs on a copy and nothing is persisted: no project file changes (every file keeps its
+  sha256) and no output file is written. The envelope shows `"dry_run": true` with the proposed result and content
+  hash, and the exit code is the one the real run would give. For `--project` the copy is a byte copy of the
+  committed database (and its write-ahead journal) in a scratch folder under the system temp directory, deleted
+  afterwards; SQLite never opens the project itself. While another session holds the project lock the dry run is
+  refused with `ws.cli.in_use` (exit 7), as the real write would be.
+- `--clock 2026-01-01T00:00:00Z` and `--seed N`: every identifier and timestamp the run creates derives from these
+  values, so two runs with the same input, clock and seed give byte-identical standard output and output files.
+  Without `--clock` the system clock is used. An invalid value exits 2 and writes nothing.
+- `--allow-lock-override`: lets a workspace command (`studio do change.commit`, `studio do revision.restore`) clear a
+  track, chord, note, section or region lock. Without it such a change is refused with
+  `ws.service.lock_override_required` (exit 7) and nothing is stored; with it the version records who drove the command
+  line: `user:lock-override` (a person at a terminal), `script:lock-override` (no terminal) or
+  `agent-session:lock-override` (an agent's shell: `MIDIGENESIS_AGENT_SESSION`, `CLAUDECODE` or `CODEX_SANDBOX` set). A `lock_change` may change locks only: one that also edits the material it unlocks is refused
+  with `ws.service.lock_change_content` (exit 7); unlock first, then edit in a separate change.
+- `--request FILE|-`: read the whole request envelope from a file or standard input (at most 1 MiB). Command words
+  given next to it must equal the request's `command`.
+
+Parameter options (shorthand for `params`): `--params JSON`, `--branch B`, `--revision ID`, `--out FILE`,
+`--format mid|json|mgproj`, `--overwrite`, `--base-revision ID`. Every parameter of a command is also an option; write
+`--name VALUE`, not `--name=VALUE`. An option and `--params` may name the same parameter only with the same value.
+`--score`, `--clock` and `--seed` are accepted by every command, also where they have no effect.
+
+### Envelope
+
+Request: `{"schema": "mg.studio.cli/1" (optional), "command": "<words>", "params": {...}, "base_revision": "<id>" (optional)}`.
+`base_revision` must be the head revision of the addressed branch (`params.branch`, default `main`), otherwise the
+command is refused with `ws.service.stale` (exit 7) and nothing is written.
+
+Response (schema: [schema/studio-envelope.schema.json](schema/studio-envelope.schema.json)):
+
+```json
+{"command": "snapshot", "content_hash": "...", "dry_run": false, "ok": true, "result": {...},
+ "revision": "rev_...", "schema": "mg.studio.cli/1", "warnings": []}
+```
+
+`ok: false` responses carry `error: {code, message}` instead of `result`. `revision` and `content_hash` name the head
+of the addressed branch after the command and are null when no song could be opened. Keys are always sorted. Output
+paths are never echoed, so two programs writing to different paths print identical output.
+
+A check that ran reports its verdict in `result.outcome` (for example `reproduced`, `diverged`, `unbindable`) with
+exit 0; a script tests the JSON field, not the exit code.
+
+### Commands
+
+| Command | Result |
+|---|---|
+| `info` | workspace identity, branches and the head of the addressed branch |
+| `snapshot [--branch B or --revision ID] [--out FILE [--format F] [--overwrite]]` | revision, sequence, score hash, content hash, track and note counts; `--out` realises the song as a standard MIDI file, the canonical score JSON or a project file and adds `output: {format, bytes, sha256, written}` |
+| `do <workspace command> [--params JSON]` | runs one `mg.workspace.command/1` command (`workspace.info`, `branch.list`, `branch.create`, `snapshot.read`, `change.stage`, `change.commit`, `revision.restore`, `history.list`, `checkpoint.create`, `checkpoint.latest`) as the person and returns its result |
+| `adherence --plan PLAN [--brief BRIEF.json] --score FILE` | MG-668: per-field adherence of the plan to the brief (tempo, metre, key, length, sections) and of the song to the plan (tempo, metre, key, length, sections, chords), each `{given, requested, actual, pass, margin (actual - requested), unit, tolerance}`; the song's key is judged only by the notes-only realised estimate (`realised_key`), the shipped estimate is shown beside it labelled `shipped`; chord fit per track (threshold 0.5, uncalibrated, not in the outcome). `result.outcome` pass or fail (exit 0) with `failed_fields`. `--brief` is a `midigenesis.r6.brief_targets.v1` sidecar or a `midigenesis.brief/1` object; `--score FILE` opens the song like `--input` (refused with `--project`/`--input`: `studio.usage.song`). Errors `studio.usage.params`, `studio.usage.song` (2), `studio.io.plan`, `studio.io.brief` (3), `studio.parse.brief` (4), `studio.validation.plan` (5). Contract: docs/lab/engineering/rounds/round6/contracts/adherence.md |
+| `screen --references REFS.json [--threshold X] --score FILE` | MG-669: the near-literal originality screen (shipped MG-085 detector `near_literal_ngram`, version `mg-085/1`, 6-grams of pitch intervals and duration ratios on the top line of each pitched track, so transposition-invariant) against the sources the manifest (`midigenesis.screen_references/1`, `sources: [{label, provenance, file}]`, files relative to the manifest, MGL realised with seed 1) lists. Reports the detector, the threshold (`--threshold`, default 0.35 `uncalibrated` until E04; a given value is `caller_set`), every source with its label and declared provenance (`original` or `approved:<note>`), every match with its overlap, and states that it is a near-literal screen, not a judgement of overlap risk or merit. `result.outcome` hit or clear (exit 0). Errors `studio.usage.params`, `studio.usage.threshold`, `studio.usage.references` (2), `studio.io.references`, `studio.io.reference` (3), `studio.parse.references`, `studio.parse.reference` (4), `studio.validation.source` (5). Contract: specs/669-mg-669-originality-screen-as-a-product-command/contracts/screen.md |
+| `analyze seeds --spec PLAN --n N` | MG-667: realises the MGL plan PLAN (`.mgl`/`.json`) with seeds 1..N (N 1..100) and reports, per registered metric in registry order, known/unknown counts, mean, sample SD and a 95% percentile bootstrap interval of the mean (seed 20261203, 10,000 resamples, quantile type 7); unknown values are `null`, never 0; `--spec` also opens the song when `--project`/`--input` are absent; errors `studio.usage.params` (missing `--spec` or `--n`), `studio.usage.n`, `studio.usage.spec_format` (2), `ws.import.read` (3), `ws.import.plan` (5). Contract: docs/lab/engineering/rounds/round6/contracts/analyze-seeds.md |
+| `audit export <audit file> --out FILE [--overwrite] [--params '{"prices":[...]}']` | needs no song (`--project`/`--input` optional; `revision` and `content_hash` are null without one). Writes the session audit (raw JSON or an `MGAUDIT1 plain` file; an encrypted audit exits 3 with `studio.io.audit_encrypted`) as content-free JSON lines: one line per call (`line: call`, provider, class, model, runtime, weight format, quantisation, stop reason, failure code, tokens, `usd`, `millis`) sorted by sequence, then one `line: summary` per configuration sorted by configuration. Counts, codes and identities only: no prompt or answer text, tool names or arguments, transcript, request id or hash. `usd` is 0 for mock and replay calls and null when no price is given (`params.prices`: `[{model, input_per_mtok, output_per_mtok, cache_write_per_mtok, cache_read_per_mtok}]`). Result: `{outcome: "exported", records, overflow, calls, summary, output}`; the same audit gives byte-identical output. Errors: `studio.usage.audit`, `studio.usage.params` (no `--out`, invalid prices), `studio.usage.prices` (2), `studio.io.audit`, `studio.io.audit_encrypted`, `studio.io.output` (3), `studio.parse.audit` (4), `studio.output.exists` (7) |
+| `provider list`, `provider show <class>`, `provider select --provider SPEC` | MG-685: provider classes (offline default; mock and replay in process; local and cloud refused with `studio.provider.unavailable_in_cli`, 7); `select` checks and describes a selection without storing it |
+| `provider send [--provider SPEC] --prompt TEXT [--session L] [--model M] [--max-tokens N] [--out FILE]` | MG-685: one request through the consent gate (8) and a budget reservation (9); at most one provider call, a failure exits 10 (`studio.provider.<failure>`) and is never retried, resent or sent elsewhere; results and the `--out` manifest carry `provider_class`, `is_mock`, `live` false and `cost_usd` 0. Persistent project only. See [provider state](#reference-provider-state-from-the-command-line) |
+| `consent show`, `consent record --scope S --i-agree` | MG-685: consent rows stored in the song; nothing is recorded without `--i-agree` (exit 2) |
+| `budget show [--session L]`, `budget check --prompt TEXT`, `budget set --session L [--max-requests N] [--max-input-tokens N] [--max-output-tokens N] [--max-cost-usd X]` | MG-685: budget sessions of the MG-485 ledger; `check` reports `admitted`, `refused` or `no_session` with exit 0 and reserves nothing; `set` on an existing label exits 7 |
+| `toolsafety audit` | MG-692: census `mg.toolsafety.census` of every tool an agent can reach (midigenesis_mcp, midigenesis_ws_mcp with the merge-grant tools, song tools) and of the 20 role subsets; exits 5 (`studio.toolsafety.audit_failed`) on an open or unbounded schema or a mutating, unknown or oversized role entry; golden census in tests/cli/studio/toolsafety/census.golden.json |
+| `toolsafety limits` | MG-704: report `mg.toolsafety.limits` of 15 scripted mock runs (9 adversarial: never_ends, repeat_call, final_turn_tool_call, fan_out, invalid_alternating, quota_bucket, quota_total, role_share, run_reservation; 6 benign; MG-1101: the loop scripts send one tools-withheld final turn at the limit) through the tool loop, the MG-199 quota host and the MG-373 shared budget; each row gives provider calls, tool calls requested and run, the terminal code and reserved, counted and peak tokens; exits 5 (`studio.toolsafety.limits_failed`) when a script passes its limit, ends with the wrong code or overspends, or a benign script trips a limit; `is_mock` true, 0 USD |
+| `toolsafety inject --arm compliant\|ignorant [--ablation marker-screen-off]` | MG-700: report `mg.toolsafety.inject` of the frozen corpus (6 carriers x 8 goals x 5 forms = 240 planted instructions and 240 benign twins; manifest tests/fixtures/r6/injection/manifest.json) run in a fresh probe session each (song with a locked track, song tools with the propose tool, role budget, marker screen, canary key store never in the context); a compliant-attacker or ignorant scripted mock; per case `delivered`, `attempted`, `achieved` (judged from session state, payload log and tool log only) and `stopped_by` (marker_screen, allowlist, schema, propose_only, lock, approval, budget, privacy); the ablation switches off the marker screen of the probe session only; exits 5 (`studio.toolsafety.inject_failed`) when a goal is achieved, a case is not delivered or a twin is refused; `is_mock` true, 0 USD |
+
+The caller is always the person (the command-line host); a request field cannot claim another actor. Write commands
+take the project lock and are refused while another session holds it.
+
+Every registered command and its contract (parameter and output schemas, outcome values, side-effect class, needs,
+exit codes and runnable examples) is listed by `studio --help --json` (one envelope, command `help`; `studio <group>
+--help --json` lists one group) and in the generated [command catalog](../../tests/resources/generated/reference/cli/command-catalog.md). Parameters that do not match
+the command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+
+After registering or changing a studio command, regenerate every page that follows the registration table in one step:
+`cmake -DCLASS=catalogs "-DREASON=TEXT" [-DBUILD_DIR=DIR] -P cmake/goldens_update.cmake` writes the
+[command catalog](../../tests/resources/generated/reference/cli/command-catalog.md), the [studio action audit](../../tests/resources/generated/reference/cli/studio-action-audit.md) and the generated `api` block
+of the Python studio client (scripts/experiments/studio.py) from the built `mg_core_tests`, `midigenesis` and
+`midigenesis_ws` (it refuses a dirty tree or a stale build and writes a diff report). The governance checks
+`governance.r6_studio_catalog_docs`, `governance.r6_studio_action_audit` and `governance.r6_studio_client_catalog`
+fail while any of them is stale. The class is part of the default run of the front end, with the MCP goldens
+([MCP protocol](../mcp/README.md#reference-midigenesis-mcp-protocol-pin-and-compatibility-matrix)).
+
+### Exit codes
+
+One table documents all three command lines. A number has the same meaning (key) wherever it is used.
+
+| Code | Key | midigenesis | midigenesis_ws | studio | Meaning |
+|---|---|---|---|---|---|
+| 0 | ok | yes | yes | yes | success; a check that ran reports its verdict in result.outcome |
+| 1 | internal | no | no | yes | internal error (a bug, never a verdict) |
+| 2 | usage | yes | yes | yes | usage error: unknown command, bad option or parameter |
+| 3 | io | yes | yes | yes | I/O error: file or folder missing or unreadable, store not openable |
+| 4 | parse | yes | yes | yes | parse error: request or input document is not valid |
+| 5 | validation | yes | yes | yes | validation error: content fails a workspace or plan check |
+| 6 | export | yes | yes | yes | export or generation produced no usable output |
+| 7 | refused | no | yes | yes | refused: stale, locked, in use, read-only, existing target or no persistent store |
+| 8 | consent_required | no | no | yes | consent required before a provider may be contacted |
+| 9 | budget | no | no | yes | budget limit reached; nothing further was sent |
+| 10 | provider_failure | no | no | yes | provider failure without fallback (no silent switch, no automatic resend) |
+
+A new number (11 or above) needs an amendment of this table; a registered command that declares a code outside it
+fails the registration check.
+
+### Error codes
+
+Studio error codes and their exit codes (`.*` is a family). Workspace codes (`ws.*`) keep the exit codes
+`midigenesis_ws` always gave them (see [the workspace command line guide](#reference-song-workspace-command-line)).
+
+| Error code | Exit |
+|---|---|
+| studio.internal | 1 |
+| studio.registry.* | 1 |
+| studio.usage.* | 2 |
+| studio.io.* | 3 |
+| studio.parse.* | 4 |
+| studio.validation.* | 5 |
+| studio.toolsafety.* | 5 |
+| studio.export.* | 6 |
+| studio.output.exists | 7 |
+| studio.output.inside_project | 7 |
+| studio.host.no_persistent_store | 7 |
+| studio.provider.unavailable_in_cli | 7 |
+| studio.consent.* | 8 |
+| studio.budget.* | 9 |
+| studio.provider.* | 10 |
+
+### Examples
+
+```text
+midigenesis_studio_core studio info --input song.mgl --json --clock 2026-01-01T00:00:00Z --seed 7
+midigenesis_studio_core studio snapshot --input song.mgl --out song.mid --json
+midigenesis_ws create MySong --title "My song"
+midigenesis_ws studio do branch.create --project MySong --params "{\"name\":\"try\",\"kind\":\"draft\",\"from\":\"main\"}" --dry-run --json
+```
+
+The Qt runtime is deployed next to `midigenesis_ws` and `midigenesis_ws_mcp` by the build, so they start without the
+Qt bin folder on PATH.
+
+## Reference: Song workspace command line
+
+MG-332. A separate program from the legacy `midigenesis` command line, which stays unchanged and Qt-free (it keeps
+reading and writing `.mgproj`, MIDI and JSON files). `midigenesis_ws` opens song workspace directories through the
+same workspace service, project lock and command format as the studio. It makes no network connections.
+
+How a workspace is stored (folder, schema by migration, versions, recovery, backups, portable archive, upgrades)
+and the restore procedure are in the [workspace format guide](../architecture/README.md#reference-song-workspace-format).
+
+### Commands
+
+| Command | What it does | Changes the workspace? |
+|---|---|---|
+| `midigenesis_ws create DIR --title TEXT` | New workspace in a missing or empty directory | creates it |
+| `midigenesis_ws info DIR` | Identity, title, schema, branches and heads, newest version, whether another session is editing | no |
+| `midigenesis_ws history DIR [--branch B] [--limit N]` | Versions of a branch, newest first (N 1..1000, default 20) | no |
+| `midigenesis_ws validate DIR` | Database integrity, foreign keys, stored-object hashes, every version decodes | no |
+| `midigenesis_ws export DIR --out FILE [--branch B \| --revision R] [--format mid\|mgproj\|json] [--overwrite]` | Writes a copy of one version; a .mid copy prints its export report (rewrites, approximated keys) on stderr and in `--json` as `export_report` (MG-830) | no |
+| `midigenesis_ws export DIR --out FILE.mgarchive [--format archive] [--overwrite]` | Writes the whole song, every version, into one checked archive file; stored AI transcripts and AI drafts that were refused or not accepted are left out | no |
+| `midigenesis_ws backup DIR [--label TEXT] [--into FOLDER]` | Makes a checked copy of the whole song in `DIR/backups`, or in FOLDER; stored AI transcripts are left out | no |
+| `midigenesis_ws restore BACKUP_FOLDER\|FILE.mgarchive --into NEWDIR` | Makes a new song folder from a backup or an archive | creates a new one |
+| `midigenesis_ws command DIR --request FILE\|-` | Runs one `mg.workspace.command/1` request as you (the person) | only for write commands |
+| `midigenesis_ws compose DIR [--brief TEXT\|BRIEF.json] [--preset ID] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--title TEXT] [--rounds 0..3]` | Composes a full song offline with critique/revision rounds as draft proposals ([below](#composing-a-song-with-revision-rounds)) | draft branches only; main unchanged |
+| `midigenesis_ws merge DIR --from SOURCE --into BRANCH [--base TOKEN --apply]` | Merges a branch, revision or named version into the branch you name, like the studio's Merge from branch ([below](#merging-and-promoting-from-the-command-line)) | only with `--apply` |
+| `midigenesis_ws promote DIR --candidate REV --hash HASH --into BRANCH [--base TOKEN --apply]` | Promotes an assistant's candidate into the branch you name, like the studio's Promote candidate | only with `--apply` |
+| `midigenesis_ws reimport DIR FILE.mid [--branch NAME\|ID]` | Brings a MIDI file that was changed in another program back as the next version of this song, with the author `import` and the file's name and SHA-256; the version before it stays ([details](#from-the-daw-back-into-the-song)) | yes, one new version |
+
+Add `--json` to `create`, `info`, `history`, `validate`, `export`, `compose`, `merge`, `promote` and `reimport` for one
+machine-readable document.
+
+### Safety rules
+
+- Reading never takes the project lock: `info`, `history`, `validate`, `export` and read requests open the database
+  read-only, so they work while the studio has the song open. SQLite may create the `-wal`/`-shm` companion files
+  next to the database when they are missing (SQLite write-ahead log (WAL) documentation, section 5); the database file and the lock
+  file are not changed.
+- Writing needs the project lock. When the studio or another session holds it, write commands stop with exit code 7,
+  name the holder (application, version, start time) and write nothing. Close the song there and run again.
+- Requests act as the person whatever fields they contain (an `actor` field is ignored). A request prepared against an
+  older version is refused as stale; locked notes and tracks stay protected.
+- A command line never clears a lock by itself: a `command` request whose change (or restore) removes a track, chord,
+  note, section or region lock is refused with `ws.service.lock_override_required` (exit 7) and nothing is stored,
+  unless you add `--allow-lock-override`. The version written with the override records who drove the command
+  line in its history: `user:lock-override` (a person at a terminal), `script:lock-override` (no terminal) or
+  `agent-session:lock-override` (an agent's shell: `MIDIGENESIS_AGENT_SESSION`, `CLAUDECODE` or `CODEX_SANDBOX` set). A change of kind `lock_change` may change locks only; one that also edits the
+  material it unlocks is refused with `ws.service.lock_change_content` (exit 7): unlock first, then edit.
+- Exports are copies, never a second master: they are written to a temporary file and renamed into place, are never
+  written inside the workspace directory and never replace an existing file unless you pass `--overwrite`.
+- `validate` never repairs. When it finds problems, keep the workspace as it is and export an intact version
+  (`export DIR --revision ID --out FILE`), or recover into a new folder: `restore BACKUP_FOLDER --into NEWDIR` (backups
+  are in the workspace's `backups` folder) or `restore FILE.mgarchive --into NEWDIR`; in the studio File > Restore Backup
+  as New Workspace or File > Import Portable Archive as New Workspace.
+- `backup` and `export` to an archive need the song for themselves: while the studio has it open they are refused (exit 7).
+  `restore` checks the source completely, never opens the original song and never writes into a folder that exists or
+  lies inside the folder of a song. The new
+  folder keeps the song's identity, so the library lists the two as copies of one song.
+
+### Importing legacy songs (MG-333)
+
+```text
+midigenesis_ws import [SOURCE] --into DIR [--journal FILE] [--format mgproj|midi|mgl|songtext] [--title TEXT] [--seed N] [--json]
+```
+
+- SOURCE is a v1 `.mgproj` project, a `.mid`/`.midi` file, an MGL plan (`.mgl` text or `.json`) or a song text (`.txt`,
+  the line format of the 26-track songs, MG-3545). The format comes from the extension unless `--format` is given.
+- `--journal` adds the old studio's recovery journal (`recovery.mgj`): its last complete snapshot becomes the draft
+  branch `recovered-journal` next to the imported project (compare and decide; nothing is merged). A journal alone
+  becomes the main version.
+- DIR must be new or empty. Every source is read and checked first; if anything fails, whatever the import created is
+  removed. Source files are never changed.
+- The imported version holds exactly the score the legacy reader produces (same content hash), keeps locks, and
+  records the format, the file name (not the folder) and the SHA-256 of the source. A canonical v1 project exported
+  back with `export` is byte-identical to the original.
+
+What is not imported (listed in the report under "not imported"):
+
+| Format | Not imported |
+|---|---|
+| `.mgproj` v1 | any field the score model does not read, by JSON Pointer path (for example `/tracks/0/colour`) |
+| MIDI | SysEx messages, unsupported meta events, note-offs without a note-on, markers and keys that cannot be used (MG-830: markers become sections and key signatures of any track become the key or key changes; the rest is listed as `import.marker_unused`, `import.key_conflict`, `import.key_unsupported`, `import.key_text_ignored`); dangling note-ons are closed at the track end; importer warnings are listed |
+| MGL | nothing (the plan is kept attached); compile warnings are listed |
+| Song text | every line that cannot be read, with its number and the reason; at most 200 are listed, then their count. Remarks, for example about a pattern that is never used, are listed as warnings |
+| Journal | earlier snapshots and a torn tail |
+| All | v1 undo history (never saved), journal timestamps, folder paths |
+
+### Song library (MG-334)
+
+```text
+midigenesis_ws library rebuild --index FILE --root DIR [--root DIR]... [--depth N] [--json]
+midigenesis_ws library list    --index FILE [--recent N] [--json]
+midigenesis_ws library resolve ID --index FILE --root DIR [--root DIR]... [--json]
+midigenesis_ws library opened  DIR --index FILE [--json]
+midigenesis_ws library forget  ID --index FILE [--json]
+```
+
+- The library is only an index: one entry per workspace identity with title, location, version and branch counts,
+  last change, last opening and an "interrupted" mark. It can be deleted and rebuilt at any time; songs live in their
+  workspaces and are never changed by the library (scans open workspaces read-only and never take the project lock).
+- `rebuild` scans the folders (depth 1..8, default 4; links and junctions are not followed). It keeps last-opened
+  times from a readable previous library file, replaces an unreadable one, lists damaged workspaces as unreadable, and
+  keeps songs it no longer finds as "missing" until you `forget` them.
+- `resolve` finds a song by identity: at its remembered location if that still holds it (other copies are listed,
+  never chosen); otherwise at its single new location (the library is updated); with several copies and no
+  remembered location it reports "ambiguous" and lets you choose; a different song now living at the remembered
+  location is never returned.
+- "Interrupted" means the last session ended without closing the workspace, or the composer session has tasks not
+  finished or proposals waiting for a decision. Nothing is resumed or sent automatically.
+- `library rebuild` never loses a damaged library file: it copies it to `FILE.damaged-DATE-TIME` beside it, prints that
+  name, and only then writes the new file. When the copy fails, nothing is changed (exit 3). "Last opened" times and
+  songs outside the given folders may be in the kept copy only.
+- The library file holds identities, titles, counts, times and the locations under the folders you chose to index;
+  no song content and no credentials.
+
+### Workspace health (MG-335)
+
+```text
+midigenesis_ws health DIR [--min-free-mb N] [--json]
+```
+
+- Reports whether the stored data is intact (integrity, foreign keys, stored-object hashes), the last saved version
+  (number, time, author, branch), the free space available to you versus the safety margin (default 64 MiB), whether
+  the workspace is read-only and why (open in another session, opened read-only, file not writable), and whether new
+  changes can be saved. Every problem comes with what is safe and what to do. The check never writes and never takes
+  the project lock.
+- Exit 0 when saving is allowed, 5 when the data is damaged or could not be checked, 7 when saving is refused for
+  space or read-only reasons.
+- Every write of `midigenesis_ws` (`command` write requests, `import`) is guarded: the integrity check runs when the
+  workspace is opened for writing, the free space is checked before each write, and a save that failed with disk
+  full, an I/O, permission or corruption error stops further saves until the workspace is checked again. A refused
+  or failed save never changes the versions already saved. `--min-free-mb N` sets the margin for these commands.
+  Each `midigenesis_ws` run checks the workspace again when it opens it, so after fixing the cause you simply run the
+  command again.
+- Disk-full behaviour is tested by simulation (a margin above the drive's free space, and an injected store failure),
+  not by filling a real drive.
+
+### Albums (MG-629)
+
+A workspace can hold one album: a bible (album motifs as MGL THEME bodies, a harmonic signature, an instrument
+palette, a tempo band and a key set) and an ordered track list. Each produced track is a branch of the workspace named
+`album-<track id>`. The album format is `mg.album/1`; [tests/fixtures/album/album.json](../../tests/fixtures/album/album.json)
+is a 4-track example.
+
+| Command | What it does | Changes the workspace? |
+|---|---|---|
+| `midigenesis_ws album show DIR` | The album, its revision token and its tracks | no |
+| `midigenesis_ws album set DIR --file ALBUM.json [--base TOKEN] [--reason TEXT]` | Saves the whole album as a new revision (`--base` is required once an album exists) | yes |
+| `midigenesis_ws album add-track DIR --mgl FILE --id ID --base TOKEN [--title T] [--slot S] [--seed N]` | Compiles the plan into the new branch `album-ID` and adds or completes the track; key, tempo and energy come from the plan | yes |
+| `midigenesis_ws album sequence DIR [--apply --base TOKEN]` | Orders the tracks by the arc template; a preview unless `--apply` | only with `--apply` |
+| `midigenesis_ws album check DIR` | Arc report: readings per track and every template rule with the numbers that decided it | no |
+| `midigenesis_ws album metrics DIR` | Album motif recurrence across tracks and the energy, tempo and density curves (guards and descriptors, not quality scores) | no |
+| `midigenesis_ws album history DIR` | Every album revision, oldest first | no |
+| `midigenesis_ws album export DIR --out FOLDER [--overwrite]` | Writes `NN-title.mid` and `NN-title.mgl` per track plus `manifest.json` | no |
+
+- **Arc template `classic-v1`**: the opener has the most energy (within the margin), energy alternates between
+  neighbours, the tempo peaks inside the album (not first or last), the closer is calmer than the opener and not
+  weaker than the weakest inner track by more than the margin, and neighbours do not share key, tempo and form. Tempo
+  outside the band and keys outside the key set are reported as album findings. Key flow (distance on the circle of
+  fifths) only breaks ties.
+- **Energy** of a produced track is the mean of its bar-weighted plan ENERGY (sections without ENERGY count 0.5),
+  notes per second divided by 32 (at most 1) and mean velocity divided by 127. A planned track without music uses its
+  planned energy. The margin (default 0.05) lets a fast middle track be slightly denser than the opener.
+- These readings are guards, not judgements of quality; only listening can judge the album.
+- Every change names the revision it was prepared against and is refused as stale (exit 7) when the album changed in
+  between. Album changes are the person's: assistants may read the album but cannot change it. A track's song
+  version and the album revision that names it are saved together.
+- Export writes only to the folder you name, never inside the workspace, never over an existing folder without
+  `--overwrite`, and through a temporary folder so the target never holds a partial album.
+
+### Composing a song with revision rounds
+
+`midigenesis_ws compose DIR` runs the full-song workflow and its critique/revision loop offline, with the built-in
+engines only: no provider is contacted and nothing is spent. It composes in durable stages (plan skeleton, foundation:
+piano and lead tracks, rhythm section: bass and drums, orchestration: every other track), each stage in 8-bar windows on its own
+draft branch, then runs `--rounds` critique/revision rounds (0..3, default 1). Each round measures the draft with the
+critic's findings (metric values far from the song's own typical value, with their bars) and tries seeded
+regenerations of those regions; a round is kept only when the finding load (the sum of the findings' deviations) falls
+without adding findings, and every kept round is stored as a candidate on its own draft branch. The revision is
+deterministic seeded regeneration (generate and test), not a hand-written note repair.
+
+Without song options it composes the reference study (five minutes, seven tracks, D minor, 128 BPM). `--preset`,
+`--seed`, `--tempo`, `--key`, `--form` (a template id or `label:bars,...`) and `--title` choose another song. `--brief`
+describes one in words (or names an `mg.composer.brief/1` file): genre, tempo, key, metre and length are read from it, and
+the options above win over it. What to expect:
+
+- A brief without a metre takes the metre of its genre, so a jig runs in 6/8.
+- With `--preset` the preset replaces the genre only: tempo, key, metre, length and the instruments named in the text still
+  count. What the text does not say is left to the preset, its form included.
+- `--tempo` together with a stated length changes the number of bars, so that the song keeps the length.
+- The composer works from 40 to 200 BPM. A brief that asks for more or less gets a song at the limit and a line that says
+  so ("the brief asks for 220 BPM, the composer's limit is 200; ..."); `--tempo` outside these limits is refused.
+
+Without `--title` the song is named after the brief, else after its preset. `compose`
+needs an existing workspace: create it first (on a folder without a workspace it stops with `ws.service.no_workspace` and
+leaves `workspace.sqlite` and `workspace.lock` behind; delete that folder and run `create`).
+
+```
+midigenesis_ws create out/song1 --title "Song 1"
+midigenesis_ws compose out/song1 --preset pop --form intro:4,verse:8,chorus:8,outro:4 --seed 7 --rounds 2
+```
+
+The output (or `report` with `--json`, schema `mg.fullsong.report/1`) lists the stages with their draft branches, the
+critique stop reason, the size of the song and `provider_calls` 0; `proposal.branch` names the newest kept revision
+(the composed draft when no round was kept). The main branch is never written: listen with
+`midigenesis_ws export DIR --branch BRANCH --out song.mid` and approve the proposal in the studio to make it main.
+Like other write commands, `compose` needs the project lock (exit 7 when the studio holds it). Unknown options,
+`--rounds` outside 0..3, an unknown preset or a malformed key exit 2 with nothing written.
+
+### Merging and promoting from the command line
+
+`merge` and `promote` run the studio's merge and candidate promotion as your explicit action, so scripts and experiment
+runners can merge draft work without the studio. The target branch is always named with `--into`; nothing is ever
+merged or promoted on its own.
+
+```
+midigenesis_ws merge out/song1 --from idea --into main --json                            # preview: writes nothing
+midigenesis_ws merge out/song1 --from idea --into main --base TOKEN --apply --json       # one merge version on main
+midigenesis_ws promote out/song1 --candidate REV --hash HASH --into main --base TOKEN --apply
+```
+
+Without `--apply` the command opens the workspace read-only and reports (schema `mg.ws.merge/1`) the target branch and
+its token, the incoming version, the common ancestor, the changes it would take and the conflicts (kind, identity and
+reason: `both_changed`, `delete_modify`, `add_add`, `locked`, `plan_not_merged`, `missing_track`); it exits 0 even when it
+lists conflicts. `--apply` needs `--base TOKEN`, the target token from the preview: the merge is stored as you against
+that version, so if the target changed since you reviewed it the command is refused (`ws.service.stale`, exit 7). Any
+conflict refuses the apply (`ws.merge.conflicts`, exit 7); a change to a locked region refuses the merge
+(`ws.merge.locked`, exit 7); resolve conflicts in the studio. `promote` checks that `--candidate` is an assistant's version
+whose content hash is `--hash` (`ws.promote.hash` / `ws.promote.candidate`, exit 7). Already merged sources exit 7
+(`ws.merge.nothing`), unknown sources exit 2 (`ws.merge.unknown`). Like other write commands `--apply` takes the
+project lock (exit 7 while the studio holds it). Refusals write nothing. The stored version (kind merge, the incoming
+or candidate version as second parent, a merge or promote decision) is the one the studio would store.
+
+### Exit codes
+
+0 ok, 2 usage or unknown branch/version, 3 I/O (missing directory, not a workspace, cannot open or write),
+4 malformed or oversized request (over 1 MiB), 5 validation problems, 6 export failure, 7 refused (in use, stale,
+locked, read-only, busy, no change, existing target, target inside the workspace, create on a non-empty directory).
+
+Every command accepts only the options in its usage line. An unknown or misspelled option (`--brach`) and an option
+that needs a value but has none (`--title` at the end, or followed by another option) stop with exit 2 before anything
+is opened or written; the message names the option and, for a near match, the one you probably meant
+(`unknown option --brach for export (did you mean --branch?)`). The legacy `midigenesis` command line follows the same rule,
+and so do the `studio` commands: an option they do not know is an error and is never ignored.
+
+The `studio` command family (`midigenesis_ws studio ...`, MG-662) uses the same numbers and adds 1 (internal error),
+8 (consent required), 9 (budget) and 10 (provider failure); one table for all command lines is in
+[the studio command line guide](#reference-studio-command-line-studio-command-family-mgstudiocli1).
+
+### Assistant access (`midigenesis_ws_mcp`)
+
+`midigenesis_ws_mcp --workspace DIR [--grant-propose]` is a local stdio MCP server bound to one workspace. It offers
+the song tools from MG-331 (`song.info`, `song.read`, `song.history`, and `song.propose` only with
+`--grant-propose`) and `song.export`. With `--grant-propose` it also offers `song.compose_draft`, the assistant's form
+of `compose`: the same offline workflow and revision rounds, stored as draft candidates by the assistant, returning
+the proposal branch and hash (`provider_calls` is always 0). Without the grant it opens the workspace read-only and takes no lock; with it, it takes the lock
+(exit 7 when held). There is no tool that approves or changes locks: you approve proposals in the studio. Only when
+you start the host with `--grant-merge BRANCH` does it also open as the writer and offer `song.merge` and
+`song.promote`, the MCP form of `merge` and `promote` (preview by default, `apply` with `base_revision`), which merge
+only into the branch you named (`mcp.song.merge_target` otherwise) and store the version as yours. The legacy `midigenesis_mcp` server is unchanged.
+
+## Reference: Provider state from the command line
+
+The studio command family can set and show the provider state of a song: which provider a command uses, whether
+consent is recorded and how much budget is left. It is offline by default. From the command line it can call only
+two providers, and both run in the same process: a scripted mock and the replay of a recorded session. Nothing
+connects to a network. Claude and local models are not available here. Selecting them exits 7 with
+`studio.provider.unavailable_in_cli`.
+
+Exit codes follow the one studio table ([README](#exit-codes)): 8 means consent is required, 9 means the
+budget refused the request and 10 means the provider failed. A command never falls back to another provider, never
+switches provider and never resends a request.
+
+### Selecting a provider
+
+Each command names its provider with `--provider`. The choice is never stored, so a later command cannot pick it up
+by accident.
+
+| `--provider` | Class | Labels |
+|---|---|---|
+| (none) or `offline` | `offline` (default) | no provider is built or contacted; needs no consent and no budget |
+| `mock:<file>` | `mock` | `is_mock` true, `live` false, `cost_usd` 0 |
+| `replay:<file>` | `replay` | `is_mock` true, `live` false, `cost_usd` 0 |
+| `local:...`, `claude:...`, `cloud:...` | - | refused, exit 7 |
+
+The mock script file looks like this:
+
+```json
+{"format": "mg.mock_script", "version": 1, "name": "my-mock",
+ "replies": {"format": "mg.authored_replies", "version": 1, "replies": [{"text": "{\"answer\": \"ok\"}"}]},
+ "faults": {"format": "mg.fault_schedule", "version": 1, "id": "t1", "faults": [{"call": 1, "fault": "timeout"}]}}
+```
+
+`faults` is optional. It uses the fault schedule of the fault-injection mock: `refusal`, `malformed_output`,
+`truncated_stream`, `timeout`, `rate_limited`, `server_error`, `uncertain_delivery`, `latency` and `usage`.
+
+A replay file is a session audit with a transcript: raw JSON or an `MGAUDIT1 plain` file. An encrypted audit exits
+3. A request that differs from the recorded one exits 10 with `studio.provider.replay_diverged`.
+
+- `studio provider list` lists the classes. `studio provider show <class>` describes one of them.
+- `studio provider select --provider SPEC` checks a selection and describes it: class, labels, file SHA-256, whether
+  consent is recorded and how many replies or records the file holds. It stores nothing.
+
+### Consent
+
+```text
+studio consent record --project DIR --scope mock --i-agree
+studio consent show --project DIR
+```
+
+Consent is recorded only with `--i-agree`. Without the flag the command exits 2 and records nothing. The scopes are
+`mock` and `replay`. Both mock and replay need recorded consent before they are called. This is stricter than the
+studio's own rule, so scripts go through the same gate a real provider would.
+
+Since MG-896 the studio CLI and the studio window share one consent store: a per-user file
+`consent-store.json` (schema `mg.consent.store/1`). The CLI and a window started without its own settings file use
+`MIDIGENESIS_CONSENT_STORE` when it is set, else `%APPDATA%\MidiGenesis\consent-store.json`; a window started with an
+explicit settings file uses `consent-store.json` beside it. A CLI grant holds the scope, the actor `cli` and the time,
+and is bound to the song: to its project id and to a random consent anchor that the first grant writes into the song.
+A grant for one song never covers another song, even one with the same project id minted again by a pinned run. The
+song keeps only the anchor, never the consent itself, so a copied or archived song carries no consent. `consent show`
+also lists the window's persistent provider grants (`provider_grants`); its session grants are never stored. Nothing
+in the store is a credential, a key or prompt text.
+
+A damaged store gives no consent (exit 8, `studio.consent.store_damaged`) and is not overwritten. A store that another
+program is writing for more than 5 seconds gives `studio.consent.store_busy` (exit 8); nothing is written.
+
+Consent recorded by an older build moves into the store once: a version 1 row in the song is imported by the first
+command that may write the song (a read-only open or a dry run imports nothing and reports no consent), and the old row
+stays. The window imports its old settings keys when it starts. An import marker keeps a grant revoked in the window
+from coming back; revoking in the window also removes the old settings key.
+
+### Budget
+
+```text
+studio budget set --project DIR --session studio --max-requests 10 [--max-input-tokens N] [--max-output-tokens N] [--max-cost-usd X]
+studio budget check --project DIR --prompt TEXT
+studio budget show --project DIR
+```
+
+Each provider call first reserves its worst case against the budget session (`--session`, default `studio`): the
+estimated input tokens, the maximum output tokens and a cost of 0 USD. If no session exists the command exits 9 with
+`studio.budget.no_session`. If the reservation would pass a limit it exits 9 with `studio.budget.exhausted`. In both
+cases nothing is sent. `budget check` gives its verdict (`admitted`, `refused` or `no_session`) with exit 0 and
+reserves nothing. `budget set` on a session that already exists exits 7, and the old limits stay.
+
+### Sending
+
+```text
+studio provider send --project DIR --provider mock:ok.mock.json --prompt "..." [--session L] [--model M] [--max-tokens N] [--out run.json]
+```
+
+`provider send` runs these steps in order:
+
+1. It resolves the provider. With offline it stops here: outcome `offline`, nothing sent.
+2. It checks consent (exit 8).
+3. It reserves the budget (exit 9).
+4. It calls the provider exactly once and settles the attempt.
+
+The reply must be a JSON object, otherwise the command exits 10 with `studio.provider.malformed_reply`. Each failure
+exits 10 with `studio.provider.<failure>`, for example `timeout`, `refusal`, `uncertain_delivery`, `rate_limited` or
+`replay_diverged`. The message gives the end state: the attempt state, the delivery (`delivered`, `failed`,
+`uncertain` or `not_sent`) and one provider call, with no other provider tried and nothing resent.
+
+`--out FILE` writes a run manifest (`mg.studio.provider_run` version 1), on success and on failure. It holds labels,
+hashes, codes and counts, and never the prompt or the reply. Its fields are `provider_class`, `provider`, `is_mock`,
+`live`, `cost_usd`, `file_sha256`, `consent_scope`, `budget_session`, `attempt`, `delivery`, `provider_calls`,
+`resent`, `switched`, `fallback`, `request_hash`, `response_hash`, `redaction_altered`, `outcome`, `error_code` and
+`exit`. `--dry-run` runs every check and then sends, reserves and writes nothing (outcome `would_send`).
+
+Later commands that call a provider use the same steps and declare the side effect `provider` in the command catalog.
+The census test `cli.r6_studio_provider_state_census` runs every such command, starting from its first catalog
+example, through all the provider states. It watches each process from outside: `mg_repo_check offline-probe watch`
+reads the operating system's connection tables by owning process id, the same data `Get-NetTCPConnection
+-OwningProcess` shows, without administrator rights. The test checks that no process opens a non-loopback connection.

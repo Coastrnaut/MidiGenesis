@@ -3,6 +3,7 @@
 
 #include <QCheckBox>
 #include <QComboBox>
+#include <QCoreApplication>
 #include <QDoubleSpinBox>
 #include <QElapsedTimer>
 #include <QFileDialog>
@@ -23,13 +24,17 @@
 #include <QTableView>
 #include <QTextBrowser>
 #include <QVBoxLayout>
+#include <algorithm>
 #include <climits>
 #include <cmath>
 #include <memory>
+#include <utility>
 
 #include "editors.h"
 #include "midigenesis/analysis/calibration.h"
+#include "midigenesis/generators/song.h"
 #include "midigenesis/midi/smf.h"
+#include "midigenesis/theory/theory.h"
 
 namespace mg::gui {
 
@@ -91,6 +96,7 @@ GeneratorBrowserPanel::GeneratorBrowserPanel(StudioDocument* doc, const QString&
     : QWidget(parent), doc_(doc), settingsFile_(settingsFile) {
     setObjectName("generatorBrowser");
     setAccessibleName(tr("Generator browser"));
+    previewWorker_.setMaxThreadCount(1);  // MG-1544: previews are computed one after another
     const auto& reg = gen::GeneratorRegistry::builtin();
 
     // Filters.
@@ -185,6 +191,7 @@ GeneratorBrowserPanel::GeneratorBrowserPanel(StudioDocument* doc, const QString&
         return b;
     };
     previewBtn_ = button(tr("Preview (Alt+P)"), "generatorPreview", tr("Preview strategy without changing the document"));
+    stopBtn_ = button(tr("Stop"), "generatorStop", tr("Stop the running preview; its result is discarded"));
     keepA_ = button(tr("Keep as A (Alt+K)"), "generatorKeepA", tr("Keep preview as candidate A"));
     keepB_ = button(tr("Keep as B (Alt+B)"), "generatorKeepB", tr("Keep preview as candidate B"));
     applyBtn_ = button(tr("Apply (Alt+A)"), "generatorApply", tr("Apply preview to the target track (undoable)"));
@@ -215,7 +222,7 @@ GeneratorBrowserPanel::GeneratorBrowserPanel(StudioDocument* doc, const QString&
         b->setAccessibleDescription(tr("Shortcut %1").arg(k.toString(QKeySequence::NativeText)));
     }
     auto* actions = new QHBoxLayout;
-    for (auto* b : {previewBtn_, keepA_, keepB_, applyBtn_, exportBtn_, resetBtn_}) actions->addWidget(b);
+    for (auto* b : {previewBtn_, stopBtn_, keepA_, keepB_, applyBtn_, exportBtn_, resetBtn_}) actions->addWidget(b);
 
     diff_ = new CandidateDiffModel(this);
     compare_ = makeTable(diff_, "generatorCompare", tr("Candidate A/B metric comparison"), this);
@@ -223,6 +230,12 @@ GeneratorBrowserPanel::GeneratorBrowserPanel(StudioDocument* doc, const QString&
     status_->setObjectName("generatorStatus");
     status_->setAccessibleName(tr("Generator status"));
     status_->setWordWrap(true);
+    guardNote_ = new QLabel(this);
+    guardNote_->setObjectName("generatorGuardNote");
+    guardNote_->setWordWrap(true);
+    guardNote_->setTextFormat(Qt::PlainText);
+    guardNote_->setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
+    guardNote_->hide();
 
     auto* scroll = new QScrollArea(this);
     scroll->setWidgetResizable(true);
@@ -245,6 +258,7 @@ GeneratorBrowserPanel::GeneratorBrowserPanel(StudioDocument* doc, const QString&
     layout->addLayout(filters);
     layout->addWidget(split, 1);
     layout->addWidget(status_);
+    layout->addWidget(guardNote_);
 
     // Keyboard order: filters, table, parameters, run controls, actions, comparison.
     setTabOrder(search_, category_);
@@ -270,7 +284,8 @@ GeneratorBrowserPanel::GeneratorBrowserPanel(StudioDocument* doc, const QString&
     connect(seed_, &QSpinBox::valueChanged, this, [this](int v) {
         if (!selected_.isEmpty() && pin_->isChecked()) { pins_[selected_.toStdString()] = static_cast<std::uint64_t>(v); savePins(); }
     });
-    connect(previewBtn_, &QPushButton::clicked, this, [this] { previewNow(); });
+    connect(previewBtn_, &QPushButton::clicked, this, [this] { startPreview(); });
+    connect(stopBtn_, &QPushButton::clicked, this, &GeneratorBrowserPanel::stopPreview);
     connect(keepA_, &QPushButton::clicked, this, [this] { keepCandidate(0); });
     connect(keepB_, &QPushButton::clicked, this, [this] { keepCandidate(1); });
     connect(applyBtn_, &QPushButton::clicked, this, [this] { applyNow(); });
@@ -293,6 +308,12 @@ GeneratorBrowserPanel::GeneratorBrowserPanel(StudioDocument* doc, const QString&
     }
 
     updateActions();
+}
+
+GeneratorBrowserPanel::~GeneratorBrowserPanel() {
+    ++previewNumber_;
+    previewWorker_.clear();
+    previewWorker_.waitForDone();  // the worker uses this panel until it has handed over its result
 }
 
 QString GeneratorBrowserPanel::statusText() const { return status_->text(); }
@@ -333,8 +354,10 @@ bool GeneratorBrowserPanel::selectStrategy(const QString& id) {
 }
 
 void GeneratorBrowserPanel::showStrategy(const QString& id) {
+    if (selected_ != id) guardNote_->hide();  // MG-1544: the note was about the preview of another strategy
     selected_ = id;
     preview_.reset();
+    if (giveUpPreview()) setStatus(tr("Preview discarded."));
     auto info = gen::GeneratorRegistry::builtin().info(id.toStdString());
     if (id.isEmpty() || !info) {
         details_->clear();
@@ -377,7 +400,8 @@ void GeneratorBrowserPanel::rebuildParams(const gen::StrategyInfo& s) {
         box->setObjectName(qs("generatorParam_" + p.name));
         box->setAccessibleName(tr("Parameter %1").arg(qs(p.name)));
         box->setToolTip(qs(p.description));
-        const bool integral = p.min == std::floor(p.min) && p.max == std::floor(p.max) && p.def == std::floor(p.def);
+        // An opt-in parameter states whether it is whole-numbered (MG-621); the others are judged by their bounds (MG-1263).
+        const bool integral = p.optIn ? p.integer : p.min == std::floor(p.min) && p.max == std::floor(p.max) && p.def == std::floor(p.def);
         box->setDecimals(integral ? 0 : 3);
         box->setSingleStep(integral ? 1.0 : (p.max - p.min) / 20.0);
         box->setRange(p.min, p.max);
@@ -426,14 +450,85 @@ gen::PreviewRequest GeneratorBrowserPanel::currentRequest() const {
     return r;
 }
 
-bool GeneratorBrowserPanel::previewNow() {
+bool GeneratorBrowserPanel::giveUpPreview() {
+    ++previewNumber_;
+    previewWorker_.clear();  // what has not begun is never computed
+    return std::exchange(previewRunning_, false);
+}
+
+bool GeneratorBrowserPanel::startPreview() {
+    giveUpPreview();
     preview_.reset();
+    guardNote_->hide();
     if (selected_.isEmpty()) { setStatus(tr("Select a strategy first.")); updateActions(); return false; }
-    auto p = gen::previewStrategy(currentRequest(), gen::contextFromComposition(doc_->comp()));
+    const std::uint64_t number = previewNumber_;
+    previewRunning_ = true;
+    setStatus(tr("Previewing %1...").arg(selected_));
+    updateActions();
+    const gen::PreviewRequest wanted = currentRequest();
+    previewWorker_.start([this, number, run = previewFunction_, request = wanted, context = gen::contextFromComposition(doc_->comp(), wanted.startBar)] {
+        if (number != previewNumber_) return;
+        auto result = run ? run(request, context) : gen::previewStrategy(request, context);
+        QString note = result ? guardNote(result.value(), context) : QString();
+        QMetaObject::invokeMethod(this, [this, number, result = std::move(result), note = std::move(note)] { showPreviewResult(number, result, note); }, Qt::QueuedConnection);
+    });
+    return true;
+}
+
+void GeneratorBrowserPanel::stopPreview() {
+    if (giveUpPreview()) setStatus(tr("Preview discarded."));
+    updateActions();
+}
+
+bool GeneratorBrowserPanel::previewNow() {
+    if (!startPreview()) return false;
+    previewWorker_.waitForDone();
+    QCoreApplication::sendPostedEvents(this, QEvent::MetaCall);  // the result that the worker handed over
+    return preview_.has_value();
+}
+
+QString GeneratorBrowserPanel::guardNoteText() const { return guardNote_->isHidden() ? QString() : guardNote_->text(); }
+
+QString GeneratorBrowserPanel::guardNote(const gen::StrategyPreview& p, const gen::Context& context) {
+    // The same lines the guard looks at in a generated song: pad and bass, unless the engine holds its note on purpose.
+    const std::string& id = p.request.strategy;
+    if ((p.role != TrackRole::Pad && p.role != TrackRole::Bass) || id.find("pedal") != std::string::npos || id.find("drone") != std::string::npos) return {};
+    const auto findings = gen::padBassFindings(p.notes, context.timeMap, p.request.startBar, p.request.bars);
+    if (findings.empty()) return {};
+    QStringList why;
+    for (const auto& f : findings) {
+        const QString pitch = qs(theory::midiPitchName(f.pitch));
+        why << (f.code == "pad_bass.long_run" ? tr("from bar %1 it stays on %2 for more than 4 bars") : tr("the 8 bars from bar %1 have only %2")).arg(f.bar + 1).arg(pitch);
+    }
+    const gen::RoleLane lane = gen::roleLane(gen::RoleSpec{p.role, id});
+    const std::vector<Note> repaired = gen::guardPadBassLine(p.notes, context, p.request.startBar, p.request.bars, lane.low, lane.high);
+    QStringList changes;
+    for (const Note& n : repaired) {
+        const auto from = std::find_if(p.notes.begin(), p.notes.end(), [&](const Note& o) { return o.start <= n.start && o.end() > n.start && o.pitch == n.pitch; });
+        if (from != p.notes.end()) continue;
+        const auto was = std::find_if(p.notes.begin(), p.notes.end(), [&](const Note& o) { return o.start <= n.start && o.end() > n.start; });
+        if (was == p.notes.end()) continue;
+        changes << tr("bar %1: %2 becomes %3").arg(context.timeMap.tickToBar(n.start).bar + 1).arg(qs(theory::midiPitchName(was->pitch)), qs(theory::midiPitchName(n.pitch)));
+    }
+    const auto shortened = [](QStringList list) {
+        constexpr int kShown = 4;
+        const int more = static_cast<int>(list.size()) - kShown;
+        if (more > 0) list = list.mid(0, kShown) << tr("and %1 more").arg(more);
+        return list.join(QStringLiteral("; "));
+    };
+    QString what = changes.isEmpty() ? tr("no pitch") : shortened(changes);
+    if (repaired.size() > p.notes.size()) what += tr("; long notes split, %1 more notes").arg(repaired.size() - p.notes.size());
+    return tr("Pad and bass guard (off, nothing was changed). Why it would act: %1. What it would change: %2. A held or repeated note can be intended.")
+        .arg(shortened(why), what);
+}
+
+void GeneratorBrowserPanel::showPreviewResult(std::uint64_t number, const Result<gen::StrategyPreview>& p, const QString& guardNote) {
+    if (number != previewNumber_) return;  // given up: never shown
+    previewRunning_ = false;
     if (!p) {
         setStatus(tr("Preview refused: [%1] %2").arg(qs(p.error().code), qs(p.error().message)));
         updateActions();
-        return false;
+        return;
     }
     preview_ = p.value();
     setStatus(tr("Preview of %1 (seed %2): %3 notes, sha256 %4 - the document is unchanged.")
@@ -441,8 +536,9 @@ bool GeneratorBrowserPanel::previewNow() {
                   .arg(static_cast<qulonglong>(preview_->request.seed))
                   .arg(static_cast<qulonglong>(preview_->notes.size()))
                   .arg(qs(preview_->fingerprint)));
+    guardNote_->setText(guardNote);
+    guardNote_->setVisible(!guardNote.isEmpty());
     updateActions();
-    return true;
 }
 
 bool GeneratorBrowserPanel::keepCandidate(int slot) {
@@ -525,6 +621,7 @@ void GeneratorBrowserPanel::savePins() {
 void GeneratorBrowserPanel::updateActions() {
     const bool has = !selected_.isEmpty();
     previewBtn_->setEnabled(has);
+    stopBtn_->setEnabled(previewRunning_);
     resetBtn_->setEnabled(has);
     pin_->setEnabled(has);
     const bool pv = preview_.has_value();
@@ -537,7 +634,7 @@ void GeneratorBrowserPanel::updateActions() {
 bool GeneratorBrowserPanel::eventFilter(QObject* watched, QEvent* event) {
     if (watched == table_ && event->type() == QEvent::KeyPress) {
         const auto* k = static_cast<QKeyEvent*>(event);
-        if (k->key() == Qt::Key_Return || k->key() == Qt::Key_Enter) { previewNow(); return true; }
+        if (k->key() == Qt::Key_Return || k->key() == Qt::Key_Enter) { startPreview(); return true; }
     }
     return QWidget::eventFilter(watched, event);
 }

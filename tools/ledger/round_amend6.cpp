@@ -1,4 +1,4 @@
-// MG-840 (R6-264): port of `ledger.py amend-round6` (cmd_amend_round6, plan_amend6, select_amendment, amend6_records,
+// MG-840: port of `ledger.py amend-round6` (cmd_amend_round6, plan_amend6, select_amendment, amend6_records,
 // build_amend6_manifest, _amend6_manifest_text and round6_amendments with every field) and of `ledger.py validate`'s
 // printed text for the in-process dry runs. Names follow ledger.py so the two can be read side by side.
 #include "round.h"
@@ -63,7 +63,7 @@ struct R6Amend {
     std::vector<std::string> ids;
     long long baseCount = 0;
     std::string manifest, note;
-    bool engineering = false;  // MG-870: header "research": "none" (no R6 ids, no id-map feature entries)
+    bool engineering = false;  // MG-870: header "research": "none" (no research ids, no id-map feature entries)
     Value predEdits;           // followups1205: the header's "predecessor_edits" (absent: null)
     const std::string& first() const { return ids.front(); }
     const std::string& last() const { return ids.back(); }
@@ -303,8 +303,8 @@ std::pair<std::optional<Value>, std::vector<std::string>> planAmend6(const Value
                                                                      const std::optional<std::string>& name,
                                                                      const std::vector<R6Amend>& amendments,
                                                                      const std::string& idMapStr, const Paths& P) {
-    const Value* r6 = pyGet(d, "round6");
-    if (!r6 || !r6->isObject())
+    const Value* block = pyGet(d, "round6");
+    if (!block || !block->isObject())
         return {std::nullopt, {"round6 is not declared; extend the ledger with `extend --round 6` first"}};
     auto nr = newestRound(d);
     if (nr.value_or(0) > 6)
@@ -517,12 +517,14 @@ int amendRound6Core(const Paths& P, const AmendRound6Args& a, std::vector<std::s
         }
         return rc;
     }
+    if (!a.dryRun) holdLedgerLock(P.ledger);  // MG-3434: one lock from the load to the save
     LoadedLedger L = loadLedger(P.ledger);
     const Value& d = L.doc;
     const R6Amend* target = nullptr;
     std::vector<std::string> errs;
-    const Value* r6 = pyGet(d, "round6");
-    if (r6 && r6->isObject() && newestRound(d).value_or(0) <= 6) std::tie(target, errs) = selectAmendment(d, a.amendment, amendments);
+    const Value* block = pyGet(d, "round6");
+    if (block && block->isObject() && newestRound(d).value_or(0) <= 6)
+        std::tie(target, errs) = selectAmendment(d, a.amendment, amendments);
     std::optional<Value> manifest;
     if (errs.empty() && target) {
         auto [manPath, manShown] = manifestPath(*target);

@@ -1,5 +1,5 @@
 #pragma once
-// Shared helpers of the release-tool checks (MG-856, R6-281): qt-attribution, check-package, sbom and distribution.
+// Shared helpers of the release-tool checks (MG-856): qt-attribution, check-package, sbom and distribution.
 // Header-only, portable standard C++20; no process start, no network. Each helper reproduces the Python behaviour the
 // former scripts relied on (fnmatch.fnmatchcase, Windows Path ordering, html.escape/unescape, hashlib, json.dumps
 // with sort_keys, Path.write_text newline translation, str(Path)).

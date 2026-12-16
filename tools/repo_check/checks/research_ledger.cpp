@@ -62,12 +62,21 @@ struct Findings {
     std::vector<std::string> order;   // those ids in file order
 };
 
+bool topLevelTypeIsRight(const std::string& name, const Json& value) {
+    if (name == "features" || name == "history") return value.isArray();
+    if (name == "current" && value.isNull()) return true;
+    return isText(value);
+}
+
 void checkTopLevel(const Json& ledger, Findings& f) {
-    for (const auto& name : kTopLevel)
+    for (const auto& name : kTopLevel) {
         if (!ledger.contains(name)) f.failures.raw("top level: missing field " + name);
-    if (ledger.contains("schema") && ledger["schema"].asString() != kSchema)
+        else if (!topLevelTypeIsRight(name, ledger[name]))
+            f.failures.raw("top level: field " + name + " has the wrong type or is empty");
+    }
+    if (isText(ledger["schema"]) && ledger["schema"].asString() != kSchema)
         f.failures.raw("top level: unknown schema \"" + ledger["schema"].asString() + "\"");
-    if (ledger.contains("features") && ledger["features"].asArray().empty()) f.failures.raw("top level: no items");
+    if (ledger["features"].isArray() && ledger["features"].asArray().empty()) f.failures.raw("top level: no items");
 }
 
 void checkItem(const Json& item, std::size_t position, Findings& f) {
@@ -168,6 +177,12 @@ void selfTestLedger(Cases& cases, const Context&) {
     };
     const std::vector<Planted> planted = {
         {"top-field-missing", "\"scope\": \"s\", ", "", {"top level: missing field scope"}},
+        {"top-field-empty", "\"scope\": \"s\"", "\"scope\": \"\"",
+         {"top level: field scope has the wrong type or is empty"}},
+        {"history-no-list", "\"history\": []", "\"history\": \"none\"",
+         {"top level: field history has the wrong type or is empty"}},
+        {"current-number", "\"current\": null", "\"current\": 7",
+         {"top level: field current has the wrong type or is empty"}},
         {"schema-unknown", "ledger.v1", "ledger.v9", {"top level: unknown schema \"midigenesis.paper.ledger.v9\""}},
         {"item-field-missing", "\"title\": \"One\", \"acceptance\": \"a\"", "\"title\": \"One\"",
          {"RP-001: missing field acceptance"}},

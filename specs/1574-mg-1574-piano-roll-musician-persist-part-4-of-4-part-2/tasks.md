@@ -1,0 +1,40 @@
+# Tasks: Edit all tracks for a moment
+
+**Input**: design documents in this folder. **Tests**: written and compiled, not run in this build phase.
+
+## Phase 1: Setup
+
+None.
+
+## Phase 2: Foundational
+
+None.
+
+## Phase 3: User Story 1 - Fix one note in another track
+
+**Independent test**: the first task of this phase.
+
+- [x] T001 [US1] Write `tests/gui/test_layered_roll_tools.cpp`, `momentaryScope` (FR-001 to FR-004)
+- [x] T002 [US1] Add begin and end to `src/gui/pianoroll_edit.cpp` (FR-001, FR-002, FR-003)
+- [x] T003 [US1] Add the button to `src/gui/roll_resize_bar.cpp` (FR-001)
+
+## Phase 4: Polish
+
+- [x] T004 Describe it in `docs/lab/reference/production/piano-roll-tools.md` and `src/gui/shortcut_help.cpp`
+- [x] T005 Add rows to `tests/test-audit.tsv` and `docs/lab/engineering/gates/core-step-dropped-tests.tsv`
+- [x] T006 Compile the window, the core tests and the window tests without warnings
+- [ ] T007 Run the new tests (left to the final test run)
+
+## Dependencies
+
+The stories follow in order. Within a story the test is written before the code.
+
+## Parallel example
+
+The document can be written beside the code.
+
+## Phase 5: Second pass of checklist, analysis and convergence (2026-12-13)
+
+- [x] T008 [US1] End a clicked moment after a curve in the controller lane as well, in `src/gui/pianoroll_edit.cpp` (FR-001, FR-002)
+- [x] T009 [US1] Add the curve and another song to `momentaryScope` in `tests/gui/test_layered_roll_tools.cpp` (FR-001, FR-002)
+- [x] T010 Compile the window and the window tests

@@ -1,5 +1,5 @@
 // MG-696 (R6-064) cli.r6_studio_song: `midigenesis_ws studio song create|status` (in process through mg::wscli::run, the
-// code of midigenesis_ws) on real SQLite project folders holding the R6-004 songs main-01 and main-08. Checks: a flow
+// code of midigenesis_ws) on real SQLite project folders holding the plan item 004 songs main-01 and main-08. Checks: a flow
 // stopped after every step and resumed with --resume ends equal to a straight run (plan text sha256, generation plan
 // sha256, draft head content hash); without --approve the flow stops at awaiting_approval and status reports no
 // approval; main's head never changes; --dry-run on a project persists nothing; an uncertain plan request (mock fault
@@ -178,7 +178,31 @@ void resumeEqualsStraight(const std::string& nn) {
     EXPECT(mainHead(stepped) == steppedMain, "main unchanged by the stepped run " + nn);
 }
 
+// MG-3538, MG-3546: a plan of many layers through the mock connection, from the request to the song.
+void manyLayers(int layers) {
+    const std::string number = std::to_string(layers);
+    std::string plan = "MGL 1\nCOMPOSITION \"Layers\"\n" + std::string(layers > 16 ? "CHANNELS REPEAT\n" : "") +
+                       "KEY A_MINOR\nTEMPO 96\nMETER 4/4\nSECTION VERSE1 8 BARS { TYPE VERSE; HARMONY main }\nHARMONY main { Am | F | C | G }\n"
+                       "TRACK BASS_MAIN { ENGINE tresillo_bass; ROLE BASS; REGISTER E1..G2 }\nTRACK KIT { ENGINE drums_rock; ROLE DRUMS }\n";
+    for (int i = 2; i < layers; ++i)
+        plan += "TRACK LAYER_" + std::string(1, static_cast<char>('A' + i / 10)) + std::string(1, static_cast<char>('A' + i % 10)) +
+                " { ENGINE contour_flat; ROLE " + (i == 2 ? "LEAD" : "PAD") + "; REGISTER C4..C6 }\n";
+    Json reply = Json::object();
+    reply["mgl"] = plan;
+    const std::string script = mockScript("layers" + number, reply.dump(), "");
+    const std::string briefFile = writeFile("layers" + number + ".json", R"({"schema":"mg.composer.brief/1","prompt":"a wide night piece"})");
+    const std::string dir = project("layers-" + number, "01");
+    EXPECT(ws({"consent", "record", "--project", dir, "--scope", "mock", "--i-agree"}).code == 0, "consent");
+    EXPECT(ws({"budget", "set", "--project", dir, "--session", "studio", "--max-requests", "5"}).code == 0, "budget");
+    const auto made = ws(create(dir, briefFile, "generate", {"--provider", "mock:" + script, "--layers", number}));
+    EXPECT(made.code == 0 && made.result()["plan"]["source"].asString() == "model" && made.result()["step"].asString() == "generate",
+           number + " layers: " + describe(made));
+    EXPECT(made.result()["layers"]["chosen"].asInt() == layers, number + " layers are named in the result");
+}
+
 void scriptMode() {
+    manyLayers(9);
+    manyLayers(32);
     resumeEqualsStraight("01");
     resumeEqualsStraight("08");
 

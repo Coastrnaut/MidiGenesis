@@ -1,0 +1,2 @@
+{"api_key_variables": [], "at": "2026-12-14T15:10:00Z", "auth_mode": "not checked", "code": "cli.usage.five_hour_pause", "schema": "mg.studio_cli_refusal/1", "verb": "global_change"}
+{"api_key_variables": [], "at": "2026-12-14T15:20:00Z", "auth_mode": "not checked", "code": "cli.usage.weekly_stop", "schema": "mg.studio_cli_refusal/1", "verb": "global_change"}

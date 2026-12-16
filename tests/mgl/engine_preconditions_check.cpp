@@ -146,7 +146,7 @@ MG_TEST_MAIN_ARGS(mgl_validate_engine_preconditions_check, int argc, char** argv
     std::vector<std::string> texts;
     for (const char* doc : {"docs/mgl/grammar.md", "tests/resources/generated/reference/mgl/model-reference.md"})
         for (auto& b : mglBlocks(readFile(root / doc))) texts.push_back(std::move(b));
-    texts.push_back(readFile(root / "docs/samples/morning_canon.mgl"));
+    texts.push_back(readFile(root / "examples/morning_canon.mgl"));
     for (const auto& t : texts) {
         if (!generatorFreeOk(t)) continue;
         const auto l = mgl::loadPlanSource(t);

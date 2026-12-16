@@ -309,6 +309,90 @@
         "migrations": [],
         "notes": {},
         "outcome": "accepted",
+        "smf_sha256": "9690f1fcc67e491f67f2d6f9dc8340b13936ce6d8c5ed0b2ea2a4e5859d22654"
+      },
+      "file": "../versions/docs/r4-example-pressure.mgl",
+      "file_sha256": "c566a09577d71a14d8f1e3ae7a99009d01da056ce2e6d788656a08ddd3fdb7d0",
+      "form": "text",
+      "id": "r4-example-pressure",
+      "origin": {
+        "commit": "eb4189ad7",
+        "kind": "example",
+        "path": "docs/lab/reference/mgl/README.md"
+      },
+      "revision": "4",
+      "seed": 1
+    },
+    {
+      "expect": {
+        "errors": [],
+        "from_version": null,
+        "migrations": [],
+        "notes": {},
+        "outcome": "accepted",
+        "smf_sha256": "e4a8303f1d115abc06cfa2c10503b812211231a6989d5d00d0c9b92410b22f27"
+      },
+      "file": "../versions/docs/r4-example-genre-theme-meter.mgl",
+      "file_sha256": "7936e887d10a260f6a9c9b72f670fa0d2e14588cefe8fd66733f70e0c9dad08b",
+      "form": "text",
+      "id": "r4-example-genre-theme-meter",
+      "origin": {
+        "commit": "eb4189ad7",
+        "kind": "example",
+        "path": "docs/lab/reference/mgl/README.md"
+      },
+      "revision": "4",
+      "seed": 1
+    },
+    {
+      "expect": {
+        "errors": [],
+        "from_version": null,
+        "migrations": [],
+        "notes": {},
+        "outcome": "accepted",
+        "smf_sha256": "379b2ed1aa56145a15d1bfb0454dfc47af2463e02d2feb002c547989bb66411b"
+      },
+      "file": "../versions/docs/r5-example-channels-repeat.mgl",
+      "file_sha256": "da9db6b86021387558461953329b352001544b9c21492d118633321c09283c24",
+      "form": "text",
+      "id": "r5-example-channels-repeat",
+      "origin": {
+        "commit": "05f1023fa",
+        "kind": "example",
+        "path": "docs/lab/reference/mgl/README.md"
+      },
+      "revision": "5",
+      "seed": 1
+    },
+    {
+      "expect": {
+        "errors": [],
+        "from_version": null,
+        "migrations": [],
+        "notes": {},
+        "outcome": "accepted",
+        "smf_sha256": "a9d74f3378e46a4bcda41afb661d33f9fe15ce667c9471993cd635ad68febc55"
+      },
+      "file": "../versions/docs/r6-example-heard-words.mgl",
+      "file_sha256": "1c488581444a67d65f2d5ba8543d95732bcd5c9a642bf25a787d6b03fad6eaf9",
+      "form": "text",
+      "id": "r6-example-heard-words",
+      "origin": {
+        "commit": "PENDING",
+        "kind": "example",
+        "path": "docs/mgl/grammar.md"
+      },
+      "revision": "6",
+      "seed": 1
+    },
+    {
+      "expect": {
+        "errors": [],
+        "from_version": null,
+        "migrations": [],
+        "notes": {},
+        "outcome": "accepted",
         "smf_sha256": "5d6dcfb7ea700fb60d6af3f7424bc150e4146a53a5b9454b4d08d44f27739341"
       },
       "file": "../versions/docs/current-main-01.mgl",
@@ -395,14 +479,38 @@
       "revision": 1,
       "snapshot": "../versions/grammar/mgl-1.r1.grammar.json",
       "snapshot_sha256": "64b8eb0405adb9b74d56c6e86992667d6c30a548dc3012564cde7d87555fa91e"
+    },
+    {
+      "classification": "additive",
+      "commit": "eb4189ad7",
+      "language": "MGL 1",
+      "revision": 2,
+      "snapshot": "../versions/grammar/mgl-1.r2.grammar.json",
+      "snapshot_sha256": "3fb87e37ba0bc89a4889c7687c15163e03a907220a3be81e2129de778e3e67d8"
+    },
+    {
+      "classification": "additive",
+      "commit": "5bb039de0",
+      "language": "MGL 1",
+      "revision": 3,
+      "snapshot": "../versions/grammar/mgl-1.r3.grammar.json",
+      "snapshot_sha256": "51d21f162d0ca83d1e2da7d37c6cc06a700144af88b56a8df404f8bd2f6601f8"
+    },
+    {
+      "classification": "additive",
+      "commit": "PENDING",
+      "language": "MGL 1",
+      "revision": 4,
+      "snapshot": "../versions/grammar/mgl-1.r4.grammar.json",
+      "snapshot_sha256": "846d62353bc6ac9260a13072e43d0c00fa9059592d7065d774611d0d77f28b7c"
     }
   ],
-  "grammar_revision": 1,
+  "grammar_revision": 4,
   "major": 1,
   "note": "MG-727 (R6-171) frozen MGL version corpus; contract docs/mgl/grammar/versioning.md. expect blocks are written by `r6_mgl_versions record` and reviewed by hand.",
   "previous": "tests/r6/mgl/versions/manifest.json",
   "reason": "MG-894: section ENERGY scales note velocities, so the recorded smf_sha256 of documents that declare a section ENERGY other than 0.5 changed. Version 1 (tests/r6/mgl/versions/manifest.json) is kept; documents and grammar snapshots are shared with version 1. expect blocks written by `r6_mgl_versions record tests/r6/mgl/versions-v2`.",
   "schema": "mg.mgl.versions/1",
-  "schema_revision": 3,
+  "schema_revision": 6,
   "version": 2
 }

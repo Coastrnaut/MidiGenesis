@@ -1,5 +1,5 @@
 #pragma once
-// Shared helpers of the performance report checks (batch R6-276, MG-852): the Round 3 report checkers (MG-542..550)
+// Shared helpers of the performance report checks (MG-852): the studio report checkers (MG-542..550)
 // and the MG-551 performance gate, ported from scripts/*_check.py and scripts/performance_gate.py with the same rules,
 // order and messages. Header-only so the batch adds no entry to the shared helper list; builds on helpers/py_json.h
 // (MG-845) for Python-faithful JSON values. Portable standard C++20; no process start, no network.

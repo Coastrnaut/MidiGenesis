@@ -6,7 +6,7 @@
 #
 # Contract: specs/693-mg-693-operator-guide-for-research-sessions-written-con/contracts/guide-command-table.md.
 # Sources: op.py verbs in docs/lab/engineering/rounds/round6/operator/op-cli.md (MG-729), studio commands as
-# `## studio <name>` headings of the generated R6-062 catalog page tests/resources/generated/reference/cli/command-catalog.md,
+# `## studio <name>` headings of the generated plan item 062 catalog page tests/resources/generated/reference/cli/command-catalog.md,
 # skills as .claude/skills/<name>/SKILL.md, files as repository paths.
 cmake_minimum_required(VERSION 3.20)
 

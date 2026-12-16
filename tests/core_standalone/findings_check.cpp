@@ -1,4 +1,4 @@
-// MG-1054 (Round 8 F13-a) findings check: the finding record and location format, and the actual-event checks (key,
+// MG-1054 (the refactor plan F13-a) findings check: the finding record and location format, and the actual-event checks (key,
 // tempo, metre, register/role, form, pitch) on hand-built songs with hand-written expectations. Key fixtures K0,
 // K-flat, K1, K2, K-tie are the P06 section 6 notes (docs/lab/research-review-audit/mg1106-port-rules-goldens.md at
 // 3c4062bd6) and REV-12 section 3.1 (modal tonic); the drone is the FB-029 case (2% third). Qt-free, offline.

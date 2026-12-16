@@ -1,4 +1,4 @@
-// spec-readers (CTest governance.r8_spec_readers; MG-1003, Round 8 F02-a, master plan R8F02 step 1).
+// spec-readers (CTest governance.r8_spec_readers; MG-1003, F02-a, master plan R8F02 step 1).
 //
 // Static census of the sources that name the Spec Kit folder `specs/`: every tracked file under tools/, cmake/, src/
 // and tests/ (C++ and CMake sources), every CMakeLists.txt, .github/workflows, .specify/scripts and .claude/skills

@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "midigenesis/core/score.h"
+#include "midigenesis/pianoroll/hittest.h"
 #include "midigenesis/pianoroll/scene.h"
 #include "midigenesis/pianoroll/viewport.h"
 
@@ -53,7 +54,7 @@ struct LaneRow {
     std::int64_t h = 0;  // = rowHeight
     bool named = false;  // has a GM percussion name
     bool labelled = false;
-    std::string label;        // laneLabel(pitch) when labelled
+    std::string label;        // laneLabel(pitch) when labelled; "36 Bass Drum 1" in the folded view
     std::string description;  // laneDescription(pitch), always set
     bool operator==(const LaneRow&) const = default;
 };
@@ -64,5 +65,9 @@ struct DrumLaneLayout {
 };
 
 DrumLaneLayout drumLaneLayout(const Viewport& vp);
+
+// MG-1503 folded view of a drum track: the pitches with a note in a visible percussion track, and the `added` ones,
+// highest first. Empty (= show every row) when there are none.
+std::vector<int> usedDrumRows(const Scene& scene, const LayerOrder& order, const std::vector<int>& added);
 
 }  // namespace mg::roll

@@ -1,5 +1,11 @@
 // MG-590 wiring of the persistent AI connection status (see the header).
 #include "ai_connection_wiring.h"
+
+#include "cli_verb_transport.h"
+
+#include <QDir>
+#include <QFileInfo>
+#include <QStandardPaths>
 #include "settings_window.h"
 
 #include <QApplication>
@@ -57,6 +63,7 @@ AiConnectionWiring::AiConnectionWiring(MainWindow* window, QString settingsFile)
     // Real exchanges feed the status. The observer runs on the sending (job) thread: the event is queued to the
     // application's thread, where the QPointer is checked (the wiring may be gone by then).
     QPointer<AiConnectionWiring> self(this);
+    (void)cliRoute();  // MG-3589 T016: installs the verb panel's backend (none until Claude Code is chosen)
     window->providerFactory().setOutcomeObserver([self](const qt::ChainOutcome& o) {
         QMetaObject::invokeMethod(qApp, [self, o] { if (self) self->apply(o); }, Qt::QueuedConnection);
     });
@@ -76,6 +83,9 @@ void AiConnectionWiring::apply(const qt::ChainOutcome& o) {
     if (st.provider != o.kind) indicator_->onConnectRequested(static_cast<int>(o.kind), providerLabel(o.kind), QString::fromStdString(o.model));
     if (o.ok) indicator_->onConnected(QString::fromStdString(o.model));
     else indicator_->onFailure(o.failure);
+    if (o.unsettled && window_)  // MG-1134: never silent
+        window_->statusBar()->showMessage(tr("The cost of the last AI request could not be saved (attempt %1, %2). Its highest possible cost stays booked.")
+                                              .arg(QString::fromStdString(o.unsettled->id.str()), QString::fromStdString(o.unsettled->code)));
 }
 
 AiConnectionWiring::CheckResult AiConnectionWiring::localCheck() const {
@@ -135,9 +145,37 @@ AiSettingsPage* AiConnectionWiring::createAiSettingsPage(QWidget* parent) {
     deps.post = [w](const QString& text, bool assertive) {
         if (w && w->alertCenter()) w->alertCenter()->post(AlertKind::Provider, assertive ? AlertLevel::Assertive : AlertLevel::Polite, text);
     };
+    deps.cliRoute = cliRoute();
     auto* page = new AiSettingsPage(std::move(deps), parent);
     connect(page, &AiSettingsPage::settingsChanged, this, &AiConnectionWiring::providerSettingsChanged);
+    connect(page, &AiSettingsPage::settingsChanged, this, [this] { (void)announceCliRoute(); });
     return page;
+}
+
+std::shared_ptr<qt::CliStudioRoute> AiConnectionWiring::cliRoute() {
+    if (!cliRoute_) {
+        const QString base = settingsFile_.isEmpty() ? QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)
+                                                     : QFileInfo(settingsFile_).absolutePath();
+        const QString dir = QDir(base).filePath(QStringLiteral("claude-cli"));
+        cliRoute_ = std::make_shared<qt::CliStudioRoute>(QDir(dir).filePath(QStringLiteral("cli-route.json")), dir);
+        (void)cliRoute_->load();  // an unreadable file leaves the route off (not chosen)
+        // MG-3589 T016: the verb panel sends through this route (its preview, consent and guard) while Claude Code is
+        // the chosen AI; otherwise the panel has no backend.
+        installCliVerbTransport(cliRoute_, dir);
+    }
+    return cliRoute_;
+}
+
+void AiConnectionWiring::setCliRoute(std::shared_ptr<qt::CliStudioRoute> r) {
+    cliRoute_ = std::move(r);
+    if (cliRoute_) installCliVerbTransport(cliRoute_, QFileInfo(cliRoute_->settingsFile()).absolutePath());
+}
+
+QString AiConnectionWiring::announceCliRoute() {
+    auto r = cliRoute();
+    if (!r->state().chosen || !r->program() || !indicator_) return r->announcement();
+    indicator_->announceCliRoute(QString::fromStdString(r->program()->cliVersion), QString::fromStdString(r->state().settings.model));
+    return r->announcement();
 }
 
 AiSettingsPage* AiConnectionWiring::openAiSettings() {

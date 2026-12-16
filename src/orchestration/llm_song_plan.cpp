@@ -18,6 +18,8 @@
 #include "midigenesis/orchestration/guided_mode.h"
 #include "midigenesis/orchestration/lead_composer.h"
 #include "midigenesis/orchestration/prompt_kit.h"
+#include "midigenesis/orchestration/song_layers.h"
+#include "midigenesis/theory/low_tuning.h"
 #include "midigenesis/workspace/content_hash.h"
 
 namespace mg::orch {
@@ -78,6 +80,26 @@ Json divergencesToJson(const std::vector<PlanDivergence>& ds) {
         a.push(o);
     }
     return a;
+}
+
+// MG-1982: each field is written only when it holds something, so records without them keep their bytes.
+void putPlanReports(Json& p, const LlmPlanOutcome& out) {
+    if (!out.flags.empty()) p["flags"] = mgl::songFlagsJson(out.flags);
+    if (!out.translation.empty()) p["translation"] = planTranslationJson(out.translation);
+    if (!out.repair.empty()) p["repair"] = planRepairJson(out.repair);
+}
+
+void readPlanReports(const Json& p, PlanAttemptView& v) {
+    v.flags = mgl::songFlagsFromJson(p["flags"]);
+    v.translation = planTranslationFromJson(p["translation"]);
+    v.repair = planRepairFromJson(p["repair"]);
+}
+
+PlanRepairReport repairReport(const std::vector<PlanReason>& failed, std::string_view before, std::string_view after) {
+    PlanRepairReport r;
+    for (const auto& f : failed) r.failedChecks.push_back({f.code, f.where, f.message});
+    r.changes = compareStatements(before, after);
+    return r;
 }
 
 std::vector<PlanDivergence> divergencesFromJson(const Json& a) {
@@ -149,8 +171,24 @@ int harmonyBars(const std::vector<mgl::HarmonyBar>& bars) {
 
 std::string at(const mgl::SourceLocation& l) { return l.known() ? std::to_string(l.line) + ":" + std::to_string(l.column) : std::string(); }
 
+// MG-3553: what is required when a plan uses a harmony that it does not declare: the hint of the checker, then the names that
+// exist. The list ends where a hint would become too long.
+std::string undeclaredHarmonyHint(const std::string& hint, const mgl::Document& doc) {
+    constexpr std::size_t kListBytes = 150;
+    std::string names;
+    std::size_t shown = 0;
+    for (const auto& h : doc.harmonies) {
+        const std::string next = (names.empty() ? "" : ", ") + clip(h.name, 64);
+        if (names.size() + next.size() > kListBytes) break;
+        names += next;
+        ++shown;
+    }
+    if (shown < doc.harmonies.size()) names += " and " + std::to_string(doc.harmonies.size() - shown) + " more";
+    return "a name is declared before it is used; harmonies declared in this plan: " + (names.empty() ? "none declared" : names) + (hint.empty() ? "" : "; " + hint);
+}
+
 // The kit rules (lab K4 guards) over a loaded plan; every finding names the rule, where, what was found and the fix.
-std::vector<PlanReason> kitFindings(const mgl::Document& doc) {
+std::vector<PlanReason> kitFindings(const mgl::Document& doc, const theory::LowTuning* tuning) {
     std::vector<PlanReason> out;
     auto add = [&](const char* code, std::string where, std::string message, std::string hint) {
         addReason(out, code, std::move(where), message, hint);
@@ -180,12 +218,10 @@ std::vector<PlanReason> kitFindings(const mgl::Document& doc) {
             add("plan.kit.unrealised", at(t.loc), "track '" + t.name + "' uses FOLLOW or VARIATION, which are recorded but not realised",
                 "create contrast with IN <SECTION> { ENGINE ...; DENSITY ...; MUTE } instead");
     }
-    if (!bass) add("plan.kit.no_bass", "", "the plan has no BASS track", "add a TRACK with ROLE BASS and a REGISTER at or above E1");
+    if (!bass) add("plan.kit.no_bass", "", "the plan has no BASS track", tuning ? "add a TRACK with ROLE BASS, INSTRUMENT " + tuning->bass.name + " and a REGISTER at or above " + theory::midiPitchName(tuning->bass.low)
+                         : std::string("add a TRACK with ROLE BASS and a REGISTER at or above E1"));
     if (!lead) add("plan.kit.no_lead", "", "the plan has no LEAD track", "add a TRACK with ROLE LEAD and a REGISTER");
     if (!harmonyPart) add("plan.kit.no_harmony_part", "", "the plan has no harmony part", "add a PAD, PIANO, CHORDS, STRINGS or ARPEGGIO track");
-    for (const auto& h : doc.harmonies)
-        if (h.voicing)
-            add("plan.kit.unrealised", at(h.loc), "HARMONY " + h.name + " uses VOICING, which is recorded but not realised", "leave VOICING out");
     for (const auto& sec : doc.sections) {
         const std::string type = upper(sec.type.value_or(""));
         const bool edge = type == "INTRO" || type == "OUTRO";
@@ -310,9 +346,14 @@ ai::StructuredRequest llmPlanRequest(const PlanDraft& base, const std::string& m
     ai::StructuredRequest r;
     r.model = model;
     r.system = systemPrompt(version);
-    r.maxTokens = maxTokens > 0 ? maxTokens : kDefaultLlmPlanMaxTokens;
+    if (base.brief.layers != 0) r.system += "\n\n" + songLayersPrompt(base.brief.layers);  // MG-3538
+    if (!base.brief.tuning.empty()) r.system += "\n\n" + songTuningPrompt(base.brief.tuning);
+    r.maxTokens = maxTokens > 0 ? maxTokens : planTokensForLayers(base.brief.layers);
     r.reasoning = ai::validReasoningSetting(options.reasoning) ? options.reasoning : std::string(kDefaultPlanReasoning);
-    std::string user = "Brief for the song session:\n" + planBriefText(base) + "\n\nReply with the MGL plan for this song only.";
+    const std::string names = layerNamesText(base.brief);  // MG-3538
+    std::string user = "Brief for the song session:\n" + planBriefText(base) + (names.empty() ? names : "\n\n" + names);
+    if (version != kPlanPromptVersionMg593 && base.defaults.planDecides) user += "\n\n" + render("plan.names.user", 1, {});  // MG-3553
+    user += "\n\nReply with the MGL plan for this song only.";
     if (!repairReasons.empty()) {
         if (version == kPlanPromptVersionMg593) {
             std::string codes;
@@ -379,10 +420,12 @@ std::optional<std::string> extractMgl(std::string_view reply) {
     return std::nullopt;
 }
 
-std::string divergenceText(const PlanDivergence& d) {
+std::string divergenceText(const PlanDivergence& d, const std::vector<PlanPart>& translation) {
     const bool tempo = d.field == kDivergenceTempo;
     const std::string unit = tempo ? " BPM" : "";
-    return "The plan proposes " + std::string(tempo ? "tempo " : "metre ") + d.plan + unit + "; your brief's " + d.brief + unit +
+    const std::string part = tempo ? "tempo" : "metre";
+    const bool chosen = std::none_of(translation.begin(), translation.end(), [&](const PlanPart& p) { return p.part == part && p.result == kPartDefault; });
+    return "The plan proposes " + part + " " + d.plan + unit + (chosen ? "; your brief's " : "; you chose none, so ") + d.brief + unit +
            " is kept (choose the plan's value to use it).";
 }
 
@@ -418,6 +461,19 @@ PlanDraft adoptPlanValue(const PlanDraft& draft, const PlanDivergence& d) {
     }
     return out;
 }
+
+namespace {
+// Whether the plan's value can be used: it can be read, and the plan editor would accept it.
+bool planValueFits(const PlanDraft& draft, const PlanDivergence& d) {
+    const PlanDraft next = adoptPlanValue(draft, d);
+    if (!usesPlanValue(next, d)) return false;
+    const auto errors = [](const PlanDraft& x) {
+        const auto found = validatePlanDraft(x);
+        return std::count_if(found.begin(), found.end(), [](const PlanDiagnostic& p) { return p.severity == PlanSeverity::Error; });
+    };
+    return errors(next) <= errors(draft);
+}
+}  // namespace
 
 bool usesPlanValue(const PlanDraft& draft, const PlanDivergence& d) {
     if (d.field == kDivergenceTempo) return std::to_string(draft.brief.tempoBpm) == d.plan;
@@ -501,16 +557,34 @@ LlmPlanCheck checkLlmPlanReply(std::string_view reply, const PlanDraft& base, co
         return out;
     }
     out.mgl = *text;
+    out.sentMgl = *text;
     auto check = mgl::checkPlan(*text);
+    std::vector<PlanPart> added;  // MG-3546 amendment 001: a forgotten line costs no second request; the registered runs stay as they were
+    if (check.document && base.defaults.planDecides) {
+        AddedLines more = addForgottenLines(*text, *check.document, base.brief);
+        if (!more.said.empty()) {
+            auto again = mgl::checkPlan(more.mgl);
+            if (again.document) {
+                out.mgl = std::move(more.mgl);
+                check = std::move(again);
+                added = std::move(more.said);
+            }
+        }
+    }
     for (const auto& d : check.diagnostics) {
         if (d.severity != mgl::Severity::Error) continue;
         std::string where = d.location.known() ? std::to_string(d.location.line) + ":" + std::to_string(d.location.column) : d.path;
-        addReason(out.reasons, d.code, where, d.message, d.hint);
+        const bool undeclaredHarmony = d.code == "mgl.sem.unknown_reference" && d.message.rfind("unknown harmony ", 0) == 0;
+        const bool listNames = undeclaredHarmony && check.document && base.defaults.planDecides;  // MG-3553: not in the registered runs
+        addReason(out.reasons, d.code, where, d.message, listNames ? undeclaredHarmonyHint(d.hint, *check.document) : d.hint);
     }
     // MG-625: the MG-619 lint report of every plan that loaded, and the kit rule findings.
     std::vector<PlanReason> lintErrors, kit;
     if (check.document) {
-        const mgl::LintReport lint = mgl::lintPlan(*check.document);
+        mgl::LintReport lint = mgl::lintPlan(*check.document);
+        for (auto& f : lint.findings)
+            if (f.tooLow)
+                if (const std::string tuned = lowNotesHint(*check.document, f.track, base.brief); !tuned.empty()) f.hint = tuned;
         out.linted = true;
         out.lintErrors = lint.errors();
         out.lintWarnings = lint.warnings();
@@ -520,9 +594,11 @@ LlmPlanCheck checkLlmPlanReply(std::string_view reply, const PlanDraft& base, co
             if (f.severity == mgl::Severity::Error) addReason(lintErrors, f.rule, where, f.message, f.hint);
             else addReason(out.advisories, f.rule, where, f.message, f.hint);
         }
-        kit = kitFindings(*check.document);
+        kit = kitFindings(*check.document, theory::findLowTuning(base.brief.tuning));
         for (const auto& k : kit)
             if (out.advisories.size() < kMaxLlmPlanReasons) out.advisories.push_back(k);
+        if (base.brief.layers != 0)
+            for (const auto& f : songLayerFindings(*check.document)) addReason(out.advisories, f.code, f.where, f.message, f.hint);
     }
     const auto addPolicy = [&]() {
         if (options.lintErrorsRefuse)
@@ -536,6 +612,7 @@ LlmPlanCheck checkLlmPlanReply(std::string_view reply, const PlanDraft& base, co
         return out;
     }
     const mgl::Document& doc = *check.document;
+    out.flags = check.flags;  // MG-1982: from the one compile of the check
     if (doc.sections.empty()) {
         addReason(out.reasons, "plan.llm.no_sections", "", "The plan has no SECTION statement.");
         return out;
@@ -543,19 +620,43 @@ LlmPlanCheck checkLlmPlanReply(std::string_view reply, const PlanDraft& base, co
     PlanDraft d = base;  // the person's brief (tempo and metre included), kinds and constraints stay
     if (doc.title && !trimmed(*doc.title).empty()) d.name = clip(trimmed(*doc.title), kMaxPlanNameBytes);
     if (d.brief.key.empty() && doc.key) d.brief.key = clip(doc.key->tonic + " " + doc.key->mode, kMaxPlanFieldBytes);
-    // Research mismatch item 11b: the plan's TEMPO and METER are compared with the brief, never silently adopted.
+    // Research mismatch item 11b: the plan's TEMPO and METER are compared with the brief, never silently adopted. MG-1280
+    // amendment 001: a value that nobody chose is the plan's to decide, and the note says so.
+    PlanDraft wanted = base;  // the brief, with the values the plan decided
+    std::vector<std::string> decidedByPlan;
+    const auto compareValue = [&](const PlanDivergence& difference, bool nobodyChose, const char* part) {
+        if (nobodyChose && base.defaults.planDecides && planValueFits(wanted, difference)) {
+            wanted = adoptPlanValue(wanted, difference);
+            decidedByPlan.push_back(part);
+        } else {
+            out.divergences.push_back(difference);
+        }
+    };
     if (!doc.tempos.empty()) {
         const int bpm = static_cast<int>(doc.tempos.front().bpm + 0.5);
         if (bpm != d.brief.tempoBpm)
-            out.divergences.push_back(PlanDivergence{kDivergenceTempo, std::to_string(d.brief.tempoBpm), std::to_string(bpm)});
+            compareValue(PlanDivergence{kDivergenceTempo, std::to_string(d.brief.tempoBpm), std::to_string(bpm)}, base.defaults.tempo, "tempo");
     }
     if (!doc.meters.empty()) {
         const int n = doc.meters.front().numerator, den = doc.meters.front().denominator;
         if (n != d.brief.meterNumerator || den != d.brief.meterDenominator)
-            out.divergences.push_back(
-                PlanDivergence{kDivergenceMeter, meterText(d.brief.meterNumerator, d.brief.meterDenominator), meterText(n, den)});
+            compareValue(PlanDivergence{kDivergenceMeter, meterText(d.brief.meterNumerator, d.brief.meterDenominator), meterText(n, den)},
+                         base.defaults.metre, "metre");
     }
+    d.brief.tempoBpm = wanted.brief.tempoBpm;
+    d.brief.meterNumerator = wanted.brief.meterNumerator;
+    d.brief.meterDenominator = wanted.brief.meterDenominator;
+    out.translation = planTranslation(wanted, doc);  // MG-1982
+    for (auto& row : out.translation)
+        if (std::find(decidedByPlan.begin(), decidedByPlan.end(), row.part) != decidedByPlan.end()) {
+            row.brief.clear();
+            row.result = kPartPlanUsed;
+        }
+    if (base.defaults.planDecides)
+        for (auto& row : sharedChannelRows(doc)) added.push_back(std::move(row));
+    out.translation.insert(out.translation.begin(), added.begin(), added.end());
     d.sections.clear();
+    d.defaults.sections = false;  // they are the plan's from here on
     for (const auto& s : doc.sections) d.sections.push_back(PlanSection{s.name, s.bars});
     for (const auto& p : validatePlanDraft(d))
         if (p.severity == PlanSeverity::Error) addReason(out.reasons, p.code, p.field, p.message);
@@ -719,6 +820,9 @@ Result<PlanStep> SongSessionPlanner::receive(PlanAsk& ask, const ai::StructuredR
             out.draft = std::move(check.draft);
             out.mgl = std::move(check.mgl);
             out.divergences = std::move(check.divergences);
+            out.flags = std::move(check.flags);  // MG-1982: accepted with its flags, no further request
+            out.translation = std::move(check.translation);
+            if (ask.repairTurns > 0) out.repair = repairReport(ask.rejectedReasons, ask.rejectedMgl, check.sentMgl);
         } else if (ask.repairTurns < kMaxLlmPlanRepairTurns) {
             // One repair turn: the new request is recorded before it is handed back for sending.
             ai::StructuredRequest next = llmPlanRequest(ask.base, ask.who.model, ask.request.maxTokens, check.reasons, ask.options, check.lintText);
@@ -727,6 +831,8 @@ Result<PlanStep> SongSessionPlanner::receive(PlanAsk& ask, const ai::StructuredR
             if (!rec.ok()) return rec.error();
             ask.turn += 1;
             ask.repairTurns += 1;
+            ask.rejectedMgl = check.sentMgl;  // MG-1982
+            ask.rejectedReasons = check.reasons;
             ask.request = std::move(next);
             ask.digest = digest;
             ask.digests.push_back(digest);
@@ -767,6 +873,7 @@ Result<LlmPlanOutcome> SongSessionPlanner::storeResult(const std::string& attemp
     p["reasons"] = reasonsToJson(out.reasons);
     p["provenance"] = out.provenance.toJson();
     if (hasPlan && !out.divergences.empty()) p["divergences"] = divergencesToJson(out.divergences);  // item 11b
+    if (hasPlan) putPlanReports(p, out);  // MG-1982
     const bool keepRefused = out.status == LlmPlanStatus::Refused && !out.refusedMgl.empty();
     if (keepRefused) p[kLocalOnlyDraftField] = Json(ws::contentHash(ws::BlobKind::Draft, out.refusedMgl));
     if (out.status == LlmPlanStatus::ProviderFailed) {
@@ -838,6 +945,8 @@ Result<LlmPlanOutcome> SongSessionPlanner::planOffline(const PlanDraft& base, st
     out.draft = std::move(check.draft);
     out.mgl = std::move(check.mgl);
     out.divergences = std::move(check.divergences);  // the built-in planner follows the brief, so normally none
+    out.flags = std::move(check.flags);  // MG-1982
+    out.translation = std::move(check.translation);
     out.provenance.source = kPlanSourceOffline;
     out.provenance.provider = "offline";
     out.provenance.providerKind = ai::providerKindName(ai::ProviderKind::Offline);
@@ -874,6 +983,9 @@ Result<LlmPlanOutcome> SongSessionPlanner::repairRefused(std::string_view attemp
         out.draft = std::move(check.draft);
         out.mgl = std::move(check.mgl);
         out.divergences = std::move(check.divergences);
+        out.flags = std::move(check.flags);  // MG-1982
+        out.translation = std::move(check.translation);
+        out.repair = repairReport(view.reasons, view.refusedMgl, check.sentMgl);
         draftBytes = planDraftToJson(out.draft).dump();
         out.provenance.personRepaired = true;
         out.provenance.mglHash = ws::contentHash(ws::BlobKind::Brief, out.mgl);
@@ -893,6 +1005,7 @@ Result<LlmPlanOutcome> SongSessionPlanner::repairRefused(std::string_view attemp
     p[kLocalOnlyDraftField] = Json(ws::contentHash(ws::BlobKind::Draft, edit));
     if (check.ok) p["provenance"] = out.provenance.toJson();
     if (check.ok && !out.divergences.empty()) p["divergences"] = divergencesToJson(out.divergences);  // item 11b
+    if (check.ok) putPlanReports(p, out);  // MG-1982
     auto tx = song_->store().write();
     if (!tx.ok()) return mapTxError(tx.error());
     auto& w = *tx.value();
@@ -974,6 +1087,7 @@ Result<std::vector<PlanAttemptView>> SongSessionPlanner::history() {
             v.failureKind = p["failure"]["kind"].asString();
             v.failureCode = p["failure"]["code"].asString();
             v.divergences = divergencesFromJson(p["divergences"]);
+            readPlanReports(p, v);
             readPlan();
             readKept();
         } else if (e.kind == kLlmPlanRepairEvent) {
@@ -986,6 +1100,7 @@ Result<std::vector<PlanAttemptView>> SongSessionPlanner::history() {
                 v.status = LlmPlanStatus::Proposed;
                 v.provenance = provenanceFromJson(p["provenance"]);
                 v.divergences = divergencesFromJson(p["divergences"]);
+                readPlanReports(p, v);
                 readPlan();
                 if (!v.draft) v.status = LlmPlanStatus::Refused;  // the plan blobs are not in this copy
             }

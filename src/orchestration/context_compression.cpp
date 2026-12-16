@@ -56,7 +56,7 @@ std::vector<BarFeature> barFeatures(const Composition& c, int totalBars) {
         return &bars[static_cast<std::size_t>(b - 1)];
     };
     for (const auto& ch : c.chords)
-        if (auto* f = at(ch.start)) f->chords.push_back(ch.symbol);
+        if (auto* f = at(ch.start)) f->chords.push_back(ch.symbol + (ch.estimated ? " (estimated)" : ""));  // MG-1602
     for (const auto& t : c.tracks)
         for (const auto& n : t.notes)
             if (auto* f = at(n.start)) {

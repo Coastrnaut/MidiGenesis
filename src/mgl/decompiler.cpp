@@ -5,17 +5,21 @@
 
 #include <algorithm>
 #include <cctype>
+#include <charconv>
 #include <map>
 #include <numeric>
 #include <set>
 #include <sstream>
 
 #include "midigenesis/midi/smf.h"
+#include "midigenesis/mgl/compiler.h"
+#include "midigenesis/mgl/editor.h"
 #include "midigenesis/mgl/lexer.h"
 #include "midigenesis/mgl/patch.h"
 #include "midigenesis/mgl/semantic.h"
 #include "midigenesis/mgl/timeline.h"
 #include "midigenesis/theory/theory.h"
+#include "plan_values.h"
 
 namespace mg::mgl {
 namespace {
@@ -39,7 +43,7 @@ const Kind kKinds[] = {
     {"mgl.decompile.unrepresentable", Severity::Warning, "value(s) MGL cannot represent exactly were dropped", "see the MGL limits (tempo, duration terms, names)"},
     {"mgl.decompile.sections", Severity::Warning, "overlapping or empty section(s); the plan uses one section ALL", "make sections contiguous to keep them"},
     {"mgl.decompile.chord", Severity::Warning, "chord(s) could not be placed as per-bar harmony; the harmony was dropped", "chords must split bars equally, use MGL chord symbols and cover every bar of a section"},
-    {"mgl.decompile.pressure", Severity::Warning, "channel or polyphonic pressure event(s) are not expressible in MGL and were dropped", "convert pressure to a CC if it matters"},
+    {"mgl.decompile.pressure", Severity::Warning, "channel or polyphonic pressure event(s) are not carried by the plan and were dropped", "convert pressure to a CC if it matters"},
     {"mgl.decompile.program_change", Severity::Warning, "program change(s) other than the track program at tick 0 were dropped", "split the track per program"},
     // MG-665: overlapping notes are kept in overflow lane tracks; the message lists the lanes (built in the report loop).
     {"mgl.decompile.overlap", Severity::Note, "same-pitch overlapping note(s) were moved to overflow lane track(s)",
@@ -58,67 +62,10 @@ const Kind kKinds[] = {
 
 std::string idx(const char* kind, std::size_t i) { return std::string("/") + kind + "/" + std::to_string(i); }
 
-std::string pitchName(int p) {
-    static const char* names[] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
-    return std::string(names[p % 12]) + std::to_string(p / 12 - 1);
-}
-
 std::string articulationName(Articulation a) {
     static const char* names[] = {"normal", "staccato", "legato", "accent", "tenuto", "marcato"};
     return names[static_cast<int>(a)];
 }
-
-// Exact note value for `ticks` at `ppq`; non-power-of-two denominators become tuplets A:N (A odd factor, N largest power of
-// two below A).
-std::optional<Duration> encodeDuration(Tick ticks, int ppq) {
-    if (ticks <= 0) return std::nullopt;
-    std::int64_t p = ticks, q = 4LL * ppq;
-    const std::int64_t g = std::gcd(p, q);
-    p /= g;
-    q /= g;
-    std::int64_t pow2 = 1;
-    while (q % 2 == 0) { q /= 2; pow2 *= 2; }
-    Duration d;
-    if (q == 1) {
-        d.num = p;
-        d.den = pow2;
-    } else {
-        std::int64_t normal = 1;
-        while (normal * 2 < q) normal *= 2;
-        if (q > kMaxDurationTerm) return std::nullopt;
-        d.num = p;
-        d.den = pow2 * normal;
-        while (d.num % 2 == 0 && d.den % 2 == 0) { d.num /= 2; d.den /= 2; }
-        d.tupletActual = static_cast<int>(q);
-        d.tupletNormal = static_cast<int>(normal);
-    }
-    if (d.num > kMaxDurationTerm || d.den > kMaxDurationTerm) return std::nullopt;
-    const Rational v = d.value();
-    if (Rational(v.num * 4LL * ppq, v.den) == Rational(ticks, 1)) return d;
-    return std::nullopt;
-}
-
-class Names {
-public:
-    // Valid, unique, non-keyword identifier; records whether it differs from the original.
-    std::string make(const std::string& original, const std::string& prefix, std::size_t index, bool& renamed) {
-        std::string s;
-        for (unsigned char ch : original) s += (std::isalnum(ch) && ch < 128) || ch == '_' ? static_cast<char>(ch) : '_';
-        if (s.empty()) s = prefix + std::to_string(index + 1);
-        else if (std::isdigit(static_cast<unsigned char>(s[0]))) s = prefix + s;
-        if (s.size() > 56) s.resize(56);
-        if (isKeyword(s)) s += "_";
-        std::string candidate = s;
-        for (int k = 2; used_.count(candidate); ++k) candidate = s + "_" + std::to_string(k);
-        used_.insert(candidate);
-        renamed = candidate != original;
-        return candidate;
-    }
-    void reserve(const std::string& s) { used_.insert(s); }
-
-private:
-    std::set<std::string> used_;
-};
 
 int barsToCover(const TimeMap& tm, Tick end) {
     if (end <= 0) return 0;
@@ -626,10 +573,43 @@ std::string RoundtripProjection::describe() const {
     return o.str();
 }
 
+namespace {
+// MG-1398: the plan of a compiled project when it still describes the song, else a result without a document.
+DecompileResult planOfSong(const Composition& c, std::string_view plan) {
+    DecompileResult r;
+    auto loaded = loadPlanSource(plan);
+    const auto seed = c.metadata.find("mgl.seed");
+    if (!loaded.document || seed == c.metadata.end()) return r;
+    CompileOptions o;
+    const std::string& digits = seed->second;
+    const auto [end, ec] = std::from_chars(digits.data(), digits.data() + digits.size(), o.seed);
+    if (ec != std::errc() || end != digits.data() + digits.size()) return r;
+    const auto song = compile(*loaded.document, o);
+    if (!song.ok() || toJson(*song.composition).dump() != toJson(c).dump()) return r;  // any edit, also a name or a lock
+    for (const auto& t : loaded.document->tracks) r.trackNames.push_back(t.name);
+    for (const auto& s : loaded.document->sections) r.sectionNames.push_back(s.name);
+    r.document = std::move(loaded.document);
+    return r;
+}
+}  // namespace
+
 // MG-166: results of the public entry points carry bounded, sanitized diagnostics.
 DecompileResult decompile(const Composition& c) {
     DecompileResult r = decompileImpl(c);
     boundDiagnostics(r.diagnostics);
+    return r;
+}
+
+DecompileResult decompile(const Composition& c, std::string_view plan) {
+    DecompileResult r = planOfSong(c, plan);
+    if (r.ok()) return r;
+    r = decompile(c);
+    Diagnostic d;
+    d.severity = Severity::Note;
+    d.code = "mgl.decompile.plan_not_used";
+    d.message = "the project's own plan no longer gives this song; the plan below holds the exact notes instead";
+    d.hint = "the song was edited, or it was compiled with --follow-chords, --drum-feel, --engine-mode or --base, which a plan does not keep";
+    r.diagnostics.insert(r.diagnostics.begin(), std::move(d));
     return r;
 }
 

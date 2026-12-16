@@ -10,6 +10,7 @@
 #include <string_view>
 #include <vector>
 
+#include "midigenesis/mgl/song_flags.h"
 #include "midigenesis/core/score.h"
 #include "midigenesis/mgl/ast.h"
 #include "midigenesis/mgl/diagnostic.h"
@@ -78,6 +79,8 @@ struct PlanCheck {
     std::optional<Document> document;     // set when the plan loaded
     std::vector<Diagnostic> diagnostics;  // load diagnostics, then preview (validation) diagnostics
     std::optional<PreviewReport> preview; // set when the plan loaded
+    // MG-1982: flags of the song the engine stage compiled (no notes, silent section, ...). The plan stays ok.
+    std::vector<mgl::SongFlag> flags;
     bool ok() const { return document.has_value() && !hasErrors(diagnostics); }
 };
 
@@ -90,6 +93,12 @@ PlanCheck checkPlan(std::string_view text, const Composition* base = nullptr);
 // MG-1258: the engine stage alone: the error diagnostics of one strict compile of `doc` (engine fallback off, seed 1,
 // over `base` when given). Callers run it only after the generator-free stages passed within the compile limits.
 std::vector<Diagnostic> engineStageErrors(const Document& doc, const Composition* base = nullptr);
+// MG-1982: the same one compile, with the flags of the compiled song (empty when the compile failed).
+struct EngineStage {
+    std::vector<Diagnostic> errors;
+    std::vector<mgl::SongFlag> flags;
+};
+EngineStage runEngineStage(const Document& doc, const Composition* base = nullptr);
 
 // True if any track, note, chord or section of `c` is locked.
 bool compositionHasLocks(const Composition& c);

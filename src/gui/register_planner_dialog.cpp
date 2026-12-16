@@ -10,6 +10,7 @@
 #include <QVBoxLayout>
 
 #include "document.h"
+#include "midigenesis/workspace/stale_edit.h"
 
 namespace mg::gui {
 
@@ -114,10 +115,15 @@ bool RegisterPlannerDialog::applyProposal(QString* error) {
     QString why;
     if (!plan_.changed) {
         why = tr("There is no proposal to apply.");
-    } else if (doc_->approve(arrange::applyScoreRegisterPlan(base_, plan_), baseToken_, tr("Register layout"), &why)) {
-        summary_->setText(tr("Applied: register collisions %1. Undo restores the previous layout.").arg(rateText(plan_.after)));
-        apply_->setEnabled(false);
-        return true;
+    } else {
+        const Composition planned = arrange::applyScoreRegisterPlan(base_, plan_);
+        if (doc_->approve(planned, baseToken_, tr("Register layout"), &why)) {
+            summary_->setText(tr("Applied: register collisions %1. Undo restores the previous layout.").arg(rateText(plan_.after)));
+            apply_->setEnabled(false);
+            return true;
+        }
+        if (doc_->lastErrorCode() == QStringLiteral("ws.service.stale"))  // MG-1623: name the bars whose harmony changed
+            if (const auto harmony = ws::harmonyWarning(base_, doc_->comp(), planned); !harmony.empty()) why += QStringLiteral(" ") + q(harmony);
     }
     summary_->setText(tr("Not applied: %1").arg(why));
     if (error) *error = why;

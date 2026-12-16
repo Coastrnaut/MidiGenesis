@@ -201,6 +201,57 @@ std::vector<std::string> aiSongSessionRoles() {
     return v;
 }
 
+std::vector<SongSpecialist> songSpecialists(const std::vector<std::string>& roleOrder, const std::vector<std::string>& skippedRoles,
+                                            const std::vector<std::string>& startedRoles) {
+    const auto holds = [](const std::vector<std::string>& roles, const std::string& role) {
+        return std::find(roles.begin(), roles.end(), role) != roles.end();
+    };
+    // Who does the part when the specialist is not in the session.
+    std::vector<SongSpecialist> list = {
+        {"harmony_specialist", false, "the chords come from the plan; the music theorist may propose changes"},
+        {"percussion_specialist", false, "the drum part comes from the plan; the rhythm specialist may propose changes"},
+        {"counterpoint_specialist", false, "second voices come from the plan; no role checks or writes them"},
+        {"expression_specialist", false, "loudness, timing and note lengths come from the plan; no role shapes them"}};
+    for (auto& s : list) {
+        if (!holds(roleOrder, s.role)) continue;
+        s.run = holds(startedRoles, s.role);
+        if (s.run)
+            s.reason.clear();
+        else
+            s.reason = holds(skippedRoles, s.role) ? "the session had no steps left" : "the session ended before its turn";
+    }
+    return list;
+}
+
+std::vector<SongSpecialist> songSpecialistsWithoutRoles() {
+    auto list = songSpecialists({}, {}, {});
+    for (auto& s : list) s.reason = "this command makes the song from the plan and runs no role";
+    return list;
+}
+
+std::string songSpecialistsText(const std::vector<SongSpecialist>& specialists) {
+    std::string text;
+    for (const auto& s : specialists) {
+        if (s.run) continue;
+        std::string name = s.role;
+        std::replace(name.begin(), name.end(), '_', ' ');
+        text += (text.empty() ? "Not run for this song: " : ", ") + name + " (" + s.reason + ")";
+    }
+    return text.empty() ? text : text + ".";
+}
+
+Json songSpecialistsJson(const std::vector<SongSpecialist>& specialists) {
+    Json list = Json::array();
+    for (const auto& s : specialists) {
+        Json entry = Json::object();
+        entry["role"] = s.role;
+        entry["run"] = s.run;
+        if (!s.run) entry["reason"] = s.reason;
+        list.push(entry);
+    }
+    return list;
+}
+
 std::vector<SpecialistAssignment> assignSpecialists(const Snapshot& s) {
     const Composition& c = s.project.score;
     std::set<std::string> taken;

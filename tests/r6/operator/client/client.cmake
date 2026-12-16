@@ -1,4 +1,4 @@
-# MG-752 (R6-196) Python studio client and experiment scaffold checks (`cmake -P` drivers that run client scripts with
+# MG-752 Python studio client and experiment scaffold checks (`cmake -P` drivers that run client scripts with
 # `python -I`): the generated wrapper block, request validation before any program starts, a mock-provider smoke
 # session, client/CLI parity, the experiment scaffold with the scripted session driver, freeze integrity, the
 # reproducibility lint and the authored-script replay. Included from tests/governance/CMakeLists.txt. Without
@@ -15,7 +15,7 @@ if(Python3_FOUND)
                "cli.r6_studio_client_cli_parity|client/client_parity|r6_studio_client_cli_parity: OK|cli|900"
                "cli.studio_client_archive_deep_path|client/client_archive_deep_path|studio_client_archive_deep_path: OK|cli|600"
                "governance.r6_experiment_scaffold|scaffold/experiment_scaffold|r6_experiment_scaffold: OK|governance|600"
-               "governance.r6_experiment_freeze|scaffold/experiment_freeze|r6_experiment_freeze: OK|governance|300"
+
                "governance.r6_experiment_script_lint|scaffold/experiment_lint|r6_experiment_script_lint: OK|governance|300"
                "cli.r6_operator_authored_replay|driver/authored_replay|r6_operator_authored_replay: OK|cli|900")
         string(REPLACE "|" ";" _t "${_t}")

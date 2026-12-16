@@ -1,4 +1,4 @@
-# MG-1029 (R8F09-AC04): the include edges between product subsystems are recorded, so a new dependency between two
+# MG-1029 (refactor group F09-AC04): the include edges between product subsystems are recorded, so a new dependency between two
 # subsystems is a reviewed table change and not an accident of a move. A subsystem is a folder of src/ together with
 # its include/midigenesis/<name>/ headers; an edge A -> B is a file of A including <midigenesis/B/...>, B != A.
 #   - an edge missing from TABLE fails:            module edges: NEW <A> -> <B> (<file>)

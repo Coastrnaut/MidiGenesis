@@ -1,4 +1,4 @@
-// python-census (CTest governance.r8_python_census / governance.r8_python_census_selftest; MG-1082, Round 8 F35-A,
+// python-census (CTest governance.r8_python_census / governance.r8_python_census_selftest; MG-1082, F35-A,
 // R8F35-AC01). Three committed engineering data files are checked against the tracked tree:
 //   tests/governance/repo_structure/python_census.tsv          one row per tracked Python file: path, class, successor, reason
 //   tests/governance/r8/mg965_reconciliation.tsv   the actual state of MG-965 T007/T008/T009/T013/T018

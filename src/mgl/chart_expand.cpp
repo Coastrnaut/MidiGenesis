@@ -1,0 +1,582 @@
+// MG-3571: MG Chart expansion. A port of the building half of the pipeline builders (Builder.build, write_bends,
+// control, ornament, gesture, inside, diatonic, funk swung) and of kit.Part.note/cc/bend, kit.Song.section/tempo.
+// Ticks stay doubles until the builder's own int() (truncation), so every tick lands where the builder put it.
+// Rules version: kTimingRules ("mgchart-timing/1"). Qt-free, no I/O. See specs/3571-*/research.md.
+#include <algorithm>
+#include <cmath>
+#include <map>
+#include <set>
+
+#include "midigenesis/core/py_random.h"
+#include "midigenesis/mgl/chart.h"
+#include "midigenesis/mgl/chart_text.h"
+#include "midigenesis/midi/smf.h"
+
+namespace mg::chart {
+
+namespace {
+
+constexpr int kStep = 120;  // ticks per sixteenth (kit.STEP)
+constexpr int kPpq = 480;
+
+int pyInt(double v) { return static_cast<int>(std::trunc(v)); }  // Python int() of a float
+int clampInt(int v, int lo, int hi) { return std::max(lo, std::min(hi, v)); }
+
+struct Placed {  // [lane, tick, length, pitches, vel, voice, marks] of the builder's `placed`
+    std::string lane;
+    double at = 0;
+    double length = 0;  // sixteenths
+    std::vector<int> pitches;
+    int vel = 0;
+    std::string marks;
+    std::string eventId, useId;
+    NoteTrace trace;  // MG-3595: key without the part
+};
+
+struct Gesture {
+    std::vector<std::pair<double, double>> points;  // (tick, half steps)
+    double back = 0;
+};
+
+// funk swung(): the second sixteenth of every eighth moves later
+double swung(double pos, double sw) {
+    if (sw == 50) return pos;
+    const double pair = 2.0 * std::trunc(py::floorDiv(pos, 2) + 1e-9);
+    const double f = pos - pair, a = sw / 50;
+    return pair + (f <= 1 ? f * a : a + (f - 1) * (2 - a));
+}
+
+// ANVIL layers (industrial lanes.py): lane, pitch, loudness, length in sixteenths
+struct AnvilLayer {
+    const char* lane;
+    int pitch, vel, length;
+};
+const std::vector<AnvilLayer>& anvilLayers(const std::string& voice) {
+    static const std::vector<AnvilLayer> small = {{"METAL", 38, 120, 2}, {"METAL", 49, 100, 2}};
+    static const std::vector<AnvilLayer> large = {{"IMPACT", 40, 100, 3}, {"METAL", 30, 124, 3}, {"METAL", 37, 112, 2}};
+    static const std::vector<AnvilLayer> far = {{"METAL", 30, 84, 3}, {"METAL", 37, 60, 2}};
+    return voice == "large" ? large : voice == "small" ? small : far;
+}
+
+class Builder {
+public:
+    Builder(ChartDocument& doc, const ExpandOptions& opt)
+        : d_(doc), info_(dialectInfo(doc.dialect)), rng_(static_cast<std::uint64_t>(doc.seed < 0 ? -doc.seed : doc.seed)) {
+        song_.title = doc.title;
+        song_.credit = !opt.credit.empty() ? opt.credit : creditText(info_, opt.model, opt.buildDate);
+        if (doc.declaredKey && !opt.legacyKeylessSmf) {
+            midi::RawTrack conductor;
+            midi::appendKeySignature(conductor, 0, *doc.declaredKey);
+            for (auto& e : conductor.events) song_.meta.push_back({0, e.metaType, std::move(e.data)});
+        }
+        for (const auto& l : info_.lanes) {
+            BuiltLane bl;
+            bl.info = l;
+            song_.lanes.push_back(std::move(bl));
+        }
+        begins_.resize(song_.lanes.size());
+        gestures_.resize(song_.lanes.size());
+        tempo(0, doc.tempo);
+    }
+    BuiltSong build();
+
+private:
+    ChartDocument& d_;
+    const DialectInfo& info_;
+    pyrandom::PyRandom rng_;
+    BuiltSong song_;
+    std::optional<Metre> metre_;
+    std::vector<std::vector<std::pair<double, int>>> begins_;  // per lane: (written start, real start)
+    std::vector<std::vector<Gesture>> gestures_;
+
+    int randint(int a, int b) { return a + static_cast<int>(rng_.randbelow(static_cast<std::uint64_t>(b - a + 1))); }
+    int lane(const std::string& code) const {
+        const int i = info_.laneIndex(code);
+        if (i < 0) py::raise("KeyError", "'" + code + "'");
+        return i;
+    }
+    void say(int n, const std::string& what) {
+        Diagnostic g;
+        g.span = statementSpan(d_, n);
+        g.message = what;
+        g.excerpt = n ? py::firstChars(py::strip(d_.lines[static_cast<std::size_t>(n - 1)]), 90) : "";
+        g.phase = Phase::Expand;
+        classifyDiagnostic(g);
+        d_.problems.push_back(std::move(g));
+    }
+    void remark(const std::string& what) {
+        Diagnostic g;
+        g.songLevel = true;
+        g.message = what;
+        g.phase = Phase::Expand;
+        classifyDiagnostic(g);
+        d_.problems.push_back(std::move(g));
+    }
+
+    // kit.Song
+    void tempo(double t, double bpm) {
+        const auto v = static_cast<std::uint32_t>(std::trunc(60e6 / bpm));
+        song_.meta.push_back({pyInt(t), 0x51, {static_cast<std::uint8_t>(v >> 16), static_cast<std::uint8_t>(v >> 8), static_cast<std::uint8_t>(v)}});
+    }
+    std::vector<int> section(const std::string& name, int bars, const Metre& m) {
+        if (!metre_ || !(*metre_ == m)) {
+            static const std::map<int, int> denCode = {{2, 1}, {4, 2}, {8, 3}, {16, 4}};
+            if (m.num < 0 || m.num > 255) py::raise("ValueError", "bytes must be in range(0, 256)");
+            song_.meta.push_back({song_.now, 0x58, {static_cast<std::uint8_t>(m.num), static_cast<std::uint8_t>(denCode.at(m.den)), 24, 8}});
+            metre_ = m;
+        }
+        if (!name.empty()) song_.meta.push_back({song_.now, 6, std::vector<std::uint8_t>(name.begin(), name.end())});
+        const int size = static_cast<int>(py::floorDivInt(static_cast<std::int64_t>(m.num) * 4 * kPpq, m.den));
+        std::vector<int> out;
+        for (int i = 0; i < bars; ++i) out.push_back(song_.now + i * size);
+        song_.now += bars * size;
+        return out;
+    }
+    // kit.Part
+    void note(int li, double t, double steps, const std::vector<int>& ps, int vel, const Placed& src) {
+        BuiltLane& l = song_.lanes[static_cast<std::size_t>(li)];
+        const int dt = l.info.loose ? randint(-l.info.loose, l.info.loose) : 0;
+        for (std::size_t pi = 0; pi < ps.size(); ++pi) {
+            const int p = ps[pi];
+            const int v = clampInt(vel + (l.info.spread ? randint(-l.info.spread, l.info.spread) : 0), 1, 127);
+            NoteTrace tr = src.trace;
+            tr.part = static_cast<int>(pi);
+            tr.key += "/p" + std::to_string(pi);
+            l.notes.push_back({std::max(0, pyInt(t + dt)), std::max(20, pyInt(steps * kStep)), p, v, src.eventId, src.useId, std::move(tr)});
+        }
+    }
+    void cc(int li, double t, int number, double value, const std::string& placement = {}, int repeat = -1) {
+        BuiltLane& l = song_.lanes[static_cast<std::size_t>(li)];
+        l.events.push_back({pyInt(t), {static_cast<std::uint8_t>(0xB0 | l.info.channel), static_cast<std::uint8_t>(number),
+                                       static_cast<std::uint8_t>(clampInt(pyInt(value), 0, 127))}, placement, repeat});
+    }
+    void bend(int li, double t, double semis) {
+        BuiltLane& l = song_.lanes[static_cast<std::size_t>(li)];
+        const int v = clampInt(pyInt(8192 + semis * 4096), 0, 16383);
+        l.events.push_back({pyInt(t), {static_cast<std::uint8_t>(0xE0 | l.info.channel), static_cast<std::uint8_t>(v & 127),
+                                       static_cast<std::uint8_t>(v >> 7)}});
+    }
+
+    void gesture(int li, std::vector<std::pair<double, double>> points, double hold = 0) {
+        const double back = points.back().first + hold;
+        gestures_[static_cast<std::size_t>(li)].push_back({std::move(points), back});
+    }
+    void control(const std::vector<int>& voices, double t, const std::string& kind, const std::vector<double>& v,
+                 const std::string& placement, int repeat) {
+        for (int li : voices) {
+            if (kind == "DIP") {
+                std::vector<std::pair<double, double>> pts;
+                for (int k = 0; k < 9; ++k) pts.emplace_back(t + k * v[1] * kStep / 8, v[0] * (1 - std::abs(k - 4) / 4.0));
+                gesture(li, std::move(pts));
+            } else if (kind == "BEND") {
+                const double a = v[0], b = v[1], n = v[2];
+                std::vector<std::pair<double, double>> pts;
+                for (int k = 0; k < 17; ++k) pts.emplace_back(t + k * n * kStep / 16, a + (b - a) * k / 16);
+                gesture(li, std::move(pts), 30);
+            } else {
+                std::vector<double> w = v;
+                if (kind == "SWELL") w.insert(w.begin(), 11.0);
+                const double a = w[1], b = w[2], n = w[3];
+                for (int k = 0; k < 17; ++k) cc(li, t + k * n * kStep / 16, pyInt(w[0]), a + (b - a) * k / 16, placement, repeat);
+            }
+        }
+    }
+    void ornament(int li, double at, double length, const std::string& marks) {
+        const double n = std::min(length, 2.0);
+        if (marks.find('/') != std::string::npos) {
+            std::vector<std::pair<double, double>> pts;
+            for (int k = 0; k < 9; ++k) pts.emplace_back(at + k * n * kStep / 16, -2 * (1 - k / 8.0));
+            gesture(li, std::move(pts));
+        }
+        if (marks.find('\\') != std::string::npos) {
+            std::vector<std::pair<double, double>> pts;
+            for (int k = 0; k < 9; ++k) pts.emplace_back(at + (length - n + k * n / 8) * kStep, -2.0 * k / 8);
+            gesture(li, std::move(pts), 40);
+        }
+        if (marks.find('~') != std::string::npos) {
+            cc(li, at + length * kStep * .4, 1, 70);
+            cc(li, at + length * kStep, 1, 0);
+        }
+    }
+    static bool inside(double at, const Use& u, const std::vector<int>& starts, const std::vector<int>& ends) {
+        for (int i = u.a; i <= u.b; ++i)
+            if (starts[static_cast<std::size_t>(i)] - 1 <= at && at < ends[static_cast<std::size_t>(i)] - 1)
+                return starts[static_cast<std::size_t>(i)] + u.st * kStep - 1 <= at && at < starts[static_cast<std::size_t>(i)] + u.en * kStep - 1;
+        return false;
+    }
+    int diatonic(int p, int steps) const {
+        if (!d_.scale || d_.scale->empty()) py::raise("TypeError", "'NoneType' object is not iterable");
+        std::vector<int> ladder;
+        for (int o = 0; o < 11; ++o)
+            for (int x : *d_.scale) ladder.push_back(o * 12 + x);
+        int i = 0;
+        if (p >= ladder[0])
+            for (int k = 0; k < static_cast<int>(ladder.size()); ++k)
+                if (ladder[static_cast<std::size_t>(k)] <= p) i = k;
+        return ladder[static_cast<std::size_t>(clampInt(i + steps, 0, static_cast<int>(ladder.size()) - 1))];
+    }
+    std::vector<int> coverLanes(const std::string& part) const {
+        std::vector<int> out;
+        for (const auto& c : info_.covers(part)) out.push_back(lane(c));
+        return out;
+    }
+    void writeBends();
+    void doSection(std::size_t si, std::set<std::string>& used);
+};
+
+void Builder::doSection(std::size_t si, std::set<std::string>& used) {
+    const Section& sec = d_.sections[si];
+    std::map<std::string, std::size_t> beforeTake;
+    for (const auto& entry : sec.takes)
+        beforeTake[entry.first] = song_.lanes[static_cast<std::size_t>(lane(entry.first))].notes.size();
+    std::vector<int> starts;
+    for (std::size_t i = 0; i < sec.metres.size(); ++i) {
+        const auto s = section(i == 0 ? sec.name : std::string(), 1, sec.metres[i]);
+        starts.insert(starts.end(), s.begin(), s.end());
+    }
+    std::vector<int> ends(starts.begin() + 1, starts.end());
+    ends.push_back(song_.now);
+    const auto S = [&](int i) { return starts[static_cast<std::size_t>(i)]; };
+    const auto E = [&](int i) { return ends[static_cast<std::size_t>(i)]; };
+    for (const auto& tc : sec.tempo) {
+        if (tc.values.size() == 1) {
+            tempo(S(tc.a), tc.values[0]);
+        } else {
+            const int n = std::max(1, static_cast<int>(py::floorDivInt(E(tc.b) - S(tc.a), kStep * 2)));
+            for (int k = 0; k <= n; ++k)
+                tempo(S(tc.a) + k * kStep * 2 - (k == n ? 1 : 0), tc.values[0] + (tc.values[1] - tc.values[0]) * k / n);
+        }
+    }
+    std::vector<Placed> placed;
+    for (const Use& u : sec.uses) {
+        const Pattern* pp = d_.pattern(u.pattern);
+        if (!pp) py::raise("KeyError", "'" + u.pattern + "'");
+        const Pattern& p = *pp;
+        used.insert(p.name);
+        const auto cov = info_.covers(p.part);
+        if (u.over) {
+            std::erase_if(placed, [&](const Placed& x) {
+                return std::find(cov.begin(), cov.end(), x.lane) != cov.end() && inside(x.at, u, starts, ends);
+            });
+        } else if (p.kind != "drums" && p.kind != "anvil" &&
+                   std::any_of(placed.begin(), placed.end(), [&](const Placed& x) { return x.lane == p.part && inside(x.at, u, starts, ends); })) {
+            say(u.line, "note: " + p.part + " already plays here, both sound together (write 'over' to replace)");
+        }
+        const int size = p.size();
+        const int total = p.bars * size;
+        struct Span3 {
+            int t, b;
+            int rep;  // MG-3595: the pattern pass inside the placement
+        };
+        std::vector<Span3> spans;
+        if (u.loop) {
+            const auto reps = py::floorDivInt(E(u.b) - S(u.a), static_cast<std::int64_t>(total) * kStep);
+            for (std::int64_t k = 0; k < reps + 1; ++k)
+                for (int b = 0; b < p.bars; ++b)
+                    spans.push_back({static_cast<int>(S(u.a) + k * total * kStep) + b * size * kStep, b, static_cast<int>(k)});
+        } else {
+            for (int i = u.a; i <= u.b; ++i) {
+                if (u.once && i - u.a + u.start >= p.bars) continue;
+                spans.push_back({S(i), static_cast<int>(((i - u.a + u.start) % p.bars + p.bars) % p.bars),
+                                 static_cast<int>(py::floorDivInt(i - u.a + u.start, p.bars))});
+            }
+            bool narrower = false;
+            for (int i = u.a; i <= u.b; ++i)
+                if (!(sec.metres[static_cast<std::size_t>(i)] == p.metre) && stepsIn(sec.metres[static_cast<std::size_t>(i)]) < size) narrower = true;
+            if (narrower && stepsIn(sec.metres[static_cast<std::size_t>(u.a)]) != size)
+                say(u.line, "pattern " + p.name + " has bars of " + py::formatG(size) + " sixteenths, the section " +
+                                py::formatG(stepsIn(sec.metres[static_cast<std::size_t>(u.a)])));
+        }
+        const int lo = S(u.a), hi = E(u.b);
+        double sw = 50.0;
+        if (info_.funk()) {
+            sw = p.swing ? *p.swing : sec.swing ? *sec.swing : d_.swing;
+            if ((p.unit != 0.5 && p.unit != 1 && p.unit != 2) || (p.metre.den == 8 && p.metre.num % 3 == 0)) sw = 50.0;
+        }
+        for (const auto& sp : spans) {
+            int bar = -1;
+            for (std::size_t i = 0; i < starts.size(); ++i)
+                if (starts[i] <= sp.t && sp.t < ends[i]) {
+                    bar = static_cast<int>(i);
+                    break;
+                }
+            if (bar < 0 || u.skip.count(bar)) continue;
+            const int stop = u.loop ? hi : E(bar);
+            for (const auto& e : p.events) {
+                if (e.bar != sp.b) continue;
+                double at = sp.t + e.step * kStep;
+                if (at >= stop - 1 || !inside(at, u, starts, ends)) continue;
+                if (info_.funk()) at = sp.t + swung(e.step, sw) * kStep + p.late * kStep / 100;
+                const double f = (u.fade0 + (u.fade1 - u.fade0) * (at - lo) / std::max(1, hi - lo)) / 100;
+                std::vector<int> ps = e.pitches;
+                if (p.kind != "drums" && p.kind != "anvil")
+                    for (int& x : ps) x += u.up;
+                if (std::any_of(ps.begin(), ps.end(), [](int x) { return x < 0 || x > 127; })) continue;
+                const int v = clampInt(pyInt((e.vel + u.vel) * f), 1, 127);
+                NoteTrace tr;
+                tr.event = e.id;
+                tr.placement = u.id;
+                tr.repeat = sp.rep;
+                tr.key = e.id + "@" + u.id + "/r" + std::to_string(sp.rep);
+                const auto voiced = [&tr](std::size_t j) {
+                    NoteTrace t = tr;
+                    t.key += ".v" + std::to_string(j);
+                    return t;
+                };
+                if (p.kind == "anvil") {
+                    std::size_t j = 0;
+                    for (const auto& layer : anvilLayers(e.voice))
+                        placed.push_back({layer.lane, at, static_cast<double>(layer.length), {layer.pitch}, pyInt(layer.vel * v / 100.0), "", e.id, u.id, voiced(j++)});
+                } else if (p.kind == "drums") {
+                    for (std::size_t j = 0; j < ps.size(); ++j) {
+                        const int q = ps[j];
+                        std::string ln = p.part;
+                        if (p.part == "KIT") {
+                            ln = info_.drumLaneOfPitch(q);
+                            if (ln.empty()) py::raise("UnknownDrum", "pitch " + std::to_string(q) + " in KIT pattern " + p.name + " is no drum");
+                        }
+                        placed.push_back({ln, at, e.length, {q}, v, "", e.id, u.id, voiced(j)});
+                    }
+                } else {
+                    placed.push_back({p.part, at, e.length, ps, v, e.marks, e.id, u.id, tr});
+                }
+            }
+            for (const auto& c : p.controls)
+                if (c.bar == sp.b && sp.t + c.step * kStep < stop)
+                    control(coverLanes(p.part), sp.t + c.step * kStep, c.kind, c.values, u.id, sp.rep);
+            if (p.pump) {
+                const double pump = *p.pump;
+                const int beats = static_cast<int>(py::floorDivInt(stop - sp.t, kStep));
+                const double vals[4] = {pump, pump + (127 - pump) * .3, pump + (127 - pump) * .8, 127};
+                for (int beat = 0; beat < beats; beat += 4)
+                    for (int k = 0; k < 4; ++k)
+                        for (int li : coverLanes(p.part)) cc(li, sp.t + (beat + k) * kStep, 11, vals[k], u.id, sp.rep);
+            }
+        }
+    }
+    // derived lanes and layers
+    std::set<std::string> own;
+    for (const auto& x : placed) own.insert(x.lane);
+    struct Job {
+        int a, b;
+        const Derive* d;
+        bool go;
+        std::string label;  // MG-3595 derivation: "s<section>.d<line>" or "L<layer>"
+    };
+    std::vector<Job> jobs;
+    for (std::size_t j = 0; j < sec.derived.size(); ++j)
+        jobs.push_back({sec.derived[j].a, sec.derived[j].b, &sec.derived[j].derive, true, "s" + std::to_string(si) + ".d" + std::to_string(j)});
+    for (std::size_t j = 0; j < d_.layers.size(); ++j) {
+        const auto& l = d_.layers[j];
+        if (!l.sections || std::find(l.sections->begin(), l.sections->end(), sec.name) != l.sections->end())
+            jobs.push_back({0, sec.bars - 1, &l.derive, !own.count(l.derive.to), "L" + std::to_string(j)});
+    }
+    std::map<std::string, int> children;  // MG-3595: children made so far per parent key in this section
+    for (const auto& job : jobs) {
+        if (!job.go) continue;
+        const Derive& o = *job.d;
+        std::vector<Placed> from;
+        for (const auto& x : placed)
+            if (x.lane == o.from && S(job.a) - 1 <= x.at && x.at < E(job.b) - 1) from.push_back(x);
+        for (const auto& x : from) {
+            if (!(o.get("min", 0) - .2 <= x.length + .2) || x.length > o.get("max", 999)) continue;
+            std::vector<int> ps = x.pitches;
+            if (o.get("top", 0) != 0) ps = {*std::max_element(ps.begin(), ps.end())};
+            if (o.has("steps"))
+                for (int& q : ps) q = diatonic(q, pyInt(o.get("steps", 0)));
+            for (int& q : ps) q += pyInt(o.get("up", 0));
+            if (o.to == "SUB") {
+                ps.resize(std::min<std::size_t>(ps.size(), 1));
+                for (int& q : ps) q += 12 * std::max<int>(0, static_cast<int>(-py::floorDivInt(-(23 - q), 12)));
+            }
+            const double at = x.at + o.get("later", 0) * kStep;
+            if (at < E(job.b) - 1 && std::all_of(ps.begin(), ps.end(), [](int q) { return 0 <= q && q <= 127; })) {
+                NoteTrace tr = x.trace;
+                tr.parent = x.trace.key;
+                tr.derivation = job.label;
+                tr.child = children[x.trace.key]++;
+                tr.key = x.trace.key + ">" + job.label + ".c" + std::to_string(tr.child);
+                placed.push_back({o.to, at, o.has("len") ? o.get("len", 0) : x.length, ps, clampInt(pyInt(x.vel + o.get("vel", 0)), 1, 127), x.marks, "", "", std::move(tr)});
+            }
+        }
+    }
+    // mutes
+    for (const auto& m : sec.mutes) {
+        std::set<std::string> who;
+        for (const auto& x : m.who) {
+            if (!info_.kindOf(x).empty())
+                for (const auto& y : info_.covers(x)) who.insert(y);
+            else who.insert(x);
+        }
+        const bool all = who.count("ALL") != 0, ring = who.count("ring") != 0;
+        for (int i = m.a; i <= m.b; ++i) {
+            const double x0 = S(i) + m.st * kStep;
+            const double x1 = std::min<double>(E(i), S(i) + m.en * kStep);
+            std::vector<Placed> keep;
+            for (auto& x : placed) {
+                if (all || who.count(x.lane)) {
+                    if (x0 - 1 <= x.at && x.at < x1 - 1) continue;
+                    if (x.at < x0 && x0 < x.at + x.length * kStep && !ring) x.length = (x0 - x.at) / kStep;
+                }
+                keep.push_back(x);
+            }
+            placed = std::move(keep);
+        }
+    }
+    for (const auto& x : placed) {
+        const int li = lane(x.lane);
+        auto& notes = song_.lanes[static_cast<std::size_t>(li)].notes;
+        const std::size_t n = notes.size();
+        note(li, x.at, x.length, x.pitches, x.vel, x);
+        if (n >= notes.size()) py::raise("IndexError", "list index out of range");
+        begins_[static_cast<std::size_t>(li)].emplace_back(x.at, notes[n].start);
+        ornament(li, x.at, x.length, x.marks);
+    }
+    std::set<int> barsUsed;
+    // Consume the original random stream first, even for an overridden lane.
+    // The section owns its placements, including attacks nudged across a bar line.
+    int literalCount = 0;
+    for (const auto& [code, take] : sec.takes) {
+        auto& targetLane=song_.lanes[static_cast<std::size_t>(lane(code))];
+        if (!take.wireOrder.empty()) {
+            if (!targetLane.wireOrder.empty()) py::raise("ValueError","Duplicate TAKE wire order for lane");
+            targetLane.wireOrder=take.wireOrder;
+        }
+        auto& notes = targetLane.notes;
+        const auto first = notes.begin() + static_cast<std::ptrdiff_t>(beforeTake.at(code));
+        // A humanized attack may belong to this placement even when it sounds in the previous section.
+        if (take.preserveEdges) {
+            notes.erase(std::remove_if(first, notes.end(), [&](const BuiltNote& n) {
+                return n.start >= starts.front() && n.start + n.length <= song_.now;
+            }), notes.end());
+        } else notes.resize(beforeTake.at(code));
+        const auto placement = "s" + std::to_string(si + 1) + ".take." + code;
+        int index = 0;
+        for (const auto& n : take.notes) {
+            if (n.start + n.duration > song_.now - starts.front())
+                py::raise("ValueError", "TAKE exceeds section at line " + std::to_string(take.line));
+            const int at = starts.front() + n.start;
+            NoteTrace trace;
+            trace.event = "take:" + code + "#" + std::to_string(++index);
+            trace.placement = placement;
+            trace.key = trace.event + "@" + placement + "/r0/p0";
+            notes.push_back({at, n.duration, n.pitch, n.velocity, trace.event, placement, trace, true});
+            barsUsed.insert(static_cast<int>(std::upper_bound(starts.begin(), starts.end(), at) - starts.begin()) - 1);
+            ++literalCount;
+        }
+    }
+    std::erase_if(placed, [&](const Placed& x) { return sec.takes.count(x.lane) != 0; });
+    for (const auto& x : placed) {
+        int bar = -1;
+        for (std::size_t i = 0; i < starts.size(); ++i)
+            if (starts[i] <= x.at && x.at < ends[i]) {
+                bar = static_cast<int>(i);
+                break;
+            }
+        if (bar < 0) py::raise("StopIteration", "a note of section \"" + sec.name + "\" starts outside its bars");
+        barsUsed.insert(bar);
+    }
+    std::string empty;
+    for (int i = 0; i < sec.bars; ++i)
+        if (!barsUsed.count(i)) empty += (empty.empty() ? "" : " ") + std::to_string(i + 1);
+    if (!empty.empty()) remark("section \"" + sec.name + "\": no notes start in bar " + empty + " (fine if meant)");
+    SectionRow row{sec.name, sec.bars, static_cast<int>(placed.size()) + literalCount, {}};
+    for (const auto& l : info_.lanes)
+        if (sec.takes.count(l.code) || std::any_of(placed.begin(), placed.end(), [&](const Placed& x) { return x.lane == l.code; }))
+            row.lanes.push_back(l.code);
+    song_.table.push_back(std::move(row));
+}
+
+void Builder::writeBends() {
+    for (std::size_t li = 0; li < gestures_.size(); ++li) {
+        if (gestures_[li].empty()) continue;
+        auto begins = begins_[li];
+        std::sort(begins.begin(), begins.end());
+        std::vector<Gesture> ready;
+        for (const auto& g : gestures_[li]) {
+            auto points = g.points;
+            double back = g.back;
+            const double first = points.front().first, end = points.back().first;
+            if (points.back().second == 0) {
+                points.pop_back();
+                back = end;
+            }
+            std::vector<int> early;
+            for (const auto& [at, real] : begins)
+                if (std::fabs(at - first) < 1) early.push_back(real);
+            if (!early.empty() && !points.empty())
+                points.front().first = std::min(first, static_cast<double>(*std::min_element(early.begin(), early.end())));
+            for (const auto& [at, real] : begins)
+                if (at >= end - 1) back = std::min(back, static_cast<double>(real));
+            if (!points.empty()) {
+                std::vector<std::pair<double, double>> kept;
+                for (const auto& x : points)
+                    if (x.first < back) kept.push_back(x);
+                ready.push_back({kept, back});
+            }
+        }
+        std::erase_if(ready, [](const Gesture& g) { return g.points.empty(); });
+        std::stable_sort(ready.begin(), ready.end(), [](const Gesture& a, const Gesture& b) { return a.points[0].first < b.points[0].first; });
+        std::map<int, double> bends;
+        for (std::size_t i = 0; i < ready.size(); ++i) {
+            const auto& points = ready[i].points;
+            const double back = ready[i].back;
+            std::vector<std::pair<double, double>> later;
+            for (std::size_t j = i + 1; j < ready.size(); ++j)
+                if (ready[j].points[0].first > points[0].first) later.emplace_back(ready[j].points[0].first, ready[j].back);
+            auto all = points;
+            all.emplace_back(back, 0.0);
+            for (const auto& [t, v] : all) {
+                bool covered = false;
+                for (const auto& [a, b] : later)
+                    if ((a <= t && t < b) || (a <= t && v == 0 && t == back && t <= b)) covered = true;
+                if (!covered) bends[pyInt(t)] = v;
+            }
+        }
+        for (const auto& [t, v] : bends) bend(static_cast<int>(li), t, v);
+    }
+}
+
+BuiltSong Builder::build() {
+    std::set<std::string> used;
+    for (std::size_t si = 0; si < d_.sections.size(); ++si) doSection(si, used);
+    for (const auto& p : d_.patterns)
+        if (!used.count(p.name)) remark("pattern " + p.name + " is never used");
+    for (const auto& l : d_.layers) {
+        if (!l.sections) continue;
+        for (const auto& x : *l.sections)
+            if (std::none_of(d_.sections.begin(), d_.sections.end(), [&](const Section& s) { return s.name == x; }))
+                remark("LAYER names a section \"" + x + "\" that does not exist");
+    }
+    for (const auto& l : song_.lanes) {
+        if (std::none_of(l.notes.begin(), l.notes.end(), [](const BuiltNote& n) { return n.literal; })) continue;
+        std::vector<const BuiltNote*> ordered;
+        for (const auto& n : l.notes) ordered.push_back(&n);
+        std::stable_sort(ordered.begin(), ordered.end(), [](const auto* a, const auto* b) { return a->start < b->start; });
+        std::map<int, int> ends, literalEnds;
+        for (const auto* n : ordered) {
+            if ((n->literal && ends[n->pitch] > n->start) || literalEnds[n->pitch] > n->start)
+                py::raise("ValueError", "TAKE overlaps a same-pitch note in a neighbouring section");
+            ends[n->pitch] = std::max(ends[n->pitch], n->start + n->length);
+            if (n->literal) literalEnds[n->pitch] = n->start + n->length;
+        }
+    }
+    song_.written = std::any_of(song_.lanes.begin(), song_.lanes.end(), [](const BuiltLane& l) { return !l.notes.empty(); });
+    if (song_.written) writeBends();
+    return std::move(song_);
+}
+
+}  // namespace
+
+Result<BuiltSong> expandChart(ChartDocument& doc, const ExpandOptions& options) {
+    if (!doc.fatal.empty()) return Error{"chart.expand.reader_stopped", "the builder stops while reading: " + doc.fatal};
+    try {
+        Builder b(doc, options);
+        return b.build();
+    } catch (const py::PyError& e) {
+        if (e.kind == "UnknownDrum") return Error{"chart.expand.unknown_drum_pitch", e.message};
+        return Error{"chart.expand.builder_stopped", e.kind + ": " + e.message};
+    }
+}
+
+}  // namespace mg::chart

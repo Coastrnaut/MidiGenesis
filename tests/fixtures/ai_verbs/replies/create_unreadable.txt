@@ -1,0 +1,9 @@
+BEGIN CHART
+SONG "Broken"
+TEMPO 140
+PAT chug GTL
+G X.X. X.X. X.X. X.X. : E2
+SECTION "Intro" bars=2
+1-2 chug, nosuchpattern
+WOBBLE
+END CHART

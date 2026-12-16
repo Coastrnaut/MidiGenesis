@@ -274,6 +274,10 @@ void plainHttpGet(const GuardedHttpRequest& r, const std::atomic<bool>& cancel, 
 }  // namespace
 
 // MG-168: the single guarded HTTP transport shared by every provider adapter.
+bool requestLeft(const GuardedHttpResult& r) {
+    return r.decision.allowed && (r.status != 0 || r.uploadStarted || r.uploadComplete || r.resendRefused);
+}
+
 GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic<bool>& cancel) {
     detail::countTransportAttempt();  // MG-292: every call, including those the policy refuses
     GuardedHttpResult out;
@@ -302,6 +306,9 @@ GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic
     }
     QNetworkAccessManager nam;
     nam.setRedirectPolicy(QNetworkRequest::ManualRedirectPolicy);  // MG-139 FR-007: redirects are never followed
+    // MG-1196: a request to this computer goes to the admitted endpoint itself, never through a system or application
+    // proxy (as plainHttpGet). Loopback only: approved remote hosts keep the proxy settings of this computer.
+    if (out.decision.code == QLatin1String("net.ok_loopback")) nam.setProxy(QNetworkProxy::NoProxy);
     QNetworkRequest nreq(out.decision.url);
     for (const auto& [name, value] : r.headers) nreq.setRawHeader(name, value);
     nreq.setTransferTimeout(r.timeoutMs);
@@ -360,6 +367,7 @@ GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic
     }
     // RP-179: uploadProgress(sent, total) with sent == total means the whole body was handed to the connection.
     QObject::connect(reply, &QNetworkReply::uploadProgress, &loop, [&](qint64 sent, qint64 total) {
+        if (sent > 0) out.uploadStarted = true;
         if (total > 0 && sent >= total) out.uploadComplete = true;
     });
     QObject::connect(reply, &QNetworkReply::downloadProgress, &loop, [&](qint64 received, qint64) {
@@ -570,6 +578,7 @@ mg::ai::StructuredResponse OpenAiCompatibleProvider::send(const mg::ai::Structur
         }
     const auto res = guardedPostJson(hr, cancelled_);
     hr.headers.clear();
+    if (cfg_.onTransport) cfg_.onTransport(hr.body, requestLeft(res));  // MG-1196
     last_.elapsedMs = res.elapsedMs;
     last_.httpStatus = res.status;
     const int status = res.status;

@@ -1,0 +1,324 @@
+// MG-3589 studio AI verbs panel (offscreen, T013). Every backend here is a mock: the scripted ModelProvider through
+// ModelProviderVerbTransport, or a blocking test transport for Cancel; nothing reaches a real model or a network. Rows:
+// section edit reaches the preview in 3 actions after the bars are selected (sentence, Prepare, Send) and changes the
+// song only on Apply, with one "applied" outcome carrying the call record id; Ask shows bar links, never writes; an
+// ambiguity question blocks the send and is never sent; a decline changes nothing; Cancel stops the call and writes
+// nothing; Apply after the song moved is refused and nothing is overwritten; Ask after a manual edit sends the current
+// notes as MGL with the out-of-date line while edit verbs are refused before sending; Create applies a new chart song.
+#include "mg_test_main.h"
+#include <QSignalSpy>
+#include <QFutureWatcher>
+#include <QtTest>
+
+#include <atomic>
+#include <chrono>
+#include <fstream>
+#include <sstream>
+#include <thread>
+
+#include "accessible_naming.h"
+#include "ai_verb_panel.h"
+#include "ai_verb_preview.h"
+#include "midigenesis/generators/edit.h"
+#include "midigenesis/workspace/chart_project.h"
+#include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace/store.h"
+
+using namespace mg;
+using namespace mg::gui;
+namespace v = mg::ai::verbs;
+namespace cp = mg::ws::chartproj;
+
+namespace {
+std::string fixture(const std::string& rel) {
+    std::ifstream f(std::string(MG_FIXTURE_DIR) + "/ai_verbs/" + rel, std::ios::binary);
+    std::ostringstream s;
+    s << f.rdbuf();
+    return s.str();
+}
+
+std::string replaceAll(std::string s, const std::string& from, const std::string& to) {
+    for (std::size_t i = 0; (i = s.find(from, i)) != std::string::npos; i += to.size()) s.replace(i, from.size(), to);
+    return s;
+}
+
+std::string filled(const std::string& name, const v::VerbRequest& r, const std::string& removed) {
+    std::string ctx = "BEGIN CONTEXT BEFORE\n";
+    for (const auto& l : r.contextBefore) ctx += l + "\n";
+    ctx += "END CONTEXT\nBEGIN CONTEXT AFTER\n";
+    for (const auto& l : r.contextAfter) ctx += l + "\n";
+    ctx += "END CONTEXT";
+    std::string t = replaceAll(fixture("replies/" + name), "{{CONTEXT}}", ctx);
+    t = replaceAll(t, "{{PLACEMENT}}", r.placements.front().substr(0, r.placements.front().find(' ')));
+    return replaceAll(t, "{{REMOVED}}", removed);
+}
+
+std::shared_ptr<ModelProviderVerbTransport> mock(const std::string& reply) {
+    ai::StructuredResponse r;
+    r.ok = true;
+    r.text = reply;
+    r.stopReason = ai::StopReason::EndTurn;
+    r.requestId = "call-mock-1";
+    auto p = std::make_shared<ai::ScriptedModelProvider>("verbs-mock", ai::localCompatibleCapabilities(false), std::vector<ai::StructuredResponse>{r});
+    return std::make_shared<ModelProviderVerbTransport>(p, QStringLiteral("Mock Claude Code"), 1024);
+}
+
+// Blocks until cancelled (bounded), then reports a cancelled call.
+class BlockingTransport : public VerbTransport {
+public:
+    QString label() const override { return QStringLiteral("Blocking mock"); }
+    bool isMock() const override { return true; }
+    VerbSendResult send(const v::VerbRequest&) override {
+        started = true;
+        for (int i = 0; i < 500 && !stop; ++i) std::this_thread::sleep_for(std::chrono::milliseconds(10));
+        VerbSendResult r;
+        r.callRecordId = "call-blocked";
+        r.cancelled = stop.load();
+        r.failureCode = r.cancelled ? "" : "test.timeout";
+        return r;
+    }
+    void cancel() override { stop = true; }
+    std::atomic<bool> started{false}, stop{false};
+};
+
+struct Song {
+    ws::MemoryWorkspaceStore store;
+    std::optional<ws::WorkspaceService> svc;
+    explicit Song(bool withChart = true) {
+        svc.emplace(ws::WorkspaceService::create(store, "verbs-gui").take());
+        if (withChart) {
+            ws::Actor person = ws::Actor::user();
+            person.fileImport = true;
+            (void)cp::importChart(*svc, "main", fixture("industrial-small.mgchart"), chart::Dialect::Industrial, "claude-test", person);
+        }
+    }
+    Composition score() { return svc->snapshot("main").value().envelope.score; }
+    std::string hash() { return edit::canonicalEventHash(score()); }
+    Tick bar(int b) { return score().timeMap.barToTick(b - 1); }
+};
+
+v::VerbScope drums(Song& s) {
+    v::VerbScope sc;
+    sc.occurrenceId = "s2";
+    sc.lanes = {"KICK", "SNARE", "HATS"};
+    sc.begin = s.bar(5);
+    sc.end = s.bar(9);
+    return sc;
+}
+
+// The request the panel will build (the same inputs give the same bytes) and the reply with the echoed blocks filled.
+std::string sectionReply(Song& s, const std::string& name) {
+    const Composition base = s.score();
+    auto head = s.svc->snapshot("main").value();
+    v::VerbInput in;
+    in.verb = v::Verb::SectionEdit;
+    in.sentence = "make the drums half-time here";
+    in.baseRevision = head.revision.id.str();
+    in.baseToken = head.token.str();
+    in.song = &base;
+    in.scope = drums(s);
+    const auto req = *v::buildVerbRequest(in).value().request;
+    auto probe = v::checkVerbReply(req, &base, filled(name, req, "none"));
+    std::string removed = "none";
+    if (probe.ok() && !probe.value().removedEvents.empty()) {
+        removed.clear();
+        for (const auto& e : probe.value().removedEvents) removed += (removed.empty() ? "" : " ") + e;
+    }
+    return filled(name, req, removed);
+}
+}  // namespace
+
+class TestAiVerbsGui : public QObject {
+    Q_OBJECT
+private slots:
+    void sectionEditInThreeActions() {
+        Song s;
+        const std::string before = s.hash();
+        AiVerbPanel panel(*s.svc, "main");
+        auto t = mock(sectionReply(s, "section_valid.txt"));
+        panel.setTransport(t);
+        panel.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&panel));
+        QVERIFY(panel.backendText().contains("Mock Claude Code") && panel.backendText().contains("mock"));
+        // the host selected bars 5-8 of the first chorus on the drum lanes
+        panel.setVerb(v::Verb::SectionEdit);
+        panel.setSelection(drums(s));
+        QVERIFY(panel.scopeText().contains("s2") && panel.scopeText().contains("KICK"));
+        // action 1: the sentence; action 2: Prepare; action 3: Send
+        panel.setSentence("make the drums half-time here");
+        QVERIFY(panel.prepare());
+        QVERIFY(panel.outboundText().startsWith("VERB section_edit\nSENTENCE\nmake the drums half-time here\n"));
+        QCOMPARE(s.hash(), before);  // nothing sent, nothing written
+        QVERIFY(panel.confirmSend());
+        QTRY_VERIFY_WITH_TIMEOUT(!panel.busy() && panel.preview()->applyEnabled(), 10000);
+        QVERIFY2(panel.keptCandidate().has_value(), qPrintable(panel.statusText()));
+        QVERIFY(panel.preview()->text().contains("02 Snare"));
+        QCOMPARE(s.hash(), before);  // kept as a candidate, not applied
+        QVERIFY(panel.outcomes().empty());
+        const auto defects = namingDefects(&panel);
+        for (const auto& d : defects) qWarning() << d.rule << d.path << d.name << d.detail;
+        QVERIFY(defects.isEmpty());
+        QSignalSpy changed(&panel, &AiVerbPanel::songChanged);
+        QVERIFY(panel.applyResult());
+        QCOMPARE(changed.count(), 1);
+        QVERIFY(s.hash() != before);
+        QCOMPARE(panel.outcomes().size(), std::size_t{1});
+        QCOMPARE(panel.outcomes()[0].kind, std::string("applied"));
+        QVERIFY(!panel.outcomes()[0].callRecordId.empty());
+        QCOMPARE(t->outcomes.size(), std::size_t{1});  // the outcome reached the backend's record port
+        QVERIFY(t->outcomes[0].text().find("ai.verb.outcome applied") == 0);
+    }
+
+    void askShowsBarLinksAndNeverWrites() {
+        Song s;
+        const std::string before = s.hash();
+        AiVerbPanel panel(*s.svc, "main");
+        panel.setTransport(mock(fixture("replies/ask_answer.txt")));
+        panel.setVerb(v::Verb::Ask);
+        v::VerbScope sc;
+        sc.occurrenceId = "s2";
+        panel.setSelection(sc);
+        panel.setSentence("why is the chorus weak?");
+        QVERIFY(panel.prepare());
+        QVERIFY(panel.confirmSend());
+        QTRY_VERIFY_WITH_TIMEOUT(!panel.busy() && !panel.answerText().isEmpty(), 10000);
+        QVERIFY(panel.barLinks().contains("bar:5") && panel.barLinks().contains("bar:8"));
+        QVERIFY(!panel.barLinks().contains("bar:99"));
+        QVERIFY(panel.answerText().contains("no such bar"));
+        QSignalSpy bars(&panel, &AiVerbPanel::barRequested);
+        panel.openBarLink("bar:5");
+        QCOMPARE(bars.count(), 1);
+        QCOMPARE(bars.at(0).at(0).toInt(), 5);
+        panel.openBarLink("bar:99");
+        QCOMPARE(bars.count(), 1);
+        QVERIFY(!panel.keptCandidate() && !panel.preview()->applyEnabled());
+        QCOMPARE(s.hash(), before);
+        QCOMPARE(panel.outcomes().back().kind, std::string("answered"));
+    }
+
+    void questionBlocksSend() {
+        Song s;
+        AiVerbPanel panel(*s.svc, "main");
+        auto p = std::make_shared<ai::ScriptedModelProvider>("verbs-mock", ai::localCompatibleCapabilities(false), std::vector<ai::StructuredResponse>{});
+        panel.setTransport(std::make_shared<ModelProviderVerbTransport>(p, QStringLiteral("Mock"), 1024));
+        panel.setVerb(v::Verb::Ask);
+        panel.setSentence("make the chorus louder");
+        QVERIFY(panel.prepare());
+        QVERIFY(panel.questionText().contains("Chorus") || panel.questionText().contains("chorus"));
+        QCOMPARE(panel.questionChoices().size(), 2);
+        QVERIFY(panel.outboundText().isEmpty());
+        QVERIFY(!panel.confirmSend());  // nothing to send while a question is open
+        QCOMPARE(p->calls(), 0);
+        QVERIFY(panel.answerQuestion(1));
+        QVERIFY(panel.questionText().isEmpty());
+        QVERIFY(panel.outboundText().contains("s4"));
+        QVERIFY(!panel.outboundText().contains("Which"));
+        QCOMPARE(p->calls(), 0);
+    }
+
+    void declineChangesNothing() {
+        Song s;
+        const std::string before = s.hash();
+        AiVerbPanel panel(*s.svc, "main");
+        panel.setTransport(mock(fixture("replies/decline.txt")));
+        panel.setVerb(v::Verb::SectionEdit);
+        panel.setSelection(drums(s));
+        panel.setSentence("make the drums half-time here");
+        QVERIFY(panel.prepare() && panel.confirmSend());
+        QTRY_VERIFY_WITH_TIMEOUT(!panel.busy() && !panel.outcomes().empty(), 10000);
+        QCOMPARE(panel.outcomes().back().kind, std::string("declined"));
+        QVERIFY(panel.answerText().contains("declined"));
+        QCOMPARE(s.hash(), before);
+    }
+
+    void cancelWritesNothing() {
+        Song s;
+        const std::string before = s.hash();
+        AiVerbPanel panel(*s.svc, "main");
+        auto t = std::make_shared<BlockingTransport>();
+        panel.setTransport(t);
+        panel.setVerb(v::Verb::SectionEdit);
+        panel.setSelection(drums(s));
+        panel.setSentence("make the drums half-time here");
+        QVERIFY(panel.prepare() && panel.confirmSend());
+        QTRY_VERIFY_WITH_TIMEOUT(t->started.load(), 5000);
+        QVERIFY(panel.busy());
+        panel.cancel();
+        // The call has ended but its result is not handled yet (no event loop here): still busy, and Send cannot resend.
+        auto* worker = panel.findChild<QFutureWatcherBase*>(QString(), Qt::FindDirectChildrenOnly);
+        QVERIFY(worker);
+        worker->waitForFinished();
+        QVERIFY(panel.busy());
+        QVERIFY(!panel.confirmSend());
+        QTRY_VERIFY_WITH_TIMEOUT(!panel.busy(), 10000);
+        QCOMPARE(panel.outcomes().size(), std::size_t{1});
+        QCOMPARE(panel.outcomes()[0].kind, std::string("cancelled"));
+        QCOMPARE(panel.outcomes()[0].callRecordId, std::string("call-blocked"));
+        QVERIFY(!panel.confirmSend());  // never resent
+        QCOMPARE(s.hash(), before);
+    }
+
+    void staleApplyRefused() {
+        Song s;
+        AiVerbPanel panel(*s.svc, "main");
+        panel.setTransport(mock(sectionReply(s, "section_valid.txt")));
+        panel.setVerb(v::Verb::SectionEdit);
+        panel.setSelection(drums(s));
+        panel.setSentence("make the drums half-time here");
+        QVERIFY(panel.prepare() && panel.confirmSend());
+        QTRY_VERIFY_WITH_TIMEOUT(!panel.busy() && panel.preview()->applyEnabled(), 10000);
+        // the person edits the song meanwhile (a pad note moves up)
+        auto head = s.svc->snapshot("main").value();
+        Composition moved = head.envelope.score;
+        for (auto& t : moved.tracks)
+            if (t.name == "21 Dark pad" && !t.notes.empty()) t.notes.front().pitch += 1;
+        ws::ChangeRequest req{"main", head.token.str(), ws::envelopeFromScore(moved).value(), ws::ChangeKind::ManualEdit, "edit", "edit", {}};
+        QVERIFY(s.svc->commit(req, ws::Actor::user()).ok());
+        const std::string edited = s.hash();
+        QVERIFY(!panel.applyResult());
+        QVERIFY2(panel.statusText().contains("refused"), qPrintable(panel.statusText()));
+        QCOMPARE(s.hash(), edited);
+        QCOMPARE(panel.outcomes().back().kind, std::string("refused"));
+    }
+
+    void askAfterManualEditSendsCurrentNotes() {
+        Song s;
+        auto head = s.svc->snapshot("main").value();
+        Composition edited = head.envelope.score;
+        for (auto& t : edited.tracks)
+            if (t.name == "02 Snare") t.notes.front().velocity = t.notes.front().velocity > 64 ? 30 : 120;
+        ws::ChangeRequest req{"main", head.token.str(), ws::envelopeFromScore(edited).value(), ws::ChangeKind::ManualEdit, "edit", "edit", {}};
+        QVERIFY(s.svc->commit(req, ws::Actor::user()).ok());
+        AiVerbPanel panel(*s.svc, "main");
+        panel.setTransport(mock("unused"));
+        panel.setVerb(v::Verb::Ask);
+        panel.setSentence("what changed?");
+        QVERIFY(panel.prepare());
+        QVERIFY(panel.outboundText().contains("SONG mgl\n") && panel.outboundText().contains("out of date"));
+        panel.setVerb(v::Verb::SectionEdit);
+        panel.setSelection(drums(s));
+        panel.setSentence("make the drums half-time here");
+        QVERIFY(!panel.prepare());
+        QVERIFY(panel.statusText().contains("ai.verb.chart_stale") && panel.statusText().contains("02 Snare"));
+        QVERIFY(panel.outboundText().isEmpty());
+    }
+
+    void createAppliesNewSong() {
+        Song s(false);
+        AiVerbPanel panel(*s.svc, "main");
+        panel.setTransport(mock(fixture("replies/create_valid.txt")));
+        panel.setVerb(v::Verb::Create);
+        panel.setSentence("an industrial metal song at 140 BPM with a half-time bridge");
+        QVERIFY(panel.prepare() && panel.confirmSend());
+        QTRY_VERIFY_WITH_TIMEOUT(!panel.busy() && panel.preview()->applyEnabled(), 10000);
+        QVERIFY(!panel.keptCandidate());
+        QSignalSpy created(&panel, &AiVerbPanel::createApplied);
+        QVERIFY2(panel.applyResult(), qPrintable(panel.statusText()));
+        QCOMPARE(created.count(), 1);
+        QCOMPARE(s.score().sections.size(), std::size_t{2});
+        QCOMPARE(s.score().metadata.at(cp::kWriterKey), std::string("claude-code"));
+    }
+};
+
+MG_QTEST_MAIN(test_ai_verbs_gui, TestAiVerbsGui)
+#include "test_ai_verbs_gui.moc"

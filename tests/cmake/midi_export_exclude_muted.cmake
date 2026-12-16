@@ -1,0 +1,128 @@
+# MG-1390: midi-export --exclude-muted leaves the muted tracks out of the song file as well as out of the stems.
+# cmake -DCLI=<midigenesis> -DORACLE=<mg_oracle_smf> -DWORK=<dir> -P midi_export_exclude_muted.cmake
+# The project is written here by hand: Lead, Pad (muted, longest note), Bass, Sketch (muted, no music). Track names and
+# track counts are read from the file bytes, not through the product.
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
+file(REMOVE_RECURSE "${WORK}")
+file(MAKE_DIRECTORY "${WORK}/with" "${WORK}/without" "${WORK}/refused")
+
+function(track out id name role channel muted notes)
+    set(${out} "{\"channel\":${channel},\"controls\":[],\"engine\":\"\",\"id\":${id},\"locked\":false,\"muted\":${muted},\"name\":\"${name}\",\"notes\":[${notes}],\"program\":0,\"role\":\"${role}\",\"solo\":false}" PARENT_SCOPE)
+endfunction()
+function(write_project path lead_muted bass_muted)
+    track(_lead 10 "Lead" "lead" 0 ${lead_muted} "[1,0,480,60,90,0,false,\"\"],[2,480,480,62,90,0,false,\"\"]")
+    track(_pad 11 "Pad" "pad" 1 true "[3,0,3840,48,80,0,false,\"\"]")
+    track(_bass 12 "Bass" "bass" 2 ${bass_muted} "[4,0,960,36,100,0,false,\"\"]")
+    track(_sketch 13 "Sketch" "other" 3 true "")
+    set(_body "{\"chords\":[],\"key\":{\"scale\":\"major\",\"tonic\":0},\"keyChanges\":[],\"metadata\":{},\"motifs\":[],\"nextId\":20,\"schema\":\"midigenesis.composition\",\"schemaVersion\":1,\"sections\":[{\"bars\":2,\"energy\":0.5,\"label\":\"a\",\"locked\":false,\"startBar\":0,\"tension\":0.5,\"type\":\"a\"}],\"seed\":1,\"time\":{\"meters\":[{\"bar\":0,\"denominator\":4,\"numerator\":4}],\"ppq\":480,\"tempos\":[{\"microsPerQuarter\":500000,\"tick\":0}]},\"title\":\"Muted tracks\",\"tracks\":[${_lead},${_pad},${_bass},${_sketch}]}")
+    string(SHA256 _sha "${_body}")
+    # file(WRITE) writes CRLF on Windows, which breaks the body hash; file(CONFIGURE) keeps LF and adds the final newline.
+    set(_ps_text "{\"contentSha256\":\"${_sha}\",\"format\":\"midigenesis.project\",\"formatVersion\":1}\n${_body}")
+    file(CONFIGURE OUTPUT "${path}" CONTENT "@_ps_text@" @ONLY NEWLINE_STYLE UNIX)
+endfunction()
+function(check what)
+    if(NOT (${ARGN}))
+        message(FATAL_ERROR "midi_export_exclude_muted: ${what}")
+    endif()
+endfunction()
+function(count_tracks out path)
+    file(READ "${path}" _hex HEX)
+    string(REGEX MATCHALL "4d54726b" _found "${_hex}")  # "MTrk"
+    list(LENGTH _found _n)
+    set(${out} ${_n} PARENT_SCOPE)
+endfunction()
+function(has_name out path name)
+    file(READ "${path}" _hex HEX)
+    string(HEX "${name}" _name)
+    string(LENGTH "${name}" _len)
+    string(FIND "${_hex}" "ff030${_len}${_name}" _at)  # track name event; every name here is shorter than 10 bytes
+    if(_at GREATER_EQUAL 0)
+        set(${out} TRUE PARENT_SCOPE)
+    else()
+        set(${out} FALSE PARENT_SCOPE)
+    endif()
+endfunction()
+
+write_project("${WORK}/song.mgproj" false false)
+file(SHA256 "${WORK}/song.mgproj" _before)
+file(WRITE "${WORK}/lanes.json" "{\"format\":\"mg.controller_lanes\",\"version\":1,\"lanes\":[{\"track\":2,\"target\":\"cc:11\",\"interpolation\":\"step\",\"points\":[{\"bar\":1,\"value\":10}]},{\"track\":3,\"target\":\"cc:11\",\"interpolation\":\"step\",\"points\":[{\"bar\":1,\"value\":20}]}]}\n")
+foreach(_side IN ITEMS without with)
+    set(_option "")
+    if(_side STREQUAL "with")
+        set(_option --exclude-muted)
+    endif()
+    execute_process(COMMAND "${CLI}" midi-export "${WORK}/song.mgproj" --dir "${WORK}/${_side}" --name song
+                            --lanes "${WORK}/lanes.json" ${_option}
+                    RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _err)
+    check("${_side}: exit ${_rc}: ${_out}${_err}" _rc EQUAL 0)
+    execute_process(COMMAND "${ORACLE}" "${WORK}/${_side}/song" --project "${WORK}/song.mgproj" --lanes "${WORK}/lanes.json"
+                    RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _err)
+    check("${_side}: the independent reader disagrees: ${_out}${_err}" _rc EQUAL 0)
+endforeach()
+file(SHA256 "${WORK}/song.mgproj" _after)
+check("the project file changed" _before STREQUAL _after)
+
+# Without the option: every track, as before.
+count_tracks(_n "${WORK}/without/song/song.mid")
+check("without: ${_n} tracks, expected 5" _n EQUAL 5)
+foreach(_name Lead Pad Bass Sketch)
+    has_name(_has "${WORK}/without/song/song.mid" "${_name}")
+    check("without: ${_name} is missing" _has)
+endforeach()
+# With the option: conductor, Lead and Bass.
+count_tracks(_n "${WORK}/with/song/song.mid")
+check("with: ${_n} tracks, expected 3" _n EQUAL 3)
+foreach(_name Lead Bass)
+    has_name(_has "${WORK}/with/song/song.mid" "${_name}")
+    check("with: ${_name} is missing" _has)
+endforeach()
+foreach(_name Pad Sketch)
+    has_name(_has "${WORK}/with/song/song.mid" "${_name}")
+    check("with: the muted track ${_name} is in the song file" NOT _has)
+endforeach()
+# The stems of the kept tracks do not change (same conductor, same end), and no muted stem is written.
+foreach(_stem 01-Lead.mid 03-Bass.mid)
+    file(SHA256 "${WORK}/without/song/stems/${_stem}" _a)
+    file(SHA256 "${WORK}/with/song/stems/${_stem}" _b)
+    check("${_stem} differs between the two exports" _a STREQUAL _b)
+endforeach()
+file(GLOB _stems RELATIVE "${WORK}/with/song/stems" "${WORK}/with/song/stems/*")
+list(SORT _stems)
+list(JOIN _stems " " _stems)
+check("with: stems are ${_stems}" _stems STREQUAL "01-Lead.mid 03-Bass.mid")
+
+file(READ "${WORK}/with/song/stems.json" _meta)
+string(JSON _tracks GET "${_meta}" song tracks)
+check("stems.json: song.tracks ${_tracks}" _tracks EQUAL 3)
+string(JSON _version GET "${_meta}" version)
+check("stems.json: version ${_version}" _version EQUAL 3)
+foreach(_i 1 3)
+    string(JSON _why GET "${_meta}" stems ${_i} excluded)
+    check("stems.json: track index ${_i} has the reason '${_why}'" _why STREQUAL "muted")
+endforeach()
+file(READ "${WORK}/without/song/stems.json" _meta)
+string(JSON _why GET "${_meta}" stems 3 excluded)
+check("without: the empty track has the reason '${_why}'" _why STREQUAL "empty")
+
+file(READ "${WORK}/with/song/daw_import_checklist.md" _list)
+check("checklist: track count" _list MATCHES "imports as 2 MIDI tracks")
+check("checklist: the line about muted tracks" _list MATCHES "Tracks marked `excluded: muted`")
+check("checklist: a box for a lane that was not exported" NOT _list MATCHES "- \\[ \\] Track 2:")
+check("checklist: the exported lane" _list MATCHES "- \\[ \\] Track 3: cc:11")
+file(READ "${WORK}/without/song/daw_import_checklist.md" _list)
+check("checklist without the option: track count" _list MATCHES "imports as 4 MIDI tracks")
+check("checklist without the option: line about muted tracks" NOT _list MATCHES "excluded: muted")
+
+# Every track with music muted: refused, and nothing is written.
+write_project("${WORK}/silent.mgproj" true true)
+execute_process(COMMAND "${CLI}" midi-export "${WORK}/silent.mgproj" --dir "${WORK}/refused" --name song --exclude-muted
+                RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _err)
+check("all muted: exit ${_rc}: ${_err}" _rc EQUAL 5 AND _err MATCHES "production\\.empty")
+file(GLOB _left "${WORK}/refused/*")
+check("all muted: files were left: ${_left}" NOT _left)
+# MG-1529: the bundle of `export` too, and it makes no destination folder first.
+execute_process(COMMAND "${CLI}" export "${WORK}/silent.mgproj" --dir "${WORK}/no-folder" --name song --no-audio --exclude-muted
+                RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _err)
+check("export, all muted: exit ${_rc}: ${_err}" _rc EQUAL 6 AND _err MATCHES "bundle\\.all_muted")
+check("export, all muted: a folder was made" NOT EXISTS "${WORK}/no-folder")
+message("midi_export_exclude_muted: OK")

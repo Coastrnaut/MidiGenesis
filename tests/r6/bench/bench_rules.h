@@ -1,6 +1,6 @@
 #pragma once
 // MG-719 (R6-151): the mg.bench.v1 report rules shared by governance.r6_bench_report_schema and cli.r6_bench_smoke:
-// the published JSON Schema (docs/lab/engineering/rounds/round6/bench/bench-report.schema.json, checked with the MCP
+// the published JSON Schema (resources/bench/bench-report.schema.json, checked with the MCP
 // schema-subset validator) plus the rules a schema cannot state: every ok timing has samples >= 2 and equal to the
 // report's iterations, a non-Release build is labelled comparable=false with a warning, and no string holds a path.
 #include <regex>

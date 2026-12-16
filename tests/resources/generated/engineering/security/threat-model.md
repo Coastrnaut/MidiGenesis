@@ -1,6 +1,6 @@
 # MidiGenesis threat model
 
-Generated from `docs/lab/engineering/security/threat-register.json` by `mg_repo_check threat-model --write`.
+Generated from `docs/architecture/threat-register.json` by `mg_repo_check threat-model --write`.
 Do not edit by hand; CTest `governance.threat_model` fails when this file is stale.
 
 Likelihood and impact use a three-level scale (low, medium, high) for prioritising only; they are
@@ -169,7 +169,7 @@ when every mitigation is implemented and cites a registered automated test.
 
 ### T21: Unlisted or incompatibly licensed components, or removed neural runtimes, re-enter the build
 
-- implemented: SBOM, active-scope and distribution checks (no model files shipped) (tests: `governance.sbom`, `governance.active_scope`, `governance.distribution`)
+- implemented: SBOM and distribution checks reject unlisted components and model files in the package (tests: `governance.sbom`, `governance.distribution`)
 
 ### T22: Network or Qt code leaks into the Qt-free core, widening the attack surface of every consumer
 
@@ -236,5 +236,6 @@ in scanned code (`src/mgl`, `src/orchestration`, `src/mcp`, `src/qt`, `src/ai`, 
 | `src/qt/worker.cpp` | `QProcess` | starts the sandboxed local worker host from a validated manifest path; program is never taken from prompts, model output or tool arguments (test_worker_host) |
 | `include/midigenesis/qt/worker.h` | `QProcess` | declaration of the worker host process member used by src/qt/worker.cpp |
 | `src/qt/claude_cli.cpp` | `QProcess` | MG-1206/1209 Claude Code CLI experiment backend: starts only the configured claude program (never a shell, never taken from prompts, model output or tool arguments) with a fixed argument list (no --bare, tools off, isolation flags) and an allow-listed environment, after the auth preflight refuses API-key variables, in a temporary cell folder outside any repository; kills only its own child on limits or cancel; reachable only through the provider factory experiment_cli entry (test_claude_cli_invoker, test_claude_cli_preflight, test_claude_cli_provider) |
+| `src/qt/cli_studio_route.cpp` | `QProcess` | MG-3588 studio Claude Code route: only asks the program the person chose or found (never a shell, never taken from prompts, model output or tool arguments) for `--version`, with no prompt and nothing sent, when the person presses Find Claude Code; every send goes through the invoker in src/qt/claude_cli.cpp under the studio_claude_cli entry (test_claude_cli_studio_route, test_cli_send_preview) |
 | `src/qt/llm.cpp` | `QNetworkAccessManager` | the single guarded LLM transport; every request is evaluated by the MG-139 network policy first and redirects are refused (test_netpolicy, test_llm_client) |
 | `src/qt/llm.cpp` | `QSocket` | MG-170: QSslSocket is referenced only for its peer-verification enum in providerTlsConfiguration() of the same guarded transport (verify peer, TLS 1.2+; test_endpoint_policy::tlsVerificationEnforced, test_endpoint_policy::noTlsBypassInSource). MAC-TEST-038: one QTcpSocket, opened only by plainHttpGet() inside guardedPostJson() after the same network policy and resolved-address checks, for a plain-http GET (local model listing and detection; remote http is refused by the policy) so the GET makes one connection attempt and is never resent (no proxy, no retry; test_local_compatible::refusedGetMakesOneAttempt) |

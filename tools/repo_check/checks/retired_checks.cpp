@@ -1,4 +1,4 @@
-// retired-checks (CTest governance.r6_retired_checks_recorded; MG-867, R6-291): keeps the record of the retired Round
+// retired-checks (CTest governance.r6_retired_checks_recorded; MG-867): keeps the record of the retired Round
 // 3-5 migration audits and R1/R2 frozen-history checks consistent.
 //
 //   mg_repo_check retired-checks [--root DIR] [--files FILE] [--self-test]

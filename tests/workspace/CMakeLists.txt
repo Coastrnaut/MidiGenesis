@@ -85,6 +85,14 @@ target_link_libraries(section_lock_notes_check PRIVATE mg_core)
 mg_apply_flags(section_lock_notes_check)
 add_test(NAME core.section_lock_notes COMMAND mg_core_tests section_lock_notes_check)
 set_tests_properties(core.section_lock_notes PROPERTIES PASS_REGULAR_EXPRESSION "section_lock_notes_check: OK")
+# MG-3561: locked bars are heard as before in the song workspace; the place of a section. Written and compiled, not run.
+foreach(_check locked_bars_workspace section_place)
+    mg_test_program(mg_core_tests ${_check}_check core_standalone/${_check}_check.cpp)
+    target_link_libraries(${_check}_check PRIVATE mg_core)
+    mg_apply_flags(${_check}_check)
+    add_test(NAME core.${_check} COMMAND mg_core_tests ${_check}_check)
+    set_tests_properties(core.${_check} PROPERTIES PASS_REGULAR_EXPRESSION "${_check}_check: OK")
+endforeach()
 # MG-655 (R6-029): Qt-free note-level section locks on the commit and merge paths, and declared commit scope (every preset
 # incl. core-only).
 foreach(_r6 IN ITEMS section_lock_notes declared_scope)
@@ -232,6 +240,12 @@ target_link_libraries(full_song_core_check PRIVATE mg_core)
 mg_apply_flags(full_song_core_check)
 add_test(NAME core.full_song_standalone COMMAND mg_core_tests full_song_core_check)
 set_tests_properties(core.full_song_standalone PROPERTIES PASS_REGULAR_EXPRESSION "full_song_check: OK")
+# MG-1134: the record builders of a fullsong run (tool-result log, lineage, records folder, usage row, summary), every preset.
+mg_test_program(mg_core_tests fullsong_records_check core_standalone/fullsong_records_check.cpp)
+target_link_libraries(fullsong_records_check PRIVATE mg_core)
+mg_apply_flags(fullsong_records_check)
+add_test(NAME core.fullsong_records COMMAND mg_core_tests fullsong_records_check)
+set_tests_properties(core.fullsong_records PROPERTIES PASS_REGULAR_EXPRESSION "fullsong_records_check: OK")
 # MG-376: Qt-free session integration gate (crash, recovery, provider switch and manual edit in the guided, collaborative
 # and autonomous modes: exact task ids and committed versions, no request sent, no stale overwrite), every preset.
 mg_test_program(mg_core_tests session_gate_core_check core_standalone/session_gate_check.cpp)
@@ -275,3 +289,54 @@ target_compile_definitions(cloud_regression_check PRIVATE MG_REPO_DIR="${PROJECT
 mg_apply_flags(cloud_regression_check)
 add_test(NAME core.cloud_regression COMMAND mg_core_tests cloud_regression_check)
 set_tests_properties(core.cloud_regression PROPERTIES PASS_REGULAR_EXPRESSION "cloud_regression_check: OK")
+# MG-1623: a part prepared against harmony that changed since is refused with a warning naming the changed bars.
+mg_test_program(mg_core_tests stale_harmony_check workspace/stale_edit/stale_harmony_check.cpp)
+target_link_libraries(stale_harmony_check PRIVATE mg_core)
+mg_apply_flags(stale_harmony_check)
+add_test(NAME backlog.cap_0225.ac05_stale_harmony_warning COMMAND mg_core_tests stale_harmony_check)
+set_tests_properties(backlog.cap_0225.ac05_stale_harmony_warning PROPERTIES PASS_REGULAR_EXPRESSION "stale_harmony_check: OK")
+# MG-1633: an out-of-date part prepared again on the current song; refused when what it read changed; commits nothing.
+mg_test_program(mg_core_tests stale_reapply_check workspace/stale_edit/stale_reapply_check.cpp)
+target_link_libraries(stale_reapply_check PRIVATE mg_core)
+mg_apply_flags(stale_reapply_check)
+add_test(NAME backlog.cap_0228.ac04_disjoint_stale_edit_rebased COMMAND mg_core_tests stale_reapply_check)
+set_tests_properties(backlog.cap_0228.ac04_disjoint_stale_edit_rebased PROPERTIES PASS_REGULAR_EXPRESSION "stale_reapply_check: OK")
+# MG-2169 (CAP-0534 AC-2): an older whole-song proposal against the newer song: disjoint or refused.
+mg_test_program(mg_core_tests stale_candidate_check workspace/stale_edit/stale_candidate_check.cpp)
+target_link_libraries(stale_candidate_check PRIVATE mg_core)
+mg_apply_flags(stale_candidate_check)
+add_test(NAME backlog.cap_0534.ac02_stale_candidate_check COMMAND mg_core_tests stale_candidate_check)
+set_tests_properties(backlog.cap_0534.ac02_stale_candidate_check PROPERTIES PASS_REGULAR_EXPRESSION "stale_candidate_check: OK")
+
+# MG-1237: harmonic-context conflicts in parallel role batches (ac1 bars 5-8 named, planted footprint-only merge, ac2
+# no false positives). Qt-free, mock work functions only.
+mg_test_program(mg_core_tests parallel_context_check workspace/parallel_context/context_stale_check.cpp)
+target_link_libraries(parallel_context_check PRIVATE mg_core)
+mg_apply_flags(parallel_context_check)
+add_test(NAME core.parallel_role_context_stale COMMAND mg_core_tests parallel_context_check)
+set_tests_properties(core.parallel_role_context_stale PROPERTIES PASS_REGULAR_EXPRESSION "context_stale_check: OK" TIMEOUT 300)
+
+# MG-1240: draft promotion lists harmonic interference (ac1 bars 3-4 with both chord lists, planted check-off, ac2 no
+# false flags). Qt-free.
+mg_test_program(mg_core_tests promotion_interference_check workspace/promotion_interference/promotion_interference_check.cpp)
+target_link_libraries(promotion_interference_check PRIVATE mg_core)
+mg_apply_flags(promotion_interference_check)
+add_test(NAME core.promotion_harmonic_interference COMMAND mg_core_tests promotion_interference_check)
+set_tests_properties(core.promotion_harmonic_interference PROPERTIES PASS_REGULAR_EXPRESSION "promotion_interference_check: OK" TIMEOUT 300)
+
+# MG-1259: role-task schedule (ac1 overlap refused before any call, planted unscheduled conflict, ac2 merge order, card
+# lines, quarantine). Qt-free, counting mock work functions.
+mg_test_program(mg_core_tests role_schedule_check workspace/role_schedule/role_schedule_check.cpp)
+target_link_libraries(role_schedule_check PRIVATE mg_core)
+mg_apply_flags(role_schedule_check)
+add_test(NAME core.role_task_schedule COMMAND mg_core_tests role_schedule_check)
+set_tests_properties(core.role_task_schedule PROPERTIES PASS_REGULAR_EXPRESSION "role_schedule_check: OK" TIMEOUT 300)
+
+# MG-1276: concurrent role realisation from one MGL plan (ac1 both arms scored and merge-checked, planted fifths;
+# ac2 offline guards and dry plan). Qt-free, mock providers only.
+mg_test_program(mg_core_tests concurrent_realisation_check workspace/concurrent_realisation/concurrent_realisation_check.cpp)
+target_link_libraries(concurrent_realisation_check PRIVATE mg_core)
+mg_apply_flags(concurrent_realisation_check)
+add_test(NAME core.concurrent_realisation COMMAND mg_core_tests concurrent_realisation_check
+         "${CMAKE_CURRENT_SOURCE_DIR}/workspace/fixtures/concurrent_realisation_plan.mgl")
+set_tests_properties(core.concurrent_realisation PROPERTIES PASS_REGULAR_EXPRESSION "concurrent_realisation_check: OK" TIMEOUT 300)

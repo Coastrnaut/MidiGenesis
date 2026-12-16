@@ -73,7 +73,10 @@ public:
     const EditScope& scope() const { return scope_; }
     const std::vector<NoteTarget>& selection() const { return selection_; }  // ascending note ID
     std::vector<StableId> selectedIds() const;
-    // Drops selected notes that no longer exist, moved to another track or left the scope.
+    // MG-1503: the pitch rows that the view shows (Viewport::rows). A note without a row cannot be selected; selected ones
+    // and the note cursor are dropped. Returns true when that changed the selection. `scene` may be null (no song).
+    bool setShownRows(const Scene* scene, const std::vector<int>& rows);
+    // Drops selected notes that no longer exist, moved to another track, left the scope or have no row in the view.
     void syncSelection(const Scene& scene);
 
     GestureResult press(const Scene& scene, const LayerOrder& order, const Viewport& vp, std::int64_t x, std::int64_t y,
@@ -95,7 +98,7 @@ public:
     GestureResult resizeEdge(const Scene& scene, Edge edge, int steps);
     GestureResult deleteSelection();
     // MG-414 keyboard paths: each call yields at most one edit (clamped like drags); None when it would change nothing.
-    GestureResult selectAll(const Scene& scene);                // every unlocked note of the scope's tracks
+    GestureResult selectAll(const Scene& scene);                // every unlocked note of the scope's tracks that has a row
     GestureResult nudge(const Scene& scene, Tick deltaTick, int deltaPitch);
     GestureResult changeVelocity(const Scene& scene, int deltaVelocity);
 
@@ -126,6 +129,15 @@ public:
                             IdSelection* report = nullptr);
     StableId cursor() const { return cursor_; }
 
+    // MG-1560: the time range, set by Alt and dragging over empty space. extendTimeRange moves its end by `steps` grid
+    // positions (one beat each without snapping), also where no note is, and selects the notes that start in it. Without a
+    // range it starts from the span of the selection; refused (pianoroll.no_time_range) when there is neither. It stays at
+    // least one step long. Escape (clearSelection) and a plain press on empty space remove it.
+    TickRange timeRange() const { return timeRange_; }
+    GestureResult extendTimeRange(const Scene& scene, int steps);
+    // MG-1560: the length of the note that was moved or resized last, which a new note takes over; 0 = the grid step.
+    Tick lastLength() const { return lastLength_; }
+
     // MG-420 draw tool. In Draw mode a press that does not hit an editable note of the scope starts a new note in the
     // active track (refused when that track is not in the scope: locked, hidden, not editable, ...); moves preview
     // the length; release yields exactly one Create edit; cancel (Escape, focus loss, leaving the pitch range) none.
@@ -153,11 +165,16 @@ public:
     bool pressed() const { return state_ != State::Idle; }
     bool dragging() const { return state_ == State::Dragging; }
     const DragPreview& preview() const { return preview_; }
+    StableId pressedNote() const { return pressNote_; }  // MG-1560: the note the drag started on
+    // Another song was opened. Notes are numbered anew in every song, so nothing that was chosen by number may stay: the
+    // selection, the cursor, a held gesture, the time range and the last length go. True when notes were selected.
+    bool forgetSong();
 
 private:
     enum class State : std::uint8_t { Idle, Pressed, Dragging, Marquee, Drawing };
     State state_ = State::Idle;
     EditScope scope_;
+    std::vector<int> rows_;  // MG-1503; empty = all pitches are shown
     std::vector<NoteTarget> selection_;
     std::vector<NoteTarget> preSelection_;  // MG-421: selection before the current note press (restored on cancel)
     bool constrain_ = false;
@@ -181,6 +198,9 @@ private:
     StableId activeTrack_ = 0;
     int defaultVelocity_ = 100;
     DrawPreview draw_{};
+    TickRange timeRange_{};
+    Tick lastLength_ = 0;
+    void rememberLength(const Scene& scene, StableId note, const NoteEdit& edit);
     GestureResult startDraw(const Scene& scene, const Viewport& vp, std::int64_t x, std::int64_t y);
     GestureResult refuseDraw() const;
     SnapSettings snap_{};

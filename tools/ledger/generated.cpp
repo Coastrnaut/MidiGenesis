@@ -1,5 +1,5 @@
-// MG-840 (R6-264): `mg_ledger [--root DIR] generated-files list|check [--root DIR] [--all]`, port of
-// scripts/generated_files.py (MG-652, R6-250). Generated files are regenerated after a merge, never resolved by hand.
+// MG-840: `mg_ledger [--root DIR] generated-files list|check [--root DIR] [--all]`, port of
+// scripts/generated_files.py (MG-652). Generated files are regenerated after a merge, never resolved by hand.
 //
 //   list   one line per generated file kind: kind<TAB>path<TAB>regeneration command
 //   check  the UX inventory Markdown must equal the rendering of the committed inventory JSON (ux_render.cpp);
@@ -29,7 +29,8 @@ namespace {
 
 namespace fs = std::filesystem;
 
-const char* const kUxRel = "docs/lab/engineering/rounds/round3/ux";
+const char* const kUxRel = "tools/repo_check/data/ux";  // inventory.json
+const char* const kUxMdRel = "tests/resources/generated/engineering/rounds/round3/ux";  // inventory.md, its rendering (MG-1112)
 const char* const kEvidenceRel = "docs/lab/engineering/reports/feature-evidence.md";
 const char* const kOwnerReviewRel = "docs/lab/engineering/rounds/round2/owner-review.md";
 const char* const kUsage = "usage: mg_ledger generated-files [-h] [--root ROOT] [--all] {list,check}\n";
@@ -44,7 +45,7 @@ const Kind kKinds[] = {
     {"ux-inventory-md", "tests/resources/generated/engineering/rounds/round3/ux/inventory.md",
      "cmake -DMODE=generate -DTOOL=<build>/tests/Release/mg_studio_tests.exe -DREPO_CHECK=<build>/Release/mg_repo_check.exe"
      " -DROOT=. -DWORK=<build>/ux -P tests/repo_check/r6-268/ux_inventory_driver.cmake"},
-    {"ux-inventory-json", "docs/lab/engineering/rounds/round3/ux/inventory.json",
+    {"ux-inventory-json", "tools/repo_check/data/ux/inventory.json",
      "cmake -DMODE=generate -DTOOL=<build>/tests/Release/mg_studio_tests.exe -DREPO_CHECK=<build>/Release/mg_repo_check.exe"
      " -DROOT=. -DWORK=<build>/ux -P tests/repo_check/r6-268/ux_inventory_driver.cmake"
      " (drift: ctest -R ux.inventory_drift)"},
@@ -75,18 +76,17 @@ void printHelp() {
     std::fflush(stdout);
 }
 
-// str(Path(root) / UX_REL / name)
+// The path of one of the two inventory files as the tool shows it below the given root.
 std::string shownPath(const std::string& rootText, const std::string& name) {
     std::string r = pyPathStr(rootText);
-    std::string rel = std::string(kUxRel) + "/" + name;
+    std::string rel = std::string(name == "inventory.md" ? kUxMdRel : kUxRel) + "/" + name;
     return pyPathStr(r.empty() || r == "." ? rel : r + "/" + rel);
 }
 
 // render_ux(root): returns 0 after the comparison (the Markdown path appended to drift when it differs) or 2 after
 // printing `generated_files: ERROR ...` (missing or unreadable file, where Python catches OSError/ValueError).
 int renderUx(const fs::path& root, const std::string& rootText, std::vector<std::string>& drift) {
-    const fs::path ux = root / pathFromUtf8(kUxRel);
-    const fs::path md = ux / "inventory.md", js = ux / "inventory.json";
+    const fs::path md = root / pathFromUtf8(kUxMdRel) / "inventory.md", js = root / pathFromUtf8(kUxRel) / "inventory.json";
     std::error_code ec1, ec2;
     const bool mdOk = fs::is_regular_file(md, ec1), jsOk = fs::is_regular_file(js, ec2);
     if (!mdOk || !jsOk) return fileError("missing " + shownPath(rootText, !mdOk ? "inventory.md" : "inventory.json"));
@@ -112,7 +112,7 @@ int renderUx(const fs::path& root, const std::string& rootText, std::vector<std:
     // have.replace("\r\n", "\n") == want.replace("\r\n", "\n"); have is already universal-newline text
     std::string w = want;
     for (size_t p = 0; (p = w.find("\r\n", p)) != std::string::npos;) w.erase(p, 1);
-    if (*have != w) drift.push_back(std::string(kUxRel) + "/inventory.md");
+    if (*have != w) drift.push_back(std::string(kUxMdRel) + "/inventory.md");
     return 0;
 }
 

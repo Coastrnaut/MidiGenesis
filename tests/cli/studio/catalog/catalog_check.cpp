@@ -1,12 +1,14 @@
-// MG-684 (R6-062): checks of the machine-readable studio command catalog. One Qt-free program (mg_core_tests runner),
+// MG-684: checks of the machine-readable studio command catalog. One Qt-free program (mg_core_tests runner),
 // six modes, one named test each:
 //   r6_studio_catalog_check schema      <studio-catalog.schema.json> <fixture-song> <scratch dir>   core.r6_studio_catalog_schema
 //   r6_studio_catalog_check help_json   <midigenesis_ws> <midigenesis_studio_core> <work dir>        cli.r6_studio_help_json
 //   r6_studio_catalog_check docs        <tests/resources/generated/reference/cli/command-catalog.md> [--write]                      governance.r6_studio_catalog_docs
 //   r6_studio_catalog_check covers      <repo root> <planted dir> [--report FILE]                    governance.r6_studio_catalog_covers_entries
 //   r6_studio_catalog_check sufficiency <midigenesis_ws> <midigenesis_studio_core> <song> <work dir> cli.r6_studio_catalog_sufficiency
-//   r6_studio_catalog_check cli_reference <docs/lab/engineering/rounds/round6/evidence-release/cli.md> [--write]
-//                                       (MG-916: the evidence pack's CLI reference; governance.r6_studio_cli_reference)
+//   r6_studio_catalog_check cli_reference <tests/resources/generated/reference/cli/cli-reference.md> [--write]
+//                                       (MG-916: the current studio CLI reference; governance.r6_studio_cli_reference).
+//                                       A file named cli.md gets the evidence pack's text (evidence.py bytes); --write
+//                                       refuses a frozen path (tests/governance/frozen/frozen-paths.tsv): frozen.write_refused
 // Prints "r6_studio_catalog_check: OK <mode>" on success. Offline: the only processes started are the two studio hosts
 // (help_json, sufficiency); no network, no provider, 0 USD. Paths are never written into reports.
 #include "mg_test_main.h"
@@ -459,6 +461,27 @@ int modeDocs(const fs::path& page, bool write) {
 }
 
 // ---------------- mode: cli_reference (MG-916) ----------------
+// Frozen files (tests/governance/frozen/frozen-paths.tsv, found by walking up from the target): the repository
+// path of `file` when it is listed, else empty.
+std::string frozenPath(const fs::path& file) {
+    std::error_code ec;
+    const fs::path abs = fs::weakly_canonical(fs::absolute(file, ec), ec);
+    for (fs::path dir = abs.parent_path(); !dir.empty(); dir = dir.parent_path()) {
+        const fs::path list = dir / "tests" / "governance" / "frozen" / "frozen-paths.tsv";
+        if (fs::is_regular_file(list, ec)) {
+            const std::string rel = fs::relative(abs, dir, ec).generic_string();
+            std::istringstream in(readFile(list));
+            for (std::string line; std::getline(in, line);) {
+                if (line.empty() || line[0] == '#') continue;
+                if (line.substr(0, line.find('\t')) == rel) return rel;
+            }
+            return "";
+        }
+        if (dir == dir.parent_path()) break;
+    }
+    return "";
+}
+
 // The catalog midigenesis_ws answers (catalogJson for that host, as help_json proves) and the field names of the
 // in-process `studio --help --json` envelope: the inputs of evidence.py render_cli_reference.
 int modeCliReference(const fs::path& file, bool write) {
@@ -467,8 +490,14 @@ int modeCliReference(const fs::path& file, bool write) {
     if (!help.parsed || !help.env.isObject()) return 1;
     std::vector<std::string> fields;
     for (const auto& [k, v] : help.env.asObject()) fields.push_back(k);
-    const std::string text = st::cliReferenceMarkdown(st::catalogJson(st::builtinRegistry(), st::HostInfo{"midigenesis_ws", true}), fields);
+    const bool live = file.filename() != "cli.md";
+    const std::string text = st::cliReferenceMarkdown(st::catalogJson(st::builtinRegistry(), st::HostInfo{"midigenesis_ws", true}), fields, live);
     if (write) {
+        if (const std::string frozen = frozenPath(file); !frozen.empty()) {
+            std::printf("r6_studio_catalog_check: FAIL frozen.write_refused: %s is a frozen file (tests/governance/frozen/frozen-paths.tsv)\n",
+                        frozen.c_str());
+            return 1;
+        }
         if (!writeFile(file, text)) {
             std::printf("r6_studio_catalog_check: FAIL cannot write cli.md\n");
             return 1;
@@ -479,14 +508,14 @@ int modeCliReference(const fs::path& file, bool write) {
     std::error_code ec;
     if (!fs::is_regular_file(file, ec)) {
         std::printf("r6_studio_catalog_check: FAIL stale cli.md is missing; regenerate: mg_core_tests r6_studio_catalog_check "
-                    "cli_reference docs/lab/engineering/rounds/round6/evidence-release/cli.md --write\n");
+                    "cli_reference tests/resources/generated/reference/cli/cli-reference.md --write\n");
         return 1;
     }
     std::string why;
     const int d = firstDiff(noCr(readFile(file)), text, &why);
     if (d != 0) {
         std::printf("r6_studio_catalog_check: FAIL stale cli.md differs from a fresh rendering at line %d (%s); regenerate: "
-                    "mg_core_tests r6_studio_catalog_check cli_reference docs/lab/engineering/rounds/round6/evidence-release/cli.md --write\n",
+                    "mg_core_tests r6_studio_catalog_check cli_reference tests/resources/generated/reference/cli/cli-reference.md --write\n",
                     d, why.c_str());
         return 1;
     }
@@ -495,7 +524,7 @@ int modeCliReference(const fs::path& file, bool write) {
 
 // ---------------- mode: covers ----------------
 const std::set<std::string>& legacyMidigenesis() {
-    // The commands the `midigenesis` executable has (src/cli/main.cpp); it gains no new command in Round 6.
+    // The commands the `midigenesis` executable has (src/cli/main.cpp); it gains no new command in the Paper v2 plan.
     static const std::set<std::string> s = {"generate", "validate",    "analyze",    "render",  "export",  "av",       "midi-export",
                                             "batch",    "campaign",    "reproduce",  "catalog", "presets", "aliases",  "strategies",
                                             "preview",  "pipeline",    "mgl",        "judge",   "adherence", "listen"};

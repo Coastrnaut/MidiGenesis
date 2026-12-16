@@ -1,4 +1,4 @@
-// Qt-free locked-section material check (MG-202 FR-006, Round 5 lock-enforcement fix): links only mg_core and runs in
+// Qt-free locked-section material check (MG-202 FR-006, the album plan lock-enforcement fix): links only mg_core and runs in
 // every preset incl. core-only. A locked section protects its Section record AND the material inside its bar range on
 // every track: notes whose sounding interval [start, start + max(duration, 1)) overlaps
 // [barToTick(startBar), barToTick(startBar + bars)), controller events with a tick inside the range and chords whose
@@ -161,6 +161,26 @@ MG_TEST_MAIN(section_lock_notes_check) {
         CHECK(svc.commit(change(cur, unlocked, ws::ChangeKind::LockChange), ws::Actor::user()).ok());
         CHECK(svc.snapshot("main").value().envelope.locks.sections.empty());
         CHECK(svc.commit(change(svc.snapshot("main").value(), unlockedEdited), ws::Actor::user()).ok());
+    }
+
+    // ---------------- two sections with one name, only the second is locked (MG-3558) ----------------
+    {
+        Composition two = song(false);
+        two.sections[0].label = "chorus";  // bars 1-4; the locked one is bars 9-12
+        ws::MemoryWorkspaceStore store;
+        auto svc = ws::WorkspaceService::create(store, "two choruses").take();
+        CHECK(svc.commit(change(svc.snapshot("main").value(), two), ws::Actor::user()).ok());
+        two.sections[2].locked = true;
+        CHECK(svc.commit(change(svc.snapshot("main").value(), two, ws::ChangeKind::LockChange), ws::Actor::user()).ok());
+        auto head = svc.snapshot("main").take();
+        Composition edited = head.envelope.score;
+        noteAt(edited, 1, 0)->pitch += 2;  // bar 1, in the chorus that is not locked
+        CHECK(svc.commit(change(head, edited), ws::Actor::user()).ok());
+        head = svc.snapshot("main").take();
+        edited = head.envelope.score;
+        noteAt(edited, 1, 9 * B)->pitch += 2;
+        const auto r = svc.commit(change(head, edited), ws::Actor::user());
+        CHECK(!r.ok() && r.error().code == "ws.service.locked" && r.error().message.find("section:chorus") != std::string::npos);
     }
 
     // ---------------- lock invariant (orch::lockViolations) ----------------

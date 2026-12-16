@@ -1,5 +1,5 @@
-// E63 parser-only route on held-out phrasings (MG-817, R6-226; migrated by MG-936, Round 7 M2): the analysis of
-// scripts/experiments/e63/analysis.py up to the R7 rewrite, ported literally over recorded studio results.
+// E63 parser-only route on held-out phrasings (MG-817; migrated by MG-936, M2): the analysis of
+// scripts/experiments/e63/analysis.py before its rewrite, ported literally over recorded studio results.
 //
 // The step list checks the committed held-out hash and the verified holdout (corpus.py), builds the text-stated
 // attribute rows of every prompt (input preparation; sealed briefs by id and attributes only), runs P-text (`studio lab

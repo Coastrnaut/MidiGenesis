@@ -1,4 +1,4 @@
-// MG-277 mutation catalog: 66 named operators with exact postconditions (see docs/lab/reference/evolution/mutation-catalog.md).
+// MG-277 mutation catalog: 66 named operators with exact postconditions (see docs/guides/engines.md).
 // Operators run on a working copy; the result is audited (locks, region, locked sections), size-checked and
 // validated before it replaces the input. All draws go through the caller's RandomStream.
 #include "midigenesis/evolution/mutation_catalog.h"
@@ -9,7 +9,9 @@
 #include <set>
 #include <unordered_map>
 
+#include "midigenesis/core/preview_sound.h"
 #include "midigenesis/core/validate.h"
+#include "midigenesis/theory/low_tuning.h"
 #include "midigenesis/theory/theory.h"
 
 namespace mg::evo {
@@ -20,6 +22,14 @@ using theory::pc;
 
 bool isPitchedRole(TrackRole r) { return r != TrackRole::Drums && r != TrackRole::Percussion; }
 
+// A key of the song and the tick from which it holds (MG-1507).
+struct LocalKey {
+    Tick from = 0;
+    KeySignature key;
+    bool hasScale = false, hepta = false;
+    theory::Scale scale;
+};
+
 struct Ctx {
     Composition& c;
     int ti = -1;
@@ -28,9 +38,7 @@ struct Ctx {
     int barA = 0, barB = 0;                 // region bars [barA, barB)
     std::vector<std::size_t> e;             // editable note indices into t->notes, onset order
     std::vector<std::size_t> ch;            // editable chord indices, ascending
-    bool hasScale = false, hepta = false;
-    theory::Scale scale;
-    int tonic = 0;
+    std::vector<LocalKey> keys;             // the song's key and its key changes, in the order of their ticks
     int lo = 0, hi = 127;                   // allowed pitch range
     RandomStream& rng;
     int parameter = 0;
@@ -48,17 +56,55 @@ Status oor(const std::string& msg) { return fail("mutation.out_of_range", msg); 
 
 bool inRange(const Ctx& x, int p) { return p >= x.lo && p <= x.hi; }
 bool onsetOk(const Ctx& x, Tick s) { return s >= x.a && s < x.b && !inLockedSection(x.c, s); }
-int snap(const Ctx& x, int p) { return theory::snapToScale(p, x.tonic, x.scale); }
-// k scale steps from an in-scale pitch
-int step(const Ctx& x, int p, int k) {
-    int tonicPitch = p - pc(p - x.tonic);
-    int d = theory::degreeOf(p, x.tonic, x.scale);
-    return theory::degreeToPitch(d + k, tonicPitch, x.scale);
+std::vector<LocalKey> localKeys(const Composition& c) {
+    auto changes = c.keyChanges;
+    std::stable_sort(changes.begin(), changes.end(), [](const KeyChange& p, const KeyChange& q) { return p.bar < q.bar; });
+    std::vector<LocalKey> keys;
+    auto add = [&](Tick from, const KeySignature& key) {
+        LocalKey k;
+        k.from = from;
+        k.key = key;
+        if (auto sc = theory::findScale(key.scale)) { k.hasScale = true; k.scale = sc.value(); k.hepta = k.scale.heptatonic(); }
+        keys.push_back(std::move(k));
+    };
+    add(0, c.key);
+    for (const auto& change : changes) add(c.timeMap.barToTick(change.bar), change.key);
+    return keys;
+}
+// The key in force at a tick. Of two changes at the same bar the later entry counts.
+const LocalKey& keyAt(const Ctx& x, Tick t) {
+    const LocalKey* found = &x.keys.front();
+    for (const auto& k : x.keys) if (k.from <= t) found = &k;
+    return *found;
+}
+// True when `has` holds for every key in force somewhere in the region.
+template <class F>
+bool everyKey(const Ctx& x, F has) {
+    if (!has(keyAt(x, x.a))) return false;
+    for (const auto& k : x.keys) if (k.from > x.a && k.from < x.b && !has(keyAt(x, k.from))) return false;
+    return true;
+}
+// Ticks of one beat in a bar (MG-1507): the note value below the line; three of them in 6/8, 9/8 and 12/8.
+bool isCompound(const Ctx& x, int bar) {
+    const MeterChange m = x.c.timeMap.meterAtBar(bar);
+    return m.denominator == 8 && m.numerator > 3 && m.numerator % 3 == 0;
+}
+Tick beatTicks(const Ctx& x, int bar) { return x.c.timeMap.ticksPerBeat(bar) * (isCompound(x, bar) ? 3 : 1); }
+bool onBeat(const Ctx& x, Tick t) {
+    const BarPosition at = x.c.timeMap.tickToBar(t);
+    return at.tickInBar % beatTicks(x, at.bar) == 0;
+}
+int snap(const LocalKey& k, int p) { return theory::snapToScale(p, k.key.tonic, k.scale); }
+// n scale steps from an in-scale pitch
+int step(const LocalKey& k, int p, int n) {
+    int tonicPitch = p - pc(p - k.key.tonic);
+    int d = theory::degreeOf(p, k.key.tonic, k.scale);
+    return theory::degreeToPitch(d + n, tonicPitch, k.scale);
 }
 template <class T>
 const T& pick(Ctx& x, const std::vector<T>& v) { return v[static_cast<std::size_t>(x.rng.below(v.size()))]; }
-Status needHepta(const Ctx& x) { return x.hepta ? okStatus() : na("requires a heptatonic key scale"); }
-Status needScale(const Ctx& x) { return x.hasScale ? okStatus() : na("requires a known key scale"); }
+Status needHepta(const Ctx& x) { return everyKey(x, [](const LocalKey& k) { return k.hepta; }) ? okStatus() : na("requires a heptatonic key scale"); }
+Status needScale(const Ctx& x) { return everyKey(x, [](const LocalKey& k) { return k.hasScale; }) ? okStatus() : na("requires a known key scale"); }
 Tick nextOnsetAfter(const Track& t, Tick s) {
     Tick best = -1;
     for (const auto& n : t.notes) if (n.start > s && (best < 0 || n.start < best)) best = n.start;
@@ -84,7 +130,8 @@ Status transposeBy(Ctx& x, int k, bool diatonic) {
         std::vector<int> p;
         bool ok = true;
         for (std::size_t i = 0; i < x.size(); ++i) {
-            int q = diatonic ? step(x, snap(x, x.n(i).pitch), kk) : x.n(i).pitch + kk;
+            const LocalKey& key = keyAt(x, x.n(i).start);
+            int q = diatonic ? step(key, snap(key, x.n(i).pitch), kk) : x.n(i).pitch + kk;
             if (!inRange(x, q)) { ok = false; break; }
             p.push_back(q);
         }
@@ -175,7 +222,8 @@ Status contour(Ctx& x, bool expand) {
     auto p = pitches(x);
     int p0 = p[0];
     auto q = p;
-    for (auto& v : q) v = snap(x, expand ? p0 + 2 * (v - p0) : p0 + (v - p0) / 2);
+    for (std::size_t i = 0; i < q.size(); ++i)
+        q[i] = snap(keyAt(x, x.n(i).start), expand ? p0 + 2 * (q[i] - p0) : p0 + (q[i] - p0) / 2);
     if (q == p) return na("contour change leaves every pitch unchanged");
     x.parameter = p0; x.desc = std::string(expand ? "expanded" : "compressed") + " contour around " + std::to_string(p0);
     return setPitches(x, q);
@@ -186,7 +234,7 @@ Status motifStepOneNote(Ctx& x) {
     if (auto s = needHepta(x); !s) return s;
     std::vector<std::pair<std::size_t, int>> c;
     for (std::size_t i = 0; i < x.size(); ++i)
-        for (int d : {1, -1}) { int q = step(x, snap(x, x.n(i).pitch), d); if (q != x.n(i).pitch && inRange(x, q)) c.push_back({i, q}); }
+        for (int d : {1, -1}) { const LocalKey& key = keyAt(x, x.n(i).start); int q = step(key, snap(key, x.n(i).pitch), d); if (q != x.n(i).pitch && inRange(x, q)) c.push_back({i, q}); }
     if (c.empty()) return oor("no note can step inside the allowed range");
     auto [i, q] = pick(x, c);
     x.parameter = q - x.n(i).pitch;
@@ -206,7 +254,7 @@ Status motifRepeatPrevious(Ctx& x) {
 Status motifSnapToScale(Ctx& x) {
     if (auto s = needScale(x); !s) return s;
     auto p = pitches(x), q = p;
-    for (auto& v : q) v = snap(x, v);
+    for (std::size_t i = 0; i < q.size(); ++i) q[i] = snap(keyAt(x, x.n(i).start), q[i]);
     if (q == p) return na("every editable pitch is already in the key scale");
     x.desc = "snapped out-of-scale notes to the key scale";
     return setPitches(x, q);
@@ -242,7 +290,8 @@ Status motifPassingTone(Ctx& x) {
         int nx = x.n(i + 1).pitch, iv = std::abs(nx - m.pitch);
         if ((iv != 3 && iv != 4) || m.duration < 2 || !onsetOk(x, m.start + m.duration / 2)) continue;
         int lo = std::min(m.pitch, nx), hi = std::max(m.pitch, nx);
-        for (int q = lo + 1; q < hi; ++q) if (theory::inScale(q, x.tonic, x.scale)) { c.push_back({i, q}); break; }
+        const LocalKey& key = keyAt(x, m.start + m.duration / 2);  // where the new note starts
+        for (int q = lo + 1; q < hi; ++q) if (theory::inScale(q, key.key.tonic, key.scale)) { c.push_back({i, q}); break; }
     }
     if (c.empty()) return na("no note followed by a third with room for a passing tone");
     auto [i, q] = pick(x, c);
@@ -258,7 +307,8 @@ Status motifNeighbor(Ctx& x) {
     std::vector<std::pair<std::size_t, int>> c;
     for (std::size_t i = 0; i < x.size(); ++i) {
         const Note& m = x.n(i);
-        int q = step(x, snap(x, m.pitch), 1);
+        const LocalKey& key = keyAt(x, m.start + m.duration / 2);  // where the new note starts
+        int q = step(key, snap(key, m.pitch), 1);
         if (m.duration >= 2 && onsetOk(x, m.start + m.duration / 2) && inRange(x, q)) c.push_back({i, q});
     }
     if (c.empty()) return na("no note can carry an upper neighbour");
@@ -295,7 +345,8 @@ Status motifSequence(Ctx& x) {
         if (m.start >= b1 && m.start < b2) x.removed.insert(x.e[i]);
         if (m.start < b1) {
             any = true;
-            int q = step(x, snap(x, m.pitch), 1);
+            const LocalKey& key = keyAt(x, m.start + shift);  // the key of the bar the copy lands in
+            int q = step(key, snap(key, m.pitch), 1);
             if (!inRange(x, q)) return oor("sequence copy leaves the allowed range");
             if (onsetOk(x, m.start + shift)) x.added.push_back(copyAs(m, m.start + shift, m.duration, q));
         }
@@ -394,7 +445,9 @@ Status rhythmSwing(Ctx& x) {
     bool any = false;
     for (std::size_t i = 0; i < x.size(); ++i) {
         Note& m = x.n(i);
-        if (m.start % q != q / 2) continue;
+        const BarPosition at = x.c.timeMap.tickToBar(m.start);
+        if (x.c.timeMap.meterAtBar(at.bar).denominator > 4) continue;  // no off-beat eighths to swing
+        if (at.tickInBar % q != q / 2) continue;
         m.start += q / 6;
         m.duration = std::min(m.duration, x.b - m.start);
         any = true;
@@ -404,14 +457,22 @@ Status rhythmSwing(Ctx& x) {
     return okStatus();
 }
 Status rhythmSyncopate(Ctx& x) {
-    Tick q = x.ppq();
+    // A third of the beat where the beat has three parts, half of it otherwise: an eighth in x/4 and in 6/8.
+    auto part = [&](Tick t) {
+        const int bar = x.c.timeMap.tickToBar(t).bar;
+        return beatTicks(x, bar) / (isCompound(x, bar) ? 3 : 2);
+    };
     std::vector<std::size_t> c;
-    for (std::size_t i = 0; i < x.size(); ++i) if (x.n(i).start % q == 0 && onsetOk(x, x.n(i).start - q / 2)) c.push_back(i);
+    for (std::size_t i = 0; i < x.size(); ++i) {
+        const Tick s = x.n(i).start;
+        if (onBeat(x, s) && onsetOk(x, s - part(s))) c.push_back(i);
+    }
     if (c.empty()) return na("no on-beat note can be anticipated");
     std::size_t i = pick(x, c);
-    x.n(i).start -= q / 2;
-    x.n(i).duration += q / 2;
-    x.desc = "anticipated note " + std::to_string(i) + " by an eighth";
+    const Tick d = part(x.n(i).start);
+    x.n(i).start -= d;
+    x.n(i).duration += d;
+    x.desc = "anticipated note " + std::to_string(i) + " by " + (d == x.ppq() / 2 ? "an eighth" : std::to_string(d) + " ticks");
     return okStatus();
 }
 Status rhythmRestInsert(Ctx& x) {
@@ -483,13 +544,14 @@ std::string qualityFor(int root, const std::set<int>& pcs) {
     }
     return "?";
 }
-std::string romanFor(const Ctx& x, int root, const std::string& suffix) {
+std::string romanFor(const LocalKey& k, int root, const std::string& suffix) {
     static const char* up[] = {"I", "II", "III", "IV", "V", "VI", "VII"};
     static const char* low[] = {"i", "ii", "iii", "iv", "v", "vi", "vii"};
     std::string acc;
-    int d = x.hasScale ? theory::degreeOf(root, x.tonic, x.scale) : -1;
-    if (d < 0 && x.hasScale) {
-        int up1 = theory::degreeOf(root + 1, x.tonic, x.scale), dn1 = theory::degreeOf(root - 1, x.tonic, x.scale);
+    const int tonic = k.key.tonic;
+    int d = k.hasScale ? theory::degreeOf(root, tonic, k.scale) : -1;
+    if (d < 0 && k.hasScale) {
+        int up1 = theory::degreeOf(root + 1, tonic, k.scale), dn1 = theory::degreeOf(root - 1, tonic, k.scale);
         if (up1 >= 0) { d = up1; acc = "b"; }
         else if (dn1 >= 0) { d = dn1; acc = "#"; }
     }
@@ -501,11 +563,11 @@ std::string romanFor(const Ctx& x, int root, const std::string& suffix) {
     return acc + (minor ? low[d] : up[d]) + rest;
 }
 std::string baseSymbol(const std::string& s) { auto p = s.find('/'); return p == std::string::npos ? s : s.substr(0, p); }
-bool flats(const Ctx& x) { return theory::keyPrefersFlats(x.tonic, x.c.key.scale); }
-std::string withBass(const Ctx& x, const std::string& base, int bass, int root) {
-    return bass >= 0 && bass != root ? base + "/" + theory::spellPitchClass(bass, flats(x)) : base;
+bool flats(const LocalKey& k) { return theory::keyPrefersFlats(k.key.tonic, k.key.scale); }
+std::string withBass(const LocalKey& k, const std::string& base, int bass, int root) {
+    return bass >= 0 && bass != root ? base + "/" + theory::spellPitchClass(bass, flats(k)) : base;
 }
-// sets root / quality content; returns false when the quality is unknown
+// sets root / quality content in the key at the chord's start; returns false when the quality is unknown
 bool setChord(Ctx& x, ChordEvent& e, int root, const std::set<int>& pcs, int bass) {
     std::string q = qualityFor(root, pcs);
     if (q == "?") return false;
@@ -514,12 +576,13 @@ bool setChord(Ctx& x, ChordEvent& e, int root, const std::set<int>& pcs, int bas
     e.root = root;
     e.pitchClasses = ch.value().pitchClasses();
     e.bass = bass;
-    e.symbol = withBass(x, ch.value().symbol(flats(x)), bass, root);
-    e.roman = romanFor(x, root, q);
+    const LocalKey& key = keyAt(x, e.start);
+    e.symbol = withBass(key, ch.value().symbol(flats(key)), bass, root);
+    e.roman = romanFor(key, root, q);
     return true;
 }
 std::set<int> pcsOf(const ChordEvent& e) { return std::set<int>(e.pitchClasses.begin(), e.pitchClasses.end()); }
-int scalePc(const Ctx& x, int degree) { return pc(x.tonic + x.scale.intervals[static_cast<std::size_t>(((degree % 7) + 7) % 7)]); }
+int scalePc(const LocalKey& k, int degree) { return pc(k.key.tonic + k.scale.intervals[static_cast<std::size_t>(((degree % 7) + 7) % 7)]); }
 
 // tries candidates in seeded order; f returns true when it changed chord k
 template <class F>
@@ -532,21 +595,23 @@ Status oneChordOp(Ctx& x, const std::string& what, F f) {
     return na("no editable chord admits " + what);
 }
 Status harmonySubstitute(Ctx& x) {
-    bool minor = x.c.key.scale == "minor" || x.c.key.scale == "aeolian" || x.c.key.scale == "dorian";
     return oneChordOp(x, "substitution", [&](std::size_t k) {
         auto& e = x.c.chords[k];
         if (e.roman.empty()) return false;
+        const LocalKey& key = keyAt(x, e.start);
+        const std::string& scale = key.key.scale;
+        const bool minor = scale == "minor" || scale == "aeolian" || scale == "dorian";
         std::vector<std::string> romans = {e.roman};
         theory::SubstitutionOptions opt; opt.probability = 1.0; opt.tritone = false;
         auto rec = theory::substitute(romans, {false}, minor, opt, x.rng);
         if (rec.empty() || romans[0] == e.roman) return false;
-        auto chd = theory::romanToChord(romans[0], x.c.key);
+        auto chd = theory::romanToChord(romans[0], key.key);
         if (!chd) return false;
         e.roman = romans[0];
         e.root = chd.value().root;
         e.pitchClasses = chd.value().pitchClasses();
         e.bass = chd.value().bass >= 0 && chd.value().bass != chd.value().root ? chd.value().bass : -1;
-        e.symbol = chd.value().symbol(flats(x));
+        e.symbol = chd.value().symbol(flats(key));
         return true;
     });
 }
@@ -563,20 +628,22 @@ Status harmonyRelative(Ctx& x) {
     if (auto s = needHepta(x); !s) return s;
     return oneChordOp(x, "relative swap", [&](std::size_t k) {
         auto& e = x.c.chords[k];
-        int d = theory::degreeOf(e.root, x.tonic, x.scale);
+        const LocalKey& key = keyAt(x, e.start);
+        int d = theory::degreeOf(e.root, key.key.tonic, key.scale);
         if (d < 0) return false;
         int nd = (d + 5) % 7;
-        return setChord(x, e, scalePc(x, nd), {scalePc(x, nd), scalePc(x, nd + 2), scalePc(x, nd + 4)}, -1);
+        return setChord(x, e, scalePc(key, nd), {scalePc(key, nd), scalePc(key, nd + 2), scalePc(key, nd + 4)}, -1);
     });
 }
 Status harmonyAddSeventh(Ctx& x) {
     if (auto s = needHepta(x); !s) return s;
     return oneChordOp(x, "added seventh", [&](std::size_t k) {
         auto& e = x.c.chords[k];
-        int d = theory::degreeOf(e.root, x.tonic, x.scale);
+        const LocalKey& key = keyAt(x, e.start);
+        int d = theory::degreeOf(e.root, key.key.tonic, key.scale);
         if (d < 0 || e.pitchClasses.size() != 3) return false;
         auto p = pcsOf(e);
-        p.insert(scalePc(x, d + 6));
+        p.insert(scalePc(key, d + 6));
         if (p.size() != 4) return false;
         ChordEvent t = e;
         if (!setChord(x, t, e.root, p, e.bass)) return false;
@@ -621,7 +688,7 @@ Status setBass(Ctx& x, const std::string& what, int which) {
         else { if (e.bass < 0 || e.bass == r) return false; e.bass = -1; e.symbol = baseSymbol(e.symbol); return true; }
         if (nb < 0 || nb == e.bass) return false;
         e.bass = nb;
-        e.symbol = withBass(x, baseSymbol(e.symbol), nb, r);
+        e.symbol = withBass(keyAt(x, e.start), baseSymbol(e.symbol), nb, r);
         return true;
     });
 }
@@ -633,6 +700,13 @@ bool sameContent(const ChordEvent& p, const ChordEvent& q) {
 }
 void copyContent(ChordEvent& to, const ChordEvent& from) {
     to.symbol = from.symbol; to.roman = from.roman; to.root = from.root; to.pitchClasses = from.pitchClasses; to.bass = from.bass;
+    to.estimated = from.estimated;  // MG-1602: a guess stays marked in its new place
+}
+// Copies a chord to another place. In another key its name and Roman numeral are written anew for that key.
+void moveContent(Ctx& x, ChordEvent& to, const ChordEvent& from) {
+    copyContent(to, from);
+    if (keyAt(x, to.start).key == keyAt(x, from.start).key) return;
+    if (!setChord(x, to, from.root, pcsOf(from), from.bass)) to.roman = "?";
 }
 Status harmonySwapAdjacent(Ctx& x) {
     std::vector<std::size_t> c;
@@ -641,8 +715,8 @@ Status harmonySwapAdjacent(Ctx& x) {
     if (c.empty()) return na("no adjacent editable chords with different content");
     std::size_t k = pick(x, c);
     ChordEvent tmp = x.c.chords[k];
-    copyContent(x.c.chords[k], x.c.chords[k + 1]);
-    copyContent(x.c.chords[k + 1], tmp);
+    moveContent(x, x.c.chords[k], x.c.chords[k + 1]);
+    moveContent(x, x.c.chords[k + 1], tmp);
     x.parameter = static_cast<int>(k); x.desc = "swapped chords " + std::to_string(k) + " and " + std::to_string(k + 1);
     return okStatus();
 }
@@ -651,7 +725,7 @@ Status harmonyRepeatPrevious(Ctx& x) {
     for (std::size_t k : x.ch) if (k >= 1 && !sameContent(x.c.chords[k], x.c.chords[k - 1])) c.push_back(k);
     if (c.empty()) return na("every editable chord already repeats its predecessor");
     std::size_t k = pick(x, c);
-    copyContent(x.c.chords[k], x.c.chords[k - 1]);
+    moveContent(x, x.c.chords[k], x.c.chords[k - 1]);
     x.parameter = static_cast<int>(k); x.desc = "chord " + std::to_string(k) + " repeats the previous chord";
     return okStatus();
 }
@@ -682,7 +756,8 @@ Status arrHarmonizeThird(Ctx& x) {
     if (auto s = needHepta(x); !s) return s;
     for (std::size_t i = 0; i < x.size(); ++i) {
         const Note& m = x.n(i);
-        int q = step(x, snap(x, m.pitch), 2);
+        const LocalKey& key = keyAt(x, m.start);
+        int q = step(key, snap(key, m.pitch), 2);
         if (inRange(x, q)) x.added.push_back(copyAs(m, m.start, m.duration, q));
     }
     if (x.added.empty()) return oor("no diatonic third fits the allowed range");
@@ -694,19 +769,26 @@ Status arrPedalTonic(Ctx& x) {
     long long sum = 0;
     for (const auto& m : x.t->notes) { lowest = std::min(lowest, m.pitch); sum += m.velocity; }
     int vel = std::clamp(static_cast<int>(std::llround(double(sum) / double(x.t->notes.size()))), 1, 127);
-    int instLow = theory::defaultInstrumentFor(x.t->role).low;
-    int p = lowest - 1;
-    while (p >= 0 && pc(p) != x.tonic) --p;
-    if (p < instLow) { p = instLow; while (p <= 127 && pc(p) != x.tonic) ++p; }
-    if (p < 0 || p > 127) return oor("no tonic pitch available");
+    int instLow = theory::roleRangeInSong(x.c, x.t->role, x.t->program).low;  // MG-3547
+    auto tonicPitch = [&](int tonic) {
+        int p = lowest - 1;
+        while (p >= 0 && pc(p) != tonic) --p;
+        if (p < instLow) { p = instLow; while (p <= 127 && pc(p) != tonic) ++p; }
+        return p;
+    };
     Note proto; proto.velocity = vel;
     for (int bar = x.barA; bar < x.barB; ++bar) {
         Tick s = x.c.timeMap.barToTick(bar);
+        const int p = tonicPitch(keyAt(x, s).key.tonic);
+        if (p < 0 || p > 127) return oor("no tonic pitch available");
         if (inLockedSection(x.c, s)) continue;
         x.added.push_back(copyAs(proto, s, x.c.timeMap.ticksPerBar(bar), p));
     }
     if (x.added.empty()) return fail("mutation.locked", "every region bar lies in a locked section");
-    x.parameter = p; x.desc = "added a tonic pedal on pitch " + std::to_string(p);
+    x.parameter = x.added.front().pitch;
+    x.desc = "added a tonic pedal on pitch " + std::to_string(x.parameter);
+    for (const Note& n : x.added)
+        if (n.pitch != x.parameter) { x.desc += ", following the key changes"; break; }
     return okStatus();
 }
 Status arrCopyBar(Ctx& x) {
@@ -731,7 +813,7 @@ Status arrChangeProgram(Ctx& x) {
     if (progs.empty()) return na("no other program for this role");
     std::vector<int> v(progs.begin(), progs.end());
     int prev = x.t->program;
-    x.t->program = pick(x, v);
+    chooseSound(x.c, *x.t, pick(x, v));
     x.parameter = x.t->program; x.desc = "program " + std::to_string(prev) + " -> " + std::to_string(x.t->program);
     return okStatus();
 }
@@ -762,8 +844,7 @@ Status exAccentDownbeats(Ctx& x) {
     return velocities(x, "accented downbeats", [&](const Note& m) { return x.c.timeMap.tickToBar(m.start).tickInBar == 0 ? m.velocity + 15 : m.velocity; });
 }
 Status exGhostOffbeats(Ctx& x) {
-    Tick q = x.ppq();
-    return velocities(x, "ghosted off-beats", [&](const Note& m) { return m.start % q != 0 ? (m.velocity + 1) / 2 : m.velocity; });
+    return velocities(x, "ghosted off-beats", [&](const Note& m) { return !onBeat(x, m.start) ? (m.velocity + 1) / 2 : m.velocity; });
 }
 Status exHumanizeVelocity(Ctx& x) { return velocities(x, "humanized velocities", [&](const Note& m) { return m.velocity + x.rng.range(-6, 6); }); }
 Status exHumanizeTiming(Ctx& x) {
@@ -804,8 +885,7 @@ Status articulations(Ctx& x, const std::string& what, F f) {
 Status exStaccato(Ctx& x) { return articulations(x, "staccato", [](const Note&) { return Articulation::Staccato; }); }
 Status exLegato(Ctx& x) { return articulations(x, "legato", [](const Note&) { return Articulation::Legato; }); }
 Status exAccentBeats(Ctx& x) {
-    Tick q = x.ppq();
-    return articulations(x, "accented beats", [q](const Note& m) { return m.start % q == 0 ? Articulation::Accent : m.articulation; });
+    return articulations(x, "accented beats", [&](const Note& m) { return onBeat(x, m.start) ? Articulation::Accent : m.articulation; });
 }
 template <class F>
 Status controllers(Ctx& x, int cc, const std::string& what, F perBar) {
@@ -853,9 +933,11 @@ const std::vector<Entry>& entries() {
     auto E = [](const char* id, F f, const char* desc, const char* changes, std::string preserves, unsigned touches, bool pitched, OpFn fn) {
         return Entry{MutationOpInfo{id, f, 1, desc, changes, std::move(preserves), touches, pitched}, fn};
     };
+    // MG-1507: these operators now follow the metre and the key at each place.
+    auto V2 = [](Entry e) { e.info.version = 2; return e; };
     static const std::vector<Entry> v = {
         // motif (19)
-        E("motif.transpose_diatonic", F::Motif, "Diatonic transposition of the motif", "every editable pitch moves k scale steps (k in +-1..3; out-of-scale notes snapped first)", pitchesOnly, P, true, motifTransposeDiatonic),
+        V2(E("motif.transpose_diatonic", F::Motif, "Diatonic transposition of the motif", "every editable pitch moves k scale steps (k in +-1..3; out-of-scale notes snapped first)", pitchesOnly, P, true, motifTransposeDiatonic)),
         E("motif.transpose_chromatic", F::Motif, "Chromatic transposition", "every editable pitch + k semitones (k in +-1..5)", pitchesOnly, P, true, motifTransposeChromatic),
         E("motif.invert", F::Motif, "Melodic inversion", "p' = 2*p0 - p around the first editable pitch", pitchesOnly, P, true, motifInvert),
         E("motif.retrograde", F::Motif, "Pitch retrograde", "pitch sequence reversed over the same onsets (pitch multiset preserved)", pitchesOnly, P, true, motifRetrograde),
@@ -864,16 +946,16 @@ const std::vector<Entry>& entries() {
         E("motif.swap_adjacent", F::Motif, "Swap two adjacent pitches", "pitches of one adjacent pair with different pitches swapped", pitchesOnly, P, true, motifSwapAdjacent),
         E("motif.octave_note", F::Motif, "Octave displacement of one note", "one editable pitch +-12", pitchesOnly, P, true, motifOctaveNote),
         E("motif.octave_region", F::Motif, "Octave shift of the region", "every editable pitch +-12 in the same direction", pitchesOnly, P, true, motifOctaveRegion),
-        E("motif.contour_expand", F::Motif, "Contour expansion", "p' = snap(p0 + 2(p - p0))", pitchesOnly, P, true, motifContourExpand),
-        E("motif.contour_compress", F::Motif, "Contour compression", "p' = snap(p0 + trunc((p - p0)/2))", pitchesOnly, P, true, motifContourCompress),
-        E("motif.step_one_note", F::Motif, "Step one note", "one editable note moves one scale step up or down", pitchesOnly, P, true, motifStepOneNote),
+        V2(E("motif.contour_expand", F::Motif, "Contour expansion", "p' = snap(p0 + 2(p - p0))", pitchesOnly, P, true, motifContourExpand)),
+        V2(E("motif.contour_compress", F::Motif, "Contour compression", "p' = snap(p0 + trunc((p - p0)/2))", pitchesOnly, P, true, motifContourCompress)),
+        V2(E("motif.step_one_note", F::Motif, "Step one note", "one editable note moves one scale step up or down", pitchesOnly, P, true, motifStepOneNote)),
         E("motif.repeat_previous_pitch", F::Motif, "Repeat previous pitch", "one note i >= 1 takes the pitch of note i-1", pitchesOnly, P, true, motifRepeatPrevious),
-        E("motif.snap_to_scale", F::Motif, "Snap to key scale", "every out-of-scale editable pitch snapped to the nearest scale pitch (ties down)", pitchesOnly, P, true, motifSnapToScale),
+        V2(E("motif.snap_to_scale", F::Motif, "Snap to key scale", "every out-of-scale editable pitch snapped to the nearest scale pitch (ties down)", pitchesOnly, P, true, motifSnapToScale)),
         E("motif.snap_to_chord_tone", F::Motif, "Snap to chord tones", "every non-chord tone moves to the nearest chord tone of the chord at its onset (ties down)", pitchesOnly, P, true, motifSnapToChordTone),
-        E("motif.passing_tone", F::Motif, "Passing tone", "one note followed by a third is halved; a new scale tone between them fills the second half", "pitches, onsets and velocities of existing notes; all other notes", D | ADD, true, motifPassingTone),
-        E("motif.neighbor_embellish", F::Motif, "Upper neighbour embellishment", "one note is halved; a new note one scale step above fills the second half", "pitches, onsets and velocities of existing notes; all other notes", D | ADD, true, motifNeighbor),
+        V2(E("motif.passing_tone", F::Motif, "Passing tone", "one note followed by a third is halved; a new scale tone between them fills the second half", "pitches, onsets and velocities of existing notes; all other notes", D | ADD, true, motifPassingTone)),
+        V2(E("motif.neighbor_embellish", F::Motif, "Upper neighbour embellishment", "one note is halved; a new note one scale step above fills the second half", "pitches, onsets and velocities of existing notes; all other notes", D | ADD, true, motifNeighbor)),
         E("motif.fragment_repeat", F::Motif, "Fragment repeat", "editable notes of the second half removed; first-half editable notes copied shifted by half the region", "first-half notes and all non-editable notes", ADD | REM, true, motifFragmentRepeat),
-        E("motif.sequence", F::Motif, "Sequence", "editable notes of the second region bar removed; first-bar editable notes copied one bar later, one scale step higher", "all other notes", ADD | REM, true, motifSequence),
+        V2(E("motif.sequence", F::Motif, "Sequence", "editable notes of the second region bar removed; first-bar editable notes copied one bar later, one scale step higher", "all other notes", ADD | REM, true, motifSequence)),
         // rhythm (15)
         E("rhythm.shift_later", F::Rhythm, "Delay one onset", "one onset + ppq/4, staying inside the region", timingOnly, O, false, rhythmShiftLater),
         E("rhythm.shift_earlier", F::Rhythm, "Anticipate one onset", "one onset - ppq/4, staying inside the region", timingOnly, O, false, rhythmShiftEarlier),
@@ -883,31 +965,31 @@ const std::vector<Entry>& entries() {
         E("rhythm.halve_durations", F::Rhythm, "Halve durations", "every editable duration d -> max(1, d/2)", timingOnly, D, false, rhythmHalve),
         E("rhythm.legato", F::Rhythm, "Legato durations", "every editable duration extends to the next later onset on the track (capped at the region end)", timingOnly, D, false, rhythmLegato),
         E("rhythm.quantize_sixteenth", F::Rhythm, "Quantize to sixteenths", "every onset rounds to the nearest multiple of ppq/4 (half rounds down, kept in the region)", timingOnly, O, false, rhythmQuantize),
-        E("rhythm.swing_eighths", F::Rhythm, "Swing eighths", "onsets on off-beat eighths move later by ppq/6; durations clipped at the region end", timingOnly, O | D, false, rhythmSwing),
-        E("rhythm.syncopate", F::Rhythm, "Syncopate", "one on-beat note moves an eighth earlier keeping its end", timingOnly, O | D, false, rhythmSyncopate),
+        V2(E("rhythm.swing_eighths", F::Rhythm, "Swing eighths", "onsets on off-beat eighths of bars in x/4, x/2 or x/1 move later by ppq/6; durations clipped at the region end", timingOnly, O | D, false, rhythmSwing)),
+        V2(E("rhythm.syncopate", F::Rhythm, "Syncopate", "one on-beat note moves half a beat (a third of it in 6/8, 9/8, 12/8) earlier keeping its end", timingOnly, O | D, false, rhythmSyncopate)),
         E("rhythm.rest_insert", F::Rhythm, "Insert rest", "one editable note removed", "all other notes", REM, false, rhythmRestInsert),
         E("rhythm.fill_gap", F::Rhythm, "Fill gap", "the longest gap (>= ppq/2) between consecutive editable notes gets a new note: start = gap start, duration min(gap, ppq), pitch and velocity of the preceding note", "all existing notes", ADD, false, rhythmFillGap),
         E("rhythm.rotate_bar", F::Rhythm, "Rotate bar", "in one region bar every editable onset rotates by ppq/4 (wrapping); durations clipped at the bar end", timingOnly, O | D, false, rhythmRotateBar),
         E("rhythm.augment", F::Rhythm, "Augmentation", "onset' = a + 2(onset - a), duration' = 2d clipped at the region end; notes pushed past the end are removed", "pitches and velocities of kept notes", O | D | REM, false, rhythmAugment),
         E("rhythm.diminish", F::Rhythm, "Diminution", "onset' = a + (onset - a)/2, duration' = max(1, d/2)", timingOnly, O | D, false, rhythmDiminish),
         // harmony (11)
-        E("harmony.substitute", F::Harmony, "Chord substitution", "one chord replaced by a diatonic or borrowed substitute (roman, root, symbol, pitch classes consistent)", chordTiming, CH, false, harmonySubstitute),
-        E("harmony.tritone_substitute", F::Harmony, "Tritone substitution", "one dominant seventh chord gets root + 6, quality dominant seventh", chordTiming, CH, false, harmonyTritone),
-        E("harmony.relative_swap", F::Harmony, "Relative swap", "one chord with a scale-degree root becomes the diatonic triad a third below", chordTiming, CH, false, harmonyRelative),
-        E("harmony.add_seventh", F::Harmony, "Add seventh", "one triad gains its diatonic seventh", chordTiming, CH, false, harmonyAddSeventh),
-        E("harmony.reduce_to_triad", F::Harmony, "Reduce to triad", "one chord with more than three pitch classes reduced to root, third and fifth", chordTiming, CH, false, harmonyReduce),
-        E("harmony.sus4", F::Harmony, "Suspended fourth", "one major or minor triad: third replaced by the perfect fourth", chordTiming, CH, false, harmonySus4),
-        E("harmony.first_inversion", F::Harmony, "First inversion", "one chord's bass becomes its third", chordTiming, CH, false, harmonyFirstInversion),
-        E("harmony.second_inversion", F::Harmony, "Second inversion", "one chord's bass becomes its fifth", chordTiming, CH, false, harmonySecondInversion),
+        V2(E("harmony.substitute", F::Harmony, "Chord substitution", "one chord replaced by a diatonic or borrowed substitute (roman, root, symbol, pitch classes consistent)", chordTiming, CH, false, harmonySubstitute)),
+        V2(E("harmony.tritone_substitute", F::Harmony, "Tritone substitution", "one dominant seventh chord gets root + 6, quality dominant seventh", chordTiming, CH, false, harmonyTritone)),
+        V2(E("harmony.relative_swap", F::Harmony, "Relative swap", "one chord with a scale-degree root becomes the diatonic triad a third below", chordTiming, CH, false, harmonyRelative)),
+        V2(E("harmony.add_seventh", F::Harmony, "Add seventh", "one triad gains its diatonic seventh", chordTiming, CH, false, harmonyAddSeventh)),
+        V2(E("harmony.reduce_to_triad", F::Harmony, "Reduce to triad", "one chord with more than three pitch classes reduced to root, third and fifth", chordTiming, CH, false, harmonyReduce)),
+        V2(E("harmony.sus4", F::Harmony, "Suspended fourth", "one major or minor triad: third replaced by the perfect fourth", chordTiming, CH, false, harmonySus4)),
+        V2(E("harmony.first_inversion", F::Harmony, "First inversion", "one chord's bass becomes its third", chordTiming, CH, false, harmonyFirstInversion)),
+        V2(E("harmony.second_inversion", F::Harmony, "Second inversion", "one chord's bass becomes its fifth", chordTiming, CH, false, harmonySecondInversion)),
         E("harmony.root_position", F::Harmony, "Root position", "one inverted chord's bass reset to the root", chordTiming, CH, false, harmonyRootPosition),
-        E("harmony.swap_adjacent", F::Harmony, "Swap adjacent chords", "content of two adjacent editable chords with different content swapped", chordTiming, CH, false, harmonySwapAdjacent),
-        E("harmony.repeat_previous", F::Harmony, "Repeat previous chord", "one chord takes the content of the chord before it", chordTiming, CH, false, harmonyRepeatPrevious),
+        V2(E("harmony.swap_adjacent", F::Harmony, "Swap adjacent chords", "content of two adjacent editable chords with different content swapped", chordTiming, CH, false, harmonySwapAdjacent)),
+        V2(E("harmony.repeat_previous", F::Harmony, "Repeat previous chord", "one chord takes the content of the chord before it", chordTiming, CH, false, harmonyRepeatPrevious)),
         // arrangement (7)
         E("arrangement.thin_alternate", F::Arrangement, "Thin alternate notes", "editable notes at odd positions (1, 3, 5, ...) removed", "all kept notes unchanged", REM, false, arrThin),
         E("arrangement.dropout", F::Arrangement, "Dropout", "every editable note removed", "all non-editable notes", REM, false, arrDropout),
         E("arrangement.octave_double", F::Arrangement, "Octave doubling", "each editable note gains a copy 12 above (or 12 below when above is out of range)", "all existing notes", ADD, true, arrOctaveDouble),
-        E("arrangement.harmonize_third", F::Arrangement, "Harmonize in thirds", "each editable note gains a copy a diatonic third above (when in range)", "all existing notes", ADD, true, arrHarmonizeThird),
-        E("arrangement.pedal_tonic", F::Arrangement, "Tonic pedal", "each region bar outside locked sections gains a whole-bar tonic note below the track's lowest note (else the lowest tonic in the role range), velocity = rounded mean track velocity", "all existing notes", ADD, true, arrPedalTonic),
+        V2(E("arrangement.harmonize_third", F::Arrangement, "Harmonize in thirds", "each editable note gains a copy a diatonic third above (when in range)", "all existing notes", ADD, true, arrHarmonizeThird)),
+        V2(E("arrangement.pedal_tonic", F::Arrangement, "Tonic pedal", "each region bar outside locked sections gains a whole-bar tonic note below the track's lowest note (else the lowest tonic in the role range), velocity = rounded mean track velocity", "all existing notes", ADD, true, arrPedalTonic)),
         E("arrangement.copy_bar", F::Arrangement, "Copy bar", "editable notes of one region bar replaced by copies of the first region bar's editable notes", "all other notes", ADD | REM, false, arrCopyBar),
         E("arrangement.change_program", F::Arrangement, "Change instrument program", "track program becomes another GM program of the same role", "all notes, controllers and other tracks", PR, true, arrChangeProgram),
         // expression (14)
@@ -916,13 +998,13 @@ const std::vector<Entry>& entries() {
         E("expression.crescendo", F::Expression, "Crescendo", "v' = clamp(v + round(-12 + 24 (onset - a)/(b - a)), 1, 127)", noteFields, V, false, exCrescendo),
         E("expression.decrescendo", F::Expression, "Decrescendo", "v' = clamp(v + round(12 - 24 (onset - a)/(b - a)), 1, 127)", noteFields, V, false, exDecrescendo),
         E("expression.accent_downbeats", F::Expression, "Accent downbeats", "notes on a bar start: v' = min(127, v + 15)", noteFields, V, false, exAccentDownbeats),
-        E("expression.ghost_offbeats", F::Expression, "Ghost off-beats", "notes off the quarter grid: v' = max(1, round(v/2))", noteFields, V, false, exGhostOffbeats),
+        V2(E("expression.ghost_offbeats", F::Expression, "Ghost off-beats", "notes off the beats of their bar: v' = max(1, round(v/2))", noteFields, V, false, exGhostOffbeats)),
         E("expression.humanize_velocity", F::Expression, "Humanize velocity", "v' = clamp(v + r), r uniform in -6..6 per note", noteFields, V, false, exHumanizeVelocity),
         E("expression.humanize_timing", F::Expression, "Humanize timing", "onset' = clamp(onset + r, a, b - 1), r uniform in -ppq/48..ppq/48 (unchanged when it would enter a locked section)", "pitches, durations, velocities", O, false, exHumanizeTiming),
         E("expression.flatten_velocity", F::Expression, "Flatten velocity", "every v' = round(mean v)", noteFields, V, false, exFlatten),
         E("expression.articulation_staccato", F::Expression, "Staccato articulation", "articulation := staccato", "all note timing, pitch and velocity", A, false, exStaccato),
         E("expression.articulation_legato", F::Expression, "Legato articulation", "articulation := legato", "all note timing, pitch and velocity", A, false, exLegato),
-        E("expression.articulation_accent_beats", F::Expression, "Accent beats", "notes on the quarter grid: articulation := accent", "all note timing, pitch and velocity", A, false, exAccentBeats),
+        V2(E("expression.articulation_accent_beats", F::Expression, "Accent beats", "notes on the beats of their bar: articulation := accent", "all note timing, pitch and velocity", A, false, exAccentBeats)),
         E("expression.sustain_pedal", F::Expression, "Sustain pedal", "controller 64 events in the region replaced by on (127) at each bar start and off (0) one tick before each bar end, locked-section bars skipped", "all notes and other controllers", CC, true, exSustain),
         E("expression.swell_cc11", F::Expression, "Expression swell", "controller 11 events in the region replaced by a linear ramp 64..127 at every beat of each bar, locked-section bars skipped", "all notes and other controllers", CC, true, exSwell),
     };
@@ -995,8 +1077,7 @@ Result<MutationReport> applyMutation(Composition& c, const std::string& opId, co
     const Tick a = region.value().first, b = region.value().second;
 
     Composition work = c;
-    Ctx x{work, -1, nullptr, a, b, work.timeMap.tickToBar(a).bar, work.timeMap.tickToBar(b).bar, {}, {}, false, false, {}, work.key.tonic, 0, 127, rng, 0, {}, {}, {}};
-    if (auto sc = theory::findScale(work.key.scale)) { x.hasScale = true; x.scale = sc.value(); x.hepta = x.scale.heptatonic(); }
+    Ctx x{work, -1, nullptr, a, b, work.timeMap.tickToBar(a).bar, work.timeMap.tickToBar(b).bar, {}, {}, localKeys(work), 0, 127, rng, 0, {}, {}, {}};
     auto editableIn = [&](const Track& t, const Note& n) { return !t.locked && !n.locked && n.start >= a && n.start < b && !inLockedSection(work, n.start); };
 
     if (op.family == MutationFamily::Harmony) {
@@ -1046,7 +1127,7 @@ Result<MutationReport> applyMutation(Composition& c, const std::string& opId, co
             return np.start != nq.start ? np.start < nq.start : np.pitch < nq.pitch;
         });
         if (noteLevel(op) && x.e.empty()) return R::fail("mutation.locked", "no editable note in the region");
-        const auto& inst = theory::defaultInstrumentFor(x.t->role);
+        const auto& inst = theory::roleRangeInSong(x.c, x.t->role, x.t->program);
         x.lo = inst.low; x.hi = inst.high;
         for (std::size_t i : x.e) { x.lo = std::min(x.lo, x.t->notes[i].pitch); x.hi = std::max(x.hi, x.t->notes[i].pitch); }
         x.lo = std::max(0, x.lo); x.hi = std::min(127, x.hi);

@@ -1,4 +1,4 @@
-// MG-184 MCP stdio server core (see header and docs/lab/reference/mcp/protocol.md "Version selection").
+// MG-184 MCP stdio server core (see header and docs/mcp/README.md "Version selection").
 #include "midigenesis/mcp/server.h"
 
 #include <set>
@@ -325,6 +325,7 @@ Json McpServer::toolsCall(const Json& params, std::optional<ProtocolError>& erro
     ctx.workspace = options_.workspace;
     ctx.songWorkspace = options_.songWorkspace;  // MG-331
     ctx.songMergeTarget = options_.songMergeTarget;  // MG-654
+    ctx.aiRole = true;  // MG-3579: the stdio client is an AI (Claude Code); host controls need the person's --grant-merge
     ctx.exportAllowed = options_.permissions.granted("export.render") && (!restriction || restriction->count("export.render"));
     ctx.permissions = &options_.permissions;
     ctx.audit = &audit_;

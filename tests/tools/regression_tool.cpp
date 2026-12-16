@@ -408,7 +408,7 @@ int evalReferences(const fs::path& repo, bool print, int& total) {
         std::printf("REFERENCE FAIL %s\n", m.c_str());
     };
     std::string text;
-    if (!readText(repo / "docs/lab/engineering/benchmarks/round1-baseline.json", text)) { fail("docs/lab/engineering/benchmarks/round1-baseline.json unreadable"); return failed; }
+    if (!readText(repo / "tests/regression/benchmarks/round1-baseline.json", text)) { fail("tests/regression/benchmarks/round1-baseline.json unreadable"); return failed; }
     auto j = Json::parse(text);
     if (!j) { fail("round1-baseline.json does not parse"); return failed; }
     const std::pair<const char*, std::uint64_t> songs[] = {{"progressive_trance", 2026}, {"ambient", 7}, {"jazz", 99}};
@@ -430,9 +430,9 @@ int evalReferences(const fs::path& repo, bool print, int& total) {
         if (!ok) fail(name + ": differs from the pinned round-1 hash or notes_by_role");
         else if (print) std::printf("REFERENCE PASS %s midi_sha256=%s\n", name.c_str(), (*rec)["midi_sha256"].asString().c_str());
     }
-    if (!readText(repo / "docs/catalog/fixtures.json", text)) { fail("docs/catalog/fixtures.json unreadable"); return failed; }
+    if (!readText(repo / "tests/catalog/fixtures.json", text)) { fail("tests/catalog/fixtures.json unreadable"); return failed; }
     auto cj = Json::parse(text);
-    if (!cj) { fail("docs/catalog/fixtures.json does not parse"); return failed; }
+    if (!cj) { fail("tests/catalog/fixtures.json does not parse"); return failed; }
     const auto& reg = gen::GeneratorRegistry::builtin();
     for (const char* id : {"bi_contrary_to_lead", "at_waltz", "ax_phase_shift", "pc_ostinato_development", "is_golomb_staircase"}) {
         ++total;
@@ -442,7 +442,7 @@ int evalReferences(const fs::path& repo, bool print, int& total) {
         auto notes = reg.run(id, gen::catalogFixtureInput(info.value()), RandomStream(gen::kCatalogFixtureSeed));
         if (!notes || gen::catalogFingerprint(notes.value()) != rec["sha256"].asString() ||
             static_cast<std::int64_t>(notes.value().size()) != rec["notes"].asInt(-1))
-            fail(std::string("catalog.") + id + ": differs from docs/catalog/fixtures.json");
+            fail(std::string("catalog.") + id + ": differs from tests/catalog/fixtures.json");
         else if (print) std::printf("REFERENCE PASS catalog.%s sha256=%s\n", id, rec["sha256"].asString().c_str());
     }
     return failed;

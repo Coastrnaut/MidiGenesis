@@ -1,4 +1,4 @@
-// test-honesty (CTest governance.r6_test_honesty, MG-835, R6-259, RP-178 lead L7-04): CTest ignores a test's exit
+// test-honesty (CTest governance.r6_test_honesty, MG-835, RP-178 lead L7-04): CTest ignores a test's exit
 // code when PASS_REGULAR_EXPRESSION is set, so such a test passes on its output line even if its program then fails.
 // Every pass-pattern test of the configured suite must therefore carry one reviewed reason in
 // tests/r6/end_user_paths/honesty-reasons.json (schema mg.test_honesty/1).

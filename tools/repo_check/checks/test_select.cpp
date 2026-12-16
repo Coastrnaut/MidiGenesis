@@ -1,4 +1,4 @@
-// test-select (CTest governance.r8_test_select_selftest and governance.r8_test_select_fixture, MG-1036, Round 8
+// test-select (CTest governance.r8_test_select_selftest and governance.r8_test_select_fixture, MG-1036,
 // R8F26-AC01..AC04, R8F03-AC03/AC04): dependency-aware test selection with a full-gate fallback.
 //   mg_repo_check test-select --map FILE --listing JSON --changes FILE --out DIR --source-root DIR
 //                             [--build-root DIR] [--max-changes N] [--no-smoke]

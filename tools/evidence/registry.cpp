@@ -84,13 +84,13 @@ std::map<std::string, IndexRow> experimentsIndex(const fs::path& root) {
     return out;
 }
 
-std::vector<std::string> studioSteps(const fs::path& root, const std::string& r6) {
+std::vector<std::string> studioSteps(const fs::path& root, const std::string& researchId) {
     std::vector<std::string> steps;
     std::error_code ec;
     if (!fs::is_regular_file(root / kPromptsFile, ec)) return steps;
     const auto text = readTextLf(root / kPromptsFile);
     if (!text) return steps;
-    std::string lower = r6;
+    std::string lower = researchId;
     for (char& c : lower)
         if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
     const std::size_t start = text->find("<a id=\"" + lower + "\"></a>");
@@ -115,8 +115,8 @@ mg::Json generateRegistry(const fs::path& root) {
     if (auto doc = readJson(root / kIdMapFile))
         if (const auto* feats = member(*doc, "features"); feats && feats->isArray())
             for (const auto& f : feats->asArray())
-                if (const auto* r6 = member(f, "r6"); r6 && r6->isString())
-                    if (const auto* mg = member(f, "mg")) idmap[r6->asString()] = *mg;
+                if (const auto* researchId = member(f, "r6"); researchId && researchId->isString())
+                    if (const auto* mg = member(f, "mg")) idmap[researchId->asString()] = *mg;
     std::vector<std::string> ids;
     std::vector<std::string> contrast;
     for (const auto& [id, v] : idx) {
@@ -127,7 +127,7 @@ mg::Json generateRegistry(const fs::path& root) {
     mg::Json entries = mg::Json::array();
     for (const auto& id : ids) {
         const IndexRow& v = idx.at(id);
-        const std::string r6 = v.features.front();
+        const std::string researchId = v.features.front();
         std::vector<std::string> deps;
         std::string why;
         if (id == "E26") {
@@ -147,12 +147,12 @@ mg::Json generateRegistry(const fs::path& root) {
         if (kHoldoutUsers.count(id)) inputs.push_back("tests/fixtures/r6/holdout/");
         mg::Json e = mg::Json::object();
         e["id"] = mg::Json(id);
-        e["r6"] = mg::Json(r6);
-        e["feature"] = idmap.count(r6) ? idmap.at(r6) : mg::Json();
+        e["r6"] = mg::Json(researchId);
+        e["feature"] = idmap.count(researchId) ? idmap.at(researchId) : mg::Json();
         e["cost"] = mg::Json(v.cost);
         e["entry_sha256"] = mg::Json(v.sha256);
         e["runner"] = strings({id});
-        e["studio_steps"] = strings(studioSteps(root, r6));
+        e["studio_steps"] = strings(studioSteps(root, researchId));
         e["inputs"] = strings(inputs);
         e["outputs"] = strings({std::string(kResultsDir) + "/E-" + zfill2(id) + "/"});
         e["depends_on"] = strings(deps);

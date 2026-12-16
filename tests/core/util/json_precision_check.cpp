@@ -1,4 +1,4 @@
-// MG-1024 (Round 8 F08-2): exact-or-refused integers, valid-or-refused UTF-8 (opt-in strict parse), stable key order and
+// MG-1024 (the refactor plan F08-2): exact-or-refused integers, valid-or-refused UTF-8 (opt-in strict parse), stable key order and
 // one float spelling. Expected values are typed here by hand.
 //   util_json_precision_check int | utf8 | order | float_repr
 #include <algorithm>

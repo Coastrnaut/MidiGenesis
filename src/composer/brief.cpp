@@ -1,16 +1,24 @@
 // Natural-language song brief (MG-447). Contract: specs/447-mg-447-natural-language-brief/contracts/brief.md.
 #include "midigenesis/composer/brief.h"
 
+#include <algorithm>
 #include <cctype>
 #include <cmath>
+#include <cstdio>
 #include <cstdlib>
+#include <optional>
 #include <set>
 
+#include "midigenesis/ai/ai.h"
+#include "midigenesis/ai/beat_unit.h"
+#include "midigenesis/core/file_names.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/generators/genre_profiles.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/mgl/ast.h"
 #include "midigenesis/orchestration/genre_specialist.h"
 #include "midigenesis/workspace/plan_bridge.h"
+#include "midigenesis/theory/low_tuning.h"
 
 namespace mg::composer {
 
@@ -94,7 +102,7 @@ Result<double> numberField(const Json& v, const char* name) {
 
 bool briefIsEmpty(const SongBrief& b) {
     const bool blank = b.prompt.find_first_not_of(" \t\r\n") == std::string::npos;
-    return blank && !b.genre && !b.mood && !b.tempo && !b.meter && !b.durationSeconds && b.instruments.empty() && b.constraints.empty();
+    return blank && !b.genre && !b.mood && !b.tempo && !b.meter && !b.durationSeconds && b.instruments.empty() && b.constraints.empty() && !b.layers && !b.tuning;
 }
 
 Json briefToJson(const SongBrief& b) {
@@ -117,6 +125,8 @@ Json briefToJson(const SongBrief& b) {
     Json con = Json::array();
     for (const auto& s : b.constraints) con.push(s);
     j["constraints"] = con;
+    if (b.layers) j["layers"] = *b.layers;
+    if (b.tuning) j["tuning"] = *b.tuning;
     return j;
 }
 
@@ -134,7 +144,7 @@ Result<SongBrief> parseBrief(std::string_view text) {
     if (!j["schema"].isString() || j["schema"].asString() != kBriefSchema)
         return err("composer.brief.schema", std::string("not a brief of schema ") + kBriefSchema);
     static const std::set<std::string, std::less<>> known = {"schema", "prompt", "genre", "mood", "tempo", "meter",
-                                                              "duration_seconds", "instruments", "constraints"};
+                                                              "duration_seconds", "instruments", "constraints", "layers", "tuning"};
     for (const auto& [k, v] : j.asObject()) {
         (void)v;
         if (!known.count(k)) return err("composer.brief.unknown", "unknown brief field '" + k.substr(0, 64) + "'");
@@ -172,8 +182,20 @@ Result<SongBrief> parseBrief(std::string_view text) {
         if (!t.ok()) return t.error();
         b.durationSeconds = t.value();
     }
+    if (j.contains("tuning")) {
+        auto t = textField(j["tuning"], "tuning", 32);
+        if (!t.ok()) return t.error();
+        b.tuning = std::move(t).take();
+    }
+    if (j.contains("layers")) {
+        const Json& n = j["layers"];
+        if (!n.isInt()) return err("composer.brief.field", "field 'layers' must be a whole number");
+        if (n.asInt() < orch::kMinSongLayers || n.asInt() > orch::kMaxSongLayers)
+            return err("composer.brief.layers", "field 'layers' must be between 2 and 32");
+        b.layers = static_cast<int>(n.asInt());
+    }
     if (j.contains("instruments")) {
-        auto l = listField(j["instruments"], "instruments", kMaxInstruments, kMaxInstrumentBytes);
+        auto l = listField(j["instruments"], "instruments", b.layers ? kMaxInstrumentsWithLayers : kMaxInstruments, kMaxInstrumentBytes);
         if (!l.ok()) return l.error();
         b.instruments = std::move(l).take();
     }
@@ -224,7 +246,9 @@ std::vector<BriefIssue> briefIssues(const SongBrief& b) {
             }
         }
     };
-    checkList("instruments", b.instruments, kMaxInstruments, kMaxInstrumentBytes, "instruments");
+    if (b.tuning && !theory::findLowTuning(*b.tuning)) add("tuning", "The tuning must be drop_d, drop_c_sharp or drop_c, or not set.");
+    if (b.layers && (*b.layers < orch::kMinSongLayers || *b.layers > orch::kMaxSongLayers)) add("layers", "The number of layers must be between 2 and 32.");
+    checkList("instruments", b.instruments, b.layers ? kMaxInstrumentsWithLayers : kMaxInstruments, kMaxInstrumentBytes, "instruments");
     checkList("constraints", b.constraints, kMaxConstraints, kMaxConstraintBytes, "constraints");
     return out;
 }
@@ -356,11 +380,17 @@ struct FoundTempo {
     bool earlierForm = false;
 };
 
+// MG-1408: a phrase with a note value ("dotted quarter = 60") comes first and is converted to quarter notes.
 // Every tempo-like phrase of the text in order (MG-886): "<n> <unit>", "bpm <n>" and "tempo [:|=|of] <n> [<unit>]";
 // a phrase is consumed whole, so "tempo 124 BPM" is one phrase.
 std::vector<FoundTempo> tempoPhrases(std::string_view t) {
     std::vector<FoundTempo> out;
     for (std::size_t i = 0; i < t.size();) {
+        if (const auto beat = ai::beatUnitTempoAt(t, i)) {
+            out.push_back(FoundTempo{TempoPhrase{std::string(t.substr(i, beat->end - i)), beat->bpm}, beat->bpmWord});
+            i = beat->end;
+            continue;
+        }
         std::optional<std::pair<double, std::size_t>> num;
         std::size_t end = 0;
         bool bpm = false;
@@ -444,6 +474,95 @@ std::optional<Meter> meterFromText(std::string_view t) {
     return std::nullopt;
 }
 
+namespace {
+// MG-1399: one line, single spaces, no space or closing punctuation at the ends.
+std::string tidyTitle(std::string_view t) {
+    std::string out;
+    for (const char ch : t) {
+        const bool blank = static_cast<unsigned char>(ch) <= ' ';
+        if (!blank) out += ch;
+        else if (!out.empty() && out.back() != ' ') out += ' ';
+    }
+    while (!out.empty() && std::string_view(" .,;:").find(out.back()) != std::string_view::npos) out.pop_back();
+    return out;
+}
+
+std::string statedTitle(std::string_view t) {
+    for (std::size_t i = 0; i < t.size(); ++i)
+        for (const std::string_view w : {"titled", "called", "named", "title"}) {
+            const auto end = wordAt(t, i, w);
+            if (!end) continue;
+            const std::size_t from = skipSpace(t, *end, true);
+            if (from >= t.size()) continue;
+            const bool quoted = t[from] == '"';
+            const bool labelled = w == "title" && t.substr(*end, from - *end).find(':') != std::string_view::npos;
+            if (!quoted && !labelled) continue;
+            const std::size_t start = quoted ? from + 1 : from;
+            const std::size_t stop = t.find(quoted ? '"' : '\n', start);
+            if (quoted && stop == std::string_view::npos) continue;
+            if (std::string title = tidyTitle(t.substr(start, stop - start)); !title.empty()) return cutUtf8(title, mgl::kMaxTitleBytes);
+        }
+    return {};
+}
+}  // namespace
+
+std::string briefTitle(std::string_view text) {
+    constexpr std::size_t kMaxDerivedBytes = 60;
+    if (std::string stated = statedTitle(text); !stated.empty()) return stated;
+    const std::string all = tidyTitle(text);
+    std::string title = all;
+    if (all.size() > kMaxDerivedBytes) {
+        title = cutUtf8(all, kMaxDerivedBytes);
+        if (const auto space = title.rfind(' '); all[title.size()] != ' ' && space != std::string::npos) title.resize(space);
+        title = tidyTitle(title) + " (" + sha256Hex(all).substr(0, 6) + ")";
+    }
+    if (!title.empty()) title[0] = static_cast<char>(std::toupper(static_cast<unsigned char>(title[0])));
+    return title;
+}
+
+static std::string showTempo(double bpm) {
+    char text[32];
+    std::snprintf(text, sizeof text, "%g", bpm);
+    return text;
+}
+
+Result<gen::ComposeRequest> requestFromBrief(const SongBrief& b, std::uint64_t seed, const std::string& preset, std::string* tempoNote) {
+    if (tempoNote) tempoNote->clear();
+    if (briefIsEmpty(b)) return err("composer.brief.empty", "Describe the song or set at least one musical field first.");
+    if (auto st = validateBrief(b); !st.ok()) return st.error();
+    if (auto ref = briefArtistReference(b))
+        return err("composer.brief.artist_reference", "The brief asks to imitate an artist or a work ('" + ref->substr(0, 80) + "').");
+    ai::ConstraintSet c = ai::compilePrompt(b.prompt);
+    if (b.genre) c.genre = lowerAscii(*b.genre);
+    if (!preset.empty()) c.genre = preset;
+    if (b.tempo) c.tempo = b.tempo;
+    if (b.meter) c.meter = std::make_pair(b.meter->numerator, b.meter->denominator);
+    if (b.mood) c.mood = b.mood;
+    if (b.durationSeconds) c.durationSeconds = b.durationSeconds;
+    if (!c.meter && c.genre)
+        if (const auto g = gen::findGenreProfile(*c.genre); g.ok()) c.meter = std::make_pair(g.value().meterNumerator, g.value().meterDenominator);
+    auto plan = ai::planFromConstraints(c, seed);
+    if (!plan.ok()) return plan.error();
+    gen::ComposeRequest r = ai::requestFromPlan(plan.value(), seed);
+    if (tempoNote && c.tempo && std::abs(*c.tempo - plan.value().tempo) > 1e-9) {
+        const std::string limit = showTempo(plan.value().tempo);
+        *tempoNote = "the brief asks for " + showTempo(*c.tempo) + " BPM, the composer's limit is " + limit + "; the song runs at " + limit + " BPM";
+    }
+    if (!preset.empty()) {  // the preset's own form, parts, tempo and key where the brief states none
+        if (!c.durationSeconds) r.sections.clear();
+        if (c.instruments.empty()) {
+            r.roles.clear();
+            r.strategyOverride.clear();
+        }
+        if (!c.tempo) r.tempo.reset();
+        if (!c.key) r.key.reset();
+    }
+    std::string title = briefTitle(b.prompt);
+    if (title.empty()) title = briefTitle(b.genre.value_or(b.mood.value_or("Song")) + " " + briefHash(b).substr(0, 6));
+    r.title = title;
+    return r;
+}
+
 orch::CompositionBrief toCompositionBrief(const SongBrief& b) {
     orch::CompositionBrief c;
     c.text = b.prompt;
@@ -469,10 +588,17 @@ orch::PlanBrief toPlanBrief(const SongBrief& b, orch::PlanBrief base) {
     if (b.durationSeconds && std::isfinite(*b.durationSeconds)) base.targetSeconds = static_cast<int>(std::lround(*b.durationSeconds));
     if (!b.instruments.empty()) base.instruments = b.instruments;
     if (!b.constraints.empty()) base.constraints = b.constraints;
+    if (b.layers) base.layers = *b.layers;
+    if (b.tuning) base.tuning = *b.tuning;
     return base;
 }
 
 orch::PlanDraft planDraftFromBrief(const SongBrief& b, orch::PlanDraft base) {
+    const orch::PlanDraft usual = orch::defaultPlanDraft();
+    base.defaults.tempo = !b.tempo && !tempoFromText(b.prompt) && base.brief.tempoBpm == usual.brief.tempoBpm;
+    base.defaults.metre = !b.meter && !meterFromText(b.prompt) && base.brief.meterNumerator == usual.brief.meterNumerator &&
+                          base.brief.meterDenominator == usual.brief.meterDenominator;
+    base.defaults.sections = base.sections == usual.sections;  // a brief has no field for sections
     base.brief = toPlanBrief(b, std::move(base.brief));
     return base;
 }

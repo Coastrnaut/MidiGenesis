@@ -1,5 +1,5 @@
-// E08 kill-and-recover over real histories (MG-773, R6-026; migrated by MG-945, Round 7 M6): the scripts, kill moments
-// and analysis of scripts/experiments/e08/analysis.py up to the R7 rewrite, ported literally.
+// E08 kill-and-recover over real histories (MG-773; migrated by MG-945, M6): the scripts, kill moments
+// and analysis of scripts/experiments/e08/analysis.py before its rewrite, ported literally.
 //
 // `entry step --step calibration-scripts` gives the calibration histories (song and the fixed four steps), `entry step
 // --step history-scripts` the medians of the completed calibration durations and, per history, the seeded script

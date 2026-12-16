@@ -32,6 +32,10 @@ struct SmfFile {
     // they were added (program changes share the controller rank), so a bank select stays before its program change.
     // Off by default so every other SmfFile (versions 1 and 2) keeps its historical bytes.
     bool bankSelectFirst = false;
+    // Set by readSmf: what it read past without using it (the tracks after the last one the header names, and the bytes after end
+    // marks inside the tracks). Not written.
+    std::size_t tracksLeftOut = 0;
+    std::size_t bytesLeftOut = 0;
 };
 
 struct ReadLimits {
@@ -46,6 +50,25 @@ struct ReadLimits {
 };
 
 Result<SmfFile> readSmf(const std::vector<std::uint8_t>& bytes, const ReadLimits& limits = {});
+// MG-1601: whether an error code of the reader means that the file is over one of its limits (the message then has both numbers).
+bool isOverLimit(const std::string& code);
+
+// MG-1604: one loss or repair of the lenient reader. The codes and what `count` counts are in
+// specs/1604-mg-1604-song-import-musician-create-cap-0220-part-5/data-model.md.
+struct SmfLoss {
+    std::string code;
+    std::string message;
+    int track = -1;          // 0-based track of the file, -1 for the whole file
+    std::size_t offset = 0;  // the first byte concerned
+    std::size_t count = 0;
+};
+struct LenientSmf {
+    SmfFile file;
+    std::vector<SmfLoss> losses;
+};
+// Reads what can be read of a damaged file, when the person asks for it. The limits are those of readSmf; a file that is over one, of
+// an unsupported kind, or without any channel event is refused with the error of readSmf.
+Result<LenientSmf> readSmfLenient(const std::vector<std::uint8_t>& bytes, const ReadLimits& limits = {});
 // Writes events sorted with deterministic same-tick ordering; appends End Of Track if missing.
 std::vector<std::uint8_t> writeSmf(const SmfFile& file);
 
@@ -104,12 +127,20 @@ struct SmfExportReport {
     // instead of 480 before note 2 at tick 240" (", which restarts at tick T instead of S" for a moved unison double).
     std::vector<std::string> describe() const;
 };
+// Shared by the score and MG Chart writers. V3 pairs the standard signature with exact mode text when needed.
+void appendKeySignature(RawTrack& track, Tick tick, const KeySignature& key, SmfExportVersion version = SmfExportVersion::V3,
+                        SmfExportReport* report = nullptr, int bar = 0);
 // `report` (optional) receives every rewrite the writer made; the written events are the same with or without it.
 SmfFile compositionToSmf(const Composition& c, SmfExportVersion version = SmfExportVersion::V3, SmfExportReport* report = nullptr);
 SmfExportVersion smfExportVersionFromInt(int v);  // 1 -> V1, 2 -> V2, anything else -> V3 (current)
 // Stem and per-track files (version 2): names the tempo/conductor track (track 0) after the part on track 1, so the
 // first track name a DAW sees is the part's. No-op when the file has fewer than two tracks or the part has no name.
 void namePartFile(SmfFile& f);
+// MG-1523: the same song as a format 0 file, for players that read only one track. The part names are left out: one track
+// has one name, the song's title. Refused with midi.format0_overlap when two tracks share a channel and a note of one lies
+// inside a longer note of the same key of the other, because one track could not say which of them ends. `map` gives the bar
+// of the message.
+Result<SmfFile> joinTracks(const SmfFile& f, const TimeMap& map);
 
 struct ImportWarning {
     std::string code;
@@ -134,9 +165,19 @@ struct ImportReport {
     int danglingNoteOns = 0;
     int droppedSysEx = 0;
     int droppedMeta = 0;
+    int releaseVelocities = 0;  // MG-1604: notes whose release velocity (neither 0 nor 64) a song cannot keep; openSong says it
+    std::vector<StableId> tracksWithoutProgram;  // MG-3552: tracks for which the file names no program anywhere
     bool hasWarning(const std::string& code) const;
 };
 Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& report);
+// MG-3581: import choices. keepEmptyLanes: a named track after the first (the conductor) of a format 1 file that gives no
+// score track becomes an empty lane at its place (instrument and channel of its program change, else of its role mark, else
+// channel 1 instrument 1; role from the role mark, else its name when that is a role name, else drums on channel 10, else
+// other). Off by default, so every existing import stays as it was.
+struct ImportOptions {
+    bool keepEmptyLanes = false;
+};
+Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& report, const ImportOptions& options);
 
 Result<std::vector<std::uint8_t>> readFileBytes(const std::string& path, std::size_t maxBytes = 64u * 1024u * 1024u);
 Status writeFileAtomic(const std::string& path, const std::vector<std::uint8_t>& bytes);

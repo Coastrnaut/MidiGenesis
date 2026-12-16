@@ -35,11 +35,15 @@
 #include "midigenesis/mgl/semantic.h"
 #include "midigenesis/mgl/format.h"
 #include "midigenesis/mgl/lint.h"
+#include "midigenesis/mgl/value_ranges.h"
+#include "midigenesis/mgl/note_import.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/mgl/preview.h"
 #include "midigenesis/mgl/register_plan.h"
 #include "midigenesis/mgl/robustness.h"
 #include "midigenesis/mgl/transaction.h"
+#include "midigenesis/orchestration/lock_check.h"
+#include "option_table.h"
 
 using namespace mg;
 using mg::mgl::CliExit;
@@ -53,14 +57,19 @@ int code(CliExit e) { return static_cast<int>(e); }
 int usage(const std::string& why = {}) {
     if (!why.empty()) std::cerr << "error: " << why << "\n";
     std::cerr << "usage:\n"
-                 "  midigenesis mgl validate PLAN\n"
+                 "  midigenesis mgl validate PLAN [--lint] [--json] [--value-ranges]\n"
+                 "      --value-ranges lists numbers of the plan that can be changed without changing a note\n"
+                 "      validate and compile print 'flag:' lines for a song without notes and the like; no flag is no proof of a good song\n"
                  "  midigenesis mgl format PLAN [--json] [--out FILE] [--check]\n"
                  "  midigenesis mgl compile PLAN --out FILE.mid [--seed N] [--project FILE.mgproj] [--base FILE.mgproj] [--source-map FILE.json]\n"
-                 "      [--engine-mode default|boundary-aware]\n"
+                 "      [--engine-mode default|boundary-aware] [--follow-chords] [--drum-feel PERCENT]\n"
+                 "      --drum-feel (0..100, default 0) moves each drum a little and changes its loudness, by its place in the bar;\n"
+                 "      the same seed gives the same feel. Its values are a convention, not measured\n"
                  "  midigenesis mgl inspect PLAN [--base FILE.mgproj]\n"
                  "  midigenesis mgl revision PLAN PROJECT.mgproj\n"
                  "  midigenesis mgl patch PLAN PROJECT.mgproj PATCH.json (--dry-run | --out-plan FILE --out-project FILE.mgproj)\n"
-                 "  midigenesis mgl decompile FILE.mid|FILE.mgproj [--out FILE] [--json]\n"
+                 "  midigenesis mgl decompile FILE.mid|FILE.mgproj [--notes] [--out FILE] [--json]\n"
+                 "  midigenesis mgl import FILE.abc|FILE.json [--format abc|json] [--out PLAN] [--project FILE.mgproj]\n"
                  "  midigenesis mgl schema [--out FILE]\n"
                  "  midigenesis mgl examples [--out FILE]\n"
                  "  midigenesis mgl coverage [--out FILE]\n"
@@ -86,11 +95,19 @@ Args parseArgs(int argc, char** argv, int from, const std::set<std::string>& val
         if (s.rfind("--", 0) != 0) { a.positional.push_back(s); continue; }
         const std::string k = s.substr(2);
         if (boolean.count(k)) { a.flags.insert(k); continue; }
-        if (!valued.count(k)) { a.error = "unknown option --" + k; return a; }
+        if (!valued.count(k)) { a.error = "unknown option --" + cli::optionNameOnly(k) + cli::spaceHint(k); return a; }
         if (i + 1 >= argc) { a.error = "option --" + k + " needs a value"; return a; }
         a.values[k] = argv[++i];
     }
     return a;
+}
+
+// MG-3558: after a change and before the first file is written. Prints which lock is touched and returns 5, or returns 0.
+int refuseLocked(const Composition& before, const Composition& after, orch::ControllerSource controllers = orch::ControllerSource::Song) {
+    const auto st = orch::checkLocksBeforeSaving(before, after, controllers);
+    if (st.ok()) return 0;
+    std::cerr << "error: [" << st.error().code << "] " << st.error().message << "\n";
+    return code(CliExit::Validation);
 }
 
 void printDiagnostics(const std::string& file, const std::vector<mgl::Diagnostic>& ds) {
@@ -217,8 +234,29 @@ std::optional<std::string> planText(const mgl::Document& d, bool json, const std
     return *f.text;
 }
 
+// MG-1982: one line for each flag of the song; the exit code does not change.
+void printFlags(const std::vector<mgl::SongFlag>& flags) {
+    for (const auto& f : flags) std::cout << "flag: " << f.code << ": " << f.message << "\n";
+    if (mgl::countsApart(flags)) std::cout << "this song is valid, but it is not counted as a success\n";
+}
+
+// MG-1982: `validate --value-ranges`.
+int printValueRanges(const mgl::Document& plan) {
+    const auto report = mgl::identicalOutputRanges(plan);
+    if (!report.compiled) {
+        std::cerr << "error: the plan does not compile, so no value was tried\n";
+        return code(CliExit::Generation);
+    }
+    for (const auto& r : report.ranges) std::cout << mgl::formatValueRange(r) << "\n";
+    std::cout << "value ranges: " << report.ranges.size() << " of " << report.valuesTried << " numbers have neighbours with the same notes";
+    if (report.valuesLeft > 0) std::cout << "; " << report.valuesLeft << " numbers were not tried";
+    std::cout << "\n";
+    return 0;
+}
+
 int cmdValidate(const Args& a) {
     if (a.positional.size() != 1) return usage("validate takes exactly one PLAN");
+    if (a.has("json") && a.has("value-ranges")) return usage("--value-ranges prints text; leave --json out");
     int ec = 0;
     auto text = readInput(a.positional[0], ec);
     if (!text) return ec;
@@ -232,6 +270,7 @@ int cmdValidate(const Args& a) {
         Json out = Json::object();
         out["ok"] = Json(check.ok());
         out["diagnostics"] = diagnosticsJson(check.diagnostics);
+        if (!check.flags.empty()) out["flags"] = mgl::songFlagsJson(check.flags);  // MG-1982
         std::cout << out.dump(2) << "\n";
         if (!check.document) {
             CliExit e = mgl::cliExitCode(check.diagnostics);
@@ -252,6 +291,7 @@ int cmdValidate(const Args& a) {
             Json out = mgl::lintReportJson(lint);
             out["validation"] = diagnosticsJson(r.diagnostics);
             out["validationOk"] = Json(r.ok);
+            if (!check.flags.empty()) out["flags"] = mgl::songFlagsJson(check.flags);  // MG-1982
             std::cout << out.dump(2) << "\n";
         } else {
             for (const auto& f : lint.findings) std::cout << a.positional[0] << ": " << mgl::formatLintFinding(f) << "\n";
@@ -269,7 +309,8 @@ int cmdValidate(const Args& a) {
         notes += d.severity == mgl::Severity::Note;
     }
     std::cout << "ok " << a.positional[0] << " warnings=" << warnings << " notes=" << notes << "\n";
-    return 0;
+    printFlags(check.flags);
+    return a.has("value-ranges") ? printValueRanges(*doc) : 0;
 }
 
 int cmdFormat(const Args& a) {
@@ -334,6 +375,12 @@ int cmdCompile(const Args& a) {
         if (!m) return usage(std::string("--engine-mode must be one of ") + gen::kEngineModeValues);
         o.engineMode = *m;
     }
+    o.followChords = a.has("follow-chords");  // MG-1539: lead engines follow the chords (off by default)
+    if (a.has("drum-feel")) {  // MG-2072
+        const auto percent = parseSeed(a.get("drum-feel"));
+        if (!percent || *percent > 100) return usage("--drum-feel must be a whole percentage, 0..100");
+        o.drumFeelPercent = static_cast<int>(*percent);
+    }
     int ec = 0;
     std::optional<Composition> base;
     if (a.has("base")) {
@@ -347,6 +394,8 @@ int cmdCompile(const Args& a) {
     printDiagnostics(a.positional[0], r.diagnostics);
     if (!r.ok()) return code(mgl::cliExitCode(r.diagnostics));
     const Composition& c = *r.composition;
+    if (base)
+        if (int rc = refuseLocked(*base, c, orch::ControllerSource::PlanOnly); rc != 0) return rc;  // MG-3558: before the first file
     midi::SmfExportReport midiReport;  // MG-830: the same export report as every MIDI export path (stderr)
     auto st = midi::writeFileAtomic(a.get("out"), midi::writeSmf(midi::compositionToSmf(c, midi::SmfExportVersion::V3, &midiReport)));
     if (!st) {
@@ -355,7 +404,9 @@ int cmdCompile(const Args& a) {
     }
     exporter::printMidiExportReport(std::cerr, pathToUtf8(pathFromUtf8(a.get("out")).filename()), midiReport);
     if (a.has("project")) {
-        auto ps = saveProject(a.get("project"), c);
+        // MG-1398: the project keeps the plan it comes from, so `mgl decompile` can return it.
+        const auto plan = mgl::formatText(*doc);
+        auto ps = saveProject(a.get("project"), c, plan.ok() ? *plan.text : std::string());
         if (!ps) {
             std::cerr << "error: cannot write '" << a.get("project") << "': " << ps.error().message << "\n";
             return code(CliExit::Io);
@@ -366,6 +417,7 @@ int cmdCompile(const Args& a) {
     std::size_t notes = 0;
     for (const auto& t : c.tracks) notes += t.notes.size();
     std::cout << "wrote " << a.get("out") << " tracks=" << c.tracks.size() << " notes=" << notes << " bars=" << c.totalBars() << " seed=" << o.seed << "\n";
+    printFlags(mgl::songFlags(c));
     // MG-618: run the hard gate with the plan's REGISTERs and list every reason when it fails (the compile still succeeded).
     analysis::GateConfig gc;
     for (const auto& ts : doc->tracks)
@@ -481,12 +533,19 @@ int cmdPatch(const Args& a) {
     if (dry) {
         auto r = mgl::previewTransaction(*p, *tx.transaction);
         printDiagnostics(a.positional[2], r.diagnostics);
+        if (r.ok) {  // MG-3558: the dry run refuses what the real run refuses
+            mgl::Project changed = *p;
+            if (mgl::applyTransaction(changed, *tx.transaction).ok)
+                if (int rc = refuseLocked(p->score, changed.score); rc != 0) return rc;
+        }
         std::cout << previewJson(r).dump(2) << "\n";
         return code(mgl::cliExitCode(r.diagnostics));
     }
+    const Composition before = p->score;
     auto r = mgl::applyTransaction(*p, *tx.transaction);
     printDiagnostics(a.positional[2], r.diagnostics);
     if (!r.ok) return code(mgl::cliExitCode(r.diagnostics));
+    if (int rc = refuseLocked(before, p->score); rc != 0) return rc;  // MG-3558: before the plan and the song are written
     auto planOut = planText(p->plan, endsWith(a.get("out-plan"), ".json"), a.get("out-plan"), ec);
     if (!planOut) return ec;
     if (int w = writeText(a.get("out-plan"), *planOut)) return w;
@@ -520,7 +579,8 @@ int cmdDecompile(const Args& a) {
     if (endsWith(in, ".mgproj")) {
         auto c = loadComposition(in, ec);
         if (!c) return ec;
-        r = mgl::decompile(*c);
+        auto plan = projectPlan(in);  // MG-1398: the plan a compiled project comes from; --notes asks for the notes
+        r = !a.has("notes") && plan && !plan.value().empty() ? mgl::decompile(*c, plan.value()) : mgl::decompile(*c);
     } else {
         std::error_code fec;
         if (!std::filesystem::is_regular_file(pathFromUtf8(in), fec)) {
@@ -540,6 +600,32 @@ int cmdDecompile(const Args& a) {
     if (!text) return ec;
     if (a.has("out")) return writeText(a.get("out"), *text);
     std::cout << *text;
+    return 0;
+}
+
+// MG-1600: an ABC tune or a JSON note list as a checked MGL plan and, with --project, the compiled song. A refused import
+// writes nothing: both outputs are produced before the first file is written.
+int cmdImport(const Args& a) {
+    if (a.positional.size() != 1) return usage("import takes exactly one FILE.abc or FILE.json");
+    const std::string& in = a.positional[0];
+    const std::string format = a.has("format") ? a.get("format") : endsWith(in, ".abc") ? "abc" : endsWith(in, ".json") ? "json" : "";
+    if (format != "abc" && format != "json") return usage("import needs a .abc or .json file, or --format abc|json");
+    int ec = 0;
+    auto text = readInput(in, ec);
+    if (!text) return ec;
+    const auto r = mgl::importSong(*text, format == "abc" ? mgl::ImportFormat::Abc : mgl::ImportFormat::NoteList);
+    printDiagnostics(in, r.diagnostics);
+    if (!r.ok()) return code(mgl::cliExitCode(r.diagnostics));
+    auto plan = planText(*r.plan, endsWith(a.get("out"), ".json"), in, ec);
+    if (!plan) return ec;
+    if (a.has("project")) {
+        if (auto st = saveProject(a.get("project"), *r.song, mgl::formatText(*r.plan).text.value_or(std::string())); !st) {
+            std::cerr << "error: cannot write '" << a.get("project") << "': " << st.error().message << "\n";
+            return code(CliExit::Io);
+        }
+    }
+    if (a.has("out")) return writeText(a.get("out"), *plan);
+    std::cout << *plan;
     return 0;
 }
 
@@ -664,8 +750,18 @@ int runMglCommand(int argc, char** argv) {
         if (!g.error.empty()) return usage(g.error);
         return cmdGrammar(g);
     }
-    const std::set<std::string> valued = {"out", "seed", "project", "base", "source-map", "out-plan", "out-project", "iterations", "seeds", "engine-mode"};
-    const std::set<std::string> boolean = {"json", "check", "dry-run", "lint"};
+    if (sub == "decompile") {  // MG-1398: own option set (--notes)
+        Args d = parseArgs(argc, argv, 3, {"out"}, {"json", "notes"});
+        if (!d.error.empty()) return usage(d.error);
+        return cmdDecompile(d);
+    }
+    if (sub == "import") {  // MG-1600: own option set
+        Args i = parseArgs(argc, argv, 3, {"out", "format", "project"}, {});
+        if (!i.error.empty()) return usage(i.error);
+        return cmdImport(i);
+    }
+    const std::set<std::string> valued = {"out", "seed", "project", "base", "source-map", "out-plan", "out-project", "iterations", "seeds", "engine-mode", "drum-feel"};
+    const std::set<std::string> boolean = {"json", "check", "dry-run", "lint", "value-ranges", "follow-chords"};
     Args a = parseArgs(argc, argv, 3, valued, boolean);
     if (!a.error.empty()) return usage(a.error);
     if (sub == "validate") return cmdValidate(a);
@@ -674,7 +770,6 @@ int runMglCommand(int argc, char** argv) {
     if (sub == "inspect") return cmdInspect(a);
     if (sub == "revision") return cmdRevision(a);
     if (sub == "patch") return cmdPatch(a);
-    if (sub == "decompile") return cmdDecompile(a);
     if (sub == "schema") return cmdGenerated(a, "schema", mgl::mglSchemaText());
     if (sub == "examples") return cmdGenerated(a, "examples", mgl::modelReference());
     if (sub == "coverage") return cmdGenerated(a, "coverage", mgl::coverageMatrix());

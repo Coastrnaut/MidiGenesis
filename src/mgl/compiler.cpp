@@ -13,9 +13,12 @@
 #include <optional>
 #include <set>
 
+#include "midigenesis/core/engine_record.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/random.h"
+#include "midigenesis/core/region_locks.h"
 #include "midigenesis/core/validate.h"
+#include "midigenesis/generators/drum_feel.h"
 #include "midigenesis/generators/engine_limits.h"
 #include "midigenesis/generators/math.h"
 #include "midigenesis/generators/transition_generation.h"
@@ -27,6 +30,7 @@
 #include "midigenesis/mgl/semantic.h"
 #include "midigenesis/mgl/theme_follow.h"
 #include "midigenesis/mgl/timeline.h"
+#include "midigenesis/theory/low_tuning.h"
 #include "midigenesis/theory/theory.h"
 
 namespace mg::mgl {
@@ -58,6 +62,16 @@ void error(std::vector<Diagnostic>& ds, const std::string& code, const std::stri
 }
 
 void append(std::vector<Diagnostic>& to, const std::vector<Diagnostic>& from) { to.insert(to.end(), from.begin(), from.end()); }
+// The semantic stage already reports the channel assignment's warnings (checkArrangement); the arrangement stage repeats
+// them, so a warning that the semantic stage gave word for word is not added twice (MG-3546: "with one warning").
+void appendChannelStage(std::vector<Diagnostic>& to, const std::vector<Diagnostic>& from, const std::vector<Diagnostic>& semantic) {
+    for (const auto& d : from) {
+        const bool again = d.severity == Severity::Warning && std::any_of(semantic.begin(), semantic.end(), [&](const Diagnostic& s) {
+                               return s.severity == d.severity && s.code == d.code && s.path == d.path && s.message == d.message;
+                           });
+        if (!again) to.push_back(d);
+    }
+}
 
 bool sameTimeMap(const TimeMap& a, const TimeMap& b) {
     if (a.ppq() != b.ppq() || a.tempos().size() != b.tempos().size() || a.meters().size() != b.meters().size()) return false;
@@ -148,9 +162,13 @@ void reportUnrealized(const Document& doc, std::vector<Diagnostic>& ds) {
                 note(ds, code, "track " + t.name + " in " + o.section + ": THEME is ignored because the IN block has an ENGINE", op + "/theme", at);
         }
     }
-    // MG-637: ENERGY ... TO, VARIATION, DEVELOPMENT, section TENSION and CADENCE are realized; VOICING (and the cases where a
+    // MG-637: ENERGY ... TO, VARIATION, DEVELOPMENT, section TENSION and CADENCE are realized (VOICING since MG-1518; the cases where a
     // realized directive cannot act) are warnings from directiveNoEffectDiagnostics.
     // MODULATE is realized (chord spelling and score key changes, research mismatch item 10): no note.
+    // MG-1396: GENRE is recorded (kept with the song and compared with a brief by analyze) and changes no note, so it is
+    // reported like every other recorded construct (MG-164 coverage contract).
+    if (doc.genre)
+        note(ds, code, "GENRE " + *doc.genre + " is recorded with the song and changes no note", "/genre", tokenSpan(doc, "/genre", doc.loc));
     for (std::size_t i = 0; i < doc.phrases.size(); ++i)
         if (std::none_of(doc.tracks.begin(), doc.tracks.end(), [&](const TrackStmt& t) {  // MG-164; MG-617: or an IN block plays it
                 return (!t.engine && t.theme && *t.theme == doc.phrases[i].name) ||
@@ -198,6 +216,7 @@ std::string overrideThemePath(const TrackStmt& t, const std::string& section) {
 struct Cell {
     std::size_t track = 0;
     std::string section;  // empty for retained base notes
+    std::size_t sectionIndex = 0;
     std::string origin;
     std::string astPath;
     SourceLocation loc;
@@ -276,6 +295,7 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
     auto fail = [&]() {
         out.composition.reset();
         out.sourceMap.entries.clear();
+        out.motifOccurrences.clear();
         return out;
     };
 
@@ -290,7 +310,7 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
     if (!tlr.ok()) return fail();
     const MusicalTimeline& tl = *tlr.timeline;
     auto arr = compileArrangement(doc, tl);
-    append(ds, arr.diagnostics);
+    appendChannelStage(ds, arr.diagnostics, sem.diagnostics);  // MG-3546: one channel warning, not one per stage
     if (!arr.ok()) return fail();
     const Arrangement& a = *arr.arrangement;
     Composition c = arrangementSkeleton(a, doc, tl);
@@ -299,12 +319,12 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
     auto harm = realizeHarmony(doc, tl);
     append(ds, harm.diagnostics);
     if (!harm.ok()) return fail();
-    auto motifs = resolveMotifs(doc);
+    auto motifs = resolveMotifs(doc, {.warnOutOfKey = true});
     append(ds, motifs.diagnostics);
     if (!motifs.ok()) return fail();
     append(ds, themeLoopDiagnostics(doc, a, motifs, tl));  // MG-620
     append(ds, directiveNoEffectDiagnostics(doc, a, motifs, tl));  // MG-637
-    append(ds, pickupEmptyDiagnostics(doc));  // MG-831: a silent PICKUP is warned in compile and validation alike
+    append(ds, pickupDiagnostics(doc, a, motifs, tl));  // MG-831, MG-1478: a silent pickup or upbeat is warned in compile and validation alike
     if (doc.sections.empty()) note(ds, "mgl.compile.no_sections", "the plan has no sections, so no notes are generated", "/sections", doc.loc,
                                    "add SECTION statements to give tracks bars to play in");
 
@@ -348,6 +368,7 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
     const std::vector<CadencePoint> cadences = cadencePoints(doc, harm.spans);  // research mismatch item 14
     // MG-673 (R6-013): per cadence point, the check of every pitched ENGINE cell that plays it (track name, result).
     std::vector<std::vector<std::pair<std::string, CadenceCheck>>> cadenceChecks(cadences.size());
+    std::map<std::size_t, std::size_t> voicedChords;  // MG-1518: per harmony with VOICING that a chord track plays
     std::size_t total = 0, clipped = 0;
     // MG-1271: the key of a cell's random streams. Name (default) keeps today's "mgl/<track>/<section>" so every output
     // stays byte-identical; Position uses the track index and the index of the first section entry with that name, so
@@ -375,6 +396,7 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
         Cell out1;
         out1.track = cell.track;
         out1.section = sec.name;
+        out1.sectionIndex = cell.section;
         out1.astPath = tpath;
         out1.loc = ts.loc;
         const Tick s0 = sec.startTick, s1 = sec.endTick;
@@ -428,6 +450,14 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                         for (const auto& q : info.value().params) declares = declares || q.name == "energy_velocity";
                         if (declares && !in.params.count("energy_velocity")) in.params["energy_velocity"] = 0.0;
                     }
+            // MG-1539 (only with options.followChords): a lead engine runs with chord_snap = 1 when it declares it.
+            bool followCell = false;
+            if (options.followChords)
+                if (auto info = reg.info(cellEngine); info.ok() && gen::isLeadEngine(info.value())) {
+                    followCell = true;
+                    for (const auto& p : info.value().params)
+                        if (p.name == "chord_snap") in.params["chord_snap"] = 1.0;
+                }
             // MG-636: a failing engine is replaced for this section only by the role's fallback engine, always announced.
             const RandomStream cellStream = root.substream(cellKey(cell));
             gen::SectionRun run;
@@ -442,6 +472,7 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                 }
                 run.notes = notes.value();
             }
+            if (followCell && !run.fallback) gen::snapStrongBeatsToChordTones(run.notes, in.ctx, in.low, in.high);  // MG-1539
             out1.origin = cellEngine;
             if (run.fallback) {
                 note(ds, "mgl.compile.engine_fallback", gen::describeFallback(*run.fallback, at.name, sec.name), tpath, ts.loc,
@@ -481,6 +512,11 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
             // MG-637 step above draws exactly as before).
             if (sec.tension)
                 gen::applyTensionShape(out1.notes, *sec.tension, at.role, ctx, in.low, in.high, root.substream(cellKey(cell) + "/tension_shape"));
+            // MG-1518: the voicing that the harmony of the section names, before CADENCE so that a cadence keeps its top voice.
+            if (followsVoicing(at.role))
+                for (std::size_t hi = 0; hi < doc.harmonies.size(); ++hi)
+                    if (const HarmonyStmt& h = doc.harmonies[hi]; h.voicing && h.name == sec.harmony.value_or("main"))
+                        voicedChords[hi] += applyVoicing(out1.notes, *h.voicing, in.low, in.high);  // starts at 0
             const bool pitchedRole = at.role != TrackRole::Drums && at.role != TrackRole::Percussion;
             for (std::size_t ci = 0; ci < cadences.size(); ++ci) {
                 const CadencePoint& cp = cadences[ci];
@@ -511,9 +547,11 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
             const std::vector<MotifNote>* material = nullptr;
             const char* kind = "theme";
             const std::string* identity = nullptr;
+            std::size_t upbeat = 0;  // MG-1478: the items before the theme's first beat 1
             if (auto m = motifs.motifs.find(theme); m != motifs.motifs.end()) {
                 material = &m->second.notes;
                 identity = &m->second.identity;
+                upbeat = m->second.upbeatItems;
                 out1.origin = "theme:" + theme;
             } else if (auto ph = motifs.phrases.find(theme); ph != motifs.phrases.end()) {
                 material = &ph->second.notes;
@@ -546,7 +584,13 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                     const auto& th = doc.themes[ti];
                     if (th.name == theme && th.development && *th.development != "none") { development = &*th.development; themeIndex = ti; }
                 }
-            for (Tick pos = s0, statement = 0; pos < s1; ++statement) {
+            const auto meterBars = themeBars(doc, theme, tl, sec.startBar, sec.bars);  // MG-1400: a theme written in another meter
+            // MG-1478: the theme's beat 1 is at the section start. Its first upbeat sounds before bar 1 when the pickup has room for it,
+            // and is left out otherwise; later statements follow without a gap.
+            Tick upbeatTicks = 0;
+            for (std::size_t i = 0; i < upbeat; ++i) upbeatTicks += items[i].second;
+            const bool upbeatFirst = sec.startBar == 1 && tl.pickupTicks() >= upbeatTicks;
+            for (Tick pos = upbeatFirst ? s0 - upbeatTicks : s0, statement = 0; pos < s1; ++statement) {
                 int folded = 0;
                 const std::vector<ThemeItem> developed =
                     development ? developStatement(items, *development, static_cast<int>(statement % 6), c.key,
@@ -559,8 +603,14 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                          "/themes/" + std::to_string(themeIndex) + "/development", doc.themes[themeIndex].loc);
                     ds.back().severity = Severity::Warning;
                 }
-                for (const auto& [pitch, len] : development ? developed : items) {
-                    if (pos >= s1) break;
+                const std::vector<ThemeItem>& played = development ? developed : items;
+                const Tick statementStart = pos;
+                const std::size_t notesBefore = out1.notes.size();
+                const std::vector<ThemeItem> regrouped = meterBars ? regroupBars(played, *meterBars, pos) : std::vector<ThemeItem>{};
+                const std::vector<ThemeItem>& placing = meterBars ? regrouped : played;
+                const std::size_t from = statement == 0 && !upbeatFirst ? upbeat : 0;
+                for (std::size_t i = from; i < placing.size() && pos < s1; ++i) {
+                    const auto& [pitch, len] = placing[i];
                     if (pitch) {
                         Note n;
                         n.start = pos;
@@ -574,6 +624,23 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                     pos += len;
                 }
                 if (total + out1.notes.size() > options.limits.maxNotes) break;
+                // MG-1982: name what was done to the theme this time.
+                const std::size_t placed = out1.notes.size() - notesBefore;
+                const auto whole = std::count_if(played.begin() + static_cast<std::ptrdiff_t>(from), played.end(), [](const ThemeItem& item) { return item.first.has_value(); });
+                std::string operation = "as written";
+                if (development && developed != items) {
+                    operation = *development;
+                    std::replace(operation.begin(), operation.end(), '_', ' ');
+                    if (*development == "sequential") operation += ", step " + std::to_string(statement % 3);
+                }
+                if (std::string_view(kind) == "theme")
+                    for (const auto& step : motifs.motifs.at(theme).lineage) operation += ", from " + step;
+                if (followsHarmony(ts)) operation += ", fitted to the harmony";
+                if (from > 0) operation += ", without the first upbeat";
+                if (meterBars && regrouped != played) operation += ", its bars fitted to the metre of the section";  // MG-1400
+                if (placed < static_cast<std::size_t>(whole)) operation += ", cut at the section end";
+                if (placed > 0)
+                    out.motifOccurrences.push_back({theme, at.name, sec.name, c.timeMap.tickToBar(statementStart).bar + 1, static_cast<int>(statement) + 1, operation, placed});
             }
             // MG-620: FOLLOW HARMONY bends the tiled theme to the sounding chords (snap strong beats or transpose per chord).
             if (followsHarmony(ts)) followHarmony(out1.notes, c.chords, tl, c.key, ts.follow->mode.value_or(FollowMode::Snap));
@@ -616,6 +683,17 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
              "give a pitched ENGINE track notes in the cadence bar and a register that holds the cadence target");
         ds.back().severity = Severity::Warning;
     }
+    bool voicingHeard = false;  // MG-1518: one mgl.compile.voicing_heard for the song
+    for (const auto& [hi, chords] : voicedChords)
+        if (chords > 0) {
+            if (!voicingHeard) note(ds, kVoicingHeardCode, kVoicingHeardText, idx("harmonies", hi) + "/voicing", doc.harmonies[hi].loc);
+            voicingHeard = true;
+        } else {
+            const HarmonyStmt& h = doc.harmonies[hi];
+            note(ds, kNoEffectCode, "harmony " + h.name + ": VOICING has no effect (no chord of three notes that start together has room for it)",
+                 idx("harmonies", hi) + "/voicing", h.loc, "widen the REGISTER of a chord track, or choose an engine that plays whole chords");
+            ds.back().severity = Severity::Warning;
+        }
     if (clipped > 0)
         note(ds, "mgl.compile.clipped", std::to_string(clipped) + " engine notes outside their section were dropped or shortened to the section end", "", doc.loc);
     for (std::size_t i = 0; i < doc.tracks.size(); ++i)
@@ -651,6 +729,7 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                 lockedTrack[ti] = true;
                 *it = bt;
                 std::erase_if(cells, [&](const Cell& x) { return x.track == ti; });
+                std::erase_if(out.motifOccurrences, [&](const MotifOccurrence& x) { return x.track == bt.name; });
                 Cell keep;
                 keep.track = ti;
                 keep.origin = "base_lock";
@@ -676,6 +755,43 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
         }
     }
 
+    // 5b. MG-2072: the feel of the drums, over the whole track so that locked hits are seen (they do not move)
+    for (std::size_t ti = 0; ti < c.tracks.size() && options.drumFeelPercent > 0; ++ti) {
+        const bool drums = c.tracks[ti].role == TrackRole::Drums || c.tracks[ti].role == TrackRole::Percussion;
+        if (!drums || lockedTrack[ti]) continue;
+        std::vector<Note> hits;
+        for (const auto& x : cells)
+            if (x.track == ti) hits.insert(hits.end(), x.notes.begin(), x.notes.end());
+        hits = gen::applyDrumFeel(std::move(hits), c.timeMap, c.tracks[ti].channel == kPercussionChannel, options.drumFeelPercent, options.seed);
+        auto nextHit = hits.begin();
+        for (auto& x : cells)
+            if (x.track == ti)
+                for (auto& n : x.notes) n = *nextHit++;
+    }
+
+    // 5c. MG-1519, MG-1404: the velocity curve of a section, then the levels of single bars, on the notes that the plan made (locked notes are
+    // in cells of their own)
+    for (auto& x : cells) {
+        if (x.origin == "base_lock") continue;
+        const SectionStmt& s = doc.sections[x.sectionIndex];
+        if (s.velocity) applyVelocityCurve(x.notes, tl, a.sections[x.sectionIndex].startBar, s.bars, *s.velocity, s.velocityTo.value_or(*s.velocity));
+        const bool drums = c.tracks[x.track].role == TrackRole::Drums || c.tracks[x.track].role == TrackRole::Percussion;
+        for (const BarLevel& level : s.levels)
+            for (int bar = level.from; bar <= level.to; ++bar) {
+                const int songBar = a.sections[x.sectionIndex].startBar + bar - 1;
+                const auto start = tl.barStart(songBar), length = tl.ticksPerBar(songBar);
+                if (start.ok() && length.ok()) applyBarLevel(x.notes, start.value(), start.value() + length.value(), level, drums);
+            }
+    }
+
+    std::vector<RegionLock> lockedBars;  // MG-3558: locked sections and region locks of the base that protect notes
+    if (base) {
+        lockedBars = lockedSectionRegions(*base);
+        if (auto locks = regionLocksOf(*base); locks.ok())
+            for (const auto& l : locks.value())
+                if (l.kinds & kRegionNotes) lockedBars.push_back(l);
+    }
+
     // 6. ids: tracks (base ids kept), then generated notes per track in (start, pitch, duration, velocity) order
     for (std::size_t ti = 0; ti < c.tracks.size(); ++ti)
         if (baseTrackId[ti] == 0) c.tracks[ti].id = next++;
@@ -693,7 +809,30 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
             if (p.duration != q.duration) return p.duration < q.duration;
             return p.velocity < q.velocity;
         });
-        for (const auto& [ci, k] : refs) cells[ci].notes[k].id = next++;
+        // MG-3558: a note that sounds in locked bars of the base and equals a base note in everything but its id keeps that id,
+        // so bars in which nothing changes count as unchanged. Without locked bars every note gets a new id, as before.
+        using SameNote = std::tuple<Tick, Tick, int, int, int, std::string>;
+        std::multimap<SameNote, StableId> baseIds;
+        const auto sameNote = [](const Note& n) { return SameNote{n.start, n.duration, n.pitch, n.velocity, static_cast<int>(n.articulation), n.motifId}; };
+        const auto inLockedBars = [&](const Note& n) {
+            return std::any_of(lockedBars.begin(), lockedBars.end(),
+                               [&](const RegionLock& l) { return regionLockCovers(l, baseTrackId[ti]) && noteSoundsIn(n, l); });
+        };
+        if (!lockedBars.empty() && baseTrackId[ti] != 0)
+            for (const auto& bt : base->tracks)
+                if (bt.id == baseTrackId[ti])
+                    for (const auto& n : bt.notes)
+                        if (!n.locked && inLockedBars(n)) baseIds.emplace(sameNote(n), n.id);
+        for (const auto& [ci, k] : refs) {
+            Note& n = cells[ci].notes[k];
+            const auto same = baseIds.empty() ? baseIds.end() : baseIds.find(sameNote(n));
+            if (same == baseIds.end()) {
+                n.id = next++;
+            } else {
+                n.id = same->second;
+                baseIds.erase(same);
+            }
+        }
     }
     c.nextId = next;
     for (const auto& x : cells) {
@@ -701,6 +840,13 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
         auto& notes = c.tracks[x.track].notes;
         notes.insert(notes.end(), x.notes.begin(), x.notes.end());
     }
+    // MG-1465: controller curves, before the patches so that exact events replace them and CLEAR CONTROLS removes them
+    for (std::size_t ti = 0; ti < doc.tracks.size(); ++ti)
+        for (const SectionOverride& o : doc.tracks[ti].overrides)
+            for (const ArrangementSection& sec : a.sections)
+                if (!lockedTrack[ti] && sec.name == o.section)
+                    for (const ControllerCurve& curve : o.controllers)
+                        for (const ControlEvent& e : controllerCurve(curve, sec.startTick, sec.endTick, tl.ppq())) c.tracks[ti].controls.push_back(e);
     for (auto& t : c.tracks) t.sortEvents();
 
     // 7. patches (MG-155 rules, including their own lock checks)
@@ -719,7 +865,10 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
         return fail();
     }
 
+    append(ds, trackPromiseDiagnostics(doc, c, tl));  // MG-1404
+
     // 7b. song key map from MODULATE (after generation, so the notes never depend on it)
+    if (doc.scale) c.key.scale = doc.key ? doc.key->mode : KeySignature{}.scale;  // MG-1404: the notes used SCALE, the song is in KEY
     applyKeyMap(c, harm, tl);
 
     // 8. score validation and provenance
@@ -734,8 +883,19 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
         return fail();
     }
     c.seed = options.seed;
-    c.metadata["mgl.compiler"] = kCompilerId;
+    c.metadata[kPlanCompilerMetadata] = kCompilerId;
+    if (doc.genre) c.metadata["mgl.genre"] = *doc.genre;  // MG-1396: `analyze` compares it with the brief
     c.metadata["mgl.seed"] = std::to_string(options.seed);
+    if (base)  // MG-3558: the region locks stay with the song
+        if (const auto locks = base->metadata.find(kRegionLocksKey); locks != base->metadata.end()) c.metadata[kRegionLocksKey] = locks->second;
+    // MG-1539 / MG-760: the compile switches that change the notes are stored with the song (only when not the
+    // default, so every existing song keeps its bytes), so a later replay of the stored plan gives the same notes.
+    if (options.followChords) c.metadata["mgl.follow_chords"] = "on";
+    if (voicingHeard) c.metadata[kVoicingMetadataKey] = "heard";  // MG-1518
+    else c.metadata.erase(kVoicingMetadataKey);
+    if (const auto* tuning = planTuning(doc)) c.metadata[theory::kLowTunedMetadata] = tuning->id;  // MG-3538: for the range checks of the song
+    if (options.drumFeelPercent > 0) c.metadata["mgl.drum_feel"] = std::to_string(options.drumFeelPercent);  // MG-2072
+    if (options.engineMode != gen::EngineMode::Default) c.metadata["mgl.engine_mode"] = gen::engineModeName(options.engineMode);
     c.metadata["mgl.source_sha256"] = sha256Hex(dumpCanonical(doc));
 
     // 9. source map
@@ -823,6 +983,23 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
 }
 }  // namespace
 
+Result<midi::doc::BarScope> planCellBars(const Document& doc, const std::string& track, const std::string& section) {
+    using R = Result<midi::doc::BarScope>;
+    if (std::none_of(doc.tracks.begin(), doc.tracks.end(), [&](const TrackStmt& t) { return t.name == track; }))
+        return R::fail("smf.scope.unknown_cell", "the plan has no TRACK " + track);
+    const auto timeline = buildTimeline(doc);
+    if (!timeline.ok()) return R::fail(timeline.diagnostics.front().code, timeline.diagnostics.front().message);
+    int bar = 1;  // MGL bar of the section's first bar
+    for (const auto& s : doc.sections) {
+        if (s.name == section) {
+            const int first = timeline.timeline->scoreBar(bar) + 1;  // score bars count from 0, file bars from 1
+            return midi::doc::BarScope{track, first, first + s.bars - 1};
+        }
+        bar += s.bars;
+    }
+    return R::fail("smf.scope.unknown_cell", "the plan has no SECTION " + section);
+}
+
 RequestProjection toComposeRequest(const Document& doc, std::uint64_t seed) {
     RequestProjection out;
     auto& ds = out.diagnostics;
@@ -833,6 +1010,7 @@ RequestProjection toComposeRequest(const Document& doc, std::uint64_t seed) {
     gen::ComposeRequest& r = out.request;
     r.seed = seed;
     if (doc.title) r.title = *doc.title;
+    if (doc.genre) r.preset = *doc.genre;
     if (!doc.tempos.empty()) r.tempo = doc.tempos[0].bpm;
     for (std::size_t i = 1; i < doc.tempos.size(); ++i) lossy(idx("tempos", i), "tempo change");
     if (doc.key)
@@ -841,11 +1019,14 @@ RequestProjection toComposeRequest(const Document& doc, std::uint64_t seed) {
     for (std::size_t i = 1; i < doc.meters.size(); ++i) lossy(idx("meters", i), "meter change");
     if (doc.ppq && *doc.ppq != 480) lossy("/ppq", "PPQ other than 480");
     if (doc.pickup) lossy("/pickup", "pickup");
+    if (doc.scale) lossy("/scale", "scale beside the key");
     for (std::size_t i = 0; i < doc.sections.size(); ++i) {
         const auto& s = doc.sections[i];
         // Section TENSION is carried as the declared section tension and realized by composeSong (research mismatch item 14).
         r.sections.push_back(gen::FormSection{s.name, s.type.value_or("custom"), s.bars, s.energy.value_or(0.5), s.tension});
         if (s.energyTo) lossy(idx("sections", i) + "/energy_to", "energy ramp");
+        if (s.velocity) lossy(idx("sections", i) + "/velocity", "velocity curve");
+        if (!s.levels.empty()) lossy(idx("sections", i) + "/levels", "levels of single bars");
         if (s.harmony) lossy(idx("sections", i) + "/harmony", "section harmony");
     }
     if (doc.sections.empty()) lossy("/sections", "a plan without sections (the preset form is used)");
@@ -872,6 +1053,8 @@ RequestProjection toComposeRequest(const Document& doc, std::uint64_t seed) {
         if (t.instrument) lossy(p + "/instrument", "instrument");
         if (t.channel) lossy(p + "/channel", "channel");
         if (t.program) lossy(p + "/program", "program");
+        if (!t.drumMap.empty()) lossy(p + "/drum_map", "drum map");
+        if (t.maxLeap) lossy(p + "/max_leap", "leap limit");
         if (!t.sections.empty()) lossy(p + "/sections", "section membership");
         if (t.theme) lossy(p + "/theme", "track theme");
         if (t.follow) lossy(p + "/follow", "follow");

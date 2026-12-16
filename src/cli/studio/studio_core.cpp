@@ -3,6 +3,7 @@
 #include "studio_core.h"
 
 #include "studio_catalog.h"
+#include "../option_table.h"
 
 #include <algorithm>
 #include <filesystem>
@@ -208,6 +209,8 @@ int exitCodeFor(std::string_view codeView) {
                                                   "ws.merge.conflicts", "ws.merge.nothing", "ws.merge.locked", "ws.promote.hash",
                                                   "ws.promote.candidate", "ws.bridge.branch", "ws.bridge.noop",
                                                   "ws.merge.semantic",  // MG-745: held until --accept-semantic
+                                                  "ws.proposal.context_stale", "ws.proposal.semantic",  // MG-2169
+                                                  "ws.reimport.locked", "ws.reimport.unchanged",  // MG-1392
                                                   kArchivePathTooLong};  // MG-1282: refused before anything is written
     static const std::set<std::string> usageCodes = {"ws.cli.usage", "ws.service.branch", "ws.service.revision", "ws.service.limit",
                                                      "ws.service.name", "ws.service.text", "ws.merge.unknown", "ws.merge.scope",
@@ -346,7 +349,15 @@ bool insideDir(const fs::path& target, const fs::path& dir) { return mg::isInsid
 
 }  // namespace
 
-Result<Json> Invocation::writeOutput(const std::string& path, const std::string& bytes, const std::string& format) {
+void Invocation::warnFolderNotFlushed(const std::string& reason) {
+    const std::string code = "studio.io.folder_flush: ";
+    for (const auto& w : warnings)
+        if (startsWith(w, code)) return;
+    warnings.push_back(code + "the output is in place, but its folder could not be flushed to the disk; it may be missing after a power loss (" +
+                       reason + ")");
+}
+
+Result<Json> Invocation::writeOutput(const std::string& path, const std::string& bytes, const std::string& format, OutputSave* save) {
     const fs::path target = pathFromUtf8(path);
     std::error_code ec;
     if (!projectDir.empty() && insideDir(target, pathFromUtf8(projectDir)))
@@ -358,8 +369,18 @@ Result<Json> Invocation::writeOutput(const std::string& path, const std::string&
     if (!fs::is_directory(parent, ec)) return Result<Json>::fail("studio.io.output", "the output folder does not exist; create it first");
     bool written = false;
     if (!dryRun) {
-        if (auto s = writeTextAtomic(pathToUtf8(target), bytes, false); !s.ok())
+        const platform::SaveStep failAt = save ? save->failAt : platform::SaveStep::None;
+        Status s = failAt == platform::SaveStep::None || failAt == platform::SaveStep::FolderFlush
+                       ? writeTextAtomic(pathToUtf8(target), bytes, false)
+                       : Status::fail("io.write", "write failed; original preserved");
+        if (s.ok() && failAt == platform::SaveStep::FolderFlush)
+            s = Status::fail("io.folder_flush", "replaced, but the folder could not be flushed");
+        if (!s.ok() && s.error().code == "io.folder_flush") {  // the file is in place
+            warnFolderNotFlushed(s.error().message);
+        } else if (!s.ok()) {
+            if (save) save->cause = s.error();
             return Result<Json>::fail("studio.io.output", s.error().message + "; the song was not changed");
+        }
         written = true;
     }
     Json j = Json::object();
@@ -377,6 +398,8 @@ namespace {
 const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "allow-lock-override", "promote",
                                       "replace", "all", "i-agree", "owner-override", "clear-exhausted", "events", "apply",  // MG-690: promote; MG-686: replace; MG-730 and MG-691: all; MG-685: i-agree; MG-688: events; MG-691: album order --apply
                                       "accept-semantic",                     // MG-745: accept-semantic
+                                      "clear", "keep-sounds", "exclude-muted",  // MG-3542: album lanes, album export-lanes
+                                      "merge-stale",                         // MG-2169: proposals accept
                                       "of-record",                           // MG-1140: listen unblind
                                       "atomic", "continue-on-error",  // MG-697: studio run
                                       "approve", "resume", "abandon-uncertain",  // MG-696: song create
@@ -386,6 +409,7 @@ const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "a
                                        "simulate",        // MG-905: stats validate --simulate
                                        "originality-screen",  // MG-893: export --originality-screen
                                        "ai-provenance",       // MG-1225: export --ai-provenance
+                                       "chord-symbols", "no-program-changes", "song-marks", "export-report",  // MG-2246, MG-1532: export
                                        "batch",           // MG-928: theory key --batch
                                        "composite",       // MG-895: studio analyze --composite
                                        "no-regenerate", "self-test",  // MG-926: theory fixtures check
@@ -405,7 +429,8 @@ struct Parsed {
     }
 };
 
-Parsed parse(const std::vector<std::string>& args, const std::vector<std::string>& extraFlags = {}) {
+// yesNo (MG-3548): options that mean yes when they stand alone and take a value only when it is true or false.
+Parsed parse(const std::vector<std::string>& args, const std::vector<std::string>& extraFlags = {}, const std::vector<std::string>& yesNo = {}) {
     Parsed p;
     for (std::size_t i = 1; i < args.size(); ++i) {
         const std::string& s = args[i];
@@ -414,11 +439,15 @@ Parsed parse(const std::vector<std::string>& args, const std::vector<std::string
             if (p.opts.count(k)) p.repeated.insert(k);
             if (kFlags.count(k) || std::find(extraFlags.begin(), extraFlags.end(), k) != extraFlags.end()) {
                 p.opts[k] = "true";
+            } else if (std::find(yesNo.begin(), yesNo.end(), k) != yesNo.end()) {
+                const bool given = i + 1 < args.size() && (args[i + 1] == "true" || args[i + 1] == "false");
+                p.opts[k] = given ? args[++i] : "true";
+                p.all[k].push_back(p.opts[k]);
             } else if (i + 1 < args.size()) {
                 p.opts[k] = args[++i];
                 p.all[k].push_back(p.opts[k]);
             } else {
-                p.error = Error{"studio.usage.option", "option --" + k + " needs a value"};
+                p.error = Error{"studio.usage.option", "option --" + cli::optionNameOnly(k) + " needs a value"};
             }
         } else {
             p.words.push_back(s);
@@ -556,7 +585,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
     // MG-917: a command's own value-less options and its own --input file (CommandRow::flags, inputIsFile).
     std::optional<std::string> fileInput;
     if (const CommandRow* pre = registry.match(p.words)) {
-        if (!pre->flags.empty()) p = parse(args, pre->flags);
+        p = parse(args, pre->flags, yesNoOptions(*pre));
         if (pre->inputIsFile && p.has("input")) {
             fileInput = p.get("input");
             p.opts.erase("input");
@@ -658,6 +687,11 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             if (p.has("overwrite")) params["overwrite"] = true;
             if (p.has("originality-screen")) params["originality_screen"] = true;  // MG-893: export
             if (p.has("ai-provenance")) params["ai_provenance"] = true;  // MG-1225: export
+            for (const auto& [opt, key] : {std::pair<const char*, const char*>{"chord-symbols", "chord_symbols"}, {"no-program-changes", "no_program_changes"},
+                                           {"exclude-muted", "exclude_muted"}, {"song-marks", "song_marks"}, {"export-report", "export_report"}, {"keep-sounds", "keep_sounds"}, {"clear", "clear"}})  // MG-2246: export; MG-3542: album lanes
+                if (p.has(opt)) params[key] = true;
+            for (const char* k : {"articulations", "assign", "clips"})  // MG-2246, MG-3555: export; MG-3542: album export-lanes
+                if (p.has(k)) params[k] = p.get(k);
             if (p.has("all")) params["all"] = true;  // MG-730: metrics card --all
             for (const char* k : {"results", "markdown"})  // MG-733: metrics card --results, --markdown
                 if (p.has(k)) params[k] = p.get(k);
@@ -681,6 +715,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                 if (p.has(k)) params[k] = p.get(k);
             if (p.has("promote")) params["promote"] = true;
             if (p.has("accept-semantic")) params["accept_semantic"] = true;  // MG-745
+            if (p.has("merge-stale")) params["merge_stale"] = true;          // MG-2169: proposals accept
             if (p.has("mgl")) params["mgl"] = p.get("mgl");  // MG-686: plan commands
             if (p.has("replace")) params["replace"] = true;
             if (p.has("plan-audit-id")) params["plan_audit_id"] = p.get("plan-audit-id");  // MG-1236: plan apply
@@ -722,6 +757,17 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                 if (p.has(k)) params[k] = p.get(k);
             if (p.has("atomic")) params["atomic"] = true;
             if (p.has("continue-on-error")) params["continue_on_error"] = true;
+            if (p.has("tuning")) params["tuning"] = p.get("tuning");  // MG-3538: song create; MG-3549: edit tuning
+            if (p.has("layers")) {                                      // MG-3538: song create; a number, else refused by the schema
+                auto j = Json::parse(p.get("layers"));
+                params["layers"] = j.ok() && j.value().isInt() ? j.value() : Json(p.get("layers"));
+            }
+            if (row->name.rfind("part ", 0) == 0 && p.has("engine")) params["engine"] = p.get("engine");  // MG-3521, MG-1663
+            if (row->name == "part add" && p.has("section")) {  // repeatable here
+                Json labels = Json::array();
+                for (const auto& label : p.all["section"]) labels.push(label);
+                params["section"] = labels;
+            }
             if (p.has("fallback")) params["fallback"] = p.get("fallback");  // MG-696: song create
             if (p.has("plan-out")) params["plan_out"] = p.get("plan-out");
             if (p.has("approve")) params["approve"] = true;
@@ -852,6 +898,9 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                         params[name] = p.get(k);
                     }
             if (row->name == "listen unblind" && p.has("of-record")) params["of_record"] = true;  // MG-1140
+            if (row->name == "proof-d record")  // MG-3592
+                for (const char* k : {"budget", "run", "outcomes"})
+                    if (p.has(k)) params[k] = p.get(k);
             for (const auto& f : row->flags)
                 if (p.has(f)) params[f] = true;
         }
@@ -886,6 +935,15 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                 if (p.has("groove")) return fail("studio.usage.groove", "--groove" + why);
             }
         }
+
+        // ---- MG-3548: no option is dropped ----
+        std::map<std::string, std::vector<std::string>> options;
+        for (const auto& [name, value] : p.opts) {
+            const auto it = p.all.find(name);
+            options[name] = it == p.all.end() ? std::vector<std::string>{value} : it->second;
+        }
+        if (fileInput && p.has("request")) return fail(kInvalidParamsCode, "option --input does not go with --request; put it in the request; nothing was run");
+        if (auto v = takeOptions(*row, options, p.has("request"), params); !v.ok()) return fail(v.error().code, v.error().message);
 
         // ---- MG-684: parameters against the command's catalog schema, before anything opens or runs ----
         if (auto v = validateParams(*row, params); !v.ok()) return fail(v.error().code, v.error().message);

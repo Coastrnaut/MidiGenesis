@@ -1,4 +1,4 @@
-// MG-691 (R6-069) Qt-free checks of `studio export` and `studio album ...` (mg_studio_cli, in process), every preset:
+// MG-691 Qt-free checks of `studio export` and `studio album ...` (mg_studio_cli, in process), every preset:
 //   r6_studio_album_export_check export <song.mgl> <scratch dir>          core.r6_studio_export_manifest
 //   r6_studio_album_export_check album  <songs dir (main-01..03.mgl)> <scratch dir>   core.r6_studio_album
 // A test host keeps one MemoryWorkspaceStore across calls, so the commands run as on a persistent project. Byte identity
@@ -17,6 +17,8 @@
 #include <vector>
 
 #include "midigenesis/composer/album.h"
+#include "midigenesis/composer/album_metrics.h"
+#include "midigenesis/core/daw_layout.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/package.h"
@@ -228,6 +230,18 @@ int modeExport(const std::string& song, const fs::path& work) {
             EXPECT(d.code == 0 && !d.env["result"]["written"].asBool(), std::string("dry run ") + f);
         }
         EXPECT(fs::is_empty(dry), "a dry run writes nothing");
+        // MG-1041 amendment 002: a person's own folder is refused in the dry run too, and --overwrite is not advised.
+        const fs::path own = work / "own";
+        fs::create_directories(own / "song");
+        std::ofstream(own / "song" / "mine.txt") << "my recordings";
+        for (const bool overwrite : {true, false}) {
+            auto args = cmd({"export", "--format", "package", "--out", own.generic_string(), "--dry-run"}, proj.dir);
+            if (overwrite) args.push_back("--overwrite");
+            auto d = runStudio(args, host);
+            EXPECT(errCode(d) == "studio.output.exists" && d.env["error"]["message"].asString().find("--overwrite") == std::string::npos,
+                   "dry run refuses a folder that is not a bundle" + std::string(overwrite ? " with --overwrite" : ""));
+        }
+        EXPECT(readFile(own / "song" / "mine.txt") == "my recordings", "the person's file is unchanged");
     }
     // The Qt-free host (no persistent store) exports an --input file the same way.
     {
@@ -359,6 +373,75 @@ int modeAlbum(const fs::path& songsDir, const fs::path& work) {
     auto exAgain = runStudio(cmd({"album", "export", "--out", out.generic_string()}, proj.dir), host);
     EXPECT(exAgain.code == 7, "album export onto existing files refused (7)");
 
+    // MG-1282 (FR-014): the album export follows the manifest rule of `studio export`.
+    {
+        using mg::platform::SaveStep;
+        const fs::path albumManifest = out / "album.export.manifest.json";
+        const std::string before = readFile(albumManifest);
+        const auto again = [&] { return runStudio(cmd({"album", "export", "--out", out.generic_string(), "--overwrite"}, proj.dir), host); };
+        const auto message = [](const RunOut& r) { return r.env["error"]["message"].asString(); };
+        host.exportFaults.outputSave = SaveStep::Write;
+        auto r = again();
+        EXPECT(r.code == 3 && errCode(r) == "studio.io.output" && readFile(albumManifest) == before, "no album file replaced: the manifest stays");
+        host.exportFaults.outputSave = SaveStep::FolderFlush;
+        host.exportFaults.manifestSave = SaveStep::FolderFlush;
+        r = again();
+        EXPECT(r.code == 0 && readFile(albumManifest) == before, "folder not flushed: every album file and the manifest are written");
+        EXPECT(r.env["warnings"].size() == 1 && r.env["warnings"].asArray()[0].asString().rfind("studio.io.folder_flush: ", 0) == 0,
+               "one warning for the whole album");
+        host.exportFaults = {};
+        host.exportFaults.manifestSave = SaveStep::Write;
+        r = again();
+        EXPECT(errCode(r) == "studio.io.output" && !fs::exists(albumManifest), "album manifest not saved: the old one is removed");
+        EXPECT(message(r).find("original preserved") == std::string::npos, "no preserved original claimed: " + message(r));
+        host.exportFaults = {};
+    }
+
+    // MG-3542: the album keeps a lane layout and exports every song with it, all files or none.
+    {
+        using mg::platform::SaveStep;
+        const fs::path lanesOut = work / "album-lanes", layoutFile = work / "set.json";
+        fs::create_directories(lanesOut);
+        const auto lanes = [&](std::vector<std::string> more) {
+            std::vector<std::string> v = cmd({"album", "lanes"}, proj.dir);
+            v.insert(v.end(), more.begin(), more.end());
+            return runStudio(v, host);
+        };
+        const auto exportLanes = [&] { return runStudio(cmd({"album", "export-lanes", "--out", lanesOut.generic_string()}, proj.dir), host); };
+        EXPECT(exportLanes().code == 5 && errCode(exportLanes()) == "ws.album.lane_layout", "no layout stored: refused (5)");
+        EXPECT(lanes({}).env["result"]["lane_layout"].isNull(), "no layout to show");
+        EXPECT(lanes({"--clear"}).code == 5, "nothing to clear (5)");
+        EXPECT(lanes({"--set", "nothing"}).code == 5, "an unknown layout is refused (5)");
+        EXPECT(lanes({"--set", "general-14", "--clear"}).code == 2, "--set with --clear is refused (2)");
+
+        std::ofstream(layoutFile, std::ios::binary) << mg::exporter::layoutText(mg::exporter::shippedLayout("general-14").value());
+        auto set = lanes({"--set", layoutFile.generic_string()});
+        EXPECT(set.code == 0 && set.env["result"]["outcome"].asString() == "set", "a layout file is stored: " + set.err);
+        std::ofstream(layoutFile, std::ios::binary) << "changed later";
+        EXPECT(lanes({}).env["result"]["lane_layout"]["name"].asString() == "general-14", "the album has its own copy");
+
+        host.exportFaults.manifestSave = SaveStep::Write;
+        EXPECT(exportLanes().code != 0 && fs::is_empty(lanesOut), "a failed export leaves no file");
+        host.exportFaults = {};
+        auto done = exportLanes();
+        EXPECT(done.code == 0 && done.env["result"]["files"].size() == 3, "three songs exported: " + done.err);
+        for (const auto& f : done.env["result"]["files"].asArray()) {
+            const std::string bytes = readFile(lanesOut / f["name"].asString());
+            EXPECT(!bytes.empty() && mg::sha256Hex(bytes) == f["sha256"].asString(), "hash of " + f["name"].asString());
+        }
+        for (const auto& s : done.env["result"]["lanes"]["songs"].asArray())
+            EXPECT(s["export"]["lanes"].size() >= 14 && s["export"]["layout"].asString() == "general-14", "every lane in " + s["file"].asString());
+        const auto assigned = [&](const std::string& text) {
+            return runStudio(cmd({"album", "export-lanes", "--out", (work / "album-assigned").generic_string(), "--assign", text}, proj.dir), host);
+        };
+        fs::create_directories(work / "album-assigned");
+        EXPECT(assigned("no lane").code == 2, "--assign without a lane is refused (2)");
+        EXPECT(assigned("nobody=3").code == 5 && fs::is_empty(work / "album-assigned"), "a part no song has is refused (5)");
+        EXPECT(exportLanes().code == 7 && errCode(exportLanes()) == "studio.output.exists", "existing files are never replaced (7)");
+        auto cleared = lanes({"--clear"});
+        EXPECT(cleared.code == 0 && cleared.env["result"]["lane_layout"].isNull(), "the layout is removed: " + cleared.err);
+    }
+
     // Planted palette failure: a second workspace whose palette misses the first program of song one.
     {
         TestProject bad;
@@ -394,11 +477,144 @@ int modeAlbum(const fs::path& songsDir, const fs::path& work) {
     return 0;
 }
 
+// MG-1417 cli.studio.album_check_undeclared_links: `studio album check` reports cross-track figures that the bible does
+// not declare. The album holds the same song twice (tracks "one" and "two") and declares no motif, so every figure of
+// that song is an undeclared link between the two tracks; the check must not read zero links. The `links` result must
+// equal the core measurement (album::albumLinks) of the same album revision, and the outcome must not depend on it.
+int modeLinks(const fs::path& songsDir, const fs::path& work) {
+    std::vector<SongInfo> songs{songInfo(songsDir / "main-01.mgl")};
+    TestProject proj;
+    proj.dir = work / "project";
+    fs::create_directories(proj.dir);
+    {
+        auto created = ws::WorkspaceService::create(*proj.store, "album links");
+        if (!created.ok()) return 1;
+    }
+    st::Host host = proj.host();
+    const fs::path albumFile = work / "album.json";
+    writeAlbumFile(albumFile, songs, std::nullopt);
+    EXPECT(runStudio(cmd({"album", "create", "--file", albumFile.generic_string()}, proj.dir), host).code == 0, "album created");
+    for (const char* id : {"one", "two"}) {
+        auto a = runStudio(cmd({"album", "add-track", "--mgl", songs[0].path, "--id", id}, proj.dir), host);
+        EXPECT(a.code == 0, std::string("add-track ") + id + ": " + a.err);
+    }
+    auto check = runStudio(cmd({"album", "check"}, proj.dir), host);
+    EXPECT(check.code == 0, "album check ok: " + check.err);
+    const Json& links = check.env["result"]["links"];
+    EXPECT(links.isObject(), "album check reports links");
+    EXPECT(links["status"].asString() == "measured", "links measured, got " + links["status"].asString() + " " + links["reason"].asString());
+    EXPECT(links["undeclared"].asInt() >= 1, "a song shared by two tracks gives undeclared links, not zero");
+    bool pair = false;
+    for (const auto& p : links["pairs"].asArray()) pair = pair || (p.isArray() && p.size() == 2 && p.asArray()[0].asString() == "one" &&
+                                                                    p.asArray()[1].asString() == "two");
+    EXPECT(pair, "the linked pair one/two is named");
+    {
+        auto svc = ws::WorkspaceService::open(*proj.store);
+        ws::AlbumService albums(svc.value());
+        const auto head = albums.head().value().value();
+        auto inputs = albums.exportInputs(head.album).value();
+        std::vector<const mg::Composition*> scores;
+        for (const auto& in : inputs) scores.push_back(in.score ? &*in.score : nullptr);
+        auto core = mg::album::albumLinks(head.album, scores);
+        EXPECT(core.ok() && mg::album::albumLinksToJson(core.value()).dump() == links.dump(), "links equal the core measurement");
+        auto readings = albums.readings(head.album).value();
+        const bool orderPass = mg::album::checkArc(head.album, readings).pass;
+        EXPECT((check.env["result"]["outcome"].asString() == "pass") == orderPass, "the links never change the outcome");
+    }
+    if (g_failures) return std::fprintf(stderr, "%d failure(s)\n", g_failures), 1;
+    std::printf("r6_studio_album_export_check: OK links\n");
+    return 0;
+}
+
+// MG-1418 AC-3 (cli.studio.album_sequence_user_profile; written and compiled, not run): `studio album sequence
+// --profile-file FILE` ranks the orders under the user's seam bands, not a catalogue profile. With the band
+// energy_step [0, 1] (energy never falls between neighbours) some order always meets it (ascending energy), so the
+// chosen order must meet it too; the result names "user:<name>" and reports no breaks. A band no order can meet
+// (tempo_ratio [100, 200]) is reported as broken on every step. A bad file and a second profile are refused.
+int modeProfile(const fs::path& songsDir, const fs::path& work) {
+    std::vector<SongInfo> songs;
+    for (const char* n : {"main-01.mgl", "main-02.mgl", "main-03.mgl"}) songs.push_back(songInfo(songsDir / n));
+    TestProject proj;
+    proj.dir = work / "project";
+    fs::create_directories(proj.dir);
+    {
+        auto created = ws::WorkspaceService::create(*proj.store, "album profile");
+        if (!created.ok()) return 1;
+    }
+    st::Host host = proj.host();
+    const fs::path albumFile = work / "album.json";
+    writeAlbumFile(albumFile, songs, std::nullopt);
+    EXPECT(runStudio(cmd({"album", "create", "--file", albumFile.generic_string()}, proj.dir), host).code == 0, "album created");
+    const char* ids[] = {"one", "two", "three"};
+    for (std::size_t i = 0; i < songs.size(); ++i) {
+        auto a = runStudio(cmd({"album", "add-track", "--mgl", songs[i].path, "--id", ids[i]}, proj.dir), host);
+        EXPECT(a.code == 0, std::string("add-track ") + ids[i] + ": " + a.err);
+    }
+    const auto writeProfile = [&](const char* name, const char* bands) {
+        const fs::path f = work / (std::string(name) + ".json");
+        std::ofstream(f, std::ios::binary) << R"({"schema": "mg.album.order_profile/1", "name": ")" << name << R"(", "bands": )" << bands << "}";
+        return f.generic_string();
+    };
+    const std::string rising = writeProfile("rising", R"({"energy_step": [0, 1]})");
+    auto r = runStudio(cmd({"album", "sequence", "--profile-file", rising}, proj.dir), host);
+    EXPECT(r.code == 0, "sequence with a user profile: " + r.err);
+    const Json& res = r.env["result"];
+    EXPECT(res["sequence"]["profile"].asString() == "user:rising", "the user profile is used, got " + res["sequence"]["profile"].asString());
+    EXPECT(res["user_profile"]["name"].asString() == "rising", "the result names the user profile");
+    EXPECT(res["user_profile"]["chosen_meets_bands"].asBool(false), "an order meeting the bands exists, so the chosen one meets them");
+    EXPECT(res["user_profile"]["chosen_breaks"].size() == 0, "no break in the chosen order");
+    {
+        auto svc = ws::WorkspaceService::open(*proj.store);
+        ws::AlbumService albums(svc.value());
+        const auto head = albums.head().value().value();
+        auto readings = albums.readings(head.album).value();
+        std::vector<mg::album::TrackReadings> ordered;
+        for (const auto& id : res["sequence"]["chosen"]["order"].asArray())
+            for (const auto& rd : readings)
+                if (rd.trackId == id.asString()) ordered.push_back(rd);
+        EXPECT(ordered.size() == 3, "the chosen order names the three tracks");
+        auto prof = mg::album::parseUserOrderProfile(Json::parse(readFile(rising)).value());
+        EXPECT(prof.ok() && mg::album::userOrderProfileBreaks(prof.value(), ordered).empty(), "the core check agrees: every step meets the band");
+    }
+    const std::string never = writeProfile("never", R"({"tempo_ratio": [100, 200]})");
+    auto n = runStudio(cmd({"album", "sequence", "--profile-file", never}, proj.dir), host);
+    EXPECT(n.code == 0, "an unmeetable profile still sequences: " + n.err);
+    EXPECT(!n.env["result"]["user_profile"]["chosen_meets_bands"].asBool(true), "an unmeetable band is reported as not met");
+    EXPECT(n.env["result"]["user_profile"]["chosen_breaks"].size() == 2, "both steps break the band");
+    const fs::path bad = work / "bad.json";
+    std::ofstream(bad, std::ios::binary) << R"({"schema": "mg.album.order_profile/1", "name": "bad", "bands": {"loudness": [0, 1]}})";
+    auto b = runStudio(cmd({"album", "sequence", "--profile-file", bad.generic_string()}, proj.dir), host);
+    EXPECT(b.code != 0 && b.env["error"]["code"].asString() == "ws.album.order_profile_file", "an unknown band is refused");
+    // Invalid content and an unreadable profile have distinct error codes.
+    const std::pair<const char*, const char*> badFiles[] = {
+        {"schema", R"({"schema": "mg.album.order_profile/2", "name": "x", "bands": {"energy_step": [0, 1]}})"},
+        {"name", R"({"schema": "mg.album.order_profile/1", "name": "", "bands": {"energy_step": [0, 1]}})"},
+        {"bands", R"({"schema": "mg.album.order_profile/1", "name": "x"})"},
+        {"order", R"({"schema": "mg.album.order_profile/1", "name": "x", "bands": {"energy_step": [1, 0]}})"},
+        {"shape", R"({"schema": "mg.album.order_profile/1", "name": "x", "bands": {"energy_step": [0]}})"},
+        {"none", R"({"schema": "mg.album.order_profile/1", "name": "x", "bands": {}})"},
+        {"json", R"({"schema": )"},
+    };
+    for (const auto& [what, text] : badFiles) {
+        const fs::path f = work / (std::string("bad_") + what + ".json");
+        std::ofstream(f, std::ios::binary) << text;
+        auto rejected = runStudio(cmd({"album", "sequence", "--profile-file", f.generic_string()}, proj.dir), host);
+        EXPECT(rejected.code != 0 && rejected.env["error"]["code"].asString() == "ws.album.order_profile_file", std::string("a bad profile file (") + what + ") is refused");
+    }
+    auto gone = runStudio(cmd({"album", "sequence", "--profile-file", (work / "no_such_profile.json").generic_string()}, proj.dir), host);
+    EXPECT(gone.code != 0 && gone.env["error"]["code"].asString() == "studio.io.album", "a profile file that cannot be read is refused (studio.io.album)");
+    auto both = runStudio(cmd({"album", "sequence", "--profile-file", rising, "--order-profile", "rise-v1"}, proj.dir), host);
+    EXPECT(both.code != 0 && both.env["error"]["code"].asString() == "ws.album.order_profile", "two profiles are refused");
+    if (g_failures) return std::fprintf(stderr, "%d failure(s)\n", g_failures), 1;
+    std::printf("r6_studio_album_export_check: OK profile\n");
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(r6_studio_album_export_check, int argc, char** argv) {
     if (argc != 4) {
-        std::fprintf(stderr, "usage: r6_studio_album_export_check export|album ARG SCRATCH\n");
+        std::fprintf(stderr, "usage: r6_studio_album_export_check export|album|links|profile ARG SCRATCH\n");
         return 2;
     }
     const std::string mode = argv[1];
@@ -408,6 +624,8 @@ MG_TEST_MAIN_ARGS(r6_studio_album_export_check, int argc, char** argv) {
         fs::create_directories(argv[3]);
         if (mode == "export") return modeExport(argv[2], argv[3]);
         if (mode == "album") return modeAlbum(argv[2], argv[3]);
+        if (mode == "links") return modeLinks(argv[2], argv[3]);
+        if (mode == "profile") return modeProfile(argv[2], argv[3]);
     } catch (const std::exception& e) {
         std::fprintf(stderr, "exception: %s\n", e.what());
         return 1;

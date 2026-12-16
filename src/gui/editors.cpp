@@ -10,6 +10,8 @@
 #include <algorithm>
 #include <vector>
 
+#include "midigenesis/arrange/track_ops.h"
+#include "midigenesis/core/preview_sound.h"
 #include "midigenesis/pianoroll/naming.h"
 #ifdef Q_OS_MACOS
 #include "mac_enter_activates.h"  // MAC-RUN-011
@@ -95,6 +97,9 @@ PianoRollWidget::PianoRollWidget(StudioDocument* doc, QWidget* parent) : QWidget
     setFocusPolicy(Qt::StrongFocus);
     setMinimumHeight(200);
     connect(doc_, &StudioDocument::changed, this, qOverload<>(&QWidget::update));
+    // MG-1575: notes are numbered anew in every song, so the chosen note does not stay when another song is shown.
+    connect(doc_, &StudioDocument::projectOpened, this, [this] { select(0); });
+    connect(doc_, &StudioDocument::songLoaded, this, [this] { select(0); });
 }
 void PianoRollWidget::setTrack(StableId id) { track_ = id; selected_ = 0; update(); }
 QPointF PianoRollWidget::notePos(Tick t, int pitch) const { return {double(t) * pxPerTick_, double(topPitch_ - pitch) * noteH_}; }
@@ -315,7 +320,7 @@ void ChordEditor::refresh() {
         bar->setFlags(bar->flags() & ~Qt::ItemIsEditable);
         auto* sym = new QTableWidgetItem(QString::fromStdString(ch.symbol));
         if (ch.locked) sym->setFlags(sym->flags() & ~Qt::ItemIsEditable);
-        auto* rom = new QTableWidgetItem(QString::fromStdString(ch.roman));
+        auto* rom = new QTableWidgetItem(ch.estimated ? tr("estimated") : QString::fromStdString(ch.roman));
         rom->setFlags(rom->flags() & ~Qt::ItemIsEditable);
         setItem(i, 0, bar); setItem(i, 1, sym); setItem(i, 2, rom);
     }
@@ -377,15 +382,21 @@ void TrackPanel::refresh() {
         mkCheck(Solo, t.solo, tr("Solo"), [](Track& x, bool on) { x.solo = on; });
         mkCheck(Lock, t.locked, tr("Lock"), [](Track& x, bool on) { x.locked = on; });
         auto* prog = new QSpinBox(this);
-        prog->setRange(0, 127);
-        prog->setValue(t.program);
+        // MG-3552: -1 stands for "MIDI files name no program"; the sound that is heard here is in the tool tip. So every number,
+        // the heard one too, is a change that can be chosen.
+        const bool onlyHeard = hasOnlyPreviewSound(c, t);
+        prog->setRange(-1, 127);
+        prog->setSpecialValueText(tr("none"));
+        prog->setValue(onlyHeard ? -1 : t.program);
+        prog->setToolTip(onlyHeard ? tr("MIDI files name no program for this track. Here it plays with program %1.").arg(t.program)
+                                   : tr("Below 0: MIDI files name no program for this track."));
         prog->setAccessibleName(tr("Program") + " " + QString::fromStdString(t.name));
         // MG-520 (MG-515 follow-up): locked tracks keep their instrument; the box is disabled and edits are refused.
         prog->setEnabled(!t.locked);
         if (t.locked) prog->setToolTip(tr("The track is locked: unlock it to change its program."));
         connect(prog, &QSpinBox::valueChanged, this, [this, id](int v) {
             QString err;
-            if (!doc_->apply(tr("Program"), [&](Composition& cc) { return edit::setTrackProgram(cc, id, v); }, &err)) {
+            if (!doc_->apply(tr("Program"), [&](Composition& cc) { return v < 0 ? arrange::leaveInstrumentOut(cc, id) : edit::setTrackProgram(cc, id, v); }, &err)) {
                 lastError_ = err;
                 QMetaObject::invokeMethod(this, [this] { refresh(); }, Qt::QueuedConnection);  // back to the document value
             }

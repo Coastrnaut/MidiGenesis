@@ -1,13 +1,13 @@
-// docs-check (CTest docs.check, docs.check_negative; MG-300, batch R6-277 / MG-853, was scripts/docs_check.py and its
+// docs-check (CTest docs.check, docs.check_negative; MG-300, MG-853, was scripts/docs_check.py and its
 // negative harness tests/scripts/test_docs_check.py).
 //
 // Driven by the built product tools, so it can be rerun after every merge:
 //   mg_repo_check docs-check --midigenesis EXE [--mcp EXE] [--metric-tool EXE [--program NAME]] [--ws EXE] [--root DIR]
-//                            [--only examples,counts,generated,models,links,samples] [--write-samples] [--self-test]
+//                            [--only examples,counts,generated,models,links] [--self-test]
 //                            [--work DIR --round N]
 // Sections
 //   examples   every fenced block tagged `mg-verify` is run command by command in a fresh scratch directory
-//              (copies of examples/ and docs/samples/ available as `examples/` and `samples/`); `$ ` lines are
+//              (a copy of examples/ available as `examples/`); `$ ` lines are
 //              commands (product tools only, no shell: midigenesis, midigenesis_mcp and, with --ws, the song
 //              workspace command line midigenesis_ws), following lines are expected output matched in order,
 //              `...` matches any text, `[exit N]` sets the expected exit code, `# ` lines are comments.
@@ -17,7 +17,9 @@
 //   models     removed neural-model names (term list tools/repo_check/data/removed-model-terms.txt) only on lines
 //              that state removal.
 //   links      relative links and anchors resolve (external links are never fetched).
-//   samples    docs/samples/samples.json: every sample regenerates byte-identically (SHA-256).
+// The former `samples` section retired with docs/samples (owner decision 97, phase 2 wave 1): the sample MIDI files
+// left the documentation; examples/ keeps the product's example inputs, and generation determinism stays covered by
+// the golden and determinism tests.
 // The program runs happen in the job driver tests/repo_check/drivers/r6-277-jobs.cmake (checks/doc_jobs.h);
 // mg_repo_check itself starts no process and compares what the programs printed and wrote.
 // Output: `<CLASS> <file>:<line> <detail>` per defect, then a summary line. Exit codes: 0 clean, 1 defects, 2 usage
@@ -46,11 +48,11 @@ namespace {
 using std::string;
 using std::vector;
 
-const vector<string> kSections = {"examples", "counts", "generated", "models", "links", "samples"};
+const vector<string> kSections = {"examples", "counts", "generated", "models", "links"};
 const vector<string> kCountKinds = {"strategies", "presets", "metrics", "mgl-constructs", "mcp-tools"};
 // RP-186 (owner 2026-12-05): docs/cli and docs/architecture hold public pages now.
 const vector<string> kDocDirs = {"docs/guides",  "docs/mgl",     "docs/mcp",     "docs/cli",
-                                 "docs/architecture", "docs/catalog", "docs/metrics", "docs/samples"};
+                                 "docs/architecture", "docs/metrics"};
 const vector<string> kDocFiles = {"README.md", "examples/README.md"};
 const char* const kModelExempt = "docs/lab/engineering/reports/feature-evidence.md";
 const vector<string> kRemovalContext = {"removed", "retired", "historical", "legacy", "round-1", "round 1", "no longer", "archive"};
@@ -59,7 +61,6 @@ const vector<std::pair<string, string>> kGenerated = {{"tests/resources/generate
                                                       {"docs/mgl/mgl-1.schema.json", "schema"}};
 const char* const kTermsFile = "tools/repo_check/data/removed-model-terms.txt";
 constexpr int kTimeout = 300;
-constexpr std::size_t kSampleMaxBytes = 64 * 1024;
 
 string lower(string s) {
     for (auto& c : s)
@@ -346,22 +347,20 @@ public:
           termsFallback_(std::move(termsFallback)) {}
 
     vector<string> defects;
-    std::map<string, int> stats = {{"blocks", 0}, {"commands", 0}, {"counts", 0}, {"generated", 0}, {"samples", 0}, {"links", 0}};
+    std::map<string, int> stats = {{"blocks", 0}, {"commands", 0}, {"counts", 0}, {"generated", 0}, {"links", 0}};
 
-    void run(const string& section, bool write = false) {
+    void run(const string& section) {
         if (section == "examples") checkExamples();
         else if (section == "counts") checkCounts();
         else if (section == "generated") checkGenerated();
         else if (section == "models") checkModels();
         else if (section == "links") checkLinks();
-        else if (section == "samples") checkSamples(write);
     }
 
     string summary() const {
         return "docs check: " + std::to_string(stats.at("blocks")) + " blocks/" + std::to_string(stats.at("commands")) +
                " commands verified, " + std::to_string(stats.at("counts")) + " count markers, " +
-               std::to_string(stats.at("generated")) + " generated pages, " + std::to_string(stats.at("samples")) +
-               " samples, " + std::to_string(stats.at("links")) + " links; " + std::to_string(defects.size()) + " defects";
+               std::to_string(stats.at("generated")) + " generated pages, " + std::to_string(stats.at("links")) + " links; " + std::to_string(defects.size()) + " defects";
     }
 
 private:
@@ -415,8 +414,7 @@ private:
                     bool fresh = false;
                     scratch = jobs_.scratch(bid, &fresh);
                     if (fresh)
-                        for (const auto& [src, dst] : {std::pair<string, string>{"examples", "examples"}, {"docs/samples", "samples"}})
-                            docjobs::copyTree(root_ / pathFromUtf8(src), scratch / dst);
+                        docjobs::copyTree(root_ / "examples", scratch / "examples");
                 }
                 // Queue every statically runnable step of the block at once (they run in order in one scratch folder).
                 vector<std::optional<vector<string>>> argvs;
@@ -751,97 +749,6 @@ private:
         }
     }
 
-    // ---------- samples
-    void checkSamples(bool write) {
-        const string r = "docs/samples/samples.json";
-        const fs::path manifestPath = root_ / pathFromUtf8(r);
-        std::error_code ec;
-        if (!fs::is_regular_file(manifestPath, ec)) {
-            defect("SAMPLE", r, 1, "samples manifest missing");
-            return;
-        }
-        string err;
-        auto manifest = py::loads(read(manifestPath), &err);
-        if (!manifest) {
-            defect("SAMPLE", r, 1, "invalid JSON: " + err);
-            return;
-        }
-        if (!manifest->isObj()) return;
-        const py::Value samplesV = manifest->get("samples", py::Value::array());
-        const auto schema = manifest->get("schema");
-        const auto version = manifest->get("version");
-        if (!(schema.isStr() && schema.str() == "midigenesis.samples") || !(version.isInt() && version.integer() == 1))
-            defect("SAMPLE", r, 1, "schema must be midigenesis.samples version 1");
-        const std::size_t count = samplesV.isArr() ? samplesV.items().size() : 0;
-        if (count < 3 || count > 5) defect("SAMPLE", r, 1, "expected 3 to 5 samples, found " + std::to_string(count));
-        if (!samplesV.isArr()) return;
-        const string mg = tools_.midigenesis.value_or("");
-        bool waiting = false;
-        int idx = 0;
-        for (const auto& s : samplesV.items()) {
-            ++idx;
-            if (!s.isObj()) continue;
-            const string sid = py::str(s.get("id", py::Value::string("?")));
-            const py::Value fileV = s.get("file", py::Value::string(""));
-            const string fname = fileV.isStr() ? fileV.str() : string();
-            const py::Value args = s.get("args", py::Value::array());
-            static const std::regex fileRx(R"([a-z0-9_]+\.mid)");
-            bool hasOut = false;
-            if (args.isArr())
-                for (const auto& a : args.items()) hasOut = hasOut || (a.isStr() && a.str() == "{out}");
-            if (!std::regex_match(fname, fileRx) || !args.isArr() || !hasOut) {
-                defect("SAMPLE", r, 1, sid + ": needs a plain .mid file name and args containing {out}");
-                continue;
-            }
-            ++stats["samples"];
-            const string id = ns_ + "sample" + std::to_string(idx);
-            fs::path scratch, out;
-            if (jobs_.enabled()) {
-                bool fresh = false;
-                scratch = jobs_.scratch(id, &fresh);
-                if (fresh) {
-                    docjobs::copyTree(root_ / "docs" / "samples", scratch / "samples");
-                    fs::create_directories(scratch / "out", ec);
-                }
-                out = scratch / "out" / fname;
-            }
-            vector<string> argv{mg};
-            for (const auto& a : args.items()) argv.push_back(a.isStr() && a.str() == "{out}" ? utf8(out) : py::str(a));
-            const auto res = jobs_.get(id, scratch, argv, kTimeout);
-            if (!res) {
-                waiting = true;
-                continue;
-            }
-            if (res->exit != 0 || !fs::is_regular_file(out, ec)) {
-                defect("SAMPLE", r, 1, sid + ": command failed (exit " + std::to_string(res->exit) + ")");
-                continue;
-            }
-            const string data = docjobs::readBytes(out);
-            const string digest = mg::sha256Hex(data);
-            const fs::path committed = root_ / "docs" / "samples" / pathFromUtf8(fname);
-            py::Value* sm = &manifest->operator[]("samples").items()[static_cast<std::size_t>(idx - 1)];
-            if (write) {
-                docjobs::writeBytes(committed, data);
-                sm->set("sha256", py::Value::string(digest));
-                sm->set("bytes", py::Value::integer(static_cast<long long>(data.size())));
-                continue;
-            }
-            if (data.size() > kSampleMaxBytes)
-                defect("SAMPLE", r, 1, sid + ": " + std::to_string(data.size()) + " bytes exceeds " + std::to_string(kSampleMaxBytes));
-            const py::Value sha = s.get("sha256");
-            const string shaText = py::str(sha);
-            if (!(sha.isStr() && sha.str() == digest))
-                defect("SAMPLE", r, 1, sid + ": regenerated sha256 " + digest.substr(0, 12) + " != manifest " + head(shaText, 12));
-            if (!fs::is_regular_file(committed, ec) || !(sha.isStr() && mg::sha256Hex(docjobs::readBytes(committed)) == sha.str()))
-                defect("SAMPLE", r, 1, sid + ": committed docs/samples/" + fname + " does not hash to the manifest value");
-        }
-        if (write && !waiting) {
-            // Path.write_text(json.dumps(manifest, indent=2) + "\n"): text mode, platform newlines.
-            std::ofstream f(manifestPath, std::ios::trunc);
-            f << py::dumps(*manifest, 2) << "\n";
-        }
-    }
-
     fs::path root_;
     Tools tools_;
     std::optional<string> program_;
@@ -858,7 +765,6 @@ private:
 struct Options {
     Tools tools;
     std::optional<string> program, only, root;
-    bool writeSamples = false;
     docjobs::Jobs jobs;
     string usageError;
 };
@@ -879,7 +785,6 @@ Options parse(const Context& ctx) {
         else if (a == "--ws") value(o.tools.ws);
         else if (a == "--program") value(o.program);
         else if (a == "--only") value(o.only);
-        else if (a == "--write-samples") o.writeSamples = true;
         else o.usageError = "unrecognized arguments: " + a;
     }
     return o;
@@ -943,14 +848,6 @@ int run(const Context& ctx) {
         return kExitError;
     }
     Checker c(ctx.root, o.tools, o.program, o.jobs, "", termsFallback(ctx));
-    if (o.writeSamples) {
-        c.run("samples", true);
-        if (o.jobs.missingDriver()) return needDriver();
-        if (o.jobs.pending()) return o.jobs.flush();
-        std::cout << "docs check: wrote " << c.stats["samples"] << " samples; " << c.defects.size() << " defects\n";
-        for (const auto& d : c.defects) std::cout << d << "\n";
-        return c.defects.empty() ? kExitOk : kExitDefects;
-    }
     for (const auto& s : only) c.run(s);
     if (o.jobs.missingDriver()) return needDriver();
     if (o.jobs.pending()) return o.jobs.flush();
@@ -960,7 +857,7 @@ int run(const Context& ctx) {
 }
 
 // ---------------------------------------------------------------------------------------------- self-test
-// Folds tests/scripts/test_docs_check.py: a small documentation tree that passes, eleven copies with one planted
+// Folds tests/scripts/test_docs_check.py: a small documentation tree that passes, nine copies with one planted
 // defect class each, and a missing tool. Needs the driver and --midigenesis; without them (the global
 // `mg_repo_check self-test`) only the in-process cases run (command splitting, wildcard, link and heading parsing).
 
@@ -976,7 +873,6 @@ const char* const kCleanReadme =
     "```\n\n"
     "The catalog has <!--count:strategies-->{n} strategies.\n";
 const char* const kGuide = "# Guide\n\n## Second heading\n\n```text\n[not a link](missing.md)\n```\n";
-const vector<string> kSampleArgs = {"generate", "--preset", "ambient", "--form", "a:4", "--seed", "11", "--out", "{out}"};
 
 void inProcessCases(Cases& c) {
     auto split = [](const string& s) {
@@ -1017,19 +913,6 @@ void appendFile(const fs::path& root, const string& relPath, const string& extra
     docjobs::writeBytes(p, docjobs::readBytes(p) + extra);
 }
 
-void makeSample(const fs::path& root, const string& data, const string* sha, const string* committed) {
-    docjobs::writeBytes(root / "docs" / "samples" / "s1.mid", committed ? *committed : data);
-    const string digest = sha ? *sha : mg::sha256Hex(data);
-    string args;
-    for (std::size_t i = 0; i < kSampleArgs.size(); ++i) args += (i ? ", " : "") + docjobs::jsonEscape(kSampleArgs[i]);
-    string samples;
-    for (int i = 0; i < 3; ++i)
-        samples += string(i ? ", " : "") + "{\"id\": \"s" + std::to_string(i) + "\", \"title\": \"t\", \"file\": \"s1.mid\", \"args\": [" +
-                   args + "], \"seed\": 11, \"sha256\": \"" + digest + "\", \"bytes\": " + std::to_string(data.size()) + "}";
-    docjobs::writeBytes(root / "docs" / "samples" / "samples.json",
-                     "{\"schema\": \"midigenesis.samples\", \"version\": 1, \"samples\": [" + samples + "]}");
-}
-
 void selfTest(Cases& c, const Context& ctx) {
     inProcessCases(c);
     Options o = parse(ctx);
@@ -1042,14 +925,11 @@ void selfTest(Cases& c, const Context& ctx) {
     const string mg = *o.tools.midigenesis;
     const fs::path self = jobs.work() / "self";
     const fs::path baseOut = jobs.scratch("self-base");
-    vector<string> sampleArgv{mg};
-    for (const auto& a : kSampleArgs) sampleArgv.push_back(a == "{out}" ? utf8(baseOut / "s.mid") : a);
     const auto catalog = jobs.get("self-catalog", baseOut, {mg, "catalog"}, 120);
     const auto modelRef = jobs.get("self-examples", baseOut, {mg, "mgl", "examples", "--out", utf8(baseOut / "model-reference.md")});
     const auto coverage = jobs.get("self-coverage", baseOut, {mg, "mgl", "coverage", "--out", utf8(baseOut / "coverage-matrix.md")});
-    const auto sample = jobs.get("self-sample", baseOut, sampleArgv);
     if (jobs.pending()) std::exit(jobs.flush());
-    if (!catalog || !modelRef || !coverage || !sample || modelRef->exit || coverage->exit || sample->exit) {
+    if (!catalog || !modelRef || !coverage || modelRef->exit || coverage->exit) {
         c.expect("clean tree inputs", false, "the product commands for the clean tree failed");
         return;
     }
@@ -1057,7 +937,6 @@ void selfTest(Cases& c, const Context& ctx) {
     int rows = 0;
     for (const auto& ln : splitLines(docjobs::universal(docjobs::decodeReplace(catalog->out))))
         if (std::count(ln.begin(), ln.end(), '\t') >= 3) ++rows;
-    const string sampleData = docjobs::readBytes(baseOut / "s.mid");
     const string term = py::split(docjobs::readBytes(ctx.root / pathFromUtf8(kTermsFile))).at(0);
 
     const fs::path clean = self / "clean";
@@ -1068,11 +947,8 @@ void selfTest(Cases& c, const Context& ctx) {
         const fs::path labMgl = clean / "tests" / "resources" / "generated" / "reference" / "mgl";
         docjobs::writeBytes(labMgl / "model-reference.md", docjobs::readBytes(baseOut / "model-reference.md"));
         docjobs::writeBytes(labMgl / "coverage-matrix.md", docjobs::readBytes(baseOut / "coverage-matrix.md"));
-        makeSample(clean, sampleData, nullptr, nullptr);
         docjobs::writeBytes(clean / ".ready", "");
     }
-    const string zeros(64, '0');
-    const string notSample = "MThd-not-the-sample";
     const vector<SelfCase> cases = {
         {"DRIFT", "examples", [](const fs::path& r) { editFile(r, "README.md", "wrote a.mid bars=4", "wrote a.mid bars=5"); }},
         {"EXIT", "examples", [](const fs::path& r) { editFile(r, "README.md", "[exit 3]", "[exit 0]"); }},
@@ -1083,8 +959,6 @@ void selfTest(Cases& c, const Context& ctx) {
         {"MODEL", "models", [term](const fs::path& r) { appendFile(r, "docs/guides/g.md", "Use the " + term + " engine for melodies.\n"); }},
         {"LINK", "links", [](const fs::path& r) { appendFile(r, "docs/guides/g.md", "[gone](nowhere.md)\n"); }},
         {"ANCHOR", "links", [](const fs::path& r) { editFile(r, "README.md", "#second-heading", "#third-heading"); }},
-        {"SAMPLE", "samples", [&](const fs::path& r) { makeSample(r, sampleData, nullptr, &notSample); }},
-        {"SAMPLE", "samples", [&](const fs::path& r) { makeSample(r, sampleData, &zeros, nullptr); }},
     };
     const fs::path fallback = ctx.root;
     auto evaluate = [&](const fs::path& root, const string& onlyList, const string& ns) {
@@ -1099,7 +973,7 @@ void selfTest(Cases& c, const Context& ctx) {
     };
     vector<string> failures;
     int detected = 0;
-    const Checker cleanRun = evaluate(clean, "examples,counts,generated,models,links,samples", "clean-");
+    const Checker cleanRun = evaluate(clean, "examples,counts,generated,models,links", "clean-");
     vector<std::pair<const SelfCase*, Checker>> runs;
     for (std::size_t i = 0; i < cases.size(); ++i) {
         const fs::path root = self / ("case" + std::to_string(i));
@@ -1141,6 +1015,6 @@ void selfTest(Cases& c, const Context& ctx) {
 
 }  // namespace
 
-MG_REPO_CHECK(docs_check, "docs-check", "MG-300: documented commands, counts, generated pages, links and samples", run, selfTest);
+MG_REPO_CHECK(docs_check, "docs-check", "MG-300: documented commands, counts, generated pages and links", run, selfTest);
 
 }  // namespace mg::repo_check

@@ -3,7 +3,7 @@
 // converted to one C++ program, one case per CTest (evidence.r7_reproduce, evidence.r7_reproduce_tracks,
 // evidence.r7_release; same names, labels, timeouts, environment and pass/fail lines).
 //
-// MG-954/955 (Round 7): `mg_evidence reproduce` (plain and with --track A|B|C [--causes FILE]) and `mg_evidence release
+// MG-954/955 (the platform plan): `mg_evidence reproduce` (plain and with --track A|B|C [--causes FILE]) and `mg_evidence release
 // assemble|check` against the pre-MG-964 evidence.py (the oracle; its launcher path is printed by
 // tests/r6/runner/oracle_evidence.py, which honours MG_R7_ORACLE_RUNNER) on planted pipeline roots from tests/r6/hb:
 // E81 and E82 (E86 too for release), the slot binaries recorded as a planted evidence build, one clean run committed as
@@ -707,13 +707,17 @@ public:
         std::string common = p_.git({"-C", source_.string(), "rev-parse", "--path-format=absolute", "--git-common-dir"}).out;
         while (!common.empty() && (common.back() == '\n' || common.back() == '\r')) common.pop_back();
         mgh::writeBytes(p_.root() / ".git" / "objects" / "info" / "alternates", common + "/objects\n");
+        // the different rules file is committed: run-all re-runs the entries only in a clean tree (an untracked file
+        // reads as uncommitted changes, so E81 and E82 would come back not_run and the report would differ)
         mgh::writeBytes(p_.root() / kRulesPath, "other rules\n");
+        p_.commit("planted: a different rules file in the tree");
         const auto object = trackRun("rules-object", "B");
         ck_.expect(object.r.code() == 0 && rulesOk(object.doc), "RT-073",
                    "git object: exit " + std::to_string(object.r.code()) + " " + tailOf(object.r.r.err, 300));
         std::error_code ec;
         fs::remove(p_.root() / ".git" / "objects" / "info" / "alternates", ec);
         fs::remove(p_.root() / kRulesPath, ec);
+        p_.commit("planted: the rules file removed again");
         rules_ = good;
         const auto alone = t_.evidence("reproduce", {"--build-dir", p_.binRoot().string(), "--out",
                                                      (p_.tmp() / "rules-alone").string(), "--rules-file", good.string()});

@@ -12,6 +12,13 @@
       "reason": "MG-1220/MG-1221/MG-1224 CLI backend drivers (backend-fields cases, lane-switch announce and guard cases, runbook check and self-test). Each collects its failed cases and ends with message(FATAL_ERROR) (non-zero exit, no OK line) when any failed; the OK line is printed only after every case passed, so the pattern adds nothing to the exit code."
     },
     {
+      "id": "proof-d-record-driver",
+      "programs": [
+        "proof_d_record.cmake"
+      ],
+      "reason": "MG-3592 cli.proof_d_record driver: each failed check ends with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only after every check passed, so the pattern adds nothing to the exit code."
+    },
+    {
       "id": "test-runners",
       "programs": [
         "mg_core_tests.exe",
@@ -75,6 +82,8 @@
         "repro_manifest_test.cmake",
         "core_only_test.cmake",
         "oracle_warnings_test.cmake",
+        "core_warnings_fatal_test.cmake",
+        "note_identity_receipts.cmake",
         "incremental_graph_test.cmake",
         "option_split_fp_test.cmake",
         "tiers_test.cmake",
@@ -205,6 +214,8 @@
         "statsparity.cmake",
         "stress_fixture_write.cmake",
         "studio_action_audit.cmake",
+        "studio_album_links.cmake",
+        "studio_analyze_reports.cmake",
         "studio_baseline_smoke.cmake",
         "studio_engine_mode.cmake",
         "studio_export_ai_provenance.cmake",
@@ -250,7 +261,29 @@
         "cli_reference_check.cmake",
         "regenscopeoracle.cmake",
         "regenimportoracle.cmake",
-        "motifimportoracle.cmake"
+        "motifimportoracle.cmake",
+        "additive_compare.cmake",
+        "archive_deep_path.cmake",
+        "beat_feel.cmake",
+        "catalog_control_response.cmake",
+        "client_archive_deep_path.cmake",
+        "density_level.cmake",
+        "drum_feel_flag.cmake",
+        "export_chord_symbols.cmake",
+        "follow_chords_flag.cmake",
+        "generate_song_switches.cmake",
+        "harmonize.cmake",
+        "input_builders.cmake",
+        "mg965_wording_note.cmake",
+        "open_notes.cmake",
+        "presets_search.cmake",
+        "restyle.cmake",
+        "shape_expression.cmake",
+        "song_from_source.cmake",
+        "studio_export_production.cmake",
+        "export_ports.cmake",
+        "style_band_pinned.cmake",
+        "x8_contour_wave_census.cmake"
       ],
       "reason": "The script prints its pass line as its last message, after every step; a failing step either stops it with message(FATAL_ERROR) (directly or through its included helper file) or is counted so that the pass line is not printed, so no pass line follows a failure."
     },
@@ -448,9 +481,12 @@
     {
       "id": "r8-g1-drivers",
       "programs": [
+        "archive.cmake",
         "backlog.cmake",
+        "batch.cmake",
         "citation.cmake",
         "coverage_index.cmake",
+        "crash.cmake",
         "dispositions_list.cmake",
         "integration_allowed_paths.cmake",
         "integration_cherry_picks.cmake",
@@ -466,18 +502,7 @@
         "stale.cmake",
         "status_accounting.cmake"
       ],
-      "reason": "Round 8 group G1 drivers (MG-1001 ledger roundtrip, stale writes, status accounting and later-id ordering; MG-1002 integration review; MG-1003 spec history; MG-1004 dispositions, oracle isolation and run honesty; CR-19 backlog and allocate; CR-11 coverage_index.cmake, whose summary `coverage index: OK (...)` is printed only after its planted self-test and every count check passed; MG-1026 oracle_contamination.cmake, whose OK line is printed only after the real scan is clean and both plantings were reported). Each counts its cases or checks and ends with message(FATAL_ERROR) (non-zero exit, no summary line) when any failed; only a run where every case passed prints its summary as the last line (`<driver>.cmake: all N cases ok`, `dispositions: OK (...)` from mg_repo_check after a successful json-v1 listing, `oracle isolation: OK (...)`), which is the pass pattern."
-    },
-    {
-      "id": "r8-g19-drivers",
-      "programs": [
-        "delete.cmake",
-        "merge.cmake",
-        "refusal.cmake",
-        "retirement_list.cmake",
-        "retirement_tl009.cmake"
-      ],
-      "reason": "Round 8 group G19 drivers (MG-1086 spec lifecycle merge, delete and refusal on throwaway git repositories; MG-1087 retirement record against the live CTest list and the TL-009 helper on planted tables). Each counts its cases and ends with message(FATAL_ERROR) (non-zero exit, no summary line) when any case fails or the checked program exits non-zero; the pattern is the closing `all N cases ok` or `retirement: OK (` line printed only after every case passed."
+      "reason": "Round 8 group G1 drivers (MG-1001 ledger roundtrip, stale writes, status accounting and later-id ordering; MG-1002 integration review; MG-1003 spec history; MG-1004 dispositions, oracle isolation and run honesty; CR-19 backlog and allocate; the batch ledger edits chore (batch.cmake); MG-3434 crash safety (crash.cmake); phase 2 wave 0 archived ledger rows (archive.cmake, owner decision 97); CR-11 coverage_index.cmake, whose summary `coverage index: OK (...)` is printed only after its planted self-test and every count check passed; MG-1026 oracle_contamination.cmake, whose OK line is printed only after the real scan is clean and both plantings were reported). Each counts its cases or checks and ends with message(FATAL_ERROR) (non-zero exit, no summary line) when any failed; only a run where every case passed prints its summary as the last line (`<driver>.cmake: all N cases ok`, `dispositions: OK (...)` from mg_repo_check after a successful json-v1 listing, `oracle isolation: OK (...)`), which is the pass pattern."
     },
     {
       "id": "r8-g5-drivers",
@@ -539,17 +564,38 @@
       "reason": "Round 8 drivers merged at c-r8-2 (gate unknown-option chore; MG-1184/1185 round wording inventory and planted check; MG-1163 test audit; MG-1143 start labels and reproduce labels). Each counts its failed cases and ends with message(FATAL_ERROR) (non-zero exit, no summary line) when any failed; only a run where every case passed prints its summary line last (`gate_unknown_option: OK`, `no round wording planted: OK`, `test_audit.cmake: all cases ok`, `start_labels.cmake: all cases ok`, `reproduce_labels.cmake: all cases ok`), which is the pass pattern."
     },
     {
-      "id": "c-r8-2-round-wording-check",
-      "match": "governance\\.no_round_wording",
-      "reason": "MG-1185: mg_repo_check round-wording --check prints `round wording: OK` only when it found no defect and returns non-zero after printing `round wording: FAIL` otherwise, so the pattern adds nothing to the exit code."
-    },
-    {
       "id": "mg-1256-1257-auto-drivers",
       "programs": [
         "auto_novelty_guard.cmake",
         "auto_regressions_refused.cmake"
       ],
       "reason": "MG-1256/MG-1257 studio auto drivers (novelty guard flag and result rows; curve regressions_refused). Each collects its failed cases and ends with message(FATAL_ERROR) (non-zero exit, no OK line) when any failed; the OK line is printed only after every case passed, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "build-1000-export-lane-render-drivers",
+      "programs": [
+        "midi_export_exclude_muted.cmake",
+        "midi_export_creates_folders.cmake",
+        "midi_export_preview.cmake",
+        "midi_export_no_program_changes.cmake",
+        "midi_export_clips.cmake",
+        "export_format0.cmake",
+        "lanes_layouts.cmake",
+        "lanes_export.cmake",
+        "lanes_album.cmake",
+        "score_check.cmake",
+        "render_ab_loudness.cmake",
+        "render_loop_audition.cmake"
+      ],
+      "reason": "Build-1000 export, lane, score-check and render drivers (tests/cmake). Every check reads the written files or the command's output and exit code and stops at once with message(FATAL_ERROR) on the first failure (ps_check of tests/cmake/production_song.cmake, the drivers' own check, lanes or stop helpers; no SEND_ERROR), so a failing case exits non-zero without the OK line; `<name>: OK` is the script's last line, printed only after every check passed. Reviewed in fix round 1 (2026-12-14)."
+    },
+    {
+      "id": "build-1000-shared-cache-and-rule-parity",
+      "programs": [
+        "shared_cache_test.cmake",
+        "rule_parity.cmake"
+      ],
+      "reason": "tests/cmake/shared_cache_test.cmake counts each failed case (SEND_ERROR plus a failure count) and ends with message(FATAL_ERROR) when the count is not 0, before `shared_cache: OK`; without ninja it prints SKIPPED and no OK line. tests/r6/paper/citations/rule_parity.cmake stops with message(FATAL_ERROR) when either check exits non-zero and collects every field difference, the planted-difference miss and a changed paper file into one FATAL_ERROR before its OK line. Reviewed in fix round 1 (2026-12-14)."
     }
   ]
 }

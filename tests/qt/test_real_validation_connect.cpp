@@ -11,10 +11,12 @@
 #include <QDir>
 #include <QDirIterator>
 #include <QFile>
+#include <QMap>
 #include <QTemporaryDir>
 #include <QtTest>
 
 #include <iterator>
+#include <map>
 #include <set>
 
 #include "../support/mock_http_server.h"
@@ -30,6 +32,9 @@ using namespace mg;
 using mgtest::MockHttpServer;
 
 namespace {
+// MG-1079: the mock clock of a key-ring run, pinned before the ring's hard stop (ai::kKeyRingHardStopUtc,
+// 2026-12-13T04:59:00Z); on the system clock every such run is refused with budget.campaign_ended after that time.
+const QString kMockNowUtc = QStringLiteral("2026-12-12T12:00:00.000Z");
 // Fake key (never a real credential) and an account label on the reserved .invalid domain, assembled at run time.
 QString fakeKey() { return QStringLiteral("sk-ant-fake-mg607-") + QString(32, QChar('0')); }
 QString account() { return QStringLiteral("acct-mg607") + QChar('@') + QStringLiteral("fixture.invalid"); }
@@ -53,6 +58,16 @@ QStringList readLines(const QString& path) {
     if (!f.open(QIODevice::ReadOnly | QIODevice::Text)) return {};
     return QString::fromUtf8(f.readAll()).split('\n', Qt::SkipEmptyParts);
 }
+// Every file below `dir`: relative path and bytes; an unreadable file has a null value.
+QMap<QString, QByteArray> filesBelow(const QString& dir) {
+    QMap<QString, QByteArray> out;
+    QDirIterator it(dir, QDir::Files | QDir::Hidden, QDirIterator::Subdirectories);
+    while (it.hasNext()) {
+        QFile f(it.next());
+        out[QDir(dir).relativeFilePath(f.fileName())] = f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
+    }
+    return out;
+}
 }  // namespace
 
 class TestRealValidationConnect : public QObject {
@@ -64,6 +79,7 @@ private slots:
     void connectBlockedWithoutKeyFile();
     void aisongClaudeMockEndToEnd();
     void aisongLocalMockEndToEnd();
+    void aisongFlaggedPlan();
     void aisongPlanFailureIsRecordedNoFallback();
     void aisongCapRefusesBeforeSending();
     void aisongUnknownOutcomeNotResent();
@@ -110,7 +126,8 @@ private:
         return repo;
     }
     QStringList shareRun(const QString& ledger, const QString& out) {
-        return {"aisong", "--out", out, "--work", out + "-work", "--provider", "claude", "--share", "research", "--key-ring-ledger", ledger, "--mock", "yes"};
+        return {"aisong", "--out", out, "--work", out + "-work", "--provider", "claude", "--share", "research", "--key-ring-ledger", ledger, "--mock", "yes",
+                "--now-utc", kMockNowUtc};
     }
 };
 
@@ -232,6 +249,24 @@ void TestRealValidationConnect::aisongClaudeMockEndToEnd() {
     QVERIFY(readLines(spend).size() >= 2);  // dispatch + result lines in the shared spend file
 }
 
+// MG-1982: a plan without notes is a real answer of the model, and the record says that it is flagged.
+void TestRealValidationConnect::aisongFlaggedPlan() {
+    const QString out = path("aisong-flagged");
+    (void)run({"aisong", "--out", out, "--work", path("work-flagged"), "--provider", "local", "--local-url", "http://127.0.0.1:9/", "--mock", "yes",
+               "--mock-script", "plan_no_notes"});
+    const Json plan = readJson(QDir(out).filePath("result.json"))["plan"];
+    QCOMPARE(QString::fromStdString(plan["status"].asString()), QString("proposed"));
+    QCOMPARE(QString::fromStdString(plan["real_path"].asString()), QString("ok"));
+    QVERIFY(plan["flagged"].asBool());
+    QCOMPARE(plan["flags"].asArray().size(), std::size_t(1));
+    QCOMPARE(QString::fromStdString(plan["flags"].asArray()[0]["code"].asString()), QString("song.no_notes"));
+    // A plan with notes has neither field.
+    const QString usual = path("aisong-unflagged");
+    QCOMPARE(run({"aisong", "--out", usual, "--work", path("work-unflagged"), "--provider", "local", "--local-url", "http://127.0.0.1:9/", "--mock", "yes"}), 0);
+    const Json usualPlan = readJson(QDir(usual).filePath("result.json"))["plan"];
+    QVERIFY(!usualPlan.contains("flags") && !usualPlan.contains("flagged"));
+}
+
 void TestRealValidationConnect::aisongLocalMockEndToEnd() {
     const QString out = path("aisong-local");
     const int code = run({"aisong", "--out", out, "--work", path("work-local"), "--provider", "local", "--local-url", "http://127.0.0.1:9/", "--mock", "yes"});
@@ -288,11 +323,27 @@ void TestRealValidationConnect::aisongLocalMockEndToEnd() {
     const QStringList index = readLines(QDir(songs1).filePath("index.csv"));
     QVERIFY(index.size() >= 4 && index.front().startsWith("file,kind,experiment,arm,unit,seed,model,sha256"));
     QVERIFY2(index.filter("local/aisong_s1.mid,midi,rv-songs,local,aisong,1,").filter(sha).size() == 1, qPrintable(index.join('|')));
+    // MG-3154: the origin of every file by column name; the local default model's slash is written as a hyphen.
+    const QStringList columns = index.front().split(',');
+    const std::map<QString, QString> origin = {
+        {"experiment", "rv-songs"}, {"arm", "local"}, {"unit", "aisong"}, {"seed", "1"}, {"model", "qwen-qwen3.8-27b"}};
+    for (qsizetype row = 1; row < index.size(); ++row) {
+        const QStringList cells = index[row].split(',');
+        QCOMPARE(cells.size(), columns.size());
+        for (const auto& [name, value] : origin) QCOMPARE(cells.value(columns.indexOf(name)), value);
+    }
+    mid.close();
+    const auto firstRun = filesBelow(songs1);
+    QCOMPARE(firstRun.size(), qsizetype(4));  // .mid, .mgproj, .mgl, index.csv
     QCOMPARE(run(QStringList{"aisong", "--out", path("aisong-songs-2")} + rest), 0);
     const Json r2 = readJson(QDir(path("aisong-songs-2")).filePath("result.json"));
     QVERIFY(r2["final"]["songs_folder"].asString() != r1["final"]["songs_folder"].asString());
     QCOMPARE(QDir(QDir(songsRoot).filePath("rv-songs")).entryList(QDir::Dirs | QDir::NoDotAndDotDot).size(), 2);
     QVERIFY(QFileInfo::exists(mid.fileName()));
+    // MG-3154: the first run's folder has the same files with the same bytes
+    const auto afterSecondRun = filesBelow(songs1);
+    QCOMPARE(afterSecondRun.keys(), firstRun.keys());
+    for (auto it = firstRun.cbegin(); it != firstRun.cend(); ++it) QVERIFY2(!it.value().isEmpty() && afterSecondRun.value(it.key()) == it.value(), qPrintable(it.key()));
 }
 
 void TestRealValidationConnect::aisongPlanFailureIsRecordedNoFallback() {
@@ -416,7 +467,7 @@ void TestRealValidationConnect::capIsClamped() {
     QCOMPARE(r["cap_usd"].asDouble(), 91.711733);  // owner, 2026-12-03
 }
 
-// ---------------- chore C15: Round 6 shares on the MG-871 key ring (MOCK keys and MOCK adapter only) ----------------
+// ---------------- chore C15: the Paper v2 plan shares on the MG-871 key ring (MOCK keys and MOCK adapter only) ----------------
 void TestRealValidationConnect::shareFlagsRefusedWithoutSending() {
     const QString ledger = ringLedger("ring-flags", 200'000'000, 0);
     QVERIFY(!ledger.isEmpty());
@@ -432,10 +483,12 @@ void TestRealValidationConnect::shareFlagsRefusedWithoutSending() {
                   "--mock", "yes"}),
              2);
     QCOMPARE(run(shareRun(ledger, path("share-spendfile")) + QStringList{"--spend-file", path("elsewhere.jsonl")}), 2);
-    // A real (non-mock) Claude run without --share is refused before any chain exists: the Round 5 route is closed.
+    // A real (non-mock) Claude run without --share is refused before any chain exists: the album plan route is closed.
     // MG-1078: the authorization gate runs first, so the refusal is auth.missing (no --authorization record), exit 3,
     // written to authorization-refused.json; no wire log exists, nothing was sent.
-    QCOMPARE(run({"aisong", "--out", path("share-none"), "--work", path("share-none-w"), "--provider", "claude", "--key-file", keyFile_}), 3);
+    QCOMPARE(run({"aisong", "--out", path("share-none"), "--work", path("share-none-w"), "--provider", "claude", "--key-file", keyFile_,
+                  "--checkpoint", path("share-none-cp.jsonl")}),
+             3);
     const Json r = readJson(QDir(path("share-none")).filePath("authorization-refused.json"));
     QCOMPARE(QString::fromStdString(r["verdict"].asString()), QString("refused"));
     QVERIFY2(QString::fromStdString(r["code"].asString()) == QString("auth.missing"), r.dump().c_str());
@@ -679,7 +732,8 @@ void TestRealValidationConnect::c33DryRunPricesWithoutSending() {
     const QString balance = QDir(QFileInfo(ledger).absolutePath()).filePath("r6-opening-balance.jsonl");
     const QString out = path("c33-bench-dry");
     const QStringList bench{"bench", "--provider", "claude", "--arms", "claude-direct-mgl,claude-tools", "--seeds", "7,8", "--repo", repo,
-                            "--share", "research", "--key-ring-ledger", ledger, "--mock", "yes", "--songs-root", path("c33-dry-songs"), "--dry-run", "yes"};
+                            "--share", "research", "--key-ring-ledger", ledger, "--mock", "yes", "--songs-root", path("c33-dry-songs"), "--dry-run", "yes",
+                            "--now-utc", kMockNowUtc};
     QCOMPARE(run(bench + QStringList{"--out", out}), 0);
     const Json d = readJson(QDir(out).filePath("dry-run.json"));
     QCOMPARE(QString::fromStdString(d["schema"].asString()), QString("mg.real.dry_run/1"));
@@ -734,7 +788,7 @@ void TestRealValidationConnect::c33DryRunPricesWithoutSending() {
     // coordinator calls; no --work needed.
     const QString aout = path("c33-aisong-dry");
     QCOMPARE(run({"aisong", "--out", aout, "--provider", "claude", "--share", "research", "--key-ring-ledger", ledger, "--mock", "yes", "--repo", repo,
-                  "--seed", "5", "--brief-id", "P002", "--hints", "yes", "--dry-run", "yes"}),
+                  "--seed", "5", "--brief-id", "P002", "--hints", "yes", "--dry-run", "yes", "--now-utc", kMockNowUtc}),
              0);
     const Json ad = readJson(QDir(aout).filePath("dry-run.json"));
     QCOMPARE(QString::fromStdString(ad["verdict"].asString()), QString("accepted"));
@@ -820,7 +874,8 @@ void TestRealValidationConnect::c33KeepCopyCopiesAndVerifies() {
     const QString out = path("c33-bench-copy");
     // bench, mock adapter, 2 prompts x 2 seeds (k = 2 D candidates per prompt), effort medium
     QCOMPARE(run({"bench", "--out", out, "--provider", "claude", "--arms", "claude-direct-mgl", "--seeds", "7,8", "--repo", repo, "--share", "research",
-                  "--key-ring-ledger", ledger, "--mock", "yes", "--effort", "medium", "--a4", "no", "--songs-root", path("c33-copy-songs"), "--keep-copy", copy}),
+                  "--key-ring-ledger", ledger, "--mock", "yes", "--effort", "medium", "--a4", "no", "--songs-root", path("c33-copy-songs"), "--keep-copy", copy,
+                  "--now-utc", kMockNowUtc}),
              0);
     const Json r = readJson(QDir(out).filePath("result.json"));
     QCOMPARE(r["mock"].asBool(), true);

@@ -1,7 +1,7 @@
-// studio-action-audit (CTest governance.r6_studio_action_audit, docs.r6_studio_action_audit; MG-694, R6-206): the
+// studio-action-audit (CTest governance.r6_studio_action_audit, docs.r6_studio_action_audit; MG-694): the
 // studio action audit. Joins the IA catalogue's actions and dialogs, the legacy `midigenesis` and `midigenesis_ws`
 // commands (their `--help` usage lines), the MCP tools (the committed interop tool fixture) and every command named in
-// backticks by a frozen Round 6 experiment entry with the one hand-edited coverage map, and writes the audit as
+// backticks by a frozen experiment entry with the one hand-edited coverage map, and writes the audit as
 // tests/resources/generated/reference/cli/studio-action-audit.json and .md. Contract:
 // specs/694-mg-694-studio-action-audit-ia-catalogue-legacy-commands/contracts/audit.md.
 //   mg_repo_check studio-action-audit [--root DIR] --inputs DIR [--write | --rows] [--self-test]
@@ -12,6 +12,7 @@
 #include <algorithm>
 #include <iostream>
 #include <map>
+#include <optional>
 #include <set>
 #include <sstream>
 
@@ -24,6 +25,7 @@ const char* kIa = "resources/ux/ia-catalogue.json";
 const char* kMcp = "tests/fixtures/mcp/interop/tools.catalog.txt";
 const char* kExperiments = "docs/lab/round6/experiments-r6.md";
 const char* kMap = "tests/cli/studio/audit/coverage-map.json";
+const char* kLedger = ".autonomy/ledger.json";  // read only: the MG ids a planned value may name
 const char* kOutJson = "tests/resources/generated/reference/cli/studio-action-audit.json";
 const char* kOutMd = "tests/resources/generated/reference/cli/studio-action-audit.md";
 const char* kSchema = "mg.studio.action_audit/1";
@@ -32,6 +34,9 @@ const char* kMapSchema = "mg.studio.action_audit.map/1";
 struct Inputs {
     Json ia, catalog, map;
     std::string mgHelp, wsHelp, mcpList, experiments;
+    std::optional<std::set<std::string>> ledgerIds;  // feature ids of the ledger; absent when it cannot be read
+    std::string ledgerProblem;                        // why the ledger could not be read (real runs)
+    bool formOnlyMgIds = false;                       // self-test only: check MG ids by form when no ledger is given
 };
 
 struct Audit {
@@ -162,8 +167,17 @@ std::string mdCell(const std::string& s) {
     return o;
 }
 
-bool isPlannedId(const std::string& v) {
-    return v.size() == 6 && v.rfind("R6-", 0) == 0 && std::all_of(v.begin() + 3, v.end(), [](char c) { return c >= '0' && c <= '9'; });
+bool allDigits(const std::string& v, std::size_t from) {
+    return std::all_of(v.begin() + static_cast<std::ptrdiff_t>(from), v.end(), [](char c) { return c >= '0' && c <= '9'; });
+}
+
+// A planned value names the feature that adds the command: an older R6-NNN plan id, or an MG id (MG- and 3 or 4
+// digits) that the ledger lists. Only the self-test checks an MG id by its form alone (Inputs::formOnlyMgIds); a real run
+// without a readable ledger is a `ledger` defect.
+bool isPlannedId(const std::string& v, const std::optional<std::set<std::string>>& ledgerIds) {
+    if (v.size() == 6 && v.rfind("R6-", 0) == 0 && allDigits(v, 3)) return true;
+    if ((v.size() == 6 || v.size() == 7) && v.rfind("MG-", 0) == 0 && allDigits(v, 3)) return !ledgerIds || ledgerIds->count(v) > 0;
+    return false;
 }
 
 std::string violationLine(const Json& r) {
@@ -180,6 +194,9 @@ Audit generate(const Inputs& in) {
         if (c["id"].isString()) studio.insert(c["id"].asString());
     const Json& m = in.map;
     if (m["schema"].asString() != kMapSchema) defect("map", std::string("coverage map schema is not ") + kMapSchema);
+    if (!in.ledgerIds && !in.formOnlyMgIds)
+        defect("ledger", std::string(kLedger) + " has no readable features array, so planned MG ids cannot be checked" +
+                             (in.ledgerProblem.empty() ? "" : ": " + in.ledgerProblem));
 
     std::set<std::string> usedReasons;
     // Coverage "kind:value" -> {kind, value text}; records defects.
@@ -196,7 +213,7 @@ Audit generate(const Inputs& in) {
             return {kind, value};
         }
         if (kind == "planned") {
-            if (!isPlannedId(value)) defect("bad_planned", where + ": '" + value + "' is not R6-NNN");
+            if (!isPlannedId(value, in.ledgerIds)) defect("bad_planned", where + ": '" + value + "' is not R6-NNN or an MG id of the ledger");
             return {kind, value};
         }
         if (!m["reasons"][value].isString()) {
@@ -328,7 +345,7 @@ Audit generate(const Inputs& in) {
                 if (m["planned_commands"][join(w, n)].isString()) {
                     coverage = "planned";
                     value = m["planned_commands"][join(w, n)].asString();
-                    if (!isPlannedId(value)) defect("bad_planned", "planned_commands " + join(w, n) + ": '" + value + "'");
+                    if (!isPlannedId(value, in.ledgerIds)) defect("bad_planned", "planned_commands " + join(w, n) + ": '" + value + "'");
                 }
             if (coverage.empty()) {
                 coverage = "no_instrument";
@@ -374,13 +391,13 @@ Audit generate(const Inputs& in) {
     std::ostringstream o;
     o << "# Studio action audit\n\n"
       << "Generated by `mg_repo_check studio-action-audit --write` through `tests/cli/studio/audit/studio_action_audit.cmake` "
-         "(MG-694, R6-206); do not edit by hand. The one hand-edited input is "
+         "(MG-694); do not edit by hand. The one hand-edited input is "
          "[coverage-map.json](../../../../cli/studio/audit/coverage-map.json); `governance.r6_studio_action_audit` fails "
          "when this page or [studio-action-audit.json](studio-action-audit.json) is stale, when a row is unmapped or when a "
          "violation is hidden. Sources: the IA catalogue (actions and dialogs), `midigenesis --help`, `midigenesis_ws --help`, "
          "the MCP tool fixture, the studio command catalog ([command-catalog.md](command-catalog.md)) and the frozen experiment "
          "entries (`docs/lab/round6/experiments-r6.md`).\n\n"
-      << "Coverage: `studio` (a studio command does it headless), `planned` (the Round 6 feature that adds the command), "
+      << "Coverage: `studio` (a studio command does it headless), `planned` (the feature that adds the command), "
          "`none` (an IA item with no headless meaning, with the reason), `legacy` or `mcp` (a command of another surface, with "
          "the reason). An experiment row is `studio`, `planned` or a `violation` (an experiment that names a non-studio "
          "command).\n\n";
@@ -533,6 +550,15 @@ int run(const Context& ctx) {
     in.wsHelp = *ws;
     in.mcpList = *mcpList;
     in.experiments = *exps;
+    std::string ledgerError;
+    if (auto ledger = readJson(ctx.root / pathFromUtf8(kLedger), ledgerError); ledger && (*ledger)["features"].isArray()) {
+        std::set<std::string> ids;
+        for (const auto& f : (*ledger)["features"].asArray())
+            if (f["id"].isString()) ids.insert(f["id"].asString());
+        in.ledgerIds = std::move(ids);
+    } else {
+        in.ledgerProblem = ledger ? "no features array" : (ledgerError.empty() ? "not readable" : ledgerError);
+    }
 
     const fs::path outJson = ctx.root / pathFromUtf8(kOutJson), outMd = ctx.root / pathFromUtf8(kOutMd);
     if (rows) {
@@ -583,6 +609,7 @@ Inputs planted() {
     in.wsHelp = "usage:\n  midigenesis_ws info DIR\n  midigenesis_ws studio <command>\n";
     in.mcpList = "harmony.apply abc\nharmony.voicing def\nplan.replay 123\n";
     in.experiments = "## Conventions\n`midigenesis generate` is not an entry\n## E01\nRuns `studio do` and `studio song create --until plan`.\n";
+    in.ledgerIds = std::set<std::string>{"MG-064", "MG-1064"};
     return in;
 }
 
@@ -621,6 +648,39 @@ void selfTest(Cases& c, const Context&) {
         c.expect("unknown-command", has(a.defects, "unknown_command ia dialog:d"), "a studio command not in the catalog");
         c.expect("unknown-reason", has(a.defects, "unknown_reason legacy midigenesis_ws info"), "an unknown reason key");
         c.expect("bad-planned", has(a.defects, "bad_planned legacy midigenesis generate"), "a planned id that is not R6-NNN");
+    }
+    {
+        // Planned MG ids: one the ledger lists is accepted (3 and 4 digits); an unknown one and malformed values are refused.
+        auto planned = [](const std::string& legacyValue, const std::string& commandValue, bool withLedger) {
+            Inputs in = planted();
+            in.map["legacy"]["midigenesis generate"] = "planned:" + legacyValue;
+            in.map["planned_commands"]["song"] = commandValue;
+            if (!withLedger) {
+                in.ledgerIds.reset();
+                in.formOnlyMgIds = true;
+            }
+            return generate(in);
+        };
+        const Audit known = planned("MG-064", "MG-1064", true);
+        c.expect("planned-mg-known", known.defects.empty(), known.defects.empty() ? "" : known.defects.front());
+        const Audit unknown = planned("MG-065", "MG-1065", true);
+        c.expect("planned-mg-unknown", has(unknown.defects, "bad_planned legacy midigenesis generate") &&
+                                           has(unknown.defects, "bad_planned planned_commands song"),
+                 "an MG id the ledger does not list is refused (map and planned_commands)");
+        for (const std::string bad : {"MG-64", "MG-12345", "MG-06x", "mg-064", "MG064", "MG-064 ", "R6-0640", "X6-064", ""}) {
+            const Audit a = planned(bad, "R6-064", true);
+            c.expect("planned-garbage " + bad, has(a.defects, "bad_planned legacy midigenesis generate"), "a malformed planned value is refused");
+        }
+        const Audit noLedger = planned("MG-065", "MG-1065", false);
+        c.expect("planned-mg-no-ledger", noLedger.defects.empty(), "without a readable ledger an MG id is checked by form only");
+        c.expect("planned-garbage-no-ledger", has(planned("MG-6", "R6-064", false).defects, "bad_planned legacy midigenesis generate"),
+                 "without a ledger a malformed MG id is still refused");
+        Inputs real = planted();
+        real.ledgerIds.reset();
+        real.ledgerProblem = "no features array";
+        const Audit missing = generate(real);
+        c.expect("ledger-missing-real-run", has(missing.defects, "ledger .autonomy/ledger.json has no readable features array"),
+                 "a real run without a readable ledger is a defect");
     }
     {
         Inputs in = planted();

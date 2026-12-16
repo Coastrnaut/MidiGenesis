@@ -30,11 +30,11 @@ Fixture input: D minor, 128 BPM, 4/4, progression i-VI-III-VII, 8 bars, seed 202
 |  |  | Alternates the motif with its retrograde (reversed pitch and rhythm order). |  |  |  |  |  |  |
 | 12 | `motif_augmentation_cycle` | Augmentation cycle | 1 | motif | lead | length [3.00..8.00]; chord_snap [0.00..1.00] | Classical motivic development technique; original implementation | `09790f9b4d6f` |
 |  |  | Cycles the motif through original, augmented (double length) and transposed-augmented statements. |  |  |  |  |  |  |
-| 13 | `call_response` | Phrase pair: call_response | 1 | phrase | lead | chord_snap [0.00..1.00] | Classical phrase structure (period forms); original implementation | `e30251655753` |
+| 13 | `call_response` | Phrase pair: call_response | 1 | phrase | lead | chord_snap [0.00..1.00]; cadence_on_chord [0.00..1.00] | Classical phrase structure (period forms); original implementation | `e30251655753` |
 |  |  | Builds paired two-bar phrases (call_response) from a seed motif with an open first ending and tonic resolution. |  |  |  |  |  |  |
-| 14 | `antecedent_consequent` | Phrase pair: antecedent_consequent | 1 | phrase | lead | chord_snap [0.00..1.00] | Classical phrase structure (period forms); original implementation | `2e09cf46cde0` |
+| 14 | `antecedent_consequent` | Phrase pair: antecedent_consequent | 1 | phrase | lead | chord_snap [0.00..1.00]; cadence_on_chord [0.00..1.00] | Classical phrase structure (period forms); original implementation | `2e09cf46cde0` |
 |  |  | Builds paired two-bar phrases (antecedent_consequent) from a seed motif with an open first ending and tonic resolution. |  |  |  |  |  |  |
-| 15 | `question_answer` | Phrase pair: question_answer | 1 | phrase | lead | chord_snap [0.00..1.00] | Classical phrase structure (period forms); original implementation | `35f04ad3077f` |
+| 15 | `question_answer` | Phrase pair: question_answer | 1 | phrase | lead | chord_snap [0.00..1.00]; cadence_on_chord [0.00..1.00] | Classical phrase structure (period forms); original implementation | `35f04ad3077f` |
 |  |  | Builds paired two-bar phrases (question_answer) from a seed motif with an open first ending and tonic resolution. |  |  |  |  |  |  |
 | 16 | `ornamented_phrase` | Ornamented phrase | 1 | melody | lead | amount [0.00..1.00] | Ornamentation practice; original implementation | `d9da02b144b3` |
 |  |  | Arch-contour phrases elaborated with grace notes, passing and neighbor tones, syncopation and octave displacement. |  |  |  |  |  |  |
@@ -88,17 +88,17 @@ Fixture input: D minor, 128 BPM, 4/4, progression i-VI-III-VII, 8 bars, seed 202
 |  |  | Sixteenth-note chord arpeggio using the random ordering with gate control. |  |  |  |  |  |  |
 | 41 | `arp_evolving` | Arpeggio: evolving | 1 | arpeggio | arpeggio | gate [0.10..1.00] | Arpeggiator conventions; original implementation | `4fcaeab6d3a8` |
 |  |  | Sixteenth-note chord arpeggio using the evolving ordering with gate control. |  |  |  |  |  |  |
-| 42 | `drums_four_on_floor` | Drums: four_on_floor | 2 | drums | drums | energy [0.00..1.00]; velocity [0.25..1.50]; energy_velocity [0.00..1.00] | Genre drum conventions; original patterns | `2e79c0ec33b2` |
+| 42 | `drums_four_on_floor` | Drums: four_on_floor | 2 | drums | drums | energy [0.00..1.00]; velocity [0.25..1.50]; energy_velocity [0.00..1.00]; rules [1.00..2.00] | Genre drum conventions; original patterns | `2e79c0ec33b2` |
 |  |  | General MIDI drum pattern in four_on_floor style with accents, ghost notes and a closing fill. |  |  |  |  |  |  |
-| 43 | `drums_breakbeat` | Drums: breakbeat | 2 | drums | drums | energy [0.00..1.00]; velocity [0.25..1.50]; energy_velocity [0.00..1.00] | Genre drum conventions; original patterns | `3192ff64b427` |
+| 43 | `drums_breakbeat` | Drums: breakbeat | 2 | drums | drums | energy [0.00..1.00]; velocity [0.25..1.50]; energy_velocity [0.00..1.00]; rules [1.00..2.00] | Genre drum conventions; original patterns | `3192ff64b427` |
 |  |  | General MIDI drum pattern in breakbeat style with accents, ghost notes and a closing fill. |  |  |  |  |  |  |
-| 44 | `drums_half_time` | Drums: half_time | 2 | drums | drums | energy [0.00..1.00]; velocity [0.25..1.50]; energy_velocity [0.00..1.00] | Genre drum conventions; original patterns | `78aa33a8a103` |
+| 44 | `drums_half_time` | Drums: half_time | 2 | drums | drums | energy [0.00..1.00]; velocity [0.25..1.50]; energy_velocity [0.00..1.00]; rules [1.00..2.00] | Genre drum conventions; original patterns | `78aa33a8a103` |
 |  |  | General MIDI drum pattern in half_time style with accents, ghost notes and a closing fill. |  |  |  |  |  |  |
-| 45 | `drums_rock` | Drums: rock | 2 | drums | drums | energy [0.00..1.00]; velocity [0.25..1.50]; energy_velocity [0.00..1.00] | Genre drum conventions; original patterns | `eb24748b85c9` |
+| 45 | `drums_rock` | Drums: rock | 2 | drums | drums | energy [0.00..1.00]; velocity [0.25..1.50]; energy_velocity [0.00..1.00]; rules [1.00..2.00] | Genre drum conventions; original patterns | `eb24748b85c9` |
 |  |  | General MIDI drum pattern in rock style with accents, ghost notes and a closing fill. |  |  |  |  |  |  |
-| 46 | `drums_broken_beat` | Drums: broken_beat | 2 | drums | drums | energy [0.00..1.00]; velocity [0.25..1.50]; energy_velocity [0.00..1.00] | Genre drum conventions; original patterns | `aef716b53845` |
+| 46 | `drums_broken_beat` | Drums: broken_beat | 2 | drums | drums | energy [0.00..1.00]; velocity [0.25..1.50]; energy_velocity [0.00..1.00]; rules [1.00..2.00] | Genre drum conventions; original patterns | `aef716b53845` |
 |  |  | General MIDI drum pattern in broken_beat style with accents, ghost notes and a closing fill. |  |  |  |  |  |  |
-| 47 | `drums_ambient_pulse` | Drums: ambient_pulse | 2 | drums | drums | energy [0.00..1.00]; velocity [0.25..1.50]; energy_velocity [0.00..1.00] | Genre drum conventions; original patterns | `5b6f861b9cdb` |
+| 47 | `drums_ambient_pulse` | Drums: ambient_pulse | 2 | drums | drums | energy [0.00..1.00]; velocity [0.25..1.50]; energy_velocity [0.00..1.00]; rules [1.00..2.00] | Genre drum conventions; original patterns | `5b6f861b9cdb` |
 |  |  | General MIDI drum pattern in ambient_pulse style with accents, ghost notes and a closing fill. |  |  |  |  |  |  |
 | 48 | `euclidean_melody` | Euclidean melody | 1 | rhythm | lead | pulses [3.00..13.0] | Toussaint (2005), Euclidean rhythms; original implementation | `7d78d80c7198` |
 |  |  | Sixteenth-note Euclidean onset pattern E(k,16) carrying a stepwise scale walk on its onsets. |  |  |  |  |  |  |
@@ -198,7 +198,7 @@ Fixture input: D minor, 128 BPM, 4/4, progression i-VI-III-VII, 8 bars, seed 202
 |  |  | Exponential inter-onset times (Poisson process) quantized to sixteenths, on chord tones. |  |  |  |  |  |  |
 | 96 | `levy_flight_melody` | Levy-flight melody | 1 | stochastic | lead | - | Levy flight (Mandelbrot); original implementation | `7ae541210b9d` |
 |  |  | Heavy-tailed (Pareto) step sizes give mostly small moves with occasional large leaps. |  |  |  |  |  |  |
-| 97 | `chord_tone_weighted` | Chord-tone weighted melody | 1 | stochastic | lead | - | Weighted probability composition; original implementation | `20e29f21dcd1` |
+| 97 | `chord_tone_weighted` | Chord-tone weighted melody | 1 | stochastic | lead | harmonicity [1.00..16.00] | Weighted probability composition; original implementation | `20e29f21dcd1` |
 |  |  | Weighted choice favoring current chord tones (4:1) and pitches near the previous note. |  |  |  |  |  |  |
 | 98 | `brownian_bridge_melody` | Brownian bridge melody | 1 | stochastic | lead | - | Brownian bridge process; original implementation | `0bd9297e316e` |
 |  |  | Random walk pinned to return to the tonic at the end of every four-bar phrase. |  |  |  |  |  |  |

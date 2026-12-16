@@ -1,4 +1,4 @@
-// Qt-free region context check (MG-1061, Round 8 F15-a): links only mg_core.
+// Qt-free region context check (MG-1061, the refactor plan F15-a): links only mg_core.
 // US1: cadence fixture (G7 locked in bar 8, C in bar 9, a Lead note after the scope): both arms with seed 7 keep the
 // MG-1059 rules; the context step moves a final-beat note to the nearest G7 tone (ties lower) and keeps the basic note
 // when the target leaves the range or collides (target skipped); the harmonic diagnostic of hand-made results equals

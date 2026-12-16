@@ -1,0 +1,114 @@
+#include "brief_options.h"
+
+#include <algorithm>
+#include <cctype>
+#include <cmath>
+#include <optional>
+#include <sstream>
+
+#include "midigenesis/ai/ai.h"
+#include "midigenesis/generators/song.h"
+#include "param_parse.h"
+
+namespace mg::cli {
+namespace {
+
+std::string trimmed(const std::string& s) {
+    const auto first = s.find_first_not_of(" \t"), last = s.find_last_not_of(" \t");
+    return first == std::string::npos ? std::string() : s.substr(first, last - first + 1);
+}
+
+// The items between `separator`; empty ones are left out.
+std::vector<std::string> itemsOf(const std::string& text, char separator) {
+    std::vector<std::string> out;
+    std::stringstream ss(text);
+    for (std::string item; std::getline(ss, item, separator);)
+        if (item = trimmed(item); !item.empty()) out.push_back(item);
+    return out;
+}
+
+// "90", "92.5" or "1:30" in seconds.
+std::optional<double> secondsFrom(const std::string& text) {
+    const auto colon = text.find(':');
+    if (colon == std::string::npos) return parseNumber(text);
+    const std::string minutes = text.substr(0, colon), seconds = text.substr(colon + 1);
+    const auto digits = [](const std::string& s) {
+        return !s.empty() && s.size() <= 4 && std::all_of(s.begin(), s.end(), [](unsigned char c) { return std::isdigit(c) != 0; });
+    };
+    if (!digits(minutes) || !digits(seconds) || seconds.size() != 2 || seconds >= "60") return std::nullopt;
+    return std::stod(minutes) * 60 + std::stod(seconds);
+}
+
+}  // namespace
+
+BriefOptions readBriefOptions(const std::map<std::string, std::string>& options) {
+    BriefOptions out;
+    const auto value = [&](const char* name) {
+        const auto it = options.find(name);
+        return it == options.end() ? std::optional<std::string>() : std::optional<std::string>(it->second);
+    };
+    const auto refuse = [&](int code, const std::string& message) {
+        out.exitCode = code;
+        out.message = message;
+        return out;
+    };
+    for (const char* name : {"duration", "mood", "instruments", "constraints", "layers", "tuning"}) out.given = out.given || value(name);
+    if (!out.given) return out;
+
+    // Every field of a brief by name: a field added to SongBrief does not compile here until it has an option. The text
+    // of the brief is --prompt, which has its own reader.
+    auto& [prompt, genre, mood, tempo, meter, duration, instruments, constraints, layers, tuning] = out.brief;
+    prompt.clear();
+    // A brief knows the ten historical presets only; any other profile stays in the stored request, and `generate` checks it.
+    for (const auto& p : gen::genrePresets())
+        if (value("preset") == p.id) genre = p.id;
+    mood = value("mood");
+    if (const auto v = value("tempo")) tempo = parseNumber(*v);
+    if (const auto v = value("meter"))
+        if (const auto slash = v->find('/'); slash != std::string::npos) {  // the form N/D was checked before
+            const auto n = parseNumber(v->substr(0, slash)), d = parseNumber(v->substr(slash + 1));
+            if (n && d) meter = composer::Meter{static_cast<int>(std::clamp(*n, 0.0, 1e6)), static_cast<int>(std::clamp(*d, 0.0, 1e6))};
+        }
+    if (const auto v = value("duration")) {
+        if (value("bars")) return refuse(kExitUsage, "--duration and --bars both set the length; give one of them");
+        duration = secondsFrom(*v);
+        if (!duration) return refuse(kExitUsage, "--duration needs seconds or minutes:seconds, for example 90 or 1:30, got '" + *v + "'");
+    }
+    if (const auto v = value("instruments")) {
+        instruments = itemsOf(*v, ',');
+        if (instruments.empty()) return refuse(kExitUsage, "--instruments needs at least one instrument, for example piano,flute");
+    }
+    if (const auto v = value("constraints")) {
+        constraints = itemsOf(*v, ';');
+        if (constraints.empty()) return refuse(kExitUsage, "--constraints needs at least one rule, for example \"no drums in the intro\"");
+    }
+    if (const auto v = value("layers")) {
+        const auto n = parseNumber(*v);
+        if (!n || *n != std::floor(*n) || std::abs(*n) > 1e6) return refuse(kExitUsage, "--layers needs a whole number, got '" + *v + "'");
+        layers = static_cast<int>(*n);
+    }
+    tuning = value("tuning");
+
+    if (const auto st = composer::validateBrief(out.brief); !st.ok()) return refuse(kExitValidation, st.error().message);
+    if (const auto name = composer::briefArtistReference(out.brief))
+        return refuse(kExitValidation, "the options ask to imitate an artist or a work ('" + name->substr(0, 80) + "')");
+    for (const std::string& item : instruments) {
+        std::string lower = item;
+        for (char& c : lower) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+        bool known = false;
+        for (const auto& [word, part] : ai::instrumentWords()) {
+            if (lower != word && lower != word + "s") continue;
+            known = true;
+            if (std::find(out.parts.begin(), out.parts.end(), part) == out.parts.end()) out.parts.push_back(part);
+        }
+        if (known) continue;
+        std::string words;
+        for (const auto& [word, part] : ai::instrumentWords()) words += (words.empty() ? "" : ", ") + word;
+        return refuse(kExitValidation, "the offline engines do not know the instrument '" + item + "'; they know: " + words);
+    }
+    for (const char* name : {"mood", "constraints", "layers", "tuning"})
+        if (value(name)) out.unused.push_back(std::string("--") + name);
+    return out;
+}
+
+}  // namespace mg::cli

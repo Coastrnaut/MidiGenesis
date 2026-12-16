@@ -18,6 +18,8 @@
 #include "export_assistant_dialog.h"
 #include "mainwindow.h"
 
+#include "midigenesis/midi/smf.h"
+
 using namespace mg;
 using namespace mg::gui;
 
@@ -136,6 +138,109 @@ private slots:
         QCOMPARE(toJson(w.document()->comp()).dump(), before);
         // No staging folder is left behind.
         for (const auto& e : QDir(out.path()).entryList(QDir::AllEntries | QDir::Hidden | QDir::NoDotAndDotDot)) QVERIFY2(!e.contains(".assistant-"), qPrintable(e));
+    }
+
+    void noProgramChanges() {  // MG-2246: off by default, remembered, and no file holds a program change
+        QTemporaryDir d, out;
+        MainWindow w(opts(d));
+        w.document()->setComposition(song(), "test");
+        auto* dlg = w.exportAssistant();
+        dlg->setFolder(out.path());
+        dlg->prepare();
+        auto* box = dlg->findChild<QCheckBox*>("exportNoProgramChanges");
+        QVERIFY(box && !box->isChecked() && dlg->choice().programChanges);
+        dlg->findChild<QLineEdit*>("exportName")->setText("Usual");
+        QVERIFY(dlg->run().ok());
+        box->setChecked(true);
+        QVERIFY(!dlg->choice().programChanges);
+        dlg->findChild<QLineEdit*>("exportName")->setText("Plain");
+        QVERIFY(dlg->run().ok());
+        const auto programs = [&](const QString& file) {
+            const QByteArray bytes = read(out.filePath(file));
+            const auto f = midi::readSmf({bytes.begin(), bytes.end()});
+            int n = 0;
+            if (f.ok())
+                for (const auto& t : f.value().tracks)
+                    for (const auto& e : t.events) n += !e.isMeta() && !e.isSysEx() && e.kind() == 0xC0 ? 1 : 0;
+            return f.ok() ? n : -1;
+        };
+        for (const char* f : {".mid", ""}) {
+            const QString file = *f ? "%1/%1.mid" : "%1/stems/01-Keys.mid";
+            QVERIFY(programs(file.arg("Usual")) > 0);
+            QCOMPARE(programs(file.arg("Plain")), 0);
+        }
+        box->setChecked(false);
+        dlg->prepare();
+        QVERIFY(box->isChecked());  // the last export's choice
+    }
+
+    void leaveOutMutedTracks() {  // MG-1532: off by default, remembered, and the list follows the box
+        QTemporaryDir d, out;
+        MainWindow w(opts(d));
+        Composition c = song();
+        c.tracks[1].muted = true;
+        w.document()->setComposition(c, "test");
+        auto* dlg = w.exportAssistant();
+        dlg->setFolder(out.path());
+        dlg->prepare();
+        auto* box = dlg->findChild<QCheckBox*>("exportExcludeMuted");
+        QVERIFY(box && !box->isChecked() && dlg->planText().contains("stems/02-Bass.mid"));
+        box->setChecked(true);
+        QVERIFY(dlg->choice().excludeMuted && !dlg->planText().contains("stems/02-Bass.mid"));
+        QVERIFY(dlg->run().ok());
+        QVERIFY(QFile::exists(out.filePath("Guided/stems/03-Drums.mid")) && !QFile::exists(out.filePath("Guided/stems/02-Bass.mid")));
+        box->setChecked(false);
+        dlg->prepare();
+        QVERIFY(box->isChecked());  // the last export's choice
+    }
+
+    void sectionClipsBox() {  // MG-3555: off by default, remembered, keyboard and spoken name, greyed out without sections
+        QTemporaryDir d, out;
+        MainWindow w(opts(d));
+        Composition c = song();
+        w.document()->setComposition(c, "test");
+        auto* dlg = w.exportAssistant();
+        dlg->setFolder(out.path());
+        dlg->prepare();
+        auto* box = dlg->findChild<QCheckBox*>("exportSectionClips");
+        QVERIFY(box && !box->isChecked() && !box->isEnabled());  // the song has no sections
+        QVERIFY(!box->toolTip().isEmpty());
+        QVERIFY(box->text().contains("&s"));
+        QVERIFY(!box->text().remove('&').isEmpty());
+        c.sections = {{"intro", "intro", 0, 1, 0.5, 0.5, false}, {"intro", "intro", 1, 1, 0.5, 0.5, false}};
+        for (auto& t : c.tracks) t.notes.push_back({c.allocateId(), 1920, 300, 70, 90});
+        w.document()->setComposition(c, "test");
+        dlg->prepare();
+        QVERIFY(box->isEnabled() && box->toolTip().isEmpty());
+        QVERIFY(!dlg->planText().contains("clips/"));
+        box->setChecked(true);
+        QVERIFY(dlg->choice().sectionClips);
+        QVERIFY(dlg->planText().contains("clips/intro/01-Keys.mid") && dlg->planText().contains("clips/intro 2/03-Drums.mid"));
+        QVERIFY(dlg->run().ok());
+        QVERIFY(QFile::exists(out.filePath("Guided/clips/intro 2/02-Bass.mid")));
+        box->setChecked(false);
+        dlg->prepare();
+        QVERIFY(box->isChecked());  // the last export's choice
+    }
+
+    void changedTargetShowsTheListAgain() {  // MG-1529
+        QTemporaryDir d, out;
+        MainWindow w(opts(d));
+        w.document()->setComposition(song(), "test");
+        auto* dlg = w.exportAssistant();
+        dlg->setConfirmReplace([](const std::vector<std::string>&) { return true; });
+        dlg->setFolder(out.path());
+        dlg->prepare();
+        QVERIFY(!dlg->planText().contains("will be replaced"));
+        QVERIFY(QDir().mkpath(out.filePath("Guided")));
+        { QFile f(out.filePath("Guided/Guided.mid")); QVERIFY(f.open(QIODevice::WriteOnly)); f.write("mine"); }
+        const auto stopped = dlg->run();
+        QVERIFY(!stopped.ok());
+        QCOMPARE(QString::fromStdString(stopped.error().code), QString("export.target_changed"));
+        QCOMPARE(read(out.filePath("Guided/Guided.mid")), QByteArray("mine"));
+        QVERIFY(dlg->planText().contains("will be replaced"));
+        QVERIFY(dlg->run().ok());
+        QVERIFY(read(out.filePath("Guided/Guided.mid")) != QByteArray("mine"));
     }
 
     void audioPreviewsAndNaming() {  // FR-007, FR-009

@@ -1,9 +1,11 @@
-// The part `registers` of research-records (MG-3446, governance.research_registers): the literature records follow the
+// The part `registers` of research-records (MG-3446): the literature records follow the
 // conventions research wrote down in RP-388. Read are the claim records (C01.json ...), the screening file beside each
 // (screening-C01.csv ...) and claim-evidence-matrix.csv. Nine rules; each break belongs to one rule and one claim.
 // Old breaks are known: a table names every row that breaks a rule today. A broken row that is not in it fails, and so
 // does a line whose row is no longer broken, so the table gets shorter in the same commit as the repair. `missing-field`
-// can never be known. A person edits the table; --print-known only shows today's breaks in its form.
+// can never be known. The records are on branch research/paper only, so research runs this part there by hand; the head
+// of the table shows the command. Its planted cases run in governance.research_records_selftest.
+// A person edits the table; --print-known only shows today's breaks in its form.
 #include <algorithm>
 #include <array>
 #include <iostream>
@@ -184,10 +186,14 @@ bool readMatrix(const fs::path& path, Registers* out, std::string* error) {
 }
 
 bool readRegisters(const Context& ctx, Registers* out, std::string* error) {
-    if (!readMatrix(pathOption(ctx, "--matrix", kMatrixPath), out, error)) return false;
-    // A claim is known from the matrix, its record or its screening file, so a lost file is noticed.
     const fs::path folder = pathOption(ctx, "--literature-dir", kLiteratureDir);
     std::error_code ec;
+    if (!fs::is_directory(folder, ec)) {
+        *error = "no folder " + utf8(folder) + kLiteratureHome;
+        return false;
+    }
+    if (!readMatrix(pathOption(ctx, "--matrix", kMatrixPath), out, error)) return false;
+    // A claim is known from the matrix, its record or its screening file, so a lost file is noticed.
     for (fs::directory_iterator it(folder, ec), end; !ec && it != end; it.increment(ec)) {
         const std::string name = utf8(it->path().filename());
         const std::string claim = startsWith(name, "screening-") ? name.substr(10, 3) : name.substr(0, 3);
@@ -706,6 +712,9 @@ void plantUnreadableFiles(Cases& cases) {
     without("no-matrix", kMatrixPath, "cannot read claim-evidence-matrix.csv");
     without("no-screening-file", kScreening02, "cannot read screening-C02.csv");
     without("no-claim-record", kC02, "cannot read ");
+    TempTree noFolder("research_registers");
+    noFolder.write(kMatrixPath, goodFiles()[kMatrixPath]);
+    expectUnreadable(cases, "registers/no-folder", noFolder, kArgs, "research registers: no folder ");
     {
         TempTree tree("research_registers");
         plant(tree, {{kScreening01, "\"fits, \"\"well\"\"\nand is open\"", "\"fits"}});

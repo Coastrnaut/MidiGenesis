@@ -1,5 +1,6 @@
 // MG-031..MG-037, MG-049: contour phrases, motifs, transformations, phrase pairs, variation, constrained search,
 // Markov melody and theme recurrence.
+#include "performance_curves.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -38,7 +39,9 @@ bool isChordTone(const ChordEvent* ch, int pitch) {
     return ch && std::find(ch->pitchClasses.begin(), ch->pitchClasses.end(), pc(pitch)) != ch->pitchClasses.end();
 }
 int tonicNear(const Context& ctx, int pitch) { return pitch - pc(pitch - ctx.key.tonic); }
-double shape(Contour c, double x, double climax) {
+}  // namespace
+
+double performanceContour(Contour c, double x, double climax) {
     climax = std::clamp(climax, 0.05, 0.95);
     switch (c) {
         case Contour::Ascending: return x;
@@ -50,7 +53,6 @@ double shape(Contour c, double x, double climax) {
     }
     return 0.5;
 }
-}  // namespace
 
 // ---------------- MG-621 strong-beat chord snap ----------------
 ParamSpec chordSnapParam() {
@@ -159,6 +161,23 @@ StrategyFn withChordSnap(StrategyFn fn) {
     };
 }
 
+// MG-1539: chord-following mode for any registered strategy (no engine is changed).
+bool isLeadEngine(const StrategyInfo& s) { return std::find(s.roles.begin(), s.roles.end(), TrackRole::Lead) != s.roles.end(); }
+
+Result<std::vector<Note>> runFollowingChords(const GeneratorRegistry& reg, const std::string& id, StrategyInput input,
+                                             const RandomStream& seedStream) {
+    auto info = reg.info(id);
+    if (!info) return info.error();
+    const auto& params = info.value().params;
+    if (std::any_of(params.begin(), params.end(), [](const ParamSpec& p) { return p.name == "chord_snap"; }))
+        input.params["chord_snap"] = 1.0;
+    auto out = reg.run(id, input, seedStream);
+    if (!out) return out;
+    std::vector<Note> notes = std::move(out).value();
+    snapStrongBeatsToChordTones(notes, input.ctx, input.low, input.high);
+    return notes;
+}
+
 // ---------------- MG-031 ----------------
 Result<std::vector<Note>> generatePhrase(const PhraseSpec& s, const Context& ctx, RandomStream& rng) {
     using R = Result<std::vector<Note>>;
@@ -174,14 +193,14 @@ Result<std::vector<Note>> generatePhrase(const PhraseSpec& s, const Context& ctx
             cand = std::vector<int>(cand.begin() + static_cast<std::ptrdiff_t>(first), cand.begin() + static_cast<std::ptrdiff_t>(first + w));
         }
     }
-    if (!(s.densityLevel >= 0.0 && s.densityLevel <= 1.0)) return R::fail("gen.bad_spec", "densityLevel 0..1 required");
+    if (!(s.densityLevel <= 1.0)) return R::fail("gen.bad_spec", "densityLevel at most 1 required");  // also not a number
     const Tick beat = ctx.beatTicks(s.startBar);
     Tick step = beat / s.notesPerBeat;
     Tick t0 = ctx.barTick(s.startBar), t1 = ctx.barTick(s.startBar + s.bars);
     // Grid: start tick and length of every position. Without a density level the grid is uniform (notesPerBeat per
     // beat, unchanged); with one (MG-1263) beat j gets k or k + 1 steps (see PhraseSpec::densityLevel).
     std::vector<std::pair<Tick, Tick>> grid;
-    if (s.densityLevel > 0.0) {
+    if (s.densityLevel >= 0.0) {
         const double n = 1.0 + 3.0 * s.densityLevel;
         const int whole = static_cast<int>(std::floor(n));
         const double frac = n - whole;
@@ -204,7 +223,7 @@ Result<std::vector<Note>> generatePhrase(const PhraseSpec& s, const Context& ctx
         bool edge = k == 0 || k == positions - 1;
         if (!edge && rng.chance(s.restProbability)) continue;
         double x = positions > 1 ? double(k) / double(positions - 1) : 0.0;
-        int idx = static_cast<int>(std::lround(shape(s.contour, x, s.climaxPosition) * double(cand.size() - 1)));
+        int idx = static_cast<int>(std::lround(performanceContour(s.contour, x, s.climaxPosition) * double(cand.size() - 1)));
         if (!edge && rng.chance(0.3)) idx += rng.range(-1, 1);
         idx = std::clamp(idx, 0, static_cast<int>(cand.size()) - 1);
         bool strong = (t - t0) % ctx.beatTicks(s.startBar) == 0;
@@ -378,6 +397,34 @@ Result<PhrasePairResult> generatePhrasePair(PhrasePair type, const Motif& seed, 
         }
     }
     return r;
+}
+
+Result<PhrasePairResult> generatePhrasePair(PhrasePair type, const Motif& seed, Tick start, int barsEach, const Context& ctx, int tonicPitch, RandomStream& rng,
+                                            const PhrasePairOptions& options) {
+    auto r = generatePhrasePair(type, seed, start, barsEach, ctx, tonicPitch, rng);
+    if (!r || !options.cadenceOnChord || r.value().first.empty()) return r;
+    PhrasePairResult out = std::move(r).value();
+    Note& last = out.first.back();
+    const ChordEvent* ch = ctx.chordAt(last.start);
+    out.firstEndReason = "no chord under it";
+    if (!ch || ch->pitchClasses.empty()) return out;
+    auto inChord = [&](int pitch) { return std::find(ch->pitchClasses.begin(), ch->pitchClasses.end(), pc(pitch)) != ch->pitchClasses.end(); };
+    out.firstEndReason = "already a chord tone";
+    if (inChord(last.pitch)) return out;
+    out.firstEndReason = "no chord tone within a fifth";
+    const Scale s = ctx.scale();
+    const int tonic = tonicNear(ctx, tonicPitch);
+    for (int dist = 1; dist <= 4; ++dist)
+        for (int d : {out.firstEndDegree - dist, out.firstEndDegree + dist}) {
+            const int p = theory::degreeToPitch(d, tonic, s);
+            if (p < 0 || p > 127 || !inChord(p)) continue;
+            last.pitch = p;
+            out.firstEndDegree = d;
+            out.firstEndMoved = true;
+            out.firstEndReason = "moved";
+            return out;
+        }
+    return out;
 }
 
 // ---------------- MG-035 ----------------

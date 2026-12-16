@@ -159,6 +159,30 @@ void pathsContain() {
     else if (!insensitiveFs) rows.push_back({"existing folder, other case (case-sensitive fs)", upper, root, CR::Exact, false});
     else note("row_not_applicable", "existing folder, other case: case-insensitive non-Windows file system");
 
+    // MG-1387: one file or two. Existing files: identity decides. Missing ones: the name, by the file system's own rule.
+    expect((mg::caseRuleAt(w / "missing" / "x.wav") == CR::Insensitive) == insensitiveFs, "caseRuleAt agrees with a written probe");
+    // Amendment 004: an empty folder, one whose entries have no letters, and one with a usable entry give the same answer.
+    fs::create_directories(w / "12" / "34", ec);
+    fs::create_directories(w / "empty", ec);
+    for (const fs::path& f : {w / "empty" / "x.wav", w / "12" / "x.wav", w / "12" / "34" / "x.wav", root / "x.wav"})
+        expect((mg::caseRuleAt(f) == CR::Insensitive) == insensitiveFs, "caseRuleAt in folder " + mg::pathToUtf8(f.parent_path().filename()));
+    expect(mg::fullPathName(w / "empty" / ".." / "new.wav") == mg::fullPathName(w / "new.wav"), "full name without climbing parts");
+    expect(!mg::fullPathName("not here.wav").empty(), "a missing relative name still has a full name");
+    writeFile(w / "outside" / "song.mid", "lower");
+    expect(mg::isSameFile(w / "outside" / "song.mid", root / ".." / "outside" / "song.mid"), "one existing file, two spellings");
+    expect(mg::isSameFile(w / "outside" / "song.mid", w / "outside" / "SONG.mid") == insensitiveFs, "one existing file, other case");
+    if (!insensitiveFs) {  // only here can both files exist
+        writeFile(w / "outside" / "SONG.mid", "upper");
+        expect(!mg::isSameFile(w / "outside" / "song.mid", w / "outside" / "SONG.mid"), "two existing files that differ in case only");
+    }
+    expect(mg::isSameFile(w / "new.wav", w / "." / "new.wav"), "one missing file, two spellings");
+    expect(mg::isSameFile(w / "new.wav", w / "NEW.wav") == insensitiveFs, "missing names that differ in case only");
+    expect(!mg::isSameFile(w / "new.wav", w / "new2.wav"), "two missing files");
+    expect(!mg::isSameFile(w / "outside" / "song.mid", w / "new.wav"), "an existing and a missing file");
+    fs::create_hard_link(w / "outside" / "song.mid", w / "outside" / "second.mid", ec);
+    if (!ec) expect(mg::isSameFile(w / "outside" / "song.mid", w / "outside" / "second.mid"), "a hard link is the same file");
+    else note("row_not_applicable", "hard link refused by the system");
+
     // Relative forms against the current folder (this process only).
     const fs::path before = fs::current_path(ec);
     fs::current_path(w, ec);

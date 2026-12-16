@@ -6,6 +6,7 @@
 #include "experiments.h"
 #include "freeze.h"
 #include "pyvalue.h"
+#include "run_preflight.h"
 #include "runner_checks.h"
 
 #include <algorithm>
@@ -237,10 +238,64 @@ Command summaryCommand() {
     return c;
 }
 
+Command runPreflightCommand() {
+    Command c;
+    c.name = "run-preflight";
+    c.summary = "the one registered-run preflight for start, retry and resume (owner decision 97; see run_preflight.h)";
+    c.schema = kRunPreflightSchema;
+    c.usage = "--entry Exx --bin-root DIR [--cleanroom-record FILE] --revision REV | --profile FILE [--phase start|retry|resume] "
+              "[--run-dir DIR] [--spend-journal FILE] [--cell FILE --previous-cell FILE] [--root DIR]";
+    c.valueOptions = {"root", "entry", "bin-root", "dev-bin", "cleanroom-record", "phase", "revision", "profile", "run-dir",
+                      "spend-journal", "cell", "previous-cell"};
+    c.flagOptions = {"dry-run", "mock"};
+    c.run = [](const Args& a) {
+        RunPreflightOptions o;
+        const auto e = a.value("entry");
+        if (!e) throw EvidenceError(kExitUsage, "evidence.usage.entry", "--entry Exx is required");
+        o.base.entry = *e;
+        if (auto b = a.value("bin-root")) o.base.binRoot = argPath(*b);
+        if (auto cr = a.value("cleanroom-record")) o.base.cleanroomRecord = argPath(*cr);
+        if (auto d = a.value("dev-bin")) o.base.devBin = argPath(*d);
+        o.base.dryRun = a.flag("dry-run");
+        o.base.mock = a.flag("mock");
+        o.phase = a.value("phase").value_or("start");
+        o.revision = a.value("revision");
+        if (auto v = a.value("profile")) o.profile = argPath(*v);
+        if (auto v = a.value("run-dir")) o.runDir = argPath(*v);
+        if (auto v = a.value("spend-journal")) o.spendJournal = argPath(*v);
+        if (auto v = a.value("cell")) o.cell = argPath(*v);
+        if (auto v = a.value("previous-cell")) o.previousCell = argPath(*v);
+        mg::Json r = mg::Json::object();
+        r["schema"] = mg::Json(kRunPreflightSchema);
+        r["phase"] = mg::Json(o.phase);
+        Preflight p;
+        if (!o.base.binRoot || o.base.devBin || o.base.dryRun || o.base.mock) {
+            // a dry, mock or development run never authorizes execution
+            r["entry"] = mg::Json(*e);
+            r["steps"] = mg::Json::array();
+            r["outcome"] = mg::Json("refused");
+            r["refusal"] = mg::Json::object();
+            r["refusal"]["code"] = mg::Json("not_registered");
+            r["refusal"]["reason"] =
+                mg::Json("not_registered: only a registered run (--bin-root, no --dry-run, --mock or --dev-bin) is checked here");
+            Outcome out = Outcome::ok(r);
+            out.exit = kExitRefused;
+            return out;
+        }
+        p = runSharedPreflight(rootOf(a), o);
+        for (const auto& [k, v] : p.report.asObject())
+            if (k != "schema") r[k] = v;
+        Outcome out = Outcome::ok(r);
+        out.exit = p.exit;
+        return out;
+    };
+    return c;
+}
+
 }  // namespace
 
 std::vector<Command> runnerCommands() {
-    return {preflightCommand(), resultCheckCommand(), wordingCommand(), deviationsCommand(), summaryCommand()};
+    return {preflightCommand(), runPreflightCommand(), resultCheckCommand(), wordingCommand(), deviationsCommand(), summaryCommand()};
 }
 
 }  // namespace mgevidence

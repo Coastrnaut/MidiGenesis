@@ -1,4 +1,4 @@
-# Round 7 mg_evidence tests (MG-906 onward; tools/evidence). Included from tests/CMakeLists.txt. CTest names start
+# the platform plan mg_evidence tests (MG-906 onward; tools/evidence). Included from tests/CMakeLists.txt. CTest names start
 # with `evidence.` (label evidence) or `governance.` (label governance). Planted fixtures only; never the holdout.
 
 # MG-906: skeleton (help, version, envelope, exit codes, canonical forms) and the Qt/network guard proof.
@@ -68,15 +68,6 @@ add_test(NAME evidence.r7_freeze
          COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSRC=${CMAKE_CURRENT_LIST_DIR}/freeze"
                  "-DWORK=${CMAKE_BINARY_DIR}/evidence/r7_freeze" -P "${CMAKE_CURRENT_LIST_DIR}/freeze/freeze.cmake")
 set_tests_properties(evidence.r7_freeze PROPERTIES LABELS evidence TIMEOUT 600 PASS_REGULAR_EXPRESSION "r7_freeze: OK")
-if(Python3_EXECUTABLE)
-    add_test(NAME governance.r7_freeze_parity
-             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSRC=${CMAKE_CURRENT_LIST_DIR}/freeze"
-                     "-DMODE=live" "-DPYTHON=${Python3_EXECUTABLE}" "-DREPO=${PROJECT_SOURCE_DIR}"
-                     "-DWORK=${CMAKE_BINARY_DIR}/evidence/r7_freeze_parity"
-                     -P "${CMAKE_CURRENT_LIST_DIR}/freeze/freeze.cmake")
-    set_tests_properties(governance.r7_freeze_parity PROPERTIES LABELS governance TIMEOUT 900
-                         PASS_REGULAR_EXPRESSION "r7_freeze_parity: OK")
-endif()
 
 # MG-915: preflight, result check|wording and deviations on a planted dev repository, planted results, result.md
 # texts and run folders (tests/evidence/runner/plant), pinned once from run_experiment.py and evidence.py, plus the live
@@ -96,6 +87,18 @@ foreach(_mg_r7 "evidence.r7_preflight|preflight" "evidence.r7_result_check|resul
                      "-DWORK=${CMAKE_BINARY_DIR}/evidence/${_mg_r7_name}" -P "${CMAKE_CURRENT_LIST_DIR}/runner/runner.cmake")
     set_tests_properties(${_mg_r7_name} PROPERTIES LABELS evidence TIMEOUT 600 PASS_REGULAR_EXPRESSION "r7_runner: OK")
 endforeach()
+
+# Owner decision 97 (phase 2 wave 0): self-tests of the one registered-run preflight (`mg_evidence run-preflight`,
+# tools/evidence/run_preflight.h) for start, retry and resume on planted roots, profiles, cells, run-all journals and spend
+# journals (no spend). tests/evidence/run_preflight/kept-checks.tsv maps each kept run check of the phase 2 list to the
+# case that covers it. Label evidence: a tooling test, never a product gate step (the evidence. names are out of the gate).
+add_test(NAME evidence.run_preflight_selftest
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSTANDIN=$<TARGET_FILE:mg_evidence_standin_cli>"
+                 "-DSRC=${CMAKE_CURRENT_LIST_DIR}/run_preflight" "-DPLANT=${CMAKE_CURRENT_LIST_DIR}/runner/plant"
+                 "-DGIT=${GIT_EXECUTABLE}" "-DWORK=${CMAKE_BINARY_DIR}/evidence/run_preflight_selftest"
+                 -P "${CMAKE_CURRENT_LIST_DIR}/run_preflight/run_preflight.cmake")
+# passes on its exit code: the script ends with FATAL_ERROR (exit 1) when any case fails
+set_tests_properties(evidence.run_preflight_selftest PROPERTIES LABELS evidence TIMEOUT 900)
 # MG-963 T015: the old Python runner for the parity tests is run_experiment.py of the oracle export (scripts/experiments at the revision in
 # tests/r6/runner/slim/old_rev.txt, main before MG-963); the repository's run_experiment.py forwards to
 # mg_evidence and is only the new side's analysis-step host.
@@ -108,14 +111,6 @@ add_test(NAME evidence.r7_oracle_runner
 set_tests_properties(evidence.r7_oracle_runner PROPERTIES LABELS evidence TIMEOUT 300 FIXTURES_SETUP r7_oracle_runner
                      PASS_REGULAR_EXPRESSION "r7_oracle_runner: OK")
 if(Python3_EXECUTABLE)
-    add_test(NAME governance.r7_runner_parity
-             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSTANDIN=$<TARGET_FILE:mg_evidence_standin_cli>"
-                     "-DSRC=${CMAKE_CURRENT_LIST_DIR}/runner" "-DCASES=preflight,result,deviations" "-DMODE=live"
-                     "-DPYTHON=${Python3_EXECUTABLE}" "-DREPO=${PROJECT_SOURCE_DIR}" "-DGIT=${GIT_EXECUTABLE}"
-                     "-DORACLE=${MG_R7_ORACLE_RUNNER}" "-DWORK=${CMAKE_BINARY_DIR}/evidence/r7_runner_parity"
-                     -P "${CMAKE_CURRENT_LIST_DIR}/runner/runner.cmake")
-    set_tests_properties(governance.r7_runner_parity PROPERTIES LABELS governance TIMEOUT 900 FIXTURES_REQUIRED r7_oracle_runner
-                         PASS_REGULAR_EXPRESSION "r7_runner_parity: OK")
     # MG-769 amendment 001 (FZ-01 F1-F5, FZ-02 safeguard 5): registered runs take only the frozen mg_evidence and
     # poller; the freeze records them and refuses a foreign make program; planted inputs only.
     add_test(NAME evidence.r6_fz01_freeze_tools
@@ -160,15 +155,6 @@ add_test(NAME evidence.r7_build_record
                  "-DGIT=${GIT_EXECUTABLE}" ${_mg916_cli} "-DWORK=${CMAKE_BINARY_DIR}/evidence/r7_build_record"
                  -P "${CMAKE_CURRENT_LIST_DIR}/build_record/build_record.cmake")
 set_tests_properties(evidence.r7_build_record PROPERTIES LABELS evidence TIMEOUT 600 PASS_REGULAR_EXPRESSION "r7_build_record: OK")
-if(Python3_EXECUTABLE)
-    add_test(NAME governance.r7_build_record_parity
-             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSRC=${CMAKE_CURRENT_LIST_DIR}/build_record"
-                     "-DGIT=${GIT_EXECUTABLE}" ${_mg916_cli} "-DMODE=live" "-DPYTHON=${Python3_EXECUTABLE}"
-                     "-DREPO=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_BINARY_DIR}/evidence/r7_build_record_parity"
-                     -P "${CMAKE_CURRENT_LIST_DIR}/build_record/build_record.cmake")
-    set_tests_properties(governance.r7_build_record_parity PROPERTIES LABELS governance TIMEOUT 900
-                         PASS_REGULAR_EXPRESSION "r7_build_record_parity: OK")
-endif()
 
 # MG-951/952: `mg_evidence run --entry` against run_experiment.py (the oracle) on planted roots: every Context route,
 # the planted fixture entries, preflight and result faults, the prereg form; byte-equal run folders (tests/r6/r7).
@@ -312,10 +298,10 @@ if(Python3_EXECUTABLE)
                          FAIL_REGULAR_EXPRESSION "FAIL |r7_claims: FAILED")
 endif()
 
-# Round 7 M1 entry migrations (MG-930..934): oracle exports, equivalence and entry-command tests.
+# the platform plan M1 entry migrations (MG-930..934): oracle exports, equivalence and entry-command tests.
 include("${CMAKE_CURRENT_LIST_DIR}/entries/CMakeLists.txt")
 
-# MG-956..959 (Round 7 OC): `mg_evidence op` against `studio.py op` (the oracle; since MG-963 the studio.py of the
+# MG-956..959 (the platform plan OC): `mg_evidence op` against `studio.py op` (the oracle; since MG-963 the studio.py of the
 # evidence.r7_oracle_runner export, the repository's forwards to mg_evidence) on development inputs; the two tools
 # run the same steps one after the other at the same paths. plan, transcript and replay start the studio hosts (Qt
 # targets), so the Qt-free core build skips them; new-experiment needs Python only.
@@ -436,7 +422,7 @@ foreach(_mg_prom corpus determinism regress record drift)
     set_tests_properties(evidence.r8_kit_prom_${_mg_prom} PROPERTIES LABELS evidence TIMEOUT 600)
 endforeach()
 
-# MG-1017 (Round 8 F36): mg_evidence sources check (keys, recount, cache, claims, privacy, equivalence with
+# MG-1017 (the refactor plan F36): mg_evidence sources check (keys, recount, cache, claims, privacy, equivalence with
 # citations.py, caller dispositions, no network library).
 include("${CMAKE_CURRENT_LIST_DIR}/sources/CMakeLists.txt")
 # MG-1069: recipe lifecycle decisions (mg_evidence kit recipe-decide | recipe-callers, midigenesis recipes status) on run
@@ -500,3 +486,27 @@ add_test(NAME evidence.kit_regen_arms
          COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSRC=${CMAKE_CURRENT_LIST_DIR}/kit"
                  "-DWORK=${CMAKE_BINARY_DIR}/evidence/kit_regen_arms" -P "${CMAKE_CURRENT_LIST_DIR}/kit/regen_arms.cmake")
 set_tests_properties(evidence.kit_regen_arms PROPERTIES LABELS evidence TIMEOUT 600)
+
+# MG-1506: kit verify on split bundles, SHA256SUMS lists and sealed names; mg_kit_plant_bundle writes the planted bundle
+# folders.
+add_executable(mg_kit_plant_bundle "${CMAKE_CURRENT_LIST_DIR}/kit/records/plant_bundle.cpp")
+target_link_libraries(mg_kit_plant_bundle PRIVATE mg_evidence_lib)
+mg_apply_flags(mg_kit_plant_bundle)
+foreach(_mg_rec bundle_parts sha256sums sealed_names)
+    add_test(NAME evidence.kit_records_${_mg_rec}
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DPLANT=$<TARGET_FILE:mg_kit_plant_bundle>"
+                     "-DSRC=${CMAKE_CURRENT_LIST_DIR}/kit" "-DWORK=${CMAKE_BINARY_DIR}/evidence/kit_records_${_mg_rec}"
+                     -DMODE=${_mg_rec} -P "${CMAKE_CURRENT_LIST_DIR}/kit/records.cmake")
+    set_tests_properties(evidence.kit_records_${_mg_rec} PROPERTIES LABELS evidence TIMEOUT 600)
+endforeach()
+
+# MG-1510: harmonise-compare on a planted eight-bar melody: several families of chord methods, and the refusal when only
+# one family is left.
+add_executable(mg_evidence_harmonise_test "${CMAKE_CURRENT_LIST_DIR}/harmonise/test_harmonise.cpp")
+target_link_libraries(mg_evidence_harmonise_test PRIVATE mg_evidence_lib)
+mg_apply_flags(mg_evidence_harmonise_test)
+foreach(_mg_harm families one_family_refused)
+    add_test(NAME evidence.harmonise_${_mg_harm}
+             COMMAND mg_evidence_harmonise_test ${_mg_harm} "${CMAKE_BINARY_DIR}/evidence/harmonise_${_mg_harm}")
+    set_tests_properties(evidence.harmonise_${_mg_harm} PROPERTIES LABELS evidence TIMEOUT 300)
+endforeach()

@@ -27,6 +27,21 @@ inline constexpr const char* kNoEffectCode = "mgl.compile.no_effect";
 // Linear energy ramp over [s0, s1): e = e0 + (e1 - e0) * (start - s0) / (s1 - s0), clamped to 0..1; every velocity is
 // scaled by (0.6 + 0.4 e) / (0.6 + 0.4 e0), rounded and clamped to 1..127. No-op when e0 == e1 or s1 <= s0.
 void applyEnergyRamp(std::vector<Note>& notes, Tick s0, Tick s1, double e0, double e1);
+// MG-1404: gives the notes that start in the bar [b0, b1) its intensity (the velocity factor of ENERGY, 0.5 changes nothing) and
+// polyphony (not for drums): at most that many of them sound together. A held note ends where a new one needs its place; of notes
+// that start together the inner ones go first, then the lower one. Other notes are neither counted nor changed.
+void applyBarLevel(std::vector<Note>& notes, Tick b0, Tick b1, const BarLevel& level, bool drums);
+// MG-1404: what the tracks promise, checked on the finished song: every note is in the DRUM_MAP (mgl.compile.drum_map) and the top line
+// makes no step above MAX_LEAP (mgl.compile.max_leap). One warning with the bar for each break, at most 20 of a kind in a track,
+// then their total.
+std::vector<Diagnostic> trackPromiseDiagnostics(const Document& doc, const Composition& c, const MusicalTimeline& tl);
+// MG-1465: the events of a controller over the section [s0, s1): the start value at s0, the end value before s1, on a straight line
+// with at most eight events per quarter note and no two equal values in a row. A section without room for two events gets the end value.
+std::vector<ControlEvent> controllerCurve(const ControllerCurve& curve, Tick s0, Tick s1, int ppq);
+// MG-1519: moves the velocities of each bar so that their mean is the value of the line from `from` in the first bar of the section
+// to `to` in its last bar. Louder notes stay louder; where the accents would pass 1..127 they are made smaller until all fit. Notes
+// before the section (an upbeat) are a bar of their own with the start value. Starts, lengths and pitches stay.
+void applyVelocityCurve(std::vector<Note>& notes, const MusicalTimeline& tl, int startBar, int bars, int from, int to);
 // MG-894 section ENERGY velocity factor (docs/mgl/grammar.md, SECTION): every note of a section with `ENERGY a [TO b]`
 // gets v' = clamp(lround(v x (0.6 + 0.4 e) / 0.8), 1, 127), e = clamp(a + (b - a) t, 0, 1),
 // t = clamp((start - s0) / (s1 - s0), 0, 1) (t = 0 when s1 <= s0). Energy 0.5 is neutral (factor 1): exact no-op when
@@ -52,6 +67,24 @@ std::vector<ThemeItem> developStatement(const std::vector<ThemeItem>& items, std
 // MG-1071: the same, counting into `*folded` (when not null) the pitches that were moved by octaves into 0..127.
 std::vector<ThemeItem> developStatement(const std::vector<ThemeItem>& items, std::string_view development, int statement,
                                         const KeySignature& key, int* folded);
+
+// MG-1400: a THEME with its own METER played where the bars have another length. Each written bar of the theme becomes one
+// bar of the section: the bar's first item (note or rest) starts on beat 1 and no item sounds past the bar line.
+struct ThemeBars {
+    Tick written = 0;             // length of one written bar
+    std::vector<Tick> barStarts;  // bar starts of the section, then its end
+};
+// The meter of a theme, its own or the nearest FROM source's; null for phrases and themes without METER.
+const MeterStmt* themeMeter(const Document& doc, const std::string& theme);
+// Set when `theme` has a METER and at least one bar of the section has another length; otherwise the theme is placed as
+// written. A written bar that is not a whole number of ticks also gives nullopt.
+std::optional<ThemeBars> themeBars(const Document& doc, const std::string& theme, const MusicalTimeline& tl, int startBar, int bars);
+// One statement of a theme starting at the bar start `at`, with new lengths. A bar that is too long is shortened at its
+// longest items, the last of equal ones first: by the excess when at least half of the item remains, else by half. A bar
+// that is too short gets a longer last item. Items keep their order; none is added or dropped.
+std::vector<ThemeItem> regroupBars(const std::vector<ThemeItem>& items, const ThemeBars& bars, Tick at);
+// The length (whole notes) a theme of `length` takes in bars of `bar`: one bar for every started written bar.
+Rational placedThemeLength(const Document& doc, const std::string& theme, const Rational& length, const Rational& bar);
 
 // Section TENSION (research mismatch item 14): the shared song-engine helper gen::applyTension (generators/tension.h);
 // the MGL compiler applies it to ENGINE cells of sections with TENSION, composeSong to sections with a declared tension.
@@ -82,6 +115,21 @@ std::vector<CadencePoint> cadencePoints(const Document& doc, const std::vector<C
 // bottom (two or more notes). Drums and Percussion: unchanged. A pitch already starting at the same tick: unchanged.
 void applyCadence(std::vector<Note>& notes, const CadencePoint& cp, TrackRole role, int low, int high);
 
+// MG-1518: HARMONY VOICING is heard since this feature. The compiler says so in one note and marks the song; a song without the mark
+// whose plan has a heard voicing was made before and has other chords.
+extern const char* const kVoicingHeardCode;  // "mgl.compile.voicing_heard", defined in src/mgl/directives.cpp beside its emitter
+inline constexpr const char* kVoicingHeardText = "VOICING now shapes the chords; songs made before this version sound different";
+inline constexpr const char* kVoicingMetadataKey = "mgl.voicing";  // "heard", or absent
+// Whether a track of this role plays chords that follow it.
+bool followsVoicing(TrackRole role);
+// Moves the voices of every chord (notes with the same start and three or more pitch classes) into the named shape. A
+// voice is the highest note of a pitch class; lower doubles stay. The shape is built on the close position below the
+// highest voice: close; open (second voice from the bottom up an octave); drop2 and drop3 (second or third voice from
+// the top down an octave, three voices: the second); spread (lowest voice down an octave). It is tried as it is, an
+// octave higher and an octave lower; a chord that then leaves [low, high] or falls on a note that still sounds stays.
+// Starts, lengths, velocities and the order of `notes` are unchanged. Returns the number of chords in the named shape.
+std::size_t applyVoicing(std::vector<Note>& notes, const std::string& voicing, int low, int high);
+
 // MG-673 (R6-013): target pitch classes of a cadence point (as applyCadence uses them).
 std::vector<int> cadenceTargets(const CadencePoint& cp);
 // MG-673: whether one pitched cell's notes meet a cadence point after realisation. Lead, Winds, Brass: the last note
@@ -98,7 +146,7 @@ std::vector<Diagnostic> tensionRealisationDiagnostics(const Document& doc, const
 
 // Warnings kNoEffectCode, plan order: ENERGY a TO a; VARIATION 0, or VARIATION whose cells play no engine material (theme
 // cells, muted or absent sections); DEVELOPMENT NONE, or DEVELOPMENT of a theme no engine-less active cell plays, or whose
-// every playing section holds only one statement; every HARMONY VOICING; every HARMONY with CADENCE goals.
+// every playing section holds only one statement; HARMONY VOICING that no chord track plays (the compiler also warns when no chord could be voiced); every HARMONY with CADENCE goals.
 std::vector<Diagnostic> directiveNoEffectDiagnostics(const Document& doc, const Arrangement& a, const MotifResolution& motifs, const MusicalTimeline& tl);
 
 }  // namespace mg::mgl

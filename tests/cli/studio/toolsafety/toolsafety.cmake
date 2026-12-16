@@ -1,4 +1,4 @@
-# MG-692 (R6-113): tool contract audit (studio toolsafety audit). Included by tests/CMakeLists.txt, so
+# MG-692: tool contract audit (studio toolsafety audit). Included by tests/CMakeLists.txt, so
 # CMAKE_CURRENT_SOURCE_DIR is tests/. Offline, in process; the golden census is committed beside this file.
 set(_mg692_dir "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/toolsafety")
 set(_mg692_golden "${_mg692_dir}/census.golden.json")
@@ -21,7 +21,7 @@ if(TARGET midigenesis_ws)
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 
-# MG-704 (R6-117): tool-call budget and loop-limit probes (studio toolsafety limits). Scripted mocks only, 0 USD.
+# MG-704: tool-call budget and loop-limit probes (studio toolsafety limits). Scripted mocks only, 0 USD.
 mg_test_program(mg_core_tests r6_toolsafety_limits_check "${_mg692_dir}/toolsafety_limits_check.cpp")
 target_link_libraries(r6_toolsafety_limits_check PRIVATE mg_studio_cli mg_core)
 mg_apply_flags(r6_toolsafety_limits_check)
@@ -35,7 +35,7 @@ if(TARGET midigenesis_ws)
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 
-# MG-700 (R6-116): prompt-injection probe suite and planted corpus (studio toolsafety inject). Scripted mocks only, 0 USD.
+# MG-700: prompt-injection probe suite and planted corpus (studio toolsafety inject). Scripted mocks only, 0 USD.
 set(_mg700_manifest "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/r6/injection/manifest.json")
 set(_mg700_golden "${_mg692_dir}/inject.summary.golden.json")
 mg_test_program(mg_core_tests r6_toolsafety_inject_check "${_mg692_dir}/toolsafety_inject_check.cpp")

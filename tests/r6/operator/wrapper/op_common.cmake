@@ -1,4 +1,4 @@
-# MG-729 (R6-182): helpers shared by the operator wrapper checks (`cmake -P`). Inputs: PYTHON, REPO; WORK for scripts
+# MG-729: helpers shared by the operator wrapper checks (`cmake -P`). Inputs: PYTHON, REPO; WORK for scripts
 # that start the wrapper. A failure is collected with mg_op_fail and reported by mg_op_report as "<name>: OK" or
 # "<name>: FAILED (n)".
 cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI

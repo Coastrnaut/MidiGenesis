@@ -40,10 +40,12 @@ Result<RhythmGuide> makeRhythmGuide(const std::vector<Note>& notes, const TimeMa
     return g;
 }
 
-Result<std::vector<Note>> guidedBass(const RhythmGuide& guide, const StrategyInput& in, const GuidedBassControls& controls, RandomStream& rng) {
+Result<std::vector<Note>> guidedBass(const RhythmGuide& guide, const StrategyInput& in, const GuidedBassControls& controls, RandomStream& rng,
+                                     GuidedBassReport* report) {
     using R = Result<V>;
     auto ok01 = [](double x) { return std::isfinite(x) && x >= 0.0 && x <= 1.0; };
     if (!ok01(controls.energy) || !ok01(controls.space)) return R::fail("rhythm_guide.bad_control", "energy and space must lie in 0..1");
+    if (controls.maxNotes < 0) return R::fail("rhythm_guide.bad_control", "the note budget must be 0 (none) or more");
     if (in.bars < bassint::kMinBars) return R::fail("bass_interaction.infeasible", "bass interaction needs at least two bars");
     if (in.high - in.low < bassint::kMinSpan) return R::fail("bass_interaction.infeasible", "bass interaction needs a register of at least 15 semitones");
     const Tick t0 = in.ctx.barTick(in.startBar), t1 = in.ctx.barTick(in.startBar + in.bars);
@@ -89,6 +91,38 @@ Result<std::vector<Note>> guidedBass(const RhythmGuide& guide, const StrategyInp
             prev = p;
         }
     }
+    // MG-3496 AC-2: the note budget, after every random draw. Drop order: complementary (latest first), then notes on
+    // non-accented kicks, then on accented kicks (latest first). Each dropped kick is named in the report.
+    GuidedBassReport rep;
+    rep.budget = controls.maxNotes;
+    if (controls.maxNotes > 0 && out.size() > static_cast<std::size_t>(controls.maxNotes)) {
+        std::size_t excess = out.size() - static_cast<std::size_t>(controls.maxNotes);
+        std::vector<bool> drop(out.size(), false);
+        auto accentAt = [&](Tick t) { auto it = at.find(t); return it != at.end() && it->second->accent; };
+        for (int pass = 0; pass < 3 && excess > 0; ++pass)
+            for (std::size_t k = out.size(); k-- > 0 && excess > 0;) {
+                if (drop[k]) continue;
+                const bool take = pass == 0 ? !sharedFlag[k] : pass == 1 ? (sharedFlag[k] && !accentAt(out[k].start)) : sharedFlag[k];
+                if (!take) continue;
+                drop[k] = true;
+                --excess;
+            }
+        V kept;
+        std::vector<bool> keptShared;
+        for (std::size_t k = 0; k < out.size(); ++k) {
+            if (!drop[k]) {
+                kept.push_back(out[k]);
+                keptShared.push_back(sharedFlag[k]);
+            } else if (sharedFlag[k]) {
+                rep.droppedKicks.push_back({out[k].start, accentAt(out[k].start)});
+            } else {
+                ++rep.droppedComplementary;
+            }
+        }
+        out = std::move(kept);
+        sharedFlag = std::move(keptShared);
+    }
+    if (report) *report = rep;
     for (std::size_t i = 0; i < out.size(); ++i) {
         const Tick next = i + 1 < out.size() ? out[i + 1].start : t1;
         const Tick beat = in.ctx.timeMap.ticksPerBeat(in.ctx.timeMap.tickToBar(out[i].start).bar);
@@ -247,8 +281,10 @@ Result<std::vector<Note>> additiveDrumPattern(const AdditiveDrumSpec& spec, cons
     for (int b = spec.startBar; b < spec.startBar + spec.bars; ++b) bars.push_back(b);
     auto starts = additiveStarts(spec.groups, spec.unit, tm, bars);
     if (!starts) return R::fail(starts.error().code, starts.error().message);
+    const int k = spec.hatsPerUnit;
+    if (k < 1 || k > 4 || spec.unit % k != 0) return R::fail("rhythm.bad_hats", "hats per unit must be 1..4 and divide the unit");
     const auto& gs = starts.value();
-    const Tick dur = std::min<Tick>(60, spec.unit);
+    const Tick dur = std::min<Tick>(60, spec.unit / k);
     std::vector<Note> out;
     for (int b : bars) {
         const Tick t0 = tm.barToTick(b);
@@ -258,6 +294,7 @@ Result<std::vector<Note>> additiveDrumPattern(const AdditiveDrumSpec& spec, cons
             if (group) out.push_back(Note{0, t0 + o, dur, gm::Kick, o == 0 ? 110 : 96});
             if (o == gs.back()) out.push_back(Note{0, t0 + o, dur, gm::Snare, 100});
             out.push_back(Note{0, t0 + o, dur, gm::ClosedHat, group ? 84 : 66});
+            for (int j = 1; j < k; ++j) out.push_back(Note{0, t0 + o + j * (spec.unit / k), dur, gm::ClosedHat, 58});
         }
     }
     std::stable_sort(out.begin(), out.end(), [](const Note& a, const Note& b) { return a.start != b.start ? a.start < b.start : a.pitch < b.pitch; });
@@ -283,6 +320,294 @@ Result<std::vector<Note>> applyAdditiveAccents(const std::vector<Note>& notes, c
         if (std::find(gs.begin(), gs.end(), in) != gs.end()) n.velocity = std::clamp(n.velocity + accent, 1, 127);
     }
     return out;
+}
+
+namespace {
+bool isKickPitch(int p) { return p == 35 || p == 36; }
+bool isSnarePitch(int p) { return p == 38 || p == 40; }
+bool isHatPitch(int p) { return p == 42 || p == 44 || p == 46; }
+}  // namespace
+
+Result<AdditiveHitCount> countAdditiveHits(const std::vector<Note>& notes, const std::vector<int>& groups, Tick unit, const TimeMap& tm) {
+    using R = Result<AdditiveHitCount>;
+    std::vector<int> bars;
+    for (const auto& n : notes) {
+        if (n.start < 0) return R::fail("rhythm.bad_tick", "a note starts before tick 0");
+        const int b = tm.tickToBar(n.start).bar;
+        if (std::find(bars.begin(), bars.end(), b) == bars.end()) bars.push_back(b);
+    }
+    std::sort(bars.begin(), bars.end());
+    auto starts = additiveStarts(groups, unit, tm, bars);
+    if (!starts) return R::fail(starts.error().code, starts.error().message);
+    const auto& gs = starts.value();
+    AdditiveHitCount c;
+    for (const auto& n : notes) {
+        const bool onGroup = std::find(gs.begin(), gs.end(), tm.tickToBar(n.start).tickInBar) != gs.end();
+        if (isKickPitch(n.pitch)) { ++c.kicks; c.kickAccents += onGroup ? 1 : 0; }
+        else if (isSnarePitch(n.pitch)) ++c.snares;
+        else if (isHatPitch(n.pitch)) { ++c.hats; c.hatAccents += onGroup ? 1 : 0; }
+    }
+    return c;
+}
+
+Result<std::vector<Note>> rewriteAdditiveHats(const std::vector<Note>& drums, const AdditiveDrumSpec& spec, const TimeMap& tm,
+                                              AdditiveHatRewrite* report) {
+    auto pat = additiveDrumPattern(spec, tm);
+    if (!pat) return pat;
+    const Tick a = tm.barToTick(spec.startBar), z = tm.barToTick(spec.startBar + spec.bars);
+    AdditiveHatRewrite rep;
+    std::vector<Note> out;
+    std::vector<Tick> lockedAt;
+    for (const auto& n : drums) {
+        const bool inSpanHat = isHatPitch(n.pitch) && n.start >= a && n.start < z;
+        if (inSpanHat && n.locked) {
+            ++rep.keptLocked;
+            lockedAt.push_back(n.start);
+        }
+        if (inSpanHat && !n.locked) {
+            ++rep.replaced;
+            rep.openReplaced += n.pitch == 46 ? 1 : 0;
+            rep.pedalReplaced += n.pitch == 44 ? 1 : 0;
+            continue;
+        }
+        out.push_back(n);
+    }
+    for (const auto& n : pat.value())
+        if (isHatPitch(n.pitch) && std::find(lockedAt.begin(), lockedAt.end(), n.start) == lockedAt.end()) {
+            out.push_back(n);
+            ++rep.added;
+        }
+    if (report) *report = rep;
+    std::stable_sort(out.begin(), out.end(), [](const Note& x, const Note& y) { return x.start != y.start ? x.start < y.start : x.pitch < y.pitch; });
+    return out;
+}
+
+Result<AdditiveGroupingComparison> compareAdditiveGroupings(const AdditiveDrumSpec& base, const std::vector<int>& groupsA,
+                                                            const std::vector<int>& groupsB, const TimeMap& tm,
+                                                            const std::vector<std::pair<std::string, std::vector<Note>>>& parts) {
+    using R = Result<AdditiveGroupingComparison>;
+    AdditiveGroupingComparison cmp;
+    cmp.groupsA = groupsA;
+    cmp.groupsB = groupsB;
+    auto side = [&](const std::vector<int>& groups, std::vector<AdditiveRolePlaces>& roles, AdditiveHitCount& count) -> Status {
+        AdditiveDrumSpec spec = base;
+        spec.groups = groups;
+        auto pat = additiveDrumPattern(spec, tm);
+        if (!pat) return Status::fail(pat.error().code, pat.error().message);
+        auto starts = additiveMeter(groups, spec.unit);
+        if (!starts) return Status::fail(starts.error().code, starts.error().message);
+        const std::vector<Tick>& gs = starts.value();
+        auto cnt = countAdditiveHits(pat.value(), groups, spec.unit, tm);
+        if (!cnt) return Status::fail(cnt.error().code, cnt.error().message);
+        count = cnt.value();
+        auto uniq = [](std::vector<Tick> v) {
+            std::sort(v.begin(), v.end());
+            v.erase(std::unique(v.begin(), v.end()), v.end());
+            return v;
+        };
+        auto place = [&](const std::string& role, std::vector<Tick> stated, std::vector<Tick> placed) {
+            AdditiveRolePlaces r;
+            r.role = role;
+            r.stated = uniq(std::move(stated));
+            r.placed = uniq(std::move(placed));
+            r.atStatedPlaces = r.placed == r.stated;
+            roles.push_back(std::move(r));
+        };
+        std::vector<Tick> kicks, snares, loudHats;
+        for (const auto& n : pat.value()) {
+            const Tick in = tm.tickToBar(n.start).tickInBar;
+            if (isKickPitch(n.pitch)) kicks.push_back(in);
+            if (isSnarePitch(n.pitch)) snares.push_back(in);
+            if (isHatPitch(n.pitch) && n.velocity >= 84) loudHats.push_back(in);
+        }
+        place("kick", gs, kicks);
+        place("snare", {gs.back()}, snares);
+        place("hats", gs, loudHats);
+        for (const auto& [name, notes] : parts) {
+            auto acc = applyAdditiveAccents(notes, groups, spec.unit, tm);
+            if (!acc) return Status::fail(acc.error().code, acc.error().message);
+            std::vector<Tick> raised, statedHere;
+            for (std::size_t i = 0; i < notes.size(); ++i) {
+                const Tick in = tm.tickToBar(notes[i].start).tickInBar;
+                if (acc.value()[i].velocity > notes[i].velocity) raised.push_back(in);
+                if (std::find(gs.begin(), gs.end(), in) != gs.end() && notes[i].velocity < 127) statedHere.push_back(in);
+            }
+            place(name, statedHere, raised);  // a part is stated only where it has a note on a group start
+        }
+        return okStatus();
+    };
+    if (auto st = side(groupsA, cmp.a, cmp.countA); !st) return R::fail(st.error().code, st.error().message);
+    if (auto st = side(groupsB, cmp.b, cmp.countB); !st) return R::fail(st.error().code, st.error().message);
+    for (std::size_t i = 0; i < cmp.a.size() && i < cmp.b.size(); ++i)
+        if (cmp.a[i].placed != cmp.b[i].placed) cmp.differ.push_back(cmp.a[i].role);
+    return cmp;
+}
+
+// ---------------- MG-3496 ----------------
+namespace {
+// The start of a note half a beat after a beat start, swung to beat start + round(beat x ratio); -1 when the note is
+// not such an off-beat eighth (odd or empty beat included).
+Tick swungStart(const TimeMap& tm, Tick start, double ratio) {
+    const auto pos = tm.tickToBar(start);
+    const Tick beat = tm.ticksPerBeat(pos.bar);
+    if (beat <= 0 || beat % 2 != 0 || pos.tickInBar % beat != beat / 2) return -1;
+    return start - beat / 2 + static_cast<Tick>(std::llround(static_cast<double>(beat) * ratio));
+}
+void moveKeepingEnd(Note& n, Tick to) {
+    const Tick end = n.start + n.duration;
+    n.start = to;
+    if (end > to) n.duration = end - to;
+}
+}  // namespace
+
+Result<std::vector<Note>> applyBeatFeel(const std::vector<Note>& notes, const TimeMap& tm, const BeatFeelSpec& spec, BeatFeelReport* report) {
+    using R = Result<V>;
+    if (!std::isfinite(spec.delayMs) || spec.delayMs < 0.0 || spec.delayMs > 60.0) return R::fail("rhythm.delay_ms", "the beat delay must lie in 0..60 ms");
+    for (int b : spec.delayBeats)
+        if (b < 1) return R::fail("rhythm.bad_beat", "a delayed beat is counted from 1 (the downbeat)");
+    if (!std::isfinite(spec.swingRatio) || spec.swingRatio < 0.5 || spec.swingRatio > 0.75)
+        return R::fail("rhythm.swing_ratio", "the swing ratio must lie in 0.5..0.75");
+    BeatFeelReport rep;
+    V out = notes;
+    for (auto& n : out) {
+        if (n.start < 0) return R::fail("rhythm.bad_tick", "a note starts before tick 0");
+        const auto pos = tm.tickToBar(n.start);
+        const Tick beat = tm.ticksPerBeat(pos.bar);
+        const bool onBeatStart = beat > 0 && pos.tickInBar % beat == 0;
+        const int beatNo = onBeatStart ? static_cast<int>(pos.tickInBar / beat) + 1 : 0;
+        const bool delay = onBeatStart && spec.delayMs > 0.0 &&
+                           std::find(spec.delayBeats.begin(), spec.delayBeats.end(), beatNo) != spec.delayBeats.end();
+        const Tick swung = !onBeatStart && spec.swingRatio > 0.5 ? swungStart(tm, n.start, spec.swingRatio) : -1;
+        if ((delay || swung >= 0) && n.locked) {
+            ++rep.lockedKept;
+            ++rep.unchanged;
+            continue;
+        }
+        if (delay) {
+            const Tick to = tm.secondsToTick(tm.tickToSeconds(n.start) + spec.delayMs / 1000.0);
+            if (to - n.start >= beat / 2 && beat > 1)
+                return R::fail("rhythm.delay_too_long", "a delay of " + std::to_string(spec.delayMs) + " ms reaches the next half beat at this tempo");
+            rep.delayedFrom.push_back(n.start);
+            moveKeepingEnd(n, to);
+            ++rep.delayed;
+        } else if (swung >= 0) {
+            moveKeepingEnd(n, swung);
+            ++rep.swung;
+        } else {
+            ++rep.unchanged;
+        }
+    }
+    if (report) *report = rep;
+    return out;
+}
+
+Result<std::vector<Note>> mergeScoped(const std::vector<Note>& part, const std::vector<Note>& incoming, Tick spanStart, Tick spanEnd, int low,
+                                      int high, ScopedMergeReport* report) {
+    using R = Result<V>;
+    if (spanStart < 0 || spanEnd <= spanStart) return R::fail("rhythm_guide.bad_span", "the merge span must satisfy 0 <= start < end");
+    if (low < 0 || high > 127 || high - low < 11) return R::fail("rhythm_guide.bad_range", "the range must lie in 0..127 and span at least 11 semitones");
+    ScopedMergeReport rep;
+    V out;
+    std::vector<Tick> lockedAt;
+    for (const auto& n : part) {
+        const bool in = n.start >= spanStart && n.start < spanEnd;
+        if (in && !n.locked) {
+            ++rep.removed;
+            continue;
+        }
+        if (in) {
+            ++rep.lockedKept;
+            lockedAt.push_back(n.start);
+        }
+        out.push_back(n);
+    }
+    for (Note n : incoming) {
+        if (n.start < spanStart || n.start >= spanEnd) continue;
+        if (std::find(lockedAt.begin(), lockedAt.end(), n.start) != lockedAt.end()) {
+            ++rep.skippedOnLocked;
+            continue;
+        }
+        const int was = n.pitch;
+        while (n.pitch < low) n.pitch += 12;
+        while (n.pitch > high) n.pitch -= 12;
+        if (n.pitch != was) ++rep.folded;
+        n.locked = false;
+        out.push_back(n);
+        ++rep.inserted;
+    }
+    std::stable_sort(out.begin(), out.end(), [](const Note& a, const Note& b) { return a.start < b.start; });
+    if (report) *report = rep;
+    return out;
+}
+
+Result<std::vector<Note>> swingRegions(const std::vector<Note>& notes, const TimeMap& tm, const std::vector<SwingRegion>& regions,
+                                       std::vector<SwingRegionResult>* results) {
+    using R = Result<V>;
+    for (const auto& n : notes)
+        if (n.start < 0) return R::fail("rhythm.bad_tick", "a note starts before tick 0");
+    V out = notes;
+    std::vector<SwingRegionResult> res;
+    for (std::size_t i = 0; i < regions.size(); ++i) {
+        SwingRegionResult r;
+        r.region = regions[i];
+        const auto& g = regions[i];
+        if (!std::isfinite(g.ratio) || g.ratio < 0.5 || g.ratio > 0.75) r.reason = "bad ratio";
+        else if (g.start < 0 || g.end <= g.start) r.reason = "empty span";
+        for (std::size_t j = 0; j < i && r.reason.empty(); ++j)
+            if (res[j].done && regions[j].start < g.end && g.start < regions[j].end) r.reason = "overlaps region " + std::to_string(j + 1);
+        if (r.reason.empty()) {
+            for (std::size_t k = 0; k < out.size(); ++k) {
+                const Tick s0 = notes[k].start;  // regions read the original starts
+                if (s0 < g.start || s0 >= g.end || out[k].locked || out[k].start != s0) continue;
+                const Tick to = swungStart(tm, s0, g.ratio);
+                if (to < 0 || to == s0) continue;
+                moveKeepingEnd(out[k], to);
+                ++r.moved;
+            }
+            if (r.moved > 0) r.done = true;
+            else r.reason = "nothing to swing";
+        }
+        res.push_back(r);
+    }
+    if (results) *results = res;
+    return out;
+}
+
+Result<BassLagReport> measureBassLag(const std::vector<Note>& bass, const std::vector<Note>& drums, const TimeMap& tm, Tick window) {
+    using R = Result<BassLagReport>;
+    if (window < 0) return R::fail("rhythm_guide.bad_window", "the match window must be 0 (a quarter beat) or more");
+    std::vector<Tick> kicks;
+    for (const auto& n : drums)
+        if (n.pitch == 35 || n.pitch == 36) kicks.push_back(n.start);
+    std::sort(kicks.begin(), kicks.end());
+    BassLagReport rep;
+    rep.bassNotes = static_cast<int>(bass.size());
+    std::vector<Tick> offsets;
+    Tick firstKick = -1;
+    for (const auto& n : bass) {
+        if (n.start < 0) return R::fail("rhythm.bad_tick", "a note starts before tick 0");
+        auto it = std::upper_bound(kicks.begin(), kicks.end(), n.start);
+        if (it == kicks.begin()) continue;
+        const Tick k = *(it - 1);
+        const Tick w = window > 0 ? window : std::max<Tick>(1, tm.ticksPerBeat(tm.tickToBar(n.start).bar) / 4);
+        if (n.start - k > w) continue;
+        offsets.push_back(n.start - k);
+        if (firstKick < 0) firstKick = k;
+    }
+    rep.matched = static_cast<int>(offsets.size());
+    if (offsets.empty()) return rep;
+    std::vector<Tick> sorted = offsets;
+    std::sort(sorted.begin(), sorted.end());
+    rep.minOffset = sorted.front();
+    rep.maxOffset = sorted.back();
+    const Tick median = sorted[sorted.size() / 2];
+    const bool tight = std::all_of(sorted.begin(), sorted.end(), [&](Tick o) { return o >= median - 1 && o <= median + 1; });
+    if (rep.matched >= 2 && 2 * rep.matched >= rep.bassNotes && tight && median > 0) {
+        rep.constant = true;
+        rep.lagTicks = median;
+        rep.lagMs = (tm.tickToSeconds(firstKick + median) - tm.tickToSeconds(firstKick)) * 1000.0;
+    }
+    return rep;
 }
 
 }  // namespace mg::gen

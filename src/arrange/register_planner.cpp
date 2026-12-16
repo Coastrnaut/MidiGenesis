@@ -8,6 +8,7 @@
 #include <map>
 #include <tuple>
 
+#include "midigenesis/theory/low_tuning.h"
 #include "midigenesis/theory/theory.h"
 
 namespace mg::arrange {
@@ -92,9 +93,9 @@ int medianPitch(const Track& t, int shift) {
     return p[p.size() / 2] + shift;
 }
 
-bool shiftFits(const Track& t, int shift) {
+bool shiftFits(const Composition& song, const Track& t, int shift) {
     if (shift == 0) return true;
-    const auto& prof = *theory::instrumentForTrack(t.role, t.program).profile;
+    const auto& prof = *theory::instrumentInSong(song, t.role, t.program).profile;
     for (const auto& n : t.notes) {
         const int p = n.pitch + shift;
         if (p < std::max(0, prof.low) || p > std::min(127, prof.high)) return false;
@@ -113,7 +114,6 @@ bool bassLowest(const std::vector<const Track*>& ts, const std::vector<int>& shi
     return true;
 }
 
-std::string pitchName(int midi) { return theory::midiPitchName(midi); }
 
 CollisionStats statsFor(std::size_t pitchedNotes, const Masks& mk, const std::vector<int>& shift, const std::vector<std::size_t>& index) {
     CollisionStats s;
@@ -133,8 +133,6 @@ CollisionStats statsFor(std::size_t pitchedNotes, const Masks& mk, const std::ve
 }
 
 }  // namespace
-
-std::string bandText(const RegisterBand& b) { return b.valid() ? pitchName(b.low) + ".." + pitchName(b.high) : std::string(); }
 
 const std::vector<RegisterLane>& registerLanes() {
     static const std::vector<RegisterLane> lanes{{"low", {28, 45}}, {"mid", {43, 67}}, {"melody", {60, 84}}, {"high", {79, 93}}};
@@ -157,21 +155,6 @@ const RegisterLane& laneForRole(TrackRole role) {
         default: return lane("mid");
     }
 }
-
-RegisterBand roleWindow(TrackRole role) {
-    switch (role) {
-        case TrackRole::Bass: return {28, 52};
-        case TrackRole::Lead:
-        case TrackRole::Winds:
-        case TrackRole::Brass: return {55, 81};
-        case TrackRole::Pad:
-        case TrackRole::Strings: return {45, 91};
-        case TrackRole::Arpeggio: return {52, 91};
-        default: return {45, 79};
-    }
-}
-
-bool isPitchedTrack(const Track& t) { return t.role != TrackRole::Drums && t.role != TrackRole::Percussion; }
 
 CollisionStats registerCollisions(const Composition& c) {
     std::vector<const Track*> ts;
@@ -254,7 +237,7 @@ ScoreRegisterPlan planScoreRegisters(const Composition& c, const ScorePlanOption
             const int keep = shift[k];
             int chosen = keep;
             for (int s : kShifts) {
-                if (s == keep || !shiftFits(*ts[k], s)) continue;
+                if (s == keep || !shiftFits(c, *ts[k], s)) continue;
                 if (s != 0) {
                     const RegisterBand w = roleWindow(ts[k]->role);
                     const int m = medianPitch(*ts[k], s);

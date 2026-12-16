@@ -1,4 +1,7 @@
 #include "studio_shell.h"
+#include "ai_verb_panel.h"
+#include "brief_editor.h"
+#include "candidate_flow_panel.h"
 #include "ai_connection.h"
 #include "consentdialog.h"
 #include "ai_connection_flow.h"
@@ -13,6 +16,7 @@
 #include "panels_tab.h"
 #include "review_hub.h"
 #include "review_hub_wiring.h"
+#include "roll_resize_bar.h"
 #include "level_presenter.h"
 #include "settings_window.h"
 #include "midigenesis/shell/review_hub.h"
@@ -73,12 +77,15 @@
 #include <QSplitter>
 #include <QStackedWidget>
 #include <QStatusBar>
+#include <QStyle>
 #include <QTabBar>
 #include <QTabWidget>
 #include <QVBoxLayout>
 
 #include <QDockWidget>
 #include <QEvent>
+#include <QResizeEvent>
+#include <QShowEvent>
 #include <QScrollArea>
 #include <QTimer>
 #include <QToolButton>
@@ -172,6 +179,77 @@ QDockWidget* shellDock(QMainWindow* w, QWidget* content, const QString& title, c
 CommandSource triggerSource() {
     return qobject_cast<QMenu*>(QApplication::activePopupWidget()) ? CommandSource::Menu : CommandSource::Shortcut;
 }
+// The editor tabs are at least as tall as the tools in their corner need (MG-2495 FR-004: the tools stand in the tab row).
+// The style puts a corner widget just above the pane, whose frame overlaps the tab row, so the row grows by that overlap too.
+// The row grows with the text size instead of the tools being cut to the row (MG-534 clip scan: at 150 % the tools need
+// 25 px and a row-high cap left them 22 px).
+class CornerFitTabBar final : public QTabBar {
+public:
+    using QTabBar::QTabBar;
+    QSize tabSizeHint(int index) const override {
+        QSize s = QTabBar::tabSizeHint(index);
+        auto* tabs = qobject_cast<QTabWidget*>(parentWidget());
+        if (QWidget* corner = tabs ? tabs->cornerWidget(Qt::TopRightCorner) : nullptr) {
+            const int overlap = style()->pixelMetric(QStyle::PM_TabBarBaseOverlap, nullptr, tabs);
+            s.setHeight(std::max(s.height(), corner->sizeHint().height() + overlap));
+        }
+        return s;
+    }
+    void setAtLeast(int h) {
+        if (h <= atLeast_) return;
+        atLeast_ = h;
+        updateGeometry();
+    }
+    QSize sizeHint() const override {
+        QSize s = QTabBar::sizeHint();
+        s.setHeight(std::max(s.height(), atLeast_));
+        return s;
+    }
+    QSize minimumSizeHint() const override {
+        QSize s = QTabBar::minimumSizeHint();
+        s.setHeight(std::max(s.height(), atLeast_));
+        return s;
+    }
+
+private:
+    int atLeast_ = 0;
+};
+
+class EditTabs final : public QTabWidget {
+public:
+    explicit EditTabs(QWidget* parent) : QTabWidget(parent), bar_(new CornerFitTabBar(this)) {
+        bar_->setObjectName(QStringLiteral("editViewsTabBar"));
+        bar_->setDrawBase(false);  // as QTabWidget sets up its own tab bar
+        setTabBar(bar_);
+    }
+
+protected:
+    bool event(QEvent* e) override {
+        const bool done = QTabWidget::event(e);
+        if (e->type() == QEvent::LayoutRequest) fitCorner();
+        return done;
+    }
+    void resizeEvent(QResizeEvent* e) override {
+        QTabWidget::resizeEvent(e);
+        fitCorner();
+    }
+    void showEvent(QShowEvent* e) override {
+        QTabWidget::showEvent(e);
+        fitCorner();
+    }
+
+private:
+    // The macOS style can position the corner above the tab row after a layout.
+    void fitCorner() {
+        QWidget* corner = cornerWidget(Qt::TopRightCorner);
+        if (!corner || !corner->isVisible()) return;
+        const int missing = corner->minimumSizeHint().height() - corner->height();
+        if (missing > 0) bar_->setAtLeast(bar_->height() + missing);
+        if (corner->y() < 0) corner->move(corner->x(), 0);
+    }
+
+    CornerFitTabBar* bar_;
+};
 }  // namespace
 
 StudioShell::StudioShell(MainWindow* window) : QObject(window), w_(window) {
@@ -242,8 +320,10 @@ StudioShell::StudioShell(MainWindow* window) : QObject(window), w_(window) {
     connect(w_->document(), &StudioDocument::projectOpened, this, [this] {
         recordRecentSong();  // MG-586: the start screen's recent songs
         viewReady_ = false;
+        showAllTracks();  // the project's own saved view follows
         if (restored_) (void)restoreViewSession();  // later opens; the first one runs after restoreState()
     });
+    connect(w_->document(), &StudioDocument::songLoaded, this, &StudioShell::showAllTracks);
     if (roll_) connect(roll_, &LayeredRollWidget::viewportChanged, this, [this] { scheduleViewSave(); });
     if (auto* insp = w_->findChild<QDockWidget*>(QStringLiteral("dockInspector")))
         connect(insp, &QDockWidget::visibilityChanged, this, [this] { scheduleViewSave(); });
@@ -299,6 +379,7 @@ StudioShell::~StudioShell() {
         tl->setLayerModel(nullptr);
     }
     if (keys_) keys_->setAuditionOutput(nullptr);
+    if (roll_) roll_->setAuditionOutput(nullptr);
     if (inspector_) inspector_->detachSelection();  // MG-398: the dock may outlive the shell's shared selection
     if (velocity_) velocity_->setAuditionOutput(nullptr);
     rollEditor_.reset();
@@ -400,7 +481,7 @@ QWidget* StudioShell::buildEditPage(QWidget* legacyEditors) {
     page->setObjectName(QStringLiteral("editPage"));
     auto* lay = new QVBoxLayout(page);
     lay->setContentsMargins(0, 0, 0, 0);
-    editViews_ = new QTabWidget(page);
+    editViews_ = new EditTabs(page);
     editViews_->setObjectName(QStringLiteral("editViews"));
     editViews_->setAccessibleName(tr("Editors"));
     // Layered roll (MG-407..MG-425) with its piano keyboard; one view over the document, edits as one undo step each.
@@ -434,6 +515,7 @@ QWidget* StudioShell::buildEditPage(QWidget* legacyEditors) {
     keys_->attachRoll(roll_);
     audition_ = std::make_unique<TransportAuditionOutput>(w_->keyAuditioner());
     keys_->setAuditionOutput(audition_.get());
+    roll_->setAuditionOutput(audition_.get());  // MG-1560: heard only when switched on
     rollRow->addWidget(keys_);
     rollRow->addWidget(roll_, 1);
     editSplitter_->addWidget(rollHost);
@@ -468,11 +550,24 @@ QWidget* StudioShell::buildEditPage(QWidget* legacyEditors) {
         if (rollEditor_) (void)rollEditor_->setActiveTrack(id);
         (void)selection_.selectTrack(id);  // MG-1076 FR-006: the activated track is the one the inspector edits
     });
+    // MG-2495: resize with clicks only. In the tab row, so the roll keeps its height; only for the layered roll. Set before
+    // the tabs are added, so the tab bar sizes its tabs to it (EditTabBar).
+    auto* resizeBar = new RollResizeBar(roll_, editViews_);
+    editViews_->setCornerWidget(resizeBar, Qt::TopRightCorner);
+    resizeBar->setVisible(false);
+    connect(editViews_, &QTabWidget::currentChanged, resizeBar, [this, resizeBar, layered] {
+        resizeBar->setVisible(editViews_->currentWidget() == layered);
+    });
     editViews_->addTab(layered, tr("Layered roll"));
     if (legacyEditors) {
         legacyEditors->setParent(editViews_);
         editViews_->addTab(legacyEditors, tr("Single-track roll"));
     }
+    resizeBar->setVisible(editViews_->currentWidget() == layered);
+    // MG-2161 FR-008: a refusal of the roll (a lock, a changed active track) is also readable without a screen reader.
+    connect(roll_, &LayeredRollWidget::editRefused, this, [this](const QString&, const QString& message) {
+        if (w_->statusBar()) w_->statusBar()->showMessage(message);
+    });
     lay->addWidget(editViews_);
     return page;
 }
@@ -954,6 +1049,11 @@ void StudioShell::consolidateDocks() {
         // MG-587..MG-590), adopts through the composer services' session service and reviews
         // the plan editor's form. A stored proposal is shown in the plan card and opened in the plan editor.
         flow->setBriefSource([brief] { return brief->brief(); });
+        flow->setLayersControl([brief](int layers) { brief->setLayers(layers); },
+                               [w = w_](int layers) {
+                                   const StudioAiConnection* c = findStudioAiConnection(w);
+                                   return c ? c->planLimitsText(layers) : QString();
+                               });
         flow->setProviderSource([w = w_]() -> AiSongFlow::Connection {
             // Round 4 integration: the studio's connection (the configured Claude or local profile through the MG-482
             // chain with consent, budget and audit, gated by the MG-585 online offer), not the composer session default.
@@ -1001,6 +1101,63 @@ void StudioShell::consolidateDocks() {
                "approvals", tr("Approvals"));
         addTab(host(tr("proposal details"), [](ComposerServices& s, QWidget* p) -> QWidget* { return new ProposalDetailPanel(s.song, p); }),
                "proposal", tr("Proposal"));
+        // MG-3589/MG-3590: the AI verbs over the song's chart and the kept candidates they and other tools leave; every
+        // write is the person's Apply. The backend is the one chosen in the AI settings (none: nothing can be sent).
+        auto* verbsHost = host(tr("the AI verbs"),
+                    [this](ComposerServices& s, QWidget* p) -> QWidget* {
+                        // A scroll area keeps the dock's minimum width small at large text sizes (the edit views keep
+                        // their room, test_access_task_paths layoutCells).
+                        auto* scroll = new QScrollArea(p);
+                        scroll->setWidgetResizable(true);
+                        scroll->setFrameShape(QFrame::NoFrame);
+                        auto* verbs = new AiVerbPanel(s.song, "main", scroll);
+                        connect(verbs, &AiVerbPanel::songChanged, this, [this] { followStoredSong(); });
+                        connect(verbs, &AiVerbPanel::createApplied, this, [this] { followStoredSong(); });
+                        connect(verbs, &AiVerbPanel::barRequested, this, [this](int bar) { (void)w_->goToBar(bar); });
+                        scroll->setWidget(verbs);
+                        return scroll;
+                    });
+        addTab(verbsHost, "ai_verbs", tr("AI verbs"));
+        // MG-3589 T010: with Claude Code as the chosen AI, Create on the simple page goes to the AI verbs panel (Create
+        // verb, the typed description as the sentence, prepared for its preview); the local path is unchanged.
+        if (composePage_) {
+            composePage_->setAiCreateHandler([composer, verbsHost](const QString& sentence) -> QString {
+                QWidget* host = verbsHost->ensurePanel();
+                auto* verbs = host ? host->findChild<AiVerbPanel*>() : nullptr;
+                if (!verbs) return tr("Open or start a song first: the AI verbs need a song workspace.");
+                if (auto* dock = qobject_cast<QDockWidget*>(composer->parentWidget() ? composer->parentWidget()->parentWidget() : nullptr)) dock->show();
+                composer->setCurrentWidget(verbsHost);
+                verbs->setVerb(ai::verbs::Verb::Create);
+                verbs->setSentence(sentence);
+                (void)verbs->prepare();
+                return QString();
+            });
+            // MG-3603 (proof E): Brief and Write show the brief editor in the AI verbs panel; Write prepares its preview
+            // (or, with no AI connected, the announced offline song). Nothing is sent from here.
+            composePage_->setProofEHandler([composer, verbsHost](const QString& sentence, bool write) -> QString {
+                QWidget* host = verbsHost->ensurePanel();
+                auto* verbs = host ? host->findChild<AiVerbPanel*>() : nullptr;
+                if (!verbs || !verbs->proofE()) return tr("Open or start a song first: the brief needs a song workspace.");
+                if (auto* dock = qobject_cast<QDockWidget*>(composer->parentWidget() ? composer->parentWidget()->parentWidget() : nullptr)) dock->show();
+                composer->setCurrentWidget(verbsHost);
+                auto* pe = verbs->proofE();
+                pe->setSentence(sentence);
+                if (!pe->editor()->hasBrief() || !write) (void)pe->localBrief();
+                if (write) (void)pe->write();
+                return QString();
+            });
+        }
+        addTab(host(tr("the kept candidates"),
+                    [this](ComposerServices& s, QWidget* p) -> QWidget* {
+                        auto* scroll = new QScrollArea(p);
+                        scroll->setWidgetResizable(true);
+                        scroll->setFrameShape(QFrame::NoFrame);
+                        auto* kept = new CandidateFlowPanel(s.song, "main", scroll);
+                        connect(kept, &CandidateFlowPanel::songChanged, this, [this] { followStoredSong(); });
+                        scroll->setWidget(kept);
+                        return scroll;
+                    }),
+               "kept_candidates", tr("Kept candidates"));
         addTab(host(tr("inline corrections"), [](ComposerServices& s, QWidget* p) -> QWidget* { return new InlineCorrectionPanel(s.song, p); }),
                "correction", tr("Correction"));
         addTab(host(tr("variant generation"),
@@ -1112,6 +1269,18 @@ void StudioShell::consolidateDocks() {
         w_->tabifyDockWidget(cd, compareDock);
         compareDock->hide();
         connect(cmp, &CompareDock::decisionsRequested, this, [this] { (void)w_->openCandidateDecisions(); });
+        // MG-1382: accepting side B writes through the person's branch; unsaved edits are stored first.
+        cmp->setPersonBridge([this]() -> ws::DocumentBridge* {
+            auto* doc = w_->document();
+            return doc && doc->attached() ? doc->bridge() : nullptr;
+        });
+        cmp->setBeforeWrite([this]() -> QString {
+            auto* doc = w_->document();
+            if (!doc || !doc->attached()) return {};
+            (void)doc->revisionToken();  // stores pending edits
+            return doc->displayToken() == doc->committedRevisionToken() ? QString() : tr("Your latest edits could not be saved yet; save them first.");
+        });
+        connect(cmp, &CompareDock::workspaceChanged, this, &StudioShell::followStoredSong);
     }
     w_->setPanelRedirect([this](const QString& name) { return redirectPanel(name); });
 }
@@ -1838,6 +2007,14 @@ void StudioShell::scheduleViewSave() {
     if (viewReady_ && !viewRestoring_ && viewSave_) viewSave_->start();
 }
 
+// MG-1562: another song is shown. Tracks are numbered anew in every song, so the layers start again: all tracks visible,
+// the first one active, no colours of the last song.
+void StudioShell::showAllTracks() {
+    auto fresh = roll::TrackLayerModel::fromSong(w_->document()->comp());
+    layers_ = fresh.ok() ? std::move(fresh).take() : roll::TrackLayerModel{};
+    if (trackManager_) trackManager_->refresh();  // passes the layers on to the piano roll and the timelines
+}
+
 QString StudioShell::legacyViewKey() const {
     const QString path = w_->document()->path();
     if (path.isEmpty()) return {};
@@ -1851,7 +2028,7 @@ shell::ViewSession StudioShell::captureViewSession() const {
     v.workspace = workspace();
     v.level = level();
     if (roll_) {
-        const roll::Viewport& vp = roll_->viewport();
+        const roll::Viewport vp = roll_->unfoldedViewport();  // MG-1503: the folded rows are not stored
         v.zoomNum = vp.zoom.num;
         v.zoomDen = vp.zoom.den;
         v.rowHeight = vp.rowHeight;
@@ -1886,13 +2063,13 @@ void StudioShell::applyViewSession(shell::ViewSession v) {
         rollEditor_->setLayers(layers);
     }
     if (roll_) {
-        roll::Viewport vp = roll_->viewport();
+        roll::Viewport vp = roll_->unfoldedViewport();
         vp.zoom = roll::Zoom{v.zoomNum, v.zoomDen};
         vp.rowHeight = v.rowHeight;
         vp.scrollX = v.scrollX;
         vp.scrollY = v.scrollY;
         vp.clampScroll();
-        if (vp.validate().ok()) roll_->setViewport(vp);
+        if (vp.validate().ok()) roll_->restoreUnfoldedViewport(vp);
     }
     if (auto* insp = w_->findChild<QDockWidget*>(QStringLiteral("dockInspector"))) {
         if (v.inspectorVisible) {

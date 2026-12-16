@@ -1,4 +1,4 @@
-// MG-738 (R6-072): studio CLI guide and experiment cookbook checks. Qt-free; offline (recipes use only offline runs,
+// MG-738: studio CLI guide and experiment cookbook checks. Qt-free; offline (recipes use only offline runs,
 // the mock provider and replay; 0 USD). Contract: specs/738-mg-738-studio-cli-guide-and-experiment-cookbook/contracts/docs-check.md.
 //   r6_cli_docs_check docs <root>                                          governance.r6_cli_docs
 //   r6_cli_docs_check cookbook <midigenesis_ws|none> <root> <work> <transcript>   docs.r6_cli_cookbook_runs
@@ -27,7 +27,10 @@ namespace st = mg::studio;
 namespace {
 
 constexpr const char* kGuide = "docs/cli/README.md";
-constexpr const char* kCookbook = "docs/lab/reference/cli/cookbook-experiments.md";
+constexpr const char* kCookbook = "docs/cli/README.md";
+// The experiment cookbook is folded into the CLI page under this heading, its headings one level lower (owner
+// decision 97, phase 2 wave 1); its recipes are read from that part only.
+constexpr const char* kCookbookPart = "## Reference: Studio CLI experiment cookbook";
 const std::vector<std::string> kFamilies = {"ablation", "calibration", "persistence", "edit-contracts", "provider-fault-grid", "album"};
 
 int g_defects = 0;
@@ -129,13 +132,28 @@ std::vector<std::string> splitArgs(const std::string& s) {
 
 // Fenced blocks with info `sh recipe=<family>` (command lines), `jsonl file=<name>` or `json file=<name>` (files of
 // the recipe that follows or precedes them in the same `### ` section).
-std::vector<Recipe> parseCookbook(const std::string& text) {
+// The cookbook part of the CLI page: from kCookbookPart to the next `## ` heading (empty lines before it, so line
+// numbers match the page).
+std::string cookbookPart(const std::string& page) {
+    const auto ls = lines(page);
+    std::string out;
+    bool in = false, fence = false;
+    for (const auto& l : ls) {
+        if (trim(l).rfind("```", 0) == 0) fence = !fence;
+        if (!fence && l == kCookbookPart) in = true;
+        else if (in && !fence && l.rfind("## ", 0) == 0) break;
+        out += (in ? l : std::string()) + "\n";
+    }
+    return out;
+}
+
+std::vector<Recipe> parseCookbook(const std::string& page) {
     std::vector<Recipe> out;
-    const auto ls = lines(text);
+    const auto ls = lines(cookbookPart(page));
     std::vector<std::pair<std::string, std::string>> pendingFiles;
     for (std::size_t i = 0; i < ls.size(); ++i) {
         const std::string l = trim(ls[i]);
-        if (l.rfind("### ", 0) == 0) pendingFiles.clear();
+        if (l.rfind("#### ", 0) == 0) pendingFiles.clear();  // a recipe section (### before the fold)
         if (l.rfind("```", 0) != 0 || l.size() == 3) continue;
         const std::string info = l.substr(3);
         std::vector<std::string> body;

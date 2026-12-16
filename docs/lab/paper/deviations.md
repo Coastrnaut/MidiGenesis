@@ -366,3 +366,16 @@ Every post hoc analysis is labelled exploratory, reads the saved run outputs, an
    - Research accepted zero spend because only the loopback interface was present in both attempts, and that is in saved files.
    - *Results of the leg.* 200 of 202 tests passed at the first attempt, 2 of 2 in the labelled rerun, 5 not run (E15, Windows only).
    - *Approval.* Research rulings §212 and §213 (research/paper, 63b1f593e); lead record, append-only.
+
+74. **2026-12-12, Linux reproduction, leg A-L3: entries E05 and E10 ran in a second attempt.** Label beside both outcomes: "stopped by our own check; second attempt".
+   - *What happened.* A helper check of ours compared a relative source folder as text and didn't resolve it. It stopped E05 and E10 after about 2 seconds each, although the folder was right. Neither attempt produced a result file, so nothing had been compared. Both stopped folders are kept (A-L3/E-05 and A-L3/E-10).
+   - *Second attempt.* Run once into the separate folder A-L3-a2, 18:40:51 to 18:42:31 EST, with the same commands, programs, inputs and time limits. Only the check was corrected (watch_root2.py, sha256 619f0e56d76a65c62459c7ac04c73cd683dae45bd1da72f0ec3e37ee400e6f2c), and it was shown to still stop a folder outside the allowed one. Research allowed this before the start, because no result existed that a rerun could replace.
+   - *Results.* E05 support in the record and on Linux; E10 null in both. Every value of result.json is equal except the labels `mode` and `of_record`. For E10, raw.json and all 288 songs are equal too.
+   - *Counts of the main group.* 28 of 30 entries ended in the first attempt, 2 in the second. The timing group (E06, E29, E41, E46, E49) is still open. No paid request, and the five spend files are unchanged.
+   - *Approval.* Research rulings §229 (allowed), §235 and §237 (accepted), research/paper 8518991d6; lead record, append-only.
+
+
+75. **2026-12-12, closing records: corrected spend total (item 66) and the wording "quiet machine" (item 65).** Found by a reader who did not write the records. No result, outcome or claim changes, and the text of items 65 and 66 stays as it was.
+   - *Spend.* Item 66 gives 933.622328 USD billed and 938.731478 USD in the run logs. The first count missed one log because its file name differs: the rerun of MG-642 of 2026-12-08 (0.590420 USD). The corrected totals are 934.212748 USD billed and 939.321898 USD in the run logs.
+   - *E15-r3.* Item 65 calls the machine of this run quiet. It was not: six paid lines were sending between 2026-12-09 21:44:23 and 2026-12-10 01:00:26 EST (M0, M1, R-1, R-2, R-3 and RP-031 stage 2; docs/lab/paper/experiments.md section 5.4 on research/paper). The cause of the failure stays the same: the bundle was too large without zip64.
+   - *Source.* Research rulings §241, research/paper 90724cd8c; lead record, append-only.

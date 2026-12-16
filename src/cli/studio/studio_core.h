@@ -1,5 +1,5 @@
 #pragma once
-// Studio command family `mg.studio.cli/1` (MG-662, R6-061). Contract: docs/cli/README.md (full original docs/lab/reference/cli/studio-cli.md) and
+// Studio command family `mg.studio.cli/1` (MG-662, R6-061). Contract: docs/cli/README.md (with its studio command line reference part) and
 // specs/662-mg-662-studio-cli-core-command-family-json-envelope-exi/contracts/studio-cli.md.
 //
 // One Qt-free command core shared by two hosts: midigenesis_ws (persistent SQLite store, injected by
@@ -114,6 +114,12 @@ struct LocalModelReply {
     std::string text;        // the reply exactly as received
     bool truncated = false;  // the reply stopped at the output limit
 };
+struct LocalModelOutcome {
+    Result<LocalModelReply> reply;
+    bool requestSent = false;   // any part of the request left this program, also when `reply` is an error (a redirect)
+    bool textRedacted = false;  // the privacy filter changed the system or user text before it was sent
+    std::string requestSha256;  // sha256 of the exact request body sent ("" when nothing was sent)
+};
 
 struct Host {
     std::string program;  // shown in usage text
@@ -131,11 +137,12 @@ struct Host {
     // code, studio.host.no_local_model). The command has already checked consent and that the endpoint names a loopback
     // host; the host must still refuse, before connecting, a name that resolves to any non-loopback address and any
     // redirect (studio.provider.not_loopback), send at most once and never retry or switch provider. Trailing.
-    std::function<Result<LocalModelReply>(const LocalModelCall&)> localModel;
+    std::function<LocalModelOutcome(const LocalModelCall&)> localModel;
     // MG-1282: test switches of `studio export` (no product host sets them). Trailing.
     struct ExportFaults {
         platform::SaveStep archiveReplace = platform::SaveStep::None;  // fail the archive's replace step here
-        bool manifestSave = false;                                     // fail the save of the export manifest
+        platform::SaveStep outputSave = platform::SaveStep::None;      // fail the save of an exported file
+        platform::SaveStep manifestSave = platform::SaveStep::None;    // fail the save of the export manifest
     };
     ExportFaults exportFaults;
 };
@@ -144,6 +151,11 @@ struct Host {
 std::string executableSha256();
 
 // ---------------- commands ----------------
+// MG-1282: for the export commands, which report a failed save in their own words.
+struct OutputSave {
+    platform::SaveStep failAt = platform::SaveStep::None;  // test switch: FolderFlush after the write, else instead of it
+    std::optional<Error> cause;                            // out: the save's own error, when the save itself failed
+};
 class Invocation;
 using Handler = std::function<Result<Json>(Invocation&)>;
 
@@ -230,6 +242,7 @@ Result<std::vector<analysis::ScreenSource>> loadScreenReferences(const std::stri
 void addBranchCommands(Registry& r);
 // MG-686 (R6-066): plan show|lint|diff|apply (src/cli/studio/studio_plan.cpp).
 void addPlanCommands(Registry& r);
+void addPartCommands(Registry& r);  // MG-3521, MG-1663: part add, part alternatives (studio_part.cpp)
 void addEditCommands(Registry& r);  // MG-689: edit apply, lock add/remove/list (studio_edit.cpp)
 void addReproduceCommand(Registry& r);  // MG-670: reproduce (studio_reproduce.cpp)
 // MG-720 (R6-011): lab arm|plant|detect|rank|critic-ablation|critique-loop|qd|retry (src/cli/studio/studio_lab.cpp).
@@ -241,6 +254,7 @@ void addSongCommands(Registry& r);      // MG-696: song create, song status (stu
 void addValidityCommands(Registry& r);  // MG-722: validity metamorphic|levels|matrix (studio_validity.cpp)
 void addAlbumArcCommand(Registry& r);   // MG-702: album arc (studio_album_arc.cpp)
 void addAlbumMotifMapCommand(Registry& r);  // MG-703: album motif-map (studio_album_motifs.cpp)
+void addAlbumLinksCommand(Registry& r);  // MG-1234: album links (studio_album_links.cpp)
 void addAlbumDuplicatesCommand(Registry& r);  // MG-746: album duplicates (studio_album_duplicates.cpp)
 void addAlbumSequenceCommand(Registry& r);  // MG-765: album sequence (studio_album_sequence.cpp)
 void addKeysCommands(Registry& r);  // MG-872: keys list|add|remove|caps (studio_keys.cpp)
@@ -263,11 +277,13 @@ Result<Json> cmdLevelsSummary(Invocation& inv);
 // MG-917..919 (Round 7 G3): smf dump|diff|write, mgl ablate, plan set, lab control|perturb (studio_music_inputs.cpp).
 void addMusicInputCommands(Registry& r);
 void addCorpusCommands(Registry& r);    // MG-913: corpus census|read|attributes|taxonomy|holdout-verify (studio_corpus.cpp)
+void addChartCommands(Registry& r);     // MG-3572..3574: chart parity|manifest|corpus (studio_chart.cpp)
 void addStatsCommands(Registry& r);     // MG-898..MG-902: stats describe|paired|proportion|association|adjust|bootstrap (studio_stats.cpp)
 void addStatsPowerCommand(Registry& r);      // MG-903: stats power (studio_stats_power.cpp), called by addStatsCommands
 void addStatsMultiverseCommand(Registry& r); // MG-904: stats multiverse (studio_stats_multiverse.cpp)
 void addListenCommands(Registry& r);         // MG-1140: listen packet|unblind (studio_listen.cpp)
 void addStatsValidateCommand(Registry& r);   // MG-905: stats validate (studio_stats_validate.cpp)
+void addProofDCommands(Registry& r);         // MG-3592: proof-d record (studio_proof_d.cpp)
 const char* editOpsSchemaText();     // MG-689: the op-file schema (docs/cli/schema/edit-ops.schema.json)
 const Registry& builtinRegistry();
 
@@ -316,7 +332,10 @@ public:
     // Writes an output file: refused inside the project directory (studio.output.inside_project, 7), when it exists
     // without params.overwrite (studio.output.exists, 7) or the parent folder is missing (studio.io.output, 3). In a
     // dry run every check runs and nothing is written. Returns {format, bytes, sha256, written} (never the path).
-    Result<Json> writeOutput(const std::string& path, const std::string& bytes, const std::string& format);
+    // When the file is in place but its folder was not flushed (Linux and macOS): success with a warning (MG-1282).
+    Result<Json> writeOutput(const std::string& path, const std::string& bytes, const std::string& format, OutputSave* save = nullptr);
+    // MG-1282: one warning per run that files are in place but their folder was not flushed.
+    void warnFolderNotFlushed(const std::string& reason);
 };
 
 // MG-1022 (Round 8 F07-4): a research input the caller must name (no docs default). `key` is the params key

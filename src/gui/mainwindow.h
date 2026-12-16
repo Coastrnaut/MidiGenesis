@@ -5,9 +5,13 @@
 #include <atomic>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <set>
 
+#include "midigenesis/composer/song_text.h"
 #include "midigenesis/export/package.h"
+#include "midigenesis/generators/scoped_write.h"
+#include "midigenesis/midi/song_open.h"
 #include "midigenesis/qt/consent.h"
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/extensions.h"
@@ -168,6 +172,8 @@ public:
     // a bar step keeps playing when the song was playing. Errors: transport.empty (nothing to play).
     void returnToStart();
     Status stepBar(int delta);
+    // MG-3589: a bar link of an AI answer moves the position to the start of `bar` (from 1); playing continues.
+    Status goToBar(int bar);
     void announcePosition();
     TransportStatusLabel* transportStatus() { return transportStatus_; }
 
@@ -209,11 +215,16 @@ public:
     // for automated runs; an empty answer is a cancelled choice.
     void setExportFolderProvider(std::function<QString()> f) { exportFolderProvider_ = std::move(f); }
     QString chooseExportFolder(const QString& caption);
-    // MG-1075: File > Import MIDI. Reads a standard MIDI file into the song as one undoable change (title from the file
-    // name). Asks first when an unsaved legacy song would be replaced (Save / Discard / Cancel). Refusals, in words with
-    // the file name only: import.cancelled (no file chosen or the question cancelled), import.not_midi, import.empty.
-    Status importMidiFile(const QString& path);
-    Status importMidiFileCommand();  // chooses the file (the provider or the dialog), then importMidiFile
+    // MG-1075: File > Import MIDI. Reads a standard MIDI file into the song as one undoable change (MG-1657: title from the
+    // name inside the file, else from the file name). Asks first when an unsaved legacy song would be replaced (Save /
+    // Discard / Cancel). Refusals, in words with the file name only: import.cancelled (no file chosen or the question
+    // cancelled), import.not_midi, import.empty, import.over_limit (with the actual value and the limit, MG-1601).
+    // A song text (.txt, MG-3545) is read by importSongText.
+    Status importMidiFile(const QString& path, midi::OpenOptions options = {});
+    bool setSongTuning(const std::string& id);  // MG-3549: drop_d | drop_c_sharp | drop_c | standard; one undo step
+    // MG-3545: opens a song text as one undoable change; lines that could not be read are listed in songTextReport.
+    Status importSongText(const QString& path);
+    Status importMidiFileCommand(midi::OpenOptions options = {});  // chooses the file (the provider or the dialog), then importMidiFile
     void setImportPathProvider(std::function<QString()> f) { importPathProvider_ = std::move(f); }
     // File > Save: attached song workspace = store pending edits now and report the committed version; unattached =
     // the document's file, or the path chosen in the save dialog. False when nothing was saved.
@@ -250,6 +261,16 @@ public:
     Status saveProjectAs(const QString& path);  // saves and adds/updates the library entry
     Status exportBundleTo(const QString& parentDir, const QString& name, const exporter::BundleOptions& bo = {});
     Status exportProductionMidiTo(const QString& parentDir, const QString& name);  // MG-295
+    // MG-3591: File > Export MIDI file... writes the song through the channel plan (export/export_planned.h): every lane gets
+    // a port and channel, compatible lanes share. `split` allows more than one port: then one file per used port is written
+    // as "<name>-port<N>.mid" beside `path`; without it a song that needs more ports is refused (export.channels.needs_ports)
+    // and nothing is written. `keepSourceRoutes` unset: on when a lane has a source route (an imported file). The report
+    // lines (ports, every lane's route, shares, files) are kept in lastExportPlanReport() and shown in the status bar.
+    Status exportPlannedMidiTo(const QString& path, bool split, std::optional<bool> keepSourceRoutes = std::nullopt);
+    const QStringList& lastExportPlanReport() const { return lastExportPlanReport_; }
+    // Test seam: replaces the save dialog of File > Export MIDI file... and skips its choices (defaults: no split, source
+    // routes on when the song has them); an empty answer is a cancelled choice.
+    void setMidiFilePathProvider(std::function<QString()> f) { midiFilePathProvider_ = std::move(f); }
     // MG-1077: export attempts made by this window (bundle, production MIDI incl. the Compose page, guided export);
     // each command counts once and a failure is never retried. The test hook makes the next export fail after writing
     // the named relative file (empty = off).
@@ -270,13 +291,21 @@ public:
     void setConsentPrompter(ConsentPrompter p) { consentPrompter_ = std::move(p); }
     qt::ConsentStore& consentStore() { return *consent_; }
     int composeWithProvider(const QString& prompt, std::uint64_t seed, const QString& title = QString());
+    // MG-3575: Ctrl+R makes a proposal on a copy for the exact selection; the song changes only on accept.
     Status regenerateSelection(std::uint64_t seed);
+    // MG-3575: the pending selection proposal (Ctrl+R or an extension). Accept writes it as one step through the song's
+    // approval path with the base it was made on (selection.stale when the song changed since; the proposal is then
+    // dropped); discard drops it. A new proposal replaces a pending one.
+    bool hasSelectionProposal() const { return selectionProposal_.has_value(); }
+    QString selectionProposalText() const;
+    Status acceptSelectionProposal();
+    void discardSelectionProposal();
     Status makeVariations(std::uint64_t seed);  // fills the variation browser; the document is not changed
 
     // Extensions (MG-120)
     ExtensionsDialog* extensionsDialog();
     qt::ExtensionHost& extensionHost() { return extHost_; }
-    Status generateFromExtension(const QString& id);  // into the selected track and bar range, one undo step
+    Status generateFromExtension(const QString& id);  // MG-3575: a proposal beside the selected track's notes, accepted as one step
 
     // MG-492: the open workspace's transcript port (writer-queue path); null while no workspace project is open.
     void setTranscriptPort(std::shared_ptr<mg::ws::TranscriptPort> port) { transcriptPort_ = std::move(port); }
@@ -297,6 +326,11 @@ protected:
     bool focusNextPrevChild(bool next) override;  // MG-528
 
 private:
+    // MG-3545, File > Open and File > Import MIDI. False when the person cancels; Save and Discard go on.
+    Status askAboutUnsavedSong(const QString& title);
+    static QString songTextLines(const std::vector<songtext::LineNote>& notes, int most);
+    void showSongTextReport(const QString& name, const QString& lines, int leftOut);
+
     void applyMemoryBudget();                 // MG-548
     void postMemoryNotice(const QString& text);
     QStringList memoryNotices_;
@@ -347,8 +381,10 @@ private:
     qt::MidiOutputService* midiOutput_ = nullptr;      // MG-523
     ExportAssistantDialog* exportAssistant_ = nullptr;  // MG-524
     int exportAttempts_ = 0;                              // MG-1077
+    QStringList lastExportPlanReport_;                    // MG-3591
+    std::function<QString()> midiFilePathProvider_;       // MG-3591
     std::string nextExportFail_;                          // MG-1077 test hook
-    void showExportFailure(const Error& e, const QString& parentDir, const QString& name);  // MG-1077
+    void showExportFailure(const Error& e, const QString& parentDir, const QString& name, bool putBack = false);  // MG-1077; putBack: MG-1041
     TransportStatusLabel* transportStatus_ = nullptr;   // MG-525
     Status loadSongPaused();                            // MG-525
     TakeReviewDialog* takeReview_ = nullptr;           // MG-522
@@ -386,6 +422,11 @@ private:
     std::function<QString()> importPathProvider_;  // MG-1075
     QString askSavePath();
     qt::ExtensionHost extHost_;
+    std::optional<edit::SelectionProposal> selectionProposal_;  // MG-3575
+    QString selectionProposalLabel_;
+    Status keepSelectionProposal(Result<edit::SelectionProposal> p, const QString& label);
+    void showSelectionProposalBar();
+    QPointer<QWidget> proposalBar_;
     ExtensionsDialog* extDialog_ = nullptr;
     std::unique_ptr<qt::ConsentStore> consent_;
     std::shared_ptr<qt::ProviderFactory> providerFactory_ = std::make_shared<qt::ProviderFactory>();  // MG-482

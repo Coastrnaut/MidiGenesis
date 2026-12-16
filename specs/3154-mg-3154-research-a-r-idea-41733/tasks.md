@@ -1,0 +1,50 @@
+# Tasks: Songs of earlier runs stay, and the song index says where each came from
+
+**Input**: design documents in this folder. **Tests**: the feature is a set of tests; written, not run in this build phase.
+
+## Phase 1: Setup
+
+None: the tests and their registrations exist.
+
+## Phase 2: Foundational
+
+None.
+
+## Phase 3: User Story 1 - A new run leaves earlier songs alone (P1)
+
+**Goal**: every file of the first run is the same after the second. **Independent test**: the second-run parts of the three tests.
+
+- [X] T001 [P] [US1] Compare all files of the first run before and after the second in `tests/qt/test_real_validation_connect.cpp` (FR-001)
+- [X] T002 [P] [US1] Run the planted analysis again at the same time in `tests/r6/r7/run_harness.cpp` and compare the first run's files (FR-002)
+- [X] T003 [P] [US1] Compare the first run's files in `tests/r6/runner/runner_harness.cpp` (FR-002)
+
+## Phase 4: User Story 2 - Two songs with one name are both kept (P1)
+
+**Goal**: two files, two rows, two checksums. **Independent test**: the planted analysis.
+
+- [X] T004 [US2] Give the second song other bytes in `tests/r6/r7/run_routes_analysis.py` (FR-003)
+- [X] T005 [US2] Check both files, names and rows in `tests/r6/r7/run_harness.cpp` (FR-003)
+
+## Phase 5: User Story 3 - The index says where a song came from (P2)
+
+**Goal**: four right columns in each row. **Independent test**: the index parts of two tests.
+
+- [X] T006 [US3] Read arm, unit, seed and model by column name in `tests/qt/test_real_validation_connect.cpp` (FR-004)
+- [X] T007 [US3] Read them for a song with a model and one without in `tests/r6/r7/run_harness.cpp` (FR-004)
+
+## Phase 6: Polish
+
+- [X] T008 Compile `r6_runner_harness`, `r7_run_harness` (linking `mg_core_tests` is left to the full build) and the program of `test_real_validation_connect`; no writer changed (FR-005)
+- [ ] T009 Run the three tests (left to the final test run)
+
+## Dependencies
+
+T004 before T005; T002, T005 and T007 change one file and follow each other; T008 after all code; T009 last.
+
+## Parallel example
+
+T001, T002 and T003 change different files.
+
+## Implementation strategy
+
+Story 1, then story 2, then story 3.

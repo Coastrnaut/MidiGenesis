@@ -1,0 +1,1009 @@
+"""Local evidence for supplied MG Chart comparisons. No model or audio engine."""
+from collections import Counter, defaultdict
+from pathlib import Path
+import bisect
+import hashlib
+import json
+import math
+import statistics
+import time
+
+
+def require(ok, reason):
+    if not ok:
+        raise ValueError(reason)
+
+
+def fingerprint(obj):
+    data = json.dumps(obj, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+    return hashlib.sha256(data).hexdigest()
+
+
+def file_hash(path):
+    with path.open("rb") as f:
+        h = hashlib.sha256()
+        for block in iter(lambda: f.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def safe(path):
+    p = Path(path)
+    for item in (p.absolute(), p.resolve()):
+        require("holdout" not in str(item).lower(), "restricted input")
+    return p
+
+
+class Journal:
+    """Only trust locally produced JSON measurements for matching binaries and inputs."""
+    def __init__(self, args, runner, plan, profile):
+        self.folder = safe(args.history) if args.history else None
+        if self.folder:
+            self.folder.mkdir(parents=True, exist_ok=True)
+        self.inputs = dict(source=args.sha256.lower(), weights=args.weights, dialect=args.dialect,
+                           lead=args.lead, lead_section=args.lead_section, lane=args.lane, section=args.section,
+                           credit=args.credit, profile=fingerprint(profile), plan=fingerprint(plan),
+                           build={p.name: file_hash(p) for p in (runner.cli, runner.studio, Path(__file__),
+                           Path(__file__).with_name("chart_review.py"), Path(__file__).with_name("review_summary.py"), Path(__file__).with_name("review_audio.py"))})
+        self.key = fingerprint(self.inputs)
+        self.hits = 0
+        self.saved = 0
+        self.memory = {}
+        self.replay = bool(args.replay)
+
+    def cached(self, key, compute):
+        token = fingerprint([self.key, key])
+        path = self.folder / (token + ".json") if self.folder else None
+        if token in self.memory:
+            self.hits += 1
+            return self.memory[token]
+        if path and not self.replay and not path.is_symlink() and path.exists():
+            try:
+                obj = json.loads(safe(path).read_bytes())
+                if fingerprint([token, obj["value"]]) == obj["digest"]:
+                    self.hits += 1
+                    self.memory[token] = obj["value"]
+                    return obj["value"]
+            except (OSError, ValueError, TypeError, KeyError):
+                pass
+        value = compute()
+        self.memory[token] = value
+        if path and not self.replay:
+            item = dict(value=value, digest=fingerprint([token, value]))
+            try:
+                with path.open("x", encoding="utf-8") as f:
+                    json.dump(item, f, allow_nan=False)
+                self.saved += 1
+            except FileExistsError:
+                pass
+        return value
+
+    def resume(self, args, report, edits):
+        if not args.resume:
+            return None
+        require(not self.replay, "choose replay or resume")
+        record = json.loads(safe(args.resume).read_bytes())
+        integrity = record.pop("record_sha256")
+        require(fingerprint(record)==integrity, "checkpoint damaged")
+        require(record["dependencies"]==self.inputs and record["proof"]["edits"]==file_hash(args.edits)
+                and record["tie_tolerance"]==args.tie_tolerance and record["baseline"]==report["baseline"],
+                "checkpoint inputs changed")
+        rows = record["results"]
+        require(len(rows)<=len(edits), "invalid checkpoint count")
+        for idx,r in enumerate(rows):
+            require(r["edit"] == edits[idx] and r["index"] == idx+1, "checkpoint order changed")
+            if isinstance(r["edit"],dict) and "alternative" in r["edit"]:
+                ref = r["edit"]["alternative"]
+                require(file_hash(safe(ref["path"]))==ref["sha256"], "supplied take changed")
+        report["results"].extend(rows)
+        report["resumed"] = len(rows)
+        # Continue wall-time counters without adding completed rows twice.
+        if "progress" in record:
+            report["prior_phase_seconds"]=record["progress"]["wall_seconds"]
+        return record["ranking"][0] if record["ranking"] else None
+
+    def finish(self, report, args):
+        report["cache"] = dict(hits=self.hits, saved=self.saved, dependency_sha256=self.key)
+        report["dependencies"] = self.inputs
+        report["stop_reason"] = "budget" if report["timed_out"] else "list exhausted"
+        proof = dict(inputs=self.inputs, edits=file_hash(args.edits), tolerance=args.tie_tolerance,
+                     baseline_measurements=fingerprint(report.get("baseline")), audio=fingerprint(report.get("audio")),
+                     controls=report.get("control"),
+                     baseline=report.get("baseline", {}).get("midi_sha256"),
+                     results=[fingerprint({k: r.get(k) for k in ("index", "edit", "status", "source_sha256",
+                              "scores", "delta", "patch_check", "remove_one", "remove_group")}) for r in report["results"]],
+                     ranking=report["ranking"])
+        report["proof"] = proof
+        if args.replay:
+            old = json.loads(safe(args.replay).read_bytes())["proof"]
+            drift = [k for k in proof if k != "inputs" and old.get(k) != proof[k]]
+            drift += ["inputs."+k for k in self.inputs if self.inputs[k] != old["inputs"].get(k)]
+            report["replay"] = dict(match=not drift, drift=drift)
+            if drift:
+                report.update(recommendation=None, decision="retain original: replay drift")
+        report["brief"] = (
+            f"{report['completed']}/{report['requested']} comparisons completed. "
+            f"{len(report['ranking'])} passed both score checks and the configured guards. "
+            f"Decision: {report['decision']}. "
+            "Keep the same lead, weights, coverage and protected events. "
+            "A score increase does not establish an audible improvement. " + report["next_measurement"])
+        if self.folder:
+            path = self.folder / ("review-" + str(time.time_ns()) + ".json")
+            record = dict(report)
+            if report.get("recommendation"):
+                record["recommendation"] = {k: v for k, v in report["recommendation"].items() if k != "source"}
+            record["record_sha256"] = fingerprint(record)
+            with path.open("x", encoding="utf-8") as f:
+                json.dump(record, f, allow_nan=False)
+            report["history_record"] = str(path)
+
+
+def midi_events(raw, *, capture_order=False):
+    """Read only the explicit-status, 480 PPQ SMF subset emitted by chart_smf.cpp."""
+    tracks = {}
+    offset = 14
+    for i in range(int.from_bytes(raw[10:12], "big")):
+        require(raw[offset:offset+4] == b"MTrk", "missing MIDI chunk")
+        size = int.from_bytes(raw[offset+4:offset+8], "big")
+        data = raw[offset+8:offset+8+size]
+        require(len(data) == size, "short MIDI chunk")
+        offset += size + 8
+        j = tick = 0
+        name = None
+        notes, controls, other = [], [], []
+        ordered = {} if capture_order else None
+        active = {}
+
+        def integer():
+            nonlocal j
+            n = 0
+            for _ in range(4):
+                v = data[j]
+                j += 1
+                n = (n << 7) + (v & 127)
+                if v < 128:
+                    return n
+            raise ValueError("invalid MIDI length")
+
+        while j < len(data):
+            tick += integer()
+            status = data[j]
+            j += 1
+            if status == 255:
+                kind = data[j]
+                j += 1
+                length = integer()
+                payload = data[j:j+length]
+                j += length
+                if kind == 3:
+                    name = payload.decode("utf8")
+                other.append((tick, status, kind, payload))
+                continue
+            require(128 <= status < 240, "unexpected MIDI status")
+            kind, channel = status >> 4, status & 15
+            a = data[j]
+            j += 1
+            b = 0
+            if kind not in (12, 13):
+                b = data[j]
+                j += 1
+            if capture_order and kind in (8,9):
+                ordered.setdefault(tick,[]).append((channel+1,"note-on" if kind==9 and b else "note-off",a,b))
+            if kind == 9 and b:
+                require((channel, a) not in active, "ambiguous MIDI attack")
+                active[channel, a] = (tick, b)
+            elif kind in (8, 9):
+                start, vel = active.pop((channel, a))
+                notes.append((start, tick-start, a, vel, channel))
+            else:
+                other.append((tick, status, a, b))
+                if kind in (11, 14):
+                    controls.append((tick, a if kind == 11 else -1, b if kind == 11 else a+128*b))
+        require(not active and j == size, "invalid MIDI track ending")
+        key = name if i else "conductor"
+        require(key and key not in tracks, "missing or duplicate track name")
+        tracks[key] = dict(notes=sorted(notes), controls=controls, other=other,
+                           digest=hashlib.sha256(data).hexdigest())
+        if capture_order:
+            tracks[key]["note_order"]=ordered
+    require(offset == len(raw), "extra MIDI data")
+    return tracks
+
+
+def state(track, tick):
+    previous, following = {}, {}
+    for at, number, value in track["controls"]:
+        if number not in (7, 11, -1):
+            continue
+        if at <= tick:
+            previous[str(number)] = value
+        else:
+            following.setdefault(str(number), dict(in_ticks=at-tick, value=value))
+    pos = bisect.bisect_right(track["notes"], (tick, math.inf))
+    return dict(values=previous, next_control=following,
+                next_attack_ticks=track["notes"][pos][0]-tick if pos < len(track["notes"]) else None)
+
+
+def tuple4(n):
+    return (n["start"], n["duration"], n["pitch"], n["velocity"])
+
+
+def event_id(part, i):
+    return fingerprint([part["request"]["scope_sha256"], i, part["request"]["notes"][i-1]])
+
+
+def location(part, n):
+    metres = part["context"]["metres"]
+    bar = bisect.bisect_right([m["start"] for m in metres], n["start"])-1
+    m = metres[bar]
+    return dict(bar=bar+1, beat=1+(n["start"]-m["start"])*m["denominator"]/1920,
+                tick=part["begin_tick"]+n["start"])
+
+
+def resolve(part, lock):
+    notes = part["request"]["notes"]
+    index = lock.get("index")
+    if index is None and "id" in lock:
+        index = next((i for i in range(1, len(notes)+1) if event_id(part, i) == lock["id"]), None)
+    require(type(index) is int and 1 <= index <= len(notes), "unknown protected event")
+    require(lock.get("id", event_id(part, index)) == event_id(part, index), "stale event ID")
+    return index
+
+
+def scope_plan(part):
+    req = part["request"]
+    return dict(lane=req["lane"], section=req["section"], name=part["section_name"], track=part["track"],
+                scope_sha256=req["scope_sha256"], locked=req["locked_notes"],
+                events=[dict(index=i, id=event_id(part, i), **location(part, n), **n)
+                        for i, n in enumerate(req["notes"], 1)])
+
+
+def check_fields(notes, after, indices, fields):
+    def projected(n):
+        return tuple(n["start"]+n["duration"] if f == "release" else n[f] for f in fields)
+    # Whole-lane invariants include multiplicity even when attacks are simultaneous.
+    require(not (Counter(projected(notes[i-1]) for i in indices) - Counter(map(projected, after))),
+            "protected fields changed: " + ",".join(fields))
+
+
+def verify(part, after, plan, step, mapping=None, removed=()):
+    lane, sect = part["request"]["lane"], part["request"]["section"]
+    before = part["request"]["notes"]
+    allowed = {"start", "duration", "pitch", "velocity", "release"}
+    global_fields = plan.get("all_lanes", [])
+    require(set(global_fields) <= allowed, "unknown lock field")
+    manual = step.get("morph", {}).get("changes", [])
+    explicit = mapping is not None or ("morph" in step and "strategy" not in step["morph"])
+    expected = [dict(n) for n in before]
+    if "velocity_limits" in plan:
+        lo,hi = plan["velocity_limits"]
+        require(all(lo<=v<=hi for v in (Counter(n["velocity"] for n in after) -
+                Counter(n["velocity"] for n in before))), "new velocity outside plan limits")
+    if explicit:
+        for change in mapping if mapping is not None else manual:
+            if "velocity_limits" in plan and "velocity" in change and change["velocity"]!=before[change["index"]-1]["velocity"]:
+                require(lo<=change["velocity"]<=hi,"edited velocity outside plan limits")
+            expected[change["index"]-1].update(change)
+        require(Counter(tuple4(n) for i,n in enumerate(expected,1) if i not in removed) == Counter(map(tuple4,after)), "event mapping changed on readback")
+        for change in manual:
+            if change["index"] in removed:
+                continue
+            require(all(expected[change["index"]-1][k] == v for k,v in change.items() if k!="index"),
+                    "manual override lost")
+    else:
+        def stable(n):
+            return (n["start"],n["duration"],n["velocity"])
+        identities = {stable(n):n for n in after}
+        if len(identities) == len(before):
+            expected = [identities[stable(n)] for n in before]
+            explicit = True
+    if global_fields:
+        require(not removed, "global field locks forbid removals")
+        if explicit:
+            for i,n in enumerate(expected):
+                check_fields(before,[n],[i+1],global_fields)
+        else:
+            require("pitch" not in global_fields, "cannot prove pitch lock on ambiguous simultaneous notes")
+            check_fields(before, after, range(1, len(before)+1), global_fields)
+    for lock in plan.get("locks", []):
+        if (lane, sect) != (lock["lane"], lock["section"]):
+            continue
+        i = resolve(part, lock)
+        require(i not in removed,"cannot remove locked event")
+        fields = lock.get("fields", sorted(allowed))
+        require(fields and set(fields) <= allowed, "unknown protected field")
+        if explicit:
+            check_fields(before, [expected[i-1]], [i], fields)
+        else:
+            require(tuple4(before[i-1]) in map(tuple4, after), "ambiguous protected transformation")
+    for rest in plan.get("stops", []):
+        if (lane, sect) == (rest["lane"], rest["section"]):
+            require(not any(n["start"] < rest["end"] and n["start"]+n["duration"] > rest["start"]
+                            for n in after + [dict(n, start=n["start"]-part["begin_tick"])
+                                              for n in part["request"]["locked_notes"]]), "protected stop breached")
+    return expected if explicit else None
+
+
+def protected(before, after, changes):
+    require(list(before) == list(after), "ordered MIDI routing changed")
+    scopes = defaultdict(list)
+    for c in changes:
+        scopes[c["track"]].append((c["begin"], c["end"]))
+    for key, original in before.items():
+        new = after[key]
+        if key not in scopes:
+            require(original["digest"] == new["digest"], "protected chunk changed: " + key)
+        else:
+            require(original["other"] == new["other"], "controller or metadata changed: " + key)
+            def outside(t):
+                return [n for n in t["notes"] if not any(a <= n[0] and n[0]+n[1] <= b for a,b in scopes[key])]
+            require(outside(original) == outside(new), "protected notes changed: " + key)
+
+
+def describe(notes):
+    if not notes:
+        return dict(count=0)
+    starts = sorted(n["start"] for n in notes)
+    return dict(count=len(notes), low=min(n["pitch"] for n in notes), high=max(n["pitch"] for n in notes),
+                mean_velocity=statistics.mean(n["velocity"] for n in notes),
+                median_duration=statistics.median(n["duration"] for n in notes),
+                median_gap=statistics.median(b-a for a,b in zip(starts, starts[1:])) if len(notes)>1 else None,
+                span=max(n["start"]+n["duration"] for n in notes)-starts[0])
+
+
+def detail(part, after, proposal, plan, step):
+    before = part["request"]["notes"]
+    omissions=[dict(row,id=event_id(part,row["index"]),original=location(part,row["before"]))
+               for row in proposal.get("omissions",[])]
+    removed={r["index"] for r in omissions}
+    expected = verify(part, after, plan, step, proposal.get("event_changes"),removed)
+    events = []
+    if expected:
+        for i, (a, b) in enumerate(zip(before, expected), 1):
+            if tuple4(a) != tuple4(b):
+                events.append(dict(index=i, id=event_id(part,i), before=a,
+                                   changed_fields=[k for k in ("start","duration","pitch","velocity") if a[k]!=b[k]],
+                                   release_delta=b["start"]+b["duration"]-a["start"]-a["duration"],
+                                   after=dict(zip(("start","duration","pitch","velocity"), tuple4(b))),
+                                   original=location(part,a), location=location(part,b)))
+    else:
+        for n in proposal["added"]:
+            events.append(dict(index=None, after=n, location=location(part,n)))
+    differences = _bar_detail(part,after)
+    return dict(track=part["track"], begin=part["begin_tick"], end=part["end_tick"],
+                scope_sha256=part["request"]["scope_sha256"], events=events, omissions=omissions, policy_targets=proposal.get("policy_target_count",0), bars=differences,
+                before=describe(before), after=describe(after))
+
+
+def event_times(conductor):
+    changes = [(0,500000)] + [(tick,int.from_bytes(payload,"big")) for tick,status,kind,payload in conductor["other"]
+                             if status==255 and kind==81 and len(payload)==3]
+    def seconds(tick):
+        return sum((min(tick,end)-start)*tempo for (start,tempo),(end,_) in
+                   zip(changes,changes[1:]+[(tick,0)]) if start < tick) / 480000000
+    return seconds
+
+
+def probe_match(profile, entry):
+    # A calibrated envelope may describe more than velocity alone. Do not impute absent controls.
+    trigger = entry["trigger"]
+    if trigger in profile.get("blocked_keys",[]) or not 0<=trigger<=127 or (
+            "allowed_keys" in profile and trigger not in profile["allowed_keys"]):
+        return "blocked key"
+    state_now = entry["attack"]["values"]
+    if profile.get("zero_gain_mutes") and any(state_now.get(c)==0 for c in ("7","11")):
+        return "controller muted"
+    values = dict(duration=entry["duration"], cc7=state_now.get("7"), cc11=state_now.get("11"),
+                  bend=state_now.get("-1"), velocity=entry["velocity"], release_ms=entry["release_gap_ms"])
+    matches = []
+    for band in profile.get("responses",[]):
+        if band["key"] != trigger:
+            continue
+        if all(values[k] is not None and lo<=values[k]<=hi for k,(lo,hi) in band["when"].items()):
+            matches.append(band)
+    if profile.get("responses"):
+        if len(matches)!=1:
+            return "unmeasured: ambiguous probes" if matches else "unmeasured performance state"
+        entry["response_id"]=matches[0]["id"]
+        db = matches[0]["db"]
+    else:
+        band = next((b for b in profile.get("velocity_bands",[]) if b["key"]==trigger and
+                     b["low"]<=entry["velocity"]<=b["high"]),None)
+        if not band:
+            return "unmeasured velocity"
+        db = band["db"]
+    entry["probe_db"] = db
+    entry["gain_db"] = profile["calibration"]["gain_db"]
+    return "below floor" if db < profile["floor_db"] else "within measured band"
+
+
+def patch_evidence(change, profile, track, kit, seconds, prior):
+    result = []
+    identity = (profile or {}).get("calibration")
+    current = kit.get(change["lane"])
+    calibrated = bool(identity and current and all(identity[k] == current.get(k)
+                      for k in ("kit","plugin_state","articulation","offset","gain_db","id","date")))
+    def diagnostic(note,at,source,index):
+        attack = state(source,at)
+        release = at+note["duration"]
+        nxt = attack["next_attack_ticks"]
+        following = None if nxt is None else seconds(at+nxt)
+        finish = seconds(release)
+        entry = dict(lane=change["lane"], section=change["section"], index=index,
+                     written=note["pitch"], velocity=note["velocity"],
+                     trigger=note["pitch"]+identity["offset"] if calibrated else None,
+                     calibration_id=identity["id"] if calibrated else None,
+                     attack=attack, release=state(source,release), duration=note["duration"],
+                     attack_seconds=seconds(at),release_seconds=finish,next_attack_seconds=following,
+                     release_gap_ms=None if nxt is None else round((following-finish)*1000,6),
+                     isolated_until_seconds=finish if following is None else min(finish,following))
+        entry["status"] = probe_match(profile,entry) if calibrated else "unmeasured: missing or mismatched calibration"
+        return entry
+    for event in change["events"]:
+        entry = diagnostic(event["after"],event["location"]["tick"],track,event["index"])
+        if "before" in event:
+            before = diagnostic(event["before"],event["original"]["tick"],prior,event["index"])
+            entry["prior_status"] = before["status"]
+            entry["prior_probe_db"] = before.get("probe_db")
+            entry["response_changed"] = before.get("response_id") != entry.get("response_id")
+        result.append(entry)
+    return result
+
+
+def dependence(scores):
+    chart, midi = (scores["bounds"][k]["bottlenecks"] for k in ("chart","midi"))
+    c, m = ({t["metric"]:t for t in terms} for terms in (chart,midi))
+    if not c or not c.keys() <= m.keys():
+        return {"status":"unresolved"}
+    scale = scores["chart_coverage"]/scores["midi_coverage"]
+    if any(abs(m[k]["weight"] - scale*c[k]["weight"]) > 1e-9 or
+           abs(m[k]["contribution"] - scale*c[k]["contribution"]) > 1e-9 for k in c):
+        return {"status":"shared terms differ"}
+    return dict(status="shared weighted terms match on this observation", slope=scale,
+                intercept=sum(t["contribution"] for k,t in m.items() if k not in c),
+                midi_only=sorted(m.keys()-c.keys()), independent_votes=False)
+
+
+def explain(row, baseline, changes, goal):
+    summary = row["scores"]
+    row["thresholds"] = {k:dict(before=baseline[k], after=summary[k], above=summary[k]>goal,
+                                 crossed=(baseline[k]>goal)!=(summary[k]>goal)) for k in ("chart","midi")}
+    row["dependence"] = dependence(summary)
+    old, new = baseline["ranges"], summary["ranges"]
+    if old != new:
+        prior_ranges = {r["track"]:r for r in old["tracks"]}
+        changed = [dict(before=prior_ranges.get(r["track"]),after=r) for r in new["tracks"]
+                   if prior_ranges.get(r["track"]) != r]
+        row["range_change"] = dict(before=old["applied"], after=new["applied"],
+            inferred_before=old["inferred"], inferred_after=new["inferred"], tracks=changed,
+            rule="Low tuning uses the fourth qualifying low note on the program, not a single stray.",
+            first_violations=[r for r in new["tracks"] if r["first_outside"] and r not in old["tracks"]])
+    if baseline.get("key_estimate")!=summary.get("key_estimate"):
+        row["key_change"] = {"before":baseline.get("key_estimate"),"after":summary.get("key_estimate")}
+    row["evidence"] = changes
+    row["weighted_changes"] = marginal_terms(baseline,summary)
+    row["velocity_change"] = {k:summary["velocity"][k]-baseline["velocity"][k]
+                              for k in ("p5","p95","span") if k in summary["velocity"] and k in baseline["velocity"]}
+    row["cliffs"] = [dict(side=k,metric=name,delta=v) for k in ("chart","midi")
+                     for name,v in row["metric_delta"][k].items() if abs(v)>=.05]
+    row["single_event"] = sum(len(c["events"])+len(c.get("omissions",[])) for c in changes)==1
+    row["performance_signature"] = fingerprint([(c["lane"], c["section"], c["after"]) for c in changes])
+
+
+def finish_report(report):
+    scored = [r for r in report["results"] if "scores" in r]
+    report["metric_vectors"] = {side:len({fingerprint(r["metric_delta"][side]) for r in scored})
+                                for side in ("chart","midi")}
+    report["unique_score_pairs"] = len({(r["scores"]["chart"],r["scores"]["midi"]) for r in scored})
+    summaries = defaultdict(list)
+    for row in scored:
+        row["default_lane"] = report["lane"]
+        row["localized_effects"] = local_effects(row)
+        local_warnings(row)
+        row["context_changes"] = [
+            dict(label=cur["label"], attack_delta=cur["count"]-old["count"],
+                 overlap_delta=cur["overlap"]-old["overlap"],
+                 mean_velocity_delta=(cur["mean_velocity"]-old["mean_velocity"]
+                                      if cur["count"] and old["count"] else None))
+            for old,cur in zip(report["windows"],row["windows"])]
+        summaries[row["performance_signature"]].append(row["index"])
+        if row.get("single_event") and row.get("cliffs"):
+            row["cliff_warning"] = "One changed event coincides with a metric jump. Inspect the named metric before extrapolating."
+    report["same_performance_summary"] = [v for v in summaries.values() if len(v)>1]
+    by_midi = defaultdict(list)
+    for r in scored:
+        by_midi[r["scores"]["midi_sha256"]].append(r["index"])
+    report["counts"] = dict(evaluated=len(scored), distinct_midi=len(by_midi),
+        distinct_changed_midi=len(set(by_midi)-{report.get("baseline",{}).get("midi_sha256")}),
+        distinct_sources=len({r["source_sha256"] for r in scored}), eligible=len(report["ranking"]),
+        distinct_eligible_midi=len({r["scores"]["midi_sha256"] for r in scored if r["status"]=="eligible"}),
+        linked=sum(isinstance(r["edit"],dict) and "bundle" in r["edit"] for r in scored),
+        supplied=sum("alternative" in r["edit"] for r in scored))
+    report["leader_changes"] = []
+    leader = None
+    for row in scored:
+        if row["status"]!="eligible":
+            continue
+        pair = row["delta"].values()
+        order = (min(pair),sum(pair))
+        if leader is None or order>leader:
+            leader=order
+            report["leader_changes"].append(dict(index=row["index"],delta=row["delta"],
+                previous_run=row["index"]<=report.get("resumed",0), seconds=row["finished_seconds"]))
+    report["identical_exports"] = [ids for ids in by_midi.values() if len(ids)>1]
+    for tie in report["near_ties"]:
+        a,b = (report["results"][i-1] for i in (report["ranking"][0],tie["index"]))
+        tie["different_performance_summary"] = a["performance_signature"]!=b["performance_signature"]
+        tie["different_midi"] = a["scores"]["midi_sha256"]!=b["scores"]["midi_sha256"]
+    performance_groups(report, scored)
+    report["next_measurement"] = ("Compare the changed phrase against the return with matched audio."
+                                  if report["ranking"] else "Inspect fixed metric gaps, refusals and coverage before repeating.")
+
+def validate_motion(plan):
+    rules=plan.get("motion",{})
+    require(isinstance(rules,dict),"motion must map lane names or * to limits")
+    for lane,limits in rules.items():
+        require((lane=="*" or lane.isalnum()) and isinstance(limits,dict) and limits,
+                "expected a lane and motion limits")
+        for key,v in limits.items():
+            require(key in ("max_start_ms","max_release_ms","min_duration_ratio","max_duration_ratio","max_velocity_delta") and
+                    type(v) in (float,int) and math.isfinite(v) and v>=0,"invalid motion limit")
+        require(limits.get("min_duration_ratio",0)<=1<=limits.get("max_duration_ratio",1),
+                "duration limits must allow the unchanged performance")
+
+
+def motion_check(changes, tracks, rules):
+    seconds=event_times(tracks["conductor"])
+    result=dict(max_start_ms=0.,max_release_ms=0.,max_velocity_delta=0,min_duration_ratio=None,max_duration_ratio=None,
+                violations=0,first=None)
+    for scope in changes:
+        limits={**rules.get("*",{}),**rules.get(scope["lane"],{})}
+        require(not limits or not scope.get("omissions"),"motion limits cannot verify removed events")
+        for event in scope["events"]:
+            before=event.get("before")
+            if before is None:
+                require(not limits,"motion limits require original event identity")
+                continue
+            after=event["after"]
+            a,b=(scope["begin"]+n["start"] for n in (before,after))
+            off1,off2=a+before["duration"],b+after["duration"]
+            shift=(seconds(b)-seconds(a))*1000
+            release=(seconds(off2)-seconds(off1))*1000
+            ratio=after["duration"]/before["duration"]
+            velocity_delta=after["velocity"]-before["velocity"]
+            event["motion"]=dict(start_ms=shift,release_ms=release,duration_ratio=ratio,velocity_delta=velocity_delta)
+            for key,value in (("max_velocity_delta",abs(velocity_delta)),("max_start_ms",abs(shift)),("max_release_ms",abs(release)),
+                              ("min_duration_ratio",ratio),("max_duration_ratio",ratio)):
+                choose=min if key.startswith("min") else max
+                result[key]=value if result[key] is None else choose(result[key],value)
+                if key in limits and abs(choose(value,limits[key])-limits[key])>1e-8:
+                    result["violations"]+=1
+                    if not result["first"]:
+                        result["first"]=dict(lane=scope["lane"],section=scope["section"],index=event["index"],
+                                             tick=a,field=key,limit=limits[key],actual=value)
+    return result
+
+
+def plan_scopes(plan, edits, lane, section):
+    require(isinstance(plan, dict) and set(plan) <= {"hypothesis","goal","locks","stops","all_lanes","track_activity",
+            "windows","repeat","kit","audio","profiles","require_measured","max_warnings","floors","lane_ranges","velocity_limits","motion","timing_links","keep_beat_slots","keep_control_order"},
+            "unrecognized plan field")
+    require(isinstance(plan.get("hypothesis",""),str), "invalid hypothesis")
+    readings=plan.get("track_activity",[])
+    require(isinstance(readings,list) and len(readings)<=2048,"expected a bounded list of track readings")
+    for r in readings:
+        require(isinstance(r,dict) and set(r)=={"track","kit","mix","midi_sha256","start_seconds","end_seconds","peak_dbfs"}
+                and all(isinstance(r[k],str) and r[k] for k in ("track","kit","mix","midi_sha256"))
+                and len(r["midi_sha256"])==64 and all(c in "0123456789abcdef" for c in r["midi_sha256"])
+                and all(type(r[k]) in (int,float) and math.isfinite(r[k]) for k in ("start_seconds","end_seconds","peak_dbfs"))
+                and 0<=r["start_seconds"]<r["end_seconds"],"invalid track reading")
+    goal = plan.get("goal",.9)
+    require(type(goal) in (int,float) and 0<=goal<=1, "use a goal from zero to one")
+    for key in ("repeat","require_measured"):
+        require(type(plan.get(key, False)) is bool, "invalid flag")
+    require(set(plan.get("all_lanes", [])) <= {"start","release","duration","velocity","pitch"}, "invalid global lock")
+    validate_motion(plan)
+    limits = plan.get("velocity_limits", [1,127])
+    require(isinstance(limits,list) and len(limits)==2 and all(type(v) is int for v in limits)
+            and 1<=limits[0]<=limits[1]<=127, "invalid velocity limits")
+    scopes = {(lane,section)}
+    for key in ("locks","stops","windows"):
+        require(isinstance(plan.get(key,[]),list), "expected a list for "+key)
+        for item in plan.get(key,[]):
+            require(isinstance(item,dict) and isinstance(item["lane"],str) and
+                    type(item["section"]) is int and item["section"]>0, "invalid review location")
+            scopes.add((item["lane"], item["section"]))
+    require(isinstance(plan.get("audio",[]),list), "audio must be an array")
+    require(type(plan.get("max_warnings",0)) is int and plan.get("max_warnings",0)>=0, "invalid warning limit")
+    ranges=plan.get("lane_ranges",{})
+    require(isinstance(ranges,dict), "lane_ranges must map exact track names to written pitch intervals")
+    for name,pair in ranges.items():
+        require(name and name!="conductor" and isinstance(pair,list) and len(pair)==2 and
+                all(type(v) is int for v in pair) and 0<=pair[0]<=pair[1]<=127, "invalid lane range")
+    links=plan.get("timing_links",[])
+    require(isinstance(links,list) and len(links)<=512,"invalid timing links")
+    for link in links:
+        require(isinstance(link,dict) and set(link)=={"kind","from","to"} and
+                link["kind"] in ("unison","gap"),"expected unison or gap link")
+        for ref in (link["from"],link["to"]):
+            require(isinstance(ref,dict) and set(ref)<={"lane","section","index","id"} and
+                    isinstance(ref.get("lane"),str) and ref["lane"].isalnum() and
+                    type(ref.get("section")) is int and ref["section"]>0,"invalid timing reference")
+            scopes.add((ref["lane"],ref["section"]))
+    for key in ("keep_beat_slots","keep_control_order"):
+        require(type(plan.get(key,False)) is bool,"expected timing protection flag")
+    return scopes
+
+
+def timing_guards(plan,scopes,changes,tracks):
+    if not (plan.get("timing_links") or plan.get("keep_beat_slots") or plan.get("keep_control_order")):
+        return
+    events={}
+    for c in changes:
+        part=scopes[c["lane"],c["section"]]
+        for row in c.get("omissions",[]):
+            events[c["lane"],c["section"],row["index"]]=None
+        for e in c["events"]:
+            require(e.get("index") and "before" in e,"timing protection needs original event identity")
+            old,new=e["before"],e["after"]
+            events[c["lane"],c["section"],e["index"]]=new
+            if plan.get("keep_beat_slots"):
+                def slot(n):
+                    loc=location(part,n)
+                    return loc["bar"],math.floor(loc["beat"])
+                require(slot(old)==slot(new),"attack crossed a written beat")
+            if plan.get("keep_control_order"):
+                for tick,_,_ in tracks[c["track"]]["controls"]:
+                    for a,b in ((old["start"],new["start"]),
+                                (old["start"]+old["duration"],new["start"]+new["duration"])):
+                        if a!=b:
+                            require(not min(a,b)<=tick-c["begin"]<=max(a,b),"control or bend order would change")
+    def times(ref):
+        key=ref["lane"],ref["section"]
+        part=scopes[key]
+        i=resolve(part,ref)
+        note=part["request"]["notes"][i-1]
+        after=events.get((*key,i),note)
+        require(after is not None,"removed timing anchor")
+        return [(part["begin_tick"]+n["start"],n["duration"]) for n in (note,after)]
+    for link in plan.get("timing_links",[]):
+        require(link["from"]!=link["to"],"duplicate timing anchor")
+        first,second=times(link["from"]),times(link["to"])
+        gap=link["kind"]=="gap"
+        spans=[b[0]-a[0]-(a[1] if gap else 0) for a,b in zip(first,second)]
+        require(spans[0]>=0 if gap else spans[0]==0,"invalid original timing link")
+        require(spans[0]==spans[1],"protected timing link changed")
+
+
+def scope_checks(plan, lane, section, part):
+    notes = part["request"]["notes"]
+    for lock in plan.get("locks",[]):
+        if (lane,section)==(lock["lane"],lock["section"]):
+            resolve(part,lock)
+            require(set(lock)<= {"lane","section","index","id","fields"} and
+                    set(lock.get("fields",["start"])) <= {"start","release","duration","velocity","pitch"},
+                    "unsupported lock")
+    for stop in plan.get("stops",[]):
+        if (lane,section)==(stop["lane"],stop["section"]):
+            require(0<=stop["start"]<stop["end"]<=part["end_tick"]-part["begin_tick"],"invalid stop")
+    verify(part,notes,plan,{"morph":{"changes":[]}})
+
+
+def contexts(plan, scopes, data):
+    windows = []
+    for item in plan.get("windows",[]):
+        part = scopes[item["lane"],item["section"]]
+        start,end = part["begin_tick"], part["end_tick"]
+        selected = data[part["track"]]["notes"]
+        active = [n for n in selected if start<=n[0]<end]
+        surrounding = sum(start<=n[0]<end for name,v in data.items() if name!=part["track"] for n in v["notes"])
+        windows.append(dict(label=item.get("label",part["section_name"]),lane=item["lane"],section=item["section"],
+                            other_attacks_per_bar=surrounding/len(part["context"]["metres"]),
+                            count=len(active), mean_velocity=statistics.mean(n[3] for n in active) if active else None,
+                            overlap=sum(any(a < t+d and a+length > t for name,v in data.items()
+                                if name!=part["track"] for a,length,*_ in v["notes"]
+                                if start<=a<end) for t,d,*_ in active[:256]), overlap_observed=min(len(active),256)))
+    return windows
+
+
+def lane_remarks(policy, original, current):
+    if not policy:
+        return {"status":"not configured","introduced":0,"tracks":[]}
+    seconds=event_times(current["conductor"])
+    tracks=[]
+    for name,(lo,hi) in policy.items():
+        require(name in original and name in current, "unknown policy track: "+name)
+        def violations(data):
+            return Counter((t,p) for t,d,p,v,ch in data[name]["notes"] if not lo<=p<=hi)
+        before,after=violations(original),violations(current)
+        new=sorted((after-before).elements())
+        tracks.append(dict(track=name,low=lo,high=hi,baseline=sum(before.values()),candidate=sum(after.values()),
+                           introduced=len(new),resolved=sum((before-after).values()),
+                           first_seconds=seconds(min(after)[0]) if after else None,
+                           highest=max((p for t,p in after),default=None),lowest=min((p for t,p in after),default=None),
+                           new_events=[dict(tick=t,seconds=seconds(t),pitch=p) for t,p in new[:64]]))
+    return dict(status="checked",introduced=sum(t["introduced"] for t in tracks),tracks=tracks)
+
+
+def goal_check(summary, goal):
+    out = {}
+    for side, bound in summary["bounds"].items():
+        losses = dict(bound["constraint_gaps"])
+        losses.update({v["metric"]:v["gap"] for v in bound["bottlenecks"] if v["fixed"]})
+        out[side] = dict(goal=goal, strict_goal_blocked=bound["joint_upper_bound"]<=goal,
+                         margin=bound["joint_upper_bound"]-goal,
+                         constraints=sorted(losses.items(),key=lambda x:-x[1]))
+    return out
+
+
+def _union(pairs):
+    intervals = []
+    for start,end in sorted(pairs):
+        if start >= end:
+            continue
+        if intervals and start <= intervals[-1][1]:
+            intervals[-1][1] = max(intervals[-1][1],end)
+        else:
+            intervals.append([start,end])
+    return intervals
+
+
+def _silence(start,end,playing):
+    cursor = start
+    for lo,hi in playing:
+        if cursor < lo:
+            yield cursor,lo
+        cursor = max(cursor,hi)
+    if cursor < end:
+        yield cursor,end
+
+
+def _bar_detail(part, after):
+    # Use the sounding union. Two simultaneous notes must not double the occupied time.
+    start = part["begin_tick"]
+    length = part["end_tick"]-start
+    locks = [dict(n,start=n["start"]-start) for n in part["request"]["locked_notes"]]
+    bounds = [m["start"] for m in part["context"]["metres"]] + [length]
+    def measure(notes):
+        output = []
+        for a,b in zip(bounds,bounds[1:]):
+            spans = [(max(a,n["start"]),min(b,n["start"]+n["duration"])) for n in notes+locks
+                     if n["start"] < b and n["start"]+n["duration"] > a]
+            active = _union(spans)
+            occupied = sum(y-x for x,y in active)
+            attacks = [n for n in notes+locks if a <= n["start"] < b]
+            values = [n["velocity"] for n in attacks]
+            output.append((dict(describe(attacks), velocity_span=max(values)-min(values) if values else 0,
+                                occupied_ticks=occupied, overlap_ticks=sum(y-x for x,y in spans)-occupied,
+                                rest_ticks=b-a-occupied), active))
+        return output
+    differences = []
+    for i,((a,x),(b,y)) in enumerate(zip(measure(part["request"]["notes"]),measure(after))):
+        intrusions = []
+        j = 0
+        for lo,hi in _silence(bounds[i],bounds[i+1],x):
+            while j<len(y) and y[j][1]<=lo:
+                j+=1
+            k=j
+            while k<len(y) and y[k][0]<hi:
+                intrusions.append([max(lo,y[k][0]),min(hi,y[k][1])])
+                k+=1
+        if a != b or x != y:
+            differences.append(dict(bar=i+1, before=a,after=b,
+                velocity_drop=a.get("mean_velocity",0)-b.get("mean_velocity",0),
+                span_loss=a["velocity_span"]-b["velocity_span"], lost_attacks=max(0,a["count"]-b["count"]),
+                overlap_gain=b["overlap_ticks"]-a["overlap_ticks"], occupied_rests=intrusions,
+                lost_rest_ticks=sum(v-u for u,v in intrusions)))
+    return differences
+
+
+def _shape(row):
+    # Sparse, source-indexed deltas distinguish performances with equal summary statistics.
+    vector = {}
+    for c in row["evidence"]:
+        if c.get("omissions"):
+            return None
+        for event in c["events"]:
+            if not event.get("id"):
+                return None
+            a,b = event["before"],event["after"]
+            vector[event["id"]] = tuple(b[k]-a[k] for k in ("pitch","start","duration","velocity"))
+    return vector
+
+
+def _difference(left,right,limit=False):
+    if left is None or right is None:
+        return None
+    peaks = [0,0,0,0]
+    for origin, other in ((left,right),(right,left)):
+        for key,value in origin.items():
+            if origin is right and key in left:
+                continue
+            comp = other.get(key,(0,0,0,0))
+            for j in range(4):
+                peaks[j] = max(peaks[j],abs(value[j]-comp[j]))
+                if limit and peaks[j]>(0,3,5,2)[j]:
+                    return None
+    return dict(zip(("pitch","start_ticks","duration_ticks","velocity"),peaks))
+
+
+def performance_groups(report, scored):
+    vectors = {r["index"]:_shape(r) for r in scored}
+    clusters = []
+    for row in scored:
+        n = row["index"]
+        for group in clusters:
+            if _difference(vectors[group[0]],vectors[n],True) is not None:
+                group.append(n)
+                break
+        else:
+            clusters.append([n])
+    report["near_duplicate_groups"] = [group for group in clusters if len(group)>1]
+    report["contrasting_ties"] = []
+    for tie in report["near_ties"]:
+        a,b = vectors[report["ranking"][0]], vectors[tie["index"]]
+        tie["maximum_difference"] = _difference(a,b)
+        if tie["both"] and tie["different_midi"] and _difference(a,b,True) is None:
+            report["contrasting_ties"].append(tie["index"])
+
+
+def local_effects(row):
+    effects = []
+    events = [(c,e) for c in row["evidence"] for e in c["events"]]
+    events.extend((c,dict(index=o["index"],location=o["original"])) for c in row["evidence"]
+                  for o in c.get("omissions",[]))
+    def locations(chosen):
+        return [dict(lane=c["lane"],section=c["section"],index=e.get("index"),**e["location"])
+                for c,e in chosen]
+    if len(events)==1 and "bundle" not in row["edit"]:
+        effects.append(dict(scope="single edit",events=locations(events),gain=row["delta"],
+                            metric_delta=row["metric_delta"]))
+    if "bundle" in row["edit"]:
+        bundle = row["edit"]["bundle"]
+        for check in row.get("remove_group",[])+row.get("remove_one",[]):
+            if "gain_with_change" not in check:
+                continue
+            edits = [bundle[i-1] for i in check["indices"]]
+            targets = [(c,e) for c,e in events if any(
+                (item.get("lane",row.get("default_lane")),item["section"])==(c["lane"],c["section"])
+                and ("policy" in item or item.get("index")==e["index"] or item.get("id")==e.get("id",""))
+                for item in edits)]
+            contributions = {}
+            for side, full in row["metric_delta"].items():
+                without = check["metric_delta_from_baseline"].get(side,{})
+                contributions[side] = {m:full.get(m,0)-without.get(m,0) for m in sorted(set(full)|set(without))
+                                       if full.get(m,0)!=without.get(m,0)}
+            label="policy" if any("policy" in item for item in edits) else "attack"
+            effects.append(dict(scope=check.get("by",label),indices=check["indices"],
+                                events=locations(targets), unchanged=not targets, gain=check["gain_with_change"],metric_delta=contributions))
+    return effects
+
+
+def local_warnings(row):
+    bars = []
+    for c in row["evidence"]:
+        for item in c["bars"]:
+            bars.append(dict(lane=c["lane"],section=c["section"],**item))
+        for probe in c["patch_evidence"]:
+            if probe["status"] in ("blocked key","below floor","controller muted"):
+                event = next((e for e in c["events"] if e["index"]==probe["index"]),None)
+                if not event:
+                    continue
+                bar = event["location"]["bar"]
+                entry = next((v for v in bars if (v["lane"],v["section"],v["bar"])==(c["lane"],c["section"],bar)),None)
+                if entry is None:
+                    entry = dict(lane=c["lane"],section=c["section"],bar=bar)
+                    bars.append(entry)
+                entry.setdefault("at_risk",[]).append(probe["index"])
+    def risks(b):
+        return (len(b.get("at_risk",[])),b.get("lost_attacks",0),b.get("lost_rest_ticks",0),
+                max(0,b.get("velocity_drop",0)),max(0,b.get("span_loss",0)),max(0,b.get("overlap_gain",0)))
+    row["worst_bar"] = max((b for b in bars if any(risks(b))),key=risks,default=None)
+    row["bar_summary"] = dict(changed=len(bars),bars_with_flags=sum(any(risks(b)) for b in bars),
+        mean_velocity_drop=statistics.mean(b.get("velocity_drop",0) for b in bars) if bars else 0,
+        bars_losing_attacks=sum(b.get("lost_attacks",0)>0 for b in bars),
+        occupied_rest_ticks=sum(b.get("lost_rest_ticks",0) for b in bars))
+
+
+def velocity_snapshot(tracks):
+    by_track = {k:[v for _,_,_,v,ch in t["notes"] if ch != 9] for k,t in tracks.items()}
+    values = sorted(v for notes in by_track.values() for v in notes)
+    if len(values)<4:
+        return {"count":len(values)}
+    lo,hi = (values[len(values)*p//100] for p in (5,95))
+    return dict(count=len(values),p5=lo,p95=hi,span=hi-lo,
+                edges={key:{name:values.count(val) for name,values in by_track.items() if val in values}
+                       for key,val in (("p5",lo),("p95",hi))})
+
+
+def velocity_bounds(tracks, part, selected, baseline, goal, plan=None):
+    plan=plan or {}
+    lo,hi=plan.get("velocity_limits",[1,127])
+    selected=set(selected)
+    requested=len(selected)
+    if "velocity" in plan.get("all_lanes",[]):
+        selected.clear()
+    for lock in plan.get("locks",[]):
+        if (lock["lane"]==part["request"]["lane"] and lock["section"]==part["request"]["section"]
+                and "velocity" in lock.get("fields",["velocity"])):
+            selected.discard(resolve(part,lock))
+    # Every attainable pair of order statistics can be bounded by putting
+    # some editable attacks at minimum velocity and all remaining ones at maximum.
+    fixed = sorted(v for track in tracks.values() for _,_,_,v,ch in track["notes"] if ch!=9)
+    total = len(fixed)
+    if total<4:
+        return {"status":"insufficient pitched observations"}
+    varied = 0
+    # Keep the unchanged input reachable even when a selected attack is outside
+    # the requested limits. This relaxation can overstate remaining headroom.
+    lower,upper=lo,hi
+    if part["context"]["channel"] != 9:
+        for i in selected:
+            velocity = part["request"]["notes"][i-1]["velocity"]
+            lower,upper=min(lower,velocity),max(upper,velocity)
+            j = bisect.bisect_left(fixed,velocity)
+            if j == len(fixed) or fixed[j]!=velocity:
+                return {"status":"unresolved pitched population"}
+            fixed.pop(j)
+            varied += 1
+    low_rank, high_rank = total*5//100, total*95//100
+
+    a,b=bisect.bisect_left(fixed,lower),bisect.bisect_left(fixed,upper)
+    def value(rank, low_count):
+        if rank<a:
+            return fixed[rank]
+        if rank<a+low_count:
+            return lower
+        if rank<b+low_count:
+            return fixed[rank-low_count]
+        if rank<b+varied:
+            return upper
+        return fixed[rank-varied]
+
+    best_span = max(value(high_rank,i)-value(low_rank,i) for i in range(varied+1))
+    stats = baseline["velocity"]
+    result = dict(eligible_attacks=varied, requested=requested, excluded=requested-varied,
+                  velocity_limits=[lo,hi], relaxed_limits=[lower,upper], minimum_p5=value(low_rank,varied), maximum_p95=value(high_rank,0),
+                  maximum_joint_span=best_span, observed_span=stats["span"])
+    for side in ("chart","midi"):
+        terms = baseline["bounds"][side]["bottlenecks"]
+        term = next((t for t in terms if t["metric"]=="expression.velocity_range"), None)
+        if not term or term["target"] is not None or abs(term["value"] - stats["span"]/127)>1e-9:
+            result[side] = {"status":"unverified pitched population or weighting"}
+            continue
+        cap = baseline[side]+(best_span-stats["span"])*term["weight"]/127
+        locked={t["metric"]:t["gap"] for t in terms if t["metric"] in
+                ("rhythm.syncopation","rhythm.meter_coherence","expression.microtiming")}
+        optimistic=1-sum(locked.values())-(1-best_span/127)*term["weight"]
+        result[side] = dict(upper_bound=cap, strict_goal_blocked=cap<=goal,
+                            fixed_onsets=dict(upper_bound=optimistic, fixed_losses=locked,
+                                strict_goal_blocked=optimistic<=goal,
+                                condition="Same pitched population, velocity scope, timing metrics and coverage. Other terms ideal."), no_span_headroom=best_span==stats["span"],
+                            condition="Only velocity range varies. Other contributions and coverage stay fixed.")
+    return result
+
+
+def marginal_terms(before,after):
+    result = {}
+    for side in ("chart","midi"):
+        prior = {t["metric"]:t["contribution"] for t in before["bounds"][side]["bottlenecks"]}
+        new = {t["metric"]:t["contribution"] for t in after["bounds"][side]["bottlenecks"]}
+        result[side] = sorted((dict(metric=k, before=prior.get(k), after=new.get(k),
+                                   delta=new.get(k,0)-prior.get(k,0)) for k in sorted(prior.keys()|new.keys())
+                               if new.get(k)!=prior.get(k)), key=lambda x:-abs(x["delta"]))
+    return result
+
+
+def history_summary(path):
+    record = json.loads(safe(path).read_bytes())
+    require(record.pop("record_sha256")==fingerprint(record), "record integrity check failed")
+    return {k:record.get(k) for k in ("plan","source_sha256","lead_track","dependencies","stop_reason",
+            "requested","completed","outcomes","ranking","decision","next_measurement","brief")}
+
+
+if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser(description="Retrieve summaries of named local review records")
+    parser.add_argument("records",nargs="+",type=Path)
+    for filename in parser.parse_args().records:
+        print(json.dumps(history_summary(filename)))

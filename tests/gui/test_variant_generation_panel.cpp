@@ -13,6 +13,7 @@
 #include <QCheckBox>
 #include <QLabel>
 #include <QListWidget>
+#include <QMutex>
 #include <QPushButton>
 #include <QSpinBox>
 #include <QHeaderView>
@@ -23,6 +24,7 @@
 #include <atomic>
 
 #include "../core_standalone/session_mode_fixture.h"
+#include "midigenesis/orchestration/candidate_store.h"
 #include "midigenesis/orchestration/parallel_roles.h"
 #include "midigenesis/orchestration/variant_jobs.h"
 #include "midigenesis/workspace/service.h"
@@ -257,7 +259,7 @@ private slots:
         QVERIFY(QTest::qWaitForWindowExposed(&panel));
         const char* names[] = {"variantCount",       "variantSeed",     "variantTracks",   "variantMaxRequests", "variantMaxTokens",
                                "variantMaxSeconds",  "variantAcknowledge", "variantGenerate", "variantContinue", "variantCancel",
-                               "variantUseOffline", "variantJobs",     "variantResults"};
+                               "variantUseOffline", "variantJobs",     "variantResults",  "variantTrySeed"};
         QWidget* previous = nullptr;
         for (const char* n : names) {
             auto* w = panel.findChild<QWidget*>(n);
@@ -324,6 +326,180 @@ private slots:
         for (int r = 0; r < panel.rowCount(); ++r) rows << QString("%1: %2; %3").arg(panel.rowText(r, 0), panel.rowText(r, 4), panel.rowText(r, 5));
         qInfo().noquote() << "R8F20-AC02 [LOGICAL] panel rows:" << rows.join(" | ") << "; summary:" << panel.summaryText();
         QCOMPARE(panel.summaryText(), QString("2 distinct of 3 stored"));
+    }
+
+    // MG-1614 (backlog.cap_0223.ac07): a duplicate row offers another seed, and the new variant has other notes.
+    void tryAnotherSeed() {
+        MemoryWorld w;
+        QVERIFY(w.ok);
+        const TaskId task = mgtest::taskId(*w.sessions, w.sid, "bass@s01");
+        QMutex guard;
+        QList<quint64> seeds;  // of every generator call
+        int distinctPitches = 1000;
+        // One note whose pitch is the seed modulo distinctPitches: 1 = the seed is ignored.
+        auto engine = [&](const orch::VariantWork& work) -> Result<orch::VariantProduct> {
+            QMutexLocker lock(&guard);
+            seeds << work.seed;
+            orch::NotePatch patch;
+            patch.add = {orch::NoteAdd{"Bass", 40 + static_cast<int>(work.seed % static_cast<std::uint64_t>(distinctPitches)), 240, 240, 90}};
+            orch::VariantProduct out;
+            out.roleResult = orch::roleResultDocument("by seed", {}, patch);
+            out.requests = work.remainingRequests > 0 ? 1 : 0;
+            out.tokens = 0;
+            return out;
+        };
+        VariantGenerationPanel panel(*w.jobs);
+        auto* table = panel.findChild<QTableWidget*>("variantResults");
+        auto* button = panel.findChild<QPushButton*>("variantTrySeed");
+        auto* count = panel.findChild<QSpinBox*>("variantCount");
+        auto* seed = panel.findChild<QSpinBox*>("variantSeed");
+        QVERIFY(table && button && count && seed);
+        panel.setEngine("native", "offline", "native", false, 0, engine);
+        panel.setTask(task, "bass, intro, bars 1-4", {"Bass"});
+
+        // Seeds 2, 3, 4 with two pitches: variant 3 repeats variant 1.
+        distinctPitches = 2;
+        count->setValue(3);
+        seed->setValue(2);
+        QVERIFY2(panel.generate(), qPrintable(panel.statusText()));
+        QVERIFY(waitIdle(panel));
+        QCOMPARE(panel.rowText(2, 4), QString("duplicate of variant 1"));
+        QVERIFY(!button->isEnabled());  // nothing selected
+        table->selectRow(1);
+        QVERIFY(!button->isEnabled());  // a distinct variant
+        QVERIFY(!panel.tryAnotherSeed());
+        table->selectRow(2);
+        QVERIFY(button->isEnabled());
+        const auto before = w.jobs->list(task)->front().rows;
+
+        // Another seed gives other notes: one new job with one variant; the first job is unchanged.
+        distinctPitches = 8;
+        seeds.clear();
+        auto* trackList = panel.findChild<QListWidget*>("variantTracks");
+        QVERIFY(trackList && trackList->count() == 1);
+        trackList->item(0)->setCheckState(Qt::Unchecked);  // the tracks of the duplicate's job count, not the window's
+        QVERIFY(button->isEnabled());
+        button->click();
+        QVERIFY(panel.busy());
+        QVERIFY(!button->isEnabled());
+        QVERIFY(waitIdle(panel));
+        QCOMPARE(seeds, QList<quint64>({5}));
+        QVERIFY2(panel.statusText().contains("Seed 5 gave a different variant"), qPrintable(panel.statusText()));
+        auto jobs = w.jobs->list(task);
+        QVERIFY(jobs.ok());
+        QCOMPARE(jobs->size(), std::size_t(2));
+        QCOMPARE(jobs->back().spec.count, 1);
+        QCOMPARE(jobs->back().stored(), 1);
+        QVERIFY(jobs->back().spec.tracks == std::vector<std::string>{"Bass"} && jobs->back().spec.engine == jobs->front().spec.engine);
+        trackList->item(0)->setCheckState(Qt::Checked);
+        QCOMPARE(panel.rowText(0, 1), QString("5"));
+        for (std::size_t i = 0; i < before.size(); ++i) {
+            QVERIFY(jobs->front().rows[i].result == before[i].result);
+            QVERIFY(jobs->front().rows[i].result->distinctKey != jobs->back().rows[0].result->distinctKey);
+        }
+
+        // An engine that ignores the seed: exactly three tries in all, each with a new seed, then no more offers.
+        distinctPitches = 1;
+        seeds.clear();
+        panel.selectJob(0);
+        table->selectRow(2);
+        QVERIFY(panel.tryAnotherSeed());
+        QVERIFY(waitIdle(panel));
+        QCOMPARE(seeds, QList<quint64>({6, 7, 8}));
+        QVERIFY2(panel.statusText().contains("may not use the seed"), qPrintable(panel.statusText()));
+        QVERIFY2(panel.statusText().contains("variant 1 of job 1"), qPrintable(panel.statusText()));
+        QCOMPARE(panel.rowText(2, 4), QString("duplicate of variant 1"));  // the duplicate is shown again
+        QVERIFY(!button->isEnabled());
+        QVERIFY(!panel.tryAnotherSeed());
+        QCOMPARE(w.jobs->list(task)->size(), std::size_t(5));
+
+        // A job that ends at the largest seed: the search goes on from 0. Cancel stops after the running try.
+        auto last = w.jobs->list(task)->front().spec;
+        last.count = 2;
+        last.baseSeed = orch::kMaxVariantSeed - 1;
+        QVERIFY(w.jobs->request(last, orch::TaskActor::user()).ok());
+        panel.refresh();
+        panel.selectJob(5);
+        QVERIFY(panel.continueJob());
+        QVERIFY(waitIdle(panel));
+        QCOMPARE(panel.rowText(1, 4), QString("duplicate of variant 1"));
+        table->selectRow(1);
+        seeds.clear();
+        QVERIFY(panel.tryAnotherSeed());
+        panel.cancel();
+        QVERIFY(waitIdle(panel));
+        QCOMPARE(seeds, QList<quint64>({0}));
+        QCOMPARE(w.jobs->list(task)->size(), std::size_t(7));
+
+        // A provider engine: the offline job's duplicate is not offered, and one press makes one request.
+        panel.findChild<QSpinBox*>("variantMaxRequests")->setValue(5);
+        panel.setEngine("mock:claude", "pp_0011223344556677", "mock-model", true, 100, engine);
+        QVERIFY(!button->isEnabled());
+        QVERIFY(button->toolTip().contains("another engine"));
+        count->setValue(2);
+        seed->setValue(100);
+        QVERIFY2(panel.generate(), qPrintable(panel.statusText()));
+        QVERIFY(waitIdle(panel));
+        QCOMPARE(panel.rowText(1, 4), QString("duplicate of variant 1"));
+        table->selectRow(1);
+        QVERIFY(button->isEnabled());
+        seeds.clear();
+        panel.findChild<QSpinBox*>("variantMaxRequests")->setValue(4);  // the limits shown now
+        QVERIFY(panel.tryAnotherSeed());
+        QVERIFY(waitIdle(panel));
+        QCOMPARE(seeds, QList<quint64>({102}));
+        QCOMPARE(static_cast<int>(w.jobs->list(task)->back().spec.limits.maxRequests), 4);
+        QVERIFY2(panel.statusText().contains("You can try another seed"), qPrintable(panel.statusText()));
+        QVERIFY(button->isEnabled());
+
+        // Consent denied and read-only: not offered, nothing is called.
+        seeds.clear();
+        panel.setProviderState(VariantGenerationPanel::ProviderState::ConsentDenied, QString());
+        QVERIFY(!button->isEnabled());
+        panel.setProviderState(VariantGenerationPanel::ProviderState::Available, QString());
+        QVERIFY(button->isEnabled());
+        panel.setReadOnly(true, "the project is read-only");
+        QVERIFY(!button->isEnabled());
+        QVERIFY(!panel.tryAnotherSeed());
+        panel.setReadOnly(false, QString());
+        QVERIFY(seeds.isEmpty());
+
+        // A failed try says so and is not repeated.
+        panel.setEngine("mock:claude", "pp_0011223344556677", "mock-model", true, 100, [&](const orch::VariantWork& work) -> Result<orch::VariantProduct> {
+            QMutexLocker lock(&guard);
+            seeds << work.seed;
+            return Error{"provider.http_500", "mock provider error"};
+        });
+        QVERIFY(panel.tryAnotherSeed());
+        QVERIFY(waitIdle(panel));
+        QCOMPARE(seeds, QList<quint64>({103}));
+        QVERIFY2(panel.statusText().contains("seed 103 was not stored"), qPrintable(panel.statusText()));
+
+        // The stored notes of the new variant cannot be read again: it says so instead of calling them new or the same. The
+        // engine states no summary here, so no rationale is recorded (MG-455 reads the stored candidate for that, and would meet
+        // the damaged copy before the comparison does).
+        panel.setEngine("mock:claude", "pp_0011223344556677", "mock-model", true, 100, [&](const orch::VariantWork& work) -> Result<orch::VariantProduct> {
+            auto out = engine(work);
+            if (out.ok()) {
+                orch::NotePatch patch;
+                patch.add = {orch::NoteAdd{"Bass", 40 + static_cast<int>(work.seed % static_cast<std::uint64_t>(distinctPitches)), 240, 240, 90}};
+                out.value().roleResult = orch::roleResultDocument("", {}, patch);
+            }
+            return out;
+        });
+        panel.selectJob(7);
+        table->selectRow(1);
+        QVERIFY(button->isEnabled());
+        auto now = w.jobs->list(task);
+        QVERIFY(now.ok() && now->size() == 10);
+        auto first = orch::loadCandidate(*w.song, now->at(7).rows[0].result->candidate);
+        QVERIFY(first.ok());
+        QVERIFY(w.store.corruptBlobForTest(first->record.patchHash, "damaged"));
+        seeds.clear();
+        QVERIFY(panel.tryAnotherSeed());
+        QVERIFY(waitIdle(panel));
+        QCOMPARE(seeds, QList<quint64>({104}));
+        QVERIFY2(panel.statusText().contains("Seed 104 gave a variant that cannot be compared"), qPrintable(panel.statusText()));
     }
 
     // MG-1073 US3 (R8F20-AC05, UI part; the X06 transport-spy assertion is MG-1078's follow-up).

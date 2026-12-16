@@ -6,7 +6,9 @@
 #include <set>
 #include <utility>
 
+#include "midigenesis/ai/sent_names.h"
 #include "midigenesis/core/region_locks.h"
+#include "midigenesis/core/text.h"
 #include "midigenesis/orchestration/role.h"
 #include "midigenesis/workspace/content_hash.h"
 
@@ -147,10 +149,8 @@ InstructionScope resolveInstruction(const Composition& song, const RegionInstruc
     return s;
 }
 
-Result<InstructionPayload> instructionPayload(const Composition& song, const RegionInstruction& in, std::string_view versionLabel) {
-    auto scope = resolveInstruction(song, in);
-    if (!scope.ok())
-        return Result<InstructionPayload>::fail("orch.instruction.invalid", scope.diagnostics.front().field + ": " + scope.diagnostics.front().message);
+namespace {
+InstructionPayload payloadOf(const Composition& song, const RegionInstruction& in, std::string_view versionLabel, const InstructionScope& scope) {
     std::set<StableId> keep(scope.inScope.begin(), scope.inScope.end());
     keep.insert(scope.soundingInto.begin(), scope.soundingInto.end());
     Json p = Json::object();
@@ -184,6 +184,7 @@ Result<InstructionPayload> instructionPayload(const Composition& song, const Reg
             o["symbol"] = Json(ch.symbol);
             o["start"] = Json(static_cast<std::int64_t>(ch.start));
             o["duration"] = Json(static_cast<std::int64_t>(ch.duration));
+            if (ch.estimated) o["estimated"] = Json(true);  // MG-1602
             chords.push(o);
         }
     ctx["chords"] = chords;
@@ -231,7 +232,7 @@ Result<InstructionPayload> instructionPayload(const Composition& song, const Reg
     if (scope.locked.empty()) t += "- Protected material inside: none\n";
     else {
         t += "- Protected material inside (any change to it is refused):\n";
-        for (const auto& l : scope.locked) t += "  - " + l + "\n";
+        for (const auto& l : scope.locked) t += "  - " + text::oneLine(l) + "\n";
     }
     if (!in.constraints.empty()) {
         t += "- Constraints:\n";
@@ -239,7 +240,27 @@ Result<InstructionPayload> instructionPayload(const Composition& song, const Reg
     }
     t += "- Role: " + in.role + "\n";
     t += "Nothing has been sent. Results for this instruction may change only the material listed above.\n";
-    return InstructionPayload{std::move(p), std::move(t), std::move(scope)};
+    return InstructionPayload{std::move(p), std::move(t), scope};
+}
+}  // namespace
+
+Result<InstructionPayload> instructionPayload(const Composition& song, const RegionInstruction& in, std::string_view versionLabel) {
+    using R = Result<InstructionPayload>;
+    auto scope = resolveInstruction(song, in);
+    if (!scope.ok()) return R::fail("orch.instruction.invalid", scope.diagnostics.front().field + ": " + scope.diagnostics.front().message);
+    if (ai::hasPlainNames(song)) return payloadOf(song, in, versionLabel, scope);
+    // MG-3551: names that came from a file are sent as plain lines. The scope keeps the names of the song.
+    const Composition shown = ai::songForProvider(song);
+    const ai::SentTrackNames names(song);
+    RegionInstruction sent = in;
+    sent.tracks.clear();
+    for (const auto& name : in.tracks)
+        for (auto& n : names.sentFor(name)) sent.tracks.push_back(std::move(n));
+    const auto view = resolveInstruction(shown, sent);
+    if (!view.ok()) return R::fail("orch.instruction.invalid", view.diagnostics.front().field + ": " + view.diagnostics.front().message);
+    auto out = payloadOf(shown, sent, versionLabel, view);
+    out.scope = std::move(scope);
+    return out;
 }
 
 IngestResult checkInstructionPatch(const Composition& base, const RegionInstruction& in, const NotePatch& patch) {

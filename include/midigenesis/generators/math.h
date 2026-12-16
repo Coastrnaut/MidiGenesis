@@ -34,6 +34,9 @@ struct StrategyInfo {
     std::vector<ParamSpec> params;
     SeedPolicy seedPolicy = SeedPolicy::Open;  // MG-253 (declared after registration, see declareSeedPolicy)
     std::string seedPolicyReason;              // required when seedPolicy != Open
+    // MG-1544: the engine holds pitches on purpose (drone, pedal point, sustained texture), so the pad and bass guard
+    // never repairs its line. Declared after registration (declareSustained); metadata only, outputs unchanged.
+    bool sustained = false;
 };
 // MG-673 (R6-013) position-in-form cue: where an engine run plays in the form. The MGL compiler fills it for every
 // ENGINE cell; elsewhere it stays empty. Only the narrative-energy (ne_*) and phrase-architecture (phrase_*) engines
@@ -102,6 +105,8 @@ public:
     Status setEnabled(const std::string& id, bool enabled);
     // MG-253: registry.unknown for an unknown id, registry.bad_policy for a non-open policy without a reason.
     Status declareSeedPolicy(const std::string& id, SeedPolicy policy, std::string reason);
+    // MG-1544: marks an engine that holds pitches on purpose (registry.unknown for an unknown id).
+    Status declareSustained(const std::string& id);
     bool enabled(const std::string& id) const;
     bool contains(const std::string& id) const;
     Result<StrategyInfo> info(const std::string& id) const;
@@ -109,6 +114,9 @@ public:
     // Validates parameters (unknown/out-of-range rejected), fills defaults, runs with a substream named by id.
     // substreamById=false runs every strategy on the same stream (used by the catalog alias check).
     Result<std::vector<Note>> run(const std::string& id, StrategyInput input, const RandomStream& seedStream, bool substreamById = true) const;
+    // Edit never falls back to run(). Keep input order and identity, even on coincident events.
+    Result<std::vector<Note>> edit(const std::string& id, const std::vector<Note>& supplied,
+                                  StrategyInput input, RandomStream& rng) const;
     std::size_t size() const { return entries_.size(); }
     static const GeneratorRegistry& builtin();  // the documented catalog (MG-059)
 
@@ -120,6 +128,14 @@ private:
 };
 void registerBuiltinStrategies(GeneratorRegistry& r);  // implemented in catalog.cpp
 
+// MG-1539 chord-following mode (contract: specs/1539-mg-1539-generation-engines-musician-create-part-1-of-2-part-5/
+// contracts/follow-chords.md). A lead engine is a strategy whose roles include Lead. runFollowingChords runs `id`
+// through reg.run with chord_snap = 1 when the strategy declares it, then applies snapStrongBeatsToChordTones over
+// the result. Engine defaults are unchanged; errors from info and run are returned as they are.
+bool isLeadEngine(const StrategyInfo& s);
+Result<std::vector<Note>> runFollowingChords(const GeneratorRegistry& reg, const std::string& id, StrategyInput input,
+                                             const RandomStream& seedStream);
+
 // Catalog fixtures (MG-059): standard input per strategy and a stable output fingerprint.
 Context catalogFixtureContext();                           // D minor, 128 BPM, 4/4, i-VI-III-VII over 8 bars
 StrategyInput catalogFixtureInput(const StrategyInfo& s);  // range chosen from the strategy's first role
@@ -128,6 +144,14 @@ inline constexpr std::uint64_t kCatalogFixtureSeed = 2026;
 // MG-1262: runs strategy `id` on `input` with seeds 1 and 2 and compares the catalog fingerprints. true = the seed
 // changes the notes, false = both seeds give the same notes, nullopt = a run was refused (sensitivity unknown).
 std::optional<bool> measureSeedSensitivity(const GeneratorRegistry& reg, const std::string& id, const StrategyInput& input);
+// MG-1543 (contract: specs/1543-mg-1543-generation-engines-musician-create-part-2-of-2/contracts/mg-1543.md). A pitched
+// engine has a role other than Drums and Percussion. seedIndependenceNote says whether the seed matters, for display:
+// a declared independent policy gives "seed-independent (declared): <reason>"; otherwise the MG-1262 measurement on
+// the catalogue fixture: refused -> "seed effect unknown (...)", same notes -> "seed-independent (measured: ...)",
+// different notes -> empty for an open policy, "seed-limited (declared): <reason>" for a limited one. A limited
+// policy's reason is appended to the unknown and same-notes texts.
+bool isPitchedEngine(const StrategyInfo& s);
+std::string seedIndependenceNote(const GeneratorRegistry& reg, const StrategyInfo& s);
 
 // ---------------- MG-052 fractal ----------------
 struct FractalSpec { int depth = 3; int branching = 2; std::size_t maxEvents = 512; double keepProbability = 0.85; };

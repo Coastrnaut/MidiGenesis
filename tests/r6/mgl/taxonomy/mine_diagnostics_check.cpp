@@ -2,7 +2,7 @@
 // planted fixture root (taxonomy_fixture: every loader record counted once (with diagnostics, without, unreadable) plus
 // the P1 rows; turn kinds and next-turn dispositions; registry join and the unregistered block; byte-identical reruns
 // equal to the committed taxonomy.json; --check; a missing listed source refused with nothing written).
-// Converted to C++ by MG-974 (Round 7 HC; was test_mine_diagnostics.py). Subject: `midigenesis_studio_core studio
+// Converted to C++ by MG-974 (the platform plan HC; was test_mine_diagnostics.py). Subject: `midigenesis_studio_core studio
 // corpus taxonomy` and `studio corpus read` (MG-913, the owners after G6), run as subprocesses; JSON read with the
 // test-only reader. Exit 0 only when every check passes (the CTest has no pass pattern; the OK line is printed anyway).
 // `--write` regenerates the committed taxonomy.json from a fresh planted root (a tool mode, never run by CTest).

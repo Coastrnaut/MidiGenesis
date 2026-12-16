@@ -7,7 +7,7 @@
 //   (d) no melody before the boundary -> no_melody_before for pitch jump, long note and tonic;
 //   (e) percussion only across a boundary -> density defined, pitch jump and continuity unknown;
 //   (f) the report carries cadence_scope, cadence_scope_flags and the consumer rule;
-//   (g) the 24 R6-004 songs: boundaries = distinct section starts after tick 0, six entries per boundary;
+//   (g) the 24 plan item 004 songs: boundaries = distinct section starts after tick 0, six entries per boundary;
 //   (h) byte-identical JSON on a second run;
 //   (i) the registry holds the six ids, family seam, descriptors with unchecked cards, after the song family.
 // Red-team fixes (specs/756-*/redteam-dispositions.md):
@@ -370,7 +370,7 @@ MG_TEST_MAIN_ARGS(r6_seam_metrics_check, int argc, char** argv) {
         EXPECT(j["cadence_quantisation_guard"].asString() == "v2_onset_pre1", "seam report records the MG-885 guard");
         EXPECT(j["cadence_voice_separation"].asString() == "sep/1", "seam report records the MG-890 sep/1 voice separation");
     }
-    // (g) R6-004 songs
+    // (g) plan item 004 songs
     std::vector<std::string> errors;
     const auto songs = cadtest::loadSongs(argv[1], errors);
     for (const auto& e : errors) fail(e);

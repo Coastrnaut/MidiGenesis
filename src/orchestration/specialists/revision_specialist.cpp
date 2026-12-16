@@ -7,10 +7,10 @@
 #include <algorithm>
 #include <cmath>
 #include <set>
-#include <tuple>
 
 #include "midigenesis/analysis/localization.h"
 #include "midigenesis/analysis/metric_registry.h"
+#include "revision_checks.h"
 #include "specialist_util.h"
 
 namespace mg::orch {
@@ -33,18 +33,6 @@ std::map<std::string, double> objectiveValues(const std::vector<analysis::Object
         if (auto v = analysis::objectiveValue(o, it == values.end() ? nullptr : &*it)) out[o.metricId] = round4(*v);
     }
     return out;
-}
-
-double jaccardDistance(const std::vector<Note>& a, const std::vector<Note>& b) {
-    std::set<std::pair<Tick, int>> ea, eb;
-    for (const auto& n : a) ea.insert({n.start, n.pitch});
-    for (const auto& n : b) eb.insert({n.start, n.pitch});
-    std::set<std::pair<Tick, int>> u = ea;
-    u.insert(eb.begin(), eb.end());
-    if (u.empty()) return 0.0;
-    std::size_t inter = 0;
-    for (const auto& x : ea) inter += eb.count(x);
-    return 1.0 - static_cast<double>(inter) / static_cast<double>(u.size());
 }
 
 }  // namespace
@@ -175,21 +163,6 @@ RevisionResult proposeRevisions(const Snapshot& snapshot, const CriticReport& cr
                     if (n.start >= ws && n.start < we) v.push_back(n);
             return v;
         };
-        auto outsideUnchanged = [&](const Composition& rc) {
-            if (rc.tracks.size() != c.tracks.size()) return false;
-            for (std::size_t i = 0; i < c.tracks.size(); ++i) {
-                std::vector<std::tuple<Tick, int, Tick, int, int>> a, b;
-                auto in = [&](const std::string& name, const Note& n) { return name == tr->name && n.start >= ws && n.start < we; };
-                for (const auto& n : c.tracks[i].notes)
-                    if (!in(c.tracks[i].name, n)) a.push_back({n.start, n.pitch, n.duration, n.velocity, static_cast<int>(n.articulation)});
-                for (const auto& n : rc.tracks[i].notes)
-                    if (!in(rc.tracks[i].name, n)) b.push_back({n.start, n.pitch, n.duration, n.velocity, static_cast<int>(n.articulation)});
-                std::sort(a.begin(), a.end());
-                std::sort(b.begin(), b.end());
-                if (a != b) return false;
-            }
-            return true;
-        };
         const auto current = windowNotes(c);
         std::vector<std::vector<Note>> kept;
         const std::size_t attempts = 4 * request.candidatesPerFinding;
@@ -224,16 +197,16 @@ RevisionResult proposeRevisions(const Snapshot& snapshot, const CriticReport& cr
                 continue;
             }
             const Composition& rc = dry.project.score;
-            if (!outsideUnchanged(rc)) {
+            if (!detail::outsideUnchanged(c, rc, tr->name, ws, we)) {
                 out.rejected.push_back({f.id, tag, "notes outside the window changed"});
                 continue;
             }
             const auto win = windowNotes(rc);
-            if (jaccardDistance(win, current) < kMinRevisionDistance) {
+            if (detail::tooClose(win, current, kMinRevisionDistance)) {
                 out.rejected.push_back({f.id, tag, "the window is (almost) unchanged"});
                 continue;
             }
-            if (std::any_of(kept.begin(), kept.end(), [&](const std::vector<Note>& o) { return jaccardDistance(win, o) < kMinRevisionDistance; })) {
+            if (std::any_of(kept.begin(), kept.end(), [&](const std::vector<Note>& o) { return detail::tooClose(win, o, kMinRevisionDistance); })) {
                 out.rejected.push_back({f.id, tag, "too close to an accepted variant"});
                 continue;
             }

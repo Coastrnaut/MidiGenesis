@@ -1,7 +1,8 @@
-// MG-1025 (Round 8 F08-4, AC02): the shared atomic writer (fault at every step, a child killed before the replace, two
+// MG-1025 (the refactor plan F08-4, AC02): the shared atomic writer (fault at every step, a child killed before the replace, two
 // writers racing), the bounded reader, the path helpers and the forwards' unchanged codes and messages.
-//   util_file_io_check faults <work> | kill <work> | kill_child <work> [replace] | replace <work> | race <work> | read <work> | paths <work>
+//   util_file_io_check faults <work> | kill <work> | kill_child <work> [replace] | replace <work> | place <work> | race <work> | read <work> | paths <work>
 #include <atomic>
+#include <cerrno>
 #include <chrono>
 #include <cstdint>
 #include <filesystem>
@@ -106,6 +107,13 @@ void faultsCase(const fs::path& dir) {
     st = pf::saveAtomic(target, "again", {});
     expect(st.ok() && readFile(target) == "again" && readFile(bak) == kOld, "no backup unless asked");
 
+    // MG-1282: only the folder flush fails: its own code, the new file is in place.
+    pf::SaveOptions folderFlush;
+    folderFlush.failAt = pf::SaveStep::FolderFlush;
+    st = pf::saveAtomic(target, "flushed", folderFlush);
+    expect(!st.ok() && st.error().code == "io.folder_flush", "folder flush has its own code");
+    expect(readFile(target) == "flushed" && leftovers(target).empty(), "folder flush: the new file is in place");
+
     const fs::path fresh = dir / "fresh.mid";
     std::error_code ec;
     fs::remove(fresh, ec);
@@ -206,6 +214,54 @@ void replaceCase(const fs::path& dir) {
     expect(pf::replaceFile(tmp, target).ok() && readFile(target) == "first\n" && !fs::exists(tmp), "gives a new target its name");
     const auto none = pf::replaceFile(tmp, target);
     expect(!none.ok() && none.error().code == "io.flush" && readFile(target) == "first\n", "missing prepared file: target intact");
+}
+
+// MG-1282: placeNewFile flushes, then names in one step that never replaces; a failure leaves the prepared file.
+void placeCase(const fs::path& dir) {
+    const fs::path target = dir / "song.mgarchive";
+    const fs::path tmp = preparedFile(target);
+    std::error_code ec;
+    for (const bool byLink : {false, true}) {
+        const std::string what = byLink ? " (hard link)" : " (rename)";
+        pf::SaveOptions o;
+        o.noHardLink = !byLink;
+        o.noExclusiveRename = byLink;
+        fs::remove(target, ec);
+        writeFile(tmp, "new contents\n");
+        bool named = false;
+        o.beforePublish = [&] { named = true; };
+        o.failAt = pf::SaveStep::Flush;
+        auto st = pf::placeNewFile(tmp, target, o);
+        expect(!st.ok() && st.error().code == "io.flush" && !named, "not flushed: the naming is not reached" + what);
+        expect(!fs::exists(target) && readFile(tmp) == "new contents\n", "not flushed: no name, prepared file left" + what);
+        o.beforePublish = {};
+        o.failAt = pf::SaveStep::FolderFlush;
+        st = pf::placeNewFile(tmp, target, o);
+        expect(!st.ok() && st.error().code == "io.folder_flush", "folder flush has its own code" + what);
+        expect(readFile(target) == "new contents\n" && !fs::exists(tmp), "folder flush: the file is in place" + what);
+        o.failAt = pf::SaveStep::None;
+        writeFile(target, kOld);
+        writeFile(tmp, "new contents\n");
+        st = pf::placeNewFile(tmp, target, o);
+        expect(!st.ok() && st.error().code == "io.exists" && mg::sha256Hex(readFile(target)) == kOldSha, "a taken name is kept" + what);
+        fs::remove(target, ec);
+        expect(pf::placeNewFile(tmp, target, o).ok() && readFile(target) == "new contents\n" && !fs::exists(tmp), "a free name is given" + what);
+        expect(pf::checkPlaceNewFile(dir / ".p1", dir / ".p2", o).ok(), "the check finds the step" + what);
+    }
+    pf::SaveOptions neither;
+    neither.noHardLink = neither.noExclusiveRename = true;
+    fs::remove(target, ec);
+    writeFile(tmp, "new contents\n");
+    const auto st = pf::placeNewFile(tmp, target, neither);
+    expect(!st.ok() && st.error().code == "io.no_exclusive_rename" && !fs::exists(target) && fs::exists(tmp), "neither step: refused");
+    const auto check = pf::checkPlaceNewFile(dir / ".p1", dir / ".p2", neither);
+    expect(!check.ok() && check.error().code == "io.no_exclusive_rename", "neither step: found by the check");
+    expect(!fs::exists(dir / ".p1") && !fs::exists(dir / ".p2"), "the check leaves nothing");
+    expect(pf::checkPlaceNewFile(dir / "no-such-folder" / ".p1", dir / "no-such-folder" / ".p2").ok(), "a folder that refuses files is not judged");
+
+    // Only these errors of a folder flush mean "not supported"; a real failure or a missing right never does.
+    for (const int e : {EINVAL, ENOTSUP, EOPNOTSUPP, ENOSYS}) expect(pf::folderFlushUnsupported(e), "unsupported errno " + std::to_string(e));
+    for (const int e : {0, EACCES, EPERM, EIO, ENOSPC, EBADF, EROFS}) expect(!pf::folderFlushUnsupported(e), "other errno " + std::to_string(e));
 }
 
 void raceCase(const fs::path& dir) {
@@ -365,14 +421,16 @@ MG_TEST_MAIN_ARGS(util_file_io_check, int argc, char** argv) {
         std::error_code ec;
         replaceCase(dir);
         killCase(dir, fs::absolute(fs::path(argv[0]), ec), true);
-    } else if (mode == "race")
+    } else if (mode == "place")
+        placeCase(dir);
+    else if (mode == "race")
         raceCase(dir);
     else if (mode == "read")
         readCase(dir);
     else if (mode == "paths")
         pathsCase(dir);
     else {
-        std::cerr << "usage: util_file_io_check faults|kill|kill_child|replace|race|read|paths <work>\n";
+        std::cerr << "usage: util_file_io_check faults|kill|kill_child|replace|place|race|read|paths <work>\n";
         return 2;
     }
     if (g_failures) return 1;

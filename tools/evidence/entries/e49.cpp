@@ -1,5 +1,5 @@
-// E49 MGL grammar-fuzz census (MG-805, R6-174; migrated by MG-940, Round 7 M4): the analysis of
-// scripts/experiments/e49/analysis.py up to the R7 rewrite, ported literally over recorded studio results.
+// E49 MGL grammar-fuzz census (MG-805; migrated by MG-940, M4): the analysis of
+// scripts/experiments/e49/analysis.py before its rewrite, ported literally over recorded studio results.
 //
 // The step list keeps the adaptive loop (research W6): per grammar and uniform arm `studio mgl fuzz` with successive
 // seeds from 20261203 until the replies' cases reach TARGET or a call fails or returns no case; the byte arm's target

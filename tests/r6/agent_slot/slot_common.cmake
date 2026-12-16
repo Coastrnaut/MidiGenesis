@@ -1,4 +1,4 @@
-# Shared helpers for the MG-842 (R6-266) slot tests: private scratch git repositories under the build tree with a copy
+# Shared helpers for the MG-842 slot tests: private scratch git repositories under the build tree with a copy
 # of cmake/agent_slot.cmake and a tiny configure preset. The real .claude/worktrees slots are never touched.
 cmake_minimum_required(VERSION 3.25)
 set(failures 0)

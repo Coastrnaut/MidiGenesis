@@ -9,6 +9,7 @@
 
 #include "midigenesis/core/fs.h"
 #include "midigenesis/export/audio.h"
+#include "midigenesis/export/fluidsynth.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/export/production_midi.h"
 #include "midigenesis/midi/smf.h"
@@ -24,7 +25,32 @@ std::vector<std::string> AssistantPlan::existing() const {
     return out;
 }
 
+bool AssistantPlan::sameTarget(const AssistantPlan& other) const {
+    return directory == other.directory && std::equal(files.begin(), files.end(), other.files.begin(), other.files.end(), [](const AssistantFile& a, const AssistantFile& b) {
+               return a.relative == b.relative && a.exists == b.exists && a.state == b.state;
+           });
+}
+
 namespace {
+// The size and the time of the last change of an existing file.
+std::string fileState(const fs::path& p) {
+    std::error_code ec;
+    const auto size = fs::file_size(p, ec);
+    const std::string bytes = ec ? "?" : std::to_string(size);
+    const auto time = fs::last_write_time(p, ec);
+    // libc++ keeps file_clock ticks in __int128, which has no std::to_string; MSVC and libstdc++ use 64 bits, where
+    // the cast changes nothing.
+    return bytes + "/" + (ec ? "?" : std::to_string(static_cast<long long>(time.time_since_epoch().count())));
+}
+ProductionOptions productionOptions(const Composition& c, const AssistantChoice& choice, const std::string& name) {
+    ProductionOptions opt;
+    opt.name = name;
+    opt.programChanges = choice.programChanges;
+    opt.excludeMuted = choice.excludeMuted;
+    if (choice.sectionClips) opt.clips = sectionClips(c);
+    opt.failAfterFile = choice.failAfterFile;
+    return opt;
+}
 std::string assistantName(const Composition& c, const AssistantChoice& choice) {
     const std::string raw = !choice.name.empty() ? choice.name : (!c.title.empty() ? c.title : std::string("Untitled"));
     return safeFileName(raw);
@@ -40,7 +66,7 @@ std::string stemBase(const Composition& c, std::size_t ti) {
 
 Result<AssistantPlan> planAssistantExport(const Composition& c, const std::string& parentDir, const AssistantChoice& choice) {
     using R = Result<AssistantPlan>;
-    if (!choice.songMidi && !choice.trackMidi && !choice.stemMetadata && !choice.audioPreviews)
+    if (!choice.songMidi && !choice.trackMidi && !choice.stemMetadata && !choice.audioPreviews && !choice.sectionClips)
         return R::fail("export.nothing", "nothing is selected to export");
     std::error_code ec;
     const fs::path parent = pathFromUtf8(parentDir);
@@ -48,10 +74,14 @@ Result<AssistantPlan> planAssistantExport(const Composition& c, const std::strin
     bool anyEvents = false;
     for (const auto& t : c.tracks) anyEvents = anyEvents || !t.notes.empty() || !t.controls.empty();
     if (!anyEvents) return R::fail("production.empty", "the composition has no notes or controller events");
-    auto built = buildProductionSmf(c, ProductionOptions{});  // the production defaults decide which stems exist
-    if (!built) return built.error();
     AssistantPlan plan;
     plan.name = assistantName(c, choice);
+    const ProductionOptions opt = productionOptions(c, choice, plan.name);
+    if (choice.sectionClips && opt.clips.empty()) return R::fail("production.clip_range", "the song has no sections");
+    auto built = buildProductionSmf(c, opt);  // the options of the run decide which stems exist
+    if (!built) return built.error();
+    if (choice.excludeMuted)
+        if (auto rest = withoutMutedTracks(c); !rest) return rest.error();
     const fs::path dir = parent / pathFromUtf8(plan.name);
     plan.directory = pathToUtf8(dir);
     auto add = [&](const std::string& rel, AssistantKind kind) {
@@ -59,6 +89,7 @@ Result<AssistantPlan> planAssistantExport(const Composition& c, const std::strin
         f.relative = rel;
         f.kind = kind;
         f.exists = fs::exists(dir / pathFromUtf8(rel), ec);
+        if (f.exists) f.state = fileState(dir / pathFromUtf8(rel));
         plan.files.push_back(f);
     };
     std::vector<std::size_t> stems;
@@ -67,6 +98,12 @@ Result<AssistantPlan> planAssistantExport(const Composition& c, const std::strin
     if (choice.songMidi) add(plan.name + ".mid", AssistantKind::SongMidi);
     if (choice.trackMidi)
         for (auto ti : stems) add("stems/" + stemBase(c, ti) + ".mid", AssistantKind::TrackMidi);
+    if (choice.sectionClips) {
+        const auto clips = productionClips(c, built.value(), opt);
+        if (!clips) return clips.error();
+        for (const auto& clip : clips.value())
+            for (const auto& [track, rel] : clip.files) add(rel, AssistantKind::SectionClip);
+    }
     if (choice.stemMetadata) {
         add("stems.json", AssistantKind::StemMetadata);
         add("daw_import_checklist.md", AssistantKind::StemMetadata);
@@ -79,17 +116,24 @@ Result<AssistantPlan> planAssistantExport(const Composition& c, const std::strin
 }
 
 Result<AssistantResult> runAssistantExport(const Composition& c, const std::string& parentDir, const AssistantChoice& choice,
-                                           const ConfirmReplace& confirm, const SynthBackend* backend) {
+                                           const ConfirmReplace& confirm, const SynthBackend* backend, const AssistantPlan* shown) {
     using R = Result<AssistantResult>;
     auto planned = planAssistantExport(c, parentDir, choice);
     if (!planned) return planned.error();
     AssistantResult res;
     res.plan = std::move(planned).take();
+    const auto changed = [] { return R::fail("export.target_changed", "the files in the destination folder changed after they were listed; nothing was written"); };
+    if (shown && !shown->sameTarget(res.plan)) return changed();
     const auto existing = res.plan.existing();
     // Explicit overwrite: nothing is written (not even staging) before the person agrees to replace named files.
     if (!existing.empty() && !(confirm && confirm(existing))) {
         res.cancelled = true;
         return res;
+    }
+    if (shown) {  // the question may have been open for a while
+        auto now = planAssistantExport(c, parentDir, choice);
+        if (!now) return now.error();
+        if (!now.value().sameTarget(res.plan)) return changed();
     }
     std::error_code ec;
     const fs::path parent = pathFromUtf8(parentDir);
@@ -107,10 +151,7 @@ Result<AssistantResult> runAssistantExport(const Composition& c, const std::stri
     const bool needProduction = std::any_of(res.plan.files.begin(), res.plan.files.end(), [](const AssistantFile& f) { return f.kind != AssistantKind::AudioPreview; });
     std::set<std::string> produced;
     if (needProduction) {
-        ProductionOptions opt;
-        opt.name = res.plan.name;
-        opt.failAfterFile = choice.failAfterFile;
-        auto prod = exportProductionMidi(c, pathToUtf8(staging), opt);
+        auto prod = exportProductionMidi(c, pathToUtf8(staging), productionOptions(c, choice, res.plan.name));
         if (!prod) return prod.error();
         produced.insert(prod.value().files.begin(), prod.value().files.end());
         for (const auto& f : res.plan.files)
@@ -137,10 +178,15 @@ Result<AssistantResult> runAssistantExport(const Composition& c, const std::stri
         if (auto st = place(f, bytes.value()); !st) return st.error();
     }
 
+    if (needProduction) res.sharedChannels = channelConflictText(c);  // MG-3546 amendment 001
+
     // Audio previews: the whole song, then each track soloed, with the selected instrument source.
     for (const auto& f : res.plan.files) {
         if (f.kind != AssistantKind::AudioPreview) continue;
         Composition part = c;
+        if (choice.excludeMuted)
+            for (auto& t : part.tracks)
+                if (t.muted) t.notes.clear();
         if (f.relative != "audio/" + res.plan.name + ".wav") {
             for (std::size_t ti = 0; ti < c.tracks.size(); ++ti) {
                 const bool mine = f.relative == "audio/" + stemBase(c, ti) + ".wav";

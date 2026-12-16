@@ -1,4 +1,4 @@
-# MG-1017 (Round 8 F36, FR-009): mg_evidence (which carries `sources check`) links no network library, so no
+# MG-1017 (the refactor plan F36, FR-009): mg_evidence (which carries `sources check`) links no network library, so no
 # connection can be attempted at run time. The configure writes the link closure of mg_evidence (mg_link_closure of
 # cmake/MidiGenesisQtFreeGuard.cmake, through imported targets and generator expressions) to CLOSURE; this check fails
 # on any network item in it, proves itself on a planted closure (each planted item must be found), and checks that the

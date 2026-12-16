@@ -1,4 +1,4 @@
-# mg_evidence (MG-906, Round 7 G1; owner Q2: a separate tool, not mg_ledger subcommands): the evidence governance of
+# mg_evidence (MG-906; owner Q2: a separate tool, not mg_ledger subcommands): the evidence governance of
 # scripts/experiments (registry, freeze, equivalence, bundles, transcripts, release ...) in Qt-free C++. It links
 # mg_core (JSON, sha256, statistics) and mg_ledger_lib (only for the allowlisted process helper, which starts git and
 # programs; mg_ledger_lib itself links nothing). Never installed. Portable standard C++ only (tooling-portable check).
@@ -31,6 +31,7 @@ add_library(mg_evidence_lib STATIC
     runner_checks.cpp
     deviations.cpp
     runner_commands.cpp
+    run_preflight.cpp  # owner decision 97: the one registered-run preflight (start, retry, resume)
     build_record.cpp
     build_commands.cpp
     pyfmt.cpp
@@ -45,7 +46,7 @@ add_library(mg_evidence_lib STATIC
     claims.cpp
     tables.cpp
     claims_commands.cpp
-    # Round 7 OA: mg_evidence run (MG-951 runner Context, MG-952 rendering)
+    # mg_evidence run (MG-951 runner Context, MG-952 rendering)
     run_state.cpp
     run.cpp
     run_steps.cpp
@@ -53,14 +54,14 @@ add_library(mg_evidence_lib STATIC
     run_prereg.cpp
     journal.cpp
     runall.cpp
-    # Round 7 OB: clean room (MG-953)
+    # clean room (MG-953)
     cleanroom.cpp
     reproduce.cpp
-    reproduce_label.cpp  # Round 8 MG-1162: reproduce label
+    reproduce_label.cpp  # MG-1162: reproduce label
     reproduce_track.cpp
     release.cpp
-    licences.cpp  # Round 8 MG-1247: licence classes
-    # Round 7 OC: mg_evidence op (MG-956..959, the studio.py operator)
+    licences.cpp  # MG-1247: licence classes
+    # mg_evidence op (MG-956..959, the studio.py operator)
     op_session.cpp
     op_child.cpp
     op_verbs.cpp
@@ -68,7 +69,7 @@ add_library(mg_evidence_lib STATIC
     op_experiment.cpp
     op_lint.cpp
     op_tools.cpp
-    # Round 7 M1-M3 entry analyses (MG-930..934 shared design, specs/930-mg-930-migrate-e02-to-cli/research.md)
+    # M1-M3 entry analyses (MG-930..934 shared design, specs/930-mg-930-migrate-e02-to-cli/research.md)
     entries/pyjson.cpp
     entries/recorded.cpp
     entries/entry.cpp
@@ -76,47 +77,47 @@ add_library(mg_evidence_lib STATIC
     entries/e17.cpp
     entries/e29.cpp
     entries/e59.cpp
-    # Round 7 M2 (MG-935..937)
+    # M2 (MG-935..937)
     entries/e43.cpp
     entries/e63.cpp
     entries/e57.cpp
     entries/e52.cpp
     entries/e31.cpp
-    # Round 7 M4 (MG-940/941)
+    # M4 (MG-940/941)
     entries/m4common.cpp
     entries/e51.cpp
     entries/e48.cpp
     entries/e49.cpp
     entries/e42.cpp
     entries/e47.cpp
-    entries/m3common.cpp  # Round 7 M3 (MG-938, MG-939)
+    entries/m3common.cpp  # M3 (MG-938, MG-939)
     entries/m3step.cpp
     entries/e03.cpp
     entries/e64.cpp
     entries/e01.cpp
     entries/e07.cpp
     entries/e44.cpp
-    entries/m6common.cpp  # Round 7 M6 (MG-945, MG-946)
+    entries/m6common.cpp  # M6 (MG-945, MG-946)
     entries/e05.cpp
     entries/e08.cpp
     entries/e09.cpp
     entries/e11.cpp
     entries/e10.cpp
-    # Round 7 M5 (MG-942..944)
+    # M5 (MG-942..944)
     entries/e39.cpp
     entries/e32.cpp
     entries/e50.cpp
     entries/e04.cpp
     entries/e58.cpp
     entries/e56.cpp
-    # Round 7 M7 (MG-947/948)
+    # M7 (MG-947/948)
     entries/m7common.cpp
     entries/e13.cpp
     entries/e60.cpp
     entries/e14.cpp
     entries/e15.cpp
     entries/e26.cpp
-    # Round 7 M8 (MG-949)
+    # M8 (MG-949)
     entries/m8common.cpp
     entries/e34.cpp
     entries/e35.cpp
@@ -124,50 +125,51 @@ add_library(mg_evidence_lib STATIC
     entries/e41.cpp
     entries/e65.cpp
     entries/e46.cpp
-    entries/e06.cpp  # Round 7 M9 (MG-931)
-    # Round 8 MG-1110: the brief overlap audit (mg_evidence audit measure | overlap | fingerprint)
+    entries/e06.cpp  # M9 (MG-931)
+    # MG-1110: the brief overlap audit (mg_evidence audit measure | overlap | fingerprint)
     audit/audit_rules.cpp
     audit/audit_text.cpp
     audit/audit_melody.cpp
     audit/audit_readers.cpp
     audit/audit_commands.cpp
-    # Round 8 MG-1042: typed kit definitions (mg_evidence kit validate | migrate | map | scaffold)
+    # MG-1042: typed kit definitions (mg_evidence kit validate | migrate | map | scaffold)
     kit/definition.cpp
     kit/migrate.cpp
     kit/kit_commands.cpp
-    # Round 8 MG-1043: kit operation registry, plan, run, parity, overhead
+    # MG-1043: kit operation registry, plan, run, parity, overhead
     kit/ops/registry.cpp
     kit/ops/operations.cpp
     kit/ops/regen_arms.cpp
     kit/run/plan.cpp
     kit/run/run.cpp
     kit/run/report.cpp
-    # Round 8 MG-1044: kit attempt records (lineage, verify, sanitize, recover, curate, replay, fidelity)
+    # MG-1044: kit attempt records (lineage, verify, sanitize, recover, curate, replay, fidelity)
     kit/records/record.cpp
     kit/records/lineage.cpp
     kit/records/integrity.cpp
+    kit/records/bundle_parts.cpp
     kit/records/sanitize.cpp
     kit/records/replay.cpp
     kit/records/fidelity.cpp
-    # Round 8 MG-1045: kit paired checks (check, compare, paired) and the blind listening packet
+    # MG-1045: kit paired checks (check, compare, paired) and the blind listening packet
     kit/verify/check.cpp
     kit/verify/compare.cpp
     kit/verify/paired.cpp
     kit/packet/packet.cpp
-    # Round 8 MG-1046: kit dev corpus, regress, promotion record and grouped report
+    # MG-1046: kit dev corpus, regress, promotion record and grouped report
     kit/promote/corpus.cpp
     kit/promote/regress.cpp
     kit/promote/promote.cpp
     kit/promote/report.cpp
-    sources.cpp  # Round 8 F36 (MG-1017): sources check
-    listening_check.cpp  # Round 8 MG-1140: listening-check
-    # Round 8 MG-1069: recipe lifecycle decisions and caller maps
+    sources.cpp  # F36 (MG-1017): sources check
+    listening_check.cpp  # MG-1140: listening-check
+    # MG-1069: recipe lifecycle decisions and caller maps
     kit/recipes/recipe_decide.cpp
-    # Round 8 MG-1103: the 0 USD negative and positive controls (kit controls generate | compare)
+    # MG-1103: the 0 USD negative and positive controls (kit controls generate | compare)
     kit/controls/generate.cpp
     kit/controls/derange.cpp
     kit/controls/compare.cpp
-    # Round 8 MG-1150: NE6' pair driver (mg_evidence ne6 check-order | run)
+    # MG-1150: NE6' pair driver (mg_evidence ne6 check-order | run)
     ne6/order.cpp
     ne6/params.cpp
     ne6/workspace.cpp
@@ -175,6 +177,7 @@ add_library(mg_evidence_lib STATIC
     ne6/commands.cpp
     ne6_operator_scan.cpp  # MG-1151: operator-output Q scan
     token_bound.cpp  # MG-1153: token-bound --check
+    harmonise.cpp  # MG-1510: harmonise-compare (one melody, several families of chord methods)
     role_passk.cpp  # MG-1274: role-passk (per-role rejection rate and pass^k)
     cli_backend.cpp  # MG-1221: backend-fields (cell backend record contract)
     cli_backend_check.cpp  # MG-1222: backend-check (API and CLI cells never pooled)

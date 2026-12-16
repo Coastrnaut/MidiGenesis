@@ -1,4 +1,4 @@
-// MG-687 (R6-019): all-voices motif search. (US1) A hand-built song whose pad carries the lead's motif transposed in its
+// MG-687: all-voices motif search. (US1) A hand-built song whose pad carries the lead's motif transposed in its
 // middle voice (constant three-voice texture) and augmented 2/1 in its bass under a changing voicing: the search finds
 // both with the right voice and type, the MG-680 top-voice detector finds neither. Every inner_voice planting of the
 // MG-675 golden planted set tests/r6/transforms/labels (regenerated, output_sha256 checked) is found in its labelled

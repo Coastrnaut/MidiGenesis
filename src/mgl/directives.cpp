@@ -5,13 +5,22 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <functional>
+#include <iterator>
+#include <map>
 #include <numeric>
 #include <optional>
+#include <set>
 #include <string>
 
 #include "midigenesis/theory/theory.h"
+#include "plan_values.h"
+#include "scale_steps.h"
 
 namespace mg::mgl {
+
+const char* const kVoicingHeardCode = "mgl.compile.voicing_heard";  // MG-1518, emitted by the compiler
+
 namespace {
 
 std::string idx(const char* kind, std::size_t i) { return std::string("/") + kind + "/" + std::to_string(i); }
@@ -20,25 +29,6 @@ int foldMidi(int p) {
     while (p > 127) p -= 12;
     while (p < 0) p += 12;
     return p;
-}
-
-// Diatonic degree (octave-aware; a chromatic pitch takes the scale degree below it) and its pitch, as theme_follow.cpp.
-int absoluteDegree(int pitch, int tonic, const std::vector<int>& iv) {
-    const int n = static_cast<int>(iv.size());
-    const int rel = pitch - tonic;
-    const int oct = rel >= 0 ? rel / 12 : -((-rel + 11) / 12);
-    const int r = rel - oct * 12;
-    int i = 0;
-    for (int k = 0; k < n; ++k)
-        if (iv[static_cast<std::size_t>(k)] <= r) i = k;
-    return oct * n + i;
-}
-
-int degreePitch(int degree, int tonic, const std::vector<int>& iv) {
-    const int n = static_cast<int>(iv.size());
-    const int oct = degree >= 0 ? degree / n : -((-degree + n - 1) / n);
-    const int i = degree - oct * n;
-    return tonic + oct * 12 + iv[static_cast<std::size_t>(i)];
 }
 
 const std::vector<int>* scaleOf(const KeySignature& key, theory::Scale& holder) {
@@ -99,6 +89,131 @@ void applySectionEnergy(std::vector<Note>& notes, Tick s0, Tick s1, double a, do
     }
 }
 
+void applyBarLevel(std::vector<Note>& notes, Tick b0, Tick b1, const BarLevel& level, bool drums) {
+    const auto inBar = [&](const Note& n) { return n.start >= b0 && n.start < b1; };
+    if (level.intensity) {
+        std::vector<Note> mine;
+        std::copy_if(notes.begin(), notes.end(), std::back_inserter(mine), inBar);
+        applySectionEnergy(mine, b0, b1, *level.intensity, *level.intensity);
+        auto next = mine.begin();
+        for (auto& n : notes)
+            if (inBar(n)) n.velocity = (next++)->velocity;
+    }
+    if (!level.polyphony || drums) return;
+    const auto room = static_cast<std::size_t>(std::max(1, *level.polyphony));
+    using Voices = std::multimap<int, std::size_t>;  // pitch -> note
+    const auto leastNeeded = [](Voices& v) { return v.size() > 2 ? std::next(v.begin()) : v.begin(); };
+    std::map<Tick, Voices> starts;
+    for (std::size_t i = 0; i < notes.size(); ++i)
+        if (inBar(notes[i])) starts[notes[i].start].emplace(notes[i].pitch, i);
+    std::set<std::size_t> dropped;
+    Voices sounding;
+    for (auto& [at, entering] : starts) {
+        std::erase_if(sounding, [&, now = at](const auto& v) { return notes[v.second].end() <= now; });
+        while (entering.size() > room) {
+            const auto it = leastNeeded(entering);
+            dropped.insert(it->second);
+            entering.erase(it);
+        }
+        while (!sounding.empty() && sounding.size() + entering.size() > room) {
+            const auto it = leastNeeded(sounding);
+            notes[it->second].duration = at - notes[it->second].start;
+            sounding.erase(it);
+        }
+        sounding.insert(entering.begin(), entering.end());
+    }
+    for (auto it = dropped.rbegin(); it != dropped.rend(); ++it) notes.erase(notes.begin() + static_cast<std::ptrdiff_t>(*it));
+}
+
+std::vector<Diagnostic> trackPromiseDiagnostics(const Document& doc, const Composition& c, const MusicalTimeline& tl) {
+    constexpr std::size_t kNamed = 20;
+    std::vector<Diagnostic> out;
+    for (std::size_t i = 0; i < doc.tracks.size() && i < c.tracks.size(); ++i) {
+        const TrackStmt& t = doc.tracks[i];
+        const auto barOf = [&](Tick start) {
+            const auto at = tl.tickToPosition(start);
+            return "bar " + (at.ok() ? std::to_string(at.value().bar) : std::string("?"));
+        };
+        const auto report = [&](const std::vector<std::string>& breaks, const char* code, const char* field, const std::string& hint) {
+            const auto add = [&](const std::string& message) {
+                Diagnostic d;
+                d.severity = Severity::Warning;
+                d.code = code;
+                d.message = "track " + t.name + ": " + message;
+                d.path = idx("tracks", i) + field;
+                d.location = t.loc;
+                d.hint = hint;
+                out.push_back(std::move(d));
+            };
+            for (std::size_t k = 0; k < breaks.size() && k < kNamed; ++k) add(breaks[k]);
+            if (breaks.size() > kNamed) add(std::to_string(breaks.size()) + " breaks in all, the first " + std::to_string(kNamed) + " are named");
+        };
+        if (!t.drumMap.empty()) {
+            std::vector<std::pair<std::string, int>> found;  // "note 49 in bar 2" and how often it sounds there, in the order of the song
+            for (const Note& n : c.tracks[i].notes) {
+                if (std::find(t.drumMap.begin(), t.drumMap.end(), n.pitch) != t.drumMap.end()) continue;
+                const std::string what = "note " + std::to_string(n.pitch) + " in " + barOf(n.start);
+                const auto same = std::find_if(found.begin(), found.end(), [&](const auto& f) { return f.first == what; });
+                if (same == found.end()) found.emplace_back(what, 1);
+                else ++same->second;
+            }
+            std::vector<std::string> breaks;
+            for (const auto& [what, times] : found)
+                breaks.push_back(what + " is not in the DRUM_MAP" + (times > 1 ? " (" + std::to_string(times) + " times)" : std::string()));
+            report(breaks, "mgl.compile.drum_map", "/drum_map", "choose a note of the kit, or add this one to DRUM_MAP if the kit has it");
+        }
+        if (t.maxLeap) {
+            std::map<Tick, int> top;  // the highest note at each start
+            for (const Note& n : c.tracks[i].notes) {
+                const auto [it, first] = top.emplace(n.start, n.pitch);
+                if (!first) it->second = std::max(it->second, n.pitch);
+            }
+            std::vector<std::string> breaks;
+            for (auto it = top.begin(); it != top.end() && std::next(it) != top.end(); ++it) {
+                const auto after = std::next(it);
+                if (const int leap = std::abs(after->second - it->second); leap > *t.maxLeap)
+                    breaks.push_back("the leap from " + pitchName(it->second) + " to " + pitchName(after->second) + " in " + barOf(after->first) + " is " +
+                                     std::to_string(leap) + " semitones, more than MAX_LEAP " + std::to_string(*t.maxLeap));
+            }
+            report(breaks, "mgl.compile.max_leap", "/max_leap", "move one of the two notes by an octave, or allow a larger MAX_LEAP");
+        }
+    }
+    return out;
+}
+
+std::vector<ControlEvent> controllerCurve(const ControllerCurve& curve, Tick s0, Tick s1, int ppq) {
+    const Tick step = std::max<Tick>(1, ppq / 8);
+    const Tick last = s1 > s0 ? (s1 - s0 - 1) / step : 0;  // the last step inside the section
+    const int to = curve.to.value_or(curve.from);
+    std::vector<ControlEvent> out;
+    for (Tick i = 0; i <= last; ++i) {
+        const int value = last == 0 ? to : static_cast<int>(std::lround(curve.from + double(to - curve.from) * double(i) / double(last)));
+        if (out.empty() || out.back().b != value) out.push_back({s0 + i * step, ControlType::ControlChange, curve.controller, value});
+    }
+    return out;
+}
+
+void applyVelocityCurve(std::vector<Note>& notes, const MusicalTimeline& tl, int startBar, int bars, int from, int to) {
+    std::map<int, std::vector<Note*>> inBar;  // bar of the section, from 0; -1 = before it
+    for (auto& n : notes) {
+        const auto at = tl.tickToPosition(n.start);
+        if (at.ok()) inBar[std::clamp(at.value().bar - startBar, -1, bars - 1)].push_back(&n);
+    }
+    for (auto& [bar, group] : inBar) {
+        const double target = bars > 1 && bar > 0 ? from + double(to - from) * bar / (bars - 1) : double(from);
+        double mean = 0.0;
+        for (const Note* n : group) mean += n->velocity;
+        mean /= double(group.size());
+        double scale = 1.0;  // of the distance of each note from the mean
+        for (const Note* n : group) {
+            const double away = n->velocity - mean;
+            if (away > 0.0) scale = std::min(scale, (127.0 - target) / away);
+            if (away < 0.0) scale = std::min(scale, (target - 1.0) / -away);
+        }
+        for (Note* n : group) n->velocity = std::clamp(static_cast<int>(std::lround(target + (n->velocity - mean) * scale)), 1, 127);
+    }
+}
+
 void applyVariation(std::vector<Note>& notes, double amount, bool percussive, const std::vector<ChordEvent>& chords, const KeySignature& key, int low,
                     int high, RandomStream rng) {
     if (!(amount > 0.0) || notes.empty()) return;
@@ -145,6 +260,93 @@ void applyVariation(std::vector<Note>& notes, double amount, bool percussive, co
     }
 }
 
+const MeterStmt* themeMeter(const Document& doc, const std::string& theme) {
+    const std::string* name = &theme;
+    for (std::size_t step = 0; step <= doc.themes.size(); ++step) {  // bounded: a FROM cycle is reported by the checks
+        const auto t = std::find_if(doc.themes.begin(), doc.themes.end(), [&](const ThemeStmt& x) { return x.name == *name; });
+        if (t == doc.themes.end()) return nullptr;
+        if (t->meter) return &*t->meter;
+        if (!t->from) return nullptr;
+        name = &*t->from;
+    }
+    return nullptr;
+}
+
+std::optional<ThemeBars> themeBars(const Document& doc, const std::string& theme, const MusicalTimeline& tl, int startBar, int bars) {
+    const MeterStmt* m = themeMeter(doc, theme);
+    if (!m || m->denominator <= 0 || bars <= 0) return std::nullopt;
+    const Rational written = Rational(m->numerator, m->denominator) * Rational(4LL * tl.ppq(), 1);
+    if (written.den != 1 || written.num <= 0) return std::nullopt;
+    ThemeBars out;
+    out.written = written.num;
+    bool other = false;
+    for (int k = 0; k < bars; ++k) {
+        const auto start = tl.barStart(startBar + k);
+        const auto length = tl.ticksPerBar(startBar + k);
+        if (!start.ok() || !length.ok()) return std::nullopt;
+        if (k == 0) out.barStarts.push_back(start.value());
+        out.barStarts.push_back(start.value() + length.value());
+        other = other || length.value() != out.written;
+    }
+    if (!other) return std::nullopt;
+    return out;
+}
+
+namespace {
+// The items [from, to) of `items` get a total length of `target`.
+void fitBar(std::vector<ThemeItem>& items, std::size_t from, std::size_t to, Tick target) {
+    Tick sum = 0;
+    for (std::size_t i = from; i < to; ++i) sum += items[i].second;
+    while (sum > target) {
+        std::size_t longest = from;
+        for (std::size_t i = from; i < to; ++i)
+            if (items[i].second >= items[longest].second) longest = i;
+        Tick& length = items[longest].second;
+        if (length <= 1) return;  // more items than ticks
+        const Tick excess = sum - target;
+        const Tick kept = std::max(length - excess, (length + 1) / 2);
+        sum -= length - kept;
+        length = kept;
+    }
+    items[to - 1].second += target - sum;
+}
+}  // namespace
+
+std::vector<ThemeItem> regroupBars(const std::vector<ThemeItem>& items, const ThemeBars& bars, Tick at) {
+    std::vector<ThemeItem> out = items;
+    auto bar = static_cast<std::size_t>(std::lower_bound(bars.barStarts.begin(), bars.barStarts.end(), at) - bars.barStarts.begin());
+    // The section bar `count` bars after bar b; behind the section the last bar length goes on.
+    const auto barsLength = [&](std::size_t b, std::size_t count) {
+        Tick sum = 0;
+        for (std::size_t k = b; k < b + count; ++k) {
+            const std::size_t last = std::min(k, bars.barStarts.size() - 2);
+            sum += bars.barStarts[last + 1] - bars.barStarts[last];
+        }
+        return sum;
+    };
+    Tick position = 0;  // in the theme as written
+    std::size_t from = 0;
+    while (from < items.size()) {
+        const Tick writtenBar = position / bars.written;
+        std::size_t to = from;
+        while (to < items.size() && position / bars.written == writtenBar) position += items[to++].second;
+        // An item that sounds through whole written bars keeps them: the group covers every bar up to the next start.
+        const Tick next = to < items.size() ? position / bars.written : (position + bars.written - 1) / bars.written;
+        const auto count = static_cast<std::size_t>(std::max<Tick>(1, next - writtenBar));
+        fitBar(out, from, to, barsLength(bar, count));
+        bar += count;
+        from = to;
+    }
+    return out;
+}
+
+Rational placedThemeLength(const Document& doc, const std::string& theme, const Rational& length, const Rational& bar) {
+    const MeterStmt* m = themeMeter(doc, theme);
+    if (!m || m->numerator <= 0 || m->denominator <= 0 || Rational(m->numerator, m->denominator) == bar) return length;
+    const Rational bars = length / Rational(m->numerator, m->denominator);
+    return Rational((bars.num + bars.den - 1) / bars.den, 1) * bar;
+}
+
 std::vector<ThemeItem> developStatement(const std::vector<ThemeItem>& items, std::string_view development, int statement, const KeySignature& key) {
     return developStatement(items, development, statement, key, nullptr);
 }
@@ -162,9 +364,7 @@ std::vector<ThemeItem> developStatement(const std::vector<ThemeItem>& items, std
     const int tonic = ((key.tonic % 12) + 12) % 12;
     const auto shift = [&](int p, int steps) {
         if (!iv) return fold(p + 2 * steps);
-        const int deg = absoluteDegree(p, tonic, *iv);
-        const int chromatic = p - degreePitch(deg, tonic, *iv);
-        return fold(degreePitch(deg + steps, tonic, *iv) + chromatic);
+        return fold(moveBySteps(p, steps, tonic, *iv));
     };
     std::vector<ThemeItem> out = items;
     if (development == "sequential") {
@@ -401,6 +601,91 @@ std::vector<Diagnostic> tensionRealisationDiagnostics(const Document& doc, const
     return ds;
 }
 
+bool followsVoicing(TrackRole role) {
+    switch (role) {
+        case TrackRole::Lead:
+        case TrackRole::Winds:
+        case TrackRole::Brass:
+        case TrackRole::Bass:
+        case TrackRole::Drums:
+        case TrackRole::Percussion: return false;
+        default: return true;
+    }
+}
+
+namespace {
+
+// The shape of `voices` (pitches from the top down), see applyVoicing.
+std::vector<int> voicingShape(std::vector<int> voices, const std::string& voicing) {
+    const int top = voices.front();
+    for (auto& p : voices) p = top - (((top - p) % 12) + 12) % 12;
+    std::sort(voices.begin(), voices.end(), std::greater<>());
+    const std::size_t n = voices.size();
+    if (voicing == "open") voices[n - 2] += 12;
+    else if (voicing == "drop2" || (voicing == "drop3" && n < 4)) voices[1] -= 12;
+    else if (voicing == "drop3") voices[2] -= 12;
+    else if (voicing == "spread") voices[n - 1] -= 12;
+    return voices;
+}
+
+}  // namespace
+
+std::size_t applyVoicing(std::vector<Note>& notes, const std::string& voicing, int low, int high) {
+    std::vector<std::size_t> order(notes.size());
+    for (std::size_t i = 0; i < order.size(); ++i) order[i] = i;
+    std::stable_sort(order.begin(), order.end(), [&](std::size_t x, std::size_t y) {
+        return notes[x].start != notes[y].start ? notes[x].start < notes[y].start : notes[x].pitch > notes[y].pitch;
+    });
+    // Where each pitch is played (as the engine wrote it) and until when it sounds (after the moves so far).
+    std::map<int, std::vector<Tick>> starts;
+    for (const std::size_t i : order) starts[notes[i].pitch].push_back(notes[i].start);
+    std::map<int, Tick> soundsUntil;
+    std::size_t shaped = 0;
+    for (std::size_t from = 0, to = 0; from < order.size(); from = to) {
+        const Tick at = notes[order[from]].start;
+        while (to < order.size() && notes[order[to]].start == at) ++to;
+        std::vector<std::size_t> voices, doubles;  // note indexes, highest first
+        for (std::size_t k = from; k < to; ++k) {
+            const std::size_t i = order[k];
+            const bool known = std::any_of(voices.begin(), voices.end(), [&](std::size_t v) { return (notes[v].pitch - notes[i].pitch) % 12 == 0; });
+            (known ? doubles : voices).push_back(i);
+        }
+        if (voices.size() >= 3) {
+            std::vector<int> pitches;
+            for (const std::size_t i : voices) pitches.push_back(notes[i].pitch);
+            const std::vector<int> shape = voicingShape(pitches, voicing);
+            for (const int octave : {0, 12, -12}) {
+                // the note that gets pitch p is the voice of the same pitch class
+                std::vector<int> moved(voices.size());
+                bool fits = true;
+                for (std::size_t v = 0; v < voices.size() && fits; ++v) {
+                    const Note& n = notes[voices[v]];
+                    for (const int p : shape)
+                        if ((p - n.pitch) % 12 == 0) moved[v] = p + octave;
+                    const int p = moved[v];
+                    fits = p >= low && p <= high;
+                    fits = fits && std::none_of(doubles.begin(), doubles.end(), [&](std::size_t d) { return notes[d].pitch == p; });
+                    if (const auto s = soundsUntil.find(p); fits && s != soundsUntil.end()) fits = s->second <= at;
+                    if (const auto s = starts.find(p); fits && s != starts.end()) {
+                        const auto next = std::upper_bound(s->second.begin(), s->second.end(), at);
+                        fits = next == s->second.end() || *next >= n.end();
+                    }
+                }
+                if (!fits) continue;
+                for (std::size_t v = 0; v < voices.size(); ++v) notes[voices[v]].pitch = moved[v];
+                ++shaped;
+                break;
+            }
+        }
+        for (std::size_t k = from; k < to; ++k) {
+            const Note& n = notes[order[k]];
+            auto& until = soundsUntil[n.pitch];
+            until = std::max(until, n.end());
+        }
+    }
+    return shaped;
+}
+
 std::vector<Diagnostic> directiveNoEffectDiagnostics(const Document& doc, const Arrangement& a, const MotifResolution& motifs, const MusicalTimeline& tl) {
     std::vector<Diagnostic> ds;
     // ENERGY a TO a
@@ -475,13 +760,17 @@ std::vector<Diagnostic> directiveNoEffectDiagnostics(const Document& doc, const 
             warn(ds, "theme " + th.name + ": DEVELOPMENT has no effect (every section that plays it holds only one statement)", p, th.loc,
                  "lengthen the section or shorten the theme so a second, developed statement fits");
     }
-    // VOICING is never generated; CADENCE acts where a pitched ENGINE cell plays a goal bar
+    // VOICING acts where a chord track plays the harmony (MG-1518); CADENCE where a pitched ENGINE cell plays a goal bar
     for (std::size_t i = 0; i < doc.harmonies.size(); ++i) {
         const HarmonyStmt& h = doc.harmonies[i];
         const std::string label = h.name.empty() ? std::string("harmony") : "harmony " + h.name;
-        if (h.voicing)
-            warn(ds, label + ": VOICING has no effect (engines voice the chords; chord events keep pitch classes only)", idx("harmonies", i) + "/voicing", h.loc,
-                 "remove VOICING, or choose a chord or pad engine whose voicing you want");
+        const bool voiced = std::any_of(a.cells.begin(), a.cells.end(), [&](const auto& c) {
+            return !c.muted && !c.engine.empty() && c.section < a.sections.size() && c.track < a.tracks.size() && followsVoicing(a.tracks[c.track].role) &&
+                   a.sections[c.section].harmony.value_or("main") == h.name;
+        });
+        if (h.voicing && !voiced)
+            warn(ds, label + ": VOICING has no effect (no ENGINE track that plays chords uses the harmony)", idx("harmonies", i) + "/voicing", h.loc,
+                 "remove VOICING, or add a chord or pad track with an ENGINE");
         if (h.cadences.empty()) continue;
         const int n = static_cast<int>(expandHarmonyBars(h).size());
         bool acts = false;

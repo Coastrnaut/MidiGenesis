@@ -15,6 +15,7 @@
 #include "midigenesis/core/build_provenance.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/mgl/directives.h"
 #include "midigenesis/mgl/exit_codes.h"
 #include "midigenesis/mgl/replay.h"
 #include "midigenesis/midi/smf.h"
@@ -126,6 +127,8 @@ Result<Json> cmdReproduce(Invocation& inv) {
     }
 
     gen::EngineMode engineMode = gen::EngineMode::Default;  // MG-760 (R6-200)
+    bool followChords = false;                               // MG-1539: from the stored song (mgl.follow_chords)
+    int drumFeelPercent = 0;                                 // MG-2072: from the stored song (mgl.drum_feel)
     if (params["engine_mode"].isString()) {
         auto m = gen::engineModeFromName(params["engine_mode"].asString());
         if (!m) return Result<Json>::fail("studio.usage.engine_mode", std::string("--engine-mode must be one of ") + gen::kEngineModeValues);
@@ -142,7 +145,8 @@ Result<Json> cmdReproduce(Invocation& inv) {
     std::string source;
     std::uint64_t seed = inv.seed.value_or(1);
     const BuildProvenance& now = thisBuild();
-    std::string buildMatch = "unknown";
+    std::optional<ws::RevisionProvenance> recordedWith;  // of a stored song
+    bool marked = true;                                  // MG-1518: the stored song says that its chords follow VOICING
     Json recordedBuild;
 
     if (params["mgl"].isString()) {
@@ -163,6 +167,15 @@ Result<Json> cmdReproduce(Invocation& inv) {
             return Result<Json>::fail("studio.usage.plan", "nothing to replay: give --mgl FILE, or a song whose version holds an attached plan (plan state " +
                                                                std::string(ws::planStateName(v.state)) + ")");
         source = v.planText;
+        {  // MG-1539 / MG-760: the compile switches stored with the song (an explicit --engine-mode wins)
+            const auto& md = snap->envelope.score.metadata;
+            if (auto it = md.find("mgl.follow_chords"); it != md.end()) followChords = it->second == "on";
+            if (auto it = md.find("mgl.drum_feel"); it != md.end())
+                for (int percent = 1; percent <= 100; ++percent)
+                    if (it->second == std::to_string(percent)) drumFeelPercent = percent;
+            if (auto it = md.find("mgl.engine_mode"); it != md.end() && !params["engine_mode"].isString())
+                if (auto m = gen::engineModeFromName(it->second)) engineMode = *m;
+        }
         if (!inv.seed) {
             const auto& md = snap->envelope.score.metadata;
             if (auto it = md.find("mgl.seed"); it != md.end()) {
@@ -179,7 +192,8 @@ Result<Json> cmdReproduce(Invocation& inv) {
             rec.smf = midi::writeSmf(midi::compositionToSmf(snap->envelope.score, midi::SmfExportVersion::V3));
         const ws::RevisionProvenance p = ws::revisionProvenance(snap->revision);
         recordedBuild = buildJson(p.compiler, p.fpMode, p.buildType, p.engineVersion);
-        buildMatch = mgl::buildMatch(p.compiler, p.fpMode, p.buildType, p.engineVersion, now);
+        recordedWith = p;
+        marked = snap->envelope.score.metadata.count(mgl::kVoicingMetadataKey) > 0;
         out["source"] = std::string("workspace");
         out["revision"] = snap->revision.id.str();
     }
@@ -196,7 +210,8 @@ Result<Json> cmdReproduce(Invocation& inv) {
         rec.recordedName = fileName(path);
     }
 
-    const mgl::Replay r = mgl::replayPlan(source, seed, engineMode, engineFamily.value_or(gen::EngineFamily::Declared));
+    const mgl::Replay r = mgl::replayPlan(source, seed, engineMode, engineFamily.value_or(gen::EngineFamily::Declared), followChords,
+                                          drumFeelPercent);
     if (!r.ok()) {
         Json report = Json::object();
         report["plan_sha256"] = r.planSha256;
@@ -212,6 +227,8 @@ Result<Json> cmdReproduce(Invocation& inv) {
     out["seed"] = Json(seed);
     out["smf_sha256"] = r.smfSha256;
     out["engine_mode"] = gen::engineModeName(engineMode);
+    if (followChords) out["follow_chords"] = true;  // MG-1539: named only when the stored song asks for it
+    if (drumFeelPercent > 0) out["drum_feel"] = drumFeelPercent;  // MG-2072: the same
     if (engineFamily) {  // MG-897: named, with its cell counts, only when the option is given (otherwise unchanged)
         Json f = Json::object();
         f["name"] = gen::engineFamilyName(*engineFamily);
@@ -225,7 +242,11 @@ Result<Json> cmdReproduce(Invocation& inv) {
     out["tracks"] = tracksJson(r.tracks);
     out["build"] = buildJson(now.compiler, now.fpMode, now.buildType, now.engineVersion);
     if (!recordedBuild.isNull()) out["recorded_build"] = recordedBuild;
-    out["build_match"] = buildMatch;
+    const bool otherSound = recordedWith && r.voicingHeard && !marked;  // MG-1518
+    out["build_match"] = recordedWith ? mgl::buildMatch(recordedWith->compiler, recordedWith->fpMode, recordedWith->buildType, recordedWith->engineVersion, now, otherSound)
+                                      : std::string("unknown");
+    if (otherSound) inv.warnings.push_back(std::string(mgl::kVoicingHeardText) + ". This song was made before it.");
+    else if (r.voicingHeard && !recordedWith) inv.warnings.push_back(mgl::kVoicingHeardText);
 
     Json expected = Json::object();
     bool compared = false, reproduced = true;

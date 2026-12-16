@@ -19,7 +19,7 @@ are reported as information. Current numbers always come from the ledger and the
 - Release readiness (MG-571) at writing time: engineering verdict **no-go** (performance targets missed, hosted CI
   refused, several areas pending their gate records); licensing area on hold (OD-3 open, MG-135 held).
 - Final reconciliation (MG-580): **complete** with 0 integrity errors after gate 16 (2026-12-02); the two blocked
-  records are owner holds ([scope and procedure](../../release/final-reconciliation-scope.md)).
+  records are owner holds ([scope and procedure](../closed-notes.md#final-reconciliation-scope-and-procedure-mg-301-mg-580)).
 - Owner decisions reflected: real provider runs approved up to a 30 USD cap (lead, 2026-12-01; recorded spend 1.45 USD
   in the MG-375 note); REAPER installed and its import observed (MG-104, MG-295); Qwen (`qwen/qwen3.8-27b` in LM Studio)
   named as the tested local model (OD-5); no human-participant study (human-only gates owner-pending or not
@@ -48,8 +48,8 @@ Then start Claude Code in the repository and paste the one-shot prompt below. Th
 ```text
 You are the lead agent for MidiGenesis (native Windows x64, C++20, MSVC, CMake presets, Qt 6 Widgets). Read CLAUDE.md,
 .specify/memory/constitution.md, .autonomy/ledger.json (current, next_action, every feature not in state pass), the
-newest checkpoint under .autonomy/checkpoints/, docs/lab/engineering/rounds/round3/handoff.md, docs/lab/engineering/release/release-readiness.md and
-docs/lab/engineering/release/final-reconciliation-scope.md. Round 3 (MG-302..MG-581) is the active scope. Do not re-append ledger entries
+newest checkpoint under .autonomy/checkpoints/, docs/lab/engineering/rounds/round3/handoff.md, tests/resources/generated/engineering/release/release-readiness.md and
+docs/lab/engineering/rounds/closed-notes.md. Round 3 (MG-302..MG-581) is the active scope. Do not re-append ledger entries
 or rewrite historical records.
 
 1. Finish the open Round 3 features listed in docs/lab/engineering/rounds/round3/handoff.md "Open work": merge any finished agent branches,
@@ -77,7 +77,7 @@ for the lead's gate record.
 |---|---|---|---|
 | MG-010 | Withdrawn feature | blocked | hold: withdrawn by owner decision; stays blocked |
 | MG-135 | Release candidate | blocked | hold: owner decision OD-4; needs a clean-machine install and the owner's release authorization |
-| MG-511 | Comparison journey | pending | merged; gate and record (journey divergences recorded in `docs/lab/engineering/rounds/round3/comparison-journey.md`) |
+| MG-511 | Comparison journey | pending | merged; gate and record (journey divergences recorded in `docs/lab/engineering/rounds/round3/performance/measured-results.md`) |
 | MG-552 | Task success harness | pending | being merged by the lead (no spec directory on this revision) |
 | MG-553 | New user workflow | pending | being merged by the lead |
 | MG-554 | Professional workflow | pending | being merged by the lead |
@@ -142,15 +142,15 @@ Collected from the Round 3 evidence and divergence notes; each row cites where i
 
 | Topic | Limitation | Evidence |
 |---|---|---|
-| CI Qt version | The hosted CI workflow went back to Qt 6.8.3 (commit 2f72788f: aqtinstall 3.3.0 cannot read the Qt 6.11 repository layout) while native gates and the package use Qt 6.11.1; the owner decision of 2026-12-01 was to test 6.11.1 and the CI guide still says so, so CI does not test the shipped Qt version. | `.github/workflows/windows-ci.yml` `docs/lab/engineering/process/regression-and-ci.md` |
+| CI Qt version | The hosted CI workflow went back to Qt 6.8.3 (commit 2f72788f: aqtinstall 3.3.0 cannot read the Qt 6.11 repository layout) while native gates and the package use Qt 6.11.1; the owner decision of 2026-12-01 was to test 6.11.1 and the guide at the time (MG-570, pre-cut 543faccfe) still said so. CI did not test the shipped Qt version. | `.github/workflows/windows-ci.yml` `docs/guides/build.md` |
 | CI verdict | The newest recorded CI verification (MG-461 gate commit) was refused: 3 accessibility GUI tests failed or crashed on the hosted runner while passing natively; later runs failed installing Qt. | `.autonomy/evidence/MG-570/verify-MG-461-20261201T165902Z.json` |
-| Performance targets | On the development host (not a designated reference host, loaded by parallel builds), notes1m frame and commit p95 miss the 33 ms and 100 ms targets, notes100k zoom misses 33 ms, studio rows are "different settings" (offscreen vs windows baseline); the 1M-note import row stays failed until re-measured. | `docs/lab/engineering/rounds/round3/performance/gate.md` `docs/lab/engineering/rounds/round3/performance/gate-manifest.json` |
+| Performance targets | On the development host (not a designated reference host, loaded by parallel builds), notes1m frame and commit p95 miss the 33 ms and 100 ms targets, notes100k zoom misses 33 ms, studio rows are "different settings" (offscreen vs windows baseline); the 1M-note import row stays failed until re-measured. | `docs/lab/engineering/rounds/round3/performance/measured-results.md` `tools/repo_check/data/performance/gate-manifest.json` |
 | Accessibility findings | Keyboard journey findings KJ-F1..KJ-F7 closed in a 2026-12-02 follow-up (classic roll note cursor and track keys, keyboard-reachable Reject, keyboard reference focus); the owner keyboard pass KB1 and Narrator checks stay pending; Axe.Windows reports 5 / 35 rule errors from Qt's UIA bridge. | `docs/lab/engineering/rounds/round3/evaluation/keyboard-journey.md` `.autonomy/evidence/MG-541/README.md` |
-| Undocked panels | The MG-497..MG-506 comparison panels and the MG-454 approval inbox, MG-477 agent filters and MG-480 reviewer dashboard panels are not yet placed in the Studio 2.0 shell; the comparison journey is verified at workspace level and per panel. | `docs/lab/engineering/rounds/round3/comparison-journey.md` `docs/lab/engineering/rounds/round3/research/mg-480-reviewer-dashboard.md` |
+| Undocked panels | The MG-497..MG-506 comparison panels and the MG-454 approval inbox, MG-477 agent filters and MG-480 reviewer dashboard panels are not yet placed in the Studio 2.0 shell; the comparison journey is verified at workspace level and per panel. | `docs/lab/engineering/rounds/round3/performance/measured-results.md` `specs/480-mg-480-reviewer-dashboard/research.md` |
 | Package contents | The package installs only the command line and the studio; the workspace CLI and the MCP server are not installed; the optional OpenGL DLLs are unverified until a staged package is rebuilt. | `docs/lab/engineering/release/packaging.md` |
 | Owner validation | Clean VM, devices, GPU console, speakers, Narrator and listening are owner-only and not performed; automation is not user research. | `docs/lab/owner/owner-validation.md` `docs/lab/engineering/release/packaging.md` |
 | Real-provider runs | The full MG-375 plan-only vs tool-use comparison (140 windows) and the MG-286 real-model arms are in progress in another session; only the reduced 7-window run and the smoke runs are recorded. | `.autonomy/evidence/MG-375/README.md` |
-| Release readiness | Engineering verdict no-go; release HOLD. | `docs/lab/engineering/release/release-readiness.md` |
+| Release readiness | Engineering verdict no-go; release HOLD. | `tests/resources/generated/engineering/release/release-readiness.md` |
 
 ## Future backlog
 
@@ -158,7 +158,7 @@ In priority order; each item names its source.
 
 1. Gate and record the merged features MG-477..MG-481, MG-507..MG-511, MG-558..MG-570, MG-572..MG-577 and this branch's MG-571, MG-579..MG-581 (one gate per batch), then `final_reconcile.py write`.
 2. Finish MG-552..MG-557 (journey workflows) through the full Spec Kit workflow and the lead gate.
-3. Restore green hosted CI: settle the Qt version (`.github/workflows/windows-ci.yml` vs `docs/lab/engineering/process/regression-and-ci.md`) and fix the hosted-only accessibility failures recorded for MG-570.
+3. Restore green hosted CI: settle the Qt version (`.github/workflows/windows-ci.yml` vs `docs/guides/build.md`) and fix the hosted-only accessibility failures recorded for MG-570.
 4. Verify the light-theme fix and the docked panels in a native screenshot re-capture (MG-302/MG-431); the keyboard findings KJ-F1..KJ-F7 and panel placement were done in the 2026-12-02 follow-ups.
 5. Performance follow-up: designate a reference host, re-measure on a quiet host, address notes1m frame/commit and notes100k zoom (MG-544, MG-545, MG-551).
 6. Package the workspace CLI and MCP server, rebuild a staged package, re-run `cmake/check_package.cmake`, `mg_repo_check sbom` and `mg_repo_check distribution` (MG-579 known gap).

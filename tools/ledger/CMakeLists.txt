@@ -1,5 +1,5 @@
-# mg_ledger: Qt-free, portable C++20 port of scripts/ledger.py (MG-837, R6-261: load, byte-identical save and
-# `validate`; MG-838, R6-262: record, set, wording, lint and extend; MG-839, R6-263: evidence, owner-review, baseline,
+# mg_ledger: Qt-free, portable C++20 port of scripts/ledger.py (MG-837: load, byte-identical save and
+# `validate`; MG-838: record, set, wording, lint and extend; MG-839: evidence, owner-review, baseline,
 # ci-evidence; later features add the rest). It links neither
 # Qt nor mg_core: the ordered JSON value keeps key order, integer text and lone surrogates, which the core JSON (sorted std::map) does not. Never installed.
 # Portable rule (owner 2026-12-04): standard C++20 only; no Windows-only headers, COM, .NET or Win32 calls. MG-987: git
@@ -17,13 +17,13 @@ add_library(mg_ledger_lib STATIC
     clock.cpp
     output.cpp
     commands.cpp
-    # MG-839 (R6-263): evidence, owner-review, baseline and ci-evidence commands
+    # MG-839: evidence, owner-review, baseline and ci-evidence commands
     pyjson.cpp
     reports.cpp
     baseline.cpp
     ci_evidence.cpp
     reports_cli.cpp
-    # MG-840 (R6-264): bind, premerge, generated-files, round bootstrap/amend and amend-round6
+    # MG-840: bind, premerge, generated-files, round bootstrap/amend and amend-round6
     part4_cli.cpp
     bind.cpp
     premerge.cpp
@@ -33,14 +33,16 @@ add_library(mg_ledger_lib STATIC
     round.cpp
     # chore C39 (2026-12-07): repath (recorded path substitutions accepted by the frozen-spec checks)
     repath.cpp
-    # MG-1003 (Round 8 F02-a): reachable spec history read API (spec-history map, show, verify, audit)
+    # MG-1003 (F02-a): reachable spec history read API (spec-history map, show, verify, audit)
     spec_history.cpp
-    # MG-1086 (Round 8 F02-b): feature lifecycle and staged spec folder deletion (spec-lifecycle)
+    # MG-1086 (F02-b): feature lifecycle and staged spec folder deletion (spec-lifecycle)
     spec_lifecycle.cpp
     # CR-19 (living backlog): backlog view and allocate
     backlog.cpp
     # MG-1143 (CR-08): start labels read by backlog --recordable
-    start_labels.cpp)
+    start_labels.cpp
+    # phase 2 wave 0 (owner decision 97): archived rows, compact and restore
+    archive.cpp)
 target_include_directories(mg_ledger_lib PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_features(mg_ledger_lib PUBLIC cxx_std_20)
 target_link_libraries(mg_ledger_lib PUBLIC mg_platform)

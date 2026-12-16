@@ -64,6 +64,9 @@ Status removeTrack(Composition& c, const RemovalConfirmation& confirmation);
 
 // Errors: track.unknown, track.locked, track.bad_program, track.no_change.
 Status setTrackInstrument(Composition& c, StableId id, int program);
+// MG-3552: the track keeps its sound for listening here, and MIDI files name no instrument for it, so that the one in the DAW is
+// used. setTrackInstrument takes this back. Errors: track.unknown, track.locked, track.no_change.
+Status leaveInstrumentOut(Composition& c, StableId id);
 // Sets (or clears with "") the group label of every listed track. Errors: track.unknown, track.bad_group,
 // track.no_change (every listed track already has that group).
 Status setTrackGroup(Composition& c, const std::vector<StableId>& ids, std::string group);

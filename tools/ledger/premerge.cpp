@@ -1,4 +1,4 @@
-// MG-840 (R6-264): `mg_ledger premerge check|order|frozen ...`, port of scripts/premerge_check.py (MG-652, R6-250,
+// MG-840: `mg_ledger premerge check|order|frozen ...`, port of scripts/premerge_check.py (MG-652,
 // RP-167 P1/P4/P5): lead-side pre-merge checks. Offline; never writes anything.
 //
 //   premerge check  [--repo DIR] [--branch REF] [--base REF] [--ledger-ref REF | --ledger FILE] [--feature MG-NNN]...
@@ -20,6 +20,7 @@
 // [--feature MG-NNN]`.
 #include "part4_cli.h"
 
+#include "archive.h"
 #include "commands.h"
 #include "ledger.h"
 #include "output.h"
@@ -44,7 +45,7 @@ const char* const kLedgerRel = ".autonomy/ledger.json";
 const long long kRound6First = 644;
 const char* const kGoldenDir = "tests/fixtures/";
 const char* const kGenerated[] = {"tests/resources/generated/engineering/rounds/round3/ux/inventory.md",
-                                  "docs/lab/engineering/rounds/round3/ux/inventory.json",
+                                  "tools/repo_check/data/ux/inventory.json",
                                   "docs/lab/engineering/reports/feature-evidence.md",
                                   "docs/lab/engineering/rounds/round2/owner-review.md"};
 
@@ -188,7 +189,8 @@ std::vector<const Value*> passFeatures(const Value& led) {
     std::vector<const Value*> out;
     for (const Value& f : pyItem(led, "features").arr) {
         const Value* st = pyGet(f, "state");
-        if (st && st->isString() && st->text == "pass") out.push_back(&f);
+        // owner decision 97: an archived row has no spec folder to keep fresh (its spec is read at its revision)
+        if (st && st->isString() && st->text == "pass" && !isArchivedRow(f)) out.push_back(&f);
     }
     return out;
 }

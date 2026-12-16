@@ -19,6 +19,7 @@ inline constexpr double kSemanticMergeDistance = 0.10;     // seeds closer than 
 inline constexpr int kOpenMinClasses = 4;                  // open seed policy: classes among the 8 seeds
 inline constexpr double kOpenMinMeanDistance = 0.25;       // open seed policy: mean pairwise seed distance
 inline constexpr double kNearDuplicateDistance = 0.20;     // strategies closer than this are near-duplicates
+inline constexpr double kReviewDistance = 0.40;            // MG-2142: closer pairs are listed for review (no failure by itself)
 
 struct SemanticDescriptor {
     std::vector<std::uint64_t> shingles;  // sorted, unique

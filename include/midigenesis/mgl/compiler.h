@@ -18,6 +18,7 @@
 #include "midigenesis/mgl/ast.h"
 #include "midigenesis/mgl/diagnostic.h"
 #include "midigenesis/mgl/patch.h"
+#include "midigenesis/midi/smf_doc.h"
 
 namespace mg::gen { class GeneratorRegistry; }
 
@@ -55,6 +56,14 @@ struct CompileOptions {
     bool developmentFoldDiagnostics = false;
     // MG-1271: Name (and no option) leaves every output byte-identical.
     CellSeedKeys cellSeedKeys = CellSeedKeys::Name;
+    // MG-1539 chord-following mode: ENGINE cells whose engine is a lead engine (roles include Lead) run with
+    // chord_snap = 1 when the engine declares it, then the MG-621 strong-beat snap to the cell's chords (as
+    // gen::runFollowingChords). A section written by a fallback engine is left as written. Off (and no option) leaves
+    // every output byte-identical.
+    bool followChords = false;
+    // MG-2072 drum feel: 1..100 moves the hits of drum and percussion tracks a little and changes their loudness, for each
+    // drum and place in the bar (gen::applyDrumFeel, drawn from the seed). 0 leaves every output byte-identical.
+    int drumFeelPercent = 0;
 };
 
 // Chore C19 (E44 census): one ENGINE cell whose realising engine failed in its section (the MG-636 fallback wrote it).
@@ -95,16 +104,33 @@ struct SourceMap {
     const SourceMapEntry* forNote(StableId id) const;
 };
 
+// MG-1982: one time a theme or phrase is played, with what was done to it. `operation` is "as written", the DEVELOPMENT of
+// the theme ("inversion", "sequential, step 2", ...), and what else holds: where the theme was derived from, that it was
+// fitted to the harmony, or that the section ended before it did.
+struct MotifOccurrence {
+    std::string motif, track, section;
+    int bar = 1;        // in the score, from 1
+    int statement = 1;  // in this section, from 1
+    std::string operation;
+    std::size_t notes = 0;
+};
+
 struct CompileResult {
     std::optional<Composition> composition;  // set iff no error diagnostics
     std::vector<Diagnostic> diagnostics;     // errors, warnings and notes of every stage
     SourceMap sourceMap;
     PatchReport patchReport;
     FamilyCounts familyCounts;  // MG-897
+    std::vector<MotifOccurrence> motifOccurrences;  // MG-1982: in compile order; none for a locked base track
     bool ok() const { return composition.has_value(); }
 };
 
 CompileResult compile(const Document& doc, const CompileOptions& options = {});
+
+// MG-3436: where a plan cell (one track in one section) lies in the compiled MIDI file: the track's name and its bars
+// counted from 1 at the start of the file (a pickup bar is bar 1 there). smf.scope.unknown_cell when the plan has no
+// such track or section; otherwise the error of the plan's timeline.
+Result<midi::doc::BarScope> planCellBars(const Document& doc, const std::string& track, const std::string& section);
 
 struct RequestProjection {
     gen::ComposeRequest request;

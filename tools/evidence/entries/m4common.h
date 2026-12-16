@@ -1,4 +1,4 @@
-// Helpers of the Round 7 M4 entry analyses (MG-940 E51/E48/E49, MG-941 E42/E47), kept beside the M1 common code
+// Helpers of the M4 entry analyses (MG-940 E51/E48/E49, MG-941 E42/E47), kept beside the M1 common code
 // (entry.h, recorded.h) in their own file so the migration groups edit disjoint files: one recorded studio call as the
 // old scripts saw it (exit code or timeout, envelope), the exclusion and technical-failure records, Python text
 // formatting and small JSON builders.

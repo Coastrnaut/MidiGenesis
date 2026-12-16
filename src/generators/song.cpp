@@ -10,6 +10,7 @@
 
 #include "midigenesis/core/validate.h"
 #include "midigenesis/generators/arrangement_templates.h"
+#include "midigenesis/generators/bass_interaction.h"
 #include "midigenesis/generators/genre_profiles.h"
 #include "midigenesis/generators/rhythm_guide.h"
 #include "midigenesis/generators/tension.h"
@@ -105,6 +106,276 @@ double softRangePenalty(double deviation) { return deviation <= 0 ? 0.0 : std::m
 
 double tempoRangeDeviation(const GenrePreset& preset, double bpm) { return rangeDeviation(bpm, preset.tempoMin, preset.tempoMax); }
 
+namespace {
+constexpr int kMaxSongBars = 2048;
+
+// MG-1395: gives the sections the stated total length. Contract:
+// specs/1395-mg-1395-mgl-plan-and-diagnostics-musician-create-part-1-of-2/contracts/generate.md.
+Status fitSections(std::vector<FormSection>& sections, int bars) {
+    const int count = static_cast<int>(sections.size());
+    if (bars < count || bars > kMaxSongBars)
+        return Status::fail("song.bad_length", "the length must be " + std::to_string(count) + ".." + std::to_string(kMaxSongBars) +
+                                                   " bars for a form of " + std::to_string(count) + " sections, got " + std::to_string(bars));
+    int formBars = 0;
+    for (const FormSection& s : sections) formBars += s.bars;
+    if (formBars == bars) return okStatus();
+    int group = 1;
+    for (int g : {2, 4})
+        if (bars % g == 0 && bars / g >= count) group = g;
+    const int groups = bars / group;
+    // share[i]: the exact number of groups of a section; given[i]: the whole number it gets.
+    std::vector<double> share;
+    std::vector<int> given;
+    int sum = 0;
+    for (const FormSection& s : sections) {
+        share.push_back(static_cast<double>(groups) * s.bars / formBars);
+        given.push_back(std::max(1, static_cast<int>(share.back())));
+        sum += given.back();
+    }
+    for (; sum != groups; sum += sum < groups ? 1 : -1) {
+        // The section furthest below its share gets one more group; the one furthest above it gives one back.
+        const int step = sum < groups ? 1 : -1;
+        int best = -1;
+        for (int i = 0; i < count; ++i) {
+            const auto at = static_cast<std::size_t>(i);
+            if (step < 0 && given[at] == 1) continue;
+            if (best < 0 || step * (share[at] - given[at]) > step * (share[static_cast<std::size_t>(best)] - given[static_cast<std::size_t>(best)])) best = i;
+        }
+        given[static_cast<std::size_t>(best)] += step;
+    }
+    for (std::size_t i = 0; i < sections.size(); ++i) sections[i].bars = given[i] * group;
+    return okStatus();
+}
+}  // namespace
+
+// ---------------- MG-1543 theme reuse step ----------------
+std::vector<Note> restateSection(const std::vector<Note>& notes, const Context& ctx, Tick fromStart, Tick toStart, Tick length, int low, int high,
+                                 int* refitted) {
+    std::vector<Note> copy;
+    for (const auto& n : notes)
+        if (n.start >= fromStart && n.start < fromStart + length) {
+            Note m = n;
+            m.start += toStart - fromStart;
+            copy.push_back(m);
+        }
+    std::stable_sort(copy.begin(), copy.end(), [](const Note& x, const Note& y) { return x.start < y.start; });
+    std::vector<int> before;
+    for (const auto& n : copy) before.push_back(n.pitch);
+    snapStrongBeatsToChordTones(copy, ctx, low, high);
+    if (refitted) {
+        *refitted = 0;
+        for (std::size_t k = 0; k < copy.size(); ++k) *refitted += copy[k].pitch != before[k] ? 1 : 0;
+    }
+    return copy;
+}
+
+// ---------------- MG-1544 pad and bass guard ----------------
+std::vector<PadBassFinding> padBassFindings(const std::vector<Note>& notes, const TimeMap& tm, int startBar, int bars, bool wholeChord) {
+    std::vector<PadBassFinding> out;
+    std::vector<Note> v = notes;
+    std::stable_sort(v.begin(), v.end(), [](const Note& a, const Note& b) { return a.start != b.start ? a.start < b.start : a.pitch < b.pitch; });
+    // Ticks of [a, b) during which some note of another pitch than `pitch` sounds (the union of their overlaps).
+    auto accompanied = [&](int pitch, Tick a, Tick b) {
+        std::vector<std::pair<Tick, Tick>> spans;
+        for (const auto& n : v)
+            if (n.pitch != pitch && n.start < b && n.end() > a) spans.push_back({std::max(a, n.start), std::min(b, n.end())});
+        std::stable_sort(spans.begin(), spans.end());
+        Tick covered = 0, reach = a;
+        for (const auto& [s, e] : spans) {
+            const Tick from = std::max(s, reach);
+            if (e > from) covered += e - from;
+            reach = std::max(reach, e);
+        }
+        return covered;
+    };
+    for (std::size_t i = 0; i < v.size();) {
+        std::size_t j = i;
+        Tick end = v[i].end();
+        while (j + 1 < v.size() && v[j + 1].pitch == v[i].pitch) end = std::max(end, v[++j].end());
+        const int bar = tm.tickToBar(v[i].start).bar;
+        const bool chord = wholeChord && 4 * accompanied(v[i].pitch, v[i].start, end) >= 3 * (end - v[i].start);
+        if (!chord && end - v[i].start > tm.barToTick(bar + 4) - tm.barToTick(bar))
+            out.push_back({"pad_bass.long_run", bar, v[i].pitch, tm.tickToBar(end - 1).bar + 1});
+        i = j + 1;
+    }
+    for (int k = startBar; k + 8 <= startBar + bars; ++k) {
+        const Tick a = tm.barToTick(k), b = tm.barToTick(k + 8);
+        int starts = 0;
+        std::set<int> pitches;
+        for (const auto& n : v) {
+            if (n.start >= a && n.start < b) {
+                ++starts;
+                pitches.insert(n.pitch);
+            } else if (wholeChord && n.start < b && n.end() > a) {
+                pitches.insert(n.pitch);  // a chord held into the window counts with all its pitches
+            }
+        }
+        if (starts >= 2 && pitches.size() == 1) out.push_back({"pad_bass.single_pitch_window", k, *pitches.begin(), k + 8});
+    }
+    return out;
+}
+
+std::string padBassReason(const PadBassFinding& f) {
+    return f.code + " bar " + std::to_string(f.bar + 1) + " pitch " + std::to_string(f.pitch);
+}
+
+namespace {
+// One repair round of guardPadBassLine for the findings `found` (see song.h).
+std::vector<Note> repairPadBassOnce(const std::vector<Note>& notes, const Context& ctx, int startBar, int bars, int low, int high, bool wholeChord,
+                                    const std::vector<PadBassFinding>& found) {
+    const TimeMap& tm = ctx.timeMap;
+    // Lead 2026-12-12 21:36: only the bars of the findings are repaired; every note starting elsewhere stays as it was.
+    std::vector<std::pair<Tick, Tick>> ranges;
+    std::set<int> foundWindows;
+    for (const auto& f : found) {
+        ranges.push_back({tm.barToTick(f.bar), tm.barToTick(std::max(f.endBar, f.bar + 1))});
+        if (f.code == "pad_bass.single_pitch_window") foundWindows.insert(f.bar);
+    }
+    auto inFound = [&](Tick t) {
+        return std::any_of(ranges.begin(), ranges.end(), [&](const auto& r) { return t >= r.first && t < r.second; });
+    };
+    auto twoBars = [&](Tick t) {
+        const int bar = tm.tickToBar(t).bar;
+        return tm.barToTick(bar + 2) - tm.barToTick(bar);
+    };
+    // Another pitch for a note at `t`: the nearest other chord tone inside the register, else the nearest scale pitch.
+    // MG-1544 follow-up (lead 2026-12-13 00:53): never the pitch `avoid` of the note that follows, so the repair does not
+    // join the repaired bars to an untouched same-pitch line after them (38 x 8 bars then 41 x 4 must not end on 41).
+    const Scale scale = ctx.scale();
+    auto otherPitch = [&](int pitch, Tick t, int avoid) {
+        const ChordEvent* ch = ctx.chordAt(t);
+        int best = -1;
+        for (int pass = 0; pass < 2 && best < 0; ++pass)
+            for (int p = std::max(0, low); p <= std::min(127, high); ++p) {
+                if (p == pitch || p == avoid) continue;
+                const bool ok = pass == 0 ? (ch && std::any_of(ch->pitchClasses.begin(), ch->pitchClasses.end(), [&](int c) { return ((c % 12) + 12) % 12 == p % 12; }))
+                                          : theory::inScale(p, ctx.key.tonic, scale);
+                if (ok && (best < 0 || std::abs(p - pitch) < std::abs(best - pitch))) best = p;
+            }
+        return best < 0 ? pitch : best;
+    };
+    std::vector<Note> v;
+    for (const auto& n : notes) {
+        if (!inFound(n.start)) {
+            v.push_back(n);
+            continue;
+        }
+        Tick s = n.start;
+        const Tick e = n.end();
+        for (;;) {
+            Note m = n;
+            m.start = s;
+            const Tick step = twoBars(s);
+            if (e - s <= step) {
+                m.duration = e - s;
+                v.push_back(m);
+                break;
+            }
+            m.duration = step;
+            v.push_back(m);
+            s += step;
+        }
+    }
+    std::stable_sort(v.begin(), v.end(), [](const Note& a, const Note& b) { return a.start != b.start ? a.start < b.start : a.pitch < b.pitch; });
+    // The pitch of the first note starting after `t` (-1: none).
+    auto nextPitch = [&](Tick t) {
+        for (const auto& n : v)
+            if (n.start > t) return n.pitch;
+        return -1;
+    };
+    int runPitch = -1;
+    Tick runStart = 0;
+    for (auto& n : v) {
+        if (n.pitch != runPitch) {
+            runPitch = n.pitch;
+            runStart = n.start;
+            continue;
+        }
+        if (n.start - runStart < twoBars(runStart) || !inFound(n.start)) continue;
+        n.pitch = otherPitch(n.pitch, n.start, nextPitch(n.start));
+        runPitch = n.pitch;
+        runStart = n.start;
+    }
+    for (int k : foundWindows) {
+        if (k < startBar || k + 8 > startBar + bars) continue;
+        const Tick a = tm.barToTick(k), b = tm.barToTick(k + 8);
+        std::set<int> pitches;
+        Note* last = nullptr;
+        int starts = 0;
+        for (auto& n : v) {
+            if (n.start >= a && n.start < b) {
+                ++starts;
+                pitches.insert(n.pitch);
+                last = &n;
+            } else if (wholeChord && n.start < b && n.end() > a) {
+                pitches.insert(n.pitch);  // lead 2026-12-12: a held note counts as in padBassFindings
+            }
+        }
+        if (starts >= 2 && pitches.size() == 1) {
+            const Tick at = last->start;
+            last->pitch = otherPitch(last->pitch, at, nextPitch(at));
+        }
+    }
+    return v;
+}
+}  // namespace
+
+std::vector<Note> guardPadBassLine(std::vector<Note> notes, const Context& ctx, int startBar, int bars, int low, int high, bool wholeChord) {
+    // MG-1544 follow-up (lead 2026-12-13 00:53): look for findings again after each repair, at most 4 rounds, so a stuck
+    // line the repair left or made beside the repaired bars is repaired too. Without findings the notes come back as
+    // they were.
+    for (int round = 0; round < 4; ++round) {
+        const auto found = padBassFindings(notes, ctx.timeMap, startBar, bars, wholeChord);
+        if (found.empty()) break;
+        notes = repairPadBassOnce(notes, ctx, startBar, bars, low, high, wholeChord, found);
+    }
+    return notes;
+}
+
+std::vector<Note> kicksFollowBass(std::vector<Note> drums, const std::vector<Note>& bass, const TimeMap& tm, int startBar, int bars, int* changed) {
+    int count = 0;
+    auto isKick = [](const Note& n) { return n.pitch == 35 || n.pitch == 36; };
+    std::vector<Note> added;
+    for (int b = startBar; b < startBar + bars; ++b) {
+        const Tick a = tm.barToTick(b), z = tm.barToTick(b + 1);
+        const Tick eighth = std::max<Tick>(1, tm.ticksPerBeat(b) / 2);
+        std::vector<Tick> on;
+        for (const auto& n : bass)
+            if (n.start >= a && n.start < z && (n.start - a) % eighth == 0) on.push_back(n.start);
+        std::sort(on.begin(), on.end());
+        on.erase(std::unique(on.begin(), on.end()), on.end());
+        if (on.empty()) continue;
+        std::vector<int> vel;
+        for (const auto& n : drums)
+            if (isKick(n) && n.start >= a && n.start < z) vel.push_back(n.velocity);
+        std::sort(vel.begin(), vel.end());
+        const int v = vel.empty() ? 100 : vel[vel.size() / 2];
+        const std::size_t before = drums.size();
+        drums.erase(std::remove_if(drums.begin(), drums.end(),
+                                   [&](const Note& n) {
+                                       return isKick(n) && !n.locked && n.start >= a && n.start < z && n.start != a &&
+                                              !std::binary_search(on.begin(), on.end(), n.start);
+                                   }),
+                    drums.end());
+        count += static_cast<int>(before - drums.size());
+        for (Tick t : on) {
+            const bool has = std::any_of(drums.begin(), drums.end(), [&](const Note& n) { return isKick(n) && n.start == t; });
+            if (has) continue;
+            Note k;
+            k.start = t;
+            k.duration = std::min<Tick>(60, z - t);
+            k.pitch = 36;
+            k.velocity = v;
+            added.push_back(k);
+            ++count;
+        }
+    }
+    drums.insert(drums.end(), added.begin(), added.end());
+    std::stable_sort(drums.begin(), drums.end(), [](const Note& x, const Note& y) { return x.start < y.start; });
+    if (changed) *changed = count;
+    return drums;
+}
+
 Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report) {
     jobs::noteUiThreadEntry("generation.composeSong");  // MG-547: recorded when entered on the registered UI thread
     using R = Result<Composition>;
@@ -148,6 +419,8 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
         arrangement.reset();
     }
     if (!form) return form.error();
+    if (req.totalBars)
+        if (auto st = fitSections(form.value(), *req.totalBars); !st) return st.error();
     if (auto st = planSections(c, form.value()); !st) return st.error();
     // Declared section tension (research mismatch item 14); absent = neutral, the notes are unchanged.
     std::vector<std::optional<double>> sectionTension;
@@ -214,6 +487,7 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
     ctx.timeMap = c.timeMap;
     ctx.key = key;
     ctx.chords = c.chords;
+    ctx.compoundBeats = req.compoundBeats;  // MG-1645
 
     // Main theme and where it recurs
     auto themeRng = root.substream("theme");
@@ -270,10 +544,22 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
                     auto g = makeRhythmGuide(d->second, c.timeMap, a, b);
                     if (g) {
                         auto gs = root.substream(t.name + "#" + std::to_string(si));
-                        auto gb = guidedBass(g.value(), in, GuidedBassControls{std::clamp(s.energy, 0.0, 1.0), 0.25}, gs);
+                        GuidedBassReport gbr;
+                        auto gb = guidedBass(g.value(), in, GuidedBassControls{std::clamp(s.energy, 0.0, 1.0), 0.25, std::max(0, req.kickBassBudget)}, gs, &gbr);
                         if (gb) {
                             guided = SectionRun{};
                             guided->notes = gb.value();
+                            // MG-3496 AC-2: every kick whose bass note the budget dropped is named (bar and beat, 1-based).
+                            for (const auto& dk : gbr.droppedKicks) {
+                                const auto pos = c.timeMap.tickToBar(dk.tick);
+                                const Tick beat = c.timeMap.ticksPerBeat(pos.bar);
+                                rep.notes.push_back("section " + s.label + ": bass budget " + std::to_string(gbr.budget) + " dropped the bass note on the " +
+                                                    (dk.accent ? "accented " : "") + "kick at bar " + std::to_string(pos.bar + 1) + " beat " +
+                                                    std::to_string(beat > 0 ? pos.tickInBar / beat + 1 : 1) + " (tick " + std::to_string(dk.tick) + ")");
+                            }
+                            if (gbr.droppedComplementary > 0)
+                                rep.notes.push_back("section " + s.label + ": bass budget " + std::to_string(gbr.budget) + " dropped " +
+                                                    std::to_string(gbr.droppedComplementary) + " notes between the kicks");
                         } else {
                             why = gb.error().code;
                         }
@@ -281,7 +567,9 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
                         why = g.error().code;
                     }
                 }
-                if (!guided) rep.notes.push_back("section " + s.label + ": coordinated bass fell back to " + rs.strategy + " (" + why + ")");
+                if (!guided)
+                    rep.notes.push_back("section " + s.label + ": coordinated bass fell back to " + rs.strategy + " (" + why + ")" +
+                                        (req.kickBassBudget > 0 ? "; the bass budget " + std::to_string(req.kickBassBudget) + " does not apply here" : std::string()));
             }
             auto run = guided ? *guided : runWithFallback(reg, rs.strategy, in, root.substream(t.name + "#" + std::to_string(si)));
             if (run.fallback) {
@@ -293,6 +581,33 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
             // stable-tone share of this section's engine notes; bass notes on chord changes keep their pitch.
             if (si < sectionTension.size() && sectionTension[si])
                 applyTension(sectionNotes, *sectionTension[si], rs.role, c.chords, key, low, high, root.substream(t.name + "#" + std::to_string(si) + "/tension"));
+            // MG-1543 (only with req.independentBass): the bass keeps its rhythm and takes its own chord tones.
+            if (req.independentBass && rs.role == TrackRole::Bass && !sectionNotes.empty()) {
+                if (auto ind = bassint::independentBassLine(sectionNotes, in); ind.ok()) {
+                    sectionNotes = std::move(ind).value();
+                    rep.notes.push_back("section " + s.label + ": " + t.name + " independent bass line (rhythm kept, own chord tones)");
+                }
+            }
+            // MG-1544 (only with req.guardPadBass): no stuck pad or bass line, judged on the engine that really played the
+            // section (after a fallback or the coordinated bass); sustained engines and intended one-note riffs are left
+            // alone, and a pad is judged by its whole chord. Each repair is listed with its reasons.
+            if (req.guardPadBass && (rs.role == TrackRole::Pad || rs.role == TrackRole::Bass) &&
+                std::find(req.oneNoteRiff.begin(), req.oneNoteRiff.end(), rs.role) == req.oneNoteRiff.end()) {
+                const std::string played = guided ? std::string("bi_kick_guided") : run.fallback ? run.fallback->used : rs.strategy;
+                const auto playedInfo = reg.info(played);
+                const bool sustained = playedInfo.ok() && playedInfo.value().sustained;
+                const bool wholeChord = rs.role == TrackRole::Pad;
+                if (!played.empty() && !sustained) {
+                    const auto found = padBassFindings(sectionNotes, c.timeMap, s.startBar, s.bars, wholeChord);
+                    if (!found.empty()) {
+                        sectionNotes = guardPadBassLine(std::move(sectionNotes), ctx, s.startBar, s.bars, low, high, wholeChord);
+                        ComposeReport::PadBassRepair pr{t.name, s.label, played, s.startBar, s.bars, {}};
+                        for (const auto& f : found) pr.reasons.push_back(padBassReason(f));
+                        rep.padBassRepairs.push_back(pr);
+                        rep.notes.push_back("section " + s.label + ": " + t.name + " degenerate line repaired (pad and bass guard)");
+                    }
+                }
+            }
             if (req.coordinatedKickBass && rs.role == TrackRole::Drums)
                 drumsBySection[si].insert(drumsBySection[si].end(), sectionNotes.begin(), sectionNotes.end());
             t.notes.insert(t.notes.end(), sectionNotes.begin(), sectionNotes.end());
@@ -314,6 +629,26 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
                 t.notes.push_back(n);
             }
             rep.notes.push_back("theme " + theme.id + " recurs in " + std::to_string(rec.value().instances.size()) + " sections");
+            // MG-1543 theme reuse (only with req.reuseTheme): a later section of an earlier section's type and length
+            // restates the earlier section's final notes, re-fitted to its own chords.
+            if (req.reuseTheme) {
+                for (std::size_t j = 0; j < c.sections.size(); ++j) {
+                    const auto& later = c.sections[j];
+                    if (later.type.empty()) continue;
+                    std::size_t i = 0;
+                    while (i < j && !(c.sections[i].type == later.type && c.sections[i].bars == later.bars)) ++i;
+                    if (i == j) continue;
+                    const auto& first = c.sections[i];
+                    const Tick a0 = c.timeMap.barToTick(first.startBar), a1 = c.timeMap.barToTick(first.startBar + first.bars);
+                    const Tick b0 = c.timeMap.barToTick(later.startBar), b1 = c.timeMap.barToTick(later.startBar + later.bars);
+                    int moved = 0;
+                    std::vector<Note> copy = restateSection(t.notes, ctx, a0, b0, a1 - a0, low, high, &moved);
+                    t.notes.erase(std::remove_if(t.notes.begin(), t.notes.end(), [&](const Note& n) { return n.start >= b0 && n.start < b1; }), t.notes.end());
+                    t.notes.insert(t.notes.end(), copy.begin(), copy.end());
+                    rep.notes.push_back("section " + later.label + ": restates " + first.label + " (theme reuse, " + std::to_string(moved) +
+                                        " strong-beat notes re-fitted)");
+                }
+            }
         }
         rep.engines[t.name] = rs.strategy;
         built[ri] = std::move(t);
@@ -354,6 +689,21 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
             rep.rangeMoves[c.tracks[ri].name] = moves;
         }
 
+    // MG-2073 (opt-in): the kicks of every Drums track follow the Bass tracks' onsets, section by section.
+    if (req.drumsFollowBass) {
+        std::vector<Note> bassAll;
+        for (const auto& t : c.tracks)
+            if (t.role == TrackRole::Bass) bassAll.insert(bassAll.end(), t.notes.begin(), t.notes.end());
+        for (auto& t : c.tracks) {
+            if (t.role != TrackRole::Drums || bassAll.empty()) continue;
+            for (const auto& s : c.sections) {
+                int changed = 0;
+                t.notes = kicksFollowBass(std::move(t.notes), bassAll, c.timeMap, s.startBar, s.bars, &changed);
+                if (changed > 0) rep.notes.push_back("section " + s.label + ": " + t.name + " kicks follow the bass (" + std::to_string(changed) + " kicks added or removed)");
+            }
+        }
+    }
+
     // Groove and humanization
     Tick songEnd = c.timeMap.barToTick(c.totalBars());
     auto groove = findGroove(preset.groove);
@@ -381,6 +731,7 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
     c.metadata["preset"] = preset.id;
     c.metadata["form"] = formSpec;
     c.metadata["engine"] = "algorithmic";
+    if (req.compoundBeats) c.metadata[kBeatsMetadata] = kDottedBeats;  // MG-1645
     for (const auto& [k, v] : rep.engines) c.metadata["engine." + k] = v;
     auto diags = validateComposition(c);
     if (hasErrors(diags)) return R::fail("song.invalid", "generated composition failed validation:\n" + formatDiagnostics(diags));

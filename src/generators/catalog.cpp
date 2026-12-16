@@ -182,8 +182,9 @@ const ParamSpec kRest{"rest", 0.0, 0.5, 0.1, "probability of a rest at each grid
 // Not marked integer (MG-621): historical MGL fixtures and saved plans use fractional values (e.g. 2.5, read as 2).
 // Marked truncated (mismatch item 15): the rounding stays, but MGL validation warns mgl.sem.param_truncated.
 const ParamSpec kDensity{"density", 1.0, 4.0, 2.0, "notes per beat, a whole number; a fraction is rounded down (2.5 plays as 2)", false, false, true};
-// MG-1263: an opt-in continuous density for the contour family (default 0 leaves density in charge, outputs unchanged).
-const ParamSpec kDensityLevel{"density_level", 0.0, 1.0, 0.0, "density as a level from 0 to 1: 1 + 3 x level notes per beat on average, fractions spread evenly over the beats (0 = off, density decides)", false, true};
+// MG-1263: an opt-in continuous density for the contour family (the default -1 leaves density in charge, outputs
+// unchanged). Off is not 0: 0 is the lowest level, so the default filled in by a caller never changes the sound.
+const ParamSpec kDensityLevel{"density_level", -1.0, 1.0, -1.0, "density as a level from 0 to 1: 1 + 3 x level notes per beat on average, fractions spread evenly over the beats (0 = one note per beat; below 0 = off, density decides)", false, true};
 // MG-621: scale degrees the contour covers, centred in the register (0 = the whole register, the original behaviour).
 const ParamSpec kSpan{"span", 0.0, 14.0, 0.0, "scale degrees the contour spans, centred in the register (0 = whole register)", true, true};
 
@@ -296,12 +297,17 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
                                                         {PhrasePair::QuestionAnswer, "question_answer"}};
     for (auto [type, nm] : pairs) {
         add(r, S(nm, std::string("Phrase pair: ") + nm, "phrase", kLead, std::string("Builds paired two-bar phrases (") + nm + ") from a seed motif with an open first ending and tonic resolution.",
-                 "Classical phrase structure (period forms); original implementation", {chordSnapParam()}),
+                 "Classical phrase structure (period forms); original implementation",
+                 {chordSnapParam(),
+                  // MG-2037: opt-in; 0 keeps every stored song.
+                  {"cadence_on_chord", 0.0, 1.0, 0.0, "1 = the first phrase's ending (the half cadence) is a tone of the chord sounding under it (0 = the fixed degree)", true, true}}),
             withChordSnap([type](const StrategyInput& in, RandomStream& rng) -> R {
                 V out;
                 Motif m = makeMotif(rng, 4, beatOf(in));
+                const auto cp = in.params.find("cadence_on_chord");
+                const PhrasePairOptions po{cp != in.params.end() && cp->second >= 0.5};
                 for (int b = in.startBar; b + 4 <= in.startBar + in.bars; b += 4) {
-                    auto p = generatePhrasePair(type, m, in.ctx.barTick(b), 2, in.ctx, tonicIn(in), rng);
+                    auto p = generatePhrasePair(type, m, in.ctx.barTick(b), 2, in.ctx, tonicIn(in), rng, po);
                     if (!p) return p.error();
                     out.insert(out.end(), p.value().first.begin(), p.value().first.end());
                     out.insert(out.end(), p.value().second.begin(), p.value().second.end());
@@ -394,10 +400,17 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
                                    {"velocity", 0.25, 1.5, 1.0, "scales every hit velocity (1 = unchanged), independent of the pattern", false, true},
                                    {"energy_velocity", 0.0, 1.0, 1.0,
                                     "1 = energy also scales hit velocities continuously; 0 = pattern thresholds only (the full-song engine sets 0 because it "
-                                    "applies its own continuous section dynamics to every engine)", true, true}});
+                                    "applies its own continuous section dynamics to every engine)", true, true},
+                                   // MG-1550/MG-1493: the newer drum rules are opt-in, so every stored song and seed keeps its notes.
+                                   {"rules", 1.0, 2.0, 1.0,
+                                    "drum rules (1 or 2): 1 = the pattern every stored song was made with; 2 = a closed hat never sounds under an open "
+                                    "hat, and below energy 0.5 the pattern thins (no hats between the eighth notes; under 0.35 hats and kicks only on "
+                                    "the beats, so four_on_floor, whose hats are off the beats, has none, no open hats, ride on beats 1 and 3; under "
+                                    "0.2 hats on beats 1 and 3, one kick per bar, only the last snare of the bar, ride on beat 1, no ghost notes; ghost "
+                                    "notes scale with energy below 0.5)", true, true}});
         drumInfo.version = 2;
         add(r, std::move(drumInfo),
-            [style](const StrategyInput& in, RandomStream& rng) -> R { DrumSpec s; s.style = style; s.startBar = in.startBar; s.bars = in.bars; s.energy = in.param("energy"); s.velocityScale = in.param("velocity"); s.energyVelocity = in.param("energy_velocity") >= 0.5; return generateDrums(s, in.ctx, rng); });
+            [style](const StrategyInput& in, RandomStream& rng) -> R { DrumSpec s; s.style = style; s.startBar = in.startBar; s.bars = in.bars; s.energy = in.param("energy"); s.velocityScale = in.param("velocity"); s.energyVelocity = in.param("energy_velocity") >= 0.5; const double rules = in.param("rules"); if (rules != 1.0 && rules != 2.0) return R::fail("registry.param_integer", "parameter 'rules' must be 1 or 2"); s.rules = static_cast<int>(rules); return generateDrums(s, in.ctx, rng); });
     }
     // ---------------- rhythm family (MG-038..MG-040) ----------------
     add(r, S("euclidean_melody", "Euclidean melody", "rhythm", kLead, "Sixteenth-note Euclidean onset pattern E(k,16) carrying a stepwise scale walk on its onsets.",
@@ -720,12 +733,19 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
         });
     add(r, S("levy_flight_melody", "Levy-flight melody", "stochastic", kLead, "Heavy-tailed (Pareto) step sizes give mostly small moves with occasional large leaps.", "Levy flight (Mandelbrot); original implementation"),
         [](const StrategyInput& in, RandomStream& rng) -> R { std::vector<int> d = {0}; for (int i = 0; i < 63; ++i) { double u = std::max(1e-9, rng.uniform()); int step = std::min(7, static_cast<int>(std::pow(u, -1.0 / 1.5))) * (rng.chance(0.5) ? 1 : -1); d.push_back(std::clamp(d.back() + step, -6, 9)); } return fromDegrees(in, d, {240}); });
-    add(r, S("chord_tone_weighted", "Chord-tone weighted melody", "stochastic", kLead, "Weighted choice favoring current chord tones (4:1) and pitches near the previous note.", "Weighted probability composition; original implementation"),
+    // MG-1477: the opt-in harmonicity dial is the chord-tone weight against other scale pitches (default 4, the 4:1 every
+    // stored song was made with, so the default output is unchanged); higher settings raise the share of chord tones.
+    add(r, S("chord_tone_weighted", "Chord-tone weighted melody", "stochastic", kLead, "Weighted choice favoring current chord tones (4:1) and pitches near the previous note.", "Weighted probability composition; original implementation",
+             {{"harmonicity", 1.0, 16.0, 4.0,
+               "chord-tone weight against other scale pitches: 1 = no preference, 4 = the default (4:1), 16 = nearly only chord tones; "
+               "higher settings give more chord tones on the same seed", false, true}}),
         [](const StrategyInput& in, RandomStream& rng) -> R {
             auto sc = scaleInRange(in); V out; int prev = sc[sc.size() / 2];
+            const auto hp = in.params.find("harmonicity");
+            const double chordWeight = hp == in.params.end() ? 4.0 : std::clamp(hp->second, 1.0, 16.0);
             for (Tick t = t0(in); t < t1(in); t += 240) {
                 const ChordEvent* ch = in.ctx.chordAt(t); std::vector<double> w;
-                for (int p : sc) { double x = (ch && std::find(ch->pitchClasses.begin(), ch->pitchClasses.end(), pc(p)) != ch->pitchClasses.end()) ? 4.0 : 1.0; w.push_back(x / (1.0 + std::abs(p - prev) / 2.0)); }
+                for (int p : sc) { double x = (ch && std::find(ch->pitchClasses.begin(), ch->pitchClasses.end(), pc(p)) != ch->pitchClasses.end()) ? chordWeight : 1.0; w.push_back(x / (1.0 + std::abs(p - prev) / 2.0)); }
                 prev = sc[static_cast<std::size_t>(rng.weighted(w))];
                 out.push_back({0, t, 220, prev, 85});
             }
@@ -933,6 +953,11 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
     ex::registerExpressionStrategies(r);               // MG-248
     tr::registerTransitionStrategies(r);               // MG-249
     applySeedPolicies(r);                              // MG-253 (metadata only; outputs unchanged)
+    // MG-1544 (lead 2026-12-12 21:23): engines that hold pitches on purpose; the pad and bass guard leaves them alone.
+    // ambient_texture holds tonic and fifth for 8 bars; drone_fifths re-articulates a tonic-fifth drone every 4 bars;
+    // the pedal engines hold a pedal point by design.
+    for (const char* id : {"ambient_texture", "drone_fifths", "bass_pedal", "hp_pedal_point", "bi_pedal_to_walking"})
+        if (auto st = r.declareSustained(id); !st) throw std::logic_error("sustained: " + st.error().message);
 }
 
 std::optional<bool> measureSeedSensitivity(const GeneratorRegistry& reg, const std::string& id, const StrategyInput& input) {
@@ -940,6 +965,20 @@ std::optional<bool> measureSeedSensitivity(const GeneratorRegistry& reg, const s
     auto b = reg.run(id, input, RandomStream(2));
     if (!a || !b) return std::nullopt;
     return catalogFingerprint(a.value()) != catalogFingerprint(b.value());
+}
+
+// MG-1543: the seed note of an engine (display text; no engine is changed).
+bool isPitchedEngine(const StrategyInfo& s) {
+    return std::any_of(s.roles.begin(), s.roles.end(), [](TrackRole r) { return r != TrackRole::Drums && r != TrackRole::Percussion; });
+}
+
+std::string seedIndependenceNote(const GeneratorRegistry& reg, const StrategyInfo& s) {
+    if (s.seedPolicy == SeedPolicy::Independent) return "seed-independent (declared): " + s.seedPolicyReason;
+    const std::string limited = s.seedPolicy == SeedPolicy::Limited ? "; declared seed-limited: " + s.seedPolicyReason : std::string();
+    const auto measured = measureSeedSensitivity(reg, s.id, catalogFixtureInput(s));
+    if (!measured) return "seed effect unknown (the engine refuses the catalogue fixture)" + limited;
+    if (!*measured) return "seed-independent (measured: seeds 1 and 2 give the same notes on the catalogue fixture)" + limited;
+    return s.seedPolicy == SeedPolicy::Limited ? "seed-limited (declared): " + s.seedPolicyReason : std::string();
 }
 
 }  // namespace mg::gen

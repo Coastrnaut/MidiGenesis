@@ -32,11 +32,13 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/evaluation/CMakeLists.txt")
 
 include("${CMAKE_CURRENT_SOURCE_DIR}/generators/CMakeLists.txt")
 
+include("${CMAKE_CURRENT_SOURCE_DIR}/midi/CMakeLists.txt")  # MG-3545
+
 include("${CMAKE_CURRENT_SOURCE_DIR}/playback/CMakeLists.txt")
 
 include("${CMAKE_CURRENT_SOURCE_DIR}/orchestration/CMakeLists.txt")
 
-# Round 8 MG-1109: the scoped paid request builder.
+# the refactor plan MG-1109: the scoped paid request builder.
 include("${CMAKE_CURRENT_SOURCE_DIR}/evolution/CMakeLists.txt")
 
 include("${CMAKE_CURRENT_SOURCE_DIR}/qt/CMakeLists.txt")
@@ -47,18 +49,18 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/governance/CMakeLists.txt")
 # MG-1201: the narrowed gate core test step and its dropped list.
 include("${CMAKE_CURRENT_SOURCE_DIR}/governance/gate_core_step/gate_core_step.cmake")
 
-# MG-836 (R6-260): repository checks of mg_repo_check (helpers, batch parity, one list per batch under batches/).
+# MG-836: repository checks of mg_repo_check (helpers, batch parity, one list per batch under batches/).
 include("${CMAKE_CURRENT_SOURCE_DIR}/repo_check/CMakeLists.txt")
 
 include("${CMAKE_CURRENT_SOURCE_DIR}/catalog/CMakeLists.txt")
 
 include("${CMAKE_CURRENT_SOURCE_DIR}/cli/CMakeLists.txt")
-# MG-684 (R6-062): machine-readable studio command catalog (core, cli and governance checks of one program).
+# MG-684: machine-readable studio command catalog (core, cli and governance checks of one program).
 include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/catalog/catalog.cmake")
 # MG-685: provider, consent and budget studio commands.
 include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/provider/provider.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/consent/consent.cmake")  # MG-896
-# MG-692 (R6-113): tool contract audit.
+# MG-692: tool contract audit.
 include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/toolsafety/toolsafety.cmake")
 # MG-871: multi-key Claude key ring and announced key rollover.
 include("${CMAKE_CURRENT_SOURCE_DIR}/ai/multikey/multikey.cmake")
@@ -81,90 +83,93 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/parity/parity.cmake")  # MG-732
 include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/docs/docs.cmake")  # MG-738
 include("${CMAKE_CURRENT_SOURCE_DIR}/r6/toolsafety/propose_only/propose_only.cmake")  # MG-699
 include("${CMAKE_CURRENT_SOURCE_DIR}/r6/toolsafety/fuzz/fuzz.cmake")  # MG-698
-# MG-835 (R6-259): exact CLI exit codes, test-suite honesty and end-user failure paths.
+# MG-835: exact CLI exit codes, test-suite honesty and end-user failure paths.
 include("${CMAKE_CURRENT_SOURCE_DIR}/r6/end_user_paths/end_user_paths.cmake")
-# Round 7 G5b (MG-927..929): validity sets (critique set, paraphrase audit, plan fields, key batch, level checks).
+# the platform plan G5b (MG-927..929): validity sets (critique set, paraphrase audit, plan fields, key batch, level checks).
 include("${CMAKE_CURRENT_SOURCE_DIR}/r7/validity_sets/validity_sets.cmake")
 
-# MG-837 (R6-261): mg_ledger round trip, validate differential and harness negative tests.
+# MG-837: mg_ledger round trip, validate differential and harness negative tests.
 include("${CMAKE_CURRENT_SOURCE_DIR}/ledger_cpp/CMakeLists.txt")
 # MG-1038 (F11-2): product SMF writer/reader against the independent oracle (export.smf_contract).
 include("${CMAKE_CURRENT_SOURCE_DIR}/export/smf_contract/CMakeLists.txt")
-# MG-1041 (Round 8 F11-5): bundle staging, replace consent, safe names, repeat identity (export.bundle_safety).
+# MG-1041 (the refactor plan F11-5): bundle staging, replace consent, safe names, repeat identity (export.bundle_safety).
 include("${CMAKE_CURRENT_SOURCE_DIR}/export/bundle_safety/CMakeLists.txt")
-# MG-1088 (Round 8 F22-1): REAPER report schema 2, exact note/event comparator (daw.reaper_schema2_exact).
+# MG-1088 (the refactor plan F22-1): REAPER report schema 2, exact note/event comparator (daw.reaper_schema2_exact).
 include("${CMAKE_CURRENT_SOURCE_DIR}/daw/CMakeLists.txt")
-# MG-1059..1071 (Round 8 F14-F16): scoped regeneration, proposals and undo, region context, motif development.
+# MG-1059..1071 (the refactor plan F14-F16): scoped regeneration, proposals and undo, region context, motif development.
 include("${CMAKE_CURRENT_SOURCE_DIR}/regen_scope.cmake")
-# MG-1092 (Round 8 F40-A): reliability cases (crash save, races, write failure, malformed input, process cleanup) and the fault map.
+# MG-1092 (the refactor plan F40-A): reliability cases (crash save, races, write failure, malformed input, process cleanup) and the fault map.
 include("${CMAKE_CURRENT_SOURCE_DIR}/reliability/CMakeLists.txt")
-# MG-1140 (Round 8): listening packet draw, loudness and excerpt checks (label listen).
+# MG-1140 (the refactor plan): listening packet draw, loudness and excerpt checks (label listen).
 include("${CMAKE_CURRENT_SOURCE_DIR}/analysis/listening/CMakeLists.txt")
 include("${CMAKE_CURRENT_SOURCE_DIR}/export/loudness/CMakeLists.txt")
-# MG-906 (Round 7 G1): mg_evidence skeleton and guard (later G1/G2/G6/OA-OD commands add their tests there).
+# MG-906 (the platform plan G1): mg_evidence skeleton and guard (later G1/G2/G6/OA-OD commands add their tests there).
 include("${CMAKE_CURRENT_SOURCE_DIR}/evidence/CMakeLists.txt")
 
 include("${CMAKE_CURRENT_SOURCE_DIR}/mgl/CMakeLists.txt")
 
 include("${CMAKE_CURRENT_SOURCE_DIR}/regression/CMakeLists.txt")
 
+# MG-3056, MG-2999: how the parts are played.
+include("${CMAKE_CURRENT_SOURCE_DIR}/analysis/CMakeLists.txt")
+
 include("${CMAKE_CURRENT_SOURCE_DIR}/fluidsynth/CMakeLists.txt")
 include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/listen/listen.cmake")  # MG-1140
 
-# Round 3 layered piano roll model and render contract (MG-407..MG-410): Qt-free checks in every preset.
+# Studio 2.0 layered piano roll model and render contract (MG-407..MG-410): Qt-free checks in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/pianoroll.cmake")
 
-# Round 3 arrangement timeline read model (MG-432..MG-436): Qt-free checks in every preset.
+# Studio 2.0 arrangement timeline read model (MG-432..MG-436): Qt-free checks in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/timeline.cmake")
 
-# Round 3 workspace bridges (MG-327..MG-331): document, MGL, workbench, composer session and MCP bridges.
+# Studio 2.0 workspace bridges (MG-327..MG-331): document, MGL, workbench, composer session and MCP bridges.
 include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_bridges.cmake")
 
-# Round 3 workspace integration (MG-333): legacy import into a new workspace (Qt-free).
+# Studio 2.0 workspace integration (MG-333): legacy import into a new workspace (Qt-free).
 include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_import.cmake")
-# Round 3 persistent versions (MG-377..MG-381): revision graph, metadata, persistent undo, named versions, branches.
+# Studio 2.0 persistent versions (MG-377..MG-381): revision graph, metadata, persistent undo, named versions, branches.
 include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_versions.cmake")
-# Round 3 versions and alternatives (MG-382..MG-386): branch switch, version diff, selective merge, conflicts, restore.
+# Studio 2.0 versions and alternatives (MG-382..MG-386): branch switch, version diff, selective merge, conflicts, restore.
 include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_alternatives.cmake")
-# Round 3 candidate decisions (MG-507..MG-511): keep as alternative, selective acceptance, reject and retain, export.
+# Studio 2.0 candidate decisions (MG-507..MG-511): keep as alternative, selective acceptance, reject and retain, export.
 include("${CMAKE_CURRENT_SOURCE_DIR}/candidate_decisions.cmake")
-# Round 3 agent contribution visualization (MG-467..MG-481): Qt-free checks in every preset.
+# Studio 2.0 agent contribution visualization (MG-467..MG-481): Qt-free checks in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/agentviz.cmake")
-# Round 3 arrangement editing (MG-437..MG-441): Qt-free checks in every preset.
+# Studio 2.0 arrangement editing (MG-437..MG-441): Qt-free checks in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/arrangement.cmake")
 
-# Round 3 AI composer workspace review (MG-452..MG-456): plan editing, region instructions, approval inbox, proposal
+# Studio 2.0 AI composer workspace review (MG-452..MG-456): plan editing, region instructions, approval inbox, proposal
 # detail and inline correction (Qt-free checks in every preset).
 include("${CMAKE_CURRENT_SOURCE_DIR}/composer_review.cmake")
 
-# Round 3 agent contribution visualization (MG-472..MG-476): findings, handoffs, conflicts, result summaries and stage
+# Studio 2.0 agent contribution visualization (MG-472..MG-476): findings, handoffs, conflicts, result summaries and stage
 # history (Qt-free checks in every preset).
 include("${CMAKE_CURRENT_SOURCE_DIR}/agent_insight.cmake")
 
-# Round 3 candidate comparison and audition (MG-497..MG-501): candidate browser, note diff, side-by-side roll, A/B
+# Studio 2.0 candidate comparison and audition (MG-497..MG-501): candidate browser, note diff, side-by-side roll, A/B
 # playback and loop region audition (Qt-free checks in every preset).
 include("${CMAKE_CURRENT_SOURCE_DIR}/candidate_comparison.cmake")
 
-# Round 3 agent visualization controls (MG-477..MG-481): filters, queue controls, per-role configuration, reviewer
+# Studio 2.0 agent visualization controls (MG-477..MG-481): filters, queue controls, per-role configuration, reviewer
 # dashboard and the visualization integration (Qt-free checks in every preset).
 include("${CMAKE_CURRENT_SOURCE_DIR}/agent_controls.cmake")
 
-# Round 3 saving and recovery (MG-342..MG-346): autosave, checkpoints, WAL maintenance, shutdown, startup recovery.
+# Studio 2.0 saving and recovery (MG-342..MG-346): autosave, checkpoints, WAL maintenance, shutdown, startup recovery.
 include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_saving.cmake")
 
-# Round 3 usability and fault-injection testing (MG-558..MG-562): process kills at exact acknowledged points.
+# Studio 2.0 usability and fault-injection testing (MG-558..MG-562): process kills at exact acknowledged points.
 include("${CMAKE_CURRENT_SOURCE_DIR}/fault_injection.cmake")
 
-# Round 3 storage fault injection (MG-563..MG-567): disk/access faults, corruption, races, consent race, portability.
+# Studio 2.0 storage fault injection (MG-563..MG-567): disk/access faults, corruption, races, consent race, portability.
 include("${CMAKE_CURRENT_SOURCE_DIR}/fault_storage.cmake")
 
-# Round 3 Studio 2.0 shell (MG-392..MG-396): Qt-free shell checks in every preset; studio shell tests serial.
+# Studio 2.0 Studio 2.0 shell (MG-392..MG-396): Qt-free shell checks in every preset; studio shell tests serial.
 include("${CMAKE_CURRENT_SOURCE_DIR}/shell.cmake")
 
-# Round 3 AI composer workspace controls (MG-457..MG-461): Qt-free checks in every preset.
+# Studio 2.0 AI composer workspace controls (MG-457..MG-461): Qt-free checks in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/composer_controls.cmake")
 
-# Round 3 performance and large projects (MG-542..): measurement tools, report checkers and smoke passes.
+# Studio 2.0 performance and large projects (MG-542..): measurement tools, report checkers and smoke passes.
 include("${CMAKE_CURRENT_SOURCE_DIR}/performance.cmake")
 
 # Studio 2.0 usability and fault-injection testing (MG-552..): scripted journey harness, report checker and smoke.
@@ -242,19 +247,17 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/campaign_guards.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/qt_headless.cmake")
 # Platform and tooling G4 (MG-920..MG-923): analysis-output commands (form score, seam table, lock cases, auto trace, attributes).
 include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/analyze_outputs/analysis_outputs.cmake")
-# Round 7 group L3 (MG-989..MG-991): Linux Qt services and hosts on the platform seams.
+# the platform plan group L3 (MG-989..MG-991): Linux Qt services and hosts on the platform seams.
 include("${CMAKE_CURRENT_SOURCE_DIR}/r7/linux_qt/linux_qt.cmake")
 
 # Build/test speed-up: these ledger case-set tests (tests/ledger_cpp, run by mg_ledger since MG-870) keep PROCESSORS 4,
 # which reserves 4 slots for each in the ctest -j budget.
 if(Python3_EXECUTABLE)
-    set_tests_properties(governance.quality_gate_negative governance.round2_audit governance.ledger_extend_negative
-        governance.ledger_extend_round5_negative governance.ledger_extend_round6
-        PROPERTIES PROCESSORS 4)
+    set_tests_properties(governance.quality_gate_negative PROPERTIES PROCESSORS 4)
 endif()
 
 # Link every mg_test_program into its runner (mg_core_tests, mg_qt_tests, mg_studio_tests).
-# MG-1035 (R8F25): native fixtures replacing recorded entry archives (pilot E07); declares a core-runner program, so
+# MG-1035 (refactor group F25): native fixtures replacing recorded entry archives (pilot E07); declares a core-runner program, so
 # it sits before mg_finalize_test_runners().
 include("${CMAKE_CURRENT_SOURCE_DIR}/fixtures/native/native_fixtures.cmake")
 mg_finalize_test_runners()
@@ -279,7 +282,7 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/oracles/CMakeLists.txt")
 # MG-1204: shards 2..4 of the two heavy studio client checks (recorded by the client feature file).
 include("${CMAKE_CURRENT_SOURCE_DIR}/operator_shards.cmake")
 
-# MG-992 (Round 7 L4): Windows-only registry; keep last (it marks tests registered above).
+# MG-992 (the platform plan L4): Windows-only registry; keep last (it marks tests registered above).
 include("${CMAKE_CURRENT_SOURCE_DIR}/windows_only.cmake")
 # MG-1014: test tiers (labels every test; keep this the last line so all tests are registered first).
 include("${CMAKE_CURRENT_SOURCE_DIR}/tiers.cmake")

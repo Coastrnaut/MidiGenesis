@@ -1,4 +1,4 @@
-// linux-dev-only (CTest governance.r7_linux_dev_only, MG-993, Round 7 L4): Linux CI and Linux tests use dev fixtures
+// linux-dev-only (CTest governance.r7_linux_dev_only, MG-993): Linux CI and Linux tests use dev fixtures
 // only; the run of record stays on Windows. A Linux job or test must never name the sealed evaluation set, its backup,
 // the holdout fixtures or prompts, a registered-mode entry run or the private results repository.
 //   mg_repo_check linux-dev-only [--root DIR] [--files FILE]

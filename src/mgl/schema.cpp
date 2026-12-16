@@ -59,7 +59,10 @@ Json buildSchema() {
     defs["tempo"] = closed({{"bpm", number}, {"at", refObj("position")}}, {"bpm"});
     defs["meter"] = closed({{"numerator", refObj("int32")}, {"denominator", refObj("int32")}, {"bar", refObj("int32")}}, {"denominator", "numerator"});
     defs["section"] = closed({{"name", refObj("identifier")}, {"bars", refObj("int32")}, {"type", refObj("enumWord")}, {"energy", number},
-                              {"energy_to", number}, {"tension", number}, {"harmony", refObj("identifier")}},
+                              {"energy_to", number}, {"tension", number}, {"harmony", refObj("identifier")}, {"velocity", refObj("int32")},
+                              {"velocity_to", refObj("int32")},
+                              {"levels", arrayOf(closed({{"from", refObj("int32")}, {"to", refObj("int32")}, {"intensity", number}, {"polyphony", refObj("int32")}},
+                                                         {"from", "to"}), true)}},
                              {"bars", "name"});
     defs["harmonyBar"] = obj({{"oneOf", arr({arrayOf(refObj("chord"), true),
                                              closed({{"repeat", refObj("int32")}, {"bars", arrayOf(refObj("harmonyBar"), true)}}, {"bars", "repeat"})})},
@@ -72,9 +75,9 @@ Json buildSchema() {
                               {"cadences", arrayOf(refObj("cadence"), true)}, {"modulations", arrayOf(refObj("modulation"), true)},
                               {"locks", arrayOf(refObj("lock"), true)}},
                              {"bars", "name"});
-    defs["transform"] = closed({{"op", enumOf({"transpose", "invert", "retrograde", "augment", "diminish", "fragment"})},
+    defs["transform"] = closed({{"op", enumOf({"transpose", "invert", "retrograde", "augment", "diminish", "fragment", "diatonic"})},
                                 {"semitones", refObj("int32")}, {"axis", refObj("pitch")}, {"factor", refObj("beat")},
-                                {"from", refObj("int32")}, {"to", refObj("int32")}},
+                                {"from", refObj("int32")}, {"to", refObj("int32")}, {"steps", refObj("int32")}},
                                {"op"});
     defs["intervals"] = closed({{"start", refObj("pitch")},
                                 {"steps", arrayOf(obj({{"oneOf", arr({obj({{"type", "integer"}, {"minimum", -127}, {"maximum", 127}}),
@@ -85,7 +88,9 @@ Json buildSchema() {
                             {"rhythm", arrayOf(refObj("duration"), true)},
                             {"development", enumOf({"none", "sequential", "inversion", "retrograde", "retrograde_inversion", "augmentation",
                                                     "diminution", "fragmentation"})},
-                            {"intervals", refObj("intervals")}, {"transforms", arrayOf(refObj("transform"), true)}},
+                            {"intervals", refObj("intervals")}, {"transforms", arrayOf(refObj("transform"), true)},
+                            {"meter", closed({{"numerator", refObj("int32")}, {"denominator", refObj("int32")}}, {"denominator", "numerator"})},
+                            {"pickup", refObj("duration")}},
                            {"name"});
     defs["phraseItem"] = obj({{"oneOf", arr({closed({{"ref", refObj("identifier")}, {"transforms", arrayOf(refObj("transform"), true)}}, {"ref"}),
                                              closed({{"rest", refObj("duration")}}, {"rest"})})}});
@@ -94,15 +99,18 @@ Json buildSchema() {
     defs["register"] = closed({{"low", refObj("pitch")}, {"high", refObj("pitch")}}, {"high", "low"});
     defs["params"] = obj({{"type", "object"}, {"propertyNames", refObj("identifier")}, {"additionalProperties", number}});
     defs["override"] = closed({{"section", refObj("identifier")}, {"engine", refObj("identifier")}, {"density", number},
-                               {"params", refObj("params")}, {"variation", number}, {"mute", obj({{"const", true}})}, {"theme", refObj("identifier")}},
+                               {"params", refObj("params")}, {"variation", number}, {"mute", obj({{"const", true}})}, {"theme", refObj("identifier")},
+                               {"controllers", arrayOf(closed({{"controller", refObj("int32")}, {"from", refObj("int32")}, {"to", refObj("int32")}},
+                                                              {"controller", "from"}), true)}},
                               {"section"});
     defs["track"] = closed({{"name", refObj("identifier")}, {"instrument", refObj("identifier")}, {"density", number},
                             {"overrides", arrayOf(refObj("override"), true)}, {"engine", refObj("identifier")}, {"role", refObj("enumWord")},
                             {"follow", refObj("follow")}, {"register", refObj("register")}, {"theme", refObj("identifier")},
                             {"variation", number}, {"params", refObj("params")}, {"sections", arrayOf(refObj("identifier"), true)},
-                            {"channel", refObj("int32")}, {"program", refObj("int32")}},
+                            {"channel", refObj("int32")}, {"program", refObj("int32")}, {"max_leap", refObj("int32")},
+                            {"drum_map", arrayOf(obj({{"type", "integer"}, {"minimum", 0}, {"maximum", 127}}), true)}},
                            {"name"});
-    defs["patchOp"] = closed({{"op", enumOf({"clear", "note", "velocity", "articulation", "cc", "bend"})},
+    defs["patchOp"] = closed({{"op", enumOf({"clear", "note", "velocity", "articulation", "cc", "bend", "pressure"})},
                               {"target", enumOf({"notes", "controls", "all"})}, {"pitch", refObj("pitch")}, {"at", refObj("position")},
                               {"length", refObj("duration")}, {"velocity", refObj("int32")},
                               {"articulation", enumOf({"normal", "staccato", "legato", "accent", "tenuto", "marcato"})},
@@ -115,9 +123,12 @@ Json buildSchema() {
     JsonObject props{
         {"mgl_version", obj({{"type", "integer"}, {"const", kMglVersion}})},
         {"title", obj({{"type", "string"}, {"minLength", 1}, {"maxLength", 256}})},
+        {"genre", refObj("enumWord")},
+        {"channels", enumOf({"repeat"})},
         {"ppq", refObj("int32")},
         {"pickup", refObj("duration")},
         {"key", refObj("key")},
+        {"scale", refObj("enumWord")},
         {"tempos", arrayOf(refObj("tempo"), false)},
         {"meters", arrayOf(refObj("meter"), false)},
         {"sections", arrayOf(refObj("section"), false)},

@@ -1,7 +1,7 @@
 {
   "schema": "midigenesis.release_readiness",
   "version": 1,
-  "ledger_updated_utc": "2026-12-05T17:35:27+00:00",
+  "ledger_updated_utc": "2026-12-12T18:26:18+00:00",
   "verdict": "no-go",
   "areas": [
     {
@@ -48,42 +48,42 @@
       "holds": [],
       "findings": [
         {
-          "source": "docs/lab/engineering/rounds/round3/performance/gate-manifest.json",
+          "source": "tools/repo_check/data/performance/gate-manifest.json",
           "text": "No designated reference host: the 16.7 ms visible-rendering target cannot be claimed beyond 'on this host'.",
           "blocking": true
         },
         {
-          "source": "docs/lab/engineering/rounds/round3/performance/gate-manifest.json",
+          "source": "tools/repo_check/data/performance/gate-manifest.json",
           "text": "The frame-budget baseline (MG-544) measured the accelerated path with software OpenGL (llvmpipe) in a remote session; a run with another renderer or platform is labelled 'different settings' and not compared. GPU reset, Remote Desktop an...",
           "blocking": true
         },
         {
-          "source": "docs/lab/engineering/rounds/round3/performance/gate-manifest.json",
+          "source": "tools/repo_check/data/performance/gate-manifest.json",
           "text": "The studio (MG-542) and interaction (MG-545) baselines were measured on the windows platform; gate runs use the offscreen platform so no window appears on the owner's desktop, so those rows are 'different settings' until an offscreen bas...",
           "blocking": true
         },
         {
-          "source": "docs/lab/engineering/rounds/round3/performance/gate-manifest.json",
+          "source": "tools/repo_check/data/performance/gate-manifest.json",
           "text": "Importing a 1,000,000-note .mgproj fails outright (MG-550); not a metric until the import succeeds.",
           "blocking": true
         },
         {
-          "source": "docs/lab/engineering/rounds/round3/performance/gate-manifest.json",
+          "source": "tools/repo_check/data/performance/gate-manifest.json",
           "text": "notes1m interaction commit p95 misses 100 ms (MG-545); notes1m frame p95s miss 33 ms on both paths (MG-544).",
           "blocking": true
         },
         {
-          "source": "docs/lab/engineering/rounds/round3/performance/gate-manifest.json",
+          "source": "tools/repo_check/data/performance/gate-manifest.json",
           "text": "notes100k whole-song zoom misses 33 ms on the raster path (MG-544).",
           "blocking": true
         },
         {
-          "source": "docs/lab/engineering/rounds/round3/performance/gate-manifest.json",
+          "source": "tools/repo_check/data/performance/gate-manifest.json",
           "text": "Archive import takes seconds to tens of seconds on every size (MG-550).",
           "blocking": true
         },
         {
-          "source": "docs/lab/engineering/rounds/round3/performance/gate-manifest.json",
+          "source": "tools/repo_check/data/performance/gate-manifest.json",
           "text": "The baseline host was loaded during most recorded runs (loaded_host true); run-to-run spread is large.",
           "blocking": true
         }
@@ -297,11 +297,11 @@
     "decided": [
       {
         "id": "OD-1",
-        "text": "LGPL corresponding-source mechanism for Qt 6.11.1 and FFmpeg n7.1.3 (claim DC-05): **written offer**, in the notices and checked element by element. Counsel review is still advised before public re..."
+        "text": "evidence lost 2026-12-12; LGPL corresponding-source mechanism for Qt 6.11.1 and FFmpeg n7.1.3 (claim DC-05): **written offer**, in the notices and checked element by element. Counsel review is stil..."
       },
       {
         "id": "OD-2",
-        "text": "Visual C++ runtime redistribution (claim DC-06): **verify, then ship**; verified against the official Visual Studio 2026 distributable-code list (S200) and the byte-identical provenance of the 8 CR..."
+        "text": "evidence lost 2026-12-12; Visual C++ runtime redistribution (claim DC-06): **verify, then ship**; verified against the official Visual Studio 2026 distributable-code list (S200) and the byte-identi..."
       },
       {
         "id": "OD-4",
@@ -309,11 +309,11 @@
       },
       {
         "id": "OD-3",
-        "text": "Qt third-party attribution completeness (claim DC-15), decided by the owner on 2026-12-01: **\"Generate full page\"**. `share/midigenesis/licenses/Qt-third-party-attributions.html` is generated as th..."
+        "text": "evidence lost 2026-12-12; Qt third-party attribution completeness (claim DC-15), decided by the owner on 2026-12-01: **\"Generate full page\"**. `share/midigenesis/licenses/Qt-third-party-attribution..."
       },
       {
         "id": "OD-5",
-        "text": "Local-model naming and license wording (claim DC-19): **name as a tested example**; `qwen/qwen3.8-27b` in LM Studio, license as stated on the official model card (Apache-2.0, S201) with a link."
+        "text": "evidence lost 2026-12-12; Local-model naming and license wording (claim DC-19): **name as a tested example**; `qwen/qwen3.8-27b` in LM Studio, license as stated on the official model card (Apache-2..."
       }
     ]
   },

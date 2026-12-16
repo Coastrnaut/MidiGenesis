@@ -25,6 +25,7 @@
 #include "midigenesis/ai/ai.h"
 #include "midigenesis/ai/toolloop.h"
 #include "midigenesis/analysis/paired_stats.h"
+#include "midigenesis/mgl/song_flags.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
@@ -87,7 +88,7 @@ inline constexpr std::size_t kMaxTurnDiagnostics = 100;
 struct TurnRecord {
     int turn = 0;                          // 1-based
     std::string kind;                      // "first" | "repair"
-    bool accepted = false;
+    bool accepted = false;                 // yes/no: this plan answer passed its checks (Cell::accepted is a count)
     std::vector<std::string> diagnostics;  // <= kMaxTurnDiagnostics
     int diagnosticCount = 0;
     bool operator==(const TurnRecord&) const = default;
@@ -100,6 +101,8 @@ struct Cell {
     std::string error;
     std::map<std::string, std::optional<double>> outcomes;   // O1..O5 -> value (nullopt = unknown)
     std::string midiSha256;
+    // `accepted` counts the refinement proposals the search kept. It is not a number of accepted songs; arms without
+    // refinement have 0.
     int evaluations = 0, proposals = 0, accepted = 0;
     double fitnessStart = 0.0, fitnessEnd = 0.0;
     std::string note;
@@ -115,6 +118,9 @@ struct Cell {
     std::string mglSha256;                             // the accepted plan text
     std::vector<std::string> stopReasons;              // per request
     std::vector<TurnRecord> turns;                     // MG-1255: per checked plan answer (report key "turns")
+    // MG-1982, model arms: flags of the cell's song (report key "flags", absent without flags). A cell with a flag that counts apart keeps
+    // its status and values, but the arm summary counts it as "flagged" and not as "ok".
+    std::vector<mgl::SongFlag> flags;
 };
 
 struct ComparisonResult {
@@ -134,6 +140,7 @@ struct ComparisonResult {
 struct BenchReport {
     BenchConfig config;
     std::string promptSet, promptSha256;
+    std::string catalogVersion;  // mutation operators of the refined arms; empty in older reports, which do not name it
     int prompts = 0;
     std::vector<Cell> cells;
     std::vector<ComparisonResult> comparisons;

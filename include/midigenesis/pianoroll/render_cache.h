@@ -19,6 +19,7 @@ struct GridCacheKey {
     Rgba background{}, rowAlt{}, gridBar{}, gridBeat{};
     bool hasTimeMap = false;
     std::uint64_t meterHash = 0;  // ticks per quarter and every meter change
+    std::vector<int> rows{};      // MG-1503
     bool operator==(const GridCacheKey&) const = default;
 };
 

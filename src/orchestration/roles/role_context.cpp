@@ -4,7 +4,10 @@
 
 #include <algorithm>
 
+#include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/provider.h"
+#include "midigenesis/ai/sent_names.h"
+#include "midigenesis/mgl/song_flags.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/orchestration/context_compression.h"
 #include "midigenesis/orchestration/role.h"
@@ -20,7 +23,7 @@ Json regionJson(const TaskRegion& r) {
     if (r.song) {
         j["song"] = Json(true);
     } else {
-        j["label"] = Json(r.label);
+        j["label"] = Json(ai::nameForProvider(r.label, ai::PrivacyPolicy{}));
         j["from"] = Json(r.fromBar);
         j["to"] = Json(r.toBar);
     }
@@ -34,9 +37,14 @@ Result<TaskContext> buildTaskContext(const ws::Snapshot& base, const SessionTask
     if (base.revision.id != task.assignment.baseRevision)
         return fail("orch.ctx.base", "the snapshot is " + base.revision.id.str() + ", the task is based on " + task.assignment.baseRevision.str());
 
-    const Composition& score = base.envelope.score;
+    // MG-3551: what is sent is written from a copy whose names are plain; the song and its content id stay.
+    const Composition& song = base.envelope.score;
+    const bool plain = ai::hasPlainNames(song);
+    const Composition score = plain ? song : ai::songForProvider(song);
+    const ai::SentTrackNames names(song);
     mgl::Project project{base.envelope.plan.value_or(mgl::Document{}), score};
-    const Snapshot snap = buildSnapshot(std::move(project), base.envelope.constraints, base.revision.sequence, 0);
+    Snapshot snap = buildSnapshot(std::move(project), base.envelope.constraints, base.revision.sequence, 0);
+    if (!plain) snap.contentRevision = mgl::revisionOf(mgl::Project{base.envelope.plan.value_or(mgl::Document{}), song});
 
     // Scope: bars and tracks.
     const TaskScope& scope = task.assignment.scope;
@@ -48,9 +56,9 @@ Result<TaskContext> buildTaskContext(const ws::Snapshot& base, const SessionTask
         for (const auto& t : score.tracks) tracks.push_back(t.name);
     } else {
         for (const auto& name : scope.tracks) {
-            const bool exists = std::any_of(score.tracks.begin(), score.tracks.end(), [&](const Track& t) { return t.name == name; });
-            if (!exists) return fail("orch.ctx.scope", "scope track '" + name + "' does not exist in the base revision");
-            tracks.push_back(name);
+            const auto sent = names.sentFor(name);
+            if (sent.empty()) return fail("orch.ctx.scope", "scope track '" + name + "' does not exist in the base revision");
+            tracks.insert(tracks.end(), sent.begin(), sent.end());
         }
     }
 
@@ -102,7 +110,8 @@ Result<TaskContext> buildTaskContext(const ws::Snapshot& base, const SessionTask
     Json sc = Json::object();
     sc["region"] = regionJson(scope.region);
     Json tr = Json::array();
-    for (const auto& name : scope.tracks) tr.push(Json(name));
+    if (!scope.tracks.empty())
+        for (const auto& name : tracks) tr.push(Json(name));
     sc["tracks"] = tr;
     sc["from_bar"] = Json(fromBar);
     sc["to_bar"] = Json(toBar);
@@ -135,7 +144,22 @@ Result<TaskContext> buildTaskContext(const ws::Snapshot& base, const SessionTask
 
     // The role's compressed song summary gets what remains of the budget (MG-220 keeps every lock and reference and
     // refuses rather than truncates).
-    const std::size_t used = j.dump().size() + 16;  // + ,"summary":
+    std::size_t used = j.dump().size() + 16;  // + ,"summary":
+    // MG-1982: every AI role is told when the song is empty, holds a silent section or repeats one pitch class. Three flags
+    // are named; they are left out only when the budget has no room for them beside the song summary.
+    // A song in which nothing was made yet has no flags.
+    const bool begun = !score.tracks.empty() || !score.sections.empty();
+    auto flags = begun ? mgl::songFlags(score) : std::vector<mgl::SongFlag>{};
+    if (!flags.empty()) {
+        const std::size_t total = flags.size();
+        if (total > 3) flags.resize(3);
+        std::string text = mgl::songFlagsText(flags);
+        if (total > 3) text += "; " + std::to_string(total - 3) + " more";
+        if (used + 2 * text.size() + kMinContextBytes <= options.maxBytes) {
+            j["song_flags"] = Json(text);
+            used = j.dump().size() + 16;
+        }
+    }
     if (used + kMinContextBytes > options.maxBytes)
         return fail("orch.ctx.budget_too_small", "the scope alone uses " + std::to_string(used) + " of " + std::to_string(options.maxBytes) +
                                                      " bytes; raise the budget or narrow the scope");

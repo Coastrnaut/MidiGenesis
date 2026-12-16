@@ -1,5 +1,5 @@
 // panel-reference (CTest docs.panel_reference, docs.panel_reference_negative): MG-605 generate and check the panel
-// reference from the Round 4 IA catalogue. Port of scripts/panel_reference.py (MG-855, R6-279) with the same rendering
+// reference from the IA catalogue. Port of scripts/panel_reference.py (MG-855) with the same rendering
 // (byte for byte, LF), defect lines and exit codes; the cases of the former tests/scripts/test_panel_reference.py are
 // the planted cases below.
 //   mg_repo_check panel-reference [--root DIR] [--write] [--self-test] [--plant DIR]
@@ -279,7 +279,7 @@ std::vector<std::string> entry(const Catalogue& cat, const Value& it) {
 std::string render(const Catalogue& cat) {
     std::vector<std::string> out = {
         "# Panel reference (MG-605)", "",
-        "Generated from [ia-catalogue.json](ux/ia-catalogue.json) by `mg_repo_check panel-reference --write`;",
+        "Generated from [ia-catalogue.json](../../../../../../resources/ux/ia-catalogue.json) by `mg_repo_check panel-reference --write`;",
         "do not edit by hand. CTest `docs.panel_reference` fails when an entry is missing, extra or out of date.",
         "One entry for every page, window area, panel (dock or dock tab) and window of the studio: what it does, when",
         "you need it, where it lives on the Studio tab pages and in the Panels tab, and its keys. \"Today\" is the state",

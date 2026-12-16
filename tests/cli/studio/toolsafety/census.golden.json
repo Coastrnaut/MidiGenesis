@@ -1,10 +1,10 @@
 {
  "counts": {
   "findings": 0,
-  "registry_tools": 91,
+  "registry_tools": 100,
   "roles": 20,
-  "song_tools": 9,
-  "tools": 100
+  "song_tools": 11,
+  "tools": 111
  },
  "findings": [],
  "format": "mg.toolsafety.census",
@@ -19,23 +19,26 @@
    "kind": "planning",
    "role": "lead_composer",
    "session_tools": 11,
-   "strict_count": 12,
+   "strict_count": 15,
    "tools": [
     "song.summary",
     "song.sections",
     "song.plan",
     "song.metrics",
-    "arrangement.templates",
     "arrangement.sections",
-    "harmony.progression",
-    "mgl.validate",
     "guide.read",
+    "chart.check",
+    "chart.read",
+    "lane.info",
+    "chart.format_preview",
+    "chart.from_score",
+    "chart.patch",
     "song.check_draft",
     "song.propose_change",
     "song.read",
     "song.propose"
    ],
-   "workspace_tools": 12
+   "workspace_tools": 15
   },
   {
    "classes": [
@@ -483,7 +486,7 @@
    "name": "arrangement.apply",
    "required_ok": true,
    "roles": [],
-   "schema_sha256": "e8edf47f4a44b5677a3e6619df38d6db3b8cbbbb6faa0b17b20f0d7b84e3634a",
+   "schema_sha256": "377b214bb3dc9b1335432edb0da1fabdfd10ad634b0218bafe76e476f4e97616",
    "source": "registry",
    "strict": false,
    "unbounded_numbers": 0,
@@ -609,7 +612,6 @@
    "roles": [
     "form_specialist",
     "genre_specialist",
-    "lead_composer",
     "mix_texture_reviewer",
     "orchestrator"
    ],
@@ -716,6 +718,230 @@
    "source": "registry",
    "strict": false,
    "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "mgl.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "52c38dc773a29280839214caf62c8c56d37edd68e539d52d7fc671d3a88c6d7a",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "chart.analyze",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "e5a60b43281f9244acd399a587f49d75ea471ff8c75f13d08369208dfd9324be",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "mgl.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "0209d48b0ebe8141cbb587921c1256ffb8b20932346f29e8ff5798fd669769ea",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "chart.check",
+   "required_ok": true,
+   "roles": [
+    "lead_composer"
+   ],
+   "schema_sha256": "d81e3665179c0c1e029240c97801556719d8671d78fa843523348e345655215f",
+   "source": "registry",
+   "strict": true,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "mgl.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "c9c7f967ac26aab2a8887f26f616907e9da2f0e17969d18f30c06171f3123194",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "chart.extract",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "cbafeb8425c0e569e60b58e5f0d676c1fabd928e3f730e80f5125860ddcef6ee",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "mgl.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "2c3fa2b9ff9ae0b9c2ff13cddf6baad39700e17d0103dddba9627729ac9b597f",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "chart.format_preview",
+   "required_ok": true,
+   "roles": [
+    "lead_composer"
+   ],
+   "schema_sha256": "ab0330ac0eef2d0e07f714431d80596055a6bb0576b3572e4fedbb84f6021e0d",
+   "source": "registry",
+   "strict": true,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "mgl.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "17161b3c958f6eb137169d46f2d22ad5d28a2cfa24ad2bf1bc26fa1029218f07",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "chart.from_score",
+   "required_ok": true,
+   "roles": [
+    "lead_composer"
+   ],
+   "schema_sha256": "51af3b2bcb4d5f967e96e50ea11cd9c740fbc199113375090aa546f7516da5a5",
+   "source": "registry",
+   "strict": true,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "mgl.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "ba862fcf8b01c23f3ad0207ef6cd1730aebd5ff5e768948f41f6a1f0143bf2aa",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "chart.morph",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "e87c13f41b807150966cc69a3111755305dff1fb48f5c84b440dd7b10ffe709f",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 12,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "candidate.write",
+    "score.read"
+   ],
+   "class": "candidate_write",
+   "closed": true,
+   "description_sha256": "c613bc2222b87832e433f8783340cef8d1afa5acf8421fbaedbfeef342d9bf71",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "chart.patch",
+   "required_ok": true,
+   "roles": [
+    "lead_composer"
+   ],
+   "schema_sha256": "0c2649938728acc5c35b4577d1e697b9965c3bbaafe7abc35cc3bf9dee183b69",
+   "source": "registry",
+   "strict": true,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "handler",
+   "capabilities": [],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "bfdf056b4ce426116baca7259ce3591b9c2b3ce4b669f21abb9f64d199f73956",
+   "grant": "",
+   "hosts": [
+    "in_app"
+   ],
+   "mutating": false,
+   "name": "chart.read",
+   "required_ok": true,
+   "roles": [
+    "lead_composer"
+   ],
+   "schema_sha256": "cfaf504d4a06864657e8dbe803d404173ec4a819dbecf2f30b4dbe86a0232ec6",
+   "source": "song",
+   "strict": true,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 1
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "mgl.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "3fe619303b1afa15ecea718f7f2cee1c642f39330efdcee97ad2eab7f380bb89",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "chart.write",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "a64abba6306522bdcd367d31aea94f5b38fc0143d23c54dc3343c2429aa46644",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 10,
    "unbounded_strings": 0
   },
   {
@@ -835,7 +1061,7 @@
    "roles": [
     "genre_specialist"
    ],
-   "schema_sha256": "be7e72fe7644a0586ae007471f86ab3e587307476940bfe6ac0ec8a526c15572",
+   "schema_sha256": "2fde0f522d2e82f19ef8f35b6a7cd1145c993c887599b16415cca6b08942e364",
    "source": "registry",
    "strict": true,
    "unbounded_numbers": 0,
@@ -969,7 +1195,7 @@
    ],
    "class": "read_only",
    "closed": true,
-   "description_sha256": "6076906020e5df5fef0842e6044947b625e005235236920c69282c2b6537a55d",
+   "description_sha256": "88562a50290df8f79bb6f26cd9590b313fe928f617256729d6e4534030315fc8",
    "grant": "",
    "hosts": [
     "midigenesis_mcp",
@@ -979,7 +1205,7 @@
    "name": "evaluate.metrics",
    "required_ok": true,
    "roles": [],
-   "schema_sha256": "f69bb7199d7a98f054644c9efc85fca6102b1b22333d138a4fd2805a7657f03f",
+   "schema_sha256": "dd6feaccedb458be1ec4ed7a94378ed853840259d0f58acc6c7cd64eb926c19d",
    "source": "registry",
    "strict": false,
    "unbounded_numbers": 0,
@@ -1148,7 +1374,7 @@
    "name": "evolve.refine_keep",
    "required_ok": true,
    "roles": [],
-   "schema_sha256": "9412661e4585f17f2e867556beb29d8272206c7155849098f66dff50a4fe1591",
+   "schema_sha256": "f5351c2b1902d8e98dd51ff4aba6f20358280e21bd81c1d427a380d1223f5227",
    "source": "registry",
    "strict": false,
    "unbounded_numbers": 0,
@@ -1173,7 +1399,7 @@
    "name": "evolve.search",
    "required_ok": true,
    "roles": [],
-   "schema_sha256": "1871ede0df18c1a3cc4b4dea1f3a4cfc57ff41c2fd8bbbc2b02f380cdd64d28b",
+   "schema_sha256": "563c8636d683b717e343439172418b71e2d4bea0d404b28d928712d768bb0556",
    "source": "registry",
    "strict": false,
    "unbounded_numbers": 0,
@@ -1213,7 +1439,32 @@
    ],
    "class": "export",
    "closed": true,
-   "description_sha256": "8b06a16aa61e2a15d229c5deec3cbff1cc5d9797eb542235c7f8909195929558",
+   "description_sha256": "8811d7405ad41257619dcb39ecf7ac79d2d166d75a053d370fb0c79f4dbdcbe1",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "export.lanes",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "91b6254c7f1e77beddf9ca2d3fa8bd4c3be8b88c3aaf932fe5f77acc89156597",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "export.render",
+    "score.read"
+   ],
+   "class": "export",
+   "closed": true,
+   "description_sha256": "436cfd3882620f442d1c950802c5362c7fc2e0a0d1e5f2472e48e8389a32bbc2",
    "grant": "",
    "hosts": [
     "midigenesis_mcp",
@@ -1223,7 +1474,7 @@
    "name": "export.midi",
    "required_ok": true,
    "roles": [],
-   "schema_sha256": "a3231bffeb869695fe2b382a919a9a82c65ad69d81f6fbd820f4d6a8ac6967cf",
+   "schema_sha256": "d237fa41bad43a6b8bc992d11723c4510999872e624e92b421152ebe8a2966b4",
    "source": "registry",
    "strict": false,
    "unbounded_numbers": 0,
@@ -1273,7 +1524,7 @@
    "name": "generator.apply",
    "required_ok": true,
    "roles": [],
-   "schema_sha256": "5b64a2e6774783c47b052ff08814534fc3db594e07ed5fa5aa898997cf9922e1",
+   "schema_sha256": "0611f7c2675cc1f5efc4fb4cd828703510cb7a82ecf75c805b310625db89cfec",
    "source": "registry",
    "strict": false,
    "unbounded_numbers": 0,
@@ -1299,7 +1550,7 @@
    "roles": [
     "orchestrator"
    ],
-   "schema_sha256": "294a81b27893c4a2d556f5d62f16df5cb98452e590c54e76b31c4265242f791a",
+   "schema_sha256": "d6ab749a6f84f86d66b610ab77a3c0fa169987c080bab22b21346540e9a76f6b",
    "source": "registry",
    "strict": true,
    "unbounded_numbers": 0,
@@ -1325,7 +1576,7 @@
    "roles": [
     "bass_specialist"
    ],
-   "schema_sha256": "bd8f34a3ca6005693cf2eff26ac6c05966b38df94d61902c39e3a0e6cf44a748",
+   "schema_sha256": "e726f149523f531781d85bce3868f618b99ef80480746638fe06cad6582def0f",
    "source": "registry",
    "strict": true,
    "unbounded_numbers": 0,
@@ -1351,7 +1602,7 @@
    "roles": [
     "harmony_specialist"
    ],
-   "schema_sha256": "1c1369f4bb7445d68ae1ca00e4bde285a1113d05392cab61a79ee62a4df11c02",
+   "schema_sha256": "d479ab18ba4104ed73ae79f9b099b1090bb832d1a08f7be11cb2f1d70580176c",
    "source": "registry",
    "strict": true,
    "unbounded_numbers": 0,
@@ -1377,7 +1628,7 @@
    "roles": [
     "genre_specialist"
    ],
-   "schema_sha256": "f3aed7e8dbfb3ea42c8e573d3393df45f6b2b678663fd2567ff25d21740a0419",
+   "schema_sha256": "ca61c3ac7db6ae4f4fa39a3c92373f33c03d14a3bca5a14de8f1397c1b326fae",
    "source": "registry",
    "strict": true,
    "unbounded_numbers": 0,
@@ -1403,7 +1654,7 @@
    "roles": [
     "percussion_specialist"
    ],
-   "schema_sha256": "201a08f00738472dc4f1d4dc077b16bdd54e4bb82ff38c2b02725777631fb033",
+   "schema_sha256": "be3ee4f52e5c92bd24b9596d90abc482a3b839952e3d15ae858345610d6d0483",
    "source": "registry",
    "strict": true,
    "unbounded_numbers": 0,
@@ -1429,7 +1680,7 @@
    "roles": [
     "melody_specialist"
    ],
-   "schema_sha256": "867cb97e0975afb3368742cde9059aa989a911578b2149ce542dfe8cc7713d6c",
+   "schema_sha256": "49857fff4553a91d07ae8a9239bc50499c1798ad06e3eab61b9c04b61493b102",
    "source": "registry",
    "strict": true,
    "unbounded_numbers": 0,
@@ -1453,7 +1704,7 @@
    "name": "generator.run",
    "required_ok": true,
    "roles": [],
-   "schema_sha256": "bc107cacc9816891c5efc814258587c834827b8d9c95996519a50f60b7aa7d10",
+   "schema_sha256": "dd5dca6961488a4114ca0ea18403a707eccfca81a3322cb3bd9a4e2a6675ef4d",
    "source": "registry",
    "strict": false,
    "unbounded_numbers": 0,
@@ -1586,8 +1837,7 @@
    "name": "harmony.progression",
    "required_ok": true,
    "roles": [
-    "harmony_specialist",
-    "lead_composer"
+    "harmony_specialist"
    ],
    "schema_sha256": "1e71da11f6f8684e6641e35f1979a261546e840e4ab3dc0ff88709f898ee2206",
    "source": "registry",
@@ -1654,6 +1904,29 @@
   },
   {
    "bounded": true,
+   "bounds": "handler",
+   "capabilities": [],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "1a1089a27c2e5f5a9122fa6b29a383900a00c7b1e65a2fb95c7ae2b0c1d150d2",
+   "grant": "",
+   "hosts": [
+    "in_app"
+   ],
+   "mutating": false,
+   "name": "lane.info",
+   "required_ok": true,
+   "roles": [
+    "lead_composer"
+   ],
+   "schema_sha256": "ffe7635eb2f8fe68edc8fd3b6344ac3202e3f01e09fcb727bd37d46f26dc508e",
+   "source": "song",
+   "strict": true,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 1
+  },
+  {
+   "bounded": true,
    "bounds": "schema",
    "capabilities": [
     "candidate.write",
@@ -1685,7 +1958,7 @@
    ],
    "class": "read_only",
    "closed": true,
-   "description_sha256": "c3d383239ecf7f4d84814859c5ae197dc4f21a74e13546fe7f53c39474894275",
+   "description_sha256": "f7f376cfda5ad57e951404951b9cd2181cf4c93ac6a291e3e7dade643ce872bc",
    "grant": "",
    "hosts": [
     "midigenesis_mcp",
@@ -1697,7 +1970,7 @@
    "roles": [
     "melody_specialist"
    ],
-   "schema_sha256": "1d4717931121ecd165b93f82605d111e51f3ca3d9c3a1d3a6be13b5f742d0005",
+   "schema_sha256": "4b66375b95c5b3a119e5d28ed4c20e2810fd3bcecf91045f7c8af86993d0c4b7",
    "source": "registry",
    "strict": true,
    "unbounded_numbers": 0,
@@ -1723,7 +1996,7 @@
    "roles": [
     "counterpoint_specialist"
    ],
-   "schema_sha256": "67bff5566f09440c5ae43e99aad5fa4d9b93b3626772bbe92518403906f734a0",
+   "schema_sha256": "945ca1cd0ada6e60a6747d00d5b739cc3ced20b2e11defbae86e15d79960eac6",
    "source": "registry",
    "strict": true,
    "unbounded_numbers": 0,
@@ -1775,7 +2048,7 @@
    "roles": [
     "melody_specialist"
    ],
-   "schema_sha256": "6b03ac63f0e3c4be7185310660fa396e5b4989aa26716dd9f5721d9113e1ae8c",
+   "schema_sha256": "bc1f396aedfd0d8b3be7d539c662843489f49461a2a3a577e447a22cc8f2cde4",
    "source": "registry",
    "strict": true,
    "unbounded_numbers": 0,
@@ -1869,7 +2142,7 @@
    ],
    "class": "candidate_write",
    "closed": true,
-   "description_sha256": "dd3c6e56a7ef93a020d6afa12ef2a1dd3f278a9a44dc87140753f98bb5cea050",
+   "description_sha256": "fdd5386a4fb477088a05ef62353e6b13666a6242b0aeb3d9b8744f0f303f77de",
    "grant": "",
    "hosts": [
     "midigenesis_mcp",
@@ -1991,7 +2264,7 @@
    ],
    "class": "read_only",
    "closed": true,
-   "description_sha256": "2aa95c3798a5d61225e422b2559bc55a03a455bdb978e3837f02e455205a5447",
+   "description_sha256": "12790ac3b87caa5690da6d98c7877c4c84c6b73c5f912b8f78d1bca89cdee3cb",
    "grant": "",
    "hosts": [
     "midigenesis_mcp",
@@ -2001,8 +2274,7 @@
    "name": "mgl.validate",
    "required_ok": true,
    "roles": [
-    "form_specialist",
-    "lead_composer"
+    "form_specialist"
    ],
    "schema_sha256": "74dd5cdbc6ca6b2a8d115c7bf22aae87c4debfd5c6d306c41573cb0044f47ad8",
    "source": "registry",
@@ -2177,7 +2449,7 @@
    "name": "rhythm.apply",
    "required_ok": true,
    "roles": [],
-   "schema_sha256": "1a3692572c046d60f62800bcda1d65c74b4cf9d9b9e8c32c1926b940b7244b5a",
+   "schema_sha256": "e9c01ff36e2e787451c073f706521ede04c78064a2cfe00d163808aaa15c042f",
    "source": "registry",
    "strict": false,
    "unbounded_numbers": 0,
@@ -2204,7 +2476,7 @@
     "percussion_specialist",
     "rhythm_specialist"
    ],
-   "schema_sha256": "504b7773bc9e6e20eb45c6726cd407727da84db9c3d4444bf0983ba22b92cffc",
+   "schema_sha256": "57f9a35c4178d80bd8712490d5b650f62ea9f0c654be98ff9ccc9d5058dfce13",
    "source": "registry",
    "strict": true,
    "unbounded_numbers": 0,
@@ -2362,7 +2634,7 @@
    "name": "score.notes",
    "required_ok": true,
    "roles": [],
-   "schema_sha256": "4747c3acc7dc33758177cd720e1c71c72bf3c4865f52550cacffa28c8c690218",
+   "schema_sha256": "5d34ba1983e2f6e71ceec5112a4dd8461090868de8d1f10eb0c909006e1c4dfb",
    "source": "registry",
    "strict": false,
    "unbounded_numbers": 0,
@@ -2427,7 +2699,7 @@
    ],
    "class": "read_only",
    "closed": true,
-   "description_sha256": "ad833805a1f0c12fb3b2f49fce529953889d57155acb6cba174bdab488b3bc3a",
+   "description_sha256": "6e9e872f0e06aecb6f01ef93ba3dd535523f2cacb599415903d4a4b3c4d8bcb2",
    "grant": "",
    "hosts": [
     "midigenesis_mcp",

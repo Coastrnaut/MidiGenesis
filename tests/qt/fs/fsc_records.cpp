@@ -1,0 +1,1049 @@
+// MG-1134 FS-C: fullsong records and resume. Scripted mock adapters, planted stops and checkpoints, planted key-ring
+// ledgers and temporary folders only (no key file, no paid provider). One QTest program; each ctest runs one slot:
+//   fullsong.fsc_resume          resume         US1 settings line, planted kill, no resend, refusals
+//   fullsong.fsc_result_fields   resultFields   US2 the aisong-shaped blocks beside the earlier fields
+//   fullsong.fsc_kept_song       keptSong       US3 the kept .mid and its index row
+//   fullsong.fsc_qualify_mock    qualifyMock    US4 one song per variant with a planted stop, mock adapter
+//   fullsong.fsc_qualify_local   qualifyLocal   US4 the same on a loopback model; skipped (77) unless the operator asks
+//   fullsong.fsc_tool_log        toolLog        US5 one row per tool call
+//   fullsong.fsc_lineage         lineage        US6 the records folder and one record per exported note
+//   fullsong.fsc_usage_rows      usageRows      US7 one usage row per Claude request
+//   fullsong.fsc_pause           pause          US8 the pause file
+//   fullsong.fsc_summary         summary        US9 the batch summary, file checks and rebuild
+//   fullsong.fsc_write_failures  writeFailures  a planted write failure per file, before a send and after an answer
+//   fullsong.fsc_start_check     startCheck     cut-off checkpoint lines, the spend file against its budget journal
+//   fullsong.fsc_reconcile       reconcile      each planted difference of the two, and the command that settles it
+#include "mg_test_main.h"
+#include <QCoreApplication>
+#include <QCryptographicHash>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QProcess>
+#include <QTcpSocket>
+#include <QTemporaryDir>
+#include <QtTest>
+
+#include <atomic>
+#include <chrono>
+#include <cmath>
+#include <cstdio>
+#include <map>
+#include <set>
+#include <string>
+#include <thread>
+#include <vector>
+
+#include "../../tools/real_validation.h"
+#include "midigenesis/ai/budget_journal.h"
+#include "midigenesis/ai/key_ring.h"
+#include "midigenesis/core/json.h"
+#include "midigenesis/midi/smf.h"
+#include "midigenesis/orchestration/full_song_workflow.h"
+
+using namespace mg;
+
+namespace {
+// MG-1079: the mock clock of a key-ring run, pinned before the ring's hard stop (ai::kKeyRingHardStopUtc,
+// 2026-12-13T04:59:00Z); on the system clock every such run is refused with budget.campaign_ended after that time.
+const QString kMockNowUtc = QStringLiteral("2026-12-12T12:00:00.000Z");
+
+QByteArray readBytes(const QString& path) {
+    QFile f(path);
+    return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
+}
+bool writeBytes(const QString& path, const QByteArray& bytes) {
+    QFile f(path);
+    return f.open(QIODevice::WriteOnly | QIODevice::Truncate) && f.write(bytes) == bytes.size();
+}
+Json readJson(const QString& path) {
+    auto j = Json::parse(readBytes(path).toStdString());
+    return j.ok() ? j.value() : Json();
+}
+std::vector<Json> readLines(const QString& path) {
+    std::vector<Json> out;
+    for (const QByteArray& line : readBytes(path).split('\n')) {
+        if (line.trimmed().isEmpty()) continue;
+        auto j = Json::parse(line.trimmed().toStdString());
+        if (j.ok()) out.push_back(j.value());
+    }
+    return out;
+}
+int countEvents(const QString& path, const char* event) {
+    int n = 0;
+    for (const auto& l : readLines(path)) n += l["event"].asString() == event ? 1 : 0;
+    return n;
+}
+QString sha(const QByteArray& b) { return QCryptographicHash::hash(b, QCryptographicHash::Sha256).toHex(); }
+QString strOf(const Json& j) { return QString::fromStdString(j.asString()); }
+bool noTransport() {
+    const auto c = mgrv::transportSpy();
+    return c.transportAttempts == 0 && c.hostLookups == 0 && c.networkObjects == 0;
+}
+bool spyZero() {
+    const auto c = mgrv::transportSpy();
+    return c.chainBuilds == 0 && c.adapterSends == 0 && c.wireSends == 0 && noTransport();
+}
+std::int64_t sends() { return mgrv::transportSpy().adapterSends; }
+std::vector<std::string> windowKeys() {
+    auto ref = orch::offlineReference();
+    std::vector<std::string> keys;
+    if (!ref.ok()) return keys;
+    // The windows whose reference part has notes, none of them cut at the section end. The mock answers a window with the
+    // reference's notes, and the reference song has no piano in its intro (bars 1-16; piano@9-16 holds only three notes of
+    // bar 17 played early, cut to 1-2 ticks): an empty answer changes nothing, is not merged (MG-373) and leaves the run
+    // partial, so such a window cannot stand for an answered window.
+    for (const auto& w : orch::studyWindows(ref.value())) {
+        int clipped = 0;
+        if (!orch::windowPatch(ref.value(), w, &clipped).add.empty() && clipped == 0) keys.push_back(w.key);
+    }
+    return keys;
+}
+std::string typeName(const Json& j) {
+    switch (j.type()) {
+        case Json::Type::Null: return "null";
+        case Json::Type::Bool: return "boolean";
+        case Json::Type::Int: return "integer";
+        case Json::Type::Double: return "number";
+        case Json::Type::String: return "string";
+        case Json::Type::Array: return "array";
+        case Json::Type::Object: return "object";
+    }
+    return "unknown";
+}
+// The first field of `want` (name -> type) that `have` lacks or holds with another type; empty when all fit.
+QString missingField(const Json& have, const Json& want) {
+    for (const auto& [name, type] : want.asObject())
+        if (!have.contains(name) || typeName(have[name]) != type.asString()) return QString::fromStdString(name);
+    return {};
+}
+// Plants one write failure for the time of a run and takes it back when the run did not reach it.
+struct PlantedFault {
+    PlantedFault(const QString& file, const char* event, platform::AppendFault fault) { mgrv::testing::plantRecordFault(file, event, fault); }
+    ~PlantedFault() { mgrv::testing::plantRecordFault({}, {}, platform::AppendFault::None); }
+    PlantedFault(const PlantedFault&) = delete;
+    PlantedFault& operator=(const PlantedFault&) = delete;
+};
+// Deletes the hook when a slot ends, also after a failed check.
+struct HookGuard {
+    explicit HookGuard(std::function<void(int)> hook) { mgrv::testing::setMockSendHook(std::move(hook)); }
+    ~HookGuard() { mgrv::testing::setMockSendHook({}); }
+    HookGuard(const HookGuard&) = delete;
+    HookGuard& operator=(const HookGuard&) = delete;
+};
+// Whether a model server answers on the loopback address the local provider uses.
+bool localServerAnswers() {
+    QTcpSocket s;
+    s.connectToHost("127.0.0.1", 1234);
+    if (!s.waitForConnected(2000)) return false;
+    s.write("GET /v1/models HTTP/1.1\r\nHost: 127.0.0.1:1234\r\nConnection: close\r\n\r\n");
+    return s.waitForReadyRead(5000) && s.readAll().startsWith("HTTP/1.1 200");
+}
+
+}  // namespace
+
+class TestFscRecords : public QObject {
+    Q_OBJECT
+    QTemporaryDir dir_;
+    int n_ = 0;
+    QString path(const QString& n) const { return dir_.filePath(n); }
+    QString fresh(const QString& stem) { return path(QString("%1-%2").arg(stem).arg(++n_)); }
+    static int run(const QStringList& args, const QString& command = "fullsong") { return mgrv::run(QStringList{"real_validation", command} + args); }
+    // The same command in its own process (a planted kill stops the process); returns its exit code, -1 when it hung.
+    static int runChild(const QStringList& args) {
+        QProcess child;
+        child.setProcessChannelMode(QProcess::MergedChannels);
+        child.start(QStringLiteral(MG_FSC_CHILD), QStringList{QStringLiteral(MG_FSC_CHILD_PROGRAM)} + args);
+        if (!child.waitForFinished(120000)) {
+            child.kill();
+            child.waitForFinished(10000);
+            return -1;
+        }
+        return child.exitCode();
+    }
+    static QString key(std::size_t i) { return QString::fromStdString(windowKeys().at(i)); }
+    static QString oneKey() { return "keys:" + key(0); }
+    static QString twoKeys() { return "keys:" + key(0) + "," + key(1); }
+    static QStringList localMock(const QString& out, const QString& variant, const QString& script, const QString& windows) {
+        return {"--provider", "local", "--model", "fake-local-model", "--mock", "yes", "--mock-script", script, "--variant", variant, "--windows",
+                windows, "--repairs", "1", "--critique", "0", "--out", out, "--work", out + "-work"};
+    }
+    // A mock key ring in its own folder (labels and caps only; no key exists anywhere).
+    QString ring() {
+        const QString d = fresh("ring");
+        QDir().mkpath(d);
+        ai::KeyRingLedger l;
+        if (!ai::addKey(l, "k1", 200'000'000, false).ok() || !ai::addKey(l, "k2").ok()) return {};
+        const QString file = QDir(d).filePath("keyring-ledger.json");
+        return ai::saveKeyRingLedger(file.toStdString(), l).ok() ? file : QString();
+    }
+    static QStringList ringMock(const QString& ledger, const QString& out, const QString& script, const QString& windows, const QString& cap) {
+        return {"--provider", "claude", "--model", "claude-opus-5-5", "--share", "research", "--key-ring-ledger", ledger, "--mock", "yes",
+                "--mock-script", script, "--windows", windows, "--repairs", "1", "--critique", "0", "--song-cap-usd", cap, "--out", out,
+                "--work", out + "-work", "--now-utc", kMockNowUtc};
+    }
+    // The same options with one value changed: real_validation refuses an option given twice (real.duplicate_option).
+    static QStringList setOption(QStringList args, const QString& name, const QString& value) {
+        const auto at = args.indexOf(name);
+        if (at >= 0 && at + 1 < args.size()) args[at + 1] = value;
+        else args << name << value;
+        return args;
+    }
+    static QString spendOf(const QString& ledger) { return QFileInfo(ledger).absolutePath() + "/r6-share-research.jsonl"; }
+    static QString songsRoot(const QString& out) { return out + "/experiments"; }  // the default of a mock run
+    static QString midOf(const QString& out, const Json& result) { return songsRoot(out) + "/" + strOf(result["final"]["song_file"]); }
+    void checkKeptSong(const QString& mid, const QString& songsFolder, const Json& result);
+    void checkRecords(const QString& out, const Json& result);
+
+private slots:
+    void initTestCase() {
+        QVERIFY(dir_.isValid());
+        QVERIFY(windowKeys().size() > 2);
+        // The Claude Code CLI checks refuse API-key variables first (MG-1209, cli.api_key_env); a developer machine or an agent
+        // session may have one set. This test process never sends (as in test_real_validation_cli).
+        for (const char* k : {"ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL", "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX"})
+            qunsetenv(k);
+    }
+    void resume();
+    void resultFields();
+    void keptSong();
+    void qualifyMock();
+    void qualifyLocal();
+    void toolLog();
+    void lineage();
+    void usageRows();
+    void pause();
+    void summary();
+    void writeFailures();
+    void startCheck();
+    void reconcile();
+};
+
+// The kept .mid exists with the recorded hash, one index row names it, and it imports with the song's note count.
+void TestFscRecords::checkKeptSong(const QString& mid, const QString& songsFolder, const Json& result) {
+    QVERIFY(result["final"]["song_kept"].asBool());
+    const QByteArray bytes = readBytes(mid);
+    QVERIFY2(bytes.startsWith("MThd") && bytes.at(9) == 1, qPrintable(mid));
+    QCOMPARE(sha(bytes), strOf(result["final"]["song_sha256"]));
+    int rows = 0;
+    for (const QByteArray& line : readBytes(songsFolder + "/index.csv").split('\n'))
+        if (line.contains(",midi,") && line.contains(sha(bytes).toUtf8())) ++rows;
+    QCOMPARE(rows, 1);
+    const auto smf = midi::readSmf(std::vector<std::uint8_t>(bytes.begin(), bytes.end()));
+    QVERIFY(smf.ok());
+    midi::ImportReport report;
+    const auto song = midi::smfToComposition(smf.value(), report);
+    QVERIFY(song.ok());
+    std::int64_t notes = 0;
+    for (const auto& t : song.value().tracks) notes += static_cast<std::int64_t>(t.notes.size());
+    QCOMPARE(notes, result["report"]["notes"].asInt());
+}
+
+// The records folder is complete: every file has its recorded hash, and the song's notes have one current record each.
+void TestFscRecords::checkRecords(const QString& out, const Json& result) {
+    const QString folder = out + "/" + strOf(result["records"]["folder"]);
+    const QByteArray manifestBytes = readBytes(folder + "/manifest.json");
+    QCOMPARE(sha(manifestBytes), strOf(result["records"]["manifest_sha256"]));
+    QVERIFY(!result["records"].contains("error"));
+    const Json manifest = readJson(folder + "/manifest.json");
+    QCOMPARE(strOf(manifest["cell_id"]), strOf(result["cell_id"]));
+    QVERIFY(!manifest["files"].asArray().empty());
+    for (const auto& f : manifest["files"].asArray()) QCOMPARE(sha(readBytes(folder + "/" + strOf(f["path"]))), strOf(f["sha256"]));
+    const auto notes = readLines(folder + "/sidecar.jsonl");
+    QCOMPARE(static_cast<std::int64_t>(notes.size()), result["report"]["notes"].asInt());
+    std::set<std::string> ids;
+    std::int64_t unattributed = 0;
+    for (const auto& n : notes) {
+        ids.insert(n["note_id"].asString());
+        QCOMPARE(strOf(n["state"]), QString("current"));
+        const bool none = n["origin"].asString() == "unattributed";
+        unattributed += none ? 1 : 0;
+        QCOMPARE(n["cause_ref"].asString().empty(), none);
+    }
+    QCOMPARE(ids.size(), notes.size());
+    QCOMPARE(result["records"]["unattributed_notes"].asInt(), unattributed);
+}
+
+// US1 (FR-001..FR-003, FR-008a).
+void TestFscRecords::resume() {
+    for (const QString variant : {"plan_only", "tool_use"}) {
+        const QString whole = fresh("whole");
+        QCOMPARE(run(localMock(whole, variant, "window_ok", twoKeys()) + QStringList{"--checkpoint", fresh("whole.jsonl")}), 0);
+        const std::int64_t wholeSends = sends();
+        QCOMPARE(wholeSends, std::int64_t(2));
+        const QString wholeHash = strOf(readJson(whole + "/result.json")["final"]["score_hash"]);
+        QVERIFY(!wholeHash.isEmpty());
+
+        // Killed right after the first saved answer: the rerun replays it and sends the rest.
+        const QString cp = fresh("kill.jsonl");
+        const QString out = fresh("kill");
+        const QStringList same = localMock(out, variant, "window_ok", twoKeys()) + QStringList{"--checkpoint", cp};
+        QCOMPARE(runChild(same + QStringList{"--kill-send", "1", "--kill-ms", "0"}), 99);
+        const auto lines = readLines(cp);
+        QVERIFY(lines.size() >= 3);
+        QCOMPARE(strOf(lines[0]["event"]), QString("settings"));
+        QCOMPARE(strOf(lines[0]["schema"]), QString("mg.fullsong_checkpoint/1"));
+        QCOMPARE(strOf(lines[0]["variant"]), variant);
+        QVERIFY(lines[0]["song_cap_usd"].type() == Json::Type::Null);
+        QVERIFY2(!readBytes(cp).split('\n').first().contains(dir_.path().toUtf8()), "the settings line holds no path");
+        QCOMPARE(countEvents(cp, "dispatch"), 1);
+        const QString again = fresh("kill-again");
+        QCOMPARE(run(localMock(again, variant, "window_ok", twoKeys()) + QStringList{"--checkpoint", cp}), 0);
+        QCOMPARE(sends(), wholeSends - 1);
+        const Json r = readJson(again + "/result.json");
+        QCOMPARE(r["generation"]["replayed"].asInt(), std::int64_t(1));
+        QCOMPARE(strOf(r["final"]["score_hash"]), wholeHash);
+        QCOMPARE(countEvents(cp, "settings"), 1);
+
+        // Killed with the request outstanding: the rerun never resends it.
+        const QString cp2 = fresh("out.jsonl");
+        QCOMPARE(runChild(localMock(fresh("out"), variant, "window_ok", twoKeys()) +
+                          QStringList{"--checkpoint", cp2, "--kill-send", "1", "--kill-ms", "20"}),
+                 99);
+        const QString after = fresh("out-again");
+        run(localMock(after, variant, "window_ok", twoKeys()) + QStringList{"--checkpoint", cp2});
+        QCOMPARE(sends(), wholeSends - 1);
+        const Json r2 = readJson(after + "/result.json");
+        QCOMPARE(r2["generation"]["uncertain"].asInt(), std::int64_t(1));
+        QCOMPARE(strOf(r2["generation"]["status"]), QString("partial"));
+        QCOMPARE(strOf(r2["generation"]["error"]), QString("real.uncertain"));
+
+        // A timeout after the dispatch (MG-1127's script).
+        const QString cp3 = fresh("unc.jsonl");
+        run(localMock(fresh("unc"), variant, "window_uncertain", twoKeys()) + QStringList{"--checkpoint", cp3});
+        const QString unc = fresh("unc-again");
+        run(localMock(unc, variant, "window_ok", twoKeys()) + QStringList{"--checkpoint", cp3});
+        QCOMPARE(sends(), std::int64_t(0));
+        QCOMPARE(readJson(unc + "/result.json")["generation"]["uncertain"].asInt(), std::int64_t(1));
+        QVERIFY(noTransport());
+    }
+
+    // Every changed setting is refused by name before anything is built or written; the checkpoint keeps its bytes.
+    const QString cp = fresh("settings.jsonl");
+    QCOMPARE(run(localMock(fresh("base"), "tool_use", "window_ok", oneKey()) + QStringList{"--checkpoint", cp}), 0);
+    const QByteArray before = readBytes(cp);
+    auto refused = [&](const QStringList& args, const QString& file) {
+        const QString out = fresh("refused");
+        const int rc = run(args + QStringList{"--out", out, "--work", out + "-work", "--checkpoint", file});
+        return rc == 2 && spyZero() && !QFileInfo::exists(out) && !QFileInfo::exists(out + "-work");
+    };
+    const QStringList base = {"--provider", "local", "--mock", "yes", "--critique", "0"};
+    const std::vector<std::pair<QString, QStringList>> changed = {
+        {"variant", {"--model", "fake-local-model", "--variant", "plan_only", "--windows", oneKey(), "--repairs", "1"}},
+        {"model", {"--model", "another-model", "--variant", "tool_use", "--windows", oneKey(), "--repairs", "1"}},
+        {"windows", {"--model", "fake-local-model", "--variant", "tool_use", "--windows", twoKeys(), "--repairs", "1"}},
+        {"repairs", {"--model", "fake-local-model", "--variant", "tool_use", "--windows", oneKey(), "--repairs", "2"}},
+        {"tool_turns", {"--model", "fake-local-model", "--variant", "tool_use", "--windows", oneKey(), "--repairs", "1", "--tool-turns", "3"}},
+        {"max_tokens", {"--model", "fake-local-model", "--variant", "tool_use", "--windows", oneKey(), "--repairs", "1", "--max-tokens", "4000"}},
+        {"effort", {"--model", "fake-local-model", "--variant", "tool_use", "--windows", oneKey(), "--repairs", "1", "--effort", "high"}},
+    };
+    for (const auto& [name, args] : changed) {
+        QVERIFY2(refused(base + args, cp), qPrintable(name));
+        QCOMPARE(readBytes(cp), before);
+    }
+    // A changed song cap on a Claude mock run.
+    const QString cap = fresh("cap.jsonl");
+    QCOMPARE(run(ringMock(ring(), fresh("cap"), "window_ok", oneKey(), "5") + QStringList{"--checkpoint", cap}), 0);
+    QCOMPARE(strOf(readLines(cap).at(0)["song_cap_usd"]), QString("5.000000"));
+    const QByteArray capBefore = readBytes(cap);
+    const QString ledger = ring();
+    const QByteArray ledgerBefore = readBytes(ledger);
+    QCOMPARE(run(ringMock(ledger, fresh("cap2"), "window_ok", oneKey(), "6") + QStringList{"--checkpoint", cap}), 2);
+    QVERIFY(spyZero());
+    QCOMPARE(readBytes(cap), capBefore);
+    QCOMPARE(readBytes(ledger), ledgerBefore);
+
+    // Planted checkpoints: no settings line, a torn first line, two settings lines.
+    const QByteArray first = before.left(before.indexOf('\n') + 1);
+    const std::vector<std::pair<QString, QByteArray>> planted = {
+        {"missing", before.mid(first.size())}, {"torn", first.left(first.size() / 2)}, {"unterminated", first.trimmed()}, {"twice", first + first}};
+    const QStringList good = base + QStringList{"--model", "fake-local-model", "--variant", "tool_use", "--windows", oneKey(), "--repairs", "1"};
+    for (const auto& [name, bytes] : planted) {
+        const QString file = fresh(name);
+        QVERIFY(writeBytes(file, bytes));
+        QVERIFY2(refused(good, file), qPrintable(name));
+        QCOMPARE(readBytes(file), bytes);
+    }
+    // The planted stop needs a mock run and a checkpoint.
+    // Without --mock the run is a real one: its authorization record is asked for first (MG-1078 FR-005, auth.missing, exit 3),
+    // and nothing is sent.
+    QCOMPARE(run({"--provider", "local", "--checkpoint", fresh("k.jsonl"), "--kill-send", "1", "--out", fresh("k")}), 3);
+    QCOMPARE(run(localMock(fresh("k"), "plan_only", "window_ok", oneKey()) + QStringList{"--kill-send", "1"}), 2);
+    QCOMPARE(run(localMock(fresh("k"), "plan_only", "window_ok", oneKey()) + QStringList{"--kill-ms", "1", "--checkpoint", fresh("k.jsonl")}), 2);
+    QVERIFY(spyZero());
+}
+
+// US2 (FR-004, FR-005).
+void TestFscRecords::resultFields() {
+    const Json fields = readJson(QStringLiteral(MG_FIXTURE_DIR "/mg1134/aisong-fields.json"));
+    QVERIFY(fields["generation"].isObject() && fields["final"].isObject());
+    const QString song = fresh("aisong");
+    QCOMPARE(run({"--out", song, "--work", song + "-work", "--provider", "local", "--mock", "yes"}, "aisong"), 0);
+    const Json ai = readJson(song + "/result.json");
+    QCOMPARE(missingField(ai["generation"], fields["generation"]), QString());
+    QCOMPARE(missingField(ai["generation"]["usage"], fields["generation_usage"]), QString());
+    QCOMPARE(missingField(ai["final"], fields["final"]), QString());
+    for (const QString variant : {"plan_only", "tool_use"}) {
+        const QString out = fresh("fields");
+        QCOMPARE(run(localMock(out, variant, "window_ok", twoKeys())), 0);
+        const Json r = readJson(out + "/result.json");
+        const Json& g = r["generation"];
+        QCOMPARE(missingField(g, fields["generation"]), QString());
+        QCOMPARE(missingField(g["usage"], fields["generation_usage"]), QString());
+        QCOMPARE(missingField(r["final"], fields["final"]), QString());
+        QCOMPARE(missingField(g, fields["fullsong_generation"]), QString());
+        QCOMPARE(missingField(g["usage"], fields["fullsong_usage"]), QString());
+        QCOMPARE(missingField(r, fields["fullsong_before"]), QString());
+        QCOMPARE(strOf(g["status"]), QString("completed"));
+        QVERIFY(!g.contains("error"));
+        QCOMPARE(g["provider_calls"].asInt(), std::int64_t(2));
+        QCOMPARE(g["usage"]["input_tokens"].asInt(), std::int64_t(200));
+        QCOMPARE(g["usage"]["output_tokens"].asInt(), std::int64_t(40));
+        QCOMPARE(strOf(g["effort"]), QString("provider_default"));
+        QCOMPARE(strOf(r["cell_id"]), QString("fullsong/fullsong/s0/%1").arg(variant == "plan_only" ? QString("P+") : variant));
+        int accepted = 0;
+        for (const auto& w : r["window_outcomes"].asArray())
+            if (w["route"].asString() == "provider") {
+                QCOMPARE(strOf(w["status"]), QString("complete"));
+                QCOMPARE(strOf(w["class"]), QString("accepted"));
+                ++accepted;
+            }
+        QCOMPARE(accepted, 2);
+    }
+    // A song cap that stops the run before its first send: no song, and the error names the cap.
+    const QString capped = fresh("capped");
+    QCOMPARE(run(ringMock(ring(), capped, "window_ok", oneKey(), "0.000001")), 3);
+    QCOMPARE(sends(), std::int64_t(0));
+    const Json r = readJson(capped + "/result.json");
+    QCOMPARE(strOf(r["generation"]["status"]), QString("failed"));
+    QCOMPARE(strOf(r["generation"]["error"]), QString("real.song_cap"));
+    QVERIFY(r["final"]["revision"].type() == Json::Type::Null);
+}
+
+// US3 (FR-006, FR-007).
+void TestFscRecords::keptSong() {
+    for (const QString variant : {"plan_only", "tool_use"}) {
+        const QString root = fresh("songs");
+        QStringList folders;
+        for (int k = 0; k < 2; ++k) {  // the second run gets its own folder
+            const QString out = fresh("kept");
+            QCOMPARE(run(localMock(out, variant, "window_ok", twoKeys()) + QStringList{"--songs-root", root}), 0);
+            const Json r = readJson(out + "/result.json");
+            const QString folder = strOf(r["final"]["songs_folder"]);
+            QVERIFY(!QDir::isAbsolutePath(folder));
+            folders << folder;
+            checkKeptSong(root + "/" + strOf(r["final"]["song_file"]), root + "/" + folder, r);
+            const QString stem = root + "/" + folder + "/" + variant + "/fullsong_s0";
+            for (const char* ext : {".mid", ".mgproj", ".mgl", ".records.json"}) QVERIFY2(QFileInfo::exists(stem + ext), ext);
+            QCOMPARE(readBytes(stem + ".records.json"), readBytes(out + "/records/manifest.json"));
+        }
+        QVERIFY(folders[0] != folders[1]);
+    }
+    // No accepted window: nothing is written to the songs folder; the rejected answer is still in the records.
+    const QString none = fresh("none");
+    const QString noneRoot = fresh("none-songs");
+    run(setOption(localMock(none, "plan_only", "window_repair", oneKey()), "--repairs", "0") + QStringList{"--songs-root", noneRoot});
+    const Json r = readJson(none + "/result.json");
+    QCOMPARE(strOf(r["generation"]["status"]), QString("failed"));
+    QVERIFY(!r["final"]["song_kept"].asBool());
+    QVERIFY(!QFileInfo::exists(noneRoot));
+    QVERIFY(!QFileInfo::exists(none + "/records/song.mid"));
+    QCOMPARE(readLines(none + "/records/answers.jsonl").size(), std::size_t(1));
+    QVERIFY(readBytes(none + "/records/sidecar.jsonl").isEmpty());
+    // A songs root that cannot be written (it is a file): exit 3, and the file is untouched.
+    const QString blocked = fresh("blocked");
+    QVERIFY(writeBytes(blocked, "not a folder"));
+    const QString out = fresh("blocked-run");
+    QCOMPARE(run(localMock(out, "plan_only", "window_ok", oneKey()) + QStringList{"--songs-root", blocked}), 3);
+    const Json b = readJson(out + "/result.json");
+    QVERIFY(!b["final"]["song_kept"].asBool());
+    QCOMPARE(strOf(b["generation"]["error"]), QString("real.record_write"));
+    QCOMPARE(readBytes(blocked), QByteArray("not a folder"));
+}
+
+// US4 (FR-008, FR-008a): the whole path per variant on the mock adapter.
+void TestFscRecords::qualifyMock() {
+    for (const QString variant : {"plan_only", "tool_use"}) {
+        const QString cp = fresh("qualify.jsonl");
+        const QString out = fresh("qualify");
+        const QStringList args = localMock(out, variant, variant == "tool_use" ? "window_tools" : "window_repair", twoKeys()) + QStringList{"--checkpoint", cp};
+        QCOMPARE(runChild(args + QStringList{"--kill-send", "1", "--kill-ms", "0"}), 99);
+        QCOMPARE(run(args), 0);  // the same folder and command
+        QCOMPARE(sends(), std::int64_t(3));  // two requests per window, the first one replayed
+        QVERIFY(noTransport());
+        const Json r = readJson(out + "/result.json");
+        QCOMPARE(strOf(r["generation"]["status"]), QString("completed"));
+        QCOMPARE(r["generation"]["replayed"].asInt(), std::int64_t(1));
+        checkKeptSong(midOf(out, r), songsRoot(out) + "/" + strOf(r["final"]["songs_folder"]), r);
+        checkRecords(out, r);
+    }
+}
+
+// US4 on a local model (operator step). The planted stop is a pause file set while the first window is being answered:
+// the kill hook is for mock runs only.
+void TestFscRecords::qualifyLocal() {
+    const QString model = qEnvironmentVariable("MG1134_LOCAL_MODEL");
+    for (const QString variant : {"plan_only", "tool_use"}) {
+        const QString cp = fresh("local.jsonl");
+        const QString marker = fresh("local-pause");
+        const QString out = fresh("local");
+        QStringList args = {"--provider", "local", "--variant", variant, "--windows", twoKeys(), "--repairs", "1", "--critique", "0", "--out", out,
+                            "--work", out + "-work", "--songs-root", songsRoot(out), "--checkpoint", cp, "--pause-file", marker};
+        if (!model.isEmpty()) args += QStringList{"--model", model};
+        std::atomic<bool> stop{false};
+        std::thread pauser([&] {
+            while (!stop && countEvents(cp, "dispatch") == 0) std::this_thread::sleep_for(std::chrono::milliseconds(50));
+            if (!stop) writeBytes(marker, "pause");
+        });
+        const int paused = run(args);
+        stop = true;
+        pauser.join();
+        QCOMPARE(paused, 3);
+        QVERIFY(QFile::remove(marker));
+        const int dispatched = countEvents(cp, "dispatch");
+        run(args);
+        const Json r = readJson(out + "/result.json");
+        QVERIFY(r["generation"]["replayed"].asInt() + r["generation"]["uncertain"].asInt() >= 1);
+        std::map<std::string, int> perKey;  // no request was dispatched twice
+        for (const auto& l : readLines(cp))
+            if (l["event"].asString() == "dispatch") ++perKey[l["key"].asString()];
+        for (const auto& [k, n] : perKey) QVERIFY2(n == 1, k.c_str());
+        QVERIFY(static_cast<int>(perKey.size()) >= dispatched);
+        QCOMPARE(strOf(r["provider"]), QString("local"));
+        if (r["final"]["song_kept"].asBool()) checkKeptSong(midOf(out, r), songsRoot(out) + "/" + strOf(r["final"]["songs_folder"]), r);
+        else QCOMPARE(strOf(r["generation"]["status"]), QString("failed"));
+    }
+}
+
+// US5 (FR-010).
+void TestFscRecords::toolLog() {
+    const QString out = fresh("tools");
+    const QString log = out + "/tool-results.jsonl";
+    QCOMPARE(run(localMock(out, "tool_use", "window_tools", twoKeys())), 0);
+    const Json r = readJson(out + "/result.json");
+    const auto rows = readLines(log);
+    QCOMPARE(rows.size(), std::size_t(2));
+    QCOMPARE(r["generation"]["tool_calls"].asInt(), std::int64_t(2));
+    std::map<std::string, std::int64_t> perWindow;
+    for (std::size_t i = 0; i < rows.size(); ++i) {
+        const Json& row = rows[i];
+        QCOMPARE(strOf(row["kind"]), QString("tool_result"));
+        QCOMPARE(row["order"].asInt(), static_cast<std::int64_t>(i) + 1);
+        QCOMPARE(strOf(row["cell"]), strOf(r["cell_id"]));
+        QCOMPARE(row["attempt"].asInt(), std::int64_t(0));
+        QCOMPARE(sha(QByteArray::fromStdString(row["args"].asString())), strOf(row["args_sha256"]));
+        if (row["outcome"].asString() == "delivered") {
+            const std::string kept = row["output_kept"].asString();
+            QVERIFY(kept.size() <= 4096);
+            if (row["output_bytes"].asInt() <= 4096) QCOMPARE(sha(QByteArray::fromStdString(kept)), strOf(row["output_sha256"]));
+        } else {
+            QVERIFY(!row["refusal_code"].asString().empty());
+        }
+        ++perWindow[row["window"].asString()];
+    }
+    for (const auto& w : r["window_outcomes"].asArray()) QCOMPARE(w["tool_calls"].asInt(), perWindow[w["window"].asString()]);
+    // A second run in the same folder: the earlier log keeps its bytes under the next free name.
+    const QByteArray first = readBytes(log);
+    QCOMPARE(run(localMock(out, "tool_use", "window_tools", oneKey())), 0);
+    QCOMPARE(readBytes(out + "/tool-results-1.jsonl"), first);
+    QCOMPARE(readLines(log).size(), std::size_t(1));
+    QCOMPARE(readLines(log)[0]["order"].asInt(), std::int64_t(1));
+    // No tools, no log.
+    const QString plan = fresh("plan");
+    QCOMPARE(run(localMock(plan, "plan_only", "window_ok", oneKey())), 0);
+    QVERIFY(!QFileInfo::exists(plan + "/tool-results.jsonl"));
+}
+
+// US6 (FR-011..FR-013).
+void TestFscRecords::lineage() {
+    for (const QString variant : {"plan_only", "tool_use"}) {
+        const QString out = fresh("lineage");
+        QCOMPARE(run(localMock(out, variant, variant == "tool_use" ? "window_tools" : "window_repair", twoKeys())), 0);
+        const Json r = readJson(out + "/result.json");
+        checkRecords(out, r);
+        QCOMPARE(r["records"]["unattributed_notes"].asInt(), std::int64_t(0));
+        const QString folder = out + "/records/";
+        std::set<std::string> acceptedIds, resultIds, modelTracks;
+        for (const auto& a : readLines(folder + "answers.jsonl"))
+            if (a["accepted"].asBool()) acceptedIds.insert(a["request_id"].asString());
+        QCOMPARE(acceptedIds.size(), std::size_t(2));
+        for (const auto& row : readLines(folder + "receipts.jsonl")) resultIds.insert(row["result_id"].asString());
+        std::int64_t model = 0;
+        for (const auto& n : readLines(folder + "sidecar.jsonl")) {
+            const std::string origin = n["origin"].asString(), cause = n["cause_ref"].asString();
+            if (origin == "model_direct") {
+                QVERIFY(acceptedIds.count(cause));
+                ++model;
+            } else if (origin == "model_selected_tool") {
+                QVERIFY(resultIds.count(cause));
+                ++model;
+            } else {
+                QCOMPARE(origin, std::string("native_autonomous"));
+            }
+            QCOMPARE(strOf(n["run_label"]), QString("mock"));
+        }
+        std::int64_t added = 0;
+        for (const auto& w : r["window_outcomes"].asArray())
+            if (w["route"].asString() == "provider") added += w["notes_added"].asInt();
+        QVERIFY(added > 0);
+        QCOMPARE(model, added);
+        QCOMPARE(readBytes(folder + "song.mid"), readBytes(midOf(out, r)));
+    }
+}
+
+// US7 (FR-014).
+void TestFscRecords::usageRows() {
+    const QByteArray header =
+        "request_id\tlane\tbound_version\te_micro_usd\tinput\tcache_read\tcache_write_5m\tcache_write_1h\toutput\tsize_tier\tservice_tier\tpriority_"
+        "tier\tbatch_tier\tfees";
+    const QString out = fresh("usage"), cp = fresh("usage.jsonl"), file = out + "/usage.tsv";
+    QCOMPARE(run(ringMock(ring(), out, "window_ok", twoKeys(), "5") + QStringList{"--checkpoint", cp}), 0);
+    const QByteArray written = readBytes(file);
+    QList<QByteArray> rows = written.trimmed().split('\n');
+    QCOMPARE(rows.size(), 3);
+    QCOMPARE(rows[0], header);
+    std::vector<std::int64_t> worst;
+    for (const auto& l : readLines(out + "/wire.jsonl"))
+        if (l["event"].asString() == "dispatch") worst.push_back(static_cast<std::int64_t>(std::ceil(l["worst_usd"].asDouble() * 1e6 - 1e-6)));
+    QCOMPARE(worst.size(), std::size_t(2));
+    std::set<QByteArray> ids;
+    for (int i = 1; i < 3; ++i) {
+        const auto cells = rows[i].split('\t');
+        QCOMPARE(cells.size(), 14);
+        ids.insert(cells[0]);
+        QCOMPARE(cells[1], QByteArray("fullsong"));
+        QCOMPARE(cells[3].toLongLong(), static_cast<qlonglong>(worst[static_cast<std::size_t>(i) - 1]));
+        QCOMPARE(cells[4], QByteArray("100"));
+        QCOMPARE(cells[8], QByteArray("20"));
+        QCOMPARE(cells[10], QByteArray("standard"));
+    }
+    QCOMPARE(ids.size(), std::size_t(2));
+    // The rerun replays both answers: no new row, the earlier rows stay.
+    QCOMPARE(run(ringMock(ring(), out, "window_ok", twoKeys(), "5") + QStringList{"--checkpoint", cp}), 0);
+    QCOMPARE(sends(), std::int64_t(0));
+    QCOMPARE(readBytes(file), written);
+    // A request that timed out reports nothing: its cells are "-", never 0.
+    const QString timedOut = fresh("usage-timeout");
+    run(setOption(ringMock(ring(), timedOut, "window_uncertain", twoKeys(), "5"), "--repairs", "0"));
+    rows = readBytes(timedOut + "/usage.tsv").trimmed().split('\n');
+    QCOMPARE(rows.size(), 3);
+    const auto cells = rows[2].split('\t');
+    QCOMPARE(cells.size(), 14);
+    QVERIFY(cells[3].toLongLong() > 0);
+    for (int i = 4; i < 14; ++i) QCOMPARE(cells[i], QByteArray("-"));
+    // A process stopped with the request outstanding left only its dispatch line (planted here): the next run in the
+    // folder adds its row with the reserved bound and no reported usage.
+    const QString stopped = fresh("usage-stopped");
+    QVERIFY(QDir().mkpath(stopped));
+    QVERIFY(writeBytes(stopped + "/wire.jsonl", "{\"event\":\"dispatch\",\"id\":\"run#1@planted\",\"worst_usd\":0.012345}\n"));
+    QCOMPARE(run(ringMock(ring(), stopped, "window_ok", oneKey(), "5")), 0);
+    rows = readBytes(stopped + "/usage.tsv").trimmed().split('\n');
+    QCOMPARE(rows.size(), 3);
+    QCOMPARE(rows[0], header);
+    QCOMPARE(rows[1], QByteArray("run#1@planted\tfullsong\twire-worst/1\t12345\t-\t-\t-\t-\t-\t-\t-\t-\t-\t-"));
+    // A local run has no price and no usage file.
+    const QString local = fresh("usage-local");
+    QCOMPARE(run(localMock(local, "plan_only", "window_ok", oneKey())), 0);
+    QVERIFY(!QFileInfo::exists(local + "/usage.tsv"));
+}
+
+// US8 (FR-015).
+void TestFscRecords::pause() {
+    const QString whole = fresh("pause-whole");
+    QCOMPARE(run(localMock(whole, "plan_only", "window_ok", twoKeys())), 0);
+    const QString wholeHash = strOf(readJson(whole + "/result.json")["final"]["score_hash"]);
+    const QString cp = fresh("pause.jsonl"), marker = fresh("pause-marker");
+    auto args = [&](const QString& out) { return localMock(out, "plan_only", "window_ok", twoKeys()) + QStringList{"--checkpoint", cp, "--pause-file", marker}; };
+
+    // The file exists before the start: nothing is sent.
+    QVERIFY(writeBytes(marker, "pause"));
+    const QString out1 = fresh("pause-before");
+    QCOMPARE(run(args(out1)), 3);
+    QCOMPARE(sends(), std::int64_t(0));
+    Json r = readJson(out1 + "/result.json");
+    QCOMPARE(strOf(r["generation"]["error"]), QString("real.paused"));
+    QVERIFY(r["pause"]["paused"].asBool());
+    QCOMPARE(strOf(r["pause"]["restart_window"]), key(0));
+    QCOMPARE(r["pause"]["windows_done"].asInt(), std::int64_t(0));
+    QCOMPARE(countEvents(cp, "dispatch"), 0);
+    QVERIFY(QFile::remove(marker));
+
+    // The file appears while the first window is being answered: that answer is saved, the next window does not start.
+    {
+        const HookGuard hook([&](int n) {
+            if (n == 1) writeBytes(marker, "pause");
+        });
+        const QString out2 = fresh("pause-during");
+        QCOMPARE(run(args(out2)), 3);
+        QCOMPARE(sends(), std::int64_t(1));
+        r = readJson(out2 + "/result.json");
+        QCOMPARE(strOf(r["generation"]["status"]), QString("partial"));
+        QCOMPARE(strOf(r["pause"]["restart_window"]), key(1));
+        QCOMPARE(r["pause"]["windows_done"].asInt(), std::int64_t(1));
+        QCOMPARE(countEvents(cp, "paused"), 2);  // one per paused run
+        QCOMPARE(countEvents(cp, "answer"), 1);
+    }
+    // While the file exists a rerun sends nothing; once it is gone the song is the uninterrupted one.
+    QCOMPARE(run(args(fresh("pause-still"))), 3);
+    QCOMPARE(sends(), std::int64_t(0));
+    QVERIFY(QFile::remove(marker));
+    const QString out3 = fresh("pause-continued");
+    QCOMPARE(run(args(out3)), 0);
+    QCOMPARE(sends(), std::int64_t(1));
+    r = readJson(out3 + "/result.json");
+    QVERIFY(!r["pause"]["paused"].asBool());
+    QCOMPARE(strOf(r["final"]["score_hash"]), wholeHash);
+
+    // An uncertain request stays uncertain through a pause.
+    const QString cp2 = fresh("pause-unc.jsonl");
+    auto uncertain = [&](const QString& script) {
+        return localMock(fresh("pause-unc"), "plan_only", script, twoKeys()) + QStringList{"--checkpoint", cp2, "--pause-file", marker};
+    };
+    run(uncertain("window_uncertain"));
+    const int dispatched = countEvents(cp2, "dispatch");
+    QVERIFY(writeBytes(marker, "pause"));
+    run(uncertain("window_ok"));
+    QCOMPARE(sends(), std::int64_t(0));
+    QVERIFY(QFile::remove(marker));
+    run(uncertain("window_ok"));
+    QCOMPARE(sends(), std::int64_t(0));
+    QCOMPARE(countEvents(cp2, "dispatch"), dispatched);
+
+    // Refused without a checkpoint and on the Claude Code CLI backend.
+    QCOMPARE(run(localMock(fresh("pause-no-cp"), "plan_only", "window_ok", oneKey()) + QStringList{"--pause-file", marker}), 2);
+    QVERIFY(spyZero());
+    const QString cli = fresh("pause-cli");
+    QCOMPARE(run({"--provider", "claude", "--mock", "yes", "--backend", "cli", "--cli-program", QStringLiteral(MG_FAKE_CLAUDE),
+                  "--cli-program-args", QStringLiteral(MG_FAKE_CLAUDE_PROGRAM), "--cli-version", "0.0.0-fake (test)", "--windows", oneKey(), "--checkpoint",
+                  fresh("pause-cli.jsonl"), "--pause-file", marker, "--out", cli}),
+             2);
+    QVERIFY(spyZero());
+    QVERIFY(!QFileInfo::exists(cli + "/result.json"));
+}
+
+// US9 (FR-016..FR-018).
+void TestFscRecords::summary() {
+    const QString root = fresh("summary-songs");
+    const QString a = fresh("cell-a"), b = fresh("cell-b"), cp = fresh("cell-b.jsonl");
+    const QStringList runB = localMock(b, "tool_use", "window_tools", twoKeys()) + QStringList{"--songs-root", root, "--checkpoint", cp};
+    QCOMPARE(run(localMock(a, "plan_only", "window_ok", twoKeys()) + QStringList{"--songs-root", root}), 0);
+    QCOMPARE(run(runB), 0);
+    const QString cells = fresh("cells.tsv"), file = fresh("summary.json");
+    QVERIFY(writeBytes(cells, ("a\tlocal\t" + a + "\nb\tlocal\t" + b + "\nc\tlocal\t" + fresh("never-run") + "\n").toUtf8()));
+    const QStringList args = {"--cells", cells, "--out", file, "--songs-root", root};
+    QCOMPARE(run(args, "fullsong-summary"), 0);
+    QVERIFY(spyZero());
+    Json s = readJson(file);
+    QCOMPARE(s["cells"].asArray().size(), std::size_t(3));
+    QCOMPARE(s["unrun"].asInt(), std::int64_t(1));
+    QCOMPARE(strOf(s["cells"].asArray()[2]["status"]), QString("unrun"));
+    QCOMPARE(s["routes"]["local"]["planned"].asInt(), std::int64_t(3));
+    QCOMPARE(s["routes"]["local"]["qualified"].asInt(), std::int64_t(2));
+    QCOMPARE(s["routes"]["local"]["completion_rate"].asDouble(), 2.0 / 3.0);
+
+    // One changed byte in the kept song of cell b.
+    const Json before = readJson(b + "/result.json");
+    const QString mid = root + "/" + strOf(before["final"]["song_file"]);
+    QByteArray bytes = readBytes(mid);
+    QVERIFY(!bytes.isEmpty());
+    bytes.back() = static_cast<char>(bytes.back() ^ 1);
+    QVERIFY(writeBytes(mid, bytes));
+    QCOMPARE(run(args, "fullsong-summary"), 5);
+    s = readJson(file);
+    QCOMPARE(strOf(s["cells"].asArray()[1]["check"]), QString("sha256_mismatch"));
+    QCOMPARE(s["routes"]["local"]["qualified"].asInt(), std::int64_t(1));
+
+    // The songs folder is lost: the saved answers rebuild the same song with nothing sent.
+    QVERIFY(QDir(root).removeRecursively());
+    QCOMPARE(run(runB), 0);
+    QCOMPARE(sends(), std::int64_t(0));
+    const Json again = readJson(b + "/result.json");
+    QCOMPARE(strOf(again["final"]["song_sha256"]), strOf(before["final"]["song_sha256"]));
+    QCOMPARE(sha(readBytes(root + "/" + strOf(again["final"]["song_file"]))), strOf(before["final"]["song_sha256"]));
+
+    // A bad list writes nothing.
+    const QString bad = fresh("bad.tsv"), unwritten = fresh("unwritten.json");
+    QVERIFY(writeBytes(bad, "a\tlocal\n"));
+    QCOMPARE(run({"--cells", bad, "--out", unwritten}, "fullsong-summary"), 2);
+    QCOMPARE(run({"--cells", fresh("no-list.tsv"), "--out", unwritten}, "fullsong-summary"), 2);
+    QVERIFY(!QFileInfo::exists(unwritten));
+}
+
+// FR-019, FR-020, FR-023: a planted failure in each file. Every run has two windows, so 2 requests without a failure.
+void TestFscRecords::writeFailures() {
+    using Fault = platform::AppendFault;
+    auto args = [](const QString& ledger, const QString& out, const QString& cp) {
+        return ringMock(ledger, out, "window_ok", twoKeys(), "5") + QStringList{"--checkpoint", cp};
+    };
+    auto stopped = [](const QString& out) {
+        const Json r = readJson(out + "/result.json");
+        return r["stop_reason"].asString() == "real.record_write" && r["generation"]["error"].asString() == "real.record_write";
+    };
+    // Before the send: one of the three dispatch lines fails, nothing is sent. When the line is known not to have led to
+    // a send, the next run sends both requests; a cut-off checkpoint line may have been sent and is never sent again.
+    for (const QString file : {"checkpoint", "wire.jsonl", "r6-share-research.jsonl"})
+        for (const Fault fault : {Fault::Open, Fault::ShortWrite, Fault::Flush, Fault::DiskFull}) {
+            const QByteArray name = QString("%1, fault %2").arg(file).arg(static_cast<int>(fault)).toUtf8();
+            const QString ledger = ring(), out = fresh("before"), cp = fresh("checkpoint");
+            {
+                const PlantedFault planted(file, "dispatch", fault);
+                QVERIFY2(run(args(ledger, out, cp)) == 3, name.constData());
+            }
+            QVERIFY2(sends() == 0, name.constData());
+            QVERIFY2(stopped(out), name.constData());
+            QVERIFY2(!QFileInfo::exists(out + "/usage.tsv"), name.constData());
+            QVERIFY2(mgrv::testing::spendTotalMicrosOf(spendOf(ledger)) == 0, name.constData());
+            const int again = run(args(ledger, out, cp));
+            if (file == "checkpoint" && (fault == Fault::ShortWrite || fault == Fault::Flush)) {  // the line may be on disk
+                QVERIFY2(sends() <= 1, name.constData());
+            } else {
+                QVERIFY2(again == 0, name.constData());
+                QVERIFY2(sends() == 2, name.constData());
+            }
+        }
+    // After the first answer: the other files are still written and the second request is not sent.
+    const std::vector<std::pair<QString, const char*>> after = {
+        {"checkpoint", "answer"}, {"wire.jsonl", "result"}, {"r6-share-research.jsonl", "result"}, {"usage.tsv", ""}};
+    for (const auto& [file, event] : after) {
+        const QByteArray name = file.toUtf8();
+        const QString ledger = ring(), out = fresh("after"), cp = fresh("checkpoint"), spend = spendOf(ledger);
+        {
+            const PlantedFault planted(file, event, Fault::DiskFull);
+            QVERIFY2(run(args(ledger, out, cp)) == 3, name.constData());
+        }
+        QVERIFY2(sends() == 1, name.constData());
+        QVERIFY2(stopped(out), name.constData());
+        QCOMPARE(countEvents(cp, "answer"), file == "checkpoint" ? 0 : 1);
+        QCOMPARE(countEvents(out + "/wire.jsonl", "result"), file == "wire.jsonl" ? 0 : 1);
+        QCOMPARE(countEvents(spend, "result"), file == "r6-share-research.jsonl" ? 0 : 1);
+        QCOMPARE(QFileInfo::exists(out + "/usage.tsv"), file != "usage.tsv");
+        QCOMPARE(readLines(out + "/records/answers.jsonl").size(), std::size_t(1));
+        const QByteArray earlier = readBytes(out + "/result.json"), spendBytes = readBytes(spend);
+        const int again = run(args(ledger, out, cp));
+        if (file == "r6-share-research.jsonl") {  // the spend file holds the worst case, the journal the charge
+            QCOMPARE(again, 3);
+            QCOMPARE(sends(), std::int64_t(0));
+            QCOMPARE(readBytes(spend), spendBytes);
+            QCOMPARE(readBytes(out + "/result.json"), earlier);
+            continue;
+        }
+        QCOMPARE(sends(), std::int64_t(1));  // the second request only
+        QCOMPARE(readBytes(out + "/result-1.json"), earlier);
+        QCOMPARE(readJson(out + "/result.json")["generation"]["uncertain"].asInt(), std::int64_t(file == "checkpoint" ? 1 : 0));
+        const QList<QByteArray> rows = readBytes(out + "/usage.tsv").trimmed().split('\n');
+        QCOMPARE(rows.size(), 3);  // the header and one row per request; a lost row is filled from the request log
+        for (int i = 1; i < 3; ++i) {
+            QCOMPARE(rows[i].split('\t').at(4), QByteArray("100"));
+            QCOMPARE(rows[i].split('\t').at(8), QByteArray("20"));
+        }
+    }
+    // A new usage file cut off in its header is taken away; a cut-off row is followed by a complete one.
+    {
+        const QString ledger = ring(), out = fresh("short-row"), cp = fresh("checkpoint");
+        {
+            const PlantedFault planted("usage.tsv", "", Fault::ShortWrite);
+            QCOMPARE(run(args(ledger, out, cp)), 3);
+        }
+        QVERIFY(!QFileInfo::exists(out + "/usage.tsv"));
+        QCOMPARE(run(args(ledger, out, cp)), 0);
+        const QByteArray rows = readBytes(out + "/usage.tsv");
+        QCOMPARE(rows.trimmed().split('\n').size(), 3);
+        QVERIFY(writeBytes(out + "/usage.tsv", rows.left(rows.size() - 8)));
+        QCOMPARE(run(args(ledger, out, cp)), 0);
+        QCOMPARE(sends(), std::int64_t(0));
+        int whole = 0;
+        for (const QByteArray& row : readBytes(out + "/usage.tsv").split('\n')) whole += row.count('\t') == 13 && !row.startsWith("request_id") ? 1 : 0;
+        QCOMPARE(whole, 2);
+    }
+    // The kept song and result.json: every request was answered, the exit code says what is missing, and the next run
+    // writes the files from the saved answers.
+    for (const QString file : {".mid", "result.json"}) {
+        const QString ledger = ring(), out = fresh("files"), cp = fresh("checkpoint");
+        {
+            const PlantedFault planted(file, "", Fault::DiskFull);
+            QCOMPARE(run(args(ledger, out, cp)), 3);
+        }
+        QCOMPARE(sends(), std::int64_t(2));
+        if (file == ".mid") {
+            QVERIFY(stopped(out));
+            QVERIFY(!readJson(out + "/result.json")["final"]["song_kept"].asBool());
+        } else {
+            QVERIFY(!QFileInfo::exists(out + "/result.json"));
+        }
+        QCOMPARE(run(args(ledger, out, cp)), 0);
+        QCOMPARE(sends(), std::int64_t(0));
+        QVERIFY(readJson(out + "/result.json")["final"]["song_kept"].asBool());
+    }
+    QVERIFY(noTransport());
+}
+
+// FR-019 (cut-off checkpoint lines) and FR-021 (the spend file against its budget journal).
+void TestFscRecords::startCheck() {
+    // A process stopped with its first request outstanding, and the dispatch line cut off at several places. The request
+    // is never sent again; when its name cannot be read, no request is.
+    const QString cp = fresh("cut.jsonl");
+    QCOMPARE(runChild(localMock(fresh("cut"), "plan_only", "window_ok", twoKeys()) + QStringList{"--checkpoint", cp, "--kill-send", "1", "--kill-ms", "20"}), 99);
+    const QByteArray whole = readBytes(cp).trimmed();
+    const qsizetype start = whole.lastIndexOf('\n') + 1;
+    const QByteArray head = whole.left(start), line = whole.mid(start);
+    QVERIFY(line.startsWith("{\"event\":\"dispatch\",\"key\":\""));
+    const qsizetype name = line.indexOf("\"key\":\"") + 7;
+    const QString sent = line.mid(name).startsWith(key(0).toUtf8()) ? key(0) : key(1);
+    const std::string otherKey = QString((sent == key(0) ? key(1) : key(0)) + "#1").toStdString();
+    for (const qsizetype length : {qsizetype(1), qsizetype(10), name, name + 3, name + sent.size(), line.size() - 1}) {
+        const QString file = fresh("cut-line.jsonl");
+        QVERIFY(writeBytes(file, head + line.left(length)));
+        run(localMock(fresh("cut-run"), "plan_only", "window_ok", twoKeys()) + QStringList{"--checkpoint", file});
+        QVERIFY2(sends() <= (length > name ? 1 : 0), qPrintable(QString::number(length)));
+        for (const auto& l : readLines(file))
+            if (l["event"].asString() == "dispatch") QCOMPARE(l["key"].asString(), otherKey);
+    }
+    // An earlier version wrote the next line right behind the cut-off one: both requests are uncertain.
+    const QString glued = fresh("glued.jsonl");
+    QVERIFY(writeBytes(glued, head + line.left(name + sent.size()) + "{\"event\":\"dispatch\",\"key\":\"" + QByteArray::fromStdString(otherKey) + "\"}\n"));
+    run(localMock(fresh("glued-run"), "plan_only", "window_ok", twoKeys()) + QStringList{"--checkpoint", glued});
+    QCOMPARE(sends(), std::int64_t(0));
+
+    // The spend file and the journal of one run agree. With one more charge in the spend file the next run is refused
+    // before anything is built, and neither file changes.
+    const QString ledger = ring(), spend = spendOf(ledger);
+    QCOMPARE(run(ringMock(ledger, fresh("agree"), "window_ok", oneKey(), "5")), 0);
+    QCOMPARE(run(ringMock(ledger, fresh("agree"), "window_ok", oneKey(), "5")), 0);
+    const QByteArray spendBytes = readBytes(spend), journalBytes = readBytes(spend + ".journal");
+    QVERIFY(!journalBytes.isEmpty());
+    const QByteArray changed = spendBytes + "{\"event\":\"dispatch\",\"id\":\"planted\",\"worst_usd\":0.5}\n";
+    QVERIFY(writeBytes(spend, changed));
+    const QString refused = fresh("disagree");
+    QCOMPARE(run(ringMock(ledger, refused, "window_ok", oneKey(), "5")), 3);
+    QVERIFY(spyZero());
+    QVERIFY(!QFileInfo::exists(refused + "/result.json"));
+    QCOMPARE(readBytes(spend), changed);
+    QCOMPARE(readBytes(spend + ".journal"), journalBytes);
+    // The same when the result line is missing, so that the spend file still counts the worst case.
+    const QString behind = ring();
+    QCOMPARE(run(ringMock(behind, fresh("behind"), "window_ok", oneKey(), "5")), 0);
+    const QByteArray full = readBytes(spendOf(behind)).trimmed();
+    QVERIFY(writeBytes(spendOf(behind), full.left(full.lastIndexOf('\n') + 1)));
+    QCOMPARE(run(ringMock(behind, fresh("behind"), "window_ok", oneKey(), "5")), 3);
+    QVERIFY(spyZero());
+}
+
+void TestFscRecords::reconcile() {
+    const auto openJournal = [](const QString& spend) { return ai::BudgetJournal::open(std::filesystem::path((spend + ".journal").toStdWString())); };
+    const auto journalMicros = [&](const QString& spend) -> std::int64_t {
+        auto journal = openJournal(spend);
+        const auto totals = journal.ok() ? journal.value().readOut() : Result<ai::JournalReadOut>(journal.error());
+        return totals.ok() ? totals.value().global.settled + totals.value().global.held + totals.value().global.reserved : -1;
+    };
+    const auto book = [](const QString& spend, const QString& request) {
+        return run({"--mock", "yes", "--spend-file", spend, "--reconcile-spend", request}, "spend-total");
+    };
+    const auto paid = [&](const QString& ledger) { return run(ringMock(ledger, fresh("reconcile"), "window_ok", oneKey(), "5")); };
+    // The names on the journal's reservation lines, in order.
+    const auto names = [](const QString& spend) {
+        QStringList out;
+        for (const auto& l : readLines(spend + ".journal"))
+            if (l["event"].asString() == "reserve") out << strOf(l["request"]);
+        return out;
+    };
+    // One planted difference: the start is refused and changes nothing; a wrong name changes nothing; the named command
+    // adds lines only, both files then hold `expected`, the command finds nothing more and the next start is accepted.
+    const auto check = [&](const QString& ledger, const QStringList& requests, std::int64_t expected) {
+        const QString spend = spendOf(ledger);
+        const QByteArray spendBefore = readBytes(spend), journalBefore = readBytes(spend + ".journal");
+        const bool existed = QFileInfo::exists(spend);
+        QCOMPARE(paid(ledger), 3);
+        QVERIFY(spyZero());
+        QCOMPARE(book(spend, "no-such-request"), 3);
+        QCOMPARE(QFileInfo::exists(spend), existed);
+        QCOMPARE(readBytes(spend), spendBefore);
+        QCOMPARE(readBytes(spend + ".journal"), journalBefore);
+        for (const QString& request : requests) QCOMPARE(book(spend, request), 0);
+        QVERIFY(readBytes(spend).startsWith(spendBefore));
+        QVERIFY(readBytes(spend + ".journal").startsWith(journalBefore));
+        QCOMPARE(mgrv::testing::spendTotalMicrosOf(spend), expected);
+        QCOMPARE(journalMicros(spend), expected);
+        QCOMPARE(book(spend, requests.first()), 3);
+        QCOMPARE(paid(ledger), 0);
+    };
+    const auto withoutLastLines = [](const QByteArray& bytes, int lines) {
+        QByteArray rest = bytes.trimmed();
+        for (int i = 0; i < lines; ++i) rest = rest.left(rest.lastIndexOf('\n')).trimmed();
+        return rest + "\n";
+    };
+
+    // 1. The result line was lost: the spend file holds the worst case, the journal the charge.
+    const QString lost = ring(), lostSpend = spendOf(lost);
+    QCOMPARE(paid(lost), 0);
+    QVERIFY(!names(lostSpend).isEmpty() && !names(lostSpend).last().isEmpty());
+    QVERIFY(writeBytes(lostSpend, withoutLastLines(readBytes(lostSpend), 1)));
+    const std::int64_t worst = mgrv::testing::spendTotalMicrosOf(lostSpend);
+    QVERIFY(worst > journalMicros(lostSpend));
+    check(lost, {names(lostSpend).last()}, worst);
+
+    // 2. Stopped between the two reservations: the journal holds a request the spend file never heard of.
+    const QString early = ring(), earlySpend = spendOf(early);
+    QCOMPARE(paid(early), 0);
+    const std::int64_t before = mgrv::testing::spendTotalMicrosOf(earlySpend);
+    auto journal = openJournal(earlySpend);
+    QVERIFY(journal.ok());
+    QVERIFY(journal.value().reserveAndDispatch("share", 1234, ai::PriceStamp{}, std::nullopt, "planted#1").ok());
+    check(early, {"planted#1"}, before + 1234);
+
+    // 3. The spend file is gone: never a start from 0. Each request is booked by its name.
+    const QString gone = ring(), goneSpend = spendOf(gone);
+    QCOMPARE(paid(gone), 0);
+    const std::int64_t spent = journalMicros(goneSpend);
+    QVERIFY(spent > 0 && QFile::remove(goneSpend));
+    check(gone, names(goneSpend), spent);
+
+    // 4. Lines without a name, in either file.
+    const QString older = ring(), olderSpend = spendOf(older);
+    QCOMPARE(paid(older), 0);
+    const std::int64_t sum = mgrv::testing::spendTotalMicrosOf(olderSpend);
+    QVERIFY(writeBytes(olderSpend, readBytes(olderSpend) + "{\"event\":\"dispatch\",\"id\":\"planted\",\"worst_usd\":0.5}\n"));
+    check(older, {"unlinked"}, sum + 500000);
+    const QString more = ring(), moreSpend = spendOf(more);
+    QCOMPARE(paid(more), 0);
+    const std::int64_t base = mgrv::testing::spendTotalMicrosOf(moreSpend);
+    auto moreJournal = openJournal(moreSpend);
+    QVERIFY(moreJournal.ok() && moreJournal.value().bookMore("share", 700).ok());
+    check(more, {"unlinked"}, base + 700);
+
+    // 5. No journal file: nothing to settle and nothing written; the next run starts a new one from the spend file's sum.
+    const QString bare = ring(), bareSpend = spendOf(bare);
+    QCOMPARE(paid(bare), 0);
+    const std::int64_t known = mgrv::testing::spendTotalMicrosOf(bareSpend);
+    const QByteArray bareBytes = readBytes(bareSpend);
+    QVERIFY(known > 0 && QFile::remove(bareSpend + ".journal"));
+    QCOMPARE(book(bareSpend, "unlinked"), 3);
+    QCOMPARE(readBytes(bareSpend), bareBytes);
+    QVERIFY(!QFileInfo::exists(bareSpend + ".journal"));
+    QCOMPARE(paid(bare), 0);
+    QCOMPARE(journalMicros(bareSpend), mgrv::testing::spendTotalMicrosOf(bareSpend));
+    QVERIFY(journalMicros(bareSpend) > known);
+
+    // 6. Both values are needed, and the option belongs to this command only.
+    QCOMPARE(run({"--mock", "yes", "--reconcile-spend", "planted#1"}, "spend-total"), 2);
+    QCOMPARE(run(ringMock(more, fresh("other"), "window_ok", oneKey(), "5") + QStringList{"--reconcile-spend", "unlinked"}), 2);
+}
+
+// As MG_QTEST_GUILESS_MAIN, with the skip code of the operator's local slot (never counted as passed).
+MG_TEST_MAIN_ARGS(fsc_records, int argc, char** argv) {
+    QStandardPaths::setTestModeEnabled(true);
+    QCoreApplication app(argc, argv);
+    if (app.arguments().contains("qualifyLocal")) {
+        if (qgetenv("MG1134_LOCAL_QUALIFY") != "1") {
+            std::printf("skipped: set MG1134_LOCAL_QUALIFY=1 to drive the local model\n");
+            return 77;
+        }
+        if (!localServerAnswers()) {
+            std::printf("skipped: no model server answers on 127.0.0.1:1234\n");
+            return 77;
+        }
+    }
+    TestFscRecords tc;
+    QTEST_SET_MAIN_SOURCE_PATH
+    return QTest::qExec(&tc, argc, argv);
+}
+#include "fsc_records.moc"

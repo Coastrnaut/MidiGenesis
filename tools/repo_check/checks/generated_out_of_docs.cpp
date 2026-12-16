@@ -1,5 +1,5 @@
 // generated-out-of-docs (CTest governance.r8_generated_out_of_docs and governance.r8_generated_out_of_docs_selftest,
-// MG-1112, Round 8 F43-A): generators write outside docs/, so docs/ holds no generated page. Two rules:
+// MG-1112, F43-A): generators write outside docs/, so docs/ holds no generated page. Two rules:
 // 1. Recount: a file under docs/ whose first 10 lines hold a line starting (after blanks and an optional "<!--") with
 //    "Generated", "Auto-generated", "This file is generated" or "Do not edit" (case-sensitive, so prose such as
 //    "generated reports" is not a marker) is a defect unless the table lists it as a residual with its reason.
@@ -9,8 +9,9 @@
 //   mg_repo_check generated-out-of-docs [--root DIR] [--table TSV]
 // Table (default tools/repo_check/data/generated-out-of-docs.tsv): `old_path<TAB>new_path<TAB>status`, status
 // `moved`, `untracked` (new path `-`, written on demand outside the tree) or `residual:<reason>` (stays under docs/).
-// A row `old_path<TAB>file<TAB>recorded:<reason>` lets that one file name the old path, because a committed result or
-// constant holds the old name; the row is a defect when the file no longer names it or the old path did not move.
+// A row `old_path<TAB>file<TAB>recorded:<n>:<reason>` lets that one file name the old path exactly n times, because a
+// committed result or constant holds the old name. Any other number is a defect that gives the line numbers (an extra
+// one may be a real read); so is a row whose file no longer names it or whose old path did not move.
 // A folder row ends with '/'. Lines starting with '#' are comments. Reads only; starts no process.
 // Exit 0 no defects, 1 defects, 2 input error.
 #include <algorithm>
@@ -55,6 +56,20 @@ bool hasMarker(std::string_view text) {
     return false;
 }
 
+// `recorded:<n>:<reason>`: n, from 1 to 9999 without a leading zero; 0 when the status is not written that way.
+int recordedCount(std::string_view status) {
+    if (!startsWith(status, "recorded:")) return 0;
+    status.remove_prefix(9);
+    const std::size_t colon = status.find(':');
+    if (colon == std::string_view::npos || colon == 0 || colon > 4 || colon + 1 == status.size() || status[0] == '0') return 0;
+    int n = 0;
+    for (const char c : status.substr(0, colon)) {
+        if (c < '0' || c > '9') return 0;
+        n = n * 10 + (c - '0');
+    }
+    return n;
+}
+
 std::optional<std::vector<Row>> readTable(const fs::path& p, std::string* error) {
     const auto text = readText(p);
     if (!text) {
@@ -75,14 +90,27 @@ std::optional<std::vector<Row>> readTable(const fs::path& p, std::string* error)
             }
         if (cells.size() != 3 || cells[0].empty() || cells[1].empty() ||
             !(cells[2] == "moved" || cells[2] == "untracked" || startsWith(cells[2], "residual:") || startsWith(cells[2], "recorded:")) ||
-            (startsWith(cells[2], "recorded:") && (cells[2].size() == 9 || cells[1] == "-")) ||
+            (startsWith(cells[2], "recorded:") && (recordedCount(cells[2]) == 0 || cells[1] == "-")) ||
             (cells[2] == "moved" && cells[1] == "-") || (startsWith(cells[2], "residual:") && cells[2].size() == 9)) {
-            *error = utf8(p) + ":" + std::to_string(n) + ": bad row (old_path, new_path, moved|untracked|residual:<reason>|recorded:<reason>)";
+            *error = utf8(p) + ":" + std::to_string(n) + ": bad row (old_path, new_path, moved|untracked|residual:<reason>|recorded:<n>:<reason>)";
             return std::nullopt;
         }
         rows.push_back({n, cells[0], cells[1], cells[2]});
     }
     return rows;
+}
+
+// The 1-based line of every occurrence of `path` in `text`.
+std::vector<int> linesNaming(const std::string& text, const std::string& path) {
+    std::vector<int> out;
+    int line = 1;
+    std::size_t from = 0;
+    for (std::size_t at = text.find(path); at != std::string::npos; at = text.find(path, at + path.size())) {
+        line += static_cast<int>(std::count(text.begin() + static_cast<std::ptrdiff_t>(from), text.begin() + static_cast<std::ptrdiff_t>(at), '\n'));
+        from = at;
+        out.push_back(line);
+    }
+    return out;
 }
 
 bool covered(const Row& r, const std::string& path) {
@@ -140,14 +168,22 @@ int run(const Context& ctx) {
             if (!found) rep.defect(r.newPath, 0, "new path of " + r.oldPath + " is missing");
         }
     }
-    // a file that keeps a recorded old name still has to name it, and the old path must be a moved one
+    // a file that keeps a recorded old name names it exactly as often as the row says, and the old path must be a moved one
     for (const auto& r : *rows) {
         if (!startsWith(r.status, "recorded:")) continue;
         bool isMoved = false;
         for (const Row* m : moved) isMoved = isMoved || m->oldPath == r.oldPath;
         const auto text = present.count(r.newPath) ? readText(ctx.root / pathFromUtf8(r.newPath)) : std::nullopt;
-        if (!isMoved || !text || text->find(r.oldPath) == std::string::npos)
+        const std::vector<int> at = text ? linesNaming(*text, r.oldPath) : std::vector<int>{};
+        const int want = recordedCount(r.status);
+        if (!isMoved || at.empty()) {
             rep.defect(tableName, r.line, "recorded row no longer needed: " + r.newPath + " does not name a moved " + r.oldPath);
+        } else if (static_cast<int>(at.size()) != want) {
+            std::string lines;
+            for (const int l : at) lines += (lines.empty() ? "" : ", ") + std::to_string(l);
+            rep.defect(r.newPath, at.back(), "names the recorded old path " + r.oldPath + " " + std::to_string(at.size()) + " times, the row says " +
+                                                 std::to_string(want) + " (lines " + lines + ")");
+        }
     }
     const auto recordedName = [&](const std::string& file, const std::string& oldPath) {
         for (const auto& r : *rows)
@@ -251,10 +287,20 @@ void selfTest(Cases& c, const Context&) {
         plantClean(t);
         const std::string table =
             "docs/old/page.md\ttests/resources/generated/page.md\tmoved\n"
-            "docs/old/page.md\ttools/x/reader.cpp\trecorded:the committed result holds the old name\n";
+            "docs/old/page.md\ttools/x/reader.cpp\trecorded:2:the committed result holds the old name\n";
         t.write(kDefaultTable, table + "docs/views/ledger.md\t-\tresidual:amendment-b-pending\n");
-        t.write("tools/x/reader.cpp", "const char* kName = \"docs/old/page.md\";\n");
-        c.expect("recorded-name-passes", runOn(t).exit == kExitOk);
+        const std::string two = "const char* kName = \"docs/old/page.md\";\nconst char* kAgain = \"docs/old/page.md\";\n";
+        t.write("tools/x/reader.cpp", two);
+        c.expect("recorded-exact-number-passes", runOn(t).exit == kExitOk);
+        t.write("tools/x/reader.cpp", two + "int x;\nauto text = readText(\"docs/old/page.md\");\n");
+        const Outcome extra = runOn(t);
+        c.expect("recorded-one-extra-fails",
+                 extra.exit == kExitDefects && extra.contains("DEFECT tools/x/reader.cpp:4 names the recorded old path docs/old/page.md 3 times, "
+                                                              "the row says 2 (lines 1, 2, 4)"));
+        t.write("tools/x/reader.cpp", "int x;\nconst char* kName = \"docs/old/page.md\";\n");
+        const Outcome missing = runOn(t);
+        c.expect("recorded-one-missing-fails", missing.exit == kExitDefects && missing.contains("1 times, the row says 2 (lines 2)"));
+        t.write("tools/x/reader.cpp", two);
         t.write("tools/x/other.cpp", "const char* kName = \"docs/old/page.md\";\n");
         c.expect("recorded-row-covers-one-file", runOn(t).contains("DEFECT tools/x/other.cpp:1 names the moved generated path"));
         t.remove("tools/x/other.cpp");
@@ -267,6 +313,10 @@ void selfTest(Cases& c, const Context&) {
         c.expect("moved-without-new-path-is-input-error", runOn(t).exit == kExitError);
         t.write(kDefaultTable, "docs/a.md\t-\tresidual:\n");
         c.expect("residual-without-reason-is-input-error", runOn(t).exit == kExitError);
+        for (const char* bad : {"recorded:", "recorded:reason only", "recorded:0:reason", "recorded:2:", "recorded:2x:reason"}) {
+            t.write(kDefaultTable, "docs/a.md\ttools/x/reader.cpp\t" + std::string(bad) + "\n");
+            c.expect("recorded-without-number-or-reason-is-input-error", runOn(t).exit == kExitError);
+        }
         t.remove(kDefaultTable);
         c.expect("missing-table-is-input-error", runOn(t).exit == kExitError);
     }

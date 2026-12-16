@@ -6,9 +6,11 @@
 // midi::writeSmf(midi::compositionToSmf(c)).
 #include <cstdint>
 #include <map>
+#include <functional>
 #include <string>
 #include <vector>
 
+#include "midigenesis/core/articulation_names.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
@@ -24,7 +26,6 @@ struct ArticulationMapping {
     int controller = 0;  // controller 0..119, never reserved
     int value = 0;       // controller value 0..127
 };
-inline constexpr int kArticulationCount = 6;  // Normal, Staccato, Legato, Accent, Tenuto, Marcato
 struct ArticulationMap {
     std::string id = "none";
     Tick leadTicks = 0;    // keyswitch lead before the note (resolved to >= 1)
@@ -34,7 +35,6 @@ struct ArticulationMap {
     const ArticulationMapping& at(Articulation a) const { return entries[static_cast<int>(a)]; }
     bool isNone() const;
 };
-std::string articulationName(Articulation a);
 std::vector<std::string> builtinArticulationProfiles();  // none, keyswitch-basic, cc-basic
 Result<ArticulationMap> builtinArticulationMap(const std::string& name, int ppq);
 Result<ArticulationMap> parseArticulationMap(const std::string& jsonText, int ppq);
@@ -76,18 +76,26 @@ struct ClipRequest {
 struct ProductionOptions {
     ArticulationMap articulation;  // default "none"
     std::vector<ControllerLane> lanes;
-    bool excludeMuted = false;
+    bool excludeMuted = false;  // MG-1390: muted tracks are left out of the song file, the stems and the clips
     std::string name;  // folder / song file stem; empty = composition title
+    bool createFolders = false;  // MG-1520: make the missing folders of parentDir; they are removed again if the export fails
+    bool programChanges = true;  // MG-2246: false leaves out program changes and bank selects (controllers 0 and 32)
+    bool songMarks = false;  // MG-1527: midi::addSongMarks, also in each track's own file
+    // MG-3540: set for a song whose tracks are the lanes of a DAW layout (export/lane_export.h). The files are then named
+    // after their lanes, hold no tempo and no metre, tempo.mid carries both, and stems.json holds this report as lane_layout.
+    Json laneReport;
     std::vector<ClipRequest> clips;  // MG-1040: written under clips/<folder>/; empty = no clips (song and stems unchanged)
     // MG-1077 test hook (as BundleOptions::failAfterFile): after writing this relative file the export fails with
     // production.io and removes its staging folder; empty = off (outputs byte-identical).
     std::string failAfterFile;
+    std::function<void()> beforeFailure;  // MG-1520 test hook: called just before that simulated failure; empty = off
 };
 // MG-1040: what one clip holds and what its edges did (stems.json v3 `clips[]`). Ticks of pickups and tails are
 // absolute song ticks; sustain edge ticks are local clip ticks.
 struct ClipNote { std::size_t track = 0; int pitch = 0; Tick start = 0, end = 0, cutEnd = 0; };  // track 1-based
 struct ClipSustain { std::size_t track = 0; std::string edge; Tick tick = 0; };  // edge "start" | "end"
 struct ClipControllerState { std::size_t track = 0; int controller = 0; int value = 0; };
+struct ClipStartState { std::size_t track = 0; LaneTarget target = LaneTarget::PitchBend; int value = 0; };  // MG-3481: carried to the clip's first tick
 struct ClipRecord {
     std::string name, folder;
     int startBar = 0, bars = 0;  // 1-based start bar
@@ -97,6 +105,15 @@ struct ClipRecord {
     std::vector<ClipNote> pickups, tails;
     std::vector<ClipSustain> sustain;
     std::vector<ClipControllerState> controllerState;
+    std::vector<ClipStartState> startState;
+};
+// MG-1431: one event that the articulation map adds to a track.
+struct ArticulationEvent {
+    Articulation articulation = Articulation::Normal;
+    ArticulationMode mode = ArticulationMode::None;
+    int number = 0;            // keyswitch key or controller number
+    int value = 0;             // keyswitch velocity or controller value
+    Tick start = 0, end = 0;   // a controller event has end == start
 };
 struct StemStats {
     std::size_t trackIndex = 0;
@@ -106,6 +123,7 @@ struct StemStats {
     int pitchMin = -1, pitchMax = -1;
     Tick firstTick = -1, lastTick = -1;
     std::vector<std::pair<std::string, int>> laneEvents;  // target name -> events
+    std::vector<ArticulationEvent> added;  // in time order
 };
 struct ProductionSmf {
     midi::SmfFile song;  // track 0 = conductor; track i+1 = composition track i
@@ -115,6 +133,12 @@ struct ProductionSmf {
     midi::SmfExportReport midiReport;  // MG-830: rewrites and approximated keys of the song file (stems share them)
 };
 Result<ProductionSmf> buildProductionSmf(const Composition& c, const ProductionOptions& opt);
+// MG-1390: the file that is written as the song file. Without opt.excludeMuted it is p.song unchanged; with it, the
+// conductor track (so also the project's end) and every track whose stem is not excluded as "muted", in project order.
+midi::SmfFile songFileSmf(const ProductionSmf& p, const ProductionOptions& opt);
+// The part of p.midiReport that speaks about the written song file: lines of left-out tracks are dropped, the other
+// track numbers follow the written file.
+midi::SmfExportReport songFileReport(const ProductionSmf& p, const ProductionOptions& opt);
 // Conductor track + composition track `trackIndex` of an already built production file.
 midi::SmfFile stemSmf(const ProductionSmf& p, std::size_t trackIndex);
 
@@ -134,11 +158,43 @@ struct ProductionResult {
 bool clipSmf(const ProductionSmf& p, std::size_t trackIndex, ClipRecord& rec, midi::SmfFile& out);
 // Writes <parentDir>/<name>/ {<name>.mid, stems/NN-<track>.mid, stems.json, daw_import_checklist.md} through a
 // staging folder renamed into place; refuses an existing destination (production.exists) and leaves nothing behind
-// on failure.
+// on failure. A missing parentDir is production.no_parent unless opt.createFolders is set; a path through a file always is.
 Result<ProductionResult> exportProductionMidi(const Composition& c, const std::string& parentDir, const ProductionOptions& opt);
+// MG-1431: the keyswitches and controller events an export with these options would add, and the controller events each
+// track would hold, as text lines. Refuses what exportProductionMidi refuses, except for the folder; writes nothing.
+Result<std::string> articulationPreview(const Composition& c, const ProductionOptions& opt);
+// MG-3555: one clip per section that has bars, in song order. Sections whose names would give the same folder are told
+// apart by a number: "chorus", "chorus 2".
+std::vector<ClipRequest> sectionClips(const Composition& c);
+// Reads the text of --clips: "all", or items separated by commas, each the name of a clip of sectionClips or
+// NAME=FIRST-LAST (bars from 1). Errors: production.clip_text (an empty item), production.clip_range (an unknown name,
+// no sections). Whether the bars are inside the song is checked by productionClips and by the export.
+Result<std::vector<ClipRequest>> parseClips(const std::string& text, const Composition& c);
+// The clips of opt.clips with the files that the export writes for them; only bars, folder, files and empty are filled.
+// Writes nothing. Errors: production.clip_range.
+Result<std::vector<ClipRecord>> productionClips(const Composition& c, const ProductionSmf& built, const ProductionOptions& opt);
+// What `midi-export --preview --clips` prints: one line per clip. Errors: those of the export.
+Result<std::string> clipPreview(const Composition& c, const ProductionOptions& opt);
 std::string dawImportChecklist(const Json& stemsMetadata);
 
+// MG-1391: the one DAW import on record. The checklist states it as a record of other files and never as a result of
+// the export it lies beside. CTest governance.daw_checklist_record compares it with
+// tests/daw/records/reaper-import-2026-12-01.json; a new record changes both.
+struct DawImportRecord {
+    std::string daw, version, date, method;
+    int files = 0;
+    int smfExportVersion = 0;
+    std::vector<std::string> checks;
+};
+DawImportRecord recordedDawImport();
+
 std::string gmProgramName(int program);  // General MIDI 1 program name, 0..127
-std::string keyName(int pitch, int middleCOctave);  // keyName(60, 4) == "C4"; Ableton convention keyName(60, 3) == "C3"
+
+// MG-3540: a report beside the music, both or neither. Writes `report`, then calls `music`, which must write the music in one
+// last step or leave everything as it was. So music that stood there before never has to be put back. If either step fails, the
+// report is taken back: the file that stood there before, or none. The message says that nothing changed, or which file holds
+// what when that fails too. `write` is midi::writeFileAtomic unless a test gives another one.
+using FileWriter = std::function<Status(const std::string& path, const std::vector<std::uint8_t>& bytes)>;
+Status writeReportThenMusic(const std::string& report, const std::string& text, const std::function<Status()>& music, const FileWriter& write = {});
 
 }  // namespace mg::exporter

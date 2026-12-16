@@ -1,9 +1,10 @@
-# governance.source_register_negative (RP-174; batch R6-278, MG-854): the former tests/scripts/test_source_register_check.py.
-# 1. `mg_repo_check source-register --self-test`: every fixture, the directory layout, legacy-beside-new, JSON output,
+# governance.source_register_negative (RP-174; batch plan item 278, MG-854): the former tests/scripts/test_source_register_check.py.
+# 1. `mg_repo_check source-register --self-test`: every fixture, a sources.json beside the folder, JSON output,
 #    Markdown rules, CRLF, usage and I/O errors, the reader agreement and the canonical committed files.
 # 2. Union-merge damage end to end: two branches add the same entry and feature row to a Markdown view merged with
 #    merge=union; the validator reports register.duplicate_entry and register.duplicate_row_key.
-# 3. Add/add conflict: two branches add the same one-file-per-entry source; git reports CONFLICT (add/add).
+# 3. Two branches add the same source at the end of register/sources.jsonl: git reports a conflict, and the validator
+#    refuses the file while the conflict is in it.
 # Offline: only local git commands in a temporary folder under the build tree.
 #   cmake -DEXE=<mg_repo_check> -DROOT=<repo> -DWORK=<build dir> -P merge_driver.cmake
 cmake_minimum_required(VERSION 3.25)
@@ -104,13 +105,13 @@ foreach(rule register.duplicate_entry register.duplicate_row_key)
     endif()
 endforeach()
 
-# ---- 3. add/add conflict on a one-file-per-entry source
+# ---- 3. two branches add the same source
 execute_process(COMMAND "${EXE}" source-register --plant "${tmp}/plant" --root "${ROOT}"
     RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
 if(NOT rc EQUAL 0 OR NOT IS_DIRECTORY "${tmp}/plant/dir_pos_clean/register")
     fail("source-register --plant exit ${rc}: ${out}${err}")
 else()
-    set(repo "${tmp}/addadd")
+    set(repo "${tmp}/same-source")
     file(MAKE_DIRECTORY "${repo}")
     git_ok("${repo}" init -q)
     file(COPY "${tmp}/plant/dir_pos_clean/register" DESTINATION "${repo}")
@@ -120,19 +121,24 @@ else()
     foreach(name a b)
         string(TOUPPER ${name} title)
         git_ok("${repo}" checkout -q -b ${name} main)
-        file(WRITE "${repo}/register/sources/S900.json" "{\n  \"id\": \"S900\",\n  \"title\": \"${title}\"\n}\n")
+        file(APPEND "${repo}/register/sources.jsonl" "{\"id\": \"S900\", \"title\": \"${title}\"}\n")
         git_ok("${repo}" add -A)
         git_ok("${repo}" commit -q -m ${name})
     endforeach()
     git_ok("${repo}" checkout -q a)
     git("${repo}" merge --no-edit b)
     if(NOT git_rc EQUAL 1)
-        fail("add/add merge exit ${git_rc}, expected 1: ${git_out}")
+        fail("same-source merge exit ${git_rc}, expected 1: ${git_out}")
     endif()
-    string(FIND "${git_out}" "CONFLICT (add/add)" c1)
-    string(FIND "${git_out}" "register/sources/S900.json" c2)
+    string(FIND "${git_out}" "CONFLICT (content)" c1)
+    string(FIND "${git_out}" "register/sources.jsonl" c2)
     if(c1 EQUAL -1 OR c2 EQUAL -1)
-        fail("add/add conflict not reported: ${git_out}")
+        fail("same-source conflict not reported: ${git_out}")
+    endif()
+    execute_process(COMMAND "${EXE}" source-register --register "${repo}/register" --root "${ROOT}"
+        RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
+    if(NOT rc EQUAL 1 OR NOT out MATCHES "ERROR sources.conflict_marker: sources.jsonl line 3")
+        fail("conflict in sources.jsonl: validator exit ${rc}: ${out}${err}")
     endif()
     git("${repo}" merge --abort)
 endif()
@@ -141,4 +147,4 @@ file(REMOVE_RECURSE "${tmp}")
 if(failures GREATER 0)
     message(FATAL_ERROR "source register merge cases: ${failures} failure(s)")
 endif()
-message("source register merge cases: OK (self-test, union damage, add/add conflict)")
+message("source register merge cases: OK (self-test, union damage, same source twice)")

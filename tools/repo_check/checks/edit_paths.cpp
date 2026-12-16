@@ -1,6 +1,6 @@
 // edit-paths (CTest governance.edit_paths, governance.edit_paths_negative): the MG-336 edit-path inventory matches
-// the tree. Port of scripts/edit_paths_check.py (MG-836, R6-260) with the same rules and messages.
-// Reads docs/lab/engineering/rounds/round3/architecture/edit-paths.md (Kind | Edit path | Entry file | Entry symbol |
+// the tree. Port of scripts/edit_paths_check.py (MG-836) with the same rules and messages.
+// Reads tools/repo_check/data/edit-paths.md (Kind | Edit path | Entry file | Entry symbol |
 // Service operation | Actor): every entry file exists and contains its entry symbol; every service operation is one
 // of OPERATIONS; every change kind named by changeKindName in src/workspace/service.cpp appears in the Kind column.
 // Exit 0 "edit_paths_check: OK (<rows> paths, <kinds> change kinds)", 1 one 'ERROR ...' line each, 2 unreadable.
@@ -14,7 +14,7 @@
 namespace mg::repo_check {
 namespace {
 
-constexpr const char* kInventory = "docs/lab/engineering/rounds/round3/architecture/edit-paths.md";
+constexpr const char* kInventory = "tools/repo_check/data/edit-paths.md";
 constexpr const char* kService = "src/workspace/service.cpp";
 const std::set<std::string> kOperations = {"commit", "restore", "createBranch", "checkpoint", "create",
                                            "promoteCandidate", "cleanupCandidates"};

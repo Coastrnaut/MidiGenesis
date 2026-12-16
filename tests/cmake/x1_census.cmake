@@ -8,7 +8,7 @@
 #     tests/fixtures/x1_census/briefs.json, whose sha256 must equal the artifact-manifest.json pin before any command),
 # and recorded only booleans (same bytes in a second process). This test runs the same 132 commands once and compares
 # each input hash (fixture file bytes; brief prose string) and each SMF output hash with the committed table
-# tests/fixtures/x1_census/hashes_v1.tsv. A changed input, a changed MIDI byte, a missing or an extra row fails it.
+# tests/fixtures/x1_census/hashes_v2.tsv. A changed input, a changed MIDI byte, a missing or an extra row fails it.
 # The table pins the outputs of the build it was written from (see its header), not the paper's pin 6e97dd06.
 #
 # Usage:
@@ -38,7 +38,7 @@ get_filename_component(MG "${MG}" ABSOLUTE)
 get_filename_component(ROOT "${ROOT}" ABSOLUTE)
 get_filename_component(WORK "${WORK}" ABSOLUTE)
 
-set(FIXTURE_DIRS docs/lab/ep-pilot docs/lab/songs docs/lab/songs2)
+include("${CMAKE_CURRENT_LIST_DIR}/x1_inputs.cmake")
 set(BRIEFS tests/fixtures/x1_census/briefs.json)
 # MG-1118: the artifact-manifest.json pin of the briefs; checked before any command runs.
 set(BRIEFS_SHA256 3b1a61af473c1be0c3090b3daa37a0fc33b7ee4049acc3cdb88ad2ff5a124c72)
@@ -70,7 +70,8 @@ function(run_one key base)
 endfunction()
 
 # ---- X1 part 1: mgl compile of the lab fixtures ----
-foreach(dir IN LISTS FIXTURE_DIRS)
+foreach(group IN LISTS x1_groups)
+    set(dir "${x1_dir_${group}}")
     file(GLOB fixtures LIST_DIRECTORIES false "${ROOT}/${dir}/*.mgl")
     list(SORT fixtures)
     foreach(f IN LISTS fixtures)
@@ -82,7 +83,7 @@ foreach(dir IN LISTS FIXTURE_DIRS)
         string(REPLACE "\r\n" "\n" in_text "${in_text}")
         string(SHA256 in_hash "${in_text}")
         foreach(s IN LISTS SEEDS)
-            set(key "compile\t${dir}/${name}\t${s}")
+            set(key "compile\tdocs/lab/${group}/${name}\t${s}")
             run_one("${key}" "${WORK}/compile_${stem}_s${s}" mgl compile "${f}" --seed ${s})
             string(MD5 k "${key}")
             set(IN_${k} "${in_hash}")

@@ -123,17 +123,26 @@ struct KeyResolution {
 // "upbeat") are not read: no word-to-BPM mapping exists, so they state no tempo; genre words such as "downtempo"
 // choose a preset whose default tempo is then announced. Numbers without a unit or tempo word ("808", "1990s",
 // "track 12") are never a tempo. The planner clamps a stated tempo to 40-200 BPM and says so.
+// MG-1408: a tempo written with a note value ("dotted quarter = 60") is converted to quarter notes per minute (90); the
+// forms are in beat_unit.h and Round1 does not read them.
 // Round1 keeps the historical regex ("<2-3 digits> bpm", read as the last 2-3 digits of a longer number and the upper
 // bound of a range); the MG-286 comparative benchmark pins it so its committed report stays reproducible. Every
 // single tempo Round1 reads from a number that starts a word, Current reads identically (tested).
 enum class PromptTempoGrammar { Round1, Current };
-struct StatedTempo { double bpm = 0; std::size_t offset = 0; std::string text; bool range = false; };
+struct StatedTempo {
+    double bpm = 0;
+    std::size_t offset = 0;
+    std::string text;
+    bool range = false;
+    double quartersPerBeat = 1;  // MG-1408: 1.5 when the text states dotted quarters
+};
 std::vector<StatedTempo> statedTemposInPrompt(const std::string& prompt, PromptTempoGrammar grammar = PromptTempoGrammar::Current);
 std::string formatBpm(double bpm);  // "92", "92.5"
 struct TempoResolution {
     bool stated = false;
     std::string matched;  // the prompt text that stated the tempo ("" when none)
     bool range = false;   // the tempo is the midpoint of a stated range
+    double quartersPerBeat = 1;  // MG-1408: not 1 when the number was converted from another note value
 };
 struct ConstraintSet {
     std::optional<std::string> genre;
@@ -157,11 +166,17 @@ ConstraintSet compilePrompt(const std::string& prompt, PromptKeyGrammar grammar 
 // "notice: key not stated; using D minor (default of preset progressive_trance)".
 std::string keyAnnouncement(const ConstraintSet& c, const KeySignature& used, const std::string& preset);
 // The announced tempo line: "prompt tempo: 92 BPM (stated "92 bpm")", "prompt tempo: 95 BPM (stated "90-100 bpm",
-// midpoint of the range)", "prompt tempo: 200 BPM (stated "250 bpm", clamped to 40-200 BPM)" or
+// midpoint of the range)", "prompt tempo: 90 BPM (stated "dotted quarter = 60", converted to quarter notes)",
+// "prompt tempo: 200 BPM (stated "250 bpm", clamped to 40-200 BPM)" or
 // "notice: tempo not stated; using 128 BPM (default of preset progressive_trance)".
 std::string tempoAnnouncement(const ConstraintSet& c, double used, const std::string& preset);
 
 // ---------------- MG-065 hierarchical planner ----------------
+// The instrument words that a prompt and `generate --instruments` know, with their parts ("flute" -> Winds).
+const std::vector<std::pair<std::string, TrackRole>>& instrumentWords();
+// The parts of a song with these instruments: the preset's parts that are named, its drums, bass, lead and pad, and one
+// part for every named instrument that the preset does not have. Without instruments: every part of the preset.
+std::vector<TrackPlan> partsForInstruments(const gen::GenrePreset& preset, const std::vector<TrackRole>& instruments);
 Result<SongPlan> planFromConstraints(const ConstraintSet& c, std::uint64_t seed);  // algorithmic, deterministic
 gen::ComposeRequest requestFromPlan(const SongPlan& p, std::uint64_t seed);
 struct PhraseRequest { int track; int section; int startBar; int bars; TrackRole role; std::string instruction; };

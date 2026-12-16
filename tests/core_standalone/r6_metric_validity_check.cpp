@@ -1,4 +1,4 @@
-// MG-646 (R6-006) Qt-free per-metric validity record check: links only mg_core and runs in every preset.
+// MG-646 Qt-free per-metric validity record check: links only mg_core and runs in every preset.
 // Every registered metric carries a complete validity card (construct, evidence status, reference, known failure modes,
 // interpretation "diagnostic, not quality"); exactly the five X6 known-groups passes stated in
 // docs/lab/paper/experiments.md are `checked` and cite that check; every other metric is `unchecked`; the registry

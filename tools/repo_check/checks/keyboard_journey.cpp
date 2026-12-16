@@ -1,6 +1,6 @@
 // keyboard-journey (CTest governance.keyboard_journey, governance.keyboard_journey_negative): MG-568 check of the
 // keyboard-only journey document docs/lab/engineering/rounds/round3/evaluation/keyboard-journey.md (and
-// records/KB*.md). Port of scripts/keyboard_journey_check.py (MG-846, R6-270) with the same rules, messages and exit
+// records/KB*.md). Port of scripts/keyboard_journey_check.py (MG-846) with the same rules, messages and exit
 // codes. Rejects: a missing required section or evidence-status marker; a step catalogue other than KJ-01..KJ-21 with
 // W1/W3/NR2/NR5 references; automated-result rows that are not `automated`, use another shell or count pointer events;
 // malformed failure-register rows; owner checks missing, not owner-walkthrough or with another status; automated

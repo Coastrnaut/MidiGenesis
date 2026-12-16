@@ -1,4 +1,4 @@
-# governance.lab_bin_drop (build proposal B5; batch R6-284, MG-859): the former tests/scripts/test_lab_bin_drop.py.
+# governance.lab_bin_drop (build proposal B5; batch plan item 284, MG-859): the former tests/scripts/test_lab_bin_drop.py.
 # Runs cmake/lab_bin_drop.cmake (git, windeployqt and the captures through execute_process; mg_repo_check lab-bin for
 # the file work) on fake executables in temporary git repositories; it never touches the real build tree or out/:
 #   manifest fields, hashes and LATEST.txt; the dirty flag excludes docs/lab/; prune keeps the newest and never the

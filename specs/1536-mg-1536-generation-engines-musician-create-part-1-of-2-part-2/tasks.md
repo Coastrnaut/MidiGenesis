@@ -1,0 +1,22 @@
+# Tasks: Expression strategies shape the notes of an existing part
+
+**Tests**: written and compiled, never run (owner 2026-12-12). T007 is the deferred run.
+
+## Phase 1: User Story 1 (P1) MVP
+
+- [X] T001 [US1] Declare `shapeExpression` in `include/midigenesis/generators/expression_generation.h` (contract)
+- [X] T002 [US1] Implement it in `src/generators/textures/expression_generation.cpp`, leaving `expressionStrategy` and the registration untouched (FR-001..FR-006)
+- [X] T003 [P] [US1] Write `tests/core_standalone/expression_shaping_check.cpp` (quickstart) and register `backlog.cap_0180.ac02_expression_shapes_existing_notes` in `tests/generators/CMakeLists.txt`; compiles
+
+## Phase 2: Requests and polish
+
+- [X] T004 Post requests (command/tool, follow-up kinds, audit rows) in docs/lab/macos.md
+- [X] T005 Build both macOS trees with warnings as errors
+- [X] T006 Read the whole diff
+- [ ] T007 Deferred to the owner's final test run: run the test; until then "written, not run"
+
+## Phase: Wiring and controls (lead 2026-12-12 19:43 EST)
+
+- [X] T008 `ex::expressionControls` (tempo map, CC64 sustain pedal, CC11 expression; opt-in) in `include/midigenesis/generators/expression_generation.h` / `src/generators/textures/expression_generation.cpp`
+- [X] T009 `midigenesis shape` (`src/cli/main.cpp`, `docs/cli/README.md`); MCP `generator.run` `shape_notes` and `controls`, outputs `tempo_map`/`control_changes` (`src/mcp/tools/generator_tools.cpp`; catalog row updated)
+- [X] T010 Tests (written and compiled, not run): part 5 of `backlog.cap_0180.ac02_expression_shapes_existing_notes`, `cli.shape_expression` (`tests/cli/shape_expression.cmake`), slot `shapeNotesWithControls` in `test_mcp_generators`

@@ -1,4 +1,4 @@
-// mg_evidence sources check (MG-1017, Round 8 F36); see sources.h. The rules below follow
+// mg_evidence sources check (MG-1017, F36); see sources.h. The rules below follow
 // scripts/experiments/citations.py line by line (the equivalence test evidence.r8_sources_equivalence compares the two
 // on the MG-663 planted roots); the counting rule is data (rule-v1.json), never code from the paper folder.
 #include "sources.h"

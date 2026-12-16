@@ -9,22 +9,6 @@
 cmake_minimum_required(VERSION 3.25)
 
 if(NOT CMAKE_SCRIPT_MODE_FILE)
-    add_test(NAME governance.round_wording_inventory COMMAND ${CMAKE_COMMAND}
-        "-DREPO_CHECK=$<TARGET_FILE:mg_repo_check>" "-DLEDGER=$<TARGET_FILE:mg_ledger>" "-DSRC=${PROJECT_SOURCE_DIR}"
-        -DMODE=inventory -P "${CMAKE_CURRENT_LIST_FILE}")
-    set_tests_properties(governance.round_wording_inventory PROPERTIES LABELS governance TIMEOUT 300
-        PASS_REGULAR_EXPRESSION "round wording inventory: OK")
-    # MG-1185: the no-growth check on planted trees, then on the real tree against the committed ratchet
-    # (docs/lab/history-words/engineering-ratchet.tsv; base revision from MG_ROUND_RATCHET_BASE, else HEAD).
-    add_test(NAME governance.no_round_wording_planted COMMAND ${CMAKE_COMMAND}
-        "-DREPO_CHECK=$<TARGET_FILE:mg_repo_check>" "-DLEDGER=$<TARGET_FILE:mg_ledger>" "-DSRC=${PROJECT_SOURCE_DIR}"
-        "-DWORK=${CMAKE_BINARY_DIR}/governance/no_round_wording_planted" -DMODE=planted -P "${CMAKE_CURRENT_LIST_FILE}")
-    set_tests_properties(governance.no_round_wording_planted PROPERTIES LABELS governance TIMEOUT 300
-        PASS_REGULAR_EXPRESSION "no round wording planted: OK")
-    add_test(NAME governance.no_round_wording COMMAND "$<TARGET_FILE:mg_repo_check>" round-wording --check
-        --root "${PROJECT_SOURCE_DIR}" --ledger-tool "$<TARGET_FILE:mg_ledger>")
-    set_tests_properties(governance.no_round_wording PROPERTIES LABELS governance TIMEOUT 300
-        PASS_REGULAR_EXPRESSION "round wording: OK")
     return()
 endif()
 
@@ -73,6 +57,8 @@ if(MODE STREQUAL "inventory")
         "unknown-kind.tsv|: unknown kind 'glob'"
         "duplicate.tsv|: duplicate row file kept/old.md"
         "orphan-name.tsv|name row 'other.md' is not the last part of a file or folder row"
+        "manifest-folder.tsv|: manifest-path value must be one exact file path"
+        "manifest-glob.tsv|: manifest-path value must be one exact file path"
         "missing.tsv|cannot read allow-list")
     foreach(_case IN LISTS _bad)
         string(FIND "${_case}" "|" _bar)

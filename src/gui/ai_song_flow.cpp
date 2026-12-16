@@ -9,6 +9,7 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QPushButton>
+#include <QSpinBox>
 #include <QVBoxLayout>
 #include <QtConcurrent/QtConcurrent>
 
@@ -49,7 +50,8 @@ AiSongFlow::~AiSongFlow() {
     }
 }
 
-bool AiSongFlow::isBusy() const { return watcher_->isRunning() || (composer_ && composer_->isRunning() && generating_); }
+// Keep the request reserved through queued completion and any recorded repair.
+bool AiSongFlow::isBusy() const { return ask_.has_value() || (composer_ && composer_->isRunning() && generating_); }
 
 void AiSongFlow::waitForIdle() {
     for (int i = 0; i < 1000; ++i) {
@@ -59,7 +61,7 @@ void AiSongFlow::waitForIdle() {
             composer_->waitForRun();
             QCoreApplication::processEvents();
         }
-        if (!watcher_->isRunning() && !(composer_ && composer_->isRunning())) return;
+        if (!ask_ && !(composer_ && composer_->isRunning())) return;
     }
 }
 
@@ -121,6 +123,7 @@ bool AiSongFlow::begin() {
         o.mgl = s.latest->mgl;
         o.provenance = s.latest->provenance;
         o.divergences = s.latest->divergences;  // MG-1280: the conflicts are offered again (choices off)
+        o.flags = s.latest->flags;              // MG-1982: the panel offers a new plan for a plan without notes
         proposal_ = o;
         attempt_ = qs(o.attempt);
     }
@@ -138,7 +141,8 @@ bool AiSongFlow::begin() {
             break;
         case composer::AiFlowStep::Review:
             setStatus(tr("Step 3 of 5: review the stored plan from %1 in Plan card and Plan editor, then choose Approve plan and generate.")
-                          .arg(sourceText(proposal_->provenance)));
+                          .arg(sourceText(proposal_->provenance)) +
+                      (s.note.empty() ? QString() : QLatin1Char(' ') + qs(s.note)));
             emit planReady(proposal_->draft, qs(proposal_->mgl), sourceText(proposal_->provenance));
             break;
         case composer::AiFlowStep::Generate:
@@ -163,7 +167,11 @@ bool AiSongFlow::askForPlan() {
         return false;
     }
     if (!planner_) planner_ = std::make_unique<orch::SongSessionPlanner>(*svc);
-    const composer::SongBrief b = brief_ ? brief_() : composer::SongBrief{};
+    composer::SongBrief b = brief_ ? brief_() : composer::SongBrief{};
+    // MG-1982 T017: "Ask for a new plan" is offered for a plan in review also when the song was opened again, where the Brief
+    // tab is empty. Then the new plan is asked for with the brief saved in the song before the plan shown.
+    if (composer::briefIsEmpty(b) && step() == composer::AiFlowStep::Review)
+        if (auto stored = composer::loadBriefDraft(*svc, branch()); stored.ok() && stored.value()) b = *stored.value();
     auto ticket = composer::saveForDispatch(*svc, branch(), b);  // saved before anything is asked
     if (!ticket.ok()) {
         setStep(composer::AiFlowStep::Brief);
@@ -214,8 +222,9 @@ void AiSongFlow::onReply() {
     const ai::StructuredResponse reply = watcher_->result();
     auto step = planner_->receive(*ask_, reply);
     if (!step.ok()) {
-        setStatus(tr("The answer could not be stored, so it is not shown: %1. The request keeps an unknown outcome.").arg(qs(step.error().message)));
         ask_.reset();
+        inFlight_.reset();
+        setStatus(tr("The answer could not be stored, so it is not shown: %1. The request keeps an unknown outcome.").arg(qs(step.error().message)));
         return;
     }
     if (step.value().status == orch::LlmPlanStatus::NeedsRepair) {
@@ -244,7 +253,10 @@ void AiSongFlow::showOutcome(const orch::LlmPlanOutcome& out) {
             // is named here (stored with the proposal). MG-1280: it is used only when the person ticks its choice in the
             // step panel ("Use the plan's ...").
             QString diverged;
-            for (const auto& d : out.divergences) diverged += QLatin1Char(' ') + qs(orch::divergenceText(d));
+            for (const auto& d : out.divergences) diverged += QLatin1Char(' ') + qs(orch::divergenceText(d, out.translation));
+            // MG-1982: a plan without notes, what the plan left out of the brief and what a repair removed.
+            const std::string review = composer::planReviewNote(out.flags, out.translation, out.repair);
+            if (!review.empty()) diverged += QLatin1Char(' ') + qs(review);
             setStatus(tr("Step 3 of 5: a plan from %1 is stored (%2 sections, %3 repair turn(s)). Review it in Plan card and Plan "
                          "editor, then choose Approve plan and generate.")
                           .arg(src)
@@ -361,6 +373,8 @@ bool AiSongFlow::approvePlan() {
     }
     const std::optional<orch::PlanDraft> reviewed = review_ ? review_() : std::nullopt;
     orch::PlanDraft draft = reviewed.value_or(proposal_->draft);
+    draft.brief.layers = proposal_->draft.brief.layers;  // MG-3538: the Plan editor has no field for these two
+    draft.brief.tuning = proposal_->draft.brief.tuning;
     // MG-1280: each conflicting field takes the plan's value when its choice is on and the brief's value otherwise (the
     // per-field choice decides, not a value typed in the Plan editor); the decisions are recorded at adoption.
     const std::vector<orch::PlanDivergence> conflicts = proposal_->divergences;
@@ -452,12 +466,16 @@ void AiSongFlow::composerUpdated() {
     for (const auto& r : composer_->proposalRows()) open += r.approvable ? 1 : 0;
     // MG-614: how many proposals each role staged (0 included), so the person and research see which roles contributed.
     QStringList staged;
-    if (const orch::Coordinator* c = composer_->coordinator())
+    QString notRun;  // MG-3517: the specialists that did not work on this song
+    if (const orch::Coordinator* c = composer_->coordinator()) {
         for (const auto& [role, n] : c->stagedByRole()) staged << QStringLiteral("%1 %2").arg(qs(role)).arg(n);
+        notRun = qs(orch::songSpecialistsText(orch::songSpecialists(c->roleOrder(), c->usage().skippedRoles, c->usage().startedRoles)));
+    }
     setStep(composer::AiFlowStep::Approve);
     setStatus(tr("Step 5 of 5: generation finished; %n change(s) wait for your decision in the Session tab. %1", "", open)
                   .arg(composer_->statusText()) +
-              (staged.isEmpty() ? QString() : tr(" Staged per role: %1.").arg(staged.join(QStringLiteral(", ")))));
+              (staged.isEmpty() ? QString() : tr(" Staged per role: %1.").arg(staged.join(QStringLiteral(", ")))) +
+              (notRun.isEmpty() ? QString() : QLatin1Char(' ') + notRun));
 }
 
 void AiSongFlow::cancel() {
@@ -489,6 +507,31 @@ AiSongFlowPanel::AiSongFlowPanel(AiSongFlow* flow, QWidget* parent) : QWidget(pa
     status_->setTextFormat(Qt::PlainText);
     status_->setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
     lay->addWidget(status_);
+    // MG-3538: how many layers the song gets; the same value as in the Brief tab.
+    layersRow_ = new QWidget(this);
+    auto* layersLay = new QHBoxLayout(layersRow_);
+    layersLay->setContentsMargins(0, 0, 0, 0);
+    auto* layersLabel = new QLabel(tr("&Layers:"), layersRow_);
+    layers_ = new QSpinBox(layersRow_);
+    layers_->setObjectName(QStringLiteral("aiSongLayers"));
+    layers_->setAccessibleName(tr("Number of layers of the AI song, drums included"));
+    layers_->setAccessibleDescription(tr("How many tracks the AI song has, drums included. Not set: the AI decides."));
+    layers_->setRange(orch::kMinSongLayers - 1, orch::kMaxSongLayers);
+    layers_->setSpecialValueText(tr("Not set"));
+    layersLabel->setBuddy(layers_);
+    layersInfo_ = new QLabel(layersRow_);
+    layersInfo_->setObjectName(QStringLiteral("aiSongLayersInfo"));
+    layersInfo_->setAccessibleName(tr("Limits and cost of the plan"));
+    layersInfo_->setWordWrap(true);
+    layersInfo_->setTextFormat(Qt::PlainText);
+    layersLay->addWidget(layersLabel);
+    layersLay->addWidget(layers_);
+    layersLay->addWidget(layersInfo_, 1);
+    lay->addWidget(layersRow_);
+    connect(layers_, &QSpinBox::valueChanged, this, [this](int value) {
+        flow_->chooseLayers(value >= orch::kMinSongLayers ? value : 0);
+        refreshLayers();
+    });
     // MG-1280: the per-field plan value choices (shown at plan review only).
     choices_ = new QWidget(this);
     choices_->setObjectName(QStringLiteral("aiSongPlanValueChoices"));
@@ -502,6 +545,9 @@ AiSongFlowPanel::AiSongFlowPanel(AiSongFlow* flow, QWidget* parent) : QWidget(pa
     offline_ = new QPushButton(tr("Continue offline"), this);
     offline_->setObjectName(QStringLiteral("aiSongOffline"));
     offline_->setAccessibleName(tr("Continue offline with the built-in planner"));
+    newPlan_ = new QPushButton(tr("Ask for a new plan"), this);
+    newPlan_->setObjectName(QStringLiteral("aiSongNewPlan"));
+    newPlan_->setAccessibleName(tr("Ask the AI for a new plan instead of this one"));
     refused_ = new QPushButton(tr("Show refused plan"), this);
     refused_->setObjectName(QStringLiteral("aiSongRefused"));
     refused_->setAccessibleName(tr("Show the refused plan and its reasons to repair it locally"));
@@ -509,6 +555,7 @@ AiSongFlowPanel::AiSongFlowPanel(AiSongFlow* flow, QWidget* parent) : QWidget(pa
     cancel->setObjectName(QStringLiteral("aiSongCancel"));
     cancel->setAccessibleName(tr("Cancel the running step"));
     row->addWidget(primary_);
+    row->addWidget(newPlan_);
     row->addWidget(offline_);
     row->addWidget(refused_);
     row->addWidget(cancel);
@@ -517,6 +564,7 @@ AiSongFlowPanel::AiSongFlowPanel(AiSongFlow* flow, QWidget* parent) : QWidget(pa
     lay->addStretch(1);
     connect(primary_, &QPushButton::clicked, this, [this] { (void)triggerPrimary(); });
     connect(offline_, &QPushButton::clicked, flow_, [this] { (void)flow_->continueOffline(); });
+    connect(newPlan_, &QPushButton::clicked, flow_, [this] { (void)flow_->askForPlan(); });
     connect(refused_, &QPushButton::clicked, this, [this] { (void)openRefusedPlan(); });
     connect(cancel, &QPushButton::clicked, flow_, &AiSongFlow::cancel);
     connect(flow_, &AiSongFlow::stepChanged, this, [this] { refresh(); });
@@ -556,6 +604,16 @@ void AiSongFlowPanel::refreshChoices() {
         choiceBoxes_.push_back(box);
     }
     choices_->setVisible(!conflicts.empty());
+}
+
+void AiSongFlowPanel::refreshLayers() {
+    const int chosen = flow_->layers();
+    const QSignalBlocker quiet(layers_);
+    layers_->setValue(chosen == 0 ? layers_->minimum() : chosen);
+    layersInfo_->setText(flow_->layerLimits());
+    const auto step = flow_->step();
+    layersRow_->setVisible(step == composer::AiFlowStep::Brief || step == composer::AiFlowStep::Plan);
+    layers_->setEnabled(!flow_->isBusy());
 }
 
 void AiSongFlowPanel::showEvent(QShowEvent* e) {
@@ -602,8 +660,13 @@ void AiSongFlowPanel::refresh() {
         case composer::AiFlowStep::Generate: primary_->setText(tr("Show progress")); break;
         case composer::AiFlowStep::Approve: primary_->setText(tr("Show the changes")); break;
     }
+    refreshLayers();
     primary_->setAccessibleName(primary_->text());
     primary_->setEnabled(!flow_->isBusy());
+    // MG-1982: the status line advises a new plan, so the step offers one. Nothing is asked until the button is pressed.
+    const auto& plan = flow_->proposal();
+    newPlan_->setVisible(flow_->step() == composer::AiFlowStep::Review && plan && mgl::countsApart(plan->flags));
+    newPlan_->setEnabled(!flow_->isBusy());
     offline_->setVisible(flow_->fallbackAnnounced());
     refused_->setVisible(flow_->hasRefusedPlan() && flow_->step() == composer::AiFlowStep::Plan);
     // The status line above is the announcement; it counts as shown once this panel is on screen.

@@ -24,8 +24,10 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/region_locks.h"
+#include "midigenesis/core/section_place.h"
 #include "midigenesis/pianoroll/edit.h"
 #include "midigenesis/pianoroll/snap.h"
+#include "midigenesis/theory/low_tuning.h"
 #include "midigenesis/workspace/document_bridge.h"
 
 namespace mg::studio {
@@ -329,6 +331,20 @@ Result<Json> cmdEditApply(Invocation& inv) {
     return out;
 }
 
+// MG-3549: the tuning of the bass and the guitars, which says how low they may play. No note changes.
+Result<Json> cmdEditTuning(Invocation& inv) {
+    const std::string id = inv.params["tuning"].isString() ? inv.params["tuning"].asString() : std::string();
+    if (id.empty()) return Result<Json>::fail("studio.usage.tuning", "name the tuning: --tuning drop_d, drop_c_sharp, drop_c or standard");
+    auto head = writableHead(inv);
+    if (!head.ok()) return Result<Json>(head.error());
+    Composition work = head->envelope.score;
+    if (auto st = theory::setSongTuning(work, id); !st.ok())
+        return Result<Json>::fail("studio.validation.tuning", st.error().message + "; nothing was written");
+    auto out = commitScore(inv, head.value(), std::move(work), std::nullopt, "tuning " + id + " (studio cli)");
+    if (out.ok()) out.value()["tuning"] = id;
+    return out;
+}
+
 // ---------------- locks ----------------
 std::vector<StableId> idList(const std::string& text) {
     std::vector<StableId> out;
@@ -387,13 +403,12 @@ Result<std::string> editLock(Composition& c, const Json& params, bool add) {
     if (kind == "section") {
         const std::string label = str(params, "section");
         if (label.empty()) return R(lockError("--kind section needs --section LABEL"));
-        for (auto& s : c.sections)
-            if (s.label == label) {
-                if (s.locked == add) return R(lockError("section '" + label + "' is already " + (add ? "locked" : "unlocked")));
-                s.locked = add;
-                return "section '" + label + "' (bar " + std::to_string(s.startBar + 1) + ", " + std::to_string(s.bars) + " bars)";
-            }
-        return R(lockError("no section '" + label + "' to " + verb));
+        const auto at = findSection(c.sections, label);  // a name, or "Chorus, bar 17" where two have one name (MG-3561)
+        if (!at.ok()) return R(lockError(at.error().message + " (nothing to " + verb + ")"));
+        Section& s = c.sections[at.value()];
+        if (s.locked == add) return R(lockError("section '" + s.label + "' (bar " + std::to_string(s.startBar + 1) + ") is already " + (add ? "locked" : "unlocked")));
+        s.locked = add;
+        return "section '" + s.label + "' (bar " + std::to_string(s.startBar + 1) + ", " + std::to_string(s.bars) + " bars)";
     }
     if (kind == "note") {
         const auto ids = idList(str(params, "notes"));
@@ -596,6 +611,19 @@ void addEditCommands(Registry& r) {
              "write",
              {{{"studio", "edit", "apply", "--ops", "{outdir}/missing-ops.json", "--input", "{song}", "--dry-run", "--json"}, 3,
                "an op file that cannot be read exits 3 and writes nothing (ops name notes by id from studio snapshot --out song.json)"}},
+             "required"));
+
+    add(r, "edit tuning",
+        "set how low the bass and the guitars of the song may play (--tuning drop_d, drop_c_sharp, drop_c or standard) as one version; no note "
+        "changes (needs --base-revision unless --dry-run)",
+        true, cmdEditTuning,
+        info(std::string(R"js({"type": "object", "additionalProperties": false, "required": ["tuning"], "properties": {)js") + branch +
+                 R"js(, "tuning": {"type": "string", "enum": ["drop_d", "drop_c_sharp", "drop_c", "standard"], "description": "standard removes the tuning"}}})js",
+             std::string(R"js({"type": "object", "required": ["tuning", "revision", "token", "sequence", "content_hash", "score_hash"],
+                "properties": {"tuning": {"type": "string"}, )js") + kCommitProps + "}}",
+             "write",
+             {{{"studio", "edit", "tuning", "--tuning", "drop_c", "--input", "{song}", "--dry-run", "--json"}, 0,
+               "the bass may go down to C1 and the guitars to C2 (dry run on a copy)"}},
              "required"));
 
     add(r, "lock list", "locked tracks, sections, notes, chords and region locks of the head or --revision", false, cmdLockList,

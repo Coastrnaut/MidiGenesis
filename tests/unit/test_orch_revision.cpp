@@ -24,6 +24,7 @@
 #include "midigenesis/orchestration/revision_specialist.h"
 #include "midigenesis/orchestration/role.h"
 #include "midigenesis/orchestration/state.h"
+#include "../../src/orchestration/specialists/revision_checks.h"
 
 using namespace mg;
 namespace mgl = mg::mgl;
@@ -119,6 +120,8 @@ private slots:
     void deterministic();
     void badRequests();
     void proposalThroughState();
+    void rejectsPlantedVariants();
+    void outsideAndDistance();
 };
 
 void TestOrchRevision::roleProfile() {
@@ -343,6 +346,143 @@ void TestOrchRevision::proposalThroughState() {
     mgl::Project copy = before->project;
     QVERIFY(mgl::applyTransaction(copy, res.candidates.front().transaction).ok);
     QCOMPARE(mgl::revisionOf(copy), c.snapshot->contentRevision);
+}
+
+// MG-3076: variants that must be thrown away, planted through the role. The bass engine bass_root_fifth does not use the
+// seed, so every attempt writes the same notes into the window.
+void TestOrchRevision::rejectsPlantedVariants() {
+    constexpr int kAttempts = 8;  // 4 x the default of two variants per finding
+    mgl::Project song = projectFrom(kFixture);
+    const auto crit = criticOf(*makeState(song)->current());
+    const auto found = std::find_if(crit.findings.begin(), crit.findings.end(), [](const orch::CriticFinding& f) { return f.kind == "bar"; });
+    QVERIFY2(found != crit.findings.end(), crit.summary.c_str());
+    const Tick ws = (found->bar - 1) * 384, we = (found->bar - 1 + found->bars) * 384;
+
+    // write the window once, so that the song holds exactly what the engine writes there
+    mgl::Transaction regenerate;
+    regenerate.baseRevision = mgl::revisionOf(song);  // a patch names the version it was prepared against
+    mgl::TxOp op;
+    op.kind = mgl::TxOpKind::RegeneratePhrase;
+    op.track = "BASS";
+    op.from = found->bar;
+    op.to = found->bar + found->bars - 1;
+    op.seed = 1;
+    regenerate.ops.push_back(op);
+    const auto applied = mgl::applyTransaction(song, regenerate);
+    QVERIFY2(applied.ok, describe(applied.diagnostics).c_str());
+
+    // the same finding, now about the bass notes of the window; without metrics no objective is guarded
+    auto plantOn = [&](const orch::Snapshot& s, double deviation) {
+        orch::CriticReport report = crit;
+        report.metrics.clear();
+        report.findings = {*found};
+        auto& f = report.findings.front();
+        f.locked = false;
+        f.deviation = deviation;
+        f.noteIds.clear();
+        for (const auto& n : track(s.project.score, "BASS")->notes)
+            if (n.start >= ws && n.start < we) f.noteIds.push_back(n.id);
+        return report;
+    };
+    auto countReason = [](const orch::RevisionResult& r, const std::string& text) {
+        return static_cast<int>(std::count_if(r.rejected.begin(), r.rejected.end(),
+                                              [&](const orch::RevisionRejection& x) { return x.reason.find(text) != std::string::npos; }));
+    };
+
+    // (1) every variant equals the current notes
+    const auto same = makeState(song);
+    const auto unchanged = orch::proposeRevisions(*same->current(), plantOn(*same->current(), 1000));
+    QVERIFY2(unchanged.candidates.empty() && unchanged.skipped.empty(), why(unchanged).c_str());
+    QCOMPARE(static_cast<int>(unchanged.rejected.size()), kAttempts);
+    QCOMPARE(countReason(unchanged, "the window is (almost) unchanged"), kAttempts);
+    for (int i = 0; i < kAttempts; ++i)  // the first finding is tried with the plan's seed and the seven after it
+        QCOMPARE(unchanged.rejected[static_cast<std::size_t>(i)].candidate, "seed " + std::to_string(1 + static_cast<std::uint64_t>(i)));
+
+    // (2) the bass notes of the window were changed by hand: the first variant differs from them, the others equal it
+    mgl::Project edited = song;
+    for (auto& t : edited.score.tracks)
+        if (t.name == "BASS")
+            for (auto& n : t.notes)
+                if (n.start >= ws && n.start < we) n.pitch += 1;
+    const auto hand = makeState(edited);
+    const auto twice = orch::proposeRevisions(*hand->current(), plantOn(*hand->current(), 1000));
+    QVERIFY2(twice.ok() && twice.candidates.size() == 1 && twice.skipped.empty(), why(twice).c_str());
+    QCOMPARE(static_cast<int>(twice.rejected.size()), kAttempts - 1);
+    QCOMPARE(countReason(twice, "too close to an accepted variant"), kAttempts - 1);
+
+    // (3) the same song, but the problem is already as small as it can be
+    const auto noGain = orch::proposeRevisions(*hand->current(), plantOn(*hand->current(), 0));
+    QVERIFY2(noGain.candidates.empty() && noGain.skipped.empty(), why(noGain).c_str());
+    QCOMPARE(static_cast<int>(noGain.rejected.size()), kAttempts);
+    QCOMPARE(countReason(noGain, "does not reduce the deviation of " + found->metric), kAttempts);
+}
+
+// MG-3076: no engine can write outside the window, so the check for the rest of the song gets planted songs directly; and
+// the distance between two windows at and around the limit of 0.1.
+void TestOrchRevision::outsideAndDistance() {
+    const Composition song = projectFrom(kFixture).score;
+    const Tick ws = 384, we = 768;  // bar 2
+    auto unchanged = [&](const Composition& c) { return orch::detail::outsideUnchanged(song, c, "BASS", ws, we); };
+    auto bass = [](Composition& c) -> std::vector<Note>& {
+        for (auto& t : c.tracks)
+            if (t.name == "BASS") return t.notes;
+        qFatal("the fixture has no BASS track");
+        return c.tracks.front().notes;
+    };
+    auto noteIn = [](std::vector<Note>& notes, Tick from, Tick to) -> Note& {
+        const auto it = std::find_if(notes.begin(), notes.end(), [&](const Note& n) { return n.start >= from && n.start < to; });
+        if (it == notes.end()) qFatal("the fixture has no note in the asked bars");
+        return *it;
+    };
+
+    QVERIFY(unchanged(song));
+    Composition inside = song;
+    noteIn(bass(inside), ws, we).pitch += 1;
+    QVERIFY(unchanged(inside));
+
+    Composition before = song;  // a note that starts before the window, even when it sounds into it
+    noteIn(bass(before), 0, ws).duration = we;
+    QVERIFY(!unchanged(before));
+    Composition after = song;  // the window ends before its last tick
+    noteIn(bass(after), we, we + 384).pitch += 1;
+    QVERIFY(!unchanged(after));
+    Composition otherTrack = song;
+    for (auto& t : otherTrack.tracks)
+        if (t.name == "LEAD") noteIn(t.notes, ws, we).velocity = noteIn(t.notes, ws, we).velocity == 1 ? 2 : 1;
+    QVERIFY(!unchanged(otherTrack));
+    Composition articulation = song;
+    noteIn(bass(articulation), 0, ws).articulation = Articulation::Marcato;
+    QVERIFY(!unchanged(articulation));
+    Composition oneTrackLess = song;
+    oneTrackLess.tracks.pop_back();
+    QVERIFY(!unchanged(oneTrackLess));
+    Composition oneTrackMore = song;
+    oneTrackMore.tracks.push_back(oneTrackMore.tracks.back());
+    QVERIFY(!unchanged(oneTrackMore));
+
+    auto line = [](int count) {
+        std::vector<Note> notes;
+        for (int i = 0; i < count; ++i) {
+            Note n;
+            n.start = i * 48;
+            n.duration = 48;
+            n.pitch = 48 + i;
+            notes.push_back(n);
+        }
+        return notes;
+    };
+    QCOMPARE(orch::detail::jaccardDistance({}, {}), 0.0);
+    QCOMPARE(orch::detail::jaccardDistance(line(10), line(10)), 0.0);
+    QCOMPARE(orch::detail::jaccardDistance(line(10), {}), 1.0);
+    auto shorter = line(10);  // length and loudness do not count
+    shorter.front().duration = 12;
+    shorter.front().velocity = 1;
+    QCOMPARE(orch::detail::jaccardDistance(line(10), shorter), 0.0);
+    const auto tooClose = [](const std::vector<Note>& a, const std::vector<Note>& b) { return orch::detail::tooClose(a, b, orch::kMinRevisionDistance); };
+    QVERIFY(!tooClose(line(8), line(9)));   // 1/9
+    QVERIFY(!tooClose(line(9), line(10)));  // 1/10, the limit itself, although the computed value is a hair less than 0.1
+    QVERIFY(tooClose(line(10), line(11)));  // 1/11
+    QVERIFY(tooClose(line(19), line(20)));  // 1/20
 }
 
 MG_QTEST_GUILESS_MAIN(test_orch_revision, TestOrchRevision)

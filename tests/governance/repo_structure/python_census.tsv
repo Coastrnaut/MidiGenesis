@@ -15,39 +15,20 @@ path	class	successor	reason
 docs/lab/cookbook/listening_pairs.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
 docs/lab/cookbook/score.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
 docs/lab/cookbook/sweep.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/eng-support/tools/check_opportunities.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/eng-support/tools/rp166_gate_profile.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/eng-support/tools/rp167_check.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/eng-support/tools/rp167_mine.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/eng-support/tools/rp169_probe.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/eng-support/tools/rp169_report.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/eng-support/tools/rp170_golden_churn.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/eng-support/tools/rp172_hygiene_probe.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/eng-support/tools/rp172_report.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/eng-support/tools/rp172_run.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/eng-support/tools/rp172_trace.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/eng-support/tools/rp173_trace.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/eng-support/tools/rp174_layout.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/eng-support/tools/rp174_replay.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/eng-support/tools/rp174_validate.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
 docs/lab/ep-pilot/build.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
 docs/lab/keep_songs.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
 docs/lab/mg621-sentence/reference_recurrence.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
 docs/lab/mg621-sentence/sentence_lab.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
 docs/lab/p1/extract.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/paper/archive/review-wave1/decisions.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
 docs/lab/paper/exp/briefs.py	historical	-	Paper v1 experiment (X1-X8 and post hoc); not active (MG-1082 evidence/paper-v1-comparison.md); retirement is research's decision
 docs/lab/paper/exp/common.py	historical	-	Paper v1 experiment (X1-X8 and post hoc); not active (MG-1082 evidence/paper-v1-comparison.md); retirement is research's decision
 docs/lab/paper/exp/posthoc_genre.py	historical	-	Paper v1 experiment (X1-X8 and post hoc); not active (MG-1082 evidence/paper-v1-comparison.md); retirement is research's decision
-docs/lab/paper/exp/posthoc_x3_levels.py	historical	-	Paper v1 experiment (X1-X8 and post hoc); not active (MG-1082 evidence/paper-v1-comparison.md); retirement is research's decision
 docs/lab/paper/exp/posthoc_x5_losses.py	historical	-	Paper v1 experiment (X1-X8 and post hoc); not active (MG-1082 evidence/paper-v1-comparison.md); retirement is research's decision
 docs/lab/paper/exp/posthoc_x7_null.py	historical	-	Paper v1 experiment (X1-X8 and post hoc); not active (MG-1082 evidence/paper-v1-comparison.md); retirement is research's decision
 docs/lab/paper/exp/stats.py	historical	-	Paper v1 experiment (X1-X8 and post hoc); not active (MG-1082 evidence/paper-v1-comparison.md); retirement is research's decision
 docs/lab/paper/exp/x12_analyze.py	historical	-	Paper v1 experiment (X1-X8 and post hoc); not active (MG-1082 evidence/paper-v1-comparison.md); retirement is research's decision
 docs/lab/paper/exp/x12_run.py	historical	-	Paper v1 experiment (X1-X8 and post hoc); not active (MG-1082 evidence/paper-v1-comparison.md); retirement is research's decision
-docs/lab/paper/exp/x3_run.py	historical	-	Paper v1 experiment (X1-X8 and post hoc); not active (MG-1082 evidence/paper-v1-comparison.md); retirement is research's decision
 docs/lab/paper/exp/x4_run.py	historical	-	Paper v1 experiment (X1-X8 and post hoc); not active (MG-1082 evidence/paper-v1-comparison.md); retirement is research's decision
-docs/lab/paper/exp/x567_run.py	historical	-	Paper v1 experiment (X1-X8 and post hoc); not active (MG-1082 evidence/paper-v1-comparison.md); retirement is research's decision
 docs/lab/paper/exp/x8_analyze.py	historical	-	Paper v1 experiment (X1-X8 and post hoc); not active (MG-1082 evidence/paper-v1-comparison.md); retirement is research's decision
 docs/lab/paper/exp/x8_run.py	historical	-	Paper v1 experiment (X1-X8 and post hoc); not active (MG-1082 evidence/paper-v1-comparison.md); retirement is research's decision
 docs/lab/paper/tools/build_sources.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
@@ -56,71 +37,15 @@ docs/lab/paper/tools/downloads.py	historical	-	research-owned one-off study or l
 docs/lab/paper/tools/integrate.py	historical	MG-1017	research tool; its counting rule is read as data by evidence.r8_sources_equivalence (mg_evidence sources check), never executed by a build or test
 docs/lab/paper/tools/oa.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
 docs/lab/paper/tools/reread_audit.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/paper/tools/test_integrate_redteam.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
 docs/lab/params/refine.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
 docs/lab/params/sweep.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
 docs/lab/params/tables.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/research-review-audit/agents-1210b/b103/dstar_r12.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
 docs/lab/research-review-audit/agents-1210b/b104-make-tsv.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/research-review-audit/agents-1210b/b113/st_check.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/research-review-audit/agents-1210b/b126/st_check63.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/research-review-audit/agents-1210b/b27/make_fixtures.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/research-review-audit/agents-1210b/b27/t2_analysis.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/research-review-audit/agents-1210b/b27/test_t2_analysis.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/research-review-audit/agents-1210b/b31/newcombe.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/research-review-audit/agents-1210b/b31/paired_analysis.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/research-review-audit/agents-1210b/b31/test_newcombe.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/research-review-audit/agents-1210b/b31/test_paired_analysis.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/research-review-audit/agents-1210b/b39/make_fixtures.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/research-review-audit/agents-1210b/b39/o_analysis.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/research-review-audit/agents-1210b/b39/test_o_analysis.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/research-review-audit/agents-1210b/b41/t2_runlog.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/research-review-audit/agents-1210b/b41/test_t2_runlog.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/research-review-audit/agents-1210b/b45/make_fixtures.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/research-review-audit/agents-1210b/b45/rr_samples.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/research-review-audit/agents-1210b/b45/test_rr_samples.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/research-review-audit/agents-1210b/b52/sweep.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/research-review-audit/agents-1210b/b56/make_fixtures.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/research-review-audit/agents-1210b/b56/test_offline.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/research-review-audit/agents-1210b/b56/verify_index_hashes.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
 docs/lab/research-review-audit/agents-1210b/b64/draw_codes.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/research-review-audit/agents-1210b/b64/test_draw_codes.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/research-review-audit/agents-1210b/b85r6/stats_r6.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/research-review-audit/agents-1210b/b95/check_o.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/research-review-audit/agents-1210b/b95/check_rr.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/research-review-audit/agents-1210b/b95/check_t1b.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/research-review-audit/agents-1210b/b95/make_fixtures.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/research-review-audit/agents-1210b/b95/run_tests.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/research-review-audit/agents-1210b/b98/stats_r8.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/research-review-audit/rp-201/st_dstar_exact.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
 docs/lab/research-review-audit/trackA-scripts/ta_files.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
 docs/lab/research-review-audit/trackA-scripts/ta_json.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
 docs/lab/research-review-audit/trackA-scripts/ta_paid.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/round6/tools/blocks/__init__.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/round6/tools/blocks/a0_studio_cli.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/round6/tools/blocks/a10_recorded_llm.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/round6/tools/blocks/a11_claims_alignment.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/round6/tools/blocks/a12_end_user_fixes.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/round6/tools/blocks/a13_cpp_tooling.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/round6/tools/blocks/a1_evidence_pipeline.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/round6/tools/blocks/a2_autonomous_production.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/round6/tools/blocks/a3_replay_toolsafety.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/round6/tools/blocks/a4_redteam_stats.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/round6/tools/blocks/a5_metamorphic_validity.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/round6/tools/blocks/a6_cost_critique.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/round6/tools/blocks/a8_mgl_theory.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/round6/tools/blocks/a9_agent_session_harness.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/round6/tools/build_proposal.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/round6/tools/power_recheck.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/round6/tools/r6_experiments.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/round6/tools/r6_features.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/round6/tools/r6_themes.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/round6/tools/validate_round6.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/songs/build.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
 docs/lab/songs/fit.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/songs2/build.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/songs2/collide.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
-docs/lab/songs2/melody.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
 scripts/experiments/citations.py	exception	citations	citations (owner Q5, CLAUDE.md); native sources check MG-1017 beside it
 scripts/experiments/corpus.py	pending	MG-1084	experiment pipeline module still imported or run (see mg965_reconciliation.tsv); retired after MG-1083 converts its test consumers
 scripts/experiments/e01/analysis.py	pending	MG-1085	per-entry analysis script; entry retirement or kit-op migration (R8F31-C)

@@ -1,6 +1,7 @@
 // Platform seam, Windows implementation (MG-986). Compiled only when WIN32 (src/CMakeLists.txt). Each function keeps
 // the behaviour of the inline Windows code it replaces (campaign.cpp, tools/ledger/process.cpp, mg_job_run).
 #include "midigenesis/core/platform.h"
+#include "midigenesis/core/checked_replace.h"
 
 #include <atomic>
 #include <chrono>
@@ -328,6 +329,7 @@ bool NamedProcessLock::acquire(bool wait) {
     // (its holder died) counts as acquired.
     if (impl_->mutex) return true;
     HANDLE h = ::CreateMutexW(nullptr, FALSE, widen("Local\\" + name_).c_str());
+    createFailed_ = h == nullptr;
     if (!h) return false;
     const DWORD w = ::WaitForSingleObject(h, wait ? INFINITE : 0);
     if (w == WAIT_OBJECT_0 || w == WAIT_ABANDONED) {
@@ -455,15 +457,55 @@ int flushFileDurably(const std::filesystem::path& path, std::string& sys) {
     return 0;
 }
 
+int flushNaming(const std::filesystem::path& target, std::string& sys) { return flushFileDurably(target, sys) == 0 ? 0 : 2; }
+
 int replaceDurably(const std::filesystem::path& tmp, const std::filesystem::path& target, std::string& sys) {
-    if (!MoveFileExW(tmp.c_str(), target.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) {
-        sys = std::system_category().message(static_cast<int>(GetLastError()));
-        return 1;
+    // A transient open handle can block replacement during successive saves.
+    // Retry the same atomic operation only. Never unlink the destination first.
+    for (DWORD delay = 1;; delay *= 2) {
+        if (MoveFileExW(tmp.c_str(), target.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) return 0;
+        const DWORD error = GetLastError();
+        if (delay > 16 || (error != ERROR_ACCESS_DENIED && error != ERROR_SHARING_VIOLATION)) {
+            sys = std::system_category().message(static_cast<int>(error));
+            return 1;
+        }
+        Sleep(delay);
     }
-    return 0;
+}
+
+int renameExclusive(const std::filesystem::path& tmp, const std::filesystem::path& target, std::string& sys) {
+    if (MoveFileExW(tmp.c_str(), target.c_str(), MOVEFILE_WRITE_THROUGH)) return 0;  // without REPLACE_EXISTING
+    const DWORD e = GetLastError();
+    if (e == ERROR_ALREADY_EXISTS || e == ERROR_FILE_EXISTS) return 1;
+    sys = std::system_category().message(static_cast<int>(e));
+    return e == ERROR_NOT_SUPPORTED || e == ERROR_INVALID_FUNCTION ? 2 : 3;
 }
 
 }  // namespace detail
+
+Status checkedReplace(const std::filesystem::path& tmp, const std::filesystem::path& target,
+                      const std::function<void()>& check) {
+    std::string sys;
+    if (detail::flushFileDurably(tmp, sys) != 0) return Status::fail("io.flush", sys);
+    // Keep an in-place writer out while we read and hash the old bytes. Windows
+    // needs the destination closed for replacement, even with delete sharing.
+    {
+        struct Target {
+            HANDLE handle;
+            ~Target() { if (handle != INVALID_HANDLE_VALUE) CloseHandle(handle); }
+        };
+        const Target held{CreateFileW(target.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_DELETE,
+                                      nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr)};
+        if (held.handle == INVALID_HANDLE_VALUE) {
+            const DWORD error = GetLastError();
+            if (error != ERROR_FILE_NOT_FOUND)
+                return Status::fail("io.rename", std::system_category().message(static_cast<int>(error)));
+        }
+        if (check) check();
+    }
+    if (detail::replaceDurably(tmp, target, sys) != 0) return Status::fail("io.rename", sys);
+    return okStatus();
+}
 
 // ---- bounded child run (MG-1027) -----------------------------------------------------------------------------------
 namespace {

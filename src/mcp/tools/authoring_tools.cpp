@@ -10,11 +10,13 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/mgl/song_flags.h"
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mcp/workspace.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/diagnostic.h"
 #include "midigenesis/mgl/parser.h"
+#include "midigenesis/orchestration/lock_check.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/orchestration/workbench.h"
 #include "midigenesis/workspace/commands.h"
@@ -74,6 +76,30 @@ std::int64_t noteCount(const Composition& c) {
     return n;
 }
 
+// MG-1982: what the compiled song is like, for the assistant that wrote the plan: flags (a song without notes is stored, but
+// it is not a success) and what was done to each theme every time it is played.
+constexpr std::size_t kMaxOccurrences = 200;
+
+void addSongReports(Json& r, const Composition& song, const std::vector<mgl::MotifOccurrence>& occurrences) {
+    if (const auto flags = mgl::songFlags(song); !flags.empty()) r["flags"] = mgl::songFlagsJson(flags);
+    if (occurrences.empty()) return;
+    Json list = Json::array();
+    for (std::size_t i = 0; i < occurrences.size() && i < kMaxOccurrences; ++i) {
+        const auto& m = occurrences[i];
+        Json o = Json::object();
+        o["motif"] = Json(m.motif);
+        o["track"] = Json(m.track);
+        o["section"] = Json(m.section);
+        o["bar"] = Json(m.bar);
+        o["statement"] = Json(m.statement);
+        o["operation"] = Json(m.operation);
+        o["notes"] = Json(static_cast<std::int64_t>(m.notes));
+        list.push(o);
+    }
+    r["motif_occurrences"] = list;
+    r["motif_occurrences_total"] = Json(static_cast<std::int64_t>(occurrences.size()));
+}
+
 ToolOutcome compileSession(const Json& a, ToolContext& ctx, const std::string& source, std::uint64_t seed) {
     if (!ctx.workspace) return fail("mcp.workspace.unavailable", "workspace sessions are not available in this server");
     const std::string sid = a["session_id"].asString();
@@ -96,8 +122,8 @@ ToolOutcome compileSession(const Json& a, ToolContext& ctx, const std::string& s
     auto compiled = mgl::compile(*parsed.document, co);
     if (!compiled.ok()) return compileRefusal(compiled.diagnostics);
     if (base) {  // independent lock audit (fail closed)
-        if (auto v = orch::lockViolations(*base, *compiled.composition); !v.empty())
-            return fail("mcp.compile.locked", "the plan would change locked material (" + clip(v.front(), 128) + "); nothing was stored");
+        if (const auto st = orch::checkLocksBeforeSaving(*base, *compiled.composition, orch::ControllerSource::PlanOnly); !st.ok())  // MG-3558
+            return fail("mcp.compile.locked", clip(st.error().message));
     }
     bool sessionProject = false;
     if (pid.empty()) {
@@ -106,6 +132,8 @@ ToolOutcome compileSession(const Json& a, ToolContext& ctx, const std::string& s
         pid = pe.value()->id;
         sessionProject = true;
     }
+    Json reports = Json::object();
+    addSongReports(reports, *compiled.composition, compiled.motifOccurrences);
     mgl::Project result{std::move(*parsed.document), std::move(*compiled.composition)};
     const std::int64_t tracks = static_cast<std::int64_t>(result.score.tracks.size());
     const std::int64_t sections = static_cast<std::int64_t>(result.score.sections.size());
@@ -129,7 +157,9 @@ ToolOutcome compileSession(const Json& a, ToolContext& ctx, const std::string& s
     r["sections"] = Json(sections);
     r["notes"] = Json(notes);
     r["warnings"] = Json(warnings(compiled.diagnostics));
+    addHeard(r, compiled.diagnostics);
     r["project_changed"] = Json(false);
+    for (const auto& [key, value] : reports.asObject()) r[key] = value;
     return ok(std::move(r));
 }
 
@@ -165,6 +195,8 @@ ToolOutcome compileSong(const Json& a, ToolContext& ctx, const std::string& sour
     r["base_revision"] = Json(base);
     r["approval"] = Json("pending");
     r["warnings"] = Json(warnings(loaded.diagnostics));
+    addHeard(r, loaded.diagnostics);
+    addSongReports(r, *loaded.composition, {});
     r["note"] = Json("stored as a candidate on a draft branch; only the person can approve it in the studio; song.export returns it once approved");
     return ok(std::move(r));
 }
@@ -200,13 +232,19 @@ void registerAuthoringTools(ToolRegistry& r) {
         "sections":{"type":"integer","minimum":0},"notes":{"type":"integer","minimum":0},"warnings":{"type":"integer","minimum":0},
         "project_changed":{"type":"boolean","enum":[false]},
         "candidate_revision":{"type":"string"},"candidate_hash":{"type":"string"},"candidate_branch":{"type":"string"},
-        "origin_branch":{"type":"string"},"approval":{"type":"string","enum":["pending"]},"note":{"type":"string"}}})");
+        "origin_branch":{"type":"string"},"approval":{"type":"string","enum":["pending"]},"note":{"type":"string"},
+        "motif_occurrences":{"type":"array","maxItems":200,"description":"session target: each time a theme or phrase is played, with what was done to it","items":{"type":"object",
+            "required":["motif","track","section","bar","statement","operation","notes"],"properties":{"motif":{"type":"string"},"track":{"type":"string"},
+            "section":{"type":"string"},"bar":{"type":"integer","minimum":1},"statement":{"type":"integer","minimum":1},"operation":{"type":"string"},"notes":{"type":"integer","minimum":1}}}},
+        "motif_occurrences_total":{"type":"integer","minimum":1}}})");
+    out["properties"]["flags"] = parse(mgl::songFlagsSchema());
+    out["properties"]["heard"] = heardSchema();
     addTool(r, "mgl.compile_candidate", "Compile MGL text into a candidate",
             "Compiles MGL text with the existing compiler into a candidate. Session target (session_id, optional project_id): a "
             "temporary session candidate; an opened project's locked tracks, notes, chords and sections must stay unchanged; "
             "without project_id a session-only project is created. Song target (base_revision from song.read, song-workspace "
             "servers only): the assistant's candidate on a new draft branch for the person's approval in the studio; stale "
-            "tokens, locked material and lock changes are refused. Refusals store nothing. Takes no path and writes no file; "
+            "tokens, locked material and lock changes are refused. A song without notes is stored with a flag and is not a success. Refusals store nothing. Takes no path and writes no file; "
             "the project, its file and the song's main branch never change.",
             std::move(in), std::move(out), {"candidate.write", "score.read"}, SideEffect::CandidateWrite, compileCandidate);
 }

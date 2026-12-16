@@ -1,7 +1,8 @@
-// MG-688 (R6-065): role task and proposal commands. Qt-free checks; the in-process mock provider only (labelled mock,
+// MG-688: role task and proposal commands. Qt-free checks; the in-process mock provider only (labelled mock,
 // never a real model), 0 outbound connections, 0 USD.
 //   r6_studio_roles_check role_run        <scratch dir>                       core.r6_studio_role_run
 //   r6_studio_roles_check proposal_accept <scratch dir>                       core.r6_studio_proposal_accept
+//   r6_studio_roles_check merge_stale     <scratch dir>                       backlog.cap_0534.ac02_stale_proposal_merged_when_asked
 //   r6_studio_roles_check cli <midigenesis_ws> <work dir> <transcript file>   cli.r6_studio_roles
 // The in-process modes serve one in-memory workspace per --project name (a persistent-like store across commands).
 // Prints "r6_studio_roles_check: OK <mode>" on success.
@@ -10,6 +11,7 @@
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <functional>
 #include <map>
 #include <memory>
 #include <optional>
@@ -200,10 +202,10 @@ struct Song {
         if (!svc.commit(req, ws::Actor::user()).ok()) std::printf("FAIL lock commit\n");
     }
     // Stages one proposal through `role run` (bass_specialist) that raises note `i` by one semitone; returns its id.
-    std::string stage(const fs::path& dir, std::size_t i, const std::string& name) {
+    std::string stage(const fs::path& dir, std::size_t i, const std::string& name, int up = 1) {
         const auto h = head();
         mg::Composition c = h.envelope.score;
-        c.tracks[0].notes[i].pitch += 1;
+        c.tracks[0].notes[i].pitch += up;
         const auto script = mockScript(dir / (name + ".mock.json"), {toolReply({proposeCall("call_1", h.token.str(), c)}), endReply("staged")});
         const RunOut r = runStudio({"studio", "role", "run", "bass_specialist", "--task", "raise note " + std::to_string(i), "--provider",
                                     "mock:" + script.generic_string(), "--project", "p"},
@@ -443,6 +445,139 @@ int modeProposalAccept(const fs::path& dir) {
     return 0;
 }
 
+// ---------------- mode merge_stale (MG-2169) ----------------
+int modeMergeStale(const fs::path& dir) {
+    Song song;
+    const auto edit = [&](const std::function<void(mg::Composition&)>& change) {  // a person's edit on main
+        auto svc = song.service();
+        auto snap = svc.snapshot("main").value();
+        mg::Composition c = snap.envelope.score;
+        change(c);
+        ws::ChangeRequest req{"main", snap.token.str(), ws::envelopeFromScore(c).value(), ws::ChangeKind::ManualEdit, "edit", "song", {}};
+        EXPECT(svc.commit(req, ws::Actor::user()).ok(), "the person's edit is stored");
+    };
+    const auto versions = [&] { return song.service().history("main", 1000).value().size(); };
+    const auto pitch = [&](std::size_t i) { return song.head().envelope.score.tracks[0].notes[i].pitch; };
+    const auto accept = [&](const std::string& id, const std::string& base, std::vector<std::string> more) {
+        std::vector<std::string> args{"studio", "proposals", "accept", id, "--base", base, "--project", "p"};
+        args.insert(args.end(), more.begin(), more.end());
+        return runStudio(args, song.host);
+    };
+    const auto refusals = [&](const std::string& code) {  // recorded refusal events with this code
+        auto rd = song.store->read();
+        int n = 0;
+        for (const auto& e : rd.value()->events(1000).value())
+            if (e.kind == "studio.proposal.refused" && Json::parse(e.payload).value()["refusal"].asString() == code) ++n;
+        return n;
+    };
+    // `id` was reviewed on `base`; main moved. Refused with `code`, nothing stored but the refusal, still open.
+    const auto refused = [&](const std::string& id, const std::string& base, const std::string& code, const std::string& names) {
+        const auto before = song.head().revision.id;
+        const int recorded = refusals(code);
+        const RunOut r = accept(id, base, {"--merge-stale"});
+        EXPECT(r.code == 7 && r.errCode() == code, code + " expected: " + describe(r));
+        EXPECT(r.env["error"]["message"].asString().find(names) != std::string::npos, "names " + names + ": " + r.env["error"]["message"].asString());
+        EXPECT(song.head().revision.id == before && song.stateOf(id) == "staged", code + ": song unchanged, proposal still open");
+        EXPECT(refusals(code) == recorded + 1, code + " is recorded once");
+    };
+
+    // Nothing changed since the proposal was made: as without the option.
+    const std::string same = song.stage(dir, 0, "same");
+    RunOut r = accept(same, song.head().revision.id.str(), {"--merge-stale"});
+    EXPECT(r.code == 0 && r.result()["applied"].asBool() && r.result()["stale_check"]["status"].asString() == "not_needed",
+           "unmoved song " + describe(r));
+    EXPECT(pitch(0) == 41, "the proposal is in the song");
+
+    // Disjoint: refused by default, shown by a dry run, merged when asked.
+    const std::string first = song.stage(dir, 0, "first");
+    const std::string second = song.stage(dir, 3, "second");
+    const std::string reviewed = song.head().revision.id.str();
+    edit([](mg::Composition& c) { c.tracks[0].notes[2].pitch += 5; });
+    const auto newer = song.head();
+    const std::size_t count = versions();
+    r = accept(first, reviewed, {});
+    EXPECT(r.code == 7 && r.errCode() == "ws.service.stale" && !r.result()["stale_check"].isObject(), "stale by default " + describe(r));
+    const int staleRefusals = refusals("ws.service.stale");
+    r = accept(first, "rev_00000000-0000-0000-0000-000000000000", {"--merge-stale", "--dry-run"});
+    EXPECT(r.code == 7 && r.errCode() == "ws.service.stale", "an unknown version is stale with the option too " + describe(r));
+    EXPECT(refusals("ws.service.stale") == staleRefusals, "a dry run records no refusal");
+    r = accept(first, reviewed, {"--merge-stale", "--dry-run"});
+    EXPECT(r.code == 0 && !r.result()["applied"].asBool() && r.result()["stale_check"]["status"].asString() == "passed", "dry run " + describe(r));
+    EXPECT(versions() == count && song.stateOf(first) == "staged", "a dry run stores nothing");
+    r = accept(first, reviewed, {"--merge-stale"});
+    EXPECT(r.code == 0 && r.result()["applied"].asBool() && r.result()["stale_check"]["status"].asString() == "passed", "merged when asked " + describe(r));
+    EXPECT(r.result()["stale_check"]["proposal_base"].asString() == reviewed &&
+               r.result()["stale_check"]["head"].asString() == newer.revision.id.str(),
+           "the answer names both versions " + describe(r));
+    EXPECT(versions() == count + 1 && song.head().revision.parents.front() == newer.revision.id, "one new version after the newer one");
+    EXPECT(pitch(0) == 42 && pitch(1) == 41 && pitch(2) == 47 && pitch(3) == 43, "both changes are in the song, nothing else");
+    EXPECT(song.head().revision.reason.find("merged onto a newer version") != std::string::npos, "the history says so: " + song.head().revision.reason);
+    EXPECT(song.stateOf(first) == "accepted", "the proposal is accepted");
+    // The merge is one undo step: undo gives exactly the newer version, redo exactly the merged one.
+    const auto merged = song.head();
+    const auto step = [&](ws::ChangeKind kind) {
+        auto svc = song.service();
+        const auto state = svc.undoState("main").value();
+        const auto target = kind == ws::ChangeKind::Undo ? state.undoTarget : state.redoTarget;
+        EXPECT(target.has_value(), "there is a step to undo or redo");
+        if (target)
+            EXPECT(svc.restore("main", svc.snapshot("main").value().token.str(), target->str(), kind, "step", ws::Actor::user()).ok(), "the step is stored");
+        return mg::toJson(song.head().envelope.score).dump();
+    };
+    EXPECT(step(ws::ChangeKind::Undo) == mg::toJson(newer.envelope.score).dump(), "undo gives the newer version, the person's edit included");
+    EXPECT(step(ws::ChangeKind::Redo) == mg::toJson(merged.envelope.score).dump(), "redo gives the merged song");
+    r = accept(first, reviewed, {"--merge-stale"});
+    EXPECT(r.code == 7 && r.errCode() == "studio.proposals.not_staged", "never accepted twice " + describe(r));
+
+    // Overlaps: the same note, then its lock.
+    edit([](mg::Composition& c) { c.tracks[0].notes[3].pitch += 7; });
+    refused(second, reviewed, "ws.merge.conflicts", "a note of track 'Bass' in bar 1");
+    // The proposal's own version exists, but it is no version of main.
+    refused(second, second, "ws.service.stale", "is not a version of main");
+    const std::string third = song.stage(dir, 1, "third");
+    const std::string beforeLock = song.head().revision.id.str();
+    song.lockNote(1);
+    refused(third, beforeLock, "ws.merge.locked", "lock on a note of track 'Bass' in bar 1");
+
+    // The chords under the proposal changed.
+    const std::string fourth = song.stage(dir, 0, "fourth");
+    const std::string beforeChord = song.head().revision.id.str();
+    edit([](mg::Composition& c) {
+        mg::ChordEvent e;
+        e.start = 0;
+        e.duration = c.timeMap.ticksPerBar(0);
+        e.symbol = "E";
+        e.root = 4;
+        e.pitchClasses = {4, 8, 11};
+        c.chords.push_back(e);
+    });
+    refused(fourth, beforeChord, "ws.proposal.context_stale", "chords bars 1");
+    // A person who reviewed the newest version accepts it as before this feature.
+    r = accept(fourth, song.head().revision.id.str(), {});
+    EXPECT(r.code == 0 && r.result()["applied"].asBool() && !r.result()["stale_check"].isObject(), "accept against the newest version " + describe(r));
+
+    // A newer track lies just above the bass; only together with the raised note do the two cross.
+    const std::string fifth = song.stage(dir, 2, "fifth", 12);
+    const std::string beforeTrack = song.head().revision.id.str();
+    edit([](mg::Composition& c) {
+        mg::Track low = c.tracks[0];
+        low.id = c.allocateId();
+        low.name = "Low";
+        low.role = mg::TrackRole::Other;
+        low.channel = 5;
+        for (auto& n : low.notes) {
+            n.id = c.allocateId();
+            n.locked = false;
+            n.pitch += 4;
+        }
+        c.tracks.push_back(low);
+    });
+    refused(fifth, beforeTrack, "ws.proposal.semantic", "Low");
+    if (g_failures) return 1;
+    std::printf("r6_studio_roles_check: OK merge_stale\n");
+    return 0;
+}
+
 // ---------------- mode cli (midigenesis_ws) ----------------
 std::string quoteArg(const std::string& s) {
     std::string o = "\"";
@@ -551,11 +686,11 @@ MG_TEST_MAIN_ARGS(r6_studio_roles_check, int argc, char** argv) {
     const std::string mode = argc > 1 ? argv[1] : "";
     std::error_code ec;
     try {
-        if ((mode == "role_run" || mode == "proposal_accept") && argc == 3) {
+        if ((mode == "role_run" || mode == "proposal_accept" || mode == "merge_stale") && argc == 3) {
             const fs::path dir = fs::path(argv[2]) / mode;
             fs::remove_all(dir, ec);
             fs::create_directories(dir, ec);
-            return mode == "role_run" ? modeRoleRun(dir) : modeProposalAccept(dir);
+            return mode == "role_run" ? modeRoleRun(dir) : mode == "merge_stale" ? modeMergeStale(dir) : modeProposalAccept(dir);
         }
         if (mode == "cli" && argc == 5) {
             const fs::path work = argv[3];
@@ -567,6 +702,6 @@ MG_TEST_MAIN_ARGS(r6_studio_roles_check, int argc, char** argv) {
         std::printf("FAIL exception: %s\n", e.what());
         return 1;
     }
-    std::printf("usage: r6_studio_roles_check role_run|proposal_accept <scratch> | cli <midigenesis_ws> <work> <transcript>\n");
+    std::printf("usage: r6_studio_roles_check role_run|proposal_accept|merge_stale <scratch> | cli <midigenesis_ws> <work> <transcript>\n");
     return 2;
 }

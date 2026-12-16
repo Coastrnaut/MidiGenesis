@@ -45,7 +45,7 @@
             ]
           },
           "propertyNames": {
-            "pattern": "^[A-Z]+$",
+            "pattern": "^[A-Z][A-Z_]*$",
             "type": "string"
           },
           "type": "object"
@@ -170,7 +170,7 @@
       "type": "array"
     },
     "revision": {
-      "const": 1,
+      "const": 4,
       "type": "integer"
     },
     "semantics": {

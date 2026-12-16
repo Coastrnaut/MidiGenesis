@@ -17,7 +17,7 @@ MG-653 (pass; warns instead of truncating).
 
 Autonomous run (lead standing rule): each question resolved with the recommended default.
 
-- Q: Should the existing whole-number `density` change meaning instead of adding a parameter? → A: No. Historical plans and fixtures use fractional `density` (played rounded down) and their hashes are pinned; MG-621/MG-653 tests require the rounding warning. A new opt-in `density_level` (0..1, default 0 = off) carries the level; rejected alternative recorded here.
+- Q: Should the existing whole-number `density` change meaning instead of adding a parameter? → A: No. Historical plans and fixtures use fractional `density` (played rounded down) and their hashes are pinned; MG-621/MG-653 tests require the rounding warning. A new opt-in `density_level` (0..1; off when left out, which is stored as -1) carries the level; rejected alternative recorded here.
 - Q: How is a fractional notes-per-beat value realised? → A: n = 1 + 3 x level; per phrase, beat j (counted from the phrase start) gets floor(n) + 1 grid steps when floor((j + 1) x f) > floor(j x f) with f = n - floor(n), else floor(n) steps (an even Bresenham spread); a whole n uses the existing grid unchanged.
 - Q: What is the "dev song" of the acceptance test? → A: `midigenesis preview <strategy> --param density_level=L --seed 1 --bars 8` (the X3 preview context), note count read from the command's own `notes=` report; plus one MGL plan compiled at 0.4 and 0.6 for `contour_arch`.
 - Q: Does the discovery lab or song planner set `density_level`? → A: No; opt-in, never sampled, never set by section energy (only the existing `density` mapping), so planner outputs are unchanged.
@@ -69,10 +69,11 @@ Every plan, preset, fixture and census that does not set the new level plays exa
 
 ### Edge Cases
 
-- `density_level` 0 (the default) means "off": `density` decides, as before.
-- `density_level` outside 0..1 is refused by the existing parameter range check (`mgl.sem.param_range`, CLI range
+- `density_level` left out (stored as its default, -1; any value below 0) means "off": `density` decides, as before. An
+  explicit 0 is the lowest level, one step per beat (review 2026-12-12: 0 meant "off" and played denser than 0.01).
+- `density_level` above 1 or below -1 is refused by the existing parameter range check (`mgl.sem.param_range`, CLI range
   refusal).
-- When both are set, `density_level` (above 0) decides the note grid and `density` is ignored for that call.
+- When both are set, `density_level` (0 or above) decides the note grid and `density` is ignored for that call.
 - A level of 1 gives 4 notes per beat, the top of the `density` range.
 - The discovery lab never samples the new switch (opt-in, as MG-621's switches), so its cycles still reproduce.
 
@@ -80,12 +81,14 @@ Every plan, preset, fixture and census that does not set the new level plays exa
 
 ### Functional Requirements
 
-- **FR-001**: Each density-taking strategy MUST accept an opt-in parameter `density_level` in 0..1 (default 0 = off).
-- **FR-002**: Above 0, the strategy MUST play 1 + 3 x `density_level` notes per beat on average over each phrase, using a
+- **FR-001**: Each density-taking strategy MUST accept an opt-in parameter `density_level` in 0..1; the default
+  -1 (and any value below 0) is off. A caller that writes every default explicitly MUST get the default sound.
+- **FR-002**: At 0 or above, the strategy MUST play 1 + 3 x `density_level` notes per beat on average over each phrase, using a
   fractional grid (whole beats split into the lower or the next whole number of steps, spread evenly), so any two
   levels whose notes-per-beat values differ by at least one step per phrase give different grids.
 - **FR-003**: For seed 1 on the dev song context, the note count at level 0.6 MUST exceed the note count at level 0.4
-  for every density-taking strategy, and the counts at 0.2, 0.4, 0.6 and 0.8 MUST be non-decreasing.
+  for every density-taking strategy, and the counts at 0.2, 0.4, 0.6 and 0.8 MUST be non-decreasing. Level 0
+  MUST NOT give more notes than any higher level (checked without rests at 0, 0.01 and 0.2).
 - **FR-004**: With `density_level` at its default, every output MUST be byte-identical to before (the existing
   `density` rounding and its warning stay).
 - **FR-005**: The parameter MUST be listed with a plain description in the strategy catalogue and accepted wherever
@@ -94,7 +97,7 @@ Every plan, preset, fixture and census that does not set the new level plays exa
 
 ### Key Entities
 
-- **density_level**: opt-in strategy parameter, 0..1, default 0 (off).
+- **density_level**: opt-in strategy parameter, 0..1, default -1 (off).
 - **Density-taking strategy**: a strategy that declares the `density` parameter (today the six contour strategies).
 
 ## Success Criteria *(mandatory)*

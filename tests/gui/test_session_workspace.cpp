@@ -48,6 +48,8 @@ private slots:
     void panelRecreationKeepsSession();
     void reopenRestoresAndApprovesExactly();
     void restoredProposalStaleAfterEdit();
+    void staleHarmonyNamed_data();
+    void staleHarmonyNamed();
 };
 
 void TestSessionWorkspace::panelRecreationKeepsSession() {
@@ -181,6 +183,90 @@ void TestSessionWorkspace::restoredProposalStaleAfterEdit() {
     QCOMPARE(asked, 2);
     waitIdle(svc2);
     QVERIFY(svc2.coordinator() != nullptr && !svc2.restoredRecord().has_value());
+}
+
+// MG-1623: chords rewritten after the session prepared its changes are named when a change of notes is approved, in the
+// running session and after a restore; nothing is applied. A title edit alone gives no harmony warning. Run on a song with no
+// chords yet (the session's usual start) and on one whose chords were written before the session (C under all eight bars).
+void TestSessionWorkspace::staleHarmonyNamed_data() {
+    QTest::addColumn<bool>("chordsBefore");
+    QTest::newRow("song without chords") << false;
+    QTest::newRow("song with chords") << true;
+}
+
+void TestSessionWorkspace::staleHarmonyNamed() {
+    QFETCH(bool, chordsBefore);
+    QTemporaryDir dir;
+    const QString words = QStringLiteral("The harmony under this part changed after it was prepared: chords bars");
+    // Approves every open change once; true when all are refused as stale and at least one names changed chords.
+    auto refusedAndNamed = [&](ComposerSessionService& svc, StudioDocument& doc, bool& named) {
+        const QString head = doc.revisionToken();
+        named = false;
+        const auto rows = svc.proposalRows();
+        for (int i = 0; i < static_cast<int>(rows.size()); ++i) {
+            if (!rows[static_cast<std::size_t>(i)].approvable) continue;
+            if (svc.approveRow(i) || !svc.statusText().contains("ws.service.stale")) return false;
+            named = named || svc.statusText().contains(words);
+        }
+        return doc.revisionToken() == head;
+    };
+    bool hadChords = false;  // the rewrite met chords already in the song
+    auto rewriteChords = [&hadChords](Composition& c) -> Status {
+        hadChords = !c.chords.empty();
+        // The session prepares its parts on the compiled plan and the song stays empty, so the song may have no chords yet:
+        // then Eb is written under all eight bars, which also changes the harmony under every prepared part.
+        if (c.chords.empty()) {
+            ChordEvent all;
+            all.duration = c.timeMap.barToTick(8);
+            c.chords.push_back(all);
+        }
+        for (auto& ch : c.chords) {
+            ch.symbol = "Eb";
+            ch.root = 3;
+            ch.pitchClasses = {3, 7, 10};
+        }
+        return c.chords.empty() ? Status::fail("test", "the fixture has no chords") : okStatus();
+    };
+    bool named = false;
+    {
+        StudioDocument doc;
+        QVERIFY(doc.attachWorkspace(dir.path()).ok());
+        if (chordsBefore)
+            QVERIFY(doc.apply("chords before", [](Composition& c) {
+                ChordEvent all;
+                all.duration = c.timeMap.barToTick(8);
+                all.symbol = "C";
+                all.root = 0;
+                all.pitchClasses = {0, 4, 7};
+                c.chords = {all};
+                return okStatus();
+            }));
+        ComposerSessionService svc(&doc);
+        svc.setPlanSupplier([] { return QString::fromUtf8(kPlan); });
+        QVERIFY(svc.startFromPlan({}));
+        waitIdle(svc);
+        if (svc.coordinator()->status() == orch::SessionStatus::AwaitingApproval) {
+            QVERIFY(svc.approveRow(firstApprovable(svc)));
+            waitIdle(svc);
+        }
+        QVERIFY2(firstApprovable(svc) >= 0, "fixture staged no change");
+        QVERIFY(doc.apply("title", [](Composition& c) {
+            c.title += " (edited)";
+            return okStatus();
+        }));
+        QVERIFY(refusedAndNamed(svc, doc, named));
+        QVERIFY(!named);
+        QVERIFY(doc.apply("chords", rewriteChords));
+        QCOMPARE(hadChords, chordsBefore);
+        QVERIFY(refusedAndNamed(svc, doc, named));
+        QVERIFY(named);
+    }
+    StudioDocument doc2;
+    QVERIFY(doc2.attachWorkspace(dir.path()).ok());
+    ComposerSessionService svc2(&doc2);
+    QVERIFY(svc2.restoreFromWorkspace());
+    QVERIFY(refusedAndNamed(svc2, doc2, named));
+    QVERIFY(named);
 }
 
 MG_QTEST_MAIN(test_session_workspace, TestSessionWorkspace)

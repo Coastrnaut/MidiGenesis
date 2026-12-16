@@ -49,6 +49,9 @@ const Pin kPins[] = {
     {"melody.hooks.system", 1, "456d055be199263bd743cb41a4eef4a9aba7fb02cb3802fce8aeb17d856441ba"},
     {"melody.hooks.system", 2, "7963bc861dfca0427617ca0072f4e73d9a1178a161713e8ac587b9cfad31a718"},
     {"melody.hooks.user", 2, "0bfcf911aad532655620961baeb24d49fe344ec50f568d1f35a8f49ad76bf003"},
+    {"plan.channels", 1, "0b66899d0c3396227f5847baf362a3198093e0998ef255241dd44c96bdd13e98"},
+    {"plan.layers", 1, "f0721d871bedec8a371fc389d0b33fb03bba6f5bb6dbffb0396b456441a01bda"},
+    {"plan.names.user", 1, "9e7bd0b8bd7c72b8fe9785a3775d549c7f75ab4f3cb7c33de47341040b451f5b"},
     {"plan.repair", 1, "31d64cba3b4c771aed5dc704e213185de5c58856656b486c00c1e955f5ef1edf"},
     {"plan.repair", 2, "dec69b6852861a8af1d4af58bad63cc710cca98c041a7f39d7c166013334980c"},
     {"plan.system", 1, "89179adc288f70af44bec5c387f99a6ceed1a7e37768f8c367db680a3e5b82d9"},
@@ -56,6 +59,7 @@ const Pin kPins[] = {
     // MG-628 songwriter guide entries (new; no earlier pin changed): .autonomy/evidence/MG-628/README.md.
     {"mgl.reference.songwriting", 1, "3037ce480695aaa82e712dee5f4fe6e1a759d290652fe4229d6814e88d3ee552"},
     {"plan.system", 3, "d8d71f15eed309a9f54149f6ab36262041650dc05dc328abed695b501c7c76e3"},
+    {"plan.tuning", 1, "c03fa58385389d49c059620812473e82dd42b2961f2258a7b906c04982df8995"},
     {"role.commentary.system", 1, "4f19ae45f11ab80d8f7500a5a9c14849d2d900e3a41d1c9c07e9a05d9782d1d4"},
     {"role.commentary.system", 2, "e4b135076cffb2594fd1c2bd36fcce832975e89905ccb36b78a6dfc3d3f56304"},
     {"songwriter.guide", 1, "e7b3109021899f937ef478b51b9ae3120f02bba8c1d7f8647d6f9acbc3e04151"},
@@ -104,6 +108,8 @@ MG_TEST_MAIN(prompt_kit_check) {
         for (const auto& e : cat) {
             PK_CHECK(seen.insert({e.id, e.version}).second);
             PK_CHECK(!e.purpose.empty() && !e.labSource.empty() && !e.text.empty());
+            if (contains(e.labSource, "docs/lab/prompt-kit/"))
+                PK_CHECK(e.labSource.starts_with("90c2e89a08d7945bcba692b70bf5f1eff6b5137e:docs/lab/prompt-kit/"));
             PK_CHECK(e.hash().size() == 64);
             // project-authored texts only: no URLs, user paths or key-shaped text
             PK_CHECK(!contains(e.text, "http://") && !contains(e.text, "https://") && !contains(e.text, "C:\\") && !contains(e.text, "sk-ant-"));
@@ -125,9 +131,9 @@ MG_TEST_MAIN(prompt_kit_check) {
         PK_CHECK(pinsMatch);
         PK_CHECK(findPrompt("plan.system")->version == 3);  // newest (MG-628 v3; the planner default stays 2)
         PK_CHECK(findPrompt("plan.system", 1)->labSource == "MG-593");
-        PK_CHECK(contains(findPrompt("plan.system", 2)->labSource, "docs/lab/prompt-kit/04-s1-mgl-plan.md"));
+        PK_CHECK(findPrompt("plan.system", 2)->labSource == "90c2e89a08d7945bcba692b70bf5f1eff6b5137e:docs/lab/prompt-kit/04-s1-mgl-plan.md");
         PK_CHECK(findPrompt("nope") == nullptr && findPrompt("plan.system", 9) == nullptr);
-        // MG-1018 (R8F07-AC03): the strict lookup refuses an unknown id or version with orch.prompt.unknown, no text.
+        // MG-1018 (refactor group F07-AC03): the strict lookup refuses an unknown id or version with orch.prompt.unknown, no text.
         {
             const auto unknownId = requirePrompt("nope");
             const auto unknownVersion = requirePrompt("plan.system", 9);

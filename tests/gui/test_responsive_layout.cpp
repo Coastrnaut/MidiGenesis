@@ -12,10 +12,13 @@
 // - capture mode (argument "capture" with MG_CAPTURE_DIR): writes window renders of every workspace at 1280x720.
 #include "mg_test_main.h"
 #include <QAction>
+#include <QComboBox>
 #include <QDir>
 #include <QDockWidget>
 #include <QImage>
 #include <QMenuBar>
+#include <QPushButton>
+#include <QScrollArea>
 #include <QScopeGuard>
 #include <QScreen>
 #include <algorithm>
@@ -31,9 +34,11 @@
 #include "document.h"
 #include "fit_label.h"
 #include "mainwindow.h"
+#include "midigenesis/arrange/section_edit.h"
 #include "midigenesis/qt/transport.h"
 #include "midigenesis/shell/layout.h"
 #include "midigenesis/shell/responsive.h"
+#include "section_edit_panel.h"
 #include "studio_shell.h"
 
 using namespace mg;
@@ -142,6 +147,7 @@ private slots:
     void automaticFoldOnSmallWindow();
     void elidedHeaderTextStaysWhole();
     void capture();
+    void sectionPanelReachable();
 };
 
 void TestResponsiveLayout::scaleIsApplied() {
@@ -487,6 +493,70 @@ void TestResponsiveLayout::capture() {
                           << img.size() << "critical controls" << shell::criticalControls(s.ws).size() << "inaccessible" << bad.size()
                           << bad.join("; ") << "status:" << w.statusBar()->currentMessage();
     }
+}
+
+// MG-2936: Preview and Commit of the section panel at 1280x720, also after the right panels were folded away.
+void TestResponsiveLayout::sectionPanelReachable() {
+    QTemporaryDir d;
+    MainWindow w(opts(d.path()));
+    w.resize(shell::kMinViewportWidth, shell::kMinViewportHeight);
+    w.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&w));
+    w.document()->setComposition(song(), "responsive");
+    QVERIFY(w.studioShell()->switchTo(Workspace::Arrange));
+    settle();
+    w.showPanel(QStringLiteral("dockSectionEdit"));
+    settle();
+    QCOMPARE(w.size(), QSize(1280, 720));
+    auto* dock = w.findChild<QDockWidget*>(QStringLiteral("dockSectionEdit"));
+    auto* panel = w.findChild<SectionEditPanel*>(QStringLiteral("sectionEditPanel"));
+    QVERIFY(dock && panel);
+    QCOMPARE(w.dockWidgetArea(dock), Qt::RightDockWidgetArea);
+    auto* scroll = qobject_cast<QScrollArea*>(dock->widget());
+    auto* preview = panel->findChild<QPushButton*>(QStringLiteral("sectionEditPreview"));
+    auto* commit = panel->findChild<QPushButton*>(QStringLiteral("sectionEditCommit"));
+    QVERIFY(scroll && preview && commit);
+    const auto reachable = [&](QPushButton* b) {  // seen in full, at most after scrolling inside the panel
+        scroll->ensureWidgetVisible(b, 0, 0);
+        settle();
+        return b->isVisible() && b->visibleRegion().boundingRect() == b->rect() &&
+               w.rect().contains(QRect(b->mapTo(&w, QPoint(0, 0)), b->size()));
+    };
+    QVERIFY2(reachable(preview), qPrintable(label()));
+    QVERIFY2(reachable(commit), qPrintable(label()));
+    QCOMPARE(w.size(), QSize(1280, 720));
+
+    panel->findChild<QComboBox*>(QStringLiteral("sectionEditOperation"))->setCurrentIndex(1);  // duplicate after itself
+    panel->setSection(0);
+    QVERIFY(reachable(preview));
+    const Composition before = w.document()->comp();
+    const QString revision = w.document()->displayToken();
+    QTest::mouseClick(preview, Qt::LeftButton);
+    QVERIFY2(panel->hasValidPreview(), qPrintable(panel->summaryText()));
+    const QString shown = panel->summaryText();
+    const auto expected = arrange::previewSectionEdit(before, panel->request());
+    QVERIFY(expected.ok());
+
+    // Folded away: nothing is committed or discarded.
+    QVERIFY(trigger(w, "actionFoldRight"));
+    QVERIFY(w.studioShell()->folded(PanelArea::Right));
+    QVERIFY(!panel->isVisible());
+    QVERIFY(panel->hasValidPreview());
+    QCOMPARE(w.document()->displayToken(), revision);
+
+    w.showPanel(QStringLiteral("dockSectionEdit"));
+    settle();
+    QVERIFY(!w.studioShell()->folded(PanelArea::Right));
+    QVERIFY2(reachable(preview), qPrintable(label()));
+    QCOMPARE(panel->summaryText(), shown);
+    QCOMPARE(w.document()->displayToken(), revision);
+    QVERIFY2(reachable(commit), qPrintable(label()));
+    QVERIFY(commit->isEnabled());
+    QCOMPARE(w.size(), QSize(1280, 720));
+    QTest::mouseClick(commit, Qt::LeftButton);
+    QCOMPARE(toJson(w.document()->comp()).dump(), toJson(expected->result).dump());
+    w.document()->undo();
+    QCOMPARE(toJson(w.document()->comp()).dump(), toJson(before).dump());
 }
 
 MG_QTEST_MAIN(test_responsive_layout, TestResponsiveLayout)

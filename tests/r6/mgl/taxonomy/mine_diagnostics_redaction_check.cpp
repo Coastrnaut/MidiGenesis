@@ -2,7 +2,7 @@
 // row makes the taxonomy refuse naming the record and field, with no output written and the canary absent from stdout
 // and stderr; the free message text of a diagnostic line never reaches the outputs; the committed real-data report and
 // table hold no canary, no MGL plan line and no message text; the taxonomy code uses no network module.
-// Converted to C++ by MG-974 (Round 7 HC; was test_mine_diagnostics_redaction.py). Subject: `midigenesis_studio_core
+// Converted to C++ by MG-974 (the platform plan HC; was test_mine_diagnostics_redaction.py). Subject: `midigenesis_studio_core
 // studio corpus taxonomy` (MG-913) run as a subprocess. The network check reads the text of scripts/experiments/
 // corpus.py (its import lines, the old module list) and of the `studio corpus` sources (network headers); it includes
 // none of them. Exit 0 only when every check passes (the CTest has no pass pattern; the OK line is printed anyway).

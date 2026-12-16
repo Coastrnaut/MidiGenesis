@@ -13,6 +13,8 @@
 #include <QTableWidget>
 #include <QVBoxLayout>
 #include <QtConcurrent/QtConcurrentRun>
+#include <algorithm>
+#include <set>
 
 namespace mg::gui {
 
@@ -20,6 +22,8 @@ namespace {
 
 using mg::orch::VariantJobState;
 using mg::orch::VariantRowState;
+
+constexpr int kMaxSameResults = 3;  // MG-1614: seeds tried for one duplicate before the window stops offering more
 
 QString rowStateText(const mg::orch::VariantRow& row) {
     switch (row.state) {
@@ -32,6 +36,7 @@ QString rowStateText(const mg::orch::VariantRow& row) {
         case VariantRowState::Refused:
             return QObject::tr("refused: %1").arg(QString::fromStdString(row.result ? row.result->code : std::string()));
         case VariantRowState::Failed:
+            if (row.result && !row.result->message.empty()) return QObject::tr("failed: %1").arg(QString::fromStdString(row.result->message));
             return QObject::tr("failed: %1").arg(QString::fromStdString(row.result ? row.result->code : std::string()));
         case VariantRowState::NotRun: {
             const std::string code = row.result ? row.result->code : std::string();
@@ -102,7 +107,7 @@ VariantGenerationPanel::VariantGenerationPanel(mg::orch::VariantJobService& jobs
     tracks_ = new QListWidget(this);
     tracks_->setMaximumHeight(90);
     tracks_->setObjectName(QStringLiteral("variantTracks"));
-    name(tracks_, tr("Tracks to vary"), tr("Check the tracks inside the task scope that the variants may change"));
+    name(tracks_, tr("Tracks to vary"), tr("Check up to 8 tracks inside the task scope that the variants may change; all tracks of one group count as one"));
     engineLabel_ = new QLabel(this);
     engineLabel_->setObjectName(QStringLiteral("variantEngine"));
     name(engineLabel_, tr("Engine"), tr("Which engine generates the variants"));
@@ -190,6 +195,11 @@ VariantGenerationPanel::VariantGenerationPanel(mg::orch::VariantJobService& jobs
     name(results_, tr("Variant results"),
          tr("One row per variant: seed, state in words, stored candidate, duplicate mark and difference against the base"));
     layout->addWidget(results_);
+    trySeed_ = new QPushButton(tr("Tr&y another seed"), this);
+    trySeed_->setObjectName(QStringLiteral("variantTrySeed"));
+    name(trySeed_, tr("Try another seed"),
+         tr("For the selected duplicate: generate one new variant with a seed this task has not used, and compare its notes"));
+    layout->addWidget(trySeed_);
     summary_ = new QLabel(this);
     summary_->setObjectName(QStringLiteral("variantSummary"));
     name(summary_, tr("Distinct variants"), tr("How many stored variants have different notes"));
@@ -212,6 +222,7 @@ VariantGenerationPanel::VariantGenerationPanel(mg::orch::VariantJobService& jobs
     setTabOrder(cancel_, offline_);
     setTabOrder(offline_, jobsBox_);
     setTabOrder(jobsBox_, results_);
+    setTabOrder(results_, trySeed_);
 
     watcher_ = new QFutureWatcher<mg::Result<mg::orch::VariantProduct>>(this);
     connect(watcher_, &QFutureWatcherBase::finished, this, &VariantGenerationPanel::onWorkFinished);
@@ -219,6 +230,8 @@ VariantGenerationPanel::VariantGenerationPanel(mg::orch::VariantJobService& jobs
     connect(continue_, &QPushButton::clicked, this, [this] { continueJob(); });
     connect(cancel_, &QPushButton::clicked, this, [this] { cancel(); });
     connect(offline_, &QPushButton::clicked, this, [this] { useOfflineEngine(); });
+    connect(trySeed_, &QPushButton::clicked, this, [this] { tryAnotherSeed(); });
+    connect(results_, &QTableWidget::itemSelectionChanged, this, [this] { updateEnabled(); });
     connect(jobsBox_, qOverload<int>(&QComboBox::currentIndexChanged), this, [this](int i) {
         if (i >= 0 && i < static_cast<int>(views_.size())) showJob(views_[static_cast<std::size_t>(i)]);
         updateEnabled();
@@ -237,6 +250,7 @@ VariantGenerationPanel::~VariantGenerationPanel() {
 
 void VariantGenerationPanel::setTask(const mg::ws::TaskId& task, const QString& label, const QStringList& tracks) {
     task_ = task;
+    trying_.reset();
     taskLabel_ = label;
     taskLabelWidget_->setText(tr("Task: %1").arg(label));
     tracks_->clear();
@@ -445,6 +459,14 @@ void VariantGenerationPanel::updateEnabled() {
         }
     }
     continue_->setEnabled(canContinue);
+    const auto duplicate = selectedDuplicate();
+    const auto* from = duplicate ? findJob(duplicate->job) : nullptr;
+    QString whyNot;
+    if (!from) whyNot = tr("Select a variant that is marked as a duplicate.");
+    else if (!sameEngine(from->spec)) whyNot = tr("This job was made with another engine than the chosen one.");
+    else if (sameResults(*duplicate) >= kMaxSameResults) whyNot = tr("Several other seeds gave notes this task already has.");
+    trySeed_->setEnabled(generate_->isEnabled() && whyNot.isEmpty());
+    trySeed_->setToolTip(whyNot);
     cancel_->setEnabled(busy_ || (allowed && i >= 0 && i < static_cast<int>(views_.size()) && views_[static_cast<std::size_t>(i)].remaining() > 0));
     for (QWidget* w : {static_cast<QWidget*>(count_), static_cast<QWidget*>(seed_), static_cast<QWidget*>(tracks_),
                        static_cast<QWidget*>(maxRequests_), static_cast<QWidget*>(maxTokens_), static_cast<QWidget*>(maxSeconds_)})
@@ -498,6 +520,117 @@ void VariantGenerationPanel::selectJob(int index) {
     if (index >= 0 && index < jobsBox_->count()) jobsBox_->setCurrentIndex(index);
 }
 
+const mg::orch::VariantJobView* VariantGenerationPanel::findJob(const mg::ws::EventId& id) const {
+    for (const auto& v : views_)
+        if (v.id == id) return &v;
+    return nullptr;
+}
+
+bool VariantGenerationPanel::sameEngine(const mg::orch::VariantJobSpec& spec) const {
+    return spec.engine == engine_.toStdString() && spec.providerProfile == profile_.toStdString() && spec.model == model_.toStdString() &&
+           spec.mock == mock_;
+}
+
+int& VariantGenerationPanel::sameResults(const Duplicate& duplicate) { return sameResults_[{duplicate.job.str(), duplicate.notesKey}]; }
+
+std::optional<VariantGenerationPanel::Duplicate> VariantGenerationPanel::selectedDuplicate() const {
+    const int i = jobsBox_->currentIndex();
+    const auto selected = results_->selectionModel()->selectedRows();
+    if (i < 0 || i >= static_cast<int>(views_.size()) || selected.size() != 1) return std::nullopt;
+    const auto& job = views_[static_cast<std::size_t>(i)];
+    const int r = selected.front().row();
+    if (r < 0 || r >= static_cast<int>(job.rows.size())) return std::nullopt;
+    const auto& row = job.rows[static_cast<std::size_t>(r)];
+    if (row.state != VariantRowState::Stored || !row.result || !row.result->distinctKey || !row.result->distinctAs) return std::nullopt;
+    return Duplicate{job.id, r, *row.result->distinctKey};
+}
+
+// The first number after the job's seeds that no variant of the task has; after the largest seed it goes on from 0.
+std::uint64_t VariantGenerationPanel::unusedSeed(const mg::orch::VariantJobView& after) const {
+    std::set<std::uint64_t> used;
+    for (const auto& v : views_)
+        for (const auto& row : v.rows) used.insert(row.seed);
+    std::uint64_t seed = after.spec.baseSeed + static_cast<std::uint64_t>(after.spec.count - 1);
+    do {
+        seed = seed >= mg::orch::kMaxVariantSeed ? 0 : seed + 1;
+    } while (used.count(seed) != 0);
+    return seed;
+}
+
+bool VariantGenerationPanel::tryAnotherSeed() {
+    if (busy_ || !trySeed_->isEnabled()) return false;
+    const auto duplicate = selectedDuplicate();
+    return duplicate && startTry(*duplicate);
+}
+
+bool VariantGenerationPanel::startTry(const Duplicate& duplicate) {
+    const auto* from = findJob(duplicate.job);
+    if (!from) return false;
+    auto spec = currentSpec();
+    spec.count = 1;
+    spec.tracks = from->spec.tracks;
+    spec.baseSeed = unusedSeed(*from);
+    providerStop_.clear();
+    auto job = jobs_.request(spec, mg::orch::TaskActor::user());
+    if (!job.ok()) {
+        setStatus(tr("Nothing was generated: %1").arg(QString::fromStdString(job.error().message)));
+        updateEnabled();
+        return false;
+    }
+    trying_ = duplicate;
+    startRun(job.value().id);
+    return true;
+}
+
+// Compares the finished try with every stored variant of the task and says the result in words.
+bool VariantGenerationPanel::finishTry(const mg::ws::EventId& job) {
+    const Duplicate duplicate = *trying_;
+    trying_.reset();
+    const auto* tried = findJob(job);
+    if (!tried || tried->rows.empty()) return false;
+    const auto row = tried->rows.front();
+    if (row.state != VariantRowState::Stored || !row.result) {
+        QString text = tr("The variant with seed %1 was not stored (%2).").arg(row.seed).arg(rowStateText(row));
+        if (!providerStop_.isEmpty()) text += QLatin1Char(' ') + tr("Stopped: %1. Nothing was sent again.").arg(providerStop_);
+        setStatus(text);
+        return false;
+    }
+    if (!row.result->distinctKey) {
+        setStatus(tr("Seed %1 gave a variant that cannot be compared.").arg(row.seed));
+        return false;
+    }
+    QString same;
+    int sourceIndex = -1;
+    for (std::size_t j = 0; j < views_.size(); ++j) {
+        if (views_[j].id == duplicate.job) sourceIndex = static_cast<int>(j);
+        if (views_[j].id == job) continue;
+        for (const auto& other : views_[j].rows)
+            if (same.isEmpty() && other.state == VariantRowState::Stored && other.result && other.result->distinctKey == row.result->distinctKey)
+                same = tr("variant %1 of job %2").arg(other.index + 1).arg(j + 1);
+    }
+    if (same.isEmpty()) {
+        setStatus(tr("Seed %1 gave a different variant: no other variant of this task has these notes.").arg(row.seed));
+        return false;
+    }
+    const int count = ++sameResults(duplicate);
+    // Only the offline engine goes on by itself; a provider request is always the person's own press.
+    const bool mayGoOn = !providerEngine() && !cancelRequested_ && count < kMaxSameResults && generationAllowed() && generator_ &&
+                         task_ && jobs_.checkAllowed(*task_).ok() && sourceIndex >= 0 &&
+                         sameEngine(views_[static_cast<std::size_t>(sourceIndex)].spec);
+    if (mayGoOn) return startTry(duplicate);
+    // Show the duplicate again: the new one-variant job alone would read "distinct".
+    if (sourceIndex >= 0) {
+        jobsBox_->setCurrentIndex(sourceIndex);
+        results_->selectRow(duplicate.row);
+    }
+    updateEnabled();
+    setStatus(count >= kMaxSameResults
+                  ? tr("Seed %1 gave the same notes as %2. %3 other seeds gave no new notes; this engine may not use the seed here. "
+                       "Change the tracks or the task to get something else.").arg(row.seed).arg(same).arg(count)
+                  : tr("Seed %1 gave the same notes as %2. You can try another seed.").arg(row.seed).arg(same));
+    return false;
+}
+
 void VariantGenerationPanel::startRun(const mg::ws::EventId& job) {
     running_ = job;
     busy_ = true;
@@ -516,11 +649,16 @@ void VariantGenerationPanel::step() {
         busy_ = false;
         const QString err = w.ok() ? QString() : QString::fromStdString(w.error().message);
         refresh();
-        if (!err.isEmpty()) setStatus(tr("The job stopped: %1").arg(err));
+        if (!err.isEmpty()) {
+            trying_.reset();
+            setStatus(tr("The job stopped: %1").arg(err));
+        }
         else if (!providerStop_.isEmpty())
             setStatus(statusText() + QLatin1Char(' ') +
                       tr("Stopped: %1. Nothing was sent again; you can use the offline engine instead.").arg(providerStop_));
+        const mg::ws::EventId finished = *running_;
         running_.reset();
+        if (trying_ && finishTry(finished)) return;  // the next unused seed is running
         emit jobsChanged();
         return;
     }
@@ -543,6 +681,7 @@ void VariantGenerationPanel::onWorkFinished() {
         refresh();
         setStatus(tr("Not saved: %1. The variant stays interrupted; nothing was claimed saved.").arg(QString::fromStdString(r.error().message)));
         running_.reset();
+        trying_.reset();
         emit jobsChanged();
         return;
     }

@@ -41,12 +41,18 @@ struct SongFromSourceRequest {
     // MG-1067 (all optional; the defaults keep the MG-1066 output byte-identical).
     std::optional<std::pair<int, int>> targetMeter;  // (numerator, denominator); refused when it differs from the source
     std::vector<int> additiveGroups;    // x/8 drum grouping (positive, summing to the numerator); default 5: 2+3, 7: 2+2+3, 9: 2+2+2+3
+    int additiveHatsPerUnit = 1;        // MG-3497: closed hats per eighth in x/8 drums, 1..4 (1 = unchanged)
     Tick pickupTicks = 0;               // 0..one source bar: source notes starting in the last pickupTicks of bar 8
     std::string pickupPolicy = "repeat";  // repeat | into_next
     std::optional<jobs::CancelToken> cancel;
     std::int64_t deadlineMs = 0;        // 0 = none
     std::function<std::int64_t()> clockMs;  // default: steady clock in ms; read only at the check points
     std::size_t maxNotes = 200000;
+    // MG-1418: false leaves out every planned transition (fills in Drums, pickups in the Transitions track) and changes
+    // no other note: the song equals the same plan with every join "none"; the report names each join left out.
+    bool transitions = true;
+    // MG-3546: more than 15 melodic tracks are allowed and share the 15 melodic channels in turn (for a DAW).
+    bool repeatChannels = false;
     std::function<void(int step)> onStep;  // test hook, called before every check point with its running index
 };
 

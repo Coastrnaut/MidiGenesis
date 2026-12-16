@@ -522,7 +522,15 @@ std::vector<InAppTool> inAppTools(Song& song, const mcp::ToolRegistry& registry,
             if (std::find(dumps.begin(), dumps.end(), d) != dumps.end()) continue;
             dumps.push_back(d);
             const auto* spec = registry.find(base);
-            out.push_back({dumps.size() == 1 ? base : base + "#" + std::to_string(dumps.size()), t, spec ? spec->inputSchema : Json(), spec != nullptr});
+            Json full = spec ? spec->inputSchema : Json();
+            if (spec && mcp::isSongBoundTool(base)) {  // MG-3601: the bridge supplies project_id, the model never does
+                full["properties"].mutObject().erase("project_id");
+                Json req = Json::array();
+                for (const auto& r : spec->inputSchema["required"].asArray())
+                    if (r.asString() != "project_id") req.push(r);
+                full["required"] = req;
+            }
+            out.push_back({dumps.size() == 1 ? base : base + "#" + std::to_string(dumps.size()), t, full, spec != nullptr});
         }
     }
     std::sort(out.begin(), out.end(), [](const InAppTool& a, const InAppTool& b) { return a.name < b.name; });
@@ -539,6 +547,10 @@ public:
         mcp::ServerOptions o;  // default grants only
         o.quotas.enabled = false;
         o.songWorkspace = song;
+        // MG-3579: stdio calls are AI calls and the dispatch closes merge and promote without the person's --grant-merge.
+        // That is a permission, not input validation, so the probe names a merge target as that grant would; the
+        // recording handlers still never touch the song.
+        o.songMergeTarget = std::string("main");
         server_ = std::make_unique<mcp::McpServer>(std::move(reg), std::move(o));
     }
     bool accepts(const std::string& tool, const std::string& arguments) {

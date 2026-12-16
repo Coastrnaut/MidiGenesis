@@ -1,12 +1,12 @@
-// ia-catalogue (CTest governance.ia_catalogue, governance.ia_catalogue_negative; batch R6-268, MG-844): MG-584 check
-// of the Round 4 information-architecture catalogue against the UX inventories, and its rendering. Port of
+// ia-catalogue (CTest governance.ia_catalogue, governance.ia_catalogue_negative; MG-844): MG-584 check
+// of the information-architecture catalogue against the UX inventories, and its rendering. Port of
 // scripts/ia_catalogue_check.py with the same rules and output; the planted cases are those of the former
 // tests/scripts/test_ia_catalogue_check.py.
 //   mg_repo_check ia-catalogue [--root DIR] [--gui-inventory FILE] [--docs-view] [--write-md] [--self-test]
 //                              [--plant DIR]
 // The catalogue resources/ux/ia-catalogue.json is the single source (hand-edited). The
 // inventory it must cover is the union of: menus, actions, docks and dialogs of
-// docs/lab/engineering/rounds/round3/ux/inventory.json (MG-302 enumeration); actions and docks of the static scan
+// tools/repo_check/data/ux/inventory.json (MG-302 enumeration); actions and docks of the static scan
 // (ux-gui-inventory; --gui-inventory gives a JSON file instead); and the Studio 2.0 dock tabs read from the source
 // tables. Inventory controls and local shortcuts must belong to a covered owner. Rules (contract:
 // specs/584-mg-584-information-architecture/contracts/ia-catalogue-format.md): orphan, owner, duplicate, missing, home,
@@ -34,7 +34,7 @@ namespace {
 
 const char* kCatalogue = "resources/ux/ia-catalogue.json";
 const char* kRendered = "tests/resources/generated/engineering/rounds/round4/ux/ia-catalogue.md";
-const char* kInventory = "docs/lab/engineering/rounds/round3/ux/inventory.json";
+const char* kInventory = "tools/repo_check/data/ux/inventory.json";
 const char* kLedger = ".autonomy/ledger.json";
 // Editorial documents the critical check must not read (MG-1021); the planted editorial cases write them.
 const char* kPlan = "docs/lab/engineering/rounds/round4/round4-plan.md";
@@ -449,7 +449,7 @@ std::string render(const PJ& cat) {
     };
     std::vector<std::string> out = {
         "# Round 4 IA catalogue (MG-584)", "",
-        "Generated from [ia-catalogue.json](ia-catalogue.json) by `mg_repo_check ia-catalogue --write-md`;",
+        "Generated from [ia-catalogue.json](../../../../../../../resources/ux/ia-catalogue.json) by `mg_repo_check ia-catalogue --write-md`;",
         "do not edit by hand. Design data, not built UI: homes are where Round 4 features MG-585..MG-602 move each item.",
         "Design document: [information-architecture.md](../../../../../../../docs/lab/engineering/rounds/round4/ux/information-architecture.md). Checked by CTest `governance.ia_catalogue`.",
         "", "## Studio pages", "", "| Page | Key | Purpose |", "|---|---|---|"};

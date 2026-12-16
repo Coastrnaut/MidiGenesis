@@ -31,7 +31,7 @@ on:
         description: 'Also run the two-folder release reproducibility check (repro-release, about 2-4 h)'
         type: boolean
         default: false
-  # Debug-nightly variant (NOT active; owner decision pending): see docs/lab/engineering/process/ci-debug-nightly-proposal.md.
+  # Debug compilation runs on push. See docs/guides/build.md#regression-and-ci.
 permissions:
   contents: read
 # One run per ref; a newer push cancels the running one (C54). The old `false` (2026-12-01) let a started run finish
@@ -177,7 +177,7 @@ jobs:
           retention-days: 1
           compression-level: 1
           if-no-files-found: error
-  # The full Release suite in 8 shards balanced by the previous run's test durations (see "Select this shard's
+  # The Release suite excluding registered_run in 8 shards balanced by the previous run's test durations (see "Select this shard's
   # tests"). RUN_SERIAL tests stay serial inside their shard; shards run on separate runners with separate checkouts,
   # so tests that share files never meet. ctest adds the fixture setup tests a selected test requires to its shard;
   # a test that needs another test's output must say so with FIXTURES_REQUIRED, not only DEPENDS.
@@ -288,7 +288,7 @@ jobs:
         run: |
           $junit = Join-Path $env:RUNNER_TEMP "junit-shard-${{ matrix.shard }}.xml"
           $shardArgs = $env:MG_SHARD_ARGS -split ' ', 2
-          ctest --preset windows-msvc-ci-ninja-release --output-on-failure -E "^governance\.[a-z0-9]*_evidence_build_record$" -j 4 --timeout 900 $shardArgs[0] $shardArgs[1] --output-junit $junit
+          ctest --preset windows-msvc-ci-ninja-release --output-on-failure -LE "^registered_run$" -j 4 --timeout 900 $shardArgs[0] $shardArgs[1] --output-junit $junit
           exit $LASTEXITCODE
       - name: Diagnose test_studio per function (MG-142)
         if: failure()
@@ -348,6 +348,15 @@ jobs:
           path: |
             build/windows-msvc-ci-ninja/Testing/Temporary/
             ${{ runner.temp }}/junit-shard-${{ matrix.shard }}.xml
+      # MG-2769: the shard that ran core.r7_note_identity keeps its receipt; tests/core_standalone/note_identity_receipts.cmake
+      # compares the receipts of the three platforms.
+      - name: Upload the note-identity receipt
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: note-identity-receipt-windows
+          path: build/windows-msvc-ci-ninja/note_identity/receipt.tsv
+          if-no-files-found: ignore
   # Merges the shard results (JUnit counts, failed test names, slowest tests) into the run summary and fails when the
   # build or any shard did not succeed.
   test-summary:

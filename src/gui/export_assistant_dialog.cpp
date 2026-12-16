@@ -21,6 +21,7 @@
 #include <memory>
 
 #include "midigenesis/export/package.h"
+#include "midigenesis/export/production_midi.h"
 
 namespace mg::gui {
 
@@ -52,6 +53,9 @@ ExportAssistantDialog::ExportAssistantDialog(StudioDocument* doc, BackendFn back
     trackMidi_ = box(tr("One MIDI file per &track"), "exportTrackMidi", true);
     stemMetadata_ = box(tr("Stem &metadata and DAW import checklist"), "exportStemMetadata", true);
     audioPreviews_ = box(tr("Audio &previews (song and each track, WAV)"), "exportAudioPreviews", false);
+    noProgramChanges_ = box(tr("N&o program changes (the sounds are chosen in the DAW)"), "exportNoProgramChanges", false);
+    excludeMuted_ = box(tr("&Leave out muted tracks"), "exportExcludeMuted", false);
+    sectionClips_ = box(tr("One folder of clips per &section"), "exportSectionClips", false);
     auto* form = new QFormLayout;
     auto* folderRow = new QHBoxLayout;
     folder_ = new QLineEdit(this);
@@ -104,11 +108,14 @@ void ExportAssistantDialog::setFolder(const QString& folder) { folder_->setText(
 void ExportAssistantDialog::prepare() {
     auto s = openSettings(settingsPath_ ? settingsPath_() : QString());
     if (folder_->text().isEmpty()) folder_->setText(s->value("export/assistant/folder").toString());
-    const QSignalBlocker b1(songMidi_), b2(trackMidi_), b3(stemMetadata_), b4(audioPreviews_);
+    const QSignalBlocker b1(songMidi_), b2(trackMidi_), b3(stemMetadata_), b4(audioPreviews_), b5(noProgramChanges_), b6(excludeMuted_), b7(sectionClips_);
     songMidi_->setChecked(s->value("export/assistant/songMidi", true).toBool());
     trackMidi_->setChecked(s->value("export/assistant/trackMidi", true).toBool());
     stemMetadata_->setChecked(s->value("export/assistant/stemMetadata", true).toBool());
     audioPreviews_->setChecked(s->value("export/assistant/audioPreviews", false).toBool());
+    noProgramChanges_->setChecked(s->value("export/assistant/noProgramChanges", false).toBool());
+    excludeMuted_->setChecked(s->value("export/assistant/excludeMuted", false).toBool());
+    sectionClips_->setChecked(s->value("export/assistant/sectionClips", false).toBool());
     if (!nameEdited_) {
         const std::string title = doc_->comp().title;
         name_->setText(QString::fromStdString(exporter::safeFileName(title.empty() ? std::string("Untitled") : title)));
@@ -122,6 +129,9 @@ exporter::AssistantChoice ExportAssistantDialog::choice() const {
     c.trackMidi = trackMidi_->isChecked();
     c.stemMetadata = stemMetadata_->isChecked();
     c.audioPreviews = audioPreviews_->isChecked();
+    c.programChanges = !noProgramChanges_->isChecked();
+    c.excludeMuted = excludeMuted_->isChecked();
+    c.sectionClips = sectionClips_->isChecked() && sectionClips_->isEnabledTo(this);  // greyed out: the song has no sections
     c.name = name_->text().trimmed().toStdString();
     return c;
 }
@@ -134,6 +144,7 @@ QString ExportAssistantDialog::planText() const {
 
 void ExportAssistantDialog::refreshPlan() {
     plan_->clear();
+    shown_.reset();
     auto setStatus = [this](const QString& text) {
         if (status_->text() == text) return;
         status_->setText(text);
@@ -142,8 +153,11 @@ void ExportAssistantDialog::refreshPlan() {
             QAccessible::updateAccessibility(&ev);
         }
     };
+    const bool sections = !exporter::sectionClips(doc_->comp()).empty();  // MG-3555
+    sectionClips_->setEnabled(sections);
+    sectionClips_->setToolTip(sections ? QString() : tr("The song has no sections."));
     const exporter::AssistantChoice c = choice();
-    if (!c.songMidi && !c.trackMidi && !c.stemMetadata && !c.audioPreviews) {
+    if (!c.songMidi && !c.trackMidi && !c.stemMetadata && !c.audioPreviews && !c.sectionClips) {
         setStatus(tr("Nothing is selected to export."));
         run_->setEnabled(false);
         return;
@@ -164,6 +178,7 @@ void ExportAssistantDialog::refreshPlan() {
         if (f.exists) line += tr(" (exists: will be replaced)");
         plan_->addItem(line);
     }
+    shown_ = plan.value();
     const auto existing = plan.value().existing();
     setStatus(tr("%1 files will be written to %2%3")
                   .arg(plan.value().files.size())
@@ -207,8 +222,9 @@ Result<exporter::AssistantResult> ExportAssistantDialog::run() {
     if (failAfterFile_) ch.failAfterFile = failAfterFile_();
     auto r = exporter::runAssistantExport(doc_->comp(), folder.toStdString(), ch,
                                           [this](const std::vector<std::string>& existing) { return askReplace(existing); },
-                                          backend_ ? backend_() : nullptr);
+                                          backend_ ? backend_() : nullptr, shown_ ? &*shown_ : nullptr);
     if (!r) {
+        if (r.error().code == "export.target_changed") refreshPlan();  // MG-1529: the person looks at the new list first
         status_->setText(recoveryStatus(r.error().code, r.error().message, folder));
         return r;
     }
@@ -222,13 +238,18 @@ Result<exporter::AssistantResult> ExportAssistantDialog::run() {
     s->setValue("export/assistant/trackMidi", trackMidi_->isChecked());
     s->setValue("export/assistant/stemMetadata", stemMetadata_->isChecked());
     s->setValue("export/assistant/audioPreviews", audioPreviews_->isChecked());
+    s->setValue("export/assistant/noProgramChanges", noProgramChanges_->isChecked());
+    s->setValue("export/assistant/excludeMuted", excludeMuted_->isChecked());
+    s->setValue("export/assistant/sectionClips", sectionClips_->isChecked());
     refreshPlan();
-    status_->setToolTip(QString());
+    const QString shared = QString::fromStdString(r.value().sharedChannels);  // MG-3546 amendment 001; the tool tip has room for all of it
+    status_->setToolTip(shared);
     status_->setText(tr("Exported %1 files to %2 (%3 replaced)%4")
                          .arg(r.value().written.size())
                          .arg(QDir::toNativeSeparators(QString::fromStdString(r.value().plan.directory)))
                          .arg(r.value().replaced.size())
-                         .arg(r.value().audioError.empty() ? QString() : tr("; audio previews failed: %1").arg(QString::fromStdString(r.value().audioError))));
+                         .arg(r.value().audioError.empty() ? QString() : tr("; audio previews failed: %1").arg(QString::fromStdString(r.value().audioError))) +
+                     (shared.isEmpty() ? QString() : QStringLiteral(". ") + shared));
     return r;
 }
 

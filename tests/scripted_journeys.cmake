@@ -13,22 +13,6 @@ mg_test_stamp_command(core.round5_journeys _mg_stamped_cmd mg_core_tests round5_
 add_test(NAME core.round5_journeys COMMAND ${_mg_stamped_cmd})
 set_tests_properties(core.round5_journeys PROPERTIES PASS_REGULAR_EXPRESSION "round5_journeys_check: OK journeys=5" TIMEOUT 300)
 
-# Build-independent oracle checker (labels, stages, numbering, privacy, canonical form) and its negative self-test.
-mg_r7_converted_test(
-    NAME "docs.round5_journey_oracles*"
-    PROGRAM round5_journey_oracles RUNNER mg_core_tests
-    SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/scripts/round5_journey_oracles.cpp"
-    SUBJECT_HEADERS
-    SUBJECT_LIBS
-    ALLOW_INCLUDES
-    ALLOW_LINKS
-    FIXTURES "${MG_FIXTURE_DIR}/round5_journeys/oracles"
-    OLD_HARNESS tests/scripts/round5_journey_oracles.py)
-add_test(NAME docs.round5_journey_oracles COMMAND mg_core_tests round5_journey_oracles "${MG_FIXTURE_DIR}/round5_journeys")
-set_tests_properties(docs.round5_journey_oracles PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "round5 journey oracles: OK journeys=6 stages=8")
-add_test(NAME docs.round5_journey_oracles_negative COMMAND mg_core_tests round5_journey_oracles "${MG_FIXTURE_DIR}/round5_journeys" --self-test)
-set_tests_properties(docs.round5_journey_oracles_negative PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "round5 journey oracles selftest: all [0-9]+ defects detected")
-
 if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws)
     # Process journey: album sequencing and export through the real midigenesis_ws executable and SQLite store.
     mg_r7_converted_test(

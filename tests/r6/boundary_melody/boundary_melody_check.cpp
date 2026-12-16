@@ -3,10 +3,10 @@
 //       closing pitch class (the targets of a cadence ending at the section end, else the tonic) and ends at the
 //       section's last tick (US1-1, US1-2, SC-001);
 //   (b) the same plan, seed and mode twice: byte-identical SMF (US1-3, SC-003);
-//   (c) Default mode equals the compile without any mode option, on the planted songs and the 24 R6-004 songs, seeds
+//   (c) Default mode equals the compile without any mode option, on the planted songs and the 24 plan item 004 songs, seeds
 //       1-3 (US1-4, FR-006, SC-002);
 //   (d) narrow register and THEME lead: the lead is unchanged and the compile has no new diagnostic (US1-5, FR-008);
-//   (e) every non-lead track is byte-identical to default (US1-6, FR-005), on the planted and the R6-004 songs;
+//   (e) every non-lead track is byte-identical to default (US1-6, FR-005), on the planted and the plan item 004 songs;
 //   (f) direct cases of applyBoundaryClose: no notes, the tie rule, a duplicate collision, cadence targets, no candidate;
 //   (g) engineModeName / engineModeFromName round trip; unknown values refused.
 // The closing checks in (a) verify the mode's own rule (mechanism), not musical quality: for this arm the seam metrics
@@ -201,7 +201,7 @@ MG_TEST_MAIN_ARGS(r6_boundary_melody_check, int argc, char** argv) {
     }
     EXPECT(closings >= 12, "closing checked in at least 12 planted sections (got " + std::to_string(closings) + ")");
 
-    // R6-004 songs: default identity, determinism, non-lead identity.
+    // plan item 004 songs: default identity, determinism, non-lead identity.
     std::vector<fs::path> mains;
     for (const auto& e : fs::directory_iterator(r6004))
         if (e.path().extension() == ".mgl") mains.push_back(e.path());

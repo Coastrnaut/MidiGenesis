@@ -1,4 +1,4 @@
-// owner-scripts (CTest governance.owner_scripts / governance.owner_scripts_selftest; MG-865, R6-289; successor of
+// owner-scripts (CTest governance.owner_scripts / governance.owner_scripts_selftest; MG-865; successor of
 // scripts/owner_scripts_check.py). Static checks of the owner tooling:
 //   1. the owner CMake scripts cmake/owner/{owner_common,reaper_import,ableton_import,gpu_console_check,
 //      midi_device_check}.cmake and docs/lab/engineering/owner-tools/hyperv-clean-vm.ps1 exist (owner request
@@ -43,7 +43,7 @@ const OwnerScript kCMake[] = {
 constexpr const char* kOwnerTools = "docs/lab/engineering/owner-tools/";
 constexpr const char* kHyperV = "docs/lab/engineering/owner-tools/hyperv-clean-vm.ps1";
 constexpr const char* kOwnerDoc = "docs/lab/owner/owner-validation.md";
-constexpr const char* kDawDoc = "docs/lab/reference/guides/daw-compatibility.md";  // RP-186: moved from docs/guides/
+constexpr const char* kDawDoc = "docs/guides/professional.md";  // DAW compatibility reference part (owner decision 97)
 constexpr const char* kPackaging = "docs/lab/engineering/release/packaging.md";
 const char* const kReplaced[] = {
     "scripts/daw/run_reaper_import.ps1",  "scripts/daw/run_ableton_import.ps1", "scripts/owner/gpu-console-check.ps1",
@@ -348,10 +348,13 @@ void selfTest(Cases& c, const Context& ctx) {
         {"doc-missing-command", kOwnerDoc, "cmake/owner/gpu_console_check.cmake", "the GPU script",
          "owner-validation.md does not describe cmake/owner/gpu_console_check.cmake"},
         {"doc-deleted-script", kDawDoc, "cmake/owner/reaper_import.cmake", "cmake/owner/reaper_import.cmake (was run_reaper_import.ps1)",
-         "daw-compatibility.md names the deleted scripts/daw/run_reaper_import.ps1"},
+         "professional.md names the deleted scripts/daw/run_reaper_import.ps1"},
     };
+    // The no-dry-run case removes every "DRY RUN OK" line (reaper_import has one per path since MG-1392), as does the
+    // owner-doc case for its file name.
     for (const auto& b : bads) {
-        const std::string mutated = replaceOnce(normalise(base[b.file]), b.from, b.to, b.file == kOwnerDoc);
+        const std::string mutated = replaceOnce(normalise(base[b.file]), b.from, b.to,
+                                                  b.file == kOwnerDoc || std::string(b.name) == "no-dry-run");
         if (mutated == normalise(base[b.file])) {
             c.expect(std::string(b.name) + "-applies", false, "planted change did not apply: " + b.from);
             continue;

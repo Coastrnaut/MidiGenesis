@@ -2,6 +2,7 @@
 // Score views read an open session project or one of its candidates and never change the session; catalog views read the
 // built-in generator and metric registries. Every list is paged (offset/limit/total/next_offset, -1 at the end), page sizes are
 // bounded by the input schemas, free text is cut to 512 bytes and every result is held to 256 KiB.
+#include "midigenesis/generators/performance_edit.h"
 #include <algorithm>
 #include <cctype>
 #include <limits>
@@ -9,9 +10,12 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/core/lanes.h"
 #include "midigenesis/core/text.h"
 #include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/analysis/originality_screen.h"
+#include "midigenesis/mgl/engine_coverage.h"
+#include "midigenesis/mgl/song_flags.h"
 #include "midigenesis/generators/math.h"
 #include "midigenesis/mcp/harmony_view.h"
 #include "midigenesis/mcp/music_tools.h"
@@ -138,14 +142,29 @@ bool activeIn(const Track& t, const Composition& c, const Section& s) {
 
 // ---------------- score.summary ----------------
 
+// MG-1982: an output schema with the optional list of song flags.
+Json withSongFlags(const char* schema) {
+    Json s = parse(schema);
+    s["properties"]["flags"] = parse(mgl::songFlagsSchema());
+    return s;
+}
+
+// MG-2232: score.summary also has the optional list of engines of a track.
+Json summarySchema(const char* schema) {
+    Json s = withSongFlags(schema);
+    s["properties"]["tracks"]["items"]["properties"]["engines"] = parse(mgl::engineListSchema());
+    return s;
+}
+
 ToolOutcome summary(const Json& a, ToolContext& ctx) {
     auto t = resolveTarget(a, ctx);
     if (!t.ok()) return fail(t.error());
-    const Composition& c = t.value().project->score;
+    const Composition& c = t.value().shown();
     Json r = Json::object();
     r["revision"] = Json(t.value().revision);
     r["candidate"] = Json(t.value().candidate);
     r["title"] = Json(clip(c.title));
+    if (const auto flags = mgl::songFlags(c); !flags.empty()) r["flags"] = mgl::songFlagsJson(flags);  // MG-1982
     Json key = Json::object();
     key["tonic"] = Json(theory::spellPitchClass(c.key.tonic, theory::keyPrefersFlats(c.key.tonic, c.key.scale)));
     key["scale"] = Json(c.key.scale);
@@ -176,6 +195,8 @@ ToolOutcome summary(const Json& a, ToolContext& ctx) {
         e["channel"] = Json(tr.channel + 1);
         e["program"] = Json(tr.program);
         e["engine"] = Json(tr.engine);
+        const mgl::Project& pr = *t.value().project;  // the plan knows the tracks by their own names
+        if (auto engines = mgl::engineListJson(pr.plan, pr.score, pr.score.tracks[ti])) e["engines"] = std::move(*engines);  // MG-2232
         e["notes"] = Json(static_cast<std::int64_t>(tr.notes.size()));
         e["low"] = Json(tr.notes.empty() ? -1 : lo);
         e["high"] = Json(hi);
@@ -206,7 +227,7 @@ ToolOutcome summary(const Json& a, ToolContext& ctx) {
 ToolOutcome sections(const Json& a, ToolContext& ctx) {
     auto t = resolveTarget(a, ctx);
     if (!t.ok()) return fail(t.error());
-    const Composition& c = t.value().project->score;
+    const Composition& c = t.value().shown();
     const Page p = pageOf(a, kListDefault);
     const auto [first, last] = pageRange(p, c.sections.size());
     JsonArray items;
@@ -235,12 +256,14 @@ ToolOutcome sections(const Json& a, ToolContext& ctx) {
 ToolOutcome notes(const Json& a, ToolContext& ctx) {
     auto t = resolveTarget(a, ctx);
     if (!t.ok()) return fail(t.error());
-    const Composition& c = t.value().project->score;
-    const std::string name = a["track"].asString();
-    const Track* tr = nullptr;
-    for (const auto& x : c.tracks)
-        if (x.name == name) tr = &x;
-    if (!tr) return fail("mcp.inspect.unknown_track", "the score has no track with that name; see score.summary", "/track");
+    const Composition& c = t.value().shown();
+    // MG-3580 with MG-3551: a name is first mapped to the shown song's name; "id:<n>" is used as it is. A shared name is
+    // refused, never the last match.
+    const std::string asked = a["track"].asString();
+    const auto lane = findLane(c, asked.rfind("id:", 0) == 0 ? asked : t.value().shownTrack(asked));
+    if (!lane.ok() && lane.error().code == "lane.ambiguous") return fail("mcp.inspect.ambiguous_track", lane.error().message, "/track");
+    if (!lane.ok()) return fail("mcp.inspect.unknown_track", "the score has no track with that name; see score.summary", "/track");
+    const Track* tr = &c.tracks[lane.value()];
     auto w = barWindow(a, c);
     if (!w.ok()) return fail(w.error());
     const auto [t0, t1] = w.value();
@@ -268,7 +291,7 @@ ToolOutcome notes(const Json& a, ToolContext& ctx) {
         items.push_back(std::move(e));
     }
     Json r = pageResult(p, sel.size(), std::move(items));
-    r["track"] = Json(name);
+    r["track"] = Json(tr->name);
     return ok(std::move(r));
 }
 
@@ -277,7 +300,7 @@ ToolOutcome notes(const Json& a, ToolContext& ctx) {
 ToolOutcome harmony(const Json& a, ToolContext& ctx) {
     auto t = resolveTarget(a, ctx);
     if (!t.ok()) return fail(t.error());
-    const Composition& c = t.value().project->score;
+    const Composition& c = t.value().shown();
     auto w = barWindow(a, c);
     if (!w.ok()) return fail(w.error());
     const auto [t0, t1] = w.value();
@@ -302,6 +325,7 @@ ToolOutcome harmony(const Json& a, ToolContext& ctx) {
         e["pitch_classes"] = intArray(ch.pitchClasses);
         e["bass"] = Json(ch.bass);
         e["locked"] = Json(ch.locked);
+        if (ch.estimated) e["estimated"] = Json(true);  // MG-1602
         items.push_back(std::move(e));
     }
     return ok(pageResult(p, sel.size(), std::move(items)));
@@ -313,7 +337,7 @@ ToolOutcome motifs(const Json& a, ToolContext& ctx) {
     auto t = resolveTarget(a, ctx);
     if (!t.ok()) return fail(t.error());
     const mgl::Project& pr = *t.value().project;
-    const Composition& c = pr.score;
+    const Composition& c = t.value().shown();
     const Page p = pageOf(a, kListDefault);
     const auto [first, last] = pageRange(p, c.motifs.size());
     JsonArray items;
@@ -358,6 +382,7 @@ ToolOutcome engines(const Json& a, ToolContext&) {
     const std::string role = a["role"].asString("");
     std::vector<const gen::StrategyInfo*> sel;
     for (const auto& s : list) {
+        if (a.contains("accepts_shape_notes") && gen::performanceEditor(s.id) != a["accepts_shape_notes"].asBool()) continue;
         if (!cat.empty() && s.category != cat) continue;
         if (!role.empty() && std::none_of(s.roles.begin(), s.roles.end(), [&](TrackRole r) { return roleName(r) == role; })) continue;
         if (!q.empty() && lower(s.id + "\n" + s.name + "\n" + s.category + "\n" + s.description).find(q) == std::string::npos) continue;
@@ -377,6 +402,7 @@ ToolOutcome engines(const Json& a, ToolContext&) {
         for (auto r : s.roles) roles.emplace_back(roleName(r));
         for (const auto& pp : s.params) params.emplace_back(pp.name);
         e["roles"] = Json(std::move(roles));
+        if (a.contains("accepts_shape_notes")) e["accepts_shape_notes"] = Json(gen::performanceEditor(s.id));
         e["params"] = Json(std::move(params));
         e["description"] = Json(clip(s.description));
         items.push_back(std::move(e));
@@ -432,7 +458,7 @@ Json pageOut(const char* itemSchema, std::initializer_list<std::pair<const char*
 ToolOutcome screen(const Json& a, ToolContext& ctx) {
     auto t = resolveTarget(a, ctx);
     if (!t.ok()) return fail(t.error());
-    const Composition& c = t.value().project->score;
+    const Composition& c = t.value().shown();
     std::vector<analysis::ScreenSource> sources;
     for (const auto& e : a["references"].asArray()) {
         analysis::ScreenSource s;
@@ -473,9 +499,11 @@ void registerInspectionTools(ToolRegistry& r) {
     addTool(r, "score.summary", "Summarize a score",
             "Summarizes an opened project (or one of its candidates): revision, title, key, tempo, meter, PPQ, bars, counts and "
             "per track name, role, channel, program, engine, note count, pitch range, lock/mute flags, 0-based index (as gate "
-            "track_index), stable id (as gate track_id) and active_sections (sections in which the track has a note onset). Read only.",
+            "track_index), stable id (as gate track_id) and active_sections (sections in which the track has a note onset), engines with "
+            "their bars when more than one engine wrote the track or when its engine was changed but its notes were not written again; flags when "
+            "the song or a section has no notes or every pitched track repeats one pitch class. Read only.",
             targetSchema({}),
-            parse(R"({"type":"object","required":["revision","candidate","title","key","bpm","meter","ppq","bars","end_tick","seed","counts","tracks"],
+            summarySchema(R"({"type":"object","required":["revision","candidate","title","key","bpm","meter","ppq","bars","end_tick","seed","counts","tracks"],
               "properties":{"revision":{"type":"string"},"candidate":{"type":"boolean"},"title":{"type":"string"},
               "key":{"type":"object","required":["tonic","scale"],"properties":{"tonic":{"type":"string"},"scale":{"type":"string"}}},
               "bpm":{"type":"number"},"meter":{"type":"object","required":["numerator","denominator"],"properties":{"numerator":{"type":"integer"},"denominator":{"type":"integer"}}},
@@ -500,7 +528,7 @@ void registerInspectionTools(ToolRegistry& r) {
             "Lists the notes of one track that start inside an optional 1-based inclusive bar range, ordered by start then pitch, "
             "with id, ticks, 1-based bar, tick in bar, pitch, velocity, articulation and lock flag; paged (at most 500 per page). "
             "Read only.",
-            targetSchema({{"track", stringSchema(1, 64, "track name as in score.summary")}, {"from_bar", barSchema("first bar")},
+            targetSchema({{"track", stringSchema(1, 64, "track name as in score.summary, or id:<n> when names repeat")}, {"from_bar", barSchema("first bar")},
                           {"to_bar", barSchema("last bar")}, {"offset", offset}, {"limit", limitSchema(kNotesMax, kNotesDefault)}},
                          {"track"}),
             pageOut(R"({"type":"object","required":["id","start","duration","end","bar","tick_in_bar","pitch","velocity","articulation","locked"],"properties":{
@@ -520,7 +548,8 @@ void registerInspectionTools(ToolRegistry& r) {
               "roman_source":{"type":"string","enum":["score","derived","none"]},
               "index":{"type":"integer","minimum":0},"start":{"type":"integer","minimum":0},"duration":{"type":"integer","minimum":0},"bar":{"type":"integer","minimum":1},
               "symbol":{"type":"string"},"roman":{"type":"string"},"root":{"type":"integer","minimum":0,"maximum":11},
-              "pitch_classes":{"type":"array","items":{"type":"integer","minimum":0,"maximum":11}},"bass":{"type":"integer","minimum":-1,"maximum":11},"locked":{"type":"boolean"}}})"),
+              "pitch_classes":{"type":"array","items":{"type":"integer","minimum":0,"maximum":11}},"bass":{"type":"integer","minimum":-1,"maximum":11},"locked":{"type":"boolean"},
+              "estimated":{"type":"boolean","description":"true: a guess made at the import; absent otherwise"}}})"),
             scoreCaps(), SideEffect::ReadOnly, harmony);
     addTool(r, "score.motifs", "List motifs and themes",
             "Lists the motif definitions of the score (id, scale degrees, durations, provenance), paged, and the themes of the MGL "
@@ -537,7 +566,8 @@ void registerInspectionTools(ToolRegistry& r) {
     addTool(r, "engines.search", "Search generator engines",
             "Searches the registered generator strategies (engines) by case-insensitive text over id, name, category and "
             "description, by category and by track role, in registry order; paged. Read only.",
-            objectSchema({{"query", stringSchema(1, 64, "text to look for")}, {"category", stringSchema(1, 64, "strategy category, e.g. melody, bass")},
+            objectSchema({{"accepts_shape_notes", parse(R"({"type":"boolean","description":"Select existing-part compatibility"})")},
+                          {"query", stringSchema(1, 64, "text to look for")}, {"category", stringSchema(1, 64, "strategy category, e.g. melody, bass")},
                           {"role", enumSchema(roleNames(), "track role the strategy serves")}, {"offset", offset},
                           {"limit", limitSchema(kListMax, kListDefault)}},
                          {}),

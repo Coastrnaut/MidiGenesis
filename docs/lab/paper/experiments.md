@@ -3,9 +3,9 @@
 Repository evidence only. None of it is literature, and none of it fills an evidence slot in the assertion outline.
 This file covers X1-X8 and every RC1 entry. For each: planned, attempted, completed, failed or not run, with
 denominators, artifact paths and sha256 where committed, and the registration chronology. It was merged on 2026-12-09
-(EST) from [../research-review-audit/experiments-inventory-draft.md](../research-review-audit/experiments-inventory-draft.md),
-with the settled fixes of [../research-review-audit/experiments-discrepancies.md](../research-review-audit/experiments-discrepancies.md).
-The merge log is [../research-review-audit/experiments-merge-log.md](../research-review-audit/experiments-merge-log.md).
+(EST) from `docs/lab/research-review-audit/experiments-inventory-draft.md` (research/paper, d00de4d27),
+with the settled fixes of `docs/lab/research-review-audit/experiments-discrepancies.md` (research/paper, d00de4d27).
+The merge log is `docs/lab/research-review-audit/experiments-merge-log.md` (research/paper, d00de4d27).
 
 Sources (read only):
 - X1-X7: the run outputs under `out/paper-exp/run1/` (gitignored; hashed in [artifact-manifest.json](artifact-manifest.json)),
@@ -13,11 +13,11 @@ Sources (read only):
   8e671c2c, 11 minutes before the first run; no external registry). Post hoc scripts are `exp/posthoc_*.py`; their
   outputs are in `out/paper-exp/run1/posthoc/`.
 - X8: [exp/x8-results.md](exp/x8-results.md) and `x8-results.json`, [exp/x8-plan.md](exp/x8-plan.md), and
-  [../research-review-audit/rev04-x8-disclosure.md](../research-review-audit/rev04-x8-disclosure.md) for which X8
+  `docs/lab/research-review-audit/rev04-x8-disclosure.md` (research/paper, d00de4d27) for which X8
   numbers are verifiable.
-- RC1: [../round7/run-readiness-matrix-2026-12-08.md](../round7/run-readiness-matrix-2026-12-08.md) (MAT),
+- RC1: `docs/lab/round7/run-readiness-matrix-2026-12-08.md @ 5d45d1a363d05195340b0716ea019e71b807c467` (MAT),
   [../round6/experiments-r6.md](../round6/experiments-r6.md) (REG, the registration; never edited),
-  [../research-review-audit/rev11-fill-sheets.md](../research-review-audit/rev11-fill-sheets.md) (deviation ids per entry),
+  `docs/lab/research-review-audit/rev11-fill-sheets.md` (research/paper, d00de4d27) (deviation ids per entry),
   [../research-review-audit/rc1-disclosure-register.md](../research-review-audit/rc1-disclosure-register.md) (start
   condition and order), [v2/rp031-report.md](v2/rp031-report.md), [v2/rp031-protocol.md](v2/rp031-protocol.md),
   [v2/paid-supplement-draft.md](v2/paid-supplement-draft.md), [v2/rp031-stage1-commands.md](v2/rp031-stage1-commands.md)
@@ -34,7 +34,7 @@ What was not done:
 
 No X experiment includes a language model, a network call or a provider; X1-X7 test the deterministic substrate
 (engines, compiler, workspace, metrics), and X8 replays recorded plans offline. Evidence labels follow
-[../research-review-audit/rev06-16-internal-paper-plan.md](../research-review-audit/rev06-16-internal-paper-plan.md)
+`docs/lab/research-review-audit/rev06-16-internal-paper-plan.md` (research/paper, d00de4d27)
 section 2.1. Every X number below is **Observed** unless it is marked post hoc. Every X1-X8 number is exploratory and
 descriptive. "Preregistered" means only "fixed in the internal plan before the run".
 
@@ -96,7 +96,7 @@ These rules apply to every row in sections 4-6.
 
 ### 3.1 X8 (REV-04 classes, unchanged)
 
-From [../research-review-audit/rev04-x8-disclosure.md](../research-review-audit/rev04-x8-disclosure.md) section 1. The raw MG-286 record was found missing on
+From `docs/lab/research-review-audit/rev04-x8-disclosure.md` (research/paper, d00de4d27) section 1. The raw MG-286 record was found missing on
 2026-12-07 (deviation item 23).
 
 | Class | Meaning | Re-verifiable now |
@@ -135,7 +135,7 @@ disk, because `out/` was not opened.
 | Unlogged commands | 360 second `analyze` runs in X5-X7, return code unchecked; all X6/X7 values come from them (item 9) | T |
 | X4 requests | 2,387 logged workspace requests, 132 s | H |
 
-Note on line endings (checked 2026-12-09, see [../research-review-audit/experiments-discrepancies.md](../research-review-audit/experiments-discrepancies.md) item 3): the
+Note on line endings (checked 2026-12-09, see `docs/lab/research-review-audit/experiments-discrepancies.md` (research/paper, d00de4d27) item 3): the
 committed blob of `exp/briefs.json` hashes to the manifest value 3b1a61af... (`git show HEAD:docs/lab/paper/exp/briefs.json
 | sha256sum`). `.gitattributes` line "docs/lab/paper/exp/briefs.json text eol=lf" (commit f6e5d9cb1, 2026-12-05) makes
 every fresh checkout LF. Only a working copy written before that rule and never re-checked-out is CRLF; it hashes to
@@ -903,7 +903,7 @@ from origin/main (244efc807).
 
 #### Part 1. Record check of the MG-769 freeze (summary)
 
-Full table: [track-c1-record-check.md](../research-review-audit/track-c1-record-check.md) (c094637f9).
+Full table: `docs/lab/research-review-audit/track-c1-record-check.md` (research/paper, d00de4d27) (c094637f9).
 
 - Freeze record 3b30d4a9b: evidence-build.json (43dd397e...), freeze-env.json (0e65b221...) and qt-listing.txt
   (3aa654f4...) hash to their pins. The source commit is 3190b5597. All 102 predecessor records are pass and their

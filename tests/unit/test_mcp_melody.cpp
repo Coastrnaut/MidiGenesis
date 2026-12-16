@@ -110,12 +110,16 @@ private slots:
     void exactSpansAndRange();
     void deterministicSeeds();
     void constrainedRules();
+    void constrainedAnchors();
     void counterpointRules();
+    void counterpointRejects();
+    void counterpointShowRules();
     void narrowRegisterReportsDrops();
     void inputRefusals();
     void varyRelation();
     void motifFeedsApplyMotif();
     void applyMotifRefusals();
+    void phraseCadenceOnChord();
 };
 
 void TestMcpMelody::toolsRegistered() {
@@ -180,6 +184,38 @@ void TestMcpMelody::constrainedRules() {
             }
 }
 
+// MG-1537: melody.constrained keeps anchor notes exactly (start, duration, pitch, velocity) inside the span; an anchor
+// outside the span is refused. Written and compiled, not run (owner direction 2026-12-12).
+void TestMcpMelody::constrainedAnchors() {
+    mgtest::McpWorkspaceFixture f({});
+    const Setting& s = kSettings[0];  // 4/4, bars 1-2, register 60-84
+    const std::int64_t t0 = (s.startBar - 1) * barTicks(s);
+    auto anchor = [](std::int64_t start, std::int64_t dur, int pitch, int vel) {
+        return args({{"start", Json(start)}, {"duration", Json(dur)}, {"pitch", Json(pitch)}, {"velocity", Json(vel)}});
+    };
+    const Json anchors(JsonArray{anchor(t0 + 480, 480, 65, 100), anchor(t0 + 1920, 960, 69, 110)});
+    for (int seed = 1; seed <= 3; ++seed) {
+        auto r = f.call("melody.constrained", with(base(s, seed), {{"max_leap", Json(7)}, {"anchors", anchors}}));
+        QVERIFY2(!r.isError, r.text.c_str());
+        QVERIFY(checkSpan(r, s, s.bars, "anchored") > 2);
+        const auto& n = r.structured["notes"].asArray();
+        for (const auto& want : anchors.asArray()) {
+            bool kept = false;
+            for (const auto& x : n)
+                kept = kept || (x["start"].asInt() == want["start"].asInt() && x["duration"].asInt() == want["duration"].asInt() &&
+                                x["pitch"].asInt() == want["pitch"].asInt() && x["velocity"].asInt() == want["velocity"].asInt());
+            QVERIFY2(kept, want.dump().c_str());
+        }
+        for (std::size_t i = 1; i < n.size(); ++i) QVERIFY(std::llabs(n[i]["pitch"].asInt() - n[i - 1]["pitch"].asInt()) <= 7);
+    }
+    auto outside = f.call("melody.constrained", with(base(s, 1), {{"anchors", Json(JsonArray{anchor(t0 + 2 * barTicks(s), 480, 65, 100)})}}));
+    QVERIFY(outside.isError && outside.text.find("mcp.melody.span") != std::string::npos);
+    // An option the anchored search does not use is refused, never ignored (lead 2026-12-12).
+    auto conflict = f.call("melody.constrained", with(base(s, 1), {{"anchors", Json(JsonArray{anchor(t0, 480, 65, 100)})},
+                                                                   {"end_pitch_class", Json("D")}}));
+    QVERIFY(conflict.isError && conflict.text.find("mcp.melody.anchors_conflict") != std::string::npos);
+}
+
 void TestMcpMelody::counterpointRules() {
     mgtest::McpWorkspaceFixture f({});
     const Json cantus(JsonArray{Json(50), Json(53), Json(52), Json(50), Json(55), Json(53), Json(52), Json(50)});  // D minor line
@@ -206,6 +242,58 @@ void TestMcpMelody::counterpointRules() {
     QVERIFY(none.isError);
     QVERIFY2(none.text.find("counterpoint.infeasible") != std::string::npos, none.text.c_str());
     QVERIFY(!none.structured.contains("notes"));
+}
+
+// MG-1541: melody.counterpoint with show_rejects lists the candidates the search rejected and gives the same
+// counterpoint as without it; without it the result has no rejected list. Written and compiled, not run.
+void TestMcpMelody::counterpointRejects() {
+    mgtest::McpWorkspaceFixture f({});
+    const Json cantus(JsonArray{Json(50), Json(53), Json(52), Json(50), Json(55), Json(53), Json(52), Json(50)});  // D minor line
+    auto call = [&](int seed, bool show) {
+        Json a = args({{"cantus", cantus}, {"key", args({{"tonic", Json("D")}, {"scale", Json("minor")}})}, {"low", Json(57)}, {"high", Json(76)},
+                       {"seed", Json(seed)}});
+        if (show) a["show_rejects"] = Json(true);
+        return f.call("melody.counterpoint", a);
+    };
+    for (int seed = 1; seed <= 3; ++seed) {
+        auto plain = call(seed, false);
+        auto shown = call(seed, true);
+        QVERIFY2(!plain.isError && !shown.isError, shown.text.c_str());
+        QCOMPARE(shown.structured["counter"].dump(), plain.structured["counter"].dump());
+        QVERIFY(!plain.structured.contains("rejected"));
+        const auto& rej = shown.structured["rejected"].asArray();
+        QVERIFY(!rej.empty() && rej.size() <= 256);
+        QVERIFY(shown.structured["rejected_total"].asInt() >= static_cast<std::int64_t>(rej.size()));
+        for (const auto& x : rej) {
+            QVERIFY(x["index"].asInt() >= 0 && x["index"].asInt() < 8);
+            QVERIFY2(!x["rule"].asString().empty(), x.dump().c_str());
+        }
+    }
+}
+
+// MG-1545 AC-4: show_rules lists every hard rule with its count and the soft-rule violations apart; the counterpoint is
+// the same as without it, and nothing is added without it. Written and compiled, not run.
+void TestMcpMelody::counterpointShowRules() {
+    mgtest::McpWorkspaceFixture f({});
+    const Json cantus(JsonArray{Json(50), Json(53), Json(52), Json(50), Json(55), Json(53), Json(52), Json(50)});
+    auto call = [&](bool show) {
+        Json a = args({{"cantus", cantus}, {"key", args({{"tonic", Json("D")}, {"scale", Json("minor")}})}, {"low", Json(57)}, {"high", Json(76)},
+                       {"seed", Json(2)}});
+        if (show) a["show_rules"] = Json(true);
+        return f.call("melody.counterpoint", a);
+    };
+    auto plain = call(false);
+    auto shown = call(true);
+    QVERIFY2(!plain.isError && !shown.isError, shown.text.c_str());
+    QCOMPARE(shown.structured["counter"].dump(), plain.structured["counter"].dump());
+    QVERIFY(!plain.structured.contains("rules"));
+    const Json& rules = shown.structured["rules"];
+    QVERIFY(!rules["hard"].asArray().empty() && !rules["soft"].asArray().empty());
+    std::int64_t hardFailures = 0, soft = 0;
+    for (const auto& h : rules["hard"].asArray()) hardFailures += h["count"].asInt();
+    for (const auto& x : rules["soft"].asArray()) soft += x["count"].asInt();
+    QCOMPARE(rules["soft_violations"].asInt(), soft);
+    QCOMPARE(rules["hard_ok"].asBool(false), hardFailures == 0);
 }
 
 void TestMcpMelody::narrowRegisterReportsDrops() {
@@ -367,6 +455,23 @@ void TestMcpMelody::applyMotifRefusals() {
     QVERIFY(locked.isError);
     QVERIFY2(locked.text.find("mgl.tx.locked_track") != std::string::npos, locked.text.c_str());
     QVERIFY(s->candidates.empty());
+}
+
+// MG-2037 (lead 2026-12-13): cadence_on_chord is named in the provenance when on, and first_end_reason says why the
+// first ending moved or not. Written, not run.
+void TestMcpMelody::phraseCadenceOnChord() {
+    mgtest::McpWorkspaceFixture f({});
+    const Setting s = kSettings[0];
+    auto on = f.call("melody.phrase", with(base(s, 3, false), {{"bars_each", Json(1)}, {"cadence_on_chord", Json(true)}}));
+    QVERIFY2(!on.isError, on.text.c_str());
+    QVERIFY(on.structured["provenance"]["params"]["cadence_on_chord"].asBool(false));
+    const std::string why = on.structured["first_end_reason"].asString();
+    QVERIFY(why == "moved" || why == "already a chord tone" || why == "no chord under it" || why == "no chord tone within a fifth");
+    QCOMPARE(on.structured["first_end_moved"].asBool(false), why == "moved");
+    auto off = f.call("melody.phrase", with(base(s, 3, false), {{"bars_each", Json(1)}}));
+    QVERIFY2(!off.isError, off.text.c_str());
+    QVERIFY(!off.structured["provenance"]["params"].contains("cadence_on_chord"));
+    QCOMPARE(off.structured["first_end_reason"].asString(), std::string("off"));
 }
 
 MG_QTEST_MAIN(test_mcp_melody, TestMcpMelody)

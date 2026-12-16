@@ -1,4 +1,4 @@
-// online-offer-docs (CTest docs.online_offer_policy; MG-585, batch R6-277 / MG-853, was
+// online-offer-docs (CTest docs.online_offer_policy; MG-585, MG-853, was
 // scripts/online_offer_docs_check.py).
 //
 // The owner amendment 2026-12-01 replaced "offline is default" with: the studio offers AI generation first, opens no
@@ -31,10 +31,10 @@ const std::vector<std::pair<std::string, std::vector<std::string>>>& required() 
           "uncertain requests", "Amendment 2.2.0 (2026-12-01)"}},
         {"docs/guides/privacy-security.md",
          {kCommon, "before you accept", "always announced", "offline-probe pre-acceptance", "ai/onlineOffer/choice"}},
-        // RP-186 (owner 2026-12-05): the provider operations guide moved to the lab reference copy (text unchanged).
-        {"docs/lab/reference/guides/provider-operations.md",
-         {kCommon, "before the person accepts", "always announced", "switch_refused", "mg::ai::OnlineOfferPolicy"}},
-        {"docs/guides/ai-composer.md", {kCommon, "always announced", "no automatic switch"}},
+        // The provider operations reference is folded into this page (owner decision 97, phase 2 wave 1).
+        {"docs/guides/ai-composer.md",
+         {kCommon, "before the person accepts", "always announced", "switch_refused", "mg::ai::OnlineOfferPolicy",
+          "no automatic switch"}},
         {"docs/lab/engineering/release/offline-regression.md",
          {"offline-probe pre-acceptance", "release.offline_pre_acceptance"}},
     };
@@ -98,7 +98,8 @@ void selfTest(Cases& c, const Context& ctx) {
     c.expect("clean copy passes", runOn().exit == kExitOk);
     const std::string guide = "docs/guides/ai-composer.md";
     const auto original = docjobs::readBytes(ctx.root / pathFromUtf8(guide));
-    docjobs::writeBytes(t.root() / pathFromUtf8(guide), docjobs::replaceAll(original, "always announced", "shown"));
+    // Every occurrence goes, also one broken across lines (the check reads the text with whitespace folded).
+    docjobs::writeBytes(t.root() / pathFromUtf8(guide), std::regex_replace(original, std::regex(R"(always\s+announced)"), "shown"));
     const auto missing = runOn();
     c.expect("missing statement", missing.exit == kExitDefects &&
                                       missing.contains("FAIL: docs/guides/ai-composer.md: missing statement 'always announced'"));

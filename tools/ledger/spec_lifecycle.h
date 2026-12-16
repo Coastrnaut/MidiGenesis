@@ -1,4 +1,4 @@
-// Feature lifecycle and staged spec folder deletion (MG-1086, Round 8 F02-b; R8F02-AC04, AC06).
+// Feature lifecycle and staged spec folder deletion (MG-1086, F02-b; R8F02-AC04, AC06).
 //
 // Builds on the MG-1003 citation file (spec_history.h): a feature's Spec Kit folder is cited at an exact reachable
 // commit, then removed from the active tree by an ordinary commit and merge while the citation keeps resolving.

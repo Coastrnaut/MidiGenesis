@@ -1,4 +1,4 @@
-# MG-731 (R6-209): critique commands. Included by tests/CMakeLists.txt, so CMAKE_CURRENT_SOURCE_DIR is tests/.
+# MG-731: critique commands. Included by tests/CMakeLists.txt, so CMAKE_CURRENT_SOURCE_DIR is tests/.
 # Offline: the independent critic, and the in-process mock provider only for the role critic (labelled mock), 0 USD.
 set(_mg731_dir "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/critique")
 
@@ -39,3 +39,17 @@ add_test(NAME cli.studio_critique_facts COMMAND mg_core_tests studio_critique_s5
          "${_mg1196_tsv}" "${CMAKE_CURRENT_BINARY_DIR}/studio_critique_facts_cli")
 set_tests_properties(cli.studio_critique_facts PROPERTIES PASS_REGULAR_EXPRESSION "studio_critique_s5a_check: OK cli" TIMEOUT 600
     ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+
+# MG-1196 T011 (owner decision, option A): the released midigenesis_ws host reaches local:qwen through the Qt support
+# library. A loopback stand-in server on its own port (127.0.0.1 only; its reply is never a model result; 0 USD) and a
+# scratch consent store: no consent -> zero connections; a non-loopback host -> refused before any connection; one
+# request with the three files; a redirect refused and not followed. Qt builds only.
+if(MIDIGENESIS_BUILD_QT AND TARGET mg_qtsupport AND TARGET midigenesis_ws)
+    mg_test_program(mg_qt_tests studio_critique_s5a_ws_check "${_mg731_dir}/critique_s5a_ws_check.cpp")
+    target_link_libraries(studio_critique_s5a_ws_check PRIVATE mg_core Qt6::Core Qt6::Network)
+    mg_apply_flags(studio_critique_s5a_ws_check)
+    add_test(NAME cli.studio_critique_s5a_loopback COMMAND mg_qt_tests studio_critique_s5a_ws_check "$<TARGET_FILE:midigenesis_ws>"
+             "${MG_FIXTURE_DIR}/mgl/genres" "${CMAKE_CURRENT_BINARY_DIR}/studio_critique_s5a_loopback")
+    set_tests_properties(cli.studio_critique_s5a_loopback PROPERTIES PASS_REGULAR_EXPRESSION "studio_critique_s5a_ws_check: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()

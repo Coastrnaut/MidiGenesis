@@ -7,7 +7,8 @@
 #    (prints "skip:" when midigenesis_ws is not built);
 #  - US3-4 / SC-003 plans without a fixable diagnostic (plain-song, unknown-chord, warning-only): `validate --lint
 #    --json` stdout and the text stdout/stderr are byte-identical to the goldens captured before MG-750 (T001); the
-#    text output of the fixable plan is unchanged too (fixes appear in JSON only).
+#    text output of the fixable plan is unchanged too (fixes appear in JSON only). Since MG-1982 the goldens of
+#    warning-only, a plan without notes, also have its flag song.no_notes.
 # Inputs: -DMG=<midigenesis> -DMCP=<midigenesis_mcp> [-DWS=<midigenesis_ws>] -DGOLDEN=<tests/r6/mgl/fixits/golden>
 #         -DWORK=<scratch dir>
 cmake_minimum_required(VERSION 3.25)

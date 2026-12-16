@@ -83,12 +83,14 @@ struct StagedJobResult {
 
 struct StagedCheckpoint {
     std::string configSha256;
+    std::string operatorsVersion;        // kMutationCatalogVersion of the run; empty in checkpoints from before MG-1507
     std::vector<LineageEntry> lineage;
     std::vector<StagedJobResult> jobs;   // finished jobs in completion order
     int sessions = 0;
 };
 // Verifies schema, version, integrity hash and the lineage hash chain. Errors: campaign.no_checkpoint,
-// campaign.checkpoint_corrupt, campaign.lineage_broken.
+// campaign.checkpoint_corrupt, campaign.lineage_broken. Any operatorsVersion loads, so that finished songs can be exported;
+// runStagedCampaign and resumeStagedCampaign refuse another one than today's with campaign.operators_version.
 Result<StagedCheckpoint> loadStagedCheckpoint(const std::string& dir);
 
 struct StagedOptions {

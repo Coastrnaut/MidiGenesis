@@ -1,5 +1,5 @@
 {
-  "count" : 124,
+  "count" : 133,
   "interpretation" : "diagnostic, not quality",
   "metrics" : 
   [
@@ -1366,8 +1366,107 @@
       "units" : "share of boundaries",
       "unknown" : false,
       "value" : 0.40000000000000002
+    },
+    {
+      "confidence" : 1.0,
+      "explanation" : "109 of 318 melody onsets on chord tones",
+      "family" : "literature",
+      "id" : "harmony.melody_onset_chord_tone_ratio",
+      "kind" : "descriptor",
+      "raw" : 0.34276729559748426,
+      "units" : "share of melody onsets",
+      "unknown" : false,
+      "value" : 0.34276729559748426
+    },
+    {
+      "confidence" : 1.0,
+      "explanation" : "18 of 49 structural melody notes on chord tones; 269 inflection notes skipped",
+      "family" : "literature",
+      "id" : "harmony.melodic_anchoring_index",
+      "kind" : "descriptor",
+      "raw" : 0.36734693877551022,
+      "units" : "share of structural melody notes",
+      "unknown" : false,
+      "value" : 0.36734693877551022
+    },
+    {
+      "confidence" : 1.0,
+      "explanation" : "fittest segment bars 8..9 repeated 31 time(s) over 70 bars",
+      "family" : "literature",
+      "id" : "form.structureness_short",
+      "kind" : "descriptor",
+      "raw" : 0.91372690110789556,
+      "units" : "fitness 0..1",
+      "unknown" : false,
+      "value" : 0.91372690110789556
+    },
+    {
+      "confidence" : 1.0,
+      "explanation" : "fittest segment bars 0..7 repeated 7 time(s) over 70 bars",
+      "family" : "literature",
+      "id" : "form.structureness_mid",
+      "kind" : "descriptor",
+      "raw" : 0.86688294655370357,
+      "units" : "fitness 0..1",
+      "unknown" : false,
+      "value" : 0.86688294655370357
+    },
+    {
+      "confidence" : 1.0,
+      "explanation" : "fittest segment bars 22..31 repeated 5 time(s) over 70 bars",
+      "family" : "literature",
+      "id" : "form.structureness_long",
+      "kind" : "descriptor",
+      "raw" : 0.81477263198251404,
+      "units" : "fitness 0..1",
+      "unknown" : false,
+      "value" : 0.81477263198251404
+    },
+    {
+      "confidence" : 1.0,
+      "explanation" : "5 tracks, mean beat-set Jaccard over 10 pair(s)",
+      "family" : "literature",
+      "id" : "rhythm.cross_track_beat_sync",
+      "kind" : "descriptor",
+      "raw" : 0.33662624169527661,
+      "units" : "Jaccard 0..1",
+      "unknown" : false,
+      "value" : 0.33662624169527661
+    },
+    {
+      "confidence" : 1.0,
+      "explanation" : "mean onset spread 0.001087 beats over 256 shared beat(s)",
+      "family" : "literature",
+      "id" : "rhythm.cross_track_beat_dispersion",
+      "kind" : "descriptor",
+      "raw" : 0.0010867862206762162,
+      "units" : "beats",
+      "unknown" : false,
+      "value" : 0.0086942897654097295
+    },
+    {
+      "confidence" : 1.0,
+      "explanation" : "median long:short ratio 1 over 399 eighth pairs",
+      "family" : "literature",
+      "id" : "rhythm.measured_swing_ratio",
+      "kind" : "descriptor",
+      "raw" : 1.0,
+      "units" : "long:short eighth ratio",
+      "unknown" : false,
+      "value" : 0.0
+    },
+    {
+      "confidence" : 1.0,
+      "explanation" : "0 of 6 section transitions play the previous section again",
+      "family" : "literature",
+      "id" : "form.section_exact_repeat_share",
+      "kind" : "descriptor",
+      "raw" : 0.0,
+      "units" : "share of transitions",
+      "unknown" : false,
+      "value" : 0.0
     }
   ],
-  "registry_size" : 124,
+  "registry_size" : 133,
   "schema" : "mg.registry_report.v1"
 }

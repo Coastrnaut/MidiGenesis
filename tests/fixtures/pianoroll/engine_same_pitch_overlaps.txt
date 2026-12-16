@@ -1,0 +1,10 @@
+# MG-2161 (CAP-0529 AC-2): engines that start a pitch again while it still sounds on the same track, by design.
+# One engine per line: engine id, a tab, the reason. Checked by backlog.cap_0529.ac02_no_same_pitch_overlaps_from_engines
+# (default settings, eight bars in C major and 4/4, seeds 1 to 3): a missing engine and a line that is no longer needed both fail.
+# Filled from the first run of the check (gate of 2026-12-14); each reason comes from the engine's own description.
+canon_at_octave	two-voice canon in one part: the follower an octave lower can reach a pitch the leader still holds
+cpx_invertible_octave	a two-voice counterpoint pair in one part, then restated with the voices exchanged: the two voices can meet on one pitch
+crab_canon	the leader and its retrograde sound at the same time in one part, so a pitch can start in one voice while the other holds it
+ex_ensemble_timing	a line and an octave-lower beat voice in one part with their own small timing deviations: a voice can start a pitch the other still holds
+mirror_canon	the follower imitates the leader in inversion two beats later in the same part, so the two voices can meet on one pitch
+pad_evolving_sparse	a voice-led pad and a sparse high counter-layer in one part: the counter-layer can start a pitch a pad voice still holds

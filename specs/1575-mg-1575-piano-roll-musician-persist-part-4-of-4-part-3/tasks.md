@@ -1,0 +1,40 @@
+# Tasks: Get the last selection back
+
+**Input**: design documents in this folder. **Tests**: written and compiled, not run in this build phase.
+
+## Phase 1: Setup
+
+None.
+
+## Phase 2: Foundational
+
+None.
+
+## Phase 3: User Story 1 - One wrong click
+
+**Independent test**: the first task of this phase.
+
+- [x] T001 [US1] Write `tests/core_standalone/pianoroll_tools_check.cpp`, mode `selection_history`, and `tests/gui/test_layered_roll_tools.cpp`, `earlierSelection` (FR-001 to FR-004)
+- [x] T002 [US1] Add the history to `src/pianoroll/select.cpp` (FR-001, FR-004)
+- [x] T003 [US1] Add key and menu entry in `src/gui/pianoroll_raster.cpp` and `src/gui/roll_resize_bar.cpp` (FR-001, FR-003)
+
+## Phase 4: Polish
+
+- [x] T004 Describe it in `docs/lab/reference/production/piano-roll-tools.md` and `src/gui/shortcut_help.cpp`
+- [x] T005 Add rows to `tests/test-audit.tsv` and `docs/lab/engineering/gates/core-step-dropped-tests.tsv`
+- [x] T006 Compile the window, the core tests and the window tests without warnings
+- [ ] T007 Run the new tests (left to the final test run)
+
+## Dependencies
+
+The stories follow in order. Within a story the test is written before the code.
+
+## Parallel example
+
+The document can be written beside the code.
+
+## Phase 5: Second pass of checklist, analysis and convergence (2026-12-13)
+
+- [x] T008 [US1] Remember a selection that was lost without a gesture, in `src/gui/pianoroll_raster.cpp` (FR-001)
+- [x] T009 [US1] Add the change of the active track to `earlierSelection` in `tests/gui/test_layered_roll_tools.cpp` (FR-001, FR-004)
+- [x] T010 Compile the window and the window tests

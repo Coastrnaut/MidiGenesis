@@ -1,5 +1,5 @@
 // MG-742 (R6-216) core.r6_theory_voice_consistency (spec US2, SC-003, SC-004): the metric reading of the four voice.*
-// rate metrics traces each value to located metric findings on the 24 R6-004 songs.
+// rate metrics traces each value to located metric findings on the 24 plan item 004 songs.
 //   <songs dir> <baseline file>                  check;
 //   <songs dir> <baseline file> --write-baseline  writes the six voice.* values of every song (raw and normalized
 //                                                with 17 significant digits, known/unknown, reason) from the code as it

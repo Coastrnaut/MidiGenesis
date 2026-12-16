@@ -14,15 +14,28 @@ namespace mg::gen {
 
 using theory::Scale;
 
+// MG-1645: a song made with dotted beats says so in its metadata ("beats" = "dotted"), so that notes made for it later
+// count the same way (contextFromComposition in pipeline.h reads it). Other songs have no such entry.
+inline constexpr const char* kBeatsMetadata = "beats";
+inline constexpr const char* kDottedBeats = "dotted";
+
 // Common harmonic/temporal context for generators.
 struct Context {
     TimeMap timeMap{480};
     KeySignature key{0, "major"};
     std::vector<ChordEvent> chords;  // harmony timeline (may be empty)
+    // MG-1645: drums, bass, arpeggio and accompaniment patterns count three eighths as one beat in 6/8, 9/8 and 12/8
+    // (bars with a multiple of 3 eighths, more than 3). false = every eighth is a beat, as in stored songs.
+    bool compoundBeats = false;
     Scale scale() const;
     const ChordEvent* chordAt(Tick t) const;
     Tick barTick(int bar) const { return timeMap.barToTick(bar); }
     Tick beatTicks(int bar = 0) const { return timeMap.ticksPerBeat(bar); }
+    // True when the patterns of this bar count dotted beats of three eighths.
+    bool compound(int bar) const {
+        const MeterChange m = timeMap.meterAtBar(bar);
+        return compoundBeats && m.denominator == 8 && m.numerator > 3 && m.numerator % 3 == 0;
+    }
 };
 
 // ---------------- MG-031 contour ----------------
@@ -36,10 +49,10 @@ struct PhraseSpec {
     double restProbability = 0.1;
     int notesPerBeat = 2;        // grid density (1 = quarters, 2 = eighths)
     int spanDegrees = 0;         // MG-621: scale pitches the contour covers minus one, centred in the range (0 = all)
-    // MG-1263: density as a level 0..1 (0 = off, notesPerBeat decides). n = 1 + 3 level notes per beat on average: each
+    // MG-1263: density as a level 0..1 (below 0 = off, notesPerBeat decides; 0 = one step per beat). n = 1 + 3 level notes per beat on average: each
     // beat gets floor(n) steps, and the fraction is spread evenly (beat j gets one more when floor((j+1) f) > floor(j f)),
     // at most 4 per beat.
-    double densityLevel = 0.0;
+    double densityLevel = -1.0;
 };
 Result<std::vector<Note>> generatePhrase(const PhraseSpec& spec, const Context& ctx, RandomStream& rng);
 double contourCorrelation(const std::vector<Note>& notes);  // Pearson correlation pitch vs time
@@ -64,8 +77,23 @@ MotifDef toMotifDef(const Motif& m, const std::string& provenance);
 
 // ---------------- MG-034 phrase development ----------------
 enum class PhrasePair { CallResponse, AntecedentConsequent, QuestionAnswer };
-struct PhrasePairResult { std::vector<Note> first, second; int firstEndDegree; int secondEndDegree; };
+struct PhrasePairResult {
+    std::vector<Note> first, second;
+    int firstEndDegree;
+    int secondEndDegree;
+    bool firstEndMoved = false;  // MG-2037: the first ending moved to a tone of the chord sounding under it
+    // MG-2037 (lead 2026-12-13): why it moved or not: "off", "moved", "already a chord tone", "no chord under it",
+    // "no chord tone within a fifth".
+    std::string firstEndReason = "off";
+};
 Result<PhrasePairResult> generatePhrasePair(PhrasePair type, const Motif& seed, Tick start, int barsEach, const Context& ctx, int tonicPitch, RandomStream& rng);
+// MG-2037 (opt-in): with cadenceOnChord the first phrase's ending note (the half cadence or open ending) is a tone of
+// the chord sounding at its start: when the fixed degree is not one, it moves to the nearest scale degree that is
+// (ties go down), and firstEndDegree reports the degree used. No chord there, or no scale tone of the chord within a
+// fifth: the fixed degree stays. Off (default): the output every stored song was made with.
+struct PhrasePairOptions { bool cadenceOnChord = false; };
+Result<PhrasePairResult> generatePhrasePair(PhrasePair type, const Motif& seed, Tick start, int barsEach, const Context& ctx, int tonicPitch, RandomStream& rng,
+                                            const PhrasePairOptions& options);
 
 // ---------------- MG-035 variation ----------------
 struct VariationOptions { double ornament = 0.2, passing = 0.3, neighbor = 0.2, syncopation = 0.2, octave = 0.1; };
@@ -110,7 +138,11 @@ inline constexpr int Kick = 36, Snare = 38, Clap = 39, ClosedHat = 42, PedalHat 
 // MG-653: energy also scales every hit velocity continuously (x(1 + 0.5 (energy - 0.7)); exactly x1 at the default 0.7)
 // on top of the pattern thresholds, and velocityScale scales every hit (default 1.0 = unchanged). energyVelocity = false
 // keeps the threshold-only response (the full-song engine, which applies its own continuous section dynamics).
-struct DrumSpec { std::string style = "four_on_floor"; int startBar = 0; int bars = 4; double energy = 0.7; bool fillAtEnd = true; double ghostNotes = 0.2; double velocityScale = 1.0; bool energyVelocity = true; };
+// rules (MG-1550/MG-1493): 1 = the pattern rules every stored song was made with (unchanged); 2 = a closed hat never
+// sounds on a step that has an open hat, and energy below 0.5 thins the pattern (fewer hats, extra kicks and ghost
+// notes) instead of playing one base pattern for every value from 0 to 0.5. See kDrumRulesLatest.
+struct DrumSpec { std::string style = "four_on_floor"; int startBar = 0; int bars = 4; double energy = 0.7; bool fillAtEnd = true; double ghostNotes = 0.2; double velocityScale = 1.0; bool energyVelocity = true; int rules = 1; };
+inline constexpr int kDrumRulesLatest = 2;
 Result<std::vector<Note>> generateDrums(const DrumSpec& s, const Context& ctx, RandomStream& rng);
 std::vector<std::string> drumStyles();
 

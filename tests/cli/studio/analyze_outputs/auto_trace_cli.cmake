@@ -1,5 +1,5 @@
 # MG-922 cli.r7_auto_trace: `studio auto log --trace` through the real executables (cmake -P, offline, 0 USD).
-# A workspace is imported from a development plan (tests/fixtures/mgl/genres/pop.mgl, never an R6-004 song) and three
+# A workspace is imported from a development plan (tests/fixtures/mgl/genres/pop.mgl, never an plan item 004 song) and three
 # offline runs are made (loop seed 1, loop seed 2, single seed 1).
 #  - real-shaped inputs (equivalence-checklist condition 9): the real `studio auto log` holds every field the trace
 #    reads: records[].step.kind, and on a check step evaluation.revision, checks[].id, checks[].satisfied,

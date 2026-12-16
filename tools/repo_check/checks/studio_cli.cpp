@@ -1,4 +1,4 @@
-// studio-cli (MG-866, port of the former tests/cli/studio/core/studio_cli_check.py; MG-662 R6-061): executable-level
+// studio-cli (MG-866, port of the former tests/cli/studio/core/studio_cli_check.py; MG-662): executable-level
 // checks of the studio command family through midigenesis_ws (temporary persistent project) and
 // midigenesis_studio_core (same input).
 //
@@ -10,7 +10,7 @@
 // and exits 1. mg_repo_check starts no process: every program run is a job of the R6-277 driver
 // (tests/repo_check/drivers/r6-277-jobs.cmake), which empties its own work folder, so the project folders live under
 // --scratch/<mode> (emptied when a mode starts). The steps depend on each other, so the check asks for one run per
-// driver round and replays the recorded results; project-tree hashes taken between two runs are remembered in the work
+// driver pass and replays the recorded results; project-tree hashes taken between two runs are remembered in the work
 // folder so a replay sees the state of the moment they were taken. Offline: runs only the two product executables.
 #include <algorithm>
 #include <iostream>
@@ -93,7 +93,7 @@ public:
         if (r->startFailed) throw Fail{"cannot run " + argv.front() + ": " + r->rcText};
         return {r->exit, r->out, r->err};
     }
-    // tree_hashes(root) at this point of the sequence, remembered across driver rounds.
+    // tree_hashes(root) at this point of the sequence, remembered across driver passes.
     std::map<string, string> treeHashes(const string& key, const fs::path& root) const {
         const fs::path memo = jobs_.work() / "memo" / (prefix_ + "-" + key + ".txt");
         std::map<string, string> out;
@@ -469,7 +469,7 @@ void selfTest(Cases& c, const Context& ctx) {
     c.expect("const", verdict(docjobs::replaceAll(good, "mg.studio.cli/1", "mg.studio.cli/2")) == "$.schema: const mismatch");
     c.expect("unexpected key", verdict(docjobs::replaceAll(good, "\"ok\": true,", "\"ok\": true,\n  \"extra\": 1,")) == "$: unexpected key extra");
     c.expect("wrong type", verdict(docjobs::replaceAll(good, "\"warnings\": []", "\"warnings\": [1]")) == "$.warnings[0]: wrong type");
-    c.expect("missing", verdict(docjobs::replaceAll(good, "  \"dry_run\": false\n", "  \"dry_run\": false,\n  \"x\": 0\n")) != "ok");
+    c.expect("missing", verdict(docjobs::replaceAll(good, ",\n  \"dry_run\": false", "")) == "$: missing dry_run");
     c.expect("exclusivity", verdict(docjobs::replaceAll(good, "\"ok\": true", "\"ok\": false")) == "ok/result/error exclusivity");
     c.expect("bytes repr", bytesRepr("a'\n\x01") == "b\"a'\\n\\x01\"", bytesRepr("a'\n\x01"));
 }

@@ -87,7 +87,7 @@ struct ArchiveRequest {
     // MG-1282: true replaces an existing archive file, but only in the last step, after the new archive was written
     // beside it and read back; on every failure before that, and on a crash, the old file is left as it was.
     bool replace = false;
-    platform::SaveOptions replaceOptions;  // test switches of the replace step (platform::replaceFile); no product caller
+    platform::SaveOptions replaceOptions;  // test switches of the last step (replaceFile, placeNewFile); no product caller
     ArchiveTranscripts transcripts = ArchiveTranscripts::Excluded;
     ArchiveLocalDrafts localDrafts = ArchiveLocalDrafts::Excluded;  // MG-624
     bool renders = true;  // MG-676: data-only renders of every branch head (false: the MG-353 layout exactly)
@@ -105,14 +105,18 @@ struct ArchiveReport {
     std::string sha256;             // of the whole archive file, taken before it gets its name (MG-1282)
     std::uint64_t renderBytes = 0;  // MG-676: total bytes of the renders/ entries (the measured size cost)
     std::size_t renderedHeads = 0;  // MG-676: distinct head revisions rendered
+    // MG-1282: not empty when the archive is complete and in place, but its folder could not be flushed to the device:
+    // the reason. The archive may then be missing after a power loss; callers tell the person.
+    std::string folderNotFlushed;
 };
 // MG-1282/1283: on Windows an export whose deepest path would reach 259 characters is refused before anything is
 // written.
 inline constexpr const char* kArchivePathTooLong = "ws.archive.path_too_long";
-// MG-1282: the archive was replaced and is complete, but its folder could not be flushed to the device.
-inline constexpr const char* kArchiveFolderFlush = "ws.archive.folder_flush";
+// MG-1282: without `replace`, on a disk that can name a file only at the risk of replacing another one. Refused before the
+// archive is built; with `replace` the export works there.
+inline constexpr const char* kArchiveNoSafeName = "ws.archive.no_safe_name";
 // Errors: ws.archive.target, ws.archive.exists, ws.archive.asset, ws.archive.io, ws.archive.path_too_long,
-// ws.archive.folder_flush, ws.archive.too_large, the MG-347
+// ws.archive.no_safe_name, ws.archive.too_large, the MG-347
 // backup errors, the inspectArchive errors. Messages carry no absolute paths.
 Result<ArchiveReport> exportArchive(WorkspaceStore& live, const ArchiveRequest& request, const StoreOpener& open);
 

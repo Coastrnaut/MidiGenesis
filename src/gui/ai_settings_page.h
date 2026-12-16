@@ -13,6 +13,7 @@
 
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/qt/ai_account.h"
+#include "midigenesis/qt/cli_studio_route.h"
 #include "midigenesis/qt/local_detect.h"
 
 class QLabel;
@@ -21,6 +22,10 @@ class QCheckBox;
 class QPushButton;
 class QSpinBox;
 class QPlainTextEdit;
+
+namespace mg::gui {
+class CliRouteSettingsPanel;
+}
 
 namespace mg::gui {
 
@@ -32,6 +37,8 @@ struct AiSettingsDeps {
     std::function<mg::ai::PrivacyPolicy()> privacyPolicy; // empty -> qt::defaultPrivacyPolicy()
     std::function<void(const QString&, bool)> post;       // MG-537 alert center (text, assertive)
     bool detectOnOpen = true;                             // detect when the page is first shown
+    // MG-3588: the studio's Claude Code (subscription) route; null: the page has no Claude Code section (unchanged).
+    std::shared_ptr<qt::CliStudioRoute> cliRoute;
 };
 
 class AiSettingsPage : public QWidget {
@@ -98,6 +105,10 @@ private:
     QCheckBox* grammarServer_ = nullptr;   // MG-1254
     QCheckBox* grammarPlans_ = nullptr;    // MG-1254
     void showGrammarOptions();
+    CliRouteSettingsPanel* cli_ = nullptr;  // MG-3588; null without deps.cliRoute
+
+public:
+    CliRouteSettingsPanel* cliPanel() const { return cli_; }
 };
 
 }  // namespace mg::gui

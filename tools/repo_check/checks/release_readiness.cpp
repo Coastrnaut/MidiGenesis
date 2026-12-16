@@ -1,5 +1,5 @@
 // release-readiness (CTest governance.release_readiness, governance.release_readiness_negative): MG-571 release
-// readiness gate. Port of scripts/release_readiness.py (MG-857, R6-282) with the same rules, lines, report bytes and
+// readiness gate. Port of scripts/release_readiness.py (MG-857) with the same rules, lines, report bytes and
 // exit codes; the planted cases below are the former tests/scripts/test_release_readiness.py.
 //   mg_repo_check release-readiness verify|write|check|summary [--root DIR] [--ledger PATH]
 //   mg_repo_check release-readiness --self-test [--keep DIR]
@@ -39,7 +39,7 @@ const char* const CI_VERDICTS = "docs/lab/engineering/release/ci-verdicts";
 // Gate evidence is local only: a recorded log or real-validation file that is absent here is not checked; a present one
 // is hash-checked.
 const char* const LOCAL_EVIDENCE = ".autonomy/evidence/";
-const char* const PERF_MANIFEST = "docs/lab/engineering/rounds/round3/performance/gate-manifest.json";
+const char* const PERF_MANIFEST = "tools/repo_check/data/performance/gate-manifest.json";
 const char* const WORKFLOWS = ".github/workflows";
 const char* const PACKAGING = "docs/lab/engineering/licenses-review/packaging-review.md";
 const char* const OUT_JSON = "docs/lab/engineering/release/release-readiness.json";
@@ -196,10 +196,11 @@ std::vector<AreaDef> round4Area(const Value& ledger) {
 }
 
 std::vector<AreaDef> round5Area(const Value& ledger) {
-    const Value* r5 = ledger.isObj() ? ledger.find("round5") : nullptr;
-    if (!(r5 && r5->isObj() && pyInt(r5->find("baseline_count")) && pyInt(r5->find("new_count")))) return {};
-    const auto members = ids((*r5)["baseline_count"].integer() + 1,
-                             (*r5)["baseline_count"].integer() + (*r5)["new_count"].integer());
+    const Value* block = ledger.isObj() ? ledger.find("round5") : nullptr;
+    if (!(block && block->isObj() && pyInt(block->find("baseline_count")) && pyInt(block->find("new_count"))))
+        return {};
+    const auto members = ids((*block)["baseline_count"].integer() + 1,
+                             (*block)["baseline_count"].integer() + (*block)["new_count"].integer());
     if (members.empty()) throw std::runtime_error("list index out of range");
     return {{"round5", "Round 5 full songs and albums (" + members.front() + ".." + members.back() + ")", members,
              filterIn(ROUND5_OWNER_GATES, members)}};

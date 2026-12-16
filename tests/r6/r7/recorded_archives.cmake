@@ -1,4 +1,4 @@
-# MG-976..982 (Round 7) recorded inputs of the fixture-fed entry tests, packed per entry (owner 2026-12-09, "Repack
+# MG-976..982 (the platform plan) recorded inputs of the fixture-fed entry tests, packed per entry (owner 2026-12-09, "Repack
 # before the gate"; cmake/pack_recorded.cmake). tests/r6/recorded-archives.json lists each tests/r6/eNN/recorded.tar.gz
 # with its sha256 and byte size; tests/r6/eNN/recorded/manifest.json stays a plain tracked file listing every packed
 # file with its sha256.

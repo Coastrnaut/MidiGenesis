@@ -43,6 +43,7 @@ struct LintFinding {
     std::string message;
     std::string hint;                     // concrete fix
     std::string track, section, theme;    // subjects (empty when not applicable)
+    bool tooLow = false;                  // lint.range.role_gate: the part goes below the lower end of the range
     bool operator==(const LintFinding&) const = default;
 };
 

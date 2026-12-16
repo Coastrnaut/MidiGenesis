@@ -1,12 +1,16 @@
 // MG-500 A/B audition panel.
 #include "ab_audition_panel.h"
 
+#include <QAccessible>
+#include <QComboBox>
+#include <QEvent>
 #include <QHBoxLayout>
 #include <QKeyEvent>
 #include <QKeySequence>
 #include <QSignalBlocker>
 #include <QLabel>
 #include <QPlainTextEdit>
+#include <QPointer>
 #include <QPushButton>
 #include <QShortcut>
 #include <QFormLayout>
@@ -28,7 +32,6 @@ AbAuditionPanel::AbAuditionPanel(AbAuditionController* controller, QWidget* pare
     auto* row = new QHBoxLayout();
     play_ = new QPushButton(tr("&Play / pause"), this);
     play_->setObjectName("abAuditionPlay");
-    play_->setAccessibleDescription(tr("Play or pause the side you are hearing"));
     hearA_ = new QPushButton(tr("Hear &A (original)"), this);
     hearA_->setObjectName("abAuditionHearA");
     hearA_->setAccessibleDescription(tr("Switch to the original at the same position"));
@@ -39,16 +42,30 @@ AbAuditionPanel::AbAuditionPanel(AbAuditionController* controller, QWidget* pare
     hearB_->setCheckable(true);
     toggle_ = new QPushButton(tr("S&witch A/B"), this);
     toggle_->setObjectName("abAuditionToggle");
-    toggle_->setAccessibleDescription(tr("Switch between original and candidate at the same position (Ctrl+T)"));
     stop_ = new QPushButton(tr("&Stop"), this);
     stop_->setObjectName("abAuditionStop");
-    stop_->setAccessibleDescription(tr("Stop: release every sounding note, send all-notes-off and go back to the start bar"));
     cancel_ = new QPushButton(tr("&Quit preview"), this);
     cancel_->setObjectName("abAuditionCancel");
     cancel_->setAccessibleName(tr("Cancel preview"));
     cancel_->setAccessibleDescription(tr("Cancel the preview: stop and clear it, nothing stays loaded (Alt+Q or Escape)"));
     for (auto* b : {play_, hearA_, hearB_, toggle_, stop_, cancel_}) row->addWidget(b);
     root->addLayout(row);
+    auto* acceptRow = new QHBoxLayout();
+    acceptButton_ = new QPushButton(tr("Accept the candidate..."), this);
+    acceptButton_->setObjectName("abAuditionAccept");
+    acceptButton_->setAccessibleName(tr("Accept the candidate (side B)"));
+    acceptRow->addWidget(acceptButton_);
+    keys_ = new QLabel(this);
+    keys_->setObjectName("abAuditionKeys");
+    keys_->setAccessibleDescription(tr("Keys that work while the focus is in this panel"));
+    keys_->setWordWrap(true);
+    acceptRow->addWidget(keys_, 1);
+    root->addLayout(acceptRow);
+    outcome_ = new QLabel(this);
+    outcome_->setObjectName("abAuditionOutcome");
+    outcome_->setAccessibleDescription(tr("What happened to the candidate"));
+    outcome_->setWordWrap(true);
+    root->addWidget(outcome_);
     auto* startForm = new QFormLayout();
     startBar_ = new QSpinBox(this);
     startBar_->setObjectName("abAuditionStartBar");
@@ -57,6 +74,14 @@ AbAuditionPanel::AbAuditionPanel(AbAuditionController* controller, QWidget* pare
     startBar_->setAccessibleName(tr("Start at bar"));
     startBar_->setAccessibleDescription(tr("Both sides start at the first beat of this bar"));
     startForm->addRow(tr("Start at bar n&umber"), startBar_);
+    alignment_ = new QComboBox(this);
+    alignment_->setObjectName("abAuditionAlignment");
+    alignment_->addItem(tr("Same bar and beat"), int(exporter::AbAlignment::BarBeat));
+    alignment_->addItem(tr("Same elapsed time"), int(exporter::AbAlignment::ElapsedTime));
+    alignment_->setAccessibleName(tr("Keep when switching"));
+    alignment_->setAccessibleDescription(
+        tr("What stays the same when you switch between A and B: the bar and beat, or the time since the start of the song. It applies from the next switch."));
+    startForm->addRow(tr("Keep when switching (&Z)"), alignment_);
     root->addLayout(startForm);
     state_ = new QLabel(this);
     state_->setObjectName("abAuditionState");
@@ -101,13 +126,17 @@ AbAuditionPanel::AbAuditionPanel(AbAuditionController* controller, QWidget* pare
     aligned_->setReadOnly(true);
     aligned_->setTabChangesFocus(true);
     root->addWidget(aligned_, 1);
-    auto* shortcut = new QShortcut(QKeySequence(tr("Ctrl+T")), this);
-    shortcut->setContext(Qt::WidgetWithChildrenShortcut);
-    connect(shortcut, &QShortcut::activated, this, [this] { ab_->toggle(); });
-    connect(play_, &QPushButton::clicked, this, [this] {
+    auto playOrPause = [this] {
         if (ab_->playing()) ab_->pause();
         else ab_->play();
-    });
+    };
+    toggleKey_ = addKey("compare.abToggle", tr("Compare dock A/B: Switch A/B"), QKeySequence(tr("Ctrl+T")), [this] { ab_->toggle(); });
+    playKey_ = addKey("compare.abPlay", tr("Compare dock A/B: Play or pause"), QKeySequence(tr("Ctrl+P")), playOrPause);
+    stopKey_ = addKey("compare.abStop", tr("Compare dock A/B: Stop"), QKeySequence(tr("Ctrl+.")), [this] { ab_->stop(); });
+    acceptKey_ = addKey("compare.abAccept", tr("Compare dock A/B: Accept the candidate"), QKeySequence(tr("Ctrl+Shift+A")),
+                        [this] { requestAccept(); });
+    connect(acceptButton_, &QPushButton::clicked, this, [this] { requestAccept(); });
+    connect(play_, &QPushButton::clicked, this, playOrPause);
     connect(hearA_, &QPushButton::clicked, this, [this] { ab_->switchTo(AbSide::A); });
     connect(hearB_, &QPushButton::clicked, this, [this] { ab_->switchTo(AbSide::B); });
     connect(toggle_, &QPushButton::clicked, this, [this] { ab_->toggle(); });
@@ -126,20 +155,86 @@ AbAuditionPanel::AbAuditionPanel(AbAuditionController* controller, QWidget* pare
             refresh();
         }
     });
+    connect(alignment_, qOverload<int>(&QComboBox::currentIndexChanged), this,
+            [this](int i) { ab_->setAlignment(static_cast<exporter::AbAlignment>(alignment_->itemData(i).toInt())); });
     connect(ab_, &AbAuditionController::stateChanged, this, &AbAuditionPanel::refresh);
     exposeLabelTextTree(this);
+    acceptWhy_ = tr("Open a candidate in the Candidates tab first.");
+    showKeys();
     refresh();
+}
+
+QShortcut* AbAuditionPanel::addKey(const char* id, const QString& label, const QKeySequence& key, std::function<void()> run) {
+    auto* shortcut = new QShortcut(key, this);
+    shortcut->setContext(Qt::WidgetWithChildrenShortcut);
+    // Listed in the keyboard action map (MG-527) under this id; the host adds the scope of its dock.
+    shortcut->setProperty("mgKeyId", QString::fromLatin1(id));
+    shortcut->setProperty("mgKeyLabel", label);
+    connect(shortcut, &QShortcut::activated, this, std::move(run));
+    return shortcut;
+}
+
+void AbAuditionPanel::showKeys() {
+    auto keyOf = [](const QShortcut* s) {
+        const QString key = s->key().toString(QKeySequence::NativeText);
+        return key.isEmpty() ? AbAuditionPanel::tr("no key") : key;
+    };
+    const QString play = keyOf(playKey_), swap = keyOf(toggleKey_), stop = keyOf(stopKey_), accept = keyOf(acceptKey_);
+    keys_->setText(tr("Keys in this panel: play or pause %1, switch A/B %2, stop %3, accept %4.").arg(play, swap, stop, accept));
+    play_->setAccessibleDescription(tr("Play or pause the side you are hearing (%1)").arg(play));
+    toggle_->setAccessibleDescription(tr("Switch between original and candidate at the same position (%1)").arg(swap));
+    stop_->setAccessibleDescription(
+        tr("Stop: release every sounding note, send all-notes-off and go back to the start bar (%1)").arg(stop));
+    const QString what = tr("Work out the result, ask, and add the candidate's changes to your song as one new version (%1)").arg(accept);
+    acceptButton_->setAccessibleDescription(acceptButton_->isEnabled() ? what : tr("%1. Not available: %2").arg(what, acceptWhy_));
+    acceptButton_->setToolTip(acceptButton_->accessibleDescription());
+}
+
+void AbAuditionPanel::setAcceptState(bool available, const QString& why) {
+    acceptAvailable_ = available;
+    acceptWhy_ = why;
+    outcome_->clear();
+    refresh();
+}
+
+void AbAuditionPanel::setOutcome(const QString& text) {
+    outcome_->setText(text);
+    if (text.isEmpty() || !QAccessible::isActive()) return;
+    QAccessibleAnnouncementEvent ev(outcome_, text);
+    ev.setPoliteness(QAccessible::AnnouncementPoliteness::Polite);
+    QAccessible::updateAccessibility(&ev);
+}
+
+void AbAuditionPanel::requestAccept() {
+    if (!ab_->loaded()) {
+        setOutcome(tr("Nothing was changed. Open a candidate in the Candidates tab first."));
+        return;
+    }
+    if (!acceptAvailable_ || !accept_) {
+        setOutcome(tr("Nothing was changed. %1").arg(acceptWhy_));
+        return;
+    }
+    const QPointer<AbAuditionPanel> self(this);
+    const auto accept = accept_;  // held here: the panel can be closed while the question is open
+    const QString outcome = accept();
+    if (self) setOutcome(outcome);
 }
 
 void AbAuditionPanel::refresh() {
     const bool ready = ab_->loaded() && !ab_->stale();
     for (auto* b : {play_, hearA_, hearB_, toggle_, loopApply_, loopClear_}) b->setEnabled(ready);
     startBar_->setEnabled(ready);
+    acceptButton_->setEnabled(ab_->loaded() && acceptAvailable_);
+    showKeys();
     stop_->setEnabled(ab_->loaded());    // also when stale: stop still releases notes
     cancel_->setEnabled(ab_->loaded());
     {
         const QSignalBlocker block(startBar_);
         startBar_->setValue(ab_->startBar());
+    }
+    {
+        const QSignalBlocker block(alignment_);
+        alignment_->setCurrentIndex(alignment_->findData(int(ab_->alignment())));
     }
     const int bars = ready ? std::max(1, ab_->activeSong().totalBars()) : 1;
     loopFrom_->setMaximum(bars);
@@ -179,6 +274,18 @@ void AbAuditionPanel::keyPressEvent(QKeyEvent* event) {
     QWidget::keyPressEvent(event);
 }
 
+void AbAuditionPanel::changeEvent(QEvent* event) {
+    if (event->type() == QEvent::ActivationChange && acceptKey_) showKeys();
+    QWidget::changeEvent(event);
+}
+
+void AbAuditionPanel::showEvent(QShowEvent* event) {
+    showKeys();
+    QWidget::showEvent(event);
+}
+
+QString AbAuditionPanel::outcomeText() const { return outcome_->text(); }
+QString AbAuditionPanel::keysText() const { return keys_->text(); }
 QString AbAuditionPanel::stateText() const { return state_->text(); }
 QString AbAuditionPanel::alignedText() const { return aligned_->toPlainText(); }
 

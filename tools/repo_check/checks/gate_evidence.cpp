@@ -1,4 +1,4 @@
-// gate-evidence (CTest governance.gate_evidence and governance.gate_evidence_negative; MG-858, R6-283; was
+// gate-evidence (CTest governance.gate_evidence and governance.gate_evidence_negative; MG-858; was
 // scripts/gate_evidence_check.py of MG-570): offline check of recorded native gate manifests, "no pass on missing
 // tests" against a `ctest -N` list of the same revision, and the hosted windows-ci run of the gated commit.
 //
@@ -65,8 +65,20 @@ const std::vector<Required>& requiredSteps() {
     };
     return r;
 }
+// Owner decision 96 (2026-12-14): the fast gate's default steps. A manifest with a test-product step is a fast-gate run
+// and needs these three; the Qt-free proof is its configure step's link-closure guard plus the Qt-free tests that
+// test-product runs (cmake/gate.cmake), so it has no core steps.
+const std::vector<Required>& fastRequiredSteps() {
+    static const std::vector<Required> r = {
+        {"configure", {"configure"}, "cmake --preset windows-msvc"},
+        {"build-release", {"build-release"}, "--preset windows-msvc-release"},
+        {"test-product", {"test-product"}, "ctest --preset windows-msvc-product"},
+    };
+    return r;
+}
 bool isTestStep(const std::string& n) {
-    return n == "test-release" || n == "test-debug" || n == "core-test" || n == "core-test-release";
+    return n == "test-release" || n == "test-product" || n == "test-debug" || n == "core-test" ||
+           n == "core-test-release";
 }
 
 // MG-1202: a gate run on the Ninja + sccache presets records "preset_family": "windows-msvc-ninja" in its manifest
@@ -333,7 +345,7 @@ ManifestResult checkManifest(const fs::path& root, const fs::path& mpath, const 
     if (badFamily) findings.push_back(rel + ": preset_family is not a string");
     else if (!family.empty() && !ninja)
         findings.push_back(rel + ": unsupported preset_family '" + family + "' (" + kNinjaFamily + " or no key)");
-    for (const auto& req : requiredSteps()) {
+    for (const auto& req : steps.find("test-product") ? fastRequiredSteps() : requiredSteps()) {
         std::vector<const Value*> present;
         for (const auto& n : req.names)
             if (const Value* s = steps.find(n)) present.push_back(s);
@@ -345,6 +357,13 @@ ManifestResult checkManifest(const fs::path& root, const fs::path& mpath, const 
                    })) {
             findings.push_back(rel + ": step " + req.group + " did not run '" + want + "'");
         }
+    }
+    // Owner decision 96 (review L2): a fast-gate record needs the whole product suite. A test-product step narrowed
+    // with an include (-R) or exclude (-E) pattern, for example through GATE_TEST_REGEX, cannot be recorded.
+    if (const Value* tp = steps.find("test-product")) {
+        const std::string cmd = strOf(tp->isObj() ? tp->get("command", Value::string("")) : Value::string(""));
+        if (cmd.find(" -R ") != std::string::npos || cmd.find(" -E ") != std::string::npos)
+            findings.push_back(rel + ": step test-product was narrowed (" + cmd + "); a fast-gate record needs the whole product suite");
     }
     out.manifest = std::move(m);
     return out;
@@ -899,6 +918,15 @@ std::vector<std::pair<std::string, Mutation>> plantedCases() {
         {"step exit code", [](Fixture& c) { c.exit["build-release"] = 1; }},
         {"log hash mismatch", [](Fixture& c) { c.tamper.insert("test-release"); }},
         {"missing core step", [](Fixture& c) { c.drop.insert("core-test-release"); }},
+        // Owner decision 96 (review L2): a fast-gate run whose test-product step was narrowed by -R.
+        {"fast gate narrowed", [](Fixture& c) {
+             for (auto& [n, b] : c.files)
+                 if (n == "test-release") n = "test-product";
+             c.cmds["test-product"] = "ctest --preset windows-msvc-product --repeat until-pass:2 -j 24 -R ^a\\.";
+             c.drop.insert("core-configure");
+             c.drop.insert("core-build-release");
+             c.drop.insert("core-test-release");
+         }},
         {"missing release tests", [](Fixture& c) { c.drop.insert("test-release"); }},
         {"missing configure", [](Fixture& c) { c.drop.insert("configure"); }},
         {"core build not core preset", [](Fixture& c) { c.cmds["core-build-release"] = "cmake --build --preset windows-msvc-release"; }},
@@ -1072,7 +1100,7 @@ void selfTest(Cases& c, const Context&) {
     std::ostringstream sink;
     int count = 0;
     const int failures = plantedSelfTest(head, sink, count);
-    c.expect("planted-table", failures == 0 && count == 29, "planted table: " + sink.str());
+    c.expect("planted-table", failures == 0 && count == 30, "planted table: " + sink.str());
     // Each planted case refuses with the expected reason text.
     const std::vector<std::pair<std::string, std::string>> needles = {
         {"dirty worktree", "worktree_dirty is True (must be false)"},
@@ -1081,6 +1109,7 @@ void selfTest(Cases& c, const Context&) {
         {"step exit code", "step build-release exit code 1"},
         {"log hash mismatch", "step test-release log SHA-256 differs from the manifest"},
         {"missing core step", "required step core-test missing (one of core-test, core-test-release)"},
+        {"fast gate narrowed", "step test-product was narrowed"},
         {"core build not core preset", "step core-build did not run '--preset windows-msvc-core-'"},
         {"test not in log (missing)", "1 listed test(s) missing from the log: d.four"},
         {"extra test in log", "1 test(s) in the log but not in ctest -N: c.three"},

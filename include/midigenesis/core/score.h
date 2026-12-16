@@ -61,6 +61,10 @@ struct Track {
     std::string group;  // MG-438 optional flat group label; serialized only when non-empty
     std::vector<Note> notes;
     std::vector<ControlEvent> controls;
+    // MG-3582 optional source route (the port and channel the part came from, for exact replay); both set or both -1.
+    // Serialized as "source" only when set, so songs without one keep their bytes. Port is 0-based, channel 0..15.
+    int sourcePort = -1;
+    int sourceChannel = -1;
     void sortEvents();
     bool operator==(const Track&) const = default;
 };
@@ -85,6 +89,7 @@ struct ChordEvent {
     std::vector<int> pitchClasses;
     int bass = -1;       // pitch class of bass, -1 = root
     bool locked = false;
+    bool estimated = false;  // MG-1602: guessed from the notes of an imported file; saved only when true
     bool operator==(const ChordEvent&) const = default;
 };
 

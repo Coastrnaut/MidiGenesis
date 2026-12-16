@@ -1,5 +1,5 @@
 #pragma once
-// Minimal XML reader with xml.etree.ElementTree semantics for ported checks (MG-845, R6-269). Header-only.
+// Minimal XML reader with xml.etree.ElementTree semantics for ported checks (MG-845). Header-only.
 // Elements, attributes, text and tail, the five predefined entities and character references, comments, processing
 // instructions, CDATA and a skipped DOCTYPE; names use ElementTree's '{uri}local' form for default and prefixed
 // namespaces (xmlns attributes are consumed). Comments and processing instructions are dropped and the text around

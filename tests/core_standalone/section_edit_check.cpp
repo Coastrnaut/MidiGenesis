@@ -12,6 +12,8 @@
 
 #include "midigenesis/arrange/section_edit.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/core/region_locks.h"
+#include "midigenesis/midi/smf.h"
 #include "midigenesis/timeline/hierarchy.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
@@ -259,6 +261,33 @@ int checkResizeSplit() {
     CHECK(out.chords[1].duration == 3 * L && pv->summary.chordsShortened == 1 && out.chords[2].start == 7 * L);
     CHECK(out.keyChanges[0].bar == 7);
 
+    // MG-1160 amendment 001: settings made in the removed bar that C relies on stay at the cut; the tempo stays where it was.
+    Composition set = c;
+    set.timeMap.setTempo(7 * L + L / 2, 90.0);
+    set.keyChanges = {{7, {2, "minor"}}, {12, {7, "major"}}};
+    set.tracks[0].controls.push_back({7 * L + 10, ControlType::ProgramChange, 40, 0});
+    set.tracks[0].controls.push_back({7 * L + 20, ControlType::ControlChange, 11, 80});
+    set.tracks[0].sortEvents();
+    const SectionEditRequest shorter{SectionOp::Resize, 1, 3};
+    CHECK(roundTrip(set, shorter, &out) == 0);
+    CHECK((out.tracks[0].controls == std::vector<ControlEvent>{{0, ControlType::ControlChange, 7, 100},
+                                                               {7 * L, ControlType::ProgramChange, 40, 0},
+                                                               {7 * L, ControlType::ControlChange, 64, 127},
+                                                               {7 * L, ControlType::ControlChange, 11, 80}}));
+    CHECK((out.keyChanges == std::vector<KeyChange>{{7, {2, "minor"}}, {11, {7, "major"}}}));
+    CHECK(out.timeMap.tempos().size() == 2 && out.timeMap.tempos()[1].tick == 7 * L + L / 2 && out.timeMap.microsAt(8 * L) == set.timeMap.microsAt(8 * L));
+    pv = previewSectionEdit(set, shorter);
+    CHECK(pv.ok() && pv->text().find("3 settings made in the removed bars stay for the music after them") != std::string::npos);
+    SectionEditRequest notesStay = shorter;
+    notesStay.notes = ContentPolicy::StayInPlace;
+    CHECK(roundTrip(set, notesStay, &out) == 0);
+    CHECK(out.tracks == set.tracks && out.keyChanges.size() == 2 && out.keyChanges[0].bar == 7);
+    Composition tail = c;  // the same in the last section goes with the bar
+    tail.keyChanges.push_back({15, {2, "minor"}});
+    tail.tracks[0].controls.push_back({15 * L, ControlType::ProgramChange, 40, 0});
+    CHECK(roundTrip(tail, SectionEditRequest{SectionOp::Resize, 3, 3}, &out) == 0);
+    CHECK(out.keyChanges == c.keyChanges && out.tracks[0].controls == c.tracks[0].controls);
+
     // Split B after 1 bar: content identical.
     CHECK(roundTrip(c, SectionEditRequest{SectionOp::Split, 1, 1}, &out) == 0);
     CHECK((labelsOf(out) == std::vector<std::string>{"A@0+4", "B@4+1", "B (2)@5+3", "C@8+4", "D@12+4"}));
@@ -269,6 +298,258 @@ int checkResizeSplit() {
     CHECK(refusedUnchanged(c, SectionEditRequest{SectionOp::Split, 1, 0}, "section.bad_split") == 0);
     CHECK(refusedUnchanged(c, SectionEditRequest{SectionOp::Split, 1, 4}, "section.bad_split") == 0);
     CHECK(refusedUnchanged(c, SectionEditRequest{SectionOp::Split, 9, 1}, "section.bad_index") == 0);
+    return 0;
+}
+
+// MG-1160: deleting B (bars 5-8) or D; which material goes, what is kept for the music after the cut, every refusal.
+// The channel events of `channel` in the exported file, as {tick, status kind, data...}, notes left out.
+std::vector<std::vector<int>> exportedSettings(const Composition& c, int channel) {
+    std::vector<std::vector<int>> out;
+    const auto file = midi::readSmf(midi::writeSmf(midi::compositionToSmf(c)));
+    if (!file.ok()) return out;
+    for (const auto& track : file->tracks)
+        for (const auto& e : track.events) {
+            if (e.isMeta() || e.isSysEx() || e.channel() != channel || e.kind() == 0x90 || e.kind() == 0x80) continue;
+            std::vector<int> row{static_cast<int>(e.tick), e.kind()};
+            for (const auto b : e.data) row.push_back(b);
+            out.push_back(row);
+        }
+    return out;
+}
+
+// Settings that only work in order: bank before program, and the sequences of parameter numbers and data.
+int checkDeleteOrder() {
+    const auto cc = [](Tick t, int a, int b) { return ControlEvent{t, ControlType::ControlChange, a, b}; };
+    const auto program = [](Tick t, int p) { return ControlEvent{t, ControlType::ProgramChange, p, 0}; };
+    const SectionEditRequest b{SectionOp::Delete, 1, 0};  // bars 5 to 8
+    const int cut = static_cast<int>(4 * L);
+    Composition plain = fixture();
+    plain.tracks[0].controls.clear();
+    Composition out;
+
+    // Bank in bar 6, program in bar 7: the bank arrives one tick before the program, also in the file.
+    Composition c = plain;
+    c.tracks[0].controls = {cc(5 * L, 0, 2), cc(5 * L, 32, 1), program(6 * L, 40)};
+    CHECK(roundTrip(c, b, &out) == 0);
+    CHECK((out.tracks[0].controls == std::vector<ControlEvent>{cc(4 * L - 1, 0, 2), cc(4 * L - 1, 32, 1), program(4 * L, 40)}));
+    CHECK((exportedSettings(out, 0) == std::vector<std::vector<int>>{
+        {0, 0xC0, 0}, {cut - 1, 0xB0, 0, 2}, {cut - 1, 0xB0, 32, 1}, {cut, 0xC0, 40}}));
+
+    // The program stands at the bar line after the cut; a bank sent with it belongs to a later program.
+    c.tracks[0].controls = {cc(5 * L, 0, 2), program(8 * L, 40), cc(8 * L, 0, 3)};
+    CHECK(roundTrip(c, b, &out) == 0);
+    CHECK((exportedSettings(out, 0) == std::vector<std::vector<int>>{{0, 0xC0, 0}, {cut - 1, 0xB0, 0, 2}, {cut, 0xC0, 40}, {cut, 0xB0, 0, 3}}));
+
+    // A bank after the last program waits for the next one and does not change the instrument at the cut.
+    c.tracks[0].controls = {program(5 * L, 40), cc(6 * L, 0, 2), program(10 * L, 41)};
+    CHECK(roundTrip(c, b, &out) == 0);
+    CHECK((out.tracks[0].controls == std::vector<ControlEvent>{program(4 * L, 40), cc(4 * L, 0, 2), program(6 * L, 41)}));
+
+    // The first section: the export sends the bank first at tick 0.
+    c.tracks[0].controls = {cc(L, 0, 2), program(2 * L, 40)};
+    CHECK(roundTrip(c, SectionEditRequest{SectionOp::Delete, 0, 0}, &out) == 0);
+    CHECK((exportedSettings(out, 0) == std::vector<std::vector<int>>{{0, 0xB0, 0, 2}, {0, 0xC0, 40}}));
+
+    // A bend range of twelve semitones, closed with the null parameter: the whole sequence, in order.
+    const std::vector<std::pair<int, int>> range = {{101, 0}, {100, 0}, {6, 12}, {101, 127}, {100, 127}};
+    const auto at = [&](Tick t, const std::vector<std::pair<int, int>>& values) {
+        std::vector<ControlEvent> v;
+        for (const auto& [a, value] : values) v.push_back(cc(t, a, value));
+        return v;
+    };
+    c.tracks[0].controls = at(5 * L, range);
+    CHECK(roundTrip(c, b, &out) == 0);
+    CHECK(out.tracks[0].controls == at(4 * L, range));
+    CHECK((exportedSettings(out, 0) == std::vector<std::vector<int>>{{0, 0xC0, 0},
+                                                                     {cut, 0xB0, 101, 0},
+                                                                     {cut, 0xB0, 100, 0},
+                                                                     {cut, 0xB0, 6, 12},
+                                                                     {cut, 0xB0, 101, 127},
+                                                                     {cut, 0xB0, 100, 127}}));
+
+    // Two parameters, bend range and fine tuning, both stay; data the next bar sends comes after them.
+    const std::vector<std::pair<int, int>> two = {{101, 0}, {100, 0}, {6, 12}, {100, 1}, {6, 70}, {38, 5}};
+    c.tracks[0].controls = at(5 * L, {two.begin(), two.begin() + 3});
+    for (const ControlEvent& e : at(6 * L, {two.begin() + 3, two.end()})) c.tracks[0].controls.push_back(e);
+    c.tracks[0].controls.push_back(cc(8 * L, 6, 71));
+    CHECK(roundTrip(c, b, &out) == 0);
+    auto expected = at(4 * L, two);
+    expected.push_back(cc(4 * L, 6, 71));
+    CHECK(out.tracks[0].controls == expected);
+
+    // The same setup again in the deleted bars changes nothing.
+    c.tracks[0].controls = at(0, range);
+    for (const ControlEvent& e : at(5 * L, range)) c.tracks[0].controls.push_back(e);
+    CHECK(roundTrip(c, b, &out) == 0);
+    CHECK(out.tracks[0].controls == at(0, range));
+
+    // A track that only holds controllers for another track on its channel has nothing of its own after the cut.
+    c = plain;
+    Track lane;
+    lane.id = c.allocateId();
+    lane.name = "controllers";
+    lane.controls.push_back(cc(5 * L, 7, 40));
+    c.tracks.push_back(lane);
+    CHECK(roundTrip(c, b, &out) == 0);
+    CHECK((out.tracks.back().controls == std::vector<ControlEvent>{cc(4 * L, 7, 40)}));
+
+    // The first section holds a key change: it becomes the song's own key, also when it stands on the bar line at the cut.
+    for (const int bar : {2, 4}) {
+        c = plain;
+        c.keyDeclared = false;
+        c.keyChanges = {{bar, {9, "minor"}}, {8, {7, "major"}}};
+        CHECK(roundTrip(c, SectionEditRequest{SectionOp::Delete, 0, 0}, &out) == 0);
+        CHECK((out.key == KeySignature{9, "minor"} && out.keyDeclared && out.keyChanges == std::vector<KeyChange>{{4, {7, "major"}}}));
+    }
+
+    // Pickups: a note on the last beat before the section, or before the one after it.
+    const auto noticeWith = [&](std::initializer_list<int> bars) {
+        Composition song = plain;
+        for (const int bar : bars) {
+            song.tracks[1].notes.push_back({song.allocateId(), bar * L - 240, 240, 50, 90});
+            for (Note& n : song.tracks[1].notes) {
+                if (n.start == bar * L + 240) n.start = bar * L;        // the note the pickup leads to
+                if (n.start == (bar - 1) * L + 240) n.duration = 0;     // marked: the bar of the pickup is empty before it
+            }
+            std::erase_if(song.tracks[1].notes, [](const Note& n) { return n.duration == 0; });
+        }
+        song.tracks[1].sortEvents();
+        auto pv = previewSectionEdit(song, b);
+        return pv.ok() ? pv->text() : std::string("refused");
+    };
+    CHECK(noticeWith({}).find("pickup") == std::string::npos);
+    CHECK(noticeWith({4}).find("Note: the pickup into the deleted section stays before the cut\n") != std::string::npos);
+    CHECK(noticeWith({8}).find("Note: the pickup into the next section goes with the deleted bars\n") != std::string::npos);
+    CHECK(noticeWith({4, 8}).find("stays before the cut, and the pickup into the next section goes") != std::string::npos);
+    return 0;
+}
+
+int checkDelete() {
+    const Composition c = fixture();
+    const SectionEditRequest b{SectionOp::Delete, 1, 0};
+    Composition out;
+    CHECK(roundTrip(c, b, &out) == 0);
+    CHECK((labelsOf(out) == std::vector<std::string>{"A@0+4", "C@4+4", "D@8+4"}));
+    for (std::size_t t = 0; t < 2; ++t)
+        for (const Note& n : c.tracks[t].notes) {
+            const Note* r = findNote(out, n.id);
+            const int bar = static_cast<int>(n.start / L);
+            if (bar >= 4 && bar < 8) { CHECK(r == nullptr); continue; }
+            Note expected = n;
+            if (bar >= 8) expected.start -= 4 * L;
+            CHECK(r != nullptr && *r == expected);
+        }
+    CHECK((out.tracks[0].controls == std::vector<ControlEvent>{{0, ControlType::ControlChange, 7, 100}, {4 * L, ControlType::ControlChange, 64, 127}}));
+    CHECK(out.chords.size() == 3 && out.chords[1].root == 2 && out.chords[1].start == 4 * L && out.chords[2].start == 8 * L);
+    CHECK((out.keyChanges == std::vector<KeyChange>{{4, {7, "major"}}}));
+    auto pv = previewSectionEdit(c, b);
+    CHECK(pv.ok() && pv->label == "Delete section 'B'" && sectionOpName(SectionOp::Delete) == "delete");
+    CHECK(pv->summary.notesRemoved == 9 && pv->summary.notesMoved == 16 && pv->summary.controlsRemoved == 0 && pv->summary.controlsMoved == 2);
+    CHECK(pv->text().find("1 deleted note sounded past the deleted bars") != std::string::npos);
+
+    // A note from A that sounds into B loses the time of B only.
+    Composition held = c;
+    const StableId heldId = held.allocateId();
+    held.tracks[1].notes.push_back({heldId, 3 * L, 6 * L, 20, 90});  // bar 4 to the end of bar 9
+    held.tracks[1].sortEvents();
+    CHECK(roundTrip(held, b, &out) == 0);
+    CHECK(findNote(out, heldId)->start == 3 * L && findNote(out, heldId)->duration == 2 * L);
+
+    // Settings made in B that C relies on move to the cut; those C makes itself, and one-shot messages, do not.
+    Composition set = c;
+    set.timeMap.setTempo(5 * L, 90.0);
+    set.timeMap.setTempo(6 * L, 140.0);
+    set.timeMap.setTempo(10 * L, 100.0);
+    set.timeMap.setMeter(6, 2, 2);  // same bar length
+    set.keyChanges = {{5, {2, "minor"}}, {12, {7, "major"}}};
+    auto& ctl = set.tracks[0].controls;  // has volume 100 at 0 and the pedal at bar 9
+    ctl.push_back({2 * L, ControlType::PitchBend, 0, 512});
+    ctl.push_back({5 * L, ControlType::ProgramChange, 40, 0});
+    ctl.push_back({5 * L, ControlType::ControlChange, 11, 30});
+    ctl.push_back({6 * L, ControlType::ControlChange, 11, 80});
+    ctl.push_back({6 * L, ControlType::ControlChange, 7, 100});  // as before B
+    ctl.push_back({6 * L, ControlType::ControlChange, 64, 1});   // C sets its own
+    ctl.push_back({7 * L, ControlType::ControlChange, 123, 0});  // all notes off
+    ctl.push_back({7 * L, ControlType::PolyPressure, 60, 9});
+    ctl.push_back({7 * L, ControlType::PitchBend, 0, 0});
+    set.tracks[0].sortEvents();
+    CHECK(roundTrip(set, b, &out) == 0);
+    CHECK((out.tracks[0].controls == std::vector<ControlEvent>{{0, ControlType::ControlChange, 7, 100},
+                                                               {2 * L, ControlType::PitchBend, 0, 512},
+                                                               {4 * L, ControlType::ProgramChange, 40, 0},
+                                                               {4 * L, ControlType::ControlChange, 64, 127},
+                                                               {4 * L, ControlType::ControlChange, 11, 80},
+                                                               {4 * L, ControlType::PitchBend, 0, 0}}));
+    CHECK(out.timeMap.tempos().size() == 3 && out.timeMap.microsAt(4 * L - 1) == set.timeMap.microsAt(0));
+    CHECK(out.timeMap.microsAt(4 * L) == set.timeMap.microsAt(8 * L) && out.timeMap.microsAt(6 * L) == set.timeMap.microsAt(10 * L));
+    CHECK(out.timeMap.meterAtBar(3).numerator == 4 && out.timeMap.meterAtBar(4).numerator == 2);
+    CHECK((out.keyChanges == std::vector<KeyChange>{{4, {2, "minor"}}, {8, {7, "major"}}}));
+    pv = previewSectionEdit(set, b);
+    CHECK(pv.ok() && pv->text().find("6 settings made in the deleted bars stay for the music after them") != std::string::npos);
+    CHECK(pv->text().find("1 tempo change goes with the deleted bars") != std::string::npos);
+
+    // The same settings in the last section go with it.
+    Composition tail = c;
+    tail.timeMap.setTempo(13 * L, 90.0);
+    tail.keyChanges.push_back({13, {2, "minor"}});
+    tail.tracks[0].controls.push_back({13 * L, ControlType::ProgramChange, 40, 0});
+    CHECK(roundTrip(tail, SectionEditRequest{SectionOp::Delete, 3, 0}, &out) == 0);
+    CHECK(out.timeMap.tempos().size() == 1 && out.keyChanges == c.keyChanges && out.tracks[0].controls == c.tracks[0].controls);
+
+    // The first section: the tempo of bar 2 becomes the song's first tempo, which the song then states itself.
+    Composition head = c;
+    head.tempoDeclared = false;
+    head.timeMap.setTempo(L, 90.0);
+    CHECK(roundTrip(head, SectionEditRequest{SectionOp::Delete, 0, 0}, &out) == 0);
+    CHECK(out.tempoDeclared && out.timeMap.tempos().size() == 1 && out.timeMap.microsAt(0) == head.timeMap.microsAt(L));
+    CHECK((out.tracks[0].controls.front() == ControlEvent{0, ControlType::ControlChange, 7, 100}));
+
+    // Refusals.
+    Composition one = c;
+    one.sections.resize(1);
+    CHECK(refusedUnchanged(one, SectionEditRequest{SectionOp::Delete, 0, 0}, "section.last_section") == 0);
+    CHECK(refusedUnchanged(c, SectionEditRequest{SectionOp::Delete, 1, 0, ContentPolicy::StayInPlace, ContentPolicy::FollowSection}, "section.bad_policy") == 0);
+    CHECK(refusedUnchanged(c, SectionEditRequest{SectionOp::Delete, 1, 0, ContentPolicy::FollowSection, ContentPolicy::StayInPlace}, "section.bad_policy") == 0);
+    CHECK(refusedUnchanged(c, SectionEditRequest{SectionOp::Delete, 4, 0}, "section.bad_index") == 0);
+    Composition mt = c;
+    mt.timeMap.setMeter(10, 3, 4);
+    CHECK(refusedUnchanged(mt, b, "section.meter_varies") == 0);
+    CHECK(previewSectionEdit(mt, b).error().message.find("bar 11") != std::string::npos);
+    Composition lt = c;
+    lt.tracks[1].locked = true;
+    CHECK(refusedUnchanged(lt, b, "section.locked") == 0);
+    // Only a controller event of the locked track would change.
+    Composition lctl = c;
+    Track pedal;
+    pedal.id = lctl.allocateId();
+    pedal.name = "pedal";
+    pedal.locked = true;
+    pedal.controls.push_back({5 * L, ControlType::ControlChange, 64, 127});
+    lctl.tracks.push_back(pedal);
+    CHECK(refusedUnchanged(lctl, b, "section.locked") == 0);
+    for (std::size_t i : {std::size_t{1}, std::size_t{2}}) {  // the section itself, or a later one that would move
+        Composition ls = c;
+        ls.sections[i].locked = true;
+        CHECK(refusedUnchanged(ls, b, "section.locked") == 0);
+    }
+    Composition early = c;
+    early.sections[0].locked = true;  // an earlier one is not touched
+    CHECK(roundTrip(early, b, &out) == 0);
+    Composition ln = c;
+    for (auto& n : ln.tracks[0].notes)
+        if (n.start == 5 * L) n.locked = true;
+    CHECK(refusedUnchanged(ln, b, "section.locked") == 0);
+    Composition lch = c;
+    lch.chords[1].locked = true;
+    CHECK(refusedUnchanged(lch, b, "section.locked") == 0);
+    Composition range = c;
+    RegionLock rl;
+    rl.id = "rl1";
+    rl.start = 9 * L;
+    rl.end = 10 * L;
+    rl.reason = "approved";
+    CHECK(setRegionLocks(range, {rl}).ok());
+    CHECK(refusedUnchanged(range, b, "section.locked") == 0);
     return 0;
 }
 
@@ -386,6 +667,8 @@ MG_TEST_MAIN(section_edit_check) {
     CHECK(checkMove() == 0);
     CHECK(checkDuplicate() == 0);
     CHECK(checkResizeSplit() == 0);
+    CHECK(checkDelete() == 0);
+    CHECK(checkDeleteOrder() == 0);
     CHECK(checkLocks() == 0);
     CHECK(checkStaleAndStructure() == 0);
     CHECK(checkPerformance() == 0);

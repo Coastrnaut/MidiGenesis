@@ -6,6 +6,7 @@
 //   scope, IDs, owning tracks, track and note locks) and applied as ONE StudioDocument::apply step (one undo step).
 // Seam for MG-327: the workspace service will implement EditSink with its durable revision transaction; the widget
 // and gesture code do not change. Not wired into MainWindow (the old single-track roll stays the default editor).
+#include <QElapsedTimer>
 #include <QObject>
 #include <memory>
 #include <optional>
@@ -29,7 +30,7 @@ public:
     LayeredRollEditor(StudioDocument* doc, LayeredRollWidget* view, QObject* parent = nullptr);
     ~LayeredRollEditor() override;
 
-    const mg::roll::TrackLayerModel& layers() const { return layers_; }
+    const mg::roll::TrackLayerModel& layers() const { return layers_; }  // as stored, without an isolation
     // Replaces the layer settings (view preferences; never written to the song) and refreshes the view.
     void setLayers(const mg::roll::TrackLayerModel& layers);
     Status setActiveTrack(StableId trackId);  // errors as TrackLayerModel::setActive
@@ -42,6 +43,16 @@ public:
     const std::string& confirmedToken() const { return confirmed_; }
     QString scopeDescription() const;
     std::shared_ptr<const mg::roll::Scene> scene() const { return scene_; }
+
+    // MG-1562 isolation: shows only some tracks, only some bars, or both, until it ends. A view state: layers(), the song
+    // and the saved view never change by it, so ending it shows exactly what was shown before. While bars are isolated, an
+    // edit that would leave a note where it cannot be seen is refused (pianoroll.outside_isolation).
+    struct BarRange {  // half-open, zero-based
+        int begin = 0, end = 0;
+        bool operator==(const BarRange&) const = default;
+    };
+    const std::vector<StableId>& isolatedTracks() const { return isolatedTracks_; }
+    const std::vector<BarRange>& isolatedBars() const { return isolatedBars_; }
 
     Status submit(const mg::roll::NoteEdit& edit, const mg::roll::EditScope& scope) override;
     // MG-424 expression lanes: validated against the CURRENT scope, applied as ONE StudioDocument::apply step.
@@ -62,6 +73,15 @@ public:
 
 public slots:
     void confirmScope();  // confirms the CURRENT scope; any later scope change needs a new confirmation
+    void toggleTrackIsolation();  // the active track and the tracks of selected notes, or off
+    void toggleBarIsolation();    // the bars in which the selected notes sound, or off
+    void endIsolation();          // both
+    // MG-1560: previews the selection on the view's grid, inside its time range; 0 = straight, 50..75 = swing percent.
+    void quantizeFromView(int swingPercent);
+    // MG-1574: every visible, unlocked track can be edited for a moment. Afterwards mode, chosen tracks and confirmation are
+    // as before. Holding the button keeps it on until the release; a short click keeps it on for one edit.
+    void beginWideScope();
+    void endWideScope();
     void refresh();  // rebuild scene from the document, reconcile layers, push scene/layers/scope to the view
 
 private:
@@ -76,11 +96,29 @@ private:
     mg::roll::EditMode mode_ = mg::roll::EditMode::Focus;
     std::vector<StableId> chosen_;
     std::string confirmed_;
+    struct Narrow {  // MG-1574: the scope to return to
+        mg::roll::EditMode mode;
+        std::vector<StableId> chosen;
+        std::string confirmed;
+    };
+    std::optional<Narrow> narrow_;
+    QElapsedTimer wideSince_;
+    bool wideHeld_ = false, wideEdited_ = false;
+    void wideButton(bool down);
+    void wideEditDone();
+    void keepScope();  // the scope of now stays and the moment is over
     std::optional<mg::roll::QuantizePreview> preview_;
     mg::tl::SharedSelection* shared_ = nullptr;
     std::size_t sharedToken_ = 0;
     bool publishing_ = false, adopting_ = false;
     std::string lastRange_;
+    std::vector<StableId> isolatedTracks_;  // MG-1562: sorted; empty = no track isolation
+    std::vector<BarRange> isolatedBars_;    // MG-1562: sorted, not touching each other; empty = no bar isolation
+    void keepIsolationValid(const Composition& song);
+    mg::roll::TrackLayerModel effectiveLayers() const;
+    std::vector<mg::roll::TickRange> isolatedTicks(const Composition& song) const;
+    QString isolationText(const Composition& song) const;
+    Status checkStaysVisible(const mg::roll::NoteEdit& edit, const mg::roll::EditScope& scope) const;
     void publishSelection();
     void adoptShared(const mg::tl::SharedSelection& sel);
 };

@@ -1,4 +1,4 @@
-# Round 3 AI composer workspace controls (MG-457..MG-461). Included from tests/CMakeLists.txt. Qt-free checks link only
+# Studio 2.0 AI composer workspace controls (MG-457..MG-461). Included from tests/CMakeLists.txt. Qt-free checks link only
 # mg_core and run in every preset including core-only; the Qt panel tests live in tests/gui (globbed).
 
 # MG-457: variant jobs (request before work, seeds, candidates, refusals, cumulative limits, interrupted jobs, reload).
@@ -8,7 +8,7 @@ mg_apply_flags(variant_jobs_check)
 add_test(NAME core.variant_jobs COMMAND mg_core_tests variant_jobs_check)
 set_tests_properties(core.variant_jobs PROPERTIES PASS_REGULAR_EXPRESSION "variant_jobs_check: OK" TIMEOUT 300)
 
-# MG-1072 (R8F20-AC02): distinctness key, duplicate marks, distinct groups, variant difference, recipe diversity and the
+# MG-1072 (refactor group F20-AC02): distinctness key, duplicate marks, distinct groups, variant difference, recipe diversity and the
 # event report (written to the work folder below; no audio, no rating).
 mg_test_program(mg_core_tests variant_distinct_check core_standalone/variant_distinct_check.cpp)
 target_link_libraries(variant_distinct_check PRIVATE mg_core)

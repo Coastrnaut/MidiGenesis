@@ -1,4 +1,4 @@
-# ux.inventory_drift driver (batch R6-268, MG-844; was the process part of scripts/ux_inventory.py).
+# ux.inventory_drift driver (batch plan item 268, MG-844; was the process part of scripts/ux_inventory.py).
 # Runs the studio enumeration tool (mg_studio_tests ux_inventory) offscreen without the developer API key variable,
 # then hands the live JSON files to `mg_repo_check ux-inventory`, which merges, renders and compares them.
 #   cmake -DMODE=check|generate|screenshots -DTOOL=<mg_studio_tests> -DREPO_CHECK=<mg_repo_check>
@@ -52,7 +52,7 @@ if(NOT DEFINED NORMALISE_DIALOGS)
 endif()
 
 function(normalise_dialogs live_file)
-    set(baseline_file "${ROOT}/docs/lab/engineering/rounds/round3/ux/inventory.json")
+    set(baseline_file "${ROOT}/tools/repo_check/data/ux/inventory.json")
     if(NOT EXISTS "${baseline_file}")
         return()
     endif()

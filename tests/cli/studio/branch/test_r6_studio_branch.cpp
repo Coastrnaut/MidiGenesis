@@ -1,6 +1,6 @@
 // MG-690 (R6-068) cli.r6_studio_branch: `midigenesis_ws studio branch|revision|history ...` on real (SQLite) project
 // directories. Each fixture is built once and copied byte for byte: the studio family runs on copy A (in process through
-// mg::wscli::run, the code of midigenesis_ws), the R6-025 command `midigenesis_ws merge|promote --apply` on copy B and
+// mg::wscli::run, the code of midigenesis_ws), the plan item 025 command `midigenesis_ws merge|promote --apply` on copy B and
 // the studio's own path (stageMerge + commitMerge / stagePromotion + commitPromotion / restoreVersion on a DocumentBridge
 // of the target after requireOrigin) on copy C. The stored versions must agree on envelope hash, score hash, operation,
 // parent count, second parent, decision and restore target. Refusals (promotion without --promote, conflicts, stale base)
@@ -278,7 +278,7 @@ private slots:
                       "studio branch merge --branch main --from idea --dry-run");
         QVERIFY2(dry.code == 0 && dry.json()["result"]["applied"].asBool(), dry.out.c_str());
         QCOMPARE(dbHash(a), before);
-        // A: studio family, B: midigenesis_ws merge --apply (R6-025), C: the studio path.
+        // A: studio family, B: midigenesis_ws merge --apply, C: the studio path.
         auto ra = ws({"studio", "branch", "merge", "--branch", "main", "--from", "idea", "--base-revision", headOf(a, "main"), "--project", a, "--json"},
                      "studio branch merge --branch main --from idea --base-revision <head>");
         QVERIFY2(ra.code == 0, ra.out.c_str());

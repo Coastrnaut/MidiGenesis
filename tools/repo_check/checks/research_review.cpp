@@ -1,10 +1,10 @@
-// research-review (CTest research.review_gate, research.review_gate_negative; MG-316; batch R6-278, MG-854): the Round 3
+// research-review (CTest research.review_gate, research.review_gate_negative; MG-316; MG-854): the Round 3
 // research review gate, ported from scripts/research_review_check.py with the same rules, ERROR lines, summary and exit
 // codes; its negative suite (tests/scripts/test_research_review_check.py) is the self-test.
 //   mg_repo_check research-review [--sources PATH] [--review PATH] [--plan PATH] [--root DIR]
 //   mg_repo_check research-review --self-test | --plant DIR
 // Checks the Round 3 part of the source register (ids S300 and above) against
-// docs/lab/engineering/rounds/round3/research/research-review.md and the section-3 evidence table of the archived Round 3
+// docs/lab/engineering/research/studio-research-notes.md and the section-3 evidence table of the archived Round 3
 // plan: count, fields, inventory, cocreation, plan-source, decision, sections, clearance (see the former docstring).
 // Exit 0 ok, 1 violations (one 'ERROR <rule>: ...' line each), 2 unreadable input.
 #include <functional>
@@ -22,7 +22,7 @@ using notetext::startsWith;
 using regutil::Ordered;
 
 const char* kSourcesRel = "tools/repo_check/data/research";
-const char* kReviewRel = "docs/lab/engineering/rounds/round3/research/research-review.md";
+const char* kReviewRel = "docs/lab/engineering/research/studio-research-notes.md";
 const char* kPlanRel = "docs/lab/engineering/rounds/archive/autocreator-round3.md";
 constexpr std::size_t kMinVerified = 40;
 constexpr std::size_t kMinCocreation = 5;
@@ -324,7 +324,7 @@ std::optional<Inputs> load(const fs::path& sources, const fs::path& review, cons
     if (!r) return std::nullopt;
     auto p = notetext::readUtf8(plan, err);
     if (!p) return std::nullopt;
-    in.review = std::move(*r);
+    in.review = notetext::notePart(*r, "MG-316");
     in.plan = std::move(*p);
     return in;
 }
@@ -337,7 +337,7 @@ struct Case {
     bool valid = true;  // the edit applied (the old suite asserted this)
 };
 
-std::vector<py::Value*> round3(py::Value& d) {
+std::vector<py::Value*> newSources(py::Value& d) {
     std::vector<py::Value*> out;
     for (auto& s : d["sources"].items())
         if (std::stoll(s["id"].str().substr(1)) >= 300) out.push_back(&s);
@@ -370,14 +370,16 @@ std::vector<Case> cases(const Inputs& base) {
         in.review = notetext::join(kept, "\n");
         c.push_back({std::move(name), std::move(rule), std::move(in), ok});
     };
-    mutSources("limit missing", "fields", [](py::Value& d) { (*round3(d)[0])["limitations"] = py::Value::string(""); });
-    mutSources("access date malformed", "fields", [](py::Value& d) { (*round3(d)[0])["access_date"] = py::Value::string("30/11/2026"); });
+    mutSources("limit missing", "fields",
+               [](py::Value& d) { (*newSources(d)[0])["limitations"] = py::Value::string(""); });
+    mutSources("access date malformed", "fields",
+               [](py::Value& d) { (*newSources(d)[0])["access_date"] = py::Value::string("30/11/2026"); });
     mutSources("fewer than 40 verified", "count", [](py::Value& d) {
-        auto r = round3(d);
+        auto r = newSources(d);
         for (std::size_t i = 39; i < r.size(); ++i) (*r[i])["verification_level"] = py::Value::string("bibliographic record");
     });
     mutSources("duplicate URLs inflate count", "count", [](py::Value& d) {
-        auto r = round3(d);
+        auto r = newSources(d);
         const py::Value url = (*r[0])["url"];
         for (std::size_t i = 30; i < r.size(); ++i) (*r[i])["url"] = url;
     });
@@ -391,7 +393,7 @@ std::vector<Case> cases(const Inputs& base) {
         items = std::move(kept);
     });
     mutSources("clearance wording in a source", "clearance", [](py::Value& d) {
-        py::Value& s = *round3(d)[0];
+        py::Value& s = *newSources(d)[0];
         s["claim"] = py::Value::string(s["claim"].str() + " This asset is cleared for use.");
     });
     mutSources("co-creation study only bibliographic", "cocreation", [](py::Value& d) {

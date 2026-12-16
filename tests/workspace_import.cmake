@@ -6,6 +6,42 @@ mg_apply_flags(workspace_legacy_import_core_check)
 add_test(NAME core.workspace_legacy_import_standalone COMMAND mg_core_tests workspace_legacy_import_core_check)
 set_tests_properties(core.workspace_legacy_import_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_legacy_import_check: OK")
 
+# MG-1392: a MIDI file edited in another program becomes a new version of its song (file name, SHA-256, author "import").
+mg_test_program(mg_core_tests workspace_midi_reimport_check core_standalone/workspace_midi_reimport_check.cpp)
+target_link_libraries(workspace_midi_reimport_check PRIVATE mg_core)
+mg_apply_flags(workspace_midi_reimport_check)
+add_test(NAME ws.import.daw_reimport_provenance COMMAND mg_core_tests workspace_midi_reimport_check)
+set_tests_properties(ws.import.daw_reimport_provenance PROPERTIES TIMEOUT 120
+    PASS_REGULAR_EXPRESSION "workspace_midi_reimport_check: OK")
+
+# Opening MIDI files of other programs (song_open.h): MG-2234 the bass role from the register, MG-1657 the title,
+# MG-1601 the limits with both numbers, MG-1604 damaged files, MG-1602 estimated sections
+# and chords, MG-3525 a small file past each limit.
+mg_test_program(mg_core_tests song_open_check core_standalone/song_open_check.cpp)
+target_link_libraries(song_open_check PRIVATE mg_core)
+mg_apply_flags(song_open_check)
+add_test(NAME backlog.cap_0593.ac01_infer_bass_role_from_register COMMAND mg_core_tests song_open_check bass_role)
+add_test(NAME backlog.cap_0236.ac05_import_title_from_track_or_stem COMMAND mg_core_tests song_open_check title)
+add_test(NAME backlog.cap_0220.ac02_large_file_limit_named COMMAND mg_core_tests song_open_check limits)
+add_test(NAME backlog.cap_0220.ac05_lenient_import_counts_losses COMMAND mg_core_tests song_open_check lenient)
+add_test(NAME backlog.cap_0220.ac03_import_sections_and_chord_map COMMAND mg_core_tests song_open_check estimate)
+add_test(NAME backlog.mg_3525.ac01_reader_refuses_each_limit COMMAND mg_core_tests song_open_check refusals)
+add_test(NAME backlog.mg_1604.release_velocity_is_named COMMAND mg_core_tests song_open_check release)
+set_tests_properties(backlog.cap_0593.ac01_infer_bass_role_from_register backlog.cap_0236.ac05_import_title_from_track_or_stem
+                     backlog.cap_0220.ac02_large_file_limit_named backlog.cap_0220.ac05_lenient_import_counts_losses
+                     backlog.cap_0220.ac03_import_sections_and_chord_map backlog.mg_3525.ac01_reader_refuses_each_limit
+                     backlog.mg_1604.release_velocity_is_named
+                     PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "song_open_check: [a-z_]+ OK")
+
+# MG-3550: a MIDI file near the event limit becomes a song without hanging; changes set at once equal changes one by one.
+mg_test_program(mg_core_tests import_scale_check core_standalone/import_scale_check.cpp)
+target_link_libraries(import_scale_check PRIVATE mg_core)
+mg_apply_flags(import_scale_check)
+add_test(NAME backlog.mg_3550.ac01_near_event_limit COMMAND mg_core_tests import_scale_check limit)
+add_test(NAME backlog.mg_3550.ac02_same_as_one_by_one COMMAND mg_core_tests import_scale_check same)
+set_tests_properties(backlog.mg_3550.ac01_near_event_limit backlog.mg_3550.ac02_same_as_one_by_one
+                     PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "import_scale_check: [a-z]+ OK")
+
 # MG-334: workspace library index (rebuild by identity, recents, moved/copied/replaced resolution, interrupted sessions).
 mg_test_program(mg_core_tests workspace_library_core_check core_standalone/workspace_library_check.cpp)
 target_link_libraries(workspace_library_core_check PRIVATE mg_core)
@@ -19,3 +55,7 @@ target_link_libraries(workspace_health_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_health_core_check)
 add_test(NAME core.workspace_health_standalone COMMAND mg_core_tests workspace_health_core_check)
 set_tests_properties(core.workspace_health_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_health_check: OK")
+# MG-2234: the other commands name the track that became the bass, in the error output. Written and compiled, not run.
+add_test(NAME cli.open_notes COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DWRITER=$<TARGET_FILE:mg_core_tests>"
+    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/open_notes" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/open_notes.cmake")
+set_tests_properties(cli.open_notes PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "open_notes: OK")

@@ -98,7 +98,16 @@ std::map<std::string, Case> cases() {
     m["document.title"] = {P("COMPOSITION \"A\"\n" + S1), P("COMPOSITION \"B\"\n" + S1)};
     m["document.ppq"] = {P("PPQ 960\n" + S1), P(S1)};
     m["document.pickup"] = {P("PICKUP 1/4\n" + S1 + themeTrack("MOTIF C5")), P(S1 + themeTrack("MOTIF C5"))};
-    m["document.key"] = {P("KEY D_MINOR\n" + S1), P("KEY C_MAJOR\n" + S1)};
+    m["document.scale"] = {P("KEY C_MAJOR\nSCALE BLUES\n" + S1 + themeTrack("MOTIF C5 E5; TRANSFORM DIATONIC 1")),
+                           P("KEY C_MAJOR\n" + S1 + themeTrack("MOTIF C5 E5; TRANSFORM DIATONIC 1"))};
+    const auto leads = [](int n) {
+        std::string out;
+        for (int i = 1; i <= n; ++i) out += "TRACK T" + std::to_string(i) + " { ROLE LEAD }\n";
+        return out;
+    };
+    m["document.channels"] = {P("CHANNELS REPEAT\n" + S1 + leads(16)), P(S1 + leads(15))};  // 16 without CHANNELS is refused
+    m["document.genre"] = {P("GENRE POP\n" + S1 + kEngineTrack), P(S1 + kEngineTrack), "", "", "/genre"};  // MG-1396: recorded, no note changes
+    m["document.key"] ={P("KEY D_MINOR\n" + S1), P("KEY C_MAJOR\n" + S1)};
     m["tempo.bpm"] = {P("TEMPO 128\n" + S1), P("TEMPO 100\n" + S1)};
     m["tempo.at"] = {P("TEMPO 100\nTEMPO 140 AT BAR 2\n" + S2), P("TEMPO 100\n" + S2)};
     m["position.beat"] = {P("TEMPO 100\nTEMPO 140 AT BAR 2 BEAT 3\n" + S2), P("TEMPO 100\nTEMPO 140 AT BAR 2\n" + S2)};
@@ -110,6 +119,14 @@ std::map<std::string, Case> cases() {
     m["section.type"] = {P("SECTION S 1 BARS { TYPE CHORUS }\n"), P(S1)};
     m["section.energy"] = {P("SECTION S 1 BARS { ENERGY 0.9 }\n"), P(S1)};
     // MG-637: realized as a velocity ramp, so the case needs notes
+    const auto level = [&](const std::string& items) { return P("SECTION S 3 BARS { " + items + " }\n" + kEngineTrack); };
+    m["section.level_from"] = {level("BAR 1 INTENSITY 0.1"), level("BAR 2 INTENSITY 0.1")};
+    m["section.level_to"] = {level("BARS 1..2 INTENSITY 0.1"), level("BAR 1 INTENSITY 0.1")};
+    m["section.level_intensity"] = {level("BAR 1 INTENSITY 0.1"), level("BAR 1 INTENSITY 0.9")};
+    const std::string pad = "TRACK T { ENGINE pad_voice_led; ROLE PAD }\n";
+    m["section.level_polyphony"] = {P("SECTION S 2 BARS { BAR 1 POLYPHONY 1 }\n" + pad), P(S2 + pad)};
+    m["section.velocity"] = {P("SECTION S 1 BARS { VELOCITY 40 }\n" + kEngineTrack), P(S1 + kEngineTrack)};
+    m["section.velocity_to"] = {P("SECTION S 2 BARS { VELOCITY 40 TO 90 }\n" + kEngineTrack), P("SECTION S 2 BARS { VELOCITY 40 }\n" + kEngineTrack)};
     m["section.energy_to"] = {P("SECTION S 1 BARS { ENERGY 0.2 TO 0.8 }\n" + kEngineTrack), P("SECTION S 1 BARS { ENERGY 0.2 }\n" + kEngineTrack)};
     m["section.tension"] = {P("SECTION S 1 BARS { TENSION 0.9 }\n"), P(S1)};
     m["section.harmony"] = {P("SECTION S 1 BARS { HARMONY h }\nHARMONY h { F }\n"), P(S1 + "HARMONY h { F }\n")};
@@ -138,6 +155,9 @@ std::map<std::string, Case> cases() {
     m["theme.interval_step"] = {P(S1 + themeTrack("INTERVALS C5 2")), P(S1 + themeTrack("INTERVALS C5 3"))};
     m["theme.interval_rest"] = {P(S1 + themeTrack("INTERVALS C5 R 2")), P(S1 + themeTrack("INTERVALS C5 0 2"))};
     m["transform.semitones"] = {P(S1 + themeTrack("MOTIF C5 E5; TRANSFORM TRANSPOSE 2")), P(S1 + themeTrack("MOTIF C5 E5; TRANSFORM TRANSPOSE 5"))};
+    m["theme.meter"] = {P("METER 3/4\n" + S2 + themeTrack("MOTIF C5 D5 E5 F5; METER 4/4")), P("METER 3/4\n" + S2 + themeTrack("MOTIF C5 D5 E5 F5"))};
+    m["theme.pickup"] = {P("PICKUP 1/4\n" + S1 + themeTrack("MOTIF G4 C5 E5 G5; PICKUP 1/4")), P("PICKUP 1/4\n" + S1 + themeTrack("MOTIF G4 C5 E5 G5"))};
+    m["transform.steps"] = {P(S1 + themeTrack("MOTIF C5 E5; TRANSFORM DIATONIC 1")), P(S1 + themeTrack("MOTIF C5 E5; TRANSFORM DIATONIC 2"))};
     m["transform.axis"] = {P(S1 + themeTrack("MOTIF C5 E5; TRANSFORM INVERT C5")), P(S1 + themeTrack("MOTIF C5 E5; TRANSFORM INVERT D5"))};
     m["transform.factor"] = {P(S1 + themeTrack("MOTIF C5 E5; TRANSFORM AUGMENT 2")), P(S1 + themeTrack("MOTIF C5 E5; TRANSFORM AUGMENT 3/2"))};
     m["transform.range"] = {P(S1 + themeTrack("MOTIF C5 E5; TRANSFORM FRAGMENT 1..1")), P(S1 + themeTrack("MOTIF C5 E5; TRANSFORM FRAGMENT 1..2"))};
@@ -159,6 +179,14 @@ std::map<std::string, Case> cases() {
     m["track.param"] = {P(S2 + "TRACK T { ENGINE contour_arch; ROLE LEAD; PARAM rest = 0.4 }\n"), P(S2 + "TRACK T { ENGINE contour_arch; ROLE LEAD }\n")};
     m["track.sections"] = {P("SECTION A 1 BARS\nSECTION B 1 BARS\nTRACK T { ENGINE bass_octave; ROLE BASS; SECTIONS A }\n"),
                            P("SECTION A 1 BARS\nSECTION B 1 BARS\n" + kEngineTrack)};
+    const auto hit = [&](const std::string& item, const std::string& note) {
+        return P(S1 + "TRACK T { ROLE DRUMS" + item + " }\nPATCH TRACK T BAR 1 { NOTE " + note + " AT BAR 1 LENGTH 1/4 }\n");
+    };
+    m["track.drum_map"] = {hit("; DRUM_MAP 36 38", "C2"), hit("", "C2"), hit("; DRUM_MAP 36 38", "C#3"), "mgl.compile.drum_map"};
+    const auto leap = [&](const std::string& item, const std::string& motif) {
+        return P(S1 + "THEME M { MOTIF " + motif + "; RHYTHM 1/2 1/2 }\nTRACK T { ROLE LEAD; THEME M" + item + " }\n");
+    };
+    m["track.max_leap"] = {leap("; MAX_LEAP 5", "C5 E5"), leap("", "C5 E5"), leap("; MAX_LEAP 5", "C5 C6"), "mgl.compile.max_leap"};
     m["track.channel"] = {P(S1 + "TRACK T { ROLE LEAD; CHANNEL 3 }\n"), P(S1 + "TRACK T { ROLE LEAD }\n")};
     m["track.program"] = {P(S1 + "TRACK T { ROLE LEAD; PROGRAM 33 }\n"), P(S1 + "TRACK T { ROLE LEAD }\n")};
     m["track.instrument"] = {P(S1 + "TRACK T { ROLE LEAD; INSTRUMENT cello }\n"), P(S1 + "TRACK T { ROLE LEAD }\n")};
@@ -171,6 +199,10 @@ std::map<std::string, Case> cases() {
     m["override.density"] = {P(S2 + "TRACK T { ENGINE bass_octave; ROLE BASS; IN S { DENSITY 0.5 } }\n"), P(S2 + kEngineTrack)};
     m["override.param"] = {P(S2 + "TRACK T { ENGINE contour_arch; ROLE LEAD; IN S { PARAM rest = 0.4 } }\n"), P(S2 + "TRACK T { ENGINE contour_arch; ROLE LEAD }\n")};
     m["override.variation"] = {P(S1 + "TRACK T { ENGINE bass_octave; ROLE BASS; IN S { VARIATION 1 } }\n"), P(S1 + kEngineTrack)};  // MG-637 realized
+    const auto sweep = [&](const std::string& cc) { return P(S1 + "TRACK T { ENGINE bass_octave; ROLE BASS; IN S { " + cc + " } }\n"); };
+    m["override.controller"] = {sweep("CC 74 = 20"), sweep("CC 1 = 20")};
+    m["override.controller_from"] = {sweep("CC 74 = 20"), sweep("CC 74 = 30")};
+    m["override.controller_to"] = {sweep("CC 74 = 20 TO 110"), sweep("CC 74 = 20")};
     m["override.mute"] = {P(S1 + "TRACK T { ENGINE bass_octave; ROLE BASS; IN S { MUTE } }\n"), P(S1 + kEngineTrack)};
     // patches
     m["patch.region"] = {P(S1 + patchTrack("NOTE C5 AT BAR 1 LENGTH 1/4")), P(S1 + "TRACK T { ROLE LEAD }\n")};
@@ -188,14 +220,17 @@ std::map<std::string, Case> cases() {
     // enumerated values
     for (const char* d : {"none", "sequential", "inversion", "retrograde", "retrograde_inversion", "augmentation", "diminution", "fragmentation"})
         m[std::string("development.") + d] = {P(S1 + themeTrack("MOTIF C5 E5; DEVELOPMENT " + up(d))), P(S1 + themeTrack("MOTIF C5 E5")), "", "", "/themes/0/development"};
-    for (const char* v : {"close", "open", "drop2", "drop3", "spread"})
-        m[std::string("voicing.") + v] = {P(S1 + "HARMONY { C; VOICING " + up(v) + " }\n"), P(S1 + "HARMONY { C }\n"), "", "", "/harmonies/0/voicing"};
+    for (const char* v : {"close", "open", "drop2", "drop3", "spread"}) {
+        const std::string chords = "TRACK PAD { ENGINE pad_voice_led; ROLE PAD; REGISTER C2..C7 }\n", other = std::string(v) == "close" ? "OPEN" : "CLOSE";
+        m[std::string("voicing.") + v] = {P(S1 + "HARMONY { C; VOICING " + up(v) + " }\n" + chords), P(S1 + "HARMONY { C; VOICING " + other + " }\n" + chords), "", "",
+                                          "/harmonies/0/voicing"};
+    }
     const std::map<std::string, std::string> cadenceOk = {{"authentic", "V | I"}, {"half", "I | V"}, {"plagal", "IV | I"}, {"deceptive", "V | vi"}};
     for (const auto& [type, bars] : cadenceOk)
         m["cadence." + type] = {P("KEY C_MAJOR\n" + S2 + "HARMONY { " + bars + "; CADENCE " + up(type) + " }\n"), P("KEY C_MAJOR\n" + S2 + "HARMONY { " + bars + " }\n"),
                                 "MGL 1\nKEY C_MAJOR\n" + S2 + "HARMONY { I | I; CADENCE " + up(type) + " }\n", "mgl.harm.cadence_mismatch", ""};
     const std::map<std::string, std::string> transforms = {{"transpose", "TRANSPOSE 2"}, {"invert", "INVERT D5"}, {"retrograde", "RETROGRADE"},
-                                                           {"augment", "AUGMENT 2"},      {"diminish", "DIMINISH 2"}, {"fragment", "FRAGMENT 1..1"}};
+                                                           {"augment", "AUGMENT 2"},      {"diminish", "DIMINISH 2"}, {"fragment", "FRAGMENT 1..1"}, {"diatonic", "DIATONIC 1"}};
     for (const auto& [op, t] : transforms)
         m["transform." + op] = {P(S1 + themeTrack("MOTIF C5 E5; TRANSFORM " + t)), P(S1 + themeTrack("MOTIF C5 E5"))};
     m["patch_op.clear"] = {P(S1 + enginePatch("CLEAR")), P(S1 + kEngineTrack)};
@@ -204,6 +239,7 @@ std::map<std::string, Case> cases() {
     m["patch_op.articulation"] = {P(S1 + enginePatch("ARTICULATION STACCATO")), P(S1 + kEngineTrack)};
     m["patch_op.cc"] = {P(S1 + patchTrack("CC 1 = 10 AT BAR 1")), P(S1 + "TRACK T { ROLE LEAD }\n")};
     m["patch_op.bend"] = {P(S1 + patchTrack("BEND 100 AT BAR 1")), P(S1 + "TRACK T { ROLE LEAD }\n")};
+    m["patch_op.pressure"] = {P(S1 + patchTrack("PRESSURE 80 AT BAR 1")), P(S1 + "TRACK T { ROLE LEAD }\n")};
     m["clear_target.notes"] = {P(S1 + enginePatch("CLEAR NOTES")), P(S1 + enginePatch("CLEAR CONTROLS"))};
     m["clear_target.controls"] = {P(S1 + enginePatch("CLEAR CONTROLS")), P(S1 + enginePatch("CLEAR NOTES"))};
     m["clear_target.all"] = {P(S1 + enginePatch("CLEAR ALL")), P(S1 + enginePatch("CLEAR CONTROLS"))};
@@ -310,7 +346,7 @@ void TestMglCoverage::everyConstructHasAPassingConformanceCase() {
             QVERIFY2(hasIdentity(mgl::toJson(*parsed.document), e.json), (e.id + " identity " + e.json + " not in its plan").c_str());
         const bool differs = scoreOf(*with.composition) != scoreOf(*alt.composition);
         bool unrealized = false;
-        for (const auto& d : with.diagnostics)  // MG-637: or the no-effect warning (VOICING, DEVELOPMENT NONE)
+        for (const auto& d : with.diagnostics)  // MG-637: or the no-effect warning (DEVELOPMENT NONE)
             unrealized = unrealized || ((d.code == "mgl.compile.unrealized" || (d.code == "mgl.compile.no_effect" && d.severity == mgl::Severity::Warning)) &&
                                         !k.path.empty() && d.path.rfind(k.path, 0) == 0);
         switch (e.realization) {

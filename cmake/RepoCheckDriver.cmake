@@ -1,5 +1,6 @@
 # CTest driver for mg_add_repo_check (MG-836); run as `cmake -P`.
 # Inputs: MG_RC_EXE, MG_RC_CHECK, MG_RC_ROOT, MG_RC_LIST (empty: no file list), MG_RC_GIT, MG_RC_ARGC and MG_RC_ARG0..N (one argument each).
+# MG_RC_TRACKED (MG-1126): list only the files git tracks, so that a private file in the folder does not count.
 # The repository file list comes from git (tracked plus untracked files that are not ignored), so the C++ program
 # starts no process. Portable: execute_process only; no cmd or powershell.
 cmake_minimum_required(VERSION 3.25)
@@ -7,8 +8,12 @@ set(files_args "")
 if(MG_RC_LIST AND MG_RC_GIT)
     get_filename_component(list_dir "${MG_RC_LIST}" DIRECTORY)
     file(MAKE_DIRECTORY "${list_dir}")
+    set(untracked --others --exclude-standard)
+    if(MG_RC_TRACKED)
+        set(untracked "")
+    endif()
     execute_process(
-        COMMAND "${MG_RC_GIT}" -C "${MG_RC_ROOT}" -c core.quotepath=off ls-files -z --cached --others --exclude-standard
+        COMMAND "${MG_RC_GIT}" -C "${MG_RC_ROOT}" -c core.quotepath=off ls-files -z --cached ${untracked}
         OUTPUT_FILE "${MG_RC_LIST}"
         ERROR_VARIABLE git_err
         RESULT_VARIABLE git_rc)

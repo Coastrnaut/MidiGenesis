@@ -36,6 +36,7 @@
 #include <tuple>
 #include <vector>
 
+#include "ledger/archive.h"
 #include "ledger/canon.h"
 #include "ledger/commands.h"
 #include "ledger/json.h"
@@ -233,7 +234,7 @@ struct PlanEntry {
     bool dep = false;
     vector<string> preds;
     string slug, scope, acceptance;
-    string research;  // the R6 id of the "**Research id:** R6-NNN." line, empty when none
+    string research;  // the research id of the "**Research id:** R6-NNN." line, empty when none
 };
 
 std::optional<std::pair<string, string>> heading(const string& line) {  // ^#### (MG-\d{3}) — (.+)$
@@ -414,7 +415,7 @@ struct Scope {
     vector<string> appliedNames;
     vector<Am> amendments;
     vector<string> amended, errors;
-    std::set<string> engineering;  // MG ids of engineering amendments: ledger records without an R6 plan entry
+    std::set<string> engineering;  // MG ids of engineering amendments: ledger records without a research plan entry
     vector<mgledger::R6PredEdit> predEdits;  // followups1205: predecessor edits of existing entries, in order
     long long newAll = NEW, totalAll = TOTAL;
 };
@@ -430,7 +431,7 @@ Scope scope(const Value& idMap, const Value& proposal) {
         m.name = a.name;
         m.date = a.date;
         m.provenance = a.provenance;
-        for (const auto& [r6, id] : a.pairs) m.ids.push_back(id);
+        for (const auto& [researchId, id] : a.pairs) m.ids.push_back(id);
         m.ids.insert(m.ids.end(), a.mgOnly.begin(), a.mgOnly.end());  // MG-870: engineering amendment MG ids
         s.engineering.insert(a.mgOnly.begin(), a.mgOnly.end());
         s.predEdits.insert(s.predEdits.end(), a.predEdits.begin(), a.predEdits.end());
@@ -579,9 +580,9 @@ PlanMap auditPlans(const Inputs& x, Report& r, const Scope& S) {
     string active;
     for (const auto& [doc, text] : x.plans)
         if (doc == "active") active = text;  // dict(plans): the last wins
-    vector<const PlanEntry*> r6;
+    vector<const PlanEntry*> activeEntries;
     for (const auto& e : entries)
-        if (e.doc == "active") r6.push_back(&e);
+        if (e.doc == "active") activeEntries.push_back(&e);
     std::map<string, int> rows;
     std::map<string, string> names;
     for (const auto& line : docjobs::splitNl(active))
@@ -589,7 +590,7 @@ PlanMap auditPlans(const Inputs& x, Report& r, const Scope& S) {
             ++rows[row->first];
             names[row->first] = row->second;
         }
-    for (const auto* e : r6) {
+    for (const auto* e : activeEntries) {
         if (rows[e->id] != 1)
             r.problems.push_back(e->id + " index: " + std::to_string(rows[e->id]) +
                                  " row(s) in the active plan's feature index (expected 1)");
@@ -605,7 +606,7 @@ PlanMap auditPlans(const Inputs& x, Report& r, const Scope& S) {
     for (const auto& e : own) ownIds.insert(e.id);
     {
         vector<PlanEntry> act;  // the active plan's copies of the round6-plan.md entries, in the active plan's order
-        for (const auto* e : r6)
+        for (const auto* e : activeEntries)
             if (ownIds.count(e->id)) act.push_back(*e);
         vector<PlanEntry> ownInAct;
         std::set<string> actIds;
@@ -621,7 +622,7 @@ PlanMap auditPlans(const Inputs& x, Report& r, const Scope& S) {
                                 r.problems[i].substr(26) + ")";
             }
     }
-    for (const auto* e : r6)
+    for (const auto* e : activeEntries)
         if (!ownIds.count(e->id) && FIRST <= num(e->id) && num(e->id) <= S.totalAll &&
             !S.engineering.count(e->id))
             r.problems.push_back(e->id + " plan: not in " + ROUND6_PLAN);
@@ -786,9 +787,10 @@ Notes auditIdMap(const Inputs& x, Report& r, const Scope& S) {
     }
     vector<std::pair<string, string>> pairs;
     for (const auto& a : S.amendments) pairs.insert(pairs.end(), a.pairs.begin(), a.pairs.end());
-    for (const auto& [r6, m] : pairs)
-        if (!eq(gotGet(S_(r6)), S_(m)))
-            r.problems.push_back("id map: amended " + r6 + " maps to " + str(gotGet(S_(r6))) + ", expected " + m +
+    for (const auto& [researchId, m] : pairs)
+        if (!eq(gotGet(S_(researchId)), S_(m)))
+            r.problems.push_back("id map: amended " + researchId + " maps to " + str(gotGet(S_(researchId))) +
+                                 ", expected " + m +
                                  " (round6_bootstrap.AMENDMENTS)");
     if (r.problems.size() == before) {
         std::set<string> amendedR6;
@@ -810,16 +812,17 @@ Notes auditIdMap(const Inputs& x, Report& r, const Scope& S) {
                     if (m.key != "batch") o.set(m.key, m.value);
             return o;
         };
-        for (const auto& [r6, m] : pairs) {
+        for (const auto& [researchId, m] : pairs) {
             const Value* e = nullptr;
             for (const auto& f : feats)
-                if (eq(get(f, "r6"), S_(r6))) {
+                if (eq(get(f, "r6"), S_(researchId))) {
                     e = &f;
                     break;
                 }
-            auto w = wf.find(r6);
+            auto w = wf.find(researchId);
             if (e && cj(unbatched(e)) != cj(unbatched(w == wf.end() ? nullptr : &w->second)))
-                r.problems.push_back("id map: amended entry " + r6 + " differs from the proposal (name or proposal-only keys)");
+                r.problems.push_back("id map: amended entry " + researchId +
+                                     " differs from the proposal (name or proposal-only keys)");
         }
         if (cj(get(idMap, "amendments")) != cj(get(want, "amendments")))
             r.problems.push_back("id map: `amendments` header differs from round6_bootstrap.AMENDMENTS");
@@ -863,12 +866,15 @@ Value sortedList(const Value& v) {
 // it is left out before notes are compared with the manifest or the id map. Likewise an "amendment note: ..." entry
 // (lead decision 2026-12-07, reversible): `mg_ledger lint` requires an amendment added after the gate to be named in
 // the ledger notes (AMENDMENT-UNREFERENCED), and that note is ledger history too (first case: MG-663 amendments/001.md
-// for the paper archive move).
+// for the paper archive move). A "Path note <date>: ..." entry is ledger history as well: the lead records there where a
+// file named in the plan text moved to (first case 2026-12-12: scripts/owner -> cmake/owner on MG-865, MG-868, MG-869);
+// the plan text itself is unchanged.
 Value planNotes(const Value& v) {
     if (v.kind != Value::Kind::Array) return v;
     Value o{Value::Kind::Array};
     for (const auto& n : v.arr)
-        if (!(n.isString() && (n.text.rfind("owner reopen ", 0) == 0 || n.text.rfind("amendment note: ", 0) == 0)))
+        if (!(n.isString() && (n.text.rfind("owner reopen ", 0) == 0 || n.text.rfind("amendment note: ", 0) == 0 ||
+                               n.text.rfind("Path note ", 0) == 0)))
             o.arr.push_back(n);
     return o;
 }
@@ -1121,8 +1127,8 @@ string auditLedger(const Inputs& x, const vector<Value>& mf, const PlanMap& plan
     // by mg_ledger validate); the Round 6 migration covers the records before them.
     const vector<Value> feats = [&] {
         vector<Value> all = items(get(ledger, "features"));
-        const Value* r8 = ledger.isObject() ? ledger.find("round8") : nullptr;
-        const Value* bc = r8 && r8->isObject() ? r8->find("baseline_count") : nullptr;
+        const Value* block = ledger.isObject() ? ledger.find("round8") : nullptr;
+        const Value* bc = block && block->isObject() ? block->find("baseline_count") : nullptr;
         if (bc && bc->kind == Value::Kind::Int && bc->text.find('-') == string::npos) {
             const size_t n = static_cast<size_t>(std::stoull(bc->text));
             // MG-1001 (research QA item 1): prove the split the cut relies on. Records before baseline_count are
@@ -1233,7 +1239,16 @@ string auditLedger(const Inputs& x, const vector<Value>& mf, const PlanMap& plan
                          " planned, appended by the lead with `mg_ledger amend-round6`)");
     }
     std::map<string, Value> cur;
-    for (const auto& f : feats) cur.emplace(str(get(f, "id")), f);
+    // owner decision 97: an archived row is audited as its full row at the ledger's archived_from (mg_ledger validate
+    // verifies the stub against it); an unresolvable stub stays as it is and its differences are reported
+    const auto archived = mgledger::archiveSource(ledger);
+    mgledger::ArchiveResolver resolver(root);
+    for (const auto& f : feats) {
+        std::optional<Value> full;
+        std::string why;
+        if (archived && mgledger::isArchivedRow(f)) full = resolver.fullRow(*archived, str(get(f, "id")), why);
+        cur.emplace(str(get(f, "id")), full ? *full : f);
+    }
     if (!x.baseline) {
         r.problems.push_back("round6 baseline: the ledger at round6.baseline_revision is unavailable; prior records "
                              "cannot be compared");
@@ -1808,7 +1823,7 @@ void selfTest(Cases& c, const Context& ctx) {
     F.base.baseline.reset();
     F.base.rewriteBaseline.reset();
     const Scope S0 = scope(F.base.idMap, F.base.proposal);
-    // MG-870: r6n and na count R6-mapped ids only (an engineering amendment adds ledger records, not R6 ids)
+    // MG-870: r6n and na count research-mapped ids only (an engineering amendment adds ledger records, not research ids)
     const long long last = S0.totalAll, n6 = last - HIST, r6n = S0.newAll, na = S0.newAll - NEW;
     const string first6 = S0.amendments.empty() || S0.amendments[0].ids.empty() ? string() : S0.amendments[0].ids.front();
     string firstPass = "MG-001";  // the first historical record in state pass
@@ -1838,10 +1853,10 @@ void selfTest(Cases& c, const Context& ctx) {
     };
     auto block = [](const string& text, const string& id) { return entryBlocks(text).second.at(id); };
     auto idFeat = [](Inputs& x, size_t i) -> Value& { return x.idMap.find("features")->arr.at(i); };
-    auto idFeatR6 = [](Inputs& x, const string& r6) -> Value& {
+    auto idFeatR6 = [](Inputs& x, const string& researchId) -> Value& {
         for (auto& f : x.idMap.find("features")->arr)
-            if (get(f, "r6").isString() && get(f, "r6").text == r6) return f;
-        throw std::runtime_error("no " + r6);
+            if (get(f, "r6").isString() && get(f, "r6").text == researchId) return f;
+        throw std::runtime_error("no " + researchId);
     };
     auto scopeDrift = [&](Inputs& x, const string& id) {
         const string a = plan(x, "active"), b = block(a, id);
@@ -2364,7 +2379,7 @@ void selfTest(Cases& c, const Context& ctx) {
     // CLI cases (CliTest): files in a temporary folder, validators off
     {
         // Chore C11 (2026-12-06): under the job driver the check exits (std::exit, no destructors) to let the driver run
-        // its jobs and is called again, so a TempTree here was left in %TEMP% on every round (hundreds of
+        // its jobs and is called again, so a TempTree here was left in %TEMP% on every pass (hundreds of
         // mg_repo_check_r6m-cli_* folders). With the driver the files live in its <work>/scratch, which it empties.
         std::optional<TempTree> owned;
         if (!jobs.enabled()) owned.emplace("r6m-cli");

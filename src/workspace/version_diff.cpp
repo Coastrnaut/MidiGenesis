@@ -66,6 +66,7 @@ std::vector<std::string> trackFields(const Track& a, const Track& b) {
     if (a.controls != b.controls) f.push_back("controls");
     if (a.engine != b.engine) f.push_back("engine");
     if (a.group != b.group) f.push_back("group");
+    if (a.sourcePort != b.sourcePort || a.sourceChannel != b.sourceChannel) f.push_back("source");  // MG-3582
     if (a.muted != b.muted) f.push_back("muted");
     if (a.name != b.name) f.push_back("name");
     if (a.program != b.program) f.push_back("program");
@@ -78,6 +79,7 @@ std::vector<std::string> chordFields(const ChordEvent& a, const ChordEvent& b) {
     std::vector<std::string> f;
     if (a.bass != b.bass) f.push_back("bass");
     if (a.duration != b.duration) f.push_back("duration");
+    if (a.estimated != b.estimated) f.push_back("estimated");
     if (a.pitchClasses != b.pitchClasses) f.push_back("pitch_classes");
     if (a.roman != b.roman) f.push_back("roman");
     if (a.root != b.root) f.push_back("root");

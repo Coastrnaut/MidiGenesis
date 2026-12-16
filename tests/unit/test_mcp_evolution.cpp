@@ -15,6 +15,7 @@
 #include "../support/mcp_workspace_fixture.h"
 #include "midigenesis/analysis/calibration.h"
 #include "midigenesis/analysis/ranking.h"
+#include "midigenesis/core/region_locks.h"
 #include "midigenesis/evolution/crossover_catalog.h"
 #include "midigenesis/evolution/melody_guards.h"
 #include "midigenesis/evolution/mutation_catalog.h"
@@ -83,6 +84,7 @@ private slots:
     void mutatePreview();
     void recombinePreview();
     void refinePreview();
+    void geneTrackByStableId();  // MG-3580
     void refineKeep();  // MG-626
 };
 
@@ -203,6 +205,37 @@ void TestMcpEvolution::searchRespectsLocksAndRevision() {
     QVERIFY2(locked.text.find("mcp.evolve.no_candidate") != std::string::npos && locked.text.find("mgl.tx.locked_track") != std::string::npos,
              locked.text.c_str());
     QCOMPARE(s->candidates.size(), std::size_t{0});
+
+    // MG-3558: a region lock on the searched bars turns every evaluation down while the search runs; nothing is stored
+    for (auto& t : proj.project.score.tracks) t.locked = false;
+    RegionLock keep;
+    keep.id = "rl1";
+    keep.start = 0;
+    keep.end = 4 * 1920;
+    keep.reason = "keep the opening";
+    QVERIFY(setRegionLocks(proj.project.score, {keep}).ok());
+    proj.revision = mgl::revisionOf(proj.project);
+    auto region = f.call("evolve.search", with(searchArgs(o, 3, 1, 6, 1, 1), {{"base_revision", Json(proj.revision)}}));
+    QVERIFY2(region.isError && region.text.find("mcp.evolve.no_candidate") != std::string::npos && region.text.find("locks.refused x") != std::string::npos,
+             region.text.c_str());
+    QCOMPARE(s->candidates.size(), std::size_t{0});
+
+    // MG-3561: where two sections have one name, the name alone is refused before the search; a place names one of them
+    {
+        mgtest::McpWorkspaceFixture two({{"duo.mgl", kDuo}});
+        const auto ot = two.open("duo.mgl");
+        auto place = searchArgs(ot, 3, 1, 6, 1, 1);
+        place["genes"].mutArray()[0]["section"] = Json("B, bar 5");
+        const auto placed = two.call("evolve.search", place);
+        QVERIFY2(!placed.isError, placed.text.c_str());
+        auto& tp = two.ws()->session(ot.session)->open.at(ot.project);
+        tp.project.score.sections[0].label = "B";
+        tp.revision = mgl::revisionOf(tp.project);
+        const std::size_t stored = two.ws()->session(ot.session)->candidates.size();
+        const auto both = two.call("evolve.search", with(searchArgs(ot, 3, 1, 6, 1, 1), {{"base_revision", Json(tp.revision)}}));
+        QVERIFY2(both.isError && both.text.find("mcp.evolve.region") != std::string::npos && both.text.find("B, bar 1; B, bar 5") != std::string::npos, both.text.c_str());
+        QCOMPARE(two.ws()->session(ot.session)->candidates.size(), stored);
+    }
 
     // candidate store with one free slot: a search keeping two candidates is refused and stores nothing
     mgtest::McpWorkspaceFixture g({{"duo.mgl", kDuo}});
@@ -360,7 +393,11 @@ void TestMcpEvolution::refineKeep() {
     QVERIFY(keep);
     QCOMPARE(keep->sideEffect, mcp::SideEffect::CandidateWrite);
     QVERIFY((keep->capabilities == std::vector<std::string>{"candidate.write", "score.read"}));
-    QCOMPARE(keep->inputSchema.dump(), reg.find("evolve.refine")->inputSchema.dump());
+    // the input of evolve.refine and one field more: the operator set (MG-1507)
+    Json withOperators = reg.find("evolve.refine")->inputSchema;
+    withOperators["properties"]["operators_version"] = keep->inputSchema["properties"]["operators_version"];
+    QVERIFY(withOperators["properties"]["operators_version"]["description"].asString().find(evo::kMutationCatalogVersion) != std::string::npos);
+    QCOMPARE(keep->inputSchema.dump(), withOperators.dump());
     mgtest::McpWorkspaceFixture f({{"duo.mgl", kDuo}});
     auto o = f.open("duo.mgl");
     {
@@ -372,8 +409,10 @@ void TestMcpEvolution::refineKeep() {
         o.revision = proj.revision;
     }
     Json a = with(target(o), {{"method", Json("hill_climb")}, {"objectives", objectives()}, {"iterations", Json(20)}, {"seed", Json(5)}, {"track", Json(1)}});
+    const Json previewRequest = a;
     auto preview = f.call("evolve.refine", a);
     QVERIFY2(!preview.isError, preview.text.c_str());
+    a["operators_version"] = Json(evo::kMutationCatalogVersion);
     auto kept = f.call("evolve.refine_keep", a);
     QVERIFY2(!kept.isError, kept.text.c_str());
     // the report equals the preview's report
@@ -386,7 +425,23 @@ void TestMcpEvolution::refineKeep() {
     QCOMPARE(cand.origin, std::string("evolve_refine"));
     QCOMPARE(cand.revision, kept.structured["candidate_revision"].asString());
     QCOMPARE(mgl::revisionOf(cand.project), cand.revision);
-    QVERIFY(!kept.structured["replay"].asString().empty());
+    // the stored request names its operator set and re-creates the candidate as it stands
+    const Json replay = Json::parse(kept.structured["replay"].asString()).value();
+    QCOMPARE(replay["operators_version"].asString(), std::string(evo::kMutationCatalogVersion));
+    const auto replayed = f.call("evolve.refine_keep", replay);
+    QVERIFY2(!replayed.isError, replayed.text.c_str());
+    QCOMPARE(replayed.structured["candidate_revision"].asString(), kept.structured["candidate_revision"].asString());
+    // a request for another operator set, or one that names none, is refused with the reason and stores nothing
+    const std::size_t candidates = s->candidates.size();
+    Json first = replay, unnamed = previewRequest;
+    first["operators_version"] = Json("mg.mutations.v1");
+    for (const Json& old : {first, unnamed}) {
+        const auto refused = f.call("evolve.refine_keep", old);
+        QVERIFY(refused.isError);
+        QVERIFY2(refused.text.find("mcp.evolve.operators_version") != std::string::npos, refused.text.c_str());
+        QVERIFY2(refused.text.find("stay valid") != std::string::npos, refused.text.c_str());
+    }
+    QCOMPARE(s->candidates.size(), candidates);
     // locked notes kept exactly
     std::map<StableId, Note> locked;
     for (const auto& t : s->open.at(o.project).project.score.tracks)
@@ -413,10 +468,47 @@ void TestMcpEvolution::refineKeep() {
         proj.revision = mgl::revisionOf(proj.project);
         o.revision = proj.revision;
     }
-    auto none = f.call("evolve.refine_keep", with(target(o), {{"method", Json("hill_climb")}, {"objectives", objectives()}, {"iterations", Json(20)}, {"seed", Json(5)}, {"track", Json(1)}}));
+    auto none = f.call("evolve.refine_keep", with(target(o), {{"method", Json("hill_climb")}, {"objectives", objectives()}, {"iterations", Json(20)}, {"seed", Json(5)}, {"track", Json(1)}, {"operators_version", Json(evo::kMutationCatalogVersion)}}));
     QVERIFY(none.isError);
     QVERIFY2(none.text.find("mcp.evolve.no_change") != std::string::npos, none.text.c_str());
     QCOMPARE(s->candidates.size(), stored);
+}
+
+// MG-3580: a gene names its track by name or as "id:<n>". A name two tracks share is refused (by name and by ID), never
+// the first match; the ID of a uniquely named track works like its name. Written, not run (BUILD-1000).
+void TestMcpEvolution::geneTrackByStableId() {
+    auto geneArgs = [](const mgtest::McpWorkspaceFixture::Opened& o, const std::string& revision, const std::string& track) {
+        Json genes(JsonArray{args({{"track", Json(track)}, {"section", Json("B")},
+                                   {"strategies", Json(JsonArray{Json("contour_arch"), Json("contour_wave")})}})});
+        return with(target(o), {{"base_revision", Json(revision)}, {"genes", genes}, {"objectives", objectives()}, {"population", Json(4)},
+                                {"generations", Json(1)}, {"max_evaluations", Json(10)}, {"keep", Json(1)}, {"seed", Json(1)}, {"guards", Json(false)}});
+    };
+    {
+        mgtest::McpWorkspaceFixture f({{"duo.mgl", kDuo}});
+        const auto o = f.open("duo.mgl");
+        auto& proj = f.ws()->session(o.session)->open.at(o.project);
+        StableId leadId = 0;
+        for (const auto& t : proj.project.score.tracks)
+            if (t.name == "LEAD") leadId = t.id;
+        QVERIFY(leadId != 0);
+        auto byId = f.call("evolve.search", geneArgs(o, o.revision, "id:" + std::to_string(leadId)));
+        QVERIFY2(!byId.isError, byId.text.c_str());
+        QVERIFY(byId.text.find("ambiguous_track") == std::string::npos);
+    }
+    mgtest::McpWorkspaceFixture f({{"duo.mgl", kDuo}});
+    const auto o = f.open("duo.mgl");
+    auto& proj = f.ws()->session(o.session)->open.at(o.project);
+    StableId leadId = 0;
+    for (auto& t : proj.project.score.tracks)
+        if (t.name == "LEAD") { t.name = "BASS"; leadId = t.id; }
+    proj.revision = mgl::revisionOf(proj.project);
+    const std::size_t before = f.ws()->session(o.session)->candidates.size();
+    for (const std::string& ref : {std::string("BASS"), "id:" + std::to_string(leadId)}) {
+        auto r = f.call("evolve.search", geneArgs(o, proj.revision, ref));
+        QVERIFY2(r.isError, ref.c_str());
+        QVERIFY2(r.text.find("mcp.evolve.ambiguous_track") != std::string::npos, r.text.c_str());
+    }
+    QCOMPARE(f.ws()->session(o.session)->candidates.size(), before);
 }
 
 MG_QTEST_MAIN(test_mcp_evolution, TestMcpEvolution)

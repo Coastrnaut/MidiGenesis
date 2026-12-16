@@ -1,9 +1,9 @@
 // ux-trust (CTest ux.trust_language, ux.trust_language_negative): MG-313 error and trust language check (no false
-// saved, completed, listened or cost claims). Port of scripts/ux_trust_check.py (MG-846, R6-270) with the same rules,
+// saved, completed, listened or cost claims). Port of scripts/ux_trust_check.py (MG-846) with the same rules,
 // order, messages and exit codes.
 //   mg_repo_check ux-trust check  [--root DIR]   # exit 0 ok, 1 defects, 2 unreadable
 //   mg_repo_check ux-trust render [--root DIR]   # rewrite the generated section of trust-language.md
-// Reads docs/lab/engineering/rounds/round3/ux/messages.json and refuses claims the declared state does not justify,
+// Reads tools/repo_check/data/ux/messages.json and refuses claims the declared state does not justify,
 // missing message parts, blame, automatic-resend promises, provider deletion and local-privacy promises, secret-shaped
 // text and MG-310 glossary avoided words. The self-test plants the 24 cases of the former
 // tests/scripts/test_ux_trust_check.py on temporary copies.
@@ -20,7 +20,7 @@
 namespace mg::repo_check {
 namespace {
 
-constexpr const char* kUxDir = "docs/lab/engineering/rounds/round3/ux";
+constexpr const char* kUxDir = "tools/repo_check/data/ux";
 const char* const kBegin = "<!-- messages:begin -->";
 const char* const kEnd = "<!-- messages:end -->";
 // The note of the generated section (the Python render's note until the switch commit; MG-846 T017 names the subcommand).

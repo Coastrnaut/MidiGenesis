@@ -1,0 +1,57 @@
+#pragma once
+// MG-3590 studio candidate list (T006): every candidate the CandidateFlow keeps for one branch (AI verb replies, used
+// variants, tool results, autonomy steps) with its id, source, tool, scope and state in words. Apply first shows what the
+// candidate changes (added and removed notes per track) and applies only when the person confirms; Discard drops an open
+// candidate; Undo restores the version before an approved one. Every write is the person's (ws::Actor::user()); the panel
+// never contacts a provider. Not docked yet.
+#include <QString>
+#include <QWidget>
+
+#include <optional>
+
+#include "midigenesis/orchestration/candidate_flow.h"
+
+class QLabel;
+class QPushButton;
+class QTableWidget;
+
+namespace mg::gui {
+
+class CandidateFlowPanel : public QWidget {
+    Q_OBJECT
+public:
+    CandidateFlowPanel(ws::WorkspaceService& song, std::string branch, QWidget* parent = nullptr);
+    bool refresh();  // re-reads the saved candidates (none is applied)
+    int rowCount() const;
+    QString rowText(int row) const;
+    QString idAt(int row) const;
+    void selectRow(int row);
+    QString statusText() const;
+    QString previewText() const;  // what Apply would change, shown before the confirmation
+    bool requestApply();           // shows the preview of the selected candidate; false when nothing can be applied
+    bool confirmApply();           // applies the previewed candidate as the person
+    bool discardSelected();
+    bool undoSelected();
+    orch::CandidateFlow* flow() { return flow_ ? &*flow_ : nullptr; }
+
+signals:
+    void songChanged();
+
+private:
+    void refill();
+    void report(const Status& st, const QString& done);
+    const orch::FlowCandidate* selected() const;
+    ws::WorkspaceService* song_;
+    std::string branch_;
+    std::optional<orch::CandidateFlow> flow_;
+    QString pending_;  // the id the preview shows
+    QTableWidget* table_ = nullptr;
+    QLabel* preview_ = nullptr;
+    QLabel* status_ = nullptr;
+    QPushButton* apply_ = nullptr;
+    QPushButton* confirm_ = nullptr;
+    QPushButton* discard_ = nullptr;
+    QPushButton* undo_ = nullptr;
+};
+
+}  // namespace mg::gui

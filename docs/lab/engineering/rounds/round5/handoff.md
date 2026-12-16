@@ -38,9 +38,9 @@ ledger and the generated reports ([final reconciliation](../../release/final-rec
   usability fixes (MG-627).
 - Albums and range: an album layer with a bible, arc sequencing and folder export (MG-629); prompt aliases with an
   announced fallback and analysis weights for every preset (MG-634,
-  `docs/lab/reference/guides/prompt-aliases.md`, moved by RP-186); five genre presets with cited conventions (MG-635).
-- Governance: Round 5 tooling bootstrap (MG-612, `docs/lab/engineering/rounds/round5/migration.md`), research register and design note
-  (MG-613, `docs/lab/engineering/rounds/round5/research/song-craft-register.md`), and the Round 5 summary in the final reconciliation plus
+  `docs/guides/engines.md`, moved by RP-186); five genre presets with cited conventions (MG-635).
+- Governance: Round 5 tooling bootstrap (MG-612, `docs/lab/engineering/rounds/migrations.md`), research register and design note
+  (MG-613, `docs/lab/engineering/research/studio-research-notes.md`), and the Round 5 summary in the final reconciliation plus
   this checked handoff (MG-643).
 
 ## Round 5 features
@@ -92,7 +92,7 @@ reconciliation's Round 4 summary.
 | Item | Hold | Action |
 |---|---|---|
 | OD-4 | release hold | no tag, release or publication until the owner authorizes one separately; MG-135 stays blocked |
-| MG-642 | real song production run under the 91.711733 USD hard cap | done and recorded pass with its real sub-gate (Claude 0.93 USD plus local Qwen, 2026-12-03); any further real run needs a new owner-approved cap; the spend ledger `.autonomy/evidence/real-runs-20261201/spend.jsonl` stays authoritative for spend (run record `docs/lab/engineering/rounds/round5/mg642-real-run.md`) |
+| MG-642 | real song production run under the 91.711733 USD hard cap | done and recorded pass with its real sub-gate (Claude 0.93 USD plus local Qwen, 2026-12-03); any further real run needs a new owner-approved cap; the spend ledger `.autonomy/evidence/real-runs-20261201/spend.jsonl` stays authoritative for spend (run record `docs/lab/engineering/rounds/round3/performance/measured-results.md`) |
 | MG-621 | chord-aware melody engines (was held until the phrase_sentence redesign merged) | hold released: redesign and chord_snap addendum merged, recorded pass on batch gate 20261204T031622Z |
 | MG-609 | native screenshot review (Round 4) | feature pass; its owner sub-gate (visual review of the native screenshots) stays owner-pending until the owner records the review |
 | REAL-SONG-R5 | real song and album run (MG-642 sub-gate) | the MG-642 sub-gate is recorded pass from real evidence; the reconciliation derives this check as passed |
@@ -130,7 +130,7 @@ gh run list --branch main --limit 5
 You are the lead agent for MidiGenesis (native Windows x64, C++20, MSVC, CMake presets, Qt 6 Widgets). Read CLAUDE.md,
 .specify/memory/constitution.md, .autonomy/ledger.json (current, next_action, every Round 5 feature not in state
 pass), the newest checkpoint under .autonomy/checkpoints/, docs/lab/engineering/rounds/round5/handoff.md, docs/lab/engineering/rounds/round5/round5-plan.md,
-docs/lab/engineering/release/release-readiness.md and docs/lab/engineering/release/final-reconciliation.md. Round 5 (MG-612..MG-643) is the active
+tests/resources/generated/engineering/release/release-readiness.md and docs/lab/engineering/release/final-reconciliation.md. Round 5 (MG-612..MG-643) is the active
 scope. Do not re-append ledger entries or rewrite historical records.
 
 1. Run the resume commands. Round 5 scope is frozen (owner, 2026-12-04); if MG-643 is not yet pass, run ONE gate on

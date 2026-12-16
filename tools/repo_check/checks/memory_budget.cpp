@@ -1,6 +1,6 @@
 // memory-budget (CTest perf.memory_budget_checker, perf.memory_budget_record; perf.memory_budget_smoke calls it with
 // --smoke): MG-548 memory budget reports (schema mg.memory.budget.v1), ported from scripts/memory_budget_check.py with
-// the same rules, order and messages (MG-852, R6-276).
+// the same rules, order and messages (MG-852).
 //   mg_repo_check memory-budget REPORT [--record | --smoke]
 //   mg_repo_check memory-budget --selftest FIXTURE_DIR
 //     --record  song160, notes100k, notes1m, Release build, >= 40 stored versions; workspace memory retained over the

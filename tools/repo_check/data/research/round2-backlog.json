@@ -1,7 +1,7 @@
 {
- "schema": "midigenesis.research_backlog",
+ "schema": "midigenesis.round2_backlog",
  "schema_version": 1,
- "statement": "Research backlog derived from recorded evidence only (MG-286 tuning-set benchmark, MG-287 no-human validity study). Every item is a hypothesis to test, not a finding about musical quality. Tuning set only: the sealed holdout and human evidence are owner-run and untouched. Checked by scripts/research_backlog.py (CTest governance.research_backlog).",
+ "statement": "Research backlog derived from recorded evidence only (MG-286 tuning-set benchmark, MG-287 no-human validity study). Every item is a hypothesis to test, not a finding about musical quality. Tuning set only: the sealed holdout and human evidence are owner-run and untouched. Its first checker was retired with the Round 3-5 migration audits (MG-867, docs/lab/engineering/rounds/round6/retired-checks.md); tools/repo_check/checks/quality_gate.cpp lists its open items.",
  "items": [
   {
    "id": "RB-001",
@@ -12,7 +12,7 @@
    "hypothesis": "The failure is a resolver defect (gen::formTemplate accepted only template names while the song engine and genre profiles already accept inline lists); resolving inline lists removes every form-lookup failure without changing any named-template result.",
    "evidence": [
     {
-     "path": "docs/lab/engineering/benchmarks/round2-comparative-tuning.md",
+     "path": "docs/lab/engineering/metrics-studies/studies.md",
      "locator": "Findings to act on, item 1"
     },
     {
@@ -46,7 +46,7 @@
      "locator": "/comparisons/0/note"
     },
     {
-     "path": "docs/lab/engineering/benchmarks/round2-comparative-tuning.md",
+     "path": "docs/lab/engineering/metrics-studies/studies.md",
      "locator": "Findings to act on, item 2"
     },
     {
@@ -144,7 +144,7 @@
      "locator": "/known_groups/4/verdict"
     },
     {
-     "path": "docs/lab/engineering/metrics-studies/validity-study.md",
+     "path": "docs/lab/engineering/metrics-studies/studies.md",
      "locator": "section 3, row O5 gap fill"
     }
    ],

@@ -314,7 +314,7 @@ Status validateAlbum(const Album& a) {
             start = dash + 1;
         }
     }
-    if (b.palette.size() > kMaxPalette) return err("ws.album.bible", "the palette has at most 16 parts");
+    if (b.palette.size() > kMaxPalette) return err("ws.album.bible", "the palette has at most 32 parts");
     std::set<std::string> parts;
     for (const auto& p : b.palette) {
         if (!validPart(p.part)) return err("ws.album.bible", "palette parts are [a-z0-9_-]{1,32}: '" + p.part + "'");
@@ -345,7 +345,10 @@ Status validateAlbum(const Album& a) {
         if (t.branch && !ws::BranchId::parse(*t.branch).ok())
             return err("ws.album.track", "track " + t.id + ": branch must be a branch id (brn_...)");
     }
-    if (canonicalAlbum(a).size() > kMaxAlbumBytes) return err("ws.album.size", "the album's canonical form is larger than 12 KiB");
+    if (a.laneLayout)
+        if (auto s = exporter::checkLayout(*a.laneLayout); !s.ok()) return err("ws.album.lane_layout", s.error().message);
+    if (canonicalAlbum(a).size() > kMaxAlbumBytes)
+        return err("ws.album.size", std::string("the album's canonical form is larger than 12 KiB") + (a.laneLayout ? "; its lane layout is part of it" : ""));
     return okStatus();
 }
 
@@ -358,6 +361,7 @@ Json albumToJson(const Album& a) {
     j["margin"] = a.margin;
     if (a.orderProfile) j["order_profile"] = *a.orderProfile;  // MG-695: only when chosen
     if (a.relations) j["relations"] = relationPlanToJson(*a.relations);  // MG-759: only when set
+    if (a.laneLayout) j["lane_layout"] = exporter::layoutToJson(*a.laneLayout);  // MG-3542: only when set
     Json b = Json::object();
     Json motifs = Json::array();
     for (const auto& m : a.bible.motifs) {
@@ -407,7 +411,7 @@ Result<Album> albumFromJson(const Json& j) {
     if (!j.isObject()) return err("ws.album.field", "an album is a JSON object");
     if (!j.contains("schema") || !j["schema"].isString() || j["schema"].asString() != kAlbumSchema)
         return err("ws.album.schema", "schema must be \"mg.album/1\"");
-    if (auto s = onlyKeys(j, "album", {"schema", "title", "concept", "arc_template", "margin", "order_profile", "relations", "bible", "tracks"});
+    if (auto s = onlyKeys(j, "album", {"schema", "title", "concept", "arc_template", "margin", "order_profile", "relations", "lane_layout", "bible", "tracks"});
         !s.ok())
         return s.error();
     Album a;
@@ -427,6 +431,11 @@ Result<Album> albumFromJson(const Json& j) {
         auto rel = parseRelationPlan(j["relations"]);
         if (!rel.ok()) return rel.error();
         a.relations = std::move(rel).take();
+    }
+    if (j.contains("lane_layout")) {  // MG-3542
+        auto layout = exporter::layoutFromJson(j["lane_layout"]);
+        if (!layout.ok()) return err("ws.album.lane_layout", layout.error().message);
+        a.laneLayout = std::move(layout).take();
     }
 
     if (!j.contains("bible")) return err("ws.album.field", "album: missing 'bible'");
@@ -675,6 +684,68 @@ std::optional<std::size_t> orderProfileScore(std::string_view name, const std::v
     std::vector<const Item*> s;
     for (const auto& it : items) s.push_back(&it);
     return profileScore(name, s, margin);
+}
+
+// ---------------- MG-1418 user order profile ----------------
+Result<UserOrderProfile> parseUserOrderProfile(const Json& j) {
+    using R = Result<UserOrderProfile>;
+    const char* code = "ws.album.order_profile_file";
+    if (!j.isObject() || j["schema"].asString() != kUserOrderProfileSchema)
+        return R::fail(code, std::string("the profile file needs \"schema\": \"") + kUserOrderProfileSchema + "\"");
+    UserOrderProfile p;
+    p.name = j["name"].asString();
+    if (p.name.empty() || p.name.size() > 64) return R::fail(code, "the profile needs a name of 1..64 characters");
+    if (!j["bands"].isObject()) return R::fail(code, "the profile needs a \"bands\" object");
+    for (const auto& [k, v] : j["bands"].asObject()) {
+        std::optional<std::pair<double, double>>* slot = k == "energy_step" ? &p.energyStep : k == "tempo_ratio" ? &p.tempoRatio
+                                                         : k == "key_distance" ? &p.keyDistance : nullptr;
+        if (!slot) return R::fail(code, "unknown band '" + k + "' (energy_step, tempo_ratio, key_distance)");
+        if (!v.isArray() || v.size() != 2 || !v.asArray()[0].isNumber() || !v.asArray()[1].isNumber())
+            return R::fail(code, "band '" + k + "' must be [low, high]");
+        const double lo = v.asArray()[0].asDouble(), hi = v.asArray()[1].asDouble();
+        if (!std::isfinite(lo) || !std::isfinite(hi) || lo > hi) return R::fail(code, "band '" + k + "' needs finite low <= high");
+        *slot = std::make_pair(lo, hi);
+    }
+    if (!p.energyStep && !p.tempoRatio && !p.keyDistance) return R::fail(code, "the profile needs at least one band");
+    return p;
+}
+
+Json userOrderProfileJson(const UserOrderProfile& p) {
+    Json j = Json::object();
+    j["schema"] = kUserOrderProfileSchema;
+    j["name"] = p.name;
+    Json b = Json::object();
+    auto band = [&](const char* k, const std::optional<std::pair<double, double>>& v) {
+        if (!v) return;
+        Json a = Json::array();
+        a.push(Json(v->first));
+        a.push(Json(v->second));
+        b[k] = a;
+    };
+    band("energy_step", p.energyStep);
+    band("tempo_ratio", p.tempoRatio);
+    band("key_distance", p.keyDistance);
+    j["bands"] = b;
+    return j;
+}
+
+std::vector<std::size_t> userOrderProfileBreaks(const UserOrderProfile& p, const std::vector<TrackReadings>& ordered) {
+    std::vector<std::size_t> out;
+    const auto inside = [](const std::pair<double, double>& b, double x) { return x >= b.first && x <= b.second; };
+    for (std::size_t i = 0; i + 1 < ordered.size(); ++i) {
+        const TrackReadings& a = ordered[i];
+        const TrackReadings& b = ordered[i + 1];
+        bool ok = true;
+        if (p.energyStep) ok = ok && inside(*p.energyStep, combinedEnergy(b) - combinedEnergy(a));
+        if (p.tempoRatio && a.tempo > 0) ok = ok && inside(*p.tempoRatio, static_cast<double>(b.tempo) / static_cast<double>(a.tempo));
+        if (p.keyDistance) {
+            auto ka = parseAlbumKey(a.key);
+            auto kb = parseAlbumKey(b.key);
+            if (ka.ok() && kb.ok()) ok = ok && inside(*p.keyDistance, static_cast<double>(keyFlowDistance(ka.value(), kb.value())));
+        }
+        if (!ok) out.push_back(i);
+    }
+    return out;
 }
 
 ArcReport checkArc(const Album& a, const std::vector<TrackReadings>& readings) {

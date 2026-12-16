@@ -1,0 +1,1110 @@
+VERB section_edit
+SENTENCE
+tighten the kick in this occurrence only
+END SENTENCE
+BASE revision=rev_019b1a28-3000-7e1f-a021-222324252628 score=29f395f6fb223b47371366ff0f6c4569bfc32ed9f3a3336d750e98489a8a12bc
+SCOPE occurrence=s2 section="Riff 1" lanes=KICK ticks=[1920,9600) bars=2-5
+placement s2.l1.p3 gR KIT
+placement s2.l3.p1 kf KIT
+BEGIN CONTEXT BEFORE
+KICK bar=1 tick=1200 len=60 pitch=36 vel=120
+KICK bar=1 tick=1680 len=60 pitch=36 vel=94
+KICK bar=1 tick=960 len=60 pitch=36 vel=123
+END CONTEXT
+BEGIN CONTEXT AFTER
+KICK bar=6 tick=10320 len=60 pitch=36 vel=93
+KICK bar=6 tick=10680 len=60 pitch=36 vel=117
+KICK bar=6 tick=10920 len=60 pitch=36 vel=93
+KICK bar=6 tick=11280 len=60 pitch=36 vel=92
+KICK bar=6 tick=9600 len=60 pitch=36 vel=119
+KICK bar=6 tick=9840 len=60 pitch=36 vel=119
+END CONTEXT
+LOCKS
+none
+CRITIQUE
+none
+END CRITIQUE
+MAPS
+tempo tick=0 us=365853 bpm=164.000
+metre bar=1 4/4
+section s1 "Fuse" bars=1-1 ticks=[0,1920)
+section s2 "Riff 1" bars=2-5 ticks=[1920,9600)
+section s3 "Riff 2" bars=6-9 ticks=[9600,17280)
+section s4 "Verse 1a" bars=10-13 ticks=[17280,24960)
+section s5 "Verse 1b" bars=14-17 ticks=[24960,32640)
+section s6 "Pre 1" bars=18-19 ticks=[32640,36480)
+section s7 "Hook 1a" bars=20-23 ticks=[36480,44160)
+section s8 "Hook 1b" bars=24-27 ticks=[44160,51840)
+section s9 "Riff 3" bars=28-31 ticks=[51840,59520)
+section s10 "Burst" bars=32-33 ticks=[59520,63360)
+section s11 "Machine" bars=34-35 ticks=[63360,67200)
+section s12 "Verse 2a" bars=36-39 ticks=[67200,74880)
+section s13 "Verse 2b" bars=40-43 ticks=[74880,82560)
+section s14 "Pre 2" bars=44-45 ticks=[82560,86400)
+section s15 "Hook 2a" bars=46-49 ticks=[86400,94080)
+section s16 "Hook 2b" bars=50-53 ticks=[94080,101760)
+section s17 "Riff 4" bars=54-57 ticks=[101760,109440)
+section s18 "Solo a" bars=58-61 ticks=[109440,117120)
+section s19 "Solo b" bars=62-65 ticks=[117120,124800)
+section s20 "Half a" bars=66-69 ticks=[124800,132480)
+section s21 "Half b" bars=70-73 ticks=[132480,140160)
+section s22 "Stab" bars=74-77 ticks=[140160,147840)
+section s23 "Hiss" bars=78-79 ticks=[147840,151680)
+section s24 "Build a" bars=80-83 ticks=[151680,159360)
+section s25 "Build b" bars=84-85 ticks=[159360,163200)
+section s26 "Final a" bars=86-89 ticks=[163200,170880)
+section s27 "Final b" bars=90-93 ticks=[170880,178560)
+section s28 "Final c" bars=94-97 ticks=[178560,186240)
+section s29 "Final d" bars=98-101 ticks=[186240,193920)
+section s30 "Outro" bars=102-105 ticks=[193920,201600)
+section s31 "Outro b" bars=106-107 ticks=[201600,205440)
+section s32 "Fuse end" bars=108-109 ticks=[205440,209280)
+lane 1 KICK "01 Kick" channel=10 notes=680
+lane 2 SNARE "02 Snare" channel=10 notes=301
+lane 3 HATS "03 Hats" channel=10 notes=257
+lane 4 CYM "04 Cymbals" channel=10 notes=329
+lane 5 TOMS "05 Toms" channel=10 notes=46
+lane 6 MACH "06 Machine percussion" channel=10 notes=116
+lane 7 METAL "07 Metal hits" channel=7 notes=208
+lane 8 IMPACT "08 Big impacts" channel=8 notes=28
+lane 9 BASS "09 Picked bass" channel=9 notes=669
+lane 10 SUB "10 Sub bass" channel=11 notes=56
+lane 11 SEQ "11 Sequenced synth bass" channel=12 notes=910
+lane 12 GTL "12 Guitar left chug" channel=13 notes=1300
+lane 13 GTR "13 Guitar right chug" channel=14 notes=164
+lane 14 GTW "14 Guitar wide chords" channel=15 notes=96
+lane 15 GTS "15 Guitar lead and squeals" channel=16 notes=167
+lane 16 CLEAN "16 Clean guitar" channel=1 notes=33
+lane 17 LEAD "17 Lead synth" channel=2 notes=153
+lane 18 LEAD2 "18 Lead double or harmony" channel=3 notes=61
+lane 19 ARP "19 Arpeggio" channel=4 notes=176
+lane 20 STAB "20 Stabs" channel=5 notes=105
+lane 21 PAD "21 Dark pad" channel=6 notes=24
+lane 22 CHOIR "22 Choir" channel=7 notes=94
+lane 23 STRINGS "23 Strings" channel=8 notes=78
+lane 24 PIANO "24 Piano and bells" channel=9 notes=21
+lane 25 DRONE "25 Drone" channel=11 notes=6
+lane 26 RISE "26 Risers and reverse effects" channel=12 notes=4
+SONG chart dialect=industrial
+# Two-Second Fuse. 164 bpm, 4/4, drop C#, C# phrygian. 109 bars, about 2:40.
+# FUSE RULE: every section is 4 bars or less (5.9 s or less). In the last bar of each section, steps 9-16
+#   already belong to the next section. Banks kf/gf/bf (KIT/GTL/BASS, bar n = transition n) replace that
+#   bar: its first half is the old ending, its second half is the new head. Sustains of the old section
+#   (pads, choir, wide chords, lead tails) keep burning under the head. That is the fire behind the fuse.
+# FORM (bars):
+#   Fuse 1 (hiss, cabasa fuse)
+#   Riff1 4 (bare: GTL, BASS, KIT)
+#   Riff2 4 (+GTR answers, GTS squeals, SEQ, SUB, ANVIL)
+#   Verse1a 4 (GTS speaks, d-beat drums)
+#   Verse1b 4 (GTS sings, skank drums)
+#   Pre1 2 (half-time, ARP, RISE, lead pickup)
+#   Hook1a 4 (LEAD, choir, wide chords)
+#   Hook1b 4 (ARP in, new chug and bass)
+#   Riff3 4 (16th chugs over a kick run)
+#   Burst 2 (double kick, 4 lanes)
+#   Machine 2 (SEQ, machine percussion, bells hinting the hook)
+#   Verse2a 4 (tom groove, STAB)
+#   Verse2b 4 (skank with china)
+#   Pre2 2 (stop-time, ARP running)
+#   Hook2a 4 (GTS carries the tune)
+#   Hook2b 4 (LEAD takes it back)
+#   Riff4 4 (riff a half step up for 2 bars, on purpose)
+#   SoloA 4, SoloB 4 (human: no machines)
+#   HalfA 4 (clean guitar, strings)
+#   HalfB 4 (piano sings the hook slowly)
+#   Stab 4 (machine peak, then EVERYTHING STOPS at beat 3)
+#   Hiss 2 (hiss and cabasa only)
+#   BuildA 4, BuildB 2
+#   FinalA 4 (main riff under the hook, LEAD2 harmony)
+#   FinalB 4 (GTS counter line, riff passes to GTR)
+#   FinalC 4 (double kick, spiccato strings)
+#   FinalD 4 (everything)
+#   Outro 4, OutroB 2 (thinning)
+#   Fuse end 2 (hiss, no bang)
+# Hook chords: F# D A C#. Six-note sprint A A G# F# E C#, D6 thrown on top late in each hook.
+# Single highest note: F#6 in FinalD bar 4 (bar 101), once.
+# Choruses: 1 = lead and choir; 2 = guitar sings, lead answers; Final = riff under the hook,
+#   counter line, harmony, strings, peak.
+
+SONG "Two-Second Fuse"
+TEMPO 164
+METRE 4/4
+KEY C# D E F# G# A B
+SOUND KIT 16
+SOUND LEAD 81
+SOUND LEAD2 81
+SOUND DRONE 122
+SOUND CHOIR 52
+SOUND STRINGS 48
+SOUND SEQ 38
+SOUND ARP 80
+SOUND STAB 62
+SOUND CLEAN 27
+
+LAYER LEAD2 from LEAD steps=-2 vel=-12 in "Final a" "Final b" "Final d"
+
+PAT gf GTL
+G .... .... X.X. xX.x : C#2*3 E2+ C#2
+G X... ..XX X.X. xX.x : C#2 C#2 E2 C#2 C#2 C#2 E2+ C#2
+G X... ..XX X..X ..X. : C#2 C#2 E2 C#2*3
+G X..X ..X. X.xx X.xx : D2+*3 C#2*6
+G X.xx X.xx O--- ---- : B2+*6 F#2+
+G O--- ---- X.x. X.x. : E2+ F#2+*4
+G X.x. X.x. X.X. X.X. : C#2+*4 F#2+*4
+G O--- --XX X.X. xX.x : C#2+ C#2+ D2+ C#2*3 E2+ C#2
+G X... ..XX XxXx XxXx : C#2 C#2 E2 C#2*8
+G XxXx XxX. .... .... : C#2
+G .... .... X..X ..X. : C#2
+G X..X ..XX X.xx X.xx : D2+*4 C#2*6
+G X.xx X.xx X... .... : B2+*6 D2++
+G X... ..X. X..X ..X. : E2++ E2++ F#2+*3
+G X..X ..X. X.x. X.x. : C#2+*3 F#2+*4
+G X.x. X.x. X.X. xX.x : C#2+*4 D2*3 F2+ D2
+G X... ..XX X.xx X.xx : C#2 C#2 E2 C#2+*6
+G X.xx X.xx XxXx XxXx : E2+*6 C#2+*8
+G XxXx XxX. .... .... : A2+
+G .... .... O--- ---- : A2+
+G O--- ---- X..X ..X. : C#2+
+G X..X ..X. .... .... : D2+
+G .... .... x.x. x.x. : C#2
+G XxXx XxXx XXXX XXXX : F#2*8 A2+*8
+G XXXX XXXX O--- ---- : B2+*8 F#2++
+G X... ..XX X..X ..X. : C#2+ C#2+ D2+ F#2+*3
+G X..X ..X. X.x. X.x. : C#2+*3 F#2+*4
+G X.x. X.x. X.X. xX.x : C#2+*4 F#2+*3 A2+ F#2+
+G O--- ---- X.X. xX.x : F#2++ C#2*3 E2+ C#2
+G X... ..XX X... X... : C#2 C#2 E2 C#2 C#2
+G x... .... .... .... : C#2
+
+PAT bf BASS
+G .... .... X.X. x..x : C#1 C#1 E1 C#1
+G X... ..XX X.X. xX.x : C#1 C#1 D1 C#1 C#1 C#1 E1 C#1
+G X... ..XX X..X ..X. : C#1 C#1 E1 C#1*3
+G X..X ..X. X.x. X.x. : D1*3 C#1 C#1 C#2 C#1
+G X.x. X.x. O--- ---- : B1 B1 F#2 B1 F#1
+G O--- ---- X... X... : E1 F#1 F#1
+G X.x. X.x. X..x ..X. : C#1 C#1 C#2 C#1 F#1 F#2 F#1
+G X... ..XX X.X. xX.x : C#1 C#1 D1 C#1 C#1 C#1 E1 C#1
+G X... ..XX X.X. X.X. : C#1 C#1 E1 C#1*4
+G X.X. X.X. .... .... : C#1
+G .... .... X..X ..X. : C#1
+G X..X ..X. X.x. X.x. : D1*3 C#1 C#1 C#2 C#1
+G X.x. X.x. X... .... : B1 B1 F#2 B1 D1
+G X... ..X. X..x ..X. : E1 E1 F#1 F#2 F#1
+G X..X ..X. X.x. ..x. : C#1*3 F#1*3
+G X.x. ..x. X.X. xX.x : C#1*3 D1*3 F1 D1
+G X... ..XX X.x. X.x. : C#1 C#1 E1 C#1*4
+G X.x. X.x. X.x. X.x. : E1*4 C#1*4
+G X.x. X.x. .... .... : A1
+G .... .... O--- ---- : A1
+G O--- ---- X..X ..X. : C#1
+G X..X ..X. .... .... : D1
+G .... .... x.x. x.x. : C#1
+G XxXx XxXx XXXX XXXX : F#1*8 A1*8
+G XXXX XXXX O--- ---- : B1*8 F#1
+G X... ..XX X..X ..X. : C#1 C#1 D1 F#1 F#2 F#1
+G X..X ..X. X.x. X.x. : C#1*3 F#1*4
+G X.x. X.x. X.X. xX.x : C#1*4 F#1*3 A1 F#1
+G O--- ---- X.X. xX.x : F#1 C#1*3 E1 C#1
+G X... ..XX X... X... : C#1 C#1 E1 C#1 C#1
+G x... .... .... .... : C#1
+
+PAT kf KIT
+BAR 1
+cabasa gogo xoxo .... ....
+kick   .... .... X.X. ..x.
+snare  .... .... .... X...
+crash  .... .... X... ....
+hat    .... .... ..x. x.x.
+BAR 2
+kick   X.X. ..X. X.X. ..x.
+snare  .... X... .... X..g
+hat    x.x. x.x. .... x.x.
+china  .... .... X... ....
+BAR 3
+kick   X.X. ..X. X..x ..x.
+snare  .... X... .... X...
+crash  .... .... X... ....
+hat    x.x. x.x. ..x. x.x.
+BAR 4
+kick   X..x ..x. X... x...
+snare  .... X... ..x. ..X.
+hat    x.x. x.x. .... ....
+ride   .... .... x.x. x.x.
+splash .... .... X... ....
+BAR 5
+kick   X... x... X... ....
+snare  ..x. ..X. .... ....
+ride   x.x. x.x. .... ....
+crash  .... .... X... ....
+tom4   .... .... .... x.x.
+tom5   .... .... .... .x.X
+BAR 6
+kick   X... ..x. X.x. ..x.
+snare  .... x.xx .... X...
+crash  .... .... X... ....
+ride   x... .... ..x. x.x.
+BAR 7
+kick   X.x. ..x. XXXX x.x.
+snare  .... X... .... X...
+ride   x.x. x.x. .... ....
+china  .... .... X... ....
+hat    .... .... ..x. ..x.
+BAR 8
+kick   X.x. x.x. X.X. ..x.
+snare  .... X... .... X...
+china  X... .... .... ....
+crash  .... .... X... ....
+hat    ..x. ..x. ..x. x.x.
+BAR 9
+kick   X.X. ..X. XXXX XXXX
+snare  .... X... .... X...
+china  .... .... X... X...
+hat    x.x. x.x. .... ....
+BAR 10
+kick   XXXX XXXX .... ....
+snare  .... X... .... ....
+china  X... X... .... ....
+block  .... .... x..x .x..
+shaker .... .... gogo xogo
+BAR 11
+block   x..x .x.. .... ....
+cowbell X... .... .... ....
+shaker  gogo gogo .... ....
+kick    .... .... X..x ..x.
+snare   .... .... .... X...
+tom5    .... .... x.x. x.x.
+crash   .... .... X... ....
+BAR 12
+kick   X..x ..x. X... x...
+snare  .... .... ..x. ..X.
+clap   .... X... .... ....
+tom5   x.x. x.x. .... ....
+china  .... .... x... x...
+BAR 13
+kick   X... x... X... ....
+snare  ..x. ..X. X... ....
+china  x... x... .... ....
+crash  .... .... X... ....
+BAR 14
+kick     X... ..X. X.x. ..x.
+snare    X... ..X. .... X...
+crash    X... ..X. X... ....
+ridebell .... .... ..x. x.x.
+BAR 15
+kick     X.x. ..x. .... X.x.
+snare    .... X... gxxX ....
+ridebell x... x... .... ....
+tom3     .... .... .... .Xx.
+crash    .... .... .... X...
+BAR 16
+kick   X.x. x.x. X.X. ..x.
+snare  .... X... .... X...
+ride   ..x. ..x. .... ....
+hat    .... .... ..x. ..x.
+crash2 .... .... X... ....
+BAR 17
+kick   X.X. ..X. X... x...
+snare  .... X... ..x. ..x.
+hat    x.x. x.x. .... ....
+ride   .... .... x.x. x.x.
+splash .... .... X... ....
+BAR 18
+kick   X... x... XXXX XXXX
+snare  ..x. ..X. .... X...
+hat    x.x. x.x. .... ....
+china  .... .... X... X...
+BAR 19
+kick   XXXX XXXX X... ....
+snare  .... X... .... ....
+china  X... X... .... ....
+crash  .... .... X... ....
+ride   .... .... .... x...
+BAR 20
+kick   X... ..x. .... ....
+ride   x... x... .... ....
+snare  .... .... X... ....
+crash  .... .... X... ....
+tom3   .... .... .... X.x.
+tom5   .... .... .... .x.X
+BAR 21
+kick   X... ..x. X... X...
+ride   ..x. x.x. .... ....
+clap   .... .... .... X...
+hat    .... .... ..x. ..x.
+BAR 22
+kick   X... X... .... ....
+clap   .... X... .... ....
+hat    ..x. ..x. .... ....
+cabasa .... .... g... g...
+BAR 23
+cabasa g.g. g.g. .... ....
+kick   .... .... X... X...
+snare  .... .... o.o. o.o.
+BAR 24
+kick   X.X. X.X. XXXX XXXX
+snare  xxxx xxxx XXXX XXXX
+crash  .... .... X... ....
+BAR 25
+kick   XXXX XXXX X... ..x.
+snare  XXXX XXXX .... X...
+crash  .... .... X... ....
+china  .... .... X... ....
+BAR 26
+kick   X.x. ..x. X... x...
+snare  .... X... ..x. ..X.
+ride   ..x. x.x. .... ....
+china  .... .... x... x...
+crash  .... .... X... ....
+BAR 27
+kick   X... x... XXXX XXXX
+snare  ..x. ..X. .... X...
+crash  x... x... X... X...
+BAR 28
+kick   XXXX XXXX X... ....
+snare  .... X... .... ....
+crash  X... .... X... ....
+tom2   .... .... .... XX..
+tom4   .... .... .... ..XX
+BAR 29
+kick   X.x. ..x. X.X. ..x.
+snare  .... X... .... X...
+crash  X... .... .... ....
+china  .... .... X... ....
+hat    ..x. x.x. ..x. ....
+BAR 30
+kick   X.X. ..X. X... X...
+snare  .... X... .... ....
+hat    x.x. x.x. .... ....
+BAR 31
+kick   X... .... .... ....
+cabasa .... .... g.g. gogo
+
+PAT riffA GTL
+G X.X. X.X. xX.x X... : C#2*5 E2+ C#2 D2+
+G X.X. X.O- --.. ..X. : C#2*3 E2+ C#2
+G X.X. X.X. xX.x X.X. : C#2*5 E2+ C#2*2 F#2+
+G X... ..XX O--- ---- : C#2*3 D2+
+PAT riffB = riffA
+CLEAR 3
+BAR 3
+G XxXx XxXx XxXx X.X. : C#2*13 D2+
+PAT vA GTL
+G X..X ..X. .X.. X.x. : C#2
+G X..X ..X. .X.. O--- : C#2*4 E2+
+G X..X ..X. .X.. X.x. : A2+
+G X..X ..X. O--- ---- : D2+
+PAT vB GTL
+G X.xx X.xx X.xx X... : C#2
+G X.xx X.xx X... O--- : C#2*7 D2+
+G X.xx X.xx X.xx X... : A2+
+G X.xx X.xx O--- ---- : B2+
+PAT pre1G GTL
+G O--- --.X ..X. X.X. : F#2+
+G O--- ---- ---- ---- : E2+
+PAT pre2G GTL
+G X... ..X. ..X. .... : D2++
+G X... ..X. .... .... : E2++
+PAT hk1 GTL
+G X.x. X.x. X.x. X.x. : F#2+
+G X.x. X.x. X.xx X.x. : D2+
+G X.x. X.x. X.x. X.xx : A2+
+G X.x. X.x. O--- ---- : C#2+
+PAT hk2 GTL
+G O--- ---. X.X. xX.x : F#2+
+G O--- ---. X.X. xX.x : D2+
+G O--- ---. X.X. xX.x : A2+
+G O--- ---. O--- ---- : C#2+
+PAT hk3 GTL
+G X..X ..X. .X.. X.x. : F#2+
+G X..X ..X. .X.. X.x. : D2+
+G X..X ..X. .X.. X.x. : A2+
+G X..X ..X. O--- ---- : C#2+
+PAT riffH GTL
+G X.X. X.X. xX.x X... : F#2+*5 A2+ F#2+ E2+
+G X.X. X.O- --.. ..X. : D2+*3 E2+ D2+
+G X.X. X.X. xX.x X.X. : A2+*5 C#3+ A2+*2 B2+
+G X... ..XX O--- ---- : C#2+*3 D2+
+PAT burstG GTL
+G XxXx XxXx XxXx X.XX : C#2*13 D2+ E2+
+G XxXx XxX. .... .... : C#2
+PAT solR GTL
+G X.xx X.xx X.xx X.xx : C#2+
+G X.xx X.xx X.xx X.xx : D2+
+G X.xx X.xx X.xx X.xx : C#2+
+G X.xx X.xx O--- ---- : E2+
+PAT solR2 GTL
+G XxXx XxXx XxXx XxXx : C#2+
+G XxXx XxXx XxXx XxXx : D2+
+G XxXx XxXx XxXx XxXx : B2+
+G XxXx XxXx O--- ---- : A2+
+PAT halfG GTL
+G O--- ---- ..X. .X.. : A2+
+G O--- ---- ..X. .X.. : F#2+
+G O--- ---- ..X. .X.. : D2+
+G O--- ---- O--- ---- : C#2+
+PAT stabG GTL
+G X..X ..X. .X.. X.X. : C#2+
+G X..X ..X. .X.. X.X. : D2+
+G X..X ..X. .X.. X.X. : E2+
+G X..X ..X. .X.. X.X. : D2+
+PAT bld GTL
+G x.x. x.x. x.x. x.x. : C#2
+G x.x. x.x. xxxx xxxx : D2
+G xxxx xxxx xxxx xxxx : E2
+G XxXx XxXx XxXx XxXx : F#2
+SWELL 1 55 > 125 64
+PAT bldB GTL
+G XXXX XXXX XXXX XXXX : A2+
+G XXXX XXXX O--- ---- : B2+
+PAT outB GTL
+G X... ..X. .... X... : C#2
+G x... .... .... .... : C#2
+
+PAT answA GTR
+G .... .... .... .xX. : [G#3 C#4] [A3 D4]
+G .... .... ..O- -... : [A3 E4]
+G .... .... .... ...X : [B3 E4]
+G .x.x X... .... .... : E3f F#3f G#3f
+PAT answV GTR
+G .... .... .... .xO- : [G#3 C#4] [A3 E4]
+M r 16
+G .... .... .... .xO- : E4f F#4f
+M r 16
+PAT riffHR GTR
+G X.X. X.X. xX.x X... : F#2+*5 A2+ F#2+ E2+
+G X.X. X.O- --.. ..X. : D2+*3 E2+ D2+
+G X.X. X.X. xX.x X.X. : A2+*5 C#3+ A2+*2 B2+
+G X... ..XX .... .... : C#2+*2 D2+
+PAT hk3R GTR
+G X..X ..X. .X.. X.x. : F#2+
+G X..X ..X. .X.. X.x. : D2+
+G X..X ..X. .X.. X.x. : A2+
+G X..X ..X. .... .... : F#2+
+
+PAT gwH GTW
+G O--- ---- ---- ---- : F#2++
+G O--- ---- ---- ---- : D2++
+G O--- ---- ---- ---- : A2++
+G O--- ---- ---- ---- : C#2++
+PAT gwFd GTW
+G O--- ---- ---- ---- : F#2++
+G O--- ---- ---- ---- : D2++
+G O--- ---- ---- ---- : A2++
+G O--- ---- ---- ---- : F#2++
+PAT gwSol GTW
+G O--- ---- ---- ---- : C#2++
+G O--- ---- ---- ---- : D2++
+G O--- ---- ---- ---- : C#2++
+G O--- ---- ---- ---- : E2++
+PAT gwSol2 GTW
+G O--- ---- ---- ---- : C#2++
+G O--- ---- ---- ---- : D2++
+G O--- ---- ---- ---- : B2++
+G O--- ---- ---- ---- : A2++
+
+PAT gtsSq GTS
+M r 16
+M r 8 C#6!/~ 6 r 2
+M r 12 G#5!/ 2 A5\ 2
+M C#6!~ 6 r 10
+PAT gtsDive GTS
+M r 8 G#5!/~ 8
+M G#5\ 6 r 10
+M r 8 A5!/~ 8
+M r 16
+PAT gtsTalk GTS
+M r 4 G#4' 1 G#4' 1 r 2 A4' 2 G#4 2 r 4
+M r 2 E4' 1 E4' 1 F#4 2 G#4' 2 r 2 E4~ 6
+M r 4 A4' 1 A4' 1 r 2 B4' 2 A4 2 r 4
+M r 2 F#4' 1 F#4' 1 A4 2 B4' 2 r 8
+PAT gtsV GTS
+M r 8 E4 2 F#4 2 G#4/ 4
+M G#4~ 6 r 2 B4' 2 A4' 2 G#4 4
+M r 8 A4 2 B4 2 C#5/ 4
+M C#5~ 8 r 8
+PAT gtsV2 GTS
+M r 8 B4/ 4 C#5~ 4
+M C#5\ 4 r 4 E5' 2 D5' 2 C#5 4
+M r 8 C#5/ 4 E5~ 4
+M D5~ 8 r 8
+PAT gtsPU GTS
+M r 8 C#4 2 E4 2 F#4 2 G#4 2
+PAT gtsHook GTS
+M A4! 2 A4 2 r 2 G#4 2 F#4 2 E4 2 C#4~ 4
+M r 4 D4 2 E4 2 F#4/ 4 A4~ 4
+M A4! 2 A4 2 r 2 G#4 2 F#4 2 E4 2 r 2 D5!/ 2
+M D5~ 6 C#5\ 2 r 8
+PAT soloA GTS
+M G#4!/ 4 C#5 2 E5 2 D5~ 6 C#5 2
+M r 2 A4 1 B4 1 C#5 1 D5 1 E5 2 D5 2 A4 2 F#4/ 4
+M G#4 1 A4 1 G#4 1 E4 1 G#4 1 A4 1 G#4 1 E4 1 C#5!~ 8
+M B4/ 4 G#4 2 E4 2 B4~ 8
+PAT soloB GTS
+M E5!/~ 8 D5 2 C#5 2 B4 2 A4 2
+M F#4 1 A4 1 D5 1 F#4 1 A4 1 D5 1 F#4 1 A4 1 D5 1 E5 1 D5 1 A4 1 D5~ 4
+M D5!/ 4 C#5 2 B4~ 6 A4 2 B4 2
+M C#5!/~ 12 r 4
+PAT gtsCnt GTS
+M r 4 C#5/~ 8 A4 4
+M F#4~ 12 A4 2 B4 2
+M C#5~ 8 B4 4 A4 4
+M G#4~ 8 r 8
+PAT gtsCnt2 = gtsCnt
+CLEAR 1
+CLEAR 2
+BAR 1
+M r 4 E5/~ 8 C#5 4
+M D5~ 12 C#5 2 B4 2
+PAT gtsOut GTS
+M A4! 2 A4 2 r 2 G#4 2 F#4 2 E4 2 C#4~ 4
+M C#4~ 12 r 4
+M r 16
+M r 16
+
+PAT hookL LEAD
+M A5! 2 A5 2 r 2 G#5 2 F#5 2 E5 2 C#5 4
+M r 4 D5 2 E5 2 F#5/ 4 A5~ 4
+M A5! 2 A5 2 r 2 G#5 2 F#5 2 E5 2 r 2 D6!/ 2
+M D6~ 6 C#6 2 C#5 2 E5 2 F#5 2 G#5 2
+PAT hookLx = hookL
+CLEAR 4:9-16
+PAT hookFd = hookLx
+CLEAR 3
+CLEAR 4
+BAR 3
+M A5! 2 A5 2 r 2 B5 2 C#6 2 D6 2 r 2 E6/ 2
+M F#6!~ 8 r 8
+PAT leadPU LEAD
+M r 8 C#5 2 E5 2 F#5 2 G#5 2
+
+PAT cleanH CLEAN
+M A3 2 E4 2 A4 2 C#5 2 B4 2 A4 2 E4 2 C#4 2
+M F#3 2 C#4 2 F#4 2 A4 2 G#4 2 F#4 2 C#4 2 A3 2
+M D3 2 A3 2 D4 2 F#4 2 E4 2 D4 2 A3 2 F#3 2
+M C#3 2 G#3 2 C#4 2 E4 2 G#4~ 8
+PAT cleanPU CLEAN
+M r 8 E4 2 C#4 2 A3 2 E3 2
+
+PAT pianoM PIANO
+M A5 2 A5 2 r 2 G#5 2 F#5 2 E5 2 C#5 4
+M r 4 D5 2 E5 2 r 8
+PAT pianoH PIANO
+M @82 A4 4 A4 4 G#4 4 F#4 4
+M E4 8 C#4 8
+M D4 4 E4 4 F#4 4 A4 4
+M G#4~ 16
+PAT pianoEnd PIANO
+M @50 r 8 G#4 8
+M C#4~ 16
+
+PAT padV PAD
+M [C#3 G#3] 32 [E3 A3 C#4] 16 [F#3 A3 D4] 8 r 8
+PUMP 50
+PAT padV2 PAD
+M [C#3 G#3] 32 [E3 A3 C#4] 16 [F#3 B3 D4] 8 r 8
+PUMP 50
+
+PAT choirH CHOIR
+M [F#3 A3 C#4] 16 [F#3 A3 D4] 16 [E3 A3 C#4] 16 [E3 G#3 C#4] 16
+PAT choirF CHOIR
+M [F#3 C#4 F#4 A4] 16 [F#3 A3 D4 F#4] 16 [E3 A3 C#4 E4] 16 [F#3 C#4 F#4 A4] 16
+PAT choirHalf CHOIR
+M [C#3 E3 A3] 16 [C#3 F#3 A3] 16 [D3 F#3 A3] 16 [C#3 E3 G#3] 16
+PAT choirBb CHOIR
+M [E3 A3 C#4] 16 [F#3 B3 D4] 8 r 8
+SWELL 1 40 > 120 24
+
+PAT strHalf STRINGS
+M [A2 E3] 16 [F#2 C#3] 16 [D3 A3] 16 [C#3 G#3] 16
+PAT strBld STRINGS
+M C#3 16 D3 16 E3 16 F#3 8 r 8
+PAT strBb STRINGS
+M A3 16 B3 8 r 8
+PAT strSpic STRINGS
+M F#3' 2 F#3' 2 A3' 2 F#3' 2 C#4' 2 F#3' 2 A3' 2 C#4' 2
+M D3' 2 D3' 2 F#3' 2 D3' 2 A3' 2 D3' 2 F#3' 2 A3' 2
+M A2' 2 A2' 2 C#3' 2 A2' 2 E3' 2 A2' 2 C#3' 2 E3' 2
+M C#3' 2 C#3' 2 E3' 2 C#3' 2 F#3' 2 A3' 2 C#4' 2 F#4' 2
+PAT strSpicD = strSpic
+CLEAR 4
+BAR 4
+M F#3' 2 F#3' 2 A3' 2 F#3' 2 C#3' 2 C#3' 2 E3' 2 G#3' 2
+
+PAT stabV STAB
+G ..X. .... .X.. .... : [C#4 E4 G#4]
+G ..X. .... .X.. .x.x : [C#4 E4 G#4]
+G ..X. .... .X.. .... : [C#4 E4 A4]
+G ..X. .... .... .... : [D4 F#4 A4]
+PAT stabP2 STAB
+G X... ..X. ..X. .... : [D4 F#4 A4]
+G X... ..X. .... .... : [E4 G#4 B4]
+PAT stabS STAB
+G X..X ..X. .X.. X.X. : [C#4 E4 G#4]
+G X..X ..X. .X.. X.X. : [D4 F#4 A4]
+G X..X ..X. .X.. X.X. : [E4 G#4 B4]
+G X..X ..X. .X.. X.X. : [D4 F#4 A4]
+
+PAT arpP ARP
+S F#3 A3 C#4 F#4 C#4 A3 F#3 A3 F#3 A3 C#4 F#4 C#4 A3 F#3 A3
+S E3 G#3 B3 E4 B3 G#3 E3 G#3 F#3 A3 C#4 F#4 C#4 A3 F#3 C#4
+PAT arpP2 ARP
+S D3 F#3 A3 D4 A3 F#3 D3 F#3 D3 F#3 A3 D4 A3 F#3 D3 F#3
+S E3 G#3 B3 E4 B3 G#3 E3 G#3 F#3 A3 C#4 F#4 C#4 A3 F#3 C#4
+PAT arpH ARP
+S (F#4 C#4 A4 C#4)x4
+S (F#4 D4 A4 D4)x4
+S (E4 C#4 A4 C#4)x4
+S (E4 C#4 G#4 C#4)x2 . . . . . . . .
+PAT arpS ARP
+S (C#4 E4 G#4 E4)x4
+S (D4 F#4 A4 F#4)x4
+S (E4 G#4 B4 G#4)x4
+S (D4 F#4 A4 F#4)x4
+
+PAT seqA SEQ len=0.5
+S (C#2 . C#3 C#2 . C#2 C#3 .)x2
+PAT seqV SEQ len=0.5
+S (C#2 C#2 C#3 C#2)x4
+S (C#2 C#2 C#3 C#2)x3 E2 E2 E3 E2
+S (A1 A1 A2 A1)x4
+S (D2 D2 D3 D2)x2 . . . . . . . .
+PAT seqV2 SEQ len=0.5
+S (C#2 . C#3 . C#2 C#2 . C#3)x2
+S C#2 . C#3 . C#2 C#2 . C#3 C#2 . C#3 . D2 D2 . D3
+S (A1 . A2 . A1 A1 . A2)x2
+S B1 . B2 . B1 B1 . B2 . . . . . . . .
+PAT seqH SEQ len=0.5
+S (F#2 . F#3 F#2)x4
+S (D2 . D3 D2)x4
+S (A1 . A2 A1)x4
+S (C#2 . C#3 C#2)x2 . . . . . . . .
+PAT seqF SEQ len=0.5
+S (F#2 F#3 F#2 C#3)x4
+S (D2 D3 D2 A2)x4
+S (A1 A2 A1 E2)x4
+S (C#2 C#3 C#2 G#2)x2 (F#2 F#3 F#2 C#3)x2
+PAT seqFd = seqF
+CLEAR 4
+BAR 4
+S (F#2 F#3 F#2 C#3)x2 (C#2 . C#3 C#2)x2
+PAT seqM SEQ len=0.5
+S C#2 . . C#3 . . D2 . C#2 . C#3 . . D3 C#2 .
+S C#2 . . C#3 . . D2 . C#2 C#2 C#3 C#2 C#2 C#2 C#3 C#2
+PAT seqSt SEQ len=0.5
+S (C#2 C#3)x8
+S (D2 D3)x8
+S (E2 E3)x8
+S (D2 D3)x8
+PAT seqBa SEQ len=0.5
+S (C#2 . C#2 C#3)x4
+S (D2 . D2 D3)x4
+S (E2 E2 E3 E2)x4
+S (F#2 F#3)x4 . . . . . . . .
+PAT seqBb SEQ len=0.5
+S (A1 A2)x8
+S (B1 B2)x4 . . . . . . . .
+
+PAT bassA BASS
+G X.X. X.X. xX.x X... : C#1*5 E1 C#1 D1
+G X.X. X.O- --.x Xx.X : C#1*3 E1 F#1 G#1 A1 B1
+G X.X. X.X. xX.x X.X. : C#1*5 E1 C#1 C#1 F#1
+G X... ..XX O--- ---- : C#1*3 D1
+PAT bassB = bassA
+CLEAR 3
+BAR 3
+G X... X... X... X.X. : C#1*4 D1
+PAT bassV BASS
+G X..X ..X. .X.. X.x. : C#1
+G X..X ..X. .X.. O--. : C#1*4 E1
+G X..X ..X. .X.. X.XX : A1*5 B1 C#2
+G X..X ..X. O--- ---- : D1
+PAT bassV2 BASS
+G X.x. X.x. X.x. X.X. : C#1 C#1 C#2 C#1 C#1 C#2 C#1 E1
+G X.x. X.x. X... O--- : C#1 C#1 C#2 C#1 C#1 D1
+G X.x. X.x. X.x. X.X. : A1 A1 E2 A1 A1 E2 A1 B1
+G X.x. X.x. O--- ---- : B1 B1 F#2 B1 B1
+PAT bassPre BASS
+G O--- --.X ..X. X.X. : F#1*3 G#1 A1
+PAT bassP2 BASS
+G X... ..X. ..X. .... : D1
+PAT bassH BASS
+G X.x. ..x. x.x. ..x. : F#1
+G X.x. ..x. x.x. x.x. : D1*5 E1 F#1
+G X.x. ..x. x.x. ..x. : A1*4 G#1 E1
+G X.x. ..x. O--- ---- : C#1
+PAT bassH2 BASS
+G X..x ..X. .x.. X..x : F#1 F#2 F#1 F#2 F#1 E1
+G X..x ..X. .x.. X..x : D1 D2 D1 D2 D1 E1
+G X..x ..X. .x.. X..x : A1 E2 A1 E2 A1 B1
+G X..x ..X. O--- ---- : C#1 C#2 C#1 C#1
+PAT bassBurst BASS
+G O--- ---- ---- ---- : C#1
+PAT bassSol BASS
+G X.x. X.x. X.x. X.x. : C#1
+G X.x. X.x. X.x. X.x. : D1
+G X.x. X.x. X.x. X.x. : C#1
+G X.x. X.x. X.x. X.x. : E1
+PAT bassSol2 BASS
+G X.xX .xX. X.xX .xX. : C#1
+G X.xX .xX. X.xX .xX. : D1
+G X.xX .xX. X.xX .xX. : B1
+G X.xX .xX. X.xX .xX. : A1
+PAT bassHalf BASS
+G X... ..x. ..X. .X.. : A1
+G X... ..x. ..X. .X.. : F#1
+G X... ..x. ..X. .X.. : D1
+G X... .... .... .... : C#1
+PAT bassSt BASS
+G X..X ..X. .X.. X.X. : C#1
+G X..X ..X. .X.. X.X. : D1
+G X..X ..X. .X.. X.X. : E1
+G X..X ..X. .X.. X.X. : D1
+PAT bassBld BASS
+G X.x. X.x. X.x. X.x. : C#1
+G X.x. X.x. X.x. X.x. : D1
+G X.x. X.x. XxXx XxXx : E1
+G XxXx XxXx XxXx XxXx : F#1
+PAT bassBb BASS
+G XxXx XxXx XxXx XxXx : A1
+
+PAT subR SUB
+M C#1 64
+PAT subR4 SUB
+M D1 32 C#1 32
+PAT subV SUB
+M C#1 32 A1 16 D1 8 r 8
+PAT subV2 SUB
+M C#1 32 A1 16 B1 8 r 8
+PAT subH SUB
+M F#1 16 D1 16 A1 16 C#1 16
+PAT subHalf SUB
+M A1 16 F#1 16 D1 16 C#1 16
+PAT subFd SUB
+M F#1 16 D1 16 A1 16 F#1 16
+
+PAT hiss1 DRONE
+M C#3 16
+SWELL 1 30 > 120 16
+PAT hissOut DRONE
+M C#3 16
+SWELL 1 110 > 0 16
+PAT hissIn DRONE
+M r 8 C#3 8
+SWELL 9 30 > 115 8
+PAT hiss2 DRONE
+M C#3 32
+SWELL 1 115 > 75 32
+PAT hissEnd DRONE
+M C#3 32
+SWELL 1 110 > 0 32
+
+PAT riseA RISE
+M C4 24 r 8
+PAT riseB1 RISE
+M C4 56 r 8
+PAT riseB2 RISE
+M G4 24 r 8
+
+PAT anvA ANVIL
+A .... .... .... .a..
+A .... .... ...a ....
+A .... .... .... ...a
+A A... .... .... ....
+PAT anvV ANVIL
+A .... ...a .... ....
+A .... .... .... ..a.
+PAT anvH ANVIL
+A A... .... .... ....
+A .... .... f... ....
+A .... .... .... a.a.
+A A... .... .... ....
+PAT anvBurst ANVIL
+A A... .... A... ....
+A A... .... .... ....
+PAT anvS ANVIL
+A ..a. ...a ..a. .a.a
+PAT anvF ANVIL
+A A... .... ..a. ....
+A .... ...a .... f...
+A A... .... ..a. ..a.
+A A... .... f... ....
+
+PAT gR KIT
+kick  X.X. ..x. .X.x .... X.X. ..X. ..x. ..x.
+snare .... X... .... X... .... X... .... X..g
+hat   (x.x.)x8
+crash X... .... .... .... .... .... .... ....
+PAT gR2 KIT
+kick  X.X. ..x. .X.x ..x. X.X. ..X. .xx. ..X.
+snare .... X... .... X... .... X... .... X.g.
+china X... .... .... .... .... .... ..x. ....
+hat   ..x. x.x. x.x. x.x. x.x. x.x. x... x.x.
+PAT dbl KIT
+kick  (XxXx)x4
+PAT gV1 KIT
+kick  X..x ..x. .x.. ..x. X..x ..x. .x.. x.x.
+snare .... X... .... X... .... X..g .... X...
+hat   (x.x.)x8
+crash X... .... .... .... .... .... .... ....
+PAT gV2 KIT
+kick  X... x... x... x... x... x... X... x...
+snare ..x. ..X. ..x. ..X. ..x. ..X. ..x. .gX.
+ride  (x.x.)x8
+PAT gP KIT
+kick  X... ...x X... ..x.
+snare .... .... X... ....
+crash X... .... .... ....
+ride  .... x... .... x...
+PAT gH KIT
+kick  X.x. ..x. x.x. ..x. X.x. ..x. x.x. x.x.
+snare .... X... .... X... .... X... .... X...
+crash X... .... .... .... .... .... .... ....
+ride  ..x. x.x. x.x. x.x. x.x. x.x. x.x. x.x.
+PAT gH2 KIT
+kick  X.x. x.x. X.x. x.x. XXXX x.x. X.x. x.x.
+snare .... X... .... X... .... X... .... X...
+china X... .... X... .... X... .... .... ..x.
+hat   (..x.)x8
+PAT gB KIT
+kick  (XxXx)x4
+snare .... X... .... X...
+china X... X... X... X...
+PAT gM KIT
+kick    X... .... ..X. ....
+block   ..x. .x.. x..x .x..
+cowbell X... .... .... ....
+shaker  (gogo)x4
+vibra   .... .... .... X...
+PAT gV3 KIT
+kick  X..x ..x. .x.. x.x. X..x ..x. .x.. x.xx
+snare .... .... .... X... .... .... .... X...
+clap  .... X... .... .... .... X... .... ....
+tom5  (x.x.)x8
+crash X... .... .... .... .... .... .... ....
+PAT gV4 KIT
+kick  X... x... x... x... X... x... x.x. x...
+snare ..x. ..X. ..x. ..X. ..x. ..X. ..x. ..X.
+china (x...)x8
+PAT gP2 KIT
+kick  X... ..X. ..X. ....
+snare X... ..X. ..X. ....
+crash X... ..X. ..X. ....
+hat   .... .... .... x.x.
+PAT gH3 KIT
+kick     X.x. ..x. x.x. ..x. X.x. ..x. x.x. ..xx
+snare    .... X... .... X... .... X... .... X...
+ridebell (x...)x8
+crash    X... .... .... .... .... .... .... ....
+hat      (..x.)x8
+PAT gH4 KIT
+kick  X.x. x.x. X.x. x.x. X.x. x.xx X.x. x.x.
+snare .... X... .... X... .... X... ..g. X...
+crash X... .... .... .... X... .... .... ....
+ride  (..x.)x8
+PAT gSa KIT
+kick  X... x... x... x... x... x..x x... x...
+snare ..x. ..X. ..x. ..X. ..x. ..X. ..x. ..X.
+hat   (x.x.)x8
+crash X... .... .... .... .... .... .... ....
+PAT gSb KIT
+kick  (Xxxx)x8
+snare .... X... .... X... .... X... .... X...
+china X... .... X... .... X... .... X... X...
+ride  ..x. x.x. ..x. x.x. ..x. x.x. ..x. x.x.
+PAT gHa KIT
+kick  X... .... ..x. .... X... ...x .... ....
+rim   .... .... X... .... .... .... X... ....
+ride  (x...)x8
+PAT gHb KIT
+kick  X... ..x. ..X. .X.. X... ..x. ..X. .X.X
+snare .... .... X... .... .... .... X... ....
+crash X... .... .... .... .... .... .... ....
+china .... .... .... .... X... .... .... ....
+ride  ..x. x.x. ..x. x.x. ..x. x.x. ..x. x.x.
+PAT gSt KIT
+kick  X... X... X... X... X... X... X..x X...
+clap  .... X... .... X... .... X... .... X...
+hat   ..x. ..x. ..x. ..x. ..x. ..xx ..x. ..x.
+tamb  (.x.x)x8
+PAT gHs KIT
+cabasa g... g... g.g. g...
+PAT gBa KIT
+kick  X... X... X... X... X... X... X... X... X.X. X.X. X.X. X.X.
+snare o.o. o.o. o.o. o.o. x.x. x.x. x.x. x.x. xxxx xxxx xxxx xxxx
+PAT gBb KIT
+kick  XXXX XXXX XXXX XXXX
+snare XXXX XXXX XXXX XXXX
+crash X... .... .... ....
+PAT gFa KIT
+kick  X.X. ..x. .X.x ..x. X.X. ..X. ..x. X.x.
+snare .... X... .... X... .... X... .... X...
+crash X... .... .... .... X... .... .... ....
+china .... .... .... .... .... .... ..x. ....
+ride  ..x. x.x. x.x. x.x. ..x. x.x. x.x. x.x.
+PAT gFb KIT
+kick  X... x... x... x... X... x... x... x..x
+snare ..x. ..X. ..x. ..X. ..x. ..X. ..x. ..X.
+crash X... x... x... x... X... x... x... x...
+PAT gFc KIT
+kick  (Xxxx)x8
+snare .... X... .... X... .... X... .... X...
+crash X... .... X... .... X... .... X... ....
+china .... .... .... ..x. .... .... .... ..x.
+PAT gFd KIT
+kick  X.X. ..x. .X.x X.x. X.X. ..X. XxXx X.x.
+snare .... X... .... X... .... X... .... X...
+crash X... .... X... .... X... .... .... ....
+china .... .... .... X... .... .... .... X...
+ride  (..x.)x8
+PAT gO KIT
+kick  X.X. ..X. X... ....
+snare .... X... .... ....
+hat   x... x... x... ....
+PAT gEnd KIT
+cabasa gogo gogo gogo gogo g.g. g.g. g... ....
+
+SECTION "Fuse" bars=1
+1 hiss1, kf from=1, gf from=1, bf from=1
+
+SECTION "Riff 1" bars=4
+1-4 riffA, bassA, gR
+1 hissOut
+4 kf from=2 over, gf from=2 over, bf from=2 over
+
+SECTION "Riff 2" bars=4
+1-4 riffA, bassA, gR2, answA, gtsSq, subR, seqA, anvA
+4 kf from=3 over, gf from=3 over, bf from=3 over
+
+SECTION "Verse 1a" bars=4
+1-4 vA, bassV, gV1, seqV, padV, subV, gtsTalk, anvV
+4 kf from=4 over, gf from=4 over, bf from=4 over
+
+SECTION "Verse 1b" bars=4
+1-4 vB, bassV2, gV2, seqV2, padV2, subV2, gtsV, answV
+4 kf from=5 over, gf from=5 over, bf from=5 over
+
+SECTION "Pre 1" bars=2
+1-2 pre1G, gP, arpP, riseA
+1 bassPre
+2 leadPU
+2 kf from=6 over, gf from=6 over, bf from=6 over
+
+SECTION "Hook 1a" bars=4
+1-4 hk1, bassH, gH, hookL, choirH, gwH, subH, seqH, anvH
+4 kf from=7 over, gf from=7 over, bf from=7 over
+
+SECTION "Hook 1b" bars=4
+1-4 hk2, bassH2, gH2, hookLx, choirH, arpH, subH, seqH, anvH
+4 kf from=8 over, gf from=8 over, bf from=8 over
+
+SECTION "Riff 3" bars=4
+1-4 riffB, bassB, gR, answA, gtsDive, seqA, anvA
+3 dbl
+4 kf from=9 over, gf from=9 over, bf from=9 over
+
+SECTION "Burst" bars=2
+1-2 burstG, bassBurst, gB, anvBurst
+2 kf from=10 over, gf from=10 over, bf from=10 over
+
+SECTION "Machine" bars=2
+1-2 seqM, gM, pianoM
+2 kf from=11 over, gf from=11 over, bf from=11 over
+
+SECTION "Verse 2a" bars=4
+1-4 vA, bassV, gV3, seqV, stabV, subV, gtsTalk, anvV
+4 kf from=12 over, gf from=12 over, bf from=12 over
+
+SECTION "Verse 2b" bars=4
+1-4 vB, bassV2, gV4, seqV2, padV2, subV2, gtsV2, answV
+4 kf from=13 over, gf from=13 over, bf from=13 over
+
+SECTION "Pre 2" bars=2
+1-2 pre2G, gP2, arpP2, stabP2, riseA
+1 bassP2
+2 gtsPU
+2 kf from=14 over, gf from=14 over, bf from=14 over
+
+SECTION "Hook 2a" bars=4
+1-4 hk3, bassH, gH3, gtsHook, gwH, subH, seqF, anvH
+4 leadPU
+4 kf from=15 over, gf from=15 over, bf from=15 over
+
+SECTION "Hook 2b" bars=4
+1-4 hk1, bassH2, gH4, hookLx, choirH, subH, seqH, anvH
+4:9-16 mute CHOIR SUB
+4 kf from=16 over, gf from=16 over, bf from=16 over
+
+SECTION "Riff 4" bars=4
+1-2 riffA up=1, bassA up=1, answA up=1, seqA up=1
+3-4 riffA from=3, bassA from=3, answA from=3, seqA
+1-4 gR2, subR4, anvA
+4 kf from=17 over, gf from=17 over, bf from=17 over
+
+SECTION "Solo a" bars=4
+1-4 solR, bassSol, gSa, soloA, gwSol
+4 kf from=18 over, gf from=18 over, bf from=18 over
+
+SECTION "Solo b" bars=4
+1-4 solR2, bassSol2, gSb, soloB, gwSol2, anvA
+4 cleanPU
+4 kf from=19 over, gf from=19 over, bf from=19 over
+
+SECTION "Half a" bars=4
+1-4 cleanH, strHalf, subHalf, gHa
+4 kf from=20 over, gf from=20 over, bf from=20 over
+
+SECTION "Half b" bars=4
+1-4 halfG, bassHalf, gHb, pianoH, choirHalf, subHalf
+4 kf from=21 over, gf from=21 over, bf from=21 over
+
+SECTION "Stab" bars=4
+1-4 stabG, bassSt, gSt, stabS, seqSt, arpS, anvS
+4 hissIn
+4:9-16 mute SEQ STAB ARP ANVIL
+4 kf from=22 over, gf from=22 over, bf from=22 over
+
+SECTION "Hiss" bars=2
+1-2 hiss2, gHs
+2 kf from=23 over, gf from=23 over, bf from=23 over
+
+SECTION "Build a" bars=4
+1-4 bld, bassBld, gBa, seqBa, riseB1, strBld
+4 kf from=24 over, gf from=24 over, bf from=24 over
+
+SECTION "Build b" bars=2
+1-2 bldB, bassBb, gBb, seqBb, riseB2, strBb, choirBb
+2 leadPU
+2 kf from=25 over, gf from=25 over, bf from=25 over
+
+SECTION "Final a" bars=4
+1-4 riffH, bassH, gFa, hookL, choirH, gwH, subH, seqF, anvF
+4 kf from=26 over, gf from=26 over, bf from=26 over
+
+SECTION "Final b" bars=4
+1-4 hk3, riffHR, bassH2, gFb, hookL, choirH, gwH, subH, seqH, gtsCnt, anvF
+4 kf from=27 over, gf from=27 over, bf from=27 over
+
+SECTION "Final c" bars=4
+1-4 hk1, bassH, gFc, hookL, strSpic, gwH, subH, seqF, gtsCnt2, anvF
+4 kf from=28 over, gf from=28 over, bf from=28 over
+
+SECTION "Final d" bars=4
+1-4 riffH, hk3R, bassH2, gFd, hookFd, choirF, strSpicD, gwFd, subFd, seqFd, gtsCnt, anvF
+4 kf from=29 over, gf from=29 over, bf from=29 over
+
+SECTION "Outro" bars=4
+1-4 riffA, bassA, gR, answA, gtsOut, seqA, anvA, subR
+4 kf from=30 over, gf from=30 over, bf from=30 over
+
+SECTION "Outro b" bars=2
+1-2 outB, gO
+2 hissIn
+2 kf from=31 over, gf from=31 over, bf from=31 over
+
+SECTION "Fuse end" bars=2
+1-2 hissEnd, gEnd, pianoEnd
+END OF SONG
+END SONG
+FORMAT
+Reply with one block per placement you change: BEGIN EDIT <placement id>, then the complete new PAT definition for that placement (same part), then END EDIT. Only that occurrence changes; its pattern is copied for it. Then repeat BEGIN CONTEXT BEFORE ... END CONTEXT and BEGIN CONTEXT AFTER ... END CONTEXT exactly as given, and one line REMOVED <event ids> (or REMOVED none). Change nothing outside the scope's lanes and ticks. If you cannot, reply DECLINE: and the reason.

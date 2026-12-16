@@ -106,6 +106,7 @@ using Key = std::pair<std::string, std::string>;  // (test, config)
 
 struct Census {
     std::set<std::string> configs;
+    std::set<std::string> platforms;  // MAC-FF-2: the platforms the census was taken on
     std::map<Key, Row> facts;  // a table row with the facts columns filled
 };
 
@@ -152,6 +153,7 @@ std::optional<Census> readCensus(const fs::path& p, std::string* error) {
         r[tcol("needs_review")] = f("needs_review");
         r[tcol("status")] = "in census";
         c.configs.insert(f("config"));
+        c.platforms.insert(f("platform"));
         c.facts[{f("name"), f("config")}] = r;
     }
     return c;
@@ -325,7 +327,11 @@ int runCheck(const Options& o, const Census& c) {
             if (r[tcol(col)].empty()) defects.push_back("DEFECT empty-column " + id + " " + col);
         if (c.configs.count(k.second)) {
             const bool inCensus = c.facts.count(k) > 0;
-            if (inCensus != (r[tcol("status")] == "in census"))
+            // MAC-FF-2: a windows_only test is never registered by a census taken on another platform (macOS, Linux),
+            // so its absence there is expected, not a stale row. A Windows census checks every row as before.
+            const bool otherPlatformOnly = !inCensus && !c.platforms.count(r[tcol("platform")]) &&
+                                           r[tcol("properties")].find("windows_only") != std::string::npos;
+            if (!otherPlatformOnly && inCensus != (r[tcol("status")] == "in census"))
                 defects.push_back("DEFECT stale-status " + id + " " + r[tcol("status")]);
         }
         const std::string& disp = r[tcol("disposition")];

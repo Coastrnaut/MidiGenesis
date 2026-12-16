@@ -12,6 +12,8 @@
 #include <qpa/qplatformaccessibility.h>
 #include <qpa/qplatformintegration.h>
 
+#include <set>
+
 #include "../core_standalone/pianoroll_multitrack_fixture.h"
 #include "document.h"
 #include "pianoroll_edit.h"
@@ -155,6 +157,7 @@ private slots:
     void cleanupTestCase();
     void notesInViewAreItems();
     void itemsFollowTheView();
+    void staleItemNeverNamesAnotherNote();
     void cursorAndSelectionEvents();
     void keyboardOnlyEditing();
 };
@@ -231,6 +234,95 @@ void TestLayeredRollAccessibility::itemsFollowTheView() {
     r.editor->setLayers(layers);
     QVERIFY(r.item(r.c3) == nullptr);
     QCOMPARE(int(r.view->accessibleNoteList().notes.size()), 4);
+}
+
+// MG-2890: a screen reader keeps the identity of an item. After a large zoom or a scroll that identity is gone or still
+// stands for the same note; it never names another one. The words are written out here, not taken from the program.
+void TestLayeredRollAccessibility::staleItemNeverNamesAnotherNote() {
+    struct Known {
+        StableId note;
+        QString words;  // pitch, position and length; the velocity and the states after them may change
+        QString track;
+        QAccessible::Id id;
+    };
+    const auto remember = [](const Rig& r) {
+        std::vector<Known> all = {{r.c4, QStringLiteral("C4 (60), bar 1 beat 1, length 1 beat (480 ticks)"), QStringLiteral(", track 1 Piano"), 0},
+                                  {r.e4, QStringLiteral("E4 (64), bar 1 beat 3, length 1 beat (480 ticks)"), QStringLiteral(", track 1 Piano"), 0},
+                                  {r.g4, QStringLiteral("G4 (67), bar 1 beat 1, length 4 beats (1920 ticks)"), QStringLiteral(", track 1 Piano"), 0},
+                                  {r.c3, QStringLiteral("C3 (48), bar 1 beat 2, length 1 beat (480 ticks)"), QStringLiteral(", track 2 Bass"), 0},
+                                  {r.a3, QStringLiteral("A3 (57), bar 1 beat 4, length 1 beat (480 ticks)"), QStringLiteral(", track 3 Strings"), 0}};
+        for (Known& k : all)
+            if (QAccessibleInterface* it = r.item(k.note)) k.id = QAccessible::uniqueId(it);
+        return all;
+    };
+    const auto isNote = [](const Known& k, const QString& name) { return name.startsWith(k.words) && name.contains(k.track); };
+    const auto wrong = [&isNote](const Rig& r, const std::vector<Known>& known, const std::set<StableId>& inView) {
+        QStringList bad;
+        for (const Known& k : known) {
+            QAccessibleInterface* old = QAccessible::accessibleInterface(k.id);
+            const QString name = old ? old->text(QAccessible::Name) : QString();
+            if (old && !name.isEmpty() && !isNote(k, name)) bad << k.words + QStringLiteral(" answers as ") + name;
+            if (inView.count(k.note) && (!old || !old->isValid() || name.isEmpty())) bad << k.words + QStringLiteral(" lost its item");
+            if (inView.count(k.note) && r.item(k.note) != old) bad << k.words + QStringLiteral(" has a second item");
+            if (!inView.count(k.note) && r.view->gesture().cursor() != k.note && old) bad << k.words + QStringLiteral(" is still there");
+        }
+        return bad;
+    };
+    const auto every = [](const Rig& r) { return std::set<StableId>{r.c4, r.e4, r.g4, r.c3, r.a3}; };
+
+    struct Change {
+        const char* what;
+        Zoom zoom;
+        int rowHeight;
+        std::int64_t scrollX, scrollY;
+        std::vector<int> stay;  // pitches of the notes still in view
+    };
+    const Change changes[] = {
+        {"zoom in 8 times", {2, 1}, 32, 0, (127 - 68) * 32, {60, 67}},  // ticks 0..320, pitches 68..59
+        {"time scroll", {1, 4}, 8, 400, (127 - 72) * 8, {57, 67}},      // ticks from 1600
+        {"pitch scroll", {1, 4}, 8, 0, (127 - 55) * 8, {48}},           // pitches from 55 down
+        {"no note in view", {1, 4}, 8, 0, (127 - 40) * 8, {}},
+    };
+    for (const Change& c : changes) {
+        Rig r;
+        const Viewport first = r.view->viewport();
+        const std::vector<Known> known = remember(r);
+        QCOMPARE(wrong(r, known, every(r)).join(QStringLiteral("; ")), QString());
+        Viewport vp = first;
+        vp.zoom = c.zoom;
+        vp.rowHeight = c.rowHeight;
+        vp.scrollX = c.scrollX;
+        vp.scrollY = c.scrollY;
+        r.view->setViewport(vp);
+        std::set<StableId> stay;
+        for (const int pitch : c.stay)
+            for (const Known& k : known)
+                if (r.songNote(k.note)->pitch == pitch) stay.insert(k.note);
+        QCOMPARE(r.view->accessibleNoteList().notes.size(), stay.size());  // the view is the planned one
+        QVERIFY2(wrong(r, known, stay).isEmpty(), qPrintable(QLatin1String(c.what) + QStringLiteral(": ") + wrong(r, known, stay).join(QStringLiteral("; "))));
+        // Back again: every note has an item with its own words; an identity that went away names nothing.
+        r.view->setViewport(first);
+        for (const Known& k : known) {
+            QVERIFY2(isNote(k, r.name(k.note)), qPrintable(QLatin1String(c.what) + QStringLiteral(", back: ") + r.name(k.note)));
+            QAccessibleInterface* old = QAccessible::accessibleInterface(k.id);
+            QVERIFY2(!old || isNote(k, old->text(QAccessible::Name)), c.what);
+            QVERIFY2(!stay.count(k.note) || old, c.what);
+        }
+    }
+    // With the note cursor on C4, zoomed in on E4: the cursor note may keep its item, and it is still C4's.
+    Rig r;
+    r.key(Qt::Key_Right, Qt::ControlModifier);
+    QCOMPARE(r.view->gesture().cursor(), r.c4);
+    const std::vector<Known> known = remember(r);
+    Viewport vp = r.view->viewport();
+    vp.zoom = {2, 1};
+    vp.rowHeight = 32;
+    vp.scrollX = 1920;  // ticks 960..1280
+    vp.scrollY = (127 - 66) * 32;
+    r.view->setViewport(vp);
+    QVERIFY(r.view->accessState().indexOf(r.e4) >= 0);
+    QCOMPARE(wrong(r, known, {r.e4}).join(QStringLiteral("; ")), QString());
+    if (r.item(r.c4)) QVERIFY(r.name(r.c4).startsWith(QStringLiteral("C4 (60), bar 1 beat 1")));
 }
 
 void TestLayeredRollAccessibility::cursorAndSelectionEvents() {

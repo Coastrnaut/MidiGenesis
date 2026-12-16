@@ -62,7 +62,7 @@
       "entry": "E49",
       "program": "studio",
       "span": "midigenesis_ws studio mgl",
-      "value": "R6-174"
+      "value": "MG-805"
     },
     {
       "command": "mgl repair",
@@ -225,7 +225,7 @@
       "kind": "action",
       "name": "Connect AI",
       "task": "ai_setup",
-      "value": "R6-063"
+      "value": "MG-685"
     },
     {
       "coverage": "none",
@@ -241,7 +241,7 @@
       "kind": "action",
       "name": "Guided export",
       "task": "song",
-      "value": "R6-069"
+      "value": "MG-691"
     },
     {
       "coverage": "studio",
@@ -252,12 +252,20 @@
       "value": "export"
     },
     {
+      "coverage": "studio",
+      "id": "action:actionExportPlannedMidi",
+      "kind": "action",
+      "name": "Export MIDI file",
+      "task": "song",
+      "value": "export"
+    },
+    {
       "coverage": "planned",
       "id": "action:actionExportProductionMidi",
       "kind": "action",
       "name": "Export production MIDI",
       "task": "song",
-      "value": "R6-069"
+      "value": "MG-691"
     },
     {
       "coverage": "none",
@@ -620,6 +628,14 @@
       "value": "studio setting; headless commands take their options per call"
     },
     {
+      "coverage": "studio",
+      "id": "action:actionSongTuning",
+      "kind": "action",
+      "name": "Tuning",
+      "task": "song",
+      "value": "edit tuning"
+    },
+    {
       "coverage": "none",
       "id": "action:actionStartScreen",
       "kind": "action",
@@ -717,6 +733,14 @@
     },
     {
       "coverage": "none",
+      "id": "dialog:CliSendPreviewDialog",
+      "kind": "dialog",
+      "name": "Send to Claude Code (subscription)",
+      "task": "ai_setup",
+      "value": "the send preview of the studio's opt-in Claude Code (subscription) route; headless runs have no Claude Code route, and proof-d record reads the route's records"
+    },
+    {
+      "coverage": "none",
       "id": "dialog:CommandPalette",
       "kind": "dialog",
       "name": "Command palette",
@@ -737,7 +761,7 @@
       "kind": "dialog",
       "name": "Consent",
       "task": "ai_setup",
-      "value": "R6-063"
+      "value": "MG-685"
     },
     {
       "coverage": "planned",
@@ -745,7 +769,7 @@
       "kind": "dialog",
       "name": "Guided export",
       "task": "song",
-      "value": "R6-069"
+      "value": "MG-691"
     },
     {
       "coverage": "none",
@@ -809,7 +833,7 @@
       "kind": "dialog",
       "name": "Payload inspector",
       "task": "ai_setup",
-      "value": "R6-063"
+      "value": "MG-685"
     },
     {
       "coverage": "planned",
@@ -817,7 +841,15 @@
       "kind": "dialog",
       "name": "Provider hand-off",
       "task": "create",
-      "value": "R6-063"
+      "value": "MG-685"
+    },
+    {
+      "coverage": "studio",
+      "id": "dialog:QDialog",
+      "kind": "dialog",
+      "name": "Export MIDI file (choices)",
+      "task": "song",
+      "value": "export"
     },
     {
       "coverage": "none",
@@ -836,12 +868,20 @@
       "value": "workspace backup, archive and storage upkeep of the studio; not a musical command"
     },
     {
+      "coverage": "studio",
+      "id": "dialog:QFileDialog:Export MIDI file",
+      "kind": "dialog",
+      "name": "Export MIDI file (file)",
+      "task": "song",
+      "value": "export"
+    },
+    {
       "coverage": "planned",
       "id": "dialog:QFileDialog:Export evaluation",
       "kind": "dialog",
       "name": "Export evaluation",
       "task": "review",
-      "value": "R6-069"
+      "value": "MG-691"
     },
     {
       "coverage": "planned",
@@ -849,7 +889,7 @@
       "kind": "dialog",
       "name": "Export into",
       "task": "song",
-      "value": "R6-069"
+      "value": "MG-691"
     },
     {
       "coverage": "none",
@@ -865,7 +905,7 @@
       "kind": "dialog",
       "name": "Export preview as MIDI",
       "task": "create",
-      "value": "R6-069"
+      "value": "MG-691"
     },
     {
       "coverage": "planned",
@@ -873,7 +913,7 @@
       "kind": "dialog",
       "name": "Export production MIDI into",
       "task": "song",
-      "value": "R6-069"
+      "value": "MG-691"
     },
     {
       "coverage": "studio",
@@ -889,7 +929,7 @@
       "kind": "dialog",
       "name": "Export song",
       "task": "song",
-      "value": "R6-069"
+      "value": "MG-691"
     },
     {
       "coverage": "none",
@@ -929,7 +969,7 @@
       "kind": "dialog",
       "name": "Load key file",
       "task": "ai_setup",
-      "value": "R6-063"
+      "value": "MG-685"
     },
     {
       "coverage": "none",
@@ -973,6 +1013,14 @@
     },
     {
       "coverage": "none",
+      "id": "dialog:QInputDialog:Add a drum row",
+      "kind": "dialog",
+      "name": "Add a drum row",
+      "task": "song",
+      "value": "visual, layout, theme or navigation action of the window; no musical state to script"
+    },
+    {
+      "coverage": "none",
       "id": "dialog:QInputDialog:Generate with extension",
       "kind": "dialog",
       "name": "Generate with extension",
@@ -1005,11 +1053,27 @@
     },
     {
       "coverage": "studio",
+      "id": "dialog:QInputDialog:Set velocity",
+      "kind": "dialog",
+      "name": "Set velocity",
+      "task": "song",
+      "value": "edit apply"
+    },
+    {
+      "coverage": "studio",
       "id": "dialog:QInputDialog:Switch branch",
       "kind": "dialog",
       "name": "Switch branch (choose)",
       "task": "review",
       "value": "branch switch"
+    },
+    {
+      "coverage": "studio",
+      "id": "dialog:QInputDialog:Tuning",
+      "kind": "dialog",
+      "name": "Tuning",
+      "task": "song",
+      "value": "edit tuning"
     },
     {
       "coverage": "none",
@@ -1049,7 +1113,7 @@
       "kind": "dialog",
       "name": "Consent needed",
       "task": "ai_setup",
-      "value": "R6-063"
+      "value": "MG-685"
     },
     {
       "coverage": "none",
@@ -1161,7 +1225,7 @@
       "kind": "dialog",
       "name": "Send again",
       "task": "review",
-      "value": "R6-063"
+      "value": "MG-685"
     },
     {
       "coverage": "none",
@@ -1230,6 +1294,12 @@
   ],
   "legacy": [
     {
+      "command": "additive-compare",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "research or listening tool of the legacy CLI; stays available, not for the experiment runs"
+    },
+    {
       "command": "adherence",
       "coverage": "studio",
       "program": "midigenesis",
@@ -1245,13 +1315,19 @@
       "command": "analyze",
       "coverage": "planned",
       "program": "midigenesis",
-      "value": "R6-069"
+      "value": "MG-691"
     },
     {
       "command": "av",
       "coverage": "legacy",
       "program": "midigenesis",
-      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for Round 6 experiments"
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
+      "command": "bass-lag",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
     },
     {
       "command": "batch",
@@ -1260,10 +1336,16 @@
       "value": "run"
     },
     {
+      "command": "beat-feel",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
       "command": "campaign",
       "coverage": "legacy",
       "program": "midigenesis",
-      "value": "research or listening tool of the legacy CLI; stays available, not for Round 6 experiments"
+      "value": "research or listening tool of the legacy CLI; stays available, not for the experiment runs"
     },
     {
       "command": "catalog",
@@ -1272,10 +1354,34 @@
       "value": "read-only listing of engines, presets, prompt aliases or strategies; stays available"
     },
     {
+      "command": "chart-extract",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
+      "command": "chart-morph",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
+      "command": "chart-write",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
+      "command": "experiment",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
       "command": "export",
       "coverage": "planned",
       "program": "midigenesis",
-      "value": "R6-069"
+      "value": "MG-691"
     },
     {
       "command": "generate",
@@ -1284,22 +1390,70 @@
       "value": "song create"
     },
     {
+      "command": "harmonize",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
       "command": "judge flip",
       "coverage": "legacy",
       "program": "midigenesis",
-      "value": "research or listening tool of the legacy CLI; stays available, not for Round 6 experiments"
+      "value": "research or listening tool of the legacy CLI; stays available, not for the experiment runs"
+    },
+    {
+      "command": "lanes check",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "DAW lane layout files of the legacy CLI (list, show, check, copy, change, and export a song onto the lanes); the studio commands album lanes and album export-lanes cover an album's layout"
+    },
+    {
+      "command": "lanes copy",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "DAW lane layout files of the legacy CLI (list, show, check, copy, change, and export a song onto the lanes); the studio commands album lanes and album export-lanes cover an album's layout"
+    },
+    {
+      "command": "lanes export",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "DAW lane layout files of the legacy CLI (list, show, check, copy, change, and export a song onto the lanes); the studio commands album lanes and album export-lanes cover an album's layout"
+    },
+    {
+      "command": "lanes list",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "DAW lane layout files of the legacy CLI (list, show, check, copy, change, and export a song onto the lanes); the studio commands album lanes and album export-lanes cover an album's layout"
+    },
+    {
+      "command": "lanes remove",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "DAW lane layout files of the legacy CLI (list, show, check, copy, change, and export a song onto the lanes); the studio commands album lanes and album export-lanes cover an album's layout"
+    },
+    {
+      "command": "lanes set",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "DAW lane layout files of the legacy CLI (list, show, check, copy, change, and export a song onto the lanes); the studio commands album lanes and album export-lanes cover an album's layout"
+    },
+    {
+      "command": "lanes show",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "DAW lane layout files of the legacy CLI (list, show, check, copy, change, and export a song onto the lanes); the studio commands album lanes and album export-lanes cover an album's layout"
     },
     {
       "command": "listen package",
       "coverage": "legacy",
       "program": "midigenesis",
-      "value": "research or listening tool of the legacy CLI; stays available, not for Round 6 experiments"
+      "value": "research or listening tool of the legacy CLI; stays available, not for the experiment runs"
     },
     {
       "command": "listen rank",
       "coverage": "legacy",
       "program": "midigenesis",
-      "value": "research or listening tool of the legacy CLI; stays available, not for Round 6 experiments"
+      "value": "research or listening tool of the legacy CLI; stays available, not for the experiment runs"
     },
     {
       "command": "mgl compile",
@@ -1353,7 +1507,7 @@
       "command": "midi-export",
       "coverage": "planned",
       "program": "midigenesis",
-      "value": "R6-069"
+      "value": "MG-691"
     },
     {
       "command": "pipeline",
@@ -1371,19 +1525,43 @@
       "command": "preview",
       "coverage": "legacy",
       "program": "midigenesis",
-      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for Round 6 experiments"
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
     },
     {
       "command": "render",
       "coverage": "planned",
       "program": "midigenesis",
-      "value": "R6-069"
+      "value": "MG-691"
     },
     {
       "command": "reproduce",
       "coverage": "legacy",
       "program": "midigenesis",
-      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for Round 6 experiments"
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
+      "command": "restyle",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
+      "command": "score-check",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
+      "command": "shape",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
+      "command": "song-from-source",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
     },
     {
       "command": "strategies",
@@ -1392,58 +1570,70 @@
       "value": "read-only listing of engines, presets, prompt aliases or strategies; stays available"
     },
     {
+      "command": "suggest",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
       "command": "validate",
       "coverage": "legacy",
       "program": "midigenesis",
-      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for Round 6 experiments"
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
     },
     {
       "command": "album add-track",
       "coverage": "planned",
       "program": "midigenesis_ws",
-      "value": "R6-069"
+      "value": "MG-691"
     },
     {
       "command": "album check",
       "coverage": "planned",
       "program": "midigenesis_ws",
-      "value": "R6-069"
+      "value": "MG-691"
     },
     {
       "command": "album export",
       "coverage": "planned",
       "program": "midigenesis_ws",
-      "value": "R6-069"
+      "value": "MG-691"
     },
     {
       "command": "album history",
       "coverage": "planned",
       "program": "midigenesis_ws",
-      "value": "R6-069"
+      "value": "MG-691"
     },
     {
       "command": "album metrics",
       "coverage": "planned",
       "program": "midigenesis_ws",
-      "value": "R6-069"
+      "value": "MG-691"
     },
     {
       "command": "album sequence",
       "coverage": "planned",
       "program": "midigenesis_ws",
-      "value": "R6-069"
+      "value": "MG-691"
     },
     {
       "command": "album set",
       "coverage": "planned",
       "program": "midigenesis_ws",
-      "value": "R6-069"
+      "value": "MG-691"
     },
     {
       "command": "album show",
       "coverage": "planned",
       "program": "midigenesis_ws",
-      "value": "R6-069"
+      "value": "MG-691"
+    },
+    {
+      "command": "backup",
+      "coverage": "legacy",
+      "program": "midigenesis_ws",
+      "value": "workspace upkeep command of midigenesis_ws outside the studio family; stays available"
     },
     {
       "command": "command",
@@ -1467,7 +1657,7 @@
       "command": "export",
       "coverage": "planned",
       "program": "midigenesis_ws",
-      "value": "R6-069"
+      "value": "MG-691"
     },
     {
       "command": "health",
@@ -1534,6 +1724,18 @@
       "coverage": "studio",
       "program": "midigenesis_ws",
       "value": "branch promote"
+    },
+    {
+      "command": "reimport",
+      "coverage": "legacy",
+      "program": "midigenesis_ws",
+      "value": "workspace upkeep command of midigenesis_ws outside the studio family; stays available"
+    },
+    {
+      "command": "restore",
+      "coverage": "legacy",
+      "program": "midigenesis_ws",
+      "value": "workspace upkeep command of midigenesis_ws outside the studio family; stays available"
     },
     {
       "command": "validate",
@@ -1605,6 +1807,54 @@
     },
     {
       "coverage": "studio",
+      "matched": "chart.analyze",
+      "tool": "chart.analyze",
+      "value": "chart analyze"
+    },
+    {
+      "coverage": "studio",
+      "matched": "chart.check",
+      "tool": "chart.check",
+      "value": "chart check"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "chart.extract",
+      "tool": "chart.extract",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "studio",
+      "matched": "chart.format_preview",
+      "tool": "chart.format_preview",
+      "value": "chart format"
+    },
+    {
+      "coverage": "studio",
+      "matched": "chart.from_score",
+      "tool": "chart.from_score",
+      "value": "chart from-score"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "chart.morph",
+      "tool": "chart.morph",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "studio",
+      "matched": "chart.patch",
+      "tool": "chart.patch",
+      "value": "chart patch"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "chart.write",
+      "tool": "chart.write",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "studio",
       "matched": "edit.apply",
       "tool": "edit.apply",
       "value": "edit apply"
@@ -1667,7 +1917,7 @@
       "coverage": "planned",
       "matched": "evaluate.metrics",
       "tool": "evaluate.metrics",
-      "value": "R6-069"
+      "value": "MG-691"
     },
     {
       "coverage": "mcp",
@@ -1721,19 +1971,25 @@
       "coverage": "planned",
       "matched": "export.*",
       "tool": "export.audio_preview",
-      "value": "R6-069"
+      "value": "MG-691"
+    },
+    {
+      "coverage": "planned",
+      "matched": "export.*",
+      "tool": "export.lanes",
+      "value": "MG-691"
     },
     {
       "coverage": "planned",
       "matched": "export.*",
       "tool": "export.midi",
-      "value": "R6-069"
+      "value": "MG-691"
     },
     {
       "coverage": "planned",
       "matched": "export.*",
       "tool": "export.musicxml",
-      "value": "R6-069"
+      "value": "MG-691"
     },
     {
       "coverage": "mcp",
@@ -1865,13 +2121,13 @@
       "coverage": "planned",
       "matched": "metrics.*",
       "tool": "metrics.catalog",
-      "value": "R6-069"
+      "value": "MG-691"
     },
     {
       "coverage": "planned",
       "matched": "metrics.*",
       "tool": "metrics.styles",
-      "value": "R6-069"
+      "value": "MG-691"
     },
     {
       "coverage": "studio",
@@ -2050,25 +2306,25 @@
         "studio": 17
       },
       "ia": {
-        "none": 95,
+        "none": 97,
         "planned": 15,
-        "studio": 25
+        "studio": 31
       },
       "legacy": {
-        "legacy": 27,
+        "legacy": 50,
         "planned": 13,
         "studio": 12
       },
       "mcp": {
-        "mcp": 67,
-        "planned": 6,
-        "studio": 10
+        "mcp": 70,
+        "planned": 7,
+        "studio": 15
       }
     },
     "experiments": 18,
-    "ia": 135,
-    "legacy": 52,
-    "mcp": 83,
+    "ia": 143,
+    "legacy": 75,
+    "mcp": 92,
     "unmapped": 0,
     "violations": 0
   }

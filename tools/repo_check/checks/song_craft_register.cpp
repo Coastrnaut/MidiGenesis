@@ -3,7 +3,7 @@
 //   mg_repo_check round5-research [--root DIR] [--note PATH] [--register PATH] [--self-test]
 //   mg_repo_check round5-research --plant DIR      (writes every planted case for the parity run)
 //   mg_repo_check round5-research --dump-register  (canonical JSON of the loaded register; reader parity only)
-// Checks docs/lab/engineering/rounds/round5/research/song-craft-register.md against the source register:
+// Checks docs/lab/engineering/research/studio-research-notes.md against the source register:
 //   structure, coverage (MG-612..MG-643 exactly once), row, evidence, range (S1100..S1149), lab-index, limits,
 //   fabrication, hygiene. Exit 0 ok, 1 violations, 2 unreadable input. Never touches the network.
 #include <algorithm>
@@ -20,7 +20,7 @@ namespace {
 using notetext::contains;
 using notetext::startsWith;
 
-const char* kNote = "docs/lab/engineering/rounds/round5/research/song-craft-register.md";
+const char* kNote = "docs/lab/engineering/research/studio-research-notes.md";
 const char* kRegister = "tools/repo_check/data/research";
 constexpr long long kLo = 1100, kHi = 1149;
 constexpr int kMinNew = 20, kMinLab = 10, kMinLimits = 3;
@@ -93,6 +93,24 @@ bool pathExists(const fs::path& root, std::string p) {
     return fs::exists(notetext::joinPath(root, p), ec);
 }
 
+// Lab files that MG-1099 took out of the repository: the first column of its removed-files table. Their text stays in
+// the git history (CTest governance.removed_pages_in_history compares each blob) and on research/paper at 4dfaf356b, so
+// a note row that cites one still points at real, unchanged evidence.
+const char* kRemovedLabFiles = "specs/1099-mg-1099-documentation-consolidation-below-40-docs/removed-lab-files.tsv";
+
+std::set<std::string> removedLabFiles(const fs::path& root) {
+    std::set<std::string> out;
+    std::string err;
+    const auto text = notetext::readUtf8(root / pathFromUtf8(kRemovedLabFiles), &err);
+    if (!text) return out;
+    for (const auto& line : notetext::splitNl(notetext::replaceAll(*text, "\r", ""))) {
+        const auto tab = line.find('\t');
+        if (tab == std::string::npos || line.rfind("path\t", 0) == 0 || line.rfind("#", 0) == 0) continue;
+        out.insert(line.substr(0, tab));
+    }
+    return out;
+}
+
 bool startsWithAny(std::string_view s, const std::vector<std::string>& prefixes) {
     for (const auto& p : prefixes)
         if (startsWith(s, p)) return true;
@@ -121,8 +139,9 @@ std::vector<std::string> check(const std::string& text, const py::Value& reg, co
         }
     const py::Value* fmapV = reg.find("feature_map");
     const bool fmapOk = fmapV && fmapV->isObj();
-    const auto round5 = round5Ids();
-    const std::set<std::string> round5Set(round5.begin(), round5.end());
+    const auto planIds = round5Ids();
+    const std::set<std::string> planIdSet(planIds.begin(), planIds.end());
+    const std::set<std::string> removed = removedLabFiles(root);
 
     const auto rows = table(notetext::sectionOr(secs, "Traceability matrix"));
     std::map<std::string, int> seen;
@@ -135,7 +154,7 @@ std::vector<std::string> check(const std::string& text, const py::Value& reg, co
             continue;
         }
         const std::string& fid = r[0];
-        if (!round5Set.count(fid)) {
+        if (!planIdSet.count(fid)) {
             errs.push_back("ERROR row: feature '" + fid + "' is not a Round 5 ID (MG-612..MG-643)");
             continue;
         }
@@ -161,10 +180,11 @@ std::vector<std::string> check(const std::string& text, const py::Value& reg, co
         }
         bool lab = false;
         // Owner 2026-12-05: .autonomy/evidence/ is local only (not in git); a path there need not exist in this checkout.
+        // A lab file recorded as removed by MG-1099 need not exist either (see removedLabFiles).
         for (const auto& p : paths) {
             if (!startsWithAny(p, kPathRoots))
                 errs.push_back("ERROR evidence: " + fid + " path '" + p + "' is outside the allowed roots");
-            else if (!pathExists(root, p) && !startsWith(p, ".autonomy/evidence/"))
+            else if (!pathExists(root, p) && !startsWith(p, ".autonomy/evidence/") && !removed.count(p))
                 errs.push_back("ERROR evidence: " + fid + " path '" + p + "' does not exist");
             else if (startsWith(p, "docs/lab/") && !startsWith(p, "docs/lab/engineering/"))
                 lab = true;
@@ -172,7 +192,7 @@ std::vector<std::string> check(const std::string& text, const py::Value& reg, co
         if (!lab && !anyRegistered)
             errs.push_back("ERROR evidence: " + fid + " cites neither a docs/lab path nor a registered source");
     }
-    for (const auto& fid : round5) {
+    for (const auto& fid : planIds) {
         const int n = seen.count(fid) ? seen[fid] : 0;
         if (n == 0) errs.push_back("ERROR coverage: " + fid + " has no traceability row");
         else if (n > 1) errs.push_back("ERROR coverage: " + fid + " has " + std::to_string(n) + " traceability rows");
@@ -216,8 +236,9 @@ std::vector<std::string> check(const std::string& text, const py::Value& reg, co
             errs.push_back("ERROR lab-index: row '" + (r.empty() ? std::string("?") : r[0]) + "' names no backticked path");
             continue;
         }
+        // A lab file recorded as removed by MG-1099 still counts (see removedLabFiles).
         for (const auto& p : ps) {
-            if (!startsWith(p, "docs/lab/") || !pathExists(root, p))
+            if (!startsWith(p, "docs/lab/") || (!pathExists(root, p) && !removed.count(p)))
                 errs.push_back("ERROR lab-index: '" + p + "' does not exist under docs/lab/");
             else
                 ++nlab;
@@ -246,7 +267,7 @@ std::vector<std::string> check(const std::string& text, const py::Value& reg, co
     if (st) {
         st->rows = static_cast<int>(rows.size());
         st->features = 0;
-        for (const auto& f : round5)
+        for (const auto& f : planIds)
             if (seen.count(f) && seen[f] == 1) ++st->features;
         st->newCited = 0;
         for (const auto& s : newIds)
@@ -385,7 +406,7 @@ bool load(const Inputs& in, std::string* text, py::Value* reg, std::string* err)
     if (!t) return false;
     auto r = sreg::loadRegister(in.root / in.reg, err);
     if (!r) return false;
-    *text = std::move(*t);
+    *text = notetext::notePart(*t, "MG-613");
     *reg = std::move(*r);
     return true;
 }

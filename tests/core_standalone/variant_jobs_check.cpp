@@ -12,6 +12,7 @@
 #include <string>
 
 #include "midigenesis/ai/provider.h"
+#include "midigenesis/core/engine_record.h"
 #include "midigenesis/export/ab_audition.h"
 #include "midigenesis/orchestration/candidate_rejection.h"
 #include "midigenesis/orchestration/guided_mode.h"
@@ -55,10 +56,10 @@ struct World {
     std::optional<VariantJobService> jobs;
     SessionId sid;
     std::string error;
-    explicit World(SessionMode mode = SessionMode::Guided) {
+    explicit World(SessionMode mode = SessionMode::Guided, const Composition& first = variantSong()) {
         song.emplace(WorkspaceService::create(store, "variants", ids).take());
         auto person = DocumentBridge::attach(*song).take();
-        if (!person.edit(variantSong(), "seed").ok()) error = "seed edit";
+        if (!person.edit(first, "seed").ok()) error = "seed edit";
         sessions.emplace(store, ids, mgtest::StepClock{});
         auto s = mgtest::createModeSession(*sessions, mode, "main");
         if (!s.ok()) error = s.error().code;
@@ -119,6 +120,21 @@ std::string validation() {
     VJ_CHECK(code(s) == "orch.variant.tracks");
     s.tracks = {"Bass", "Bass"};
     VJ_CHECK(code(s) == "orch.variant.tracks");
+    // MG-3538: tracks of one group are one choice; without groups the limit stays at 8 tracks.
+    Composition song;
+    std::vector<std::string> names;
+    for (int i = 0; i < 12; ++i) {
+        Track track;
+        track.name = "LAYER_" + std::string(1, static_cast<char>('A' + i));
+        names.push_back(track.name);
+        song.tracks.push_back(track);
+    }
+    VJ_CHECK(variantChoices(song, names) == 12);
+    for (int i = 0; i < 8; ++i) song.tracks[static_cast<std::size_t>(i)].group = "Guitars";
+    VJ_CHECK(variantChoices(song, names) == 5);
+    s = bassSpec(t);
+    s.tracks = std::vector<std::string>(names.begin(), names.begin() + 9);
+    VJ_CHECK(code(s) == "ok");  // the names alone do not tell the groups: the service counts the choices
     s = bassSpec(t);
     s.engine = "Bad Engine";
     VJ_CHECK(code(s) == "orch.variant.engine");
@@ -143,6 +159,9 @@ std::string validation() {
     s.tracks = {"Lead"};
     auto unknown = w.jobs->request(s, TaskActor::user());
     VJ_CHECK(!unknown.ok() && unknown.error().code == "orch.variant.tracks");
+    s.tracks = std::vector<std::string>(names.begin(), names.begin() + 9);  // MG-3538: nine tracks without a group
+    auto tooMany = w.jobs->request(s, TaskActor::user());
+    VJ_CHECK(!tooMany.ok() && tooMany.error().code == "orch.variant.tracks" && tooMany.error().message.find("into one group") != std::string::npos);
     s.tracks = {"Keys"};
     auto locked = w.jobs->request(s, TaskActor::user());
     VJ_CHECK(!locked.ok() && locked.error().code == "orch.variant.tracks" && locked.error().message.find("locked") != std::string::npos);
@@ -229,6 +248,30 @@ std::string threeOfflineVariants() {
     return {};
 }
 
+// MG-2232: in a song that came from a plan, a variant says which bars its engine wrote.
+std::string variantsKeepTheEngineRecord() {
+    Composition planned = variantSong();
+    planned.metadata[kPlanCompilerMetadata] = "test";
+    World w(SessionMode::Guided, planned);
+    VJ_CHECK(w.error.empty());
+    auto job = w.jobs->request(bassSpec(w.task("bass@s02"), 3, 11), TaskActor::user());
+    VJ_CHECK(job.ok());
+    auto done = w.jobs->run(job->id, nativeVariantGenerator(), TaskActor::user());
+    VJ_CHECK(done.ok());
+    int stored = 0;
+    for (const auto& row : done->rows) {
+        if (row.state != VariantRowState::Stored) continue;
+        ++stored;
+        const auto loaded = loadCandidate(*w.song, row.result->candidate);
+        VJ_CHECK(loaded.ok());
+        const auto& facts = loaded->envelope.score.metadata;
+        const auto record = facts.find(engineRecordKey(planned.tracks[0].id));
+        VJ_CHECK(record != facts.end() && record->second.rfind("plan;5-12=", 0) == 0);  // the bars of the task
+    }
+    VJ_CHECK(stored >= 1);
+    return {};
+}
+
 std::string refusedFailedSame() {
     World w;
     VJ_CHECK(w.error.empty());
@@ -258,6 +301,9 @@ std::string refusedFailedSame() {
     VJ_CHECK(done->rows[1].result->candidate == done->rows[0].result->candidate);
     VJ_CHECK(done->rows[2].state == VariantRowState::Refused && done->rows[2].result->code.rfind("ingest.", 0) == 0);
     VJ_CHECK(done->rows[3].state == VariantRowState::Failed && done->rows[3].result->code == "test.generator_failed");
+    // MG-3472: the reason is kept with the record and read again; other results have none.
+    const auto stored = w.jobs->load(job->id);
+    VJ_CHECK(stored.ok() && stored->rows[3].result->message == "scripted failure" && stored->rows[0].result->message.empty());
     VJ_CHECK(listCandidates(*w.song, t).value().size() == 1);
     return {};
 }
@@ -514,7 +560,7 @@ std::string providerTrace() {
     return {};
 }
 
-// ---------------- MG-1072 reject-all (R8F20-AC04 core cases) ----------------
+// ---------------- MG-1072 reject-all (refactor group F20-AC04 core cases) ----------------
 
 std::size_t rejectionEvents(World& w) {
     auto evs = w.store.read().take()->events(200000).value();
@@ -700,6 +746,7 @@ MG_TEST_MAIN(variant_jobs_check) {
     static const Case cases[] = {
         {"validation and refusals", validation},
         {"three offline variants", threeOfflineVariants},
+        {"variants keep the engine record", variantsKeepTheEngineRecord},
         {"refused, failed and identical variants", refusedFailedSame},
         {"limits and cancel", limits},
         {"interrupted jobs and reload", interruptedAndReload},

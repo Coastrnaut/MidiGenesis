@@ -1,5 +1,5 @@
 #pragma once
-// Provider, consent and budget commands of the studio family (MG-685, R6-063). Contract: docs/cli/provider-state.md and
+// Provider, consent and budget commands of the studio family (MG-685, R6-063). Contract: docs/cli/README.md and
 // specs/685-mg-685-provider-consent-and-budget-commands-offline-def/contracts/studio-provider.md.
 //
 // Offline is the default. The only providers the Qt-free, network-free studio library can call are the in-process mock
@@ -25,7 +25,6 @@ inline constexpr const char* kConsentPreferenceScope = "studio.consent";
 inline constexpr const char* kDefaultBudgetSession = "studio";
 inline constexpr const char* kDefaultRequestModel = "studio-cli";
 inline constexpr int kDefaultMaxTokens = 256;
-inline constexpr int kMaxMaxTokens = 4096;
 
 // The deterministic request `provider send` and `budget check` build (and tests record replay audits from): the fixed
 // studio system text, one user turn holding the prompt, the model label and max_tokens.

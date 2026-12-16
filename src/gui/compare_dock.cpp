@@ -1,10 +1,13 @@
 // Compare dock of the Studio 2.0 shell. See compare_dock.h.
 #include "compare_dock.h"
 
+#include <QApplication>
 #include <QComboBox>
 #include <QHBoxLayout>
 #include <QSignalBlocker>
 #include <QLabel>
+#include <QMessageBox>
+#include <QPointer>
 #include <QPushButton>
 #include <QShortcut>
 #include <QTabWidget>
@@ -19,8 +22,11 @@
 #include "candidate_diff_panel.h"
 #include "compare_metrics_panel.h"
 #include "composer_tabs.h"
+#include "fair_pair_panel.h"
 #include "midigenesis/export/mixer.h"
 #include "midigenesis/orchestration/candidate_store.h"
+#include "midigenesis/orchestration/fair_ab.h"
+#include "midigenesis/orchestration/selective_acceptance.h"
 #include "preference_feedback_panel.h"
 #include "revision_request_panel.h"
 #include "side_by_side_panel.h"
@@ -65,13 +71,23 @@ CompareDock::CompareDock(WorkspaceSource workspace, qt::TransportService* transp
         return v;
     });
     auto* abPage = new AbAuditionPanel(ab_, tabs_);
+    abPanel_ = abPage;
+    abPage->setAcceptHandler([this] { return acceptOpened(); });
+    fair_ = new FairPairPanel(abPage);
+    abPage->layout()->addWidget(fair_);
+    connect(fair_, &FairPairPanel::makeRequested, this, [this] { (void)makeFairPair(); });
+    connect(fair_, &FairPairPanel::shown, this, &CompareDock::refreshFairInputs);
+    confirm_ = [this](const QString& question) {
+        QPointer<QMessageBox> box = acceptQuestion(question, this);
+        const int answer = box->exec();
+        if (!box) return false;  // closed together with the window: no answer is No
+        delete box;
+        return answer == QMessageBox::Yes;
+    };
     abPage->setProperty("mgTab", QStringLiteral("ab"));
-    // The A/B switch key is listed in the keyboard action map (MG-527) under a stable id (panel:dockCompare).
-    for (auto* sc : abPage->findChildren<QShortcut*>()) {
-        sc->setProperty("mgKeyId", QStringLiteral("compare.abToggle"));
+    // The panel's keys are listed in the keyboard action map (MG-527) under their own ids (MG-1382).
+    for (auto* sc : abPage->findChildren<QShortcut*>())
         sc->setProperty("mgKeyScope", QStringLiteral("panel:dockCompare"));  // kept when the panel moves to the Review hub
-        sc->setProperty("mgKeyLabel", tr("Compare dock A/B: Switch A/B"));
-    }
     tabs_->addTab(abPage, tr("A/B"));
     addHost("metrics", tr("Metrics"), tr("the metric comparison"),
             [](ComposerServices& s, QWidget* p) -> QWidget* { return new CompareMetricsPanel(s.song, p); });
@@ -165,6 +181,9 @@ bool CompareDock::openCandidate(const QString& recordHash) {
     auto st = ab_->load(base.value().envelope.score, c.value().envelope.score, exporter::PreviewMix{}, idA, idB);
     if (st.ok()) shown << tr("A/B (A = base, B = candidate)");
     fillSideAChoices();
+    updateAcceptState();
+    refreshFairInputs();
+    showOrigins();
     // MG-1073: a duplicate of an earlier candidate of the same task and base version is named.
     QString same;
     if (auto earlier = earlierSameNotes(*song, c.value().record, recordHash.toStdString()))
@@ -238,8 +257,145 @@ bool CompareDock::setSideA(const QString& recordHashOrEmpty) {
     }
     sideA_ = recordHashOrEmpty;
     fillSideAChoices();
+    updateAcceptState();
+    showOrigins();
     setStatus(tr("A/B loaded: %1. Nothing was changed.").arg(sideLabelText()));
     return true;
+}
+
+void CompareDock::setPersonBridge(PersonBridge bridge) {
+    bridge_ = std::move(bridge);
+    updateAcceptState();
+    refreshFairInputs();
+}
+
+// The branch the person works on (main when the dock has no bridge).
+QString CompareDock::branchName() const {
+    ws::DocumentBridge* person = bridge_ ? bridge_() : nullptr;
+    return person ? q(person->head().branch.name) : QStringLiteral("main");
+}
+
+void CompareDock::refreshFairInputs() {
+    ws::WorkspaceService* song = workspace_ ? workspace_() : nullptr;
+    const QString why = tr("Open a song workspace first.");
+    if (!song) {
+        fair_->setSong(nullptr, why);
+        return;
+    }
+    auto head = song->snapshot(branchName().toStdString());
+    if (!head.ok()) fair_->setSong(nullptr, tr("The song could not be read: %1").arg(q(head.error().message)));
+    else fair_->setSong(&head.value().envelope.score, {});
+}
+
+void CompareDock::showOrigins() {
+    ComposerServices* services = provider_->services();
+    if (!services || current_.isEmpty()) {
+        fair_->setOrigins(std::nullopt, std::nullopt);
+        return;
+    }
+    if (sideA_.isEmpty()) {  // the base version was not generated here
+        auto b = orch::candidateOrigin(services->song, services->sessions, current_.toStdString());
+        fair_->setOrigins(orch::CandidateOrigin{}, b.ok() ? b.value() : orch::CandidateOrigin{});
+        return;
+    }
+    auto both = orch::pairOrigins(services->song, services->sessions, sideA_.toStdString(), current_.toStdString());
+    if (both.ok()) fair_->setOrigins(both->first, both->second);
+    else fair_->setOrigins(orch::CandidateOrigin{}, orch::CandidateOrigin{});
+}
+
+bool CompareDock::makeFairPair() {
+    ComposerServices* services = provider_->services();
+    if (!services) {
+        fair_->setStatus(tr("Open a song workspace first. Nothing was changed."));
+        return false;
+    }
+    // The pair starts from what the person sees.
+    if (const QString why = beforeWrite_ ? beforeWrite_() : QString(); !why.isEmpty()) {
+        fair_->setStatus(why + tr(" No pair was made."));
+        return false;
+    }
+    const orch::FairPairRequest request = fair_->request();
+    QPointer<QWidget> focus = QApplication::focusWidget();
+    fair_->setBusy(true);
+    fair_->repaint();
+    auto pair = orch::makeFairPair(services->song, services->sessions, branchName().toStdString(), request, orch::TaskActor::user());
+    fair_->setBusy(false);
+    if (focus && abPanel_->isAncestorOf(focus)) focus->setFocus();  // the button was off while the pair was made
+    if (!pair.ok()) {
+        fair_->setStatus(tr("No pair was made (%1): %2. Your song was not changed.").arg(q(pair.error().code), q(pair.error().message)));
+        refreshCandidates();
+        return false;
+    }
+    refreshCandidates();
+    if (pair->a == pair->b) {  // equal notes are stored once, so there is nothing to compare
+        const bool opened = openCandidate(q(pair->b));
+        fair_->setStatus(tr("With seed %1 the setting changed nothing: both sides have the same notes, so there is one candidate and no pair to compare. "
+                            "Try another seed. Your song was not changed.")
+                             .arg(qulonglong(pair->seed)));
+        return opened;
+    }
+    const bool loaded = openCandidate(q(pair->b)) && setSideA(q(pair->a));
+    QString text = loaded ? tr("The pair is ready and loaded as A and B, both with seed %1. Your song was not changed.").arg(qulonglong(pair->seed))
+                          : tr("The pair was made, but it could not be loaded: %1").arg(statusText());
+    if (pair->sameNotes) text += tr(" With this seed the setting changed nothing: both sides have the same notes.");
+    if (!pair->plain.empty()) text += tr(" A plain version was needed on the way; it is kept as an ordinary candidate.");
+    fair_->setStatus(text);
+    return loaded;
+}
+
+void CompareDock::updateAcceptState() {
+    ws::WorkspaceService* song = workspace_ ? workspace_() : nullptr;
+    QString why;
+    if (!song || current_.isEmpty()) why = tr("Open a candidate in the Candidates tab first.");
+    else if (song->readOnly()) why = tr("The song is open for reading only; open it for editing to accept a candidate.");
+    else if (!bridge_) why = tr("No branch of the song is open for editing here.");
+    abPanel_->setAcceptState(why.isEmpty(), why);
+}
+
+QMessageBox* CompareDock::acceptQuestion(const QString& question, QWidget* parent) {
+    auto* box = new QMessageBox(QMessageBox::Question, tr("Accept the candidate"), question, QMessageBox::Yes | QMessageBox::No, parent);
+    box->setDefaultButton(QMessageBox::No);
+    box->setEscapeButton(QMessageBox::No);
+    return box;
+}
+
+QString CompareDock::acceptOpened() {
+    const QString unchanged = tr(" Nothing was changed.");
+    auto refused = [&](const Error& e) { return tr("Not accepted (%1): %2.").arg(q(e.code), q(e.message)) + unchanged; };
+    ws::WorkspaceService* song = workspace_ ? workspace_() : nullptr;
+    if (!song || current_.isEmpty()) return tr("Open a candidate in the Candidates tab first.") + unchanged;
+    ws::DocumentBridge* person = bridge_ ? bridge_() : nullptr;
+    if (!person) return tr("No branch of the song is open for editing here.") + unchanged;
+    if (const QString why = beforeWrite_ ? beforeWrite_() : QString(); !why.isEmpty()) return why + unchanged;
+    auto c = orch::loadCandidate(*song, current_.toStdString());
+    if (!c.ok()) return refused(c.error());
+    const auto& record = c.value().record;
+    orch::AcceptanceSelection whole;  // every track and bar, with the chords and the sections
+    whole.chords = whole.sections = true;
+    auto preview = orch::previewSelection(*song, person->branchId().str(), record.candidateRevision.str(), record.candidateHash, whole);
+    if (!preview.ok()) return refused(preview.error());
+    if (!preview->safe()) {
+        QStringList reasons;
+        for (const auto& p : preview->problems) reasons << q(p.reason);
+        return tr("Not accepted: %1.").arg(reasons.join(QStringLiteral("; "))) + unchanged;
+    }
+    const QString id = current_.left(16), branch = q(person->head().branch.name);
+    QPointer<QWidget> focus = QApplication::focusWidget();
+    // The question lets other events run: the dock or the panel may be gone afterwards, so both are watched and the
+    // function itself is held here.
+    const QPointer<CompareDock> self(this);
+    const QPointer<AbAuditionPanel> page(abPanel_);
+    const Confirmer ask = confirm_;
+    const bool yes = ask && ask(tr("Accept candidate %1 (side B) into %2?\n\n%3\n\nThe candidate itself is kept.")
+                                              .arg(id, branch, q(preview->diff.summary())));
+    if (!self || !page) return {};
+    if (focus && page->isAncestorOf(focus)) focus->setFocus();  // the next shortcut works at once
+    if (!yes) return tr("Nothing was changed.");
+    if (!bridge_ || bridge_() != person) return tr("Another song or branch was opened meanwhile.") + unchanged;
+    auto accepted = orch::acceptSelection(*person, preview.value(), preview->previewHash, "accept candidate in the A/B panel");
+    if (!accepted.ok()) return refused(accepted.error());
+    emit workspaceChanged();
+    return tr("Candidate %1 accepted as version %2 on %3.").arg(id, q(accepted->revision.str()), branch);
 }
 
 QString CompareDock::sideLabelText() const {

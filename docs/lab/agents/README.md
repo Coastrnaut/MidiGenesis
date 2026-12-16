@@ -46,7 +46,7 @@ Read these as a continuation of the existing session, not a restart. Use live st
   option text was never recovered, so the mapping stays **unresolved** (owner, 2026-12-08 16:52 EST, "all
   recommended"); no D08 option is relied on for new action. Its section 8 holds the copy-ready role prompts that the
   owner pasted into the sessions.
-- [Post-experiments sweep](../engineering/rounds/post-experiments-sweep.md): everything deferred until after the paid
+- [Post-experiments sweep](../engineering/backlog.md#post-experiments-sweep-queued-2026-12-08): everything deferred until after the paid
   window closes (Sat Dec 12 23:59 EST).
 - [Documentation modernization plan](../process/documentation-modernization.md) (22efe8677): read-only planning. It
   is not a prerequisite for MG-769, and it does not authorize moving or regenerating these prompts yet.

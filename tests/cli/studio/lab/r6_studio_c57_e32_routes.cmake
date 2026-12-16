@@ -7,7 +7,7 @@
 #    (label input_sha256 == output_sha256), the other types change it; section_transplant labels a section occurrence;
 #  - `album create` + `album add-track --song` with the original .mgl and the planted .mgproj files, then
 #    `album duplicates` flags the original against its exact copy; the old `--mgl FILE --id ID` form still adds a track;
-#    --mgl with --song, neither of them, a .txt song and --compile-seed with --mgl exit 2;
+#    --mgl with --song, neither of them, a song of no song format (.abc; MG-3545 reads .txt) and --compile-seed with --mgl exit 2;
 #  - `auto album --guard on|off` on the duplicate-2-3 brief: on repairs t3 for auto.album.duplicate and records guard on;
 #    off records guard off, has no duplicate item and no duplicate repair; without --guard the result equals the --guard on
 #    result less its guard field (the behaviour before the switch); --guard maybe exits 2.
@@ -35,7 +35,7 @@ endmacro()
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}/a" "${WORK}/b")
 # Development songs only (research ruling 2026-12-08): pop.mgl and rock.mgl planted as main-01/main-02 in the work
-# folder, so no registered R6-004 song is planted or put through the guard by this route test.
+# folder, so no registered plan item 004 song is planted or put through the guard by this route test.
 set(_songs "${WORK}/songs")
 file(MAKE_DIRECTORY "${_songs}")
 file(COPY_FILE "${REPO}/tests/fixtures/mgl/genres/pop.mgl" "${_songs}/main-01.mgl")
@@ -160,8 +160,12 @@ else()
 endif()
 expect_rc(2 "--mgl with --song" studio album add-track --project "${_p}" --mgl "${_song}" --song "${_song}" --id x --json)
 expect_rc(2 "neither --mgl nor --song" studio album add-track --project "${_p}" --id x --json)
+# MG-3545 opens song texts (.txt): one that is no song text is refused with a sentence (ws.import.read, exit 3); a file
+# of no song format stays a usage error.
 file(WRITE "${WORK}/song.txt" "not a song")
-expect_rc(2 "--song .txt" studio album add-track --project "${_p}" --song "${WORK}/song.txt" --id x --json)
+expect_rc(3 "--song .txt that is no song text" studio album add-track --project "${_p}" --song "${WORK}/song.txt" --id x --json)
+file(WRITE "${WORK}/song.abc" "not a song")
+expect_rc(2 "--song .abc" studio album add-track --project "${_p}" --song "${WORK}/song.abc" --id x --json)
 expect_rc(2 "--compile-seed with --mgl" studio album add-track --project "${_p}" --mgl "${_song}" --compile-seed 5 --id x --json)
 
 # ---- auto album --guard ----

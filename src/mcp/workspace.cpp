@@ -13,6 +13,7 @@
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/parser.h"
+#include "midigenesis/orchestration/lock_check.h"
 
 namespace fs = std::filesystem;
 
@@ -198,6 +199,43 @@ Result<const OpenProject*> WorkspaceSessions::openProject(const std::string& ses
     return &it->second;
 }
 
+edit::CandidateRecord sessionCandidateRecord(const Composition& before, const Composition& after, const std::string& baseRevision,
+                                             const std::string& tool, const std::string& parentRecordId) {
+    edit::CandidateRecord r;
+    if (!parentRecordId.empty()) r.details.parentIds = {parentRecordId};
+    r.details.tool = tool;
+    r.baseToken = baseRevision;
+    r.baseHash = edit::canonicalEventHash(before);
+    r.resultHash = edit::canonicalEventHash(after);
+    std::set<StableId> tracks;
+    for (const auto& t : before.tracks) tracks.insert(t.id);
+    for (const auto& t : after.tracks) tracks.insert(t.id);
+    r.scope.tracks.assign(tracks.begin(), tracks.end());
+    r.scope.begin = 0;
+    r.scope.end = std::max(before.endTick(), after.endTick()) + 1;
+    std::set<StableId> added, removed;
+    auto find = [](const Composition& c, StableId id) -> const Track* {
+        for (const auto& t : c.tracks)
+            if (t.id == id) return &t;
+        return nullptr;
+    };
+    for (StableId id : r.scope.tracks) {
+        const Track* a = find(before, id);
+        const Track* b = find(after, id);
+        const std::vector<Note> none;
+        const auto& an = a ? a->notes : none;
+        const auto& bn = b ? b->notes : none;
+        for (const auto& n : bn)
+            if (std::find(an.begin(), an.end(), n) == an.end()) added.insert(n.id);
+        for (const auto& n : an)
+            if (std::find(bn.begin(), bn.end(), n) == bn.end()) removed.insert(n.id);
+    }
+    r.added.assign(added.begin(), added.end());
+    r.removed.assign(removed.begin(), removed.end());
+    r.id = edit::recordHash(r);
+    return r;
+}
+
 Result<const Candidate*> WorkspaceSessions::createCandidate(const std::string& sessionId, const std::string& projectId,
                                                             const mgl::Transaction& tx, const std::string& fromCandidate) {
     Session* s = session(sessionId);
@@ -212,6 +250,7 @@ Result<const Candidate*> WorkspaceSessions::createCandidate(const std::string& s
             return Error{"mcp.workspace.unknown_candidate", "unknown candidate id for this project in this session"};
         work = c->second.project;
     }
+    const Composition before = work.score;
     auto receipt = mgl::applyTransaction(work, tx);
     if (!receipt.ok) {
         std::string msg = "transaction refused";
@@ -219,6 +258,9 @@ Result<const Candidate*> WorkspaceSessions::createCandidate(const std::string& s
             if (d.severity == mgl::Severity::Error) { msg = d.code + ": " + d.message; break; }
         return Error{"mcp.workspace.transaction_refused", msg};
     }
+    // MG-3558: no tool stores a candidate that changes locked material.
+    if (const auto st = orch::checkLocksBeforeSaving(before, work.score); !st.ok())
+        return Error{"mcp.workspace.transaction_refused", st.error().code + ": " + st.error().message};
     Candidate c;
     do c.id = newId("c_");
     while (s->candidates.count(c.id));
@@ -230,6 +272,9 @@ Result<const Candidate*> WorkspaceSessions::createCandidate(const std::string& s
     c.parentCandidateId = fromCandidate;
     c.transactionJson = mgl::transactionToJson(tx).dump();
     c.replay = c.transactionJson;
+    c.notes = receipt.diagnostics;
+    c.record = sessionCandidateRecord(before, c.project.score, c.baseRevision, "transaction",
+                                      fromCandidate.empty() ? std::string() : s->candidates.at(fromCandidate).record.id);
     auto [it, ok] = s->candidates.emplace(c.id, std::move(c));
     (void)ok;
     return &it->second;
@@ -323,6 +368,8 @@ Result<const Candidate*> WorkspaceSessions::storeCandidate(const std::string& se
     c.parentCandidateId = fromCandidate;
     c.origin = std::move(origin);
     c.replay = std::move(replay);
+    c.record = sessionCandidateRecord(base->score, c.project.score, baseRevision, c.origin,
+                                      fromCandidate.empty() ? std::string() : s->candidates.at(fromCandidate).record.id);
     auto [it, ok] = s->candidates.emplace(c.id, std::move(c));
     (void)ok;
     return &it->second;

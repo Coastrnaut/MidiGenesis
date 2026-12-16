@@ -1,4 +1,4 @@
-// MG-1055 (Round 8 F13-b) inspector findings check: a hanging note from a synthetic SMF is a located hard finding with
+// MG-1055 (the refactor plan F13-b) inspector findings check: a hanging note from a synthetic SMF is a located hard finding with
 // an unapplied repair preview (golden findings JSON, song unchanged), an intentionally empty section is not an error,
 // crowded registers are advisory measurements, and the selection filter keeps the overlapping findings, hard first.
 // Qt-free, offline.

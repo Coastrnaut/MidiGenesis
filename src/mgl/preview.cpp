@@ -19,6 +19,16 @@ namespace mg::mgl {
 namespace {
 
 void append(std::vector<Diagnostic>& to, const std::vector<Diagnostic>& from) { to.insert(to.end(), from.begin(), from.end()); }
+// The semantic stage already reports the channel assignment's warnings (checkArrangement); the arrangement stage repeats
+// them, so a warning that the semantic stage gave word for word is not added twice (MG-3546: "with one warning").
+void appendChannelStage(std::vector<Diagnostic>& to, const std::vector<Diagnostic>& from, const std::vector<Diagnostic>& semantic) {
+    for (const auto& d : from) {
+        const bool again = d.severity == Severity::Warning && std::any_of(semantic.begin(), semantic.end(), [&](const Diagnostic& s) {
+                               return s.severity == d.severity && s.code == d.code && s.path == d.path && s.message == d.message;
+                           });
+        if (!again) to.push_back(d);
+    }
+}
 
 void error(std::vector<Diagnostic>& ds, const std::string& code, const std::string& message, const std::string& path, SourceLocation loc,
            const std::string& hint = {}) {
@@ -60,18 +70,18 @@ PreviewReport previewCompileImpl(const Document& doc, const PreviewOptions& opti
     if (!tlr.ok()) return rep;
     const MusicalTimeline& tl = *tlr.timeline;
     auto arr = compileArrangement(doc, tl);
-    append(ds, arr.diagnostics);
+    appendChannelStage(ds, arr.diagnostics, sem.diagnostics);  // MG-3546: one channel warning, not one per stage
     if (!arr.ok()) return rep;
     const Arrangement& a = *arr.arrangement;
     auto harm = realizeHarmony(doc, tl);
     append(ds, harm.diagnostics);
     if (!harm.ok()) return rep;
-    auto motifs = resolveMotifs(doc);
+    auto motifs = resolveMotifs(doc, {.warnOutOfKey = true});
     append(ds, motifs.diagnostics);
     if (!motifs.ok()) return rep;
     append(ds, themeLoopDiagnostics(doc, a, motifs, tl));  // MG-620: same warning as compile
     append(ds, directiveNoEffectDiagnostics(doc, a, motifs, tl));  // MG-637: same no-effect warnings as compile
-    append(ds, pickupEmptyDiagnostics(doc));  // MG-831: a silent PICKUP is warned in compile and validation alike
+    append(ds, pickupDiagnostics(doc, a, motifs, tl));  // MG-831, MG-1478: a silent pickup or upbeat is warned in compile and validation alike
 
     // ---- estimate ----
     ResourceEstimate& e = rep.estimate;

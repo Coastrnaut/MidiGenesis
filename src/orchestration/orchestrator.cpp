@@ -11,7 +11,10 @@
 #include <set>
 
 #include "midigenesis/analysis/metric_registry.h"
+#include "midigenesis/core/preview_sound.h"
 #include "midigenesis/generators/math.h"
+#include "midigenesis/mgl/arrangement.h"
+#include "midigenesis/theory/low_tuning.h"
 #include "midigenesis/theory/theory.h"
 #include "specialists/specialist_util.h"
 
@@ -227,6 +230,7 @@ OrcLayer orchestraLayer(const Track& t) {
 
 OrcAssignment resolveInstrument(const mgl::Document& plan, const Track& t) {
     if (isRhythm(t)) return fromProfile(t, theory::defaultInstrumentFor(TrackRole::Drums), "rhythm");
+    if (const auto* tuned = theory::tunedRange(mgl::planTuning(plan), t.role, t.program)) return fromProfile(t, *tuned, "tuning");  // MG-3547
     if (const mgl::TrackStmt* ts = detail::planTrack(plan, t.name); ts && ts->instrument) {
         auto p = theory::findInstrument(*ts->instrument);
         if (p.ok() && p.value().program == t.program) return fromProfile(t, p.value(), "plan");
@@ -425,7 +429,7 @@ OrcResult proposeOrchestration(const Snapshot& snapshot, const OrcRequest& reque
     };
     const auto current = sectionNotes(c);
     const std::string currentEngine = detail::engineIn(*ts, request.section).value_or("");
-    const bool setProgram = !request.instrument.empty() && target.program != tr->program;
+    const bool setProgram = !request.instrument.empty() && (target.program != tr->program || hasOnlyPreviewSound(c, *tr));  // MG-3552
     std::size_t trackIndex = 0;
     for (std::size_t i = 0; i < c.tracks.size(); ++i)
         if (c.tracks[i].name == tr->name) trackIndex = i;

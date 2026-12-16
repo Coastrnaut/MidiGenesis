@@ -1,4 +1,4 @@
-# Round 3 arrangement editing (MG-437..MG-441). Included from tests/CMakeLists.txt. Qt-free checks link only mg_core
+# Studio 2.0 arrangement editing (MG-437..MG-441). Included from tests/CMakeLists.txt. Qt-free checks link only mg_core
 # and run in every preset including core-only; the Qt panel tests live in tests/gui.
 
 # MG-437: section move/duplicate/resize/split with note and harmony policy: per-item oracle, preview == commit, undo
@@ -8,6 +8,14 @@ target_link_libraries(section_edit_check PRIVATE mg_core)
 mg_apply_flags(section_edit_check)
 add_test(NAME core.section_edit COMMAND mg_core_tests section_edit_check)
 set_tests_properties(core.section_edit PROPERTIES PASS_REGULAR_EXPRESSION "section_edit_check: OK" TIMEOUT 300)
+
+# MG-1160: delete, duplicate and move through the workspace service: undo and redo restore the exact content hash, one by
+# one and as a chain of three; refusals (locks, only section, stale) write nothing.
+mg_test_program(mg_core_tests section_ops_undo_check core_standalone/section_ops_undo_check.cpp)
+target_link_libraries(section_ops_undo_check PRIVATE mg_core)
+mg_apply_flags(section_ops_undo_check)
+add_test(NAME workspace.section_ops_undo COMMAND mg_core_tests section_ops_undo_check)
+set_tests_properties(workspace.section_ops_undo PROPERTIES PASS_REGULAR_EXPRESSION "section_ops_undo_check: OK" TIMEOUT 300)
 
 
 # MG-438: track management - identities, exact undo, confirmation-bound removal, locks, channel choice, group
@@ -58,6 +66,20 @@ target_link_libraries(region_locks_check PRIVATE mg_core)
 mg_apply_flags(region_locks_check)
 add_test(NAME core.region_locks COMMAND mg_core_tests region_locks_check)
 set_tests_properties(core.region_locks PROPERTIES PASS_REGULAR_EXPRESSION "region_locks_check: OK" TIMEOUT 300)
+
+# MG-3580..3584: lanes - references by name and by "id:<n>", ambiguity refused, the ID in lock refusals; empty lanes and
+# 32-lane layouts; channel allocation at export; independent per-lane locks; the 32-lane round trip.
+mg_test_program(mg_core_tests lanes_check core_standalone/lanes_check.cpp)
+target_link_libraries(lanes_check PRIVATE mg_core)
+mg_apply_flags(lanes_check)
+add_test(NAME core.lanes COMMAND mg_core_tests lanes_check)
+set_tests_properties(core.lanes PROPERTIES PASS_REGULAR_EXPRESSION "lanes_check: OK" TIMEOUT 300)
+# MG-3591: the planned MIDI export (channel plan on every export, one file per port, source routes replayed); Qt-free.
+mg_test_program(mg_core_tests export_planned_check core_standalone/export_planned_check.cpp)
+target_link_libraries(export_planned_check PRIVATE mg_core)
+mg_apply_flags(export_planned_check)
+add_test(NAME core.export_planned COMMAND mg_core_tests export_planned_check "${MG_FIXTURE_DIR}")
+set_tests_properties(core.export_planned PROPERTIES PASS_REGULAR_EXPRESSION "export_planned_check: OK" TIMEOUT 300)
 
 # MG-444: agent overlay - per-cell counts and items from real stored candidates and a session record, ids resolve,
 # task coverage by role, stale/missing/unreadable states, no percentages, reading writes nothing.

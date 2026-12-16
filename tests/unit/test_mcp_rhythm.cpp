@@ -108,6 +108,8 @@ private slots:
     void inputRefusals();
     void applyKeepsMeterAndLength();
     void applyRefusals();
+    void fillBeforeSectionLastBarOnly();
+    void additiveDrumsReachable();
 };
 
 void TestMcpRhythm::toolsRegistered() {
@@ -170,6 +172,21 @@ void TestMcpRhythm::deterministic() {
         differs = f.call("rhythm.drums", with(a, {{"seed", Json(s)}})).structured["notes"].dump() != f.call("rhythm.drums", a).structured["notes"].dump();
     QVERIFY(differs);
     QCOMPARE(f.call("rhythm.drums", a).structured["provenance"]["seed"].asInt(), std::int64_t{9});
+    // MG-2072: the feel is off by default, named when it is used, and keeps every hit inside its bar.
+    const auto plain = f.call("rhythm.drums", a);
+    QCOMPARE(f.call("rhythm.drums", with(a, {{"feel_percent", Json(0)}})).structured.dump(), plain.structured.dump());
+    const auto feel = f.call("rhythm.drums", with(a, {{"feel_percent", Json(100)}}));
+    QVERIFY2(!feel.isError, feel.text.c_str());
+    QVERIFY(feel.structured["notes"].dump() != plain.structured["notes"].dump());
+    QCOMPARE(feel.structured["notes"].size(), plain.structured["notes"].size());
+    QCOMPARE(feel.structured["preservation"]["bar_changes"].asInt(), std::int64_t{0});
+    QCOMPARE(feel.structured["provenance"]["params"]["feel_values"].asString(), std::string("convention, not measured"));
+    QVERIFY(f.call("rhythm.drums", with(a, {{"feel_percent", Json(101)}})).isError);
+    const auto registry = mcp::builtinRegistry();
+    const auto* drums = registry.find("rhythm.drums");
+    QVERIFY(drums != nullptr);
+    const std::string text = drums->inputSchema["properties"]["feel_percent"]["description"].asString();
+    QVERIFY(text.find("convention, not measured") != std::string::npos);
 }
 
 void TestMcpRhythm::accentChangesOnlyVelocity() {
@@ -407,6 +424,93 @@ void TestMcpRhythm::applyRefusals() {
     QVERIFY(over.isError);
     QVERIFY2(over.text.find("mcp.generator.section_override") != std::string::npos, over.text.c_str());
     QCOMPARE(g.ws()->session(og.session)->candidates.size(), std::size_t{0});
+}
+
+// MG-1492 AC-1 (backlog.cap_0161.ac01_drum_fill_last_bar_only): rhythm.apply with fill_before previews a candidate
+// (the opened project is unchanged), changes DRUMS only in the one bar before the section (bar 4 of the waltz, ticks
+// 3*1440..4*1440), keeps every other track and the track's engine, and edit.undo returns the opened project's exact
+// revision. The first section, an unknown section and fill_before beside section are refused with nothing written.
+// Written and compiled, not run.
+void TestMcpRhythm::fillBeforeSectionLastBarOnly() {
+    mgtest::McpWorkspaceFixture f({{"waltz.mgl", kDrumPlan}});
+    const auto o = f.open("waltz.mgl");
+    auto* s = f.ws()->session(o.session);
+    const mgl::Project before = s->open.at(o.project).project;
+    auto call = [&](std::initializer_list<std::pair<const char*, Json>> extra) {
+        Json a = args({{"session_id", Json(o.session)}, {"project_id", Json(o.project)}, {"base_revision", Json(o.revision)},
+                       {"track", Json("DRUMS")}, {"strategy", Json("tr_drum_fill")}, {"seed", Json(9)}});
+        for (const auto& [k, v] : extra) a[k] = v;
+        return f.call("rhythm.apply", a);
+    };
+    for (const auto& bad : {call({{"fill_before", Json("A")}}), call({{"fill_before", Json("Z")}}),
+                            call({{"fill_before", Json("B")}, {"section", Json("B")}})})
+        QVERIFY(bad.isError);
+    QCOMPARE(s->candidates.size(), std::size_t{0});
+
+    auto r = call({{"fill_before", Json("B")}});
+    QVERIFY2(!r.isError, r.text.c_str());
+    QCOMPARE(r.structured["provenance"]["from_bar"].asInt(), std::int64_t{4});
+    QCOMPARE(r.structured["provenance"]["to_bar"].asInt(), std::int64_t{4});
+    QVERIFY(r.structured["notes_added"].asInt() + r.structured["notes_removed"].asInt() + r.structured["notes_modified"].asInt() > 0);
+    QCOMPARE(mgl::revisionOf(s->open.at(o.project).project), o.revision);  // preview only
+    const auto& cand = s->candidates.at(r.structured["candidate_id"].asString()).project;
+    auto notesOf = [](const mgl::Project& pr, const std::string& track, bool inFill) {
+        std::vector<std::tuple<Tick, Tick, int, int>> v;
+        for (const auto& t : pr.score.tracks)
+            if (t.name == track)
+                for (const auto& n : t.notes)
+                    if ((n.start >= 3 * 1440 && n.start < 4 * 1440) == inFill) v.emplace_back(n.start, n.duration, n.pitch, n.velocity);
+        std::sort(v.begin(), v.end());
+        return v;
+    };
+    QVERIFY(notesOf(before, "DRUMS", false) == notesOf(cand, "DRUMS", false));  // every other bar exactly
+    QVERIFY(notesOf(before, "DRUMS", true) != notesOf(cand, "DRUMS", true));    // the fill bar changed
+    QVERIFY(notesOf(before, "BASS", false) == notesOf(cand, "BASS", false) && notesOf(before, "BASS", true) == notesOf(cand, "BASS", true));
+    for (const auto& t : cand.plan.tracks)
+        if (t.name == "DRUMS") QCOMPARE(t.engine.value_or(""), std::string("drums_four_on_floor"));
+
+    auto undo = f.call("edit.undo", args({{"session_id", Json(o.session)}, {"candidate_id", r.structured["candidate_id"]},
+                                          {"expected_revision", r.structured["revision"]}}));
+    QVERIFY2(!undo.isError, undo.text.c_str());
+    QCOMPARE(undo.structured["restored"]["revision"].asString(), o.revision);
+    QVERIFY(!undo.structured["project_changed"].asBool());
+    QCOMPARE(s->candidates.size(), std::size_t{0});
+    QCOMPARE(mgl::revisionOf(s->open.at(o.project).project), o.revision);
+}
+
+// MG-3497 (lead 2026-12-12 23:48): the AI reaches the additive pattern through rhythm.drums: in 7/8 from bar 1 with
+// additive_groups [3,2,2] and hats_per_unit 2 the kicks fall on eighths 1, 4 and 6 of each bar and there are 14
+// hats per bar; hats_per_unit without groups, groups with a style, and groups that do not fill the bar are
+// refused. Written and compiled, not run.
+void TestMcpRhythm::additiveDrumsReachable() {
+    mgtest::McpWorkspaceFixture f({});
+    const Meter m{7, 8, 1, 2};
+    JsonArray g{Json(3), Json(2), Json(2)};
+    auto r = f.call("rhythm.drums", with(passageArgs(m), {{"seed", Json(1)}, {"additive_groups", Json(g)}, {"hats_per_unit", Json(2)}}));
+    QVERIFY2(!r.isError, r.text.c_str());
+    int kicks = 0, hats = 0;
+    for (const auto& n : r.structured["notes"].asArray()) {
+        const std::int64_t in = n["start"].asInt() % barTicks(m);
+        if (n["pitch"].asInt() == 36) {
+            ++kicks;
+            QVERIFY(in == 0 || in == 720 || in == 1200);
+        }
+        if (n["pitch"].asInt() == 42) ++hats;
+    }
+    QCOMPARE(kicks, 6);
+    QCOMPARE(hats, 28);
+    QVERIFY(r.structured["provenance"]["params"]["style"].asString().rfind("additive 3+2+2", 0) == 0);
+    QVERIFY(f.call("rhythm.drums", with(passageArgs(m), {{"seed", Json(1)}, {"hats_per_unit", Json(2)}})).isError);
+    QVERIFY(f.call("rhythm.drums", with(passageArgs(m), {{"seed", Json(1)}, {"additive_groups", Json(g)}, {"style", Json("rock")}})).isError);
+    // Lead 2026-12-13 00:53: energy, ghost_notes and fill_at_end are refused with additive_groups and not listed as used.
+    QVERIFY(f.call("rhythm.drums", with(passageArgs(m), {{"seed", Json(1)}, {"additive_groups", Json(g)}, {"energy", Json(0.5)}})).isError);
+    QVERIFY(f.call("rhythm.drums", with(passageArgs(m), {{"seed", Json(1)}, {"additive_groups", Json(g)}, {"ghost_notes", Json(0.2)}})).isError);
+    QVERIFY(f.call("rhythm.drums", with(passageArgs(m), {{"seed", Json(1)}, {"additive_groups", Json(g)}, {"fill_at_end", Json(true)}})).isError);
+    const Json& used = r.structured["provenance"]["params"];
+    QVERIFY(!used.contains("energy") && !used.contains("ghost_notes") && !used.contains("fill_at_end"));
+    QCOMPARE(used["hats_per_unit"].asInt(), std::int64_t{2});
+    JsonArray wrong{Json(2), Json(2)};
+    QVERIFY(f.call("rhythm.drums", with(passageArgs(m), {{"seed", Json(1)}, {"additive_groups", Json(wrong)}})).isError);
 }
 
 MG_QTEST_MAIN(test_mcp_rhythm, TestMcpRhythm)
