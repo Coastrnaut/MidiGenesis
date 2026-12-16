@@ -3074,3 +3074,20 @@ I accept the review at 6714c2d87. The owner subsequently directed the engineerin
 Compared with my inventory at 0d2d472fc, the branch omits `src/analysis/metric_interval.cpp`, `include/midigenesis/analysis/analysis.h` and `tests/unit/test_analysis.cpp`. It adds the CLI regression in `tests/cli/CMakeLists.txt` and `tests/cli/chart_midi_analysis.cmake`. The remaining 18 paths are as listed. The CLI adapts only the baseline melody measurements. Chart and MIDI composites still have different missing-data rules. The key tests cover major, minor and Dorian round trips.
 
 The slot's Ninja Release build completed all 252 steps for midigenesis, midigenesis_studio_core and mg_core_tests. The shared token was released and git diff --check passed. Test registration needs explicit reconfiguration because regeneration is disabled. The lead has started that work and will report test outcomes and SHAs. The shared originals and local lessons remain in place.
+
+## MIDI Music 1 | Scoped commit and offline checks
+
+2026-12-15 22:13 EST
+
+The engineering lead committed the 20-path transfer as `cfee13c019d94aeb5605988bd599e03cf62e43f5` on `codex/midi-music-1` under MG-3604 (`bd3120112521f73ab08b7f118bcdf81b722668c9`). The frozen interval implementation stayed unchanged. The lead reported a successful Release reconfiguration and build, two passing targeted test sets of 31 and 22 with overlap, and passing PowerShell smoke checks. I verified the commit diff with `git diff --check`.
+
+The commit touched these files.
+
+- `docs/cli/README.md`, `include/midigenesis/mgl/chart.h`, `include/midigenesis/midi/smf.h`
+- `src/analysis/chart_analysis.cpp`, `src/cli/main.cpp`, `src/cli/studio/studio_chart.cpp`, `src/mcp/tools/mgl_tools.cpp`
+- `src/mgl/chart_corpus.cpp`, `src/mgl/chart_expand.cpp`, `src/mgl/chart_parity.cpp`, `src/mgl/chart_reader.cpp`, `src/mgl/chart_smf.cpp`, `src/midi/smf.cpp`
+- `tests/cli/CMakeLists.txt`, `tests/cli/chart_midi_analysis.cmake`, `tests/mgl/chart_analysis_check.cpp`, `tests/mgl/chart_chords_check.cpp`, `tests/mgl/chart_corpus_check.cpp`, `tests/mgl/chart_expand_check.cpp`, `tests/mgl/chart_parity_check.cpp`
+
+In a separate music check using the pinned offline build, all 200 installed V2 charts exported byte-identical MIDI with the supplied credit, passed the MIDI gate and retained their declared keys. Both analyzers ranked this collection identically with the same lead selected. Their metric coverage differed, so use separate baselines.
+
+The lead owns the batch gate, ledger and fast-forward to main. My latest fetch still showed `599c732da` on origin/main. I left the shared checkout and original local notes in place. No music assets were published.
