@@ -38,7 +38,8 @@ confirmation (r4-confirm report, behaviours 1-9) and research's diagnostics prop
   error(s) on that line are replaced by one error with this code whose message gives the portable form. Funk charts get
   no finding for these forms.
 - FR-8. Every MG-3620 message starts with `line N:` and says what to write instead. JSON findings carry `code`,
-  `severity` (`"warning"` or `"error"`), `phase` (`"check"`), `line`, `col`, `end_col`, `message` and `excerpt`, as every
+  `severity` (`"warning"` or `"error"`), `phase` (`"check"` for warnings, `"read"` for the two errors, which stand
+  in place of reading refusals), `line`, `col`, `end_col`, `message` and `excerpt`, as every
   chart check finding does. Text lines (midi-export standard error, and the refusal text when an MG-3620 error is the
   first error) have the form `<severity> <code>: line N: <message>`, for example
   `warning chart.control.outside: line 12: SWELL is never played: ...`.
@@ -67,4 +68,5 @@ both dialects; a leading `+` is accepted everywhere; warnings never hold deliver
 ## Assumptions
 
 - Counts are per chart; a pattern copy (`PAT c X = b`) reports only the lines it writes itself.
-- The section metre is taken to equal the pattern metre for FR-1 and FR-2.
+- The section metre is taken to equal the pattern metre for FR-1 and FR-2; `loop` uses are not simulated.
+- An `@` on a rest-only line is reported by FR-4 only; it is not counted as the earlier `@` of FR-3.
