@@ -367,6 +367,7 @@ int caseCore() {
             a["backing_repitch"] = true;
             Json tones = Json(JsonArray{Json(9), Json(1), Json(4), Json(7)});
             Json scale = Json(JsonArray{Json(9), Json(11), Json(1), Json(2), Json(4), Json(6), Json(7)});
+            a["riffs"] = Json::array();  // decision 127: no riffs declared in this song
             a["harmony"] = JsonObject{{"scale", scale},
                                       {"chords", Json(JsonArray{Json(JsonObject{{"name", "A7"}, {"start", 0}, {"end", chordEnd}, {"tones", tones}})})}};
             return a;
@@ -407,6 +408,47 @@ int caseCore() {
         SongT k = withKeys();
         find(k, 4, 960)->pitch = 37;  // a drum note is never a backing re-pitch
         CK(runK(k, harmonyAnchors(7680))["first_failure"]["lane"].asString() == "Kick");
+        // Owner decision 127: backing riffs keep contour, repeat consistency and octave; their locations are required.
+        auto withRiff = [] {
+            SongT s = parentSong();
+            Track riff{"Riff", 6, {}, {}};
+            for (int r : {0, 3840})
+                for (const auto& [on, pitch] : std::vector<std::pair<int, int>>{{100, 49}, {580, 50}, {1060, 52}, {1540, 50}})
+                    riff.notes.push_back({r + on, r + on + 200, pitch, 80});
+            s.push_back(riff);
+            return s;
+        };
+        auto riffAnchors = [&] {
+            Json a = harmonyAnchors(7680);
+            Json occ = Json(JsonArray{Json(JsonObject{{"start", 0}, {"end", 3840}}), Json(JsonObject{{"start", 3840}, {"end", 7680}})});
+            a["riffs"] = Json(JsonArray{Json(JsonObject{{"id", "pocket"}, {"lane", "Riff"}, {"occurrences", occ}})});
+            return a;
+        };
+        auto riffEdit = [&](int pos, int pitch, bool both) {
+            SongT s = withRiff();
+            const int ons[4] = {100, 580, 1060, 1540};
+            for (int r : {0, 3840})
+                if (both || r == 3840) find(s, 5, r + ons[pos])->pitch = pitch;
+            return s;
+        };
+        auto expectRiff = [&](const char* what, const SongT& c, const char* rule, int occurrence, int tick) {
+            const Json rr = run(withRiff(), c, riffAnchors());
+            const Json& f = rr["first_failure"];
+            std::printf("chart_identity_check: riff %-24s -> %s %s occurrence %lld tick %lld\n", what, rr["status"].asString().c_str(),
+                        f["kind"].asString().c_str(), static_cast<long long>(f["occurrence"].asInt()), static_cast<long long>(f["tick"].asInt()));
+            return rr["status"].asString() == "fail" && f["check"].asString() == "harmony" && f["kind"].asString() == rule &&
+                   f["riff"].asString() == "pocket" && f["occurrence"].asInt() == occurrence && f["tick"].asInt() == tick;
+        };
+        r = run(withRiff(), riffEdit(3, 49, true), riffAnchors());
+        std::printf("chart_identity_check: riff same half step in every repeat -> %s\n", r["status"].asString().c_str());
+        CK(r["status"].asString() == "pass" && r["riffs"].asArray()[0]["status"].asString() == "pass");
+        CK(expectRiff("one repeat only", riffEdit(3, 49, false), "riff_repeat_inconsistent", 2, 3840 + 1540));
+        CK(expectRiff("direction flip", riffEdit(1, 49, true), "riff_contour_flipped", 1, 580));
+        CK(expectRiff("octave change", riffEdit(2, 64, true), "riff_octave_changed", 1, 1060));
+        CK(run(withRiff(), riffEdit(3, 49, true), harmonyAnchors(7680))["status"].asString() == "pass");  // undeclared riff: notes alone
+        Json noRiffs = riffAnchors();
+        noRiffs.mutObject().erase("riffs");
+        CK(run(withRiff(), withRiff(), noRiffs)["status"].asString() == "unknown");
         Json noLead = harmonyAnchors(7680);
         noLead.mutObject().erase("lead");
         CK(!identityAnchorsFromJson(noLead).ok());
