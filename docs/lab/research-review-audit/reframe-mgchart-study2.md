@@ -461,3 +461,14 @@ passed by Music; Music revoked 24 steps on its own hook ruling (ledger/revoked.t
 Music's independent ruling rather than dropped, so false alarms can be counted out of sample, and that each
 revocation name the musical break, not only the guard verdict. The bass changes under decision 111 that the riff
 measure shows (004, 005, 027, 093, 120, 129, 186, 193) wait for the pre-registered riff guard.
+
+## 24. Industrial profile proposal (outside the repo at C:/GIT/MidiGenesis-tmp/research-r/industrial/industrial-profile-proposal.md)
+
+A research proposal for engineering; numbers are the agent's estimates from the charts, not analyzer output, and the
+genre literature is still open. It proposes an appended `industrial` profile in which velocity range, accent
+alignment, groove, meter, syncopation, microtiming, chromaticism and the two cadence terms are reported but never
+rewarded. METAL lanes use exactly 4 pitches and IMPACT lanes 1 in every song, so they would be classed unpitched by a
+fixed lane list, with MIDI bytes unchanged. Guards I1-I9 map onto the target-card schema, with 11 fixture tests. Risk
+the research lead adds: only 6 weight units are known on the chart path, so motif recurrence alone would be about a
+third of the score; section 13 found recurrence gains cost the lead's pitch variety in 6 of 9 funk edits, so a pitch
+variety guard should travel with this profile.
