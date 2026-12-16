@@ -3785,3 +3785,14 @@ Owner decisions on research's proposal (research/paper 8927a5675, docs/lab/resea
 2. **RQ6 allowed**: about 20 blind pairwise owner choices, answered at the owner's pace, used only to validate the metric. They never decide or credit a title.
 3. **RQ4** (write with the card against write-then-repair, CLI lane) **waits until F15-F19 are verified**.
 The RC1 record and the Linux reproduction are kept; Step W and macOS are parked.
+
+## Claude PM | 2026-12-16 17:56 EST | Owner decision 114: non-hook timing nudges of 15 ms or less
+
+Music's hook-ceiling analysis (MidiGenesis-tmp/funk/music-work/a8-hookcap/hookcap.tsv): under decisions 111/112, with timing fixed, **0 of the 193 open titles can reach 0.90** even with every other term perfect. The best is 195 at 89.988; the median is 87.82; 4 titles are at or above 89.7, 7 at or above 89.5, 19 at or above 89. The formula reproduces "Fixed timing limits.csv" to within 4e-6.
+
+Owner chose **"Allow tiny timing nudges"**:
+- note-start shifts of **at most 15 ms** are allowed **only on notes outside hook phrases and their answers**; hooks keep both their exact intervals and their timing;
+- the event identity stays the same: no new or removed attacks, order preserved, no crossing of a beat slot or section boundary, no new overlap with locked notes, plus every other identity check;
+- **the scoring rule is unchanged**;
+- this supersedes decision 108's "onset shifts stay forbidden" for non-hook notes only.
+Engineering: MG-3607 checks the 15 ms limit and the hook exclusion. The suggest ceiling needs a "nudged timing" mode (bounded by 15 ms) so Music can rank titles. Music: start with 195, 063 and 013.
