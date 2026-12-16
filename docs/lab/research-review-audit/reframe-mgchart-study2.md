@@ -258,3 +258,10 @@ render came from a session with its own mix changes, so V2 against V3 would mix 
 have 0: no second renders survive. All 35 V1-to-V2 pairs fail: the kit changed on 15 Dec, and checkpoint 01 has no
 project files. 2 pairs cannot validate a metric. About 20 pairs need new renders of parent and candidate under one
 frozen setup, which needs the owner's word (decision 113 said existing renders only).
+
+**Owner, research session, 2026-12-16 evening: "approved as recommended"**, in answer to whether Music should make
+about 40 new REAPER renders under one frozen setup for about 20 usable blind pairs. This widens decision 113's
+"existing renders only" for the blind pairs alone. Setup and counts follow the R6 protocol, case B (outside the repo:
+C:/GIT/MidiGenesis-tmp/research-r/r6/r6-protocol.md): one REAPER project template, a fixed mix with no per-song
+overrides, the same render settings, setup_match checked on every pair, and 36-40 renders for 20 pairs including 6
+controls. The renders stay local (no audio in git, no API spend), and the pairs validate the metric only.
