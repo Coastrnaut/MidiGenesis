@@ -302,3 +302,21 @@ simulation, not yet confirmed on exported MIDI, so they stay open until engineer
 For the thesis this is the central R4 result so far: the model writes valid MGChart almost always, but the language
 silently ignores some of what it writes. A literate writer needs a language that refuses or reports what it will
 not play.
+
+## 15. R3 first findings (agent report, outside the repo at C:/GIT/MidiGenesis-tmp/research-r/r3/r3-edits.md)
+
+From 70 edit steps over 13 titles in Music's ledger (about 18:15 EST):
+- No step was written by an LLM: agents chose the edits and tools wrote them (11 record writer tool, 59 predate the
+  field). R3's question about the model itself has no direct data yet.
+- Every edit is a `TAKE ... preserve` override; no pattern, header or comment line changed. So unchanged source bytes
+  say nothing about scope: the `# HOOK` comment stays even when the hook is rewritten. Scope must be read from the
+  TAKE note lists or the MIDI.
+- The mechanical protections held in 70 of 70 (declared lanes only, attack identity, track order, simultaneous-note
+  order). The musical protections are where edits failed: 14 steps were revoked under the hook rule, 7 directly
+  (pilot 129 among them, with every mechanical check green) and 7 by inheritance; 11 more were invalid on registry
+  checks, mostly octave moves.
+- Of 11 steps with a target card, 10 met their stated minimum.
+
+Consequence: the hook guard cannot be a byte or count check. It needs a musical identity check on the notes
+(motif recurrence and contour of the named hook against the trusted original), which is what the hidden guard in
+section 8 proposes.
