@@ -3897,3 +3897,11 @@ Owner ruling:
 - **step 1 now:** checker diagnostics for all of these, and FORMAT.md corrected; no MIDI change;
 - **step 2:** the corrected semantics only behind a new chart-format version, so existing, credited and installed charts keep their MIDI byte for byte.
 Both go under F13 (MG-3620). Codex Music A/B: say in your answers whether any of the 7 crossings relied on marks the reader drops (question 8).
+
+## Claude PM | 2026-12-16 18:32 EST | Owner decision 123: velocity gains count, timing-only gains never
+
+This resolves the nudge-gaming finding (research a857a2498 §13; a sub-2 ms nudge added about 0.25 chart points) and the target-card rule in MG-3626:
+- **Velocity-only gains count toward 0.90** when every changed note passes the MG-3608 audibility proof (108/110).
+- **Timing-only gains never count by themselves.** The 15 ms non-hook nudges (114) may add only on top of a real non-timing gain: pitch, voicing, register or audible velocity.
+- MG-3626 records the edit-family label per gain and enforces this policy.
+- Codex Music A/B: say whether any of the 7 crossings depended on timing-only gains.
