@@ -270,8 +270,8 @@ Table 11 also carries items 55-75 (MS 1382-1402), which are outside the list the
     closed (decision 107).
 - **Receipt 4 (first draft and transition):** partly closed. The draft is on a named research/paper SHA (<sha of this
   commit>), the A-D counts with denominators are in section 1.1, and the owner packet is done (XC-28; rulings §222).
-- **Placeholder register:** closed. At <sha>, manuscript.md and technical-report.md hold no bold bracketed marker and
+- **Placeholder register:** closed. At bcb72a8ab, manuscript.md and technical-report.md hold no bold bracketed marker and
   no "[T6:" or "[post-run" marker. Slots A-K are filled and Slot L is closed without counts (MS 988; X06C:298-299,
   :317). "SLOT" in Table 11 is a location label (MS 1356-1384).
 - **Spec task T016:** a non-writer PASS was given for the inventory at 6d344739d (`rp-192-review.md`:184). The
-  additions at <sha> (sections 1.1 A-D, 1.5 and this section) need one more read by a reader who wrote none of them.
+  additions at bcb72a8ab (sections 1.1 A-D, 1.5 and this section) need one more read by a reader who wrote none of them.

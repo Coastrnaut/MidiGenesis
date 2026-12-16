@@ -42,7 +42,7 @@
 ## Phase 7: Fill (the deliverable moved from R, superseded 12-12, to docs/lab/research-review-audit/rp-192-closeout-draft.md)
 
 - [X] T012 Fill status, attempted and evaluable for every row of R from verified result files and the XC-09 run inventory (blocked: T6; RP-031); rp-192-closeout-draft.md section 1 (non-writer PASS, 6d344739d); completed/valid/failed unknown per EXP 637
-- [X] T013 Fill the A-D class and the R19-09 four-dimension table per entry in R (blocked: T6); <sha>: A-D final (b70 rules 1, 4 and 5; rulings §175); R19-09 table in section 1.5
+- [X] T013 Fill the A-D class and the R19-09 four-dimension table per entry in R (blocked: T6); bcb72a8ab: A-D final (b70 rules 1, 4 and 5; rulings §175); R19-09 table in section 1.5
 - [X] T014 Work the disclosure-presence checklist in R against the filled manuscript and technical report (blocked: T6 fill); closeout draft section 2.2; rp-192-review.md check 5
 - [ ] T015 Close M-28 (receipt 2 reviewer named) and M-29 (matrix generator read) or record them open with reason in R (blocked: M-28 on the receipt 2 review after T6; M-29 on a read of the claim-matrix generator, carried as its own task)
 - [ ] T016 Non-writer reviewer PASS with file:line citations appended to R (blocked: T012-T014)
