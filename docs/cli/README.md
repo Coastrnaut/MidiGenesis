@@ -240,6 +240,29 @@ require_above, bar, lane, plan and prior use inline values only. The server
 does not accept file paths. Run tests/cli/suggest_test.py with the Release
 binary directory as its argument for an isolated fixture check.
 
+#### Batch fixed-timing ceilings (MG-3606)
+
+```text
+midigenesis suggest --batch titles.csv --require-above 0.90 --json --out ceilings.json
+```
+
+The list is a CSV with id, lead and source (or reference) columns, and
+optional midi, credit, version, source_sha256 and midi_sha256 columns. A JSON
+list with a titles array of id, lead, version, credit, source and midi (a path
+or {path, sha256}) also works. Relative paths start at the list's folder.
+--dialect and --weights default to funk. A title with a MIDI must rebuild
+from its source byte for byte. A title without one is rebuilt with its credit.
+
+The report has one row per id, in id order: hashes, lead onsets, known and
+unknown terms, each known term's value and gap to its maximum in weighted
+points, R (the fixed timing sum), P5, P95 and the span, the ceilings at the
+current span, at 119 and at 126, and the smallest span above the goal. The
+numbers come from the same code as suggest's fixed_timing. A row is
+`conditional`, or `unknown` with a reason and no ceiling. One failed title
+does not stop the others. The command writes only --out, and a rerun gives
+the same bytes. There is no stdio tool for it, because that server never
+takes file paths; use chart.suggest per title.
+
 #### Offline experiments with saved Morph50 choices
 
 Build the optional `mg_offline_experiment` target on Windows with Python available. Keep the executables, Python scripts and interpreter path together. Use a private workspace per plan. No DAW or model connection is required.
