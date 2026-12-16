@@ -405,3 +405,8 @@ targets; such steps are registered as score-only kinds (velocity-raise, timing-n
 and stepreg records card_met or card_missed against the parent. The three steps found (068-s002, 193-s002, 063-s005)
 are recorded as card_missed in ledger/card-annotations.tsv; they stay valid private parents but do not answer their
 card.
+
+**Owner decision 123 (relayed by the PM, 2026-12-16 evening): "Velocity counts, timing-only never".** A velocity-only
+gain counts when it carries an MG-3608 audibility receipt; a timing-only gain never counts on its own. MG-3626 enforces
+it. This replaces section 21's rule for velocity and keeps it for timing. Research reports velocity-only gains
+separately in every analysis, so the share of a song's gain that rests on velocity stays visible.
