@@ -162,13 +162,66 @@ def rank(row):
     return min(gains), sum(gains), -row["index"]
 
 
+def patch_profile(path, dialect, lane):
+    if path is None:
+        return None
+    raw = bounded_file(path, 16384)
+    profile = json.loads(raw, object_pairs_hook=unique)
+    require(isinstance(profile, dict) and set(profile) <=
+            {"dialect", "lane", "patch", "blocked_keys", "allowed_keys"}, "invalid patch profile")
+    require(profile.get("dialect") == dialect and profile.get("lane") == lane,
+            "patch profile does not match dialect and edited lane")
+    require(isinstance(profile.get("patch"), str) and profile["patch"].strip(), "missing patch name")
+    for field in ("blocked_keys", "allowed_keys"):
+        keys = profile.get(field, [])
+        require(isinstance(keys, list) and all(type(k) is int and 0 <= k <= 127 for k in keys)
+                and len(set(keys)) == len(keys), "invalid patch key list")
+    require("allowed_keys" not in profile or profile["allowed_keys"], "empty allowed_keys")
+    require(profile.get("blocked_keys") or profile.get("allowed_keys"), "empty patch profile")
+    require(not set(profile.get("blocked_keys", [])).intersection(profile.get("allowed_keys", [])),
+            "conflicting patch keys")
+    return {**profile, "sha256": digest(raw)}
+
+
+def check_patch(row, added, profile):
+    # The caller knows the loaded patch. MIDI alone cannot prove a sample sounded.
+    keys = {n["pitch"] for n in added}
+    blocked = set()
+    if profile:
+        blocked = keys.intersection(profile.get("blocked_keys", []))
+        if "allowed_keys" in profile:
+            blocked.update(keys.difference(profile["allowed_keys"]))
+    row["patch_check"] = dict(status="blocked" if blocked else "unverified",
+                              blocked_keys=sorted(blocked), changed_keys=sorted(keys))
+    if blocked and row["status"] == "eligible":
+        row["status"] = "patch key blocked"
+
+
+def near_ties(rows, ranking, tolerance):
+    if not ranking:
+        return []
+    top = rows[ranking[0]-1]["scores"]
+    ties = []
+    for index in ranking[1:]:
+        other = rows[index-1]["scores"]
+        gaps = {key: other[key] - top[key] for key in ("chart", "midi")}
+        close = [key for key, gap in gaps.items() if abs(gap) <= tolerance]
+        if close:
+            ties.append(dict(index=index, close_on=close, gaps=gaps, both=len(close) == 2))
+    return ties
+
+
 def review(args):
     start = time.monotonic()
     require(math.isfinite(args.seconds) and 0 < args.seconds <= 30, "budget must be in (0,30] seconds")
     require(args.section >= 1 and (args.lead_section is None or args.lead_section >= 1), "invalid section")
-    for path in (args.source, args.edits, args.bin_dir):
+    require(0 <= args.tie_tolerance <= 1, "invalid tie tolerance")
+    for path in (args.source, args.edits, args.bin_dir, args.patch_check):
+        if path is None:
+            continue
         require("holdout" not in str(path.absolute()).lower() and "holdout" not in str(path.resolve()).lower(),
                 "restricted input")
+    profile = patch_profile(args.patch_check, args.dialect, args.lane)
     original = bounded_file(args.source, 262144)
     require(digest(original) == args.sha256.lower(), "stale source SHA-256")
     edits = json.loads(bounded_file(args.edits, 524288), object_pairs_hook=unique,
@@ -178,6 +231,8 @@ def review(args):
                   weights=args.weights, lead=args.lead, lane=args.lane, section=args.section,
                   budget_seconds=args.seconds, requested=len(edits), results=[], ranking=[],
                   timed_out=False, recommendation=None, decision="retain original")
+    report.update(patch_profile=profile, tie_tolerance=args.tie_tolerance,
+                  warning="Patch audibility unverified. Key filters cannot verify the loaded instrument or mix.")
     best = None
     try:
         with tempfile.TemporaryDirectory(prefix="mg-review-") as folder:
@@ -200,6 +255,7 @@ def review(args):
                     scores, metrics, data, proposal = runner.candidate(
                         base, part, edit, args.lead, track, baseline["midi_tracks"])
                     row.update(compare(baseline, reference, scores, metrics))
+                    check_patch(row, proposal["added"], profile)
                     row.update(source_sha256=digest(data), changes=len(proposal["removed"]))
                     if row["status"] == "eligible" and (best is None or rank(row) > best[0]):
                         best = (rank(row), dict(index=index, source=data.decode("utf-8"),
@@ -213,7 +269,9 @@ def review(args):
     require(original == bounded_file(args.source, 262144), "source changed during review")
     report["ranking"] = [r["index"] for r in sorted(
         (r for r in report["results"] if r["status"] == "eligible"), key=rank, reverse=True)]
+    report["near_ties"] = near_ties(report["results"], report["ranking"], args.tie_tolerance)
     if best:
+        best[1]["patch_check"] = report["results"][best[1]["index"]-1]["patch_check"]
         report.update(recommendation=best[1], decision="review best completed candidate")
     report["completed"] = len(report["results"])
     report["elapsed_seconds"] = round(time.monotonic() - start, 4)
@@ -232,6 +290,8 @@ def main():
     parser.add_argument("--lead", required=True, help="fixed pitched lane for both analyses")
     parser.add_argument("--lead-section", type=int, help="section with sounding lead for track lookup")
     parser.add_argument("--edits", required=True, type=Path, help="JSON array of independent explicit edits")
+    parser.add_argument("--patch-check", type=Path, help="local JSON patch profile for the edited lane")
+    parser.add_argument("--tie-tolerance", type=float, default=0.0001, help="absolute score gap on the 0 to 1 scale")
     parser.add_argument("--seconds", type=float, default=30)
     parser.add_argument("--bin-dir", type=Path, default=Path(__file__).resolve().parent)
     args = parser.parse_args()

@@ -34,6 +34,14 @@ def test_decisions():
         check(result(**change)["status"] != "eligible", "false positive")
     a = dict(result(), index=1)
     b = dict(result(chart=.9, midi=.61), index=2)
+    blocked = dict(a)
+    review.check_patch(blocked, [{"pitch": 81}, {"pitch": 81}], {"blocked_keys": [81]})
+    check(blocked["status"] == "patch key blocked" and blocked["patch_check"]["blocked_keys"] == [81],
+          "061 silent patch key")
+    other = dict(b, scores=dict(a["scores"], chart=.6 - 1.15e-8, midi=.65))
+    ties = review.near_ties([a, other], [1, 2], .0001)
+    check(ties[0]["close_on"] == ["chart"] and not ties[0]["both"], "one-axis tie")
+    check(review.near_ties([a, dict(a, index=2)], [1, 2], 0)[0]["both"], "exact tie")
     check(review.rank(a) > review.rank(b), "weaker dimension must matter")
     check(review.rank(a) > review.rank(dict(a, index=3)), "stable tie")
 
@@ -89,6 +97,18 @@ def smoke(folder, seconds):
             winner = mixed["recommendation"]
             check(winner["index"] == mixed["ranking"][0], "wrong recommendation")
             check(hashlib.sha256(winner["source"].encode()).hexdigest() == winner["source_sha256"], "integrity")
+        check(mixed["recommendation"]["patch_check"]["status"] == "unverified", "missing patch warning")
+        profile = Path(temp) / "patch.json"
+        profile.write_text(json.dumps(dict(dialect="funk", lane="BASS", patch="fixture", blocked_keys=[33])))
+        cmd[-1:-1] = ["--patch-check", str(profile)]
+        filtered, _ = run([change])
+        check(filtered["results"][0]["status"] == "patch key blocked" and not filtered["ranking"]
+              and not filtered["recommendation"], "blocked winner")
+        check(filtered["results"][0]["scores"] == mixed["results"][-3]["scores"], "raw scores changed")
+        profile.write_text(json.dumps(dict(dialect="funk", lane="VOX", patch="fixture", blocked_keys=[81])))
+        wrong, _ = run([change], code=2)
+        check("does not match" in wrong["error"], "wrong lane")
+        del cmd[-3:-1]
         partial, elapsed = run((strategies + [same])*min(32, 256//(len(strategies)+1)), limit=seconds)
         check(partial["timed_out"] and partial["pending"] > 0, "timeout")
         if partial["recommendation"]:

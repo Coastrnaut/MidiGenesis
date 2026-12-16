@@ -143,6 +143,18 @@ is overwritten. An expired budget returns only completed results. Allow
 extra time for process shutdown and printing. Exit 3 means no baseline
 within budget. Exit 2 means invalid input or a failed baseline.
 
+Use `--patch-check FILE.json` to exclude changed notes on known silent keys.
+For example, `{"dialect":"funk","lane":"VOX","patch":"my local patch","blocked_keys":[81]}`
+applies only to that lane and dialect. Supply `allowed_keys` for a strict
+list of permitted MIDI keys. Match the file to the loaded patch yourself.
+The check examines changed attacks only. It cannot verify actual audibility.
+Without a profile, recommendations carry an unverified warning.
+
+`near_ties` lists eligible alternatives near the winner on either measure.
+`both` means both gaps are within `--tie-tolerance` (default 0.0001 on a
+0–1 scale). These flags describe numerical proximity only. Scores and ranking
+retain full precision.
+
 ## Inspect a chart
 
 Run `midigenesis_ws studio chart analyze my.mgchart --dialect funk --weights funk --json`.
