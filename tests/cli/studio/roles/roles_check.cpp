@@ -376,7 +376,6 @@ int modeRoleRun(const fs::path& dir) {
                   song.host);
     EXPECT(r.code == 0 && r.result()["content_scope"].asString() == "statistics_only" && r.result()["tools_offered"].asInt() == literalTools - 3,
            "statistics-only offers the tools minus song.notes, song.plan and song.propose " + describe(r));
-    EXPECT(r.result()["tools_withheld"].size() == 3, "the result names the three withheld tools " + describe(r));
     r = runStudio({"studio", "role", "run", "bass_specialist", "--task", "x", "--provider", "mock:" + script.generic_string(), "--project", "p",
                    "--content-scope", "notes"},
                   song.host);

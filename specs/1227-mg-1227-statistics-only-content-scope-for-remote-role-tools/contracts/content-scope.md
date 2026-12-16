@@ -3,15 +3,10 @@
 ## Core (mg_core, Qt-free)
 - `enum class ContentScope { LiteralNotes, StatisticsOnly }`; `contentScopeName()` -> `literal_notes|statistics_only`;
   `contentScopeFromName()` accepts those names and the CLI spellings `literal-notes|statistics-only`.
-- `kStatisticsOnlyTools`: the allowed tools. `isWithheldTool(tool)` is true for every other name, known or not.
-- `kNoteEventTools` = {`song.notes`, `song.plan`, `song.motifs`} and `kFullScoreTools` = {`song.propose`} record why a known
-  tool is withheld. `unclassifiedTools(sets)` names the tools of the role sets that are on none of the three lists, or on
-  more than one; it must be empty.
-- The optional parameters of registry tools that read the song (`song.*`) are not offered under StatisticsOnly; the
-  workspace handler passes an empty input on.
-- Handles: `song.summary` adds `themes: [{name: theme_N, tracks}]` and `harmonies: [{name: harmony_N, bars, sections}]` in plan
-  order. `replace_motif.theme` and `revise_chord.harmony` take these handles only.
-- `song.propose_change` with kind `plan`: refused with one fixed sentence (`orch.songtool.change`).
+- `kNoteEventParams` = {(`song.read`, `include_score`)}: removed from the offered optional parameters under
+  StatisticsOnly, and dropped by the workspace handler if present.
+- `kNoteEventTools` = {`song.notes`, `song.plan`, `song.motifs`}; `kFullScoreTools` = {`song.propose`}; `isWithheldTool(tool)`
+  is true for both lists.
 - `entryUnderScope(entry, scope)` -> the entry as offered: nothing for a withheld tool under StatisticsOnly, otherwise the
   entry without the withheld parameters; LiteralNotes returns the entry unchanged.
 - `songWithoutNotes(project)`: the copy the draft check and the propose tool use (no notes, controller events, motif

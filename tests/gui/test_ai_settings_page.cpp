@@ -3,7 +3,6 @@
 // whom" text generated from the payload policy. Detection uses a scripted runner (labelled mock): no LM Studio, no
 // loopback request, never port 1234. Settings go to a temporary INI file. Offscreen; no window is shown on screen.
 #include "mg_test_main.h"
-#include <QCheckBox>
 #include <QLineEdit>
 #include <QPushButton>
 #include <QSignalSpy>
@@ -65,7 +64,6 @@ private slots:
     void localSaveAndRemove();
     void pinnedModelIsSavedAndCleared();
     void privacyTextFollowsProvider();
-    void statisticsOnlyIsSavedAndExplained();
     void grammarOptionsAreSavedAndFollowTheServer();
     void outcomesArePostedAndKeyNeverShown();
 
@@ -203,37 +201,6 @@ void TestAiSettingsPage::privacyTextFollowsProvider() {
     QVERIFY(t.contains("leaves this computer"));
     QVERIFY(t.contains("Sent: the song title"));
     QVERIFY(t.contains("Not sent: track names"));
-}
-
-// MG-1227: off by default; the box saves at once and the privacy text shows or drops the sentence.
-void TestAiSettingsPage::statisticsOnlyIsSavedAndExplained() {
-    const QString file = dir_->filePath("settings.ini");
-    {
-        QSettings st(file, QSettings::IniFormat);
-        ProviderSettings s;
-        s.provider = ProviderChoice::Claude;
-        s.claudeModel = "claude-test-model";
-        saveProviderSettings(st, s);
-    }
-    {
-        AiSettingsPage page(deps());
-        auto* box = page.findChild<QCheckBox*>("aiStatisticsOnly");
-        QVERIFY(box && !box->isChecked() && !box->accessibleName().isEmpty());
-        QVERIFY(!page.privacyText().contains("statistics only"));
-        QSignalSpy changed(&page, &AiSettingsPage::settingsChanged);
-        box->click();
-        QCOMPARE(changed.count(), 1);
-        QVERIFY(page.privacyText().contains("Role tools share statistics only"));
-        QSettings st(file, QSettings::IniFormat);
-        QVERIFY(loadProviderSettings(st).statisticsOnly);
-    }
-    AiSettingsPage again(deps());  // a new page shows the saved choice
-    auto* box = again.findChild<QCheckBox*>("aiStatisticsOnly");
-    QVERIFY(box->isChecked());
-    box->click();
-    QVERIFY(!again.privacyText().contains("statistics only"));
-    QSettings st(file, QSettings::IniFormat);
-    QVERIFY(!loadProviderSettings(st).statisticsOnly);
 }
 
 // MG-1254: both boxes are off by default and saved at once; a new server address drops what was said about the old one.

@@ -12,7 +12,4 @@ Constitution: no conflict (Qt-free core, offline mocks, default unchanged).
 
 Second review (2026-12-12): FR-012, FR-013 and FR-014 map to T014 and T015; SC-005 to T015; T016 covers the two test lists.
 
-Connect work and third review (2026-12-12): FR-015..FR-017 map to T017 and T018, FR-018 to T019, FR-019 to T018, FR-020 to
-T020, SC-006 to T021; FR-021..FR-023 map to T022 and T023.
-
-Metrics: 23 FR, 6 SC, 23 tasks, coverage 100%, ambiguity 0, duplication 0, critical 0, high 0. Proceed to implement.
+Metrics: 14 FR, 5 SC, 16 tasks, coverage 100%, ambiguity 0, duplication 0, critical 0, high 0. Proceed to implement.

@@ -36,14 +36,7 @@
 - [X] T014 [US1] Draft check and propose tool on the song without its notes; `song.propose`, version reasons and revision tokens withheld; the role's instructions say what is missing (FR-012..FR-014, second review)
 - [X] T015 [US1] AC-5 probes in content_scope_check.cpp: theme, rhythm and transpose guesses, two songs that differ only in their notes, planted reason and hash, with literal-notes controls (written, not run)
 - [X] T016 [US1] Rows for `ai.content_scope`, `ai.call_identity`, `ai.grammar_decoding` and `ai.album_bible_arm` in tests/test-audit.tsv and docs/lab/engineering/gates/core-step-dropped-tests.tsv
-- [x] T022 [US1] Allowed-tool list instead of a withheld list, handles for themes and harmonies, no complete plan as a proposal: src/orchestration/{song_tools,roles/role_tools,roles/role_tool_session}.cpp, src/mcp/tools/role_tools.cpp (FR-021..FR-023)
-- [x] T023 [US1] Checks in content_scope_check.cpp: an unclassified tool is reported and refused in both bindings, a plan is refused, handles work and real names never appear (written and compiled, not run)
-- [x] T013 [US2] Offer the scope in the studio and set the privacy sentence from it, in these steps:
-- [x] T017 [US2] Saved setting (`providers/privacy/contentScope`), consent kept apart per mode, and the sentence in the consent dialog: src/qt/{providersettings,consent,ai_account}.cpp, include/midigenesis/workspace/consent_store.h (FR-015..FR-017)
-- [x] T018 [US2] Check boxes in the AI settings page and the Models panel, the sentence in the Connect Claude dialog, and the refusal of context actions: src/gui/{ai_settings_page,panels,connect_claude_dialog,ai_connection,mainwindow}.cpp (FR-016, FR-019)
-- [x] T019 [US1] Composer session: mode passed to the tool policy, no plan quoted by the independent critic, notice of roles and tools, resume refused under the other mode: src/gui/composer_session.cpp, src/orchestration/independent_critic.cpp (FR-018)
-- [x] T020 [US1] `studio critique s5a --content-scope`; `studio role run` reports `tools_withheld`: src/cli/studio/studio_critique_s5a.cpp, src/mcp/studio/studio_roles.cpp (FR-020)
-- [x] T021 [US2] Tests for T017..T020 (written and compiled, not run): test_provider_settings, test_consent, test_consent_dialog (sentence before consent), test_connect_claude_dialog, test_ai_settings_page, test_composer_role_tools, test_composer_resume_run, test_ai_connection_e2e, critique_s5a_check, roles_check
+- [ ] T013 [US2] Offer the scope in the studio and set the privacy sentence from it. Not met: only `studio role run` (mock and replay providers) uses the scope; no studio setting does, and nothing in the product sets `statisticsOnlyRoleTools`, so the sentence is never shown yet
 - [ ] T010 Build agent-ninja-release; run `ai.content_scope` plus `core.role_tools`, `core.privacy_summary`, `core.role_tool_use`, `core.r6_studio_role_run`, `^(governance|docs)\.` (run deferred to the final test run)
 
 ## Dependencies

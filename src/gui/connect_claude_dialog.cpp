@@ -10,7 +10,6 @@
 #include <QtConcurrent/QtConcurrentRun>
 
 #include "accessible_naming.h"
-#include "midigenesis/ai/privacy_summary.h"
 #include "midigenesis/qt/claude_connect_service.h"
 #include "midigenesis/qt/consent.h"
 #include "midigenesis/qt/credentials.h"
@@ -152,11 +151,6 @@ void ConnectClaudeDialog::setParameterStore(std::shared_ptr<qt::ProviderParamete
     layout()->addWidget(panel_);
     setTabOrder(advanced_, panel_);
     advanced_->setVisible(panel_->hasModel());
-}
-
-void ConnectClaudeDialog::setStatisticsOnly(bool on) {
-    consent_->setText(on ? consentStatement() + QStringLiteral("\n\n") + tr("Statistics only: %1").arg(QString::fromLatin1(mg::ai::kStatisticsOnlyStatement))
-                         : consentStatement());
 }
 
 QString ConnectClaudeDialog::statusText() const { return status_->text(); }

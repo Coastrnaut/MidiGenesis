@@ -156,12 +156,6 @@ AiSettingsPage::AiSettingsPage(AiSettingsDeps deps, QWidget* parent) : QWidget(p
     privacy_->setReadOnly(true);
     privacy_->setAccessibleName(tr("What is sent and to whom"));
     privacy_->setTabChangesFocus(true);
-    statisticsOnly_ = new QCheckBox(tr("Share &statistics only (no notes, plan text or motifs)"), priv);
-    statisticsOnly_->setObjectName(QStringLiteral("aiStatisticsOnly"));
-    statisticsOnly_->setAccessibleName(tr("Share statistics only"));
-    statisticsOnly_->setAccessibleDescription(tr("When on, AI roles get counts, ranges, chords and sections of the song, but none of its notes."));
-    connect(statisticsOnly_, &QCheckBox::toggled, this, [this](bool on) { setStatisticsOnly(on); });
-    pcol->addWidget(statisticsOnly_);
     pcol->addWidget(privacy_);
     column->addWidget(priv, 1);
 
@@ -186,8 +180,6 @@ void AiSettingsPage::loadSettings() {
     model_->setText(settings_.localModel);
     context_->setValue(settings_.local.contextTokens);
     showGrammarOptions();
-    const QSignalBlocker block(statisticsOnly_);
-    statisticsOnly_->setChecked(settings_.statisticsOnly);
 }
 
 void AiSettingsPage::saveSettings() {
@@ -223,20 +215,6 @@ QString AiSettingsPage::setPinnedModel(const QString& id) {
     }
     pin_->setText(settings_.claudePinnedModel);
     keyStatus_->setText(text);
-    post(text, false);
-    return text;
-}
-
-QString AiSettingsPage::setStatisticsOnly(bool on) {
-    settings_.statisticsOnly = on;
-    saveSettings();
-    {
-        const QSignalBlocker block(statisticsOnly_);
-        statisticsOnly_->setChecked(on);
-    }
-    refreshPrivacy();
-    const QString text = on ? tr("Statistics only: the song's notes are not shared with a model. This applies from the next request or session.")
-                            : tr("AI roles may read the song's notes again. This applies from the next request or session.");
     post(text, false);
     return text;
 }

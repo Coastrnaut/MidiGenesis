@@ -101,7 +101,6 @@ mg::ai::PrivacySummaryInput privacyInputFor(const ProviderSettings& s, const mg:
     mg::ai::PrivacySummaryInput in;
     in.policy = policy;
     in.transcriptsStored = transcriptsStored;
-    in.statisticsOnlyRoleTools = s.statisticsOnly;  // MG-1227
     switch (s.provider) {
         case ProviderChoice::Claude: {
             in.provider = mg::ai::ProviderKind::Claude;

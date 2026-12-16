@@ -45,8 +45,6 @@ public:
     bool isConnected() const { return connected_; }
     const mg::ai::ConnectResult& lastResult() const { return last_; }
     static QString consentStatement();
-    // MG-1227: the statistics-only mode is on: its sentence stands with the consent text, before Connect can be pressed.
-    void setStatisticsOnly(bool on);
     // MG-828 (R6-252): the local detection that ran before this step found no usable model. Shows its sentence in the
     // status line and offers "Open AI settings" and "Compose offline" next to the key field (neither contacts anything;
     // the key field and Connect keep working).

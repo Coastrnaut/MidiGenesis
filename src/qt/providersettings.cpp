@@ -38,8 +38,6 @@ constexpr const char* kClaudeKeyFile = "providers/claude/keyFile";
 constexpr const char* kClaudeAccount = "providers/claude/account";
 // MG-486: explicit loopback consent policy ("exempt" | "require"); absent = exempt (MG-171), anything else = require.
 constexpr const char* kLoopbackConsent = "providers/consent/loopback";
-// MG-1227: "statistics_only"; absent or "literal_notes" = off, anything else = on.
-constexpr const char* kContentScope = "providers/privacy/contentScope";
 
 bool inRange(int v, int lo, int hi) { return v >= lo && v <= hi; }
 
@@ -81,7 +79,7 @@ bool secretKeyName(const QString& key) {
     // Known schema keys are never secrets by name (e.g. maxOutputTokens); their values are still checked.
     for (const char* known : {kVersionKey, kKindKey, kClaudeModel, kClaudeEndpoint, kClaudeWorkspace, kLocalModel, kLocalEndpoint,
                               kLimitTokens, kLimitTimeout, kLimitRequests, kClaudeStream, kLocalContext, kLocalTimeout, kLocalTools,
-                              kLocalStructured, kClaudeKeyFile, kClaudeAccount, kLoopbackConsent, kClaudePinned, kContentScope,
+                              kLocalStructured, kClaudeKeyFile, kClaudeAccount, kLoopbackConsent, kClaudePinned,
                               kLocalGrammar, kLocalConstrainPlans})
         if (key == QLatin1String(known)) return false;
     const QString leaf = key.section('/', -1).toLower();
@@ -167,8 +165,6 @@ ProviderSettings loadProviderSettings(QSettings& s) {
     p.keyFilePath = sanitizeKeyFilePath(s.value(kClaudeKeyFile).toString());
     p.selectedAccount = sanitizeAccountSelection(s.value(kClaudeAccount).toString());
     if (s.contains(kLoopbackConsent)) p.loopbackConsent = mg::ai::parseLoopbackConsent(s.value(kLoopbackConsent).toString().toStdString());
-    const QString scope = s.value(kContentScope).toString().trimmed();
-    p.statisticsOnly = !scope.isEmpty() && scope != QLatin1String("literal_notes");  // MG-1227
     return p;
 }
 
@@ -204,8 +200,6 @@ void saveProviderSettings(QSettings& s, const ProviderSettings& p) {
     s.setValue(kClaudeKeyFile, sanitizeKeyFilePath(p.keyFilePath));
     s.setValue(kClaudeAccount, sanitizeAccountSelection(p.selectedAccount));
     s.setValue(kLoopbackConsent, QString::fromStdString(mg::ai::loopbackConsentName(p.loopbackConsent)));
-    if (p.statisticsOnly) s.setValue(kContentScope, "statistics_only");  // MG-1227
-    else s.remove(kContentScope);
     s.sync();
 }
 
@@ -331,8 +325,7 @@ ConsentRequest consentRequestFor(const ProviderSettings& p) {
     const QString base = claude ? claudeBase(p) : p.localEndpoint.trimmed();
     r.providerName = (claude ? QStringLiteral("claude@") : QStringLiteral("openai-compatible@")) + hostAndPort(base);
     r.destination = origin(base);
-    r.statisticsOnly = p.statisticsOnly;  // MG-1227
-    r.dataCategories = p.statisticsOnly ? statisticsOnlyDataCategories() : defaultDataCategories();
+    r.dataCategories = defaultDataCategories();
     r.model = claude ? modelOrEmpty(p.claudeModel) : modelOrEmpty(p.localModel);
     r.maxOutputTokensPerRequest = p.limits.maxOutputTokens;
     r.maxRequestsPerSession = p.limits.maxRequestsPerSession;

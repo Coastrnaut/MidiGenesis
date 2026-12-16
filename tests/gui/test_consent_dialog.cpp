@@ -38,7 +38,6 @@ private slots:
     void denyGrantsNothing();
     void requestConsentRecordsOnlyAffirmativeChoice();
     void accessibleNames();
-    void statisticsOnlySentenceShownBeforeConsent();
 };
 
 void TestConsentDialog::showsEverythingAndDefaultsToDeny() {
@@ -110,18 +109,6 @@ void TestConsentDialog::accessibleNames() {
     auto* summary = d.findChild<QLabel*>("consentSummary");
     QVERIFY(!summary->accessibleDescription().isEmpty());
     QVERIFY(summary->accessibleName().isEmpty() && !summary->text().isEmpty());
-}
-
-// MG-1227: the sentence stands in the dialog before a choice is made, and only in that mode.
-void TestConsentDialog::statisticsOnlySentenceShownBeforeConsent() {
-    ConsentRequest r = sample();
-    r.statisticsOnly = true;
-    r.dataCategories = statisticsOnlyDataCategories();
-    ConsentDialog d(r);
-    QCOMPARE(d.chosenScope(), ConsentScope::None);
-    QVERIFY(d.summaryText().contains("Role tools share statistics only"));
-    QVERIFY(d.summaryText().contains("no notes"));
-    QVERIFY(!ConsentDialog(sample()).summaryText().contains("statistics only", Qt::CaseInsensitive));
 }
 
 MG_QTEST_MAIN(test_consent_dialog, TestConsentDialog)

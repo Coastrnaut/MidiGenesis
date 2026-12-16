@@ -154,10 +154,6 @@ std::vector<CriticFact> criticFactsFromJson(const Json& stageRecord);  // reads 
 std::string criticFactsText(const std::vector<CriticFact>& facts);
 // The S5a user turn: "Plan:\n" + plan + "\nFacts:\n" + facts text (the plan is bounded to kS5aPlanBound by the caller).
 std::string s5aUserText(std::string_view plan, const std::vector<CriticFact>& facts);
-// MG-1227: stands in the plan's place when only statistics are shared (critique s5a --content-scope statistics-only).
-inline constexpr const char* kS5aPlanWithheld =
-    "(not shared: this request gives statistics only. Base every problem on the facts below and describe the change in words; do not guess "
-    "at the plan or its notes.)";
 
 // The S5a facts of one MGL plan file's text compiled with `seed`: compile, measure against `targetSeconds`, facts.
 // Empty when the plan does not compile (nothing measurable).

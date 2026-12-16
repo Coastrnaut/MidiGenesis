@@ -29,8 +29,8 @@ Resolved autonomously with reversible documented defaults (owner standing rule: 
 
 - Q: Which tools are withheld? → A: `song.notes` (the note events), `song.plan` (the plan text holds patched notes and
   theme pitches), `song.motifs` (scale degrees and durations) and `song.propose` (it takes the complete score, which a
-  model without the notes cannot write, and its answer would confirm a guessed score). The tools that may be used are a named list, and every
-  tool outside it is refused, so a tool added later is withheld until someone checks it (third review, 2026-12-12). (First version: `song.notes` only; corrected by the reviews of 2026-12-12.)
+  model without the notes cannot write, and its answer would confirm a guessed score). The lists are two named
+  constants, so later tools can be added. (First version: `song.notes` only; corrected by the reviews of 2026-12-12.)
 - Q: Can a model work out a note by asking an offered tool many times with different guesses? → A: It must not. The
   draft check and the propose tool therefore look at a copy of the song without its notes: two songs that differ only
   in their notes always get the same answer. They say whether the change is accepted, which tracks and bars it
@@ -38,13 +38,8 @@ Resolved autonomously with reversible documented defaults (owner standing rule: 
   change against the whole song before the person sees it (review finding, 2026-12-12).
 - Q: What about texts a person typed, and hashes? → A: A version reason can name a note, and a revision token holds the
   score's content hash, which would confirm a guessed score. `song.history` and `song.read` leave both out in this mode.
-- Q: Can a model still propose a change? → A: In a composer session yes, as an MGL patch through `song.propose_change`. A
-  complete plan is refused there: the model cannot see the current plan, so a new one could replace the person's song
-  without the model knowing what it overwrites. A plan can still be checked.
-- Q: A patch names a theme or a harmony. Does the model get those names? → A: No. A person can type notes into a name.
-  `song.summary` lists neutral handles instead (`theme_1`, `harmony_1`), and a patch uses them. The program puts the
-  real names back before the change is checked and staged. Any other theme or harmony name is refused.
-- Q: And in `studio role run`? → A: No: `song.propose` is withheld, and the role's instructions say so and ask
+- Q: Can a model still propose a change? → A: In a composer session yes, as an MGL patch or plan through
+  `song.propose_change`. In `studio role run` no: `song.propose` is withheld, and the role's instructions say so and ask
   for a description of the change instead. An MGL-patch propose tool for the workspace would be a new tool; not added here.
 - Q: How is a `song.notes` call refused under statistics only? → A: The tool is not offered, so a call to it is a call
   to a tool that was not offered; the strict tool loop already refuses such a call (code `tool.unknown`): no handler of
@@ -52,19 +47,6 @@ Resolved autonomously with reversible documented defaults (owner standing rule: 
 - Q: Where can the person choose the scope? → A: On the role tool policy of a composer session (session binding), on
   the workspace binding used by the studio, and on the studio command `studio role run` with
   `--content-scope literal-notes|statistics-only` (default `literal-notes`). The result reports `content_scope`.
-- Q: Where does a person set it for the whole studio? → A: In the AI settings page or the Models panel, as one
-  saved setting with the other provider settings. It is off unless the person turns it on. A
-  stored value the program does not know counts as "statistics only", the safer reading. (Connect work, 2026-12-12.)
-- Q: What must the person see before the first request? → A: The privacy sentence of the chosen mode, in the consent
-  dialog and in the Connect Claude dialog, where they say yes. Consent for statistics only never allows notes: turning
-  the setting off later asks again. Consent given for notes also covers statistics only. Withdrawing consent ends both.
-- Q: Do the composer session's own prompts respect the mode? → A: Yes. They hold summaries, findings, chords and
-  ranges, not notes; the one place that quoted the plan (the independent critic) no longer does so in this mode.
-- Q: What if a role needs something that is withheld? → A: The session's status line and log name the roles and the
-  tools they work without, and each role's instructions say it too.
-- Q: And routes that work by sending the music itself? → A: The context actions on selected music and the S5a critique
-  of a plan. The context actions are refused in this mode, with the reason and nothing sent. `studio critique s5a` takes
-  `--content-scope` and then sends its facts without the plan text.
 - Q: What does the privacy summary say? → A: With statistics only, one extra statement (id `content_scope`) says that
   role tools share statistics only and that note events are not offered. With the default scope the summary is byte
   for byte what it is today.
@@ -154,12 +136,6 @@ A musician who does not choose a scope gets literal notes, exactly as today.
 
 - **FR-001**: The system MUST offer a content scope with exactly two values, `literal_notes` (default) and
   `statistics_only`, for tool-using role tasks.
-- **FR-021**: With `statistics_only`, only the tools on the named list MUST be offered or run. A tool on neither the
-  allowed nor the withheld list MUST be refused in both bindings, and a check MUST fail when a role lists one.
-- **FR-022**: With `statistics_only`, `song.propose_change` MUST refuse a complete plan with the same words for every plan.
-- **FR-023**: With `statistics_only`, `song.summary` MUST list a handle per theme and per harmony of the plan (with the
-  tracks of a theme and the number of bars and the sections of a harmony), and patches MUST use these handles. No
-  answer may hold the real name.
 - **FR-002**: With `statistics_only`, the tool list of every request of the role task MUST NOT contain
   `song.notes`, `song.plan`, `song.motifs` or `song.propose` (nor `song.read`'s `include_score` parameter), in both the session binding
   and the workspace binding; every other tool of the role's set is offered as before.
@@ -188,24 +164,12 @@ A musician who does not choose a scope gets literal notes, exactly as today.
 - **FR-013**: With `statistics_only`, `song.history` and `song.read` MUST leave out typed reasons and revision tokens.
 - **FR-014**: With `statistics_only`, a role's instructions MUST say that only statistics are shared and, when no propose
   tool is offered, that a change is described in the answer instead of stored.
-- **FR-015**: The studio MUST save the mode with the other provider settings, default literal notes, and MUST read an
-  unknown stored value as statistics only. With the default nothing new is stored.
-- **FR-016**: The consent dialog and the Connect Claude dialog MUST show the statistics-only sentence before the person
-  agrees when the mode is on, and MUST NOT show it when the mode is off.
-- **FR-017**: Consent given in statistics-only mode MUST NOT allow a request in literal-notes mode. Consent for literal
-  notes covers statistics only. Withdrawing consent MUST end both.
-- **FR-018**: A composer session in this mode MUST send no note of the song in any request, its own prompts included, and
-  MUST tell the person which roles work without which tools. A session MUST NOT resume under the other mode.
-- **FR-019**: A route that can only work by sending music MUST refuse in this mode, say why, and send nothing.
-- **FR-020**: `studio critique s5a` MUST accept `--content-scope`; with statistics only its request MUST NOT hold the plan
-  text. A change of the setting applies from the next request or session, never to one already sent.
 - **FR-010**: The scope MUST apply to every provider kind that runs role tools (Claude, an approved compatible server,
   a local server and mocks); "remote" in the title names the main use, not a restriction.
 
 ### Key Entities
 
 - **Content scope**: the per-task choice `literal_notes` | `statistics_only`.
-- **Allowed tools**: the tools checked for this mode; every other tool is refused.
 - **Withheld tools**: `song.notes`, `song.plan`, `song.motifs` (note material) and `song.propose` (needs the full score).
 - **Song without notes**: the copy of the song that the draft check and the propose tool look at in this mode.
 - **Privacy statement `content_scope`**: one sentence in the privacy summary, present only for statistics only.
@@ -222,9 +186,6 @@ A musician who does not choose a scope gets literal notes, exactly as today.
 - **SC-005** (AC-5): For two songs that differ only in their notes, 100% of the answers to the same list of guesses are
   identical (8 theme guesses, 254 transpositions and 8 other drafts), and every recorded request is free of the planted
   note data, the planted reason and the content hash. With literal notes the same guesses do get different answers.
-- **SC-006** (AC-6): The sentence is on screen before the agree button is pressed in both dialogs; the saved setting
-  survives a restart; every request of a statistics-only composer session is free of the planted notes, and the same
-  session with literal notes is not; a context action sends 0 requests in this mode.
 - **SC-004**: All existing role tool goldens and tests pass unchanged with the default scope (AC-4).
 
 ## Assumptions
@@ -245,10 +206,9 @@ A musician who does not choose a scope gets literal notes, exactly as today.
   move a note out of the MIDI range or change a locked note. The answer says so.
 - Remaining limit: the pitch range of a track with one or two notes is those notes' pitches, and for such a very short
   track the fixed metric values can narrow down its rhythm.
-- Remaining limit: names a person typed for the title, tracks and sections are shared as before, whatever they say. Theme
-  and harmony names are not (FR-023).
-- The mode is a provider setting of this computer (and a per-task option on the command line). It is not stored in
-  songs. A composer session's resume record names it, so that a session cannot continue under the other mode.
-- Routes that do not offer the mode because it would change nothing: `critique run` with a role (its request holds only
-  finding metrics, bars and tracks); `song create`, `auto run` and `provider send` (they send the person's own text or
-  use a mock); the AI song flow's plan request (the person's brief; a repair quotes only the model's own plan).
+- Remaining limit: names a person typed (title, tracks, sections) are shared as before, whatever they say.
+- Remaining limit: the scope covers the tools. The prompts that the composer session's own role steps write are not
+  filtered and may quote the plan, so no session route may present this scope as covering a whole session. No product
+  route sets it for a session today; `studio role run` sends only the role's fixed text and the person's task.
+- The scope is chosen per task; it is not stored in songs or workspaces.
+- The Studio GUI control for the scope is out of scope here (the policy field is the seam a GUI can set later).
