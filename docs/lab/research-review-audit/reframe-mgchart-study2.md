@@ -602,3 +602,14 @@ relayed; asked of Music. R1 adds questions on the silent behaviours, keyed to th
 re-keyed under decision 126's version once engineering exports it. R2's checklist arm uses the writing guide; silent
 pitfall counts are a secondary measure; the 382/400 baseline is labelled old-sheet. The industrial example.txt shows a
 BEND after a pattern's last line, the dropped-control trap, by reading (not compiled).
+
+**Relayed by the PM, not yet heard by research directly: owner decision 128** allows hook and lead re-pitching, wide
+register moves, and timing and note-length changes, with timing-only gains counting; audibility receipts stay. If
+confirmed, it replaces decision 123's timing rule and the hook-first rule, and the hook guard becomes a report, not a
+gate. The research consequence: with the hook no longer protected, CHART is the only thing steering the edits, and
+sections 13 and 28 show most CHART gain comes from motif recurrence, octave moves and velocity. A quality signal beyond
+CHART (the blind pairs of RQ6, or another independent check) matters more, not less.
+
+**RP-192 closeout corrections applied (a71d475b2, bcb72a8ab):** final A-D classes for all 42 entries (A 6, B 16, C 3,
+D 17), the R19-09 four-dimension table, M-29 closed; T012-T014 ticked; T015 (M-28) and T016 (a non-writer PASS on the
+corrected text) stay open.
