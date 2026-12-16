@@ -75,6 +75,7 @@
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/midi/song_open.h"
 #include "midigenesis/mgl/chart.h"
+#include "midigenesis/mgl/chart_check.h"
 #include "midigenesis/mgl/chart_writer.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/theory/opened_song.h"
@@ -1833,8 +1834,20 @@ int cmdChartMidiExport(const Args& a) {
     if (options.credit.empty()) return fail(2, "--credit needs nonempty text");
     auto result = chart::compileChart(source.value(), *dialect, options);
     if (!result) return fail(4, result.error().message);
+    // MG-3620: reader diagnostics on standard error as "<severity> <code>: line N: ..."; they never change the MIDI or a
+    // warning's exit code. An MG-3620 error replaces the generic refusal text of its line.
+    const auto diags = chart::readerDiagnostics(result.value().doc);
+    for (const auto& d : diags)
+        if (d.severity != chart::Severity::Error) std::cerr << chart::diagnosticLine(d) << "\n";
     for (const auto& problem : result.value().doc.problems) {
-        if (problem.severity == chart::Severity::Error) return fail(4, problem.text());
+        if (problem.severity == chart::Severity::Error) {
+            for (const auto& d : diags)
+                if (d.severity == chart::Severity::Error && !problem.songLevel && d.span.line == problem.span.line) {
+                    std::cerr << chart::diagnosticLine(d) << "\n";
+                    return 4;
+                }
+            return fail(4, problem.text());
+        }
         std::cerr << problem.text() << "\n";
     }
     if (result.value().smf.empty()) return fail(5, "chart contains no sounding notes");

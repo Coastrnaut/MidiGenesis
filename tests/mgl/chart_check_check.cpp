@@ -423,7 +423,8 @@ int caseCore(const fs::path& fix) {
         const ChartCheck c = checkChart("SONG \"T\"\nPAT k KIT\n" + dialectInfo(Dialect::Industrial).drums.front().first +
                                             " O... .... .... ....\nSECTION A bars=1\n1 k\nEND OF SONG\n",
                                         Dialect::Industrial);
-        CK(!c.accepted && c.findings[0].code == "chart.syntax.grid_char");
+        // MG-3620: the same refusal, now coded chart.dialect.funk_only with the portable form in the message
+        CK(!c.accepted && c.findings[0].code == "chart.dialect.funk_only" && c.findings[0].severity == Severity::Error);
     }
 
     // Lane manifest hook (FR-004)

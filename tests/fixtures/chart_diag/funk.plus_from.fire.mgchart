@@ -1,0 +1,11 @@
+SONG "t"
+TEMPO 100
+METRE 4/4
+SWING 50
+KEY C D E F G A B
+PAT a TPT
+M C5 16
+SECTION "A" bars=1
+1 a
+1 VOX from TPT vel=+16
+END OF SONG

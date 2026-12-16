@@ -247,6 +247,7 @@ ChartCheck checkChart(std::string_view text, Dialect dialect, const CheckOptions
         if (built.ok()) song = std::move(built).take();
         else out.findings.push_back(finding(doc, 0, Phase::Expand, built.error().code, Severity::Error, built.error().message));
     }
+    mergeReaderDiagnostics(readerDiagnostics(doc), out.findings);  // MG-3620: empty after a fatal reading
     if (song && (options.lanes || options.layout)) laneChecks(doc, *song, options, out);
     out.version = doc.version;
     if (song && doc.version == 2) chordFit(doc, *song, out);

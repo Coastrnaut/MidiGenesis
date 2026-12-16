@@ -1,0 +1,28 @@
+# MG-3620 reader diagnostics: fire and no-fire fixtures (synthetic, written for MG-3620).
+# fixture	dialect	MG-3620 findings (code@line:severity, comma-separated; - for none)
+funk.control_outside.fire.mgchart	funk	chart.control.outside@8:warning
+funk.control_outside.clean.mgchart	funk	-
+funk.control_step.fire.mgchart	funk	chart.control.outside@7:warning
+industrial.control_outside.fire.mgchart	industrial	chart.control.outside@8:warning
+funk.ramp_past_end.fire.mgchart	funk	chart.control.ramp_past_end@7:warning
+funk.ramp_past_end.clean.mgchart	funk	-
+funk.not_carried.fire.mgchart	funk	chart.velocity.not_carried@8:warning
+funk.not_carried.clean.mgchart	funk	-
+funk.not_carried_margin.clean.mgchart	funk	-
+funk.rest_only.fire.mgchart	funk	chart.velocity.rest_only@7:warning
+funk.rest_only.clean.mgchart	funk	-
+funk.short_g.fire.mgchart	funk	chart.mark.short_ignored@7:warning
+funk.short_g.clean.mgchart	funk	-
+funk.short_s.fire.mgchart	funk	chart.mark.short_ignored@7:warning
+funk.short_m.clean.mgchart	funk	-
+funk.plus_pat.fire.mgchart	funk	chart.number.plus_sign@6:warning
+funk.plus_use.fire.mgchart	funk	chart.number.plus_sign@9:warning
+funk.plus.clean.mgchart	funk	-
+funk.plus_from.fire.mgchart	funk	chart.number.plus_sign@10:error
+industrial.funk_only_drum.fire.mgchart	industrial	chart.dialect.funk_only@7:error
+industrial.funk_only_drum.clean.mgchart	industrial	-
+industrial.funk_only_n.fire.mgchart	industrial	chart.dialect.funk_only@7:error
+industrial.funk_only_n.clean.mgchart	industrial	-
+industrial.funk_only_mark.fire.mgchart	industrial	chart.dialect.funk_only@7:error
+industrial.funk_only_mark.clean.mgchart	industrial	-
+funk.funk_forms.clean.mgchart	funk	-
