@@ -115,6 +115,7 @@ class Review:
         require(raw[:4] == b"MThd" and len(raw) >= 14, "missing MIDI header")
         tracks = int.from_bytes(raw[10:12], "big")
         require(tracks > 1 and int.from_bytes(raw[12:14], "big") == 480, "invalid MIDI layout")
+        self.last_export = raw
         self.tracks = ev.midi_events(raw)
         c, m = chart["composite"], midi["composite"]
         require(c["weights"] == m["profile"] == self.weights, "weight profile changed")
@@ -256,6 +257,9 @@ def evaluate(runner, base, part, edit, lead, track, baseline, reference, profile
     require(scores["midi_tracks"] == baseline["midi_tracks"], "exported track count changed")
     ev.protected(runner.original_tracks, runner.tracks, changes)
     row = compare(baseline, reference, scores, metrics)
+    row["range_policy"] = ev.lane_remarks(runner.plan.get("lane_ranges"), runner.original_tracks,runner.tracks)
+    if row["range_policy"]["introduced"] and row["status"]=="eligible":
+        row["status"]="new lane range remark"
     row["windows"] = ev.contexts(runner.plan,runner.scopes,runner.tracks)
     ev.explain(row,baseline,changes,runner.plan.get("goal",.9))
     combined = []
@@ -343,6 +347,8 @@ def run_rows(runner, report, edits, args, base, part, track, baseline, reference
             row.update(status="failed", outcome="failed", reason=str(error))
         except ValueError as error:
             row.update(status="refused", outcome="refused", reason=str(error))
+        if getattr(args,"capture",None) and "scores" in row:
+            args.capture(row,data,runner.last_export)
         row["finished_seconds"] = round(time.monotonic()-runner.started,6)
         report["results"].append(row)
 
@@ -392,7 +398,12 @@ def compare(baseline, reference, scores, metrics):
         reason = "both scores must improve"
     else:
         reason = "eligible"
-    return dict(scores=scores, delta=delta, metric_delta=changes, status=reason, comparable=comparable)
+    coverage_changes = {side:dict(lost=sorted(reference[side].keys()-metrics[side].keys()),
+                                  gained=sorted(metrics[side].keys()-reference[side].keys()),
+                                  before=baseline[side+"_coverage"],after=scores[side+"_coverage"])
+                        for side in ("chart","midi")}
+    return dict(scores=scores, delta=delta, metric_delta=changes, status=reason, comparable=comparable,
+                coverage_changes=coverage_changes)
 
 
 def rank(row):
@@ -515,6 +526,7 @@ def review(args):
         require(args.lane not in profiles, "duplicate patch profile")
         profiles[args.lane] = patch_profile(args.patch_check,args.dialect,args.lane)
     profile = profiles.get(args.lane)
+    args.source = args.source.resolve()
     original = bounded_file(args.source, 262144)
     require(digest(original) == args.sha256.lower(), "stale source SHA-256")
     edit_bytes = bounded_file(args.edits, getattr(args, "edit_limit", 524288))
@@ -569,8 +581,11 @@ def review(args):
             report.update(lead_track=track, locked_count=len(part["request"]["locked_notes"]),
                           scope_sha256=part["request"]["scope_sha256"])
             baseline, reference = runner.score(base, args.lead, track)
+            if getattr(args,"reference_midi",None):
+                require(baseline["midi_sha256"]==args.midi_sha256.lower(),"original export mismatch")
             report["baseline"] = baseline
             runner.original_tracks = runner.tracks
+            report["range_policy"] = ev.lane_remarks(plan.get("lane_ranges"), runner.tracks,runner.tracks)
             report["windows"] = ev.contexts(plan, runner.scopes, runner.tracks)
             report["velocity_ceiling"] = ev.velocity_bounds(runner.tracks, part,
                 getattr(args, "velocity_selection",range(1,len(part["request"]["notes"])+1)),baseline,plan.get("goal",.9))

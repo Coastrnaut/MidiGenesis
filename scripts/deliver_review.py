@@ -1,0 +1,192 @@
+"""Single local handoff of verified, explicitly supplied MG Chart edits. No installation."""
+import argparse
+import json
+from pathlib import Path
+import sys
+import tempfile
+import time
+from types import SimpleNamespace
+
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+import catalog_review as catalog
+import chart_review as cr
+import review_evidence as ev
+from review_evidence import require
+
+
+def load(path, limit=524288):
+    return json.loads(cr.bounded_file(ev.safe(path),limit),object_pairs_hook=cr.unique)
+
+
+def credit(raw):
+    require(raw[:4]==b"MThd" and raw[14:18]==b"MTrk","invalid MIDI reference")
+    texts=[text for tick,status,kind,text in ev.midi_events(raw)["conductor"]["other"]
+           if tick==0 and status==255 and kind==1]
+    # chart_smf.cpp writes the credit before other text such as mg:key.
+    # The full baseline export must still match byte-for-byte.
+    require(texts and texts[0],"missing original tick-zero MIDI credit")
+    return texts[0].decode("utf8")
+
+
+def write(path, content):
+    with path.open("xb") as f:
+        f.write(content)
+    require(ev.file_hash(path)==cr.digest(content),"output digest changed")
+    return cr.digest(content)
+
+
+def emit(path, obj):
+    return write(path,json.dumps(obj,ensure_ascii=False,allow_nan=False,sort_keys=True,indent=2).encode("utf8"))
+
+
+def match(catalogue, row):
+    # Observation overlap is not evidence that a generator produced the supplied edit.
+    ids={}
+    for scope in row.get("evidence",[]):
+        for e in scope["events"]:
+            if e["index"] is None:
+                continue
+            ids[e["id"]]={k for k in ("start","duration","pitch","velocity") if e["before"][k]!=e["after"][k]}
+    return sorted({item["evidence"] for item in catalogue["entries"] if item["manual_review"]
+                   and any(ids.get(i,set()).intersection(keys) for i,keys in item["available"].items())})
+
+
+def execute(args):
+    started=time.monotonic()
+    require(0<args.seconds<=30, "seconds must be positive and at most 30")
+    require(args.require_above is None or 0<=args.require_above<=1,"threshold must use 0..1")
+    dest=ev.safe(args.deliver).absolute()
+    require(not dest.exists() and not dest.is_symlink() and dest.parent.is_dir(),
+            "choose a new directory in an existing private folder")
+    original=cr.bounded_file(ev.safe(args.source),262144)
+    reference=cr.bounded_file(ev.safe(args.reference_midi),32*1024*1024)
+    require(cr.digest(original)==args.sha256.lower() and cr.digest(reference)==args.midi_sha256.lower(),
+            "reference chart or MIDI hash mismatch")
+    text=credit(reference)
+    edits=load(args.edits)
+    require(isinstance(edits,list) and 1<=len(edits)<=256,"expected 1..256 hand-authored bundles")
+    plan=load(args.plan,262144) if args.plan else {}
+    roles=load(args.roles) if args.roles else {}
+    require(isinstance(roles,dict),"expected lane-to-role map")
+    pairs={(args.lane,args.section),(args.lead,args.lead_section or args.section)}
+    for edit in edits:
+        require(isinstance(edit,dict),"invalid request")
+        if set(edit)=={"alternative"}:
+            edit={"bundle":edit["alternative"]["changes"]}
+        if set(edit)=={"bundle"}:
+            pairs.update((lane,section) for lane,section,_ in cr.groups(edit,args.section,args.lane))
+        else:
+            require(set(edit)=={"morph"} and set(edit["morph"])=={"changes"},"only explicit existing-note changes")
+    for field in ("windows","locks","stops"):
+        pairs.update((e["lane"],e["section"]) for e in plan.get(field,[]))
+    scopes=[dict(lane=lane,section=section,role=roles.get(lane)) for lane,section in sorted(pairs)]
+    guards={k:plan[k] for k in ("all_lanes","stops","locks","lane_ranges") if k in plan}
+    observations=catalog.inspect(original.decode("utf8"),args.sha256.lower(),args.dialect,args.lead,
+                                scopes,guards,ev.safe(args.bin_dir).resolve(),started+args.seconds)
+    left=args.seconds-(time.monotonic()-started)
+    require(left>0,"catalogue inspection consumed the budget")
+    with tempfile.TemporaryDirectory(dir=dest.parent,prefix=".review-") as stage:
+        root=Path(stage)
+        def capture(row,data,midi):
+            if row["status"]!="eligible":
+                return
+            if args.require_above is not None and row["scores"]["chart"]<=args.require_above:
+                return
+            index=row["index"]
+            folder=root/f"take-{index:03d}"
+            folder.mkdir()
+            require(cr.digest(data)==row["source_sha256"] and cr.digest(midi)==row["scores"]["midi_sha256"],
+                    "candidate bytes differ from scored hashes")
+            write(folder/"take.mgchart",data)
+            write(folder/"take.mid",midi)
+
+        options=SimpleNamespace(**vars(args),credit=text,resume=None,replay=None,history=None,scope_only=False,
+                                tie_tolerance=.0001,capture=capture)
+        options.seconds=left
+        report=cr.review(options)
+        require(report.get("baseline",{}).get("midi_sha256")==args.midi_sha256.lower(),"original export mismatch")
+        require(report["primary_complete"],"primary comparisons incomplete; no handoff published")
+        for filename,sha in ((args.source,args.sha256),(args.reference_midi,args.midi_sha256)):
+            require(ev.file_hash(filename)==sha.lower(),"original changed")
+        require(edits==load(args.edits) and (not args.plan or plan==load(args.plan,262144)),
+                "review inputs changed")
+        matched=set()
+        for row in report["results"]:
+            row["overlapping_observations"]=match(observations,row)
+            matched.update(row["overlapping_observations"])
+            row["dual_gain"]=all(row.get("delta",{}).get(k,0)>1e-9 for k in ("chart","midi"))
+            if "scores" in row:
+                row["above_goal"]=row["scores"]["chart"]>plan.get("goal",.9)
+                row["clears_required_threshold"]=args.require_above is None or row["scores"]["chart"]>args.require_above
+        observations["unmatched_observations"]=sorted(set(observations["observed_groups"])-matched)
+        chosen=[i for i in report["ranking"] if report["results"][i-1]["clears_required_threshold"]]
+        handoff=[]
+        for k,i in enumerate(chosen):
+            row=report["results"][i-1]
+            folder=root/f"take-{i:03d}"
+            require(ev.file_hash(folder/"take.mgchart")==row["source_sha256"] and
+                    ev.file_hash(folder/"take.mid")==row["scores"]["midi_sha256"],"stored pair mismatch")
+            label="recommended" if k==0 else f"alternative-{i:03d}"
+            folder.rename(root/label)
+            handoff.append(dict(index=i,chart=label+"/take.mgchart",midi=label+"/take.mid",
+                                source_sha256=row["source_sha256"],midi_sha256=row["scores"]["midi_sha256"],
+                                cues=[dict(section=c["section"],lane=c["lane"],start_seconds=p["attack_seconds"],
+                                           end_seconds=p["isolated_until_seconds"]) for c in row["evidence"]
+                                      for p in c["patch_evidence"]]))
+        if not chosen:
+            keep=root/"original"
+            keep.mkdir()
+            write(keep/"original.mgchart",original)
+            write(keep/"original.mid",reference)
+        for filename,sha in ((args.source,args.sha256),(args.reference_midi,args.midi_sha256)):
+            require(ev.file_hash(filename)==sha.lower(),"original changed before publication")
+        report.pop("recommendation",None)
+        if report["ranking"]:
+            top=report["results"][report["ranking"][0]-1]
+            report["best_verified_gain"]=dict(index=top["index"],delta=top["delta"],
+                chart=top["scores"]["chart"],midi=top["scores"]["midi"],
+                deliverable=top["clears_required_threshold"])
+        else:
+            report["best_verified_gain"]=None
+        report["decision"]="review" if chosen else "retain original"
+        report["selection_reason"]=("both scores improved and selection constraints passed" if chosen else
+            "no eligible candidate cleared the strict chart threshold" if report["ranking"] else
+            "no completed proposal passed all guards and improved both scores")
+        report["brief"]="Review only. No installation. Selection requires both gains and any requested strict chart threshold."
+        report.update(handoff=handoff,handoff_ranking=chosen,selected=chosen[0] if chosen else None,
+                      require_above=args.require_above, catalogue_sha256=emit(root/"catalogue.json",observations),
+                      runner_sha256=ev.file_hash(Path(__file__)),catalog_reader_sha256=ev.file_hash(Path(catalog.__file__)),
+                      elapsed_with_inspection=time.monotonic()-started)
+        sha=emit(root/"manifest.json",report)
+        # Publish only when all files and checks have completed. Never replace a prior path.
+        require(not dest.exists() and not dest.is_symlink(),"output already exists")
+        root.rename(dest)
+    return dict(path=str(dest),manifest_sha256=sha,decision=report["decision"],selected=report["selected"],
+                ordered_qualifiers=chosen,primary_complete=True,attribution_complete=report["attribution_complete"],
+                registered=observations["registered"],elapsed_seconds=time.monotonic()-started)
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("source",type=Path)
+    for arg in ("reference-midi","edits","deliver"):
+        p.add_argument("--"+arg,type=Path,required=True)
+    for arg in ("sha256","midi-sha256","lane","lead","weights","dialect"):
+        p.add_argument("--"+arg,required=True)
+    p.add_argument("--section",required=True,type=int)
+    p.add_argument("--lead-section",type=int)
+    p.add_argument("--seconds",type=float,default=30)
+    p.add_argument("--require-above",type=float)
+    for arg in ("roles","plan","patch-check"):
+        p.add_argument("--"+arg,type=Path)
+    p.add_argument("--bin-dir",type=Path,default=Path(__file__).resolve().parent)
+    try:
+        print(json.dumps(execute(p.parse_args())))
+    except (ValueError,RuntimeError,TypeError,IndexError,KeyError,AttributeError,OSError,cr.BudgetExpired) as e:
+        print(json.dumps({"error":str(e) or "budget expired"}),file=sys.stderr)
+        return 2
+    return 0
+
+
+if __name__=="__main__":
+    sys.exit(main())

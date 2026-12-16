@@ -52,6 +52,13 @@ def diagnostic_checks():
     assert ev._difference(a,{"id":(0,3,5,2)},True) is not None
     assert ev._difference(a,{"id":(1,0,0,0)},True) is None
     assert ev._difference(a,{"id":(0,0,0,3)},True) is None
+    track="17 Trumpet"
+    before={"conductor":{"other":[]} ,track:{"notes":[(0,10,87,100,0)]}}
+    after={"conductor":{"other":[]} ,track:{"notes":[(n*960,10,87,100,0) for n in range(39,48)]}}
+    policy=ev.lane_remarks({track:[50,86]},before,after)
+    assert policy["introduced"]==9 and policy["tracks"][0]["first_seconds"]==39
+    assert policy["tracks"][0]["resolved"]==1 and policy["tracks"][0]["highest"]==87
+    assert not ev.lane_remarks({track:[50,86]},after,after)["introduced"]
     print("range bound, sub-grid rest loss and contrast checks OK")
 
 
@@ -118,6 +125,10 @@ def check():
     unknown=run(one,test)["results"][0]
     assert unknown["patch_check"]["status"]=="unverified" and unknown["status"]=="eligible"
     valid=run(one,{},"--history",tmp/"history")
+    blocked=run(one,{"lane_ranges":{preview["scopes"][0]["track"]:[34,127]}})
+    assert blocked["results"][0]["status"]=="new lane range remark" and not blocked["recommendation"]
+    assert blocked["results"][0]["scores"]==valid["results"][0]["scores"]
+    assert blocked["results"][0]["patch_check"]["status"]=="unverified"
     restored=run(one,{},"--resume",valid["history_record"])
     assert restored["recommendation"]==valid["recommendation"]
     assert valid["counts"]["distinct_eligible_midi"]==1 and valid["leader_changes"][0]["seconds"]>0

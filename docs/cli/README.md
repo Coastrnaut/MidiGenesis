@@ -392,6 +392,76 @@ Flags include full-scale peaks, increased mono loss, transient changes
 and a drop greater than 6 dB in the matched focused interval. No samples
 are written or rendered.
 
+#### Inspect strategies and deliver verified pairs
+
+Run `python -I catalog_review.py original.mgchart --sha256 HASH --dialect funk --lead SOLO --scopes scopes.json`.
+Use a scopes file such as
+
+```json
+{"scopes":[{"lane":"SOLO","section":7,"role":"winds"},{"lane":"SAX","section":7,"role":"winds"},{"lane":"SOLO","section":9,"role":"winds"}],"plan":{"all_lanes":["start","velocity"]}}
+```
+
+The local `morph_stdio.py` adapter offers the same read-only inspection as
+`morph.opportunities`. Supply inline source, hash, dialect, lead, scopes and
+optional protections. The report links every live catalogue ID to observed
+events or a reason it does not apply. Look up `evidence` in
+`observed_groups` and the event IDs in `events`. Roles are optional.
+If omitted, the report does not verify role compatibility. Each observation
+is a diagnostic shared by related strategies. No generator runs in this
+inspection. New strategy families without a diagnostic report the gap.
+Select at most 12 scopes of up to 512 interior attacks each.
+
+Run the following once to inspect the catalogue, evaluate supplied edits,
+and save a new private folder. The existing parent directory must be writable.
+Use an original MIDI exported from the same chart, including its credit.
+
+```powershell
+$sha = (Get-FileHash original.mgchart -Algorithm SHA256).Hash
+$mid = (Get-FileHash original.mid -Algorithm SHA256).Hash
+python -I deliver_review.py original.mgchart --sha256 $sha --reference-midi original.mid --midi-sha256 $mid --edits edits.json --dialect funk --weights funk --lane SOLO --lead SOLO --section 7 --deliver private/review-01
+```
+
+This path accepts explicit note changes, bundles or bound alternatives only.
+Pass optional `--plan`, `--patch-check` and `--roles` (a JSON map of lane
+codes to roles). Use `--require-above 0.90` for a strict unrounded chart
+threshold. The default requires both scores to rise and all guards to pass.
+Use `lane_ranges` in the plan to specify inclusive written MIDI ranges by
+exact track name. A new out-of-range attack at a new tick or pitch disqualifies
+the take even if its patch is audible. Existing advisories remain visible.
+`coverage_changes` names lost and gained measurements.
+
+Review `manifest.json`, `catalogue.json`, and the paired `take.mgchart`
+and `take.mid` in `recommended` and `alternative-NNN`. If no take qualifies,
+`original` holds the verified input pair. `ranking` records the comparison
+ranking and `handoff_ranking` applies the requested threshold. No prior
+output is replaced. Incomplete primary comparisons prevent publication.
+An unfinished omission analysis is reported separately. Installation,
+playback and listening approval remain separate steps.
+
+### One local MCP configuration
+
+Start one stdio server with `python -I -B <preview>/morph_stdio.py`.
+To enable private output append `--handoff-root <existing-private-directory>`.
+The operator sets this directory. Tool requests cannot supply paths.
+
+| Call | Use |
+| --- | --- |
+| `engines.search` | Page with offset and limit. Filter by query (including ID), category, role and accepts_shape_notes. |
+| `generator.describe` | Supply strategy ID in strategy. Metadata only, without musical probes. |
+| `chart.check`, `chart.extract`, `chart.analyze` | Validate, inspect editable events and measure a pinned lead. |
+| `morph.opportunities` | Send source, sha256, dialect, lead and scopes. Each scope names lane and section. Optional bars are inclusive local one-based bounds. Use event_ids from passage_ids to narrow further. Filter with filters.ids or filters.effects. Category guidance is observational. |
+| `morph` | Compare the two existing dynamics profiles. Registry discovery alone does not enable a transformation. |
+| `chart.review` | Compare explicit edits against the reference without retaining files. |
+| `chart.deliver` | Repeat the same verification and save results in a fresh subdirectory. No installation. |
+
+For both comparison calls supply the exact source string, sha256, dialect, weights,
+lane, section, lead, original credited MIDI as reference_base64, midi_sha256
+and the existing edits array. Optional lead_section pins a different sounding
+section. Use inline patches and a plan without file references. Scores are
+fractions. A require_above of 0.90 requires a chart score strictly above 90
+points. Inspect best_verified_gain separately from summary.selected. A gain
+can miss the threshold. Keep the original when selected is null.
+
 ## Inspect a chart
 
 Run `midigenesis_ws studio chart analyze my.mgchart --dialect funk --weights funk --json`.

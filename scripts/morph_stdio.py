@@ -1,11 +1,19 @@
 """Optional local stdio adapter for a single inline performance review. No client paths."""
 from pathlib import Path
 import json
+import argparse
+import base64
+import functools
+import subprocess
+import uuid
+from types import SimpleNamespace
 import sys
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import deliver_review
 from morph import morph, STRATEGIES
+from catalog_review import inspect
 
 BIN_DIR = Path(__file__).resolve().parent
 from chart_review import BudgetExpired, unique
@@ -27,6 +35,23 @@ NEEDED = ["source","sha256","dialect","weights","lane","lead","section"]
 TOOL = dict(name="morph",description="Compare up to 50 velocity settings on a supplied MG Chart section. Returns the strongest eligible review or abstains.",
             inputSchema=dict(type="object",properties=PARAMS,required=NEEDED,additionalProperties=False),
             annotations=dict(readOnlyHint=True,openWorldHint=False))
+
+
+CATALOG_FIELDS = {k:PARAMS[k] for k in ("source","sha256","dialect","lead")}
+CATALOG_FIELDS.update(scopes={"type":"array","minItems":1,"maxItems":12,"items":{"type":"object"}},
+                      plan={"type":"object"},filters={"type":"object"})
+CATALOG_TOOL = dict(name="morph.opportunities",
+                    description="Read-only analysis of supplied scopes. Reports all registry entries grouped by measured effect.",
+                    inputSchema=dict(type="object",properties=CATALOG_FIELDS,
+                                     required=["source","sha256","dialect","lead","scopes"],additionalProperties=False),
+                    annotations=dict(readOnlyHint=True,openWorldHint=False))
+
+
+def opportunities(args):
+    if not isinstance(args,dict) or set(args)-CATALOG_FIELDS.keys():
+        raise ValueError("Expected inline source, SHA, dialect, lead and scopes only")
+    return inspect(args["source"],args["sha256"],args["dialect"],args["lead"],
+                   args["scopes"],args.get("plan",{}),BIN_DIR,filters=args.get("filters"))
 
 
 def invoke(payload):
@@ -52,6 +77,97 @@ def invoke(payload):
         return morph(src, bin_dir=BIN_DIR, **args)
 
 
+
+NATIVE = ("engines.search","generator.describe","chart.check","chart.extract","chart.analyze")
+HANDOFF_ROOT=None
+
+
+def native(method, **params):
+    params["_meta"]={"io.modelcontextprotocol/protocolVersion":"2026-07-28",
+                     "io.modelcontextprotocol/clientCapabilities":{}}
+    line=json.dumps(dict(jsonrpc="2.0",id=1,method=method,params=params))+"\n"
+    result=subprocess.run([BIN_DIR/"midigenesis_mcp.exe"],input=line.encode(),capture_output=True,timeout=20)
+    reply=json.loads(result.stdout)
+    if "error" in reply:
+        raise ValueError(reply["error"].get("message","native tool error"))
+    return reply["result"]
+
+
+@functools.lru_cache(maxsize=1)
+def public_tools():
+    native_tools={s["name"]:s for s in native("tools/list")["tools"] if s["name"] in NATIVE}
+    if set(native_tools)!=set(NATIVE):
+        raise ValueError("native tool discovery incomplete")
+    native_tools["generator.describe"]["inputSchema"]={"type":"object","required":["strategy"],
+        "additionalProperties":False,"properties":{"strategy":{"type":"string","maxLength":128}}}
+    native_tools["generator.describe"]["description"]="Registry metadata only. No seed or musical probes."
+    tools=[TOOL,CATALOG_TOOL]
+    for name in NATIVE:
+        item=native_tools[name]
+        tools.append({k:item[k] for k in ("name","description","inputSchema")})
+    properties={k:PARAMS[k] for k in (*NEEDED,"lead_section","seconds")}
+    properties.update(reference_base64={"type":"string","description":"Base64 original credited MIDI"},
+                      midi_sha256={"type":"string","maxLength":64},edits={"type":"array","items":{"type":"object"},
+                      "minItems":1,"maxItems":256},plan={"type":"object","description":"Inline protections only. No paths."},
+                      roles={"type":"object"},patches={"type":"object","description":"Inline profiles by lane"},
+                      require_above={"type":"number","minimum":0,"maximum":1})
+    for name in (["chart.review","chart.deliver"] if HANDOFF_ROOT else ["chart.review"]):
+        write=name=="chart.deliver"
+        tools.append(dict(name=name,description=("Save a new verified pair handoff under the configured root."
+                    if write else "Compare supplied linked edits with protected original and fixed lead. No files retained."),
+                    annotations=dict(readOnlyHint=not write,destructiveHint=False,openWorldHint=False),
+                    inputSchema=dict(type="object",properties=properties,additionalProperties=False,
+                                     required=NEEDED+["reference_base64","midi_sha256","edits"])))
+    return tools
+
+
+def compare_inline(args, write):
+    schema=next(t for t in public_tools() if t["name"]=="chart.review")["inputSchema"]
+    if not isinstance(args,dict) or set(args)-schema["properties"].keys() or set(schema["required"])-args.keys():
+        raise ValueError("Supply the listed inline fields only")
+    if write and HANDOFF_ROOT is None:
+        raise ValueError("No private delivery root configured")
+    entries=args["edits"]
+    if not isinstance(entries,list) or not 1<=len(entries)<=256 or any(not isinstance(x,dict) or
+            set(x) not in ({"bundle"},{"morph"}) for x in entries):
+        raise ValueError("Only explicit inline bundles and changes are accepted")
+    for key in ("weights","dialect","lane","lead"):
+        if not isinstance(args[key],str) or not args[key].replace("_","").isalnum() or len(args[key])>64:
+            raise ValueError("Invalid selector")
+    for key in ("section","lead_section"):
+        if key in args and (type(args[key]) is not int or args[key]<1):
+            raise ValueError("Invalid section")
+    plan=dict(args.get("plan",{}))
+    if "audio" in plan or "profiles" in plan:
+        raise ValueError("No client paths. Use inline patches.")
+    with tempfile.TemporaryDirectory(prefix="private-review-") as tmp:
+        d=Path(tmp)
+        inp=d/"original.mgchart"
+        mid=d/"original.mid"
+        inp.write_bytes(args["source"].encode())
+        mid.write_bytes(base64.b64decode(args["reference_base64"],validate=True))
+        def put(name,data):
+            f=d/name
+            f.write_text(json.dumps(data,allow_nan=False),encoding="utf-8")
+            return f
+        if args.get("patches"):
+            plan["profiles"]={code:str(put(f"patch-{i}.json",profile))
+                              for i,(code,profile) in enumerate(args["patches"].items())}
+        dest=HANDOFF_ROOT/("review-"+uuid.uuid4().hex) if write else d/"compare"
+        options=SimpleNamespace(source=inp,reference_midi=mid,edits=put("edits.json",entries),deliver=dest,
+            bin_dir=BIN_DIR,sha256=args["sha256"],midi_sha256=args["midi_sha256"],weights=args["weights"],
+            dialect=args["dialect"],lead=args["lead"],lead_section=args.get("lead_section"),section=args["section"],
+            lane=args["lane"],seconds=args.get("seconds",30),plan=put("plan.json",plan),
+            roles=put("roles.json",args.get("roles",{})),patch_check=None,require_above=args.get("require_above"))
+        status=deliver_review.execute(options)
+        report=json.loads((dest/"manifest.json").read_bytes())
+        if not write:
+            status.pop("path")
+            report.pop("handoff")
+        report.pop("plan",None)
+        return dict(summary=status,comparison=report)
+
+
 def respond(req):
     reply = dict(jsonrpc="2.0",id=req.get("id"))
     method = req.get("method")
@@ -64,10 +180,22 @@ def respond(req):
     elif method == "ping":
         reply["result"] = {}
     elif method == "tools/list":
-        reply["result"] = {"tools":[TOOL]}
-    elif method == "tools/call" and params.get("name")=="morph":
+        reply["result"] = {"tools":public_tools()}
+    elif method == "tools/call" and params.get("name") in NATIVE:
+        name=params["name"]
+        args=params.get("arguments",{})
+        if name=="generator.describe":
+            if set(args)!={"strategy"}:
+                raise ValueError("Only strategy may be supplied")
+            args=dict(args,metadata_only=True)
+        out=native("tools/call",name=name,arguments=args)
+        reply["result"]={k:out[k] for k in ("content","structuredContent","isError") if k in out}
+    elif method == "tools/call" and params.get("name") in ("morph","morph.opportunities","chart.review","chart.deliver"):
         try:
-            result = invoke(params.get("arguments"))
+            if params["name"].startswith("chart."):
+                result=compare_inline(params.get("arguments"),params["name"]=="chart.deliver")
+            else:
+                result = (invoke if params["name"]=="morph" else opportunities)(params.get("arguments"))
             reply["result"] = dict(structuredContent=result,content=[dict(type="text",text=json.dumps(result,ensure_ascii=False))])
         except (ValueError,TypeError,RuntimeError,KeyError,AttributeError,OSError,IndexError,BudgetExpired) as error:
             reply["result"] = dict(isError=True,content=[dict(type="text",text=str(error)[:400] or "budget expired")])
@@ -77,10 +205,15 @@ def respond(req):
 
 
 if __name__ == "__main__":
-    if len(sys.argv)>1:
-        if len(sys.argv)!=3 or sys.argv[1]!="--bin-dir":
-            raise SystemExit("usage: morph_stdio.py [--bin-dir DIR]")
-        BIN_DIR=Path(sys.argv[2]).resolve()
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--bin-dir",type=Path,default=BIN_DIR)
+    parser.add_argument("--handoff-root",type=Path)
+    config=parser.parse_args()
+    BIN_DIR=config.bin_dir.resolve()
+    if config.handoff_root:
+        HANDOFF_ROOT=deliver_review.ev.safe(config.handoff_root).resolve(strict=True)
+        if not HANDOFF_ROOT.is_dir():
+            parser.error("choose an existing private output directory")
     for line in sys.stdin.buffer:
         try:
             req=json.loads(line,object_pairs_hook=unique)
@@ -89,6 +222,6 @@ if __name__ == "__main__":
             if "id" not in req:
                 continue
             answer=respond(req)
-        except (ValueError,AttributeError,TypeError,RecursionError):
+        except (ValueError,AttributeError,TypeError,RecursionError,KeyError,OSError,subprocess.TimeoutExpired):
             answer=dict(jsonrpc="2.0",id=None,error=dict(code=-32600,message="Invalid request"))
         print(json.dumps(answer,separators=(",",":")),flush=True)

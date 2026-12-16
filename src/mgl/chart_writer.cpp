@@ -311,7 +311,8 @@ Result<Json> morphChart(const Json& request) {
         for (const auto& s : registry.list(true)) {
             JsonArray roles;
             for (const auto role : s.roles) roles.emplace_back(roleName(role));
-            rows.emplace_back(JsonObject{{"id",s.id},{"category",s.category},{"roles",std::move(roles)},
+            rows.emplace_back(JsonObject{{"id",s.id},{"name",s.name},{"description",s.description},
+                                         {"category",s.category},{"roles",std::move(roles)},
                                          {"enabled",registry.enabled(s.id)},{"accepts_shape_notes",s.id.starts_with("ex_")}});
         }
         return Json(JsonObject{{"catalog",std::move(rows)}});

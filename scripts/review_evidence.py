@@ -518,7 +518,7 @@ def finish_report(report):
 
 def plan_scopes(plan, edits, lane, section):
     require(isinstance(plan, dict) and set(plan) <= {"hypothesis","goal","locks","stops","all_lanes",
-            "windows","repeat","kit","audio","profiles","require_measured","max_warnings","floors"},
+            "windows","repeat","kit","audio","profiles","require_measured","max_warnings","floors","lane_ranges"},
             "unrecognized plan field")
     require(isinstance(plan.get("hypothesis",""),str), "invalid hypothesis")
     goal = plan.get("goal",.9)
@@ -535,6 +535,11 @@ def plan_scopes(plan, edits, lane, section):
             scopes.add((item["lane"], item["section"]))
     require(isinstance(plan.get("audio",[]),list), "audio must be an array")
     require(type(plan.get("max_warnings",0)) is int and plan.get("max_warnings",0)>=0, "invalid warning limit")
+    ranges=plan.get("lane_ranges",{})
+    require(isinstance(ranges,dict), "lane_ranges must map exact track names to written pitch intervals")
+    for name,pair in ranges.items():
+        require(name and name!="conductor" and isinstance(pair,list) and len(pair)==2 and
+                all(type(v) is int for v in pair) and 0<=pair[0]<=pair[1]<=127, "invalid lane range")
     return scopes
 
 
@@ -567,6 +572,25 @@ def contexts(plan, scopes, data):
                                 if name!=part["track"] for a,length,*_ in v["notes"]
                                 if start<=a<end) for t,d,*_ in active[:256]), overlap_observed=min(len(active),256)))
     return windows
+
+
+def lane_remarks(policy, original, current):
+    if not policy:
+        return {"status":"not configured","introduced":0,"tracks":[]}
+    seconds=event_times(current["conductor"])
+    tracks=[]
+    for name,(lo,hi) in policy.items():
+        require(name in original and name in current, "unknown policy track: "+name)
+        def violations(data):
+            return Counter((t,p) for t,d,p,v,ch in data[name]["notes"] if not lo<=p<=hi)
+        before,after=violations(original),violations(current)
+        new=sorted((after-before).elements())
+        tracks.append(dict(track=name,low=lo,high=hi,baseline=sum(before.values()),candidate=sum(after.values()),
+                           introduced=len(new),resolved=sum((before-after).values()),
+                           first_seconds=seconds(min(after)[0]) if after else None,
+                           highest=max((p for t,p in after),default=None),lowest=min((p for t,p in after),default=None),
+                           new_events=[dict(tick=t,seconds=seconds(t),pitch=p) for t,p in new[:64]]))
+    return dict(status="checked",introduced=sum(t["introduced"] for t in tracks),tracks=tracks)
 
 
 def goal_check(summary, goal):

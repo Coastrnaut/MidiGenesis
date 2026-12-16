@@ -39,6 +39,9 @@ def test_decisions():
                            {k: {"weight": 2 if k == "rhythm.syncopation" else 1} for k in test_metrics})["chart"]
     check(abs(rhythm["upper_bound"] - (1.8 + 126/127)/4) < 1e-10, "shared onsets")
     check(rhythm["independent_upper_bound"] == 1, "independent bound")
+    changed = review.compare(base,values,base,{"chart":{"replaced":1},"midi":values["midi"]})
+    check(not changed["comparable"] and changed["coverage_changes"]["chart"]["lost"]==["x"],"lost metric")
+    check(changed["coverage_changes"]["chart"]["gained"]==["replaced"],"gained metric")
     check(result()["status"] == "eligible", "strict dual gain")
     for change in (dict(midi=.6), dict(chart=.49), dict(chart_coverage=.8), dict(hard_gate=False),
                    dict(warnings=1), dict(midi_sha256="a"), dict(excluded=["x"])):

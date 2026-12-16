@@ -263,6 +263,12 @@ ToolOutcome describe(const Json& a, ToolContext&) {
     r["method_origin"] = Json(clip(s.provenance));
     r["enabled"] = Json(registry().enabled(s.id));
     r["accepts_shape_notes"] = Json(s.id.starts_with("ex_"));
+    if (a["metadata_only"].asBool()) {
+        if (a.contains("control") || a.contains("chord_response") || a.contains("values") ||
+            a.contains("declares") || a.contains("chord_shift"))
+            return fail("mcp.generator.metadata_only", "Metadata queries cannot request probes", "/metadata_only");
+        return ok(std::move(r));
+    }
     // MG-1543: a sentence when the seed does not matter (declared, or measured on the catalog fixture); absent otherwise.
     if (const std::string note = gen::seedIndependenceNote(registry(), s); !note.empty()) r["seed_note"] = Json(clip(note));
     // MG-1545 (opt-in): what a control really does, and whether the engine follows a change of harmony, measured on
@@ -421,6 +427,7 @@ void registerGeneratorTools(ToolRegistry& r) {
             "origin and every parameter with its range, default and meaning. Read only.",
             [] {
                 Json s = objectSchema({{"strategy", strategyIdSchema()}}, {"strategy"});
+                s["properties"]["metadata_only"] = parse(R"({"type":"boolean","description":"Skip fixture probes and return registry metadata only"})");
                 // MG-1545 (opt-in): control response and chord responsiveness on the catalog fixture.
                 s["properties"]["control"] = parse(R"js({"type":"string","minLength":1,"maxLength":64,"description":
                   "measure what this parameter really does (MG-1545): runs at the default and at each of values"})js");

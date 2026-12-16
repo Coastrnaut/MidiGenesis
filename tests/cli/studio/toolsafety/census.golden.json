@@ -1061,7 +1061,7 @@
    "roles": [
     "genre_specialist"
    ],
-   "schema_sha256": "be7e72fe7644a0586ae007471f86ab3e587307476940bfe6ac0ec8a526c15572",
+   "schema_sha256": "2fde0f522d2e82f19ef8f35b6a7cd1145c993c887599b16415cca6b08942e364",
    "source": "registry",
    "strict": true,
    "unbounded_numbers": 0,
@@ -1628,7 +1628,7 @@
    "roles": [
     "genre_specialist"
    ],
-   "schema_sha256": "928454e2bbfa5f57e94ea61f578c68bc60c2dfb22f7f3270c6e075418bb0abc0",
+   "schema_sha256": "ca61c3ac7db6ae4f4fa39a3c92373f33c03d14a3bca5a14de8f1397c1b326fae",
    "source": "registry",
    "strict": true,
    "unbounded_numbers": 0,

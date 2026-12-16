@@ -96,7 +96,8 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
         if not complete:
             top=None
         decisions = [dict(index=r["index"],setting=knobs[r["index"]-1],status=r["status"],
-                          velocity=r.get("scores",{}).get("velocity"),reason=r.get("reason"),chart=r.get("scores",{}).get("chart"),
+                          velocity=r.get("scores",{}).get("velocity"),coverage_changes=r.get("coverage_changes"),range_policy=r.get("range_policy"),
+                          reason=r.get("reason"),chart=r.get("scores",{}).get("chart"),
                           midi=r.get("scores",{}).get("midi"),midi_sha256=r.get("scores",{}).get("midi_sha256"),
                           source_sha256=r.get("source_sha256"),delta=r.get("delta")) for r in rows]
         return dict(requested=COUNT,proposed=len(edits),scored=report["counts"]["evaluated"],
