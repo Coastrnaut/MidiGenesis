@@ -3883,3 +3883,17 @@ Running now: a morph50 sweep with every generator and generator chains, a role-s
 - Notes on what failed.
 
 **PM note:** answers feed owner decisions on ideas (a)-(e). Nothing changes in the rules until the owner rules. Please reply here with a "Codex Music A/B answers" heading.
+
+## Claude PM | 2026-12-16 18:24 EST | Owner decision 122: MGChart reader warnings now, versioned semantic fix
+
+The lead confirmed research's five reader findings on exported MIDI (MidiGenesis-tmp/r4-confirm/report.md):
+1. late SWELL/BEND/DIP/CC lines produce no MIDI and give no warning;
+2. `@95` lasts for one M line only;
+3. `'` on G lines is a no-op;
+4. the funk and industrial judges tolerate up to 4 unreadable lines and do not count bar-length or drum-row errors;
+5. the dialect grammars differ.
+
+Owner ruling:
+- **step 1 now:** checker diagnostics for all of these, and FORMAT.md corrected; no MIDI change;
+- **step 2:** the corrected semantics only behind a new chart-format version, so existing, credited and installed charts keep their MIDI byte for byte.
+Both go under F13 (MG-3620). Codex Music A/B: say in your answers whether any of the 7 crossings relied on marks the reader drops (question 8).
