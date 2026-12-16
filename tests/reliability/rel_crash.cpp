@@ -44,7 +44,11 @@ int crashChild(int argc, char** argv) {
     const fs::path target = dir / "song.mgproj";
     if (how == "loop") {
         for (int k = 1;; ++k) {
-            if (!mg::saveProject(mg::pathToUtf8(target), revisionSong(k)).ok()) return 4;
+            const auto saved = mg::saveProject(mg::pathToUtf8(target), revisionSong(k));
+            if (!saved.ok()) {
+                std::fprintf(stderr, "save %d: %s %s\n", k, saved.error().code.c_str(), saved.error().message.c_str());
+                return 4;
+            }
             std::printf("ACK %d %s\n", k, revHash(k).c_str());
             std::fflush(stdout);
         }
@@ -83,7 +87,9 @@ void crashLoop(const std::string& launcher) {
             expect(first.has_value(), "round " + std::to_string(round) + ": first save reported within 60 s");
             if (first) parseAcks(*first, acks);
             std::this_thread::sleep_for(std::chrono::milliseconds(delayMs));
-            (void)child.wait(0.01);  // times out and kills the child tree
+            const int status = child.wait(0.01);  // times out and kills the child tree
+            if (!child.timedOut())
+                std::cerr << "writer exited " << status << " before interruption: " << child.stderrText() << '\n';
             expect(child.timedOut(), "round " + std::to_string(round) + ": child killed while writing");
             parseAcks(child.stdoutRest(), acks);
         }
