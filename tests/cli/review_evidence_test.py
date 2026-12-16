@@ -44,6 +44,13 @@ def diagnostic_checks():
         ordered=sorted(v)
         return ordered[len(v)*95//100]-ordered[len(v)*5//100]
     assert bound["maximum_joint_span"]==max(span(list(p)+values[3:]) for p in product((1,127),repeat=3))
+    part["request"].update(lane="TEST",section=1,scope_sha256="a"*64)
+    plan=dict(velocity_limits=[8,112],locks=[dict(lane="TEST",section=1,index=2)])
+    limited=ev.velocity_bounds(tracks,part,[1,2,3],base,.9,plan)
+    assert limited["eligible_attacks"]==2 and limited["excluded"]==1
+    assert limited["maximum_joint_span"]==max(span([a,22,b]+values[3:]) for a,b in product((8,112),repeat=2))
+    plan["all_lanes"]=["velocity"]
+    assert ev.velocity_bounds(tracks,part,[1,2,3],base,.9,plan)["maximum_joint_span"]==span(values)
     edits=[dict(n) for n in notes]
     edits[0]["duration"]+=3
     bar=ev._bar_detail(part,edits)[0]

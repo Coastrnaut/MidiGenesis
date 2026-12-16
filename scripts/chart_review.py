@@ -588,7 +588,7 @@ def review(args):
             report["range_policy"] = ev.lane_remarks(plan.get("lane_ranges"), runner.tracks,runner.tracks)
             report["windows"] = ev.contexts(plan, runner.scopes, runner.tracks)
             report["velocity_ceiling"] = ev.velocity_bounds(runner.tracks, part,
-                getattr(args, "velocity_selection",range(1,len(part["request"]["notes"])+1)),baseline,plan.get("goal",.9))
+                getattr(args, "velocity_selection",range(1,len(part["request"]["notes"])+1)),baseline,plan.get("goal",.9),plan)
             report["goal_check"] = ev.goal_check(baseline,plan.get("goal",.9))
             report["dependence"] = ev.dependence(baseline)
             if plan.get("repeat"):

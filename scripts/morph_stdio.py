@@ -27,19 +27,20 @@ PARAMS = {
     "lead":{"type":"string","maxLength":32},
     "section":{"type":"integer","minimum":1},
     "lead_section":{"type":"integer","minimum":1},
-    "strategy":{"type":"string","enum":["both",*STRATEGIES]},
+    "strategy":{"type":"string","description":"both, all, or registry ID. Only existing performance controls edit. Other IDs inspect."},
     "seconds":{"type":"number","exclusiveMinimum":0,"maximum":30},
+    "plan":{"type":"object"},"credit":{"type":"string","maxLength":4096},
     "indices":{"type":"array","maxItems":4096,"items":{"type":"integer","minimum":1}},
 }
 NEEDED = ["source","sha256","dialect","weights","lane","lead","section"]
-TOOL = dict(name="morph",description="Compare up to 50 velocity settings on a supplied MG Chart section. Returns the strongest eligible review or abstains.",
+TOOL = dict(name="morph",description="Compare up to 50 existing performance settings on a supplied MG Chart section. Returns the strongest eligible review or abstains.",
             inputSchema=dict(type="object",properties=PARAMS,required=NEEDED,additionalProperties=False),
             annotations=dict(readOnlyHint=True,openWorldHint=False))
 
 
 CATALOG_FIELDS = {k:PARAMS[k] for k in ("source","sha256","dialect","lead")}
 CATALOG_FIELDS.update(scopes={"type":"array","minItems":1,"maxItems":12,"items":{"type":"object"}},
-                      plan={"type":"object"},filters={"type":"object"})
+                      plan={"type":"object"},filters={"type":"object"},compact={"type":"boolean"})
 CATALOG_TOOL = dict(name="morph.opportunities",
                     description="Read-only analysis of supplied scopes. Reports all registry entries grouped by measured effect.",
                     inputSchema=dict(type="object",properties=CATALOG_FIELDS,
@@ -50,8 +51,18 @@ CATALOG_TOOL = dict(name="morph.opportunities",
 def opportunities(args):
     if not isinstance(args,dict) or set(args)-CATALOG_FIELDS.keys():
         raise ValueError("Expected inline source, SHA, dialect, lead and scopes only")
-    return inspect(args["source"],args["sha256"],args["dialect"],args["lead"],
+    result=inspect(args["source"],args["sha256"],args["dialect"],args["lead"],
                    args["scopes"],args.get("plan",{}),BIN_DIR,filters=args.get("filters"))
+    if args.get("compact"):
+        groups={}
+        for row in result.pop("entries"):
+            key=(row["mode"],row["mapping"],row["reason"],row["effect"],row["evidence"])
+            groups.setdefault(key,[]).append(row["id"])
+        result["groups"]=[dict(mode=m,mapping=g,reason=r,effect=e,evidence=f,ids=ids)
+                          for (m,g,r,e,f),ids in groups.items()]
+        result.pop("passage_ids")
+        result.pop("events")
+    return result
 
 
 def invoke(payload):
@@ -74,6 +85,12 @@ def invoke(payload):
     with tempfile.TemporaryDirectory(prefix="morph-inline-") as tmp:
         src = Path(tmp)/"supplied.mgchart"
         src.write_bytes(text.encode())
+        if "plan" in args:
+            guard=args.pop("plan")
+            if not isinstance(guard,dict) or set(guard)-{"locks","all_lanes","stops","goal","velocity_limits","lane_ranges"}:
+                raise ValueError("Use inline protections only")
+            args["plan"]=Path(tmp)/"guards.json"
+            args["plan"].write_text(json.dumps(guard,allow_nan=False),encoding="utf8")
         return morph(src, bin_dir=BIN_DIR, **args)
 
 
@@ -106,7 +123,7 @@ def public_tools():
         item=native_tools[name]
         tools.append({k:item[k] for k in ("name","description","inputSchema")})
     properties={k:PARAMS[k] for k in (*NEEDED,"lead_section","seconds")}
-    properties.update(reference_base64={"type":"string","description":"Base64 original credited MIDI"},
+    properties.update(compact={"type":"boolean"},reference_base64={"type":"string","description":"Base64 original credited MIDI"},
                       midi_sha256={"type":"string","maxLength":64},edits={"type":"array","items":{"type":"object"},
                       "minItems":1,"maxItems":256},plan={"type":"object","description":"Inline protections only. No paths."},
                       roles={"type":"object"},patches={"type":"object","description":"Inline profiles by lane"},
@@ -114,7 +131,7 @@ def public_tools():
     for name in (["chart.review","chart.deliver"] if HANDOFF_ROOT else ["chart.review"]):
         write=name=="chart.deliver"
         tools.append(dict(name=name,description=("Save a new verified pair handoff under the configured root."
-                    if write else "Compare supplied linked edits with protected original and fixed lead. No files retained."),
+                    if write else "Compare supplied edits or selected performance controls at a fixed lead. No files retained."),
                     annotations=dict(readOnlyHint=not write,destructiveHint=False,openWorldHint=False),
                     inputSchema=dict(type="object",properties=properties,additionalProperties=False,
                                      required=NEEDED+["reference_base64","midi_sha256","edits"])))
@@ -130,7 +147,7 @@ def compare_inline(args, write):
     entries=args["edits"]
     if not isinstance(entries,list) or not 1<=len(entries)<=256 or any(not isinstance(x,dict) or
             set(x) not in ({"bundle"},{"morph"}) for x in entries):
-        raise ValueError("Only explicit inline bundles and changes are accepted")
+        raise ValueError("Only inline bundles and selected existing-note controls are accepted")
     for key in ("weights","dialect","lane","lead"):
         if not isinstance(args[key],str) or not args[key].replace("_","").isalnum() or len(args[key])>64:
             raise ValueError("Invalid selector")
@@ -165,6 +182,8 @@ def compare_inline(args, write):
             status.pop("path")
             report.pop("handoff")
         report.pop("plan",None)
+        if args.get("compact"):
+            return dict(summary=status,velocity_ceiling=report["velocity_ceiling"])
         return dict(summary=status,comparison=report)
 
 

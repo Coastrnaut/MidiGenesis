@@ -13,6 +13,12 @@ def trial(*args):
     print({k:result.get(k) for k in ("proposed","scored","distinct","eligible","complete","decision","elapsed_seconds")})
     assert src.read_bytes()==original
     return result
+expanded=trial("--strategy","all")
+audit=expanded["catalogue"]
+assert audit["registered"]>=292 and len(audit["direct"])==6
+assert set(audit["active"])|set(audit["skipped"])==set(audit["direct"])
+print("all performance profiles",audit,flush=True)
+assert expanded["complete"] and len({r["setting"]["strategy"] for r in expanded["decisions"]})>=3
 a=trial()
 assert len({r["midi_sha256"] for r in a["decisions"]})==50 and a["complete"]
 assert 1<=a["unique_score_pairs"]<=50 and a["velocity_ceiling"]["maximum_joint_span"]>=a["baseline"]["velocity"]["span"]
@@ -37,11 +43,15 @@ def request(i,method,**params):
     return json.dumps(dict(jsonrpc="2.0",id=i,method=method,params=params))
 lines=[request(1,"initialize",protocolVersion="2025-11-25"),request(2,"tools/list"),
        request(3,"tools/call",name="morph",arguments=dict(args,bin_dir=".")),
-       request(4,"tools/call",name="morph",arguments=args)]
-r=subprocess.run([sys.executable,"-I","-B",server,"--bin-dir",folder],input=("\n".join(lines)+"\n").encode(),capture_output=True,timeout=40)
+       request(4,"tools/call",name="morph",arguments=args),
+       request(5,"tools/call",name="morph",arguments=dict(args,strategy="all")),
+       request(6,"tools/call",name="morph",arguments=dict(args,strategy="all",plan={"all_lanes":["start","velocity","duration"]}))]
+r=subprocess.run([sys.executable,"-I","-B",server,"--bin-dir",folder],input=("\n".join(lines)+"\n").encode(),capture_output=True,timeout=80)
 out=[json.loads(line)["result"] for line in r.stdout.splitlines()]
 assert out[1]["tools"][0]["name"]=="morph" and out[2]["isError"]
 assert not out[3].get("isError"),out[3].get("content")
+assert out[4]["structuredContent"]["decisions"]==expanded["decisions"]
+assert out[5]["structuredContent"]["proposed"]==0
 comparison=out[3]["structuredContent"]
 assert comparison["decisions"]==a["decisions"] and comparison["complete"]
 assert comparison["recommendation"]==a["recommendation"]

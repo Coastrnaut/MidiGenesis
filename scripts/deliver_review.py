@@ -76,7 +76,16 @@ def execute(args):
         if set(edit)=={"bundle"}:
             pairs.update((lane,section) for lane,section,_ in cr.groups(edit,args.section,args.lane))
         else:
-            require(set(edit)=={"morph"} and set(edit["morph"])=={"changes"},"only explicit existing-note changes")
+            require(set(edit)=={"morph"} and isinstance(edit["morph"],dict),"expected existing-note edit")
+            op=edit["morph"]
+            if "strategy" in op:
+                require(set(op)=={"strategy","seed","indices"} and op["strategy"] in catalog.PERFORMANCE
+                        and type(op["seed"]) is int and 0<=op["seed"]<=2147483647 and
+                        isinstance(op["indices"],list) and 0<len(op["indices"])<=4096 and
+                        all(type(i) is int and i>0 for i in op["indices"]) and len(set(op["indices"]))==len(op["indices"]),
+                        "choose an existing performance control, seed and unique editable indices")
+            else:
+                require(set(op)=={"changes"},"only explicit existing-note changes")
     for field in ("windows","locks","stops"):
         pairs.update((e["lane"],e["section"]) for e in plan.get(field,[]))
     scopes=[dict(lane=lane,section=section,role=roles.get(lane)) for lane,section in sorted(pairs)]
@@ -113,6 +122,13 @@ def execute(args):
         matched=set()
         for row in report["results"]:
             row["overlapping_observations"]=match(observations,row)
+            op=edits[row["index"]-1].get("morph",{})
+            if "strategy" in op and "scores" in row:
+                allowed=set(catalog.PERFORMANCE[op["strategy"]])
+                for scope in row["evidence"]:
+                    for event in scope["events"]:
+                        require(event["index"] in op["indices"] and set(event["changed_fields"])<=allowed,
+                                "performance control exceeded requested fields or scope")
             matched.update(row["overlapping_observations"])
             row["dual_gain"]=all(row.get("delta",{}).get(k,0)>1e-9 for k in ("chart","midi"))
             if "scores" in row:
@@ -157,13 +173,25 @@ def execute(args):
                       require_above=args.require_above, catalogue_sha256=emit(root/"catalogue.json",observations),
                       runner_sha256=ev.file_hash(Path(__file__)),catalog_reader_sha256=ev.file_hash(Path(catalog.__file__)),
                       elapsed_with_inspection=time.monotonic()-started)
+        if "profiles" in report.get("plan",{}):
+            report["plan"]["profiles"]={k:{"sha256":ev.file_hash(ev.safe(v))} for k,v in plan["profiles"].items()}
         sha=emit(root/"manifest.json",report)
         # Publish only when all files and checks have completed. Never replace a prior path.
         require(not dest.exists() and not dest.is_symlink(),"output already exists")
         root.rename(dest)
     return dict(path=str(dest),manifest_sha256=sha,decision=report["decision"],selected=report["selected"],
                 ordered_qualifiers=chosen,primary_complete=True,attribution_complete=report["attribution_complete"],
-                registered=observations["registered"],elapsed_seconds=time.monotonic()-started)
+                registered=observations["registered"],elapsed_seconds=time.monotonic()-started,
+                best_verified_gain=report["best_verified_gain"],
+                decisions=[decision(r) for r in report["results"]])
+
+
+def decision(row):
+    result={k:row[k] for k in ("index","status","reason","interaction","delta","clears_required_threshold") if k in row}
+    for side,change in row.get("coverage_changes",{}).items():
+        if change["lost"] or change["gained"]:
+            result.setdefault("metric_changes",{})[side]=change
+    return result
 
 
 def main():

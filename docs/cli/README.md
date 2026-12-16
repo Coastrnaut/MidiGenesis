@@ -204,7 +204,7 @@ separately. `seconds` splits analyser calls, verification calls (including
 extraction, writes, checks and export), and other work. The timer is a
 limit, so a completed list returns early.
 
-#### One-call dynamics comparison
+#### One-call performance comparison
 
 Run the local preview with the matching binaries. No edits file is
 required. The original file is read only.
@@ -223,15 +223,34 @@ The output distinguishes proposed settings, scored takes, distinct
 changed MIDI hashes and eligible results. It recommends one take only
 after 50 distinct exports complete and a candidate beats the baseline
 on both measures. Otherwise keep the original. A time limit or a small
-selection may leave fewer than 50 results. This is a dynamics comparison,
-not 50 independent compositions.
+selection may leave fewer than 50 results.
+
+Use `--strategy all` to inspect the registry and compare all supported
+existing-note controls. In addition to the two velocity controls, this
+includes `ex_articulation_contrast` (duration), `ex_cadence_ritardando`,
+`ex_ensemble_timing` and `ex_rubato_compensation` (start and duration).
+Pitches, attack counts, routing and controllers stay fixed. The result
+lists active controls and skipped controls with reasons. A single other
+registry ID returns inspection only. No missing adapter is simulated.
+For explicit comparisons, chart.review and chart.deliver accept
+`{"morph":{"strategy":"ex_articulation_contrast","seed":0,"indices":[1]}}`
+inside edits. Select original editable indices. Inspect changed_fields,
+release_delta and release.next_control. A fully locked selection abstains.
+
+Plan velocity_limits is an optional inclusive pair from 1 through 127.
+The velocity ceiling holds all other metrics fixed and excludes locked
+attacks. The separate fixed_onsets estimate assumes ideal other terms
+except the stated timing losses and achievable velocity spread.
+Outlying original velocities relax the bound. Neither estimate measures
+audibility. Set compact to true for grouped opportunities or short
+comparison decisions with coverage changes and two-edit interactions.
 
 For a local MCP client launch `python -I morph_stdio.py` over stdio.
 Call `morph` once with the exact inline `source`, `sha256`, `dialect`,
 `weights`, `lane`, `section` and `lead`. Optional fields are `strategy`,
 `indices`, `lead_section` and `seconds`. Give the client enough time for
 shutdown and the JSON response. This standalone adapter accepts no file
-paths. Use the CLI for a local calibration plan, export credit or history.
+paths. Supply inline plan protections and credit. Use the CLI for local calibration files or history.
 The existing native `chart.morph` endpoint remains a single proposal.
 
 `primary_complete` covers requested comparisons. `attribution_complete`
@@ -450,7 +469,7 @@ The operator sets this directory. Tool requests cannot supply paths.
 | `generator.describe` | Supply strategy ID in strategy. Metadata only, without musical probes. |
 | `chart.check`, `chart.extract`, `chart.analyze` | Validate, inspect editable events and measure a pinned lead. |
 | `morph.opportunities` | Send source, sha256, dialect, lead and scopes. Each scope names lane and section. Optional bars are inclusive local one-based bounds. Use event_ids from passage_ids to narrow further. Filter with filters.ids or filters.effects. Category guidance is observational. |
-| `morph` | Compare the two existing dynamics profiles. Registry discovery alone does not enable a transformation. |
+| `morph` | Use both for dynamics or all for six performance controls. Other IDs return observations. |
 | `chart.review` | Compare explicit edits against the reference without retaining files. |
 | `chart.deliver` | Repeat the same verification and save results in a fresh subdirectory. No installation. |
 

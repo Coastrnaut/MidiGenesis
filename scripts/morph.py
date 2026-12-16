@@ -1,4 +1,4 @@
-"""One offline call to compare 50 dynamics settings on an existing MG Chart performance."""
+"""One offline call to compare up to 50 performance settings on an existing MG Chart performance."""
 import argparse
 import json
 from pathlib import Path
@@ -11,28 +11,40 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import chart_review as cr
 import review_evidence as ev
 
-STRATEGIES = ("ex_accent_shaping", "ex_phrase_crescendo")
+import catalog_review as registry
+
+DYNAMICS = ("ex_accent_shaping", "ex_phrase_crescendo")
+STRATEGIES = tuple(registry.PERFORMANCE)
 COUNT = 50
 
 
-def settings(notes, profiles, indices):
-    """Scan the blend from original velocities to the requested catalogue profiles."""
-    seen = {tuple(n["velocity"] for n in notes)}
-    edits, knobs = [], []
-    # Cover the whole strength range before refining around quantized duplicates.
-    for steps in (25, 50, 100, 200, 400):
-        for i in range(1, steps+1):
-            if steps > 25 and i % 2 == 0:
+def settings(notes, profiles, deadline):
+    """Measure blends of the selected existing-event performance fields only."""
+    seen=set()
+    edits,knobs=[],[]
+    first=max(1,COUNT//max(1,len(profiles)))
+    for steps in (first,first*2,first*4,first*8,first*16):
+        for i in range(1,steps+1):
+            if steps>first and i%2==0:
                 continue
-            for name, target in profiles.items():
-                velocities = tuple(round(n["velocity"]+(v-n["velocity"])*i/steps)
-                                   if j in indices else n["velocity"]
-                                   for j,(n,v) in enumerate(zip(notes,target),1))
-                if velocities in seen:
+            for name,target in profiles.items():
+                if time.monotonic()>=deadline:
+                    raise cr.BudgetExpired()
+                changes=[]
+                for j,fields in target.items():
+                    original=notes[j-1]
+                    change={"index":j}
+                    for key,value in fields.items():
+                        v=round(original[key]+(value-original[key])*i/steps)
+                        if v!=original[key]:
+                            change[key]=v
+                    if len(change)>1:
+                        changes.append(change)
+                identity=tuple(tuple(sorted(c.items())) for c in changes)
+                if not changes or identity in seen:
                     continue
-                seen.add(velocities)
-                edits.append({"morph":{"changes":[{"index":j,"velocity":v}
-                             for j,v in enumerate(velocities,1) if v!=notes[j-1]["velocity"]]}})
+                seen.add(identity)
+                edits.append({"morph":{"changes":changes}})
                 knobs.append(dict(strategy=name,strength=i/steps))
                 if len(edits)==COUNT:
                     return edits,knobs
@@ -44,7 +56,9 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
           bin_dir=None, replay=None, resume=None):
     start = time.monotonic()
     cr.require(type(seconds) in (int,float) and 0 < seconds <= 30, "seconds must be in (0,30]")
-    cr.require(strategy=="both" or strategy in STRATEGIES, "select an existing-part dynamics strategy")
+    cr.require(isinstance(strategy,str) and strategy,"select a strategy ID")
+    guards=json.loads(cr.bounded_file(ev.safe(plan),262144),object_pairs_hook=cr.unique) if plan else {}
+    ev.plan_scopes(guards,[],lane,section)
     src = ev.safe(source).resolve()
     raw = cr.bounded_file(src,262144)
     cr.require(cr.digest(raw)==sha256.lower(),"stale source SHA-256")
@@ -61,23 +75,63 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
         selected = set(range(1,len(notes)+1)) if indices is None else set(indices)
         cr.require(selected and all(type(i) is int and 1<=i<=len(notes) for i in selected)
                    and (indices is None or len(indices)==len(selected)), "invalid editable note indices")
-        profiles = {}
-        for name in STRATEGIES if strategy=="both" else [strategy]:
-            cr.require(name in enabled,"disabled or incompatible catalogue entry")
-            req = work/"shape.json"
-            req.write_text(json.dumps(dict(part["request"],morph={"strategy":name,"seed":0})),encoding="utf-8")
-            proposal = runner.call(runner.cli,"chart-morph",req,"--base",base)
-            target = [n["velocity"] for n in notes]
+        names={s["id"] for s in catalogue}
+        cr.require(strategy in names or strategy in ("all","both"),"unknown strategy")
+        locks={j:set(guards.get("all_lanes",[])) for j in selected}
+        for lock in guards.get("locks",[]):
+            if (lock["lane"],lock["section"])==(lane,section):
+                j=ev.resolve(part,lock)
+                if j in locks:
+                    locks[j].update(lock.get("fields",["start","duration","pitch","velocity"]))
+        audit=dict(registered=len(names),direct=sorted(enabled.intersection(STRATEGIES)),skipped={},active={})
+        if strategy=="all" or strategy not in (*STRATEGIES,"both"):
+            scopes=[dict(lane=lane,section=section)]
+            if indices is not None:
+                scopes[0]["event_ids"]=[ev.event_id(part,j) for j in sorted(selected)]
+            if lane!=lead or (lead_section or section)!=section:
+                scopes.append(dict(lane=lead,section=lead_section or section))
+            observation=registry.inspect(raw.decode(),sha256.lower(),dialect,lead,scopes,
+                {k:guards[k] for k in ("locks","all_lanes","stops") if k in guards},folder,start+seconds,
+                None if strategy=="all" else {"ids":[strategy]})
+            audit["observations"]={k:observation[k] for k in ("counts","distinct_reviews","reason_counts")}
+            if strategy!="all":
+                return dict(catalogue=audit,inspection=observation,requested=COUNT,proposed=0,scored=0,eligible=0,
+                            distinct=0,complete=False,recommendation=None,decision="observation only: no verified performance adapter")
+        profiles={}
+        for name in (DYNAMICS if strategy=="both" else STRATEGIES if strategy=="all" else (strategy,)):
+            if name not in enabled:
+                audit["skipped"][name]="disabled or incompatible"
+                continue
+            fields=registry.PERFORMANCE[name]
+            allowed=sorted(j for j in selected if not locks[j].intersection(fields)
+                           and not ("release" in locks[j] and "duration" in fields))
+            if not allowed:
+                audit["skipped"][name]="field locked"
+                continue
+            req=work/"shape.json"
+            req.write_text(json.dumps(dict(part["request"],morph={"strategy":name,"seed":0,"indices":allowed})),encoding="utf-8")
+            try:
+                proposal=runner.call(runner.cli,"chart-morph",req,"--base",base)
+            except ValueError as exc:
+                if strategy!="all":
+                    raise
+                audit["skipped"][name]=str(exc)
+                continue
+            target={}
             for item in proposal["event_changes"]:
-                j = item["index"]-1
-                cr.require(all(notes[j][k]==item[k] for k in ("start","pitch","duration")),
-                           "dynamics strategy altered note content")
-                target[j] = item["velocity"]
-            profiles[name] = target
-        edits,knobs = settings(notes,profiles,selected)
+                j=item["index"]
+                cr.require(j in allowed and all(notes[j-1][k]==item[k] for k in
+                    {"start","pitch","duration","velocity"}-set(fields)), "unexpected profile field or event")
+                target[j]={k:item[k] for k in fields if item[k]!=notes[j-1][k]}
+            if any(target.values()):
+                profiles[name]=target
+                audit["active"][name]=sum(bool(v) for v in target.values())
+            else:
+                audit["skipped"][name]="no change in selection"
+        edits,knobs=settings(notes,profiles,start+seconds)
         if not edits:
             return dict(requested=COUNT,proposed=0,scored=0,distinct=0,eligible=0,complete=False,
-                        decision="retain original: no distinct dynamics settings",recommendation=None)
+                        catalogue=audit,decision="retain original: no distinct performance settings",recommendation=None)
         path = work/"settings.json"
         path.write_text(json.dumps(edits,separators=(",",":")),encoding="utf-8")
         args = SimpleNamespace(source=src,sha256=sha256,edits=path,bin_dir=folder,plan=plan,
@@ -100,7 +154,7 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
                           reason=r.get("reason"),chart=r.get("scores",{}).get("chart"),
                           midi=r.get("scores",{}).get("midi"),midi_sha256=r.get("scores",{}).get("midi_sha256"),
                           source_sha256=r.get("source_sha256"),delta=r.get("delta")) for r in rows]
-        return dict(requested=COUNT,proposed=len(edits),scored=report["counts"]["evaluated"],
+        return dict(catalogue=audit,requested=COUNT,proposed=len(edits),scored=report["counts"]["evaluated"],
                     distinct=distinct,complete=complete,primary_complete=report["primary_complete"],
                     attribution_complete=report["attribution_complete"],eligible=len(report["ranking"]),ranking=report["ranking"],
                     decisions=decisions,source_sha256=report["source_sha256"],baseline=report.get("baseline"),
@@ -118,7 +172,7 @@ def main():
     for name in ("sha256","dialect","weights","lane","lead"):
         parser.add_argument("--"+name,required=True)
     parser.add_argument("--section",type=int,required=True)
-    parser.add_argument("--strategy",choices=["both",*STRATEGIES],default="both")
+    parser.add_argument("--strategy",help="both (dynamics), all (performance), or a registry ID. Other IDs return observations.",default="both")
     parser.add_argument("--seconds",type=float,default=30)
     parser.add_argument("--lead-section",type=int)
     parser.add_argument("--indices",type=lambda text:[int(x) for x in text.split(",")])

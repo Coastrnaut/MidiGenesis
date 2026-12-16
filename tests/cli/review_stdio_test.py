@@ -33,11 +33,34 @@ def discover():
         if len(page["items"])<50:break
     assert len(ids)==len(set(ids))>=292
     supported=call("engines.search",accepts_shape_notes=True,limit=100)["items"]
-    assert len(supported)==6
+    sys.path.insert(0,str(script.parent))
+    import catalog_review as registry
+    catalog=json.loads(subprocess.check_output([folder/"midigenesis.exe","chart-morph","--catalog"]))["catalog"]
+    by_id={e["id"]:e for e in catalog}
+    assert set(ids)==set(by_id) and len(catalog)==len(ids)
+    assert {e["id"] for e in supported}==set(registry.PERFORMANCE)
+    audit=[]
     for name in ids:
         result=call("generator.describe",strategy=name)
+        entry=by_id[name]
+        direct=name in registry.PERFORMANCE
+        assert result["accepts_shape_notes"]==entry["accepts_shape_notes"]==direct
+        assert entry["enabled"]==result["enabled"]
+        effect,_=registry.lens(entry)
+        evidence="ID" if any(w in name for k,_,_ in registry.RULES for w in k.split("|")) else "category" if effect else "none"
+        audit.append([name,entry["category"],",".join(entry["roles"]),entry["enabled"],direct,
+                      ",".join(registry.PERFORMANCE.get(name,[])),effect,evidence,
+                      "native shapeExpression" if direct else "no supplied note vector in StrategyInput",
+                      entry["description"]])
         assert result["id"]==name and "params" in result and "method_origin" in result
         assert all(set(p)>={"name","min","max","default"} for p in result["params"])
+    if len(sys.argv)==3:
+        import csv
+        with Path(sys.argv[2]).open("x",encoding="utf8",newline="") as fh:
+            writer=csv.writer(fh,delimiter="\t",lineterminator="\n")
+            writer.writerow(["id","category","roles","enabled","direct_editor","editable_fields",
+                             "observation","observation_basis","contract","description"])
+            writer.writerows(sorted(audit,key=lambda r:(not r[4],r[0])))
     print("paged and described",len(ids),"metadata records without probes",flush=True)
 
 def fixture(d):
@@ -58,6 +81,18 @@ def fixture(d):
               edits=[{"bundle":[dict(index=1,section=3,velocity=110,start=1,duration=106)]}])
     got=call("chart.review",**args)
     assert got["summary"]["selected"]==1 and "path" not in got["summary"]
+    brief=call("morph.opportunities",**baseline,scopes=scopes,compact=True)
+    assert sum(len(g["ids"]) for g in brief["groups"])==brief["registered"] and len(brief["direct_ids"])==6
+    controls=[{"morph":{"strategy":entry["id"],"seed":7,"indices":[1]}} for entry in
+              call("engines.search",accepts_shape_notes=True,limit=100)["items"]]
+    reviewed=call("chart.review",**dict(args,edits=controls))
+    rows=reviewed["comparison"]["results"]
+    print("performance readback",[(r["index"],r["status"]) for r in rows],flush=True)
+    assert len(rows)==6 and all("scores" in r for r in rows)
+    assert all(e["index"]==1 and "pitch" not in e["changed_fields"] for r in rows for c in r["evidence"] for e in c["events"])
+    locked=call("chart.review",**dict(args,edits=controls,compact=True,plan={"all_lanes":["velocity","duration","start"]}))
+    assert all(r["status"] in ("refused","identical MIDI") for r in locked["summary"]["decisions"])
+    assert locked["velocity_ceiling"]["eligible_attacks"]==0
     refused=send("tools/call",name="chart.review",arguments=dict(args,plan={"profiles":{"BASS":"outside"}}))
     assert refused["isError"]
     print("scoped event filtering, comparison and path refusal OK",flush=True)

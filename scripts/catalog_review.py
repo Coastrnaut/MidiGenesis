@@ -150,20 +150,21 @@ def observations(scopes, link_roles=()):
                                            overlap_ticks=overlap, audibility="not measured")
     return {k:v[1] for k,v in findings.items()}
 
+PERFORMANCE={"ex_accent_shaping":["velocity"],"ex_phrase_crescendo":["velocity"],
+                "ex_articulation_contrast":["duration"],"ex_ensemble_timing":["start","duration"],
+                "ex_cadence_ritardando":["start","duration"],"ex_rubato_compensation":["start","duration"]}
+
 def classify(registry, lines):
     table={n["id"]:n for line in lines for n in line}
     readings={}
     rows=[]
     examples={}
-    expression={"ex_accent_shaping":["velocity"],"ex_phrase_crescendo":["velocity"],
-                "ex_articulation_contrast":["duration"],"ex_ensemble_timing":["start","duration"],
-                "ex_cadence_ritardando":["start","duration"],"ex_rubato_compensation":["start","duration"]}
     for entry in registry:
         name=entry["id"]
         effect,fields=lens(entry)
-        adapter=entry["accepts_shape_notes"] and name in expression
+        adapter=entry["accepts_shape_notes"] and name in PERFORMANCE
         if adapter:
-            fields=expression[name]
+            fields=PERFORMANCE[name]
         roles=set(entry["roles"])
         # The native existing-part adapters accept any permitted section performance.
         allowed=[i for i,line in enumerate(lines) if adapter or not line[0]["role"] or line[0]["role"] in roles]
@@ -209,9 +210,13 @@ def classify(registry, lines):
                          rationale=entry.get("description",entry["category"]),effect=effect,
                          evidence=group,events=ids,fields=fields,available=available,reason=reason,
                          manual_review=bool(finding and not reason),existing_note_adapter=adapter,
+                         operation="existing performance" if adapter else "observation only",
                          role_verified=bool(ids) and all(table[i]["role"] in roles for i in ids)))
     used={event for row in rows for event in row["events"]}
-    return dict(entries=rows,counts=dict(Counter(row["mode"] for row in rows)),registered=len(rows),
+    return dict(entries=rows,reason_counts=dict(Counter(row["reason"] or row["mode"] for row in rows)),
+                direct_ids=[row["id"] for row in rows if row["existing_note_adapter"]],
+                direct_effects=sorted({row["effect"] for row in rows if row["mode"]=="existing-part review"}),
+                counts=dict(Counter(row["mode"] for row in rows)),registered=len(rows),
                 observed_groups=examples,distinct_reviews=len({r["evidence"] for r in rows if r["manual_review"]}),
                 events={i:table[i] for i in sorted(used)},midi_exports=0,metric_vectors=0,score_pairs=0)
 

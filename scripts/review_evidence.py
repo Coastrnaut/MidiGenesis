@@ -267,8 +267,14 @@ def verify(part, after, plan, step, mapping=None):
     manual = step.get("morph", {}).get("changes", [])
     explicit = mapping is not None or ("morph" in step and "strategy" not in step["morph"])
     expected = [dict(n) for n in before]
+    if "velocity_limits" in plan:
+        lo,hi = plan["velocity_limits"]
+        require(all(lo<=v<=hi for v in (Counter(n["velocity"] for n in after) -
+                Counter(n["velocity"] for n in before))), "new velocity outside plan limits")
     if explicit:
         for change in mapping if mapping is not None else manual:
+            if "velocity_limits" in plan and "velocity" in change and change["velocity"]!=before[change["index"]-1]["velocity"]:
+                require(lo<=change["velocity"]<=hi,"edited velocity outside plan limits")
             expected[change["index"]-1].update(change)
         require(Counter(map(tuple4,expected)) == Counter(map(tuple4,after)), "event mapping changed on readback")
         for change in manual:
@@ -341,6 +347,8 @@ def detail(part, after, proposal, plan, step):
         for i, (a, b) in enumerate(zip(before, expected), 1):
             if tuple4(a) != tuple4(b):
                 events.append(dict(index=i, id=event_id(part,i), before=a,
+                                   changed_fields=[k for k in ("start","duration","pitch","velocity") if a[k]!=b[k]],
+                                   release_delta=b["start"]+b["duration"]-a["start"]-a["duration"],
                                    after=dict(zip(("start","duration","pitch","velocity"), tuple4(b))),
                                    original=location(part,a), location=location(part,b)))
     else:
@@ -518,7 +526,7 @@ def finish_report(report):
 
 def plan_scopes(plan, edits, lane, section):
     require(isinstance(plan, dict) and set(plan) <= {"hypothesis","goal","locks","stops","all_lanes",
-            "windows","repeat","kit","audio","profiles","require_measured","max_warnings","floors","lane_ranges"},
+            "windows","repeat","kit","audio","profiles","require_measured","max_warnings","floors","lane_ranges","velocity_limits"},
             "unrecognized plan field")
     require(isinstance(plan.get("hypothesis",""),str), "invalid hypothesis")
     goal = plan.get("goal",.9)
@@ -526,6 +534,9 @@ def plan_scopes(plan, edits, lane, section):
     for key in ("repeat","require_measured"):
         require(type(plan.get(key, False)) is bool, "invalid flag")
     require(set(plan.get("all_lanes", [])) <= {"start","release","duration","velocity","pitch"}, "invalid global lock")
+    limits = plan.get("velocity_limits", [1,127])
+    require(isinstance(limits,list) and len(limits)==2 and all(type(v) is int for v in limits)
+            and 1<=limits[0]<=limits[1]<=127, "invalid velocity limits")
     scopes = {(lane,section)}
     for key in ("locks","stops","windows"):
         require(isinstance(plan.get(key,[]),list), "expected a list for "+key)
@@ -778,7 +789,17 @@ def velocity_snapshot(tracks):
                        for key,val in (("p5",lo),("p95",hi))})
 
 
-def velocity_bounds(tracks, part, selected, baseline, goal):
+def velocity_bounds(tracks, part, selected, baseline, goal, plan=None):
+    plan=plan or {}
+    lo,hi=plan.get("velocity_limits",[1,127])
+    selected=set(selected)
+    requested=len(selected)
+    if "velocity" in plan.get("all_lanes",[]):
+        selected.clear()
+    for lock in plan.get("locks",[]):
+        if (lock["lane"]==part["request"]["lane"] and lock["section"]==part["request"]["section"]
+                and "velocity" in lock.get("fields",["velocity"])):
+            selected.discard(resolve(part,lock))
     # Every attainable pair of order statistics can be bounded by putting
     # some editable attacks at minimum velocity and all remaining ones at maximum.
     fixed = sorted(v for track in tracks.values() for _,_,_,v,ch in track["notes"] if ch!=9)
@@ -786,9 +807,13 @@ def velocity_bounds(tracks, part, selected, baseline, goal):
     if total<4:
         return {"status":"insufficient pitched observations"}
     varied = 0
+    # Keep the unchanged input reachable even when a selected attack is outside
+    # the requested limits. This relaxation can overstate remaining headroom.
+    lower,upper=lo,hi
     if part["context"]["channel"] != 9:
         for i in selected:
             velocity = part["request"]["notes"][i-1]["velocity"]
+            lower,upper=min(lower,velocity),max(upper,velocity)
             j = bisect.bisect_left(fixed,velocity)
             if j == len(fixed) or fixed[j]!=velocity:
                 return {"status":"unresolved pitched population"}
@@ -796,13 +821,22 @@ def velocity_bounds(tracks, part, selected, baseline, goal):
             varied += 1
     low_rank, high_rank = total*5//100, total*95//100
 
+    a,b=bisect.bisect_left(fixed,lower),bisect.bisect_left(fixed,upper)
     def value(rank, low_count):
-        pos = rank-low_count
-        return 1 if pos<0 else 127 if pos>=len(fixed) else fixed[pos]
+        if rank<a:
+            return fixed[rank]
+        if rank<a+low_count:
+            return lower
+        if rank<b+low_count:
+            return fixed[rank-low_count]
+        if rank<b+varied:
+            return upper
+        return fixed[rank-varied]
 
     best_span = max(value(high_rank,i)-value(low_rank,i) for i in range(varied+1))
     stats = baseline["velocity"]
-    result = dict(eligible_attacks=varied, minimum_p5=value(low_rank,varied), maximum_p95=value(high_rank,0),
+    result = dict(eligible_attacks=varied, requested=requested, excluded=requested-varied,
+                  velocity_limits=[lo,hi], relaxed_limits=[lower,upper], minimum_p5=value(low_rank,varied), maximum_p95=value(high_rank,0),
                   maximum_joint_span=best_span, observed_span=stats["span"])
     for side in ("chart","midi"):
         terms = baseline["bounds"][side]["bottlenecks"]
@@ -811,7 +845,13 @@ def velocity_bounds(tracks, part, selected, baseline, goal):
             result[side] = {"status":"unverified pitched population or weighting"}
             continue
         cap = baseline[side]+(best_span-stats["span"])*term["weight"]/127
-        result[side] = dict(upper_bound=cap, strict_goal_blocked=cap<=goal, no_span_headroom=best_span==stats["span"],
+        locked={t["metric"]:t["gap"] for t in terms if t["metric"] in
+                ("rhythm.syncopation","rhythm.meter_coherence","expression.microtiming")}
+        optimistic=1-sum(locked.values())-(1-best_span/127)*term["weight"]
+        result[side] = dict(upper_bound=cap, strict_goal_blocked=cap<=goal,
+                            fixed_onsets=dict(upper_bound=optimistic, fixed_losses=locked,
+                                strict_goal_blocked=optimistic<=goal,
+                                condition="Same pitched population, velocity scope, timing metrics and coverage. Other terms ideal."), no_span_headroom=best_span==stats["span"],
                             condition="Only velocity range varies. Other contributions and coverage stay fixed.")
     return result
 
