@@ -387,3 +387,13 @@ docs/lab/paper/sources.csv and 11 are new. Draft rows with verified metadata are
 C:/GIT/MidiGenesis-tmp/research-r/lit/register-rows-new.txt. They enter the register only through the claim records and
 the register generator, when a claim cites them. The check corrected seven entries in the literature scan: four
 listed as preprints have confirmed venues, one year (#33, 2020), and one venue (#8, CSEDU 2025).
+
+## 21. Target-card schema proposal (outside the repo at C:/GIT/MidiGenesis-tmp/research-r/card/target-card-schema.md)
+
+Proposed for engineering's `mg.experiment/1`: a `card` key the editor sees (question, writer, one or two named terms
+with direction and minimum, protections, sound check) and a separate runner-only `guards` key the editor does not see.
+Velocity-only and timing-only gains are labelled from the edited fields, not from the moved terms, and never count as
+"better". Six acceptance tests are listed. Against Music's step cards (approximate counts; the ledger grew during the
+read): the hidden guards are written into all 31 card texts, so the editor can see them; five steps name a velocity or
+timing term as the target, which the adopted card reports but does not reward; three steps missed their stated minimum
+and are still marked valid. Whether per-term deltas reach today's result files is unchecked.
