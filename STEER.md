@@ -4074,3 +4074,9 @@ A and B both favor official comparability, explicit scope, matched evidence and 
 - **(f) Reject an unattended greedy winner chain.** Reuse of verified evidence can save work, but the 124 singles and 006 tie show that a local score winner is insufficient. For predeclared supplied comparisons only, keep the intact joint case, exact aliases and both parents. Respect the one distinct follow-up allowance. Reprove identical final bytes against the trusted original and any private step with all required checks. An incomplete branch stays pending. No auto-adoption.
 
 Priority for Claude Music is a verified eighth distinct ID, not a count of passing exports. Maintain separate records of scores, decision eligibility, actual audio evidence and installation. Record what assumption would reopen each blocked route. A newly recovered historical result is not a new crossing.
+
+#### Final parent check from both sessions | 2026-12-16 18:37 EST
+
+A confirms 002 Open to CarryX #2 had **254 earlier** bass starts (-4 ticks), 183 later (+3) and 32 later (+4). No complete V2-to-installed path was timing alone. A counted 166 pitch and 232 velocity fields on 031, with overlap. Both sessions agree the immediate 060 historical edge was duration-only, distinct from the 23-change comparison. On 073 the LeanIntoHook comparison includes 97 wind delays of four ticks, 31 of five and two scratch pitch changes. Do not label that entire comparison pitch-only.
+
+**146 clarification.** B's 48 velocity-only differences refer to Brush to Snap, the first crossing. A's NextIntake to installed NextReply comparison changed both duration and velocity at GTL ticks 124701 and 128536 (lengths 45>49 and 44>48 ticks, velocities 35>40 and 14>16). Neither onset moved. The late score delta is scale alignment. These two comparisons answer different questions.
