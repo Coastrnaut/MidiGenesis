@@ -85,6 +85,7 @@
 using namespace mg;
 
 int runSuggest(const std::string&, const std::map<std::string, std::string>&);
+int runChartCommand(const std::vector<std::string>&, const std::map<std::string, std::string>&);  // src/cli/chart_identity_cli.cpp (MG-3607)
 int runMglCommand(int argc, char** argv);  // src/cli/mgl_cli.cpp (MG-161)
 int runJudgeCommand(int argc, char** argv);  // src/cli/judge_cli.cpp (MG-631)
 int runListenCommand(int argc, char** argv);  // src/cli/listen_cli.cpp (MG-632)
@@ -118,6 +119,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"chart-morph", {{"base", "out", "policy", "input-policy", "strength", "strategy", "indices", "seed", "approve-sha256", "lane", "section", "dialect", "source-sha256"}, {"catalog"}}},
         {"chart-write", {{"base", "out", "notes-from-midi", "track", "transpose", "transpose-degrees", "pitch-range", "note-indices"}, {}}},
         {"chart-extract", {{"dialect", "lane", "track", "section", "source-sha256", "boundary-policy", "out"}, {}}},
+        {"chart", {{"identity", "anchors", "dialect"}, {"json"}}},
         {"render", {{"out", "ab", "out-b", "loop-bars", "lead-in", "lead-out", "passes", "transpose"}, {"match-loudness"}}},
         {"export", {{"dir", "name", "out", "ports"}, {"no-audio", "replace", "format-0", "chord-symbols", "exclude-muted", "song-marks", "no-source-routes"}}},
         {"av", {{"dir", "name", "fps"}, {}}},
@@ -171,6 +173,7 @@ int usage() {
                  "  midigenesis suggest FILE.mgchart --reference-midi FILE.mid --dialect ID --weights PROFILE --lead CODE [--require-above 0.9] [--limit 3] [--json]\n"
                  "  midigenesis chart-morph --catalog | REQUEST.json [--base OLD.mgchart] [--out NEW.mgchart]\n"
                  "  midigenesis chart-write REQUEST.json [--base OLD.mgchart] [--transpose N|--transpose-degrees N|--pitch-range LOW,HIGH] [--note-indices I,J] [--notes-from-midi FILE.mid [--track NAME]] [--out NEW.mgchart]\n"
+                 "  midigenesis chart check --identity PARENT CANDIDATE --anchors ANCHORS.json [--dialect funk|industrial] [--json]   (read only: does CANDIDATE keep PARENT's attacks, timing and anchors? .mid or .mgchart; exit 0 pass, 5 fail, 7 unknown)\n"
                  "  midigenesis chart-extract OLD.mgchart --dialect funk|industrial --section N (--lane CODE|--track NAME) [--source-sha256 HASH] [--boundary-policy preserve] [--out REQUEST.json]\n"
                  "  midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--articulations none|keyswitch-basic|cc-basic|MAP.json] [--lanes LANES.json] [--exclude-muted] [--no-program-changes] [--song-marks] [--clips all|NAME,NAME=FIRST-LAST,...]\n"
                  "  midigenesis midi-export FILE.mid|FILE.mgproj --preview [--articulations ...] [--lanes LANES.json] [--exclude-muted] [--no-program-changes] [--clips ...]   (lists what would be added; writes nothing)\n"
@@ -2290,6 +2293,7 @@ int main(int argc, char** argv) {
         if (cmd == "chart-morph") return cmdChartWrite(a, true);
         if (cmd == "chart-write") return cmdChartWrite(a);
         if (cmd == "chart-extract") return cmdChartExtract(a);
+        if (cmd == "chart") return runChartCommand(a.positional, a.opts);
         if (cmd == "shape") return cmdShape(a);
         if (cmd == "beat-feel") return cmdBeatFeel(a);
         if (cmd == "bass-lag") return cmdBassLag(a);

@@ -1,0 +1,877 @@
+// MG-3607: the identity check of a manual chart edit (include/midigenesis/mgl/chart_identity.h,
+// specs/3607-mg-3607-identity-check/spec.md). Plain steps: read both MIDI files into lanes of notes, pair the attacks
+// slot by slot, judge each check, then write one JSON report and its text summary.
+#include "midigenesis/mgl/chart_identity.h"
+
+#include <algorithm>
+#include <cctype>
+#include <deque>
+#include <map>
+#include <set>
+#include <sstream>
+#include <tuple>
+
+#include "midigenesis/core/project.h"
+#include "midigenesis/midi/smf_canon.h"
+
+namespace mg::chart {
+
+const std::vector<std::string>& identityChecks() {
+    static const std::vector<std::string> k = {"attacks", "timing", "anchors", "outside", "controls", "conductor"};
+    return k;
+}
+
+namespace {
+
+// ---------------- reading ----------------
+
+struct Note {
+    int on = 0, off = 0, pitch = 0, vel = 0, ch = 0;
+    auto key() const { return std::tie(on, off, pitch, vel, ch); }
+    bool operator<(const Note& o) const { return key() < o.key(); }
+    bool operator==(const Note& o) const { return key() == o.key(); }
+};
+
+struct Lane {
+    std::string name;
+    std::vector<Note> notes;            // sorted
+    std::vector<std::string> controls;  // canonical lines, file order
+};
+
+struct Song {
+    bool ok = false;
+    std::string reason;
+    std::vector<Lane> lanes;
+    std::vector<std::string> conductor;  // header lines, then "<track>: <meta line>"
+    const Lane* lane(const std::string& name) const {
+        for (const auto& l : lanes)
+            if (l.name == name) return &l;
+        return nullptr;
+    }
+};
+
+bool isControl(const std::string& kind) {
+    return kind == "cc" || kind == "bend" || kind == "program" || kind == "pressure" || kind == "poly";
+}
+
+Song readSong(const std::vector<std::uint8_t>& smf) {
+    Song s;
+    const auto c = midi::canon::decodeCanonical(smf);
+    s.ok = c.ok;
+    s.reason = c.reason;
+    if (!c.ok) return s;
+    s.conductor = c.header;
+    std::map<std::string, int> seen;
+    for (std::size_t ti = 0; ti < c.tracks.size(); ++ti) {
+        const auto& t = c.tracks[ti];
+        Lane lane;
+        lane.name = t.name.empty() ? "track " + std::to_string(ti) : t.name;
+        if (const int n = ++seen[lane.name]; n > 1) lane.name += " #" + std::to_string(n);
+        std::map<std::pair<int, int>, std::deque<std::pair<int, int>>> open;  // (channel, pitch) -> (onset, loudness)
+        for (const auto& e : t.events) {
+            std::istringstream in(e);
+            long long tick = 0;
+            std::string kind;
+            in >> tick >> kind;
+            if (kind == "on") {
+                int ch = 0, p = 0, v = 0;
+                in >> ch >> p >> v;
+                open[{ch, p}].push_back({static_cast<int>(tick), v});
+            } else if (kind == "off") {
+                int ch = 0, p = 0;
+                in >> ch >> p;
+                auto& q = open[{ch, p}];
+                if (q.empty()) {
+                    lane.controls.push_back(e);  // a stray release is kept as an ordered event
+                    continue;
+                }
+                lane.notes.push_back({q.front().first, static_cast<int>(tick), p, q.front().second, ch});
+                q.pop_front();
+            } else if (isControl(kind)) {
+                lane.controls.push_back(e);
+            } else {
+                s.conductor.push_back(lane.name + ": " + e);
+            }
+        }
+        for (const auto& [chp, q] : open)  // never released: release -1
+            for (const auto& [on, v] : q) lane.notes.push_back({on, -1, chp.second, v, chp.first});
+        std::sort(lane.notes.begin(), lane.notes.end());
+        s.lanes.push_back(std::move(lane));
+    }
+    return s;
+}
+
+// ---------------- pairing (FR-2) ----------------
+
+struct Pairing {
+    std::vector<std::pair<Note, Note>> pairs;  // parent, candidate
+    std::vector<Note> removed, added;           // parent attacks without a partner, candidate attacks without one
+};
+
+void pairSlot(const std::vector<Note>& p, const std::vector<Note>& c, Pairing& out) {
+    std::vector<bool> up(p.size()), uc(c.size());
+    auto pass = [&](auto same) {
+        for (std::size_t i = 0; i < p.size(); ++i) {
+            if (up[i]) continue;
+            for (std::size_t j = 0; j < c.size(); ++j)
+                if (!uc[j] && same(p[i], c[j])) {
+                    up[i] = uc[j] = true;
+                    out.pairs.push_back({p[i], c[j]});
+                    break;
+                }
+        }
+    };
+    pass([](const Note& a, const Note& b) { return a == b; });
+    pass([](const Note& a, const Note& b) { return a.pitch == b.pitch; });
+    pass([](const Note&, const Note&) { return true; });  // the rest in rising pitch order
+    for (std::size_t i = 0; i < p.size(); ++i)
+        if (!up[i]) out.removed.push_back(p[i]);
+    for (std::size_t j = 0; j < c.size(); ++j)
+        if (!uc[j]) out.added.push_back(c[j]);
+}
+
+Pairing pairLane(const std::vector<Note>& p, const std::vector<Note>& c) {
+    std::map<std::pair<int, int>, std::pair<std::vector<Note>, std::vector<Note>>> slots;
+    for (const auto& n : p) slots[{n.on, n.off}].first.push_back(n);
+    for (const auto& n : c) slots[{n.on, n.off}].second.push_back(n);
+    Pairing out;
+    for (const auto& [slot, two] : slots) pairSlot(two.first, two.second, out);
+    std::sort(out.removed.begin(), out.removed.end());
+    std::sort(out.added.begin(), out.added.end());
+    return out;
+}
+
+// ---------------- verdict records ----------------
+
+int rank(const std::string& status) { return status == "fail" ? 2 : status == "unknown" ? 1 : 0; }
+std::string worst(const std::string& a, const std::string& b) { return rank(a) >= rank(b) ? a : b; }
+
+Json noteJson(const Note& n) {
+    return JsonObject{{"on", n.on}, {"off", n.off}, {"pitch", n.pitch}, {"velocity", n.vel}, {"channel", n.ch}};
+}
+std::string noteText(const Json& n) {
+    if (n.isString()) return n.asString();
+    if (!n.isObject()) return "none";
+    return "on " + std::to_string(n["on"].asInt()) + " off " + std::to_string(n["off"].asInt()) + " pitch " +
+           std::to_string(n["pitch"].asInt()) + " vel " + std::to_string(n["velocity"].asInt()) + " ch " +
+           std::to_string(n["channel"].asInt());
+}
+
+struct Failure {
+    std::string check, lane, phrase, kind;
+    int tick = 0;
+    Json before, after;
+    Json json() const {
+        Json j = JsonObject{{"check", check}, {"lane", lane}, {"tick", tick}, {"kind", kind}, {"before", before}, {"after", after}};
+        if (!phrase.empty()) j["phrase"] = phrase;
+        return j;
+    }
+};
+const Failure* earliest(const std::vector<Failure>& fs) {
+    const Failure* best = nullptr;
+    const auto& order = identityChecks();
+    auto idx = [&](const std::string& c) { return std::find(order.begin(), order.end(), c) - order.begin(); };
+    for (const auto& f : fs)
+        if (!best || std::make_tuple(f.tick, idx(f.check), f.lane) < std::make_tuple(best->tick, idx(best->check), best->lane))
+            best = &f;
+    return best;
+}
+
+bool sameTimes(const Note& a, const Note& b) { return a.on == b.on && a.off == b.off && a.pitch == b.pitch; }
+
+// FR-3: the first difference of a lane (or of a phrase span), from its unpaired attacks.
+std::optional<Failure> classify(const Pairing& pr, const std::string& lane,
+                                const std::map<std::string, Pairing>& all) {
+    const auto& r = pr.removed;
+    const auto& a = pr.added;
+    if (r.empty() && a.empty()) return std::nullopt;
+    auto elsewhere = [&](const Note& n, bool inAdded) {
+        for (const auto& [name, other] : all) {
+            if (name == lane) continue;
+            for (const auto& m : inAdded ? other.added : other.removed)
+                if (sameTimes(n, m)) return true;
+        }
+        return false;
+    };
+    Failure f;
+    f.check = "attacks";
+    f.lane = lane;
+    if (a.empty()) {
+        f.kind = elsewhere(r[0], true) ? "lane_reassigned" : "attack_deleted";
+        f.tick = r[0].on;
+        f.before = noteJson(r[0]);
+        return f;
+    }
+    if (r.empty()) {
+        f.kind = elsewhere(a[0], false) ? "lane_reassigned" : "attack_added";
+        f.tick = a[0].on;
+        f.after = noteJson(a[0]);
+        return f;
+    }
+    for (const auto& x : r)  // one attack became two
+        for (const auto& b1 : a)
+            for (const auto& b2 : a)
+                if (&b1 != &b2 && b1.on == x.on && b2.off == x.off && b1.off <= b2.on) {
+                    f.kind = "attack_split";
+                    f.tick = x.on;
+                    f.before = noteJson(x);
+                    f.after = noteJson(b1);
+                    return f;
+                }
+    for (const auto& x : a)  // two attacks became one
+        for (const auto& b1 : r)
+            for (const auto& b2 : r)
+                if (&b1 != &b2 && b1.on == x.on && b2.off == x.off && b1.off <= b2.on) {
+                    f.kind = "attack_merged";
+                    f.tick = x.on;
+                    f.before = noteJson(b1);
+                    f.after = noteJson(x);
+                    return f;
+                }
+    const Note& x = r[0];
+    const Note& y = a[0];
+    f.tick = std::min(x.on, y.on);
+    f.before = noteJson(x);
+    f.after = noteJson(y);
+    if (r.size() != a.size()) f.kind = a.size() > r.size() ? "attack_added" : "attack_deleted";
+    else if (elsewhere(x, true)) f.kind = "lane_reassigned";
+    else if (x.on == y.on) f.kind = "release_shift", f.check = "timing";
+    else if (x.off == y.off || x.off - x.on == y.off - y.on) f.kind = "onset_shift", f.check = "timing";
+    else f.kind = "substitution";
+    return f;
+}
+
+Pairing restrict(const Pairing& pr, int start, int end) {
+    Pairing out;
+    auto in = [&](const Note& n) { return n.on >= start && n.on < end; };
+    for (const auto& pc : pr.pairs)
+        if (in(pc.first)) out.pairs.push_back(pc);
+    for (const auto& n : pr.removed)
+        if (in(n)) out.removed.push_back(n);
+    for (const auto& n : pr.added)
+        if (in(n)) out.added.push_back(n);
+    return out;
+}
+
+std::string listingSha(const std::vector<Note>& notes) {
+    std::string text;
+    for (const auto& n : notes)
+        text += std::to_string(n.on) + " " + std::to_string(n.off) + " " + std::to_string(n.pitch) + " " + std::to_string(n.vel) +
+                " " + std::to_string(n.ch) + "\n";
+    return sha256Hex(text);
+}
+
+int lineTick(const std::string& line) {
+    std::istringstream in(line);
+    long long t = 0;
+    in >> t;
+    return static_cast<int>(t);
+}
+
+// The first difference of two ordered lists of lines, or nothing.
+std::optional<Failure> firstLineDiff(const std::vector<std::string>& p, const std::vector<std::string>& c, const std::string& check,
+                                     const std::string& lane, bool conductor) {
+    const std::size_t n = std::max(p.size(), c.size());
+    for (std::size_t i = 0; i < n; ++i) {
+        const bool hp = i < p.size(), hc = i < c.size();
+        if (hp && hc && p[i] == c[i]) continue;
+        Failure f;
+        f.check = check;
+        f.lane = lane;
+        f.kind = conductor ? "conductor_changed" : "control_changed";
+        const std::string& any = hp ? p[i] : c[i];
+        const auto colon = any.find(": ");
+        f.tick = conductor ? (colon == std::string::npos ? 0 : lineTick(any.substr(colon + 2))) : lineTick(any);
+        f.before = hp ? Json(p[i]) : Json();
+        f.after = hc ? Json(c[i]) : Json();
+        return f;
+    }
+    return std::nullopt;
+}
+
+// ---------------- anchors ----------------
+
+const std::set<std::string>& anchorKinds() {
+    static const std::set<std::string> k = {"motif_head", "entry", "exit", "unison", "kick_bass", "handoff"};
+    return k;
+}
+bool twoEvents(const std::string& kind) { return kind == "unison" || kind == "kick_bass" || kind == "handoff"; }
+
+Result<int> intField(const Json& o, const char* key, const std::string& where) {
+    if (!o[key].isInt()) return Result<int>::fail("chart.identity.anchors", where + "." + key + " must be a whole number");
+    const auto v = o[key].asInt();
+    if (v < 0 || v > 2147483647) return Result<int>::fail("chart.identity.anchors", where + "." + key + " is out of range");
+    return static_cast<int>(v);
+}
+
+Status onlyKeys(const Json& o, std::initializer_list<const char*> keys, const std::string& where) {
+    for (const auto& [k, v] : o.asObject())
+        if (std::none_of(keys.begin(), keys.end(), [&](const char* x) { return k == x; }))
+            return Status::fail("chart.identity.anchors", where + " has an unknown key '" + k + "'");
+    return okStatus();
+}
+
+}  // namespace
+
+Result<IdentityAnchors> identityAnchorsFromJson(const Json& j) {
+    using R = Result<IdentityAnchors>;
+    auto bad = [](const std::string& m) { return R::fail("chart.identity.anchors", m); };
+    if (!j.isObject()) return bad("the anchors file must be a JSON object");
+    if (auto st = onlyKeys(j, {"schema", "dialect", "required", "phrases"}, "the anchors file"); !st.ok()) return R(st.error());
+    if (j["schema"].asString() != kIdentityAnchorsSchema) return bad(std::string("schema must be ") + kIdentityAnchorsSchema);
+    IdentityAnchors a;
+    a.raw = j;
+    if (j.contains("dialect")) {
+        a.dialect = dialectFromName(j["dialect"].asString());
+        if (!a.dialect || !j["dialect"].isString()) return bad("dialect is funk or industrial");
+    }
+    if (j.contains("required")) {
+        if (!j["required"].isArray()) return bad("required must be a list of check names");
+        for (const auto& r : j["required"].asArray()) {
+            if (!r.isString() || r.asString().empty()) return bad("required holds check names (text)");
+            if (std::find(a.required.begin(), a.required.end(), r.asString()) == a.required.end()) a.required.push_back(r.asString());
+        }
+    }
+    if (a.required.empty()) a.required = identityChecks();
+    if (!j["phrases"].isArray()) return bad("phrases must be a list");
+    std::set<std::string> ids;
+    for (std::size_t i = 0; i < j["phrases"].size(); ++i) {
+        const Json& p = j["phrases"].asArray()[i];
+        const std::string where = "phrases[" + std::to_string(i) + "]";
+        if (!p.isObject()) return bad(where + " must be an object");
+        if (auto st = onlyKeys(p, {"id", "lane", "start", "end", "fields", "link", "anchors"}, where); !st.ok()) return R(st.error());
+        IdentityPhrase ph;
+        ph.id = p["id"].asString();
+        ph.lane = p["lane"].asString();
+        if (!p["id"].isString() || ph.id.empty()) return bad(where + ".id must be non-empty text");
+        if (!ids.insert(ph.id).second) return bad(where + ".id '" + ph.id + "' is used twice");
+        if (!p["lane"].isString() || ph.lane.empty()) return bad(where + ".lane must be non-empty text");
+        auto s = intField(p, "start", where);
+        auto e = intField(p, "end", where);
+        if (!s.ok()) return R(s.error());
+        if (!e.ok()) return R(e.error());
+        ph.start = s.value();
+        ph.end = e.value();
+        if (ph.end <= ph.start) return bad(where + ".end must be after start");
+        if (p.contains("link")) {
+            if (!p["link"].isString() || p["link"].asString().empty()) return bad(where + ".link must be non-empty text");
+            ph.link = p["link"].asString();
+        }
+        if (p.contains("fields")) {
+            if (!p["fields"].isArray()) return bad(where + ".fields must be a list");
+            ph.pitch = false;
+            for (const auto& f : p["fields"].asArray()) {
+                if (f.asString() == "pitch" && f.isString()) ph.pitch = true;
+                else if (f.asString() == "velocity" && f.isString()) ph.velocity = true;
+                else return bad(where + ".fields holds pitch or velocity");
+            }
+        }
+        if (p.contains("anchors") && !p["anchors"].isArray()) return bad(where + ".anchors must be a list");
+        if (p.contains("anchors"))
+            for (std::size_t k = 0; k < p["anchors"].size(); ++k) {
+                const Json& x = p["anchors"].asArray()[k];
+                const std::string at = where + ".anchors[" + std::to_string(k) + "]";
+                if (!x.isObject()) return bad(at + " must be an object");
+                if (auto st = onlyKeys(x, {"kind", "lane", "tick", "pitch", "with_lane", "with_tick", "with_pitch"}, at); !st.ok())
+                    return R(st.error());
+                IdentityAnchor an;
+                if (!x["kind"].isString() || x["kind"].asString().empty()) return bad(at + ".kind must be non-empty text");
+                an.kind = x["kind"].asString();  // an unknown kind is judged unknown, never refused here
+                if (x.contains("lane") && (!x["lane"].isString() || x["lane"].asString().empty())) return bad(at + ".lane must be non-empty text");
+                an.lane = x["lane"].asString();
+                auto t = intField(x, "tick", at);
+                if (!t.ok()) return R(t.error());
+                an.tick = t.value();
+                for (const char* key : {"pitch", "with_pitch"}) {
+                    if (!x.contains(key)) continue;
+                    if (!x[key].isInt() || x[key].asInt() < 0 || x[key].asInt() > 127) return bad(at + "." + key + " is a MIDI pitch 0-127");
+                    (std::string(key) == "pitch" ? an.pitch : an.withPitch) = static_cast<int>(x[key].asInt());
+                }
+                if (x.contains("with_tick")) {
+                    auto wt = intField(x, "with_tick", at);
+                    if (!wt.ok()) return R(wt.error());
+                    an.withTick = wt.value();
+                }
+                if (x.contains("with_lane") && (!x["with_lane"].isString() || x["with_lane"].asString().empty()))
+                    return bad(at + ".with_lane must be non-empty text");
+                an.withLane = x["with_lane"].asString();
+                if (twoEvents(an.kind) && an.withLane.empty()) return bad(at + " (" + an.kind + ") needs with_lane");
+                ph.anchors.push_back(std::move(an));
+            }
+        a.phrases.push_back(std::move(ph));
+    }
+    return a;
+}
+
+Result<std::vector<std::uint8_t>> identityMidiOfChart(std::string_view text, Dialect dialect) {
+    using R = Result<std::vector<std::uint8_t>>;
+    auto built = compileChart(text, dialect);
+    if (!built.ok()) return R::fail("chart.identity.chart", built.error().message);
+    for (const auto& problem : built.value().doc.problems)
+        if (problem.severity == Severity::Error) return R::fail("chart.identity.chart", problem.text());
+    return std::move(built).take().smf;
+}
+
+int identityExitCode(const Json& report) {
+    const auto s = report["status"].asString();
+    return s == "pass" ? 0 : s == "fail" ? 5 : 7;
+}
+
+namespace {
+
+struct AnchorEval {
+    Json json;
+    std::string status = "pass";
+    std::optional<Failure> failure;
+};
+
+std::string textSummary(const Json& r) {
+    std::ostringstream o;
+    std::string up = r["status"].asString();
+    std::transform(up.begin(), up.end(), up.begin(), [](unsigned char c) { return static_cast<char>(std::toupper(c)); });
+    o << "chart identity: " << up << "\n";
+    if (r["first_failure"].isObject()) {
+        const Json& f = r["first_failure"];
+        o << "first failure: " << f["check"].asString() << ", lane \"" << f["lane"].asString() << "\"";
+        if (f.contains("phrase")) o << ", phrase " << f["phrase"].asString();
+        o << ", tick " << f["tick"].asInt() << ": " << f["kind"].asString() << " (before: " << noteText(f["before"])
+          << "; after: " << noteText(f["after"]) << ")\n";
+    }
+    o << "checks:";
+    for (const auto& c : r["checks"].asArray())
+        o << " " << c["name"].asString() << " " << c["status"].asString() << (c["required"].asBool() ? "" : " (not required)") << ";";
+    o << "\n";
+    for (const auto& l : r["lanes"].asArray())
+        o << "  lane \"" << l["lane"].asString() << "\": " << l["status"].asString() << ", attacks " << l["parent_attacks"].asInt() << "/"
+          << l["candidate_attacks"].asInt() << ", pitch changes " << l["pitch_changes"].asInt() << ", velocity changes "
+          << l["velocity_changes"].asInt() << "\n";
+    for (const auto& p : r["phrases"].asArray()) {
+        o << "  phrase " << p["id"].asString() << " (" << p["lane"].asString() << " " << p["start"].asInt() << "-" << p["end"].asInt()
+          << "): " << p["status"].asString() << ", attacks " << p["parent_attacks"].asInt() << "/" << p["candidate_attacks"].asInt()
+          << ", anchors " << p["anchors"].size() << ", pitch changes " << p["pitch_changes"].asInt() << "\n";
+    }
+    for (const auto& g : r["links"].asArray()) {
+        o << "  link " << g["link"].asString() << ": " << g["status"].asString() << " (";
+        bool first = true;
+        for (const auto& m : g["members"].asArray()) {
+            o << (first ? "" : ", ") << m["id"].asString() << " " << m["status"].asString();
+            first = false;
+        }
+        o << ")\n";
+    }
+    for (const auto& u : r["unknown"].asArray()) o << "  unknown: " << u.asString() << "\n";
+    return o.str();
+}
+
+}  // namespace
+
+Json checkIdentity(const IdentityInput& parentIn, const IdentityInput& candidateIn, const IdentityAnchors& anchors,
+                   std::optional<Dialect> dialect) {
+    if (!dialect) dialect = anchors.dialect;
+    const Song P = readSong(parentIn.smf);
+    const Song C = readSong(candidateIn.smf);
+    Json report = Json::object();
+    report["schema"] = kIdentitySchema;
+    report["rules"] = kIdentityRules;
+    report["timing"] = kTimingRules;
+    auto inputJson = [](const IdentityInput& in, const Song& s) {
+        return Json(JsonObject{{"kind", in.kind}, {"source_sha256", in.sourceSha256}, {"midi_sha256", sha256Hex(in.smf)},
+                               {"readable", s.ok}});
+    };
+    report["parent"] = inputJson(parentIn, P);
+    report["candidate"] = inputJson(candidateIn, C);
+    report["anchors_sha256"] = sha256Hex(anchors.raw.dump());
+    Json unknownList = Json::array();
+    std::map<std::string, std::string> checkStatus;
+    for (const auto& c : identityChecks()) checkStatus[c] = "pass";
+    std::vector<Failure> failures;
+
+    if (!P.ok || !C.ok) {
+        for (auto& [c, s] : checkStatus) s = "unknown";
+        if (!P.ok) unknownList.push("parent.unreadable: " + P.reason);
+        if (!C.ok) unknownList.push("candidate.unreadable: " + C.reason);
+    }
+
+    // Lane names: parent order, then candidate-only lanes; lanes with nothing on either side are left out.
+    std::vector<std::string> names;
+    for (const auto* s : {&P, &C})
+        for (const auto& l : s->lanes)
+            if ((!l.notes.empty() || !l.controls.empty()) && std::find(names.begin(), names.end(), l.name) == names.end())
+                names.push_back(l.name);
+    static const Lane kEmpty;
+    auto laneOf = [&](const Song& s, const std::string& n) -> const Lane& {
+        const Lane* l = s.lane(n);
+        return l ? *l : kEmpty;
+    };
+    auto resolve = [&](const std::string& ref) -> std::string {
+        for (const auto* s : {&P, &C})
+            if (s->lane(ref)) return ref;
+        if (dialect)
+            if (const LaneInfo* info = dialectInfo(*dialect).lane(ref)) return info->trackName;
+        return {};
+    };
+
+    std::map<std::string, Pairing> pairings;
+    for (const auto& n : names) pairings[n] = pairLane(laneOf(P, n).notes, laneOf(C, n).notes);
+
+    // Phrases with their resolved lanes.
+    struct PhraseRef {
+        const IdentityPhrase* ph;
+        std::string lane;
+    };
+    std::vector<PhraseRef> phrases;
+    for (const auto& ph : anchors.phrases) phrases.push_back({&ph, resolve(ph.lane)});
+
+    // Anchors: resolve each one to its protected parent attacks (FR-5).
+    struct Resolved {
+        std::string lane1, lane2, problem;
+        std::vector<Note> first, second;
+    };
+    auto resolveAnchor = [&](const PhraseRef& pr, const IdentityAnchor& an) {
+        Resolved r;
+        if (!anchorKinds().count(an.kind)) {
+            r.problem = "anchor.kind_unknown";
+            return r;
+        }
+        r.lane1 = an.lane.empty() ? pr.lane : resolve(an.lane);
+        if (r.lane1.empty()) {
+            r.problem = "anchor.lane_unresolved";
+            return r;
+        }
+        auto at = [&](const std::string& lane, int tick, std::optional<int> pitch) {
+            std::vector<Note> out;
+            for (const auto& n : laneOf(P, lane).notes)
+                if (n.on == tick && (!pitch || n.pitch == *pitch)) out.push_back(n);
+            return out;
+        };
+        r.first = at(r.lane1, an.tick, an.pitch);
+        if (r.first.empty()) {
+            r.problem = "anchor.unresolved";
+            return r;
+        }
+        if (twoEvents(an.kind)) {
+            r.lane2 = resolve(an.withLane);
+            if (r.lane2.empty()) {
+                r.problem = "anchor.lane_unresolved";
+                return r;
+            }
+            r.second = at(r.lane2, an.withTick.value_or(an.tick), an.withPitch);
+            if (r.second.empty()) {
+                r.problem = "anchor.unresolved";
+                return r;
+            }
+        }
+        if ((an.kind == "entry" || an.kind == "exit") && r.lane1 == pr.lane) {
+            int lo = -1, hi = -1;
+            for (const auto& n : laneOf(P, pr.lane).notes)
+                if (n.on >= pr.ph->start && n.on < pr.ph->end) {
+                    if (lo < 0) lo = n.on;
+                    hi = n.on;
+                }
+            if (an.kind == "entry" && an.tick != lo) r.problem = "anchor.not_entry";
+            if (an.kind == "exit" && an.tick != hi) r.problem = "anchor.not_exit";
+        }
+        return r;
+    };
+    // The candidate partner of a parent attack ("nothing" when it lost its slot).
+    auto partner = [&](const std::string& lane, const Note& n) -> std::optional<Note> {
+        const auto it = pairings.find(lane);
+        if (it == pairings.end()) return std::nullopt;
+        for (const auto& [p, c] : it->second.pairs)
+            if (p == n) return c;
+        return std::nullopt;
+    };
+    // Every protected parent attack (lane, note): the union over all phrases.
+    std::set<std::pair<std::string, Note>> protectedNotes;
+    std::vector<std::vector<Resolved>> resolved(phrases.size());
+    for (std::size_t i = 0; i < phrases.size(); ++i)
+        for (const auto& an : phrases[i].ph->anchors) {
+            resolved[i].push_back(phrases[i].lane.empty() && an.lane.empty() ? Resolved{{}, {}, "anchor.lane_unresolved", {}, {}}
+                                                                              : resolveAnchor(phrases[i], an));
+            const auto& r = resolved[i].back();
+            if (!r.problem.empty()) continue;
+            for (const auto& n : r.first) protectedNotes.insert({r.lane1, n});
+            for (const auto& n : r.second) protectedNotes.insert({r.lane2, n});
+        }
+
+    // ---- lanes ----
+    Json lanesJson = Json::array();
+    std::map<std::string, std::vector<Failure>> fieldFailures;  // lane -> outside/field failures with the pair's onset
+    for (const auto& name : names) {
+        const Lane& pl = laneOf(P, name);
+        const Lane& cl = laneOf(C, name);
+        const Pairing& pr = pairings[name];
+        std::vector<const IdentityPhrase*> covering;
+        for (const auto& ref : phrases)
+            if (ref.lane == name) covering.push_back(ref.ph);
+        auto inSpan = [&](int on) {
+            return std::any_of(covering.begin(), covering.end(), [&](const IdentityPhrase* p) { return on >= p->start && on < p->end; });
+        };
+        std::string attacks = "pass", timing = "pass", outside = "pass", controls = "pass";
+        std::vector<Failure> laneFails;
+        if (auto f = classify(pr, name, pairings)) {
+            (f->check == "timing" ? timing : attacks) = "fail";
+            if (pl.notes.size() != cl.notes.size()) attacks = "fail";
+            laneFails.push_back(*f);
+            if (attacks == "fail" && f->check == "timing") {
+                Failure g = *f;
+                g.check = "attacks";
+                laneFails.push_back(g);
+            }
+        }
+        int pitchChanges = 0, velChanges = 0;
+        for (const auto& [p, c] : pr.pairs) {
+            if (p == c) continue;
+            pitchChanges += p.pitch != c.pitch;
+            velChanges += p.vel != c.vel;
+            if (protectedNotes.count({name, p})) continue;  // judged by its anchor
+            bool okP = true, okV = true, cov = false;
+            for (const auto* ph : covering)
+                if (p.on >= ph->start && p.on < ph->end) {
+                    cov = true;
+                    okP = okP && ph->pitch;
+                    okV = okV && ph->velocity;
+                }
+            Failure f{"outside", name, "", "", p.on, noteJson(p), noteJson(c)};
+            if (!cov) f.kind = "changed_outside_spans";
+            else if (p.ch != c.ch || (p.pitch != c.pitch && !okP) || (p.vel != c.vel && !okV)) f.kind = "field_not_authorised";
+            else continue;
+            fieldFailures[name].push_back(f);
+            laneFails.push_back(f);
+            outside = "fail";
+        }
+        std::vector<Note> po, co;
+        for (const auto& n : pl.notes)
+            if (!inSpan(n.on)) po.push_back(n);
+        for (const auto& n : cl.notes)
+            if (!inSpan(n.on)) co.push_back(n);
+        const std::string ps = listingSha(po), cs = listingSha(co);
+        if (ps != cs && outside == "pass") {
+            outside = "fail";
+            std::size_t i = 0;
+            while (i < po.size() && i < co.size() && po[i] == co[i]) ++i;
+            Failure f{"outside", name, "", "outside_bytes_differ", 0, Json(), Json()};
+            if (i < po.size()) f.before = noteJson(po[i]), f.tick = po[i].on;
+            if (i < co.size()) f.after = noteJson(co[i]), f.tick = i < po.size() ? std::min(po[i].on, co[i].on) : co[i].on;
+            laneFails.push_back(f);
+        }
+        if (auto f = firstLineDiff(pl.controls, cl.controls, "controls", name, false)) {
+            controls = "fail";
+            laneFails.push_back(*f);
+        }
+        if (!P.ok || !C.ok) attacks = timing = outside = controls = "unknown";
+        checkStatus["attacks"] = worst(checkStatus["attacks"], attacks);
+        checkStatus["timing"] = worst(checkStatus["timing"], timing);
+        checkStatus["outside"] = worst(checkStatus["outside"], outside);
+        checkStatus["controls"] = worst(checkStatus["controls"], controls);
+        Json lj = JsonObject{{"lane", name},
+                             {"parent_attacks", static_cast<int>(pl.notes.size())},
+                             {"candidate_attacks", static_cast<int>(cl.notes.size())},
+                             {"paired", static_cast<int>(pr.pairs.size())},
+                             {"pitch_changes", pitchChanges},
+                             {"velocity_changes", velChanges},
+                             {"attacks", attacks},
+                             {"timing", timing},
+                             {"controls", controls},
+                             {"outside", JsonObject{{"status", outside}, {"parent_sha256", ps}, {"candidate_sha256", cs}}},
+                             {"status", worst(worst(attacks, timing), worst(outside, controls))}};
+        const Failure* first = earliest(laneFails);
+        lj["first_failure"] = first ? first->json() : Json();
+        lanesJson.push(lj);
+        failures.insert(failures.end(), laneFails.begin(), laneFails.end());
+    }
+    if (auto f = firstLineDiff(P.conductor, C.conductor, "conductor", "conductor", true)) {
+        checkStatus["conductor"] = "fail";
+        failures.push_back(*f);
+    }
+
+    // ---- phrases ----
+    Json phrasesJson = Json::array();
+    std::map<std::string, std::string> phraseStatus;
+    std::map<std::string, std::vector<std::tuple<int, int, int>>> edits;  // id -> (offset, before pitch, after pitch)
+    for (std::size_t i = 0; i < phrases.size(); ++i) {
+        const auto& ref = phrases[i];
+        const IdentityPhrase& ph = *ref.ph;
+        Json pj = JsonObject{{"id", ph.id}, {"lane", ref.lane.empty() ? ph.lane : ref.lane}, {"start", ph.start}, {"end", ph.end}};
+        Json fields = Json::array();
+        if (ph.pitch) fields.push("pitch");
+        if (ph.velocity) fields.push("velocity");
+        pj["fields"] = fields;
+        pj["link"] = ph.link.empty() ? Json() : Json(ph.link);
+        Json overlaps = Json::array();
+        for (const auto& other : phrases)
+            if (other.ph != ref.ph && other.lane == ref.lane && !ref.lane.empty() && other.ph->start < ph.end && ph.start < other.ph->end)
+                overlaps.push(other.ph->id);
+        pj["overlaps"] = overlaps;
+        std::vector<Failure> fails;
+        std::string attacks = "pass", timing = "pass", anchorsStatus = "pass", fieldsStatus = "pass";
+        int pa = 0, ca = 0, pitchChanges = 0, velChanges = 0;
+        std::vector<Note> pn, cn;
+        if (ref.lane.empty()) {
+            attacks = timing = anchorsStatus = fieldsStatus = "unknown";
+            unknownList.push("phrase " + ph.id + ": lane '" + ph.lane + "' is not in either file");
+        } else {
+            for (const auto& n : laneOf(P, ref.lane).notes)
+                if (n.on >= ph.start && n.on < ph.end) pn.push_back(n);
+            for (const auto& n : laneOf(C, ref.lane).notes)
+                if (n.on >= ph.start && n.on < ph.end) cn.push_back(n);
+            pa = static_cast<int>(pn.size());
+            ca = static_cast<int>(cn.size());
+            const Pairing span = restrict(pairings[ref.lane], ph.start, ph.end);
+            if (auto f = classify(span, ref.lane, pairings)) {
+                (f->check == "timing" ? timing : attacks) = "fail";
+                if (pa != ca) attacks = "fail";
+                f->phrase = ph.id;
+                fails.push_back(*f);
+            }
+            for (const auto& [p, c] : span.pairs) {
+                if (p == c) continue;
+                pitchChanges += p.pitch != c.pitch;
+                velChanges += p.vel != c.vel;
+                if (p.pitch != c.pitch) edits[ph.id].push_back({p.on - ph.start, p.pitch, c.pitch});
+            }
+            for (const auto& f : fieldFailures[ref.lane])
+                if (f.tick >= ph.start && f.tick < ph.end && f.kind == "field_not_authorised") {
+                    fieldsStatus = "fail";
+                    Failure g = f;
+                    g.phrase = ph.id;
+                    fails.push_back(g);
+                }
+            // Union of protections: an attack protected by any phrase's anchor may not change inside this span either.
+            for (const auto& [p, c] : span.pairs)
+                if (!(p == c) && protectedNotes.count({ref.lane, p})) {
+                    fieldsStatus = "fail";
+                    fails.push_back({"anchors", ref.lane, ph.id, "anchor_changed", p.on, noteJson(p), noteJson(c)});
+                }
+        }
+        Json anchorsJson = Json::array();
+        for (std::size_t k = 0; k < ph.anchors.size(); ++k) {
+            const auto& an = ph.anchors[k];
+            const Resolved& r = resolved[i][k];
+            Json aj = JsonObject{{"kind", an.kind}, {"lane", r.lane1.empty() ? (an.lane.empty() ? ph.lane : an.lane) : r.lane1}, {"tick", an.tick}};
+            if (an.pitch) aj["pitch"] = *an.pitch;
+            if (twoEvents(an.kind) || !an.withLane.empty()) {
+                aj["with_lane"] = r.lane2.empty() ? Json(an.withLane) : Json(r.lane2);
+                aj["with_tick"] = an.withTick.value_or(an.tick);
+                if (an.withPitch) aj["with_pitch"] = *an.withPitch;
+            }
+            std::string st = "pass";
+            std::string reason;
+            if (!r.problem.empty()) {
+                st = "unknown";
+                reason = r.problem;
+                unknownList.push("phrase " + ph.id + " anchor " + std::to_string(k) + " (" + an.kind + "): " + r.problem);
+            } else {
+                auto checkEvents = [&](const std::string& lane, const std::vector<Note>& evs) {
+                    for (const auto& e : evs) {
+                        const auto c = partner(lane, e);
+                        if (c && *c == e) continue;
+                        st = "fail";
+                        reason = c ? "anchor.changed" : "anchor.attack_missing";
+                        Json after;
+                        if (c) after = noteJson(*c);
+                        else
+                            for (const auto& n : laneOf(C, lane).notes)
+                                if (n.on == e.on) {
+                                    after = noteJson(n);
+                                    break;
+                                }
+                        fails.push_back({"anchors", lane, ph.id, reason, e.on, noteJson(e), after});
+                        return;
+                    }
+                };
+                checkEvents(r.lane1, r.first);
+                if (st == "pass") checkEvents(r.lane2, r.second);
+                if (twoEvents(an.kind)) {
+                    auto rel = [&](const Note& a, const Note& b) {
+                        return an.kind == "handoff" ? Json(JsonObject{{"gap", b.on - a.off}})
+                                                    : Json(JsonObject{{"interval", b.pitch - a.pitch}, {"onset_gap", b.on - a.on}});
+                    };
+                    const Json before = rel(r.first.front(), r.second.front());
+                    const auto c1 = partner(r.lane1, r.first.front());
+                    const auto c2 = partner(r.lane2, r.second.front());
+                    const Json after = c1 && c2 ? rel(*c1, *c2) : Json();
+                    aj["relation"] = JsonObject{{"parent", before}, {"candidate", after}};
+                    if (st == "pass" && !(before == after)) {
+                        st = "fail";
+                        reason = "anchor.relation_changed";
+                        fails.push_back({"anchors", r.lane1, ph.id, reason, an.tick, before, after});
+                    }
+                }
+            }
+            aj["status"] = st;
+            aj["reason"] = reason.empty() ? Json() : Json(reason);
+            anchorsJson.push(aj);
+            anchorsStatus = worst(anchorsStatus, st);
+        }
+        if (!P.ok || !C.ok) attacks = timing = anchorsStatus = fieldsStatus = "unknown";
+        checkStatus["anchors"] = worst(checkStatus["anchors"], anchorsStatus);
+        for (const auto& f : fails)
+            if (f.check == "anchors") failures.push_back(f);
+        const std::string status = worst(worst(attacks, timing), worst(anchorsStatus, fieldsStatus));
+        phraseStatus[ph.id] = status;
+        pj["parent_attacks"] = pa;
+        pj["candidate_attacks"] = ca;
+        pj["pitch_changes"] = pitchChanges;
+        pj["velocity_changes"] = velChanges;
+        pj["checks"] = JsonObject{{"attacks", attacks}, {"timing", timing}, {"anchors", anchorsStatus}, {"fields", fieldsStatus}};
+        pj["anchors"] = anchorsJson;
+        pj["parent_sha256"] = listingSha(pn);
+        pj["candidate_sha256"] = listingSha(cn);
+        pj["status"] = status;
+        const Failure* first = earliest(fails);
+        pj["first_failure"] = first ? first->json() : Json();
+        phrasesJson.push(pj);
+    }
+
+    // ---- linked returns (FR-7) ----
+    Json linksJson = Json::array();
+    std::map<std::string, std::vector<std::string>> groups;
+    std::vector<std::string> groupOrder;
+    for (const auto& ph : anchors.phrases)
+        if (!ph.link.empty()) {
+            if (!groups.count(ph.link)) groupOrder.push_back(ph.link);
+            groups[ph.link].push_back(ph.id);
+        }
+    for (const auto& g : groupOrder) {
+        std::string st = "pass";
+        Json members = Json::array();
+        bool same = true;
+        for (const auto& id : groups[g]) {
+            st = worst(st, phraseStatus[id]);
+            members.push(JsonObject{{"id", id}, {"status", phraseStatus[id]}});
+            if (edits[id] != edits[groups[g].front()]) same = false;
+        }
+        linksJson.push(JsonObject{{"link", g}, {"members", members}, {"status", st}, {"same_edit", same}});
+    }
+
+    // ---- verdict (FR-8) ----
+    Json checks = Json::array();
+    std::string status = "pass";
+    std::set<std::string> required(anchors.required.begin(), anchors.required.end());
+    for (const auto& c : identityChecks()) {
+        checks.push(JsonObject{{"name", c}, {"required", required.count(c) > 0}, {"status", checkStatus[c]}});
+        if (required.count(c)) status = worst(status, checkStatus[c]);
+    }
+    for (const auto& r : anchors.required)
+        if (!checkStatus.count(r)) {
+            checks.push(JsonObject{{"name", r}, {"required", true}, {"status", "unknown"}});
+            unknownList.push("required check '" + r + "' is not known to " + std::string(kIdentityRules));
+            status = worst(status, "unknown");
+        }
+    std::vector<Failure> requiredFailures;
+    for (const auto& f : failures)
+        if (required.count(f.check)) requiredFailures.push_back(f);
+    const Failure* first = earliest(requiredFailures);
+    report["status"] = status;
+    report["first_failure"] = first && status == "fail" ? first->json() : Json();
+    report["checks"] = checks;
+    report["lanes"] = lanesJson;
+    report["phrases"] = phrasesJson;
+    report["links"] = linksJson;
+    report["unknown"] = unknownList;
+    report["text"] = textSummary(report);
+    return report;
+}
+
+}  // namespace mg::chart
