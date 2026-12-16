@@ -100,3 +100,18 @@ rules, as a separate arm.
    would change the rule that owner listening is never scored. Without it, research can say "the score rose and these
    audio measures moved", never "it sounds better".
 3. Whether to run RQ4 as a CLI-only lane now or after engineering's F15-F19.
+
+## 7. Update, 2026-12-16 evening (reported by Music)
+
+- Music adopted the target card. Each step in Music's private-step ledger (outside the repo, in the
+  MidiGenesis-tmp music-work ledger) now records every chart term value, its deltas against the parent and the
+  trusted original, and the card. Steps made before about 18:30 EST hold term names only; their values can be
+  recomputed from the stored source. This is the data RQ2 needs.
+- RQ1 uses existing renders only: the 7 qualifiers in out-repo checkpoint 03 and their V2 parents in checkpoint 02.
+  No new renders for research, and no audio in git.
+- Owner rulings as relayed by Music (to be confirmed against the owner's record before research cites them): hooks
+  must stay recognisable, which comes before the 90 target; semitone re-pitches of backing parts are allowed
+  (decision 111); lowering velocities counts only with REAPER audibility receipts (decisions 108, 110).
+- A worked case of section 2: pilot 129 reached 90.026 only by changing 63% of the lead and losing the hook, with
+  velocity span as the binding term. Under the hook rule its route is closed at about 89.76. The score could be
+  raised past 90 only by damaging what makes the song recognisable, so a pass is not, by itself, a better song.
