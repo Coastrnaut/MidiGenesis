@@ -350,3 +350,13 @@ code locations (C:/GIT/MidiGenesis-tmp/r4-confirm/report.md). On finding 4, the 
 to 4 unreadable lines while the repository's midi-export stops at the first checker error. Next under F13 (MG-3620):
 checker diagnostics and FORMAT.md corrections, with no MIDI change. Changes to what the charts play need an owner
 ruling and a new format version, so existing charts keep their bytes. Findings 1-3 are no longer open.
+
+## 18. Industrial before any loop (agent report, outside the repo at C:/GIT/MidiGenesis-tmp/research-r/industrial/industrial-terms.md)
+
+From reading the code and the charts (term values are the agent's estimates, not analyzer output): main has no
+industrial weight profile, so a loop would need one first; rock is the likely stand-in (12 of 19 units known, one
+velocity unit about 0.066 points). Industrial velocity range sits near its floor (median 0.283 against funk's
+0.65-0.96), leaving about 6 points of velocity-only room against funk's 1.76, so the velocity gaming route is three
+times wider. The score rewards on-beat, repeated bars, the opposite of funk, and metal-hit lanes count as pitched
+notes. No recorded score pairs exist, so whether MIDI is again a fixed function of chart is open. Before an industrial
+loop: an industrial profile, recorded analyzer values, and the guards listed in the report.
