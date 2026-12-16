@@ -730,13 +730,19 @@ void registerMglTools(ToolRegistry& r) {
     writer.title = "Serialize notes as MG Chart source";
     writer.description = "Return a new chart (bars required) or a proposed replacement of one section lane "
                          "(source, source_sha256 and 1-based section required). Pass notes in generator.run format, "
-                         "relative to the section at 480 PPQ. No file or project is changed.";
+                         "relative to the section at 480 PPQ. On an intact extraction, request transpose, transpose_degrees or pitch_range. No file or project is changed.";
     writer.inputSchema = Json::parse(R"js({"type":"object","additionalProperties":false,"required":["dialect","lane","notes"],
       "properties":{"dialect":{"type":"string","enum":["industrial","funk"],"maxLength":10},
       "lane":{"type":"string","minLength":1,"maxLength":32},"section":{"type":"integer","minimum":1},
       "bars":{"type":"integer","minimum":1,"maximum":200},"tempo":{"type":"integer","minimum":20,"maximum":400},
       "source":{"type":"string","minLength":1,"maxLength":262144},"source_sha256":{"type":"string","minLength":64,"maxLength":64},
       "scope_sha256":{"type":"string","minLength":64,"maxLength":64},
+      "transpose":{"type":"integer","minimum":-48,"maximum":48,"description":"Semitone shift"},
+      "transpose_degrees":{"type":"integer","minimum":-21,"maximum":21,"description":"Scale steps in the declared key"},
+      "pitch_range":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"integer","minimum":0,"maximum":127},
+        "description":"Low and high MIDI pitches for octave folding"},
+      "note_indices":{"type":"array","minItems":1,"maxItems":4096,"items":{"type":"integer","minimum":1,"maximum":4096},
+        "description":"1-based editable note positions in the extraction. Omit for all editable notes."},
       "boundary_policy":{"type":"string","enum":["preserve"],"maxLength":8},
       "locked_notes":{"type":"array","maxItems":4096,"items":{"type":"object","additionalProperties":false,
         "required":["start","duration","pitch","velocity"],"properties":{

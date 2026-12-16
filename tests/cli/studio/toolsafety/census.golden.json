@@ -904,7 +904,7 @@
    ],
    "class": "read_only",
    "closed": true,
-   "description_sha256": "e23b069d9c0b05ecf2e8c1485cca272da3ea03b265b0b870cebf2c1dec8424f5",
+   "description_sha256": "3fe619303b1afa15ecea718f7f2cee1c642f39330efdcee97ad2eab7f380bb89",
    "grant": "",
    "hosts": [
     "midigenesis_mcp",
@@ -914,7 +914,7 @@
    "name": "chart.write",
    "required_ok": true,
    "roles": [],
-   "schema_sha256": "6af499c5dc44b878b240162f175b18833d2db8a20f934a9e50f2eeefdbbde077",
+   "schema_sha256": "a64abba6306522bdcd367d31aea94f5b38fc0143d23c54dc3343c2429aa46644",
    "source": "registry",
    "strict": false,
    "unbounded_numbers": 10,

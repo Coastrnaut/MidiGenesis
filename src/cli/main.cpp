@@ -97,7 +97,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"restyle", {{"track", "bars", "seed", "ornament", "passing", "neighbor", "syncopation", "octave", "out"}, {}}},
         {"validate", {{}, {"lenient"}}},
         {"analyze", {{"weights", "brief", "melody-track"}, {"all"}}},
-        {"chart-write", {{"base", "out", "notes-from-midi", "track"}, {}}},
+        {"chart-write", {{"base", "out", "notes-from-midi", "track", "transpose", "transpose-degrees", "pitch-range", "note-indices"}, {}}},
         {"chart-extract", {{"dialect", "lane", "track", "section", "source-sha256", "boundary-policy", "out"}, {}}},
         {"render", {{"out", "ab", "out-b", "loop-bars", "lead-in", "lead-out", "passes", "transpose"}, {"match-loudness"}}},
         {"export", {{"dir", "name", "out", "ports"}, {"no-audio", "replace", "format-0", "chord-symbols", "exclude-muted", "song-marks", "no-source-routes"}}},
@@ -148,7 +148,7 @@ int usage() {
                  "  midigenesis export FILE.mid|FILE.mgproj --out OUT.mid [--ports N] [--no-source-routes]   (MIDI only; lanes placed by the channel plan, OUT-portN.mid per port)\n"
                  "  midigenesis av FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--fps N]   (audiovisual package + visual feed)\n"
                  "  midigenesis midi-export FILE.mgchart --dialect funk|industrial --out FILE.mid [--credit TEXT]\n"
-                 "  midigenesis chart-write REQUEST.json [--base OLD.mgchart] [--notes-from-midi FILE.mid [--track NAME]] [--out NEW.mgchart]\n"
+                 "  midigenesis chart-write REQUEST.json [--base OLD.mgchart] [--transpose N|--transpose-degrees N|--pitch-range LOW,HIGH] [--note-indices I,J] [--notes-from-midi FILE.mid [--track NAME]] [--out NEW.mgchart]\n"
                  "  midigenesis chart-extract OLD.mgchart --dialect funk|industrial --section N (--lane CODE|--track NAME) [--source-sha256 HASH] [--boundary-policy preserve] [--out REQUEST.json]\n"
                  "  midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--articulations none|keyswitch-basic|cc-basic|MAP.json] [--lanes LANES.json] [--exclude-muted] [--no-program-changes] [--song-marks] [--clips all|NAME,NAME=FIRST-LAST,...]\n"
                  "  midigenesis midi-export FILE.mid|FILE.mgproj --preview [--articulations ...] [--lanes LANES.json] [--exclude-muted] [--no-program-changes] [--clips ...]   (lists what would be added; writes nothing)\n"
@@ -1698,6 +1698,16 @@ int cmdChartWrite(const Args& a) {
         for (const auto& n : selected->notes)
             notes.emplace_back(JsonObject{{"start",n.start},{"duration",n.duration},{"pitch",n.pitch},{"velocity",n.velocity}});
         request.value()["notes"] = std::move(notes);
+    }
+    for (const std::string option : {"transpose", "transpose-degrees", "pitch-range", "note-indices"}) {
+        if (!a.has(option)) continue;
+        auto key = option;
+        std::replace(key.begin(), key.end(), '-', '_');
+        if (request->contains(key)) return fail(2, "Duplicate pitch edit field: " + key);
+        const auto rawValue = a.get(option);
+        const auto value = Json::parse(option == "pitch-range" || option == "note-indices" ? "[" + rawValue + "]" : rawValue, limits);
+        if (!value) return fail(2, "Invalid number or comma-separated list for --" + option);
+        request.value()[key] = value.value();
     }
     const auto result = chart::writeChart(request.value());
     if (!result) return fail(5, "[" + result.error().code + "] " + result.error().message);

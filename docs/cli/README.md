@@ -44,6 +44,14 @@ Use the updated reader for these files. A note ending at the start or starting
 at the end belongs outside the interval. Silent lanes remain in the export.
 Keep chart and MIDI comparisons separate because missing-data rules differ.
 
+For a pitch edit, give `chart-write` an unmodified extraction and its original
+base. Pick one of `--transpose N` (−48 to 48 semitones),
+`--transpose-degrees N` (−21 to 21 scale steps, declared key required), or
+`--pitch-range LOW,HIGH` (shift by octaves into an inclusive MIDI range at
+least 12 pitches wide). Add `--note-indices 1,3` for the first and third
+editable notes. Omit it to select all editable notes. Drum lanes are excluded.
+Review the added and removed events before keeping the proposal.
+
 Run `midigenesis strategies --shape-notes` for existing-part strategies.
 The extracted `request.notes` array has four fields per attack. The adjacent
 `context` describes the sounding pitches' declared key when known, written

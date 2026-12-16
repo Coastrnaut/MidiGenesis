@@ -6,6 +6,7 @@
 #include <iterator>
 #include <map>
 #include <set>
+#include "midigenesis/generators/pipeline.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/lanes.h"
 #include "midigenesis/mgl/chart_check.h"
@@ -58,6 +59,71 @@ std::string crossingMessage(const LaneInfo& lane, const Row& row, std::size_t se
         if (section + 1 < count) msg += " (review following section " + std::to_string(section + 2) + ")";
     }
     return msg + ". A single-section take would split a sounding note. No change made.";
+}
+
+// Only move pitches of existing, explicitly scoped events. Never pass a whole project to the pipeline.
+Result<Rows> pitchEdit(const Json& request, const Composition& score, std::size_t target,
+                       int begin, int finish, const Rows& rows) {
+    using Output = Result<Rows>;
+    const int count = static_cast<int>(request.contains("transpose")) + static_cast<int>(request.contains("transpose_degrees")) +
+                      static_cast<int>(request.contains("pitch_range"));
+    if (count != 1 || !request.contains("scope_sha256") || score.tracks[target].channel == 9)
+        return Output::fail("chart.write.pitch", "Choose one pitch operation on an extracted pitched lane");
+    Rows original;
+    for (auto r : events(score.tracks[target])) {
+        if (r[0] < begin || r[0] + r[1] > finish) continue;
+        r[0] -= begin;
+        original.push_back(r);
+    }
+    if (rows != original) return Output::fail("chart.write.pitch_base", "Use the original extracted notes in order");
+    gen::PipelineTransform op;
+    if (request.contains("transpose")) {
+        if (!bounded(request["transpose"], -48, 48)) return Output::fail("chart.write.pitch", "Expected -48..48 semitones");
+        op.name = "transpose";
+        op.args["semitones"] = static_cast<double>(request["transpose"].asInt());
+    } else if (request.contains("transpose_degrees")) {
+        if (!score.keyDeclared || !bounded(request["transpose_degrees"], -21, 21))
+            return Output::fail("chart.write.pitch", "Scale shifts require a declared key and -21..21 steps");
+        op.name = "transpose_degrees";
+        op.args["steps"] = static_cast<double>(request["transpose_degrees"].asInt());
+    } else {
+        const auto& range = request["pitch_range"];
+        if (!range.isArray() || range.size() != 2 || !bounded(range.asArray()[0], 0, 127) ||
+            !bounded(range.asArray()[1], 0, 127) || range.asArray()[1].asInt() - range.asArray()[0].asInt() < 11)
+            return Output::fail("chart.write.pitch", "Pitch range needs at least twelve consecutive MIDI pitches");
+        op.name = "clamp_range";
+        op.args["low"] = static_cast<double>(range.asArray()[0].asInt());
+        op.args["high"] = static_cast<double>(range.asArray()[1].asInt());
+    }
+    std::set<std::size_t> selection;
+    if (request.contains("note_indices")) {
+        const auto& indices = request["note_indices"];
+        if (!indices.isArray() || !indices.size() || indices.size() > rows.size())
+            return Output::fail("chart.write.selection", "Select one or more editable notes");
+        for (const auto& idx : indices.asArray())
+            if (!bounded(idx, 1, static_cast<int>(rows.size())) ||
+                !selection.insert(static_cast<std::size_t>(idx.asInt() - 1)).second)
+                return Output::fail("chart.write.selection", "Use unique 1-based editable note indices");
+    }
+    Rows result;
+    std::vector<Note> selected;
+    for (std::size_t i = 0; i < rows.size(); ++i) {
+        const auto& r = rows[i];
+        if (!selection.empty() && !selection.count(i)) result.push_back(r);
+        else selected.push_back({0, begin + r[0], r[1], r[2], r[3]});
+    }
+    gen::Context ctx;
+    ctx.timeMap = score.timeMap;
+    ctx.key = score.key;
+    RandomStream rng(0);
+    const int first = ctx.timeMap.tickToBar(begin).bar;
+    auto moved = gen::applyPipelineTransform(selected, gen::LayerType::Pitched, op, ctx, first,
+                                             ctx.timeMap.tickToBar(finish - 1).bar - first + 1, rng);
+    if (!moved) return moved.error();
+    if (moved->size() != selected.size()) return Output::fail("chart.write.count", "Pitch edit changed note count");
+    for (const auto& n : moved.value())
+        result.push_back({static_cast<int>(n.start) - begin, static_cast<int>(n.duration), n.pitch, n.velocity});
+    return result;
 }
 
 std::string scopeHash(const Json& r) {
@@ -212,7 +278,7 @@ Result<Json> writeChart(const Json& request) {
     if (!notes.isArray() || notes.size() == 0 || notes.size() > 4096)
         return R::fail("chart.write.notes", "Supply 1 to 4096 note records");
     static const std::set<std::string> fields{"dialect","lane","notes","source","source_sha256","scope_sha256","section","bars","tempo",
-                                               "boundary_policy","locked_notes"};
+                                               "boundary_policy","locked_notes","transpose","transpose_degrees","pitch_range","note_indices"};
     const bool preserve = request.contains("boundary_policy");
     if (preserve != request.contains("locked_notes") ||
         (preserve && (!revision || request["boundary_policy"].asString() != "preserve" ||
@@ -265,9 +331,15 @@ Result<Json> writeChart(const Json& request) {
         wanted.push_back({static_cast<int>(n["start"].asInt()), static_cast<int>(n["duration"].asInt()),
                           static_cast<int>(n["pitch"].asInt()), static_cast<int>(n["velocity"].asInt())});
     }
-    std::stable_sort(wanted.begin(), wanted.end());
     const int finish = begin + length;
     const auto before = toComposition(original->song, doc);
+    if (request.contains("transpose") || request.contains("transpose_degrees") ||
+        request.contains("pitch_range") || request.contains("note_indices")) {
+        auto moved = pitchEdit(request, before, target, begin, finish, wanted);
+        if (!moved) return moved.error();
+        wanted = std::move(moved).take();
+    }
+    std::stable_sort(wanted.begin(), wanted.end());
     JsonArray locked;
     for (const auto& row : events(before.tracks.at(target))) {
         if (!crosses(row, begin, finish)) continue;

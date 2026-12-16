@@ -6,6 +6,7 @@
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/workspace/chart_project.h"
 #include <cstdio>
+#include <tuple>
 
 #define CHECK_WRITE(x) do { if (!(x)) { std::fprintf(stderr, "chart writer failed at %d: %s\n", __LINE__, #x); return 1; } } while (false)
 
@@ -58,6 +59,36 @@ MG_TEST_MAIN_ARGS(chart_writer_check, int argc, char** argv) {
             CHECK_WRITE(!writeChart(invalid));
             invalid.mutObject().erase("scope_sha256");
             CHECK_WRITE(!writeChart(invalid));
+            for (const auto& [op, value, pitch] : std::vector<std::tuple<std::string, Json, int>>{
+                     {"transpose",-12,21}, {"transpose_degrees",1,35}, {"pitch_range",JsonArray{60,71},69}}) {
+                auto shift = request;
+                shift[op] = value;
+                shift["note_indices"] = JsonArray{1};
+                auto shifted = tools.call("chart.write", shift, ctx);
+                CHECK_WRITE(shifted && !shifted->isError);
+                const auto& delta = shifted->structured;
+                CHECK_WRITE(delta["removed"].size() == 1 && delta["added"].size() == 1);
+                auto expectedNote = request["notes"].asArray().front();
+                CHECK_WRITE(delta["removed"].asArray().front().dump() == expectedNote.dump());
+                expectedNote["pitch"] = pitch;
+                CHECK_WRITE(delta["added"].asArray().front().dump() == expectedNote.dump());
+                auto readback = query;
+                readback["source"] = delta["source"];
+                auto checkLocks = extractChart(readback);
+                CHECK_WRITE(checkLocks && checkLocks.value()["request"]["locked_notes"].dump() == locked.dump());
+            }
+            auto badShift = request;
+            badShift["transpose"] = -48;
+            CHECK_WRITE(!writeChart(badShift));
+            badShift["transpose"] = 12;
+            badShift["note_indices"] = JsonArray{1,1};
+            CHECK_WRITE(!writeChart(badShift));
+            badShift["note_indices"] = JsonArray{1};
+            badShift["transpose_degrees"] = 1;
+            CHECK_WRITE(!writeChart(badShift));
+            badShift.mutObject().erase("transpose_degrees");
+            badShift["notes"].mutArray().front()["pitch"] = 60;
+            CHECK_WRITE(!writeChart(badShift));
             auto& attack = request["notes"].mutArray().front();
             attack["velocity"] = attack["velocity"].asInt() == 90 ? 91 : 90;
             auto changed = writeChart(request);

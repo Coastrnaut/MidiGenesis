@@ -104,6 +104,12 @@ For notes crossing a section edge, pass `boundary_policy: "preserve"` to
 Only `request.notes` uses editable section-relative ticks. Omitting the
 policy keeps strict refusal. If readback fails, leave the source unchanged.
 
+For an explicit pitch change on the untouched extraction, add one field to
+`chart.write`: `transpose` (semitones), `transpose_degrees` (declared scale
+steps), or `pitch_range` (inclusive low and high MIDI pitches, octave shifts).
+Optional `note_indices: [1,3]` selects the first and third editable notes.
+The default selects all editable notes. Locked notes stay outside the list.
+
 The `accepts_shape_notes` field of `generator.describe` identifies existing-part
 strategies. Check `enabled` independently. The four fields in `part.request.notes`
 fit `shape_notes` without conversion. The enclosing context is read-only.
