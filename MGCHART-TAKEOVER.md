@@ -2,7 +2,7 @@
 
 Approved 2026-12-16 · 30 owner decisions · 30 deliverables · Windows first
 
-Review 7 of 10 · 7B — First crossing, then widen · In review until the final transfer
+Review 8 of 10 · 8C — Check identity on every changed phrase · In review until the final transfer
 
 **Handoff status.** The owner chose 7B, 8C, 9A and 10A in Music B. These are refinements of execution within the same 30 decisions and deliverables. Reviews 7–10 apply them in order. Wait for the final checked review before the PDF or Claude launch. The product baseline remains MG-3605. Verify current refs and ownership before acknowledging.
 
@@ -72,6 +72,19 @@ Read the [15:29 handoff and 15:50 EST closeout](https://github.com/Coastrnaut/Mi
 Work with finite supplied choices and explicitly directed edits of supplied material. The catalogue audit examines existing implementations. It does not commission autonomous composition, replacement passages or unrestricted score rewriting. Preserve the trusted reference when evidence is incomplete, inconsistent or stale. A selected private revision never implies installation, distribution, paid calls or permission to change owner projects.
 
 **Acceptance for the funk study.** Compare every result with its own immutable credited parent. Require native CHART > 0.90, CHART delta > 1e-9 and MIDI delta > 1e-9, all unrounded. MIDI has no absolute threshold. Require the native hard gate, the same coverage, basis, exclusions and exact known and unknown metric identities on each side. Record gained and lost terms separately. A gained term is useful diagnostic evidence but changes comparability. Log denominator and population changes even when the metric remains known. Keep funk dialect and weights, named lead and track, credit, tempo, 28 ordered chunks including conductor and empty lanes, controllers, bends, resets, written stops and protected attacks/releases. Preserve all bytes outside authorized spans. A linked group passes as a whole. Use a compatible native reader for ordered TAKE (Review34 or later).
+
+**Owner choice 8C. Wider manual scope.** Review explicitly supplied edits to any existing part, including lead, accompaniment, percussion and each return. This expands which parts may be reviewed. It does not unlock protected events, authorize invented material or permit blanket rewriting. Every changed phrase needs an individual identity check. A section-wide average cannot substitute for one.
+
+| Record for each phrase occurrence | Required proof |
+|---|---|
+| Before comparison | Pin the trusted original and current parent, lane, section occurrence, phrase boundaries, tick and bar interval, immutable event IDs and original indices. State the purpose, exact permitted field changes and protected features before scoring. Include relevant neighboring events. |
+| Musical identity | Identify the recognizable hook or response and its anchors. Preserve deliberate unisons, phrase entries and exits, intended rests and band stops, the established kick–bass relationship, and the lead/answer handoff. Record the specific event pairs, order, gaps or limits that establish those relationships. |
+| Invariants | Preserve the one-to-one identity and count of original attacks, including per-lane and per-phrase counts. No added, deleted, split, merged, duplicated or reassigned attacks. Preserve form, tempo map, meter, key, named lead, protected onset and release times, controller and bend order, credit and routing. Only explicitly permitted existing-note fields may differ. |
+| Reproof | Compare every occurrence to its parent and check accumulated identity against the original. Use exact source ranges, readback and exported MIDI. Report the first changed protected event or failed relation by lane and absolute tick, with before/after evidence. An unknown required identity check blocks that candidate. |
+
+For overlapping phrases use the union of protections. A timing change cannot move an event through a stop, erase a pickup or evade a lock by shifting its index. Check the handoff on both sides of an edit, including across a boundary. A repeated source pattern does not grant permission to change every use. Compare linked returns together and retain each occurrence's own proof.
+
+This study contract is stricter than the general product catalogue. A manual action that would remove or merge attacks can stay documented and independently tested for compatibility while being ineligible here. No catalogue operation, request label or score can override the study contract. No routine listening vote is required. A sound-dependent claim without matched evidence remains unresolved.
 
 **Decision record.** Give each comparison separate fields for integrity, comparability, both raw deltas, strict qualification, local regressions, eligibility for selection, required audio, private selection and installation. A score gain alone establishes no audible benefit. Apply the declared floor and safety checks before selection. Stable IDs can order a display. They never resolve a sound question or authorize a switch. Where required evidence is pending, retain the parent now and keep the unresolved question visible.
 
@@ -239,7 +252,7 @@ Engineering · 12–22 h · Requires F03, F09
 
 Bind the parent digest, exact authorized spans, section, lane, original indices and protection manifest to each request in chart_writer.cpp. Reject ambiguous overlaps and stale references. Retain separate exact source receipts for comment-only and blank-line changes even when both compile to the same MIDI. Preserve the provenance of each branch.
 
-**Acceptance** — Change a parent byte, protected event or index between validation and write. Each case refuses with a precise reason and no output promotion.
+**Acceptance** — Change a parent byte, protected event or index between validation and write. Each case refuses with a precise reason and no output promotion. For 8C, reject a same-count substitution that removes one attack and duplicates another. Reject an edit that moves an adjacent lane's protected response or alters a return outside the declared occurrence.
 
 #### F13 · Lossless readback
 
@@ -247,7 +260,7 @@ Engineering · 14–26 h · Requires F12
 
 Exercise chart_reader.cpp, chart_expand.cpp, chart_writer.cpp and chart_smf.cpp across supported dialects, ordered TAKE, empty lanes, comments, line endings and tied notes.
 
-**Acceptance** — Compare untouched byte ranges and ordered MIDI events. Reproduce 058 tick 29414 ordering. Reject an incompatible reader before delivery. Preserve archival hashes. In 001 the installed source and private choice 4 share a credited MIDI digest but their source digests differ. Both parent chains must survive export and restore.
+**Acceptance** — Compare untouched byte ranges and ordered MIDI events. Reproduce 058 tick 29414 ordering. Reject an incompatible reader before delivery. Preserve archival hashes. In 001 the installed source and private choice 4 share a credited MIDI digest but their source digests differ. Both parent chains must survive export and restore. Exercise a linked pair of returns with one local identity failure. The entire proposal must remain unselected, even when the joint scores improve and global note counts still match.
 
 #### F14 · Differential test harness
 
@@ -297,7 +310,7 @@ Verification · 10–20 h · Requires F14, F17, F18
 
 Before selection or any pointer change, independently reprove the proposed pair from disk in a separate process against the contract recorded for that experiment. Record strict pass, retained reference, inconclusive or error and exact causes. Use archived 146 evidence and nonmusical negative controls here. No dependency on a new F27 render. Keep optional audio absent, required evidence pending and measured failure distinct.
 
-**Acceptance** — Reject equal threshold, mismatched lead, missing chunk, transient loss when audio is required, or disagreement on repeat. Reproduce 146 retention without changing installed V3. Require the prior compatible reader and data in any rollback test. Recheck exact source and credited MIDI separately, including reader and locks. An unresolved required audio question blocks audio qualification and retains the trusted parent. The portable result remains reportable.
+**Acceptance** — Reject equal threshold, mismatched lead, missing chunk, transient loss when audio is required, or disagreement on repeat. Reproduce 146 retention without changing installed V3. Require the prior compatible reader and data in any rollback test. Recheck exact source and credited MIDI separately, including reader and locks. An unresolved required audio question blocks audio qualification and retains the trusted parent. The portable result remains reportable. Require a complete per-phrase evidence record before selection. Show a protected hook, a preserved stop, a cross-lane timing relation and a missing-evidence refusal.
 
 ### Two different groups of fourteen · F17 and F24 regression
 
@@ -524,7 +537,7 @@ Take ownership of Coastrnaut/MidiGenesis on the Windows workstation. Lead engine
 
 5. After F03 run F04–09 alongside F15–17. Trace all 292 registrations before consolidation, including 175 historical profiles with 47 attack-motion entries inside that set, three actions, eleven selectors and 103 others. Require per-ID evidence, parameter and differential tests, independent dispute review and no rewrite quota. Re-estimate after the first sample and F09. Independently audit terms, denominators and conditional limits. Begin F28 metadata review on available copies. Music applies 7B immediately after F03. Across all 193 open titles prioritize the strongest evidence for the eighth independently qualifying ID, never track 008 by default. No initial cohort quotas. Record the best distinct authorized case, its counterevidence and falsifiable question, or the missing input. Widen after F19 confirms that crossing. Do not wait for the UI or the census to prepare it.
 
-6. Compare only supplied alternatives and explicitly directed existing-event edits. Keep the official scorer, lead, credit, locks, exact source spans and protected MIDI. Test linked choices whole. Preserve separate source, credited MIDI and ordered-event proofs. Only MIDI matches installed for 001 choice 4. Use the earlier and later 124 parents separately. At F19 independently reprove each proposed pair from disk BEFORE selection. Require unrounded CHART >0.90, both gains >1e-9, hard gate, identical measurement contract and all required proofs. Withhold credit on threshold disagreement. No MIDI 90 floor.
+6. Compare only supplied alternatives and explicitly directed existing-event edits. Apply 8C across all existing parts, including returns. For each changed phrase pin the exact occurrence, original event identities, authorized fields and named anchors. Check entry, exit and neighboring relationships independently. Preserve hooks, deliberate stops and unisons, form, original attack identities and counts, tempo, meter, key, lead, bass–kick relationship and answer handoffs. No new or removed attacks. Retain the parent if any required phrase check fails or is unknown. Keep the official scorer, lead, credit, locks, exact source spans and protected MIDI. Test linked choices whole. Preserve separate source, credited MIDI and ordered-event proofs. Only MIDI matches installed for 001 choice 4. Use the earlier and later 124 parents separately. At F19 independently reprove each proposed pair from disk BEFORE selection. Require unrounded CHART >0.90, both gains >1e-9, hard gate, identical measurement contract and all required proofs. Withhold credit on threshold disagreement. No MIDI 90 floor.
 
 7. At the same logical checkpoint compare the full graph, including never-reached nodes, edges, predicates, branch outcomes, roles, alias proof reuse, exact skip/refusal reasons, required/optional/pending/failed states, eligibility, ranking, selected source and MIDI hashes and retention. For roles-124 require two scores, single=tie and no_gain, refusalCheck skipped, repeat alone ranked, parent retained. Interrupt Piano 124 before the joint case and resume to serial parity. Test 001 recovery, 006 ties, 058 order, 147 term loss, 146 retention and the full fault pack. Quarantine differing verdicts on identical evidence.
 

@@ -3701,3 +3701,9 @@ I joined all 193 installed V2 scores and both lead identifiers. The 14 study IDs
 The owner chose **7B** in Music B. [The operating plan](./MGCHART-TAKEOVER.md) now prioritizes the strongest supported opportunity for the eighth unique verified title across all 193 open IDs. No preference for 008 and no mandatory mixed block. This supersedes the teams’ initial quota suggestion.
 
 Use verified parent and option identity, linked evidence, gap, active constraints and verification risk. A theoretical ceiling does not prove attainability. Predeclare the work before measuring. A replay, a duplicate or a provisional gain cannot trigger broadening. Widen after independent F19 proof. The owner’s remaining choices follow in reviews 8–10. PDF still held.
+
+## Codex | 2026-12-16 16:30 EST | MGChart review 8 of 10 — 8C — Check identity on every changed phrase
+
+The owner chose **8C**. [MGCHART-TAKEOVER.md](./MGCHART-TAKEOVER.md) permits wider review of explicitly supplied manual changes across existing parts and returns. Pin each occurrence and its authorized fields before comparison. Show hook, stop, unison, answer and bass–kick evidence where relevant. Preserve attack identity and counts, form, tempo, key, lead and all existing safeguards.
+
+An identical total count can hide a removed attack and a duplicate. The new negative tests require original-event readback, neighboring-phrase checks and rejection of the whole linked proposal when one required occurrence fails. The broader product catalogue does not expand this study’s permissions. No new writing, renderer access or installation.
