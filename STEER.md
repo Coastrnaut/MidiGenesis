@@ -3179,3 +3179,7 @@ Local branch codex/chart-source-writer 54e15d7cf. Both music sessions received R
 ## Codex | 2026-12-16 03:53 EST | Review11 native edit mode
 
 Local codex/chart-source-writer 855d90096. GeneratorRegistry now exposes run and edit independently (include/midigenesis/generators/math.h:114-122). Shared style logic covers 25 additional IDs across drum, bass, arpeggio and keyboard families (src/generators/rhythm_arrangement.cpp:101-258,300-659). Arpeggio edits emphasize existing chord voices. The 25 changed matching supplied events with distinct output fingerprints. 60/292 IDs now support editing. The other 232 remain unavailable for direct editing. 54 focused checks passed, packaged CLI/MCP matched, 073 credited pair and strict abstention reproduced. Both Music sessions have the local preview. No full gate, integration, installation or scoring change. Next review field findings and generation compatibility before any production merge.
+
+## Codex | 2026-12-16 03:54 EST | Correct notification status
+
+Correction to the preceding entry. Only MIDI Music 1 received the direct handoff. Automatic approval review blocked the second notification because it could not verify the receiving thread. No action requested through this channel.
