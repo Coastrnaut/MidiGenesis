@@ -1,5 +1,6 @@
 """Offline comparison of caller-specified edits. Requires the matching MG-3605 tools."""
 import argparse
+from collections import Counter
 import hashlib
 import json
 import math
@@ -45,6 +46,7 @@ class BudgetExpired(Exception):
 
 class Review:
     def __init__(self, folder, deadline, work, dialect, weights, credit):
+        self.times = {"analysis": 0.0, "verification": 0.0}
         self.credit = credit
         self.cli = folder / "midigenesis.exe"
         self.studio = folder / "midigenesis_studio_core.exe"
@@ -60,6 +62,14 @@ class Review:
         return left
 
     def call(self, *args, binary=False):
+        category = "analysis" if args[1] == "analyze" or args[1:4] == ("studio", "chart", "analyze") else "verification"
+        started = time.monotonic()
+        try:
+            return self._call(*args, binary=binary)
+        finally:
+            self.times[category] += time.monotonic() - started
+
+    def _call(self, *args, binary=False):
         try:
             child = subprocess.run(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                    stdin=subprocess.DEVNULL, timeout=self.remaining(), cwd=self.work)
@@ -67,7 +77,8 @@ class Review:
             raise BudgetExpired from error
         self.remaining()
         if child.returncode:
-            raise ValueError(child.stderr.decode("utf-8", "replace").strip()[:360]
+            error = ValueError if child.returncode in (2, 4, 5) else RuntimeError
+            raise error(child.stderr.decode("utf-8", "replace").strip()[:360]
                              or f"{args[1]} failed ({child.returncode})")
         return None if binary else json.loads(child.stdout)
 
@@ -86,7 +97,7 @@ class Review:
         mid = source.with_suffix(".mid")
         credit = ("--credit", self.credit) if self.credit is not None else ()
         self.call(self.cli, "midi-export", source, "--dialect", self.dialect, "--out", mid, *credit, binary=True)
-        midi = self.call(self.cli, "analyze", mid, "--weights", self.weights, "--melody-track", track)
+        midi = self.call(self.cli, "analyze", mid, "--weight-details", "--weights", self.weights, "--melody-track", track)
         require(midi["melodySource"]["tracks"] == [track], "MIDI lead mismatch")
         raw = mid.read_bytes()
         require(raw[:4] == b"MThd" and len(raw) >= 14, "missing MIDI header")
@@ -97,14 +108,16 @@ class Review:
         metrics = {"chart": {k: number(v) for k, v in chart["metrics"].items() if v not in (None, 'unknown')},
                    "midi": {k: number(v["value"]) for k, v in midi["metrics"].items() if not v["unknown"]}}
         summary = dict(chart=number(c["value"]), midi=number(m["score"]),
+                       key_estimate=chart.get("key_estimate"),
                        chart_coverage=number(c["coverage"]), midi_coverage=number(m["coverage"]),
                        excluded=sorted(c["excluded"]), basis=[c["basis"], m["basis"]],
                        warnings=check["counts"]["warning"], hard_gate=midi["hardGatePassed"],
                        midi_tracks=tracks, midi_sha256=digest(raw),
                        gate_reasons=midi.get("hardGateReasons", []))
+        summary["bounds"] = bounds(summary, metrics, midi["weightDetails"])
         return summary, metrics
 
-    def candidate(self, base, part, edit, lead, track, tracks):
+    def apply(self, base, part, edit, tracks, out):
         require(isinstance(edit, dict), "edit must be an object")
         fields = set(edit) - {"note_indices"}
         morph = set(edit) == {"morph"}
@@ -112,7 +125,6 @@ class Review:
                 "specify morph or one pitch operation with optional note_indices")
         request = self.work / "request.json"
         request.write_text(json.dumps({**part["request"], **edit}, allow_nan=False), encoding="utf-8")
-        out = self.work / "proposal.mgchart"
         proposal = self.call(self.cli, "chart-morph" if morph else "chart-write", request, "--base", base, "--out", out)
         data = out.read_bytes()
         require(proposal["base_sha256"] == part["request"]["source_sha256"]
@@ -130,33 +142,157 @@ class Review:
                     expected[change["index"] - 1] = change["pitch"]
             require(sorted(expected) == sorted(n["pitch"] for n in after["request"]["notes"]),
                     "unexpected pitch or attack count change")
+            if "strategy" not in edit["morph"]:
+                # Match full tuples. Changing an onset can reorder the extracted array.
+                def tuples(notes):
+                    return Counter((n["start"], n["duration"], n["pitch"], n["velocity"]) for n in notes)
+                expected_notes = [dict(n) for n in before["notes"]]
+                for change in edit["morph"]["changes"]:
+                    expected_notes[change["index"] - 1].update(change)
+                require(tuples(expected_notes) == tuples(after["request"]["notes"]), "manual edit readback mismatch")
         else:
             require(performance(before["notes"]) == performance(after["request"]["notes"]),
                     "timing, attack count or dynamics changed")
-        scores, metrics = self.score(out, lead, track)
-        require(scores["midi_tracks"] == tracks, "exported track count changed")
-        self.remaining()
-        return scores, metrics, data, proposal
+        return data, proposal
+
+
+def bounds(scores, metrics, terms):
+    """Optimistic independent maxima, conditional on the observed known set."""
+    result = {}
+    for side in ("chart", "midi"):
+        known = metrics[side]
+        weights = {k: term["weight"] for k, term in terms.items() if k in known}
+        denominator = sum(weights.values())
+        require(denominator > 0 and math.isclose(denominator / sum(t["weight"] for t in terms.values()),
+                scores[side + "_coverage"], abs_tol=1e-10), "profile coverage mismatch")
+        rows = []
+        for name, weight in weights.items():
+            value = known[name]
+            target = terms[name].get("target")
+            fit = value if target is None else 1 - abs(value - target)
+            require(-1e-9 <= fit <= 1 + 1e-9, "metric outside unit range")
+            fixed = name.startswith("melody.") or name == "arrangement.role_separation"
+            rows.append(dict(metric=name, fixed=fixed, value=value, target=target, weight=weight / denominator,
+                             contribution=fit * weight / denominator, gap=(1 - fit) * weight / denominator))
+        require(math.isclose(sum(r["contribution"] for r in rows), scores[side], abs_tol=1e-9),
+                "cannot reproduce " + side + " composite")
+        result[side] = dict(upper_bound=1 - sum(r["gap"] for r in rows if r["fixed"]),
+                            excluded=sorted(set(terms) - set(weights)),
+                            bottlenecks=sorted(rows, key=lambda r: -r["gap"]))
+    return result
+
+
+def groups(edit, section):
+    if not isinstance(edit, dict) or "bundle" not in edit:
+        return [(section, edit)]
+    items = edit["bundle"]
+    require(set(edit) == {"bundle"} and isinstance(items, list) and 1 <= len(items) <= 64,
+            "bundle needs 1..64 explicit changes")
+    by_section = {}
+    for item in items:
+        require(isinstance(item, dict) and type(item.get("section")) is int and item["section"] > 0,
+                "each change needs a positive section number")
+        changes = by_section.setdefault(item["section"], [])
+        changes.append({k: v for k, v in item.items() if k != "section"})
+    return [(s, {"morph": {"changes": changes}}) for s, changes in sorted(by_section.items())]
+
+
+def evaluate(runner, base, part, edit, lead, track, baseline, reference, profile):
+    current = base
+    lane = part["request"]["lane"]
+    section = part["request"]["section"]
+    changes = []
+    for i, (number_, step) in enumerate(groups(edit, section)):
+        original = part if number_ == section else runner.extract(base, lane, number_)
+        scope = original if not i else runner.extract(current, lane, number_)
+        for key in ("notes", "locked_notes"):
+            require(scope["request"][key] == original["request"][key], "prior edit changed another section")
+        out = runner.work / f"step{i}.mgchart"
+        data, proposal = runner.apply(current, scope, step, baseline["midi_tracks"], out)
+        current = out
+        changes.append(dict(section=number_, lane=lane, added=proposal["added"], removed=proposal["removed"],
+                            locked_count=len(scope["request"]["locked_notes"])))
+    scores, metrics = runner.score(current, lead, track)
+    require(scores["midi_tracks"] == baseline["midi_tracks"], "exported track count changed")
+    row = compare(baseline, reference, scores, metrics)
+    added = [n for change in changes for n in change["added"]]
+    check_patch(row, added, profile)
+    row.update(source_sha256=digest(data), changes=len(added), sections=[c["section"] for c in changes])
+    runner.remaining()
+    return row, data, changes
+
+
+def run_rows(runner, report, edits, args, base, part, track, baseline, reference, profile):
+    seen = {(report["source_sha256"], baseline["midi_sha256"])}
+    best = None
+    def measure(edit):
+        return evaluate(runner, base, part, edit, args.lead, track, baseline, reference, profile)
+
+    for index, edit in enumerate(edits, 1):
+        runner.remaining()
+        row = dict(index=index, edit=edit)
+        try:
+            result, data, changes = measure(edit)
+            row.update(result)
+            identity = (row["source_sha256"], row["scores"]["midi_sha256"])
+            row["outcome"] = "duplicate" if identity in seen else "scored"
+            seen.add(identity)
+            if row["status"] == "eligible" and (best is None or rank(row) > best):
+                best = rank(row)
+                report["recommendation"] = dict(index=index, source=data.decode("utf-8"),
+                    source_sha256=row["source_sha256"], patch_check=row["patch_check"], sections=changes,
+                    added=[n for c in changes for n in c["added"]], removed=[n for c in changes for n in c["removed"]])
+        except (OSError, KeyError, IndexError, TypeError, json.JSONDecodeError, RuntimeError) as error:
+            row.update(status="failed", outcome="failed", reason=str(error))
+        except ValueError as error:
+            row.update(status="refused", outcome="refused", reason=str(error))
+        report["results"].append(row)
+
+    # Give requested comparisons first use of the budget. Omission trials never enter the ranking.
+    for row in report["results"]:
+        if "scores" not in row or "bundle" not in row["edit"]:
+            continue
+        items = row["edit"]["bundle"]
+        row["remove_one"] = []
+        for index in range(len(items)):
+            runner.remaining()
+            remaining = items[:index] + items[index+1:]
+            omitted = dict(omitted=index+1)
+            try:
+                trial = measure({"bundle": remaining})[0] if remaining else {"scores": baseline, "status": "baseline"}
+                other = trial["scores"]
+                omitted.update(status=trial["status"], scores={k: other[k] for k in ("chart", "midi")})
+                omitted["metric_delta_from_baseline"] = trial.get("metric_delta", {})
+                if trial.get("comparable", True) and row["comparable"]:
+                    omitted["gain_with_change"] = {k: row["scores"][k] - other[k] for k in ("chart", "midi")}
+            except (OSError, KeyError, IndexError, TypeError, ValueError, RuntimeError) as error:
+                omitted.update(status="unavailable", reason=str(error))
+            row["remove_one"].append(omitted)
+        # Two-edit interaction: score(AB) - score(A) - score(B) + score(original).
+        if len(items) == 2 and all("gain_with_change" in o for o in row["remove_one"]):
+            row["interaction"] = {key: row["scores"][key] + baseline[key] -
+                                  sum(o["scores"][key] for o in row["remove_one"]) for key in ("chart", "midi")}
 
 
 def compare(baseline, reference, scores, metrics):
     delta = {k: scores[k] - baseline[k] for k in ("chart", "midi")}
     changes = {k: {name: val - reference[k][name] for name, val in metrics[k].items()
                    if name in reference[k] and val != reference[k][name]} for k in metrics}
+    comparable = (all(scores[k] == baseline[k] for k in ("chart_coverage", "midi_coverage", "excluded", "basis"))
+                  and all(metrics[k].keys() == reference[k].keys() for k in metrics))
     if not scores["hard_gate"]:
         reason = "MIDI hard gate failed"
     elif scores["midi_sha256"] == baseline["midi_sha256"]:
         reason = "identical MIDI"
     elif scores["warnings"] > baseline["warnings"]:
         reason = "additional chart warnings"
-    elif (any(scores[k] != baseline[k] for k in ("chart_coverage", "midi_coverage", "excluded", "basis"))
-          or any(metrics[k].keys() != reference[k].keys() for k in metrics)):
+    elif not comparable:
         reason = "measurement coverage changed"
     elif min(delta.values()) <= 1e-9:
         reason = "both scores must improve"
     else:
         reason = "eligible"
-    return dict(scores=scores, delta=delta, metric_delta=changes, status=reason)
+    return dict(scores=scores, delta=delta, metric_delta=changes, status=reason, comparable=comparable)
 
 
 def rank(row):
@@ -170,7 +306,7 @@ def patch_profile(path, dialect, lane):
     raw = bounded_file(path, 16384)
     profile = json.loads(raw, object_pairs_hook=unique)
     require(isinstance(profile, dict) and set(profile) <=
-            {"dialect", "lane", "patch", "blocked_keys", "allowed_keys"}, "invalid patch profile")
+            {"dialect", "lane", "patch", "blocked_keys", "allowed_keys", "velocity_bands", "floor_db"}, "invalid patch profile")
     require(profile.get("dialect") == dialect and profile.get("lane") == lane,
             "patch profile does not match dialect and edited lane")
     require(isinstance(profile.get("patch"), str) and profile["patch"].strip(), "missing patch name")
@@ -179,7 +315,20 @@ def patch_profile(path, dialect, lane):
         require(isinstance(keys, list) and all(type(k) is int and 0 <= k <= 127 for k in keys)
                 and len(set(keys)) == len(keys), "invalid patch key list")
     require("allowed_keys" not in profile or profile["allowed_keys"], "empty allowed_keys")
-    require(profile.get("blocked_keys") or profile.get("allowed_keys"), "empty patch profile")
+    bands = profile.get("velocity_bands", [])
+    require(isinstance(bands, list) and bool(bands) == ("floor_db" in profile), "velocity bands need floor_db")
+    if bands:
+        number(profile["floor_db"])
+    seen = {}
+    for band in bands:
+        require(isinstance(band, dict) and set(band) == {"key", "low", "high", "db"}, "invalid velocity band")
+        key, lo, hi = (band[k] for k in ("key", "low", "high"))
+        require(all(type(x) is int for x in (key, lo, hi)) and 0 <= key <= 127 and 1 <= lo <= hi <= 127,
+                "invalid key or velocity")
+        number(band["db"])
+        require(not any(lo <= b and hi >= a for a, b in seen.setdefault(key, [])), "overlapping velocity bands")
+        seen[key].append((lo, hi))
+    require(profile.get("blocked_keys") or profile.get("allowed_keys") or bands, "empty patch profile")
     require(not set(profile.get("blocked_keys", [])).intersection(profile.get("allowed_keys", [])),
             "conflicting patch keys")
     return {**profile, "sha256": digest(raw)}
@@ -193,10 +342,23 @@ def check_patch(row, added, profile):
         blocked = keys.intersection(profile.get("blocked_keys", []))
         if "allowed_keys" in profile:
             blocked.update(keys.difference(profile["allowed_keys"]))
-    row["patch_check"] = dict(status="blocked" if blocked else "unverified",
-                              blocked_keys=sorted(blocked), changed_keys=sorted(keys))
-    if blocked and row["status"] == "eligible":
-        row["status"] = "patch key blocked"
+    quiet, unknown = [], set()
+    bands = (profile or {}).get("velocity_bands", [])
+    for pitch, velocity in sorted({(n["pitch"], n["velocity"]) for n in added if "velocity" in n}):
+        probe = next((b for b in bands if b["key"] == pitch and b["low"] <= velocity <= b["high"]), None)
+        if not probe:
+            if bands:
+                unknown.add((pitch, velocity))
+        elif probe["db"] < profile["floor_db"]:
+            quiet.append(dict(key=pitch, velocity=velocity, db=probe["db"]))
+    row["patch_check"] = dict(status="blocked" if blocked or quiet else "unverified",
+                              blocked_keys=sorted(blocked), changed_keys=sorted(keys),
+                              below_floor=quiet, unmeasured=sorted(unknown))
+    if row["status"] == "eligible":
+        if blocked:
+            row["status"] = "patch key blocked"
+        elif quiet:
+            row["status"] = "patch velocity below floor"
 
 
 def near_ties(rows, ranking, tolerance):
@@ -233,9 +395,11 @@ def review(args):
                   weights=args.weights, lead=args.lead, lane=args.lane, section=args.section,
                   budget_seconds=args.seconds, requested=len(edits), results=[], ranking=[],
                   timed_out=False, recommendation=None, decision="retain original")
+    report["bound_assumptions"] = ("Hold measured melody terms, arrangement.role_separation and coverage fixed. "
+                                   "Allow all other known weighted terms their individual optimum. "
+                                   "This upper bound need not be attainable.")
     report.update(patch_profile=profile, tie_tolerance=args.tie_tolerance,
                   warning="Patch audibility unverified. Key filters cannot verify the loaded instrument or mix.")
-    best = None
     try:
         with tempfile.TemporaryDirectory(prefix="mg-review-") as folder:
             work = Path(folder)
@@ -261,34 +425,27 @@ def review(args):
                           scope_sha256=part["request"]["scope_sha256"])
             baseline, reference = runner.score(base, args.lead, track)
             report["baseline"] = baseline
-            for index, edit in enumerate(edits, 1):
-                runner.remaining()
-                row = dict(index=index, edit=edit)
-                try:
-                    scores, metrics, data, proposal = runner.candidate(
-                        base, part, edit, args.lead, track, baseline["midi_tracks"])
-                    row.update(compare(baseline, reference, scores, metrics))
-                    check_patch(row, proposal["added"], profile)
-                    row.update(source_sha256=digest(data), changes=len(proposal["removed"]))
-                    if row["status"] == "eligible" and (best is None or rank(row) > best[0]):
-                        best = (rank(row), dict(index=index, source=data.decode("utf-8"),
-                                                source_sha256=digest(data), added=proposal["added"],
-                                                removed=proposal["removed"]))
-                except ValueError as error:
-                    row.update(status="refused", reason=str(error))
-                report["results"].append(row)
+            run_rows(runner, report, edits, args, base, part, track, baseline, reference, profile)
     except BudgetExpired:
         report["timed_out"] = True
     require(original == bounded_file(args.source, 262144), "source changed during review")
     report["ranking"] = [r["index"] for r in sorted(
         (r for r in report["results"] if r["status"] == "eligible"), key=rank, reverse=True)]
     report["near_ties"] = near_ties(report["results"], report["ranking"], args.tie_tolerance)
-    if best:
-        best[1]["patch_check"] = report["results"][best[1]["index"]-1]["patch_check"]
-        report.update(recommendation=best[1], decision="review best completed candidate")
+    if report["recommendation"]:
+        report["decision"] = "review best completed candidate"
     report["completed"] = len(report["results"])
     report["elapsed_seconds"] = round(time.monotonic() - start, 4)
     report["pending"] = len(edits) - report["completed"]
+    rows = report["results"]
+    report["outcomes"] = {key: sum(r["outcome"] == key for r in rows)
+                          for key in ("scored", "refused", "duplicate", "failed")}
+    report["outcomes"]["pending"] = report["pending"]
+    planned = sum(len(r["edit"].get("bundle", [])) for r in rows if "scores" in r)
+    done = sum(len(r.get("remove_one", [])) for r in rows)
+    report["attribution"] = dict(requested=planned, completed=done, pending=planned-done)
+    report["seconds"] = {key: round(v, 6) for key, v in runner.times.items()}
+    report["seconds"]["other"] = max(0, report["elapsed_seconds"] - sum(runner.times.values()))
     return report
 
 
@@ -313,7 +470,7 @@ def main():
         report = review(args)
         print(json.dumps(report, allow_nan=False, separators=(",", ":")))
         return 0 if "baseline" in report else 3
-    except (ValueError, OSError, KeyError, IndexError, TypeError, RecursionError, OverflowError) as error:
+    except (ValueError, RuntimeError, OSError, KeyError, IndexError, TypeError, RecursionError, OverflowError) as error:
         print(json.dumps({"error": str(error), "recommendation": None}), file=sys.stderr)
         return 2
 

@@ -28,6 +28,11 @@ def test_decisions():
         scores.update(changes)
         return review.compare(base, values, scores, values)
 
+    ceiling = review.bounds({"chart": .75, "midi": .75, "chart_coverage": .5, "midi_coverage": .5},
+        {side: {"melody.stepwise_ratio": .5, "rhythm.syncopation": .3} for side in ("chart", "midi")},
+        {"melody.stepwise_ratio": {"weight": 1}, "rhythm.syncopation": {"weight": 1, "target": .3},
+         "missing": {"weight": 2}})
+    check(ceiling["chart"]["upper_bound"] == .75 and ceiling["midi"]["excluded"] == ["missing"], "weight math")
     check(result()["status"] == "eligible", "strict dual gain")
     for change in (dict(midi=.6), dict(chart=.49), dict(chart_coverage=.8), dict(hard_gate=False),
                    dict(warnings=1), dict(midi_sha256="a"), dict(excluded=["x"])):
@@ -123,10 +128,39 @@ def smoke(folder, seconds):
         check(filtered["results"][0]["status"] == "patch key blocked" and not filtered["ranking"]
               and not filtered["recommendation"], "blocked winner")
         check(filtered["results"][0]["scores"] == mixed["results"][-3]["scores"], "raw scores changed")
+        band = dict(key=33, low=110, high=110, db=-114.8)
+        patch = dict(dialect="funk", lane="BASS", patch="fixture", velocity_bands=[band], floor_db=-80)
+        profile.write_text(json.dumps(patch))
+        quiet, _ = run([change])
+        check(quiet["results"][0]["status"] == "patch velocity below floor" and not quiet["ranking"], "velocity probe")
+        check(quiet["results"][0]["scores"] == filtered["results"][0]["scores"], "patch rewrote score")
+        profile.write_text(json.dumps(dict(patch, velocity_bands=[band, band])))
+        bad, _ = run([change], code=2)
+        check("overlapping" in bad["error"], "ambiguous measurements")
         profile.write_text(json.dumps(dict(dialect="funk", lane="VOX", patch="fixture", blocked_keys=[81])))
         wrong, _ = run([change], code=2)
         check("does not match" in wrong["error"], "wrong lane")
         del cmd[-3:-1]
+        a = dict(section=2, index=1, velocity=71)
+        b = dict(section=3, index=1, velocity=70)
+        pair = {"bundle": [a, b]}
+        bundled, _ = run([pair, {"bundle": [b, a]}, {"bundle": [a, a]}, {"bundle": [a]}, {"bundle": [b]}])
+        ab, ba, invalid, single_a, single_b = bundled["results"]
+        check(ab["scores"] == ba["scores"] and ab["sections"] == [2,3], "order-independent multi-section edit")
+        check(bundled["outcomes"] == dict(scored=3, refused=1, duplicate=1, failed=0, pending=0), "outcome totals")
+        check(invalid["status"] == "refused" and bundled["attribution"]["completed"] == 6, "attribution count")
+        for key in ("chart", "midi"):
+            expected = ab["scores"][key] + bundled["baseline"][key] - single_a["scores"][key] - single_b["scores"][key]
+            check(abs(expected - ab["interaction"][key]) < 1e-12, "interaction")
+        for omit, other in zip(ab["remove_one"], (single_b, single_a)):
+            for key in ("chart", "midi"):
+                check(omit["scores"][key] == other["scores"][key], "incorrect omission")
+                check(omit["gain_with_change"][key] == ab["scores"][key] - other["scores"][key], "sign")
+        for key in ("chart", "midi"):
+            upper = ab["scores"]["bounds"][key]
+            check(ab["scores"][key] <= upper["upper_bound"] <= 1, "optimistic ceiling")
+        check(all(v > 0 for v in bundled["seconds"].values()), "time split")
+        print("bundle A/B/AB, omission and patch checks passed", bundled["outcomes"])
         partial, elapsed = run((strategies + [same])*min(32, 256//(len(strategies)+1)), limit=seconds)
         check(partial["timed_out"] and partial["pending"] > 0, "timeout")
         if partial["recommendation"]:

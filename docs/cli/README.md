@@ -160,6 +160,46 @@ Without a profile, recommendations carry an unverified warning.
 0–1 scale). These flags describe numerical proximity only. Scores and ranking
 retain full precision.
 
+#### Compare linked changes
+
+One array entry can contain a `bundle` of up to 64 manual changes across
+sections of the selected lane. The default `--section` must also have
+editable notes. Indices start at 1 within each section's original
+extraction. Combine fields for the same note in one object.
+
+```json
+[{"bundle":[{"section":2,"index":1,"velocity":71},{"section":3,"index":1,"velocity":70}]}]
+```
+
+The runner checks the complete bundle even when each change alone would
+lose. After the primary comparisons, it spends remaining time on
+`remove_one` trials. These cannot win. Positive `gain_with_change` means
+the complete bundle scored higher than the version missing that change.
+For pairs, `interaction` is the joint gain minus both individual gains.
+Missing comparisons stay pending if time runs out.
+
+The MIDI analyser's optional `--weight-details` supplies the actual weights
+and targets. Read `bounds.chart` and `bounds.midi` under each score summary.
+Both keep the observed melody terms, role separation and coverage fixed.
+They let every other measured term reach its individual optimum. The
+result is an optimistic ceiling. The `bottlenecks` list ranks weighted
+gaps and marks fixed terms. Unknown metrics carry no weight. A mismatch
+between the reconstructed score and the analyser stops that comparison.
+
+A local patch profile may include `floor_db` and `velocity_bands`. For example,
+`{"dialect":"funk","lane":"BASS","patch":"probe","floor_db":-80,"velocity_bands":[{"key":33,"low":110,"high":110,"db":-114.8}]}`
+illustrates a test fixture. Use your own measurements in the same units as
+the floor, indexed by MIDI input key. Inclusive velocity bands may not
+overlap on one key. Changed notes below the floor block recommendation.
+Unmeasured key and velocity pairs are flagged without extrapolation.
+
+`outcomes` counts completed unique scores, exact source and MIDI hash
+duplicates, refusals, failures and pending requests separately. A score
+that loses still counts as scored. `attribution` counts omission trials
+separately. `seconds` splits analyser calls, verification calls (including
+extraction, writes, checks and export), and other work. The timer is a
+limit, so a completed list returns early.
+
 ## Inspect a chart
 
 Run `midigenesis_ws studio chart analyze my.mgchart --dialect funk --weights funk --json`.
