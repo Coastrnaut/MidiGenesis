@@ -257,15 +257,34 @@ def groups(edit, section, lane):
             require(isinstance(item["group"], str) and 0 < len(item["group"]) <= 64, "invalid group ID")
         key=(code,item["section"])
         if "policy" in item:
-            require(set(item)<={"lane","section","group","scope_sha256","indices","policy"} and
+            require(set(item)<={"lane","section","group","scope_sha256","indices","policy","select"} and
                     isinstance(item["policy"],dict) and item["policy"],"expected a scoped edit policy")
             require(key not in by_section,"use one policy or indexed changes per scope")
-            by_section[key]={k:v for k,v in item.items() if k in ("policy","indices","scope_sha256")}
+            by_section[key]={k:v for k,v in item.items() if k in ("policy","indices","scope_sha256","select")}
         else:
             op=by_section.setdefault(key,{"changes":[]})
             require("changes" in op,"use one policy or indexed changes per scope")
             op["changes"].append({k:v for k,v in item.items() if k not in ("lane","section","group")})
     return [(code,s,{"morph":op}) for (code,s),op in sorted(by_section.items())]
+
+
+def lead_selection(op, scope, line, lead):
+    """Resolve a supplied pitch policy only on editable top-line arrivals."""
+    req=scope["request"]
+    require(op["select"]=="lead_moves_over_two" and req["lane"]==lead,
+            "lead_moves_over_two requires the pinned lead lane")
+    require(set(op)<={"select","scope_sha256","indices","policy"} and
+            isinstance(op.get("policy"),dict) and set(op["policy"]) in ({"transpose"},{"map_keys"}),
+            "choose one explicit transpose or map_keys for lead_moves_over_two")
+    require(op.get("scope_sha256",req["scope_sha256"])==req["scope_sha256"],"stale policy scope")
+    notes=req["notes"]
+    allowed=op.get("indices",list(range(1,len(notes)+1)))
+    require(isinstance(allowed,list) and allowed and all(type(i) is int and 1<=i<=len(notes) for i in allowed)
+            and len(set(allowed))==len(allowed),"invalid original lead indices")
+    arrivals={(t,p) for (_,prev),(t,p) in zip(line,line[1:]) if abs(p-prev)>2}
+    targets=[i for i in allowed if (scope["begin_tick"]+notes[i-1]["start"],notes[i-1]["pitch"]) in arrivals]
+    require(targets,"no editable top-line arrivals over two semitones in selection")
+    return {"morph":{"indices":sorted(targets),"policy":op["policy"]}}
 
 
 def directed_step(runner, base, scope, step):
@@ -346,7 +365,12 @@ def evaluate(runner, base, part, edit, lead, track, baseline, reference, profile
         edit = {"bundle":ref["changes"]}
     for i, (code, number_, step) in enumerate(groups(edit, section, lane)):
         original = runner.scope(base, code, number_)
-        step=directed_step(runner,base,original,step)
+        if "select" in step.get("morph",{}):
+            require("bundle" in edit and baseline["stepwise"]["matches_chart_observation"],
+                    "lead selector needs a verified linked comparison")
+            step=lead_selection(step["morph"],original,runner.original_line,lead)
+        else:
+            step=directed_step(runner,base,original,step)
         out = runner.work / f"step{i}.mgchart"
         # Only reuse steps already verified on these exact incoming bytes.
         # A difference in any preceding scope changes the key for the next step.

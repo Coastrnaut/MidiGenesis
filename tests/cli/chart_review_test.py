@@ -19,6 +19,19 @@ def check(value, message):
 
 def diagnostic_checks():
     import review_summary as summary
+    from chart_review import lead_selection
+    scope=dict(begin_tick=100,request=dict(lane="GTL",scope_sha256="scope",
+               notes=[dict(start=0,pitch=49),dict(start=0,pitch=60),dict(start=100,pitch=60),dict(start=200,pitch=58)]))
+    line=[(70,53),(100,60),(200,60),(300,58)]
+    rule=dict(select="lead_moves_over_two",policy={"transpose":-1})
+    check(lead_selection(rule,scope,line,"GTL")["morph"]["indices"]==[2],"cross-section top attack")
+    for invalid in (dict(rule,indices=[1,3]),dict(rule,scope_sha256="stale"),dict(rule,indices=[2,2]),
+                    dict(rule,policy={"remove_matched":True})):
+        try:
+            lead_selection(invalid,scope,line,"GTL")
+            raise AssertionError("unexpected selector acceptance")
+        except ValueError:
+            pass
     lead=summary.lead_line([(0,8,48),(0,2,52),(10,2,52),(20,2,54),(30,2,61),(40,2,60),(50,2,59)])
     counts=summary.lead_counts(lead,dict(onsets=6,moves=4,stepwise_share=.75),{})
     check(counts["steps"]==3 and counts["matches_chart_observation"],"top line and repeat denominator")

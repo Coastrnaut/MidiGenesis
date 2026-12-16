@@ -240,6 +240,24 @@ require_above, bar, lane, plan and prior use inline values only. The server
 does not accept file paths. Run tests/cli/suggest_test.py with the Release
 binary directory as its argument for an isolated fixture check.
 
+#### Review29 manual edits on the pinned lead
+
+In a supplied linked bundle, set `select` to `lead_moves_over_two` on a
+section of the pinned lead. Specify one `policy` containing either a
+signed `transpose` or explicit `map_keys` pairs. Optional `indices`
+intersect the original editable positions. Bind `scope_sha256` when
+available. The selection is available through `morph.py --edits`,
+`chart_review.py`, `deliver_review.py` and the linked MCP review calls.
+
+Selection uses the verified original top line across section boundaries.
+It targets only the highest attack after a move larger than two semitones.
+Repeated pitches and sustained notes add no moving intervals. A crossing
+note remains read-only context. Each linked section uses the same original
+line before any edit. A missing match, wrong lane, stale scope, invalid
+index or change to a locked field refuses the choice. Inspect the actual
+event changes and the recomputed lead trace before accepting anything.
+The selector does not infer replacement pitches or optimize the score.
+
 #### Review28 fixed-lead step diagnostics
 
 `suggest` and `chart.suggest` include a read-only `stepwise` trace.

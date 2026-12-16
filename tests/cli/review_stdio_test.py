@@ -90,6 +90,22 @@ def fixture(d):
               reference_base64=base64.b64encode(mid.read_bytes()).decode(),
               midi_sha256=hashlib.sha256(mid.read_bytes()).hexdigest(),
               edits=[{"bundle":[dict(index=1,section=3,velocity=110,start=1,duration=106)]}])
+    # One manual shift on the original fixture. Explicit indices must reproduce
+    # the same readback as the whole-song arrival filter.
+    probe=dict(args,lead="BASS",lead_section=3,diagnostics="primary")
+    rule=dict(section=3,lane="BASS",select="lead_moves_over_two",policy={"transpose":-12})
+    focused=call("chart.review",**dict(probe,edits=[dict(bundle=[rule])]))["comparison"]
+    row=focused["results"][0]
+    assert "scores" in row,row.get("reason")
+    indices=[e["index"] for e in row["evidence"][0]["events"]]
+    assert indices and row["lead_diff"]["affected"] and row["lead_after"]["matches_chart_observation"]
+    explicit_rule=dict(section=3,lane="BASS",indices=indices,policy=rule["policy"])
+    checked=call("morph",**dict(probe,edits=[dict(bundle=[explicit_rule])]))["comparison"]["results"][0]
+    assert checked["scores"]==row["scores"] and checked["source_sha256"]==row["source_sha256"]
+    locked=call("chart.review",**dict(probe,edits=[dict(bundle=[rule])],
+                plan=dict(locks=[dict(lane="BASS",section=3,index=indices[0],fields=["pitch"])])))
+    assert locked["comparison"]["results"][0]["status"]=="refused"
+    print("Whole-song arrivals matched explicit edits and pitch locks",flush=True)
     # Keep the page limit on interactive reads, not linked comparisons.
     wide=[dict(lane=lane,section=sec) for sec in (2,3,4,5,8,9) for lane in ("BASS","CLAV")]
     wide.extend([dict(lane="GTL",section=sec) for sec in (1,3)])
