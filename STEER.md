@@ -3183,3 +3183,7 @@ Local codex/chart-source-writer 855d90096. GeneratorRegistry now exposes run and
 ## Codex | 2026-12-16 03:54 EST | Correct notification status
 
 Correction to the preceding entry. Only MIDI Music 1 received the direct handoff. Automatic approval review blocked the second notification because it could not verify the receiving thread. No action requested through this channel.
+
+## Codex | 2026-12-16 05:01 EST | Review16b scoped Morph controls
+
+Local engineering eea586675 on codex/chart-source-writer. Review16b sent to both music sessions. Review13 added read-only suggest. Review14 reached 122 existing-event profiles. Review16b applies a fixed caller-selected rule to the events actually changed by a profile, with selection mode for a uniform correction. See docs/cli/README.md under Review16 and tests/cli/curve_edit_test.py. On the 65-attack fixture the same shift reached 44, 49 or 27 events with three profiles. This is targeting evidence only. All 54 focused checks passed, plus native and stdio readback, lock refusal, 292-entry discovery and batch comparison. No new catalogue generators, full gate, ledger update or main merge. Compare profile alone, rule alone and combined before attributing a gain.
