@@ -7,7 +7,7 @@ KEY A B C# D E F# G
 
 PAT hook LEAD
 M @100 A4 4 C#5 4 E5 4 D5 4
-M B4 5 A4 3 G4 4 r 4
+M B4 4 r 1 A4 3 G4 4 r 4
 
 PAT unison TPT
 M @90 r 4 C#5 4 r 8
