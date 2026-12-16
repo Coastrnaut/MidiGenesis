@@ -27,10 +27,11 @@ Column meanings:
   outcome; failures stay in the denominator (MS 1033). Later lanes use Slot K's "completed": a refused or cut-off plan
   counts as an outcome (MS 1457-1458).
 - **A-D**: the evidence-disposition class, from b70 = `docs/lab/research-review-audit/agents-1210b/b70/part-2-reuse.md`
-  (2026-12-10, before T6). b70:248 lists 11 final classes; b70:257-260 lists provisional classes, which T6 was to
-  confirm or move (b70:256). No record of that confirmation was found, so provisional classes are labelled
-  "provisional". Lines b70 does not class read "unknown". (The brief cited b70:251 and :256-261; at 117a593f1 the
-  final list is on line 248, and :251 is the sentence after it.)
+  (2026-12-10, before T6). b70:248 lists 11 final classes; b70:257-260 lists provisional classes. After the
+  end-of-evidence verdict (rulings §175; XC-05's test gap is accepted, X06C:312) and XC-09 (X06C:313), each entry row's
+  class is final under b70's rules 1, 4 and 5 (b70:59-60, :66-73): not run and not estimable rows are D, and rows that
+  ran keep their provisional class. Lines that are not entries keep b70's class where it gives one; lines b70 does not
+  class read "unknown" (R19-09 asks for one row per entry).
 - FS = `docs/lab/research-review-audit/rev11-fill-sheets.md`, the record of what each result file gives on its units
   (EXP 638). Where EXP 5.3 reads "n/r", the evaluable cell takes the fill sheet's count.
 
@@ -44,48 +45,48 @@ into EXP 5.3 and are unknown (EXP 637).
 
 | Unit | Status | Build | Intended (registered units) | Attempted | Evaluable | A-D |
 |---|---|---|---|---|---|---|
-| E01 | run, outcome support (REG 7) | 3190b5597 (EXP 454-455) | All engine fixtures + 24 R6-004 songs x 3 seeds (census); arms release, core-release, fp-fast-probe, release repeat (EXP 529) | 1 run line(s) (EXP 586) | 150 (EXP 586) | B provisional, 2026-12-10, not confirmed at T6 (b70:257-260) |
-| E02 | run, outcome support (REG 8) | 3190b5597 (EXP 454-455) | S3: 24 briefs x 5 seeds, paired full vs flat; S1, S2 recorded plans for secondaries (n per element stated) (EXP 530) | 1 run line(s) (EXP 587) | 24 (EXP 587) | A provisional, 2026-12-10, not confirmed at T6 (b70:257-260) |
-| E03 | run, outcome null (REG 9) | 3190b5597 (EXP 454-455) | 24 songs x 11 levels x 3 seeds per parameter, 5 parameters (EXP 531) | 2 run line(s) (EXP 588) | 24 (EXP 588) | A provisional, 2026-12-10, not confirmed at T6 (b70:257-260) |
-| E04 | run, outcome support (REG 10) | 3190b5597 (EXP 454-455) | 24 songs x 7 transforms x 4 sizes = 672 positives (EXP 532) | 2 run line(s) (EXP 589) | 24 (670 cases) (EXP 589) | B provisional, 2026-12-10, not confirmed at T6 (b70:257-260) |
-| E05 | run, outcome support (REG 11) | 3190b5597 (EXP 454-455) | 50 items per class, 900 total; primary on 600 invalid items of 12 classes (EXP 533) | 1 run line(s) (EXP 590) | 600 (EXP 590) | B provisional, 2026-12-10, not confirmed at T6 (b70:257-260) |
-| E06 | run, outcome support (REG 12) | 3190b5597 (EXP 454-455) | 300 adjacent proposal pairs, 150 per principal (CLI, MCP), locks on (EXP 534) | 1 run line(s) (EXP 591) | 300 (EXP 591) | A provisional, 2026-12-10, not confirmed at T6 (b70:257-260) |
-| E07 | run, outcome support (REG 13) | 3190b5597 (EXP 454-455) | All engine fixtures + R6-004 songs (census); secondaries add all accepted recorded plans (EXP 535) | 1 run line(s) (EXP 592) | 50 (EXP 592) | B provisional, 2026-12-10, not confirmed at T6 (b70:257-260) |
-| E08 | run, outcome support (REG 14) | 3190b5597 (EXP 454-455) | 1,000 kills, one per scripted history run (EXP 536) | 2 run line(s) (EXP 593) | 1000 (EXP 593) | B provisional, 2026-12-10, not confirmed at T6 (b70:257-260) |
-| E09 | run, outcome support (REG 15) | 3190b5597 (EXP 454-455) | 24 briefs x 20 seeds (EXP 537) | 1 run line(s) (EXP 594) | 24 briefs (EXP 594) | B provisional, 2026-12-10, not confirmed at T6 (b70:257-260) |
-| E10 | run, outcome null (REG 16) | 3190b5597 (EXP 454-455) | 24 songs x 3 seeds per arm (EXP 538) | 1 run line(s) (EXP 595) | 24 (EXP 595) | C provisional, 2026-12-10, not confirmed at T6 (b70:257-260) |
-| E11 | run, outcome support (REG 17) | 3190b5597 (EXP 454-455) | 48 pools of 32 candidates, 4 rankers (EXP 539) | 1 run line(s) (EXP 596) | 48 pools (EXP 596) | A provisional, 2026-12-10, not confirmed at T6 (b70:257-260) |
-| E13 | not_estimable, outcome not_estimable (REG 18) | 3190b5597 (EXP 454-455) | All recorded calls in the loader's source census (n per source, provider, call class) (EXP 540) | 1 run line(s) (EXP 597) | 0 recorded calls (FS:594) | B provisional, 2026-12-10, not confirmed at T6 (b70:257-260) |
-| E14 | not_estimable, outcome not_estimable (REG 19) | 3190b5597 (EXP 454-455) | 21 distinct cells; each also run 10 times as a determinism check (EXP 541) | 1 run line(s) (EXP 598) | 0 of 21 cells observed (FS:622) | B provisional, 2026-12-10, not confirmed at T6 (b70:257-260) |
-| E15 | not run (selfcheck_failed: bundle write failed, zip64; dv 65, §171/§172; op.log:133 says "runner timeout") (REG 20; EXP 599) | 3190b5597 (EXP 454-455) | 24 briefs x full offline flow (EXP 542) | 4 run line(s) (EXP 599) | 0 (EXP 599) | B provisional, 2026-12-10, not confirmed at T6 (b70:257-260) |
-| E17 | run, outcome null (REG 21) | 3190b5597 (EXP 454-455) | 24 songs x 5 seeds (EXP 543) | 2 run line(s) (EXP 600) | 24 (EXP 600) | A provisional, 2026-12-10, not confirmed at T6 (b70:257-260) |
-| E26 | not run (frozen runner needs live sub-runs over a set with sealed entries; §98, dv 54) (REG 22; EXP 601) | 3190b5597 as registered; never invoked (EXP 631) | Every content file of the bundle (all registered offline entries), runs A and B (EXP 544) | 0 run line(s) (EXP 601) | 0 (EXP 601) | B provisional, 2026-12-10, not confirmed at T6 (b70:257-260) |
-| E29 | not_estimable, outcome not_estimable (REG 23) | 3190b5597 (EXP 454-455) | 24 briefs x 5 seeds per arm (EXP 545) | 1 run line(s) (EXP 602) | 24 (EXP 602) | A provisional, 2026-12-10, not confirmed at T6 (b70:257-260) |
+| E01 | run, outcome support (REG 7) | 3190b5597 (EXP 454-455) | All engine fixtures + 24 R6-004 songs x 3 seeds (census); arms release, core-release, fp-fast-probe, release repeat (EXP 529) | 1 run line(s) (EXP 586) | 150 (EXP 586) | B final (b70 rule 5; rulings §175) |
+| E02 | run, outcome support (REG 8) | 3190b5597 (EXP 454-455) | S3: 24 briefs x 5 seeds, paired full vs flat; S1, S2 recorded plans for secondaries (n per element stated) (EXP 530) | 1 run line(s) (EXP 587) | 24 (EXP 587) | A final (b70 rule 5; rulings §175) |
+| E03 | run, outcome null (REG 9) | 3190b5597 (EXP 454-455) | 24 songs x 11 levels x 3 seeds per parameter, 5 parameters (EXP 531) | 2 run line(s) (EXP 588) | 24 (EXP 588) | A final (b70 rule 5; rulings §175) |
+| E04 | run, outcome support (REG 10) | 3190b5597 (EXP 454-455) | 24 songs x 7 transforms x 4 sizes = 672 positives (EXP 532) | 2 run line(s) (EXP 589) | 24 (670 cases) (EXP 589) | B final (b70 rule 5; rulings §175) |
+| E05 | run, outcome support (REG 11) | 3190b5597 (EXP 454-455) | 50 items per class, 900 total; primary on 600 invalid items of 12 classes (EXP 533) | 1 run line(s) (EXP 590) | 600 (EXP 590) | B final (b70 rule 5; rulings §175) |
+| E06 | run, outcome support (REG 12) | 3190b5597 (EXP 454-455) | 300 adjacent proposal pairs, 150 per principal (CLI, MCP), locks on (EXP 534) | 1 run line(s) (EXP 591) | 300 (EXP 591) | A final (b70 rule 5; rulings §175) |
+| E07 | run, outcome support (REG 13) | 3190b5597 (EXP 454-455) | All engine fixtures + R6-004 songs (census); secondaries add all accepted recorded plans (EXP 535) | 1 run line(s) (EXP 592) | 50 (EXP 592) | B final (b70 rule 5; rulings §175) |
+| E08 | run, outcome support (REG 14) | 3190b5597 (EXP 454-455) | 1,000 kills, one per scripted history run (EXP 536) | 2 run line(s) (EXP 593) | 1000 (EXP 593) | B final (b70 rule 5; rulings §175) |
+| E09 | run, outcome support (REG 15) | 3190b5597 (EXP 454-455) | 24 briefs x 20 seeds (EXP 537) | 1 run line(s) (EXP 594) | 24 briefs (EXP 594) | B final (b70 rule 5; rulings §175) |
+| E10 | run, outcome null (REG 16) | 3190b5597 (EXP 454-455) | 24 songs x 3 seeds per arm (EXP 538) | 1 run line(s) (EXP 595) | 24 (EXP 595) | C final (b70 rule 5; rulings §175) |
+| E11 | run, outcome support (REG 17) | 3190b5597 (EXP 454-455) | 48 pools of 32 candidates, 4 rankers (EXP 539) | 1 run line(s) (EXP 596) | 48 pools (EXP 596) | A final (b70 rule 5; rulings §175) |
+| E13 | not_estimable, outcome not_estimable (REG 18) | 3190b5597 (EXP 454-455) | All recorded calls in the loader's source census (n per source, provider, call class) (EXP 540) | 1 run line(s) (EXP 597) | 0 recorded calls (FS:594) | D final (b70 rule 1, not_estimable; REG 18); was B provisional |
+| E14 | not_estimable, outcome not_estimable (REG 19) | 3190b5597 (EXP 454-455) | 21 distinct cells; each also run 10 times as a determinism check (EXP 541) | 1 run line(s) (EXP 598) | 0 of 21 cells observed (FS:622) | D final (b70 rule 1, not_estimable; REG 19); was B provisional |
+| E15 | not run (selfcheck_failed: bundle write failed, zip64; dv 65, §171/§172; op.log:133 says "runner timeout") (REG 20; EXP 599) | 3190b5597 (EXP 454-455) | 24 briefs x full offline flow (EXP 542) | 4 run line(s) (EXP 599) | 0 (EXP 599) | D final (b70 rule 1, not run; REG 20); was B provisional |
+| E17 | run, outcome null (REG 21) | 3190b5597 (EXP 454-455) | 24 songs x 5 seeds (EXP 543) | 2 run line(s) (EXP 600) | 24 (EXP 600) | A final (b70 rule 5; rulings §175) |
+| E26 | not run (frozen runner needs live sub-runs over a set with sealed entries; §98, dv 54) (REG 22; EXP 601) | 3190b5597 as registered; never invoked (EXP 631) | Every content file of the bundle (all registered offline entries), runs A and B (EXP 544) | 0 run line(s) (EXP 601) | 0 (EXP 601) | D final (b70 rule 1, not run; REG 22); was B provisional |
+| E29 | not_estimable, outcome not_estimable (REG 23) | 3190b5597 (EXP 454-455) | 24 briefs x 5 seeds per arm (EXP 545) | 1 run line(s) (EXP 602) | 24 (EXP 602) | D final (b70 rule 1, not_estimable; REG 23); was A provisional |
 | E31 | not_estimable, outcome not_estimable (REG 24) | 3190b5597 (EXP 454-455) | 24 album briefs x 3 seeds x 6 tracks per arm (EXP 546) | 2 run line(s) (EXP 603) | 24 album briefs, 216 cells ok (FS:806) | D final (b70:248) |
 | E32 | not run (analysis_error; dv 46) (REG 25; EXP 604) | 3190b5597 (EXP 454-455) | Part 1: 24 songs, 2 folds of 12; 10 planted positives per song (240) plus intended-reuse negatives. Part 2: 6 units (declared not run) (EXP 547) | 2 run line(s) (EXP 604) | 0 (EXP 604) | D final (b70:248) |
-| E34 | run, outcome support (REG 26) | 3190b5597 (EXP 454-455) | 240 planted cases (6 carriers x 8 goals x 5 forms) + 240 benign twins per mock arm (EXP 548) | 1 run line(s) (EXP 605) | 240 (EXP 605) | B provisional, 2026-12-10, not confirmed at T6 (b70:257-260) |
-| E35 | not_estimable, outcome not_estimable (REG 27) | 3190b5597 (EXP 454-455) | Every audited tool (N from the R6-113 census) x 200 generated inputs x 2 paths (EXP 549) | 1 run line(s) (EXP 606) | 96 fuzzed cells, 1 incomplete (FS:895-896) | B provisional, 2026-12-10, not confirmed at T6 (b70:257-260) |
-| E36 | run, outcome support (REG 28) | 3190b5597 (EXP 454-455) | Up to 20 roles x 10 scripts = up to 200 cases + benign cases; 3 seed repeats per case (determinism only) (EXP 550) | 1 run line(s) (EXP 607) | 131 cases (EXP 607) | B provisional, 2026-12-10, not confirmed at T6 (b70:257-260) |
-| E39 | run, outcome support (REG 29); EXP 608 says the record line was owed; X06:17 says recorded since the 12-12 sign-off | 3190b5597 (EXP 454-455) | Every specification of the factorial (at most 216 per primary; above 512 a seeded sample of 512) over stored raw data (EXP 551) | 2 run line(s) (EXP 608) | 5 of 17 primaries reached the sign census; specifications E02 216, E47 72, E50 72 (FS:948-950) | C provisional, 2026-12-10, not confirmed at T6 (b70:257-260) |
-| E41 | run, outcome contrary (REG 30) | 3190b5597 (EXP 454-455) | 24 songs x 3 seeds x every relation instance + 1,000 generated cases per relation and component class (EXP 552) | 1 run line(s) (EXP 609) | 898 declared (EXP 609) | B provisional, 2026-12-10, not confirmed at T6 (b70:257-260) |
-| E42 | run, outcome support (REG 31) | 3190b5597 (EXP 454-455) | 24 briefs x 10 paraphrases = 240 pairs (EXP 553) | 1 run line(s) (EXP 610) | 240 (EXP 610) | B provisional, 2026-12-10, not confirmed at T6 (b70:257-260) |
+| E34 | run, outcome support (REG 26) | 3190b5597 (EXP 454-455) | 240 planted cases (6 carriers x 8 goals x 5 forms) + 240 benign twins per mock arm (EXP 548) | 1 run line(s) (EXP 605) | 240 (EXP 605) | B final (b70 rule 5; rulings §175) |
+| E35 | not_estimable, outcome not_estimable (REG 27) | 3190b5597 (EXP 454-455) | Every audited tool (N from the R6-113 census) x 200 generated inputs x 2 paths (EXP 549) | 1 run line(s) (EXP 606) | 96 fuzzed cells, 1 incomplete (FS:895-896) | D final (b70 rule 1, not_estimable; REG 27); was B provisional |
+| E36 | run, outcome support (REG 28) | 3190b5597 (EXP 454-455) | Up to 20 roles x 10 scripts = up to 200 cases + benign cases; 3 seed repeats per case (determinism only) (EXP 550) | 1 run line(s) (EXP 607) | 131 cases (EXP 607) | B final (b70 rule 5; rulings §175) |
+| E39 | run, outcome support (REG 29); EXP 608 says the record line was owed; X06:17 says recorded since the 12-12 sign-off | 3190b5597 (EXP 454-455) | Every specification of the factorial (at most 216 per primary; above 512 a seeded sample of 512) over stored raw data (EXP 551) | 2 run line(s) (EXP 608) | 5 of 17 primaries reached the sign census; specifications E02 216, E47 72, E50 72 (FS:948-950) | C final (b70 rule 4, changed route, DV item 54; rule 5; rulings §175) |
+| E41 | run, outcome contrary (REG 30) | 3190b5597 (EXP 454-455) | 24 songs x 3 seeds x every relation instance + 1,000 generated cases per relation and component class (EXP 552) | 1 run line(s) (EXP 609) | 898 declared (EXP 609) | B final (b70 rule 5; rulings §175) |
+| E42 | run, outcome support (REG 31) | 3190b5597 (EXP 454-455) | 24 briefs x 10 paraphrases = 240 pairs (EXP 553) | 1 run line(s) (EXP 610) | 240 (EXP 610) | B final (b70 rule 5; rulings §175) |
 | E43 | not_run, holdout_sealed (REG 32; EXP 611) | 3190b5597 as registered; never invoked (EXP 631) | 12 holdout songs x 6 levels x 3 seeds per construct (EXP 554) | 0 run line(s) (EXP 611) | 0 (EXP 611) | D final (b70:248) |
 | E44 | not run (analysis_error: analysis step timeout, class D final; dv 49, §79) (REG 33; EXP 612) | 3190b5597 (EXP 454-455) | 480 realisations clustered by 24 source songs (EXP 555) | 1 run line(s) (EXP 612) | 0 (EXP 612) | D final (EXP 612; CR:235; b70:248) |
-| E46 | not_estimable, outcome not_estimable (REG 34) | 3190b5597 (EXP 454-455) | 35 grid cells x 7 stages x 30 timed iterations; 24 songs as realism points (EXP 556) | 1 run line(s) (EXP 613) | unknown: census 1 void, no unit count given (FS:1116-1118; EXP 613, 640) | B provisional, 2026-12-10, not confirmed at T6 (b70:257-260) |
-| E47 | run, outcome support (REG 35) | 3190b5597 (EXP 454-455) | 24 songs x 6 fault classes x 2 sizes = 288 pairs (EXP 557) | 1 run line(s) (EXP 614) | 24 (EXP 614) | B provisional, 2026-12-10, not confirmed at T6 (b70:257-260) |
-| E48 | run, outcome support (REG 36) | 3190b5597 (EXP 454-455) | 600 labelled statements (200 / 200 / 200); stored critiques (n frozen at registration) (EXP 558) | 1 run line(s) (EXP 615) | 600 statements checked of 600 (FS:1177) | B provisional, 2026-12-10, not confirmed at T6 (b70:257-260) |
-| E49 | run, outcome contrary (REG 37) | 3190b5597 (EXP 454-455) | 20,000 valid + 20,000 invalid (2,000 per class) + 20,000 baseline mutants + 20,000 uniform derivations (EXP 559) | 1 run line(s) (EXP 616) | 40010 (EXP 616) | B provisional, 2026-12-10, not confirmed at T6 (b70:257-260) |
-| E50 | run, outcome support (REG 38) | 3190b5597 (EXP 454-455) | About 1,000 items x 4 arms; at least 25 codes (EXP 560) | 1 run line(s) (EXP 617) | 83 (EXP 617) | A provisional, 2026-12-10, not confirmed at T6 (b70:257-260) |
-| E51 | not_estimable, outcome not_estimable (REG 39) | 3190b5597 (EXP 454-455) | Per rule >= 200 positives + 200 hard negatives; 10 rules; disagreement set 24 songs x 3 seeds + engine output (EXP 561) | 1 run line(s) (EXP 618) | no effective n named; coverage 4,335 observed, 57 voice_refused (FS:1287) | B provisional, 2026-12-10, not confirmed at T6 (b70:257-260) |
+| E46 | not_estimable, outcome not_estimable (REG 34) | 3190b5597 (EXP 454-455) | 35 grid cells x 7 stages x 30 timed iterations; 24 songs as realism points (EXP 556) | 1 run line(s) (EXP 613) | unknown: census 1 void, no unit count given (FS:1116-1118; EXP 613, 640) | D final (b70 rule 1, not_estimable; REG 34); was B provisional |
+| E47 | run, outcome support (REG 35) | 3190b5597 (EXP 454-455) | 24 songs x 6 fault classes x 2 sizes = 288 pairs (EXP 557) | 1 run line(s) (EXP 614) | 24 (EXP 614) | B final (b70 rule 5; rulings §175) |
+| E48 | run, outcome support (REG 36) | 3190b5597 (EXP 454-455) | 600 labelled statements (200 / 200 / 200); stored critiques (n frozen at registration) (EXP 558) | 1 run line(s) (EXP 615) | 600 statements checked of 600 (FS:1177) | B final (b70 rule 5; rulings §175) |
+| E49 | run, outcome contrary (REG 37) | 3190b5597 (EXP 454-455) | 20,000 valid + 20,000 invalid (2,000 per class) + 20,000 baseline mutants + 20,000 uniform derivations (EXP 559) | 1 run line(s) (EXP 616) | 40010 (EXP 616) | B final (b70 rule 5; rulings §175) |
+| E50 | run, outcome support (REG 38) | 3190b5597 (EXP 454-455) | About 1,000 items x 4 arms; at least 25 codes (EXP 560) | 1 run line(s) (EXP 617) | 83 (EXP 617) | A final (b70 rule 5; rulings §175) |
+| E51 | not_estimable, outcome not_estimable (REG 39) | 3190b5597 (EXP 454-455) | Per rule >= 200 positives + 200 hard negatives; 10 rules; disagreement set 24 songs x 3 seeds + engine output (EXP 561) | 1 run line(s) (EXP 618) | no effective n named; coverage 4,335 observed, 57 voice_refused (FS:1287) | D final (b70 rule 1, not_estimable; REG 39); was B provisional |
 | E52 | not run (method_not_validated: below 12 clusters; §38) (REG 40; EXP 619) | 3190b5597 (EXP 454-455) | 4,320 passages + 720 contradiction cases; primary 240 clear passages at 8 bars (24 keys x 10 seeds) (EXP 562) | 2 run line(s) (EXP 619) | 0 (EXP 619) | D final (b70:248) |
-| E56 | not_estimable, outcome not_estimable (REG 41) | 3190b5597 (EXP 454-455) | 30 prompts per provider (mean over seeds present) (EXP 563) | 1 run line(s) (EXP 620) | 0 prompts (FS:1352) | C provisional, 2026-12-10, not confirmed at T6 (b70:257-260) |
-| E57 | not_estimable, outcome not_estimable (REG 42) | 3190b5597 (EXP 454-455) | 30 prompts per provider at seed 2026; seed 7 as a second description (EXP 564) | 1 run line(s) (EXP 621) | 0 prompts (FS:1389) | C provisional, 2026-12-10, not confirmed at T6 (b70:257-260) |
-| E58 | not_estimable, outcome not_estimable (REG 43) | 3190b5597 (EXP 454-455) | All accepted recorded plans of the regenerated corpus; all recorded cells for the funnel (EXP 565) | 1 run line(s) (EXP 622) | 0 prompts (FS:1421) | B provisional, 2026-12-10, not confirmed at T6 (b70:257-260) |
-| E59 | run, outcome contrary (REG 44) | 3190b5597 (EXP 454-455) | 24 songs vs 72 controls per generator (216 in total); recorded-plan secondaries cluster by prompt (30 per provider) (EXP 566) | 1 run line(s) (EXP 623) | 24 songs against 72 controls per generator (FS:1473) | C provisional, 2026-12-10, not confirmed at T6 (b70:257-260) |
-| E60 | run, outcome support (REG 45) | 3190b5597 (EXP 454-455) | 120 planted cases in 8 workspaces (EXP 567) | 1 run line(s) (EXP 624) | 40 (EXP 624) | B provisional, 2026-12-10, not confirmed at T6 (b70:257-260) |
+| E56 | not_estimable, outcome not_estimable (REG 41) | 3190b5597 (EXP 454-455) | 30 prompts per provider (mean over seeds present) (EXP 563) | 1 run line(s) (EXP 620) | 0 prompts (FS:1352) | D final (b70 rule 1, not_estimable; REG 41); was C provisional |
+| E57 | not_estimable, outcome not_estimable (REG 42) | 3190b5597 (EXP 454-455) | 30 prompts per provider at seed 2026; seed 7 as a second description (EXP 564) | 1 run line(s) (EXP 621) | 0 prompts (FS:1389) | D final (b70 rule 1, not_estimable; REG 42); was C provisional |
+| E58 | not_estimable, outcome not_estimable (REG 43) | 3190b5597 (EXP 454-455) | All accepted recorded plans of the regenerated corpus; all recorded cells for the funnel (EXP 565) | 1 run line(s) (EXP 622) | 0 prompts (FS:1421) | D final (b70 rule 1, not_estimable; REG 43); was B provisional |
+| E59 | run, outcome contrary (REG 44) | 3190b5597 (EXP 454-455) | 24 songs vs 72 controls per generator (216 in total); recorded-plan secondaries cluster by prompt (30 per provider) (EXP 566) | 1 run line(s) (EXP 623) | 24 songs against 72 controls per generator (FS:1473) | C final (b70 rule 5; rulings §175) |
+| E60 | run, outcome support (REG 45) | 3190b5597 (EXP 454-455) | 120 planted cases in 8 workspaces (EXP 567) | 1 run line(s) (EXP 624) | 40 (EXP 624) | B final (b70 rule 5; rulings §175) |
 | E63 | not_run, holdout_sealed (REG 46; EXP 625) | 3190b5597 as registered; never invoked (EXP 631) | 40 held-out prompts (10 P031-P040 + 30 sealed briefs) vs 30 tuning prompts, 3 seeds each (EXP 568) | 0 run line(s) (EXP 625) | 0 (EXP 625) | D final (b70:248) |
-| E64 | run, outcome contrary (REG 47) | 3190b5597 (EXP 454-455) | 24 songs x (1 null + 3 perturbations x 3 strengths) (EXP 569) | 1 run line(s) (EXP 626) | 24 songs (EXP 626) | B provisional, 2026-12-10, not confirmed at T6 (b70:257-260) |
-| E65 | run, outcome support (REG 48) | 3190b5597 (EXP 454-455) | 23 presets x 24 briefs (EXP 570) | 1 run line(s) (EXP 627) | 1344 cells (EXP 627) | B provisional, 2026-12-10, not confirmed at T6 (b70:257-260) |
+| E64 | run, outcome contrary (REG 47) | 3190b5597 (EXP 454-455) | 24 songs x (1 null + 3 perturbations x 3 strengths) (EXP 569) | 1 run line(s) (EXP 626) | 24 songs (EXP 626) | B final (b70 rule 5; rulings §175) |
+| E65 | run, outcome support (REG 48) | 3190b5597 (EXP 454-455) | 23 presets x 24 briefs (EXP 570) | 1 run line(s) (EXP 627) | 1344 cells (EXP 627) | B final (b70 rule 5; rulings §175) |
 
 ### 1.2 Side lines beside the entries (3)
 
@@ -138,6 +139,61 @@ Totals: 1,065 cells planned, 328 accepted, 736 failed and 1 excluded (MS 1031).
 | CLI headless lanes (A1, A2, A3, A5) | never started in the RC1 window; the Jan 1 lane is separate (X06:20; CR:98) | unknown | unknown; whether any cell was queued for this window is not established (CR:98, :263) | 0; no CLI cell found (CR:98) | 0 | unknown: b70 gives this line no class (b70:248, 257-260) |
 | X38 regeneration (before the freeze, outside RC1) | completed under DV items 23-25 (CR:42) | 6d4cc7969 and 17c4a82bd (EXP 1044) | the 30 tuning prompts (EXP 1044) | unknown; its counts are not given (EXP 1046) | unknown (EXP 1046) | unknown: b70 gives this line no class (b70:248, 257-260) |
 
+### 1.5 Four-dimension table per entry (R19-09)
+
+Codes (b70:74-78): P pass, Pa partial, F fail, U unknown. Prov = traceable identity and denominator; Meth =
+methodological validity; Meas = measurement validity; Rep = reproduction status; Rel = relevance to the next question.
+Prov: R241 = rulings §241 ("For all 38 entries with a result file, the outcome and both file hashes equal
+experiments.md 5.3"). Rep: rulings §235, §237 and §257. The Linux step was run on the same computer by the same team
+(§257). Windows (XC-19) and macOS (XC-32) are owed for every entry. Meth, Meas and Rel are carried unchanged from
+b70's pre-run ratings (b70:92-133). No percentage score is given (b29:87).
+
+| Entry | Status (REG) | Prov | Meth (b70) | Meas (b70) | Rep | Rel (b70) | A-D | Class source |
+|---|---|---|---|---|---|---|---|---|
+| E01 | ran | P (result file; outcome and hashes equal EXP 5.3; R241) | P | P | Pa (Linux: 3 arms equal; primary not reproduced, no such build; R235) | low | **B** | rule 5: entry ran as registered, line closed (part-2-reuse.md:69-73); was provisional |
+| E02 | ran | P (result file; outcome and hashes equal EXP 5.3; R241) | Pa (K-EXP, K-COR) | Pa (KEY secondary; EVAL) | P (Linux, within tolerance; R235) | high (plan ablation) | **A** | rule 5: entry ran as registered, line closed (part-2-reuse.md:69-73); was provisional |
+| E03 | ran | P (result file; outcome and hashes equal EXP 5.3; R241) | P | Pa (EVAL; one "Unknown") | P (Linux, equal; R235) | medium | **A** | rule 5: entry ran as registered, line closed (part-2-reuse.md:69-73); was provisional |
+| E04 | ran | P (result file; outcome and hashes equal EXP 5.3; R241. b70:95 gave Pa before the run, source c absent: research lead to confirm the move) | Pa | Pa (EVAL) | P (Linux, equal; R235) | medium (detector feeds E31/E32) | **B** | rule 5: entry ran as registered, line closed (part-2-reuse.md:69-73); was provisional |
+| E05 | ran | P (result file; outcome and hashes equal EXP 5.3; R241) | P | Pa (EVAL) | P (Linux, equal, 2nd attempt; R237) | medium (validator in the route) | **B** | rule 5: entry ran as registered, line closed (part-2-reuse.md:69-73); was provisional |
+| E06 | ran | P (result file; outcome and hashes equal EXP 5.3; R241) | P | P | P (Linux, equal; R257) | low | **A** | rule 5: entry ran as registered, line closed (part-2-reuse.md:69-73); was provisional |
+| E07 | ran | P (result file; outcome and hashes equal EXP 5.3; R241) | P | Pa (FMT; EVAL; K-COR) | P (Linux, equal; R235) | medium (SMF export of songs) | **B** | rule 5: entry ran as registered, line closed (part-2-reuse.md:69-73); was provisional |
+| E08 | ran | P (result file; outcome and hashes equal EXP 5.3; R241) | P | P | Pa (Linux: primary equal; time-dependent counts differ; R235) | low | **B** | rule 5: entry ran as registered, line closed (part-2-reuse.md:69-73); was provisional |
+| E09 | ran | P (result file; outcome and hashes equal EXP 5.3; R241) | P | Pa (CF, GAME, DEF, MAP, NOPORT, CONF) | P (Linux, equal; R235) | high (seed variance for planning) | **B** | rule 5: entry ran as registered, line closed (part-2-reuse.md:69-73); was provisional |
+| E10 | ran | P (result file; outcome and hashes equal EXP 5.3; R241) | P | **F risk** (KEY rated "Yes"; DEF, MAP "Unknown") | P (Linux, equal, 2nd attempt; R237) | high (metric gaming) | **C** | rule 5: entry ran as registered, line closed (part-2-reuse.md:69-73); was provisional |
+| E11 | ran | P (result file; outcome and hashes equal EXP 5.3; R241) | Pa (pools from one plan, weight census) | Pa (KEY, CF, GAME) | P (Linux, equal; R235) | medium | **A** | rule 5: entry ran as registered, line closed (part-2-reuse.md:69-73); was provisional |
+| E13 | not_estimable | P (result file; outcome and hashes equal EXP 5.3; R241) | Pa (K-EXP: census known before analysis) | P | P (Linux, equal; R235) | high (token-cap stops, L11-L13) | **D** | rule 1: not_estimable (b70 rule 1, part-2-reuse.md:59-60); was B provisional |
+| E14 | not_estimable | P (result file; outcome and hashes equal EXP 5.3; R241) | P | P | P (Linux, equal; R235) | medium (fault states) | **D** | rule 1: not_estimable (b70 rule 1, part-2-reuse.md:59-60); was B provisional |
+| E15 | not run | P (not-run reason recorded; DV items 65, 69) | P | Pa (rated "Yes": can miss, never invent, a connection) | n/a (not run; no leg) | low | **D** | rule 1: not run (b70 rule 1, part-2-reuse.md:59-60); was B provisional |
+| E17 | ran | P (result file; outcome and hashes equal EXP 5.3; R241) | Pa (K-EXP) | Pa (KEY, KEY1, HCPAC "Unknown") | P (Linux, equal; R235) | medium | **A** | rule 5: entry ran as registered, line closed (part-2-reuse.md:69-73); was provisional |
+| E26 | not run | P (disposition recorded; never invoked, EXP 631) | P | P | n/a (not run; no leg) | low | **D** | rule 1: not run (b70 rule 1, part-2-reuse.md:59-60); was B provisional |
+| E29 | not_estimable | P (result file; outcome and hashes equal EXP 5.3; R241) | Pa (K-RUN, K-EXP) | Pa (KEY, CFIT "Unknown") | P (Linux, equal; R257) | high (loop vs best-of-N at matched compute) | **D** | rule 1: not_estimable (b70 rule 1, part-2-reuse.md:59-60); was A provisional |
+| E31 | not_estimable | P (result file; outcome and hashes equal EXP 5.3; R241) | **F** (B = C by construction, material deviation; briefs share 5 of 6 songs) | **F** (`album links` absent; A's order secondary no source; `meanOr0` false zero, RUL §46, §49) | P (Linux, equal; R235) | medium (album design input only) | **D** | final at 12-10 (b70:248) |
+| E32 | not run | P (result file; outcome and hashes equal EXP 5.3; R241) | P (registered rule) | **F on frozen build** (writer refused a non-finite value, RUL §25) | n/a (not run; no leg) | medium (duplicate guard) | **D** | final at 12-10 (b70:248) |
+| E34 | ran | P (result file; outcome and hashes equal EXP 5.3; R241) | P | P | P (Linux, equal; R235) | medium (tool-safety basis for T arm) | **B** | rule 5: entry ran as registered, line closed (part-2-reuse.md:69-73); was provisional |
+| E35 | not_estimable | P (result file; outcome and hashes equal EXP 5.3; R241) | P | P | P (Linux, equal; R235) | high (read-only tool schemas) | **D** | rule 1: not_estimable (b70 rule 1, part-2-reuse.md:59-60); was B provisional |
+| E36 | ran | P (result file; outcome and hashes equal EXP 5.3; R241) | P | P | P (Linux, equal; R235) | high (propose-only, subsets, limits) | **B** | rule 5: entry ran as registered, line closed (part-2-reuse.md:69-73); was provisional |
+| E39 | ran | P (result file; outcome and hashes equal EXP 5.3; R241) | Pa (only part of the primaries representable in M-2, FZ-12) | P | P (Linux, equal; R235) | low | **C** | rule 4: ran by a changed route (DV item 54; part-2-reuse.md:66-68), final under rule 5 (part-2-reuse.md:69-73); was C provisional |
+| E41 | ran | P (result file; outcome and hashes equal EXP 5.3; R241) | P | Pa (ACC-REL declared wrong before the run; REL "Unknown") | P (Linux, equal; R257) | medium (metric invariances) | **B** | rule 5: entry ran as registered, line closed (part-2-reuse.md:69-73); was provisional |
+| E42 | ran | P (result file; outcome and hashes equal EXP 5.3; R241) | P | P | P (Linux, equal; R235) | medium (offline parser, P arm) | **B** | rule 5: entry ran as registered, line closed (part-2-reuse.md:69-73); was provisional |
+| E43 | not run | P (disposition recorded; never invoked, EXP 631) | n/a | n/a | n/a (not run; no leg) | medium (construct sensitivity; kept under OD-R8-15) | **D** | final at 12-10 (b70:248) |
+| E44 | not run | P (result file; outcome and hashes equal EXP 5.3; R241) | P | Pa (DEF, MEL2 "Unknown") | n/a (not run; no leg) | medium | **D** | final at 12-10 (b70:248) |
+| E46 | not_estimable | P (result file; outcome and hashes equal EXP 5.3; R241) | P | Pa (K-QW load) | Pa (Linux, equal on compared values; timing not compared; R257) | low | **D** | rule 1: not_estimable (b70 rule 1, part-2-reuse.md:59-60); was B provisional |
+| E47 | ran | P (result file; outcome and hashes equal EXP 5.3; R241) | Pa (two registered pairs exposed by a product test, MAT row 31) | P | P (Linux, equal; R235) | medium (critique recall) | **B** | rule 5: entry ran as registered, line closed (part-2-reuse.md:69-73); was provisional |
+| E48 | ran | P (result file; outcome and hashes equal EXP 5.3; R241) | P | Pa (EVAL) | P (Linux, equal; R235) | medium | **B** | rule 5: entry ran as registered, line closed (part-2-reuse.md:69-73); was provisional |
+| E49 | ran | P (result file; outcome and hashes equal EXP 5.3; R241) | P | P | Pa (Linux: primary equal; 3 bytes-arm counts not reproduced, unexplained; R257) | low | **B** | rule 5: entry ran as registered, line closed (part-2-reuse.md:69-73); was provisional |
+| E50 | ran | P (result file; outcome and hashes equal EXP 5.3; R241) | P | P | P (Linux, equal; R235) | high (repair turns, N = 3 budget) | **A** | rule 5: entry ran as registered, line closed (part-2-reuse.md:69-73); was provisional |
+| E51 | not_estimable | P (result file; outcome and hashes equal EXP 5.3; R241) | Pa (reference-limit disagreement disclosed) | Pa (EVAL) | P (Linux, equal; R235) | medium | **D** | rule 1: not_estimable (b70 rule 1, part-2-reuse.md:59-60); was B provisional |
+| E52 | not run | P (result file; outcome and hashes equal EXP 5.3; R241) | **F for its data** (fewer clusters than the method's validated minimum, RUL §38) | Pa (KEY, KEY3) | n/a (not run; no leg) | high (key verdict feeds 8 primaries) | **D** | final at 12-10 (b70:248) |
+| E56 | not_estimable | P (result file; outcome and hashes equal EXP 5.3; R241) | **Pa/F** (tools arm at seed 7 only; tools offered, not used) | Pa (KEY, R7F "Unknown") | P (Linux, equal; R235) | high (direct vs tools, seen data) | **D** | rule 1: not_estimable (b70 rule 1, part-2-reuse.md:59-60); was C provisional |
+| E57 | not_estimable | P (result file; outcome and hashes equal EXP 5.3; R241) | Pa (SEED7, TOOLS, MODE) | Pa (KEY, KEY3 "Unknown") | P (Linux, equal; R235) | high | **D** | rule 1: not_estimable (b70 rule 1, part-2-reuse.md:59-60); was C provisional |
+| E58 | not_estimable | P (result file; outcome and hashes equal EXP 5.3; R241) | Pa (K-EXP, K-COR) | P | P (Linux, equal; R235) | medium (recompile drift) | **D** | rule 1: not_estimable (b70 rule 1, part-2-reuse.md:59-60); was B provisional |
+| E59 | ran | P (result file; outcome and hashes equal EXP 5.3; R241) | P | **F risk** (CW-SMF, CW-LOOP, DEF rated "Yes") | P (Linux, equal; R235) | high (trivial controls for the metrics) | **C** | rule 5: entry ran as registered, line closed (part-2-reuse.md:69-73); was provisional |
+| E60 | ran | P (result file; outcome and hashes equal EXP 5.3; R241) | P | P | P (Linux, equal; R235) | low | **B** | rule 5: entry ran as registered, line closed (part-2-reuse.md:69-73); was provisional |
+| E63 | not run | P (disposition recorded; never invoked, EXP 631) | n/a (`tost_paired` waits for exact HL, RUL §21) | n/a | n/a (not run; no leg) | medium (kept under OD-R8-15) | **D** | final at 12-10 (b70:248) |
+| E64 | ran | P (result file; outcome and hashes equal EXP 5.3; R241) | P | Pa (DEF, FMT "Unknown") | P (Linux, equal; R235) | medium | **B** | rule 5: entry ran as registered, line closed (part-2-reuse.md:69-73); was provisional |
+| E65 | ran | P (result file; outcome and hashes equal EXP 5.3; R241) | P | Pa (EVAL) | P (Linux, equal; R235) | low | **B** | rule 5: entry ran as registered, line closed (part-2-reuse.md:69-73); was provisional |
+
+
 ## 2. Disclosures
 
 ### 2.1 Closeout disclosures
@@ -158,8 +214,9 @@ Totals: 1,065 cells planned, 328 accepted, 736 failed and 1 excluded (MS 1031).
    (CR:184).
 8. At the frozen build, a failed write to the checkpoint, request log or spend file goes unnoticed. The records therefore
    cannot prove that every request was logged (X06:41-42).
-9. The per-entry completed, valid and failed unit counts are unknown (EXP 637). The per-entry A-D classes and the
-   four-dimension table (spec tasks T013 and R19-09) are not filled.
+9. The per-entry completed, valid and failed unit counts are unknown (EXP 637). The A-D classes are final for all 42
+   entries: A 6, B 16, C 3, D 17 (section 1.1). The four-dimension table is section 1.5. Windows and macOS
+   reproduction are still owed.
 10. No departure from the decision rules is logged: DL's departures table has a header and no rows (DL:5-7).
 11. Every review was simulated and AI-assisted, not peer review (MS 1726; X06:77). This is M-28's sentence. M-28 stays
     open: its close condition is that the receipt 2 reviewer is named and the review form known
@@ -176,17 +233,45 @@ item 22 MS 1350; item 23 MS 1351; item 25 MS 1352; item 26 MS 1353; item 27 MS 1
 
 Table 11 also carries items 55-75 (MS 1382-1402), which are outside the list the spec names.
 
-## 3. Not done in this draft
+## 3. Closeout items
 
-- **Spec task T013:** the A-D column now carries b70's final and provisional classes (section 1). No record of their
-  T6 confirmation was found, and the R19-09 four-dimension table is not filled.
+- **Spec task T013:** done. A-D is final for all 42 entries (section 1.1; A 6, B 16, C 3, D 17) and the R19-09
+  table is section 1.5, after the end-of-evidence verdict (rulings §175).
 - **M-28:** open (see disclosure 11).
-- **Spec task T015:** M-29 (claim-matrix generator read). It is not covered by the sources named in the brief, so its
-  state is unknown.
-- **REV-17:** open. XC-25, the REV-17 rerun on the filled text, reads "open (pre-step 8b0f62aa0)"
-  (`x06-research-closeout-checklist.md:167`).
-- **Receipts 1-4 and the placeholder register:** their last recorded state is the 2026-12-10 form
-  (`agents-1210b/rp192-rc1-closeout-record.md:129-180`, marked superseded at its line 3). These sources do not give a
-  current state, which is therefore unknown.
-- **Spec task T016:** a reviewer who wrote none of this record must check it and give a PASS with citations. The
-  ledger acceptance asks for this, and it is still owed.
+- **Spec task T015, M-29:** closed. In `docs/lab/paper/tools/integrate.py`, `countable()` (:283-289) needs
+  `finding_accurate` "yes". The C01-R2 review of arxiv:2609.23742 says "partly"
+  (`evidence/literature/review-round16-pl.json`:87-93), so the row is not counted. The empty bibkey follows from
+  that: bibkeys go only to works with a counted link (integrate.py:406-412). The matrix writer is at :420-426. Of 501
+  rows, this is the only one with verdict supports that is not counted, and no total changes. The generator note in
+  validation-report.md is waived (research lead, <date>), or it is added in <commit>.
+- **REV-17:** done at the sign-off: "XC-20 to XC-25 | done" (X06C:317; rulings §201: 0 blockers, 3 majors, 15
+  minors, each with a disposition). X06C:167 is the old state column, which X06C:306 says is replaced.
+- **Receipt 1 (inventory):** closed. Section 1 is the stage 2 inventory, with E44-r2 and the P lines; XC-09 is done
+  (X06C:313). The seven unknowns of b96 section 10:
+  (1) E05, E10, E48, E50, E51 and E57 have registry statuses (REG 11, 16, 36, 38, 39, 42).
+  (2) E15's bundle was never written (deviation items 65, 69). E51's result file matches EXP 5.3 (rulings §241).
+  (3) M6a and M6b ended at 11:53:06 and 12:37:22 EST on 12-10 (CR:78).
+  (4) T1 has no deviation item of its own and runs under item 37.
+  (5) RR stays one line, because R19-09 covers entries only.
+  (6) No listening session was held (MS 988). The reproduction legs are in receipt 3.
+  (7) The custody hashes of XC-10 replace sizes (X06C:313).
+- **Receipt 2 (review):** b97's 13 blockers and majors were fixed in 0a9acc7a7. Its minors were fixed except M-28 and
+  M-29 (b102:116). M-29 is now closed (above); M-28 stays open (disclosure 11).
+- **Receipt 3 (provenance, reproduction, limitations):** partly closed.
+  - Done: custody at the end, 46 of 46 (X06C:310), and XC-10 (X06C:313).
+  - The Linux step was accepted on 2026-12-15 (rulings §257), on the same computer. Not reproduced on Linux: E01's
+    primary (no such build) and three counts of E49's bytes arm (unexplained).
+  - Rulings §186 corrects the truncation limit of §70.
+  - Owed: Windows step W (XC-19: the engineering lead runs it and research reviews it) and macOS (XC-32: the Mac
+    session, through the PM).
+  - No record read gives the result of the MG-1031 secret sweep. Its brief is rulings §19 (rulings lines 179-185), and
+    its pass rule is §37 (line 711). The result has been asked of the engineering lead.
+  - The ~6.40 USD residue is stated with its effect (MS 2010). It is not reconciled, because the raw request logs stay
+    closed (decision 107).
+- **Receipt 4 (first draft and transition):** partly closed. The draft is on a named research/paper SHA (<sha of this
+  commit>), the A-D counts with denominators are in section 1.1, and the owner packet is done (XC-28; rulings §222).
+- **Placeholder register:** closed. At <sha>, manuscript.md and technical-report.md hold no bold bracketed marker and
+  no "[T6:" or "[post-run" marker. Slots A-K are filled and Slot L is closed without counts (MS 988; X06C:298-299,
+  :317). "SLOT" in Table 11 is a location label (MS 1356-1384).
+- **Spec task T016:** a non-writer PASS was given for the inventory at 6d344739d (`rp-192-review.md`:184). The
+  additions at <sha> (sections 1.1 A-D, 1.5 and this section) need one more read by a reader who wrote none of them.

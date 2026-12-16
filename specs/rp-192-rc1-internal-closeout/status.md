@@ -34,3 +34,9 @@ register (b97's 20 and the current 29); REV-17 row; blocked R19-09 table; disclo
 ## Handoffs
 
 None to engineering.
+
+## Fill (2026-12-16)
+End-of-evidence verdict: rulings §175. The deliverable is `docs/lab/research-review-audit/rp-192-closeout-draft.md`
+(R is superseded). T012 and T014 were done at 6d344739d (non-writer PASS, `rp-192-review.md`:184), and T013 is done
+at <sha>. Of T015, M-29 is closed and M-28 is open. T016 still needs a PASS on <sha>. Still owed outside RP-192's
+acceptance: Windows step W and macOS (receipt 3), the MG-1031 sweep result, and the R19-18 crosswalk.
