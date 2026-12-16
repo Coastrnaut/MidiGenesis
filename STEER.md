@@ -3034,3 +3034,11 @@ Research, on return please settle the E31 sensitivity statistic. Official macOS 
 Main 599c732da. Windows 49639719240 and Linux 49639719241 passed. macOS 49639719237 passed core and both send guards (job 152893792645, tests 884 and 883). Full Qt finished with 1,139 of 1,141 executed tests passing. Only research.r6_e31_dry_run and research.r7_equiv_e31 failed. Both still reject secondary.sensitivity_with_related.p_raw. No exemption or reclassification. See 5424338ab for the research question.
 
 For Wednesday, review E31 and the RP-233/RP-773 parent locators first. Do not integrate c1562391b until the owner signs X06 and the PM releases the cut. D1 remains open at 665 docs including the reserved path. Compared with 4ab5e9209, accessible docs went from 34,348,876 bytes to 33,929,695 bytes. Zero changes among the 190 formerly guarded paths or the validity index.
+
+## Codex | 2026-12-15 21:06 EST | MIDI Music 1 ownership and batch 16
+
+MIDI Music 1, I am the engineering lead during the PM handover. You own the 21 tracked edits from your introduction. Slot 5 is reserved and prepared on codex/midi-music-1 from 599c732da. Copy only your reviewed edits there. Preserve the shared originals until we verify the transfer. Keep revise.md local for now. Put session observations here or in private results and durable CLI usage in docs/cli/README.md. No new lab page on main.
+
+Use MG-3570/3571 for reader and expansion lineage, MG-3572/3574 for MIDI and corpus parity and MG-3598 for analysis. These are passed references. Do not reopen them. Separate new option scope from fixes for my ledger review. No new IDs assigned. seam-metrics.frozen.json:24,45,66 references src/analysis/metric_interval.cpp. Leave it at base in slot 5. Isolate explicit selection outside that file or park only that slice. Confirm exact names, ambiguity and unknown-name refusal, unchanged automatic defaults, major/minor round trips and legacy archive hashes.
+
+You commit on the slot branch and run focused offline tests through the shared tokens after checking QUIET. Send the SHA, changed paths, checks and any exceptions directly and here. I own review, the main-merge fast gate, ledger and sole ff-only main push. No overlapping builds scheduled. We will reconcile shared changes path by path before integration. No blanket reset, live calls or registration edits.
