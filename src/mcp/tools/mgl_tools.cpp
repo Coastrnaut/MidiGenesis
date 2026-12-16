@@ -420,7 +420,16 @@ Json chartIdentityInputSchema() {
             "description":"the anchors object, as in an anchors file (schema mg.chart.identity-anchors/1)","properties":{
             "schema":{"type":"string","enum":["mg.chart.identity-anchors/1"],"maxLength":64},
             "dialect":{"type":"string","enum":["industrial","funk"],"maxLength":10},
-            "required":{"type":"array","maxItems":16,"description":"checks that decide the verdict (default all six); an unknown name is judged unknown",
+            "lead":{"type":"string","minLength":1,"maxLength":128,"description":"the lead lane (lane code or exact track name)"},
+            "backing_repitch":{"type":"boolean","description":"backing notes may move a half step when the new pitch is in the scale and a chord tone"},
+            "harmony":{"type":"object","additionalProperties":false,"required":["scale","chords"],"properties":{
+                "scale":{"type":"array","minItems":1,"maxItems":12,"items":{"type":"integer","minimum":0,"maximum":11},"description":"pitch classes, C = 0"},
+                "chords":{"type":"array","maxItems":4096,"items":{"type":"object","additionalProperties":false,"required":["start","end","tones"],"properties":{
+                    "name":{"type":"string","maxLength":64},
+                    "start":{"type":"integer","minimum":0,"maximum":2147483647},
+                    "end":{"type":"integer","minimum":1,"maximum":2147483647},
+                    "tones":{"type":"array","minItems":1,"maxItems":12,"items":{"type":"integer","minimum":0,"maximum":11}}}}}}},
+            "required":{"type":"array","maxItems":16,"description":"checks that decide the verdict (default all seven); an unknown name is judged unknown",
                 "items":{"type":"string","minLength":1,"maxLength":64}},
             "phrases":{"type":"array","maxItems":256,"items":{"type":"object","additionalProperties":false,"required":["id","lane","start","end"],"properties":{
                 "id":{"type":"string","minLength":1,"maxLength":128},
@@ -429,6 +438,7 @@ Json chartIdentityInputSchema() {
                 "end":{"type":"integer","minimum":1,"maximum":2147483647,"description":"exclusive end tick"},
                 "fields":{"type":"array","maxItems":2,"items":{"type":"string","enum":["pitch","velocity"],"maxLength":8}},
                 "link":{"type":"string","minLength":1,"maxLength":128,"description":"a group of returns judged together"},
+                "role":{"type":"string","enum":["hook","answer"],"maxLength":6,"description":"keeps its exact interval sequence and doublings"},
                 "anchors":{"type":"array","maxItems":64,"items":{"type":"object","additionalProperties":false,"required":["kind","tick"],"properties":{
                     "kind":{"type":"string","minLength":1,"maxLength":32,"description":"motif_head, entry, exit, unison, kick_bass or handoff; another kind is judged unknown"},
                     "lane":{"type":"string","minLength":1,"maxLength":128},

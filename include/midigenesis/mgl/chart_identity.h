@@ -22,7 +22,7 @@ inline constexpr const char* kIdentityRules = "mgchart-identity/1";
 inline constexpr const char* kIdentitySchema = "mg.chart.identity/1";
 inline constexpr const char* kIdentityAnchorsSchema = "mg.chart.identity-anchors/1";
 
-// The six checks a verdict can require, in report order.
+// The seven checks a verdict can require, in report order (harmony: owner decision 111).
 const std::vector<std::string>& identityChecks();
 
 struct IdentityAnchor {
@@ -36,13 +36,28 @@ struct IdentityAnchor {
 };
 struct IdentityPhrase {
     std::string id, lane, link;       // link: a group of returns judged together ("" for none)
+    std::string role;                 // owner decision 112: "hook" or "answer" keeps its exact interval sequence and
+                                      // doublings (octave or unison notes in other lanes at the same onset); "" for none
     int start = 0, end = 0;           // half-open tick span [start, end)
     bool pitch = true, velocity = false;  // the fields non-anchor attacks inside the span may change
     std::vector<IdentityAnchor> anchors;
 };
+// Owner decision 111: the key and the chords a backing re-pitch is judged against. Pitch classes 0-11 (C = 0).
+struct IdentityChord {
+    std::string name;
+    int start = 0, end = 0;             // half-open tick span
+    std::vector<int> tones;             // chord tones (pitch classes)
+};
+struct IdentityHarmony {
+    std::vector<int> scale;             // the key's scale tones
+    std::vector<IdentityChord> chords;
+};
 struct IdentityAnchors {
     std::optional<Dialect> dialect;
-    std::vector<std::string> required;  // empty after parsing means all six
+    std::vector<std::string> required;  // empty after parsing means all seven
+    std::string lead;                   // the lead lane reference (needed with backingRepitch)
+    bool backingRepitch = false;        // backing (non-lead, non-drum) notes may move a half step in key and chord
+    std::optional<IdentityHarmony> harmony;
     std::vector<IdentityPhrase> phrases;
     Json raw;                           // the parsed object, hashed in the report
 };

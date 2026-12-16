@@ -3,6 +3,9 @@
 Tool request from the Music session, which owns the funk titles. Owner decision 108 (contract A) and rule 8C apply:
 an explicitly supplied edit of any existing part may change the pitch of lead notes away from the hook anchors, and
 no onset may move. Every changed phrase needs its own identity proof; a section-wide average never replaces one.
+Owner decisions 111 and 112 (2026-12-16, relayed by the lead) extend it: every hook occurrence and every answer keeps
+its exact interval sequence and doublings; lead notes outside hook phrases may change pitch with attacks, onsets and
+releases kept; backing notes may move a half step in key and harmony; missing chord or key data blocks.
 
 ## User scenarios
 
@@ -26,9 +29,13 @@ no onset may move. Every changed phrase needs its own identity proof; a section-
 {
   "schema": "mg.chart.identity-anchors/1",
   "dialect": "funk",
-  "required": ["attacks", "timing", "anchors", "outside", "controls", "conductor"],
+  "required": ["attacks", "timing", "anchors", "outside", "controls", "conductor", "harmony"],
+  "lead": "LEAD",
+  "backing_repitch": true,
+  "harmony": {"scale": [9, 11, 1, 2, 4, 6, 7],
+              "chords": [{"name": "A7", "start": 0, "end": 7680, "tones": [9, 1, 4, 7]}]},
   "phrases": [
-    {"id": "hook-1", "lane": "LEAD", "start": 0, "end": 7680, "fields": ["pitch"], "link": "hook",
+    {"id": "hook-1", "lane": "LEAD", "start": 0, "end": 7680, "fields": ["pitch"], "link": "hook", "role": "hook",
      "anchors": [
        {"kind": "motif_head", "tick": 0},
        {"kind": "entry", "tick": 0},
@@ -43,8 +50,11 @@ no onset may move. Every changed phrase needs its own identity proof; a section-
 
 - `schema` must be the value above. `dialect` (`funk` or `industrial`) is needed when an input is chart text and no
   `--dialect` is given; when both are given they must agree.
-- `required` lists the checks that decide the verdict. Absent: all six known checks. A name that is not one of the six
-  is reported as a check with status `unknown`.
+- `required` lists the checks that decide the verdict. Absent: all seven known checks. A name that is not one of the
+  seven is reported as a check with status `unknown`.
+- `role` (`hook` or `answer`) marks a hook occurrence or an answer to the hook (decision 112).
+- `lead`, `backing_repitch` and `harmony` (decision 111): `harmony.scale` lists the key's pitch classes (C = 0) and
+  `harmony.chords` the chords as half-open tick spans with their chord tones. `backing_repitch` needs `lead`.
 - A phrase is a half-open tick span `[start, end)` of one lane. `id` is unique. `fields` lists what may differ on
   non-anchor attacks inside the span: `pitch`, `velocity` (default `["pitch"]`). `link` names a group of returns.
 - A lane is named by its exact MIDI track name or by the dialect's lane code (for example `LEAD` maps to its track).
@@ -89,6 +99,21 @@ no onset may move. Every changed phrase needs its own identity proof; a section-
   `dialect` and the `anchors` object and returns the same object as the CLI for the same chart texts. MIDI inputs are
   CLI only: MCP tools read no files.
 - FR-11. The logic lives in the Qt-free core; the CLI and MCP only read inputs and print.
+- FR-12 (decision 112). In every phrase with a `role`, the parent's attacks of the phrase lane in onset order (then
+  pitch) give the interval sequence; every consecutive interval, leaps included, must be the same in the candidate.
+  Every doubling (a note of another lane an octave or unison away whose onset is within 12 ticks of a phrase note, the
+  builders' looseness being at most 3 ticks per lane) must keep its interval. Occurrences are numbered per role from 1
+  in file order. A failure (check `anchors`, kind `hook.interval_changed` or `hook.doubling_changed`) names the
+  occurrence (`hook 2`, `answer 1`), the interval index, the tick, the expected and the actual interval.
+- FR-13 (decision 112). Lead notes outside the role phrases may change pitch where a phrase authorises it; attacks,
+  onsets and releases stay identical (FR-2 to FR-4).
+- FR-14 (decision 111). With `backing_repitch`, a note of a lane other than the lead (drum channel 10 excluded) whose
+  only change is pitch is judged by the check `harmony`: it passes only when it moves at most one semitone, its new
+  pitch class is in `harmony.scale` and it is a tone of the chord whose span holds the note's onset. Otherwise it fails
+  as `repitch_too_far`, `repitch_out_of_key` or `repitch_against_chord`, naming lane, tick, before, after and the
+  chord. Every other identity check still applies to it.
+- FR-15 (decision 111). Missing chord or key data blocks: with `backing_repitch` but no `harmony` or an unresolved
+  lead, or a re-pitched note that no chord span covers, `harmony` is `unknown`, never `pass`.
 
 ## Success criteria (synthetic fixtures under tests/fixtures/chart/identity/)
 
@@ -98,6 +123,11 @@ no onset may move. Every changed phrase needs its own identity proof; a section-
   the matching kind.
 - SC-4. (d) Two linked returns where only one breaks: each phrase has its own proof and status and the group fails.
 - SC-5. (e) A pitch change outside every phrase fails `outside`, and the outside hashes are equal for the passing case.
+- SC-7. A hook occurrence whose leap is changed fails with its occurrence, index, tick, expected and actual interval;
+  a changed octave doubling fails the same way; an untouched hook passes.
+- SC-8. A backing half step to a chord tone in key passes; a whole step, an out-of-key and an against-the-chord
+  re-pitch fail naming the chord; missing harmony or no covering chord gives `unknown`.
+- SC-9. Checked locally (not committed): Music's pilot 129 candidate (steps/s5) fails on the hook.
 - SC-6. An unknown required check and an unresolved anchor give `unknown`, never `pass`. Two runs give identical bytes;
   the MCP tool equals the core object.
 

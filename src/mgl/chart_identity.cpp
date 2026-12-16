@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cstdlib>
 #include <deque>
 #include <map>
 #include <set>
@@ -17,7 +18,7 @@
 namespace mg::chart {
 
 const std::vector<std::string>& identityChecks() {
-    static const std::vector<std::string> k = {"attacks", "timing", "anchors", "outside", "controls", "conductor"};
+    static const std::vector<std::string> k = {"attacks", "timing", "anchors", "outside", "controls", "conductor", "harmony"};
     return k;
 }
 
@@ -161,9 +162,14 @@ struct Failure {
     std::string check, lane, phrase, kind;
     int tick = 0;
     Json before, after;
+    Json chord{};
+    Json extra{};  // decision 112: occurrence, expected_interval, actual_interval
     Json json() const {
         Json j = JsonObject{{"check", check}, {"lane", lane}, {"tick", tick}, {"kind", kind}, {"before", before}, {"after", after}};
         if (!phrase.empty()) j["phrase"] = phrase;
+        if (!chord.isNull()) j["chord"] = chord;
+        if (extra.isObject())
+            for (const auto& [k, v] : extra.asObject()) j[k] = v;
         return j;
     }
 };
@@ -297,6 +303,10 @@ const std::set<std::string>& anchorKinds() {
     static const std::set<std::string> k = {"motif_head", "entry", "exit", "unison", "kick_bass", "handoff"};
     return k;
 }
+// Decision 112: notes of another lane count as a doubling of a hook note when they sound an octave or unison away and
+// start within this many ticks of it (the builders' timing looseness is at most 3 ticks per lane).
+constexpr int kDoublingWindow = 12;
+
 bool twoEvents(const std::string& kind) { return kind == "unison" || kind == "kick_bass" || kind == "handoff"; }
 
 Result<int> intField(const Json& o, const char* key, const std::string& where) {
@@ -319,7 +329,8 @@ Result<IdentityAnchors> identityAnchorsFromJson(const Json& j) {
     using R = Result<IdentityAnchors>;
     auto bad = [](const std::string& m) { return R::fail("chart.identity.anchors", m); };
     if (!j.isObject()) return bad("the anchors file must be a JSON object");
-    if (auto st = onlyKeys(j, {"schema", "dialect", "required", "phrases"}, "the anchors file"); !st.ok()) return R(st.error());
+    if (auto st = onlyKeys(j, {"schema", "dialect", "required", "phrases", "lead", "backing_repitch", "harmony"}, "the anchors file"); !st.ok())
+        return R(st.error());
     if (j["schema"].asString() != kIdentityAnchorsSchema) return bad(std::string("schema must be ") + kIdentityAnchorsSchema);
     IdentityAnchors a;
     a.raw = j;
@@ -335,13 +346,56 @@ Result<IdentityAnchors> identityAnchorsFromJson(const Json& j) {
         }
     }
     if (a.required.empty()) a.required = identityChecks();
+    if (j.contains("lead")) {
+        if (!j["lead"].isString() || j["lead"].asString().empty()) return bad("lead must be a lane name");
+        a.lead = j["lead"].asString();
+    }
+    if (j.contains("backing_repitch")) {
+        if (!j["backing_repitch"].isBool()) return bad("backing_repitch is true or false");
+        a.backingRepitch = j["backing_repitch"].asBool();
+    }
+    if (a.backingRepitch && a.lead.empty()) return bad("backing_repitch needs the lead lane (lead)");
+    if (j.contains("harmony")) {
+        const Json& h = j["harmony"];
+        if (!h.isObject()) return bad("harmony must be an object");
+        if (auto st = onlyKeys(h, {"scale", "chords"}, "harmony"); !st.ok()) return R(st.error());
+        auto pcs = [](const Json& list, std::vector<int>& out) {
+            if (!list.isArray() || list.size() == 0 || list.size() > 12) return false;
+            for (const auto& x : list.asArray()) {
+                if (!x.isInt() || x.asInt() < 0 || x.asInt() > 11) return false;
+                out.push_back(static_cast<int>(x.asInt()));
+            }
+            return true;
+        };
+        IdentityHarmony hm;
+        if (!pcs(h["scale"], hm.scale)) return bad("harmony.scale is a list of 1-12 pitch classes 0-11 (C = 0)");
+        if (!h["chords"].isArray()) return bad("harmony.chords must be a list");
+        for (std::size_t i = 0; i < h["chords"].size(); ++i) {
+            const Json& c = h["chords"].asArray()[i];
+            const std::string where = "harmony.chords[" + std::to_string(i) + "]";
+            if (!c.isObject()) return bad(where + " must be an object");
+            if (auto st = onlyKeys(c, {"name", "start", "end", "tones"}, where); !st.ok()) return R(st.error());
+            IdentityChord ch;
+            ch.name = c["name"].asString();
+            auto s0 = intField(c, "start", where);
+            auto e0 = intField(c, "end", where);
+            if (!s0.ok()) return R(s0.error());
+            if (!e0.ok()) return R(e0.error());
+            ch.start = s0.value();
+            ch.end = e0.value();
+            if (ch.end <= ch.start) return bad(where + ".end must be after start");
+            if (!pcs(c["tones"], ch.tones)) return bad(where + ".tones is a list of 1-12 pitch classes 0-11");
+            hm.chords.push_back(std::move(ch));
+        }
+        a.harmony = std::move(hm);
+    }
     if (!j["phrases"].isArray()) return bad("phrases must be a list");
     std::set<std::string> ids;
     for (std::size_t i = 0; i < j["phrases"].size(); ++i) {
         const Json& p = j["phrases"].asArray()[i];
         const std::string where = "phrases[" + std::to_string(i) + "]";
         if (!p.isObject()) return bad(where + " must be an object");
-        if (auto st = onlyKeys(p, {"id", "lane", "start", "end", "fields", "link", "anchors"}, where); !st.ok()) return R(st.error());
+        if (auto st = onlyKeys(p, {"id", "lane", "start", "end", "fields", "link", "anchors", "role"}, where); !st.ok()) return R(st.error());
         IdentityPhrase ph;
         ph.id = p["id"].asString();
         ph.lane = p["lane"].asString();
@@ -358,6 +412,10 @@ Result<IdentityAnchors> identityAnchorsFromJson(const Json& j) {
         if (p.contains("link")) {
             if (!p["link"].isString() || p["link"].asString().empty()) return bad(where + ".link must be non-empty text");
             ph.link = p["link"].asString();
+        }
+        if (p.contains("role")) {
+            ph.role = p["role"].asString();
+            if (!p["role"].isString() || (ph.role != "hook" && ph.role != "answer")) return bad(where + ".role is hook or answer");
         }
         if (p.contains("fields")) {
             if (!p["fields"].isArray()) return bad(where + ".fields must be a list");
@@ -596,6 +654,14 @@ Json checkIdentity(const IdentityInput& parentIn, const IdentityInput& candidate
             for (const auto& n : r.second) protectedNotes.insert({r.lane2, n});
         }
 
+    // Owner decision 111: backing re-pitches need the lead lane, the key and the chords; missing data is unknown.
+    const std::string leadLane = anchors.lead.empty() ? std::string() : resolve(anchors.lead);
+    if (anchors.backingRepitch && (!anchors.harmony || leadLane.empty())) {
+        checkStatus["harmony"] = "unknown";
+        unknownList.push(leadLane.empty() ? "harmony: the lead lane '" + anchors.lead + "' is not in either file"
+                                          : std::string("harmony: backing_repitch needs harmony (scale and chords)"));
+    }
+
     // ---- lanes ----
     Json lanesJson = Json::array();
     std::map<std::string, std::vector<Failure>> fieldFailures;  // lane -> outside/field failures with the pair's onset
@@ -609,7 +675,8 @@ Json checkIdentity(const IdentityInput& parentIn, const IdentityInput& candidate
         auto inSpan = [&](int on) {
             return std::any_of(covering.begin(), covering.end(), [&](const IdentityPhrase* p) { return on >= p->start && on < p->end; });
         };
-        std::string attacks = "pass", timing = "pass", outside = "pass", controls = "pass";
+        std::string attacks = "pass", timing = "pass", outside = "pass", controls = "pass", harmony = "pass";
+        int backingRepitches = 0;
         std::vector<Failure> laneFails;
         if (auto f = classify(pr, name, pairings)) {
             (f->check == "timing" ? timing : attacks) = "fail";
@@ -634,10 +701,42 @@ Json checkIdentity(const IdentityInput& parentIn, const IdentityInput& candidate
                     okP = okP && ph->pitch;
                     okV = okV && ph->velocity;
                 }
+            if (cov && p.ch == c.ch && (p.pitch == c.pitch || okP) && (p.vel == c.vel || okV)) continue;
+            // Owner decision 111: a backing note may move a half step when the new pitch is in key and a chord tone.
+            if (anchors.backingRepitch && name != leadLane && p.ch != 9 && p.ch == c.ch && p.vel == c.vel && p.pitch != c.pitch) {
+                ++backingRepitches;
+                if (!anchors.harmony || leadLane.empty()) {
+                    harmony = worst(harmony, "unknown");
+                    continue;
+                }
+                const IdentityChord* chord = nullptr;
+                for (const auto& ch : anchors.harmony->chords)
+                    if (p.on >= ch.start && p.on < ch.end) {
+                        chord = &ch;
+                        break;
+                    }
+                if (!chord) {
+                    harmony = worst(harmony, "unknown");
+                    unknownList.push("harmony: no chord covers lane '" + name + "' tick " + std::to_string(p.on));
+                    continue;
+                }
+                const int pc = ((c.pitch % 12) + 12) % 12;
+                auto has = [&](const std::vector<int>& v) { return std::find(v.begin(), v.end(), pc) != v.end(); };
+                Failure h{"harmony", name, "", "", p.on, noteJson(p), noteJson(c)};
+                if (std::abs(c.pitch - p.pitch) > 1) h.kind = "repitch_too_far";
+                else if (!has(anchors.harmony->scale)) h.kind = "repitch_out_of_key";
+                else if (!has(chord->tones)) h.kind = "repitch_against_chord";
+                else continue;  // authorised
+                Json tones = Json::array();
+                for (int t : chord->tones) tones.push(t);
+                h.chord = JsonObject{{"name", chord->name}, {"start", chord->start}, {"end", chord->end}, {"tones", tones}};
+                harmony = "fail";
+                laneFails.push_back(h);
+                continue;
+            }
             Failure f{"outside", name, "", "", p.on, noteJson(p), noteJson(c)};
             if (!cov) f.kind = "changed_outside_spans";
-            else if (p.ch != c.ch || (p.pitch != c.pitch && !okP) || (p.vel != c.vel && !okV)) f.kind = "field_not_authorised";
-            else continue;
+            else f.kind = "field_not_authorised";
             fieldFailures[name].push_back(f);
             laneFails.push_back(f);
             outside = "fail";
@@ -648,7 +747,7 @@ Json checkIdentity(const IdentityInput& parentIn, const IdentityInput& candidate
         for (const auto& n : cl.notes)
             if (!inSpan(n.on)) co.push_back(n);
         const std::string ps = listingSha(po), cs = listingSha(co);
-        if (ps != cs && outside == "pass") {
+        if (ps != cs && outside == "pass" && (!pr.removed.empty() || !pr.added.empty())) {
             outside = "fail";
             std::size_t i = 0;
             while (i < po.size() && i < co.size() && po[i] == co[i]) ++i;
@@ -666,6 +765,7 @@ Json checkIdentity(const IdentityInput& parentIn, const IdentityInput& candidate
         checkStatus["timing"] = worst(checkStatus["timing"], timing);
         checkStatus["outside"] = worst(checkStatus["outside"], outside);
         checkStatus["controls"] = worst(checkStatus["controls"], controls);
+        checkStatus["harmony"] = worst(checkStatus["harmony"], harmony);
         Json lj = JsonObject{{"lane", name},
                              {"parent_attacks", static_cast<int>(pl.notes.size())},
                              {"candidate_attacks", static_cast<int>(cl.notes.size())},
@@ -676,7 +776,9 @@ Json checkIdentity(const IdentityInput& parentIn, const IdentityInput& candidate
                              {"timing", timing},
                              {"controls", controls},
                              {"outside", JsonObject{{"status", outside}, {"parent_sha256", ps}, {"candidate_sha256", cs}}},
-                             {"status", worst(worst(attacks, timing), worst(outside, controls))}};
+                             {"harmony", harmony},
+                             {"backing_repitches", backingRepitches},
+                             {"status", worst(worst(worst(attacks, timing), worst(outside, controls)), harmony)}};
         const Failure* first = earliest(laneFails);
         lj["first_failure"] = first ? first->json() : Json();
         lanesJson.push(lj);
@@ -689,6 +791,7 @@ Json checkIdentity(const IdentityInput& parentIn, const IdentityInput& candidate
 
     // ---- phrases ----
     Json phrasesJson = Json::array();
+    std::map<std::string, int> roleCount;  // decision 112: hook and answer occurrences, numbered from 1 in file order
     std::map<std::string, std::string> phraseStatus;
     std::map<std::string, std::vector<std::tuple<int, int, int>>> edits;  // id -> (offset, before pitch, after pitch)
     for (std::size_t i = 0; i < phrases.size(); ++i) {
@@ -806,7 +909,49 @@ Json checkIdentity(const IdentityInput& parentIn, const IdentityInput& candidate
             anchorsJson.push(aj);
             anchorsStatus = worst(anchorsStatus, st);
         }
-        if (!P.ok || !C.ok) attacks = timing = anchorsStatus = fieldsStatus = "unknown";
+        // Owner decision 112: every hook occurrence and every answer keeps its exact interval sequence and its doublings.
+        std::string hook = "pass";
+        if (!ph.role.empty()) {
+            const std::string occ = ph.role + " " + std::to_string(++roleCount[ph.role]);
+            pj["occurrence"] = occ;
+            if (ref.lane.empty()) hook = "unknown";
+            auto fail = [&](const std::string& lane, const std::string& kind, const Note& n, std::optional<Note> c, int index,
+                            int expected, std::optional<int> actual) {
+                hook = "fail";
+                Failure f{"anchors", lane, ph.id, kind, n.on, noteJson(n), c ? noteJson(*c) : Json()};
+                f.extra = JsonObject{{"occurrence", occ}, {"index", index}, {"expected_interval", expected},
+                                     {"actual_interval", actual ? Json(*actual) : Json()}};
+                fails.push_back(f);
+            };
+            for (std::size_t k = 0; hook == "pass" && k + 1 < pn.size(); ++k) {
+                const auto a = partner(ref.lane, pn[k]), b = partner(ref.lane, pn[k + 1]);
+                const int expected = pn[k + 1].pitch - pn[k].pitch;
+                const std::optional<int> actual = a && b ? std::optional<int>(b->pitch - a->pitch) : std::nullopt;
+                if (actual != expected) fail(ref.lane, "hook.interval_changed", pn[k + 1], b, static_cast<int>(k) + 1, expected, actual);
+            }
+            int doubling = 0;
+            for (const auto& n : pn) {
+                if (hook != "pass") break;
+                for (const auto& other : names) {
+                    if (other == ref.lane || hook != "pass") continue;
+                    for (const auto& m : laneOf(P, other).notes) {
+                        if (std::abs(m.on - n.on) > kDoublingWindow || (m.pitch - n.pitch) % 12 != 0) continue;
+                        ++doubling;
+                        const auto a = partner(ref.lane, n), b = partner(other, m);
+                        const int expected = m.pitch - n.pitch;
+                        const std::optional<int> actual = a && b ? std::optional<int>(b->pitch - a->pitch) : std::nullopt;
+                        if (actual != expected) {
+                            fail(other, "hook.doubling_changed", m, b, doubling, expected, actual);
+                            break;
+                        }
+                    }
+                }
+            }
+            pj["intervals"] = pn.empty() ? 0 : static_cast<int>(pn.size()) - 1;
+            pj["doublings"] = doubling;
+        }
+        if (!P.ok || !C.ok) attacks = timing = anchorsStatus = fieldsStatus = hook = "unknown";
+        anchorsStatus = worst(anchorsStatus, hook);
         checkStatus["anchors"] = worst(checkStatus["anchors"], anchorsStatus);
         for (const auto& f : fails)
             if (f.check == "anchors") failures.push_back(f);
@@ -816,7 +961,7 @@ Json checkIdentity(const IdentityInput& parentIn, const IdentityInput& candidate
         pj["candidate_attacks"] = ca;
         pj["pitch_changes"] = pitchChanges;
         pj["velocity_changes"] = velChanges;
-        pj["checks"] = JsonObject{{"attacks", attacks}, {"timing", timing}, {"anchors", anchorsStatus}, {"fields", fieldsStatus}};
+        pj["checks"] = JsonObject{{"attacks", attacks}, {"timing", timing}, {"anchors", anchorsStatus}, {"fields", fieldsStatus}, {"hook", hook}};
         pj["anchors"] = anchorsJson;
         pj["parent_sha256"] = listingSha(pn);
         pj["candidate_sha256"] = listingSha(cn);
