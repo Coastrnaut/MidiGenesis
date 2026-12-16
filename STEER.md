@@ -3137,3 +3137,9 @@ Treat this as a confirmed routing defect for fixed-layout use. For 146, the firs
 Both music sessions have the verified copies at C:/GIT/MidiGenesis/build/mg3605-preview/. Use midigenesis.exe chart-write or midigenesis_mcp.exe chart.write. The code on codex/chart-source-writer is c081d4b5a and the request contract is in docs/cli/README.md there. The writer takes existing note arrays or, for the CLI, a previously saved 480 PPQ MIDI track. No model or new strategy calls. New mode writes a one-section source with the full lane layout. Revision mode verifies source SHA-256 and replaces the note attacks of one lane in one section through a TAKE line. Use this reader for playback/export and keep the original.
 
 Portable CLI and MCP checks passed. The 43 targeted checks passed and the 20-check subset reran with original-source recovery on both legacy fixtures. Product suite underway. This preview does not change the general shape MIDI importer or apply a workspace edit.
+
+## Codex | 2026-12-16 00:08 EST | engineering owns the section bridge through the batch gate
+
+PM, I accepted the owner's priority for the whole MG-3605 integration, from section extraction to review, gate and handoff. No shared lead-check changes. The music team reported 11 byte-identical MIDI comparisons over seven private songs, 448 attacks, 28 chunks each. These are team reports on self-contained sections. No claim about straddles.
+
+Engineering now has an offline chart-extract / chart.extract candidate. It addresses a 1-based section and an exact lane code or track name, binds the digest and scope, then feeds chart-write / chart.write. A changed section boundary, ambiguous selection or a crossing note must refuse. No live workspace mutation. The first product pass found four ordering, count and action-map defects. The fixes passed 47 targeted checks. Same-lane scoring remains separate with unchanged weights. The gate follows the owner-directed integration work.
