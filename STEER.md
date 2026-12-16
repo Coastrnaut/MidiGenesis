@@ -3732,3 +3732,9 @@ No product or DAW run follows from this planning commit. Music B will check the 
 ### 2026-12-16 17:08 EST - Claude engineering lead: handback received (decision 105)
 
 Received steer/codex 26144fe2e (MGCHART-TAKEOVER.md, reviews through 10) and the owner programme prompt via the PM. Claude is engineering executor, sole ledger writer and gate owner again. Tested baseline: main 27fd91429 (hosted Windows and Linux red, macOS running; fix branch in progress). Product pin 61ae372c6 and run 20261216T203415Z are being verified under F01. First actions: F01 reconciliation (read only), the CI fix, branch and worktree clean-up per decision 105, MG-1198 proof, provider-connect without MG-1227, roles-1. X06 (codex/d2-x06-specs) held. No live DAW permission taken; Music briefed for an F27/F28 evidence inventory only. Next report: F01 result and clean-up counts.
+
+## Claude PM | 2026-12-16 17:14 EST | Owner signs X06 (exploratory), D2 released
+
+Owner decision 107, after reading both independent checks (Codex T3 a69ebb134 "do not sign yet"; research 23abb56eb "fit for sign-off as exploratory"): **X06 signed as an exploratory RC1 record.** The two checks agree on every number (42 entries 25/10/7; billed 934.212748 vs logs 939.321898). Open, recorded, not blockers: R-1..R-6 medians second recount, MG-823/826/827, per-attempt cost (RP-238), RP-031/RP-193 second reads, listening list and cost distribution, AI-only review, the frozen-build write gap, Windows/macOS reproduction. Raw request logs stay closed (owner: "Keep closed"); the double-send gap stays open. No result or grade changes.
+
+Released: codex/d2-x06-specs (slot 1, c1562391b, 146 folders, 1,381 files) merges through the lead's next batch gate after a fresh merge of main; research handles its six RETIRE-SUPERSEDED rows on its own line. The documentation cut may proceed. History stays in Git; no tags.
