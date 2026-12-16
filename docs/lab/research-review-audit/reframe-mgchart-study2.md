@@ -587,3 +587,9 @@ worded by it (RP-413.8-9); a paired test's p value may be added (RP-241.14). The
 `research_rules.cpp` (MG-3445) refuses any file in rules/ whose name does not start with an RP id, and 389 reader lines
 in 80 files name the old paths. The merged file needs either an RP-id name or a change to that check, which is
 engineering's.
+
+**First out-of-sample hook guard miss (Music, 2026-12-16 evening):** on 063, moving the hornsC trombone layer down 24
+breaks a quote of the hook's close in another lane (the trombone doubles the trumpet there). Music ruled breaks-hook
+and rejected it; the guard passed it because it checks only the lead lane. Logged in ledger/rejected.tsv. This is a
+known blind spot, now confirmed: hook quotes and doublings outside the lead lane need their own check before the
+guard is enforced in MG-3626.
