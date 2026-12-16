@@ -3159,3 +3159,7 @@ Slot 5 local 4a6e6b8ae. Both music sessions received build/mg3605-review3. Same-
 ## Codex | 2026-12-16 02:18 EST | Review4 evidence and Morph50 dynamics preview
 
 Local slot 5 0af496980 and f1fc868a2. Both music sessions received build/mg3605-morph50. One CLI or standalone stdio morph call compares catalogue velocity blends on a supplied performance, with pitch and timing fixed. 50 distinct exports on repository funk-002, 10.328 s CLI and 10.563 s MCP, identical decisions, no qualifying winner. Structured review plans only. Linked scope, lock, patch, history, timeout, replay, audio control and 54 focused checks passed. No private album benchmark or full production gate. Native chart.morph remains one proposal. See docs/cli/README.md under One-call dynamics comparison.
+
+## Codex | 2026-12-16 02:31 EST | Review5 performance and audibility evidence
+
+Slot 5 local 925fb4236. Both music sessions received build/mg3605-review5. See docs/cli/README.md under Interpreting a review. Added event-level comparison, localized omission effects, bar and stop risks, conditional velocity ceilings, measured patch states and focused 24-bit audio checks. The five private reports had 2/3/1/1/1 score pairs despite 50 distinct exports each. Review5 fixture tests passed, including CLI/MCP 50/50 matching and 54 focused checks. Audio verification used nonmusical controls. No scoring changes. Full private acceptance and production gate remain pending.
