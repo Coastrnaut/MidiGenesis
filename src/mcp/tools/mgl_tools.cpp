@@ -459,7 +459,7 @@ Json chartIdentityInputSchema() {
 
 Json chartIdentityOutputSchema() {
     return Json::parse(R"js({"type":"object","additionalProperties":false,
-        "required":["schema","rules","timing","status","first_failure","checks","lanes","phrases","links","riffs","unknown","parent","candidate","anchors_sha256","text"],"properties":{
+        "required":["schema","rules","timing","status","first_failure","checks","lanes","phrases","links","riffs","report_only","denominators","unknown","parent","candidate","anchors_sha256","text"],"properties":{
         "schema":{"type":"string","enum":["mg.chart.identity/1"]},
         "rules":{"type":"string","description":"identity rules version"},
         "timing":{"type":"string","description":"expansion timing rules version"},
@@ -470,6 +470,8 @@ Json chartIdentityOutputSchema() {
         "phrases":{"type":"array","items":{"type":"object"}},
         "links":{"type":"array","items":{"type":"object"}},
         "riffs":{"type":"array","items":{"type":"object"},"description":"backing riff checks (decision 127)"},
+        "report_only":{"type":"object","description":"owner decision 128: hook, riff, timing and other non-blocking findings"},
+        "denominators":{"type":"object","description":"the scored metric set on both sides"},
         "unknown":{"type":"array","items":{"type":"string"}},
         "parent":{"type":"object"},"candidate":{"type":"object"},
         "anchors_sha256":{"type":"string"},

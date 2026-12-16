@@ -18,12 +18,14 @@
 
 namespace mg::chart {
 
-inline constexpr const char* kIdentityRules = "mgchart-identity/1";
+inline constexpr const char* kIdentityRules = "mgchart-identity/2"  // owner decision 128;
 inline constexpr const char* kIdentitySchema = "mg.chart.identity/1";
 inline constexpr const char* kIdentityAnchorsSchema = "mg.chart.identity-anchors/1";
 
 // The seven checks a verdict can require, in report order (harmony: owner decision 111).
 const std::vector<std::string>& identityChecks();
+// Owner decision 128: true for the checks that decide the verdict (attacks, denominators); the rest only report.
+bool identityCheckBlocks(const std::string& check);
 
 struct IdentityAnchor {
     std::string kind;                 // motif_head entry exit unison kick_bass handoff (others: unknown, never a pass)

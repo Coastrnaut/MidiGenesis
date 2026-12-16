@@ -15,13 +15,19 @@
 
 #include "midigenesis/core/project.h"
 #include "midigenesis/midi/smf_canon.h"
+#include "midigenesis/midi/song_open.h"
+#include "midigenesis/analysis/analysis.h"
+#include "midigenesis/theory/opened_song.h"
 
 namespace mg::chart {
 
 const std::vector<std::string>& identityChecks() {
-    static const std::vector<std::string> k = {"attacks", "timing", "anchors", "outside", "controls", "conductor", "harmony"};
+    static const std::vector<std::string> k = {"attacks", "denominators", "timing", "anchors", "outside", "controls", "conductor", "harmony"};
     return k;
 }
+
+// Owner decision 128: only event identity and the scored denominators block; the rest is reported per phrase.
+bool identityCheckBlocks(const std::string& check) { return check == "attacks" || check == "denominators"; }
 
 namespace {
 
@@ -179,6 +185,16 @@ Pairing pairLane(const std::vector<Note>& p, const std::vector<Note>& c, int nud
             if (!used[j]) rest.push_back(out.added[j]);
         out.removed = std::move(left);
         out.added = std::move(rest);
+    }
+    // Owner decision 128: pitch, timing and length may change together. When the lane keeps its attack count, the
+    // remaining attacks pair in onset order (event identity); the timing and pitch rules then only report them.
+    const bool duplicates = std::any_of(out.added.begin(), out.added.end(), [&](const Note& a) {
+        return std::any_of(out.pairs.begin(), out.pairs.end(), [&](const auto& pc) { return pc.second.on == a.on && pc.second.off == a.off; });
+    });  // an added attack doubling a kept one is a substitution, not a moved event
+    if (!out.removed.empty() && out.removed.size() == out.added.size() && !duplicates) {
+        for (std::size_t k = 0; k < out.removed.size(); ++k) out.pairs.push_back({out.removed[k], out.added[k]});
+        out.removed.clear();
+        out.added.clear();
     }
     std::sort(out.pairs.begin(), out.pairs.end(), [](const auto& x, const auto& y) { return x.first < y.first; });
     return out;
@@ -415,7 +431,7 @@ Result<IdentityAnchors> identityAnchorsFromJson(const Json& j) {
             if (std::find(a.required.begin(), a.required.end(), r.asString()) == a.required.end()) a.required.push_back(r.asString());
         }
     }
-    if (a.required.empty()) a.required = identityChecks();
+    if (a.required.empty()) a.required = {"attacks", "denominators"};
     if (j.contains("lead")) {
         if (!j["lead"].isString() || j["lead"].asString().empty()) return bad("lead must be a lane name");
         a.lead = j["lead"].asString();
@@ -610,7 +626,7 @@ std::string textSummary(const Json& r) {
     }
     o << "checks:";
     for (const auto& c : r["checks"].asArray())
-        o << " " << c["name"].asString() << " " << c["status"].asString() << (c["required"].asBool() ? "" : " (not required)") << ";";
+        o << " " << c["name"].asString() << " " << c["status"].asString() << (c["required"].asBool() ? "" : c["blocks"].asBool() ? " (not required)" : " (report only)") << ";";
     o << "\n";
     for (const auto& l : r["lanes"].asArray())
         o << "  lane \"" << l["lane"].asString() << "\": " << l["status"].asString() << ", attacks " << l["parent_attacks"].asInt() << "/"
@@ -1259,12 +1275,52 @@ Json checkIdentity(const IdentityInput& parentIn, const IdentityInput& candidate
         linksJson.push(JsonObject{{"link", g}, {"members", members}, {"status", st}, {"same_edit", same}});
     }
 
-    // ---- verdict (FR-8) ----
+    // ---- scored denominators (owner decision 128): the same metric set and coverage on both sides ----
+    Json denominators = JsonObject{};
+    {
+        auto known = [](const std::vector<std::uint8_t>& smf, std::size_t& total) -> std::optional<std::set<std::string>> {
+            auto opened = midi::openSong(smf, "identity.mid");
+            if (!opened.ok()) return std::nullopt;
+            theory::completeOpenedSong(opened->song, opened->report.tracksWithoutProgram);
+            std::set<std::string> ids;
+            const auto metrics = analysis::computeMetrics(opened->song);
+            total = metrics.size();
+            for (const auto& m : metrics)
+                if (!m.unknown) ids.insert(m.id);
+            return ids;
+        };
+        std::size_t pt = 0, ct = 0;
+        const auto pk = known(parentIn.smf, pt), ck = known(candidateIn.smf, ct);
+        if (!pk || !ck) {
+            checkStatus["denominators"] = "unknown";
+            unknownList.push("denominators: the metric set cannot be measured on the " + std::string(!pk ? "parent" : "candidate"));
+        } else {
+            Json lost = Json::array(), gained = Json::array();
+            for (const auto& id : *pk)
+                if (!ck->count(id)) lost.push(id);
+            for (const auto& id : *ck)
+                if (!pk->count(id)) gained.push(id);
+            const bool same = lost.size() == 0 && gained.size() == 0 && pt == ct;
+            denominators = JsonObject{{"parent_known", static_cast<int>(pk->size())}, {"candidate_known", static_cast<int>(ck->size())},
+                                      {"parent_total", static_cast<int>(pt)}, {"candidate_total", static_cast<int>(ct)},
+                                      {"lost", lost}, {"gained", gained}, {"status", same ? "pass" : "fail"}};
+            if (!same) {
+                checkStatus["denominators"] = "fail";
+                Failure f{"denominators", "", "", "metric_set_changed", 0, Json(), Json()};
+                f.extra = JsonObject{{"lost", lost}, {"gained", gained}};
+                failures.push_back(f);
+            }
+        }
+    }
+
+    // ---- verdict (FR-8, owner decision 128) ----
     Json checks = Json::array();
     std::string status = "pass";
-    std::set<std::string> required(anchors.required.begin(), anchors.required.end());
+    std::set<std::string> required;
+    for (const auto& r : anchors.required)
+        if (identityCheckBlocks(r)) required.insert(r);
     for (const auto& c : identityChecks()) {
-        checks.push(JsonObject{{"name", c}, {"required", required.count(c) > 0}, {"status", checkStatus[c]}});
+        checks.push(JsonObject{{"name", c}, {"required", required.count(c) > 0}, {"blocks", identityCheckBlocks(c)}, {"status", checkStatus[c]}});
         if (required.count(c)) status = worst(status, checkStatus[c]);
     }
     for (const auto& r : anchors.required)
@@ -1277,6 +1333,12 @@ Json checkIdentity(const IdentityInput& parentIn, const IdentityInput& candidate
     for (const auto& f : failures)
         if (required.count(f.check)) requiredFailures.push_back(f);
     const Failure* first = earliest(requiredFailures);
+    std::vector<Failure> reported;
+    for (const auto& f : failures)
+        if (!identityCheckBlocks(f.check)) reported.push_back(f);
+    const Failure* advisory = earliest(reported);
+    report["report_only"] = JsonObject{{"failures", static_cast<int>(reported.size())}, {"first", advisory ? advisory->json() : Json()}};
+    report["denominators"] = denominators;
     report["status"] = status;
     report["first_failure"] = first && status == "fail" ? first->json() : Json();
     report["checks"] = checks;

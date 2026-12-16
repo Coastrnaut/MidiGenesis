@@ -15,6 +15,7 @@
 #include <filesystem>
 #include <fstream>
 #include <map>
+#include <set>
 #include <sstream>
 #include <string>
 #include <tuple>
@@ -137,7 +138,35 @@ Json run(const SongT& parent, const SongT& candidate, const Json& anchors, std::
         return Json();
     }
     IdentityInput p{"midi", "p", smf(parent, parentTempo)}, c{"midi", "c", smf(candidate, tempo)};
-    return checkIdentity(p, c, a.value());
+    Json real = checkIdentity(p, c, a.value());
+    // Owner decision 128: only attacks and denominators decide the verdict ("verdict"). The cases below also read the
+    // reported checks: "status" and "first_failure" of this view take every check the anchors name (all by default).
+    Json view = real;
+    view["verdict"] = real["status"];
+    view["verdict_exit"] = identityExitCode(real);
+    std::set<std::string> names;
+    if (anchors.contains("required"))
+        for (const auto& r : anchors["required"].asArray()) names.insert(r.asString());
+    else
+        for (const auto& c : identityChecks()) names.insert(c);
+    auto rank = [](const std::string& s) { return s == "fail" ? 2 : s == "unknown" ? 1 : 0; };
+    std::string status = "pass";
+    for (const auto& n : names) {
+        std::string st = "unknown";
+        for (const auto& c : real["checks"].asArray())
+            if (c["name"].asString() == n) st = c["status"].asString();
+        if (rank(st) > rank(status)) status = st;
+    }
+    view["status"] = status;
+    const Json& adv = real["report_only"]["first"];
+    if (adv.isObject() && names.count(adv["check"].asString()) &&
+        (!real["first_failure"].isObject() || adv["tick"].asInt() < real["first_failure"]["tick"].asInt()))
+        view["first_failure"] = adv;
+    if (real["status"].asString() == "fail" && !identityCheckBlocks(real["first_failure"]["check"].asString())) {
+        std::printf("chart_identity_check: a report-only check blocked\n");
+        return Json();
+    }
+    return view;
 }
 
 N* find(SongT& s, int lane, int on) {
@@ -162,8 +191,9 @@ int expectFail(const char* what, const SongT& cand, const std::string& check, co
                const Json& anchors = anchorsJson()) {
     const Json r = run(parentSong(), cand, anchors);
     const Json& f = r["first_failure"];
+    const bool blocks = identityCheckBlocks(check);  // decision 128: the rest is reported, the verdict passes
     const bool ok = r["status"].asString() == "fail" && f["check"].asString() == check && f["lane"].asString() == laneName &&
-                    f["tick"].asInt() == tick && f["kind"].asString() == kind && identityExitCode(r) == 5;
+                    f["tick"].asInt() == tick && f["kind"].asString() == kind && r["verdict_exit"].asInt() == (blocks ? 5 : 0);
     std::printf("chart_identity_check: %-28s -> %s %s %s tick %lld %s\n", what, r["status"].asString().c_str(), f["check"].asString().c_str(),
                 f["lane"].asString().c_str(), static_cast<long long>(f["tick"].asInt()), f["kind"].asString().c_str());
     if (!ok) std::printf("chart_identity_check: FAIL %s: wanted %s %s %d %s\n%s", what, check.c_str(), laneName.c_str(), tick, kind.c_str(),
