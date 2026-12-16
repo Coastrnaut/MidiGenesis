@@ -560,3 +560,13 @@ unchanged. Hooks and answers stay exact. Music is re-ruling the riff-touching st
 evidence (music-work/a17-riff/rulings.tsv). Research will test the pre-registered riff guard, unchanged, against those
 new rulings, and separately a checker that encodes the four conditions directly; only the first counts as an
 out-of-sample test of the earlier measure.
+
+## 28. R5 update (outside the repo at C:/GIT/MidiGenesis-tmp/research-r/r5/r5-update.md, with r5_update.py)
+
+Snapshot: steps.tsv 110 rows (sha256 7141db71...), 39 revoked steps. 005 and 116 have no current best left; 17 bests
+remain and none reaches 90. Over the 16 bests with term values, the gain from the original splits motif recurrence
+46%, role separation 23%, velocity 20%, timing 5%. Under decision 123, dropping timing-only steps keeps 96% of the gain;
+dropping velocity steps as well leaves 75%. The ledger has no audibility-receipt field yet, so which velocity steps
+count cannot be read from it. midi = (13 x chart + 100) / 15 holds in 110 of 110 rows. Since the hook guard's adoption
+(18:40 EST) only 4 candidates have been judged, including one the guard passed and Music ruled breaks-hook; far too
+few for an out-of-sample estimate.
