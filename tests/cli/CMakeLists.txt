@@ -1294,3 +1294,7 @@ endif()
 add_test(NAME cli.export_ports COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis> -DDUMP=$<TARGET_FILE:mg_core_tests>
     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/export_ports" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/export_ports.cmake")
 set_tests_properties(cli.export_ports PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "export_ports: OK")
+# MG-3609: `midigenesis memory` (title memory and 9A rotation) end to end on synthetic digests.
+add_test(NAME cli.memory COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis> "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/memory_cli"
+    -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/memory_cli.cmake")
+set_tests_properties(cli.memory PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "memory_cli: OK")

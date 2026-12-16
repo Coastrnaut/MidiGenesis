@@ -280,6 +280,38 @@ Inspect `result.json`. The score ranking prioritizes the smaller gain and then t
 
 For local stdio run `python -I -B PACKAGE/morph_stdio.py --bin-dir PACKAGE --handoff-root PRIVATE_DIR` with an existing private root. Call `chart.experiment` with `action:"start"` or synchronous `"run"`, `plan` and optional `budget:{"deep":true,"workers":1,"top":2}`. Replace reference file bindings with inline UTF-8 `source`, `sha256`, `reference_base64` and `midi_sha256`. Inline batches accept `edits` only. For `status`, `cancel` or `resume`, pass just the action and returned `run_id`. Client paths and audio dispatch are disabled.
 
+#### Title memory and rotation
+
+`midigenesis memory` keeps one record per title: the trusted original O
+(source and credited MIDI SHA-256), every private step built from it, each
+question asked, whether the one follow-up was used, how each question
+closed and what reopened it. Records are found by content digests, so a
+renamed attempt, a branch or a restart reaches the same record. The folder
+is `--root DIR`, else the `MG_ROOT` environment variable; it holds
+`journal.jsonl` (append-only, the record) and `index.json` (rebuilt from
+the journal with `memory rebuild`).
+
+```text
+midigenesis memory original 004 --source-sha256 SHA --midi-sha256 SHA
+midigenesis memory check 004 --question "Is the backing too long?" --parent-source SHA --parent-midi SHA
+midigenesis memory open 004 --question "..." --parent-source SHA --parent-midi SHA
+midigenesis memory close 004 --route R3 --outcome zero_gain --reason "no crossing"
+midigenesis memory import-steps C:/path/to/music-work/ledger
+```
+
+`check` answers allowed (primary, follow_up or reopen), resume (the
+question is still open) or refused (exit 7) with a code. After a question
+closes without gain, the next different question must be the one
+follow-up (`--follow-up --observation TEXT`); after that the title
+rotates (`memory.rotate`) until `--evidence SHA` declares a new input.
+Asking a closed question again on the same parent, or on a private step
+below it, is refused as `memory.repeat_closed` with the earlier route.
+A title is never retired. A private step never becomes O, and
+`complete --route ID` records a proof or repair without counting a new
+trial. `import-steps` reads Music's step ledger (steps.tsv, revoked.tsv,
+store/) without writing it and prints the counts; importing again adds
+nothing.
+
 #### Unattended private review
 
 Use Python 3.12 or newer with the packaged Review35 readers and queue
