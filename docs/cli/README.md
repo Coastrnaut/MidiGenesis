@@ -276,7 +276,7 @@ Each of up to four files is a JSON array of 1–50 saved `{"bundle":[...]}` or `
 
 Direct `choices` each have an `id` and a `bundle` of 1–512 supplied edits. An optional pinned `take` must agree with those edits. Optional `original` binds an earlier source and MIDI for additional deltas. For choices and batches, set `round` to 1–3 and use e.g. `"when":{"A-01":"dual"}` to require earlier observations. Conditions are cumulative. Signals include `scored`, `dual`, `strict`, `tie`, `loss`, `no_gain`, `contact`, `coverage_loss` and `refused`. An optional plan-level `minimum_gain` raises the strict floor on each normalized delta above the default 1e-9. Raw gains remain visible. Diagnostic controls use `control:true`. A selectable duplicate shares the proof and keeps its own ID. A protected refusal differs from a comparable tie.
 
-Inspect `result.json`. The score ranking prioritizes the smaller gain and then the sum of gains, with stable IDs for ties. `best_comparisons` includes verified gains below target. The strict shortlist requires both gains, unchanged coverage and known terms, protection checks and CHART strictly above 0.90. Different MIDI hashes can tie. No automatic adoption occurs. An optional local `title` and `objective` stage a separate private audio request. Sound stays unknown without evidence.
+Inspect `result.json`. The score ranking prioritizes the smaller gain and then the sum of gains, with stable IDs for ties. `best_comparisons` includes verified gains below target. The strict shortlist requires both gains, unchanged coverage and known terms, protection checks and a chart score strictly above 0.90. Different MIDI hashes can tie. No automatic adoption occurs. An optional local `title` and `objective` stage a separate private audio request. Sound stays unknown without evidence.
 
 For local stdio run `python -I -B PACKAGE/morph_stdio.py --bin-dir PACKAGE --handoff-root PRIVATE_DIR` with an existing private root. Call `chart.experiment` with `action:"start"` or synchronous `"run"`, `plan` and optional `budget:{"deep":true,"workers":1,"top":2}`. Replace reference file bindings with inline UTF-8 `source`, `sha256`, `reference_base64` and `midi_sha256`. Inline batches accept `edits` only. For `status`, `cancel` or `resume`, pass just the action and returned `run_id`. Client paths and audio dispatch are disabled.
 
@@ -299,7 +299,7 @@ when two Music sessions share the machine, or choose up to six after
 measuring capacity. Each worker runs the native tools for a different
 title. A fully cached replay skips process startup. The parent writes
 decisions in input order and drains outstanding score jobs before host
-work. One renderer holds the shared lease. Dispatch pauses under QUIET,
+work. One renderer holds the shared lease. Dispatch pauses when the `QUIET` file exists, under
 sustained CPU pressure or low memory or disk. Missing CPU telemetry
 falls back to one worker. Use one writer per workspace and the same
 workspace for every revision of a title. Never point it at the album.
@@ -441,7 +441,7 @@ attack and next half second. A missing calibrated trigger requires a
 pinned host preflight matching the edited tick, actual trigger and
 controller state. The host reserves two seconds of preroll inside the
 12-second span. Include both edges of moved attacks and releases in
-changed windows. Use matching stereo integer PCM and local
+changed windows. Use matching stereo integer audio samples and local
 FFmpeg. Missing, stale, silent, clipped or contradictory evidence retains
 the reference. Neither a local meter nor an isolated signal is a claim
 of artistic quality.
@@ -497,7 +497,7 @@ measured silence or successful activation.
 
 Each batch receipt `calibration-response.json` binds the request digest,
 setup digest and ordered probe identities. The reader verifies 24-bit
-stereo PCM at the expected sample rate, rejects clipping and flags low
+stereo audio samples at the expected sample rate, rejects clipping and flags low
 levels. Use `report.json` for per-title key coverage and evidence.
 `pending`, `staged`, `unavailable` and `returned` are separate states.
 Check the per-probe results and errors as well as the process status.
@@ -512,15 +512,15 @@ Inspect a running set with `calibration_status.py SET_FILE --sha256 SET_HASH
 `--coverage` to distinguish a measured event on its source title from
 the same trigger on another title. This command reads completed
 receipts without taking the renderer lock. It exits 3 while pending
-or 2 on invalid evidence. Its PCM peaks are independent of the final
+or 2 on invalid evidence. Its sample peaks are independent of the final
 true-peak and clipping checks. After the host exits, pass `--receipt FILE`
 with the completed session report and `--export NEW_DIR`. The verifier
-compares the request order, measured event IDs, WAV hashes and PCM peaks
+compares the request order, measured event IDs, WAV hashes and sample peaks
 to the final receipt and checks the original event timing, velocity,
 controller state and trigger against each registered MIDI. The output
 contains a title table, an event table, a JSON record and checksums.
 An incomplete or conflicting receipt cannot produce a completed export.
-The event table shows CC11 at the attack, the first later CC11 change
+The event table shows expression (controller 11) at the attack, the first later expression change
 and the range during the half-second measurement. A quiet opening of a
 long expression swell leaves its later level unknown. Keep the measured
 peak and that caveat together. Never blacklist a trigger from this
