@@ -345,12 +345,15 @@ def run_rows(runner, report, edits, args, base, part, track, baseline, reference
         report["results"].append(row)
 
     # Give requested comparisons first use of the budget. Omission trials never enter the ranking.
-    for row in report["results"]:
-        if "scores" not in row or "bundle" not in row["edit"]:
-            continue
+    bundles = [r for r in report["results"] if "scores" in r and "bundle" in r["edit"]]
+    ordered = sorted(bundles, key=lambda r: (r["status"]=="eligible", rank(r)), reverse=True)
+    # Check both leading bundles at phrase level before spending time on individual notes.
+    for row, grouped in ([(r, True) for r in ordered] + [(r, False) for r in ordered]):
         items = row["edit"]["bundle"]
-        done = len(row.setdefault("remove_one",[])) + len(row.setdefault("remove_group",[]))
-        for omitted in omissions(items)[done:]:
+        key = "remove_group" if grouped else "remove_one"
+        done = len(row.setdefault(key,[]))
+        trials = [o for o in omissions(items) if ("by" in o)==grouped]
+        for omitted in trials[done:]:
             runner.remaining()
             remaining = [x for i, x in enumerate(items, 1) if i not in omitted["indices"]]
             try:
@@ -364,7 +367,7 @@ def run_rows(runner, report, edits, args, base, part, track, baseline, reference
                 omitted.update(status="unavailable", reason=str(error))
             row["remove_group" if "by" in omitted else "remove_one"].append(omitted)
         # Two-edit interaction: score(AB) - score(A) - score(B) + score(original).
-        if len(items) == 2 and all("gain_with_change" in o for o in row["remove_one"]):
+        if not grouped and len(items) == 2 and all("gain_with_change" in o for o in row["remove_one"]):
             row["interaction"] = {key: row["scores"][key] + baseline[key] -
                                   sum(o["scores"][key] for o in row["remove_one"]) for key in ("chart", "midi")}
 
@@ -498,7 +501,7 @@ def review(args):
     profile = profiles.get(args.lane)
     original = bounded_file(args.source, 262144)
     require(digest(original) == args.sha256.lower(), "stale source SHA-256")
-    edit_bytes = bounded_file(args.edits, 524288)
+    edit_bytes = bounded_file(args.edits, getattr(args, "edit_limit", 524288))
     edits = json.loads(edit_bytes, object_pairs_hook=unique,
                        parse_constant=lambda _: require(False, "nonfinite input"))
     require(isinstance(edits, list) and 1 <= len(edits) <= 256, "expected 1..256 explicit edits")
@@ -584,6 +587,8 @@ def review(args):
     report["outcomes"]["pending"] = report["pending"]
     planned = sum(len(omissions(r["edit"].get("bundle", []))) for r in rows if "scores" in r)
     done = sum(len(r.get("remove_one", [])) + len(r.get("remove_group", [])) for r in rows)
+    report["primary_complete"] = report["pending"] == 0
+    report["attribution_complete"] = report["primary_complete"] and done == planned
     report["attribution"] = dict(requested=planned, completed=done, pending=planned-done)
     report["seconds"] = {key: round(v, 6) for key, v in runner.times.items()}
     report["seconds"]["other"] = max(0, report["elapsed_seconds"] - sum(runner.times.values()))

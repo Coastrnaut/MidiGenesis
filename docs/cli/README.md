@@ -204,6 +204,40 @@ separately. `seconds` splits analyser calls, verification calls (including
 extraction, writes, checks and export), and other work. The timer is a
 limit, so a completed list returns early.
 
+#### One-call dynamics comparison
+
+Run the local preview with the matching binaries. No edits file is
+required. The original file is read only.
+
+```powershell
+$sha = (Get-FileHash original.mgchart -Algorithm SHA256).Hash
+python -I morph.py original.mgchart --sha256 $sha --dialect funk --weights funk --lane BASS --section 3 --lead GTL --seconds 30
+```
+
+`--strategy both` is the default. Choose `ex_accent_shaping` or
+`ex_phrase_crescendo` to use one catalogue profile instead. The sweep
+interpolates from the supplied velocities toward the selected profile at
+different strengths. It keeps pitches, attacks, durations, controls and
+routing fixed. Optional `--indices 1,3` selects editable attacks.
+The output distinguishes proposed settings, scored takes, distinct
+changed MIDI hashes and eligible results. It recommends one take only
+after 50 distinct exports complete and a candidate beats the baseline
+on both measures. Otherwise keep the original. A time limit or a small
+selection may leave fewer than 50 results. This is a dynamics comparison,
+not 50 independent compositions.
+
+For a local MCP client launch `python -I morph_stdio.py` over stdio.
+Call `morph` once with the exact inline `source`, `sha256`, `dialect`,
+`weights`, `lane`, `section` and `lead`. Optional fields are `strategy`,
+`indices`, `lead_section` and `seconds`. Give the client enough time for
+shutdown and the JSON response. This standalone adapter accepts no file
+paths. Use the CLI for a local calibration plan, export credit or history.
+The existing native `chart.morph` endpoint remains a single proposal.
+
+`primary_complete` covers requested comparisons. `attribution_complete`
+also requires the omission trials to finish. Grouped trials for leading
+bundles run before single-event trials.
+
 #### Linked reviews and evidence
 
 Keep `chart_review.py`, `review_evidence.py` and `review_audio.py` together.

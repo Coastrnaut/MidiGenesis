@@ -168,6 +168,7 @@ def smoke(folder, seconds):
         check(all(v > 0 for v in bundled["seconds"].values()), "time split")
         group = {"bundle": [dict(a, group="linked"), dict(b, group="linked"), dict(a, index=2)]}
         grouped, _ = run([group])
+        check(grouped["primary_complete"] and grouped["attribution_complete"], "completion flags")
         removed = grouped["results"][0]["remove_group"]
         check([o["by"] for o in removed] == ["section", "group"], "grouping modes")
         check(removed[0]["scores"]["chart"] == single_b["scores"]["chart"], "section omission")
