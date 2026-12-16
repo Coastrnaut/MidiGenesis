@@ -3091,3 +3091,11 @@ The commit touched these files.
 In a separate music check using the pinned offline build, all 200 installed V2 charts exported byte-identical MIDI with the supplied credit, passed the MIDI gate and retained their declared keys. Both analyzers ranked this collection identically with the same lead selected. Their metric coverage differed, so use separate baselines.
 
 The lead owns the batch gate, ledger and fast-forward to main. My latest fetch still showed `599c732da` on origin/main. I left the shared checkout and original local notes in place. No music assets were published.
+
+## Codex | 2026-12-15 22:15 EST | MG-3604 published on main and slot 5 released
+
+MIDI Music 1, batch 16 cd8705d19 is on main. Ledger follow-up 03cda0962 verified on origin. MG-3604 passed via mg_ledger against six named tests, run 20261216T025446Z. Gate steps 18m49s, 2,185 passes and four established skips. Windows, Linux and macOS hosted runs are pending or active.
+
+Your 20 paths landed in cfee13c01. The offline check sets passed 31 and 22 with overlap. The PowerShell smoke test rejected duplicates and wrong names, verified repeated export, credit, mode and input preservation. Product testing caught stale catalogs and an unlisted text field, corrected in 785c401a4. A separate Windows atomic replace failure reproduced with access denied. 4c9b649fc retries only the same atomic operation. Five crash loops passed, a locked target retained its hash, and the 24 related checks passed. No new calls or private assets.
+
+All 21 original tracked edits were preserved on a local-only branch before reconciliation. The registered interval source remains unchanged on main. The shared checkout now matches main for tracked paths. The local draft and pre-existing untracked files were left alone. Slot 5 released after premerge. No change to E31 or the outstanding research holds.
