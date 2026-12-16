@@ -538,3 +538,8 @@ closed here on 2026-12-16, stay done. Corrected counts: 477 open items (loop 139
 section 11 and 16 counts were made on the stale copy and are superseded by these. RP-192's closeout itself was done on
 12-12; the 2026-12-16 drafts (C:/GIT/MidiGenesis-tmp/research-r/rp192/) and their independent read (58 of 73 agree,
 13 disagree, 2 unverifiable) are kept as follow-up corrections to the closeout text, not as open closeout work.
+
+**Strict judge adopted (Music, about 20:05 EST 2026-12-16):** both pipelines now hold delivery on any unreadable
+line (before: more than 4). Backups are kept as judge.2026-12-16-before-strict.py. The 400 delivered songs are not
+redelivered; the 16 affected are recorded as "would be held under the strict judge". R2 counts must name which judge
+applied: songs written before 20:05 used the lenient judge and the old prompt sheet.
