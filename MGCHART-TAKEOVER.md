@@ -2,7 +2,7 @@
 
 Approved 2026-12-16 · 30 owner decisions · 30 deliverables · Windows first
 
-Review 3 of 6 · Make every decision reproducible · In review until the final transfer
+Review 4 of 6 · Protect source identity and recovery across workspaces · In review until the final transfer
 
 **Reproduce F01–03 first. Then start F04–09 and F15–17 in parallel.** Audit every registration before consolidation. Keep the official scores fixed. From F03 onward, report how many distinct titles advance and why the others stop. The copy-ready Claude Desktop instruction is at the end.
 
@@ -323,6 +323,28 @@ Summarize unique titles, strict passes, retained reasons, CPU, wall time, scratc
 
 **Acceptance** — Replay the six 124 runs as one title and 48 results. Report zero new strict titles. Never extrapolate delivery from evaluations per second. Report first-time strict titles per engineer-hour and per elapsed hour, the number entering and leaving qualification, verified private selections, audio-qualified titles and installations. If a denominator is unavailable, report unknown. If the rate is zero, say so and withhold a delivery forecast.
 
+### Revision and recovery contract · F12–14, F20–23
+
+The existing product has useful protections. At `27fd91429`, `scripts/review_queue.py:83` locks a workspace and `scripts/queue_store.py:16` locates a title beneath that workspace. The journal and prior-pointer check at `queue_store.py:34–98` protect the local selection. Verify coordination **across** worker directories before claiming one writer per catalogue title. Preserve independent read-only workspaces for comparisons.
+
+| Identity | Keep in each private proof | Safe scope of reuse |
+|---|---|---|
+| Exact source | Original bytes and digest, dialect and reader, revision and parent IDs, section occurrence, lane, original event IDs and indices, authorized byte spans, insertion anchors and locks. | Source proof for that revision only. Compare untouched ranges in order after accounting for changed lengths. Preserve comments, blank lines, indentation and line endings. |
+| Export | Credited MIDI bytes and digest, export build, exact credit, conductor, tempo, ordered track names including silence, tick resolution and controlled event order. | Identical MIDI-only work under matching analysis inputs. Distinct source receipts survive. |
+| Parsed evidence | Versioned digest of native readback and the independent event comparison, with ordered tracks, absolute ticks, event type, channel, payload and same-tick position. | Localizing a difference. Never discard order or replace the source or file digest with this digest. |
+| Comparison | Immutable parent, exact edit and effective parameters, protection plan, evaluator versions, profile, lead, known sets, threshold, evidence requirements, declared graph and guard results. | Reuse only matching proof. Re-evaluate dependencies and ranking under the active plan. A previous score cannot grant a new authorization. |
+| Sound evidence | Event identity, trigger offsets, controllers and bend state, patch and setup, mix, linked PCM, window origin, rate, render role and independent pass IDs. | Only the measured context. A shared trigger or a matching one-second meter bucket cannot prove a note was audible. |
+
+**One writer at the point of selection.** Establish a shared private catalogue identity and a canonical title key before attempting a pointer change. Distinct workspaces can compare the same baseline. Only the current title owner can select. A client-provided path must never choose the trusted store. Compare the expected parent revision, both file hashes and current pointer generation under the lease, including the first selection. Detect a stale writer even if the pointer has returned to the same bytes after a rollback.
+
+1. Persist immutable parent and candidate receipts. Reopen files with the supported reader, recheck the exact pair, locks, build, graph verdict and any required evidence. Block publication if the parent or the evidence changed.
+2. Journal the prior and proposed identifiers. Change one private pointer atomically. Independently read back the selected pair before marking the switch verified. A retry of the same verified transaction cannot create a second promotion.
+3. Interrupt before and after each durable boundary. Recovery must restore the last verified pair or report an explicit error with the pointer unavailable. Never silently choose a sibling by timestamp. An already verified commit survives restart unless its evidence fails revalidation.
+4. Test two sibling workspaces racing from one parent, a successful switch followed by rollback and a stale retry, a corrupt child receipt, and the first switch with no previous private pointer. Verify the original installed reference is byte-identical throughout.
+5. Delete only a disposable test index and rebuild it from checked JSON. Recover both sibling histories, aliases and failure reasons. Restore the prior pair with its own compatible reader and original data. In the 001 case the wrong source must fail even with the correct MIDI and score.
+
+**Portable replay.** Supply a relative artifact inventory with file digests, reader and module versions, required inputs, expected decisions and explicit private dependencies. Verify it from a new root with the old root unavailable. Keep original receipts unchanged. Relocation must not depend on an absolute workstation path, include licensed content or silently grant installation or renderer access. Quarantine broken links and preserve diagnostic evidence.
+
 ### Integrate, qualify and hand back
 
 #### F25 · CLI and MCP parity
@@ -438,7 +460,7 @@ Take ownership of Coastrnaut/MidiGenesis on the Windows workstation. Act as prog
 
 5. Begin F04–09 immediately after baseline reproduction. Inspect all 292 registrations independently. Account for the 175 historical profiles, 47-subset, three actions, eleven selectors and 103 other entries without double counting. Supply source and test evidence for every disposition. Do not assume complete coverage or require a rewrite quota. Review disputed entries independently before consolidation. In parallel start F15–17 on the pinned baseline. Recompute metric sets and conditional bounds before interpreting throughput. Sample the audit effort across families and re-estimate at F03 and F09.
 
-6. Implement the remainder in dependency order using the approved decisions, evidence checkpoints and recovery procedures in this plan. Keep the C++20 authority, compatible Python package, CLI and MCP parity, SQLite rebuildability and Qt-free core. Compare only supplied alternatives and explicit edits. Preserve exact source spans, strict thresholds, named lead, known metrics and protected MIDI. Reject uncertainty and keep the reference. Never change scoring to make a title pass. Apply the joint regression table, including the 001 restart, the roles-124 alias, cancellation between linked choices, corrupt memory and status per title. Rebuild the index from verified JSON only.
+6. Implement the remainder in dependency order using the approved decisions, evidence checkpoints and recovery procedures in this plan. Keep the C++20 authority, compatible Python package, CLI and MCP parity, SQLite rebuildability and Qt-free core. Compare only supplied alternatives and explicit edits. Preserve exact source spans, strict thresholds, named lead, known metrics and protected MIDI. Reject uncertainty and keep the reference. Never change scoring to make a title pass. Apply the joint regression table, including the 001 restart, the roles-124 alias, cancellation between linked choices, corrupt memory and status per title. Rebuild the index from verified JSON only. Preserve exact source, credited MIDI and ordered-event proofs separately. Race two fresh workspaces on one title, check a stale retry after rollback, and prove the previous exact pair restores with its own reader. Test a relocated replay without access to the old workspace.
 
 7. Verify serial behavior before concurrent work. Test 006, 058, 124, 146 and 147 where authorized, plus portable fixtures. Check cold, warm, restart, cancellation, stale-parent, invalid-reader and disk-pressure behavior. Keep installed V3 and private alternatives distinct. Perform only authorized isolated audio qualification. Keep Live project creation on hold. No bulk render, installation, owner-project overwrite, paid service, cloud experiment, external distribution or research-data rewrite. Start the read-only F28 inventory independently after F03. Use saved evidence for F19. Keep unresolved host qualification separate from portable verification and retain the parent on uncertainty.
 

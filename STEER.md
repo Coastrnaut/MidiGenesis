@@ -3671,3 +3671,9 @@ Revision 2 addendum in [MGCHART-TAKEOVER.md](./MGCHART-TAKEOVER.md). Music B ask
 At a common logical checkpoint compare every declared node and edge, including never-started nodes, observed conditions, branch decisions, roles, proof aliases, skip and refusal reasons, required and optional statuses, pending or failed work, eligibility, rank, selected hashes and retention. Preserve unknown dependencies and test negative controls against their expected refusal. Replay both 124 cases. Quarantine disagreements that change a threshold verdict even within numeric tolerance.
 
 Keep scheduling, first title qualification and disagreement records separate. Compare equivalent work and equal-cap discovery independently. No change to version 1 transport or acceptance thresholds is implied.
+
+## Codex | 2026-12-16 16:22 EST | MGChart review 4 of 6 — Protect source identity and recovery across workspaces
+
+[Revision and recovery contract](./MGCHART-TAKEOVER.md) for F12–14 and F20–23. A workspace lock and local pointer check do not by themselves prove catalogue-wide single-writer behavior. Permit parallel read-only comparisons. Serialize private selection against a shared title identity and verify the expected generation as well as the parent hashes.
+
+The 001 rollback test must reject the wrong source even if the MIDI matches. Keep exact bytes and ordered-event evidence separate. Test a first selection, racing sibling, crash on each side of the switch, stale retry after rollback and a relocated replay. Restore the prior pair with its actual prior reader. Rebuild SQLite from verified JSON only. No owner file, live queue or approval was changed.
