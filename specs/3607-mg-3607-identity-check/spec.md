@@ -70,6 +70,18 @@ backing-riff checks (FR-17).
 
 ## Requirements
 
+**Owner decision 128 (replaces decisions 111, 112, 114, 123, 124 and 127 as blocking rules).** Hook and lead
+re-pitching, wide register moves and timing or note-length changes are allowed. Only two checks decide the verdict:
+`attacks` (event identity: no attack added, deleted, split, merged, substituted or moved to another lane; when a lane
+keeps its attack count and no added attack doubles a kept one, its attacks pair in onset order) and `denominators`
+(the scored metric set: the same known metric ids and the same metric count on both sides, measured by the core
+metric catalogue on the opened songs; lost and gained ids are reported, `metric_set_changed` on failure, `unknown`
+when either side cannot be measured). The default `required` list is these two. Every other check below (timing,
+anchors and the hook, quote and doubling rules, outside, controls, conductor, harmony and riffs) is still computed
+and reported per lane and phrase, with its first finding under `report_only`, and never decides the verdict, even
+when named in `required`. An unknown check name in `required` still gives `unknown`. Rules version
+`mgchart-identity/2`. Where a requirement below says "fails", read "reports a failure" for every non-blocking check.
+
 - FR-1. Read two inputs: Standard MIDI files (`.mid`, `.midi`) or MG Chart text, which is expanded and written with the
   builder's rules so that the exported MIDI is compared. Notes are read from a decoder that shares no code with the
   writer. Read only: nothing is written, no provider and no network.
@@ -162,6 +174,8 @@ backing-riff checks (FR-17).
   octave change fails; backing_repitch without riffs is `unknown`.
 - SC-12. Transposing a doubling layer by an octave or more fails `hook.doubling_changed`; the same layer moved with
   the lane it doubles passes.
+- SC-13 (decision 128). Every report-only failure above keeps the verdict `pass` (exit 0) while its finding is
+  reported; attack identity failures and a changed metric set give `fail` (exit 5).
 - SC-9. Checked locally (not committed): Music's pilot 129 candidate (steps/s5) fails on the hook.
 - SC-6. An unknown required check and an unresolved anchor give `unknown`, never `pass`. Two runs give identical bytes;
   the MCP tool equals the core object.
