@@ -176,10 +176,25 @@ Json contextOf(const Composition& score, const Section& sec, std::size_t target,
     return context;
 }
 
+std::string describeEvent(const midi::RawEvent& e) {
+    std::string text = "tick " + std::to_string(e.tick);
+    if (e.isMeta()) return text + " meta " + std::to_string(e.metaType);
+    if (e.isSysEx()) return text + " SysEx";
+    text += " channel " + std::to_string(e.channel() + 1);
+    if (e.kind() == 0x90 && e.data.size() == 2 && e.data[1]) text += " note-on";
+    else if (e.kind() == 0x80 || e.kind() == 0x90) text += " note-off";
+    else if (e.kind() == 0xB0) text += " CC";
+    else if (e.kind() == 0xE0) text += " pitch-bend";
+    else text += " status " + std::to_string(e.status);
+    for (const auto byte : e.data) text += " " + std::to_string(byte);
+    return text;
+}
+
 // Compare everything except note messages belonging to the selected take. A release at
 // the end belongs to this section, while an attack there belongs to the next one.
-bool routingMatches(const midi::SmfFile& a, const midi::SmfFile& b, std::size_t lane, int begin, int end) {
-    if (a.format != b.format || a.division != b.division || a.tracks.size() != b.tracks.size()) return false;
+std::string routingMismatch(const midi::SmfFile& a, const midi::SmfFile& b, const BuiltSong& song,
+                            std::size_t lane, int begin, int end) {
+    if (a.format != b.format || a.division != b.division || a.tracks.size() != b.tracks.size()) return "MIDI format, division or track count changed";
     for (std::size_t i = 0; i < a.tracks.size(); ++i) {
         const auto scoped = [&](const midi::RawEvent& e) {
             if (i != lane + 1 || (e.kind() != 0x90 && e.kind() != 0x80) || e.data.size() != 2) return false;
@@ -193,14 +208,34 @@ bool routingMatches(const midi::SmfFile& a, const midi::SmfFile& b, std::size_t 
             while (p < x.size() && scoped(x[p])) ++p;
             while (q < y.size() && scoped(y[q])) ++q;
             if (p == x.size() && q == y.size()) break;
-            if (p == x.size() || q == y.size()) return false;
-            const auto& left = x[p++];
-            const auto& right = y[q++];
-            if (left.tick != right.tick || left.status != right.status || left.metaType != right.metaType ||
-                left.data != right.data) return false;
+            if (p < x.size() && q < y.size() && x[p].tick == y[q].tick && x[p].status == y[q].status &&
+                x[p].metaType == y[q].metaType && x[p].data == y[q].data) {
+                ++p;
+                ++q;
+                continue;
+            }
+            const std::string name = i == 0 ? "conductor" : song.lanes.at(i - 1).info.code;
+            bool reordered = false;
+            if (p < x.size() && q < y.size() && x[p].tick == y[q].tick) {
+                // Diagnostics only. Even an order-only difference remains a refusal.
+                const auto tick = x[p].tick;
+                const auto atTick = [tick](const auto& event) { return event.tick == tick; };
+                const auto xi = x.begin() + static_cast<std::ptrdiff_t>(p);
+                const auto yi = y.begin() + static_cast<std::ptrdiff_t>(q);
+                const auto xe = std::find_if_not(xi, x.end(), atTick);
+                const auto ye = std::find_if_not(yi, y.end(), atTick);
+                if (xe - xi <= 256 && ye - yi <= 256)
+                    reordered = std::is_permutation(xi, xe, yi, ye, [](const auto& l, const auto& r) {
+                        return l.status == r.status && l.metaType == r.metaType && l.data == r.data;
+                    });
+            }
+            return "Protected MIDI mismatch on " + name + " (track " + std::to_string(i) + ", conductor 0), before: " +
+                   (p == x.size() ? "end" : describeEvent(x[p])) + ", after: " +
+                   (q == y.size() ? "end" : describeEvent(y[q])) +
+                   (reordered ? " (same-tick event order changed)" : "");
         }
     }
-    return true;
+    return {};
 }
 }  // namespace
 
@@ -519,8 +554,9 @@ Result<Json> writeChart(const Json& request) {
         if (preserve && removed.empty() && added.empty() && original->smf != built->smf)
             return R::fail("chart.write.identity", "Unchanged notes must reproduce identical MIDI");
         const auto prior = midi::readSmf(original->smf);
-        if (!prior || !routingMatches(prior.value(), rendered.value(), target, begin, begin + length))
-            return R::fail("chart.write.midi", "The conductor, routing, controls or out-of-scope events changed");
+        if (!prior) return R::fail("chart.write.midi", "Cannot read original MIDI");
+        const auto mismatch = routingMismatch(prior.value(), rendered.value(), a, target, begin, begin + length);
+        if (!mismatch.empty()) return R::fail("chart.write.midi", mismatch);
     }
     return Json(JsonObject{{"source",text},{"source_sha256",sha256Hex(text)},{"base_sha256",revision ? sha256Hex(base) : ""},
                            {"removed",std::move(removed)},{"added",std::move(added)},

@@ -74,6 +74,24 @@ def smoke(folder, seconds):
                                {"transpose_degrees": 1, "note_indices": [1]}, {"pitch_range": [60, 71], "note_indices": [1]}])
         check(result["locked_count"] == 2 and result["baseline"]["midi_tracks"] == 28, "routing")
         check(result["lead_track"] == "10 Scratch guitar" and result["completed"] == 5, "scope")
+        cmd[-1:-1] = ["--credit", "fixture credit"]
+        credited, _ = run([same])
+        del cmd[-3:-1]
+        exported = Path(temp) / "credited.mid"
+        subprocess.run([folder / "midigenesis.exe", "midi-export", src, "--dialect", "funk",
+                        "--credit", "fixture credit", "--out", exported], check=True, capture_output=True)
+        expected_hash = hashlib.sha256(exported.read_bytes()).hexdigest()
+        check(credited["baseline"]["midi_sha256"] == expected_hash != result["baseline"]["midi_sha256"],
+              "credit byte identity")
+        check(credited["results"][0]["scores"]["midi_sha256"] == expected_hash, "candidate credit")
+        lead_index = cmd.index("--lead") + 1
+        cmd[lead_index] = "EP"
+        cmd[-1:-1] = ["--lead-section", "1"]
+        silent, _ = run([same], code=2)
+        check("Pinned lead EP in section 1" in silent["error"] and "--lead-section" in silent["error"],
+              "silent lead diagnostic")
+        cmd[lead_index] = "GTL"
+        del cmd[-3:-1]
         rows = result["results"]
         check(rows[0]["status"] == "identical MIDI", "identity")
         check(all(r["status"] == "refused" for r in rows[1:3]), "invalid requests")

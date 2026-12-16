@@ -133,6 +133,11 @@ python -I chart_review.py original.mgchart --sha256 $sha --edits edits.json --la
 ```
 
 Use `--lead-section N` if the selected lead sounds only in another section.
+Pass `--credit "existing credit"` to match the original export's conductor
+text. The same value is used for every MIDI file. The MIDI hash always
+covers all bytes, including credit. Use matching MG Chart readers for
+`TAKE` files. Older builders may ignore the edited performance.
+
 The script evaluates at most 256 requests in order, always against the original.
 It checks both scores on the same lead, compares coverage and rejects new
 warnings or a failed MIDI check. Both scores must rise. The larger minimum

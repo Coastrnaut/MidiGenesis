@@ -44,7 +44,8 @@ class BudgetExpired(Exception):
 
 
 class Review:
-    def __init__(self, folder, deadline, work, dialect, weights):
+    def __init__(self, folder, deadline, work, dialect, weights, credit):
+        self.credit = credit
         self.cli = folder / "midigenesis.exe"
         self.studio = folder / "midigenesis_studio_core.exe"
         self.deadline = deadline
@@ -83,7 +84,8 @@ class Review:
         require([x["lane"] for x in chart["leads"]] == [lead], "chart lead mismatch")
         require(chart["leads"][0]["onsets"] >= 5, "insufficient lead observations")
         mid = source.with_suffix(".mid")
-        self.call(self.cli, "midi-export", source, "--dialect", self.dialect, "--out", mid, binary=True)
+        credit = ("--credit", self.credit) if self.credit is not None else ()
+        self.call(self.cli, "midi-export", source, "--dialect", self.dialect, "--out", mid, *credit, binary=True)
         midi = self.call(self.cli, "analyze", mid, "--weights", self.weights, "--melody-track", track)
         require(midi["melodySource"]["tracks"] == [track], "MIDI lead mismatch")
         raw = mid.read_bytes()
@@ -237,12 +239,23 @@ def review(args):
     try:
         with tempfile.TemporaryDirectory(prefix="mg-review-") as folder:
             work = Path(folder)
-            runner = Review(args.bin_dir.resolve(), start + args.seconds, work, args.dialect, args.weights)
+            require(args.credit is None or 0 < len(args.credit) <= 4096, "invalid credit length")
+            runner = Review(args.bin_dir.resolve(), start + args.seconds, work, args.dialect, args.weights, args.credit)
+            report["credit_override"] = args.credit is not None
             base = work / "original.mgchart"
             base.write_bytes(original)
             part = runner.extract(base, args.lane, args.section)
-            pin = part if args.lead == args.lane and not args.lead_section else runner.extract(
-                base, args.lead, args.lead_section or args.section)
+            lead_section = args.lead_section or args.section
+            try:
+                pin = part if args.lead == args.lane and lead_section == args.section else runner.extract(
+                    base, args.lead, lead_section)
+            except ValueError as error:
+                if "chart.extract.notes" not in str(error):
+                    raise
+                raise ValueError(f"Edited lane {args.lane} is readable. Pinned lead {args.lead} in section "
+                                 f"{lead_section} has no usable extraction (silent, crossing-only or over limit). "
+                                 "Use --lead-section N with sounding interior lead notes.") from error
+            report["lead_section"] = lead_section
             track = pin["track"]
             report.update(lead_track=track, locked_count=len(part["request"]["locked_notes"]),
                           scope_sha256=part["request"]["scope_sha256"])
@@ -290,6 +303,7 @@ def main():
     parser.add_argument("--lead", required=True, help="fixed pitched lane for both analyses")
     parser.add_argument("--lead-section", type=int, help="section with sounding lead for track lookup")
     parser.add_argument("--edits", required=True, type=Path, help="JSON array of independent explicit edits")
+    parser.add_argument("--credit", help="exact existing export credit for every compared MIDI")
     parser.add_argument("--patch-check", type=Path, help="local JSON patch profile for the edited lane")
     parser.add_argument("--tie-tolerance", type=float, default=0.0001, help="absolute score gap on the 0 to 1 scale")
     parser.add_argument("--seconds", type=float, default=30)
