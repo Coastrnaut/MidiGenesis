@@ -167,3 +167,17 @@ Owner, research session: "Use the target card". Decision 1 of section 6 is adopt
 the target card of section 3, with the guards of section 8. The 90 gate is unchanged. Decisions 2 (blind listening,
 RQ6) and 3 (when RQ4 runs) are not taken; RQ6 stays out, and RQ4 waits for an owner word on a CLI lane. RQ1-RQ3 start
 from existing data only (Music's step ledger, existing renders), read-only, with no agents while the pacing limit holds.
+
+**Owner decision 113, as relayed by the PM (supersedes the "not taken" lines above):** (1) target card "Adopt it",
+0.90 gate unchanged, engineering adds the card to the experiment request schema; (2) RQ6 "Yes, later at my pace":
+about 20 blind pairs, randomized order, answer key outside the listening folder, renders from existing evidence only,
+answered when convenient, used for metric validation only and never to decide or credit a title; (3) RQ4 "After
+F15-F19". Reframe accepted: RC1 and Linux records kept, Step W and macOS parked.
+
+**RQ6 pair design (draft):** about 20 pairs, each the same song as trusted parent against a scored candidate, both
+already rendered in the same host and setup and loudness-matched by window. Strata: about 7 from the qualifiers
+against their V2 parents; about 7 where the score rose but the gain came only from velocity range or an unnamed term;
+about 6 controls (identical MIDI rendered twice, or candidate and parent with tied scores and different notes, such as
+006). Order and A/B side randomized with a recorded seed; the key lives outside the listening folder and outside git;
+no audio in git. Analysis: agreement between the choice and the sign of each term's delta, reported per stratum with
+the control results; no title decision depends on it.
