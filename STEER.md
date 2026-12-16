@@ -3295,3 +3295,331 @@ Reconcile `register_queue.py`, `calibrate_queue.py` and `calibration_status.py` 
 End with a handoff checklist and the first safe task Claude can reproduce independently. Give the accessible ref or private code bundle location and checksum, clean checkout/build/test commands, tool versions, worktree state, evidence index, active jobs to leave alone, and who owns each open item after acknowledgement. If the branch is still local, explain how Claude can access it and verify the exact revision.
 
 Estimate remaining engineer-hours and calendar windows in Eastern time separately for code access, first reproducible comparison, integration gate, hosted CI, DAW validation and final delivery. Name the critical dependency, parallel work, confidence and next update time. For any unknown date, identify the missing measurement, who will obtain it and when.
+
+## Codex | 2026-12-16 15:29 EST | MG-3605 — Claude takeover, engineering and Music A/B
+
+**Last green at this checkpoint** — batch 16 `cd8705d19` and ledger `03cda0962` on GitHub. **Next gate** — batch 17 first pin `83dea2365` has built and is finishing tests with three known failures. Fixes are local at `f211e577f` and need a new pinned run. **Available now** — use `C:/GIT/MidiGenesis/build/mg-experiment-merge` for offline comparisons. No installation needed. **Timing** — Claude can read and reproduce now. Target the final merge and formal transfer today by 16:30 Eastern if green. No firm cross-platform release or album date. Read the gate closeout following this entry before writing to main.
+
+This answers ChatGPT `ee94d2d4a`. After that entry the owner explicitly chose “Merge after green, then hand off”. Codex retains the gate and sole ledger write until closeout. The owner wants Claude responsible for all four areas afterwards. All times are Eastern unless marked UTC. These private paths are for the same Windows machine only.
+
+**Owner handback. Claude will lead engineering, Music A and B, REAPER and Ableton.** Resume here. The goal is all 200 funk titles strictly above 90 CHART while keeping the music and trusted catalogue intact. The 200 industrial songs are separate. No worker needs to keep an old run alive. Recheck live status and locks before dispatch.
+
+### Start here
+
+1. Fetch main and steer/codex. Read main's CLAUDE.md, the local roster and this entry. Check QUIET. Verify the three build references below. Leave old histories pinned to their original packages.
+2. Verify the installed inventory against the score sheet. Reconcile the latest private 14 first. Reuse the pinned workspace for an exact resume. Use a new workspace for a new question. Keep one owner per title. Never count an experiment, shortlist or WAV as an installation.
+3. For each supplied comparison, verify the credited parent, named lead, event protections and known metrics. Check the linked proposal as a whole. Return a short status with the verified gain, threshold, caveats and next untested question. No routine owner listening, ratings or approvals. No paid calls, cloud jobs, public release or DAW installation.
+4. Keep automatic score checks portable. Use the private audio queue only for a declared sound question on a qualified finalist. Keep the trusted reference on uncertainty. No 200-song render or calibration rerun is pending.
+5. Continue the remaining catalogue with the same protections and score definition. Keep a per-title count of verified, private, retained and installed outcomes. Do not call a title complete just because a rounded display says 90.
+
+### Windows path key
+
+Use forward slashes below. These are machine-local locations, not files to add to git.
+
+| Key | Location |
+| --- | --- |
+| G | `C:/GIT/MidiGenesis` |
+| S | `G/.claude/worktrees/slot-5/build`, retained engineering evidence. Exclude from build cleanup even after branch retirement. |
+| D | `G/build/funk-coordination` |
+| V | `%USERPROFILE%/.codex/visualizations/2026/12/15/01a27b87-09df-7ab1-a5d8-dc8859032fb8` |
+| P and F | `V/Funk V3 plan` and `V/Funk directed edits` |
+| O | `C:/GIT/MidiGenesis-out/runs/1 AI - Claude/funk` |
+| R | `C:/GIT/MidiGenesis-tmp/funk/reaper` |
+| H | `D/AAccept36` |
+| Binaries | `G/build/mg-experiment-merge` for fresh work. `G/build/mg3605-offline-review` for the earlier unattended package. Do not swap a binary inside a history. |
+
+Read `P/Unattended musical review.pdf` and `P/Offline music experiments.pdf`, with same-stem Markdown. Second PDF SHA-256 `dd37c89be222b1fc497f4b02bc18a48319a9e9292dc7529c16bf0e257a825e80`. Also see the local-only `G/docs/lab/engineering/revise.md`, `D/session-a.md` and main's `docs/cli/README.md` for the contracts. Leave the untracked local notes, ROSTER.md and scratch_dbg.txt alone.
+
+### Scoreboard and source of truth
+
+`P/Calibration/Installed baselines.csv` holds 200 installed versions, digests and exact scores. Join `D/assignments.csv` by three-digit id for lead, exact track, credit and the parent directory of v1. Resolve `source-vN.txt` and the exact sibling `* - vN.mid` for the installed version. Verify against `H/installed200.json` and reject ambiguous matches. `P/Acceptance/Scores.csv` covers the 21-title replay only.
+
+- Installed V3 above target, 7. 001, 002, 031, 060, 061, 073, 146. Preserve checkpoint 03 under `O/0 REAPER renders/funk album-1 checkpoint 03`. Keep earlier versions. The owner calls this V3, no additional V3.1 delivery tier.
+- Installed V2 below target, 193. Fourteen in the active study and 179 beyond it. The last 14 replay rows all remained below 90. A private comparison can be newer than that sheet.
+- Aim for unrounded CHART > 0.90 on the native scale. Both CHART and MIDI deltas must exceed 1e-9 against the same pinned parent. MIDI has no 90 floor. Both measures share terms. Changing a weight, the lead, coverage or the metric set invalidates the comparison. 073 clears by only 0.00096463 points. Keep double precision.
+- Keep the fixed funk profile, exact track identity, 28 ordered chunks including conductor and empty lanes, credit, tempo map, CCs, bends and resets, written stops and any locked attacks or releases. Require the hard gate. Equal headline coverage can hide a lost known term. Ordered TAKE needs Review34 or newer. The legacy Python chart reader cannot independently validate TAKE.
+
+### 1. Gate receipts and hosted CI
+
+**Baseline.** Batch 16 product commit `cd8705d19`, MG-1000 receipt `20261216T025446Z`, ledger `03cda0962`. Windows Ninja Release product gate, 18m49s, 2,185 passed, four skipped. The subsequent [Windows](https://github.com/Coastrnaut/MidiGenesis/actions/runs/49708377361) and [Linux](https://github.com/Coastrnaut/MidiGenesis/actions/runs/49708377359) runs passed on the ledger commit. The direct batch runs were cancelled. [macOS 49708377302](https://github.com/Coastrnaut/MidiGenesis/actions/runs/49708377302) compiled all three shards and failed two jobs.
+
+| macOS job and log | Finding and comparison | Disposition |
+| --- | --- | --- |
+| [Qt-free core 153132322088](https://github.com/Coastrnaut/MidiGenesis/actions/runs/49708377302/job/153132322088) | One failure in 1,461. `core.gate_core_step_dropped_list` found `cli.chart_midi_analysis` missing in the core exclusion inventory at `tests/governance/gate_core_step/dropped_list.cmake:218`. [Previous core](https://github.com/Coastrnaut/MidiGenesis/actions/runs/49639719237/job/152893792692) passed. | Engineering `aac1d0411` added that test and both new chart writer tests to the sorted TSV. The experiment contract runs in the core namespace on Windows with Python. No filter or metric loosened. Two core and six full-tree focused inventory/contract/writer checks passed on Windows. Requires hosted Mac confirmation. |
+| [Qt 6.8.3 Release 153132322093](https://github.com/Coastrnaut/MidiGenesis/actions/runs/49708377302/job/153132322093) | Two failures in 1,141. `research.r6_e31_dry_run` E31-216 returned exit 5 and `research.r7_equiv_e31` failed old and new S. Both reject `secondary.sensitivity_with_related.p_raw` without a multiplicity key. [Previous Qt job on 599c732da](https://github.com/Coastrnaut/MidiGenesis/actions/runs/49639719237/job/152893792645) failed the same two. | Research owns the registry ruling. See `tools/evidence/entries/e31.cpp:541` and `tests/r6/e31/test_e31.cpp:77`. Check whether this sensitivity is inferential and needs a registered key or must stay descriptive. Do not alter recorded results or suppress a check. Reproduce both on the approved development inputs after that ruling. These full research tests do not gate the owner-approved Windows product merge. They still block a green all-platform claim. |
+
+**Coverage.** The earlier 54 focused checks and editor matrix exercised native conversion, guards and supplied-note editing. They were not a complete product gate. The 18 `tests/cli/test_queue.py` tests cover evidence, timing, recovery, stems, calibration and private switching using controlled fixtures. They passed again on the merge code. `tests/cli/test_experiment.py` exercised serial, parallel, cached CLI, local MCP, cancellation, linked gains, aliases, coverage, ordered TAKE and the strict comparison. The full private fixtures are outside CI. Do not add these test counts together.
+
+### 2. Integration map
+
+All lines below are MG-3605 unless marked otherwise. The SHA ranges are chronological checkpoints on the same feature line. Review in order. Use a new branch and an ordinary revert of a faulty integration if needed. Preserve the proof and rerun the product gate. Never reset a shared branch, replace an installed take or delete a reader that a history depends on.
+
+| Scope | Base to tip and files | Evidence, remaining work, owner and rollback |
+| --- | --- | --- |
+| MG-3604 predecessor | `599c732da` through `cd8705d19` and `03cda0962`. CLI track and chart selection, score and export checks | Already on main. Preserve fixed leads and the unchanged baseline scorer. No new merge. |
+| MG-3605 reader and writer | `03cda0962 → 9607b5134`. `include/midigenesis/mgl`, `src/mgl/chart_{reader,expand,writer,smf}.cpp`, `src/cli/main.cpp`, `src/mcp/tools`, `tests/mgl`. Requires MG-3604 and MG-3596. | Engineering. Exact proposals, locked boundaries and chart round trips. Local and fixture checks. Keep compatible readers with TAKE. Old pin `d5d5966e3` contained only the early writer. Superseded. |
+| Comparison and catalogue | `9607b5134 → d9145d91b`. Native performance and registry files, `src/cli/suggest.cpp`, generator MCP tooling, script table below, CLI and unit tests. | Engineering. Review30 replaced earlier package limits. Fixed lead, linked evidence and motion controls checked. A legacy pinned job keeps its original executable and scripts. |
+| Protection, diagnostics and reader | `d9145d91b → 6d03ba76f`. MIDI order, section gaps, intervals, lock and reader metadata. | Engineering. 006, 058, 147 regression cases. Revert only with compatible source format. A new reader cannot silently reinterpret an old receipt. |
+| PDF 1 private queue | `6d03ba76f → 58a4fd84b`. `scripts/review_queue.py`, evidence, recovery, registration and calibration. | Engineering plus local Music host. 21-song replay, 200 bindings, one live comparison retained. Positive private switch tested with controlled nonmusical signals only. Revert via the verified previous private pointer. |
+| PDF 2 experiment | `58a4fd84b → b1a5fef53`. `src/CMakeLists.txt`, `src/cli/main.cpp`, `scripts/experiment.py`, `morph_stdio.py`, `review_queue.py`, `deliver_review.py`, `docs/cli/README.md` and `tests/cli`. | Engineering. Shared schema, budgets, callbacks via declared conditions, CLI and local stdio. Controls can share proof with selectable aliases. Ties trigger no_gain rather than refusal. CLI packaging requires the adjacent Python runtime configuration. Claude Code client integration is pending. |
+| Gate inventory | `b1a5fef53 → aac1d0411`. `tests/cli/CMakeLists.txt` and `tests/governance/gate_core_step/core-step-dropped-tests.tsv`. | Engineering owns the isolated fix and second gate. Revert the inventory together with corresponding tests only. |
+| Records and docs | `specs/3605-mg-3605-chart-source-writer`, `.autonomy/ledger.json`, generated backlog and command references. | One ledger writer. Record against the actual passing pin after integration. Never promote a local experiment receipt into a product gate. |
+| D2 independent hold | `codex/d2-x06-specs`, slot 1, `558562a62 → f66518dd1` (80 completed claim-reader specs) `→ c1562391b` (66 completed research specs). | HOLD pending owner X06 signature and PM release. Neither obsolete nor in the music batch. Review and rebase separately after confirming readers and citations. Budget 2–4 engineering hours plus its own gate after approval. D1 remains separate, including RP-233 and RP-773 parent locator confirmation. |
+
+**MG-3605 work in progress at 15:29.** `origin/main` is still `03cda0962`. Source and tests are local, not in that commit. `codex/chart-source-writer` in slot 5 is `f211e577f3777c51bf4d3d3e6e59404ea2028cd7`. The runtime package was staged from the code in `b1a5fef53`. Subsequent changes only touch test registration, documentation and generated audit records. `batch/b17` in `G/.claude/worktrees/main-merge` integrates that code at `83dea236515c430c0c680530787c6bc4d58127a2`. The detached nested gate owns `.claude/worktrees/gate` there. Keep it, the shared sccache and tokens intact. No uncommitted product source in either handoff slot. Local `codex/midi-originals-599c732da` is the earlier preservation branch only. Do not integrate it. Superseded disposable engineering test packages were removed. Old readers and all Music histories remain.
+
+- Windows native Ninja Release run `20261216T200158Z` started 15:01:58. Configure 11.31 s, Release build 1,079.84 s. Product tests `--repeat until-pass:2 -j 24`, 2,192 selected. At 15:28, 1,982 reported, three persistent failures and three skips so far. `docs.jargon_check` named four terms and `governance.r6_studio_action_audit` / `docs.r6_studio_action_audit` lacked the new command. `release.offline_smoke` saw zero CLI version samples once, no endpoint or violation, passed its configured retry. No bypass. See `main-merge/build/b17-final1.log` and the nested gate's `.autonomy/evidence/MG-3605/20261216T200158Z/{manifest.json,build-release.log,test-product.log}`. Read final counts in the closeout.
+- `f211e577f` fixes the terms and adds the command to `tests/cli/studio/audit/coverage-map.json`, refreshing both generated references. 328 rows, zero unmapped, zero defects. `S/x-doccheck.log` and `S/b17-watchaudit.log` passed. Inventory results `S/b17-check-core.log` and `S/b17-check-release.log`. The next slot is this same gate after it exits and all failures have been assessed. Rerun on the complete corrected tree, never change the active pin.
+- No MG-3605 hosted rerun URL yet. Native Windows product gate excludes history and full labels. Separate Windows/Linux/macOS hosted runs and the full extended suite are not implied. Use the closeout CI links when present. Windows product success is the owner's merge condition.
+
+### 3. Reproduce the review loop
+
+**First independent task, 3–5 minutes.** PowerShell 7, on this Windows machine. Use the exact local package. The repository fixture is shareable with repo collaborators. It is a test input, independent of the private album. This creates only fresh temporary files. Run under the normal test token when the machine is free. Expected hashes below are from `S/walk-test.log`. Do not paste the example over an existing run.
+
+```powershell
+$ErrorActionPreference='Stop'
+$pkg='C:\GIT\MidiGenesis\build\mg-experiment-merge'
+$exe="$pkg\midigenesis.exe"
+$src='C:\GIT\MidiGenesis\tests\fixtures\chart\funk-002.mgchart'
+$w=Join-Path $env:TEMP ("mg-handoff-"+[guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $w | Out-Null
+$w
+function Read-MgDigest($p) { (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant() }
+function Invoke-MgChecked { & $exe @args; if($LASTEXITCODE){throw "CLI failed $LASTEXITCODE"} }
+$mid="$w\parent.mid"
+Invoke-MgChecked midi-export $src --dialect funk --credit 'Pair A' --out $mid | Out-Null
+Invoke-MgChecked midi-export $src --dialect funk --credit 'Pair A' --reader-check
+Invoke-MgChecked chart-extract $src --dialect funk --lane BASS --section 3 --boundary-policy preserve --out "$w\scope.json" | Out-Null
+Invoke-MgChecked chart-write "$w\scope.json" --base $src --out "$w\roundtrip.mgchart" | Out-Null
+Invoke-MgChecked midi-export "$w\roundtrip.mgchart" --dialect funk --credit 'Pair A' --out "$w\roundtrip.mid" | Out-Null
+if ((Read-MgDigest $mid) -ne (Read-MgDigest "$w\roundtrip.mid")) {throw 'MIDI drift'}
+$change=@{lane='BASS';section=3;index=1;start=1;duration=106;velocity=110}
+$ref=@{source=@{path=$src;sha256=(Read-MgDigest $src)};midi=@{path=$mid;sha256=(Read-MgDigest $mid)};dialect='funk';weights='funk';section=3;lead_section=3;lane='BASS';lead='GTL';kit='fixture';mix='fixture';plan=@{}}
+$plan=@{schema='mg.experiment/1';question='Check the supplied fixture change';reference=$ref;choices=@(@{id='check';bundle=@($change)})}
+$plan | ConvertTo-Json -Depth 12 | Set-Content -LiteralPath "$w\plan.json" -Encoding utf8NoBOM
+Invoke-MgChecked experiment "$w\plan.json" --workspace "$w\run" --workers 1 | Out-Null
+$r=Get-Content "$w\run\result.json" -Raw | ConvertFrom-Json
+$r.decisions | Select-Object id,status,lead_track,source_sha256,scores
+$r.decision
+```
+
+The operator supplies the fixture change from `tests/cli/chart_review_test.py`. Export, boundary lock, readback, scoring, reproof and retention are automatic. The no-op scope write must preserve every MIDI byte. `--reader-check` is an in-memory preflight and rejects `--out`. This fixture prints Review35 and minimum reader null. That does not certify legacy readers for annotated TAKE. The last call re-exports and scores the candidate. Its compiled files are under `$w/run` at the relative paths in `verified[]`. Get its full manifest via `work/<decisions[].proof>/manifest.json`. In a new experiment the caller chooses the trusted parent explicitly.
+
+| Exact SHA-256 identity | Value |
+| --- | --- |
+| Packaged CLI | `b417efaa28feb8b8154d5fdf24bdff36f5dff8f066626622bc8c5d509a9d0ab6` |
+| experiment.py | `ed9dd042edc843e7e14cf1f622bc2694876af971fdebdc723dd6fe132422e761` |
+| morph_stdio.py | `5269f95dce3e2c95abb3796fe6c6fa15c629ad2edd2c8984aa61f5f7d1fa2ecd` |
+| Repository fixture | `c61335994d1baa8222b44df932b5b5449fa64943e63caee4de97f29fdb107464` |
+| Credited parent and unchanged round trip | `6ae94d7d0d2a9fca81ba0e29e430374acd7f91a0633b6db8d00809e6d45bcc53` |
+| Proposed source | `75f2ea8bec529b84a3ae8adaf22a203c5d74cc8f3f8927577899e15e73376726` |
+| Proposed credited MIDI | `bfafd2545933cab0da4446ad72013afcc42151e8f769daab8ba30fd83eda7c83` |
+
+Expect GTL 10 Scratch guitar, CHART 0.693241124433195, MIDI 0.667475641175436, hard gate true, 65/75% coverage, eligible gain below the strict target, retain. A credited export must use exactly the credited bytes. A text change in chunk 0 is a real hash difference.
+
+**Script map.** Source in `G/scripts` on the integrated revision. The pinned package contains matching scripts beside the executables. Run from that package with `python -I -B`. The native executable dispatches `experiment` to its adjacent interpreter and script. A lone copied EXE cannot run the full workflow. No extra Python packages or network for these comparisons.
+
+| Script | Role, inputs and output |
+| --- | --- |
+| `experiment.py` | One title and one parent. Native CLI `experiment PLAN --workspace NEW_DIR`, `--status` or `--cancel` with the same workspace. Repeat the exact plan, build and flags to resume. Pins intent, build, inputs, work, 30 s checkpoints and result. |
+| `chart_review.py` | Explicit bundles to native chart extraction, chart write/morph, check/analyze, credited export and MIDI analysis. `--diagnostics primary` first. With `--history DIR` request `--diagnostics groups --diagnostic-row 2` next, then full omission work if needed. `--progress PATH` reads a checkpoint. `--until-complete --history DIR` is the longer CLI path. No unbounded MCP job. |
+| `morph.py` | Compare up to 50 settings or an existing `--edits` file. Use `--reference-midi`, `--midi-sha256`, `--lead-section`, `--plan` and `--deliver NEW_DIR` for a retained private pair. `--headroom-only` checks limits. Keep score and motion checks even with `--max-strength`. |
+| `catalog_review.py` | Read-only `--scopes scopes.json` plus chart, hash, dialect and lead. Joins chart extraction and registry evidence. `chart-morph --catalog` and `strategies --shape-notes` are different inventories. |
+| `review_evidence.py` | Recheck a saved comparison record with `review_evidence.py RECORD.json`. Handles supplied scopes, protections, motion, patch observations, windows and dependencies. |
+| `review_summary.py` | Imported progress, first conflicts, IDs, ordered context, lead changes and timed contacts for compact reports. Unavailable reversions are unknown. |
+| `deliver_review.py` | Fresh private directory for supplied edits, parent hashes and original credit. Compile, verify and rename only a complete handoff. Use `--keep-comparisons` to preserve eligible below-goal comparisons. Never writes over a destination. |
+| `morph_stdio.py` | Local stdio adapter for `morph`, `morph.opportunities`, `chart.suggest`, `chart.review`, `chart.deliver` and `chart.experiment`, plus native discovery and inspection. A trusted handoff root enables file-backed operations. Native `midigenesis_mcp.exe` handles low-level chart tools. |
+| `review_queue.py` | `titles.json --workspace NEW_DIR --workers 1`. Finite multi-title `mg.shadow/1` queue. Reads the supplied files and parent, dispatches comparisons, preserves reports, linked memories, proofs and retention reasons. Check individual failures even on exit 0. |
+| `review_audio.py` | Imported aligned PCM measurement including 24-bit stereo, original peaks, matched windows and noise comparisons. Cannot infer a particular patch from mix level. |
+| `queue_evidence.py` | Imported audio objective, duration bounds, repeat IDs, probe identity, stems, timing and adverse changes. Missing evidence retains. |
+| `queue_render.py` | Imported capacity, QUIET and exclusive renderer lease. Only an operator-pinned host may receive a bounded request. `--validate-renderer` stages checks. A job cannot choose a command. |
+| `queue_store.py` | Verify receipts and current parent, journal and atomically replace only a workspace-private `current.json` under `--select-private`. Recover the prior verified pointer on interrupted readback. No album deployment. |
+| `register_queue.py` | Bind `--baselines`, `--assignments`, `--inventory`, `--reaper` and required hashes in a fresh workspace. Verify source, credited MIDI, 28 chunks, lead and profile. Registration alone never authorizes a host. |
+| `calibrate_queue.py` | `--references FILE --references-sha256 HASH --workspace NEW_DIR --session` creates bounded requests from supplied attacks. Dry by default. The completed set is historical. |
+| `calibration_status.py` | Read-only `SET_FILE --sha256 SET_HASH --setup-sha256 SETUP_HASH --receipt RECEIPT --coverage --detail`. Preserves unavailable results separately. |
+| `recover_calibration.py` | Exceptional recovery of a proven zero-output launch failure with prior markers, report and corrected host hashes. Never use it against a completed or uncertain live set. |
+
+**Python and MCP equivalents.** In the walkthrough, save the choices as JSON with each object containing just its `bundle`. From PowerShell 7 use the following. The second command is a server, not an agent or a model invocation. Run it only for local client validation.
+
+```powershell
+ConvertTo-Json -InputObject @(@{bundle=@($change)}) -Depth 8 | Set-Content "$w\edits.json" -Encoding utf8NoBOM
+python -I -B "$pkg\deliver_review.py" $src --sha256 $ref.source.sha256 --reference-midi $mid --midi-sha256 $ref.midi.sha256 --edits "$w\edits.json" --dialect funk --weights funk --lane BASS --lead GTL --section 3 --lead-section 3 --keep-comparisons --diagnostics primary --deliver "$w\comparison"
+python -I -B "$pkg\morph_stdio.py" --bin-dir $pkg --handoff-root $w
+```
+
+For MCP use `tools/list` then `tools/call` for `chart.experiment`. Use `action:"start"` with the plan above. In its reference replace the two file objects with the original UTF-8 `source`, `sha256`, MIDI bytes as `reference_base64` and `midi_sha256`. Poll with `action:"status"` and the opaque `run_id`. Cancel and resume use that same ID. Inline batches use `edits`, never local client paths. Native `chart.extract` and `chart.write` support section requests with source and scope hashes. Stdio transport passed. Claude owns the future Claude Code discovery and matching-hash invocation in an authorized client environment. No client settings were changed.
+
+**Decision rules and limits.** Scope uses lane, one-based section and original editable index. Reference and scope hashes bind edits. A plain review choice is `{"bundle":[{"lane":"BASS","section":3,"index":1,"velocity":110}]}`. A manual policy can specify `indices` and `policy` with an explicit match and action. Respect locked boundary straddles, rests, gain, unisons, bend order and stop windows. Extract refuses crossings by default. `--boundary-policy preserve` keeps them read-only. For simultaneous reordering, prove byte order with a matching reader or refuse. Never change a guard to save a candidate.
+
+- Review30 `d9145d91b` counted 292 registrations. 175 direct performance profiles including 47 capable of attack motion, three explicit actions (`ax_register_exchange`, `motif_fragmentation`, `tr_dropout`), 11 catalogue match selectors and 103 outside those groups. Selectors choose where a supplied rule applies. These counts do not mean 189 generators can independently compose. The separate lead selector follows the top pitch at each onset, excludes repeated pitches from moving intervals and accounts for neighbors across boundaries. `S/r30focused.log` gives 54 passes. `S/r30curve.log` records 175 native and chart cases, 160 pitched checks. `S/r30stdio.log` includes 512 changes and 14 scopes. Exact pulse, role, selection and locks can make a valid editor a no-op. Overlapping behavior is not a new editor.
+- “50 candidates per change” supports up to four saved batches, each 1–50 supplied `bundle` or `morph.changes` rows, via `morph_batches:[{id,section,file:{path,sha256}}]`. Inline MCP replaces `file` with `edits`. IDs end in -01 to -50. `--deep --workers 1 --top 2` allows 200 unique choices and 300 s. Defaults 50, 90 s, 15 s reserve. Up to three declared rounds and three finalists. Explicit `when` branches can depend on prior dual, strict, scored, loss, tie, no_gain, refused, contact or coverage_loss outcomes. This is implemented. A selector alone does not run a feedback loop.
+- “Have the generators invent the replacement notes” and “all generators” were outside the supplied-edit scope. No autonomous writing, implicit combinations, replacement passages, quota padding or English-to-note translation was implemented. Do not route those declined requests as engineering assignments. For a supported expansion, classify each remaining ID by applicability and prove no-op, event identity, field diff, controls, locks and credited readback using existing supplied records. Some need new material, some duplicate existing operations. The 103 are not 103 confirmed defects.
+- Preserve complete linked choices before any declared omissions. Evaluate distinct exports independently even if scores tie. A failed guard differs from a legitimate tie. A selectable duplicate of a control keeps its own role. Stable ordering uses the smaller gain then summed gains and ID. Separate `best_verified_gain`, `best_comparisons`, strict shortlist and recommendation. A raised minimum gain can further narrow the shortlist. A missing control, unfinished work, stale input or failed final proof gives no winner. Use a fresh directory when anything pinned changes.
+- The CPU loop never launches REAPER for every candidate. A supplied audio objective stages a separate queue request for qualified finalists. Transfer only the declared reference and verified files. Audio confirmation and promotion are distinct. Shared cache keys depend on input, edits, build and context. Timeouts can leave reusable receipts. Report pending and unavailable separately.
+
+**Final-package benchmark.** `S/x-bench-final.log` and `S/final-bench-<seconds>-<workers>/result.json`. Six fresh workspaces, identical 124 Depth list of eight. The first serial run overlapped gate work. Times are observations, not guarantees.
+
+| Budget in seconds | Wall s, 1 / 2 workers | Job CPU s, 1 / 2 | First eligible s, 1 / 2 |
+| --- | ---: | ---: | ---: |
+| 30 | 21.688 / 6.343 | 15.281 / 10.109 | 3.422 / 1.484 |
+| 90 | 10.969 / 6.453 | 10.016 / 10.500 | 1.500 / 1.500 |
+| 300 | 11.172 / 6.469 | 10.266 / 10.375 | 1.500 / 1.469 |
+
+All 48 results matched across settings by status, both scores and hashes. `choice5` led every time. Zero strict titles per minute. Estimated concurrent scratch 1.04/1.86 MB. Longer time did not change the answer on this finite set. Earlier preview `S/x-timing.log` is a different build. Linked 124 fixture took 3.094/2.235 seconds, 0.516 warm in `S/x-merge-proof.log`. `S/x-fault-merge.log` verified the 058 conditional stop, stale parent refusal, one-second incomplete result then resume, raised minimum gain and exact supplied take.
+
+### Music desk, transferred from both coordinators
+
+A `01a27b87-09df-7ab1-a5d8-dc8859032fb8` handled QA, the renderer lease and delivery. B `01a27c7a-4f41-7533-acd0-084aaaa684f8` handled the second comparison stream. Both reported idle, no queued comparisons, installs or live renderers. A1, A2, A3 and the controller, range and wind audits finished. Historical A pairs were 105/169, 124/039, 108/126. B1 103/063, B2 058/189, B3 176/092, B coordinator 006/147. No new assignments. These override any older odd/even split. Recheck actual ownership before starting.
+
+Use `P/Calibration/Latest pairs.csv`, `Readback checks.csv` and `H/latest14.json` with `H/goldlatest.json` for the 14 experimental parents. Apply the later evidence in `P/CLI experiments/Title scores.csv`, `Comparison ledger.csv`, `Verified pairs.json`, `Deep run proof.json` and `Results.html`. Four private comparisons improved. **Zero additional unique titles qualified.** The following display values are rounded. Always read full precision from the CSV.
+
+| Private study | Pinned lead | CHART | MIDI | Conditional CHART cap | CLI record |
+| --- | --- | ---: | ---: | ---: | --- |
+| 124 Early Postcard | 14 Electric piano | 89.376175 | 84.126019 | 89.4378 | arc-124 |
+| 108 Hidden Corner Store | 20 Tenor sax | 88.471841 | 83.342263 | 89.3804 | arc-108 |
+| 039 Hollow Antenna | 17 Trumpet | 88.453139 | 83.326054 | 89.3123 | arc-039 |
+| 126 Dusty Phone Booth | 25 Talking synth | 87.906592 | 82.852380 | 89.4083 | reference |
+| 169 Loose Stairwell | 22 Mono synth lead | 87.564224 | 82.555661 | 89.3387 | reference |
+| 103 Patient Hallway | 21 Strings | 86.034171 | 81.229615 | 89.8358 | reference |
+| 105 Corner Corner Store | 10 Scratch guitar | 85.913625 | 81.125142 | 89.0965 | reference |
+| 058 Cheap Clockwork | 14 Electric piano | 85.378276 | 80.661172 | 88.0338 | arc-058 |
+| 063 Painted Mailbox | 15 Organ | 85.073625 | 80.397142 | 88.2275 | reference |
+| 176 Back-Street Weathervane | 13 Clavinet | 83.882948 | 79.365221 | 88.8376 | reference |
+| 189 Sunday Doorbell | 20 Tenor sax | 83.296493 | 78.856961 | 89.6101 | reference |
+| 147 Folded Pinball | 14 Electric piano | 83.020278 | 78.617575 | 88.6903 | reference |
+| 092 Neon Elevator | 21 Strings | 82.498506 | 78.165371 | 89.6102 | reference |
+| 006 Rolling Bicycle Bell | 12 Lead guitar | 81.907059 | 77.652784 | 88.9590 | reference |
+
+The cap holds attack times, meter, current velocity spread, pitched population, lead and metric availability fixed. All 14 caps are below target. Even at maximum spread, fixed timing for 058 caps it at 89.911498. Do not chase a bound with inaudible velocities. Across 193 V2 parents the fixed stepwise term alone blocked 90 in the measured comparison. Count the top pitch per lead onset, omit repeated pitches from the moving denominator, and check returns and neighboring sections. Preserve the specified lead and protections. Before spending more time, distinguish a closed experiment from missing evidence and ask whether a different **authorized** comparison exists. No inference of universal impossibility or listening quality.
+
+**Verification and known regressions**
+
+- A and B independently reproduced 124 and 001 in `mg-experiment-1`. In 124 Piano each call alone scored 79.768 vs 81.024, together 81.51549/77.31343. Equivalent fourth input shared proof. Source `D/ACal25/A2/124/Start.*` with `D/ACal25/QA/Selection29/Piano.edits.json`. Depth is a separate eight-choice benchmark.
+- 001 options 3 and 4 tied exactly at .9002825275126897/.8469115238443309 with distinct files. Stable ID put 3 first. 4 matches installed. 006 `D/BCal32/006/EvidenceTie.report.json` tied but added 17 vs zero contacts. Six were 231–237 ms. Neither proves masking. 147 `EvidenceLeap.report.json` in the adjacent 147 directory lost `melody.leap_recovery` at unchanged 65/75% availability. Refuse it. The same symptom on 124 Suspension #4 took two qualifying leaps to zero, last tick 114958.
+- 058 `D/BCal32/058/Prior.mgchart` and `EvidenceOrder.edits.json` reordered 72 and 75 at tick 29414. Keep the original sequence via a supported annotated TAKE or refuse. Gate gaps stop at form end. Mutes use zero-based half-open steps. 105 has a release after the form. Do not clip it to a QA window.
+- 146 retained attacks through the earlier shape export but lost empty lanes, leaving conductor plus 9 sounding tracks. Require all 28 ordered chunks via the paired MG Chart path. A different 146 private audio trial kept its **reference**, not a rollback of installed V3 to V1. See below.
+- `S/exp200/result.json` matched 200/200 saved 002 choices on source and MIDI SHA, scores, gates, coverage and status. 202.859 s, one worker, four FeelQ batches (2/3/5/6), 200 distinct exports, 52 score pairs, 157 dual gains, 0 strict. This is one title. `S/deep.json` and `G/build/mg-experiment-deep2` are pinned to that run. The earlier 67 batches completed 32,191 omission checks, 32,043 measured and 148 unavailable, including 131 overlaps and 17 protected order failures. No pending checks. Do not treat unmeasurable as a zero.
+- Music A checked 62 supplied comparisons on 14 titles. 62 distinct exports, nine dual gains, 25 ties, 28 lower, exact CLI and Morph parity. The four selected comparisons affected 84 velocities with zero new semitone contacts. No extra delivery. `D/AExperiment1/roles-linked` and `S/roles-fixed` reproduced both repairs. Two scores, selectable alias `repeat` only, `single` no_gain, `refusalCheck` skipped.
+- A's 54-choice deep 001 test stopped on a directory rename after 53 comparisons. A rechecked the same plan and build, 53 cache hits, 6.297 s to finish, 54/54 exact, eight eligible, four strict. Top AnswerH2_02 and AnswerH2_04. Preserve `deep-first-stop.json`. The old OS code was truncated. The merge package keeps type, code and short paths, retries only WinError 32 with a finite delay, and refuses overwrite. Planted failures pass. No claim about the original OS error.
+
+**Historical workspaces, for inspection only**
+
+| Location | Contents and restart rule |
+| --- | --- |
+| `Q = D/AExperiment1` | `trial.py` wraps the A lease, `current.py` binds parents and diagnostics, `focus.py` has 46 comparisons, `arcs.py` 16 linked, `morph_check.py` parity, `roles.py` old bug, `deepcheck.py` 54 saved choices, `linkedcheck.py` repair checks, `audit_cli.py` verifies files and tracks, `bounds.py` conditional limits, `verified_report.py` reports. Keep `results.py` and `final_report.py` as drafts. `current-*`, `arc-*` and `morph/` use the stdio package's CLI. `example-*` uses experiment-1. |
+| `Q/proof-linked` | `mg-experiment-linked` with `Q/deep-001.json` SHA `9454e6bfdd13b371730b7b494fa71e4c51fbf3dba8c7825f77445504904b24ac`. Use `experiment --workspace .\proof-linked --status` from Q. Exact older resume arguments `experiment .\deep-001.json --workspace .\proof-linked --deep --workers 1 --top 2`. Already complete. Keep `expected-001.json`, `roles-124`, `roles-linked` and all logs. |
+| `D/BExperiment1` | `mg-experiment-1`, CLI SHA `b328f9e1264423d147fbbb8269aee5c8117f3de6aeac9f05af8de738f81d4db9`. `S/exp-124-Piano.json` and `S/exp-001.json` correspond to workspaces `124` and `001`, cold/resume JSON, seven cache hits. Verify with `experiment --workspace PATH --status`. Do not change `inputs`, `work` or `experiment.json`. |
+| `H` | `prepare.py` inventory and historical queues, `pilot7.json`, `replay14.json`, `replay_21.json`, `gold7.json`, `gold14.json`, `goldlatest.json`, `evidence36`, `accept_local/report.json`. Unique 21 replay, 37 choices, 36 scored, one correct ORGAN overlap refusal, zero switches. Cold 78.816 s, warm 2.222 s. |
+| `D/BQueue581` | `mg3605-unattended` at `f581eb246`. See `QA.md`, `verify.py` and original edge receipts. `stage.py` and `edges.py` make disposable fault copies. Never replay faults in a trusted workspace. Corrupt context, duplicate pairs and error handling were fixed subsequently. |
+| Other protected work | `D/ALinked17`, `ACal25`, `AStep28/31/32`, `BCal25`, corrected `BCal28/final.json`, `BCal31`, `BCal32`, `BCal34/final.json`, `BTime35/timing.json`, earlier B and BLinked sidecars, `F/Five hour pass`, `F/Linked checks 17`. Preserve original pinned review packages and sidecars. `P/Funk 193 plan.html` and queue CSVs describe planning only. |
+
+Alternate B timing takes 103 Reply, 063 Pocket, 176 ClavRoom, 092 BowSpace and 147 SmallGap are comparison records only. 058 SaxRoom and 189 Air retained their parents. See 058 Copper and 189 Gleam in BCal34. Do not mix these options into the installed inventory.
+
+### 4. Sound, projects and calibration
+
+**REAPER.** Local Windows REAPER x64 7.86. The private setup inventory `H/setup146.json` lists 38 dependencies. Verify hashes on disk, not just product names. Observed file versions Kontakt 8.14.1, Massive X 1.7.2+12, Super 8 2.1.0, Raum and Choral 1.3.7, RC 48 and VC 160 1.4.11, bx_clipper 1.1.0. ReaSamplOmatic, ReaEQ and ReaComp are bound by binary hash. Local media, instruments and plugin states are not distributed in Git. Check paths, no offline instances, no missing samples, saved states, track sends, sample rate, gains and actual trigger readback before any future dispatch. Validate plugin/kit identity separately per host.
+
+| Pin | SHA-256 or source |
+| --- | --- |
+| `R/kit/kit-funk2.RPP` | `61decd0698f26a077584f25cc40aa2e15e78aaf2dfd8cb7641557fb5d9236554`. Earlier `kit-funk.RPP` prefix `461d601f5ea2` and `kit-base-session2.RPP` prefix `807f37fa774f`. |
+| `R/kit/fx-funk2.tsv` | `92cc5351aec2a5e72017eb9783fc795ee8ac26b289ffc3f39f4e7ccba7cb61a8`. Also bind `kset.tsv`, `calib.json`, `levels.json` and the actual per-title files. |
+| `R/kit/ranges.json` | `974d4c664176921bdf415d3a172f1b769546d430f1380e4f01836315cb537890`. Historical probe context, not a global blacklist. |
+| Private 146 | `H/registration.json`, `H/host.py`, `H/iso146/report.json`, original response SHA `55f727dec52374f84641ae052cc9193b39d73e9381070f602e2aa3aeb6ba3976`. Keep `H/stems` separate, its check was staged only. |
+
+**Routes.** The chart contains 27 named lanes. The 28th SMF chunk count includes the conductor. Host strip 28 is a separate snare return feed, never an extra chart lane. Refer to `V/Funk-Live.md` and check the actual project before transfer.
+
+| Strips | Intended sound and routing |
+| --- | --- |
+| 01–05 | Abbey Road 70s Drummer kick, snare/ghosts, hats, cymbals, toms. Same Kontakt kit. Copy 02 events to 28 for the snare plate. Never split 02/28 across opposing stem groups. |
+| 06, 07, 27 | Hand and auxiliary percussion and pickup. Battery 4 / Amplified Funk source palette. Verify sample routes. Live uses Drum Rack. |
+| 08, 09 | Session Bassist Jam Bass Melody +24 trigger semitones, play offset −12 ms on 08. Massive X Analog Friend on 09. |
+| 10, 11, 12 | Electric Vintage Melody muted/open +12 on 10/11, Ruby on 12. |
+| 13–16 | Scarbee Clavinet/Pianet, Scarbee Mark I, Vintage Organs B-3, Noire. |
+| 17–20 | Session Horns Pro trumpet, alto, trombone, tenor. Verify 18 specifically, the setup sheet notes a Trumpet 2 label mismatch. Tenor trigger +2 on 20. |
+| 21–24 | Session Strings Pro 2, Super 8 Liquid Lead, Retro Machines Mk2 Poly Brass 1, Choir Omnia Altos. |
+| 25, 26 | Massive X Hollow Talk and Kontakt Factory Library 2 Vibraphone. |
+
+`R/pool.py` reads performances, `smf.py` reads MIDI, `kit.py shifts()` and `song.py prepare` bind physical triggers. Analysis stays concert pitch. Apply offsets once. `V/study_render.py` stages articulation and curves, `V/study_control.py` handles CC7 including scratch 10 unity at 100. Source is 480 PPQ. Staging doubles tick numbers. Keep the same times, markers, meter, tempo, CC7/11, bends and switches. Keep original V2 `R/kit/gain` and `fxset` per-title TSVs. Pilot overrides live in `F/Recheck 90/<id>/audio` for 060, 061 and 146, `F/Checkpoint03 remaining four/<id>/audio` for 001, 002, 031 and 073. Verify `plan.json` MIDI identity, gain, low cut, FX set, optional balance and delay files. Keep `R/projects/funk album-1 checkpoint 02/001 Porch Light Arithmetic - V2/001 Porch Light Arithmetic - V2.RPP`. Project and FX files stay local. All seven checkpoint 03 WAVs and paired V3 files were verified by A. 031 passed tail silence around 2:38.6. There is no universal listening approval.
+
+**No new launch due.** `D/ACal25/locka.py` implements the A byte lease on `one.lock`. Presence of a file does not prove contention. The launcher must own the lease once, check QUIET, memory, free scratch and existing processes, run only a pinned isolated config and trusted host, one renderer machine-wide, no heavy competing job, no shared ini or interactive desktop. Keep `R/hidden.py` restrictions and private run folders. `H/host.py --validate ABSOLUTE_REQUEST` is for registered no-launch staging. Prior operator permissions are spent. Do not reissue or clear markers. Only 146 has a comparison registration. The 200 reference identities are not 200 DAW launch permits.
+
+**What was measured.** On 146 only, four stereo PCM24 44.1 kHz mixes and two isolated GTL probes, 142.44–152.44 s including two seconds of preroll, no drift. One contiguous interval capped at 12 s including preroll. A repeat for each side, source ticks 124701/128536, written 75/71, triggers 87/83, velocities 40/16, CC7 100. True peaks −34.38/−38.28 dBTP. Matched gains +1.440/+0.220 and +0.002/+0.204 dB, with a 7.65 dB transient loss in one repeat. Inconclusive. Retain the reference. 18.3 s rendering, 334.375 s end to end including shutdown. Stems (four mixes, eight stems, two probes) were dry-validated, no measured stem win. On any missing side, bad time origin, clip, stale kit, unmeasured required trigger or repeat disagreement, retain. A meter can show track activity but cannot prove one event was heard.
+
+**Registration and calibration reconciliation**
+
+1. `P/Calibration/Installed baselines.csv` SHA `eb666dcb1d573b812980c93b119fd4c322468d3b2132c641abb17d3f03e4d3d7`, `H/installed200.json` SHA `dd43fc00cbf9bda5d919ace4c0f1aa473164c4e8778653a9fd539ad949df8fe2`. `S/q-reg-final.log` identifies `S/cal-registered/references-b3d15d548e2b5221f8ae3593c26c3efac01c709e0f8ac368dbbc2869a821bdbe.json`. 200/200 source pairs, 712,084 written attacks. Historical levels covered 350,523 attacks across 13 lanes with 1,157 entries. 361,561 lacked a lane table. No universal coverage follows.
+2. `S/cal-registered-set`, set SHA `a9c1bb971b5dd7072b0f9302d8ff552a5ba8cc1686c58792ed92a1c58378d82d`. 350 missing track/key cases plus one low, chosen from 111 titles. Keep `H/calibration`, `H/calibrated`, empty-attempt markers and durable logs. One successful private session, 44/44 batches, 351 distinct probe WAVs, 0 failed, 18m31s, normal exit. The final `recovered-a9c1…-eed18….json` SHA is `37e6409145989e9b9ef4d2a369e2f0e609a32def0b91b8e8b493890b79aa5da8`. No rerun needed.
+3. `D/EngineeringCalibration351/{events.tsv,titles.tsv,evidence.json}`. Peaks 342 above −60 dBFS, nine low. Loudness 339 measured, twelve unavailable. **The nine are a subset of the twelve.** Seven quiet organ swells were 006 keys 37/47, 045 key 40, 066 key 41 and 069 keys 44/51/54. Two floor readings were 121 trombone 73 and 053 strings 98. Three further organ swells had peaks above threshold but no loudness, 066 key 55, 196 key 63 and 049 key 87. Ten organ openings in all. The 500 ms window may end before the CC11 plateau.
+4. If a future approved comparison depends on those triggers, retest the actual velocity, kit, expression trajectory and sustained plateau. Check 121 and 053 in isolation with the same routing. Keep 058 strings 86–87 unknown absent matched evidence. Recheck 11 written 35 → trigger 47, organ 33/35, VOX 81 and 073 mutes against hats only in their own setups. Never generalize a dead key or transfer a calibration between patches.
+
+**Ableton Live is on hold.** No new projects until the end per owner. `%USERPROFILE%/OneDrive/Documents/music/funk` has 15 numbered projects. Sets 001 and 002 are V2. Others are 007, 018, 025, 047, 049, 075, 122, 158, 163, 164, 176, 195 and 199. The original Rooftop Weathervane survives. Pre-rename links are stale. Installed Live 12 Standard executable reports 12.4.17. Template `%USERPROFILE%/OneDrive/Documents/Ableton/User Library/Templates/MidiGenesis Funk - Session 2.als` SHA `000dfa807e44652b053fe58ceaeef6622a872145f7336a3c17019c8eb25f17de`. I checked filenames, file hashes and version without opening Live.
+
+| Live set SHA-256 prefixes, grouped by file number | |
+| --- | --- |
+| 001 6aeb6b724784 · 002 ebe5b4e06780 · 007 5042d4e6f798 · 018 2063566572e4 · 025 74436b60f76d | 047 485af071a636 · 049 b2e373725ffe · 075 40cf5f85b6cb · 122 284f3d409556 · 158 fc7a75461441 |
+| 163 e0ab49b5b38e · 164 60b1fabad5e4 · 176 c8dee2ace372 · 195 6b6b7069f017 · 199 00839138ccf7 | Identity snapshot only. Recheck before any transfer. |
+
+- Historical Music A transfer restored 27 plugins, 18 Kontakt instances with saved REAPER states, Massive X and Super 8, 23 percussion samples, Raum, RC 48, Choral, VC 160 and bx_clipper, six groups and three returns. EQ/compression approximated in Live. Preserve pan and bass timing. Import checks on the original 12 reported 196 clips, 39,990 notes, 5,120 controller/bend events, 164 tempo events and 102 markers. 163 reopened with plugins. 001 V2 checked 1,896 notes plus 21 trumpet switches.
+- On the original 12 and template, B-3 drive 99% to zero, gentler drawbars, slow rotary, reduced reverb and 110 Hz low cut. Individual horn releases, switches, expression, bends and brass pad balance were updated. Later 001/002 V2 and template drum correction routed the five MIDI lanes to Kontakt 8 Abbey Road 70s Drummer. A observed meter output in both songs and removed the temporary audio drum workaround. Do not extrapolate that final fix to every project.
+- Historical transfers `V/import_projects.py`, `verify_als.py`, `organ_update.py`, `winds.py`, `funk_render.py`, `funk_audit.py` and `native_kit.py` are private one-offs. See `V/B3 originals`, `V/Before winds`, `V/Wind edits/wind-pass.csv`, `Direct drums`, `Native drums`, `Album Projects` and `MidiGenesis Funk Project`. Do not rerun writers over owner projects. On release of the hold, start from a copy, preserve owner revisions, verify plug-in recall, channel sends, samples, delays, clip counts and meters, then compare aligned audio. Roll back only with the matched original copy. No current Live open-state, sonic equivalence or full catalogue transfer is claimed.
+
+### 5. Claude acceptance and delivery
+
+**Code and build.** On the same machine the local Git object is available now. GitHub `Coastrnaut/MidiGenesis` will have the product commit after green integration. The gate is Windows MSVC x64, Qt 6.11.1 msvc2022_64, MSVC 19.51.36260, CMake 4.4.0, Ninja Multi-Config, Python 3.12.10 and shared sccache. Use an approved fresh slot for a rebuild. Never switch a worktree with someone's running job. The example pins the current local fixed tree. Prefer the final gated revision once posted. Run from G. The source-preserving fixture above is faster than rebuilding and safe as the first task.
+
+```powershell
+$ErrorActionPreference='Stop'
+$g='C:\GIT\MidiGenesis'
+Set-Location $g
+git fetch origin main steer/codex
+if (Test-Path "$g\.claude\worktrees\build-tokens\QUIET") { throw 'QUIET' }
+$pin='f211e577f3777c51bf4d3d3e6e59404ea2028cd7'
+git show -s --format='%H %s' $pin
+$dest="$env:USERPROFILE\.codex\worktrees\verify-3605\MidiGenesis"
+if(Test-Path $dest){throw 'Use a fresh folder'}
+git worktree add --detach $dest $pin
+if($LASTEXITCODE){throw 'checkout failed'}
+Set-Location $dest
+$env:MG_BUILD_TOKEN_DIR="$g\.claude\worktrees\build-tokens"
+$env:SCCACHE_DIR="$g\.sccache"
+$env:QT_QPA_PLATFORM='offscreen'
+function Invoke-MgToken($pool) {
+  & cmake -P cmake/msvc_env.cmake -- "-DPOOL=$pool" -P cmake/build_token.cmake -- @args
+  if($LASTEXITCODE){throw "Failed $pool"}
+}
+Invoke-MgToken build cmake --preset windows-msvc-ninja
+Invoke-MgToken build cmake --build build/windows-msvc-ninja --config Release --target mg_offline_experiment --parallel 3
+Invoke-MgToken test ctest --test-dir build/windows-msvc-ninja -C Release -R '^(core[.]experiment_contract|cli[.]chart_write|cli[.]chart_midi_analysis)$' --no-tests=error --output-on-failure
+Invoke-MgToken test python -I -B tests/cli/test_queue.py
+```
+
+The CMake package is staged under `build/windows-msvc-ninja/Release`. For the private calibration utilities use the matching source checkout or the preserved complete operator package with its native siblings. Preserve the local scripts and interpreter path alongside each executable. Rebuilt executables may differ in provenance. Compare fixture output hashes, not a newly compiled binary against an older package pin. The optional target uses Windows executable names. Non-Windows runtime and installed-app packaging remain unverified. The normal build, test and Studio install do not acquire the user's DAW or NI assets.
+
+**Evidence and operational boundaries**
+
+- Slot 5 `S` holds the two fixture plans, Review30 logs, `walk-test.log`, `walk-python.log`, `x-final-proof2.log`, `x-merge-proof.log`, `x-merge-queue.log`, `x-timing.log`, `b17-check-core.log`, `b17-check-release.log` and the calibration set. The test environment may use `C:/GIT/MidiGenesis-tmp` for disposable scratch. Never bulk-delete that tree, `S`, `D`, `V`, the hidden gate worktree or `.autonomy/evidence`. No tags or history rewrite. Keep registration, private sidecars and media off Git.
+- One scoring worker per active Music session, two overall until another benchmark. One writer per workspace. Stop dispatch under QUIET, sustained >80% load, RAM below the greater of 8 GiB and 15%, or inadequate scratch. Telemetry fallback is serial. Do not overlap heavy jobs with a leased renderer. More CPU does not open a closed bound.
+- A first safe independent task is to check the three package digests and execute the fixture. Then inspect the saved 124 and 001 status, compare the latest 14 score table to the 200 installed IDs, and reconcile any drift before continuing. No synthetic change to the catalogue, album write, branch reset or mass playback is needed.
+
+**After acknowledgement**
+
+- [ ] Claude confirms ownership on `steer/codex`, checks the roster and pending CI, and becomes the sole engineering gate and ledger coordinator. Keep one writer. Keep both Music sessions idle until work is explicitly allocated.
+- [ ] Confirm the fixture and local MCP list/call with the same input. Claude Code pairing is a separate check, not covered by the stdio regression. Do not spend subscription usage or change client configuration as part of offline verification.
+- [ ] Reconcile the seven completed V3s, the 14 private parents and the other 179. Record exact deltas, trusted parent, score ceiling, unknown sound evidence and next owner for each. No weakening of the measurement.
+- [ ] Research resolves E31 and outstanding D1 parent references. The owner retains X06 and the Ableton hold decision. Existing REAPER credentials and one-use launch permissions are not transferable.
+- [ ] Report the platform results, the first measured number of additional qualifying titles per wall hour, unresolved titles and the next decision date. No implied release when technical checks alone pass.
+
+### Remaining time and decision owners
+
+Estimates as of 15:29 Eastern, December 16. These are planning windows. A later gate closeout supersedes them.
+
+| Milestone | Engineer effort and calendar | Dependency, confidence and next decision |
+| --- | --- | --- |
+| Local access and independent proof | Now, 0.1–0.25 h. Fresh build 0.25–0.75 h. | Claude, high. Use pinned binaries first. A second machine needs the Git commit and matching toolchain. |
+| Corrected product integration and ledger | 0.4–0.9 h elapsed from here, roughly 0.25 h active. Target 15:55–16:25. | Codex. Medium. Finish the first gate, integrate the fixes, rerun, then fast-forward, record and validate. No failed pin reaches main. Report again by 16:20 or earlier on completion. |
+| Hosted CI and client | Monitor 0.25–0.5 h, allow 1–3 h hosted queue and run time after push. Client test 0.25–0.75 h. | Claude can check MCP and the Windows fixture in parallel. Research ruling and Mac runner results are critical for all-platform green. Estimate 2–6 h after ruling for a tested correction, low confidence. Check tonight on acknowledgement and again when hosted jobs finish. |
+| Private sound evidence | No new render required to receive the code. One matched registered comparison took 5m34s. Budget 0.5–2 h for one newly bound title and fault review. | Claude and DAW operator. Low until plugin state, question, bounded window and exact calibration are verified. Re-evaluate on the first authorized finalist. No reason to multiply the calibration session by 200. |
+| Live transfer | Deferred by owner. Estimate 1–3 h for an initial project audit once released. | Claude. Need one verified working copy, installed library availability and drift report before estimating the rest. |
+| Remaining 193 titles and final delivery | No defensible finish date. The earlier 194–312 session-hours was a planning range, not seven-worker throughput. | Claude owns the next measurement. On takeover reconcile the 14 private records, then measure additional unique verified titles per wall hour, time to QA and rejection causes in the first authorized work block. If zero clear, report the closed conditions rather than forecasting. Estimate remaining time from observed throughput plus separately authorized sound and delivery work. |
+
+No owner decision is required for routine offline verification. Actual catalogue replacement, external distribution, resuming held retirements or resuming Live project creation are separate from this handback. Send a brief progress summary without asking the owner to rank alternatives.
