@@ -17,8 +17,13 @@ expanded=trial("--strategy","all")
 audit=expanded["catalogue"]
 assert audit["registered"]>=292 and len(audit["direct"])>=60
 assert set(audit["active"])|set(audit["skipped"])==set(audit["direct"])
-print("all performance profiles",audit,flush=True)
+print("all performance profiles",len(audit["direct"]),len(audit["active"]),flush=True)
 assert expanded["complete"] and len({r["setting"]["strategy"] for r in expanded["decisions"]})>=3
+limited=trial("--strategy","prime_degrees","--max-strength","0.08")
+assert limited["scored"] and all(0<x["setting"]["strength"]<=.08 for x in limited["decisions"])
+assert limited["catalogue"]["max_strength"]==.08 and limited["primary_complete"]
+zero=trial("--strategy","prime_degrees","--max-strength","0.000001")
+assert not zero["proposed"] and "strength cap" in zero["catalogue"]["skipped"]["prime_degrees"]
 a=trial()
 assert len({r["midi_sha256"] for r in a["decisions"]})==50 and a["complete"]
 assert 1<=a["unique_score_pairs"]<=50 and a["velocity_ceiling"]["maximum_joint_span"]>=a["baseline"]["velocity"]["span"]
@@ -56,7 +61,9 @@ lines=[request(1,"initialize",protocolVersion="2025-11-25"),request(2,"tools/lis
        request(5,"tools/call",name="morph",arguments=dict(args,strategy="all")),
        request(6,"tools/call",name="morph",arguments=dict(args,strategy="all",plan={"all_lanes":["start","velocity","duration"]})),
        request(7,"tools/call",name="morph",arguments=dict(args,focus=focus,pins=pins)),
-       request(8,"tools/call",name="morph",arguments=dict(args,focus=["ex_accent_shaping"],pins=pins))]
+       request(8,"tools/call",name="morph",arguments=dict(args,focus=["ex_accent_shaping"],pins=pins)),
+       request(9,"tools/call",name="morph",arguments=dict(args,strategy="prime_degrees",max_strength=.08)),
+       request(10,"tools/call",name="morph",arguments=dict(args,focus=focus,pins=pins,max_strength=.08))]
 r=subprocess.run([sys.executable,"-I","-B",server,"--bin-dir",folder],input=("\n".join(lines)+"\n").encode(),capture_output=True,timeout=115)
 out=[json.loads(line)["result"] for line in r.stdout.splitlines()]
 assert out[1]["tools"][0]["name"]=="morph" and out[2]["isError"]
@@ -64,7 +71,8 @@ assert not out[3].get("isError"),out[3].get("content")
 assert out[4]["structuredContent"]["decisions"]==expanded["decisions"]
 assert out[5]["structuredContent"]["proposed"]==0
 assert out[6]["structuredContent"]["decisions"]==pinned["decisions"]
-assert out[7]["isError"]
+assert out[7]["isError"] and out[9]["isError"]
+assert out[8]["structuredContent"]["decisions"]==limited["decisions"]
 comparison=out[3]["structuredContent"]
 assert comparison["decisions"]==a["decisions"] and comparison["complete"]
 assert comparison["recommendation"]==a["recommendation"]

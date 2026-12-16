@@ -90,7 +90,9 @@ MG_TEST_MAIN_ARGS(chart_writer_check, int argc, char** argv) {
                 const bool drumsOnly = id.starts_with("drums_") || id.starts_with("pc_") || id == "tr_drum_fill";
                 if (!id.starts_with("ex_") && !id.starts_with("gv_"))
                     transform["morph"]["indices"] = JsonArray{id == "motif_metric_displacement" ? 2 : 1};
-                auto answer = tools.call("chart.morph", transform, ctx);
+                // Each request gets the same per-call deadline as the stdio server.
+                mcp::ToolContext requestContext;
+                auto answer = tools.call("chart.morph", transform, requestContext);
                 if (drumsOnly) {
                     auto refused = morphChart(transform);
                     CHECK_WRITE(answer && answer->isError && !refused && refused.error().code == "chart.morph.role");
@@ -101,7 +103,7 @@ MG_TEST_MAIN_ARGS(chart_writer_check, int argc, char** argv) {
                 auto againMorph = morphChart(transform);
                 CHECK_WRITE(againMorph && answer->structured.dump() == againMorph.value().dump());
             }
-            CHECK_WRITE(compatible >= 108);
+            CHECK_WRITE(compatible >= 122);
             auto duplicate = request;
             auto& repeated = duplicate["notes"].mutArray();
             const auto duplicatedEvent = repeated.front();
@@ -184,11 +186,13 @@ MG_TEST_MAIN_ARGS(chart_writer_check, int argc, char** argv) {
                                      {"track",score.tracks.front().name},{"dialect",dialectName(dialect)}};
         const auto read = extractChart(extraction);
         CHECK_WRITE(read && read.value()["track"].asString() == score.tracks.front().name);
-        auto extracted = tools.call("chart.extract", extraction, ctx);
+        mcp::ToolContext extractContext;
+        auto extracted = tools.call("chart.extract", extraction, extractContext);
         CHECK_WRITE(extracted && !extracted->isError && extracted->structured.dump() == read.value().dump());
         auto byId = extraction;
         byId["track"] = "id:" + std::to_string(score.tracks.front().id);
-        auto resolved = tools.call("chart.extract", byId, ctx);
+        mcp::ToolContext idContext;
+        auto resolved = tools.call("chart.extract", byId, idContext);
         CHECK_WRITE(resolved && !resolved->isError && resolved->structured.dump() == read.value().dump());
         byId["track"] = "id:0";
         CHECK_WRITE(!extractChart(byId));

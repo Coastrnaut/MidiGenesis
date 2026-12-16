@@ -53,7 +53,7 @@ def prove(editor, lane, path):
 
 entries=cli("chart-morph","--catalog")["catalog"]
 tested=[e for e in entries if e["edit_constraint"].startswith(("velocity ranks:","two-bar contour","performance grid:","gate cap:"))]
-assert len(tested)>=55
+assert len(tested)>=62
 counts={}
 signatures={}
 with tempfile.TemporaryDirectory() as tmp:

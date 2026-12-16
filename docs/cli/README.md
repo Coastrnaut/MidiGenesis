@@ -240,6 +240,28 @@ require_above, bar, lane, plan and prior use inline values only. The server
 does not accept file paths. Run tests/cli/suggest_test.py with the Release
 binary directory as its argument for an isolated fixture check.
 
+#### Review14 release controls
+
+The catalogue now includes 122 existing-note controls. Seven more use
+the original engine's pulse mask to select existing attacks. The IDs are
+`euclidean_melody`, `cantor_rhythm`, `thue_morse_rhythm`,
+`fibonacci_word_rhythm`, `ca_rule30_rhythm`, `tent_map_rhythm`
+and `tresillo_bass`. A match within one eighth of a step shortens
+the note by one eighth of its duration, rounded down and capped at
+20 ticks. Pitch, onset and velocity stay fixed.
+
+Use `--max-strength 0.08` on morph.py or `max_strength` on the morph
+stdio tool to sample only the first 8 percent of each profile. Pins
+above that cap are rejected. The default is 1. Check first_change_boundary
+for the strength at which the largest change reaches half an integer
+unit. Exact halves round to even. This is a rounding bound. A result
+still has to pass the motion, routing and score checks.
+
+With `suggest --bar`, focused_median_reach shows how much each whole
+track's upper median could move under the widest pitch range if every
+onset outside this bar stayed fixed. Identical bounds rule out movement
+even before locks. A wider interval does not predict an improvement.
+
 #### Review12 registry coverage
 
 There are 115 existing-event profiles. Of the 55 added since Review11,
@@ -287,7 +309,7 @@ It affects only the velocity lookup. The onset never moves. Matches halfway
 between slots are ambiguous. Inspect catalogue.alignment for key counts and
 distances in ticks. Proximity alone does not guarantee a change.
 
-The native catalogue describes 115 existing-event controls. See edit_fields,
+Use the native catalogue for the current list of existing-event controls. See edit_fields,
 edit_effect and edit_constraint in `chart-morph --catalog`. The names refer to
 the parts of each engine that operate on supplied notes. For example the
 energy editors use only a velocity curve. They never add density or parts.

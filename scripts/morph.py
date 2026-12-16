@@ -55,7 +55,7 @@ def grid_diagnostics(name, candidates, metres, length, tolerance=0):
                 within_distance=sum(d<=tolerance for d in distances),profile_grid="nearest" if tolerance else "exact")
 
 
-def settings(notes, profiles, deadline, pins):
+def settings(notes, profiles, deadline, pins, max_strength=1.0):
     """Place explicit controls first, then deduplicate quantized blends."""
     seen={}
     edits,knobs,trace=[],[],[]
@@ -94,7 +94,7 @@ def settings(notes, profiles, deadline, pins):
             for name in profiles:
                 if len(edits)>=COUNT:
                     return edits,knobs,trace
-                add(name,i/steps)
+                add(name,max_strength*(i/steps))
     return edits,knobs,trace
 
 
@@ -116,9 +116,10 @@ def choose_profiles(controls,strategy,focus,pins):
 
 def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both", seconds=30,
           indices=None, lead_section=None, credit=None, plan=None, patch_check=None, history=None,
-          bin_dir=None, replay=None, resume=None, headroom_only=False, focus=None, pins=None, grid_tolerance_ticks=0):
+          bin_dir=None, replay=None, resume=None, headroom_only=False, focus=None, pins=None, grid_tolerance_ticks=0, max_strength=1.0):
     start = time.monotonic()
     cr.require(type(seconds) in (int,float) and 0 < seconds <= 30, "seconds must be in (0,30]")
+    cr.require(type(max_strength) in (int,float) and 0<max_strength<=1,"max_strength must be in (0,1]")
     cr.require(type(grid_tolerance_ticks) is int and 0<=grid_tolerance_ticks<=30,"use 0..30 whole ticks")
     cr.require(isinstance(strategy,str) and strategy,"select a strategy ID")
     guards=json.loads(cr.bounded_file(ev.safe(plan),262144),object_pairs_hook=cr.unique) if plan else {}
@@ -161,7 +162,8 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
         cr.require(controls,"native performance metadata missing, use matching binaries")
         pins=[] if pins is None else pins
         chosen=choose_profiles(controls,strategy,focus,pins)
-        audit=dict(requested_profiles=chosen,registered=len(names),direct=sorted(controls),skipped={},active={})
+        cr.require(all(pin["strength"]<=max_strength for pin in pins),"pinned strength exceeds max_strength")
+        audit=dict(max_strength=max_strength,requested_profiles=chosen,registered=len(names),direct=sorted(controls),skipped={},active={})
         if strategy=="all" or strategy not in (*controls,"both"):
             scopes=[dict(lane=lane,section=section)]
             if indices is not None:
@@ -221,10 +223,20 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
                     {"start","pitch","duration","velocity"}-set(fields)), "unexpected profile field or event")
                 target[j]={k:item[k] for k in fields if item[k]!=notes[j-1][k]}
             if any(target.values()):
+                # Half a quantization unit is a lower bound. Python rounds ties to even.
+                largest=max(abs(value-notes[j-1][k]) for j,fields in target.items() for k,value in fields.items())
+                audit["alignment"][name]["first_change_boundary"]=0.5/largest
+                if not any(round(notes[j-1][k]+(value-notes[j-1][k])*max_strength)!=notes[j-1][k]
+                           for j,fields in target.items() for k,value in fields.items()):
+                    audit["skipped"][name]="no integer field changes within strength cap"
+                    continue
                 profiles[name]=target
                 audit["active"][name]=sum(bool(v) for v in target.values())
             else:
                 reason="no change in selection"
+                if name in ("euclidean_melody","cantor_rhythm","thue_morse_rhythm","fibonacci_word_rhythm",
+                            "ca_rule30_rhythm","tent_map_rhythm","tresillo_bass"):
+                    reason="no selected gate of at least eight ticks near a matching pulse"
                 if residual and not residual["matching_keys"]:
                     reason="no matching GM keys"
                 elif residual and not residual["within_distance"]:
@@ -241,13 +253,13 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
                                                "ex_ensemble_timing","ot_timbral_handoff","additive_meter_riff"):
                     reason="no exact half-beat grid matches"
                 audit["skipped"][name]=reason
-        edits,knobs,trace=settings(notes,profiles,start+seconds,pins)
+        edits,knobs,trace=settings(notes,profiles,start+seconds,pins,max_strength)
         for control in trace:
             if control["status"]=="skipped":
                 control["reason"]=audit["skipped"].get(control["strategy"],"unavailable")
         if not edits:
             return dict(requested=COUNT,proposed=0,scored=0,distinct=0,eligible=0,complete=False,
-                        catalogue=audit,pinned=trace,completion_reason="no_distinct_settings",timed_out=False,decision="retain original: no distinct performance settings",recommendation=None)
+                        catalogue=audit,pinned=trace,primary_complete=True,attribution_complete=True,completion_reason="no_distinct_settings",timed_out=False,decision="retain original: no distinct performance settings",recommendation=None)
         path = work/"settings.json"
         path.write_text(json.dumps(edits,separators=(",",":")),encoding="utf-8")
         args = SimpleNamespace(source=src,sha256=sha256,edits=path,bin_dir=folder,plan=plan,
@@ -318,6 +330,7 @@ def main():
         parser.add_argument("--"+name,required=True)
     parser.add_argument("--section",type=int,required=True)
     parser.add_argument("--strategy",help="both (dynamics), all (performance), or a registry ID. Other IDs return observations.",default="both")
+    parser.add_argument("--max-strength",type=float,default=1.0)
     parser.add_argument("--grid-tolerance-ticks",type=int,default=0)
     parser.add_argument("--focus",type=lambda v:v.split(","),help="comma-separated performance editor IDs")
     parser.add_argument("--pins",type=json.loads,help="JSON array of prior strategy/strength pairs")
@@ -336,7 +349,7 @@ def main():
         args=parser.parse_args()
         if args.edits:
             import deliver_review as delivery
-            cr.require(args.reference_midi and args.midi_sha256 and args.strategy=="both" and args.indices is None and not args.headroom_only and args.focus is None and args.pins is None and not args.grid_tolerance_ticks and
+            cr.require(args.reference_midi and args.midi_sha256 and args.strategy=="both" and args.indices is None and not args.headroom_only and args.focus is None and args.pins is None and not args.grid_tolerance_ticks and args.max_strength==1 and
                        all(getattr(args,k) is None for k in ("history","resume","replay","credit")),
                        "supply credited reference MIDI and hash without profile or history options")
             supplied=delivery.load(args.edits)

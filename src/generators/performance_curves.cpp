@@ -6,6 +6,7 @@
 #include <numeric>
 #include <map>
 #include "midigenesis/generators/math.h"
+#include "midigenesis/generators/generators.h"
 #include <set>
 #include <utility>
 
@@ -343,6 +344,60 @@ const Curve* findCurve(const std::string& id) {
 }
 
 
+
+// A grid is a selector only. It never supplies an attack. A matched note
+// gives back one eighth of its gate, capped at 20 ticks.
+const std::map<std::string,PerformanceEditor> gridSelectors{
+    {"euclidean_melody", {"duration","release","performance grid: Euclidean pulse mask"}},
+    {"cantor_rhythm", {"duration","release","performance grid: second-order Cantor triplets"}},
+    {"thue_morse_rhythm", {"duration","release","performance grid: Thue-Morse ones"}},
+    {"fibonacci_word_rhythm", {"duration","release","performance grid: Fibonacci word zeros"}},
+    {"ca_rule30_rhythm", {"duration","release","performance grid: Rule 30 center column"}},
+    {"tent_map_rhythm", {"duration","release","performance grid: tent iterates above half"}},
+    {"tresillo_bass", {"duration","release","performance grid: per-bar tresillo slots"}}
+};
+
+R trimMatches(const std::string& id, Events notes, const StrategyInput& in) {
+    const Tick begin=in.ctx.barTick(in.startBar);
+    const Tick end=in.ctx.barTick(in.startBar+in.bars);
+    const Tick beat=in.ctx.timeMap.ticksPerBeat(in.startBar);
+    Tick step=120;
+    std::vector<bool> mask;
+    const bool perBar=id=="tresillo_bass";
+    if (perBar) {
+        step=beat/2;
+        mask={true,false,false,true,false,false,true,false};
+    } else if (id=="euclidean_melody") {
+        step=beat/4;
+        mask=euclidean(static_cast<int>(in.param("pulses")),16);
+    } else if (id=="cantor_rhythm") {
+        step=beat/3;
+        mask=cantorRhythm(2);
+    } else if (id=="thue_morse_rhythm") {
+        for (int bit:seq::thueMorse(64)) mask.push_back(bit==1);
+    } else if (id=="fibonacci_word_rhythm") {
+        for (int bit:seq::fibonacciWord(128)) mask.push_back(bit==0);
+    } else if (id=="ca_rule30_rhythm") {
+        const auto count=(end-begin)/step;
+        if (count<1 || count>65536) return R::fail("edit.grid","Grid length outside 1..65536 steps");
+        for (const auto& row:elementaryCA(30,33,static_cast<int>(count))) mask.push_back(row.at(16)==1);
+    } else if (id=="tent_map_rhythm") {
+        const auto series=discreteMap("tent",1.97,0.123,512);
+        if (!series) return series.error();
+        for (double x:series.value()) mask.push_back(x>0.5);
+    }
+    if (mask.empty() || step<=0) return R::fail("edit.grid","Empty grid");
+    for (auto& n:notes) {
+        const Tick origin=perBar ? in.ctx.barTick(in.ctx.timeMap.tickToBar(n.start).bar) : begin;
+        const Tick pos=n.start-origin;
+        const Tick index=(pos+step/2)/step;
+        if (origin+index*step>=end || std::abs(pos-index*step)>step/8) continue;
+        if (perBar && (index>=8 || index*step>=in.ctx.timeMap.ticksPerBar(in.ctx.timeMap.tickToBar(n.start).bar))) continue;
+        if (mask[static_cast<std::size_t>(index)%mask.size()]) n.duration-=std::min<Tick>(20,n.duration/8);
+    }
+    return notes;
+}
+
 // Duration models act on the release only. Use the catalogue's duration
 // classes as relative gate weights, with a maximum cut of one quarter.
 struct Gate {
@@ -420,6 +475,7 @@ Status distribute(Events& out, const Values& curve) {
 } // namespace
 
 const PerformanceEditor* curveEditor(const std::string& id) {
+    if (auto it=gridSelectors.find(id); it!=gridSelectors.end()) return &it->second;
     if (const auto* gate=findGate(id)) return &gate->descriptor;
     if (const auto* curve=findCurve(id)) return &curve->descriptor;
     static const PerformanceEditor contour{"velocity","dynamics","two-bar contour over the supplied dynamic range"};
@@ -427,6 +483,7 @@ const PerformanceEditor* curveEditor(const std::string& id) {
 }
 
 R editCurve(const std::string& id, Events out, const StrategyInput& in, RandomStream& rng) {
+    if (gridSelectors.contains(id)) return trimMatches(id,std::move(out),in);
     if (const auto* gate=findGate(id)) {
         shorten(out,*gate);
         return out;

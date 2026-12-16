@@ -151,10 +151,15 @@ Json summarize(const std::string& path,const Json& current) {
         }
         if (!change.size() && r["status"].asString()=="measurement coverage changed")
             change["unresolved"]="Prior record lacks metric IDs. Do not infer from headline coverage.";
-        if (!change.size() && !r["interaction"].isObject()) continue;
+        if (!change.size() && !r["interaction"].isObject() && !r["remove_group"].size()) continue;
         ++findings;
         if (observations.size()>=6) continue;
-        observations.push(JsonObject{{"index",r["index"]},{"coverage_changes",change},{"net",r["delta"]},
+        Json groups=Json::array();
+        for (const auto& item:r["remove_group"].asArray()) {
+            if (groups.size()==8) break;
+            groups.push(JsonObject{{"by",item["by"]},{"indices",item["indices"]},{"effect",item["gain_with_change"]}});
+        }
+        observations.push(JsonObject{{"groups",groups},{"index",r["index"]},{"coverage_changes",change},{"net",r["delta"]},
             {"interaction",r["interaction"]},{"groups_checked",r["remove_group"].size()}});
     }
     for (const auto& a:h["audio"].asArray()) {
@@ -291,6 +296,29 @@ Json protections(const Options& o, const std::string& source, const std::string&
     return plan;
 }
 
+// Same upper middle order statistic as analysis.cpp. Count how far this
+// bar alone can move the median with every out-of-bar attack held fixed.
+Json medianReach(const Composition& c,Tick begin,Tick end) {
+    Json tracks=Json::array();
+    for (const auto& t:c.tracks) {
+        if (t.role==TrackRole::Drums || t.role==TrackRole::Percussion || t.notes.empty()) continue;
+        std::vector<int> outside,all;
+        for (const auto& n:t.notes) {
+            all.push_back(n.pitch);
+            if (n.start<begin || n.start>=end) outside.push_back(n.pitch);
+        }
+        const auto count=all.size()-outside.size(),k=all.size()/2;
+        if (!count) continue;
+        std::stable_sort(outside.begin(),outside.end());
+        std::stable_sort(all.begin(),all.end());
+        const int lo=k<count ? 0 : outside.at(k-count);
+        const int hi=k>=outside.size() ? 127 : outside.at(k);
+        tracks.push(JsonObject{{"track",t.name},{"onsets",count},{"total",all.size()},{"median",all[k]},
+             {"lower_bound",lo},{"upper_bound",hi},{"fixed_even_if_unlocked",lo==hi}});
+    }
+    return JsonObject{{"tracks",tracks},{"assumption","Out-of-bar onsets fixed. Optimistic before locks and patch limits. A movable median need not improve separation."}};
+}
+
 Json local(Composition score, const Track& track, bool chartView, const std::string& metric) {
     if (metric.starts_with("melody.")) {
         score.tracks={track};
@@ -311,8 +339,10 @@ Json local(Composition score, const Track& track, bool chartView, const std::str
     for (const auto& flag:result->flagged) {
         if (rows.size()>=3) break;
         const auto& s=result->slices.at(flag.slice);
-        rows.push(JsonObject{{"tick",s.startTick},{"bar",s.startBar+1},{"value",s.value},
-            {"deviation",s.deviation},{"confidence",flag.confidence}});
+        Json row=JsonObject{{"tick",s.startTick},{"bar",s.startBar+1},{"value",s.value},
+            {"deviation",s.deviation},{"confidence",flag.confidence}};
+        if (metric=="arrangement.role_separation") row["global_median_reach"]=medianReach(score,s.startTick,s.endTick);
+        rows.push(row);
     }
     return JsonObject{{"metric",metric},{"slices",rows},{"bars_examined",result->slices.size()},
                       {"interpretation","Slice deviation only. Not a causal attribution."}};
@@ -410,6 +440,7 @@ Json suggest(const std::string& path, const Options& o) {
         const double slope=cc["coverage"].asDouble()/mc.coverage;
         out["observed_relation"]=JsonObject{{"slope",slope},{"intercept",mc.score-slope*cc["value"].asDouble()}};
     }
+    if (bar) out["focused_median_reach"]=medianReach(score,score.timeMap.barToTick(bar-1),score.timeMap.barToTick(bar));
     Json questions=Json::array();
     if (!bar && focus<0 && chartBounds["blocked_if_held_alone"].size()) {
         const auto id=chartBounds["blocked_if_held_alone"].asObject().begin()->first;

@@ -60,6 +60,9 @@ with tempfile.TemporaryDirectory() as tmp:
     refuse(bad, b"Unknown")
     question = next(q for q in result["questions"] if "events" in q)
     event = question["events"][0]
+    bounds = read("--bar", str(question["bar"]))["focused_median_reach"]["tracks"]
+    assert bounds and all(r["lower_bound"] <= r["median"] <= r["upper_bound"] and
+                          r["fixed_even_if_unlocked"] == (r["lower_bound"] == r["upper_bound"]) for r in bounds)
     lock = dict(lane=event["lane"], section=event["section"], id=event["event_id"], fields=["pitch"])
     calibration = dict(id="control", kit="test", offset=2, articulation="fixed", date="fixture",
                        plugin_state="state", gain_db=0)
