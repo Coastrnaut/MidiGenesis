@@ -18,7 +18,7 @@
 
 namespace mg::chart {
 
-inline constexpr const char* kIdentityRules = "mgchart-identity/2"  // owner decision 128;
+inline constexpr const char* kIdentityRules = "mgchart-identity/2";  // owner decision 128
 inline constexpr const char* kIdentitySchema = "mg.chart.identity/1";
 inline constexpr const char* kIdentityAnchorsSchema = "mg.chart.identity-anchors/1";
 

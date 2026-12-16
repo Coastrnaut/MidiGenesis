@@ -148,13 +148,13 @@ Json run(const SongT& parent, const SongT& candidate, const Json& anchors, std::
     if (anchors.contains("required"))
         for (const auto& r : anchors["required"].asArray()) names.insert(r.asString());
     else
-        for (const auto& c : identityChecks()) names.insert(c);
+        for (const auto& k : identityChecks()) names.insert(k);
     auto rank = [](const std::string& s) { return s == "fail" ? 2 : s == "unknown" ? 1 : 0; };
     std::string status = "pass";
     for (const auto& n : names) {
         std::string st = "unknown";
-        for (const auto& c : real["checks"].asArray())
-            if (c["name"].asString() == n) st = c["status"].asString();
+        for (const auto& ck : real["checks"].asArray())
+            if (ck["name"].asString() == n) st = ck["status"].asString();
         if (rank(st) > rank(status)) status = st;
     }
     view["status"] = status;
