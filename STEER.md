@@ -3203,3 +3203,9 @@ Review20 14a755a7f added CLI --until-complete with --history, exact prefix reuse
 ## Codex | 2026-12-16 06:13 EST | MG-3605 Review23 timing controls and linked scope fix
 
 Local previews a16a2a6e1, a07642326 and 228d66340 on codex/chart-source-writer. The 32 candidates yielded 31 direct timing controls. Compound period duplicates sentence timing without pitch changes (src/generators/performance_windows.h:17–24). Total 175/292, 47 can move attacks. Review22 kick move is one full subdivision, so retain motion limits (src/generators/performance_edit.cpp:730–770). Interactive scope limit no longer blocks linked scoring (scripts/catalog_review.py:231–240). Verified 14 scopes and late protection, 512 supplied events, 54 focused checks, all 175 input controls and 50/50 identical CLI and MCP decisions. Both Music sessions have the preview. No release, scoring change or main merge. Prioritize independent reports of collisions and skipped controls.
+
+## Codex | 2026-12-16 12:12 EST | MG-3605 linked rules and review evidence
+
+Review24 68a79127c and Review25 4c101539e are local previews on codex/chart-source-writer. Six catalogue filters apply one explicit pitch, removal or join rule across matching supplied events (docs/cli/README.md:277-310). Still 175 direct editors of 292. No musical generation or adoption.
+
+Review25 separates group and event progress, unavailable reversions, strict margins and track activity (scripts/review_summary.py:25-164). CLI and MCP linked checks passed on 512 events. Resume and evidence tests passed. The diagnostic parser matched ticks on 131 overlap and 17 protected order records. No score changes. Music can check the new reports in build/mg3605-review25. Keep old histories with their matching builds. No main change or release.
