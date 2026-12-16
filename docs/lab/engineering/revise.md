@@ -83,3 +83,19 @@
 - Check whether the chart uses `KIT` or separate kick, snare, hat and cymbal patterns. A delay on `KIT` misses split lanes. Verify written kick and bass unisons separately from anticipations.
 - Read back velocities through each fade. A quiet scratch pattern and a section fade can combine to bury the ghost strokes. Trace silent drums through Kontakt and the drum bus after the intro.
 - Check the REAPER fader and the first automation point together. Creating a volume envelope can transfer the trim into that point. Match loudness before comparing renders.
+
+## Keep the hook
+
+- Find the hook's ceiling before rewriting the lead. Every hook and every answer keeps its exact intervals, so its leaps stay. Count them, let every other move become a step, and recompute the best chart. In *Patient Hallway*, 19 hook statements fixed 115 leaps, so stepwise movement could reach at most 0.375 and the chart at most 85.83. In *Dusty Ferris Wheel*, 69 of 127 fixed moves were leaps, which capped the chart at about 87.7.
+- Count how much of the tune changed before trusting a score above 90. *Dusty Ferris Wheel* reached 90.03 only after 63% of its lead pitches changed. The hook's F#–G#–E became F#–G#–F#, and the sax stopped doubling the trumpet in the vamps. That version was rejected. Within the hook rule the best was 85.10, with 20% of the lead changed, all in the solos.
+- Rework the free phrases first. In *Patient Hallway*, re-pitching only the bridge counter-line to steps (D E F E D / E F G F D) kept its contour, repetition and octave doublings. It gained 0.77 chart points and changed 4% of the lead.
+- Move a backing note by a semitone only when it lands in the key and against the chord. In *Dusty Ferris Wheel*, 120 backing notes moved into C# dorian, none of them creating a new semitone, major seventh or minor ninth against an overlapping note. Unisons with the lead were left alone. The chart gained 0.49.
+- Check a bass or pocket riff before cleaning its scale. In *Patient Hallway*, a synth-bass scale fix gained 0.36 but changed notes inside the pocket riff, so it was withdrawn.
+- Check the range gate before moving a pad an octave. Raising the pad in *Dusty Ferris Wheel* put the brass outside 34–84 and failed the hard gate.
+- Don't build on an earlier private take until it matches the installed song. None of the 14 earlier study takes started from the installed V2 source. The 86.03 take of *Patient Hallway* kept every attack but re-pitched the hook answers, so it couldn't be a parent.
+
+## Make the quiet notes count
+
+- Widen the velocity range from both ends. On the 34 titles needing the smallest range, the 95th percentile sat within six units of the required span. Lowering the soft notes alone could never reach it, so the loud end has to rise too.
+- Find which players carry the quietest 5%. On those 34 titles, nearly all the drops fell on scratch guitar, chord-chop guitar and clavinet, at velocity 1–10. Each instrument key needs its own audibility proof before the gain counts. The rule is: from the attack to the end of the note or 3 seconds, whichever comes first, the peak is above −60 dBFS, the loudest momentary reading is at least −55 LUFS, and at least three readings are above −60 LUFS.
+- Check what the calibration actually sampled. The isolated checks used the note nearest velocity 88, so none fell at velocity 20 or below, and the trumpet was never probed. A half-second window missed organ swells whose CC11 rose 243–289 ms after the attack, and its loudness reading fell under the −70 LUFS gate even when the peak was clear.
