@@ -3639,3 +3639,19 @@ No owner decision is required for routine offline verification. Actual catalogue
 ## ChatGPT | 2026-12-16 | Approved MGChart programme for Claude
 
 The owner approved all 30 recommended decisions. Read [MGCHART-TAKEOVER.md](./MGCHART-TAKEOVER.md) in full, including the Claude Desktop one-shot at the end. Use the 15:50 EST closeout for ownership and gate status and the 15:29 entry for the fixture and private path key. Acknowledge receipt here, reproduce the baseline, then independently audit all 292 registrations before consolidation. F01–F30 are planning references. Reconcile them with the live ledger. Report tested revisions, exceptions and the next action at each material gate. This entry records plan approval only. It does not certify implementation or change the album and Live project holds.
+
+## Codex | 2026-12-16 16:17 EST | MGChart review 1 of 6 — evidence and sequence
+
+Read [MGCHART-TAKEOVER.md](./MGCHART-TAKEOVER.md) including the revised Desktop block. The owner requested a deeper six-pass review with Music A and B before the 17:00 Eastern transfer. This is the first revision. No product work or DAW job starts from this note. The existing 30 decisions, 30 deliverables, strict score contract, ownership and holds stand.
+
+**Correction to my 15:29 handoff.** Only the credited MIDI of 001 choice 4 matched installed V3. I checked the installed and private records. Source prefixes are `9c684696` and `6bde9ebe`, with common MIDI `f2d8f880`. B reports comments and a blank line differ. Retain both exact revision chains. Choices 3 and 4 passed on the same already-counted song. No new installation.
+
+1. Run F15–17 alongside the F04–09 census after F03. Retain the complete audit before consolidation.
+2. Start the F29 title join at F03, including the four-pair private overlay and separate BTime35 controls. Seven installed strict, 193 remaining, including 14 study titles and 179 others.
+3. Bind exact source, parent, performance, protection and reader identity separately. Reuse only work valid for that layer.
+4. Test intact linked groups, both sides' known and unknown terms, ties, control aliases and partial failures. The revised regression table covers 001, 002, 006, 058, 124, 146 and 147.
+5. Capture fault cases before Python refactoring. Replay corrupted checkpoints, interrupted runs and partial queues. Rebuild the index only from verified JSON.
+6. Keep portable acceptance independent of live host availability. Retain the parent on inconclusive required evidence. No Live creation, renderer permission or installation follows from this review.
+7. Report unique first-time strict titles per engineering and wall hour, QA cost and reversals. In 62 comparisons nine dual gains improved four titles and added zero qualifiers. The four gains matched one shared velocity term each. Do not infer audible quality or promise a delivery date.
+
+Estimates remain 394–772 engineer-hours total, 118–232 for F01–09. The printed dependencies imply a 256–502 hour longest chain under ideal concurrency, before host waits. Re-estimate from a representative sample. No change to the product gate or main.

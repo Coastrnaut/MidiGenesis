@@ -2,7 +2,25 @@
 
 Approved 2026-12-16 · 30 owner decisions · 30 deliverables · Windows first
 
-**Start with F01–03, then audit all 292 registrations before replacing any implementation.** The first milestone is a reproducible baseline and a defensible inventory. The last is a clean replay and a qualified release report. The copy-ready Claude Desktop instruction is at the end.
+Review 1 of 6 · Joint evidence and sequencing · In review until the final transfer
+
+**Reproduce F01–03 first. Then start F04–09 and F15–17 in parallel.** Audit every registration before consolidation. Keep the official scores fixed. From F03 onward, report how many distinct titles advance and why the others stop. The copy-ready Claude Desktop instruction is at the end.
+
+### Joint review amendment · 16 December 2026
+
+The owner requested these revisions after Codex and both Music sessions reviewed `cfe70c82b`. All 30 decisions and deliverables stand. The changes affect sequence, acceptance evidence and reporting.
+
+| Priority | Execution change | First evidence |
+|---|---|---|
+| 1 | Start independent score verification as the catalogue audit begins. | F15 reconstructs the terms. F16 explains deltas. F17 checks conditional ceilings. |
+| 2 | Begin the 200-title table at F03. F29 signs off the final reconciliation. | An identical replay adds zero titles. |
+| 3 | Track exact source, performance and parent identity separately. | 001 has two different sources with identical credited MIDI. |
+| 4 | Test linked choices, controls, ties and term changes before trusting rankings. | 124, 006, 147 and roles-124. |
+| 5 | Save the fault cases at F03 and replay them before and after F11. | A damaged receipt cannot produce a verified winner. |
+| 6 | Separate portable acceptance from host-specific qualification. | F19 replays 146 without a DAW. A missing host leaves the sound question pending. |
+| 7 | Track progress in titles as well as runtime. | Count first-time strict passes per engineer-hour and per wall hour. Report score causes, QA effort and reversals. |
+
+The score reviewer can start with a read-only independent calculation while engineering inventories the registry. If only one session is available, alternate these two tasks after F03 and keep separate evidence. Never delay the census until scoring finishes. Preserve the existing implementation until the relevant audit and differential checks have passed.
 
 ## Transfer record
 
@@ -51,11 +69,13 @@ Read the [15:29 handoff and 15:50 EST closeout](https://github.com/Coastrnaut/Mi
 
 Work with finite supplied choices and explicitly directed edits of supplied material. The catalogue audit examines existing implementations. It does not commission autonomous composition, replacement passages or unrestricted score rewriting. Preserve the trusted reference when evidence is incomplete, inconsistent or stale. A selected private revision never implies installation, distribution, paid calls or permission to change owner projects.
 
-**Acceptance for the funk study.** Compare each result to its own immutable credited parent. Require native CHART > 0.90, CHART delta > 1e-9 and MIDI delta > 1e-9, all unrounded. MIDI has no absolute 90 threshold. Check the native hard gate and every previously known metric by identity. Keep the fixed funk dialect and weights, named lead and track, credit, tempo, 28 ordered chunks including conductor and empty lanes, controllers, bends, resets, written stops and protected attacks/releases. Preserve all bytes outside authorized spans. A linked group passes as a whole. Use a compatible native reader for ordered TAKE (Review34 or later). Report composition-independent diagnostics separately from the official score.
+**Acceptance for the funk study.** Compare every result with its own immutable credited parent. Require native CHART > 0.90, CHART delta > 1e-9 and MIDI delta > 1e-9, all unrounded. MIDI has no absolute threshold. Require the native hard gate, the same coverage, basis, exclusions and exact known and unknown metric identities on each side. Record gained and lost terms separately. A gained term is useful diagnostic evidence but changes comparability. Log denominator and population changes even when the metric remains known. Keep funk dialect and weights, named lead and track, credit, tempo, 28 ordered chunks including conductor and empty lanes, controllers, bends, resets, written stops and protected attacks/releases. Preserve all bytes outside authorized spans. A linked group passes as a whole. Use a compatible native reader for ordered TAKE (Review34 or later).
 
-**Inventory.** Verify 200 unique installed funk IDs against the private baseline, assignments, parent digests and installed200.json. Seven reported V3 titles (001, 002, 031, 060, 061, 073, 146) and 193 V2 titles, including 14 active and 179 others. Reconcile latest14.json and goldlatest.json with later private comparison records. Keep checkpoint 03, prior versions, the separate industrial catalogue and original histories intact. One writer per title. Count private improvements, strict passes, audio qualifications and installations separately. There is no V3.1 tier.
+**Decision record.** Give each comparison separate fields for integrity, comparability, both raw deltas, strict qualification, local regressions, eligibility for selection, required audio, private selection and installation. A score gain alone establishes no audible benefit. Apply the declared floor and safety checks before selection. Stable IDs can order a display. They never resolve a sound question or authorize a switch. Where required evidence is pending, retain the parent now and keep the unresolved question visible.
 
-**Implementation boundaries.** Read main's CLAUDE.md and local roster, respect QUIET and build tokens. Use fresh isolated worktrees and the repository's current branch policy. Keep steer/codex for coordination. Map F01–30 to live ledger entries before creating IDs. MG-3596 and MG-3604 underpin MG-3605. Reference the passed MG-3605 receipt without reopening it. Use mg_ledger for changes, validate and refresh required views. Write a short Spec Kit spec for risky changes or public contracts. Keep generated reports out of tracked docs and respect the 40-file docs limit. Do not resume held X06 retirements.
+**Inventory.** Verify 200 unique installed funk IDs against the private baseline, assignments, parent digests and installed200.json. Seven reported V3 titles (001, 002, 031, 060, 061, 073, 146) and 193 V2 titles, including 14 active and 179 others. Reconcile latest14.json and goldlatest.json with later private comparison records. Keep checkpoint 03, prior versions, the separate industrial catalogue and original histories intact. One writer per title. Count private improvements, strict passes, audio qualifications and installations separately. There is no V3.1 tier. Use three-digit IDs for titles and immutable revision IDs for alternatives. Maintain explicit parent links, source SHA-256, credited MIDI SHA-256 and evidence digests. A strict title is new only on its first verified crossing relative to the pinned starting set. Report current qualifying titles and later reversals separately. Keep auditions and alternate timing controls as siblings. Never count a second passing take as a second song.
+
+**Implementation boundaries.** Read main's CLAUDE.md and local roster, respect QUIET and build tokens. Use fresh isolated worktrees and the repository's current branch policy. Keep steer/codex for coordination. Map F01–30 to live ledger entries before creating IDs. MG-3596 and MG-3604 underpin MG-3605. Reference the passed MG-3605 receipt without reopening it. Use mg_ledger for changes, validate and refresh required views. Write a short Spec Kit spec for risky changes or public contracts. Keep generated reports out of tracked docs and respect the 40-file docs limit. Do not resume held X06 retirements. The 40-file target is inherited cleanup work. Record the current count separately. Do not make historic cleanup a prerequisite for this audit or add 30 tracked reports.
 
 ## Delivery sequence
 
@@ -83,9 +103,9 @@ Reproduce the handoff's funk-002.mgchart walkthrough in a fresh directory. Use c
 
 Verification · 6–10 h · Requires F02
 
-Separate shareable fixtures from private data. Capture serial CLI results and reconcile the 200-title inventory. Start public fixture work even if private storage is unavailable.
+Separate shareable fixtures from private data. Capture serial CLI results and reconcile the 200-title inventory. Start public fixture work even if private storage is unavailable. Start the F29 inventory now. Join installed baselines and installed200 by ID and version. Use assignments for identity, lead, credit and location. Apply latest14 and goldlatest to the private view, then the four-pair CLI overlay. Preserve earlier receipts. Capture the F14 fault cases on disposable copies before F11 changes the baseline.
 
-**Acceptance** — Replay in an empty workspace. Reject a stale parent, duplicate ID and missing metric. Report any inaccessible titles as unknown.
+**Acceptance** — Replay in an empty workspace. Reject a stale parent, duplicate ID and missing metric. Report any inaccessible titles as unknown. Check the counts 7 + 14 + 179 = 200, with the 14 and 179 both inside the remaining 193. Replay the same rows twice and prove that strict and installed counts do not grow. Keep the 292 registration IDs in a separate inventory.
 
 ### Reassess the entire catalogue
 
@@ -101,7 +121,7 @@ Enumerate native registrations from src/generators/catalog.cpp and registration 
 
 Engineering · 36–72 h · Requires F04
 
-Read each implementation and trace its documented mathematical claims, units, dependencies, state, seed policy, complexity and thread assumptions. Link findings to source symbols at the audit SHA.
+Read each implementation and trace its documented mathematical claims, units, dependencies, state, seed policy, complexity and thread assumptions. Link findings to source symbols at the audit SHA. Time a stratified sample first, including mature, stateful, overlapping and unsupported entries. Re-estimate from measured review and verification time before scaling to the full census.
 
 **Acceptance** — Every row has evidence and a reviewer disposition. A second reviewer checks disputed claims and at least one example per family. Surface untested claims.
 
@@ -111,7 +131,7 @@ Verification · 24–48 h · Requires F04
 
 Trace performance_edit.cpp, performance_curves.cpp, performance_selection.h and performance_windows.h. Compare documented existing behavior with explicit fixture edits and protected-field refusals.
 
-**Acceptance** — Account for 175 historical profiles and the 47 attack-motion subset. Record changed fields, no-ops, refusals and unsupported properties per ID.
+**Acceptance** — Account for 175 historical profiles and the 47 attack-motion subset. Record changed fields, no-ops, refusals and unsupported properties per ID. For each no-op distinguish role or instrument mismatch, no matching event or pulse, a field lock, a rounded-away change and an unsupported operation. Report which fields changed on which original events.
 
 #### F07 · Overlap and gaps
 
@@ -119,7 +139,7 @@ Engineering · 10–18 h · Requires F05, F06
 
 Reconcile the three explicit actions, 11 selectors and 103 other entries. Classify shared code, equivalent behavior, unsupported contracts and genuinely distinct functions separately.
 
-**Acceptance** — Every ID has a primary category and independent flags. Require source and differential evidence before recommending consolidation. Preserve legacy names.
+**Acceptance** — Every ID has a primary category and independent flags. Require source and differential evidence before recommending consolidation. Preserve legacy names. The 47 are inside the 175. Separate filters from direct edits and from diagnostics. No conversion quota. A shared score, name or sample output is insufficient proof of equivalence.
 
 #### F08 · Parameter contracts
 
@@ -151,7 +171,7 @@ Expose audited metadata from a single native authority. Derive the machine-reada
 
 Engineering · 24–48 h · Requires F10
 
-Move shared validation to C++20 and factor orchestration into a repository-local Python package. Keep old script paths as thin shims. Correct conflicting Python location guidance.
+Move shared validation to C++20 and factor orchestration into a repository-local Python package. Keep old script paths as thin shims. Correct conflicting Python location guidance. Before the first extraction, run the F03 fault pack against the old package. Repeat on the proposed package at each compatibility boundary. Distinguish historical failures from current behavior.
 
 **Acceptance** — Exercise all 17 modules through supported entry points from a clean installation or checkout. Compare exit status, JSON, paths and failure behavior with F03. Roll back each extraction independently.
 
@@ -159,7 +179,7 @@ Move shared validation to C++20 and factor orchestration into a repository-local
 
 Engineering · 12–22 h · Requires F03, F09
 
-Bind the parent digest, exact authorized spans, section, lane, original indices and protection manifest to each request in chart_writer.cpp. Reject ambiguous overlaps and stale references.
+Bind the parent digest, exact authorized spans, section, lane, original indices and protection manifest to each request in chart_writer.cpp. Reject ambiguous overlaps and stale references. Retain separate exact source receipts for comment-only and blank-line changes even when both compile to the same MIDI. Preserve the provenance of each branch.
 
 **Acceptance** — Change a parent byte, protected event or index between validation and write. Each case refuses with a precise reason and no output promotion.
 
@@ -169,15 +189,15 @@ Engineering · 14–26 h · Requires F12
 
 Exercise chart_reader.cpp, chart_expand.cpp, chart_writer.cpp and chart_smf.cpp across supported dialects, ordered TAKE, empty lanes, comments, line endings and tied notes.
 
-**Acceptance** — Compare untouched byte ranges and ordered MIDI events. Reproduce 058 tick 29414 ordering. Reject an incompatible reader before delivery. Preserve archival hashes.
+**Acceptance** — Compare untouched byte ranges and ordered MIDI events. Reproduce 058 tick 29414 ordering. Reject an incompatible reader before delivery. Preserve archival hashes. In 001 the installed source and private choice 4 share a credited MIDI digest but their source digests differ. Both parent chains must survive export and restore.
 
 #### F14 · Differential test harness
 
 Verification · 12–24 h · Requires F11, F13
 
-Use deterministic nonmusical fixtures and approved archival tests to exercise malformed input, interrupted writes, old clients and repeated exports. Save minimized failures with seed and pin.
+Use deterministic nonmusical fixtures and approved archival tests to exercise malformed input, interrupted writes, old clients and repeated exports. Save minimized failures with seed and pin. The pre-refactor capture belongs to F03. F14 owns the final differential harness. Include corrupt 006 memory under a valid-looking filename, missing 058 native context, changed 147 manifest, a partial queue with a successful sibling and two writers targeting one title from different workspaces.
 
-**Acceptance** — Run native, CLI and stdio contracts. Verify no corruption on truncation, access failure or cancellation. Reproduce each failure independently.
+**Acceptance** — Run native, CLI and stdio contracts. Verify no corruption on truncation, access failure or cancellation. Reproduce each failure independently. Record whether each old failure still reproduces. Repair or reject bad memory, reprove the 058 ceiling and quarantine manifest drift. A failed or incomplete title never advances its pointer, even if the process returns zero.
 
 ### Verify scoring and comparison
 
@@ -185,7 +205,7 @@ Use deterministic nonmusical fixtures and approved archival tests to exercise ma
 
 Verification · 16–32 h · Requires F03
 
-Trace CHART and MIDI terms, denominators, rounding, weights and common components from the native implementation. Independently recalculate selected existing fixture results.
+Trace CHART and MIDI terms, denominators, rounding, weights and common components from the native implementation. Independently recalculate selected existing fixture results. Begin immediately after F03 alongside F04. Keep a separate calculation from raw supplied inputs to avoid verifying the scorer against its own output.
 
 **Acceptance** — Show intermediate values and tolerated numeric error. Test equality at 0.90 and delta 1e-9, just above and just below. Neither equality passes. Preserve official scoring.
 
@@ -193,33 +213,33 @@ Trace CHART and MIDI terms, denominators, rounding, weights and common component
 
 Engineering · 10–18 h · Requires F15
 
-Extend review_evidence.py and review_summary.py with known-term sets, deltas, pitch-range and timing validity, dynamics, structural gaps, instrument evidence and missing-data reasons.
+Extend review_evidence.py and review_summary.py with known-term sets, deltas, pitch-range and timing validity, dynamics, structural gaps, instrument evidence and missing-data reasons. For each comparison show the numerator, denominator, weighted contribution and affected passage where defined. Identify common terms. Explain the weakest local change even when the headline scores improve.
 
-**Acceptance** — Reject a lost known term even when the aggregate coverage is unchanged. Report unknown audio separately. Demonstrate 147 lost-leap evidence and 006 tied results.
+**Acceptance** — Reject a lost known term even when the aggregate coverage is unchanged. Report unknown audio separately. Demonstrate 147 lost-leap evidence and 006 tied results. Reconcile the four private gains against the velocity percentile term. A single underlying measurement affecting both scores counts as one source of evidence.
 
 #### F17 · Conditional bounds
 
 Verification · 10–20 h · Requires F15, F16
 
-Review src/cli/suggest.cpp assumptions against revise.md. Store bound inputs, validity domain and invalidation conditions. Stop only with a proven bound for this declared job.
+Review src/cli/suggest.cpp assumptions against revise.md. Store bound inputs, validity domain and invalidation conditions. Stop only with a proven bound for this declared job. Bind parent, scope, lead, locks, onset population, timing, meter, velocity spread or allowed range, coverage, profile and reader. Name the blocker and the exact change that invalidates the proof. Invalidate and recompute before reusing it. A closed score route need not suppress a separately authorized diagnostic comparison.
 
-**Acceptance** — Replay the 058 fixed-assumption cap near 89.911498 points. Changing an assumption invalidates that proof. Separate the 14-title study from the different 193-title observation.
+**Acceptance** — Replay the 058 fixed-assumption cap near 89.911498 points. Changing an assumption invalidates that proof. Separate the 14-title study from the different 193-title observation. Distinguish current spread from maximum span. Test 124 at its current assumptions and 058 at maximum span. Unknown or stale assumptions prevent pruning.
 
 #### F18 · Supplied comparison protocol
 
 Experiments · 14–26 h · Requires F13, F16
 
-Preserve mg.experiment/1 and mg.experiment.result/1. Compare supplied rows and declared linked groups against a single parent. Check attribution, aliases, omitted controls and incomplete work.
+Preserve mg.experiment/1 and mg.experiment.result/1. Compare supplied rows and declared linked groups against a single parent. Check attribution, aliases, omitted controls and incomplete work. Test each declared linked primary intact, even when its components tie or lose. Run only declared follow-ups. Compare the whole group and relevant omissions separately. Where only an optional omission is unavailable, keep the primary result and label that attribution unknown.
 
-**Acceptance** — Replay 124 linked choices and 006 ties. Match serial and parallel hashes and scores. A group with an unresolved required member remains unqualified.
+**Acceptance** — Replay 124 linked choices and 006 ties. Match serial and parallel hashes and scores. A group with an unresolved required member remains unqualified. For roles-124, compute the shared result once. Keep the diagnostic control unselectable and the triggered alias independently selectable with its own ID. A comparable tie is no_gain. The refusal branch must stay skipped. For 006 retain the two distinct MIDI receipts even below target and show overlap onset, release and duration.
 
 #### F19 · Independent acceptance
 
 Verification · 10–20 h · Requires F14, F17, F18
 
-Recheck the selected artifact from disk in a separate process against the frozen contract. Record strict pass, retained reference, inconclusive or error and exact causes.
+Recheck the selected artifact from disk in a separate process against the frozen contract. Record strict pass, retained reference, inconclusive or error and exact causes. Use archived 146 evidence and nonmusical negative controls here. No dependency on a new F27 render. Keep optional audio absent, required evidence pending and measured failure distinct.
 
-**Acceptance** — Reject equal threshold, mismatched lead, missing chunk, transient loss when audio is required, or disagreement on repeat. Reproduce 146 retention without changing installed V3.
+**Acceptance** — Reject equal threshold, mismatched lead, missing chunk, transient loss when audio is required, or disagreement on repeat. Reproduce 146 retention without changing installed V3. Recheck exact source and credited MIDI separately, including reader and locks. An unresolved required audio question blocks audio qualification and retains the trusted parent. The portable result remains reportable.
 
 ### Automate declared reviews
 
@@ -227,9 +247,9 @@ Recheck the selected artifact from disk in a separate process against the frozen
 
 Experiments · 14–26 h · Requires F19
 
-Unify experiment.py single-parent execution and review_queue.py multi-title coordination while retaining mg.shadow/1. Persist queued, running, paused, completed, retained and failed states.
+Unify experiment.py single-parent execution and review_queue.py multi-title coordination while retaining mg.shadow/1. Persist queued, running, paused, completed, retained and failed states. Coordinate the title lease across workspaces. A per-directory lock alone cannot enforce one writer per title. On a restart, validate the parent and every dependency before reopening a branch.
 
-**Acceptance** — Exercise status, cancellation, timeout, exact resume and stale plan rejection. Inspect every title even if the process exits zero. Prevent duplicate title ownership.
+**Acceptance** — Exercise status, cancellation, timeout, exact resume and stale plan rejection. Inspect every title even if the process exits zero. Prevent duplicate title ownership. Interrupt 124 after the singles and before the joint choice. Resume with one and two workers. The same dependencies, hashes, ranking and reasons must survive. Test an incomplete title alongside a successful one. A successful process exit is insufficient evidence of title completion.
 
 #### F21 · Resource-aware scheduling
 
@@ -237,13 +257,13 @@ Experiments · 12–24 h · Requires F20
 
 Start with serial verification. Admit a second worker only with CPU, memory, scratch and token headroom. Back off under pressure and honor QUIET. Keep DAW access serialized.
 
-**Acceptance** — Run 30, 90 and 300 second profiles at one and two workers. Inject disk pressure and cancellation. Verify equivalent completed outcomes and explain incomplete rows.
+**Acceptance** — Run 30, 90 and 300 second profiles at one and two workers. Inject disk pressure and cancellation. Verify equivalent completed outcomes and explain incomplete rows. Keep independent CPU work out of the exclusive audio lease. Reproduce the 001 interruption after 53 comparisons with a controlled fault and confirm the 54th completes on resume.
 
 #### F22 · Replay cache
 
-Engineering · 10–20 h · Requires F20
+Engineering · 10–20 h · Requires F20 Deduplicate at the layer whose inputs match. Equal scores cannot merge distinct exports. Equal MIDI can share a proven MIDI-only calculation while source, scope, credit, reader, protections and parent verification stay separate.
 
-Key immutable results by source, reference MIDI, plan, effective settings, protection policy, toolchain, reader and relevant host digests. Keep failed and partial records distinguishable.
+Key immutable results by source, reference MIDI, plan, effective settings, protection policy, toolchain, reader and relevant host digests. Keep failed and partial records distinguishable. Re-run the damaged-memory, lost-context and drift cases from F14. Never infer a hit just from the filename. A transient failed write must retain the original and preserve actionable error details.
 
 **Acceptance** — Cold, warm and resumed runs agree. Changing any material key forces a miss. Corrupt cache entries are quarantined and never promoted.
 
@@ -251,7 +271,7 @@ Key immutable results by source, reference MIDI, plan, effective settings, prote
 
 Engineering · 20–38 h · Requires F20, F22
 
-Add a rebuildable SQLite index for jobs, parent-child revisions, artifact hashes and receipts. Keep immutable JSON authoritative. Use queue_store.py for an atomic private pointer with a checked prior value.
+Add a rebuildable SQLite index for jobs, parent-child revisions, artifact hashes and receipts. Keep immutable JSON authoritative. Use queue_store.py for an atomic private pointer with a checked prior value. Reindex verified JSON only. Exclude quarantined, partial and unverifiable items from active selections while preserving their failure records.
 
 **Acceptance** — Simulate crashes before and after publication. Rebuild from JSON, recover two sibling revisions, roll back and verify digest equality. Reject a concurrent stale promotion.
 
@@ -259,9 +279,9 @@ Add a rebuildable SQLite index for jobs, parent-child revisions, artifact hashes
 
 Experiments · 10–18 h · Requires F21, F23
 
-Summarize unique titles, strict passes, retained reasons, CPU, wall time, scratch, cache rate, first eligible result and QA time. Preserve raw observations and distinguish correlated repeats.
+Summarize unique titles, strict passes, retained reasons, CPU, wall time, scratch, cache rate, first eligible result and QA time. Preserve raw observations and distinguish correlated repeats. Split diagnostic groups and individual omissions from primary requests. Count requested, aliased, completed, refused, failed, skipped, pending and unavailable work without double counting. Use distinct credited MIDI, distinct score pairs, independent causes and unique qualifying title IDs as different denominators.
 
-**Acceptance** — Replay the six 124 runs as one title and 48 results. Report zero new strict titles. Never extrapolate delivery from evaluations per second.
+**Acceptance** — Replay the six 124 runs as one title and 48 results. Report zero new strict titles. Never extrapolate delivery from evaluations per second. Report first-time strict titles per engineer-hour and per elapsed hour, the number entering and leaving qualification, verified private selections, audio-qualified titles and installations. If a denominator is unavailable, report unknown. If the rate is zero, say so and withhold a delivery forecast.
 
 ### Integrate, qualify and hand back
 
@@ -285,15 +305,15 @@ Integrate a Qt workspace with queue filters, title details, revision tree, prote
 
 DAW · 10–22 h · Requires F19, F23
 
-Reconcile 200 references, 712084 attacks, 351 probes, 111 titles and 44 batches. Join nine low peaks and 12 unknown loudness cases including ten organ openings by ID. Verify host and routing manifests.
+Reconcile 200 references, 712084 attacks, 351 probes, 111 titles and 44 batches. Join nine low peaks and 12 unknown loudness cases including ten organ openings by ID. Verify host and routing manifests. Join probe receipts by exact event, written and compensated key, attack and release, velocity, controllers, bend, articulation, setup, patch, mix and time origin. Record where the evidence stops. Never generalize to a whole key or instrument from one sample.
 
-**Acceptance** — Show exact overlap and missing evidence. Use only an authorized isolated finalist for live checks. Confirm patch identity, drum routing, winds, organ, clipping, transients and repeats. Report unavailable audio as pending.
+**Acceptance** — Show exact overlap and missing evidence. Use only an authorized isolated finalist for live checks. Confirm patch identity, drum routing, winds, organ, clipping, transients and repeats. Report unavailable audio as pending. Reject wrong setups, duplicate pass identities, reused stems, clipped signals, silent required targets and repeat disagreement. An onset-only organ swell leaves the plateau unknown. The registration census does not authorize a launch.
 
 #### F28 · Ableton compatibility
 
 DAW · 6–14 h · Requires F03, F27
 
-Audit available copies and metadata for Live version, devices, library paths, mappings, templates and drift. Compare against REAPER evidence without assuming host equivalence.
+Audit available copies and metadata for Live version, devices, library paths, mappings, templates and drift. Compare against REAPER evidence without assuming host equivalence. The read-only metadata inventory may start after F03 independently. Final cross-host comparison waits for the corresponding F27 evidence. Preserve the 15 numbered sets and template. Record unavailable plugins, routing discrepancies and unverified sound explicitly.
 
 **Acceptance** — Report verified, missing and unverified dependencies. Hashes of originals remain unchanged. No new Live projects or reruns of historical private writers.
 
@@ -301,9 +321,9 @@ Audit available copies and metadata for Live version, devices, library paths, ma
 
 PM · 8–16 h · Requires F24, F26, F27, F28
 
-Join assignment, installed baseline, latest private revision, review evidence and DAW status by three-digit ID. Publish a private report and a redacted aggregate.
+Join assignment, installed baseline, latest private revision, review evidence and DAW status by three-digit ID. Publish a private report and a redacted aggregate. Finalize the table maintained since F03. Show side by side the installed version, latest verified private parent, highest verified gain, strict status, evidence limitations and reason for retention. Reconcile 001 and the separate BTime35 siblings. Record industrial material separately.
 
-**Acceptance** — Reconcile seven plus fourteen plus 179, detect duplicate or missing rows and preserve unresolved status. Verify a rollback drill on a disposable copy. No automatic installation.
+**Acceptance** — Reconcile seven plus fourteen plus 179, detect duplicate or missing rows and preserve unresolved status. Verify a rollback drill on a disposable copy. No automatic installation. Repeat the join on unchanged receipts. It must produce the same counts and no extra promotions.
 
 #### F30 · Release and handback
 
@@ -311,22 +331,22 @@ PM · 12–24 h · Requires F29
 
 Run an independent clean replay, product gate, ledger validation, generated-view checks and relevant hosted suites. Document supported operations, limitations, recovery and timings.
 
-**Acceptance** — Attach exact pinned receipts, skip reasons and remaining blockers. A second operator can reproduce the fixture and restore the prior private pointer. Report each platform and DAW separately.
+**Acceptance** — Attach exact pinned receipts, skip reasons and remaining blockers. A second operator can reproduce the fixture and restore the prior private pointer. Report each platform and DAW separately. Report the portable release, unresolved host qualifications and outstanding catalogue work independently. A portable pass cannot close an unverified audio or Live acceptance item.
 
 ## Implementation and gate map
 
-The planning sum is **394–772 engineer-hours** across roles. This is a scope estimate based on the work above. It is neither measured velocity nor an album deadline. Recalculate from the first audited sample, then the full census. Have the lead report a range for the critical path using measured concurrency, verification work and actual gate waits.
+The planning sum is **394–772 engineer-hours** across roles. This is a scope estimate based on the work above. It is neither measured velocity nor an album deadline. The printed dependency graph gives 256–502 hours along its longest chain if independent tasks have unrestricted staffing and no queue delays. F01–09 total 118–232 engineer-hours. These are arithmetic checks only. Recalculate from the first stratified sample and the full census. Have the lead report a range for the critical path using measured concurrency, verification work and actual gate waits.
 
 | Review point | Evidence required before advancing | Recovery |
 |---|---|---|
-| F01–03 | Receipt, baseline fixture, private access gaps | Return to the pinned package in a fresh folder |
+| F01–03 | Receipt, baseline fixture, title join, fault captures, private access gaps | Return to the pinned package in a fresh folder |
 | F04–09 | Complete census, independent dispositions and test coverage | Keep current registry and report discrepancies |
 | F10–14 | Compatible metadata and lossless differential replay | Revert the failing extraction, keep old readers |
-| F15–19 | Independent score checks and refusal fixtures | Retain the reference and quarantine divergent reports |
+| F15–19 | Begin F15–17 after F03. Complete independent checks and refusal fixtures after their listed dependencies | Retain the reference and quarantine divergent reports |
 | F20–24 | Serial parity, resource limits, crash drills, reindex proof | Drain workers, restore last good pointer and rebuild index |
 | F25–30 | Client parity, UI tests, host status, clean product receipt | Withhold affected release, preserve verified previous build |
 
-These are evidence checkpoints. Group related changes under the existing product gate and use focused checks for routine work. Keep one integration candidate per gate. Never merge a red candidate by inference from an earlier pin. On failure preserve logs, isolate the first failing check, repair the cause and rerun on the exact replacement commit. A missing DAW host can leave qualification pending while portable tests proceed.
+These are evidence checkpoints. Group related changes under the existing product gate and use focused checks for routine work. Keep one integration candidate per gate. Never merge a red candidate by inference from an earlier pin. On failure preserve logs, isolate the first failing check, repair the cause and rerun on the exact replacement commit. A missing DAW host can leave qualification pending while portable tests proceed. The table describes acceptance checkpoints, not an instruction to serialize all 30 tasks.
 
 ### Existing components and tests to reuse
 
@@ -340,8 +360,26 @@ These are evidence checkpoints. Group related changes under the existing product
 ### Reproduction and reporting
 
 Use the 15:29 handoff's Windows path key and fixture commands. Preserve exact package pins for older histories. A new measurement gets a clean directory and records executable digest, Git SHA, script hashes, machine profile, input hashes, plan digest, reader, weights, lead, worker count and resource limit. In the first benchmark run one and two workers on identical declared inputs at 30, 90 and 300 seconds. Alternate order, record interference and separate cold from warm. The historical 124 result was 10.969 versus 6.453 seconds at 90 seconds. All 48 observations agreed across six runs but produced no new strict qualification. Do not convert one title's speedup into a catalogue forecast.
-
+ Keep the official score contract intact and report unknown evidence explicitly.
 Keep private evidence off GitHub. For each checkpoint report completed IDs, tested SHA, test counts, regressions, changed public contracts, inventory reconciliation, pending host checks, remaining hours, next action and responsible role. Publish a music completion estimate only once there is a measured positive rate of new unique verified titles and a separate QA estimate.
+
+### Joint regression evidence to preserve
+
+These observations were taken from the December 16 handoff and private Music A/B reviews. They are regression expectations for the named snapshots. Record the new result as well as the historical one. Never damage a real checkpoint to reproduce a fault. Use the local path key in the handoff.
+
+| Case | Required distinction and replay check |
+|---|---|
+| 001 identity | Installed source prefix `9c684696`, private choice 4 `6bde9ebe`, both credited MIDI `f2d8f880`. Music B traced the source difference to comments and a blank line. Compare full hashes. Choices 3 and 4 are two distinct strict exports, one already-qualified title and zero new installs. |
+| 001 interruption | The historical 54-choice plan retained after the first 53. Resume used 53 hits and returned all 54, eight eligible, four strict, one measurement loss excluded. The leaders were AnswerH2_02 and AnswerH2_04. Test a controlled interruption without assuming the original OS error. |
+| 002 throughput | 200 distinct exports, 52 score pairs, 157 dual gains, zero strict, one title. Never equate output volume to musical progress. |
+| 006 and 147 | Equal scores with 17 versus zero new contacts, six lasting 231–237 ms. Separately, 147 lost leap recovery despite unchanged headline coverage. Keep the evidence and refuse the noncomparable result. |
+| 058 and 124 | At fixed starts 058 caps at 89.911498 points even at maximum spread. In the later private overlay 124 reached 89.376175 with a current-spread ceiling of 89.437818. At different assumptions the old proof expires. |
+| 124 linked | In the earlier Piano test the two singles each scored 79.768 against 81.024. The combined result scored 81.515. Four IDs, three computed choices, one alias and zero strict. Keep this distinct from the later private overlay, the roles test and Depth timing. |
+| Private 14 | The first 46 comparisons gave no gains. Across 62 exports, nine dual gains, 25 ties and 28 lower results produced four improved title versions and zero new strict IDs. The four gains each match one percentile-span unit, +0.06056935 CHART and +0.05249344 MIDI points. All 14 current-spread ceilings were below 90. This is conditional, not a claim about all permissible revisions. |
+| Fault pack | Inspect copies of `BQueue581/edge-restart/report.json` and `limited/report.json`. Earlier reuse accepted damaged 006 memory and lost the 058 ceiling. 147 manifest drift was correctly refused. A timed-out sibling coexisted with successful 058 and exit zero. Retest on the candidate build. |
+| 146 and calibration | Keep the installed V3 intact. The isolated trial retained its parent on gain disagreement and transient loss. Of 351 attacks from 111 titles, 342 peaks exceeded −60 dBFS and 339 loudness readings were usable. All nine low peaks fall inside the twelve unavailable loudness readings. Seven quiet organ onsets plus floor readings on 121 trombone 73 and 053 strings 98 make nine. Three more organ swells make ten unresolved organ openings in all. No global blacklist. |
+
+Resolve the inventory from the installed table and `installed200.json`, then `latest14.json` and `goldlatest.json`, then `P/CLI experiments/Verified pairs.json` and `Title scores.csv`. Keep BTime35 sibling controls distinct. Use full receipts privately. GitHub updates contain redacted aggregates and reproduction guidance only.
 
 ## Claude Desktop one-shot
 
@@ -354,17 +392,17 @@ Take ownership of Coastrnaut/MidiGenesis on the Windows workstation. Act as prog
 
 2. Compare origin/main with 27fd91429ade53d1bf0c3c4db9500a381a3bb7e1. Verify corrected gate 20261216T203415Z on 61ae372c61be2d9c33e84391fc367a61433c15d2 and check the latest hosted jobs. Record any divergence. Use the final closeout over earlier provisional instructions. Do not recreate retired branches. Use a clean product worktree based on current main for changes.
 
-3. Run the 15:29 offline funk-002 walkthrough with the correct package, a fresh temporary workspace and a test token. Verify reader compatibility, parent and round-trip hashes, the supplied plan, status and expected results. Use the authorized local stdio client if available. Record missing private prerequisites, then continue independent fixture work. Keep historic experiments pinned. Reconcile the private 14-title overlay before assigning catalogue work.
+3. Run the 15:29 offline funk-002 walkthrough with the correct package, a fresh temporary workspace and a test token. Verify reader compatibility, parent and round-trip hashes, the supplied plan, status and expected results. Use the authorized local stdio client if available. Record missing private prerequisites, then continue independent fixture work. Keep historic experiments pinned. Reconcile the private 14-title overlay before assigning catalogue work. At F03 open the rolling F29 title table and preserve disposable F14 fault cases before any F11 extraction. Use installed and private identities separately. In 001 choice 4 only the credited MIDI matches installed.
 
 4. Maintain one ledger writer and one gate owner. Map F01 through F30 to current MG work and dependencies. Use mg_ledger for new capabilities and changed contracts, validate and regenerate the required views. Keep existing pass records. Create focused Spec Kit specifications where required. Assign engineering, independent verification, experiments and DAW roles in separate available sessions or use clearly separated passes if a role is unavailable. Assign nonoverlapping files and a single writer to each private title. No worker independently merges to main or changes the ledger.
 
-5. Begin F04–09 immediately after baseline reproduction. Inspect all 292 registrations independently. Account for the 175 historical profiles, 47-subset, three actions, eleven selectors and 103 other entries without double counting. Supply source and test evidence for every disposition. Do not assume complete coverage or require a rewrite quota. Review disputed entries independently before consolidation.
+5. Begin F04–09 immediately after baseline reproduction. Inspect all 292 registrations independently. Account for the 175 historical profiles, 47-subset, three actions, eleven selectors and 103 other entries without double counting. Supply source and test evidence for every disposition. Do not assume complete coverage or require a rewrite quota. Review disputed entries independently before consolidation. In parallel start F15–17 on the pinned baseline. Recompute metric sets and conditional bounds before interpreting throughput. Sample the audit effort across families and re-estimate at F03 and F09.
 
-6. Implement the remainder in dependency order using the approved decisions, evidence checkpoints and recovery procedures in this plan. Keep the C++20 authority, compatible Python package, CLI and MCP parity, SQLite rebuildability and Qt-free core. Compare only supplied alternatives and explicit edits. Preserve exact source spans, strict thresholds, named lead, known metrics and protected MIDI. Reject uncertainty and keep the reference. Never change scoring to make a title pass.
+6. Implement the remainder in dependency order using the approved decisions, evidence checkpoints and recovery procedures in this plan. Keep the C++20 authority, compatible Python package, CLI and MCP parity, SQLite rebuildability and Qt-free core. Compare only supplied alternatives and explicit edits. Preserve exact source spans, strict thresholds, named lead, known metrics and protected MIDI. Reject uncertainty and keep the reference. Never change scoring to make a title pass. Apply the joint regression table, including the 001 restart, the roles-124 alias, cancellation between linked choices, corrupt memory and status per title. Rebuild the index from verified JSON only.
 
-7. Verify serial behavior before concurrent work. Test 006, 058, 124, 146 and 147 where authorized, plus portable fixtures. Check cold, warm, restart, cancellation, stale-parent, invalid-reader and disk-pressure behavior. Keep installed V3 and private alternatives distinct. Perform only authorized isolated audio qualification. Keep Live project creation on hold. No bulk render, installation, owner-project overwrite, paid service, cloud experiment, external distribution or research-data rewrite.
+7. Verify serial behavior before concurrent work. Test 006, 058, 124, 146 and 147 where authorized, plus portable fixtures. Check cold, warm, restart, cancellation, stale-parent, invalid-reader and disk-pressure behavior. Keep installed V3 and private alternatives distinct. Perform only authorized isolated audio qualification. Keep Live project creation on hold. No bulk render, installation, owner-project overwrite, paid service, cloud experiment, external distribution or research-data rewrite. Start the read-only F28 inventory independently after F03. Use saved evidence for F19. Keep unresolved host qualification separate from portable verification and retain the parent on uncertainty.
 
-8. For each candidate capture the tested SHA, focused results and independent review. Follow current repository gate and merge authority. Repair failures and rerun on the replacement pin. Continue unblocked work when a host or decision is missing. Report the specific blocker, evidence, owner and next check. Do not request routine rankings or auditions.
+8. For each candidate capture the tested SHA, focused results and independent review. Follow current repository gate and merge authority. Repair failures and rerun on the replacement pin. Continue unblocked work when a host or decision is missing. Report the specific blocker, evidence, owner and next check. Do not request routine rankings or auditions. Keep a running count of first-time strict title IDs per engineer-hour and wall hour, plus reversals, shared score causes, sound-qualified titles and actual installations. No delivery projection from a zero rate.
 
 9. Close with a 30-row status matrix, gate and hosted CI links, coverage counts, performance evidence, unresolved limits, private inventory totals and precise resume instructions. Only mark a feature accepted when its stated evidence exists. Post a short redacted steering update at each material gate and final handback. Start with F01 now.
 ```
