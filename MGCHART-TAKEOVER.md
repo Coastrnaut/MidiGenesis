@@ -2,7 +2,7 @@
 
 Approved 2026-12-16 · 30 owner decisions · 30 deliverables · Windows first
 
-Review 4 of 6 · Protect source identity and recovery across workspaces · In review until the final transfer
+Review 5 of 6 · Keep the 200-title outcome visible through release · In review until the final transfer
 
 **Reproduce F01–03 first. Then start F04–09 and F15–17 in parallel.** Audit every registration before consolidation. Keep the official scores fixed. From F03 onward, report how many distinct titles advance and why the others stop. The copy-ready Claude Desktop instruction is at the end.
 
@@ -76,6 +76,16 @@ Work with finite supplied choices and explicitly directed edits of supplied mate
 **Inventory.** Verify 200 unique installed funk IDs against the private baseline, assignments, parent digests and installed200.json. Seven reported V3 titles (001, 002, 031, 060, 061, 073, 146) and 193 V2 titles, including 14 active and 179 others. Reconcile latest14.json and goldlatest.json with later private comparison records. Keep checkpoint 03, prior versions, the separate industrial catalogue and original histories intact. One writer per title. Count private improvements, strict passes, audio qualifications and installations separately. There is no V3.1 tier. Use three-digit IDs for titles and immutable revision IDs for alternatives. Maintain explicit parent links, source SHA-256, credited MIDI SHA-256 and evidence digests. A strict title is new only on its first verified crossing relative to the pinned starting set. Report current qualifying titles and later reversals separately. Keep auditions and alternate timing controls as siblings. Never count a second passing take as a second song.
 
 **Implementation boundaries.** Read main's CLAUDE.md and local roster, respect QUIET and build tokens. Use fresh isolated worktrees and the repository's current branch policy. Keep steer/codex for coordination. Map F01–30 to live ledger entries before creating IDs. MG-3596 and MG-3604 underpin MG-3605. Reference the passed MG-3605 receipt without reopening it. Use mg_ledger for changes, validate and refresh required views. Write a short Spec Kit spec for risky changes or public contracts. Keep generated reports out of tracked docs and respect the 40-file docs limit. Do not resume held X06 retirements. The 40-file target is inherited cleanup work. Record the current count separately. Do not make historic cleanup a prerequisite for this audit or add 30 tracked reports.
+
+### The catalogue objective stays open until 200/200
+
+**First music milestone** — independently verify one new strict ID among the remaining 193 using approved inputs. The December 16 baseline has seven installed strict titles. Reconfirm those receipts and show any verification gap explicitly. The private 14-title overlay adds zero new IDs. Completing a software deliverable never changes the numerator.
+
+1. At every music checkpoint lead with **current independently verified strict IDs / 200**, new first crossings since the last snapshot, reversals and remaining count. The private report must enumerate the exact remaining IDs. The redacted aggregate must reconcile with it. A disputed result cannot enter the numerator. If an older verified version still stands, keep that version and flag the disputed child separately.
+2. Track each open ID's trusted parent, best comparable pair and both deltas, unrounded gap to 0.90, limiting guard or conditional ceiling with its assumptions, next distinct authorized comparison or specific missing input, responsible role and recheck trigger. Equality has a zero arithmetic gap and still fails the strict target. Track installed, private, audio-qualified and disputed status separately. Never add these overlapping counts together.
+3. Predeclare work from both the 14-title study and the other 179 when eligible supplied evidence exists. Rotate the oldest unreviewed ready titles into each new block. Record why a cohort has no ready items. Return reopened cases to the queue with the changed assumption and original receipt. Keep blocked and deferred IDs in the total. The denominator for the whole catalogue is always 200.
+4. After any round with zero new IDs, record a decision before repeating it. Identify a different approved comparison, an invalidated bound, a corrected evaluator, or a missing prerequisite and owner. A recovery replay may restore evidence but cannot count as a new musical result. If no distinct authorized work remains, stop that route and report what would reopen it. Never pad a batch, change thresholds or invent missing material.
+5. Count each current title once using its independently verified revision. Track first-time additions separately from reversals and subsequent recoveries. A route closure closes no title. Software release, symbolic qualification, audio suitability and owner installation have separate completion criteria.
 
 ## Delivery sequence
 
@@ -175,6 +185,21 @@ Verification · 18–36 h · Requires F07, F08
 Build table-driven tests for the audited contracts. Check deterministic replay on existing fixtures, state isolation and serial versus concurrent reads. Record unsupported and untestable cases separately.
 
 **Acceptance** — Publish per-ID test links, coverage denominator, reproducible failures and exceptions. Require an explicit disposition for every gap before shared code changes.
+
+### How to decide whether two catalogue entries are equivalent
+
+At F04 reconcile every historical public ID with the actual native registry and record any additional IDs separately. Preserve a row for disabled, missing or aliased registrations. The sample estimates effort and improves the tests. It never substitutes for the full review.
+
+At F05–09 keep a primary disposition per ID plus independent capability flags. Trace the native implementation, the existing-performance operation if one exists, public schema, mathematical claim and fixtures separately. A generation parameter and an editor parameter with the same label may have different units, bounds or effects. Do not infer one from the other. Record source-only conclusions when execution falls outside the approved scope.
+
+| Finding | Evidence required before action |
+|---|---|
+| Same implementation | Show the call path and effective defaults. Test aliases and aliases with overrides separately. Preserve both public IDs. |
+| Suspected equivalent behavior | Compare changed events, untouched fields, ordering, refusal semantics, units, seeds and boundaries on applicable supplied fixtures. One differing field or error is a counterexample. Common scores or a run of no-ops are insufficient. |
+| Same family, different behavior | Keep the distinction. Publish the smallest reproducing example and identify the responsible parameter or state. |
+| Unsupported or inconclusive | Distinguish missing adapter, unsupported operation, missing fixture and unavailable evidence. Do not consolidate on uncertainty. Flag genuine defects with a reproducer. |
+
+At F11 verify packaging separately from source availability. At `27fd91429`, the optional CMake target lists 13 Python files. Four operator utilities (`register_queue.py`, `calibrate_queue.py`, `calibration_status.py`, `recover_calibration.py`) are outside that copy list. Inventory all 17 without implying every module is a standalone command or installed by default. Verify the supported paths of each, including helper imports and missing optional dependencies. Preserve the portable path without a DAW. Do not bundle private assets, permissions or workstation-specific configuration.
 
 ### Modernize the source and interface contracts
 
@@ -395,6 +420,17 @@ Run an independent clean replay, product gate, ledger validation, generated-view
 
 **Acceptance** — Attach exact pinned receipts, skip reasons and remaining blockers. A second operator can reproduce the fixture and restore the prior private pointer. Report each platform and DAW separately. Report the portable release, unresolved host qualifications and outstanding catalogue work independently. A portable pass cannot close an unverified audio or Live acceptance item.
 
+### Report four separate verdicts at F30
+
+| Verdict | Pass evidence | What remains open |
+|---|---|---|
+| Portable product | Clean replay, rollback, compatibility, required product gate and named platform results. | Withhold any affected release on unresolved integrity failures. An unavailable optional DAW leaves that host unqualified. |
+| Music objective | 200 distinct titles with current independently verified strict proofs. | Report the remaining IDs and actionable blockers until 200/200, regardless of software status. |
+| Sound qualification | Valid, repeated, aligned evidence in the exact host and configuration for each required objective. | An unavailable measurement stays pending. A failed objective retains the parent. Neither authorizes rerendering. |
+| Installation | Separately authorized delivery with readback and recovery evidence. | A private selection never counts as installation. Keep the Live hold and prior owner versions. |
+
+A portable release may proceed under its own applicable gates while host evidence is pending. In that case mark F27 or F28 pending where appropriate, publish the scoped result and keep the incomplete programme items visible. Do not claim all 30 accepted.
+
 ## Implementation and gate map
 
 The planning sum is **394–772 engineer-hours** across roles. This is a scope estimate based on the work above. It is neither measured velocity nor an album deadline. The printed dependency graph gives 256–502 hours along its longest chain if independent tasks have unrestricted staffing and no queue delays. F01–09 total 118–232 engineer-hours. These are arithmetic checks only. Recalculate from the first stratified sample and the full census. Have the lead report a range for the critical path using measured concurrency, verification work and actual gate waits.
@@ -466,5 +502,5 @@ Take ownership of Coastrnaut/MidiGenesis on the Windows workstation. Act as prog
 
 8. For each candidate capture the tested SHA, focused results and independent review. Follow current repository gate and merge authority. Repair failures and rerun on the replacement pin. Continue unblocked work when a host or decision is missing. Report the specific blocker, evidence, owner and next check. Do not request routine rankings or auditions. Compare the full decision graph at the same logical checkpoint, including unreached nodes, edges, predicates, branch outcomes, roles, alias proof reuse, exact skip/refusal reasons, required/optional/pending/failed states, eligibility, ranking, selected source and MIDI hashes and retention. For roles-124 require two scores, tied single=no_gain, refusalCheck skipped, repeat alone ranked and parent retained. Keep an interrupted linked 124 pending until serial-equivalent recovery. Maintain separate scheduling, dated title and discrepancy records. Use all preassigned under-target IDs even when never reached. F03 is retrospective. Count a new title only once on first independent F19 proof with CHART >0.90, both deltas >1e-9 and required checks passed. Quarantine differing decisions under identical evidence. Faster completion, corrected old errors and extra passing takes on an existing title add zero new titles by themselves. Keep a running count of first-time strict title IDs per engineer-hour and wall hour, plus reversals, shared score causes, sound-qualified titles and actual installations. No delivery projection from a zero rate.
 
-9. Close with a 30-row status matrix, gate and hosted CI links, coverage counts, performance evidence, unresolved limits, private inventory totals and precise resume instructions. Only mark a feature accepted when its stated evidence exists. Post a short redacted steering update at each material gate and final handback. Start with F01 now.
+9. Close with a 30-row status matrix, gate and hosted CI links, coverage counts, performance evidence, unresolved limits, private inventory totals and precise resume instructions. Only mark a feature accepted when its stated evidence exists. Post a short redacted steering update at each material gate and final handback. Lead each music update with independently verified strict IDs/200, new first crossings, reversals and remaining count. Track exact open IDs privately with trusted parent, best comparable evidence, gap, blocker, next distinct authorized comparison or missing input, owner and recheck trigger. Include the 179 outside the study. After a zero-addition round decide what changes before repeating it. A closed route never retires a title. The first music milestone is one new independently verified strict ID. Keep the music objective open until 200/200 even if the portable software passes. Start with F01 now.
 ```

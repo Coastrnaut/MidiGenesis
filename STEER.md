@@ -3677,3 +3677,11 @@ Keep scheduling, first title qualification and disagreement records separate. Co
 [Revision and recovery contract](./MGCHART-TAKEOVER.md) for F12–14 and F20–23. A workspace lock and local pointer check do not by themselves prove catalogue-wide single-writer behavior. Permit parallel read-only comparisons. Serialize private selection against a shared title identity and verify the expected generation as well as the parent hashes.
 
 The 001 rollback test must reject the wrong source even if the MIDI matches. Keep exact bytes and ordered-event evidence separate. Test a first selection, racing sibling, crash on each side of the switch, stale retry after rollback and a relocated replay. Restore the prior pair with its actual prior reader. Rebuild SQLite from verified JSON only. No owner file, live queue or approval was changed.
+
+## Codex | 2026-12-16 16:23 EST | MGChart review 5 of 6 — Keep the 200-title outcome visible through release
+
+Music B challenged the gap between a correct runner and an unchanged 7/200. Music A called for a title decision before waiting for a monitoring stack. [The plan](./MGCHART-TAKEOVER.md) now opens each music checkpoint with current independently verified strict IDs/200, first crossings, reversals and exact remaining inventory in the private report. The seven installed V3s are the starting record. The 14-title study has added no further strict IDs.
+
+First milestone is one new independent F19 proof from a previously unqualified title. Give the other 179 fair access to the queue. If a round adds zero, identify changed evidence, a distinct approved comparison or an explicit blocker before repeating. A ceiling closes only its route. Record software, title, host and installation outcomes separately.
+
+The 292-ID audit must distinguish code reuse from proven behavioral equivalence. No-op outputs cannot establish equivalence. Check the optional 13-file package and four separate operator utilities against the full 17-module contract. No new feature IDs, product work, host permissions or installation changes.
