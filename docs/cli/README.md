@@ -240,6 +240,14 @@ require_above, bar, lane, plan and prior use inline values only. The server
 does not accept file paths. Run tests/cli/suggest_test.py with the Release
 binary directory as its argument for an isolated fixture check.
 
+#### Review22b linked comparisons
+
+The 12-scope page size and 512-attack display limit apply to interactive
+catalogue inspection. Linked comparisons inspect the full set of supplied
+lane and section pairs, including locks and stops, in one comparison.
+The 512-change limit per bundle still applies. Keep the same source and
+reference MIDI hashes, credit, lead and protections across alternatives.
+
 #### Review22 timing editors
 
 Thirteen new direct editors can move existing attacks. They leave

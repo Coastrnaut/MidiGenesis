@@ -228,11 +228,14 @@ def classify(registry, lines):
                 events={i:table[i] for i in sorted(used)},midi_exports=0,metric_vectors=0,score_pairs=0)
 
 
-def inspect(source, sha256, dialect, lead, scopes, plan, folder, deadline=None, filters=None):
+def inspect(source, sha256, dialect, lead, scopes, plan, folder, deadline=None, filters=None, *, linked=False):
     require(isinstance(source,str) and 0<len(source.encode())<=262144 and cr.digest(source.encode())==sha256,
             "supply original chart and exact SHA-256")
     require(dialect in ("funk","industrial") and isinstance(lead,str) and lead.isalnum(),"invalid dialect or lead")
-    require(isinstance(scopes,list) and 0<len(scopes)<=12,"select 1..12 lane/section scopes")
+    # The interactive inspector returns one small page. A review derives its
+    # scopes from the bounded edit list and must compare across the entire union.
+    require(isinstance(scopes,list) and scopes and (linked or len(scopes)<=12),
+            "select 1..12 lane/section scopes")
     require(isinstance(plan,dict) and set(plan)<={"locks","stops","all_lanes","lane_ranges"},"use inline protections only")
     ev.plan_scopes(plan,[],lead,1)
     filters = {} if filters is None else filters
@@ -269,7 +272,7 @@ def inspect(source, sha256, dialect, lead, scopes, plan, folder, deadline=None, 
                 require(isinstance(ids,list) and ids and set(ids)<={e["id"] for e in line},"unresolved or stale event ID")
                 line=[n for n in line if n["id"] in ids]
             require(line,"no interior attacks in requested passage")
-            if len(line)>512:
+            if not linked and len(line)>512:
                 raise ValueError("choose a smaller scope (512 interior attacks maximum)")
             lines.append(line)
             scope_info.append(dict(lane=lane,section=section,scope_sha256=part["request"]["scope_sha256"],
@@ -281,7 +284,9 @@ def inspect(source, sha256, dialect, lead, scopes, plan, folder, deadline=None, 
             require(set(filters["ids"])<={s["id"] for s in registry},"unknown strategy ID")
         selected=[s for s in registry if ("ids" not in filters or s["id"] in filters["ids"])
                   and ("effects" not in filters or lens(s)[0] in filters["effects"])]
+        runner.remaining()
         out=classify(selected,lines)
+        runner.remaining()
         out["registered"]=len(registry)
         out["selected"]=len(selected)
         out["passage_ids"]=[dict(lane=n["lane"],section=n["section"],bar=n["bar"],index=n["index"],id=n["id"])

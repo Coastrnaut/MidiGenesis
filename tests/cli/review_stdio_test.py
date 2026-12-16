@@ -90,6 +90,25 @@ def fixture(d):
               reference_base64=base64.b64encode(mid.read_bytes()).decode(),
               midi_sha256=hashlib.sha256(mid.read_bytes()).hexdigest(),
               edits=[{"bundle":[dict(index=1,section=3,velocity=110,start=1,duration=106)]}])
+    # Keep the page limit on interactive reads, not linked comparisons.
+    wide=[dict(lane=lane,section=sec) for sec in (2,3,4,5,8,9) for lane in ("BASS","CLAV")]
+    wide.extend([dict(lane="GTL",section=sec) for sec in (1,3)])
+    assert send("tools/call",name="morph.opportunities",arguments=dict(baseline,scopes=wide))["isError"]
+    changes=[]
+    for location in wide:
+        scope=call("chart.extract",source=baseline["source"],dialect="funk",boundary_policy="preserve",**location)
+        note=scope["request"]["notes"][0]
+        changes.append(dict(location,index=1,velocity=note["velocity"]))
+    choices=[dict(bundle=changes[:7]),dict(bundle=changes[7:])]
+    union=call("morph",**dict(args,seconds=9,edits=choices))["comparison"]
+    assert union["primary_complete"] and all(row["scores"]["midi_sha256"]==args["midi_sha256"] for row in union["results"])
+    last=dict(wide[-1],index=1)
+    blocked=dict(bundle=changes[:-1]+[dict(last,velocity=1 if changes[-1]["velocity"]!=1 else 2)])
+    single=call("chart.review",**dict(args,seconds=9,edits=[dict(bundle=changes),blocked],plan={"locks":[last]}))["comparison"]
+    ok,refused=single["results"]
+    assert single["primary_complete"] and len(ok["evidence"])==14 and ok["scores"]["midi_sha256"]==args["midi_sha256"]
+    assert refused["status"]=="refused" and "protected fields changed" in refused["reason"].lower(),refused.get("reason")
+    print("14 scopes together and across alternatives, final scope lock and exact credit OK",flush=True)
     # Check the full bundle limit across independent original scopes. Only
     # velocities change. A partial attribution run must still retain the scores.
     large=[]

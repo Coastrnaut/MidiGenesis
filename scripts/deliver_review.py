@@ -93,7 +93,7 @@ def execute(args):
     scopes=[dict(lane=lane,section=section,role=roles.get(lane)) for lane,section in sorted(pairs)]
     guards={k:plan[k] for k in ("all_lanes","stops","locks","lane_ranges") if k in plan}
     observations=catalog.inspect(original.decode("utf8"),args.sha256.lower(),args.dialect,args.lead,
-                                scopes,guards,ev.safe(args.bin_dir).resolve(),started+args.seconds)
+                                scopes,guards,ev.safe(args.bin_dir).resolve(),started+args.seconds,linked=True)
     controls={e["id"]:e["fields"] for e in observations["entries"] if e["existing_note_adapter"]}
     for edit in edits:
         op=edit.get("morph",{})
