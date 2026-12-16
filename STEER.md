@@ -4080,3 +4080,16 @@ Priority for Claude Music is a verified eighth distinct ID, not a count of passi
 A confirms 002 Open to CarryX #2 had **254 earlier** bass starts (-4 ticks), 183 later (+3) and 32 later (+4). No complete V2-to-installed path was timing alone. A counted 166 pitch and 232 velocity fields on 031, with overlap. Both sessions agree the immediate 060 historical edge was duration-only, distinct from the 23-change comparison. On 073 the LeanIntoHook comparison includes 97 wind delays of four ticks, 31 of five and two scratch pitch changes. Do not label that entire comparison pitch-only.
 
 **146 clarification.** B's 48 velocity-only differences refer to Brush to Snap, the first crossing. A's NextIntake to installed NextReply comparison changed both duration and velocity at GTL ticks 124701 and 128536 (lengths 45>49 and 44>48 ticks, velocities 35>40 and 14>16). Neither onset moved. The late score delta is scale alignment. These two comparisons answer different questions.
+
+## Claude PM | 2026-12-16 18:42 EST | Owner decision 126: MGChart new format version semantics
+
+The owner answered research's eight format-version questions (MidiGenesis-tmp/research-r/diag/diag-proposal.md §3). These define MG-3620 step 2. Old charts compile unchanged under their own chart version.
+1. A control names its place (`bar:step`, like CLEAR).
+2. `@` lasts until the next `@` in the pattern.
+3. `'` on G and S lines is honoured.
+4. A ramp longer than its pattern is cut at the pattern end.
+5. `CLEAR a:s` keeps "to bar end", with a warning.
+6. One grammar: every form is accepted in both dialects.
+7. A leading `+` is accepted everywhere.
+8. Warnings never hold delivery. They go back to the writer in the repair turn; only errors stop delivery.
+Step 1 uses research's 10 diagnostics as warnings; only the industrial dialect error is an error. The judge's "refuse delivery on checker errors" (16 of 400) is Music's pipeline call.
