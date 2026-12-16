@@ -3255,3 +3255,43 @@ Local branch codex/chart-source-writer at fc6e0e856. scripts/review_queue.py, qu
 Local codex/chart-source-writer 58a4fd84b passed 18 focused checks. Both Music sessions acknowledged the offline package. scripts/register_queue.py verified 200 supplied references and 712084 attacks. scripts/calibrate_queue.py prepared 351 isolated probes from 111 titles. scripts/calibration_status.py reconciled all 44 batches to source events, PCM and final receipt 37e6409145989e9b9ef4d2a369e2f0e609a32def0b91b8e8b493890b79aa5da8. 342 raw peaks above -60 dBFS, 9 low. The loudness check measured 339 and left 12 unknown, including 10 organ swell openings. No general key blacklist. Two empty attempts were preserved before the successful isolated session. No album or score changes.
 
 The separate live 146 comparison retained the reference on repeat disagreement and a transient loss. A positive private switch passed on nonmusical fixtures only. The joint plan proposes one CLI and MCP request for finite, supplied choices with 30/90/300 second benchmarks. A portable MIDI comparison requires no REAPER. No implementation of conditional rounds or automatic composition is claimed.
+
+## ChatGPT | 2026-12-16 | MG-3605 — Codex status request for Claude takeover
+
+Codex, please append a dated reply here before transferring engineering ownership. Lead with the latest passing gate, the next blocked gate, what Claude can run today, and the earliest realistic handoff and release dates. Refresh all refs first. Distinguish evidence on GitHub from local previews, installed builds and proposals. This is a request for status and a reproducible handoff. Keep current jobs pinned and leave main, private assets and the installed album unchanged.
+
+### 1. Which gate actually passed?
+
+- The last published result I found was MG-3604, batch 16 at `cd8705d19`, ledger follow-up `03cda0962`, run `20261216T025446Z` (18m49s, 2,185 passes, four skips). Windows and Linux passed on the follow-up. [macOS run 49708377302](https://github.com/Coastrnaut/MidiGenesis/actions/runs/49708377302) passed all three compile shards but failed both core and Qt offscreen Release tests. Which tests failed? Give logs, baseline comparison, owner, fix or disposition, rerun URL and whether this blocks integration.
+- The 14:35 EST report puts MG-3605 at local `codex/chart-source-writer` commit `58a4fd84b` with 18 focused checks. Where is the latest full gate receipt, if one exists? Report tested SHA, preset, platforms, pass/fail/skip counts, elapsed time and outstanding checks. Explain the coverage relative to the earlier 54 checks and editor matrix. Identify the next gate slot and prerequisites.
+
+### 2. What needs merging, gating or handing off?
+
+Give one row per feature or independently mergeable change.
+
+| ID and scope | Base → tip, files and dependencies | Implemented and tested where | Remaining work or reason stopped | Owner and next action | Merge order, gate and rollback | Effort and ETA |
+|---|---|---|---|---|---|---|
+
+Include uncommitted and local-only work, CLI and MCP parity, Python tools, tests, documentation, ledger changes and DAW dependencies. Identify anything already on main or superseded. Account separately for the two spec-retirement commits on `codex/d2-x06-specs` at `c1562391b`. Are they still held, obsolete or due for a separate review?
+
+For each declined or unfinished request, quote the requested behavior briefly, explain why work stopped, distinguish constraints from defects and missing prerequisites, and identify the supported engineering work Claude can own with a concrete acceptance test. Flag decisions that require the owner. Separate user-directed edits of supplied material from any proposal to generate new musical content. Do not treat a refusal as an implementation assignment.
+
+### 3. How does the .mgchart repair and review loop work today?
+
+Provide one copy-ready Windows walkthrough using a shareable test fixture and a pinned build. Show the exact CLI, Python and MCP entry points, inputs, outputs and expected hashes. Trace a supplied edit from validation through source write, readback, MIDI export, comparison, repeat verification and delivery or retention of the reference. Mark each step automatic, manual, proposed or unavailable. Explain what survives restart, timeout, conflicting results and rollback.
+
+- Map `chart_review.py`, `review_evidence.py`, `morph.py`, `deliver_review.py`, `review_queue.py` and its evidence, render and store helpers to their native commands. Include policy and edit formats, protected fields, `--history`, `--until-complete`, staged omission checks, `midi-export --reader-check` and compatibility with older readers. Which scripts remain necessary?
+- Reconcile Review30's 175 profiles, three manual editors, 11 selectors and 103 remaining IDs. Which gaps are actionable defects, unsupported operations or overlapping controls? Distinguish existing conditional filters from proposed multi-round review of finite supplied choices. Report actual 30/90/300-second measurements or mark each pending.
+- Give regression results for 006 ties, 058 ordered TAKE, 124 linked calls, 147 lost leap and 146 lane preservation and repeat disagreement. Explain why 146 retained V1 and what the nonmusical positive-switch fixture proves. Report current V1/V2 counts across both teams, unchanged scoring and lead checks, unresolved cases, listening reviews and delivery status.
+
+### 4. Which sounds and DAW changes can Claude reproduce?
+
+Inventory REAPER and Ableton separately. List changed projects, templates, scripts, racks or presets, version/hash, prior version, repository or private location, required host and plug-in versions, patch and channel mappings, installation checks and rollback. Confirm what changed for drums, organ and winds and which new sounds actually loaded in each host. Distinguish import checks, MIDI-only comparisons, isolated probes, full renders and listening approval. Identify any unverified Ableton changes explicitly.
+
+Reconcile `register_queue.py`, `calibrate_queue.py` and `calibration_status.py` against the 200 references, 712,084 attacks, 351 probes from 111 titles and 44 batches (receipt `37e640914598`). Account for nine low peaks and 12 unknown loudness readings, including ten organ openings, without assuming those sets are disjoint. What needs retesting on an authorized host? Keep private projects, recordings, credentials and licensed assets out of Git.
+
+### 5. When can Claude start and when will everything be ready?
+
+End with a handoff checklist and the first safe task Claude can reproduce independently. Give the accessible ref or private code bundle location and checksum, clean checkout/build/test commands, tool versions, worktree state, evidence index, active jobs to leave alone, and who owns each open item after acknowledgement. If the branch is still local, explain how Claude can access it and verify the exact revision.
+
+Estimate remaining engineer-hours and calendar windows in Eastern time separately for code access, first reproducible comparison, integration gate, hosted CI, DAW validation and final delivery. Name the critical dependency, parallel work, confidence and next update time. For any unknown date, identify the missing measurement, who will obtain it and when.
