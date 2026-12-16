@@ -221,3 +221,28 @@ for loop items, the questions it serves. No item was closed, deleted or reworded
 
 RP-333..RP-375 stay closed as the owner ruled and are parked, even where they ask a loop question (for example the
 metric-validity items RP-354..RP-366). R5 and R6 answer those questions on the MGChart data without reopening them.
+
+## 12. The system in two layers (owner, research session, 2026-12-16)
+
+Owner: "so the software acts as a translation layer between any llm claude, openai, qwen, and it enable the llm to
+compose music with mgchart, then it also found this loop setup with agent in the loop and cpu intesnse
+experimentation tools to refine the ornginal ideas using metrics to analyze".
+
+The paper's thesis becomes two layers and one loop:
+
+1. **Translation layer.** MGChart is a text language any LLM can write, whether Claude, an OpenAI-compatible model
+   or local Qwen. MidiGenesis checks it, compiles it to MIDI and reads it back as facts the model can use. The model
+   needs no music training and no special API. Questions: R1 (read), R2 (write), R4 (language). The model is a
+   factor in each: the same briefs and charts with Claude, an OpenAI-compatible model and local Qwen.
+2. **Refinement loop.** An agent proposes a small set of explicit edits to its own chart (the target card says what
+   should change and what must not). CPU-heavy, offline tools then compile, score and compare every choice and linked
+   group against the parent, refuse unsafe changes and keep exact evidence. Metrics guide the search; they do not
+   decide what sounds good. Questions: R3 (edit), R5 (measure and feedback), R6 (sound).
+
+What makes the loop work, from the funk case: the agent supplies musical ideas, and the deterministic tools supply
+cheap, exact, repeatable judgement on thousands of variants at no model cost. The limits are the metric's blind spots
+(sections 2 and 8). Hence the hidden guards, the audio checks and the blind pairs.
+
+Limits that stay in force: Claude calls only through owner-approved lanes; an OpenAI-compatible model only as an
+approved HTTPS endpoint with an owner spend cap; Qwen on localhost. No model comparison runs before decision 113's
+F15-F19 condition and an owner cap. Until then, R4-R6 and the loop's CPU side use existing data.
