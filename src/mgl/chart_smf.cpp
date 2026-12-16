@@ -80,8 +80,10 @@ std::vector<std::vector<Sounding>> soundingGroups(const BuiltLane& lane) {
         std::vector<Sounding> group;
         for (std::size_t i = 0; i < ns.size(); ++i) {
             int d = ns[i]->length;
-            if (i + 1 < ns.size()) d = std::min(d, ns[i + 1]->start - ns[i]->start - 4);
-            if (d < 5) continue;
+            if (!ns[i]->literal) {
+                if (i + 1 < ns.size()) d = std::min(d, ns[i + 1]->start - ns[i]->start - 4);
+                if (d < 5) continue;
+            }
             group.push_back({ns[i]->start, d, k, ns[i]->vel, ns[i]->eventId, ns[i]->useId, ns[i]->trace});
         }
         out.push_back(std::move(group));

@@ -226,6 +226,9 @@ private:
 
 void Builder::doSection(std::size_t si, std::set<std::string>& used) {
     const Section& sec = d_.sections[si];
+    std::map<std::string, std::size_t> beforeTake;
+    for (const auto& entry : sec.takes)
+        beforeTake[entry.first] = song_.lanes[static_cast<std::size_t>(lane(entry.first))].notes.size();
     std::vector<int> starts;
     for (std::size_t i = 0; i < sec.metres.size(); ++i) {
         const auto s = section(i == 0 ? sec.name : std::string(), 1, sec.metres[i]);
@@ -430,6 +433,28 @@ void Builder::doSection(std::size_t si, std::set<std::string>& used) {
         ornament(li, x.at, x.length, x.marks);
     }
     std::set<int> barsUsed;
+    // Consume the original random stream first, even for an overridden lane.
+    // The section owns its placements, including attacks nudged across a bar line.
+    int literalCount = 0;
+    for (const auto& [code, take] : sec.takes) {
+        auto& notes = song_.lanes[static_cast<std::size_t>(lane(code))].notes;
+        notes.resize(beforeTake.at(code));
+        const auto placement = "s" + std::to_string(si + 1) + ".take." + code;
+        int index = 0;
+        for (const auto& n : take.notes) {
+            if (n.start + n.duration > song_.now - starts.front())
+                py::raise("ValueError", "TAKE exceeds section at line " + std::to_string(take.line));
+            const int at = starts.front() + n.start;
+            NoteTrace trace;
+            trace.event = "take:" + code + "#" + std::to_string(++index);
+            trace.placement = placement;
+            trace.key = trace.event + "@" + placement + "/r0/p0";
+            notes.push_back({at, n.duration, n.pitch, n.velocity, trace.event, placement, trace, true});
+            barsUsed.insert(static_cast<int>(std::upper_bound(starts.begin(), starts.end(), at) - starts.begin()) - 1);
+            ++literalCount;
+        }
+    }
+    std::erase_if(placed, [&](const Placed& x) { return sec.takes.count(x.lane) != 0; });
     for (const auto& x : placed) {
         int bar = -1;
         for (std::size_t i = 0; i < starts.size(); ++i)
@@ -444,9 +469,10 @@ void Builder::doSection(std::size_t si, std::set<std::string>& used) {
     for (int i = 0; i < sec.bars; ++i)
         if (!barsUsed.count(i)) empty += (empty.empty() ? "" : " ") + std::to_string(i + 1);
     if (!empty.empty()) remark("section \"" + sec.name + "\": no notes start in bar " + empty + " (fine if meant)");
-    SectionRow row{sec.name, sec.bars, static_cast<int>(placed.size()), {}};
+    SectionRow row{sec.name, sec.bars, static_cast<int>(placed.size()) + literalCount, {}};
     for (const auto& l : info_.lanes)
-        if (std::any_of(placed.begin(), placed.end(), [&](const Placed& x) { return x.lane == l.code; })) row.lanes.push_back(l.code);
+        if (sec.takes.count(l.code) || std::any_of(placed.begin(), placed.end(), [&](const Placed& x) { return x.lane == l.code; }))
+            row.lanes.push_back(l.code);
     song_.table.push_back(std::move(row));
 }
 
@@ -510,6 +536,19 @@ BuiltSong Builder::build() {
         for (const auto& x : *l.sections)
             if (std::none_of(d_.sections.begin(), d_.sections.end(), [&](const Section& s) { return s.name == x; }))
                 remark("LAYER names a section \"" + x + "\" that does not exist");
+    }
+    for (const auto& l : song_.lanes) {
+        if (std::none_of(l.notes.begin(), l.notes.end(), [](const BuiltNote& n) { return n.literal; })) continue;
+        std::vector<const BuiltNote*> ordered;
+        for (const auto& n : l.notes) ordered.push_back(&n);
+        std::sort(ordered.begin(), ordered.end(), [](const auto* a, const auto* b) { return a->start < b->start; });
+        std::map<int, int> ends, literalEnds;
+        for (const auto* n : ordered) {
+            if ((n->literal && ends[n->pitch] > n->start) || literalEnds[n->pitch] > n->start)
+                py::raise("ValueError", "TAKE overlaps a same-pitch note in a neighbouring section");
+            ends[n->pitch] = std::max(ends[n->pitch], n->start + n->length);
+            if (n->literal) literalEnds[n->pitch] = n->start + n->length;
+        }
     }
     song_.written = std::any_of(song_.lanes.begin(), song_.lanes.end(), [](const BuiltLane& l) { return !l.notes.empty(); });
     if (song_.written) writeBends();

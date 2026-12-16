@@ -16,6 +16,45 @@ a model.
 
 The MCP servers `midigenesis_mcp` and `midigenesis_ws_mcp` are described in the [MCP page](../mcp/README.md).
 
+## Write or revise MG Chart source
+
+`midigenesis chart-write REQUEST.json [--base OLD.mgchart] [--out NEW.mgchart]`
+returns the same JSON proposal as the read-only MCP tool `chart.write`.
+Without `--out` the CLI writes only to stdout. Choose a fresh output path.
+The tool never applies a change to an open project.
+
+1. Pick `dialect` (`funk` or `industrial`) and a lane code such as `EP` for funk.
+   Supply `notes` in the format of the notes array returned by `generator.run`.
+   Each record needs integer `start`, `duration`, `pitch` and `velocity`. Times
+   are relative to the selected section, in ticks at 480 PPQ. Subtract any
+   external origin from both start and end before sending. The writer checks
+   an optional end. Bar labels are advisory.
+2. For a new chart give `bars` (1–200) and optionally `tempo` (20–400,
+   default 120). The result has one 4/4 section and the full dialect layout.
+   Add other lanes by revising this result.
+3. For a revision omit bars and tempo. Pass the original `source`, the
+   lowercase SHA-256 of its exact UTF-8 bytes as `source_sha256`, and the
+   1-based `section` number. The CLI can read the source from `--base` instead.
+   Use the returned source and digest together for the next revision.
+4. Review `line`, `replaced`, `note_count` and the half-open tick range
+   `[begin_tick, end_tick)`. The proposal replaces **all attacks of that lane
+   in that section**. Keep the complete desired lane in the request. Reject
+   by discarding the proposal. For a bound workspace use the existing
+   `chart.patch` approval path with its revision, block hash, scope and locks.
+
+The CLI can read a previously saved preview in place of JSON notes. Omit
+`notes` and add `--notes-from-midi FILE.mid`. Use `--track NAME` for an exact,
+unique track when several sound. This copies only notes from one section-local
+480 PPQ track. Tempo, program and controls are not imported from the preview.
+
+A `TAKE` line names the lane followed by groups of four integers in the order
+start, duration, pitch and velocity. It overrides the rendered notes after
+swing and humanization. Shared patterns and the existing controls remain.
+Use a reader that supports `TAKE`. Older readers may ignore it. Each lane
+accepts 1–4096 notes inside the section. Overlapping notes of the same pitch,
+stale bases and changes outside the target fail validation. To return to
+the original pattern, remove the override line and check the chart again.
+
 ## Inspect a chart
 
 Run `midigenesis_ws studio chart analyze my.mgchart --dialect funk --weights funk --json`.

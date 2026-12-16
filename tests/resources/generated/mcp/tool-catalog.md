@@ -10,8 +10,8 @@ Counts are reported per kind and never summed.
 
 | Kind | Count | Discovered with |
 |---|---|---|
-| Tool contracts | 89 | `tools/list` |
-| Distinct operations (tool contracts minus variants) | 84 | `tools/list` |
+| Tool contracts | 90 | `tools/list` |
+| Distinct operations (tool contracts minus variants) | 85 | `tools/list` |
 | Generator strategies (each with its own id, version and parameters; run by `generator.run`) | 292 | `engines.search`, `generator.describe` |
 | Mutation operators | 66 | `evolve.operators` |
 | Crossover kinds | 5 | `evolve.operators` |
@@ -53,6 +53,7 @@ Counts are reported per kind and never summed.
 | `chart.format_preview` | Preview the canonical form of MG Chart text | read_only | mgl.read | - | dialect, project_id, text |
 | `chart.from_score` | MG Chart of the current score | read_only | mgl.read | project_id | - |
 | `chart.patch` | Stage a patch of one MG Chart block | candidate_write | candidate.write, score.read | base_revision, block, fields, new_block, old_block_sha256, project_id, scope, source_sha256 | - |
+| `chart.write` | Serialize notes as MG Chart source | read_only | mgl.read | dialect, lane, notes | bars, section, source, source_sha256, tempo |
 | `edit.apply` | Apply a patch as a new candidate | candidate_write | candidate.write, score.read | patch, project_id, session_id | candidate_id |
 | `edit.compare` | Compare two revisions | read_only | score.read | project_id, session_id | from_candidate_id, to_candidate_id |
 | `edit.preview` | Preview a patch | read_only | score.read | patch, project_id, session_id | candidate_id |

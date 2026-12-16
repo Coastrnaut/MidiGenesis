@@ -1,0 +1,102 @@
+#include "mg_test_main.h"
+#include "midigenesis/core/project.h"
+#include "midigenesis/mcp/tool_registry.h"
+#include "midigenesis/mgl/chart.h"
+#include "midigenesis/mgl/chart_writer.h"
+#include "midigenesis/midi/smf.h"
+#include <cstdio>
+
+#define CHECK_WRITE(x) do { if (!(x)) { std::fprintf(stderr, "chart writer failed at %d: %s\n", __LINE__, #x); return 1; } } while (false)
+
+MG_TEST_MAIN_ARGS(chart_writer_check, int argc, char** argv) {
+    using namespace mg;
+    using namespace mg::chart;
+    CHECK_WRITE(argc == 2);
+    const auto tools = mcp::builtinRegistry();
+    const auto* tool = tools.find("chart.write");
+    CHECK_WRITE(tool && tool->sideEffect == mcp::SideEffect::ReadOnly);
+    for (const auto dialect : {Dialect::Funk, Dialect::Industrial}) {
+        const auto path = std::string(argv[1]) + (dialect == Dialect::Funk ? "/funk-002.mgchart" : "/industrial-035.mgchart");
+        const auto source = readText(path);
+        CHECK_WRITE(source);
+        auto fixture = compileChart(source.value(), dialect);
+        CHECK_WRITE(fixture);
+        const auto score = toComposition(fixture->song, fixture->doc);
+        // Copy one existing attack, including its actual timing, without invoking an engine.
+        const auto& drums = score.tracks.front().notes;
+        CHECK_WRITE(!drums.empty());
+        const auto& first = drums.front();
+        Json event = JsonObject{{"start",first.start},{"duration",first.duration},{"pitch",first.pitch},
+                                {"velocity",first.velocity},{"end",first.end()}};
+        Json req = JsonObject{{"dialect",dialectName(dialect)},{"lane","KICK"},{"bars",200},{"notes",JsonArray{event}}};
+        auto created = writeChart(req);
+        if (!created) std::fprintf(stderr, "%s\n", created.error().message.c_str());
+        CHECK_WRITE(created);
+        mcp::ToolContext ctx;
+        const auto reply = tools.call("chart.write", req, ctx);
+        CHECK_WRITE(reply && !reply->isError && reply->structured.dump() == created->dump());
+        const auto text = created.value()["source"].asString();
+        auto built = compileChart(text, dialect);
+        CHECK_WRITE(built);
+        auto file = midi::readSmf(built->smf);
+        CHECK_WRITE(file && file->tracks.size() == score.tracks.size() + 1);
+        const auto roundTrip = toComposition(built->song, built->doc);
+        const auto& saved = roundTrip.tracks.front().notes;
+        CHECK_WRITE(saved.size() == 1 && saved[0].velocity == first.velocity && saved[0].pitch == first.pitch &&
+                    saved[0].start == first.start && saved[0].duration == first.duration);
+        // On an actual legacy chart, deleting the single proposal line recovers every original byte.
+        auto legacy = req;
+        legacy.mutObject().erase("bars");
+        legacy["source"] = source.value();
+        legacy["source_sha256"] = sha256Hex(source.value());
+        JsonArray introNotes;
+        int bar = 0;
+        const auto& sections = fixture->doc.sections;
+        for (std::size_t si = 0; si < sections.size() && introNotes.empty(); ++si) {
+            const auto start = score.timeMap.barToTick(bar);
+            bar += sections[si].bars;
+            const auto finish = score.timeMap.barToTick(bar);
+            for (const auto& n : drums) {
+                if (n.start >= start && n.end() <= finish)
+                    introNotes.emplace_back(JsonObject{{"start",n.start-start},{"duration",n.duration},{"pitch",n.pitch},{"velocity",n.velocity}});
+            }
+            legacy["section"] = static_cast<int>(si + 1);
+        }
+        CHECK_WRITE(!introNotes.empty());
+        legacy["notes"] = std::move(introNotes);
+        const auto edit = writeChart(legacy);
+        if (!edit) std::fprintf(stderr, "%s\n", edit.error().message.c_str());
+        CHECK_WRITE(edit);
+        auto restored = edit.value()["source"].asString();
+        const auto at = restored.find("TAKE KICK ");
+        CHECK_WRITE(at != std::string::npos);
+        restored.erase(at, restored.find('\n', at) + 1 - at);
+        CHECK_WRITE(restored == source.value());
+        // Replacing a lane twice must update the same line and preserve the other section byte-for-byte.
+        const std::string tail = "SECTION \"Again\" bars=200\r\n# retained\r\nEND OF SONG\r\n";
+        std::string base = "SECTION \"First\" bars=200\r\n" + tail;
+        req.mutObject().erase("bars");
+        req["source"] = base;
+        req["section"] = 2;
+        req["source_sha256"] = sha256Hex(base);
+        auto result = writeChart(req);
+        CHECK_WRITE(result && result.value()["line"].asInt() == 3);
+        auto proposed = result.value()["source"].asString();
+        CHECK_WRITE(proposed.starts_with("SECTION \"First\" bars=200\r\nSECTION \"Again\" bars=200\r\n"));
+        CHECK_WRITE(proposed.ends_with("\r\n# retained\r\nEND OF SONG\r\n"));
+        req["source"] = proposed;
+        CHECK_WRITE(!writeChart(req));
+        req["source_sha256"] = sha256Hex(proposed);
+        auto repeated = writeChart(req);
+        CHECK_WRITE(repeated && repeated.value()["source"].asString() == proposed && repeated.value()["replaced"].asInt() == 1);
+        req["section"] = 3;
+        CHECK_WRITE(!writeChart(req));
+        req["section"] = 2;
+        req["notes"] = JsonArray{event, event};
+        CHECK_WRITE(!writeChart(req));
+        event["duration"] = 0;
+        req["notes"] = JsonArray{event};
+        CHECK_WRITE(!writeChart(req));
+    }
+    return 0;
+}
