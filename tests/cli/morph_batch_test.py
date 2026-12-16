@@ -24,6 +24,10 @@ assert limited["scored"] and all(0<x["setting"]["strength"]<=.08 for x in limite
 assert limited["catalogue"]["max_strength"]==.08 and limited["primary_complete"]
 zero=trial("--strategy","prime_degrees","--max-strength","0.000001")
 assert not zero["proposed"] and "strength cap" in zero["catalogue"]["skipped"]["prime_degrees"]
+policy={"scope":"changed","transpose":-1}
+directed=trial("--strategy","prime_degrees","--max-strength","0.08","--policy",json.dumps(policy))
+assert directed["scored"] and all(r["policy_targets"]==r["pitch_changes"]>0
+    for r in directed["decisions"] if r.get("chart") is not None)
 a=trial()
 assert len({r["midi_sha256"] for r in a["decisions"]})==50 and a["complete"]
 assert 1<=a["unique_score_pairs"]<=50 and a["velocity_ceiling"]["maximum_joint_span"]>=a["baseline"]["velocity"]["span"]
@@ -63,7 +67,8 @@ lines=[request(1,"initialize",protocolVersion="2025-11-25"),request(2,"tools/lis
        request(7,"tools/call",name="morph",arguments=dict(args,focus=focus,pins=pins)),
        request(8,"tools/call",name="morph",arguments=dict(args,focus=["ex_accent_shaping"],pins=pins)),
        request(9,"tools/call",name="morph",arguments=dict(args,strategy="prime_degrees",max_strength=.08)),
-       request(10,"tools/call",name="morph",arguments=dict(args,focus=focus,pins=pins,max_strength=.08))]
+       request(10,"tools/call",name="morph",arguments=dict(args,focus=focus,pins=pins,max_strength=.08)),
+       request(11,"tools/call",name="morph",arguments=dict(args,strategy="prime_degrees",max_strength=.08,policy=policy))]
 r=subprocess.run([sys.executable,"-I","-B",server,"--bin-dir",folder],input=("\n".join(lines)+"\n").encode(),capture_output=True,timeout=115)
 out=[json.loads(line)["result"] for line in r.stdout.splitlines()]
 assert out[1]["tools"][0]["name"]=="morph" and out[2]["isError"]
@@ -73,6 +78,7 @@ assert out[5]["structuredContent"]["proposed"]==0
 assert out[6]["structuredContent"]["decisions"]==pinned["decisions"]
 assert out[7]["isError"] and out[9]["isError"]
 assert out[8]["structuredContent"]["decisions"]==limited["decisions"]
+assert out[10]["structuredContent"]["decisions"]==directed["decisions"]
 comparison=out[3]["structuredContent"]
 assert comparison["decisions"]==a["decisions"] and comparison["complete"]
 assert comparison["recommendation"]==a["recommendation"]

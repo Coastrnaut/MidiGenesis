@@ -100,7 +100,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"validate", {{}, {"lenient"}}},
         {"analyze", {{"weights", "brief", "melody-track"}, {"all", "weight-details"}}},
         {"suggest", {{"reference-midi","dialect","weights","lead","require-above","limit","source-sha256","midi-sha256","plan","prior","bar","lane"}, {"json"}}},
-        {"chart-morph", {{"base", "out"}, {"catalog"}}},
+        {"chart-morph", {{"base", "out", "policy", "strategy", "indices", "seed", "approve-sha256", "lane", "section", "dialect", "source-sha256"}, {"catalog"}}},
         {"chart-write", {{"base", "out", "notes-from-midi", "track", "transpose", "transpose-degrees", "pitch-range", "note-indices"}, {}}},
         {"chart-extract", {{"dialect", "lane", "track", "section", "source-sha256", "boundary-policy", "out"}, {}}},
         {"render", {{"out", "ab", "out-b", "loop-bars", "lead-in", "lead-out", "passes", "transpose"}, {"match-loudness"}}},
@@ -1700,7 +1700,7 @@ int cmdChartExtract(const Args& a) {
 
 int cmdChartWrite(const Args& a, bool morph = false) {
     if (morph && a.has("catalog")) {
-        if (!a.positional.empty() || a.has("base") || a.has("out")) return usage();
+        if (!a.positional.empty() || a.opts.size()!=1) return usage();
         auto catalog = chart::morphChart(JsonObject{{"catalog",true}});
         if (!catalog) return fail(5, catalog.error().message);
         std::cout << catalog.value().dump() << '\n';
@@ -1713,7 +1713,33 @@ int cmdChartWrite(const Args& a, bool morph = false) {
     Json::Limits limits;
     limits.strictUtf8 = limits.strictIntegers = true;
     auto request = Json::parse(raw.value(), limits);
+    if (morph && (a.has("lane") || a.has("section") || a.has("dialect") || a.has("source-sha256"))) {
+        const auto sec = Json::parse(a.get("section"), limits);
+        if (!sec || !sec->isInt() || !a.has("lane") || !a.has("dialect") || a.has("base"))
+            return fail(2, "Supply a chart, --section, --lane and --dialect together");
+        Json query = JsonObject{{"source",raw.value()},{"section",sec.value()},{"lane",a.get("lane")},
+                                {"dialect",a.get("dialect")},{"boundary_policy","preserve"}};
+        if (a.has("source-sha256")) query["source_sha256"] = a.get("source-sha256");
+        const auto part = chart::extractChart(query);
+        if (!part) return fail(5, part.error().message);
+        request = Json(part.value()["request"]);
+        request.value()["source"] = raw.value();
+    }
     if (!request || !request.value().isObject()) return fail(4, "chart-write expects a JSON object");
+    if (morph) {
+        for (const auto& field : {"strategy","policy","seed","indices"}) {
+            if (!a.has(field)) continue;
+            auto& op = request.value()["morph"];
+            if (op.isNull()) op = Json::object();
+            if (!op.isObject() || op.contains(field)) return fail(2, "Conflicting Morph option");
+            if (std::string(field) == "strategy") op[field] = a.get(field);
+            else {
+                auto v = Json::parse(std::string(field) == "indices" ? "[" + a.get(field) + "]" : a.get(field), limits);
+                if (!v) return fail(2, std::string("Invalid --")+field);
+                op[field] = v.value();
+            }
+        }
+    }
     if (a.has("base")) {
         if (request.value().contains("source")) return fail(2, "choose --base or inline source");
         auto base = readText(a.get("base"), 262144);
@@ -1756,6 +1782,12 @@ int cmdChartWrite(const Args& a, bool morph = false) {
     }
     const auto result = morph ? chart::morphChart(request.value()) : chart::writeChart(request.value());
     if (!result) return fail(5, "[" + result.error().code + "] " + result.error().message);
+    if (morph && a.has("approve-sha256") && (!a.has("out") || a.get("approve-sha256") != result.value()["source_sha256"].asString()))
+        return fail(5, "Approval must match the preview source_sha256 and name a new output");
+    if (morph && a.has("out") && (a.has("lane") || result->contains("policy") || a.has("approve-sha256"))) {
+        if (!a.has("approve-sha256")) return fail(5, "Preview without --out and approve the returned source_sha256");
+        if (std::filesystem::exists(a.get("out"))) return fail(5, "Choose an unused proposal path");
+    }
     if (a.has("out")) {
         const auto path = a.get("out");
         if (path.empty() || sameFile(input, path) || (a.has("base") && sameFile(a.get("base"), path)) ||

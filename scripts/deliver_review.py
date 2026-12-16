@@ -79,14 +79,14 @@ def execute(args):
             require(set(edit)=={"morph"} and isinstance(edit["morph"],dict),"expected existing-note edit")
             op=edit["morph"]
             if "strategy" in op:
-                require(set(op)-{"grid_tolerance_ticks"}=={"strategy","seed","indices"} and isinstance(op["strategy"],str)
+                require(set(op)-{"grid_tolerance_ticks","policy"}=={"strategy","seed","indices"} and isinstance(op["strategy"],str)
                         and type(op.get("grid_tolerance_ticks",0)) is int and 0<=op.get("grid_tolerance_ticks",0)<=30
                         and type(op["seed"]) is int and 0<=op["seed"]<=2147483647 and
                         isinstance(op["indices"],list) and 0<len(op["indices"])<=4096 and
                         all(type(i) is int and i>0 for i in op["indices"]) and len(set(op["indices"]))==len(op["indices"]),
                         "choose an existing performance control, seed and unique editable indices")
             else:
-                require(set(op)=={"changes"},"only explicit existing-note changes")
+                require(set(op)=={"changes"} or ("policy" in op and set(op)<={"policy","indices"}),"expected supplied edits or a policy")
     for field in ("windows","locks","stops"):
         pairs.update((e["lane"],e["section"]) for e in plan.get(field,[]))
     scopes=[dict(lane=lane,section=section,role=roles.get(lane)) for lane,section in sorted(pairs)]
@@ -130,6 +130,8 @@ def execute(args):
             op=edits[row["index"]-1].get("morph",{})
             if "strategy" in op and "scores" in row:
                 allowed=set(controls[op["strategy"]])
+                if set(op.get("policy",{})).intersection({"transpose","transpose_degrees","clamp_range","invert","map_keys","raise_below","lower_above"}):
+                    allowed.add("pitch")
                 for scope in row["evidence"]:
                     for event in scope["events"]:
                         require(event["index"] in op["indices"] and set(event["changed_fields"])<=allowed,

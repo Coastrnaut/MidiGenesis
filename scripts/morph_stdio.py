@@ -30,6 +30,7 @@ PARAMS = {
     "strategy":{"type":"string","description":"both, all, or registry ID. Only existing performance controls edit. Other IDs inspect."},
     "seconds":{"type":"number","exclusiveMinimum":0,"maximum":30},
     "headroom_only":{"type":"boolean"},
+    "policy":{"type":"object","description":"Fixed pitch and cleanup rules. Scope selection or changed."},
     "max_strength":{"type":"number","exclusiveMinimum":0,"maximum":1},
     "grid_tolerance_ticks":{"type":"integer","minimum":0,"maximum":30},
     "focus":{"type":"array","items":{"type":"string"},"minItems":1,"maxItems":50},

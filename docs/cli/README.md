@@ -240,6 +240,59 @@ require_above, bar, lane, plan and prior use inline values only. The server
 does not accept file paths. Run tests/cli/suggest_test.py with the Release
 binary directory as its argument for an isolated fixture check.
 
+#### Review16 pitch and cleanup controls
+
+Use `chart-morph` on a supplied chart. This PowerShell example previews a
+section with a fixed register limit on notes affected by the chosen editor.
+
+```powershell
+.\midigenesis.exe chart-morph song.mgchart --dialect funk --section 3 --lane BASS --strategy prime_degrees --seed 7 --policy '{"scope":"changed","clamp_range":[28,52]}'
+```
+
+Each rule can run alone. For cleanup only, omit the strategy and seed and
+use the default selection scope. Add `--indices 1,3` for a subset of the
+editable attacks. Indices start at 1. The direct CLI protects notes crossing
+the section. Optionally require the original hash with `--source-sha256`.
+The preview lists the changed events, original indices, matched notes,
+removal reasons, target count and proposed source. Review these first.
+Repeat the command with `--approve-sha256 HASH --out new.mgchart` to save
+to an unused path. Use the returned `source_sha256`. To reject, do nothing.
+
+The policy is a JSON object. Choose at most one pitch rule and any cleanup
+rules. The order is performance editor, pitch rule, filters, exact duplicates.
+All thresholds refer to the resulting notes. Pitched rules exclude drums.
+
+| Rule | Input and effect |
+| --- | --- |
+| `transpose` | Shift by −48 to 48 semitones. |
+| `transpose_degrees` | Shift by −21 to 21 scale steps with a declared key. |
+| `invert` | Mirror pitches around a MIDI key. |
+| `clamp_range` | Move by octaves into an inclusive pair spanning at least 12 keys. |
+| `raise_below`, `lower_above` | Shift one octave on the specified side of a cutoff. |
+| `map_keys` | List of source and destination key pairs, applied once without chaining. |
+| `keep_range`, `drop_keys` | Keep an inclusive pair of bounds or remove listed MIDI keys. |
+| `min_duration`, `max_duration` | Drop gates outside inclusive tick limits. |
+| `min_velocity`, `max_velocity` | Drop velocities outside inclusive limits. |
+| `silence` | List of local tick intervals. Remove only notes fully inside a window. Sustained notes across edges remain, so this cannot guarantee audible silence. |
+| `deduplicate` | Set true to collapse identical start, duration, pitch and velocity. Prefer unselected originals. |
+
+Keep at least one editable note. Illegal pitches, overlaps, broken routing
+and changes outside the section stop the proposal. The policy never creates
+an attack. The catalogue lists policies separately from editor metadata.
+
+For native MCP use `chart.morph` with `morph.policy`. For the review server
+use `morph` with `policy`, or put a policy in each supplied `edits[].morph`.
+For batch CLI use `morph.py --policy` with the same JSON. A fixed rule runs
+after each performance blend. Strength controls the performance only.
+The default `selection` scope can dominate small edits. Use `changed` to
+target only events the performance actually changed after rounding.
+Inspect `policy_targets`, `pitch_changes` and `omitted_count` on scored
+decisions. Compare editor alone, policy alone and combined against the same
+original. A score gain cannot establish which operation helped by itself.
+Batch mode skips locked events. Motion limits require one-to-one identity
+and reject removals. Fixed-velocity headroom estimates do not apply to
+pitch or count changes.
+
 #### Review14 release controls
 
 The catalogue now includes 122 existing-note controls. Seven more use

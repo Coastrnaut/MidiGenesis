@@ -116,12 +116,14 @@ def choose_profiles(controls,strategy,focus,pins):
 
 def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both", seconds=30,
           indices=None, lead_section=None, credit=None, plan=None, patch_check=None, history=None,
-          bin_dir=None, replay=None, resume=None, headroom_only=False, focus=None, pins=None, grid_tolerance_ticks=0, max_strength=1.0):
+          bin_dir=None, replay=None, resume=None, headroom_only=False, focus=None, pins=None, grid_tolerance_ticks=0, max_strength=1.0, policy=None):
     start = time.monotonic()
     cr.require(type(seconds) in (int,float) and 0 < seconds <= 30, "seconds must be in (0,30]")
     cr.require(type(max_strength) in (int,float) and 0<max_strength<=1,"max_strength must be in (0,1]")
     cr.require(type(grid_tolerance_ticks) is int and 0<=grid_tolerance_ticks<=30,"use 0..30 whole ticks")
     cr.require(isinstance(strategy,str) and strategy,"select a strategy ID")
+    if policy is not None:
+        cr.require(isinstance(policy,dict) and policy and not headroom_only,"expected a nonempty edit policy for a performance comparison")
     guards=json.loads(cr.bounded_file(ev.safe(plan),262144),object_pairs_hook=cr.unique) if plan else {}
     ev.plan_scopes(guards,[],lane,section)
     src = ev.safe(source).resolve()
@@ -133,7 +135,10 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
         runner = cr.Review(folder,start+seconds,work,dialect,weights,credit)
         base = work/"input.mgchart"
         base.write_bytes(raw)
-        catalogue = runner.call(runner.cli,"chart-morph","--catalog")["catalog"]
+        registry_data = runner.call(runner.cli,"chart-morph","--catalog")
+        catalogue = registry_data["catalog"]
+        if policy is not None:
+            cr.require(set(policy)-{"scope"} and set(policy)<=(set(registry_data["policy_editors"])|{"scope"}),"unknown or empty edit policy")
         enabled = {s["id"] for s in catalogue if s["enabled"] and s["accepts_shape_notes"]}
         part = runner.extract(base,lane,section)
         notes = part["request"]["notes"]
@@ -179,6 +184,9 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
                             distinct=0,complete=False,recommendation=None,decision="observation only: no verified performance adapter")
         profiles={}
         audit["alignment"]={}
+        policy_indices={}
+        if policy is not None:
+            audit["policy"]=policy
         starts={m["start"]:1920//m["denominator"] for m in part["context"]["metres"]}
         bars=sorted(starts)
         def on_grid(note):
@@ -192,6 +200,10 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
             fields=controls[name]
             allowed=sorted(j for j in selected if not locks[j].intersection(fields)
                            and not ("release" in locks[j] and ("duration" in fields or "start" in fields)))
+            if policy is not None:
+                # Protect the entire original event if any of its fields is locked.
+                allowed=[j for j in allowed if not locks[j]]
+                policy_indices[name]=allowed
             if not allowed:
                 audit["skipped"][name]="field locked"
                 continue
@@ -254,6 +266,12 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
                     reason="no exact half-beat grid matches"
                 audit["skipped"][name]=reason
         edits,knobs,trace=settings(notes,profiles,start+seconds,pins,max_strength)
+        if policy is not None:
+            for edit,knob in zip(edits,knobs):
+                op=edit["morph"]
+                op["policy"]=policy
+                if policy.get("scope")!="changed" and len(policy_indices[knob["strategy"]])!=len(notes):
+                    op["indices"]=policy_indices[knob["strategy"]]
         for control in trace:
             if control["status"]=="skipped":
                 control["reason"]=audit["skipped"].get(control["strategy"],"unavailable")
@@ -295,7 +313,8 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
         complete = distinct==COUNT
         if top:
             top["setting"]=knobs[top["index"]-1]
-            pitches=[entry["before"]["pitch"] for scope in top["sections"] for entry in scope["events"]]
+            pitches=[entry["before"]["pitch"] for scope in top["sections"]
+                     for entry in scope["events"]+scope.get("omissions",[])]
             top["target"]=dict(lane=lane,track=part["track"],section=section,changed_events=len(pitches),
                                written_range=[min(pitches),max(pitches)] if pitches else None)
         if not complete:
@@ -305,6 +324,12 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
                           reason=r.get("reason"),chart=r.get("scores",{}).get("chart"),
                           midi=r.get("scores",{}).get("midi"),midi_sha256=r.get("scores",{}).get("midi_sha256"),
                           source_sha256=r.get("source_sha256"),delta=r.get("delta")) for r in rows]
+        if policy is not None:
+            for decision,row in zip(decisions,rows):
+                evidence=row.get("evidence",[])
+                decision["policy_targets"]=sum(c.get("policy_targets",0) for c in evidence)
+                decision["omitted_count"]=sum(len(c.get("omissions",[])) for c in evidence)
+                decision["pitch_changes"]=sum("pitch" in e["changed_fields"] for c in evidence for e in c["events"])
         completion=("complete" if complete else "timeout" if report["timed_out"] else
                     "finite_settings" if len(edits)<COUNT else "insufficient_distinct_exports")
         return dict(catalogue=audit,pinned=trace,completion_reason=completion,requested=COUNT,proposed=len(edits),scored=report["counts"]["evaluated"],
@@ -330,6 +355,8 @@ def main():
         parser.add_argument("--"+name,required=True)
     parser.add_argument("--section",type=int,required=True)
     parser.add_argument("--strategy",help="both (dynamics), all (performance), or a registry ID. Other IDs return observations.",default="both")
+    parser.add_argument("--policy",type=lambda text:json.loads(text,object_pairs_hook=cr.unique),
+                        help="fixed section pitch and cleanup rules, applied after each performance setting")
     parser.add_argument("--max-strength",type=float,default=1.0)
     parser.add_argument("--grid-tolerance-ticks",type=int,default=0)
     parser.add_argument("--focus",type=lambda v:v.split(","),help="comma-separated performance editor IDs")
@@ -349,7 +376,7 @@ def main():
         args=parser.parse_args()
         if args.edits:
             import deliver_review as delivery
-            cr.require(args.reference_midi and args.midi_sha256 and args.strategy=="both" and args.indices is None and not args.headroom_only and args.focus is None and args.pins is None and not args.grid_tolerance_ticks and args.max_strength==1 and
+            cr.require(args.reference_midi and args.midi_sha256 and args.policy is None and args.strategy=="both" and args.indices is None and not args.headroom_only and args.focus is None and args.pins is None and not args.grid_tolerance_ticks and args.max_strength==1 and
                        all(getattr(args,k) is None for k in ("history","resume","replay","credit")),
                        "supply credited reference MIDI and hash without profile or history options")
             supplied=delivery.load(args.edits)

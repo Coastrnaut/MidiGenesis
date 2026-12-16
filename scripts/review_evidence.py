@@ -258,7 +258,7 @@ def check_fields(notes, after, indices, fields):
             "protected fields changed: " + ",".join(fields))
 
 
-def verify(part, after, plan, step, mapping=None):
+def verify(part, after, plan, step, mapping=None, removed=()):
     lane, sect = part["request"]["lane"], part["request"]["section"]
     before = part["request"]["notes"]
     allowed = {"start", "duration", "pitch", "velocity", "release"}
@@ -276,8 +276,10 @@ def verify(part, after, plan, step, mapping=None):
             if "velocity_limits" in plan and "velocity" in change and change["velocity"]!=before[change["index"]-1]["velocity"]:
                 require(lo<=change["velocity"]<=hi,"edited velocity outside plan limits")
             expected[change["index"]-1].update(change)
-        require(Counter(map(tuple4,expected)) == Counter(map(tuple4,after)), "event mapping changed on readback")
+        require(Counter(tuple4(n) for i,n in enumerate(expected,1) if i not in removed) == Counter(map(tuple4,after)), "event mapping changed on readback")
         for change in manual:
+            if change["index"] in removed:
+                continue
             require(all(expected[change["index"]-1][k] == v for k,v in change.items() if k!="index"),
                     "manual override lost")
     else:
@@ -288,6 +290,7 @@ def verify(part, after, plan, step, mapping=None):
             expected = [identities[stable(n)] for n in before]
             explicit = True
     if global_fields:
+        require(not removed, "global field locks forbid removals")
         if explicit:
             for i,n in enumerate(expected):
                 check_fields(before,[n],[i+1],global_fields)
@@ -298,6 +301,7 @@ def verify(part, after, plan, step, mapping=None):
         if (lane, sect) != (lock["lane"], lock["section"]):
             continue
         i = resolve(part, lock)
+        require(i not in removed,"cannot remove locked event")
         fields = lock.get("fields", sorted(allowed))
         require(fields and set(fields) <= allowed, "unknown protected field")
         if explicit:
@@ -341,7 +345,10 @@ def describe(notes):
 
 def detail(part, after, proposal, plan, step):
     before = part["request"]["notes"]
-    expected = verify(part, after, plan, step, proposal.get("event_changes"))
+    omissions=[dict(row,id=event_id(part,row["index"]),original=location(part,row["before"]))
+               for row in proposal.get("omissions",[])]
+    removed={r["index"] for r in omissions}
+    expected = verify(part, after, plan, step, proposal.get("event_changes"),removed)
     events = []
     if expected:
         for i, (a, b) in enumerate(zip(before, expected), 1):
@@ -356,7 +363,7 @@ def detail(part, after, proposal, plan, step):
             events.append(dict(index=None, after=n, location=location(part,n)))
     differences = _bar_detail(part,after)
     return dict(track=part["track"], begin=part["begin_tick"], end=part["end_tick"],
-                scope_sha256=part["request"]["scope_sha256"], events=events, bars=differences,
+                scope_sha256=part["request"]["scope_sha256"], events=events, omissions=omissions, policy_targets=proposal.get("policy_target_count",0), bars=differences,
                 before=describe(before), after=describe(after))
 
 
@@ -471,7 +478,7 @@ def explain(row, baseline, changes, goal):
                               for k in ("p5","p95","span") if k in summary["velocity"] and k in baseline["velocity"]}
     row["cliffs"] = [dict(side=k,metric=name,delta=v) for k in ("chart","midi")
                      for name,v in row["metric_delta"][k].items() if abs(v)>=.05]
-    row["single_event"] = sum(len(c["events"]) for c in changes)==1
+    row["single_event"] = sum(len(c["events"])+len(c.get("omissions",[])) for c in changes)==1
     row["performance_signature"] = fingerprint([(c["lane"], c["section"], c["after"]) for c in changes])
 
 
@@ -543,6 +550,7 @@ def motion_check(changes, tracks, rules):
                 violations=0,first=None)
     for scope in changes:
         limits={**rules.get("*",{}),**rules.get(scope["lane"],{})}
+        require(not limits or not scope.get("omissions"),"motion limits cannot verify removed events")
         for event in scope["events"]:
             before=event.get("before")
             if before is None:
@@ -724,6 +732,8 @@ def _shape(row):
     # Sparse, source-indexed deltas distinguish performances with equal summary statistics.
     vector = {}
     for c in row["evidence"]:
+        if c.get("omissions"):
+            return None
         for event in c["events"]:
             if not event.get("id"):
                 return None

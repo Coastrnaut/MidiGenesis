@@ -239,6 +239,145 @@ std::string routingMismatch(const midi::SmfFile& a, const midi::SmfFile& b, cons
     }
     return {};
 }
+
+// Explicit section edits. The policy never creates an attack. Keep indices in
+// extraction order even if the pipeline sorts simultaneous notes by pitch.
+struct PolicyResult {
+    std::map<int,std::string> removed;
+};
+
+Json policyEditors() {
+    return JsonObject{
+        {"transpose","semitones -48..48"}, {"transpose_degrees","diatonic steps -21..21, declared key"},
+        {"invert","MIDI axis"}, {"clamp_range","[low,high], at least 12 keys"},
+        {"map_keys","[[old key,new key], ...], simultaneous replacement"},
+        {"raise_below","raise one octave below this MIDI key"},
+        {"lower_above","lower one octave above this MIDI key"},
+        {"deduplicate","true, exact matches only"}, {"keep_range","inclusive [low,high]"},
+        {"min_duration","minimum ticks"}, {"max_duration","maximum ticks"},
+        {"min_velocity","minimum attack velocity"}, {"max_velocity","maximum attack velocity"},
+        {"silence","[[start,end], ...], local ticks, contained notes only"},
+        {"drop_keys","array of MIDI keys"}};
+}
+
+Result<PolicyResult> applyPolicy(const Json& policy, const Json& context, int length,
+                                 const std::set<int>& selected, JsonArray& notes) {
+    using ResultType = Result<PolicyResult>;
+    auto invalid=[](const std::string& why) {return ResultType::fail("chart.morph.policy",why);};
+    const auto known=policyEditors();
+    if (!policy.isObject() || policy.size()==0) return invalid("Choose one or more named editors");
+    for (const auto& [key,value]:policy.asObject())
+        if (key!="scope" && !known.contains(key)) return invalid("Unknown editor: "+key);
+    if (policy.contains("scope") && (policy.size()==1 ||
+        (policy["scope"].asString()!="changed" && policy["scope"].asString()!="selection")))
+        return invalid("Use scope selection or changed with at least one rule");
+    const auto pair=[](const Json& a,int hi) {
+        return a.isArray() && a.size()==2 && bounded(a.asArray()[0],0,hi) && bounded(a.asArray()[1],0,hi);
+    };
+    for (auto key:{"clamp_range","keep_range"}) if (policy.contains(key)) {
+        const auto& a=policy[key];
+        if (!pair(a,127) || a.asArray()[1].asInt()-a.asArray()[0].asInt() <
+            (std::string(key)=="clamp_range" ? 11 : 0)) return invalid("Invalid "+std::string(key));
+    }
+    for (auto key:{"min_duration","max_duration","min_velocity","max_velocity"})
+        if (policy.contains(key) && !bounded(policy[key],1,std::string(key).ends_with("velocity")?127:length))
+            return invalid("Invalid "+std::string(key));
+    const auto lo=policy["min_velocity"].asInt(1), hi=policy["max_velocity"].asInt(127);
+    const auto shortest=policy["min_duration"].asInt(1), longest=policy["max_duration"].asInt(length);
+    if (lo>hi || shortest>longest) return invalid("Reversed limits");
+    for (auto key:{"map_keys","drop_keys","silence"}) if (policy.contains(key) &&
+        (!policy[key].isArray() || !policy[key].size() || policy[key].size()>128))
+        return invalid("Expected 1..128 entries in "+std::string(key));
+    std::map<int,int> mapping;
+    for (const auto& p:policy["map_keys"].asArray()) {
+        if (!pair(p,127) || !mapping.emplace(static_cast<int>(p.asArray()[0].asInt()),
+                                             static_cast<int>(p.asArray()[1].asInt())).second)
+            return invalid("Use one destination per supplied MIDI key");
+    }
+    std::set<int> drop;
+    for (const auto& key:policy["drop_keys"].asArray())
+        if (!bounded(key,0,127) || !drop.insert(static_cast<int>(key.asInt())).second)
+            return invalid("Expected distinct MIDI keys");
+    for (const auto& w:policy["silence"].asArray())
+        if (!pair(w,length) || w.asArray()[0].asInt()>=w.asArray()[1].asInt())
+            return invalid("Expected nonempty local tick windows");
+    if (policy.contains("deduplicate") && !policy["deduplicate"].asBool()) return invalid("Use deduplicate=true");
+    std::string mode;
+    for (auto key:{"transpose","transpose_degrees","invert","clamp_range","map_keys","raise_below","lower_above"}) {
+        if (!policy.contains(key)) continue;
+        if (!mode.empty()) return invalid("Use one pitch editor per proposal");
+        mode=key;
+    }
+    if (!mode.empty() && context["channel"].asInt()==9) return invalid("Keep drum pitches fixed");
+    gen::Context ctx;
+    gen::PipelineTransform op;
+    op.name=mode;
+    if (mode=="transpose") {
+        if (!bounded(policy[mode],-48,48)) return invalid("Use -48..48 semitones");
+        op.args["semitones"]=policy[mode].asDouble();
+    } else if (mode=="transpose_degrees") {
+        if (!context["key_declared"].asBool() || !bounded(policy[mode],-21,21))
+            return invalid("Scale steps require a declared key and -21..21 steps");
+        ctx.key.tonic=static_cast<int>(context["tonic_pc"].asInt());
+        ctx.key.scale=context["scale"].asString();
+        op.args["steps"]=policy[mode].asDouble();
+    } else if (mode=="clamp_range") {
+        op.args["low"]=policy[mode].asArray()[0].asDouble();
+        op.args["high"]=policy[mode].asArray()[1].asDouble();
+    } else if (mode=="invert" || mode=="raise_below" || mode=="lower_above") {
+        if (!bounded(policy[mode],0,127)) return invalid("Use a MIDI key in 0..127");
+        if (mode=="invert") op.args["axis"]=policy[mode].asDouble();
+    }
+    PolicyResult result;
+    RandomStream rng(0);
+    std::set<Row> seen;
+    const auto included=[&](int i){return selected.contains(i);};
+    const auto row=[](const Json& n)->Row {
+        return {static_cast<int>(n["start"].asInt()),static_cast<int>(n["duration"].asInt()),
+                static_cast<int>(n["pitch"].asInt()),static_cast<int>(n["velocity"].asInt())};
+    };
+    // Prefer an untouched event over an editable duplicate.
+    for (int i=1;i<=static_cast<int>(notes.size());++i)
+        if (!included(i)) seen.insert(row(notes[i-1]));
+    for (int i=1;i<=static_cast<int>(notes.size());++i) {
+        if (!included(i)) continue;
+        auto& n=notes[i-1];
+        if (!bounded(n["start"],0,length-1) || !bounded(n["duration"],1,length) ||
+            n["start"].asInt()+n["duration"].asInt()>length || !bounded(n["pitch"],0,127) ||
+            !bounded(n["velocity"],1,127)) return invalid("Invalid event before policy");
+        const auto [start,duration,key,velocity]=row(n);
+        if (!mode.empty() && !mapping.contains(key)) {
+            int pitch=key;
+            if (mode=="raise_below" || mode=="lower_above") {
+                if (mode=="raise_below" && key<policy[mode].asInt()) pitch+=12;
+                if (mode=="lower_above" && key>policy[mode].asInt()) pitch-=12;
+            } else if (mode!="map_keys") {
+                const auto moved=gen::applyPipelineTransform({Note{0,0,1,key,velocity}},gen::LayerType::Pitched,op,ctx,0,1,rng);
+                if (!moved) return moved.error();
+                if (moved->size()!=1) return invalid("Unexpected pitch mapping");
+                pitch=moved->front().pitch;
+            }
+            if (pitch<0 || pitch>127) return invalid("Register shift outside MIDI range");
+            mapping.emplace(key,pitch);
+        }
+        const int pitch=mode.empty()?key:mapping.at(key);
+        n["pitch"]=pitch;
+        std::string reason;
+        if (duration<shortest) reason="min_duration";
+        else if (duration>longest) reason="max_duration";
+        else if (velocity<lo) reason="min_velocity";
+        else if (velocity>hi) reason="max_velocity";
+        else if (drop.contains(pitch)) reason="drop_keys";
+        else if (policy.contains("keep_range") && (pitch<policy["keep_range"].asArray()[0].asInt() ||
+                 pitch>policy["keep_range"].asArray()[1].asInt())) reason="keep_range";
+        for (const auto& w:policy["silence"].asArray())
+            if (start>=w.asArray()[0].asInt() && start+duration<=w.asArray()[1].asInt()) reason="silence";
+        if (reason.empty() && policy.contains("deduplicate") && !seen.insert(row(n)).second) reason="deduplicate";
+        if (!reason.empty()) result.removed.emplace(i,reason);
+    }
+    if (result.removed.size()==notes.size()) return invalid("Keep at least one editable event in the section");
+    return result;
+}
 }  // namespace
 
 Result<Json> extractChart(const Json& input) {
@@ -320,13 +459,14 @@ Result<Json> morphChart(const Json& request) {
                                          {"edit_fields",editor ? editor->fields : ""},{"edit_effect",editor ? editor->effect : ""},
                                          {"edit_constraint",editor ? editor->constraint : ""}});
         }
-        return Json(JsonObject{{"catalog",std::move(rows)}});
+        return Json(JsonObject{{"catalog",std::move(rows)},{"policy_editors",policyEditors()}});
     }
     const auto& morph = request["morph"];
-    if (!morph.isObject() || (!morph.contains("strategy") && !morph.contains("changes")))
+    if (!morph.isObject() || (!morph.contains("strategy") && !morph.contains("changes") && !morph.contains("policy")))
         return R::fail("chart.morph.request", "Specify an existing-part strategy or explicit note changes");
     for (const auto& entry : morph.asObject())
-        if (entry.first != "strategy" && entry.first != "seed" && entry.first != "indices" && entry.first != "changes" && entry.first != "grid_tolerance_ticks")
+        if (entry.first != "strategy" && entry.first != "seed" && entry.first != "indices" && entry.first != "changes" &&
+            entry.first != "policy" && entry.first != "grid_tolerance_ticks")
             return R::fail("chart.morph.request", "Unknown morph field");
     Json query = JsonObject{{"source",request["source"]},{"dialect",request["dialect"]},{"lane",request["lane"]},
                             {"section",request["section"]},{"source_sha256",request["source_sha256"]}};
@@ -341,19 +481,19 @@ Result<Json> morphChart(const Json& request) {
     proposal["source"] = request["source"];
     auto& notes = proposal["notes"].mutArray();
     const int size = static_cast<int>(notes.size());
+    std::set<int> selected;
+    if (morph.contains("indices")) {
+        if (!morph["indices"].isArray() || !morph["indices"].size())
+            return R::fail("chart.morph.indices", "Expected one or more note positions");
+        for (const auto& i : morph["indices"].asArray())
+            if (!bounded(i, 1, size) || !selected.insert(static_cast<int>(i.asInt())).second)
+                return R::fail("chart.morph.indices", "Use unique 1-based editable note positions");
+    }
     if (morph.contains("strategy")) {
         const auto id = morph["strategy"].asString();
         if (!gen::performanceEditor(id) || !gen::GeneratorRegistry::builtin().enabled(id) ||
             !bounded(morph["seed"], 0, 2147483647))
             return R::fail("chart.morph.strategy", "Use an enabled existing-part performance strategy and a nonnegative seed");
-        std::set<int> selected;
-        if (morph.contains("indices")) {
-            if (!morph["indices"].isArray() || !morph["indices"].size())
-                return R::fail("chart.morph.indices", "Expected one or more note positions");
-            for (const auto& i : morph["indices"].asArray())
-                if (!bounded(i, 1, size) || !selected.insert(static_cast<int>(i.asInt())).second)
-                    return R::fail("chart.morph.indices", "Use unique 1-based editable note positions");
-        }
         const auto built = compileChart(request["source"].asString(), *dialectFromName(request["dialect"].asString()));
         if (!built) return built.error();
         const auto score = toComposition(built->song, built->doc);
@@ -399,7 +539,7 @@ Result<Json> morphChart(const Json& request) {
             notes[i]["duration"] = n.duration;
             notes[i]["velocity"] = n.velocity;
         }
-    } else if (morph.contains("seed") || morph.contains("indices") || morph.contains("grid_tolerance_ticks")) {
+    } else if (morph.contains("seed") || (morph.contains("indices") && !morph.contains("policy")) || morph.contains("grid_tolerance_ticks")) {
         return R::fail("chart.morph.strategy", "Seed and indices require a strategy");
     }
     if (morph.contains("changes")) {
@@ -411,6 +551,8 @@ Result<Json> morphChart(const Json& request) {
             if (!change.isObject() || change.size() < 2 || !bounded(change["index"], 1, size) ||
                 !seen.insert(static_cast<int>(change["index"].asInt())).second)
                 return R::fail("chart.morph.change", "Use one change per 1-based note index");
+            if (morph.contains("policy") && !selected.empty() && !selected.contains(static_cast<int>(change["index"].asInt())))
+                return R::fail("chart.morph.selection","Override outside policy selection");
             auto& n = notes.at(static_cast<std::size_t>(change["index"].asInt() - 1));
             for (const auto& [name, value] : change.asObject()) {
                 if (name == "index") continue;
@@ -421,16 +563,41 @@ Result<Json> morphChart(const Json& request) {
             }
         }
     }
-    auto result = writeChart(proposal);
-    if (!result) return result.error();
+    PolicyResult policy;
+    std::set<int> targets;
+    if (morph.contains("policy")) {
+        const bool changedOnly=morph["policy"]["scope"].asString()=="changed";
+        if (changedOnly && !morph.contains("strategy") && !morph.contains("changes"))
+            return R::fail("chart.morph.scope","Changed scope needs an editor or changes");
+        for (int i=1;i<=size;++i) {
+            if (!selected.empty() && !selected.contains(i)) continue;
+            if (!changedOnly || request["notes"].asArray().at(i-1).dump()!=notes[i-1].dump()) targets.insert(i);
+        }
+        const int length=static_cast<int>(extracted.value()["end_tick"].asInt()-extracted.value()["begin_tick"].asInt());
+        auto applied=applyPolicy(morph["policy"],extracted.value()["context"],length,targets,notes);
+        if (!applied) return applied.error();
+        policy=std::move(applied).take();
+    }
     // Keep the input index even if a changed attack sorts ahead of its neighbours.
     JsonArray changed;
     const auto& prior = request["notes"].asArray();
     for (std::size_t i = 0; i < notes.size(); ++i) {
-        if (prior[i].dump() == notes[i].dump()) continue;
+        if (policy.removed.contains(static_cast<int>(i+1)) || prior[i].dump() == notes[i].dump()) continue;
         Json row = notes[i];
         row["index"] = static_cast<int>(i + 1);
         changed.push_back(std::move(row));
+    }
+    Json omissions=Json::array();
+    for (const auto& [idx,reason]:policy.removed)
+        omissions.push(JsonObject{{"index",idx},{"reason",reason},{"before",prior.at(idx-1)},{"matched",notes.at(idx-1)}});
+    for (auto it=policy.removed.rbegin();it!=policy.removed.rend();++it)
+        notes.erase(notes.begin()+(it->first-1));
+    auto result=writeChart(proposal);
+    if (!result) return result.error();
+    if (morph.contains("policy")) {
+        result.value()["omissions"]=omissions;
+        result.value()["policy"]=morph["policy"];
+        result.value()["policy_target_count"]=static_cast<int>(targets.size());
     }
     result.value()["event_changes"] = std::move(changed);
     return result;

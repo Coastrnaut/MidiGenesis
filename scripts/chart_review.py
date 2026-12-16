@@ -140,7 +140,13 @@ class Review:
                 "specify morph or one pitch operation with optional note_indices")
         request = self.work / "request.json"
         request.write_text(json.dumps({**part["request"], **edit}, allow_nan=False), encoding="utf-8")
-        proposal = self.call(self.cli, "chart-morph" if morph else "chart-write", request, "--base", base, "--out", out)
+        policy = edit.get("morph",{}).get("policy")
+        if policy is not None:
+            proposal = self.call(self.cli, "chart-morph", request, "--base", base)
+            require(proposal["policy"]==policy, "policy readback mismatch")
+            out.write_bytes(proposal["source"].encode("utf-8"))
+        else:
+            proposal = self.call(self.cli, "chart-morph" if morph else "chart-write", request, "--base", base, "--out", out)
         data = out.read_bytes()
         require(proposal["base_sha256"] == part["request"]["source_sha256"]
                 and proposal["source_sha256"] == digest(data), "proposal hash mismatch")
@@ -150,7 +156,25 @@ class Review:
         require(after["request"]["locked_notes"] == before["locked_notes"], "crossing note changed")
         def performance(notes):
             return sorted((n["start"], n["duration"], n["velocity"]) for n in notes)
-        if morph:
+        if policy is not None:
+            # Check indexed readback against all four fields. Structural edits can reorder chords.
+            expected = [dict(n) for n in before["notes"]]
+            allowed = set(edit["morph"].get("indices",range(1,len(expected)+1)))
+            changed=set()
+            for event in proposal["event_changes"]:
+                idx=event["index"]
+                require(idx in allowed and idx not in changed,"unexpected changed event index")
+                changed.add(idx)
+                expected[idx-1].update(event)
+            removed=set()
+            for event in proposal["omissions"]:
+                idx=event["index"]
+                require(idx in allowed and idx not in changed|removed and event["before"]==expected[idx-1]
+                        and event["reason"] in policy,"unexpected removal")
+                removed.add(idx)
+            require(Counter(ev.tuple4(n) for i,n in enumerate(expected,1) if i not in removed)==
+                    Counter(map(ev.tuple4,after["request"]["notes"])),"policy readback mismatch")
+        elif morph:
             expected = [n["pitch"] for n in before["notes"]]
             for change in edit["morph"].get("changes", []):
                 if "pitch" in change:
@@ -233,7 +257,7 @@ def directed_step(runner, base, scope, step):
     op=step.get("morph",{})
     if "changes" not in op:
         return step
-    require(set(op)=={"changes"} and isinstance(op["changes"],list) and op["changes"],
+    require(set(op)<={"changes","policy","indices"} and isinstance(op["changes"],list) and op["changes"],
             "explicit changes must be separate from performance profiles")
     resolved=[]
     used=set()
@@ -284,7 +308,7 @@ def directed_step(runner, base, scope, step):
                 require(type(item[field]) is int and lo<=item[field]<=hi,
                         f"{request['lane']} section {request['section']} index {idx}: invalid {field}")
         resolved.append(item)
-    return {"morph":{"changes":resolved}}
+    return {"morph":{**op,"changes":resolved}}
 
 
 def evaluate(runner, base, part, edit, lead, track, baseline, reference, profile):
@@ -360,7 +384,7 @@ def evaluate(runner, base, part, edit, lead, track, baseline, reference, profile
         row["status"]="plan warning limit"
     if row["motion"]["violations"] and row["status"]=="eligible":
         row["status"]="motion limit exceeded"
-    row.update(source_sha256=digest(data), changes=sum(len(c["added"]) for c in changes),
+    row.update(source_sha256=digest(data), changes=sum(max(len(c["added"]),len(c["removed"])) for c in changes),
                sections=[c["section"] for c in changes])
     runner.remaining()
     return row, data, changes

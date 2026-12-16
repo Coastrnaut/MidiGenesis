@@ -92,6 +92,17 @@ def fixture(d):
               edits=[{"bundle":[dict(index=1,section=3,velocity=110,start=1,duration=106)]}])
     got=call("chart.review",**args)
     assert got["summary"]["selected"]==1 and "path" not in got["summary"]
+    part=call("chart.extract",source=baseline["source"],dialect="funk",section=3,lane="BASS",boundary_policy="preserve")
+    first=part["request"]["notes"][0]
+    policy=dict(silence=[[first["start"],first["start"]+first["duration"]]])
+    cases=dict(args,edits=[dict(morph=dict(indices=[1],policy=policy)),
+                           dict(morph=dict(strategy="ex_articulation_contrast",indices=[1],seed=7,policy={"transpose":-1}))])
+    rows=call("morph",**cases)["comparison"]["results"]
+    assert all("scores" in r for r in rows),[(r["status"],r.get("reason")) for r in rows]
+    assert rows[0]["evidence"][0]["omissions"][0]["index"]==1
+    assert rows[1]["evidence"][0]["events"][0]["after"]["pitch"]==first["pitch"]-1
+    blocked=call("morph",**cases,plan={"locks":[dict(section=3,lane="BASS",index=1)]})
+    assert all("scores" not in row for row in blocked["comparison"]["results"])
     head=call("morph",**baseline,lane="BASS",section=3,lead_section=1,weights="funk",headroom_only=True,
               plan={"all_lanes":["velocity"]})
     assert head["proposed"]==0 and head["velocity_ceiling"]["eligible_attacks"]==0

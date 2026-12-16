@@ -26,6 +26,75 @@ def call(name,**params):
 def part(lane):
     return cli("chart-extract",src,"--section","3","--dialect","funk","--lane",lane,"--boundary-policy","preserve")
 
+def policy_checks(tmp):
+    scope=part("BASS")
+    orig=scope["request"]["notes"]
+    first=orig[0]
+    key=first["pitch"]
+    base=["chart-morph",src,"--dialect","funk","--section","3","--lane","BASS"]
+    def proposal(rule,indices=(1,),profile=None):
+        op=dict(policy=rule)
+        args=base+["--policy",json.dumps(rule)]
+        if indices:
+            args.extend(["--indices",",".join(map(str,indices))])
+            op["indices"]=list(indices)
+        if profile:
+            args.extend(["--strategy",profile,"--seed","7"])
+            op.update(strategy=profile,seed=7)
+        out=cli(*args)
+        assert out==call("chart.morph",**scope["request"],source=raw.decode(),morph=op)
+        assert out["midi_tracks"]==28
+        return out
+    def refuse(*args):
+        r=subprocess.run([folder/"midigenesis.exe",*args],capture_output=True)
+        assert r.returncode and not r.stdout, args[-1]
+    for policy,want in [({"transpose":-12},21),({"transpose_degrees":1},35),({"invert":key+1},key+2),
+                        ({"clamp_range":[60,71]},69),({"map_keys":[[key,key+1]]},key+1),
+                        ({"raise_below":key+1},key+12),({"lower_above":key-1},key-12)]:
+        out=proposal(policy)
+        assert len(out["event_changes"])==1 and out["event_changes"][0]==dict(first,index=1,pitch=want)
+    rules=[{"drop_keys":[key]},{"keep_range":[key+1,127]},{"min_velocity":first["velocity"]+1},
+           {"max_velocity":first["velocity"]-1},{"min_duration":first["duration"]+1},
+           {"max_duration":first["duration"]-1},{"silence":[[first["start"],first["start"]+first["duration"]]]}]
+    for rule in rules:
+        out=proposal(rule)
+        assert out["note_count"]==len(orig)-1 and out["omissions"][0]["index"]==1
+        assert out["omissions"][0]["reason"]==next(iter(rule))
+    assert not proposal({"min_velocity":first["velocity"],"min_duration":first["duration"]})["omissions"]
+    # Duplicate one fixture event in memory and protect the unselected original.
+    duplicate=dict(policy=dict(deduplicate=True),changes=[dict(first,index=2)],indices=[2])
+    merged=call("chart.morph",**scope["request"],source=raw.decode(),morph=duplicate)
+    assert merged["omissions"][0]["index"]==2 and merged["note_count"]==len(orig)-1
+    for rule in ({"min_velocity":128},{"transpose":-48},{"drop_keys":[]},{"invert":60,"transpose":1},
+                 {"silence":[[5,1]]},{"map_keys":[[key,1],[key,2]]},{"scope":"changed"},{"bogus":1}):
+        refuse(*base,"--policy",json.dumps(rule))
+    refuse(*base,"--policy",'{"keep_range":[127,127]}')
+    refuse(*base,"--policy",'{"transpose":1}',"--source-sha256","0"*64)
+    shifts={"transpose":-12}
+    dest=Path(tmp)/"proposal.mgchart"
+    args=base+["--policy",json.dumps(shifts),"--indices","1"]
+    preview=cli(*args)
+    refuse(*args,"--out",dest)
+    refuse(*args,"--out",dest,"--approve-sha256","0"*64)
+    assert not dest.exists()
+    assert cli(*args,"--out",dest,"--approve-sha256",preview["source_sha256"])==preview
+    refuse(*args,"--out",dest,"--approve-sha256",preview["source_sha256"])
+    assert dest.read_bytes()==preview["source"].encode()
+    # Compare identical source and shift, varying only the editor and its scope.
+    rule_only=proposal({"transpose":-1},None)
+    counts=[]
+    for profile in ("prime_degrees","pell_rhythm","thue_morse_rhythm"):
+        solo=cli(*base,"--strategy",profile,"--seed","7")
+        both=proposal({"transpose":-1,"scope":"changed"},None,profile)
+        uniform=proposal({"transpose":-1},None,profile)
+        changed={n["index"] for n in solo["event_changes"]}
+        assert both["policy_target_count"]==len(changed)
+        assert {n["index"] for n in both["event_changes"]}==changed
+        assert all(n["pitch"]==orig[n["index"]-1]["pitch"]-1 for n in both["event_changes"])
+        assert len(uniform["event_changes"])==len(rule_only["event_changes"])==len(orig)
+        counts.append((profile,len(changed)))
+    print("15 policies checked. Uniform targets",len(orig),"editor targets",counts,flush=True)
+
 def prove(editor, lane, path):
     section=part(lane)
     notes=section["request"]["notes"]
@@ -57,6 +126,7 @@ assert len(tested)>=62
 counts={}
 signatures={}
 with tempfile.TemporaryDirectory() as tmp:
+    policy_checks(tmp)
     for entry in tested:
         n=entry["id"]
         samples=[prove(entry,lane,Path(tmp)/"edit.json") for lane in ("BASS","CLAV")]
