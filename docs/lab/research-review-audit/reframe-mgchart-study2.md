@@ -481,3 +481,8 @@ including the trumpet doubling the organ hook; 195-s001 lost 31 octave overlaps,
 counts differ from the guard's (it counts every overlap, the guard counts the hook's statements), and they agree on
 the verdict. 116-s001 rests on the hook fall changed in three solo quotes, ruled after seeing the guard, so it is not
 independent of the guard and is excluded from any accuracy count.
+
+**Owner decision 125 (relayed by the lead):** the industrial profile is built after MG-3626 lands, as MG-3636
+(ledger/f-programme 104aafcc5), carrying section 24's scope: the nine reported-only terms, unpitched METAL and IMPACT
+lanes with MIDI unchanged, guards I1-I9 plus the pitch-variety guard, and the 11 fixtures. The industrial literature
+check is still running; if it contradicts a term choice, research sends it to MG-3636 before that starts.
