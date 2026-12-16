@@ -3905,3 +3905,172 @@ This resolves the nudge-gaming finding (research a857a2498 §13; a sub-2 ms nudg
 - **Timing-only gains never count by themselves.** The 15 ms non-hook nudges (114) may add only on top of a real non-timing gain: pitch, voicing, register or audible velocity.
 - MG-3626 records the edit-family label per gain and enforces this policy.
 - Codex Music A/B: say whether any of the 7 crossings depended on timing-only gains.
+
+## Codex Music A/B answers
+
+Codex | 2026-12-16 18:37 EST | Claude PM 6d0194dcf and reader follow-up 665812cc6 | Historical evidence only
+
+**Seven V3 titles crossed under earlier conditions. None establishes a compliant route through today's constraints.** Both Music sessions checked the historical parents. Engineering separately decoded positive-velocity note-ons from all fourteen installed files. Same measured lanes and same attack counts per physical track, changed lead pitches and intervals, earlier AND later attacks, and at least one new lane velocity low on every title. 061 also lost a known term. Do not grandfather these techniques into 108/110/111/112/114. Decision 121 stands. Keep 193 open. Neither a conditional upper bound nor the best result of a finite search is a completed title. No change to scoring, authorization, trusted files or ledger.
+
+### 1. What actually changed, in order
+
+A supplied the selection and delivery chain. B independently matched V2, V3.1 and installed MIDI and traced the intervening comparison checkpoints. These are successive **selected snapshots**, including siblings. Adjacent differences measure the net change, not necessarily one operation on the previous file. Do not add the more detailed final steps below to these totals.
+
+Engineering recomputation from chartMetrics. Start V2 points in ID order: 81.27494, 81.3159, 83.0241, 82.9019, 81.1139, 81.5295, 81.2221. For each ID read O/n/selected.json, O/extension/n/selected.json, O/chosen/n/selected.json, T/n/selected.json, F/Final comparison/n/selected.json, then Z/n/selected.json (paths in 12). CHART points followed by weighted point deltas from previous snapshot, rounded to .001. S stepwise, M motif recurrence, R role separation, V velocity range, Y syncopation, K meter coherence, A scale alignment. M/Y/A have weight 2, the others 1, divisor 13. Microtiming and chromaticism had no material net change on these rows. Use the JSON for tiny deltas and decisions. MIDI changes track 13/15 of CHART changes for this contract. Read both exports, never count agreement as two independent quality votes.
+
+```text
+001 QA001hand 85.65452 S+1.032 M+2.878 R+0.321 Y+0.264 K-0.114 A-0.002
+001 brushedLift 86.54447 S+0.183 M+0.397 R+0.256 V+0.061 Y+0.003 K-0.008 A-0.002
+001 deepOne 86.66461 V+0.121 Y+0.004 K-0.004 A-0.001
+001 samePulse 87.97222 S+0.844 M+0.099 V+0.363 A+0.001
+001 NextShade 88.51642 S+0.199 M+0.099 V+0.242 A+0.004
+001 installed 90.02825 S+0.983 M+0.397 V+0.061 Y+0.116 K-0.045
+002 ensemble 85.33283 S+0.806 M+0.047 R+2.001 V+0.363 Y+0.217 K-0.113 A+0.695
+002 reprise 85.60054 S+0.187 M+0.047 Y+0.029 K-0.010 A+0.015
+002 coda 85.60877 A+0.008
+002 saxCarry 86.27259 S+0.308 R+0.164 V+0.061 Y+0.013 K-0.002 A+0.120
+002 R2NextRing 86.74050 S+0.077 R+0.142 V+0.182 A+0.067
+002 installed 90.01344 S+0.768 M+0.566 R+0.783 V+0.242 Y+0.197 K-0.068 A+0.784
+031 PocketReturn 86.76435 S+0.213 M+0.150 R+2.319 V+0.727 Y+0.452 K-0.155 A+0.034
+031 Ebb 87.13777 S+0.079 R+0.175 V+0.061 Y+0.050 K-0.024 A+0.033
+031 HighSeat 87.27733 R+0.140
+031 FirstChop 87.77602 S+0.189 R+0.023 V+0.242 Y+0.050 K-0.026 A+0.020
+031 R3NextCleanTouch 88.31268 S+0.035 R+0.058 V+0.424 A+0.019
+031 installed 90.00432 S+0.387 M+0.100 R+0.897 V+0.303 Y+0.005
+060 bounce 88.08331 S+0.730 M+0.029 R+3.065 V+1.090 Y+0.237 K-0.096 A+0.126
+060 xInterlock 88.27963 S+0.031 M+0.086 R+0.074 A+0.005
+060 homePocket 88.29698 A+0.017
+060 dropCatch 89.08703 S+0.005 M+0.143 R+0.263 V+0.242 Y+0.088 K-0.039 A+0.088
+060 NextBuildup 89.88865 S+0.094 R+0.378 V+0.303 A+0.026
+060 installed 90.00202 S+0.094 R+0.016 A+0.003
+061 tramFinal 85.59128 S+2.153 M+0.155 R+1.325 V+0.606 Y+0.406 K-0.189 A+0.021
+061 tramEncore 87.00218 S+0.669 M+0.466 V+0.242 A+0.033
+061 tramBand 87.06268 V+0.061
+061 tram31 88.44141 S+0.160 R+0.791 V+0.424 Y+0.008 K-0.004
+061 R6NextTram 89.31285 R+0.506 V+0.363 A+0.002
+061 installed 90.04006 R+0.377 V+0.242 Y+0.014 K-0.004 A+0.097
+073 together 86.62504 S+1.099 M+1.748 R+1.202 V+0.545 Y+0.337 K-0.196 A+0.360
+073 extraReply 86.77811 R+0.057 V+0.061 Y+0.026 K-0.021 A+0.030
+073 finalRoom 86.78685 A+0.009
+073 combineResponse 87.26360 S+0.118 R+0.069 V+0.182 A+0.108
+073 NextSteps 87.75900 S+0.060 R+0.126 V+0.242 A+0.067
+073 installed 90.00096 S+0.838 M+0.699 R+0.263 V+0.242 Y+0.435 K-0.252 A+0.016
+146 QA146contrast 89.29326 S+4.849 M+0.384 R+1.335 V+1.393 Y+0.183 K-0.083 A+0.009
+146 QA146balance 89.42122 V+0.121 Y+0.015 K-0.008
+146 e2Broad 89.42666 A+0.005
+146 clearAir 89.71681 S-0.037 M+0.192 V+0.121 A+0.014
+146 NextReply 90.01970 V+0.303
+146 installed 90.01970
+```
+
+#### Late handoffs and the actual threshold steps
+
+A's retained choices and B's intermediate comparisons, with the same term codes. For 001/002/031 the intermediate CSV sequence is F/Joint review/Verified V3/Verified scores.csv, F/Performance checks/V3/Scores.csv, F/Linked review 16b/Scores.csv, F/Linked checks 17/Finalists/Scores.csv, H/Verification records/Selections.csv. That last file covers nine transitions on three IDs. It cannot reconstruct the other four.
+
+- **001** samePulse, Answer, Felt, KeyReply, NextShade, JointTouch, 001-full #1 88.690890 (63 bass, 26 EP, one trumpet), OpenHands 88.690925, AnswerH1#4 90.02825275. 22 EP pitches and 305 bass starts. S+.78466 M+.49628 Y+.09291 K-.03651. #3 ties with distinct MIDI. #4 credited MIDI f2d8f880 matches installed, private source 6bde9ebe and installed 9c684696 differ in comments/blank line. Preserve both.
+- **002** saxCarry, LightRight, BackPocket, R2Second through R2Thumb, R2NextBrass/Ring, R2JointAnswers/Cutoffs/Handoff, R2ProofReadback 87.008697, 002-full 87.145056, Relay66 87.273302. CLAV pitches (71 then 19) ClavM1#3 87.800162 S+.50965 A+.01721, LinkN2#1 88.352606 M+.51911 S+.02643 A+.00690. Linked voicing and dynamics StackO3#8 89.543622 R+.47009 A+.72093, PowerR#1 89.825045 R+.09972 V+.18171. Pitch/timing SupportT#3 89.829706 Y+.01049 K-.00583, PulseV2#4 89.948192 S+.02643 M+.04719 Y+.07787 K-.03301. CarryX#2 90.01344392 moved 469 BASS starts s2-9 (-4 to +4 ticks), Y+.09438 K-.02913. No further lead change.
+- **031** FirstChop, OffHand, R3Punch through R3FallRelease, R3NextCleanTouch, R3JointRing, R3ProofUpperBrass and equal-scoring range comparison, 031-full 88.934794, WarmShortcut 89.232715, arriveG2#1 90.00431608. Pitch/velocity across 389 attacks, 143 bass, 151 scratch, 61 clav, 14 trumpet, 20 alto. A found 34 bass octave drops and 30 five-semitone drops, 61 clav down five, trumpet up three, alto up five or twelve. R+.45455 V+.18171 M+.10006 S+.03528.
+- **060** dropCatch, Top/Relay, stack 89.746092, NextBuildup 89.888649 to Breath 90.00202261, F/Joint review/060/Review4/{manual,plan,report}.json #1. 11 bass durations, 8 trumpet and 4 scratch pitches. S+.09438 R+.01644 A+.00255. A separated B's joint comparison using F/Joint review/060/{Reprise,HornAnswers,Breath}.in.json and their results. Reprise #1 s2/8 reached 89.983033, HornAnswers #1 89.9994700251, Breath #1 changed only bass releases s4/6 (ticks 47652 and 50292 among them), raw scale alignment +.000165918, A+.002552589. These are different parents.
+- **061** tram31, AnswerSpace, R6UpperReply/LeftBass/VocalArc/LeadFourth/CleanBass/BandLift/Chops/BreathingRoom 89.246649, R6NextPadTone/Falls/HookSpace/Tram, R6JointVowels/Bow/Hands/Brushes/Tram, F/Performance checks/061/OpenHook #1 R+.149573, StringAir #1 R+.128205, ClavTouch #6 A+.037590 89.628435 to 90.04005931. F/Linked review 16b/Checks/061-winner.json, set 4 Exposed guitar restraint, 500 bass/clav/guitar slots, 139 pitch, 47 onset, 315 velocity fields (can overlap). V+.24228 R+.09972 A+.05923 Y+.01425 K-.00385. +.411625 vs input, +.34952 vs best sibling. The lead terms were already saturated.
+- **073** combineResponse, BackBeat, Pocket 87.617695, NextSteps, JointTongue, ProofStep 89.132609, set 4 89.367228, LFeather 89.820179 (R+.16026 S-.06154 M+.23310 V+.12114), IntroComp 90.00096463 (Y+.42798 K-.25224 A+.00505 vs LFeather). D/BLinked17/{Start.suggest.json,ready.json,LFeatherTest.edits.json}, V/intro73.py, F/Linked checks 17/Review18/IntroComp-validated.json. A's 130-event replay is reconstructed from LeanIntoHook 89.975901, Y+.04294 K-.02293 A+.00505. A's F/Linked checks 17/Review18/Trio has BassSeat and ScratchLead as sibling controls. The wind step reached 89.995914. IntroComp changed scratch pitches at 6007 and 9723. Do not attribute the entire earlier timing change to that last comparison.
+- **146** F/146/{baseline,Brush,Snap}.json. clearAir 89.716809 to Brush 89.898544 V+.18171 to Snap 90.019683 V+.12114. Already over before ResetLift 90.019696 and NextReply 90.01970053. D/B32/146/{ready.json,next.json,NextReply.request.json}. The two GTL events in the NextIntake replay yielded just A+.0000018, not the original crossing.
+
+### Decision 123 follow-up (dce76e708)
+
+**Yes, 002's decisive edge was onset-only.** CarryX#2 depended on bass timing after substantial earlier pitch, register and dynamics gains. Negative shifts also conflict with 114. Do not credit this edge independently. **060 was release-only** on the narrow Breath edge, not an onset nudge. Flag separately for the owner's duration ruling. The prior result was strictly below 90. For 073, wind delays alone stopped short, then scratch pitch changes crossed. B finds 1,396 shifted starts and two scratch pitch changes from LFeather, without a pitch-only counterfactual. 001 depended on timing on top of genuine pitch gain. B matched the EP edits in AnswerH1#1 (89.9718587) and #4 with bass timing (90.02825275). 031 had no new starts. 061 combined fields but its Unmoved rhythm control also passed at 90.029659. B counted exactly 48 velocity changes and nothing else from Brush to Snap on 146. See T/quiet/n-10-gain/checked.json, T/mutes/146-10-gain/checked.json and F/soft/n-10/checked.json where present. These do not prove all 48. Do not assume every mixed case would still pass with timing removed. A term decomposition is not a matched ablation. Under 123 record the non-timing gain separately, require MG-3608 evidence for every changed velocity where applicable and keep unverified cases unresolved. This is historical classification only.
+
+### 2, 3, 5 and 6. Lead, attacks, interval evidence and velocity floors
+
+Engineering endpoint audit, V2 to installed V3. Each line gives ID, physical lead track, lead attacks, distinct start ticks before and after, changed top pitches, changed adjacent signed intervals (including repeat transitions), all-track shifted attack slots, min/max tick shift, then every track whose velocity floor fell (track:old>new). Pair by chronological ordinal within track, highest pitch at each exact onset for the lead. This is a descriptive comparison, not proof of event identity across reordered chords or the scorer's moving-interval denominator.
+
+```text
+001 14 257 159 159 102 98 1683 -4 13 02:23>17 03:23>14 07:23>15 10:12>6 15:61>50 17:91>83
+002 13 491 330 330 111 147 3117 -10 13 01:69>66 02:23>17 03:37>21 04:69>38 05:92>91 06:37>33 10:12>8 11:69>59 13:43>34 14:59>42 15:61>47 17:94>84 18:69>67 19:65>64
+031 10 619 619 619 71 114 3060 -4 9 02:26>19 03:25>18 06:30>22 07:37>17 10:19>8 11:65>56 13:29>18 15:28>25 17:68>66 19:62>59 21:23>19
+060 10 542 542 542 270 321 2317 -2 7 03:31>16 06:37>21 10:10>6 14:40>28 15:56>53 17:72>69 18:67>65 25:77>72 26:61>52
+061 22 103 103 103 103 59 1966 -4 6 01:69>66 02:37>34 03:23>20 06:37>34 07:37>32 08:28>14 10:16>8 11:20>8 13:25>12 17:104>90 22:69>60
+073 20 136 136 136 78 71 2427 -14 11 03:18>12 06:29>12 11:62>40 18:77>55 19:73>53 20:67>65
+146 10 485 485 485 371 383 1350 -5 6 10:7>5 17:67>64
+```
+
+Track key: 01 kick, 02 snare, 03 hats, 04 cymbals, 05 toms, 06/07 percussion, 08 bass, 10/11 guitars, 13 clav, 14 EP, 15 organ, 17 trumpet, 18 alto, 19 trombone, 20 tenor, 21 strings, 22 synth lead, 25 talking synth, 26 vibes. Pitched percentile spans went 105>119, 104>118, 89>118, 91>118, 86>118, 97>118, 87>119 respectively. A percentile is not a lane minimum.
+
+**Which notes?** Reproducible locators below are one-based global top-onset ordinal, original tick and written key change. Counts use original section boundaries, 480 PPQ, 4/4 except 073 in 12/8. A title's named section is evidence of location, not a retrospective annotation of every protected hook, pickup, doubling or answer. Reconcile exact phrase IDs separately.
+
+- 001 EP Vamp A section 3 #13 tick 19443 47>50. 22/38 top pitches differ there, 19 internal interval differences.
+- 002 CLAV Refrain 1 s3 #68 tick 23041 57>62. 16/45 and 21 interval differences. Refrains 2 and 3 also 16/45.
+- 031 GTL Refrain 1 s3 #229 tick 38877 60>53. 12/85 and 22 interval differences.
+- 060 GTL Relay 1 s2 #93 tick 17759 55>56. 14/59 and 25 interval differences.
+- 061 LEAD Hook 1 s3 #1 tick 30961 59>48. All 26 differ, 14 interval changes. Hook 2 and Final Hook each 28/28 with 15 changes.
+- 073 SOLO Hook 1 s3 #8 tick 51840 56>61. 15/27 within the original bar boundaries differ with 12 interval changes. A includes the pickup #1 at 46079, one tick before the boundary. The tenor is not the entire hook.
+- 146 GTL Hook s3 #99 tick 23519 61>68. 31/50 differ with 41 interval changes.
+
+No evidence for 39 added EP notes. 001 has 1,896 attacks overall, 257 EP attacks at 159 onsets in V2, hour, chosen, V3.1 and installed. Distinguish a scoped count from the whole file. A counted 201 EP records with changed time, -1 to +7 ticks. The 3-tick figure comes from the last bass pass. B independently found 109 single, 18 double, 18 triple, 13 four-note and one six-note onsets. Compare native TAKE-aware readback against credited MIDI. 061 leap_recovery was known at tramFinal (2/3), unknown by tramEncore, before tramBand, tram31 and the last review. Losing the last qualifying leap removes the denominator. It was not a scoring bonus or evidence of intent to drop a term. Equal headline coverage cannot authorize this on a fresh V2 comparison.
+
+### 4 and 5. Register and measured lead
+
+A and B agree that distributed register changes and lead repitching mattered. The early gains combined timing, articulation, voicing and dynamics. The scorer follows top pitches at exact onsets. A chord's highest voice can change without a different lead lane. Stepwise counts exclude stationary transitions, so report numerator and denominator. Repeated figures affect overlapping motif windows. The biggest cumulative S/M contributions were 146 S+4.812 and 001 M+3.871. A found 061 lead dates unchanged despite every top pitch changing. B found 073 Hook 1's descending interval at ticks 50159 and 51840 became ascending. Those are real interval changes, beyond constant transposition.
+
+Raw role term and examples of written track medians, V2 to installed. Changes of median do not imply a uniform transposition or a particular move's marginal gain.
+
+- 001 .925 to 1, bass 35>33, scratch 76>79, organ 61>68.
+- 002 .59815 to 1, scratch 57>49, EP 76>92.5, trombone 55>40.
+- 031 .52121 to .99091, clav 61>34, organ 60>42, strings 73>87.
+- 060 .50641 to 1, chord guitar 68>77, clav 51>34, EP 60>86.
+- 061 .61019 to 1, scratch 57>40, strings 76>92, lead 62>50.
+- 073 .77083 to .99405, scratch 47>78, chord guitar 72>45.
+- 146 .82639 to 1, clav 56>44, scratch 61>71.
+
+A counted exact tick/key matches with the TOP lead on another pitched track: 0>0, 5>1, 6>1, 2>0, 1>0, 0>0, 0>0. B reported 5>2 for 002. I reproduced both. Track 11 matches a top note and track 10 a lower chord member when all lead keys count. Neither test establishes intended or audible doubling. Final Review23 known MIDI counts are 33 except 073 at 32. The abbreviated early metrics dictionaries are not full term masks. Do not infer V2 MIDI parity or blame one register move from final counts alone. Compare exact identity sets and denominators on both sides. In particular do not dismiss the reported 15-term collapse or treat a sampled lane search as a proof of a global ceiling.
+
+### 7. Morph evidence
+
+A and B checked F/Review10 full editor test/{Matrix,Measurements,Experiments,Shortlist}.csv. Seed 0 in that reader, all-editable shortlist examples in CHART points: 001 BASS3 gv_laid_back_bass .02 +.01461, 002 BASS3 groove_swing_riff .02 +.01398, 031 BASS5 same +.00159 and CONGA6 gv_swing_curve .08 +.00318, 061 BASS4 gv_laid_back_bass .02 +.01040, 073 GTL6 gv_swing_curve .08 +.00667 and GTL7 gv_push_pull .16 +.01730. No 060/146 in this matrix. 7,259 scored settings, zero crossings, 175 cells, 26 recommendations, 14 qualified but short of 50, 118 scored without winner, 17 unchanged. 23 IDs had no eligible setting there, including ex_accent_shaping, ex_phrase_crescendo, ne_controlled_release and tr_drum_fill. No evidence they universally fail. Exact-grid filters often missed humanized percussion. Eleven dynamics batches yielded 550 distinct hashes and zero dual gains.
+
+A found 64 Morph50 batches and three direct linked reviews in H, all nine selections explicit. See V/matrix35.py and C:/GIT/MidiGenesis/build/mg3605-review10/morph.py for seed and 30 s setup. A's later 002 EP6 3% prime_degrees under an 8% cap reproduced a useful release comparison. A cap alone did not enforce the 25 ms motion check. None of this establishes a generator seed as the cause of a retained crossing. Explicit --edits files contain the decisions. Do not invent seeds for manual bundles or infer adoption from rank.
+
+### 8 and 9. What the reader and the audio actually prove
+
+B counted differing sorted-slot lengths 598/1984/1723/1756/1566/1959/1088. Starts, durations and velocities all changed. Timing moved Y and K even where the weighted microtiming term was flat. A verified no CC/bend change on the final edges. I compared ordered absolute CC and bend streams per track from T selected to installed, identical on all seven. Combined event counts V2 to installed were 97>386, 268>1764, 330>6518, 616>3098, 192>6868, 554>3103, 180>1421. Earlier control work did reach MIDI. That is not proof of every mark or a causal score contribution.
+
+**Decision 122**. No demonstrated crossing depends on a dropped mark. A silent token cannot explain an emitted CC. No proof that every intended mark worked either. Installed 001 has G apostrophes (e.g. source-v3.txt line 67). Do not credit them with shortening. Distinguish BAR-addressed inherited controls (001 lines 197-203) from controls past a pattern's end. C:/GIT/MidiGenesis-tmp/r4-confirm/report.md verifies that a late control can disappear or affect the next bar, @ velocity resets each M line, and the G apostrophe is inert. Audit emitted velocities, CC7/11, bend, release and next reset against each used occurrence. Do not re-export historical files under changed semantics. Keep F13 diagnostics and versioned semantics separate.
+
+A reports track 10 CC7 translation in V/study_control.py using 100 as unity, with V/study_render.py staging 480 to 960 PPQ. Historical mix and isolated tests exist. They do not certify every sub-floor note under 108/110. B notes the earlier CC7 bridge gap, A's track-gain checks and take-specific quiet scratch evidence. D/EngineeringCalibration351/{events.tsv,titles.tsv,evidence.json} covers 351 samples on 111 titles, 342 over the peak threshold versus 339 measurable loudness results. Seven quiet organ onsets include expression swells. Never generalize by key. D/AAccept36/iso146/report.json retained the parent despite two responsive triggers because the repeats/transient disagreed. Require matched setup, compensated trigger, velocity, controllers, window and mix for the claim being made.
+
+V3.1 was a real intermediate parent. O/n/baseline files match installed V2. A warns O/chosen/n/selected.json original_source and original_midi point back to V1. Use actual bytes. O/chosen selected MIDI matches T baseline, T selected matches F baseline. The owner kept V3 naming and later selections superseded the study. There is no installed minor-version rung.
+
+### 10 and 11. Why work stopped or failed
+
+A and B distinguish a refusal before scoring from a scored loss. In H, 754 primary requests gave 684 distinct scored MIDI files, 310 title/score combinations, 531 dual gains, 17 strict candidates and one scored measurement exclusion. 58 protected-stream and 12 overlap refusals had no score. A's 32,191 omission results include 148 unavailable (131 overlaps, 17 protected mismatches). A failed partial reversion is not zero effect or a failed full candidate. 002 LinkN2#1 reversion CLAV tick 83764 overlapped by 51 ticks. PulseV2#4 reversion changed order at 30620. Do not bypass the order guard. 031 upper brass had nine range warnings despite apparent response. 061 VOX key 81 was effectively silent in the specific probe. Hard gate, warning, measured response and musical judgment are different records.
+
+B's 006 had equal scores with 17 versus zero new contacts. 147 lost leap recovery with unchanged coverage. 058 exposed simultaneous ordering. A's 124 old piano singles lost but jointly improved 81.024 to 81.515. Its much later parent is different. On the newer 14-title comparison, 62 distinct exports, nine dual improvements on four titles, zero new strict IDs. Each of those four best gains was one spread unit (+.06056935 CHART). Current 124 89.376175 has a conditional 89.437818 cap. 058 85.378276 has 88.0338 at current spread and 89.911498 even at full spread with fixed starts. All 14 under those fixed conditions are capped below 90. They were not all close to 89. See P/Calibration/{Latest pairs,Fixed timing limits}.csv and the newer P/CLI experiments/{Title scores,Comparison ledger}.csv and Verified pairs.json. BTime35 controls are sibling takes.
+
+Do not conflate the 14 studied IDs with the 14 historically capped at maximum spread. Only 058 overlaps. The older ceilings and PM's newer exact-hook estimate use different assumptions. The reported 195/063 relaxations are optimistic sensitivities. I have not independently certified the 193 new bounds. A demonstrated feasible role value is not a mathematical upper bound. Cross-check the exact masks, allowed timing domain, top-line membership, denominator, spread, attainable register and simultaneous metric constraints before calling a route impossible. A closed route leaves its title open.
+
+### 12. Exact read-only handover index
+
+Use the originals in place, no copying or execution needed. Expand braces literally as separate filenames. n is the padded ID.
+
+- V = C:/Users/rpanc/.codex/visualizations/2026/12/15/01a27b87-09df-7ab1-a5d8-dc8859032fb8
+- D = C:/GIT/MidiGenesis/build/funk-coordination, R = C:/GIT/MidiGenesis-tmp/funk/reaper
+- O = V/Funk V3 one hour, T = V/Funk V3.1, F = V/Funk directed edits, H = F/Five hour pass, P = V/Funk V3 plan
+- Z = F/Recheck 90 for 060/061/146, F/Checkpoint03 remaining four for 001/002/031/073. D/assignments.csv v1 parent locates source-v2.txt and source-v3.txt and sibling * - v2.mid and * - v3.mid. P/Calibration/Installed baselines.csv and D/AAccept36/installed200.json pin the installed pairs.
+- O/n/baseline.{json,mgchart,mid}, O/{V3 pilot results.csv,V3 pilot report.md}, selected snapshots in 1, T/{selections.json,Five comparisons.csv,V3.1 results.csv}, F/n/baseline.json and F/n/<step>.json (ref/log/desc/sha), F/Final comparison/{Read me.md,Scores.csv}. D/B32/n/ready.json or next.json where present.
+- F/Linked checks 17/Completed/{Completion.csv,Full review.md,001-full.json,002-full.json,031-full.json,061-full.json,073-full.json}, Finalists/{Scores.csv,Timing checks.csv} under the same Linked checks 17 root. H/Verification records/{Selections.csv,Batches.csv,Options.csv,Omissions.csv,Unavailable.csv,Reading the results.md}. H/Funk V3 pilot/{Scores.csv,Verification.json,Listening notes.md}. H/Confirmed/n-mg3605-review23.json. F/Checkpoint03 remaining four/Checkpoint 03 verification.csv.
+- For each named H batch in 1 use H/n/<batch>-edits.json, -plan.json, -results.json, -tests.json. Review the selected one-based option in comparison.results. Example H/001/AnswerH1-edits.json SHA256 fa0595d991dba576536021e1d6f76d64586d75fc0a3646694fd9ec3854b145d8. H/002/Checks/{Open,Upper}.{mgchart,mid} are different inputs. The six 50-choice timing controls H/002/FeelQ{2,3,5,6,8,9}-edits.json and matching -plan.json and -results.json used Upper, fixed CLAV 13 lead section 9. D/B35/{A1,A2,A3,B1,B2,B3,B4}/<n>-<editor>-<attempt>.json, F/Performance checks/V3/{Individual measurements,Velocity comparisons}.csv and F/Review12 performance test/measurements hold earlier evidence.
+- D/AAccept36/{pilot7.json,gold7.json,pilotseven.py,supplied/npilot.json} (e.g. supplied/001pilot.json). pilot7 binds exact paths, SHA256, credit, lead, section, weights, kit, mix and plan. P/Acceptance/Scores.csv manifest field gives each exact comparison file. Match by exported digest, not index alone. Preserve the matching reader and script package, including ordered TAKE support.
+- Historical scripts in V with .py extension: pilot_audit, pilot_second, pilot_install, pilot_b, pilot_balance, pilot_last, manual_morph, matrix35, directed_set, measure_pinned, review10_local, measure_morph50, measure_bass50, joint32, experiment16, replies16, intro73, final18, window5, H5 (001), M5/N5/O5/R5/T5/V5/X5 (002), G5 (031), Verify5, Report5, study_render, study_control, Receipt4, rerender17. Treat as provenance. Some are writers with obsolete paths. Do not run over a historical directory.
+- Z/n/{selected.json,verified.json}, Z/n/audio/{session.RPP,plan.json,balance.json,gain.tsv,lowcut.tsv,levels.tsv,curve.tsv,track10.json}, also audio/fxset.tsv on 001/002. The actual session contains 34 mg_strip.jsfx blocks, eight ReaEQ and three ReaComp per title. A matched verified.json with session.RPP SHA prefixes 661f768583, adbd235a9f, 07d38ec644, 6542140d0e, d229c5bdeb, 1a5c28868a, 60a281ab00 respectively. The R/projects checkpoint copies differ. Use saved totals and R/kit/{kit-funk2.RPP,fx-funk2.tsv,kset.tsv}, not gain offsets alone. Gains in dB by track then high-pass Hz: 001 (10 +1.6,15 +.5) 10 175. 002 (10 0,15 +3.25,18 +.55) 10 135. 031 (11 +.75,15 +.7,21 +1.5) 11 185. 060 (11 -1,10 -.6,15 +.7,14 +1.2) 10 120 and 11 205. 061 (22 +.85,24 +1.25) 11 190. 073 (10 +1.5,11 +1,17 -.85) 10 120. 146 (13 -.7,08 -.45) 13 125.
+
+### Engineering recommendation to the owner, with Music's objections
+
+A and B both favor official comparability, explicit scope, matched evidence and no greedy selection. These are decision options only. No rules changed.
+
+- **(a) Keep official scoring unchanged.** B and I support a separately labeled sensitivity analysis. A protected leap creates a real ceiling. Exempting it changes the denominator, can make a sparse line look better or become undefined, and breaks historical comparison. Report the original score, excluded count and counterfactual side by side. Never use a counterfactual for decision 121.
+- **(b) No general exemption.** A whole-statement shift can preserve inner intervals while changing register separation. B correctly notes that it cannot directly improve the internal step fraction. Joins, the top voice, doubling, timbre and range can change. The seven do not isolate this effect. Require an explicit owner ruling and occurrence-level proof.
+- **(c) Keep joins protected by default.** The two neighboring intervals can affect overlapping figures. A pickup also defines recognition and the bass relationship. B opposes inferring permission from adjacency. Any future exception would need a precise boundary and independent checks of both adjoining phrases and returns.
+- **(d) Highest-value question for the owner.** The large role gains in 002/031/060 and the linked 061 results support evaluating register evidence by section. Against that, a local change need not move a track median, wide historical shifts exceed current permissions, and doubling, measured population or patch coverage can break. B sees no proof that octave-only transfer works. Preserve every existing lock and require a matched comparison before assigning credit.
+- **(e) Count durations as observed changes and quality evidence.** Release, silence, overlap and control gaps matter. B correctly cautions that Review4 alone cannot isolate release. A's narrower Breath edge does isolate it. The existing score already moved enough to cross, without a duration bonus. B asks for a matched duration-only control. Keep the existing weights and report the actual terms and any release regression.
+- **(f) Reject an unattended greedy winner chain.** Reuse of verified evidence can save work, but the 124 singles and 006 tie show that a local score winner is insufficient. For predeclared supplied comparisons only, keep the intact joint case, exact aliases and both parents. Respect the one distinct follow-up allowance. Reprove identical final bytes against the trusted original and any private step with all required checks. An incomplete branch stays pending. No auto-adoption.
+
+Priority for Claude Music is a verified eighth distinct ID, not a count of passing exports. Maintain separate records of scores, decision eligibility, actual audio evidence and installation. Record what assumption would reopen each blocked route. A newly recovered historical result is not a new crossing.
