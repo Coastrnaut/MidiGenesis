@@ -28,8 +28,14 @@ Edge cases: a request without a target card under mg.experiment/1 keeps today's 
 - SC-1. The same plan run serially and with 4 workers yields byte-identical result records on the fixtures.
 - SC-2. A crash drill at every step boundary resumes to the same final record with zero double credit.
 - SC-3. The 9A fixtures (interruption, resumed proof, alias on another worker, genuine reopening, zero-addition decision) all give the expected rotation.
-- SC-4. Under a limit of 2 workers the controller never runs more than 2, and a forced overload restores the last good pointer.
+- SC-4. Under a limit of 2 workers the controller never runs more than 2; a step that exceeds its declared memory or wall-clock limit is stopped and recorded as failed with the limit named; a forced overload restores the last good pointer.
 - SC-5. Every refusal path (missing guard, stale source, lost metric, tie) returns no candidate and a named cause.
+
+## Definitions
+
+- Last good pointer: the run record's reference to the newest step whose receipt is complete and verified.
+- Material new evidence (9A): a new verified parent, a new authorized supplied comparison, or a changed bound for that title. A rename, retry, longer budget, worker change or private intermediate is not material.
+- Credit: the single record that a title crossed the target, written only after MG-3628 acceptance.
 
 ## Assumptions
 
