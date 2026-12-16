@@ -11,6 +11,7 @@
 #include "midigenesis/mcp/tool_registry.h"
 #include "tool_support.h"
 #include "midigenesis/mgl/chart_check.h"
+#include "midigenesis/mgl/chart_writer.h"
 #include "midigenesis/mgl/chart_format.h"
 #include "midigenesis/analysis/chart_analysis.h"
 #include "midigenesis/mgl/diagnostic.h"
@@ -723,6 +724,74 @@ void registerMglTools(ToolRegistry& r) {
         return out;
     };
     addBuiltin(r, std::move(inspect));
+
+    ToolSpec writer;
+    writer.name = "chart.write";
+    writer.title = "Serialize notes as MG Chart source";
+    writer.description = "Return a new chart (bars required) or a proposed replacement of one section lane "
+                         "(source, source_sha256 and 1-based section required). Pass notes in generator.run format, "
+                         "relative to the section at 480 PPQ. No file or project is changed.";
+    writer.inputSchema = Json::parse(R"js({"type":"object","additionalProperties":false,"required":["dialect","lane","notes"],
+      "properties":{"dialect":{"type":"string","enum":["industrial","funk"],"maxLength":10},
+      "lane":{"type":"string","minLength":1,"maxLength":32},"section":{"type":"integer","minimum":1},
+      "bars":{"type":"integer","minimum":1,"maximum":200},"tempo":{"type":"integer","minimum":20,"maximum":400},
+      "source":{"type":"string","minLength":1,"maxLength":262144},"source_sha256":{"type":"string","minLength":64,"maxLength":64},
+      "scope_sha256":{"type":"string","minLength":64,"maxLength":64},
+      "notes":{"type":"array","minItems":1,"maxItems":4096,"items":{"type":"object","additionalProperties":false,
+      "required":["start","duration","pitch","velocity"],"properties":{"start":{"type":"integer","minimum":0},
+      "duration":{"type":"integer","minimum":1},"pitch":{"type":"integer","minimum":0,"maximum":127},
+      "velocity":{"type":"integer","minimum":1,"maximum":127},"bar":{"type":"integer","minimum":1},
+      "tick_in_bar":{"type":"integer","minimum":0},"end":{"type":"integer","minimum":1}}}}}})js").value();
+    writer.outputSchema = Json::parse(R"js({"type":"object","required":["source","source_sha256","lane","section","note_count"],
+      "properties":{"source":{"type":"string"},"source_sha256":{"type":"string"},"base_sha256":{"type":"string"},
+      "track":{"type":"string"},"midi_tracks":{"type":"integer"},
+      "lane":{"type":"string"},"section":{"type":"integer"},"begin_tick":{"type":"integer"},"end_tick":{"type":"integer"},
+      "replaced":{"type":"integer"},"note_count":{"type":"integer"},"line":{"type":"integer"}}})js").value();
+    writer.capabilities = {"mgl.read"};
+    for (const auto* key : {"removed", "added"})
+        writer.outputSchema["properties"][key] = writer.inputSchema["properties"]["notes"];
+    for (const auto* key : {"removed", "added"})
+        writer.outputSchema["properties"][key]["minItems"] = 0;
+    writer.sideEffect = SideEffect::ReadOnly;
+    writer.handler = [](const Json& args, ToolContext&) {
+        auto result = chart::writeChart(args);
+        if (!result) return errorOutcome(result.error().code + ": " + result.error().message, "/");
+        ToolOutcome out;
+        out.structured = std::move(result).take();
+        return out;
+    };
+    ToolSpec extract;
+    extract.name = "chart.extract";
+    extract.title = "Extract one performance from a chart";
+    extract.description = "Read one 1-based section and one lane code or exact track name. Return a 480 PPQ local "
+                          "chart.write request. Add the original source to request before passing it to chart.write. "
+                          "Refuses notes across the section edge. No file or workspace access.";
+    extract.inputSchema = Json::parse(R"js({"type":"object","additionalProperties":false,
+      "required":["dialect","source","section"],"properties":{
+      "dialect":{"type":"string","enum":["industrial","funk"],"maxLength":10},
+      "lane":{"type":"string","minLength":1,"maxLength":32},"track":{"type":"string","minLength":1,"maxLength":128},
+      "source":{"type":"string","minLength":1,"maxLength":262144},"source_sha256":{"type":"string","minLength":64,"maxLength":64},
+      "section":{"type":"integer","minimum":1,"maximum":262144}}})js").value();
+    extract.outputSchema = Json::parse(R"js({"type":"object","required":["request","track","begin_tick","end_tick"],
+      "properties":{"section_name":{"type":"string"},"track":{"type":"string"},"ppq":{"type":"integer"},
+      "begin_tick":{"type":"integer"},"end_tick":{"type":"integer"},"has_take":{"type":"boolean"}}})js").value();
+    extract.outputSchema["properties"]["request"] = writer.inputSchema;
+    extract.outputSchema["properties"]["context"] = Json::parse(R"js({"type":"object","properties":{
+      "scale":{"type":"string"},"key_declared":{"type":"boolean"},"tonic_pc":{"type":"integer"},"channel":{"type":"integer"},
+      "metres":{"type":"array","items":{"type":"object"}},"tempos":{"type":"array","items":{"type":"object"}},
+      "rests":{"type":"array","items":{"type":"object"}},"entering_controls":{"type":"array","items":{"type":"object"}},
+      "controls":{"type":"array","items":{"type":"object"}}}})js").value();
+    extract.capabilities = {"mgl.read"};
+    extract.sideEffect = SideEffect::ReadOnly;
+    extract.handler = [](const Json& args, ToolContext&) {
+        auto result = chart::extractChart(args);
+        if (!result) return errorOutcome(result.error().code + ": " + result.error().message, "/");
+        ToolOutcome out;
+        out.structured = std::move(result).take();
+        return out;
+    };
+    addBuiltin(r, std::move(extract));
+    addBuiltin(r, std::move(writer));
 
     ToolSpec fs;  // MG-3595 (design v2 F8 minimum)
     fs.name = "chart.from_score";

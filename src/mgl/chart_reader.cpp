@@ -550,6 +550,27 @@ void Reader::line(int n, const std::string& ln) {
         return;
     }
     if (sec_ >= 0) {
+        if (word == "TAKE") {
+            const auto w = py::split(rest);
+            if (w.size() < 5 || w.size() > 16385 || (w.size() - 1) % 4 || !info_.lane(w.front()))
+                bad("TAKE needs a lane and groups of start duration pitch velocity");
+            if (sec().takes.count(w.front())) bad("duplicate TAKE for this lane");
+            LaneTake take;
+            take.line = n;
+            std::map<int, int> ends;
+            for (std::size_t i = 1; i < w.size(); i += 4) {
+                const auto t = py::toInt(w[i]), d = py::toInt(w[i + 1]);
+                const auto pch = py::toInt(w[i + 2]), vel = py::toInt(w[i + 3]);
+                if (t < 0 || t > 100000000 || d < 1 || d > 100000000 || pch < 0 || pch > 127 || vel < 1 || vel > 127)
+                    bad("TAKE value out of range");
+                auto& end = ends[static_cast<int>(pch)];
+                if (t < end) bad("TAKE same-pitch notes overlap or are out of order");
+                end = static_cast<int>(t + d);
+                take.notes.push_back({static_cast<int>(t), static_cast<int>(d), static_cast<int>(pch), static_cast<int>(vel)});
+            }
+            sec().takes.emplace(w.front(), std::move(take));
+            return;  // no change to pattern placement numbering
+        }
         if (d_.version == 2 && word == "CHORDS") {  // MG-3599: takes no statement number, so occurrence IDs stay
             chordsLine(n, rest);
             return;

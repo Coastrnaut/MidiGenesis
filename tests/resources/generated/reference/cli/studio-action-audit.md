@@ -9,8 +9,8 @@ Coverage: `studio` (a studio command does it headless), `planned` (the feature t
 | Section | Rows | Coverage |
 |---|---|---|
 | ia | 143 | none 97, planned 15, studio 31 |
-| legacy | 70 | legacy 45, planned 13, studio 12 |
-| mcp | 89 | mcp 67, planned 7, studio 15 |
+| legacy | 72 | legacy 47, planned 13, studio 12 |
+| mcp | 91 | mcp 69, planned 7, studio 15 |
 | experiments | 18 | planned 1, studio 17 |
 
 Violations: 0. Unmapped: 0.
@@ -181,6 +181,8 @@ None.
 | midigenesis | beat-feel | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | campaign | legacy | research or listening tool of the legacy CLI; stays available, not for the experiment runs |
 | midigenesis | catalog | legacy | read-only listing of engines, presets, prompt aliases or strategies; stays available |
+| midigenesis | chart-extract | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
+| midigenesis | chart-write | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | export | planned | MG-691 |
 | midigenesis | generate | studio | song create |
 | midigenesis | harmonize | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
@@ -258,9 +260,11 @@ None.
 | candidate.list | studio | proposals list |
 | chart.analyze | studio | chart analyze |
 | chart.check | studio | chart check |
+| chart.extract | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | chart.format_preview | studio | chart format |
 | chart.from_score | studio | chart from-score |
 | chart.patch | studio | chart patch |
+| chart.write | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | edit.apply | studio | edit apply |
 | edit.compare | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | edit.preview | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |

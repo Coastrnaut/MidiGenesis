@@ -11,6 +11,7 @@
 #include "midigenesis/analysis/chart_analysis.h"
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mgl/chart_parity.h"
+#include "midigenesis/mgl/chart_writer.h"
 #include "studio_core.h"
 #include <chrono>
 #include <cstdio>
@@ -192,6 +193,20 @@ int caseCli(const fs::path& fixtures) {
             auto report = runStudio(piano);
             EXPECT_ANALYSIS(report.code == 0 && report.env["result"]["leads"].size() == 1);
             EXPECT_ANALYSIS(report.env["result"]["leads"].asArray()[0]["lane"].asString() == "EP");
+            const Json query = JsonObject{{"dialect","funk"},{"source",text},{"lane","KICK"},{"section",1}};
+            const auto take = extractChart(query);
+            EXPECT_ANALYSIS(take);
+            auto named = take.value()["request"];
+            named["source"] = text;
+            const auto proposal = writeChart(named);
+            EXPECT_ANALYSIS(proposal);
+            const auto candidate = dir / "review.mgchart";
+            spit(candidate, proposal.value()["source"].asString());
+            piano[3] = candidate.generic_string();
+            const auto reviewed = runStudio(piano);
+            EXPECT_ANALYSIS(reviewed.code == 0 && reviewed.env["result"]["metrics"].dump() == report.env["result"]["metrics"].dump());
+            const auto checked = runStudio({"studio", "chart", "check", candidate.generic_string(), "--dialect", "funk", "--json"});
+            EXPECT_ANALYSIS(checked.code == 0 && checked.env["result"]["accepted"].asBool());
         }
         // the references file: one approved reference (the chart itself) gives the core object with that reference
         Json ref = JsonObject{{"id", name}, {"dialect", dialectName(d)}, {"source", text}, {"provenance", "approved:project test fixture"}};

@@ -188,6 +188,15 @@ struct DeclaredChord {
     bool tone(int pitch) const;      // pitch class in the chord or the slash bass
 };
 
+// A TAKE is a literal, post-expansion performance of one lane in a section.
+struct TakeNote {
+    int start, duration, pitch, velocity;
+    bool operator==(const TakeNote&) const = default;
+};
+struct LaneTake {
+    int line = 0;
+    std::vector<TakeNote> notes;
+};
 struct Section {
     std::string name;
     int bars = 1;
@@ -200,6 +209,7 @@ struct Section {
     int line = 0;
     int statements = 0;  // statement counter (occurrence IDs)
     std::vector<DeclaredChord> chords;  // MG-3599: version 2 only; CHORDS lines take no statement number
+    std::map<std::string, LaneTake> takes;
 };
 
 struct Layer {
@@ -267,6 +277,7 @@ struct BuiltNote {  // one sounding note after looseness: what the builder's Par
     std::string eventId;  // the written event it came from ("" for derived and layered notes)
     std::string useId;    // the occurrence ("" for derived)
     NoteTrace trace;      // MG-3595
+    bool literal = false;
 };
 struct BuiltEvent {  // a controller or bend message of a lane, in the builder's order
     int tick = 0;
