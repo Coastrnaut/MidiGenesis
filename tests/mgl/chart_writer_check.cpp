@@ -91,6 +91,12 @@ MG_TEST_MAIN_ARGS(chart_writer_check, int argc, char** argv) {
                 CHECK_WRITE(againMorph && answer->structured.dump() == againMorph.value().dump());
             }
             CHECK_WRITE(compatible >= 11);
+            auto duplicate = request;
+            auto& repeated = duplicate["notes"].mutArray();
+            const auto duplicatedEvent = repeated.front();
+            repeated.push_back(duplicatedEvent);
+            const auto collision = writeChart(duplicate);
+            CHECK_WRITE(!collision && collision.error().code == "chart.write.overlap");
             auto ghost = request;
             ghost["morph"] = JsonObject{{"strategy","gv_ghost_variation"},{"seed",7}};
             CHECK_WRITE(!morphChart(ghost));

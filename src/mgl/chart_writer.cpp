@@ -1,4 +1,4 @@
-// MG-3605. A pure note-event serializer. It does not invoke a strategy or open a workspace.
+// Resolve existing-event edits against immutable chart text, then validate the replacement TAKE.
 #include "midigenesis/generators/performance_edit.h"
 #include "midigenesis/mgl/chart_writer.h"
 
@@ -496,8 +496,17 @@ Result<Json> writeChart(const Json& request) {
     if (preserve && Json(locked).dump() != request["locked_notes"].dump())
         return R::fail("chart.write.locked", "Locked events differ from the source");
     std::string line = "TAKE " + lane + (preserve ? " preserve" : "");
-    for (const auto& row : wanted)
+    std::array<int, 128> release{};
+    for (const auto& row : wanted) {
+        auto& previous = release.at(static_cast<std::size_t>(row[2]));
+        if (row[0] < previous)
+            return R::fail("chart.write.overlap", lane + " pitch " + std::to_string(row[2]) +
+                           " at absolute tick " + std::to_string(begin + row[0]) +
+                           " precedes its previous release at " + std::to_string(begin + previous) +
+                           " by " + std::to_string(previous - row[0]) + " ticks");
+        previous = row[0] + row[1];
         for (int v : row) line += " " + std::to_string(v);
+    }
 
     // Edit only one line, retaining the actual line endings and comments elsewhere.
     auto old = sec.takes.find(lane);
