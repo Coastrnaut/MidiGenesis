@@ -7,6 +7,7 @@ namespace mg::gen {
 
 // Only the editable fields of an existing performance. Never invoke a phrase generator here.
 struct PolicyResult {
+    int targetCount = 0;
     std::map<int,std::string> removed;
 };
 Json policyEditors();
@@ -16,6 +17,7 @@ Result<PolicyResult> applyPolicy(const Json& policy, const Json& context, int le
 // Original IDs are one-based input positions, even for a noncontiguous selection.
 // The editor sees survivors only. No attack can appear without a source ID.
 struct InputEdits {
+    int targetCount = 0;
     Json rules;
     std::set<int> selection;
     bool percussion = false;

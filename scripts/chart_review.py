@@ -604,7 +604,7 @@ def near_ties(rows, ranking, tolerance):
 
 def review(args):
     start = time.monotonic()
-    require(math.isfinite(args.seconds) and 0 < args.seconds <= 30, "budget must be in (0,30] seconds")
+    require(math.isfinite(args.seconds) and 0 < args.seconds <= 90, "budget must be in (0,90] seconds")
     require(args.section >= 1 and (args.lead_section is None or args.lead_section >= 1), "invalid section")
     require(0 <= args.tie_tolerance <= 1, "invalid tie tolerance")
     for path in (args.source, args.edits, args.bin_dir, args.patch_check):
@@ -733,7 +733,13 @@ def review(args):
     done = sum(len(r.get("remove_one", [])) + len(r.get("remove_group", [])) for r in rows)
     report["primary_complete"] = report["pending"] == 0
     report["attribution_complete"] = report["primary_complete"] and done == planned
-    report["attribution"] = dict(requested=planned, completed=done, pending=planned-done)
+    def progress(requested, completed):
+        return dict(requested=requested, completed=completed, pending=requested-completed)
+    individual=sum(len(r["edit"].get("bundle",[])) for r in rows if "scores" in r)
+    checked=sum(len(r.get("remove_one",[])) for r in rows)
+    report["attribution"] = progress(planned,done)
+    report["attribution"]["groups"] = progress(planned-individual,done-checked)
+    report["attribution"]["events"] = progress(individual,checked)
     report["seconds"] = {key: round(v, 6) for key, v in runner.times.items()}
     report["seconds"]["other"] = max(0, report["elapsed_seconds"] - sum(runner.times.values()))
     runner.journal.finish(report,args)

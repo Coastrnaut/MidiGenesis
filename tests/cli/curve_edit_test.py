@@ -153,9 +153,79 @@ def order_checks(tmp):
         assert response["isError"]
     print("Input correction matched separate corrected-input execution on",len(expected),"survivors. Output-only correction differed.",flush=True)
 
+def condition_checks():
+    def proposal(lane,rule,subset=None):
+        req=part(lane)["request"]
+        args=["chart-morph",src,"--dialect","funk","--section","3","--lane",lane,
+              "--policy",json.dumps(rule)]
+        op=dict(policy=rule)
+        if subset:
+            op["indices"]=subset
+            args+=["--indices",",".join(map(str,subset))]
+        result=cli(*args)
+        assert result==call("chart.morph",source=raw.decode(),**req,morph=op)
+        assert result["midi_tracks"]==28
+        return result
+    bass=part("BASS")["request"]["notes"]
+    target={i for i,n in enumerate(bass,1) if n["pitch"]%12==bass[0]["pitch"]%12}
+    assert 1<len(target)<len(bass)
+    rule={"match":{"pitch_class":bass[0]["pitch"]%12},"transpose":-12}
+    result=proposal("BASS",rule)
+    assert {e["index"] for e in result["event_changes"]}==target
+    assert all(e["pitch"]==bass[e["index"]-1]["pitch"]-12 for e in result["event_changes"])
+    assert result["policy_target_count"]==len(target)
+    narrow=proposal("BASS",rule,[1])
+    assert narrow["policy_target_count"]==1
+    none=proposal("BASS",dict(match=dict(pitch=[127,127]),remove_matched=True))
+    assert none["policy_target_count"]==0 and not none["omissions"]
+    n=bass[0]
+    where=dict(velocity=[1,n["velocity"]],duration=[1,n["duration"]],pitch=[0,n["pitch"]],
+               window=[0,n["start"]+n["duration"]],voice="single")
+    cut=proposal("BASS",dict(match=where,remove_matched=True))
+    assert [x["index"] for x in cut["omissions"]]==[1] and not cut["event_changes"]
+    where["window"][1]-=1
+    assert not proposal("BASS",dict(match=where,remove_matched=True))["omissions"]
+    clav=part("CLAV")["request"]["notes"]
+    for voice in ("highest","lowest","inner"):
+        indices=set()
+        for i,n in enumerate(clav,1):
+            keys={m["pitch"] for m in clav if m["start"]==n["start"]}
+            if len(keys)<2: continue
+            if {"highest":n["pitch"]==max(keys),"lowest":n["pitch"]==min(keys),
+                "inner":min(keys)<n["pitch"]<max(keys)}[voice]:
+                indices.add(i)
+        out=proposal("CLAV",dict(match=dict(voice=voice),remove_matched=True))
+        assert indices and {e["index"] for e in out["omissions"]}==indices
+    # Static octave interval for a receiver-level test, no generator output or playback.
+    pair=[dict(n,start=0,pitch=k,duration=480,velocity=75) for k in (48,60)]
+    native=dict(strategy="ot_octave_doubling",bars=1,seed=7,shape_notes=pair)
+    assert [n["velocity"] for n in call("generator.run",**native)["notes"]]==[80,96]
+    for voice,keep in (("lower_octave",2),("upper_octave",1)):
+        out=call("generator.run",**native,input_policy=dict(match=dict(voice=voice),remove_matched=True))
+        assert out["original_indices"]==[keep]
+    for bad in ({"remove_matched":True},{"match":{},"remove_matched":True},
+                {"match":{"pitch":[77,65]},"transpose":-12},{"match":{"unknown":True},"transpose":1},
+                {"match":{"voice":"inner"}},{"match":{"pitch_class":12},"remove_matched":True},
+                {"match":{"velocity":[1,127]},"remove_matched":True},
+                {"match":{"pitch_class":3},"remove_matched":True,"transpose":1}):
+        proc=subprocess.run([folder/"midigenesis.exe","chart-morph",src,"--section","3","--dialect","funk",
+                             "--lane","BASS","--policy",json.dumps(bad)],capture_output=True)
+        assert proc.returncode and not proc.stdout,bad
+    print("Matched pitch edits",len(target),"intersection, voice and removal checks passed",flush=True)
+
 def passage_checks():
     # Prove each adapter works independently of the shared pitch and deletion policies.
     fixtures = {
+        "ii_brass_call_response": ("BASS",3,7),
+        "ot_antiphonal": ("CLAV",3,7),
+        "ot_sparse_to_dense": ("BASS",3,7),
+        "rg_additive_grouping": ("BASS",3,7),
+        "rg_alternating_density": ("BASS",3,7),
+        "rg_complementary": ("BASS",3,7),
+        "rg_cross_rhythm": ("BASS",3,7),
+        "rg_hemiola": ("BASS",3,7),
+        "ii_string_divisi": ("CLAV",3,7), "ii_piano_hands": ("CLAV",3,7),
+        "ot_register_partition": ("BASS",3,7),
         "ii_wind_breath": ("BASS",3,7), "ot_melody_foreground": ("CLAV",3,7),
         "riser_build": ("BASS",3,7), "ornamented_phrase": ("ORGAN",3,2),
         "mp_rhythmic_permutation": ("BASS",2,7), "motif_augmentation_cycle": ("BASS",3,7),
@@ -239,6 +309,7 @@ def input_edit_matrix():
     assert not mismatches
 
 entries=cli("chart-morph","--catalog")["catalog"]
+condition_checks()
 passage_checks()
 input_edit_matrix()
 tested=[e for e in entries if e["edit_constraint"].startswith(("velocity ranks:","two-bar contour","performance grid:","gate cap:"))]

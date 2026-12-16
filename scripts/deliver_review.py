@@ -53,7 +53,7 @@ def match(catalogue, row):
 
 def execute(args):
     started=time.monotonic()
-    require(0<args.seconds<=30, "seconds must be positive and at most 30")
+    require(type(args.seconds) in (int,float) and 0<args.seconds<=90, "seconds must be positive and at most 90")
     require(args.require_above is None or 0<=args.require_above<=1,"threshold must use 0..1")
     dest=ev.safe(args.deliver).absolute()
     require(not dest.exists() and not dest.is_symlink() and dest.parent.is_dir(),
@@ -188,7 +188,7 @@ def execute(args):
         require(not dest.exists() and not dest.is_symlink(),"output already exists")
         root.rename(dest)
     return dict(path=str(dest),manifest_sha256=sha,decision=report["decision"],selected=report["selected"],
-                ordered_qualifiers=chosen,primary_complete=True,attribution_complete=report["attribution_complete"],
+                ordered_qualifiers=chosen,primary_complete=True,attribution=report["attribution"],attribution_complete=report["attribution_complete"],
                 registered=observations["registered"],elapsed_seconds=time.monotonic()-started,
                 best_verified_gain=report["best_verified_gain"],distinct_eligible_midi=report["distinct_eligible_midi"],
                 motion_rejections=report["motion_rejections"],raw_dual_gains=report["raw_dual_gains"],

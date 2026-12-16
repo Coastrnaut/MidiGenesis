@@ -4,6 +4,15 @@
 namespace mg::mcp {
 inline Json performancePolicySchema(bool before) {
     auto s = Json::parse(R"js({"type":"object","additionalProperties":false,"properties":{
+        "match":{"type":"object","additionalProperties":false,"properties":{
+            "pitch_class":{"type":"integer","minimum":0,"maximum":11},
+            "voice":{"type":"string","enum":["highest","lowest","inner","single","upper_octave","lower_octave"],"maxLength":12},
+            "pitch":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"integer","minimum":0,"maximum":127}},
+            "velocity":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"integer","minimum":1,"maximum":127}},
+            "window":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"integer","minimum":0,"maximum":2147483647}},
+            "duration":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"integer","minimum":1,"maximum":2147483647}}
+        }},
+        "remove_matched":{"type":"boolean"},
         "transpose":{"type":"integer","minimum":-48,"maximum":48},
         "transpose_degrees":{"type":"integer","minimum":-21,"maximum":21},
         "invert":{"type":"integer","minimum":0,"maximum":127},

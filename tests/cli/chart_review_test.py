@@ -158,7 +158,17 @@ def smoke(folder, seconds):
         # during single-event attribution does not invalidate the primary readback.
         items=[dict(section=3,index=i,velocity=71,group="a" if i<32 else "b") for i in range(1,66)]
         assert len(review.groups({"bundle":items*7+items[:57]},3,"BASS")[0][2]["morph"]["changes"])==512
-        large,_=run([{"bundle":items},{"bundle":items*7+items[:58]}],limit=6)
+        cmd[-1:-1]=["--history",str(Path(temp)/"history")]
+        linked=[{"bundle":items},{"bundle":items*7+items[:58]}]
+        large,_=run(linked,limit=6)
+        cmd[-1:-1]=["--resume",large["history_record"]]
+        continued,_=run(linked,limit=90)
+        del cmd[-5:-1]
+        check(continued["resumed"]==2 and continued["attribution_complete"],"resume omission checks")
+        check(continued["attribution"]["groups"]["completed"]==2 and
+              continued["attribution"]["events"]["completed"]==65,"separate counters")
+        check(continued["results"][0]["scores"]==large["results"][0]["scores"],"checkpoint score drift")
+        run([same],limit=91,code=2)
         whole,too_many=large["results"]
         check(large["primary_complete"] and whole["scores"]["midi_tracks"]==28,"65-event bundle")
         check(too_many["status"]=="refused" and "512" in too_many["reason"],"513-event refusal")

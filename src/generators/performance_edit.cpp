@@ -3,6 +3,8 @@
 #include "performance_curves.h"
 #include "midigenesis/generators/minimalism_phase.h"
 #include <iterator>
+#include "midigenesis/generators/rhythm_grammar.h"
+#include "midigenesis/generators/orchestration_textures.h"
 #include <array>
 #include <limits>
 #include <tuple>
@@ -24,6 +26,8 @@
 namespace mg::gen {
 Json policyEditors() {
     return JsonObject{
+        {"match","intersect pitch, pitch_class, velocity, duration, window and voice before applying one rule"},
+        {"remove_matched","true with match only, never remove the entire section lane"},
         {"transpose","semitones -48..48"}, {"transpose_degrees","diatonic steps -21..21, declared key"},
         {"invert","MIDI axis"}, {"clamp_range","[low,high], at least 12 keys"},
         {"map_keys","[[old key,new key], ...], simultaneous replacement"},
@@ -109,7 +113,67 @@ Result<PolicyResult> applyPolicy(const Json& policy, const Json& context, int le
     PolicyResult result;
     RandomStream rng(0);
     std::set<Row> seen;
-    const auto included=[&](int i){return selected.contains(i);};
+    const auto& match=policy["match"];
+    const bool remove=policy.contains("remove_matched");
+    if (remove && (!policy["remove_matched"].asBool() || !policy.contains("match") ||
+                   policy.size()!=(policy.contains("scope")?3u:2u)))
+        return invalid("remove_matched requires true and only a nonempty match predicate");
+    std::map<int,std::set<int>> voices;
+    if (policy.contains("match")) {
+        if (!match.isObject() || !match.size() || policy.size()==(policy.contains("scope")?2u:1u))
+            return invalid("Use a nonempty match and an explicit action");
+        for (const auto& [key,value]:match.asObject()) {
+            if (key=="voice") {
+                static const std::set<std::string> allowed{"highest","lowest","inner","single","upper_octave","lower_octave"};
+                if (!allowed.contains(value.asString()) || context["channel"].asInt()==9)
+                    return invalid("Choose a named voice in a pitched lane");
+                for (const auto& n:notes)
+                    voices[static_cast<int>(n["start"].asInt())].insert(static_cast<int>(n["pitch"].asInt()));
+            } else if (key=="pitch_class") {
+                if (!bounded(value,0,11) || context["channel"].asInt()==9)
+                    return invalid("Use pitch_class 0..11 on a pitched lane");
+            } else {
+                if (key!="pitch" && key!="velocity" && key!="duration" && key!="window")
+                    return invalid("Unknown match field: "+key);
+                const bool window=key=="window";
+                if (!pair(value,window || key=="duration" ? length : 127) ||
+                    value.asArray()[0].asInt()+(window?1:0)>value.asArray()[1].asInt() ||
+                    ((key=="velocity" || key=="duration") && value.asArray()[0].asInt()==0))
+                    return invalid("Invalid match range: "+key);
+            }
+        }
+    }
+    // Resolve every target before mutating anything. Moving the top voice
+    // cannot make the next voice become a second target at the same tick.
+    const auto matches=[&](const Json& n) {
+        if (!policy.contains("match")) return true;
+        const int pitch=static_cast<int>(n["pitch"].asInt());
+        for (const auto& [key,value]:match.asObject()) {
+            if (key=="voice") {
+                const auto& keys=voices.at(static_cast<int>(n["start"].asInt()));
+                const auto voice=value.asString();
+                if (voice=="single" ? keys.size()!=1 : keys.size()<2) return false;
+                if (voice=="highest" && pitch!=*keys.rbegin()) return false;
+                if (voice=="lowest" && pitch!=*keys.begin()) return false;
+                if (voice=="inner" && (pitch==*keys.begin() || pitch==*keys.rbegin())) return false;
+                if (voice=="upper_octave" && !keys.contains(pitch-12)) return false;
+                if (voice=="lower_octave" && !keys.contains(pitch+12)) return false;
+            } else if (key=="pitch_class") {
+                if (pitch%12!=value.asInt()) return false;
+            } else {
+                const bool time=key=="window";
+                const auto v=n[time?"start":key].asInt();
+                if (v<value.asArray()[0].asInt() || v>value.asArray()[1].asInt()) return false;
+                if (time && n["duration"].asInt()>value.asArray()[1].asInt()-v) return false;
+            }
+        }
+        return true;
+    };
+    std::set<int> targets;
+    for (int i:selected)
+        if (i>=1 && i<=static_cast<int>(notes.size()) && matches(notes[i-1])) targets.insert(i);
+    result.targetCount=static_cast<int>(targets.size());
+    const auto included=[&](int i){return targets.contains(i);};
     const auto row=[](const Json& n)->Row {
         return {static_cast<int>(n["start"].asInt()),static_cast<int>(n["duration"].asInt()),
                 static_cast<int>(n["pitch"].asInt()),static_cast<int>(n["velocity"].asInt())};
@@ -141,7 +205,8 @@ Result<PolicyResult> applyPolicy(const Json& policy, const Json& context, int le
         const int pitch=mode.empty()?key:mapping.at(key);
         n["pitch"]=pitch;
         std::string reason;
-        if (duration<shortest) reason="min_duration";
+        if (remove) reason="remove_matched";
+        else if (duration<shortest) reason="min_duration";
         else if (duration>longest) reason="max_duration";
         else if (velocity<lo) reason="min_velocity";
         else if (velocity>hi) reason="max_velocity";
@@ -158,6 +223,18 @@ Result<PolicyResult> applyPolicy(const Json& policy, const Json& context, int le
 }
 static const PerformanceEditor* passageEditor(const std::string& id) {
     static const std::map<std::string, PerformanceEditor> editors{
+        {"ii_brass_call_response", {"duration velocity","handoff","alternate call and response levels with a half-beat breath"}},
+        {"ot_antiphonal", {"duration velocity","handoff","existing paired attacks, alternating one or two bar dynamics"}},
+        {"ot_sparse_to_dense", {"duration velocity","dynamics","four supplied register bands become active by section quarter"}},
+        {"rg_additive_grouping", {"duration velocity","accent","existing additive group pulse accents and gate caps"}},
+        {"rg_alternating_density", {"duration velocity","accent","sparse and dense accent masks on existing attacks"}},
+        {"rg_complementary", {"duration velocity","accent","supplied attacks on the two complementary pulse layers"}},
+        {"rg_cross_rhythm", {"duration velocity","accent","cross pulse accents on existing attacks, stronger match wins"}},
+        {"rg_hemiola", {"duration velocity","accent","two-bar metric and triple accent masks on existing attacks"}},
+        {"ii_piano_hands", {"duration velocity","dynamics","existing simultaneous hand spans, at most two left and three right"}},
+        {"ii_string_divisi", {"duration velocity","dynamics","two or three simultaneous voices spaced 3 to 12 semitones apart"}},
+        {"ot_octave_doubling", {"duration velocity","dynamics","balance existing octave pairs only, skip ambiguous middle voices"}},
+        {"ot_register_partition", {"duration velocity","dynamics","three bands by supplied distinct pitch rank, bar, beat and half beat caps"}},
         {"ii_wind_breath", {"duration velocity","release","at least eight half beats to a breath, soften the last attack and leave a half beat where possible"}},
         {"ot_melody_foreground", {"velocity","dynamics","coincident top voice and support at least three semitones below"}},
         {"riser_build", {"duration velocity","dynamics","accelerating gate caps and levels on existing attacks before each fourth bar line"}},
@@ -383,8 +460,39 @@ R editPassage(const std::string& id, Events notes, const StrategyInput& in, Rand
     std::map<Tick,std::vector<Note*>> attacks;
     for (auto& n : notes) attacks[n.start].push_back(&n);
     const auto& tm = in.ctx.timeMap;
+    std::set<int> registers;
+    if (id=="ot_register_partition" || id=="ot_sparse_to_dense")
+        for (const auto& n:notes) registers.insert(n.pitch);
     const Tick start = in.ctx.barTick(in.startBar);
     const Tick end = in.ctx.barTick(in.startBar + in.bars);
+    if (id.starts_with("rg_") && id!="rg_metric_displacement") {
+        // Only read pulse positions and accent levels. Never instantiate
+        // pitches, fill rests or move an onset to obtain a grid match.
+        if (in.bars<2) return notes;
+        const Tick beats=tm.ticksPerBar(in.startBar)/tm.ticksPerBeat(in.startBar);
+        if (beats<3 || beats>8 || in.bars>512)
+            return R::fail("edit.grid","Use 3 to 8 beats per bar and at most 512 bars");
+        for (int b=1;b<in.bars;++b)
+            if (tm.ticksPerBeat(in.startBar+b)!=tm.ticksPerBeat(in.startBar) ||
+                tm.ticksPerBar(in.startBar+b)!=tm.ticksPerBar(in.startBar))
+                return R::fail("edit.grid","Pulse matching requires constant metre");
+        auto grid=rgram::rhythmFigure(id,in,rng);
+        if (!grid) return grid.error();
+        std::map<Tick,rgram::RhythmEvent> mask;
+        for (const auto& event:grid->events) {
+            auto [it,added]=mask.emplace(event.start,event);
+            if (!added && event.accent>it->second.accent) it->second=event;
+        }
+        const Tick tolerance=grid->pulse/8;
+        for (auto& n:notes) {
+            auto match=mask.lower_bound(n.start-tolerance);
+            if (match==mask.end() || match->first>n.start+tolerance) continue;
+            n.velocity=rgram::kVelocity[match->second.accent];
+            n.duration=std::min(n.duration,match->second.duration);
+        }
+        return notes;
+    }
+    const int alternation=id=="ot_antiphonal" ? 1+static_cast<int>(rng.below(2)) : 1;
     if (id == "polyrhythm_layers") {
         const int a = static_cast<int>(in.param("a")), b = static_cast<int>(in.param("b"));
         const Tick bar = tm.ticksPerBar(in.startBar);
@@ -443,7 +551,68 @@ R editPassage(const std::string& id, Events notes, const StrategyInput& in, Rand
             const auto& [on,group] = *it;
             const Tick next = std::next(it)==attacks.end() ? end : std::next(it)->first;
             const Tick pos = on-left;
-            if (id=="ot_melody_foreground") {
+            if (id=="ii_brass_call_response") {
+                if (right-on<=pulse) continue;
+                for (auto* n:group) {
+                    n->velocity=b%2==0 ? 100 : 80;
+                    n->duration=std::min({n->duration,beat,right-pulse-on});
+                }
+            } else if (id=="ot_antiphonal") {
+                if (group.size()!=2 || group.front()->pitch==group.back()->pitch) continue;
+                for (auto* n:group) {
+                    n->velocity=(b/alternation)%2==0 ? 92 : 76;
+                    n->duration=std::min(n->duration,beat);
+                }
+            } else if (id=="ot_sparse_to_dense") {
+                if (registers.size()<4 || in.bars<4) continue;
+                static constexpr int levels[]{70,78,86,94};
+                for (auto* n:group) {
+                    const int rank=static_cast<int>(std::distance(registers.begin(),registers.find(n->pitch)));
+                    const int band=ot::bandOf(rank,static_cast<int>(registers.size()),4);
+                    if (band<0 || band>4*b/in.bars) continue;
+                    n->duration=std::min(n->duration,band==0 ? span : band==1 ? beat : pulse);
+                    n->velocity=levels[band];
+                }
+            } else if (id=="ot_register_partition") {
+                if (registers.size()<3) continue;
+                for (auto* n:group) {
+                    const int rank=static_cast<int>(std::distance(registers.begin(),registers.find(n->pitch)));
+                    const int band=ot::bandOf(rank,static_cast<int>(registers.size()),3);
+                    n->duration=std::min(n->duration,band==0 ? span : band==1 ? beat : pulse);
+                    n->velocity=band==0 ? 72 : band==1 ? 80 : 92;
+                }
+            } else if (id=="ii_piano_hands" || id=="ii_string_divisi" || id=="ot_octave_doubling") {
+                std::set<int> pitches;
+                for (auto* n:group) pitches.insert(n->pitch);
+                if (pitches.size()<2) continue;
+                const int bass=*pitches.begin(), top=*pitches.rbegin();
+                if (id=="ii_piano_hands") {
+                    // Split only where both hand spans fit the native limits.
+                    const int split=pitches.size()>4 || top-*std::next(pitches.begin())>12 ? 2 : 1;
+                    if (pitches.size()>5 || (split==2 && *std::next(pitches.begin())-bass>12)) continue;
+                    const int rightHand=*std::next(pitches.begin(),split);
+                    if (top-rightHand>12) continue;
+                    for (auto* n:group) {
+                        n->velocity=n->pitch<rightHand ? 70 : 88;
+                        n->duration=std::min(n->duration,beat);
+                    }
+                } else if (id=="ii_string_divisi") {
+                    if (pitches.size()>3 || std::adjacent_find(pitches.begin(),pitches.end(),
+                        [](int a,int bKey){return bKey-a<3 || bKey-a>12;})!=pitches.end()) continue;
+                    for (auto* n:group) {
+                        n->velocity=84;
+                        n->duration=std::min(n->duration,beat);
+                    }
+                } else {
+                    for (auto* n:group) {
+                        const bool lower=pitches.contains(n->pitch+12);
+                        const bool upper=pitches.contains(n->pitch-12);
+                        if (lower==upper) continue;
+                        n->velocity=lower ? 80 : 96;
+                        n->duration=std::min(n->duration,beat);
+                    }
+                }
+            } else if (id=="ot_melody_foreground") {
                 int top=0;
                 for (auto* n:group) top=std::max(top,n->pitch);
                 if (std::none_of(group.begin(),group.end(),[&](auto* n){return n->pitch<=top-3;})) continue;
@@ -612,6 +781,7 @@ Result<Events> editPerformance(const GeneratorRegistry& registry, const std::str
                                       {"scale",in.ctx.key.scale},{"channel",edits->percussion ? 9 : 0}};
         const auto applied=applyPolicy(edits->rules,context,static_cast<int>(end-start),selected,rows);
         if (!applied) return applied.error();
+        edits->targetCount=applied->targetCount;
         std::set<StableId> ids;
         for (std::size_t i=0;i<original.size();++i) {
             auto note=original[i];

@@ -118,7 +118,7 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
           indices=None, lead_section=None, credit=None, plan=None, patch_check=None, history=None,
           bin_dir=None, replay=None, resume=None, headroom_only=False, focus=None, pins=None, grid_tolerance_ticks=0, max_strength=1.0, policy=None, input_policy=None):
     start = time.monotonic()
-    cr.require(type(seconds) in (int,float) and 0 < seconds <= 30, "seconds must be in (0,30]")
+    cr.require(type(seconds) in (int,float) and 0 < seconds <= 90, "seconds must be in (0,90]")
     cr.require(type(max_strength) in (int,float) and 0<max_strength<=1,"max_strength must be in (0,1]")
     cr.require(type(grid_tolerance_ticks) is int and 0<=grid_tolerance_ticks<=30,"use 0..30 whole ticks")
     cr.require(isinstance(strategy,str) and strategy,"select a strategy ID")

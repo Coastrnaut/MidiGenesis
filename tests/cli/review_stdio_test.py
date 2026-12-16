@@ -106,7 +106,10 @@ def fixture(d):
     assert readback["primary_complete"] and row.get("scores",{}).get("midi_tracks")==28,row.get("reason")
     assert readback["attribution"]["requested"]>=512
     print("512 distinct original notes across four sections, protected readback OK",flush=True)
-    got=call("chart.review",**args)
+    assert readback["attribution"]["groups"]["completed"]+readback["attribution"]["events"]["completed"]==readback["attribution"]["completed"]
+    got=call("chart.review",**args,seconds=90)
+    assert got["summary"]["attribution"]==got["comparison"]["attribution"]
+    assert send("tools/call",name="chart.review",arguments=dict(args,seconds=91))["isError"]
     assert got["summary"]["selected"]==1 and "path" not in got["summary"]
     part=call("chart.extract",source=baseline["source"],dialect="funk",section=3,lane="BASS",boundary_policy="preserve")
     first=part["request"]["notes"][0]

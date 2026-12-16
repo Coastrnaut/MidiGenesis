@@ -240,9 +240,64 @@ require_above, bar, lane, plan and prior use inline values only. The server
 does not accept file paths. Run tests/cli/suggest_test.py with the Release
 binary directory as its argument for an isolated fixture check.
 
+#### Review19 batch selection
+
+One rule can address many supplied events. Use `--policy` alone to run
+only the requested correction. The following commands preview changes.
+
+```powershell
+.\midigenesis.exe chart-morph song.mgchart --dialect funk --section 3 --lane BASS --policy '{"match":{"pitch":[0,27]},"transpose":12}'
+.\midigenesis.exe chart-morph song.mgchart --dialect funk --section 3 --lane CLAV --policy '{"match":{"duration":[1,8],"velocity":[1,12]},"remove_matched":true}'
+```
+
+Combine filters inside `match` to require all of them.
+
+| Field | Selection |
+| --- | --- |
+| `pitch`, `velocity`, `duration` | Inclusive low and high pair. Duration is in ticks. |
+| `pitch_class` | Integer from 0 through 11, with C at 0. |
+| `window` | Section-local start and end ticks. The whole note must fit. |
+| `voice` | `highest`, `lowest`, `inner`, `upper_octave`, `lower_octave` or `single`. |
+
+Voice tests use distinct pitches starting at exactly the same tick in the
+input to the rule. Highest and lowest require at least two distinct keys.
+Octave tests require another key exactly 12 semitones away. Drum lanes
+reject voice and pitch-class selection. Explicit indices narrow the match.
+Morph freezes the target list before applying the rule and reports
+`policy_target_count`, `event_changes` and `omissions` by original index.
+
+Use `remove_matched` only with a nonempty filter and no other action.
+Removing the entire editable lane in a section is refused. With a strategy,
+the filter limits the policy only. Performance shaping can still affect
+other selected events. Use indices to restrict both. A figure editor can
+see just the selected notes, so include every needed voice for context.
+The same fields work in MCP `chart.morph` and on supplied `shape_notes`
+in `generator.run` through `input_policy`.
+
+The 144 direct performance editors include these twelve additions.
+They use existing attacks. Pitch corrections and removals require a rule.
+
+- `ii_piano_hands`, `ii_string_divisi`, `ot_octave_doubling` and
+  `ot_register_partition` balance existing voices and cap long releases.
+- `ii_brass_call_response`, `ot_antiphonal` and `ot_sparse_to_dense`
+  adjust levels and releases by phrase position and register.
+- `rg_additive_grouping`, `rg_alternating_density`, `rg_complementary`,
+  `rg_cross_rhythm` and `rg_hemiola` apply accents and duration limits
+  within one eighth of a half-beat pulse. Use constant metre, 3 to 8
+  beats per bar and 2 to 512 bars.
+
+Linked comparisons default to 30 seconds. Set `--seconds 90` or MCP
+`seconds` up to 90. Check `primary_complete` separately from
+`attribution_complete`. The `attribution.groups` and `attribution.events`
+counts cover requested, completed and pending omissions for scored bundles.
+Group checks run first. To continue a partial CLI run, use `chart_review.py`
+with `--history DIR`, then repeat the same inputs with `--resume RECORD.json`
+using the returned `history_record`. Keep the build and inputs unchanged.
+MCP does not accept client checkpoint paths.
+
 #### Review18 passage editors
 
-The catalogue offers 132 direct editors. These ten use only the
+Review18 introduced ten passage editors. These ten use only the
 performance part of the named strategy. For example, the ornament
 editor delays eligible attacks and keeps their release times. It never
 inserts grace notes. Use `chart-morph --catalog` to check editable fields.

@@ -493,11 +493,11 @@ Result<Json> morphChart(const Json& request) {
     if (morph.contains("policy")) {
         result.value()["omissions"]=omissions;
         result.value()["policy"]=morph["policy"];
-        result.value()["policy_target_count"]=static_cast<int>(targets.size());
+        result.value()["policy_target_count"]=policy.targetCount;
     }
     if (native) {
         result.value()["input_policy"]=prepared.rules;
-        result.value()["policy_target_count"]=selected.empty()?size:static_cast<int>(selected.size());
+        result.value()["policy_target_count"]=prepared.targetCount;
         result.value()["omissions"]=omissions;
     }
     result.value()["event_changes"] = std::move(changed);
