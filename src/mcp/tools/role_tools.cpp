@@ -319,14 +319,21 @@ Result<std::vector<ai::ClientTool>> buildRoleClientTools(const ToolRegistry& reg
             t.identity = {"registry", name, spec->version, std::string(orch::toolClassName(e.cls)), readsSong ? "base" : "stateless"};
         }
         const bool propose = e.cls == orch::ToolClass::Propose;
-        t.handler = [&registry, &song, &run, name, propose, scope](const Json& offeredInput) -> ai::ToolOutcome {
+        t.handler = [&registry, &song, &run, name, propose, e, scope](const Json& offeredInput) -> ai::ToolOutcome {
             if (run.mainChanged) return {false, "mcp.roletools.main_changed: the main branch changed during this run; no further tool calls"};
             ToolContext ctx;  // fresh deadline per call; bound to the song workspace only
             ctx.songWorkspace = &song;
-            // MG-1227: under statistics only the tools that read the song take no input, so nothing a model adds (such as
-            // include_score) reaches the registry, even if a loop without schema checks passed it through.
-            const bool bare = scope == orch::ContentScope::StatisticsOnly && name.rfind("song.", 0) == 0;
-            const Json input = bare ? Json::object() : offeredInput;
+            // MG-1227: only the offered optional parameters reach the registry (a withheld parameter is dropped even if a
+            // loop without schema checks passed it through).
+            Json input = offeredInput;
+            if (offeredInput.isObject())
+                for (const auto& [tool, param] : orch::kNoteEventParams)
+                    if (name == tool && offeredInput.contains(param) &&
+                        std::find(e.optional.begin(), e.optional.end(), std::string(param)) == e.optional.end()) {
+                        JsonObject copy = offeredInput.asObject();  // a deep enough copy: the shared input is never changed
+                        copy.erase(param);
+                        input = Json(std::move(copy));
+                    }
             auto out = registry.call(name, input, ctx);  // validates the full registry schema
             if (!out) return {false, "unknown tool"};
             run.calls.push_back(name);

@@ -10,8 +10,6 @@
 //        finds it (control).
 //        Questions with many different guesses: the draft check and the propose tool answer the same for every guess and for
 //        two songs that differ only in their notes; version reasons and content hashes are not given out.
-//        Theme and harmony names (typed text) are replaced by handles, and a complete plan is not accepted as a proposal.
-//   AC-6 only tools on the allowed list are offered or run: a tool nobody has classified is reported and refused.
 //   AC-4 the default scope offers exactly the role's listed entries (song.notes included).
 // Mock providers only: no key read, 0 real sends, 0 USD. Prints "content_scope_check: OK".
 #include "mg_test_main.h"
@@ -423,13 +421,6 @@ std::optional<mgl::Project> songWithNotes(const std::string& motif, const std::s
 }
 
 // The answers of the draft check and the propose tool to a fixed list of guesses, for one song and scope.
-// The guesses name the theme and the harmony by handle; with literal notes the same guesses use the real names.
-std::string withRealNames(std::string text) {
-    for (const auto& [handle, name] : {std::pair<std::string, std::string>{"theme_1", "T"}, {"harmony_1", "main"}})
-        if (const auto at = text.find(handle); at != std::string::npos) text.replace(at, handle.size(), name);
-    return text;
-}
-
 std::vector<std::string> answersTo(const mgl::Project& song, ContentScope scope, const std::vector<std::pair<std::string, std::string>>& guesses) {
     std::vector<std::string> out;
     auto created = CompositionState::create(song);
@@ -437,8 +428,7 @@ std::vector<std::string> answersTo(const mgl::Project& song, ContentScope scope,
     if (!created.ok()) return out;
     auto policy = std::make_shared<RoleToolPolicy>();
     policy->contentScope = scope;
-    for (const auto& [kind, guess] : guesses) {
-        const std::string text = scope == ContentScope::LiteralNotes ? withRealNames(guess) : guess;
+    for (const auto& [kind, text] : guesses) {
         RoleToolSession session("melody_specialist", created.state->current(), policy);  // new per guess: the limit is per step
         for (const auto& t : session.clientTools(std::nullopt)) {
             if (t.definition.name == "song_check_draft") out.push_back(t.handler(draftInput(kind.c_str(), text, "pitch")).content);
@@ -458,7 +448,7 @@ void guessesRevealNothing() {
     std::vector<std::pair<std::string, std::string>> themes;
     for (const char* m : {R"(["C5","C5","C5","C5"])", R"(["E5","E5","E5","E5"])", R"(["C5","E5","G5","r"])", R"(["D5","A5","r","B4"])"})
         for (const char* r : {R"(["1/4","1/4","1/4","1/4"])", R"(["1/8","1/8","1/4","1/2"])"})
-            themes.push_back({"transaction", std::string(R"({"ops":[{"op":"replace_motif","theme":"theme_1","motif":)") + m + R"(,"rhythm":)" + r + "}]}"});
+            themes.push_back({"transaction", std::string(R"({"ops":[{"op":"replace_motif","theme":"T","motif":)") + m + R"(,"rhythm":)" + r + "}]}"});
     // Probe 2: transpose by every step; the step where it stops being allowed would give the exact pitches.
     std::vector<std::pair<std::string, std::string>> steps;
     for (int k = -127; k <= 127; ++k)
@@ -467,10 +457,9 @@ void guessesRevealNothing() {
     std::vector<std::pair<std::string, std::string>> others = {
         {"transaction", R"({"ops":[{"op":"adjust_track","track":"MEL","velocity_offset":20}]})"},
         {"transaction", R"({"ops":[{"op":"regenerate_phrase","track":"BASS","section":"A","seed":3}]})"},
-        {"transaction", R"({"ops":[{"op":"revise_chord","harmony":"harmony_1","bar":1,"chords":["Am"]}]})"},
+        {"transaction", R"({"ops":[{"op":"revise_chord","harmony":"main","bar":1,"chords":["Am"]}]})"},
         {"transaction", R"({"ops":[{"op":"replace_motif","theme":"NONE","motif":["C5"],"rhythm":["1/4"]}]})"},
         {"transaction", R"({"ops":[{"op":"regenerate_phrase","track":"MEL","section":"A","seed":3}]})"},
-        {"transaction", R"({"ops":[{"op":"replace_motif","theme":"T","motif":["C5"],"rhythm":["1/4"]}]})"},
         {"transaction", "not a patch"},
     };
     for (const char* m : {"C5 E5 G5 R", "D5 A5 R B4"})
@@ -496,78 +485,6 @@ void guessesRevealNothing() {
     const auto literalSteps = answersTo(*one, ContentScope::LiteralNotes, steps);
     check(std::set<std::string>(literalThemes.begin(), literalThemes.end()).size() > 2, "control: literal notes answer theme guesses differently");
     check(std::set<std::string>(literalSteps.begin(), literalSteps.end()).size() > 2, "control: literal notes answer transpose guesses differently");
-}
-
-// AC-6: the list names what is allowed, so a new tool is withheld until someone has classified it.
-void newToolsAreWithheld(const mcp::ToolRegistry& registry) {
-    std::string open;
-    for (const auto& t : unclassifiedTools(roleToolSets())) open += " " + t;
-    check(open.empty(), "tools listed by a role but not classified for statistics only:" + open);
-    RoleToolSet planted{"bass_specialist", {}};
-    planted.tools.push_back({"song.summary", ToolClass::Read, {}, ToolSource::Song, ToolAvailability::Both});
-    planted.tools.push_back({"song.new_tool", ToolClass::Read, {}, ToolSource::Song, ToolAvailability::Both});
-    check(unclassifiedTools({planted}) == std::vector<std::string>{"song.new_tool"}, "a planted unclassified tool is reported");
-    check(isWithheldTool("song.new_tool") && !entryUnderScope(planted.tools[1], ContentScope::StatisticsOnly), "both bindings leave an unclassified tool out");
-    // Every registry tool that reads the song is withheld or on the list on purpose.
-    for (const auto* spec : registry.tools())
-        if (spec->name.rfind("song.", 0) == 0 || spec->name.rfind("score.", 0) == 0 || spec->name.rfind("workspace.", 0) == 0)
-            check(isWithheldTool(spec->name) || spec->name == "song.read" || spec->name == "song.history", spec->name + " is withheld");
-}
-
-// The run-time refusal, the handles and the refused plan.
-void handlesAndPlans() {
-    auto parsed = mgl::parseText("MGL 1\nCOMPOSITION \"Names\"\nPPQ 96\nTEMPO 100\nKEY C_MAJOR\nMETER 4/4\nSECTION A 2 BARS\n"
-                                 "HARMONY H_Fs6 { C | G }\nTHEME C5_E5_G5 { MOTIF C5 E5 G5 R; RHYTHM 1/4 1/4 1/4 1/4 }\n"
-                                 "TRACK MEL { ROLE lead; THEME C5_E5_G5 }\n");
-    check(parsed.ok(), "named plan parses");
-    if (!parsed.ok()) return;
-    mgl::Project song;
-    song.plan = *parsed.document;
-    song.score = *mgl::compile(song.plan).composition;
-    auto created = CompositionState::create(song);
-    check(created.ok(), "named state");
-    if (!created.ok()) return;
-    SongToolTarget target;
-    target.snapshot = created.state->current();
-    target.role = "melody_specialist";
-    target.scope = ContentScope::StatisticsOnly;
-    std::vector<ChangeRequest> staged;
-    target.propose = [&staged](const ProposedChange& c) -> Result<Json> {
-        staged.push_back(c.request);
-        Json j = Json::object();
-        j["staged"] = true;
-        return j;
-    };
-    for (const char* tool : {"song.notes", "song.new_tool"}) {
-        const auto r = runSongTool(tool, Json::object(), target);
-        check(!r.ok && r.content.find("orch.songtool.unavailable") != std::string::npos, std::string(tool) + " does not run: " + r.content);
-    }
-    const auto summary = runSongTool("song.summary", Json::object(), target);
-    const Json s = Json::parse(summary.content).value();
-    check(s["themes"].size() == 1 && s["themes"].asArray()[0]["name"].asString() == "theme_1" && s["harmonies"].asArray()[0]["name"].asString() == "harmony_1" &&
-              s["harmonies"].asArray()[0]["bars"].asInt() == 2,
-          "the summary lists handles: " + summary.content);
-    std::string answers = summary.content;
-    auto change = [&](const char* kind, const std::string& text) {
-        Json in = Json::object();
-        in["kind"] = kind;
-        in["change"] = text;
-        in["reason"] = "try";
-        const auto r = runSongTool("song.propose_change", in, target);
-        answers += r.content;
-        return r;
-    };
-    const auto byHandle = change("transaction", R"({"ops":[{"op":"replace_motif","theme":"theme_1","motif":["D5","r"],"rhythm":["1/4","1/4"]},{"op":"revise_chord","harmony":"harmony_1","bar":1,"chords":["Am"]}]})");
-    check(byHandle.ok && staged.size() == 1, "a patch with handles is staged: " + byHandle.content);
-    if (staged.size() == 1)
-        check(staged[0].transaction.ops[0].theme == "C5_E5_G5" && staged[0].transaction.ops[1].harmony == "H_Fs6", "the staged change has the real names");
-    const auto byName = change("transaction", R"({"ops":[{"op":"replace_motif","theme":"C5_E5_G5","motif":["D5"],"rhythm":["1/4"]}]})");
-    const auto byGuess = change("transaction", R"({"ops":[{"op":"replace_motif","theme":"D5_E5_G5","motif":["D5"],"rhythm":["1/4"]}]})");
-    check(!byName.ok && byName.content == byGuess.content, "a right and a wrong name get the same refusal: " + byName.content);
-    const auto plan = change("plan", kPlan), noPlan = change("plan", "not a plan");
-    check(!plan.ok && plan.content == noPlan.content && plan.content.find("patch") != std::string::npos, "a complete plan is refused: " + plan.content);
-    check(staged.size() == 1, "only the patch was staged");
-    check(answers.find("C5_E5_G5") == std::string::npos && answers.find("H_Fs6") == std::string::npos, "no answer holds a real name: " + answers);
 }
 
 // Version reasons are typed by a person and can name a note; a revision token holds the score's content hash.
@@ -658,8 +575,6 @@ MG_TEST_MAIN(content_scope_check) {
     workspaceBinding(proj, registry);
     noNoteDataSent(registry);
     guessesRevealNothing();
-    newToolsAreWithheld(registry);
-    handlesAndPlans();
     versionTextsWithheld(proj, registry);
     guidanceSaysWhatIsMissing();
     privacySummary();

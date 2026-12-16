@@ -136,30 +136,24 @@ std::optional<ContentScope> contentScopeFromName(std::string_view name) {
     return std::nullopt;
 }
 
-namespace {
-template <std::size_t N>
-bool listed(const char* const (&names)[N], std::string_view tool) {
-    return std::any_of(names, names + N, [&](const char* n) { return tool == n; });
+bool isNoteEventTool(std::string_view tool) {
+    for (const char* t : kNoteEventTools)
+        if (tool == t) return true;
+    return false;
 }
-}  // namespace
 
-bool isNoteEventTool(std::string_view tool) { return listed(kNoteEventTools, tool); }
-
-bool isWithheldTool(std::string_view tool) { return !listed(kStatisticsOnlyTools, tool); }
-
-std::vector<std::string> unclassifiedTools(const std::vector<RoleToolSet>& sets) {
-    std::set<std::string> out;
-    for (const auto& s : sets)
-        for (const auto& e : s.tools)
-            if (int(listed(kStatisticsOnlyTools, e.tool)) + int(listed(kNoteEventTools, e.tool)) + int(listed(kFullScoreTools, e.tool)) != 1) out.insert(e.tool);
-    return {out.begin(), out.end()};
+bool isWithheldTool(std::string_view tool) {
+    for (const char* t : kFullScoreTools)
+        if (tool == t) return true;
+    return isNoteEventTool(tool);
 }
 
 std::optional<RoleToolEntry> entryUnderScope(const RoleToolEntry& e, ContentScope scope) {
     if (scope == ContentScope::LiteralNotes) return e;
     if (isWithheldTool(e.tool)) return std::nullopt;
     RoleToolEntry out = e;
-    if (out.tool.rfind("song.", 0) == 0) out.optional.clear();  // e.g. include_score of song.read returns every note
+    for (const auto& [tool, param] : kNoteEventParams)
+        if (out.tool == tool) out.optional.erase(std::remove(out.optional.begin(), out.optional.end(), std::string(param)), out.optional.end());
     return out;
 }
 

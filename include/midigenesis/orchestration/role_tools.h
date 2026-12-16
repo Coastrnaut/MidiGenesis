@@ -60,9 +60,8 @@ struct RoleToolSet {
 };
 
 // MG-1227: the content scope of a tool-using role task. LiteralNotes (default) offers the role's whole set as before;
-// StatisticsOnly offers only the tools on the kStatisticsOnlyTools list, without the optional parameters of the song tools,
-// where the tool list is built (session and workspace binding). A tool added later is therefore withheld until someone
-// has checked it and put it on the list. A model call
+// StatisticsOnly leaves out every tool that returns the song's note material (kNoteEventTools) and the optional parameters that make
+// a tool return the score (kNoteEventParams), where the tool list is built (session and workspace binding). A model call
 // to a tool that was not offered is refused by the strict tool loop (tool.unknown). The tools that stay never let a model
 // work out a note by asking again with other input: the draft check and the propose tool look at a copy of the song
 // without its notes (song_tools.h), and version reasons and content hashes are left out (mcp/role_tools.h). Contract:
@@ -74,27 +73,17 @@ std::optional<ContentScope> contentScopeFromName(std::string_view name);
 // song.notes: the note events. song.plan: the MGL text, whose PATCH statements carry pitch, position, length and velocity
 // and whose themes name pitches. song.motifs: a theme's scale degrees and durations, i.e. its melody.
 inline constexpr const char* kNoteEventTools[] = {"song.notes", "song.plan", "song.motifs"};
+// {tool, optional parameter}: song.read's include_score returns the canonical score with every note.
+inline constexpr std::pair<const char*, const char*> kNoteEventParams[] = {{"song.read", "include_score"}};
 bool isNoteEventTool(std::string_view tool);
 // song.propose takes the complete changed score, which a model without the notes cannot write; its answer would also
 // confirm a guessed score by its content hash.
 inline constexpr const char* kFullScoreTools[] = {"song.propose"};
-// The tools checked for statistics_only. The song.* ones give statistics, or look at the song without its notes. The others
-// never see the song: they compute from their input or read a catalogue.
-inline constexpr const char* kStatisticsOnlyTools[] = {
-    "song.summary", "song.sections", "song.harmony", "song.metrics", "song.check_draft", "song.propose_change", "song.read", "song.history",
-    "arrangement.sections", "arrangement.templates", "arrangement.transition", "engines.search", "generator.arpeggio", "generator.bass",
-    "generator.chords", "generator.describe", "generator.drums", "generator.melody", "guide.read", "harmony.cadence", "harmony.modulation",
-    "harmony.progression", "harmony.substitute", "harmony.voicing", "melody.constrained", "melody.counterpoint", "melody.motif",
-    "melody.phrase", "melody.vary", "metrics.catalog", "mgl.format", "mgl.validate", "rhythm.accent", "rhythm.drums", "rhythm.fill",
-    "rhythm.groove", "rhythm.polyrhythm"};
-// True when statistics_only leaves the tool out: every name that is not on kStatisticsOnlyTools, known or not.
+// True when statistics_only leaves the tool out (kNoteEventTools and kFullScoreTools).
 bool isWithheldTool(std::string_view tool);
 // The entry as offered under `scope`: nullopt when the tool is withheld; otherwise the entry with withheld optional
 // parameters removed (LiteralNotes: the entry unchanged).
 std::optional<RoleToolEntry> entryUnderScope(const RoleToolEntry& e, ContentScope scope);
-
-// The tools of `sets` that are not on exactly one of the three lists above: nobody has decided about them. Must be empty.
-std::vector<std::string> unclassifiedTools(const std::vector<RoleToolSet>& sets);
 
 // The 20 sets in role-profile order.
 const std::vector<RoleToolSet>& roleToolSets();
