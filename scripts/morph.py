@@ -53,7 +53,7 @@ def settings(notes, profiles, deadline):
 
 def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both", seconds=30,
           indices=None, lead_section=None, credit=None, plan=None, patch_check=None, history=None,
-          bin_dir=None, replay=None, resume=None):
+          bin_dir=None, replay=None, resume=None, headroom_only=False):
     start = time.monotonic()
     cr.require(type(seconds) in (int,float) and 0 < seconds <= 30, "seconds must be in (0,30]")
     cr.require(isinstance(strategy,str) and strategy,"select a strategy ID")
@@ -77,6 +77,16 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
                    and (indices is None or len(indices)==len(selected)), "invalid editable note indices")
         names={s["id"] for s in catalogue}
         cr.require(strategy in names or strategy in ("all","both"),"unknown strategy")
+        if headroom_only:
+            cr.require(headroom_only is True,"headroom_only must be boolean")
+            pin=part if lane==lead and (lead_section or section)==section else runner.extract(base,lead,lead_section or section)
+            baseline,_=runner.score(base,lead,pin["track"],fresh=True)
+            goal=guards.get("goal",.9)
+            cr.require(cr.bounded_file(src,262144)==raw,"original changed")
+            return dict(baseline=baseline,lead=lead,track=pin["track"],source_sha256=sha256,
+                        goal_check=ev.goal_check(baseline,goal),scored=0,proposed=0,recommendation=None,
+                        velocity_ceiling=ev.velocity_bounds(runner.tracks,part,selected,baseline,goal,guards),
+                        elapsed_seconds=time.monotonic()-start,decision="baseline only")
         locks={j:set(guards.get("all_lanes",[])) for j in selected}
         for lock in guards.get("locks",[]):
             if (lock["lane"],lock["section"])==(lane,section):
@@ -104,7 +114,7 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
                 continue
             fields=registry.PERFORMANCE[name]
             allowed=sorted(j for j in selected if not locks[j].intersection(fields)
-                           and not ("release" in locks[j] and "duration" in fields))
+                           and not ("release" in locks[j] and ("duration" in fields or "start" in fields)))
             if not allowed:
                 audit["skipped"][name]="field locked"
                 continue
@@ -150,12 +160,13 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
         if not complete:
             top=None
         decisions = [dict(index=r["index"],setting=knobs[r["index"]-1],status=r["status"],
-                          velocity=r.get("scores",{}).get("velocity"),coverage_changes=r.get("coverage_changes"),range_policy=r.get("range_policy"),
+                          motion=r.get("motion"),velocity=r.get("scores",{}).get("velocity"),coverage_changes=r.get("coverage_changes"),range_policy=r.get("range_policy"),
                           reason=r.get("reason"),chart=r.get("scores",{}).get("chart"),
                           midi=r.get("scores",{}).get("midi"),midi_sha256=r.get("scores",{}).get("midi_sha256"),
                           source_sha256=r.get("source_sha256"),delta=r.get("delta")) for r in rows]
         return dict(catalogue=audit,requested=COUNT,proposed=len(edits),scored=report["counts"]["evaluated"],
-                    distinct=distinct,complete=complete,primary_complete=report["primary_complete"],
+                    distinct=distinct,complete=complete,distinct_eligible_midi=report["distinct_eligible_midi"],
+                    motion_rejections=report["motion_rejections"],primary_complete=report["primary_complete"],
                     attribution_complete=report["attribution_complete"],eligible=len(report["ranking"]),ranking=report["ranking"],
                     decisions=decisions,source_sha256=report["source_sha256"],baseline=report.get("baseline"),
                     recommendation=top,decision=report["decision"] if complete else "retain original: fewer than 50 distinct scored exports",
@@ -179,8 +190,35 @@ def main():
     parser.add_argument("--credit")
     for name in ("plan","patch-check","history","bin-dir","resume","replay"):
         parser.add_argument("--"+name,type=Path)
+    parser.add_argument("--headroom-only",action="store_true")
+    parser.add_argument("--edits",type=Path,help="compare up to 50 explicit existing-event bundles")
+    parser.add_argument("--reference-midi",type=Path)
+    parser.add_argument("--midi-sha256")
+    parser.add_argument("--require-above",type=float)
     try:
-        result=morph(**vars(parser.parse_args()))
+        args=parser.parse_args()
+        if args.edits:
+            import deliver_review as delivery
+            cr.require(args.reference_midi and args.midi_sha256 and args.strategy=="both" and args.indices is None and not args.headroom_only and
+                       all(getattr(args,k) is None for k in ("history","resume","replay","credit")),
+                       "supply credited reference MIDI and hash without profile or history options")
+            supplied=delivery.load(args.edits)
+            cr.require(isinstance(supplied,list) and 1<=len(supplied)<=50,"use 1..50 supplied Morph alternatives")
+            with tempfile.TemporaryDirectory(prefix="mg-linked-") as scratch:
+                args.deliver=Path(scratch)/"verified"
+                args.roles=None
+                args.bin_dir=args.bin_dir or Path(__file__).resolve().parent
+                del args.history,args.replay,args.resume,args.credit
+                status=delivery.execute(args)
+                status.pop("path")
+                report=json.loads((args.deliver/"manifest.json").read_bytes())
+                report.pop("handoff")
+                result=dict(summary=status,comparison=report)
+        else:
+            cr.require(args.reference_midi is None and args.midi_sha256 is None and args.require_above is None,
+                       "use --edits to compare reference pairs")
+            del args.edits,args.reference_midi,args.midi_sha256,args.require_above
+            result=morph(**vars(args))
         print(json.dumps(result,allow_nan=False,separators=(",",":")))
     except cr.BudgetExpired:
         print(json.dumps({"timed_out":True,"complete":False,"recommendation":None}))

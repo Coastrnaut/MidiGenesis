@@ -29,6 +29,7 @@ PARAMS = {
     "lead_section":{"type":"integer","minimum":1},
     "strategy":{"type":"string","description":"both, all, or registry ID. Only existing performance controls edit. Other IDs inspect."},
     "seconds":{"type":"number","exclusiveMinimum":0,"maximum":30},
+    "headroom_only":{"type":"boolean"},
     "plan":{"type":"object"},"credit":{"type":"string","maxLength":4096},
     "indices":{"type":"array","maxItems":4096,"items":{"type":"integer","minimum":1}},
 }
@@ -87,7 +88,7 @@ def invoke(payload):
         src.write_bytes(text.encode())
         if "plan" in args:
             guard=args.pop("plan")
-            if not isinstance(guard,dict) or set(guard)-{"locks","all_lanes","stops","goal","velocity_limits","lane_ranges"}:
+            if not isinstance(guard,dict) or set(guard)-{"locks","all_lanes","stops","goal","velocity_limits","lane_ranges","motion"}:
                 raise ValueError("Use inline protections only")
             args["plan"]=Path(tmp)/"guards.json"
             args["plan"].write_text(json.dumps(guard,allow_nan=False),encoding="utf8")
@@ -128,6 +129,8 @@ def public_tools():
                       "minItems":1,"maxItems":256},plan={"type":"object","description":"Inline protections only. No paths."},
                       roles={"type":"object"},patches={"type":"object","description":"Inline profiles by lane"},
                       require_above={"type":"number","minimum":0,"maximum":1})
+    tools[0]=dict(TOOL,inputSchema=dict(TOOL["inputSchema"],properties={**PARAMS,**properties}),
+                  description="Inspect a baseline, compare performance profiles, or verify up to 50 supplied linked edits with original MIDI.")
     for name in (["chart.review","chart.deliver"] if HANDOFF_ROOT else ["chart.review"]):
         write=name=="chart.deliver"
         tools.append(dict(name=name,description=("Save a new verified pair handoff under the configured root."
@@ -211,7 +214,12 @@ def respond(req):
         reply["result"]={k:out[k] for k in ("content","structuredContent","isError") if k in out}
     elif method == "tools/call" and params.get("name") in ("morph","morph.opportunities","chart.review","chart.deliver"):
         try:
-            if params["name"].startswith("chart."):
+            if params["name"]=="morph" and "edits" in params.get("arguments",{}):
+                values=params["arguments"]
+                if not isinstance(values["edits"],list) or len(values["edits"])>50:
+                    raise ValueError("Use 1..50 supplied Morph alternatives")
+                result=compare_inline(values,False)
+            elif params["name"].startswith("chart."):
                 result=compare_inline(params.get("arguments"),params["name"]=="chart.deliver")
             else:
                 result = (invoke if params["name"]=="morph" else opportunities)(params.get("arguments"))

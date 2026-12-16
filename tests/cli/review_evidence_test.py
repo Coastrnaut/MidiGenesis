@@ -32,6 +32,30 @@ def diagnostic_checks():
     sys.path.insert(0,str(SCRIPT.parent))
     import review_evidence as ev
     from itertools import product
+    import chart_review as cr
+    from types import SimpleNamespace
+    anchor=dict(request=dict(notes=[dict(start=40,duration=102,pitch=50,velocity=55)],scope_sha256="a"*64,
+                             lane="A",section=2),begin_tick=480,end_tick=960)
+    peer=dict(request=dict(notes=[dict(start=157,duration=10,pitch=60,velocity=70)],scope_sha256="b"*64,
+                           lane="B",section=2),begin_tick=480,end_tick=960)
+    runner=SimpleNamespace(scope=lambda *args:peer)
+    ref=dict(lane="B",section=2,index=1)
+    def resolve(**kwargs):
+        return cr.directed_step(runner,None,anchor,dict(morph=dict(changes=[dict(index=1,**kwargs)])))["morph"]["changes"][0]
+    assert resolve(octaves=1,gap_to=dict(ref,ticks=31),accent_from=dict(ref,delta=-5))==dict(index=1,pitch=62,duration=86,velocity=65)
+    assert resolve(start_delta=4,release_delta=0)==dict(index=1,start=44,duration=98)
+    for wrong in (dict(octaves=1,pitch=62),dict(velocity_delta=-55),dict(scope_sha256="c"*64),dict(gap_to=dict(ref,ticks=300))):
+        try:
+            resolve(**wrong)
+        except ValueError:
+            continue
+        raise AssertionError("unsafe directed edit accepted")
+    conductor={"other":[(480,255,81,(1000000).to_bytes(3,"big"))]}
+    e=dict(before=dict(start=470,duration=20),after=dict(start=480,duration=10),index=1)
+    measured=ev.motion_check([dict(lane="A",section=2,events=[e],begin=0)],{"conductor":conductor},
+                             {"*":{"max_start_ms":15},"A":{"min_duration_ratio":.8}})
+    assert abs(measured["max_start_ms"]-1000/96)<1e-7 and measured["max_release_ms"]==0
+    assert measured["violations"]==1 and measured["first"]["field"]=="min_duration_ratio"
     # Order-statistic bound must agree with exhaustive endpoint choices.
     values=[8,22,40,65,97,115,120]*5
     notes=[dict(start=i*50,duration=10,pitch=60,velocity=v) for i,v in enumerate(values)]

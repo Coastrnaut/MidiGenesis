@@ -524,9 +524,52 @@ def finish_report(report):
     report["next_measurement"] = ("Compare the changed phrase against the return with matched audio."
                                   if report["ranking"] else "Inspect fixed metric gaps, refusals and coverage before repeating.")
 
+def validate_motion(plan):
+    rules=plan.get("motion",{})
+    require(isinstance(rules,dict),"motion must map lane names or * to limits")
+    for lane,limits in rules.items():
+        require((lane=="*" or lane.isalnum()) and isinstance(limits,dict) and limits,
+                "expected a lane and motion limits")
+        for key,v in limits.items():
+            require(key in ("max_start_ms","max_release_ms","min_duration_ratio","max_duration_ratio") and
+                    type(v) in (float,int) and math.isfinite(v) and v>=0,"invalid motion limit")
+        require(limits.get("min_duration_ratio",0)<=1<=limits.get("max_duration_ratio",1),
+                "duration limits must allow the unchanged performance")
+
+
+def motion_check(changes, tracks, rules):
+    seconds=event_times(tracks["conductor"])
+    result=dict(max_start_ms=0.,max_release_ms=0.,min_duration_ratio=None,max_duration_ratio=None,
+                violations=0,first=None)
+    for scope in changes:
+        limits={**rules.get("*",{}),**rules.get(scope["lane"],{})}
+        for event in scope["events"]:
+            before=event.get("before")
+            if before is None:
+                require(not limits,"motion limits require original event identity")
+                continue
+            after=event["after"]
+            a,b=(scope["begin"]+n["start"] for n in (before,after))
+            off1,off2=a+before["duration"],b+after["duration"]
+            shift=(seconds(b)-seconds(a))*1000
+            release=(seconds(off2)-seconds(off1))*1000
+            ratio=after["duration"]/before["duration"]
+            event["motion"]=dict(start_ms=shift,release_ms=release,duration_ratio=ratio)
+            for key,value in (("max_start_ms",abs(shift)),("max_release_ms",abs(release)),
+                              ("min_duration_ratio",ratio),("max_duration_ratio",ratio)):
+                choose=min if key.startswith("min") else max
+                result[key]=value if result[key] is None else choose(result[key],value)
+                if key in limits and abs(choose(value,limits[key])-limits[key])>1e-8:
+                    result["violations"]+=1
+                    if not result["first"]:
+                        result["first"]=dict(lane=scope["lane"],section=scope["section"],index=event["index"],
+                                             tick=a,field=key,limit=limits[key],actual=value)
+    return result
+
+
 def plan_scopes(plan, edits, lane, section):
     require(isinstance(plan, dict) and set(plan) <= {"hypothesis","goal","locks","stops","all_lanes",
-            "windows","repeat","kit","audio","profiles","require_measured","max_warnings","floors","lane_ranges","velocity_limits"},
+            "windows","repeat","kit","audio","profiles","require_measured","max_warnings","floors","lane_ranges","velocity_limits","motion"},
             "unrecognized plan field")
     require(isinstance(plan.get("hypothesis",""),str), "invalid hypothesis")
     goal = plan.get("goal",.9)
@@ -534,6 +577,7 @@ def plan_scopes(plan, edits, lane, section):
     for key in ("repeat","require_measured"):
         require(type(plan.get(key, False)) is bool, "invalid flag")
     require(set(plan.get("all_lanes", [])) <= {"start","release","duration","velocity","pitch"}, "invalid global lock")
+    validate_motion(plan)
     limits = plan.get("velocity_limits", [1,127])
     require(isinstance(limits,list) and len(limits)==2 and all(type(v) is int for v in limits)
             and 1<=limits[0]<=limits[1]<=127, "invalid velocity limits")

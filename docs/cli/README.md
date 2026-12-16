@@ -204,6 +204,46 @@ separately. `seconds` splits analyser calls, verification calls (including
 extraction, writes, checks and export), and other work. The timer is a
 limit, so a completed list returns early.
 
+#### Protected editing across lanes
+
+Use `morph --headroom-only` (MCP `headroom_only=true`) for baseline scores
+and conditional ceilings without testing any edits. A ceiling is conditional
+on its listed assumptions. It cannot predict audibility.
+
+For up to 50 supplied alternatives call `morph.py` with the usual source,
+SHA, lane, section, lead, dialect and weights, plus `--edits FILE`,
+`--reference-midi ORIGINAL.mid` and `--midi-sha256 HASH`. MCP `morph`
+accepts the same inline edits, reference_base64 and midi_sha256 as
+chart.review. Use chart.deliver to retain verified files in a fresh directory.
+This mode compares the supplied alternatives as a batch. It does not fill
+unused slots or select new passages. Include the combined bundle as one
+alternative. Omission checks measure its parts separately, with group,
+section and lane checks ahead of single attacks when time allows.
+
+Each bundle row names lane, section and original one-based index or event id.
+Optionally bind scope_sha256. Use explicit start, duration, velocity or pitch.
+Relative controls are octaves, semitones, start_delta, duration_delta,
+release_delta and velocity_delta. Time values use 480 ticks per quarter.
+release_delta measures from the original note end even if the onset moves.
+For a handoff, gap_to takes a reference lane, section, index and signed ticks
+of clearance before that reference's original attack. accent_from takes
+the same reference and a signed velocity delta. References always use
+the pinned original. Place locks on the receiver to preserve its onset or
+accent. Conflicting controls, ambiguous IDs and invalid ranges are refused.
+
+Example optional plan for the reviewer's limits
+
+```json
+{"motion":{"*":{"max_start_ms":15,"max_release_ms":25},
+           "BASS":{"min_duration_ratio":0.8,"max_duration_ratio":1.2}}}
+```
+
+The wildcard is the default for all lanes. A lane overrides individual fields.
+These example limits apply only when supplied. Duration ratios use ticks.
+Onset and release shifts use the conductor tempo map. Review motion.first,
+motion_rejections and distinct_eligible_midi before comparing raw gains.
+Motion violations disqualify a take without changing its scores.
+
 #### One-call performance comparison
 
 Run the local preview with the matching binaries. No edits file is
@@ -229,6 +269,11 @@ Use `--strategy all` to inspect the registry and compare all supported
 existing-note controls. In addition to the two velocity controls, this
 includes `ex_articulation_contrast` (duration), `ex_cadence_ritardando`,
 `ex_ensemble_timing` and `ex_rubato_compensation` (start and duration).
+Five groove editors add gv_accent_redistribution (velocity) and
+gv_correlated_timing, gv_laid_back_bass, gv_push_pull and gv_swing_curve
+(onsets). They use the native groove amount 0.6 and require at least two
+bars with a constant pulse. Register-dependent rules use the context
+midpoint. The ghost variation may add attacks and is excluded.
 Pitches, attack counts, routing and controllers stay fixed. The result
 lists active controls and skipped controls with reasons. A single other
 registry ID returns inspection only. No missing adapter is simulated.
@@ -469,7 +514,7 @@ The operator sets this directory. Tool requests cannot supply paths.
 | `generator.describe` | Supply strategy ID in strategy. Metadata only, without musical probes. |
 | `chart.check`, `chart.extract`, `chart.analyze` | Validate, inspect editable events and measure a pinned lead. |
 | `morph.opportunities` | Send source, sha256, dialect, lead and scopes. Each scope names lane and section. Optional bars are inclusive local one-based bounds. Use event_ids from passage_ids to narrow further. Filter with filters.ids or filters.effects. Category guidance is observational. |
-| `morph` | Use both for dynamics or all for six performance controls. Other IDs return observations. |
+| `morph` | Use both for dynamics or all for eleven performance controls. Other IDs return observations. |
 | `chart.review` | Compare explicit edits against the reference without retaining files. |
 | `chart.deliver` | Repeat the same verification and save results in a fresh subdirectory. No installation. |
 

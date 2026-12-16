@@ -121,6 +121,9 @@ def smoke(folder, seconds):
                                          {"morph": {"strategy": "not_in_registry", "seed": 7}}])
         check(mixed["completed"] == len(strategies)+3, "mixed batch incomplete")
         check(mixed["results"][-1]["status"] == "refused", "unsupported strategy")
+        for r in mixed["results"][:-1]:
+            if "scores" not in r:
+                print(r["edit"],r["reason"],flush=True)
         check(all("scores" in r for r in mixed["results"][:-1]), "mixed scoring")
         check(mixed["results"][-3]["changes"] == 1, "explicit timing override")
         print("catalog", len(catalog), "mixed", round(elapsed,3), "results",

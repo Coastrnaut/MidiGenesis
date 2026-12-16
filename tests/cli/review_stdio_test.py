@@ -50,7 +50,8 @@ def discover():
         evidence="ID" if any(w in name for k,_,_ in registry.RULES for w in k.split("|")) else "category" if effect else "none"
         audit.append([name,entry["category"],",".join(entry["roles"]),entry["enabled"],direct,
                       ",".join(registry.PERFORMANCE.get(name,[])),effect,evidence,
-                      "native shapeExpression" if direct else "no supplied note vector in StrategyInput",
+                      ("native applyGrooveAlgorithm" if name.startswith("gv_") else "native shapeExpression") if direct else
+                      "can add attacks" if name=="gv_ghost_variation" else "no protected existing-note adapter",
                       entry["description"]])
         assert result["id"]==name and "params" in result and "method_origin" in result
         assert all(set(p)>={"name","min","max","default"} for p in result["params"])
@@ -81,14 +82,42 @@ def fixture(d):
               edits=[{"bundle":[dict(index=1,section=3,velocity=110,start=1,duration=106)]}])
     got=call("chart.review",**args)
     assert got["summary"]["selected"]==1 and "path" not in got["summary"]
+    head=call("morph",**baseline,lane="BASS",section=3,lead_section=1,weights="funk",headroom_only=True,
+              plan={"all_lanes":["velocity"]})
+    assert head["proposed"]==0 and head["velocity_ceiling"]["eligible_attacks"]==0
+    assert head["baseline"]["chart"]==got["comparison"]["baseline"]["chart"]
+    constrained=call("morph",**args,plan={"motion":{"BASS":{"max_start_ms":0,"max_release_ms":0}}})
+    assert constrained["summary"]["selected"] is None and constrained["summary"]["motion_rejections"]==1
+    assert constrained["summary"]["decisions"][0]["status"]=="motion limit exceeded"
+    first=got["comparison"]["results"][0]["evidence"][0]["events"][0]
+    n=first["before"]
+    explicit=dict(index=1,section=3,start_delta=1-n["start"],velocity_delta=110-n["velocity"],
+                  release_delta=107-n["start"]-n["duration"])
+    relative=[{"bundle":[explicit]},{"bundle":[dict(explicit,octaves=100)]}]
+    same=call("morph",**dict(args,edits=relative))
+    assert same["comparison"]["results"][0]["source_sha256"]==got["comparison"]["results"][0]["source_sha256"]
+    assert same["summary"]["decisions"][1]["status"]=="refused"
+    file=d/"supplied.json"
+    file.write_text(json.dumps(relative))
+    cli=json.loads(subprocess.check_output([sys.executable,"-I","-B",script.parent/"morph.py",src,
+            "--sha256",args["sha256"],"--reference-midi",mid,"--midi-sha256",args["midi_sha256"],
+            "--edits",file,"--lane","BASS","--lead","GTL","--lead-section","1","--section","3",
+            "--dialect","funk","--weights","funk","--bin-dir",folder]))
+    assert cli["summary"]["decisions"]==same["summary"]["decisions"]
+    paired=[{"bundle":[dict(section=3,index=1,velocity=110,group="A"),
+                       dict(section=2,lane="CLAV",index=2,velocity=74,group="B")]}]
+    linked=call("morph",**dict(args,edits=paired))
+    combined=linked["comparison"]["results"][0]
+    assert "interaction" in combined and len(combined["remove_one"])==2
+    assert {x["lane"] for x in combined["evidence"]}=={"BASS","CLAV"}
     brief=call("morph.opportunities",**baseline,scopes=scopes,compact=True)
-    assert sum(len(g["ids"]) for g in brief["groups"])==brief["registered"] and len(brief["direct_ids"])==6
+    assert sum(len(g["ids"]) for g in brief["groups"])==brief["registered"] and len(brief["direct_ids"])==11
     controls=[{"morph":{"strategy":entry["id"],"seed":7,"indices":[1]}} for entry in
               call("engines.search",accepts_shape_notes=True,limit=100)["items"]]
     reviewed=call("chart.review",**dict(args,edits=controls))
     rows=reviewed["comparison"]["results"]
     print("performance readback",[(r["index"],r["status"]) for r in rows],flush=True)
-    assert len(rows)==6 and all("scores" in r for r in rows)
+    assert len(rows)==11 and all("scores" in r for r in rows)
     assert all(e["index"]==1 and "pitch" not in e["changed_fields"] for r in rows for c in r["evidence"] for e in c["events"])
     locked=call("chart.review",**dict(args,edits=controls,compact=True,plan={"all_lanes":["velocity","duration","start"]}))
     assert all(r["status"] in ("refused","identical MIDI") for r in locked["summary"]["decisions"])

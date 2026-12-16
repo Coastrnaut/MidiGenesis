@@ -227,6 +227,66 @@ def groups(edit, section, lane):
     return [(code, s, {"morph": {"changes": changes}}) for (code,s), changes in sorted(by_section.items())]
 
 
+def directed_step(runner, base, scope, step):
+    """Resolve all relative controls against the original, even across linked lanes."""
+    request=scope["request"]
+    op=step.get("morph",{})
+    if "changes" not in op:
+        return step
+    require(set(op)=={"changes"} and isinstance(op["changes"],list) and op["changes"],
+            "explicit changes must be separate from performance profiles")
+    resolved=[]
+    used=set()
+    for supplied in op["changes"]:
+        require(isinstance(supplied,dict),"expected a directed edit")
+        item=dict(supplied)
+        idx=ev.resolve(scope,item)
+        require(idx not in used,"duplicate original event")
+        used.add(idx)
+        item.pop("id",None)
+        item["index"]=idx
+        if "scope_sha256" in item:
+            require(item.pop("scope_sha256")==request["scope_sha256"],"stale directed edit scope")
+        before=request["notes"][idx-1]
+        def assign(field,value):
+            require(field not in item,"conflicting controls for "+field)
+            item[field]=value
+        for key,field,factor in (("octaves","pitch",12),("semitones","pitch",1),
+                                 ("start_delta","start",1),("velocity_delta","velocity",1),
+                                 ("duration_delta","duration",1)):
+            if key in item:
+                value=item.pop(key)
+                require(type(value) is int,"integer required for "+key)
+                assign(field,before[field]+factor*value)
+        if "release_delta" in item:
+            value=item.pop("release_delta")
+            require(type(value) is int,"expected signed release ticks")
+            assign("duration",before["start"]+before["duration"]+value-item.get("start",before["start"]))
+        for key,field in (("gap_to","duration"),("accent_from","velocity")):
+            if key not in item:
+                continue
+            ref=item.pop(key)
+            delta="ticks" if key=="gap_to" else "delta"
+            require(isinstance(ref,dict) and set(ref)<={"lane","section","index","id","scope_sha256",delta}
+                    and type(ref.get(delta)) is int and isinstance(ref.get("lane"),str) and ref["lane"].isalnum()
+                    and type(ref.get("section")) is int and ref["section"]>0,"invalid original reference")
+            peer=runner.scope(base,ref["lane"],ref["section"])
+            if "scope_sha256" in ref:
+                require(ref["scope_sha256"]==peer["request"]["scope_sha256"],"stale reference scope")
+            note=peer["request"]["notes"][ev.resolve(peer,ref)-1]
+            if key=="gap_to":
+                assign(field,peer["begin_tick"]+note["start"]-ref["ticks"]-scope["begin_tick"]-item.get("start",before["start"]))
+            else:
+                assign(field,note["velocity"]+ref["delta"])
+        for field,lo,hi in (("pitch",0,127),("velocity",1,127),("start",0,scope["end_tick"]-scope["begin_tick"]-1),
+                            ("duration",1,scope["end_tick"]-scope["begin_tick"])):
+            if field in item:
+                require(type(item[field]) is int and lo<=item[field]<=hi,
+                        f"{request['lane']} section {request['section']} index {idx}: invalid {field}")
+        resolved.append(item)
+    return {"morph":{"changes":resolved}}
+
+
 def evaluate(runner, base, part, edit, lead, track, baseline, reference, profile):
     current = base
     lane = part["request"]["lane"]
@@ -242,6 +302,7 @@ def evaluate(runner, base, part, edit, lead, track, baseline, reference, profile
         edit = {"bundle":ref["changes"]}
     for i, (code, number_, step) in enumerate(groups(edit, section, lane)):
         original = runner.scope(base, code, number_)
+        step=directed_step(runner,base,original,step)
         scope = original if not i else runner.extract(current, code, number_)
         for key in ("notes", "locked_notes"):
             require(scope["request"][key] == original["request"][key], "prior edit changed another section")
@@ -257,6 +318,9 @@ def evaluate(runner, base, part, edit, lead, track, baseline, reference, profile
     require(scores["midi_tracks"] == baseline["midi_tracks"], "exported track count changed")
     ev.protected(runner.original_tracks, runner.tracks, changes)
     row = compare(baseline, reference, scores, metrics)
+    row["motion"]=ev.motion_check(changes,runner.original_tracks,runner.plan.get("motion",{}))
+    if row["motion"]["violations"] and row["status"]=="eligible":
+        row["status"]="motion limit exceeded"
     row["range_policy"] = ev.lane_remarks(runner.plan.get("lane_ranges"), runner.original_tracks,runner.tracks)
     if row["range_policy"]["introduced"] and row["status"]=="eligible":
         row["status"]="new lane range remark"
@@ -297,7 +361,7 @@ def evaluate(runner, base, part, edit, lead, track, baseline, reference, profile
 
 def omissions(items):
     trials = [dict(omitted=i+1, indices=[i+1]) for i in range(len(items))]
-    for field in ("section", "group"):
+    for field in ("section","group","lane"):
         subsets = {}
         for i, item in enumerate(items, 1):
             if field in item:
@@ -605,6 +669,8 @@ def review(args):
     require(original == bounded_file(args.source, 262144), "source changed during review")
     report["ranking"] = [r["index"] for r in sorted(
         (r for r in report["results"] if r["status"] == "eligible"), key=rank, reverse=True)]
+    report["distinct_eligible_midi"]=len({r["scores"]["midi_sha256"] for r in report["results"] if r["status"]=="eligible"})
+    report["motion_rejections"]=sum(bool(r.get("motion",{}).get("violations")) for r in report["results"])
     report["near_ties"] = near_ties(report["results"], report["ranking"], args.tie_tolerance)
     if report["recommendation"]:
         report["decision"] = "review best completed candidate"

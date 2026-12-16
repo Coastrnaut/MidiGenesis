@@ -1,4 +1,5 @@
 // MG-3605. A pure note-event serializer. It does not invoke a strategy or open a workspace.
+#include "midigenesis/generators/performance_edit.h"
 #include "midigenesis/mgl/chart_writer.h"
 
 #include <algorithm>
@@ -313,7 +314,7 @@ Result<Json> morphChart(const Json& request) {
             for (const auto role : s.roles) roles.emplace_back(roleName(role));
             rows.emplace_back(JsonObject{{"id",s.id},{"name",s.name},{"description",s.description},
                                          {"category",s.category},{"roles",std::move(roles)},
-                                         {"enabled",registry.enabled(s.id)},{"accepts_shape_notes",s.id.starts_with("ex_")}});
+                                         {"enabled",registry.enabled(s.id)},{"accepts_shape_notes",gen::performanceEditor(s.id)}});
         }
         return Json(JsonObject{{"catalog",std::move(rows)}});
     }
@@ -338,9 +339,9 @@ Result<Json> morphChart(const Json& request) {
     const int size = static_cast<int>(notes.size());
     if (morph.contains("strategy")) {
         const auto id = morph["strategy"].asString();
-        if (!id.starts_with("ex_") || !gen::GeneratorRegistry::builtin().enabled(id) ||
+        if (!gen::performanceEditor(id) || !gen::GeneratorRegistry::builtin().enabled(id) ||
             !bounded(morph["seed"], 0, 2147483647))
-            return R::fail("chart.morph.strategy", "Use an enabled existing-part expression strategy and a nonnegative seed");
+            return R::fail("chart.morph.strategy", "Use an enabled existing-part performance strategy and a nonnegative seed");
         std::set<int> selected;
         if (morph.contains("indices")) {
             if (!morph["indices"].isArray() || !morph["indices"].size())
@@ -363,7 +364,7 @@ Result<Json> morphChart(const Json& request) {
             given.push_back({0, begin + n["start"].asInt(), n["duration"].asInt(),
                              static_cast<int>(n["pitch"].asInt()), static_cast<int>(n["velocity"].asInt())});
         RandomStream rng(static_cast<std::uint64_t>(morph["seed"].asInt()));
-        auto shaped = gen::ex::shapeExpression(id, given, input, rng);
+        auto shaped = gen::editPerformance(id, given, input, rng);
         if (!shaped) return shaped.error();
         if (shaped->size() != given.size()) return R::fail("chart.morph.count", "Strategy changed attack count");
         for (std::size_t i = 0; i < notes.size(); ++i) {

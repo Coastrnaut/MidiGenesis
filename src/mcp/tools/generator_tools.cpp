@@ -4,6 +4,7 @@
 // transaction (adjust_track engine + regenerate_phrase seed), so locks and the base revision are enforced by the transaction
 // engine and nothing is written to disk. Every run reports provenance (strategy, version, seed, substream, parameters used,
 // method origin, context, fingerprint).
+#include "midigenesis/generators/performance_edit.h"
 #include <algorithm>
 #include <map>
 #include <set>
@@ -134,8 +135,12 @@ ToolOutcome runStrategy(const std::string& tool, const std::string& id, const Js
     const bool shaping = a.contains("shape_notes");
     if (a.contains("controls") && !shaping)
         return fail("mcp.generator.controls_need_notes", "controls shapes given notes; pass shape_notes", "/controls");
-    if (shaping && s.id.rfind("ex_", 0) != 0)
-        return fail("mcp.generator.not_expression_strategy", "shape_notes needs an expression strategy (ex_*); " + s.id + " draws its own line",
+    if (shaping && follow)
+        return fail("mcp.generator.shape_follow", "Supplied pitches cannot follow new chords", "/follow_chords");
+    if (shaping && gen::grooveEditor(s.id) && a.contains("controls"))
+        return fail("mcp.generator.controls_expression_only", "Groove keeps controls unchanged", "/controls");
+    if (shaping && !gen::performanceEditor(s.id))
+        return fail("mcp.generator.not_expression_strategy", "shape_notes needs a performance editor; " + s.id + " draws its own line",
                     "/shape_notes");
     std::vector<Note> given_notes;
     if (shaping) {
@@ -155,7 +160,7 @@ ToolOutcome runStrategy(const std::string& tool, const std::string& id, const Js
     }
     auto shapeNotes = [&]() -> Result<std::vector<Note>> {
         RandomStream rng(seed);
-        return gen::ex::shapeExpression(s.id, given_notes, bc.input, rng);
+        return gen::editPerformance(s.id, given_notes, bc.input, rng);
     };
     auto notes = shaping ? shapeNotes()
                  : follow ? gen::runFollowingChords(registry(), id, bc.input, RandomStream(seed))
@@ -262,7 +267,7 @@ ToolOutcome describe(const Json& a, ToolContext&) {
     r["description"] = Json(clip(s.description));
     r["method_origin"] = Json(clip(s.provenance));
     r["enabled"] = Json(registry().enabled(s.id));
-    r["accepts_shape_notes"] = Json(s.id.starts_with("ex_"));
+    r["accepts_shape_notes"] = Json(gen::performanceEditor(s.id));
     if (a["metadata_only"].asBool()) {
         if (a.contains("control") || a.contains("chord_response") || a.contains("values") ||
             a.contains("declares") || a.contains("chord_shift"))
@@ -459,7 +464,7 @@ void registerGeneratorTools(ToolRegistry& r) {
                     parse(R"js({"type":"boolean","description":"run a lead engine in chord-following mode (MG-1539; default false)"})js");
                 // start and duration are ticks, bounded by the piano roll's tick domain 0..2^40 (kMaxTick, MG-408).
                 s["properties"]["shape_notes"] = parse(R"js({"type":"array","minItems":1,"maxItems":4096,"description":
-                  "notes of an existing part for an expression strategy (ex_*) to shape; pitches never change (MG-1536)",
+                  "existing notes for an editor with accepts_shape_notes; pitches and count stay fixed. Groove needs two bars and does not accept controls",
                   "items":{"type":"object","required":["start","duration","pitch"],"additionalProperties":false,"properties":{
                   "start":{"type":"integer","minimum":0,"maximum":1099511627776},"duration":{"type":"integer","minimum":1,"maximum":1099511627776},
                   "pitch":{"type":"integer","minimum":0,"maximum":127},"velocity":{"type":"integer","minimum":1,"maximum":127}}}})js");

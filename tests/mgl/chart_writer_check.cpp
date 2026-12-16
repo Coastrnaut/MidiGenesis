@@ -90,7 +90,10 @@ MG_TEST_MAIN_ARGS(chart_writer_check, int argc, char** argv) {
                 auto againMorph = morphChart(transform);
                 CHECK_WRITE(againMorph && answer->structured.dump() == againMorph.value().dump());
             }
-            CHECK_WRITE(compatible >= 6);
+            CHECK_WRITE(compatible >= 11);
+            auto ghost = request;
+            ghost["morph"] = JsonObject{{"strategy","gv_ghost_variation"},{"seed",7}};
+            CHECK_WRITE(!morphChart(ghost));
             auto manual = request;
             manual["morph"] = JsonObject{{"changes",JsonArray{JsonObject{{"index",1},{"start",1},{"duration",106},
                                                                          {"pitch",33},{"velocity",110}}}}};

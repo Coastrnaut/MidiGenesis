@@ -150,7 +150,9 @@ def observations(scopes, link_roles=()):
                                            overlap_ticks=overlap, audibility="not measured")
     return {k:v[1] for k,v in findings.items()}
 
-PERFORMANCE={"ex_accent_shaping":["velocity"],"ex_phrase_crescendo":["velocity"],
+PERFORMANCE={"gv_accent_redistribution":["velocity"],"gv_correlated_timing":["start"],
+                "gv_laid_back_bass":["start"],"gv_push_pull":["start"],"gv_swing_curve":["start"],
+                "ex_accent_shaping":["velocity"],"ex_phrase_crescendo":["velocity"],
                 "ex_articulation_contrast":["duration"],"ex_ensemble_timing":["start","duration"],
                 "ex_cadence_ritardando":["start","duration"],"ex_rubato_compensation":["start","duration"]}
 
@@ -191,6 +193,8 @@ def classify(registry, lines):
             reason="observation is cross-role only"
         ids=finding["events"] if finding else []
         available={i:[f for f in fields if f not in table[i]["locked"]] for i in ids}
+        if adapter:
+            available={i:fs if len(fs)==len(fields) else [] for i,fs in available.items()}
         if not reason and not any(available.values()):
             reason="relevant fields are locked"
         if reason:

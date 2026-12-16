@@ -1704,7 +1704,7 @@
    "name": "generator.run",
    "required_ok": true,
    "roles": [],
-   "schema_sha256": "f1d9812a3fbc6542fdda375871d7b41fab182d5b03b739a955ea237a2a7b3da2",
+   "schema_sha256": "e0cf393fb4ff55164df17495d4b7ca8fe990417bea8d3df0e45cb65e164355c0",
    "source": "registry",
    "strict": false,
    "unbounded_numbers": 0,

@@ -182,12 +182,13 @@ def execute(args):
     return dict(path=str(dest),manifest_sha256=sha,decision=report["decision"],selected=report["selected"],
                 ordered_qualifiers=chosen,primary_complete=True,attribution_complete=report["attribution_complete"],
                 registered=observations["registered"],elapsed_seconds=time.monotonic()-started,
-                best_verified_gain=report["best_verified_gain"],
+                best_verified_gain=report["best_verified_gain"],distinct_eligible_midi=report["distinct_eligible_midi"],
+                motion_rejections=report["motion_rejections"],
                 decisions=[decision(r) for r in report["results"]])
 
 
 def decision(row):
-    result={k:row[k] for k in ("index","status","reason","interaction","delta","clears_required_threshold") if k in row}
+    result={k:row[k] for k in ("index","status","reason","interaction","delta","motion","clears_required_threshold") if k in row}
     for side,change in row.get("coverage_changes",{}).items():
         if change["lost"] or change["gained"]:
             result.setdefault("metric_changes",{})[side]=change

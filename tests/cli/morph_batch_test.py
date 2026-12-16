@@ -15,7 +15,7 @@ def trial(*args):
     return result
 expanded=trial("--strategy","all")
 audit=expanded["catalogue"]
-assert audit["registered"]>=292 and len(audit["direct"])==6
+assert audit["registered"]>=292 and len(audit["direct"])==11
 assert set(audit["active"])|set(audit["skipped"])==set(audit["direct"])
 print("all performance profiles",audit,flush=True)
 assert expanded["complete"] and len({r["setting"]["strategy"] for r in expanded["decisions"]})>=3
