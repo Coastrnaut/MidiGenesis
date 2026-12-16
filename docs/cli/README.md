@@ -240,6 +240,29 @@ require_above, bar, lane, plan and prior use inline values only. The server
 does not accept file paths. Run tests/cli/suggest_test.py with the Release
 binary directory as its argument for an isolated fixture check.
 
+#### Review21 manual selection
+
+Use `match.fragment` to select a contiguous range within the selected
+attacks, or `match.outside_fragment` for its complement. Both take
+`[first,count]`, with the first event numbered 1. Use an ordered,
+non-overlapping selection. A chord or an out-of-bounds interval is
+refused. With explicit indices, the range counts selected events only.
+The fragment operation preserves all original timestamps and identifiers.
+
+```powershell
+.\midigenesis.exe chart-morph song.mgchart --dialect funk --section 3 --lane BASS --policy '{"match":{"fragment":[2,3]},"transpose":-12}'
+.\midigenesis.exe chart-morph song.mgchart --dialect funk --section 3 --lane BASS --policy '{"match":{"outside_fragment":[2,3]},"remove_matched":true}'
+```
+
+Use `match.xenakis_sieve` with true for keys in the catalogue sieve
+or false for keys outside it. Membership means a MIDI key leaves
+remainder 1 when divided by 3, remainder 2 when divided by 4, or
+remainder 0 when divided by 5. Drum lanes reject this selector.
+
+These are selection rules for explicit corrections. They do not run
+the pitch walk or repeat the fragment. The same fields work in
+`chart.morph` and `generator.run` input policies on supplied notes.
+
 #### Review20 complete linked checks
 
 For a large batch of supplied comparisons, use the local CLI with

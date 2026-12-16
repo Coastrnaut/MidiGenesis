@@ -174,6 +174,31 @@ def condition_checks():
     assert {e["index"] for e in result["event_changes"]}==target
     assert all(e["pitch"]==bass[e["index"]-1]["pitch"]-12 for e in result["event_changes"])
     assert result["policy_target_count"]==len(target)
+    # Later attacks in the fixture overlap. Keep the crop strictly monophonic.
+    first_six=list(range(1,7))
+    fragment=proposal("BASS",dict(match=dict(fragment=[2,3]),transpose=-12),first_six)
+    assert [e["index"] for e in fragment["event_changes"]]==[2,3,4]
+    keep=proposal("BASS",dict(match=dict(outside_fragment=[2,3]),remove_matched=True),first_six)
+    assert keep["note_count"]==len(bass)-3 and not keep["event_changes"]
+    assert {e["index"] for e in keep["omissions"]}=={1,5,6}
+    sparse=proposal("BASS",dict(match=dict(fragment=[2,2]),transpose=-12),[1,4,7,10])
+    assert [e["index"] for e in sparse["event_changes"]]==[4,7]
+    direct=call("generator.run",strategy="prime_degrees",bars=8,seed=7,shape_notes=bass[:6],
+                input_policy=dict(match=dict(outside_fragment=[2,3]),remove_matched=True))
+    assert direct["original_indices"]==[2,3,4]
+    assert [e["start"] for e in direct["notes"]]==[n["start"] for n in bass[1:4]]
+    sieve={i for i,n in enumerate(bass,1) if n["pitch"]%3==1 or n["pitch"]%4==2 or n["pitch"]%5==0}
+    assert 0<len(sieve)<len(bass)
+    for yes in (True,False):
+        result=proposal("BASS",dict(match=dict(xenakis_sieve=yes),transpose=-12))
+        assert {e["index"] for e in result["event_changes"]}==(sieve if yes else set(range(1,len(bass)+1))-sieve)
+    for lane,test in (("CLAV",dict(fragment=[1,2])),("BASS",dict(fragment=[0,2])),
+                      ("BASS",dict(fragment=[2,1],outside_fragment=[2,2])),
+                      ("BASS",dict(fragment=[len(bass),2])),("KICK",dict(xenakis_sieve=True))):
+        proc=subprocess.run([folder/"midigenesis.exe","chart-morph",src,"--section","3","--dialect","funk",
+                             "--lane",lane,"--policy",json.dumps(dict(match=test,remove_matched=True))],capture_output=True)
+        assert proc.returncode and not proc.stdout,test
+    print("Fragment crop, original ticks, sparse indices and complementary sieve checks passed",flush=True)
     narrow=proposal("BASS",rule,[1])
     assert narrow["policy_target_count"]==1
     none=proposal("BASS",dict(match=dict(pitch=[127,127]),remove_matched=True))

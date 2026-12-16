@@ -5,6 +5,9 @@ namespace mg::mcp {
 inline Json performancePolicySchema(bool before) {
     auto s = Json::parse(R"js({"type":"object","additionalProperties":false,"properties":{
         "match":{"type":"object","additionalProperties":false,"properties":{
+            "fragment":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"integer","minimum":1,"maximum":4096}},
+            "outside_fragment":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"integer","minimum":1,"maximum":4096}},
+            "xenakis_sieve":{"type":"boolean"},
             "pitch_class":{"type":"integer","minimum":0,"maximum":11},
             "voice":{"type":"string","enum":["highest","lowest","inner","single","upper_octave","lower_octave"],"maxLength":12},
             "pitch":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"integer","minimum":0,"maximum":127}},

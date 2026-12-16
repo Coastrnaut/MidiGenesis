@@ -26,7 +26,7 @@
 namespace mg::gen {
 Json policyEditors() {
     return JsonObject{
-        {"match","intersect pitch, pitch_class, velocity, duration, window and voice before applying one rule"},
+        {"match","intersect pitch, pitch_class, velocity, duration, window, voice, fragment or outside_fragment [first,count], xenakis_sieve membership"},
         {"remove_matched","true with match only, never remove the entire section lane"},
         {"transpose","semitones -48..48"}, {"transpose_degrees","diatonic steps -21..21, declared key"},
         {"invert","MIDI axis"}, {"clamp_range","[low,high], at least 12 keys"},
@@ -119,11 +119,34 @@ Result<PolicyResult> applyPolicy(const Json& policy, const Json& context, int le
                    policy.size()!=(policy.contains("scope")?3u:2u)))
         return invalid("remove_matched requires true and only a nonempty match predicate");
     std::map<int,std::set<int>> voices;
+    std::set<int> fragment;
     if (policy.contains("match")) {
         if (!match.isObject() || !match.size() || policy.size()==(policy.contains("scope")?2u:1u))
             return invalid("Use a nonempty match and an explicit action");
         for (const auto& [key,value]:match.asObject()) {
-            if (key=="voice") {
+            if (key=="fragment" || key=="outside_fragment") {
+                if (match.contains("fragment") && match.contains("outside_fragment"))
+                    return invalid("Choose either fragment or outside_fragment");
+                if (!pair(value,4096) || value.asArray()[0].asInt()<1 || value.asArray()[1].asInt()<1)
+                    return invalid("Use [first,count] with a one-based start and positive count");
+                motif::Figure figure;
+                figure.span=length;
+                for (int i:selected) {
+                    if (i<1 || i>static_cast<int>(notes.size())) return invalid("Invalid selected index");
+                    const auto& n=notes[i-1];
+                    figure.notes.push_back({i,n["start"].asInt(),n["duration"].asInt(),
+                                            static_cast<int>(n["velocity"].asInt()),false});
+                }
+                // Use original ordinals as payloads. Keep all actual ticks
+                // unchanged, including any rest before the retained range.
+                const auto part=motif::fragment(figure,static_cast<std::size_t>(value.asArray()[0].asInt()-1),
+                                                static_cast<std::size_t>(value.asArray()[1].asInt()));
+                if (!part) return part.error();
+                for (const auto& n:part->notes) fragment.insert(n.degree);
+            } else if (key=="xenakis_sieve") {
+                if (!value.isBool() || context["channel"].asInt()==9)
+                    return invalid("Choose true or false for pitch sieve membership in a pitched lane");
+            } else if (key=="voice") {
                 static const std::set<std::string> allowed{"highest","lowest","inner","single","upper_octave","lower_octave"};
                 if (!allowed.contains(value.asString()) || context["channel"].asInt()==9)
                     return invalid("Choose a named voice in a pitched lane");
@@ -145,11 +168,16 @@ Result<PolicyResult> applyPolicy(const Json& policy, const Json& context, int le
     }
     // Resolve every target before mutating anything. Moving the top voice
     // cannot make the next voice become a second target at the same tick.
-    const auto matches=[&](const Json& n) {
+    const auto matches=[&](int index,const Json& n) {
         if (!policy.contains("match")) return true;
         const int pitch=static_cast<int>(n["pitch"].asInt());
         for (const auto& [key,value]:match.asObject()) {
-            if (key=="voice") {
+            if (key=="fragment" || key=="outside_fragment") {
+                if (fragment.contains(index)!=(key=="fragment")) return false;
+            } else if (key=="xenakis_sieve") {
+                const bool inside=pitch%3==1 || pitch%4==2 || pitch%5==0;
+                if (inside!=value.asBool()) return false;
+            } else if (key=="voice") {
                 const auto& keys=voices.at(static_cast<int>(n["start"].asInt()));
                 const auto voice=value.asString();
                 if (voice=="single" ? keys.size()!=1 : keys.size()<2) return false;
@@ -171,7 +199,7 @@ Result<PolicyResult> applyPolicy(const Json& policy, const Json& context, int le
     };
     std::set<int> targets;
     for (int i:selected)
-        if (i>=1 && i<=static_cast<int>(notes.size()) && matches(notes[i-1])) targets.insert(i);
+        if (i>=1 && i<=static_cast<int>(notes.size()) && matches(i,notes[i-1])) targets.insert(i);
     result.targetCount=static_cast<int>(targets.size());
     const auto included=[&](int i){return targets.contains(i);};
     const auto row=[](const Json& n)->Row {
