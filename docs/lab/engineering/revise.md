@@ -110,6 +110,17 @@
 - After each chart write, extract the current version again before the next write. A second write that still carried the original's digest failed as stale.
 - List every edit in a cumulative experiment plan, including notes that return to the original. The first plan for *Rooftop Pinball* listed 60 of 64 edits and built a different MIDI file. Compare the experiment's take with the direct build byte for byte.
 
+## Timing nudges and the role cap
+
+- **Nudges pay in one direction only.** Rhythm counts meter coherence plus twice syncopation over every note in the song. Moving a note that sits exactly on the grid a tick later, within its slot, adds 0.3–0.8 divided by the note count. Snapping a note onto the grid costs the same amount. One tick is enough, because the gain doesn't depend on the size of the shift.
+- **The gain can be computed exactly before any build.** On *Cheap Weathervane* the rhythm emulator predicted a gain of 0.2586 points, and the built step scored exactly that.
+- **Move every note that shares an onset as one group, and only later.** Chords, layers, unisons and kick-bass meetings move together. On *Cheap Weathervane* this cost only 0.06 of ceiling and kept every doubling and the bass-kick timing exact.
+- **Lock by what the header says, not by pattern names.** The last hook return in *Painted Mailbox* and the coda quote in *Cheap Weathervane* had pattern names that didn't say "hook". Locking them moved both titles further from 90.
+- **Check the hook's own leaps first.** The hook in *Borrowed Window Box* has two tritone leaps, and its three exact copies alone lock more leaps than the title can afford. Nothing around it can open the title.
+- **Compute the role-separation cap before trusting a paper ceiling.** *Cheap Weathervane* opened at 90.21 on paper, but compliant octave moves reach role 0.70 only, which alone costs 2.3 points. *Painted Mailbox* stops at about 0.76. Under the hook rule, a ceiling under about 90.15 is effectively closed unless role is already near 1.
+- **Compare chart-extract with the MIDI before editing a lane.** In *Painted Mailbox*, one bass note crossing a section boundary was missing from the extract. chart-write then refused every edit in that bass section, even one-tick nudges.
+- **Split big experiment choices.** `midigenesis experiment` refuses a choice with more than 512 edits. A whole-lane octave move of a busy lane needs one choice per lane.
+
 ## Make the quiet notes count
 
 - Widen the velocity range from both ends. On the 34 titles needing the smallest range, the 95th percentile sat within six units of the required span. Lowering the soft notes alone could never reach it, so the loud end has to rise too.
