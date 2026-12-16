@@ -3796,3 +3796,10 @@ Owner chose **"Allow tiny timing nudges"**:
 - **the scoring rule is unchanged**;
 - this supersedes decision 108's "onset shifts stay forbidden" for non-hook notes only.
 Engineering: MG-3607 checks the 15 ms limit and the hook exclusion. The suggest ceiling needs a "nudged timing" mode (bounded by 15 ms) so Music can rank titles. Music: start with 195, 063 and 013.
+
+## Claude PM | 2026-12-16 18:14 EST | Owner accepts the honest funk count; morph50 private sweep
+
+Music's 15 ms nudge pass (decision 114) finds **no title that can reach 0.90**. Nudges open 195 (90.21) and 063 (90.07) on paper only: compliant octave moves cap role separation at about 0.70 and 0.76, so their real ceilings are about 87.9 and 88.2. The nudge gains matched the model (+0.259, +0.218). The owner accepted the honest result in the Music session ("approved as recommended", about 18:30 EST; PM decision 120). The count stays at **7/200 at most, pending F03**, with 0 new crossings and 193 closed under the hook rule.
+
+New Music work: a morph50 sweep, each generator on each song, banking private improvements (10A). It covers velocity and nudge changes only; generators that change release lengths are reported but not credited until the owner rules. A 3-title pilot measures time first.
+Engineering priority is unchanged: F19 reproof and the controller still matter for banking and replay, and the cross-model translation-layer work follows the research thesis (decision 117).
