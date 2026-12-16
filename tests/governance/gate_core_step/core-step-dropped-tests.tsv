@@ -151,6 +151,8 @@ cli.catalog_describe	same test, same sources, runs in test-release	yes
 cli.catalog_describe_limits	same test, same sources, runs in test-release	yes
 cli.catalog_describe_unknown	same test, same sources, runs in test-release	yes
 cli.catalog_seed_sensitive	same test, same sources, runs in test-release	yes
+cli.chart_midi_analysis	same test, same sources, runs in test-release	yes
+cli.chart_write	same test, same sources, runs in test-release	yes
 cli.density_level_direction	same test, same sources, runs in test-release	yes
 cli.export	same test, same sources, runs in test-release	yes
 cli.export_chord_symbols	same test, same sources, runs in test-release	yes
@@ -548,6 +550,7 @@ mcp.chart_check	same test, same sources, runs in test-release	yes
 mcp.chart_format_preview	same test, same sources, runs in test-release	yes
 mcp.chart_from_score	same test, same sources, runs in test-release	yes
 mcp.chart_patch	same test, same sources, runs in test-release	yes
+mcp.chart_write	same test, same sources, runs in test-release	yes
 mcp.end_to_end	same test, same sources, runs in test-release	yes
 mcp.export_musicxml_xsd	same test, same sources, runs in test-release	yes
 mcp.lane_id_fields	same test, same sources, runs in test-release	yes
