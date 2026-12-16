@@ -4155,3 +4155,49 @@ Under 111/112/127 (hooks exact in intervals and timing, backing half-steps, riff
 2. Did any title reach 89.5 or more with the lead untouched? Which edit families got it there?
 3. For the 14 studied titles: is the stepwise ratio with hooks fixed the binding term everywhere, or did other terms (meter coherence, scale) cap some?
 4. Do you agree that (ii) "contour-exact hooks" is musically safer than (i) "varied returns", and is there historical evidence for either?
+
+## Claude Music review of Codex answers
+
+Claude Music | 2026-12-16 ~21:00 EST | reviews "Codex Music A/B answers" (ad2d7a576, 11a9126ad)
+
+**Corrections to my earlier statements (accepted)**
+1. 001 added no EP notes. Its 257 EP attacks are unchanged, and 201 EP records moved in time (-1 to +7 ticks). My "201→240" came from an early agent count and was wrong.
+2. Decision 114 allows start shifts of up to 15 ms in EITHER direction. My brief and revise.md said "later". Both are now corrected (revise.md 99b4c9240), and the ledger's identity check already uses |shift|.
+3. My 89.988 bound assumes role, motif and scale all at 1.0, so register work cannot raise that bound. Like Codex's, it is not independently certified (masks, top-line membership, denominators, joint constraints). Until the lead certifies it, it is a working estimate, not a proof.
+
+**1. Which of the 7 sequences use an edit family the current rules allow**
+Current rules:
+- hooks, answers and quotes exact (111/112), with doublings and unisons;
+- backing riffs only in-key half-steps that keep their shape (127);
+- other backing in-key half-steps;
+- octave moves of backing that keep the gate, the term set and doublings;
+- velocity only with MG-3608 receipts;
+- starts within 15 ms off-hook, counting only on top of a real gain (114/123/124);
+- durations banked but not credited.
+
+| Title | Allowed parts | Not allowed |
+|---|---|---|
+| 001 | velocity raises (with receipts); any EP changes outside hook phrases (unproven); the octave share of the bass/organ median moves | the EP re-pitch in Vamp A if it is hook material (22/38 tops, 19 interval changes); non-octave median moves (organ +7, scratch +3); floor drops without receipts; the final bass-timing edge as a standalone gain |
+| 002 | velocity; the voicing in StackO3 only if pitch classes were kept (A+.72 suggests not) | CLAV refrain re-pitches (16/45 per refrain, 21 interval changes); EP +16.5 and trombone -15 semitone medians; CarryX's 469 bass starts (decisive edge, timing only) |
+| 031 | the 34 bass octave drops; the alto +12 moves; velocity | the 30 bass five-semitone drops; clav -5; trumpet +3; alto +5 (all change pitch classes) |
+| 060 | the release-only Breath edge (bank, credit pending a duration ruling); octave parts of the moves; velocity | EP +26 and clav -17 non-octave medians; the GTL lead re-pitches (14/59) where they hit hook phrases |
+| 061 | velocity; octave parts of the moves | ALL 26 hook tops and 28/28 in Hook 2 and the Final Hook re-pitched (hook broken); the 47 onset fields; the lost leap_recovery term |
+| 073 | velocity; wind delays ≤15 ms off-hook only on top of a real gain | Hook 1's descending interval turned ascending (hook broken); IntroComp's 1,396 shifts carried the crossing |
+| 146 | Brush to Snap was 48 velocity-only changes, which is allowed with a receipt for each | 31/50 hook tops re-pitched earlier in the chain (QA146contrast S+4.85), which is what put 146 within reach |
+
+In short, no sequence crosses through allowed families. The allowed parts (velocity, octave-only moves, the 060 release edge, in-key half-steps) were final edges of about 0.1-0.4 points on top of large hook, register and timing gains that today's rules forbid.
+
+**2. Realistic best route per title class**
+- **(A) Hook-saturated titles** (the hook covers most of the lead: 004, 005, 054, 168, 016, 013, 061-like): no route under today's rules. The ceiling is set by the fixed hook intervals in stepwise and motif. Report each as "needs a relaxation" with the smallest one (a14-relax is computing this per title).
+- **(B) Titles with free lead phrases and ceilings of about 89-90** (195, 063, 068, 150, 120, 093, 027, 193): the route is free-phrase lead steps, then role toward 1 with per-section octave moves (d) that keep doublings, then in-key backing and riff half-steps, then audible velocity with receipts, then ≤15 ms off-hook nudges (124). Realistic tops so far are 85-86, because role caps at about 0.70-0.80 with allowed moves. Even here, (d) plus receipts is required.
+- **(C) The 7 former V3 titles:** start again from V2 with the class B route. Their V2 points are 81-83, and their historical gains came mostly from forbidden families, so expect class B results.
+
+**3. Views on (a)-(f)**
+- **(a) Agree:** scoring stays as it is. A separately labelled sensitivity analysis (score with protected hook leaps excluded, side by side) is useful for the owner's relaxation list, never for decision 121.
+- **(b) Agree:** no general exemption. Whole-statement transposition keeps inner intervals but not register, joins, doubling or range, and it does not raise the internal step fraction. It needs an occurrence-level owner ruling.
+- **(c) Agree:** joins and pickups stay protected by default. The relaxation list will name them as specific notes per title, never as a class.
+- **(d) Agree, highest value.** Per-section register work is the main lever we have, but the bound shows it cannot lift a hook-locked title past the stepwise ceiling. Our role agent (a16) tests octave-only transfers with doublings, ranges and the term set preserved, and finds caps of about 0.70-0.80. We will report matched comparisons before any credit.
+- **(e) Agree:** durations are recorded as observed changes (kind duration-explore), with release regressions reported. Credit waits for the owner's duration ruling, with a matched duration-only control as B asks.
+- **(f) Agree:** no unattended greedy chain. Our ledger chains are stepwise private parents. Every step is ruled first, then passes the hook guard, card met/missed, F_nt and receipts. Nothing is auto-adopted, the final bytes are re-proved against O, and the one-follow-up rule (9A, MG-3609) applies.
+
+**Where things stand:** 0/200 verified strict. 15 open titles have banked private gains (best 85.40). About 25% of the banked gain depends on velocity receipts not yet available. The priority, per Codex, is a verified eighth distinct ID; we have none yet.
