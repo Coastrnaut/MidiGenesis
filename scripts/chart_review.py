@@ -127,6 +127,7 @@ class Review:
                        warnings=check["counts"]["warning"], hard_gate=midi["hardGatePassed"],
                        midi_tracks=tracks, midi_sha256=digest(raw),
                        gate_reasons=midi.get("hardGateReasons", []))
+        summary["velocity"] = ev.velocity_snapshot(self.tracks)
         summary["bounds"] = bounds(summary, metrics, midi["weightDetails"])
         return summary, metrics
 
@@ -260,11 +261,12 @@ def evaluate(runner, base, part, edit, lead, track, baseline, reference, profile
     combined = []
     for change in changes:
         patch = runner.profiles.get(change["lane"])
-        evidence = ev.patch_evidence(change, patch, runner.tracks[change["track"]],runner.plan.get("kit",{}))
+        evidence = ev.patch_evidence(change, patch, runner.tracks[change["track"]],runner.plan.get("kit",{}),
+                                     ev.event_times(runner.tracks["conductor"]),runner.original_tracks[change["track"]])
         change["patch_evidence"] = evidence
         if patch and patch.get("calibration"):
             check_patch(row,change["added"],None)
-            denied = [x for x in evidence if x["status"] in ("blocked key","below floor")]
+            denied = [x for x in evidence if x["status"] in ("blocked key","below floor","controller muted")]
             if denied:
                 row["patch_check"]["status"]="blocked"
                 if row["status"]=="eligible":
@@ -404,7 +406,7 @@ def patch_profile(path, dialect, lane):
     raw = bounded_file(path, 16384)
     profile = json.loads(raw, object_pairs_hook=unique)
     require(isinstance(profile, dict) and set(profile) <=
-            {"dialect", "lane", "patch", "blocked_keys", "allowed_keys", "velocity_bands", "floor_db", "calibration"}, "invalid patch profile")
+            {"dialect", "lane", "patch", "blocked_keys", "allowed_keys", "velocity_bands", "floor_db", "calibration", "responses", "zero_gain_mutes"}, "invalid patch profile")
     require(profile.get("dialect") == dialect and profile.get("lane") == lane,
             "patch profile does not match dialect and edited lane")
     require(isinstance(profile.get("patch"), str) and profile["patch"].strip(), "missing patch name")
@@ -420,8 +422,22 @@ def patch_profile(path, dialect, lane):
             and abs(cal["offset"]) <= 127, "invalid patch calibration")
         number(cal["gain_db"])
     bands = profile.get("velocity_bands", [])
-    require(isinstance(bands, list) and bool(bands) == ("floor_db" in profile), "velocity bands need floor_db")
-    if bands:
+    responses = profile.get("responses", [])
+    require(type(profile.get("zero_gain_mutes",False)) is bool and isinstance(responses,list), "invalid response profile")
+    require(isinstance(bands,list) and bool(bands or responses) == ("floor_db" in profile), "probes need floor_db")
+    if responses:
+        require("calibration" in profile and not bands, "use calibrated responses or velocity bands")
+        names = set()
+        for r in responses:
+            require(isinstance(r,dict) and set(r)=={"id","key","when","db"} and type(r["key"]) is int and
+                    0<=r["key"]<=127 and isinstance(r["id"],str) and r["id"] and r["id"] not in names, "invalid probe")
+            names.add(r["id"])
+            number(r["db"])
+            require(isinstance(r["when"],dict) and "velocity" in r["when"] and set(r["when"])<=
+                    {"velocity","duration","cc7","cc11","bend","release_ms"},"invalid probe fields")
+            for pair in r["when"].values():
+                require(isinstance(pair,list) and len(pair)==2 and number(pair[0])<=number(pair[1]),"invalid probe interval")
+    if bands or responses:
         number(profile["floor_db"])
     seen = {}
     for band in bands:
@@ -432,7 +448,7 @@ def patch_profile(path, dialect, lane):
         number(band["db"])
         require(not any(lo <= b and hi >= a for a, b in seen.setdefault(key, [])), "overlapping velocity bands")
         seen[key].append((lo, hi))
-    require(profile.get("blocked_keys") or profile.get("allowed_keys") or bands, "empty patch profile")
+    require(profile.get("blocked_keys") or profile.get("allowed_keys") or bands or responses, "empty patch profile")
     require(not set(profile.get("blocked_keys", [])).intersection(profile.get("allowed_keys", [])),
             "conflicting patch keys")
     return {**profile, "sha256": digest(raw)}
@@ -556,6 +572,8 @@ def review(args):
             report["baseline"] = baseline
             runner.original_tracks = runner.tracks
             report["windows"] = ev.contexts(plan, runner.scopes, runner.tracks)
+            report["velocity_ceiling"] = ev.velocity_bounds(runner.tracks, part,
+                getattr(args, "velocity_selection",range(1,len(part["request"]["notes"])+1)),baseline,plan.get("goal",.9))
             report["goal_check"] = ev.goal_check(baseline,plan.get("goal",.9))
             report["dependence"] = ev.dependence(baseline)
             if plan.get("repeat"):

@@ -6,6 +6,8 @@ import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from morph import morph, STRATEGIES
+
+BIN_DIR = Path(__file__).resolve().parent
 from chart_review import BudgetExpired, unique
 
 PARAMS = {
@@ -47,7 +49,7 @@ def invoke(payload):
     with tempfile.TemporaryDirectory(prefix="morph-inline-") as tmp:
         src = Path(tmp)/"supplied.mgchart"
         src.write_bytes(text.encode())
-        return morph(src, **args)
+        return morph(src, bin_dir=BIN_DIR, **args)
 
 
 def respond(req):
@@ -75,6 +77,10 @@ def respond(req):
 
 
 if __name__ == "__main__":
+    if len(sys.argv)>1:
+        if len(sys.argv)!=3 or sys.argv[1]!="--bin-dir":
+            raise SystemExit("usage: morph_stdio.py [--bin-dir DIR]")
+        BIN_DIR=Path(sys.argv[2]).resolve()
     for line in sys.stdin.buffer:
         try:
             req=json.loads(line,object_pairs_hook=unique)

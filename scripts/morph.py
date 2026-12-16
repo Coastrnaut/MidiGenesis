@@ -84,7 +84,7 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
                                patch_check=patch_check,dialect=dialect,lane=lane,section=section,
                                lead=lead,lead_section=lead_section,weights=weights,credit=credit,
                                history=history,replay=replay,resume=resume,scope_only=False,
-                               seconds=runner.remaining(),tie_tolerance=.0001,edit_limit=8388608)
+                               seconds=runner.remaining(),velocity_selection=selected,tie_tolerance=.0001,edit_limit=8388608)
         report = cr.review(args)
         cr.require(cr.bounded_file(src,262144)==raw,"original changed")
         rows = report["results"]
@@ -96,7 +96,7 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
         if not complete:
             top=None
         decisions = [dict(index=r["index"],setting=knobs[r["index"]-1],status=r["status"],
-                          reason=r.get("reason"),chart=r.get("scores",{}).get("chart"),
+                          velocity=r.get("scores",{}).get("velocity"),reason=r.get("reason"),chart=r.get("scores",{}).get("chart"),
                           midi=r.get("scores",{}).get("midi"),midi_sha256=r.get("scores",{}).get("midi_sha256"),
                           source_sha256=r.get("source_sha256"),delta=r.get("delta")) for r in rows]
         return dict(requested=COUNT,proposed=len(edits),scored=report["counts"]["evaluated"],
@@ -104,6 +104,8 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
                     attribution_complete=report["attribution_complete"],eligible=len(report["ranking"]),ranking=report["ranking"],
                     decisions=decisions,source_sha256=report["source_sha256"],baseline=report.get("baseline"),
                     recommendation=top,decision=report["decision"] if complete else "retain original: fewer than 50 distinct scored exports",
+                    velocity_ceiling=report.get("velocity_ceiling"),metric_vectors=report["metric_vectors"],
+                    unique_score_pairs=report["unique_score_pairs"], contrasting_ties=report["contrasting_ties"],
                     history_record=report.get("history_record"),replay=report.get("replay"),
                     elapsed_seconds=round(time.monotonic()-start,4),timed_out=report["timed_out"],
                     warning=report["warning"],near_ties=report["near_ties"])

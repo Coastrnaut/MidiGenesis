@@ -318,7 +318,7 @@ Simple profiles without calibration retain their existing input-key contract.
 `index`, `start` and `seconds` (0.5 to 12), and `before` and `after`
 objects. Each object requires `wav`, `sha256`, `midi_sha256`, `kit`,
 `mix` and `origin` (song time at file start, seconds). Use your own
-stereo 16-bit integer WAV files. FFmpeg on PATH measures loudness and true peak.
+stereo 16, 24 or 32-bit integer WAV files. FFmpeg on PATH measures loudness and true peak.
 The comparison applies gain to measurements only. No render or audio
 file is written. Specify `rests` and `attacks` as pairs of seconds relative
 to the window. A rest rising over 6 dB or an attack falling over 12 dB
@@ -334,6 +334,63 @@ manual edits and failure reasons. Inspect one with
 to bypass stored measurements and check drift. Use original inputs.
 Replay suppresses recommendations on drift. The manifest is evidence,
 not a signed credential. Paths are resolved from the invocation directory.
+
+#### Interpreting a review
+
+Check `unique_score_pairs` and `metric_vectors` before counting MIDI
+hashes as useful alternatives. The former counts distinct pairs of
+composite scores. The latter counts distinct metric deltas per analyser.
+`velocity` identifies the tracks at each velocity percentile. A track
+at an endpoint may share that value with other tracks.
+
+`velocity_ceiling` varies the selected interior attacks over the full
+velocity range. It tests every division of those attacks between 1 and
+127. This maximizes the possible spread of the two order statistics.
+It assumes all other weighted terms remain fixed. Actual locks, patch
+limits or strategy choices can only narrow the search. A mismatched
+velocity population is reported as unverified. Scores and ranks are
+not modified by these diagnostics.
+
+In the detailed review, `near_duplicate_groups` compares each take
+with the first member of a group. It permits no pitch difference, at
+most 3 ticks of onset change, 5 ticks of duration and 2 velocity units
+per original event. These are screening tolerances. `contrasting_ties`
+identifies near ties on both scores outside these tolerances.
+`weighted_changes` gives each term's contribution to the score change.
+`localized_effects` links measured differences to the single change
+or the group actually removed. A missing omission trial is not evidence
+of zero contribution. Interacting effects need not add up.
+
+Bar warnings prioritize blocked or muted changed attacks, lost attacks,
+newly occupied rest ticks, velocity drops, narrower dynamics and increased
+overlap in that order. `occupied_rests` uses exact half-open intervals
+in local ticks and includes crossing notes when measuring silence.
+`worst_bar` is a review cue. It never changes the ranking.
+
+For a calibrated profile, `responses` can replace `velocity_bands`.
+Each entry has an `id`, trigger `key`, measured `db` and inclusive
+`when` ranges. Example of the response format:
+
+```json
+{"id":"short","key":45,"db":-114.8,"when":{"velocity":[110,110],"duration":[105,106]}}
+```
+
+The velocity interval is required. Optional conditions include duration
+in ticks, controller fields `cc7` and `cc11`, raw `bend` and
+`release_ms` (time from release to the next attack, negative for overlap).
+A missing value or multiple matches is unmeasured. The level must be
+measured at the named gain. Only set `zero_gain_mutes` when the receiver
+actually silences notes on a zero volume or expression value.
+
+For audio, a pair can specify `event` with the changed lane, section
+and original note index. The comparison window defaults to half a second
+of context on each side. The focused level uses only the candidate's
+onset through the earlier of its release or the next attack on that track.
+It compares that same time interval on both recordings. Concurrent parts
+can still contribute. An explicit larger window must contain the focus.
+Flags include full-scale peaks, increased mono loss, transient changes
+and a drop greater than 6 dB in the matched focused interval. No samples
+are written or rendered.
 
 ## Inspect a chart
 

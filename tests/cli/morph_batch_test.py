@@ -15,6 +15,7 @@ def trial(*args):
     return result
 a=trial()
 assert len({r["midi_sha256"] for r in a["decisions"]})==50 and a["complete"]
+assert 1<=a["unique_score_pairs"]<=50 and a["velocity_ceiling"]["maximum_joint_span"]>=a["baseline"]["velocity"]["span"]
 assert len(a["decisions"])==a["scored"]==a["distinct"]==50
 if a["eligible"]:
     best=max((r for r in a["decisions"] if r["status"]=="eligible"),
@@ -37,9 +38,10 @@ def request(i,method,**params):
 lines=[request(1,"initialize",protocolVersion="2025-11-25"),request(2,"tools/list"),
        request(3,"tools/call",name="morph",arguments=dict(args,bin_dir=".")),
        request(4,"tools/call",name="morph",arguments=args)]
-r=subprocess.run([sys.executable,"-I","-B",server],input=("\n".join(lines)+"\n").encode(),capture_output=True,timeout=40)
+r=subprocess.run([sys.executable,"-I","-B",server,"--bin-dir",folder],input=("\n".join(lines)+"\n").encode(),capture_output=True,timeout=40)
 out=[json.loads(line)["result"] for line in r.stdout.splitlines()]
 assert out[1]["tools"][0]["name"]=="morph" and out[2]["isError"]
+assert not out[3].get("isError"),out[3].get("content")
 comparison=out[3]["structuredContent"]
 assert comparison["decisions"]==a["decisions"] and comparison["complete"]
 assert comparison["recommendation"]==a["recommendation"]

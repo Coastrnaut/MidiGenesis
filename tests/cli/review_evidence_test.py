@@ -28,9 +28,36 @@ def run(edits, plan, *args):
     return json.loads(proc.stdout)
 
 
+def diagnostic_checks():
+    sys.path.insert(0,str(SCRIPT.parent))
+    import review_evidence as ev
+    from itertools import product
+    # Order-statistic bound must agree with exhaustive endpoint choices.
+    values=[8,22,40,65,97,115,120]*5
+    notes=[dict(start=i*50,duration=10,pitch=60,velocity=v) for i,v in enumerate(values)]
+    part=dict(begin_tick=0,end_tick=1920,context=dict(channel=0,metres=[dict(start=0)]),
+              request=dict(notes=notes,locked_notes=[]))
+    tracks={"A":dict(notes=[(*ev.tuple4(n),0) for n in notes])}
+    base=dict(velocity=ev.velocity_snapshot(tracks),bounds={k:dict(bottlenecks=[]) for k in ("chart","midi")})
+    bound=ev.velocity_bounds(tracks,part,[1,2,3],base,.9)
+    def span(v):
+        ordered=sorted(v)
+        return ordered[len(v)*95//100]-ordered[len(v)*5//100]
+    assert bound["maximum_joint_span"]==max(span(list(p)+values[3:]) for p in product((1,127),repeat=3))
+    edits=[dict(n) for n in notes]
+    edits[0]["duration"]+=3
+    bar=ev._bar_detail(part,edits)[0]
+    assert bar["occupied_rests"]==[[10,13]] and bar["lost_rest_ticks"]==3
+    a={"id":(0,0,0,0)}
+    assert ev._difference(a,{"id":(0,3,5,2)},True) is not None
+    assert ev._difference(a,{"id":(1,0,0,0)},True) is None
+    assert ev._difference(a,{"id":(0,0,0,3)},True) is None
+    print("range bound, sub-grid rest loss and contrast checks OK")
+
+
 def check():
     a = dict(section=3,index=1,velocity=110,group="A")
-    b = dict(section=2,lane="CLAV",index=2,velocity=75,group="B")
+    b = dict(section=2,lane="CLAV",index=2,velocity=74,group="B")
     edits = [dict(bundle=[a,b])]
     plan = dict(goal=.9, hypothesis="linked hand edits",repeat=True,
                 windows=[dict(lane="BASS",section=3,label="A"),dict(lane="CLAV",section=2,label="B")])
@@ -64,6 +91,11 @@ def check():
     continued=run(edits*8,{}, "--resume",partial["history_record"])
     assert continued["completed"]==8 and continued["resumed"]==partial["completed"]
     assert continued["attribution"]["pending"]==0
+    assert len(row["localized_effects"])>=2
+    assert all(t["events"] and "metric_delta" in t for t in row["localized_effects"])
+    assert row["bar_summary"]["bars_with_flags"]>=1 and row["worst_bar"]
+    assert baseline["unique_score_pairs"]==1 and baseline["metric_vectors"]["chart"]==1
+    assert "weighted_changes" in row and row["bar_summary"]["occupied_rest_ticks"]>=0
     print("linked lanes, per-field locks, contexts, omissions, repeat control, cache and drift OK")
 
     calibration=dict(kit="kit",plugin_state="state",articulation="normal",id="probe",date="2026-12-16",offset=12,gain_db=0)
@@ -76,6 +108,12 @@ def check():
     assert quiet["status"]=="calibrated patch refusal",quiet["status"]
     probe=quiet["evidence"][0]["patch_evidence"][0]
     assert probe["trigger"]==45 and probe["written"]==33
+    profile.write_text(json.dumps(dict(dialect="funk",lane="BASS",patch="test",calibration=calibration,
+        responses=[dict(id="short",key=45,when={"duration":[105,106],"velocity":[110,110]},db=-114.8),
+                   dict(id="normal",key=45,when={"duration":[107,109],"velocity":[105,115]},db=-26)],floor_db=-80)))
+    probed=run(one,test)["results"][0]["evidence"][0]["patch_evidence"][0]
+    assert probed["response_changed"] and probed["response_id"]=="short" and probed["prior_probe_db"]==-26
+    assert probed["attack_seconds"] < probed["isolated_until_seconds"] <= probed["release_seconds"]
     test["kit"]["BASS"]=dict(calibration,plugin_state="other")
     unknown=run(one,test)["results"][0]
     assert unknown["patch_check"]["status"]=="unverified" and unknown["status"]=="eligible"
@@ -106,10 +144,30 @@ def check():
         assert "before" in audio[0],audio
         assert audio[0]["masking"]["before"]["mean_backing_minus_target_db"] == 0
         assert audio[0]["before"]==audio[0]["after"] and audio[1]["status"]=="inconclusive"
-        print("nonmusical WAV control and mismatched mix rejection OK")
+        # Expand identical noise into signed 24-bit PCM without changing sample levels.
+        with wave.open(str(noise),"rb") as w:
+            raw=w.readframes(w.getnframes())
+        other=tmp/"noise24.wav"
+        buf=bytearray(len(raw)*3//2)
+        buf[1::3]=raw[::2]
+        buf[2::3]=raw[1::2]
+        with wave.open(str(other),"wb") as w:
+            w.setparams((2,3,48000,0,"NONE",""))
+            w.writeframes(buf)
+        before=dict(item,origin=probe["attack_seconds"]-.1)
+        after=dict(before,wav=str(other),sha256=hashlib.sha256(other.read_bytes()).hexdigest(),
+                   midi_sha256=valid["results"][0]["scores"]["midi_sha256"])
+        cue=dict(index=1,before=before,after=after,event=dict(lane="BASS",section=3,index=1),
+                 start=before["origin"],seconds=.8)
+        aligned=run(one,dict(audio=[cue]))["audio"][0]
+        assert aligned["status"]=="measured", aligned
+        assert aligned["event_window"][1] == probe["isolated_until_seconds"]
+        assert aligned["after"]["pcm_bits"]==24 and aligned["before"]["peak_dbfs"]==aligned["after"]["peak_dbfs"]
+        print("nonmusical 16/24-bit WAV parity, bounded cue and mismatched mix rejection OK")
 
 
 if __name__=="__main__":
     with tempfile.TemporaryDirectory() as folder:
         tmp = Path(folder)
+        diagnostic_checks()
         check()

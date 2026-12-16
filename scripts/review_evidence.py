@@ -346,52 +346,83 @@ def detail(part, after, proposal, plan, step):
     else:
         for n in proposal["added"]:
             events.append(dict(index=None, after=n, location=location(part,n)))
-    bars = []
-    for key in ("before", "after"):
-        grouped = defaultdict(list)
-        for n in before if key=="before" else after:
-            grouped[location(part,n)["bar"]].append(n)
-        bars.append(grouped)
-    differences = []
-    for bar in sorted(set(bars[0]) | set(bars[1])):
-        old, new = (describe(x[bar]) for x in bars)
-        if old != new:
-            differences.append(dict(bar=bar, before=old, after=new,
-                                    velocity_drop=old.get("mean_velocity",0)-new.get("mean_velocity",0),
-                                    lost_attacks=max(0, old["count"]-new["count"])))
+    differences = _bar_detail(part,after)
     return dict(track=part["track"], begin=part["begin_tick"], end=part["end_tick"],
                 scope_sha256=part["request"]["scope_sha256"], events=events, bars=differences,
                 before=describe(before), after=describe(after))
 
 
-def patch_evidence(change, profile, track, kit):
+def event_times(conductor):
+    changes = [(0,500000)] + [(tick,int.from_bytes(payload,"big")) for tick,status,kind,payload in conductor["other"]
+                             if status==255 and kind==81 and len(payload)==3]
+    def seconds(tick):
+        return sum((min(tick,end)-start)*tempo for (start,tempo),(end,_) in
+                   zip(changes,changes[1:]+[(tick,0)]) if start < tick) / 480000000
+    return seconds
+
+
+def probe_match(profile, entry):
+    # A calibrated envelope may describe more than velocity alone. Do not impute absent controls.
+    trigger = entry["trigger"]
+    if trigger in profile.get("blocked_keys",[]) or not 0<=trigger<=127 or (
+            "allowed_keys" in profile and trigger not in profile["allowed_keys"]):
+        return "blocked key"
+    state_now = entry["attack"]["values"]
+    if profile.get("zero_gain_mutes") and any(state_now.get(c)==0 for c in ("7","11")):
+        return "controller muted"
+    values = dict(duration=entry["duration"], cc7=state_now.get("7"), cc11=state_now.get("11"),
+                  bend=state_now.get("-1"), velocity=entry["velocity"], release_ms=entry["release_gap_ms"])
+    matches = []
+    for band in profile.get("responses",[]):
+        if band["key"] != trigger:
+            continue
+        if all(values[k] is not None and lo<=values[k]<=hi for k,(lo,hi) in band["when"].items()):
+            matches.append(band)
+    if profile.get("responses"):
+        if len(matches)!=1:
+            return "unmeasured: ambiguous probes" if matches else "unmeasured performance state"
+        entry["response_id"]=matches[0]["id"]
+        db = matches[0]["db"]
+    else:
+        band = next((b for b in profile.get("velocity_bands",[]) if b["key"]==trigger and
+                     b["low"]<=entry["velocity"]<=b["high"]),None)
+        if not band:
+            return "unmeasured velocity"
+        db = band["db"]
+    entry["probe_db"] = db
+    entry["gain_db"] = profile["calibration"]["gain_db"]
+    return "below floor" if db < profile["floor_db"] else "within measured band"
+
+
+def patch_evidence(change, profile, track, kit, seconds, prior):
     result = []
-    for event in change["events"]:
-        n = event["after"]
-        at = event["location"]["tick"]
-        identity = (profile or {}).get("calibration")
-        current = kit.get(change["lane"])
-        calibrated = bool(identity and current and all(identity[k] == current.get(k)
-                          for k in ("kit", "plugin_state", "articulation", "offset", "gain_db", "id", "date")))
-        offset = identity["offset"] if calibrated else 0
-        trigger = n["pitch"] + offset
-        entry = dict(lane=change["lane"], section=change["section"], index=event["index"],
-                     written=n["pitch"], velocity=n["velocity"], trigger=trigger if calibrated else None,
+    identity = (profile or {}).get("calibration")
+    current = kit.get(change["lane"])
+    calibrated = bool(identity and current and all(identity[k] == current.get(k)
+                      for k in ("kit","plugin_state","articulation","offset","gain_db","id","date")))
+    def diagnostic(note,at,source,index):
+        attack = state(source,at)
+        release = at+note["duration"]
+        nxt = attack["next_attack_ticks"]
+        following = None if nxt is None else seconds(at+nxt)
+        finish = seconds(release)
+        entry = dict(lane=change["lane"], section=change["section"], index=index,
+                     written=note["pitch"], velocity=note["velocity"],
+                     trigger=note["pitch"]+identity["offset"] if calibrated else None,
                      calibration_id=identity["id"] if calibrated else None,
-                     attack=state(track, at), release=state(track, at+n["duration"]), duration=n["duration"])
-        if not calibrated:
-            entry["status"] = "unmeasured: missing or mismatched calibration"
-        else:
-            band = next((b for b in profile.get("velocity_bands", []) if b["key"] == trigger and
-                         b["low"] <= n["velocity"] <= b["high"]), None)
-            entry["status"] = "unmeasured velocity"
-            if trigger in profile.get("blocked_keys", []) or not 0 <= trigger <= 127 or (
-                    "allowed_keys" in profile and trigger not in profile["allowed_keys"]):
-                entry["status"] = "blocked key"
-            elif band:
-                entry["probe_db"] = band["db"]
-                entry["gain_db"] = identity["gain_db"]
-                entry["status"] = "below floor" if band["db"] < profile["floor_db"] else "within measured band"
+                     attack=attack, release=state(source,release), duration=note["duration"],
+                     attack_seconds=seconds(at),release_seconds=finish,next_attack_seconds=following,
+                     release_gap_ms=None if nxt is None else round((following-finish)*1000,6),
+                     isolated_until_seconds=finish if following is None else min(finish,following))
+        entry["status"] = probe_match(profile,entry) if calibrated else "unmeasured: missing or mismatched calibration"
+        return entry
+    for event in change["events"]:
+        entry = diagnostic(event["after"],event["location"]["tick"],track,event["index"])
+        if "before" in event:
+            before = diagnostic(event["before"],event["original"]["tick"],prior,event["index"])
+            entry["prior_status"] = before["status"]
+            entry["prior_probe_db"] = before.get("probe_db")
+            entry["response_changed"] = before.get("response_id") != entry.get("response_id")
         result.append(entry)
     return result
 
@@ -427,12 +458,9 @@ def explain(row, baseline, changes, goal):
     if baseline.get("key_estimate")!=summary.get("key_estimate"):
         row["key_change"] = {"before":baseline.get("key_estimate"),"after":summary.get("key_estimate")}
     row["evidence"] = changes
-    bars = [dict(lane=c["lane"],section=c["section"],**b) for c in changes for b in c["bars"]]
-    row["worst_bar"] = max((b for b in bars if b["lost_attacks"] or b["velocity_drop"]>0),
-                           key=lambda b:(b["lost_attacks"],b["velocity_drop"]),default=None)
-    row["bar_summary"] = dict(changed=len(bars), mean_velocity_drop=statistics.mean(
-                             b["velocity_drop"] for b in bars) if bars else 0,
-                             bars_losing_attacks=sum(bool(b["lost_attacks"]) for b in bars))
+    row["weighted_changes"] = marginal_terms(baseline,summary)
+    row["velocity_change"] = {k:summary["velocity"][k]-baseline["velocity"][k]
+                              for k in ("p5","p95","span") if k in summary["velocity"] and k in baseline["velocity"]}
     row["cliffs"] = [dict(side=k,metric=name,delta=v) for k in ("chart","midi")
                      for name,v in row["metric_delta"][k].items() if abs(v)>=.05]
     row["single_event"] = sum(len(c["events"]) for c in changes)==1
@@ -441,8 +469,14 @@ def explain(row, baseline, changes, goal):
 
 def finish_report(report):
     scored = [r for r in report["results"] if "scores" in r]
+    report["metric_vectors"] = {side:len({fingerprint(r["metric_delta"][side]) for r in scored})
+                                for side in ("chart","midi")}
+    report["unique_score_pairs"] = len({(r["scores"]["chart"],r["scores"]["midi"]) for r in scored})
     summaries = defaultdict(list)
     for row in scored:
+        row["default_lane"] = report["lane"]
+        row["localized_effects"] = local_effects(row)
+        local_warnings(row)
         row["context_changes"] = [
             dict(label=cur["label"], attack_delta=cur["count"]-old["count"],
                  overlap_delta=cur["overlap"]-old["overlap"],
@@ -478,6 +512,7 @@ def finish_report(report):
         a,b = (report["results"][i-1] for i in (report["ranking"][0],tie["index"]))
         tie["different_performance_summary"] = a["performance_signature"]!=b["performance_signature"]
         tie["different_midi"] = a["scores"]["midi_sha256"]!=b["scores"]["midi_sha256"]
+    performance_groups(report, scored)
     report["next_measurement"] = ("Compare the changed phrase against the return with matched audio."
                                   if report["ranking"] else "Inspect fixed metric gaps, refusals and coverage before repeating.")
 
@@ -543,6 +578,229 @@ def goal_check(summary, goal):
                          margin=bound["joint_upper_bound"]-goal,
                          constraints=sorted(losses.items(),key=lambda x:-x[1]))
     return out
+
+
+def _union(pairs):
+    intervals = []
+    for start,end in sorted(pairs):
+        if start >= end:
+            continue
+        if intervals and start <= intervals[-1][1]:
+            intervals[-1][1] = max(intervals[-1][1],end)
+        else:
+            intervals.append([start,end])
+    return intervals
+
+
+def _silence(start,end,playing):
+    cursor = start
+    for lo,hi in playing:
+        if cursor < lo:
+            yield cursor,lo
+        cursor = max(cursor,hi)
+    if cursor < end:
+        yield cursor,end
+
+
+def _bar_detail(part, after):
+    # Use the sounding union. Two simultaneous notes must not double the occupied time.
+    start = part["begin_tick"]
+    length = part["end_tick"]-start
+    locks = [dict(n,start=n["start"]-start) for n in part["request"]["locked_notes"]]
+    bounds = [m["start"] for m in part["context"]["metres"]] + [length]
+    def measure(notes):
+        output = []
+        for a,b in zip(bounds,bounds[1:]):
+            spans = [(max(a,n["start"]),min(b,n["start"]+n["duration"])) for n in notes+locks
+                     if n["start"] < b and n["start"]+n["duration"] > a]
+            active = _union(spans)
+            occupied = sum(y-x for x,y in active)
+            attacks = [n for n in notes+locks if a <= n["start"] < b]
+            values = [n["velocity"] for n in attacks]
+            output.append((dict(describe(attacks), velocity_span=max(values)-min(values) if values else 0,
+                                occupied_ticks=occupied, overlap_ticks=sum(y-x for x,y in spans)-occupied,
+                                rest_ticks=b-a-occupied), active))
+        return output
+    differences = []
+    for i,((a,x),(b,y)) in enumerate(zip(measure(part["request"]["notes"]),measure(after))):
+        intrusions = []
+        j = 0
+        for lo,hi in _silence(bounds[i],bounds[i+1],x):
+            while j<len(y) and y[j][1]<=lo:
+                j+=1
+            k=j
+            while k<len(y) and y[k][0]<hi:
+                intrusions.append([max(lo,y[k][0]),min(hi,y[k][1])])
+                k+=1
+        if a != b or x != y:
+            differences.append(dict(bar=i+1, before=a,after=b,
+                velocity_drop=a.get("mean_velocity",0)-b.get("mean_velocity",0),
+                span_loss=a["velocity_span"]-b["velocity_span"], lost_attacks=max(0,a["count"]-b["count"]),
+                overlap_gain=b["overlap_ticks"]-a["overlap_ticks"], occupied_rests=intrusions,
+                lost_rest_ticks=sum(v-u for u,v in intrusions)))
+    return differences
+
+
+def _shape(row):
+    # Sparse, source-indexed deltas distinguish performances with equal summary statistics.
+    vector = {}
+    for c in row["evidence"]:
+        for event in c["events"]:
+            if not event.get("id"):
+                return None
+            a,b = event["before"],event["after"]
+            vector[event["id"]] = tuple(b[k]-a[k] for k in ("pitch","start","duration","velocity"))
+    return vector
+
+
+def _difference(left,right,limit=False):
+    if left is None or right is None:
+        return None
+    peaks = [0,0,0,0]
+    for origin, other in ((left,right),(right,left)):
+        for key,value in origin.items():
+            if origin is right and key in left:
+                continue
+            comp = other.get(key,(0,0,0,0))
+            for j in range(4):
+                peaks[j] = max(peaks[j],abs(value[j]-comp[j]))
+                if limit and peaks[j]>(0,3,5,2)[j]:
+                    return None
+    return dict(zip(("pitch","start_ticks","duration_ticks","velocity"),peaks))
+
+
+def performance_groups(report, scored):
+    vectors = {r["index"]:_shape(r) for r in scored}
+    clusters = []
+    for row in scored:
+        n = row["index"]
+        for group in clusters:
+            if _difference(vectors[group[0]],vectors[n],True) is not None:
+                group.append(n)
+                break
+        else:
+            clusters.append([n])
+    report["near_duplicate_groups"] = [group for group in clusters if len(group)>1]
+    report["contrasting_ties"] = []
+    for tie in report["near_ties"]:
+        a,b = vectors[report["ranking"][0]], vectors[tie["index"]]
+        tie["maximum_difference"] = _difference(a,b)
+        if tie["both"] and tie["different_midi"] and _difference(a,b,True) is None:
+            report["contrasting_ties"].append(tie["index"])
+
+
+def local_effects(row):
+    effects = []
+    events = [(c,e) for c in row["evidence"] for e in c["events"]]
+    def locations(chosen):
+        return [dict(lane=c["lane"],section=c["section"],index=e.get("index"),**e["location"])
+                for c,e in chosen]
+    if len(events)==1 and "bundle" not in row["edit"]:
+        effects.append(dict(scope="single edit",events=locations(events),gain=row["delta"],
+                            metric_delta=row["metric_delta"]))
+    if "bundle" in row["edit"]:
+        bundle = row["edit"]["bundle"]
+        for check in row.get("remove_group",[])+row.get("remove_one",[]):
+            if "gain_with_change" not in check:
+                continue
+            edits = [bundle[i-1] for i in check["indices"]]
+            targets = [(c,e) for c,e in events if any(
+                (item.get("lane",row.get("default_lane")),item["section"],item["index"]) ==
+                (c["lane"],c["section"],e["index"]) for item in edits)]
+            contributions = {}
+            for side, full in row["metric_delta"].items():
+                without = check["metric_delta_from_baseline"].get(side,{})
+                contributions[side] = {m:full.get(m,0)-without.get(m,0) for m in sorted(set(full)|set(without))
+                                       if full.get(m,0)!=without.get(m,0)}
+            effects.append(dict(scope=check.get("by","attack"),indices=check["indices"],
+                                events=locations(targets), unchanged=not targets, gain=check["gain_with_change"],metric_delta=contributions))
+    return effects
+
+
+def local_warnings(row):
+    bars = []
+    for c in row["evidence"]:
+        for item in c["bars"]:
+            bars.append(dict(lane=c["lane"],section=c["section"],**item))
+        for probe in c["patch_evidence"]:
+            if probe["status"] in ("blocked key","below floor","controller muted"):
+                event = next((e for e in c["events"] if e["index"]==probe["index"]),None)
+                if not event:
+                    continue
+                bar = event["location"]["bar"]
+                entry = next((v for v in bars if (v["lane"],v["section"],v["bar"])==(c["lane"],c["section"],bar)),None)
+                if entry is None:
+                    entry = dict(lane=c["lane"],section=c["section"],bar=bar)
+                    bars.append(entry)
+                entry.setdefault("at_risk",[]).append(probe["index"])
+    def risks(b):
+        return (len(b.get("at_risk",[])),b.get("lost_attacks",0),b.get("lost_rest_ticks",0),
+                max(0,b.get("velocity_drop",0)),max(0,b.get("span_loss",0)),max(0,b.get("overlap_gain",0)))
+    row["worst_bar"] = max((b for b in bars if any(risks(b))),key=risks,default=None)
+    row["bar_summary"] = dict(changed=len(bars),bars_with_flags=sum(any(risks(b)) for b in bars),
+        mean_velocity_drop=statistics.mean(b.get("velocity_drop",0) for b in bars) if bars else 0,
+        bars_losing_attacks=sum(b.get("lost_attacks",0)>0 for b in bars),
+        occupied_rest_ticks=sum(b.get("lost_rest_ticks",0) for b in bars))
+
+
+def velocity_snapshot(tracks):
+    by_track = {k:[v for _,_,_,v,ch in t["notes"] if ch != 9] for k,t in tracks.items()}
+    values = sorted(v for notes in by_track.values() for v in notes)
+    if len(values)<4:
+        return {"count":len(values)}
+    lo,hi = (values[len(values)*p//100] for p in (5,95))
+    return dict(count=len(values),p5=lo,p95=hi,span=hi-lo,
+                edges={key:{name:values.count(val) for name,values in by_track.items() if val in values}
+                       for key,val in (("p5",lo),("p95",hi))})
+
+
+def velocity_bounds(tracks, part, selected, baseline, goal):
+    # Every attainable pair of order statistics can be bounded by putting
+    # some editable attacks at minimum velocity and all remaining ones at maximum.
+    fixed = sorted(v for track in tracks.values() for _,_,_,v,ch in track["notes"] if ch!=9)
+    total = len(fixed)
+    if total<4:
+        return {"status":"insufficient pitched observations"}
+    varied = 0
+    if part["context"]["channel"] != 9:
+        for i in selected:
+            velocity = part["request"]["notes"][i-1]["velocity"]
+            j = bisect.bisect_left(fixed,velocity)
+            if j == len(fixed) or fixed[j]!=velocity:
+                return {"status":"unresolved pitched population"}
+            fixed.pop(j)
+            varied += 1
+    low_rank, high_rank = total*5//100, total*95//100
+
+    def value(rank, low_count):
+        pos = rank-low_count
+        return 1 if pos<0 else 127 if pos>=len(fixed) else fixed[pos]
+
+    best_span = max(value(high_rank,i)-value(low_rank,i) for i in range(varied+1))
+    stats = baseline["velocity"]
+    result = dict(eligible_attacks=varied, minimum_p5=value(low_rank,varied), maximum_p95=value(high_rank,0),
+                  maximum_joint_span=best_span, observed_span=stats["span"])
+    for side in ("chart","midi"):
+        terms = baseline["bounds"][side]["bottlenecks"]
+        term = next((t for t in terms if t["metric"]=="expression.velocity_range"), None)
+        if not term or term["target"] is not None or abs(term["value"] - stats["span"]/127)>1e-9:
+            result[side] = {"status":"unverified pitched population or weighting"}
+            continue
+        cap = baseline[side]+(best_span-stats["span"])*term["weight"]/127
+        result[side] = dict(upper_bound=cap, strict_goal_blocked=cap<=goal, no_span_headroom=best_span==stats["span"],
+                            condition="Only velocity range varies. Other contributions and coverage stay fixed.")
+    return result
+
+
+def marginal_terms(before,after):
+    result = {}
+    for side in ("chart","midi"):
+        prior = {t["metric"]:t["contribution"] for t in before["bounds"][side]["bottlenecks"]}
+        new = {t["metric"]:t["contribution"] for t in after["bounds"][side]["bottlenecks"]}
+        result[side] = sorted((dict(metric=k, before=prior.get(k), after=new.get(k),
+                                   delta=new.get(k,0)-prior.get(k,0)) for k in sorted(prior.keys()|new.keys())
+                               if new.get(k)!=prior.get(k)), key=lambda x:-abs(x["delta"]))
+    return result
 
 
 def history_summary(path):
