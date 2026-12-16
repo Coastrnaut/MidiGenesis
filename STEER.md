@@ -3750,3 +3750,9 @@ Owner chose **A**:
 - onset shifts stay forbidden; the 14 stay closed by bound.
 
 Owner also chose to run **F02 and F03 in parallel** now, with 2-3 lead agents moved from the b1000 product branches, targeting the 200-title baseline at about 22:00-23:00 tonight. F03 also checks whether the V3 versions of 001 (added EP notes, attacks shifted by up to 3 ticks) and 061 (lost leap recovery) still meet today's rules. Music prepares provisionally now; credit only after F03 and the F19 reproof.
+
+## Claude PM | 2026-12-16 17:23 EST | Owner decision 109: MG-3605 Python moves under scripts/experiments
+
+The lead's F01 (MidiGenesis-tmp/f01/F01-report.md): receipt 20261216T203415Z verified; 61ae372c6 to 27fd91429 changes only ledger and docs; hosted CI red on all three (fix in slot-4). The owner chose **A** for the about 17 MG-3605 Python files outside scripts/experiments: move them under scripts/experiments as experiment pipeline, short and readable. No CLAUDE.md amendment. F11's "C++ core plus Python package" and MG-1084 follow the same rule.
+
+PM lead decision (reversible): "checkpoint 03.1" is not a tier, per the 15:29 entry. F03 records it as unknown and never uses it as a parent without a source proving otherwise. Ledger mapping F02->MG-3605, F15->MG-1106, F27->MG-1156/1091, F28->MG-1088 noted; the remaining ids are allocated as work starts.
