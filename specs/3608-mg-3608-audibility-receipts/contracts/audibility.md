@@ -1,0 +1,54 @@
+# Contract: studio audibility plan | receipt | check (MG-3608)
+
+Exit codes: 0 ok (verdicts in `result.outcome`), 2 usage (`studio.usage.audibility`), 3 io (`studio.io.audibility`),
+4 parse (`studio.parse.audibility`), 5 validation (`studio.validation.audibility`), 7 refused
+(`studio.refused.audibility.permit|root|lease`).
+
+## Files
+
+**Cell** `mg.audibility.cell/1` (closed): `template {rpp_sha256, fx_state_sha256, reaper_version}`, `title`,
+`mix_sha256`, `track`, `key` (written, 0..127), `trigger` (0..127), `velocity` (1..127), `gate_s` (0..60],
+`cc {cc7, cc11, bend (0..16383), cc11_curve [[seconds after the attack, value]...], cc11_plateau_s}` (null = not set /
+unknown), `keyswitch` (key or null). Id = sha256 of the canonical (sorted-key, compact) JSON.
+**Cell list** `mg.audibility.cells/1`: `{schema, cells: [...]}`; duplicate cells collapse.
+**Setup** `mg.audibility.setup/1`: `{schema, template, title, mix_sha256, lanes: {track: {shift, keyswitches?}}}`;
+trigger = key + shift; keyswitch = the last note on the track at or before the attack whose trigger is listed.
+**Permit** `mg.audibility.permit/1` (minted by the operator): `{schema, offline: true, expires_utc, cells_sha256,
+cell_count, template_sha256}`; its file sha256 goes in `MG_AUDIBILITY_PERMIT`; expiry later than now and at most 2 h
+ahead.
+**Identity of kit and mix folders**: sha256 of `<name>\t<sha256>\n` lines of the present files in name order (kit:
+fx-funk2.tsv, kset.tsv, levels.tsv; mix: delay.txt, fxset.tsv, gain.tsv, lowcut.tsv).
+**Measurement** `mg.audibility.measurement/1` (written by the Lua script): `{schema, cell_id, wav, repeats [..],
+render {origin_s, attack_s, end_s, sample_rate, channels, reaper_version, permit_sha256}, readback {emitted_key,
+emitted_velocity, time_error_s, problems [..]}}`. Recorded evidence instead holds `recorded {peak_dbfs,
+rendered_after_attack_s, preroll_peak_dbfs?, momentary_lufs (array or null), rail_samples}` and `source`.
+**Rule** `mg.audibility.rule/1`: `peak_above_dbfs` -60, `momentary_max_min_lufs` -55, `frame_above_lufs` -60,
+`frames_min` 3, `window_cap_s` 3, `block_s` 0.4, `hop_s` 0.1, `preroll_max_dbfs` -60 (owner decision 110 defaults).
+**Receipt** `mg.audibility.receipt/1`, `schema_version` 1: `cell_id, cell, setup {rpp_sha256, fx_state_sha256,
+reaper_version}, measured_from (wav|recorded), wav_sha256, render, window {from: attack, length_s, gate_s, cap_s},
+levels {peak_dbfs, silent, preroll_peak_dbfs, rail_samples, rendered_after_attack_s, momentary_lufs, max_momentary_lufs,
+frames_above}, repeat {n, peak_spread_db, momentary_max_spread_db} | null, rule, verdict, reasons, scope, created_utc`.
+Stored at `receipts/<cell_id>/<sha256 of the body without created_utc>.json`; never overwritten. Readers ignore unknown
+fields (later stages add fields under a new schema_version).
+
+## Commands
+
+- `studio audibility plan CELLS --template RPP --kit DIR --mix DIR --permit FILE --root DIR [--dry-run]`: checks per
+  the spec; writes `<root>/plan.json`, `<root>/jobs.tsv` and `<root>/jobs/<cell id>/` (cell.json plus the title's mix
+  files). Result `{outcome: planned, cells, template_sha256, fx_state_sha256, permit_sha256}`.
+- `studio audibility receipt --root DIR [--receipts DIR] [--rule FILE]`: every `jobs/<id>/measurement.json`; result
+  `{outcome: receipted, pass, fail, unavailable, created, rule, receipts: [{cell_id, track, trigger, velocity, verdict,
+  reasons, receipt, created}]}`.
+- `studio audibility check CANDIDATE --parent PARENT --setup SETUP --receipts DIR [--cells OUT [--overwrite]]`: result
+  `{outcome: ok|refused, new_low_notes, proven, refused, cells, invalid_receipts, notes: [{track, tick, key, velocity,
+  parent_min, cell_id, status, reason?}]}`.
+
+## Running the probe in REAPER (Music session)
+
+1. `QUIET` absent, no other REAPER running. Working root, for example `C:/GIT/MidiGenesis-tmp/funk/music-work/cal`.
+2. `studio audibility check` (writes `--cells`), or write a cell list of synthetic probes by hand.
+3. The operator writes the permit and sets `MG_AUDIBILITY_PERMIT`; run `studio audibility plan`.
+4. Set `MG_ROOT` to the root (and optionally `MG_AUDIBILITY_REPEATS`, `KIT_WAIT`), then start REAPER with the pinned
+   config: `reaper.exe -cfgfile <cfg>/reaper.ini -newinst -nosplash -new tools/daw/audibility_probe.lua`. It quits when
+   `done.flag` is written; `refused.txt` explains a refusal; `stop-now` in the root stops after the current cell.
+5. `studio audibility receipt --root <root>`, then `studio audibility check` again.
