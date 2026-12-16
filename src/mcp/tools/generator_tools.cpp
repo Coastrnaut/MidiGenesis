@@ -262,6 +262,7 @@ ToolOutcome describe(const Json& a, ToolContext&) {
     r["description"] = Json(clip(s.description));
     r["method_origin"] = Json(clip(s.provenance));
     r["enabled"] = Json(registry().enabled(s.id));
+    r["accepts_shape_notes"] = Json(s.id.starts_with("ex_"));
     // MG-1543: a sentence when the seed does not matter (declared, or measured on the catalog fixture); absent otherwise.
     if (const std::string note = gen::seedIndependenceNote(registry(), s); !note.empty()) r["seed_note"] = Json(clip(note));
     // MG-1545 (opt-in): what a control really does, and whether the engine follows a change of harmony, measured on
@@ -434,6 +435,7 @@ void registerGeneratorTools(ToolRegistry& r) {
                 return s;
             }(),
             parse(R"({"type":"object","required":["id","name","version","category","roles","params","description","method_origin","enabled"],"properties":{
+              "accepts_shape_notes":{"type":"boolean"},
               "id":{"type":"string"},"name":{"type":"string"},"version":{"type":"integer","minimum":1},"category":{"type":"string"},
               "roles":{"type":"array","items":{"type":"string"}},"description":{"type":"string","maxLength":512},"method_origin":{"type":"string","maxLength":512},
               "enabled":{"type":"boolean"},"seed_note":{"type":"string","maxLength":512},"control_response":{"type":"object"},

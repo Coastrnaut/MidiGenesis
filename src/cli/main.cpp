@@ -98,6 +98,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"validate", {{}, {"lenient"}}},
         {"analyze", {{"weights", "brief", "melody-track"}, {"all"}}},
         {"chart-write", {{"base", "out", "notes-from-midi", "track"}, {}}},
+        {"chart-extract", {{"dialect", "lane", "track", "section", "source-sha256", "out"}, {}}},
         {"render", {{"out", "ab", "out-b", "loop-bars", "lead-in", "lead-out", "passes", "transpose"}, {"match-loudness"}}},
         {"export", {{"dir", "name", "out", "ports"}, {"no-audio", "replace", "format-0", "chord-symbols", "exclude-muted", "song-marks", "no-source-routes"}}},
         {"av", {{"dir", "name", "fps"}, {}}},
@@ -111,7 +112,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"catalog", {{"control", "values", "declares", "chord-shift"}, {"chord-response"}}},
         {"presets", {{"search", "meter"}, {}}},
         {"aliases", {{"resolve"}, {}}},
-        {"strategies", {{"search", "category", "role", "seed-policy", "pins"}, {"include-disabled"}}},
+        {"strategies", {{"search", "category", "role", "seed-policy", "pins"}, {"include-disabled", "shape-notes"}}},
         {"preview", {{"param", "seed", "pins", "role", "start-bar", "bars", "manifest", "out"}, {"strict"}}},
         {"additive-compare", {{"groups", "with", "hats-per-unit", "bars", "out"}, {}}},
         {"pipeline", {{"seed", "project", "out"}, {"json"}}},
@@ -148,6 +149,7 @@ int usage() {
                  "  midigenesis av FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--fps N]   (audiovisual package + visual feed)\n"
                  "  midigenesis midi-export FILE.mgchart --dialect funk|industrial --out FILE.mid [--credit TEXT]\n"
                  "  midigenesis chart-write REQUEST.json [--base OLD.mgchart] [--notes-from-midi FILE.mid [--track NAME]] [--out NEW.mgchart]\n"
+                 "  midigenesis chart-extract OLD.mgchart --dialect funk|industrial --section N (--lane CODE|--track NAME) [--source-sha256 HASH] [--out REQUEST.json]\n"
                  "  midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--articulations none|keyswitch-basic|cc-basic|MAP.json] [--lanes LANES.json] [--exclude-muted] [--no-program-changes] [--song-marks] [--clips all|NAME,NAME=FIRST-LAST,...]\n"
                  "  midigenesis midi-export FILE.mid|FILE.mgproj --preview [--articulations ...] [--lanes LANES.json] [--exclude-muted] [--no-program-changes] [--clips ...]   (lists what would be added; writes nothing)\n"
                  "  midigenesis score-check FILE.mid|FILE.mgproj|FILE.musicxml [--json]   (what the song's MusicXML score would not say, and mistakes in its notation; writes nothing)\n"
@@ -159,7 +161,7 @@ int usage() {
                  "  midigenesis catalog [ID [--control PARAM [--values A,B,...] [--declares pitch,onset,duration,velocity,count]] [--chord-response [--chord-shift N]]]\n"
                  "  midigenesis presets [--search TEXT] [--meter N/D]   (genre profiles accepted by generate --preset; last line is the total)\n"
                  "  midigenesis aliases [--resolve TEXT]   (prompt words that select a preset; last line is the total)\n"
-                 "  midigenesis strategies [--search TEXT] [--category C] [--role R] [--seed-policy P] [--include-disabled] [--pins FILE]\n"
+                 "  midigenesis strategies [--search TEXT] [--category C] [--role R] [--seed-policy P] [--shape-notes] [--include-disabled] [--pins FILE]\n"
                  "  midigenesis additive-compare --groups A+B+C --with D+E+F [--hats-per-unit 1..4] [--bars N] [--out FOLDER]\n"
                  "  midigenesis preview ID [--param K=V[,K=V]] [--seed N] [--pins FILE] [--role R] [--start-bar N] [--bars N] [--strict] [--manifest FILE.json] [--out FILE.mid]\n"
                  "  midigenesis pipeline PIPELINE.json [--seed N] [--project FILE.mgproj] [--out FILE.mid] [--json]\n"
@@ -1126,7 +1128,8 @@ int cmdStrategies(const Args& a) {
     }
     std::map<std::string, std::uint64_t> pins;
     if (int rc = loadPins(a, pins)) return rc;
-    const auto found = gen::findStrategies(gen::GeneratorRegistry::builtin(), q);
+    auto found = gen::findStrategies(gen::GeneratorRegistry::builtin(), q);
+    if (a.has("shape-notes")) std::erase_if(found, [](const auto& s) { return !s.id.starts_with("ex_"); });
     for (const auto& s : found) {
         std::string roles;
         for (auto r : s.roles) roles += (roles.empty() ? "" : ",") + roleName(r);
@@ -1633,6 +1636,29 @@ int cmdSongFromSource(const Args& a) {
     return 0;
 }
 
+int cmdChartExtract(const Args& a) {
+    if (a.positional.size() != 1 || !a.has("dialect") || !a.has("section") || a.has("track") == a.has("lane")) return usage();
+    const auto& input = a.positional.front();
+    const auto source = readText(input, 262144);
+    if (!source) return fail(3, source.error().message);
+    const auto section = Json::parse(a.get("section"));
+    if (!section || !section->isInt()) return fail(2, "--section needs a 1-based integer");
+    Json args = JsonObject{{"dialect",a.get("dialect")},{"source",source.value()},{"section",section.value()}};
+    const std::string key = a.has("track") ? "track" : "lane";
+    args[key] = a.get(key);
+    if (a.has("source-sha256")) args["source_sha256"] = a.get("source-sha256");
+    const auto result = chart::extractChart(args);
+    if (!result) return fail(5, "[" + result.error().code + "] " + result.error().message);
+    if (a.has("out")) {
+        const auto path = a.get("out");
+        if (path.empty() || sameFile(input, path)) return fail(2, "choose a separate request path");
+        const auto text = result.value()["request"].dump(2) + "\n";
+        if (auto st = midi::writeFileAtomic(path, {text.begin(), text.end()}); !st) return fail(3, st.error().message);
+    }
+    std::cout << result.value().dump() << '\n';
+    return 0;
+}
+
 int cmdChartWrite(const Args& a) {
     if (a.positional.size() != 1) return usage();
     const auto& input = a.positional.front();
@@ -2085,6 +2111,7 @@ int main(int argc, char** argv) {
         if (cmd == "av") return cmdAv(a);
         if (cmd == "midi-export") return cmdMidiExport(a);
         if (cmd == "chart-write") return cmdChartWrite(a);
+        if (cmd == "chart-extract") return cmdChartExtract(a);
         if (cmd == "shape") return cmdShape(a);
         if (cmd == "beat-feel") return cmdBeatFeel(a);
         if (cmd == "bass-lag") return cmdBassLag(a);

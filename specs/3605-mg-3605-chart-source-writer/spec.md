@@ -10,9 +10,12 @@ A client has note events but no chart. The writer returns a complete chart with 
 - FR-2. Require an explicit dialect and lane. New charts require a length. Revisions require a section ordinal and matching source digest.
 - FR-3. Bind each replacement to one section and lane. Keep all other source lines, including repeated pattern definitions, and preserve existing controls.
 - FR-4. Refuse malformed, out-of-range, overlapping same-key or lossy events. Return provenance and verify re-expansion before exposing source.
+- FR-5. Extract by lane or unique track into section-local 480 PPQ with meter, declared key, tempos, rests and controls. Refuse boundary crossings and mismatched selection digests.
+- FR-6. Expose existing-part capability and the added and removed note records. Confirm that every unrelated emitted MIDI event and ordered track survives.
 
 ## Success criteria
 
 SC-1. Both dialects preserve exact note tuples, ordered lane names and silent lanes. The CLI and MCP share one writer.
 SC-2. A stale digest, invalid scope or failed readback returns no candidate. Rejecting a proposal requires no undo.
 SC-3. Old charts without a take still pass the archival tests.
+SC-4. Unchanged fixture extraction and replay preserve MIDI bytes. A single manual velocity change reports exactly one removed and one added event.

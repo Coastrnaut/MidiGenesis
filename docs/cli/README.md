@@ -18,6 +18,37 @@ The MCP servers `midigenesis_mcp` and `midigenesis_ws_mcp` are described in the 
 
 ## Write or revise MG Chart source
 
+To review an existing performance, extract the complete section first.
+Use a 1-based section ordinal. Select by lane code or by the exact track
+name. The example assumes a funk chart with a self-contained EP part in
+section 1. Use fresh output paths.
+
+    midigenesis chart-extract original.mgchart --dialect funk --lane EP --section 1 --out edit.json
+    midigenesis chart-write edit.json --base original.mgchart --out candidate.mgchart
+    midigenesis_ws studio chart check candidate.mgchart --dialect funk --json
+    midigenesis_ws studio chart analyze candidate.mgchart --dialect funk --weights funk --lead-lane EP --json
+    midigenesis midi-export candidate.mgchart --dialect funk --out candidate.mid
+    midigenesis analyze candidate.mid --weights funk --melody-track "14 Electric piano"
+
+Between extraction and writing, review the saved note records. Keep
+`source_sha256` and `scope_sha256` unchanged. If duration or start changes,
+recalculate the optional end or remove it. Extract again if the chart, lane
+or section changes. The request uses local ticks. The extraction report gives
+the absolute interval and exact MIDI track name. Notes spanning either edge
+require a different section boundary. A note ending at the start or starting
+at the end belongs outside the interval. Silent lanes remain in the export.
+Keep chart and MIDI comparisons separate because missing-data rules differ.
+
+Run `midigenesis strategies --shape-notes` for existing-part strategies.
+The extracted `request.notes` array has four fields per attack. The adjacent
+`context` describes the sounding pitches' declared key when known, written
+metres, tempos, unoccupied intervals, and the lane's controller state.
+Controller -1 represents pitch bend. A control at the end tick is shown
+for review only. Do not append another reset. The note writer leaves
+these events untouched. Select individual edits by changing only those
+records in the complete request. Review the returned `removed` and `added`
+lists before accepting the new source.
+
 `midigenesis chart-write REQUEST.json [--base OLD.mgchart] [--out NEW.mgchart]`
 returns the same JSON proposal as the read-only MCP tool `chart.write`.
 Without `--out` the CLI writes only to stdout. Choose a fresh output path.

@@ -541,7 +541,7 @@ BuiltSong Builder::build() {
         if (std::none_of(l.notes.begin(), l.notes.end(), [](const BuiltNote& n) { return n.literal; })) continue;
         std::vector<const BuiltNote*> ordered;
         for (const auto& n : l.notes) ordered.push_back(&n);
-        std::sort(ordered.begin(), ordered.end(), [](const auto* a, const auto* b) { return a->start < b->start; });
+        std::stable_sort(ordered.begin(), ordered.end(), [](const auto* a, const auto* b) { return a->start < b->start; });
         std::map<int, int> ends, literalEnds;
         for (const auto* n : ordered) {
             if ((n->literal && ends[n->pitch] > n->start) || literalEnds[n->pitch] > n->start)

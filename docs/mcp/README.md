@@ -23,7 +23,7 @@ usage: midigenesis_mcp [--verbose|--quiet] [--root DIR]... [--grant candidate.wr
 ...
 ```
 
-The server currently registers <!--count:mcp-tools-->89 tools (counted from its own `tools/list` answer by the
+The server currently registers <!--count:mcp-tools-->91 tools (counted from its own `tools/list` answer by the
 documentation checker). Every tool, with its capabilities and side-effect class, is in the [tool catalog](../../tests/resources/generated/mcp/tool-catalog.md).
 
 ## Set up
@@ -82,6 +82,30 @@ Settings > Developer > Edit Config opens `%APPDATA%\Claude\claude_desktop_config
 (also from the notification area) and start it again. The server's stderr goes to
 `%APPDATA%\Claude\logs\mcp-server-midigenesis.log`; connection errors to `%APPDATA%\Claude\logs\mcp.log`. These
 Desktop steps follow the official MCP documentation; they have not been observed in this project.
+
+## Review a chart section
+
+Use the read-only `mgl.read` tools with the same original source throughout.
+In this example `original` holds the exact UTF-8 chart text. Each call returns
+the structured tool result.
+
+    input = {source: original, dialect: "funk", lane: "EP", section: 1}
+    part = call("chart.extract", input)
+    request = part.request
+    request.source = original
+    candidate = call("chart.write", request)
+    check = call("chart.check", {source: candidate.source, dialect: "funk"})
+    analysis = call("chart.analyze", {source: candidate.source, dialect: "funk", lead_lane: "EP", weights: "funk"})
+
+The `accepts_shape_notes` field of `generator.describe` identifies existing-part
+strategies. Check `enabled` independently. The four fields in `part.request.notes`
+fit `shape_notes` without conversion. The enclosing context is read-only.
+Use the request as returned to prove the unedited round trip. For revisions,
+review the complete note array and retain both hashes. The result is inline
+source. Reject by discarding it. For a workspace, compare the current revision
+and use the existing scoped patch and human approval flow. Neither operation
+writes to the project. See [CLI chart workflow](../cli/README.md#write-or-revise-mg-chart-source)
+for new source, timing, isolated export and MIDI readback.
 
 ## Grants and permissions
 
@@ -316,7 +340,7 @@ usage: midigenesis_mcp [--verbose|--quiet] [--root DIR]... [--grant candidate.wr
 ...
 ```
 
-The server currently registers <!--count:mcp-tools-->89 tools (counted from its own `tools/list` answer by the
+The server currently registers <!--count:mcp-tools-->91 tools (counted from its own `tools/list` answer by the
 documentation checker). Tools that change a project or write candidates need `--grant candidate.write`; rendering
 and export need `--grant export.render`. Every tool, its capabilities and its side-effect class are listed in
 [the protocol page](#tools-mg-183).

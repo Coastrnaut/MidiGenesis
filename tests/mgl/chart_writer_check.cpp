@@ -4,6 +4,7 @@
 #include "midigenesis/mgl/chart.h"
 #include "midigenesis/mgl/chart_writer.h"
 #include "midigenesis/midi/smf.h"
+#include "midigenesis/workspace/chart_project.h"
 #include <cstdio>
 
 #define CHECK_WRITE(x) do { if (!(x)) { std::fprintf(stderr, "chart writer failed at %d: %s\n", __LINE__, #x); return 1; } } while (false)
@@ -67,6 +68,38 @@ MG_TEST_MAIN_ARGS(chart_writer_check, int argc, char** argv) {
         const auto edit = writeChart(legacy);
         if (!edit) std::fprintf(stderr, "%s\n", edit.error().message.c_str());
         CHECK_WRITE(edit);
+        Json extraction = JsonObject{{"source",source.value()},{"section",legacy["section"]},
+                                     {"track",score.tracks.front().name},{"dialect",dialectName(dialect)}};
+        const auto read = extractChart(extraction);
+        CHECK_WRITE(read && read.value()["track"].asString() == score.tracks.front().name);
+        auto extracted = tools.call("chart.extract", extraction, ctx);
+        CHECK_WRITE(extracted && !extracted->isError && extracted->structured.dump() == read.value().dump());
+        auto round = read.value()["request"];
+        round["source"] = source.value();
+        const auto same = writeChart(round);
+        CHECK_WRITE(same && same.value()["source"].asString() == edit.value()["source"].asString());
+        const auto identical = compileChart(same.value()["source"].asString(), dialect);
+        CHECK_WRITE(identical && identical->smf == fixture->smf);
+        CHECK_WRITE(same.value()["removed"].size() == 0 && same.value()["added"].size() == 0);
+        CHECK_WRITE(read.value()["context"]["tempos"].size() && read.value()["context"]["metres"].size());
+        auto handEdit = round;
+        auto& note = handEdit["notes"].mutArray().front();
+        CHECK_WRITE(note.size() == 4);
+        const auto velocity = note["velocity"].asInt();
+        note["velocity"] = velocity == 127 ? 126 : velocity + 1;
+        auto revised = writeChart(handEdit);
+        CHECK_WRITE(revised && revised.value()["removed"].size() == 1 && revised.value()["added"].size() == 1);
+        CHECK_WRITE(revised.value()["removed"].asArray().front()["velocity"].asInt() == velocity);
+        note["duration"] = read.value()["end_tick"].asInt() + 1;
+        CHECK_WRITE(!writeChart(handEdit));
+        round["lane"] = "SNARE";
+        CHECK_WRITE(!writeChart(round));
+        extraction["lane"] = "KICK";
+        CHECK_WRITE(!extractChart(extraction));
+        const auto& proposedSource = edit.value()["source"].asString();
+        const auto workspace = ws::chartproj::chartEnvelope(proposedSource, dialect, "offline fixture");
+        CHECK_WRITE(workspace && ws::chartproj::chartSourceOf(workspace->score).value() == proposedSource);
+        CHECK_WRITE(workspace->score.tracks.size() == score.tracks.size());
         auto restored = edit.value()["source"].asString();
         const auto at = restored.find("TAKE KICK ");
         CHECK_WRITE(at != std::string::npos);
@@ -82,6 +115,9 @@ MG_TEST_MAIN_ARGS(chart_writer_check, int argc, char** argv) {
         auto result = writeChart(req);
         CHECK_WRITE(result && result.value()["line"].asInt() == 3);
         auto proposed = result.value()["source"].asString();
+        auto slice = extractChart(JsonObject{{"source",proposed},{"dialect",dialectName(dialect)},{"lane","KICK"},{"section",2}});
+        CHECK_WRITE(slice && slice.value()["begin_tick"].asInt() == 200 * 1920 && slice.value()["has_take"].asBool());
+        CHECK_WRITE(slice.value()["request"]["notes"].asArray()[0]["start"].asInt() == first.start);
         CHECK_WRITE(proposed.starts_with("SECTION \"First\" bars=200\r\nSECTION \"Again\" bars=200\r\n"));
         CHECK_WRITE(proposed.ends_with("\r\n# retained\r\nEND OF SONG\r\n"));
         req["source"] = proposed;
