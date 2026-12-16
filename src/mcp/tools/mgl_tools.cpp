@@ -737,6 +737,10 @@ void registerMglTools(ToolRegistry& r) {
       "bars":{"type":"integer","minimum":1,"maximum":200},"tempo":{"type":"integer","minimum":20,"maximum":400},
       "source":{"type":"string","minLength":1,"maxLength":262144},"source_sha256":{"type":"string","minLength":64,"maxLength":64},
       "scope_sha256":{"type":"string","minLength":64,"maxLength":64},
+      "boundary_policy":{"type":"string","enum":["preserve"],"maxLength":8},
+      "locked_notes":{"type":"array","maxItems":4096,"items":{"type":"object","additionalProperties":false,
+        "required":["start","duration","pitch","velocity"],"properties":{
+        "start":{"type":"integer"},"duration":{"type":"integer"},"pitch":{"type":"integer"},"velocity":{"type":"integer"}}}},
       "notes":{"type":"array","minItems":1,"maxItems":4096,"items":{"type":"object","additionalProperties":false,
       "required":["start","duration","pitch","velocity"],"properties":{"start":{"type":"integer","minimum":0},
       "duration":{"type":"integer","minimum":1},"pitch":{"type":"integer","minimum":0,"maximum":127},
@@ -765,9 +769,10 @@ void registerMglTools(ToolRegistry& r) {
     extract.title = "Extract one performance from a chart";
     extract.description = "Read one 1-based section and one lane code or exact track name. Return a 480 PPQ local "
                           "chart.write request. Add the original source to request before passing it to chart.write. "
-                          "Refuses notes across the section edge. No file or workspace access.";
+                          "Crossing notes require boundary_policy preserve. No file or workspace access.";
     extract.inputSchema = Json::parse(R"js({"type":"object","additionalProperties":false,
       "required":["dialect","source","section"],"properties":{
+      "boundary_policy":{"type":"string","enum":["preserve"],"maxLength":8},
       "dialect":{"type":"string","enum":["industrial","funk"],"maxLength":10},
       "lane":{"type":"string","minLength":1,"maxLength":32},"track":{"type":"string","minLength":1,"maxLength":128,"description":"Exact track name or id:<n> from this chart"},
       "source":{"type":"string","minLength":1,"maxLength":262144},"source_sha256":{"type":"string","minLength":64,"maxLength":64},

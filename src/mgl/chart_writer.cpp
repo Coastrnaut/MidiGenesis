@@ -62,7 +62,8 @@ std::string crossingMessage(const LaneInfo& lane, const Row& row, std::size_t se
 
 std::string scopeHash(const Json& r) {
     return sha256Hex(r["source_sha256"].asString() + ":" + r["dialect"].asString() + ":" +
-                     r["lane"].asString() + ":" + r["section"].dump());
+                     r["lane"].asString() + ":" + r["section"].dump() +
+                     (r.contains("boundary_policy") ? ":preserve:" + r["locked_notes"].dump() : ""));
 }
 
 Json noteJson(const Row& row, int begin) {
@@ -168,18 +169,31 @@ Result<Json> extractChart(const Json& input) {
     int begin = 0;
     for (std::size_t i = 0; i < si; ++i) begin += span(doc.sections[i]);
     const int end = begin + span(sec);
-    JsonArray notes;
+    const bool preserve = input.contains("boundary_policy");
+    if (preserve && input["boundary_policy"].asString() != "preserve")
+        return R::fail("chart.extract.policy", "Omit boundary_policy or use preserve");
+    JsonArray notes, sounding, locked;
     for (const auto& row : events(score.tracks.at(target))) {
-        if (crosses(row, begin, end))
-            return R::fail("chart.extract.straddle", crossingMessage(info.lanes[target], row, si, doc.sections.size(), begin, end));
-        if (row[0] < begin || row[0] >= end) continue;
-        notes.push_back(noteJson(row, begin));
+        if (crosses(row, begin, end)) {
+            if (!preserve)
+                return R::fail("chart.extract.straddle", crossingMessage(info.lanes[target], row, si, doc.sections.size(), begin, end));
+            locked.push_back(noteJson(row, 0)); // absolute ticks, including the part outside this section
+            sounding.push_back(noteJson(row, begin));
+        } else if (row[0] >= begin && row[0] < end) {
+            notes.push_back(noteJson(row, begin));
+            sounding.push_back(notes.back());
+        }
     }
+    if (locked.size() > 4096) return R::fail("chart.extract.limit", "Too many locked events");
     if (notes.empty() || notes.size() > 4096) return R::fail("chart.extract.notes", "Expected 1 to 4096 section notes");
     const auto& lane = info.lanes[target];
-    auto context = contextOf(score, sec, target, begin, end, notes);
+    auto context = contextOf(score, sec, target, begin, end, sounding);
     Json req = JsonObject{{"source_sha256",digest},{"section",input["section"]},{"dialect",input["dialect"]},
                           {"lane",lane.code},{"notes",std::move(notes)}};
+    if (preserve) {
+        req["boundary_policy"] = "preserve";
+        req["locked_notes"] = std::move(locked);
+    }
     req["scope_sha256"] = scopeHash(req);
     return Json(JsonObject{{"request",std::move(req)},{"context",std::move(context)},{"section_name",sec.name},{"track",lane.trackName},
                            {"track_id",static_cast<std::int64_t>(score.tracks[target].id)},
@@ -197,7 +211,13 @@ Result<Json> writeChart(const Json& request) {
     const auto& notes = request["notes"];
     if (!notes.isArray() || notes.size() == 0 || notes.size() > 4096)
         return R::fail("chart.write.notes", "Supply 1 to 4096 note records");
-    static const std::set<std::string> fields{"dialect","lane","notes","source","source_sha256","scope_sha256","section","bars","tempo"};
+    static const std::set<std::string> fields{"dialect","lane","notes","source","source_sha256","scope_sha256","section","bars","tempo",
+                                               "boundary_policy","locked_notes"};
+    const bool preserve = request.contains("boundary_policy");
+    if (preserve != request.contains("locked_notes") ||
+        (preserve && (!revision || request["boundary_policy"].asString() != "preserve" ||
+                      !request["locked_notes"].isArray() || !request.contains("scope_sha256"))))
+        return R::fail("chart.write.policy", "Use an intact preserve extraction with locked_notes and scope_sha256");
     if (request.contains("scope_sha256") && (!revision || request["scope_sha256"].asString() != scopeHash(request)))
         return R::fail("chart.write.scope", "Extract the requested source, dialect, section and lane again");
     for (const auto& [name, value] : request.asObject()) {
@@ -246,7 +266,18 @@ Result<Json> writeChart(const Json& request) {
                           static_cast<int>(n["pitch"].asInt()), static_cast<int>(n["velocity"].asInt())});
     }
     std::stable_sort(wanted.begin(), wanted.end());
-    std::string line = "TAKE " + lane;
+    const int finish = begin + length;
+    const auto before = toComposition(original->song, doc);
+    JsonArray locked;
+    for (const auto& row : events(before.tracks.at(target))) {
+        if (!crosses(row, begin, finish)) continue;
+        if (!preserve)
+            return R::fail("chart.write.straddle", crossingMessage(original->song.lanes[target].info, row, section, doc.sections.size(), begin, finish));
+        locked.push_back(noteJson(row, 0));
+    }
+    if (preserve && Json(locked).dump() != request["locked_notes"].dump())
+        return R::fail("chart.write.locked", "Locked events differ from the source");
+    std::string line = "TAKE " + lane + (preserve ? " preserve" : "");
     for (const auto& row : wanted)
         for (int v : row) line += " " + std::to_string(v);
 
@@ -278,7 +309,6 @@ Result<Json> writeChart(const Json& request) {
     if (!check.accepted) return R::fail("chart.write.check", firstErrorText(check));
     const auto& a = original.value().song;
     const auto& b = built.value().song;
-    const auto before = toComposition(a, doc);
     const auto after = toComposition(b, built.value().doc);
     if (before.tracks.size() != after.tracks.size() || target >= after.tracks.size() || a.now != b.now)
         return R::fail("chart.write.layout", "Timeline or lane count changed");
@@ -289,13 +319,10 @@ Result<Json> writeChart(const Json& request) {
             return R::fail("chart.write.routing", "Lane names or controls changed");
         auto expected = events(before.tracks[i]);
         if (i == target) {
-            for (const auto& row : expected)
-                if (crosses(row, begin, begin + length))
-                    return R::fail("chart.write.straddle", crossingMessage(a.lanes[i].info, row, section,
-                                                                         doc.sections.size(), begin, begin + length));
+            const auto editable = [&](const Row& r) { return r[0] >= begin && r[0] + r[1] <= finish; };
             Rows prior;
             for (auto row : expected) {
-                if (row[0] < begin || row[0] >= begin + length) continue;
+                if (!editable(row)) continue;
                 row[0] -= begin;
                 prior.push_back(row);
             }
@@ -306,7 +333,7 @@ Result<Json> writeChart(const Json& request) {
             };
             difference(prior, wanted, removed);
             difference(wanted, prior, added);
-            replaced = std::erase_if(expected, [&](const Row& r) { return r[0] >= begin && r[0] < begin + length; });
+            replaced = std::erase_if(expected, editable);
             for (auto row : wanted) {
                 row[0] += begin;
                 expected.push_back(row);
@@ -320,6 +347,8 @@ Result<Json> writeChart(const Json& request) {
     if (!rendered || rendered->tracks.size() != b.lanes.size() + 1 || rendered->division != 480)
         return R::fail("chart.write.midi", "MIDI readback lost the conductor or a lane");
     if (revision && !original->smf.empty()) {
+        if (preserve && removed.empty() && added.empty() && original->smf != built->smf)
+            return R::fail("chart.write.identity", "Unchanged notes must reproduce identical MIDI");
         const auto prior = midi::readSmf(original->smf);
         if (!prior || !routingMatches(prior.value(), rendered.value(), target, begin, begin + length))
             return R::fail("chart.write.midi", "The conductor, routing, controls or out-of-scope events changed");

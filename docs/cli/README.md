@@ -36,8 +36,11 @@ Between extraction and writing, review the saved note records. Keep
 `source_sha256` and `scope_sha256` unchanged. If duration or start changes,
 recalculate the optional end or remove it. Extract again if the chart, lane
 or section changes. The request uses local ticks. The extraction report gives
-the absolute interval and exact MIDI track name. Notes spanning either edge
-require a different section boundary. A note ending at the start or starting
+the absolute interval and exact MIDI track name. Crossing notes stop extraction by default.
+To edit only interior notes, use `--boundary-policy preserve` on extraction.
+Leave `locked_notes` (absolute ticks), the policy and both hashes unchanged.
+The resulting `TAKE <lane> preserve ...` retains original crossing events.
+Use the updated reader for these files. A note ending at the start or starting
 at the end belongs outside the interval. Silent lanes remain in the export.
 Keep chart and MIDI comparisons separate because missing-data rules differ.
 

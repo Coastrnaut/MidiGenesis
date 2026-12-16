@@ -98,7 +98,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"validate", {{}, {"lenient"}}},
         {"analyze", {{"weights", "brief", "melody-track"}, {"all"}}},
         {"chart-write", {{"base", "out", "notes-from-midi", "track"}, {}}},
-        {"chart-extract", {{"dialect", "lane", "track", "section", "source-sha256", "out"}, {}}},
+        {"chart-extract", {{"dialect", "lane", "track", "section", "source-sha256", "boundary-policy", "out"}, {}}},
         {"render", {{"out", "ab", "out-b", "loop-bars", "lead-in", "lead-out", "passes", "transpose"}, {"match-loudness"}}},
         {"export", {{"dir", "name", "out", "ports"}, {"no-audio", "replace", "format-0", "chord-symbols", "exclude-muted", "song-marks", "no-source-routes"}}},
         {"av", {{"dir", "name", "fps"}, {}}},
@@ -149,7 +149,7 @@ int usage() {
                  "  midigenesis av FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--fps N]   (audiovisual package + visual feed)\n"
                  "  midigenesis midi-export FILE.mgchart --dialect funk|industrial --out FILE.mid [--credit TEXT]\n"
                  "  midigenesis chart-write REQUEST.json [--base OLD.mgchart] [--notes-from-midi FILE.mid [--track NAME]] [--out NEW.mgchart]\n"
-                 "  midigenesis chart-extract OLD.mgchart --dialect funk|industrial --section N (--lane CODE|--track NAME) [--source-sha256 HASH] [--out REQUEST.json]\n"
+                 "  midigenesis chart-extract OLD.mgchart --dialect funk|industrial --section N (--lane CODE|--track NAME) [--source-sha256 HASH] [--boundary-policy preserve] [--out REQUEST.json]\n"
                  "  midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--articulations none|keyswitch-basic|cc-basic|MAP.json] [--lanes LANES.json] [--exclude-muted] [--no-program-changes] [--song-marks] [--clips all|NAME,NAME=FIRST-LAST,...]\n"
                  "  midigenesis midi-export FILE.mid|FILE.mgproj --preview [--articulations ...] [--lanes LANES.json] [--exclude-muted] [--no-program-changes] [--clips ...]   (lists what would be added; writes nothing)\n"
                  "  midigenesis score-check FILE.mid|FILE.mgproj|FILE.musicxml [--json]   (what the song's MusicXML score would not say, and mistakes in its notation; writes nothing)\n"
@@ -1647,6 +1647,7 @@ int cmdChartExtract(const Args& a) {
     const std::string key = a.has("track") ? "track" : "lane";
     args[key] = a.get(key);
     if (a.has("source-sha256")) args["source_sha256"] = a.get("source-sha256");
+    if (a.has("boundary-policy")) args["boundary_policy"] = a.get("boundary-policy");
     const auto result = chart::extractChart(args);
     if (!result) return fail(5, "[" + result.error().code + "] " + result.error().message);
     if (a.has("out")) {

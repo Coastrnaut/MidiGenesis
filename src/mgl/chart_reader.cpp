@@ -551,11 +551,14 @@ void Reader::line(int n, const std::string& ln) {
     }
     if (sec_ >= 0) {
         if (word == "TAKE") {
-            const auto w = py::split(rest);
+            auto w = py::split(rest);
+            const bool preserve = w.size() > 1 && w[1] == "preserve";
+            if (preserve) w.erase(w.begin() + 1);
             if (w.size() < 5 || w.size() > 16385 || (w.size() - 1) % 4 || !info_.lane(w.front()))
                 bad("TAKE needs a lane and groups of start duration pitch velocity");
             if (sec().takes.count(w.front())) bad("duplicate TAKE for this lane");
             LaneTake take;
+            take.preserveEdges = preserve;
             take.line = n;
             std::map<int, int> ends;
             for (std::size_t i = 1; i < w.size(); i += 4) {

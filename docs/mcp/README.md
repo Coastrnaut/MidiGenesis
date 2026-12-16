@@ -99,6 +99,11 @@ check = call("chart.check", {source: candidate.source, dialect: "funk"})
 analysis = call("chart.analyze", {source: candidate.source, dialect: "funk", lead_lane: "EP", weights: "funk"})
 ```
 
+For notes crossing a section edge, pass `boundary_policy: "preserve"` to
+`chart.extract`. Keep `request.locked_notes` in absolute ticks unchanged.
+Only `request.notes` uses editable section-relative ticks. Omitting the
+policy keeps strict refusal. If readback fails, leave the source unchanged.
+
 The `accepts_shape_notes` field of `generator.describe` identifies existing-part
 strategies. Check `enabled` independently. The four fields in `part.request.notes`
 fit `shape_notes` without conversion. The enclosing context is read-only.

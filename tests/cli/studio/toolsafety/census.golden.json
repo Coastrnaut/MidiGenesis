@@ -778,7 +778,7 @@
    ],
    "class": "read_only",
    "closed": true,
-   "description_sha256": "de36271f4c7794db2e5ac5fa9c8a48fb5fef7a17eab0640671059d7b6fbcc1e9",
+   "description_sha256": "c9c7f967ac26aab2a8887f26f616907e9da2f0e17969d18f30c06171f3123194",
    "grant": "",
    "hosts": [
     "midigenesis_mcp",
@@ -788,7 +788,7 @@
    "name": "chart.extract",
    "required_ok": true,
    "roles": [],
-   "schema_sha256": "d663a808e7fa253390b2823292c24c557d2450700873c287b7e4885a78e8cbcd",
+   "schema_sha256": "cbafeb8425c0e569e60b58e5f0d676c1fabd928e3f730e80f5125860ddcef6ee",
    "source": "registry",
    "strict": false,
    "unbounded_numbers": 0,
@@ -914,10 +914,10 @@
    "name": "chart.write",
    "required_ok": true,
    "roles": [],
-   "schema_sha256": "1af0ea8a8a95b8c739617602cf9edac083ceaf2a6a9bc611d4609538e6f0c0df",
+   "schema_sha256": "6af499c5dc44b878b240162f175b18833d2db8a20f934a9e50f2eeefdbbde077",
    "source": "registry",
    "strict": false,
-   "unbounded_numbers": 6,
+   "unbounded_numbers": 10,
    "unbounded_strings": 0
   },
   {

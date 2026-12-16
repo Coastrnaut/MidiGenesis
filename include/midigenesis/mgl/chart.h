@@ -196,6 +196,7 @@ struct TakeNote {
 struct LaneTake {
     int line = 0;
     std::vector<TakeNote> notes;
+    bool preserveEdges = false;
 };
 struct Section {
     std::string name;

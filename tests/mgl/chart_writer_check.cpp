@@ -36,6 +36,39 @@ MG_TEST_MAIN_ARGS(chart_writer_check, int argc, char** argv) {
         mcp::ToolContext ctx;
         const auto reply = tools.call("chart.write", req, ctx);
         CHECK_WRITE(reply && !reply->isError && reply->structured.dump() == created->dump());
+        if (dialect == Dialect::Funk) {
+            Json query = JsonObject{{"source",source.value()},{"dialect","funk"},{"lane","BASS"},{"section",3}};
+            auto denied = extractChart(query);
+            CHECK_WRITE(!denied && denied.error().code == "chart.extract.straddle");
+            query["boundary_policy"] = "preserve";
+            auto part = tools.call("chart.extract", query, ctx);
+            CHECK_WRITE(part && !part->isError);
+            auto request = part->structured["request"];
+            const auto locked = request["locked_notes"];
+            CHECK_WRITE(locked.size() == 2 && locked.asArray().front()["start"].asInt() < part->structured["begin_tick"].asInt());
+            CHECK_WRITE(locked.asArray().back()["start"].asInt() + locked.asArray().back()["duration"].asInt() >
+                        part->structured["end_tick"].asInt());
+            request["source"] = source.value();
+            auto same = tools.call("chart.write", request, ctx);
+            CHECK_WRITE(same && !same->isError && same->structured["midi_tracks"].asInt() == 28);
+            auto identical = compileChart(same->structured["source"].asString(), dialect);
+            CHECK_WRITE(identical && identical->smf == fixture->smf);
+            auto invalid = request;
+            invalid["locked_notes"] = JsonArray{};
+            CHECK_WRITE(!writeChart(invalid));
+            invalid.mutObject().erase("scope_sha256");
+            CHECK_WRITE(!writeChart(invalid));
+            auto& attack = request["notes"].mutArray().front();
+            attack["velocity"] = attack["velocity"].asInt() == 90 ? 91 : 90;
+            auto changed = writeChart(request);
+            CHECK_WRITE(changed && changed.value()["added"].size() == 1 && changed.value()["removed"].size() == 1);
+            query["source"] = changed.value()["source"];
+            auto again = extractChart(query);
+            CHECK_WRITE(again && again.value()["request"]["locked_notes"].dump() == locked.dump());
+            CHECK_WRITE(again.value()["request"]["notes"].dump() == request["notes"].dump());
+            request["source"] = query["source"];
+            CHECK_WRITE(!writeChart(request));
+        }
         const auto text = created.value()["source"].asString();
         auto built = compileChart(text, dialect);
         CHECK_WRITE(built);
