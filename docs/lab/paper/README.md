@@ -150,12 +150,12 @@ None of these changes a registered result. Each is disclosed in the papers or in
 - **Key ledgers below the request logs.** For keys 2 to 5 the gaps are 11.906370, 2.232813, 1.962229 and 4.608128 USD. One cause is known: answers cut off before any text are billed, but the key ledger books them as free. Over the evidence lines, 39 such answers and two requests booked at maximum cost explain the whole difference of 1.752356 USD between share and key ledger. For the other lines the cause has not been itemised. The key limits were checked against these ledgers, which were too low.
 - **Paid song runs outside the evidence.** They were not fully checked for requests sent twice. The evidence runs show no sign of it in the checked records.
 
-### Closeout update for the owner's sign-off on 2026-12-16 (draft, research, 2026-12-14)
+### Closeout update, signed by the owner on 2026-12-16 as an exploratory RC1 record
 
 The owner approved the repository snapshot on 2026-12-14 ("yes approve all as recommended", relayed by the PM; steer entry a44fc3c20). This
 update closes the record for that snapshot. It changes no registered result and no claim grade. Research's independent
-check is [x06-independent-check-2026-12-14.md](../research-review-audit/x06-independent-check-2026-12-14.md); the PM's
-check is a separate text.
+check is [x06-independent-check-2026-12-14.md](../research-review-audit/x06-independent-check-2026-12-14.md) (23abb56eb); a second
+independent check, made by Codex for the PM from the primary records only, is steer entry a69ebb134.
 
 | Topic | Since the 12-12 sign-off | Source |
 |---|---|---|
@@ -163,12 +163,12 @@ check is a separate text.
 | E41 | The validity summary had read no pairs. With pairs.json beside the frozen record: 771 untested and 8 failing of 1,596. The outcome (contrary) and result.json are unchanged. | rulings §255, §256 |
 | Spend | 934.212748 USD billed, 939.321898 USD in the request logs (second reader). | deviations item 75; rulings §241 |
 | Exploratory paid comparisons | T1b (limit 12 minus 6): +0.133, "12 supports a default change". RR-1 (tools minus direct): +0.300, "T1 replicated". P3: +0.333, no verdict set. Protocol O and P2: every interval includes 0. Not evidence. | rulings §245 to §248 |
-| Reproduction | Linux legs A-L1 to A-L3 accepted; the timing run is owed. Windows and macOS are owed. E01's main comparison is not reproduced on Linux (no second build there). | rulings §213, §235, §237 |
-| Snapshot pointers | Material that leaves the documentation stays in this repository's git history. Pointers read `path @ commit`: P is the last main commit before the cut; R is 584ef82c2 on research/paper, which is never deleted. Each pointer is checked with `git cat-file -e`, and each frozen record by blob sha256, before the cut. | the owner's 2026-12-14 approval |
+| Reproduction | The Linux step is accepted (2026-12-15), timing group included; same computer and team, not an independent reproduction. Not reproduced: E01's main comparison (no second build on Linux) and three counts of E49's bytes arm (cause not shown, no rerun). Windows (step W, under trackA-commands.md revision 5) and macOS are owed. | rulings §213, §235, §237, §257 |
+| Snapshot pointers | Material that leaves the documentation stays in this repository's git history. Pointers read `path @ commit`: P is the last main commit before the cut; R is e59c5c76d on research/paper, which is never deleted. Each pointer is checked with `git cat-file -e`, and each frozen record by blob sha256, before the cut. | the owner's 2026-12-14 approval |
 | Generated paper files | Rebuilt offline at R on 2026-12-14: byte-identical apart from a date line. assertionoutline.md blob sha256 aec6e59d3cc66fc98ed70c517df4d560dce415760dcd6e71d058eee9f6533616. | research, 2026-12-14 |
 | Research verdict | Fit for the owner's sign-off as an exploratory record, with the known gaps above. No gap is new. | the independent check |
-| PM verdict | *(PM's separate text, commit to be added)* | |
-| Owner's sign-off | *(to be quoted with its time, 2026-12-16)* | |
+| PM verdict | Codex's check for the PM: "do not sign yet" (X01 and X03 to X05 partial; X02 manifests 38 of 38 exact). Its gaps (the second reads of RP-031 and RP-193, the listening list, the cost distribution) are recorded as open, not as blockers. | steer a69ebb134 |
+| Owner's sign-off | "Sign as exploratory" (owner decision 107, 2026-12-16, relayed by the PM). Both checks' gaps stay open, not blockers. The raw request logs stay closed (owner: "Keep closed"), so the double-send gap stays open. No result or grade changes. | decision 107 |
 
 ### After the sign-off
 
