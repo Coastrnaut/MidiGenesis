@@ -251,3 +251,10 @@ F15-F19 condition and an owner cap. Until then, R4-R6 and the loop's CPU side us
 tool or hand), and the verbatim MGChart checker and compile errors hit before validation are kept in errors.txt
 beside it. Earlier steps have neither field; most were tool-written with agent-chosen edits. R2 and R3 count only
 steps with a recorded writer. R4 starts from the errors.txt files.
+
+**Blind pairs from existing renders (Music, 2026-12-16 evening):** with the same-setup rule only 2 pairs qualify
+(012 and 014, group 2; 68-69% of their chart gain is chromaticism, velocity range second). Group 1 has 0: each V3
+render came from a session with its own mix changes, so V2 against V3 would mix notes and mix. Group 3 controls
+have 0: no second renders survive. All 35 V1-to-V2 pairs fail: the kit changed on 15 Dec, and checkpoint 01 has no
+project files. 2 pairs cannot validate a metric. About 20 pairs need new renders of parent and candidate under one
+frozen setup, which needs the owner's word (decision 113 said existing renders only).
