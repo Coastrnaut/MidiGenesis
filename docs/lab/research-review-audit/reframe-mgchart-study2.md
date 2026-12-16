@@ -115,3 +115,48 @@ rules, as a separate arm.
 - A worked case of section 2: pilot 129 reached 90.026 only by changing 63% of the lead and losing the hook, with
   velocity span as the binding term. Under the hook rule its route is closed at about 89.76. The score could be
   raised past 90 only by damaging what makes the song recognisable, so a pass is not, by itself, a better song.
+
+## 8. What the revision lessons add (docs/lab/engineering/revise.md @ main 698bc2b1e)
+
+revise.md holds about 70 lessons from revising the funk MIDI. It is engineering-owned; research reads it and does not
+edit it. Its lessons fall into four groups, and each group has a place in this plan.
+
+**A. Where the score is blind or misleading (these become hidden guards and target-card limits):**
+- A whole gain can come from one velocity unit at the percentile edges. In *Early Postcard*, groove and hook accents
+  together widened the 5th-95th range by one unit and "explained the entire gain", which "said nothing about whether
+  the piano entry was easier to hear". This is section 2's problem, seen from the inside.
+- Different MIDI files can share a score (*Dusty Tram*: every accent curve gave the same range).
+- What the analyzer cannot see: timing and dynamics cannot change measured recurrence; a hook passed between horns
+  sounds familiar while the trumpet alone rarely repeats it; automatic lead detection picked scratch guitar over the
+  electric piano (*Porch Light Arithmetic*); removing one 63 ms passing note changed the chromaticism reading for a
+  whole song (*Warm Shortcut*).
+- Local gains can cost the hook: narrowing one leap in *Hidden Corner Store* raised the step count but cut motif
+  recurrence and lost 0.51 points, while the linked phrase edit kept the call and gained 5.51 (same lesson as pilot 129).
+
+**B. Checks before spending a comparison (these become the plan's pre-checks):**
+- Compute the optimistic ceiling first, holding one measure fixed and giving the others their best values. With the
+  lead's stepwise share fixed, all 193 open V2 charts are below 90; on 153, recurrence and register separation also bind.
+- Recompile the unchanged chart, pin the same lead on both sides, compare unrounded values in one analyzer, check
+  coverage, the ordered track names (conductor plus 27 lanes), and the order of simultaneous notes outside the edit.
+- Test a call and its return together; read `primary_complete` and the attribution groups separately (a complete
+  ranking can carry only a partial explanation).
+
+**C. MGChart writing pitfalls (these become a lint list for Claude when it writes charts, RQ4):**
+- Bracket simultaneous notes; put velocity marks on every line that needs them; place SWELL and BEND relative to the
+  current bar; check gate lengths that carry a ghost into the next attack or tie across a bar line; use precise
+  CLEAR ranges; mind section-local ticks; check the instrument range after the last key change; check drum hits sit
+  exactly where editors look for them. Each is a recorded failure Claude can be told to avoid while writing, which
+  is cheaper than repairing it later.
+
+**D. Audio measurement lessons (these become the RQ1 protocol):**
+- Keep peak and loudness separate (351 probes: 342 peaks above -60 dBFS, 339 measurable loudness windows).
+- Repeat level-matched comparisons: *Back-Street Teacup* gained 1.44 dB on one pass and 0.22 dB on the next, so the
+  reference was kept. A single pass is not a result.
+- Check each key against the loaded patch (MIDI 81 effectively silent on the vocal patch; chords below 36 silent on
+  lane 15), the DAW import (CC7 skipped), the first controller event of a swell, and fader trim moved into automation.
+- Patch levels differ by register (about 8 dB on *Dusty Tram* at identical velocities), so match levels per window.
+
+**Consequences for the plan:** the hidden guards in section 3 should include at least motif recurrence of the named
+lead, the lead identity itself, and the velocity range as a reported (not rewarded) term. RQ3's operator map should
+record, per operator, the blind spots of group A. RQ4's writing condition gives Claude group C as a checklist. RQ1
+uses group D as its measurement rules and treats a non-repeating gain as no gain.
