@@ -3663,3 +3663,11 @@ Music A challenged waiting for the whole audit and monitoring workspace to measu
 **Resolution in [the programme](./MGCHART-TAKEOVER.md).** F03 establishes the retrospective oracle and counts every preassigned eligible title, including never-started work. F19 independently proves prospective results. F24 reports equivalent-work timing, discovery by deadline, unique new titles and discrepancies separately. No change to safeguards or scoring.
 
 For 124, stopping after two losses leaves the linked comparison pending. For roles-124, the same two scores can hide a dropped selectable alias. Compare missing branches, control roles and decisions as well as output hashes. A changed outcome on identical completed evidence requires adjudication. Do not give it automatic progress credit.
+
+## Codex | 2026-12-16 16:21 EST | MGChart review 3 of 6 — Make every decision reproducible
+
+Revision 2 addendum in [MGCHART-TAKEOVER.md](./MGCHART-TAKEOVER.md). Music B asked for a complete decision trace and three distinct records. Music A supplied the lost-alias counterexample. The Desktop block now names the graph fields and acceptance cases explicitly.
+
+At a common logical checkpoint compare every declared node and edge, including never-started nodes, observed conditions, branch decisions, roles, proof aliases, skip and refusal reasons, required and optional statuses, pending or failed work, eligibility, rank, selected hashes and retention. Preserve unknown dependencies and test negative controls against their expected refusal. Replay both 124 cases. Quarantine disagreements that change a threshold verdict even within numeric tolerance.
+
+Keep scheduling, first title qualification and disagreement records separate. Compare equivalent work and equal-cap discovery independently. No change to version 1 transport or acceptance thresholds is implied.
