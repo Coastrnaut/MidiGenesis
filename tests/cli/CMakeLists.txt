@@ -123,6 +123,13 @@ add_test(NAME cli.chart_midi_analysis
             "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_midi_analysis"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_midi_analysis.cmake")
+# MG-3607: chart check --identity on the synthetic chart fixtures (acceptance (a)-(e), unknown, MIDI inputs, exit codes,
+# identical bytes on a second run).
+add_test(NAME cli.chart_identity
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DFIXTURES=${MG_FIXTURE_DIR}/chart/identity"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_identity"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_identity.cmake")
 add_test(NAME cli.analyze_melody_source COMMAND midigenesis analyze "${MG_CLI_OUT}/ref.mgproj")
 set_tests_properties(cli.analyze_melody_source PROPERTIES FIXTURES_REQUIRED cli_song PASS_REGULAR_EXPRESSION "\"melodySource\": {[^}]*\"kind\": \"(lead|theme|fallback|none)\"")
 # MG-121 follow-up (paper/code mismatch item 13): `analyze --all` reports every catalogue metric; the default stays at 39.

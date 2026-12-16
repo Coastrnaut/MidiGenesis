@@ -235,6 +235,8 @@ std::optional<Failure> classify(const Pairing& pr, const std::string& lane,
     f.after = noteJson(y);
     if (r.size() != a.size()) f.kind = a.size() > r.size() ? "attack_added" : "attack_deleted";
     else if (elsewhere(x, true)) f.kind = "lane_reassigned";
+    else if (std::any_of(pr.pairs.begin(), pr.pairs.end(), [&](const auto& pc) { return pc.first.on == y.on && pc.first.off == y.off; }))
+        f.kind = "substitution";  // the new attack doubles one that is still there: one removed, another duplicated
     else if (x.on == y.on) f.kind = "release_shift", f.check = "timing";
     else if (x.off == y.off || x.off - x.on == y.off - y.on) f.kind = "onset_shift", f.check = "timing";
     else f.kind = "substitution";
