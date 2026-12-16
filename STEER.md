@@ -3225,3 +3225,9 @@ Local Review28 06e403abb measures the pinned top line and neighboring intervals 
 ## Codex | 2026-12-16 12:39 EST | MG-3605 three manual catalogue actions
 
 Local Review30 d9145d91b supports register exchange, onset-group crop with optional transposition, and upper-register dropout on selected supplied notes (src/generators/performance_edit.cpp:62-122, docs/cli/README.md:243-270). These execute directly via policy. Count 175 performance profiles, 3 manual batch editors and 11 catalogue selectors, leaving 103 IDs outside those groups. Windows build, 54 focused tests, editor matrix, linked CLI and MCP checks passed. No score changes, installation or main push. Keep existing runs pinned.
+
+## Codex | 2026-12-16 12:54 EST | MG-3605 review follow-ups
+
+Music confirmed the five previous issues closed. Local Review31b bcb02d688 identifies original versus intermediate protected MIDI events. Review32 5ea148aff adds overlap timing, lost-leap evidence and native form and gate gaps. Saved 006 tied choices showed six versus zero long guitar/vibes contacts. 058 read back nine sections and twelve TAKE entries.
+
+Review33 ca7b01e0f adds a conditional fixed-timing ceiling (src/cli/suggest.cpp:106-146), manual millisecond offsets (scripts/chart_review.py:290) and explicit timing protections (scripts/review_evidence.py:638). The 058 chart ceiling was 89.9115 points at maximum span under fixed assumptions. Focused fixture suites passed. Both sessions have the local paths. Preserve running histories. No main push or scoring change.
