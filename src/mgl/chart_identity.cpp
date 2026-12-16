@@ -500,7 +500,7 @@ Result<IdentityAnchors> identityAnchorsFromJson(const Json& j) {
         const Json& p = j["phrases"].asArray()[i];
         const std::string where = "phrases[" + std::to_string(i) + "]";
         if (!p.isObject()) return bad(where + " must be an object");
-        if (auto st = onlyKeys(p, {"id", "lane", "start", "end", "fields", "link", "anchors", "role"}, where); !st.ok()) return R(st.error());
+        if (auto st = onlyKeys(p, {"id", "lane", "start", "end", "fields", "link", "anchors", "role", "doubles"}, where); !st.ok()) return R(st.error());
         IdentityPhrase ph;
         ph.id = p["id"].asString();
         ph.lane = p["lane"].asString();
@@ -520,8 +520,14 @@ Result<IdentityAnchors> identityAnchorsFromJson(const Json& j) {
         }
         if (p.contains("role")) {
             ph.role = p["role"].asString();
-            if (!p["role"].isString() || (ph.role != "hook" && ph.role != "answer")) return bad(where + ".role is hook or answer");
+            if (!p["role"].isString() || (ph.role != "hook" && ph.role != "answer" && ph.role != "quote" && ph.role != "doubling"))
+                return bad(where + ".role is hook, answer, quote or doubling");
         }
+        if (p.contains("doubles")) {
+            if (!p["doubles"].isString() || p["doubles"].asString().empty()) return bad(where + ".doubles must be non-empty text");
+            ph.doubles = p["doubles"].asString();
+        }
+        if ((ph.role == "doubling") != !ph.doubles.empty()) return bad(where + ": role doubling needs doubles, and only it");
         if (p.contains("fields")) {
             if (!p["fields"].isArray()) return bad(where + ".fields must be a list");
             ph.pitch = false;
@@ -1181,6 +1187,31 @@ Json checkIdentity(const IdentityInput& parentIn, const IdentityInput& candidate
                             break;
                         }
                     }
+                }
+            }
+            // A doubling layer keeps its octave relation to the lane it doubles, note by note (lead 12-16, song 063).
+            if (ph.role == "doubling" && hook == "pass") {
+                const std::string with = resolve(ph.doubles);
+                if (with.empty()) {
+                    hook = "unknown";
+                    unknownList.push("phrase " + ph.id + ": doubled lane '" + ph.doubles + "' is not in either file");
+                }
+                for (std::size_t k = 0; hook == "pass" && k < pn.size(); ++k) {
+                    const Note& n = pn[k];
+                    const Note* best = nullptr;
+                    for (const auto& m : laneOf(P, with).notes)
+                        if (std::abs(m.on - n.on) <= kDoublingWindow && (m.pitch - n.pitch) % 12 == 0 &&
+                            (!best || std::abs(m.on - n.on) < std::abs(best->on - n.on)))
+                            best = &m;
+                    if (!best) {
+                        hook = "unknown";
+                        unknownList.push("phrase " + ph.id + ": no note of " + with + " doubles tick " + std::to_string(n.on));
+                        break;
+                    }
+                    const auto a = partner(ref.lane, n), b = partner(with, *best);
+                    const int expected = n.pitch - best->pitch;
+                    const std::optional<int> actual = a && b ? std::optional<int>(a->pitch - b->pitch) : std::nullopt;
+                    if (actual != expected) fail(ref.lane, "hook.doubling_changed", n, a, static_cast<int>(k) + 1, expected, actual);
                 }
             }
             pj["intervals"] = pn.empty() ? 0 : static_cast<int>(pn.size()) - 1;

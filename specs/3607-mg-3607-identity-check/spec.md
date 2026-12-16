@@ -127,6 +127,12 @@ backing-riff checks (FR-17).
   overlap with a locked note of the lane, that is an anchor attack or an attack of a hook or answer phrase
   (`overlap_with_locked`); the order of attacks within the lane is kept (`order_changed`). An anchor attack never
   moves: its anchor fails. Without `onset_nudge` every onset shift fails as before.
+- FR-18 (lead, 12-16, song 063). The hook rule covers hook occurrences, answers, quotes and doublings in any lane,
+  layers included. A phrase may carry `role` `quote` (judged like a hook: exact intervals and doublings) or `doubling`
+  with `doubles` naming the lane it doubles. A doubling phrase keeps its exact intervals and, note by note, its octave
+  relation to the nearest same-pitch-class note of the doubled lane (within 12 ticks); a change is
+  `hook.doubling_changed` naming lane, tick, expected and actual interval. A doubling note with no partner in the
+  doubled lane, or an unresolved doubled lane, is `unknown`.
 - FR-17 (decision 127). With `backing_repitch`, the anchors file must list the backing riffs (`riffs`: id, lane and
   the tick spans of every occurrence); without it `harmony` is `unknown`. A riff note may move only when, besides
   FR-14: (b) every interval of the occurrence keeps its direction (up, down or repeat; `riff_contour_flipped`); (c)
@@ -154,6 +160,8 @@ backing-riff checks (FR-17).
   a nudge inside a hook phrase fails; a nudge across a beat slot fails; a nudge that newly overlaps a locked note fails.
 - SC-11. Riffs: the same half step in every repeat passes; changing only one repeat fails; a direction flip fails; an
   octave change fails; backing_repitch without riffs is `unknown`.
+- SC-12. Transposing a doubling layer by an octave or more fails `hook.doubling_changed`; the same layer moved with
+  the lane it doubles passes.
 - SC-9. Checked locally (not committed): Music's pilot 129 candidate (steps/s5) fails on the hook.
 - SC-6. An unknown required check and an unresolved anchor give `unknown`, never `pass`. Two runs give identical bytes;
   the MCP tool equals the core object.

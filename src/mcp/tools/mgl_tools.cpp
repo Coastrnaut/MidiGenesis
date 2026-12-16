@@ -445,7 +445,8 @@ Json chartIdentityInputSchema() {
                 "end":{"type":"integer","minimum":1,"maximum":2147483647,"description":"exclusive end tick"},
                 "fields":{"type":"array","maxItems":2,"items":{"type":"string","enum":["pitch","velocity"],"maxLength":8}},
                 "link":{"type":"string","minLength":1,"maxLength":128,"description":"a group of returns judged together"},
-                "role":{"type":"string","enum":["hook","answer"],"maxLength":6,"description":"keeps its exact interval sequence and doublings"},
+                "role":{"type":"string","enum":["hook","answer","quote","doubling"],"maxLength":8,"description":"keeps its exact interval sequence and doublings"},
+                "doubles":{"type":"string","minLength":1,"maxLength":128,"description":"role doubling: the lane this layer doubles"},
                 "anchors":{"type":"array","maxItems":64,"items":{"type":"object","additionalProperties":false,"required":["kind","tick"],"properties":{
                     "kind":{"type":"string","minLength":1,"maxLength":32,"description":"motif_head, entry, exit, unison, kick_bass or handoff; another kind is judged unknown"},
                     "lane":{"type":"string","minLength":1,"maxLength":128},

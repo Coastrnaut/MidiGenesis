@@ -324,6 +324,34 @@ int caseCore() {
         some["required"] = Json(JsonArray{Json("attacks"), Json("timing")});
         CK(run(parentSong(), c, some)["status"].asString() == "pass");
     }
+    // Lead 12-16 (song 063): a doubling layer in any lane keeps its intervals and its octave relation to the lane it doubles.
+    {
+        auto layered = [] {
+            SongT s = parentSong();
+            Track layer{"Layer", 7, {}, {}};
+            for (int r : {0, 3840}) layer.notes.push_back({r + 480, r + 720, 61, 80});  // an octave under the horn
+            s.push_back(layer);
+            return s;
+        };
+        Json a = anchorsJson();
+        for (int r : {0, 3840})
+            a["phrases"].mutArray().push_back(Json(JsonObject{{"id", "layer-" + std::to_string(r)}, {"lane", "Layer"}, {"start", r + 400},
+                                                              {"end", r + 800}, {"role", "doubling"}, {"doubles", "Horn"}}));
+        CK(run(layered(), layered(), a)["status"].asString() == "pass");
+        for (int shift : {-12, -24, 12}) {
+            SongT c = layered();
+            for (auto& n : c[5].notes) n.pitch += shift;
+            const Json r = run(layered(), c, a);
+            const Json& f = r["first_failure"];
+            std::printf("chart_identity_check: doubling layer %+d -> %s %s %s tick %lld\n", shift, r["status"].asString().c_str(),
+                        f["kind"].asString().c_str(), f["lane"].asString().c_str(), static_cast<long long>(f["tick"].asInt()));
+            CK(r["status"].asString() == "fail" && f["kind"].asString() == "hook.doubling_changed" && f["lane"].asString() == "Layer" &&
+               f["tick"].asInt() == 480 && f["expected_interval"].asInt() == -12 && f["actual_interval"].asInt() == -12 + shift);
+        }
+        Json bad = a;
+        bad["phrases"].mutArray()[2]["doubles"] = "Tuba";
+        CK(run(layered(), layered(), bad)["status"].asString() == "unknown");
+    }
     // Owner decision 112: hook occurrences and answers keep their interval sequence and doublings.
     {
         Json roles = anchorsJson();

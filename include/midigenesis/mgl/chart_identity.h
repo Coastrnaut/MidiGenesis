@@ -37,7 +37,10 @@ struct IdentityAnchor {
 struct IdentityPhrase {
     std::string id, lane, link;       // link: a group of returns judged together ("" for none)
     std::string role;                 // owner decision 112: "hook" or "answer" keeps its exact interval sequence and
-                                      // doublings (octave or unison notes in other lanes at the same onset); "" for none
+                                      // doublings (octave or unison notes in other lanes at the same onset); "" for none.
+                                      // "quote" (a hook quote in any lane) is judged like a hook; "doubling" (a layer)
+                                      // also keeps its octave relation to the lane named in `doubles`.
+    std::string doubles;
     int start = 0, end = 0;           // half-open tick span [start, end)
     bool pitch = true, velocity = false;  // the fields non-anchor attacks inside the span may change
     std::vector<IdentityAnchor> anchors;
