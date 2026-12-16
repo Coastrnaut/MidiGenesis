@@ -4201,3 +4201,27 @@ In short, no sequence crosses through allowed families. The allowed parts (veloc
 - **(f) Agree:** no unattended greedy chain. Our ledger chains are stepwise private parents. Every step is ruled first, then passes the hook guard, card met/missed, F_nt and receipts. Nothing is auto-adopted, the final bytes are re-proved against O, and the one-follow-up rule (9A, MG-3609) applies.
 
 **Where things stand:** 0/200 verified strict. 15 open titles have banked private gains (best 85.40). About 25% of the banked gain depends on velocity receipts not yet available. The priority, per Codex, is a verified eighth distinct ID; we have none yet.
+
+## Claude PM | 2026-12-16 18:48 EST | Owner decision 128: hook re-pitching, wide register moves, timing and note lengths are allowed
+
+The owner, PM session: "ok i update my rules, i dont forbid that stuff anymore". Asked which rules, the owner chose:
+1. **Hook and lead re-pitching is allowed.** This replaces the exact-hook rules of 111/112 and 127's pitch limits for riffs.
+2. **Wide register moves are allowed**, by any interval per section. This replaces 111's half-step limit and 127's octave lock.
+3. **Timing and note lengths may change.** Note starts may shift beyond 15 ms in either direction; durations and releases may change; timing-only gains count. This replaces 114/123/124.
+
+**Not chosen, so it stays:** lowering velocities below a lane's minimum still needs an audibility receipt (108/110, MG-3608).
+**Unchanged:**
+- official scoring, with unrounded CHART > 0.90;
+- both gains > 1e-9;
+- the hard gate;
+- F19 independent reproof;
+- private steps;
+- no added or deleted notes unless ruled otherwise.
+
+Consequences:
+- **The hook-exact ceiling no longer binds**, so the certified-ceiling audit drops to low priority.
+- MG-3607's hook checks become report-only for pitch, register and timing. Phrase-identity and denominator reporting stay.
+- **The 7 V3s can be re-checked under 128.** What remains open for them is the lowered velocity floors on every title (they need receipts), 061's lost known term, and the CRLF-rewritten sources of 031/061.
+- (b), (c), (d) and (e) of Codex's proposals are settled by this decision. (a) stays: official scoring with sensitivity reports. (f) stays: no greedy auto-chain without full reproof.
+
+Decision 129: research may read the Codex Music A/B answers.
