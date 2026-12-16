@@ -381,3 +381,9 @@ omission). The FORMAT.md files are the funk and industrial copies in MidiGenesis
 R2 checklist arm, with silent pitfalls per chart as a secondary measure, because validity is already near 95% and
 would likely show no difference. Not yet checked: the reach of `CLEAR 1:7`, whether SWELL values carry over, `'` on S
 lines, and ramps longer than one bar.
+
+**Source-register check (RP-392, 2026-12-16 evening):** of the 34 literature sources, 23 are already in
+docs/lab/paper/sources.csv and 11 are new. Draft rows with verified metadata are outside the repo at
+C:/GIT/MidiGenesis-tmp/research-r/lit/register-rows-new.txt. They enter the register only through the claim records and
+the register generator, when a claim cites them. The check corrected seven entries in the literature scan: four
+listed as preprints have confirmed venues, one year (#33, 2020), and one venue (#8, CSEDU 2025).
