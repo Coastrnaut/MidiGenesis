@@ -104,6 +104,7 @@ def execute(args):
     require(left>0,"catalogue inspection consumed the budget")
     with tempfile.TemporaryDirectory(dir=dest.parent,prefix=".review-") as stage:
         root=Path(stage)
+        captured={}
         def capture(row,data,midi):
             if row["status"]!="eligible":
                 return
@@ -111,10 +112,15 @@ def execute(args):
                     and row["scores"]["chart"]<=args.require_above):
                 return
             index=row["index"]
-            folder=root/f"take-{index:03d}"
-            folder.mkdir()
             require(cr.digest(data)==row["source_sha256"] and cr.digest(midi)==row["scores"]["midi_sha256"],
                     "candidate bytes differ from scored hashes")
+            if getattr(args,"keep_comparisons",False):
+                key=(row["source_sha256"],row["scores"]["midi_sha256"])
+                if key in captured:
+                    return
+                captured[key]=index
+            folder=root/f"take-{index:03d}"
+            folder.mkdir()
             write(folder/"take.mgchart",data)
             write(folder/"take.mid",midi)
 
@@ -150,24 +156,35 @@ def execute(args):
                 row["clears_required_threshold"]=args.require_above is None or row["scores"]["chart"]>args.require_above
         observations["unmatched_observations"]=sorted(set(observations["observed_groups"])-matched)
         chosen=[i for i in report["ranking"] if report["results"][i-1]["clears_required_threshold"]]
+        aliases={}
+        physical={}
         if getattr(args,"keep_comparisons",False):
+            canonical={}
+            for i in report["ranking"]:
+                row=report["results"][i-1]
+                key=(row["source_sha256"],row["scores"]["midi_sha256"])
+                owner=canonical.setdefault(key,i)
+                physical[i]=captured[key]
+                if owner!=i:
+                    aliases.setdefault(owner,[]).append(i)
+            chosen=[i for i in chosen if i in canonical.values()]
             report["comparisons"]=[]
             for i in report["ranking"]:
-                if i in chosen:
+                if i in chosen or i not in canonical.values():
                     continue
                 label=f"comparison-{i:03d}"
-                (root/f"take-{i:03d}").rename(root/label)
-                report["comparisons"].append(dict(index=i,minimum_reader=report["results"][i-1]["scores"]["minimum_reader"],
+                (root/f"take-{physical[i]:03d}").rename(root/label)
+                report["comparisons"].append(dict(index=i,aliases=aliases.get(i,[]),minimum_reader=report["results"][i-1]["scores"]["minimum_reader"],
                                                   chart=label+"/take.mgchart",midi=label+"/take.mid"))
         handoff=[]
         for k,i in enumerate(chosen):
             row=report["results"][i-1]
-            folder=root/f"take-{i:03d}"
+            folder=root/f"take-{physical.get(i,i):03d}"
             require(ev.file_hash(folder/"take.mgchart")==row["source_sha256"] and
                     ev.file_hash(folder/"take.mid")==row["scores"]["midi_sha256"],"stored pair mismatch")
             label="recommended" if k==0 else f"alternative-{i:03d}"
             folder.rename(root/label)
-            handoff.append(dict(index=i,minimum_reader=row["scores"]["minimum_reader"],
+            handoff.append(dict(index=i,aliases=aliases.get(i,[]),minimum_reader=row["scores"]["minimum_reader"],
                                 ordered_lanes=row["scores"]["ordered_lanes"],chart=label+"/take.mgchart",midi=label+"/take.mid",
                                 source_sha256=row["source_sha256"],midi_sha256=row["scores"]["midi_sha256"],
                                 cues=[dict(section=c["section"],lane=c["lane"],start_seconds=p["attack_seconds"],

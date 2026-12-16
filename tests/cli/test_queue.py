@@ -1,6 +1,7 @@
 """Non-musical queue tests. No REAPER, network, workspace or user inputs."""
 from pathlib import Path
 import random
+import subprocess
 import shutil
 import sys
 import tempfile
@@ -12,6 +13,8 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[2]/"scripts"))
 import review_queue as queue
 import queue_evidence as evidence
 import queue_store as store
+import calibrate_queue as calibration
+import register_queue as registry
 import queue_render as render
 
 
@@ -139,7 +142,7 @@ class TestQueue(unittest.TestCase):
                                     chart="recommended/take.mgchart",source_sha256=source_sha,midi_sha256=sha)])
         queue.atomic(folder/"manifest.json",manifest)
         proof=queue.digest(folder/"manifest.json")
-        queue.atomic(work/"primary.json",dict(key=key,attempt="f"*32,manifest_sha256=proof,context={}))
+        queue.atomic(work/"primary.json",dict(key=key,attempt="f"*32,manifest_sha256=proof,context={},context_digest=queue.fingerprint([key,proof,{}])))
         for name in ("edits.json","plan.json"):
             queue.atomic(folder.parent/name,{})
         title=store.location(root,"mock")
@@ -165,6 +168,11 @@ class TestQueue(unittest.TestCase):
             self.assertEqual(store.recover(title),saved)
             self.assertEqual(queue.digest(Path(ref["path"])),ref["sha256"])
             self.assertEqual(queue.digest(Path(src["path"])),src["sha256"])
+            memory=queue.load(work/"status.json")["memory"]
+            queue.atomic(work/memory,dict(incomplete=True))
+            with self.assertRaisesRegex(ValueError,"memory digest mismatch"):
+                run()
+            self.assertEqual(store.recover(title),saved)
 
     def test_recovery(self):
         files={name:self.root/name for name in ("take.mgchart","take.mid")}
@@ -196,6 +204,50 @@ class TestQueue(unittest.TestCase):
         self.assertEqual(store.recover(loc),pointer)
         self.assertEqual(queue.digest(files["take.mid"]),hashes["take.mid"])
 
+    def test_process_exit_after_switch(self):
+        program = """
+import os,sys
+from pathlib import Path
+sys.path.insert(0,sys.argv[1])
+import queue_store as s
+from review_queue import digest
+p=Path(sys.argv[2])
+store=s.location(p,"interrupted")
+paths={k:p/k for k in ("take.mgchart","take.mid")}
+for f in paths.values():
+    f.write_bytes(b"test only")
+hashes={k:digest(f) for k,f in paths.items()}
+def stop_after_swap():
+    if (store/"current.json").exists():
+        os._exit(55)
+s.publish(store,"test",{},paths,hashes,{},dict(index=1),stop_after_swap)
+"""
+        runner=subprocess.run([sys.executable,"-I","-B","-c",program,str(queue.HERE),str(self.root)],
+                              capture_output=True,timeout=15)
+        self.assertEqual(runner.returncode,55,runner.stderr)
+        d=store.location(self.root,"interrupted")
+        self.assertEqual(queue.load(d/"switch.json")["state"],"pending")
+        self.assertIsNone(store.recover(d))
+        self.assertIsNone(store.recover(d))
+
+    def test_calibration_error_receipt(self):
+        lock=self.root/"one.lock"
+        lock.write_bytes(b"0")
+        script=self.root/"host.py"
+        script.write_text("# test only")
+        request=self.root/"set.json"
+        queue.atomic(request,{})
+        cfg=dict(host=registry.pin(script),setup_sha256="a"*64,rate=44100,seconds=1,lock=str(lock))
+        refusal=subprocess.CompletedProcess([],2,b"",b"sample validation failed")
+        with patch.object(calibration.subprocess,"run",return_value=refusal) as mock:
+            with self.assertRaisesRegex(RuntimeError,"sample validation failed"):
+                calibration.invoke(request,(cfg,script),True,True)
+            self.assertEqual(mock.call_count,1)
+        evidence=queue.load(next(self.root.glob("failure-*.json")))
+        self.assertEqual(evidence["exit_code"],2)
+        self.assertEqual(evidence["request"],queue.digest(request))
+        self.assertEqual(evidence["mode"],"--validate-calibration-set")
+
     def test_host_retry_lease_and_cleanup(self):
         lock=self.root/"one.lock"
         lock.write_bytes(b"0")
@@ -218,6 +270,55 @@ class TestQueue(unittest.TestCase):
         script.write_text("# changed")
         with self.assertRaisesRegex(ValueError,"drift"):
             render.dispatch(req,res,adapter)
+
+    def test_invalid_plans(self):
+        with self.assertRaisesRegex(ValueError,"objective must be an object"):
+            evidence.objective([])
+        with self.assertRaisesRegex(ValueError,"objective missing"):
+            evidence.objective({"metric":"attack_db"})
+        with self.assertRaisesRegex(ValueError,"minimum_db"):
+            evidence.objective(dict(self.o,minimum_db=True))
+
+    def test_calibration_receipt_preserves_unavailable(self):
+        folder=self.root/"probe"
+        folder.mkdir()
+        midi=folder/"source.mid"
+        midi.write_bytes(b"test only")
+        event=dict(id="A",midi=registry.pin(midi),attack=0,mix_files={},trigger=80)
+        job=folder/"calibration-request.json"
+        reply=folder/"calibration-response.json"
+        queue.atomic(job,dict(probes=[event,dict(event,id="B")]))
+        for k in ("A","B"):
+            with wave.open(str(folder/(k+".wav")),"wb") as handle:
+                handle.setparams((2,3,44100,0,"NONE",""))
+                handle.writeframes(bytes(44100*6))
+        data=dict(schema="mg.calibration-evidence/1",request_sha256=queue.digest(job),
+                  setup_sha256="setup",results=[dict(id=k,trigger=80,wav=str(folder/(k+".wav")),
+                    sha256=queue.digest(folder/(k+".wav")),status="measured",origin=0) for k in ("A","B")])
+        queue.atomic(reply,data)
+        settings=(dict(rate=44100,setup_sha256="setup"),None)
+        readings=[ValueError("silence"),dict(rail_samples=0,peak_dbfs=-30,true_peak_dbtp=-29)]
+        with patch.object(calibration.review_audio,"window",side_effect=readings):
+            result=calibration.evaluate(job,reply,settings)
+        self.assertEqual([r["status"] for r in result],["unavailable","measured"])
+        data["results"][0]["trigger"]=81
+        queue.atomic(reply,data)
+        with self.assertRaisesRegex(ValueError,"trigger"):
+            calibration.evaluate(job,reply,settings)
+
+    def test_registration_range_and_session(self):
+        data={"conductor":{},"10 test":dict(notes=[(0,1,55,40,9),(1,1,58,40,9)])}
+        lane=registry.scan(data,{"10 test":12},{"10":{"67":-90}})[0]
+        self.assertEqual(lane["unmeasured"],[70])
+        self.assertEqual(lane["low_probe"],[67])
+        with self.assertRaisesRegex(ValueError,"trigger"):
+            registry.scan(data,{"10 test":73},{})
+        item=self.root/"test.json"
+        queue.atomic(item,dict(schema="mg.calibration/1"))
+        req=[registry.pin(item)]
+        result=calibration.dispatch_set(self.root,req,None,True)
+        self.assertEqual(queue.load(calibration.checked(result))["requests"],req)
+        self.assertEqual(calibration.dispatch_set(self.root,req,None,True),result)
 
     def test_coverage(self):
         r=dict(status="eligible",comparable=True,scores=dict(chart=.91,midi=.85,hard_gate=True,

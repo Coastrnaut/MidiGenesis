@@ -76,7 +76,7 @@ def dispatch(request,response,renderer):
                 try:
                     result=subprocess.run([sys.executable,"-I","-B",str(host),str(request)],
                         cwd=tmp,env=env,stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,
-                        stderr=subprocess.DEVNULL,timeout=cfg["seconds"],
+                        stderr=subprocess.PIPE,timeout=cfg["seconds"],
                         creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
                 except subprocess.TimeoutExpired as exc:
                     # A host must own its children in a kill-on-close job.
@@ -85,7 +85,10 @@ def dispatch(request,response,renderer):
                     continue
             if result.returncode==75 and not attempt and not response.exists():
                 continue
-            require(result.returncode==0 and response.is_file(),"isolated host failed")
+            if result.returncode:
+                raise RuntimeError(f"isolated host exit {result.returncode}: "+
+                                   result.stderr.decode("utf8","replace").strip()[-600:])
+            require(response.is_file(),"isolated host returned no receipt")
             require(digest(host)==cfg["host"]["sha256"] and digest(request)==pin,"host or request drift")
             return
         raise TimeoutError("host retries exhausted")

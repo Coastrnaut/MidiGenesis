@@ -14,10 +14,14 @@ def number(x):
 
 
 def objective(o):
-    require(set(o)=={"metric","minimum_db","setup_sha256","windows"} and
-            re.fullmatch("[a-f0-9]{64}",o["setup_sha256"]) and
-            o["metric"] in ("attack_db","rest_db","stem_margin_db") and
-            number(o["minimum_db"]) and o["minimum_db"]>0, "invalid frozen test")
+    require(isinstance(o,dict),"objective must be an object")
+    fields={"metric","minimum_db","setup_sha256","windows"}
+    require(set(o)==fields,f"objective missing {sorted(fields-set(o))}, unsupported {sorted(set(o)-fields)}")
+    require(isinstance(o["setup_sha256"],str) and re.fullmatch("[a-f0-9]{64}",o["setup_sha256"]),
+            "objective.setup_sha256 must be a lowercase SHA-256 digest")
+    require(o["metric"] in ("attack_db","rest_db","stem_margin_db"),
+            "objective.metric must be attack_db, rest_db or stem_margin_db")
+    require(number(o["minimum_db"]) and o["minimum_db"]>0,"objective.minimum_db must be positive")
     require(isinstance(o["windows"],list) and 5<=len(o["windows"])<=64,"missing risk windows")
     roles=set()
     for w in o["windows"]:
@@ -153,10 +157,14 @@ def judge(o,measurements):
     uncertainty=0.
     for w,passes in zip(o["windows"],measurements,strict=True):
         require(len(passes)==2,"missing repeat")
-        for m in passes:
-            require(m["status"]=="measured" and not m["flags"] and not m["possible_lost_attacks"]
-                    and not m["increased_rest_leakage"] and m["before"]["true_peak_dbtp"]<0
-                    and not m["before"]["rail_samples"],"audio risk or inconclusive evidence")
+        for n,m in enumerate(passes,1):
+            where=f'{w["role"]} at {w["start"]:.3f}s pass {n}: '
+            require(m["status"]=="measured",where+m.get("reason","unmeasured"))
+            require(not m["flags"],where+", ".join(m["flags"]))
+            require(not m["possible_lost_attacks"],where+"possible lost attack")
+            require(not m["increased_rest_leakage"],where+"increased leakage in rest")
+            require(m["before"]["true_peak_dbtp"]<0 and not m["before"]["rail_samples"],
+                    where+"reference clipping")
         if w["role"] not in ("changed","control"):
             continue
         left,right=passes

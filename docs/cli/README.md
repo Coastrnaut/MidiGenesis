@@ -415,6 +415,74 @@ around the switch. It preserves the previous pair and a recovery journal
 in `title-*/`. Restart the same queue to recover a pending switch.
 Nothing writes to an installed song, owner project or external service.
 
+#### Private catalogue registration and calibration
+
+Use `register_queue.py` to check the 200 supplied pairs in the installed
+baseline CSV against the assignment CSV and private inventory. Pass
+`--baselines FILE --baselines-sha256 HASH --assignments FILE`,
+`--inventory FILE --inventory-sha256 HASH --reaper KIT_ROOT`,
+`--ranges-sha256 HASH --workspace NEW_DIR --workers 2`.
+The examiner checks hashes, MIDI credits, 28 ordered chunks, the selected
+lead, both scores and hard gates with the packaged native reader.
+The registration report binds kit, levels, offsets and per-title mix
+assets. It does not authorize playback or publication.
+
+Pass the printed report path and digest to the calibration command.
+
+```text
+python -I -B calibrate_queue.py --references FILE --references-sha256 HASH --workspace NEW_DIR --session
+```
+
+The default pass creates requests without launching REAPER. Each
+missing or low-response track/key gets one deterministic probe from
+a supplied event. `--all-keys` includes previously measured keys.
+One trigger observation cannot establish audibility at other velocities,
+controller states, articulations or mix settings. The originals are
+never edited. A single session groups up to eight requests per batch
+and records each response separately. The host must check the exact
+MIDI identity, setup, timing, controller state, routing and trigger.
+
+For offline staging add `--renderer CONFIG --renderer-sha256 HASH`,
+`--validate-only` and `--batch-budget 44` for a 44-batch set.
+The private host receives `--validate-calibration-set SET_FILE`.
+Leave activation disabled during staging. Only a separately authorized
+operator may enable `--calibrate-set` by omitting `--validate-only`
+with a positive budget and a pinned private host. The host and queue
+share the one renderer lease. Use the approved host timeout including
+shutdown. Retain the original tool directory and workspace for resume.
+Returned jobs are verified again. A partial set can resume the missing
+jobs under a new set digest. An interrupted session with no output
+cannot auto-relaunch the same set. Unknown results never count as
+measured silence or successful activation.
+
+Each batch receipt `calibration-response.json` binds the request digest,
+setup digest and ordered probe identities. The reader verifies 24-bit
+stereo PCM at the expected sample rate, rejects clipping and flags low
+levels. Use `report.json` for per-title key coverage and evidence.
+`pending`, `staged`, `unavailable` and `returned` are separate states.
+Check the per-probe results and errors as well as the process status.
+
+On review restart a damaged context triggers native re-verification.
+A memory digest mismatch refuses the title. Physically identical chart
+and MIDI pairs share one stored copy. Their request numbers appear in
+`aliases`. Equal scores with different MIDI remain distinct.
+
+Inspect a running set with `calibration_status.py SET_FILE --sha256 SET_HASH
+--setup-sha256 SETUP_HASH`. Use `--detail` for event identities and
+`--coverage` to distinguish a measured event on its source title from
+the same trigger on another title. This command reads completed
+receipts without taking the renderer lock. It exits 3 while pending
+or 2 on invalid evidence. Its PCM peaks are independent of the final
+true-peak and clipping checks.
+
+If an isolated launch fails before producing any audio, preserve
+its records. `recover_calibration.py` requires a corrected host digest,
+the exact prior marker digest and a full dry validation. It refuses
+sessions with any completed or ambiguous output. It defaults to
+validation only. A separately authorized operator must confirm the
+empty result and use the original approved set for recovery. Never
+clear a marker or replace an existing receipt to start another run.
+
 #### Review35 reader checks and instrument coverage
 
 Run `midigenesis midi-export FILE.mgchart --dialect funk --reader-check`

@@ -135,6 +135,7 @@ def validate(job, base):
             "use an inline protection plan with goal 0.90 and separate evidence")
     plan = dict(plan,goal=LIMIT)
     if "profiles" in plan:
+        require(isinstance(plan["profiles"],dict),"plan.profiles must be an object keyed by lane with path and sha256")
         plan["profiles"] = {code:str(binding(base,ref,262144)) for code,ref in plan["profiles"].items()}
     return src, midi, choices, plan
 
@@ -198,6 +199,17 @@ def check_result(folder, proof, job, choices, build):
         require(r["index"]==i and r["edit"]==choices[i-1], "choice mismatch")
         if eligible(r,baseline):
             verified[i]=r
+    owners={}
+    for pair in report["comparisons"]+report["handoff"]:
+        i=pair["index"]
+        row=report["results"][i-1]
+        for alias in [i,*pair.get("aliases",[])]:
+            require(alias in report["ranking"] and alias not in owners,"invalid pair alias")
+            other=report["results"][alias-1]
+            require(other["source_sha256"]==row["source_sha256"] and other["scores"]==row["scores"]
+                    and (alias in verified)==(i in verified),"alias differs from canonical pair")
+            owners[alias]=i
+    require(set(owners)==set(report["ranking"]),"incomplete pair alias map")
     for pair in report["comparisons"]:
         i=pair["index"]
         row=report["results"][i-1]
@@ -216,7 +228,7 @@ def check_result(folder, proof, job, choices, build):
             require(pair[field]==f"{label}/take.{ext}" and
                     digest(safe(folder/pair[field]))==expected, "handoff drift")
         pairs[i]=pair
-    require(set(pairs)==set(verified), "missing eligible handoff")
+    require(set(pairs)=={owners[i] for i in verified}, "missing eligible handoff")
     if not pairs:
         for key,ext in (("source","mgchart"),("midi","mid")):
             require(digest(safe(folder/"original"/("original."+ext)))==job[key]["sha256"],
@@ -224,7 +236,7 @@ def check_result(folder, proof, job, choices, build):
     rows=[verified[i] for i in report["ranking"] if i in verified]
     require(len(rows)==len(verified) and {r["index"] for r in rows}==set(verified), "ranking mismatch")
     selected=shortlist(rows)
-    return dict(comparisons=len(report["comparisons"]),primary_complete=True,requested=len(choices),outcomes=report["outcomes"],
+    return dict(aliases={str(i):owners[i] for i in owners if i!=owners[i]},comparisons=len(report["comparisons"]),primary_complete=True,requested=len(choices),outcomes=report["outcomes"],
                 score_eligible=len(rows),distinct_eligible=len({r["scores"]["midi_sha256"] for r in rows}),
                 eligible_indices=[r["index"] for r in rows],shortlist=selected,
                 ranking=report["ranking"],lead_track=report["lead_track"],
@@ -354,7 +366,9 @@ def remember(work,manifest,outcome):
                  proof=outcome["manifest_sha256"],reason=outcome["reason"],
                  decision=outcome["decision"],sound=outcome.get("sound"))
     path=work/("memory-"+fingerprint(history)+".json")
-    if not path.exists():
+    if path.exists():
+        require(fingerprint(load(path,256<<20))==fingerprint(history),"memory digest mismatch")
+    else:
         atomic(path,history)
     outcome["memory"]=path.name
     # Only transfer the question to related experiments, never their edits or decisions.
@@ -470,15 +484,18 @@ def prepare(job,base,root,build,state):
     outcome=check_result(folder,proof,job,choices,build)
     validate(job,base)
     manifest=load(folder/"manifest.json",256<<20)
-    if not reused:
+    restored=reused and checkpoint.get("context_digest")!=fingerprint([key,proof,checkpoint.get("context")])
+    if not reused or restored:
         context=native_proof(src,midi,job,build,manifest["baseline"],job["source"]["sha256"])
         require(context["track"]==outcome["lead_track"],"lead track changed")
         for row in manifest["results"]:
             if row.get("comparable"):
                 require(context["known_metrics"]==row["known_metrics"],"baseline known terms differ")
-        atomic(record,dict(key=key,attempt=attempt,manifest_sha256=proof,context=context,peak=meter.peak))
+        atomic(record,dict(key=key,attempt=attempt,manifest_sha256=proof,context=context,context_digest=fingerprint([key,proof,context]),
+                           peak=checkpoint.get("peak",0) if reused else meter.peak))
     else:
         context=checkpoint["context"]
+    outcome["context_reproved"]=restored
     outcome["peak_scratch_bytes"]=0 if reused else meter.peak
     outcome["fixed_timing"]=context.get("fixed_timing")
     if "start" in plan.get("all_lanes",[]) and outcome["fixed_timing"]:
@@ -498,6 +515,12 @@ def finish(job,base,root,build,renderer,select,outcome):
     midi=safe(base/job["midi"]["path"])
     manifest=load(folder/"manifest.json",256<<20)
     require(digest(folder/"manifest.json")==outcome["manifest_sha256"],"primary evidence drift")
+    status=work/"status.json"
+    if status.exists():
+        prior=load(status)
+        name=prior["memory"]
+        require(re.fullmatch(r"memory-[0-9a-f]{64}[.]json",name) and
+                fingerprint(load(work/name,256<<20))==name[7:-5],"memory digest mismatch")
     if outcome["shortlist"] and "objective" in job:
         try:
             evidence(job,base,work,store,folder,manifest,outcome,midi,renderer,select,build)
@@ -657,6 +680,7 @@ def run(queue,root,renderer=None,select=False,workers=2):
     if not root.exists():
         root.mkdir()
         atomic(root/"identity.json",dict(schema="mg.shadow.workspace/1",build=build))
+    require((root/"identity.json").is_file(),"--workspace must be a fresh path or a prior queue workspace")
     require(load(root/"identity.json")==dict(schema="mg.shadow.workspace/1",build=build),
             "use a fresh workspace for a different build")
     with exclusive(root):
