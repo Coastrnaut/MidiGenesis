@@ -282,3 +282,23 @@ From Music's step ledger (71 steps, steps.tsv sha256 0e41a733..., values present
   three exported MIDI files read, 92-98% of onsets are off the grid, so the syncopation terms track humanized timing
   rather than written syncopation; a one-tick (under 2 ms) nudge raised the chart by about 0.25 points. In 6 of 9
   lead edits, raising motif recurrence lowered the lead's pitch variety.
+
+## 14. R4 and R2 first findings (agent reports, outside the repo under C:/GIT/MidiGenesis-tmp/research-r/r4 and r2)
+
+R2, from the 400 Claude charts: raw first replies pass the F1 checker in 382 of 400 (funk 196/200, industrial 186/200),
+corrected sources in 384 of 400. Most failures are bar arithmetic (9 of 18 failing songs), then lane and line-kind
+mix-ups (4). No repair turn and no first-reply genre fit were recorded.
+
+R4, from the same charts plus reading the reader and checker source (findings 1-3 are from code reading and a reader
+simulation, not yet confirmed on exported MIDI, so they stay open until engineering confirms them):
+1. SWELL, BEND, DIP and CC are placed relative to the reader's current bar. Written after the notes, they fall past
+   the pattern's end: 1,766 of 3,376 controls in 235 of 386 charts would never be placed, and no check reports it.
+2. Every M line starts at velocity 100, while FORMAT.md says `@95` holds "from there on". 3,999 lines in 247 charts
+   follow an earlier non-100 mark with none of their own; intent unknown.
+3. The `'` mute mark does nothing on G lines; 425 lines in 66 funk charts use it, as the funk FORMAT.md recommends.
+4. Only 18 of 400 first replies had checker errors; the delivery step let 16 delivered songs keep them.
+5. Dialect and grammar disagree on a few forms (O in drum rows, bracket chords in N, marks after a length).
+
+For the thesis this is the central R4 result so far: the model writes valid MGChart almost always, but the language
+silently ignores some of what it writes. A literate writer needs a language that refuses or reports what it will
+not play.
