@@ -421,6 +421,7 @@ Json chartIdentityInputSchema() {
             "schema":{"type":"string","enum":["mg.chart.identity-anchors/1"],"maxLength":64},
             "dialect":{"type":"string","enum":["industrial","funk"],"maxLength":10},
             "lead":{"type":"string","minLength":1,"maxLength":128,"description":"the lead lane (lane code or exact track name)"},
+            "onset_nudge":{"type":"boolean","description":"onsets outside hook and answer phrases may move up to 15.0 ms within their beat slot"},
             "backing_repitch":{"type":"boolean","description":"backing notes may move a half step when the new pitch is in the scale and a chord tone"},
             "harmony":{"type":"object","additionalProperties":false,"required":["scale","chords"],"properties":{
                 "scale":{"type":"array","minItems":1,"maxItems":12,"items":{"type":"integer","minimum":0,"maximum":11},"description":"pitch classes, C = 0"},

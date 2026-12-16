@@ -1,0 +1,32 @@
+# MG-3607 synthetic identity fixture: an original two-bar hook stated twice (linked returns), a trumpet unison on the
+# second hook note, a guitar answer after the lead's exit, and kick with bass on every beat. Written for the tests only.
+SONG "Identity Fixture"
+TEMPO 100
+METRE 4/4
+KEY A B C# D E F# G
+
+PAT hook LEAD
+M @100 A4 4 C#5 4 E5 4 D5 4
+M B4 4 F#4 4 G4 4 r 4
+
+PAT unison TPT
+M @90 r 4 C#5 4 r 8
+M r 16
+
+PAT answer GTR
+M @80 r 16
+M r 12 E4 2 r 2
+
+PAT bass BASS len=0.9
+G x... x... x... x... | x... x... x... x... : A1 A1 E2 A1 D2 A1 E2 A1
+
+PAT kit KIT
+kick x... x... x... x... | x... x... x... x...
+
+SECTION "Hook 1" bars=2
+1-2 hook, unison, answer, bass, kit
+
+SECTION "Hook 2" bars=2
+1-2 hook, unison, answer, bass, kit
+
+END OF SONG

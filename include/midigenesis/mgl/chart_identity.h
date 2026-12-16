@@ -58,6 +58,7 @@ struct IdentityAnchors {
     std::string lead;                   // the lead lane reference (needed with backingRepitch)
     bool backingRepitch = false;        // backing (non-lead, non-drum) notes may move a half step in key and chord
     std::optional<IdentityHarmony> harmony;
+    bool onsetNudge = false;            // decision 114: onsets outside hook and answer phrases may move up to 15.0 ms
     std::vector<IdentityPhrase> phrases;
     Json raw;                           // the parsed object, hashed in the report
 };

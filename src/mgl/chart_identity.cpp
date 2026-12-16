@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cmath>
 #include <cstdlib>
 #include <deque>
 #include <map>
@@ -44,6 +45,9 @@ struct Song {
     std::string reason;
     std::vector<Lane> lanes;
     std::vector<std::string> conductor;  // header lines, then "<track>: <meta line>"
+    int ppq = 480;
+    std::vector<std::pair<int, double>> tempos;  // tick, microseconds per quarter note
+    std::vector<int> markers;                     // section marker ticks
     const Lane* lane(const std::string& name) const {
         for (const auto& l : lanes)
             if (l.name == name) return &l;
@@ -62,6 +66,10 @@ Song readSong(const std::vector<std::uint8_t>& smf) {
     s.reason = c.reason;
     if (!c.ok) return s;
     s.conductor = c.header;
+    for (const auto& h : c.header) {
+        const auto at = h.find(" ppq ");
+        if (at != std::string::npos) s.ppq = std::max(1, std::atoi(h.c_str() + at + 5));
+    }
     std::map<std::string, int> seen;
     for (std::size_t ti = 0; ti < c.tracks.size(); ++ti) {
         const auto& t = c.tracks[ti];
@@ -92,6 +100,13 @@ Song readSong(const std::vector<std::uint8_t>& smf) {
                 lane.controls.push_back(e);
             } else {
                 s.conductor.push_back(lane.name + ": " + e);
+                if (kind == "tempo") {
+                    double us = 0;
+                    in >> us;
+                    s.tempos.push_back({static_cast<int>(tick), us});
+                } else if (kind == "marker") {
+                    s.markers.push_back(static_cast<int>(tick));
+                }
             }
         }
         for (const auto& [chp, q] : open)  // never released: release -1
@@ -131,7 +146,10 @@ void pairSlot(const std::vector<Note>& p, const std::vector<Note>& c, Pairing& o
         if (!uc[j]) out.added.push_back(c[j]);
 }
 
-Pairing pairLane(const std::vector<Note>& p, const std::vector<Note>& c) {
+// nudgeWindow > 0 (decision 114): a parent attack left without a partner may pair with a candidate attack of the same
+// pitch and channel whose onset is at most nudgeWindow ticks away (nearest first, then earliest). The pair is judged by
+// the onset-nudge rules; it is the same attack, not an added and a removed one.
+Pairing pairLane(const std::vector<Note>& p, const std::vector<Note>& c, int nudgeWindow = 0) {
     std::map<std::pair<int, int>, std::pair<std::vector<Note>, std::vector<Note>>> slots;
     for (const auto& n : p) slots[{n.on, n.off}].first.push_back(n);
     for (const auto& n : c) slots[{n.on, n.off}].second.push_back(n);
@@ -139,8 +157,57 @@ Pairing pairLane(const std::vector<Note>& p, const std::vector<Note>& c) {
     for (const auto& [slot, two] : slots) pairSlot(two.first, two.second, out);
     std::sort(out.removed.begin(), out.removed.end());
     std::sort(out.added.begin(), out.added.end());
+    if (nudgeWindow > 0 && !out.removed.empty() && !out.added.empty()) {
+        std::vector<bool> used(out.added.size());
+        std::vector<Note> left;
+        for (const auto& r : out.removed) {
+            int best = -1;
+            for (std::size_t j = 0; j < out.added.size(); ++j) {
+                const Note& a = out.added[j];
+                if (used[j] || a.pitch != r.pitch || a.ch != r.ch || std::abs(a.on - r.on) > nudgeWindow) continue;
+                if (best < 0 || std::abs(a.on - r.on) < std::abs(out.added[static_cast<std::size_t>(best)].on - r.on)) best = static_cast<int>(j);
+            }
+            if (best < 0) {
+                left.push_back(r);
+                continue;
+            }
+            used[static_cast<std::size_t>(best)] = true;
+            out.pairs.push_back({r, out.added[static_cast<std::size_t>(best)]});
+        }
+        std::vector<Note> rest;
+        for (std::size_t j = 0; j < out.added.size(); ++j)
+            if (!used[j]) rest.push_back(out.added[j]);
+        out.removed = std::move(left);
+        out.added = std::move(rest);
+    }
+    std::sort(out.pairs.begin(), out.pairs.end(), [](const auto& x, const auto& y) { return x.first < y.first; });
     return out;
 }
+
+bool sameFields(const Note& a, const Note& b) { return a.pitch == b.pitch && a.vel == b.vel && a.ch == b.ch; }
+
+// Milliseconds from tick a to tick b (signed) through the tempo map; 500000 us per quarter before the first tempo.
+double msBetween(const std::vector<std::pair<int, double>>& tempos, int ppq, int a, int b) {
+    const int sign = b >= a ? 1 : -1;
+    const int lo = std::min(a, b), hi = std::max(a, b);
+    double us = 0, tempo = 500000;
+    int at = lo;
+    for (const auto& [tick, t] : tempos) {
+        if (tick <= lo) {
+            tempo = t;
+            continue;
+        }
+        if (tick >= hi) break;
+        us += (tick - at) * tempo / ppq;
+        at = tick;
+        tempo = t;
+    }
+    us += (hi - at) * tempo / ppq;
+    return sign * us / 1000.0;
+}
+
+// Decision 114: the beat slot of a tick is its nearest-beat bucket, a beat being one quarter note: floor((t + ppq/2) / ppq).
+int beatSlot(int tick, int ppq) { return (tick + ppq / 2) / ppq; }
 
 // ---------------- verdict records ----------------
 
@@ -303,6 +370,9 @@ const std::set<std::string>& anchorKinds() {
     static const std::set<std::string> k = {"motif_head", "entry", "exit", "unison", "kick_bass", "handoff"};
     return k;
 }
+// Decision 114: the largest onset nudge outside hook and answer phrases.
+constexpr double kNudgeMs = 15.0;
+
 // Decision 112: notes of another lane count as a doubling of a hook note when they sound an octave or unison away and
 // start within this many ticks of it (the builders' timing looseness is at most 3 ticks per lane).
 constexpr int kDoublingWindow = 12;
@@ -329,7 +399,7 @@ Result<IdentityAnchors> identityAnchorsFromJson(const Json& j) {
     using R = Result<IdentityAnchors>;
     auto bad = [](const std::string& m) { return R::fail("chart.identity.anchors", m); };
     if (!j.isObject()) return bad("the anchors file must be a JSON object");
-    if (auto st = onlyKeys(j, {"schema", "dialect", "required", "phrases", "lead", "backing_repitch", "harmony"}, "the anchors file"); !st.ok())
+    if (auto st = onlyKeys(j, {"schema", "dialect", "required", "phrases", "lead", "backing_repitch", "harmony", "onset_nudge"}, "the anchors file"); !st.ok())
         return R(st.error());
     if (j["schema"].asString() != kIdentityAnchorsSchema) return bad(std::string("schema must be ") + kIdentityAnchorsSchema);
     IdentityAnchors a;
@@ -353,6 +423,10 @@ Result<IdentityAnchors> identityAnchorsFromJson(const Json& j) {
     if (j.contains("backing_repitch")) {
         if (!j["backing_repitch"].isBool()) return bad("backing_repitch is true or false");
         a.backingRepitch = j["backing_repitch"].asBool();
+    }
+    if (j.contains("onset_nudge")) {
+        if (!j["onset_nudge"].isBool()) return bad("onset_nudge is true or false");
+        a.onsetNudge = j["onset_nudge"].asBool();
     }
     if (a.backingRepitch && a.lead.empty()) return bad("backing_repitch needs the lead lane (lead)");
     if (j.contains("harmony")) {
@@ -572,7 +646,8 @@ Json checkIdentity(const IdentityInput& parentIn, const IdentityInput& candidate
     };
 
     std::map<std::string, Pairing> pairings;
-    for (const auto& n : names) pairings[n] = pairLane(laneOf(P, n).notes, laneOf(C, n).notes);
+    const int nudgeWindow = anchors.onsetNudge ? P.ppq : 0;  // a nudge pairs within one beat; the rules then judge it
+    for (const auto& n : names) pairings[n] = pairLane(laneOf(P, n).notes, laneOf(C, n).notes, nudgeWindow);
 
     // Phrases with their resolved lanes.
     struct PhraseRef {
@@ -690,7 +765,7 @@ Json checkIdentity(const IdentityInput& parentIn, const IdentityInput& candidate
         }
         int pitchChanges = 0, velChanges = 0;
         for (const auto& [p, c] : pr.pairs) {
-            if (p == c) continue;
+            if (sameFields(p, c)) continue;  // timing of a nudged pair is judged below
             pitchChanges += p.pitch != c.pitch;
             velChanges += p.vel != c.vel;
             if (protectedNotes.count({name, p})) continue;  // judged by its anchor
@@ -741,6 +816,48 @@ Json checkIdentity(const IdentityInput& parentIn, const IdentityInput& candidate
             laneFails.push_back(f);
             outside = "fail";
         }
+        // Owner decision 114: an onset nudge outside the hook and answer phrases, at most 15.0 ms.
+        int nudges = 0;
+        {
+            auto inRole = [&](int tick) {
+                for (const auto& ref : phrases)
+                    if (ref.lane == name && !ref.ph->role.empty() && tick >= ref.ph->start && tick < ref.ph->end) return true;
+                return false;
+            };
+            std::vector<Note> locked;
+            for (const auto& n : pl.notes)
+                if (protectedNotes.count({name, n}) || inRole(n.on)) locked.push_back(n);
+            auto overlaps = [](const Note& a, const Note& b) { return a.on < b.off && b.on < a.off; };
+            const Note* prevC = nullptr;
+            const Note* prevP = nullptr;
+            for (const auto& [p, c] : pr.pairs) {
+                const bool moved = p.on != c.on || p.off != c.off;
+                std::string rule;
+                const double ms = msBetween(P.tempos, P.ppq, p.on, c.on);
+                if (moved) {
+                    ++nudges;
+                    if (protectedNotes.count({name, p})) rule = "";  // an anchor: its own check fails it
+                    else if (inRole(p.on) || inRole(c.on)) rule = "onset_shift_in_hook";
+                    else if (std::abs(ms) > kNudgeMs + 1e-9) rule = "onset_shift_too_far";
+                    else if (c.off != p.off && c.off - c.on != p.off - p.on) rule = "release_shift";
+                    else if (beatSlot(p.on, P.ppq) != beatSlot(c.on, P.ppq)) rule = "beat_slot_crossed";
+                    else if (std::any_of(P.markers.begin(), P.markers.end(),
+                                         [&](int m) { return m > std::min(p.on, c.on) && m <= std::max(p.on, c.on); }))
+                        rule = "section_boundary_crossed";
+                    else if (std::any_of(locked.begin(), locked.end(), [&](const Note& l) { return !(l == p) && overlaps(c, l) && !overlaps(p, l); }))
+                        rule = "overlap_with_locked";
+                }
+                if (rule.empty() && prevC && prevP->on < p.on && !(prevC->on < c.on) && (moved || prevP->on != prevC->on))
+                    rule = "order_changed";
+                prevC = &c;
+                prevP = &p;
+                if (rule.empty()) continue;
+                Failure f{"timing", name, "", rule, p.on, noteJson(p), noteJson(c)};
+                f.extra = JsonObject{{"shift_ms", std::round(ms * 1000.0) / 1000.0}, {"rule", rule}};
+                laneFails.push_back(f);
+                timing = "fail";
+            }
+        }
         std::vector<Note> po, co;
         for (const auto& n : pl.notes)
             if (!inSpan(n.on)) po.push_back(n);
@@ -777,6 +894,7 @@ Json checkIdentity(const IdentityInput& parentIn, const IdentityInput& candidate
                              {"controls", controls},
                              {"outside", JsonObject{{"status", outside}, {"parent_sha256", ps}, {"candidate_sha256", cs}}},
                              {"harmony", harmony},
+                             {"onset_nudges", nudges},
                              {"backing_repitches", backingRepitches},
                              {"status", worst(worst(worst(attacks, timing), worst(outside, controls)), harmony)}};
         const Failure* first = earliest(laneFails);
@@ -935,7 +1053,7 @@ Json checkIdentity(const IdentityInput& parentIn, const IdentityInput& candidate
                 for (const auto& other : names) {
                     if (other == ref.lane || hook != "pass") continue;
                     for (const auto& m : laneOf(P, other).notes) {
-                        if (std::abs(m.on - n.on) > kDoublingWindow || (m.pitch - n.pitch) % 12 != 0) continue;
+                        if (m.ch == 9 || n.ch == 9 || std::abs(m.on - n.on) > kDoublingWindow || (m.pitch - n.pitch) % 12 != 0) continue;
                         ++doubling;
                         const auto a = partner(ref.lane, n), b = partner(other, m);
                         const int expected = m.pitch - n.pitch;

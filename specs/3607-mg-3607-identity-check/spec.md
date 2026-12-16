@@ -5,7 +5,8 @@ an explicitly supplied edit of any existing part may change the pitch of lead no
 no onset may move. Every changed phrase needs its own identity proof; a section-wide average never replaces one.
 Owner decisions 111 and 112 (2026-12-16, relayed by the lead) extend it: every hook occurrence and every answer keeps
 its exact interval sequence and doublings; lead notes outside hook phrases may change pitch with attacks, onsets and
-releases kept; backing notes may move a half step in key and harmony; missing chord or key data blocks.
+releases kept; backing notes may move a half step in key and harmony; missing chord or key data blocks. Owner decision
+114 lets onsets outside hook and answer phrases move by at most 15 ms under the rules of FR-16.
 
 ## User scenarios
 
@@ -32,6 +33,7 @@ releases kept; backing notes may move a half step in key and harmony; missing ch
   "required": ["attacks", "timing", "anchors", "outside", "controls", "conductor", "harmony"],
   "lead": "LEAD",
   "backing_repitch": true,
+  "onset_nudge": true,
   "harmony": {"scale": [9, 11, 1, 2, 4, 6, 7],
               "chords": [{"name": "A7", "start": 0, "end": 7680, "tones": [9, 1, 4, 7]}]},
   "phrases": [
@@ -101,7 +103,7 @@ releases kept; backing notes may move a half step in key and harmony; missing ch
 - FR-11. The logic lives in the Qt-free core; the CLI and MCP only read inputs and print.
 - FR-12 (decision 112). In every phrase with a `role`, the parent's attacks of the phrase lane in onset order (then
   pitch) give the interval sequence; every consecutive interval, leaps included, must be the same in the candidate.
-  Every doubling (a note of another lane an octave or unison away whose onset is within 12 ticks of a phrase note, the
+  Every doubling (a note of another non-drum lane any number of octaves or unison away whose onset is within 12 ticks of a phrase note, the
   builders' looseness being at most 3 ticks per lane) must keep its interval. Occurrences are numbered per role from 1
   in file order. A failure (check `anchors`, kind `hook.interval_changed` or `hook.doubling_changed`) names the
   occurrence (`hook 2`, `answer 1`), the interval index, the tick, the expected and the actual interval.
@@ -112,6 +114,17 @@ releases kept; backing notes may move a half step in key and harmony; missing ch
   pitch class is in `harmony.scale` and it is a tone of the chord whose span holds the note's onset. Otherwise it fails
   as `repitch_too_far`, `repitch_out_of_key` or `repitch_against_chord`, naming lane, tick, before, after and the
   chord. Every other identity check still applies to it.
+- FR-16 (decision 114). With `onset_nudge`, a parent attack whose slot has no partner pairs with a candidate attack of
+  the same pitch and channel at most one beat away (nearest first); it is the same attack. The pair passes only when
+  all hold, checked in this order, else check `timing` fails with that rule, naming lane, tick, the shift in ms
+  (`shift_ms`, through the tempo map, rounded to 0.001) and the rule: the note is not in a hook or answer phrase
+  (`onset_shift_in_hook`: those keep zero shift); |shift| <= 15.0 ms (`onset_shift_too_far`); the release is unchanged
+  or moves by the same amount (`release_shift`); the beat slot is the same (`beat_slot_crossed`; the beat slot of a
+  tick is its nearest-beat bucket, a beat being one quarter note: floor((tick + ppq/2) / ppq), defined here, not taken
+  from the chart scorer); no section marker lies between the old and the new onset (`section_boundary_crossed`); no new
+  overlap with a locked note of the lane, that is an anchor attack or an attack of a hook or answer phrase
+  (`overlap_with_locked`); the order of attacks within the lane is kept (`order_changed`). An anchor attack never
+  moves: its anchor fails. Without `onset_nudge` every onset shift fails as before.
 - FR-15 (decision 111). Missing chord or key data blocks: with `backing_repitch` but no `harmony` or an unresolved
   lead, or a re-pitched note that no chord span covers, `harmony` is `unknown`, never `pass`.
 
@@ -127,6 +140,8 @@ releases kept; backing notes may move a half step in key and harmony; missing ch
   a changed octave doubling fails the same way; an untouched hook passes.
 - SC-8. A backing half step to a chord tone in key passes; a whole step, an out-of-key and an against-the-chord
   re-pitch fail naming the chord; missing harmony or no covering chord gives `unknown`.
+- SC-10. With `onset_nudge`: a 15.0 ms backing nudge passes; the same tick shift at a tempo where it is 15.1 ms fails;
+  a nudge inside a hook phrase fails; a nudge across a beat slot fails; a nudge that newly overlaps a locked note fails.
 - SC-9. Checked locally (not committed): Music's pilot 129 candidate (steps/s5) fails on the hook.
 - SC-6. An unknown required check and an unresolved anchor give `unknown`, never `pass`. Two runs give identical bytes;
   the MCP tool equals the core object.

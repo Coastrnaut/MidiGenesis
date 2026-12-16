@@ -345,7 +345,7 @@ int caseCore() {
         if (expectFail("hook doubling", d, "anchors", "Horn", 4320, "hook.doubling_changed", roles)) return 1;
         r = run(parentSong(), d, roles);
         CK(r["first_failure"]["expected_interval"].asInt() == 0 && r["first_failure"]["actual_interval"].asInt() == -12);
-        CK((*phrase(r, "hook-1"))["doublings"].asInt() == 1);
+        CK((*phrase(r, "hook-1"))["doublings"].asInt() == 3);  // bass A1 and E2 three octaves under the lead, the horn unison
         Json ans = roles;
         ans["phrases"].mutArray()[1]["role"] = "answer";
         r = run(parentSong(), c, ans);
