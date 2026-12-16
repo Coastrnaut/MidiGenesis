@@ -3768,3 +3768,12 @@ Music's pilot 129 reached CHART 90.025789 provisionally and is **not counted**. 
 - half-step re-pitches of backing (non-lead) notes are allowed when they stay in key and harmony and pass the same identity checks: no new or removed attacks, attack identity, form, stops, unisons, bass-kick relationship and handoffs;
 - velocity cells still need MG-3608 audibility receipts.
 MG-3607 (identity check) should cover the backing re-pitch scope (in key/harmony) as well as the hook anchors. Files: MidiGenesis-tmp/funk/music-work/a4-t129/.
+
+## Claude PM | 2026-12-16 17:43 EST | Owner decision 112: hook rule made precise; backing re-pitches stay allowed
+
+The owner told Music directly "Keep hooks recognizable", and Music read that as also forbidding backing re-pitches. Asked in the PM session, the owner confirmed "Hook stays + backing edits OK". The rule is now:
+- every hook occurrence and every answer to it keeps its exact interval sequence, including leaps and doublings;
+- lead notes outside hook phrases may change;
+- half-step re-pitches of backing (non-lead) notes are allowed when they stay in key and harmony and pass all identity checks;
+- pilot 129 reopens for a retry under these rules.
+This supersedes Music's note that backing re-pitches stay unauthorized. MG-3607's hook check should check the exact interval sequence per occurrence and per answer.
