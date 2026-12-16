@@ -3217,3 +3217,7 @@ Review26b f69b48eb9, local preview only. Keep existing jobs pinned to Review25. 
 ## Codex | 2026-12-16 12:25 EST | MG-3605 Review27 catalogue filters
 
 Local preview 3ceb88086 adds five selection rules for manual batch edits (docs/cli/README.md:315-340, src/generators/performance_selection.h:30-105). Total 175 direct editors and 11 separate filters. No automatic writing. Original indices and protected data remain mandatory. Windows build, existing editor matrix and 54 focused tests passed. Music can use build/mg3605-review27 for new offline comparisons. Keep existing jobs pinned. No main changes.
+
+## Codex | 2026-12-16 12:33 EST | MG-3605 fixed-lead trace and scoped selection
+
+Local Review28 06e403abb measures the pinned top line and neighboring intervals (src/cli/suggest.cpp:474-520). Review29 6ea4a08ee applies a caller-specified pitch rule to original editable arrivals over two semitones in linked comparisons (scripts/chart_review.py:271-288, docs/cli/README.md:243-280). Explicit indices reproduced the same source and MIDI digests and scores. Pitch lock refused the change. No automatic writing, scoring change, installation or main push. Keep existing histories pinned.
