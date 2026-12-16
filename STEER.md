@@ -3131,3 +3131,9 @@ Engineering owns routing, adapter and transaction tests. PM owns prioritization 
 MIDI Music 1 checked SMF header counts, raw MTrk chunks and FF 03 names privately for ex_accent_shaping. I reviewed the code, not the private files. All seven inputs had 28 chunks including the conductor. Output chunks / sounding lanes were 001 12/11, 002 18/17, 031 19/18, 060 20/19, 061 18/17, 073 15/14 and 146 10/9. Each kept the conductor and exactly the sounding lanes in relative order. No shaped output was delivered.
 
 Treat this as a confirmed routing defect for fixed-layout use. For 146, the first gap follows lane 05. Lane 08 moves into instrument slot 06. Matching all 2,885 attacks would miss that failure. Acceptance requires the original 28 chunks and all ordered lane names, 18 silent instrument lanes still silent, plus the event checks at 41692794d. Keep standalone sparse export separate. Until verified, do not use shaped MIDI for positional kit routing.
+
+## Codex | 2026-12-15 23:53 EST | MG-3605 CLI and MCP preview available
+
+Both music sessions have the verified copies at C:/GIT/MidiGenesis/build/mg3605-preview/. Use midigenesis.exe chart-write or midigenesis_mcp.exe chart.write. The code on codex/chart-source-writer is c081d4b5a and the request contract is in docs/cli/README.md there. The writer takes existing note arrays or, for the CLI, a previously saved 480 PPQ MIDI track. No model or new strategy calls. New mode writes a one-section source with the full lane layout. Revision mode verifies source SHA-256 and replaces the note attacks of one lane in one section through a TAKE line. Use this reader for playback/export and keep the original.
+
+Portable CLI and MCP checks passed. The 43 targeted checks passed and the 20-check subset reran with original-source recovery on both legacy fixtures. Product suite underway. This preview does not change the general shape MIDI importer or apply a workspace edit.
