@@ -168,6 +168,21 @@ def smoke(folder, seconds):
         check(continued["attribution"]["groups"]["completed"]==2 and
               continued["attribution"]["events"]["completed"]==65,"separate counters")
         check(continued["results"][0]["scores"]==large["results"][0]["scores"],"checkpoint score drift")
+        def complete(edits,prior=None,expect=0):
+            path.write_text(json.dumps(edits),encoding="utf8")
+            argv=cmd+[sha,"--until-complete","--history",str(Path(temp)/"full"),"--workers","2"]
+            if prior:
+                argv.extend(["--resume",prior])
+            child=subprocess.run(argv,capture_output=True,timeout=120)
+            check(child.returncode==expect,child.stderr[-360:])
+            check(src.read_bytes()==data,"full comparison changed source")
+            result=json.loads(child.stderr.splitlines()[-1] if expect else child.stdout)
+            if not expect:
+                check(not result["timed_out"] and result["primary_complete"] and result["attribution_complete"],
+                      "full comparison left pending work")
+            return result
+        resumed=complete(linked,large["history_record"])
+        check(resumed["proof"]==continued["proof"],"parallel omission checkpoint drift")
         run([same],limit=91,code=2)
         whole,too_many=large["results"]
         check(large["primary_complete"] and whole["scores"]["midi_tracks"]==28,"65-event bundle")
@@ -195,6 +210,12 @@ def smoke(folder, seconds):
         group = {"bundle": [dict(a, group="linked"), dict(b, group="linked"), dict(a, index=2)]}
         grouped, _ = run([group])
         check(grouped["primary_complete"] and grouped["attribution_complete"], "completion flags")
+        parallel=complete([group])
+        check(parallel["verified_steps_reused"]>0 and parallel["proof"]==grouped["proof"],
+              "verified prefix changed results")
+        restart=complete([group],parallel["checkpoint"])
+        check(restart["resumed"]==1 and restart["proof"]==grouped["proof"],"progress file drift")
+        check("changed" in complete([pair],parallel["checkpoint"],2)["error"],"changed bundle accepted")
         removed = grouped["results"][0]["remove_group"]
         check([o["by"] for o in removed] == ["section", "group"], "grouping modes")
         check(removed[0]["scores"]["chart"] == single_b["scores"]["chart"], "section omission")

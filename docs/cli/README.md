@@ -240,6 +240,38 @@ require_above, bar, lane, plan and prior use inline values only. The server
 does not accept file paths. Run tests/cli/suggest_test.py with the Release
 binary directory as its argument for an isolated fixture check.
 
+#### Review20 complete linked checks
+
+For a large batch of supplied comparisons, use the local CLI with
+`--until-complete --history DIR` in place of `--seconds`. This opts into
+an unbounded wall time. Timed comparisons and MCP retain their usual
+limits. No new notes, audio, releases or model calls are requested.
+
+```powershell
+python -I -B chart_review.py original.mgchart --sha256 $sha --edits edits.json --dialect funk --weights funk --lane BASS --section 3 --lead GTL --until-complete --history local-history --workers 4
+```
+
+Keep the same lead section, exact credit and plan as in the timed call.
+The CLI scores the supplied alternatives first. It checks groups before
+individual omissions. Each worker uses an isolated directory. Choose
+1 to 6 workers. Only steps already verified against identical input
+bytes, lane, section and resolved changes can be reused. Changed steps
+still run in the original order. Every omission is checked against the
+same original with the same scoring and integrity checks.
+
+Progress and the checkpoint path go to standard error. Standard output
+is the final JSON. To restart an interrupted run, add
+`--resume PATH_TO_CHECKPOINT` with the same inputs, build and options.
+An earlier timed `history_record` from the same build also works.
+The CLI saves progress after primary comparison and at most twice
+the worker count of new omissions per batch. A new run never overwrites
+another run's checkpoint. Keep the original checkpoint private.
+
+Read `attribution.groups` and `attribution.events` separately. Checked
+omissions can still be unavailable when a change fails validation.
+Inspect `remove_group` and `remove_one` for specific reasons. The elapsed
+time is `seconds.wall`. The sum of `worker_seconds` can exceed wall time.
+
 #### Review19 batch selection
 
 One rule can address many supplied events. Use `--policy` alone to run

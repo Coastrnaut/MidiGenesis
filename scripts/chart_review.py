@@ -1,5 +1,7 @@
 """Offline comparison of caller-specified edits. Requires the matching MG-3605 tools."""
 import argparse
+import copy
+from concurrent.futures import ThreadPoolExecutor
 from collections import Counter
 import hashlib
 import json
@@ -60,6 +62,8 @@ class Review:
         self.weights = weights
 
     def remaining(self):
+        if self.deadline is None:
+            return None
         left = self.deadline - time.monotonic()
         if left <= 0:
             raise BudgetExpired
@@ -328,10 +332,23 @@ def evaluate(runner, base, part, edit, lead, track, baseline, reference, profile
     for i, (code, number_, step) in enumerate(groups(edit, section, lane)):
         original = runner.scope(base, code, number_)
         step=directed_step(runner,base,original,step)
-        scope = original if not i else runner.extract(current, code, number_)
-        for key in ("notes", "locked_notes"):
-            require(scope["request"][key] == original["request"][key], "prior edit changed another section")
         out = runner.work / f"step{i}.mgchart"
+        # Only reuse steps already verified on these exact incoming bytes.
+        # A difference in any preceding scope changes the key for the next step.
+        prefix=getattr(runner,"prefix",None)
+        cacheable=prefix is not None and "bundle" in edit
+        if cacheable:
+            key=(ev.file_hash(current),code,number_,ev.fingerprint(step))
+            if key in prefix:
+                data,change=prefix[key]
+                out.write_bytes(data)
+                changes.append(copy.deepcopy(change))
+                current=out
+                runner.reused+=1
+                continue
+        scope = original if not i else runner.extract(current, code, number_)
+        for field in ("notes", "locked_notes"):
+            require(scope["request"][field] == original["request"][field], "prior edit changed another section")
         data, proposal, after = runner.apply(current, scope, step, baseline["midi_tracks"], out)
         current = out
         changes.append(dict(section=number_, lane=code, added=proposal["added"], removed=proposal["removed"],
@@ -343,6 +360,8 @@ def evaluate(runner, base, part, edit, lead, track, baseline, reference, profile
             indices=sorted(op.get("indices",range(1,len(notes)+1)))
             changes[-1]["release_anchors"]=[dict(index=a,anchor_index=b,anchor_tick=notes[b-1]["start"],
                 intervening_indices=b-a-1) for a,b in zip(indices,indices[1:])]
+        if cacheable and runner.record_prefix and len(prefix)<128:
+            prefix[key]=(data,copy.deepcopy(changes[-1]))
     if alt is not None:
         require(alt==data, "supplied TAKE differs from verified edits or original source")
     scores, metrics = runner.score(current, lead, track)
@@ -452,24 +471,77 @@ def run_rows(runner, report, edits, args, base, part, track, baseline, reference
     bundles = [r for r in report["results"] if "scores" in r and "bundle" in r["edit"]]
     ordered = sorted(bundles, key=lambda r: (r["status"]=="eligible", rank(r)), reverse=True)
     # Check both leading bundles at phrase level before spending time on individual notes.
+    full=getattr(args,"until_complete",False)
+    if full:
+        # The parent owns all writes to the progress file. Resume records
+        # contain only an ordered prefix of each kind of omission.
+        ranking=[r["index"] for r in sorted((r for r in report["results"] if r["status"]=="eligible"),
+                                             key=rank,reverse=True)]
+        checkpoint=Path(tempfile.mkdtemp(prefix="progress-",dir=runner.journal.folder))/"checkpoint.json"
+        def save():
+            state=dict(dependencies=runner.journal.inputs,proof=dict(edits=runner.edit_hash),
+                       results=report["results"],ranking=ranking,baseline=baseline,tie_tolerance=args.tie_tolerance)
+            state["record_sha256"]=ev.fingerprint(state)
+            tmp=checkpoint.with_suffix(".tmp")
+            tmp.write_text(json.dumps(state,allow_nan=False),encoding="utf8")
+            tmp.replace(checkpoint)
+        save()
+        print("Resume checkpoint:",checkpoint,file=sys.stderr,flush=True)
+        report["checkpoint"]=str(checkpoint)
+        runner.record_prefix=False
     for row, grouped in ([(r, True) for r in ordered] + [(r, False) for r in ordered]):
         items = row["edit"]["bundle"]
         key = "remove_group" if grouped else "remove_one"
         done = len(row.setdefault(key,[]))
         trials = [o for o in omissions(items) if ("by" in o)==grouped]
-        for omitted in trials[done:]:
-            runner.remaining()
+        if done>len(trials) or any(any(old.get(k)!=v for k,v in expected.items())
+                                   for old,expected in zip(row[key],trials)):
+            raise ValueError("checkpoint omission order changed")
+        def check(local,omitted):
+            local.remaining()
             remaining = [x for i, x in enumerate(items, 1) if i not in omitted["indices"]]
             try:
-                trial = measure({"bundle": remaining})[0] if remaining else {"scores": baseline, "status": "baseline"}
+                trial = evaluate(local,base,part,{"bundle": remaining},args.lead,track,
+                                 baseline,reference,profile)[0] if remaining else {"scores": baseline, "status": "baseline"}
                 other = trial["scores"]
                 omitted.update(status=trial["status"], scores={k: other[k] for k in ("chart", "midi")})
                 omitted["metric_delta_from_baseline"] = trial.get("metric_delta", {})
                 if trial.get("comparable", True) and row["comparable"]:
                     omitted["gain_with_change"] = {k: row["scores"][k] - other[k] for k in ("chart", "midi")}
             except (OSError, KeyError, IndexError, TypeError, ValueError, RuntimeError) as error:
+                if full and not isinstance(error,ValueError):
+                    raise
                 omitted.update(status="unavailable", reason=str(error))
-            row["remove_group" if "by" in omitted else "remove_one"].append(omitted)
+            return omitted
+        if full and done<len(trials):
+            def isolated(trial):
+                local=copy.copy(runner)
+                local.scopes=runner.scopes.copy()
+                local.reused=0
+                local.times=dict(analysis=0.0,verification=0.0)
+                local.journal=copy.copy(runner.journal)
+                local.journal.hits=local.journal.saved=0
+                local.journal.memory={}
+                with tempfile.TemporaryDirectory(dir=runner.work) as task:
+                    local.work=Path(task)
+                    result=check(local,trial)
+                return result,local.reused,local.times,local.journal.hits,local.journal.saved
+            with ThreadPoolExecutor(max_workers=args.workers) as pool:
+                # Bound outstanding work even when an early trial is slow.
+                width=2*args.workers
+                for offset in range(done,len(trials),width):
+                    for result,reused,times,hits,saved in pool.map(isolated,trials[offset:offset+width]):
+                        row[key].append(result)
+                        runner.reused+=reused
+                        runner.journal.hits+=hits
+                        runner.journal.saved+=saved
+                        for name,value in times.items():
+                            runner.times[name]+=value
+                    save()
+                    print(key,len(row[key]),"/",len(trials),"row",row["index"],file=sys.stderr,flush=True)
+        elif not full:
+            for omitted in trials[done:]:
+                row[key].append(check(runner,omitted))
         # Two-edit interaction: score(AB) - score(A) - score(B) + score(original).
         if not grouped and len(items) == 2 and all("gain_with_change" in o for o in row["remove_one"]):
             row["interaction"] = {key: row["scores"][key] + baseline[key] -
@@ -605,6 +677,10 @@ def near_ties(rows, ranking, tolerance):
 def review(args):
     start = time.monotonic()
     require(math.isfinite(args.seconds) and 0 < args.seconds <= 90, "budget must be in (0,90] seconds")
+    full=getattr(args,"until_complete",False)
+    if full:
+        require(args.history and not args.scope_only and not args.replay,"--until-complete needs --history and a comparison")
+        require(1<=args.workers<=6,"choose 1 to 6 local workers")
     require(args.section >= 1 and (args.lead_section is None or args.lead_section >= 1), "invalid section")
     require(0 <= args.tie_tolerance <= 1, "invalid tie tolerance")
     for path in (args.source, args.edits, args.bin_dir, args.patch_check):
@@ -643,6 +719,13 @@ def review(args):
             work = Path(folder)
             require(args.credit is None or 0 < len(args.credit) <= 4096, "invalid credit length")
             runner = Review(args.bin_dir.resolve(), start + args.seconds, work, args.dialect, args.weights, args.credit)
+            if full:
+                runner.deadline=None
+                runner.prefix={}
+                runner.record_prefix=True
+                runner.reused=0
+                runner.edit_hash=digest(edit_bytes)
+                report.update(budget_seconds=None,workers=args.workers)
             runner.started = start
             runner.journal = ev.Journal(args, runner, plan, profiles)
             runner.plan, runner.scopes, runner.profiles = plan, {}, profiles
@@ -741,7 +824,13 @@ def review(args):
     report["attribution"]["groups"] = progress(planned-individual,done-checked)
     report["attribution"]["events"] = progress(individual,checked)
     report["seconds"] = {key: round(v, 6) for key, v in runner.times.items()}
-    report["seconds"]["other"] = max(0, report["elapsed_seconds"] - sum(runner.times.values()))
+    if full:
+        report["verified_steps_reused"]=runner.reused
+        report["worker_seconds"]=report.pop("seconds")
+        report["seconds"]={"wall":report["elapsed_seconds"]}
+        require(not report["timed_out"] and report["attribution_complete"],"incomplete full review")
+    else:
+        report["seconds"]["other"] = max(0, report["elapsed_seconds"] - sum(runner.times.values()))
     runner.journal.finish(report,args)
     return report
 
@@ -765,7 +854,10 @@ def main():
     parser.add_argument("--credit", help="exact existing export credit for every compared MIDI")
     parser.add_argument("--patch-check", type=Path, help="local JSON patch profile for the edited lane")
     parser.add_argument("--tie-tolerance", type=float, default=0.0001, help="absolute score gap on the 0 to 1 scale")
-    parser.add_argument("--seconds", type=float, default=30)
+    mode=parser.add_mutually_exclusive_group()
+    mode.add_argument("--seconds", type=float, default=30)
+    mode.add_argument("--until-complete", action="store_true", help="finish all supplied comparisons and omissions with --history")
+    parser.add_argument("--workers", type=int,default=4,help="parallel omission checks for --until-complete (1..6)")
     parser.add_argument("--bin-dir", type=Path, default=Path(__file__).resolve().parent)
     args = parser.parse_args()
     try:
