@@ -114,6 +114,9 @@ def validate(job, base):
         require(type(job[key]) is int and job[key] > 0, "invalid section")
     seconds = job.get("seconds", 90)
     require(type(seconds) is int and 1 <= seconds <= 90, "invalid budget")
+    require(isinstance(job.get("question",""),str) and len(job.get("question",""))<=512 and
+            isinstance(job.get("anchors",[]),list) and len(job.get("anchors",[]))<=512,
+            "invalid question or anchors")
     if "objective" in job:
         import queue_evidence
         queue_evidence.objective(job["objective"])
@@ -276,7 +279,9 @@ def evidence(job,base,work,store,folder,manifest,outcome,midi,renderer,select,bu
         stamp=work/("dispatch-"+fingerprint([digest(request),renderer["adapter"][0]])+".json")
         require(not stamp.exists(),"previous host attempt incomplete or failed, no duplicate render")
         atomic(stamp,dict(state="dispatched",request=digest(request)))
-        queue_render.dispatch(request,response,renderer["adapter"])
+        with ScratchMeter(work) as meter:
+            queue_render.dispatch(request,response,renderer["adapter"])
+        outcome["host_peak_work_bytes"]=meter.peak
         atomic(stamp,dict(state="finished",request=digest(request),response=digest(response)))
     if not response.exists():
         return
@@ -327,6 +332,7 @@ def evidence(job,base,work,store,folder,manifest,outcome,midi,renderer,select,bu
 
 def remember(work,manifest,outcome):
     trials=[]
+    question=load(work/"intent.json")
     for row in manifest["results"]:
         scores=row.get("scores",{})
         trial=dict(index=row["index"],status=row["status"],reason=row.get("reason"),
@@ -334,14 +340,34 @@ def remember(work,manifest,outcome):
                    effects=sorted(signature(row)) if "evidence" in row else [],
                    overlap=row.get("semitones",{}),worst=row.get("worst_bar"),
                    known_terms=row.get("coverage_changes"),windows=row.get("windows",[]))
+        trial["edit_digest"]=fingerprint(row["edit"])
+        trial["events"]=[e.get("id") for block in row.get("evidence",[]) for e in block["events"]]
+        trial["gains"]=row.get("delta")
+        trial["next"]=("do not repeat exact comparison" if row["status"]!="eligible" else
+                       "retain diagnostic only" if scores.get("chart",0)<=LIMIT else
+                       "requires matched evidence")
         trials.append(trial)
     history=dict(checkpoint=work.name,reference=manifest["baseline"],trials=trials,
+                 question=question.get("question"),anchors=question.get("anchors",[]),
+                 family={k:question[k] for k in ("kit","mix","lead","dialect","weights")},
+                 context="primary.json",inputs="intent.json",fixed_timing=outcome["fixed_timing"],
                  proof=outcome["manifest_sha256"],reason=outcome["reason"],
                  decision=outcome["decision"],sound=outcome.get("sound"))
     path=work/("memory-"+fingerprint(history)+".json")
     if not path.exists():
         atomic(path,history)
     outcome["memory"]=path.name
+    # Only transfer the question to related experiments, never their edits or decisions.
+    root=work.parent
+    index=safe(root/"questions")
+    index.mkdir(exist_ok=True)
+    bucket=index/(fingerprint(history["family"])+".json")
+    records=load(bucket) if bucket.exists() else {}
+    prior=[item for k,item in records.items() if k!=work.name and item["question"]]
+    if prior:
+        outcome["related_questions"]=prior[-3:]
+    records[work.name]=dict(question=history["question"],evidence=str(path.relative_to(root)))
+    atomic(bucket,records)
 
 
 def tool_hashes():
@@ -351,6 +377,40 @@ def tool_hashes():
         result["ffmpeg"]=digest(safe(exe))
     result["python"]=digest(safe(sys.executable))
     return result
+
+
+class ScratchMeter:
+    """Sample only fresh, disposable job directories. Report an observed high water mark."""
+    def __init__(self,path):
+        import threading
+        self.path=path
+        self.peak=0
+        self.done=threading.Event()
+        self.thread=threading.Thread(target=self.sample,daemon=True)
+
+    def size(self,root):
+        total=0
+        try:
+            for p in root.iterdir():
+                if "holdout" in p.name.lower() or p.is_symlink() or p.is_junction():
+                    continue
+                total+=self.size(p) if p.is_dir() else p.stat().st_size
+        except OSError:
+            pass
+        return total
+
+    def sample(self):
+        while not self.done.wait(.1):
+            self.peak=max(self.peak,self.size(self.path))
+
+    def __enter__(self):
+        self.thread.start()
+        return self
+
+    def __exit__(self,*_):
+        self.done.set()
+        self.thread.join()
+        self.peak=max(self.peak,self.size(self.path))
 
 
 def prepare(job,base,root,build,state):
@@ -398,8 +458,11 @@ def prepare(job,base,root,build,state):
         for field in ("weights","lead","dialect","section","lane","lead_section"):
             command.extend(["--"+field.replace("_","-"),str(job[field])])
         require(not paused(),"QUIET")
-        child=subprocess.run(command,stdin=subprocess.DEVNULL,capture_output=True,cwd=scratch,
-                             timeout=job.get("seconds",90)+15)
+        with tempfile.TemporaryDirectory(dir=scratch,prefix="review-work-") as temp:
+            with ScratchMeter(scratch) as meter:
+                child=subprocess.run(command,stdin=subprocess.DEVNULL,capture_output=True,cwd=scratch,
+                                     env=dict(os.environ,TMP=temp,TEMP=temp,TMPDIR=temp),
+                                     timeout=job.get("seconds",90)+15)
         if child.returncode:
             raise ValueError(child.stderr.decode("utf8","replace")[-400:].strip() or "comparison failed")
         proof=json.loads(child.stdout)["manifest_sha256"]
@@ -413,9 +476,10 @@ def prepare(job,base,root,build,state):
         for row in manifest["results"]:
             if row.get("comparable"):
                 require(context["known_metrics"]==row["known_metrics"],"baseline known terms differ")
-        atomic(record,dict(key=key,attempt=attempt,manifest_sha256=proof,context=context))
+        atomic(record,dict(key=key,attempt=attempt,manifest_sha256=proof,context=context,peak=meter.peak))
     else:
         context=checkpoint["context"]
+    outcome["peak_scratch_bytes"]=0 if reused else meter.peak
     outcome["fixed_timing"]=context.get("fixed_timing")
     if "start" in plan.get("all_lanes",[]) and outcome["fixed_timing"]:
         outcome["blocked_if_population_and_terms_held"]=outcome["fixed_timing"].get("at_max_span",1)<=LIMIT
@@ -607,7 +671,10 @@ def run(queue,root,renderer=None,select=False,workers=2):
         titles=report["titles"]
         wins=sum(bool(t.get("switched")) for t in titles)
         elapsed=time.monotonic()-started
-        report.update(render_budget_left=renderer["left"] if renderer else 0,promoted=wins,elapsed=elapsed,
+        samples=sorted((r.get("peak_scratch_bytes",0) for r in titles),reverse=True)
+        report.update(peak_scratch_estimate_bytes=max(sum(samples[:report["workers"]]),
+                      max((r.get("host_peak_work_bytes",0) for r in titles),default=0)),
+                      render_budget_left=renderer["left"] if renderer else 0,promoted=wins,elapsed=elapsed,
                       largest_comparison_bytes=max((r.get("storage_bytes",0) for r in titles),default=0),
                       wins_per_hour=3600*wins/max(elapsed,.001),
                       reasons=dict(Counter(t["reason"] for t in titles)),

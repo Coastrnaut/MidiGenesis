@@ -99,6 +99,73 @@ class TestQueue(unittest.TestCase):
         with self.assertRaises(ValueError):
             evidence.objective(self.o)
 
+    @unittest.skipUnless(shutil.which("ffmpeg"),"needs local FFmpeg")
+    def test_private_path_from_prepared_checkpoint(self):
+        # Synthetic nonmusic only. Mock the native score reader, never the decision.
+        def pin(name,content):
+            path=self.root/name
+            path.write_bytes(content)
+            return dict(path=str(path),sha256=queue.digest(path))
+        ref=pin("parent.mid",b"reference bytes")
+        src=pin("parent.mgchart",b"source bytes")
+        choices=[dict(bundle=[dict(index=1)])]
+        edits=pin("edits.json",b'[{"bundle":[{"index":1}]}]')
+        job=dict(id="mock",objective=self.o,plan={},kit="kit",mix="mix",weights="mock",dialect="mock",
+                 lead="X",lane="X",section=1,lead_section=1,source=src,midi=ref,edits=edits)
+        key=queue.fingerprint(dict(job=job,build={},threshold=.90))
+        root=self.root/"private"
+        root.mkdir()
+        work=root/key
+        work.mkdir()
+        queue.atomic(work/"intent.json",job)
+        folder=work/("f"*32)/"comparison"
+        pair=folder/"recommended"
+        pair.mkdir(parents=True)
+        (pair/"take.mid").write_bytes(b"test output")
+        (pair/"take.mgchart").write_bytes(b"test source")
+        sha=queue.digest(pair/"take.mid")
+        source_sha=queue.digest(pair/"take.mgchart")
+        result=dict(status="eligible",comparable=True,index=1,edit=choices[0],source_sha256=source_sha,
+                    scores=dict(midi_sha256=sha,hard_gate=True,chart=.91,midi=.85),
+                    known_metrics={},coverage_changes=dict(chart=dict(lost=[],gained=[])),
+                    evidence=[dict(lane="X",section=1,events=[dict(index=1,changed_fields=[],
+                     motion=dict(start_ms=0,release_ms=0))],patch_evidence=[
+                         dict(index=1,attack_seconds=.2,status="within measured band",response_changed=False)])])
+        manifest=dict(baseline=dict(chart=.89,midi=.84,midi_sha256=ref["sha256"],hard_gate=True),
+                      primary_complete=True,pending=0,timed_out=False,source_sha256=src["sha256"],
+                      lead="X",lead_section=1,lead_track="X",weights="mock",dialect="mock",ranking=[1],
+                      require_above=.9,dependencies=dict(build={}),results=[result],outcomes={},comparisons=[],
+                      handoff=[dict(index=1,minimum_reader=None,midi="recommended/take.mid",
+                                    chart="recommended/take.mgchart",source_sha256=source_sha,midi_sha256=sha)])
+        queue.atomic(folder/"manifest.json",manifest)
+        proof=queue.digest(folder/"manifest.json")
+        queue.atomic(work/"primary.json",dict(key=key,attempt="f"*32,manifest_sha256=proof,context={}))
+        for name in ("edits.json","plan.json"):
+            queue.atomic(folder.parent/name,{})
+        title=store.location(root,"mock")
+
+        def run():
+            row=queue.prepare(job,self.root,root,{},store.recover(title))
+            return queue.finish(job,self.root,root,{},None,True,row)
+
+        with patch.object(queue,"tool_hashes",return_value={}),patch.object(
+                queue,"native_proof",return_value=dict(known_metrics={},track="X")):
+            self.assertEqual(run()["decision"],"retain")
+            self.assertIsNone(store.recover(title))
+            req=work/"render-request.json"
+            receipt=dict(schema="mg.evidence/1",request_sha256=queue.digest(req),
+                         setup_sha256=self.o["setup_sha256"],
+                         takes={h:[self.noise(h,f"pass{k}-{i}",k==1) for i in range(2)]
+                                for k,h in enumerate([ref["sha256"],sha])})
+            queue.atomic(work/"render-response.json",receipt)
+            self.assertTrue(run()["switched"])
+            saved=store.recover(title)
+            self.assertEqual(saved["hashes"]["take.mid"],sha)
+            self.assertFalse(run()["switched"])
+            self.assertEqual(store.recover(title),saved)
+            self.assertEqual(queue.digest(Path(ref["path"])),ref["sha256"])
+            self.assertEqual(queue.digest(Path(src["path"])),src["sha256"])
+
     def test_recovery(self):
         files={name:self.root/name for name in ("take.mgchart","take.mid")}
         for p in files.values():
@@ -162,6 +229,22 @@ class TestQueue(unittest.TestCase):
         r["scores"]["chart"]=.91
         r["coverage_changes"]["chart"]["lost"]=["melody.leap_recovery"]
         self.assertFalse(queue.eligible(r,baseline))
+
+    @unittest.skipUnless(shutil.which("ffmpeg"),"needs local FFmpeg")
+    def test_aligned_stems(self):
+        req=dict(objective=self.o,kit="kit",mix="mix")
+        self.o["metric"]="stem_margin_db"
+        side=self.noise("x","mix")
+        for role in ("target_stem","backing_stem"):
+            side[role]=dict(self.noise("x",role,role=="target_stem"),pass_id="mix")
+        evidence.validate_binding(side,req,"x",{})
+        stats=evidence.audio.masking(side,0,1,evidence.Budget(20).remaining,{})
+        self.assertEqual(stats["band_hz"],[1000,4000])
+        self.assertGreater(stats["active_frames"],0)
+        self.assertLess(stats["mean_backing_minus_target_db"],0)
+        side["target_stem"]["origin"]=.01
+        with self.assertRaisesRegex(ValueError,"unaligned"):
+            evidence.validate_binding(side,req,"x",{})
 
     def test_missing_stem_or_probe(self):
         req=dict(objective=self.o,kit="kit",mix="mix")

@@ -2,12 +2,11 @@
 import math
 from pathlib import Path
 import re
-import subprocess
 import time
 import wave
 
 import review_audio as audio
-from review_queue import atomic, digest, fingerprint, load, paused, require, safe
+from review_queue import atomic, digest, load, paused, require, safe
 
 
 def number(x):
@@ -118,7 +117,7 @@ def validate_binding(side,req,sha,files,stem=False):
     return fmt
 
 
-def check_probes(c,receipt,req,files,budget,staged=None):
+def check_probes(c,receipt,req,files,budget,staged=None,rate=None):
     if not c["probes"]:
         return
     # Require a separate, digest-bound isolated attack measurement for each uncovered event.
@@ -133,7 +132,8 @@ def check_probes(c,receipt,req,files,budget,staged=None):
         require(item["event"]==expected and type(item["trigger"]) is int and 0<=item["trigger"]<=127
                 and expected["trigger"] in (None,item["trigger"]), "wrong isolated event")
         side=item["binding"]
-        validate_binding(side,req,c["sha256"],files,True)
+        fmt=validate_binding(side,req,c["sha256"],files,True)
+        require(rate==fmt[0],"probe rate drift")
         m=audio.window(side,c["sha256"],expected["attack"],.5,budget.remaining,{})
         require(m["peak_dbfs"]>-60 and m["true_peak_dbtp"]<0 and not m["rail_samples"],
                 "isolated response too weak or clipped")
@@ -219,7 +219,7 @@ def evaluate(request_file,response_file,work,host_check=None):
             require(c["changes"] and all(any(w["role"]=="changed" and
                     w["start"]<=at<w["start"]+w["seconds"] for w in o["windows"])
                     for at in c["changes"]),"changed attacks outside declared windows")
-        check_probes(c,receipt,req,files,budget,staged)
+        check_probes(c,receipt,req,files,budget,staged,rate)
         pairs=[dict(index=1,before=a,after=b,**w) for w in o["windows"]
                for a,b in zip(takes[ref],takes[c["sha256"]])]
         report=dict(baseline=dict(midi_sha256=ref),results=[dict(scores=dict(midi_sha256=c["sha256"]))])
@@ -228,5 +228,6 @@ def evaluate(request_file,response_file,work,host_check=None):
         atomic(work/("measure-"+str(c["index"])+"-"+files[response_file]+".json"),raw)
         results[c["index"]]=judge(o,[raw[i:i+2] for i in range(0,len(raw),2)])
         results[c["index"]]["rate"]=raw[0]["before"]["rate"]
+    require(staged is None or next(staged,None) is None,"unexpected extra probe")
     winner,reason=decide(results,o["minimum_db"])
     return winner,reason,results,files

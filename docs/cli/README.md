@@ -301,7 +301,16 @@ both gains must exceed 1e-9. The two scores share measurements.
 Conditional ceilings in the report assume the listed constraints, and
 never justify reducing velocity or weakening protections.
 
-Read `report.json` for counts and per-title outcomes. Each checkpoint
+Read `report.json` for counts and per-title outcomes.
+`peak_scratch_estimate_bytes` uses sampled high water marks for each
+worker, summing the largest concurrent capacity and comparing it to
+the host workspace maximum. This includes temporary review files
+and retained outputs present during sampling. It is an estimate.
+`related_questions` references recent experiments sharing kit, mix,
+lead and profile. Follow each linked memory to its input and primary
+receipt for the original event IDs, objective and timing assumptions.
+Only a question is carried over. A related trial cannot authorize
+a change or establish a new outcome. Each checkpoint
 contains the question, original input bindings, primary receipt, comparison
 manifest, measurements if any and a content-addressed memory of both
 successes and failures. Exact exports share a shortlist slot. Distinct
