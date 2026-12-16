@@ -109,6 +109,11 @@ schema	mcp:chart.extract:in/source	data-only	mcp-args	-
 schema	mcp:chart.extract:in/source_sha256	data-only	mcp-args	-
 schema	mcp:chart.extract:in/track	data-only	mcp-args	-
 schema	mcp:chart.from_score:in/project_id	data-only	mcp-args	-
+schema	mcp:chart.morph:in/lane	data-only	mcp-args	-
+schema	mcp:chart.morph:in/morph/strategy	data-only	mcp-args	-
+schema	mcp:chart.morph:in/scope_sha256	data-only	mcp-args	-
+schema	mcp:chart.morph:in/source	data-only	mcp-args	-
+schema	mcp:chart.morph:in/source_sha256	data-only	mcp-args	-
 schema	mcp:chart.patch:in/base_revision	data-only	mcp-args	-
 schema	mcp:chart.patch:in/block/name	data-only	mcp-args	-
 schema	mcp:chart.patch:in/new_block	data-only	mcp-args	-
@@ -505,6 +510,11 @@ tool-result	mcp:chart.from_score:out/source_sha256	data-only	mcp-results	-
 tool-result	mcp:chart.from_score:out/text	data-only	mcp-results	-
 tool-result	mcp:chart.from_score:out/timing	data-only	mcp-results	-
 tool-result	mcp:chart.from_score:out/writer	data-only	mcp-results	-
+tool-result	mcp:chart.morph:out/base_sha256	data-only	mcp-results	-
+tool-result	mcp:chart.morph:out/lane	data-only	mcp-results	-
+tool-result	mcp:chart.morph:out/source	data-only	mcp-results	-
+tool-result	mcp:chart.morph:out/source_sha256	data-only	mcp-results	-
+tool-result	mcp:chart.morph:out/track	data-only	mcp-results	-
 tool-result	mcp:chart.patch:out/candidate	data-only	mcp-results	-
 tool-result	mcp:chart.patch:out/refusals/*/code	data-only	mcp-results	-
 tool-result	mcp:chart.patch:out/refusals/*/message	data-only	mcp-results	-

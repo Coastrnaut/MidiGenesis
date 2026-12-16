@@ -437,8 +437,19 @@ void Builder::doSection(std::size_t si, std::set<std::string>& used) {
     // The section owns its placements, including attacks nudged across a bar line.
     int literalCount = 0;
     for (const auto& [code, take] : sec.takes) {
-        auto& notes = song_.lanes[static_cast<std::size_t>(lane(code))].notes;
-        notes.resize(beforeTake.at(code));
+        auto& targetLane=song_.lanes[static_cast<std::size_t>(lane(code))];
+        if (!take.wireOrder.empty()) {
+            if (!targetLane.wireOrder.empty()) py::raise("ValueError","Duplicate TAKE wire order for lane");
+            targetLane.wireOrder=take.wireOrder;
+        }
+        auto& notes = targetLane.notes;
+        const auto first = notes.begin() + static_cast<std::ptrdiff_t>(beforeTake.at(code));
+        // A humanized attack may belong to this placement even when it sounds in the previous section.
+        if (take.preserveEdges) {
+            notes.erase(std::remove_if(first, notes.end(), [&](const BuiltNote& n) {
+                return n.start >= starts.front() && n.start + n.length <= song_.now;
+            }), notes.end());
+        } else notes.resize(beforeTake.at(code));
         const auto placement = "s" + std::to_string(si + 1) + ".take." + code;
         int index = 0;
         for (const auto& n : take.notes) {

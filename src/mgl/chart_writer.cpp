@@ -1,12 +1,18 @@
-// MG-3605. A pure note-event serializer. It does not invoke a strategy or open a workspace.
+// Resolve existing-event edits against immutable chart text, then validate the replacement TAKE.
+#include "midigenesis/generators/performance_edit.h"
+#include "../generators/performance_curves.h"
 #include "midigenesis/mgl/chart_writer.h"
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <iterator>
 #include <map>
 #include <set>
+#include "midigenesis/generators/pipeline.h"
+#include "midigenesis/generators/expression_generation.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/core/lanes.h"
 #include "midigenesis/mgl/chart_check.h"
 #include "midigenesis/mgl/chart_text.h"
 #include "midigenesis/midi/smf.h"
@@ -59,9 +65,75 @@ std::string crossingMessage(const LaneInfo& lane, const Row& row, std::size_t se
     return msg + ". A single-section take would split a sounding note. No change made.";
 }
 
+// Only move pitches of existing, explicitly scoped events. Never pass a whole project to the pipeline.
+Result<Rows> pitchEdit(const Json& request, const Composition& score, std::size_t target,
+                       int begin, int finish, const Rows& rows) {
+    using Output = Result<Rows>;
+    const int count = static_cast<int>(request.contains("transpose")) + static_cast<int>(request.contains("transpose_degrees")) +
+                      static_cast<int>(request.contains("pitch_range"));
+    if (count != 1 || !request.contains("scope_sha256") || score.tracks[target].channel == 9)
+        return Output::fail("chart.write.pitch", "Choose one pitch operation on an extracted pitched lane");
+    Rows original;
+    for (auto r : events(score.tracks[target])) {
+        if (r[0] < begin || r[0] + r[1] > finish) continue;
+        r[0] -= begin;
+        original.push_back(r);
+    }
+    if (rows != original) return Output::fail("chart.write.pitch_base", "Use the original extracted notes in order");
+    gen::PipelineTransform op;
+    if (request.contains("transpose")) {
+        if (!bounded(request["transpose"], -48, 48)) return Output::fail("chart.write.pitch", "Expected -48..48 semitones");
+        op.name = "transpose";
+        op.args["semitones"] = static_cast<double>(request["transpose"].asInt());
+    } else if (request.contains("transpose_degrees")) {
+        if (!score.keyDeclared || !bounded(request["transpose_degrees"], -21, 21))
+            return Output::fail("chart.write.pitch", "Scale shifts require a declared key and -21..21 steps");
+        op.name = "transpose_degrees";
+        op.args["steps"] = static_cast<double>(request["transpose_degrees"].asInt());
+    } else {
+        const auto& range = request["pitch_range"];
+        if (!range.isArray() || range.size() != 2 || !bounded(range.asArray()[0], 0, 127) ||
+            !bounded(range.asArray()[1], 0, 127) || range.asArray()[1].asInt() - range.asArray()[0].asInt() < 11)
+            return Output::fail("chart.write.pitch", "Pitch range needs at least twelve consecutive MIDI pitches");
+        op.name = "clamp_range";
+        op.args["low"] = static_cast<double>(range.asArray()[0].asInt());
+        op.args["high"] = static_cast<double>(range.asArray()[1].asInt());
+    }
+    std::set<std::size_t> selection;
+    if (request.contains("note_indices")) {
+        const auto& indices = request["note_indices"];
+        if (!indices.isArray() || !indices.size() || indices.size() > rows.size())
+            return Output::fail("chart.write.selection", "Select one or more editable notes");
+        for (const auto& idx : indices.asArray())
+            if (!bounded(idx, 1, static_cast<int>(rows.size())) ||
+                !selection.insert(static_cast<std::size_t>(idx.asInt() - 1)).second)
+                return Output::fail("chart.write.selection", "Use unique 1-based editable note indices");
+    }
+    Rows result;
+    std::vector<Note> selected;
+    for (std::size_t i = 0; i < rows.size(); ++i) {
+        const auto& r = rows[i];
+        if (!selection.empty() && !selection.count(i)) result.push_back(r);
+        else selected.push_back({0, begin + r[0], r[1], r[2], r[3]});
+    }
+    gen::Context ctx;
+    ctx.timeMap = score.timeMap;
+    ctx.key = score.key;
+    RandomStream rng(0);
+    const int first = ctx.timeMap.tickToBar(begin).bar;
+    auto moved = gen::applyPipelineTransform(selected, gen::LayerType::Pitched, op, ctx, first,
+                                             ctx.timeMap.tickToBar(finish - 1).bar - first + 1, rng);
+    if (!moved) return moved.error();
+    if (moved->size() != selected.size()) return Output::fail("chart.write.count", "Pitch edit changed note count");
+    for (const auto& n : moved.value())
+        result.push_back({static_cast<int>(n.start) - begin, static_cast<int>(n.duration), n.pitch, n.velocity});
+    return result;
+}
+
 std::string scopeHash(const Json& r) {
     return sha256Hex(r["source_sha256"].asString() + ":" + r["dialect"].asString() + ":" +
-                     r["lane"].asString() + ":" + r["section"].dump());
+                     r["lane"].asString() + ":" + r["section"].dump() +
+                     (r.contains("boundary_policy") ? ":preserve:" + r["locked_notes"].dump() : ""));
 }
 
 Json noteJson(const Row& row, int begin) {
@@ -107,10 +179,25 @@ Json contextOf(const Composition& score, const Section& sec, std::size_t target,
     return context;
 }
 
+std::string describeEvent(const midi::RawEvent& e) {
+    std::string text = "tick " + std::to_string(e.tick);
+    if (e.isMeta()) return text + " meta " + std::to_string(e.metaType);
+    if (e.isSysEx()) return text + " SysEx";
+    text += " channel " + std::to_string(e.channel() + 1);
+    if (e.kind() == 0x90 && e.data.size() == 2 && e.data[1]) text += " note-on";
+    else if (e.kind() == 0x80 || e.kind() == 0x90) text += " note-off";
+    else if (e.kind() == 0xB0) text += " CC";
+    else if (e.kind() == 0xE0) text += " pitch-bend";
+    else text += " status " + std::to_string(e.status);
+    for (const auto byte : e.data) text += " " + std::to_string(byte);
+    return text;
+}
+
 // Compare everything except note messages belonging to the selected take. A release at
 // the end belongs to this section, while an attack there belongs to the next one.
-bool routingMatches(const midi::SmfFile& a, const midi::SmfFile& b, std::size_t lane, int begin, int end) {
-    if (a.format != b.format || a.division != b.division || a.tracks.size() != b.tracks.size()) return false;
+std::string routingMismatch(const midi::SmfFile& a, const midi::SmfFile& b, const BuiltSong& song,
+                            std::size_t lane, int begin, int end) {
+    if (a.format != b.format || a.division != b.division || a.tracks.size() != b.tracks.size()) return "MIDI format, division or track count changed";
     for (std::size_t i = 0; i < a.tracks.size(); ++i) {
         const auto scoped = [&](const midi::RawEvent& e) {
             if (i != lane + 1 || (e.kind() != 0x90 && e.kind() != 0x80) || e.data.size() != 2) return false;
@@ -124,15 +211,39 @@ bool routingMatches(const midi::SmfFile& a, const midi::SmfFile& b, std::size_t 
             while (p < x.size() && scoped(x[p])) ++p;
             while (q < y.size() && scoped(y[q])) ++q;
             if (p == x.size() && q == y.size()) break;
-            if (p == x.size() || q == y.size()) return false;
-            const auto& left = x[p++];
-            const auto& right = y[q++];
-            if (left.tick != right.tick || left.status != right.status || left.metaType != right.metaType ||
-                left.data != right.data) return false;
+            if (p < x.size() && q < y.size() && x[p].tick == y[q].tick && x[p].status == y[q].status &&
+                x[p].metaType == y[q].metaType && x[p].data == y[q].data) {
+                ++p;
+                ++q;
+                continue;
+            }
+            const std::string name = i == 0 ? "conductor" : song.lanes.at(i - 1).info.code;
+            bool reordered = false;
+            if (p < x.size() && q < y.size() && x[p].tick == y[q].tick) {
+                // Diagnostics only. Even an order-only difference remains a refusal.
+                const auto tick = x[p].tick;
+                const auto atTick = [tick](const auto& event) { return event.tick == tick; };
+                const auto xi = x.begin() + static_cast<std::ptrdiff_t>(p);
+                const auto yi = y.begin() + static_cast<std::ptrdiff_t>(q);
+                const auto xe = std::find_if_not(xi, x.end(), atTick);
+                const auto ye = std::find_if_not(yi, y.end(), atTick);
+                if (xe - xi <= 256 && ye - yi <= 256)
+                    reordered = std::is_permutation(xi, xe, yi, ye, [](const auto& l, const auto& r) {
+                        return l.status == r.status && l.metaType == r.metaType && l.data == r.data;
+                    });
+            }
+            return "Protected MIDI mismatch on " + name + " (track " + std::to_string(i) + ", conductor 0), before: " +
+                   (p == x.size() ? "end" : describeEvent(x[p])) + ", after: " +
+                   (q == y.size() ? "end" : describeEvent(y[q])) +
+                   (reordered ? " (same-tick event order changed)" : "");
         }
     }
-    return true;
+    return {};
 }
+
+using gen::PolicyResult;
+using gen::applyPolicy;
+using gen::policyEditors;
 }  // namespace
 
 Result<Json> extractChart(const Json& input) {
@@ -146,14 +257,6 @@ Result<Json> extractChart(const Json& input) {
     const auto& info = dialectInfo(*dialect);
     if (input.contains("lane") == input.contains("track"))
         return R::fail("chart.extract.lane", "Choose one lane code or one exact track name");
-    std::size_t target = info.lanes.size();
-    for (std::size_t i = 0; i < info.lanes.size(); ++i) {
-        if (input.contains("lane") ? info.lanes[i].code != input["lane"].asString()
-                                   : info.lanes[i].trackName != input["track"].asString()) continue;
-        if (target != info.lanes.size()) return R::fail("chart.extract.ambiguous", "Ambiguous lane");
-        target = i;
-    }
-    if (target == info.lanes.size()) return R::fail("chart.extract.lane", "No such lane in the dialect");
     const auto built = compileChart(source, *dialect);
     if (!built) return built.error();
     const auto& doc = built->doc;
@@ -161,28 +264,250 @@ Result<Json> extractChart(const Json& input) {
     if (si >= doc.sections.size() || !doc.finished || !checkChart(source, *dialect).accepted)
         return R::fail("chart.extract.base", "Check the section, source dialect and END OF SONG");
     const auto score = toComposition(built->song, doc);
+    std::size_t target = 0;
+    if (input.contains("track")) {
+        const auto resolved = findLane(score, input["track"].asString());
+        if (!resolved) return resolved.error();
+        target = resolved.value();
+    } else {
+        const int index = info.laneIndex(input["lane"].asString());
+        if (index < 0) return R::fail("chart.extract.lane", "No such lane in the dialect");
+        target = static_cast<std::size_t>(index);
+    }
     const auto& sec = doc.sections[si];
     int begin = 0;
     for (std::size_t i = 0; i < si; ++i) begin += span(doc.sections[i]);
     const int end = begin + span(sec);
-    JsonArray notes;
+    const bool preserve = input.contains("boundary_policy");
+    if (preserve && input["boundary_policy"].asString() != "preserve")
+        return R::fail("chart.extract.policy", "Omit boundary_policy or use preserve");
+    JsonArray notes, sounding, locked;
     for (const auto& row : events(score.tracks.at(target))) {
-        if (crosses(row, begin, end))
-            return R::fail("chart.extract.straddle", crossingMessage(info.lanes[target], row, si, doc.sections.size(), begin, end));
-        if (row[0] < begin || row[0] >= end) continue;
-        notes.push_back(noteJson(row, begin));
+        if (crosses(row, begin, end)) {
+            if (!preserve)
+                return R::fail("chart.extract.straddle", crossingMessage(info.lanes[target], row, si, doc.sections.size(), begin, end));
+            locked.push_back(noteJson(row, 0)); // absolute ticks, including the part outside this section
+            sounding.push_back(noteJson(row, begin));
+        } else if (row[0] >= begin && row[0] < end) {
+            notes.push_back(noteJson(row, begin));
+            sounding.push_back(notes.back());
+        }
     }
+    if (locked.size() > 4096) return R::fail("chart.extract.limit", "Too many locked events");
     if (notes.empty() || notes.size() > 4096) return R::fail("chart.extract.notes", "Expected 1 to 4096 section notes");
     const auto& lane = info.lanes[target];
-    auto context = contextOf(score, sec, target, begin, end, notes);
+    auto context = contextOf(score, sec, target, begin, end, sounding);
     Json req = JsonObject{{"source_sha256",digest},{"section",input["section"]},{"dialect",input["dialect"]},
                           {"lane",lane.code},{"notes",std::move(notes)}};
+    if (preserve) {
+        req["boundary_policy"] = "preserve";
+        req["locked_notes"] = std::move(locked);
+    }
     req["scope_sha256"] = scopeHash(req);
     return Json(JsonObject{{"request",std::move(req)},{"context",std::move(context)},{"section_name",sec.name},{"track",lane.trackName},
+                           {"track_id",static_cast<std::int64_t>(score.tracks[target].id)},
                            {"ppq",480},{"begin_tick",begin},{"end_tick",end},{"has_take",sec.takes.count(lane.code) != 0}});
 }
 
-Result<Json> writeChart(const Json& request) {
+Result<Json> morphChart(const Json& request) {
+    if (request.contains("catalog")) {
+        if (!request["catalog"].asBool() || request.size() != 1)
+            return R::fail("chart.morph.catalog", "Use catalog=true alone");
+        const auto& registry = gen::GeneratorRegistry::builtin();
+        JsonArray rows;
+        for (const auto& s : registry.list(true)) {
+            JsonArray roles;
+            for (const auto role : s.roles) roles.emplace_back(roleName(role));
+            const auto* editor = gen::editorFor(s.id);
+            rows.emplace_back(JsonObject{{"id",s.id},{"name",s.name},{"description",s.description},
+                                         {"category",s.category},{"roles",std::move(roles)},
+                                         {"enabled",registry.enabled(s.id)},{"accepts_shape_notes",editor != nullptr},
+                                         {"edit_fields",editor ? editor->fields : ""},{"edit_effect",editor ? editor->effect : ""},
+                                         {"edit_constraint",editor ? editor->constraint : ""}});
+        }
+        return Json(JsonObject{{"catalog",std::move(rows)},{"policy_editors",policyEditors()}});
+    }
+    const auto& morph = request["morph"];
+    if (morph.isObject() && morph["policy"].contains("join_touching") &&
+        (morph.contains("strategy") || morph.contains("changes")))
+        return R::fail("chart.morph.policy","Use join_touching as a standalone policy");
+    const bool native = morph.isObject() && morph.contains("input_policy");
+    if (native && (!morph.contains("strategy") || morph.contains("changes") || morph.contains("policy")))
+        return R::fail("chart.morph.input_policy",
+                       "--input-policy (input_policy) requires a strategy without manual changes or an output policy. "
+                       "Use --policy (policy) for standalone rules or manual changes.");
+    if (!morph.isObject() || (!morph.contains("strategy") && !morph.contains("changes") && !morph.contains("policy")))
+        return R::fail("chart.morph.request", "Specify an existing-part strategy or explicit note changes");
+    for (const auto& entry : morph.asObject())
+        if (entry.first != "strategy" && entry.first != "seed" && entry.first != "indices" && entry.first != "changes" &&
+            entry.first != "input_policy" && entry.first != "strength" && entry.first != "policy" && entry.first != "grid_tolerance_ticks")
+            return R::fail("chart.morph.request", "Unknown morph field");
+    Json query = JsonObject{{"source",request["source"]},{"dialect",request["dialect"]},{"lane",request["lane"]},
+                            {"section",request["section"]},{"source_sha256",request["source_sha256"]}};
+    if (request.contains("boundary_policy")) query["boundary_policy"] = request["boundary_policy"];
+    auto extracted = extractChart(query);
+    if (!extracted) return extracted.error();
+    double strength=1.0;
+    if (morph.contains("strength")) {
+        strength=morph["strength"].asDouble();
+        if (!native || !morph["strength"].isNumber() || !(strength>0 && strength<=1))
+            return R::fail("chart.morph.strength","Strength in (0,1] requires an input policy");
+    }
+    gen::InputEdits prepared;
+    auto proposal = request;
+    proposal.mutObject().erase("source");
+    proposal.mutObject().erase("morph");
+    if (proposal.dump() != extracted.value()["request"].dump())
+        return R::fail("chart.morph.base", "Use an intact extraction including both hashes and any locked notes");
+    proposal["source"] = request["source"];
+    auto& notes = proposal["notes"].mutArray();
+    const int size = static_cast<int>(notes.size());
+    std::set<int> selected;
+    if (morph.contains("indices")) {
+        if (!morph["indices"].isArray() || !morph["indices"].size())
+            return R::fail("chart.morph.indices", "Expected one or more note positions");
+        for (const auto& i : morph["indices"].asArray())
+            if (!bounded(i, 1, size) || !selected.insert(static_cast<int>(i.asInt())).second)
+                return R::fail("chart.morph.indices", "Use unique 1-based editable note positions");
+    }
+    if (morph.contains("strategy")) {
+        const auto id = morph["strategy"].asString();
+        if (!gen::performanceEditor(id) || !gen::GeneratorRegistry::builtin().enabled(id) ||
+            !bounded(morph["seed"], 0, 2147483647))
+            return R::fail("chart.morph.strategy", "Use an enabled existing-part performance strategy and a nonnegative seed");
+        const auto built = compileChart(request["source"].asString(), *dialectFromName(request["dialect"].asString()));
+        if (!built) return built.error();
+        const auto score = toComposition(built->song, built->doc);
+        const auto begin = extracted.value()["begin_tick"].asInt();
+        gen::StrategyInput input;
+        if (morph.contains("grid_tolerance_ticks")) {
+            if (!bounded(morph["grid_tolerance_ticks"], 0, 30))
+                return R::fail("chart.morph.tolerance","Use 0..30 whole ticks");
+            input.params["grid_tolerance_ticks"] = morph["grid_tolerance_ticks"].asDouble();
+        }
+        input.ctx.timeMap = score.timeMap;
+        input.ctx.key = score.key;
+        input.startBar = score.timeMap.tickToBar(begin).bar;
+        input.bars = built->doc.sections.at(static_cast<std::size_t>(request["section"].asInt() - 1)).bars;
+        std::vector<Note> given;
+        for (const auto& n : notes)
+            given.push_back({static_cast<StableId>(given.size() + 1), begin + n["start"].asInt(), n["duration"].asInt(),
+                             static_cast<int>(n["pitch"].asInt()), static_cast<int>(n["velocity"].asInt())});
+        RandomStream rng(static_cast<std::uint64_t>(morph["seed"].asInt()));
+        const bool percussion = gen::percussionEditor(id);
+        if (percussion && extracted.value()["context"]["channel"].asInt() != 9)
+            return R::fail("chart.morph.role","This editor requires an existing percussion lane");
+        if ((id.starts_with("arp_") || id.starts_with("bass_") || id.starts_with("comp_")) && extracted.value()["context"]["channel"].asInt() == 9)
+            return R::fail("chart.morph.role","This articulation requires a pitched lane");
+        // A figure uses only the requested events. Other controls need lane context.
+        const bool subset = !selected.empty() && (gen::curveEditor(id) || id.starts_with("motif_") || id == "ax_rhythmic_mask");
+        std::vector<Note> figure;
+        if (subset)
+            for (int index : selected) figure.push_back(given.at(static_cast<std::size_t>(index - 1)));
+        if (native) {
+            prepared.rules=morph["input_policy"];
+            prepared.selection=selected;
+            prepared.declaredKey=score.keyDeclared;
+            prepared.percussion=extracted.value()["context"]["channel"].asInt()==9;
+        }
+        const auto shaped=gen::editPerformance(gen::GeneratorRegistry::builtin(),id,subset ? figure : given,input,rng,
+                                                                native ? &prepared : nullptr);
+        if (!shaped) return shaped.error();
+        // A deleted attack must not cause later notes to inherit its index.
+        std::set<int> accounted;
+        for (const auto& item:prepared.omissions) accounted.insert(static_cast<int>(item["index"].asInt()));
+        for (const auto& n:shaped.value()) {
+            if (n.id<1 || n.id>notes.size() || !accounted.insert(static_cast<int>(n.id)).second)
+                return R::fail("chart.morph.identity","Missing or duplicate source identity");
+            if (!selected.empty() && !selected.contains(static_cast<int>(n.id))) continue;
+            auto& note=notes.at(static_cast<std::size_t>(n.id-1));
+            note["pitch"]=n.pitch;
+            // Scale performance changes only. A requested shift or removal is indivisible.
+            const auto blend=[&](const char* field,Tick target)->Tick {
+                const auto v=note[field].asInt();
+                return static_cast<Tick>(std::nearbyint(v+(target-v)*strength));
+            };
+            note["start"]=blend("start",n.start-begin);
+            note["duration"]=blend("duration",n.duration);
+            note["velocity"]=blend("velocity",n.velocity);
+        }
+        if (accounted.size()!=(subset ? figure.size() : given.size()))
+            return R::fail("chart.morph.identity","Unaccounted input events");
+    } else if (morph.contains("seed") || (morph.contains("indices") && !morph.contains("policy")) || morph.contains("grid_tolerance_ticks")) {
+        return R::fail("chart.morph.strategy", "Seed and indices require a strategy");
+    }
+    if (morph.contains("changes")) {
+        const auto& changes = morph["changes"];
+        if (!changes.isArray() || !changes.size() || changes.size() > notes.size())
+            return R::fail("chart.morph.changes", "Expected one or more explicit edits");
+        std::set<int> seen;
+        for (const auto& change : changes.asArray()) {
+            if (!change.isObject() || change.size() < 2 || !bounded(change["index"], 1, size) ||
+                !seen.insert(static_cast<int>(change["index"].asInt())).second)
+                return R::fail("chart.morph.change", "Use one change per 1-based note index");
+            if (morph.contains("policy") && !selected.empty() && !selected.contains(static_cast<int>(change["index"].asInt())))
+                return R::fail("chart.morph.selection","Override outside policy selection");
+            auto& n = notes.at(static_cast<std::size_t>(change["index"].asInt() - 1));
+            for (const auto& [name, value] : change.asObject()) {
+                if (name == "index") continue;
+                if (!n.contains(name) || !value.isInt() ||
+                    (name == "pitch" && extracted.value()["context"]["channel"].asInt() == 9))
+                    return R::fail("chart.morph.field", "Use integer note fields only and keep drum pitches fixed");
+                n[name] = value;
+            }
+        }
+    }
+    PolicyResult policy;
+    for (const auto& item:prepared.omissions) {
+        const int index=static_cast<int>(item["index"].asInt());
+        policy.removed.emplace(index,item["reason"].asString());
+        notes.at(index-1)=item["matched"];
+    }
+    std::set<int> targets;
+    if (morph.contains("policy")) {
+        const bool changedOnly=morph["policy"]["scope"].asString(morph.contains("strategy") ? "changed" : "selection")=="changed";
+        if (changedOnly && !morph.contains("strategy") && !morph.contains("changes"))
+            return R::fail("chart.morph.scope","Changed scope needs an editor or changes");
+        for (int i=1;i<=size;++i) {
+            if (!selected.empty() && !selected.contains(i)) continue;
+            if (!changedOnly || request["notes"].asArray().at(i-1).dump()!=notes[i-1].dump()) targets.insert(i);
+        }
+        const int length=static_cast<int>(extracted.value()["end_tick"].asInt()-extracted.value()["begin_tick"].asInt());
+        auto applied=applyPolicy(morph["policy"],extracted.value()["context"],length,targets,notes);
+        if (!applied) return applied.error();
+        policy=std::move(applied).take();
+    }
+    // Keep the input index even if a changed attack sorts ahead of its neighbours.
+    JsonArray changed;
+    const auto& prior = request["notes"].asArray();
+    for (std::size_t i = 0; i < notes.size(); ++i) {
+        if (policy.removed.contains(static_cast<int>(i+1)) || prior[i].dump() == notes[i].dump()) continue;
+        Json row = notes[i];
+        row["index"] = static_cast<int>(i + 1);
+        changed.push_back(std::move(row));
+    }
+    Json omissions=Json::array();
+    for (const auto& [idx,reason]:policy.removed)
+        omissions.push(JsonObject{{"index",idx},{"reason",reason},{"before",prior.at(idx-1)},{"matched",notes.at(idx-1)}});
+    for (auto it=policy.removed.rbegin();it!=policy.removed.rend();++it)
+        notes.erase(notes.begin()+(it->first-1));
+    auto result=writeChart(proposal);
+    if (!result) return result.error();
+    if (morph.contains("policy")) {
+        result.value()["omissions"]=omissions;
+        result.value()["policy"]=morph["policy"];
+        result.value()["policy_target_count"]=policy.targetCount;
+    }
+    if (native) {
+        result.value()["input_policy"]=prepared.rules;
+        result.value()["policy_target_count"]=prepared.targetCount;
+        result.value()["omissions"]=omissions;
+    }
+    result.value()["event_changes"] = std::move(changed);
+    return result;
+}
+
+static Result<Json> writeChartImpl(const Json& request,const std::vector<int>& retryOrder) {
     const auto dialect = dialectFromName(request["dialect"].asString());
     if (!dialect) return R::fail("chart.write.dialect", "Specify funk or industrial");
     const auto lane = request["lane"].asString();
@@ -193,7 +518,13 @@ Result<Json> writeChart(const Json& request) {
     const auto& notes = request["notes"];
     if (!notes.isArray() || notes.size() == 0 || notes.size() > 4096)
         return R::fail("chart.write.notes", "Supply 1 to 4096 note records");
-    static const std::set<std::string> fields{"dialect","lane","notes","source","source_sha256","scope_sha256","section","bars","tempo"};
+    static const std::set<std::string> fields{"dialect","lane","notes","source","source_sha256","scope_sha256","section","bars","tempo",
+                                               "boundary_policy","locked_notes","transpose","transpose_degrees","pitch_range","note_indices"};
+    const bool preserve = request.contains("boundary_policy");
+    if (preserve != request.contains("locked_notes") ||
+        (preserve && (!revision || request["boundary_policy"].asString() != "preserve" ||
+                      !request["locked_notes"].isArray() || !request.contains("scope_sha256"))))
+        return R::fail("chart.write.policy", "Use an intact preserve extraction with locked_notes and scope_sha256");
     if (request.contains("scope_sha256") && (!revision || request["scope_sha256"].asString() != scopeHash(request)))
         return R::fail("chart.write.scope", "Extract the requested source, dialect, section and lane again");
     for (const auto& [name, value] : request.asObject()) {
@@ -241,10 +572,44 @@ Result<Json> writeChart(const Json& request) {
         wanted.push_back({static_cast<int>(n["start"].asInt()), static_cast<int>(n["duration"].asInt()),
                           static_cast<int>(n["pitch"].asInt()), static_cast<int>(n["velocity"].asInt())});
     }
+    const int finish = begin + length;
+    const auto before = toComposition(original->song, doc);
+    if (request.contains("transpose") || request.contains("transpose_degrees") ||
+        request.contains("pitch_range") || request.contains("note_indices")) {
+        auto moved = pitchEdit(request, before, target, begin, finish, wanted);
+        if (!moved) return moved.error();
+        wanted = std::move(moved).take();
+    }
     std::stable_sort(wanted.begin(), wanted.end());
-    std::string line = "TAKE " + lane;
-    for (const auto& row : wanted)
+    JsonArray locked;
+    for (const auto& row : events(before.tracks.at(target))) {
+        if (!crosses(row, begin, finish)) continue;
+        if (!preserve)
+            return R::fail("chart.write.straddle", crossingMessage(original->song.lanes[target].info, row, section, doc.sections.size(), begin, finish));
+        locked.push_back(noteJson(row, 0));
+    }
+    if (preserve && Json(locked).dump() != request["locked_notes"].dump())
+        return R::fail("chart.write.locked", "Locked events differ from the source");
+    std::string line = "TAKE " + lane + (preserve ? " preserve" : "");
+    const auto priorTake=sec.takes.find(lane);
+    const auto& order=priorTake!=sec.takes.end() && !priorTake->second.wireOrder.empty()
+        ? priorTake->second.wireOrder : retryOrder;
+    if (!order.empty()) {
+        if (!preserve) return R::fail("chart.write.order","Keep preserve mode on an ordered TAKE");
+        line+=" order "+std::to_string(order.size());
+        for (int key:order) line+=" "+std::to_string(key);
+    }
+    std::array<int, 128> release{};
+    for (const auto& row : wanted) {
+        auto& previous = release.at(static_cast<std::size_t>(row[2]));
+        if (row[0] < previous)
+            return R::fail("chart.write.overlap", lane + " pitch " + std::to_string(row[2]) +
+                           " at absolute tick " + std::to_string(begin + row[0]) +
+                           " precedes its previous release at " + std::to_string(begin + previous) +
+                           " by " + std::to_string(previous - row[0]) + " ticks");
+        previous = row[0] + row[1];
         for (int v : row) line += " " + std::to_string(v);
+    }
 
     // Edit only one line, retaining the actual line endings and comments elsewhere.
     auto old = sec.takes.find(lane);
@@ -274,7 +639,6 @@ Result<Json> writeChart(const Json& request) {
     if (!check.accepted) return R::fail("chart.write.check", firstErrorText(check));
     const auto& a = original.value().song;
     const auto& b = built.value().song;
-    const auto before = toComposition(a, doc);
     const auto after = toComposition(b, built.value().doc);
     if (before.tracks.size() != after.tracks.size() || target >= after.tracks.size() || a.now != b.now)
         return R::fail("chart.write.layout", "Timeline or lane count changed");
@@ -285,13 +649,10 @@ Result<Json> writeChart(const Json& request) {
             return R::fail("chart.write.routing", "Lane names or controls changed");
         auto expected = events(before.tracks[i]);
         if (i == target) {
-            for (const auto& row : expected)
-                if (crosses(row, begin, begin + length))
-                    return R::fail("chart.write.straddle", crossingMessage(a.lanes[i].info, row, section,
-                                                                         doc.sections.size(), begin, begin + length));
+            const auto editable = [&](const Row& r) { return r[0] >= begin && r[0] + r[1] <= finish; };
             Rows prior;
             for (auto row : expected) {
-                if (row[0] < begin || row[0] >= begin + length) continue;
+                if (!editable(row)) continue;
                 row[0] -= begin;
                 prior.push_back(row);
             }
@@ -302,7 +663,7 @@ Result<Json> writeChart(const Json& request) {
             };
             difference(prior, wanted, removed);
             difference(wanted, prior, added);
-            replaced = std::erase_if(expected, [&](const Row& r) { return r[0] >= begin && r[0] < begin + length; });
+            replaced = std::erase_if(expected, editable);
             for (auto row : wanted) {
                 row[0] += begin;
                 expected.push_back(row);
@@ -316,9 +677,24 @@ Result<Json> writeChart(const Json& request) {
     if (!rendered || rendered->tracks.size() != b.lanes.size() + 1 || rendered->division != 480)
         return R::fail("chart.write.midi", "MIDI readback lost the conductor or a lane");
     if (revision && !original->smf.empty()) {
+        if (preserve && removed.empty() && added.empty() && original->smf != built->smf)
+            return R::fail("chart.write.identity", "Unchanged notes must reproduce identical MIDI");
         const auto prior = midi::readSmf(original->smf);
-        if (!prior || !routingMatches(prior.value(), rendered.value(), target, begin, begin + length))
-            return R::fail("chart.write.midi", "The conductor, routing, controls or out-of-scope events changed");
+        if (!prior) return R::fail("chart.write.midi", "Cannot read original MIDI");
+        const auto mismatch = routingMismatch(prior.value(), rendered.value(), a, target, begin, begin + length);
+        if (!mismatch.empty()) {
+            // Retry once only for a proven permutation. Reparse and compare
+            // against the original bytes again, including protected channels.
+            if (preserve && retryOrder.empty() && a.lanes[target].wireOrder.empty() &&
+                mismatch.ends_with("(same-tick event order changed)")) {
+                const auto priorOrder=wirePitchOrder(a.lanes[target]);
+                if (!priorOrder.empty()) {
+                    auto checked=writeChartImpl(request,priorOrder);
+                    if (checked) return checked;
+                }
+            }
+            return R::fail("chart.write.midi",mismatch);
+        }
     }
     return Json(JsonObject{{"source",text},{"source_sha256",sha256Hex(text)},{"base_sha256",revision ? sha256Hex(base) : ""},
                            {"removed",std::move(removed)},{"added",std::move(added)},
@@ -326,5 +702,8 @@ Result<Json> writeChart(const Json& request) {
                            {"lane",lane},{"section",static_cast<int>(section + 1)},{"begin_tick",begin},{"end_tick",begin+length},
                            {"replaced",static_cast<int>(replaced)},{"note_count",static_cast<int>(wanted.size())},
                            {"line",anchor + (old == sec.takes.end() ? 1 : 0)}});
+}
+Result<Json> writeChart(const Json& request) {
+    return writeChartImpl(request,{});
 }
 }  // namespace mg::chart

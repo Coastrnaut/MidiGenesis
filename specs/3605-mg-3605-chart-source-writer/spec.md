@@ -4,6 +4,10 @@
 
 A client has note events but no chart. The writer returns a complete chart with the requested lane and all other lanes retained. A reviewer can instead replace a lane in a particular section of an existing chart without changing its shared patterns. The output is a proposal. No project or original source is modified.
 
+## Offline review of supplied revisions
+
+A reviewer can provide a pinned parent and a finite set of exact existing-event edits. CLI and stdio use the same scheduler. Up to three declared rounds compare complete bundles, investigate earlier outcomes and verify finalists. Keep conditional controls separate from ranking. Never infer an edit from the question. Return both score deltas, proof identities, skipped work and the stop reason. Neither partial work nor missing audio can authorize adoption.
+
 ## Requirements
 
 - FR-1. Accept integer note records shared with generator results through MCP and the CLI. Do not infer notes, quantize or apply swing twice.

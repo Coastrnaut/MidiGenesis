@@ -196,6 +196,8 @@ struct TakeNote {
 struct LaneTake {
     int line = 0;
     std::vector<TakeNote> notes;
+    bool preserveEdges = false;
+    std::vector<int> wireOrder{};  // optional lane-wide pitch order for simultaneous MIDI messages
 };
 struct Section {
     std::string name;
@@ -291,6 +293,7 @@ struct BuiltLane {
     LaneInfo info;
     std::vector<BuiltNote> notes;
     std::vector<BuiltEvent> events;
+    std::vector<int> wireOrder{};
 };
 struct BuiltMeta {
     int tick = 0;
@@ -326,6 +329,7 @@ struct ExpandOptions {
 Result<BuiltSong> expandChart(ChartDocument& doc, const ExpandOptions& options = {});
 
 // The builder's Standard MIDI file bytes (kit.Song.save): format 1, PPQ 480, conductor track then one track per lane.
+std::vector<int> wirePitchOrder(const BuiltLane& lane);
 std::vector<std::uint8_t> writeSmf(const BuiltSong& song);
 
 // MG-3571: the same song as the one editable score (mg::Composition): one track per lane (empty lanes kept), notes

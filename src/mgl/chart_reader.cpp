@@ -551,11 +551,28 @@ void Reader::line(int n, const std::string& ln) {
     }
     if (sec_ >= 0) {
         if (word == "TAKE") {
-            const auto w = py::split(rest);
+            auto w = py::split(rest);
+            const bool preserve = w.size() > 1 && w[1] == "preserve";
+            if (preserve) w.erase(w.begin() + 1);
+            LaneTake take;
+            if (w.size()>1 && w[1]=="order") {
+                if (!preserve || w.size()<4) bad("TAKE order requires preserve and a key count");
+                const auto count=py::toInt(w[2]);
+                if (count<1 || count>128 || w.size()<3+static_cast<std::size_t>(count))
+                    bad("Invalid TAKE order size");
+                std::set<int> seen;
+                for (std::size_t j=3;j<3+static_cast<std::size_t>(count);++j) {
+                    const auto key=py::toInt(w[j]);
+                    if (key<0 || key>127 || !seen.insert(static_cast<int>(key)).second)
+                        bad("TAKE order requires distinct MIDI keys");
+                    take.wireOrder.push_back(static_cast<int>(key));
+                }
+                w.erase(w.begin()+1,w.begin()+3+static_cast<std::ptrdiff_t>(count));
+            }
             if (w.size() < 5 || w.size() > 16385 || (w.size() - 1) % 4 || !info_.lane(w.front()))
                 bad("TAKE needs a lane and groups of start duration pitch velocity");
             if (sec().takes.count(w.front())) bad("duplicate TAKE for this lane");
-            LaneTake take;
+            take.preserveEdges = preserve;
             take.line = n;
             std::map<int, int> ends;
             for (std::size_t i = 1; i < w.size(); i += 4) {

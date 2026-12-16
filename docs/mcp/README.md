@@ -23,7 +23,7 @@ usage: midigenesis_mcp [--verbose|--quiet] [--root DIR]... [--grant candidate.wr
 ...
 ```
 
-The server currently registers <!--count:mcp-tools-->91 tools (counted from its own `tools/list` answer by the
+The server currently registers <!--count:mcp-tools-->92 tools (counted from its own `tools/list` answer by the
 documentation checker). Every tool, with its capabilities and side-effect class, is in the [tool catalog](../../tests/resources/generated/mcp/tool-catalog.md).
 
 ## Set up
@@ -87,15 +87,36 @@ Desktop steps follow the official MCP documentation; they have not been observed
 
 Use the read-only `mgl.read` tools with the same original source throughout.
 In this example `original` holds the exact UTF-8 chart text. Each call returns
-the structured tool result.
+the structured tool result. The lane code `EP` selects electric piano.
 
-    input = {source: original, dialect: "funk", lane: "EP", section: 1}
-    part = call("chart.extract", input)
-    request = part.request
-    request.source = original
-    candidate = call("chart.write", request)
-    check = call("chart.check", {source: candidate.source, dialect: "funk"})
-    analysis = call("chart.analyze", {source: candidate.source, dialect: "funk", lead_lane: "EP", weights: "funk"})
+```text
+input = {source: original, dialect: "funk", lane: "EP", section: 1}
+part = call("chart.extract", input)
+request = part.request
+request.source = original
+candidate = call("chart.write", request)
+check = call("chart.check", {source: candidate.source, dialect: "funk"})
+analysis = call("chart.analyze", {source: candidate.source, dialect: "funk", lead_lane: "EP", weights: "funk"})
+```
+
+For notes crossing a section edge, pass `boundary_policy: "preserve"` to
+`chart.extract`. Keep `request.locked_notes` in absolute ticks unchanged.
+Only `request.notes` uses editable section-relative ticks. Omitting the
+policy keeps strict refusal. If readback fails, leave the source unchanged.
+
+For an explicit pitch change on the untouched extraction, add one field to
+`chart.write`: `transpose` (semitones), `transpose_degrees` (declared scale
+steps), or `pitch_range` (inclusive low and high MIDI pitches, octave shifts).
+Optional `note_indices: [1,3]` selects the first and third editable notes.
+The default selects all editable notes. Locked notes stay outside the list.
+
+For a single read-only performance proposal, call `chart.morph` with
+`{"catalog":true}` to inspect compatibility. For an edit, supply the
+intact extraction request, the original source and a `morph` object.
+For example, `{"strategy":"ex_accent_shaping","seed":7,"indices":[1]}`
+selects only the first interior attack. Use `changes` for explicit note
+overrides. See the [offline batch CLI](../cli/README.md#compare-supplied-edits-offline)
+to evaluate a list. The MCP call itself produces one proposal.
 
 The `accepts_shape_notes` field of `generator.describe` identifies existing-part
 strategies. Check `enabled` independently. The four fields in `part.request.notes`
@@ -340,7 +361,7 @@ usage: midigenesis_mcp [--verbose|--quiet] [--root DIR]... [--grant candidate.wr
 ...
 ```
 
-The server currently registers <!--count:mcp-tools-->91 tools (counted from its own `tools/list` answer by the
+The server currently registers <!--count:mcp-tools-->92 tools (counted from its own `tools/list` answer by the
 documentation checker). Tools that change a project or write candidates need `--grant candidate.write`; rendering
 and export need `--grant export.render`. Every tool, its capabilities and its side-effect class are listed in
 [the protocol page](#tools-mg-183).

@@ -1,4 +1,6 @@
 #include "mg_test_main.h"
+#include "midigenesis/generators/performance_edit.h"
+#include <iostream>
 #include "midigenesis/core/project.h"
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mgl/chart.h"
@@ -6,6 +8,7 @@
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/workspace/chart_project.h"
 #include <cstdio>
+#include <tuple>
 
 #define CHECK_WRITE(x) do { if (!(x)) { std::fprintf(stderr, "chart writer failed at %d: %s\n", __LINE__, #x); return 1; } } while (false)
 
@@ -36,6 +39,119 @@ MG_TEST_MAIN_ARGS(chart_writer_check, int argc, char** argv) {
         mcp::ToolContext ctx;
         const auto reply = tools.call("chart.write", req, ctx);
         CHECK_WRITE(reply && !reply->isError && reply->structured.dump() == created->dump());
+        if (dialect == Dialect::Funk) {
+            Json query = JsonObject{{"source",source.value()},{"dialect","funk"},{"lane","BASS"},{"section",3}};
+            auto denied = extractChart(query);
+            CHECK_WRITE(!denied && denied.error().code == "chart.extract.straddle");
+            query["boundary_policy"] = "preserve";
+            auto part = tools.call("chart.extract", query, ctx);
+            CHECK_WRITE(part && !part->isError);
+            auto request = part->structured["request"];
+            const auto locked = request["locked_notes"];
+            CHECK_WRITE(locked.size() == 2 && locked.asArray().front()["start"].asInt() < part->structured["begin_tick"].asInt());
+            CHECK_WRITE(locked.asArray().back()["start"].asInt() + locked.asArray().back()["duration"].asInt() >
+                        part->structured["end_tick"].asInt());
+            request["source"] = source.value();
+            auto same = tools.call("chart.write", request, ctx);
+            CHECK_WRITE(same && !same->isError && same->structured["midi_tracks"].asInt() == 28);
+            auto identical = compileChart(same->structured["source"].asString(), dialect);
+            CHECK_WRITE(identical && identical->smf == fixture->smf);
+            auto invalid = request;
+            invalid["locked_notes"] = JsonArray{};
+            CHECK_WRITE(!writeChart(invalid));
+            invalid.mutObject().erase("scope_sha256");
+            CHECK_WRITE(!writeChart(invalid));
+            for (const auto& [op, value, pitch] : std::vector<std::tuple<std::string, Json, int>>{
+                     {"transpose",-12,21}, {"transpose_degrees",1,35}, {"pitch_range",JsonArray{60,71},69}}) {
+                auto shift = request;
+                shift[op] = value;
+                shift["note_indices"] = JsonArray{1};
+                auto shifted = tools.call("chart.write", shift, ctx);
+                CHECK_WRITE(shifted && !shifted->isError);
+                const auto& delta = shifted->structured;
+                CHECK_WRITE(delta["removed"].size() == 1 && delta["added"].size() == 1);
+                auto expectedNote = request["notes"].asArray().front();
+                CHECK_WRITE(delta["removed"].asArray().front().dump() == expectedNote.dump());
+                expectedNote["pitch"] = pitch;
+                CHECK_WRITE(delta["added"].asArray().front().dump() == expectedNote.dump());
+                auto readback = query;
+                readback["source"] = delta["source"];
+                auto checkLocks = extractChart(readback);
+                CHECK_WRITE(checkLocks && checkLocks.value()["request"]["locked_notes"].dump() == locked.dump());
+            }
+            auto catalogue = tools.call("chart.morph", JsonObject{{"catalog",true}}, ctx);
+            CHECK_WRITE(catalogue && !catalogue->isError);
+            int compatible = 0;
+            for (const auto& entry : catalogue->structured["catalog"].asArray()) {
+                if (!entry["enabled"].asBool() || !entry["accepts_shape_notes"].asBool()) continue;
+                ++compatible;
+                auto transform = request;
+                transform["morph"] = JsonObject{{"strategy",entry["id"]},{"seed",7}};
+                const auto id = entry["id"].asString();
+                const bool drumsOnly = gen::percussionEditor(id);
+                if (!id.starts_with("ex_") && !id.starts_with("gv_"))
+                    transform["morph"]["indices"] = JsonArray{id == "motif_metric_displacement" ? 2 : 1};
+                // Each request gets the same per-call deadline as the stdio server.
+                mcp::ToolContext requestContext;
+                auto answer = tools.call("chart.morph", transform, requestContext);
+                if (drumsOnly) {
+                    auto refused = morphChart(transform);
+                    CHECK_WRITE(answer && answer->isError && !refused && refused.error().code == "chart.morph.role");
+                    continue;
+                }
+                if (!answer || answer->isError) std::cerr << "editor " << id << " failed\n";
+                CHECK_WRITE(answer && !answer->isError && answer->structured["midi_tracks"].asInt() == 28);
+                auto againMorph = morphChart(transform);
+                CHECK_WRITE(againMorph && answer->structured.dump() == againMorph.value().dump());
+            }
+            CHECK_WRITE(compatible >= 122);
+            auto duplicate = request;
+            auto& repeated = duplicate["notes"].mutArray();
+            const auto duplicatedEvent = repeated.front();
+            repeated.push_back(duplicatedEvent);
+            const auto collision = writeChart(duplicate);
+            CHECK_WRITE(!collision && collision.error().code == "chart.write.overlap");
+            auto ghost = request;
+            ghost["morph"] = JsonObject{{"strategy","gv_ghost_variation"},{"seed",7}};
+            auto existingGhost=morphChart(ghost);
+            CHECK_WRITE(existingGhost && existingGhost.value()["note_count"].asInt()==static_cast<int>(ghost["notes"].size()));
+            auto manual = request;
+            manual["morph"] = JsonObject{{"changes",JsonArray{JsonObject{{"index",1},{"start",1},{"duration",106},
+                                                                         {"pitch",33},{"velocity",110}}}}};
+            auto manualResult = morphChart(manual);
+            CHECK_WRITE(manualResult && manualResult.value()["added"].size() == 1);
+            manual["morph"]["changes"].mutArray().front()["duration"] = 999999;
+            CHECK_WRITE(!morphChart(manual));
+            manual["morph"] = JsonObject{{"strategy","cnf_fugal_exposition"},{"seed",7}};
+            CHECK_WRITE(!morphChart(manual));
+            manual["morph"] = JsonObject{{"strategy","ex_accent_shaping"},{"seed",7},{"indices",JsonArray{1,1}}};
+            CHECK_WRITE(!morphChart(manual));
+            manual["morph"]["indices"] = JsonArray{1};
+            manual["locked_notes"] = JsonArray{};
+            CHECK_WRITE(!morphChart(manual));
+            auto badShift = request;
+            badShift["transpose"] = -48;
+            CHECK_WRITE(!writeChart(badShift));
+            badShift["transpose"] = 12;
+            badShift["note_indices"] = JsonArray{1,1};
+            CHECK_WRITE(!writeChart(badShift));
+            badShift["note_indices"] = JsonArray{1};
+            badShift["transpose_degrees"] = 1;
+            CHECK_WRITE(!writeChart(badShift));
+            badShift.mutObject().erase("transpose_degrees");
+            badShift["notes"].mutArray().front()["pitch"] = 60;
+            CHECK_WRITE(!writeChart(badShift));
+            auto& attack = request["notes"].mutArray().front();
+            attack["velocity"] = attack["velocity"].asInt() == 90 ? 91 : 90;
+            auto changed = writeChart(request);
+            CHECK_WRITE(changed && changed.value()["added"].size() == 1 && changed.value()["removed"].size() == 1);
+            query["source"] = changed.value()["source"];
+            auto again = extractChart(query);
+            CHECK_WRITE(again && again.value()["request"]["locked_notes"].dump() == locked.dump());
+            CHECK_WRITE(again.value()["request"]["notes"].dump() == request["notes"].dump());
+            request["source"] = query["source"];
+            CHECK_WRITE(!writeChart(request));
+        }
         const auto text = created.value()["source"].asString();
         auto built = compileChart(text, dialect);
         CHECK_WRITE(built);
@@ -72,8 +188,16 @@ MG_TEST_MAIN_ARGS(chart_writer_check, int argc, char** argv) {
                                      {"track",score.tracks.front().name},{"dialect",dialectName(dialect)}};
         const auto read = extractChart(extraction);
         CHECK_WRITE(read && read.value()["track"].asString() == score.tracks.front().name);
-        auto extracted = tools.call("chart.extract", extraction, ctx);
+        mcp::ToolContext extractContext;
+        auto extracted = tools.call("chart.extract", extraction, extractContext);
         CHECK_WRITE(extracted && !extracted->isError && extracted->structured.dump() == read.value().dump());
+        auto byId = extraction;
+        byId["track"] = "id:" + std::to_string(score.tracks.front().id);
+        mcp::ToolContext idContext;
+        auto resolved = tools.call("chart.extract", byId, idContext);
+        CHECK_WRITE(resolved && !resolved->isError && resolved->structured.dump() == read.value().dump());
+        byId["track"] = "id:0";
+        CHECK_WRITE(!extractChart(byId));
         auto round = read.value()["request"];
         round["source"] = source.value();
         const auto same = writeChart(round);

@@ -2,6 +2,20 @@
 // Exit codes: 0 ok, 2 usage, 3 I/O, 4 parse, 5 validation, 6 generation/export failure.
 #include <cctype>
 #include <cstdio>
+#include <fstream>
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#undef near
+#undef far
+#else
+#include <unistd.h>
+#ifdef __APPLE__
+#include <mach-o/dyld.h>
+#endif
+#endif
 #include <cstdlib>
 #include <filesystem>
 #include <iomanip>
@@ -21,6 +35,7 @@
 
 #include "midigenesis/ai/ai.h"
 #include "midigenesis/analysis/analysis.h"
+#include "midigenesis/theory/low_tuning.h"
 #include "midigenesis/analysis/expression_report.h"
 #include "midigenesis/analysis/playing_report.h"
 #include "midigenesis/analysis/metric_registry.h"
@@ -69,9 +84,11 @@
 
 using namespace mg;
 
+int runSuggest(const std::string&, const std::map<std::string, std::string>&);
 int runMglCommand(int argc, char** argv);  // src/cli/mgl_cli.cpp (MG-161)
 int runJudgeCommand(int argc, char** argv);  // src/cli/judge_cli.cpp (MG-631)
 int runListenCommand(int argc, char** argv);  // src/cli/listen_cli.cpp (MG-632)
+Json reviewReader(const chart::ChartDocument& doc);
 int runAdherenceCommand(int argc, char** argv);  // src/cli/adherence_cli.cpp (research mismatch item 11a)
 int runVersionCommand(int argc, char** argv);  // src/cli/version_cli.cpp (MG-645: --version [--json])
 int runRecipesCommand(int argc, char** argv);  // src/cli/recipes_cli.cpp (MG-1068)
@@ -96,13 +113,15 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"harmonize", {{"melody", "grammar", "name", "out"}, {"no-split"}}},
         {"restyle", {{"track", "bars", "seed", "ornament", "passing", "neighbor", "syncopation", "octave", "out"}, {}}},
         {"validate", {{}, {"lenient"}}},
-        {"analyze", {{"weights", "brief", "melody-track"}, {"all"}}},
-        {"chart-write", {{"base", "out", "notes-from-midi", "track"}, {}}},
-        {"chart-extract", {{"dialect", "lane", "track", "section", "source-sha256", "out"}, {}}},
+        {"analyze", {{"weights", "brief", "melody-track"}, {"all", "weight-details"}}},
+        {"suggest", {{"reference-midi","dialect","weights","lead","require-above","limit","source-sha256","midi-sha256","plan","prior","bar","lane"}, {"json"}}},
+        {"chart-morph", {{"base", "out", "policy", "input-policy", "strength", "strategy", "indices", "seed", "approve-sha256", "lane", "section", "dialect", "source-sha256"}, {"catalog"}}},
+        {"chart-write", {{"base", "out", "notes-from-midi", "track", "transpose", "transpose-degrees", "pitch-range", "note-indices"}, {}}},
+        {"chart-extract", {{"dialect", "lane", "track", "section", "source-sha256", "boundary-policy", "out"}, {}}},
         {"render", {{"out", "ab", "out-b", "loop-bars", "lead-in", "lead-out", "passes", "transpose"}, {"match-loudness"}}},
         {"export", {{"dir", "name", "out", "ports"}, {"no-audio", "replace", "format-0", "chord-symbols", "exclude-muted", "song-marks", "no-source-routes"}}},
         {"av", {{"dir", "name", "fps"}, {}}},
-        {"midi-export", {{"dir", "name", "articulations", "lanes", "clips", "dialect", "out", "credit"}, {"exclude-muted", "preview", "no-program-changes", "song-marks"}}},
+        {"midi-export", {{"dir", "name", "articulations", "lanes", "clips", "dialect", "out", "credit"}, {"exclude-muted", "preview", "no-program-changes", "song-marks", "reader-check"}}},
         {"shape", {{"track", "strategy", "seed", "out"}, {"tempo-map", "pedal", "expression"}}},
         {"score-check", {{}, {"json"}}},
         {"song-from-source", {{"plan", "preset", "seed", "out"}, {"no-transitions"}}},
@@ -140,7 +159,7 @@ int usage() {
                  "  midigenesis --version [--json]   (--json: build provenance as one JSON object)\n"
                  "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N | --duration SECONDS|M:SS] [--meter N/D] [--beats dotted] [--instruments A,B] [--mood TEXT] [--constraints A;B] [--layers N] [--tuning ID] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--drums-follow-bass | --kick-bass [--bass-budget N]] [--drum-rules 1|2] [--guard-pad-bass [--one-note-riff ROLE[,ROLE]]] --out FILE.mid [--project FILE.mgproj]\n"
                  "  midigenesis validate FILE.mid|FILE.musicxml [--lenient]   (does not list mistakes in the notation of a score; score-check does)\n"
-                 "  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE] [--all] [--brief BRIEF.json] [--melody-track NAME]   (--all: every catalogue metric, not only the 39 baseline ones; --brief: compare the genre the plan states with the brief; --melody-track: exact name of one pitched track)\n"
+                 "  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE] [--weight-details] [--all] [--brief BRIEF.json] [--melody-track NAME]   (--all: every catalogue metric, not only the 39 baseline ones; --brief: compare the genre the plan states with the brief; --melody-track: exact name of one pitched track)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav\n"
                  "  midigenesis render A.mgproj --ab B.mgproj --out A.wav --out-b B.wav [--match-loudness]   (two versions to compare; matching turns the louder one down)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav --loop-bars A-B [--lead-in N] [--lead-out N] [--passes N] [--transpose N]   (a loop; the lead-in plays once, the file is not changed)\n"
@@ -148,8 +167,11 @@ int usage() {
                  "  midigenesis export FILE.mid|FILE.mgproj --out OUT.mid [--ports N] [--no-source-routes]   (MIDI only; lanes placed by the channel plan, OUT-portN.mid per port)\n"
                  "  midigenesis av FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--fps N]   (audiovisual package + visual feed)\n"
                  "  midigenesis midi-export FILE.mgchart --dialect funk|industrial --out FILE.mid [--credit TEXT]\n"
-                 "  midigenesis chart-write REQUEST.json [--base OLD.mgchart] [--notes-from-midi FILE.mid [--track NAME]] [--out NEW.mgchart]\n"
-                 "  midigenesis chart-extract OLD.mgchart --dialect funk|industrial --section N (--lane CODE|--track NAME) [--source-sha256 HASH] [--out REQUEST.json]\n"
+                 "  midigenesis experiment PLAN.json --workspace NEW_DIR [--workers 1..2]\n"
+                 "  midigenesis suggest FILE.mgchart --reference-midi FILE.mid --dialect ID --weights PROFILE --lead CODE [--require-above 0.9] [--limit 3] [--json]\n"
+                 "  midigenesis chart-morph --catalog | REQUEST.json [--base OLD.mgchart] [--out NEW.mgchart]\n"
+                 "  midigenesis chart-write REQUEST.json [--base OLD.mgchart] [--transpose N|--transpose-degrees N|--pitch-range LOW,HIGH] [--note-indices I,J] [--notes-from-midi FILE.mid [--track NAME]] [--out NEW.mgchart]\n"
+                 "  midigenesis chart-extract OLD.mgchart --dialect funk|industrial --section N (--lane CODE|--track NAME) [--source-sha256 HASH] [--boundary-policy preserve] [--out REQUEST.json]\n"
                  "  midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--articulations none|keyswitch-basic|cc-basic|MAP.json] [--lanes LANES.json] [--exclude-muted] [--no-program-changes] [--song-marks] [--clips all|NAME,NAME=FIRST-LAST,...]\n"
                  "  midigenesis midi-export FILE.mid|FILE.mgproj --preview [--articulations ...] [--lanes LANES.json] [--exclude-muted] [--no-program-changes] [--clips ...]   (lists what would be added; writes nothing)\n"
                  "  midigenesis score-check FILE.mid|FILE.mgproj|FILE.musicxml [--json]   (what the song's MusicXML score would not say, and mistakes in its notation; writes nothing)\n"
@@ -632,6 +654,38 @@ int cmdAnalyze(const Args& a) {
     if (!choice.note.empty()) out["profileNote"] = choice.note;
     auto w = analysis::weightProfileFor(genre);
     if (w) {
+        if (a.has("weight-details")) {
+            Json terms = Json::object();
+            for (const auto& [id, weight] : w.value().weights) {
+                if (weight <= 0) continue;
+                terms[id] = JsonObject{{"weight", weight}};
+                const auto target = w.value().targets.find(id);
+                if (target != w.value().targets.end()) terms[id]["target"] = target->second;
+            }
+            out["weightDetails"] = std::move(terms);
+            const auto* tuning = theory::tuningOfSong(c.value());
+            const auto* inferred = theory::tuningOfNotes(c.value());
+            JsonArray ranges;
+            for (const auto& tr : c->tracks) {
+                if (tr.notes.empty() || tr.role == TrackRole::Drums) continue;
+                const auto instrument = theory::instrumentInSong(c.value(), tr.role, tr.program);
+                const auto& range = *instrument.profile;
+                Json first;
+                Composition isolated;
+                isolated.tracks.push_back(tr);
+                const auto* required = theory::tuningOfNotes(isolated);
+                for (const auto& n : tr.notes) {
+                    if (n.pitch >= range.low && n.pitch <= range.high) continue;
+                    if (!first.isObject() || n.start < first["tick"].asInt())
+                        first = JsonObject{{"tick",n.start},{"pitch",n.pitch},{"bar",c->timeMap.tickToBar(n.start).bar+1}};
+                }
+                ranges.emplace_back(JsonObject{{"track",tr.name},{"low",range.low},{"high",range.high},
+                    {"program",tr.program},{"inferred",required ? required->id : "standard"},
+                    {"first_outside",first}});
+            }
+            out["rangeDetails"] = JsonObject{{"applied",tuning ? tuning->id : "standard"},
+                {"inferred",inferred ? inferred->id : "standard"},{"tracks",std::move(ranges)}};
+        }
         auto s = analysis::compositeScore(metrics, w.value());
         out["composite"] = Json(JsonObject{{"profile", Json(genre)}, {"score", Json(s.score)}, {"coverage", Json(s.coverage)}, {"basis", Json(w.value().basis)},
                                            {"source", Json(source)}});
@@ -1647,6 +1701,7 @@ int cmdChartExtract(const Args& a) {
     const std::string key = a.has("track") ? "track" : "lane";
     args[key] = a.get(key);
     if (a.has("source-sha256")) args["source_sha256"] = a.get("source-sha256");
+    if (a.has("boundary-policy")) args["boundary_policy"] = a.get("boundary-policy");
     const auto result = chart::extractChart(args);
     if (!result) return fail(5, "[" + result.error().code + "] " + result.error().message);
     if (a.has("out")) {
@@ -1659,7 +1714,14 @@ int cmdChartExtract(const Args& a) {
     return 0;
 }
 
-int cmdChartWrite(const Args& a) {
+int cmdChartWrite(const Args& a, bool morph = false) {
+    if (morph && a.has("catalog")) {
+        if (!a.positional.empty() || a.opts.size()!=1) return usage();
+        auto catalog = chart::morphChart(JsonObject{{"catalog",true}});
+        if (!catalog) return fail(5, catalog.error().message);
+        std::cout << catalog.value().dump() << '\n';
+        return 0;
+    }
     if (a.positional.size() != 1) return usage();
     const auto& input = a.positional.front();
     auto raw = readText(input, 2 * 1024 * 1024);
@@ -1667,7 +1729,34 @@ int cmdChartWrite(const Args& a) {
     Json::Limits limits;
     limits.strictUtf8 = limits.strictIntegers = true;
     auto request = Json::parse(raw.value(), limits);
+    if (morph && (a.has("lane") || a.has("section") || a.has("dialect") || a.has("source-sha256"))) {
+        const auto sec = Json::parse(a.get("section"), limits);
+        if (!sec || !sec->isInt() || !a.has("lane") || !a.has("dialect") || a.has("base"))
+            return fail(2, "Supply a chart, --section, --lane and --dialect together");
+        Json query = JsonObject{{"source",raw.value()},{"section",sec.value()},{"lane",a.get("lane")},
+                                {"dialect",a.get("dialect")},{"boundary_policy","preserve"}};
+        if (a.has("source-sha256")) query["source_sha256"] = a.get("source-sha256");
+        const auto part = chart::extractChart(query);
+        if (!part) return fail(5, part.error().message);
+        request = Json(part.value()["request"]);
+        request.value()["source"] = raw.value();
+    }
     if (!request || !request.value().isObject()) return fail(4, "chart-write expects a JSON object");
+    if (morph) {
+        for (const auto& option : {"strategy","policy","input-policy","strength","seed","indices"}) {
+            if (!a.has(option)) continue;
+            const std::string field=std::string(option)=="input-policy"?"input_policy":option;
+            auto& op = request.value()["morph"];
+            if (op.isNull()) op = Json::object();
+            if (!op.isObject() || op.contains(field)) return fail(2, "Conflicting Morph option");
+            if (field == "strategy") op[field] = a.get(option);
+            else {
+                auto v = Json::parse(field == "indices" ? "[" + a.get(option) + "]" : a.get(option), limits);
+                if (!v) return fail(2, std::string("Invalid --")+field);
+                op[field] = v.value();
+            }
+        }
+    }
     if (a.has("base")) {
         if (request.value().contains("source")) return fail(2, "choose --base or inline source");
         auto base = readText(a.get("base"), 262144);
@@ -1698,8 +1787,24 @@ int cmdChartWrite(const Args& a) {
             notes.emplace_back(JsonObject{{"start",n.start},{"duration",n.duration},{"pitch",n.pitch},{"velocity",n.velocity}});
         request.value()["notes"] = std::move(notes);
     }
-    const auto result = chart::writeChart(request.value());
+    for (const std::string option : {"transpose", "transpose-degrees", "pitch-range", "note-indices"}) {
+        if (!a.has(option)) continue;
+        auto key = option;
+        std::replace(key.begin(), key.end(), '-', '_');
+        if (request->contains(key)) return fail(2, "Duplicate pitch edit field: " + key);
+        const auto rawValue = a.get(option);
+        const auto value = Json::parse(option == "pitch-range" || option == "note-indices" ? "[" + rawValue + "]" : rawValue, limits);
+        if (!value) return fail(2, "Invalid number or comma-separated list for --" + option);
+        request.value()[key] = value.value();
+    }
+    const auto result = morph ? chart::morphChart(request.value()) : chart::writeChart(request.value());
     if (!result) return fail(5, "[" + result.error().code + "] " + result.error().message);
+    if (morph && a.has("approve-sha256") && (!a.has("out") || a.get("approve-sha256") != result.value()["source_sha256"].asString()))
+        return fail(5, "Approval must match the preview source_sha256 and name a new output");
+    if (morph && a.has("out") && (a.has("lane") || result->contains("input_policy") || result->contains("policy") || a.has("approve-sha256"))) {
+        if (!a.has("approve-sha256")) return fail(5, "Preview without --out and approve the returned source_sha256");
+        if (std::filesystem::exists(a.get("out"))) return fail(5, "Choose an unused proposal path");
+    }
     if (a.has("out")) {
         const auto path = a.get("out");
         if (path.empty() || sameFile(input, path) || (a.has("base") && sameFile(a.get("base"), path)) ||
@@ -1714,10 +1819,12 @@ int cmdChartWrite(const Args& a) {
 
 int cmdChartMidiExport(const Args& a) {
     const auto dialect = chart::dialectFromName(a.get("dialect"));
-    if (a.positional.size() != 1 || !dialect || a.get("out").empty() || a.opts.size() != (a.has("credit") ? 3u : 2u))
+    const bool preflight=a.has("reader-check");
+    if (a.positional.size() != 1 || !dialect || (preflight ? a.has("out") : a.get("out").empty()) ||
+        a.opts.size() != (a.has("credit") ? 3u : 2u))
         return fail(2, "chart export needs FILE --dialect funk|industrial --out FILE.mid [--credit TEXT]");
     const auto& path = a.positional.front();
-    if (sameFile(path, a.get("out"))) return fail(2, "--out names the input file");
+    if (!preflight && sameFile(path, a.get("out"))) return fail(2, "--out names the input file");
     auto source = readText(path, 262144);
     if (!source) return fail(3, source.error().message);
     chart::ExpandOptions options;
@@ -1731,12 +1838,19 @@ int cmdChartMidiExport(const Args& a) {
         std::cerr << problem.text() << "\n";
     }
     if (result.value().smf.empty()) return fail(5, "chart contains no sounding notes");
+    if (preflight) {
+        Json report=reviewReader(result.value().doc);
+        report["source_sha256"]=sha256Hex(source.value());
+        report["midi_sha256"]=sha256Hex(result.value().smf);
+        std::cout<<report.dump()<<'\n';
+        return 0;
+    }
     if (auto st = midi::writeFileAtomic(a.get("out"), result.value().smf); !st) return fail(6, st.error().message);
     return 0;
 }
 
 int cmdMidiExport(const Args& a) {
-    if (a.has("dialect") || a.has("out") || a.has("credit")) return cmdChartMidiExport(a);
+    if (a.has("dialect") || a.has("out") || a.has("credit") || a.has("reader-check")) return cmdChartMidiExport(a);
     if (a.positional.size() != 1 || (!a.has("dir") && !a.has("preview"))) return usage();
     if (a.has("preview") && (a.has("dir") || a.has("name"))) return fail(2, "--preview writes nothing, so it goes without --dir and --name");
     for (const char* k : {"name", "articulations", "lanes", "clips"})
@@ -2047,9 +2161,71 @@ int cmdPipeline(const Args& a) {
 }
 }  // namespace
 
+// Run the adjacent private experiment tools. Never interpret the plan as a command.
+static int runExperiment(int argc, char** argv) {
+    namespace fs = std::filesystem;
+    try {
+#ifdef _WIN32
+        std::wstring image(32768, L'\0');
+        const auto size = GetModuleFileNameW(nullptr, image.data(), static_cast<DWORD>(image.size()));
+        if (!size || size >= image.size()) return 3;
+        image.resize(size);
+        const auto dir = fs::path(image).parent_path();
+#elif defined(__APPLE__)
+        uint32_t size = 0;
+        _NSGetExecutablePath(nullptr, &size);
+        std::vector<char> image(size);
+        if (_NSGetExecutablePath(image.data(), &size)) return 3;
+        const auto dir = fs::canonical(image.data()).parent_path();
+#else
+        const auto dir = fs::canonical("/proc/self/exe").parent_path();
+#endif
+        const auto script = dir / "experiment.py";
+        if (!fs::is_regular_file(script)) return fail(3, "Install the offline review tools beside the CLI");
+        std::ifstream cfg(dir / "experiment-python.txt");
+        std::string python;
+        std::getline(cfg, python);
+        const auto interpreter = fs::path(python);
+        if (!interpreter.is_absolute() || !fs::is_regular_file(interpreter))
+            return fail(3, "Set experiment-python.txt beside the CLI to an absolute Python 3.12+ path");
+#ifdef _WIN32
+        // CreateProcess receives an explicit image. Quote trailing slashes before closing quotes.
+        auto quote = [](const std::wstring& s) {
+            if (s.find(L'"') != std::wstring::npos) throw std::invalid_argument("invalid argument");
+            const auto pos = s.find_last_not_of(L'\\');
+            const auto trailing = pos == std::wstring::npos ? s.size() : s.size() - 1 - pos;
+            return L"\"" + s + std::wstring(trailing,L'\\') + L"\"";
+        };
+        auto cmd = quote(interpreter.wstring()) + L" -I -B " + quote(script.wstring());
+        for (int i=2; i<argc; ++i) cmd += L" " + quote(fs::path(argv[i]).wstring());
+        STARTUPINFOW start{};
+        start.cb = sizeof(start);
+        PROCESS_INFORMATION process{};
+        if (!CreateProcessW(interpreter.c_str(),cmd.data(),nullptr,nullptr,TRUE,0,nullptr,nullptr,&start,&process))
+            return fail(3, "Cannot start offline review");
+        CloseHandle(process.hThread);
+        DWORD code = 3;
+        WaitForSingleObject(process.hProcess,INFINITE);
+        GetExitCodeProcess(process.hProcess,&code);
+        CloseHandle(process.hProcess);
+        return static_cast<int>(code);
+#else
+        std::string name = script.string(), iso = "-I", noCache = "-B";
+        std::vector<char*> args{python.data(),iso.data(),noCache.data(),name.data()};
+        for (int i=2; i<argc; ++i) args.push_back(argv[i]);
+        args.push_back(nullptr);
+        execv(interpreter.c_str(),args.data());
+        return fail(3,"Cannot start offline review");
+#endif
+    } catch (const std::exception& e) {
+        return fail(3,e.what());
+    }
+}
+
 int main(int argc, char** argv) {
     if (argc < 2) return usage();
     std::string cmd = argv[1];
+    if (cmd == "experiment") return runExperiment(argc, argv);
     if (cmd == "--version") return runVersionCommand(argc, argv);
     if (cmd == "mgl") {
         try {
@@ -2110,6 +2286,8 @@ int main(int argc, char** argv) {
         if (cmd == "score-check") return cmdScoreCheck(a);
         if (cmd == "av") return cmdAv(a);
         if (cmd == "midi-export") return cmdMidiExport(a);
+        if (cmd == "suggest") return a.positional.size() == 1 ? runSuggest(a.positional[0], a.opts) : usage();
+        if (cmd == "chart-morph") return cmdChartWrite(a, true);
         if (cmd == "chart-write") return cmdChartWrite(a);
         if (cmd == "chart-extract") return cmdChartExtract(a);
         if (cmd == "shape") return cmdShape(a);
