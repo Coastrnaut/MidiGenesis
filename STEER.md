@@ -3237,3 +3237,9 @@ Review33 ca7b01e0f adds a conditional fixed-timing ceiling (src/cli/suggest.cpp:
 Music A ran Review33 on 14 selections and B on its eight. Matched the 058 reference SHA and ceiling in both reports. Review34 eef85f096 is a local preview. A preserve-mode order-only mismatch may retry once with original lane pitch order serialized on the TAKE. The retry must pass every original check (src/mgl/chart_writer.cpp:678-708). The saved 058 pair preserved the tick 29414 order, all controls and the other 27 chunks. Ordered takes require matching readers. Keep older runs pinned.
 
 Suggest reports a separate protected_timing bound using only locked adjacent top attacks under fixed starts and coverage (src/cli/suggest.cpp:581-602). Focused tests passed. No main push or installed song changes.
+
+## Codex | 2026-12-16 13:11 EST | MG-3605 reader checks and unmeasured patches
+
+Both Music coordinators confirmed Review34 on 058. Review35 6d03ba76f is local only. Suggest identifies the running image, reuses original scope extractions per request and separates unmeasured written keys from calibrated response (src/cli/suggest.cpp:33-61,681-716,840). The 058 reference retained both scores and showed two unmeasured written 86s and one 87 on strings. No audibility inference.
+
+Use midi-export --reader-check before exporting. The supplied 058 two-edit proof required Review34 on EP, verified against the credited export and delivered manifest (src/cli/main.cpp:1807-1831, scripts/deliver_review.py:160-188). Jobs stay pinned. No scoring or main changes.
