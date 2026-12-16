@@ -35,6 +35,9 @@ exact cell on the same template.
 2. **Given** a passing receipt for that cell, **When** the check runs, **Then** the outcome is `ok`.
 3. **Given** a passing receipt only on another template, **When** the check runs, **Then** the outcome is `refused`
    and the reason names a different template.
+4. **Given** a passing receipt on the same template name and sha but another kit/FX state (Music evidence 12-16:
+   kit-funk2.RPP went from 40 to 45 plug-in states on 12-15; sessions move strips and a high-pass), **When** the check
+   runs, **Then** the outcome is `refused` and the reason names a different kit/FX state.
 
 ### User Story 2 - Render proof cells in REAPER and receipt them (Priority: P1)
 
@@ -91,7 +94,9 @@ receipts.
   `build/funk-coordination`.
 - **FR-003**: `tools/daw/audibility_probe.lua` runs inside REAPER (the Music session starts it); it refuses without the
   matching permit or with a lease present, holds `lease.lock` and appends `journal.jsonl`, renders each cell (and
-  optional repeats) and writes `probe.wav` and `measurement.json`; it never saves the template. Builds and tests never
+  optional repeats) and writes `probe.wav`, `measurement.json` and `fx-state.tsv` (every plug-in parameter of every track
+  right before the render, hashed into the receipt as `session_fx_sha256`; a render without it is unavailable); it
+  never saves the template. Builds and tests never
   need REAPER.
 - **FR-004**: The measurement window runs from the attack to min(gate, 3 s); the measurement gives the sample peak, the
   pre-roll peak, full-scale sample count and EBU R128 momentary loudness (400 ms block, one frame every 100 ms).

@@ -6,7 +6,8 @@
 #    with it, writes jobs.tsv and the job folder;
 #  - receipt: the simulated render (plateau 0.145 s inside a 1.99 s window, -48.7 dBFS) passes; a rerun gives the same
 #    receipt file, byte-identical apart from created_utc, and creates nothing;
-#  - check: now ok; with a setup naming another template it is refused ("different template").
+#  - check: now ok; with a setup naming another template it is refused ("different template"); with the same template
+#    but another kit/FX state it is refused ("different kit/FX state"); a render without fx-state.tsv is unavailable.
 # Inputs: -DCORE= (midigenesis_studio_core) -DTESTS= (mg_core_tests) -DWORK=
 cmake_minimum_required(VERSION 3.25)
 
@@ -58,6 +59,8 @@ set(SETUP "{\"schema\": \"mg.audibility.setup/1\", \"template\": {\"rpp_sha256\"
 file(WRITE "${WORK}/setup.json" "${SETUP}")
 string(REPLACE "${TPL}" "0000000000000000000000000000000000000000000000000000000000000000" OTHER "${SETUP}")
 file(WRITE "${WORK}/setup-other.json" "${OTHER}")
+string(REPLACE "${KIT}" "1111111111111111111111111111111111111111111111111111111111111111" OTHERFX "${SETUP}")
+file(WRITE "${WORK}/setup-otherfx.json" "${OTHERFX}")
 
 # 1. No receipt: refused, cell list written.
 run(out 0 "${CORE}" studio audibility check "${WORK}/candidate.mid" --parent "${WORK}/parent.mid" --setup "${WORK}/setup.json"
@@ -89,6 +92,7 @@ endif()
 
 # 3. Simulated REAPER render (what tools/daw/audibility_probe.lua writes): attack at 1.0 s, render to 1.0 + 1.9875 + 0.3.
 run(_ 0 "${TESTS}" audibility_check write-wav "${WORK}/root/jobs/${CELL}/probe.wav" -48.7 0.1448 1.9875 3.2875)
+file(WRITE "${WORK}/root/jobs/${CELL}/fx-state.tsv" "track\t15 Organ\t0\t1\n")
 file(WRITE "${WORK}/root/jobs/${CELL}/measurement.json" "{\"schema\": \"mg.audibility.measurement/1\", \"cell_id\": \"${CELL}\", \"wav\": \"probe.wav\", \"repeats\": [],
   \"render\": {\"origin_s\": 0, \"attack_s\": 1.0, \"end_s\": 3.2875, \"sample_rate\": 44100, \"channels\": 2, \"reaper_version\": \"7.22/win64\", \"permit_sha256\": \"${PERMIT}\"},
   \"readback\": {\"emitted_key\": 47, \"emitted_velocity\": 20, \"time_error_s\": 0, \"problems\": []}}")
@@ -126,6 +130,19 @@ string(JSON _r GET "${out}" result notes 0 reason)
 if(NOT _r MATCHES "different template")
     fail("another template: reason '${_r}'")
 endif()
+
+# Same template name and sha, different kit/FX state: refused.
+run(out 0 "${CORE}" studio audibility check "${WORK}/candidate.mid" --parent "${WORK}/parent.mid" --setup "${WORK}/setup-otherfx.json"
+    --receipts "${WORK}/root/receipts" --json)
+expect("${out}" "refused" "check on another FX state" result outcome)
+string(JSON _r GET "${out}" result notes 0 reason)
+if(NOT _r MATCHES "different kit/FX state")
+    fail("another FX state: reason '${_r}'")
+endif()
+# A render without the session FX dump is unavailable.
+file(REMOVE "${WORK}/root/jobs/${CELL}/fx-state.tsv")
+run(out 0 "${CORE}" studio audibility receipt --root "${WORK}/root" --receipts "${WORK}/nofx" --json)
+expect("${out}" "unavailable" "no session FX state" result receipts 0 verdict)
 
 if(_failures)
     message(FATAL_ERROR "audibility: ${_failures} failure(s)")

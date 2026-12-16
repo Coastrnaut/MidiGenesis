@@ -20,7 +20,8 @@ ahead.
 fx-funk2.tsv, kset.tsv, levels.tsv; mix: delay.txt, fxset.tsv, gain.tsv, lowcut.tsv).
 **Measurement** `mg.audibility.measurement/1` (written by the Lua script): `{schema, cell_id, wav, repeats [..],
 render {origin_s, attack_s, end_s, sample_rate, channels, reaper_version, permit_sha256}, readback {emitted_key,
-emitted_velocity, time_error_s, problems [..]}}`. Recorded evidence instead holds `recorded {peak_dbfs,
+emitted_velocity, time_error_s, problems [..]}}`, beside `fx-state.tsv` (track, plug-in and parameter values right
+before the render; the receipt's `render.session_fx_sha256`, required). Recorded evidence instead holds `recorded {peak_dbfs,
 rendered_after_attack_s, preroll_peak_dbfs?, momentary_lufs (array or null), rail_samples}` and `source`.
 **Rule** `mg.audibility.rule/1`: `peak_above_dbfs` -60, `momentary_max_min_lufs` -55, `frame_above_lufs` -60,
 `frames_min` 3, `window_cap_s` 3, `block_s` 0.4, `hop_s` 0.1, `preroll_max_dbfs` -60 (owner decision 110 defaults).
@@ -41,7 +42,8 @@ fields (later stages add fields under a new schema_version).
   reasons, receipt, created}]}`.
 - `studio audibility check CANDIDATE --parent PARENT --setup SETUP --receipts DIR [--cells OUT [--overwrite]]`: result
   `{outcome: ok|refused, new_low_notes, proven, refused, cells, invalid_receipts, notes: [{track, tick, key, velocity,
-  parent_min, cell_id, status, reason?}]}`.
+  parent_min, cell_id, status, reason?}]}`. Reasons: no receipt for this cell | receipt only on a different template |
+  receipt only on a different kit/FX state | receipt only on a different REAPER version | no passing receipt | receipts disagree.
 
 ## Running the probe in REAPER (Music session)
 

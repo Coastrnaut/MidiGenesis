@@ -156,6 +156,14 @@ nextjob = function()
     num("RENDER_SETTINGS", 0) num("RENDER_BOUNDSFLAG", 0) num("RENDER_STARTPOS", 0) num("RENDER_ENDPOS", stop)
     num("RENDER_SRATE", 44100) num("RENDER_CHANNELS", 2) num("RENDER_ADDTOPROJ", 0)
     text("RENDER_FILE", j.dir) text("RENDER_FORMAT", "ZXZhdyAAAA==")
+    -- The exact session state that renders this cell: every plug-in parameter of every track (the receipt hashes it).
+    local st = io.open(j.dir .. "/fx-state.tsv", "w")
+    for i = 0, reaper.CountTracks(0) - 1 do local tr = reaper.GetTrack(0, i) local _, tn = reaper.GetTrackName(tr)
+      st:write("track\t", tn, "\t", reaper.GetMediaTrackInfo_Value(tr, "B_MUTE"), "\t", reaper.GetMediaTrackInfo_Value(tr, "I_FXEN"), "\n")
+      for x = 0, reaper.TrackFX_GetCount(tr) - 1 do local _, fn = reaper.TrackFX_GetFXName(tr, x, "")
+        st:write("fx\t", tn, "\t", x, "\t", fn, "\t", tostring(reaper.TrackFX_GetEnabled(tr, x)), "\n")
+        for p = 0, reaper.TrackFX_GetNumParams(tr, x) - 1 do st:write(string.format("p\t%d\t%d\t%.6f\n", x, p, reaper.TrackFX_GetParamNormalized(tr, x, p))) end end end
+    st:close()
     local names = arr()
     for r = 1, repeats do local base = r == 1 and "probe" or ("probe-" .. r) os.remove(j.dir .. "/" .. base .. ".wav")
       text("RENDER_PATTERN", base) reaper.Main_OnCommand(42230, 0) names[#names + 1] = base .. ".wav"

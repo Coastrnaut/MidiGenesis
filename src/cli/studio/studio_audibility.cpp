@@ -317,6 +317,11 @@ R cmdReceipt(Invocation& inv) {
             if (!plan.isObject() || render["permit_sha256"].asString() != plan["permit_sha256"].asString())
                 problems.push_back("render is not bound to this plan's operator permit");
             if (tplNow != cell.value().templateSha) problems.push_back("template project changed or missing since planning");
+            // The session FX state the script dumped right before rendering (every plug-in parameter of every track).
+            if (auto fx = midi::readFileBytes(pathToUtf8(dir / "fx-state.tsv")); fx)
+                render["session_fx_sha256"] = shaOfBytes(fx.value());
+            else
+                problems.push_back("session FX state not recorded (fx-state.tsv)");
             std::vector<std::string> wavs{m["wav"].asString()};
             for (const auto& x : m["repeats"].asArray()) wavs.push_back(x.asString());
             std::vector<au::Levels> all;
@@ -392,7 +397,7 @@ struct Indexed {
 };
 
 // Every receipt whose file name is the sha256 of its body without created_utc; others are counted as invalid.
-void indexReceipts(const fs::path& dir, std::map<std::string, std::vector<Indexed>>& byCell, std::map<std::string, std::string>& byLoose,
+void indexReceipts(const fs::path& dir, std::map<std::string, std::vector<Indexed>>& byCell, std::map<std::string, Json>& byLoose,
                    int& invalid) {
     std::error_code ec;
     for (const auto& cdir : fs::directory_iterator(dir, ec)) {
@@ -413,7 +418,7 @@ void indexReceipts(const fs::path& dir, std::map<std::string, std::vector<Indexe
             byCell[body["cell_id"].asString()].push_back({body["verdict"].asString(), body["measured_from"].asString()});
             Json loose = body["cell"];
             loose.mutObject().erase("template");
-            byLoose[sha256Hex(loose.dump())] = body["cell"]["template"]["rpp_sha256"].asString();
+            byLoose[sha256Hex(loose.dump())] = body["cell"]["template"];
         }
     }
 }
@@ -432,7 +437,7 @@ R cmdCheck(Invocation& inv) {
     auto lows = au::newLows(cand.value(), par.value(), setup.value());
     if (!lows) return R::fail("studio.validation.audibility", lows.error().message);
     std::map<std::string, std::vector<Indexed>> byCell;
-    std::map<std::string, std::string> byLoose;
+    std::map<std::string, Json> byLoose;
     int invalid = 0;
     indexReceipts(fs::absolute(pathFromUtf8(inv.params["receipts"].asString())), byCell, byLoose, invalid);
 
@@ -447,7 +452,13 @@ R cmdCheck(Invocation& inv) {
             loose.mutObject().erase("template");
             auto other = byLoose.find(sha256Hex(loose.dump()));
             status = "refused";
-            reason = other != byLoose.end() ? "receipt only on a different template (" + other->second.substr(0, 12) + ")" : "no receipt for this cell";
+            const Json& want = n.cell.json["template"];
+            if (other == byLoose.end()) reason = "no receipt for this cell";
+            else if (other->second["rpp_sha256"].asString() != want["rpp_sha256"].asString())
+                reason = "receipt only on a different template (" + other->second["rpp_sha256"].asString().substr(0, 12) + ")";
+            else if (other->second["fx_state_sha256"].asString() != want["fx_state_sha256"].asString())
+                reason = "receipt only on a different kit/FX state (" + other->second["fx_state_sha256"].asString().substr(0, 12) + ")";
+            else reason = "receipt only on a different REAPER version (" + other->second["reaper_version"].asString() + ")";
         } else {
             bool pass = false, contrary = false;
             for (const auto& r : it->second) {
