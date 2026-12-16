@@ -435,3 +435,12 @@ unisons turned into octaves) and 116-s001 (the hook's fall changed where the sol
 own lock list). Core hook statements must match exactly; no looser threshold separated the groups. A riff measure
 did not separate riff-revoked steps from kept backing edits. All 72 planted cases behaved as expected. These figures
 are in-sample: five rule changes were made after seeing these steps, so they are optimistic until tested on new steps.
+
+## 23. Paper-correction items closed (agent check, report outside the repo at C:/GIT/MidiGenesis-tmp/research-r/papercorr/corrections.md)
+
+RP-280 (C01-C08): every record defect in the fix logs is applied; the three major manuscript fixes (Synchromesh,
+MuseBarControl, Khatua) are in technical-report.md and manuscript.md. RP-281 (C09-C16): applied; the C13 major is
+fixed; the Biderman author order was reversed on purpose by RP-180 and is not re-applied; the C16 summary items
+(Dai 2020, "17%") have no support in reread-C16.json and are not added. RP-589 and RP-590: the round-3 fixes went in
+on 2026-12-03 and the round-4 reviews confirmed them. Left open as small follow-ups, not blocking: an optional wording
+tightening in argument-nodes/C04.md:2, and the C18 edges to C13 and C15 that have no matching edge back.
