@@ -1,4 +1,5 @@
 #include "mg_test_main.h"
+#include <iostream>
 #include "midigenesis/core/project.h"
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mgl/chart.h"
@@ -85,12 +86,22 @@ MG_TEST_MAIN_ARGS(chart_writer_check, int argc, char** argv) {
                 ++compatible;
                 auto transform = request;
                 transform["morph"] = JsonObject{{"strategy",entry["id"]},{"seed",7}};
+                const auto id = entry["id"].asString();
+                const bool drumsOnly = id.starts_with("pc_") || id == "tr_drum_fill";
+                if (!id.starts_with("ex_") && !id.starts_with("gv_"))
+                    transform["morph"]["indices"] = JsonArray{id == "motif_metric_displacement" ? 2 : 1};
                 auto answer = tools.call("chart.morph", transform, ctx);
+                if (drumsOnly) {
+                    auto refused = morphChart(transform);
+                    CHECK_WRITE(answer && answer->isError && !refused && refused.error().code == "chart.morph.role");
+                    continue;
+                }
+                if (!answer || answer->isError) std::cerr << "editor " << id << " failed\n";
                 CHECK_WRITE(answer && !answer->isError && answer->structured["midi_tracks"].asInt() == 28);
                 auto againMorph = morphChart(transform);
                 CHECK_WRITE(againMorph && answer->structured.dump() == againMorph.value().dump());
             }
-            CHECK_WRITE(compatible >= 11);
+            CHECK_WRITE(compatible >= 35);
             auto duplicate = request;
             auto& repeated = duplicate["notes"].mutArray();
             const auto duplicatedEvent = repeated.front();

@@ -115,7 +115,8 @@ def smoke(folder, seconds):
         catalog = json.loads(subprocess.check_output([cli, "chart-morph", "--catalog"]))["catalog"]
         compatible = [r["id"] for r in catalog if r["enabled"] and r["accepts_shape_notes"]]
         check(len(compatible) >= 6, "incomplete strategy discovery")
-        strategies = [{"morph": {"strategy": name, "seed": 7}} for name in compatible]
+        strategies = [{"morph": {"strategy": name, "seed": 7}} for name in compatible if name.startswith(("gv_","ex_"))]
+        check(len(strategies)==11,"legacy performance control coverage")
         change = {"morph": {"changes": [{"index": 1, "start": 1, "duration": 106, "velocity": 110}]}}
         mixed, elapsed = run(strategies + [change, {"transpose": -12, "note_indices": [1]},
                                          {"morph": {"strategy": "not_in_registry", "seed": 7}}])

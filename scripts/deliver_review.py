@@ -79,7 +79,7 @@ def execute(args):
             require(set(edit)=={"morph"} and isinstance(edit["morph"],dict),"expected existing-note edit")
             op=edit["morph"]
             if "strategy" in op:
-                require(set(op)=={"strategy","seed","indices"} and op["strategy"] in catalog.PERFORMANCE
+                require(set(op)=={"strategy","seed","indices"} and isinstance(op["strategy"],str)
                         and type(op["seed"]) is int and 0<=op["seed"]<=2147483647 and
                         isinstance(op["indices"],list) and 0<len(op["indices"])<=4096 and
                         all(type(i) is int and i>0 for i in op["indices"]) and len(set(op["indices"]))==len(op["indices"]),
@@ -92,6 +92,10 @@ def execute(args):
     guards={k:plan[k] for k in ("all_lanes","stops","locks","lane_ranges") if k in plan}
     observations=catalog.inspect(original.decode("utf8"),args.sha256.lower(),args.dialect,args.lead,
                                 scopes,guards,ev.safe(args.bin_dir).resolve(),started+args.seconds)
+    controls={e["id"]:e["fields"] for e in observations["entries"] if e["existing_note_adapter"]}
+    for edit in edits:
+        op=edit.get("morph",{})
+        require("strategy" not in op or op["strategy"] in controls,"unsupported existing-event editor")
     left=args.seconds-(time.monotonic()-started)
     require(left>0,"catalogue inspection consumed the budget")
     with tempfile.TemporaryDirectory(dir=dest.parent,prefix=".review-") as stage:
@@ -124,7 +128,7 @@ def execute(args):
             row["overlapping_observations"]=match(observations,row)
             op=edits[row["index"]-1].get("morph",{})
             if "strategy" in op and "scores" in row:
-                allowed=set(catalog.PERFORMANCE[op["strategy"]])
+                allowed=set(controls[op["strategy"]])
                 for scope in row["evidence"]:
                     for event in scope["events"]:
                         require(event["index"] in op["indices"] and set(event["changed_fields"])<=allowed,
@@ -183,7 +187,9 @@ def execute(args):
                 ordered_qualifiers=chosen,primary_complete=True,attribution_complete=report["attribution_complete"],
                 registered=observations["registered"],elapsed_seconds=time.monotonic()-started,
                 best_verified_gain=report["best_verified_gain"],distinct_eligible_midi=report["distinct_eligible_midi"],
-                motion_rejections=report["motion_rejections"],
+                motion_rejections=report["motion_rejections"],raw_dual_gains=report["raw_dual_gains"],
+                dual_gains_with_motion_flags=report["dual_gains_with_motion_flags"],
+                excluded_only_by_motion=report["excluded_only_by_motion"],distinct_shortlist=report["distinct_shortlist"],
                 decisions=[decision(r) for r in report["results"]])
 
 

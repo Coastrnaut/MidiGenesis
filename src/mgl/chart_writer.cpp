@@ -312,9 +312,12 @@ Result<Json> morphChart(const Json& request) {
         for (const auto& s : registry.list(true)) {
             JsonArray roles;
             for (const auto role : s.roles) roles.emplace_back(roleName(role));
+            const auto* editor = gen::editorFor(s.id);
             rows.emplace_back(JsonObject{{"id",s.id},{"name",s.name},{"description",s.description},
                                          {"category",s.category},{"roles",std::move(roles)},
-                                         {"enabled",registry.enabled(s.id)},{"accepts_shape_notes",gen::performanceEditor(s.id)}});
+                                         {"enabled",registry.enabled(s.id)},{"accepts_shape_notes",editor != nullptr},
+                                         {"edit_fields",editor ? editor->fields : ""},{"edit_effect",editor ? editor->effect : ""},
+                                         {"edit_constraint",editor ? editor->constraint : ""}});
         }
         return Json(JsonObject{{"catalog",std::move(rows)}});
     }
@@ -364,13 +367,26 @@ Result<Json> morphChart(const Json& request) {
             given.push_back({0, begin + n["start"].asInt(), n["duration"].asInt(),
                              static_cast<int>(n["pitch"].asInt()), static_cast<int>(n["velocity"].asInt())});
         RandomStream rng(static_cast<std::uint64_t>(morph["seed"].asInt()));
-        auto shaped = gen::editPerformance(id, given, input, rng);
+        const bool percussion = id.starts_with("pc_") || id == "tr_drum_fill";
+        if (percussion && extracted.value()["context"]["channel"].asInt() != 9)
+            return R::fail("chart.morph.role","This editor requires an existing percussion lane");
+        // A figure uses only the requested events. Other controls need lane context.
+        const bool subset = !selected.empty() && (id.starts_with("motif_") || id == "ax_rhythmic_mask");
+        std::vector<Note> figure;
+        if (subset)
+            for (int index : selected) figure.push_back(given.at(static_cast<std::size_t>(index - 1)));
+        auto shaped = gen::editPerformance(id, subset ? figure : given, input, rng);
         if (!shaped) return shaped.error();
-        if (shaped->size() != given.size()) return R::fail("chart.morph.count", "Strategy changed attack count");
+        if (subset) {
+            std::size_t j = 0;
+            for (int index : selected) given.at(static_cast<std::size_t>(index - 1)) = shaped->at(j++);
+        }
+        const auto& result = subset ? given : shaped.value();
+        if (result.size() != notes.size()) return R::fail("chart.morph.count", "Strategy changed attack count");
         for (std::size_t i = 0; i < notes.size(); ++i) {
             if (!selected.empty() && !selected.count(static_cast<int>(i + 1))) continue;
-            const auto& n = shaped->at(i);
-            if (n.pitch != given[i].pitch) return R::fail("chart.morph.pitch", "Expression changed pitch");
+            const auto& n = result.at(i);
+            if (n.pitch != notes[i]["pitch"].asInt()) return R::fail("chart.morph.pitch", "Expression changed pitch");
             notes[i]["start"] = n.start - begin;
             notes[i]["duration"] = n.duration;
             notes[i]["velocity"] = n.velocity;

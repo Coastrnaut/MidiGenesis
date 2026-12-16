@@ -204,6 +204,26 @@ separately. `seconds` splits analyser calls, verification calls (including
 extraction, writes, checks and export), and other work. The timer is a
 limit, so a completed list returns early.
 
+#### Review10 registry coverage
+
+The native catalogue describes 35 existing-event controls. See edit_fields,
+edit_effect and edit_constraint in `chart-morph --catalog`. The names refer to
+the parts of each engine that operate on supplied notes. For example the
+energy editors use only a velocity curve. They never add density or parts.
+
+- The timing and gate editors for motifs and rhythmic masks need a sorted
+  monophonic selection. Use indices to isolate it. Ambiguous overlaps,
+  inexact ratios, wrapped attacks and clipped gates can cause refusals.
+- Four percussion editors require existing GM drum events. A tom control
+  can have no effect on a snare-only lane.
+- `strategy=all` checks compatibility first. A 50-setting review can have
+  fewer active controls. Look at catalogue.active, skipped and alignment.
+  Recommendations identify the edited lane, track, register and event count.
+- raw_dual_gains counts both scores rising. dual_gains_with_motion_flags
+  counts gains that also violate movement limits. excluded_only_by_motion
+  counts gains that pass other checks. distinct_shortlist lists eligible
+  export hashes and their request aliases. The raw ranking stays available.
+
 #### Protected editing across lanes
 
 Use `morph --headroom-only` (MCP `headroom_only=true`) for baseline scores
@@ -514,7 +534,7 @@ The operator sets this directory. Tool requests cannot supply paths.
 | `generator.describe` | Supply strategy ID in strategy. Metadata only, without musical probes. |
 | `chart.check`, `chart.extract`, `chart.analyze` | Validate, inspect editable events and measure a pinned lead. |
 | `morph.opportunities` | Send source, sha256, dialect, lead and scopes. Each scope names lane and section. Optional bars are inclusive local one-based bounds. Use event_ids from passage_ids to narrow further. Filter with filters.ids or filters.effects. Category guidance is observational. |
-| `morph` | Use both for dynamics or all for eleven performance controls. Other IDs return observations. |
+| `morph` | Use both for dynamics or all for 35 performance controls. Other IDs return observations. |
 | `chart.review` | Compare explicit edits against the reference without retaining files. |
 | `chart.deliver` | Repeat the same verification and save results in a fresh subdirectory. No installation. |
 

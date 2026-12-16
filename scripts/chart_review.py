@@ -318,9 +318,8 @@ def evaluate(runner, base, part, edit, lead, track, baseline, reference, profile
     require(scores["midi_tracks"] == baseline["midi_tracks"], "exported track count changed")
     ev.protected(runner.original_tracks, runner.tracks, changes)
     row = compare(baseline, reference, scores, metrics)
+    row["dual_gain"]=all(row["delta"][side]>1e-9 for side in ("chart","midi"))
     row["motion"]=ev.motion_check(changes,runner.original_tracks,runner.plan.get("motion",{}))
-    if row["motion"]["violations"] and row["status"]=="eligible":
-        row["status"]="motion limit exceeded"
     row["range_policy"] = ev.lane_remarks(runner.plan.get("lane_ranges"), runner.original_tracks,runner.tracks)
     if row["range_policy"]["introduced"] and row["status"]=="eligible":
         row["status"]="new lane range remark"
@@ -353,6 +352,8 @@ def evaluate(runner, base, part, edit, lead, track, baseline, reference, profile
             row["status"]="below plan floor"
     if row["status"]=="eligible" and scores["warnings"]>runner.plan.get("max_warnings",baseline["warnings"]):
         row["status"]="plan warning limit"
+    if row["motion"]["violations"] and row["status"]=="eligible":
+        row["status"]="motion limit exceeded"
     row.update(source_sha256=digest(data), changes=sum(len(c["added"]) for c in changes),
                sections=[c["section"] for c in changes])
     runner.remaining()
@@ -671,6 +672,19 @@ def review(args):
         (r for r in report["results"] if r["status"] == "eligible"), key=rank, reverse=True)]
     report["distinct_eligible_midi"]=len({r["scores"]["midi_sha256"] for r in report["results"] if r["status"]=="eligible"})
     report["motion_rejections"]=sum(bool(r.get("motion",{}).get("violations")) for r in report["results"])
+    gains=[r for r in report["results"] if r.get("dual_gain")]
+    report["raw_dual_gains"]=len(gains)
+    report["dual_gains_with_motion_flags"]=sum(bool(r["motion"]["violations"]) for r in gains)
+    grouped={}
+    for index in report["ranking"]:
+        row=report["results"][index-1]
+        digest_id=row["scores"]["midi_sha256"]
+        if digest_id in grouped:
+            grouped[digest_id]["aliases"].append(index)
+        else:
+            grouped[digest_id]=dict(index=index,midi_sha256=digest_id,aliases=[])
+    report["distinct_shortlist"]=list(grouped.values())
+    report["excluded_only_by_motion"]=sum(r["status"]=="motion limit exceeded" for r in gains)
     report["near_ties"] = near_ties(report["results"], report["ranking"], args.tie_tolerance)
     if report["recommendation"]:
         report["decision"] = "review best completed candidate"

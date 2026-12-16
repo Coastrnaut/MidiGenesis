@@ -49,6 +49,8 @@ FIELDS = {"harmony":"pitch","interval":"pitch","pulse":"start duration","common"
 
 
 def lens(entry):
+    if entry.get("accepts_shape_notes") and entry.get("edit_fields"):
+        return entry["edit_effect"],entry["edit_fields"].split()
     for keys,effect,fields in RULES:
         if any(word in entry["id"] for word in keys.split("|")):
             return effect,fields.split()
@@ -72,7 +74,7 @@ def make_events(part, scope, plan, primary):
         if part["context"]["channel"]==9:
             fixed.add("pitch")
         result.append(dict(id=ev.event_id(part,index),lane=lane,section=sec,index=index,role=role,
-                           lead=lane==primary,locked=sorted(fixed),**loc,**n))
+                           channel=part["context"]["channel"],lead=lane==primary,locked=sorted(fixed),**loc,**n))
     return result
 
 
@@ -150,12 +152,6 @@ def observations(scopes, link_roles=()):
                                            overlap_ticks=overlap, audibility="not measured")
     return {k:v[1] for k,v in findings.items()}
 
-PERFORMANCE={"gv_accent_redistribution":["velocity"],"gv_correlated_timing":["start"],
-                "gv_laid_back_bass":["start"],"gv_push_pull":["start"],"gv_swing_curve":["start"],
-                "ex_accent_shaping":["velocity"],"ex_phrase_crescendo":["velocity"],
-                "ex_articulation_contrast":["duration"],"ex_ensemble_timing":["start","duration"],
-                "ex_cadence_ritardando":["start","duration"],"ex_rubato_compensation":["start","duration"]}
-
 def classify(registry, lines):
     table={n["id"]:n for line in lines for n in line}
     readings={}
@@ -164,9 +160,7 @@ def classify(registry, lines):
     for entry in registry:
         name=entry["id"]
         effect,fields=lens(entry)
-        adapter=entry["accepts_shape_notes"] and name in PERFORMANCE
-        if adapter:
-            fields=PERFORMANCE[name]
+        adapter=entry["accepts_shape_notes"] and bool(entry.get("edit_fields"))
         roles=set(entry["roles"])
         # The native existing-part adapters accept any permitted section performance.
         allowed=[i for i,line in enumerate(lines) if adapter or not line[0]["role"] or line[0]["role"] in roles]
@@ -182,6 +176,9 @@ def classify(registry, lines):
         reason=None
         if not entry["enabled"]:
             reason="disabled in registry"
+        elif adapter and (name.startswith("pc_") or name=="tr_drum_fill") and not any(
+                e.get("channel")==9 for e in table.values()):
+            reason="requires existing GM percussion events"
         elif not effect:
             reason="no diagnostic mapping for this family"
         elif not allowed and key[:1]!=("linked",):
@@ -211,7 +208,7 @@ def classify(registry, lines):
                    "ID-derived observation" if any(word in name for terms,_,_ in RULES for word in terms.split("|"))
                    else "category-level observation" if effect else "unmapped")
         rows.append(dict(id=name,category=entry["category"],roles=entry["roles"],mapping=mapping,mode=mode,
-                         rationale=entry.get("description",entry["category"]),effect=effect,
+                         constraint=entry.get("edit_constraint"),rationale=entry.get("description",entry["category"]),effect=effect,
                          evidence=group,events=ids,fields=fields,available=available,reason=reason,
                          manual_review=bool(finding and not reason),existing_note_adapter=adapter,
                          operation="existing performance" if adapter else "observation only",

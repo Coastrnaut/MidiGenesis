@@ -12,7 +12,7 @@ import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import deliver_review
-from morph import morph, STRATEGIES
+from morph import morph
 from catalog_review import inspect
 
 BIN_DIR = Path(__file__).resolve().parent

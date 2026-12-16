@@ -1,5 +1,6 @@
 """One offline call to compare up to 50 performance settings on an existing MG Chart performance."""
 import argparse
+import bisect
 import json
 from pathlib import Path
 import sys
@@ -14,7 +15,6 @@ import review_evidence as ev
 import catalog_review as registry
 
 DYNAMICS = ("ex_accent_shaping", "ex_phrase_crescendo")
-STRATEGIES = tuple(registry.PERFORMANCE)
 COUNT = 50
 
 
@@ -93,8 +93,10 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
                 j=ev.resolve(part,lock)
                 if j in locks:
                     locks[j].update(lock.get("fields",["start","duration","pitch","velocity"]))
-        audit=dict(registered=len(names),direct=sorted(enabled.intersection(STRATEGIES)),skipped={},active={})
-        if strategy=="all" or strategy not in (*STRATEGIES,"both"):
+        controls={s["id"]:s["edit_fields"].split() for s in catalogue if s["id"] in enabled and s.get("edit_fields")}
+        cr.require(controls,"native performance metadata missing, use matching binaries")
+        audit=dict(registered=len(names),direct=sorted(controls),skipped={},active={})
+        if strategy=="all" or strategy not in (*controls,"both"):
             scopes=[dict(lane=lane,section=section)]
             if indices is not None:
                 scopes[0]["event_ids"]=[ev.event_id(part,j) for j in sorted(selected)]
@@ -108,16 +110,27 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
                 return dict(catalogue=audit,inspection=observation,requested=COUNT,proposed=0,scored=0,eligible=0,
                             distinct=0,complete=False,recommendation=None,decision="observation only: no verified performance adapter")
         profiles={}
-        for name in (DYNAMICS if strategy=="both" else STRATEGIES if strategy=="all" else (strategy,)):
+        audit["alignment"]={}
+        starts={m["start"]:1920//m["denominator"] for m in part["context"]["metres"]}
+        bars=sorted(starts)
+        def on_grid(note):
+            t=note["start"]
+            bar=bars[bisect.bisect_right(bars,t)-1]
+            return (t-bar)%max(1,starts[bar]//2)==0
+        for name in (DYNAMICS if strategy=="both" else controls if strategy=="all" else (strategy,)):
             if name not in enabled:
                 audit["skipped"][name]="disabled or incompatible"
                 continue
-            fields=registry.PERFORMANCE[name]
+            fields=controls[name]
             allowed=sorted(j for j in selected if not locks[j].intersection(fields)
                            and not ("release" in locks[j] and ("duration" in fields or "start" in fields)))
             if not allowed:
                 audit["skipped"][name]="field locked"
                 continue
+            candidates=[notes[j-1] for j in allowed]
+            aligned=sum(map(on_grid,candidates))
+            audit["alignment"][name]=dict(selected=len(candidates),exact_half_beats=aligned,
+                upper_register=sum(n["pitch"]>=69 for n in candidates),lane=lane,section=section)
             req=work/"shape.json"
             req.write_text(json.dumps(dict(part["request"],morph={"strategy":name,"seed":0,"indices":allowed})),encoding="utf-8")
             try:
@@ -137,7 +150,15 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
                 profiles[name]=target
                 audit["active"][name]=sum(bool(v) for v in target.values())
             else:
-                audit["skipped"][name]="no change in selection"
+                reason="no change in selection"
+                if name=="gv_accent_redistribution" and not any(n["pitch"]>=69 for n in candidates):
+                    reason="no upper-register attacks (MIDI key >= 69)"
+                elif name=="gv_laid_back_bass" and all(n["pitch"]>=69 for n in candidates):
+                    reason="no lower-register attacks (MIDI key < 69)"
+                elif not aligned and name in ("groove_swing_riff","gv_swing_curve","gv_accent_redistribution",
+                                               "ex_ensemble_timing","ot_timbral_handoff","additive_meter_riff"):
+                    reason="no exact half-beat grid matches"
+                audit["skipped"][name]=reason
         edits,knobs=settings(notes,profiles,start+seconds)
         if not edits:
             return dict(requested=COUNT,proposed=0,scored=0,distinct=0,eligible=0,complete=False,
@@ -157,6 +178,9 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
         complete = distinct==COUNT
         if top:
             top["setting"]=knobs[top["index"]-1]
+            pitches=[entry["before"]["pitch"] for scope in top["sections"] for entry in scope["events"]]
+            top["target"]=dict(lane=lane,track=part["track"],section=section,changed_events=len(pitches),
+                               written_range=[min(pitches),max(pitches)] if pitches else None)
         if not complete:
             top=None
         decisions = [dict(index=r["index"],setting=knobs[r["index"]-1],status=r["status"],
@@ -166,6 +190,9 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
                           source_sha256=r.get("source_sha256"),delta=r.get("delta")) for r in rows]
         return dict(catalogue=audit,requested=COUNT,proposed=len(edits),scored=report["counts"]["evaluated"],
                     distinct=distinct,complete=complete,distinct_eligible_midi=report["distinct_eligible_midi"],
+                    distinct_shortlist=report["distinct_shortlist"],raw_dual_gains=report["raw_dual_gains"],
+                    dual_gains_with_motion_flags=report["dual_gains_with_motion_flags"],
+                    excluded_only_by_motion=report["excluded_only_by_motion"],
                     motion_rejections=report["motion_rejections"],primary_complete=report["primary_complete"],
                     attribution_complete=report["attribution_complete"],eligible=len(report["ranking"]),ranking=report["ranking"],
                     decisions=decisions,source_sha256=report["source_sha256"],baseline=report.get("baseline"),

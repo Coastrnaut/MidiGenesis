@@ -137,8 +137,8 @@ ToolOutcome runStrategy(const std::string& tool, const std::string& id, const Js
         return fail("mcp.generator.controls_need_notes", "controls shapes given notes; pass shape_notes", "/controls");
     if (shaping && follow)
         return fail("mcp.generator.shape_follow", "Supplied pitches cannot follow new chords", "/follow_chords");
-    if (shaping && gen::grooveEditor(s.id) && a.contains("controls"))
-        return fail("mcp.generator.controls_expression_only", "Groove keeps controls unchanged", "/controls");
+    if (shaping && !s.id.starts_with("ex_") && a.contains("controls"))
+        return fail("mcp.generator.controls_expression_only", "Only expression editors accept controller options", "/controls");
     if (shaping && !gen::performanceEditor(s.id))
         return fail("mcp.generator.not_expression_strategy", "shape_notes needs a performance editor; " + s.id + " draws its own line",
                     "/shape_notes");
