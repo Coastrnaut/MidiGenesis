@@ -417,3 +417,11 @@ a ramp longer than its pattern restarts on every repeat and overlaps itself, bec
 checked. The FORMAT.md files that matter are the two MidiGenesis-tmp copies that make_prompts.py pastes into every
 prompt; Music owns that pipeline and has the section 2 rewording to apply. The ramp overlap is a fourth silent
 behaviour a writer cannot see.
+
+**Prompt sheet changed (Music, about 19:20 EST 2026-12-16):** both lane FORMAT.md copies, pasted into every
+make_prompts.py prompt, now carry the guide's corrections F1-F11 plus four facts (CLEAR acts in its own pattern only;
+SWELL carries over; `'` is ignored on S lines; keep ramps within the pattern length). F12 (drum letters) is left out,
+because each sheet matches its own reader. Hashes: funk 842429852adb... to 3968cb1d44b9..., industrial
+393cf327a254... to 659fe975b2fe...; the old sheets are kept beside them as FORMAT.2026-12-16-before-r4.md. Every R1-R4
+design must pin the sheet hash: the 400 charts used the old sheets, so any comparison across this time compares two
+sheets as well as two arms.
