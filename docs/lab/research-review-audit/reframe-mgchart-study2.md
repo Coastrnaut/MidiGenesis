@@ -526,3 +526,15 @@ verified, judgements from abstracts only, none yet in sources.csv. They support 
 velocity and accents; a lower chord-tone weight; zero cadence weight; riff return, section contrast and guard I9; and
 the tuning guards. None contradicts the proposal outright; Witek 2014 favours a syncopation target band rather than a
 reported-only term. Groove direction, scale and role weights, palm muting and industrial-specific features stay open.
+
+## 27. Correction: the research ledger on research/paper was behind main
+
+The RP-192 reader found that main's research ledger already marks RP-192 done (e3274e0a3). A comparison showed that
+four ledger updates on main from 2026-12-12 and 2026-12-13 (8e86a377d, a80a12c86, e3274e0a3, f0009df8a) never reached
+research/paper, so 80 items done on main still read pending here, and 139 item records differed. A full merge of main
+is not possible without deleting paper files that main removed in the slim-down, so only the ledger was synced: each
+differing item now carries main's record, keeping this branch's triage field on items still open. RP-281 and RP-305,
+closed here on 2026-12-16, stay done. Corrected counts: 477 open items (loop 139, wrap 71, park 267), not 564; the
+section 11 and 16 counts were made on the stale copy and are superseded by these. RP-192's closeout itself was done on
+12-12; the 2026-12-16 drafts (C:/GIT/MidiGenesis-tmp/research-r/rp192/) and their independent read (58 of 73 agree,
+13 disagree, 2 unverifiable) are kept as follow-up corrections to the closeout text, not as open closeout work.
