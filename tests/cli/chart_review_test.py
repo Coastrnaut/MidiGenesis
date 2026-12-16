@@ -57,7 +57,18 @@ def diagnostic_checks():
     tracks=ev.midi_events(raw,capture_order=True)
     wire=("Protected MIDI mismatch on ORGAN (track 1, conductor 0), before: tick 0 channel 14 note-on 57 90, "
           "after: tick 0 channel 14 note-on 55 88 (same-tick event order changed)")
+    summary.bind_indices(tracks,{("ORGAN",1):dict(track="ORGAN",begin_tick=0,
+                          request=dict(notes=[dict(start=0,pitch=57,velocity=90)]))})
     failure=summary.conflict(wire,tracks)
+    hood=failure["original"]["neighborhood"]
+    check(hood[0]["editable"]["index"]==1 and hood[1]["editable"] is None,"unprovable original index")
+    check(counts["qualifying_leaps"]==1 and counts["last_leap_tick"]==30,"leap qualification")
+    tracks0={"A":{"notes":[(5,10,60,80,0)]},"B":{"notes":[(10,10,61,80,1)]},
+             "D":{"notes":[(0,40,62,80,9)]}}
+    contact=summary.contact_diff(set(),summary.contacts(tracks0),lambda tick:tick/1000)
+    check(contact["introduced"]==1 and contact["examples"][0]["start_tick"]==10 and
+          contact["examples"][0]["end_tick"]==15 and abs(contact["examples"][0]["duration_ms"]-5)<1e-8,
+          "semitone windows exclude drums")
     original=failure["original"]
     check(original["before_positions"]==[1] and original["after_positions"]==[2] and
           original["status"]=="present" and failure["same_tick_reorder"],"original wire order")

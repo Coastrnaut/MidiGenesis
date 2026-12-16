@@ -203,6 +203,9 @@ def execute(args):
 
 def decision(row):
     result={k:row[k] for k in ("index","status","reason","interaction","delta","motion","clears_required_threshold","threshold") if k in row}
+    if "lead_after" in row:
+        result["qualifying_leaps"]=row["lead_after"]["qualifying_leaps"]
+        result["last_lost_leap"]=row.get("lead_diff",{}).get("last_lost_leap")
     failure=row.get("inspection",{}).get("failure",{})
     if failure.get("kind") in ("overlap","protected MIDI"):
         result["first_conflict"]=failure

@@ -499,6 +499,7 @@ def run_rows(runner, report, edits, args, base, part, track, baseline, reference
         try:
             result, data, changes = measure(edit)
             row.update(result)
+            row["semitones"]=summary.contact_diff(runner.original_contacts,summary.contacts(runner.tracks),runner.seconds_at)
             identity = (row["source_sha256"], row["scores"]["midi_sha256"])
             row["outcome"] = "duplicate" if identity in seen else "scored"
             seen.add(identity)
@@ -837,6 +838,8 @@ def review(args):
             report["baseline"] = baseline
             runner.original_tracks = runner.tracks
             runner.original_line = runner.top_line
+            runner.original_contacts=summary.contacts(runner.original_tracks)
+            runner.seconds_at=ev.event_times(runner.original_tracks["conductor"])
             report["range_policy"] = ev.lane_remarks(plan.get("lane_ranges"), runner.tracks,runner.tracks)
             report["windows"] = ev.contexts(plan, runner.scopes, runner.tracks)
             report["velocity_ceiling"] = ev.velocity_bounds(runner.tracks, part,
@@ -879,6 +882,9 @@ def review(args):
         report["decision"] = "review best completed candidate"
     report["completed"] = len(report["results"])
     ev.finish_report(report)
+    if hasattr(runner,"original_tracks") and any(r.get("reason") or r.get("remove_one") or r.get("remove_group")
+                                                 for r in report["results"]):
+        summary.bind_indices(runner.original_tracks,runner.scopes)
     summary.finish(report,plan.get("goal",.9),getattr(runner,"original_tracks",None))
     require(args.edits.read_bytes()==edit_bytes,"edit input changed during review")
     report["elapsed_seconds"] = round(time.monotonic() - start, 4)

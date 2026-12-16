@@ -523,6 +523,40 @@ Json suggest(const std::string& path, const Options& o) {
     std::stable_sort(hits.begin(),hits.end(),[](const Hit& x,const Hit& y){
         return std::tie(x.n->start,x.lane,x.n->pitch)<std::tie(y.n->start,y.lane,y.n->pitch);
     });
+    // Report declarations separately from verified MIDI gate gaps. A TAKE
+    // or ringing voice may carry through a nominal mute.
+    Json form=Json::array(),gateWindows=Json::array();
+    for (std::size_t s=0;s<built->doc.sections.size();++s) {
+        const auto& sec=built->doc.sections[s];
+        const auto first=score.sections.at(s).startBar;
+        Json takes=Json::array(),mutes=Json::array();
+        for (const auto& [lane,take]:sec.takes)
+            takes.push(JsonObject{{"lane",lane},{"events",take.notes.size()},{"preserve_edges",take.preserveEdges}});
+        for (const auto& mute:sec.mutes) {
+            Json who=Json::array();
+            for (const auto& target:mute.who) who.push(target);
+            mutes.push(JsonObject{{"from_bar",first+mute.a+1},{"through_bar",first+mute.b+1},
+                {"start_step",mute.st},{"end_step",mute.en},{"targets",who}});
+        }
+        form.push(JsonObject{{"section",s+1},{"name",sec.name},{"first_bar",first+1},{"bars",sec.bars},
+            {"start_tick",tm.barToTick(first)},{"end_tick",tm.barToTick(first+sec.bars)},
+            {"takes",takes},{"mutes",mutes}});
+    }
+    Tick until=0;
+    int gapCount=0;
+    auto recordGap=[&](Tick next) {
+        if (next<=until) return;
+        ++gapCount;
+        if (gateWindows.size()<2048) gateWindows.push(JsonArray{until,next});
+    };
+    for (const auto& h:hits) {
+        recordGap(h.n->start);
+        until=std::max(until,h.end());
+    }
+    recordGap(tm.barToTick(last.startBar+last.bars));
+    out["form"]=std::move(form);
+    out["gate_gaps"]=JsonObject{{"count",gapCount},{"windows",gateWindows},{"omitted",gapCount-static_cast<int>(gateWindows.size())},
+        {"basis","Half-open absolute tick ranges with no active MIDI notes. Sustain and audio tails unmeasured."}};
     // Use actual note-off ticks across sections. A MIDI gate alone cannot
     // show the release of a sampler or the effect of a sustain pedal.
     struct Cue { std::string kind; Pair p; int rank; };

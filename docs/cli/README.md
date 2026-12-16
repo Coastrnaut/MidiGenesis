@@ -240,6 +240,29 @@ require_above, bar, lane, plan and prior use inline values only. The server
 does not accept file paths. Run tests/cli/suggest_test.py with the Release
 binary directory as its argument for an isolated fixture check.
 
+#### Review32 comparison evidence
+
+Linked review reports `qualifying_leaps` and `last_leap_tick` before and
+after each scored choice. A qualifying move exceeds four semitones on
+the pinned top line. See `lead_diff.last_lost_leap` and `coverage_changes`
+when a metric disappears despite unchanged weighted coverage.
+
+`semitones` compares actual MIDI gate overlaps between distinct pitched
+tracks against the original. A contact is keyed by track pair, lower
+key and half-open overlap ticks. A changed window counts as one cleared
+and one introduced. Up to 24 longest new windows are shown with
+tempo-aware seconds and milliseconds. Channel 10 percussion is excluded.
+The scan abstains above 50,000 contacts. This is evidence for listening,
+not a scoring term or an assertion of audibility. Protected differences
+also include up to five original same-tick note messages. Editable
+references are null unless resolved against an extracted original scope.
+
+Native `suggest` and `chart.suggest` return `form` with section limits,
+declared mutes (local sixteenth steps within each named bar range)
+and TAKE lanes. `gate_gaps` lists up to 2048 absolute tick windows with
+no active MIDI notes. The measured windows include short gaps and do
+not identify intent, pedal sustain or effect tails.
+
 #### Review31b protected differences
 
 A refused protected MIDI comparison now includes `first_conflict` in

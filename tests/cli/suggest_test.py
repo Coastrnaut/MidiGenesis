@@ -52,6 +52,11 @@ with tempfile.TemporaryDirectory() as tmp:
     unsupported=mid.parent/"unsupported-plan.json"
     unsupported.write_text(json.dumps(dict(all_lanes=["start"],lane_ranges={})))
     refuse(base+["--plan",unsupported],b'Unsupported Suggest plan field "lane_ranges"')
+    form=result["form"]
+    assert form[0]["start_tick"]==0 and all(x["end_tick"]==y["start_tick"] for x,y in zip(form,form[1:]))
+    gaps=result["gate_gaps"]
+    assert gaps["count"]==len(gaps["windows"])+gaps["omitted"]
+    assert all(0<=a<b for a,b in gaps["windows"])
     trace=result["stepwise"]
     assert trace["moves"]>0 and abs(trace["steps"]/trace["moves"]-trace["chart"]["melody.stepwise_ratio"])<1e-8
     assert trace["in_focus"]==trace["moves"]-trace["steps"]

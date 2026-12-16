@@ -77,8 +77,14 @@ def original_context(tracks,track,before,after):
         event=(e["channel"],e["kind"],e["key"],e["velocity"])
         return [i for i,n in enumerate(notes,1) if n==event]
     original=positions(before)
+    neighborhood=[]
+    start=max(0,(original or [1])[0]-3)
+    for pos,(channel,kind,key,velocity) in enumerate(notes[start:start+5],start+1):
+        match=data.get("verified_indices",{}).get((tick,key,velocity)) if kind=="note-on" else None
+        neighborhood.append(dict(position=pos,channel=channel,kind=kind,key=key,velocity=velocity,
+                                 editable=match))
     return dict(status="present" if original else "absent",track_name=name,track_sha256=data["digest"],
-                tick=tick,note_messages=len(notes),before_positions=original,after_positions=positions(after))
+                tick=tick,note_messages=len(notes),neighborhood=neighborhood,before_positions=original,after_positions=positions(after))
 
 
 def conflict(reason,tracks=None):
@@ -156,6 +162,7 @@ def lead_line(notes):
 
 def lead_counts(line,observed,metrics):
     movements=[abs(b[1]-a[1]) for a,b in zip(line,line[1:]) if a[1]!=b[1]]
+    leaps=[b[0] for a,b in zip(line,line[1:]) if abs(b[1]-a[1])>4]
     moves=len(movements)
     steps=sum(m<=2 for m in movements)
     share=steps/moves if moves else None
@@ -163,6 +170,7 @@ def lead_counts(line,observed,metrics):
             (abs(share-observed["stepwise_share"])<1e-8 if moves else observed["stepwise_share"]=="unknown"))
     terms=("melody.stepwise_ratio","melody.leap_recovery","melody.motif_recurrence")
     return dict(steps=steps,moves=moves,share=share,matches_chart_observation=agrees,
+                qualifying_leaps=len(leaps),last_leap_tick=leaps[-1] if leaps else None,
                 **{side:{term:values.get(term) for term in terms} for side,values in metrics.items()})
 
 
@@ -184,9 +192,59 @@ def lead_diff(original,edited,changes,lead):
         return {at:dict(intervals=w,occurrences=counts[w]) for at,w in windows.items()}
     left,right=figures(original),figures(edited)
     affected=[t for t in sorted(left.keys()|right.keys()) if left.get(t)!=right.get(t)]
-    return dict(scopes=scopes,affected=len(rows),examples=rows[:16],omitted=max(0,len(rows)-16),
+    lost=[r for r in rows if abs((r["before"] or {}).get("incoming") or 0)>4
+          and abs((r["after"] or {}).get("incoming") or 0)<=4]
+    return dict(scopes=scopes,lost_leap_arrivals=len(lost),last_lost_leap=lost[-1] if lost else None,
+                affected=len(rows),examples=rows[:16],omitted=max(0,len(rows)-16),
                 affected_figures=len(affected),figures=[dict(tick=t,before=left.get(t),after=right.get(t))
                                                        for t in affected[:16]])
+
+
+def contacts(tracks):
+    """Exact one-semitone overlaps between pitched tracks, independent of velocity."""
+    hits=sorted((start,start+duration,pitch,name) for name,t in tracks.items()
+                for start,duration,pitch,_,channel in t["notes"] if channel!=9)
+    active=defaultdict(list)
+    result=set()
+    for start,end,key,name in hits:
+        for other in (key-1,key+1):
+            live=[n for n in active[other] if n[0]>start]
+            active[other]=live
+            for stop,track in live:
+                if name==track:
+                    continue
+                pair=(name,track) if key<other else (track,name)
+                result.add((start,min(stop,end),*pair,min(key,other)))
+                if len(result)>50000:
+                    return None
+        active[key].append((end,name))
+    return result
+
+
+def contact_diff(original,current,seconds):
+    if original is None or current is None:
+        return dict(status="unavailable",reason="contact limit")
+    added=current-original
+    rows=[]
+    for start,end,low,high,key in sorted(added,key=lambda p:(p[0]-p[1],p))[:24]:
+        rows.append(dict(start_tick=start,end_tick=end,start_seconds=seconds(start),end_seconds=seconds(end),
+                         duration_ms=1000*(seconds(end)-seconds(start)),lower_track=low,upper_track=high,
+                         lower_key=key,upper_key=key+1))
+    return dict(status="measured",introduced=len(added),cleared=len(original-current),
+                examples=rows,omitted=len(added)-len(rows))
+
+
+def bind_indices(tracks,scopes):
+    # Resolve only already-extracted original sections. No re-extraction of
+    # an intermediate score, and never substitute a MIDI ordinal for a source ID.
+    for (lane,section),scope in scopes.items():
+        track=tracks.get(scope["track"])
+        if not track:
+            continue
+        indices=track.setdefault("verified_indices",{})
+        for idx,n in enumerate(scope["request"]["notes"],1):
+            key=(scope["begin_tick"]+n["start"],n["pitch"],n["velocity"])
+            indices[key]=None if key in indices else dict(lane=lane,section=section,index=idx)
 
 
 def finish(report,goal,tracks=None):
@@ -211,7 +269,7 @@ def finish(report,goal,tracks=None):
         [dict(index=r["index"],midi_sha256=r["scores"]["midi_sha256"],
               scopes=[dict(lane=s["lane"],section=s["section"],before=s["before"],after=s["after"])
                       for s in r["evidence"] if s["events"] or s.get("omissions")],
-              motion=r["motion"]) for r in rows]
+              motion=r["motion"],semitones=r.get("semitones")) for r in rows]
         for rows in pairs.values() if len({r["scores"]["midi_sha256"] for r in rows})>1]
 
 def compact(report):
@@ -219,7 +277,7 @@ def compact(report):
               "global_locks","identical_exports","different_midi_same_scores","history_record","worker_seconds",
               "primary_complete","attribution_complete","timed_out","checkpoint","seconds") if k in report}
     result["rows"]=[{k:r[k] for k in ("index","outcome","status","reason","inspection","threshold",
-                    "lead_after","lead_diff","known_metrics","coverage_changes","clears_required_threshold") if k in r}
+                    "lead_after","lead_diff","semitones","known_metrics","coverage_changes","clears_required_threshold") if k in r}
                     for r in report["results"]]
     return result
 
