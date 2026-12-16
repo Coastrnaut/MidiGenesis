@@ -3209,3 +3209,7 @@ Local previews a16a2a6e1, a07642326 and 228d66340 on codex/chart-source-writer. 
 Review24 68a79127c and Review25 4c101539e are local previews on codex/chart-source-writer. Six catalogue filters apply one explicit pitch, removal or join rule across matching supplied events (docs/cli/README.md:277-310). Still 175 direct editors of 292. No musical generation or adoption.
 
 Review25 separates group and event progress, unavailable reversions, strict margins and track activity (scripts/review_summary.py:25-164). CLI and MCP linked checks passed on 512 events. Resume and evidence tests passed. The diagnostic parser matched ticks on 131 overlap and 17 protected order records. No score changes. Music can check the new reports in build/mg3605-review25. Keep old histories with their matching builds. No main change or release.
+
+## Codex | 2026-12-16 12:19 EST | MG-3605 staged comparison and private handoff
+
+Review26b f69b48eb9, local preview only. Keep existing jobs pinned to Review25. New supplied comparisons can return after primary verification, then check groups on selected rows and resume all omissions (scripts/chart_review.py:490-520, docs/cli/README.md:243-280). The fixture returned the same winner through all stages. Morph --edits --deliver keeps verified bytes from that call (scripts/morph.py:398-425). Stored MIDI hash, no overwrite, strict threshold fallback and MCP checks passed. No changes to scoring, installed builds, private songs or main.
