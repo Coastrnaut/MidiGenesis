@@ -1,0 +1,132 @@
+# MG-3608 cli.audibility: `studio audibility check|plan|receipt` end to end on synthetic inputs (no REAPER: the probe
+# render is simulated by writing the WAV and measurement.json the Lua script would write).
+#  - check: a candidate lowering organ key 47 from 40 to 20 has one new low velocity; with no receipt it is refused and
+#    the cell list is written;
+#  - plan: refused without the permit hash in MG_AUDIBILITY_PERMIT, and for a root inside build/funk-coordination;
+#    with it, writes jobs.tsv and the job folder;
+#  - receipt: the simulated render (plateau 0.145 s inside a 1.99 s window, -48.7 dBFS) passes; a rerun gives the same
+#    receipt file, byte-identical apart from created_utc, and creates nothing;
+#  - check: now ok; with a setup naming another template it is refused ("different template").
+# Inputs: -DCORE= (midigenesis_studio_core) -DTESTS= (mg_core_tests) -DWORK=
+cmake_minimum_required(VERSION 3.25)
+
+set(_failures 0)
+macro(fail msg)
+    message(STATUS "FAIL: ${msg}")
+    math(EXPR _failures "${_failures} + 1")
+endmacro()
+file(REMOVE_RECURSE "${WORK}")
+file(MAKE_DIRECTORY "${WORK}/kit" "${WORK}/mix/006" "${WORK}/root")
+
+function(run out_var want_rc)
+    execute_process(COMMAND ${ARGN} OUTPUT_VARIABLE _out ERROR_VARIABLE _err RESULT_VARIABLE _rc)
+    if(NOT _rc EQUAL want_rc)
+        message(STATUS "FAIL: exit ${_rc}, want ${want_rc}: ${ARGN}\n${_out}${_err}")
+        set(_failures 1 PARENT_SCOPE)
+    endif()
+    set(${out_var} "${_out}" PARENT_SCOPE)
+endfunction()
+macro(expect json want what)
+    string(JSON _v ERROR_VARIABLE _e GET "${json}" ${ARGN})
+    if(NOT _v STREQUAL "${want}")
+        fail("${what}: got '${_v}', want '${want}' ${_e}")
+    endif()
+endmacro()
+# sha256 of "<name>\t<sha256>\n" lines of the files that exist, in name order (the kit and mix identity).
+function(folder_sha out dir)
+    set(_lines "")
+    foreach(n ${ARGN})
+        if(EXISTS "${dir}/${n}")
+            file(SHA256 "${dir}/${n}" _s)
+            string(APPEND _lines "${n}\t${_s}\n")
+        endif()
+    endforeach()
+    string(SHA256 _h "${_lines}")
+    set(${out} "${_h}" PARENT_SCOPE)
+endfunction()
+
+# Synthetic inputs.
+run(_ 0 "${TESTS}" audibility_check write-midi "${WORK}/parent.mid" 40)
+run(_ 0 "${TESTS}" audibility_check write-midi "${WORK}/candidate.mid" 20)
+file(WRITE "${WORK}/template.RPP" "<REAPER_PROJECT 0.1 \"7.22/win64\"\n>\n")
+file(WRITE "${WORK}/kit/levels.tsv" "15\t0.0\n")
+file(WRITE "${WORK}/mix/006/gain.tsv" "15\t-1.5\n")
+file(SHA256 "${WORK}/template.RPP" TPL)
+folder_sha(KIT "${WORK}/kit" fx-funk2.tsv kset.tsv levels.tsv)
+folder_sha(MIX "${WORK}/mix/006" delay.txt fxset.tsv gain.tsv lowcut.tsv)
+set(SETUP "{\"schema\": \"mg.audibility.setup/1\", \"template\": {\"rpp_sha256\": \"${TPL}\", \"fx_state_sha256\": \"${KIT}\", \"reaper_version\": \"7.22/win64\"}, \"title\": \"006\", \"mix_sha256\": \"${MIX}\", \"lanes\": {\"15 Organ\": {\"shift\": 0}}}")
+file(WRITE "${WORK}/setup.json" "${SETUP}")
+string(REPLACE "${TPL}" "0000000000000000000000000000000000000000000000000000000000000000" OTHER "${SETUP}")
+file(WRITE "${WORK}/setup-other.json" "${OTHER}")
+
+# 1. No receipt: refused, cell list written.
+run(out 0 "${CORE}" studio audibility check "${WORK}/candidate.mid" --parent "${WORK}/parent.mid" --setup "${WORK}/setup.json"
+    --receipts "${WORK}/root/receipts" --cells "${WORK}/cells.json" --json)
+expect("${out}" "refused" "check without receipts" result outcome)
+expect("${out}" "1" "one new low note" result new_low_notes)
+expect("${out}" "no receipt for this cell" "reason" result notes 0 reason)
+string(JSON CELL GET "${out}" result notes 0 cell_id)
+run(out 2 "${CORE}" studio audibility check "${WORK}/candidate.mid" --json)
+
+# 2. Plan: permit required, root outside build/funk-coordination.
+file(SHA256 "${WORK}/cells.json" CELLS_SHA)
+file(WRITE "${WORK}/permit.json" "{\"schema\": \"mg.audibility.permit/1\", \"offline\": true, \"expires_utc\": \"2026-12-16T21:00:00Z\", \"cells_sha256\": \"${CELLS_SHA}\", \"cell_count\": 1, \"template_sha256\": \"${TPL}\"}")
+file(SHA256 "${WORK}/permit.json" PERMIT)
+set(PLAN studio audibility plan "${WORK}/cells.json" --template "${WORK}/template.RPP" --kit "${WORK}/kit" --mix "${WORK}/mix"
+    --permit "${WORK}/permit.json" --clock 2026-12-16T20:00:00Z --json)
+run(out 7 "${CMAKE_COMMAND}" -E env MG_AUDIBILITY_PERMIT=bad "${CORE}" ${PLAN} --root "${WORK}/root")
+expect("${out}" "studio.refused.audibility.permit" "wrong permit hash" error code)
+run(out 7 "${CMAKE_COMMAND}" -E env MG_AUDIBILITY_PERMIT=${PERMIT} "${CORE}" ${PLAN} --root "${WORK}/build/funk-coordination/x")
+expect("${out}" "studio.refused.audibility.root" "root inside funk-coordination" error code)
+run(out 7 "${CMAKE_COMMAND}" -E env MG_AUDIBILITY_PERMIT=${PERMIT} "${CORE}" studio audibility plan "${WORK}/cells.json" --template "${WORK}/template.RPP"
+    --kit "${WORK}/kit" --mix "${WORK}/mix" --permit "${WORK}/permit.json" --clock 2026-12-16T18:00:00Z --json --root "${WORK}/root")
+expect("${out}" "studio.refused.audibility.permit" "permit more than 2 h ahead" error code)
+run(out 0 "${CMAKE_COMMAND}" -E env MG_AUDIBILITY_PERMIT=${PERMIT} "${CORE}" ${PLAN} --root "${WORK}/root")
+expect("${out}" "planned" "plan" result outcome)
+if(NOT EXISTS "${WORK}/root/jobs/${CELL}/cell.json" OR NOT EXISTS "${WORK}/root/jobs/${CELL}/gain.tsv" OR NOT EXISTS "${WORK}/root/jobs.tsv")
+    fail("plan did not write the job folder and jobs.tsv")
+endif()
+
+# 3. Simulated REAPER render (what tools/daw/audibility_probe.lua writes): attack at 1.0 s, render to 1.0 + 1.9875 + 0.3.
+run(_ 0 "${TESTS}" audibility_check write-wav "${WORK}/root/jobs/${CELL}/probe.wav" -48.7 0.1448 1.9875 3.2875)
+file(WRITE "${WORK}/root/jobs/${CELL}/measurement.json" "{\"schema\": \"mg.audibility.measurement/1\", \"cell_id\": \"${CELL}\", \"wav\": \"probe.wav\", \"repeats\": [],
+  \"render\": {\"origin_s\": 0, \"attack_s\": 1.0, \"end_s\": 3.2875, \"sample_rate\": 44100, \"channels\": 2, \"reaper_version\": \"7.22/win64\", \"permit_sha256\": \"${PERMIT}\"},
+  \"readback\": {\"emitted_key\": 47, \"emitted_velocity\": 20, \"time_error_s\": 0, \"problems\": []}}")
+run(out 0 "${CORE}" studio audibility receipt --root "${WORK}/root" --clock 2026-12-16T20:10:00Z --json)
+expect("${out}" "1" "pass" result pass)
+expect("${out}" "1" "created" result created)
+string(JSON FILE GET "${out}" result receipts 0 receipt)
+file(READ "${WORK}/root/receipts/${FILE}" FIRST)
+run(out 0 "${CORE}" studio audibility receipt --root "${WORK}/root" --clock 2026-12-16T20:20:00Z --json)
+expect("${out}" "0" "rerun creates nothing" result created)
+expect("${out}" "${FILE}" "rerun names the same receipt" result receipts 0 receipt)
+file(GLOB _all "${WORK}/root/receipts/${CELL}/*.json")
+list(LENGTH _all _n)
+if(NOT _n EQUAL 1)
+    fail("one receipt file expected, found ${_n}")
+endif()
+# Byte-identical apart from the timestamp: a fresh receipt folder written at another time.
+run(out 0 "${CORE}" studio audibility receipt --root "${WORK}/root" --receipts "${WORK}/again" --clock 2026-12-17T01:00:00Z --json)
+file(READ "${WORK}/again/${FILE}" SECOND)
+string(REGEX REPLACE "\"created_utc\": \"[^\"]*\"" "" A "${FIRST}")
+string(REGEX REPLACE "\"created_utc\": \"[^\"]*\"" "" B "${SECOND}")
+if(NOT A STREQUAL B OR FIRST STREQUAL SECOND)
+    fail("rerun receipt differs beyond created_utc")
+endif()
+
+# 4. Check: ok on the same template, refused on another one.
+run(out 0 "${CORE}" studio audibility check "${WORK}/candidate.mid" --parent "${WORK}/parent.mid" --setup "${WORK}/setup.json"
+    --receipts "${WORK}/root/receipts" --json)
+expect("${out}" "ok" "check with a passing receipt" result outcome)
+run(out 0 "${CORE}" studio audibility check "${WORK}/candidate.mid" --parent "${WORK}/parent.mid" --setup "${WORK}/setup-other.json"
+    --receipts "${WORK}/root/receipts" --json)
+expect("${out}" "refused" "check on another template" result outcome)
+string(JSON _r GET "${out}" result notes 0 reason)
+if(NOT _r MATCHES "different template")
+    fail("another template: reason '${_r}'")
+endif()
+
+if(_failures)
+    message(FATAL_ERROR "audibility: ${_failures} failure(s)")
+endif()
+message(STATUS "audibility: OK")

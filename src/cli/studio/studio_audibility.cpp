@@ -133,7 +133,9 @@ R cmdPlan(Invocation& inv) {
     auto permit = Json::parse(std::string(permitBytes.value().begin(), permitBytes.value().end()));
     if (!permit || permit.value()["schema"].asString() != kPermitSchema || !permit.value()["offline"].asBool())
         return R::fail("studio.refused.audibility.permit", "the permit must be a mg.audibility.permit/1 object with offline true");
-    auto expires = ws::parseUtc(permit.value()["expires_utc"].asString());
+    std::string expiresText = permit.value()["expires_utc"].asString();
+    if (expiresText.size() == 20 && expiresText[19] == 'Z' && expiresText[10] == 'T') expiresText.insert(19, ".000");
+    auto expires = ws::parseUtc(expiresText);
     const ws::UtcTime now = inv.now ? inv.now() : ws::utcNow();
     if (!expires || expires.value().ms <= now.ms || expires.value().ms - now.ms > kPermitMaxMs)
         return R::fail("studio.refused.audibility.permit", "the permit is expired or runs more than 2 h ahead");

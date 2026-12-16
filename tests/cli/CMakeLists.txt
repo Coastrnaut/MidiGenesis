@@ -1288,6 +1288,13 @@ if(TARGET midigenesis_studio_core)
                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/proof_d_record" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/proof_d_record.cmake")
     set_tests_properties(cli.proof_d_record PROPERTIES PASS_REGULAR_EXPRESSION "proof_d_record: OK" TIMEOUT 300)
 endif()
+# MG-3608: `studio audibility check|plan|receipt` end to end on synthetic inputs (simulated render; no REAPER).
+if(TARGET midigenesis_studio_core)
+    add_test(NAME cli.audibility
+        COMMAND ${CMAKE_COMMAND} "-DCORE=$<TARGET_FILE:midigenesis_studio_core>" "-DTESTS=$<TARGET_FILE:mg_core_tests>"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/audibility" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/audibility.cmake")
+    set_tests_properties(cli.audibility PROPERTIES PASS_REGULAR_EXPRESSION "audibility: OK" TIMEOUT 300)
+endif()
 
 # MG-3591: `midigenesis export FILE --out OUT.mid --ports N`: the channel plan on the 32-lane song, one port refused with no file,
 # three ports written as OUT-port1..3.mid with the report, usage errors.
