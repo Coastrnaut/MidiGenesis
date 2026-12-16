@@ -791,6 +791,8 @@ void registerMglTools(ToolRegistry& r) {
         "pitch":{"type":"integer","minimum":0,"maximum":127},"velocity":{"type":"integer","minimum":1,"maximum":127}}}}
     }})js").value();
     morph.outputSchema["properties"]["catalog"] = Json::parse(R"({"type":"array","items":{"type":"object"}})").value();
+    morph.outputSchema["properties"]["event_changes"] = props["morph"]["properties"]["changes"];
+    morph.outputSchema["properties"]["event_changes"]["minItems"] = 0;
     morph.handler = [](const Json& args, ToolContext&) {
         auto result = chart::morphChart(args);
         if (!result) return errorOutcome(result.error().code + ": " + result.error().message, "/");

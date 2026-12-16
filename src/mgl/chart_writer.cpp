@@ -395,7 +395,19 @@ Result<Json> morphChart(const Json& request) {
             }
         }
     }
-    return writeChart(proposal);
+    auto result = writeChart(proposal);
+    if (!result) return result.error();
+    // Keep the input index even if a changed attack sorts ahead of its neighbours.
+    JsonArray changed;
+    const auto& prior = request["notes"].asArray();
+    for (std::size_t i = 0; i < notes.size(); ++i) {
+        if (prior[i].dump() == notes[i].dump()) continue;
+        Json row = notes[i];
+        row["index"] = static_cast<int>(i + 1);
+        changed.push_back(std::move(row));
+    }
+    result.value()["event_changes"] = std::move(changed);
+    return result;
 }
 
 Result<Json> writeChart(const Json& request) {

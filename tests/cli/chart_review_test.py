@@ -174,7 +174,13 @@ def smoke(folder, seconds):
         check("gain_with_change" in removed[1] and grouped["attribution"]["completed"] == 5, "group omission")
         print("bundle A/B/AB, omission and patch checks passed", bundled["outcomes"])
         partial, elapsed = run((strategies + [same])*min(32, 256//(len(strategies)+1)), limit=seconds)
-        check(partial["timed_out"] and partial["pending"] > 0, "timeout")
+        check(partial["completed"] + partial["pending"] == partial["requested"], "missing outcomes")
+        if partial["timed_out"]:
+            check(partial["pending"] > 0, "deadline without pending work")
+        else:
+            check(partial["pending"] == 0 and partial["cache"]["hits"] > 0, "early return without cache hits")
+        forced, _ = run([pair]*20, limit=1.5)
+        check(forced["timed_out"] and forced["pending"] > 0, "timeout")
         if partial["recommendation"]:
             check(partial["recommendation"]["index"] == partial["ranking"][0] <= partial["completed"],
                   "only recommend a completed candidate")

@@ -21,6 +21,7 @@
 
 #include "midigenesis/ai/ai.h"
 #include "midigenesis/analysis/analysis.h"
+#include "midigenesis/theory/low_tuning.h"
 #include "midigenesis/analysis/expression_report.h"
 #include "midigenesis/analysis/playing_report.h"
 #include "midigenesis/analysis/metric_registry.h"
@@ -643,6 +644,28 @@ int cmdAnalyze(const Args& a) {
                 if (target != w.value().targets.end()) terms[id]["target"] = target->second;
             }
             out["weightDetails"] = std::move(terms);
+            const auto* tuning = theory::tuningOfSong(c.value());
+            const auto* inferred = theory::tuningOfNotes(c.value());
+            JsonArray ranges;
+            for (const auto& tr : c->tracks) {
+                if (tr.notes.empty() || tr.role == TrackRole::Drums) continue;
+                const auto instrument = theory::instrumentInSong(c.value(), tr.role, tr.program);
+                const auto& range = *instrument.profile;
+                Json first;
+                Composition isolated;
+                isolated.tracks.push_back(tr);
+                const auto* required = theory::tuningOfNotes(isolated);
+                for (const auto& n : tr.notes) {
+                    if (n.pitch >= range.low && n.pitch <= range.high) continue;
+                    if (!first.isObject() || n.start < first["tick"].asInt())
+                        first = JsonObject{{"tick",n.start},{"pitch",n.pitch},{"bar",c->timeMap.tickToBar(n.start).bar+1}};
+                }
+                ranges.emplace_back(JsonObject{{"track",tr.name},{"low",range.low},{"high",range.high},
+                    {"program",tr.program},{"inferred",required ? required->id : "standard"},
+                    {"first_outside",first}});
+            }
+            out["rangeDetails"] = JsonObject{{"applied",tuning ? tuning->id : "standard"},
+                {"inferred",inferred ? inferred->id : "standard"},{"tracks",std::move(ranges)}};
         }
         auto s = analysis::compositeScore(metrics, w.value());
         out["composite"] = Json(JsonObject{{"profile", Json(genre)}, {"score", Json(s.score)}, {"coverage", Json(s.coverage)}, {"basis", Json(w.value().basis)},

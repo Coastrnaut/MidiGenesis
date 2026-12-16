@@ -10,6 +10,10 @@ import sys
 import tempfile
 import time
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import review_evidence as ev
+import review_audio
+
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
@@ -86,28 +90,37 @@ class Review:
         return self.call(self.cli, "chart-extract", source, "--dialect", self.dialect,
                          "--section", str(section), "--lane", lane, "--boundary-policy", "preserve")
 
-    def score(self, source, lead, track):
+    def scope(self, base, lane, section):
+        key = (lane, section)
+        if key not in self.scopes:
+            self.scopes[key] = self.extract(base, lane, section)
+        return self.scopes[key]
+
+    def score(self, source, lead, track, fresh=False):
+        def analyze(key, *cmd):
+            return self.call(*cmd) if fresh else self.journal.cached(key, lambda: self.call(*cmd))
         common = (source, "--dialect", self.dialect, "--json")
         check = self.call(self.studio, "studio", "chart", "check", *common)["result"]
         require(check["accepted"], "chart failed validation")
-        chart = self.call(self.studio, "studio", "chart", "analyze", *common,
+        chart = analyze(["chart",ev.file_hash(source),lead], self.studio, "studio", "chart", "analyze", *common,
                           "--weights", self.weights, "--lead-lane", lead)["result"]
         require([x["lane"] for x in chart["leads"]] == [lead], "chart lead mismatch")
         require(chart["leads"][0]["onsets"] >= 5, "insufficient lead observations")
         mid = source.with_suffix(".mid")
         credit = ("--credit", self.credit) if self.credit is not None else ()
         self.call(self.cli, "midi-export", source, "--dialect", self.dialect, "--out", mid, *credit, binary=True)
-        midi = self.call(self.cli, "analyze", mid, "--weight-details", "--weights", self.weights, "--melody-track", track)
+        midi = analyze(["midi",ev.file_hash(mid),track],self.cli, "analyze", mid, "--weight-details", "--weights", self.weights, "--melody-track", track)
         require(midi["melodySource"]["tracks"] == [track], "MIDI lead mismatch")
         raw = mid.read_bytes()
         require(raw[:4] == b"MThd" and len(raw) >= 14, "missing MIDI header")
         tracks = int.from_bytes(raw[10:12], "big")
         require(tracks > 1 and int.from_bytes(raw[12:14], "big") == 480, "invalid MIDI layout")
+        self.tracks = ev.midi_events(raw)
         c, m = chart["composite"], midi["composite"]
         require(c["weights"] == m["profile"] == self.weights, "weight profile changed")
         metrics = {"chart": {k: number(v) for k, v in chart["metrics"].items() if v not in (None, 'unknown')},
                    "midi": {k: number(v["value"]) for k, v in midi["metrics"].items() if not v["unknown"]}}
-        summary = dict(chart=number(c["value"]), midi=number(m["score"]),
+        summary = dict(ranges=midi["rangeDetails"], chart=number(c["value"]), midi=number(m["score"]),
                        key_estimate=chart.get("key_estimate"),
                        chart_coverage=number(c["coverage"]), midi_coverage=number(m["coverage"]),
                        excluded=sorted(c["excluded"]), basis=[c["basis"], m["basis"]],
@@ -153,7 +166,7 @@ class Review:
         else:
             require(performance(before["notes"]) == performance(after["request"]["notes"]),
                     "timing, attack count or dynamics changed")
-        return data, proposal
+        return data, proposal, after["request"]["notes"]
 
 
 def bounds(scores, metrics, terms):
@@ -193,9 +206,9 @@ def bounds(scores, metrics, terms):
     return result
 
 
-def groups(edit, section):
+def groups(edit, section, lane):
     if not isinstance(edit, dict) or "bundle" not in edit:
-        return [(section, edit)]
+        return [(lane, section, edit)]
     items = edit["bundle"]
     require(set(edit) == {"bundle"} and isinstance(items, list) and 1 <= len(items) <= 64,
             "bundle needs 1..64 explicit changes")
@@ -203,11 +216,13 @@ def groups(edit, section):
     for item in items:
         require(isinstance(item, dict) and type(item.get("section")) is int and item["section"] > 0,
                 "each change needs a positive section number")
+        code = item.get("lane", lane)
+        require(isinstance(code, str) and code.isalnum(), "invalid lane")
         if "group" in item:
             require(isinstance(item["group"], str) and 0 < len(item["group"]) <= 64, "invalid group ID")
-        changes = by_section.setdefault(item["section"], [])
-        changes.append({k: v for k, v in item.items() if k not in ("section", "group")})
-    return [(s, {"morph": {"changes": changes}}) for s, changes in sorted(by_section.items())]
+        changes = by_section.setdefault((code,item["section"]), [])
+        changes.append({k: v for k, v in item.items() if k not in ("lane","section","group")})
+    return [(code, s, {"morph": {"changes": changes}}) for (code,s), changes in sorted(by_section.items())]
 
 
 def evaluate(runner, base, part, edit, lead, track, baseline, reference, profile):
@@ -215,22 +230,61 @@ def evaluate(runner, base, part, edit, lead, track, baseline, reference, profile
     lane = part["request"]["lane"]
     section = part["request"]["section"]
     changes = []
-    for i, (number_, step) in enumerate(groups(edit, section)):
-        original = part if number_ == section else runner.extract(base, lane, number_)
-        scope = original if not i else runner.extract(current, lane, number_)
+    alt = None
+    if isinstance(edit,dict) and "alternative" in edit:
+        require(set(edit)=={"alternative"} and isinstance(edit["alternative"],dict), "expected one alternative")
+        ref = edit["alternative"]
+        require(set(ref)=={"path","sha256","changes"}, "bind supplied chart to declared changes")
+        alt = bounded_file(ev.safe(ref["path"]),262144)
+        require(digest(alt)==ref["sha256"], "stale supplied alternative")
+        edit = {"bundle":ref["changes"]}
+    for i, (code, number_, step) in enumerate(groups(edit, section, lane)):
+        original = runner.scope(base, code, number_)
+        scope = original if not i else runner.extract(current, code, number_)
         for key in ("notes", "locked_notes"):
             require(scope["request"][key] == original["request"][key], "prior edit changed another section")
         out = runner.work / f"step{i}.mgchart"
-        data, proposal = runner.apply(current, scope, step, baseline["midi_tracks"], out)
+        data, proposal, after = runner.apply(current, scope, step, baseline["midi_tracks"], out)
         current = out
-        changes.append(dict(section=number_, lane=lane, added=proposal["added"], removed=proposal["removed"],
-                            locked_count=len(scope["request"]["locked_notes"])))
+        changes.append(dict(section=number_, lane=code, added=proposal["added"], removed=proposal["removed"],
+                            locked_count=len(scope["request"]["locked_notes"]),
+                            **ev.detail(original, after, proposal, runner.plan, step)))
+    if alt is not None:
+        require(alt==data, "supplied TAKE differs from verified edits or original source")
     scores, metrics = runner.score(current, lead, track)
     require(scores["midi_tracks"] == baseline["midi_tracks"], "exported track count changed")
+    ev.protected(runner.original_tracks, runner.tracks, changes)
     row = compare(baseline, reference, scores, metrics)
-    added = [n for change in changes for n in change["added"]]
-    check_patch(row, added, profile)
-    row.update(source_sha256=digest(data), changes=len(added), sections=[c["section"] for c in changes])
+    row["windows"] = ev.contexts(runner.plan,runner.scopes,runner.tracks)
+    ev.explain(row,baseline,changes,runner.plan.get("goal",.9))
+    combined = []
+    for change in changes:
+        patch = runner.profiles.get(change["lane"])
+        evidence = ev.patch_evidence(change, patch, runner.tracks[change["track"]],runner.plan.get("kit",{}))
+        change["patch_evidence"] = evidence
+        if patch and patch.get("calibration"):
+            check_patch(row,change["added"],None)
+            denied = [x for x in evidence if x["status"] in ("blocked key","below floor")]
+            if denied:
+                row["patch_check"]["status"]="blocked"
+                if row["status"]=="eligible":
+                    row["status"]="calibrated patch refusal"
+        else:
+            check_patch(row,change["added"],patch)
+        if runner.plan.get("require_measured") and row["status"]=="eligible" and any(
+                x["status"]!="within measured band" for x in evidence):
+            row["status"]="unverified patch"
+        combined.append(row["patch_check"])
+    if len(combined)>1:
+        row["patch_check"]=dict(scopes=combined, status="blocked" if any(
+            x["status"]=="blocked" for x in combined) else "unverified")
+    for key, minimum in runner.plan.get("floors",{}).items():
+        if row["status"]=="eligible" and scores[key]<minimum:
+            row["status"]="below plan floor"
+    if row["status"]=="eligible" and scores["warnings"]>runner.plan.get("max_warnings",baseline["warnings"]):
+        row["status"]="plan warning limit"
+    row.update(source_sha256=digest(data), changes=sum(len(c["added"]) for c in changes),
+               sections=[c["section"] for c in changes])
     runner.remaining()
     return row, data, changes
 
@@ -254,7 +308,22 @@ def run_rows(runner, report, edits, args, base, part, track, baseline, reference
     def measure(edit):
         return evaluate(runner, base, part, edit, args.lead, track, baseline, reference, profile)
 
+    prior = runner.journal.resume(args,report,edits)
+    for completed in report["results"]:
+        if "scores" in completed:
+            seen.add((completed["source_sha256"],completed["scores"]["midi_sha256"]))
+    if prior:
+        old = report["results"][prior-1]
+        result, data, changes = measure(old["edit"])
+        require(result["status"]=="eligible" and result["scores"]==old["scores"] and
+                result["source_sha256"]==old["source_sha256"],"checkpoint winner failed revalidation")
+        best = rank(old)
+        report["recommendation"] = dict(index=prior, source=data.decode("utf-8"),
+            source_sha256=result["source_sha256"], patch_check=result["patch_check"], sections=changes,
+            added=[n for c in changes for n in c["added"]], removed=[n for c in changes for n in c["removed"]])
     for index, edit in enumerate(edits, 1):
+        if index <= report.get("resumed",0):
+            continue
         runner.remaining()
         row = dict(index=index, edit=edit)
         try:
@@ -272,6 +341,7 @@ def run_rows(runner, report, edits, args, base, part, track, baseline, reference
             row.update(status="failed", outcome="failed", reason=str(error))
         except ValueError as error:
             row.update(status="refused", outcome="refused", reason=str(error))
+        row["finished_seconds"] = round(time.monotonic()-runner.started,6)
         report["results"].append(row)
 
     # Give requested comparisons first use of the budget. Omission trials never enter the ranking.
@@ -279,9 +349,8 @@ def run_rows(runner, report, edits, args, base, part, track, baseline, reference
         if "scores" not in row or "bundle" not in row["edit"]:
             continue
         items = row["edit"]["bundle"]
-        row["remove_one"] = []
-        row["remove_group"] = []
-        for omitted in omissions(items):
+        done = len(row.setdefault("remove_one",[])) + len(row.setdefault("remove_group",[]))
+        for omitted in omissions(items)[done:]:
             runner.remaining()
             remaining = [x for i, x in enumerate(items, 1) if i not in omitted["indices"]]
             try:
@@ -332,7 +401,7 @@ def patch_profile(path, dialect, lane):
     raw = bounded_file(path, 16384)
     profile = json.loads(raw, object_pairs_hook=unique)
     require(isinstance(profile, dict) and set(profile) <=
-            {"dialect", "lane", "patch", "blocked_keys", "allowed_keys", "velocity_bands", "floor_db"}, "invalid patch profile")
+            {"dialect", "lane", "patch", "blocked_keys", "allowed_keys", "velocity_bands", "floor_db", "calibration"}, "invalid patch profile")
     require(profile.get("dialect") == dialect and profile.get("lane") == lane,
             "patch profile does not match dialect and edited lane")
     require(isinstance(profile.get("patch"), str) and profile["patch"].strip(), "missing patch name")
@@ -341,6 +410,12 @@ def patch_profile(path, dialect, lane):
         require(isinstance(keys, list) and all(type(k) is int and 0 <= k <= 127 for k in keys)
                 and len(set(keys)) == len(keys), "invalid patch key list")
     require("allowed_keys" not in profile or profile["allowed_keys"], "empty allowed_keys")
+    if "calibration" in profile:
+        cal = profile["calibration"]
+        require(isinstance(cal,dict) and all(isinstance(cal.get(k),str) and cal[k] for k in
+            ("kit","plugin_state","articulation","id","date")) and type(cal.get("offset")) is int
+            and abs(cal["offset"]) <= 127, "invalid patch calibration")
+        number(cal["gain_db"])
     bands = profile.get("velocity_bands", [])
     require(isinstance(bands, list) and bool(bands) == ("floor_db" in profile), "velocity bands need floor_db")
     if bands:
@@ -411,10 +486,20 @@ def review(args):
             continue
         require("holdout" not in str(path.absolute()).lower() and "holdout" not in str(path.resolve()).lower(),
                 "restricted input")
-    profile = patch_profile(args.patch_check, args.dialect, args.lane)
+    plan = json.loads(bounded_file(ev.safe(args.plan),262144),object_pairs_hook=unique,
+                      parse_constant=lambda _:require(False,"nonfinite plan")) if args.plan else {}
+    requested = ev.plan_scopes(plan, [], args.lane, args.section)
+    require(isinstance(plan.get("kit",{}),dict) and isinstance(plan.get("profiles",{}),dict), "invalid kit")
+    require(all(k in ("chart","midi") and 0<=number(v)<=1 for k,v in plan.get("floors",{}).items()),"invalid floors")
+    profiles = {k:patch_profile(ev.safe(v),args.dialect,k) for k,v in plan.get("profiles",{}).items()}
+    if args.patch_check:
+        require(args.lane not in profiles, "duplicate patch profile")
+        profiles[args.lane] = patch_profile(args.patch_check,args.dialect,args.lane)
+    profile = profiles.get(args.lane)
     original = bounded_file(args.source, 262144)
     require(digest(original) == args.sha256.lower(), "stale source SHA-256")
-    edits = json.loads(bounded_file(args.edits, 524288), object_pairs_hook=unique,
+    edit_bytes = bounded_file(args.edits, 524288)
+    edits = json.loads(edit_bytes, object_pairs_hook=unique,
                        parse_constant=lambda _: require(False, "nonfinite input"))
     require(isinstance(edits, list) and 1 <= len(edits) <= 256, "expected 1..256 explicit edits")
     report = dict(schema="mg.chart.review/1", source_sha256=digest(original), dialect=args.dialect,
@@ -431,10 +516,25 @@ def review(args):
             work = Path(folder)
             require(args.credit is None or 0 < len(args.credit) <= 4096, "invalid credit length")
             runner = Review(args.bin_dir.resolve(), start + args.seconds, work, args.dialect, args.weights, args.credit)
+            runner.started = start
+            runner.journal = ev.Journal(args, runner, plan, profiles)
+            runner.plan, runner.scopes, runner.profiles = plan, {}, profiles
+            report["plan"] = plan
             report["credit_override"] = args.credit is not None
             base = work / "original.mgchart"
             base.write_bytes(original)
-            part = runner.extract(base, args.lane, args.section)
+            part = runner.scope(base, args.lane, args.section)
+            if args.scope_only:
+                for e in edits:
+                    if isinstance(e,dict) and "alternative" in e:
+                        e = {"bundle":e["alternative"]["changes"]}
+                    requested.update((l,s) for l,s,_ in groups(e,args.section,args.lane))
+            for code, section in sorted(requested):
+                scope = runner.scope(base,code,section)
+                ev.scope_checks(plan, code,section,scope)
+            if args.scope_only:
+                return dict(baseline="scope only", source_sha256=digest(original),
+                            scopes=[ev.scope_plan(p) for p in runner.scopes.values()])
             lead_section = args.lead_section or args.section
             try:
                 pin = part if args.lead == args.lane and lead_section == args.section else runner.extract(
@@ -451,7 +551,19 @@ def review(args):
                           scope_sha256=part["request"]["scope_sha256"])
             baseline, reference = runner.score(base, args.lead, track)
             report["baseline"] = baseline
+            runner.original_tracks = runner.tracks
+            report["windows"] = ev.contexts(plan, runner.scopes, runner.tracks)
+            report["goal_check"] = ev.goal_check(baseline,plan.get("goal",.9))
+            report["dependence"] = ev.dependence(baseline)
+            if plan.get("repeat"):
+                repeat, _ = runner.score(base, args.lead, track, fresh=True)
+                noop, _, _ = evaluate(runner,base,part,{"morph":{"changes":[{"index":1,
+                    "velocity":part["request"]["notes"][0]["velocity"]}]}},args.lead,track,baseline,reference,profile)
+                report["control"] = dict(repeated=repeat==baseline, noop_midi=noop["scores"]["midi_sha256"]==baseline["midi_sha256"],
+                                         noise={k:repeat[k]-baseline[k] for k in ("chart","midi")})
+                require(report["control"]["repeated"] and report["control"]["noop_midi"], "control drift")
             run_rows(runner, report, edits, args, base, part, track, baseline, reference, profile)
+            review_audio.assess(plan.get("audio",[]),report,runner)
     except BudgetExpired:
         report["timed_out"] = True
     require(original == bounded_file(args.source, 262144), "source changed during review")
@@ -461,8 +573,11 @@ def review(args):
     if report["recommendation"]:
         report["decision"] = "review best completed candidate"
     report["completed"] = len(report["results"])
+    ev.finish_report(report)
+    require(args.edits.read_bytes()==edit_bytes,"edit input changed during review")
     report["elapsed_seconds"] = round(time.monotonic() - start, 4)
     report["pending"] = len(edits) - report["completed"]
+    report["supply"] = "caller-specified edits and supplied takes only"
     rows = report["results"]
     report["outcomes"] = {key: sum(r["outcome"] == key for r in rows)
                           for key in ("scored", "refused", "duplicate", "failed")}
@@ -472,6 +587,7 @@ def review(args):
     report["attribution"] = dict(requested=planned, completed=done, pending=planned-done)
     report["seconds"] = {key: round(v, 6) for key, v in runner.times.items()}
     report["seconds"]["other"] = max(0, report["elapsed_seconds"] - sum(runner.times.values()))
+    runner.journal.finish(report,args)
     return report
 
 
@@ -486,6 +602,11 @@ def main():
     parser.add_argument("--lead", required=True, help="fixed pitched lane for both analyses")
     parser.add_argument("--lead-section", type=int, help="section with sounding lead for track lookup")
     parser.add_argument("--edits", required=True, type=Path, help="JSON array of independent explicit edits")
+    parser.add_argument("--plan", type=Path)
+    parser.add_argument("--scope-only", action="store_true")
+    parser.add_argument("--history", type=Path)
+    parser.add_argument("--replay", type=Path)
+    parser.add_argument("--resume", type=Path)
     parser.add_argument("--credit", help="exact existing export credit for every compared MIDI")
     parser.add_argument("--patch-check", type=Path, help="local JSON patch profile for the edited lane")
     parser.add_argument("--tie-tolerance", type=float, default=0.0001, help="absolute score gap on the 0 to 1 scale")
@@ -496,7 +617,7 @@ def main():
         report = review(args)
         print(json.dumps(report, allow_nan=False, separators=(",", ":")))
         return 0 if "baseline" in report else 3
-    except (ValueError, RuntimeError, OSError, KeyError, IndexError, TypeError, RecursionError, OverflowError) as error:
+    except (AttributeError, ValueError, RuntimeError, OSError, KeyError, IndexError, TypeError, RecursionError, OverflowError) as error:
         print(json.dumps({"error": str(error), "recommendation": None}), file=sys.stderr)
         return 2
 

@@ -103,7 +103,7 @@ the original pattern, remove the override line and check the chart again.
 
 The Windows preview needs Python 3.10 or later. Run the script beside the
 matching Release binaries, or add `--bin-dir DIR`. The input is a JSON array
-of explicit, independent edits to one extracted lane. Each uses one of the
+of independent alternatives starting at the same original. Each uses one of the
 pitch fields of `chart.write` and optional one-based `note_indices`, or one
 `morph` object. Each entry starts from the same original section. For example:
 
@@ -163,7 +163,7 @@ retain full precision.
 #### Compare linked changes
 
 One array entry can contain a `bundle` of up to 64 manual changes across
-sections of the selected lane. The default `--section` must also have
+sections and lanes. The default `--section` must also have
 editable notes. Indices start at 1 within each section's original
 extraction. Combine fields for the same note in one object.
 
@@ -203,6 +203,103 @@ that loses still counts as scored. `attribution` counts omission trials
 separately. `seconds` splits analyser calls, verification calls (including
 extraction, writes, checks and export), and other work. The timer is a
 limit, so a completed list returns early.
+
+#### Linked reviews and evidence
+
+Keep `chart_review.py`, `review_evidence.py` and `review_audio.py` together.
+Use the corresponding Release binaries. The plan is structured data.
+`hypothesis` is a note for the history. No text is interpreted as an edit.
+
+```powershell
+$sha = (Get-FileHash original.mgchart -Algorithm SHA256).Hash
+python -I chart_review.py original.mgchart --sha256 $sha --edits edits.json --lane BASS --section 3 --lead GTL --weights funk --dialect funk --plan plan.json --history local-history
+```
+
+Example edits file for a supplied performance, with one-based indices:
+
+```json
+[{"bundle":[
+  {"lane":"BASS","section":3,"index":1,"velocity":110,"group":"a"},
+  {"lane":"CLAV","section":2,"index":2,"velocity":75,"group":"b"}
+]}]
+```
+
+Add `--scope-only` to see the original events, their identities, section
+names, beats and absolute ticks. A change uses the default lane unless it
+specifies another one. Each lane and section is extracted from the original
+again before a linked change. A mismatch invalidates the entire alternative.
+The review checks physical tracks separately even when channels coincide.
+Use `{"alternative":{"path":"take.mgchart","sha256":"…","changes":[…]}}`
+for an existing take that must match declared manual edits byte for byte.
+An unrelated chart or a different serialization is refused.
+
+Example plan:
+
+```json
+{
+  "goal":0.9, "hypothesis":"Compare a quiet passage with its return",
+  "repeat":true, "floors":{"chart":0.7}, "max_warnings":0,
+  "all_lanes":["start"],
+  "locks":[{"lane":"BASS","section":3,"index":1,"fields":["pitch","release"]}],
+  "windows":[{"lane":"BASS","section":3,"label":"quiet"},
+             {"lane":"CLAV","section":2,"label":"return"}]
+}
+```
+
+A lock accepts an event `id` from the preview, an `index`, or both.
+Field names are `start`, `release`, `duration`, `velocity` and `pitch`.
+Omitting fields protects the entire event. Timing is in local ticks.
+Use `stops` with lane, section, start and exclusive end to protect silence.
+All named scopes must have editable interior notes. The `counts` object distinguishes evaluated requests, distinct changed MIDI,
+eligible requests and distinct eligible MIDI. `leader_changes` tracks the
+best eligible deltas against elapsed seconds. Rows carried into a resumed
+run keep their previous time. Omission trials never count as alternatives.
+The conductor, resets,
+controllers, attack count, crossing notes and routing are always protected.
+Repeat mode remeasures the baseline and checks a no-op MIDI export.
+
+Read `goal_check` before interpreting a gain. `dependence` tests whether
+the two composites share proportional metric contributions on this input.
+This is not a general identity. `cliffs` flags absolute metric changes of
+at least 0.05. Inspect `range_change` for the applied and inferred tunings
+and first out-of-range events. `evidence` gives changed events, controls
+at attack and release, and per-bar dynamics. Bars are section-relative.
+`worst_bar` prioritizes lost attacks, then a drop in mean velocity. These
+are review cues. The tool does not infer musical intent from them.
+Window overlap counts the first 256 attacks against other parts as a
+symbolic indication of density. Only audio can establish actual masking.
+
+**Patch evidence.** Map lane codes to profile paths in `profiles`. For
+calibrated sample keys include a `calibration` object in the profile.
+The plan's `kit` object maps each lane to its actual calibration identity.
+Use identical values for `kit`, `plugin_state`, `articulation`, `id`,
+`date`, integer semitone `offset` and `gain_db`. A mismatch leaves the
+response unmeasured. Input plus offset gives the trigger key. Keep the
+original pitch for analysis. Compare probes and floor in the same units.
+Use `require_measured:true` to disqualify unmeasured changes. MIDI volume (controller 7), expression (controller 11)
+and bend (-1, raw 14-bit) are observations, not predicted loudness.
+Simple profiles without calibration retain their existing input-key contract.
+
+**Audio.** Optional plan array `audio` accepts pairs with one-based result
+`index`, `start` and `seconds` (0.5 to 12), and `before` and `after`
+objects. Each object requires `wav`, `sha256`, `midi_sha256`, `kit`,
+`mix` and `origin` (song time at file start, seconds). Use your own
+stereo 16-bit integer WAV files. FFmpeg on PATH measures loudness and true peak.
+The comparison applies gain to measurements only. No render or audio
+file is written. Specify `rests` and `attacks` as pairs of seconds relative
+to the window. A rest rising over 6 dB or an attack falling over 12 dB
+is flagged for listening. Include `target_stem` and `backing_stem` with the
+same binding fields on each side to inspect 1–4 kHz level competition
+in 50 ms windows. Without stems, instrument attribution is inconclusive.
+
+**Local records.** Use a trusted private directory outside the repository
+for `--history DIR`. It contains measurements and review records, including
+manual edits and failure reasons. Inspect one with
+`python -I review_evidence.py RECORD.json`. Repeat the original call with
+`--resume RECORD.json` to continue a time-limited run, or `--replay RECORD.json`
+to bypass stored measurements and check drift. Use original inputs.
+Replay suppresses recommendations on drift. The manifest is evidence,
+not a signed credential. Paths are resolved from the invocation directory.
 
 ## Inspect a chart
 

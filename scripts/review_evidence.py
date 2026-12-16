@@ -1,0 +1,560 @@
+"""Local evidence for supplied MG Chart comparisons. No model or audio engine."""
+from collections import Counter, defaultdict
+from pathlib import Path
+import bisect
+import hashlib
+import json
+import math
+import statistics
+import time
+
+
+def require(ok, reason):
+    if not ok:
+        raise ValueError(reason)
+
+
+def fingerprint(obj):
+    data = json.dumps(obj, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+    return hashlib.sha256(data).hexdigest()
+
+
+def file_hash(path):
+    with path.open("rb") as f:
+        h = hashlib.sha256()
+        for block in iter(lambda: f.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def safe(path):
+    p = Path(path)
+    for item in (p.absolute(), p.resolve()):
+        require("holdout" not in str(item).lower(), "restricted input")
+    return p
+
+
+class Journal:
+    """Only trust locally produced JSON measurements for matching binaries and inputs."""
+    def __init__(self, args, runner, plan, profile):
+        self.folder = safe(args.history) if args.history else None
+        if self.folder:
+            self.folder.mkdir(parents=True, exist_ok=True)
+        self.inputs = dict(source=args.sha256.lower(), weights=args.weights, dialect=args.dialect,
+                           lead=args.lead, lead_section=args.lead_section, lane=args.lane, section=args.section,
+                           credit=args.credit, profile=fingerprint(profile), plan=fingerprint(plan),
+                           build={p.name: file_hash(p) for p in (runner.cli, runner.studio, Path(__file__),
+                           Path(__file__).with_name("chart_review.py"), Path(__file__).with_name("review_audio.py"))})
+        self.key = fingerprint(self.inputs)
+        self.hits = 0
+        self.saved = 0
+        self.memory = {}
+        self.replay = bool(args.replay)
+
+    def cached(self, key, compute):
+        token = fingerprint([self.key, key])
+        path = self.folder / (token + ".json") if self.folder else None
+        if token in self.memory:
+            self.hits += 1
+            return self.memory[token]
+        if path and not self.replay and not path.is_symlink() and path.exists():
+            try:
+                obj = json.loads(safe(path).read_bytes())
+                if fingerprint([token, obj["value"]]) == obj["digest"]:
+                    self.hits += 1
+                    self.memory[token] = obj["value"]
+                    return obj["value"]
+            except (OSError, ValueError, TypeError, KeyError):
+                pass
+        value = compute()
+        self.memory[token] = value
+        if path and not self.replay:
+            item = dict(value=value, digest=fingerprint([token, value]))
+            try:
+                with path.open("x", encoding="utf-8") as f:
+                    json.dump(item, f, allow_nan=False)
+                self.saved += 1
+            except FileExistsError:
+                pass
+        return value
+
+    def resume(self, args, report, edits):
+        if not args.resume:
+            return None
+        require(not self.replay, "choose replay or resume")
+        record = json.loads(safe(args.resume).read_bytes())
+        integrity = record.pop("record_sha256")
+        require(fingerprint(record)==integrity, "checkpoint damaged")
+        require(record["dependencies"]==self.inputs and record["proof"]["edits"]==file_hash(args.edits)
+                and record["tie_tolerance"]==args.tie_tolerance and record["baseline"]==report["baseline"],
+                "checkpoint inputs changed")
+        rows = record["results"]
+        require(len(rows)<=len(edits), "invalid checkpoint count")
+        for idx,r in enumerate(rows):
+            require(r["edit"] == edits[idx] and r["index"] == idx+1, "checkpoint order changed")
+            if isinstance(r["edit"],dict) and "alternative" in r["edit"]:
+                ref = r["edit"]["alternative"]
+                require(file_hash(safe(ref["path"]))==ref["sha256"], "supplied take changed")
+        report["results"].extend(rows)
+        report["resumed"] = len(rows)
+        return record["ranking"][0] if record["ranking"] else None
+
+    def finish(self, report, args):
+        report["cache"] = dict(hits=self.hits, saved=self.saved, dependency_sha256=self.key)
+        report["dependencies"] = self.inputs
+        report["stop_reason"] = "budget" if report["timed_out"] else "list exhausted"
+        proof = dict(inputs=self.inputs, edits=file_hash(args.edits), tolerance=args.tie_tolerance,
+                     baseline_measurements=fingerprint(report.get("baseline")), audio=fingerprint(report.get("audio")),
+                     controls=report.get("control"),
+                     baseline=report.get("baseline", {}).get("midi_sha256"),
+                     results=[fingerprint({k: r.get(k) for k in ("index", "edit", "status", "source_sha256",
+                              "scores", "delta", "patch_check", "remove_one", "remove_group")}) for r in report["results"]],
+                     ranking=report["ranking"])
+        report["proof"] = proof
+        if args.replay:
+            old = json.loads(safe(args.replay).read_bytes())["proof"]
+            drift = [k for k in proof if k != "inputs" and old.get(k) != proof[k]]
+            drift += ["inputs."+k for k in self.inputs if self.inputs[k] != old["inputs"].get(k)]
+            report["replay"] = dict(match=not drift, drift=drift)
+            if drift:
+                report.update(recommendation=None, decision="retain original: replay drift")
+        report["brief"] = (
+            f"{report['completed']}/{report['requested']} comparisons completed. "
+            f"{len(report['ranking'])} passed both score checks and the configured guards. "
+            f"Decision: {report['decision']}. "
+            "Keep the same lead, weights, coverage and protected events. "
+            "A score increase does not establish an audible improvement. " + report["next_measurement"])
+        if self.folder:
+            path = self.folder / ("review-" + str(time.time_ns()) + ".json")
+            record = dict(report)
+            if report.get("recommendation"):
+                record["recommendation"] = {k: v for k, v in report["recommendation"].items() if k != "source"}
+            record["record_sha256"] = fingerprint(record)
+            with path.open("x", encoding="utf-8") as f:
+                json.dump(record, f, allow_nan=False)
+            report["history_record"] = str(path)
+
+
+def midi_events(raw):
+    """Read only the explicit-status, 480 PPQ SMF subset emitted by chart_smf.cpp."""
+    tracks = {}
+    offset = 14
+    for i in range(int.from_bytes(raw[10:12], "big")):
+        require(raw[offset:offset+4] == b"MTrk", "missing MIDI chunk")
+        size = int.from_bytes(raw[offset+4:offset+8], "big")
+        data = raw[offset+8:offset+8+size]
+        require(len(data) == size, "short MIDI chunk")
+        offset += size + 8
+        j = tick = 0
+        name = None
+        notes, controls, other = [], [], []
+        active = {}
+
+        def integer():
+            nonlocal j
+            n = 0
+            for _ in range(4):
+                v = data[j]
+                j += 1
+                n = (n << 7) + (v & 127)
+                if v < 128:
+                    return n
+            raise ValueError("invalid MIDI length")
+
+        while j < len(data):
+            tick += integer()
+            status = data[j]
+            j += 1
+            if status == 255:
+                kind = data[j]
+                j += 1
+                length = integer()
+                payload = data[j:j+length]
+                j += length
+                if kind == 3:
+                    name = payload.decode("utf8")
+                other.append((tick, status, kind, payload))
+                continue
+            require(128 <= status < 240, "unexpected MIDI status")
+            kind, channel = status >> 4, status & 15
+            a = data[j]
+            j += 1
+            b = 0
+            if kind not in (12, 13):
+                b = data[j]
+                j += 1
+            if kind == 9 and b:
+                require((channel, a) not in active, "ambiguous MIDI attack")
+                active[channel, a] = (tick, b)
+            elif kind in (8, 9):
+                start, vel = active.pop((channel, a))
+                notes.append((start, tick-start, a, vel, channel))
+            else:
+                other.append((tick, status, a, b))
+                if kind in (11, 14):
+                    controls.append((tick, a if kind == 11 else -1, b if kind == 11 else a+128*b))
+        require(not active and j == size, "invalid MIDI track ending")
+        key = name if i else "conductor"
+        require(key and key not in tracks, "missing or duplicate track name")
+        tracks[key] = dict(notes=sorted(notes), controls=controls, other=other,
+                           digest=hashlib.sha256(data).hexdigest())
+    require(offset == len(raw), "extra MIDI data")
+    return tracks
+
+
+def state(track, tick):
+    previous, following = {}, {}
+    for at, number, value in track["controls"]:
+        if number not in (7, 11, -1):
+            continue
+        if at <= tick:
+            previous[str(number)] = value
+        else:
+            following.setdefault(str(number), dict(in_ticks=at-tick, value=value))
+    pos = bisect.bisect_right(track["notes"], (tick, math.inf))
+    return dict(values=previous, next_control=following,
+                next_attack_ticks=track["notes"][pos][0]-tick if pos < len(track["notes"]) else None)
+
+
+def tuple4(n):
+    return (n["start"], n["duration"], n["pitch"], n["velocity"])
+
+
+def event_id(part, i):
+    return fingerprint([part["request"]["scope_sha256"], i, part["request"]["notes"][i-1]])
+
+
+def location(part, n):
+    metres = part["context"]["metres"]
+    bar = bisect.bisect_right([m["start"] for m in metres], n["start"])-1
+    m = metres[bar]
+    return dict(bar=bar+1, beat=1+(n["start"]-m["start"])*m["denominator"]/1920,
+                tick=part["begin_tick"]+n["start"])
+
+
+def resolve(part, lock):
+    notes = part["request"]["notes"]
+    index = lock.get("index")
+    if index is None and "id" in lock:
+        index = next((i for i in range(1, len(notes)+1) if event_id(part, i) == lock["id"]), None)
+    require(type(index) is int and 1 <= index <= len(notes), "unknown protected event")
+    require(lock.get("id", event_id(part, index)) == event_id(part, index), "stale event ID")
+    return index
+
+
+def scope_plan(part):
+    req = part["request"]
+    return dict(lane=req["lane"], section=req["section"], name=part["section_name"], track=part["track"],
+                scope_sha256=req["scope_sha256"], locked=req["locked_notes"],
+                events=[dict(index=i, id=event_id(part, i), **location(part, n), **n)
+                        for i, n in enumerate(req["notes"], 1)])
+
+
+def check_fields(notes, after, indices, fields):
+    def projected(n):
+        return tuple(n["start"]+n["duration"] if f == "release" else n[f] for f in fields)
+    # Whole-lane invariants include multiplicity even when attacks are simultaneous.
+    require(not (Counter(projected(notes[i-1]) for i in indices) - Counter(map(projected, after))),
+            "protected fields changed: " + ",".join(fields))
+
+
+def verify(part, after, plan, step, mapping=None):
+    lane, sect = part["request"]["lane"], part["request"]["section"]
+    before = part["request"]["notes"]
+    allowed = {"start", "duration", "pitch", "velocity", "release"}
+    global_fields = plan.get("all_lanes", [])
+    require(set(global_fields) <= allowed, "unknown lock field")
+    manual = step.get("morph", {}).get("changes", [])
+    explicit = mapping is not None or ("morph" in step and "strategy" not in step["morph"])
+    expected = [dict(n) for n in before]
+    if explicit:
+        for change in mapping if mapping is not None else manual:
+            expected[change["index"]-1].update(change)
+        require(Counter(map(tuple4,expected)) == Counter(map(tuple4,after)), "event mapping changed on readback")
+        for change in manual:
+            require(all(expected[change["index"]-1][k] == v for k,v in change.items() if k!="index"),
+                    "manual override lost")
+    else:
+        def stable(n):
+            return (n["start"],n["duration"],n["velocity"])
+        identities = {stable(n):n for n in after}
+        if len(identities) == len(before):
+            expected = [identities[stable(n)] for n in before]
+            explicit = True
+    if global_fields:
+        if explicit:
+            for i,n in enumerate(expected):
+                check_fields(before,[n],[i+1],global_fields)
+        else:
+            require("pitch" not in global_fields, "cannot prove pitch lock on ambiguous simultaneous notes")
+            check_fields(before, after, range(1, len(before)+1), global_fields)
+    for lock in plan.get("locks", []):
+        if (lane, sect) != (lock["lane"], lock["section"]):
+            continue
+        i = resolve(part, lock)
+        fields = lock.get("fields", sorted(allowed))
+        require(fields and set(fields) <= allowed, "unknown protected field")
+        if explicit:
+            check_fields(before, [expected[i-1]], [i], fields)
+        else:
+            require(tuple4(before[i-1]) in map(tuple4, after), "ambiguous protected transformation")
+    for rest in plan.get("stops", []):
+        if (lane, sect) == (rest["lane"], rest["section"]):
+            require(not any(n["start"] < rest["end"] and n["start"]+n["duration"] > rest["start"]
+                            for n in after + [dict(n, start=n["start"]-part["begin_tick"])
+                                              for n in part["request"]["locked_notes"]]), "protected stop breached")
+    return expected if explicit else None
+
+
+def protected(before, after, changes):
+    require(list(before) == list(after), "ordered MIDI routing changed")
+    scopes = defaultdict(list)
+    for c in changes:
+        scopes[c["track"]].append((c["begin"], c["end"]))
+    for key, original in before.items():
+        new = after[key]
+        if key not in scopes:
+            require(original["digest"] == new["digest"], "protected chunk changed: " + key)
+        else:
+            require(original["other"] == new["other"], "controller or metadata changed: " + key)
+            def outside(t):
+                return [n for n in t["notes"] if not any(a <= n[0] and n[0]+n[1] <= b for a,b in scopes[key])]
+            require(outside(original) == outside(new), "protected notes changed: " + key)
+
+
+def describe(notes):
+    if not notes:
+        return dict(count=0)
+    starts = sorted(n["start"] for n in notes)
+    return dict(count=len(notes), low=min(n["pitch"] for n in notes), high=max(n["pitch"] for n in notes),
+                mean_velocity=statistics.mean(n["velocity"] for n in notes),
+                median_duration=statistics.median(n["duration"] for n in notes),
+                median_gap=statistics.median(b-a for a,b in zip(starts, starts[1:])) if len(notes)>1 else None,
+                span=max(n["start"]+n["duration"] for n in notes)-starts[0])
+
+
+def detail(part, after, proposal, plan, step):
+    before = part["request"]["notes"]
+    expected = verify(part, after, plan, step, proposal.get("event_changes"))
+    events = []
+    if expected:
+        for i, (a, b) in enumerate(zip(before, expected), 1):
+            if tuple4(a) != tuple4(b):
+                events.append(dict(index=i, id=event_id(part,i), before=a,
+                                   after=dict(zip(("start","duration","pitch","velocity"), tuple4(b))),
+                                   original=location(part,a), location=location(part,b)))
+    else:
+        for n in proposal["added"]:
+            events.append(dict(index=None, after=n, location=location(part,n)))
+    bars = []
+    for key in ("before", "after"):
+        grouped = defaultdict(list)
+        for n in before if key=="before" else after:
+            grouped[location(part,n)["bar"]].append(n)
+        bars.append(grouped)
+    differences = []
+    for bar in sorted(set(bars[0]) | set(bars[1])):
+        old, new = (describe(x[bar]) for x in bars)
+        if old != new:
+            differences.append(dict(bar=bar, before=old, after=new,
+                                    velocity_drop=old.get("mean_velocity",0)-new.get("mean_velocity",0),
+                                    lost_attacks=max(0, old["count"]-new["count"])))
+    return dict(track=part["track"], begin=part["begin_tick"], end=part["end_tick"],
+                scope_sha256=part["request"]["scope_sha256"], events=events, bars=differences,
+                before=describe(before), after=describe(after))
+
+
+def patch_evidence(change, profile, track, kit):
+    result = []
+    for event in change["events"]:
+        n = event["after"]
+        at = event["location"]["tick"]
+        identity = (profile or {}).get("calibration")
+        current = kit.get(change["lane"])
+        calibrated = bool(identity and current and all(identity[k] == current.get(k)
+                          for k in ("kit", "plugin_state", "articulation", "offset", "gain_db", "id", "date")))
+        offset = identity["offset"] if calibrated else 0
+        trigger = n["pitch"] + offset
+        entry = dict(lane=change["lane"], section=change["section"], index=event["index"],
+                     written=n["pitch"], velocity=n["velocity"], trigger=trigger if calibrated else None,
+                     calibration_id=identity["id"] if calibrated else None,
+                     attack=state(track, at), release=state(track, at+n["duration"]), duration=n["duration"])
+        if not calibrated:
+            entry["status"] = "unmeasured: missing or mismatched calibration"
+        else:
+            band = next((b for b in profile.get("velocity_bands", []) if b["key"] == trigger and
+                         b["low"] <= n["velocity"] <= b["high"]), None)
+            entry["status"] = "unmeasured velocity"
+            if trigger in profile.get("blocked_keys", []) or not 0 <= trigger <= 127 or (
+                    "allowed_keys" in profile and trigger not in profile["allowed_keys"]):
+                entry["status"] = "blocked key"
+            elif band:
+                entry["probe_db"] = band["db"]
+                entry["gain_db"] = identity["gain_db"]
+                entry["status"] = "below floor" if band["db"] < profile["floor_db"] else "within measured band"
+        result.append(entry)
+    return result
+
+
+def dependence(scores):
+    chart, midi = (scores["bounds"][k]["bottlenecks"] for k in ("chart","midi"))
+    c, m = ({t["metric"]:t for t in terms} for terms in (chart,midi))
+    if not c or not c.keys() <= m.keys():
+        return {"status":"unresolved"}
+    scale = scores["chart_coverage"]/scores["midi_coverage"]
+    if any(abs(m[k]["weight"] - scale*c[k]["weight"]) > 1e-9 or
+           abs(m[k]["contribution"] - scale*c[k]["contribution"]) > 1e-9 for k in c):
+        return {"status":"shared terms differ"}
+    return dict(status="shared weighted terms match on this observation", slope=scale,
+                intercept=sum(t["contribution"] for k,t in m.items() if k not in c),
+                midi_only=sorted(m.keys()-c.keys()), independent_votes=False)
+
+
+def explain(row, baseline, changes, goal):
+    summary = row["scores"]
+    row["thresholds"] = {k:dict(before=baseline[k], after=summary[k], above=summary[k]>goal,
+                                 crossed=(baseline[k]>goal)!=(summary[k]>goal)) for k in ("chart","midi")}
+    row["dependence"] = dependence(summary)
+    old, new = baseline["ranges"], summary["ranges"]
+    if old != new:
+        prior_ranges = {r["track"]:r for r in old["tracks"]}
+        changed = [dict(before=prior_ranges.get(r["track"]),after=r) for r in new["tracks"]
+                   if prior_ranges.get(r["track"]) != r]
+        row["range_change"] = dict(before=old["applied"], after=new["applied"],
+            inferred_before=old["inferred"], inferred_after=new["inferred"], tracks=changed,
+            rule="Low tuning uses the fourth qualifying low note on the program, not a single stray.",
+            first_violations=[r for r in new["tracks"] if r["first_outside"] and r not in old["tracks"]])
+    if baseline.get("key_estimate")!=summary.get("key_estimate"):
+        row["key_change"] = {"before":baseline.get("key_estimate"),"after":summary.get("key_estimate")}
+    row["evidence"] = changes
+    bars = [dict(lane=c["lane"],section=c["section"],**b) for c in changes for b in c["bars"]]
+    row["worst_bar"] = max((b for b in bars if b["lost_attacks"] or b["velocity_drop"]>0),
+                           key=lambda b:(b["lost_attacks"],b["velocity_drop"]),default=None)
+    row["bar_summary"] = dict(changed=len(bars), mean_velocity_drop=statistics.mean(
+                             b["velocity_drop"] for b in bars) if bars else 0,
+                             bars_losing_attacks=sum(bool(b["lost_attacks"]) for b in bars))
+    row["cliffs"] = [dict(side=k,metric=name,delta=v) for k in ("chart","midi")
+                     for name,v in row["metric_delta"][k].items() if abs(v)>=.05]
+    row["single_event"] = sum(len(c["events"]) for c in changes)==1
+    row["performance_signature"] = fingerprint([(c["lane"], c["section"], c["after"]) for c in changes])
+
+
+def finish_report(report):
+    scored = [r for r in report["results"] if "scores" in r]
+    summaries = defaultdict(list)
+    for row in scored:
+        row["context_changes"] = [
+            dict(label=cur["label"], attack_delta=cur["count"]-old["count"],
+                 overlap_delta=cur["overlap"]-old["overlap"],
+                 mean_velocity_delta=(cur["mean_velocity"]-old["mean_velocity"]
+                                      if cur["count"] and old["count"] else None))
+            for old,cur in zip(report["windows"],row["windows"])]
+        summaries[row["performance_signature"]].append(row["index"])
+        if row.get("single_event") and row.get("cliffs"):
+            row["cliff_warning"] = "One changed event coincides with a metric jump. Inspect the named metric before extrapolating."
+    report["same_performance_summary"] = [v for v in summaries.values() if len(v)>1]
+    by_midi = defaultdict(list)
+    for r in scored:
+        by_midi[r["scores"]["midi_sha256"]].append(r["index"])
+    report["counts"] = dict(evaluated=len(scored), distinct_midi=len(by_midi),
+        distinct_changed_midi=len(set(by_midi)-{report.get("baseline",{}).get("midi_sha256")}),
+        distinct_sources=len({r["source_sha256"] for r in scored}), eligible=len(report["ranking"]),
+        distinct_eligible_midi=len({r["scores"]["midi_sha256"] for r in scored if r["status"]=="eligible"}),
+        linked=sum(isinstance(r["edit"],dict) and "bundle" in r["edit"] for r in scored),
+        supplied=sum("alternative" in r["edit"] for r in scored))
+    report["leader_changes"] = []
+    leader = None
+    for row in scored:
+        if row["status"]!="eligible":
+            continue
+        pair = row["delta"].values()
+        order = (min(pair),sum(pair))
+        if leader is None or order>leader:
+            leader=order
+            report["leader_changes"].append(dict(index=row["index"],delta=row["delta"],
+                previous_run=row["index"]<=report.get("resumed",0), seconds=row["finished_seconds"]))
+    report["identical_exports"] = [ids for ids in by_midi.values() if len(ids)>1]
+    for tie in report["near_ties"]:
+        a,b = (report["results"][i-1] for i in (report["ranking"][0],tie["index"]))
+        tie["different_performance_summary"] = a["performance_signature"]!=b["performance_signature"]
+        tie["different_midi"] = a["scores"]["midi_sha256"]!=b["scores"]["midi_sha256"]
+    report["next_measurement"] = ("Compare the changed phrase against the return with matched audio."
+                                  if report["ranking"] else "Inspect fixed metric gaps, refusals and coverage before repeating.")
+
+def plan_scopes(plan, edits, lane, section):
+    require(isinstance(plan, dict) and set(plan) <= {"hypothesis","goal","locks","stops","all_lanes",
+            "windows","repeat","kit","audio","profiles","require_measured","max_warnings","floors"},
+            "unrecognized plan field")
+    require(isinstance(plan.get("hypothesis",""),str), "invalid hypothesis")
+    goal = plan.get("goal",.9)
+    require(type(goal) in (int,float) and 0<=goal<=1, "use a goal from zero to one")
+    for key in ("repeat","require_measured"):
+        require(type(plan.get(key, False)) is bool, "invalid flag")
+    require(set(plan.get("all_lanes", [])) <= {"start","release","duration","velocity","pitch"}, "invalid global lock")
+    scopes = {(lane,section)}
+    for key in ("locks","stops","windows"):
+        require(isinstance(plan.get(key,[]),list), "expected a list for "+key)
+        for item in plan.get(key,[]):
+            require(isinstance(item,dict) and isinstance(item["lane"],str) and
+                    type(item["section"]) is int and item["section"]>0, "invalid review location")
+            scopes.add((item["lane"], item["section"]))
+    require(isinstance(plan.get("audio",[]),list), "audio must be an array")
+    require(type(plan.get("max_warnings",0)) is int and plan.get("max_warnings",0)>=0, "invalid warning limit")
+    return scopes
+
+
+def scope_checks(plan, lane, section, part):
+    notes = part["request"]["notes"]
+    for lock in plan.get("locks",[]):
+        if (lane,section)==(lock["lane"],lock["section"]):
+            resolve(part,lock)
+            require(set(lock)<= {"lane","section","index","id","fields"} and
+                    set(lock.get("fields",["start"])) <= {"start","release","duration","velocity","pitch"},
+                    "unsupported lock")
+    for stop in plan.get("stops",[]):
+        if (lane,section)==(stop["lane"],stop["section"]):
+            require(0<=stop["start"]<stop["end"]<=part["end_tick"]-part["begin_tick"],"invalid stop")
+    verify(part,notes,plan,{"morph":{"changes":[]}})
+
+
+def contexts(plan, scopes, data):
+    windows = []
+    for item in plan.get("windows",[]):
+        part = scopes[item["lane"],item["section"]]
+        start,end = part["begin_tick"], part["end_tick"]
+        selected = data[part["track"]]["notes"]
+        active = [n for n in selected if start<=n[0]<end]
+        surrounding = sum(start<=n[0]<end for name,v in data.items() if name!=part["track"] for n in v["notes"])
+        windows.append(dict(label=item.get("label",part["section_name"]),lane=item["lane"],section=item["section"],
+                            other_attacks_per_bar=surrounding/len(part["context"]["metres"]),
+                            count=len(active), mean_velocity=statistics.mean(n[3] for n in active) if active else None,
+                            overlap=sum(any(a < t+d and a+length > t for name,v in data.items()
+                                if name!=part["track"] for a,length,*_ in v["notes"]
+                                if start<=a<end) for t,d,*_ in active[:256]), overlap_observed=min(len(active),256)))
+    return windows
+
+
+def goal_check(summary, goal):
+    out = {}
+    for side, bound in summary["bounds"].items():
+        losses = dict(bound["constraint_gaps"])
+        losses.update({v["metric"]:v["gap"] for v in bound["bottlenecks"] if v["fixed"]})
+        out[side] = dict(goal=goal, strict_goal_blocked=bound["joint_upper_bound"]<=goal,
+                         margin=bound["joint_upper_bound"]-goal,
+                         constraints=sorted(losses.items(),key=lambda x:-x[1]))
+    return out
+
+
+def history_summary(path):
+    record = json.loads(safe(path).read_bytes())
+    require(record.pop("record_sha256")==fingerprint(record), "record integrity check failed")
+    return {k:record.get(k) for k in ("plan","source_sha256","lead_track","dependencies","stop_reason",
+            "requested","completed","outcomes","ranking","decision","next_measurement","brief")}
+
+
+if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser(description="Retrieve summaries of named local review records")
+    parser.add_argument("records",nargs="+",type=Path)
+    for filename in parser.parse_args().records:
+        print(json.dumps(history_summary(filename)))
