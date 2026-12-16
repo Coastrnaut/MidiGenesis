@@ -552,3 +552,11 @@ makes the format change a dated event: charts before the new format version and 
 different languages, so R1-R4 comparisons pin the format version as well as the prompt sheet and the judge.
 MG-3636 carries the syncopation target band as an open choice; MG-3626 carries no riff guard until the owner writes a
 riff rule.
+
+**Owner riff rule (relayed by Music; owner in the Music session about 20:20 EST, "as recommended", option B):** in a
+backing riff (a figure repeated more than 4 times) a note may move one half-step only if it stays in key and fits the
+chord, every interval keeps its direction, the same change is made in every repeat, and rhythm and octave are
+unchanged. Hooks and answers stay exact. Music is re-ruling the riff-touching steps against it with per-condition
+evidence (music-work/a17-riff/rulings.tsv). Research will test the pre-registered riff guard, unchanged, against those
+new rulings, and separately a checker that encodes the four conditions directly; only the first counts as an
+out-of-sample test of the earlier measure.
