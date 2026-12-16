@@ -17,6 +17,7 @@ Given the same inputs and the same binary, When the report runs twice, Then both
 - FR-5. The ceilings, term values and gaps come from the same functions as single-title suggest (pair verification, chart known terms, joint bounds, fixed-timing ceiling). P5 and P95 come from the same rule as expression.velocity_range, and must reproduce the measured span or the row is `unknown`. An `unknown` row has null R, ceilings, minimum span and maximum P5.
 - FR-6. Numbers are written with shortest round-trip precision. The report holds no paths, timestamps or durations. The command writes only REPORT and refuses a REPORT that resolves to an input. Without --json it prints a one-line count summary; with --json, the counts as JSON.
 - FR-7. No MCP tool. The review stdio server takes inline content and never file paths, and this command reads a list of on-disk files and writes a file. Per-title parity is kept by testing that a batch row equals single-title suggest's fixed_timing and chart terms for the same pair.
+- FR-8. An optional forced_non_steps column (a JSON integer in the JSON form) adds a `forced` object to that row: the hook-locked ceilings from the same forced non-step model as suggest's protected_timing. Rows without it carry no `forced` object, so the default report is unchanged.
 
 ## Success criteria
 
@@ -24,3 +25,4 @@ SC-1. On synthetic fixtures, a conditional row equals single-title suggest's fix
 SC-2. A fixture lead with no leap gives an `unknown` row with no ceiling number, and a stale digest gives an `unknown` row while other rows stay conditional.
 SC-3. Two runs give byte-identical reports; refused batches leave no report.
 SC-4. The private check (reported, never committed): ids 003 and 124 match the reference CSVs to 1e-9; 14 ids have no span at most 126 and 179 have one; 061 is `unknown`.
+SC-5. A forced row's `forced` object equals suggest's protected_timing for the same count with all starts and pitches locked, and its unforced fields equal the plain row.

@@ -7,3 +7,4 @@
 - [x] T005 Add cli.suggest_batch on synthetic fixtures: parity, unknown rows, determinism and refusals.
 - [x] T006 Document the command and the no-MCP reason in docs/cli/README.md.
 - [x] T007 Run the private 200-title check locally and report (a)-(d) and the runtime.
+- [x] T008 Add the optional forced_non_steps hook-locked ceiling (FR-8) and its test.

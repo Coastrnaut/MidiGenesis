@@ -259,7 +259,9 @@ points, R (the fixed timing sum), P5, P95 and the span, the ceilings at the
 current span, at 119 and at 126, and the smallest span above the goal. The
 numbers come from the same code as suggest's fixed_timing. A row is
 `conditional`, or `unknown` with a reason and no ceiling. One failed title
-does not stop the others. The command writes only --out, and a rerun gives
+does not stop the others. An optional forced_non_steps column adds a
+`forced` object with the hook-locked ceilings (the protected_timing model).
+The command writes only --out, and a rerun gives
 the same bytes. There is no stdio tool for it, because that server never
 takes file paths; use chart.suggest per title.
 
