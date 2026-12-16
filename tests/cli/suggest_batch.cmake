@@ -26,17 +26,22 @@ file(SHA256 "${source}" sourceSha)
 file(SHA256 "${midi}" midiSha)
 run(0 suggest "${source}" --reference-midi "${midi}" --dialect funk --weights funk --lead CLAV --json)
 set(single "${report}")
+file(WRITE "${DIR}/pin.json" "{\"all_lanes\":[\"start\",\"pitch\"]}")
+run(0 suggest "${source}" --reference-midi "${midi}" --dialect funk --weights funk --lead CLAV --plan "${DIR}/pin.json" --json)
+string(JSON pinned GET "${report}" protected_timing)
+string(JSON forcedCount GET "${pinned}" forced_non_steps)
 
 set(zero "0000000000000000000000000000000000000000000000000000000000000000")
 file(WRITE "${DIR}/lists/titles.csv"
-"id,lead,source,midi,credit,version,source_sha256\n"
-"d,CLAV,../song.mgchart,../song.mid,,v2,${zero}\n"
-"b,CLAV,../song.mgchart,../song.mid,,v2,${sourceSha}\n"
-"a,CLAV,../song.mgchart,,\"Fixture credit\",,\n"
-"c,${noleap},../song.mgchart,../song.mid,,v3,\n")
+"id,lead,source,midi,credit,version,source_sha256,forced_non_steps\n"
+"d,CLAV,../song.mgchart,../song.mid,,v2,${zero},\n"
+"e,CLAV,../song.mgchart,../song.mid,,v2,,${forcedCount}\n"
+"b,CLAV,../song.mgchart,../song.mid,,v2,${sourceSha},\n"
+"a,CLAV,../song.mgchart,,\"Fixture credit\",,,\n"
+"c,${noleap},../song.mgchart,../song.mid,,v3,,\n")
 run(0 suggest --batch "${DIR}/lists/titles.csv" --require-above 0.90 --json --out "${DIR}/one.json")
 string(JSON counted GET "${report}" counts titles)
-expect("${counted}" 4 "summary count")
+expect("${counted}" 5 "summary count")
 run(0 suggest --batch "${DIR}/lists/titles.csv" --require-above 0.90 --out "${DIR}/two.json")
 file(SHA256 "${DIR}/one.json" first)
 file(SHA256 "${DIR}/two.json" second)
@@ -44,8 +49,8 @@ expect("${first}" "${second}" "rerun bytes")
 file(READ "${DIR}/one.json" batch)
 
 # Rows are in id order.
-set(ids a b c d)
-foreach(i RANGE 3)
+set(ids a b c d e)
+foreach(i RANGE 4)
     list(GET ids ${i} id)
     string(JSON got GET "${batch}" rows ${i} id)
     expect("${got}" "${id}" "row order")
@@ -124,6 +129,29 @@ string(JSON reason GET "${batch}" rows 3 reason)
 expect("${reason}" "Stale source SHA-256" "stale reason")
 string(JSON kind TYPE "${batch}" rows 3 ceiling_at_span_126)
 expect("${kind}" NULL "stale ceiling")
+
+# e: the hook-locked ceiling equals suggest's protected_timing with all starts and pitches locked;
+# its unforced fields equal b's, and rows without the column carry no "forced" object.
+foreach(pair "ceiling_at_current_span;at_observed_span" "ceiling_at_span_119;at_span_119"
+             "ceiling_at_span_126;at_max_span" "minimum_span_for_strict;minimum_span_for_strict_gain"
+             "forced_non_steps;forced_non_steps" "minimum_joint_loss;minimum_joint_loss")
+    list(GET pair 0 mine)
+    list(GET pair 1 theirs)
+    string(JSON got GET "${batch}" rows 4 forced ${mine})
+    string(JSON want GET "${pinned}" ${theirs})
+    expect("${got}" "${want}" "forced ${mine}")
+    if(NOT mine MATCHES "forced|loss")
+        string(JSON got GET "${batch}" rows 4 ${mine})
+        string(JSON want GET "${batch}" rows 1 ${mine})
+        expect("${got}" "${want}" "unforced ${mine}")
+    endif()
+endforeach()
+foreach(row 0 1 2 3)
+    string(JSON kind ERROR_VARIABLE missing TYPE "${batch}" rows ${row} forced)
+    if(NOT missing)
+        message(FATAL_ERROR "row ${row} has a forced object without the column")
+    endif()
+endforeach()
 
 # The JSON list form gives the same row.
 file(WRITE "${DIR}/lists/titles.json"

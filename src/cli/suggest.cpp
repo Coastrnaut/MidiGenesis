@@ -899,6 +899,7 @@ Json suggest(const std::string& path, const Options& o) {
 // same pair verification, known terms, bounds and timingCeiling as Suggest.
 struct BatchItem {
     std::string id,version,lead,source,sourceSha,midi,midiSha,credit;
+    std::string forced;  // optional hook-locked non-step count, digits only
 };
 std::string batchPath(const std::filesystem::path& base,const std::string& value) {
     if (value.empty()) return value;
@@ -920,7 +921,8 @@ std::vector<BatchItem> readBatch(const std::string& path) {
         check((*parsed)["titles"].isArray(),"Expected a titles array");
         for (const auto& t:(*parsed)["titles"].asArray()) {
             check(t.isObject(),"Expected title objects");
-            BatchItem item{t["id"].asString(),t["version"].asString(),t["lead"].asString(),"","","","",t["credit"].asString()};
+            BatchItem item{t["id"].asString(),t["version"].asString(),t["lead"].asString(),"","","","",t["credit"].asString(),
+                           t["forced_non_steps"].isNull()?std::string():t["forced_non_steps"].dump()};
             for (auto [key,file,sha]:{std::tuple{"source",&item.source,&item.sourceSha},std::tuple{"midi",&item.midi,&item.midiSha}}) {
                 const auto& v=t[key];
                 *file=batchPath(base,v.isObject()?v["path"].asString():v.asString());
@@ -940,7 +942,7 @@ std::vector<BatchItem> readBatch(const std::string& path) {
         for (const auto& r:table->rows) {
             auto cell=[&](const std::string& name) {return col.contains(name)?r.at(col.at(name)):std::string();};
             items.push_back({cell("id"),cell("version"),cell("lead"),batchPath(base,cell(sourceColumn)),cell("source_sha256"),
-                             batchPath(base,cell("midi")),cell("midi_sha256"),cell("credit")});
+                             batchPath(base,cell("midi")),cell("midi_sha256"),cell("credit"),cell("forced_non_steps")});
         }
     }
     check(!items.empty() && items.size()<=4096,"Expected 1 to 4096 titles");
@@ -961,6 +963,12 @@ Json batchRow(const BatchItem& item,chart::Dialect d,const std::string& weights,
         {"maximum_p5",Json()}};
     try {
         check(chart::dialectInfo(d).laneIndex(item.lead)>=0,"Unknown lead lane");
+        int forced=-1;
+        if (!item.forced.empty()) {
+            check(item.forced.size()<=6 && std::all_of(item.forced.begin(),item.forced.end(),
+                  [](char c){return c>='0' && c<='9';}),"Invalid forced_non_steps");
+            forced=std::stoi(item.forced);
+        }
         const auto input=midi::readFileBytes(item.source,262144);
         check(input.ok(),"Unreadable or oversized source");
         const std::string source(input->begin(),input->end());
@@ -993,6 +1001,7 @@ Json batchRow(const BatchItem& item,chart::Dialect d,const std::string& weights,
             row["p95"]=v->second;
             row["current_span"]=v->second-v->first;
         }
+        check(forced<terms.onsets,"forced_non_steps exceeds the lead moves");
         const auto timing=timingCeiling(terms.values,profile,terms.onsets,goal);
         if (timing["status"].asString()!="conditional") {
             row["reason"]=timing["reason"];
@@ -1006,6 +1015,14 @@ Json batchRow(const BatchItem& item,chart::Dialect d,const std::string& weights,
         row["ceiling_at_span_126"]=timing["at_max_span"];
         row["minimum_span_for_strict"]=timing["minimum_span_for_strict_gain"];
         row["maximum_p5"]=timing["maximum_p5"];
+        if (forced>=0) {
+            // Hook-locked ceiling: the same forced non-step model as --plan's protected_timing.
+            const auto locked=timingCeiling(terms.values,profile,terms.onsets,goal,forced);
+            row["forced"]=JsonObject{{"forced_non_steps",forced},{"minimum_joint_loss",locked["minimum_joint_loss"]},
+                {"ceiling_at_current_span",locked["at_observed_span"]},{"ceiling_at_span_119",locked["at_span_119"]},
+                {"ceiling_at_span_126",locked["at_max_span"]},
+                {"minimum_span_for_strict",locked["minimum_span_for_strict_gain"]},{"maximum_p5",locked["maximum_p5"]}};
+        }
         row["status"]="conditional";
     } catch (const std::exception& e) {
         row["reason"]=e.what();
