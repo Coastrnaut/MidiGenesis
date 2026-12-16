@@ -97,6 +97,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"restyle", {{"track", "bars", "seed", "ornament", "passing", "neighbor", "syncopation", "octave", "out"}, {}}},
         {"validate", {{}, {"lenient"}}},
         {"analyze", {{"weights", "brief", "melody-track"}, {"all"}}},
+        {"chart-morph", {{"base", "out"}, {"catalog"}}},
         {"chart-write", {{"base", "out", "notes-from-midi", "track", "transpose", "transpose-degrees", "pitch-range", "note-indices"}, {}}},
         {"chart-extract", {{"dialect", "lane", "track", "section", "source-sha256", "boundary-policy", "out"}, {}}},
         {"render", {{"out", "ab", "out-b", "loop-bars", "lead-in", "lead-out", "passes", "transpose"}, {"match-loudness"}}},
@@ -148,6 +149,7 @@ int usage() {
                  "  midigenesis export FILE.mid|FILE.mgproj --out OUT.mid [--ports N] [--no-source-routes]   (MIDI only; lanes placed by the channel plan, OUT-portN.mid per port)\n"
                  "  midigenesis av FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--fps N]   (audiovisual package + visual feed)\n"
                  "  midigenesis midi-export FILE.mgchart --dialect funk|industrial --out FILE.mid [--credit TEXT]\n"
+                 "  midigenesis chart-morph --catalog | REQUEST.json [--base OLD.mgchart] [--out NEW.mgchart]\n"
                  "  midigenesis chart-write REQUEST.json [--base OLD.mgchart] [--transpose N|--transpose-degrees N|--pitch-range LOW,HIGH] [--note-indices I,J] [--notes-from-midi FILE.mid [--track NAME]] [--out NEW.mgchart]\n"
                  "  midigenesis chart-extract OLD.mgchart --dialect funk|industrial --section N (--lane CODE|--track NAME) [--source-sha256 HASH] [--boundary-policy preserve] [--out REQUEST.json]\n"
                  "  midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--articulations none|keyswitch-basic|cc-basic|MAP.json] [--lanes LANES.json] [--exclude-muted] [--no-program-changes] [--song-marks] [--clips all|NAME,NAME=FIRST-LAST,...]\n"
@@ -1660,7 +1662,14 @@ int cmdChartExtract(const Args& a) {
     return 0;
 }
 
-int cmdChartWrite(const Args& a) {
+int cmdChartWrite(const Args& a, bool morph = false) {
+    if (morph && a.has("catalog")) {
+        if (!a.positional.empty() || a.has("base") || a.has("out")) return usage();
+        auto catalog = chart::morphChart(JsonObject{{"catalog",true}});
+        if (!catalog) return fail(5, catalog.error().message);
+        std::cout << catalog.value().dump() << '\n';
+        return 0;
+    }
     if (a.positional.size() != 1) return usage();
     const auto& input = a.positional.front();
     auto raw = readText(input, 2 * 1024 * 1024);
@@ -1709,7 +1718,7 @@ int cmdChartWrite(const Args& a) {
         if (!value) return fail(2, "Invalid number or comma-separated list for --" + option);
         request.value()[key] = value.value();
     }
-    const auto result = chart::writeChart(request.value());
+    const auto result = morph ? chart::morphChart(request.value()) : chart::writeChart(request.value());
     if (!result) return fail(5, "[" + result.error().code + "] " + result.error().message);
     if (a.has("out")) {
         const auto path = a.get("out");
@@ -2121,6 +2130,7 @@ int main(int argc, char** argv) {
         if (cmd == "score-check") return cmdScoreCheck(a);
         if (cmd == "av") return cmdAv(a);
         if (cmd == "midi-export") return cmdMidiExport(a);
+        if (cmd == "chart-morph") return cmdChartWrite(a, true);
         if (cmd == "chart-write") return cmdChartWrite(a);
         if (cmd == "chart-extract") return cmdChartExtract(a);
         if (cmd == "shape") return cmdShape(a);

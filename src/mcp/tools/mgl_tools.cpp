@@ -770,6 +770,35 @@ void registerMglTools(ToolRegistry& r) {
         out.structured = std::move(result).take();
         return out;
     };
+    ToolSpec morph = writer;
+    morph.name = "chart.morph";
+    morph.title = "Review changes to a supplied performance";
+    morph.description = "Pass catalog=true alone for all strategies with compatibility. Otherwise use an intact chart.extract "
+                        "request plus source and morph. Apply one existing-part expression strategy and/or explicit changes "
+                        "by original 1-based index. Absolute overrides are applied last. No file or workspace writes.";
+    morph.inputSchema.mutObject().erase("required");
+    morph.outputSchema.mutObject().erase("required");
+    auto& props = morph.inputSchema["properties"];
+    for (const auto* key : {"bars","tempo","transpose","transpose_degrees","pitch_range","note_indices"})
+        props.mutObject().erase(key);
+    props["catalog"] = JsonObject{{"type","boolean"}};
+    props["morph"] = Json::parse(R"js({"type":"object","additionalProperties":false,"properties":{
+      "strategy":{"type":"string","maxLength":128},"seed":{"type":"integer","minimum":0,"maximum":2147483647},
+      "indices":{"type":"array","minItems":1,"maxItems":4096,"items":{"type":"integer","minimum":1,"maximum":4096}},
+      "changes":{"type":"array","minItems":1,"maxItems":4096,"items":{"type":"object","additionalProperties":false,
+        "required":["index"],"properties":{"index":{"type":"integer","minimum":1,"maximum":4096},
+        "start":{"type":"integer","minimum":0},"duration":{"type":"integer","minimum":1},
+        "pitch":{"type":"integer","minimum":0,"maximum":127},"velocity":{"type":"integer","minimum":1,"maximum":127}}}}
+    }})js").value();
+    morph.outputSchema["properties"]["catalog"] = Json::parse(R"({"type":"array","items":{"type":"object"}})").value();
+    morph.handler = [](const Json& args, ToolContext&) {
+        auto result = chart::morphChart(args);
+        if (!result) return errorOutcome(result.error().code + ": " + result.error().message, "/");
+        ToolOutcome out;
+        out.structured = std::move(result).take();
+        return out;
+    };
+    addBuiltin(r, std::move(morph));
     ToolSpec extract;
     extract.name = "chart.extract";
     extract.title = "Extract one performance from a chart";

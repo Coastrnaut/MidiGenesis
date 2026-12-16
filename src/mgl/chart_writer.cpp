@@ -7,6 +7,7 @@
 #include <map>
 #include <set>
 #include "midigenesis/generators/pipeline.h"
+#include "midigenesis/generators/expression_generation.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/lanes.h"
 #include "midigenesis/mgl/chart_check.h"
@@ -264,6 +265,102 @@ Result<Json> extractChart(const Json& input) {
     return Json(JsonObject{{"request",std::move(req)},{"context",std::move(context)},{"section_name",sec.name},{"track",lane.trackName},
                            {"track_id",static_cast<std::int64_t>(score.tracks[target].id)},
                            {"ppq",480},{"begin_tick",begin},{"end_tick",end},{"has_take",sec.takes.count(lane.code) != 0}});
+}
+
+Result<Json> morphChart(const Json& request) {
+    if (request.contains("catalog")) {
+        if (!request["catalog"].asBool() || request.size() != 1)
+            return R::fail("chart.morph.catalog", "Use catalog=true alone");
+        const auto& registry = gen::GeneratorRegistry::builtin();
+        JsonArray rows;
+        for (const auto& s : registry.list(true)) {
+            JsonArray roles;
+            for (const auto role : s.roles) roles.emplace_back(roleName(role));
+            rows.emplace_back(JsonObject{{"id",s.id},{"category",s.category},{"roles",std::move(roles)},
+                                         {"enabled",registry.enabled(s.id)},{"accepts_shape_notes",s.id.starts_with("ex_")}});
+        }
+        return Json(JsonObject{{"catalog",std::move(rows)}});
+    }
+    const auto& morph = request["morph"];
+    if (!morph.isObject() || (!morph.contains("strategy") && !morph.contains("changes")))
+        return R::fail("chart.morph.request", "Specify an existing-part strategy or explicit note changes");
+    for (const auto& entry : morph.asObject())
+        if (entry.first != "strategy" && entry.first != "seed" && entry.first != "indices" && entry.first != "changes")
+            return R::fail("chart.morph.request", "Unknown morph field");
+    Json query = JsonObject{{"source",request["source"]},{"dialect",request["dialect"]},{"lane",request["lane"]},
+                            {"section",request["section"]},{"source_sha256",request["source_sha256"]}};
+    if (request.contains("boundary_policy")) query["boundary_policy"] = request["boundary_policy"];
+    auto extracted = extractChart(query);
+    if (!extracted) return extracted.error();
+    auto proposal = request;
+    proposal.mutObject().erase("source");
+    proposal.mutObject().erase("morph");
+    if (proposal.dump() != extracted.value()["request"].dump())
+        return R::fail("chart.morph.base", "Use an intact extraction including both hashes and any locked notes");
+    proposal["source"] = request["source"];
+    auto& notes = proposal["notes"].mutArray();
+    const int size = static_cast<int>(notes.size());
+    if (morph.contains("strategy")) {
+        const auto id = morph["strategy"].asString();
+        if (!id.starts_with("ex_") || !gen::GeneratorRegistry::builtin().enabled(id) ||
+            !bounded(morph["seed"], 0, 2147483647))
+            return R::fail("chart.morph.strategy", "Use an enabled existing-part expression strategy and a nonnegative seed");
+        std::set<int> selected;
+        if (morph.contains("indices")) {
+            if (!morph["indices"].isArray() || !morph["indices"].size())
+                return R::fail("chart.morph.indices", "Expected one or more note positions");
+            for (const auto& i : morph["indices"].asArray())
+                if (!bounded(i, 1, size) || !selected.insert(static_cast<int>(i.asInt())).second)
+                    return R::fail("chart.morph.indices", "Use unique 1-based editable note positions");
+        }
+        const auto built = compileChart(request["source"].asString(), *dialectFromName(request["dialect"].asString()));
+        if (!built) return built.error();
+        const auto score = toComposition(built->song, built->doc);
+        const auto begin = extracted.value()["begin_tick"].asInt();
+        gen::StrategyInput input;
+        input.ctx.timeMap = score.timeMap;
+        input.ctx.key = score.key;
+        input.startBar = score.timeMap.tickToBar(begin).bar;
+        input.bars = built->doc.sections.at(static_cast<std::size_t>(request["section"].asInt() - 1)).bars;
+        std::vector<Note> given;
+        for (const auto& n : notes)
+            given.push_back({0, begin + n["start"].asInt(), n["duration"].asInt(),
+                             static_cast<int>(n["pitch"].asInt()), static_cast<int>(n["velocity"].asInt())});
+        RandomStream rng(static_cast<std::uint64_t>(morph["seed"].asInt()));
+        auto shaped = gen::ex::shapeExpression(id, given, input, rng);
+        if (!shaped) return shaped.error();
+        if (shaped->size() != given.size()) return R::fail("chart.morph.count", "Strategy changed attack count");
+        for (std::size_t i = 0; i < notes.size(); ++i) {
+            if (!selected.empty() && !selected.count(static_cast<int>(i + 1))) continue;
+            const auto& n = shaped->at(i);
+            if (n.pitch != given[i].pitch) return R::fail("chart.morph.pitch", "Expression changed pitch");
+            notes[i]["start"] = n.start - begin;
+            notes[i]["duration"] = n.duration;
+            notes[i]["velocity"] = n.velocity;
+        }
+    } else if (morph.contains("seed") || morph.contains("indices")) {
+        return R::fail("chart.morph.strategy", "Seed and indices require a strategy");
+    }
+    if (morph.contains("changes")) {
+        const auto& changes = morph["changes"];
+        if (!changes.isArray() || !changes.size() || changes.size() > notes.size())
+            return R::fail("chart.morph.changes", "Expected one or more explicit edits");
+        std::set<int> seen;
+        for (const auto& change : changes.asArray()) {
+            if (!change.isObject() || change.size() < 2 || !bounded(change["index"], 1, size) ||
+                !seen.insert(static_cast<int>(change["index"].asInt())).second)
+                return R::fail("chart.morph.change", "Use one change per 1-based note index");
+            auto& n = notes.at(static_cast<std::size_t>(change["index"].asInt() - 1));
+            for (const auto& [name, value] : change.asObject()) {
+                if (name == "index") continue;
+                if (!n.contains(name) || !value.isInt() ||
+                    (name == "pitch" && extracted.value()["context"]["channel"].asInt() == 9))
+                    return R::fail("chart.morph.field", "Use integer note fields only and keep drum pitches fixed");
+                n[name] = value;
+            }
+        }
+    }
+    return writeChart(proposal);
 }
 
 Result<Json> writeChart(const Json& request) {

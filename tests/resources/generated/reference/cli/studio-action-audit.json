@@ -1360,6 +1360,12 @@
       "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
     },
     {
+      "command": "chart-morph",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
       "command": "chart-write",
       "coverage": "legacy",
       "program": "midigenesis",
@@ -1816,6 +1822,12 @@
       "matched": "chart.from_score",
       "tool": "chart.from_score",
       "value": "chart from-score"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "chart.morph",
+      "tool": "chart.morph",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
     },
     {
       "coverage": "studio",
@@ -2287,20 +2299,20 @@
         "studio": 31
       },
       "legacy": {
-        "legacy": 47,
+        "legacy": 48,
         "planned": 13,
         "studio": 12
       },
       "mcp": {
-        "mcp": 69,
+        "mcp": 70,
         "planned": 7,
         "studio": 15
       }
     },
     "experiments": 18,
     "ia": 143,
-    "legacy": 72,
-    "mcp": 91,
+    "legacy": 73,
+    "mcp": 92,
     "unmapped": 0,
     "violations": 0
   }

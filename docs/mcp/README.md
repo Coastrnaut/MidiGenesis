@@ -23,7 +23,7 @@ usage: midigenesis_mcp [--verbose|--quiet] [--root DIR]... [--grant candidate.wr
 ...
 ```
 
-The server currently registers <!--count:mcp-tools-->91 tools (counted from its own `tools/list` answer by the
+The server currently registers <!--count:mcp-tools-->92 tools (counted from its own `tools/list` answer by the
 documentation checker). Every tool, with its capabilities and side-effect class, is in the [tool catalog](../../tests/resources/generated/mcp/tool-catalog.md).
 
 ## Set up
@@ -109,6 +109,14 @@ For an explicit pitch change on the untouched extraction, add one field to
 steps), or `pitch_range` (inclusive low and high MIDI pitches, octave shifts).
 Optional `note_indices: [1,3]` selects the first and third editable notes.
 The default selects all editable notes. Locked notes stay outside the list.
+
+For a single read-only performance proposal, call `chart.morph` with
+`{"catalog":true}` to inspect compatibility. For an edit, supply the
+intact extraction request, the original source and a `morph` object.
+For example, `{"strategy":"ex_accent_shaping","seed":7,"indices":[1]}`
+selects only the first interior attack. Use `changes` for explicit note
+overrides. See the [offline batch CLI](../cli/README.md#compare-supplied-edits-offline)
+to evaluate a list. The MCP call itself produces one proposal.
 
 The `accepts_shape_notes` field of `generator.describe` identifies existing-part
 strategies. Check `enabled` independently. The four fields in `part.request.notes`
@@ -353,7 +361,7 @@ usage: midigenesis_mcp [--verbose|--quiet] [--root DIR]... [--grant candidate.wr
 ...
 ```
 
-The server currently registers <!--count:mcp-tools-->91 tools (counted from its own `tools/list` answer by the
+The server currently registers <!--count:mcp-tools-->92 tools (counted from its own `tools/list` answer by the
 documentation checker). Tools that change a project or write candidates need `--grant candidate.write`; rendering
 and export need `--grant export.render`. Every tool, its capabilities and its side-effect class are listed in
 [the protocol page](#tools-mg-183).

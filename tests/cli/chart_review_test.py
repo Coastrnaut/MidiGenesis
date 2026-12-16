@@ -71,8 +71,29 @@ def smoke(folder, seconds):
         check(all(r["status"] == "refused" for r in rows[1:3]), "invalid requests")
         check(all("scores" in r for r in rows[3:]), "both scores missing")
         print("5 decisions, both locks, 28 tracks, stale rejection", round(elapsed, 3))
-        partial, elapsed = run([same]*256, limit=seconds)
-        check(partial["timed_out"] and partial["pending"] > 0 and not partial["recommendation"], "timeout")
+        cli = folder / "midigenesis.exe"
+        catalog = json.loads(subprocess.check_output([cli, "chart-morph", "--catalog"]))["catalog"]
+        compatible = [r["id"] for r in catalog if r["enabled"] and r["accepts_shape_notes"]]
+        check(len(compatible) >= 6, "incomplete strategy discovery")
+        strategies = [{"morph": {"strategy": name, "seed": 7}} for name in compatible]
+        change = {"morph": {"changes": [{"index": 1, "start": 1, "duration": 106, "velocity": 110}]}}
+        mixed, elapsed = run(strategies + [change, {"transpose": -12, "note_indices": [1]},
+                                         {"morph": {"strategy": "not_in_registry", "seed": 7}}])
+        check(mixed["completed"] == len(strategies)+3, "mixed batch incomplete")
+        check(mixed["results"][-1]["status"] == "refused", "unsupported strategy")
+        check(all("scores" in r for r in mixed["results"][:-1]), "mixed scoring")
+        check(mixed["results"][-3]["changes"] == 1, "explicit timing override")
+        print("catalog", len(catalog), "mixed", round(elapsed,3), "results",
+              [(r["index"], r["status"]) for r in mixed["results"]])
+        if mixed["recommendation"]:
+            winner = mixed["recommendation"]
+            check(winner["index"] == mixed["ranking"][0], "wrong recommendation")
+            check(hashlib.sha256(winner["source"].encode()).hexdigest() == winner["source_sha256"], "integrity")
+        partial, elapsed = run((strategies + [same])*min(32, 256//(len(strategies)+1)), limit=seconds)
+        check(partial["timed_out"] and partial["pending"] > 0, "timeout")
+        if partial["recommendation"]:
+            check(partial["recommendation"]["index"] == partial["ranking"][0] <= partial["completed"],
+                  "only recommend a completed candidate")
         print("budget", seconds, "seconds, wall", round(elapsed, 3), "completed", partial["completed"])
 
 

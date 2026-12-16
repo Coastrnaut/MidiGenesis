@@ -104,7 +104,28 @@ the original pattern, remove the override line and check the chart again.
 The Windows preview needs Python 3.10 or later. Run the script beside the
 matching Release binaries, or add `--bin-dir DIR`. The input is a JSON array
 of explicit, independent edits to one extracted lane. Each uses one of the
-pitch fields of `chart.write` and optional one-based `note_indices`.
+pitch fields of `chart.write` and optional one-based `note_indices`, or one
+`morph` object. Each entry starts from the same original section. For example:
+
+```json
+[
+  {"morph":{"strategy":"ex_accent_shaping","seed":7}},
+  {"morph":{"strategy":"ex_articulation_contrast","seed":7,"indices":[1,2]}},
+  {"morph":{"changes":[{"index":1,"velocity":90}]}},
+  {"transpose":0}
+]
+```
+
+`midigenesis chart-morph --catalog` lists the whole registry. Only enabled
+entries with `accepts_shape_notes` can modify an existing performance.
+Use `chart-morph REQUEST.json --base original.mgchart --out proposal.mgchart`
+for one proposal. Add the `morph` field above to an intact extraction.
+Strategy indices select which changes survive after evaluating the full
+editable part. Explicit changes apply last by original one-based index.
+Use absolute `start` and `duration` in local 480 PPQ ticks, `pitch` on
+pitched lanes and `velocity`. Every omitted field keeps its current value.
+The tool adds no attacks. It leaves the controller stream unchanged.
+Only note fields survive, including the duration effect of articulation.
 
 ```powershell
 $sha = (Get-FileHash original.mgchart -Algorithm SHA256).Hash

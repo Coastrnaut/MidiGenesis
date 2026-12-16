@@ -1,4 +1,4 @@
-"""Offline comparison of caller-specified pitch edits. Requires the matching MG-3605 tools."""
+"""Offline comparison of caller-specified edits. Requires the matching MG-3605 tools."""
 import argparse
 import hashlib
 import json
@@ -105,12 +105,13 @@ class Review:
     def candidate(self, base, part, edit, lead, track, tracks):
         require(isinstance(edit, dict), "edit must be an object")
         fields = set(edit) - {"note_indices"}
-        require(len(fields) == 1 and fields <= {"transpose", "transpose_degrees", "pitch_range"},
-                "specify one pitch operation and optional note_indices")
+        morph = set(edit) == {"morph"}
+        require(morph or (len(fields) == 1 and fields <= {"transpose", "transpose_degrees", "pitch_range"}),
+                "specify morph or one pitch operation with optional note_indices")
         request = self.work / "request.json"
         request.write_text(json.dumps({**part["request"], **edit}, allow_nan=False), encoding="utf-8")
         out = self.work / "proposal.mgchart"
-        proposal = self.call(self.cli, "chart-write", request, "--base", base, "--out", out)
+        proposal = self.call(self.cli, "chart-morph" if morph else "chart-write", request, "--base", base, "--out", out)
         data = out.read_bytes()
         require(proposal["base_sha256"] == part["request"]["source_sha256"]
                 and proposal["source_sha256"] == digest(data), "proposal hash mismatch")
@@ -120,8 +121,16 @@ class Review:
         require(after["request"]["locked_notes"] == before["locked_notes"], "crossing note changed")
         def performance(notes):
             return sorted((n["start"], n["duration"], n["velocity"]) for n in notes)
-        require(performance(before["notes"]) == performance(after["request"]["notes"]),
-                "timing, attack count or dynamics changed")
+        if morph:
+            expected = [n["pitch"] for n in before["notes"]]
+            for change in edit["morph"].get("changes", []):
+                if "pitch" in change:
+                    expected[change["index"] - 1] = change["pitch"]
+            require(sorted(expected) == sorted(n["pitch"] for n in after["request"]["notes"]),
+                    "unexpected pitch or attack count change")
+        else:
+            require(performance(before["notes"]) == performance(after["request"]["notes"]),
+                    "timing, attack count or dynamics changed")
         scores, metrics = self.score(out, lead, track)
         require(scores["midi_tracks"] == tracks, "exported track count changed")
         self.remaining()
@@ -222,7 +231,7 @@ def main():
     parser.add_argument("--section", required=True, type=int)
     parser.add_argument("--lead", required=True, help="fixed pitched lane for both analyses")
     parser.add_argument("--lead-section", type=int, help="section with sounding lead for track lookup")
-    parser.add_argument("--edits", required=True, type=Path, help="JSON array of independent explicit pitch edits")
+    parser.add_argument("--edits", required=True, type=Path, help="JSON array of independent explicit edits")
     parser.add_argument("--seconds", type=float, default=30)
     parser.add_argument("--bin-dir", type=Path, default=Path(__file__).resolve().parent)
     args = parser.parse_args()

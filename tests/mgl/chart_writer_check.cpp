@@ -77,6 +77,34 @@ MG_TEST_MAIN_ARGS(chart_writer_check, int argc, char** argv) {
                 auto checkLocks = extractChart(readback);
                 CHECK_WRITE(checkLocks && checkLocks.value()["request"]["locked_notes"].dump() == locked.dump());
             }
+            auto catalogue = tools.call("chart.morph", JsonObject{{"catalog",true}}, ctx);
+            CHECK_WRITE(catalogue && !catalogue->isError);
+            int compatible = 0;
+            for (const auto& entry : catalogue->structured["catalog"].asArray()) {
+                if (!entry["enabled"].asBool() || !entry["accepts_shape_notes"].asBool()) continue;
+                ++compatible;
+                auto transform = request;
+                transform["morph"] = JsonObject{{"strategy",entry["id"]},{"seed",7}};
+                auto answer = tools.call("chart.morph", transform, ctx);
+                CHECK_WRITE(answer && !answer->isError && answer->structured["midi_tracks"].asInt() == 28);
+                auto againMorph = morphChart(transform);
+                CHECK_WRITE(againMorph && answer->structured.dump() == againMorph.value().dump());
+            }
+            CHECK_WRITE(compatible >= 6);
+            auto manual = request;
+            manual["morph"] = JsonObject{{"changes",JsonArray{JsonObject{{"index",1},{"start",1},{"duration",106},
+                                                                         {"pitch",33},{"velocity",110}}}}};
+            auto manualResult = morphChart(manual);
+            CHECK_WRITE(manualResult && manualResult.value()["added"].size() == 1);
+            manual["morph"]["changes"].mutArray().front()["duration"] = 999999;
+            CHECK_WRITE(!morphChart(manual));
+            manual["morph"] = JsonObject{{"strategy","contour_arch"},{"seed",7}};
+            CHECK_WRITE(!morphChart(manual));
+            manual["morph"] = JsonObject{{"strategy","ex_accent_shaping"},{"seed",7},{"indices",JsonArray{1,1}}};
+            CHECK_WRITE(!morphChart(manual));
+            manual["morph"]["indices"] = JsonArray{1};
+            manual["locked_notes"] = JsonArray{};
+            CHECK_WRITE(!morphChart(manual));
             auto badShift = request;
             badShift["transpose"] = -48;
             CHECK_WRITE(!writeChart(badShift));
