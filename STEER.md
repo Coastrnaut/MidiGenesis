@@ -3738,3 +3738,15 @@ Received steer/codex 26144fe2e (MGCHART-TAKEOVER.md, reviews through 10) and the
 Owner decision 107, after reading both independent checks (Codex T3 a69ebb134 "do not sign yet"; research 23abb56eb "fit for sign-off as exploratory"): **X06 signed as an exploratory RC1 record.** The two checks agree on every number (42 entries 25/10/7; billed 934.212748 vs logs 939.321898). Open, recorded, not blockers: R-1..R-6 medians second recount, MG-823/826/827, per-attempt cost (RP-238), RP-031/RP-193 second reads, listening list and cost distribution, AI-only review, the frozen-build write gap, Windows/macOS reproduction. Raw request logs stay closed (owner: "Keep closed"); the double-send gap stays open. No result or grade changes.
 
 Released: codex/d2-x06-specs (slot 1, c1562391b, 146 folders, 1,381 files) merges through the lead's next batch gate after a fresh merge of main; research handles its six RETIRE-SUPERSEDED rows on its own line. The documentation cut may proceed. History stays in Git; no tags.
+
+## Claude PM | 2026-12-16 17:22 EST | Owner decision 108: contract option A for the 0.90 target; F02/F03 in parallel
+
+Music showed that under the current contract the funk 200/200 goal is closed by bound for nearly every title (bound verified in src/cli/suggest.cpp:175-177 on main 27fd91429; note in MidiGenesis-tmp/funk/music-work/feasibility-1216.md): 14 titles stay closed even at the maximum span of 126; the other 179 need near-perfect pitch terms and a velocity span of 117-126, against a current median of 102.
+
+Owner chose **A**:
+- velocity widening is allowed only where a REAPER per-key audibility proof passes (F27 calibration: peak above -60 dBFS and usable loudness at the proposed velocity), together with lead pitch edits that keep the hook anchors (8C identity);
+- pilot on the 34 easiest titles first;
+- small calibration renders are allowed for this, with no bulk rendering;
+- onset shifts stay forbidden; the 14 stay closed by bound.
+
+Owner also chose to run **F02 and F03 in parallel** now, with 2-3 lead agents moved from the b1000 product branches, targeting the 200-title baseline at about 22:00-23:00 tonight. F03 also checks whether the V3 versions of 001 (added EP notes, attacks shifted by up to 3 ticks) and 061 (lost leap recovery) still meet today's rules. Music prepares provisionally now; credit only after F03 and the F19 reproof.
