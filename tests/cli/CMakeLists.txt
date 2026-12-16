@@ -108,6 +108,11 @@ set_tests_properties(cli.export_midi_rewritten PROPERTIES FIXTURES_REQUIRED cli_
 set_tests_properties(cli.reproduce PROPERTIES FIXTURES_REQUIRED cli_bundle PASS_REGULAR_EXPRESSION "identical")
 set_tests_properties(cli.analyze PROPERTIES PASS_REGULAR_EXPRESSION "\"harmony.scale_alignment\"")
 # MG-617: analyze reports which tracks formed the melody line.
+if(MG_EXPERIMENT_PYTHON AND WIN32)
+    add_test(NAME cli.experiment_contract
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/tests/cli/test_experiment.py"
+                "${PROJECT_SOURCE_DIR}/scripts")
+endif()
 add_test(NAME cli.chart_write
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
             "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"

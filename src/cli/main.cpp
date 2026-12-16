@@ -2,6 +2,20 @@
 // Exit codes: 0 ok, 2 usage, 3 I/O, 4 parse, 5 validation, 6 generation/export failure.
 #include <cctype>
 #include <cstdio>
+#include <fstream>
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#undef near
+#undef far
+#else
+#include <unistd.h>
+#ifdef __APPLE__
+#include <mach-o/dyld.h>
+#endif
+#endif
 #include <cstdlib>
 #include <filesystem>
 #include <iomanip>
@@ -153,6 +167,7 @@ int usage() {
                  "  midigenesis export FILE.mid|FILE.mgproj --out OUT.mid [--ports N] [--no-source-routes]   (MIDI only; lanes placed by the channel plan, OUT-portN.mid per port)\n"
                  "  midigenesis av FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--fps N]   (audiovisual package + visual feed)\n"
                  "  midigenesis midi-export FILE.mgchart --dialect funk|industrial --out FILE.mid [--credit TEXT]\n"
+                 "  midigenesis experiment PLAN.json --workspace NEW_DIR [--workers 1..2]\n"
                  "  midigenesis suggest FILE.mgchart --reference-midi FILE.mid --dialect ID --weights PROFILE --lead CODE [--require-above 0.9] [--limit 3] [--json]\n"
                  "  midigenesis chart-morph --catalog | REQUEST.json [--base OLD.mgchart] [--out NEW.mgchart]\n"
                  "  midigenesis chart-write REQUEST.json [--base OLD.mgchart] [--transpose N|--transpose-degrees N|--pitch-range LOW,HIGH] [--note-indices I,J] [--notes-from-midi FILE.mid [--track NAME]] [--out NEW.mgchart]\n"
@@ -2146,9 +2161,71 @@ int cmdPipeline(const Args& a) {
 }
 }  // namespace
 
+// Run the adjacent private experiment tools. Never interpret the plan as a command.
+static int runExperiment(int argc, char** argv) {
+    namespace fs = std::filesystem;
+    try {
+#ifdef _WIN32
+        std::wstring image(32768, L'\0');
+        const auto size = GetModuleFileNameW(nullptr, image.data(), static_cast<DWORD>(image.size()));
+        if (!size || size >= image.size()) return 3;
+        image.resize(size);
+        const auto dir = fs::path(image).parent_path();
+#elif defined(__APPLE__)
+        uint32_t size = 0;
+        _NSGetExecutablePath(nullptr, &size);
+        std::vector<char> image(size);
+        if (_NSGetExecutablePath(image.data(), &size)) return 3;
+        const auto dir = fs::canonical(image.data()).parent_path();
+#else
+        const auto dir = fs::canonical("/proc/self/exe").parent_path();
+#endif
+        const auto script = dir / "experiment.py";
+        if (!fs::is_regular_file(script)) return fail(3, "Install the offline review tools beside the CLI");
+        std::ifstream cfg(dir / "experiment-python.txt");
+        std::string python;
+        std::getline(cfg, python);
+        const auto interpreter = fs::path(python);
+        if (!interpreter.is_absolute() || !fs::is_regular_file(interpreter))
+            return fail(3, "Set experiment-python.txt beside the CLI to an absolute Python 3.12+ path");
+#ifdef _WIN32
+        // CreateProcess receives an explicit image. Quote trailing slashes before closing quotes.
+        auto quote = [](const std::wstring& s) {
+            if (s.find(L'"') != std::wstring::npos) throw std::invalid_argument("invalid argument");
+            const auto pos = s.find_last_not_of(L'\\');
+            const auto trailing = pos == std::wstring::npos ? s.size() : s.size() - 1 - pos;
+            return L"\"" + s + std::wstring(trailing,L'\\') + L"\"";
+        };
+        auto cmd = quote(interpreter.wstring()) + L" -I -B " + quote(script.wstring());
+        for (int i=2; i<argc; ++i) cmd += L" " + quote(fs::path(argv[i]).wstring());
+        STARTUPINFOW start{};
+        start.cb = sizeof(start);
+        PROCESS_INFORMATION process{};
+        if (!CreateProcessW(interpreter.c_str(),cmd.data(),nullptr,nullptr,TRUE,0,nullptr,nullptr,&start,&process))
+            return fail(3, "Cannot start offline review");
+        CloseHandle(process.hThread);
+        DWORD code = 3;
+        WaitForSingleObject(process.hProcess,INFINITE);
+        GetExitCodeProcess(process.hProcess,&code);
+        CloseHandle(process.hProcess);
+        return static_cast<int>(code);
+#else
+        std::string name = script.string(), iso = "-I", noCache = "-B";
+        std::vector<char*> args{python.data(),iso.data(),noCache.data(),name.data()};
+        for (int i=2; i<argc; ++i) args.push_back(argv[i]);
+        args.push_back(nullptr);
+        execv(interpreter.c_str(),args.data());
+        return fail(3,"Cannot start offline review");
+#endif
+    } catch (const std::exception& e) {
+        return fail(3,e.what());
+    }
+}
+
 int main(int argc, char** argv) {
     if (argc < 2) return usage();
     std::string cmd = argv[1];
+    if (cmd == "experiment") return runExperiment(argc, argv);
     if (cmd == "--version") return runVersionCommand(argc, argv);
     if (cmd == "mgl") {
         try {

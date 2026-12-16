@@ -198,6 +198,8 @@ def public_tools():
                     annotations=dict(readOnlyHint=not write,destructiveHint=False,openWorldHint=False),
                     inputSchema=dict(type="object",properties=properties,additionalProperties=False,
                                      required=NEEDED+["reference_base64","midi_sha256","edits"])))
+    if HANDOFF_ROOT is not None:
+        tools.append(EXPERIMENT)
     return tools
 
 
@@ -252,6 +254,81 @@ def compare_inline(args, write):
         return dict(summary=status,comparison=report)
 
 
+EXPERIMENT=dict(name="chart.experiment",
+    description="Offline comparison of inline supplied choices. Use action start for asynchronous work. No client paths or installation.",
+    annotations=dict(readOnlyHint=False,destructiveHint=False,openWorldHint=False),
+    inputSchema=dict(type="object",additionalProperties=False,properties={
+        "action":{"enum":["run","start","status","cancel","resume"]},
+        "run_id":{"type":"string","pattern":"^[0-9a-f]{32}$"},
+        "plan":{"type":"object","description":"mg.experiment/1, omit reference when using inputs"},
+        "inputs":{"type":"object","description":"Inline reference, sha256, reference_base64 and midi_sha256"},
+        "budget":{"type":"object"}}))
+
+
+def experiment_call(args):
+    import experiment as ex
+    from concurrent.futures import ThreadPoolExecutor
+    if HANDOFF_ROOT is None:
+        raise ValueError("configure --handoff-root to use chart.experiment")
+    if not isinstance(args,dict) or set(args)-{"action","run_id","plan","inputs","budget"}:
+        raise ValueError("unsupported experiment arguments")
+    action=args.get("action","run")
+    if action in ("run","start"):
+        if "run_id" in args:
+            raise ValueError("new run needs no ID")
+        plan=dict(args["plan"])
+        if "inputs" in args:
+            if "reference" in plan:
+                raise ValueError("supply one inline reference")
+            plan["reference"]=args["inputs"]
+        if "budget" in args:
+            if "budget" in plan:
+                raise ValueError("supply one budget")
+            plan["budget"]=args["budget"]
+        if len(json.dumps(plan))>48*1024*1024:
+            raise ValueError("oversized plan")
+        ex.expand(plan,HANDOFF_ROOT,True)
+        ex.budget_for(plan,None,None)
+        token=uuid.uuid4().hex
+        workspace=ex.safe(HANDOFF_ROOT/("experiment-"+token))
+        workspace.mkdir()
+        ex.atomic(workspace/"plan.json",plan)
+        ex.atomic(workspace/"experiment.json",dict(run_id=token,plan=ex.fingerprint(plan)))
+    elif action in ("resume","status","cancel"):
+        if set(args)!={"action","run_id"} or not ex.re.fullmatch("[0-9a-f]{32}",args["run_id"]):
+            raise ValueError("supply only action and opaque run_id")
+        token=args["run_id"]
+        workspace=ex.safe(HANDOFF_ROOT/("experiment-"+token))
+        identity=ex.load(workspace/"experiment.json")
+        ex.require(identity["run_id"]==token,"unknown experiment")
+        plan=ex.load(workspace/"plan.json",48<<20)
+        ex.require(identity["plan"]==ex.fingerprint(plan),"plan changed")
+        if action=="cancel":
+            ex.atomic(workspace/"cancel",dict(at=ex.time.time_ns()))
+            return dict(run_id=token,stop="cancellation requested")
+        if action=="status":
+            path=workspace/"result.json"
+            return ex.load(path,64<<20) if path.exists() else dict(run_id=token,stop="queued")
+    else:
+        raise ValueError("invalid action")
+
+    def execute():
+        try:
+            return ex.run(plan,workspace,workspace,remote=True)
+        except Exception as error:
+            result=dict(run_id=token,stop="error",decision="retain",error=str(error)[:300])
+            if not (workspace/"result.json").exists():
+                ex.atomic(workspace/"result.json",result)
+            raise
+
+    if action=="start":
+        if not hasattr(experiment_call,"pool"):
+            experiment_call.pool=ThreadPoolExecutor(max_workers=1)
+        experiment_call.pool.submit(execute)
+        return dict(run_id=token,stop="queued")
+    return execute()
+
+
 def respond(req):
     reply = dict(jsonrpc="2.0",id=req.get("id"))
     method = req.get("method")
@@ -274,9 +351,11 @@ def respond(req):
             args=dict(args,metadata_only=True)
         out=native("tools/call",name=name,arguments=args)
         reply["result"]={k:out[k] for k in ("content","structuredContent","isError") if k in out}
-    elif method == "tools/call" and params.get("name") in ("morph","morph.opportunities","chart.suggest","chart.review","chart.deliver"):
+    elif method == "tools/call" and params.get("name") in ("morph","morph.opportunities","chart.suggest","chart.review","chart.deliver","chart.experiment"):
         try:
-            if params["name"]=="morph" and "edits" in params.get("arguments",{}):
+            if params["name"]=="chart.experiment":
+                result=experiment_call(params.get("arguments",{}))
+            elif params["name"]=="morph" and "edits" in params.get("arguments",{}):
                 values=params["arguments"]
                 if not isinstance(values["edits"],list) or len(values["edits"])>50:
                     raise ValueError("Use 1..50 supplied Morph alternatives")

@@ -222,7 +222,7 @@ def execute(args):
         sha=emit(root/"manifest.json",report)
         # Publish only when all files and checks have completed. Never replace a prior path.
         require(not dest.exists() and not dest.is_symlink(),"output already exists")
-        root.rename(dest)
+        publish_directory(root,dest)
     return dict(path=str(dest),minimum_reader=report["minimum_reader"],ordered_lanes=report["ordered_lanes"],
                 progress=report["progress"],manifest_sha256=sha,decision=report["decision"],selected=report["selected"],
                 ordered_qualifiers=chosen,primary_complete=True,requested_work_complete=report["requested_work_complete"],
@@ -249,6 +249,28 @@ def decision(row):
     return result
 
 
+def publish_directory(source,destination):
+    # Win32 rename refuses existing destinations. Only retry a confirmed sharing conflict.
+    for delay in (0,.025,.05,.1,.2):
+        if delay:
+            time.sleep(delay)
+        require(not destination.exists() and not destination.is_symlink(),"output already exists")
+        try:
+            source.rename(destination)
+            return
+        except OSError as error:
+            if getattr(error,"winerror",None)!=32 or delay==.2:
+                raise
+
+
+def failure_text(error):
+    if not isinstance(error,OSError):
+        return str(error) or "budget expired"
+    locations=[Path(path).name[:80] for path in (error.filename,error.filename2) if path]
+    return "{} errno={} winerror={} {} {}".format(type(error).__name__,error.errno,
+        getattr(error,"winerror",None)," -> ".join(locations),str(error.strerror or "")[:100])
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("source",type=Path)
@@ -268,7 +290,7 @@ def main():
     try:
         print(json.dumps(execute(p.parse_args())))
     except (ValueError,RuntimeError,TypeError,IndexError,KeyError,AttributeError,OSError,cr.BudgetExpired) as e:
-        print(json.dumps({"error":str(e) or "budget expired"}),file=sys.stderr)
+        print(json.dumps({"error":failure_text(e)}),file=sys.stderr)
         return 2
     return 0
 

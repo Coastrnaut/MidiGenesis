@@ -127,6 +127,23 @@ add_executable(midigenesis cli/main.cpp cli/suggest.cpp cli/mgl_cli.cpp cli/judg
 target_link_libraries(midigenesis PRIVATE mg_core)
 mg_apply_flags(midigenesis)
 
+# Optional experiment package. Normal CLI and library builds do not need Python.
+find_program(MG_EXPERIMENT_PYTHON NAMES python3.12 python python3)
+if(MG_EXPERIMENT_PYTHON)
+    set(_experiment_files
+        experiment.py review_queue.py queue_store.py queue_render.py queue_evidence.py
+        deliver_review.py catalog_review.py chart_review.py review_audio.py
+        review_evidence.py review_summary.py morph_stdio.py morph.py)
+    list(TRANSFORM _experiment_files PREPEND "${PROJECT_SOURCE_DIR}/scripts/")
+    file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/experiment-python.txt"
+        CONTENT "${MG_EXPERIMENT_PYTHON}\n")
+    add_custom_target(mg_offline_experiment
+        COMMAND "${CMAKE_COMMAND}" -E copy_if_different ${_experiment_files}
+            "${CMAKE_CURRENT_BINARY_DIR}/experiment-python.txt" "$<TARGET_FILE_DIR:midigenesis>"
+        DEPENDS midigenesis midigenesis_mcp midigenesis_studio_core
+        VERBATIM)
+endif()
+
 # MG-182+: MCP tool service (toolservice layer, ADR 0005). Links the core only: no Qt, no sockets, no process launches
 # (`mg_repo_check threat-model` surface policy). The stdio executable midigenesis_mcp is src/mcp/main.cpp.
 # MG-1030: the tool modules sit in mcp/tools and the protocol in mcp/protocol; mcp/studio belongs to mg_studio_cli and is

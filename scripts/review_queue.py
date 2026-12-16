@@ -101,7 +101,7 @@ def binding(base, obj, max_bytes):
     return p
 
 
-def validate(job, base):
+def validate(job, base, experiment=False):
     required = {"id","source","midi","edits","dialect","weights","lead","lane","section",
                 "lead_section","kit","mix","plan"}
     require(isinstance(job, dict) and required <= job.keys() <= required | {"seconds","objective","question","anchors"},
@@ -125,6 +125,10 @@ def validate(job, base):
     choices = load(binding(base, job["edits"], 524288))
     require(isinstance(choices,list) and 1 <= len(choices) <= 256, "expected 1..256 choices")
     for edit in choices:
+        if experiment and isinstance(edit,dict) and set(edit)=={"alternative"}:
+            alternative=edit["alternative"]
+            binding(base,{k:alternative[k] for k in ("path","sha256")},262144)
+            edit=dict(bundle=alternative["changes"])
         require(isinstance(edit,dict) and set(edit)=={"bundle"} and isinstance(edit["bundle"],list)
                 and 1 <= len(edit["bundle"]) <= 512, "only supplied manual bundles accepted")
         for item in edit["bundle"]:
@@ -427,7 +431,7 @@ class ScratchMeter:
         self.peak=max(self.peak,self.size(self.path))
 
 
-def prepare(job,base,root,build,state):
+def prepare(job,base,root,build,state,experiment=False,cap=None):
     import queue_store
     store=queue_store.location(root,job["id"])
     if state:
@@ -436,7 +440,7 @@ def prepare(job,base,root,build,state):
                  hashes["take.mgchart"]==job["source"]["sha256"]) or
                 queue_store.verify_pointer(store,state)["key"]==fingerprint(dict(job=job,build=build,threshold=LIMIT)),
                 "stale private parent")
-    src, midi, choices, plan = validate(job,base)
+    src, midi, choices, plan = validate(job,base,experiment)
     key=fingerprint(dict(job=job,build=build,threshold=LIMIT))
     work=safe(root/key)
     work.mkdir(exist_ok=True)
@@ -468,7 +472,7 @@ def prepare(job,base,root,build,state):
                  "--sha256",job["source"]["sha256"],"--midi-sha256",job["midi"]["sha256"],
                  "--edits",str(scratch/"edits.json"),"--plan",str(scratch/"plan.json"),
                  "--deliver",str(scratch/"comparison"),"--diagnostics","primary",
-                 "--keep-comparisons","--require-above","0.90","--seconds",str(job.get("seconds",90))]
+                 "--keep-comparisons","--require-above","0.90","--seconds",str(cap or job.get("seconds",90))]
         for field in ("weights","lead","dialect","section","lane","lead_section"):
             command.extend(["--"+field.replace("_","-"),str(job[field])])
         require(not paused(),"QUIET")
@@ -476,13 +480,19 @@ def prepare(job,base,root,build,state):
             with ScratchMeter(scratch) as meter:
                 child=subprocess.run(command,stdin=subprocess.DEVNULL,capture_output=True,cwd=scratch,
                                      env=dict(os.environ,TMP=temp,TEMP=temp,TMPDIR=temp),
-                                     timeout=job.get("seconds",90)+15)
+                                     timeout=(cap or job.get("seconds",90))+15)
         if child.returncode:
-            raise ValueError(child.stderr.decode("utf8","replace")[-400:].strip() or "comparison failed")
+            message=child.stderr.decode("utf8","replace").strip()
+            try:
+                message=str(json.loads(message)["error"])
+            except (ValueError,KeyError,TypeError):
+                if len(message)>400:
+                    message=message[:180]+" ... "+message[-210:]
+            raise ValueError(message[:400] or "comparison failed")
         proof=json.loads(child.stdout)["manifest_sha256"]
     folder=work/attempt/"comparison"
     outcome=check_result(folder,proof,job,choices,build)
-    validate(job,base)
+    validate(job,base,experiment)
     manifest=load(folder/"manifest.json",256<<20)
     restored=reused and checkpoint.get("context_digest")!=fingerprint([key,proof,checkpoint.get("context")])
     if not reused or restored:

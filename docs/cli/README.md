@@ -240,6 +240,46 @@ require_above, bar, lane, plan and prior use inline values only. The server
 does not accept file paths. Run tests/cli/suggest_test.py with the Release
 binary directory as its argument for an isolated fixture check.
 
+#### Offline experiments with saved Morph50 choices
+
+Build the optional `mg_offline_experiment` target on Windows with Python available. Keep the executables, Python scripts and interpreter path together. Use a private workspace per plan. No DAW or model connection is required.
+
+```text
+midigenesis experiment plan.json --workspace private-run --deep --workers 2 --top 2
+midigenesis experiment --workspace private-run --status
+midigenesis experiment --workspace private-run --cancel
+```
+
+Repeat the first command to resume. Keep the same inputs, plan, deep flag, shortlist size and build. Worker and wall limits may change. Dispatch stops before the deadline to leave time for verification. A running subprocess can take longer to return. Check `stop`, `primary_complete` and `pending`. Exit 3 means interrupted or incomplete. An incomplete run keeps the reference.
+
+Replace the paths and SHA-256 placeholders below. Keep the credited reference MIDI and the original review protections. The question describes the comparison. It never supplies note edits.
+
+```json
+{
+  "schema": "mg.experiment/1",
+  "question": "Which supplied changes improve both measures?",
+  "track": "13 Clavinet",
+  "reference": {
+    "source": {"path":"parent.mgchart","sha256":"CHART_SHA"},
+    "midi": {"path":"parent.mid","sha256":"MIDI_SHA"},
+    "kit":"KIT_ID","mix":"MIX_ID","weights":"funk","dialect":"funk",
+    "lead":"CLAV","lead_section":9,"lane":"BASS","section":2,"plan":{}
+  },
+  "morph_batches": [
+    {"id":"A","section":2,"file":{"path":"first-edits.json","sha256":"FIRST_SHA"}},
+    {"id":"B","section":3,"file":{"path":"second-edits.json","sha256":"SECOND_SHA"}}
+  ]
+}
+```
+
+Each of up to four files is a JSON array of 1–50 saved `{"bundle":[...]}` or `{"morph":{"changes":[...]}}` objects. The latter use the reference lane and batch section. Bundles preserve explicit linked scopes. IDs start at `A-01`. Supply the same array as `edits` instead of `file` for inline data. The program never invents missing alternatives. The default is 50 unique comparisons in 90 seconds. Deep mode allows 200 in 300 seconds. Use one worker when another session is busy.
+
+Direct `choices` each have an `id` and a `bundle` of 1–512 supplied edits. An optional pinned `take` must agree with those edits. Optional `original` binds an earlier source and MIDI for additional deltas. For choices and batches, set `round` to 1–3 and use e.g. `"when":{"A-01":"dual"}` to require earlier observations. Conditions are cumulative. Signals include `scored`, `dual`, `strict`, `tie`, `loss`, `no_gain`, `contact`, `coverage_loss` and `refused`. An optional plan-level `minimum_gain` raises the strict floor on each normalized delta above the default 1e-9. Raw gains remain visible. Diagnostic controls use `control:true`. A selectable duplicate shares the proof and keeps its own ID. A protected refusal differs from a comparable tie.
+
+Inspect `result.json`. The score ranking prioritizes the smaller gain and then the sum of gains, with stable IDs for ties. `best_comparisons` includes verified gains below target. The strict shortlist requires both gains, unchanged coverage and known terms, protection checks and CHART strictly above 0.90. Different MIDI hashes can tie. No automatic adoption occurs. An optional local `title` and `objective` stage a separate private audio request. Sound stays unknown without evidence.
+
+For local stdio run `python -I -B PACKAGE/morph_stdio.py --bin-dir PACKAGE --handoff-root PRIVATE_DIR` with an existing private root. Call `chart.experiment` with `action:"start"` or synchronous `"run"`, `plan` and optional `budget:{"deep":true,"workers":1,"top":2}`. Replace reference file bindings with inline UTF-8 `source`, `sha256`, `reference_base64` and `midi_sha256`. Inline batches accept `edits` only. For `status`, `cancel` or `resume`, pass just the action and returned `run_id`. Client paths and audio dispatch are disabled.
+
 #### Unattended private review
 
 Use Python 3.12 or newer with the packaged Review35 readers and queue
