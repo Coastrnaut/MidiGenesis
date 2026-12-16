@@ -604,17 +604,31 @@ void Reader::doKey(int n, const std::string& r) {
         {"F#", 6}, {"Gb", 6}, {"G", 7}, {"G#", 8}, {"Ab", 8}, {"A", 9}, {"A#", 10}, {"Bb", 10}, {"B", 11}, {"Cb", 11}};
     const auto ns = py::split(r);
     std::set<int> pcs;
+    int tonic = -1;
     bool okK = ns.size() >= 5;
     for (const auto& x : ns) {
         auto it = std::find_if(noteNames.begin(), noteNames.end(), [&](const auto& e) { return e.first == x; });
         if (it == noteNames.end()) okK = false;
-        else pcs.insert(it->second);
+        else {
+            if (tonic < 0) tonic = it->second;
+            pcs.insert(it->second);
+        }
     }
     if (!okK) {
         say(n, "note: KEY needs the notes of the scale, for example KEY D Eb F G A Bb C");
         return;
     }
     d_.scale = std::vector<int>(pcs.begin(), pcs.end());
+    // Keep the absolute sorted ladder for steps=, but identify the mode relative to
+    // the written tonic. Major/minor precede their ionian/aeolian aliases.
+    d_.declaredKey.reset();
+    for (const auto& scale : theory::builtinScales()) {
+        if (scale.intervals.size() == pcs.size() &&
+            std::all_of(scale.intervals.begin(), scale.intervals.end(), [&](int i) { return pcs.count((tonic + i) % 12); })) {
+            d_.declaredKey = KeySignature{tonic, scale.name};
+            break;
+        }
+    }
 }
 
 void Reader::doSound(const std::string& r) {  // preview sounds only: checked, not kept

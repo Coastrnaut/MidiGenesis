@@ -18,12 +18,41 @@ The MCP servers `midigenesis_mcp` and `midigenesis_ws_mcp` are described in the 
 
 ## Inspect a chart
 
-Run `midigenesis_ws studio chart analyze my.mgchart --dialect funk --weights rock --json`.
+Run `midigenesis_ws studio chart analyze my.mgchart --dialect funk --weights funk --json`.
 Choose `industrial` or `funk` to match the source. The weights name a separate
-analysis profile. The example explicitly selects rock weights for comparison.
+analysis profile. The example selects the funk profile.
 Use the same profile across the charts you compare.
 
-The command expands the text in memory. Check `diagnostics` first and use
+To export the chart and check the resulting MIDI with the same profile, run
+
+```sh
+midigenesis midi-export my.mgchart --dialect funk --out my.mid
+midigenesis analyze my.mid --weights funk --all
+```
+
+The first pitch in `KEY` names the tonic. When the pitch classes match a built-in
+scale, chart analysis reports `key_estimate.status` as `declared` and uses that
+scale. A missing or unrecognised scale leaves the chart analyser free to estimate
+the key from the notes. The exporter writes a standard key signature for a
+recognised scale and adds an `mg:key` text event for modes that MIDI cannot
+encode directly. MidiGenesis reads both events together. Other players may
+display only the corresponding major or minor key.
+
+Use `--credit "…"` to retain an existing credit when exporting. To compare the
+same lead on both sides, select the chart lane with `--lead-lane EP` in
+`studio chart analyze` and its track with `--melody-track "14 Electric piano"`
+in `midigenesis analyze`. The track name must match exactly one nonempty pitched
+track. Both selectors apply to the baseline melody metrics and their contribution
+to the composite. Other measurements, including extended metrics in `--all`,
+still use the full score. Omit the selector for automatic lead detection.
+
+Compare chart scores with chart scores and MIDI scores with MIDI scores. A
+chart line with fewer than five onsets has no measured melody values. Without
+moves or leaps, the corresponding step or recovery measurement is unknown.
+MIDI analysis uses its baseline fallbacks, so even a matching lead can give
+different composites.
+
+`studio chart analyze` expands the text in memory. Check `diagnostics` first and use
 `studio chart check` to locate problems. The C_W composite reports its profile,
 coverage and excluded metrics. An unknown observation has insufficient evidence.
 A score with no sounding notes is refused.

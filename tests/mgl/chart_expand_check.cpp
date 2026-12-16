@@ -13,6 +13,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/validate.h"
 #include "midigenesis/mgl/chart.h"
+#include "midigenesis/midi/smf.h"
 
 using namespace mg::chart;
 
@@ -87,6 +88,7 @@ MG_TEST_MAIN_ARGS(chart_expand_check, int argc, char** argv) {
     // The delivered songs were written by this model; its id comes from the run's records, never from the product (MG-172).
     ExpandOptions writtenBy;
     writtenBy.model = "claude-opus-5-5";
+    writtenBy.legacyKeylessSmf = true;
     auto ind = compileChart(slurp(dir + "/industrial-035.mgchart"), Dialect::Industrial, writtenBy);
     CE_CHECK(ind.ok());
     CE_CHECK(mg::sha256Hex(ind.value().smf) == want.at("industrial-035.mgchart"));
@@ -114,6 +116,50 @@ MG_TEST_MAIN_ARGS(chart_expand_check, int argc, char** argv) {
     CE_CHECK(fk.ok());
     CE_CHECK(mg::sha256Hex(fk.value().smf) == want.at("funk-002.mgchart"));
     CE_CHECK(fk.value().song.lanes.size() == 27);
+
+    // Same seven pitch classes, different tonic. The engine needs both the
+    // standard two-sharp signature and the exact mode to recover E Dorian.
+    {
+        auto text = slurp(dir + "/funk-002.mgchart");
+        const std::string key = "KEY A B C# D E F# G";
+        const auto at = text.find(key);
+        CE_CHECK(at != std::string::npos);
+        text.replace(at, key.size(), "KEY E F# G A B C# D");
+        auto built = compileChart(text, Dialect::Funk);
+        CE_CHECK(built.ok());
+        const mg::KeySignature expected{4, "dorian"};
+        const auto& out = built.value();
+        const auto score = toComposition(out.song, out.doc);
+        CE_CHECK(score.keyDeclared && score.key == expected && out.doc.scale == fk.value().doc.scale);
+        auto smf = mg::midi::readSmf(out.smf);
+        CE_CHECK(smf.ok());
+        int signatures = 0, modes = 0;
+        for (const auto& event : smf.value().tracks.front().events) {
+            if (event.tick != 0 || !event.isMeta()) continue;
+            if (event.metaType == 0x59 && event.data == std::vector<std::uint8_t>({2, 1})) ++signatures;
+            if (event.metaType == 1 && std::string(event.data.begin(), event.data.end()) == "mg:key E dorian") ++modes;
+        }
+        CE_CHECK(signatures == 1 && modes == 1);
+        mg::midi::ImportReport report;
+        auto back = mg::midi::smfToComposition(smf.value(), report);
+        CE_CHECK(back.ok() && back.value().keyDeclared && back.value().key == expected);
+        // Relative major and minor share a signature. Retain the tonic and mode on import.
+        for (bool minor : {false, true}) {
+            auto standard = text;
+            standard.replace(at, key.size(), minor ? "KEY B C# D E F# G A" : "KEY D E F# G A B C#");
+            auto compiled = compileChart(standard, Dialect::Funk);
+            CE_CHECK(compiled.ok());
+            auto file = mg::midi::readSmf(compiled.value().smf);
+            CE_CHECK(file.ok());
+            mg::midi::ImportReport roundTrip;
+            auto restored = mg::midi::smfToComposition(file.value(), roundTrip);
+            const mg::KeySignature wantKey{minor ? 11 : 2, minor ? "minor" : "major"};
+            CE_CHECK(restored.ok() && restored.value().keyDeclared && restored.value().key == wantKey);
+        }
+        CE_CHECK(!readChart("KEY C D E F F# A B\n", Dialect::Funk).declaredKey);
+        CE_CHECK(!readChart("KEY E F# G A B C# D\nKEY C D E F F# A B\n", Dialect::Funk).declaredKey);
+        CE_CHECK(!readChart("KEY E F# typo A B C# D\n", Dialect::Funk).declaredKey);
+    }
 
     // US1: SEED changes the lanes with looseness only in timing (KICK has none, BASS 3 ticks)
     {

@@ -703,6 +703,7 @@ void registerMglTools(ToolRegistry& r) {
       "properties":{"source":{"type":"string","minLength":1,"maxLength":262144,"description":"MG Chart text"},
       "dialect":{"type":"string","enum":["industrial","funk"],"maxLength":10,"description":"chart dialect"},
       "weights":{"type":"string","minLength":1,"maxLength":128,"description":"explicit composite profile"},
+      "lead_lane":{"type":"string","minLength":1,"maxLength":32,"description":"use this sounding pitched lane alone for melody metrics, e.g. EP"},
       "loop_bars":{"type":"integer","minimum":1,"maximum":4096,"description":"declared harmony loop in bars"},
       "references":{"type":"array","maxItems":8,"description":"chosen comparison charts",
       "items":{"type":"object","additionalProperties":false,"required":["id","source","dialect","provenance"],"properties":{

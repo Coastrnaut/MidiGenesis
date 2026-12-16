@@ -51,6 +51,7 @@ MG_TEST_MAIN_ARGS(chart_corpus_check, int argc, char** argv) {
     const fs::path fix = mg::pathFromUtf8(argv[1]);
     const std::string ind = slurp(fix / "industrial-035.mgchart"), funk = slurp(fix / "funk-002.mgchart");
     ExpandOptions writtenBy;  // a planted writer: the build date is found after it in the credit line
+    writtenBy.legacyKeylessSmf = true;
     writtenBy.model = "planted-model-7";
     auto indBuilt = compileChart(ind, Dialect::Industrial, writtenBy);
     auto funkBuilt = compileChart(funk, Dialect::Funk, writtenBy);

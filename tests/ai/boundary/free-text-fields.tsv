@@ -92,6 +92,7 @@ schema	mcp:candidate.create:in/transaction	data-only	mcp-args	-
 schema	mcp:candidate.discard:in/candidate_id	data-only	mcp-args	-
 schema	mcp:candidate.discard:in/session_id	data-only	mcp-args	-
 schema	mcp:candidate.list:in/session_id	data-only	mcp-args	-
+schema	mcp:chart.analyze:in/lead_lane	data-only	mcp-args	-
 schema	mcp:chart.analyze:in/references/*/id	data-only	mcp-args	-
 schema	mcp:chart.analyze:in/references/*/provenance	data-only	mcp-args	-
 schema	mcp:chart.analyze:in/references/*/source	data-only	mcp-args	-

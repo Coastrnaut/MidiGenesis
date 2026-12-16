@@ -218,6 +218,7 @@ struct ChartDocument {
     std::int64_t seed = 1;
     double swing = 50.0;                   // funk header swing
     std::optional<std::vector<int>> scale;  // sorted pitch classes
+    std::optional<KeySignature> declaredKey;  // first KEY pitch plus a matching built-in scale, if recognized
     std::vector<std::pair<std::string, std::string>> alias;  // PART name -> lane, insertion order
     std::map<std::string, std::string> aliasKind;
     std::vector<Layer> layers;
@@ -282,7 +283,7 @@ struct BuiltLane {
 };
 struct BuiltMeta {
     int tick = 0;
-    int kind = 0;  // 0x51 tempo, 0x58 metre, 6 marker
+    int kind = 0;  // 0x51 tempo, 0x58 metre, 0x59 signature, 1 mode text, 6 marker
     std::vector<std::uint8_t> data;
 };
 struct SectionRow {
@@ -305,6 +306,7 @@ struct ExpandOptions {
     std::string credit;  // empty: the dialect's credit (creditText with model and buildDate)
     std::string model;   // the model that wrote the chart, from the run's records (MG-3571 FR-013; no built-in id, MG-172)
     std::string buildDate = "2026-12-13";  // funk credit date (the builder wrote the day of the build)
+    bool legacyKeylessSmf = false;  // reproduce archived Python deliveries that lacked KEY events
 };
 
 // Expands a read document with the builder's exact rules. Song-level remarks of the build (unused patterns, bars

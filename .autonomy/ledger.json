@@ -176021,9 +176021,40 @@
         "state": "not_applicable"
       },
       "next_action": "add checklists/requirements.md (evaluated, all ticked), then record"
+    },
+    {
+      "id": "MG-3604",
+      "name": "Compare a chart and its MIDI on an explicit melody line",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3572",
+        "MG-3574",
+        "MG-3598"
+      ],
+      "slug": "mg-3604-chart-midi-comparison",
+      "spec_path": "specs/3604-mg-3604-chart-midi-comparison",
+      "scope": "Expose chart MIDI export, preserve declared keys and select a single pitched melody source in CLI and read-only chart analysis",
+      "acceptance": "Verify exact selection and refusal, unchanged unrelated metrics, key round trips and unchanged archival fixture hashes",
+      "state": "in_progress",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": "2026-12-16T02:16:53+00:00",
+      "updated_utc": "2026-12-16T02:18:14+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner-directed MIDI Music 1 integration. Existing automatic selection and historical replay remain available.",
+        "MIDI Music 1 adapter review. Historical replay, declared keys and explicit selection verified separately."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-15T18:42:53+00:00",
+  "updated_utc": "2026-12-16T02:18:15+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -176221,7 +176252,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2317,
+    "count": 2318,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }

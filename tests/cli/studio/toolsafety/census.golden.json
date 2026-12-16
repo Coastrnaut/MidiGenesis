@@ -738,7 +738,7 @@
    "name": "chart.analyze",
    "required_ok": true,
    "roles": [],
-   "schema_sha256": "18a0483b8d38649b15c53a2937b4f9ee6f1a18423623751483e849751a60af09",
+   "schema_sha256": "e5a60b43281f9244acd399a587f49d75ea471ff8c75f13d08369208dfd9324be",
    "source": "registry",
    "strict": false,
    "unbounded_numbers": 0,
