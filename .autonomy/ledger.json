@@ -177013,9 +177013,37 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3636",
+      "name": "Industrial weight profile",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3626"
+      ],
+      "slug": "mg-3636-industrial-weight-profile",
+      "spec_path": "specs/3636-mg-3636-industrial-weight-profile",
+      "scope": "Append an industrial weight profile: velocity_range, accent_alignment, groove, meter, syncopation, microtiming, chromaticism and both cadence terms reported but not rewarded; METAL and IMPACT lanes classed unpitched by a fixed lane list with MIDI bytes unchanged; guards I1-I9 on the MG-3626 card plus a pitch-variety guard. Research proposal research-r/industrial/industrial-profile-proposal.md, reframe section 24 (research/paper 008e1159a)",
+      "acceptance": "--weights industrial accepted; 11 fixture tests from the proposal pass; unpitched lane classification leaves exported MIDI byte-identical; the pitch-variety guard fails a planted recurrence-only edit; funk and default profiles unchanged byte for byte",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-16T23:38:24+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 125 (2026-12-16): build after MG-3626 lands; does not compete with the Music queue."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-16T22:59:24+00:00",
+  "updated_utc": "2026-12-16T23:38:29+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -177213,7 +177241,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2349,
+    "count": 2350,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }

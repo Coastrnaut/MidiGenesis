@@ -9981,3 +9981,9 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3635 — F26 Qt monitoring and revision review
 
 **Dependency:** MG-3634. **Spec slug:** mg-3635-mgchart-qt-monitoring-revision-review. **Scope:** Studio monitoring of experiments and review of revisions. **Acceptance:** Offscreen GUI tests cover monitoring, review and cancel.
+
+### Phase — Backlog
+
+#### MG-3636 — Industrial weight profile
+
+**Dependency:** MG-3626. **Spec slug:** mg-3636-industrial-weight-profile. **Scope:** Append an industrial weight profile: velocity_range, accent_alignment, groove, meter, syncopation, microtiming, chromaticism and both cadence terms reported but not rewarded; METAL and IMPACT lanes classed unpitched by a fixed lane list with MIDI bytes unchanged; guards I1-I9 on the MG-3626 card plus a pitch-variety guard. Research proposal research-r/industrial/industrial-profile-proposal.md, reframe section 24 (research/paper 008e1159a). **Acceptance:** --weights industrial accepted; 11 fixture tests from the proposal pass; unpitched lane classification leaves exported MIDI byte-identical; the pitch-variety guard fails a planted recurrence-only edit; funk and default profiles unchanged byte for byte.
