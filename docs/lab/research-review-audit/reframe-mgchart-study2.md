@@ -570,3 +570,8 @@ dropping velocity steps as well leaves 75%. The ledger has no audibility-receipt
 count cannot be read from it. midi = (13 x chart + 100) / 15 holds in 110 of 110 rows. Since the hook guard's adoption
 (18:40 EST) only 4 candidates have been judged, including one the guard passed and Music ruled breaks-hook; far too
 few for an out-of-sample estimate.
+
+**Audibility receipts recorded (Music):** new steps carry `audibility_receipt` (an id and path, or "none"); receipts
+arriving later attach through `stepreg.py receipt`, appended to ledger/receipts.tsv with a sha256. MG-3608 has not
+landed, so every step is "none" today and no velocity-only gain counts yet under decision 123: about 75% of the gain on
+the current bests is countable now.
