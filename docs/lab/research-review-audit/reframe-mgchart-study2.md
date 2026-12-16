@@ -486,3 +486,17 @@ independent of the guard and is excluded from any accuracy count.
 (ledger/f-programme 104aafcc5), carrying section 24's scope: the nine reported-only terms, unpitched METAL and IMPACT
 lanes with MIDI unchanged, guards I1-I9 plus the pitch-variety guard, and the 11 fixtures. The industrial literature
 check is still running; if it contradicts a term choice, research sends it to MG-3636 before that starts.
+
+**Small paper fixes applied (2026-12-16 evening):** C04.md:2 now gives CooperBench's direction (lower success for
+every model tested); the C03 record and assertionoutline.md:133 no longer point to the private PDF cache but cite
+doi:10.1016/j.eswa.2013.05.071 (checked through Crossref and OpenAlex), keeping the sha256 of the copy read. Correction
+to section 23: the C18 edges to C13 and C15 no longer exist (removed in b9819a6b1 and confirmed by review round 5), so
+nothing is open there. A merge plan for the 11 rules files is drafted outside the repo
+(C:/GIT/MidiGenesis-tmp/research-r/papersmall/edits.md: section order, 15 duplicate groups, 3 conflicts, one being
+RP-723 against decision 97); the merge itself is not done yet.
+
+**Listening tools (outside the repo at C:/GIT/MidiGenesis-tmp/research-r/r6/builder/):** the builder cuts one
+bar-aligned 20-30 s window per pair by default, the same window from both sides, chosen by a seeded rule recorded in
+the answer key, and gain-matches on the excerpt; whole songs remain an option. Synthetic test: 34 of 34 checks pass.
+The protocol's two windows per pair and its per-term window rule need positions pairs.tsv does not hold; open until
+Music's pair list arrives.
