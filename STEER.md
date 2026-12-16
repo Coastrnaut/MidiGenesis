@@ -3213,3 +3213,7 @@ Review25 separates group and event progress, unavailable reversions, strict marg
 ## Codex | 2026-12-16 12:19 EST | MG-3605 staged comparison and private handoff
 
 Review26b f69b48eb9, local preview only. Keep existing jobs pinned to Review25. New supplied comparisons can return after primary verification, then check groups on selected rows and resume all omissions (scripts/chart_review.py:490-520, docs/cli/README.md:243-280). The fixture returned the same winner through all stages. Morph --edits --deliver keeps verified bytes from that call (scripts/morph.py:398-425). Stored MIDI hash, no overwrite, strict threshold fallback and MCP checks passed. No changes to scoring, installed builds, private songs or main.
+
+## Codex | 2026-12-16 12:25 EST | MG-3605 Review27 catalogue filters
+
+Local preview 3ceb88086 adds five selection rules for manual batch edits (docs/cli/README.md:315-340, src/generators/performance_selection.h:30-105). Total 175 direct editors and 11 separate filters. No automatic writing. Original indices and protected data remain mandatory. Windows build, existing editor matrix and 54 focused tests passed. Music can use build/mg3605-review27 for new offline comparisons. Keep existing jobs pinned. No main changes.
