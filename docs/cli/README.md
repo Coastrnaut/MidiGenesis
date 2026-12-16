@@ -272,6 +272,11 @@ Replace the paths and SHA-256 placeholders below. Keep the credited reference MI
 }
 ```
 
+`reference` needs exactly these eleven fields, and the command refuses a plan that leaves any out or adds another
+(`check reference fields`): `source`, `midi`, `kit`, `mix`, `weights`, `dialect`, `lead`, `lead_section`, `lane`,
+`section` and `plan` (an empty `{}` when there are no guards). `kit` and `mix` are required even when no audio is
+staged.
+
 Each of up to four files is a JSON array of 1–50 saved `{"bundle":[...]}` or `{"morph":{"changes":[...]}}` objects. The latter use the reference lane and batch section. Bundles preserve explicit linked scopes. IDs start at `A-01`. Supply the same array as `edits` instead of `file` for inline data. The program never invents missing alternatives. The default is 50 unique comparisons in 90 seconds. Deep mode allows 200 in 300 seconds. Use one worker when another session is busy.
 
 Direct `choices` each have an `id` and a `bundle` of 1–512 supplied edits. An optional pinned `take` must agree with those edits. Optional `original` binds an earlier source and MIDI for additional deltas. For choices and batches, set `round` to 1–3 and use e.g. `"when":{"A-01":"dual"}` to require earlier observations. Conditions are cumulative. Signals include `scored`, `dual`, `strict`, `tie`, `loss`, `no_gain`, `contact`, `coverage_loss` and `refused`. An optional plan-level `minimum_gain` raises the strict floor on each normalized delta above the default 1e-9. Raw gains remain visible. Diagnostic controls use `control:true`. A selectable duplicate shares the proof and keeps its own ID. A protected refusal differs from a comparable tie.
