@@ -240,6 +240,40 @@ require_above, bar, lane, plan and prior use inline values only. The server
 does not accept file paths. Run tests/cli/suggest_test.py with the Release
 binary directory as its argument for an isolated fixture check.
 
+#### Review25 linked comparison diagnostics
+
+Use `--compact` with `chart_review.py` or `morph.py --edits`, or pass
+`compact: true` to the review server's `chart.review`. The latter two
+return the compact report under `inspection`. Keep full reports for
+individual note and meter evidence.
+
+While a CLI job runs with `--until-complete`, read its last saved totals
+with `python -I -B chart_review.py --progress PATH`. Use the checkpoint
+path printed on stderr or a finished Review25 history record. The reader
+checks the record checksum. Resume with the matching build and inputs.
+`progress` counts each returned comparison once across all rows, with
+separate primary, group and individual totals. An unavailable check has
+no measured gain. It counts as returned. Phase wall times include prior
+checkpoints on resume. Worker time is separate. Policy omissions count
+one instruction even when it selects multiple notes.
+
+Each row distinguishes requested and changed scopes. Protected scopes
+come from explicit stops and locks. For an unavailable reversion, inspect
+the original events, conflict and smallest comparable group actually
+tested. A smaller untested group may work. The threshold uses strict
+comparison before rounding. Margins use points on the 100-point scale.
+`identical_exports` and `different_midi_same_scores` separate byte
+duplicates from distinct performances with tied scores.
+
+Optional plan field `track_activity` accepts up to 2048 readings. Supply
+`track`, `kit`, `mix`, `midi_sha256`, `start_seconds`, `end_seconds` and
+`peak_dbfs` for each. Match the candidate export, exact track name and
+the lane's kit and mix in `plan.kit`. In each scope, `patch_evidence`
+keeps the written range and compensated trigger separate. Its zero-based
+`track_windows` refer to `track_activity` windows containing the attack,
+excluding the end time. Neither a probe nor a meter proves an individual
+note was audible. Range warnings remain in force.
+
 #### Review24 catalogue filters and linked rules
 
 One action can target multiple supplied events. Choose a filter with

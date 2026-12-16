@@ -243,7 +243,8 @@ def compare_inline(args, write):
             report.pop("handoff")
         report.pop("plan",None)
         if args.get("compact"):
-            return dict(summary=status,velocity_ceiling=report["velocity_ceiling"])
+            import review_summary
+            return dict(summary=status,velocity_ceiling=report["velocity_ceiling"],inspection=review_summary.compact(report))
         return dict(summary=status,comparison=report)
 
 

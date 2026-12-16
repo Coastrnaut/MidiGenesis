@@ -140,6 +140,9 @@ def execute(args):
             matched.update(row["overlapping_observations"])
             row["dual_gain"]=all(row.get("delta",{}).get(k,0)>1e-9 for k in ("chart","midi"))
             if "scores" in row:
+                if args.require_above is not None:
+                    row["threshold"].update(required_above=args.require_above,
+                        required_margin_points=100*(row["scores"]["chart"]-args.require_above))
                 row["above_goal"]=row["scores"]["chart"]>plan.get("goal",.9)
                 row["clears_required_threshold"]=args.require_above is None or row["scores"]["chart"]>args.require_above
         observations["unmatched_observations"]=sorted(set(observations["observed_groups"])-matched)
@@ -187,7 +190,7 @@ def execute(args):
         # Publish only when all files and checks have completed. Never replace a prior path.
         require(not dest.exists() and not dest.is_symlink(),"output already exists")
         root.rename(dest)
-    return dict(path=str(dest),manifest_sha256=sha,decision=report["decision"],selected=report["selected"],
+    return dict(path=str(dest),progress=report["progress"],manifest_sha256=sha,decision=report["decision"],selected=report["selected"],
                 ordered_qualifiers=chosen,primary_complete=True,attribution=report["attribution"],attribution_complete=report["attribution_complete"],
                 registered=observations["registered"],elapsed_seconds=time.monotonic()-started,
                 best_verified_gain=report["best_verified_gain"],distinct_eligible_midi=report["distinct_eligible_midi"],
@@ -198,7 +201,7 @@ def execute(args):
 
 
 def decision(row):
-    result={k:row[k] for k in ("index","status","reason","interaction","delta","motion","clears_required_threshold") if k in row}
+    result={k:row[k] for k in ("index","status","reason","interaction","delta","motion","clears_required_threshold","threshold") if k in row}
     for side,change in row.get("coverage_changes",{}).items():
         if change["lost"] or change["gained"]:
             result.setdefault("metric_changes",{})[side]=change

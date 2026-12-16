@@ -15,6 +15,7 @@ import time
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import review_evidence as ev
 import review_audio
+import review_summary as summary
 
 
 def digest(data):
@@ -382,6 +383,7 @@ def evaluate(runner, base, part, edit, lead, track, baseline, reference, profile
     require(scores["midi_tracks"] == baseline["midi_tracks"], "exported track count changed")
     ev.protected(runner.original_tracks, runner.tracks, changes)
     row = compare(baseline, reference, scores, metrics)
+    row["known_metrics"]={side:sorted(metrics[side]) for side in ("chart","midi")}
     row["dual_gain"]=all(row["delta"][side]>1e-9 for side in ("chart","midi"))
     row["motion"]=ev.motion_check(changes,runner.original_tracks,runner.plan.get("motion",{}))
     row["range_policy"] = ev.lane_remarks(runner.plan.get("lane_ranges"), runner.original_tracks,runner.tracks)
@@ -444,6 +446,7 @@ def run_rows(runner, report, edits, args, base, part, track, baseline, reference
         return evaluate(runner, base, part, edit, args.lead, track, baseline, reference, profile)
 
     prior = runner.journal.resume(args,report,edits)
+    runner.phases.elapsed.update(report.pop("prior_phase_seconds",{}))
     for completed in report["results"]:
         if "scores" in completed:
             seen.add((completed["source_sha256"],completed["scores"]["midi_sha256"]))
@@ -452,6 +455,8 @@ def run_rows(runner, report, edits, args, base, part, track, baseline, reference
         result, data, changes = measure(old["edit"])
         require(result["status"]=="eligible" and result["scores"]==old["scores"] and
                 result["source_sha256"]==old["source_sha256"],"checkpoint winner failed revalidation")
+        # Revalidated sections are fresh objects, separate from the resumed rows.
+        summary.meter_evidence(runner.plan,dict(scores=result["scores"],evidence=changes))
         best = rank(old)
         report["recommendation"] = dict(index=prior, source=data.decode("utf-8"),
             source_sha256=result["source_sha256"], patch_check=result["patch_check"], sections=changes,
@@ -459,6 +464,7 @@ def run_rows(runner, report, edits, args, base, part, track, baseline, reference
     for index, edit in enumerate(edits, 1):
         if index <= report.get("resumed",0):
             continue
+        runner.phases.index=index
         runner.remaining()
         row = dict(index=index, edit=edit)
         try:
@@ -482,6 +488,7 @@ def run_rows(runner, report, edits, args, base, part, track, baseline, reference
         report["results"].append(row)
 
     # Give requested comparisons first use of the budget. Omission trials never enter the ranking.
+    runner.phases.switch("groups")
     bundles = [r for r in report["results"] if "scores" in r and "bundle" in r["edit"]]
     ordered = sorted(bundles, key=lambda r: (r["status"]=="eligible", rank(r)), reverse=True)
     # Check both leading bundles at phrase level before spending time on individual notes.
@@ -492,8 +499,9 @@ def run_rows(runner, report, edits, args, base, part, track, baseline, reference
         ranking=[r["index"] for r in sorted((r for r in report["results"] if r["status"]=="eligible"),
                                              key=rank,reverse=True)]
         checkpoint=Path(tempfile.mkdtemp(prefix="progress-",dir=runner.journal.folder))/"checkpoint.json"
+        report["checkpoint"]=str(checkpoint)
         def save():
-            state=dict(dependencies=runner.journal.inputs,proof=dict(edits=runner.edit_hash),
+            state=dict(progress=summary.progress(report,runner.phases,omissions),dependencies=runner.journal.inputs,proof=dict(edits=runner.edit_hash),
                        results=report["results"],ranking=ranking,baseline=baseline,tie_tolerance=args.tie_tolerance)
             state["record_sha256"]=ev.fingerprint(state)
             tmp=checkpoint.with_suffix(".tmp")
@@ -501,9 +509,9 @@ def run_rows(runner, report, edits, args, base, part, track, baseline, reference
             tmp.replace(checkpoint)
         save()
         print("Resume checkpoint:",checkpoint,file=sys.stderr,flush=True)
-        report["checkpoint"]=str(checkpoint)
         runner.record_prefix=False
     for row, grouped in ([(r, True) for r in ordered] + [(r, False) for r in ordered]):
+        runner.phases.switch("groups" if grouped else "events",row["index"])
         items = row["edit"]["bundle"]
         key = "remove_group" if grouped else "remove_one"
         done = len(row.setdefault(key,[]))
@@ -691,6 +699,7 @@ def near_ties(rows, ranking, tolerance):
 def review(args):
     start = time.monotonic()
     require(math.isfinite(args.seconds) and 0 < args.seconds <= 90, "budget must be in (0,90] seconds")
+    phases=summary.Phases(start)
     full=getattr(args,"until_complete",False)
     if full:
         require(args.history and not args.scope_only and not args.replay,"--until-complete needs --history and a comparison")
@@ -740,6 +749,7 @@ def review(args):
                 runner.reused=0
                 runner.edit_hash=digest(edit_bytes)
                 report.update(budget_seconds=None,workers=args.workers)
+            runner.phases=phases
             runner.started = start
             runner.journal = ev.Journal(args, runner, plan, profiles)
             runner.plan, runner.scopes, runner.profiles = plan, {}, profiles
@@ -792,9 +802,11 @@ def review(args):
                                          noise={k:repeat[k]-baseline[k] for k in ("chart","midi")})
                 require(report["control"]["repeated"] and report["control"]["noop_midi"], "control drift")
             run_rows(runner, report, edits, args, base, part, track, baseline, reference, profile)
+            phases.switch("finalize")
             review_audio.assess(plan.get("audio",[]),report,runner)
     except BudgetExpired:
         report["timed_out"] = True
+        phases.switch("finalize",phases.index)
     require(original == bounded_file(args.source, 262144), "source changed during review")
     report["ranking"] = [r["index"] for r in sorted(
         (r for r in report["results"] if r["status"] == "eligible"), key=rank, reverse=True)]
@@ -818,6 +830,7 @@ def review(args):
         report["decision"] = "review best completed candidate"
     report["completed"] = len(report["results"])
     ev.finish_report(report)
+    summary.finish(report,plan.get("goal",.9))
     require(args.edits.read_bytes()==edit_bytes,"edit input changed during review")
     report["elapsed_seconds"] = round(time.monotonic() - start, 4)
     report["pending"] = len(edits) - report["completed"]
@@ -845,12 +858,24 @@ def review(args):
         require(not report["timed_out"] and report["attribution_complete"],"incomplete full review")
     else:
         report["seconds"]["other"] = max(0, report["elapsed_seconds"] - sum(runner.times.values()))
+    report["progress"]=summary.progress(report,phases,omissions)
     runner.journal.finish(report,args)
     return report
 
 
 def main():
+    if len(sys.argv)==3 and sys.argv[1]=="--progress":
+        try:
+            record=json.loads(ev.safe(Path(sys.argv[2])).read_bytes(),object_pairs_hook=unique)
+            checksum=record.pop("record_sha256")
+            require(ev.fingerprint(record)==checksum,"checkpoint damaged")
+            print(json.dumps(record["progress"],allow_nan=False))
+            return 0
+        except (ValueError,KeyError,TypeError,OSError) as error:
+            print(json.dumps({"error":str(error)}),file=sys.stderr)
+            return 2
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--compact",action="store_true",help="return progress, scope, conflict and score summaries")
     parser.add_argument("source", type=Path)
     parser.add_argument("--sha256", required=True, help="expected SHA-256 of the original file")
     parser.add_argument("--dialect", required=True, choices=("funk", "industrial"))
@@ -876,6 +901,8 @@ def main():
     args = parser.parse_args()
     try:
         report = review(args)
+        if args.compact and "progress" in report:
+            report=summary.compact(report)
         print(json.dumps(report, allow_nan=False, separators=(",", ":")))
         return 0 if "baseline" in report else 3
     except (AttributeError, ValueError, RuntimeError, OSError, KeyError, IndexError, TypeError, RecursionError, OverflowError) as error:

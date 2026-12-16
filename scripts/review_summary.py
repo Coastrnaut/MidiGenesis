@@ -1,0 +1,164 @@
+"""Compact read-only summaries of completed and in-flight supplied comparisons."""
+from collections import Counter, defaultdict
+import re
+import time
+
+
+class Phases:
+    def __init__(self, start):
+        self.start=start
+        self.elapsed=Counter()
+        self.phase="primary"
+        self.index=None
+
+    def switch(self, phase, index=None):
+        now=time.monotonic()
+        self.elapsed[self.phase]+=now-self.start
+        self.phase,self.index,self.start=phase,index,now
+
+    def snapshot(self):
+        self.switch(self.phase,self.index)
+        return dict(phase=self.phase,current_row=self.index,
+                    wall_seconds={k:self.elapsed[k] for k in ("primary","groups","events","finalize")})
+
+
+def progress(report, clock, count_trials):
+    rows=report["results"]
+    groups=events=0
+    results={"groups":[],"events":[]}
+    for row in rows:
+        if "scores" not in row:
+            continue
+        edit=row["edit"] if isinstance(row["edit"],dict) else {}
+        items=edit.get("bundle",[])
+        events+=len(items)
+        groups+=len(count_trials(items))-len(items)
+        results["groups"].extend(row.get("remove_group",[]))
+        results["events"].extend(row.get("remove_one",[]))
+
+    def totals(requested,checks):
+        measured=sum("scores" in c for c in checks)
+        return dict(requested=requested,returned=len(checks),measured=measured,
+                    unavailable=len(checks)-measured,pending=requested-len(checks))
+    overall=totals(events+groups,results["groups"]+results["events"])
+    primary=totals(report["requested"],rows)
+    return dict(primary=primary,groups=totals(groups,results["groups"]),events=totals(events,results["events"]),
+                attribution=overall,primary_complete=not primary["pending"],
+                attribution_complete=not (primary["pending"] or overall["pending"]),
+                checkpoint=report.get("checkpoint"),**clock.snapshot())
+
+
+def conflict(reason):
+    overlap=re.search(r"(\S+) pitch (\d+) at absolute tick (\d+) precedes its previous release at (\d+) by (\d+) ticks",reason)
+    if overlap:
+        lane,pitch,tick,end,amount=overlap.groups()
+        return dict(kind="overlap",lane=lane,key=int(pitch),tick=int(tick),previous_release=int(end),
+                    overlap_ticks=int(amount))
+    order=re.search(r"mismatch on (.+?) \(track (\d+), conductor \d+\), before: (.*?), after: (.*?)(?: \(same-tick|$)",reason)
+    if order:
+        lane,track,before,after=order.groups()
+        def event(text):
+            match=re.fullmatch(r"tick (\d+) channel (\d+) (note-on|note-off) (\d+) (\d+)",text)
+            if not match:
+                return dict(text=text)
+            tick,channel,kind,key,velocity=match.groups()
+            return dict(tick=int(tick),channel=int(channel),kind=kind,key=int(key),velocity=int(velocity))
+        return dict(kind="protected MIDI",lane=lane,track=int(track),before=event(before),after=event(after))
+    return dict(kind="other")
+
+
+def inspect_row(row,lane,section):
+    edit=row["edit"] if isinstance(row["edit"],dict) else {}
+    items=edit.get("bundle",[])
+    if isinstance(edit.get("alternative"),dict):
+        items=edit["alternative"].get("changes",[])
+    if "scores" not in row:
+        items=[i for i in items if isinstance(i,dict) and isinstance(i.get("section"),int) and isinstance(i.get("lane",lane),str)] if isinstance(items,list) else []
+    requested={(item.get("lane",lane),item["section"]) for item in items} or {(lane,section)}
+    changed=set()
+    lookup=defaultdict(list)
+    for scope in row.get("evidence",[]):
+        key=(scope["lane"],scope["section"])
+        for entry in scope["events"]+scope.get("omissions",[]):
+            changed.add(key)
+            location=entry.get("original",entry.get("location",{}))
+            lookup[key].append(dict(index=entry.get("index"),event_id=entry.get("id"),tick=location.get("tick")))
+    report=dict(requested=sorted(requested),changed=sorted(changed),unavailable=[])
+    if row.get("reason"):
+        report["failure"]=conflict(row["reason"])
+    checks=row.get("remove_group",[])
+    for check in checks+row.get("remove_one",[]):
+        if check.get("status")!="unavailable":
+            continue
+        entries=[]
+        for ordinal in check["indices"]:
+            item=items[ordinal-1]
+            key=(item.get("lane",lane),item["section"])
+            found=[e for e in lookup[key] if "policy" in item or e["index"]==item.get("index")
+                   or (item.get("id") and item["id"]==e["event_id"])]
+            entries.append(dict(position=ordinal,lane=key[0],section=key[1],events=found))
+        failed=set(check["indices"])
+        larger=[g for g in checks if failed<set(g["indices"])]
+        valid=[g for g in larger if "gain_with_change" in g]
+        best=min(valid,key=lambda g:len(g["indices"]),default=None)
+        group=None
+        if best:
+            group={k:best[k] for k in ("by","label","indices","scores","gain_with_change")}
+            group["smaller_groups_tested"]=sum(failed<set(g["indices"])<set(best["indices"]) for g in larger)
+        reason=check.get("reason","")
+        report["unavailable"].append(dict(entries=entries,reason=reason,conflict=conflict(reason),
+                                          smallest_tested_comparable_group=group))
+    return report
+
+
+def finish(report,goal):
+    plan=report.get("plan",{})
+    report["protected_scopes"]=sorted({(item["lane"],item["section"]) for field in ("locks","stops")
+                                       for item in plan.get(field,[])})
+    report["global_locks"]=plan.get("all_lanes",[])
+    pairs=defaultdict(list)
+    for row in report["results"]:
+        row["inspection"]=inspect_row(row,report["lane"],report["section"])
+        if "scores" not in row:
+            continue
+        scores=row["scores"]
+        row["threshold"]=dict(lead=report["lead"],track=report["lead_track"],chart=scores["chart"],
+                              midi=scores["midi"],goal=goal,above=scores["chart"]>goal,
+                              chart_margin_points=100*(scores["chart"]-goal))
+        pairs[scores["chart"],scores["midi"]].append(row)
+        meter_evidence(plan,row)
+    report["different_midi_same_scores"]=[
+        [dict(index=r["index"],midi_sha256=r["scores"]["midi_sha256"],
+              scopes=[dict(lane=s["lane"],section=s["section"],before=s["before"],after=s["after"])
+                      for s in r["evidence"] if s["events"] or s.get("omissions")],
+              motion=r["motion"]) for r in rows]
+        for rows in pairs.values() if len({r["scores"]["midi_sha256"] for r in rows})>1]
+
+def compact(report):
+    result={k:report[k] for k in ("progress","lead","lead_track","ranking","decision","protected_scopes",
+              "global_locks","identical_exports","different_midi_same_scores","history_record","worker_seconds",
+              "primary_complete","attribution_complete","timed_out","checkpoint","seconds") if k in report}
+    result["rows"]=[{k:r[k] for k in ("index","outcome","status","reason","inspection","threshold",
+                    "known_metrics","coverage_changes","clears_required_threshold") if k in r}
+                    for r in report["results"]]
+    return result
+
+
+def meter_evidence(plan, row):
+    # Meter activity belongs to a track and time window, never an individual note.
+    by_track=defaultdict(list)
+    for reading in plan.get("track_activity",[]):
+        if reading["midi_sha256"]==row["scores"]["midi_sha256"]:
+            by_track[reading["track"]].append(reading)
+    limits=plan.get("lane_ranges",{})
+    for scope in row.get("evidence",[]):
+        track=scope["track"]
+        identity=plan.get("kit",{}).get(scope["lane"],{})
+        readings=[r for r in by_track[track] if r["kit"]==identity.get("kit") and r["mix"]==identity.get("mix")]
+        scope["track_activity"]=readings
+        for event in scope["patch_evidence"]:
+            event["note_audibility"]="unknown"
+            event["written_range"]=limits.get(track)
+            event["written_outside_range"]=not limits[track][0]<=event["written"]<=limits[track][1] if track in limits else None
+            event["track_windows"]=[i for i,r in enumerate(readings)
+                                    if r["start_seconds"]<=event["attack_seconds"]<r["end_seconds"]]

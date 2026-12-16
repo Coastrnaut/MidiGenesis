@@ -128,6 +128,11 @@ def fixture(d):
     assert readback["attribution"]["groups"]["completed"]+readback["attribution"]["events"]["completed"]==readback["attribution"]["completed"]
     got=call("chart.review",**args,seconds=90)
     assert got["summary"]["attribution"]==got["comparison"]["attribution"]
+    compact=call("chart.review",**args,compact=True,require_above=.9)
+    assert "comparison" not in compact and compact["inspection"]["progress"]["primary_complete"]
+    item=compact["inspection"]["rows"][0]
+    assert item["threshold"]["required_margin_points"]==100*(item["threshold"]["chart"]-.9)
+    assert item["known_metrics"]["midi"] and item["inspection"]["changed"]==[["BASS",3]]
     assert send("tools/call",name="chart.review",arguments=dict(args,seconds=91))["isError"]
     assert got["summary"]["selected"]==1 and "path" not in got["summary"]
     part=call("chart.extract",source=baseline["source"],dialect="funk",section=3,lane="BASS",boundary_policy="preserve")

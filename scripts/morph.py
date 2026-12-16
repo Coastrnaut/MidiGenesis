@@ -388,12 +388,15 @@ def main():
     for name in ("plan","patch-check","history","bin-dir","resume","replay"):
         parser.add_argument("--"+name,type=Path)
     parser.add_argument("--headroom-only",action="store_true")
+    parser.add_argument("--compact",action="store_true",help="compact diagnostics with --edits")
     parser.add_argument("--edits",type=Path,help="compare up to 50 explicit existing-event bundles")
     parser.add_argument("--reference-midi",type=Path)
     parser.add_argument("--midi-sha256")
     parser.add_argument("--require-above",type=float)
     try:
         args=parser.parse_args()
+        compact=vars(args).pop("compact")
+        cr.require(not compact or args.edits,"--compact requires --edits")
         if args.edits:
             import deliver_review as delivery
             cr.require(args.reference_midi and args.midi_sha256 and args.input_policy is None and args.policy is None and args.strategy=="both" and args.indices is None and not args.headroom_only and args.focus is None and args.pins is None and not args.grid_tolerance_ticks and args.max_strength==1 and
@@ -410,6 +413,10 @@ def main():
                 status.pop("path")
                 report=json.loads((args.deliver/"manifest.json").read_bytes())
                 report.pop("handoff")
+            if compact:
+                import review_summary
+                result=dict(summary=status,inspection=review_summary.compact(report))
+            else:
                 result=dict(summary=status,comparison=report)
         else:
             cr.require(args.reference_midi is None and args.midi_sha256 is None and args.require_above is None,

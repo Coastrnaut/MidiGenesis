@@ -44,7 +44,7 @@ class Journal:
                            lead=args.lead, lead_section=args.lead_section, lane=args.lane, section=args.section,
                            credit=args.credit, profile=fingerprint(profile), plan=fingerprint(plan),
                            build={p.name: file_hash(p) for p in (runner.cli, runner.studio, Path(__file__),
-                           Path(__file__).with_name("chart_review.py"), Path(__file__).with_name("review_audio.py"))})
+                           Path(__file__).with_name("chart_review.py"), Path(__file__).with_name("review_summary.py"), Path(__file__).with_name("review_audio.py"))})
         self.key = fingerprint(self.inputs)
         self.hits = 0
         self.saved = 0
@@ -97,6 +97,9 @@ class Journal:
                 require(file_hash(safe(ref["path"]))==ref["sha256"], "supplied take changed")
         report["results"].extend(rows)
         report["resumed"] = len(rows)
+        # Continue wall-time counters without adding completed rows twice.
+        if "progress" in record:
+            report["prior_phase_seconds"]=record["progress"]["wall_seconds"]
         return record["ranking"][0] if record["ranking"] else None
 
     def finish(self, report, args):
@@ -576,10 +579,18 @@ def motion_check(changes, tracks, rules):
 
 
 def plan_scopes(plan, edits, lane, section):
-    require(isinstance(plan, dict) and set(plan) <= {"hypothesis","goal","locks","stops","all_lanes",
+    require(isinstance(plan, dict) and set(plan) <= {"hypothesis","goal","locks","stops","all_lanes","track_activity",
             "windows","repeat","kit","audio","profiles","require_measured","max_warnings","floors","lane_ranges","velocity_limits","motion"},
             "unrecognized plan field")
     require(isinstance(plan.get("hypothesis",""),str), "invalid hypothesis")
+    readings=plan.get("track_activity",[])
+    require(isinstance(readings,list) and len(readings)<=2048,"expected a bounded list of track readings")
+    for r in readings:
+        require(isinstance(r,dict) and set(r)=={"track","kit","mix","midi_sha256","start_seconds","end_seconds","peak_dbfs"}
+                and all(isinstance(r[k],str) and r[k] for k in ("track","kit","mix","midi_sha256"))
+                and len(r["midi_sha256"])==64 and all(c in "0123456789abcdef" for c in r["midi_sha256"])
+                and all(type(r[k]) in (int,float) and math.isfinite(r[k]) for k in ("start_seconds","end_seconds","peak_dbfs"))
+                and 0<=r["start_seconds"]<r["end_seconds"],"invalid track reading")
     goal = plan.get("goal",.9)
     require(type(goal) in (int,float) and 0<=goal<=1, "use a goal from zero to one")
     for key in ("repeat","require_measured"):

@@ -17,6 +17,37 @@ def check(value, message):
         raise RuntimeError(message)
 
 
+def diagnostic_checks():
+    import review_summary as summary
+    fault=summary.conflict("CLAV pitch 66 at absolute tick 83764 precedes its previous release at 83815 by 51 ticks")
+    check(fault["key"]==66 and fault["tick"]==83764 and fault["previous_release"]==83815
+          and fault["overlap_ticks"]==51,"overlap location")
+    for track,lane,channel,tick,a,b in [(13,"CLAV",14,30620,"57 90","55 88"),(11,"GTR",12,119766,"77 86","62 90")]:
+        reason=(f"Protected MIDI mismatch on {lane} (track {track}, conductor 0), before: tick {tick} "
+                f"channel {channel} note-on {a}, after: tick {tick} channel {channel} note-on {b} (same-tick event order changed)")
+        conflict=summary.conflict(reason)
+        check(conflict["track"]==track and conflict["before"]["tick"]==tick and
+              conflict["after"]["channel"]==channel and conflict["after"]["key"]==int(b.split()[0]),"MIDI conflict")
+    case=dict(edit={"bundle":[dict(group="G",section=6,lane="CLAV",index=i) for i in (11,12)]+[dict(section=7,index=5)]},
+              evidence=[dict(lane="CLAV",section=6,events=[dict(index=11,id="original",original=dict(tick=83764))])],
+              scores={}, remove_one=[dict(status="unavailable",reason=reason,indices=[1])],
+              remove_group=[dict(by="group",label="G",indices=[1,2],scores={},gain_with_change={})])
+    info=summary.inspect_row(case,"GTR",1)["unavailable"][0]
+    check(info["entries"][0]["events"][0]["tick"]==83764 and
+          info["smallest_tested_comparable_group"]["smaller_groups_tested"]==0,"group evidence")
+    p=summary.progress(dict(requested=2,results=[case,case]),summary.Phases(time.monotonic()),review.omissions)
+    check(p["events"]==dict(requested=6,returned=2,measured=0,unavailable=2,pending=4) and
+          p["groups"]["measured"]==2 and p["primary_complete"] and not p["attribution_complete"],"aggregate progress")
+    entry=dict(written=37,trigger=49,probe_db=-31.1,attack_seconds=1.5)
+    meter=dict(track="GTR",kit="kit",mix="mix",start_seconds=1,end_seconds=2,peak_dbfs=-23,midi_sha256="a"*64)
+    plan=dict(track_activity=[meter],kit={"GTR":{"kit":"kit","mix":"mix"}},lane_ranges={"GTR":[40,82]})
+    scope=dict(track="GTR",lane="GTR",patch_evidence=[entry])
+    summary.meter_evidence(plan,dict(scores={"midi_sha256":"a"*64},evidence=[scope]))
+    check(entry["track_windows"]==[0] and entry["note_audibility"]=="unknown" and entry["written_outside_range"],
+          "activity cannot waive written range")
+    summary.meter_evidence(plan,dict(scores={"midi_sha256":"b"*64},evidence=[scope]))
+    check(entry["track_windows"]==[],"wrong export meter leak")
+
 def test_decisions():
     # Synthetic measurements isolate the decision rule from music quality.
     base = dict(chart=.5, midi=.6, chart_coverage=.5, midi_coverage=.6, basis=["x", "x"],
@@ -182,6 +213,9 @@ def smoke(folder, seconds):
                       "full comparison left pending work")
             return result
         resumed=complete(linked,large["history_record"])
+        snapshot=json.loads(subprocess.check_output(cmd[:3]+["--progress",resumed["checkpoint"]]))
+        check(snapshot["groups"]["returned"]==2 and snapshot["events"]["returned"]==65
+              and snapshot["attribution"]["pending"]==0,"checkpoint counts after resume")
         check(resumed["proof"]==continued["proof"],"parallel omission checkpoint drift")
         run([same],limit=91,code=2)
         whole,too_many=large["results"]
@@ -236,5 +270,6 @@ def smoke(folder, seconds):
 
 
 if __name__ == "__main__":
+    diagnostic_checks()
     test_decisions()
     smoke(Path(sys.argv[1]).resolve(), float(sys.argv[2]) if len(sys.argv) > 2 else 1.5)
