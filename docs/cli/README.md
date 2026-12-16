@@ -473,7 +473,18 @@ Inspect a running set with `calibration_status.py SET_FILE --sha256 SET_HASH
 the same trigger on another title. This command reads completed
 receipts without taking the renderer lock. It exits 3 while pending
 or 2 on invalid evidence. Its PCM peaks are independent of the final
-true-peak and clipping checks.
+true-peak and clipping checks. After the host exits, pass `--receipt FILE`
+with the completed session report and `--export NEW_DIR`. The verifier
+compares the request order, measured event IDs, WAV hashes and PCM peaks
+to the final receipt and checks the original event timing, velocity,
+controller state and trigger against each registered MIDI. The output
+contains a title table, an event table, a JSON record and checksums.
+An incomplete or conflicting receipt cannot produce a completed export.
+The event table shows CC11 at the attack, the first later CC11 change
+and the range during the half-second measurement. A quiet opening of a
+long expression swell leaves its later level unknown. Keep the measured
+peak and that caveat together. Never blacklist a trigger from this
+single observation.
 
 If an isolated launch fails before producing any audio, preserve
 its records. `recover_calibration.py` requires a corrected host digest,

@@ -14,6 +14,7 @@ import review_queue as queue
 import queue_evidence as evidence
 import queue_store as store
 import calibrate_queue as calibration
+import calibration_status as audit
 import register_queue as registry
 import queue_render as render
 
@@ -229,6 +230,52 @@ s.publish(store,"test",{},paths,hashes,{},dict(index=1),stop_after_swap)
         self.assertEqual(queue.load(d/"switch.json")["state"],"pending")
         self.assertIsNone(store.recover(d))
         self.assertIsNone(store.recover(d))
+
+    def test_partial_calibration_and_replay(self):
+        batch=self.root/"batch"
+        batch.mkdir()
+        file=batch/"calibration-request.json"
+        queue.atomic(file,dict(probes=[dict(id="A")]))
+        items=[registry.pin(file)]
+        session=calibration.dispatch_set(self.root,items,None,True)
+        path=Path(session["path"])
+        config=(dict(host={"sha256":"test"}),None)
+        with patch.object(calibration,"invoke",side_effect=TimeoutError("interrupted")) as called:
+            with self.assertRaises(TimeoutError):
+                calibration.dispatch_set(self.root,items,config,False)
+            with self.assertRaisesRegex(ValueError,"incomplete"):
+                calibration.dispatch_set(self.root,items,config,False)
+            self.assertEqual(called.call_count,1)
+        item=dict(id="A",status="unavailable",reason="unknown route")
+        receipt=self.root/"receipt.json"
+        queue.atomic(receipt,dict(summary=dict(host_error=None,failed=0),
+                                  batches=[dict(request=items[0],measurements=[item])]))
+        result=dict(invalid=[],pending=0,returned=1,events=[dict(id="A")])
+        audit.reconcile(path,result,receipt)
+        self.assertEqual(result["reconciled"]["outcomes"],{"unavailable":1})
+        result["pending"]=1
+        with self.assertRaisesRegex(ValueError,"missing"):
+            audit.reconcile(path,result,receipt)
+        result["pending"]=0
+        result["events"]=[dict(id="A",status="unavailable")]
+        result["coverage"]=dict(titles=[])
+        target=self.root/"audit"
+        audit.export(result,target)
+        with self.assertRaisesRegex(ValueError,"new evidence"):
+            audit.export(result,target)
+        for name,expected in queue.load(target/"checksums.json").items():
+            self.assertEqual(queue.digest(target/name),expected)
+
+    def test_quiet_swell_is_not_an_unplayable_key(self):
+        note=dict(tick=100,controllers={},duration=2000,emitted_control={"11":127})
+        track=dict(controls=[(101,11,1),(150,7,115),(600,11,32),(800,11,105)])
+        result=audit.expression_window(track,note,lambda tick:tick/1000)
+        self.assertTrue(result["opening_swell"])
+        self.assertEqual((result["minimum"],result["maximum"]),(1,32))
+        self.assertAlmostEqual(result["next_ms"],1)
+        self.assertEqual(result["plateau"],"unmeasured")
+        self.assertIsNone(result["at_attack"])
+        self.assertEqual(result["emitted_at_attack"],127)
 
     def test_calibration_error_receipt(self):
         lock=self.root/"one.lock"
