@@ -9855,3 +9855,7 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3604 — Compare a chart and its MIDI on an explicit melody line
 
 **Dependency:** MG-3572, MG-3574, MG-3598. **Spec slug:** mg-3604-chart-midi-comparison. **Scope:** Expose chart MIDI export, preserve declared keys and select a single pitched melody source in CLI and read-only chart analysis. **Acceptance:** Verify exact selection and refusal, unchanged unrelated metrics, key round trips and unchanged archival fixture hashes.
+
+#### MG-3605 — Write a new MG Chart or propose one lane revision from supplied note events
+
+**Dependency:** MG-3604, MG-3596. **Spec slug:** mg-3605-chart-source-writer. **Scope:** Provide a shared read-only MCP and offline CLI chart serializer for exact note events with source-bound section revisions. **Acceptance:** Round-trip supplied events in both dialects, preserve untouched lanes and sections and refuse stale or lossy proposals.

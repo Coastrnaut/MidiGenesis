@@ -176086,9 +176086,39 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3605",
+      "name": "Write a new MG Chart or propose one lane revision from supplied note events",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3604",
+        "MG-3596"
+      ],
+      "slug": "mg-3605-chart-source-writer",
+      "spec_path": "specs/3605-mg-3605-chart-source-writer",
+      "scope": "Provide a shared read-only MCP and offline CLI chart serializer for exact note events with source-bound section revisions",
+      "acceptance": "Round-trip supplied events in both dialects, preserve untouched lanes and sections and refuse stale or lossy proposals",
+      "state": "in_progress",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": "2026-12-16T04:40:47+00:00",
+      "updated_utc": "2026-12-16T04:49:14+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner requested a new-source and revision bridge for existing generator tool results.",
+        "Read-only MCP proposal and CLI writer for supplied notes. No new generation calls, approval bypass or automatic workspace edits."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-16T03:14:35+00:00",
+  "updated_utc": "2026-12-16T04:49:15+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -176286,7 +176316,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2318,
+    "count": 2319,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
