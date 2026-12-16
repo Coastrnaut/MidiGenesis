@@ -566,7 +566,7 @@ Result<Json> morphChart(const Json& request) {
     PolicyResult policy;
     std::set<int> targets;
     if (morph.contains("policy")) {
-        const bool changedOnly=morph["policy"]["scope"].asString()=="changed";
+        const bool changedOnly=morph["policy"]["scope"].asString(morph.contains("strategy") ? "changed" : "selection")=="changed";
         if (changedOnly && !morph.contains("strategy") && !morph.contains("changes"))
             return R::fail("chart.morph.scope","Changed scope needs an editor or changes");
         for (int i=1;i<=size;++i) {

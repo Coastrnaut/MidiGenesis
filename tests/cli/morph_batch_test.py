@@ -24,7 +24,7 @@ assert limited["scored"] and all(0<x["setting"]["strength"]<=.08 for x in limite
 assert limited["catalogue"]["max_strength"]==.08 and limited["primary_complete"]
 zero=trial("--strategy","prime_degrees","--max-strength","0.000001")
 assert not zero["proposed"] and "strength cap" in zero["catalogue"]["skipped"]["prime_degrees"]
-policy={"scope":"changed","transpose":-1}
+policy={"transpose":-1}
 directed=trial("--strategy","prime_degrees","--max-strength","0.08","--policy",json.dumps(policy))
 assert directed["scored"] and all(r["policy_targets"]==r["pitch_changes"]>0
     for r in directed["decisions"] if r.get("chart") is not None)

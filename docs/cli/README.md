@@ -284,8 +284,9 @@ For native MCP use `chart.morph` with `morph.policy`. For the review server
 use `morph` with `policy`, or put a policy in each supplied `edits[].morph`.
 For batch CLI use `morph.py --policy` with the same JSON. A fixed rule runs
 after each performance blend. Strength controls the performance only.
-The default `selection` scope can dominate small edits. Use `changed` to
-target only events the performance actually changed after rounding.
+With an editor the default scope is `changed`, which targets only events
+the performance changed after rounding. Without an editor the default
+is `selection`. Request `"scope":"selection"` for a uniform correction.
 Inspect `policy_targets`, `pitch_changes` and `omitted_count` on scored
 decisions. Compare editor alone, policy alone and combined against the same
 original. A score gain cannot establish which operation helped by itself.

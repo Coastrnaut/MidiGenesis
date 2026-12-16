@@ -86,7 +86,9 @@ def policy_checks(tmp):
     for profile in ("prime_degrees","pell_rhythm","thue_morse_rhythm"):
         solo=cli(*base,"--strategy",profile,"--seed","7")
         both=proposal({"transpose":-1,"scope":"changed"},None,profile)
-        uniform=proposal({"transpose":-1},None,profile)
+        default=proposal({"transpose":-1},None,profile)
+        assert default["source_sha256"]==both["source_sha256"]
+        uniform=proposal({"transpose":-1,"scope":"selection"},None,profile)
         changed={n["index"] for n in solo["event_changes"]}
         assert both["policy_target_count"]==len(changed)
         assert {n["index"] for n in both["event_changes"]}==changed
