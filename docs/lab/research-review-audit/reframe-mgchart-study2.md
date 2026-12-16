@@ -444,3 +444,11 @@ fixed; the Biderman author order was reversed on purpose by RP-180 and is not re
 (Dai 2020, "17%") have no support in reread-C16.json and are not added. RP-589 and RP-590: the round-3 fixes went in
 on 2026-12-03 and the round-4 reviews confirmed them. Left open as small follow-ups, not blocking: an optional wording
 tightening in argument-nodes/C04.md:2, and the C18 edges to C13 and C15 that have no matching edge back.
+
+**Citation pointers (agent check, C:/GIT/MidiGenesis-tmp/research-r/pointers/pointers.tsv):** manuscript.md and
+assertionoutline.md cite 76 distinct paths. 37 are on main; 20 are on research/paper only; 5 source files are gone from
+both branches, but the paper already cites them at the pinned build f30c9b8d (checked: they exist there), so no
+rewrite is needed; 13 are run folders, model ids, the branch name, bare file names or one private PDF; 1 is a pattern;
+none is a holdout path. While the paper lives on research/paper its 20 branch-only citations resolve; the table gives
+the `path @ commit` form for each, to apply when the paper moves to main. The private PDF citation
+(assertionoutline.md:133) should cite its DOI or URL instead.
