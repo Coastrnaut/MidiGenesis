@@ -918,16 +918,18 @@ std::vector<BatchItem> readBatch(const std::string& path) {
     if (parsed && parsed->isObject()) {
         // JSON: {"titles":[{id, lead, version, source, midi, credit}]}; source and
         // midi are a path or {path, sha256}.
-        check((*parsed)["titles"].isArray(),"Expected a titles array");
-        for (const auto& t:(*parsed)["titles"].asArray()) {
+        const Json& list=parsed.value();
+        check(list["titles"].isArray(),"Expected a titles array");
+        for (const auto& t:list["titles"].asArray()) {
             check(t.isObject(),"Expected title objects");
             BatchItem item{t["id"].asString(),t["version"].asString(),t["lead"].asString(),"","","","",t["credit"].asString(),
                            t["forced_non_steps"].isNull()?std::string():t["forced_non_steps"].dump()};
-            for (auto [key,file,sha]:{std::tuple{"source",&item.source,&item.sourceSha},std::tuple{"midi",&item.midi,&item.midiSha}}) {
-                const auto& v=t[key];
-                *file=batchPath(base,v.isObject()?v["path"].asString():v.asString());
-                if (v.isObject()) *sha=v["sha256"].asString();
-            }
+            auto file=[&](const Json& v,std::string& where,std::string& sha) {
+                where=batchPath(base,v.isObject()?v["path"].asString():v.asString());
+                if (v.isObject()) sha=v["sha256"].asString();
+            };
+            file(t["source"],item.source,item.sourceSha);
+            file(t["midi"],item.midi,item.midiSha);
             items.push_back(std::move(item));
         }
     } else {

@@ -6,7 +6,7 @@ set(source "${DIR}/song.mgchart")
 set(midi "${DIR}/song.mid")
 file(COPY_FILE "${FIXTURE}" "${source}")
 # A lead lane of the fixture whose top line has no move over four semitones (leap recovery unknown).
-set(noleap "@NOLEAP@")
+set(noleap EP)
 
 function(run expected)
     execute_process(COMMAND "${EXE}" ${ARGN} RESULT_VARIABLE status OUTPUT_VARIABLE out ERROR_VARIABLE err)
