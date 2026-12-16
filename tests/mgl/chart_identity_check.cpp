@@ -324,6 +324,93 @@ int caseCore() {
         some["required"] = Json(JsonArray{Json("attacks"), Json("timing")});
         CK(run(parentSong(), c, some)["status"].asString() == "pass");
     }
+    // Owner decision 112: hook occurrences and answers keep their interval sequence and doublings.
+    {
+        Json roles = anchorsJson();
+        for (auto& ph : roles["phrases"].mutArray()) {
+            ph["role"] = "hook";
+            ph["anchors"] = Json::array();  // the interval rule alone
+        }
+        CK(run(parentSong(), parentSong(), roles)["status"].asString() == "pass");
+        SongT c = parentSong();
+        find(c, 0, 1920 + 3840)->pitch = 72;  // the hook's -3 step becomes -2 in the second occurrence
+        if (expectFail("hook interval", c, "anchors", "Lead", 5760, "hook.interval_changed", roles)) return 1;
+        Json r = run(parentSong(), c, roles);
+        const Json& f = r["first_failure"];
+        CK(f["occurrence"].asString() == "hook 2" && f["index"].asInt() == 4 && f["expected_interval"].asInt() == -3 &&
+           f["actual_interval"].asInt() == -2);
+        CK((*phrase(r, "hook-1"))["status"].asString() == "pass" && (*phrase(r, "hook-1"))["occurrence"].asString() == "hook 1");
+        SongT d = parentSong();
+        find(d, 1, 480 + 3840)->pitch = 61;  // the horn's unison drops an octave
+        if (expectFail("hook doubling", d, "anchors", "Horn", 4320, "hook.doubling_changed", roles)) return 1;
+        r = run(parentSong(), d, roles);
+        CK(r["first_failure"]["expected_interval"].asInt() == 0 && r["first_failure"]["actual_interval"].asInt() == -12);
+        CK((*phrase(r, "hook-1"))["doublings"].asInt() == 1);
+        Json ans = roles;
+        ans["phrases"].mutArray()[1]["role"] = "answer";
+        r = run(parentSong(), c, ans);
+        CK(r["first_failure"]["occurrence"].asString() == "answer 1");
+        Json bad = roles;
+        bad["phrases"].mutArray()[0]["role"] = "chorus";
+        CK(!identityAnchorsFromJson(bad).ok());
+    }
+    // Owner decision 111: backing notes may move a half step to an in-key chord tone; missing data is unknown.
+    {
+        auto withKeys = [] {
+            SongT s = parentSong();
+            s.push_back({"Keys", 4, {{1000, 1200, 66, 70}, {2000, 2200, 72, 70}}, {}});
+            return s;
+        };
+        auto harmonyAnchors = [](int chordEnd) {
+            Json a = anchorsJson();
+            a["lead"] = "Lead";
+            a["backing_repitch"] = true;
+            Json tones = Json(JsonArray{Json(9), Json(1), Json(4), Json(7)});
+            Json scale = Json(JsonArray{Json(9), Json(11), Json(1), Json(2), Json(4), Json(6), Json(7)});
+            a["harmony"] = JsonObject{{"scale", scale},
+                                      {"chords", Json(JsonArray{Json(JsonObject{{"name", "A7"}, {"start", 0}, {"end", chordEnd}, {"tones", tones}})})}};
+            return a;
+        };
+        auto one = [&](int on, int pitch) {
+            SongT s = withKeys();
+            find(s, 5, on)->pitch = pitch;
+            return s;
+        };
+        auto runK = [&](const SongT& c, const Json& a) { return run(withKeys(), c, a); };
+        SongT ok = withKeys();
+        find(ok, 5, 1000)->pitch = 67;
+        find(ok, 5, 2000)->pitch = 73;
+        Json r = runK(ok, harmonyAnchors(7680));
+        std::printf("chart_identity_check: backing half steps to chord tones -> %s\n", r["status"].asString().c_str());
+        CK(r["status"].asString() == "pass" && (*lane(r, "Keys"))["backing_repitches"].asInt() == 2);
+        CK(runK(ok, anchorsJson())["first_failure"]["check"].asString() == "outside");  // not authorised without the rule
+        struct Bad {
+            int on, pitch;
+            const char* kind;
+        };
+        for (const Bad& b : {Bad{1000, 68, "repitch_too_far"}, Bad{1000, 65, "repitch_out_of_key"}, Bad{2000, 71, "repitch_against_chord"}}) {
+            r = runK(one(b.on, b.pitch), harmonyAnchors(7680));
+            const Json& f = r["first_failure"];
+            std::printf("chart_identity_check: backing %d -> %d: %s %s chord %s\n", b.on, b.pitch, r["status"].asString().c_str(),
+                        f["kind"].asString().c_str(), f["chord"]["name"].asString().c_str());
+            CK(r["status"].asString() == "fail" && f["check"].asString() == "harmony" && f["kind"].asString() == b.kind &&
+               f["lane"].asString() == "Keys" && f["tick"].asInt() == b.on && f["chord"]["name"].asString() == "A7" &&
+               f["after"]["pitch"].asInt() == b.pitch);
+        }
+        Json none = harmonyAnchors(7680);
+        none.mutObject().erase("harmony");
+        CK(runK(withKeys(), none)["status"].asString() == "unknown");
+        CK(runK(one(2000, 73), harmonyAnchors(1500))["status"].asString() == "unknown");  // no chord covers tick 2000
+        SongT v = withKeys();
+        find(v, 5, 1000)->vel = 60;
+        CK(runK(v, harmonyAnchors(7680))["first_failure"]["kind"].asString() == "changed_outside_spans");
+        SongT k = withKeys();
+        find(k, 4, 960)->pitch = 37;  // a drum note is never a backing re-pitch
+        CK(runK(k, harmonyAnchors(7680))["first_failure"]["lane"].asString() == "Kick");
+        Json noLead = harmonyAnchors(7680);
+        noLead.mutObject().erase("lead");
+        CK(!identityAnchorsFromJson(noLead).ok());
+    }
     // Malformed anchors are refused.
     {
         Json x = anchorsJson();
