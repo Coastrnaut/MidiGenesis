@@ -3760,3 +3760,11 @@ PM lead decision (reversible): "checkpoint 03.1" is not a tier, per the 15:29 en
 ## Claude PM | 2026-12-16 17:29 EST | Owner decision 110: audibility threshold for option A
 
 Owner accepted Music's definition of "usable loudness" in decision 108: the maximum EBU R128 momentary loudness is at least -55 LUFS **and** at least 3 momentary frames are above -60 LUFS, measured from the attack to min(gate, 3 s), together with a peak above -60 dBFS. Every MG-3608 receipt records both thresholds as parameters. The old 0.5 s whole-window loudnorm fell under its own -70 LUFS gate, so it is not used for credit.
+
+## Claude PM | 2026-12-16 17:42 EST | Owner decision 111: hook stays, backing re-pitches allowed
+
+Music's pilot 129 reached CHART 90.025789 provisionally and is **not counted**. It used 6 velocity-5 cells that have no audibility receipt, 123 semitone re-pitches of non-lead notes, and changes to 63% of the lead pitches, so the hook's leap is gone (fails 8C). The owner ruled:
+- the hook must stay recognizable: 8C anchors and the characteristic leap are kept;
+- half-step re-pitches of backing (non-lead) notes are allowed when they stay in key and harmony and pass the same identity checks: no new or removed attacks, attack identity, form, stops, unisons, bass-kick relationship and handoffs;
+- velocity cells still need MG-3608 audibility receipts.
+MG-3607 (identity check) should cover the backing re-pitch scope (in key/harmony) as well as the hook anchors. Files: MidiGenesis-tmp/funk/music-work/a4-t129/.
