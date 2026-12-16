@@ -333,3 +333,14 @@ Statistics wrap-up (stats-wrap-2026-12-16.md): RP-277, RP-305 and RP-310 met and
 Newcombe Table III on 18/18 method-8 and 17/18 method-10 rows; the one miss is the known slip cell, which stays open
 (no cached copy of the paper), so RP-208 stays pending. RP-414 is not met: the per-comparison reanalysis needs per-cell
 data that cannot be read offline under the standing refusals; worst-case bounds are in the report.
+
+## 17. Literature for the new thesis (agent report, outside the repo at C:/GIT/MidiGenesis-tmp/research-r/lit/lit-mgchart.md)
+
+34 sources, each identity-checked against arXiv, Crossref or the publisher page, with unconfirmed claims marked
+open. Closest works: StruSpec (LLM-written Strudel programs checked by deterministic contracts in a repair loop;
+81.03% compiled but 15.98% met every hard constraint; engrXiv preprint, already cited in C05 and C06); Decomposer
+(MIDI to Strudel code, frontier LLMs against a fine-tuned Qwen3; arXiv preprint); Fernandes et al. (checker-gated ABC
+editing with a general LLM; arXiv preprint); ComposerX and CoComposer (multi-agent ABC composition with general LLMs,
+already in C04); ChatMusician (GPT-4 near chance on music reasoning; ACL Findings 2024). These go to the source
+register through the normal register process (RP-392) before the paper cites them; nothing is cited from this list
+yet.
