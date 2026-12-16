@@ -100,7 +100,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"validate", {{}, {"lenient"}}},
         {"analyze", {{"weights", "brief", "melody-track"}, {"all", "weight-details"}}},
         {"suggest", {{"reference-midi","dialect","weights","lead","require-above","limit","source-sha256","midi-sha256","plan","prior","bar","lane"}, {"json"}}},
-        {"chart-morph", {{"base", "out", "policy", "strategy", "indices", "seed", "approve-sha256", "lane", "section", "dialect", "source-sha256"}, {"catalog"}}},
+        {"chart-morph", {{"base", "out", "policy", "input-policy", "strength", "strategy", "indices", "seed", "approve-sha256", "lane", "section", "dialect", "source-sha256"}, {"catalog"}}},
         {"chart-write", {{"base", "out", "notes-from-midi", "track", "transpose", "transpose-degrees", "pitch-range", "note-indices"}, {}}},
         {"chart-extract", {{"dialect", "lane", "track", "section", "source-sha256", "boundary-policy", "out"}, {}}},
         {"render", {{"out", "ab", "out-b", "loop-bars", "lead-in", "lead-out", "passes", "transpose"}, {"match-loudness"}}},
@@ -1727,14 +1727,15 @@ int cmdChartWrite(const Args& a, bool morph = false) {
     }
     if (!request || !request.value().isObject()) return fail(4, "chart-write expects a JSON object");
     if (morph) {
-        for (const auto& field : {"strategy","policy","seed","indices"}) {
-            if (!a.has(field)) continue;
+        for (const auto& option : {"strategy","policy","input-policy","strength","seed","indices"}) {
+            if (!a.has(option)) continue;
+            const std::string field=std::string(option)=="input-policy"?"input_policy":option;
             auto& op = request.value()["morph"];
             if (op.isNull()) op = Json::object();
             if (!op.isObject() || op.contains(field)) return fail(2, "Conflicting Morph option");
-            if (std::string(field) == "strategy") op[field] = a.get(field);
+            if (field == "strategy") op[field] = a.get(option);
             else {
-                auto v = Json::parse(std::string(field) == "indices" ? "[" + a.get(field) + "]" : a.get(field), limits);
+                auto v = Json::parse(field == "indices" ? "[" + a.get(option) + "]" : a.get(option), limits);
                 if (!v) return fail(2, std::string("Invalid --")+field);
                 op[field] = v.value();
             }
@@ -1784,7 +1785,7 @@ int cmdChartWrite(const Args& a, bool morph = false) {
     if (!result) return fail(5, "[" + result.error().code + "] " + result.error().message);
     if (morph && a.has("approve-sha256") && (!a.has("out") || a.get("approve-sha256") != result.value()["source_sha256"].asString()))
         return fail(5, "Approval must match the preview source_sha256 and name a new output");
-    if (morph && a.has("out") && (a.has("lane") || result->contains("policy") || a.has("approve-sha256"))) {
+    if (morph && a.has("out") && (a.has("lane") || result->contains("input_policy") || result->contains("policy") || a.has("approve-sha256"))) {
         if (!a.has("approve-sha256")) return fail(5, "Preview without --out and approve the returned source_sha256");
         if (std::filesystem::exists(a.get("out"))) return fail(5, "Choose an unused proposal path");
     }

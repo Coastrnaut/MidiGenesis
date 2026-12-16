@@ -1,0 +1,27 @@
+#pragma once
+#include "midigenesis/core/json.h"
+
+namespace mg::mcp {
+inline Json performancePolicySchema(bool before) {
+    auto s = Json::parse(R"js({"type":"object","additionalProperties":false,"properties":{
+        "transpose":{"type":"integer","minimum":-48,"maximum":48},
+        "transpose_degrees":{"type":"integer","minimum":-21,"maximum":21},
+        "invert":{"type":"integer","minimum":0,"maximum":127},
+        "clamp_range":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"integer","minimum":0,"maximum":127}},
+        "map_keys":{"type":"array","minItems":1,"maxItems":128,"items":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"integer","minimum":0,"maximum":127}}},
+        "raise_below":{"type":"integer","minimum":0,"maximum":127},
+        "lower_above":{"type":"integer","minimum":0,"maximum":127},
+        "deduplicate":{"type":"boolean"},
+        "keep_range":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"integer","minimum":0,"maximum":127}},
+        "min_duration":{"type":"integer","minimum":1,"maximum":2147483647},
+        "max_duration":{"type":"integer","minimum":1,"maximum":2147483647},
+        "min_velocity":{"type":"integer","minimum":1,"maximum":127},
+        "max_velocity":{"type":"integer","minimum":1,"maximum":127},
+        "silence":{"type":"array","minItems":1,"maxItems":128,"items":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"integer","minimum":0,"maximum":2147483647}}},
+        "drop_keys":{"type":"array","minItems":1,"maxItems":128,"items":{"type":"integer","minimum":0,"maximum":127}},
+        "scope":{"type":"string","enum":["selection","changed"],"maxLength":9}
+    }})js").value();
+    if (before) s["properties"]["scope"]["enum"]=JsonArray{"selection"};
+    return s;
+}
+} // namespace mg::mcp

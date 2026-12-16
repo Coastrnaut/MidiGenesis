@@ -240,6 +240,44 @@ require_above, bar, lane, plan and prior use inline values only. The server
 does not accept file paths. Run tests/cli/suggest_test.py with the Release
 binary directory as its argument for an isolated fixture check.
 
+#### Review17 input edits
+
+Use `--input-policy` to correct or filter supplied notes **before** the
+editor runs. The performance editor sees the remaining attacks at their
+corrected pitches. This affects how it groups attacks and assigns levels,
+timing or releases. For example, dropping an attack first can change the
+release anchor for a preceding note. Use `--policy` instead to keep the
+original input and apply the rule after shaping. Choose one order per call.
+
+```powershell
+.\midigenesis.exe chart-morph song.mgchart --dialect funk --lane BASS --section 3 --strategy prime_degrees --seed 7 --input-policy '{"clamp_range":[28,52],"min_duration":30}'
+```
+
+An input policy uses the Review16 rules below with selection scope only.
+Give `--indices` to narrow the selection. This also keeps linked corrections
+together regardless of which events the performance editor would touch.
+The policy is fixed across strengths. The optional `--strength` in (0,1]
+scales only the editor's performance changes. Compare the rule alone,
+editor alone and combined against one baseline before attributing a gain.
+Review `omissions` and `event_changes` by original index before saving.
+The hash approval and separate-output rules below apply.
+
+For native MCP pass `morph.input_policy` to `chart.morph`, or pass
+`input_policy` alongside `shape_notes` to `generator.run`. The latter
+returns `original_indices` in output order and an omission record for each
+filtered note. Use an explicit key for scale shifts. Controller generation
+cannot be combined with input edits. A raw note list has no chart routing
+or boundary context, so use the chart tool for source and routing checks.
+Percussion keys remain fixed. No operation adds an attack.
+
+Batch CLI `morph.py --input-policy` and review MCP `morph` with
+`input_policy` compare performance strengths on the corrected selection.
+An editor without a performance change has no strength sweep. For an
+individual comparison, supply its strategy, seed, indices and input_policy
+in an `edits[].morph` object. For a measured blend with explicit changes,
+use `changes`, `indices` and `policy` together without a strategy.
+Original locks, motion constraints, coverage checks and ranking still apply.
+
 #### Review16 pitch and cleanup controls
 
 Use `chart-morph` on a supplied chart. This PowerShell example previews a

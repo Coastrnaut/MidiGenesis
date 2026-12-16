@@ -122,13 +122,86 @@ def prove(editor, lane, path):
         assert all(a[k]==b[k] for k in ("start","pitch","duration","velocity")),(editor["id"],lane)
     return len(changes),result["source_sha256"]
 
+def order_checks(tmp):
+    original=part("BASS")["request"]["notes"]
+    first=original[0]
+    rule=dict(silence=[[first["start"],first["start"]+first["duration"]]],transpose=-1)
+    args=["chart-morph",src,"--dialect","funk","--lane","BASS","--section","3","--strategy","prime_degrees","--seed","7"]
+    before=cli(*args,"--input-policy",json.dumps(rule))
+    after=cli(*args,"--policy",json.dumps(dict(rule,scope="selection")))
+    assert before["source_sha256"]!=after["source_sha256"]
+    assert before["omissions"][0]["index"]==1 and len(before["omissions"])==1
+    expected=[dict(n,pitch=n["pitch"]-1) for n in original[1:]]
+    reference=call("generator.run",strategy="prime_degrees",seed=7,bars=len(part("BASS")["context"]["metres"]),shape_notes=expected)
+    mapped={e["index"]:e for e in before["event_changes"]}
+    fields=("start","duration","pitch","velocity")
+    assert set(mapped)==set(range(2,len(original)+1))
+    for i,n in enumerate(reference["notes"],2):
+        assert all(mapped[i][k]==n[k] for k in fields)
+    out=Path(tmp)/"input-approved.mgchart"
+    save=[*args,"--input-policy",json.dumps(rule),"--out",out]
+    assert subprocess.run([folder/"midigenesis.exe",*save],capture_output=True).returncode and not out.exists()
+    cli(*save,"--approve-sha256",before["source_sha256"])
+    assert out.read_bytes()==before["source"].encode()
+    for bad in (dict(scope="changed",transpose=1),dict(transpose=-48),dict(silence=[[0,999999]])):
+        p=subprocess.run([folder/"midigenesis.exe",*args,"--input-policy",json.dumps(bad)],capture_output=True)
+        assert p.returncode and not p.stdout
+    for change in (dict(input_policy=rule),dict(input_policy=rule,shape_notes=original,controls={"tempo_map":True})):
+        response=mcp.native("tools/call",name="generator.run",arguments=dict(strategy="ex_accent_shaping",seed=7,**change))
+        assert response["isError"]
+    print("Input correction matched separate corrected-input execution on",len(expected),"survivors. Output-only correction differed.",flush=True)
+
+def input_edit_matrix():
+    controls=[e for e in entries if e["accepts_shape_notes"] and e["enabled"]]
+    counts=Counter()
+    mismatches=[]
+    for control in controls:
+        name=control["id"]
+        drums=name.startswith(("pc_","drums_")) or name=="tr_drum_fill"
+        lane="KICK" if drums else "BASS"
+        req=part(lane)["request"]
+        notes=req["notes"]
+        # First two original events, one retained. The displacement fixture
+        # needs room on both sides, so keep the second event in that case.
+        removed=1 if name=="motif_metric_displacement" else 2
+        survivor=3-removed
+        cut=notes[removed-1]
+        policy=dict(silence=[[cut["start"],cut["start"]+cut["duration"]]])
+        if not drums:
+            policy["transpose"]=-12
+        raw_args=dict(strategy=name,shape_notes=notes[:2],bars=len(part(lane)["context"]["metres"]),
+                      seed=7,input_policy=policy)
+        try:
+            result=call("generator.run",**raw_args)
+            assert result["original_indices"]==[survivor] and result["note_count"]==1
+            assert result["omissions"][0]["index"]==removed
+            assert result["notes"][0]["pitch"]==notes[survivor-1]["pitch"]+policy.get("transpose",0)
+            counts["native"]+=1
+            op=dict(strategy=name,seed=7,indices=[1,2],input_policy=policy)
+            proposal=call("chart.morph",**req,source=raw.decode(),morph=op)
+            assert proposal["midi_tracks"]==28 and proposal["note_count"]==len(notes)-1
+            assert [n["index"] for n in proposal["omissions"]]==[removed]
+            assert all(e["index"]==survivor for e in proposal["event_changes"])
+            if not drums:
+                assert proposal["event_changes"][0]["pitch"]==notes[survivor-1]["pitch"]-12
+                counts["pitched"]+=1
+            counts["chart"]+=1
+        except (AssertionError,KeyError,IndexError) as err:
+            mismatches.append((name,str(err)[:160]))
+    print("Input editor matrix",len(controls),dict(counts),len(mismatches),flush=True)
+    for item in mismatches[:15]:
+        print(item,flush=True)
+    assert not mismatches
+
 entries=cli("chart-morph","--catalog")["catalog"]
+input_edit_matrix()
 tested=[e for e in entries if e["edit_constraint"].startswith(("velocity ranks:","two-bar contour","performance grid:","gate cap:"))]
 assert len(tested)>=62
 counts={}
 signatures={}
 with tempfile.TemporaryDirectory() as tmp:
     policy_checks(tmp)
+    order_checks(tmp)
     for entry in tested:
         n=entry["id"]
         samples=[prove(entry,lane,Path(tmp)/"edit.json") for lane in ("BASS","CLAV")]

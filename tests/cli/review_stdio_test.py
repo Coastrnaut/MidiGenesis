@@ -103,6 +103,13 @@ def fixture(d):
     assert rows[1]["evidence"][0]["events"][0]["after"]["pitch"]==first["pitch"]-1
     blocked=call("morph",**cases,plan={"locks":[dict(section=3,lane="BASS",index=1)]})
     assert all("scores" not in row for row in blocked["comparison"]["results"])
+    blended=dict(changes=[dict(index=1,velocity=first["velocity"]-1)],indices=[1],policy={"transpose":-1})
+    early=dict(strategy="prime_degrees",indices=[1,2,3],seed=7,input_policy=dict(transpose=-1,**policy))
+    mixed=call("morph",**dict(args,edits=[dict(morph=blended),dict(morph=early)]))
+    a,b=mixed["comparison"]["results"]
+    assert "scores" in a and "scores" in b,[(r.get("reason"),r["status"]) for r in (a,b)]
+    assert a["evidence"][0]["events"][0]["after"]["pitch"]==first["pitch"]-1
+    assert b["evidence"][0]["omissions"][0]["index"]==1
     head=call("morph",**baseline,lane="BASS",section=3,lead_section=1,weights="funk",headroom_only=True,
               plan={"all_lanes":["velocity"]})
     assert head["proposed"]==0 and head["velocity_ceiling"]["eligible_attacks"]==0

@@ -140,10 +140,11 @@ class Review:
                 "specify morph or one pitch operation with optional note_indices")
         request = self.work / "request.json"
         request.write_text(json.dumps({**part["request"], **edit}, allow_nan=False), encoding="utf-8")
-        policy = edit.get("morph",{}).get("policy")
+        policy_name = "input_policy" if "input_policy" in edit.get("morph",{}) else "policy"
+        policy = edit.get("morph",{}).get(policy_name)
         if policy is not None:
             proposal = self.call(self.cli, "chart-morph", request, "--base", base)
-            require(proposal["policy"]==policy, "policy readback mismatch")
+            require(proposal[policy_name]==policy, "policy readback mismatch")
             out.write_bytes(proposal["source"].encode("utf-8"))
         else:
             proposal = self.call(self.cli, "chart-morph" if morph else "chart-write", request, "--base", base, "--out", out)

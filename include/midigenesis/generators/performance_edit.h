@@ -1,10 +1,31 @@
 #pragma once
 
+#include <set>
 #include "midigenesis/generators/math.h"
 
 namespace mg::gen {
 
 // Only the editable fields of an existing performance. Never invoke a phrase generator here.
+struct PolicyResult {
+    std::map<int,std::string> removed;
+};
+Json policyEditors();
+Result<PolicyResult> applyPolicy(const Json& policy, const Json& context, int length,
+                                 const std::set<int>& selected, JsonArray& notes);
+
+// Original IDs are one-based input positions, even for a noncontiguous selection.
+// The editor sees survivors only. No attack can appear without a source ID.
+struct InputEdits {
+    Json rules;
+    std::set<int> selection;
+    bool percussion = false;
+    bool declaredKey = false;
+    JsonArray omissions;
+};
+Result<std::vector<Note>> editPerformance(const GeneratorRegistry& registry, const std::string& id,
+                                          const std::vector<Note>& supplied, StrategyInput input,
+                                          RandomStream& rng, InputEdits* edits);
+
 struct PerformanceEditor {
     const char* fields;
     const char* effect;

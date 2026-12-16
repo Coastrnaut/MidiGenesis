@@ -1,6 +1,10 @@
 #include "midigenesis/generators/performance_edit.h"
 
 #include "performance_curves.h"
+#include <array>
+#include <limits>
+#include <tuple>
+#include "midigenesis/generators/pipeline.h"
 #include <algorithm>
 #include <cmath>
 #include <map>
@@ -16,6 +20,140 @@
 #include "midigenesis/generators/spectral_mappings.h"
 
 namespace mg::gen {
+Json policyEditors() {
+    return JsonObject{
+        {"transpose","semitones -48..48"}, {"transpose_degrees","diatonic steps -21..21, declared key"},
+        {"invert","MIDI axis"}, {"clamp_range","[low,high], at least 12 keys"},
+        {"map_keys","[[old key,new key], ...], simultaneous replacement"},
+        {"raise_below","raise one octave below this MIDI key"},
+        {"lower_above","lower one octave above this MIDI key"},
+        {"deduplicate","true, exact matches only"}, {"keep_range","inclusive [low,high]"},
+        {"min_duration","minimum ticks"}, {"max_duration","maximum ticks"},
+        {"min_velocity","minimum attack velocity"}, {"max_velocity","maximum attack velocity"},
+        {"silence","[[start,end], ...], local ticks, contained notes only"},
+        {"drop_keys","array of MIDI keys"}};
+}
+
+Result<PolicyResult> applyPolicy(const Json& policy, const Json& context, int length,
+                                 const std::set<int>& selected, JsonArray& notes) {
+    using Row = std::array<int,4>;
+    const auto bounded=[](const Json& n,int lo,int hi){return n.isInt() && n.asInt()>=lo && n.asInt()<=hi;};
+    using ResultType = Result<PolicyResult>;
+    auto invalid=[](const std::string& why) {return ResultType::fail("chart.morph.policy",why);};
+    const auto known=policyEditors();
+    if (!policy.isObject() || policy.size()==0) return invalid("Choose one or more named editors");
+    for (const auto& [key,value]:policy.asObject())
+        if (key!="scope" && !known.contains(key)) return invalid("Unknown editor: "+key);
+    if (policy.contains("scope") && (policy.size()==1 ||
+        (policy["scope"].asString()!="changed" && policy["scope"].asString()!="selection")))
+        return invalid("Use scope selection or changed with at least one rule");
+    const auto pair=[&](const Json& a,int hi) {
+        return a.isArray() && a.size()==2 && bounded(a.asArray()[0],0,hi) && bounded(a.asArray()[1],0,hi);
+    };
+    for (auto key:{"clamp_range","keep_range"}) if (policy.contains(key)) {
+        const auto& a=policy[key];
+        if (!pair(a,127) || a.asArray()[1].asInt()-a.asArray()[0].asInt() <
+            (std::string(key)=="clamp_range" ? 11 : 0)) return invalid("Invalid "+std::string(key));
+    }
+    for (auto key:{"min_duration","max_duration","min_velocity","max_velocity"})
+        if (policy.contains(key) && !bounded(policy[key],1,std::string(key).ends_with("velocity")?127:length))
+            return invalid("Invalid "+std::string(key));
+    const auto lo=policy["min_velocity"].asInt(1), hi=policy["max_velocity"].asInt(127);
+    const auto shortest=policy["min_duration"].asInt(1), longest=policy["max_duration"].asInt(length);
+    if (lo>hi || shortest>longest) return invalid("Reversed limits");
+    for (auto key:{"map_keys","drop_keys","silence"}) if (policy.contains(key) &&
+        (!policy[key].isArray() || !policy[key].size() || policy[key].size()>128))
+        return invalid("Expected 1..128 entries in "+std::string(key));
+    std::map<int,int> mapping;
+    for (const auto& p:policy["map_keys"].asArray()) {
+        if (!pair(p,127) || !mapping.emplace(static_cast<int>(p.asArray()[0].asInt()),
+                                             static_cast<int>(p.asArray()[1].asInt())).second)
+            return invalid("Use one destination per supplied MIDI key");
+    }
+    std::set<int> drop;
+    for (const auto& key:policy["drop_keys"].asArray())
+        if (!bounded(key,0,127) || !drop.insert(static_cast<int>(key.asInt())).second)
+            return invalid("Expected distinct MIDI keys");
+    for (const auto& w:policy["silence"].asArray())
+        if (!pair(w,length) || w.asArray()[0].asInt()>=w.asArray()[1].asInt())
+            return invalid("Expected nonempty local tick windows");
+    if (policy.contains("deduplicate") && !policy["deduplicate"].asBool()) return invalid("Use deduplicate=true");
+    std::string mode;
+    for (auto key:{"transpose","transpose_degrees","invert","clamp_range","map_keys","raise_below","lower_above"}) {
+        if (!policy.contains(key)) continue;
+        if (!mode.empty()) return invalid("Use one pitch editor per proposal");
+        mode=key;
+    }
+    if (!mode.empty() && context["channel"].asInt()==9) return invalid("Keep drum pitches fixed");
+    gen::Context ctx;
+    gen::PipelineTransform op;
+    op.name=mode;
+    if (mode=="transpose") {
+        if (!bounded(policy[mode],-48,48)) return invalid("Use -48..48 semitones");
+        op.args["semitones"]=policy[mode].asDouble();
+    } else if (mode=="transpose_degrees") {
+        if (!context["key_declared"].asBool() || !bounded(policy[mode],-21,21))
+            return invalid("Scale steps require a declared key and -21..21 steps");
+        ctx.key.tonic=static_cast<int>(context["tonic_pc"].asInt());
+        ctx.key.scale=context["scale"].asString();
+        op.args["steps"]=policy[mode].asDouble();
+    } else if (mode=="clamp_range") {
+        op.args["low"]=policy[mode].asArray()[0].asDouble();
+        op.args["high"]=policy[mode].asArray()[1].asDouble();
+    } else if (mode=="invert" || mode=="raise_below" || mode=="lower_above") {
+        if (!bounded(policy[mode],0,127)) return invalid("Use a MIDI key in 0..127");
+        if (mode=="invert") op.args["axis"]=policy[mode].asDouble();
+    }
+    PolicyResult result;
+    RandomStream rng(0);
+    std::set<Row> seen;
+    const auto included=[&](int i){return selected.contains(i);};
+    const auto row=[](const Json& n)->Row {
+        return {static_cast<int>(n["start"].asInt()),static_cast<int>(n["duration"].asInt()),
+                static_cast<int>(n["pitch"].asInt()),static_cast<int>(n["velocity"].asInt())};
+    };
+    // Prefer an untouched event over an editable duplicate.
+    for (int i=1;i<=static_cast<int>(notes.size());++i)
+        if (!included(i)) seen.insert(row(notes[i-1]));
+    for (int i=1;i<=static_cast<int>(notes.size());++i) {
+        if (!included(i)) continue;
+        auto& n=notes[i-1];
+        if (!bounded(n["start"],0,length-1) || !bounded(n["duration"],1,length) ||
+            n["start"].asInt()+n["duration"].asInt()>length || !bounded(n["pitch"],0,127) ||
+            !bounded(n["velocity"],1,127)) return invalid("Invalid event before policy");
+        const auto [start,duration,key,velocity]=row(n);
+        if (!mode.empty() && !mapping.contains(key)) {
+            int pitch=key;
+            if (mode=="raise_below" || mode=="lower_above") {
+                if (mode=="raise_below" && key<policy[mode].asInt()) pitch+=12;
+                if (mode=="lower_above" && key>policy[mode].asInt()) pitch-=12;
+            } else if (mode!="map_keys") {
+                const auto moved=gen::applyPipelineTransform({Note{0,0,1,key,velocity}},gen::LayerType::Pitched,op,ctx,0,1,rng);
+                if (!moved) return moved.error();
+                if (moved->size()!=1) return invalid("Unexpected pitch mapping");
+                pitch=moved->front().pitch;
+            }
+            if (pitch<0 || pitch>127) return invalid("Register shift outside MIDI range");
+            mapping.emplace(key,pitch);
+        }
+        const int pitch=mode.empty()?key:mapping.at(key);
+        n["pitch"]=pitch;
+        std::string reason;
+        if (duration<shortest) reason="min_duration";
+        else if (duration>longest) reason="max_duration";
+        else if (velocity<lo) reason="min_velocity";
+        else if (velocity>hi) reason="max_velocity";
+        else if (drop.contains(pitch)) reason="drop_keys";
+        else if (policy.contains("keep_range") && (pitch<policy["keep_range"].asArray()[0].asInt() ||
+                 pitch>policy["keep_range"].asArray()[1].asInt())) reason="keep_range";
+        for (const auto& w:policy["silence"].asArray())
+            if (start>=w.asArray()[0].asInt() && start+duration<=w.asArray()[1].asInt()) reason="silence";
+        if (reason.empty() && policy.contains("deduplicate") && !seen.insert(row(n)).second) reason="deduplicate";
+        if (!reason.empty()) result.removed.emplace(i,reason);
+    }
+    if (result.removed.size()==notes.size()) return invalid("Keep at least one editable event in the section");
+    return result;
+}
 const PerformanceEditor* editorFor(const std::string& id) {
     if (const auto* curve = curveEditor(id)) return curve;
     static const PerformanceEditor drum{"velocity","accent","match existing GM key and onset within one eighth of a grid step"};
@@ -276,35 +414,95 @@ R transform(const std::string& id, const Events& original, const StrategyInput& 
 } // namespace
 
 Result<Events> GeneratorRegistry::edit(const std::string& id, const Events& original, StrategyInput in, RandomStream& rng) const {
-    const auto* entry = find(id);
+    return editPerformance(*this,id,original,std::move(in),rng,nullptr);
+}
+
+Result<Events> editPerformance(const GeneratorRegistry& registry, const std::string& id, const Events& original,
+                               StrategyInput in, RandomStream& rng, InputEdits* edits) {
+    const auto entry = registry.info(id);
     if (!entry) return R::fail("registry.unknown", "Unknown editor ID");
-    if (!entry->enabled) return R::fail("registry.disabled", "Editor is disabled");
+    if (!registry.enabled(id)) return R::fail("registry.disabled", "Editor is disabled");
     for (const auto& [key,value] : in.params) {
         if (key == "grid_tolerance_ticks" && (id.starts_with("pc_") || id == "tr_drum_fill")) {
             if (!(value >= 0 && value <= 30 && value == std::floor(value)))
                 return R::fail("edit.tolerance","Use 0..30 whole ticks for percussion grid matching");
             continue;
         }
-        const auto& specs = entry->info.params;
+        const auto& specs = entry->params;
         const auto spec = std::find_if(specs.begin(), specs.end(), [&](const ParamSpec& p) { return p.name == key; });
         if (spec == specs.end()) return R::fail("registry.unknown_param","Unknown edit parameter");
         if (auto status = checkParamValue(*spec, value); !status) return status.error();
     }
-    for (const auto& p : entry->info.params) in.params.emplace(p.name, p.def);
+    for (const auto& p : entry->params) in.params.emplace(p.name, p.def);
     if (!performanceEditor(id)) return R::fail("edit.unsupported","No verified existing-event adapter");
     if (in.bars < 1 || in.bars > 4096 || in.startBar < 0 || in.startBar > 1000000)
         return R::fail("edit.scope","Invalid section");
-    auto out = transform(id, original, in, rng);
-    if (!out) return out.error();
-    if (out->size() != original.size()) return R::fail("edit.count","Attack count changed");
+    const Tick start = in.ctx.barTick(in.startBar);
     const Tick end = in.ctx.barTick(in.startBar + in.bars);
-    for (std::size_t i = 0; i < original.size(); ++i) {
-        const auto& n = out->at(i);
-        if (n.pitch != original[i].pitch || n.id != original[i].id)
-            return R::fail("edit.identity","Event identity changed");
-        if (n.start < in.ctx.barTick(in.startBar) || n.start >= end || n.duration < 1 || n.duration > end - n.start)
+    Events retained;
+    JsonArray omissions;
+    if (edits) {
+        if (original.empty() || original.size()>4096 || end<=start || end-start>std::numeric_limits<int>::max())
+            return R::fail("edit.scope","Invalid supplied events or section length");
+        if (edits->rules.contains("scope") && edits->rules["scope"].asString()!="selection")
+            return R::fail("edit.scope","Input edits precede shaping. Use selection scope.");
+        JsonArray rows;
+        std::set<int> selected;
+        for (const auto& n:original) {
+            if (!n.id || n.id>4096 || n.start<start || n.start>=end || n.duration<1 || n.duration>end-n.start ||
+                n.pitch<0 || n.pitch>127 || n.velocity<1 || n.velocity>127)
+                return R::fail("edit.input","Expected valid scoped notes with original indices");
+            rows.emplace_back(JsonObject{{"start",n.start-start},{"duration",n.duration},{"velocity",n.velocity},{"pitch",n.pitch}});
+            if (!n.locked && (edits->selection.empty() || edits->selection.contains(static_cast<int>(n.id))))
+                selected.insert(static_cast<int>(rows.size()));
+        }
+        const Json context=JsonObject{{"key_declared",edits->declaredKey},{"tonic_pc",in.ctx.key.tonic},
+                                      {"scale",in.ctx.key.scale},{"channel",edits->percussion ? 9 : 0}};
+        const auto applied=applyPolicy(edits->rules,context,static_cast<int>(end-start),selected,rows);
+        if (!applied) return applied.error();
+        std::set<StableId> ids;
+        for (std::size_t i=0;i<original.size();++i) {
+            auto note=original[i];
+            if (!ids.insert(note.id).second) return R::fail("edit.identity","Duplicate original note index");
+            auto found=applied->removed.find(static_cast<int>(i+1));
+            if (found!=applied->removed.end()) {
+                auto before=rows[i];
+                before["pitch"]=note.pitch;
+                omissions.emplace_back(JsonObject{{"index",note.id},{"reason",found->second},
+                                                   {"before",before},{"matched",rows[i]}});
+                continue;
+            }
+            note.pitch=static_cast<int>(rows[i]["pitch"].asInt());
+            retained.push_back(note);
+        }
+    }
+    const auto& input=edits ? retained : original;
+    auto out = transform(id, input, in, rng);
+    if (!out) return out.error();
+    // Validate the exact requested survivor set, not the old pitch array or attack count.
+    if (out->size()!=input.size()) return R::fail("edit.identity","Unaccounted event after shaping");
+    for (std::size_t i=0;i<input.size();++i) {
+        auto& n=out->at(i);
+        const auto& expected=input[i];
+        if (n.id!=expected.id || n.pitch!=expected.pitch)
+            return R::fail("edit.identity","Editor changed an unapproved event or pitch");
+        if (expected.locked || (edits && !edits->selection.empty() && !edits->selection.contains(static_cast<int>(n.id))))
+            n=expected;
+        if (n.start < start || n.start >= end || n.duration < 1 || n.duration > end - n.start)
             return R::fail("edit.scope","Edit exceeds the section");
         if (n.velocity < 1 || n.velocity > 127) return R::fail("edit.velocity","Invalid velocity");
+    }
+    if (edits) {
+        std::vector<std::tuple<int,Tick,Tick>> spans;
+        for (const auto& n:out.value()) spans.emplace_back(n.pitch,n.start,n.end());
+        std::stable_sort(spans.begin(),spans.end());
+        for (std::size_t i=1;i<spans.size();++i) {
+            const auto& [pitch,on,off]=spans[i];
+            const auto& previous=spans[i-1];
+            if (pitch==std::get<0>(previous) && on<std::get<2>(previous))
+                return R::fail("edit.overlap","Same-key overlap at pitch "+std::to_string(pitch)+" tick "+std::to_string(on));
+        }
+        edits->omissions=std::move(omissions);
     }
     return out;
 }

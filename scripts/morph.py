@@ -116,12 +116,15 @@ def choose_profiles(controls,strategy,focus,pins):
 
 def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both", seconds=30,
           indices=None, lead_section=None, credit=None, plan=None, patch_check=None, history=None,
-          bin_dir=None, replay=None, resume=None, headroom_only=False, focus=None, pins=None, grid_tolerance_ticks=0, max_strength=1.0, policy=None):
+          bin_dir=None, replay=None, resume=None, headroom_only=False, focus=None, pins=None, grid_tolerance_ticks=0, max_strength=1.0, policy=None, input_policy=None):
     start = time.monotonic()
     cr.require(type(seconds) in (int,float) and 0 < seconds <= 30, "seconds must be in (0,30]")
     cr.require(type(max_strength) in (int,float) and 0<max_strength<=1,"max_strength must be in (0,1]")
     cr.require(type(grid_tolerance_ticks) is int and 0<=grid_tolerance_ticks<=30,"use 0..30 whole ticks")
     cr.require(isinstance(strategy,str) and strategy,"select a strategy ID")
+    if input_policy is not None:
+        cr.require(policy is None and isinstance(input_policy,dict) and input_policy and not headroom_only
+                   and input_policy.get("scope","selection")=="selection","choose one input policy with selection scope")
     if policy is not None:
         cr.require(isinstance(policy,dict) and policy and not headroom_only,"expected a nonempty edit policy for a performance comparison")
         policy={"scope":"changed",**policy}
@@ -138,6 +141,9 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
         base.write_bytes(raw)
         registry_data = runner.call(runner.cli,"chart-morph","--catalog")
         catalogue = registry_data["catalog"]
+        if input_policy is not None:
+            cr.require(set(input_policy)-{"scope"} and set(input_policy)<=(set(registry_data["policy_editors"])|{"scope"}),
+                       "unknown or empty input policy")
         if policy is not None:
             cr.require(set(policy)-{"scope"} and set(policy)<=(set(registry_data["policy_editors"])|{"scope"}),"unknown or empty edit policy")
         enabled = {s["id"] for s in catalogue if s["enabled"] and s["accepts_shape_notes"]}
@@ -186,6 +192,9 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
         profiles={}
         audit["alignment"]={}
         policy_indices={}
+        input_ops={}
+        if input_policy is not None:
+            audit["input_policy"]=input_policy
         if policy is not None:
             audit["policy"]=policy
         starts={m["start"]:1920//m["denominator"] for m in part["context"]["metres"]}
@@ -201,7 +210,7 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
             fields=controls[name]
             allowed=sorted(j for j in selected if not locks[j].intersection(fields)
                            and not ("release" in locks[j] and ("duration" in fields or "start" in fields)))
-            if policy is not None:
+            if policy is not None or input_policy is not None:
                 # Protect the entire original event if any of its fields is locked.
                 allowed=[j for j in allowed if not locks[j]]
                 policy_indices[name]=allowed
@@ -219,6 +228,9 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
             audit["alignment"][name].update(residual)
             req=work/"shape.json"
             op={"strategy":name,"seed":0,"indices":allowed}
+            if input_policy is not None:
+                op["input_policy"]=input_policy
+                input_ops[name]=op
             if residual and grid_tolerance_ticks:
                 op["grid_tolerance_ticks"]=grid_tolerance_ticks
             req.write_text(json.dumps(dict(part["request"],morph=op)),encoding="utf-8")
@@ -233,7 +245,7 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
             for item in proposal["event_changes"]:
                 j=item["index"]
                 cr.require(j in allowed and all(notes[j-1][k]==item[k] for k in
-                    {"start","pitch","duration","velocity"}-set(fields)), "unexpected profile field or event")
+                    {"start","pitch","duration","velocity"}-set(fields)-({"pitch"} if input_policy is not None else set())), "unexpected profile field or event")
                 target[j]={k:item[k] for k in fields if item[k]!=notes[j-1][k]}
             if any(target.values()):
                 # Half a quantization unit is a lower bound. Python rounds ties to even.
@@ -273,6 +285,9 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
                 op["policy"]=policy
                 if policy.get("scope")!="changed" and len(policy_indices[knob["strategy"]])!=len(notes):
                     op["indices"]=policy_indices[knob["strategy"]]
+        if input_policy is not None:
+            # Replay the actual editor on the corrected input, preserving original indices.
+            edits=[{"morph":dict(input_ops[k["strategy"]],strength=k["strength"])} for k in knobs]
         for control in trace:
             if control["status"]=="skipped":
                 control["reason"]=audit["skipped"].get(control["strategy"],"unavailable")
@@ -325,7 +340,7 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
                           reason=r.get("reason"),chart=r.get("scores",{}).get("chart"),
                           midi=r.get("scores",{}).get("midi"),midi_sha256=r.get("scores",{}).get("midi_sha256"),
                           source_sha256=r.get("source_sha256"),delta=r.get("delta")) for r in rows]
-        if policy is not None:
+        if policy is not None or input_policy is not None:
             for decision,row in zip(decisions,rows):
                 evidence=row.get("evidence",[])
                 decision["policy_targets"]=sum(c.get("policy_targets",0) for c in evidence)
@@ -356,6 +371,8 @@ def main():
         parser.add_argument("--"+name,required=True)
     parser.add_argument("--section",type=int,required=True)
     parser.add_argument("--strategy",help="both (dynamics), all (performance), or a registry ID. Other IDs return observations.",default="both")
+    parser.add_argument("--input-policy",type=lambda text:json.loads(text,object_pairs_hook=cr.unique),
+                        help="apply fixed edits before each selected performance editor")
     parser.add_argument("--policy",type=lambda text:json.loads(text,object_pairs_hook=cr.unique),
                         help="fixed section pitch and cleanup rules, applied after each performance setting")
     parser.add_argument("--max-strength",type=float,default=1.0)
@@ -377,7 +394,7 @@ def main():
         args=parser.parse_args()
         if args.edits:
             import deliver_review as delivery
-            cr.require(args.reference_midi and args.midi_sha256 and args.policy is None and args.strategy=="both" and args.indices is None and not args.headroom_only and args.focus is None and args.pins is None and not args.grid_tolerance_ticks and args.max_strength==1 and
+            cr.require(args.reference_midi and args.midi_sha256 and args.input_policy is None and args.policy is None and args.strategy=="both" and args.indices is None and not args.headroom_only and args.focus is None and args.pins is None and not args.grid_tolerance_ticks and args.max_strength==1 and
                        all(getattr(args,k) is None for k in ("history","resume","replay","credit")),
                        "supply credited reference MIDI and hash without profile or history options")
             supplied=delivery.load(args.edits)

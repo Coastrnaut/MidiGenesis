@@ -10,6 +10,7 @@
 
 #include "midigenesis/mcp/tool_registry.h"
 #include "tool_support.h"
+#include "performance_policy_schema.h"
 #include "midigenesis/mgl/chart_check.h"
 #include "midigenesis/mgl/chart_writer.h"
 #include "midigenesis/mgl/chart_format.h"
@@ -795,24 +796,10 @@ void registerMglTools(ToolRegistry& r) {
     morph.outputSchema["properties"]["catalog"] = Json::parse(R"({"type":"array","items":{"type":"object"}})").value();
     morph.outputSchema["properties"]["event_changes"] = props["morph"]["properties"]["changes"];
     morph.outputSchema["properties"]["event_changes"]["minItems"] = 0;
-    props["morph"]["properties"]["policy"] = Json::parse(R"js({"type":"object","additionalProperties":false,"properties":{
-        "transpose":{"type":"integer","minimum":-48,"maximum":48},
-        "transpose_degrees":{"type":"integer","minimum":-21,"maximum":21},
-        "invert":{"type":"integer","minimum":0,"maximum":127},
-        "clamp_range":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"integer","minimum":0,"maximum":127}},
-        "map_keys":{"type":"array","minItems":1,"maxItems":128,"items":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"integer","minimum":0,"maximum":127}}},
-        "raise_below":{"type":"integer","minimum":0,"maximum":127},
-        "lower_above":{"type":"integer","minimum":0,"maximum":127},
-        "deduplicate":{"type":"boolean"},
-        "keep_range":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"integer","minimum":0,"maximum":127}},
-        "min_duration":{"type":"integer","minimum":1,"maximum":2147483647},
-        "max_duration":{"type":"integer","minimum":1,"maximum":2147483647},
-        "min_velocity":{"type":"integer","minimum":1,"maximum":127},
-        "max_velocity":{"type":"integer","minimum":1,"maximum":127},
-        "silence":{"type":"array","minItems":1,"maxItems":128,"items":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"integer","minimum":0,"maximum":2147483647}}},
-        "drop_keys":{"type":"array","minItems":1,"maxItems":128,"items":{"type":"integer","minimum":0,"maximum":127}},
-        "scope":{"type":"string","enum":["selection","changed"],"maxLength":9}
-    }})js").value();
+    props["morph"]["properties"]["policy"]=performancePolicySchema(false);
+    props["morph"]["properties"]["input_policy"]=performancePolicySchema(true);
+    props["morph"]["properties"]["strength"]=Json::parse(R"({"type":"number","minimum":0,"maximum":1})").value();
+    morph.outputSchema["properties"]["input_policy"]=performancePolicySchema(true);
     morph.outputSchema["properties"]["policy_target_count"] = JsonObject{{"type","integer"}};
     morph.outputSchema["properties"]["policy"] = props["morph"]["properties"]["policy"];
     morph.outputSchema["properties"]["policy_editors"] = JsonObject{{"type","object"}};

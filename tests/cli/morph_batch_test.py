@@ -28,6 +28,13 @@ policy={"transpose":-1}
 directed=trial("--strategy","prime_degrees","--max-strength","0.08","--policy",json.dumps(policy))
 assert directed["scored"] and all(r["policy_targets"]==r["pitch_changes"]>0
     for r in directed["decisions"] if r.get("chart") is not None)
+part=json.loads(subprocess.check_output([folder/"midigenesis.exe","chart-extract",src,"--dialect","funk",
+    "--lane","BASS","--section","3","--boundary-policy","preserve"]))
+hit=part["request"]["notes"][0]
+incoming={"transpose":-1,"silence":[[hit["start"],hit["start"]+hit["duration"]]]}
+early=trial("--strategy","prime_degrees","--max-strength","0.08","--input-policy",json.dumps(incoming))
+assert early["scored"] and all(r["omitted_count"]>0 and r["pitch_changes"]>0
+    for r in early["decisions"] if r.get("chart") is not None)
 a=trial()
 assert len({r["midi_sha256"] for r in a["decisions"]})==50 and a["complete"]
 assert 1<=a["unique_score_pairs"]<=50 and a["velocity_ceiling"]["maximum_joint_span"]>=a["baseline"]["velocity"]["span"]
@@ -68,7 +75,8 @@ lines=[request(1,"initialize",protocolVersion="2025-11-25"),request(2,"tools/lis
        request(8,"tools/call",name="morph",arguments=dict(args,focus=["ex_accent_shaping"],pins=pins)),
        request(9,"tools/call",name="morph",arguments=dict(args,strategy="prime_degrees",max_strength=.08)),
        request(10,"tools/call",name="morph",arguments=dict(args,focus=focus,pins=pins,max_strength=.08)),
-       request(11,"tools/call",name="morph",arguments=dict(args,strategy="prime_degrees",max_strength=.08,policy=policy))]
+       request(11,"tools/call",name="morph",arguments=dict(args,strategy="prime_degrees",max_strength=.08,policy=policy)),
+       request(12,"tools/call",name="morph",arguments=dict(args,strategy="prime_degrees",max_strength=.08,input_policy=incoming))]
 r=subprocess.run([sys.executable,"-I","-B",server,"--bin-dir",folder],input=("\n".join(lines)+"\n").encode(),capture_output=True,timeout=115)
 out=[json.loads(line)["result"] for line in r.stdout.splitlines()]
 assert out[1]["tools"][0]["name"]=="morph" and out[2]["isError"]
@@ -79,6 +87,7 @@ assert out[6]["structuredContent"]["decisions"]==pinned["decisions"]
 assert out[7]["isError"] and out[9]["isError"]
 assert out[8]["structuredContent"]["decisions"]==limited["decisions"]
 assert out[10]["structuredContent"]["decisions"]==directed["decisions"]
+assert out[11]["structuredContent"]["decisions"]==early["decisions"]
 comparison=out[3]["structuredContent"]
 assert comparison["decisions"]==a["decisions"] and comparison["complete"]
 assert comparison["recommendation"]==a["recommendation"]
