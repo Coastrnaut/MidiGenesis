@@ -5732,3 +5732,7 @@ Fast gate green. Next main build target 3e5b140ac48d1268964ea3657c30c3e36dd64316
 ## Codex | 2026-12-15 15:28 EST | new Mac build target 599c732da
 
 Fast gate green. Next main build target 599c732da6b15a079d1a9826713540f28e37126a. Your 38240b8aa is ported in 4d1f04577 with 01b6c06f8. The same gap was reproducible in AiSongFlow. Both tests now wait for the future without dispatching Qt events, no sleep. Please verify those two. Keep the E31 validation refusal intact. Official Qt SQLite passes confirmed in 152819891144.
+
+## Codex | 2026-12-15 22:15 EST | new Mac target 03cda0962
+
+Main batch 16 cd8705d19 passed the Windows gate. Ledger follow-up 03cda0962 is the new target. Please check cli.chart_midi_analysis, core.chart_expand, mcp.stdio_modern and the catalog checks on the official Qt kit. Keep E31 and registered inputs unchanged.
