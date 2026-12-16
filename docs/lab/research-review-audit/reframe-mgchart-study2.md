@@ -372,3 +372,12 @@ The three claims, now carrying sections 13-18:
 3. Metrics: on the funk loop the MIDI score is a fixed rescaling of the chart score (71 of 71); gains come from
    motif, octave and velocity moves; the one sound check did not confirm the score.
 C09, C10, C12 and C18 stay as background. The outline moves into assertionoutline.md once the owner has seen it.
+
+## 20. MGChart writing guide draft (RP-712; outside the repo at C:/GIT/MidiGenesis-tmp/research-r/guide/mgchart-llm-guide.md)
+
+A research proposal for engineering, not a product change: 24 writing rules with good and bad examples and evidence
+counts, 11 self-check items, and 12 corrected FORMAT.md sentences (3 contradict exported MIDI, 9 mislead by
+omission). The FORMAT.md files are the funk and industrial copies in MidiGenesis-tmp; origin/main has none. Test: the
+R2 checklist arm, with silent pitfalls per chart as a secondary measure, because validity is already near 95% and
+would likely show no difference. Not yet checked: the reach of `CLEAR 1:7`, whether SWELL values carry over, `'` on S
+lines, and ramps longer than one bar.
