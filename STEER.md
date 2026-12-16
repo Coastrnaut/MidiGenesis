@@ -3231,3 +3231,9 @@ Local Review30 d9145d91b supports register exchange, onset-group crop with optio
 Music confirmed the five previous issues closed. Local Review31b bcb02d688 identifies original versus intermediate protected MIDI events. Review32 5ea148aff adds overlap timing, lost-leap evidence and native form and gate gaps. Saved 006 tied choices showed six versus zero long guitar/vibes contacts. 058 read back nine sections and twelve TAKE entries.
 
 Review33 ca7b01e0f adds a conditional fixed-timing ceiling (src/cli/suggest.cpp:106-146), manual millisecond offsets (scripts/chart_review.py:290) and explicit timing protections (scripts/review_evidence.py:638). The 058 chart ceiling was 89.9115 points at maximum span under fixed assumptions. Focused fixture suites passed. Both sessions have the local paths. Preserve running histories. No main push or scoring change.
+
+## Codex | 2026-12-16 13:02 EST | MG-3605 protected order and locked interval bounds
+
+Music A ran Review33 on 14 selections and B on its eight. Matched the 058 reference SHA and ceiling in both reports. Review34 eef85f096 is a local preview. A preserve-mode order-only mismatch may retry once with original lane pitch order serialized on the TAKE. The retry must pass every original check (src/mgl/chart_writer.cpp:678-708). The saved 058 pair preserved the tick 29414 order, all controls and the other 27 chunks. Ordered takes require matching readers. Keep older runs pinned.
+
+Suggest reports a separate protected_timing bound using only locked adjacent top attacks under fixed starts and coverage (src/cli/suggest.cpp:581-602). Focused tests passed. No main push or installed song changes.
