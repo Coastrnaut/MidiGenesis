@@ -59,6 +59,7 @@
 #include "midigenesis/generators/strategy_browser.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/midi/song_open.h"
+#include "midigenesis/mgl/chart.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/theory/opened_song.h"
 #include "brief_options.h"
@@ -94,11 +95,11 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"harmonize", {{"melody", "grammar", "name", "out"}, {"no-split"}}},
         {"restyle", {{"track", "bars", "seed", "ornament", "passing", "neighbor", "syncopation", "octave", "out"}, {}}},
         {"validate", {{}, {"lenient"}}},
-        {"analyze", {{"weights", "brief"}, {"all"}}},
+        {"analyze", {{"weights", "brief", "melody-track"}, {"all"}}},
         {"render", {{"out", "ab", "out-b", "loop-bars", "lead-in", "lead-out", "passes", "transpose"}, {"match-loudness"}}},
         {"export", {{"dir", "name", "out", "ports"}, {"no-audio", "replace", "format-0", "chord-symbols", "exclude-muted", "song-marks", "no-source-routes"}}},
         {"av", {{"dir", "name", "fps"}, {}}},
-        {"midi-export", {{"dir", "name", "articulations", "lanes", "clips"}, {"exclude-muted", "preview", "no-program-changes", "song-marks"}}},
+        {"midi-export", {{"dir", "name", "articulations", "lanes", "clips", "dialect", "out", "credit"}, {"exclude-muted", "preview", "no-program-changes", "song-marks"}}},
         {"shape", {{"track", "strategy", "seed", "out"}, {"tempo-map", "pedal", "expression"}}},
         {"score-check", {{}, {"json"}}},
         {"song-from-source", {{"plan", "preset", "seed", "out"}, {"no-transitions"}}},
@@ -136,13 +137,14 @@ int usage() {
                  "  midigenesis --version [--json]   (--json: build provenance as one JSON object)\n"
                  "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N | --duration SECONDS|M:SS] [--meter N/D] [--beats dotted] [--instruments A,B] [--mood TEXT] [--constraints A;B] [--layers N] [--tuning ID] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--drums-follow-bass | --kick-bass [--bass-budget N]] [--drum-rules 1|2] [--guard-pad-bass [--one-note-riff ROLE[,ROLE]]] --out FILE.mid [--project FILE.mgproj]\n"
                  "  midigenesis validate FILE.mid|FILE.musicxml [--lenient]   (does not list mistakes in the notation of a score; score-check does)\n"
-                 "  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE] [--all] [--brief BRIEF.json]   (--all: every catalogue metric, not only the 39 baseline ones; --brief: compare the genre the plan states with the brief)\n"
+                 "  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE] [--all] [--brief BRIEF.json] [--melody-track NAME]   (--all: every catalogue metric, not only the 39 baseline ones; --brief: compare the genre the plan states with the brief; --melody-track: exact name of one pitched track)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav\n"
                  "  midigenesis render A.mgproj --ab B.mgproj --out A.wav --out-b B.wav [--match-loudness]   (two versions to compare; matching turns the louder one down)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav --loop-bars A-B [--lead-in N] [--lead-out N] [--passes N] [--transpose N]   (a loop; the lead-in plays once, the file is not changed)\n"
                  "  midigenesis export FILE.mgproj --dir DIR [--name NAME] [--no-audio] [--replace] [--format-0] [--chord-symbols] [--exclude-muted] [--song-marks]\n"
                  "  midigenesis export FILE.mid|FILE.mgproj --out OUT.mid [--ports N] [--no-source-routes]   (MIDI only; lanes placed by the channel plan, OUT-portN.mid per port)\n"
                  "  midigenesis av FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--fps N]   (audiovisual package + visual feed)\n"
+                 "  midigenesis midi-export FILE.mgchart --dialect funk|industrial --out FILE.mid [--credit TEXT]\n"
                  "  midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--articulations none|keyswitch-basic|cc-basic|MAP.json] [--lanes LANES.json] [--exclude-muted] [--no-program-changes] [--song-marks] [--clips all|NAME,NAME=FIRST-LAST,...]\n"
                  "  midigenesis midi-export FILE.mid|FILE.mgproj --preview [--articulations ...] [--lanes LANES.json] [--exclude-muted] [--no-program-changes] [--clips ...]   (lists what would be added; writes nothing)\n"
                  "  midigenesis score-check FILE.mid|FILE.mgproj|FILE.musicxml [--json]   (what the song's MusicXML score would not say, and mistakes in its notation; writes nothing)\n"
@@ -532,6 +534,18 @@ int cmdAnalyze(const Args& a) {
     if (positional.size() != 1) return usage();
     auto c = loadAny(positional[0]);
     if (!c) return fail(c.error().code.rfind("io.", 0) == 0 ? 3 : 4, c.error().message);
+    const Track* selected = nullptr;
+    if (a.has("melody-track")) {
+        const auto name = a.get("melody-track");
+        for (const auto& t : c.value().tracks) {
+            if (t.name != name) continue;
+            if (selected) return fail(5, "ambiguous melody track '" + name + "'");
+            selected = &t;
+        }
+        if (name.empty() || !selected || selected->notes.empty() || selected->role == TrackRole::Drums ||
+            selected->role == TrackRole::Percussion)
+            return fail(5, "--melody-track must name one sounding pitched track");
+    }
     std::optional<std::string> wantedGenre;
     if (a.has("brief")) {
         auto g = briefGenre(a.get("brief"));
@@ -539,6 +553,21 @@ int cmdAnalyze(const Args& a) {
         wantedGenre = g.value();
     }
     auto metrics = analysis::computeMetrics(c.value());
+    auto sourceLine = analysis::melodySource(c.value());
+    if (selected) {
+        // As in chart analysis, only the baseline melody measurements use the isolated line.
+        // Retain the full score and its original roles for harmony, arrangement and the hard gate.
+        Composition line = c.value();
+        line.tracks = {*selected};
+        line.tracks.front().role = TrackRole::Lead;
+        sourceLine = analysis::melodySource(line);
+        sourceLine.note = "explicit melody track " + selected->name;
+        const auto chosen = analysis::computeMetrics(line);
+        for (auto& metric : metrics) {
+            if (metric.category != analysis::MetricCategory::Melody) continue;
+            if (auto replacement = analysis::findMetric(chosen, metric.id)) metric = *replacement;
+        }
+    }
     Json out = Json::object();
     Json m = Json::object();
     auto entry = [](double value, bool unknown, double confidence, const std::string& explanation) {
@@ -551,12 +580,13 @@ int cmdAnalyze(const Args& a) {
         for (const auto& r : values) m[r.id] = entry(r.value, r.unknown, r.confidence, r.explanation);
         out["metricCount"] = static_cast<std::int64_t>(values.size());
         out["seams"] = analysis::seamReportToJson(analysis::seamReport(c.value()));  // MG-756 per-boundary seam values
-    } else {
-        for (const auto& r : metrics) m[r.id] = entry(r.value, r.unknown, r.confidence, r.explanation);
     }
+    for (const auto& r : metrics)
+        if (!all || (selected && r.category == analysis::MetricCategory::Melody))
+            m[r.id] = entry(r.value, r.unknown, r.confidence, r.explanation);
     out["metrics"] = m;
     {  // MG-617: which tracks formed the melody line; says "no Lead-role track" when there is none
-        const auto src = analysis::melodySource(c.value());
+        const auto& src = sourceLine;
         JsonArray names;
         for (const auto& t : src.tracks) names.emplace_back(t);
         out["melodySource"] = Json(JsonObject{{"kind", Json(analysis::melodySourceKindName(src.kind))}, {"tracks", Json(std::move(names))}, {"note", Json(src.note)}});
@@ -1600,7 +1630,31 @@ int cmdSongFromSource(const Args& a) {
     return 0;
 }
 
+int cmdChartMidiExport(const Args& a) {
+    const auto dialect = chart::dialectFromName(a.get("dialect"));
+    if (a.positional.size() != 1 || !dialect || a.get("out").empty() || a.opts.size() != (a.has("credit") ? 3u : 2u))
+        return fail(2, "chart export needs FILE --dialect funk|industrial --out FILE.mid [--credit TEXT]");
+    const auto& path = a.positional.front();
+    if (sameFile(path, a.get("out"))) return fail(2, "--out names the input file");
+    auto source = readText(path, 262144);
+    if (!source) return fail(3, source.error().message);
+    chart::ExpandOptions options;
+    // A standalone chart has no archival writer or build date to attribute.
+    options.credit = a.get("credit", "MG Chart");
+    if (options.credit.empty()) return fail(2, "--credit needs nonempty text");
+    auto result = chart::compileChart(source.value(), *dialect, options);
+    if (!result) return fail(4, result.error().message);
+    for (const auto& problem : result.value().doc.problems) {
+        if (problem.severity == chart::Severity::Error) return fail(4, problem.text());
+        std::cerr << problem.text() << "\n";
+    }
+    if (result.value().smf.empty()) return fail(5, "chart contains no sounding notes");
+    if (auto st = midi::writeFileAtomic(a.get("out"), result.value().smf); !st) return fail(6, st.error().message);
+    return 0;
+}
+
 int cmdMidiExport(const Args& a) {
+    if (a.has("dialect") || a.has("out") || a.has("credit")) return cmdChartMidiExport(a);
     if (a.positional.size() != 1 || (!a.has("dir") && !a.has("preview"))) return usage();
     if (a.has("preview") && (a.has("dir") || a.has("name"))) return fail(2, "--preview writes nothing, so it goes without --dir and --name");
     for (const char* k : {"name", "articulations", "lanes", "clips"})

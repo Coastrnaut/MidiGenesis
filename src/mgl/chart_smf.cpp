@@ -124,6 +124,8 @@ std::vector<std::uint8_t> writeSmf(const BuiltSong& song) {
 Composition toComposition(const BuiltSong& song, const ChartDocument& doc, std::map<StableId, NoteTrace>* traces) {
     Composition c;
     c.title = song.title;
+    c.keyDeclared = doc.declaredKey.has_value();
+    if (doc.declaredKey) c.key = *doc.declaredKey;
     c.seed = static_cast<std::uint64_t>(doc.seed < 0 ? -doc.seed : doc.seed);
     c.metadata["mgchart.dialect"] = dialectName(doc.dialect);
     c.metadata["mgchart.timing"] = kTimingRules;
@@ -154,7 +156,7 @@ Composition toComposition(const BuiltSong& song, const ChartDocument& doc, std::
     if (meters.empty()) meters.push_back({0, doc.metre.num, doc.metre.den});
     c.timeMap.setTempos(tempos);
     c.timeMap.setMeters(meters);
-    // MG-3599: a version-2 chart's declared chords become the song's chord list. Version 1 adds nothing (no key, no chord).
+    // MG-3599: only version 2 has a declared chord list. Both versions support KEY.
     if (doc.version == 2) {
         c.metadata["mgchart.version"] = "2";
         for (std::size_t si = 0; si < doc.sections.size(); ++si)

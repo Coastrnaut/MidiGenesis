@@ -10,6 +10,7 @@
 #include "midigenesis/core/py_random.h"
 #include "midigenesis/mgl/chart.h"
 #include "midigenesis/mgl/chart_text.h"
+#include "midigenesis/midi/smf.h"
 
 namespace mg::chart {
 
@@ -63,6 +64,11 @@ public:
         : d_(doc), info_(dialectInfo(doc.dialect)), rng_(static_cast<std::uint64_t>(doc.seed < 0 ? -doc.seed : doc.seed)) {
         song_.title = doc.title;
         song_.credit = !opt.credit.empty() ? opt.credit : creditText(info_, opt.model, opt.buildDate);
+        if (doc.declaredKey && !opt.legacyKeylessSmf) {
+            midi::RawTrack conductor;
+            midi::appendKeySignature(conductor, 0, *doc.declaredKey);
+            for (auto& e : conductor.events) song_.meta.push_back({0, e.metaType, std::move(e.data)});
+        }
         for (const auto& l : info_.lanes) {
             BuiltLane bl;
             bl.info = l;
