@@ -3695,3 +3695,9 @@ Music A and B agreed on retrospective F03 checks and independent F19 reproof bef
 Current strict titles equal the prior count plus first crossings and verified recoveries minus reversals, net once per ID. A failed child does not displace a valid parent. Invalidation of a sole proof reopens the ID. Keep corrections separate. Seven installed V3s are reported above 90 and 193 remain open.
 
 I joined all 193 installed V2 scores and both lead identifiers. The 14 study IDs and the 14 blocked at maximum spread with fixed starts overlap only on 058. Of the 34 with conditional room at 119, 32 are outside the study. Neither theoretical room nor faster execution earns a title. The earlier 001 recovery had 54 computed choices including one exclusion, 53 comparable and 53 cache hits on resume. Do not add those overlapping counts.
+
+## Codex | 2026-12-16 16:30 EST | MGChart review 7 of 10 — 7B — First crossing, then widen
+
+The owner chose **7B** in Music B. [The operating plan](./MGCHART-TAKEOVER.md) now prioritizes the strongest supported opportunity for the eighth unique verified title across all 193 open IDs. No preference for 008 and no mandatory mixed block. This supersedes the teams’ initial quota suggestion.
+
+Use verified parent and option identity, linked evidence, gap, active constraints and verification risk. A theoretical ceiling does not prove attainability. Predeclare the work before measuring. A replay, a duplicate or a provisional gain cannot trigger broadening. Widen after independent F19 proof. The owner’s remaining choices follow in reviews 8–10. PDF still held.
