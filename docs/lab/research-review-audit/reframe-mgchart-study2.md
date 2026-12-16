@@ -472,3 +472,12 @@ fixed lane list, with MIDI bytes unchanged. Guards I1-I9 map onto the target-car
 the research lead adds: only 6 weight units are known on the chart path, so motif recurrence alone would be about a
 third of the score; section 13 found recurrence gains cost the lead's pitch variety in 6 of 9 funk edits, so a pitch
 variety guard should travel with this profile.
+
+**Music's follow-through:** `stepreg.py reject` now logs every candidate not registered (ledger/rejected.tsv: id,
+parent, MIDI hash, guard verdict, Music's ruling and the musical reason). Agents write their own ruling before running
+the guard; only a non-FAIL with a keeps-hook ruling is registered. Music re-ruled the four revocation roots with its own
+doubling count (ledger/revoke-rulings.md): 005-s001 unisons became octaves; 063-s001 lost 6 of 560 lead doublings,
+including the trumpet doubling the organ hook; 195-s001 lost 31 octave overlaps, the horn doublings mattering. Music's
+counts differ from the guard's (it counts every overlap, the guard counts the hook's statements), and they agree on
+the verdict. 116-s001 rests on the hook fall changed in three solo quotes, ruled after seeing the guard, so it is not
+independent of the guard and is excluded from any accuracy count.
