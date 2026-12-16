@@ -70,6 +70,7 @@
 
 using namespace mg;
 
+int runSuggest(const std::string&, const std::map<std::string, std::string>&);
 int runMglCommand(int argc, char** argv);  // src/cli/mgl_cli.cpp (MG-161)
 int runJudgeCommand(int argc, char** argv);  // src/cli/judge_cli.cpp (MG-631)
 int runListenCommand(int argc, char** argv);  // src/cli/listen_cli.cpp (MG-632)
@@ -98,6 +99,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"restyle", {{"track", "bars", "seed", "ornament", "passing", "neighbor", "syncopation", "octave", "out"}, {}}},
         {"validate", {{}, {"lenient"}}},
         {"analyze", {{"weights", "brief", "melody-track"}, {"all", "weight-details"}}},
+        {"suggest", {{"reference-midi","dialect","weights","lead","require-above","limit","source-sha256","midi-sha256","plan","prior","bar","lane"}, {"json"}}},
         {"chart-morph", {{"base", "out"}, {"catalog"}}},
         {"chart-write", {{"base", "out", "notes-from-midi", "track", "transpose", "transpose-degrees", "pitch-range", "note-indices"}, {}}},
         {"chart-extract", {{"dialect", "lane", "track", "section", "source-sha256", "boundary-policy", "out"}, {}}},
@@ -150,6 +152,7 @@ int usage() {
                  "  midigenesis export FILE.mid|FILE.mgproj --out OUT.mid [--ports N] [--no-source-routes]   (MIDI only; lanes placed by the channel plan, OUT-portN.mid per port)\n"
                  "  midigenesis av FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--fps N]   (audiovisual package + visual feed)\n"
                  "  midigenesis midi-export FILE.mgchart --dialect funk|industrial --out FILE.mid [--credit TEXT]\n"
+                 "  midigenesis suggest FILE.mgchart --reference-midi FILE.mid --dialect ID --weights PROFILE --lead CODE [--require-above 0.9] [--limit 3] [--json]\n"
                  "  midigenesis chart-morph --catalog | REQUEST.json [--base OLD.mgchart] [--out NEW.mgchart]\n"
                  "  midigenesis chart-write REQUEST.json [--base OLD.mgchart] [--transpose N|--transpose-degrees N|--pitch-range LOW,HIGH] [--note-indices I,J] [--notes-from-midi FILE.mid [--track NAME]] [--out NEW.mgchart]\n"
                  "  midigenesis chart-extract OLD.mgchart --dialect funk|industrial --section N (--lane CODE|--track NAME) [--source-sha256 HASH] [--boundary-policy preserve] [--out REQUEST.json]\n"
@@ -2163,6 +2166,7 @@ int main(int argc, char** argv) {
         if (cmd == "score-check") return cmdScoreCheck(a);
         if (cmd == "av") return cmdAv(a);
         if (cmd == "midi-export") return cmdMidiExport(a);
+        if (cmd == "suggest") return a.positional.size() == 1 ? runSuggest(a.positional[0], a.opts) : usage();
         if (cmd == "chart-morph") return cmdChartWrite(a, true);
         if (cmd == "chart-write") return cmdChartWrite(a);
         if (cmd == "chart-extract") return cmdChartExtract(a);

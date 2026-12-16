@@ -1,0 +1,556 @@
+// Read-only paired diagnostics. Never synthesize a candidate or infer loudness from note velocity.
+#include "midigenesis/analysis/chart_analysis.h"
+#include "midigenesis/analysis/localization.h"
+#include "midigenesis/analysis/section_trajectory.h"
+#include "midigenesis/analysis/analysis.h"
+#include "midigenesis/core/project.h"
+#include "midigenesis/mgl/chart_writer.h"
+#include "midigenesis/mgl/chart_check.h"
+#include "midigenesis/midi/smf.h"
+#include "midigenesis/midi/song_open.h"
+#include "midigenesis/theory/opened_song.h"
+#include <algorithm>
+#include <chrono>
+#include <cmath>
+#include <iostream>
+#include <set>
+#include <stdexcept>
+#include <tuple>
+
+using namespace mg;
+namespace {
+using Options = std::map<std::string,std::string>;
+using Numbers = std::map<std::string,double>;
+void check(bool ok, const std::string& reason) {
+    if (!ok) throw std::runtime_error(reason);
+}
+std::string get(const Options& o, const std::string& k) {
+    return o.contains(k) ? o.at(k) : "";
+}
+double numeric(const Options& o, const std::string& k, double fallback, double lo, double hi, bool integer=false) {
+    if (!o.contains(k)) return fallback;
+    const auto v=Json::parse(o.at(k));
+    check(v && v->isNumber() && (!integer || v->isInt()) && v->asDouble()>=lo && v->asDouble()<=hi,"Invalid --"+k);
+    return v->asDouble();
+}
+std::string firstDifference(const midi::SmfFile& a, const midi::SmfFile& b) {
+    if (a.format!=b.format || a.division!=b.division || a.tracks.size()!=b.tracks.size())
+        return "MIDI header, division or track count changed";
+    for (std::size_t i=0;i<a.tracks.size();++i) {
+        const auto& x=a.tracks[i].events;
+        const auto& y=b.tracks[i].events;
+        for (std::size_t j=0;j<std::max(x.size(),y.size());++j) {
+            if (j<x.size() && j<y.size() && x[j].tick==y[j].tick && x[j].status==y[j].status &&
+                x[j].metaType==y[j].metaType && x[j].data==y[j].data) continue;
+            const auto& event=j<x.size()?x[j]:y[j];
+            return std::string(event.isMeta()?"metadata":"event")+" mismatch at track "+std::to_string(i)+
+                " tick "+std::to_string(event.tick);
+        }
+    }
+    return "MIDI bytes differ despite matching decoded events";
+}
+
+// Same known-term normalization as chart_review.bounds. Freeing a term gives
+// an optimistic ceiling, never a prediction. Enumerate inclusion-minimal sets.
+Json bounds(const Numbers& values, const analysis::WeightProfile& profile, double score, double coverage, double goal) {
+    double known=0,total=0;
+    for (const auto& [id,w]:profile.weights) if (w>0) {
+        total+=w;
+        if (values.contains(id)) known+=w;
+    }
+    check(known>0 && std::abs(known/total-coverage)<1e-9,"Weight coverage mismatch");
+    Numbers gaps,free;
+    double observed=0;
+    Json metrics=Json::object();
+    for (const auto& [id,w]:profile.weights) if (w>0 && values.contains(id)) {
+        const double x=values.at(id), fraction=w/known;
+        const bool targeted=profile.targets.contains(id);
+        const double fit=targeted?1-std::abs(x-profile.targets.at(id)):x;
+        observed+=fit*fraction;
+        metrics[id]=JsonObject{{"value",x},{"weight",fraction},{"contribution",fit*fraction}};
+        if (id.starts_with("melody.") || id=="arrangement.role_separation") gaps[id]=(1-fit)*fraction;
+        else if (!targeted) free[id]=fraction;
+    }
+    check(std::abs(observed-score)<1e-9,"Score terms do not reproduce baseline");
+    const double beat=free["rhythm.meter_coherence"],sync=free["rhythm.syncopation"];
+    const double absolute=1-(beat+sync-std::max(beat+.25*sync,.9*sync))-free["expression.velocity_range"]/127;
+    double fixed=absolute;
+    Json blockers=Json::object();
+    std::vector<std::string> terms;
+    for (const auto& [id,gap]:gaps) {
+        fixed-=gap;
+        if (gap>0) terms.push_back(id);
+        if (absolute-gap<=goal) blockers[id]=absolute-gap;
+    }
+    check(fixed+1e-9>=score && terms.size()<=16,"Unverified joint bound");
+    Json sets=Json::array();
+    for (unsigned mask=0;mask<(1u<<terms.size());++mask) {
+        double bound=fixed, smallest=2;
+        Json ids=Json::array();
+        for (std::size_t i=0;i<terms.size();++i) if (mask & (1u<<i)) {
+            const double gap=gaps.at(terms[i]);
+            smallest=std::min(smallest,gap);
+            bound+=gap;
+            ids.push(terms[i]);
+        }
+        if (bound>goal && bound-smallest<=goal) sets.push(JsonObject{{"terms",ids},{"ceiling",bound}});
+    }
+    return JsonObject{{"score",score},{"coverage",coverage},{"terms",metrics},{"joint_upper_bound",fixed},
+        {"blocked_if_held_alone",blockers},{"minimal_relaxations",sets},{"above_goal",score>goal},
+        {"known_count",static_cast<int>(values.size())}};
+}
+
+struct Hit {
+    const Note* n;
+    int lane,section,bar;
+    Tick end() const { return n->start+n->duration; }
+};
+struct Pair { Hit a,b; Tick overlap; };
+
+
+Json controllers(const Track& track,Tick at) {
+    Json state=Json::object(),next=Json::object();
+    for (const auto& c:track.controls) {
+        const auto key=c.type==ControlType::PitchBend?"bend":
+            c.type==ControlType::ControlChange && (c.a==7 || c.a==11 || c.a==64) ? std::to_string(c.a):"";
+        if (key.empty()) continue;
+        if (c.tick<=at) state[key]=c.b;
+        else if (!next.contains(key)) next[key]=JsonObject{{"ticks",c.tick-at},{"value",c.b}};
+    }
+    return JsonObject{{"state",state},{"next",next},{"same_tick","Includes all controls at this tick. Playback order unverified."}};
+}
+
+// Review records carry previously measured observations only. Matching a pair
+// does not establish that the kit, locks or analyzer version still match.
+Json summarize(const std::string& path,const Json& current) {
+    auto bytes=midi::readFileBytes(path,32*1024*1024);
+    check(bytes.ok(),"Unreadable or oversized review record");
+    const auto parsed=Json::parse(std::string(bytes->begin(),bytes->end()));
+    check(parsed && parsed->isObject(),"Expected saved review JSON");
+    const auto& h=parsed.value();
+    check(h["results"].isArray() && h["results"].size()<=256 && h["baseline"].isObject(),"Expected bounded review results");
+    bool same=h["source_sha256"].asString()==current["source_sha256"].asString() &&
+        h["baseline"]["midi_sha256"].asString()==current["midi_sha256"].asString() &&
+        h["lead"].asString()==current["lead"].asString() && h["weights"].asString()==current["weights"].asString() &&
+        h["dialect"].asString()==current["dialect"].asString();
+    std::set<std::string> hashes;
+    std::set<std::pair<double,double>> scores;
+    Json observations=Json::array(),audio=Json::array();
+    int processed=0,findings=0;
+    for (const auto& r:h["results"].asArray()) {
+        const auto& s=r["scores"];
+        if (s["chart"].isNumber() && s["midi"].isNumber()) {
+            ++processed;
+            scores.emplace(s["chart"].asDouble(),s["midi"].asDouble());
+            if (s["midi_sha256"].isString()) hashes.insert(s["midi_sha256"].asString());
+        }
+        Json change=Json::object();
+        for (auto side:{"chart","midi"}) {
+            const auto& coverage=r["coverage_changes"][side];
+            if (coverage["lost"].size() || coverage["gained"].size()) change[side]=coverage;
+        }
+        if (!change.size() && r["status"].asString()=="measurement coverage changed")
+            change["unresolved"]="Prior record lacks metric IDs. Do not infer from headline coverage.";
+        if (!change.size() && !r["interaction"].isObject()) continue;
+        ++findings;
+        if (observations.size()>=6) continue;
+        observations.push(JsonObject{{"index",r["index"]},{"coverage_changes",change},{"net",r["delta"]},
+            {"interaction",r["interaction"]},{"groups_checked",r["remove_group"].size()}});
+    }
+    for (const auto& a:h["audio"].asArray()) {
+        if (audio.size()>=3) break;
+        if (a["status"].asString()=="measured") audio.push(JsonObject{{"start",a["start"]},{"seconds",a["seconds"]},
+            {"flags",a["flags"]},{"masking",a["masking"]},{"index",a["index"]}});
+    }
+    return JsonObject{{"record_sha256",sha256Hex(bytes.value())},{"same_pair_and_profile",same},
+        {"status","Historical only. Neither audio nor analyzer dependencies reverified."},{"scored",processed},
+        {"distinct_midi",hashes.size()},{"score_pairs",scores.size()},{"observations",observations},
+        {"omitted",findings-static_cast<int>(observations.size())},{"prior_audio",audio}};
+}
+
+Json identify(const Hit& h, const Composition& score, const chart::DialectInfo& info,
+              const std::string& source, const std::string& dialect, const Json& plan) {
+    const auto& lane=info.lanes.at(h.lane);
+    const auto& sec=score.sections.at(h.section);
+    const auto& n=*h.n;
+    Json row=JsonObject{{"lane",lane.code},{"track",lane.trackName},{"section",h.section+1},{"label",sec.label},
+        {"bar",h.bar+1},{"local_bar",h.bar-sec.startBar+1},{"tick",n.start},{"release",h.end()},
+        {"seconds",score.timeMap.tickToSeconds(n.start)},{"release_seconds",score.timeMap.tickToSeconds(h.end())},
+        {"pitch",n.pitch},{"velocity",n.velocity},{"duration",n.duration},{"source_ref",n.motifId},
+        {"locked",true},{"index",Json()},{"event_id",Json()}};
+    const auto& track=score.tracks.at(h.lane);
+    row["attack_controls"]=controllers(track,n.start);
+    row["release_controls"]=controllers(track,h.end());
+    row["audibility"]="unverified";
+    for (const auto& next:track.notes) if (next.start>n.start) {
+        row["next_attack_tick"]=next.start;
+        row["release_gap_ticks"]=next.start-h.end();
+        row["release_gap_ms"]=1000*(score.timeMap.tickToSeconds(next.start)-score.timeMap.tickToSeconds(h.end()));
+        break;
+    }
+    const auto& patch=plan["patches"][lane.code];
+    const auto& current=plan["kit"][lane.code];
+    if (patch.isObject()) {
+        const auto& identity=patch["calibration"];
+        bool match=identity.isObject() && current.isObject() && patch["lane"].asString()==lane.code &&
+            patch["dialect"].asString()==dialect && identity["offset"].isInt() &&
+            std::abs(identity["offset"].asDouble())<=127;
+        for (const auto* k:{"kit","plugin_state","articulation","offset","gain_db","id","date"})
+            if (identity[k].isNull() || identity[k].dump()!=current[k].dump()) match=false;
+        if (match) {
+            const int key=n.pitch+static_cast<int>(identity["offset"].asInt());
+            row["trigger_key"]=key;
+            row["calibration_id"]=identity["id"];
+            auto contains=[&](const Json& keys) {
+                for (const auto& k:keys.asArray()) if (k.isInt() && k.asInt()==key) return true;
+                return false;
+            };
+            const bool blocked=key<0 || key>127 || contains(patch["blocked_keys"]) ||
+                (patch.contains("allowed_keys") && !contains(patch["allowed_keys"]));
+            row["patch_key"]=blocked?"blocked by supplied calibration":
+                (patch.contains("allowed_keys")?"listed":"unverified");
+            int matches=0;
+            double db=0;
+            for (const auto& band:patch["velocity_bands"].asArray()) {
+                if (band["key"].asInt(-1)==key && band["low"].isInt() && band["high"].isInt() &&
+                    band["low"].asInt()<=n.velocity && n.velocity<=band["high"].asInt() && band["db"].isNumber()) {
+                    ++matches;
+                    db=band["db"].asDouble();
+                }
+            }
+            if (matches==1 && patch["floor_db"].isNumber()) {
+                row["probe_db"]=db;
+                row["probe_below_floor"]=db<patch["floor_db"].asDouble();
+            }
+        } else row["patch_key"]="unverified calibration";
+    }
+    auto part=chart::extractChart(JsonObject{{"source",source},{"dialect",dialect},{"section",h.section+1},
+        {"lane",lane.code},{"boundary_policy","preserve"}});
+    if (!part) { row["reason"]=part.error().message; return row; }
+    const auto& req=part.value()["request"];
+    const auto hash=req["scope_sha256"].asString();
+    row["scope_sha256"]=hash;
+    int i=0;
+    for (const auto& note:req["notes"].asArray()) {
+        ++i;
+        if (note["start"].asInt()+part.value()["begin_tick"].asInt()!=n.start ||
+            note["duration"].asInt()!=n.duration || note["pitch"].asInt()!=n.pitch || note["velocity"].asInt()!=n.velocity) continue;
+        const auto id=sha256Hex(Json(JsonArray{hash,i,note}).dump());
+        Json fields=Json::array();
+        for (const auto& f:plan["all_lanes"].asArray()) fields.push(f);
+        for (const auto& lock:plan["locks"].asArray()) {
+            if (lock["section"].asInt()!=h.section+1 || lock["lane"].asString()!=lane.code) continue;
+            if (lock["index"].asInt()!=i && lock["id"].asString()!=id) continue;
+            if (!lock.contains("fields")) fields.push("all");
+            else for (const auto& f:lock["fields"].asArray()) fields.push(f);
+        }
+        row["event_id"]=id; row["index"]=i; row["locked_fields"]=fields; row["locked"]=fields.size()!=0;
+        return row;
+    }
+    row["reason"]="Crosses section boundary. Preserve the complete event.";
+    return row;
+}
+
+// Resolve every lock against the original preserve-mode extraction before ranking.
+Json protections(const Options& o, const std::string& source, const std::string& dialect) {
+    if (!o.contains("plan")) return Json::object();
+    const auto bytes=midi::readFileBytes(o.at("plan"),262144);
+    check(bytes.ok(),"Cannot read protection plan");
+    const auto parsed=Json::parse(std::string(bytes->begin(),bytes->end()));
+    check(parsed && parsed->isObject(),"Expected protection object");
+    const Json& plan=parsed.value();
+    auto validate=[](const Json& fields) {
+        static const std::set<std::string> allowed{"pitch","velocity","duration","start","release"};
+        check(fields.isArray(),"Expected field array");
+        for (const auto& f:fields.asArray()) check(allowed.contains(f.asString()),"Unknown protection field");
+    };
+    for (const auto& [key,v]:plan.asObject()) {
+        if (key=="all_lanes") validate(v);
+        else if (key=="kit" || key=="patches") check(v.isObject(),"Expected inline lane map");
+        else check(key=="locks" && v.isArray() && v.size()<=128,"Expected locks or all_lanes");
+    }
+    for (const auto& lock:plan["locks"].asArray()) {
+        check(lock.isObject() && lock["section"].isInt() && lock["lane"].isString(),"Invalid lock scope");
+        for (const auto& [k,v]:lock.asObject())
+            check(k=="section" || k=="lane" || k=="fields" || k=="index" || k=="id","Unsupported lock field");
+        if (lock.contains("fields")) validate(lock["fields"]);
+        if (lock.contains("index")) check(lock["index"].isInt(),"Expected lock index");
+        const auto part=chart::extractChart(JsonObject{{"source",source},{"dialect",dialect},{"section",lock["section"]},
+            {"lane",lock["lane"]},{"boundary_policy","preserve"}});
+        check(part.ok(),"Unresolved lock scope");
+        const auto& r=part.value()["request"];
+        int i=0,matches=0;
+        for (const auto& note:r["notes"].asArray()) {
+            ++i;
+            if (lock.contains("index") && lock["index"].asInt()!=i) continue;
+            if (lock.contains("id") && sha256Hex(Json(JsonArray{r["scope_sha256"],i,note}).dump())!=lock["id"].asString()) continue;
+            if (lock.contains("index") || lock.contains("id")) ++matches;
+        }
+        check(matches==1,"Unknown or stale locked event");
+    }
+    return plan;
+}
+
+Json local(Composition score, const Track& track, bool chartView, const std::string& metric) {
+    if (metric.starts_with("melody.")) {
+        score.tracks={track};
+        auto& t=score.tracks.front();
+        t.role=TrackRole::Lead;
+        if (chartView) {
+            std::map<Tick,Note> top;
+            for (const auto& n:t.notes) if (!top.contains(n.start) || n.pitch>top[n.start].pitch) top[n.start]=n;
+            t.notes.clear();
+            for (const auto& entry:top) t.notes.push_back(entry.second);
+        }
+    }
+    analysis::LocalizationOptions opts;
+    opts.kinds={analysis::SliceKind::Bar};
+    const auto result=analysis::localizeMetric(score,metric,opts);
+    if (!result) return JsonObject{{"unavailable",result.error().message}};
+    Json rows=Json::array();
+    for (const auto& flag:result->flagged) {
+        if (rows.size()>=3) break;
+        const auto& s=result->slices.at(flag.slice);
+        rows.push(JsonObject{{"tick",s.startTick},{"bar",s.startBar+1},{"value",s.value},
+            {"deviation",s.deviation},{"confidence",flag.confidence}});
+    }
+    return JsonObject{{"metric",metric},{"slices",rows},{"bars_examined",result->slices.size()},
+                      {"interpretation","Slice deviation only. Not a causal attribution."}};
+}
+
+Json suggest(const std::string& path, const Options& o) {
+    const auto start=std::chrono::steady_clock::now();
+    const auto dialect=get(o,"dialect"), weights=get(o,"weights"), lead=get(o,"lead");
+    const auto d=chart::dialectFromName(dialect);
+    const auto profile=analysis::weightProfileFor(weights);
+    check(d && !lead.empty() && profile && !weights.empty() && o.contains("reference-midi"),
+          "Supply --reference-midi, --dialect, --weights and --lead");
+    const auto& info=chart::dialectInfo(*d);
+    const int pin=info.laneIndex(lead), focus=info.laneIndex(get(o,"lane"));
+    check(pin>=0 && (!o.contains("lane") || focus>=0),"Unknown lead or focus lane");
+    const int bar=static_cast<int>(numeric(o,"bar",0,1,100000,true));
+    const auto limit=static_cast<std::size_t>(numeric(o,"limit",3,1,3,true));
+    const double goal=numeric(o,"require-above",.90,0,1);
+    const auto input=midi::readFileBytes(path,262144);
+    const auto ref=midi::readFileBytes(o.at("reference-midi"),32*1024*1024);
+    check(input && ref,"Unreadable or oversized input");
+    const std::string source(input->begin(),input->end());
+    const auto chartHash=sha256Hex(source), midiHash=sha256Hex(ref.value());
+    check(!o.contains("source-sha256") || chartHash==o.at("source-sha256"),"Stale source SHA-256");
+    check(!o.contains("midi-sha256") || midiHash==o.at("midi-sha256"),"Stale MIDI SHA-256");
+    const auto smf=midi::readSmf(ref.value());
+    check(smf && !smf->tracks.empty(),"Invalid reference MIDI");
+    chart::ExpandOptions options;
+    options.credit.clear();
+    for (const auto& e:smf->tracks.front().events) if (!e.tick && e.isMeta() && e.metaType==1) {
+        options.credit.assign(e.data.begin(),e.data.end()); break;
+    }
+    check(!options.credit.empty() && options.credit.size()<=4096,"Missing or oversized MIDI credit");
+    check(chart::checkChart(source,*d).accepted,"Chart check failed");
+    const auto built=chart::compileChart(source,*d,options);
+    check(built && built->doc.finished && !built->smf.empty(),"Incomplete or invalid chart");
+    if (built->smf!=ref.value()) {
+        const auto expected=midi::readSmf(built->smf);
+        throw std::runtime_error(expected?firstDifference(expected.value(),smf.value()):"Invalid chart export");
+    }
+    const Json plan=protections(o,source,dialect);
+    const auto chartReport=chart::analyzeChart(source,*d,JsonObject{{"weights",weights},{"lead_lane",lead}});
+    if (!chartReport) throw std::runtime_error(chartReport.error().message);
+    check(chartReport.value()["leads"].size()==1 &&
+          chartReport.value()["leads"].asArray().front()["onsets"].asInt()>=5,"Too few lead onsets");
+    const auto score=chart::toComposition(built->song,built->doc);
+    auto opened=midi::openSong(ref.value(),"reference.mid");
+    check(opened.ok(),"Cannot decode reference score");
+    auto& imported=opened->song;
+    theory::completeOpenedSong(imported,opened->report.tracksWithoutProgram);
+    check(pin<static_cast<int>(score.tracks.size()),"Missing chart lead");
+    const auto& name=info.lanes.at(pin).trackName;
+    const Track* selected=nullptr;
+    for (const auto& t:imported.tracks) if (t.name==name) {
+        check(!selected,"Ambiguous reference lead"); selected=&t;
+    }
+    check(selected && !selected->notes.empty() && selected->role!=TrackRole::Drums &&
+        selected->role!=TrackRole::Percussion,"Missing pitched reference lead");
+    const auto gate=analysis::hardGate(imported,{});
+    if (!gate.passed) throw std::runtime_error("Reference hard gate failed: "+analysis::gateReasonsJson(imported,gate).dump());
+    Composition isolated=imported;
+    isolated.tracks={*selected};
+    isolated.tracks.front().role=TrackRole::Lead;
+    const auto line=analysis::computeMetrics(isolated);
+    auto measured=analysis::computeMetrics(imported);
+    Numbers mv,cv;
+    for (auto& m:measured) {
+        if (m.category==analysis::MetricCategory::Melody)
+            if (const auto replacement=analysis::findMetric(line,m.id)) m=*replacement;
+        if (!m.unknown) mv[m.id]=m.value;
+    }
+    for (const auto& [id,v]:chartReport.value()["metrics"].asObject()) if (v.isNumber()) cv[id]=v.asDouble();
+    const auto mc=analysis::compositeScore(measured,profile.value());
+    const auto& cc=chartReport.value()["composite"];
+    const auto chartBounds=bounds(cv,profile.value(),cc["value"].asDouble(),cc["coverage"].asDouble(),goal);
+    const auto midiBounds=bounds(mv,profile.value(),mc.score,mc.coverage,goal);
+    Json out=JsonObject{{"schema","mg.chart.suggest/1"},{"verified",true},{"source_sha256",chartHash},
+        {"midi_sha256",midiHash},{"credit",options.credit},{"tracks",smf->tracks.size()},{"lead",lead},{"track",name},
+        {"weights",weights},{"dialect",dialect},{"protections",plan},{"require_above",goal},{"chart",chartBounds},
+        {"midi",midiBounds},{"hard_gate",true},{"assumptions","Fixed known terms, coverage, lead and profile. Conditional ceilings are not predictions."}};
+    if (o.contains("prior")) out["prior"]=summarize(o.at("prior"),out);
+    Json tempos=Json::array(),meters=Json::array();
+    for (const auto& t:score.timeMap.tempos()) tempos.push(JsonArray{t.tick,static_cast<int>(t.microsPerQuarter)});
+    for (const auto& m:score.timeMap.meters()) meters.push(JsonArray{m.bar+1,m.numerator,m.denominator});
+    out["tempo_tick_us"]=tempos;
+    out["meter_bar_num_den"]=meters;
+    for (const auto& [id,v]:cv) out["chart"]["known"][id]=v;
+    for (const auto& [id,v]:mv) out["midi"]["known"][id]=v;
+    bool shared=true;
+    for (const auto& [id,v]:chartBounds["terms"].asObject())
+        if (!mv.contains(id) || std::abs(v["value"].asDouble()-mv.at(id))>1e-9) shared=false;
+    out["shared_terms_match"]=shared;
+    out["independent_votes"]=false;
+    if (shared) {
+        const double slope=cc["coverage"].asDouble()/mc.coverage;
+        out["observed_relation"]=JsonObject{{"slope",slope},{"intercept",mc.score-slope*cc["value"].asDouble()}};
+    }
+    Json questions=Json::array();
+    if (!bar && focus<0 && chartBounds["blocked_if_held_alone"].size()) {
+        const auto id=chartBounds["blocked_if_held_alone"].asObject().begin()->first;
+        questions.push(JsonObject{{"kind","score constraint"},{"metric",id},
+            {"question","Is this fixed measurement intentional? Holding it alone blocks the requested score."},
+            {"counterevidence","An intentional gesture can score poorly. The ceiling depends on fixed coverage."},
+            {"protect","Preserve the pinned lead, weights and known metrics."},
+            {"test","Compare deviations against the same score's median measured bar."},
+            {"stop","Stop score sweeps if this term must stay fixed."},
+            {"chart",local(score,score.tracks.at(pin),true,id)},{"midi",local(imported,*selected,false,id)}});
+    }
+    std::vector<Hit> hits;
+    std::set<std::pair<int,int>> active;
+    std::map<int,std::set<int>> roles;
+    const auto& tm=score.timeMap;
+    check(!score.sections.empty(),"No sections");
+    const auto& last=score.sections.back();
+    check(!bar || bar<=last.startBar+last.bars,"Bar outside chart");
+    Json names=Json::array();
+    for (int i=0;i<static_cast<int>(score.tracks.size());++i) {
+        names.push(score.tracks[i].name);
+        for (const auto& n:score.tracks[i].notes) {
+            const int b=tm.tickToBar(n.start).bar;
+            int s=0;
+            while (s+1<static_cast<int>(score.sections.size()) && score.sections[s+1].startBar<=b) ++s;
+            active.emplace(i,s);
+            roles[b].insert(i);
+            hits.push_back({&n,i,s,b});
+        }
+    }
+    out["ordered_lanes"]=names;
+    std::stable_sort(hits.begin(),hits.end(),[](const Hit& x,const Hit& y){
+        return std::tie(x.n->start,x.lane,x.n->pitch)<std::tie(y.n->start,y.lane,y.n->pitch);
+    });
+    // Use actual note-off ticks across sections. A MIDI gate alone cannot
+    // show the release of a sampler or the effect of a sustain pedal.
+    struct Cue { std::string kind; Pair p; int rank; };
+    std::map<std::tuple<std::string,int,int,int>,Cue> best;
+    std::vector<Hit> live;
+    auto record=[&](const std::string& kind,Hit a,Hit b,Tick overlap,int rank) {
+        const auto key=std::make_tuple(kind,a.lane,b.lane,b.bar);
+        if (!best.contains(key) || best.at(key).rank<rank) best.insert_or_assign(key,Cue{kind,{a,b,overlap},rank});
+    };
+    std::size_t comparisons=0;
+    for (auto b:hits) {
+        if (score.tracks[b.lane].channel==9) continue;
+        std::erase_if(live,[&](const Hit& x){return x.end()+30<b.n->start;});
+        for (auto a:live) {
+            check(++comparisons<=4000000,"Pair scan limit exceeded");
+            if (a.lane==b.lane) continue;
+            const Tick overlap=std::min(a.end(),b.end())-b.n->start;
+            const int interval=std::abs(a.n->pitch-b.n->pitch);
+            if (overlap>0 && (a.lane==pin || b.lane==pin)) {
+                const int diff=(a.lane==pin?1:-1)*(b.n->velocity-a.n->velocity);
+                if (diff>=15) record("foreground",a,b,overlap,diff);
+            }
+            if (overlap>=60 && interval<=2) record("spacing",a,b,overlap,static_cast<int>(overlap));
+            if (overlap<=0 && overlap>=-15 && interval<=5) record("handoff",a,b,overlap,static_cast<int>(overlap));
+        }
+        live.push_back(b);
+    }
+    std::vector<Cue> choices;
+    for (const auto& entry:best) {
+        const auto& p=entry.second.p;
+        if ((!bar || p.b.bar+1==bar) && (focus<0 || p.a.lane==focus || p.b.lane==focus)) choices.push_back(entry.second);
+    }
+    std::stable_sort(choices.begin(),choices.end(),[](const Cue& a,const Cue& b){
+        if (a.kind!=b.kind) return a.kind<b.kind;
+        return a.rank>b.rank;
+    });
+    std::set<std::string> kinds;
+    std::set<StableId> used;
+    for (const auto& cue:choices) {
+        if (questions.size()>=limit) break;
+        const auto& [a,b,overlap]=cue.p;
+        if (kinds.contains(cue.kind) || used.contains(a.n->id) || used.contains(b.n->id)) continue;
+        kinds.insert(cue.kind);
+        used.insert(a.n->id); used.insert(b.n->id);
+        const auto& s=score.sections[b.section];
+        const int offset=b.bar-s.startBar;
+        const auto meter=tm.meterAtBar(b.bar);
+        Json comparator=JsonObject{{"status","unmatched"},{"reason","No other section with this bar offset, meter, active lanes and comparable attacks."}};
+        for (const auto& entry:best) {
+            const auto& other=entry.second;
+            const auto& x=other.p.a;
+            const auto& y=other.p.b;
+            if (other.kind!=cue.kind || x.lane!=a.lane || y.lane!=b.lane || y.section==b.section ||
+                y.bar-score.sections[y.section].startBar!=offset || roles[y.bar]!=roles[b.bar] ||
+                tm.meterAtBar(y.bar).numerator!=meter.numerator || tm.meterAtBar(y.bar).denominator!=meter.denominator ||
+                std::abs(x.n->pitch-a.n->pitch)>12 || std::abs(y.n->pitch-b.n->pitch)>12 ||
+                std::abs((y.n->start-tm.barToTick(y.bar))-(b.n->start-tm.barToTick(b.bar)))>120) continue;
+            comparator=JsonObject{{"status","possible comparison"},{"bar",y.bar+1},{"seconds",tm.tickToSeconds(y.n->start)},
+                {"reason","Matching lane pair, active lanes, meter, section offset, register and near beat. Phrase function unverified."}};
+            break;
+        }
+        Json one=identify(a,score,info,source,dialect,plan),two=identify(b,score,info,source,dialect,plan);
+        const bool fg=cue.kind=="foreground", gap=cue.kind=="handoff";
+        Json q=JsonObject{{"kind",cue.kind},{"events",JsonArray{one,two}},{"bar",b.bar+1},{"section",b.section+1},
+            {"seconds",tm.tickToSeconds(b.n->start)},{"overlap_ticks",std::max<Tick>(0,overlap)},
+            {"gap_ticks",std::max<Tick>(0,-overlap)},{"comparator",comparator},
+            {"question",fg?"Can the lead still be heard during this overlap?":gap?"Is the handoff distinct at this release?":"Is the close spacing intentional?"},
+            {"counterevidence",fg?"Velocity is not patch loudness.":gap?"Sustain and release tails are unmeasured.":"Intentional doubling can be desirable."},
+            {"confidence","Verified note events. Perceptual effect unknown."},{"protect","Keep the original, timing, controls, locks and routing."},
+            {"test","Listen across the indicated onset and release in the existing mix."},
+            {"stop","Keep the original if the relationship is intentional or the evidence is inconclusive."}};
+        if (one["event_id"].isString() && two["event_id"].isString())
+            q["observation_key"]=sha256Hex(Json(JsonArray{cue.kind,one["event_id"],two["event_id"]}).dump());
+        if (fg) q["competing_velocity_minus_lead"]=cue.rank;
+        const auto values=analysis::measureSection(score,s);
+        if (auto it=values.find("texture.sustained_overlap");it!=values.end() && it->second.measured)
+            q["section_sustained_overlap"]=it->second.value;
+        questions.push(q);
+    }
+    out["scope"]=JsonObject{{"attacks",hits.size()},{"active",active.size()},
+        {"silent",score.sections.size()*score.tracks.size()-active.size()},{"sections",score.sections.size()},
+        {"pair_checks",comparisons},{"eligible_groups",choices.size()},{"suppressed",choices.size()-kinds.size()},
+        {"listening_scope","Pitched lanes. Note gates only."}};
+    out["questions"]=questions;
+    out["abstain"]=questions.size()==0;
+    out["elapsed_seconds"]=std::chrono::duration<double>(std::chrono::steady_clock::now()-start).count();
+    return out;
+}
+} // namespace
+
+int runSuggest(const std::string& path,const std::map<std::string,std::string>& opts) {
+    try {
+        const auto report=suggest(path,opts);
+        if (opts.contains("json")) std::cout<<report.dump()<<'\n';
+        else {
+            std::cout<<"Verified "<<report["track"].asString()<<"  CHART "<<report["chart"]["score"].asDouble()
+                     <<"  MIDI "<<report["midi"]["score"].asDouble()<<'\n';
+            if (report["abstain"].asBool()) std::cout<<"No supported next check.\n";
+            for (const auto& q:report["questions"].asArray()) {
+                if (q.contains("bar")) std::cout<<"Bar "<<q["bar"].asInt()<<" ("<<q["seconds"].asDouble()<<" s) ";
+                else std::cout<<q["metric"].asString()<<" ";
+                std::cout<<q["question"].asString()<<' '<<q["counterevidence"].asString()<<'\n';
+            }
+        }
+        return 0;
+    } catch (const std::exception& e) {
+        std::cerr<<"suggest: "<<e.what()<<'\n';
+        return 5;
+    }
+}

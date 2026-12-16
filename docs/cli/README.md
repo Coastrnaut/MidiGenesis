@@ -204,6 +204,42 @@ separately. `seconds` splits analyser calls, verification calls (including
 extraction, writes, checks and export), and other work. The timer is a
 limit, so a completed list returns early.
 
+#### Read-only whole-song questions
+
+```text
+midigenesis suggest song.mgchart --reference-midi song.mid --dialect funk --weights funk --lead LEAD --require-above 0.90 --limit 3 --json
+```
+
+Use --source-sha256 and --midi-sha256 to require known inputs. The command
+reads the conductor credit and checks a byte-exact rebuild, ordered tracks,
+validation, the MIDI hard gate and the named lead. Mismatches stop analysis.
+The JSON includes the actual hashes. No candidate is created. Without --json
+the command prints a short summary.
+
+Use `--bar 54 --lane CLAV` to narrow the listening cues. Bars start at 1.
+Focus leaves both full-song scores and bounds intact. Whole-song mode may
+prioritize a conditional score blocker. The other questions cover overlaps
+with the pinned lead, close pitches and short handoffs across pitched tracks.
+These questions describe note gates, not audio. The top three can omit a
+specific event. A missed match or an empty list is valid. Event IDs use
+the same preserve-mode extraction as morph.opportunities. Section-crossing
+events have no editable index.
+
+--plan accepts a local JSON object with all_lanes and locks as in chart.review.
+Supply optional kit and patches objects keyed by lane, with inline calibration,
+key lists and velocity_bands. Trigger keys are shown only for matching
+identities. Controller state includes all changes at the tick. Attack order
+within a tick and sample tails remain unverified. --prior accepts one local
+chart.review report. Saved interactions, lost metrics, duplicate counts and
+audio flags remain historical, even when the source and profile match.
+Older reports may lack the individual metric IDs.
+
+The review stdio server exposes chart.suggest. Send source, sha256,
+reference_base64, midi_sha256, dialect, weights and lead. Optional limit,
+require_above, bar, lane, plan and prior use inline values only. The server
+does not accept file paths. Run tests/cli/suggest_test.py with the Release
+binary directory as its argument for an isolated fixture check.
+
 #### Review12 registry coverage
 
 There are 115 existing-event profiles. Of the 55 added since Review11,

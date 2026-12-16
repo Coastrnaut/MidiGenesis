@@ -116,6 +116,55 @@ def native(method, **params):
     return reply["result"]
 
 
+SUGGEST_REQUIRED=["source","sha256","reference_base64","midi_sha256","dialect","weights","lead"]
+SUGGEST_FIELDS={k:PARAMS[k] for k in ("source","sha256","dialect","weights","lead","lane")}
+SUGGEST_FIELDS.update(reference_base64={"type":"string","maxLength":44739244},
+    midi_sha256={"type":"string","minLength":64,"maxLength":64},
+    bar={"type":"integer","minimum":1},limit={"type":"integer","minimum":1,"maximum":3},
+    prior={"type":"object"},plan={"type":"object"},require_above={"type":"number","minimum":0,"maximum":1})
+SUGGEST=dict(name="chart.suggest",description="Read-only questions from a verified chart and credited MIDI, with conditional score limits. No writing or adoption.",
+    annotations=dict(readOnlyHint=True,destructiveHint=False,openWorldHint=False),
+    inputSchema=dict(type="object",properties=SUGGEST_FIELDS,required=SUGGEST_REQUIRED,additionalProperties=False))
+
+
+def suggest_inline(values):
+    if not isinstance(values,dict) or set(values)-SUGGEST_FIELDS.keys() or set(SUGGEST_REQUIRED)-values.keys():
+        raise ValueError("Expected inline chart, reference MIDI, both hashes and selectors")
+    for k,v in values.items():
+        field=SUGGEST_FIELDS[k]
+        kind=field["type"]
+        if kind=="string" and (not isinstance(v,str) or not v or len(v)>field.get("maxLength",128)):
+            raise ValueError("Invalid "+k)
+        if kind in ("integer","number") and (type(v) not in (float,int) or
+            (kind=="integer" and type(v)!=int) or not field["minimum"]<=v<=field.get("maximum",100000)):
+            raise ValueError("Invalid "+k)
+        if k=="plan" and not isinstance(v,dict):
+            raise ValueError("Expected inline protections")
+    with tempfile.TemporaryDirectory(prefix="mg-suggest-") as tmp:
+        root=Path(tmp)
+        source=root/"source.mgchart"
+        mid=root/"reference.mid"
+        source.write_bytes(values["source"].encode("utf8"))
+        mid.write_bytes(base64.b64decode(values["reference_base64"],validate=True))
+        cmd=[BIN_DIR/"midigenesis.exe","suggest",source,"--reference-midi",mid,"--json"]
+        for k in ("dialect","lead","weights","sha256","midi_sha256","lane","bar","limit","require_above"):
+            if k not in values:
+                continue
+            s=str(values[k])
+            if s.startswith("-") or "\x00" in s:
+                raise ValueError("Invalid selector")
+            cmd.extend(["--source-sha256" if k=="sha256" else "--"+k.replace("_","-"),s])
+        for field in ("plan","prior"):
+            if field in values:
+                data=root/(field+".json")
+                data.write_text(json.dumps(values[field],allow_nan=False),encoding="utf8")
+                cmd.extend(["--"+field,data])
+        proc=subprocess.run(cmd,stdin=subprocess.DEVNULL,capture_output=True,cwd=root,timeout=60)
+        if proc.returncode:
+            raise ValueError(proc.stderr.decode("utf8","replace")[:400])
+        return json.loads(proc.stdout)
+
+
 @functools.lru_cache(maxsize=1)
 def public_tools():
     native_tools={s["name"]:s for s in native("tools/list")["tools"] if s["name"] in NATIVE}
@@ -124,7 +173,7 @@ def public_tools():
     native_tools["generator.describe"]["inputSchema"]={"type":"object","required":["strategy"],
         "additionalProperties":False,"properties":{"strategy":{"type":"string","maxLength":128}}}
     native_tools["generator.describe"]["description"]="Registry metadata only. No seed or musical probes."
-    tools=[TOOL,CATALOG_TOOL]
+    tools=[TOOL,CATALOG_TOOL,SUGGEST]
     for name in NATIVE:
         item=native_tools[name]
         tools.append({k:item[k] for k in ("name","description","inputSchema")})
@@ -217,13 +266,15 @@ def respond(req):
             args=dict(args,metadata_only=True)
         out=native("tools/call",name=name,arguments=args)
         reply["result"]={k:out[k] for k in ("content","structuredContent","isError") if k in out}
-    elif method == "tools/call" and params.get("name") in ("morph","morph.opportunities","chart.review","chart.deliver"):
+    elif method == "tools/call" and params.get("name") in ("morph","morph.opportunities","chart.suggest","chart.review","chart.deliver"):
         try:
             if params["name"]=="morph" and "edits" in params.get("arguments",{}):
                 values=params["arguments"]
                 if not isinstance(values["edits"],list) or len(values["edits"])>50:
                     raise ValueError("Use 1..50 supplied Morph alternatives")
                 result=compare_inline(values,False)
+            elif params["name"]=="chart.suggest":
+                result=suggest_inline(params.get("arguments"))
             elif params["name"].startswith("chart."):
                 result=compare_inline(params.get("arguments"),params["name"]=="chart.deliver")
             else:
