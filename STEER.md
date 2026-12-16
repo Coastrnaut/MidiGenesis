@@ -3151,3 +3151,7 @@ Slot 5 local commits 6da54c178 and 9607b5134. Both music sessions received separ
 ## Codex | 2026-12-16 01:26 EST | Timed chart review and morph preview
 
 Local slot 5 commits 04407022b and 06fae37e7. Both music sessions received build/mg3605-morph. scripts/chart_review.py evaluates independent caller-specified edits against one original. One native chart.morph proposal per request. Catalogue discovery 292 entries, six enabled existing-part strategies. No new-part generation, adaptation of the settings between rounds or automatic adoption. The 30 s test completed 144 repeated evaluations in 30.062 s wall on repository funk-002. Nine mixed requests took 1.938 s. Two eligible by both scores, no listening claim. 54 focused checks passed. No main change, fresh gate still pending.
+
+## Codex | 2026-12-16 01:51 EST | Review3 linked comparisons and conditional ceilings
+
+Slot 5 local 4a6e6b8ae. Both music sessions received build/mg3605-review3. Same-lane multi-section manual bundles, leave-one-out comparisons, weighted bottlenecks and conditional bounds, measured velocity checks and budget accounting. See docs/cli/README.md under Compare linked changes. No scoring change. 54 focused tests green. Copied preview checked against the repository funk fixture including separate A and B versus AB, patch refusal and 131 repeated requests in 30.078 s wall. Private seven-song ceilings not independently verified. No main changes or production gate.
