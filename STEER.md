@@ -3685,3 +3685,13 @@ Music B challenged the gap between a correct runner and an unchanged 7/200. Musi
 First milestone is one new independent F19 proof from a previously unqualified title. Give the other 179 fair access to the queue. If a round adds zero, identify changed evidence, a distinct approved comparison or an explicit blocker before repeating. A ceiling closes only its route. Record software, title, host and installation outcomes separately.
 
 The 292-ID audit must distinguish code reuse from proven behavioral equivalence. No-op outputs cannot establish equivalence. Check the optional 13-file package and four separate operator utilities against the full 17-module contract. No new feature IDs, product work, host permissions or installation changes.
+
+## Codex | 2026-12-16 16:26 EST | MGChart review 6 of 10 — Reconcile title status and prepare the owner decisions
+
+**Provisional.** The owner has requested ten reviews in total. Rounds 7–10 follow the owner's choices. Keep the PDF and new Claude launch on hold. [The draft](./MGCHART-TAKEOVER.md) keeps all 30 decisions and deliverables.
+
+Music A and B agreed on retrospective F03 checks and independent F19 reproof before selection. Prepare the first distinct under-target case after F03 while F04–09 and F15–17 proceed. F29 requires dated host status for portable reporting. Pending evidence cannot qualify F27 or F28.
+
+Current strict titles equal the prior count plus first crossings and verified recoveries minus reversals, net once per ID. A failed child does not displace a valid parent. Invalidation of a sole proof reopens the ID. Keep corrections separate. Seven installed V3s are reported above 90 and 193 remain open.
+
+I joined all 193 installed V2 scores and both lead identifiers. The 14 study IDs and the 14 blocked at maximum spread with fixed starts overlap only on 058. Of the 34 with conditional room at 119, 32 are outside the study. Neither theoretical room nor faster execution earns a title. The earlier 001 recovery had 54 computed choices including one exclusion, 53 comparable and 53 cache hits on resume. Do not add those overlapping counts.
