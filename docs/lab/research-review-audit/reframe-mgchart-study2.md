@@ -452,3 +452,12 @@ rewrite is needed; 13 are run folders, model ids, the branch name, bare file nam
 none is a holdout path. While the paper lives on research/paper its 20 branch-only citations resolve; the table gives
 the `path @ commit` form for each, to apply when the paper moves to main. The private PDF citation
 (assertionoutline.md:133) should cite its DOI or URL instead.
+
+**Hook guard adopted by Music (2026-12-16 evening):** the guard now runs on every step before registration, with
+the verdict in the step note. On the current bests and their chains it failed the root steps of 005, 063 and 195
+(unisons turned into octaves; 2 of 6 and 18 of 90 lead doublings lost) and sent 116 to review, all four previously
+passed by Music; Music revoked 24 steps on its own hook ruling (ledger/revoked.tsv). The hook was not located in
+068-s003 and 150-s006, which fall back to Music's lock lists. Research asked that failed candidates be logged with
+Music's independent ruling rather than dropped, so false alarms can be counted out of sample, and that each
+revocation name the musical break, not only the guard verdict. The bass changes under decision 111 that the riff
+measure shows (004, 005, 027, 093, 120, 129, 186, 193) wait for the pre-registered riff guard.
