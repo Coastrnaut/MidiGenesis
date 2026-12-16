@@ -543,3 +543,12 @@ section 11 and 16 counts were made on the stale copy and are superseded by these
 line (before: more than 4). Backups are kept as judge.2026-12-16-before-strict.py. The 400 delivered songs are not
 redelivered; the 16 affected are recorded as "would be held under the strict judge". R2 counts must name which judge
 applied: songs written before 20:05 used the lenient judge and the old prompt sheet.
+
+**Owner decision 126 (relayed by the PM): the eight format-version questions, all as recommended.** Controls name
+their place; `@` lasts until the next `@`; `'` is honoured on G and S lines; ramps are cut at the pattern end; CLEAR
+keeps "to bar end" with a warning; one grammar accepted everywhere; a leading `+` accepted everywhere; warnings never
+hold delivery and go back to the writer. The ten diagnostics are the design of MG-3620 step 1. For the research this
+makes the format change a dated event: charts before the new format version and charts after it are written in two
+different languages, so R1-R4 comparisons pin the format version as well as the prompt sheet and the judge.
+MG-3636 carries the syncopation target band as an open choice; MG-3626 carries no riff guard until the owner writes a
+riff rule.
