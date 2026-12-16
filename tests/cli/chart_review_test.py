@@ -19,6 +19,12 @@ def check(value, message):
 
 def diagnostic_checks():
     import review_summary as summary
+    lead=summary.lead_line([(0,8,48),(0,2,52),(10,2,52),(20,2,54),(30,2,61),(40,2,60),(50,2,59)])
+    counts=summary.lead_counts(lead,dict(onsets=6,moves=4,stepwise_share=.75),{})
+    check(counts["steps"]==3 and counts["matches_chart_observation"],"top line and repeat denominator")
+    change=summary.lead_diff(lead,lead[:2]+[(20,52)]+lead[3:],[], "TEST")
+    check(change["affected"]==3 and change["affected_figures"]==2,"adjacent motion and overlapping figures")
+    check(summary.lead_counts(lead[:2],dict(onsets=2,moves=0,stepwise_share="unknown"),{})["share"] is None,"flat lead")
     fault=summary.conflict("CLAV pitch 66 at absolute tick 83764 precedes its previous release at 83815 by 51 ticks")
     check(fault["key"]==66 and fault["tick"]==83764 and fault["previous_release"]==83815
           and fault["overlap_ticks"]==51,"overlap location")

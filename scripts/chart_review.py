@@ -16,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import review_evidence as ev
 import review_audio
 import review_summary as summary
+from review_summary import lead_counts, lead_line
 
 
 def digest(data):
@@ -133,6 +134,8 @@ class Review:
                        warnings=check["counts"]["warning"], hard_gate=midi["hardGatePassed"],
                        midi_tracks=tracks, midi_sha256=digest(raw),
                        gate_reasons=midi.get("hardGateReasons", []))
+        self.top_line=lead_line(self.tracks[track]["notes"])
+        summary["stepwise"]=lead_counts(self.top_line,chart["leads"][0],metrics)
         summary["velocity"] = ev.velocity_snapshot(self.tracks)
         summary["bounds"] = bounds(summary, metrics, midi["weightDetails"])
         return summary, metrics
@@ -383,6 +386,8 @@ def evaluate(runner, base, part, edit, lead, track, baseline, reference, profile
     require(scores["midi_tracks"] == baseline["midi_tracks"], "exported track count changed")
     ev.protected(runner.original_tracks, runner.tracks, changes)
     row = compare(baseline, reference, scores, metrics)
+    if any(change["lane"]==lead for change in changes):
+        row["lead_diff"]=summary.lead_diff(runner.original_line,runner.top_line,changes,lead)
     row["known_metrics"]={side:sorted(metrics[side]) for side in ("chart","midi")}
     row["dual_gain"]=all(row["delta"][side]>1e-9 for side in ("chart","midi"))
     row["motion"]=ev.motion_check(changes,runner.original_tracks,runner.plan.get("motion",{}))
@@ -807,6 +812,7 @@ def review(args):
                 require(baseline["midi_sha256"]==args.midi_sha256.lower(),"original export mismatch")
             report["baseline"] = baseline
             runner.original_tracks = runner.tracks
+            runner.original_line = runner.top_line
             report["range_policy"] = ev.lane_remarks(plan.get("lane_ranges"), runner.tracks,runner.tracks)
             report["windows"] = ev.contexts(plan, runner.scopes, runner.tracks)
             report["velocity_ceiling"] = ev.velocity_bounds(runner.tracks, part,

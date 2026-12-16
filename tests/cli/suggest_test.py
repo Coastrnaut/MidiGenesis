@@ -49,6 +49,19 @@ with tempfile.TemporaryDirectory() as tmp:
     for x in (response, result):
         x.pop("elapsed_seconds")
     assert result == response
+    trace=result["stepwise"]
+    assert trace["moves"]>0 and abs(trace["steps"]/trace["moves"]-trace["chart"]["melody.stepwise_ratio"])<1e-8
+    assert trace["in_focus"]==trace["moves"]-trace["steps"]
+    assert trace["moves_over_two"]
+    for move in trace["moves_over_two"]:
+        assert abs(move["incoming"])>2 and move["pitch"]-move["previous"]["pitch"]==move["incoming"]
+        if move["next"]:
+            assert move["next"]["pitch"]-move["pitch"]==move["outgoing"]
+    target=next(x for x in trace["moves_over_two"] if x["event_id"])
+    protected=dict(lane="CLAV",section=target["section"],id=target["event_id"],fields=["pitch"])
+    focused=mcp("chart.suggest",dict(values,bar=target["bar"],plan={"locks":[protected]}))["structuredContent"]["stepwise"]
+    assert focused["moves"]==trace["moves"] and any(m["event_id"]==target["event_id"] and m["locked"]
+                                                   for m in focused["moves_over_two"])
     assert mcp("chart.suggest", dict(values, path="no"))["isError"]
     assert mcp("chart.suggest", dict(values, sha256="0"*64))["isError"]
     assert len(read("--limit", "1")["questions"]) == 1

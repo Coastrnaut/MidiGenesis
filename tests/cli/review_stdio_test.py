@@ -106,6 +106,9 @@ def fixture(d):
     blocked=dict(bundle=changes[:-1]+[dict(last,velocity=1 if changes[-1]["velocity"]!=1 else 2)])
     single=call("chart.review",**dict(args,seconds=9,edits=[dict(bundle=changes),blocked],plan={"locks":[last]}))["comparison"]
     ok,refused=single["results"]
+    assert single["lead_before"]["matches_chart_observation"]
+    assert ok["lead_after"]==single["lead_before"] and ok["lead_diff"]["affected"]==0
+    assert not ok["lead_diff"]["affected_figures"] and "lead_after" not in refused
     assert single["primary_complete"] and len(ok["evidence"])==14 and ok["scores"]["midi_sha256"]==args["midi_sha256"]
     assert refused["status"]=="refused" and "protected fields changed" in refused["reason"].lower(),refused.get("reason")
     print("14 scopes together and across alternatives, final scope lock and exact credit OK",flush=True)

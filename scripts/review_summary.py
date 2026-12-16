@@ -123,8 +123,51 @@ def inspect_row(row,lane,section):
     return report
 
 
+def lead_line(notes):
+    top={}
+    for at,_,key,*_ in notes:
+        top[at]=max(key,top.get(at,-1))
+    return sorted(top.items())
+
+
+def lead_counts(line,observed,metrics):
+    movements=[abs(b[1]-a[1]) for a,b in zip(line,line[1:]) if a[1]!=b[1]]
+    moves=len(movements)
+    steps=sum(m<=2 for m in movements)
+    share=steps/moves if moves else None
+    agrees=(len(line)==observed["onsets"] and moves==observed["moves"] and
+            (abs(share-observed["stepwise_share"])<1e-8 if moves else observed["stepwise_share"]=="unknown"))
+    terms=("melody.stepwise_ratio","melody.leap_recovery","melody.motif_recurrence")
+    return dict(steps=steps,moves=moves,share=share,matches_chart_observation=agrees,
+                **{side:{term:values.get(term) for term in terms} for side,values in metrics.items()})
+
+
+def lead_diff(original,edited,changes,lead):
+    def neighbors(line):
+        return {t:dict(tick=t,pitch=p,incoming=p-line[i-1][1] if i else None,
+                       outgoing=line[i+1][1]-p if i+1<len(line) else None)
+                for i,(t,p) in enumerate(line)}
+    before,after=neighbors(original),neighbors(edited)
+    rows=[]
+    for tick in sorted(before.keys()|after.keys()):
+        if before.get(tick)!=after.get(tick):
+            rows.append(dict(tick=tick,before=before.get(tick),after=after.get(tick)))
+    scopes=[dict(section=c["section"],lane=lead) for c in changes if c["lane"]==lead]
+    def figures(line):
+        intervals=[b[1]-a[1] for a,b in zip(line,line[1:])]
+        windows={line[i][0]:tuple(intervals[i:i+4]) for i in range(len(intervals)-3)}
+        counts=Counter(windows.values())
+        return {at:dict(intervals=w,occurrences=counts[w]) for at,w in windows.items()}
+    left,right=figures(original),figures(edited)
+    affected=[t for t in sorted(left.keys()|right.keys()) if left.get(t)!=right.get(t)]
+    return dict(scopes=scopes,affected=len(rows),examples=rows[:16],omitted=max(0,len(rows)-16),
+                affected_figures=len(affected),figures=[dict(tick=t,before=left.get(t),after=right.get(t))
+                                                       for t in affected[:16]])
+
+
 def finish(report,goal):
     plan=report.get("plan",{})
+    report["lead_before"]=report.get("baseline",{}).get("stepwise")
     report["protected_scopes"]=sorted({(item["lane"],item["section"]) for field in ("locks","stops")
                                        for item in plan.get(field,[])})
     report["global_locks"]=plan.get("all_lanes",[])
@@ -134,6 +177,7 @@ def finish(report,goal):
         if "scores" not in row:
             continue
         scores=row["scores"]
+        row["lead_after"]=scores.get("stepwise")
         row["threshold"]=dict(lead=report["lead"],track=report["lead_track"],chart=scores["chart"],
                               midi=scores["midi"],goal=goal,above=scores["chart"]>goal,
                               chart_margin_points=100*(scores["chart"]-goal))
@@ -147,11 +191,11 @@ def finish(report,goal):
         for rows in pairs.values() if len({r["scores"]["midi_sha256"] for r in rows})>1]
 
 def compact(report):
-    result={k:report[k] for k in ("progress","requested_work_complete","lead","lead_track","ranking","decision","protected_scopes",
+    result={k:report[k] for k in ("progress","lead_before","requested_work_complete","lead","lead_track","ranking","decision","protected_scopes",
               "global_locks","identical_exports","different_midi_same_scores","history_record","worker_seconds",
               "primary_complete","attribution_complete","timed_out","checkpoint","seconds") if k in report}
     result["rows"]=[{k:r[k] for k in ("index","outcome","status","reason","inspection","threshold",
-                    "known_metrics","coverage_changes","clears_required_threshold") if k in r}
+                    "lead_after","lead_diff","known_metrics","coverage_changes","clears_required_threshold") if k in r}
                     for r in report["results"]]
     return result
 

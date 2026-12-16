@@ -471,6 +471,52 @@ Json suggest(const std::string& path, const Options& o) {
             hits.push_back({&n,i,s,b});
         }
     }
+    // Use the entire pinned lane before filtering by bar. A held note is
+    // not another attack, and the loudest note need not be the highest.
+    std::map<Tick,const Hit*> highest;
+    for (const auto& h:hits) if (h.lane==pin) {
+        auto& current=highest[h.n->start];
+        if (!current || h.n->pitch>current->n->pitch) current=&h;
+    }
+    std::vector<const Hit*> lineHits;
+    for (const auto& entry:highest) lineHits.push_back(entry.second);
+    auto neighbor=[](const Hit& h) {
+        return Json(JsonObject{{"section",h.section+1},{"tick",h.n->start},{"pitch",h.n->pitch}});
+    };
+    int moves=0,steps=0,inFocus=0;
+    Json gaps=Json::array();
+    for (std::size_t i=1;i<lineHits.size();++i) {
+        const auto& h=*lineHits[i];
+        const auto& prev=*lineHits[i-1];
+        const int interval=h.n->pitch-prev.n->pitch;
+        if (!interval) continue;
+        ++moves;
+        if (std::abs(interval)<=2) { ++steps; continue; }
+        if (bar && h.bar+1!=bar) continue;
+        ++inFocus;
+        if (gaps.size()>=8) continue;
+        const auto current=identify(h,score,info,source,dialect,plan);
+        Json item=JsonObject{{"previous",neighbor(prev)},{"incoming",interval},{"next",Json()},{"outgoing",Json()}};
+        for (const auto* field:{"lane","section","bar","tick","pitch","index","event_id","locked","locked_fields","reason"})
+            if (current.contains(field)) item[field]=current[field];
+        if (i+1<lineHits.size()) {
+            const auto& next=*lineHits[i+1];
+            item["next"]=neighbor(next);
+            item["outgoing"]=next.n->pitch-h.n->pitch;
+        }
+        gaps.push(std::move(item));
+    }
+    const auto& counts=chartReport.value()["leads"].asArray().front();
+    check(counts["moves"].asInt()==moves && counts["onsets"].asInt()==static_cast<std::int64_t>(lineHits.size()) &&
+          (!moves || std::abs(counts["stepwise_share"].asDouble()-double(steps)/moves)<1e-9),
+          "Pinned lead trace differs from chart observation");
+    Json trace=JsonObject{{"chart",Json::object()},{"midi",Json::object()},{"lane",lead},{"steps",steps},{"moves",moves},{"share",counts["stepwise_share"]},
+        {"in_focus",inFocus},{"omitted",inFocus-static_cast<int>(gaps.size())},{"moves_over_two",gaps}};
+    for (const auto* term:{"melody.stepwise_ratio","melody.leap_recovery","melody.motif_recurrence"}) {
+        trace["chart"][term]=cv.contains(term)?Json(cv.at(term)):Json();
+        trace["midi"][term]=mv.contains(term)?Json(mv.at(term)):Json();
+    }
+    out["stepwise"]=std::move(trace);
     out["ordered_lanes"]=names;
     std::stable_sort(hits.begin(),hits.end(),[](const Hit& x,const Hit& y){
         return std::tie(x.n->start,x.lane,x.n->pitch)<std::tie(y.n->start,y.lane,y.n->pitch);

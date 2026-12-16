@@ -240,6 +240,35 @@ require_above, bar, lane, plan and prior use inline values only. The server
 does not accept file paths. Run tests/cli/suggest_test.py with the Release
 binary directory as its argument for an isolated fixture check.
 
+#### Review28 fixed-lead step diagnostics
+
+`suggest` and `chart.suggest` include a read-only `stepwise` trace.
+Count only the highest attack at each exact tick on the pinned lane.
+A held note adds no new attack. Equal consecutive keys stay in the
+line but contribute neither a step nor a move. Steps are moves of one
+or two semitones. No moves means an unknown share. A bar filter narrows
+examples only. The whole-song denominator and neighbors stay intact.
+
+`moves_over_two` shows up to eight landing events in time order. Check
+`omitted` and use a bar filter for more detail. Incoming and outgoing
+intervals are signed semitones. Use the original section and editable
+index only with the verified source. A locked crossing can have no index.
+Inspect field locks before supplying a manual change. The trace itself
+never chooses or applies an edit.
+
+In linked Review, compare `lead_before` and each scored row's
+`lead_after`. Counts come from actual exported attacks. Check
+`matches_chart_observation` before attributing a score change. Each side
+reports the chart and MIDI values for stepwise share, leap recovery and
+motif recurrence separately. Missing terms are null. Check coverage and
+the existing guards as usual.
+
+When the pinned lane is edited, `lead_diff` reports the affected count,
+up to 16 changed onset neighborhoods and up to 16 affected four-interval
+windows, including unchanged windows whose recurrence counts changed.
+Use the original tick and full row evidence for event identities. A
+higher step share alone does not imply a better overall score.
+
 #### Review26 staged verification of supplied choices
 
 All three modes verify every primary comparison within the budget.
