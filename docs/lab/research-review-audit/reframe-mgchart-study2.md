@@ -265,3 +265,20 @@ about 40 new REAPER renders under one frozen setup for about 20 usable blind pai
 C:/GIT/MidiGenesis-tmp/research-r/r6/r6-protocol.md): one REAPER project template, a fixed mix with no per-song
 overrides, the same render settings, setup_match checked on every pair, and 36-40 renders for 20 pairs including 6
 controls. The renders stay local (no audio in git, no API spend), and the pairs validate the metric only.
+
+## 13. R5 first findings (agent report, outside the repo at C:/GIT/MidiGenesis-tmp/research-r/r5/r5-terms.md)
+
+From Music's step ledger (71 steps, steps.tsv sha256 0e41a733..., values present for 50):
+- **The MIDI score is not an independent check here.** In 71 of 71 steps, midi = (13 x chart + 100) / 15 (rechecked
+  by the research lead to 1e-6). The two scores share 13 known weight units, and the MIDI side adds two units fixed
+  at a neutral section-energy value. So "CHART delta > 1e-9 and MIDI delta > 1e-9" is one condition, not two
+  proofs. The dual-gain rule adds no independent evidence on these songs.
+- The term decomposition is exact: weighted term deltas reproduce the recorded chart delta in 50 of 50 steps. One
+  velocity-percentile unit is worth 0.0605694 chart points.
+- Velocity-only gains: 10 confirmed of 49 valued gains, with 4 more names-only steps consistent with it. Velocity is
+  about 21% of valid gain and appears in 12 of 12 songs. The other valid gain comes from motif recurrence (about 49%)
+  and role separation (about 24%, moving whole parts by octaves).
+- Gaming routes: microtiming and chromaticism sit at their maximum in 50 of 50 steps, so they cannot move. In the
+  three exported MIDI files read, 92-98% of onsets are off the grid, so the syncopation terms track humanized timing
+  rather than written syncopation; a one-tick (under 2 ms) nudge raised the chart by about 0.25 points. In 6 of 9
+  lead edits, raising motif recurrence lowered the lead's pitch variety.
