@@ -410,3 +410,10 @@ card.
 gain counts when it carries an MG-3608 audibility receipt; a timing-only gain never counts on its own. MG-3626 enforces
 it. This replaces section 21's rule for velocity and keeps it for timing. Research reports velocity-only gains
 separately in every analysis, so the share of a song's gain that rests on velocity stays visible.
+
+**Engineering checked the four open cases from section 20 (r4-confirm/report.md items 6-9):** `CLEAR 1:7` acts only
+in its own pattern, from step 7 to the bar end; a SWELL value carries over until reset; `'` on S lines does nothing;
+a ramp longer than its pattern restarts on every repeat and overlaps itself, because only the control's start is
+checked. The FORMAT.md files that matter are the two MidiGenesis-tmp copies that make_prompts.py pastes into every
+prompt; Music owns that pipeline and has the section 2 rewording to apply. The ramp overlap is a fourth silent
+behaviour a writer cannot see.
