@@ -1,113 +1,11 @@
-# Implementation Plan: [FEATURE]
+# MG-3618 plan
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+Technical context: C++20 Qt-free core, CMake, Python only under scripts/experiments (CLAUDE.md, decision 109). The 17 modules sit in scripts/ today and the optional `mg_offline_experiment` target (src/CMakeLists.txt) copies 13 of them into the package; Python tests sit in tests/cli.
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
+Order of work. First capture: run the F03 fault pack and the 17-module inventory on the old layout and keep the outputs as the reference. Then extract in small steps, one commit each: (1) source digest and scope checks, (2) event and readback checks, (3) receipt and manifest checks. Each step adds or extends a `midigenesis` command in the core and replaces the matching Python code with a call to it; after each step the fault pack and the module run are compared with the reference. Last, move the modules and their Python tests under scripts/experiments/mgchart/ with `git mv`, update the copy list of `mg_offline_experiment` so the packaged names stay the same, and update docs/cli/README.md.
 
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+Rollback: each step is one commit; reverting it restores the Python path it replaced, and the comparison stays green.
 
-## Summary
+Constitution check: Principle I (native tooling, C++ and CMake first), II (offline core) and the CLAUDE.md Python rule. The no-Python-tooling allow-list is not changed. Pass.
 
-[Extract from feature spec: primary requirement + technical approach from research]
-
-## Technical Context
-
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
-
-## Constitution Check
-
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
-
-## Project Structure
-
-### Documentation (this feature)
-
-```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
-```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+Tests: `core.chart_validation` (the moved checks), `cli.mgchart_modules_parity` (17 modules against the F03 reference), `governance.r6_no_python_tooling` unchanged, plus the existing `core.experiment_contract`, `cli.chart_write` and `cli.chart_midi_analysis`.
