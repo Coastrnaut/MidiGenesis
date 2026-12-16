@@ -397,3 +397,11 @@ Velocity-only and timing-only gains are labelled from the edited fields, not fro
 read): the hidden guards are written into all 31 card texts, so the editor can see them; five steps name a velocity or
 timing term as the target, which the adopted card reports but does not reward; three steps missed their stated minimum
 and are still marked valid. Whether per-term deltas reach today's result files is unchecked.
+
+**Music's fixes (2026-12-16 evening):** stepreg now stores hidden guards in a separate field, outside the editor's
+card text. The same agent still plans and edits, so the guards are hidden in storage only, not in fact, until a
+separate runner applies them; research treats them as not hidden. Velocity and timing terms can no longer be named as
+targets; such steps are registered as score-only kinds (velocity-raise, timing-nudge). Named terms are structured,
+and stepreg records card_met or card_missed against the parent. The three steps found (068-s002, 193-s002, 063-s005)
+are recorded as card_missed in ledger/card-annotations.tsv; they stay valid private parents but do not answer their
+card.
