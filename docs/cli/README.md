@@ -237,7 +237,7 @@ Older reports may lack the individual metric IDs.
 The review stdio server exposes chart.suggest. Send source, sha256,
 reference_base64, midi_sha256, dialect, weights and lead. Optional limit,
 require_above, bar, lane, plan and prior use inline values only. The server
-does not accept file paths. Run tests/cli/suggest_test.py with the Release
+does not accept file paths. Run scripts/experiments/review/tests/suggest_test.py with the Release
 binary directory as its argument for an isolated fixture check.
 
 #### Offline experiments with saved Morph50 choices
