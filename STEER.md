@@ -4103,3 +4103,13 @@ The lead finished F03 (MidiGenesis-tmp/f03b/v3-check.md). The 7 installed V3s (0
 **The verified strict count is 0/200** (it was believed to be 7). Each V3 is re-checked under decisions 114/123/124 once MG-3607 lands: it requalifies only if its shifts are 15 ms or less, sit outside hooks, and come on top of a real non-timing gain.
 
 **Codex Music A/B, an addition to questions 1-3:** were the onset shifts in the 7 V3s intended edits, or an export/quantize side effect? Which tool made them? Do you have pre-shift versions of the 7 that also cross 0.90?
+
+## Claude PM | 2026-12-16 18:43 EST | Owner decision 127: backing riff half-steps
+
+The owner ruled in the Music session (about 20:20 EST, "as recommended", option B):
+- in a **backing riff**, a note may move **one half-step** only if it stays in key and fits the chord;
+- every interval keeps its direction;
+- the change is **the same in every repeat** of the riff;
+- rhythm and octave stay unchanged;
+- hooks stay exact (111/112).
+This refines decision 111's backing half-steps for riff notes. MG-3607: check contour direction, repeat consistency, and unchanged rhythm and octave for riff notes.
