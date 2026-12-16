@@ -33,7 +33,7 @@
 #include "midigenesis/mcp/protocol.h"
 #include "midigenesis/mcp/server.h"
 #include "midigenesis/mcp/tool_registry.h"
-#include "midigenesis/workspace/title_memory.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/mcp/workspace.h"
 
 namespace {
@@ -206,7 +206,11 @@ int main(int argc, char** argv) {
     auto say = [&](mcp::LogLevel level, const std::string& text) {
         if (static_cast<int>(level) <= static_cast<int>(options.logLevel)) logLine(level, text);
     };
-    if (auto root = mg::memory::resolveRoot(memoryRoot); root.ok()) options.memoryRoot = root.value();
+    // MG-3609: memory.check reads the server's own title-memory root from MG_ROOT; --memory-root sets it for this process.
+    if (!memoryRoot.empty() && !mg::platform::setEnv("MG_ROOT", memoryRoot)) {
+        std::fprintf(stderr, "midigenesis_mcp: cannot set the memory root\n");
+        return 2;
+    }
     mcp::McpServer server(mcp::builtinRegistry(), options);
     say(mcp::LogLevel::Info, "ready (stdio; " + std::to_string(server.registry().size()) + " tools, " + std::to_string(sessions->roots().size()) + " workspace roots)");
     std::string granted;

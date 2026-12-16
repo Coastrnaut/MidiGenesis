@@ -4,7 +4,6 @@
 // response line out (never a request). Dual-era: per-request `_meta` 2026-07-28 (stateless) and legacy 2025-11-25 after
 // `initialize`. Diagnostics go to a log sink (stderr in the executable), never to the protocol stream.
 // Toolservice layer: no Qt, no sockets, no process launches, no file access.
-#include <filesystem>
 #include <chrono>
 #include <cstddef>
 #include <functional>
@@ -45,8 +44,6 @@ struct ServerOptions {
     // they use (null = std::chrono::steady_clock::now; tests inject a controllable clock).
     QuotaPolicy quotas;
     std::function<std::chrono::steady_clock::time_point()> clock;
-    // MG-3609: the title-memory root memory.check reads (midigenesis_mcp --memory-root DIR, else MG_ROOT); null = none.
-    std::optional<std::filesystem::path> memoryRoot;
 };
 
 class McpServer {

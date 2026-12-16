@@ -10,6 +10,7 @@
 #include <string>
 
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/workspace/title_memory.h"
@@ -227,7 +228,8 @@ MG_TEST_MAIN_ARGS(title_memory_check, int argc, char** argv) {
         expect(c2.ok() && c2.value().stepsAdded == 0 && c2.value().originals == 0 && c2.value().alreadyPresent == 3 &&
                c2.value().revokedAlready == 1, "(f) re-import adds nothing");
         expect(slurp(reg / "steps.tsv") == before, "(f) the step ledger is not written");
-        const auto& t = im.load().value().titles.at("010");
+        const memory::State loaded = im.load().value();
+        const auto& t = loaded.titles.at("010");
         expect(t.steps.size() == 3 && t.steps[0].note == "\"quoted\" note" && t.steps[1].revoked, "(f) note unquoted, revocation kept");
         auto d = memory::check(im.load().value(), ask("", "Is the backing too long?", memory::Pair{b.first, b.second}));
         expect(d.title == "010" && d.decision == "allowed", "(f) imported steps resolve their title");
@@ -237,13 +239,14 @@ MG_TEST_MAIN_ARGS(title_memory_check, int argc, char** argv) {
     {
         const auto reg = mcp::builtinRegistry();
         mcp::ToolContext ctx;
+        platform::unsetEnv("MG_ROOT");
         Json args = Json::object();
         args["question"] = "Is the backing too long?";
         args["parent_source_sha256"] = S2.source;
         args["parent_midi_sha256"] = S2.midi;
         auto none = reg.call("memory.check", args, ctx);
         expect(none && none->isError, "MCP: no root is an error");
-        ctx.memoryRoot = work / "main";
+        platform::setEnv("MG_ROOT", pathToUtf8(work / "main"));
         auto out = reg.call("memory.check", args, ctx);
         const auto cli = memory::decisionJson(memory::check(state(), ask("", "Is the backing too long?", S2)));
         expect(out && !out->isError && out->structured == cli, "MCP: the same decision as the CLI core");

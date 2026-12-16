@@ -1,6 +1,6 @@
 // MG-3609: the read-only MCP tool memory.check (clients show it as memory_check): may this question run on this title
 // under the 9A rotation rule? The same decision as `midigenesis memory check`. The memory root is fixed by the server
-// (midigenesis_mcp --memory-root DIR, else MG_ROOT), never by the client; the tool replays the journal and writes
+// (midigenesis_mcp --memory-root DIR, which sets MG_ROOT in the server process, else MG_ROOT), never by the client; the tool replays the journal and writes
 // nothing. Qt-free, offline. Spec: specs/3609-mg-3609-title-memory/spec.md.
 #include <string>
 
@@ -15,8 +15,10 @@ namespace {
 
 using namespace support;
 
-ToolOutcome memoryCheck(const Json& a, ToolContext& ctx) {
-    if (!ctx.memoryRoot) return fail("mcp.memory.unavailable", "this server has no memory root (start it with --memory-root DIR or MG_ROOT)", "");
+ToolOutcome memoryCheck(const Json& a, ToolContext&) {
+    // The server's own root: midigenesis_mcp --memory-root DIR sets MG_ROOT in the server process at start.
+    auto root = memory::resolveRoot("");
+    if (!root.ok()) return fail("mcp.memory.unavailable", "this server has no memory root (start it with --memory-root DIR or MG_ROOT)", "");
     memory::CheckRequest r;
     r.title = a["title"].asString();
     r.question = a["question"].asString();
@@ -25,7 +27,7 @@ ToolOutcome memoryCheck(const Json& a, ToolContext& ctx) {
     r.followUp = a["follow_up"].asBool();
     r.observation = a["observation"].asString();
     r.attempt = a["attempt"].asString();
-    auto s = memory::Store(*ctx.memoryRoot).load();
+    auto s = memory::Store(root.value()).load();
     if (!s.ok()) return fail("mcp.memory.read", "the memory journal cannot be read: " + s.error().code, "");
     return ok(memory::decisionJson(memory::check(s.value(), r)));
 }

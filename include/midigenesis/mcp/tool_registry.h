@@ -4,7 +4,6 @@
 // bounded input schema, output schema, capabilities from a closed set and one side-effect class. There are no shell,
 // process, file-system or network capabilities, and names or capabilities that mention them are refused.
 // Toolservice layer: no Qt, no I/O.
-#include <filesystem>
 #include <chrono>
 #include <cstddef>
 #include <functional>
@@ -54,7 +53,6 @@ struct ToolContext {
     std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now();  // MG-199: server clock at admission
     ws::WorkspaceService* songWorkspace = nullptr;  // MG-331: song workspace bound by the host (null = not available)
     std::optional<std::string> songMergeTarget;     // MG-654: branch named by the person's --grant-merge (empty = none)
-    std::optional<std::filesystem::path> memoryRoot;  // MG-3609: the server's title-memory root (null = none)
     bool aiRole = false;  // MG-3579: set for AI callers (role tool loops, stdio MCP); host controls refused unless granted
     bool expired() const { return std::chrono::steady_clock::now() > deadline; }
 };
