@@ -344,3 +344,9 @@ editing with a general LLM; arXiv preprint); ComposerX and CoComposer (multi-age
 already in C04); ChatMusician (GPT-4 near chance on music reasoning; ACL Findings 2024). These go to the source
 register through the normal register process (RP-392) before the paper cites them; nothing is cited from this list
 yet.
+
+**Engineering confirmation (lead, 2026-12-16 evening):** all five R4 findings are confirmed on exported MIDI with
+code locations (C:/GIT/MidiGenesis-tmp/r4-confirm/report.md). On finding 4, the funk and industrial judges tolerate up
+to 4 unreadable lines while the repository's midi-export stops at the first checker error. Next under F13 (MG-3620):
+checker diagnostics and FORMAT.md corrections, with no MIDI change. Changes to what the charts play need an owner
+ruling and a new format version, so existing charts keep their bytes. Findings 1-3 are no longer open.
