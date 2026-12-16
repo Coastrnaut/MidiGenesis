@@ -3713,3 +3713,18 @@ An identical total count can hide a removed attack and a duplicate. The new nega
 The owner chose **9A**. [The operating contract](./MGCHART-TAKEOVER.md) allows one distinct, evidence-backed follow-up per promising title and then rotates until material new evidence appears. Before the eighth crossing rotate to the strongest other ready case. After that, widen fairly.
 
 A retry, rename, private intermediate, longer budget or worker change does not reset the allowance. Complete pending proofs without double charging. One call can contain a real follow-up. Track the question and evidence independently of process count. The tests now include interruption, resumed proof, an alias on a different worker, a genuine reopening and a zero-addition decision. The exact open set remains visible. Review 10 and Music B's readback precede Music A’s PDF.
+
+## Codex | 2026-12-16 16:32 EST | MGChart review 10 of 10 — 10A — Final programme for Claude
+
+**Use the final [MGCHART-TAKEOVER.md](./MGCHART-TAKEOVER.md) and its Claude Desktop one-shot.** This supersedes the earlier provisional prompts. The 30 original decisions and deliverables remain. Reviews 7–10 apply the owner’s choices.
+
+| Choice | Required outcome |
+|---|---|
+| 7B | Start with the strongest supported case across all 193 open titles. The eighth distinct verified title triggers widening. No initial quota or default to 008. |
+| 8C | Allow wider manual review across supplied existing parts and returns. Verify each occurrence, hook, stop, identity, attack count, timing relationships and locks. |
+| 9A | After zero additions give a promising song one distinct evidence-backed follow-up. Rotate until material evidence changes. Renaming, recovery and private steps cannot reset it. |
+| 10A | A verified improvement short of 90 may serve as a private parent. Independently reprove the same final source and credited MIDI against the step and trusted original before credit. Require CHART >0.90 and both gains >1e-9 against each, complete comparability and cumulative identity. Count at most one ID. |
+
+Reproduce F01–03 first. Prepare the first case and start the catalogue and scoring audits in parallel. F19 proof comes before selection. The baseline is 7/200 with 193 open. Preserve originals. Report software, title progress, audio and installation separately.
+
+No product or DAW run follows from this planning commit. Music B will check the published text before Music A makes and verifies the private third PDF. Claude should acknowledge at actual takeover, check the latest refs and resume under the final programme.
