@@ -94,6 +94,22 @@
 - Check the range gate before moving a pad an octave. Raising the pad in *Dusty Ferris Wheel* put the brass outside 34–84 and failed the hard gate.
 - Don't build on an earlier private take until it matches the installed song. None of the 14 earlier study takes started from the installed V2 source. The 86.03 take of *Patient Hallway* kept every attack but re-pitched the hook answers, so it couldn't be a parent.
 
+- Read the hook comments before freeing any lead note. In *Call From the Far Shore*, every trumpet phrase is a call, an inverted call or a reply, so a 12-note lead change worth 1.46 points had to be discarded. In *Lazy Fire Escape*, *Lazy Sidewalk* and *Hollow Teacup*, the hooks and answers cover the whole lead. With every other measure perfect, those titles top out near 83–84.
+- Lock the whole hook, not just its first note. In *Sticky Pinball*, protecting only the hook heads gained 4.00 points from the lead but rewrote the hook. Protecting every call and answer left 11 free notes and 1.57 points.
+- Treat a repeating comp figure as a riff. The electric-piano comp in *Sticky Pinball* plays the same top notes in every groove bar, so re-pitching it in 15 bars was withdrawn. Check any figure that repeats more than four times before freeing it.
+- Count the MIDI measurements after every octave move, not only the gate. Moving the effects lane up two octaves raised role separation in *Call From the Far Shore*, *Rooftop Pinball* and *Lazy Fire Escape*, but dropped 15 MIDI measurements. The same lane moved down kept them all, so try downward moves first.
+- Check the range table before an octave move. Scratch guitar up an octave in *Rooftop Pinball* and the synth pad in *Rooftop Lantern* both crossed the brass or guitar limit and failed the gate. On *Call From the Far Shore* the chord-chop guitar reached F6, one key past the guitar's E6.
+- Recount doublings after an octave move. Two octaves on the electric piano in *Lazy Sidewalk* turned two octave doublings with the lead into unisons. One octave kept them, for 0.11 points less.
+- Leave a lane's lowest note alone. A semitone on the bass in *Call From the Far Shore* changed the detected tuning from drop C# to drop D, and the remaining C#1 then failed the range gate.
+- Measure role separation from the exported tracks, not the chart lanes. The trumpet lane in *Lazy Sidewalk* also exports a hidden alto sax layer. Lane medians gave 0.817 against the reader's 0.789.
+- Try both neighbouring notes for a single passing note. Raising the effects pickup a semitone cost role separation in *Lazy Fire Escape* and *Lazy Sidewalk*. Lowering it gained 0.10 and 0.03.
+- Weigh a scale fix against role separation. Moving the effects C2 to C#2 in *Rooftop Pinball* gained 0.09 for scale but lost 0.11 for role.
+- Raising the loudest notes to 127 is the only velocity gain that needs no proof. It added 0.85 on *Call From the Far Shore*, 0.42 on *Silver Mailbox* and 1.09 on *Paper Vending Machine*. The rest of the range needs soft guitar or clavinet notes near velocity 9, and each of those must be proved audible first.
+- Count the 95th percentile over the MIDI reader's pitched notes. In *Lazy Sidewalk*, raising the top 91 chart notes left the percentile at 123, because the export adds a sax layer and two string notes.
+- Extract with `--boundary-policy preserve` when a note straddles a section boundary. In *Call From the Far Shore*, a trumpet note across Full 2 and the coda made the default extract refuse both sections. The lead then counted 61 moves instead of 94.
+- After each chart write, extract the current version again before the next write. A second write that still carried the original's digest failed as stale.
+- List every edit in a cumulative experiment plan, including notes that return to the original. The first plan for *Rooftop Pinball* listed 60 of 64 edits and built a different MIDI file. Compare the experiment's take with the direct build byte for byte.
+
 ## Make the quiet notes count
 
 - Widen the velocity range from both ends. On the 34 titles needing the smallest range, the 95th percentile sat within six units of the required span. Lowering the soft notes alone could never reach it, so the loud end has to rise too.
