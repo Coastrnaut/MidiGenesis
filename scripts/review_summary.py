@@ -25,6 +25,9 @@ class Phases:
 def progress(report, clock, count_trials):
     rows=report["results"]
     groups=events=0
+    mode=report.get("diagnostics","full")
+    selected=report.get("diagnostic_rows")
+    deferred=dict(groups=0,events=0)
     results={"groups":[],"events":[]}
     for row in rows:
         if "scores" not in row:
@@ -32,7 +35,13 @@ def progress(report, clock, count_trials):
         edit=row["edit"] if isinstance(row["edit"],dict) else {}
         items=edit.get("bundle",[])
         events+=len(items)
-        groups+=len(count_trials(items))-len(items)
+        group_count=len(count_trials(items))-len(items)
+        groups+=group_count
+        skip=mode=="primary" or (selected and row["index"] not in selected)
+        if skip:
+            deferred["groups"]+=group_count-len(row.get("remove_group",[]))
+        if skip or mode=="groups":
+            deferred["events"]+=len(items)-len(row.get("remove_one",[]))
         results["groups"].extend(row.get("remove_group",[]))
         results["events"].extend(row.get("remove_one",[]))
 
@@ -42,7 +51,10 @@ def progress(report, clock, count_trials):
                     unavailable=len(checks)-measured,pending=requested-len(checks))
     overall=totals(events+groups,results["groups"]+results["events"])
     primary=totals(report["requested"],rows)
-    return dict(primary=primary,groups=totals(groups,results["groups"]),events=totals(events,results["events"]),
+    remaining=overall["pending"]-sum(deferred.values())
+    return dict(diagnostics=mode,diagnostic_rows=selected,deferred=deferred,
+                requested_work_complete=not primary["pending"] and remaining==0,
+                requested_checks_pending=remaining,primary=primary,groups=totals(groups,results["groups"]),events=totals(events,results["events"]),
                 attribution=overall,primary_complete=not primary["pending"],
                 attribution_complete=not (primary["pending"] or overall["pending"]),
                 checkpoint=report.get("checkpoint"),**clock.snapshot())
@@ -135,7 +147,7 @@ def finish(report,goal):
         for rows in pairs.values() if len({r["scores"]["midi_sha256"] for r in rows})>1]
 
 def compact(report):
-    result={k:report[k] for k in ("progress","lead","lead_track","ranking","decision","protected_scopes",
+    result={k:report[k] for k in ("progress","requested_work_complete","lead","lead_track","ranking","decision","protected_scopes",
               "global_locks","identical_exports","different_midi_same_scores","history_record","worker_seconds",
               "primary_complete","attribution_complete","timed_out","checkpoint","seconds") if k in report}
     result["rows"]=[{k:r[k] for k in ("index","outcome","status","reason","inspection","threshold",

@@ -170,10 +170,22 @@ def fixture(d):
     assert same["summary"]["decisions"][1]["status"]=="refused"
     file=d/"supplied.json"
     file.write_text(json.dumps(relative))
-    cli=json.loads(subprocess.check_output([sys.executable,"-I","-B",script.parent/"morph.py",src,
+    command=[sys.executable,"-I","-B",script.parent/"morph.py",src,
             "--sha256",args["sha256"],"--reference-midi",mid,"--midi-sha256",args["midi_sha256"],
             "--edits",file,"--lane","BASS","--lead","GTL","--lead-section","1","--section","3",
-            "--dialect","funk","--weights","funk","--bin-dir",folder]))
+            "--dialect","funk","--weights","funk","--bin-dir",folder]
+    saved=d/"verified-handoff"
+    command+=["--diagnostics","primary","--deliver",saved]
+    cli=json.loads(subprocess.check_output(command))
+    assert cli["summary"]["primary_complete"] and cli["summary"]["selected"]==1
+    pair=saved/"recommended"/"take.mid"
+    expected=same["comparison"]["results"][0]["scores"]["midi_sha256"]
+    assert hashlib.sha256(pair.read_bytes()).hexdigest()==expected
+    assert subprocess.run(command,capture_output=True).returncode==2
+    assert hashlib.sha256(pair.read_bytes()).hexdigest()==expected
+    limited=json.loads(subprocess.check_output(command[:-1]+[d/"strict","--require-above","1"]))
+    assert not limited["summary"]["selected"] and not limited["summary"]["best_verified_gain"]["deliverable"]
+    assert (d/"strict"/"original"/"original.mid").read_bytes()==mid.read_bytes()
     assert cli["summary"]["decisions"]==same["summary"]["decisions"]
     # Whole-scope rules are resolved once per original, with one omission
     # comparison per rule. A locked removal must reject the entire choice.
@@ -204,7 +216,14 @@ def fixture(d):
     paired=[{"bundle":[dict(section=3,index=1,velocity=110,group="A"),
                        dict(section=2,lane="CLAV",index=2,velocity=74,group="B")]}]
     linked=call("morph",**dict(args,edits=paired))
+    primary=call("morph",**dict(args,edits=paired,diagnostics="primary"))["comparison"]
+    assert primary["requested_work_complete"] and not primary["attribution_complete"]
+    assert primary["progress"]["deferred"]["events"]==2 and primary["ranking"]==linked["comparison"]["ranking"]
+    check_groups=call("chart.review",**dict(args,edits=paired,diagnostics="groups",diagnostic_rows=[1]))["comparison"]
+    assert check_groups["requested_work_complete"] and not check_groups["results"][0].get("remove_one")
+    assert send("tools/call",name="chart.review",arguments=dict(args,edits=paired,diagnostic_rows=[2]))["isError"]
     combined=linked["comparison"]["results"][0]
+    assert primary["results"][0]["scores"]==combined["scores"]==check_groups["results"][0]["scores"]
     assert "interaction" in combined and len(combined["remove_one"])==2
     assert {x["lane"] for x in combined["evidence"]}=={"BASS","CLAV"}
     brief=call("morph.opportunities",**baseline,scopes=scopes,compact=True)

@@ -240,6 +240,44 @@ require_above, bar, lane, plan and prior use inline values only. The server
 does not accept file paths. Run tests/cli/suggest_test.py with the Release
 binary directory as its argument for an isolated fixture check.
 
+#### Review26 staged verification of supplied choices
+
+All three modes verify every primary comparison within the budget.
+Use `--diagnostics primary` to return before omission trials. Choose
+`--diagnostics groups --diagnostic-row 2` for the group omissions on
+the second supplied choice. Repeat the row flag for other choices.
+Rows refer to input order, never ranking. The default `full` checks
+groups first and then individual instructions. A refused row has no
+omission trials. A group is a proper subset of at least two instructions sharing a
+section, group label or lane.
+
+To keep the verified files from the same comparison, add
+`--deliver NEW_PRIVATE_DIR` to `morph.py --edits`. Its parent must exist.
+The summary includes the path. Inspect `manifest.json` there. The
+recommended and alternative pairs use the same credit and verified
+hashes as the comparison. If none qualify, only the original pair and
+reports remain. A verified gain below the strict threshold is informational.
+Existing destinations are refused. Omit the flag for temporary review.
+
+Use the same flags on `chart_review.py`, `morph.py --edits` and
+`deliver_review.py`. In MCP `chart.review`, `chart.deliver` and
+`morph` with supplied edits, send `diagnostics` and optional
+`diagnostic_rows` (a list of unique one-based row numbers).
+MCP and Morph recheck primary inputs on each call.
+
+For reuse, run `chart_review.py --history DIR --diagnostics primary`
+with your normal review inputs. Keep those inputs and executable fixed.
+Add `--resume PATH` with the returned history record for the next stage.
+Select groups and rows as needed. To finish every omission, resume the
+latest record with `--diagnostics full` and no row filter. The CLI
+revalidates the prior winner. Never mix build versions across stages.
+
+`requested_work_complete` covers only the chosen work.
+`progress.deferred` counts intentionally skipped omissions. These are
+still pending for full attribution. `attribution_complete` covers every
+planned omission, including returned unavailable results. Keep
+`primary_complete` and `timed_out` separate from those indicators.
+
 #### Review25 linked comparison diagnostics
 
 Use `--compact` with `chart_review.py` or `morph.py --edits`, or pass

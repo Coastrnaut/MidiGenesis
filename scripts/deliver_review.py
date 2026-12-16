@@ -191,7 +191,8 @@ def execute(args):
         require(not dest.exists() and not dest.is_symlink(),"output already exists")
         root.rename(dest)
     return dict(path=str(dest),progress=report["progress"],manifest_sha256=sha,decision=report["decision"],selected=report["selected"],
-                ordered_qualifiers=chosen,primary_complete=True,attribution=report["attribution"],attribution_complete=report["attribution_complete"],
+                ordered_qualifiers=chosen,primary_complete=True,requested_work_complete=report["requested_work_complete"],
+                attribution=report["attribution"],attribution_complete=report["attribution_complete"],
                 registered=observations["registered"],elapsed_seconds=time.monotonic()-started,
                 best_verified_gain=report["best_verified_gain"],distinct_eligible_midi=report["distinct_eligible_midi"],
                 motion_rejections=report["motion_rejections"],raw_dual_gains=report["raw_dual_gains"],
@@ -217,6 +218,7 @@ def main():
         p.add_argument("--"+arg,required=True)
     p.add_argument("--section",required=True,type=int)
     p.add_argument("--lead-section",type=int)
+    cr.diagnostic_options(p)
     p.add_argument("--seconds",type=float,default=30)
     p.add_argument("--require-above",type=float)
     for arg in ("roles","plan","patch-check"):

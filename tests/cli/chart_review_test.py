@@ -244,6 +244,28 @@ def smoke(folder, seconds):
         group = {"bundle": [dict(a, group="linked"), dict(b, group="linked"), dict(a, index=2)]}
         grouped, _ = run([group])
         check(grouped["primary_complete"] and grouped["attribution_complete"], "completion flags")
+        path.write_text(json.dumps([group,group]),encoding="utf8")
+        def stage(mode,prior=None,*rows):
+            argv=cmd+[sha,"--history",str(Path(temp)/"staged"),"--diagnostics",mode]
+            if prior:
+                argv+=["--resume",prior["history_record"]]
+            for i in rows:
+                argv+=["--diagnostic-row",str(i)]
+            return json.loads(subprocess.check_output(argv,timeout=35))
+        first=stage("primary")
+        check(first["primary_complete"] and not first["attribution_complete"] and
+              first["requested_work_complete"] and not first["timed_out"] and
+              first["progress"]["deferred"]=={"groups":4,"events":6},"primary-only work")
+        middle=stage("groups",first,2)
+        check(middle["resumed"]==2 and middle["requested_work_complete"] and
+              middle["progress"]["deferred"]=={"groups":2,"events":6} and
+              middle["results"][1]["remove_group"]==grouped["results"][0]["remove_group"]
+              and not middle["results"][0].get("remove_group"),"selected group scope")
+        last=stage("full",middle)
+        check(last["attribution_complete"] and last["attribution"]["completed"]==10 and
+              first["ranking"]==middle["ranking"]==last["ranking"] and
+              first["recommendation"]==last["recommendation"] and
+              last["results"][0]["scores"]==grouped["results"][0]["scores"],"resume drift")
         parallel=complete([group])
         check(parallel["verified_steps_reused"]>0 and parallel["proof"]==grouped["proof"],
               "verified prefix changed results")

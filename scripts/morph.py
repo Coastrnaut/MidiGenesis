@@ -388,6 +388,8 @@ def main():
     for name in ("plan","patch-check","history","bin-dir","resume","replay"):
         parser.add_argument("--"+name,type=Path)
     parser.add_argument("--headroom-only",action="store_true")
+    cr.diagnostic_options(parser)
+    parser.add_argument("--deliver",type=Path,help="keep the verified --edits handoff in a fresh private directory")
     parser.add_argument("--compact",action="store_true",help="compact diagnostics with --edits")
     parser.add_argument("--edits",type=Path,help="compare up to 50 explicit existing-event bundles")
     parser.add_argument("--reference-midi",type=Path)
@@ -395,6 +397,8 @@ def main():
     parser.add_argument("--require-above",type=float)
     try:
         args=parser.parse_args()
+        destination=vars(args).pop("deliver")
+        cr.require(destination is None or args.edits,"--deliver requires --edits")
         compact=vars(args).pop("compact")
         cr.require(not compact or args.edits,"--compact requires --edits")
         if args.edits:
@@ -405,12 +409,13 @@ def main():
             supplied=delivery.load(args.edits)
             cr.require(isinstance(supplied,list) and 1<=len(supplied)<=50,"use 1..50 supplied Morph alternatives")
             with tempfile.TemporaryDirectory(prefix="mg-linked-") as scratch:
-                args.deliver=Path(scratch)/"verified"
+                args.deliver=destination or Path(scratch)/"verified"
                 args.roles=None
                 args.bin_dir=args.bin_dir or Path(__file__).resolve().parent
                 del args.history,args.replay,args.resume,args.credit
                 status=delivery.execute(args)
-                status.pop("path")
+                if destination is None:
+                    status.pop("path")
                 report=json.loads((args.deliver/"manifest.json").read_bytes())
                 report.pop("handoff")
             if compact:
@@ -421,6 +426,8 @@ def main():
         else:
             cr.require(args.reference_midi is None and args.midi_sha256 is None and args.require_above is None,
                        "use --edits to compare reference pairs")
+            cr.require(args.diagnostics=="full" and args.diagnostic_rows is None,"diagnostic selection requires --edits")
+            del args.diagnostics,args.diagnostic_rows
             del args.edits,args.reference_midi,args.midi_sha256,args.require_above
             result=morph(**vars(args))
         print(json.dumps(result,allow_nan=False,separators=(",",":")))

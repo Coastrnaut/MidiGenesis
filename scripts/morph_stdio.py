@@ -181,7 +181,10 @@ def public_tools():
         item=native_tools[name]
         tools.append({k:item[k] for k in ("name","description","inputSchema")})
     properties={k:PARAMS[k] for k in (*NEEDED,"lead_section","seconds")}
-    properties.update(compact={"type":"boolean"},reference_base64={"type":"string","description":"Base64 original credited MIDI"},
+    properties.update(diagnostics={"type":"string","enum":["primary","groups","full"]},
+                      diagnostic_rows={"type":"array","minItems":1,"uniqueItems":True,
+                                       "items":{"type":"integer","minimum":1}},
+                      compact={"type":"boolean"},reference_base64={"type":"string","description":"Base64 original credited MIDI"},
                       midi_sha256={"type":"string","maxLength":64},edits={"type":"array","items":{"type":"object"},
                       "minItems":1,"maxItems":256},plan={"type":"object","description":"Inline protections only. No paths."},
                       roles={"type":"object"},patches={"type":"object","description":"Inline profiles by lane"},
@@ -234,6 +237,7 @@ def compare_inline(args, write):
         options=SimpleNamespace(source=inp,reference_midi=mid,edits=put("edits.json",entries),deliver=dest,
             bin_dir=BIN_DIR,sha256=args["sha256"],midi_sha256=args["midi_sha256"],weights=args["weights"],
             dialect=args["dialect"],lead=args["lead"],lead_section=args.get("lead_section"),section=args["section"],
+            diagnostics=args.get("diagnostics","full"),diagnostic_rows=args.get("diagnostic_rows"),
             lane=args["lane"],seconds=args.get("seconds",30),plan=put("plan.json",plan),
             roles=put("roles.json",args.get("roles",{})),patch_check=None,require_above=args.get("require_above"))
         status=deliver_review.execute(options)

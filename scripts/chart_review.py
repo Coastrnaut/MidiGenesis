@@ -488,6 +488,8 @@ def run_rows(runner, report, edits, args, base, part, track, baseline, reference
         report["results"].append(row)
 
     # Give requested comparisons first use of the budget. Omission trials never enter the ranking.
+    if report["diagnostics"]=="primary":
+        return
     runner.phases.switch("groups")
     bundles = [r for r in report["results"] if "scores" in r and "bundle" in r["edit"]]
     ordered = sorted(bundles, key=lambda r: (r["status"]=="eligible", rank(r)), reverse=True)
@@ -511,6 +513,10 @@ def run_rows(runner, report, edits, args, base, part, track, baseline, reference
         print("Resume checkpoint:",checkpoint,file=sys.stderr,flush=True)
         runner.record_prefix=False
     for row, grouped in ([(r, True) for r in ordered] + [(r, False) for r in ordered]):
+        if not grouped and report["diagnostics"]=="groups":
+            break
+        if report["diagnostic_rows"] and row["index"] not in report["diagnostic_rows"]:
+            continue
         runner.phases.switch("groups" if grouped else "events",row["index"])
         items = row["edit"]["bundle"]
         key = "remove_group" if grouped else "remove_one"
@@ -696,6 +702,12 @@ def near_ties(rows, ranking, tolerance):
     return ties
 
 
+def diagnostic_options(parser):
+    parser.add_argument("--diagnostics",choices=("primary","groups","full"),default="full")
+    parser.add_argument("--diagnostic-row",dest="diagnostic_rows",type=int,action="append",
+                        help="one-based alternative for follow-up only, repeat to select several")
+
+
 def review(args):
     start = time.monotonic()
     require(math.isfinite(args.seconds) and 0 < args.seconds <= 90, "budget must be in (0,90] seconds")
@@ -728,7 +740,14 @@ def review(args):
     edits = json.loads(edit_bytes, object_pairs_hook=unique,
                        parse_constant=lambda _: require(False, "nonfinite input"))
     require(isinstance(edits, list) and 1 <= len(edits) <= 256, "expected 1..256 explicit edits")
-    report = dict(schema="mg.chart.review/1", source_sha256=digest(original), dialect=args.dialect,
+    mode=getattr(args,"diagnostics","full")
+    selected=getattr(args,"diagnostic_rows",None)
+    require(mode in ("primary","groups","full"),"invalid diagnostics mode")
+    if selected is not None:
+        require(mode!="primary" and isinstance(selected,list) and selected and
+                all(type(i) is int and 1<=i<=len(edits) for i in selected)
+                and len(set(selected))==len(selected),"choose unique diagnostic rows within the supplied list")
+    report = dict(diagnostics=mode,diagnostic_rows=selected,schema="mg.chart.review/1", source_sha256=digest(original), dialect=args.dialect,
                   weights=args.weights, lead=args.lead, lane=args.lane, section=args.section,
                   budget_seconds=args.seconds, requested=len(edits), results=[], ranking=[],
                   timed_out=False, recommendation=None, decision="retain original")
@@ -855,10 +874,13 @@ def review(args):
         report["verified_steps_reused"]=runner.reused
         report["worker_seconds"]=report.pop("seconds")
         report["seconds"]={"wall":report["elapsed_seconds"]}
-        require(not report["timed_out"] and report["attribution_complete"],"incomplete full review")
+
     else:
         report["seconds"]["other"] = max(0, report["elapsed_seconds"] - sum(runner.times.values()))
     report["progress"]=summary.progress(report,phases,omissions)
+    report["requested_work_complete"]=report["progress"]["requested_work_complete"]
+    if full:
+        require(not report["timed_out"] and report["requested_work_complete"],"incomplete requested review")
     runner.journal.finish(report,args)
     return report
 
@@ -875,6 +897,7 @@ def main():
             print(json.dumps({"error":str(error)}),file=sys.stderr)
             return 2
     parser = argparse.ArgumentParser(description=__doc__)
+    diagnostic_options(parser)
     parser.add_argument("--compact",action="store_true",help="return progress, scope, conflict and score summaries")
     parser.add_argument("source", type=Path)
     parser.add_argument("--sha256", required=True, help="expected SHA-256 of the original file")
