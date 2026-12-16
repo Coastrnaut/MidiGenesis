@@ -593,3 +593,12 @@ breaks a quote of the hook's close in another lane (the trombone doubles the tru
 and rejected it; the guard passed it because it checks only the lead lane. Logged in ledger/rejected.tsv. This is a
 known blind spot, now confirmed: hook quotes and doublings outside the lead lane need their own check before the
 guard is enforced in MG-3626.
+
+**R1 and R2 designs, version 2 (outside the repo at C:/GIT/MidiGenesis-tmp/research-r/r1/r1-design-v2.md and
+r2/r2-design-v2.md):** every arm pins the prompt sheet hash, the judge and the format version. The funk text the 400
+writers saw is the prompt-embedded sheet without `O 106` (8d6a0d9b...), not the "before-r4" backup, so that is the
+pinned old-sheet text. File times put the new sheets at 18:33 EST and the strict judges at 18:42 EST, earlier than
+relayed; asked of Music. R1 adds questions on the silent behaviours, keyed to the current format version, to be
+re-keyed under decision 126's version once engineering exports it. R2's checklist arm uses the writing guide; silent
+pitfall counts are a secondary measure; the 382/400 baseline is labelled old-sheet. The industrial example.txt shows a
+BEND after a pattern's last line, the dropped-control trap, by reading (not compiled).
