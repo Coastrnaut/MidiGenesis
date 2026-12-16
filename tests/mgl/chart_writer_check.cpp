@@ -1,4 +1,5 @@
 #include "mg_test_main.h"
+#include "midigenesis/generators/performance_edit.h"
 #include <iostream>
 #include "midigenesis/core/project.h"
 #include "midigenesis/mcp/tool_registry.h"
@@ -87,7 +88,7 @@ MG_TEST_MAIN_ARGS(chart_writer_check, int argc, char** argv) {
                 auto transform = request;
                 transform["morph"] = JsonObject{{"strategy",entry["id"]},{"seed",7}};
                 const auto id = entry["id"].asString();
-                const bool drumsOnly = id.starts_with("drums_") || id.starts_with("pc_") || id == "tr_drum_fill";
+                const bool drumsOnly = gen::percussionEditor(id);
                 if (!id.starts_with("ex_") && !id.starts_with("gv_"))
                     transform["morph"]["indices"] = JsonArray{id == "motif_metric_displacement" ? 2 : 1};
                 // Each request gets the same per-call deadline as the stdio server.

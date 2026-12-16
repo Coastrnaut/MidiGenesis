@@ -34,6 +34,10 @@ struct PerformanceEditor {
     const char* constraint;
 };
 const PerformanceEditor* editorFor(const std::string& id);
+inline bool percussionEditor(const std::string& id) {
+    return id.starts_with("drums_") || id.starts_with("pc_") || id=="tr_drum_fill" ||
+           id=="euclid_drum_layers" || id=="clave_son";
+}
 inline bool performanceEditor(const std::string& id) { return editorFor(id) != nullptr; }
 
 Result<std::vector<Note>> editBassPerformance(const std::string& style, const Context& ctx,

@@ -1,6 +1,7 @@
 #include "midigenesis/generators/performance_edit.h"
 
 #include "performance_curves.h"
+#include "performance_windows.h"
 #include "midigenesis/generators/minimalism_phase.h"
 #include <iterator>
 #include "midigenesis/generators/rhythm_grammar.h"
@@ -299,6 +300,7 @@ static const PerformanceEditor* passageEditor(const std::string& id) {
 }
 
 const PerformanceEditor* editorFor(const std::string& id) {
+    if (const auto* window=windows::editor(id)) return window;
     if (const auto* timing=timingEditor(id)) return timing;
     if (const auto* passage = passageEditor(id)) return passage;
     if (const auto* curve = curveEditor(id)) return curve;
@@ -889,6 +891,7 @@ R transform(const std::string& id, const Events& original, const StrategyInput& 
     for (const auto& n : original)
         if (n.start < start || n.start >= end || n.duration <= 0 || n.duration > end - n.start)
             return R::fail("edit.scope","Editor requires fully contained events");
+    if (windows::editor(id)) return windows::apply(id,original,in,rng);
     if (timingEditor(id)) return alignSupplied(id,original,in,rng);
     if (passageEditor(id))
         return editPassage(id,original,in,rng);
@@ -950,7 +953,7 @@ Result<Events> editPerformance(const GeneratorRegistry& registry, const std::str
     if (!entry) return R::fail("registry.unknown", "Unknown editor ID");
     if (!registry.enabled(id)) return R::fail("registry.disabled", "Editor is disabled");
     for (const auto& [key,value] : in.params) {
-        if (key == "grid_tolerance_ticks" && !timingEditor(id) && (id.starts_with("pc_") || id == "tr_drum_fill")) {
+        if (key == "grid_tolerance_ticks" && !timingEditor(id) && !windows::editor(id) && (id.starts_with("pc_") || id == "tr_drum_fill")) {
             if (!(value >= 0 && value <= 30 && value == std::floor(value)))
                 return R::fail("edit.tolerance","Use 0..30 whole ticks for percussion grid matching");
             continue;

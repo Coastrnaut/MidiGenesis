@@ -238,6 +238,42 @@ def condition_checks():
         assert proc.returncode and not proc.stdout,bad
     print("Matched pitch edits",len(target),"intersection, voice and removal checks passed",flush=True)
 
+def window_checks():
+    # Technical timing probes. The same repeated key at a fixed 4-tick
+    # offset tests every planner. No content generation or playback.
+    ids=["phrase_antecedent_expansion","phrase_contrasting_period","phrase_elision","phrase_rounded","phrase_sentence","phrase_sequence_to_cadence","phrase_truncation","af_rondo","af_sonata","pc_ostinato_development","pc_call_response","euclid_drum_layers","clave_son","rg_hocket","is_vdc_fill","is_stern_brocot_polyrhythm","fractal_subdivision_rhythm","ne_density_staging"]
+    probe=[dict(start=t+4,duration=96,pitch=60,velocity=71) for t in range(0,8*1920,120)]
+    def direct(name,notes,params=()):
+        args=dict(strategy=name,seed=7,bars=8,shape_notes=notes,params=list(params))
+        out=call("generator.run",**args)["notes"]
+        assert len(out)==len(notes)
+        assert all(x["pitch"]==y["pitch"] and abs(x["start"]-y["start"])<=15
+                   for x,y in zip(notes,out)),name
+        return tuple((n["start"],n["duration"],n["velocity"]) for n in out)
+    assert not next(e for e in entries if e["id"]=="phrase_compound_period")["accepts_shape_notes"]
+    signatures={}
+    for name in ids:
+        sample=probe
+        if name in ("clave_son","euclid_drum_layers","pc_ostinato_development"):
+            sample=[dict(n,pitch=75 if name=="clave_son" else 36) for n in probe]
+        if name=="pc_call_response":
+            sample=[dict(n,pitch=36 if n["start"]//1920%2==0 else 41) for n in probe]
+        if name=="rg_hocket":
+            sample=[dict(n,pitch=84 if n["start"]//240%2 else 48) for n in probe[::2]]
+        sig=direct(name,sample)
+        assert any(n["start"]!=e[0] for n,e in zip(sample,sig)),name
+        if name.startswith("phrase_"):
+            # A single eight-bar example cannot disambiguate plans with
+            # later cadence points. Vary native plan length on the same input.
+            sig=(sig,direct(name,sample,[dict(name="unit_bars",value=1)]))
+        assert sig not in signatures,(name,signatures.get(sig))
+        signatures[sig]=name
+        miss=[dict(start=62,pitch=60,duration=35,velocity=73)]
+        assert direct(name,miss)==((62,35,73),),name
+    for name in ("pc_call_response","pc_ostinato_development","clave_son","euclid_drum_layers","rg_hocket"):
+        assert direct(name,probe)==tuple((n["start"],n["duration"],n["velocity"]) for n in probe),name
+    print(len(signatures),"different timing signatures, same-key and missing-input guards passed",flush=True)
+
 def timing_checks():
     # Isolated receiver checks for sparse cases. No audio or file creation.
     def hit(t, key, duration=48, level=80):
@@ -349,7 +385,7 @@ def input_edit_matrix():
     mismatches=[]
     for control in controls:
         name=control["id"]
-        drums=name.startswith(("pc_","drums_")) or name=="tr_drum_fill"
+        drums=name.startswith(("pc_","drums_")) or name in ("tr_drum_fill","clave_son","euclid_drum_layers")
         lane="KICK" if drums else "BASS"
         req=part(lane)["request"]
         notes=req["notes"]
@@ -386,6 +422,7 @@ def input_edit_matrix():
     assert not mismatches
 
 entries=cli("chart-morph","--catalog")["catalog"]
+window_checks()
 timing_checks()
 condition_checks()
 passage_checks()

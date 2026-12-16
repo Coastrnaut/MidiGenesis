@@ -391,7 +391,7 @@ Result<Json> morphChart(const Json& request) {
             given.push_back({static_cast<StableId>(given.size() + 1), begin + n["start"].asInt(), n["duration"].asInt(),
                              static_cast<int>(n["pitch"].asInt()), static_cast<int>(n["velocity"].asInt())});
         RandomStream rng(static_cast<std::uint64_t>(morph["seed"].asInt()));
-        const bool percussion = id.starts_with("drums_") || id.starts_with("pc_") || id == "tr_drum_fill";
+        const bool percussion = gen::percussionEditor(id);
         if (percussion && extracted.value()["context"]["channel"].asInt() != 9)
             return R::fail("chart.morph.role","This editor requires an existing percussion lane");
         if ((id.starts_with("arp_") || id.starts_with("bass_") || id.starts_with("comp_")) && extracted.value()["context"]["channel"].asInt() == 9)

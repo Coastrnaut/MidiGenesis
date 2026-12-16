@@ -174,7 +174,7 @@ ToolOutcome runStrategy(const std::string& tool, const std::string& id, const Js
         edits.rules=a["input_policy"];
         edits.declaredKey=a.contains("key");
         edits.percussion=role==TrackRole::Drums || role==TrackRole::Percussion ||
-                         id.starts_with("pc_") || id.starts_with("drums_") || id=="tr_drum_fill";
+                         gen::percussionEditor(id);
         return gen::editPerformance(registry(),s.id,given_notes,bc.input,rng,&edits);
     };
     auto notes = shaping ? shapeNotes()

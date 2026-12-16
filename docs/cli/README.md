@@ -240,6 +240,30 @@ require_above, bar, lane, plan and prior use inline values only. The server
 does not accept file paths. Run tests/cli/suggest_test.py with the Release
 binary directory as its argument for an isolated fixture check.
 
+#### Review23 timing windows
+
+The catalogue has 175 direct performance editors. These 18 controls
+use existing notes close to the specified timing positions. They never
+add attacks or change the section order. They can move the attack by
+at most 15 ticks or one sixteenth of a beat, whichever is smaller.
+A shorter gate can apply. The same input can remain unchanged when
+it has no matching attacks.
+
+- `phrase_sentence`, `phrase_contrasting_period`, `phrase_rounded`,
+  `phrase_sequence_to_cadence`, `phrase_antecedent_expansion`,
+  `phrase_elision` and `phrase_truncation` use unit boundaries, shared
+  beats and cadence windows. Compound period stays out of this list
+  because its performance matches two sentences.
+- `af_rondo` and `af_sonata` align existing half beats and balance
+  bar openings. They require at least five bars.
+- `pc_call_response` requires matching drum pairs in one lane.
+  `pc_ostinato_development`, `euclid_drum_layers` and `clave_son` also
+  require an existing percussion lane. Clave checks GM key 75 only.
+- `rg_hocket` looks for existing register changes. `is_vdc_fill`,
+  `is_stern_brocot_polyrhythm`, `fractal_subdivision_rhythm` and
+  `ne_density_staging` match existing attacks to subdivision windows.
+  The density editor leaves velocity alone.
+
 #### Review22b linked comparisons
 
 The 12-scope page size and 512-attack display limit apply to interactive
@@ -273,7 +297,7 @@ move itself is a quarter of a beat, or half a beat for numerator six.
 Use explicit indices or a motion limit to keep that shift in scope.
 Other corrections retain the existing release where the gate cap permits.
 An empty match leaves the selection untouched. Use `chart-morph --catalog`
-to inspect all 157 direct editors. The CLI and MCP review tools share them.
+to inspect the current direct editors. The CLI and MCP review tools share them.
 
 #### Review21 manual selection
 

@@ -180,10 +180,10 @@ def fixture(d):
     assert sum(len(g["ids"]) for g in brief["groups"])==brief["registered"] and len(brief["direct_ids"])>=60
     controls=[{"morph":{"strategy":entry["id"],"seed":7,"indices":[2 if entry["id"]=="motif_metric_displacement" else 1]}} for entry in
               get_editors()]
-    drum=[op for op in controls if op["morph"]["strategy"].startswith(("pc_","drums_")) or op["morph"]["strategy"]=="tr_drum_fill"]
+    drum=[op for op in controls if op["morph"]["strategy"].startswith(("pc_","drums_")) or op["morph"]["strategy"] in ("tr_drum_fill","clave_son","euclid_drum_layers")]
     controls=[op for op in controls if op not in drum]
     wrong=call("chart.review",**dict(args,edits=drum))
-    assert len(drum)==11 and all("chart.morph.role" in r["reason"] for r in wrong["summary"]["decisions"])
+    assert len(drum)==15 and all("chart.morph.role" in r["reason"] for r in wrong["summary"]["decisions"])
     assert len(controls)>=98
     for offset in range(0,len(controls),36):
         batch=controls[offset:offset+36]
