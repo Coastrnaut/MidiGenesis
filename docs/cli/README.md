@@ -240,6 +240,46 @@ require_above, bar, lane, plan and prior use inline values only. The server
 does not accept file paths. Run tests/cli/suggest_test.py with the Release
 binary directory as its argument for an isolated fixture check.
 
+#### Review33 timing and dynamics checks
+
+In a linked bundle, use `start_delta_ms` and `release_delta_ms` for
+signed offsets from an original attack or release. These replace the
+corresponding tick fields. The closest tick is chosen on the full
+tempo map. A start-only edit retains duration in ticks. Include
+`release_delta_ms: 0` to keep the original end instead. Conflicting
+controls and times outside the section are refused. See actual motion
+in each changed event. MIDI ticks remain the source of truth.
+
+Use `velocity` or `velocity_delta` for supplied manual levels. The
+absolute range is `plan.velocity_limits`. A relative limit fits under
+`plan.motion` as `max_velocity_delta` on a lane or the wildcard.
+The compact report includes `velocity_before`, each row's
+`velocity_after`, `motion`, `metric_delta` and `patch_check`. Supply
+separate choices to compare timing, levels and both together.
+
+Optional `plan.timing_links` is an array of objects with `kind`, `from`
+and `to`. Both endpoints name an original lane, section and one-based
+index or verified event ID. A `unison` preserves equal absolute starts.
+A `gap` preserves the original nonnegative release-to-attack gap in
+ticks. Removing a linked endpoint refuses the choice. Pair additional
+voices to the same original event for a larger group. Set
+`keep_beat_slots` to preserve the written bar and beat of each changed
+attack. Set `keep_control_order` to reject movement across or onto a
+controller or bend, including movement off an exact contact. Explicit
+stops and existing locks still apply. Use the full plan on Review.
+Suggest accepts only locks, all_lanes, kit and patches.
+
+Suggest's `fixed_timing` is conditional on the measured nine-term
+chart profile with relative weights summing to 13, known leap recovery,
+unchanged meter, attack ticks, pitched population and lead. With N top
+attacks, retaining a leap costs at least 2/(N−1) weighted units. Two
+nonsteps already lose that much step share. A sole leap also makes at
+least one interval four-gram unique. The remaining adjustable terms
+are optimistically ideal. Bounds use 0–1 scores. The minimum integer
+span clears the requested strict goal only under that relaxation.
+Null means no allowed span clears it. The P5 indicator uses a cutoff
+of 8 and assumes P95 can reach 127. This does not establish audibility.
+
 #### Review32 comparison evidence
 
 Linked review reports `qualifying_leaps` and `last_leap_tick` before and
@@ -259,7 +299,12 @@ references are null unless resolved against an extracted original scope.
 
 Native `suggest` and `chart.suggest` return `form` with section limits,
 declared mutes (local sixteenth steps within each named bar range)
-and TAKE lanes. `gate_gaps` lists up to 2048 absolute tick windows with
+and TAKE lanes. Bar ranges are one-based and inclusive. Mute steps
+are zero-based half-open ranges in 120-tick sixteenths per bar.
+Written steps 10–16 become [9,16) and 16–16 becomes [15,16).
+An open end may appear as 999 and is capped at the bar end.
+The last form tick does not guarantee that all notes have ended.
+`gate_gaps` lists up to 2048 absolute tick windows with
 no active MIDI notes. The measured windows include short gaps and do
 not identify intent, pedal sustain or effect tails.
 

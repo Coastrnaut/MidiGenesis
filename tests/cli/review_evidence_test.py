@@ -51,7 +51,37 @@ def diagnostic_checks():
             continue
         raise AssertionError("unsafe directed edit accepted")
     conductor={"other":[(480,255,81,(1000000).to_bytes(3,"big"))]}
-    e=dict(before=dict(start=470,duration=20),after=dict(start=480,duration=10),index=1)
+    e=dict(before=dict(start=470,duration=20,velocity=80),after=dict(start=480,duration=10,velocity=82),index=1)
+    seconds=ev.event_times(conductor)
+    assert cr.tick_at_offset(seconds,470,31.25,0,960)==490
+    assert cr.tick_at_offset(seconds,490,-31.25,0,960)==470
+    runner.seconds_at=seconds
+    assert resolve(start_delta_ms=1000/480,release_delta_ms=0)["duration"]==101
+    start=dict(lane="A",section=2,index=1)
+    link={"kind":"gap","from":start,"to":ref}
+    scopes={("A",2):anchor,("B",2):peer}
+    plan=dict(timing_links=[link])
+    def move(part,amount):
+        n=part["request"]["notes"][0]
+        return dict(track=part["request"]["lane"],lane=part["request"]["lane"],section=2,begin=480,
+                    events=[dict(index=1,before=n,after=dict(n,start=n["start"]+amount))])
+    ev.timing_guards(plan,scopes,[move(anchor,1),move(peer,1)],{})
+    for guards in (plan,dict(keep_control_order=True)):
+        try:
+            ev.timing_guards(guards,scopes,[move(anchor,1)],{"A":{"controls":[(521,7,1)]}})
+        except ValueError:
+            continue
+        raise AssertionError("unprotected timing shift")
+    peer["request"]["notes"][0]["start"]=40
+    link["kind"]="unison"
+    ev.timing_guards(plan,scopes,[move(anchor,1),move(peer,1)],{})
+    try:
+        ev.timing_guards(plan,scopes,[move(anchor,1)],{})
+        raise AssertionError("unison separated")
+    except ValueError:
+        pass
+    assert ev.motion_check([dict(lane="A",section=2,events=[e],begin=0)],{"conductor":conductor},
+                           {"*":{"max_velocity_delta":1}})["violations"]==1
     measured=ev.motion_check([dict(lane="A",section=2,events=[e],begin=0)],{"conductor":conductor},
                              {"*":{"max_start_ms":15},"A":{"min_duration_ratio":.8}})
     assert abs(measured["max_start_ms"]-1000/96)<1e-7 and measured["max_release_ms"]==0

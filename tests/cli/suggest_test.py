@@ -57,6 +57,11 @@ with tempfile.TemporaryDirectory() as tmp:
     gaps=result["gate_gaps"]
     assert gaps["count"]==len(gaps["windows"])+gaps["omitted"]
     assert all(0<=a<b for a,b in gaps["windows"])
+    ceiling=result["fixed_timing"]
+    if ceiling["status"]=="conditional":
+        assert ceiling["at_observed_span"]<=ceiling["at_max_span"]
+        assert result["chart"]["score"]<=ceiling["at_observed_span"]+1e-9
+        assert read("--require-above","1")["fixed_timing"]["minimum_span_for_strict_gain"] is None
     trace=result["stepwise"]
     assert trace["moves"]>0 and abs(trace["steps"]/trace["moves"]-trace["chart"]["melody.stepwise_ratio"])<1e-8
     assert trace["in_focus"]==trace["moves"]-trace["steps"]

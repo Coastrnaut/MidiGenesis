@@ -546,7 +546,7 @@ def validate_motion(plan):
         require((lane=="*" or lane.isalnum()) and isinstance(limits,dict) and limits,
                 "expected a lane and motion limits")
         for key,v in limits.items():
-            require(key in ("max_start_ms","max_release_ms","min_duration_ratio","max_duration_ratio") and
+            require(key in ("max_start_ms","max_release_ms","min_duration_ratio","max_duration_ratio","max_velocity_delta") and
                     type(v) in (float,int) and math.isfinite(v) and v>=0,"invalid motion limit")
         require(limits.get("min_duration_ratio",0)<=1<=limits.get("max_duration_ratio",1),
                 "duration limits must allow the unchanged performance")
@@ -554,7 +554,7 @@ def validate_motion(plan):
 
 def motion_check(changes, tracks, rules):
     seconds=event_times(tracks["conductor"])
-    result=dict(max_start_ms=0.,max_release_ms=0.,min_duration_ratio=None,max_duration_ratio=None,
+    result=dict(max_start_ms=0.,max_release_ms=0.,max_velocity_delta=0,min_duration_ratio=None,max_duration_ratio=None,
                 violations=0,first=None)
     for scope in changes:
         limits={**rules.get("*",{}),**rules.get(scope["lane"],{})}
@@ -570,8 +570,9 @@ def motion_check(changes, tracks, rules):
             shift=(seconds(b)-seconds(a))*1000
             release=(seconds(off2)-seconds(off1))*1000
             ratio=after["duration"]/before["duration"]
-            event["motion"]=dict(start_ms=shift,release_ms=release,duration_ratio=ratio)
-            for key,value in (("max_start_ms",abs(shift)),("max_release_ms",abs(release)),
+            velocity_delta=after["velocity"]-before["velocity"]
+            event["motion"]=dict(start_ms=shift,release_ms=release,duration_ratio=ratio,velocity_delta=velocity_delta)
+            for key,value in (("max_velocity_delta",abs(velocity_delta)),("max_start_ms",abs(shift)),("max_release_ms",abs(release)),
                               ("min_duration_ratio",ratio),("max_duration_ratio",ratio)):
                 choose=min if key.startswith("min") else max
                 result[key]=value if result[key] is None else choose(result[key],value)
@@ -585,7 +586,7 @@ def motion_check(changes, tracks, rules):
 
 def plan_scopes(plan, edits, lane, section):
     require(isinstance(plan, dict) and set(plan) <= {"hypothesis","goal","locks","stops","all_lanes","track_activity",
-            "windows","repeat","kit","audio","profiles","require_measured","max_warnings","floors","lane_ranges","velocity_limits","motion"},
+            "windows","repeat","kit","audio","profiles","require_measured","max_warnings","floors","lane_ranges","velocity_limits","motion","timing_links","keep_beat_slots","keep_control_order"},
             "unrecognized plan field")
     require(isinstance(plan.get("hypothesis",""),str), "invalid hypothesis")
     readings=plan.get("track_activity",[])
@@ -619,7 +620,59 @@ def plan_scopes(plan, edits, lane, section):
     for name,pair in ranges.items():
         require(name and name!="conductor" and isinstance(pair,list) and len(pair)==2 and
                 all(type(v) is int for v in pair) and 0<=pair[0]<=pair[1]<=127, "invalid lane range")
+    links=plan.get("timing_links",[])
+    require(isinstance(links,list) and len(links)<=512,"invalid timing links")
+    for link in links:
+        require(isinstance(link,dict) and set(link)=={"kind","from","to"} and
+                link["kind"] in ("unison","gap"),"expected unison or gap link")
+        for ref in (link["from"],link["to"]):
+            require(isinstance(ref,dict) and set(ref)<={"lane","section","index","id"} and
+                    isinstance(ref.get("lane"),str) and ref["lane"].isalnum() and
+                    type(ref.get("section")) is int and ref["section"]>0,"invalid timing reference")
+            scopes.add((ref["lane"],ref["section"]))
+    for key in ("keep_beat_slots","keep_control_order"):
+        require(type(plan.get(key,False)) is bool,"expected timing protection flag")
     return scopes
+
+
+def timing_guards(plan,scopes,changes,tracks):
+    if not (plan.get("timing_links") or plan.get("keep_beat_slots") or plan.get("keep_control_order")):
+        return
+    events={}
+    for c in changes:
+        part=scopes[c["lane"],c["section"]]
+        for row in c.get("omissions",[]):
+            events[c["lane"],c["section"],row["index"]]=None
+        for e in c["events"]:
+            require(e.get("index") and "before" in e,"timing protection needs original event identity")
+            old,new=e["before"],e["after"]
+            events[c["lane"],c["section"],e["index"]]=new
+            if plan.get("keep_beat_slots"):
+                def slot(n):
+                    loc=location(part,n)
+                    return loc["bar"],math.floor(loc["beat"])
+                require(slot(old)==slot(new),"attack crossed a written beat")
+            if plan.get("keep_control_order"):
+                for tick,_,_ in tracks[c["track"]]["controls"]:
+                    for a,b in ((old["start"],new["start"]),
+                                (old["start"]+old["duration"],new["start"]+new["duration"])):
+                        if a!=b:
+                            require(not min(a,b)<=tick-c["begin"]<=max(a,b),"control or bend order would change")
+    def times(ref):
+        key=ref["lane"],ref["section"]
+        part=scopes[key]
+        i=resolve(part,ref)
+        note=part["request"]["notes"][i-1]
+        after=events.get((*key,i),note)
+        require(after is not None,"removed timing anchor")
+        return [(part["begin_tick"]+n["start"],n["duration"]) for n in (note,after)]
+    for link in plan.get("timing_links",[]):
+        require(link["from"]!=link["to"],"duplicate timing anchor")
+        first,second=times(link["from"]),times(link["to"])
+        gap=link["kind"]=="gap"
+        spans=[b[0]-a[0]-(a[1] if gap else 0) for a,b in zip(first,second)]
+        require(spans[0]>=0 if gap else spans[0]==0,"invalid original timing link")
+        require(spans[0]==spans[1],"protected timing link changed")
 
 
 def scope_checks(plan, lane, section, part):

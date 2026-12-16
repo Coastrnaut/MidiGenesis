@@ -287,6 +287,22 @@ def lead_selection(op, scope, line, lead):
     return {"morph":{"indices":sorted(targets),"policy":op["policy"]}}
 
 
+def tick_at_offset(seconds, origin, millis, begin, end):
+    require(type(millis) in (int,float) and math.isfinite(millis),"expected finite milliseconds")
+    target=seconds(origin)+millis/1000
+    require(seconds(begin)<=target<=seconds(end),"requested time outside section")
+    lo,hi=begin,end
+    while lo<hi:
+        mid=(lo+hi)//2
+        if seconds(mid)<target:
+            lo=mid+1
+        else:
+            hi=mid
+    if lo>begin and target-seconds(lo-1)<=seconds(lo)-target:
+        return lo-1
+    return lo
+
+
 def directed_step(runner, base, scope, step):
     """Resolve all relative controls against the original, even across linked lanes."""
     request=scope["request"]
@@ -321,6 +337,15 @@ def directed_step(runner, base, scope, step):
                 value=item.pop(key)
                 require(type(value) is int,"integer required for "+key)
                 assign(field,before[field]+factor*value)
+        if "start_delta_ms" in item or "release_delta_ms" in item:
+            begin,end=scope["begin_tick"],scope["end_tick"]
+            at=begin+before["start"]
+            if "start_delta_ms" in item:
+                new=tick_at_offset(runner.seconds_at,at,item.pop("start_delta_ms"),begin,end)
+                assign("start",new-begin)
+            if "release_delta_ms" in item:
+                off=tick_at_offset(runner.seconds_at,at+before["duration"],item.pop("release_delta_ms"),begin,end)
+                assign("duration",off-begin-item.get("start",before["start"]))
         if "release_delta" in item:
             value=item.pop("release_delta")
             require(type(value) is int,"expected signed release ticks")
@@ -406,6 +431,7 @@ def evaluate(runner, base, part, edit, lead, track, baseline, reference, profile
                 "expanded bundle exceeds 512 changed or removed events")
     if alt is not None:
         require(alt==data, "supplied TAKE differs from verified edits or original source")
+    ev.timing_guards(runner.plan,runner.scopes,changes,runner.original_tracks)
     scores, metrics = runner.score(current, lead, track)
     require(scores["midi_tracks"] == baseline["midi_tracks"], "exported track count changed")
     ev.protected(runner.original_tracks, runner.tracks, changes)
@@ -815,6 +841,7 @@ def review(args):
             for code, section in sorted(requested):
                 scope = runner.scope(base,code,section)
                 ev.scope_checks(plan, code,section,scope)
+            ev.timing_guards(plan,runner.scopes,[],{})
             if args.scope_only:
                 return dict(baseline="scope only", source_sha256=digest(original),
                             scopes=[ev.scope_plan(p) for p in runner.scopes.values()])

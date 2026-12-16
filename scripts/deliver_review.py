@@ -90,6 +90,8 @@ def execute(args):
                         "expected supplied edits or a policy")
     for field in ("windows","locks","stops"):
         pairs.update((e["lane"],e["section"]) for e in plan.get(field,[]))
+    for link in plan.get("timing_links",[]):
+        pairs.update((link[k]["lane"],link[k]["section"]) for k in ("from","to"))
     scopes=[dict(lane=lane,section=section,role=roles.get(lane)) for lane,section in sorted(pairs)]
     guards={k:plan[k] for k in ("all_lanes","stops","locks","lane_ranges") if k in plan}
     observations=catalog.inspect(original.decode("utf8"),args.sha256.lower(),args.dialect,args.lead,

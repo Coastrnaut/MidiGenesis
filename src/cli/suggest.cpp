@@ -100,6 +100,52 @@ Json bounds(const Numbers& values, const analysis::WeightProfile& profile, doubl
         {"known_count",static_cast<int>(values.size())}};
 }
 
+// For this measured profile, timing fixes five units of weight. With one
+// non-step (the required leap), any four-interval window including it is
+// unique. With two or more, the step share alone loses at least 2/(N-1).
+Json timingCeiling(const Numbers& values,const analysis::WeightProfile& profile,
+                   int onsets,double goal) {
+    const Numbers required={{"rhythm.meter_coherence",1},{"rhythm.syncopation",2},
+        {"expression.microtiming",2},{"expression.velocity_range",1},{"melody.motif_recurrence",2},
+        {"melody.stepwise_ratio",1},{"arrangement.role_separation",1},{"harmony.scale_alignment",2},
+        {"harmony.chromaticism",1}};
+    Numbers active;
+    for (const auto& [id,w]:profile.weights)
+        if (w>0 && values.contains(id)) active[id]=w;
+    const auto unknown=[](const char* why) {
+        return Json(JsonObject{{"status","unavailable"},{"reason",why}});
+    };
+    if (onsets<5 || !values.contains("melody.leap_recovery"))
+        return unknown("Requires five top attacks and known chart leap recovery");
+    const double unit=active.contains("melody.stepwise_ratio")?active.at("melody.stepwise_ratio"):0;
+    if (unit<=0 || active.size()!=required.size()) return unknown("Requires the measured 13-weight chart contract");
+    for (const auto& [id,weight]:required)
+        if (!active.contains(id) || std::abs(active.at(id)/unit-weight)>1e-10)
+            return unknown("Requires the measured 13-weight chart contract");
+    for (const auto& term:active)
+        if (profile.targets.contains(term.first)) return unknown("Targeted terms unsupported");
+    const double velocity=127*values.at("expression.velocity_range");
+    const int span=static_cast<int>(std::round(velocity));
+    if (span<0 || span>126 || std::abs(velocity-span)>1e-8) return unknown("Unverified velocity span");
+    const double fixed=values.at("rhythm.meter_coherence")+2*values.at("rhythm.syncopation")+
+                       2*values.at("expression.microtiming");
+    const double loss=2.0/(onsets-1);
+    const auto ceiling=[&](int v) {return (fixed+7-loss+v/127.0)/13;};
+    int minimum=0;
+    while (minimum<=126 && ceiling(minimum)<=goal) ++minimum;
+    Json result=JsonObject{{"status","conditional"},{"onsets",onsets},{"goal",goal},
+        {"fixed_timing_sum",fixed},{"minimum_joint_loss",loss},{"observed_span",span},
+        {"at_observed_span",ceiling(span)},{"at_span_119",ceiling(119)},{"at_max_span",ceiling(126)},
+        {"minimum_span_for_strict_gain",Json()},{"maximum_p5",Json()},{"requires_p5_at_most_8",Json()},
+        {"assumptions","Same attack ticks, meter, pitched population, pinned lead and known terms including leap recovery. Optimistic chart bound only. Velocity cannot establish audibility."}};
+    if (minimum<=126) {
+        result["minimum_span_for_strict_gain"]=minimum;
+        result["maximum_p5"]=127-minimum;
+        result["requires_p5_at_most_8"]=127-minimum<=8;
+    }
+    return result;
+}
+
 struct Hit {
     const Note* n;
     int lane,section,bar;
@@ -519,6 +565,7 @@ Json suggest(const std::string& path, const Options& o) {
         trace["midi"][term]=mv.contains(term)?Json(mv.at(term)):Json();
     }
     out["stepwise"]=std::move(trace);
+    out["fixed_timing"]=timingCeiling(cv,profile.value(),static_cast<int>(lineHits.size()),goal);
     out["ordered_lanes"]=names;
     std::stable_sort(hits.begin(),hits.end(),[](const Hit& x,const Hit& y){
         return std::tie(x.n->start,x.lane,x.n->pitch)<std::tie(y.n->start,y.lane,y.n->pitch);

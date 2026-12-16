@@ -253,6 +253,7 @@ def finish(report,goal,tracks=None):
     report["protected_scopes"]=sorted({(item["lane"],item["section"]) for field in ("locks","stops")
                                        for item in plan.get(field,[])})
     report["global_locks"]=plan.get("all_lanes",[])
+    report["velocity_before"]=report.get("baseline",{}).get("velocity")
     pairs=defaultdict(list)
     for row in report["results"]:
         row["inspection"]=inspect_row(row,report["lane"],report["section"],tracks)
@@ -260,6 +261,7 @@ def finish(report,goal,tracks=None):
             continue
         scores=row["scores"]
         row["lead_after"]=scores.get("stepwise")
+        row["velocity_after"]=scores.get("velocity")
         row["threshold"]=dict(lead=report["lead"],track=report["lead_track"],chart=scores["chart"],
                               midi=scores["midi"],goal=goal,above=scores["chart"]>goal,
                               chart_margin_points=100*(scores["chart"]-goal))
@@ -273,11 +275,11 @@ def finish(report,goal,tracks=None):
         for rows in pairs.values() if len({r["scores"]["midi_sha256"] for r in rows})>1]
 
 def compact(report):
-    result={k:report[k] for k in ("progress","lead_before","requested_work_complete","lead","lead_track","ranking","decision","protected_scopes",
+    result={k:report[k] for k in ("progress","lead_before","velocity_before","requested_work_complete","lead","lead_track","ranking","decision","protected_scopes",
               "global_locks","identical_exports","different_midi_same_scores","history_record","worker_seconds",
               "primary_complete","attribution_complete","timed_out","checkpoint","seconds") if k in report}
     result["rows"]=[{k:r[k] for k in ("index","outcome","status","reason","inspection","threshold",
-                    "lead_after","lead_diff","semitones","known_metrics","coverage_changes","clears_required_threshold") if k in r}
+                    "lead_after","lead_diff","velocity_after","metric_delta","motion","patch_check","semitones","known_metrics","coverage_changes","clears_required_threshold") if k in r}
                     for r in report["results"]]
     return result
 

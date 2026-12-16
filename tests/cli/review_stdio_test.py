@@ -185,6 +185,12 @@ def fixture(d):
     n=first["before"]
     explicit=dict(index=1,section=3,start_delta=1-n["start"],velocity_delta=110-n["velocity"],
                   release_delta=107-n["start"]-n["duration"])
+    msedit=dict(explicit,start_delta_ms=0,release_delta_ms=0)
+    del msedit["start_delta"],msedit["release_delta"]
+    milliseconds=call("chart.review",**dict(args,edits=[dict(bundle=[msedit])],compact=True,
+                         diagnostics="primary",plan=dict(keep_beat_slots=True,keep_control_order=True,
+                                                        motion={"*":{"max_velocity_delta":127}})))["inspection"]
+    assert milliseconds["rows"][0]["motion"]["max_start_ms"]==0 and "velocity_before" in milliseconds
     relative=[{"bundle":[explicit]},{"bundle":[dict(explicit,octaves=100)]}]
     same=call("morph",**dict(args,edits=relative))
     assert same["comparison"]["results"][0]["source_sha256"]==got["comparison"]["results"][0]["source_sha256"]
