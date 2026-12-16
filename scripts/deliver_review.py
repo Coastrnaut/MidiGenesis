@@ -157,7 +157,8 @@ def execute(args):
                     ev.file_hash(folder/"take.mid")==row["scores"]["midi_sha256"],"stored pair mismatch")
             label="recommended" if k==0 else f"alternative-{i:03d}"
             folder.rename(root/label)
-            handoff.append(dict(index=i,chart=label+"/take.mgchart",midi=label+"/take.mid",
+            handoff.append(dict(index=i,minimum_reader=row["scores"]["minimum_reader"],
+                                ordered_lanes=row["scores"]["ordered_lanes"],chart=label+"/take.mgchart",midi=label+"/take.mid",
                                 source_sha256=row["source_sha256"],midi_sha256=row["scores"]["midi_sha256"],
                                 cues=[dict(section=c["section"],lane=c["lane"],start_seconds=p["attack_seconds"],
                                            end_seconds=p["isolated_until_seconds"]) for c in row["evidence"]
@@ -182,6 +183,9 @@ def execute(args):
             "no eligible candidate cleared the strict chart threshold" if report["ranking"] else
             "no completed proposal passed all guards and improved both scores")
         report["brief"]="Review only. No installation. Selection requires both gains and any requested strict chart threshold."
+        delivered=handoff or [report["baseline"]]
+        report["minimum_reader"]="Review34" if any(h["ordered_lanes"] for h in delivered) else None
+        report["ordered_lanes"]=sorted({lane for h in delivered for lane in h["ordered_lanes"]})
         report.update(handoff=handoff,handoff_ranking=chosen,selected=chosen[0] if chosen else None,
                       require_above=args.require_above, catalogue_sha256=emit(root/"catalogue.json",observations),
                       runner_sha256=ev.file_hash(Path(__file__)),catalog_reader_sha256=ev.file_hash(Path(catalog.__file__)),
@@ -192,7 +196,8 @@ def execute(args):
         # Publish only when all files and checks have completed. Never replace a prior path.
         require(not dest.exists() and not dest.is_symlink(),"output already exists")
         root.rename(dest)
-    return dict(path=str(dest),progress=report["progress"],manifest_sha256=sha,decision=report["decision"],selected=report["selected"],
+    return dict(path=str(dest),minimum_reader=report["minimum_reader"],ordered_lanes=report["ordered_lanes"],
+                progress=report["progress"],manifest_sha256=sha,decision=report["decision"],selected=report["selected"],
                 ordered_qualifiers=chosen,primary_complete=True,requested_work_complete=report["requested_work_complete"],
                 attribution=report["attribution"],attribution_complete=report["attribution_complete"],
                 registered=observations["registered"],elapsed_seconds=time.monotonic()-started,

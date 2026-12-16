@@ -49,6 +49,15 @@ with tempfile.TemporaryDirectory() as tmp:
     for x in (response, result):
         x.pop("elapsed_seconds")
     assert result == response
+    assert result["reader"]["executable_sha256"]==digest(cli.read_bytes())
+    assert result["reader"]["minimum_reader"] is None
+    unmeasured=result["patch_coverage"]["CLAV"]
+    assert unmeasured["trigger_offset"] is None and unmeasured["measured_above_floor"]==0
+    assert sum(n for _,n in unmeasured["unmeasured_written_keys"])==unmeasured["attacks"]
+    preflight=[cli,"midi-export",source,"--dialect","funk","--reader-check","--credit","Pair A"]
+    proof=json.loads(subprocess.check_output(preflight))
+    assert proof["midi_sha256"]==digest(ref) and proof["source_sha256"]==digest(raw)
+    assert subprocess.run([*preflight,"--out",mid],capture_output=True).returncode==2
     unsupported=mid.parent/"unsupported-plan.json"
     unsupported.write_text(json.dumps(dict(all_lanes=["start"],lane_ranges={})))
     refuse(base+["--plan",unsupported],b'Unsupported Suggest plan field "lane_ranges"')
@@ -82,6 +91,8 @@ with tempfile.TemporaryDirectory() as tmp:
     target=next(x for x in trace["moves_over_two"] if x["event_id"])
     protected=dict(lane="CLAV",section=target["section"],id=target["event_id"],fields=["pitch"])
     focused=mcp("chart.suggest",dict(values,bar=target["bar"],plan={"locks":[protected]}))["structuredContent"]["stepwise"]
+    repeated=mcp("chart.suggest",dict(values,bar=target["bar"],plan={"locks":[protected]*4}))["structuredContent"]
+    assert repeated["scope_reads"]["reused"]>=3 and repeated["stepwise"]["moves"]==focused["moves"]
     assert focused["moves"]==trace["moves"] and any(m["event_id"]==target["event_id"] and m["locked"]
                                                    for m in focused["moves_over_two"])
     assert mcp("chart.suggest", dict(values, path="no"))["isError"]
@@ -112,6 +123,9 @@ with tempfile.TemporaryDirectory() as tmp:
     hit = next(q for q in measured["questions"] if "events" in q)["events"][0]
     assert hit["locked"] and hit["trigger_key"] == event["pitch"]+2 and hit["patch_key"].startswith("blocked")
     assert "attack_controls" in hit and "release_controls" in hit
+    coverage=measured["patch_coverage"][event["lane"]]
+    assert coverage["audibility"]=="unknown" and coverage["other_keys"]
+    assert any(k["trigger"]==event["pitch"]+2 and "blocked" in k["statuses"] for k in coverage["other_keys"])
     plan["kit"][event["lane"]] = dict(calibration, plugin_state="other")
     hit = next(q for q in mcp("chart.suggest", dict(values, plan=plan))["structuredContent"]["questions"]
                if "events" in q)["events"][0]

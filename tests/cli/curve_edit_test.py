@@ -277,6 +277,11 @@ def catalogue_checks():
     tagged=canonical.replace(token,token+"order 2 0 127 ",1)
     extracted=call("chart.extract",source=tagged,dialect="funk",lane="BASS",section=3,boundary_policy="preserve")
     assert call("chart.write",source=tagged,**extracted["request"])["source"]==tagged
+    with tempfile.TemporaryDirectory() as scratch:
+        f=Path(scratch)/"tagged.mgchart"
+        f.write_bytes(tagged.encode())
+        check=cli("midi-export",f,"--dialect","funk","--reader-check")
+        assert check["minimum_reader"]=="Review34" and check["ordered_lanes"]==["BASS"]
     for invalid in ("order 2 1 1 ","order 1 128 ","order 0 "):
         assert mcp.native("tools/call",name="chart.extract",arguments=dict(
             source=canonical.replace(token,token+invalid,1),dialect="funk",lane="BASS",section=3,

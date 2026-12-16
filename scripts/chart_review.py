@@ -114,7 +114,18 @@ class Review:
         require(chart["leads"][0]["onsets"] >= 5, "insufficient lead observations")
         mid = source.with_suffix(".mid")
         credit = ("--credit", self.credit) if self.credit is not None else ()
+        # The native parser requires the literal order token. Let the same
+        # executable interpret any possible declaration (including comments).
+        reader={"minimum_reader":None,"ordered_lanes":[]}
+        if b"order" in source.read_bytes():
+            reader=analyze(["reader",ev.file_hash(source)],self.cli,"midi-export",source,
+                           "--dialect",self.dialect,"--reader-check",*credit)
+            require(reader["source_sha256"]==ev.file_hash(source) and
+                    reader["executable_sha256"]==self.journal.inputs["build"][self.cli.name],
+                    "reader preflight differs from the pinned source or binary")
         self.call(self.cli, "midi-export", source, "--dialect", self.dialect, "--out", mid, *credit, binary=True)
+        if "midi_sha256" in reader:
+            require(reader["midi_sha256"]==ev.file_hash(mid),"reader preflight and export differ")
         midi = analyze(["midi",ev.file_hash(mid),track],self.cli, "analyze", mid, "--weight-details", "--weights", self.weights, "--melody-track", track)
         require(midi["melodySource"]["tracks"] == [track], "MIDI lead mismatch")
         raw = mid.read_bytes()
@@ -135,6 +146,8 @@ class Review:
                        midi_tracks=tracks, midi_sha256=digest(raw),
                        gate_reasons=midi.get("hardGateReasons", []))
         self.top_line=lead_line(self.tracks[track]["notes"])
+        summary["minimum_reader"]=reader["minimum_reader"]
+        summary["ordered_lanes"]=reader["ordered_lanes"]
         summary["stepwise"]=lead_counts(self.top_line,chart["leads"][0],metrics)
         summary["velocity"] = ev.velocity_snapshot(self.tracks)
         summary["bounds"] = bounds(summary, metrics, midi["weightDetails"])

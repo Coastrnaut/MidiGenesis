@@ -74,6 +74,7 @@ int runSuggest(const std::string&, const std::map<std::string, std::string>&);
 int runMglCommand(int argc, char** argv);  // src/cli/mgl_cli.cpp (MG-161)
 int runJudgeCommand(int argc, char** argv);  // src/cli/judge_cli.cpp (MG-631)
 int runListenCommand(int argc, char** argv);  // src/cli/listen_cli.cpp (MG-632)
+Json reviewReader(const chart::ChartDocument& doc);
 int runAdherenceCommand(int argc, char** argv);  // src/cli/adherence_cli.cpp (research mismatch item 11a)
 int runVersionCommand(int argc, char** argv);  // src/cli/version_cli.cpp (MG-645: --version [--json])
 int runRecipesCommand(int argc, char** argv);  // src/cli/recipes_cli.cpp (MG-1068)
@@ -106,7 +107,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"render", {{"out", "ab", "out-b", "loop-bars", "lead-in", "lead-out", "passes", "transpose"}, {"match-loudness"}}},
         {"export", {{"dir", "name", "out", "ports"}, {"no-audio", "replace", "format-0", "chord-symbols", "exclude-muted", "song-marks", "no-source-routes"}}},
         {"av", {{"dir", "name", "fps"}, {}}},
-        {"midi-export", {{"dir", "name", "articulations", "lanes", "clips", "dialect", "out", "credit"}, {"exclude-muted", "preview", "no-program-changes", "song-marks"}}},
+        {"midi-export", {{"dir", "name", "articulations", "lanes", "clips", "dialect", "out", "credit"}, {"exclude-muted", "preview", "no-program-changes", "song-marks", "reader-check"}}},
         {"shape", {{"track", "strategy", "seed", "out"}, {"tempo-map", "pedal", "expression"}}},
         {"score-check", {{}, {"json"}}},
         {"song-from-source", {{"plan", "preset", "seed", "out"}, {"no-transitions"}}},
@@ -1803,10 +1804,12 @@ int cmdChartWrite(const Args& a, bool morph = false) {
 
 int cmdChartMidiExport(const Args& a) {
     const auto dialect = chart::dialectFromName(a.get("dialect"));
-    if (a.positional.size() != 1 || !dialect || a.get("out").empty() || a.opts.size() != (a.has("credit") ? 3u : 2u))
+    const bool preflight=a.has("reader-check");
+    if (a.positional.size() != 1 || !dialect || (preflight ? a.has("out") : a.get("out").empty()) ||
+        a.opts.size() != (a.has("credit") ? 3u : 2u))
         return fail(2, "chart export needs FILE --dialect funk|industrial --out FILE.mid [--credit TEXT]");
     const auto& path = a.positional.front();
-    if (sameFile(path, a.get("out"))) return fail(2, "--out names the input file");
+    if (!preflight && sameFile(path, a.get("out"))) return fail(2, "--out names the input file");
     auto source = readText(path, 262144);
     if (!source) return fail(3, source.error().message);
     chart::ExpandOptions options;
@@ -1820,12 +1823,19 @@ int cmdChartMidiExport(const Args& a) {
         std::cerr << problem.text() << "\n";
     }
     if (result.value().smf.empty()) return fail(5, "chart contains no sounding notes");
+    if (preflight) {
+        Json report=reviewReader(result.value().doc);
+        report["source_sha256"]=sha256Hex(source.value());
+        report["midi_sha256"]=sha256Hex(result.value().smf);
+        std::cout<<report.dump()<<'\n';
+        return 0;
+    }
     if (auto st = midi::writeFileAtomic(a.get("out"), result.value().smf); !st) return fail(6, st.error().message);
     return 0;
 }
 
 int cmdMidiExport(const Args& a) {
-    if (a.has("dialect") || a.has("out") || a.has("credit")) return cmdChartMidiExport(a);
+    if (a.has("dialect") || a.has("out") || a.has("credit") || a.has("reader-check")) return cmdChartMidiExport(a);
     if (a.positional.size() != 1 || (!a.has("dir") && !a.has("preview"))) return usage();
     if (a.has("preview") && (a.has("dir") || a.has("name"))) return fail(2, "--preview writes nothing, so it goes without --dir and --name");
     for (const char* k : {"name", "articulations", "lanes", "clips"})

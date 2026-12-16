@@ -240,6 +240,37 @@ require_above, bar, lane, plan and prior use inline values only. The server
 does not accept file paths. Run tests/cli/suggest_test.py with the Release
 binary directory as its argument for an isolated fixture check.
 
+#### Review35 reader checks and instrument coverage
+
+Run `midigenesis midi-export FILE.mgchart --dialect funk --reader-check`
+to compile in memory without writing MIDI. Use the matching dialect and
+supply the original `--credit` to compare credited export hashes. This
+check refuses `--out`. It prints the source and MIDI hashes, running
+executable hash, preview identifier, ordered lanes and minimum reader
+required by the order annotation. A null minimum means no such annotation
+was found. It does not certify compatibility with every older reader.
+
+`suggest` and `chart.suggest` include the running reader under `reader`.
+Compare `executable_sha256` against the approved executable. A null digest
+means the running image could not be verified. `scope_reads` counts unique
+extractions and reuse within this request only.
+
+The delivery manifest and summary include `minimum_reader` and
+`ordered_lanes` for the actual handoff, including the original on
+abstention. Each retained candidate lists its own requirements.
+For ordered inputs the reviewer compares preflight hashes with the
+pinned binary, source and exported MIDI. All readers of an ordered
+chart must support Review34 or newer.
+
+`patch_coverage` separates written keys from measured trigger responses.
+Without a patch, `unmeasured_written_keys` holds pairs of written key and
+attack count. No transposition is inferred. For supplied patch maps,
+`other_keys` groups unmeasured, ambiguous, blocked or below-floor attacks
+by written and trigger key. A mismatched calibration leaves the trigger
+unknown. Only matching velocity bands with a supplied floor can establish
+the measured count. This is independent of nominal ranges and does not
+establish audibility.
+
 #### Review34 protected order and fixed intervals
 
 The original MIDI writer orders simultaneous note messages by the first
