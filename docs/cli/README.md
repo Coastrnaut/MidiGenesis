@@ -240,6 +240,60 @@ require_above, bar, lane, plan and prior use inline values only. The server
 does not accept file paths. Run tests/cli/suggest_test.py with the Release
 binary directory as its argument for an isolated fixture check.
 
+#### Review24 catalogue filters and linked rules
+
+One action can target multiple supplied events. Choose a filter with
+`match.catalogue` and specify the correction once. Morph resolves every
+target before applying that policy. It does not call the generator's
+composition routine or insert notes. These are six filters in addition
+to the 175 direct performance editors.
+
+| Catalogue filter | Target |
+| --- | --- |
+| `vl_register_aware` | Lower or upper key of each adjacent pair less than seven semitones apart where the lower key is below MIDI 52. Set `side` to `lower` or `upper`. |
+| `vl_spacing_targets` | The requested `side` of a four-key attack whose outer span differs from `span_target` by more than two semitones. Supply a target of 12 to 21. |
+| `vl_assignment_motion` | Keys tied for the largest move from the preceding attack when that move exceeds `motion_limit` semitones. |
+| `vl_contrary_outer` | The requested `side` of the later attack if both outer keys moved in the same direction. |
+| `vl_common_tone` | A key repeated at the same rank exactly when the previous note ends. |
+| `expect_repetition_avoidance` | A single key heard among the last three single-key attacks. Simultaneous keys reset the history. |
+
+The comparisons use exact onset ticks, with keys ranked from lowest
+to highest. Comparisons between two attacks require equal voice counts.
+A simultaneous duplicate key is ambiguous and is refused. The filters
+operate on pitched lanes only. Index selection limits which events may
+change. For figure editors the input can contain only those indices.
+
+Preview a correction or removal without enumerating the matched notes.
+
+```powershell
+.\midigenesis.exe chart-morph song.mgchart --dialect funk --section 3 --lane BASS --policy '{"match":{"catalogue":"vl_assignment_motion","motion_limit":12},"clamp_range":[28,52]}'
+.\midigenesis.exe chart-morph song.mgchart --dialect funk --section 3 --lane CLAV --policy '{"match":{"catalogue":"expect_repetition_avoidance","duration":[1,10]},"remove_matched":true}'
+```
+
+For a tie, use a standalone policy with
+`{"match":{"catalogue":"vl_common_tone"},"join_touching":true}`.
+Only equal-velocity contacts with both events selected can join.
+The first attack retains its index and the final release stays fixed.
+The omitted indices are listed in `omissions`. A gap of one tick is
+enough to prevent a join. Review playback separately since tying an
+attack can change articulation. Motion limits reject count changes.
+
+For linked comparisons, supply a JSON array to `morph.py --edits` or
+inline as `edits` in MCP `morph` or `chart.review`. A bundle may contain
+one policy per lane and section. Optional `indices` and `scope_sha256`
+refer to the original extraction. Indexed edits are allowed in other
+scopes of the same bundle. Both the bundle length and the expanded
+count of changed and removed events are limited to 512. Omitting a
+policy checks the entire matched set as one instruction. An event
+lock violation rejects the full comparison.
+
+```json
+[{"bundle":[
+  {"section":3,"lane":"BASS","policy":{"match":{"catalogue":"vl_assignment_motion","motion_limit":12},"clamp_range":[28,52]}},
+  {"section":3,"lane":"CLAV","policy":{"match":{"catalogue":"vl_common_tone"},"join_touching":true}}
+]}]
+```
+
 #### Review23 timing windows
 
 The catalogue has 175 direct performance editors. These 18 controls

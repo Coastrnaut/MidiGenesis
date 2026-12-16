@@ -170,6 +170,32 @@ def fixture(d):
             "--edits",file,"--lane","BASS","--lead","GTL","--lead-section","1","--section","3",
             "--dialect","funk","--weights","funk","--bin-dir",folder]))
     assert cli["summary"]["decisions"]==same["summary"]["decisions"]
+    # Whole-scope rules are resolved once per original, with one omission
+    # comparison per rule. A locked removal must reject the entire choice.
+    shift=dict(section=3,lane="BASS",scope_sha256=part["request"]["scope_sha256"],
+               policy=dict(match=dict(catalogue="expect_repetition_avoidance"),transpose=-12))
+    drop=dict(section=3,lane="CLAV",policy=dict(match=dict(voice="highest"),remove_matched=True))
+    conditional=[dict(bundle=[shift,drop]),dict(bundle=[shift]),dict(bundle=[drop]),
+                 dict(bundle=[dict(shift,scope_sha256="0"*64)])]
+    scoped=call("morph",**dict(args,edits=conditional))["comparison"]
+    both,left,right,stale=scoped["results"]
+    assert all("scores" in item for item in (both,left,right)),[r.get("reason") for r in scoped["results"]]
+    assert len(both["evidence"][0]["events"])==18 and len(both["evidence"][1]["omissions"])>1
+    assert stale["status"]=="refused" and "stale policy" in stale["reason"]
+    assert scoped["attribution_complete"] and all(x["scope"]=="policy" and x["events"]
+                                                 for x in both["localized_effects"] if x["scope"]!="lane")
+    for check,other in zip(both["remove_one"],(right,left)):
+        assert all(check["scores"][k]==other["scores"][k] for k in ("chart","midi"))
+    idx=both["evidence"][1]["omissions"][0]["index"]
+    protected=call("morph",**dict(args,edits=conditional[:1],plan=dict(locks=[dict(lane="CLAV",section=3,index=idx)])))
+    assert protected["comparison"]["results"][0]["status"]=="refused"
+    file.write_text(json.dumps(conditional))
+    verify=json.loads(subprocess.check_output([sys.executable,"-I","-B",script.parent/"morph.py",src,
+            "--sha256",args["sha256"],"--reference-midi",mid,"--midi-sha256",args["midi_sha256"],
+            "--edits",file,"--lane","BASS","--lead","GTL","--lead-section","1","--section","3",
+            "--dialect","funk","--weights","funk","--bin-dir",folder]))["comparison"]
+    assert verify["proof"]==scoped["proof"]
+    print("Linked catalogue pitch and deletion policies, omissions, scope hashes, locks and CLI/MCP proof OK",flush=True)
     paired=[{"bundle":[dict(section=3,index=1,velocity=110,group="A"),
                        dict(section=2,lane="CLAV",index=2,velocity=74,group="B")]}]
     linked=call("morph",**dict(args,edits=paired))

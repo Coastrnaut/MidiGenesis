@@ -251,9 +251,17 @@ def groups(edit, section, lane):
         require(isinstance(code, str) and code.isalnum(), "invalid lane")
         if "group" in item:
             require(isinstance(item["group"], str) and 0 < len(item["group"]) <= 64, "invalid group ID")
-        changes = by_section.setdefault((code,item["section"]), [])
-        changes.append({k: v for k, v in item.items() if k not in ("lane","section","group")})
-    return [(code, s, {"morph": {"changes": changes}}) for (code,s), changes in sorted(by_section.items())]
+        key=(code,item["section"])
+        if "policy" in item:
+            require(set(item)<={"lane","section","group","scope_sha256","indices","policy"} and
+                    isinstance(item["policy"],dict) and item["policy"],"expected a scoped edit policy")
+            require(key not in by_section,"use one policy or indexed changes per scope")
+            by_section[key]={k:v for k,v in item.items() if k in ("policy","indices","scope_sha256")}
+        else:
+            op=by_section.setdefault(key,{"changes":[]})
+            require("changes" in op,"use one policy or indexed changes per scope")
+            op["changes"].append({k:v for k,v in item.items() if k not in ("lane","section","group")})
+    return [(code,s,{"morph":op}) for (code,s),op in sorted(by_section.items())]
 
 
 def directed_step(runner, base, scope, step):
@@ -261,6 +269,9 @@ def directed_step(runner, base, scope, step):
     request=scope["request"]
     op=step.get("morph",{})
     if "changes" not in op:
+        if "scope_sha256" in op and "policy" in op:
+            require(op["scope_sha256"]==request["scope_sha256"],"stale policy scope")
+            return {"morph":{k:v for k,v in op.items() if k!="scope_sha256"}}
         return step
     require(set(op)<={"changes","policy","indices"} and isinstance(op["changes"],list) and op["changes"],
             "explicit changes must be separate from performance profiles")
@@ -362,6 +373,9 @@ def evaluate(runner, base, part, edit, lead, track, baseline, reference, profile
                 intervening_indices=b-a-1) for a,b in zip(indices,indices[1:])]
         if cacheable and runner.record_prefix and len(prefix)<128:
             prefix[key]=(data,copy.deepcopy(changes[-1]))
+    if "bundle" in edit and any("policy" in item for item in edit["bundle"]):
+        require(sum(len(c["events"])+len(c["omissions"]) for c in changes)<=512,
+                "expanded bundle exceeds 512 changed or removed events")
     if alt is not None:
         require(alt==data, "supplied TAKE differs from verified edits or original source")
     scores, metrics = runner.score(current, lead, track)

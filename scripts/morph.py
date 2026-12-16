@@ -128,6 +128,8 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
     if policy is not None:
         cr.require(isinstance(policy,dict) and policy and not headroom_only,"expected a nonempty edit policy for a performance comparison")
         policy={"scope":"changed",**policy}
+    cr.require(all("join_touching" not in rule for rule in (policy or {},input_policy or {})),
+               "join_touching requires a standalone policy via --edits")
     guards=json.loads(cr.bounded_file(ev.safe(plan),262144),object_pairs_hook=cr.unique) if plan else {}
     ev.plan_scopes(guards,[],lane,section)
     src = ev.safe(source).resolve()

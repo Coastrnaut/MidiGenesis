@@ -2,6 +2,7 @@
 
 #include "performance_curves.h"
 #include "performance_windows.h"
+#include "performance_selection.h"
 #include "midigenesis/generators/minimalism_phase.h"
 #include <iterator>
 #include "midigenesis/generators/rhythm_grammar.h"
@@ -27,7 +28,8 @@
 namespace mg::gen {
 Json policyEditors() {
     return JsonObject{
-        {"match","intersect pitch, pitch_class, velocity, duration, window, voice, fragment or outside_fragment [first,count], xenakis_sieve membership"},
+        {"match","intersect pitch, pitch_class, velocity, duration, window, voice, catalogue (vl_common_tone, vl_register_aware, vl_spacing_targets, vl_assignment_motion, vl_contrary_outer, expect_repetition_avoidance), fragment or outside_fragment [first,count], xenakis_sieve membership"},
+        {"join_touching","true with match.catalogue=vl_common_tone as a standalone policy, same pitch, rank, velocity and touching endpoints"},
         {"remove_matched","true with match only, never remove the entire section lane"},
         {"transpose","semitones -48..48"}, {"transpose_degrees","diatonic steps -21..21, declared key"},
         {"invert","MIDI axis"}, {"clamp_range","[low,high], at least 12 keys"},
@@ -115,6 +117,18 @@ Result<PolicyResult> applyPolicy(const Json& policy, const Json& context, int le
     RandomStream rng(0);
     std::set<Row> seen;
     const auto& match=policy["match"];
+    const bool join=policy.contains("join_touching");
+    const bool catalogue=match.contains("catalogue");
+    selection::Matches selectedByRule;
+    if (catalogue) {
+        if (context["channel"].asInt()==9) return invalid("Catalogue pitch selectors require a pitched lane");
+        const auto found=selection::catalogue(match,notes,length);
+        if (!found) return found.error();
+        selectedByRule=found.value();
+    }
+    if (join && (!policy["join_touching"].asBool() || match["catalogue"].asString()!="vl_common_tone" ||
+                 policy.size()!=(policy.contains("scope")?3u:2u)))
+        return invalid("Use join_touching=true with vl_common_tone and no other action");
     const bool remove=policy.contains("remove_matched");
     if (remove && (!policy["remove_matched"].asBool() || !policy.contains("match") ||
                    policy.size()!=(policy.contains("scope")?3u:2u)))
@@ -125,6 +139,7 @@ Result<PolicyResult> applyPolicy(const Json& policy, const Json& context, int le
         if (!match.isObject() || !match.size() || policy.size()==(policy.contains("scope")?2u:1u))
             return invalid("Use a nonempty match and an explicit action");
         for (const auto& [key,value]:match.asObject()) {
+            if (catalogue && (key=="catalogue" || key=="motion_limit" || key=="span_target" || key=="side")) continue;
             if (key=="fragment" || key=="outside_fragment") {
                 if (match.contains("fragment") && match.contains("outside_fragment"))
                     return invalid("Choose either fragment or outside_fragment");
@@ -171,8 +186,10 @@ Result<PolicyResult> applyPolicy(const Json& policy, const Json& context, int le
     // cannot make the next voice become a second target at the same tick.
     const auto matches=[&](int index,const Json& n) {
         if (!policy.contains("match")) return true;
+        if (catalogue && !selectedByRule.indices.contains(index)) return false;
         const int pitch=static_cast<int>(n["pitch"].asInt());
         for (const auto& [key,value]:match.asObject()) {
+            if (catalogue && (key=="catalogue" || key=="motion_limit" || key=="span_target" || key=="side")) continue;
             if (key=="fragment" || key=="outside_fragment") {
                 if (fragment.contains(index)!=(key=="fragment")) return false;
             } else if (key=="xenakis_sieve") {
@@ -202,6 +219,31 @@ Result<PolicyResult> applyPolicy(const Json& policy, const Json& context, int le
     for (int i:selected)
         if (i>=1 && i<=static_cast<int>(notes.size()) && matches(i,notes[i-1])) targets.insert(i);
     result.targetCount=static_cast<int>(targets.size());
+    if (join) {
+        // Merge only selected contacts at the same pitch, rank and level.
+        // Process backwards in time so a run of contacts retains its last release.
+        std::vector<int> ordered(targets.begin(),targets.end());
+        std::stable_sort(ordered.begin(),ordered.end(),[&](int a,int b){
+            return notes[a-1]["start"].asInt()>notes[b-1]["start"].asInt();
+        });
+        std::map<int,int> ends;
+        for (int index:ordered) {
+            const int prior=selectedByRule.predecessor.at(index);
+            if (!selected.contains(prior)) continue;
+            const auto& before=notes[prior-1];
+            const auto& next=notes[index-1];
+            if (before["velocity"].asInt()!=next["velocity"].asInt()) continue;
+            const auto tick=next["start"].asInt();
+            const auto duration=next["duration"].asInt();
+            if (duration<1 || duration>length-tick) return invalid("Invalid release at contact");
+            ends[prior]=ends.contains(index) ? ends.at(index) : static_cast<int>(tick+duration);
+            result.removed.emplace(index,"join_touching");
+        }
+        for (auto [index,end]:ends) if (!result.removed.contains(index))
+            notes[index-1]["duration"]=end-notes[index-1]["start"].asInt();
+        result.targetCount=static_cast<int>(result.removed.size());
+        return result;
+    }
     const auto included=[&](int i){return targets.contains(i);};
     const auto row=[](const Json& n)->Row {
         return {static_cast<int>(n["start"].asInt()),static_cast<int>(n["duration"].asInt()),
@@ -974,6 +1016,8 @@ Result<Events> editPerformance(const GeneratorRegistry& registry, const std::str
     if (edits) {
         if (original.empty() || original.size()>4096 || end<=start || end-start>std::numeric_limits<int>::max())
             return R::fail("edit.scope","Invalid supplied events or section length");
+        if (edits->rules.contains("join_touching"))
+            return R::fail("edit.scope","Use join_touching as a standalone policy");
         if (edits->rules.contains("scope") && edits->rules["scope"].asString()!="selection")
             return R::fail("edit.scope","Input edits precede shaping. Use selection scope.");
         JsonArray rows;

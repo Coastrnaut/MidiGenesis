@@ -238,6 +238,69 @@ def condition_checks():
         assert proc.returncode and not proc.stdout,bad
     print("Matched pitch edits",len(target),"intersection, voice and removal checks passed",flush=True)
 
+def catalogue_checks():
+    req=part("BASS")["request"]
+    before=req["notes"]
+    def check_chart(rule,indices=None,source=raw.decode(),request=req):
+        op=dict(policy=rule)
+        if indices: op["indices"]=indices
+        result=call("chart.morph",source=source,**request,morph=op)
+        with tempfile.TemporaryDirectory() as temp:
+            f=Path(temp)/"input.json"
+            f.write_text(json.dumps(dict(request,source=source,morph=op)),encoding="utf8")
+            assert cli("chart-morph",f)==result
+        assert result["midi_tracks"]==28
+        return result
+    repeat=dict(catalogue="expect_repetition_avoidance")
+    keys=[n["pitch"] for n in before]
+    repeated={i+1 for i,k in enumerate(keys) if k in keys[max(0,i-3):i]}
+    assert 1<len(repeated)<len(keys)
+    shift=check_chart(dict(match=repeat,transpose=-12))
+    assert {e["index"] for e in shift["event_changes"]}==repeated
+    assert all(e["pitch"]==keys[e["index"]-1]-12 for e in shift["event_changes"])
+    cut=check_chart(dict(match=repeat,remove_matched=True))
+    assert {e["index"] for e in cut["omissions"]}==repeated and not cut["event_changes"]
+    limited=check_chart(dict(match=repeat,remove_matched=True),[min(repeated)])
+    assert [e["index"] for e in limited["omissions"]]==[min(repeated)]
+    # An interval contact test on the fixture's first three attacks.
+    # Only join exact same-key and equal-level contacts. Never fill a gap.
+    def joins(gap=0,level=0,selection=(1,2,3)):
+        changes=[dict(index=i+1,pitch=keys[0],velocity=before[0]["velocity"]+(level if i==2 else 0),
+                      duration=before[i+1]["start"]-before[i]["start"]-(gap if i==1 else 0))
+                 for i in range(3)]
+        original=call("chart.morph",source=raw.decode(),**req,morph=dict(changes=changes))
+        scope=call("chart.extract",source=original["source"],dialect="funk",lane="BASS",section=3,boundary_policy="preserve")
+        return check_chart(dict(match=dict(catalogue="vl_common_tone"),join_touching=True),
+                           list(selection),original["source"],scope["request"])
+    tied=joins()
+    assert [x["index"] for x in tied["omissions"]]==[2,3]
+    assert len(tied["event_changes"])==1 and tied["event_changes"][0]["duration"]==before[3]["start"]-before[0]["start"]
+    for out in (joins(gap=1),joins(level=1),joins(selection=(1,2))):
+        assert [x["index"] for x in out["omissions"]]==[2]
+    assert not joins(selection=(1,3))["omissions"]
+    # Static calibration pairs test relative register and rank boundaries.
+    def matches(rule,frames):
+        notes=[dict(start=i*480,pitch=k,duration=60,velocity=70) for i,frame in enumerate(frames) for k in frame]
+        out=call("generator.run",strategy="prime_degrees",shape_notes=notes,seed=7,bars=3,
+                 input_policy=dict(match=rule,remove_matched=True))
+        assert out["original_indices"]==[i for i in range(1,len(notes)+1) if i not in {o["index"] for o in out["omissions"]}]
+        return [o["index"] for o in out["omissions"]]
+    for side,want in (("lower",[1]),("upper",[2])):
+        assert matches(dict(catalogue="vl_register_aware",side=side),[[51,57],[52,58],[45,52]])==want
+    assert matches(dict(catalogue="vl_spacing_targets",side="upper",span_target=12),
+                   [[40,43,50,54],[40,43,50,55]])==[8]
+    assert matches(dict(catalogue="vl_assignment_motion",motion_limit=3),
+                   [[40,60],[43,64],[44,67]])==[4]
+    assert matches(dict(catalogue="vl_contrary_outer",side="lower"),
+                   [[40,60],[43,64],[44,63],[44,64]])==[3]
+    for bad in (dict(catalogue="vl_assignment_motion"),dict(catalogue="vl_register_aware"),
+                dict(catalogue="vl_spacing_targets",span_target=22,side="upper"),
+                dict(catalogue="missing"),dict(catalogue="vl_common_tone",side="upper")):
+        r=mcp.native("tools/call",name="chart.morph",arguments=dict(req,source=raw.decode(),
+                     morph=dict(policy=dict(match=bad,transpose=-12))))
+        assert r["isError"],bad
+    print("Catalogue matches: one rule reached",len(repeated),"events. Verified index, rank, contact and gap guards.",flush=True)
+
 def window_checks():
     # Technical timing probes. The same repeated key at a fixed 4-tick
     # offset tests every planner. No content generation or playback.
@@ -422,6 +485,7 @@ def input_edit_matrix():
     assert not mismatches
 
 entries=cli("chart-morph","--catalog")["catalog"]
+catalogue_checks()
 window_checks()
 timing_checks()
 condition_checks()

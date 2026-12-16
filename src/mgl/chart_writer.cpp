@@ -328,6 +328,9 @@ Result<Json> morphChart(const Json& request) {
         return Json(JsonObject{{"catalog",std::move(rows)},{"policy_editors",policyEditors()}});
     }
     const auto& morph = request["morph"];
+    if (morph.isObject() && morph["policy"].contains("join_touching") &&
+        (morph.contains("strategy") || morph.contains("changes")))
+        return R::fail("chart.morph.policy","Use join_touching as a standalone policy");
     const bool native = morph.isObject() && morph.contains("input_policy");
     if (native && (!morph.contains("strategy") || morph.contains("changes") || morph.contains("policy")))
         return R::fail("chart.morph.input_policy",

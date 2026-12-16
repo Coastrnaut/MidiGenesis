@@ -781,6 +781,8 @@ def performance_groups(report, scored):
 def local_effects(row):
     effects = []
     events = [(c,e) for c in row["evidence"] for e in c["events"]]
+    events.extend((c,dict(index=o["index"],location=o["original"])) for c in row["evidence"]
+                  for o in c.get("omissions",[]))
     def locations(chosen):
         return [dict(lane=c["lane"],section=c["section"],index=e.get("index"),**e["location"])
                 for c,e in chosen]
@@ -794,14 +796,16 @@ def local_effects(row):
                 continue
             edits = [bundle[i-1] for i in check["indices"]]
             targets = [(c,e) for c,e in events if any(
-                (item.get("lane",row.get("default_lane")),item["section"],item["index"]) ==
-                (c["lane"],c["section"],e["index"]) for item in edits)]
+                (item.get("lane",row.get("default_lane")),item["section"])==(c["lane"],c["section"])
+                and ("policy" in item or item.get("index")==e["index"] or item.get("id")==e.get("id",""))
+                for item in edits)]
             contributions = {}
             for side, full in row["metric_delta"].items():
                 without = check["metric_delta_from_baseline"].get(side,{})
                 contributions[side] = {m:full.get(m,0)-without.get(m,0) for m in sorted(set(full)|set(without))
                                        if full.get(m,0)!=without.get(m,0)}
-            effects.append(dict(scope=check.get("by","attack"),indices=check["indices"],
+            label="policy" if any("policy" in item for item in edits) else "attack"
+            effects.append(dict(scope=check.get("by",label),indices=check["indices"],
                                 events=locations(targets), unchanged=not targets, gain=check["gain_with_change"],metric_delta=contributions))
     return effects
 
