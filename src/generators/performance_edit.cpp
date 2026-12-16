@@ -249,6 +249,26 @@ Result<PolicyResult> applyPolicy(const Json& policy, const Json& context, int le
     if (result.removed.size()==notes.size()) return invalid("Keep at least one editable event in the section");
     return result;
 }
+static const PerformanceEditor* timingEditor(const std::string& id) {
+    static const std::map<std::string, PerformanceEditor> editors{
+        {"pc_breakbeat_variation", {"start","grid","delay non-downbeat kick by one free subdivision, keep the original offset"}},
+        {"gv_ghost_variation", {"start duration","synchrony","align an existing quiet same-key precursor to a quarter beat before its anchor"}},
+        {"bi_syncopated_anticipation", {"start duration","synchrony","align sustained pre-bar pickups and interior offbeat attacks"}},
+        {"bi_call_response", {"start duration","synchrony","align sustained calls and half-beat responses after beat one"}},
+        {"bi_chromatic_walk", {"start duration","synchrony","align two existing semitone steps approaching a barline target"}},
+        {"ax_phase_shift", {"start duration","grid","align existing register pairs to subdivision grid and cap their gates"}},
+        {"at_stride", {"start duration","grid","alternating octave and chord pulse alignment"}},
+        {"at_ragtime_alternating", {"start duration","grid","alternating single and three-voice pulse alignment"}},
+        {"at_waltz", {"start duration","grid","sustained downbeat and short upper chords on later pulses"}},
+        {"at_sparse_comping_response", {"start duration","grid","late offbeat three or four voice chord alignment"}},
+        {"mp_register_accumulation", {"start duration velocity","grid","align simultaneous supplied layers on half beats as the layer count rises"}},
+        {"mp_additive_process", {"start duration velocity","grid","align half beats with staged existing accents"}},
+        {"tr_rhythmic_thinning", {"start duration","grid","align existing attacks at doubling window intervals, never omit unmatched attacks"}},
+    };
+    const auto it=editors.find(id);
+    return it==editors.end() ? nullptr : &it->second;
+}
+
 static const PerformanceEditor* passageEditor(const std::string& id) {
     static const std::map<std::string, PerformanceEditor> editors{
         {"ii_brass_call_response", {"duration velocity","handoff","alternate call and response levels with a half-beat breath"}},
@@ -279,6 +299,7 @@ static const PerformanceEditor* passageEditor(const std::string& id) {
 }
 
 const PerformanceEditor* editorFor(const std::string& id) {
+    if (const auto* timing=timingEditor(id)) return timing;
     if (const auto* passage = passageEditor(id)) return passage;
     if (const auto* curve = curveEditor(id)) return curve;
     static const PerformanceEditor drum{"velocity","accent","match existing GM key and onset within one eighth of a grid step"};
@@ -704,6 +725,162 @@ R editPassage(const std::string& id, Events notes, const StrategyInput& in, Rand
     return notes;
 }
 
+// Timing projections inspect the immutable source. A nearest-grid match
+// is deliberately local. Do not move across another attack or invent hits.
+R alignSupplied(const std::string& id, const Events& src, const StrategyInput& in, RandomStream& rng) {
+    Events out=src;
+    std::map<Tick,std::vector<std::size_t>> attacks;
+    for (std::size_t i=0;i<src.size();++i) attacks[src[i].start].push_back(i);
+    const auto& tm=in.ctx.timeMap;
+    const int cell=id=="mp_additive_process" ? 4+static_cast<int>(rng.below(3)) : 0;
+    Tick ordinal=0;
+    const int window=id=="tr_rhythmic_thinning" ? static_cast<int>(in.param("window_bars")) : 0;
+    for (int b=0;b<in.bars;++b) {
+        const int bar=in.startBar+b;
+        const auto meter=tm.meterAtBar(bar);
+        const Tick left=in.ctx.barTick(bar), right=in.ctx.barTick(bar+1), beat=tm.ticksPerBeat(bar);
+        if (beat<4) return R::fail("edit.grid","Unsupported beat length");
+        const bool compound=meter.denominator==8 &&
+            (meter.numerator==6 || meter.numerator==9 || meter.numerator==12);
+        const Tick pulse=compound ? beat*3 : beat;
+        const Tick h=beat/2;
+        const Tick tolerance=std::min<Tick>(15,beat/16);
+        const auto nearest=[](Tick x,Tick step){return ((x+step/2)/step)*step;};
+        for (auto it=attacks.lower_bound(left);it!=attacks.end() && it->first<right;++it) {
+            const auto& [on,group]=*it;
+            const Tick pos=on-left;
+            const auto& first=src[group.front()];
+            Tick target=on, cap=right-on;
+            int level=0;
+            if (id=="pc_breakbeat_variation") {
+                const Tick step=beat/(meter.numerator==6 ? 2 : 4);
+                const Tick slot=nearest(pos,step);
+                if (!slot || slot+step>=right-left || std::abs(slot-pos)>tolerance) continue;
+                for (auto i:group) {
+                    const auto& hit=src[i];
+                    if (hit.pitch!=gm::Kick || hit.end()+step>right) continue;
+                    const Tick to=on+step;
+                    const auto collision=[&](const Note& other) {
+                        return other.pitch==gm::Kick && &other!=&hit &&
+                            (std::abs(other.start-to)<=2*tolerance ||
+                             (other.start<hit.end()+step && other.end()>on));
+                    };
+                    if (std::none_of(src.begin(),src.end(),collision)) out[i].start=to;
+                }
+                continue;
+            } else if (id=="gv_ghost_variation") {
+                const auto next=std::next(it);
+                const auto amount=in.param("amount");
+                if (amount<=0 || group.size()!=1 || next==attacks.end() || first.velocity>40 ||
+                    first.duration>beat/4 || next->first<=left || next->first>right ||
+                    (next->first-left)%beat!=0) continue;
+                const auto anchor=[&](std::size_t i){return src[i].pitch==first.pitch && src[i].velocity>40;};
+                if (std::none_of(next->second.begin(),next->second.end(),anchor)) continue;
+                target=next->first-beat/4;
+                if (std::abs(target-on)>std::llround(amount*static_cast<double>(h)/3.0)) continue;
+                cap=h/3;
+            } else if (id=="bi_syncopated_anticipation") {
+                if (group.size()!=1) continue;
+                const Tick slot=nearest(pos,h);
+                if (slot<beat || (slot/h)%2!=1) continue;
+                target=left+slot;
+                if (target==right-h) {
+                    if (b+1==in.bars || first.end()<=right) continue;
+                    cap=h+beat;
+                } else cap=h;
+            } else if (id=="bi_call_response") {
+                if (group.size()!=1) continue;
+                if (b%2==0) {
+                    if (first.duration<beat || pos>tolerance) continue;
+                    target=left;
+                    cap=right-left;
+                } else {
+                    target=left+nearest(pos,h);
+                    if (target<left+beat) continue;
+                    cap=right-target;
+                }
+            } else if (id=="bi_chromatic_walk") {
+                if (b+1==in.bars || group.size()!=1 || right-left<3*beat) continue;
+                const auto one=[&](Tick tick)->const Note* {
+                    const auto p=attacks.lower_bound(tick-tolerance);
+                    if (p==attacks.end() || p->first>tick+tolerance || p->second.size()!=1) return nullptr;
+                    return &src[p->second.front()];
+                };
+                const Note *a=one(right-2*beat), *z=one(right-beat), *dest=one(right);
+                if (!a || !z || !dest || (&first!=a && &first!=z) ||
+                    std::abs(a->pitch-z->pitch)!=1 || a->pitch-z->pitch!=z->pitch-dest->pitch) continue;
+                target=right-(&first==a ? 2 : 1)*beat;
+                cap=beat;
+            } else if (id=="ax_phase_shift") {
+                if (group.size()!=2 || std::abs(first.pitch-src[group.back()].pitch)<12) continue;
+                const Tick step=compound ? beat/2 : beat/4;
+                target=left+nearest(pos,step);
+                cap=step/2;
+            } else if (id.starts_with("at_")) {
+                const bool chord=group.size()==3 || group.size()==4;
+                if (id=="at_sparse_comping_response") {
+                    const Tick slot=nearest(pos,pulse/2);
+                    if (!chord || slot*2<right-left || (slot/(pulse/2))%2!=1) continue;
+                    target=left+slot;
+                } else {
+                    const Tick slot=nearest(pos,pulse)/pulse;
+                    target=left+slot*pulse;
+                    if (id=="at_stride") {
+                        const bool oct=group.size()==2 && std::abs(first.pitch-src[group.back()].pitch)==12;
+                        if (slot%2==0 ? !oct : !chord) continue;
+                    } else if (id=="at_ragtime_alternating") {
+                        if (group.size()!=(slot%2==0 ? 1u : 3u)) continue;
+                    } else if (slot==0 ? group.size()!=1 : !chord) continue;
+                }
+                cap=id=="at_waltz" && target==left ? right-left : pulse/2;
+            } else if (id=="mp_register_accumulation") {
+                if (group.size()<2 || group.size()>static_cast<std::size_t>(b+1)) continue;
+                target=left+nearest(pos,h);
+                cap=h;
+            } else if (id=="mp_additive_process") {
+                target=left+nearest(pos,h);
+                Tick offset=ordinal+(target-left)/h;
+                int size=1;
+                while (size<cell && offset>=2*size) {offset-=2*size; ++size;}
+                level=offset%size==0 ? 92 : 76;
+                cap=h;
+            } else if (id=="tr_rhythmic_thinning") {
+                if (window>=in.bars || b<in.bars-window) continue;
+                target=in.ctx.barTick(in.startBar+in.bars-window);
+                cap=tm.ticksPerBeat(in.startBar+in.bars-window)/2;
+                if (!cap) continue;
+                for (int k=1; target<on-tolerance; ++k) {
+                    target+=cap;
+                    if (k%2==0) cap*=2;
+                }
+            } else return R::fail("edit.unknown","Missing timing adapter");
+            if (target<left || target>=right || std::abs(target-on)>tolerance || cap<1) continue;
+            // Pin the old release unless the native duration cap is shorter.
+            // Keep the whole attack together if a member cannot move safely.
+            if ((it!=attacks.begin() && std::prev(it)->first+tolerance>=target && target<on) ||
+                (std::next(it)!=attacks.end() && std::next(it)->first-tolerance<=target && target>on)) continue;
+            bool safe=true;
+            for (auto i:group) {
+                if (src[i].end()<=target) safe=false;
+                if (target<on && std::any_of(src.begin(),src.end(),[&](const Note& n){
+                    return n.pitch==src[i].pitch && n.start<on && n.end()>target;
+                })) safe=false;
+            }
+            if (!safe) continue;
+            int low=first.pitch;
+            for (auto i:group) low=std::min(low,src[i].pitch);
+            for (auto i:group) {
+                out[i].start=target;
+                out[i].duration=std::min(cap,src[i].end()-target);
+                if (level) out[i].velocity=level;
+                if (id=="mp_register_accumulation") out[i].velocity=src[i].pitch==low ? 84 : 66;
+            }
+        }
+        ordinal+=(right-left)/h;
+    }
+    return out;
+}
+
 R transform(const std::string& id, const Events& original, const StrategyInput& in, RandomStream& rng) {
     const auto start = in.ctx.barTick(in.startBar);
     const auto end = in.ctx.barTick(in.startBar + in.bars);
@@ -712,6 +889,7 @@ R transform(const std::string& id, const Events& original, const StrategyInput& 
     for (const auto& n : original)
         if (n.start < start || n.start >= end || n.duration <= 0 || n.duration > end - n.start)
             return R::fail("edit.scope","Editor requires fully contained events");
+    if (timingEditor(id)) return alignSupplied(id,original,in,rng);
     if (passageEditor(id))
         return editPassage(id,original,in,rng);
     if (curveEditor(id)) return editCurve(id, original, in, rng);
@@ -750,7 +928,7 @@ R transform(const std::string& id, const Events& original, const StrategyInput& 
         if (!(swing >= 0 && swing <= 1)) return R::fail("edit.amount","Swing must be in [0,1]");
         return applyGroove(original, findGroove("swing_8th").value(), swing, in.ctx);
     }
-    if (id.starts_with("gv_")) {
+    if (id.starts_with("gv_") && id!="gv_ghost_variation") {
         if (in.bars < 2 || (in.ctx.barTick(in.startBar + 1) - start) / (beat/2) < 2)
             return R::fail("edit.grid", "Groove needs two bars and two pulses per bar");
         for (int b = in.startBar; b < in.startBar + in.bars; ++b)
@@ -772,7 +950,7 @@ Result<Events> editPerformance(const GeneratorRegistry& registry, const std::str
     if (!entry) return R::fail("registry.unknown", "Unknown editor ID");
     if (!registry.enabled(id)) return R::fail("registry.disabled", "Editor is disabled");
     for (const auto& [key,value] : in.params) {
-        if (key == "grid_tolerance_ticks" && (id.starts_with("pc_") || id == "tr_drum_fill")) {
+        if (key == "grid_tolerance_ticks" && !timingEditor(id) && (id.starts_with("pc_") || id == "tr_drum_fill")) {
             if (!(value >= 0 && value <= 30 && value == std::floor(value)))
                 return R::fail("edit.tolerance","Use 0..30 whole ticks for percussion grid matching");
             continue;

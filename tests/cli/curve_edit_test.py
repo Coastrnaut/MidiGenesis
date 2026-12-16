@@ -238,9 +238,59 @@ def condition_checks():
         assert proc.returncode and not proc.stdout,bad
     print("Matched pitch edits",len(target),"intersection, voice and removal checks passed",flush=True)
 
+def timing_checks():
+    # Isolated receiver checks for sparse cases. No audio or file creation.
+    def hit(t, key, duration=48, level=80):
+        return dict(start=t, pitch=key, duration=duration, velocity=level)
+    def apply(name,notes):
+        result=call("generator.run",strategy=name,seed=7,bars=3,shape_notes=notes)["notes"]
+        assert len(result)==len(notes)
+        assert [e["pitch"] for e in result]==[e["pitch"] for e in notes]
+        return [{k:n[k] for k in notes[0]} for n in result]
+    kick="pc_breakbeat_variation"
+    for notes in ([hit(0,36)],[hit(120,38)],[hit(1800,36)],
+                  [hit(120,36),hit(244,36)],[hit(120,36,200),hit(360,36)]):
+        assert apply(kick,notes)[0]==notes[0],notes
+    assert apply(kick,[hit(125,36)])==[hit(245,36)]
+    ghost="gv_ghost_variation"
+    notes=[hit(364,72,80,36),hit(480,72)]
+    assert apply(ghost,notes)==[hit(360,72,80,36),notes[1]]
+    off=call("generator.run",strategy=ghost,seed=7,bars=3,shape_notes=notes,params=[dict(name="amount",value=0)])
+    assert all(all(a[k]==b[k] for k in a) for a,b in zip(notes,off["notes"]))
+    for wrong in ([notes[0]],[notes[0],hit(480,71)],[hit(364,72),notes[1]]):
+        assert apply(ghost,wrong)==wrong
+    pair=[hit(122,48,90),hit(122,60,90)]
+    assert apply("ax_phase_shift",pair)==[hit(120,48,60),hit(120,60,60)]
+    assert apply("ax_phase_shift",pair[:1])==pair[:1]
+    probe=[hit(963,50),hit(1443,49),hit(1920,48)]
+    assert apply("bi_chromatic_walk",probe)==[hit(960,50,51),hit(1440,49,51),probe[-1]]
+    assert apply("bi_chromatic_walk",probe[:2])==probe[:2]
+    for name in ("at_stride","at_sparse_comping_response","at_ragtime_alternating",
+                 "at_waltz","bi_call_response","bi_syncopated_anticipation",
+                 "mp_register_accumulation","mp_additive_process","tr_rhythmic_thinning"):
+        unmatched=[hit(63,60)]
+        assert apply(name,unmatched)==unmatched,name
+    req=part("KICK")["request"]
+    args=dict(strategy=kick,seed=7)
+    all_hits=call("chart.morph",source=raw.decode(),**req,morph=args)["event_changes"]
+    idx=all_hits[0]["index"]
+    isolated=call("chart.morph",source=raw.decode(),**req,morph=dict(args,indices=[idx]))
+    assert isolated["event_changes"]==[all_hits[0]] and isolated["midi_tracks"]==28
+    print("Timing and collision probes passed. Kick scope reduced from",len(all_hits),"to one.",flush=True)
+
 def passage_checks():
     # Prove each adapter works independently of the shared pitch and deletion policies.
     fixtures = {
+        "pc_breakbeat_variation": ("KICK",3,7),
+        "bi_syncopated_anticipation": ("BASS",3,7),
+        "bi_call_response": ("BASS",3,7),
+        "at_stride": ("GTL",3,7),
+        "at_ragtime_alternating": ("GTL",3,7),
+        "at_waltz": ("GTL",3,7),
+        "at_sparse_comping_response": ("GTL",3,7),
+        "mp_register_accumulation": ("CLAV",3,7),
+        "mp_additive_process": ("BASS",3,7),
+        "tr_rhythmic_thinning": ("BASS",3,7),
         "ii_brass_call_response": ("BASS",3,7),
         "ot_antiphonal": ("CLAV",3,7),
         "ot_sparse_to_dense": ("BASS",3,7),
@@ -272,6 +322,8 @@ def passage_checks():
         assert result["midi_tracks"]==28 and result["note_count"]==len(before)
         diff={e["index"]:e for e in result["event_changes"]}
         assert diff,name
+        if name in ["pc_breakbeat_variation","bi_syncopated_anticipation","bi_call_response","at_stride","at_ragtime_alternating","at_waltz","at_sparse_comping_response","mp_register_accumulation","mp_additive_process","tr_rhythmic_thinning"]:
+            assert any(n["start"]!=before[i-1]["start"] for i,n in diff.items()),name
         counts[name]=len(diff)
         actual=call("generator.run",strategy=name,seed=seed,bars=len(scope["context"]["metres"]),shape_notes=before)
         assert len(actual["notes"])==len(before)
@@ -334,6 +386,7 @@ def input_edit_matrix():
     assert not mismatches
 
 entries=cli("chart-morph","--catalog")["catalog"]
+timing_checks()
 condition_checks()
 passage_checks()
 input_edit_matrix()

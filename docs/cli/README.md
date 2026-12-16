@@ -240,6 +240,33 @@ require_above, bar, lane, plan and prior use inline values only. The server
 does not accept file paths. Run tests/cli/suggest_test.py with the Release
 binary directory as its argument for an isolated fixture check.
 
+#### Review22 timing editors
+
+Thirteen new direct editors can move existing attacks. They leave
+pitch and event count alone unless you supply a separate correction.
+Read `event_changes` before accepting. Movement can affect the score
+without helping the performance. Keep the original protected.
+
+| Strategy | Eligible supplied events |
+| --- | --- |
+| `pc_breakbeat_variation` | GM kick 36 away from beat one. Delays by one subdivision if the destination is free. Retains the original offset and gate. |
+| `gv_ghost_variation` | Quiet same-key precursor at velocity 40 or below before a stronger on-beat attack. Aligns to a quarter beat before the anchor. Never inserts a hit. |
+| `bi_syncopated_anticipation` | Sustained pickups into the next bar and isolated offbeats. |
+| `bi_call_response` | Long calls at the start of alternating bars and responses after beat one. |
+| `bi_chromatic_walk` | Two consecutive semitone approaches already present before a barline target. |
+| `ax_phase_shift` | Simultaneous pairs separated by at least an octave. |
+| `at_stride`, `at_ragtime_alternating`, `at_waltz`, `at_sparse_comping_response` | Existing pulse positions with the expected note counts, octave spans or late chord responses. |
+| `mp_register_accumulation`, `mp_additive_process` | Layered or staged half-beat attacks. These two also adjust velocity. |
+| `tr_rhythmic_thinning` | Attacks near the existing transition grid. Leaves all unmatched attacks intact. |
+
+Timing matches require a distance of at most 15 ticks or one sixteenth
+of a beat, whichever is smaller. This is the matching window. The kick
+move itself is a quarter of a beat, or half a beat for numerator six.
+Use explicit indices or a motion limit to keep that shift in scope.
+Other corrections retain the existing release where the gate cap permits.
+An empty match leaves the selection untouched. Use `chart-morph --catalog`
+to inspect all 157 direct editors. The CLI and MCP review tools share them.
+
 #### Review21 manual selection
 
 Use `match.fragment` to select a contiguous range within the selected

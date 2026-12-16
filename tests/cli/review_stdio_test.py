@@ -164,7 +164,7 @@ def fixture(d):
     drum=[op for op in controls if op["morph"]["strategy"].startswith(("pc_","drums_")) or op["morph"]["strategy"]=="tr_drum_fill"]
     controls=[op for op in controls if op not in drum]
     wrong=call("chart.review",**dict(args,edits=drum))
-    assert len(drum)==10 and all("chart.morph.role" in r["reason"] for r in wrong["summary"]["decisions"])
+    assert len(drum)==11 and all("chart.morph.role" in r["reason"] for r in wrong["summary"]["decisions"])
     assert len(controls)>=98
     for offset in range(0,len(controls),36):
         batch=controls[offset:offset+36]

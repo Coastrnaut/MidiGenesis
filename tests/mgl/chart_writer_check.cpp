@@ -112,7 +112,8 @@ MG_TEST_MAIN_ARGS(chart_writer_check, int argc, char** argv) {
             CHECK_WRITE(!collision && collision.error().code == "chart.write.overlap");
             auto ghost = request;
             ghost["morph"] = JsonObject{{"strategy","gv_ghost_variation"},{"seed",7}};
-            CHECK_WRITE(!morphChart(ghost));
+            auto existingGhost=morphChart(ghost);
+            CHECK_WRITE(existingGhost && existingGhost.value()["note_count"].asInt()==static_cast<int>(ghost["notes"].size()));
             auto manual = request;
             manual["morph"] = JsonObject{{"changes",JsonArray{JsonObject{{"index",1},{"start",1},{"duration",106},
                                                                          {"pitch",33},{"velocity",110}}}}};
