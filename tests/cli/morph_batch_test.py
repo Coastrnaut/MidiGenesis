@@ -15,7 +15,7 @@ def trial(*args):
     return result
 expanded=trial("--strategy","all")
 audit=expanded["catalogue"]
-assert audit["registered"]>=292 and len(audit["direct"])>=35
+assert audit["registered"]>=292 and len(audit["direct"])>=60
 assert set(audit["active"])|set(audit["skipped"])==set(audit["direct"])
 print("all performance profiles",audit,flush=True)
 assert expanded["complete"] and len({r["setting"]["strategy"] for r in expanded["decisions"]})>=3
@@ -32,8 +32,17 @@ else:
     assert a["recommendation"] is None
 b=trial("--indices","1","--strategy","ex_accent_shaping")
 assert not b["complete"] and b["recommendation"] is None
+assert b["completion_reason"]=="finite_settings" and not b["timed_out"]
+focus=["ex_articulation_contrast","ex_accent_shaping"]
+pins=[dict(strategy=focus[0],strength=1/6)]
+pinned=trial("--focus",",".join(focus),"--pins",json.dumps(pins))
+assert pinned["pinned"][0]["index"]==1 and pinned["pinned"][0]["midi_sha256"]==pinned["decisions"][0]["midi_sha256"]
+assert set(d["setting"]["strategy"] for d in pinned["decisions"])==set(focus)
+assert pinned["decisions"][0]["setting"]==pins[0]
+assert sum(r["requested"] for r in pinned["catalogue"]["coverage"].values())==50
+assert sum(r["pending"] for r in pinned["catalogue"]["coverage"].values())==0
 c=trial("--seconds","1.5")
-assert not c["complete"] and c["recommendation"] is None
+assert not c["complete"] and c["recommendation"] is None and c["timed_out"]
 print("distinct exports, winner or abstention, limited scope and timeout OK")
 
 server=folder/"morph_stdio.py" if (folder/"morph_stdio.py").exists() else Path("scripts/morph_stdio.py")
@@ -45,13 +54,17 @@ lines=[request(1,"initialize",protocolVersion="2025-11-25"),request(2,"tools/lis
        request(3,"tools/call",name="morph",arguments=dict(args,bin_dir=".")),
        request(4,"tools/call",name="morph",arguments=args),
        request(5,"tools/call",name="morph",arguments=dict(args,strategy="all")),
-       request(6,"tools/call",name="morph",arguments=dict(args,strategy="all",plan={"all_lanes":["start","velocity","duration"]}))]
-r=subprocess.run([sys.executable,"-I","-B",server,"--bin-dir",folder],input=("\n".join(lines)+"\n").encode(),capture_output=True,timeout=80)
+       request(6,"tools/call",name="morph",arguments=dict(args,strategy="all",plan={"all_lanes":["start","velocity","duration"]})),
+       request(7,"tools/call",name="morph",arguments=dict(args,focus=focus,pins=pins)),
+       request(8,"tools/call",name="morph",arguments=dict(args,focus=["ex_accent_shaping"],pins=pins))]
+r=subprocess.run([sys.executable,"-I","-B",server,"--bin-dir",folder],input=("\n".join(lines)+"\n").encode(),capture_output=True,timeout=115)
 out=[json.loads(line)["result"] for line in r.stdout.splitlines()]
 assert out[1]["tools"][0]["name"]=="morph" and out[2]["isError"]
 assert not out[3].get("isError"),out[3].get("content")
 assert out[4]["structuredContent"]["decisions"]==expanded["decisions"]
 assert out[5]["structuredContent"]["proposed"]==0
+assert out[6]["structuredContent"]["decisions"]==pinned["decisions"]
+assert out[7]["isError"]
 comparison=out[3]["structuredContent"]
 assert comparison["decisions"]==a["decisions"] and comparison["complete"]
 assert comparison["recommendation"]==a["recommendation"]

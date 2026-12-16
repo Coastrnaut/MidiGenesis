@@ -774,7 +774,7 @@ void registerMglTools(ToolRegistry& r) {
     morph.name = "chart.morph";
     morph.title = "Review changes to a supplied performance";
     morph.description = "Pass catalog=true alone for all strategies with compatibility. Otherwise use an intact chart.extract "
-                        "request plus source and morph. Apply one existing-part expression strategy and/or explicit changes "
+                        "request plus source and morph. Apply one existing-part performance strategy and/or explicit changes "
                         "by original 1-based index. Absolute overrides are applied last. No file or workspace writes.";
     morph.inputSchema.mutObject().erase("required");
     morph.outputSchema.mutObject().erase("required");
@@ -790,6 +790,8 @@ void registerMglTools(ToolRegistry& r) {
         "start":{"type":"integer","minimum":0},"duration":{"type":"integer","minimum":1},
         "pitch":{"type":"integer","minimum":0,"maximum":127},"velocity":{"type":"integer","minimum":1,"maximum":127}}}}
     }})js").value();
+    props["morph"]["properties"]["grid_tolerance_ticks"] = Json::parse(
+        R"({"type":"integer","minimum":0,"maximum":30,"description":"Percussion velocity matching only. Never moves events."})").value();
     morph.outputSchema["properties"]["catalog"] = Json::parse(R"({"type":"array","items":{"type":"object"}})").value();
     morph.outputSchema["properties"]["event_changes"] = props["morph"]["properties"]["changes"];
     morph.outputSchema["properties"]["event_changes"]["minItems"] = 0;

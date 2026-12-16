@@ -46,6 +46,8 @@ def discover():
         direct=bool(entry["edit_fields"])
         assert result["accepts_shape_notes"]==entry["accepts_shape_notes"]==direct
         assert entry["enabled"]==result["enabled"]
+        if direct:
+            assert all(result[k]==entry[k] for k in ("edit_fields","edit_effect","edit_constraint"))
         effect,_=registry.lens(entry)
         evidence="ID" if any(w in name for k,_,_ in registry.RULES for w in k.split("|")) else "category" if effect else "none"
         audit.append([name,entry["category"],",".join(entry["roles"]),entry["enabled"],direct,
@@ -111,17 +113,17 @@ def fixture(d):
     assert "interaction" in combined and len(combined["remove_one"])==2
     assert {x["lane"] for x in combined["evidence"]}=={"BASS","CLAV"}
     brief=call("morph.opportunities",**baseline,scopes=scopes,compact=True)
-    assert sum(len(g["ids"]) for g in brief["groups"])==brief["registered"] and len(brief["direct_ids"])>=35
+    assert sum(len(g["ids"]) for g in brief["groups"])==brief["registered"] and len(brief["direct_ids"])>=60
     controls=[{"morph":{"strategy":entry["id"],"seed":7,"indices":[2 if entry["id"]=="motif_metric_displacement" else 1]}} for entry in
               call("engines.search",accepts_shape_notes=True,limit=100)["items"]]
-    drum=[op for op in controls if op["morph"]["strategy"].startswith("pc_") or op["morph"]["strategy"]=="tr_drum_fill"]
+    drum=[op for op in controls if op["morph"]["strategy"].startswith(("pc_","drums_")) or op["morph"]["strategy"]=="tr_drum_fill"]
     controls=[op for op in controls if op not in drum]
     wrong=call("chart.review",**dict(args,edits=drum))
-    assert len(drum)==4 and all("chart.morph.role" in r["reason"] for r in wrong["summary"]["decisions"])
+    assert len(drum)==10 and all("chart.morph.role" in r["reason"] for r in wrong["summary"]["decisions"])
     reviewed=call("chart.review",**dict(args,edits=controls))
     rows=reviewed["comparison"]["results"]
     print("performance readback",[(r["index"],r["status"]) for r in rows],flush=True)
-    assert len(rows)>=31 and all("scores" in r for r in rows)
+    assert len(rows)>=50 and all("scores" in r for r in rows)
     assert all(e["index"] in r["edit"]["morph"]["indices"] and "pitch" not in e["changed_fields"] for r in rows for c in r["evidence"] for e in c["events"])
     locked=call("chart.review",**dict(args,edits=controls,compact=True,plan={"all_lanes":["velocity","duration","start"]}))
     assert all(r["status"] in ("refused","identical MIDI") for r in locked["summary"]["decisions"])

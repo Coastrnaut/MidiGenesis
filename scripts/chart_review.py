@@ -312,6 +312,12 @@ def evaluate(runner, base, part, edit, lead, track, baseline, reference, profile
         changes.append(dict(section=number_, lane=code, added=proposal["added"], removed=proposal["removed"],
                             locked_count=len(scope["request"]["locked_notes"]),
                             **ev.detail(original, after, proposal, runner.plan, step)))
+        op=step.get("morph",{})
+        if op.get("strategy")=="ax_rhythmic_mask":
+            notes=original["request"]["notes"]
+            indices=sorted(op.get("indices",range(1,len(notes)+1)))
+            changes[-1]["release_anchors"]=[dict(index=a,anchor_index=b,anchor_tick=notes[b-1]["start"],
+                intervening_indices=b-a-1) for a,b in zip(indices,indices[1:])]
     if alt is not None:
         require(alt==data, "supplied TAKE differs from verified edits or original source")
     scores, metrics = runner.score(current, lead, track)

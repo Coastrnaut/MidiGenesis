@@ -87,7 +87,7 @@ MG_TEST_MAIN_ARGS(chart_writer_check, int argc, char** argv) {
                 auto transform = request;
                 transform["morph"] = JsonObject{{"strategy",entry["id"]},{"seed",7}};
                 const auto id = entry["id"].asString();
-                const bool drumsOnly = id.starts_with("pc_") || id == "tr_drum_fill";
+                const bool drumsOnly = id.starts_with("drums_") || id.starts_with("pc_") || id == "tr_drum_fill";
                 if (!id.starts_with("ex_") && !id.starts_with("gv_"))
                     transform["morph"]["indices"] = JsonArray{id == "motif_metric_displacement" ? 2 : 1};
                 auto answer = tools.call("chart.morph", transform, ctx);
@@ -101,7 +101,7 @@ MG_TEST_MAIN_ARGS(chart_writer_check, int argc, char** argv) {
                 auto againMorph = morphChart(transform);
                 CHECK_WRITE(againMorph && answer->structured.dump() == againMorph.value().dump());
             }
-            CHECK_WRITE(compatible >= 35);
+            CHECK_WRITE(compatible >= 60);
             auto duplicate = request;
             auto& repeated = duplicate["notes"].mutArray();
             const auto duplicatedEvent = repeated.front();

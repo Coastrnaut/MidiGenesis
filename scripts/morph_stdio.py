@@ -30,6 +30,11 @@ PARAMS = {
     "strategy":{"type":"string","description":"both, all, or registry ID. Only existing performance controls edit. Other IDs inspect."},
     "seconds":{"type":"number","exclusiveMinimum":0,"maximum":30},
     "headroom_only":{"type":"boolean"},
+    "grid_tolerance_ticks":{"type":"integer","minimum":0,"maximum":30},
+    "focus":{"type":"array","items":{"type":"string"},"minItems":1,"maxItems":50},
+    "pins":{"type":"array","items":{"type":"object","required":["strategy","strength"],
+            "properties":{"strategy":{"type":"string"},"strength":{"type":"number","exclusiveMinimum":0,"maximum":1}},
+            "additionalProperties":False},"maxItems":50},
     "plan":{"type":"object"},"credit":{"type":"string","maxLength":4096},
     "indices":{"type":"array","maxItems":4096,"items":{"type":"integer","minimum":1}},
 }
@@ -224,7 +229,10 @@ def respond(req):
             else:
                 result = (invoke if params["name"]=="morph" else opportunities)(params.get("arguments"))
             reply["result"] = dict(structuredContent=result,content=[dict(type="text",text=json.dumps(result,ensure_ascii=False))])
-        except (ValueError,TypeError,RuntimeError,KeyError,AttributeError,OSError,IndexError,BudgetExpired) as error:
+        except BudgetExpired:
+            status=dict(timed_out=True,completion_reason="timeout",complete=False,recommendation=None)
+            reply["result"]=dict(isError=True,structuredContent=status,content=[dict(type="text",text="budget expired")])
+        except (ValueError,TypeError,RuntimeError,KeyError,AttributeError,OSError,IndexError) as error:
             reply["result"] = dict(isError=True,content=[dict(type="text",text=str(error)[:400] or "budget expired")])
     else:
         reply["error"] = dict(code=-32601,message="Unknown method or tool")

@@ -18,44 +18,108 @@ DYNAMICS = ("ex_accent_shaping", "ex_phrase_crescendo")
 COUNT = 50
 
 
-def settings(notes, profiles, deadline):
-    """Measure blends of the selected existing-event performance fields only."""
-    seen=set()
-    edits,knobs=[],[]
+def grid_diagnostics(name, candidates, metres, length, tolerance=0):
+    """Explain exact-grid percussion skips without changing any onset."""
+    toms={50,48,47,45,43,41}
+    if name not in ("pc_brush_accents","pc_tom_fill","pc_phrase_boundary_fills","tr_drum_fill"):
+        return {}
+    keys=({38} if name=="pc_brush_accents" else toms|{38} if name=="pc_phrase_boundary_fills" else toms)
+    ends=[m["start"] for m in metres[1:]]+[length]
+    points=[]
+    windows=[]
+    for i,(m,end) in enumerate(zip(metres,ends)):
+        beat=1920//m["denominator"]
+        step=beat//(2 if m["numerator"]==6 and name!="tr_drum_fill" else 4)
+        slots=(end-m["start"])//step
+        final=i+1==len(metres)
+        if name=="tr_drum_fill" and not final:
+            continue
+        if name=="pc_phrase_boundary_fills" and not final and (i+1)%(4 if len(metres)>=4 else 2):
+            continue
+        offset=slots//2 if name in ("pc_tom_fill","pc_phrase_boundary_fills") else 0
+        windows.append((m["start"]+offset*step,end))
+        points.extend(m["start"]+j*step for j in range(offset,slots))
+    relevant=[n for n in candidates if n["pitch"] in keys]
+    distances=[]
+    for n in relevant:
+        i=bisect.bisect_left(points,n["start"])
+        if points:
+            distances.append(min(abs(t-n["start"]) for t in points[max(0,i-1):i+1]))
+    distances.sort()
+    def pct(k):
+        return distances[((len(distances)-1)*k)//100] if distances else None
+    return dict(matching_keys=len(relevant),in_profile_window=sum(
+                    any(a<=n["start"]<b for a,b in windows) for n in relevant),exact_profile_slots=distances.count(0),
+                nearest_slot_ticks=pct(0),median_slot_ticks=pct(50),p95_slot_ticks=pct(95),
+                max_slot_ticks=pct(100),tolerance_ticks=tolerance,
+                within_distance=sum(d<=tolerance for d in distances),profile_grid="nearest" if tolerance else "exact")
+
+
+def settings(notes, profiles, deadline, pins):
+    """Place explicit controls first, then deduplicate quantized blends."""
+    seen={}
+    edits,knobs,trace=[],[],[]
+
+    def add(name,strength):
+        if time.monotonic()>=deadline:
+            raise cr.BudgetExpired()
+        changes=[]
+        for j,fields in profiles[name].items():
+            note=notes[j-1]
+            change={"index":j}
+            for key,value in fields.items():
+                adjusted=round(note[key]+(value-note[key])*strength)
+                if adjusted!=note[key]:
+                    change[key]=adjusted
+            if len(change)>1:
+                changes.append(change)
+        if not changes:
+            return None
+        identity=tuple(tuple(sorted(c.items())) for c in changes)
+        if identity not in seen:
+            edits.append({"morph":{"changes":changes}})
+            knobs.append(dict(strategy=name,strength=strength))
+            seen[identity]=len(edits)
+        return seen[identity]
+
+    for pin in pins:
+        name=pin["strategy"]
+        idx=add(name,pin["strength"]) if name in profiles else None
+        trace.append(dict(pin,index=idx,status="queued" if idx else "no change" if name in profiles else "skipped"))
     first=max(1,COUNT//max(1,len(profiles)))
     for steps in (first,first*2,first*4,first*8,first*16):
         for i in range(1,steps+1):
             if steps>first and i%2==0:
                 continue
-            for name,target in profiles.items():
-                if time.monotonic()>=deadline:
-                    raise cr.BudgetExpired()
-                changes=[]
-                for j,fields in target.items():
-                    original=notes[j-1]
-                    change={"index":j}
-                    for key,value in fields.items():
-                        v=round(original[key]+(value-original[key])*i/steps)
-                        if v!=original[key]:
-                            change[key]=v
-                    if len(change)>1:
-                        changes.append(change)
-                identity=tuple(tuple(sorted(c.items())) for c in changes)
-                if not changes or identity in seen:
-                    continue
-                seen.add(identity)
-                edits.append({"morph":{"changes":changes}})
-                knobs.append(dict(strategy=name,strength=i/steps))
-                if len(edits)==COUNT:
-                    return edits,knobs
-    return edits,knobs
+            for name in profiles:
+                if len(edits)>=COUNT:
+                    return edits,knobs,trace
+                add(name,i/steps)
+    return edits,knobs,trace
+
+
+def choose_profiles(controls,strategy,focus,pins):
+    if focus is not None:
+        cr.require(strategy in ("both","all") and isinstance(focus,list) and 1<=len(focus)<=COUNT
+                   and all(isinstance(n,str) and n in controls for n in focus)
+                   and len(focus)==len(set(focus)), "choose unique supported editors in focus")
+    chosen=list(focus or (DYNAMICS if strategy=="both" else controls if strategy=="all" else (strategy,)))
+    cr.require(isinstance(pins,list) and len(pins)<=COUNT, "pin up to 50 prior settings")
+    for pin in pins:
+        cr.require(isinstance(pin,dict) and set(pin)=={"strategy","strength"} and
+                   isinstance(pin["strategy"],str) and pin["strategy"] in controls and
+                   type(pin["strength"]) in (int,float) and 0<pin["strength"]<=1,
+                   "each pin requires a supported strategy and strength in (0,1]")
+        cr.require(pin["strategy"] in chosen, "include every pin in the selected profiles")
+    return chosen
 
 
 def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both", seconds=30,
           indices=None, lead_section=None, credit=None, plan=None, patch_check=None, history=None,
-          bin_dir=None, replay=None, resume=None, headroom_only=False):
+          bin_dir=None, replay=None, resume=None, headroom_only=False, focus=None, pins=None, grid_tolerance_ticks=0):
     start = time.monotonic()
     cr.require(type(seconds) in (int,float) and 0 < seconds <= 30, "seconds must be in (0,30]")
+    cr.require(type(grid_tolerance_ticks) is int and 0<=grid_tolerance_ticks<=30,"use 0..30 whole ticks")
     cr.require(isinstance(strategy,str) and strategy,"select a strategy ID")
     guards=json.loads(cr.bounded_file(ev.safe(plan),262144),object_pairs_hook=cr.unique) if plan else {}
     ev.plan_scopes(guards,[],lane,section)
@@ -95,7 +159,9 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
                     locks[j].update(lock.get("fields",["start","duration","pitch","velocity"]))
         controls={s["id"]:s["edit_fields"].split() for s in catalogue if s["id"] in enabled and s.get("edit_fields")}
         cr.require(controls,"native performance metadata missing, use matching binaries")
-        audit=dict(registered=len(names),direct=sorted(controls),skipped={},active={})
+        pins=[] if pins is None else pins
+        chosen=choose_profiles(controls,strategy,focus,pins)
+        audit=dict(requested_profiles=chosen,registered=len(names),direct=sorted(controls),skipped={},active={})
         if strategy=="all" or strategy not in (*controls,"both"):
             scopes=[dict(lane=lane,section=section)]
             if indices is not None:
@@ -117,7 +183,7 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
             t=note["start"]
             bar=bars[bisect.bisect_right(bars,t)-1]
             return (t-bar)%max(1,starts[bar]//2)==0
-        for name in (DYNAMICS if strategy=="both" else controls if strategy=="all" else (strategy,)):
+        for name in chosen:
             if name not in enabled:
                 audit["skipped"][name]="disabled or incompatible"
                 continue
@@ -128,11 +194,19 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
                 audit["skipped"][name]="field locked"
                 continue
             candidates=[notes[j-1] for j in allowed]
+            if name=="ax_rhythmic_mask":
+                audit["release_anchors"]=[dict(index=i,anchor_index=j,anchor_tick=notes[j-1]["start"],
+                    intervening_indices=j-i-1) for i,j in zip(allowed,allowed[1:])]
             aligned=sum(map(on_grid,candidates))
             audit["alignment"][name]=dict(selected=len(candidates),exact_half_beats=aligned,
                 upper_register=sum(n["pitch"]>=69 for n in candidates),lane=lane,section=section)
+            residual=grid_diagnostics(name,candidates,part["context"]["metres"],part["end_tick"]-part["begin_tick"],grid_tolerance_ticks)
+            audit["alignment"][name].update(residual)
             req=work/"shape.json"
-            req.write_text(json.dumps(dict(part["request"],morph={"strategy":name,"seed":0,"indices":allowed})),encoding="utf-8")
+            op={"strategy":name,"seed":0,"indices":allowed}
+            if residual and grid_tolerance_ticks:
+                op["grid_tolerance_ticks"]=grid_tolerance_ticks
+            req.write_text(json.dumps(dict(part["request"],morph=op)),encoding="utf-8")
             try:
                 proposal=runner.call(runner.cli,"chart-morph",req,"--base",base)
             except ValueError as exc:
@@ -151,7 +225,15 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
                 audit["active"][name]=sum(bool(v) for v in target.values())
             else:
                 reason="no change in selection"
-                if name=="gv_accent_redistribution" and not any(n["pitch"]>=69 for n in candidates):
+                if residual and not residual["matching_keys"]:
+                    reason="no matching GM keys"
+                elif residual and not residual["within_distance"]:
+                    reason="no attacks on the required grid in the profile window"
+                elif name.startswith("arp_") and len({n["start"] for n in notes})==len(notes):
+                    reason="no simultaneous supplied voices"
+                elif name.startswith("drums_"):
+                    reason="no unique matching key/onset needing an accent change"
+                elif name=="gv_accent_redistribution" and not any(n["pitch"]>=69 for n in candidates):
                     reason="no upper-register attacks (MIDI key >= 69)"
                 elif name=="gv_laid_back_bass" and all(n["pitch"]>=69 for n in candidates):
                     reason="no lower-register attacks (MIDI key < 69)"
@@ -159,10 +241,13 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
                                                "ex_ensemble_timing","ot_timbral_handoff","additive_meter_riff"):
                     reason="no exact half-beat grid matches"
                 audit["skipped"][name]=reason
-        edits,knobs=settings(notes,profiles,start+seconds)
+        edits,knobs,trace=settings(notes,profiles,start+seconds,pins)
+        for control in trace:
+            if control["status"]=="skipped":
+                control["reason"]=audit["skipped"].get(control["strategy"],"unavailable")
         if not edits:
             return dict(requested=COUNT,proposed=0,scored=0,distinct=0,eligible=0,complete=False,
-                        catalogue=audit,decision="retain original: no distinct performance settings",recommendation=None)
+                        catalogue=audit,pinned=trace,completion_reason="no_distinct_settings",timed_out=False,decision="retain original: no distinct performance settings",recommendation=None)
         path = work/"settings.json"
         path.write_text(json.dumps(edits,separators=(",",":")),encoding="utf-8")
         args = SimpleNamespace(source=src,sha256=sha256,edits=path,bin_dir=folder,plan=plan,
@@ -173,6 +258,26 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
         report = cr.review(args)
         cr.require(cr.bounded_file(src,262144)==raw,"original changed")
         rows = report["results"]
+        for control in trace:
+            idx=control["index"]
+            if idx is not None:
+                row=rows[idx-1] if idx<=len(rows) else {}
+                control.update(status=row.get("status","pending"),delta=row.get("delta"),
+                               midi_sha256=row.get("scores",{}).get("midi_sha256"))
+        audit["coverage"]={}
+        for name in profiles:
+            planned=[i for i,knob in enumerate(knobs,1) if knob["strategy"]==name]
+            checked=[r for r in rows if r["index"] in planned]
+            audit["coverage"][name]=dict(requested=len(planned),evaluated=sum("scores" in r for r in checked),
+                    pending=len(planned)-len(checked),eligible=sum(r["status"]=="eligible" for r in checked),
+                    distinct_exports=len({r["scores"]["midi_sha256"] for r in checked if "scores" in r}))
+        hashes={}
+        for row in rows:
+            if "scores" in row:
+                digest=row["scores"]["midi_sha256"]
+                hashes.setdefault(digest,set()).add(knobs[row["index"]-1]["strategy"])
+        audit["cross_editor_shared_exports"]=sum(len(ids)>1 for ids in hashes.values())
+        audit["cross_editor_duplicate_count"]=sum(len(ids)-1 for ids in hashes.values())
         top = report["recommendation"]
         distinct = report["counts"]["distinct_changed_midi"]
         complete = distinct==COUNT
@@ -188,7 +293,9 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
                           reason=r.get("reason"),chart=r.get("scores",{}).get("chart"),
                           midi=r.get("scores",{}).get("midi"),midi_sha256=r.get("scores",{}).get("midi_sha256"),
                           source_sha256=r.get("source_sha256"),delta=r.get("delta")) for r in rows]
-        return dict(catalogue=audit,requested=COUNT,proposed=len(edits),scored=report["counts"]["evaluated"],
+        completion=("complete" if complete else "timeout" if report["timed_out"] else
+                    "finite_settings" if len(edits)<COUNT else "insufficient_distinct_exports")
+        return dict(catalogue=audit,pinned=trace,completion_reason=completion,requested=COUNT,proposed=len(edits),scored=report["counts"]["evaluated"],
                     distinct=distinct,complete=complete,distinct_eligible_midi=report["distinct_eligible_midi"],
                     distinct_shortlist=report["distinct_shortlist"],raw_dual_gains=report["raw_dual_gains"],
                     dual_gains_with_motion_flags=report["dual_gains_with_motion_flags"],
@@ -211,6 +318,9 @@ def main():
         parser.add_argument("--"+name,required=True)
     parser.add_argument("--section",type=int,required=True)
     parser.add_argument("--strategy",help="both (dynamics), all (performance), or a registry ID. Other IDs return observations.",default="both")
+    parser.add_argument("--grid-tolerance-ticks",type=int,default=0)
+    parser.add_argument("--focus",type=lambda v:v.split(","),help="comma-separated performance editor IDs")
+    parser.add_argument("--pins",type=json.loads,help="JSON array of prior strategy/strength pairs")
     parser.add_argument("--seconds",type=float,default=30)
     parser.add_argument("--lead-section",type=int)
     parser.add_argument("--indices",type=lambda text:[int(x) for x in text.split(",")])
@@ -226,7 +336,7 @@ def main():
         args=parser.parse_args()
         if args.edits:
             import deliver_review as delivery
-            cr.require(args.reference_midi and args.midi_sha256 and args.strategy=="both" and args.indices is None and not args.headroom_only and
+            cr.require(args.reference_midi and args.midi_sha256 and args.strategy=="both" and args.indices is None and not args.headroom_only and args.focus is None and args.pins is None and not args.grid_tolerance_ticks and
                        all(getattr(args,k) is None for k in ("history","resume","replay","credit")),
                        "supply credited reference MIDI and hash without profile or history options")
             supplied=delivery.load(args.edits)
@@ -248,7 +358,7 @@ def main():
             result=morph(**vars(args))
         print(json.dumps(result,allow_nan=False,separators=(",",":")))
     except cr.BudgetExpired:
-        print(json.dumps({"timed_out":True,"complete":False,"recommendation":None}))
+        print(json.dumps({"timed_out":True,"completion_reason":"timeout","complete":False,"recommendation":None}))
         return 3
     except (ValueError,RuntimeError,KeyError,IndexError,OSError,TypeError,AttributeError) as exc:
         print(json.dumps({"error":str(exc),"recommendation":None}),file=sys.stderr)

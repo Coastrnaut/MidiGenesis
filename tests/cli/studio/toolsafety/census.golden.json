@@ -854,7 +854,7 @@
    ],
    "class": "read_only",
    "closed": true,
-   "description_sha256": "cf93f2ff1d9c1b364bcafc5fe3cd391e9c8821c9b6c0b8eb0ef3a0dce79d1a4c",
+   "description_sha256": "ba862fcf8b01c23f3ad0207ef6cd1730aebd5ff5e768948f41f6a1f0143bf2aa",
    "grant": "",
    "hosts": [
     "midigenesis_mcp",
@@ -864,7 +864,7 @@
    "name": "chart.morph",
    "required_ok": true,
    "roles": [],
-   "schema_sha256": "f911d46981907226c5ed011deb7820bf6dd4cd8530597c4c0cfe4b6660ebd074",
+   "schema_sha256": "41c47288a08c863947bd7c1a37f24efae336d59ed478e6df95bee0f70b286516",
    "source": "registry",
    "strict": false,
    "unbounded_numbers": 12,

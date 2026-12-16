@@ -325,7 +325,7 @@ Result<Json> morphChart(const Json& request) {
     if (!morph.isObject() || (!morph.contains("strategy") && !morph.contains("changes")))
         return R::fail("chart.morph.request", "Specify an existing-part strategy or explicit note changes");
     for (const auto& entry : morph.asObject())
-        if (entry.first != "strategy" && entry.first != "seed" && entry.first != "indices" && entry.first != "changes")
+        if (entry.first != "strategy" && entry.first != "seed" && entry.first != "indices" && entry.first != "changes" && entry.first != "grid_tolerance_ticks")
             return R::fail("chart.morph.request", "Unknown morph field");
     Json query = JsonObject{{"source",request["source"]},{"dialect",request["dialect"]},{"lane",request["lane"]},
                             {"section",request["section"]},{"source_sha256",request["source_sha256"]}};
@@ -358,24 +358,31 @@ Result<Json> morphChart(const Json& request) {
         const auto score = toComposition(built->song, built->doc);
         const auto begin = extracted.value()["begin_tick"].asInt();
         gen::StrategyInput input;
+        if (morph.contains("grid_tolerance_ticks")) {
+            if (!bounded(morph["grid_tolerance_ticks"], 0, 30))
+                return R::fail("chart.morph.tolerance","Use 0..30 whole ticks");
+            input.params["grid_tolerance_ticks"] = morph["grid_tolerance_ticks"].asDouble();
+        }
         input.ctx.timeMap = score.timeMap;
         input.ctx.key = score.key;
         input.startBar = score.timeMap.tickToBar(begin).bar;
         input.bars = built->doc.sections.at(static_cast<std::size_t>(request["section"].asInt() - 1)).bars;
         std::vector<Note> given;
         for (const auto& n : notes)
-            given.push_back({0, begin + n["start"].asInt(), n["duration"].asInt(),
+            given.push_back({static_cast<StableId>(given.size() + 1), begin + n["start"].asInt(), n["duration"].asInt(),
                              static_cast<int>(n["pitch"].asInt()), static_cast<int>(n["velocity"].asInt())});
         RandomStream rng(static_cast<std::uint64_t>(morph["seed"].asInt()));
-        const bool percussion = id.starts_with("pc_") || id == "tr_drum_fill";
+        const bool percussion = id.starts_with("drums_") || id.starts_with("pc_") || id == "tr_drum_fill";
         if (percussion && extracted.value()["context"]["channel"].asInt() != 9)
             return R::fail("chart.morph.role","This editor requires an existing percussion lane");
+        if ((id.starts_with("arp_") || id.starts_with("bass_") || id.starts_with("comp_")) && extracted.value()["context"]["channel"].asInt() == 9)
+            return R::fail("chart.morph.role","This articulation requires a pitched lane");
         // A figure uses only the requested events. Other controls need lane context.
         const bool subset = !selected.empty() && (id.starts_with("motif_") || id == "ax_rhythmic_mask");
         std::vector<Note> figure;
         if (subset)
             for (int index : selected) figure.push_back(given.at(static_cast<std::size_t>(index - 1)));
-        auto shaped = gen::editPerformance(id, subset ? figure : given, input, rng);
+        auto shaped = gen::GeneratorRegistry::builtin().edit(id, subset ? figure : given, input, rng);
         if (!shaped) return shaped.error();
         if (subset) {
             std::size_t j = 0;
@@ -391,7 +398,7 @@ Result<Json> morphChart(const Json& request) {
             notes[i]["duration"] = n.duration;
             notes[i]["velocity"] = n.velocity;
         }
-    } else if (morph.contains("seed") || morph.contains("indices")) {
+    } else if (morph.contains("seed") || morph.contains("indices") || morph.contains("grid_tolerance_ticks")) {
         return R::fail("chart.morph.strategy", "Seed and indices require a strategy");
     }
     if (morph.contains("changes")) {

@@ -114,6 +114,9 @@ public:
     // Validates parameters (unknown/out-of-range rejected), fills defaults, runs with a substream named by id.
     // substreamById=false runs every strategy on the same stream (used by the catalog alias check).
     Result<std::vector<Note>> run(const std::string& id, StrategyInput input, const RandomStream& seedStream, bool substreamById = true) const;
+    // Edit never falls back to run(). Keep input order and identity, even on coincident events.
+    Result<std::vector<Note>> edit(const std::string& id, const std::vector<Note>& supplied,
+                                  StrategyInput input, RandomStream& rng) const;
     std::size_t size() const { return entries_.size(); }
     static const GeneratorRegistry& builtin();  // the documented catalog (MG-059)
 

@@ -160,7 +160,7 @@ ToolOutcome runStrategy(const std::string& tool, const std::string& id, const Js
     }
     auto shapeNotes = [&]() -> Result<std::vector<Note>> {
         RandomStream rng(seed);
-        return gen::editPerformance(s.id, given_notes, bc.input, rng);
+        return registry().edit(s.id, given_notes, bc.input, rng);
     };
     auto notes = shaping ? shapeNotes()
                  : follow ? gen::runFollowingChords(registry(), id, bc.input, RandomStream(seed))
@@ -269,6 +269,11 @@ ToolOutcome describe(const Json& a, ToolContext&) {
     r["enabled"] = Json(registry().enabled(s.id));
     r["accepts_shape_notes"] = Json(gen::performanceEditor(s.id));
     if (a["metadata_only"].asBool()) {
+        if (const auto* editor = gen::editorFor(s.id)) {
+            r["edit_fields"] = Json(editor->fields);
+            r["edit_effect"] = Json(editor->effect);
+            r["edit_constraint"] = Json(editor->constraint);
+        }
         if (a.contains("control") || a.contains("chord_response") || a.contains("values") ||
             a.contains("declares") || a.contains("chord_shift"))
             return fail("mcp.generator.metadata_only", "Metadata queries cannot request probes", "/metadata_only");

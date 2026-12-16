@@ -163,7 +163,11 @@ def classify(registry, lines):
         adapter=entry["accepts_shape_notes"] and bool(entry.get("edit_fields"))
         roles=set(entry["roles"])
         # The native existing-part adapters accept any permitted section performance.
-        allowed=[i for i,line in enumerate(lines) if adapter or not line[0]["role"] or line[0]["role"] in roles]
+        drums=adapter and (name.startswith(("pc_","drums_")) or name=="tr_drum_fill")
+        pitched=adapter and name.startswith(("arp_","bass_","comp_"))
+        allowed=[i for i,line in enumerate(lines) if
+                 (not drums or line[0].get("channel")==9) and (not pitched or line[0].get("channel")!=9) and
+                 (adapter or not line[0]["role"] or line[0]["role"] in roles)]
         allowed.sort(key=lambda i:lines[i][0]["role"] is None)
         if effect in ("foreground","response","handoff","synchrony","harmony","parallel","spacing","common"):
             # Linked observations may include a partner of a different role.
@@ -176,9 +180,11 @@ def classify(registry, lines):
         reason=None
         if not entry["enabled"]:
             reason="disabled in registry"
-        elif adapter and (name.startswith("pc_") or name=="tr_drum_fill") and not any(
+        elif adapter and (name.startswith(("pc_","drums_")) or name=="tr_drum_fill") and not any(
                 e.get("channel")==9 for e in table.values()):
             reason="requires existing GM percussion events"
+        elif pitched and not allowed:
+            reason="requires an existing pitched lane"
         elif not effect:
             reason="no diagnostic mapping for this family"
         elif not allowed and key[:1]!=("linked",):

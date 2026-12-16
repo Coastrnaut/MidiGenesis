@@ -16,6 +16,18 @@
 
 namespace mg::gen {
 const PerformanceEditor* editorFor(const std::string& id) {
+    static const PerformanceEditor drum{"velocity","accent","match existing GM key and onset within one eighth of a grid step"};
+    static const PerformanceEditor arp{"duration velocity","release","chord emphasis and gate only, no pitch or attack movement"};
+    static const PerformanceEditor bass{"duration velocity","accent","cap gates and apply style accents at matching bass slots"};
+    static const auto bassIds = bassStyles();
+    if (id.starts_with("bass_") && std::find(bassIds.begin(), bassIds.end(), id.substr(5)) != bassIds.end()) return &bass;
+    static const PerformanceEditor chord{"duration velocity","release","gate and accent only, matching supplied chord voices"};
+    static const auto compIds = compStyles();
+    if (id.starts_with("comp_") && std::find(compIds.begin(), compIds.end(), id.substr(5)) != compIds.end()) return &chord;
+    static const auto styles = drumStyles();
+    static const auto patterns = arpPatterns();
+    if (id.starts_with("drums_") && std::find(styles.begin(), styles.end(), id.substr(6)) != styles.end()) return &drum;
+    if (id.starts_with("arp_") && std::find(patterns.begin(), patterns.end(), id.substr(4)) != patterns.end()) return &arp;
     static const std::map<std::string, PerformanceEditor> editors{
         {"ex_accent_shaping", {"velocity","accent","existing attacks"}},
         {"ex_phrase_crescendo", {"velocity","dynamics","existing attacks"}},
@@ -108,6 +120,17 @@ bool tom(int pitch) {
 // Project only the velocity/gate term onto existing hits. Never run a catalogue
 // callback that builds its own grid, draws pitches or inserts accompanying parts.
 R envelope(const std::string& id, Events notes, const StrategyInput& in, RandomStream& rng) {
+    const Tick tolerance = in.params.contains("grid_tolerance_ticks")
+        ? static_cast<Tick>(in.param("grid_tolerance_ticks")) : 0;
+    // Associate an existing hit with a nearby slot only for measuring velocity.
+    // Never move the hit. An exact tie between adjacent slots is ambiguous.
+    auto slot = [tolerance](Tick actual, Tick step, Tick limit) -> std::optional<Tick> {
+        if (actual < 0 || actual >= limit || step < 1) return std::nullopt;
+        const Tick nearest = ((actual + step / 2) / step) * step;
+        const Tick distance = std::abs(nearest - actual);
+        if (nearest >= limit || distance > tolerance || distance * 2 >= step) return std::nullopt;
+        return nearest;
+    };
     const Tick origin = in.ctx.barTick(in.startBar);
     const Tick end = in.ctx.barTick(in.startBar + in.bars);
     if (id.starts_with("ne_")) {
@@ -126,9 +149,9 @@ R envelope(const std::string& id, Events notes, const StrategyInput& in, RandomS
         if (quantum <= 0 || end - window.value() < quantum) return R::fail("edit.grid","Invalid transition grid");
         const auto steps = (end - window.value()) / quantum;
         for (auto& n : notes) {
-            const auto dt = n.start - window.value();
-            if (dt < 0 || dt % quantum != 0 || dt / quantum >= steps) continue;
-            const auto j = dt / quantum;
+            const auto dt = slot(n.start - window.value(), quantum, end - window.value());
+            if (!dt || *dt / quantum >= steps) continue;
+            const auto j = *dt / quantum;
             if (id == "tr_energy_ramp") n.velocity = 60 + static_cast<int>(60 * (j + 1) / steps);
             else if (tom(n.pitch)) n.velocity = 70 + static_cast<int>(50 * j / steps);
         }
@@ -165,12 +188,13 @@ R envelope(const std::string& id, Events notes, const StrategyInput& in, RandomS
             n.velocity = 50 + static_cast<int>(std::lround(60 * std::abs(u * pmath::cos(2 * pi * (b + 0.5) / 8))));
         } else if (id.starts_with("pc_")) {
             const Tick step = beat / (bar / beat == 6 ? 2 : 4);
-            if (t % step) continue;
+            const auto hit = slot(t, step, bar);
+            if (!hit) continue;
             const int slots = static_cast<int>(bar / step);
-            const int j = static_cast<int>(t / step) - slots / 2;
+            const int j = static_cast<int>(*hit / step) - slots / 2;
             const int denom = std::max(1, slots - slots / 2 - 1);
             if (id == "pc_brush_accents" && n.pitch == 38)
-                n.velocity = t % beat == 0 && (t / beat) % 2 ? 103 : 22 + 6 * static_cast<int>((t % beat) / step);
+                n.velocity = *hit % beat == 0 && (*hit / beat) % 2 ? 103 : 22 + 6 * static_cast<int>((*hit % beat) / step);
             if (id == "pc_tom_fill" && tom(n.pitch) && j >= 0) n.velocity = 90 + 25 * j / denom;
             if (id == "pc_phrase_boundary_fills" && j >= 0 && (tom(n.pitch) || n.pitch == 38) &&
                 ((b + 1) % (in.bars >= 4 ? 4 : 2) == 0 || b + 1 == in.bars))
@@ -201,6 +225,34 @@ R transform(const std::string& id, const Events& original, const StrategyInput& 
     for (const auto& n : original)
         if (n.start < start || n.start >= end || n.duration <= 0 || n.duration > end - n.start)
             return R::fail("edit.scope","Editor requires fully contained events");
+    if (id.starts_with("bass_")) return editBassPerformance(id.substr(5), in.ctx, original, rng);
+    if (id.starts_with("comp_")) {
+        CompSpec s;
+        s.style = id.substr(5);
+        s.startBar = in.startBar;
+        s.bars = in.bars;
+        return editChordPerformance(s, in.ctx, original, rng);
+    }
+    if (id.starts_with("drums_")) {
+        DrumSpec s;
+        s.style = id.substr(6);
+        s.startBar = in.startBar;
+        s.bars = in.bars;
+        s.energy = in.param("energy");
+        s.energyVelocity = in.param("energy_velocity") >= 0.5;
+        s.velocityScale = in.param("velocity");
+        s.rules = static_cast<int>(in.param("rules"));
+        return editDrumPerformance(s, in.ctx, original, rng);
+    }
+    if (id.starts_with("arp_")) {
+        ArpSpec s;
+        s.pattern = id.substr(4);
+        s.startBar = in.startBar;
+        s.bars = in.bars;
+        s.gate = in.param("gate");
+        s.notesPerBeat = 4;
+        return editArpPerformance(s, in.ctx, original, rng);
+    }
     if (id.starts_with("ex_")) return ex::shapeExpression(id, original, in, rng);
     if (id.starts_with("motif_") || id == "ax_rhythmic_mask") return figureEdit(id, original, end, beat);
     if (id == "groove_swing_riff") {
@@ -220,7 +272,22 @@ R transform(const std::string& id, const Events& original, const StrategyInput& 
 }
 } // namespace
 
-Result<Events> editPerformance(const std::string& id, const Events& original, const StrategyInput& in, RandomStream& rng) {
+Result<Events> GeneratorRegistry::edit(const std::string& id, const Events& original, StrategyInput in, RandomStream& rng) const {
+    const auto* entry = find(id);
+    if (!entry) return R::fail("registry.unknown", "Unknown editor ID");
+    if (!entry->enabled) return R::fail("registry.disabled", "Editor is disabled");
+    for (const auto& [key,value] : in.params) {
+        if (key == "grid_tolerance_ticks" && (id.starts_with("pc_") || id == "tr_drum_fill")) {
+            if (!(value >= 0 && value <= 30 && value == std::floor(value)))
+                return R::fail("edit.tolerance","Use 0..30 whole ticks for percussion grid matching");
+            continue;
+        }
+        const auto& specs = entry->info.params;
+        const auto spec = std::find_if(specs.begin(), specs.end(), [&](const ParamSpec& p) { return p.name == key; });
+        if (spec == specs.end()) return R::fail("registry.unknown_param","Unknown edit parameter");
+        if (auto status = checkParamValue(*spec, value); !status) return status.error();
+    }
+    for (const auto& p : entry->info.params) in.params.emplace(p.name, p.def);
     if (!performanceEditor(id)) return R::fail("edit.unsupported","No verified existing-event adapter");
     if (in.bars < 1 || in.bars > 4096 || in.startBar < 0 || in.startBar > 1000000)
         return R::fail("edit.scope","Invalid section");

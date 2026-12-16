@@ -204,9 +204,44 @@ separately. `seconds` splits analyser calls, verification calls (including
 extraction, writes, checks and export), and other work. The timer is a
 limit, so a completed list returns early.
 
-#### Review10 registry coverage
+#### Review11 registry coverage
 
-The native catalogue describes 35 existing-event controls. See edit_fields,
+The native registry has separate run and edit operations. Edit requires a
+supplied performance and an enabled editor. It preserves event identities,
+count and pitch and fails closed on unsupported IDs. No new part is drawn.
+
+The 25 additional IDs use the following parts of their own algorithms.
+
+| Family | IDs | Effect on supplied notes |
+| --- | ---: | --- |
+| arp | 8 | The pattern selector picks an existing voice at each simultaneous chord attack. The selected voice gets emphasis. Other voices get capped gates and levels. No chord is broken into new attacks. |
+| drums | 6 | The style rules set velocities on matching GM keys within one eighth of a grid step. Unmatched and ambiguous matches stay untouched. |
+| bass | 6 | Style accents and gate caps apply near the corresponding bass slots. Timing and pitch stay fixed. |
+| comp | 5 | The keyboard articulation pattern selects matching voices already present in each bar. Only their velocities and gates change. |
+
+Use `--focus ex_articulation_contrast,ex_accent_shaping` to restrict a
+comparison. In MCP supply a list of IDs in `focus`. To reserve an earlier
+setting, pass `--pins` as a JSON array, or use `pins` in MCP.
+
+```json
+[{"strategy":"ex_articulation_contrast","strength":0.16666666666666666}]
+```
+
+Every pin must belong to the chosen profiles. Pinned settings go first,
+count toward 50 and share a request index if their quantized edits match.
+The pinned array reports the status, output digest and score changes when
+available. For reproducibility use the same input, binaries, section,
+selection, lead, weights, credit and protection plan. Check completion_reason
+for a timeout, exhausted finite settings or too few distinct verified exports.
+
+The three pc editors and tr_drum_fill default to exact grid matches. On
+humanized hits, `--grid-tolerance-ticks` or MCP `grid_tolerance_ticks` accepts
+0–30 ticks. In a named chart.morph request this field belongs inside morph.
+It affects only the velocity lookup. The onset never moves. Matches halfway
+between slots are ambiguous. Inspect catalogue.alignment for key counts and
+distances in ticks. Proximity alone does not guarantee a change.
+
+The native catalogue describes 60 existing-event controls. See edit_fields,
 edit_effect and edit_constraint in `chart-morph --catalog`. The names refer to
 the parts of each engine that operate on supplied notes. For example the
 energy editors use only a velocity curve. They never add density or parts.
@@ -214,7 +249,7 @@ energy editors use only a velocity curve. They never add density or parts.
 - The timing and gate editors for motifs and rhythmic masks need a sorted
   monophonic selection. Use indices to isolate it. Ambiguous overlaps,
   inexact ratios, wrapped attacks and clipped gates can cause refusals.
-- Four percussion editors require existing GM drum events. A tom control
+- Ten percussion editors require existing GM drum events. A tom control
   can have no effect on a snare-only lane.
 - `strategy=all` checks compatibility first. A 50-setting review can have
   fewer active controls. Look at catalogue.active, skipped and alignment.
@@ -534,7 +569,7 @@ The operator sets this directory. Tool requests cannot supply paths.
 | `generator.describe` | Supply strategy ID in strategy. Metadata only, without musical probes. |
 | `chart.check`, `chart.extract`, `chart.analyze` | Validate, inspect editable events and measure a pinned lead. |
 | `morph.opportunities` | Send source, sha256, dialect, lead and scopes. Each scope names lane and section. Optional bars are inclusive local one-based bounds. Use event_ids from passage_ids to narrow further. Filter with filters.ids or filters.effects. Category guidance is observational. |
-| `morph` | Use both for dynamics or all for 35 performance controls. Other IDs return observations. |
+| `morph` | Use both for dynamics or all for 60 performance controls. Other IDs return observations. |
 | `chart.review` | Compare explicit edits against the reference without retaining files. |
 | `chart.deliver` | Repeat the same verification and save results in a fresh subdirectory. No installation. |
 
