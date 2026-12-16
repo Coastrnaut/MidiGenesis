@@ -320,3 +320,16 @@ From 70 edit steps over 13 titles in Music's ledger (about 18:15 EST):
 Consequence: the hook guard cannot be a byte or count check. It needs a musical identity check on the notes
 (motif recurrence and contour of the named hook against the trusted original), which is what the hidden guard in
 section 8 proposes.
+
+## 16. Triage review and statistics wrap-up (2026-12-16 evening)
+
+An independent review of the section 11 triage proposed 68 changes; all were applied (each changed item carries
+`review` in its triage field). Counts now: loop 148, wrap 115, park 301. By question: R5 97, R3 46, R2 30, R4 27,
+R6 13, R1 7. R1 was over-tagged; three 400 USD study items moved from wrap to park. RP-333..RP-375 were untouched.
+RP-503, RP-572 and RP-619 serve the thesis but nearly repeat the owner-closed RP-333; they stay parked for the
+owner.
+
+Statistics wrap-up (stats-wrap-2026-12-16.md): RP-277, RP-305 and RP-310 met and marked done. RP-208 matches
+Newcombe Table III on 18/18 method-8 and 17/18 method-10 rows; the one miss is the known slip cell, which stays open
+(no cached copy of the paper), so RP-208 stays pending. RP-414 is not met: the per-comparison reanalysis needs per-cell
+data that cannot be read offline under the standing refusals; worst-case bounds are in the report.
