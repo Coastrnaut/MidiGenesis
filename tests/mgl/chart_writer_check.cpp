@@ -101,7 +101,7 @@ MG_TEST_MAIN_ARGS(chart_writer_check, int argc, char** argv) {
                 auto againMorph = morphChart(transform);
                 CHECK_WRITE(againMorph && answer->structured.dump() == againMorph.value().dump());
             }
-            CHECK_WRITE(compatible >= 60);
+            CHECK_WRITE(compatible >= 108);
             auto duplicate = request;
             auto& repeated = duplicate["notes"].mutArray();
             const auto duplicatedEvent = repeated.front();
@@ -118,7 +118,7 @@ MG_TEST_MAIN_ARGS(chart_writer_check, int argc, char** argv) {
             CHECK_WRITE(manualResult && manualResult.value()["added"].size() == 1);
             manual["morph"]["changes"].mutArray().front()["duration"] = 999999;
             CHECK_WRITE(!morphChart(manual));
-            manual["morph"] = JsonObject{{"strategy","contour_arch"},{"seed",7}};
+            manual["morph"] = JsonObject{{"strategy","cnf_fugal_exposition"},{"seed",7}};
             CHECK_WRITE(!morphChart(manual));
             manual["morph"] = JsonObject{{"strategy","ex_accent_shaping"},{"seed",7},{"indices",JsonArray{1,1}}};
             CHECK_WRITE(!morphChart(manual));

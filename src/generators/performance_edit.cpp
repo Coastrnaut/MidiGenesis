@@ -1,5 +1,6 @@
 #include "midigenesis/generators/performance_edit.h"
 
+#include "performance_curves.h"
 #include <algorithm>
 #include <cmath>
 #include <map>
@@ -16,6 +17,7 @@
 
 namespace mg::gen {
 const PerformanceEditor* editorFor(const std::string& id) {
+    if (const auto* curve = curveEditor(id)) return curve;
     static const PerformanceEditor drum{"velocity","accent","match existing GM key and onset within one eighth of a grid step"};
     static const PerformanceEditor arp{"duration velocity","release","chord emphasis and gate only, no pitch or attack movement"};
     static const PerformanceEditor bass{"duration velocity","accent","cap gates and apply style accents at matching bass slots"};
@@ -225,6 +227,7 @@ R transform(const std::string& id, const Events& original, const StrategyInput& 
     for (const auto& n : original)
         if (n.start < start || n.start >= end || n.duration <= 0 || n.duration > end - n.start)
             return R::fail("edit.scope","Editor requires fully contained events");
+    if (curveEditor(id)) return editCurve(id, original, in, rng);
     if (id.starts_with("bass_")) return editBassPerformance(id.substr(5), in.ctx, original, rng);
     if (id.starts_with("comp_")) {
         CompSpec s;

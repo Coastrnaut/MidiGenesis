@@ -1,5 +1,6 @@
 // Resolve existing-event edits against immutable chart text, then validate the replacement TAKE.
 #include "midigenesis/generators/performance_edit.h"
+#include "../generators/performance_curves.h"
 #include "midigenesis/mgl/chart_writer.h"
 
 #include <algorithm>
@@ -378,7 +379,7 @@ Result<Json> morphChart(const Json& request) {
         if ((id.starts_with("arp_") || id.starts_with("bass_") || id.starts_with("comp_")) && extracted.value()["context"]["channel"].asInt() == 9)
             return R::fail("chart.morph.role","This articulation requires a pitched lane");
         // A figure uses only the requested events. Other controls need lane context.
-        const bool subset = !selected.empty() && (id.starts_with("motif_") || id == "ax_rhythmic_mask");
+        const bool subset = !selected.empty() && (gen::curveEditor(id) || id.starts_with("motif_") || id == "ax_rhythmic_mask");
         std::vector<Note> figure;
         if (subset)
             for (int index : selected) figure.push_back(given.at(static_cast<std::size_t>(index - 1)));

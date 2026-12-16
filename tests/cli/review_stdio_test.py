@@ -20,6 +20,14 @@ def call(tool,**args):
     assert not out.get("isError"),(tool,str(out)[:200])
     return out["structuredContent"]
 
+def get_editors():
+    result=[]
+    while True:
+        page=call("engines.search",accepts_shape_notes=True,offset=len(result),limit=50)["items"]
+        result.extend(page)
+        if len(page)<50:
+            return result
+
 def discover():
     send("initialize",protocolVersion="2025-11-25",capabilities={},clientInfo={"name":"review-test","version":"1"})
     child.stdin.write(b'{"jsonrpc":"2.0","method":"notifications/initialized"}\n')
@@ -32,7 +40,7 @@ def discover():
         ids.extend(i["id"] for i in page["items"])
         if len(page["items"])<50:break
     assert len(ids)==len(set(ids))>=292
-    supported=call("engines.search",accepts_shape_notes=True,limit=100)["items"]
+    supported=get_editors()
     sys.path.insert(0,str(script.parent))
     import catalog_review as registry
     catalog=json.loads(subprocess.check_output([folder/"midigenesis.exe","chart-morph","--catalog"]))["catalog"]
@@ -115,19 +123,22 @@ def fixture(d):
     brief=call("morph.opportunities",**baseline,scopes=scopes,compact=True)
     assert sum(len(g["ids"]) for g in brief["groups"])==brief["registered"] and len(brief["direct_ids"])>=60
     controls=[{"morph":{"strategy":entry["id"],"seed":7,"indices":[2 if entry["id"]=="motif_metric_displacement" else 1]}} for entry in
-              call("engines.search",accepts_shape_notes=True,limit=100)["items"]]
+              get_editors()]
     drum=[op for op in controls if op["morph"]["strategy"].startswith(("pc_","drums_")) or op["morph"]["strategy"]=="tr_drum_fill"]
     controls=[op for op in controls if op not in drum]
     wrong=call("chart.review",**dict(args,edits=drum))
     assert len(drum)==10 and all("chart.morph.role" in r["reason"] for r in wrong["summary"]["decisions"])
-    reviewed=call("chart.review",**dict(args,edits=controls))
-    rows=reviewed["comparison"]["results"]
-    print("performance readback",[(r["index"],r["status"]) for r in rows],flush=True)
-    assert len(rows)>=50 and all("scores" in r for r in rows)
-    assert all(e["index"] in r["edit"]["morph"]["indices"] and "pitch" not in e["changed_fields"] for r in rows for c in r["evidence"] for e in c["events"])
-    locked=call("chart.review",**dict(args,edits=controls,compact=True,plan={"all_lanes":["velocity","duration","start"]}))
-    assert all(r["status"] in ("refused","identical MIDI") for r in locked["summary"]["decisions"])
-    assert locked["velocity_ceiling"]["eligible_attacks"]==0
+    assert len(controls)>=98
+    for offset in range(0,len(controls),36):
+        batch=controls[offset:offset+36]
+        reviewed=call("chart.review",**dict(args,edits=batch))
+        rows=reviewed["comparison"]["results"]
+        print("performance readback",[(r["index"],r["status"]) for r in rows],flush=True)
+        assert len(rows)==len(batch) and all("scores" in r for r in rows)
+        assert all(e["index"] in r["edit"]["morph"]["indices"] and "pitch" not in e["changed_fields"] for r in rows for c in r["evidence"] for e in c["events"])
+        locked=call("chart.review",**dict(args,edits=batch,compact=True,plan={"all_lanes":["velocity","duration","start"]}))
+        assert all(r["status"] in ("refused","identical MIDI") for r in locked["summary"]["decisions"])
+        assert locked["velocity_ceiling"]["eligible_attacks"]==0
     refused=send("tools/call",name="chart.review",arguments=dict(args,plan={"profiles":{"BASS":"outside"}}))
     assert refused["isError"]
     print("scoped event filtering, comparison and path refusal OK",flush=True)

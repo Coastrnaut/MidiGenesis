@@ -204,6 +204,16 @@ separately. `seconds` splits analyser calls, verification calls (including
 extraction, writes, checks and export), and other work. The timer is a
 limit, so a completed list returns early.
 
+#### Review12 registry coverage
+
+There are 115 existing-event profiles. Of the 55 added since Review11,
+42 map numerical models to velocity ranks. At full strength they retain
+the selected velocities as a multiset. Intermediate blends can differ.
+Six contours scale within the original dynamic range. Seven duration
+models cap gates by up to 25 percent without moving onsets. Chord voices
+at one tick share a duration factor. All 55 preserve pitch and attack time.
+A 50-choice batch cannot test every profile. Use focus and pins for comparisons.
+
 #### Review11 registry coverage
 
 The native registry has separate run and edit operations. Edit requires a
@@ -241,7 +251,7 @@ It affects only the velocity lookup. The onset never moves. Matches halfway
 between slots are ambiguous. Inspect catalogue.alignment for key counts and
 distances in ticks. Proximity alone does not guarantee a change.
 
-The native catalogue describes 60 existing-event controls. See edit_fields,
+The native catalogue describes 115 existing-event controls. See edit_fields,
 edit_effect and edit_constraint in `chart-morph --catalog`. The names refer to
 the parts of each engine that operate on supplied notes. For example the
 energy editors use only a velocity curve. They never add density or parts.
