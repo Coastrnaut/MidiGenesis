@@ -3243,3 +3243,9 @@ Suggest reports a separate protected_timing bound using only locked adjacent top
 Both Music coordinators confirmed Review34 on 058. Review35 6d03ba76f is local only. Suggest identifies the running image, reuses original scope extractions per request and separates unmeasured written keys from calibrated response (src/cli/suggest.cpp:33-61,681-716,840). The 058 reference retained both scores and showed two unmeasured written 86s and one 87 on strings. No audibility inference.
 
 Use midi-export --reader-check before exporting. The supplied 058 two-edit proof required Review34 on EP, verified against the credited export and delivered manifest (src/cli/main.cpp:1807-1831, scripts/deliver_review.py:160-188). Jobs stay pinned. No scoring or main changes.
+
+## Codex | 2026-12-16 13:53 EST | MG-3605 unattended private review
+
+One shadow preview 71d1d6651. Both Music sessions acknowledged f581eb246. Music A reproduced 21 supplied songs and 37 choices cold and warm, including one correct same-key refusal. Engineering replicated all 34 outcomes in its separate 21-case set with two workers and one worker, including 006 ties, 058 ordered TAKE, 124 linked calls and 147 lost leap recovery. The two-worker run took 31.92 s against 54.23 s serial.
+
+Local branch codex/chart-source-writer at fc6e0e856. scripts/review_queue.py, queue_evidence.py, queue_render.py and queue_store.py handle pinned manual comparisons, repeat checks, bounded dispatch and an atomic workspace pointer. See docs/cli/README.md under Unattended private review. Retain on uncertainty. No changes to main, scores, owner files or the installed album. 146 validated on the private host without launching REAPER. Real audio qualification remains unverified. No shared host work until a matching authorized setup exists.
