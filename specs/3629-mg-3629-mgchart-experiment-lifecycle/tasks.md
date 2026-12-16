@@ -6,5 +6,5 @@
 - [ ] T004 [US2] Implement cancel and idempotent resume from receipts with credit keyed by title, plan and step; crash drill at every step boundary in `core.experiment_controller` and `cli.experiment_lifecycle`.
 - [ ] T005 [US3] Read title memory (MG-3609) before planning and apply 9A rotation; the five 9A fixtures in `core.experiment_rotation_9a`.
 - [ ] T006 [US4] Schedule within declared worker, memory and wall-clock limits, drain and restore the last good pointer; serial vs 4-worker byte equality and overload restore in `core.experiment_limits`.
-- [ ] T007 [P] Reduce scripts/experiment.py and scripts/morph_stdio.py to thin steps under scripts/experiments with shims at the old paths (decision 109); `mcp.chart_experiment_lifecycle` over stdio.
+- [ ] T007 [P] Reduce scripts/experiment.py and scripts/morph_stdio.py to thin steps under scripts/experiments, keeping the packaged entry-point names (decision 109, no Python left at the old paths); `mcp.chart_experiment_lifecycle` over stdio.
 - [ ] T008 Keep `core.experiment_contract`, `cli.chart_write`, `cli.chart_midi_analysis` and governance.qt_free_core green; update docs/cli/README.md and docs/mcp/README.md.

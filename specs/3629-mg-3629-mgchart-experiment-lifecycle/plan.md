@@ -2,7 +2,7 @@
 
 Technical context: C++20, Qt-free core, offline CTest fixtures. Today the `experiment` command (src/cli/main.cpp `runExperiment`) hands the scheduling to scripts/experiment.py and scripts/morph_stdio.py from MG-3605, packaged by the optional `mg_offline_experiment` target (src/CMakeLists.txt).
 
-Move the lifecycle into one Qt-free controller in the core beside the MG-3605 chart writer: a declared plan, a step graph, per-step receipts and one run record per workspace. Plan, status, cancel and resume are operations on that record. The CLI and the MCP `chart.experiment` tool call the same controller. Under decision 109 the Python that remains becomes thin experiment steps under scripts/experiments; the old script paths stay as shims until MG-3618 (F11) retires them.
+Move the lifecycle into one Qt-free controller in the core beside the MG-3605 chart writer: a declared plan, a step graph, per-step receipts and one run record per workspace. Plan, status, cancel and resume are operations on that record. The CLI and the MCP `chart.experiment` tool call the same controller. Under decision 109 the Python that remains becomes thin experiment steps under scripts/experiments; the packaged entry-point names stay, and MG-3618 (F11) moves the rest.
 
 Resume reads the receipts: a step with a valid receipt is reused, a step without one runs again, and credit is written once with a key of title, plan and step. Parallel workers take steps in a fixed order and results are merged in declared order, so serial and parallel records are byte-identical. The scheduler reads declared worker, memory and wall-clock limits; on overload or crash it drains workers and restores the last good pointer from the run record.
 
