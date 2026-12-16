@@ -240,6 +240,30 @@ require_above, bar, lane, plan and prior use inline values only. The server
 does not accept file paths. Run tests/cli/suggest_test.py with the Release
 binary directory as its argument for an isolated fixture check.
 
+#### Review18 passage editors
+
+The catalogue offers 132 direct editors. These ten use only the
+performance part of the named strategy. For example, the ornament
+editor delays eligible attacks and keeps their release times. It never
+inserts grace notes. Use `chart-morph --catalog` to check editable fields.
+
+| Strategy | What it changes on supplied events |
+| --- | --- |
+| `mp_phase_shift` | Compresses attacks and releases in alternate bars starting with bar two. |
+| `rg_metric_displacement` | Delays attacks in the second half by odd half-beat steps where space permits. |
+| `ornamented_phrase` | Delays some long notes by a quarter beat. The seed affects selection. |
+| `mp_rhythmic_permutation` | Swaps durations in a single-voice bar only if the entire next permutation fits. |
+| `motif_augmentation_cycle` | Extends releases in two of every three groups up to the next onset. |
+| `ii_wind_breath` | Softens phrase ends and allows half a beat for a breath. |
+| `ot_melody_foreground` | Brings out the highest simultaneous voice against lower notes at least three semitones away. |
+| `riser_build` | Caps durations and raises the velocity target in the four beats before each fourth bar line. |
+| `polyrhythm_layers` | Caps durations and sets accents on exact pulse matches. The first layer takes precedence. |
+| `look_and_say_density` | Uses the sequence length to match attacks to a grid and set duration limits and velocity. |
+
+A passage with no matching attacks can stay unchanged. Use motion limits
+for batch comparisons. Use explicit rules below for pitch and removal.
+A strategy alone preserves pitches and the number of attacks.
+
 #### Review17 input edits
 
 Use `--input-policy` to correct or filter supplied notes **before** the
@@ -334,7 +358,7 @@ pitch or count changes.
 
 #### Review14 release controls
 
-The catalogue now includes 122 existing-note controls. Seven more use
+Seven release controls use
 the original engine's pulse mask to select existing attacks. The IDs are
 `euclidean_melody`, `cantor_rhythm`, `thue_morse_rhythm`,
 `fibonacci_word_rhythm`, `ca_rule30_rhythm`, `tent_map_rhythm`

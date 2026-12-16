@@ -151,6 +151,49 @@ def order_checks(tmp):
         assert response["isError"]
     print("Input correction matched separate corrected-input execution on",len(expected),"survivors. Output-only correction differed.",flush=True)
 
+def passage_checks():
+    # Prove each adapter works independently of the shared pitch and deletion policies.
+    fixtures = {
+        "ii_wind_breath": ("BASS",3,7), "ot_melody_foreground": ("CLAV",3,7),
+        "riser_build": ("BASS",3,7), "ornamented_phrase": ("ORGAN",3,2),
+        "mp_rhythmic_permutation": ("BASS",2,7), "motif_augmentation_cycle": ("BASS",3,7),
+        "rg_metric_displacement": ("BASS",3,3), "mp_phase_shift": ("BASS",3,7),
+        "look_and_say_density": ("BASS",3,7), "polyrhythm_layers": ("BASS",3,7)
+    }
+    fields={e["id"]:set(e["edit_fields"].split()) for e in entries}
+    counts={}
+    for name,(lane,section,seed) in fixtures.items():
+        args=[src,"--section",str(section),"--dialect","funk","--lane",lane,"--boundary-policy","preserve"]
+        scope=cli("chart-extract",*args)
+        req=scope["request"]
+        before=req["notes"]
+        with tempfile.TemporaryDirectory() as tmp:
+            request=Path(tmp)/"request.json"
+            request.write_text(json.dumps(dict(req,morph=dict(strategy=name,seed=seed))),encoding="utf8")
+            result=cli("chart-morph",request,"--base",src)
+        assert result==call("chart.morph",**req,source=raw.decode(),morph=dict(strategy=name,seed=seed))
+        assert result["midi_tracks"]==28 and result["note_count"]==len(before)
+        diff={e["index"]:e for e in result["event_changes"]}
+        assert diff,name
+        counts[name]=len(diff)
+        actual=call("generator.run",strategy=name,seed=seed,bars=len(scope["context"]["metres"]),shape_notes=before)
+        assert len(actual["notes"])==len(before)
+        for i,(n,m) in enumerate(zip(before,actual["notes"]),1):
+            changed={k for k in ("start","duration","velocity","pitch") if n[k]!=m[k]}
+            assert changed<=fields[name] and ("pitch" not in changed)
+            assert bool(changed)==(i in diff),(name,i)
+            if changed:
+                assert all(diff[i][k]==m[k] for k in ("start","duration","velocity","pitch"))
+                if name=="ornamented_phrase":
+                    assert m["start"]-n["start"]==n["duration"]-m["duration"]==120
+                if name=="rg_metric_displacement":
+                    assert m["start"]-n["start"] in (240,720,1200,1680) and n["start"]>=7680
+                if name=="motif_augmentation_cycle":
+                    assert n["duration"]<m["duration"]<=2*n["duration"]
+        if name=="mp_rhythmic_permutation":
+            assert Counter(n["duration"] for n in before)==Counter(n["duration"] for n in actual["notes"])
+    print("Native passage changes without policies",counts,flush=True)
+
 def input_edit_matrix():
     controls=[e for e in entries if e["accepts_shape_notes"] and e["enabled"]]
     counts=Counter()
@@ -194,6 +237,7 @@ def input_edit_matrix():
     assert not mismatches
 
 entries=cli("chart-morph","--catalog")["catalog"]
+passage_checks()
 input_edit_matrix()
 tested=[e for e in entries if e["edit_constraint"].startswith(("velocity ranks:","two-bar contour","performance grid:","gate cap:"))]
 assert len(tested)>=62

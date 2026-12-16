@@ -1,6 +1,8 @@
 #include "midigenesis/generators/performance_edit.h"
 
 #include "performance_curves.h"
+#include "midigenesis/generators/minimalism_phase.h"
+#include <iterator>
 #include <array>
 #include <limits>
 #include <tuple>
@@ -154,7 +156,25 @@ Result<PolicyResult> applyPolicy(const Json& policy, const Json& context, int le
     if (result.removed.size()==notes.size()) return invalid("Keep at least one editable event in the section");
     return result;
 }
+static const PerformanceEditor* passageEditor(const std::string& id) {
+    static const std::map<std::string, PerformanceEditor> editors{
+        {"ii_wind_breath", {"duration velocity","release","at least eight half beats to a breath, soften the last attack and leave a half beat where possible"}},
+        {"ot_melody_foreground", {"velocity","dynamics","coincident top voice and support at least three semitones below"}},
+        {"riser_build", {"duration velocity","dynamics","accelerating gate caps and levels on existing attacks before each fourth bar line"}},
+        {"ornamented_phrase", {"start duration","grid","seeded quarter-beat delay on long attacks, fixed releases"}},
+        {"mp_rhythmic_permutation", {"duration","release","next permutation of monophonic gates per bar if the whole permutation fits"}},
+        {"motif_augmentation_cycle", {"duration","release","original, doubled, doubled gate groups bounded by next onset"}},
+        {"rg_metric_displacement", {"start","grid","second half of section, odd half-beat delay where it fits without wrapping"}},
+        {"mp_phase_shift", {"start duration","grid","drifting voice only, compress alternate bars starting with the second by N/(N+1) for N half beats"}},
+        {"look_and_say_density", {"duration velocity","accent","term-length grid, matching attacks only"}},
+        {"polyrhythm_layers", {"duration velocity","accent","a:b pulse matches, upper layer wins shared pulses"}},
+    };
+    const auto it = editors.find(id);
+    return it == editors.end() ? nullptr : &it->second;
+}
+
 const PerformanceEditor* editorFor(const std::string& id) {
+    if (const auto* passage = passageEditor(id)) return passage;
     if (const auto* curve = curveEditor(id)) return curve;
     static const PerformanceEditor drum{"velocity","accent","match existing GM key and onset within one eighth of a grid step"};
     static const PerformanceEditor arp{"duration velocity","release","chord emphasis and gate only, no pitch or attack movement"};
@@ -357,6 +377,136 @@ R envelope(const std::string& id, Events notes, const StrategyInput& in, RandomS
     return notes;
 }
 
+// Work in chronological groups without changing the order or identities of
+// the caller's events. A simultaneous attack gets a single timing decision.
+R editPassage(const std::string& id, Events notes, const StrategyInput& in, RandomStream& rng) {
+    std::map<Tick,std::vector<Note*>> attacks;
+    for (auto& n : notes) attacks[n.start].push_back(&n);
+    const auto& tm = in.ctx.timeMap;
+    const Tick start = in.ctx.barTick(in.startBar);
+    const Tick end = in.ctx.barTick(in.startBar + in.bars);
+    if (id == "polyrhythm_layers") {
+        const int a = static_cast<int>(in.param("a")), b = static_cast<int>(in.param("b"));
+        const Tick bar = tm.ticksPerBar(in.startBar);
+        Tick cycle = bar;
+        for (int m = 1; m <= 7 && (cycle % a || cycle % b); ++m) cycle = bar * (m + 1);
+        auto layers = polyrhythm({a,b},cycle);
+        if (!layers) return layers.error();
+        for (auto& n : notes) {
+            for (std::size_t i=0; i<layers->size(); ++i) {
+                const auto& layer = layers.value()[i];
+                if (std::find(layer.onsets.begin(),layer.onsets.end(),(n.start-start)%cycle) == layer.onsets.end()) continue;
+                n.duration = std::min(n.duration,std::max<Tick>(1,cycle / layer.pulses / 2));
+                n.velocity = i == 0 ? 90 : 80;
+                break;
+            }
+        }
+        return notes;
+    }
+    static const auto lengths = seq::lookAndSayLengths(12);
+    Tick phrase = start;
+    int ordinal = 0;
+    const auto half = (in.bars+1)/2;
+    const int variant = id == "rg_metric_displacement" ? static_cast<int>(std::lround(in.param("variant"))) : 1;
+    const auto slots = tm.ticksPerBar(in.startBar) / (tm.ticksPerBeat(in.startBar)/2);
+    const int shift = variant ? (variant == 2 ? 3 : 1) :
+        1 + 2 * static_cast<int>(rng.below(static_cast<std::uint64_t>(std::max<Tick>(1,slots/2))));
+    for (int b = 0; b < in.bars; ++b) {
+        const int bar = in.startBar + b;
+        const Tick left = in.ctx.barTick(bar), right = in.ctx.barTick(bar+1);
+        const Tick span = right-left, beat = tm.ticksPerBeat(bar), pulse = beat/2;
+        if (beat < 4 || span < pulse) return R::fail("edit.grid","Invalid bar grid");
+        auto first = attacks.lower_bound(left), last = attacks.lower_bound(right);
+        if (first == last) continue;
+        if (id == "mp_rhythmic_permutation") {
+            std::vector<int> gates;
+            for (auto it = first; it != last; ++it) {
+                const auto& group = it->second;
+                if (group.size()!=1 || group.front()->duration > std::numeric_limits<int>::max()) break;
+                gates.push_back(static_cast<int>(group.front()->duration));
+            }
+            if (gates.size()<2 || gates.size()!=static_cast<std::size_t>(std::distance(first,last))) continue;
+            const auto perm = mph::nextPermutation(gates);
+            std::size_t i = 0;
+            for (auto it = first; it != last; ++it) {
+                const Tick bound = std::next(it)==last ? right : std::next(it)->first;
+                if (std::max(gates[i],perm[i]) > bound-it->first) break;
+                ++i;
+            }
+            if (i==perm.size()) {
+                i=0;
+                for (auto it=first; it!=last; ++it) it->second.front()->duration=perm[i++];
+            }
+            continue;
+        }
+        for (auto it=first; it!=last; ++it,++ordinal) {
+            const auto& [on,group] = *it;
+            const Tick next = std::next(it)==attacks.end() ? end : std::next(it)->first;
+            const Tick pos = on-left;
+            if (id=="ot_melody_foreground") {
+                int top=0;
+                for (auto* n:group) top=std::max(top,n->pitch);
+                if (std::none_of(group.begin(),group.end(),[&](auto* n){return n->pitch<=top-3;})) continue;
+                for (auto* n:group) {
+                    if (n->pitch==top) n->velocity=std::max(n->velocity,100);
+                    if (n->pitch<=top-3) n->velocity=std::min(n->velocity,60);
+                }
+            } else if (id=="ii_wind_breath") {
+                if (next==end || next-phrase<9*pulse || next-on<=pulse) continue;
+                for (auto* n:group) {
+                    n->duration=std::min(n->duration,next-on-pulse);
+                    n->velocity=std::min(n->velocity,72);
+                }
+                phrase=next;
+            } else if (id=="motif_augmentation_cycle") {
+                if ((ordinal/static_cast<int>(in.param("length")))%3==0) continue;
+                for (auto* n:group)
+                    if (n->end()<next) n->duration+=std::min(n->duration,next-n->end());
+            } else if (id=="ornamented_phrase") {
+                if (!ordinal || next-on<=beat/4 ||
+                    std::any_of(group.begin(),group.end(),[&](auto* n){return n->duration<=pulse;}) ||
+                    !rng.chance(0.3*in.param("amount"))) continue;
+                for (auto* n:group) { n->start+=beat/4; n->duration-=beat/4; }
+            } else if (id=="rg_metric_displacement") {
+                const Tick delay=shift*pulse;
+                if (b<half || std::any_of(group.begin(),group.end(),[&](auto* n){
+                    return n->end()+delay>std::min(next,right);
+                })) continue;
+                for (auto* n:group) n->start+=delay;
+            } else if (id=="mp_phase_shift") {
+                if (b%2==0 || std::any_of(group.begin(),group.end(),[&](auto* n){return n->end()>right;})) continue;
+                const Tick count=span/pulse;
+                auto compress=[&](Tick t){return left+(t-left)*count/(count+1);};
+                for (auto* n:group) {
+                    const Tick off=compress(n->end());
+                    n->start=compress(on);
+                    n->duration=std::max<Tick>(1,off-n->start);
+                }
+            } else if (id=="look_and_say_density") {
+                const auto count=std::clamp<std::int64_t>(lengths[static_cast<std::size_t>(b)%lengths.size()],1,8);
+                for (int i=0;i<count;++i) if (pos==span*i/count)
+                    for (auto* n:group) {
+                        n->duration=std::min(n->duration,std::max<Tick>(1,span/count-10));
+                        n->velocity=85;
+                    }
+            } else if (id=="riser_build") {
+                const int boundary=in.startBar+4*(b/4+1);
+                if (boundary>in.startBar+in.bars) continue;
+                const Tick unit=tm.ticksPerBeat(boundary-1);
+                const Tick delta=on-in.ctx.barTick(boundary)+4*unit;
+                if (delta<0 || unit<4) continue;
+                const Tick step=delta<2*unit ? unit/2 : unit/4;
+                const Tick k=delta<2*unit ? delta/step : 4+(delta-2*unit)/step;
+                for (auto* n:group) {
+                    n->duration=std::min(n->duration,step);
+                    n->velocity=std::min(127,50+4*static_cast<int>(k));
+                }
+            }
+        }
+    }
+    return notes;
+}
+
 R transform(const std::string& id, const Events& original, const StrategyInput& in, RandomStream& rng) {
     const auto start = in.ctx.barTick(in.startBar);
     const auto end = in.ctx.barTick(in.startBar + in.bars);
@@ -365,6 +515,8 @@ R transform(const std::string& id, const Events& original, const StrategyInput& 
     for (const auto& n : original)
         if (n.start < start || n.start >= end || n.duration <= 0 || n.duration > end - n.start)
             return R::fail("edit.scope","Editor requires fully contained events");
+    if (passageEditor(id))
+        return editPassage(id,original,in,rng);
     if (curveEditor(id)) return editCurve(id, original, in, rng);
     if (id.starts_with("bass_")) return editBassPerformance(id.substr(5), in.ctx, original, rng);
     if (id.starts_with("comp_")) {
