@@ -360,3 +360,15 @@ velocity unit about 0.066 points). Industrial velocity range sits near its floor
 times wider. The score rewards on-beat, repeated bars, the opposite of funk, and metal-hit lanes count as pitched
 notes. No recorded score pairs exist, so whether MIDI is again a fixed function of chart is open. Before an industrial
 loop: an industrial profile, recorded analyzer values, and the guards listed in the report.
+
+## 19. Paper outline, version 2 (outside the repo at C:/GIT/MidiGenesis-tmp/research-r/paper/outline-mgchart-v2.md)
+
+The three claims, now carrying sections 13-18:
+1. Translation layer: Claude writes checkable MGChart (382 of 400 first replies pass, failures mostly bar counting),
+   but the language silently dropped part of what it wrote (three drops confirmed by engineering on exported MIDI).
+   Other models and reading are not yet shown.
+2. Refinement loop: tools wrote the edits that agents chose; mechanical guards held in 70 of 70 steps, yet 14 steps
+   broke the hook, so a musical identity guard is needed.
+3. Metrics: on the funk loop the MIDI score is a fixed rescaling of the chart score (71 of 71); gains come from
+   motif, octave and velocity moves; the one sound check did not confirm the score.
+C09, C10, C12 and C18 stay as background. The outline moves into assertionoutline.md once the owner has seen it.
