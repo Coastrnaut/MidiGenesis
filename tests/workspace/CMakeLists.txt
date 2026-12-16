@@ -340,3 +340,12 @@ mg_apply_flags(concurrent_realisation_check)
 add_test(NAME core.concurrent_realisation COMMAND mg_core_tests concurrent_realisation_check
          "${CMAKE_CURRENT_SOURCE_DIR}/workspace/fixtures/concurrent_realisation_plan.mgl")
 set_tests_properties(core.concurrent_realisation PROPERTIES PASS_REGULAR_EXPRESSION "concurrent_realisation_check: OK" TIMEOUT 300)
+
+# MG-3609: title memory and 9A rotation (rename and branch identity, repeat refusal naming the prior route, reopening by a
+# new input digest, crash between journal append and index rebuild, a step never becomes O, stepreg import counts) and the
+# read-only MCP tool memory.check. Qt-free, offline; links mg_mcp for the tool.
+mg_test_program(mg_core_tests title_memory_check workspace/title_memory/title_memory_check.cpp)
+target_link_libraries(title_memory_check PRIVATE mg_mcp)
+mg_apply_flags(title_memory_check)
+add_test(NAME workspace.title_memory COMMAND mg_core_tests title_memory_check "${CMAKE_CURRENT_BINARY_DIR}/title_memory_work")
+set_tests_properties(workspace.title_memory PROPERTIES PASS_REGULAR_EXPRESSION "title_memory_check: OK" TIMEOUT 120)
