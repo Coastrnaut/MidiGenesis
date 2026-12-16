@@ -108,6 +108,21 @@ set_tests_properties(cli.export_midi_rewritten PROPERTIES FIXTURES_REQUIRED cli_
 set_tests_properties(cli.reproduce PROPERTIES FIXTURES_REQUIRED cli_bundle PASS_REGULAR_EXPRESSION "identical")
 set_tests_properties(cli.analyze PROPERTIES PASS_REGULAR_EXPRESSION "\"harmony.scale_alignment\"")
 # MG-617: analyze reports which tracks formed the melody line.
+if(MG_EXPERIMENT_PYTHON AND WIN32)
+    add_test(NAME core.experiment_contract
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/tests/cli/test_experiment.py"
+                "${PROJECT_SOURCE_DIR}/scripts")
+endif()
+add_test(NAME cli.chart_write
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_write"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_write.cmake")
+add_test(NAME cli.chart_midi_analysis
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_midi_analysis"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_midi_analysis.cmake")
 add_test(NAME cli.analyze_melody_source COMMAND midigenesis analyze "${MG_CLI_OUT}/ref.mgproj")
 set_tests_properties(cli.analyze_melody_source PROPERTIES FIXTURES_REQUIRED cli_song PASS_REGULAR_EXPRESSION "\"melodySource\": {[^}]*\"kind\": \"(lead|theme|fallback|none)\"")
 # MG-121 follow-up (paper/code mismatch item 13): `analyze --all` reports every catalogue metric; the default stays at 39.
@@ -742,7 +757,7 @@ if(TARGET midigenesis_ws)
     target_link_libraries(r6_bench_smoke_check PRIVATE mg_core mg_mcp)
     mg_apply_flags(r6_bench_smoke_check)
     add_test(NAME cli.r6_bench_smoke COMMAND mg_core_tests r6_bench_smoke_check $<TARGET_FILE:midigenesis_ws>
-             ${PROJECT_SOURCE_DIR}/docs/lab/engineering/rounds/round6/bench/bench-report.schema.json
+             ${PROJECT_SOURCE_DIR}/resources/bench/bench-report.schema.json
              ${CMAKE_CURRENT_BINARY_DIR}/r6_bench_smoke)
     set_tests_properties(cli.r6_bench_smoke PROPERTIES PASS_REGULAR_EXPRESSION "r6_bench_smoke_check: OK" TIMEOUT 900 RUN_SERIAL TRUE
         LABELS "bench" ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")

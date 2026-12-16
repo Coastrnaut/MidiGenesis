@@ -73,6 +73,8 @@ public:
     };
     std::vector<Staged> takeProposals();
     std::size_t proposalCount() const;
+    std::size_t peakToolsOffered() const { return peakToolsOffered_; }
+    int replayedTurns() const { return replayedTurns_; }
     int toolCalls() const { return toolCalls_; }
     void addToolCalls(int n) { toolCalls_ += n; }
 
@@ -86,6 +88,8 @@ private:
     mutable std::mutex mutex_;
     std::vector<Staged> proposals_;
     std::size_t stagedTotal_ = 0;
+    std::size_t peakToolsOffered_ = 0;
+    int replayedTurns_ = 0;
     int toolCalls_ = 0;
     std::function<bool()> cancelCheck_;
 };

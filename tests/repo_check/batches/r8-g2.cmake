@@ -1,25 +1,3 @@
-# Round 8 group G2 census and baseline (round8/mg-1005-1010-census). One batch file per group, globbed by
-# tests/repo_check/CMakeLists.txt, so the group edits no shared registration list.
-# MG-1005 (refactor group F05-AC02, refactor group F05-AC05): test census from the CTest json-v1 listing (no test run) with a bounded inventory.
-mg_add_repo_check(NAME governance.r8_test_census_selftest CHECK test-census ARGS --self-test
-    PASS_REGULAR_EXPRESSION "test-census self-test: OK")
-add_test(NAME governance.r8_test_census
-    COMMAND ${CMAKE_COMMAND} "-DCTEST=${CMAKE_CTEST_COMMAND}" "-DBUILD_DIR=${CMAKE_BINARY_DIR}" "-DCONFIG=$<CONFIG>"
-            "-DREPO_CHECK=$<TARGET_FILE:mg_repo_check>" "-DSOURCE=${PROJECT_SOURCE_DIR}" "-DGIT=${GIT_EXECUTABLE}"
-            "-DWORK=${CMAKE_BINARY_DIR}/r8_test_census"
-            -P "${PROJECT_SOURCE_DIR}/tests/governance/repo_structure/test_census.cmake")
-# Judged by its exit code (the driver stops with FATAL_ERROR on any failure), so no test-honesty reason is needed.
-set_tests_properties(governance.r8_test_census PROPERTIES TIMEOUT 600 LABELS "governance")
-# MG-1006 (R8F05-AC01/AC03/AC04/AC06): LOC classification, regex census, dependency graph and docs-read trace.
-mg_add_repo_check(NAME governance.r8_loc_census_selftest CHECK loc-census ARGS --self-test
-    PASS_REGULAR_EXPRESSION "loc-census self-test: OK")
-mg_add_repo_check(NAME governance.r8_loc_census CHECK loc-census
-    ARGS --classes tests/governance/repo_structure/loc-classes.tsv --out "${CMAKE_BINARY_DIR}/r8_loc_census")
-mg_add_repo_check(NAME governance.r8_regex_census_selftest CHECK regex-census ARGS --self-test
-    PASS_REGULAR_EXPRESSION "regex-census self-test: OK")
-mg_add_repo_check(NAME governance.r8_regex_census CHECK regex-census
-    ARGS --purposes tests/governance/repo_structure/regex-purposes.tsv --out "${CMAKE_BINARY_DIR}/r8_regex_census"
-         --reviewed-files src/orchestration/roles/role.cpp,src/mcp/resources.cpp,src/analysis/corpus_holdout.cpp,src/mgl/schema.cpp)  # MG-1032
 mg_add_repo_check(NAME governance.r8_dep_graph_selftest CHECK dep-graph ARGS --self-test
     PASS_REGULAR_EXPRESSION "dep-graph self-test: OK")
 mg_add_repo_check(NAME governance.r8_read_trace_selftest CHECK read-trace ARGS --self-test

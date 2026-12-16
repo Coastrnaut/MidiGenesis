@@ -10,7 +10,9 @@
 
 #include "midigenesis/mcp/tool_registry.h"
 #include "tool_support.h"
+#include "performance_policy_schema.h"
 #include "midigenesis/mgl/chart_check.h"
+#include "midigenesis/mgl/chart_writer.h"
 #include "midigenesis/mgl/chart_format.h"
 #include "midigenesis/analysis/chart_analysis.h"
 #include "midigenesis/mgl/diagnostic.h"
@@ -703,6 +705,7 @@ void registerMglTools(ToolRegistry& r) {
       "properties":{"source":{"type":"string","minLength":1,"maxLength":262144,"description":"MG Chart text"},
       "dialect":{"type":"string","enum":["industrial","funk"],"maxLength":10,"description":"chart dialect"},
       "weights":{"type":"string","minLength":1,"maxLength":128,"description":"explicit composite profile"},
+      "lead_lane":{"type":"string","minLength":1,"maxLength":32,"description":"use this sounding pitched lane alone for melody metrics, e.g. EP"},
       "loop_bars":{"type":"integer","minimum":1,"maximum":4096,"description":"declared harmony loop in bars"},
       "references":{"type":"array","maxItems":8,"description":"chosen comparison charts",
       "items":{"type":"object","additionalProperties":false,"required":["id","source","dialect","provenance"],"properties":{
@@ -722,6 +725,128 @@ void registerMglTools(ToolRegistry& r) {
         return out;
     };
     addBuiltin(r, std::move(inspect));
+
+    ToolSpec writer;
+    writer.name = "chart.write";
+    writer.title = "Serialize notes as MG Chart source";
+    writer.description = "Return a new chart (bars required) or a proposed replacement of one section lane "
+                         "(source, source_sha256 and 1-based section required). Pass notes in generator.run format, "
+                         "relative to the section at 480 PPQ. On an intact extraction, request transpose, transpose_degrees or pitch_range. No file or project is changed.";
+    writer.inputSchema = Json::parse(R"js({"type":"object","additionalProperties":false,"required":["dialect","lane","notes"],
+      "properties":{"dialect":{"type":"string","enum":["industrial","funk"],"maxLength":10},
+      "lane":{"type":"string","minLength":1,"maxLength":32},"section":{"type":"integer","minimum":1},
+      "bars":{"type":"integer","minimum":1,"maximum":200},"tempo":{"type":"integer","minimum":20,"maximum":400},
+      "source":{"type":"string","minLength":1,"maxLength":262144},"source_sha256":{"type":"string","minLength":64,"maxLength":64},
+      "scope_sha256":{"type":"string","minLength":64,"maxLength":64},
+      "transpose":{"type":"integer","minimum":-48,"maximum":48,"description":"Semitone shift"},
+      "transpose_degrees":{"type":"integer","minimum":-21,"maximum":21,"description":"Scale steps in the declared key"},
+      "pitch_range":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"integer","minimum":0,"maximum":127},
+        "description":"Low and high MIDI pitches for octave folding"},
+      "note_indices":{"type":"array","minItems":1,"maxItems":4096,"items":{"type":"integer","minimum":1,"maximum":4096},
+        "description":"1-based editable note positions in the extraction. Omit for all editable notes."},
+      "boundary_policy":{"type":"string","enum":["preserve"],"maxLength":8},
+      "locked_notes":{"type":"array","maxItems":4096,"items":{"type":"object","additionalProperties":false,
+        "required":["start","duration","pitch","velocity"],"properties":{
+        "start":{"type":"integer"},"duration":{"type":"integer"},"pitch":{"type":"integer"},"velocity":{"type":"integer"}}}},
+      "notes":{"type":"array","minItems":1,"maxItems":4096,"items":{"type":"object","additionalProperties":false,
+      "required":["start","duration","pitch","velocity"],"properties":{"start":{"type":"integer","minimum":0},
+      "duration":{"type":"integer","minimum":1},"pitch":{"type":"integer","minimum":0,"maximum":127},
+      "velocity":{"type":"integer","minimum":1,"maximum":127},"bar":{"type":"integer","minimum":1},
+      "tick_in_bar":{"type":"integer","minimum":0},"end":{"type":"integer","minimum":1}}}}}})js").value();
+    writer.outputSchema = Json::parse(R"js({"type":"object","required":["source","source_sha256","lane","section","note_count"],
+      "properties":{"source":{"type":"string"},"source_sha256":{"type":"string"},"base_sha256":{"type":"string"},
+      "track":{"type":"string"},"midi_tracks":{"type":"integer"},
+      "lane":{"type":"string"},"section":{"type":"integer"},"begin_tick":{"type":"integer"},"end_tick":{"type":"integer"},
+      "replaced":{"type":"integer"},"note_count":{"type":"integer"},"line":{"type":"integer"}}})js").value();
+    writer.capabilities = {"mgl.read"};
+    for (const auto* key : {"removed", "added"})
+        writer.outputSchema["properties"][key] = writer.inputSchema["properties"]["notes"];
+    for (const auto* key : {"removed", "added"})
+        writer.outputSchema["properties"][key]["minItems"] = 0;
+    writer.sideEffect = SideEffect::ReadOnly;
+    writer.handler = [](const Json& args, ToolContext&) {
+        auto result = chart::writeChart(args);
+        if (!result) return errorOutcome(result.error().code + ": " + result.error().message, "/");
+        ToolOutcome out;
+        out.structured = std::move(result).take();
+        return out;
+    };
+    ToolSpec morph = writer;
+    morph.name = "chart.morph";
+    morph.title = "Review changes to a supplied performance";
+    morph.description = "Pass catalog=true alone for all strategies with compatibility. Otherwise use an intact chart.extract "
+                        "request plus source and morph. Apply one existing-part performance strategy and/or explicit changes "
+                        "by original 1-based index. Absolute overrides are applied last. No file or workspace writes.";
+    morph.inputSchema.mutObject().erase("required");
+    morph.outputSchema.mutObject().erase("required");
+    auto& props = morph.inputSchema["properties"];
+    for (const auto* key : {"bars","tempo","transpose","transpose_degrees","pitch_range","note_indices"})
+        props.mutObject().erase(key);
+    props["catalog"] = JsonObject{{"type","boolean"}};
+    props["morph"] = Json::parse(R"js({"type":"object","additionalProperties":false,"properties":{
+      "strategy":{"type":"string","maxLength":128},"seed":{"type":"integer","minimum":0,"maximum":2147483647},
+      "indices":{"type":"array","minItems":1,"maxItems":4096,"items":{"type":"integer","minimum":1,"maximum":4096}},
+      "changes":{"type":"array","minItems":1,"maxItems":4096,"items":{"type":"object","additionalProperties":false,
+        "required":["index"],"properties":{"index":{"type":"integer","minimum":1,"maximum":4096},
+        "start":{"type":"integer","minimum":0},"duration":{"type":"integer","minimum":1},
+        "pitch":{"type":"integer","minimum":0,"maximum":127},"velocity":{"type":"integer","minimum":1,"maximum":127}}}}
+    }})js").value();
+    props["morph"]["properties"]["grid_tolerance_ticks"] = Json::parse(
+        R"({"type":"integer","minimum":0,"maximum":30,"description":"Percussion velocity matching only. Never moves events."})").value();
+    morph.outputSchema["properties"]["catalog"] = Json::parse(R"({"type":"array","items":{"type":"object"}})").value();
+    morph.outputSchema["properties"]["event_changes"] = props["morph"]["properties"]["changes"];
+    morph.outputSchema["properties"]["event_changes"]["minItems"] = 0;
+    props["morph"]["properties"]["policy"]=performancePolicySchema(false);
+    props["morph"]["properties"]["input_policy"]=performancePolicySchema(true);
+    props["morph"]["properties"]["strength"]=Json::parse(R"({"type":"number","minimum":0,"maximum":1})").value();
+    morph.outputSchema["properties"]["input_policy"]=performancePolicySchema(true);
+    morph.outputSchema["properties"]["policy_target_count"] = JsonObject{{"type","integer"}};
+    morph.outputSchema["properties"]["policy"] = props["morph"]["properties"]["policy"];
+    morph.outputSchema["properties"]["policy_editors"] = JsonObject{{"type","object"}};
+    morph.outputSchema["properties"]["omissions"] = Json::parse(
+        R"({"type":"array","maxItems":4096,"items":{"type":"object"}})").value();
+    morph.handler = [](const Json& args, ToolContext&) {
+        auto result = chart::morphChart(args);
+        if (!result) return errorOutcome(result.error().code + ": " + result.error().message, "/");
+        ToolOutcome out;
+        out.structured = std::move(result).take();
+        return out;
+    };
+    addBuiltin(r, std::move(morph));
+    ToolSpec extract;
+    extract.name = "chart.extract";
+    extract.title = "Extract one performance from a chart";
+    extract.description = "Read one 1-based section and one lane code or exact track name. Return a 480 PPQ local "
+                          "chart.write request. Add the original source to request before passing it to chart.write. "
+                          "Crossing notes require boundary_policy preserve. No file or workspace access.";
+    extract.inputSchema = Json::parse(R"js({"type":"object","additionalProperties":false,
+      "required":["dialect","source","section"],"properties":{
+      "boundary_policy":{"type":"string","enum":["preserve"],"maxLength":8},
+      "dialect":{"type":"string","enum":["industrial","funk"],"maxLength":10},
+      "lane":{"type":"string","minLength":1,"maxLength":32},"track":{"type":"string","minLength":1,"maxLength":128,"description":"Exact track name or id:<n> from this chart"},
+      "source":{"type":"string","minLength":1,"maxLength":262144},"source_sha256":{"type":"string","minLength":64,"maxLength":64},
+      "section":{"type":"integer","minimum":1,"maximum":262144}}})js").value();
+    extract.outputSchema = Json::parse(R"js({"type":"object","required":["request","track","begin_tick","end_tick"],
+      "properties":{"section_name":{"type":"string"},"track":{"type":"string"},"ppq":{"type":"integer"},
+      "track_id":{"type":"integer"},
+      "begin_tick":{"type":"integer"},"end_tick":{"type":"integer"},"has_take":{"type":"boolean"}}})js").value();
+    extract.outputSchema["properties"]["request"] = writer.inputSchema;
+    extract.outputSchema["properties"]["context"] = Json::parse(R"js({"type":"object","properties":{
+      "scale":{"type":"string"},"key_declared":{"type":"boolean"},"tonic_pc":{"type":"integer"},"channel":{"type":"integer"},
+      "metres":{"type":"array","items":{"type":"object"}},"tempos":{"type":"array","items":{"type":"object"}},
+      "rests":{"type":"array","items":{"type":"object"}},"entering_controls":{"type":"array","items":{"type":"object"}},
+      "controls":{"type":"array","items":{"type":"object"}}}})js").value();
+    extract.capabilities = {"mgl.read"};
+    extract.sideEffect = SideEffect::ReadOnly;
+    extract.handler = [](const Json& args, ToolContext&) {
+        auto result = chart::extractChart(args);
+        if (!result) return errorOutcome(result.error().code + ": " + result.error().message, "/");
+        ToolOutcome out;
+        out.structured = std::move(result).take();
+        return out;
+    };
+    addBuiltin(r, std::move(extract));
+    addBuiltin(r, std::move(writer));
 
     ToolSpec fs;  // MG-3595 (design v2 F8 minimum)
     fs.name = "chart.from_score";

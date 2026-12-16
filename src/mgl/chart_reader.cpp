@@ -550,6 +550,44 @@ void Reader::line(int n, const std::string& ln) {
         return;
     }
     if (sec_ >= 0) {
+        if (word == "TAKE") {
+            auto w = py::split(rest);
+            const bool preserve = w.size() > 1 && w[1] == "preserve";
+            if (preserve) w.erase(w.begin() + 1);
+            LaneTake take;
+            if (w.size()>1 && w[1]=="order") {
+                if (!preserve || w.size()<4) bad("TAKE order requires preserve and a key count");
+                const auto count=py::toInt(w[2]);
+                if (count<1 || count>128 || w.size()<3+static_cast<std::size_t>(count))
+                    bad("Invalid TAKE order size");
+                std::set<int> seen;
+                for (std::size_t j=3;j<3+static_cast<std::size_t>(count);++j) {
+                    const auto key=py::toInt(w[j]);
+                    if (key<0 || key>127 || !seen.insert(static_cast<int>(key)).second)
+                        bad("TAKE order requires distinct MIDI keys");
+                    take.wireOrder.push_back(static_cast<int>(key));
+                }
+                w.erase(w.begin()+1,w.begin()+3+static_cast<std::ptrdiff_t>(count));
+            }
+            if (w.size() < 5 || w.size() > 16385 || (w.size() - 1) % 4 || !info_.lane(w.front()))
+                bad("TAKE needs a lane and groups of start duration pitch velocity");
+            if (sec().takes.count(w.front())) bad("duplicate TAKE for this lane");
+            take.preserveEdges = preserve;
+            take.line = n;
+            std::map<int, int> ends;
+            for (std::size_t i = 1; i < w.size(); i += 4) {
+                const auto t = py::toInt(w[i]), d = py::toInt(w[i + 1]);
+                const auto pch = py::toInt(w[i + 2]), vel = py::toInt(w[i + 3]);
+                if (t < 0 || t > 100000000 || d < 1 || d > 100000000 || pch < 0 || pch > 127 || vel < 1 || vel > 127)
+                    bad("TAKE value out of range");
+                auto& end = ends[static_cast<int>(pch)];
+                if (t < end) bad("TAKE same-pitch notes overlap or are out of order");
+                end = static_cast<int>(t + d);
+                take.notes.push_back({static_cast<int>(t), static_cast<int>(d), static_cast<int>(pch), static_cast<int>(vel)});
+            }
+            sec().takes.emplace(w.front(), std::move(take));
+            return;  // no change to pattern placement numbering
+        }
         if (d_.version == 2 && word == "CHORDS") {  // MG-3599: takes no statement number, so occurrence IDs stay
             chordsLine(n, rest);
             return;
@@ -604,17 +642,31 @@ void Reader::doKey(int n, const std::string& r) {
         {"F#", 6}, {"Gb", 6}, {"G", 7}, {"G#", 8}, {"Ab", 8}, {"A", 9}, {"A#", 10}, {"Bb", 10}, {"B", 11}, {"Cb", 11}};
     const auto ns = py::split(r);
     std::set<int> pcs;
+    int tonic = -1;
     bool okK = ns.size() >= 5;
     for (const auto& x : ns) {
         auto it = std::find_if(noteNames.begin(), noteNames.end(), [&](const auto& e) { return e.first == x; });
         if (it == noteNames.end()) okK = false;
-        else pcs.insert(it->second);
+        else {
+            if (tonic < 0) tonic = it->second;
+            pcs.insert(it->second);
+        }
     }
     if (!okK) {
         say(n, "note: KEY needs the notes of the scale, for example KEY D Eb F G A Bb C");
         return;
     }
     d_.scale = std::vector<int>(pcs.begin(), pcs.end());
+    // Keep the absolute sorted ladder for steps=, but identify the mode relative to
+    // the written tonic. Major/minor precede their ionian/aeolian aliases.
+    d_.declaredKey.reset();
+    for (const auto& scale : theory::builtinScales()) {
+        if (scale.intervals.size() == pcs.size() &&
+            std::all_of(scale.intervals.begin(), scale.intervals.end(), [&](int i) { return pcs.count((tonic + i) % 12); })) {
+            d_.declaredKey = KeySignature{tonic, scale.name};
+            break;
+        }
+    }
 }
 
 void Reader::doSound(const std::string& r) {  // preview sounds only: checked, not kept

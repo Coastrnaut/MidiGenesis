@@ -32,7 +32,7 @@ const std::set<std::string> kEarlierGenerationKeys = {"status",     "error",    
                                                      "provider_calls", "usage",     "role_order",     "per_role_calls",
                                                      "tool_decisions", "tool_calls_by_name", "tool_calls", "tool_loops",
                                                      "tool_loops_durable", "tool_loop_failures", "proposals"};
-const std::set<std::string> kNewGenerationKeys = {"role_outcomes",      "truncated_by_role", "fallback_by_role",      "roles_truncated",
+const std::set<std::string> kNewGenerationKeys = {"role_activity", "role_outcomes",      "truncated_by_role", "fallback_by_role",      "roles_truncated",
                                                  "roles_fallback",     "all_roles_answered", "all_roles_model_written", "fallback_announced"};
 }  // namespace
 
@@ -101,6 +101,16 @@ void TestRealValidationRoleOutcomes::cleanRunAddsOnlyNewFields() {
     for (const auto& k : kEarlierGenerationKeys) QVERIFY2(keys.count(k), k.c_str());
     for (const auto& k : kNewGenerationKeys) QVERIFY2(keys.count(k), k.c_str());
     for (const auto& k : keys) QVERIFY2(kEarlierGenerationKeys.count(k) || kNewGenerationKeys.count(k), k.c_str());
+    const auto& activity = g["role_activity"];
+    QVERIFY(activity.isObject());
+    QCOMPARE(activity.asObject().size(), std::size_t(7));
+    for (const auto* key : {"provider_turns", "replayed_turns", "tool_invocations", "peak_tools_offered",
+                            "tool_proposals", "proposals", "proposals_dropped"})
+        QVERIFY2(activity[key].isInt() && activity[key].asInt() >= 0, key);
+    QCOMPARE(activity["provider_turns"].asInt(), g["provider_calls"].asInt());
+    QCOMPARE(activity["replayed_turns"].asInt(), std::int64_t(0));
+    QVERIFY(activity["peak_tools_offered"].asInt() <= 20);
+    QVERIFY(activity["tool_proposals"].asInt() <= activity["tool_invocations"].asInt());
     QCOMPARE(g["roles_truncated"].asInt(), std::int64_t(0));
     QVERIFY(!g["role_outcomes"].asArray().empty());
     QVERIFY(!g["all_roles_model_written"].asBool());  // mocks never count as model-written

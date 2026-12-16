@@ -253,9 +253,7 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/r7/linux_qt/linux_qt.cmake")
 # Build/test speed-up: these ledger case-set tests (tests/ledger_cpp, run by mg_ledger since MG-870) keep PROCESSORS 4,
 # which reserves 4 slots for each in the ctest -j budget.
 if(Python3_EXECUTABLE)
-    set_tests_properties(governance.quality_gate_negative governance.round2_audit governance.ledger_extend_negative
-        governance.ledger_extend_round5_negative governance.ledger_extend_round6
-        PROPERTIES PROCESSORS 4)
+    set_tests_properties(governance.quality_gate_negative PROPERTIES PROCESSORS 4)
 endif()
 
 # Link every mg_test_program into its runner (mg_core_tests, mg_qt_tests, mg_studio_tests).

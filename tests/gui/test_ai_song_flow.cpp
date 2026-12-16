@@ -18,6 +18,7 @@
 #include <QSpinBox>
 #include <QTabWidget>
 #include <QTemporaryDir>
+#include <QFutureWatcher>
 #include <QtTest>
 #include <memory>
 
@@ -152,6 +153,13 @@ void TestAiSongFlow::journey() {
         });
         const std::string mainBefore = svc->snapshot("main").value().token.str();
         QVERIFY(panel->triggerPrimary());
+        // The mock has returned, but the GUI has not consumed its result.
+        auto* worker = flow->findChild<QFutureWatcherBase*>(QString(), Qt::FindDirectChildrenOnly);
+        QVERIFY(worker);
+        worker->waitForFinished();
+        QVERIFY(!flow->askForPlan());
+        QVERIFY(flow->isBusy());
+        QCOMPARE(events(*svc, orch::kLlmPlanRequestEvent), std::size_t{1});
         flow->waitForIdle();
         settle();
         auto stored = composer::loadBriefDraft(*svc, "main");

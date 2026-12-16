@@ -17,7 +17,7 @@
 # are registered later in any subdirectory. Refusals are configure errors starting with `tiers:` and naming the test.
 # Writes <build>/tiers/unavailable.txt (one `<name>\t<reason>\t<followup>` line per unavailable check).
 include_guard(GLOBAL)
-# Owner decision 96 (2026-12-14): the fast gate's scope labels history and full (tests/gate_scope.cmake), added in the
+# Owner decision 96 (2026-12-14): the fast gate's scope labels registered_run and full (tests/gate_scope.cmake), added in the
 # same deferred pass; a governance.* or docs.* test on none of its lists is refused at configure.
 include("${CMAKE_CURRENT_LIST_DIR}/gate_scope.cmake")
 
@@ -127,9 +127,18 @@ function(_mg_tiers_apply)
             mg_gate_scope("${t}" scope)
             if(scope STREQUAL "unlisted")
                 message(SEND_ERROR "tiers: ${t}: a governance or docs test on no list of tests/gate_scope.cmake; add it to "
-                                   "MG_GATE_GOVERNANCE or MG_GATE_DOCS (a product guard, in the gate) or to a history or full list")
+                                   "MG_GATE_GOVERNANCE or MG_GATE_DOCS (a product guard, in the gate) or to the registered-run or full list")
             elseif(scope)
                 set_property(TEST "${t}" DIRECTORY "${d}" APPEND PROPERTY LABELS ${scope})
+                # The registered-run suite is opt-in. Validate the shared preflight
+                # before running the downstream statistics, reporting and transcript cases.
+                if(scope STREQUAL "registered_run" AND TARGET mg_evidence)
+                    if(t STREQUAL "evidence.run_preflight_selftest")
+                        set_property(TEST "${t}" DIRECTORY "${d}" APPEND PROPERTY FIXTURES_SETUP mg_preflight)
+                    else()
+                        set_property(TEST "${t}" DIRECTORY "${d}" APPEND PROPERTY FIXTURES_REQUIRED mg_preflight)
+                    endif()
+                endif()
             endif()
             set(primary "")
             foreach(p tier_gate tier_extended tier_release)

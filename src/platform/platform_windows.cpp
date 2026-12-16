@@ -460,11 +460,17 @@ int flushFileDurably(const std::filesystem::path& path, std::string& sys) {
 int flushNaming(const std::filesystem::path& target, std::string& sys) { return flushFileDurably(target, sys) == 0 ? 0 : 2; }
 
 int replaceDurably(const std::filesystem::path& tmp, const std::filesystem::path& target, std::string& sys) {
-    if (!MoveFileExW(tmp.c_str(), target.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) {
-        sys = std::system_category().message(static_cast<int>(GetLastError()));
-        return 1;
+    // A transient open handle can block replacement during successive saves.
+    // Retry the same atomic operation only. Never unlink the destination first.
+    for (DWORD delay = 1;; delay *= 2) {
+        if (MoveFileExW(tmp.c_str(), target.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) return 0;
+        const DWORD error = GetLastError();
+        if (delay > 16 || (error != ERROR_ACCESS_DENIED && error != ERROR_SHARING_VIOLATION)) {
+            sys = std::system_category().message(static_cast<int>(error));
+            return 1;
+        }
+        Sleep(delay);
     }
-    return 0;
 }
 
 int renameExclusive(const std::filesystem::path& tmp, const std::filesystem::path& target, std::string& sys) {

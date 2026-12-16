@@ -7201,6 +7201,7 @@ int cmdAiSong(const Args& a) {
     g["max_calls"] = cfg.budget.providerCallsPerSession;
     g["steps"] = coord.usage().steps;
     g["provider_calls"] = coord.usage().providerCalls;
+    g["role_activity"] = coord.usage().roleActivity();
     Json usage = Json::object();
     usage["reported"] = coord.usage().tokensReported;
     usage["input_tokens"] = coord.usage().inputTokens;

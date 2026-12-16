@@ -1,6 +1,6 @@
 # MidiGenesis threat model
 
-Generated from `docs/lab/engineering/security/threat-register.json` by `mg_repo_check threat-model --write`.
+Generated from `docs/architecture/threat-register.json` by `mg_repo_check threat-model --write`.
 Do not edit by hand; CTest `governance.threat_model` fails when this file is stale.
 
 Likelihood and impact use a three-level scale (low, medium, high) for prioritising only; they are
@@ -169,7 +169,7 @@ when every mitigation is implemented and cites a registered automated test.
 
 ### T21: Unlisted or incompatibly licensed components, or removed neural runtimes, re-enter the build
 
-- implemented: SBOM, active-scope and distribution checks (no model files shipped) (tests: `governance.sbom`, `governance.active_scope`, `governance.distribution`)
+- implemented: SBOM and distribution checks reject unlisted components and model files in the package (tests: `governance.sbom`, `governance.distribution`)
 
 ### T22: Network or Qt code leaks into the Qt-free core, widening the attack surface of every consumer
 

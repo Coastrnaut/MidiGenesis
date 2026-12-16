@@ -347,7 +347,7 @@ const std::vector<std::string> kFactHeader = {"Claim", "File", "Symbol", "Test",
 const std::vector<std::string> kPathPrefixes = {"src/", "include/", "tests/", "scripts/", "docs/", "specs/", ".autonomy/"};
 
 // ---- MG-576: privacy and security guide
-const char* kRegister = "docs/lab/engineering/security/threat-register.json";
+const char* kRegister = "docs/architecture/threat-register.json";
 const std::vector<std::string> kThreatHeader = {"Threat", "What could go wrong", "Tests"};
 const std::vector<std::string> kRequiredOldThreats = {"T09", "T10", "T11", "T25"};
 const int kRound3FirstThreat = 26;

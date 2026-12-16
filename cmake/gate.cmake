@@ -16,8 +16,8 @@
 #   Any other -DGATE_* option is refused before any step, naming it (_GATE_KNOWN_OPTIONS, governance.gate_unknown_option).
 #
 # Default steps (owner decision 96, 2026-12-14: "get me a gate that passes in 30 minutes"): configure, build-release,
-# test-product. test-product runs `ctest --preset <family>-product`: the Release suite less the labels history and full
-# (tests/gate_scope.cmake; docs/lab/engineering/fast-gate-plan.md). The Qt-free proof is the configure step's mg_core
+# test-product. test-product runs `ctest --preset <family>-product`: Release without tier_extended, full or registered_run
+# (tests/gate_scope.cmake and tests/tiers.cmake). The Qt-free proof is the configure step's mg_core
 # link-closure guard (cmake/MidiGenesisQtFreeGuard.cmake) plus governance.qt_free_core, build.qt_free_core_guard and
 # build.core_only in test-product; CI keeps the Qt-free core builds. The earlier six steps (owner, 2026-12-04: configure,
 # build-release, test-release, core-configure, core-build-release, core-test-release) stay available by name:
@@ -70,8 +70,7 @@ endif()
 # (host-default manifests keep the run-gates.ps1 keys); a resume with another family is refused; a run whose steps all
 # passed writes pins-digest.txt (see _gate_pins_digest), which cmake/gate_family_parity.cmake compares between the VS
 # and the Ninja gate of one revision. The step definitions come from the checkout that runs this script, not from the
-# pinned GATE_COMMIT: run a Ninja gate from a checkout at the candidate commit (docs/lab/engineering/process/
-# regression-and-ci.md, "Ninja gate").
+# pinned GATE_COMMIT: run a Ninja gate from a checkout at the candidate commit (docs/guides/build.md#regression-and-ci).
 set(_GATE_INSTALL_FAMILY "${_GATE_FAMILY}")
 set(_GATE_ENV_WRAP OFF)
 if(_GATE_FAMILY STREQUAL "windows-msvc-ninja")
@@ -109,7 +108,7 @@ set(_GATE_FEATURE_RX "^MG-[0-9][0-9][0-9]+$")
 # MG-1201 (owner via the build engineer, 2026-12-11 16:52 EST: "yes to MG-1201, narrow the core test step"): the
 # core-test-release step runs only the tests whose result can differ on the Qt-free build. Every other test the core
 # build registers is the same test with the same sources and runs in test-release
-# (docs/lab/engineering/gates/core-step-dropped-tests.tsv; CTests governance.gate_core_step_dropped_list and
+# (tests/governance/gate_core_step/core-step-dropped-tests.tsv; CTests governance.gate_core_step_dropped_list and
 # core.gate_core_step_dropped_list read this one definition).
 # MG-1201 amendments 001/002 (lead decisions 2026-12-11, build engineer review, overnight authorization): cli.version and
 # cli.reproduce also stay in the core step, checks of the build-provenance output on a real Qt-free binary

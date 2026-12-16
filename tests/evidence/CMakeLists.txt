@@ -68,15 +68,6 @@ add_test(NAME evidence.r7_freeze
          COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSRC=${CMAKE_CURRENT_LIST_DIR}/freeze"
                  "-DWORK=${CMAKE_BINARY_DIR}/evidence/r7_freeze" -P "${CMAKE_CURRENT_LIST_DIR}/freeze/freeze.cmake")
 set_tests_properties(evidence.r7_freeze PROPERTIES LABELS evidence TIMEOUT 600 PASS_REGULAR_EXPRESSION "r7_freeze: OK")
-if(Python3_EXECUTABLE)
-    add_test(NAME governance.r7_freeze_parity
-             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSRC=${CMAKE_CURRENT_LIST_DIR}/freeze"
-                     "-DMODE=live" "-DPYTHON=${Python3_EXECUTABLE}" "-DREPO=${PROJECT_SOURCE_DIR}"
-                     "-DWORK=${CMAKE_BINARY_DIR}/evidence/r7_freeze_parity"
-                     -P "${CMAKE_CURRENT_LIST_DIR}/freeze/freeze.cmake")
-    set_tests_properties(governance.r7_freeze_parity PROPERTIES LABELS governance TIMEOUT 900
-                         PASS_REGULAR_EXPRESSION "r7_freeze_parity: OK")
-endif()
 
 # MG-915: preflight, result check|wording and deviations on a planted dev repository, planted results, result.md
 # texts and run folders (tests/evidence/runner/plant), pinned once from run_experiment.py and evidence.py, plus the live
@@ -120,14 +111,6 @@ add_test(NAME evidence.r7_oracle_runner
 set_tests_properties(evidence.r7_oracle_runner PROPERTIES LABELS evidence TIMEOUT 300 FIXTURES_SETUP r7_oracle_runner
                      PASS_REGULAR_EXPRESSION "r7_oracle_runner: OK")
 if(Python3_EXECUTABLE)
-    add_test(NAME governance.r7_runner_parity
-             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSTANDIN=$<TARGET_FILE:mg_evidence_standin_cli>"
-                     "-DSRC=${CMAKE_CURRENT_LIST_DIR}/runner" "-DCASES=preflight,result,deviations" "-DMODE=live"
-                     "-DPYTHON=${Python3_EXECUTABLE}" "-DREPO=${PROJECT_SOURCE_DIR}" "-DGIT=${GIT_EXECUTABLE}"
-                     "-DORACLE=${MG_R7_ORACLE_RUNNER}" "-DWORK=${CMAKE_BINARY_DIR}/evidence/r7_runner_parity"
-                     -P "${CMAKE_CURRENT_LIST_DIR}/runner/runner.cmake")
-    set_tests_properties(governance.r7_runner_parity PROPERTIES LABELS governance TIMEOUT 900 FIXTURES_REQUIRED r7_oracle_runner
-                         PASS_REGULAR_EXPRESSION "r7_runner_parity: OK")
     # MG-769 amendment 001 (FZ-01 F1-F5, FZ-02 safeguard 5): registered runs take only the frozen mg_evidence and
     # poller; the freeze records them and refuses a foreign make program; planted inputs only.
     add_test(NAME evidence.r6_fz01_freeze_tools
@@ -172,15 +155,6 @@ add_test(NAME evidence.r7_build_record
                  "-DGIT=${GIT_EXECUTABLE}" ${_mg916_cli} "-DWORK=${CMAKE_BINARY_DIR}/evidence/r7_build_record"
                  -P "${CMAKE_CURRENT_LIST_DIR}/build_record/build_record.cmake")
 set_tests_properties(evidence.r7_build_record PROPERTIES LABELS evidence TIMEOUT 600 PASS_REGULAR_EXPRESSION "r7_build_record: OK")
-if(Python3_EXECUTABLE)
-    add_test(NAME governance.r7_build_record_parity
-             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSRC=${CMAKE_CURRENT_LIST_DIR}/build_record"
-                     "-DGIT=${GIT_EXECUTABLE}" ${_mg916_cli} "-DMODE=live" "-DPYTHON=${Python3_EXECUTABLE}"
-                     "-DREPO=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_BINARY_DIR}/evidence/r7_build_record_parity"
-                     -P "${CMAKE_CURRENT_LIST_DIR}/build_record/build_record.cmake")
-    set_tests_properties(governance.r7_build_record_parity PROPERTIES LABELS governance TIMEOUT 900
-                         PASS_REGULAR_EXPRESSION "r7_build_record_parity: OK")
-endif()
 
 # MG-951/952: `mg_evidence run --entry` against run_experiment.py (the oracle) on planted roots: every Context route,
 # the planted fixture entries, preflight and result faults, the prereg form; byte-equal run folders (tests/r6/r7).

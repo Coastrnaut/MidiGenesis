@@ -190,6 +190,9 @@ struct SessionUsage {
     std::size_t findings = 0, proposals = 0, findingsDropped = 0, proposalsDropped = 0;
     std::vector<std::string> skippedRoles;  // not run because of the step budget
     std::vector<std::string> startedRoles;  // MG-3517: each role whose turn came, also one that proposed nothing
+    std::size_t peakToolsOffered = 0, toolProposals = 0;
+    int toolInvocations = 0, replayedTurns = 0;
+    Json roleActivity() const;
 };
 
 class Coordinator {

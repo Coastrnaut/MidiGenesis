@@ -3,7 +3,7 @@
 //                    [--out FILE] [--timing FILE]
 //       runs the offline arms on docs/lab/engineering/protocol/prompts/tuning.json (development mode: a holdout set is refused)
 //   compare_tool check REPO
-//       rebuilds docs/lab/engineering/benchmarks/round2-comparative-tuning.json from its own cells, recomputes every comparison and
+//       rebuilds tests/regression/benchmarks/round2-comparative-tuning.json from its own cells, recomputes every comparison and
 //       regenerates sample cells exactly; exit 1 on any difference
 //   compare_tool merge-real [--repo DIR] --cells A.jsonl,B.jsonl [--meta META.json] [--out FILE]
 //       adds real-model cells (written by tests/tools/real_validation bench) to the committed offline report and
@@ -128,7 +128,7 @@ MG_TEST_MAIN_ARGS(compare_tool, int argc, char** argv) {
             else return usage();
         }
         std::string text;
-        if (!readFile(repo / "docs" / "lab" / "engineering" / "benchmarks" / "round2-comparative-tuning.json", text)) { std::fprintf(stderr, "cannot read report\n"); return 2; }
+        if (!readFile(repo / "tests" / "regression" / "benchmarks" / "round2-comparative-tuning.json", text)) { std::fprintf(stderr, "cannot read report\n"); return 2; }
         auto j = mg::Json::parse(text);
         if (!j) return 1;
         mg::Json report = j.value();
@@ -172,7 +172,7 @@ MG_TEST_MAIN_ARGS(compare_tool, int argc, char** argv) {
         if (argc < 3) return usage();
         const fs::path repo = argv[2];
         std::string text, prompts;
-        if (!readFile(repo / "docs" / "lab" / "engineering" / "benchmarks" / "round2-comparative-tuning.json", text)) { std::fprintf(stderr, "cannot read report\n"); return 2; }
+        if (!readFile(repo / "tests" / "regression" / "benchmarks" / "round2-comparative-tuning.json", text)) { std::fprintf(stderr, "cannot read report\n"); return 2; }
         auto j = mg::Json::parse(text);
         if (!j) { std::fprintf(stderr, "report is not JSON\n"); return 1; }
         auto rep = mg::bench::reportFromJson(j.value());
@@ -191,7 +191,7 @@ MG_TEST_MAIN_ARGS(compare_tool, int argc, char** argv) {
         mg::Json changes = mg::Json::object();
         {
             std::string ct;
-            if (readFile(repo / "docs" / "lab" / "engineering" / "benchmarks" / "engine-version-changes.json", ct))
+            if (readFile(repo / "tests" / "regression" / "benchmarks" / "engine-version-changes.json", ct))
                 if (auto cj = mg::Json::parse(ct)) changes = cj.value();
         }
         auto cellJson = [](const mg::bench::Cell& c) {

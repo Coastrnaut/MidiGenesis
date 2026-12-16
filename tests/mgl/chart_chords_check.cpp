@@ -119,6 +119,7 @@ int caseReader(const std::string& dir) {
         CK(read == withChords);
         ExpandOptions writtenBy;  // the delivered songs' writer, as core.chart_expand gives it (MG-172)
         writtenBy.model = "claude-opus-5-5";
+        writtenBy.legacyKeylessSmf = true;
         const auto c1 = compileChart(v1, d, writtenBy), c2 = compileChart(v2, d, writtenBy);
         CK(c1.ok() && c2.ok());
         CK(sha256Hex(c2.value().smf) == want.at(name) && c2.value().smf == c1.value().smf);  // SC-002

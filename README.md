@@ -21,7 +21,7 @@ same request and seed give byte-identical MIDI with the same build. Nothing is d
 outbound connection is made: a plain launch contacts nothing, opening AI settings checks only this computer (a
 loopback probe for a local model server such as LM Studio), and remote providers are contacted only after you accept
 AI generation and choose an explicitly allowlisted HTTPS provider such as the Claude API. See
-[security](docs/lab/engineering/security/security.md).
+[security](docs/guides/privacy-security.md).
 
 ## What it does
 
@@ -35,7 +35,7 @@ AI generation and choose an explicitly allowlisted HTTPS provider such as the Cl
   ([professional guide](docs/guides/professional.md), [AI composer](docs/guides/ai-composer.md)).
 - **Language models (optional).** Claude over the official API or a local server such as LM Studio plan pieces that
   the built-in engines then compose, with consent, budgets and audit.
-- **MCP.** A stdio MCP server with <!--count:mcp-tools-->89 tools behind explicit grants ([MCP setup](docs/mcp/README.md)).
+- **MCP.** A stdio MCP server with <!--count:mcp-tools-->92 tools behind explicit grants ([MCP setup](docs/mcp/README.md)).
 - **Export.** MIDI, per-track MIDI, MusicXML, WAV preview and reproducible bundles.
 
 ## Status

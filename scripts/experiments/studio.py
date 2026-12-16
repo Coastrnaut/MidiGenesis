@@ -899,8 +899,8 @@ class api:
         return client.call("budget show", *words, **given(locals()))
 
     @staticmethod
-    def chart_analyze(client, *words, dialect: str = None, loop_bars: int = None, references: str = None,
-                      weights: str = None, **host) -> Result:
+    def chart_analyze(client, *words, dialect: str = None, lead_lane: str = None, loop_bars: int = None,
+                      references: str = None, weights: str = None, **host) -> Result:
         return client.call("chart analyze", *words, **given(locals()))
 
     @staticmethod

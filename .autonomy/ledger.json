@@ -175782,17 +175782,52 @@
       "spec_path": "specs/3600-mg-3600-design-v2-f7",
       "scope": "Design v2 F7 if and when it is scoped (owner decision 99); nothing is built until then",
       "acceptance": "Scoped and specified by the lead before any build, or left unused",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": "2026-12-15T03:31:12+00:00",
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "3e5b140ac48d1268964ea3657c30c3e36dd64316",
+      "started_utc": "2026-12-15T17:09:12+00:00",
+      "updated_utc": "2026-12-15T18:42:41+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T182141Z/configure.log",
+          "log_sha256": "6e211c2996d236cc8a5d7181f8ab7ec3e86f6fbed24fbb0d4c5e03fa58682caf",
+          "kind": "native-windows",
+          "run_id": "20261215T182141Z",
+          "tests": "^(core[.]role_tool_use|core[.]role_tool_loop_resume|core[.]specialist_roles|test_real_validation_role_outcomes)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T182141Z/build-release.log",
+          "log_sha256": "c85a3434560e2362a3dc6f7ada0f2fe601029659c03973e18aca91eb5f4bd47b",
+          "kind": "native-windows",
+          "run_id": "20261215T182141Z",
+          "tests": "^(core[.]role_tool_use|core[.]role_tool_loop_resume|core[.]specialist_roles|test_real_validation_role_outcomes)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261215T182141Z/test-product.log",
+          "log_sha256": "a62c7bf7da95c18422c7f8e8b601804829cac0a6410a7ab049d8c543d11836d2",
+          "kind": "native-windows",
+          "run_id": "20261215T182141Z",
+          "tests": "^(core[.]role_tool_use|core[.]role_tool_loop_resume|core[.]specialist_roles|test_real_validation_role_outcomes)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1000/20261215T182141Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Reserved by the lead on 2026-12-12..14 (ledger-owed.md, ROSTER); not yet specified. Allocated in id order by the ledger helper on 2026-12-14"
+        "Reserved by the lead on 2026-12-12..14 (ledger-owed.md, ROSTER); not yet specified. Allocated in id order by the ledger helper on 2026-12-14",
+        "Offline role activity scoped in specs/3600-mg-3600-design-v2-f7, no provider default change or live measurement.",
+        "Gate 14 (MG-1000 run 20261215T182141Z, 3e5b140ac) verifies offline role counters, replay accounting and run serialization. Live calibration stays parked. No budget defaults changed."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -175986,9 +176021,138 @@
         "state": "not_applicable"
       },
       "next_action": "add checklists/requirements.md (evaluated, all ticked), then record"
+    },
+    {
+      "id": "MG-3604",
+      "name": "Compare a chart and its MIDI on an explicit melody line",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3572",
+        "MG-3574",
+        "MG-3598"
+      ],
+      "slug": "mg-3604-chart-midi-comparison",
+      "spec_path": "specs/3604-mg-3604-chart-midi-comparison",
+      "scope": "Expose chart MIDI export, preserve declared keys and select a single pitched melody source in CLI and read-only chart analysis",
+      "acceptance": "Verify exact selection and refusal, unchanged unrelated metrics, key round trips and unchanged archival fixture hashes",
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "cd8705d19519647262f75fee3f11b69f9a9b243b",
+      "started_utc": "2026-12-16T02:16:53+00:00",
+      "updated_utc": "2026-12-16T03:14:29+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261216T025446Z/configure.log",
+          "log_sha256": "e3797ce94f1b2849567cd971537c1d29c9937ac55be75e053924cc2d32d8209c",
+          "kind": "native-windows",
+          "run_id": "20261216T025446Z",
+          "tests": "^(cli[.]chart_midi_analysis|core[.]chart_(expand|parity|corpus)|mgl[.]chart_analysis|cli[.]studio[.]chart_analyze)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261216T025446Z/build-release.log",
+          "log_sha256": "028f3c8e2b474853a1c5bc6ad78031ce75a5ae864c73f4188155223643d43d14",
+          "kind": "native-windows",
+          "run_id": "20261216T025446Z",
+          "tests": "^(cli[.]chart_midi_analysis|core[.]chart_(expand|parity|corpus)|mgl[.]chart_analysis|cli[.]studio[.]chart_analyze)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1000/20261216T025446Z/test-product.log",
+          "log_sha256": "c8f0a7570f954533ec4d387d3320819a5ece1d806b9872eb0e293acc61d60a76",
+          "kind": "native-windows",
+          "run_id": "20261216T025446Z",
+          "tests": "^(cli[.]chart_midi_analysis|core[.]chart_(expand|parity|corpus)|mgl[.]chart_analysis|cli[.]studio[.]chart_analyze)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1000/20261216T025446Z/manifest.json"
+      ],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner-directed MIDI Music 1 integration. Existing automatic selection and historical replay remain available.",
+        "MIDI Music 1 adapter review. Historical replay, declared keys and explicit selection verified separately.",
+        "Batch 16 cd8705d19, MG-1000 run 20261216T025446Z. Offline chart and MIDI selectors, key round trips, CLI refusals and archival fixture hashes. No full private corpus claim."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3605",
+      "name": "Write a new MG Chart or propose one lane revision from supplied note events",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3604",
+        "MG-3596"
+      ],
+      "slug": "mg-3605-chart-source-writer",
+      "spec_path": "specs/3605-mg-3605-chart-source-writer",
+      "scope": "Provide a shared read-only MCP and offline CLI chart serializer for exact note events with source-bound section revisions",
+      "acceptance": "Round-trip supplied events in both dialects, preserve untouched lanes and sections and refuse stale or lossy proposals",
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "61ae372c61be2d9c33e84391fc367a61433c15d2",
+      "started_utc": "2026-12-16T04:40:47+00:00",
+      "updated_utc": "2026-12-16T20:48:15+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-3605/20261216T203415Z/configure.log",
+          "log_sha256": "15063d0109b7fbcbe1a80a2e0ec89b91ba54a99b193099b48e7f18ff3c5496a0",
+          "kind": "native-windows",
+          "run_id": "20261216T203415Z",
+          "tests": "^(cli[.]chart_write|mcp[.]chart_write|cli[.]chart_midi_analysis|core[.]experiment_contract|mgl[.]chart_analysis)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-3605/20261216T203415Z/build-release.log",
+          "log_sha256": "baf7667bc3705dcae09acfb1196791bda89577c1fd2ec567f64975e213627275",
+          "kind": "native-windows",
+          "run_id": "20261216T203415Z",
+          "tests": "^(cli[.]chart_write|mcp[.]chart_write|cli[.]chart_midi_analysis|core[.]experiment_contract|mgl[.]chart_analysis)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-3605/20261216T203415Z/test-product.log",
+          "log_sha256": "63791fe71eb86bba5f32eed6437ff7a7ee329cb3bdd8da24e54fb641465f3402",
+          "kind": "native-windows",
+          "run_id": "20261216T203415Z",
+          "tests": "^(cli[.]chart_write|mcp[.]chart_write|cli[.]chart_midi_analysis|core[.]experiment_contract|mgl[.]chart_analysis)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-3605/20261216T203415Z/manifest.json"
+      ],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner requested a new-source and revision bridge for existing generator tool results.",
+        "Read-only MCP proposal and CLI writer for supplied notes. No new generation calls, approval bypass or automatic workspace edits.",
+        "Batch 17 61ae372c6, Windows product gate 20261216T203415Z. Supplied chart proposals and credited comparisons, CLI experiment and local stdio checks. No private files installed or hosted CI claim."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-15T16:17:06+00:00",
+  "updated_utc": "2026-12-16T20:48:26+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -176186,7 +176350,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2317,
+    "count": 2319,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }

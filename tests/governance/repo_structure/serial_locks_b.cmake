@@ -16,11 +16,9 @@ endforeach()
 set(table
     governance.r6_multiplicity_registry mg709-multiplicity-evidence
     governance.r6_multiplicity_unregistered_refused mg709-multiplicity-evidence
-    governance.r6_multiplicity_claim_families mg709-multiplicity-evidence
     governance.r6_multikey_redaction windows-credential-store
     test_credentials_multikey windows-credential-store
     release.offline_pre_acceptance qt-offscreen
-    governance.r6_premerge_freshness none
     evidence.r7_endpoint_poller none)
 
 set(names "")

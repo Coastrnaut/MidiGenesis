@@ -1354,6 +1354,30 @@
       "value": "read-only listing of engines, presets, prompt aliases or strategies; stays available"
     },
     {
+      "command": "chart-extract",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
+      "command": "chart-morph",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
+      "command": "chart-write",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
+      "command": "experiment",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
       "command": "export",
       "coverage": "planned",
       "program": "midigenesis",
@@ -1544,6 +1568,12 @@
       "coverage": "legacy",
       "program": "midigenesis",
       "value": "read-only listing of engines, presets, prompt aliases or strategies; stays available"
+    },
+    {
+      "command": "suggest",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
     },
     {
       "command": "validate",
@@ -1788,6 +1818,12 @@
       "value": "chart check"
     },
     {
+      "coverage": "mcp",
+      "matched": "chart.extract",
+      "tool": "chart.extract",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
       "coverage": "studio",
       "matched": "chart.format_preview",
       "tool": "chart.format_preview",
@@ -1800,10 +1836,22 @@
       "value": "chart from-score"
     },
     {
+      "coverage": "mcp",
+      "matched": "chart.morph",
+      "tool": "chart.morph",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
       "coverage": "studio",
       "matched": "chart.patch",
       "tool": "chart.patch",
       "value": "chart patch"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "chart.write",
+      "tool": "chart.write",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
     },
     {
       "coverage": "studio",
@@ -2263,20 +2311,20 @@
         "studio": 31
       },
       "legacy": {
-        "legacy": 45,
+        "legacy": 50,
         "planned": 13,
         "studio": 12
       },
       "mcp": {
-        "mcp": 67,
+        "mcp": 70,
         "planned": 7,
         "studio": 15
       }
     },
     "experiments": 18,
     "ia": 143,
-    "legacy": 70,
-    "mcp": 89,
+    "legacy": 75,
+    "mcp": 92,
     "unmapped": 0,
     "violations": 0
   }

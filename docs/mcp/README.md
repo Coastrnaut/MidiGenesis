@@ -23,7 +23,7 @@ usage: midigenesis_mcp [--verbose|--quiet] [--root DIR]... [--grant candidate.wr
 ...
 ```
 
-The server currently registers <!--count:mcp-tools-->89 tools (counted from its own `tools/list` answer by the
+The server currently registers <!--count:mcp-tools-->92 tools (counted from its own `tools/list` answer by the
 documentation checker). Every tool, with its capabilities and side-effect class, is in the [tool catalog](../../tests/resources/generated/mcp/tool-catalog.md).
 
 ## Set up
@@ -82,6 +82,51 @@ Settings > Developer > Edit Config opens `%APPDATA%\Claude\claude_desktop_config
 (also from the notification area) and start it again. The server's stderr goes to
 `%APPDATA%\Claude\logs\mcp-server-midigenesis.log`; connection errors to `%APPDATA%\Claude\logs\mcp.log`. These
 Desktop steps follow the official MCP documentation; they have not been observed in this project.
+
+## Review a chart section
+
+Use the read-only `mgl.read` tools with the same original source throughout.
+In this example `original` holds the exact UTF-8 chart text. Each call returns
+the structured tool result. The lane code `EP` selects electric piano.
+
+```text
+input = {source: original, dialect: "funk", lane: "EP", section: 1}
+part = call("chart.extract", input)
+request = part.request
+request.source = original
+candidate = call("chart.write", request)
+check = call("chart.check", {source: candidate.source, dialect: "funk"})
+analysis = call("chart.analyze", {source: candidate.source, dialect: "funk", lead_lane: "EP", weights: "funk"})
+```
+
+For notes crossing a section edge, pass `boundary_policy: "preserve"` to
+`chart.extract`. Keep `request.locked_notes` in absolute ticks unchanged.
+Only `request.notes` uses editable section-relative ticks. Omitting the
+policy keeps strict refusal. If readback fails, leave the source unchanged.
+
+For an explicit pitch change on the untouched extraction, add one field to
+`chart.write`: `transpose` (semitones), `transpose_degrees` (declared scale
+steps), or `pitch_range` (inclusive low and high MIDI pitches, octave shifts).
+Optional `note_indices: [1,3]` selects the first and third editable notes.
+The default selects all editable notes. Locked notes stay outside the list.
+
+For a single read-only performance proposal, call `chart.morph` with
+`{"catalog":true}` to inspect compatibility. For an edit, supply the
+intact extraction request, the original source and a `morph` object.
+For example, `{"strategy":"ex_accent_shaping","seed":7,"indices":[1]}`
+selects only the first interior attack. Use `changes` for explicit note
+overrides. See the [offline batch CLI](../cli/README.md#compare-supplied-edits-offline)
+to evaluate a list. The MCP call itself produces one proposal.
+
+The `accepts_shape_notes` field of `generator.describe` identifies existing-part
+strategies. Check `enabled` independently. The four fields in `part.request.notes`
+fit `shape_notes` without conversion. The enclosing context is read-only.
+Use the request as returned to prove the unedited round trip. For revisions,
+review the complete note array and retain both hashes. The result is inline
+source. Reject by discarding it. For a workspace, compare the current revision
+and use the existing scoped patch and human approval flow. Neither operation
+writes to the project. See [CLI chart workflow](../cli/README.md#write-or-revise-mg-chart-source)
+for new source, timing, isolated export and MIDI readback.
 
 ## Grants and permissions
 
@@ -269,7 +314,7 @@ both are off until you turn them on, and neither is needed for anything in the [
 
 | Integration | Direction | Where it is configured | Reference |
 |---|---|---|---|
-| Model providers (Claude over the official API, a local OpenAI-compatible server such as LM Studio, approved compatible HTTPS hosts) | MidiGenesis studio calls a model | Studio, **File > Connect AI...**; advanced settings in *AI providers > Setup* (the Models panel, *View > Panels > Models*) | [provider operations](../guides/ai-composer.md#reference-provider-operations-budgets-resilience-local-servers-privacy-and-audit), [security](../lab/engineering/security/security.md) |
+| Model providers (Claude over the official API, a local OpenAI-compatible server such as LM Studio, approved compatible HTTPS hosts) | MidiGenesis studio calls a model | Studio, **File > Connect AI...**; advanced settings in *AI providers > Setup* (the Models panel, *View > Panels > Models*) | [provider operations](../guides/ai-composer.md#reference-provider-operations-budgets-resilience-local-servers-privacy-and-audit), [security](../guides/privacy-security.md) |
 | MCP server `midigenesis_mcp` | An MCP host (for example Claude Desktop or Claude Code) calls MidiGenesis tools | The host's MCP configuration | [MCP protocol pin and tools](#reference-midigenesis-mcp-protocol-pin-and-compatibility-matrix) |
 | MCP server `midigenesis_ws_mcp` | An MCP host reads one song workspace and, with `--grant-propose`, proposes changes to it | The host's MCP configuration | [workspace command line](../cli/README.md#reference-song-workspace-command-line) |
 
@@ -284,7 +329,7 @@ provider is owner-run validation (MG-181: one owner-approved run with Claude and
    advanced path.
 2. **Network mode.** Networking is off by default. In *AI providers > Setup* (the Models panel) choose *Local only
    (this machine)* (a server on this computer, for example LM Studio) or *Approved remote providers (HTTPS
-   allowlist)* (HTTPS hosts on the allowlist, for example the Claude API). Nothing is contacted when you only enter a URL. See [security](../lab/engineering/security/security.md#defaults).
+   allowlist)* (HTTPS hosts on the allowlist, for example the Claude API). Nothing is contacted when you only enter a URL. See [security](../guides/privacy-security.md#defaults).
 3. **Claude.** Store an API key in Windows Credential Manager from the same panel, or load a key file you keep
    outside version control ([key files](../guides/ai-composer.md#claude-api-keys-from-a-key-file-mg-169mg-172-amendment)).
    Keys are shown masked and redacted from every log. Each destination and model asks for consent before the first
@@ -316,7 +361,7 @@ usage: midigenesis_mcp [--verbose|--quiet] [--root DIR]... [--grant candidate.wr
 ...
 ```
 
-The server currently registers <!--count:mcp-tools-->89 tools (counted from its own `tools/list` answer by the
+The server currently registers <!--count:mcp-tools-->92 tools (counted from its own `tools/list` answer by the
 documentation checker). Tools that change a project or write candidates need `--grant candidate.write`; rendering
 and export need `--grant export.render`. Every tool, its capabilities and its side-effect class are listed in
 [the protocol page](#tools-mg-183).

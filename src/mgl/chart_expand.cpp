@@ -10,6 +10,7 @@
 #include "midigenesis/core/py_random.h"
 #include "midigenesis/mgl/chart.h"
 #include "midigenesis/mgl/chart_text.h"
+#include "midigenesis/midi/smf.h"
 
 namespace mg::chart {
 
@@ -63,6 +64,11 @@ public:
         : d_(doc), info_(dialectInfo(doc.dialect)), rng_(static_cast<std::uint64_t>(doc.seed < 0 ? -doc.seed : doc.seed)) {
         song_.title = doc.title;
         song_.credit = !opt.credit.empty() ? opt.credit : creditText(info_, opt.model, opt.buildDate);
+        if (doc.declaredKey && !opt.legacyKeylessSmf) {
+            midi::RawTrack conductor;
+            midi::appendKeySignature(conductor, 0, *doc.declaredKey);
+            for (auto& e : conductor.events) song_.meta.push_back({0, e.metaType, std::move(e.data)});
+        }
         for (const auto& l : info_.lanes) {
             BuiltLane bl;
             bl.info = l;
@@ -139,10 +145,10 @@ private:
             l.notes.push_back({std::max(0, pyInt(t + dt)), std::max(20, pyInt(steps * kStep)), p, v, src.eventId, src.useId, std::move(tr)});
         }
     }
-    void cc(int li, double t, int number, double value) {
+    void cc(int li, double t, int number, double value, const std::string& placement = {}, int repeat = -1) {
         BuiltLane& l = song_.lanes[static_cast<std::size_t>(li)];
         l.events.push_back({pyInt(t), {static_cast<std::uint8_t>(0xB0 | l.info.channel), static_cast<std::uint8_t>(number),
-                                       static_cast<std::uint8_t>(clampInt(pyInt(value), 0, 127))}});
+                                       static_cast<std::uint8_t>(clampInt(pyInt(value), 0, 127))}, placement, repeat});
     }
     void bend(int li, double t, double semis) {
         BuiltLane& l = song_.lanes[static_cast<std::size_t>(li)];
@@ -155,7 +161,8 @@ private:
         const double back = points.back().first + hold;
         gestures_[static_cast<std::size_t>(li)].push_back({std::move(points), back});
     }
-    void control(const std::vector<int>& voices, double t, const std::string& kind, const std::vector<double>& v) {
+    void control(const std::vector<int>& voices, double t, const std::string& kind, const std::vector<double>& v,
+                 const std::string& placement, int repeat) {
         for (int li : voices) {
             if (kind == "DIP") {
                 std::vector<std::pair<double, double>> pts;
@@ -170,7 +177,7 @@ private:
                 std::vector<double> w = v;
                 if (kind == "SWELL") w.insert(w.begin(), 11.0);
                 const double a = w[1], b = w[2], n = w[3];
-                for (int k = 0; k < 17; ++k) cc(li, t + k * n * kStep / 16, pyInt(w[0]), a + (b - a) * k / 16);
+                for (int k = 0; k < 17; ++k) cc(li, t + k * n * kStep / 16, pyInt(w[0]), a + (b - a) * k / 16, placement, repeat);
             }
         }
     }
@@ -219,6 +226,9 @@ private:
 
 void Builder::doSection(std::size_t si, std::set<std::string>& used) {
     const Section& sec = d_.sections[si];
+    std::map<std::string, std::size_t> beforeTake;
+    for (const auto& entry : sec.takes)
+        beforeTake[entry.first] = song_.lanes[static_cast<std::size_t>(lane(entry.first))].notes.size();
     std::vector<int> starts;
     for (std::size_t i = 0; i < sec.metres.size(); ++i) {
         const auto s = section(i == 0 ? sec.name : std::string(), 1, sec.metres[i]);
@@ -332,14 +342,15 @@ void Builder::doSection(std::size_t si, std::set<std::string>& used) {
                 }
             }
             for (const auto& c : p.controls)
-                if (c.bar == sp.b && sp.t + c.step * kStep < stop) control(coverLanes(p.part), sp.t + c.step * kStep, c.kind, c.values);
+                if (c.bar == sp.b && sp.t + c.step * kStep < stop)
+                    control(coverLanes(p.part), sp.t + c.step * kStep, c.kind, c.values, u.id, sp.rep);
             if (p.pump) {
                 const double pump = *p.pump;
                 const int beats = static_cast<int>(py::floorDivInt(stop - sp.t, kStep));
                 const double vals[4] = {pump, pump + (127 - pump) * .3, pump + (127 - pump) * .8, 127};
                 for (int beat = 0; beat < beats; beat += 4)
                     for (int k = 0; k < 4; ++k)
-                        for (int li : coverLanes(p.part)) cc(li, sp.t + (beat + k) * kStep, 11, vals[k]);
+                        for (int li : coverLanes(p.part)) cc(li, sp.t + (beat + k) * kStep, 11, vals[k], u.id, sp.rep);
             }
         }
     }
@@ -422,6 +433,39 @@ void Builder::doSection(std::size_t si, std::set<std::string>& used) {
         ornament(li, x.at, x.length, x.marks);
     }
     std::set<int> barsUsed;
+    // Consume the original random stream first, even for an overridden lane.
+    // The section owns its placements, including attacks nudged across a bar line.
+    int literalCount = 0;
+    for (const auto& [code, take] : sec.takes) {
+        auto& targetLane=song_.lanes[static_cast<std::size_t>(lane(code))];
+        if (!take.wireOrder.empty()) {
+            if (!targetLane.wireOrder.empty()) py::raise("ValueError","Duplicate TAKE wire order for lane");
+            targetLane.wireOrder=take.wireOrder;
+        }
+        auto& notes = targetLane.notes;
+        const auto first = notes.begin() + static_cast<std::ptrdiff_t>(beforeTake.at(code));
+        // A humanized attack may belong to this placement even when it sounds in the previous section.
+        if (take.preserveEdges) {
+            notes.erase(std::remove_if(first, notes.end(), [&](const BuiltNote& n) {
+                return n.start >= starts.front() && n.start + n.length <= song_.now;
+            }), notes.end());
+        } else notes.resize(beforeTake.at(code));
+        const auto placement = "s" + std::to_string(si + 1) + ".take." + code;
+        int index = 0;
+        for (const auto& n : take.notes) {
+            if (n.start + n.duration > song_.now - starts.front())
+                py::raise("ValueError", "TAKE exceeds section at line " + std::to_string(take.line));
+            const int at = starts.front() + n.start;
+            NoteTrace trace;
+            trace.event = "take:" + code + "#" + std::to_string(++index);
+            trace.placement = placement;
+            trace.key = trace.event + "@" + placement + "/r0/p0";
+            notes.push_back({at, n.duration, n.pitch, n.velocity, trace.event, placement, trace, true});
+            barsUsed.insert(static_cast<int>(std::upper_bound(starts.begin(), starts.end(), at) - starts.begin()) - 1);
+            ++literalCount;
+        }
+    }
+    std::erase_if(placed, [&](const Placed& x) { return sec.takes.count(x.lane) != 0; });
     for (const auto& x : placed) {
         int bar = -1;
         for (std::size_t i = 0; i < starts.size(); ++i)
@@ -436,9 +480,10 @@ void Builder::doSection(std::size_t si, std::set<std::string>& used) {
     for (int i = 0; i < sec.bars; ++i)
         if (!barsUsed.count(i)) empty += (empty.empty() ? "" : " ") + std::to_string(i + 1);
     if (!empty.empty()) remark("section \"" + sec.name + "\": no notes start in bar " + empty + " (fine if meant)");
-    SectionRow row{sec.name, sec.bars, static_cast<int>(placed.size()), {}};
+    SectionRow row{sec.name, sec.bars, static_cast<int>(placed.size()) + literalCount, {}};
     for (const auto& l : info_.lanes)
-        if (std::any_of(placed.begin(), placed.end(), [&](const Placed& x) { return x.lane == l.code; })) row.lanes.push_back(l.code);
+        if (sec.takes.count(l.code) || std::any_of(placed.begin(), placed.end(), [&](const Placed& x) { return x.lane == l.code; }))
+            row.lanes.push_back(l.code);
     song_.table.push_back(std::move(row));
 }
 
@@ -502,6 +547,19 @@ BuiltSong Builder::build() {
         for (const auto& x : *l.sections)
             if (std::none_of(d_.sections.begin(), d_.sections.end(), [&](const Section& s) { return s.name == x; }))
                 remark("LAYER names a section \"" + x + "\" that does not exist");
+    }
+    for (const auto& l : song_.lanes) {
+        if (std::none_of(l.notes.begin(), l.notes.end(), [](const BuiltNote& n) { return n.literal; })) continue;
+        std::vector<const BuiltNote*> ordered;
+        for (const auto& n : l.notes) ordered.push_back(&n);
+        std::stable_sort(ordered.begin(), ordered.end(), [](const auto* a, const auto* b) { return a->start < b->start; });
+        std::map<int, int> ends, literalEnds;
+        for (const auto* n : ordered) {
+            if ((n->literal && ends[n->pitch] > n->start) || literalEnds[n->pitch] > n->start)
+                py::raise("ValueError", "TAKE overlaps a same-pitch note in a neighbouring section");
+            ends[n->pitch] = std::max(ends[n->pitch], n->start + n->length);
+            if (n->literal) literalEnds[n->pitch] = n->start + n->length;
+        }
     }
     song_.written = std::any_of(song_.lanes.begin(), song_.lanes.end(), [](const BuiltLane& l) { return !l.notes.empty(); });
     if (song_.written) writeBends();

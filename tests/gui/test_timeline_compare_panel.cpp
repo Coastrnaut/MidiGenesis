@@ -228,7 +228,10 @@ private slots:
         QCOMPARE(av->currentDrawList().digest(), beats1);
         QCOMPARE(bv->currentDrawList().digest(), beats0);
         QCOMPARE(dump(doc.comp()), doc0);
-        for (const auto& d : namingDefects(&panel)) QFAIL(qPrintable(d.rule + " " + d.path + " " + d.detail));
+        if (const auto defects = namingDefects(&panel); !defects.empty()) {
+            const auto& d = defects.front();
+            QFAIL(qPrintable(d.rule + " " + d.path + " " + d.detail));
+        }
     }
 
     // MG-1386: the marks of changed places, sections, tracks and scrolling on both axes, with two tempo changes.
