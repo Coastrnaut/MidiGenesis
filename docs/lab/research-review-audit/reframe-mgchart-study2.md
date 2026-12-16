@@ -621,3 +621,14 @@ backup is a later state. Industrial 009-014 have their own extracted sheet. Shor
 row has") play all their hits, so they go back to the writer as notes, not holds. The industrial example.txt BEND,
 which was being dropped, now sits where it shapes the hit it was written for (backup kept; not yet compiled). Every R1
 and R2 arm pins these extracted sheets, not the backups.
+
+## 30. Riff rule: two checkers, no blind test
+
+Research's four-condition checker (C:/GIT/MidiGenesis-tmp/research-r/riffrule/, 36 of 36 planted cases as expected;
+its author saw the head of revoked.tsv first, so it is blind to the a17 rulings only) and Music's a17 rulings agree on
+failing 032-s003, 103-s003, 129-s007, 004-s007, 186-s003, 193-s003, 093-s004 and 027-s003, mostly on condition 3 (the
+change is not made in every repeat) and often condition 2 (a chromatic approach becomes a repeated note). They disagree
+on 032-s006: research's checker passes it, Music's ruling fails it. Condition 1 (fits the chord) cannot be decided from
+the charts, which hold no chord lines. Music's ruling agent read riff-guard.md's step verdicts first, so the a17
+rulings are not blind to the earlier riff guard and no out-of-sample test of it is possible from them. Music reports
+that under decision 128 (relayed, not yet confirmed here) riff changes no longer affect credit.
