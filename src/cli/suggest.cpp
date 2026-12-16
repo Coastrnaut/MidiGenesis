@@ -104,7 +104,7 @@ Json bounds(const Numbers& values, const analysis::WeightProfile& profile, doubl
 // non-step (the required leap), any four-interval window including it is
 // unique. With two or more, the step share alone loses at least 2/(N-1).
 Json timingCeiling(const Numbers& values,const analysis::WeightProfile& profile,
-                   int onsets,double goal) {
+                   int onsets,double goal,int forced=0) {
     const Numbers required={{"rhythm.meter_coherence",1},{"rhythm.syncopation",2},
         {"expression.microtiming",2},{"expression.velocity_range",1},{"melody.motif_recurrence",2},
         {"melody.stepwise_ratio",1},{"arrangement.role_separation",1},{"harmony.scale_alignment",2},
@@ -129,12 +129,12 @@ Json timingCeiling(const Numbers& values,const analysis::WeightProfile& profile,
     if (span<0 || span>126 || std::abs(velocity-span)>1e-8) return unknown("Unverified velocity span");
     const double fixed=values.at("rhythm.meter_coherence")+2*values.at("rhythm.syncopation")+
                        2*values.at("expression.microtiming");
-    const double loss=2.0/(onsets-1);
+    const double loss=static_cast<double>(std::max(2,forced))/(onsets-1);
     const auto ceiling=[&](int v) {return (fixed+7-loss+v/127.0)/13;};
     int minimum=0;
     while (minimum<=126 && ceiling(minimum)<=goal) ++minimum;
     Json result=JsonObject{{"status","conditional"},{"onsets",onsets},{"goal",goal},
-        {"fixed_timing_sum",fixed},{"minimum_joint_loss",loss},{"observed_span",span},
+        {"forced_nonsteps",forced},{"fixed_timing_sum",fixed},{"minimum_joint_loss",loss},{"observed_span",span},
         {"at_observed_span",ceiling(span)},{"at_span_119",ceiling(119)},{"at_max_span",ceiling(126)},
         {"minimum_span_for_strict_gain",Json()},{"maximum_p5",Json()},{"requires_p5_at_most_8",Json()},
         {"assumptions","Same attack ticks, meter, pitched population, pinned lead and known terms including leap recovery. Optimistic chart bound only. Velocity cannot establish audibility."}};
@@ -303,7 +303,12 @@ Json identify(const Hit& h, const Composition& score, const chart::DialectInfo& 
 }
 
 // Resolve every lock against the original preserve-mode extraction before ranking.
-Json protections(const Options& o, const std::string& source, const std::string& dialect) {
+bool locksField(const Json& fields,const std::string& name) {
+    for (const auto& f:fields.asArray()) if (f.asString()==name) return true;
+    return false;
+}
+Json protections(const Options& o, const std::string& source, const std::string& dialect,
+                 const std::string& lead,std::set<std::pair<Tick,int>>& pinned) {
     if (!o.contains("plan")) return Json::object();
     const auto bytes=midi::readFileBytes(o.at("plan"),262144);
     check(bytes.ok(),"Cannot read protection plan");
@@ -337,7 +342,13 @@ Json protections(const Options& o, const std::string& source, const std::string&
             ++i;
             if (lock.contains("index") && lock["index"].asInt()!=i) continue;
             if (lock.contains("id") && sha256Hex(Json(JsonArray{r["scope_sha256"],i,note}).dump())!=lock["id"].asString()) continue;
-            if (lock.contains("index") || lock.contains("id")) ++matches;
+            if (lock.contains("index") || lock.contains("id")) {
+                ++matches;
+                if (lock["lane"].asString()==lead &&
+                    (!lock.contains("fields") || locksField(lock["fields"],"pitch")))
+                    pinned.emplace(part.value()["begin_tick"].asInt()+note["start"].asInt(),
+                                   static_cast<int>(note["pitch"].asInt()));
+            }
         }
         check(matches==1,"Unknown or stale locked event");
     }
@@ -431,7 +442,8 @@ Json suggest(const std::string& path, const Options& o) {
         const auto expected=midi::readSmf(built->smf);
         throw std::runtime_error(expected?firstDifference(expected.value(),smf.value()):"Invalid chart export");
     }
-    const Json plan=protections(o,source,dialect);
+    std::set<std::pair<Tick,int>> pinned;
+    const Json plan=protections(o,source,dialect,lead,pinned);
     const auto chartReport=chart::analyzeChart(source,*d,JsonObject{{"weights",weights},{"lead_lane",lead}});
     if (!chartReport) throw std::runtime_error(chartReport.error().message);
     check(chartReport.value()["leads"].size()==1 &&
@@ -565,7 +577,29 @@ Json suggest(const std::string& path, const Options& o) {
         trace["midi"][term]=mv.contains(term)?Json(mv.at(term)):Json();
     }
     out["stepwise"]=std::move(trace);
-    out["fixed_timing"]=timingCeiling(cv,profile.value(),static_cast<int>(lineHits.size()),goal);
+    const int count=static_cast<int>(lineHits.size());
+    out["fixed_timing"]=timingCeiling(cv,profile.value(),count,goal);
+    // A lower member of a chord could overtake the original top note.
+    // Require global attack locks and pitch locks on every competing key.
+    if (locksField(plan["all_lanes"],"start")) {
+        std::set<Tick> movable;
+        const bool allPitch=locksField(plan["all_lanes"],"pitch");
+        for (const auto& h:hits)
+            if (h.lane==pin && !allPitch && !pinned.contains({h.n->start,h.n->pitch}))
+                movable.insert(h.n->start);
+        int forced=0;
+        Json examples=Json::array();
+        for (std::size_t i=1;i<lineHits.size();++i) {
+            const auto& left=*lineHits[i-1]->n;
+            const auto& right=*lineHits[i]->n;
+            if (movable.contains(left.start) || movable.contains(right.start) ||
+                std::abs(right.pitch-left.pitch)<=2) continue;
+            ++forced;
+            if (examples.size()<16) examples.push(JsonArray{left.start,right.start});
+        }
+        out["protected_timing"]=timingCeiling(cv,profile.value(),count,goal,forced);
+        out["protected_timing"]["example_tick_pairs"]=std::move(examples);
+    } else out["protected_timing"]=JsonObject{{"status","unavailable"},{"reason","Requires global start locks"}};
     out["ordered_lanes"]=names;
     std::stable_sort(hits.begin(),hits.end(),[](const Hit& x,const Hit& y){
         return std::tie(x.n->start,x.lane,x.n->pitch)<std::tie(y.n->start,y.lane,y.n->pitch);

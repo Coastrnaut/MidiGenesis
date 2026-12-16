@@ -507,7 +507,7 @@ Result<Json> morphChart(const Json& request) {
     return result;
 }
 
-Result<Json> writeChart(const Json& request) {
+static Result<Json> writeChartImpl(const Json& request,const std::vector<int>& retryOrder) {
     const auto dialect = dialectFromName(request["dialect"].asString());
     if (!dialect) return R::fail("chart.write.dialect", "Specify funk or industrial");
     const auto lane = request["lane"].asString();
@@ -591,6 +591,14 @@ Result<Json> writeChart(const Json& request) {
     if (preserve && Json(locked).dump() != request["locked_notes"].dump())
         return R::fail("chart.write.locked", "Locked events differ from the source");
     std::string line = "TAKE " + lane + (preserve ? " preserve" : "");
+    const auto priorTake=sec.takes.find(lane);
+    const auto& order=priorTake!=sec.takes.end() && !priorTake->second.wireOrder.empty()
+        ? priorTake->second.wireOrder : retryOrder;
+    if (!order.empty()) {
+        if (!preserve) return R::fail("chart.write.order","Keep preserve mode on an ordered TAKE");
+        line+=" order "+std::to_string(order.size());
+        for (int key:order) line+=" "+std::to_string(key);
+    }
     std::array<int, 128> release{};
     for (const auto& row : wanted) {
         auto& previous = release.at(static_cast<std::size_t>(row[2]));
@@ -674,7 +682,19 @@ Result<Json> writeChart(const Json& request) {
         const auto prior = midi::readSmf(original->smf);
         if (!prior) return R::fail("chart.write.midi", "Cannot read original MIDI");
         const auto mismatch = routingMismatch(prior.value(), rendered.value(), a, target, begin, begin + length);
-        if (!mismatch.empty()) return R::fail("chart.write.midi", mismatch);
+        if (!mismatch.empty()) {
+            // Retry once only for a proven permutation. Reparse and compare
+            // against the original bytes again, including protected channels.
+            if (preserve && retryOrder.empty() && a.lanes[target].wireOrder.empty() &&
+                mismatch.ends_with("(same-tick event order changed)")) {
+                const auto priorOrder=wirePitchOrder(a.lanes[target]);
+                if (!priorOrder.empty()) {
+                    auto checked=writeChartImpl(request,priorOrder);
+                    if (checked) return checked;
+                }
+            }
+            return R::fail("chart.write.midi",mismatch);
+        }
     }
     return Json(JsonObject{{"source",text},{"source_sha256",sha256Hex(text)},{"base_sha256",revision ? sha256Hex(base) : ""},
                            {"removed",std::move(removed)},{"added",std::move(added)},
@@ -682,5 +702,8 @@ Result<Json> writeChart(const Json& request) {
                            {"lane",lane},{"section",static_cast<int>(section + 1)},{"begin_tick",begin},{"end_tick",begin+length},
                            {"replaced",static_cast<int>(replaced)},{"note_count",static_cast<int>(wanted.size())},
                            {"line",anchor + (old == sec.takes.end() ? 1 : 0)}});
+}
+Result<Json> writeChart(const Json& request) {
+    return writeChartImpl(request,{});
 }
 }  // namespace mg::chart

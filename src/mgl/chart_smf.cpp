@@ -1,6 +1,7 @@
 // MG-3571: the builder's Standard MIDI writer (kit.Song.save) and the conversion of a built MG Chart song to the one
 // editable score (mg::Composition). Qt-free, no I/O.
 #include <algorithm>
+#include <array>
 #include <map>
 #include <tuple>
 #include <utility>
@@ -74,6 +75,13 @@ std::vector<std::vector<Sounding>> soundingGroups(const BuiltLane& lane) {
         if (!by.count(n->pitch)) order.push_back(n->pitch);
         by[n->pitch].push_back(n);
     }
+    if (!lane.wireOrder.empty()) {
+        std::array<int,128> priority{};
+        priority.fill(128);
+        int rank=0;
+        for (int key:lane.wireOrder) priority.at(static_cast<std::size_t>(key))=rank++;
+        std::stable_sort(order.begin(),order.end(),[&](int a,int b) { return priority[a]<priority[b]; });
+    }
     std::vector<std::vector<Sounding>> out;
     for (int k : order) {
         const auto& ns = by[k];
@@ -92,6 +100,13 @@ std::vector<std::vector<Sounding>> soundingGroups(const BuiltLane& lane) {
 }
 
 }  // namespace
+
+std::vector<int> wirePitchOrder(const BuiltLane& lane) {
+    std::vector<int> order;
+    for (const auto& group:soundingGroups(lane))
+        if (!group.empty()) order.push_back(group.front().pitch);
+    return order;
+}
 
 std::vector<std::uint8_t> writeSmf(const BuiltSong& song) {
     if (!song.written) return {};

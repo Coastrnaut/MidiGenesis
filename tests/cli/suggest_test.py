@@ -62,7 +62,16 @@ with tempfile.TemporaryDirectory() as tmp:
         assert ceiling["at_observed_span"]<=ceiling["at_max_span"]
         assert result["chart"]["score"]<=ceiling["at_observed_span"]+1e-9
         assert read("--require-above","1")["fixed_timing"]["minimum_span_for_strict_gain"] is None
+    assert result["protected_timing"]["status"]=="unavailable"
+    pinned=mcp("chart.suggest",dict(values,plan={"all_lanes":["start","pitch"]}))["structuredContent"]
     trace=result["stepwise"]
+    if ceiling["status"]=="conditional":
+        locked=pinned["protected_timing"]
+        assert locked["forced_nonsteps"]==trace["moves"]-trace["steps"]
+        assert locked["at_max_span"]<=ceiling["at_max_span"]
+        assert locked["at_observed_span"]+1e-9>=result["chart"]["score"]
+        loose=mcp("chart.suggest",dict(values,plan={"all_lanes":["start"]}))["structuredContent"]
+        assert loose["protected_timing"]["forced_nonsteps"]==0
     assert trace["moves"]>0 and abs(trace["steps"]/trace["moves"]-trace["chart"]["melody.stepwise_ratio"])<1e-8
     assert trace["in_focus"]==trace["moves"]-trace["steps"]
     assert trace["moves_over_two"]

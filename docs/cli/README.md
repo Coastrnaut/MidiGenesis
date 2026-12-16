@@ -240,6 +240,36 @@ require_above, bar, lane, plan and prior use inline values only. The server
 does not accept file paths. Run tests/cli/suggest_test.py with the Release
 binary directory as its argument for an isolated fixture check.
 
+#### Review34 protected order and fixed intervals
+
+The original MIDI writer orders simultaneous note messages by the first
+appearance of each pitch anywhere on the track. Changing one early
+note can therefore reorder a much later chord.
+
+On a verified same-tick permutation in preserve mode, the chart writer
+can retry once. It records the original pitch order in the edited
+`TAKE` as `preserve order COUNT KEY ...` before the usual note tuples.
+The list holds up to 128 distinct keys. Previously unseen keys follow
+in first-appearance order. One declaration per lane is allowed. The
+retry must recompile, preserve all protected messages in order, and
+pass the same readback as any edit. The original refusal stands if
+it fails. No order directive is added to a normal successful edit.
+
+**Compatibility.** An ordered take requires Review34 or newer readers.
+Keep all tools on the same build when checking a resulting chart.
+Earlier readers can reject this syntax. Keep original files and earlier
+comparison histories with their matching build.
+
+Suggest reports a separate `protected_timing` bound when the plan
+globally locks starts. Each pair of consecutive top attacks moving over
+two semitones counts once only if all keys at both ticks are pitch
+locked. This avoids counting a chord whose top key could change.
+The estimate assumes the same attack population and the same known
+terms as `fixed_timing`. It subtracts the larger of two and the forced
+nonstep count, divided by the number of intervals, from the optimistic
+weighted sum. It does not add the two penalties together. The first
+16 verified tick pairs are included for inspection.
+
 #### Review33 timing and dynamics checks
 
 In a linked bundle, use `start_delta_ms` and `release_delta_ms` for
@@ -299,7 +329,7 @@ references are null unless resolved against an extracted original scope.
 
 Native `suggest` and `chart.suggest` return `form` with section limits,
 declared mutes (local sixteenth steps within each named bar range)
-and TAKE lanes. Bar ranges are one-based and inclusive. Mute steps
+and `TAKE` lanes. Bar ranges are one-based and inclusive. Mute steps
 are zero-based half-open ranges in 120-tick sixteenths per bar.
 Written steps 10–16 become [9,16) and 16–16 becomes [15,16).
 An open end may appear as 999 and is capped at the bar end.

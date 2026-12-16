@@ -271,6 +271,16 @@ def catalogue_checks():
         assert mcp.native("tools/call",name="chart.morph",arguments=dict(req,source=raw.decode(),
                           morph=dict(policy=bad)))["isError"]
     print("Register exchange, cropped pitch shift, dropout and negative controls passed",flush=True)
+    canonical=call("chart.write",source=raw.decode(),**req)["source"]
+    token="TAKE BASS preserve "
+    assert token in canonical
+    tagged=canonical.replace(token,token+"order 2 0 127 ",1)
+    extracted=call("chart.extract",source=tagged,dialect="funk",lane="BASS",section=3,boundary_policy="preserve")
+    assert call("chart.write",source=tagged,**extracted["request"])["source"]==tagged
+    for invalid in ("order 2 1 1 ","order 1 128 ","order 0 "):
+        assert mcp.native("tools/call",name="chart.extract",arguments=dict(
+            source=canonical.replace(token,token+invalid,1),dialect="funk",lane="BASS",section=3,
+            boundary_policy="preserve"))["isError"]
     repeat=dict(catalogue="expect_repetition_avoidance")
     keys=[n["pitch"] for n in before]
     repeated={i+1 for i,k in enumerate(keys) if k in keys[max(0,i-3):i]}
