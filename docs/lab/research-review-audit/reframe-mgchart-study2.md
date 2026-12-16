@@ -181,3 +181,43 @@ about 6 controls (identical MIDI rendered twice, or candidate and parent with ti
 006). Order and A/B side randomized with a recorded seed; the key lives outside the listening folder and outside git;
 no audio in git. Analysis: agreement between the choice and the sign of each term's delta, reported per stratum with
 the control results; no title decision depends on it.
+
+## 10. The research direction (owner, research session, 2026-12-16 evening)
+
+Owner: "i want the new research direction to be about the llm that reads english and computer code, now reading and
+writing music in the mgchart language".
+
+**Central question.** Can a general-purpose LLM, trained on English and code and not on music, read and write music
+as MGChart text well enough to make songs that are valid, recognisable and better after editing? MGChart is treated
+as a language the model must be literate in, the way it is literate in Python. The funk loop of sections 1-9 becomes
+the study's main case, not the whole study. This is C01 (an LLM writes a formal artefact that a deterministic program
+runs) told as music literacy, with the 400 charts, the F1 checker and the funk loop as evidence.
+
+Six questions replace RQ1-RQ6 (old numbers in brackets):
+
+| R | Question | Evidence it can use |
+|---|---|---|
+| R1 Read | Given an MGChart file, does the model answer musical questions correctly (key, form, where the hook returns, which parts clash, which bar a phrase starts)? Scored against the deterministic analyzer and planted facts. | Existing charts; questions generated from analyzer output |
+| R2 Write | From a brief, how often is the first chart valid and in genre, and which errors recur? | MG-3593 F1 run (20/20), the 400 charts, revise.md group C (RQ4) |
+| R3 Edit | Given a target card, does the model make the intended change and keep the protections (hook, stops, untouched bytes, linked returns)? | Music's step ledger, Codex's experiment records (RQ3) |
+| R4 Language | Which MGChart features help or trip the model (bracketed chords, bar-relative SWELL and BEND, per-line velocity marks, gates, section-local ticks)? What would a friendlier syntax change? | revise.md C, F1 error types, MG-3593 consequence errors |
+| R5 Measure and feedback | Which checker and term feedback helps the model fix or improve a chart, and which invites gaming (velocity spread)? | Per-term deltas, pilot 129, the 124 and 006 cases (RQ2) |
+| R6 Sound | Does what the model wrote or edited sound better? Audio measures, then blind pairs (decision 113, metric validation only). | Checkpoint 02/03 renders, Review35 measures (RQ1, RQ6) |
+
+Industrial (RQ5) is the second genre for every question. R2 and R3 runs that need new model calls wait for F15-F19
+(decision 113, "After F15-F19") and use only owner-approved Claude Code CLI lanes; R1 needs new model calls too and
+is proposed for the same lane. R4-R6 start now from existing data.
+
+## 11. Triage of the 564 open research-ledger items (2026-12-16)
+
+Every open item in docs/lab/paper/ledger.json now has a `triage` field: `bucket` (loop, wrap or park), the date and,
+for loop items, the questions it serves. No item was closed, deleted or reworded; statuses are unchanged.
+
+| Bucket | Items | Meaning |
+|---|---|---|
+| loop | 128 | Feeds R1-R6. By question (an item can serve several): R5 84, R3 41, R2 25, R4 23, R1 19, R6 14. |
+| wrap | 120 | RC1 wrap-up still worth finishing: RP-192 closeout, RP-193 report, paper corrections, citation and register health, statistics rechecks, docs cleanup toward 40 files, RP-031's report. |
+| park | 316 | Kept, not worked now: provider, cost and privacy studies, persistence, export and archive work, album layer, local Qwen, the 400 USD study design, the parked documentation system, role-agent studies, and items the owner closed or that are blocked on owner asks. |
+
+RP-333..RP-375 stay closed as the owner ruled and are parked, even where they ask a loop question (for example the
+metric-validity items RP-354..RP-366). R5 and R6 answer those questions on the MGChart data without reopening them.
