@@ -613,3 +613,11 @@ CHART (the blind pairs of RQ6, or another independent check) matters more, not l
 **RP-192 closeout corrections applied (a71d475b2, bcb72a8ab):** final A-D classes for all 42 entries (A 6, B 16, C 3,
 D 17), the R19-09 four-dimension table, M-29 closed; T012-T014 ticked; T015 (M-28) and T016 (a non-writer PASS on the
 corrected text) stay open.
+
+**Music confirms the record (2026-12-16 evening):** file times are authoritative: new FORMAT.md sheets 18:33 EST,
+strict judges 18:42 EST. The sheet all 200 funk writers saw is extracted from the prompts as
+funk/cli/FORMAT-used-for-funk-001-200.md (sha256 8d6a0d9b6b55c00d..., without the `O 106` drum entry); the "before-r4"
+backup is a later state. Industrial 009-014 have their own extracted sheet. Short or uneven rows ("has bars of", "drum
+row has") play all their hits, so they go back to the writer as notes, not holds. The industrial example.txt BEND,
+which was being dropped, now sits where it shapes the hit it was written for (backup kept; not yet compiled). Every R1
+and R2 arm pins these extracted sheets, not the backups.
