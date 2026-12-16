@@ -500,3 +500,13 @@ bar-aligned 20-30 s window per pair by default, the same window from both sides,
 the answer key, and gain-matches on the excerpt; whole songs remain an option. Synthetic test: 34 of 34 checks pass.
 The protocol's two windows per pair and its per-term window rule need positions pairs.tsv does not hold; open until
 Music's pair list arrives.
+
+## 25. Checker diagnostics proposal for F13 (outside the repo at C:/GIT/MidiGenesis-tmp/research-r/diag/diag-proposal.md)
+
+Ten diagnostics, each with a code, severity, message text and a firing and a non-firing fixture (fixtures not run).
+Counts over the 386 charts scanned: controls outside the pattern 235; `@` not carried 247; `@` on rest-only lines 55;
+`'` on G lines 66 (S lines 0); ramps past the pattern end 5; CLEAR 0; `vel=+N` outside from lines 17; funk-only forms 2
+industrial and 6 funk. Only two are proposed as errors: the industrial dialect error, and refusing delivery with
+checker errors, which would change delivery for 16 of 400 songs. Making the four main silent behaviours errors would
+refuse 319 of the 368 charts accepted today, so they are proposed as warnings with messages a model can act on.
+Eight neutral format-version questions for the owner are listed.
