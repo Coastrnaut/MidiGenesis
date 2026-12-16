@@ -2,7 +2,7 @@
 
 Approved 2026-12-16 · 30 owner decisions · 30 deliverables · Windows first
 
-Review 1 of 6 · Joint evidence and sequencing · In review until the final transfer
+Review 2 of 6 · Measure catalogue progress separately from speed · In review until the final transfer
 
 **Reproduce F01–03 first. Then start F04–09 and F15–17 in parallel.** Audit every registration before consolidation. Keep the official scores fixed. From F03 onward, report how many distinct titles advance and why the others stop. The copy-ready Claude Desktop instruction is at the end.
 
@@ -106,6 +106,25 @@ Verification · 6–10 h · Requires F02
 Separate shareable fixtures from private data. Capture serial CLI results and reconcile the 200-title inventory. Start public fixture work even if private storage is unavailable. Start the F29 inventory now. Join installed baselines and installed200 by ID and version. Use assignments for identity, lead, credit and location. Apply latest14 and goldlatest to the private view, then the four-pair CLI overlay. Preserve earlier receipts. Capture the F14 fault cases on disposable copies before F11 changes the baseline.
 
 **Acceptance** — Replay in an empty workspace. Reject a stale parent, duplicate ID and missing metric. Report any inaccessible titles as unknown. Check the counts 7 + 14 + 179 = 200, with the 14 and 179 both inside the remaining 193. Replay the same rows twice and prove that strict and installed counts do not grow. Keep the 292 registration IDs in a separate inventory.
+
+### The first decision checkpoint · F03, F19 and F24
+
+At F03 use the saved evidence to build a retrospective scorecard. Record an expected result for every declared branch before changing the runner. Include a refusal, exact threshold equality, lost metric, linked-only gain, source mismatch, a true tie and an interrupted run. Preserve explicit unknowns. This can start without Qt, SQLite, a renderer or a completed catalogue audit. Do not claim a new qualification from this retrospective check.
+
+For a prospective comparison, predeclare two arms against the same fixed list. Pin the starting snapshot, one parent per assigned title, supplied choices, IDs, dependency graph, controls, comparison rules and protected fields. Define both the wall-clock limit and what a completed proof contains. Record the two build identities and the one change under evaluation. Preserve the finite list even when a clock expires. Run the following views against the same receipts.
+
+| Question | Evidence and denominator | What can be claimed |
+|---|---|---|
+| Did the same work finish sooner? | Compare cost to the same independently verified endpoint. Match cache state, workers, host load, CPU limits and setup. Record preparation, scoring, reproof and QA separately. | Faster equivalent execution. Compare cold with cold and warm with warm. Exclude a mismatched pair from the speed comparison with a reason. |
+| What could the runner establish by the deadline? | Count distinct verified titles reached by cutoff over **all eligible IDs assigned before dispatch**, including errors, deferred and never-started titles. Report attempts, completions, pending IDs and time to first strict proof. | Discovery under a cap. If none finish, report no observation by the cutoff. Do not report zero elapsed time or a loss. |
+| Did another song qualify? | At F19 independently verify a first strict crossing for a previously unqualified title against its own credited parent. Count once across both arms. Track private, current strict, reversed, audio-qualified and installed states separately. | One new verified title. A faster discovery may appear in both views but adds only one title. Restoring a previously missed historical result is a correction. |
+| Did behavior change? | Compare the entire declared graph and all decisions at a common logical checkpoint. Complete pending authorized work within a separately recorded replay allowance. | A differing outcome on identical completed evidence is a discrepancy. Quarantine the affected claim and record the first divergent rule, inputs, evidence and resolution. |
+
+For correctness, compare common completed rows **and** check for missing or unexpected nodes, evaluated predicates, roles, alias targets, skip reasons, unresolved controls, eligibility and final source/MIDI digests. The roles-124 bug left two matching scores while dropping a selectable alias and incorrectly dispatching a refusal branch. Matching the intersection alone would have missed it.
+
+A pair is incomparable if the parent bytes, credit, options, graph, reader semantics, required metrics, guards, lead or profile differ, or independent proof is missing. Keep a record of the exclusion in the assigned cohort. The older 124 parent at 81.024 and later 124 parent at 89.315606 cannot be opposite arms. Stopping after the first two losses leaves the combined choice pending. Measuring it later identifies a gain to 81.51549 and zero strict additions.
+
+At F24 show absolute counts, time to completed proof, distinct verified additions per assigned ID, end-to-end host hour and engineer-hour, reversals, retained parents, failures and unresolved work. Use separate measures instead of adding them into one score. A first positive observation is a reason to measure again. It does not establish a sustained catalogue rate.
 
 ### Reassess the entire catalogue
 
@@ -392,7 +411,7 @@ Take ownership of Coastrnaut/MidiGenesis on the Windows workstation. Act as prog
 
 2. Compare origin/main with 27fd91429ade53d1bf0c3c4db9500a381a3bb7e1. Verify corrected gate 20261216T203415Z on 61ae372c61be2d9c33e84391fc367a61433c15d2 and check the latest hosted jobs. Record any divergence. Use the final closeout over earlier provisional instructions. Do not recreate retired branches. Use a clean product worktree based on current main for changes.
 
-3. Run the 15:29 offline funk-002 walkthrough with the correct package, a fresh temporary workspace and a test token. Verify reader compatibility, parent and round-trip hashes, the supplied plan, status and expected results. Use the authorized local stdio client if available. Record missing private prerequisites, then continue independent fixture work. Keep historic experiments pinned. Reconcile the private 14-title overlay before assigning catalogue work. At F03 open the rolling F29 title table and preserve disposable F14 fault cases before any F11 extraction. Use installed and private identities separately. In 001 choice 4 only the credited MIDI matches installed.
+3. Run the 15:29 offline funk-002 walkthrough with the correct package, a fresh temporary workspace and a test token. Verify reader compatibility, parent and round-trip hashes, the supplied plan, status and expected results. Use the authorized local stdio client if available. Record missing private prerequisites, then continue independent fixture work. Keep historic experiments pinned. Reconcile the private 14-title overlay before assigning catalogue work. At F03 predeclare the assigned cohort, preserve expected branches and open the rolling F29 title table and preserve disposable F14 fault cases before any F11 extraction. Use installed and private identities separately. In 001 choice 4 only the credited MIDI matches installed.
 
 4. Maintain one ledger writer and one gate owner. Map F01 through F30 to current MG work and dependencies. Use mg_ledger for new capabilities and changed contracts, validate and regenerate the required views. Keep existing pass records. Create focused Spec Kit specifications where required. Assign engineering, independent verification, experiments and DAW roles in separate available sessions or use clearly separated passes if a role is unavailable. Assign nonoverlapping files and a single writer to each private title. No worker independently merges to main or changes the ledger.
 
@@ -402,7 +421,7 @@ Take ownership of Coastrnaut/MidiGenesis on the Windows workstation. Act as prog
 
 7. Verify serial behavior before concurrent work. Test 006, 058, 124, 146 and 147 where authorized, plus portable fixtures. Check cold, warm, restart, cancellation, stale-parent, invalid-reader and disk-pressure behavior. Keep installed V3 and private alternatives distinct. Perform only authorized isolated audio qualification. Keep Live project creation on hold. No bulk render, installation, owner-project overwrite, paid service, cloud experiment, external distribution or research-data rewrite. Start the read-only F28 inventory independently after F03. Use saved evidence for F19. Keep unresolved host qualification separate from portable verification and retain the parent on uncertainty.
 
-8. For each candidate capture the tested SHA, focused results and independent review. Follow current repository gate and merge authority. Repair failures and rerun on the replacement pin. Continue unblocked work when a host or decision is missing. Report the specific blocker, evidence, owner and next check. Do not request routine rankings or auditions. Keep a running count of first-time strict title IDs per engineer-hour and wall hour, plus reversals, shared score causes, sound-qualified titles and actual installations. No delivery projection from a zero rate.
+8. For each candidate capture the tested SHA, focused results and independent review. Follow current repository gate and merge authority. Repair failures and rerun on the replacement pin. Continue unblocked work when a host or decision is missing. Report the specific blocker, evidence, owner and next check. Do not request routine rankings or auditions. Compare whole dependency graphs as well as scores. Distinguish throughput, discovery by cutoff, recovered evidence and disagreements. Keep a running count of first-time strict title IDs per engineer-hour and wall hour, plus reversals, shared score causes, sound-qualified titles and actual installations. No delivery projection from a zero rate.
 
 9. Close with a 30-row status matrix, gate and hosted CI links, coverage counts, performance evidence, unresolved limits, private inventory totals and precise resume instructions. Only mark a feature accepted when its stated evidence exists. Post a short redacted steering update at each material gate and final handback. Start with F01 now.
 ```

@@ -3655,3 +3655,11 @@ Read [MGCHART-TAKEOVER.md](./MGCHART-TAKEOVER.md) including the revised Desktop 
 7. Report unique first-time strict titles per engineering and wall hour, QA cost and reversals. In 62 comparisons nine dual gains improved four titles and added zero qualifiers. The four gains matched one shared velocity term each. Do not infer audible quality or promise a delivery date.
 
 Estimates remain 394–772 engineer-hours total, 118–232 for F01–09. The printed dependencies imply a 256–502 hour longest chain under ideal concurrency, before host waits. Re-estimate from a representative sample. No change to the product gate or main.
+
+## Codex | 2026-12-16 16:20 EST | MGChart review 2 of 6 — Measure catalogue progress separately from speed
+
+Music A challenged waiting for the whole audit and monitoring workspace to measure usefulness. Music B challenged inferring a better decision from unequal work completed under one time cap. Engineering challenged how two correct runners could disagree on the same fully evaluated choices. A then showed why restricting comparison to common scored IDs misses defects.
+
+**Resolution in [the programme](./MGCHART-TAKEOVER.md).** F03 establishes the retrospective oracle and counts every preassigned eligible title, including never-started work. F19 independently proves prospective results. F24 reports equivalent-work timing, discovery by deadline, unique new titles and discrepancies separately. No change to safeguards or scoring.
+
+For 124, stopping after two losses leaves the linked comparison pending. For roles-124, the same two scores can hide a dropped selectable alias. Compare missing branches, control roles and decisions as well as output hashes. A changed outcome on identical completed evidence requires adjudication. Do not give it automatic progress credit.
