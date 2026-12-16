@@ -425,3 +425,13 @@ because each sheet matches its own reader. Hashes: funk 842429852adb... to 3968c
 393cf327a254... to 659fe975b2fe...; the old sheets are kept beside them as FORMAT.2026-12-16-before-r4.md. Every R1-R4
 design must pin the sheet hash: the 400 charts used the old sheets, so any comparison across this time compares two
 sheets as well as two arms.
+
+## 22. Hook identity guard (outside the repo at C:/GIT/MidiGenesis-tmp/research-r/hookguard/hook-guard.md, with hookguard.py)
+
+A note-level guard against the trusted original; the `# HOOK` comment only locates the hook. On the 59 steps (of 70)
+where the original was readable: it fails 10 of the 14 revoked steps (the 4 it passes were revoked for riffs, not
+hooks) and fails 3 of 45 kept steps, sending 8 more to review. The kept-step flags come from two edits: 005-s001 (two
+unisons turned into octaves) and 116-s001 (the hook's fall changed where the solo quotes it, also flagged by Music's
+own lock list). Core hook statements must match exactly; no looser threshold separated the groups. A riff measure
+did not separate riff-revoked steps from kept backing edits. All 72 planted cases behaved as expected. These figures
+are in-sample: five rule changes were made after seeing these steps, so they are optimistic until tested on new steps.
