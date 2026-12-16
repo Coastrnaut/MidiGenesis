@@ -52,12 +52,18 @@ struct IdentityHarmony {
     std::vector<int> scale;             // the key's scale tones
     std::vector<IdentityChord> chords;
 };
+// Owner decision 127: a backing riff and its repeats (half-open tick spans of one lane).
+struct IdentityRiff {
+    std::string id, lane;
+    std::vector<std::pair<int, int>> occurrences;
+};
 struct IdentityAnchors {
     std::optional<Dialect> dialect;
     std::vector<std::string> required;  // empty after parsing means all seven
     std::string lead;                   // the lead lane reference (needed with backingRepitch)
     bool backingRepitch = false;        // backing (non-lead, non-drum) notes may move a half step in key and chord
     std::optional<IdentityHarmony> harmony;
+    std::optional<std::vector<IdentityRiff>> riffs;  // required with backingRepitch (absent: unknown)
     bool onsetNudge = false;            // decision 114: onsets outside hook and answer phrases may move up to 15.0 ms
     std::vector<IdentityPhrase> phrases;
     Json raw;                           // the parsed object, hashed in the report

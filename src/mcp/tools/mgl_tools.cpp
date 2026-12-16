@@ -421,6 +421,12 @@ Json chartIdentityInputSchema() {
             "schema":{"type":"string","enum":["mg.chart.identity-anchors/1"],"maxLength":64},
             "dialect":{"type":"string","enum":["industrial","funk"],"maxLength":10},
             "lead":{"type":"string","minLength":1,"maxLength":128,"description":"the lead lane (lane code or exact track name)"},
+            "riffs":{"type":"array","maxItems":256,"description":"backing riffs and their repeats; required with backing_repitch","items":{"type":"object","additionalProperties":false,"required":["id","lane","occurrences"],"properties":{
+                "id":{"type":"string","minLength":1,"maxLength":128},
+                "lane":{"type":"string","minLength":1,"maxLength":128},
+                "occurrences":{"type":"array","minItems":1,"maxItems":512,"items":{"type":"object","additionalProperties":false,"required":["start","end"],"properties":{
+                    "start":{"type":"integer","minimum":0,"maximum":2147483647},
+                    "end":{"type":"integer","minimum":1,"maximum":2147483647}}}}}}},
             "onset_nudge":{"type":"boolean","description":"onsets outside hook and answer phrases may move up to 15.0 ms within their beat slot"},
             "backing_repitch":{"type":"boolean","description":"backing notes may move a half step when the new pitch is in the scale and a chord tone"},
             "harmony":{"type":"object","additionalProperties":false,"required":["scale","chords"],"properties":{
@@ -452,7 +458,7 @@ Json chartIdentityInputSchema() {
 
 Json chartIdentityOutputSchema() {
     return Json::parse(R"js({"type":"object","additionalProperties":false,
-        "required":["schema","rules","timing","status","first_failure","checks","lanes","phrases","links","unknown","parent","candidate","anchors_sha256","text"],"properties":{
+        "required":["schema","rules","timing","status","first_failure","checks","lanes","phrases","links","riffs","unknown","parent","candidate","anchors_sha256","text"],"properties":{
         "schema":{"type":"string","enum":["mg.chart.identity/1"]},
         "rules":{"type":"string","description":"identity rules version"},
         "timing":{"type":"string","description":"expansion timing rules version"},
@@ -462,6 +468,7 @@ Json chartIdentityOutputSchema() {
         "lanes":{"type":"array","items":{"type":"object"}},
         "phrases":{"type":"array","items":{"type":"object"}},
         "links":{"type":"array","items":{"type":"object"}},
+        "riffs":{"type":"array","items":{"type":"object"},"description":"backing riff checks (decision 127)"},
         "unknown":{"type":"array","items":{"type":"string"}},
         "parent":{"type":"object"},"candidate":{"type":"object"},
         "anchors_sha256":{"type":"string"},

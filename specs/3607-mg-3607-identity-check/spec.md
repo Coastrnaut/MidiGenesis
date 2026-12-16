@@ -6,7 +6,8 @@ no onset may move. Every changed phrase needs its own identity proof; a section-
 Owner decisions 111 and 112 (2026-12-16, relayed by the lead) extend it: every hook occurrence and every answer keeps
 its exact interval sequence and doublings; lead notes outside hook phrases may change pitch with attacks, onsets and
 releases kept; backing notes may move a half step in key and harmony; missing chord or key data blocks. Owner decision
-114 lets onsets outside hook and answer phrases move by at most 15 ms under the rules of FR-16.
+114 lets onsets outside hook and answer phrases move by at most 15 ms under the rules of FR-16. Owner decision 127 adds
+backing-riff checks (FR-17).
 
 ## User scenarios
 
@@ -34,6 +35,7 @@ releases kept; backing notes may move a half step in key and harmony; missing ch
   "lead": "LEAD",
   "backing_repitch": true,
   "onset_nudge": true,
+  "riffs": [{"id": "pocket", "lane": "BASS", "occurrences": [{"start": 0, "end": 3840}, {"start": 3840, "end": 7680}]}],
   "harmony": {"scale": [9, 11, 1, 2, 4, 6, 7],
               "chords": [{"name": "A7", "start": 0, "end": 7680, "tones": [9, 1, 4, 7]}]},
   "phrases": [
@@ -125,6 +127,14 @@ releases kept; backing notes may move a half step in key and harmony; missing ch
   overlap with a locked note of the lane, that is an anchor attack or an attack of a hook or answer phrase
   (`overlap_with_locked`); the order of attacks within the lane is kept (`order_changed`). An anchor attack never
   moves: its anchor fails. Without `onset_nudge` every onset shift fails as before.
+- FR-17 (decision 127). With `backing_repitch`, the anchors file must list the backing riffs (`riffs`: id, lane and
+  the tick spans of every occurrence); without it `harmony` is `unknown`. A riff note may move only when, besides
+  FR-14: (b) every interval of the occurrence keeps its direction (up, down or repeat; `riff_contour_flipped`); (c)
+  every occurrence carries the identical change at the same position with the same delta
+  (`riff_repeat_inconsistent`, naming the occurrence that carries the change); (d) rhythm and octave are unchanged
+  (onsets and durations by FR-2 to FR-4; a move by whole octaves is `riff_octave_changed`). Failures (check
+  `harmony`) name the riff, the occurrence (from 1), the tick and the rule. Occurrences with different attack counts
+  in the parent, or an unresolved riff lane, make the riff `unknown`.
 - FR-15 (decision 111). Missing chord or key data blocks: with `backing_repitch` but no `harmony` or an unresolved
   lead, or a re-pitched note that no chord span covers, `harmony` is `unknown`, never `pass`.
 
@@ -142,6 +152,8 @@ releases kept; backing notes may move a half step in key and harmony; missing ch
   re-pitch fail naming the chord; missing harmony or no covering chord gives `unknown`.
 - SC-10. With `onset_nudge`: a 15.0 ms backing nudge passes; the same tick shift at a tempo where it is 15.1 ms fails;
   a nudge inside a hook phrase fails; a nudge across a beat slot fails; a nudge that newly overlaps a locked note fails.
+- SC-11. Riffs: the same half step in every repeat passes; changing only one repeat fails; a direction flip fails; an
+  octave change fails; backing_repitch without riffs is `unknown`.
 - SC-9. Checked locally (not committed): Music's pilot 129 candidate (steps/s5) fails on the hook.
 - SC-6. An unknown required check and an unresolved anchor give `unknown`, never `pass`. Two runs give identical bytes;
   the MCP tool equals the core object.

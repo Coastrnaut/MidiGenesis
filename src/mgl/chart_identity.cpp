@@ -399,7 +399,7 @@ Result<IdentityAnchors> identityAnchorsFromJson(const Json& j) {
     using R = Result<IdentityAnchors>;
     auto bad = [](const std::string& m) { return R::fail("chart.identity.anchors", m); };
     if (!j.isObject()) return bad("the anchors file must be a JSON object");
-    if (auto st = onlyKeys(j, {"schema", "dialect", "required", "phrases", "lead", "backing_repitch", "harmony", "onset_nudge"}, "the anchors file"); !st.ok())
+    if (auto st = onlyKeys(j, {"schema", "dialect", "required", "phrases", "lead", "backing_repitch", "harmony", "onset_nudge", "riffs"}, "the anchors file"); !st.ok())
         return R(st.error());
     if (j["schema"].asString() != kIdentityAnchorsSchema) return bad(std::string("schema must be ") + kIdentityAnchorsSchema);
     IdentityAnchors a;
@@ -427,6 +427,37 @@ Result<IdentityAnchors> identityAnchorsFromJson(const Json& j) {
     if (j.contains("onset_nudge")) {
         if (!j["onset_nudge"].isBool()) return bad("onset_nudge is true or false");
         a.onsetNudge = j["onset_nudge"].asBool();
+    }
+    if (j.contains("riffs")) {
+        if (!j["riffs"].isArray()) return bad("riffs must be a list");
+        std::vector<IdentityRiff> riffs;
+        std::set<std::string> riffIds;
+        for (std::size_t i = 0; i < j["riffs"].size(); ++i) {
+            const Json& r = j["riffs"].asArray()[i];
+            const std::string where = "riffs[" + std::to_string(i) + "]";
+            if (!r.isObject()) return bad(where + " must be an object");
+            if (auto st = onlyKeys(r, {"id", "lane", "occurrences"}, where); !st.ok()) return R(st.error());
+            IdentityRiff rf;
+            rf.id = r["id"].asString();
+            rf.lane = r["lane"].asString();
+            if (!r["id"].isString() || rf.id.empty() || !riffIds.insert(rf.id).second) return bad(where + ".id must be unique non-empty text");
+            if (!r["lane"].isString() || rf.lane.empty()) return bad(where + ".lane must be non-empty text");
+            if (!r["occurrences"].isArray() || r["occurrences"].size() == 0) return bad(where + ".occurrences must be a non-empty list");
+            for (std::size_t k = 0; k < r["occurrences"].size(); ++k) {
+                const Json& o = r["occurrences"].asArray()[k];
+                const std::string at = where + ".occurrences[" + std::to_string(k) + "]";
+                if (!o.isObject()) return bad(at + " must be an object");
+                if (auto st = onlyKeys(o, {"start", "end"}, at); !st.ok()) return R(st.error());
+                auto s0 = intField(o, "start", at);
+                auto e0 = intField(o, "end", at);
+                if (!s0.ok()) return R(s0.error());
+                if (!e0.ok()) return R(e0.error());
+                if (e0.value() <= s0.value()) return bad(at + ".end must be after start");
+                rf.occurrences.push_back({s0.value(), e0.value()});
+            }
+            riffs.push_back(std::move(rf));
+        }
+        a.riffs = std::move(riffs);
     }
     if (a.backingRepitch && a.lead.empty()) return bad("backing_repitch needs the lead lane (lead)");
     if (j.contains("harmony")) {
@@ -795,6 +826,12 @@ Json checkIdentity(const IdentityInput& parentIn, const IdentityInput& candidate
                     unknownList.push("harmony: no chord covers lane '" + name + "' tick " + std::to_string(p.on));
                     continue;
                 }
+                if (anchors.riffs && std::abs(c.pitch - p.pitch) % 12 == 0 &&
+                    std::any_of(anchors.riffs->begin(), anchors.riffs->end(), [&](const IdentityRiff& rf) {
+                        return resolve(rf.lane) == name && std::any_of(rf.occurrences.begin(), rf.occurrences.end(),
+                                                                         [&](const auto& o) { return p.on >= o.first && p.on < o.second; });
+                    }))
+                    continue;  // an octave move in a riff: the riff check fails it as riff_octave_changed
                 const int pc = ((c.pitch % 12) + 12) % 12;
                 auto has = [&](const std::vector<int>& v) { return std::find(v.begin(), v.end(), pc) != v.end(); };
                 Failure h{"harmony", name, "", "", p.on, noteJson(p), noteJson(c)};
@@ -902,6 +939,87 @@ Json checkIdentity(const IdentityInput& parentIn, const IdentityInput& candidate
         lanesJson.push(lj);
         failures.insert(failures.end(), laneFails.begin(), laneFails.end());
     }
+    // ---- backing riffs (owner decision 127) ----
+    Json riffsJson = Json::array();
+    if (anchors.backingRepitch && !anchors.riffs) {
+        checkStatus["harmony"] = "unknown";
+        unknownList.push("harmony: backing_repitch needs the riff and repeat locations (riffs)");
+    }
+    if (anchors.backingRepitch && anchors.riffs)
+        for (const auto& rf : *anchors.riffs) {
+            const std::string lane = resolve(rf.lane);
+            std::string st = "pass";
+            std::vector<Failure> rfails;
+            auto riffFail = [&](const char* rule, int occurrence, const Note& p, const std::optional<Note>& c) {
+                Failure f{"harmony", lane.empty() ? rf.lane : lane, "", rule, p.on, noteJson(p), c ? noteJson(*c) : Json()};
+                f.extra = JsonObject{{"riff", rf.id}, {"occurrence", occurrence}, {"rule", rule}};
+                rfails.push_back(f);
+                st = "fail";
+            };
+            std::vector<std::vector<Note>> occ;
+            std::vector<std::vector<std::optional<Note>>> part;
+            if (lane.empty()) {
+                st = "unknown";
+                unknownList.push("riff " + rf.id + ": lane '" + rf.lane + "' is not in either file");
+            } else {
+                for (const auto& [a, b] : rf.occurrences) {
+                    occ.emplace_back();
+                    part.emplace_back();
+                    for (const auto& n : laneOf(P, lane).notes)
+                        if (n.on >= a && n.on < b) {
+                            occ.back().push_back(n);
+                            part.back().push_back(partner(lane, n));
+                        }
+                }
+                for (std::size_t o = 0; o < occ.size(); ++o) {
+                    const int index = static_cast<int>(o) + 1;
+                    for (std::size_t k = 0; k < occ[o].size(); ++k) {
+                        const auto& c = part[o][k];
+                        if (!c) continue;  // an attack lost: the attacks check fails it
+                        if (c->pitch != occ[o][k].pitch && std::abs(c->pitch - occ[o][k].pitch) % 12 == 0) {
+                            riffFail("riff_octave_changed", index, occ[o][k], c);
+                            break;
+                        }
+                        if (k == 0 || !part[o][k - 1]) continue;
+                        auto sign = [](int x) { return (x > 0) - (x < 0); };
+                        if (sign(occ[o][k].pitch - occ[o][k - 1].pitch) != sign(c->pitch - part[o][k - 1]->pitch)) {
+                            riffFail("riff_contour_flipped", index, occ[o][k], c);
+                            break;
+                        }
+                    }
+                }
+                // Every repeat carries the identical change: same position, same delta.
+                auto deltas = [&](std::size_t o) {
+                    std::vector<int> d;
+                    for (std::size_t k = 0; k < occ[o].size(); ++k) d.push_back(part[o][k] ? part[o][k]->pitch - occ[o][k].pitch : 0);
+                    return d;
+                };
+                for (std::size_t o = 1; o < occ.size(); ++o) {
+                    if (occ[o].size() != occ[0].size()) {
+                        st = worst(st, "unknown");
+                        unknownList.push("riff " + rf.id + ": occurrence " + std::to_string(o + 1) + " has " + std::to_string(occ[o].size()) +
+                                         " attacks, occurrence 1 has " + std::to_string(occ[0].size()));
+                        continue;
+                    }
+                    const auto d0 = deltas(0), d = deltas(o);
+                    for (std::size_t k = 0; k < d.size(); ++k)
+                        if (d[k] != d0[k]) {
+                            // name the repeat that carries the change (occurrence 1 when only it changed)
+                            const std::size_t bad = d0[k] != 0 && d[k] == 0 ? 0 : o;
+                            riffFail("riff_repeat_inconsistent", static_cast<int>(bad) + 1, occ[bad][k], part[bad][k]);
+                            break;
+                        }
+                    if (st == "fail") break;
+                }
+            }
+            checkStatus["harmony"] = worst(checkStatus["harmony"], st);
+            const Failure* first = earliest(rfails);
+            riffsJson.push(JsonObject{{"id", rf.id}, {"lane", lane.empty() ? rf.lane : lane},
+                                      {"occurrences", static_cast<int>(rf.occurrences.size())}, {"status", st},
+                                      {"first_failure", first ? first->json() : Json()}});
+            failures.insert(failures.end(), rfails.begin(), rfails.end());
+        }
+
     if (auto f = firstLineDiff(P.conductor, C.conductor, "conductor", "conductor", true)) {
         checkStatus["conductor"] = "fail";
         failures.push_back(*f);
@@ -1134,6 +1252,7 @@ Json checkIdentity(const IdentityInput& parentIn, const IdentityInput& candidate
     report["lanes"] = lanesJson;
     report["phrases"] = phrasesJson;
     report["links"] = linksJson;
+    report["riffs"] = riffsJson;
     report["unknown"] = unknownList;
     report["text"] = textSummary(report);
     return report;
