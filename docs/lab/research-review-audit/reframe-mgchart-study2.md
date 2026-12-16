@@ -575,3 +575,15 @@ few for an out-of-sample estimate.
 arriving later attach through `stepreg.py receipt`, appended to ledger/receipts.tsv with a sha256. MG-3608 has not
 landed, so every step is "none" today and no velocity-only gain counts yet under decision 123: about 75% of the gain on
 the current bests is countable now.
+
+## 29. Rules merge prepared, not applied (outside the repo at C:/GIT/MidiGenesis-tmp/research-r/rulesmerge/)
+
+A merged rules.md (1152 lines) keeps every line of the 11 rules files (852 of 852 non-blank source lines present,
+script-checked), with 15 duplicate groups marked and an anchor per source file. Research lead rulings on the three
+conflicts: K3, RP-723 against decision 97: decision 97 governs current work, the old text is kept and marked
+superseded. K1: in new or unregistered text a number with no script is removed; in a registered, frozen or closed
+record it gets a dated correction instead (RP-485.1 holds). K2: every comparison reports the paired interval and is
+worded by it (RP-413.8-9); a paired test's p value may be added (RP-241.14). The merge is not applied: the check
+`research_rules.cpp` (MG-3445) refuses any file in rules/ whose name does not start with an RP id, and 389 reader lines
+in 80 files name the old paths. The merged file needs either an RP-id name or a change to that check, which is
+engineering's.
