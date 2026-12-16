@@ -510,3 +510,19 @@ industrial and 6 funk. Only two are proposed as errors: the industrial dialect e
 checker errors, which would change delivery for 16 of 400 songs. Making the four main silent behaviours errors would
 refuse 319 of the 368 charts accepted today, so they are proposed as warnings with messages a model can act on.
 Eight neutral format-version questions for the owner are listed.
+
+## 26. Riff guard: no separation, and inconsistent rulings (outside the repo at C:/GIT/MidiGenesis-tmp/research-r/riffguard/riff-guard.md)
+
+Rules were written and timestamped (18:35 EST) before any run, with one amendment before the run. All 4 riff-revoked
+steps fail, but so do 18 of the 41 kept steps that could be judged (27 more were unreadable). The reason is in the
+rulings, not only the measure: kept 032-s006 changes the same four EP riff notes as revoked 032-s003, and the kept
+bass scale fixes 129-s007, 004-s007, 186-s003 and 193-s003 are the same kind of edit as revoked 103-s003. A post-hoc
+check did not separate them either. Conclusion: no note-level riff guard is proposed; riff identity needs a written
+rule from the owner (what may change in a riff, by role) before any measure can be checked against it. 91 of 92 planted
+cases behaved as expected (the miss was a wrong expectation).
+
+**Industrial literature (C:/GIT/MidiGenesis-tmp/research-r/industrial/industrial-lit.md):** 20 sources, metadata
+verified, judgements from abstracts only, none yet in sources.csv. They support reporting but not rewarding meter,
+velocity and accents; a lower chord-tone weight; zero cadence weight; riff return, section contrast and guard I9; and
+the tuning guards. None contradicts the proposal outright; Witek 2014 favours a syncopation target band rather than a
+reported-only term. Groove direction, scale and role weights, palm muting and industrial-specific features stay open.
