@@ -74,5 +74,5 @@ MVP = US1 (E1 blocking for new steps); US2 and US3 complete the owner's scope; a
 - [X] T025 Audit accept.py for add/remove refusals; remove the attack-count refusal, align source lines with difflib against the spans, keep every guard (FR-11) in scripts/experiments/review/accept.py
 - [X] T026 Lane counts report (FR-12) in scripts/experiments/review/accept.py
 - [X] T027 Tests: added-notes and removed-notes candidates fail only on guards, source alignment, lane counts, the short-lead flag (scripts/experiments/review/tests/entropy_rule_test.py, accept_test.py)
-- [ ] T028 Rerun the 8 strict steps; identical apart from the new columns and flags; push
+- [X] T028 Rerun the 8 strict steps; identical apart from the new columns and flags; push
 - [X] T029 RG7 exempts lane 27 (FR-13) in scripts/experiments/review/review_evidence.py; test in scripts/experiments/review/tests/entropy_rule_test.py (27 far out passes, 10 fails)
