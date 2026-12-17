@@ -2,7 +2,7 @@
 
 **Input**: spec.md, plan.md, research.md, data-model.md, contracts/edit-trace.md
 
-## Phase 1: Core
+## Phase 1: Foundational (blocks all stories)
 
 - [ ] T001 Declare `TraceRequest` and `editTrace` in include/midigenesis/mgl/edit_trace.h (FR-001..FR-004)
 - [ ] T002 Implement the section notes in extraction order, MG-3595 trace keys and `events` MIDI ids for before and after in src/mgl/edit_trace.cpp (FR-004, research R3/R4)
@@ -29,3 +29,8 @@
 ## Dependencies
 
 T001 → T002 → T003 → T004/T005 → T006/T007/T008; T009/T010 after T004; T011 any time; T012 last.
+
+## Parallel and MVP
+
+- T006, T007 and T008 run in parallel after T004/T005; T009 and T010 in parallel after T004; T011 in parallel with all.
+- MVP: Phases 1-2 (US1 and US2: results carry the trace). US3 (rows and receipts) follows.
