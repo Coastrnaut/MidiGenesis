@@ -2090,6 +2090,25 @@ midigenesis factory prompt --sheet ID@VER|FILE.json --brief BRIEF.json|POOL.json
 
 A sheet file may carry **twists** (MG-3667): `variants` (named texts, ids of a-z, 0-9 and -) and `assign`, either `{"rule": "mod", "divisor": D, "map": [D ids or "none"]}` (brief n gets `map[n mod D]`) or `{"rule": "seeded", "none_weight": W}`. The template then has one `<<TWIST>>` slot, filled with the chosen text (empty for none), and the manifest records `variant` {id, sha256, rule}. Twists are part of the sheet and its hash; a prompt is never edited after it is assembled. A bad table, or a mod rule with a single brief, is refused with `factory.sheet_variant`.
 
+### Song factory parity proof (MG-3666)
+
+`midigenesis factory parity --catalogue DIR --status FILE --profile funk|industrial [--overrides FILE]
+[--reason-map FILE] [--prints FILE] [--catalogue ...] [--rules judge-400|judge-strict] [--fake-run RUNDIR
+--expected FILE] --out REPORT.json [--json]` proves the factory against the harness that made the 400 songs (owner
+decision 200). For each row of a harness status table (columns found by name: `number`, `state`, `reasons`, and
+`folder` when present) it re-reads the song's newest chart source (`source.txt`, `source-vN.txt`) and re-judges it
+with the post-step (`factory post`, rule set `judge-400` by default) in a scratch song folder beside the report, with
+no model call. Each row is `agree` (delivered and ready, or held and held), `differ` (with both sides' rules),
+`override` (listed in `--overrides`: number, rule, author, reason, tab separated), `import` (override rule `import`, not
+judged) or `missing` (no folder or no chart). The rebuilt MIDI is compared with the folder's newest `.mid`. With
+`--reason-map` (JSON, harness reason prefix to rule code) a held song's reasons are compared too. `--fake-run` counts an
+MG-3656 run folder (cells, states, joins, seam kinds, attempts, reruns, mock and real records) against an
+`mg.factory.parity.expected/1` record. The report `mg.factory.parity/1` holds rows, totals per profile, the run counts
+and differences, `backend` and `real_calls` (always 0), and its own sha256; it repeats byte for byte. The report is
+never written inside a catalogue or MidiGenesis-out (`factory.parity_out_path`), a missing column is named
+(`factory.parity_status_column`), and an API-key variable refuses the proof (`factory.parity_api_key`). Exit 0 clean,
+5 a difference or a missing song.
+
 ### Song factory records (MG-3659)
 
 ```text

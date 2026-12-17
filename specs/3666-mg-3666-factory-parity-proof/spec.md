@@ -29,6 +29,14 @@ Resolved with documented defaults (autonomous run; reversible lead-agent decisio
   reasons are compared by rule code after mapping the harness wording to the post-step's rule codes in a committed
   table (rule names only, no song content). A state agreement with different reasons is `agree` with a `reasons_differ`
   note, not a `differ`.
+- Q: Is the reason mapping committed? → A: No private wording is committed: the operator passes `--reason-map FILE`
+  (harness reason prefix → rule code) for the 400; without it reasons are not compared and only the state is. (Implement
+  refinement of the answer above, lead-agent decision.)
+- Q: Does the 200-cell run use the fake claude program or the scripted mock route? → A: The scripted mock route
+  (`mg.factory.mock/1`, per-brief replies, `mock: true` records). The fake claude replays one mode per process, so it
+  cannot plant a different reply per cell; the runner treats both the same after the send (records, joins, refusals,
+  stop), and the fake-claude CLI route itself stays covered by MG-3656's `cli.factory_cli_route`. Lead-agent decision,
+  reported to the lead.
 - Q: Where do overrides come from? → A: from the song folder's MG-3659 record when it has one; else from an optional
   `--overrides FILE` (number, rule, author, reason) that the operator writes from the hand-step list (H-1..H-22);
   without either, a recorded delivery the app holds is `differ`.
