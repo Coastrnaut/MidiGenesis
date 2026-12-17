@@ -27,6 +27,8 @@
 
 - [ ] T009 [US3] Add case `clavinet_noops` to tests/core_standalone/inplace_repitch_check.cpp: run ot_register_partition and comp_block on a synthetic clavinet lane (short single-note stabs on sixteenth positions) and print the fields changed; record cause and resolution in specs/3645-mg-3645-chart-morph-inplace-repitch/research.md and as clavinet rows in `effectTable`
 
+- [ ] T011 [US1] Report `no_op` (op, code, reason, message) for any unchanged morph, and the policy-only mode (input_policy without a strategy, or strength 0), in src/mgl/chart_writer.cpp; test case `policy_noop` in tests/core_standalone/inplace_repitch_check.cpp (FR-014, FR-015)
+
 ## Phase 6: Polish
 
 - [ ] T010 Run targeted tests (mg3645, ^catalog\., chart_writer, MCP chart tests, agent-ninja-product) after `git merge origin/cand/gate-1217`; fix failures; push feat/mg-3643-seq-recurrence

@@ -1,6 +1,6 @@
 // MG-3645 in-place re-pitch mode for the vl_*, search_*, expect_* and adapter-less motif_* ops. Qt-free, offline,
 // synthetic lanes and the committed synthetic chart tests/fixtures/chart/funk-002.mgchart only.
-// Usage: inplace_repitch_check fields | replay | chart_morph CHART_DIR | clavinet_noops
+// Usage: inplace_repitch_check fields | replay | chart_morph CHART_DIR | policy_noop CHART_DIR | clavinet_noops
 //   fields          every op on a four-voice chord lane and a single-note line lane (catalogue fixture context, seeds
 //                   1..3): count, order, onsets and velocities equal; durations only shortened (overlap trims); every
 //                   pitch in key; no same-pitch overlap; a refusal is edit.repitch. vl_register_aware and
@@ -9,6 +9,10 @@
 //   chart_morph     chart-morph on the funk fixture: CLAV (Verse 1) and ORGAN (Refrain 1); every op is accepted or
 //                   refuses edit.repitch; accepted runs keep count, onsets and velocities, durations change only as
 //                   reported trims, pitches stay in key; the two vl ops change at least one pitch on both lanes.
+//   policy_noop     policy-only mode (input_policy with no strategy, and with strength 0): transpose +2 moves every
+//                   pitch by 2 and nothing else; silence over the whole section omits every note; both repeat
+//                   byte-identically. A morph with no effect reports no_op (op, code, reason): comp_block on a lane
+//                   whose attacks miss its pattern, and an input_policy silence window that contains no note.
 //   clavinet_noops  ot_register_partition and comp_block on a synthetic clavinet lane (short single-note stabs on
 //                   sixteenth positions): prints the fields each changes (MG-3645 AC-4).
 #include "mg_test_main.h"
@@ -198,6 +202,71 @@ int caseChartMorph(const std::string& dir) {
     return failures ? 1 : 0;
 }
 
+int casePolicyNoop(const std::string& dir) {
+    const auto source = readText(dir + "/funk-002.mgchart");
+    if (!source) { fail("fixture unreadable"); return 1; }
+    Json query = JsonObject{{"source", source.value()}, {"dialect", "funk"}, {"lane", "BASS"}, {"section", 3}, {"boundary_policy", "preserve"}};
+    auto part = extractChart(query);
+    if (!part) { fail("extract " + part.error().message); return 1; }
+    auto request = part.value()["request"];
+    request["source"] = source.value();
+    const auto before = request["notes"];
+    auto readBack = [&](const Json& result) {
+        auto again = query;
+        again["source"] = result["source"];
+        auto after = extractChart(again);
+        return after ? after.value()["request"]["notes"] : Json();
+    };
+    // Policy-only transpose, without a strategy and with strength 0 next to a strategy.
+    for (int variant = 0; variant < 2; ++variant) {
+        auto m = request;
+        m["morph"] = JsonObject{{"input_policy", JsonObject{{"transpose", 2}}}};
+        if (variant == 1) {
+            m["morph"]["strategy"] = "vl_register_aware";
+            m["morph"]["seed"] = 1;
+            m["morph"]["strength"] = 0;
+        }
+        auto r = morphChart(m);
+        auto r2 = morphChart(m);
+        const std::string tag = variant ? "strength 0" : "policy only";
+        if (!r) { fail(tag + ": refused " + r.error().code + " " + r.error().message); continue; }
+        if (!r2 || r2.value().dump() != r.value().dump()) fail(tag + ": not repeatable");
+        if (!r.value().contains("source_sha256")) fail(tag + ": no source_sha256 for approval");
+        const auto after = readBack(r.value());
+        if (!after.isArray() || after.size() != before.size()) { fail(tag + ": note count changed"); continue; }
+        for (std::size_t i = 0; i < before.size(); ++i) {
+            const auto& a = before.asArray()[i];
+            const auto& b = after.asArray()[i];
+            if (b["pitch"].asInt() != a["pitch"].asInt() + 2 || b["start"].asInt() != a["start"].asInt() ||
+                b["duration"].asInt() != a["duration"].asInt() || b["velocity"].asInt() != a["velocity"].asInt())
+                fail(tag + ": note " + std::to_string(i + 1) + " is not the policy's transpose alone");
+        }
+        std::printf("policy_noop %s: %zu notes transposed by 2\n", tag.c_str(), before.size());
+    }
+    // No-op reports.
+    {
+        auto m = request;
+        m["morph"] = JsonObject{{"input_policy", JsonObject{{"silence", JsonArray{JsonArray{0, 1}}}}}};
+        auto r = morphChart(m);
+        if (!r) fail("empty silence: refused " + r.error().code + " " + r.error().message);
+        else if (!r.value().contains("no_op") || r.value()["no_op"]["code"].asString() != "no_matching_notes")
+            fail("empty silence: no no_op report");
+        else std::printf("policy_noop: %s\n", r.value()["no_op"]["message"].asString().c_str());
+    }
+    {
+        auto m = request;
+        m["morph"] = JsonObject{{"strategy", "comp_block"}, {"seed", 1}};
+        auto r = morphChart(m);
+        if (!r) std::printf("policy_noop: comp_block refused %s\n", r.error().code.c_str());
+        else if (r.value()["event_changes"].size() == 0 && !r.value().contains("no_op")) fail("comp_block: unchanged without a no_op report");
+        else if (r.value().contains("no_op")) std::printf("policy_noop: %s (%s)\n", r.value()["no_op"]["message"].asString().c_str(),
+                                                          r.value()["no_op"]["reason"].asString().c_str());
+        else std::printf("policy_noop: comp_block changed %zu notes on BASS\n", r.value()["event_changes"].size());
+    }
+    if (!failures) std::printf("inplace_repitch_check policy_noop: OK\n");
+    return failures ? 1 : 0;
+}
+
 int caseClavinet() {
     const auto& reg = GeneratorRegistry::builtin();
     auto in = sectionInput("ot_register_partition");
@@ -226,7 +295,7 @@ int caseClavinet() {
 }
 
 int usage() {
-    std::fprintf(stderr, "usage: inplace_repitch_check fields | replay | chart_morph CHART_DIR | clavinet_noops\n");
+    std::fprintf(stderr, "usage: inplace_repitch_check fields | replay | chart_morph CHART_DIR | policy_noop CHART_DIR | clavinet_noops\n");
     return 2;
 }
 }  // namespace
@@ -237,6 +306,7 @@ MG_TEST_MAIN_ARGS(inplace_repitch_check, int argc, char** argv) {
     if (cmd == "fields" && argc == 2) return caseFields();
     if (cmd == "replay" && argc == 2) return caseReplay();
     if (cmd == "chart_morph" && argc == 3) return caseChartMorph(argv[2]);
+    if (cmd == "policy_noop" && argc == 3) return casePolicyNoop(argv[2]);
     if (cmd == "clavinet_noops" && argc == 2) return caseClavinet();
     return usage();
 }

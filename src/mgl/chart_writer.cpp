@@ -334,11 +334,12 @@ Result<Json> morphChart(const Json& request) {
         (morph.contains("strategy") || morph.contains("changes")))
         return R::fail("chart.morph.policy","Use join_touching as a standalone policy");
     const bool native = morph.isObject() && morph.contains("input_policy");
-    if (native && (!morph.contains("strategy") || morph.contains("changes") || morph.contains("policy")))
+    // MG-3645: input_policy alone (no strategy, or strength 0) is the policy-only mode.
+    if (native && (morph.contains("changes") || morph.contains("policy")))
         return R::fail("chart.morph.input_policy",
-                       "--input-policy (input_policy) requires a strategy without manual changes or an output policy. "
-                       "Use --policy (policy) for standalone rules or manual changes.");
-    if (!morph.isObject() || (!morph.contains("strategy") && !morph.contains("changes") && !morph.contains("policy")))
+                       "--input-policy (input_policy) takes a strategy or nothing (policy only), without manual changes or an "
+                       "output policy. Use --policy (policy) for standalone rules or manual changes.");
+    if (!morph.isObject() || (!morph.contains("strategy") && !morph.contains("changes") && !morph.contains("policy") && !native))
         return R::fail("chart.morph.request", "Specify an existing-part strategy or explicit note changes");
     for (const auto& entry : morph.asObject())
         if (entry.first != "strategy" && entry.first != "seed" && entry.first != "indices" && entry.first != "changes" &&
@@ -352,9 +353,10 @@ Result<Json> morphChart(const Json& request) {
     double strength=1.0;
     if (morph.contains("strength")) {
         strength=morph["strength"].asDouble();
-        if (!native || !morph["strength"].isNumber() || !(strength>0 && strength<=1))
-            return R::fail("chart.morph.strength","Strength in (0,1] requires an input policy");
+        if (!native || !morph["strength"].isNumber() || !(strength>=0 && strength<=1))
+            return R::fail("chart.morph.strength","Strength in [0,1] requires an input policy (0 = policy only)");
     }
+    const bool policyOnly = native && (!morph.contains("strategy") || strength == 0);
     gen::InputEdits prepared;
     auto proposal = request;
     proposal.mutObject().erase("source");
@@ -373,8 +375,10 @@ Result<Json> morphChart(const Json& request) {
                 return R::fail("chart.morph.indices", "Use unique 1-based editable note positions");
     }
     Json repitchTrims = Json::array();  // MG-3645
+    // MG-3645: why a morph left the part unchanged (reported as no_op instead of silently returning the parent).
+    std::string noopCode = "op_output_equals_input", noopDetail;
     const bool repitch = morph.contains("strategy") && gen::repitchEditor(morph["strategy"].asString());
-    if (morph.contains("strategy")) {
+    if (morph.contains("strategy") && !policyOnly) {
         const auto id = morph["strategy"].asString();
         if (!gen::performanceEditor(id) || !gen::GeneratorRegistry::builtin().enabled(id) ||
             !bounded(morph["seed"], 0, 2147483647))
@@ -421,6 +425,25 @@ Result<Json> morphChart(const Json& request) {
         auto shaped=gen::editPerformance(gen::GeneratorRegistry::builtin(),id,subset ? figure : given,input,rng,
                                                                 native ? &prepared : nullptr);
         if (!shaped) return shaped.error();
+        {
+            bool edited = shaped.value().size() != (subset ? figure.size() : given.size());
+            for (const auto& n : shaped.value()) {
+                if (n.id < 1 || n.id > given.size()) { edited = true; break; }
+                const auto& o = given.at(static_cast<std::size_t>(n.id - 1));
+                edited = edited || n.start != o.start || n.duration != o.duration || n.pitch != o.pitch || n.velocity != o.velocity;
+            }
+            if (given.empty()) {
+                noopCode = "no_matching_notes";
+                noopDetail = "the lane has no notes in this section";
+            } else if (!edited) {
+                noopCode = repitch ? "already_at_target" : "no_matching_notes_or_already_at_target";
+                noopDetail = repitch ? "the op's guide pitches equal the current pitches"
+                                     : "the op matched no note it edits (pattern positions, pitch bands, gates) or every value is already at its target";
+            } else {
+                noopCode = "parameter_at_identity";
+                noopDetail = "the op's edits round to no change at this strength";
+            }
+        }
         if (repitch) {
             // A re-pitched note that would overlap a locked note outside the section on its pitch keeps its original
             // pitch and duration; every remaining duration change is a reported overlap trim.
@@ -459,7 +482,7 @@ Result<Json> morphChart(const Json& request) {
         }
         if (accounted.size()!=(subset ? figure.size() : given.size()))
             return R::fail("chart.morph.identity","Unaccounted input events");
-    } else if (morph.contains("seed") || (morph.contains("indices") && !morph.contains("policy")) || morph.contains("grid_tolerance_ticks")) {
+    } else if (!policyOnly && (morph.contains("seed") || (morph.contains("indices") && !morph.contains("policy")) || morph.contains("grid_tolerance_ticks"))) {
         return R::fail("chart.morph.strategy", "Seed and indices require a strategy");
     }
     if (morph.contains("changes")) {
@@ -488,6 +511,20 @@ Result<Json> morphChart(const Json& request) {
         const int index=static_cast<int>(item["index"].asInt());
         policy.removed.emplace(index,item["reason"].asString());
         notes.at(index-1)=item["matched"];
+    }
+    if (policyOnly) {
+        // MG-3645 policy-only mode: the input policy on the selected notes (all when no indices), nothing else.
+        std::set<int> chosen = selected;
+        if (chosen.empty())
+            for (int i = 1; i <= size; ++i) chosen.insert(i);
+        const int length=static_cast<int>(extracted.value()["end_tick"].asInt()-extracted.value()["begin_tick"].asInt());
+        auto applied=applyPolicy(morph["input_policy"],extracted.value()["context"],length,chosen,notes);
+        if (!applied) return applied.error();
+        policy=std::move(applied).take();
+        prepared.rules=morph["input_policy"];
+        prepared.targetCount=policy.targetCount;
+        noopCode="no_matching_notes";
+        noopDetail="the input policy matched no note";
     }
     std::set<int> targets;
     if (morph.contains("policy")) {
@@ -528,6 +565,15 @@ Result<Json> morphChart(const Json& request) {
         result.value()["input_policy"]=prepared.rules;
         result.value()["policy_target_count"]=prepared.targetCount;
         result.value()["omissions"]=omissions;
+    }
+    if (changed.empty() && omissions.size() == 0) {
+        std::string op = policyOnly ? "input_policy" : morph.contains("strategy") ? morph["strategy"].asString() : morph.contains("policy") ? "policy" : "changes";
+        if (!morph.contains("strategy") && !policyOnly) {
+            noopCode = morph.contains("changes") ? "already_at_target" : "no_matching_notes";
+            noopDetail = morph.contains("changes") ? "every explicit change equals the current value" : "the policy matched no note";
+        }
+        result.value()["no_op"] = JsonObject{{"op", op}, {"code", noopCode}, {"reason", noopDetail},
+                                             {"message", "no_op: " + op + " " + noopCode}};
     }
     result.value()["event_changes"] = std::move(changed);
     if (repitch) result.value()["repitch_trims"] = std::move(repitchTrims);

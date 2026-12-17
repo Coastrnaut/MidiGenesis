@@ -165,6 +165,16 @@ sixteenth positions) and record the cause; a defect is fixed, an intended no-op 
 - **Onset group**: existing notes sharing one onset, ordered by pitch.
 - **In-place contract row**: op id with an in-place marker, fingerprints on the two synthetic lanes, effect verdict.
 
+- **FR-014** (lead, 2026-12-17): When any chart-morph request (any op, in-place or not, a policy or explicit changes)
+  leaves every note unchanged and omits none, the answer MUST carry `no_op` with `op`, `code`, `reason` and
+  `message` ("no_op: <op> <code>"). Codes: `no_matching_notes` (the lane has no notes in the section, or a policy
+  matched none), `already_at_target` (the in-place guide equals the current pitches, or every explicit change equals
+  the current value), `no_matching_notes_or_already_at_target` (another editor returned the notes unchanged),
+  `parameter_at_identity` (the editor's changes round to nothing at the given strength).
+- **FR-015** (lead, 2026-12-17, Music run 163): policy-only mode. A request with `input_policy` and no strategy, or
+  with `strength` 0, MUST apply only the input policy to the selected notes (all when no `indices`) and return the
+  usual preview with `source_sha256` for approval; `strength` accepts [0, 1] with an input policy.
+
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
