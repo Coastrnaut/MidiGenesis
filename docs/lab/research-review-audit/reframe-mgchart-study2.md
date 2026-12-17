@@ -1126,3 +1126,8 @@ P6 adds:
 The no-CHORDS bound is published with five assumptions. Ruling 134 is the fifth: a step whose known-term set differs from O's is inconclusive. Arithmetic shows that relaxing it would move the bound: with CHORDS known, 1 title reaches 90; with CHORDS and theme, 13; with all five unknown terms known, 76.
 
 Open question for the owner: whether E1 applies to the 8 under the gated E1 stamp. Their drops of 0.32-0.53 would make the frozen count 0/200; grandfathering keeps 8 with a flag. Decisions 160 and 180 leave this open, and research adopts neither reading.
+
+**The owner's answer on E1 and the 8 (research session, 2026-12-17): "Keep the 8, flagged".**
+- Under the gated E1 stamp the 8 strict passes are kept, each carrying an E1 flag (lead entropy dropped 0.32-0.53, over the 0.2 limit). They are not revoked.
+- E1 stays a guard on new crossings only (decision 160).
+- The frozen-stamp count is therefore 8 with an E1 flag, not 0/200. It appears in the paper's 2x2 table (historical and gated-E1 stamps × v1/v2) beside the "lead/hook replaced" label.
