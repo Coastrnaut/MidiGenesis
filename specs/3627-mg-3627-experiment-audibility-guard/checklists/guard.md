@@ -10,37 +10,37 @@
 
 ## Trigger and Scope
 
-- [ ] CHK001 Is "parent lane minimum" defined, including track matching and tracks absent from the parent? [Clarity, Spec §FR-001, §Clarifications]
-- [ ] CHK002 Is it stated which choices are guarded (shortlisted only) and what happens to the ranking? [Completeness, Spec §FR-007, §FR-010]
+- [x] CHK001 Is "parent lane minimum" defined, including track matching and tracks absent from the parent? [Clarity, Spec §FR-001, §Clarifications]
+- [x] CHK002 Is it stated which choices are guarded (shortlisted only) and what happens to the ranking? [Completeness, Spec §FR-007, §FR-010]
 
 ## Fail-closed Rules
 
-- [ ] CHK003 Is the outcome specified for each case: no low note, no binding, check refused, check proven, check failed to run? [Completeness, Spec §FR-002..FR-006]
-- [ ] CHK004 Is it explicit that no path credits a cell without a passing receipt? [Consistency, Spec §FR-006, §FR-007]
-- [ ] CHK005 Is the effect of a refusal on the shortlist and recommendation specified? [Completeness, Spec §FR-007]
+- [x] CHK003 Is the outcome specified for each case: no low note, no binding, check refused, check proven, check failed to run? [Completeness, Spec §FR-002..FR-006]
+- [x] CHK004 Is it explicit that no path credits a cell without a passing receipt? [Consistency, Spec §FR-006, §FR-007]
+- [x] CHK005 Is the effect of a refusal on the shortlist and recommendation specified? [Completeness, Spec §FR-007]
 
 ## Cell Naming
 
-- [ ] CHK006 Is the content of a refusal (cell id and reason, or note fields) specified for every refusal path? [Completeness, Spec §FR-003, §FR-005, §FR-006]
-- [ ] CHK007 Are the per-cell reasons of the receipt check listed or referenced? [Clarity, Spec §Edge Cases, contracts]
+- [x] CHK006 Is the content of a refusal (cell id and reason, or note fields) specified for every refusal path? [Completeness, Spec §FR-003, §FR-005, §FR-006]
+- [x] CHK007 Are the per-cell reasons of the receipt check listed or referenced? [Clarity, Spec §Edge Cases, contracts]
 
 ## Bindings
 
-- [ ] CHK008 Are the binding keys, the pinned setup hash and the local-only rule specified with refusals? [Completeness, Spec §FR-004, §US3]
-- [ ] CHK009 Is it stated that plans without `audibility` or `keymap` keep working? [Consistency, Spec §FR-008]
+- [x] CHK008 Are the binding keys, the pinned setup hash and the local-only rule specified with refusals? [Completeness, Spec §FR-004, §US3]
+- [x] CHK009 Is it stated that plans without `audibility` or `keymap` keep working? [Consistency, Spec §FR-008]
 
 ## Decision 140 Key Map
 
-- [ ] CHK010 Are the key-map binding, the refusal codes and counts, report_only and clearing by key receipts specified? [Completeness, Spec §FR-009, §US4]
-- [ ] CHK011 Is the interaction between a key-map refusal and the velocity guard outcome specified? [Clarity, Spec §US4 AC3]
+- [x] CHK010 Are the key-map binding, the refusal codes and counts, report_only and clearing by key receipts specified? [Completeness, Spec §FR-009, §US4]
+- [x] CHK011 Is the interaction between a key-map refusal and the velocity guard outcome specified? [Clarity, Spec §US4 AC3]
 
 ## Non-Functional, Dependencies, Evidence
 
-- [ ] CHK012 Are offline operation and "no audio rendering or REAPER" stated? [Non-Functional, Spec §FR-011]
-- [ ] CHK013 Is the dependency on MG-3608's command and its responsibility for receipt validity stated? [Dependency, Spec §Context, §Assumptions]
-- [ ] CHK014 Is the reader-only role of the acceptance tool stated? [Assumption, Spec §Context]
-- [ ] CHK015 Are success criteria measurable and is the evidence test named? [Measurability, Spec §SC-001..SC-004]
-- [ ] CHK016 Is it stated that the guard never changes scores, eligibility or the 0.90 gate? [Consistency, Spec §FR-010]
+- [x] CHK012 Are offline operation and "no audio rendering or REAPER" stated? [Non-Functional, Spec §FR-011]
+- [x] CHK013 Is the dependency on MG-3608's command and its responsibility for receipt validity stated? [Dependency, Spec §Context, §Assumptions]
+- [x] CHK014 Is the reader-only role of the acceptance tool stated? [Assumption, Spec §Context]
+- [x] CHK015 Are success criteria measurable and is the evidence test named? [Measurability, Spec §SC-001..SC-004]
+- [x] CHK016 Is it stated that the guard never changes scores, eligibility or the 0.90 gate? [Consistency, Spec §FR-010]
 
 ## Notes
 
