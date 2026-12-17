@@ -6,6 +6,7 @@
 //   FAKE_CLAUDE_RECORD   file that receives the record (written before any output)
 //   FAKE_CLAUDE_FIXTURE  stream-json lines replayed to stdout unchanged (missing file: exit 3)
 //   FAKE_CLAUDE_MODE     replay (default) | hang | silent_hang | exit:N (0..255) | slow:D (0..60000 ms)
+//   FAKE_CLAUDE_MODE=usage  MG-3662: prints FAKE_CLAUDE_FIXTURE as the usage report, exit FAKE_CLAUDE_USAGE_EXIT.
 //   MG_FAKE_CLAUDE_CASE  MG-3592 case mode: a captured-case folder (case.json, reply.txt, expected_request.txt). The
 //                        fake refuses (exit 4, "fake.case_mismatch" on stderr) when MG_FAKE_CLAUDE_CASE_ID differs from
 //                        case.json's id or the transmitted text (system prompt, blank line, standard input; just the
@@ -209,6 +210,16 @@ MG_TEST_MAIN_ARGS(fake_claude_cli, int argc, char** argv) {
     }
 
     if (mode == "silent_hang") sleepForever();
+    // MG-3662: the usage report. Prints the planted report named by FAKE_CLAUDE_FIXTURE and exits with
+    // FAKE_CLAUDE_USAGE_EXIT (default 0); "usage_hang" never answers.
+    if (mode == "usage_hang") sleepForever();
+    // In any mode, `-p /usage` with FAKE_CLAUDE_USAGE_FIXTURE set prints that report (a send and its reading in one rig).
+    const bool usageCall = std::find(args.begin(), args.end(), "/usage") != args.end();
+    if (mode == "usage" || (usageCall && !envOr("FAKE_CLAUDE_USAGE_FIXTURE").empty())) {
+        std::ifstream in(mode == "usage" ? fixture : envOr("FAKE_CLAUDE_USAGE_FIXTURE"), std::ios::binary);
+        std::cout << std::string((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>()) << std::flush;
+        return std::atoi(envOr("FAKE_CLAUDE_USAGE_EXIT", "0").c_str());
+    }
     if (const std::string caseDir = envOr("MG_FAKE_CLAUDE_CASE"); !caseDir.empty() && mode != "hang") return caseMode(caseDir, args, stdinText);
 
     int delayMs = 0;

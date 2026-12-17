@@ -16,6 +16,8 @@
 #include <atomic>
 #include <thread>
 
+#include "midigenesis/ai/cli_usage_reader.h"
+
 namespace mg::gui {
 
 struct CliSendJob {
@@ -187,6 +189,19 @@ QString CliSendPreviewDialog::pressSend() {
             status_->setText(QString::fromStdString(c.error().code + ": " + c.error().message));
             return QString::fromStdString(c.error().code);
         }
+    }
+    // MG-3662: no fresh reading -> Claude Code's own usage report, read now (the person pressed Send). A failure is
+    // shown with its code and nothing is sent; nothing is guessed.
+    if (autoRead_ && route_.connected() && mg::ai::readingDue(reading_, QDateTime::currentSecsSinceEpoch())) {
+        auto r = route_.readUsage();
+        if (!r) {
+            refusedCode_ = QString::fromStdString(r.error().code);
+            status_->setText(QString::fromStdString(r.error().code + ": " + r.error().message + "; nothing was sent."));
+            refreshReading();
+            return refusedCode_;
+        }
+        reading_ = r.value();
+        refreshReading();
     }
     const mg::ai::GuardDecision d = route_.check(preview_, reading_);
     if (!d.allow) {

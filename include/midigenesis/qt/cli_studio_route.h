@@ -136,6 +136,16 @@ public:
     void cancel();
     bool sending() const { return sending_.load(); }
 
+    // ---- MG-3662: automatic usage reader ----
+    // Runs Claude Code's own usage report (`-p /usage` with the route's isolation flags, the route's child environment,
+    // closed input, stopped at kUsageReadTimeoutSeconds) and returns the two figures as a reading (source
+    // "claude /usage"). Refuses cli.usage.api_key_set before starting when an API-key variable is set; any other failure
+    // is cli.usage.reader_failed with a plain reason. Each attempt appends one line to usageLogFile(); a line that cannot
+    // be written is cli.usage.log_unwritable. The report text is never kept. Blocking: call it on the person's action.
+    Result<mg::ai::UsageReading> readUsage(std::optional<std::int64_t> delivered = std::nullopt);
+    QString usageLogFile() const;  // <dataDir>/usage-log.jsonl
+    void setUsageReadTimeoutMs(int ms) { usageTimeoutMs_ = ms; }  // test seam
+
     bool sessionStopped() const { return sessionStopped_; }
     std::optional<std::int64_t> lastSendStartedAt() const { return lastSendStartedAt_; }
     // Test seams.
@@ -164,6 +174,7 @@ private:
     std::optional<std::int64_t> lastSendStartedAt_;
     std::function<std::int64_t()> clock_;
     int programStarts_ = 0;
+    int usageTimeoutMs_ = 90 * 1000;
     std::atomic<bool> sending_{false};
     std::mutex m_;
     std::shared_ptr<mg::ai::ModelProvider> current_;
