@@ -165,6 +165,7 @@ cli.catalog_control_response	same test, same sources, runs in test-release	yes
 cli.catalog_describe	same test, same sources, runs in test-release	yes
 cli.catalog_describe_limits	same test, same sources, runs in test-release	yes
 cli.catalog_describe_unknown	same test, same sources, runs in test-release	yes
+cli.catalog_metadata	same test, same sources, runs in test-release	yes
 cli.catalog_seed_sensitive	same test, same sources, runs in test-release	yes
 cli.chart_accept	same test, same sources, runs in test-release	yes
 cli.chart_diagnostics	same test, same sources, runs in test-release	yes
@@ -622,6 +623,7 @@ metrics.validity_report	same test, same sources, runs in test-release	yes
 mgl.automation.cc_exported	same test, same sources, runs in test-release	yes
 mgl.chart_analysis	same test, same sources, runs in test-release	yes
 mgl.chart_analysis_planted_corpus	same test, same sources, runs in test-release	yes
+mgl.chart_analysis_v2	same test, same sources, runs in test-release	yes
 mgl.decompile.plan_level_roundtrip	same test, same sources, runs in test-release	yes
 mgl.flagged_plan_is_stored	same test, same sources, runs in test-release	yes
 mgl.flagged_without_notes	same test, same sources, runs in test-release	yes
