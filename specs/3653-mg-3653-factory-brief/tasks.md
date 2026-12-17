@@ -10,7 +10,7 @@
 ## Phase 2: Foundational
 
 - [ ] T002 Implement splitmix64, the per-profile data tables (funk@1 tempo 76-130, industrial_metal@1 tempo 80-180, metres "4/4 3/4 5/4 6/8 7/8 12/8", families, densities "sparse|medium|large", form shapes, title words, surprise and ending templates written for the product) and the lane and mode lookup through ai::brief::findProfile in src/orchestration/factory_brief.cpp
-- [ ] T003 Implement the field validators of FR-002 (swing "50 or 54-62", 50 for 6/8 and 12/8; grid "num*16/den steps from XxOogh-."; hook "3-5 notes, steps 1-16, octave 1-7, in scale"; form "3-12 sections, bars 1-32"; texts "1-200 chars") and canonical JSON plus sha256 in src/orchestration/factory_brief.cpp
+- [ ] T003 Implement the field validators of FR-002 (swing "50 or 54-62", 50 for 6/8 and 12/8; grid "num*16/den steps from XxOogh-."; hook "3-5 notes, steps 1-16, octave 1-7, in scale"; form "3-12 sections, bars 1-32"; texts "1-200 chars") , a short banned-name guard for titles, surprise and ending (FR-005), and canonical JSON plus sha256 in src/orchestration/factory_brief.cpp
 
 ## Phase 3: User Story 1 - Typed request to full brief (P1)
 
