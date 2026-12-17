@@ -116,7 +116,7 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
     add_test(NAME core.experiment_entry_points
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/entry_points_test.py"
                 "${PROJECT_SOURCE_DIR}/scripts/experiments/review")
-    set_tests_properties(core.experiment_entry_points PROPERTIES PASS_REGULAR_EXPRESSION "entry points: OK" TIMEOUT 300)
+    set_tests_properties(core.experiment_entry_points PROPERTIES TIMEOUT 300)  # exit status decides
 endif()
 add_test(NAME cli.chart_write
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
