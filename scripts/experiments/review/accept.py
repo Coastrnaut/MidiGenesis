@@ -513,7 +513,7 @@ def verdict(c, folder, bin_dir, keymap=None, silent_report_only=False, receipts=
         ev.hook_survival(hookmap["map"], files["final"]["midi"].read_bytes(), out["hashes"]["original"]["midi"]),
         map=dict(name=hookmap["name"], sha256=hookmap["sha256"]))
     out["rule_hashes"] = rule_hashes(rule_modes(keymap, silent_report_only, revoked, register, harmony, legato,
-                                                e["blocking_mode"], hookmap))
+                                                e["blocking_mode"], hookmap), grandfathered)
     low = []
     for lane, final_notes in notes["final"][0].items():
         floors = [min(n[3] for n in notes[r][0][lane]) for r in ("parent", "original") if notes[r][0].get(lane)]
@@ -700,16 +700,27 @@ def rule_table():
             "hook_161": [ev.lead_top_line, ev.hook_survival]}
 
 
-def rule_hashes(modes):
+def rule_constants(grandfathered=()):
+    """The module values the rules read besides their functions' source (research r7 M3): the stamp, the E1 cut-off and
+    built-in grandfather list, the run's --grandfathered ids, the goal and floors, the guard order and the E1 rule."""
+    return dict(RULES_STAMP=RULES_STAMP, E1_SINCE=E1_SINCE, GRANDFATHERED=list(GRANDFATHERED),
+                grandfathered_file_ids=sorted(set(grandfathered)), GOAL=GOAL, FLOOR=FLOOR, SHORT_LEAD=SHORT_LEAD,
+                GUARD_ORDER=list(GUARD_ORDER), E1_RULE=ev.E1_RULE)
+
+
+def rule_hashes(modes, grandfathered=()):
     """The two tool files' sha256 and, per rule (ordered by id), the sha256 of its functions' source joined by one
-    newline (UTF-8), with whether it was enabled and in blocking mode. Hashing goes through review-serve."""
+    newline (UTF-8), with whether it was enabled and in blocking mode, plus constants_sha256: the canonical JSON of
+    rule_constants(), so a changed list, cut-off or floor changes the record. Hashing goes through review-serve."""
     rules = []
     for rid, fns in sorted(rule_table().items()):
         text = "\n".join(inspect.getsource(f) for f in fns)
         rules.append(dict(id=rid, functions=["%s.%s" % (Path(inspect.getsourcefile(f)).stem, f.__name__) for f in fns],
                           enabled=modes[rid][0], blocking_mode=modes[rid][1], code_sha256=ev.bytes_hash(text.encode("utf-8"))))
+    constants = rule_constants(grandfathered)
     return dict(files={"accept.py": sha(HERE / "accept.py"), "review_evidence.py": sha(HERE / "review_evidence.py")},
-                rules=rules)
+                rules=rules, constants=constants,
+                constants_sha256=ev.fingerprint(constants))
 
 
 def main():
@@ -753,6 +764,7 @@ def main():
                    bass_line_report_only=a.bass_line_report_only)
     legato = dict(stretch_report_only=a.legato_report_only, ratio_report_only=a.held_ratio_report_only)
     km = rv = hm = None
+    listed = ()
     try:
         km = json.loads(a.keymap.read_text(encoding="utf-8")) if a.keymap else None
         if a.hookmap:
@@ -778,7 +790,7 @@ def main():
         result = dict(schema="mg.accept.batch/1" if a.batch is not None else "mg.accept.verdict/1", verdict="error",
                       causes=[str(e)], rules_stamp=RULES_STAMP,
                       rule_hashes=rule_hashes(rule_modes(km, a.silent_report_only, rv, register, harmony, legato,
-                                                         hookmap=hm or a.hookmap)))
+                                                         hookmap=hm or a.hookmap), listed))
     print(ev.canonical(result, "indent1"))
     if a.batch is not None:
         return 3 if result.get("verdict") == "error" else 0

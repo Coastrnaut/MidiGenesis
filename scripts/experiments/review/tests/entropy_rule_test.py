@@ -121,6 +121,14 @@ import inspect   # noqa: E402
 text = "\n".join(inspect.getsource(f) for f in (ev.entropy_check, accept.registration, accept.suggest,
                                                 accept.analyze_known, accept.moving_intervals))
 assert e1["code_sha256"] == ev.bytes_hash(text.encode("utf-8")) and len(e1["code_sha256"]) == 64
+# Research r7 M3: the constants the rules read are hashed too; the list, a --grandfathered id or the cut-off change it.
+assert h["constants"]["GRANDFATHERED"] == list(accept.GRANDFATHERED) and len(h["constants_sha256"]) == 64
+assert h["constants_sha256"] == ev.fingerprint(accept.rule_constants())
+assert accept.rule_hashes(accept.rule_modes(e1_blocking=True), ("200-s001",))["constants_sha256"] != h["constants_sha256"]
+saved = accept.E1_SINCE
+accept.E1_SINCE = "2026-12-17T18:00:00Z"
+assert accept.rule_hashes(accept.rule_modes(e1_blocking=True))["constants_sha256"] != h["constants_sha256"]
+accept.E1_SINCE = saved
 silent = next(r for r in h["rules"] if r["id"] == "silent_140")
 assert not silent["enabled"] and not silent["blocking_mode"]
 assert next(r for r in accept.rule_hashes(accept.rule_modes(keymap={}))["rules"] if r["id"] == "silent_140")["enabled"]
